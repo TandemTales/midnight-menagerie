@@ -1078,3 +1078,19 @@ A harness lesson: `tools/linkprof.py`, like `room_batch.py`, takes the GPU slot 
 Asked next by both: painted detail on near-floor props (book stacks, crates, the leather chair "read as models"); richer darks in the passages' far end and side corners.
 
 Key: `PAIRED-r61-repair64-key.json`. Evidence: `D:/UILOOP/s21/ev64/`.
+
+## Repair 65: the passages' crates as boxes, seated; the near book piles painted. MERGED `715ee0c4`, 6-0 (2026-11-20)
+
+Branch `ui/r61-repair65` (`126ff060` seated + cast shadow; `856c8b94`, `ab9e85d7` lid and side face; `d52a18e9`, `a62cecdd` nails and grain; `be961c2d` book piles). All inside `#if MM_WINGS == 4`; the passages' prop program 5.2 to 5.0 s.
+
+- **The builder's finds.** The upper crates' "2-3 px gap" was paint, not geometry: the foot rail's shaded underside read as a band over a black line; it is gone, with one inked contact line and a cast shadow on the lower lid. The right-wall crate's "shear" is the camera's pitch on a flat card that faces the lens; each crate is now drawn as a box inside its old outline: a lit lid whose depth follows how far the camera looks down, and the side face on the camera's side, lit or shaded by the key. Sizes and places unchanged.
+- **Crate form: both judges, all three rooms, new better** ("solid boxes ... where A's are flat lit front panels ... that read like cards"; "signboards or picture frames standing on the floor").
+- **Crate surface (nails, grain): new slightly better** with both.
+- **Seating and shadow:** mostly "no true stack" in frame; the library's one stack slightly new with one judge, = with the other.
+- **Book piles:** new by a hair with both (a touch brighter, crisper spine bands); not visible at 1x.
+
+Named in the winner, by one judge each (a next pass, only if both name it again): the boxed fronts "darker and slightly muddy" against the flat ones (lift the front, keep the side the darker plane); a doubled pale top rim on the library's lower-left crate; a stair-stepped notch at the near crawl crate's top-left corner; a faint red/green fringe at the book piles' outer edges.
+
+Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding, steam-deck green. `foyer:parlor`, `passages:closet` pixel-identical.
+
+Key: `PAIRED-r61-repair65-key.json`. Evidence: `D:/UILOOP/s21/ev65/`.
