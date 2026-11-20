@@ -35011,7 +35011,7 @@ void main(){
         sdW = min(dd*abs(lat)/dep, 0.50*cw);
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + mix(0.44, 0.81, upC)*vSize.y;
-        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.14*ch);
+        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
         cm.x += sdS*sdW*0.5;
         cw   -= sdW*0.5;
         ch   -= lidT;
@@ -35143,9 +35143,9 @@ void main(){
            boards' ends a darker line front to back, its front arris a line of
            light and the outline's ink behind it */
         float lb   = (0.5 - abs(fract((cx0 + cw0)/(2.0*cw0)*3.0) - 0.5))*2.0*cw0/3.0;   // to the nearest joint
-        vec3  lC   = deal*1.30*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
-        lC *= 1.0 - 0.40*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
-        lC *= 1.0 + 0.30*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
+        vec3  lC   = deal*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
+        lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
+        lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         albedo = mix(albedo, lC, onL*in0);
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
