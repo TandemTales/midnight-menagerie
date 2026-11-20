@@ -1135,3 +1135,19 @@ Every lit area judged "light on drawn things", none milky, no glare. Named by bo
 Tests: link-queue 104/0, room-mood 340/0, lampworks 45/0, kennels 69/0, grounding, steam-deck green.
 
 Key: `PAIRED-r61-repair68-key.json`. Evidence: `D:/UILOOP/s21/ev68/`.
+
+## Repair 69: the dormitory's and nursery's tops drawn. MERGED `d86d5f58`, 6-0 (2026-11-20)
+
+Branch `ui/r61-repair69` (`e59b055c` dormitory, `195fcd62` nursery). The next two darkest tops in survey 24. Wall programs gated per subject (`MM_SUBJ == 46`, `== 44`) so the sibling kinds do not grow; the coffered ceiling (pattern 3) lit through `ceilLit` (repair 68's key), which foyer, study and bathhouse share and leave at 0. Wall links: nursery 2.3 to 3.2 s, dormitory 1.6 to 2.4 s (under 4).
+
+- **Dormitory: 2-0 by 2.** In every peg bay a high bracketed shelf of folded linen, a striped hatbox, a strapped trunk; samplers and prints on cords from the picture rail; madder curtains drawn back under a scalloped pelmet; the cove made a plaster cornice with dentils. Top band under luma 8 46% to 39%.
+- **Bedroom (the coffered ceiling only): 2-0 by 1.** A thin lit strip of beam ends; both judges: it "only just reads", the stubs cut by the frame top read partly as slashes.
+- **Nursery: 2-0 by 2.** A bead and dentil course; paper chains swagged hook to hook in red, gold, green and blue; a plum shelf of small toys over each side-wall print; the sconces' light carried up the paper. Top band 37% to 33%.
+
+Both judges: drawn things, darks kept, no glare, nothing milky. Named in the winner: the shelf objects are small, "coloured specks" at 1x; the dormitory's near-right book block cut by the right frame edge (a fragment, minor, both judges); the paper chain tangles with the right chandelier at 3x (one judge); ceilings still only a sliver at the frame top (both).
+
+The over-140 count rose slightly (+17, +22: cream linen and toy highlights) against the brief's "not up"; no judge named glare.
+
+Tests: link-queue 104/0, room-mood 340/0, sleeping-quarters 62/0, nursery 71/0, grounding, steam-deck green. `nursery:sewing` byte-identical.
+
+Key: `PAIRED-r61-repair69-key.json`. Evidence: `D:/UILOOP/s21/ev69/`.
