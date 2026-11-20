@@ -29774,7 +29774,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float xn = clamp(q.x/0.90, -1.0, 1.0);
     col = outside*E*1.55*(0.50 + 0.60*wgRound(xn))*(0.80 + 0.35*smoothstep(-0.5, 0.8, kq*xn));
     col *= 0.62 + 0.48*smoothstep(0.18, 0.66, q.y);
-    float r72Cz = 0.0;   // (round 61 repair 72: the crazing, laid on the lit colour below)
     if (bk < 1.5 || bk > 4.5) {
       /* ROUND 45 (AXINITE), both survey-9 judges: "toy-simple shapes with
          flat colour fills"; "lit tubs". Enamel and paint on cast iron are
@@ -29799,27 +29798,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col = mix(col, vec3(0.42, 0.19, 0.07)*E*1.5*(0.6 + 0.5*rr), rs*onBody*(bk < 0.5 ? 0.55 : 0.30));
       float chip = step(0.80, mmNoise(q*vec2(36.0, 30.0) + seed*2.0))*smoothstep(0.56, 0.64, q.y)*onBody;
       col = mix(col, vec3(0.03, 0.03, 0.035)*E, chip*0.85);
-      /* (round 61 repair 72: the enamel CRAZED -- old glaze on iron goes to
-         hairline cracks: two or three fine dark lines wandering down the
-         swell from under the roll, each forking once, held in the paint's
-         own colour, never a black dash) */
-      if (bk < 1.5) {
-        float cz = 0.0;
-        for (int k = 0; k < 3; k++){
-          float fk = float(k);
-          float cx = (mmHash11(seed*2.7 + fk*3.9) - 0.5)*1.30;
-          float y0 = 0.60 - 0.05*mmHash11(seed*5.1 + fk);
-          float ty = clamp((y0 - q.y)/0.20, 0.0, 1.0);
-          float lx = cx + (fk - 1.0)*0.05*ty + 0.012*sin(q.y*46.0 + fk*2.1 + seed);
-          float on = step(q.y, y0)*step(y0 - 0.20, q.y);
-          cz = max(cz, mmInkP(q.x - lx, qpx, 0.7)*on);
-          /* the fork, off it halfway down */
-          float fx = lx + 0.30*(q.y - (y0 - 0.09))*(mod(fk, 2.0) < 0.5 ? 1.0 : -1.0);
-          cz = max(cz, mmInkP(q.x - fx, qpx, 0.6)*step(q.y, y0 - 0.09)*step(y0 - 0.16, q.y)*0.8);
-        }
-        r72Cz = cz*onBody*mmLod(0.05, qpx);
-        col = mix(col, col*vec3(0.80, 0.74, 0.66), r72Cz*0.6);
-      }
       /* (round 47: and the glaze mirrors the hall as copper does, softer --
          the dark floor in the belly under a bowed horizon, the lit hall
          over it: "no enamel sheen", J2) */
@@ -29842,20 +29820,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       emit += vec3(1.00, 0.70, 0.42)*streak*onBody*0.22;   // (round 45: over the ceiling)
       col *= 0.60 + 0.50*smoothstep(0.18, 0.66, q.y);
       col = mix(col, vec3(0.20, 0.36, 0.30)*E*1.3, smoothstep(0.30, 0.18, q.y)*smoothstep(0.45, 0.75, mmNoise(q*vec2(7.0, 18.0) + seed))*0.7);
-      /* (round 61 repair 72: a DRIP STAIN -- from under the taps' end two
-         runs of verdigris down the swell, thin at the roll and widening
-         where the water stood on the curve) */
-      {
-        float sdC = wgBtSide(seed);
-        float dr = 0.0;
-        for (int k = 0; k < 2; k++){
-          float fk = float(k);
-          float dx = q.x*sdC - (0.70 - 0.09*fk) - 0.006*sin(q.y*38.0 + fk*3.0);
-          float wd = mix(0.007, 0.016, smoothstep(0.62, 0.30, q.y));
-          dr = max(dr, (1.0 - smoothstep(wd, wd + qpx, abs(dx)))*step(q.y, 0.63 - 0.05*fk)*smoothstep(0.20, 0.34 + 0.06*fk, q.y));
-        }
-        col = mix(col, vec3(0.22, 0.38, 0.30)*E*1.25*(0.55 + 0.45*wgRound(xn)), dr*onBody*0.80);
-      }
       /* (round 43 GRAFT, BENITOITE's hammered copper: the windows' cold in a
          thin line down its far side, and the rivets under the roll, a row of
          bright heads) */
@@ -29905,9 +29869,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       gWgShade = mix(gWgShade, 0.82 + 0.38*smoothstep(0.70, 0.86, q.y), onRoll);
       /* the roll overhangs the body: a band of its shadow under the lip */
       gWgShade *= 1.0 - 0.50*smoothstep(0.53, 0.615, q.y)*onBody*(1.0 - onRoll)*(1.0 - inS);
-      /* (round 61 repair 72: the crazing on the lit colour, where the knee
-         cannot press it flat) */
-      gWgShade *= 1.0 - 0.50*r72Cz*(1.0 - onRoll)*(1.0 - inS);
     }
     if (bk > 1.5 && bk < 2.5) {
       /* (round 45 GRAFT, both judges: LARIMAR's copper "with a THICK ROLLED
@@ -30247,16 +30208,14 @@ float gWfCamX = 0.0;   // (round 61 repair 72: the lens's lateral slope, set in 
 /* (round 61 repair 72) a small chip off a stone's arris at c, as a distance;
    its rim inked by the caller */
 float r72Chip(vec2 p, vec2 c, float r, float seed){
-  vec2 v = p - c;
-  float a = atan(v.y, v.x);
-  return length(v) - r*(0.80 + 0.20*sin(a*5.0 + seed*7.0) + 0.10*sin(a*11.0 + seed*3.0));
+  vec2 v = (p - c)/r;
+  return (length(v) - (0.85 + 0.18*sin(v.x*4.0 + v.y*2.6 + seed*7.0)))*r;
 }
 /* ...and a patch of salt bloom at a stone's foot: a small ragged blot,
    never a noise field */
 float r72Bloom(vec2 p, vec2 c, vec2 r, float seed){
   vec2 v = (p - c)/r;
-  float a = atan(v.y, v.x);
-  return (length(v) - (0.78 + 0.16*sin(a*4.0 + seed*5.0) + 0.08*sin(a*9.0 + seed*2.0)))*min(r.x, r.y);
+  return (length(v) - (0.80 + 0.16*sin(v.x*5.0 + v.y*3.0 + seed*5.0)))*min(r.x, r.y);
 }
 #endif
 
@@ -32169,12 +32128,9 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
     /* the end of the plinth, receding */
     pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
     /* salt at the foot */
-    float blm = 1e3;
-    for (int i = 0; i < 4; i++){
-      float fi = float(i);
-      blm = min(blm, r72Bloom(q, vec2((mmHash11(seed*3.9 + fi*2.3) - 0.5)*1.9*HW, 0.020 + 0.03*mmHash11(seed + fi*5.1)),
-                              vec2(0.06 + 0.04*mmHash11(fi*7.7 + seed), 0.022), seed + fi*1.9));
-    }
+    float hb = mmHash11(seed*3.9);
+    float blm = min(r72Bloom(q, vec2((hb - 0.5)*1.6*HW, 0.026), vec2(0.08, 0.022), seed),
+                    r72Bloom(q, vec2((0.5 - hb)*1.4*HW + 0.2, 0.020), vec2(0.06, 0.020), seed + 1.9));
     pC = mix(pC, vec3(0.50, 0.50, 0.46)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
   }
 #endif
@@ -32455,18 +32411,14 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       r72Ins = max(mmInkP(SH*0.5 - f.y - 0.024, px, 0.8)*step(abs(f.x), SW - 0.02)*(1.0 - onSd),
                    mmInkP(SW - f.x*kq - 0.024, px, 0.8)*step(abs(f.y), SH*0.5 - 0.02)*(1.0 - onSd))*0.45;
       /* chips */
-      float chp = min(min(r72Chip(f, vec2(-SW, -SH*0.5), 0.040, seed), r72Chip(f, vec2(SW, -SH*0.5), 0.032, seed + 1.3)),
-                      r72Chip(f, vec2(-SW, SH*0.5), 0.034, seed + 2.7));
+      float chp = min(r72Chip(f, vec2(-SW, -SH*0.5), 0.040, seed), r72Chip(f, vec2(SW, -SH*0.5), 0.032, seed + 1.3));
       float onCp = wfIn(chp, px)*(1.0 - onSd);
       face = mix(face, stone*1.55*(0.85 + 0.25*smoothstep(-0.03, 0.03, kq*f.x)), onCp*0.85);
       r72Ins = max(r72Ins, mmInkP(chp, px, 0.9)*0.70*step(chp, 0.012));
       /* salt bloom at the foot */
-      float blm = 1e3;
-      for (int i = 0; i < 4; i++){
-        float fi = float(i);
-        vec2 c = vec2((mmHash11(seed*1.7 + fi*3.3) - 0.5)*1.6*SW, -SH*0.5 + 0.035 + 0.07*mmHash11(seed*2.9 + fi));
-        blm = min(blm, r72Bloom(f, c, vec2(0.040 + 0.020*mmHash11(fi + seed), 0.022), seed + fi));
-      }
+      float hb = mmHash11(seed*1.7);
+      float blm = min(r72Bloom(f, vec2((hb - 0.5)*1.4*SW, -SH*0.5 + 0.045), vec2(0.055, 0.024), seed),
+                      r72Bloom(f, vec2((0.5 - hb)*1.2*SW + 0.06, -SH*0.5 + 0.085), vec2(0.038, 0.020), seed + 1.0));
       face = mix(face, vec3(0.62, 0.62, 0.57)*shade*(0.85 + 0.25*gr), wfIn(blm, px)*0.65*(1.0 - onSd));
       /* the side face */
       vec3 sC = stone*sLit*(1.0 - 0.25*su)*(0.92 + 0.12*gr);
@@ -32492,8 +32444,7 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     bs = mix(bs, vec3(0.12, 0.16, 0.09)*(0.7 + 0.5*gr), smoothstep(0.05, 0.0, q.y)*0.6);
 #if MM_SH59
     /* (round 61 repair 72: the base a block too -- its end the lens sees,
-       lit or in shade, its front arris on the key's side caught, a chip off
-       its outer corner, salt in blots along its foot) */
+       lit or in shade, its front arris on the key's side caught) */
     {
       float cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
       float bW  = clamp(0.30*abs(gWfCamX), 0.0, 0.10);
@@ -32501,12 +32452,6 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       float sLit = cs*kq > 0.0 ? 0.95 : 0.50;
       bs = mix(bs, bs*sLit*(1.0 - 0.25*clamp((q.x*cs - (0.38 - bW))/max(bW, 1e-4), 0.0, 1.0)), onBS);
       bs *= 1.0 + 0.30*smoothstep(0.022, 0.012, 0.38 - q.x*kq)*(1.0 - onBS)*step(q.y, 0.124);
-      float chp = r72Chip(q, vec2(-0.38*cs, 0.13), 0.030, seed + 4.1);
-      bs = mix(bs, vec3(0.42, 0.39, 0.33)*(0.85 + 0.25*gr), wfIn(chp, px)*0.80);
-      float blm = min(r72Bloom(q, vec2(-0.20*cs, 0.030), vec2(0.050, 0.020), seed + 6.0),
-                      r72Bloom(q, vec2(0.12*cs, 0.024), vec2(0.035, 0.016), seed + 7.0));
-      bs = mix(bs, vec3(0.50, 0.50, 0.46)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
-      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*wfIn(base, px)*0.65);
       ink = max(ink, mmInkP(q.x*cs - (0.38 - bW), px, 1.0)*step(0.015, bW)*step(q.y, 0.13)*wfIn(base, px)*0.50);
     }
 #endif
@@ -32527,24 +32472,6 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     vec3 ed = sand*(0.62 + 0.30*gr)*(0.65 + 0.45*smoothstep(0.0, 0.16, b.y));
     ed = mix(ed, sand*1.25*(0.9 + 0.2*gr), smoothstep(0.130, 0.150, b.y));
     ed = mix(ed, ed*0.70, smoothstep(-0.24, -0.30, b.x));
-#if MM_SH59
-    /* (round 61 repair 72: the ledger's edge LETTERED -- a row of short cut
-       strokes along it, the words broken where the stone is; its sound
-       corner chipped; salt in blots at its foot) */
-    {
-      float lr = step(abs(b.y - 0.072), 0.020)*step(-0.22, b.x)*step(b.x, 0.30);
-      float lch = abs(fract(b.x/0.026 + 0.5) - 0.5);
-      float lwd = step(0.25, mmHash11(floor(b.x/0.10) + seed*1.3));
-      float lt = lr*lwd*smoothstep(0.30, 0.18, lch)*(0.75 + 0.25*step(0.5, fract(b.x*37.0)));
-      ed = mix(ed, ed*0.40, lt*mmLod(0.026, px));
-      float chp = r72Chip(b, vec2(0.36, 0.158), 0.030, seed + 8.2);
-      ed = mix(ed, sand*1.35*(0.9 + 0.2*gr), wfIn(chp, px)*0.80);
-      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*wfIn(ledge, px)*0.65);
-      float blm = min(r72Bloom(b, vec2(0.05, 0.022), vec2(0.060, 0.018), seed + 9.0),
-                      r72Bloom(b, vec2(0.26, 0.018), vec2(0.035, 0.015), seed + 9.7));
-      ed = mix(ed, vec3(0.54, 0.53, 0.48)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
-    }
-#endif
     wfLay(col, ink, ledge, ed, px, 0.95);
     ink = max(ink, mmInkP(b.y - 0.136, px, 1.0)*0.60*wfIn(ledge, px));
     float sr2 = clamp(sk2.y/0.074, -1.0, 1.0);
@@ -32648,7 +32575,7 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
     ink = max(ink, onPl*mmLod(0.05, px)*max(mmInkP(q.y - 0.092, px, 1.0)*0.55, mmInkP(jx, px, 1.0)*0.45*(1.0 - topE)));
 #if MM_SH59
     /* (round 61 repair 72: the plinth a block -- its end the lens sees, lit
-       or in shade; a chip off each front corner; salt in blots at its foot) */
+       or in shade) */
     {
       float cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
       float eW  = clamp(0.40*abs(gWfCamX), 0.0, 0.16);
@@ -32656,13 +32583,6 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
       float eLit = cs*kq > 0.0 ? 0.95 : 0.55;
       shd = mix(shd, shd*eLit, onE*onPl);
       ink = max(ink, mmInkP(q.x*cs - (0.70 - eW), px, 1.0)*step(0.02, eW)*step(q.y, 0.094)*onPl*0.55);
-      float chp = min(r72Chip(q, vec2(-0.70, 0.094), 0.030, seed + 5.3), r72Chip(q, vec2(0.70, 0.094), 0.026, seed + 6.1));
-      col = mix(col, vec3(0.62, 0.55, 0.44)*(0.85 + 0.25*smoothstep(-0.5, 0.5, kq*q.x)), wfIn(chp, px)*onPl*0.80);
-      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*onPl*0.6);
-      float blm = min(min(r72Bloom(q, vec2(-0.38, 0.022), vec2(0.07, 0.020), seed + 1.0),
-                          r72Bloom(q, vec2(0.10, 0.018), vec2(0.05, 0.016), seed + 2.0)),
-                      r72Bloom(q, vec2(0.46, 0.026), vec2(0.04, 0.018), seed + 3.0));
-      col = mix(col, vec3(0.66, 0.64, 0.58)*0.85, wfIn(blm, px)*onPl*0.45);
     }
 #endif
   }
