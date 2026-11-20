@@ -5817,7 +5817,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   return h * solidM;
 }
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 15 || MM_ROOMS == 16
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
 /* ═══ ROUND 28 (MAUVEINE): A WALL LIT IN ITS OWN POOLS, for the wings of
    rounds 22-23 that the round-24 graft (rPool, rSconce) never reached. The
    rig carries five lamps; a corridor twenty metres deep, a kitchen's far
@@ -7797,6 +7797,7 @@ float lwPulley(vec2 p, float R, float px){
 }
 float lampWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
+  g28Pool = 0.0; g28PoolC = vec3(1.0);   // (round 61 repair 68: the upper walls lay their pools)
   float far = step(0.5, uFar);
   float px = max(qpx, 0.003);
   /* (the program's lines are drawn with the pixel passed in, not read off
@@ -7852,6 +7853,96 @@ float lampWallH(vec2 q, float qpx, out float occ){
              * step(1.25, q.y)*step(q.y, SY)*bOn;
     col = mix(col, vec3(0.16, 0.08, 0.04)*(lum*1.6 + 0.006), bl);
     gInk = max(gInk, bl*0.45);
+    /* (round 61 repair 68: the shaft's lower arris and the pulleys' rims
+       catch the shop's light from below -- iron that has been handled, a
+       stop warmer than the soot; lit by the pools below, never emitting) */
+    float shA = mmBandA(q.y, SY - 0.045, SY - 0.045 + max(0.028, px*2.2), px);
+    col = mix(col, brass*0.42, shA);
+    col = mix(col, brass*0.30, pul*smoothstep(SY + 0.05, SY - 0.25, q.y));
+    }
+    /* ===== THE UPPER WALLS, DRAWN AND LIT (round 61 repair 68, survey 24:
+       the lampworks' top the darkest in the house -- 71% of its top-left
+       corner under luma 8 -- and its judges: "upper walls and ceilings that
+       are painted and lit in every wing rather than left to fall to black").
+       What the shop keeps up there, each piece lit from below by the lamps
+       on the benches and the rails (p28Pool) and nothing of it lit itself:
+       on the end wall a third shelf of stock, unlit; on the long walls the
+       riveted tie girder carried round under the roof, and on each pier
+       between the windows a rack of three shelves on iron brackets --
+       chimneys, globes and tins of lamp glass. ===== */
+    if (q.y > 2.95) {
+      if (far > 0.5) {
+        p28Pool(vec2(ax - 7.4, q.y - 3.6), vec2(4.6, 2.6), 3.0, vec3(1.00, 0.62, 0.30));
+      } else {
+        const float WPp = 4.6;
+        float pcx = q.x - floor(q.x/WPp + 0.5)*WPp;            // from the pier's middle
+        p28Pool(vec2(pcx, q.y - 3.9), vec2(1.7, 2.1), 4.4, vec3(1.00, 0.62, 0.30));
+        float onP = step(abs(pcx), 0.98)*step(q.y, 5.75);
+        if (onP > 0.5) {
+          float sr = clamp(floor((q.y - 3.20)/0.80), 0.0, 2.0);
+          float sy = 3.20 + sr*0.80;
+          float shf = mmBandA(q.y, sy - 0.045, sy, px)*step(abs(pcx), 0.92);
+          float shL = mmBandA(q.y, sy - 0.045, sy - 0.045 + max(0.020, px*2.0), px)*step(abs(pcx), 0.92);
+          float shU = mmBandA(q.y, sy - 0.16, sy - 0.045, px)*step(abs(pcx), 0.92);
+          /* the brackets: an iron knee under each end */
+          float bx = abs(pcx) - 0.70;
+          float brk = (1.0 - smoothstep(0.016, 0.016 + px, abs(bx + (sy - 0.045 - q.y)*0.6)))*step(sy - 0.30, q.y)*step(q.y, sy - 0.045)
+                    + (1.0 - smoothstep(0.016, 0.016 + px, abs(bx)))*step(sy - 0.30, q.y)*step(q.y, sy - 0.045);
+          col = mix(col, col*0.40, shU*(1.0 - brk));
+          col = mix(col, iron*1.6, clamp(brk, 0.0, 1.0));
+          col = mix(col, wood*0.95, shf);
+          col = mix(col, wood*1.65, shL);
+          h += shf*0.30 + brk*0.20;
+          penN(q.y - sy + 0.045, 1.1, 0.85*step(abs(pcx), 0.92));
+          /* the stock: every 0.21 m a chimney, a globe or a tin */
+          float ii = floor((pcx + 0.90)/0.21);
+          float ix = pcx + 0.90 - (ii + 0.5)*0.21;
+          float ik = mmHash11(ii*5.1 + sr*7.7 + floor(q.x/WPp + 0.5)*3.3 + uSeed);
+          vec2 iq = vec2(ix, q.y - sy);
+          float inR = step(abs(pcx), 0.86)*step(0.12, ik);
+          float itD;
+          vec3 itC;
+          if (ik < 0.45) {
+            /* a chimney stood up: a glass tube with its bulb */
+            float cw = 0.036 + 0.030*exp(-pow((iq.y - 0.12)/0.055, 2.0));
+            itD = max(abs(iq.x) - cw, max(-iq.y, iq.y - 0.30));
+            itC = glassC*(0.55 + 1.30*smoothstep(cw - 0.012, cw, abs(iq.x)));
+          } else if (ik < 0.72) {
+            /* a globe on its collar */
+            itD = min((length(iq - vec2(0.0, 0.11)) - 0.085), mmBox(iq - vec2(0.0, 0.015), vec2(0.035, 0.015), 0.004));
+            itC = mix(glassC*0.7, vec3(0.62, 0.50, 0.30)*(lum*1.6 + 0.012), step(0.62, ik))
+                * (0.55 + 0.75*smoothstep(-0.06, 0.08, iq.y - 0.11 - iq.x*0.4));
+          } else {
+            /* a tin of wicks or burners, its lid lit */
+            itD = mmBox(iq - vec2(0.0, 0.065), vec2(0.070, 0.065), 0.006);
+            itC = mix(vec3(0.42, 0.12, 0.07), vec3(0.16, 0.26, 0.30), step(0.86, ik))*(lum*2.4 + 0.012)
+                * (0.50 + 0.70*sqrt(max(1.0 - (ix/0.07)*(ix/0.07), 0.0)));
+            itC = mix(itC, brass*0.55, mmBandA(iq.y, 0.110, 0.130, px));
+          }
+          float it = cvN(-itD)*inR;
+          col = mix(col, itC, it);
+          h += it*0.25;
+          penN(itD, 1.0, 0.75*inR);
+          gloss = max(gloss, it*0.5);
+        }
+        /* THE TIE GIRDER carried round the long walls under the roof, its
+           lattice web, its rivets, its lower flange catching the shop */
+        if (q.y > uCeil - 0.95) {
+          float GB = uCeil - 0.70, GT = uCeil - 0.30;
+          float gir = mmBandA(q.y, GB, GT, px);
+          float fl = mmBandA(q.y, GB, GB + 0.07, px) + mmBandA(q.y, GT - 0.07, GT, px);
+          float web = mmInkP(abs(mmRowX(q.x, 0.80) - 0.40) - (q.y - GB - 0.07)*(0.80/(GT - GB - 0.14)), px, 2.0)
+                    * step(GB + 0.07, q.y)*step(q.y, GT - 0.07);
+          float flL = mmBandA(q.y, GB, GB + max(0.030, px*2.2), px);
+          vec3 gc = iron*1.5*(0.7 + 0.6*smoothstep(GT, GB, q.y));
+          col = mix(col, col*0.45, gir*(1.0 - clamp(fl + web, 0.0, 1.0)));
+          col = mix(col, gc, clamp(fl + web, 0.0, 1.0)*gir);
+          col = mix(col, brass*0.40, flL);
+          h += (fl + web)*gir*0.35;
+          penN(q.y - GB, 1.2, 0.9); penN(q.y - GT, 1.2, 0.9);
+          p28Pool(vec2(0.0, q.y - GB), vec2(30.0, 0.55), 0.8, vec3(1.00, 0.62, 0.30));
+        }
+      }
     }
     if (far > 0.5) {
       /* ===== THE GLASS FURNACE: a brick beehive on the axis ===== */
@@ -7958,7 +8049,7 @@ float lampWallH(vec2 q, float qpx, out float occ){
         emitF += fl*step(q.y, GB + 0.07)*0.06;
       }
       /* ===== THE BENCHES either side of it ===== */
-      if (ax > 2.55 && q.y < 3.30) {
+      if (ax > 2.55 && q.y < 4.04) {   // (round 61 repair 68: 3.30 -> 4.04, the third shelf)
       float onB = step(2.70, ax);
       float top = mmBandA(q.y, 0.86, 0.95, px)*onB;
       float legs = cvN(-mmBox(vec2(mmRowX(cx, 1.6) - 0.8, q.y - 0.43), vec2(0.05, 0.43), 0.01))*onB;
@@ -8023,7 +8114,9 @@ float lampWallH(vec2 q, float qpx, out float occ){
          Oil lamps of every size, a lantern among them, brass and iron; a few
          burning to be tried, each a flame in its chimney and its warmth its
          own, and the rest dark glass catching the furnace */
-      for (int s = 0; s < 2; s++){
+      /* (round 61 repair 68: and a third shelf over them, stock not lit --
+         the end wall's upper tier drawn where it was brick fallen to black) */
+      for (int s = 0; s < 3; s++){
         float sy = 2.20 + float(s)*0.62;
         float sh = mmBandA(q.y, sy - 0.04, sy, px)*onB;
         float shU = mmBandA(q.y, sy - 0.10, sy - 0.04, px)*onB;
@@ -8035,7 +8128,7 @@ float lampWallH(vec2 q, float qpx, out float occ){
         float lx = cx - (li + 0.5 - float(s)*0.5)*0.36;
         float lk = mmHash11(li*3.3 + float(s)*11.0 + uSeed);
         float has = step(0.10, lk)*onB;
-        float lit = step(0.66, mmHash11(li*7.9 + float(s)*5.0 + uSeed));
+        float lit = step(0.66, mmHash11(li*7.9 + float(s)*5.0 + uSeed))*step(float(s), 1.5);
         float warm = mmHash11(li*2.3 + float(s));
         vec3 flameC = mix(vec3(1.00, 0.62, 0.26), vec3(1.00, 0.86, 0.60), warm);
         float lg, lf;
@@ -8219,6 +8312,18 @@ float lampWallH(vec2 q, float qpx, out float occ){
       col = mix(col, bc*(0.8 + 0.3*mmHash11(bi)), box);
       h += sh*0.3 + box*0.2;
       penN(boD, 1.0, 0.7*onF*step(0.25, mmHash11(bi*5.7 + float(s)*3.0)));
+    }
+    /* (round 61 repair 68: the shelves of boxed candles and the frames'
+       hoods take the light of the candles burning on the bench below -- a
+       broad warm pool up the wall over each, nothing lit itself) */
+    if (q.y > 3.10) {
+      /* (over the tapers' rods only: lit, the pale wax went near-white) */
+      float up68 = smoothstep(3.10, 3.40, q.y);
+      for (int k = -1; k <= 1; k++){
+        float ck = ci + float(k);
+        float lc68 = step(0.5, mmHash11(ck*2.3 + uSeed))*onF;
+        p28Pool(vec2(cxl - 0.62 - float(k)*1.5, q.y - 3.70), vec2(1.30, 1.60), 1.5*lc68*up68, vec3(1.00, 0.64, 0.32));
+      }
     }
   }
 
@@ -11355,6 +11460,7 @@ float knStraw(vec2 q, float px, out float dk){
 #define KCV(f) clamp(0.5 + (f)/px, 0.0, 1.0)
 float kennelWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
+  g28Pool = 0.0; g28PoolC = vec3(1.0);   // (round 61 repair 68: the range's frame lays its pool)
   float far = step(0.5, uFar);
   float px = max(qpx, 0.003);
   gPx = px;
@@ -11570,6 +11676,56 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     col = mix(col, iron, lan);
     col = mix(col, vec3(1.0, 0.82, 0.55)*(lum*2.0 + 0.04), lanG);
     emitW += lanG*1.3 + 0.12*exp(-length(lq*vec2(0.8, 1.0))*2.2);
+    /* (round 61 repair 68, survey 24: the range's upper wall was the house's
+       darkest top -- "upper walls and ceilings painted and lit rather than
+       left to fall to black". A kennel range is a BARN: its frame carried up
+       from the stall partitions to the WALL PLATE under the ceiling, a knee
+       brace each side of every post, and a coil of rope or a halter hung on
+       a peg on every other post. Nothing here emits: the lanterns on their
+       hooks below lay a broad warm pool up the frame (p28Pool), the plate
+       takes it on its lower arris and the posts on the face toward the
+       lantern; the brick between stays dark.) */
+    if (q.y > LY + 0.06) {
+      float PT = uCeil - 0.30;
+      float e = SW*0.5 - abs(sx);                    // metres from the nearest partition
+      float pd = e - 0.065;
+      float upW = 1.0 - win;
+      float postU = KCV(-pd)*step(q.y, PT)*upW;
+      /* the knee braces: up from the post to the plate, 0.6 m each way */
+      float bd = abs((PT - q.y) + e - 0.62)*0.7071 - 0.032;
+      float brc = KCV(-bd)*step(0.04, e)*step(e, 0.62)*step(PT - 0.62, q.y)*step(q.y, PT)*upW*(1.0 - postU);
+      /* the wall plate, oak, its foot lit */
+      float plate = mmBandA(q.y, PT, uCeil + 0.10, px);
+      float arris = mmBandA(q.y, PT, PT + max(0.035, px*2.2), px);
+      /* the lantern below lights the side of the post toward it */
+      float pI = floor(u/SW + 0.5);
+      float face = smoothstep(-0.05, 0.05, (u - pI*SW)*sign(1e-4 - lpx));
+      vec3 pC = oak*1.10*(0.60 + 0.55*face);
+      col = mix(col, col*0.72, smoothstep(PT - 0.9, PT, q.y)*(1.0 - win));   // the brick under the plate in its shadow
+      col = mix(col, oak*1.05*(0.85 + 0.30*smoothstep(PT, uCeil, q.y)), plate);
+      col = mix(col, oak*2.10, arris);
+      col = mix(col, oak*1.20, brc);
+      col = mix(col, pC, postU);
+      h += plate*0.40 + postU*0.35 + brc*0.30;
+      penN(q.y - PT, 1.2, 0.9);
+      penN(pd, 1.1, 0.85*step(q.y, PT)*upW);
+      penN(bd, 1.0, 0.75*step(0.04, e)*step(e, 0.62)*step(PT - 0.62, q.y)*step(q.y, PT)*upW*(1.0 - postU));
+      occ = max(occ, postU);
+      /* a peg on every other post, and on it a coil of rope or a halter */
+      float pk2 =mmHash11(pI*4.7 + uSeed);
+      vec2 cq = vec2(u - pI*SW, q.y - (LY + 0.62));
+      float onC = step(0.5, mod(pI, 2.0))*upW;
+      float rr = length(vec2(cq.x, (cq.y + 0.19)*1.10));
+      float coil = max(KCV(-(abs(rr - 0.175) - 0.022)), KCV(-(abs(rr - 0.120) - 0.018)))*step(cq.y, 0.02)*onC;
+      float peg = KCV(-(length(cq) - 0.030))*onC;
+      vec3 rope = mix(vec3(0.58, 0.46, 0.26),vec3(0.52, 0.18, 0.08), step(0.55, pk2))*(lum*2.6 + 0.014);
+      col = mix(col, rope*(0.55 + 0.75*smoothstep(-0.30, -0.02, cq.y)), clamp(coil, 0.0, 1.0));
+      col = mix(col, brass*0.8, peg);
+      h += coil*0.25;
+      /* the pool: the lantern's light carried up the frame, broad and low */
+      /* (not on the window's glass: the night is on the other side of it) */
+      p28Pool(vec2(lpx, q.y - LY - 0.30), vec2(2.30, 1.25), 1.8*upW*(1.0 - lan), vec3(1.00, 0.64, 0.32));
+    }
   }
 #else
   {
@@ -13738,8 +13894,9 @@ void main(){
   /* (round 24 graft: the wall's own candle pools -- see rPool) */
   col += alb * gRPoolC * gRPool;
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 15 || MM_ROOMS == 16
-  /* (round 28: the same, for the wings rounds 22-23 drew -- p28Pool) */
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
+  /* (round 28: the same, for the wings rounds 22-23 drew -- p28Pool;
+     round 61 repair 68: and the Lampworks' upper walls) */
   col += alb * g28PoolC * g28Pool;
 #endif
 
@@ -14950,6 +15107,9 @@ uniform vec3  uCamera;
 #else
 uniform float uIsCeiling;
 #endif
+/* (round 61 repair 68: how much of the room's lantern light a beamed
+   ceiling's members take, MM_PAT 6 -- 0 where the room does not ask) */
+uniform float uCeilLit;
 varying vec2  vUv;
 varying float vDepth;
 varying vec3  vWorld;
@@ -15431,6 +15591,9 @@ void main(){
      they take below -- x its lit edges, y its soffits, z its boards; w the
      grain drawn along them, repair 64) */
   vec4 p63 = vec4(0.0);
+#endif
+#if MM_PAT == 6 || MM_PAT == 8
+  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light)
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16326,6 +16489,19 @@ void main(){
     pat = mix(pat, 0.38 + 0.46*soff6 + 0.14*mmFbm3(vec2(w.x*7.0, w.y*0.9) + uSeed*2.0), beam6);
     /* the shadow each beam throws on the boards and joists beside it */
     pat -= 0.20*(1.0 - smoothstep(0.17, 0.42, by6))*(1.0 - beam6);
+#if MM_PAT == 6
+    /* (round 61 repair 68: the members' light, for the rooms that ask --
+       uCeilLit; see where the ceiling falls toward the eye. x the beam's
+       lower arrises and the joists' edges on the room's side, y the beams'
+       soffits, z the boards) */
+    {
+      float aw = max(0.014, aaC*0.9);
+      float arr = (1.0 - smoothstep(aw*0.5, aw, abs(by6 - 0.155)));
+      float jo = w.x - floor(w.x/0.52 + 0.5)*0.52;
+      float jE = (1.0 - smoothstep(aw*0.5, aw, abs(jx6 - 0.030)))*(1.0 - beam6)*step(jo*w.x, 0.0);
+      p68 = vec3(max(arr, jE*0.55), beam6*(0.55 + 0.45*soff6) + joist6*0.45, (1.0 - beam6)*(1.0 - joist6)*(1.0 - 0.5*seam6));
+    }
+#endif
   } else if (uPattern < 7.5) {               // 7 plaster rose + moulding
     /* ROUND 16 ITEM 2, judge 1 on the ballroom: the new plaster ceiling has
        "colour and texture but no rose, rib or beam, and the chandelier hangs
@@ -16369,6 +16545,19 @@ void main(){
     pat = (1.0 - smoothstep(0.09, 0.22, bay))*0.75
         + (1.0 - smoothstep(0.06, 0.16, zig))*(1.0 - smoothstep(0.35, 1.4, bay))*0.55;
     pat = pat*0.9 - 0.18 + mmFbm3(w*2.6 + uSeed)*0.26;
+#if MM_PAT == 8
+    /* (round 61 repair 68: the truss's members, for the light they take --
+       x the bottom chord's lower arrises and the web's lit edge, y the
+       chords and the web, z the roof boards between) */
+    {
+      float aw = max(0.020, max(mpp.x, mpp.y)*1.6);
+      float chord = 1.0 - smoothstep(0.09, 0.09 + aw, bay);
+      float webM = (1.0 - smoothstep(0.06, 0.06 + aw, zig))*(1.0 - smoothstep(0.35, 1.4, bay))*(1.0 - chord);
+      float arr = (1.0 - smoothstep(aw*0.5, aw, abs(bay - 0.075)));
+      float wE = (1.0 - smoothstep(aw*0.5, aw, abs(zig - 0.045)))*(1.0 - smoothstep(0.35, 1.4, bay))*(1.0 - chord);
+      p68 = vec3(max(arr, wE*0.55), chord + webM*0.70, (1.0 - chord)*(1.0 - webM));
+    }
+#endif
 #if MM_FLOORX == 2
   } else if (uPattern > 14.5 && uPattern < 15.5) {   // 15 the attic's roof (round 23)
     /* "The rafters are diagonal lines scrawled over a blue cloud texture"
@@ -19077,6 +19266,29 @@ void main(){
     col += (vec3(1.00, 0.54, 0.25)*p63.x*0.150
             + oak63*(p63.y*0.180*(1.0 - 0.50*p63.w) + p63.z*0.045)) * reach * nearK * uGain * 3.4;
     col = mix(col, vec3(mmLum(col))*vec3(2.00, 0.80, 0.45), 0.60);
+  }
+#endif
+#if MM_PAT == 6 || MM_PAT == 8
+  /* (round 61 repair 68, survey 24: the kennels' ceiling the darkest top of
+     the house with the lampworks'. Its beams and joists were drawn and fell
+     to black overhead. As the passages' (repair 63): each member takes what
+     the room's lanterns reach of it, laid after the fall toward the eye --
+     the beams' lower arrises and the joists' edges in the lanterns' amber,
+     the soffits a stop over the boards, the boards the timber's own dark.
+     Only where the room asks for it (uCeilLit): the Kitchens' ceiling, on
+     the same program, is as it was.) */
+  if (uIsCeiling > 0.5 && uCeilLit > 0.001) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 oak68 = vec3(0.28, 0.13, 0.07);
+    col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
+            + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
 #endif
   /* THE NIGHT IS ON THE OTHER SIDE OF IT. Glass is not a surface: the panes
