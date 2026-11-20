@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-kennels-kennels": {
+  "new_is_A": false
+ },
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": false
+ },
+ "SURVEY-room-lampworks-lampworks": {
+  "new_is_A": true
+ },
+ "SURVEY-room-nursery-nursery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-passages-passage": {
+  "new_is_A": true
+ },
+ "SURVEY-room-sleeping-dormitory": {
+  "new_is_A": false
+ },
+ "SURVEY-room-study-library": {
+  "new_is_A": false
+ }
+}
