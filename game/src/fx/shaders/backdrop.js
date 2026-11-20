@@ -5817,7 +5817,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   return h * solidM;
 }
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12 || MM_ROOMS == 14
 /* ═══ ROUND 28 (MAUVEINE): A WALL LIT IN ITS OWN POOLS, for the wings of
    rounds 22-23 that the round-24 graft (rPool, rSconce) never reached. The
    rig carries five lamps; a corridor twenty metres deep, a kitchen's far
@@ -8628,6 +8628,25 @@ float atticWallH(vec2 q, float qpx, out float occ){
     mmPen(q.y - CY + 0.11, 1.2, 0.9*step(ax, cHW)); mmPen(q.y - CY - 0.11, 1.2, 0.9*step(ax, cHW));
     mmPen(ax - 0.11, 1.2, 0.9*step(CY, q.y)*step(q.y, roofY));
     mmPen(sSegD(vec2(ax, q.y), sa, sb) - 0.09, 1.1, 0.85*step(uCeil, q.y));
+    /* (round 61 repair 73, survey 24: the attic's top among the darkest
+       left in the house -- its gable's truss and brick fell to black round
+       the window. The truss takes the room's light on its LOWER faces, as a
+       timber does lit from below: the collar's soffit, the rakes' and the
+       wall plate's undersides, each a band two pixels deep at the least
+       inside its ink, in the oak's own warm; and the lanterns on the boards
+       lay a broad warm pool up the gable from below (p28Pool -- the light
+       on the brick and the timber, never on the window's glass)) */
+    float r73Low = 0.0;
+    {
+      float aw = max(0.035, px*2.2);
+      float rk = step(uCeil, q.y)*step(q.y, roofY)*(1.0 - smoothstep(aw*0.5, aw*0.5 + px, abs(rake - 0.30 + aw*0.5 + px)));
+      float sf = (1.0 - smoothstep(aw*0.5, aw*0.5 + px, abs(q.y - (CY - 0.11) - aw*0.5 - px)))*step(ax, cHW - 0.02);
+      float pl = 1.0 - smoothstep(aw*0.5, aw*0.5 + px, abs(q.y - (uCeil - 0.12) - aw*0.5 - px));
+      r73Low = max(max(rk, sf), pl);
+      col = mix(col, oak*1.85, r73Low*0.85);
+      p28Pool(vec2(ax - 4.0, q.y - 1.5), vec2(2.9, 2.5), 1.25, vec3(1.00, 0.62, 0.30)*1.3);
+      p28Pool(vec2(ax - 3.0, q.y - 3.3), vec2(1.9, 1.3), 0.70, vec3(1.00, 0.62, 0.30)*1.3);
+    }
     /* the peg holes at the joints */
     if (isArch < 0.5) {
       /* ---- THE OCULUS: the great round window open on the night ---- */
@@ -8716,6 +8735,10 @@ float atticWallH(vec2 q, float qpx, out float occ){
       float lmp = mmCover(-mmBox(vec2(shx + 0.40, q.y - 0.95), vec2(0.06, 0.12), 0.04));
       emitW += lmp*1.4 + 0.12*exp(-length(vec2(shx + 0.40, q.y - 1.0))*2.5);
       col = mix(col, vec3(1.0, 0.8, 0.5)*(lum*2.0 + 0.03), lmp);
+      /* (round 61 repair 73) ...its lamp lays its own warm pool on the
+         gable round it, up the brick to the strut and the rake over it */
+      p28Pool(vec2(shx + 0.40, q.y - 1.30), vec2(1.30, 1.70), 1.6, vec3(1.00, 0.64, 0.32)*1.4);
+      g28Pool *= 1.0 - inO*(1.0 - bars);
     } else {
       /* ---- THE ARCHIVE'S GABLE: cases of books to the roof, stepped under
          its rakes, a ladder, and a small round light at the apex ---- */
@@ -14394,7 +14417,7 @@ void main(){
   /* (round 24 graft: the wall's own candle pools -- see rPool) */
   col += alb * gRPoolC * gRPool;
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12 || MM_ROOMS == 14
   /* (round 28: the same, for the wings rounds 22-23 drew -- p28Pool;
      round 61 repair 68: and the Lampworks' upper walls) */
   col += alb * g28PoolC * g28Pool;
@@ -16093,7 +16116,7 @@ void main(){
      the beam's shadow) */
   vec4 p63 = vec4(0.0);
 #endif
-#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5
+#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5 || MM_PAT == 15
   vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers'; repair 70 the bath hall's girders)
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
@@ -17164,6 +17187,21 @@ void main(){
     float timber = clamp(max(max(mR*0.85, mP), max(mPu, mRidge)), 0.0, 1.0);
     pat = 0.04 - mB*0.04 - mRs*0.04 + timber*0.78 + mP*0.14 + mPu*0.12;
     cellv = mmHash11(floor(w.y/0.50)*3.1 + uSeed);
+#if MM_PAT == 15
+    /* (round 61 repair 73: the roof's members, for the light the lanterns
+       below lay on them -- x the arrises of the principals, the purlins and
+       the common rafters, y the timber, z the boarding between) */
+    {
+      float aw = max(0.020, jw*0.9);
+      /* (one arris of each common rafter, the same side all down the roof,
+         so each reads as a timber lit along its edge, not a ruled pair) */
+      float rjs = (fract(w.y/0.50 + 0.5) - 0.5)*0.50;
+      float eR  = (1.0 - smoothstep(aw*0.5, aw, abs(rjs - 0.048)))*(1.0 - smoothstep(0.10, 0.20, mp));
+      float eP  = 1.0 - smoothstep(aw*0.5, aw, abs(pj - 0.115));
+      float ePu = 1.0 - smoothstep(aw*0.5, aw, abs(pu - 0.115));
+      p68 = vec3(max(max(eR*0.55, eP), ePu*0.85), timber, (1.0 - timber)*(1.0 - mB*0.5));
+    }
+#endif
     /* the skylight: a glazed frame between two rafters on the moon side */
     vec2 sk = vec2(vWorld.x - 2.6, vWorld.z + 8.6);
     float skD = max(abs(sk.x) - 1.0, abs(sk.y) - 0.75);
@@ -19887,6 +19925,27 @@ void main(){
     col *= 1.0 - 0.22*p63.x*uCeilLit;   // (repair 71: the beam's shadow on what lies beyond it)
     col +=(vec3(1.00, 0.56, 0.26)*p68.x*0.130
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
+  }
+#endif
+#if MM_PAT == 15
+  /* (round 61 repair 73, survey 24: the attic's roof, its near slopes the
+     darkest corners of its frame. As the kennels' (repair 68): what the
+     lanterns on the boards reach of its timber -- the principals', the
+     purlins' and the rafters' arrises in the lanterns' amber, the timber a
+     stop over the boarding, the boarding its own dark pine. Laid after the
+     fall toward the eye; never on the skylight's glass.) */
+  if (uIsCeiling > 0.5) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 pine73 = vec3(0.30, 0.16, 0.08);
+    col += (vec3(1.00, 0.58, 0.28)*p68.x*0.045
+            + pine73*(p68.y*0.050 + p68.z*0.012)) * reach * nearK * uGain * 3.4 * (1.0 - glazed);
   }
 #endif
 #if MM_PAT == 5
