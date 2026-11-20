@@ -9269,6 +9269,59 @@ float nurseryWallH(vec2 q, float qpx, out float occ){
   col = mix(col, trim*1.3, cpr);
   h += corn*(0.3 + 0.2*cs);
   mmPen(q.y - CO, 1.2, 0.85); mmPen(q.y - CO - 0.10, 1.0, 0.6); mmPen(q.y - uCeil + 0.10, 1.0, 0.5);
+#if MM_SUBJ == 44
+  /* (round 61 repair 69, survey 24: the nursery's top among the darkest in
+     the house -- "upper walls and ceilings painted and lit rather than left
+     to fall to black". Over the frieze the CORNICE moulded as a plaster
+     one is -- a bead, a run of dentils, the cove -- each member's lower face
+     taking the fire's and the sconces' light from the room below, the cove
+     over it in its own shade; and swagged along it from hook to hook the
+     children's PAPER CHAINS, red, gold, green and blue, each link lit on
+     its lower side.) */
+  {
+    float bw69 = max(0.030, px*2.2);
+    float cBead = mmBandA(q.y, CO, CO + bw69, px);
+    float dRun = mmBandA(q.y, CO + 0.13, CO + 0.23, px);
+    float dt69 = fract(u/0.12);
+    float dent = dRun*(1.0 - smoothstep(0.56, 0.56 + px/0.12, dt69))*mmLod(0.12, px);
+    float dFoot = dent*(1.0 - smoothstep(CO + 0.13, CO + 0.13 + bw69, q.y));
+    vec3 pl69 = cream0*1.25;
+    col = mix(col, pl69*0.55, dRun*(1.0 - dent));
+    col = mix(col, pl69*1.00, dent);
+    col = mix(col, pl69*1.70, dFoot);
+    col = mix(col, pl69*1.85, cBead);
+    h += cBead*0.35 + dent*0.25;
+    mmPen(q.y - CO - bw69, 1.0, 0.7); mmPen(q.y - CO - 0.13, 1.0, 0.7); mmPen(q.y - CO - 0.23, 1.0, 0.7);
+    gInk = max(gInk, dRun*mmInkP((dt69 - 0.56)*0.12, px, 1.0)*0.6*mmLod(0.12, px));
+    /* the paper chains, hook to hook */
+    const float HS = 1.50;
+    float hi0 = floor(u/HS + 0.5);
+    float sx = u - hi0*HS;
+    float t = sx/(HS*0.5);
+    float HY = CO + 0.52;
+    float yc = HY - 0.30*(1.0 - t*t);
+    float slope = 0.30*2.0*t/(HS*0.5);
+    float along = sx + (hi0*HS);
+    float LK = 0.11;
+    float li = floor(along/LK);
+    float lf = fract(along/LK) - 0.5;
+    float dy = (q.y - yc)/sqrt(1.0 + slope*slope);
+    float fl69 = mod(li, 2.0);
+    float ring = abs(length(vec2(lf*LK*1.05, dy)) - 0.046) - 0.013;
+    float bar = max(abs(lf*LK) - 0.056, abs(dy) - 0.015);
+    float lk = mix(ring, bar, fl69);
+    float onK = RCV(-lk);
+    float ck = mmHash11(li*1.37 + hi0*5.1);
+    vec3 pc = ck < 0.28 ? vec3(0.62, 0.12, 0.10) : (ck < 0.52 ? vec3(0.72, 0.54, 0.16) : (ck < 0.76 ? vec3(0.16, 0.42, 0.22) : vec3(0.16, 0.26, 0.56)));
+    pc *= lw*2.6*(0.55 + 0.65*smoothstep(0.04, -0.04, dy));
+    col = mix(col, pc, onK);
+    h = mix(h, 1.30, onK);
+    gInk = max(gInk, mmInkP(lk, px, 1.0)*0.55);
+    /* each hook, brass, at the chains' meeting */
+    col = mix(col, brass, RCV(-(length(vec2(sx, q.y - HY - 0.02)) - 0.030)));
+    occ = max(occ, onK);
+  }
+#endif
 
   if (far > 0.5) {
     /* a WINDOW on each flank, in its curtains, on its seat -- the flanks
@@ -9611,6 +9664,49 @@ float nurseryWallH(vec2 q, float qpx, out float occ){
     float pegs = RCV(-(length(vec2(mmRowX(u, 0.42), q.y - DR1 - 0.10)) - 0.022));
     col = mix(col, plum*1.5, pegs);
     h += pegs*0.4;
+#if MM_SUBJ == 44
+    /* (round 61 repair 69: over each print a HIGH SHELF in the dado's plum
+       enamel on its two brackets, and on it the small toys the end wall's
+       shelves keep -- a doll, a bear, the bricks, a drum -- their lower
+       sides in the sconces' light from below; the paper behind them dark) */
+    {
+      const float SH = 2.44;
+      float onSh = step(abs(fxl), 1.10);
+      float shD = mmBox(vec2(fxl, q.y - SH + 0.020), vec2(1.10, 0.020), 0.0);
+      float shelf = RCV(-shD)*onSh;
+      float shA = mmBandA(q.y, SH - 0.040, SH - 0.040 + max(0.014, px*2.0), px)*onSh;
+      vec2 bk2 = vec2(abs(fxl) - 0.80, q.y - SH + 0.040);
+      float brD = max(abs(bk2.x) - 0.020, max(-bk2.y - 0.18, bk2.y));
+      float onBr = RCV(-brD)*onSh;
+      const float SL = 0.733;
+      float ti = clamp(floor((fxl + 1.10)/SL), 0.0, 2.0);
+      vec2 tp = vec2(fxl - (-1.10 + (ti + 0.5)*SL), q.y - SH);
+      float tsd = fi*5.7 + ti*2.3 + step(0.0, cx)*13.0 + floor(uSeed*3.0) + 0.5;
+      float tk = mmHash11(tsd);
+      vec3 tcol;
+      const float TS = 1.30;
+      float td = nuToy(tp/TS, tk, tsd, lw*1.7, tcol)*TS;
+      float toy = RCV(-td)*onSh*step(SH - 0.002, q.y);
+      tcol *= 0.62 + 0.55*smoothstep(0.36, 0.02, tp.y);
+      col = mix(col, tcol, toy);
+      h = mix(h, 1.15, toy);
+      gInk = max(gInk, mmInkP(td, px, 1.1)*0.85*onSh*step(SH, q.y));
+      occ = max(occ, toy);
+      col = mix(col, plum*(0.55 + 0.40*smoothstep(SH - 0.22, SH - 0.04, q.y)), onBr*(1.0 - shelf));
+      col = mix(col, plum*1.20, shelf);
+      col = mix(col, plum*2.40, shA);
+      h += shelf*0.45 + onBr*0.3;
+      penN(shD, 1.2, 0.9*onSh);
+      penN(brD, 1.0, 0.8*onSh);
+      occ = max(occ, shelf);
+      /* the sconces' light carried up to the shelf, broad and low */
+      rPool(vec2(fxl*0.75, (q.y - 2.62)*1.10), 1.25, 0.80, warmP);
+      /* ...and each sconce's light carried up the paper to the frieze and
+         the chains under the cornice, broad, falling off as it climbs */
+      rPool(vec2((u - (fi + 1.0)*FP)*0.55, (q.y - 2.80)*0.60), 1.0, 0.85, warmP);
+      rPool(vec2((u - fi*FP)*0.55, (q.y - 2.80)*0.60), 1.0, 0.85, warmP);
+    }
+#endif
   }
   /* the darks stay dark: the room is lit in pools by its own lamps */
   gCol = col;
@@ -9801,6 +9897,34 @@ float sleepWallH(vec2 q, float qpx, out float occ){
     col = mix(col, lime*(0.6 + 0.6*clamp((q.y - CO)/0.24, 0.0, 1.0)), co);
     h += co*0.4;
     mmPen(q.y - CO, 1.1, 0.8);
+#if MM_SUBJ == 46
+    /* (round 61 repair 69, survey 24: the dormitory's top the darkest but
+       one in the house -- "upper walls and ceilings painted and lit rather
+       than left to fall to black". The cove is a moulded PLASTER CORNICE:
+       a bead at its foot and a run of dentils over it, in the old pale lime
+       of the joinery, their lower faces taking the candles' light from the
+       room below and the cove over them falling into its own shade; and the
+       picture rail's lower arris catches the same light) */
+    {
+      float bw69 = max(0.030, px*2.2);
+      float cBead = mmBandA(q.y, CO, CO + bw69, px);
+      float dRun = mmBandA(q.y, CO + 0.055, CO + 0.125, px);
+      float dt69 = fract(u/0.11);
+      float dent = dRun*(1.0 - smoothstep(0.58, 0.58 + px/0.11, dt69))*mmLod(0.11, px);
+      float dFoot = dent*(1.0 - smoothstep(CO + 0.055, CO + 0.055 + bw69, q.y));
+      vec3 lime69 = trim*1.05;
+      col = mix(col, lime69*(0.55 + 0.35*smoothstep(CO + 0.13, uCeil, q.y)), step(CO + 0.13, q.y)*co);
+      col = mix(col, lime69*0.70, dRun*(1.0 - dent));
+      col = mix(col, lime69*1.10, dent);
+      col = mix(col, lime69*1.75, dFoot);
+      col = mix(col, lime69*1.90, cBead);
+      h += cBead*0.35 + dent*0.25;
+      mmPen(q.y - CO - bw69, 1.0, 0.7); mmPen(q.y - CO - 0.125, 1.0, 0.6);
+      gInk = max(gInk, dRun*mmInkP((dt69 - 0.58)*0.11, px, 1.0)*0.6*mmLod(0.11, px));
+      float prA = mmBandA(q.y, PR - 0.045, PR - 0.045 + max(0.016, px*2.0), px);
+      col = mix(col, walnut*2.3, prA);
+    }
+#endif
     /* the peg rail, all round the room at head height */
     const float PG = 1.98;
     float pgr = mmBandA(q.y, PG - 0.035, PG + 0.035, px);
@@ -9954,6 +10078,42 @@ float sleepWallH(vec2 q, float qpx, out float occ){
         h = mix(h, 0.55, glass*(1.0 - bars));
         penN(wD - 0.11, 1.2, 0.9); penN(wD, 1.1, 0.8);
         occ = max(occ, glass + frame);
+#if MM_SUBJ == 46
+        /* (round 61 repair 69: each tall window dressed as a dormitory's
+           was -- a madder serge curtain drawn back either side of the frame
+           in its folds, hung from a shaped PELMET board over the head, its
+           scalloped hem and its lower edge catching the candles' light from
+           the room; the cloth's troughs stay deep) */
+        {
+          float WT69 = 1.45 + WH;
+          float PB = WT69 + 0.06, PT = min(PB + 0.24, PR - 0.10);
+          float ph = abs(bxl);
+          float scal = 0.035*(1.0 - abs(fract(bxl/0.26) - 0.5)*2.0);
+          float pel = step(ph, WW + 0.30)*smoothstep(PB - scal - px, PB - scal + px, q.y)*step(q.y, PT);
+          vec3 madd = vec3(0.30, 0.085, 0.085)*lw*2.60;
+          float pt = clamp((q.y - PB)/max(PT - PB, 0.05), 0.0, 1.0);
+          vec3 pelC = madd*(0.62 + 0.30*pt);
+          pelC = mix(pelC, madd*1.95, (1.0 - smoothstep(0.0, max(0.05, px*2.4/max(PT - PB, 0.05)), pt + scal*3.0))*0.85);
+          pelC = mix(pelC, vec3(0.62, 0.46, 0.22)*lw*1.6, mmBandA(q.y, PT - 0.06, PT - 0.035, px)*0.8);
+          /* the curtains, drawn back to either side of the frame */
+          float cx0 = ph - (WW + 0.11);
+          float cw = 0.34 - 0.12*smoothstep(PB, 1.30, q.y)*smoothstep(0.80, 1.30, q.y);
+          float inC = step(-0.02, cx0)*step(cx0, cw)*step(1.05, q.y)*step(q.y, PB);
+          float cfl = r24Folds(cx0, q.y, 0.34, bi*1.7 + sign(bxl));
+          vec3 curC = madd*(0.30 + 0.85*cfl)*(0.80 + 0.30*smoothstep(1.05, PB, q.y));
+          curC *= 1.0 - 0.35*smoothstep(0.10, 0.0, cw - cx0);
+          col = mix(col, curC, inC);
+          h = mix(h, 1.20 + 0.35*cfl, inC);
+          gInk = max(gInk, inC*mmInkP(cfl - 0.05, px*5.0, 1.0)*0.35);
+          penN(max(-cx0 - 0.02, max(cx0 - cw, max(1.05 - q.y, q.y - PB))), 1.1, 0.85*step(PB - 1.5, q.y));
+          col = mix(col, pelC, pel);
+          h = mix(h, 1.50, pel);
+          penN(max(ph - WW - 0.30, max(PB - scal - q.y, q.y - PT)), 1.2, 0.9);
+          occ = max(occ, max(pel, inC));
+          /* the candles' light carried up the cloth from the room, not on the glass */
+          rPool(vec2(ph - WW - 0.10, (q.y - 2.50)*0.75), 0.85, 1.10*(1.0 - glass), warmP);
+        }
+#endif
       } else {
         col = mix(col, walnut*1.35, pgr);
         h += pgr*0.4;
@@ -9965,6 +10125,132 @@ float sleepWallH(vec2 q, float qpx, out float occ){
           col = mix(col, walnut*2.0, peg);
           if (gk > 0.25) slGownPaint(vec2(pgx, q.y - PG), gk, px, lw, col, h, occ);
         }
+#if MM_SUBJ == 46
+        /* (round 61 repair 69: over the pegs the HIGH SHELF a dormitory
+           kept its spare things on -- a deal board on two brackets, and on it
+           the folded blankets and sheets in stacks, a hatbox, a child's
+           strapped trunk. Nothing emits: each thing's lower front takes the
+           candles' light from the room below and its head falls away into
+           the shade under the cornice) */
+        {
+          const float SH = 2.46;
+          float onSh = step(abs(bxl), 1.08);
+          float shD = mmBox(vec2(bxl, q.y - SH + 0.018), vec2(1.08, 0.018), 0.0);
+          float shelf = RCV(-shD);
+          float shA = mmBandA(q.y, SH - 0.036, SH - 0.036 + max(0.014, px*2.0), px)*onSh;
+          vec2 bk2 = vec2(abs(bxl) - 0.78, q.y - SH + 0.036);
+          float brD = max(abs(bk2.x) - 0.022, max(-bk2.y - 0.22, bk2.y));
+          float onBr = RCV(-brD);
+          vec3 deal = walnut*1.80;
+          /* the things on it: three places, each its own */
+          float sl = clamp(floor((bxl + 1.05)/0.70), 0.0, 2.0);
+          float sxl = bxl - (-0.70 + sl*0.70);
+          float kk = mmHash11(bi*5.3 + sl*2.9 + uSeed*0.7);
+          vec2 tp = vec2(sxl, q.y - SH);
+          vec3 tc = col; float tOn = 0.0;
+          if (kk < 0.50) {
+            /* folded blankets and sheets, four to six, each its own colour,
+               its folded front rounded and lit along its lower half */
+            float n = 3.0 + floor(mmHash11(kk*13.0)*3.0);
+            float LH = 0.052;
+            float li = floor(tp.y/LH);
+            float ly = fract(tp.y/LH);
+            float lh = mmHash11(li*3.1 + kk*7.0);
+            float lwid = 0.20 + 0.03*lh;
+            float lx = tp.x - (lh - 0.5)*0.03;
+            float onL = step(0.0, tp.y)*step(li, n - 1.0)*RCV(lwid - abs(lx));
+            vec3 lc = lh < 0.30 ? vec3(0.48, 0.45, 0.38) : (lh < 0.55 ? vec3(0.48, 0.12, 0.11) : (lh < 0.78 ? vec3(0.16, 0.22, 0.42) : vec3(0.30, 0.36, 0.24)));
+            lc *= lw*2.30*(0.45 + 0.75*smoothstep(0.95, 0.25, ly))*(0.85 + 0.25*smoothstep(lwid, 0.0, abs(lx)));
+            tc = lc; tOn = onL;
+            gInk = max(gInk, onL*mmInkP(ly*LH, px, 1.0)*0.7);
+            penN(max(abs(lx) - lwid, max(-tp.y, tp.y - n*LH)), 1.1, 0.85);
+          } else if (kk < 0.76) {
+            /* a hatbox, papered in stripes, round, its lid's band */
+            vec2 hp = tp - vec2(0.0, 0.12);
+            float hb = mmBox(hp, vec2(0.17, 0.12), 0.0);
+            float lid = mmBox(hp - vec2(0.0, 0.10), vec2(0.18, 0.035), 0.0);
+            float rx = clamp(hp.x/0.17, -1.0, 1.0);
+            float rnd = 0.40 + 0.70*sqrt(max(1.0 - rx*rx, 0.0)) + 0.12*rx;
+            float strp = step(0.5, fract((asin(rx)*0.6366 + 1.0)*4.0));
+            vec3 hc = mix(vec3(0.20, 0.30, 0.34), vec3(0.50, 0.45, 0.36), strp)*lw*2.20*rnd;
+            hc *= 0.70 + 0.45*smoothstep(0.12, -0.12, hp.y);
+            vec3 lc2 = vec3(0.20, 0.30, 0.34)*lw*2.40*rnd*(0.75 + 0.35*smoothstep(0.135, 0.065, hp.y));
+            float onLid = RCV(-lid);
+            tc = mix(hc, lc2, onLid); tOn = RCV(-min(hb, lid));
+            penN(min(hb, lid), 1.1, 0.85); penN(lid, 1.0, 0.6*RCV(-hb));
+          } else {
+            /* a child's trunk, its straps and its brass */
+            vec2 kp = tp - vec2(0.0, 0.12);
+            float tb = mmBox(kp, vec2(0.23, 0.12), 0.012);
+            float strap = step(abs(abs(kp.x) - 0.12), 0.024);
+            float lidL = mmInkP(kp.y - 0.05, px, 1.0);
+            vec3 kc = vec3(0.30, 0.20, 0.12)*lw*2.30*(0.60 + 0.55*smoothstep(0.12, -0.10, kp.y));
+            kc = mix(kc, vec3(0.16, 0.10, 0.06)*lw*2.4*(0.7 + 0.4*smoothstep(0.12, -0.10, kp.y)), strap);
+            float lock = RCV(-mmBox(kp - vec2(0.0, 0.03), vec2(0.025, 0.030), 0.006));
+            kc = mix(kc, brass*0.85, lock);
+            kc = mix(kc, brass*0.70, RCV(-max(abs(abs(kp.x) - 0.215) - 0.018, abs(abs(kp.y) - 0.105) - 0.018)));
+            tc = kc; tOn = RCV(-tb);
+            gInk = max(gInk, tOn*lidL*0.8);
+            penN(tb, 1.1, 0.85);
+          }
+          tOn *= onSh*step(SH - 0.002, q.y);
+          col = mix(col, tc, tOn);
+          h = mix(h, 1.25, tOn);
+          occ = max(occ, tOn);
+          /* the board and its brackets: the front's lower arris lit */
+          col = mix(col, deal*(0.55 + 0.35*onBr), onBr*onSh*(1.0 - shelf));
+          col = mix(col, deal*0.95, shelf*onSh);
+          col = mix(col, deal*2.10, shA);
+          h += shelf*onSh*0.45 + onBr*onSh*0.3;
+          penN(shD, 1.2, 0.9*onSh);
+          penN(brD, 1.0, 0.8*onSh);
+          occ = max(occ, shelf*onSh);
+          /* and over the shelf, hung on their cords from the picture rail,
+             a sampler and a print in narrow frames -- the end wall's
+             sampler's sisters */
+          /* (only in the bays down the room: one near the eye would be cut
+             by the frame's top) */
+          if (abs((bi + 0.5)*BP - uSize.x*0.5) > 6.0) {
+            float pi2 = step(0.0, bxl);
+            vec2 fp = vec2(bxl - mix(-0.52, 0.52, pi2), q.y - (SH + 0.52));
+            float fo = mmBox(fp, vec2(0.22, 0.17), 0.0), fiN = mmBox(fp, vec2(0.175, 0.125), 0.0);
+            float onF = RCV(-fo)*(1.0 - RCV(-fiN)), onP = RCV(-fiN);
+            float pk = mmHash11(bi*2.3 + pi2*5.1 + uSeed);
+            vec3 lin = vec3(0.60, 0.55, 0.42)*lw*1.9;
+            vec2 xi = floor(fp/0.028);
+            vec2 xf = fract(fp/0.028) - 0.5;
+            float stitch = max(mmInkP(abs(xf.x - xf.y)*0.028, px, 1.0), mmInkP(abs(xf.x + xf.y)*0.028, px, 1.0))
+                         * step(0.50, mmHash21(xi + pk*7.0))*step(abs(fp.y + 0.01), 0.075)*step(abs(fp.x), 0.13);
+            vec3 thr = mix(vec3(0.58, 0.14, 0.12), vec3(0.16, 0.30, 0.22), step(0.5, mmHash21(xi*0.37 + pk)))*lw*2.6;
+            float bord = mmInkP(mmBox(fp, vec2(0.15, 0.10), 0.0), px, 1.6);
+            vec3 sam = mix(lin, thr, max(stitch*mmLod(0.028, px), bord)*0.9);
+            /* the print: an engraving of a church on its hill, hatched */
+            float hill = fp.y + 0.05 - 0.04*cos(fp.x*9.0 + pk*5.0);
+            float ch = min(mmBox(fp - vec2(0.02, -0.02), vec2(0.05, 0.035), 0.0), max(abs(fp.x - 0.06) - 0.016, max(-fp.y - 0.03, fp.y - 0.07 + abs(fp.x - 0.06)*1.2)));
+            float hat = mmInkP(mod(fp.x + fp.y*0.6, 0.016) - 0.008, px, 0.8)*mmLod(0.016, px);
+            vec3 prn = lin*1.05*(1.0 - 0.55*step(hill, 0.0)*hat - 0.65*RCV(-ch));
+            vec3 pic = mix(sam, prn, step(0.5, pk));
+            pic *= 0.80 + 0.30*smoothstep(0.12, -0.12, fp.y);
+            vec3 frC = walnut*1.6*(0.70 + 0.70*smoothstep(-0.13, -0.17, fp.y));
+            /* the cords up to the hook on the rail */
+            vec2 hk = vec2(fp.x, q.y - (PR - 0.045));
+            float cTop = PR - 0.045 - SH - 0.52;
+            float cordD = min(sSegD(fp, vec2(-0.16, 0.17), vec2(0.0, cTop)), sSegD(fp, vec2(0.16, 0.17), vec2(0.0, cTop)));
+            float cord = mmInkP(cordD, px, 1.0)*step(0.17, fp.y)*0.75;
+            col = mix(col, walnut*0.6, cord);
+            col = mix(col, pic, onP);
+            col = mix(col, frC, onF);
+            col = mix(col, brass, RCV(-(length(hk) - 0.022)));
+            h = mix(h, 1.10, onP);
+            h = mix(h, 1.40, onF);
+            penN(fo, 1.2, 0.9); penN(fiN, 1.0, 0.7);
+            gBare = max(gBare, onP);
+            occ = max(occ, RCV(-fo));
+          }
+          /* the candles' light carried up the wall to the shelf, broad and low */
+          rPool(vec2(bxl*0.80, (q.y - 2.80)*1.70), 1.30, 0.95, warmP);
+        }
+#endif
         rPool(vec2(bxl, (q.y - 2.0)*0.8), 1.0, 0.9, warmP);
       }
     }
@@ -15592,8 +15878,8 @@ void main(){
      grain drawn along them, repair 64) */
   vec4 p63 = vec4(0.0);
 #endif
-#if MM_PAT == 6 || MM_PAT == 8
-  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light)
+#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8
+  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers')
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16452,6 +16738,20 @@ void main(){
     float by = abs(fract(w.y/2.70 + 0.5) - 0.5)*2.70;
     pat = (1.0 - smoothstep(0.10, 0.34, min(bx, by)))*0.55
         + mmFbm3(w*1.3 + uSeed)*0.30;
+#if MM_PAT == 3
+    /* (round 61 repair 69: the coffered ceiling's members, for the light
+       they take where the room asks for it -- uCeilLit. x the beams' lower
+       arrises and the coffer's moulded bead, y the beams' soffits, z the
+       plaster in the coffers) */
+    {
+      float aw3 = max(0.018, max(mpp.x, mpp.y)*1.1);
+      float m3 = min(bx, by);
+      float bm3 = 1.0 - smoothstep(0.16, 0.16 + aw3, m3);
+      float arr3 = 1.0 - smoothstep(aw3*0.5, aw3, abs(m3 - 0.175));
+      float bead3 = (1.0 - smoothstep(aw3*0.5, aw3, abs(m3 - 0.30)))*0.60;
+      p68 = vec3(max(arr3, bead3), bm3*(0.55 + 0.45*(1.0 - smoothstep(0.02, 0.14, m3))), (1.0 - bm3)*(0.70 + 0.30*smoothstep(0.30, 0.90, m3)));
+    }
+#endif
   } else if (uPattern < 4.5) {               // 4 vaulted ribs
     float rib = abs(fract(w.y/3.10 + 0.5) - 0.5)*3.10;
     float arc = abs(w.x) * 0.16;
@@ -19289,6 +19589,29 @@ void main(){
     vec3 oak68 = vec3(0.28, 0.13, 0.07);
     col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
+  }
+#endif
+#if MM_PAT == 3
+  /* (round 61 repair 69, survey 24: the dormitory's and the nursery's
+     ceilings among the darkest tops of the house. Their coffers were drawn
+     and fell to black overhead. As the kennels' (repair 68): the beams'
+     lower arrises and each coffer's bead take the candles' amber where the
+     room's lamps reach, the soffits a stop over the plaster, the plaster in
+     the coffers its own distemper, dark. Only where the room asks for it
+     (uCeilLit): the Foyer's, the Study's and the Bathhouse's are as they
+     were.) */
+  if (uIsCeiling > 0.5 && uCeilLit > 0.001) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 pl69 = vec3(0.24, 0.15, 0.13);
+    col += (vec3(1.00, 0.60, 0.30)*p68.x*0.100
+            + pl69*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
 #endif
   /* THE NIGHT IS ON THE OTHER SIDE OF IT. Glass is not a surface: the panes
