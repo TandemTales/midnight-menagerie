@@ -10345,6 +10345,26 @@ float studyWallH(vec2 q, float qpx, out float occ){
     h = mix(h, 1.7, onB);
     gInk = max(gInk, bal*mmInkP(abs(bxl) - br, px, 1.0)*0.9*step(GF + 0.06, q.y)*step(q.y, GF + BH - 0.07)*mmLod(bp, px));
     gInk = max(gInk, bal*max(mmInkP(q.y - GF - BH + 0.07, px, 1.1), mmInkP(q.y - GF - 0.07, px, 1.1))*0.9);
+    /* (round 61 repair 67: what repair 66 left under luma 8 in the frame's
+       top corners is the END wall's upper tier nearest them. The same
+       treatment as the side walls': the room's own warm light coming up off
+       the lower tier, broad, strongest at the corners and gone long before
+       the window bay; the shelves' front edges catching it; pale bindings
+       held under the same knee. Nothing emits.) */
+    if (far > 0.5 && q.y > GF) {
+      float hW = uSize.x*0.5;
+      vec2 eD = vec2((hW - ax)*0.45, (q.y - GF - 0.30)*0.85);
+      float eK = cx < 0.0 ? 1.80 : 2.20;
+      rPool(eD, 1.05, eK, lampP);
+      /* (the knee follows the pool, so nothing it lights crosses into the
+         highlights: a pale binding stays where it was) */
+      float wC = smoothstep(0.0, 0.45, eK*exp(-dot(eD, eD)/1.1025));
+      float cl = mmLum(col), cT = 0.45*lw;
+      col *= mix(1.0, (min(cl, cT) + 0.30*max(cl - cT, 0.0))/max(cl, 1e-4), wC);
+      float ssy = q.y - GF - 0.20 - floor((q.y - GF - 0.20)/0.40)*0.40;
+      float sEdge = mmBandA(ssy, 0.0, 0.028, px)*step(GF + 0.20, q.y)*step(q.y, UC - 0.22);
+      col = mix(col, oak*1.55, sEdge*(1.0 - bal)*wC);
+    }
     /* (round 61 repair 63, survey 23, both judges: "the study's ... upper
        corners still drop to pure black"; repair 50's: "drawn, painted detail
        ... rather than empty dark". Measured: 42% and 58% of the frame's two
