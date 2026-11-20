@@ -10285,6 +10285,43 @@ float studyWallH(vec2 q, float qpx, out float occ){
       gInk = max(gInk, mmInkP(nball, px, 1.0)*0.8*far);
       occ = max(occ, max(onN, onBl));
     }
+    /* (round 61 repair 66, survey 23 again: the side walls' upper tier, where
+       both corners of the frame still fell to black. Not candles -- both
+       judges read those as glare -- but the gallery as it is, lit LOW and
+       WARM by the room's own light coming up off the lower tier's lamps: the
+       books and the rail take a broad pool from below, the shelves' front
+       edges catch it, and the rail carries a newel at every second bay as
+       the end wall's does, oak, its cap's top lit and its far side in shade.
+       Nothing here emits; every lit line is a horizontal edge or a post's
+       broad face.) */
+    if (far < 0.5 && q.y > GF) {
+      /* (the right wall more: main() warms the left side wall, not it) */
+      rPool(vec2(0.0, (q.y - GF - 0.30)*0.85), 1.05, vWorld.x < 0.0 ? 1.40 : 2.20, lampP);
+      /* (the pale bindings and the gilt held under the pool's light: a
+         foreshortened spine is a pixel wide, and lit pale it is a streak) */
+      float cl = mmLum(col), cT = 0.80*lw;
+      col *= (min(cl, cT) + 0.35*max(cl - cT, 0.0))/max(cl, 1e-4);
+      float ssy = q.y - GF - 0.20 - floor((q.y - GF - 0.20)/0.40)*0.40;
+      float sEdge = mmBandA(ssy, 0.0, 0.028, px)*step(GF + 0.20, q.y)*step(q.y, UC - 0.22);
+      col = mix(col, oak*1.55, sEdge*(1.0 - bal));
+      /* the newels counted from the end wall's corner, where the rail turns
+         on the first of them (the left wall's plane runs from the front to
+         that corner, the right wall's from it) */
+      float uc = vWorld.x < 0.0 ? uSize.x - q.x : q.x;
+      float NP = 2.30;
+      float nxl = mod(uc + NP*0.5 - 0.12, NP) - NP*0.5;
+      float NT = GF + BH + 0.10;
+      float post = max(abs(nxl) - 0.060, max(GF - q.y, q.y - NT));
+      float ncap = mmBox(vec2(nxl, q.y - NT - 0.020), vec2(0.085, 0.020), 0.004);
+      float onN = RCV(-min(post, ncap));
+      float nu = clamp(nxl/0.060, -1.0, 1.0);
+      vec3 nC = oak*1.30*(0.55 + 0.45*smoothstep(-1.0, 0.4, nu));
+      nC = mix(nC, oak*1.85, RCV(-ncap)*smoothstep(NT, NT + 0.040, q.y));
+      col = mix(col, nC, onN);
+      h = mix(h, 1.85, onN);
+      gInk = max(gInk, max(mmInkP(post, px, 1.1), mmInkP(ncap, px, 1.1))*0.9);
+      occ = max(occ, onN);
+    }
     /* THE LIBRARY LADDER on its brass rail, against the lower cases */
     float RY = G0 - 0.25;
     float rail = mmBandA(q.y, RY - 0.025, RY + 0.025, px);
