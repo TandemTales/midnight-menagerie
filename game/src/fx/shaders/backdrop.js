@@ -9269,6 +9269,59 @@ float nurseryWallH(vec2 q, float qpx, out float occ){
   col = mix(col, trim*1.3, cpr);
   h += corn*(0.3 + 0.2*cs);
   mmPen(q.y - CO, 1.2, 0.85); mmPen(q.y - CO - 0.10, 1.0, 0.6); mmPen(q.y - uCeil + 0.10, 1.0, 0.5);
+#if MM_SUBJ == 44
+  /* (round 61 repair 69, survey 24: the nursery's top among the darkest in
+     the house -- "upper walls and ceilings painted and lit rather than left
+     to fall to black". Over the frieze the CORNICE moulded as a plaster
+     one is -- a bead, a run of dentils, the cove -- each member's lower face
+     taking the fire's and the sconces' light from the room below, the cove
+     over it in its own shade; and swagged along it from hook to hook the
+     children's PAPER CHAINS, red, gold, green and blue, each link lit on
+     its lower side.) */
+  {
+    float bw69 = max(0.030, px*2.2);
+    float cBead = mmBandA(q.y, CO, CO + bw69, px);
+    float dRun = mmBandA(q.y, CO + 0.13, CO + 0.23, px);
+    float dt69 = fract(u/0.12);
+    float dent = dRun*(1.0 - smoothstep(0.56, 0.56 + px/0.12, dt69))*mmLod(0.12, px);
+    float dFoot = dent*(1.0 - smoothstep(CO + 0.13, CO + 0.13 + bw69, q.y));
+    vec3 pl69 = cream0*1.25;
+    col = mix(col, pl69*0.55, dRun*(1.0 - dent));
+    col = mix(col, pl69*1.00, dent);
+    col = mix(col, pl69*1.70, dFoot);
+    col = mix(col, pl69*1.85, cBead);
+    h += cBead*0.35 + dent*0.25;
+    mmPen(q.y - CO - bw69, 1.0, 0.7); mmPen(q.y - CO - 0.13, 1.0, 0.7); mmPen(q.y - CO - 0.23, 1.0, 0.7);
+    gInk = max(gInk, dRun*mmInkP((dt69 - 0.56)*0.12, px, 1.0)*0.6*mmLod(0.12, px));
+    /* the paper chains, hook to hook */
+    const float HS = 1.50;
+    float hi0 = floor(u/HS + 0.5);
+    float sx = u - hi0*HS;
+    float t = sx/(HS*0.5);
+    float HY = CO + 0.52;
+    float yc = HY - 0.30*(1.0 - t*t);
+    float slope = 0.30*2.0*t/(HS*0.5);
+    float along = sx + (hi0*HS);
+    float LK = 0.11;
+    float li = floor(along/LK);
+    float lf = fract(along/LK) - 0.5;
+    float dy = (q.y - yc)/sqrt(1.0 + slope*slope);
+    float fl69 = mod(li, 2.0);
+    float ring = abs(length(vec2(lf*LK*1.05, dy)) - 0.046) - 0.013;
+    float bar = max(abs(lf*LK) - 0.056, abs(dy) - 0.015);
+    float lk = mix(ring, bar, fl69);
+    float onK = RCV(-lk);
+    float ck = mmHash11(li*1.37 + hi0*5.1);
+    vec3 pc = ck < 0.28 ? vec3(0.62, 0.12, 0.10) : (ck < 0.52 ? vec3(0.72, 0.54, 0.16) : (ck < 0.76 ? vec3(0.16, 0.42, 0.22) : vec3(0.16, 0.26, 0.56)));
+    pc *= lw*2.6*(0.55 + 0.65*smoothstep(0.04, -0.04, dy));
+    col = mix(col, pc, onK);
+    h = mix(h, 1.30, onK);
+    gInk = max(gInk, mmInkP(lk, px, 1.0)*0.55);
+    /* each hook, brass, at the chains' meeting */
+    col = mix(col, brass, RCV(-(length(vec2(sx, q.y - HY - 0.02)) - 0.030)));
+    occ = max(occ, onK);
+  }
+#endif
 
   if (far > 0.5) {
     /* a WINDOW on each flank, in its curtains, on its seat -- the flanks
@@ -9611,6 +9664,49 @@ float nurseryWallH(vec2 q, float qpx, out float occ){
     float pegs = RCV(-(length(vec2(mmRowX(u, 0.42), q.y - DR1 - 0.10)) - 0.022));
     col = mix(col, plum*1.5, pegs);
     h += pegs*0.4;
+#if MM_SUBJ == 44
+    /* (round 61 repair 69: over each print a HIGH SHELF in the dado's plum
+       enamel on its two brackets, and on it the small toys the end wall's
+       shelves keep -- a doll, a bear, the bricks, a drum -- their lower
+       sides in the sconces' light from below; the paper behind them dark) */
+    {
+      const float SH = 2.44;
+      float onSh = step(abs(fxl), 1.10);
+      float shD = mmBox(vec2(fxl, q.y - SH + 0.020), vec2(1.10, 0.020), 0.0);
+      float shelf = RCV(-shD)*onSh;
+      float shA = mmBandA(q.y, SH - 0.040, SH - 0.040 + max(0.014, px*2.0), px)*onSh;
+      vec2 bk2 = vec2(abs(fxl) - 0.80, q.y - SH + 0.040);
+      float brD = max(abs(bk2.x) - 0.020, max(-bk2.y - 0.18, bk2.y));
+      float onBr = RCV(-brD)*onSh;
+      const float SL = 0.733;
+      float ti = clamp(floor((fxl + 1.10)/SL), 0.0, 2.0);
+      vec2 tp = vec2(fxl - (-1.10 + (ti + 0.5)*SL), q.y - SH);
+      float tsd = fi*5.7 + ti*2.3 + step(0.0, cx)*13.0 + floor(uSeed*3.0) + 0.5;
+      float tk = mmHash11(tsd);
+      vec3 tcol;
+      const float TS = 1.30;
+      float td = nuToy(tp/TS, tk, tsd, lw*1.7, tcol)*TS;
+      float toy = RCV(-td)*onSh*step(SH - 0.002, q.y);
+      tcol *= 0.62 + 0.55*smoothstep(0.36, 0.02, tp.y);
+      col = mix(col, tcol, toy);
+      h = mix(h, 1.15, toy);
+      gInk = max(gInk, mmInkP(td, px, 1.1)*0.85*onSh*step(SH, q.y));
+      occ = max(occ, toy);
+      col = mix(col, plum*(0.55 + 0.40*smoothstep(SH - 0.22, SH - 0.04, q.y)), onBr*(1.0 - shelf));
+      col = mix(col, plum*1.20, shelf);
+      col = mix(col, plum*2.40, shA);
+      h += shelf*0.45 + onBr*0.3;
+      penN(shD, 1.2, 0.9*onSh);
+      penN(brD, 1.0, 0.8*onSh);
+      occ = max(occ, shelf);
+      /* the sconces' light carried up to the shelf, broad and low */
+      rPool(vec2(fxl*0.75, (q.y - 2.62)*1.10), 1.25, 0.80, warmP);
+      /* ...and each sconce's light carried up the paper to the frieze and
+         the chains under the cornice, broad, falling off as it climbs */
+      rPool(vec2((u - (fi + 1.0)*FP)*0.55, (q.y - 2.80)*0.60), 1.0, 0.85, warmP);
+      rPool(vec2((u - fi*FP)*0.55, (q.y - 2.80)*0.60), 1.0, 0.85, warmP);
+    }
+#endif
   }
   /* the darks stay dark: the room is lit in pools by its own lamps */
   gCol = col;
