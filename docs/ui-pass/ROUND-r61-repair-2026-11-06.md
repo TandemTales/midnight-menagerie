@@ -1094,3 +1094,16 @@ Named in the winner, by one judge each (a next pass, only if both name it again)
 Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding, steam-deck green. `foyer:parlor`, `passages:closet` pixel-identical.
 
 Key: `PAIRED-r61-repair65-key.json`. Evidence: `D:/UILOOP/s21/ev65/`.
+
+## Repair 66: the library's side walls above the gallery; the kitchens' dark left reach. MERGED `6889ca4e`, 6-0 (2026-11-20)
+
+Branch `ui/r61-repair66` (`c2b6cc15` library, `4f8c3abf` kitchens). Both wall programs; link time unchanged (kitchens 1.4-1.5 s, study 1.2 / 2.1 s).
+
+- **Library: 2-0 by 1.** Repair 63's side-wall candle posts lost as glare; this time no flame and nothing near white: a broad warm pool from below standing for the lower tier's light, the shelves' front edges lit, pale bindings held down by a soft knee, a dim newel every second bay. Side walls under luma 8: left 55% to 29%, right 87% to 43%; over-140 pixels unchanged. Both judges: light on books, "not a milky lift" (saturation up, black points barely moved). The 260x260 corner boxes only partly fall (left 42% to 34%, right 58% to 49%): what is left is the END wall's upper tier near the corners, not touched.
+- **Kitchen and scullery: 2-0 (by 2 and 2; by 1 and 2).** The builder found the kitchen's side walls are out of frame: the black "left wall" is the end wall's left reach past the dresser. Drawn there: two deal shelves on iron brackets with stoneware crocks, salt-glazed jars and a green jug, each a dark shape with one lit band and an ink line; the chandelier's warm pool on shelves, pans and brick, gated off before the dresser so its plates do not blow out. Wall under luma 8: kitchen 44% to 31%, scullery 51% to 46%. Both judges: "light falls on drawn things", darks "coloured brick, not a milky veil"; the copper pans now read as round lit copper.
+
+Named by both judges in the winner: shelf items cut by the left frame edge (x=0) in both kitchens; the crocks soft at 3x. Asked next: every side-wall corner lit like this; wall props crisper.
+
+Tests: link-queue 104/0, room-mood 340/0, study-library 50/0, kitchens 20/0, grounding, steam-deck green. `study:fireplace`, `foyer:parlor` pixel-identical.
+
+Key: `PAIRED-r61-repair66-key.json`. Evidence: `D:/UILOOP/s21/ev66/`.
