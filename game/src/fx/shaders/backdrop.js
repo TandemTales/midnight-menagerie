@@ -5817,7 +5817,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   return h * solidM;
 }
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
 /* ═══ ROUND 28 (MAUVEINE): A WALL LIT IN ITS OWN POOLS, for the wings of
    rounds 22-23 that the round-24 graft (rPool, rSconce) never reached. The
    rig carries five lamps; a corridor twenty metres deep, a kitchen's far
@@ -7291,6 +7291,7 @@ float bhWindow(vec2 p, float hw, float sill, float spr, float px, float lum, flo
 }
 float bathWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
+  g28Pool = 0.0; g28PoolC = vec3(1.0);   // (round 61 repair 70: the hall's upper walls lay their pool)
   float far = step(0.5, uFar);
   float px = max(qpx, 0.003);
   float lum = mmLum(uMid);
@@ -7385,7 +7386,7 @@ float bathWallH(vec2 q, float qpx, out float occ){
       float bi = floor(q.x/BP);
       float bx = q.x - (bi + 0.5)*BP;
       float iron;
-      bhWindow(vec2(bx, q.y), 1.05, 2.55, min(4.90, CO - 0.35 - 1.05), px, lum, -99.0, col, h, emit, iron);
+      float inS = bhWindow(vec2(bx, q.y), 1.05, 2.55, min(4.90, CO - 0.35 - 1.05), px, lum, -99.0, col, h, emit, iron);
       /* the pilaster between bays */
       float pil = (1.0 - smoothstep(0.22 - px, 0.22 + px, abs(abs(bx) - BP*0.5))) * step(DADO + 0.30, q.y) * step(q.y, CO);
       col = mix(col, ivory*0.9, pil);
@@ -7425,6 +7426,75 @@ float bathWallH(vec2 q, float qpx, out float occ){
       mmPen(twD, 1.1, 0.85*step(ti, 2.5)*step(-0.5, ti)*step(0.22, tk));
       mmPen(railD, 1.0, 0.8);
       gloss = max(gloss, rail);
+#if MM_SUBJ == 38
+      /* (round 61 repair 70, survey 24: the hall's upper side walls among
+         the darkest tops of the house -- the glaze ran bare from the window
+         heads to a black cornice. Under the cornice now, a FRIEZE of
+         lozenge tiles, ivory and bottle green, on a moulded bead; under
+         that the hall's HOT-WATER MAIN, a brass pipe the length of the wall
+         on its clips, and at every pilaster its PRESSURE GAUGE and a valve
+         wheel. Nothing here emits: the hall's gaslight below lays a broad
+         warm pool up over each bay's frieze (p28Pool; not on the glass), the
+         bead and the pipe take it on their lower faces, the field between
+         stays the glaze's own dark.) */
+      {
+        float FZ1 = CO - 0.03, FZ0 = CO - 0.40;
+        float fzb = mmBandA(q.y, FZ0, FZ1, px);
+        vec2 tq = vec2(q.x, q.y - (FZ0 + FZ1)*0.5);
+        float la = (tq.x + tq.y)/0.37, lb = (tq.x - tq.y)/0.37;
+        float lj = min(abs(fract(la) - 0.5), abs(fract(lb) - 0.5))*0.37*0.7071;
+        float diaJ = mmInkP(lj, px, 1.2)*mmLod(0.37, px);
+        float wch = mod(floor(la) + floor(lb), 2.0);
+        vec3 fzC = mix(ivory*0.80, green*1.15, wch)*(1.0 - 0.55*diaJ);
+        col = mix(col, fzC, fzb);
+        h += fzb*(0.12 - 0.10*diaJ);
+        float bead = mmBandA(q.y, FZ0 - 0.08, FZ0, px);
+        float bLit = smoothstep(FZ0 - 0.02, FZ0 - 0.08, q.y);
+        col = mix(col, ivory*(0.70 + 0.55*bLit), bead);
+        h += bead*0.35;
+        mmPen(q.y - FZ0 + 0.08, 1.2, 0.85); mmPen(q.y - FZ0, 1.0, 0.7); mmPen(q.y - FZ1, 1.0, 0.7);
+        /* the main, round in section: lit along its underside */
+        float PY = FZ0 - 0.24;
+        float pr = (q.y - PY)/0.07;
+        float mainP = mmBandA(q.y, PY - 0.07, PY + 0.07, px);
+        vec3 brP = vec3(0.86, 0.62, 0.28)*(lum*2.4 + 0.016);
+        col = mix(col, col*0.55, mmBandA(q.y, PY + 0.07, PY + 0.15, px));
+        col = mix(col, brP*(0.45 + 0.95*smoothstep(0.2, -0.8, pr)), mainP);
+        float clipD = mmBox(vec2(mmRowX(q.x, 1.40) - 0.70, q.y - PY), vec2(0.035, 0.085), 0.01);
+        float clp = mmCover(-clipD);
+        col = mix(col, vec3(0.03, 0.03, 0.035), clp);
+        h += mainP*(0.35 + 0.15*sqrt(max(1.0 - pr*pr, 0.0))) + clp*0.20;
+        mmPen(q.y - PY - 0.07, 1.1, 0.85); mmPen(q.y - PY + 0.07, 1.0, 0.6);
+        mmPen(clipD, 1.0, 0.7);
+        gloss = max(gloss, mainP*0.8);
+        /* at each pilaster, its gauge on a short stem under the main, and a
+           valve wheel beside it */
+        float gx = bx - sign(bx)*BP*0.5;
+        vec2 gp = vec2(gx, q.y - (PY - 0.42));
+        float gr = length(gp);
+        float gStem = mmCover(-mmBox(vec2(gx, q.y - (PY - 0.16)), vec2(0.022, 0.13), 0.005));
+        float gCase = mmCover(-(gr - 0.17));
+        float gFace = mmCover(-(gr - 0.13));
+        float gTick = gFace*step(0.09, gr)*mmInkP(abs(fract(atan(gp.x, gp.y)/0.5236 + 0.5) - 0.5)*0.5236*gr, px, 1.2);
+        vec2 nd = vec2(sin(0.9), cos(0.9));
+        float gNeed = gFace*step(0.0, dot(gp, nd))*step(gr, 0.11)*mmInkP(gp.x*nd.y - gp.y*nd.x, px, 1.6);
+        col = mix(col, brP*0.85, max(gStem, gCase));
+        col = mix(col, vec3(0.58, 0.55, 0.46)*(lum*1.4 + 0.008), gFace);
+        col = mix(col, vec3(0.02), clamp(gTick + gNeed, 0.0, 1.0));
+        h += gCase*0.35 + gStem*0.25;
+        mmPen(gr - 0.17, 1.2, 0.9); mmPen(gr - 0.13, 1.0, 0.6);
+        gloss = max(gloss, gCase*0.7);
+        vec2 vp = vec2(gx + sign(bx)*0.36, q.y - PY + 0.15);
+        float vSp = mmInkP(min(abs(vp.x), abs(vp.y)), px, 1.6)*step(length(vp), 0.10);
+        float vSt = mmCover(-mmBox(vec2(vp.x, q.y - PY + 0.07), vec2(0.020, 0.07), 0.005));
+        float valve = clamp(max(mmInkP(abs(length(vp) - 0.10), px, 2.2), max(vSp, vSt)), 0.0, 1.0);
+        col = mix(col, vec3(0.42, 0.06, 0.05)*(lum*2.0 + 0.010), mmInkP(abs(length(vp) - 0.10), px, 2.2));
+        col = mix(col, brP*0.8, clamp(vSp + vSt, 0.0, 1.0));
+        h += valve*0.25;
+        /* the gaslight below, carried up over the bay's frieze */
+        p28Pool(vec2(bx*0.55, q.y - PY + 0.10), vec2(2.40, 1.00), 2.4*(1.0 - inS), vec3(1.00, 0.66, 0.36));
+      }
+#endif
     }
   }
 
@@ -11131,6 +11201,60 @@ float crSkull(vec2 p, float s, float px, out float holes){
   holes = max(holes, teeth*mmLod(0.07*s, px));
   return d;
 }
+#if MM_SUBJ == 50
+/* (round 61 repair 70) A HIGH LOCULUS of the catacomb: an opening hw half
+   wide and ht tall cut in the coursed stone, a lintel slab over it and a
+   sill under, and in it (by k) a row of skulls, a bundle of long bones with
+   a skull laid on it, or two urns with a skull between. p from the middle
+   of its floor, metres. The contents are bone in the dark of the niche; lit
+   is how far each thing's face is turned to the candle (0 none, 1 full),
+   which takes it on the side toward the lamp; the lintel takes it on its
+   foot. */
+void crHigh(vec2 p, float hw, float ht, float k, float lit, float lw, vec3 bone, vec3 stone, float px,
+            inout vec3 col, inout float h, inout float occ){
+  float oD = mmBox(vec2(p.x, p.y - ht*0.5), vec2(hw, ht*0.5), 0.015);
+  float inO = RCV(-oD);
+  float lnD = mmBox(vec2(p.x, p.y - ht - 0.08), vec2(hw + 0.15, 0.08), 0.01);
+  float lnt = RCV(-lnD)*(1.0 - inO);
+  float slD = mmBox(vec2(p.x, p.y + 0.04), vec2(hw + 0.10, 0.04), 0.008);
+  float sl = RCV(-slD)*(1.0 - inO);
+  if (max(max(inO, lnt), sl) < 0.001 && oD > 0.3) return;
+  float hol = 0.0, hl2 = 0.0;
+  float sx = mod(p.x + 0.17, 0.34) - 0.17;
+  float sk = max(crSkull(vec2(sx, p.y - 0.14), 0.25, px, hol), abs(p.x) - hw + 0.05);
+  float bn = 1e3;
+  for (int i = 0; i < 3; i++){
+    float fi = float(i);
+    float y = 0.032 + 0.060*fi;
+    float L = hw - 0.10 - 0.04*fi;
+    bn = min(bn, min(mmBox(vec2(p.x, p.y - y), vec2(L, 0.022), 0.022),
+                     length(vec2(abs(p.x) - L, p.y - y)) - 0.034));
+  }
+  float ux = abs(p.x) - hw*0.56;
+  float urn = min(wfEll2(vec2(ux, p.y - 0.17), vec2(0.10, 0.12)), mmBox(vec2(ux, p.y - 0.03), vec2(0.065, 0.03), 0.008));
+  urn = min(urn, mmBox(vec2(ux, p.y - 0.30), vec2(0.048, 0.024), 0.006));
+  float skT = crSkull(vec2(p.x, p.y - (k < 0.75 ? 0.22 : 0.14)), 0.25, px, hl2);
+  float d = k < 0.45 ? sk : (k < 0.75 ? min(bn, skT) : min(urn, skT));
+  float holes = k < 0.45 ? hol : hl2*RCV(-skT);
+  float on = RCV(-d)*inO;
+  /* the face turned to the candle: the lamp's side of each thing, and its
+     top, a stop up; the far side in the niche's dark */
+  vec3 urnC = vec3(0.30, 0.24, 0.17)*lw*1.8;
+  vec3 thing = (k > 0.75 && urn < skT) ? urnC : bone*0.80;
+  thing *= (0.30 + 0.85*lit)*(1.0 - 0.88*holes);
+  vec3 inside = stone*0.42*(0.55 + 0.45*lit)*(0.75 + 0.25*smoothstep(ht, 0.0, p.y));   // the niche's back, deep in its own stone's colour
+  col = mix(col, inside, inO);
+  col = mix(col, thing, on);
+  col = mix(col, stone*(1.05 + 0.55*lit*smoothstep(ht + 0.10, ht, p.y)), lnt);
+  col = mix(col, stone*1.15, sl);
+  h = mix(h, 0.45, inO);
+  h = mix(h, 0.9 + 0.25*on, on);
+  h = mix(h, 1.35, max(lnt, sl));
+  gInk = max(gInk, max(mmInkP(oD, px, 1.3)*0.95, mmInkP(lnD, px, 1.1)*0.85*(1.0 - inO)));
+  gInk = max(gInk, mmInkP(d, px, 1.0)*0.85*inO);
+  occ = max(occ, max(inO, lnt));
+}
+#endif
 float cryptWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
   float far = step(0.5, uFar);
@@ -11410,6 +11534,24 @@ float cryptWallH(vec2 q, float qpx, out float occ){
     col = mix(col, bayC, inBay);
     h = mix(h, bayH, inBay);
     occ = max(occ, inBay);
+#if MM_SUBJ == 50
+    /* (round 61 repair 70, survey 24: the catacomb's top among the darkest
+       in the house -- over the arcade the coursed stone ran bare to the
+       vault. Over each arch's crown now, a HIGH LOCULUS with its lintel and
+       sill, its dead in it as bone in the dark (crHigh). Nothing emits: the
+       bracket candle on every other pier carries a broad warm pool up the
+       spandrel (rPool), so each loculus is lit on the side toward its lamp
+       and its lintel along its foot; the stone between stays dark.) */
+    {
+      float LY0 = SPR + R + 0.16;   // its sill on the arch's crown, so the nearest is whole under the frame's top
+      float lampS = mod(bi, 2.0) < 0.5 ? -1.0 : 1.0;   // the lit pier is the even one
+      float lit = clamp(0.5 + 0.5*bx*lampS/0.55, 0.0, 1.0)*0.75 + 0.25;
+      crHigh(vec2(bx, q.y - LY0), 0.60, 0.36, mmHash11(bi*5.3 + uSeed + 2.0), lit, lw, bone, stone, px, col, h, occ);
+      float pb2 = floor(u/BAY + 0.5);
+      float lOn2 = step(mod(pb2, 2.0), 0.5);
+      rPool(vec2(u - pb2*BAY, (q.y - 3.30)*0.75), 1.85, 1.60*lOn2*step(SPR + R + 0.20, q.y), candleP);
+    }
+#endif
   } else {
     /* ===== THE END WALL ===== */
     if (room < 0.5) {
@@ -11478,6 +11620,78 @@ float cryptWallH(vec2 q, float qpx, out float occ){
       emitW += RCV(-(length(lf/vec2(0.018, 0.04)) - 1.0)*0.018)*2.6 + 0.30*exp(-length(lf)*6.0);
       rPool(vec2(ln.x, (ln.y + 0.10)*0.8), 1.55, 2.20, candleP);
       rPool(vec2(cx, (q.y - 2.2)*0.7), 2.8, 0.95, candleP);
+#if MM_SUBJ == 50
+      /* (round 61 repair 70: and over the passage's arch, its LINTEL --
+         a long cut stone, lettered -- and a row of high loculi either side
+         of it, each lit on the side toward the niche lamps below, which
+         carry their pool up to them) */
+      {
+        vec2 tp = vec2(cx, q.y - 3.52);
+        float tab = mmBox(tp, vec2(1.05, 0.20), 0.02);
+        float onT = RCV(-tab);
+        float lines = mmInkP(abs(fract((tp.y + 0.12)/0.08) - 0.5) - 0.40, px/0.08, 1.0)*step(abs(tp.x), 0.85)*step(abs(tp.y), 0.11)*mmLod(0.08, px);
+        vec3 tC = stone*(0.85 + 0.40*smoothstep(0.20, -0.20, tp.y))*(1.0 - 0.55*lines);
+        col = mix(col, tC, onT);
+        h = mix(h, 1.35, onT);
+        gInk = max(gInk, mmInkP(tab, px, 1.2)*0.9);
+        occ = max(occ, onT);
+        float HX = 1.10;
+        float hi = floor((ax - 1.75)/HX);
+        float hx = ax - 1.75 - (hi + 0.5)*HX;
+        float onR = step(0.0, hi)*step(hi, 2.0);
+        float litE = clamp(0.5 - 0.5*hx/0.45, 0.0, 1.0)*0.70 + 0.30*(1.0 - hi/3.0);
+        if (onR > 0.5) crHigh(vec2(hx, q.y - 3.36), 0.40, 0.40, mmHash11(hi*3.7 + step(0.0, cx)*11.0 + uSeed), litE, lw, bone, stone, px, col, h, occ);
+        rPool(vec2(ax - 1.9, (q.y - 3.50)*0.75), 1.6, 0.70*step(3.25, q.y)*step(1.10, ax), candleP);
+        /* a second tier over the first, the whole width, under the string
+           course -- the dead stacked to the vault */
+        float HX2 = 1.10;
+        float hi2 = floor(cx/HX2 + 0.5);
+        float hx2 = cx - hi2*HX2;
+        float lit2 = clamp(0.5 - 0.5*hx2*sign(cx + 1e-4)/0.45, 0.0, 1.0)*0.55 + 0.25;
+        if (abs(hi2) < 4.5) crHigh(vec2(hx2, q.y - 4.04), 0.38, 0.34, mmHash11(hi2*7.1 + uSeed + 5.0), lit2, lw, bone, stone, px, col, h, occ);
+        /* THE LUNETTE over the string course, under the barrel: a great
+           carved ROUNDEL, its moulded ring, a cross in it with a skull at
+           the crossing; either side of it a run of small arched niches with
+           a skull in each. All of it in the end wall's own candlelight,
+           carried up broad and low: lit along the lower faces, the stone
+           between dark. */
+        vec2 rp = vec2(cx, q.y - 5.45);
+        float rr = length(rp);
+        float ringO = RCV(-(rr - 0.86))*(1.0 - RCV(-(rr - 0.66)));
+        float ringI = RCV(-(rr - 0.66));
+        float crs = min(mmBox(rp, vec2(0.10, 0.56), 0.01), mmBox(rp - vec2(0.0, 0.10), vec2(0.40, 0.10), 0.01));
+        float hol3;
+        float skr = crSkull(rp - vec2(0.0, 0.10), 0.26, px, hol3);
+        float underLit = smoothstep(0.2, -0.8, rp.y/0.86);
+        col = mix(col, stone*(0.95 + 0.70*underLit), ringO);
+        col = mix(col, stone*0.48, ringI);
+        col = mix(col, stone*(1.05 + 0.55*smoothstep(0.3, -0.5, rp.y)), RCV(-crs)*ringI);
+        col = mix(col, bone*0.75*(1.0 - 0.88*hol3)*(0.55 + 0.6*smoothstep(0.25, -0.05, rp.y)), RCV(-skr));
+        h = mix(h, 1.35, ringO);
+        h = mix(h, 0.70, ringI*(1.0 - RCV(-crs)));
+        h = mix(h, 1.30, RCV(-crs)*ringI);
+        gInk = max(gInk, max(mmInkP(rr - 0.86, px, 1.3), mmInkP(rr - 0.66, px, 1.2))*0.9);
+        gInk = max(gInk, max(mmInkP(crs, px, 1.1)*ringI, mmInkP(skr, px, 1.0))*0.85);
+        occ = max(occ, RCV(-(rr - 0.86)));
+        float NX = 0.62;
+        float ni2 = floor((ax - 1.20)/NX);
+        float nx2 = ax - 1.20 - (ni2 + 0.5)*NX;
+        float onN = step(0.0, ni2)*step(ni2, 5.0);
+        vec2 np = vec2(nx2, q.y - 4.86);
+        float nD = max(min(mmBox(np - vec2(0.0, 0.13), vec2(0.20, 0.13), 0.0), length(np - vec2(0.0, 0.26)) - 0.20), -np.y);
+        float inN = RCV(-nD)*onN;
+        float hol4;
+        float sk4 = crSkull(np - vec2(0.0, 0.14), 0.24, px, hol4);
+        col = mix(col, vec3(0.028, 0.024, 0.020)*lw, inN);
+        col = mix(col, bone*0.75*(1.0 - 0.88*hol4)*(0.40 + 0.65*smoothstep(0.30, 0.02, np.y)), RCV(-sk4)*inN);
+        float nSill = RCV(-mmBox(np + vec2(0.0, 0.035), vec2(0.27, 0.035), 0.006))*onN;
+        col = mix(col, stone*1.40, nSill);
+        h = mix(h, 0.5, inN);
+        h = mix(h, 1.3, nSill);
+        gInk = max(gInk, max(mmInkP(nD, px, 1.2)*0.9, mmInkP(sk4, px, 1.0)*0.8*inN)*onN);
+        rPool(vec2(cx*0.55, (q.y - 4.90)*0.85), 2.6, 1.00*smoothstep(3.75, 4.05, q.y), candleP);
+      }
+#endif
     } else if (room < 1.5) {
       /* THE CHAPEL (graft, two judges: KERMESITE's -- the red altar set in a
          LIT LANCET NICHE within a stone ARCADE of memorial tablets; its
@@ -14180,7 +14394,7 @@ void main(){
   /* (round 24 graft: the wall's own candle pools -- see rPool) */
   col += alb * gRPoolC * gRPool;
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
   /* (round 28: the same, for the wings rounds 22-23 drew -- p28Pool;
      round 61 repair 68: and the Lampworks' upper walls) */
   col += alb * g28PoolC * g28Pool;
@@ -15878,8 +16092,8 @@ void main(){
      grain drawn along them, repair 64) */
   vec4 p63 = vec4(0.0);
 #endif
-#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8
-  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers')
+#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5
+  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers'; repair 70 the bath hall's girders)
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16764,6 +16978,30 @@ void main(){
     float bar = 1.0 - smoothstep(0.035, max(0.090, jw*1.3), min(gx, gy));
     pat = 0.95 - bar*0.75 + mmFbm3(w*3.2 + uSeed)*0.16;
     cellv = mmHash11(floor(w.x/1.55)*11.3 + floor(w.y/1.55)*19.1 + uSeed);
+#if MM_PAT == 5
+    /* (round 61 repair 70, survey 24: the bath hall's roof the darkest top of
+       the house -- a lattice of bars falling to black. A Victorian bath hall
+       is roofed in IRON and glass: a riveted lattice GIRDER across the hall
+       every other bay, its two flanges and the X of its web, the glazing bars
+       between. x the girders' flange arrises and the bars' edges, y the
+       girders' iron, z the glass. Only the bath hall draws this pattern.) */
+    {
+      float aw5 = max(0.016, mp*1.1);
+      float yy5 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      float ty5 = abs(yy5);
+      float gird5 = 1.0 - smoothstep(0.30, 0.30 + aw5, ty5);
+      float fl5 = (1.0 - smoothstep(0.06, 0.06 + aw5, abs(ty5 - 0.24)))*gird5;
+      float d15 = abs(fract((w.x + yy5)/0.36) - 0.5)*0.36;
+      float d25 = abs(fract((w.x - yy5)/0.36) - 0.5)*0.36;
+      float web5 = (1.0 - smoothstep(0.028, 0.028 + aw5, min(d15, d25)))*step(ty5, 0.18);
+      float hole5 = gird5*(1.0 - fl5)*(1.0 - web5);
+      float edge5 = 1.0 - smoothstep(aw5*0.6, aw5*1.6, abs(ty5 - 0.30));
+      pat = mix(pat, 0.42 + 0.30*fl5 + 0.20*web5 - 0.32*hole5, gird5);
+      p68 = vec3(max(edge5*0.9, bar*(1.0 - gird5)*0.70),
+                 gird5*(0.30 + 0.70*max(fl5, web5)),
+                 (1.0 - gird5)*(1.0 - bar));
+    }
+#endif
   } else if (uPattern < 6.5) {               // 6 a beamed ceiling (round 28)
     /* ROUND 28: "a flat grey band runs across the top as the ceiling" (the
        Kitchens) and "the ceiling is a milky grey band" (the Kennels) -- both
@@ -19589,6 +19827,27 @@ void main(){
     vec3 oak68 = vec3(0.28, 0.13, 0.07);
     col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
+  }
+#endif
+#if MM_PAT == 5
+  /* (round 61 repair 70, survey 24: the bath hall's roof. As the kennels'
+     (repair 68): what the gas brackets and the lamps of the hall reach of its
+     iron -- the girders' lower flanges and the glazing bars' edges in the
+     gaslight's amber, the girders' iron a stop over the glass, the glass the
+     night's own blue-black. Laid after the fall toward the eye.) */
+  if (uIsCeiling > 0.5) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 iron70 = vec3(0.22, 0.15, 0.10);
+    col += (vec3(1.00, 0.62, 0.30)*p68.x*0.200
+            + iron70*p68.y*0.300) * reach * nearK * uGain * 3.4;
+    col += vec3(0.010, 0.022, 0.045)*p68.z*nearK*uGain;
   }
 #endif
 #if MM_PAT == 3
