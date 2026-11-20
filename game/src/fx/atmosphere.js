@@ -484,6 +484,10 @@ export const REGIONS = {
     /* (round 29: the beds and washstands set down on the boards -- the
        shared contact rule a step harder here, as round 28's wings) */
     propShadow: 1.6,
+    /* (round 61 repair 69: its coffered ceiling's beams and beads take the
+       candles' light -- the ceiling program's uCeilLit; the Foyer's, the
+       Study's and the Bathhouse's stay 0) */
+    ceilLit: 2.5,
     props: { shapes: [52, 0, 14, 0], count: 5, height: 2.1, layout: 'nook',
              near: [{ shape: 51, x: -4.7, z: -3.6, tone: 0.95, free: true },
                     { shape: 51, x: -5.2, z: -6.6, tone: 0.92, free: true },
