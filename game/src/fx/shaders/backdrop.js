@@ -11201,6 +11201,60 @@ float crSkull(vec2 p, float s, float px, out float holes){
   holes = max(holes, teeth*mmLod(0.07*s, px));
   return d;
 }
+#if MM_SUBJ == 50
+/* (round 61 repair 70) A HIGH LOCULUS of the catacomb: an opening hw half
+   wide and ht tall cut in the coursed stone, a lintel slab over it and a
+   sill under, and in it (by k) a row of skulls, a bundle of long bones with
+   a skull laid on it, or two urns with a skull between. p from the middle
+   of its floor, metres. The contents are bone in the dark of the niche; lit
+   is how far each thing's face is turned to the candle (0 none, 1 full),
+   which takes it on the side toward the lamp; the lintel takes it on its
+   foot. */
+void crHigh(vec2 p, float hw, float ht, float k, float lit, float lw, vec3 bone, vec3 stone, float px,
+            inout vec3 col, inout float h, inout float occ){
+  float oD = mmBox(vec2(p.x, p.y - ht*0.5), vec2(hw, ht*0.5), 0.015);
+  float inO = RCV(-oD);
+  float lnD = mmBox(vec2(p.x, p.y - ht - 0.08), vec2(hw + 0.15, 0.08), 0.01);
+  float lnt = RCV(-lnD)*(1.0 - inO);
+  float slD = mmBox(vec2(p.x, p.y + 0.04), vec2(hw + 0.10, 0.04), 0.008);
+  float sl = RCV(-slD)*(1.0 - inO);
+  if (max(max(inO, lnt), sl) < 0.001 && oD > 0.3) return;
+  float hol = 0.0, hl2 = 0.0;
+  float sx = mod(p.x + 0.17, 0.34) - 0.17;
+  float sk = max(crSkull(vec2(sx, p.y - 0.14), 0.25, px, hol), abs(p.x) - hw + 0.05);
+  float bn = 1e3;
+  for (int i = 0; i < 3; i++){
+    float fi = float(i);
+    float y = 0.032 + 0.060*fi;
+    float L = hw - 0.10 - 0.04*fi;
+    bn = min(bn, min(mmBox(vec2(p.x, p.y - y), vec2(L, 0.022), 0.022),
+                     length(vec2(abs(p.x) - L, p.y - y)) - 0.034));
+  }
+  float ux = abs(p.x) - hw*0.56;
+  float urn = min(wfEll2(vec2(ux, p.y - 0.17), vec2(0.10, 0.12)), mmBox(vec2(ux, p.y - 0.03), vec2(0.065, 0.03), 0.008));
+  urn = min(urn, mmBox(vec2(ux, p.y - 0.30), vec2(0.048, 0.024), 0.006));
+  float skT = crSkull(vec2(p.x, p.y - (k < 0.75 ? 0.22 : 0.14)), 0.25, px, hl2);
+  float d = k < 0.45 ? sk : (k < 0.75 ? min(bn, skT) : min(urn, skT));
+  float holes = k < 0.45 ? hol : hl2*RCV(-skT);
+  float on = RCV(-d)*inO;
+  /* the face turned to the candle: the lamp's side of each thing, and its
+     top, a stop up; the far side in the niche's dark */
+  vec3 urnC = vec3(0.30, 0.24, 0.17)*lw*1.8;
+  vec3 thing = (k > 0.75 && urn < skT) ? urnC : bone*0.80;
+  thing *= (0.30 + 0.85*lit)*(1.0 - 0.88*holes);
+  vec3 inside = stone*0.42*(0.55 + 0.45*lit)*(0.75 + 0.25*smoothstep(ht, 0.0, p.y));   // the niche's back, deep in its own stone's colour
+  col = mix(col, inside, inO);
+  col = mix(col, thing, on);
+  col = mix(col, stone*(1.05 + 0.55*lit*smoothstep(ht + 0.10, ht, p.y)), lnt);
+  col = mix(col, stone*1.15, sl);
+  h = mix(h, 0.45, inO);
+  h = mix(h, 0.9 + 0.25*on, on);
+  h = mix(h, 1.35, max(lnt, sl));
+  gInk = max(gInk, max(mmInkP(oD, px, 1.3)*0.95, mmInkP(lnD, px, 1.1)*0.85*(1.0 - inO)));
+  gInk = max(gInk, mmInkP(d, px, 1.0)*0.85*inO);
+  occ = max(occ, max(inO, lnt));
+}
+#endif
 float cryptWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
   float far = step(0.5, uFar);
@@ -11480,6 +11534,24 @@ float cryptWallH(vec2 q, float qpx, out float occ){
     col = mix(col, bayC, inBay);
     h = mix(h, bayH, inBay);
     occ = max(occ, inBay);
+#if MM_SUBJ == 50
+    /* (round 61 repair 70, survey 24: the catacomb's top among the darkest
+       in the house -- over the arcade the coursed stone ran bare to the
+       vault. Over each arch's crown now, a HIGH LOCULUS with its lintel and
+       sill, its dead in it as bone in the dark (crHigh). Nothing emits: the
+       bracket candle on every other pier carries a broad warm pool up the
+       spandrel (rPool), so each loculus is lit on the side toward its lamp
+       and its lintel along its foot; the stone between stays dark.) */
+    {
+      float LY0 = SPR + R + 0.16;   // its sill on the arch's crown, so the nearest is whole under the frame's top
+      float lampS = mod(bi, 2.0) < 0.5 ? -1.0 : 1.0;   // the lit pier is the even one
+      float lit = clamp(0.5 + 0.5*bx*lampS/0.55, 0.0, 1.0)*0.75 + 0.25;
+      crHigh(vec2(bx, q.y - LY0), 0.60, 0.36, mmHash11(bi*5.3 + uSeed + 2.0), lit, lw, bone, stone, px, col, h, occ);
+      float pb2 = floor(u/BAY + 0.5);
+      float lOn2 = step(mod(pb2, 2.0), 0.5);
+      rPool(vec2(u - pb2*BAY, (q.y - 3.30)*0.75), 1.85, 1.60*lOn2*step(SPR + R + 0.20, q.y), candleP);
+    }
+#endif
   } else {
     /* ===== THE END WALL ===== */
     if (room < 0.5) {
@@ -11548,6 +11620,78 @@ float cryptWallH(vec2 q, float qpx, out float occ){
       emitW += RCV(-(length(lf/vec2(0.018, 0.04)) - 1.0)*0.018)*2.6 + 0.30*exp(-length(lf)*6.0);
       rPool(vec2(ln.x, (ln.y + 0.10)*0.8), 1.55, 2.20, candleP);
       rPool(vec2(cx, (q.y - 2.2)*0.7), 2.8, 0.95, candleP);
+#if MM_SUBJ == 50
+      /* (round 61 repair 70: and over the passage's arch, its LINTEL --
+         a long cut stone, lettered -- and a row of high loculi either side
+         of it, each lit on the side toward the niche lamps below, which
+         carry their pool up to them) */
+      {
+        vec2 tp = vec2(cx, q.y - 3.52);
+        float tab = mmBox(tp, vec2(1.05, 0.20), 0.02);
+        float onT = RCV(-tab);
+        float lines = mmInkP(abs(fract((tp.y + 0.12)/0.08) - 0.5) - 0.40, px/0.08, 1.0)*step(abs(tp.x), 0.85)*step(abs(tp.y), 0.11)*mmLod(0.08, px);
+        vec3 tC = stone*(0.85 + 0.40*smoothstep(0.20, -0.20, tp.y))*(1.0 - 0.55*lines);
+        col = mix(col, tC, onT);
+        h = mix(h, 1.35, onT);
+        gInk = max(gInk, mmInkP(tab, px, 1.2)*0.9);
+        occ = max(occ, onT);
+        float HX = 1.10;
+        float hi = floor((ax - 1.75)/HX);
+        float hx = ax - 1.75 - (hi + 0.5)*HX;
+        float onR = step(0.0, hi)*step(hi, 2.0);
+        float litE = clamp(0.5 - 0.5*hx/0.45, 0.0, 1.0)*0.70 + 0.30*(1.0 - hi/3.0);
+        if (onR > 0.5) crHigh(vec2(hx, q.y - 3.36), 0.40, 0.40, mmHash11(hi*3.7 + step(0.0, cx)*11.0 + uSeed), litE, lw, bone, stone, px, col, h, occ);
+        rPool(vec2(ax - 1.9, (q.y - 3.50)*0.75), 1.6, 0.70*step(3.25, q.y)*step(1.10, ax), candleP);
+        /* a second tier over the first, the whole width, under the string
+           course -- the dead stacked to the vault */
+        float HX2 = 1.10;
+        float hi2 = floor(cx/HX2 + 0.5);
+        float hx2 = cx - hi2*HX2;
+        float lit2 = clamp(0.5 - 0.5*hx2*sign(cx + 1e-4)/0.45, 0.0, 1.0)*0.55 + 0.25;
+        if (abs(hi2) < 4.5) crHigh(vec2(hx2, q.y - 4.04), 0.38, 0.34, mmHash11(hi2*7.1 + uSeed + 5.0), lit2, lw, bone, stone, px, col, h, occ);
+        /* THE LUNETTE over the string course, under the barrel: a great
+           carved ROUNDEL, its moulded ring, a cross in it with a skull at
+           the crossing; either side of it a run of small arched niches with
+           a skull in each. All of it in the end wall's own candlelight,
+           carried up broad and low: lit along the lower faces, the stone
+           between dark. */
+        vec2 rp = vec2(cx, q.y - 5.45);
+        float rr = length(rp);
+        float ringO = RCV(-(rr - 0.86))*(1.0 - RCV(-(rr - 0.66)));
+        float ringI = RCV(-(rr - 0.66));
+        float crs = min(mmBox(rp, vec2(0.10, 0.56), 0.01), mmBox(rp - vec2(0.0, 0.10), vec2(0.40, 0.10), 0.01));
+        float hol3;
+        float skr = crSkull(rp - vec2(0.0, 0.10), 0.26, px, hol3);
+        float underLit = smoothstep(0.2, -0.8, rp.y/0.86);
+        col = mix(col, stone*(0.95 + 0.70*underLit), ringO);
+        col = mix(col, stone*0.48, ringI);
+        col = mix(col, stone*(1.05 + 0.55*smoothstep(0.3, -0.5, rp.y)), RCV(-crs)*ringI);
+        col = mix(col, bone*0.75*(1.0 - 0.88*hol3)*(0.55 + 0.6*smoothstep(0.25, -0.05, rp.y)), RCV(-skr));
+        h = mix(h, 1.35, ringO);
+        h = mix(h, 0.70, ringI*(1.0 - RCV(-crs)));
+        h = mix(h, 1.30, RCV(-crs)*ringI);
+        gInk = max(gInk, max(mmInkP(rr - 0.86, px, 1.3), mmInkP(rr - 0.66, px, 1.2))*0.9);
+        gInk = max(gInk, max(mmInkP(crs, px, 1.1)*ringI, mmInkP(skr, px, 1.0))*0.85);
+        occ = max(occ, RCV(-(rr - 0.86)));
+        float NX = 0.62;
+        float ni2 = floor((ax - 1.20)/NX);
+        float nx2 = ax - 1.20 - (ni2 + 0.5)*NX;
+        float onN = step(0.0, ni2)*step(ni2, 5.0);
+        vec2 np = vec2(nx2, q.y - 4.86);
+        float nD = max(min(mmBox(np - vec2(0.0, 0.13), vec2(0.20, 0.13), 0.0), length(np - vec2(0.0, 0.26)) - 0.20), -np.y);
+        float inN = RCV(-nD)*onN;
+        float hol4;
+        float sk4 = crSkull(np - vec2(0.0, 0.14), 0.24, px, hol4);
+        col = mix(col, vec3(0.028, 0.024, 0.020)*lw, inN);
+        col = mix(col, bone*0.75*(1.0 - 0.88*hol4)*(0.40 + 0.65*smoothstep(0.30, 0.02, np.y)), RCV(-sk4)*inN);
+        float nSill = RCV(-mmBox(np + vec2(0.0, 0.035), vec2(0.27, 0.035), 0.006))*onN;
+        col = mix(col, stone*1.40, nSill);
+        h = mix(h, 0.5, inN);
+        h = mix(h, 1.3, nSill);
+        gInk = max(gInk, max(mmInkP(nD, px, 1.2)*0.9, mmInkP(sk4, px, 1.0)*0.8*inN)*onN);
+        rPool(vec2(cx*0.55, (q.y - 4.90)*0.85), 2.6, 1.00*smoothstep(3.75, 4.05, q.y), candleP);
+      }
+#endif
     } else if (room < 1.5) {
       /* THE CHAPEL (graft, two judges: KERMESITE's -- the red altar set in a
          LIT LANCET NICHE within a stone ARCADE of memorial tablets; its
