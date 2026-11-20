@@ -1107,3 +1107,17 @@ Named by both judges in the winner: shelf items cut by the left frame edge (x=0)
 Tests: link-queue 104/0, room-mood 340/0, study-library 50/0, kitchens 20/0, grounding, steam-deck green. `study:fireplace`, `foyer:parlor` pixel-identical.
 
 Key: `PAIRED-r61-repair66-key.json`. Evidence: `D:/UILOOP/s21/ev66/`.
+
+## Repair 67: the library end wall's upper corners; the kitchen's shelf ends inside the frame. MERGED `68d0d1b8`, 3-0 with 3 even (2026-11-20)
+
+Branch `ui/r61-repair67` (`6aeafd89` shelves, `3110a88f` library, `846b1029` scullery put back). Both wall programs; link time unchanged.
+
+- **Library: 2-0 by 1.** Repair 66's treatment carried onto the end wall's upper tier at its corners: a broad warm pool from below, strongest at each corner, the shelves' front edges catching it, a soft knee following the pool so pale bindings stay down. 260x260 corner boxes under luma 8: left 33.9% to 31.6%, right 48.6% to 40.3%; over-140 pixels DOWN (681 to 665, 287 to 274). Both judges: "light falling on drawn spines and balusters, not a lifted, milky dark". Still "somewhat soft at 3x".
+- **Kitchen: one for (by 1), one even (by 0, same way).** The crock shelf ends on its own iron bracket about 25 px inside the frame; no crock is cut.
+- **Scullery: both judges preferred the OLD shelf, by 0.** Its crocks were all whole already with the planks running off the edge, which reads as "a continuing wall of shelving"; the bracketed end was "sparser, like a short floating shelf". Put back (pixel-identical to before at 1280x800). Lesson: a plank running off the frame is fine; only an OBJECT cut by the frame is a fragment.
+
+Asked next (one or both): the kitchens' top-left corners "still almost unreadable murk" (the props there need a real light on them); the library gallery and chandeliers soft at 3x; near-floor props with painted detail.
+
+Tests: link-queue 104/0, room-mood 340/0, study-library 50/0, kitchens 20/0 (re-run after the put-back), grounding, steam-deck green.
+
+Key: `PAIRED-r61-repair67-key.json`. Evidence: `D:/UILOOP/s21/ev67/`.

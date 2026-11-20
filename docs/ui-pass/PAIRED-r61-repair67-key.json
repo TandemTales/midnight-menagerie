@@ -1,0 +1,11 @@
+{
+ "SURVEY-room-study-library": {
+  "new_is_A": false
+ },
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kitchens-scullery": {
+  "new_is_A": false
+ }
+}
