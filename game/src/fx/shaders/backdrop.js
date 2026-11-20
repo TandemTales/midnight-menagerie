@@ -16086,10 +16086,11 @@ void main(){
   float vineR = 0.0;
 
   float pat = 0.0;
-#if MM_PAT == 16
+#if MM_PAT == 16 || MM_PAT == 6 || MM_PAT == 8
   /* (round 61 repair 63: the timber ceiling's members, kept for the light
      they take below -- x its lit edges, y its soffits, z its boards; w the
-     grain drawn along them, repair 64) */
+     grain drawn along them, repair 64. Repair 71: on the beamed ceiling x
+     the beam's shadow) */
   vec4 p63 = vec4(0.0);
 #endif
 #if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5
@@ -17057,6 +17058,29 @@ void main(){
       float jo = w.x - floor(w.x/0.52 + 0.5)*0.52;
       float jE = (1.0 - smoothstep(aw*0.5, aw, abs(jx6 - 0.030)))*(1.0 - beam6)*step(jo*w.x, 0.0);
       p68 = vec3(max(arr, jE*0.55), beam6*(0.55 + 0.45*soff6) + joist6*0.45, (1.0 - beam6)*(1.0 - joist6)*(1.0 - 0.5*seam6));
+      /* (round 61 repair 71, repair 68's judges: "the kennels joists are thin,
+         soft lines at 3x"; "ceiling members that are crisper and more
+         modelled". Each beam given a BODY, seen from below: its lower arris
+         on the room's side ruled a pixel wide, the soffit a stop under it
+         with two long grain lines where it is wide enough to carry them, the
+         far half the side face going up into the boards, darker, with a
+         fainter arris, and the beam's shadow laid on the joists and boards
+         beyond it. The joists keep their one edge: the beams lead. p63 (the
+         timber ceiling's, unused here) carries the shadow to the light; all of it only where uCeilLit asks, so the Kitchens are as
+         they were.) */
+      float py6 = max(mpp.y, 1e-4);
+      float sb6 = (fract(w.y/2.20 + 0.5) - 0.5)*2.20;                 // + toward the eye
+      float nS6 = smoothstep(0.0, aw, sb6)*beam6;                      // the soffit, the room's half
+      float aN6 = 1.0 - smoothstep(0.55, 1.25, abs(sb6 - 0.17 + 0.6*py6)/py6);
+      float aF6 = 1.0 - smoothstep(aw*0.5, aw, abs(sb6 + 0.155));
+      float gr6 = max(1.0 - smoothstep(0.35, 0.80, abs(sb6 - 0.105 - 0.010*sin(w.x*1.7))/py6),
+                      1.0 - smoothstep(0.35, 0.80, abs(sb6 - 0.045 - 0.008*sin(w.x*1.1 + 2.0))/py6))
+                * nS6*(1.0 - smoothstep(0.030, 0.050, mpp.y));
+      float sh6 = smoothstep(0.17, 0.20, -sb6)*(1.0 - smoothstep(0.22, 0.46, -sb6));   // its shadow beyond
+      p68 = vec3(max(max(aN6*1.30, aF6*0.70), jE*0.55*(1.0 - 0.3*sh6)),
+                 nS6*1.70*(1.0 - aN6*0.5)*(1.0 - 0.45*gr6) + beam6*(1.0 - nS6)*0.85 + joist6*0.45*(1.0 - 0.3*sh6),
+                 (1.0 - beam6)*(1.0 - joist6)*(1.0 - 0.5*seam6));
+      p63 = vec4(sh6, 0.0, 0.0, 0.0);
     }
 #endif
   } else if (uPattern < 7.5) {               // 7 plaster rose + moulding
@@ -19844,7 +19868,8 @@ void main(){
     reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
     float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
     vec3 oak68 = vec3(0.28, 0.13, 0.07);
-    col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
+    col *= 1.0 - 0.22*p63.x*uCeilLit;   // (repair 71: the beam's shadow on what lies beyond it)
+    col +=(vec3(1.00, 0.56, 0.26)*p68.x*0.130
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
 #endif
