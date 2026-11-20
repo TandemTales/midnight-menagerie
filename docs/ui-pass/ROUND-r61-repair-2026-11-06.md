@@ -1179,3 +1179,19 @@ Both judges: the difference is small and mostly invisible at 1x, clear at 3x; no
 Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, kennels 69/0, secret-passages 74/0, kitchens 20/0, grounding, steam-deck green.
 
 Key: `PAIRED-r61-repair71-key.json`. Evidence: `D:/UILOOP/s21/ev71/`.
+
+## Repair 72: the near props of the bathhouse and the crypt given their planes. MERGED `71e028e2`, 14-0 (2026-11-20)
+
+Branch `ui/r61-repair72` (`91dced45` bathhouse, `8f50f41b` crypt, `c49685b3` trimmed to the link budget). Prop programs, gated to their own wing (`MM_SH32` bath branch; `MM_SH57`/`MM_SH59`). Asked by both judges of repair 70 and by survey 25: painted detail on the near props.
+
+- **Bathhouse (4 kinds, 8-0):** the galvanised pail turned as a drum (lit rolled rim over a dark inner wall, a hoop following the curve, a seam, a shaded side, an old-water tide at the foot); the stool a slab (lit top, dark apron, round legs darkening at the foot); the tubs' claw feet lit down the flank and a tide line inside the enamel (3x only). Marks that must survive the prop knee go on `gWgShade`. Enamel crazing and the copper drip were built and dropped (invisible at 1x).
+- **Crypt (3 kinds, 6-0):** headstones show the slab's thickness as a side face (new global `gWfCamX`, the camera's sideways slope), chamfered lit arrises, a bevelled border, two chipped corners, two salt-bloom blots at the foot; the chapel sarcophagus's end turned into its own shadowed face with the panel carried round. The ledger, charnel plinth and base details were trimmed (too dark to show).
+- **Near-right tub cut by the frame:** a hand-placed item; moving it 0.35 m still left it cut and covered the towel horse, so it stays.
+
+Link: bathhouse prop at its old ratio to lampworks (1.00 -> 1.01, about 9.2 s fast); crypt prop about +20% (about 4.7 s fast, under its 6 s cap).
+
+Both judges, every margin by 1 (small at 1x, clear at 3x). **Named by BOTH:** the new headstone salt/lichen blots read as "pale washes or smudges, not moss". Named by one: the headstone side face a near-black strip with no reflected light (ossuary's right stone); pail body still a pale grey wash; effigies pillowy and the stone noise-mottled (in both versions).
+
+Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green.
+
+Key: `PAIRED-r61-repair72-key.json`. Evidence: `D:/UILOOP/s21/ev72/`.

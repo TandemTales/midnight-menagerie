@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-bathhouse-bathhouse": {
+  "new_is_A": true
+ },
+ "SURVEY-room-bathhouse-pipes": {
+  "new_is_A": true
+ },
+ "SURVEY-room-bathhouse-pool": {
+  "new_is_A": false
+ },
+ "SURVEY-room-bathhouse-steam": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-chapel": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-ossuary": {
+  "new_is_A": true
+ }
+}
