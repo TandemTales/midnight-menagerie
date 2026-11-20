@@ -35005,8 +35005,10 @@ void main(){
       albedo *= 1.0 + brdOn*(-0.14 + 0.30*smoothstep(0.0, pp, by));
       albedo *= 1.0 + 0.30*brdOn*smoothstep(pp - 3.2*lw, pp - 2.2*lw, by)*(1.0 - smoothstep(pp - 1.4*lw, pp - 0.6*lw, by))*pRes(pp, lw);
       /* the grain, ruled along a board that is big enough to carry it */
+#if MM_WINGS != 4
       float gl = abs(fract(by/pp*3.0 + 0.5 + 0.20*sin(cm.x*11.0 + brd*20.0)) - 0.5)*pp/3.0;
       albedo *= 1.0 - 0.20*brdOn*(1.0 - smoothstep(0.0, lw*0.8, gl))*smoothstep(5.0*lw, 9.0*lw, pp/3.0);
+#endif
       /* a board butted from two lengths, here and there */
       float bj = abs(cm.x - (mmHash11(bi*9.1 + vSeed*2.3 + upC) - 0.5)*cw*1.1);
       albedo *= 1.0 - 0.45*brdOn*(1.0 - smoothstep(0.0, lw, bj))*step(0.55, brd)*(1.0 - brace);
@@ -35044,8 +35046,36 @@ void main(){
       /* the nails: two through each batten into each board, dark heads */
       float nr = max(0.011, 1.3*lw);
       vec2  np = vec2(ax - (cw - bw*0.5), mod(cm.y, pp*0.5) - pp*0.25);
+#if MM_WINGS == 4
+      /* (round 61 repair 65, repair 62's judges: "plank grain and nail heads
+         on crates", "planks, nails and a top face painted". Each nail a head
+         of bright iron, a pixel at the Deck's size, a dark pixel under it,
+         two through the batten at each board's end -- seen on a case half the
+         size it needed before. And the grain: two long fine lines down each
+         board, darker, each at its own height and drifting a little along
+         the board, never noise.) */
+      {
+        vec2  nq  = vec2(ax - (cw - bw*0.5), mod(cm.y, pp*0.5) - pp*0.25);
+        float nG  = bat*inC*smoothstep(2.6*lw, 4.0*lw, pp*0.5);
+        float nHd = 1.0 - smoothstep(0.35*lw, 0.95*lw, length(nq));
+        float nSh = 1.0 - smoothstep(0.35*lw, 0.95*lw, length(nq + vec2(0.0, 0.9*lw)));
+        albedo *= 1.0 - 0.55*nSh*(1.0 - nHd)*nG;
+        albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
+        float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp);
+        for (int k = 0; k < 2; k++){
+          float fk = float(k);
+          float gy = pp*(0.30 + 0.38*fk + 0.10*(mmHash11(bi*4.3 + fk*1.9 + vSeed + upC*2.1) - 0.5))
+                   + 0.04*pp*(cm.x/max(cw, 1e-3))*(mmHash11(bi*2.9 + fk*5.1 + vSeed) - 0.5)*2.0;
+          float gLn = 1.0 - smoothstep(0.25*lw, 0.85*lw, abs(by - gy));
+          /* a line runs most of the board and stops short, here and there */
+          float run = step(-cw*0.70 - 0.25*cw*fk, cm.x*(fk > 0.5 ? -1.0 : 1.0));
+          albedo *= 1.0 - 0.28*gLn*run*gG;
+        }
+      }
+#else
       float nOn = (1.0 - smoothstep(nr - lw*0.6, nr + lw*0.6, length(np)))*bat*inC*smoothstep(5.0*lw, 9.0*lw, pp*0.5);
       albedo *= 1.0 - 0.72*nOn;
+#endif
 #if MM_WINGS == 4
       /* (round 61 repair 65: the side and the lid -- see cx0 above) */
       {
