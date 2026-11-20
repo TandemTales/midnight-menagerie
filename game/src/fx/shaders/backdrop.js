@@ -30211,11 +30211,29 @@ float r72Chip(vec2 p, vec2 c, float r, float seed){
   vec2 v = (p - c)/r;
   return (length(v) - (0.85 + 0.18*sin(v.x*4.0 + v.y*2.6 + seed*7.0)))*r;
 }
-/* ...and a patch of salt bloom at a stone's foot: a small ragged blot,
-   never a noise field */
-float r72Bloom(vec2 p, vec2 c, vec2 r, float seed){
+/* (round 61 repair 73, both of repair 72's judges: its salt blots at the
+   foot read as "pale washes or smudges, not moss". MOSS instead: a low
+   tuft seated on the stone's foot at c, its top broken into blades, as a
+   distance) */
+float r73Tuft(vec2 p, vec2 c, vec2 r, float seed){
   vec2 v = (p - c)/r;
-  return (length(v) - (0.80 + 0.16*sin(v.x*5.0 + v.y*3.0 + seed*5.0)))*min(r.x, r.y);
+  float bl = abs(sin(v.x*6.5 + seed*5.0));
+  return (length(vec2(v.x, max(v.y, 0.0)*(1.0 + 0.70*bl))) - 1.0)*min(r.x, r.y);
+}
+/* ...two of them laid on c0: dark, the green held, darker than the stone
+   in whose foot shadow they sit, each with a lit top two pixels deep on the
+   key's side (kq); sh scales them to the stone's own lit value */
+vec3 r73Moss(vec3 c0, vec2 p, vec2 a, vec2 b, vec2 r, float seed, float px, float kq, float sh){
+  float d1 = r73Tuft(p, a, r, seed);
+  float d2 = r73Tuft(p, b, r*vec2(0.72, 0.80), seed + 1.7);
+  float d = min(d1, d2);
+  vec2  cc = d1 < d2 ? a : b;
+  float on = clamp(0.5 - d/max(px, 1e-5), 0.0, 1.0);
+  float rim = on*clamp((d + 2.0*px)/max(px, 1e-5), 0.0, 1.0)*step(cc.y + 0.25*r.y, p.y)
+            * (0.45 + 0.55*smoothstep(-0.35, 0.45, kq*(p.x - cc.x)/r.x));
+  vec3 m = vec3(0.075, 0.125, 0.040)*sh*(0.75 + 0.45*clamp((p.y - cc.y)/r.y, 0.0, 1.0));
+  m = mix(m, vec3(0.46, 0.64, 0.20)*(0.55 + 0.45*sh), rim);
+  return mix(c0, m, on);
 }
 #endif
 
@@ -32127,11 +32145,10 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
     pC = mix(pC, pC*0.38, lr*lwd*smoothstep(0.30, 0.18, lch)*mmLod(0.030, px));
     /* the end of the plinth, receding */
     pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
-    /* salt at the foot */
+    /* (repair 73) moss at the foot, in tufts, darker than the stone */
     float hb = mmHash11(seed*3.9);
-    float blm = min(r72Bloom(q, vec2((hb - 0.5)*1.6*HW, 0.026), vec2(0.08, 0.022), seed),
-                    r72Bloom(q, vec2((0.5 - hb)*1.4*HW + 0.2, 0.020), vec2(0.06, 0.020), seed + 1.9));
-    pC = mix(pC, vec3(0.50, 0.50, 0.46)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
+    pC = mix(pC, r73Moss(pC, q, vec2((hb - 0.5)*0.6*HW - 0.45*HW, 0.012), vec2((hb - 0.5)*0.6*HW + 0.40*HW, 0.012),
+                         vec2(0.095, 0.070), seed, px, kq, mmLum(stn)*3.0), 1.0 - r72OnE);
   }
 #endif
   wfLay(col, ink, plinth, pC, px, 0.95);
@@ -32415,17 +32432,19 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       float onCp = wfIn(chp, px)*(1.0 - onSd);
       face = mix(face, stone*1.55*(0.85 + 0.25*smoothstep(-0.03, 0.03, kq*f.x)), onCp*0.85);
       r72Ins = max(r72Ins, mmInkP(chp, px, 0.9)*0.70*step(chp, 0.012));
-      /* salt bloom at the foot */
+      /* (repair 73) moss at the foot, in tufts seated in its shadow */
       float hb = mmHash11(seed*1.7);
-      float blm = min(r72Bloom(f, vec2((hb - 0.5)*1.4*SW, -SH*0.5 + 0.045), vec2(0.055, 0.024), seed),
-                      r72Bloom(f, vec2((0.5 - hb)*1.2*SW + 0.06, -SH*0.5 + 0.085), vec2(0.038, 0.020), seed + 1.0));
-      face = mix(face, vec3(0.62, 0.62, 0.57)*shade*(0.85 + 0.25*gr), wfIn(blm, px)*0.65*(1.0 - onSd));
-      /* the side face */
+      face = mix(face, r73Moss(face, f, vec2((hb - 0.5)*0.5*SW - 0.40*SW, -SH*0.5 + 0.012), vec2((hb - 0.5)*0.5*SW + 0.38*SW, -SH*0.5 + 0.012),
+                               vec2(0.070, 0.070), seed, px, kq, shade), 1.0 - onSd);
+      /* the side face; in shade it takes a little cool light back off the
+         floor, most toward its foot (repair 73: "a hard near-black band
+         with no reflected light"), kept a clear stop under the front */
       vec3 sC = stone*sLit*(1.0 - 0.25*su)*(0.92 + 0.12*gr);
       sC = mix(sC, vec3(0.13, 0.17, 0.10)*sLit, moss*0.70);
+      sC = mix(sC, sC*vec3(1.10, 1.24, 1.48)*1.55, step(sLit, 0.6)*(0.45 + 0.55*smoothstep(0.30, -0.45, f.y)));
       face = mix(face, sC, onSd);
       float tn = mmInkP(f.x*cs - (SW - sdW), px, 1.0)*onSd*step(abs(f.y), SH*0.5);
-      face *= 1.0 + (sLit > 0.6 ? 0.40 : -0.35)*tn;
+      face *= 1.0 + (sLit > 0.6 ? 0.40 : -0.22)*tn;   // (repair 73: -0.35 -> -0.22 in shade)
     }
 #endif
     wfLay(col, ink, slab, face, px, 1.0);
