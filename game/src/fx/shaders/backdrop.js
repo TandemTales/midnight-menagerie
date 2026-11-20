@@ -19457,7 +19457,16 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float ln = mmInkP((abs(fract((b.y + pgH)/per + 0.5) - 0.5))*per, px, 0.4);
   float pe = fract(tw*29.0);
   vec3 pc = (pe < 0.55 ? vec3(0.58, 0.49, 0.33) : (pe < 0.80 && !redBook ? vec3(0.56, 0.24, 0.16) : vec3(0.60, 0.44, 0.18)))*(1.0 - 0.45*ln);
+#if MM_WINGS == 4
+  /* (round 61 repair 65, repair 64's judges: the piles "clean but read as
+     models". The page block's upper edge takes the light over the pile -- a
+     pale band, its leaves ruled through it -- under one dark line where the
+     top board's edge shades it) */
+  pc *= 1.0 + 0.30*smoothstep(0.25, 0.75, (b.y + pgH)/max(2.0*pgH, 1e-4));
+  pc *= 1.0 - 0.55*(1.0 - smoothstep(0.4*px, 1.2*px, pgH - b.y));
+#else
   pc *= 1.0 - 0.52*smoothstep(0.012*S, 0.0, pgH - b.y);
+#endif
   pc = mix(pc, vec3(0.07, 0.045, 0.03), gap);
   pc = mix(pc, lea*(b.y > 0.0 ? 1.18 : 0.78), isBoard);
   bc = mix(pc, sc, sp);
@@ -19465,6 +19474,35 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   bc *= 0.78 + 0.32*smoothstep(-1.0, 1.0, kq*b.x/hw);
   bink = max(sp*sInk, (1.0 - sp)*mmInkP(abs(b.y) - pgH, px, 0.8)*0.65*(1.0 - gap));
   bink = max(bink, turned*mmInkP(b.x - cx, px, 1.0)*0.80);
+#if MM_WINGS == 4
+  /* (round 61 repair 65: painted as books, not models. On the spine, the
+     raised bands stand proud: two pixels, lit down the edge toward the key
+     and along their crown, a dark line down their far side where each
+     shades the leather. The top board's arris a line of light along the
+     book. And the end of the book away from the light is in its own shade,
+     a darker end with a line where it turns.) */
+  {
+    float kS  = kq >= 0.0 ? 1.0 : -1.0;
+    float bnd = 0.0, bndL = 0.0, bndD = 0.0;
+    for (int j = 0; j < 2; j++){
+      float xb = (j == 0 ? -1.0 : 1.0)*0.80*sw;   // the outer pair of bands
+      float dx = t - xb;
+      float w  = max(1.0*px, 0.004*S);
+      bnd  = max(bnd,  1.0 - smoothstep(w - 0.5*px, w + 0.5*px, abs(dx)));
+      bndL = max(bndL, (1.0 - smoothstep(0.0, 0.9*px, abs(dx - kS*w*0.6))));
+      bndD = max(bndD, (1.0 - smoothstep(0.0, 0.9*px, abs(dx + kS*(w + 0.8*px)))));
+    }
+    float crown = smoothstep(-0.2*hh, 0.6*hh, b.y);
+    float onSp = sp*step(abs(b.y), hh - 0.5*px);
+    bc = mix(bc, bc*(1.0 - 0.45*bndD), onSp);
+    bc = mix(bc, mix(bc*1.15, bc*1.55 + 0.03, crown)*(1.0 + 0.35*bndL), bnd*onSp);
+    bc *= 1.0 + 0.32*(1.0 - smoothstep(0.4*px, 1.4*px, hh - b.y))*step(abs(b.x), hw - 1.0*px);
+    float endW = max(0.022*S, 2.5*px);
+    float far  = -kS*b.x - (hw - endW);              // > 0 in the end away from the light
+    bc *= 1.0 - 0.38*smoothstep(-0.5*px, 0.5*px, far)*(1.0 - endF);
+    bink = max(bink, mmInkP(far, px, 0.6)*0.50*(1.0 - endF)*step(abs(b.y), hh - px));
+  }
+#endif
 }
 #endif
 `;
