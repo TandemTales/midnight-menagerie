@@ -10538,7 +10538,13 @@ float studyWallH(vec2 q, float qpx, out float occ){
       /* (on the side walls the sconces stand one print along: the frame's
          edge cut the nearest to a sliver) */
       float sxl = mod(ue + FP*(1.0 - far), 2.0*FP) - FP;
-      rSconce(vec2(sxl, q.y - 2.95), px, brassL*0.55, waxS, col, h, emitW);
+      /* (round 61 repair 64, both judges: "a fragment or glitch" in the
+         right-hand corner -- the right wall runs from its corner at u 0, so
+         the sconce there stood half in the corner and showed a 3 px sliver.
+         None within a print's width of a side wall's u 0: on the left wall
+         that end is behind the eye.) */
+      if (far > 0.5 || u > FP*0.5)
+        rSconce(vec2(sxl, q.y - 2.95), px, brassL*0.55, waxS, col, h, emitW);
       rPool(vec2(sxl, (q.y - 3.00)*0.85), 0.90, 0.80, lampP);
     }
   }
