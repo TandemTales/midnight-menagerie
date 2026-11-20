@@ -34950,6 +34950,35 @@ void main(){
                        sp.y - mix(0.000, 0.430, upC)*vSize.y);
       float ch  = mix(0.440, 0.380, upC)*vSize.y;
       float cw  = mix(0.240, 0.190, upC)*vSize.x;
+#if MM_WINGS == 4
+      /* (round 61 repair 65: A CASE IS A BOX, SEEN FROM WHERE THE LENS STANDS.
+         Repair 62's judges: the right-wall library case "looks sheared", "a
+         parallelogram". A flat turned to the lens, near the frame's edge and
+         seen from above, keeps its front's leaning sides and nothing else of a
+         box. Inside the outline it always had -- never larger, never moved --
+         the case now shows the faces the lens would see: its LID, a lit band
+         along the top as deep as the lens looks down on it, and the SIDE on
+         the lens's side, as wide as the lens is off to that side, its top
+         rising to the lid's back edge. The front's joinery is drawn in what
+         is left (cm, cw, ch below); the lid and side are painted after it.
+         The case is taken as deep as it is near wide.) */
+      float ch0 = ch, cw0 = cw, cx0 = cm.x;
+      float sdW = 0.0, sdS = 1.0, lidT = 0.0;
+      {
+        vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + mix(-0.10, 0.16, upC)*vSize.x)*uYaw;
+        vec2  toC = cameraPosition.xz - ctr;
+        float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
+        float lat = dot(toC, uYaw);
+        float dd  = 1.7*cw;
+        sdW = min(dd*abs(lat)/dep, 0.50*cw);
+        sdS = lat < 0.0 ? -1.0 : 1.0;
+        float topY = vWorld.y - sp.y + mix(0.44, 0.81, upC)*vSize.y;
+        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.14*ch);
+        cm.x += sdS*sdW*0.5;
+        cw   -= sdW*0.5;
+        ch   -= lidT;
+      }
+#endif
       float ax  = abs(cm.x);
       float bw  = max(cw*0.16, 0.035);
       float lw  = max(mpp.x, mpp.y)*1.1;
@@ -35018,6 +35047,39 @@ void main(){
       float nOn = (1.0 - smoothstep(nr - lw*0.6, nr + lw*0.6, length(np)))*bat*inC*smoothstep(5.0*lw, 9.0*lw, pp*0.5);
       albedo *= 1.0 - 0.72*nOn;
 #if MM_WINGS == 4
+      /* (round 61 repair 65: the side and the lid -- see cx0 above) */
+      {
+        float in0  = step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0);
+        float su   = clamp((cx0*sdS - (cw0 - sdW))/max(sdW, 1e-4), 0.0, 1.0);   // 0 the front corner, 1 the back
+        float onS  = step(cw0 - sdW, cx0*sdS)*step(1.5*lw, sdW);
+        float yTop = ch + lidT*su*onS;                    // the front's or the side's top edge
+        float onL  = step(yTop, cm.y)*step(0.8*lw, lidT);
+        onS *= 1.0 - onL;
+        /* the side: the same boards run back along it, their joints rising
+           with its top toward the lid's back edge; a rail at its head and its
+           foot; lit if it turns to the key, in shade if it turns away */
+        float yn   = cm.y*ch/max(yTop, 1e-4);
+        float sby  = mod(yn, pp);
+        float sLit = sdS*kx > 0.0 ? 1.22 : 0.52;
+        vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
+        float sRl  = step(yn, ch*0.13) + step(ch*0.87, yn);
+        sC *= 1.0 + 0.24*sRl;
+        sC *= 1.0 - 0.62*(1.0 - smoothstep(0.0, lw, min(sby, pp - sby)))*(1.0 - sRl);
+        sC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*0.13)))
+                 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*0.87)));
+        /* the arris where it turns from the front: a line of light on the lit face */
+        sC *= 1.0 + 0.40*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(1.0, sLit);
+        sC *= 1.0 - 0.45*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(sLit, 1.0);
+        albedo = mix(albedo, sC, onS*in0);
+        /* the lid: the top of the case, facing the lamps over it -- lit, its
+           boards' ends a darker line front to back, its front arris a line of
+           light and the outline's ink behind it */
+        float lb   = (0.5 - abs(fract((cx0 + cw0)/(2.0*cw0)*3.0) - 0.5))*2.0*cw0/3.0;   // to the nearest joint
+        vec3  lC   = deal*1.30*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
+        lC *= 1.0 - 0.40*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
+        lC *= 1.0 + 0.30*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
+        albedo = mix(albedo, lC, onL*in0);
+      }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
          cast shadows to stand as objects". Down the corridor a case is 20 to
@@ -35048,15 +35110,15 @@ void main(){
         float sW  = vSize.x;
         float u0  = 0.07*sW;
         float ex  = 3.5*lw;                                 // the throw, off the footprint
-        float dl  = u0 - cm.x;                              // > 0 left of the footprint
+        float dl  = u0 - cx0;                               // > 0 left of the footprint
         float hx  = 1.0 - (kx > 0.0 ? smoothstep(0.0, ex, dl) : smoothstep(-0.5*lw, 0.5*lw, dl));
-        float sD  = min(4.5*lw, ch*0.10);                   // a few pixels deep
-        float dv  = ch - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
+        float sD  = min(4.5*lw, ch0*0.10);                  // a few pixels deep
+        float dv  = ch0 - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
         float vy  = 1.0 - smoothstep(sD - 1.5*lw, sD + 0.5*lw, dv);
-        float csh = hx*vy*(1.0 - upC)*inC*step(ax, cw);
+        float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0);
         gWgShade *= 1.0 - 0.55*csh;
         /* the foot: one line where it sits, across the case it sits on */
-        gWgShade *= 1.0 - 0.45*upC*(1.0 - smoothstep(0.4*lw, 1.2*lw, cm.y))*step(ax, cw);
+        gWgShade *= 1.0 - 0.45*upC*(1.0 - smoothstep(0.4*lw, 1.2*lw, cm.y));
       }
 #endif
     }
