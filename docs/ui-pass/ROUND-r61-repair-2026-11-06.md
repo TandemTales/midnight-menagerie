@@ -1063,3 +1063,18 @@ The method is trim 60's: remove what a wing compiles and never draws, prove it b
 **Measured and not worth a commit:** the hedge statue's unreachable mourner branches (stDraw hands that lot to stDrawG first), 0.16 s; the Foyer's ten shape-conditional statements in `main` for shapes it never deals, 0.11 s (within noise); stripping every comment, 0.4-0.5 s, which is noise too. **Translated HLSL:** an uncalled function changes only ANGLE's local numbering; after renumbering (`tools/hnorm.py`) the Crypt's and the Study's programs with and without the bay-horse code are identical.
 
 **Where the rest goes (cut-one-piece, seconds saved, not additive; `ev61/log-rank-*.txt`):** bathhouse: wgPaint 5.5, shapeField 3.0, mmNoise 2.6, reliefH 1.7, the bath's outline 0.9. Hedge: shapeField 8.5, reliefH 6.6, mmNoise 5.2, the statues (stDraw) 4.8, topiary 2.9. Kitchens: shapeField 8.7, gkDraw 8.1, mmNoise 5.0, reliefH 2.3. Greenhouse (first): shapeField 8.9, mmNoise 3.2, the beds 2.8. Lampworks: wgPaint 6.5, shapeField 3.1, mmNoise 2.7. All of it is drawn. What is left to cut is not dead code: either a split (a program by room kind, which adds variants) or shared noise taps (which changes arithmetic and needs a blind pair).
+
+## Repair 64: the passages' beams as warm timber seated on a wall plate; the fire study's corner sliver. MERGED `2ccf1859`, 6-0 (2026-11-20)
+
+Branch `ui/r61-repair64` (`ef6a3be2` passages, `0977bf35` study). Asked by four blind judges (repair 63's and survey 24's): the passages' ceiling beams "grey-milky", "thin pale grey rails", "the near crossbeam runs over the top of the left wall"; and the fire study's 3 px sconce sliver in the right corner.
+
+- **Passages (passage, crawl): 2-0 in both.** The builder found the beams' geometry already met the walls; the dark cornice made the seam invisible, so beams seemed to float or overshoot. Drawn: a wall plate along both ceiling edges at the cornice top, a block under each beam's end, a lit amber lower arris, the soffit a stop darker, two fine grain lines along each beam, the ceiling stained toward the panelling's red-brown (members' hue 21 to 16 degrees against the panelling's 15.7). Mean luma of the ceiling region unchanged (17.2). Judges: "beams that sit on a cornice", "warm brown and end where the ceiling meets the wall".
+- **Fire study corner: 2-0.** Side walls no longer draw a sconce within half a print of their corner end. Both judges noted this is a removal, the win small: "a whole sconce placed in clear wall would beat both".
+
+Link time: passages walls 1.3-1.4 s, study walls 1.1/2.0 s, ceiling 0.2 s. link-queue 104/0, room-mood 340/0, secret-passages, study-library, steam-deck, grounding green. `passages:library`, `passages:closet`, `study:library`, `foyer:parlor` pixel-identical.
+
+A harness lesson: `tools/linkprof.py`, like `room_batch.py`, takes the GPU slot itself; never wrap it in `gpu_slot.py --` (now in `COMMON.md`).
+
+Asked next by both: painted detail on near-floor props (book stacks, crates, the leather chair "read as models"); richer darks in the passages' far end and side corners.
+
+Key: `PAIRED-r61-repair64-key.json`. Evidence: `D:/UILOOP/s21/ev64/`.
