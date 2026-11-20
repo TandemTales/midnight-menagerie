@@ -1191,6 +1191,7 @@ export class Backdrop {
       uFogNear: { value: 16 }, uFogFar: { value: 34 }, uGloss: { value: 0.5 },
       uPattern: { value: 0 }, uGain: { value: 3.4 }, uAlbLift: { value: 0.010 },
       uIsCeiling: { value: 0 },
+      uCeilLit: { value: 0 },   // (round 61 repair 68: pal.ceilLit, the beamed ceiling's lit members)
       /* The drawn line, and how wet the floor is. uWet scales the vertical
          mirror smear a lamp leaves: it used to be uGloss*3.4 unconditionally,
          which is the loudest thing on a Foyer floor and nothing any sample
@@ -3656,6 +3657,7 @@ export class Backdrop {
        shows the ceiling over a room's chandeliers showed it as a flat grey
        slab, where the wing's other rooms keep it dark. */
     c.uGain.value = (p.gain ?? 3.4) * 0.085 * (p.ceilGain ?? 1);
+    c.uCeilLit.value = p.ceilLit ?? 0;
 
     const pr = this.propMat.uniforms;
     pr.uAlbedo.value.copy(p._propAlb);

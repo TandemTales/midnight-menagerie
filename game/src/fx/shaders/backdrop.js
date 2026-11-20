@@ -11355,6 +11355,7 @@ float knStraw(vec2 q, float px, out float dk){
 #define KCV(f) clamp(0.5 + (f)/px, 0.0, 1.0)
 float kennelWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
+  g28Pool = 0.0; g28PoolC = vec3(1.0);   // (round 61 repair 68: the range's frame lays its pool)
   float far = step(0.5, uFar);
   float px = max(qpx, 0.003);
   gPx = px;
@@ -11570,6 +11571,56 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     col = mix(col, iron, lan);
     col = mix(col, vec3(1.0, 0.82, 0.55)*(lum*2.0 + 0.04), lanG);
     emitW += lanG*1.3 + 0.12*exp(-length(lq*vec2(0.8, 1.0))*2.2);
+    /* (round 61 repair 68, survey 24: the range's upper wall was the house's
+       darkest top -- "upper walls and ceilings painted and lit rather than
+       left to fall to black". A kennel range is a BARN: its frame carried up
+       from the stall partitions to the WALL PLATE under the ceiling, a knee
+       brace each side of every post, and a coil of rope or a halter hung on
+       a peg on every other post. Nothing here emits: the lanterns on their
+       hooks below lay a broad warm pool up the frame (p28Pool), the plate
+       takes it on its lower arris and the posts on the face toward the
+       lantern; the brick between stays dark.) */
+    if (q.y > LY + 0.06) {
+      float PT = uCeil - 0.30;
+      float e = SW*0.5 - abs(sx);                    // metres from the nearest partition
+      float pd = e - 0.065;
+      float upW = 1.0 - win;
+      float postU = KCV(-pd)*step(q.y, PT)*upW;
+      /* the knee braces: up from the post to the plate, 0.6 m each way */
+      float bd = abs((PT - q.y) + e - 0.62)*0.7071 - 0.032;
+      float brc = KCV(-bd)*step(0.04, e)*step(e, 0.62)*step(PT - 0.62, q.y)*step(q.y, PT)*upW*(1.0 - postU);
+      /* the wall plate, oak, its foot lit */
+      float plate = mmBandA(q.y, PT, uCeil + 0.10, px);
+      float arris = mmBandA(q.y, PT, PT + max(0.035, px*2.2), px);
+      /* the lantern below lights the side of the post toward it */
+      float pI = floor(u/SW + 0.5);
+      float face = smoothstep(-0.05, 0.05, (u - pI*SW)*sign(1e-4 - lpx));
+      vec3 pC = oak*1.10*(0.60 + 0.55*face);
+      col = mix(col, col*0.72, smoothstep(PT - 0.9, PT, q.y)*(1.0 - win));   // the brick under the plate in its shadow
+      col = mix(col, oak*1.05*(0.85 + 0.30*smoothstep(PT, uCeil, q.y)), plate);
+      col = mix(col, oak*2.10, arris);
+      col = mix(col, oak*1.20, brc);
+      col = mix(col, pC, postU);
+      h += plate*0.40 + postU*0.35 + brc*0.30;
+      penN(q.y - PT, 1.2, 0.9);
+      penN(pd, 1.1, 0.85*step(q.y, PT)*upW);
+      penN(bd, 1.0, 0.75*step(0.04, e)*step(e, 0.62)*step(PT - 0.62, q.y)*step(q.y, PT)*upW*(1.0 - postU));
+      occ = max(occ, postU);
+      /* a peg on every other post, and on it a coil of rope or a halter */
+      float pk2 =mmHash11(pI*4.7 + uSeed);
+      vec2 cq = vec2(u - pI*SW, q.y - (LY + 0.62));
+      float onC = step(0.5, mod(pI, 2.0))*upW;
+      float rr = length(vec2(cq.x, (cq.y + 0.19)*1.10));
+      float coil = max(KCV(-(abs(rr - 0.175) - 0.022)), KCV(-(abs(rr - 0.120) - 0.018)))*step(cq.y, 0.02)*onC;
+      float peg = KCV(-(length(cq) - 0.030))*onC;
+      vec3 rope = mix(vec3(0.58, 0.46, 0.26),vec3(0.52, 0.18, 0.08), step(0.55, pk2))*(lum*2.6 + 0.014);
+      col = mix(col, rope*(0.55 + 0.75*smoothstep(-0.30, -0.02, cq.y)), clamp(coil, 0.0, 1.0));
+      col = mix(col, brass*0.8, peg);
+      h += coil*0.25;
+      /* the pool: the lantern's light carried up the frame, broad and low */
+      /* (not on the window's glass: the night is on the other side of it) */
+      p28Pool(vec2(lpx, q.y - LY - 0.30), vec2(2.30, 1.25), 1.8*upW*(1.0 - lan), vec3(1.00, 0.64, 0.32));
+    }
   }
 #else
   {
@@ -14950,6 +15001,9 @@ uniform vec3  uCamera;
 #else
 uniform float uIsCeiling;
 #endif
+/* (round 61 repair 68: how much of the room's lantern light a beamed
+   ceiling's members take, MM_PAT 6 -- 0 where the room does not ask) */
+uniform float uCeilLit;
 varying vec2  vUv;
 varying float vDepth;
 varying vec3  vWorld;
@@ -15431,6 +15485,9 @@ void main(){
      they take below -- x its lit edges, y its soffits, z its boards; w the
      grain drawn along them, repair 64) */
   vec4 p63 = vec4(0.0);
+#endif
+#if MM_PAT == 6 || MM_PAT == 8
+  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light)
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16326,6 +16383,19 @@ void main(){
     pat = mix(pat, 0.38 + 0.46*soff6 + 0.14*mmFbm3(vec2(w.x*7.0, w.y*0.9) + uSeed*2.0), beam6);
     /* the shadow each beam throws on the boards and joists beside it */
     pat -= 0.20*(1.0 - smoothstep(0.17, 0.42, by6))*(1.0 - beam6);
+#if MM_PAT == 6
+    /* (round 61 repair 68: the members' light, for the rooms that ask --
+       uCeilLit; see where the ceiling falls toward the eye. x the beam's
+       lower arrises and the joists' edges on the room's side, y the beams'
+       soffits, z the boards) */
+    {
+      float aw = max(0.014, aaC*0.9);
+      float arr = (1.0 - smoothstep(aw*0.5, aw, abs(by6 - 0.155)));
+      float jo = w.x - floor(w.x/0.52 + 0.5)*0.52;
+      float jE = (1.0 - smoothstep(aw*0.5, aw, abs(jx6 - 0.030)))*(1.0 - beam6)*step(jo*w.x, 0.0);
+      p68 = vec3(max(arr, jE*0.55), beam6*(0.55 + 0.45*soff6) + joist6*0.45, (1.0 - beam6)*(1.0 - joist6)*(1.0 - 0.5*seam6));
+    }
+#endif
   } else if (uPattern < 7.5) {               // 7 plaster rose + moulding
     /* ROUND 16 ITEM 2, judge 1 on the ballroom: the new plaster ceiling has
        "colour and texture but no rose, rib or beam, and the chandelier hangs
@@ -19077,6 +19147,29 @@ void main(){
     col += (vec3(1.00, 0.54, 0.25)*p63.x*0.150
             + oak63*(p63.y*0.180*(1.0 - 0.50*p63.w) + p63.z*0.045)) * reach * nearK * uGain * 3.4;
     col = mix(col, vec3(mmLum(col))*vec3(2.00, 0.80, 0.45), 0.60);
+  }
+#endif
+#if MM_PAT == 6 || MM_PAT == 8
+  /* (round 61 repair 68, survey 24: the kennels' ceiling the darkest top of
+     the house with the lampworks'. Its beams and joists were drawn and fell
+     to black overhead. As the passages' (repair 63): each member takes what
+     the room's lanterns reach of it, laid after the fall toward the eye --
+     the beams' lower arrises and the joists' edges in the lanterns' amber,
+     the soffits a stop over the boards, the boards the timber's own dark.
+     Only where the room asks for it (uCeilLit): the Kitchens' ceiling, on
+     the same program, is as it was.) */
+  if (uIsCeiling > 0.5 && uCeilLit > 0.001) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 oak68 = vec3(0.28, 0.13, 0.07);
+    col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
+            + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
 #endif
   /* THE NIGHT IS ON THE OTHER SIDE OF IT. Glass is not a surface: the panes

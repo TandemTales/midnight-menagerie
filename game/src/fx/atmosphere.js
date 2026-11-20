@@ -1851,6 +1851,9 @@ export const REGIONS = {
     /* (round 28 graft, NAPLES's; judge 1: "add a straw texture to the bare
        lower floor" -- FLOOR_FRAG's uStraw) */
     straw: 1.0,
+    /* (round 61 repair 68: its beamed ceiling's members take the lanterns'
+       light -- the ceiling program's uCeilLit; the Kitchens' stays 0) */
+    ceilLit: 2.5,
     /* (round 28 graft: its doghouses, beds and tubs set down on the flags in
        a denser contact shadow -- Backdrop.build's pal.propShadow) */
     propShadow: 2.0,   // (round 61 repair 6, survey 13: "firmer contact shadows", 1.7 -> 2.0)
@@ -5073,6 +5076,7 @@ export class Atmosphere {
       L.nearFloor = T.nearFloor;        // (round 31: the near floor goes with the room)
       L.rug = T.rug;                    // (round 25 graft: the carpet goes with the room)
       L.straw = T.straw;                // (round 28 graft: and the kennels' straw)
+      L.ceilLit = T.ceilLit;            // (round 61 repair 68: and its ceiling's lit members)
       this.backdrop.applyPalette(L);
       this._applyGrade(L, k);
       if (this._fade >= 1) { this.live = T; this.backdrop.applyPalette(T); this._applyGrade(T, 1); }
