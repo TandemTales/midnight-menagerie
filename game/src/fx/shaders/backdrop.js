@@ -35095,9 +35095,14 @@ void main(){
       {
         vec2  nq  = vec2(ax - (cw - bw*0.5), mod(cm.y, pp*0.5) - pp*0.25);
         float nG  = bat*inC*smoothstep(2.6*lw, 4.0*lw, pp*0.5);
-        float nHd = 1.0 - smoothstep(0.35*lw, 0.95*lw, length(nq));
+        /* (where a head is big enough to be a disc -- as repair 40 drew it --
+           the dark iron disc stays, its light caught on the key's side) */
+        float nBig = smoothstep(5.0*lw, 9.0*lw, pp*0.5);
+        vec2  nOf  = nBig*vec2(kx, 1.0)*0.35*nr;
+        float nHd = 1.0 - smoothstep(0.35*lw, 0.95*lw, length(nq - nOf));
         float nSh = 1.0 - smoothstep(0.35*lw, 0.95*lw, length(nq + vec2(0.0, 0.9*lw)));
-        albedo *= 1.0 - 0.55*nSh*(1.0 - nHd)*nG;
+        float nDk = (1.0 - smoothstep(nr - lw*0.6, nr + lw*0.6, length(nq)))*nBig;
+        albedo *= 1.0 - 0.62*max(nSh*(1.0 - nBig), nDk)*(1.0 - nHd)*nG;
         albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
         float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp);
         for (int k = 0; k < 2; k++){
