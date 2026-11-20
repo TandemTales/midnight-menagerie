@@ -1151,3 +1151,17 @@ The over-140 count rose slightly (+17, +22: cream linen and toy highlights) agai
 Tests: link-queue 104/0, room-mood 340/0, sleeping-quarters 62/0, nursery 71/0, grounding, steam-deck green. `nursery:sewing` byte-identical.
 
 Key: `PAIRED-r61-repair69-key.json`. Evidence: `D:/UILOOP/s21/ev69/`.
+
+## Repair 70: the bath hall's roof and frieze; the catacomb's ossuary. MERGED `d46bad7d`, 4-0 (2026-11-20)
+
+Branch `ui/r61-repair70` (`c724a758` bathhouse, `6e543765` crypt). The next darkest indoor tops after survey 25. Wall programs gated per subject (`MM_SUBJ == 38`, `== 50`); ceiling pattern 5 (the hall's alone) lit; the bathhouse wall program joins the `p28Pool` block. Wall links: bath hall 1.1 to 1.3 s, catacomb 1.1 to 2.3 s.
+
+- **Bath hall: 2-0 by 2.** The roof as iron and glass: a riveted lattice girder every 3.1 m with glazing bars between, lower edges taking the gaslight, the glass kept night blue-black. Side walls: a frieze of ivory and bottle-green lozenge tiles on a bead, a brass hot-water main on clips, a gauge with red valve wheels at each pilaster. Top band under luma 8: 48% to 30%. Both judges: the old room's windows "float" under a void.
+- **Catacomb: 2-0 by 2.** A high loculus over each arch's crown (skulls, a bone bundle, urns), and on the end wall a lettered lintel, two tiers of loculi and in the lunette a carved roundel with a skull-hung cross between rows of small skull niches. Top band 42% to 37%; the corners did not lighten (what is dark there is the arcade's recesses). Both judges: "a real ossuary", consistent with the room below; "dense and slightly busy at 1x" but ordered.
+- Tried and reverted by the builder: lighting the catacomb's vault ribs (pale streaks, over-140 213 to 1112).
+
+Named by both judges in the winners: the bath hall's ceiling members are thin hairline strokes ("ruled lines", "a little wiry"), want an underside and weight; the pilaster ornaments are specks at 1x; the crypt's side-wall niches and end boxes partly unclear dark rectangles. Asked next: modelled ceiling members; ornaments large enough to read at 1x; painted detail on the near props (tubs, slabs).
+
+Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green. The other bathhouse and crypt kinds and `foyer:parlor` pixel-identical.
+
+Key: `PAIRED-r61-repair70-key.json`. Evidence: `D:/UILOOP/s21/ev70/`.
