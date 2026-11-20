@@ -17184,6 +17184,7 @@ void main(){
        way, on to the vanishing point; the boards of the room above between
        those, in shadow. No cloud: its value is its members. */
     float bj = abs(fract((w.y + uSeed*0.37)/2.40 + 0.5) - 0.5)*2.40;
+    bj *= 0.80;   // (round 61 repair 71: every beam a quarter deeper, 0.34 -> 0.42 m -- its members drawn in this unit)
     float jj = abs(fract(w.x/0.48 + 0.5) - 0.5)*0.48;
     float mBm = 1.0 - smoothstep(0.17, max(0.19, 0.17 + jw), bj);
     float mAr = (1.0 - smoothstep(0.010, max(0.024, jw), abs(bj - 0.15)))*(1.0 - smoothstep(0.10, 0.25, mp));
@@ -17221,7 +17222,7 @@ void main(){
          grain lines along it; and every beam lands on the WALL PLATE that
          runs along the cornice's top on both sides, on a block under its end.
          The joists keep their one arris and take a grain line.) */
-      float bs = (fract((w.y + uSeed*0.37)/2.40 + 0.5) - 0.5)*2.40;   // + toward the eye
+      float bs = (fract((w.y + uSeed*0.37)/2.40 + 0.5) - 0.5)*2.40*0.80;   // + toward the eye (repair 71: in the deeper beam's unit, as bj)
       float ex = uSpan.x*0.5 - abs(w.x);                                // metres in from the wall
       float onB = (1.0 - smoothstep(0.17 + 0.07, max(0.26, 0.24 + jw), abs(bs)));
       float mPl = max(1.0 - smoothstep(0.15, max(0.17, 0.15 + jw), ex),
@@ -17243,6 +17244,21 @@ void main(){
                 * mJ*(1.0 - mPl)*(1.0 - smoothstep(0.012, 0.025, mpp.x));
       soff = (mBm*(1.0 - mPl)*mix(0.56 + 0.26*smoothstep(-0.17, 0.05, bs), 1.05, face) + mJ*(1.0 - mPl)*0.58 + mPl*0.80);
       brd *= 1.0 - mPl;
+      /* (round 61 repair 71, repair 64's own note: "at 1280x800 the beams are
+         only about 10 px tall ... read as warmer, slightly heavier bands more
+         than clearly carved timber", and the joists between them read as
+         heavy as they do. Each beam given its BODY: the soffit behind the lit
+         arris a full stop over the joists' and held flat, so it reads as a
+         face and not a glow; its far quarter the side face going up into the
+         boards, darker; and the beam's shadow laid on the joists and boards
+         beyond it, away from the lamps. The joists keep their arris and
+         grain: the beams lead.) */
+      float sF = smoothstep(-0.095, -0.125, bs)*mBm*(1.0 - face)*(1.0 - mPl);          // the side face
+      float shB = smoothstep(0.17, 0.20, -bs)*(1.0 - smoothstep(0.24, 0.55, -bs))*(1.0 - mBm)*(1.0 - mPl);   // its shadow beyond
+      soff += mBm*(1.0 - face)*(1.0 - mPl)*(1.00*(1.0 - sF) - 0.20*sF);
+      soff *= 1.0 - 0.35*shB;
+      jEdge *= 1.0 - 0.35*shB;
+      brd *= 1.0 - 0.40*shB;
       pat = mix(pat, 0.05 + 0.52*(1.0 - face) + 0.66*face, mBm*(1.0 - mPl));
       pat = mix(pat, 0.60, mPl);
       p63 = vec4(max(max(arL, arF*0.40), max(jEdge*(1.0 - mPl)*0.62, plE*0.85)), soff, brd*(0.75 + 0.50*cellv), max(grB, grJ*0.8));
