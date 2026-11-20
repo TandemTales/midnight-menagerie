@@ -1165,3 +1165,17 @@ Named by both judges in the winners: the bath hall's ceiling members are thin ha
 Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green. The other bathhouse and crypt kinds and `foyer:parlor` pixel-identical.
 
 Key: `PAIRED-r61-repair70-key.json`. Evidence: `D:/UILOOP/s21/ev70/`.
+
+## Repair 71: the new ceilings' members given a body. MERGED `91ac94c1`, 9-0 with 1 even (2026-11-20)
+
+Branch `ui/r61-repair71` (`f3c80d6f` bath hall, `f78b4f6a` kennels, `99136094` passages). Ceiling programs only (0.3-0.4 s). Asked by both judges of repairs 68 and 70: the members were "thin single-pixel strokes", "ruled lines", "a little wiry".
+
+- **Bath hall girders (pattern 5): 2-0.** A crisp lit lower edge, the bottom flange plate a step darker with a rivet row as single lit points where it is big enough, the web in half light, a darker far flange, a shadow on the glass beyond. Girders now lead, glazing bars secondary.
+- **Kennels and wash-room beams (pattern 6 under `ceilLit`): 2-0 and one for, one even.** Lit edge, underside a step darker, a darker far side, a soft shadow on the joists beyond. The kitchens, which share the program with `ceilLit` 0, are pixel-identical. Judges: the old main girder "splits into two thin parallel hairlines ... more like wire than a beam".
+- **Passages beams (pattern 16): 2-0 in both rooms.** Each beam a quarter deeper with its underside a full step brighter than the joists' and held flat, a darker far quarter, a shadow beyond.
+
+Both judges: the difference is small and mostly invisible at 1x, clear at 3x; no streak, no hard dark band; the OLD ceiling the murkier in every pair. Still asked: members thicker than a few pixels at the Deck's size (a real side face so a beam reads as a squared block), painted texture on members, more bounce on the far ceiling. This is near the limit of what a ceiling seen this obliquely at 1280x800 can show.
+
+Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, kennels 69/0, secret-passages 74/0, kitchens 20/0, grounding, steam-deck green.
+
+Key: `PAIRED-r61-repair71-key.json`. Evidence: `D:/UILOOP/s21/ev71/`.

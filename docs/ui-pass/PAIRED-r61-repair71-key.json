@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-bathhouse-bathhouse": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-kennels": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-wash": {
+  "new_is_A": false
+ },
+ "SURVEY-room-passages-passage": {
+  "new_is_A": true
+ },
+ "SURVEY-room-passages-crawl": {
+  "new_is_A": true
+ }
+}
