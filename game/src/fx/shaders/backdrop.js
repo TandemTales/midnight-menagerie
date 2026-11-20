@@ -10538,7 +10538,13 @@ float studyWallH(vec2 q, float qpx, out float occ){
       /* (on the side walls the sconces stand one print along: the frame's
          edge cut the nearest to a sliver) */
       float sxl = mod(ue + FP*(1.0 - far), 2.0*FP) - FP;
-      rSconce(vec2(sxl, q.y - 2.95), px, brassL*0.55, waxS, col, h, emitW);
+      /* (round 61 repair 64, both judges: "a fragment or glitch" in the
+         right-hand corner -- the right wall runs from its corner at u 0, so
+         the sconce there stood half in the corner and showed a 3 px sliver.
+         None within a print's width of a side wall's u 0: on the left wall
+         that end is behind the eye.) */
+      if (far > 0.5 || u > FP*0.5)
+        rSconce(vec2(sxl, q.y - 2.95), px, brassL*0.55, waxS, col, h, emitW);
       rPool(vec2(sxl, (q.y - 3.00)*0.85), 0.90, 0.80, lampP);
     }
   }
@@ -15274,8 +15280,9 @@ void main(){
   float pat = 0.0;
 #if MM_PAT == 16
   /* (round 61 repair 63: the timber ceiling's members, kept for the light
-     they take below -- x its lit edges, y its soffits, z its boards) */
-  vec3 p63 = vec3(0.0);
+     they take below -- x its lit edges, y its soffits, z its boards; w the
+     grain drawn along them, repair 64) */
+  vec4 p63 = vec4(0.0);
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16287,7 +16294,40 @@ void main(){
       float jEdge = (1.0 - smoothstep(aw*0.5, aw, abs(sj + 0.044)))*(1.0 - mBm)*(1.0 - smoothstep(0.07, 0.16, mp));
       float soff = mBm*(0.62 + 0.38*smoothstep(0.17, 0.02, bj)) + mJ*0.55;
       float brd = (1.0 - mBm)*(1.0 - mJ)*(1.0 - 0.55*mBd)*(1.0 - 0.45*bmS)*(1.0 - 0.35*mJs);
-      p63 = vec3(max(arr, jEdge*0.62), soff, brd*(0.75 + 0.50*cellv));
+      /* (round 61 repair 64, repair 63's and survey 24's judges, all four:
+         the members read "a flat, desaturated grey-tan", "thin pale grey
+         rails ... rather than timber", and "the nearest one ends short of
+         both side walls so it floats". As stained timber with weight: a
+         cross beam shows the eye its NEAR FACE, then its lower arris lit by
+         the lamps, then its soffit a stop darker running away; two long fine
+         grain lines along it; and every beam lands on the WALL PLATE that
+         runs along the cornice's top on both sides, on a block under its end.
+         The joists keep their one arris and take a grain line.) */
+      float bs = (fract((w.y + uSeed*0.37)/2.40 + 0.5) - 0.5)*2.40;   // + toward the eye
+      float ex = uSpan.x*0.5 - abs(w.x);                                // metres in from the wall
+      float onB = (1.0 - smoothstep(0.17 + 0.07, max(0.26, 0.24 + jw), abs(bs)));
+      float mPl = max(1.0 - smoothstep(0.15, max(0.17, 0.15 + jw), ex),
+                      (1.0 - smoothstep(0.30, max(0.32, 0.30 + jw), ex))*onB);   // the plate, and the block under each beam's end
+      float face = mBm*smoothstep(0.075, 0.075 + aw*0.5, bs)*(1.0 - mPl);
+      float arL = (1.0 - smoothstep(aw*0.5, aw, abs(bs - 0.070)))*mBm*(1.0 - mPl)*(1.0 - smoothstep(0.16, 0.34, mp));
+      float arF = (1.0 - smoothstep(aw*0.5, aw, abs(bs + 0.158)))*mBm*(1.0 - mPl)*(1.0 - smoothstep(0.16, 0.34, mp));
+      float plE = (1.0 - smoothstep(aw*0.5, aw, abs(ex - 0.10)))*(1.0 - onB)
+                + (1.0 - smoothstep(aw*0.5, aw, abs(ex - 0.25)))*onB*step(abs(bs), 0.22);
+      plE *= (1.0 - smoothstep(0.16, 0.34, mp));
+      /* grain: long fine lines ALONG the beam, a hair of wander, only where a
+         beam is wide enough on screen to carry them */
+      float gwB = max(0.006, mpp.y*0.55);
+      float bsg = bs + 0.018*sin(w.x*1.30 + cellv*6.28);
+      float grB = max(1.0 - smoothstep(gwB*0.5, gwB, abs(bsg + 0.035)), 1.0 - smoothstep(gwB*0.5, gwB, abs(bsg + 0.110)))
+                * mBm*(1.0 - face)*(1.0 - mPl)*(1.0 - smoothstep(0.030, 0.060, mpp.y));
+      float gwJ = max(0.004, mpp.x*0.55);
+      float grJ = (1.0 - smoothstep(gwJ*0.5, gwJ, abs(sj - 0.012 + 0.008*sin(w.y*0.9 + cellv*6.28))))
+                * mJ*(1.0 - mPl)*(1.0 - smoothstep(0.012, 0.025, mpp.x));
+      soff = (mBm*(1.0 - mPl)*mix(0.56 + 0.26*smoothstep(-0.17, 0.05, bs), 1.05, face) + mJ*(1.0 - mPl)*0.58 + mPl*0.80);
+      brd *= 1.0 - mPl;
+      pat = mix(pat, 0.05 + 0.52*(1.0 - face) + 0.66*face, mBm*(1.0 - mPl));
+      pat = mix(pat, 0.60, mPl);
+      p63 = vec4(max(max(arL, arF*0.40), max(jEdge*(1.0 - mPl)*0.62, plE*0.85)), soff, brd*(0.75 + 0.50*cellv), max(grB, grJ*0.8));
     }
 #endif
 #endif
@@ -18882,8 +18922,13 @@ void main(){
     reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
     float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
     vec3 oak63 = vec3(0.30, 0.115, 0.070);
-    col += (vec3(1.00, 0.64, 0.34)*p63.x*0.115
-            + oak63*(p63.y*0.180 + p63.z*0.045)) * reach * nearK * uGain * 3.4;
+    /* (repair 64: the edges the lamps' amber rather than a pale tan, the
+       grain inked into the members, and the whole ceiling stained the
+       panelling's red-brown at its own value -- warmer, not brighter) */
+    col *= 1.0 - 0.45*p63.w;
+    col += (vec3(1.00, 0.54, 0.25)*p63.x*0.150
+            + oak63*(p63.y*0.180*(1.0 - 0.50*p63.w) + p63.z*0.045)) * reach * nearK * uGain * 3.4;
+    col = mix(col, vec3(mmLum(col))*vec3(2.00, 0.80, 0.45), 0.60);
   }
 #endif
   /* THE NIGHT IS ON THE OTHER SIDE OF IT. Glass is not a surface: the panes
