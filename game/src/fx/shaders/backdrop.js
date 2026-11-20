@@ -6704,6 +6704,76 @@ float kMangle(vec2 p, float px, float lum, inout vec3 col, inout float h){
   mmPen(bd, 1.0, 0.7);
   return max(onI, max(onR, onB));
 }
+/* (round 61 repair 66) THE CROCK SHELVES: the end wall's left reach, past
+   the dresser, where survey 23's judges found the kitchens' left wall
+   "still drops to pure black". Two deal shelves on iron brackets, x0..x1
+   along the wall (metres, cx), and on them what a kitchen keeps up out of
+   the way: stoneware crocks dipped brown over buff, salt-glazed jars with
+   their lids, a green-glazed jug. Each a dark shape with the ONE edge the
+   lamp on its right finds -- a band, never a hairline -- and its shadow on
+   the brick under the shelf. */
+float kCrocks(vec2 q, float cx, float x0, float x1, float px, float lum, inout vec3 col, inout float h){
+  if (cx < x0 - 0.1 || cx > x1 + 0.1 || q.y < 2.20 || q.y > 4.05) return 0.0;
+  float drawn = 0.0;
+  vec3 deal = vec3(0.36, 0.25, 0.15)*(lum*1.9 + 0.012);
+  for (int s = 0; s < 2; s++){
+    float SY = s == 0 ? 2.68 : 3.26;
+    float inX = step(x0, cx)*step(cx, x1);
+    /* the shadow the shelf and its load throw down the brick */
+    col *= 1.0 - 0.45*inX*smoothstep(SY - 0.22, SY - 0.03, q.y)*step(q.y, SY - 0.03);
+    /* the plank: its top, and its front edge lit along its length */
+    float plank = inX*mmBandA(q.y, SY - 0.045, SY, px);
+    col = mix(col, deal*(0.75 + 0.75*smoothstep(SY - 0.045, SY, q.y)), plank);
+    h = mix(h, 1.45, plank);
+    mmPen(max(abs(cx - (x0 + x1)*0.5) - (x1 - x0)*0.5, abs(q.y - SY + 0.0225) - 0.0225), 1.1, 0.85);
+    /* its iron brackets */
+    float bxl = mod(cx - x0 - 0.15, 0.85) - 0.425;
+    float tri = max(max(abs(bxl) - 0.020, q.y - SY + 0.045), SY - 0.27 - q.y);
+    float onBr = P28CV(-tri)*inX;
+    col = mix(col, vec3(0.06, 0.055, 0.05)*(lum + 0.01), onBr);
+    h = mix(h, 1.35, onBr);
+    mmPen(tri, 1.0, 0.7*inX);
+    /* the load: a thing every 0.30 m, each its own */
+    float P = 0.30;
+    float i = floor((cx - x0)/P);
+    float xl = cx - x0 - (i + 0.5)*P;
+    float k = mmHash11(i*5.3 + float(s)*17.1 + 3.0);
+    float k2 = mmHash11(i*2.9 + float(s)*7.7 + 11.0);
+    float y = q.y - SY;
+    float hw = 0.085 + 0.045*k2;
+    float hh = k < 0.70 ? 0.15 + 0.10*k2 : 0.20 + 0.06*k2;
+    /* a crock (k < .45): straight-sided, a rounded shoulder, a lid with
+       its knob; a jar (k < .70): bellied, a narrow neck; a jug: its body,
+       its lip and its loop of handle */
+    float body = k < 0.45 ? mmBox(vec2(xl, y - hh*0.5), vec2(hw, hh*0.5), 0.035)
+                          : length(vec2(xl/hw, (y - hh*0.48)/(hh*0.52))) - 1.0;
+    if (k >= 0.45) body *= min(hw, hh*0.52);
+    float lid = k < 0.45 ? min(mmBox(vec2(xl, y - hh - 0.012), vec2(hw - 0.012, 0.012), 0.006),
+                               length(vec2(xl, y - hh - 0.034)) - 0.020)
+              : mmBox(vec2(xl, y - hh - 0.030), vec2(hw*0.42, 0.040), 0.010);
+    float hdl = k >= 0.70 ? abs(length(vec2(xl + hw, y - hh*0.55)/vec2(0.6, 1.0)) - hh*0.24) - 0.016 : 1.0;
+    float d = min(min(body, lid), hdl);
+    float there = inX*step(abs(xl), P*0.5 - 0.004)*step(0.30, mmHash11(i*1.7 + float(s)*3.1));
+    float on = P28CV(-d)*there;
+    /* the glaze */
+    vec3 buff = vec3(0.62, 0.52, 0.36), brown = vec3(0.30, 0.15, 0.07);
+    vec3 gz = k < 0.45 ? mix(buff, brown, step(hh*0.62, y))
+            : (k < 0.70 ? mix(vec3(0.40, 0.29, 0.17), vec3(0.26, 0.20, 0.13), step(hh*0.92, y))
+                        : vec3(0.18, 0.32, 0.16));
+    gz *= lum*1.9 + 0.012;
+    /* turned toward the lamp on the right: the body shades across, and its
+       right shoulder carries the light as a band */
+    float t = clamp(xl/hw, -1.0, 1.0);
+    vec3 c = gz*(0.40 + 0.55*smoothstep(-0.9, 0.8, t));
+    float rim = (1.0 - smoothstep(0.0, 0.032, -min(body, lid)))*smoothstep(0.15, 0.55, t)*step(0.0, y);
+    c = mix(c, gz*1.55 + vec3(0.05, 0.035, 0.02)*(lum + 0.01), rim*0.8);
+    col = mix(col, c, on);
+    h = mix(h, 1.55 + 0.20*sqrt(max(1.0 - t*t, 0.0)), on);
+    mmPen(d, 1.1, 0.85*there);
+    drawn = max(drawn, max(plank, on));
+  }
+  return drawn;
+}
 /* THE KITCHENS' WALLS (round 22). Both survey judges: "a pale silver foil
    sheet, and the ovens and range across it are flat outline circles and
    rectangles -- a wireframe on foil". A Victorian kitchen is BRICK gone
@@ -7021,6 +7091,16 @@ float kitchenWallH(vec2 q, float qpx, out float occ){
     col = mix(col, vec3(0.42, 0.44, 0.50)*(lum*2.0 + 0.03), sill);
     h += sill*0.3;
     p28Pool(vec2(wcx, q.y - (wy0 - 0.45)), vec2(1.15, 1.35), 1.10, vec3(0.42, 0.58, 1.00)*1.35);
+  }
+  /* (round 61 repair 66: the end wall's left reach, past the dresser --
+     the crock shelves, and the light of the lamp hung in front of them
+     lying on them and the brick round them; the scullery's narrower, over
+     its own dresser's end) */
+  if (far > 0.5) {
+    float kx1 = scul > 0.5 ? -7.20 : -6.10;
+    kCrocks(q, cx, -8.40, kx1, px, lum, col, h);
+    p28Pool(vec2(cx - kx1 + 0.55, q.y - 2.55), vec2(1.60, 1.25),
+            (scul > 0.5 ? 3.5 : 3.0)*smoothstep(kx1 + 0.30, kx1 - 0.40, cx), vec3(1.00, 0.70, 0.40));
   }
   if (far < 0.5 || scul < 0.5) {
     /* ================= THE BATTERIE =================
@@ -10284,6 +10364,43 @@ float studyWallH(vec2 q, float qpx, out float occ){
       gloss = max(gloss, onBl);
       gInk = max(gInk, mmInkP(nball, px, 1.0)*0.8*far);
       occ = max(occ, max(onN, onBl));
+    }
+    /* (round 61 repair 66, survey 23 again: the side walls' upper tier, where
+       both corners of the frame still fell to black. Not candles -- both
+       judges read those as glare -- but the gallery as it is, lit LOW and
+       WARM by the room's own light coming up off the lower tier's lamps: the
+       books and the rail take a broad pool from below, the shelves' front
+       edges catch it, and the rail carries a newel at every second bay as
+       the end wall's does, oak, its cap's top lit and its far side in shade.
+       Nothing here emits; every lit line is a horizontal edge or a post's
+       broad face.) */
+    if (far < 0.5 && q.y > GF) {
+      /* (the right wall more: main() warms the left side wall, not it) */
+      rPool(vec2(0.0, (q.y - GF - 0.30)*0.85), 1.05, vWorld.x < 0.0 ? 1.40 : 2.20, lampP);
+      /* (the pale bindings and the gilt held under the pool's light: a
+         foreshortened spine is a pixel wide, and lit pale it is a streak) */
+      float cl = mmLum(col), cT = 0.80*lw;
+      col *= (min(cl, cT) + 0.35*max(cl - cT, 0.0))/max(cl, 1e-4);
+      float ssy = q.y - GF - 0.20 - floor((q.y - GF - 0.20)/0.40)*0.40;
+      float sEdge = mmBandA(ssy, 0.0, 0.028, px)*step(GF + 0.20, q.y)*step(q.y, UC - 0.22);
+      col = mix(col, oak*1.55, sEdge*(1.0 - bal));
+      /* the newels counted from the end wall's corner, where the rail turns
+         on the first of them (the left wall's plane runs from the front to
+         that corner, the right wall's from it) */
+      float uc = vWorld.x < 0.0 ? uSize.x - q.x : q.x;
+      float NP = 2.30;
+      float nxl = mod(uc + NP*0.5 - 0.12, NP) - NP*0.5;
+      float NT = GF + BH + 0.10;
+      float post = max(abs(nxl) - 0.060, max(GF - q.y, q.y - NT));
+      float ncap = mmBox(vec2(nxl, q.y - NT - 0.020), vec2(0.085, 0.020), 0.004);
+      float onN = RCV(-min(post, ncap));
+      float nu = clamp(nxl/0.060, -1.0, 1.0);
+      vec3 nC = oak*1.30*(0.55 + 0.45*smoothstep(-1.0, 0.4, nu));
+      nC = mix(nC, oak*1.85, RCV(-ncap)*smoothstep(NT, NT + 0.040, q.y));
+      col = mix(col, nC, onN);
+      h = mix(h, 1.85, onN);
+      gInk = max(gInk, max(mmInkP(post, px, 1.1), mmInkP(ncap, px, 1.1))*0.9);
+      occ = max(occ, onN);
     }
     /* THE LIBRARY LADDER on its brass rail, against the lower cases */
     float RY = G0 - 0.25;
