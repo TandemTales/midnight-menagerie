@@ -1145,6 +1145,9 @@ export const REGIONS = {
     /* (round 23: 18 m deep, from 23 -- the end wall is the furnace and its
        benches, and 23 m off it was a row of lit specks in the dark) */
     room: { w: 25, d: 18, h: 7.4, side: 0.0, ceilPattern: 8, wallPad: 4.8 },
+    /* (round 61 repair 68: the truss's members, and the wax room's beams,
+       take the lamps' light -- the ceiling program's uCeilLit) */
+    ceilLit: 2.5,
     cam: { y: 2.40, z: 10.0, look: 2.6, fov: 42 },
     deep: '#151725', mid: '#273241', hi: '#3e505f', accent: '#60a9cf',
     rimCol: '#9bcce2', shaft: '#8dbcd7', floorDeep: '#0f111b', floorMid: '#1d2530',
