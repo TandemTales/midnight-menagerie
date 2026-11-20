@@ -30242,6 +30242,23 @@ float gW2Part = 0.0;
    height (wfNom), and scaled to the quad it is dealt in. */
 vec3  gWfCol = vec3(0.0), gWfEmit = vec3(0.0);
 float gWfInk = 0.0, gWfMoon = 0.0, gWfGloss = 0.2;
+#if MM_SH57 || MM_SH59
+float gWfCamX = 0.0;   // (round 61 repair 72: the lens's lateral slope, set in wfDraw)
+/* (round 61 repair 72) a small chip off a stone's arris at c, as a distance;
+   its rim inked by the caller */
+float r72Chip(vec2 p, vec2 c, float r, float seed){
+  vec2 v = p - c;
+  float a = atan(v.y, v.x);
+  return length(v) - r*(0.80 + 0.20*sin(a*5.0 + seed*7.0) + 0.10*sin(a*11.0 + seed*3.0));
+}
+/* ...and a patch of salt bloom at a stone's foot: a small ragged blot,
+   never a noise field */
+float r72Bloom(vec2 p, vec2 c, vec2 r, float seed){
+  vec2 v = (p - c)/r;
+  float a = atan(v.y, v.x);
+  return (length(v) - (0.78 + 0.16*sin(a*4.0 + seed*5.0) + 0.08*sin(a*9.0 + seed*2.0)))*min(r.x, r.y);
+}
+#endif
 
 float wfSeg(vec2 p, vec2 a, vec2 b, float r){
   vec2 pa = p - a, ba = b - a;
@@ -32130,6 +32147,37 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
   /* the plinth, its two steps, the upper one's top lit */
   vec3 pC = stn*0.80*(1.0 + 0.45*smoothstep(0.15, 0.17, q.y) + 0.25*smoothstep(0.08, 0.10, q.y)*step(q.y, 0.10));
   pC = mix(pC, moss*(0.7 + 0.6*gr), mossM*0.8);
+#if MM_SH57
+  /* (round 61 repair 72, repair 70's judges: "painted surface detail on the
+     near props ... the crypt's slabs", survey 25's: "side faces, straps and
+     wear". THE TOMB AS A BLOCK, inside its outline: the END the lens sees
+     drawn as its own face, receding, lit or in shade as it turns to the
+     key, with its own sunk panel; an inscription cut along the plinth's
+     upper step; chips off the corners; salt bloom in blots at the foot) */
+  float r72Cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
+  float r72EW  = clamp(0.36*abs(gWfCamX), 0.0, 0.30);
+  float r72X   = q.x*r72Cs - (HW - r72EW);                     // > 0 on the end
+  float r72OnE = step(0.0, r72X)*step(0.04, r72EW);
+  float r72Lit = r72Cs*kq > 0.0 ? 0.95 : 0.52;
+  float r72Su  = clamp(r72X/max(r72EW, 1e-4), 0.0, 1.0);
+  {
+    /* the inscription: a row of short strokes along the upper step */
+    float lr = step(abs(q.y - 0.130), 0.017)*step(abs(q.x), HW - 0.10)*(1.0 - r72OnE);
+    float lch = abs(fract(q.x/0.030 + 0.5) - 0.5);
+    float lwd = step(0.22, mmHash11(floor(q.x/0.14) + seed*2.1));
+    pC = mix(pC, pC*0.38, lr*lwd*smoothstep(0.30, 0.18, lch)*mmLod(0.030, px));
+    /* the end of the plinth, receding */
+    pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
+    /* salt at the foot */
+    float blm = 1e3;
+    for (int i = 0; i < 4; i++){
+      float fi = float(i);
+      blm = min(blm, r72Bloom(q, vec2((mmHash11(seed*3.9 + fi*2.3) - 0.5)*1.9*HW, 0.020 + 0.03*mmHash11(seed + fi*5.1)),
+                              vec2(0.06 + 0.04*mmHash11(fi*7.7 + seed), 0.022), seed + fi*1.9));
+    }
+    pC = mix(pC, vec3(0.50, 0.50, 0.46)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
+  }
+#endif
   wfLay(col, ink, plinth, pC, px, 0.95);
   ink = max(ink, mmInkP(q.y - 0.10, px, 1.0)*wfIn(plinth, px)*0.7);
   /* the chest: three sunk panels between pilasters, a quatrefoil in each */
@@ -32151,11 +32199,49 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
   /* the moulded rim under the lid and the base moulding over the plinth */
   cC *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 0.025, abs(q.y - 0.73))) - 0.35*(1.0 - smoothstep(0.0, 0.02, abs(q.y - 0.70)));
   cC *= 1.0 + 0.30*(1.0 - smoothstep(0.0, 0.02, abs(q.y - 0.21)));
+#if MM_SH57
+  {
+    /* the front's arris on the key's side and its top chamfered, caught */
+    float chK = smoothstep(0.026, 0.016, HW - q.x*kq)*(1.0 - r72OnE);
+    cC *= 1.0 + 0.30*chK;
+    /* chips off the front's lower corners and the moulding's ends */
+    float chp = min(min(r72Chip(q, vec2(-HW, 0.17), 0.045, seed + 1.1), r72Chip(q, vec2(HW, 0.17), 0.035, seed + 2.3)),
+                    r72Chip(q, vec2(-HW*r72Cs, 0.77), 0.040, seed + 3.7));
+    float onCp = wfIn(chp, px)*(1.0 - r72OnE);
+    cC = mix(cC, vec3(0.44, 0.42, 0.37)*(0.85 + 0.25*gr), onCp*0.80);
+    ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.012)*wfIn(chest, px)*0.65*(1.0 - r72OnE));
+    /* THE END: plain ashlar under a moulded head, one sunk panel with a
+       cusped head in it; the moulding's lines run back along it, rising a
+       little to its far edge; lit or in shade, darker as it recedes */
+    vec3 eC = stn*r72Lit*(1.0 - 0.22*r72Su);
+    eC = mix(eC, eC*vec3(0.72, 0.86, 0.66), smoothstep(0.35, 0.18, q.y)*0.6);
+    float ey = q.y + 0.03*r72Su;                                  // its courses rise as it recedes
+    vec2  ep = vec2((r72Su - 0.5)*r72EW, ey - 0.47);
+    float epn = mmBox(ep, vec2(r72EW*0.5 - 0.05, 0.18), 0.01);
+    eC *= 1.0 - 0.30*wfIn(epn, px);
+    eC *= 1.0 + 0.30*(1.0 - smoothstep(0.0, 0.025, abs(ey - 0.73))) - 0.30*(1.0 - smoothstep(0.0, 0.02, abs(ey - 0.70)));
+    cC = mix(cC, eC, r72OnE);
+    ink = max(ink, (mmInkP(epn, px, 1.0)*0.60*step(0.10, r72EW) + mmInkP(ey - 0.71, px, 1.0)*0.5)*r72OnE*wfIn(chest, px));
+  }
+#endif
   wfLay(col, ink, chest, cC, px, 1.0);
+#if MM_SH57
+  /* the turn from the front to the end: a line of light or of dark, and
+     the end's foot seated */
+  {
+    float tn = mmInkP(r72X, px, 1.2)*step(0.04, r72EW)*wfIn(chest, px);
+    col *= 1.0 + (r72Lit > 0.6 ? 0.35 : -0.35)*tn;
+  }
+#endif
   float inC = wfIn(chest, px);
-  ink = max(ink, max(mmInkP(panel, px, 1.0)*0.70, mmInkP(qfo, px, 1.0)*0.75)*inC*mmLod(0.13, px));
-  ink = max(ink, mmInkP(abs(px3) - (PWd*0.5 - 0.07), px, 1.0)*0.55*inC*step(abs(q.x), HW - 0.03));
-  ink = max(ink, mmInkP(q.y - 0.71, px, 1.0)*0.6*inC);
+#if MM_SH57
+  float inCF = inC*(1.0 - r72OnE);   // (round 61 repair 72: the front's lines stop at the end)
+#else
+  float inCF = inC;
+#endif
+  ink = max(ink, max(mmInkP(panel, px, 1.0)*0.70, mmInkP(qfo, px, 1.0)*0.75)*inCF*mmLod(0.13, px));
+  ink = max(ink, mmInkP(abs(px3) - (PWd*0.5 - 0.07), px, 1.0)*0.55*inCF*step(abs(q.x), HW - 0.03));
+  ink = max(ink, mmInkP(q.y - 0.71, px, 1.0)*0.6*inCF);
   /* the lid: lit along its top arris, its ogee edge drawn, the broken
      corner showing raw paler stone */
   vec3 lC = stn*(0.90 + 0.55*smoothstep(0.07, 0.095, lq.y) - 0.30*smoothstep(0.03, -0.03, lq.y));
@@ -32336,7 +32422,64 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     face = mix(face, stone*0.36, ins);
     float crk = abs(f.y - (0.05 - 0.45*f.x + 0.025*sin(f.x*31.0 + seed*2.0)));
     face = mix(face, stone*0.30, mmInkP(crk, px, 1.0)*step(abs(f.x), SW - 0.02)*0.9);
+    /* (round 61 repair 72, repair 70's judges: "painted surface detail on
+       the near props ... the crypt's slabs". THE STONE AS A BLOCK, inside its
+       outline: its arrises chamfered and catching the light along the top
+       and down the key's side; a chip off each lower corner and one off the
+       sound upper corner, raw paler stone with an inked rim; salt bloom in
+       small pale blots at its foot over the moss; and the SIDE the lens
+       sees -- the slab's thickness as a narrow face, lit if it turns to the
+       key, in shade if not, a line of light or dark where it turns) */
+#if MM_SH59
+    float r72Ins = 0.0;
+    {
+      float cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
+      float sdW = clamp(0.03 + 0.14*abs(gWfCamX), 0.0, 0.075);
+      float onSd = step(SW - sdW, f.x*cs)*step(0.012, sdW);
+      /* the raised border's inner edge cut as a bevel: the step down to the
+         field in shadow under the top and the key's side, lit along the
+         foot and the far side */
+      {
+        vec2  bv = vec2(SW - 0.050 - abs(f.x), SH*0.5 - 0.050 - abs(f.y));
+        float onBv = (1.0 - smoothstep(0.0, 0.010 + px, min(bv.x, bv.y)))*step(0.0, min(bv.x, bv.y))*(1.0 - onSd);
+        float lt = bv.x < bv.y ? -sign(f.x)*kq : (f.y > 0.0 ? -1.0 : 0.6);
+        face *= 1.0 + onBv*(lt > 0.0 ? 0.30*lt : 0.45*lt);
+      }
+      float sLit = cs*kq > 0.0 ? 0.92 : 0.50;
+      float su = clamp((f.x*cs - (SW - sdW))/max(sdW, 1e-4), 0.0, 1.0);
+      /* the chamfers: a band a couple of centimetres in from the top and
+         the key's edge, lit, with its inner line in the pen */
+      float chT = smoothstep(0.030, 0.020, SH*0.5 - f.y)*step(f.x*cs, SW - sdW);
+      float chK = smoothstep(0.024, 0.016, SW - f.x*kq)*(1.0 - onSd);
+      face *= 1.0 + 0.45*max(chT, chK);
+      r72Ins = max(mmInkP(SH*0.5 - f.y - 0.024, px, 0.8)*step(abs(f.x), SW - 0.02)*(1.0 - onSd),
+                   mmInkP(SW - f.x*kq - 0.024, px, 0.8)*step(abs(f.y), SH*0.5 - 0.02)*(1.0 - onSd))*0.45;
+      /* chips */
+      float chp = min(min(r72Chip(f, vec2(-SW, -SH*0.5), 0.040, seed), r72Chip(f, vec2(SW, -SH*0.5), 0.032, seed + 1.3)),
+                      r72Chip(f, vec2(-SW, SH*0.5), 0.034, seed + 2.7));
+      float onCp = wfIn(chp, px)*(1.0 - onSd);
+      face = mix(face, stone*1.55*(0.85 + 0.25*smoothstep(-0.03, 0.03, kq*f.x)), onCp*0.85);
+      r72Ins = max(r72Ins, mmInkP(chp, px, 0.9)*0.70*step(chp, 0.012));
+      /* salt bloom at the foot */
+      float blm = 1e3;
+      for (int i = 0; i < 4; i++){
+        float fi = float(i);
+        vec2 c = vec2((mmHash11(seed*1.7 + fi*3.3) - 0.5)*1.6*SW, -SH*0.5 + 0.035 + 0.07*mmHash11(seed*2.9 + fi));
+        blm = min(blm, r72Bloom(f, c, vec2(0.040 + 0.020*mmHash11(fi + seed), 0.022), seed + fi));
+      }
+      face = mix(face, vec3(0.62, 0.62, 0.57)*shade*(0.85 + 0.25*gr), wfIn(blm, px)*0.65*(1.0 - onSd));
+      /* the side face */
+      vec3 sC = stone*sLit*(1.0 - 0.25*su)*(0.92 + 0.12*gr);
+      sC = mix(sC, vec3(0.13, 0.17, 0.10)*sLit, moss*0.70);
+      face = mix(face, sC, onSd);
+      float tn = mmInkP(f.x*cs - (SW - sdW), px, 1.0)*onSd*step(abs(f.y), SH*0.5);
+      face *= 1.0 + (sLit > 0.6 ? 0.40 : -0.35)*tn;
+    }
+#endif
     wfLay(col, ink, slab, face, px, 1.0);
+#if MM_SH59
+    ink = max(ink, r72Ins*wfIn(slab, px));
+#endif
     onSlab = wfIn(slab, px);
     ink = max(ink, mmInkP(bIn - 0.050, px, 1.0)*onSlab*0.55);
     ink = max(ink, mmInkP(crs, px, 1.0)*0.75*onSlab);
@@ -32347,6 +32490,26 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     vec3 bs = vec3(0.300, 0.272, 0.232)*(0.78 + 0.30*gr)*(0.55 + 0.45*smoothstep(0.0, 0.13, q.y));
     bs = mix(bs, bs*1.45, smoothstep(0.124, 0.140, q.y));
     bs = mix(bs, vec3(0.12, 0.16, 0.09)*(0.7 + 0.5*gr), smoothstep(0.05, 0.0, q.y)*0.6);
+#if MM_SH59
+    /* (round 61 repair 72: the base a block too -- its end the lens sees,
+       lit or in shade, its front arris on the key's side caught, a chip off
+       its outer corner, salt in blots along its foot) */
+    {
+      float cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
+      float bW  = clamp(0.30*abs(gWfCamX), 0.0, 0.10);
+      float onBS = step(0.38 - bW, q.x*cs)*step(0.015, bW)*step(q.y, 0.13);
+      float sLit = cs*kq > 0.0 ? 0.95 : 0.50;
+      bs = mix(bs, bs*sLit*(1.0 - 0.25*clamp((q.x*cs - (0.38 - bW))/max(bW, 1e-4), 0.0, 1.0)), onBS);
+      bs *= 1.0 + 0.30*smoothstep(0.022, 0.012, 0.38 - q.x*kq)*(1.0 - onBS)*step(q.y, 0.124);
+      float chp = r72Chip(q, vec2(-0.38*cs, 0.13), 0.030, seed + 4.1);
+      bs = mix(bs, vec3(0.42, 0.39, 0.33)*(0.85 + 0.25*gr), wfIn(chp, px)*0.80);
+      float blm = min(r72Bloom(q, vec2(-0.20*cs, 0.030), vec2(0.050, 0.020), seed + 6.0),
+                      r72Bloom(q, vec2(0.12*cs, 0.024), vec2(0.035, 0.016), seed + 7.0));
+      bs = mix(bs, vec3(0.50, 0.50, 0.46)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
+      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*wfIn(base, px)*0.65);
+      ink = max(ink, mmInkP(q.x*cs - (0.38 - bW), px, 1.0)*step(0.015, bW)*step(q.y, 0.13)*wfIn(base, px)*0.50);
+    }
+#endif
     wfLay(col, ink, base, bs, px, 0.95);
     ink = max(ink, mmInkP(q.y - 0.124, px, 1.0)*0.55*wfIn(base, px));
     /* the skull and the bone at the kerb: bone gone brown with the damp,
@@ -32364,6 +32527,24 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     vec3 ed = sand*(0.62 + 0.30*gr)*(0.65 + 0.45*smoothstep(0.0, 0.16, b.y));
     ed = mix(ed, sand*1.25*(0.9 + 0.2*gr), smoothstep(0.130, 0.150, b.y));
     ed = mix(ed, ed*0.70, smoothstep(-0.24, -0.30, b.x));
+#if MM_SH59
+    /* (round 61 repair 72: the ledger's edge LETTERED -- a row of short cut
+       strokes along it, the words broken where the stone is; its sound
+       corner chipped; salt in blots at its foot) */
+    {
+      float lr = step(abs(b.y - 0.072), 0.020)*step(-0.22, b.x)*step(b.x, 0.30);
+      float lch = abs(fract(b.x/0.026 + 0.5) - 0.5);
+      float lwd = step(0.25, mmHash11(floor(b.x/0.10) + seed*1.3));
+      float lt = lr*lwd*smoothstep(0.30, 0.18, lch)*(0.75 + 0.25*step(0.5, fract(b.x*37.0)));
+      ed = mix(ed, ed*0.40, lt*mmLod(0.026, px));
+      float chp = r72Chip(b, vec2(0.36, 0.158), 0.030, seed + 8.2);
+      ed = mix(ed, sand*1.35*(0.9 + 0.2*gr), wfIn(chp, px)*0.80);
+      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*wfIn(ledge, px)*0.65);
+      float blm = min(r72Bloom(b, vec2(0.05, 0.022), vec2(0.060, 0.018), seed + 9.0),
+                      r72Bloom(b, vec2(0.26, 0.018), vec2(0.035, 0.015), seed + 9.7));
+      ed = mix(ed, vec3(0.54, 0.53, 0.48)*(0.80 + 0.25*gr), wfIn(blm, px)*0.50);
+    }
+#endif
     wfLay(col, ink, ledge, ed, px, 0.95);
     ink = max(ink, mmInkP(b.y - 0.136, px, 1.0)*0.60*wfIn(ledge, px));
     float sr2 = clamp(sk2.y/0.074, -1.0, 1.0);
@@ -32465,6 +32646,25 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
     float onPl = wfIn(pl, px);
     shd = mix(shd, mix((0.66 + 0.26*smoothstep(0.0, 0.094, q.y))*(0.88 + 0.14*kq*q.x/0.70), 1.75, topE), onPl*mmLod(0.05, px));
     ink = max(ink, onPl*mmLod(0.05, px)*max(mmInkP(q.y - 0.092, px, 1.0)*0.55, mmInkP(jx, px, 1.0)*0.45*(1.0 - topE)));
+#if MM_SH59
+    /* (round 61 repair 72: the plinth a block -- its end the lens sees, lit
+       or in shade; a chip off each front corner; salt in blots at its foot) */
+    {
+      float cs  = gWfCamX < 0.0 ? -1.0 : 1.0;
+      float eW  = clamp(0.40*abs(gWfCamX), 0.0, 0.16);
+      float onE = step(0.70 - eW, q.x*cs)*step(0.02, eW)*step(q.y, 0.094);
+      float eLit = cs*kq > 0.0 ? 0.95 : 0.55;
+      shd = mix(shd, shd*eLit, onE*onPl);
+      ink = max(ink, mmInkP(q.x*cs - (0.70 - eW), px, 1.0)*step(0.02, eW)*step(q.y, 0.094)*onPl*0.55);
+      float chp = min(r72Chip(q, vec2(-0.70, 0.094), 0.030, seed + 5.3), r72Chip(q, vec2(0.70, 0.094), 0.026, seed + 6.1));
+      col = mix(col, vec3(0.62, 0.55, 0.44)*(0.85 + 0.25*smoothstep(-0.5, 0.5, kq*q.x)), wfIn(chp, px)*onPl*0.80);
+      ink = max(ink, mmInkP(chp, px, 0.9)*step(chp, 0.010)*onPl*0.6);
+      float blm = min(min(r72Bloom(q, vec2(-0.38, 0.022), vec2(0.07, 0.020), seed + 1.0),
+                          r72Bloom(q, vec2(0.10, 0.018), vec2(0.05, 0.016), seed + 2.0)),
+                      r72Bloom(q, vec2(0.46, 0.026), vec2(0.04, 0.018), seed + 3.0));
+      col = mix(col, vec3(0.66, 0.64, 0.58)*0.85, wfIn(blm, px)*onPl*0.45);
+    }
+#endif
   }
   /* the thighbone ends */
   vec2 fq = vec2(mod(q.x, 0.075) - 0.0375, mod(q.y - y0, 0.07) - 0.035);
@@ -32933,6 +33133,15 @@ float wfDraw(vec2 m, vec2 msz, float s, float seed, float px, bool paint){
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
   gWfCol = vec3(0.3); gWfInk = 0.0; gWfEmit = vec3(0.0); gWfMoon = 0.0; gWfGloss = 0.2;
+#if MM_SH57 || MM_SH59
+  /* (round 61 repair 72: where the lens stands off to one side of this
+     thing, as a slope in the drawing's own frame -- + its +x side shows) */
+  {
+    vec2 toC = cameraPosition.xz - (vWorld.xz - m.x*uYaw);
+    float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
+    gWfCamX = clamp(dot(toC, uYaw)/dep, -1.5, 1.5)*mir;
+  }
+#endif
   float d;
   if (false) {}
 #if MM_SH87
