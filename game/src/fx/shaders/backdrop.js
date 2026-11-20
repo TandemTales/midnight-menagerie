@@ -5817,7 +5817,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   return h * solidM;
 }
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
 /* ═══ ROUND 28 (MAUVEINE): A WALL LIT IN ITS OWN POOLS, for the wings of
    rounds 22-23 that the round-24 graft (rPool, rSconce) never reached. The
    rig carries five lamps; a corridor twenty metres deep, a kitchen's far
@@ -7291,6 +7291,7 @@ float bhWindow(vec2 p, float hw, float sill, float spr, float px, float lum, flo
 }
 float bathWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
+  g28Pool = 0.0; g28PoolC = vec3(1.0);   // (round 61 repair 70: the hall's upper walls lay their pool)
   float far = step(0.5, uFar);
   float px = max(qpx, 0.003);
   float lum = mmLum(uMid);
@@ -7385,7 +7386,7 @@ float bathWallH(vec2 q, float qpx, out float occ){
       float bi = floor(q.x/BP);
       float bx = q.x - (bi + 0.5)*BP;
       float iron;
-      bhWindow(vec2(bx, q.y), 1.05, 2.55, min(4.90, CO - 0.35 - 1.05), px, lum, -99.0, col, h, emit, iron);
+      float inS = bhWindow(vec2(bx, q.y), 1.05, 2.55, min(4.90, CO - 0.35 - 1.05), px, lum, -99.0, col, h, emit, iron);
       /* the pilaster between bays */
       float pil = (1.0 - smoothstep(0.22 - px, 0.22 + px, abs(abs(bx) - BP*0.5))) * step(DADO + 0.30, q.y) * step(q.y, CO);
       col = mix(col, ivory*0.9, pil);
@@ -7425,6 +7426,75 @@ float bathWallH(vec2 q, float qpx, out float occ){
       mmPen(twD, 1.1, 0.85*step(ti, 2.5)*step(-0.5, ti)*step(0.22, tk));
       mmPen(railD, 1.0, 0.8);
       gloss = max(gloss, rail);
+#if MM_SUBJ == 38
+      /* (round 61 repair 70, survey 24: the hall's upper side walls among
+         the darkest tops of the house -- the glaze ran bare from the window
+         heads to a black cornice. Under the cornice now, a FRIEZE of
+         lozenge tiles, ivory and bottle green, on a moulded bead; under
+         that the hall's HOT-WATER MAIN, a brass pipe the length of the wall
+         on its clips, and at every pilaster its PRESSURE GAUGE and a valve
+         wheel. Nothing here emits: the hall's gaslight below lays a broad
+         warm pool up over each bay's frieze (p28Pool; not on the glass), the
+         bead and the pipe take it on their lower faces, the field between
+         stays the glaze's own dark.) */
+      {
+        float FZ1 = CO - 0.03, FZ0 = CO - 0.40;
+        float fzb = mmBandA(q.y, FZ0, FZ1, px);
+        vec2 tq = vec2(q.x, q.y - (FZ0 + FZ1)*0.5);
+        float la = (tq.x + tq.y)/0.37, lb = (tq.x - tq.y)/0.37;
+        float lj = min(abs(fract(la) - 0.5), abs(fract(lb) - 0.5))*0.37*0.7071;
+        float diaJ = mmInkP(lj, px, 1.2)*mmLod(0.37, px);
+        float wch = mod(floor(la) + floor(lb), 2.0);
+        vec3 fzC = mix(ivory*0.80, green*1.15, wch)*(1.0 - 0.55*diaJ);
+        col = mix(col, fzC, fzb);
+        h += fzb*(0.12 - 0.10*diaJ);
+        float bead = mmBandA(q.y, FZ0 - 0.08, FZ0, px);
+        float bLit = smoothstep(FZ0 - 0.02, FZ0 - 0.08, q.y);
+        col = mix(col, ivory*(0.70 + 0.55*bLit), bead);
+        h += bead*0.35;
+        mmPen(q.y - FZ0 + 0.08, 1.2, 0.85); mmPen(q.y - FZ0, 1.0, 0.7); mmPen(q.y - FZ1, 1.0, 0.7);
+        /* the main, round in section: lit along its underside */
+        float PY = FZ0 - 0.24;
+        float pr = (q.y - PY)/0.07;
+        float mainP = mmBandA(q.y, PY - 0.07, PY + 0.07, px);
+        vec3 brP = vec3(0.86, 0.62, 0.28)*(lum*2.4 + 0.016);
+        col = mix(col, col*0.55, mmBandA(q.y, PY + 0.07, PY + 0.15, px));
+        col = mix(col, brP*(0.45 + 0.95*smoothstep(0.2, -0.8, pr)), mainP);
+        float clipD = mmBox(vec2(mmRowX(q.x, 1.40) - 0.70, q.y - PY), vec2(0.035, 0.085), 0.01);
+        float clp = mmCover(-clipD);
+        col = mix(col, vec3(0.03, 0.03, 0.035), clp);
+        h += mainP*(0.35 + 0.15*sqrt(max(1.0 - pr*pr, 0.0))) + clp*0.20;
+        mmPen(q.y - PY - 0.07, 1.1, 0.85); mmPen(q.y - PY + 0.07, 1.0, 0.6);
+        mmPen(clipD, 1.0, 0.7);
+        gloss = max(gloss, mainP*0.8);
+        /* at each pilaster, its gauge on a short stem under the main, and a
+           valve wheel beside it */
+        float gx = bx - sign(bx)*BP*0.5;
+        vec2 gp = vec2(gx, q.y - (PY - 0.42));
+        float gr = length(gp);
+        float gStem = mmCover(-mmBox(vec2(gx, q.y - (PY - 0.16)), vec2(0.022, 0.13), 0.005));
+        float gCase = mmCover(-(gr - 0.17));
+        float gFace = mmCover(-(gr - 0.13));
+        float gTick = gFace*step(0.09, gr)*mmInkP(abs(fract(atan(gp.x, gp.y)/0.5236 + 0.5) - 0.5)*0.5236*gr, px, 1.2);
+        vec2 nd = vec2(sin(0.9), cos(0.9));
+        float gNeed = gFace*step(0.0, dot(gp, nd))*step(gr, 0.11)*mmInkP(gp.x*nd.y - gp.y*nd.x, px, 1.6);
+        col = mix(col, brP*0.85, max(gStem, gCase));
+        col = mix(col, vec3(0.58, 0.55, 0.46)*(lum*1.4 + 0.008), gFace);
+        col = mix(col, vec3(0.02), clamp(gTick + gNeed, 0.0, 1.0));
+        h += gCase*0.35 + gStem*0.25;
+        mmPen(gr - 0.17, 1.2, 0.9); mmPen(gr - 0.13, 1.0, 0.6);
+        gloss = max(gloss, gCase*0.7);
+        vec2 vp = vec2(gx + sign(bx)*0.36, q.y - PY + 0.15);
+        float vSp = mmInkP(min(abs(vp.x), abs(vp.y)), px, 1.6)*step(length(vp), 0.10);
+        float vSt = mmCover(-mmBox(vec2(vp.x, q.y - PY + 0.07), vec2(0.020, 0.07), 0.005));
+        float valve = clamp(max(mmInkP(abs(length(vp) - 0.10), px, 2.2), max(vSp, vSt)), 0.0, 1.0);
+        col = mix(col, vec3(0.42, 0.06, 0.05)*(lum*2.0 + 0.010), mmInkP(abs(length(vp) - 0.10), px, 2.2));
+        col = mix(col, brP*0.8, clamp(vSp + vSt, 0.0, 1.0));
+        h += valve*0.25;
+        /* the gaslight below, carried up over the bay's frieze */
+        p28Pool(vec2(bx*0.55, q.y - PY + 0.10), vec2(2.40, 1.00), 2.4*(1.0 - inS), vec3(1.00, 0.66, 0.36));
+      }
+#endif
     }
   }
 
@@ -14180,7 +14250,7 @@ void main(){
   /* (round 24 graft: the wall's own candle pools -- see rPool) */
   col += alb * gRPoolC * gRPool;
 #endif
-#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16
+#if MM_ROOMS == 9 || MM_ROOMS == 10 || MM_ROOMS == 13 || MM_ROOMS == 15 || MM_ROOMS == 16 || MM_ROOMS == 12
   /* (round 28: the same, for the wings rounds 22-23 drew -- p28Pool;
      round 61 repair 68: and the Lampworks' upper walls) */
   col += alb * g28PoolC * g28Pool;
@@ -15878,8 +15948,8 @@ void main(){
      grain drawn along them, repair 64) */
   vec4 p63 = vec4(0.0);
 #endif
-#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8
-  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers')
+#if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5
+  vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers'; repair 70 the bath hall's girders)
 #endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
@@ -16764,6 +16834,30 @@ void main(){
     float bar = 1.0 - smoothstep(0.035, max(0.090, jw*1.3), min(gx, gy));
     pat = 0.95 - bar*0.75 + mmFbm3(w*3.2 + uSeed)*0.16;
     cellv = mmHash11(floor(w.x/1.55)*11.3 + floor(w.y/1.55)*19.1 + uSeed);
+#if MM_PAT == 5
+    /* (round 61 repair 70, survey 24: the bath hall's roof the darkest top of
+       the house -- a lattice of bars falling to black. A Victorian bath hall
+       is roofed in IRON and glass: a riveted lattice GIRDER across the hall
+       every other bay, its two flanges and the X of its web, the glazing bars
+       between. x the girders' flange arrises and the bars' edges, y the
+       girders' iron, z the glass. Only the bath hall draws this pattern.) */
+    {
+      float aw5 = max(0.016, mp*1.1);
+      float yy5 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      float ty5 = abs(yy5);
+      float gird5 = 1.0 - smoothstep(0.30, 0.30 + aw5, ty5);
+      float fl5 = (1.0 - smoothstep(0.06, 0.06 + aw5, abs(ty5 - 0.24)))*gird5;
+      float d15 = abs(fract((w.x + yy5)/0.36) - 0.5)*0.36;
+      float d25 = abs(fract((w.x - yy5)/0.36) - 0.5)*0.36;
+      float web5 = (1.0 - smoothstep(0.028, 0.028 + aw5, min(d15, d25)))*step(ty5, 0.18);
+      float hole5 = gird5*(1.0 - fl5)*(1.0 - web5);
+      float edge5 = 1.0 - smoothstep(aw5*0.6, aw5*1.6, abs(ty5 - 0.30));
+      pat = mix(pat, 0.42 + 0.30*fl5 + 0.20*web5 - 0.32*hole5, gird5);
+      p68 = vec3(max(edge5*0.9, bar*(1.0 - gird5)*0.70),
+                 gird5*(0.30 + 0.70*max(fl5, web5)),
+                 (1.0 - gird5)*(1.0 - bar));
+    }
+#endif
   } else if (uPattern < 6.5) {               // 6 a beamed ceiling (round 28)
     /* ROUND 28: "a flat grey band runs across the top as the ceiling" (the
        Kitchens) and "the ceiling is a milky grey band" (the Kennels) -- both
@@ -19589,6 +19683,27 @@ void main(){
     vec3 oak68 = vec3(0.28, 0.13, 0.07);
     col += (vec3(1.00, 0.56, 0.26)*p68.x*0.130
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
+  }
+#endif
+#if MM_PAT == 5
+  /* (round 61 repair 70, survey 24: the bath hall's roof. As the kennels'
+     (repair 68): what the gas brackets and the lamps of the hall reach of its
+     iron -- the girders' lower flanges and the glazing bars' edges in the
+     gaslight's amber, the girders' iron a stop over the glass, the glass the
+     night's own blue-black. Laid after the fall toward the eye.) */
+  if (uIsCeiling > 0.5) {
+    float reach = 0.0;
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      if (L.w <= 0.001) continue;
+      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+    }
+    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
+    vec3 iron70 = vec3(0.22, 0.15, 0.10);
+    col += (vec3(1.00, 0.62, 0.30)*p68.x*0.200
+            + iron70*p68.y*0.300) * reach * nearK * uGain * 3.4;
+    col += vec3(0.010, 0.022, 0.045)*p68.z*nearK*uGain;
   }
 #endif
 #if MM_PAT == 3
