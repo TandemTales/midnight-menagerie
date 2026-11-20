@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-lampworks-lampworks": {
+  "new_is_A": false
+ },
+ "SURVEY-room-lampworks-wax": {
+  "new_is_A": false
+ },
+ "SURVEY-room-lampworks-reflector": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-kennels": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-wash": {
+  "new_is_A": true
+ }
+}

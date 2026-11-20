@@ -1121,3 +1121,17 @@ Asked next (one or both): the kitchens' top-left corners "still almost unreadabl
 Tests: link-queue 104/0, room-mood 340/0, study-library 50/0, kitchens 20/0 (re-run after the put-back), grounding, steam-deck green.
 
 Key: `PAIRED-r61-repair67-key.json`. Evidence: `D:/UILOOP/s21/ev67/`.
+
+## Repair 68: the lampworks' and kennels' tops drawn and lit by their own lamps. MERGED `dd6c477b`, 8-0 with 2 even (2026-11-20)
+
+Branch `ui/r61-repair68` (`962b5676` kennels, `e6969030` lampworks). Chosen by measurement: in survey 24 these two had the darkest tops in the house (lampworks top band 48% under luma 8, kennels corners 63% / 74%). Wall and ceiling programs only; a new palette key `ceilLit` (uniform `uCeilLit`) lights a shared ceiling program per wing, the kitchens leave it at 0 and are pixel-identical. Wall links 0.7-1.9 s.
+
+- **Kennels: 2-0 by 2; wash room 2-0 by 1.** The barn's frame carried up from the stall partitions: an oak wall plate with its lower edge lit, a post at every partition lit toward its lantern, knee braces, a rope coil or halter on alternate posts; the beamed ceiling's lower edges take the lanterns' reach. Both judges: the lamps now hang from something ("in B the lamps float ... as bare glowing rectangles"; "the chandelier's ceiling plate ... floats against black"). Top band under luma 8: 43.5% to 31.1%.
+- **Lampworks workshop: 2-0 by 2; wax room 2-0 by 1.** A third shelf of stock, the line shaft and pulley rims as warm iron, racks of chimneys, globes and tins on the long walls' piers, all under a broad pool from below; the truss's edges lit. Top band 51.5% to 34.1%. The wax room's boxes "read as objects on shelves", where the old ones sat "in a cold blue-grey haze".
+- **Reflector gallery: even with both** (a faint rust streak at the top edge; one judge: "a smear at the frame edge, not a beam").
+
+Every lit area judged "light on drawn things", none milky, no glare. Named by both, next: the lampworks' ceilings still black (only a faint beam edge); the shelved tins and label cards flat squares (want labels, lids, painted detail); the kennels' joists thin and soft at 3x.
+
+Tests: link-queue 104/0, room-mood 340/0, lampworks 45/0, kennels 69/0, grounding, steam-deck green.
+
+Key: `PAIRED-r61-repair68-key.json`. Evidence: `D:/UILOOP/s21/ev68/`.
