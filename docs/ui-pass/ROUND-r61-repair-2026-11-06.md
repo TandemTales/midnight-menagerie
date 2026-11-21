@@ -1263,3 +1263,16 @@ Judges: old girders "two thin bright parallel rails ... a textbook case of thin 
 Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, bathhouse 81/0, grounding, steam-deck green; control 0 px.
 
 Key: `PAIRED-r61-repair77-key.json`. Evidence: `D:/UILOOP/s21/ev77/`.
+
+## Repair 78: the near floor of the bathhouse and the crypt modelled. MERGED `e97d01cb`, 14-0 (2026-11-21)
+
+Branch `ui/r61-repair78` (`c4bc909f` bathhouse, `185fb070` crypt, `e81bb316` the bath cheaper to link, same picture). Asked by BOTH of repair 77's judges: carry the tops' modelling down to the near props.
+
+- **Bathhouse (8-0, by 1):** inside `MM_SH32`, on `gWgShade` after the prop knee: the tub's body turned as a vessel (core shadow following its own outline, lit flank above), tile bounce along the foot (0.20, only 0.07 on white enamel), the roll as a round edge with the inside lip shaded; copper warmer lit and a green-brown patina in the core. The towel horse's rails as round bars crossing the cloth; towels in soft vertical folds opening to the hem, shade under the rail, the hem a stop darker. Bath prop program at its old ratio to lampworks (+0.6%, noise).
+- **Crypt floor, `grvFloor` FLAGK 2 and 3 (6-0; catacomb by 2 with one judge):** the slid slab with a chamfered lit arris, a cut border and two rows of lettering, every cut dark in its bed with a lit near lip (the hard black outline round the cross gone), the side face a stop darker with a crisp contact line; the graves' lit lip, kerb contact lines, and the cist walls falling to warm earth-brown as coursed masonry, not black. Floor programs +8% and +9% (cap 15%).
+
+Judges: old towels "flat outlined cards", "a paper cut-out"; old graves "a flat black slot". **Named by both:** the slab's lettering reads as "two rows of small hard black rectangles ... a vent grille" (cut marks wanted, with a lit edge); the floor's seam lines run straight across the slab, the grave rims and the near tub (bands across a form); copper reads through a fine even stipple (noise) and the near tubs carry a faint brick-course banding. Named by one: the OLD cross read as incised with a lit edge, the new as a flat painted shape.
+
+Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green; control 0 px.
+
+Key: `PAIRED-r61-repair78-key.json`. Evidence: `D:/UILOOP/s21/ev78/`.
