@@ -38723,6 +38723,28 @@ void main(){
               mix(1.0, (0.34 + 0.14*wOv/(wOv + 0.14))/max(wSt, 1e-4), min(3.0*gw, 1.0)*step(col.g, col.r)));
   }
 #endif
+#if MM_SH27
+  /* ROUND 61 REPAIR 82: THE PUMPKIN GROUNDS' NEAR FLOOR LIT TO THE FLAGS,
+     as repair 81 lit the attic's trunks off its boards. Measured on survey
+     27's courtyard: a third of the pumpkins' and the bales' lower fronts
+     under luma 8 -- the near jack-o'-lanterns' bellies 1-2 of 255 under
+     crowns at 55-85, "a lit cap on a black ball". The flags under them take
+     the lamps and the moon and give a share back, warm, strongest at the
+     foot and gone by a hand-span up: the lower belly is a darker but
+     ORANGE plane with its lobes and grooves, the bale's straw and cords
+     read to the ground; the crown stays the lit plane, the far side darker
+     (the bounce is the prop's own local colour, after its turn). In
+     proportion to what reaches the flags here -- the same lamps that light
+     the prop, at a floor's share -- so a dark corner bounces less. */
+  if ((vShape > 26.5 && vShape < 27.5) || (vShape > 85.5 && vShape < 86.5)) {
+    /* (on a pumpkin, its lower half: gone by the body's middle, so its
+       crown is untouched however big it is) */
+    float hB82 = vShape < 27.5 ? 0.90*pkFrame(vSize, vSeed).y : 0.40;
+    float bnc82 = (1.0 - smoothstep(0.0, hB82, sp.y))*(1.0 - isFit);
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40;
+    col += albedo*flr82*vec3(1.00, 0.70, 0.42)*bnc82*(vShape < 27.5 ? 1.70 : 0.75)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
