@@ -24368,6 +24368,13 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+#if MM_SH30
+/* (round 61 repair 84: a base member's planes, written by the drawing that
+   has one -- x its top face, y its front arris, z its front face, graded
+   to the floor. Laid in main, after the ceilings, with repair 83's bounce;
+   0 everywhere it is not written) */
+vec3 gB84 = vec3(0.0);
+#endif
 #if MM_WINGS == 5
 /* (round 61 repair 53: and a COLOUR for the lit one, the churchyard's own --
    a stone's rock, the moss on it, the lantern's side of it. Laid after both
@@ -26315,6 +26322,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       pl *= 1.0 - pIn*0.40*pSh;
       pl *= 1.0 + pIn*0.34*pLt*(1.0 - pSh);
       gWgShade = mix(1.0, mix(us, pl, onP), max(onU, onP)*(1.0 - wfIn(min(plant, ivy), qpx)));
+    }
+#endif
+#if MM_SH30
+    {
+      /* (round 61 repair 84, the maze's only: the pedestal's base slab, under
+         a lit die, "a featureless black band" both of 83's judges. Its
+         planes, as a block's are: its TOP, where the die steps back, a thin
+         plane taking the night from above; its front ARRIS a crisp edge a
+         pixel or two wide; its FRONT a darker coloured plane, the lawn's
+         bounce on it graded brightest where it stands. Laid in main.) */
+      float onB = wfIn(base, qpx)*(1.0 - wfIn(die, qpx))*(1.0 - wfIn(min(plant, ivy), qpx));
+      float yA = 0.090 - clamp(2.4*qpx, 0.010, 0.030);
+      gB84 = onB*vec3(smoothstep(yA, yA + qpx, q.y),
+                      1.0 - smoothstep(0.4*qpx, 1.0*qpx, abs(q.y - yA)),
+                      (1.0 - smoothstep(yA - 1.0*qpx, yA - 0.4*qpx, q.y))*(0.04 + pow(clamp(1.0 - q.y/yA, 0.0, 1.0), 2.0)));
     }
 #endif
 #endif
@@ -38805,6 +38827,15 @@ void main(){
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 30.5 ? 0.50 : (vShape < 81.5 ? 0.42 : 0.30), sp.y);
     float flr83 = mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*flr83*vec3(1.00, 0.94, 0.86)*bnc83*1.40*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE PEDESTAL'S BASE SLAB A BLOCK (gB84, from
+       gkDraw): its top face lit from above as a thin plane no brighter than
+       the die's lower front, its front arris a crisp line of the same light,
+       its front the lawn's bounce graded brightest at the turf -- the
+       stone's own colour, the far side darker, the seat's last pixel left
+       dark. Nothing else of the urn is touched. */
+    float lt84 = flr83*(0.55 + 0.75*lUp);
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*lt84
+         *(gB84.x*0.70 + gB84.y*2.40 + gB84.z*3.00*smoothstep(0.0, 1.5*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH87
