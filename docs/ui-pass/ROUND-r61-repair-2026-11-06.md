@@ -1342,3 +1342,13 @@ Link (slow state, one-shot sources linked alternated x4, medians): sleeping 13.3
 Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, nursery 71/0, study-library 50/0, sleeping-quarters 62/0, grounding PASS, steam-deck 6/0.
 
 Paired, two blind judges: new won all nine rooms with both, each by 1 (the chest's navy beat 82's mauve with both). Named by BOTH: the base slabs / bottom plinth steps and chest feet still unbroken black bars under lit bodies -- an edge light or lit top face; contact pools deep and wider than the props (pools have lost twice here: brief as a lit edge, not a tighter shadow). One judge: the bounce an even lift, grade it from the floor up; the topiary trunk a cold blue-grey post; far walk plinth bases lighter than their planters.
+
+## Repair 84 -- base slabs and chest feet as lit members (merged 14-0, `42104cb1`)
+
+Both of 83's judges: under the lit bodies, the base slabs and chest feet stayed unbroken black bars. Ranked by the lowest 13% of each prop run under luma 8 (attic 7.0k, mostly the rolled rug; kitchens 4.1k on sacks and crocks with no base member; dormitory 3.6k / 50%; nursery 1.9k / 24%); chosen: the dormitory and nursery toy chest (`wfChest`) and the hedge urn pedestals' base slab (dark at luma 4-15, the clearest black bar by eye). One global `gB84` (top face, arris, front) laid next to 82/83's bounce, dividing out `pfFoot` on these planes only; arithmetic only. Hedge `890852ce`: slab top 6-13 -> 17-26, arris 10-16 -> 28-43 (about 1 px), front 0-1 at the turf -> 14-18; die and cap unchanged. Dormitory `f0a23cad`: lowest hand-span 0-7 -> 5-16, bottom arris 0-3 -> 20-38 (ruled 1.5 px inside the ink), feet 0-1 -> 3-15; gilt border still the brightest line. Nursery `c0ef2fbf`: same planes, arris 0-10 -> 14-37. Control 0 px; bedroom 0 px.
+
+Link (alternated x4, medians): sleeping +2.6%, nursery -2.4%, hedge +4.0% (13.9 s; the untouched build was over 12 s too in this slow state -- re-time in a fast state), untouched study +1.4%, heart -0.4%.
+
+Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, nursery 71/0, sleeping-quarters 62/0, grounding PASS, steam-deck 6/0.
+
+Paired, two blind judges: new won all seven rooms with both (dormitory by 2 with judge 1, all else by 1). Named by BOTH: the near props' main faces (pedestal dies and slabs, chest panels) still flat, softly mottled planes -- painted detail next (tooling, wear, grain); contact shadows soft black pools (still not to be tightened: pools have lost twice). Judge 1: the nursery chest's bottom-edge line starts at the left foot with a step, near a drawn rule at 6x; the bounce on sides and returns too. Judge 2: the chests' feet still plain dark rectangles, no bracket or turned shape.

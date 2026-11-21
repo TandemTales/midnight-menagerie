@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-hedge-hedge": {
+  "new_is_A": true
+ },
+ "SURVEY-room-hedge-walk": {
+  "new_is_A": false
+ },
+ "SURVEY-room-hedge-gate": {
+  "new_is_A": true
+ },
+ "SURVEY-room-hedge-fountain": {
+  "new_is_A": false
+ },
+ "SURVEY-room-nursery-nursery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-nursery-wardrobe": {
+  "new_is_A": true
+ },
+ "SURVEY-room-sleeping-dormitory": {
+  "new_is_A": false
+ }
+}
