@@ -1330,3 +1330,5 @@ Link (slow machine state, ratios to untouched wings): pumpkin 0%, kitchens about
 Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, sleeping-quarters 62/0, kitchens 20/0, grounding PASS, steam-deck 6/0.
 
 Paired, two blind judges: new won every room with both judges by 1, except pond (judge 2: 0). Named by BOTH judges: the dormitory toy chest's navy panel takes a lavender/pink haze at its lower left; contact shadows under the props are soft and offset, so they hover a little. Named by one: an orange cast on the blue squash undersides; a reddish band on the flour/XXX sacks (judge 2: in both versions); an orange edge on a kitchen crate post. Next: the chest's bounce in its own navy, and a tight dark contact shadow at each foot.
+
+Battery on `bd5052b9` (11-21, C:/UILOOP/s22/battery82): 120 gates; 1 standing red (`sprites/check.py`, the 7 HALO false positives); help-frame red once on a failed `Page.captureScreenshot`, passed 38/38 rerun alone (a load flake).
