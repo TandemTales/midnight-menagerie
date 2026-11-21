@@ -1332,3 +1332,13 @@ Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, sleeping-quarter
 Paired, two blind judges: new won every room with both judges by 1, except pond (judge 2: 0). Named by BOTH judges: the dormitory toy chest's navy panel takes a lavender/pink haze at its lower left; contact shadows under the props are soft and offset, so they hover a little. Named by one: an orange cast on the blue squash undersides; a reddish band on the flour/XXX sacks (judge 2: in both versions); an orange edge on a kitchen crate post. Next: the chest's bounce in its own navy, and a tight dark contact shadow at each foot.
 
 Battery on `bd5052b9` (11-21, C:/UILOOP/s22/battery82): 120 gates; 1 standing red (`sprites/check.py`, the 7 HALO false positives); help-frame red once on a failed `Page.captureScreenshot`, passed 38/38 rerun alone (a load flake).
+
+## Repair 83 -- hedge, nursery and study props lit to the floor; the dormitory chest navy again (merged 18-0, `ac122005`)
+
+Re-measured (lower 40% of props, luma < 8): hedge 16.0k, nursery 13.7k, study 12.4k, foyer 4.8k. Three wing blocks after 82's, each gated to its own shapes, the bounce in the prop's own colour (floor light's brightness, not its hue), pale paint capped: hedge `MM_SH30` (pedestals 81, seat 83, topiary 30; pedestal feet 7-13 -> 28-31, maze black 16.0k -> 10.0k), nursery `MM_SH87` (chest/bear 47, rockers 46, blocks/balls 87; band stops at 24 cm, black 13.7k -> 9.7k), study `MM_SH88` (desk 53, globes 54, chair 56, piles 88; chair legs 14 -> 23; most of the library's "black" is wall behind the globe). Part B: the dormitory chest's blue paint takes the bounce's brightness only -- lower panel hue 270 -> 234 (lit panel 242), luma 19.6 -> 11.2 (was 4.4 before 82); bear and horse identical. Control 0 px.
+
+Link (slow state, one-shot sources linked alternated x4, medians): sleeping 13.33 vs 12.79 at `bd5052b9` vs 13.11 pre-82 (82 was not over; Part B about +4%), hedge/nursery/study within noise; untouched programs swing 1-17%.
+
+Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, nursery 71/0, study-library 50/0, sleeping-quarters 62/0, grounding PASS, steam-deck 6/0.
+
+Paired, two blind judges: new won all nine rooms with both, each by 1 (the chest's navy beat 82's mauve with both). Named by BOTH: the base slabs / bottom plinth steps and chest feet still unbroken black bars under lit bodies -- an edge light or lit top face; contact pools deep and wider than the props (pools have lost twice here: brief as a lit edge, not a tighter shadow). One judge: the bounce an even lift, grade it from the floor up; the topiary trunk a cold blue-grey post; far walk plinth bases lighter than their planters.
