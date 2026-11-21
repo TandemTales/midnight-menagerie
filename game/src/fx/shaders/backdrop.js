@@ -30399,7 +30399,7 @@ float r73Tuft(vec2 p, vec2 c, vec2 r, float seed){
   vec2 v = (p - c)/r;
   float bl = abs(sin(v.x*6.5 + seed*5.0));
   /* (repair 74) a few blades breaking out of its top, narrow and sharp */
-  float spk = pow(abs(sin(v.x*7.0 + seed*3.0)), 8.0);
+  float spk = sin(v.x*7.0 + seed*3.0); spk *= spk; spk *= spk; spk *= spk;
   return (length(vec2(v.x, max(v.y, 0.0)*(1.0 + 0.55*bl)/(1.0 + 0.38*spk))) - 1.0)*min(r.x, r.y);
 }
 /* ...two of them laid on c0 (repair 74, both of 73's judges: "thin lime
@@ -30433,7 +30433,8 @@ vec3 r73Moss(vec3 c0, vec2 p, vec2 a, vec2 b, vec2 r, float seed, float px, floa
    its top ragged into blades; sh the side's own light */
 vec3 r74MossSide(vec3 c0, float u, float y, float y0, float w, float h, float seed, float px, float sh){
   float k  = 1.0 - smoothstep(0.0, w, u);
-  float hg = h*k*(0.70 + 0.30*pow(abs(sin(u*140.0 + seed*4.0)), 3.0));
+  float sn = abs(sin(u*140.0 + seed*4.0));
+  float hg = h*k*(0.70 + 0.30*sn*sn*sn);
   float d  = y - (y0 + hg);
   c0 *= 1.0 - 0.35*(1.0 - smoothstep(y0 - 0.010, y0 + 0.030, y));      // its contact shadow
   float on = clamp(0.5 - d/max(px, 1e-5), 0.0, 1.0)*step(0.0, u)*step(0.002, hg);
