@@ -24368,7 +24368,7 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
-#if MM_SH30
+#if MM_SH30 || MM_SH51
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
    to the floor. Laid in main, after the ceilings, with repair 83's bounce;
@@ -31929,6 +31929,25 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float rib = max(abs(b.y - 0.33) - 0.016, abs(b.x) - 0.09);
   rib = min(rib, min(wfEll(b - vec2(-0.03, 0.33), vec2(0.03, 0.025)), wfEll(b - vec2(0.03, 0.33), vec2(0.03, 0.025))));
   wfLay(col, ink, rib, vec3(0.70, 0.18, 0.24), px, 0.7);
+#if MM_SH51
+  if (seed > 40.0) {
+    /* (round 61 repair 84, the ward's own chest: under its lit lid and
+       panel the chest's foot "a black slab merged with the shadow", both of
+       83's judges. Its base member is its FEET: their front a darker
+       coloured plane, the boards' bounce graded brightest where they stand,
+       and the lamp-side foot's outer arris a crisp edge; the box's own
+       bottom arris, over the feet and the dark between them, a crisp edge
+       of the same light; the box's lowest hand-span the bounce 82 gave it,
+       so the body stays over its feet. Laid in main, gB84.) */
+    float onBx = wfIn(box, px)*(1.0 - wfIn(feet, px))*(1.0 - wfIn(bear, px));
+    float onFt = wfIn(feet, px)*(1.0 - wfIn(box, px))*(1.0 - wfIn(bear, px));
+    float aB = onBx*(1.0 - smoothstep(0.4*px, 1.0*px, abs(c.y - 0.040 - 2.2*px)));
+    float aF = onFt*step(0.0, kq*c.x)*(1.0 - smoothstep(0.4*px, 1.0*px, abs(abs(c.x) - HW + 0.020 + 2.2*px)));
+    gB84 = vec3(onBx*smoothstep(0.110, 0.040, c.y)*(1.0 - aB),
+                max(aB, aF),
+                onFt*(1.0 - aF)*(0.04 + pow(clamp(1.0 - c.y/0.040, 0.0, 1.0), 2.0)));
+  }
+#endif
   gWfGloss = 0.25 + 0.6*wfIn(min(ball, moul), px);
   gWfMoon = 0.0;
   gWfCol = col; gWfInk = ink;
@@ -38793,6 +38812,15 @@ void main(){
        and the bear's plush at full it came back an orange streak) */
     float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
     col += albedo*cap82*flr82*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE CHEST STANDS ON ITS FEET (gB84, from
+       wfChest): the box's lowest hand-span and the feet's fronts the
+       boards' bounce in the chest's own navy, graded brightest at the
+       boards, the feet under the box; the box's bottom arris and the lamp-
+       side foot's outer arris a crisp edge of the room's light. The seat's
+       last pixel left dark. */
+    float lt84 = mmLum(flr82);
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*cap82*lt84
+         *(gB84.x*5.00 + gB84.y*12.0 + gB84.z*40.0*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH82
