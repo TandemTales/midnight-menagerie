@@ -1450,6 +1450,13 @@ export const REGIONS = {
        down, 1.61 -> 1.20: it laid the warm wash across the whole near floor) */
     footBand: false,   // (round 61 repair 6: the floor drawn to the frame's foot -- Backdrop.applyPalette)
     propShadow: 1.5,   // (round 61 repair 6, survey 13: "firmer contact shadows" -- Backdrop.build)
+    /* (round 61 repair 80, survey 27, both judges: "the crypt floor ... the
+       grain is the same fine stipple everywhere". The flags' own grit was
+       already calm; the stipple was the post grade's canvas tooth at the
+       house's 0.097, doubled in these darks (the floor's high-pass 3.07 ->
+       1.22 with it off). At the attic's and the hedge's 0.040 the flags
+       carry their painted stone instead -- FLOOR_FRAG's MM_FLAGK 2 and 3) */
+    tooth: 0.040,
     nearFloor: { foot: { k: 1.2, reach: 5.5, sides: 2.5, color: '#e8a462' }, fall: 0.84, calm: 0.90, clean: 1,
                  pool: { ahead: 4.8, across: -1.9, rAlong: 2.6, rAcross: 2.2, k: 1.6, color: '#f0a55a' },
                  /* (round 43: and the graves' candles' spill on the near flags

@@ -16279,7 +16279,15 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
     /* dressed stone, a step over the flags, laid in lengths */
     vec2 kq2 = hQ.x > hQ.y ? vec2(Q.y, 1.0) : vec2(Q.x, 3.0);
     float kj = 1.0 - smoothstep(0.006, 0.006 + aa*1.3, abs(fract(kq2.x/0.62 + 0.5) - 0.5)*0.62);
-    float kId = mmHash11(floor(kq2.x/0.62 + 0.5)*3.7 + kq2.y + i*5.1);
+    /* (round 61 repair 80, survey 27 judge 2: "the left kerb still has a
+       floor joint crossing it". It was the KERB's own joint: the end kerbs
+       across the grave's head and foot were laid in 0.62 m lengths too, and
+       their joints run to the vanishing point exactly as the floor's long
+       joints do, so one reads as a floor joint carried over the kerb. An end
+       kerb is one stone the grave's width; only the side kerbs are laid in
+       lengths) */
+    kj *= step(kq2.y, 2.0);
+    float kId = mmHash11(floor(kq2.x/0.62 + 0.5)*step(kq2.y, 2.0)*3.7 + kq2.y + i*5.1);   // (repair 80: an end kerb one stone)
     vec3 ks = vec3(Lst)*vec3(1.04, 1.00, 0.92)*(1.10 + 0.30*kId)*(0.88 + 0.22*mmNoise(Q*9.0));
     /* THE TOP: lit, its outer arris catching the light, the inner one going
        over into the cut inked, the joints in ink, lichen in the damp */
@@ -16571,6 +16579,9 @@ void main(){
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
   float r25Joint = 0.0, r25Chk = 0.0;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  float r80Hue = 0.0, r80Damp = 0.0;   // (round 61 repair 80: each flag warm or cool, and the damp in a few joints)
+#endif
 #if MM_FLAGK == 4
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
 #endif
@@ -17432,6 +17443,41 @@ void main(){
 #if MM_FLAGK == 2 || MM_FLAGK == 3
       gGrvLift = 0.40*(0.5 - slab) + jl*0.90 - 0.12*arF*(1.0 - jl) + 0.10*arN;   // (repair 79)
       gGrvCv = 0.55;
+      /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
+         (the crypt floor ...) painted as material: today the grain is the
+         same fine stipple everywhere"). Each flag painted as STONE at the
+         flag's own scale, nothing per pixel: two broad soft mottles in it,
+         one paler and one darker (a stone's own beds); its edge worn to a
+         lit chamfer on the near side of the joint beyond it, broad and
+         soft, not a hairline; one flag in six cracked across, the crack a
+         fine dark line with its lit lip; and damp gone into a few of the
+         joints, darkening the stone along them (greened below, r80Damp).
+         Each flag a little warm or a little cool (r80Hue). Given back to
+         grvFloor's plain stone with the rest (gGrvLift), so none of it
+         reaches the slab or the kerbs. The crypt's floor programs only. */
+      {
+        vec2 lp = g*cell;
+        float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+        float resF = 1.0 - smoothstep(0.05, 0.12, mp);
+        vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
+        vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
+        float mot = 0.16*exp(-dot(e1, e1)) - 0.15*exp(-dot(e2, e2));
+        float chF = (1.0 - smoothstep(0.016, 0.070, dy))*step(0.5, g.y)*smoothstep(0.012, 0.040, dx);
+        float chS = (1.0 - smoothstep(0.012, 0.050, dx))*step(0.5, g.x)*smoothstep(0.010, 0.030, dy);
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cd = dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0);
+        float cLen = 1.0 - smoothstep(0.18, 0.34 + 0.10*h3, abs(ca + 0.06*(h1 - 0.5)));
+        float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.004, 0.010, mp))*smoothstep(0.02, 0.06, min(dx, dy));
+        float crk = (1.0 - smoothstep(0.0025, 0.0025 + jA, abs(cd)))*hasC;
+        float cLip = (1.0 - smoothstep(0.0, jA*1.2, abs(cd - 0.0060 - jA*0.6)))*hasC*(1.0 - crk);
+        r80Damp = (1.0 - smoothstep(0.0, 0.10, min(dx, dy)))*step(0.70, h2)*(0.55 + 0.45*h3);
+        r80Hue = (h1 - 0.5)*resF;
+        float r80 = mot*resF + (0.13*chF + 0.07*chS)*(1.0 - jl)*resF - 0.40*crk + 0.12*cLip - 0.14*r80Damp;
+        pat += r80;
+        gGrvLift -= r80;
+      }
 #endif
 #if MM_FLAGK == 4
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
@@ -18448,6 +18494,13 @@ void main(){
            : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  /* (repair 80: the flag's own warm or cool -- a stone, not a fill -- and
+     the damp in its joints a dark moss-green; grvFloor lays its slab and
+     kerbs over this with their own colour) */
+  alb *= mix(vec3(1.0), r80Hue > 0.0 ? vec3(1.07, 1.00, 0.89) : vec3(0.92, 0.98, 1.08), abs(r80Hue)*1.5);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.80, 1.04, 0.70), 0.50*r80Damp);
+#endif
 #if MM_RUGK == 6
   /* ---- ROUND 41 (AMETHYST): THE STRAW LIES WHERE THE DOGS LEAVE IT ---------
      Both survey-7 judges on the kennel range: "the straw is yellow
