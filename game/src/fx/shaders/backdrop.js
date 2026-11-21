@@ -16355,6 +16355,9 @@ void main(){
 #if MM_PAT == 3 || MM_PAT == 6 || MM_PAT == 8 || MM_PAT == 5 || MM_PAT == 15
   vec3 p68 = vec3(0.0);   // (round 61 repair 68: the beamed ceiling's and the truss's members, for their light; repair 69 the coffers'; repair 70 the bath hall's girders)
 #endif
+#if MM_PAT == 15
+  float r75Pu = 0.0;      // (round 61 repair 75: the attic's purlins, which take their light along their own length)
+#endif
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
   float r25Joint = 0.0, r25Chk = 0.0;
@@ -17420,6 +17423,21 @@ void main(){
     float mRidge = 1.0 - smoothstep(0.16, max(0.22, jw*1.5), abs(w.x));
     float bdj = abs(fract(w.x/0.17 + 0.5) - 0.5)*0.17;
     float mB = (1.0 - smoothstep(0.006, max(0.014, jw), bdj))*(1.0 - smoothstep(0.06, 0.20, mp));
+#if MM_PAT == 15
+    /* (round 61 repair 75, survey 26, both judges: each batten's edges "a
+       pair of thin bright ruled lines ... like wire". Each common rafter
+       now has ONE lit side and a darker partner: its shadow laid on the
+       boards along its other side only, hard at the timber; and a purlin
+       passes UNDER the rafters, so it stops them where it crosses) */
+    float r75Rs = (fract(w.y/0.50 + 0.5) - 0.5)*0.50;                     // signed across the rafter
+    mRs = step(0.0, r75Rs)*(1.0 - smoothstep(0.050, max(0.13, jw*1.6), r75Rs))*(1.0 - mR);
+    float r75Tc = t < 0.53 ? 0.36 : 0.70;
+    float r75Us = (t - r75Tc)*halfW;                                      // signed across the purlin, + toward the eaves
+    float r75PuS = step(0.0, r75Us)*(1.0 - smoothstep(0.12, max(0.26, jw*1.8), r75Us))*(1.0 - mPu);
+    mR  *= 1.0 - mPu;
+    mRs *= 1.0 - mPu;
+    mRs = max(mRs, r75PuS);
+#endif
     float timber = clamp(max(max(mR*0.85, mP), max(mPu, mRidge)), 0.0, 1.0);
     pat = 0.04 - mB*0.04 - mRs*0.04 + timber*0.78 + mP*0.14 + mPu*0.12;
     cellv = mmHash11(floor(w.y/0.50)*3.1 + uSeed);
@@ -17431,11 +17449,17 @@ void main(){
       float aw = max(0.020, jw*0.9);
       /* (one arris of each common rafter, the same side all down the roof,
          so each reads as a timber lit along its edge, not a ruled pair) */
-      float rjs = (fract(w.y/0.50 + 0.5) - 0.5)*0.50;
-      float eR  = (1.0 - smoothstep(aw*0.5, aw, abs(rjs - 0.048)))*(1.0 - smoothstep(0.10, 0.20, mp));
-      float eP  = 1.0 - smoothstep(aw*0.5, aw, abs(pj - 0.115));
-      float ePu = 1.0 - smoothstep(aw*0.5, aw, abs(pu - 0.115));
+      /* (repair 75: the lit arris INSIDE the timber at its edge, on the
+         side away from its shadow, so the member and its arris are one
+         lit form with the dark partner beyond its other edge -- not two
+         bright lines either side; the principals and purlins the same,
+         one side only) */
+      float eR  = (1.0 - smoothstep(aw*0.5, aw, abs(r75Rs + 0.040 - aw*0.5)))*(1.0 - smoothstep(0.10, 0.20, mp))*(1.0 - mPu);
+      float r75Ps = (fract(w.y/3.0 + 0.5) - 0.5)*3.0;
+      float eP  = 1.0 - smoothstep(aw*0.5, aw, abs(r75Ps + 0.105 - aw*0.5));
+      float ePu = 1.0 - smoothstep(aw*0.5, aw, abs(r75Us + 0.105 - aw*0.5));
       p68 = vec3(max(max(eR*0.55, eP), ePu*0.85), timber, (1.0 - timber)*(1.0 - mB*0.5));
+      r75Pu = mPu;
     }
 #endif
     /* the skylight: a glazed frame between two rafters on the moon side */
@@ -20171,17 +20195,32 @@ void main(){
      stop over the boarding, the boarding its own dark pine. Laid after the
      fall toward the eye; never on the skylight's glass.) */
   if (uIsCeiling > 0.5) {
-    float reach = 0.0;
+    /* (repair 75, survey 26: "a brighter orange light band crosses the
+       boards diagonally (a band laid across the form)". The pool now
+       follows the timber: each common rafter (and principal) takes ONE
+       amount the length of its run past each board, read at its own
+       centre line and stepping board by board along it; each board
+       between two rafters one amount; only a purlin, running the roof's
+       length, takes it smoothly along itself.) */
+    vec2  wR = vec2((floor(w.x/0.17) + 0.5)*0.17, (floor(w.y/0.50 + 0.5))*0.50);
+    vec2  wB = vec2(wR.x, (floor(w.y/0.50) + 0.5)*0.50);
+    float reach = 0.0, reachR = 0.0, reachB = 0.0;
     for (int i = 0; i < 5; i++){
       vec4 L = uLights[i];
       if (L.w <= 0.001) continue;
-      reach += L.w*exp(-length(w - L.xy)/max(L.z*1.4, 1.0));
+      float sc = 1.0/max(L.z*1.4, 1.0);
+      reach  += L.w*exp(-length(w  - L.xy)*sc);
+      reachR += L.w*exp(-length(wR - L.xy)*sc);
+      reachB += L.w*exp(-length(wB - L.xy)*sc);
     }
-    reach = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    reach  = 0.30 + 0.70*clamp(reach, 0.0, 1.0);
+    reachR = 0.30 + 0.70*clamp(reachR, 0.0, 1.0);
+    reachB = 0.30 + 0.70*clamp(reachB, 0.0, 1.0);
+    float reachT = mix(reachR, reach, r75Pu);
     float nearK = mix(0.55, 1.0, smoothstep(1.5, 9.0, vDepth));
     vec3 pine73 = vec3(0.30, 0.16, 0.08);
-    col += (vec3(1.00, 0.58, 0.28)*p68.x*0.045
-            + pine73*(p68.y*0.050 + p68.z*0.012)) * reach * nearK * uGain * 3.4 * (1.0 - glazed);
+    col += (vec3(1.00, 0.58, 0.28)*p68.x*0.045*reachT
+            + pine73*(p68.y*0.050*reachT + p68.z*0.012*reachB)) * nearK * uGain * 3.4 * (1.0 - glazed);
   }
 #endif
 #if MM_PAT == 5
