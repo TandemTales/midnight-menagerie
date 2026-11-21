@@ -1250,3 +1250,16 @@ Judges: against 75's row "a festoon frieze ... printed border" vs "read as furni
 Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding, steam-deck green; control 0 px.
 
 Key: `PAIRED-r61-repair76-key.json` (the `-z` pairs against ev73's pre-basket captures). Evidence: `D:/UILOOP/s21/ev76/`.
+
+## Repair 77: the ossuary painted, the bath hall's girders given mass. MERGED `e6165662`, 4-0 (2026-11-20)
+
+Branch `ui/r61-repair77` (`af6456a5` crypt wall SUBJ 50, `e787833b` bath hall ceiling PAT 5). What BOTH of survey 26's judges named inside rooms that won by 2.
+
+- **Catacomb ossuary (2-0):** `crSkullTone` models every small skull (cranium dome turned to its lamp, lit brow, soft-edged sockets with a lit lower rim, cheek and jaw in shadow away from the lamp; the hard black socket mask removed); `crBoneC` a cool ivory going greyer deeper in the niche (red/blue 2.04 -> 1.90, brightest 3% 92 -> 95: cooler, not dimmer); skulls and bone bundles cast small shadows; long bones lit along their tops with lit knuckle ends. The roundel's ring bevelled (lit foot, shaded head), worn chips, its ink only where the carving turns from the light; the cross in relief with its shadow on the dish. Region luma unchanged. Wall program 2.5 s.
+- **Bath hall roof (2-0):** each girder hangs below the glass: its 0.32 m depth opens a near face (never under 2.4 px) that is the ONE lit edge, a hard edge onto an underside a stop darker (flange, rivet row), the far edge no longer lit, a deeper shadow on the glass beyond; glazing bars one lit pixel on the hall side, a dark body, a short shadow. A first version that only thickened the old edge cut the ceiling's luma 24-29% and still read as lines: replaced. Ceiling luma 17.06 -> 16.56.
+
+Judges: old girders "two thin bright parallel rails ... a textbook case of thin bright streaks", glazing "wide, soft, blurred diagonals"; old skulls "orange smileys", bone stacks "stepped orange stripes ... a ruled staircase", ring "a flat band with a hard dark outline". Margins by 1: clear at 3x, small at 1x. **Named by both:** carry the same modelling down to the near props (the bathhouse's tubs and towel racks, the crypt's front slabs); the darks in the roof and vault to keep their colour (a faint brown haze or grain on the new girder faces). Named by one: the ring opens at its foot onto a pale crescent corbel.
+
+Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, bathhouse 81/0, grounding, steam-deck green; control 0 px.
+
+Key: `PAIRED-r61-repair77-key.json`. Evidence: `D:/UILOOP/s21/ev77/`.
