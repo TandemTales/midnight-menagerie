@@ -1304,3 +1304,19 @@ Branch `ui/r61-repair80` (`91da5a1c` attic boards, `e7298650` trunks and dust sh
 Tests (80): link-queue 104/0, room-mood 340/0, attic-observatory 53/0, crypt 41/0, grounding, steam-deck green; control 0 px (80 and 80b). Attic prop +2%, attic floor +13-15%, crypt floors +8%.
 
 Keys: `PAIRED-r61-repair80-key.json`, `PAIRED-r61-repair80b-key.json`. Evidence: `C:/UILOOP/s22/ev80/`, `ev80b/`.
+
+## Repair 81: the attic's near floor at 1x. MERGED `6caf8c9e`, 6-0, every pair by 2 (2026-11-21)
+
+Branch `ui/r61-repair81` (`f6e65e42` boards, `b65ae063` trunk fronts, `4285f23c` dust sheets), attic only; tooth untouched. What BOTH of 80b's judges named.
+
+- **Trunk fronts (the deciding object, by 2 in every room with both judges):** a warm bounce off the boards on the lower front, strongest at the foot, as an emission through a new global `gTrBounce` handed to `wgE` (front foot teal 3 -> 13, navy 3 -> 30 of 255; the lids at 39-48 stay the lit plane); the lid leather rubbed pale along the crown and ends from the existing `wear` field. Judges: the old fronts "a dark navy void", "a lit lid on a dark box"; the new "a strapped, riveted, brass-cornered chest down to the floor".
+- **Board grain:** each fine grain line in a 2-3 cm streak (two darker figure, one paler sapwood), per-board-length values so an end is a staggered step, knots 1.5x; the end arris drawn only where an end is a few pixels deep (the moon pool's bright dashes gone). Judge 1: the new near boards "a few long, slightly wavering darker grain lines"; judge 2: "almost identical", slightly crisper.
+- **Dust sheets:** sharper fold turns with a lit ridge on the lamp side, a crisp hem and darker turn-up, a lit line over the covered edge. Both: slightly better, "real dark troughs".
+
+**Named by both:** the brass corner caps "flat evenly bright yellow squares" and the rivet row mechanical (one) / trunk side faces "a flat black slab" (the other); the floor's grain still yields to a uniform mottle in the bright pools and mid-distance; sheet fold crests and a hem that pools on the floor with a contact shadow.
+
+Link: attic floor 2.1 -> 1.8 s; attic prop +4-9% in ratio (12.6 s measured in the slow state, the untouched base 11.6-14 s in the same state: re-time in a fast state).
+
+Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, grounding, steam-deck green; control 0 px.
+
+Key: `PAIRED-r61-repair81-key.json`. Evidence: `C:/UILOOP/s22/ev81/`.
