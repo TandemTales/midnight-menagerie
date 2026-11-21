@@ -12870,6 +12870,7 @@ float wallH(vec2 q, out float occ){
         h += (1.0 - smoothstep(0.04, 0.04 + fpx*1.5, abs(fq.y)))*step(abs(fq.x), fR + 0.2)*1.0; // its sill
       }
     }
+    float r75Occ = 0.0, r75Ink = 0.0;   // (round 61 repair 75: a hanging basket's cover, over the bars)
 #if MM_R25W == 3
     /* ROUND 29: A GLASSHOUSE BUILT OF CAST IRON (both judges: "the glass
        wall is a uniform grid of identical square panes in teal haze", "a
@@ -12975,7 +12976,7 @@ float wallH(vec2 q, out float occ){
        leaves take their warm and its top stays dark; and the iron's lower
        edges -- the frieze's and the roundel band's transom -- each a band
        two pixels deep in it. The glass between stays the night's dark.) */
-    float r73Bk = 0.0;
+    float r73Bk = 0.0, r73Ink = 0.0, r75Sh = 0.0;
     vec3  r73C = vec3(0.0), r73Rcv = vec3(0.0);
     /* (not in the vinery: its own rods are festooned up there already) */
     float r73On = 1.0 - step(abs(uSubject - 23.0), 0.5);
@@ -12989,6 +12990,13 @@ float wallH(vec2 q, out float occ){
       float BR = 0.58 + 0.10*bh;
       vec2  bp = vec2(bxr, q.y - yR);
       if (hasB > 0.5 && abs(bp.x) < BR*1.5 && bp.y < yH - yR + 0.05 && bp.y > -1.45) {
+        /* (repair 75, survey 26, both judges on 73's: "a printed border
+           outside the glass, not pots hung in the room" -- the glazing bars
+           ran across them. The basket hangs INSIDE the house now: it and its
+           chains are drawn over the bars, which pass behind it, and it lays
+           a faint shadow on the glass behind, up and away from the lanterns
+           on the staging. The lantern side: toward the middle of the wall.) */
+        float lsg = (rk + 0.5)*ghBW > 0.0 ? -1.0 : 1.0;
         /* the chains */
         float chD = 1e3;
         for (int k = 0; k < 3; k++){
@@ -12998,19 +13006,95 @@ float wallH(vec2 q, out float occ){
         }
         float cw = max(0.010, 0.45*ghPx);
         float chain = (1.0 - smoothstep(cw, cw + ghPx, chD))*step(0.0, bp.y);
-        /* the bowl: wire ribs over the moss lining, a rolled rim */
+        /* the bowl (both judges: "pale, flat, unlit"): a shaded HEMISPHERE --
+           lit on the lantern side, a core shadow, darker again underneath;
+           its wire rim one lit edge with the moss's dark lip under it, and
+           the wire's ribs following its curve, darker than the bowl */
         vec2  e = bp/vec2(BR, 0.36);
         float bowlD = (length(e) - 1.0)*0.36;
         float bowl = clamp(0.5 - bowlD/ghPx, 0.0, 1.0)*step(bp.y, 0.0);
-        float wire = 1.0 - smoothstep(0.010, 0.010 + ghPx, abs(fract(bp.x/(BR*0.30) + 0.5) - 0.5)*BR*0.30);
-        float rim  = (1.0 - smoothstep(0.030, 0.030 + ghPx, abs(bp.y + 0.020)))*step(abs(bp.x), BR);
-        /* the fern mounded in it, its fronds' tips ragged */
-        float rg = 0.10*sin(bp.x*23.0 + bh*9.0) + 0.07*sin(bp.x*41.0 + bh*3.0);
-        float mnD = (length(vec2(bp.x/(BR*1.12), max(bp.y, 0.0)/(0.24 + 0.06*bh))) - 1.0 - rg*step(0.0, bp.y))*0.24;
-        float mound = clamp(0.5 - mnD/ghPx, 0.0, 1.0)*step(-0.03, bp.y);
-        /* the ivy, five strands from the rim, each its own length, a leaf
-           every hand down it by turns */
-        float ivy = 0.0, ivyT = 0.0, ivyL = 0.0;
+        vec3  bn = vec3(e.x, e.y, sqrt(max(1.0 - dot(e, e), 0.0)));
+        float bDif = clamp(dot(bn, vec3(lsg*0.80, -0.30, 0.52)), 0.0, 1.0);
+        float bUnd = smoothstep(-0.45, -0.95, e.y);
+        float bSh = bDif*bDif*(1.0 - 0.55*bUnd);              // a core shadow, then darker under
+        float ry = sqrt(max(1.0 - e.y*e.y, 1e-3));
+        float ru = clamp(e.x/ry, -1.0, 1.0);
+        float rbD = abs(fract(ru*2.2 + 0.5) - 0.5)/2.2*BR*ry*sqrt(max(1.0 - ru*ru, 0.04));
+        float rbW = max(0.008, 0.40*ghPx);
+        float rimW = max(0.018, 0.8*ghPx);
+        float rib = (1.0 - smoothstep(rbW, rbW + ghPx, rbD))*step(bp.y, -rimW*2.0 - 0.04);
+        float rim  = (1.0 - smoothstep(0.0, ghPx, abs(bp.y + rimW) - rimW))*step(abs(bp.x), BR*0.99);
+        float lip  = step(bp.y, -rimW*2.0)*step(-rimW*2.0 - 0.035 - 0.012*sin(bp.x*23.0 + bh*5.0), bp.y)*bowl;
+        /* the fern (both judges: "hatched with diagonal stripes"; 74's
+           judge: its LOBED silhouette the better shape): a crown of three
+           rounded clusters, each separated from the one behind by a darker
+           green, and over it FRONDS arching out of the crown and falling
+           over the rim, breaking the outline -- each lit along its lantern
+           side and in shade along the other; no stripes */
+        float mound = 0.0, mnD = 1e3, fLit = 0.0;
+        vec3  fernC = vec3(0.0);
+        vec3  fL = vec3(lsg*0.62, -0.35, 0.70);
+        vec3  fDk = vec3(0.010, 0.026, 0.012);
+        for (int k = 0; k < 9; k++){
+          float fk = float(k);
+          float isF = step(4.5, fk);                            // 5-8 the fronds, over the crown
+          float hk = mmHash11(rk*5.17 + fk*2.33 + uSeed*0.7);
+          float cv, dk;
+          vec3  cA;
+          float cL;
+          if (isF > 0.5) {
+            /* a frond arching out of the crown and falling, lit along its
+               lantern side, in shade along the other */
+            float j  = fk - 5.0;
+            float a  = (j < 0.5 ? 0.22 : (j < 1.5 ? 2.92 : (j < 2.5 ? 0.80 : 2.34))) + 0.24*(hk - 0.5);
+            vec2  dr = vec2(cos(a), sin(a));
+            vec2  r  = bp - vec2(0.12*(hk - 0.5), 0.12);
+            float u  = dot(r, dr), wv = dot(r, vec2(-dr.y, dr.x));
+            float Lf = (0.80 + 0.22*hk)*BR + 0.08;
+            wv += (dr.x < 0.0 ? -1.0 : 1.0)*(0.30 + 0.30*abs(dr.x))*u*u/Lf;
+            float s  = clamp(u/Lf, 0.0, 1.0);
+            float hw = 0.135*(1.0 - s*s)*(0.35 + 0.65*s);
+            float inL = step(0.22, u)*step(u, Lf);
+            dk = (abs(wv) - hw)*inL + (1.0 - inL);
+            cv = clamp(0.5 - dk/ghPx, 0.0, 1.0)*step(-0.18, bp.y);
+            float s0 = dot(vec2(-dr.y, dr.x), vec2(lsg*0.62, -0.35)) < 0.0 ? -1.0 : 1.0;
+            float up = smoothstep(-0.2, 0.2, clamp(wv/max(hw, 1e-3), -1.0, 1.0)*s0);
+            cA = mix(fDk*1.2, vec3(0.048, 0.080, 0.031)*(0.85 + 0.30*hk), 0.18 + 0.82*up);
+            cL = 0.08 + 0.36*up*(1.0 - 0.25*s);
+          } else {
+            /* a rounded cluster of the crown: a back row of three, a front
+               of two, each turning from its lit side into shade */
+            float row = step(2.5, fk);
+            float xk = (row < 0.5 ? (fk - 1.0)*0.62 : (fk - 3.5)*0.80 + 0.10*(hk - 0.5))*BR;
+            vec2  ck = vec2(xk, row < 0.5 ? 0.13 + 0.07*hk : 0.05 + 0.04*hk);
+            vec2  rr = vec2((0.34 + 0.10*hk)*BR, (row < 0.5 ? 0.15 : 0.13) + 0.05*hk);
+            vec2  v = (bp - ck)/rr;
+            float lv = length(v);
+            dk = (lv - 1.0)*min(rr.x, rr.y);
+            cv = clamp(0.5 - dk/ghPx, 0.0, 1.0)*step(0.0, bp.y);
+            vec3  cn = vec3(v, sqrt(max(1.0 - lv*lv, 0.0)));
+            float dif = clamp(dot(cn, fL), 0.0, 1.0);
+            /* (crisp: a lit plane and a shade plane with a hard turn
+               between, never a soft dome -- 'pillows' have lost) */
+            float lp = smoothstep(0.30, 0.40, dif);
+            cA = mix(fDk*1.3, vec3(0.046, 0.078, 0.030)*(0.85 + 0.30*hk), 0.20 + 0.75*lp);
+            cL = 0.08 + 0.35*lp;
+          }
+          /* the darker green it lays on what is behind it, round its edge */
+          float cs = clamp(0.5 - (dk - 2.0*ghPx)/ghPx, 0.0, 1.0)*(1.0 - cv)*step(-0.18, bp.y);
+          fernC *= 1.0 - 0.55*cs*mound;
+          fLit  *= 1.0 - 0.45*cs*mound;
+          fernC = mix(fernC, cA, cv);
+          fLit = mix(fLit, cL, cv);
+          mound = max(mound, cv);
+          mnD = min(mnD, dk);
+        }
+        /* the ivy, five strands from under the lip, each its own length
+           (both judges: "zig-zag dashed lines"): a dark stem and small
+           leaves on it, each its own size and side, a few missing, two to
+           four pixels, lit on the lantern side */
+        float ivy = 0.0, ivyT = 0.0, ivyL = 0.0, ivyS = 0.0;
+        float t0 = rimW*2.0 + 0.035;
         for (int k = 0; k < 5; k++){
           float fk = float(k);
           float hk = mmHash11(rk*7.3 + fk*1.91 + uSeed);
@@ -13019,35 +13103,50 @@ float wallH(vec2 q, out float occ){
           float t = -bp.y;
           float sx = bp.x - sx0 - 0.05*sin(t*6.0 + fk*2.0 + bh*5.0);
           float on = step(0.0, t)*step(t, L)*step(0.35, fract(hk*7.7 + 0.2));
-          float stem = (1.0 - smoothstep(0.008, 0.008 + ghPx, abs(sx)))*on;
-          float sd = mod(floor(t/0.075), 2.0)*2.0 - 1.0;
-          vec2  lq = vec2(sx - sd*0.034, mod(t, 0.075) - 0.0375)/vec2(0.036, 0.024);
-          float lf = clamp(0.5 - (length(lq) - 1.0)*0.024/ghPx, 0.0, 1.0)*on;
-          float sk = max(stem, lf);
+          float sw = max(0.010, 0.50*ghPx);
+          float stem = (1.0 - smoothstep(sw, sw + ghPx, abs(sx)))*on;
+          float sp = 0.12;
+          float li = floor(t/sp + fk*0.37);
+          float lh = mmHash11(li*1.37 + rk*3.1 + fk*7.9);
+          float sd = lh < 0.5 ? -1.0 : 1.0;
+          float ls = 0.80 + 0.45*fract(lh*13.1);
+          vec2  lq = vec2(sx - sd*0.036*ls, mod(t + fk*0.37*sp, sp) - sp*(0.35 + 0.30*fract(lh*5.7)))/(vec2(0.048, 0.034)*ls);
+          float lf = clamp(0.5 - (length(lq) - 1.0)*0.034*ls/ghPx, 0.0, 1.0)*step(0.22, fract(lh*3.3))*on*step(t0, t);
+          float lt = smoothstep(-0.6, 0.6, lsg*lq.x - 0.5*lq.y);
+          float sk = max(stem*step(t0 - 0.02, t), lf);
           ivyT = mix(ivyT, clamp(t/max(L, 0.1), 0.0, 1.0), sk*(1.0 - ivy));
-          ivyL = max(ivyL, lf);
+          ivyL = mix(ivyL, lt, lf*(1.0 - ivy));
+          ivyS = max(ivyS, stem*(1.0 - lf));
           ivy = max(ivy, sk);
         }
-        ivy *= 1.0 - mound;
+        ivy *= (1.0 - mound)*(1.0 - bowl*step(t0 + 0.06, -bp.y));     // under the lip, then hanging below the bowl
         /* colours, front to back: the bowl, its rim, the fern, the ivy, the chains */
         vec3 ironB = vec3(0.030, 0.030, 0.028);
-        vec3 moss  = vec3(0.050, 0.052, 0.026)*(0.80 + 0.40*bh);
-        vec3 fern  = mix(vec3(0.022, 0.052, 0.022), vec3(0.034, 0.068, 0.026), bh)*(0.72 + 0.40*(0.5 + 0.5*sin((abs(bp.x)*0.8 - bp.y*1.3)*42.0 + bh*4.0)));   // its fronds in chevrons from the crown
-        vec3 ivyC  = mix(vec3(0.020, 0.046, 0.022), vec3(0.032, 0.062, 0.026), fract(bh*5.3));
-        float under = smoothstep(0.05, -0.28, bp.y);          // the bowl's lower half faces the lamps
-        r73C = mix(moss, ironB, max(wire*0.85, rim));
-        float lit = 0.12 + 0.50*under;
-        r73C = mix(r73C, fern, mound);
-        lit = mix(lit, 0.18 + 0.35*smoothstep(0.20, -0.02, bp.y), mound);
-        r73C = mix(r73C, ivyC*(1.0 - 0.30*(1.0 - ivyL)), ivy);
-        lit = mix(lit, 0.35 + 0.65*ivyT, ivy);
+        vec3 moss  = vec3(0.046, 0.046, 0.024)*(0.85 + 0.30*bh);
+        r73C = moss*(0.24 + 1.20*bSh)*(1.0 - 0.50*rib);
+        float lit = (0.05 + 0.85*bSh)*(1.0 - 0.50*rib);
+        r73C = mix(r73C, vec3(0.012, 0.018, 0.009), lip*0.90);
+        lit = mix(lit, 0.03, lip*0.90);
+        float rimL = 0.20 + 0.80*clamp(0.5 + 0.8*lsg*bp.x/BR, 0.0, 1.0);
+        r73C = mix(r73C, vec3(0.080, 0.070, 0.048)*(0.45 + 0.55*rimL), rim);
+        lit = mix(lit, 0.75*rimL, rim);
+        r73C = mix(r73C, fernC, mound);
+        lit = mix(lit, fLit, mound);
+        vec3 ivyD = vec3(0.016, 0.036, 0.018), ivyLt = vec3(0.042, 0.074, 0.030);
+        r73C = mix(r73C, mix(mix(ivyD, ivyLt, ivyL), vec3(0.014, 0.018, 0.010), ivyS), ivy);
+        lit = mix(lit, (0.35 + 0.65*ivyT)*(0.50 + 0.50*ivyL), ivy);
         r73Bk = clamp(max(max(bowl, mound), ivy), 0.0, 1.0);
         r73C = mix(ironB, r73C, r73Bk);
         lit *= r73Bk;
         r73Bk = max(r73Bk, chain);
         r73Rcv = r73C*vec3(1.00, 0.62, 0.30)*1.10*lit;
-        gInk = max(gInk, max(mmInkP(bowlD, ghPx, 1.0)*step(bp.y, 0.0)*(1.0 - mound)*(1.0 - ivy),
-                             mmInkP(mnD, ghPx, 1.0)*step(-0.03, bp.y))*0.75);
+        r73Ink = max(mmInkP(bowlD, ghPx, 1.0)*step(bp.y, 0.0)*(1.0 - mound)*(1.0 - ivy),
+                     mmInkP(mnD, ghPx, 1.0)*step(-0.02, bp.y))*0.75;
+        /* its shadow on the glass behind, up and away from the lanterns */
+        vec2  sp2 = bp - vec2(-lsg*0.10, 0.14);
+        float shD = min(max((length(sp2/vec2(BR, 0.36)) - 1.0)*0.36, sp2.y),
+                        (length((sp2 - vec2(0.0, 0.12))/vec2(BR*1.05, 0.24)) - 1.0)*0.24);
+        r75Sh = (1.0 - smoothstep(-0.04, 0.10, shD))*(1.0 - r73Bk);
       }
     }
     /* ...and along every wall, an IVY swagged from rib to rib under the
@@ -13058,26 +13157,39 @@ float wallH(vec2 q, out float occ){
       float sg = 0.34*(1.0 - (sxr/(ghBW*0.5))*(sxr/(ghBW*0.5)));
       float dy = q.y - (ghBy - 0.25 - sg);
       if (abs(dy) < 0.20 && ghTop*clear*r73On > 0.5 && r73Bk < 0.5) {
-        float stem = 1.0 - smoothstep(0.010, 0.010 + ghPx, abs(dy + 0.012*sin(ghU*9.0)));
-        float lx = mod(ghU, 0.095) - 0.0475;
-        float sd = mod(floor(ghU/0.095), 2.0)*2.0 - 1.0;
-        float lh = mmHash11(floor(ghU/0.095) + uSeed*2.3);
-        vec2  lq = vec2(lx, dy - sd*0.040)/vec2(0.044, 0.032)*(0.85 + 0.30*lh);
-        float lf = clamp(0.5 - (length(lq) - 1.0)*0.032/ghPx, 0.0, 1.0)*step(0.12, lh);
+        /* (repair 75: the swag drawn the leafy way of the trailing ivy -- a
+           dark stem, a leaf by turns and a smaller one by it, each lit on
+           its lower side, toward the lanterns -- at repair 73's value) */
+        float sw = max(0.010, 0.50*ghPx);
+        float stem = 1.0 - smoothstep(sw, sw + ghPx, abs(dy + 0.012*sin(ghU*9.0)));
+        float lx = mod(ghU, 0.11) - 0.055;
+        float lh = mmHash11(floor(ghU/0.11) + uSeed*2.3);
+        float sd = fract(lh*7.31) < 0.5 ? -1.0 : 1.0;
+        float ls = 0.80 + 0.40*fract(lh*13.1);
+        vec2  lq = vec2(lx - 0.020*(fract(lh*5.7) - 0.5), dy - sd*0.036*ls)/(vec2(0.050, 0.036)*ls);
+        vec2  lq2 = vec2(lx - 0.040, dy + sd*0.028)/vec2(0.032, 0.025);
+        float lf1 = clamp(0.5 - (length(lq) - 1.0)*0.036*ls/ghPx, 0.0, 1.0)*step(0.10, lh);
+        float lf2 = clamp(0.5 - (length(lq2) - 1.0)*0.025/ghPx, 0.0, 1.0)*step(0.45, lh)*(1.0 - lf1);
+        float lf = max(lf1, lf2);
+        float lt = lf1 > lf2 ? smoothstep(0.5, -0.6, lq.y) : 0.35;
         float iv = max(stem, lf);
-        vec3  ivC = mix(vec3(0.020, 0.046, 0.022), vec3(0.034, 0.064, 0.028), lh);
-        r73C = mix(r73C, ivC*(1.0 - 0.25*stem), iv);
-        r73Rcv = mix(r73Rcv, ivC*vec3(1.00, 0.62, 0.30)*1.10*(0.25 + 0.45*smoothstep(0.03, -0.05, dy)), iv);
+        vec3  ivC = mix(mix(vec3(0.018, 0.040, 0.020), vec3(0.040, 0.072, 0.030), lt), vec3(0.014, 0.018, 0.010), stem*(1.0 - lf));
+        r73C = mix(r73C, ivC, iv);
+        r73Rcv = mix(r73Rcv, ivC*vec3(1.00, 0.62, 0.30)*1.10*(0.25 + 0.45*smoothstep(0.03, -0.05, dy))*(0.60 + 0.55*lt), iv);
         r73Bk = max(r73Bk, iv);
       }
     }
+    /* (repair 75) the basket's shadow on the glass and the iron behind it */
+    ghGlass *= 1.0 - 0.55*r75Sh;
+    ghSheen *= 1.0 - 0.75*r75Sh;
     float ghPane = clear*ghTop*(1.0 - ghRib)*(1.0 - ghHeadIron)*(1.0 - ghScroll)*(1.0 - r73Bk);
     vec3 ghIron = vec3(0.030, 0.034, 0.034);
     float ghIronM = clamp(ghRib + ghHeadIron + ghScroll, 0.0, 1.0);
     gCol = mix(gCol, ghGlass, ghPane);
-    gCol = mix(gCol, ghIron*(1.0 + 0.9*(1.0 - smoothstep(0.0, 0.03, abs(ghRibD + 0.02)))*ghRib), ghIronM);
+    gCol = mix(gCol, ghIron*(1.0 - 0.45*r75Sh)*(1.0 + 0.9*(1.0 - smoothstep(0.0, 0.03, abs(ghRibD + 0.02)))*ghRib), ghIronM);
     gColAmt = max(gColAmt, max(ghPane*0.92, ghIronM));
-    h += ghRib*0.9 + ghHeadIron*0.7 + ghScroll*0.5;
+    h += (ghRib*0.9 + ghHeadIron*0.7 + ghScroll*0.5)*(1.0 - r73Bk);
+    r75Occ = r73Bk; r75Ink = r73Ink;
     gInk = max(gInk, clamp(ghArc + ghRing + ghFan*0.85 + ghRound*0.85 + ghFrQ*0.7, 0.0, 1.0)*ghHeadZ*0.9);
     gInk = max(gInk, (1.0 - smoothstep(0.6, 1.6, abs(ghRibD)/ghPx))*ghTop*clear*0.95);
     gInk = max(gInk, ghScroll*0.9);
@@ -13117,15 +13229,18 @@ float wallH(vec2 q, out float occ){
     float bhx = max(0.046, 0.55*bpx), bhy = max(0.040, 0.55*bpy);
     float bX = clamp(0.5 + (bhx - mx)/bpx, 0.0, 1.0);
     float bY = clamp(0.5 + (bhy - my)/bpy, 0.0, 1.0);
-    float barM = max(bX, bY) * clear * (1.0 - fanIn);
-    h += bX * 1.05 * clear * (1.0 - fanIn);
-    h += bY * 0.85 * clear * (1.0 - fanIn);
+    /* (repair 75: a hanging basket is IN the house, so the bars pass
+       behind it -- r75Occ is its cover, 0 everywhere else) */
+    float barM = max(bX, bY) * clear * (1.0 - fanIn) * (1.0 - r75Occ);
+    h += bX * 1.05 * clear * (1.0 - fanIn) * (1.0 - r75Occ);
+    h += bY * 0.85 * clear * (1.0 - fanIn) * (1.0 - r75Occ);
     gPen = max(gPen, max(1.0 - smoothstep(1.5, 3.0, (mx - bhx)/bpx),
                          1.0 - smoothstep(1.5, 3.0, (my - bhy)/bpy))
-                   * clear * (1.0 - fanIn) * step(0.01, uGable));   // iron under glass only
+                   * clear * (1.0 - fanIn) * step(0.01, uGable) * (1.0 - r75Occ));   // iron under glass only
     /* ...and the iron IS the ink: laid directly (gInk), at the bar's own
        coverage, so every bar is the same dark stroke */
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
+    gInk = max(gInk*(1.0 - r75Occ), r75Ink);   // (repair 75: only the basket's own ink over it)
     h += (1.0 - smoothstep(0.05, 0.16, abs(q.y - 0.90))) * 0.9 * clear;      // sill
 #if MM_R25W == 3
     /* (round 25: the condensation was a cloud of relief over every pane --
