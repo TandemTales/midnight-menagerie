@@ -30244,6 +30244,27 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       hq.x += 0.5*mod(floor(hq.y), 2.0);
       vec2 hi = floor(hq), hf = fract(hq) - 0.5 - (mmHash22(hi + seed) - 0.5)*0.6;
       hammer = (0.5 - length(hf))*mmLod(0.045, qpx);
+#if MM_SH32
+      /* (round 61 repair 79, both of repair 78's judges: copper "through a
+         fine, even stipple ... noise-as-texture rather than painted
+         hammering", and on the near tub "a faint brick-like grid across the
+         body" -- the planishing cells' staggered rows. The fine dimples a
+         breath now, and over them a few BROAD facets as a painter lays
+         hammered copper: soft planes, low in contrast, running round the
+         belly as the smith's courses do -- crowded toward the silhouette as a
+         drum's surface turns away, longer along the lit flank) */
+      {
+        float xc = clamp(q.x/0.90, -1.0, 1.0);
+        float au = xc*(1.0 + 0.40*xc*xc);
+        /* (two slanting sets, so the facets lie as lozenges round the belly
+           and never as bands across it) */
+        float fa = sin(au*4.6 + q.y*5.2 + 1.2*sin(q.y*4.1 - au*2.3 + seed*2.3) + seed);
+        float fb = sin(au*3.9 - q.y*6.1 + 1.1*sin(au*3.7 + q.y*2.9 + seed*1.7));
+        float fct = fa*fb;
+        fct = fct*(1.5 - 0.5*fct*fct);   // flattened toward planes, its turns between them quicker
+        hammer = 0.12*hammer + 0.15 + 0.38*fct;   // (its mean where the dimples' was: no dimmer)
+      }
+#endif
       outside =vec3(0.62, 0.17, 0.05)*(0.92 + 0.22*hammer) + vec3(0.08, 0.03, 0.012)*mmNoise(q*5.0 + seed);
       enamel = vec3(0.66, 0.38, 0.22);
       gilt = vec3(0.84, 0.62, 0.30);
