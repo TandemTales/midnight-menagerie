@@ -1195,3 +1195,17 @@ Both judges, every margin by 1 (small at 1x, clear at 3x). **Named by BOTH:** th
 Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green.
 
 Key: `PAIRED-r61-repair72-key.json`. Evidence: `D:/UILOOP/s21/ev72/`.
+
+## Repair 73: crypt moss; the attic's and greenhouse's tops. MERGED `d854963f`, 14-0 (2026-11-20)
+
+Branch `ui/r61-repair73` (`d5c4b117` crypt, `17eee3db` attic, `2aad1f82` greenhouse).
+
+- **Crypt follow-up of repair 72 (6-0):** the pale salt blots both of 72's judges named replaced by dark, hue-held green tufts seated on the foot, a lit top on the key side; the headstone's side face takes cool floor bounce (ossuary right stone 3.5 -> 6.2 against a front of 20.3). Crypt prop 5.4 -> 4.9 s. Judges: the old blots "pillowy pale washes", "smudges or stains"; the new tufts "read as growth even at 1x".
+- **Attic (4-0, by 2 each):** the roof's rafters, principals and purlins lit on one arris in amber where the lanterns reach, boarding kept dark pine (repair 68's kennels method); the gable's truss lit from below, a broad p28Pool from the lanterns (now in wall program 14), the oculus glass excluded. Observatory top band <8 26.0 -> 19.0%, archive 32.8 -> 26.9%. Dropped: herbs hung from the collar. Judges: the old roof "a soft brown haze", the gable "a blank dark triangle"; the new gable planking, star charts and shelf read.
+- **Greenhouse (4-0):** hanging baskets under every rib bracket (chains, moss-lined wire bowl, fern, trailing ivy) and an ivy swag rib to rib under the transom, lit only by the lanterns, drawn through the glass's own path; night glass kept dark; the vinery gated out (it has its own festoons). Top band <8 31.0 -> 29.7% (conservatory), 41.8 -> 39.4% (palm).
+
+**Named by BOTH:** the baskets' leaf tops are flat green mounds hatched with parallel diagonal stripes ("bands laid across a form") and the bowls evenly reeded, flat cut-outs beside the painted ferns below; the vines one-pixel dotted lime strands; the attic purlins soft glowing bands and the boards a run of even thin lines near ruled lines; the crypt sprigs thin lime outlines with no contact shadow or moss mass wrapping the corner. Named by one: palm's thin brass line across the very top.
+
+Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, attic-observatory 53/0, greenhouse 45/0, grounding, steam-deck green.
+
+Key: `PAIRED-r61-repair73-key.json`. Evidence: `D:/UILOOP/s21/ev73/`.
