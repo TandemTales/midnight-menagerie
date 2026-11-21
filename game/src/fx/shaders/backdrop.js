@@ -17298,6 +17298,70 @@ void main(){
     /* ...and past that the boards are gone and the floor is polished timber
        with the room's own length in its grain */
     pat += (mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5) * 0.10 * (1.0 - resP);
+#if MM_RUGK == 8
+    /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
+       ... the attic boards ... the grain is the same fine stipple
+       everywhere"). The attic's boards painted as WOOD, at the board's own
+       scale and none of it per pixel: a few boards a stop off the run (a
+       newer deal let in pale, an old one oiled dark); two or three long
+       fine grain lines along each board, wavering, low in contrast; one
+       board-length in two a knot -- a dark oval drawn out along the grain
+       in a paler ring, the grain parting round it; the joints a little
+       darker, each with the board's own arris lit beside it (the far end
+       of a board, and its edge toward the room's middle, where the lamps
+       are); and the boards worn paler up the walk feet take through the
+       room. Arithmetic on the board's own coordinates and hashes. The
+       attic's floor program only (MM_RUGK 8). */
+    {
+      float aU  = w.x/bw + wob;
+      float ub  = fract(aU);                              // across the board, 0 at its left joint
+      float bid = floor(aU);
+      float sid = floor((w.y + off)/bl);
+      float vy  = fract((w.y + off)/bl);                  // along it, 1 at its far end
+      float hA = mmHash11(bid*5.37 + sid*3.11 + uSeed*1.3);
+      float hB = mmHash11(bid*9.13 + sid*7.77 + 2.0);
+      float hC = mmHash11(bid*2.71 + sid*13.3 + 5.0);
+      float gpx = max(mpp.x, 1e-5);
+      float resG = (1.0 - smoothstep(0.007, 0.016, gpx))*resP;  // the grain while a board is a dozen pixels across
+      float resK = (1.0 - smoothstep(0.005, 0.009, max(gpx, mpp.y*0.40)))*resP;   // a knot while it is a few
+      /* one board in seven paler, one in seven darker */
+      float odd = (step(0.86, hA) - step(hA, 0.14))*0.12;
+      /* the knot, and the grain moved aside round it */
+      vec2 kq = vec2((ub - 0.28 - 0.44*hB)*bw, (vy - 0.15 - 0.70*hC)*bl);
+      float kr = length(kq/vec2(0.024, 0.075));
+      float hasK = step(0.50, mmHash11(bid*3.3 + sid*1.7 + 9.0));
+      float kaa = gpx/0.024*1.2;
+      float kCore = (1.0 - smoothstep(0.78 - kaa, 0.78 + kaa, kr))*hasK;
+      float kRing = smoothstep(0.80, 1.05, kr)*(1.0 - smoothstep(1.25, 1.90, kr))*hasK;
+      float gx = ub*bw - hasK*sign(kq.x)*0.024*exp(-kr*kr*0.16);
+      /* the grain: long fine lines along the board, each its own wander */
+      float g1 = abs(gx - bw*(0.18 + 0.14*hB) - 0.016*sin(w.y*2.1 + hA*6.3) - 0.006*sin(w.y*5.3 + hC*6.3));
+      float g2 = abs(gx - bw*(0.48 + 0.10*hC) - 0.018*sin(w.y*1.6 + hB*6.3) - 0.006*sin(w.y*4.7 + hA*9.0));
+      float g3 = abs(gx - bw*(0.78 - 0.10*hA) - 0.014*sin(w.y*2.6 + hC*4.0)) + step(hC, 0.35)*1e3;
+      /* each a soft streak a few millimetres wide (never under a pixel and
+         a half), running in and out along the board as figure does, so no
+         line is ruled the board's length */
+      float gw = max(0.0035, gpx*1.5);
+      float r1 = smoothstep(0.20, 0.80, 0.5 + 0.5*sin(w.y*(0.55 + 0.40*hC) + hB*9.0));
+      float r2 = smoothstep(0.15, 0.75, 0.5 + 0.5*sin(w.y*(0.45 + 0.35*hA) + hC*7.0));
+      float r3 = smoothstep(0.25, 0.85, 0.5 + 0.5*sin(w.y*(0.60 + 0.30*hB) + hA*5.0));
+      float gl = max(max((1.0 - smoothstep(0.0, gw, g1))*r1*0.85, (1.0 - smoothstep(0.0, gw, g2))*r2),
+                     (1.0 - smoothstep(0.0, gw, g3))*r3*0.75)*(1.0 - kCore);
+      /* the arrises: the far end of each board, and its long edge toward
+         the room's middle, lit just clear of the joint's dark */
+      float lipE = mmInkP((1.0 - vy)*bl - 0.034, max(mpp.y, 1e-5), 1.3);
+      float lipL = mmInkP((w.x > 0.0 ? ub : 1.0 - ub)*bw - 0.016, gpx, 1.0);
+      float jL = 1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx);
+      /* the walk worn pale, from the stair up the room, broken board by board */
+      float wkx = (w.x - 0.5*sin(w.y*0.21 + 0.6))/1.4;
+      float walk = exp(-wkx*wkx)*(0.55 + 0.45*hB);
+      pat += odd*resP + 0.07*walk*resP
+           - 0.24*gl*resG
+           - 0.40*kCore*resK + 0.06*kRing*resK
+           - 0.10*jL*resP
+           + 0.09*max(lipE, lipL)*resG;
+    }
+#endif
   } else if (uPattern < 1.5) {               // 1 checker tile
     vec2 t = floor(w/0.78);
     pat = mod(t.x + t.y, 2.0)*0.62;

@@ -1090,6 +1090,14 @@ export const REGIONS = {
        cloud laid to rest so each one is a board and not a haze */
     footBand: false,   // (round 61 repair 6: the floor drawn to the frame's foot -- Backdrop.applyPalette)
     propShadow: 1.4,   // (round 61 repair 6, survey 13: "firmer contact shadows" -- Backdrop.build)
+    /* (round 61 repair 80, survey 27, both judges: "the attic boards ...
+       the grain is the same fine stipple everywhere". Measured: the boards'
+       own grit is already calm (nearFloor.calm/clean leave 4% of it); the
+       stipple on them was the post grade's canvas tooth at the house's
+       0.097, doubled in the darks -- with it off the boards' high-pass fell
+       3.44 -> 1.66. At 0.040, the hedge's and lampworks' figure, the boards
+       carry their painted wood instead -- FLOOR_FRAG's MM_RUGK 8 board) */
+    tooth: 0.040,
     /* (round 61 repair 25: sides 1.0 -> 2.2, as repair 24 did the kennels' --
        the pool reached the middle third only and the frame's lower right
        corner fell to 10 of 255) */
