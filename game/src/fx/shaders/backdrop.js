@@ -16279,7 +16279,15 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
     /* dressed stone, a step over the flags, laid in lengths */
     vec2 kq2 = hQ.x > hQ.y ? vec2(Q.y, 1.0) : vec2(Q.x, 3.0);
     float kj = 1.0 - smoothstep(0.006, 0.006 + aa*1.3, abs(fract(kq2.x/0.62 + 0.5) - 0.5)*0.62);
-    float kId = mmHash11(floor(kq2.x/0.62 + 0.5)*3.7 + kq2.y + i*5.1);
+    /* (round 61 repair 80, survey 27 judge 2: "the left kerb still has a
+       floor joint crossing it". It was the KERB's own joint: the end kerbs
+       across the grave's head and foot were laid in 0.62 m lengths too, and
+       their joints run to the vanishing point exactly as the floor's long
+       joints do, so one reads as a floor joint carried over the kerb. An end
+       kerb is one stone the grave's width; only the side kerbs are laid in
+       lengths) */
+    kj *= step(kq2.y, 2.0);
+    float kId = mmHash11(floor(kq2.x/0.62 + 0.5)*step(kq2.y, 2.0)*3.7 + kq2.y + i*5.1);   // (repair 80: an end kerb one stone)
     vec3 ks = vec3(Lst)*vec3(1.04, 1.00, 0.92)*(1.10 + 0.30*kId)*(0.88 + 0.22*mmNoise(Q*9.0));
     /* THE TOP: lit, its outer arris catching the light, the inner one going
        over into the cut inked, the joints in ink, lichen in the damp */
@@ -16571,6 +16579,9 @@ void main(){
   /* (round 25: the flags' joints, for the moss in them; the ballroom's
      filtered checker) */
   float r25Joint = 0.0, r25Chk = 0.0;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  float r80Hue = 0.0, r80Damp = 0.0;   // (round 61 repair 80: each flag warm or cool, and the damp in a few joints)
+#endif
 #if MM_FLAGK == 4
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
 #endif
@@ -17298,6 +17309,70 @@ void main(){
     /* ...and past that the boards are gone and the floor is polished timber
        with the room's own length in its grain */
     pat += (mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5) * 0.10 * (1.0 - resP);
+#if MM_RUGK == 8
+    /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
+       ... the attic boards ... the grain is the same fine stipple
+       everywhere"). The attic's boards painted as WOOD, at the board's own
+       scale and none of it per pixel: a few boards a stop off the run (a
+       newer deal let in pale, an old one oiled dark); two or three long
+       fine grain lines along each board, wavering, low in contrast; one
+       board-length in two a knot -- a dark oval drawn out along the grain
+       in a paler ring, the grain parting round it; the joints a little
+       darker, each with the board's own arris lit beside it (the far end
+       of a board, and its edge toward the room's middle, where the lamps
+       are); and the boards worn paler up the walk feet take through the
+       room. Arithmetic on the board's own coordinates and hashes. The
+       attic's floor program only (MM_RUGK 8). */
+    {
+      float aU  = w.x/bw + wob;
+      float ub  = fract(aU);                              // across the board, 0 at its left joint
+      float bid = floor(aU);
+      float sid = floor((w.y + off)/bl);
+      float vy  = fract((w.y + off)/bl);                  // along it, 1 at its far end
+      float hA = mmHash11(bid*5.37 + sid*3.11 + uSeed*1.3);
+      float hB = mmHash11(bid*9.13 + sid*7.77 + 2.0);
+      float hC = mmHash11(bid*2.71 + sid*13.3 + 5.0);
+      float gpx = max(mpp.x, 1e-5);
+      float resG = (1.0 - smoothstep(0.007, 0.016, gpx))*resP;  // the grain while a board is a dozen pixels across
+      float resK = (1.0 - smoothstep(0.005, 0.009, max(gpx, mpp.y*0.40)))*resP;   // a knot while it is a few
+      /* one board in seven paler, one in seven darker */
+      float odd = (step(0.86, hA) - step(hA, 0.14))*0.12;
+      /* the knot, and the grain moved aside round it */
+      vec2 kq = vec2((ub - 0.28 - 0.44*hB)*bw, (vy - 0.15 - 0.70*hC)*bl);
+      float kr = length(kq/vec2(0.024, 0.075));
+      float hasK = step(0.50, mmHash11(bid*3.3 + sid*1.7 + 9.0));
+      float kaa = gpx/0.024*1.2;
+      float kCore = (1.0 - smoothstep(0.78 - kaa, 0.78 + kaa, kr))*hasK;
+      float kRing = smoothstep(0.80, 1.05, kr)*(1.0 - smoothstep(1.25, 1.90, kr))*hasK;
+      float gx = ub*bw - hasK*sign(kq.x)*0.024*exp(-kr*kr*0.16);
+      /* the grain: long fine lines along the board, each its own wander */
+      float g1 = abs(gx - bw*(0.18 + 0.14*hB) - 0.016*sin(w.y*2.1 + hA*6.3) - 0.006*sin(w.y*5.3 + hC*6.3));
+      float g2 = abs(gx - bw*(0.48 + 0.10*hC) - 0.018*sin(w.y*1.6 + hB*6.3) - 0.006*sin(w.y*4.7 + hA*9.0));
+      float g3 = abs(gx - bw*(0.78 - 0.10*hA) - 0.014*sin(w.y*2.6 + hC*4.0)) + step(hC, 0.35)*1e3;
+      /* each a soft streak a few millimetres wide (never under a pixel and
+         a half), running in and out along the board as figure does, so no
+         line is ruled the board's length */
+      float gw = max(0.0035, gpx*1.5);
+      float r1 = smoothstep(0.20, 0.80, 0.5 + 0.5*sin(w.y*(0.55 + 0.40*hC) + hB*9.0));
+      float r2 = smoothstep(0.15, 0.75, 0.5 + 0.5*sin(w.y*(0.45 + 0.35*hA) + hC*7.0));
+      float r3 = smoothstep(0.25, 0.85, 0.5 + 0.5*sin(w.y*(0.60 + 0.30*hB) + hA*5.0));
+      float gl = max(max((1.0 - smoothstep(0.0, gw, g1))*r1*0.85, (1.0 - smoothstep(0.0, gw, g2))*r2),
+                     (1.0 - smoothstep(0.0, gw, g3))*r3*0.75)*(1.0 - kCore);
+      /* the arrises: the far end of each board, and its long edge toward
+         the room's middle, lit just clear of the joint's dark */
+      float lipE = mmInkP((1.0 - vy)*bl - 0.034, max(mpp.y, 1e-5), 1.3);
+      float lipL = mmInkP((w.x > 0.0 ? ub : 1.0 - ub)*bw - 0.016, gpx, 1.0);
+      float jL = 1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx);
+      /* the walk worn pale, from the stair up the room, broken board by board */
+      float wkx = (w.x - 0.5*sin(w.y*0.21 + 0.6))/1.4;
+      float walk = exp(-wkx*wkx)*(0.55 + 0.45*hB);
+      pat += odd*resP + 0.07*walk*resP
+           - 0.24*gl*resG
+           - 0.40*kCore*resK + 0.06*kRing*resK
+           - 0.10*jL*resP
+           + 0.09*max(lipE, lipL)*resG;
+    }
+#endif
   } else if (uPattern < 1.5) {               // 1 checker tile
     vec2 t = floor(w/0.78);
     pat = mod(t.x + t.y, 2.0)*0.62;
@@ -17368,6 +17443,41 @@ void main(){
 #if MM_FLAGK == 2 || MM_FLAGK == 3
       gGrvLift = 0.40*(0.5 - slab) + jl*0.90 - 0.12*arF*(1.0 - jl) + 0.10*arN;   // (repair 79)
       gGrvCv = 0.55;
+      /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
+         (the crypt floor ...) painted as material: today the grain is the
+         same fine stipple everywhere"). Each flag painted as STONE at the
+         flag's own scale, nothing per pixel: two broad soft mottles in it,
+         one paler and one darker (a stone's own beds); its edge worn to a
+         lit chamfer on the near side of the joint beyond it, broad and
+         soft, not a hairline; one flag in six cracked across, the crack a
+         fine dark line with its lit lip; and damp gone into a few of the
+         joints, darkening the stone along them (greened below, r80Damp).
+         Each flag a little warm or a little cool (r80Hue). Given back to
+         grvFloor's plain stone with the rest (gGrvLift), so none of it
+         reaches the slab or the kerbs. The crypt's floor programs only. */
+      {
+        vec2 lp = g*cell;
+        float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+        float resF = 1.0 - smoothstep(0.05, 0.12, mp);
+        vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
+        vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
+        float mot = 0.16*exp(-dot(e1, e1)) - 0.15*exp(-dot(e2, e2));
+        float chF = (1.0 - smoothstep(0.016, 0.070, dy))*step(0.5, g.y)*smoothstep(0.012, 0.040, dx);
+        float chS = (1.0 - smoothstep(0.012, 0.050, dx))*step(0.5, g.x)*smoothstep(0.010, 0.030, dy);
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cd = dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0);
+        float cLen = 1.0 - smoothstep(0.18, 0.34 + 0.10*h3, abs(ca + 0.06*(h1 - 0.5)));
+        float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.004, 0.010, mp))*smoothstep(0.02, 0.06, min(dx, dy));
+        float crk = (1.0 - smoothstep(0.0025, 0.0025 + jA, abs(cd)))*hasC;
+        float cLip = (1.0 - smoothstep(0.0, jA*1.2, abs(cd - 0.0060 - jA*0.6)))*hasC*(1.0 - crk);
+        r80Damp = (1.0 - smoothstep(0.0, 0.10, min(dx, dy)))*step(0.70, h2)*(0.55 + 0.45*h3);
+        r80Hue = (h1 - 0.5)*resF;
+        float r80 = mot*resF + (0.13*chF + 0.07*chS)*(1.0 - jl)*resF - 0.40*crk + 0.12*cLip - 0.14*r80Damp;
+        pat += r80;
+        gGrvLift -= r80;
+      }
 #endif
 #if MM_FLAGK == 4
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
@@ -18384,6 +18494,13 @@ void main(){
            : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  /* (repair 80: the flag's own warm or cool -- a stone, not a fill -- and
+     the damp in its joints a dark moss-green; grvFloor lays its slab and
+     kerbs over this with their own colour) */
+  alb *= mix(vec3(1.0), r80Hue > 0.0 ? vec3(1.07, 1.00, 0.89) : vec3(0.92, 0.98, 1.08), abs(r80Hue)*1.5);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.80, 1.04, 0.70), 0.50*r80Damp);
+#endif
 #if MM_RUGK == 6
   /* ---- ROUND 41 (AMETHYST): THE STRAW LIES WHERE THE DOGS LEAVE IT ---------
      Both survey-7 judges on the kennel range: "the straw is yellow
@@ -27345,9 +27462,49 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     stud = min(stud, length(vec2(ax - L*0.42, vy)) - 0.0105 + step(0.44, q.y)*1e3);
     float onSt = w2In(stud, qpx)*onFront;
     colF = mix(colF, brass*(0.55 + 0.70*smoothstep(-0.006, 0.006, -(q.y - 0.0)*0.0 + kx*(q.x - floor(q.x/0.085 + 0.5)*0.085))), onSt);
+    /* (round 61 repair 80: each head a stop down, and one lit point on it
+       toward the lamp -- a domed stud catches the light as a point) */
+    {
+      vec2 sc1 = vec2((floor(q.x/0.085) + 0.5)*0.085, abs(q.y - 0.09) < abs(q.y - 0.33) ? 0.09 : 0.33);
+      vec2 sc2 = vec2(sign(q.x)*L*0.42, (floor(q.y/0.085) + 0.5)*0.085);
+      vec2 lo = vec2(kx*0.0045, 0.0045);
+      float dpt = min(length(q - sc1 - lo), length(q - sc2 - lo) + step(0.44, q.y)*1e3);
+      float spt = clamp(1.3 - dpt/max(qpx, 1e-5), 0.0, 1.0)*onSt;
+      colF = mix(colF, brass*0.38, onSt*(1.0 - spt));
+      colF = mix(colF, brass*1.75, spt);
+    }
     inkF = max(inkF, mmInkP(stud, qpx, 0.8)*onFront*0.55*mmLod(0.02, qpx));
     /* the crown of the lid, rubbed bright where it is lifted */
     colF *= 1.0 + 0.30*onL*smoothstep(0.55, 0.61, q.y)*(1.0 - bat);
+  }
+  /* ROUND 61 REPAIR 80 (survey 27, both judges: "painted detail on the
+     near props, which still read as flat-textured boxes (the attic trunks
+     ...)"). The trunk at its own scale: the valance, the corner caps and
+     the bottom caps as METAL -- a lit top edge and a darker underside --
+     the valance throwing a shade on the body under it and the hasp its
+     shadow on the canvas away from the lamp; and the canvas scuffed in a
+     few long, dull marks where it has been dragged and stacked. */
+  {
+    float onCan2 = onFront*(1.0 - bat)*(1.0 - strap);
+    float mTop = max(w2Band(q.y, 0.468, 0.480, qpx)*val, cap*max(w2Band(q.y, 0.467, 0.480, qpx), w2Band(q.y, 0.063, 0.075, qpx)));
+    float mBot = max(w2Band(q.y, 0.440, 0.452, qpx)*val, cap*max(w2Band(q.y, 0.400, 0.413, qpx), w2Band(q.y, 0.0, 0.013, qpx)));
+    colF *= (1.0 + 0.95*mTop)*(1.0 - 0.60*mBot);
+    float shV = smoothstep(0.385, 0.440, q.y)*step(q.y, 0.440)*onB*(1.0 - clamp(cap, 0.0, 1.0));
+    float shH = w2In(mmBox(q - vec2(-0.012*kx, 0.406), vec2(0.045, 0.075), 0.012), qpx)*(1.0 - w2In(min(hasp, plate), qpx))*onB;
+    colF *= (1.0 - 0.35*shV)*(1.0 - 0.50*shH);
+    float scf = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float h1 = mmHash11(seed*3.7 + fi*7.1), h2 = mmHash11(seed*5.3 + fi*3.9), h3 = mmHash11(seed*1.9 + fi*11.3);
+      vec2 sa = vec2((h1 - 0.5)*1.5*L, 0.15 + 0.22*h2);
+      vec2 sdr = normalize(vec2(1.0, (h3 - 0.5)*0.5));
+      float sl = 0.12 + 0.20*h3;
+      vec2 pa = q - sa;
+      float st = clamp(dot(pa, sdr)/sl, 0.0, 1.0);
+      float tp = sin(3.14159*st);
+      scf = max(scf, (1.0 - smoothstep(0.0, 0.013*tp + qpx*0.5, length(pa - sdr*sl*st)))*tp);
+    }
+    colF = mix(colF, mix(vec3(0.30, 0.27, 0.22), canvas, 0.35), 0.40*scf*onCan2);
   }
   colF *= (0.86 + 0.24*smoothstep(-L, L, q.x*kx))*1.15;
   col = mix(col, colF*E, max(onFront, w2In(max(hnd, L - ax), qpx)));
@@ -27369,6 +27526,11 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     sm = mix(sm, brass*0.85, ccap);
     float welt = (1.0 - smoothstep(0.0, 0.012 + qpx, abs(smallF + 0.014)))*onSF;
     sm *= 1.0 - 0.45*welt;
+    /* (round 61 repair 80: its lid's seam, a dark line with the lid's lit
+       lip over it, and its front's foot in its own shade) */
+    float seamC = w2Band(q.y, 0.796, 0.804, qpx)*onSF;
+    float lipC  = w2Band(q.y, 0.804, 0.813, qpx)*onSF;
+    sm *= (1.0 - 0.50*seamC)*(1.0 + 0.40*lipC)*(1.0 - 0.30*(1.0 - smoothstep(0.61, 0.67, q.y))*onSF);
   }
   sm *= mix(step(L*0.12 + L2, q.x*sd)*(kx*sd > 0.0 ? 0.78 : 0.55) + (1.0 - step(L*0.12 + L2, q.x*sd))*1.25, 1.0, onSF);
   col = mix(col, sm*E, onSA);
@@ -27506,7 +27668,12 @@ vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out floa
      metre a sheet's width held two, and read as a box with a crease) */
   float NF = 20.0 + 10.0*t;
   float ph = m.x*NF + 0.9*sin(m.y*2.4 + seed*3.0) + seed*5.0;
-  float crest = 0.5 + 0.5*cos(ph);
+  /* (round 61 repair 80, survey 27: "painted detail on the near props" --
+     the folds each their own width, not an even ribbing, and each turned
+     to the lamp: its lit flank toward it, its hollow shadowed) */
+  ph += 1.3*sin(m.x*NF*0.31 + seed*2.3);
+  float crest = clamp(0.5 + 0.5*cos(ph) + 0.22*kx*sin(ph), 0.0, 1.0);
+  crest = crest*crest*(3.0 - 2.0*crest);
   /* (round 35 graft, J2 on the library's sheet: "folds, a draped hem and a
      darker tone" -- the folds run the whole fall of the cloth, half-weight
      where it lies over the top and full toward the hem; and the linen a
