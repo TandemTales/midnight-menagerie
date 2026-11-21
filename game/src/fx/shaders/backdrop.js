@@ -38784,6 +38784,23 @@ void main(){
     col += albedo*(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.50)*(bnc82*1.10)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 83: THE MAZE'S NEAR LAWN LIT TO THE GROUND. The urns'
+     pedestals (81), the stone seat (83) and the clipped topiary (30) stood
+     with their lower fronts black -- the near pedestal's foot and the near
+     cone's skirt under luma 8. The turf and the walk under them give the
+     moon and the lamps back, strongest at the foot and gone by a hand-span
+     up, IN THE THING'S OWN COLOUR (the bounce's value, not its hue: the
+     stone stays stone grey, the yew green): a darker but coloured plane with
+     its mouldings and sprays; the urn's bowl, the seat's slab and the cone's
+     shoulder stay the lit planes, the far side darker. A pale paint takes
+     no more of it than a mid one. MM_SH30 is the maze's alone. */
+  if (vShape > 29.5 && (vShape < 30.5 || (vShape > 80.5 && vShape < 81.5) || (vShape > 82.5 && vShape < 83.5))) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 30.5 ? 0.50 : (vShape < 81.5 ? 0.42 : 0.30), sp.y);
+    float flr83 = mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*flr83*vec3(1.00, 0.94, 0.86)*bnc83*1.40*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
