@@ -30398,21 +30398,46 @@ float r72Chip(vec2 p, vec2 c, float r, float seed){
 float r73Tuft(vec2 p, vec2 c, vec2 r, float seed){
   vec2 v = (p - c)/r;
   float bl = abs(sin(v.x*6.5 + seed*5.0));
-  return (length(vec2(v.x, max(v.y, 0.0)*(1.0 + 0.70*bl))) - 1.0)*min(r.x, r.y);
+  /* (repair 74) a few blades breaking out of its top, narrow and sharp */
+  float spk = pow(abs(sin(v.x*7.0 + seed*3.0)), 8.0);
+  return (length(vec2(v.x, max(v.y, 0.0)*(1.0 + 0.55*bl)/(1.0 + 0.38*spk))) - 1.0)*min(r.x, r.y);
 }
-/* ...two of them laid on c0: dark, the green held, darker than the stone
-   in whose foot shadow they sit, each with a lit top two pixels deep on the
-   key's side (kq); sh scales them to the stone's own lit value */
+/* ...two of them laid on c0 (repair 74, both of 73's judges: "thin lime
+   outlines", "no contact shadow or moss mass"): each a MASS -- a dark
+   green body, darker than the stone in whose foot shadow it sits, its upper
+   part lit on the key's side (kq) as a form turning to the light, not a
+   rim; the green held and not lime; and a soft contact shadow round it and
+   along the foot where the stone meets what it stands on. sh scales them
+   to the stone's own lit value. b is the tuft at the corner the lens sees
+   round, carried on by r74MossSide */
 vec3 r73Moss(vec3 c0, vec2 p, vec2 a, vec2 b, vec2 r, float seed, float px, float kq, float sh){
+  vec2  rb = r*vec2(0.85, 0.90);
   float d1 = r73Tuft(p, a, r, seed);
-  float d2 = r73Tuft(p, b, r*vec2(0.72, 0.80), seed + 1.7);
+  float d2 = r73Tuft(p, b, rb, seed + 1.7);
   float d = min(d1, d2);
   vec2  cc = d1 < d2 ? a : b;
+  vec2  rr = d1 < d2 ? r : rb;
+  float cst = (1.0 - smoothstep(0.0, 1.6*rr.y, d))*(1.0 - smoothstep(cc.y, cc.y + 1.3*rr.y, p.y))
+            + 0.6*(1.0 - smoothstep(a.y - 0.012, a.y + 0.035, p.y));
+  c0 *= 1.0 - 0.30*clamp(cst, 0.0, 1.0);
   float on = clamp(0.5 - d/max(px, 1e-5), 0.0, 1.0);
-  float rim = on*clamp((d + 2.0*px)/max(px, 1e-5), 0.0, 1.0)*step(cc.y + 0.25*r.y, p.y)
-            * (0.45 + 0.55*smoothstep(-0.35, 0.45, kq*(p.x - cc.x)/r.x));
-  vec3 m = vec3(0.075, 0.125, 0.040)*sh*(0.75 + 0.45*clamp((p.y - cc.y)/r.y, 0.0, 1.0));
-  m = mix(m, vec3(0.46, 0.64, 0.20)*(0.55 + 0.45*sh), rim);
+  float vy = clamp((p.y - cc.y)/rr.y, 0.0, 1.4);
+  float sd = smoothstep(-0.7, 0.7, kq*(p.x - cc.x)/rr.x);
+  float lt = smoothstep(-0.10, 0.75, vy)*(0.30 + 0.70*sd);
+  vec3 m = mix(vec3(0.070, 0.100, 0.038)*sh, vec3(0.340, 0.400, 0.170)*(0.45 + 0.55*sh), lt);
+  return mix(c0, m, on);
+}
+/* (repair 74) the moss carried round the corner onto the face the lens sees
+   at the side: u from the corner (0) into that face, y0 its foot; a low
+   band of the same dark green, highest at the corner, dying away within w,
+   its top ragged into blades; sh the side's own light */
+vec3 r74MossSide(vec3 c0, float u, float y, float y0, float w, float h, float seed, float px, float sh){
+  float k  = 1.0 - smoothstep(0.0, w, u);
+  float hg = h*k*(0.70 + 0.30*pow(abs(sin(u*140.0 + seed*4.0)), 3.0));
+  float d  = y - (y0 + hg);
+  c0 *= 1.0 - 0.35*(1.0 - smoothstep(y0 - 0.010, y0 + 0.030, y));      // its contact shadow
+  float on = clamp(0.5 - d/max(px, 1e-5), 0.0, 1.0)*step(0.0, u)*step(0.002, hg);
+  vec3 m = mix(vec3(0.050, 0.072, 0.028), vec3(0.220, 0.260, 0.100), smoothstep(0.3, 1.0, (y - y0)/max(hg, 1e-4)))*sh;
   return mix(c0, m, on);
 }
 #endif
@@ -32327,8 +32352,11 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
     pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
     /* (repair 73) moss at the foot, in tufts, darker than the stone */
     float hb = mmHash11(seed*3.9);
-    pC = mix(pC, r73Moss(pC, q, vec2((hb - 0.5)*0.6*HW - 0.45*HW, 0.012), vec2((hb - 0.5)*0.6*HW + 0.40*HW, 0.012),
+    /* (repair 74: the second at the corner the lens sees round, carried
+       on round it along the end's foot) */
+    pC = mix(pC, r73Moss(pC, q, vec2(-r72Cs*((0.5 - hb)*0.5*HW + 0.35*HW), 0.012), vec2(r72Cs*(HW - r72EW*step(0.04, r72EW) - 0.070), 0.012),
                          vec2(0.095, 0.070), seed, px, kq, mmLum(stn)*3.0), 1.0 - r72OnE);
+    pC = mix(pC, r74MossSide(pC, r72X, q.y, 0.0, max(r72EW*0.7, 0.03), 0.060, seed, px, mmLum(stn)*3.0*r72Lit*1.2), r72OnE);
   }
 #endif
   wfLay(col, ink, plinth, pC, px, 0.95);
@@ -32614,14 +32642,17 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       r72Ins = max(r72Ins, mmInkP(chp, px, 0.9)*0.70*step(chp, 0.012));
       /* (repair 73) moss at the foot, in tufts seated in its shadow */
       float hb = mmHash11(seed*1.7);
-      face = mix(face, r73Moss(face, f, vec2((hb - 0.5)*0.5*SW - 0.40*SW, -SH*0.5 + 0.012), vec2((hb - 0.5)*0.5*SW + 0.38*SW, -SH*0.5 + 0.012),
-                               vec2(0.070, 0.070), seed, px, kq, shade), 1.0 - onSd);
+      /* (repair 74: the second tuft at the corner the lens sees round, and
+         carried on round it onto the side face below) */
+      face = mix(face, r73Moss(face, f, vec2(-cs*((0.5 - hb)*0.4*SW + 0.30*SW), -SH*0.5 + 0.012), vec2(cs*(SW - sdW - 0.050), -SH*0.5 + 0.012),
+                               vec2(0.085, 0.080), seed, px, kq, shade), 1.0 - onSd);
       /* the side face; in shade it takes a little cool light back off the
          floor, most toward its foot (repair 73: "a hard near-black band
          with no reflected light"), kept a clear stop under the front */
       vec3 sC = stone*sLit*(1.0 - 0.25*su)*(0.92 + 0.12*gr);
       sC = mix(sC, vec3(0.13, 0.17, 0.10)*sLit, moss*0.70);
       sC = mix(sC, sC*vec3(1.10, 1.24, 1.48)*1.55, step(sLit, 0.6)*(0.45 + 0.55*smoothstep(0.30, -0.45, f.y)));
+      sC = r74MossSide(sC, f.x*cs - (SW - sdW), f.y, -SH*0.5, max(sdW*0.9, 0.02), 0.050, seed, px, shade*sLit*1.2);
       face = mix(face, sC, onSd);
       float tn = mmInkP(f.x*cs - (SW - sdW), px, 1.0)*onSd*step(abs(f.y), SH*0.5);
       face *= 1.0 + (sLit > 0.6 ? 0.40 : -0.22)*tn;   // (repair 73: -0.35 -> -0.22 in shade)
