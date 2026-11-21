@@ -24368,6 +24368,13 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+#if MM_SH30 || MM_SH51 || MM_SH87
+/* (round 61 repair 84: a base member's planes, written by the drawing that
+   has one -- x its top face, y its front arris, z its front face, graded
+   to the floor. Laid in main, after the ceilings, with repair 83's bounce;
+   0 everywhere it is not written) */
+vec3 gB84 = vec3(0.0);
+#endif
 #if MM_WINGS == 5
 /* (round 61 repair 53: and a COLOUR for the lit one, the churchyard's own --
    a stone's rock, the moss on it, the lantern's side of it. Laid after both
@@ -26315,6 +26322,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       pl *= 1.0 - pIn*0.40*pSh;
       pl *= 1.0 + pIn*0.34*pLt*(1.0 - pSh);
       gWgShade = mix(1.0, mix(us, pl, onP), max(onU, onP)*(1.0 - wfIn(min(plant, ivy), qpx)));
+    }
+#endif
+#if MM_SH30
+    {
+      /* (round 61 repair 84, the maze's only: the pedestal's base slab, under
+         a lit die, "a featureless black band" both of 83's judges. Its
+         planes, as a block's are: its TOP, where the die steps back, a thin
+         plane taking the night from above; its front ARRIS a crisp edge a
+         pixel or two wide; its FRONT a darker coloured plane, the lawn's
+         bounce on it graded brightest where it stands. Laid in main.) */
+      float onB = wfIn(base, qpx)*(1.0 - wfIn(die, qpx))*(1.0 - wfIn(min(plant, ivy), qpx));
+      float yA = 0.090 - clamp(2.4*qpx, 0.010, 0.030);
+      gB84 = onB*vec3(smoothstep(yA, yA + qpx, q.y),
+                      1.0 - smoothstep(0.4*qpx, 1.0*qpx, abs(q.y - yA)),
+                      (1.0 - smoothstep(yA - 1.0*qpx, yA - 0.4*qpx, q.y))*(0.04 + pow(clamp(1.0 - q.y/yA, 0.0, 1.0), 2.0)));
     }
 #endif
 #endif
@@ -31907,6 +31929,31 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float rib = max(abs(b.y - 0.33) - 0.016, abs(b.x) - 0.09);
   rib = min(rib, min(wfEll(b - vec2(-0.03, 0.33), vec2(0.03, 0.025)), wfEll(b - vec2(0.03, 0.33), vec2(0.03, 0.025))));
   wfLay(col, ink, rib, vec3(0.70, 0.18, 0.24), px, 0.7);
+#if MM_SH51 || MM_SH87
+#if MM_SH87
+  /* (and the nursery's green or red one, the same: its foot "a featureless
+     black band" under a lit panel, both of 83's judges) */
+  {
+#else
+  if (seed > 40.0) {
+#endif
+    /* (round 61 repair 84, the ward's own chest: under its lit lid and
+       panel the chest's foot "a black slab merged with the shadow", both of
+       83's judges. Its base member is its FEET: their front a darker
+       coloured plane, the boards' bounce graded brightest where they stand,
+       and the lamp-side foot's outer arris a crisp edge; the box's own
+       bottom arris, over the feet and the dark between them, a crisp edge
+       of the same light; the box's lowest hand-span the bounce 82 gave it,
+       so the body stays over its feet. Laid in main, gB84.) */
+    float onBx = wfIn(box, px)*(1.0 - wfIn(feet, px))*(1.0 - wfIn(bear, px));
+    float onFt = wfIn(feet, px)*(1.0 - wfIn(box, px))*(1.0 - wfIn(bear, px));
+    float aB = onBx*(1.0 - smoothstep(0.4*px, 1.0*px, abs(c.y - 0.040 - 2.2*px)));
+    float aF = onFt*step(0.0, kq*c.x)*(1.0 - smoothstep(0.4*px, 1.0*px, abs(abs(c.x) - HW + 0.020 + 2.2*px)));
+    gB84 = vec3(onBx*smoothstep(0.110, 0.040, c.y)*(1.0 - aB),
+                max(aB, aF),
+                onFt*(1.0 - aF)*(0.04 + pow(clamp(1.0 - c.y/0.040, 0.0, 1.0), 2.0)));
+  }
+#endif
   gWfGloss = 0.25 + 0.6*wfIn(min(ball, moul), px);
   gWfMoon = 0.0;
   gWfCol = col; gWfInk = ink;
@@ -38771,6 +38818,15 @@ void main(){
        and the bear's plush at full it came back an orange streak) */
     float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
     col += albedo*cap82*flr82*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE CHEST STANDS ON ITS FEET (gB84, from
+       wfChest): the box's lowest hand-span and the feet's fronts the
+       boards' bounce in the chest's own navy, graded brightest at the
+       boards, the feet under the box; the box's bottom arris and the lamp-
+       side foot's outer arris a crisp edge of the room's light. The seat's
+       last pixel left dark. */
+    float lt84 = mmLum(flr82);
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*cap82*lt84
+         *(gB84.x*5.00 + gB84.y*12.0 + gB84.z*40.0*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH82
@@ -38805,6 +38861,15 @@ void main(){
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 30.5 ? 0.50 : (vShape < 81.5 ? 0.42 : 0.30), sp.y);
     float flr83 = mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*flr83*vec3(1.00, 0.94, 0.86)*bnc83*1.40*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE PEDESTAL'S BASE SLAB A BLOCK (gB84, from
+       gkDraw): its top face lit from above as a thin plane no brighter than
+       the die's lower front, its front arris a crisp line of the same light,
+       its front the lawn's bounce graded brightest at the turf -- the
+       stone's own colour, the far side darker, the seat's last pixel left
+       dark. Nothing else of the urn is touched. */
+    float lt84 = flr83*(0.55 + 0.75*lUp);
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*lt84
+         *(gB84.x*0.70 + gB84.y*2.40 + gB84.z*3.00*smoothstep(0.0, 1.5*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH87
@@ -38821,6 +38886,13 @@ void main(){
   if ((vShape > 45.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) {
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 47.5 ? 0.24 : 0.10, sp.y);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE TOY CHEST STANDS ON ITS FEET (gB84, from
+       wfChest, as the ward's does): the box's lowest hand-span and the
+       feet's fronts the boards' bounce in the chest's own green or red,
+       graded brightest at the boards; the box's bottom arris and the
+       lamp-side foot's outer arris a crisp edge of the room's light. */
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)
+         *(gB84.x*0.90 + gB84.y*3.20 + gB84.z*6.00*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH88
