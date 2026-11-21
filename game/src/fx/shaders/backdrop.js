@@ -17333,18 +17333,27 @@ void main(){
       float hB = mmHash11(bid*9.13 + sid*7.77 + 2.0);
       float hC = mmHash11(bid*2.71 + sid*13.3 + 5.0);
       float gpx = max(mpp.x, 1e-5);
-      float resG = (1.0 - smoothstep(0.007, 0.016, gpx))*resP;  // the grain while a board is a dozen pixels across
-      float resK = (1.0 - smoothstep(0.005, 0.009, max(gpx, mpp.y*0.40)))*resP;   // a knot while it is a few
+      /* (repair 81, both of 80b's judges: the grain read only at 3x -- at
+         1x the boards were "a fine, even, noise-like mottle". The grain
+         now streaks a centimetre or two wide, so it holds while a board is
+         a dozen pixels across and reads THROUGH the canvas tooth; the knot
+         half as large again, and the end's lit arris only where a board's
+         end is pixels deep -- past that it drew the "short horizontal
+         bright dashes" under the moon window) */
+      float resG = (1.0 - smoothstep(0.009, 0.020, gpx))*resP;  // the grain while a board is a dozen pixels across
+      float resK = (1.0 - smoothstep(0.007, 0.013, max(gpx, mpp.y*0.40)))*resP;   // a knot while it is a few
+      float resE = (1.0 - smoothstep(0.004, 0.008, max(gpx, mpp.y*0.50)))*resP;   // the end's arris while it is pixels deep
+      float fM = smoothstep(0.006, 0.016, gpx)*resP;             // the middle distance: an end a STEP, not a dash
       /* one board in seven paler, one in seven darker */
       float odd = (step(0.86, hA) - step(hA, 0.14))*0.12;
       /* the knot, and the grain moved aside round it */
-      vec2 kq = vec2((ub - 0.28 - 0.44*hB)*bw, (vy - 0.15 - 0.70*hC)*bl);
-      float kr = length(kq/vec2(0.024, 0.075));
+      vec2 kq = vec2((ub - 0.30 - 0.40*hB)*bw, (vy - 0.15 - 0.70*hC)*bl);
+      float kr = length(kq/vec2(0.040, 0.120));
       float hasK = step(0.50, mmHash11(bid*3.3 + sid*1.7 + 9.0));
-      float kaa = gpx/0.024*1.2;
+      float kaa = gpx/0.040*1.2;
       float kCore = (1.0 - smoothstep(0.78 - kaa, 0.78 + kaa, kr))*hasK;
       float kRing = smoothstep(0.80, 1.05, kr)*(1.0 - smoothstep(1.25, 1.90, kr))*hasK;
-      float gx = ub*bw - hasK*sign(kq.x)*0.024*exp(-kr*kr*0.16);
+      float gx = ub*bw - hasK*sign(kq.x)*0.040*exp(-kr*kr*0.16);
       /* the grain: long fine lines along the board, each its own wander */
       float g1 = abs(gx - bw*(0.18 + 0.14*hB) - 0.016*sin(w.y*2.1 + hA*6.3) - 0.006*sin(w.y*5.3 + hC*6.3));
       float g2 = abs(gx - bw*(0.48 + 0.10*hC) - 0.018*sin(w.y*1.6 + hB*6.3) - 0.006*sin(w.y*4.7 + hA*9.0));
@@ -17358,19 +17367,33 @@ void main(){
       float r3 = smoothstep(0.25, 0.85, 0.5 + 0.5*sin(w.y*(0.60 + 0.30*hB) + hA*5.0));
       float gl = max(max((1.0 - smoothstep(0.0, gw, g1))*r1*0.85, (1.0 - smoothstep(0.0, gw, g2))*r2),
                      (1.0 - smoothstep(0.0, gw, g3))*r3*0.75)*(1.0 - kCore);
+      /* (repair 81) round each fine line its streak: the first and second
+         the board's darker figure, two and three centimetres wide, the third a
+         paler run of sapwood -- three to a board, each its own width,
+         darker and lighter, the board's own figure at 1x */
+      float s1 = (1.0 - smoothstep(0.0, max(0.014 + 0.010*hC, gpx*1.2), g1))*r1;
+      float s2 = (1.0 - smoothstep(0.0, max(0.020 + 0.012*hA, gpx*1.2), g2))*r2;
+      float s3 = (1.0 - smoothstep(0.0, max(0.014 + 0.008*hB, gpx*1.2), g3))*r3;
+      float fig = (-0.36*s1 - 0.26*s2 + 0.18*s3)*(1.0 - kCore);
       /* the arrises: the far end of each board, and its long edge toward
          the room's middle, lit just clear of the joint's dark */
-      float lipE = mmInkP((1.0 - vy)*bl - 0.034, max(mpp.y, 1e-5), 1.3);
+      float lipE = mmInkP((1.0 - vy)*bl - 0.034, max(mpp.y, 1e-5), 1.3)*resE;
       float lipL = mmInkP((w.x > 0.0 ? ub : 1.0 - ub)*bw - 0.016, gpx, 1.0);
       float jL = 1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx);
       /* the walk worn pale, from the stair up the room, broken board by board */
       float wkx = (w.x - 0.5*sin(w.y*0.21 + 0.6))/1.4;
       float walk = exp(-wkx*wkx)*(0.55 + 0.45*hB);
       pat += odd*resP + 0.07*walk*resP
-           - 0.24*gl*resG
-           - 0.40*kCore*resK + 0.06*kRing*resK
+           - 0.14*gl*resG + fig*resG
+           - 0.55*kCore*resK + 0.08*kRing*resK
            - 0.10*jL*resP
            + 0.09*max(lipE, lipL)*resG;
+      /* (repair 81) each board-length its own value, so a board's END is
+         a step to the next, staggered as the lengths are; and in the
+         middle distance two-thirds of the end joint's ruled dark given back to that
+         step -- at a few pixels deep the line was a dash */
+      pat += (hA - 0.5)*(0.20 + 0.08*fM)*resP
+           + 0.65*(1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy))*(0.35 + 0.25*uCrisp)*fM;
     }
 #endif
   } else if (uPattern < 1.5) {               // 1 checker tile
