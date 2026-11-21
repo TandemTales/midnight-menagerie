@@ -38801,6 +38801,22 @@ void main(){
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*flr83*vec3(1.00, 0.94, 0.86)*bnc83*1.40*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH87
+  /* ROUND 61 REPAIR 83: THE NURSERY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     toy chest and its bear (47), the dapple horses' rockers (46) and the
+     blocks and balls on the rug (87) stood with their lower fronts black --
+     the chest's foot, the bear's feet, the balls' undersides. The boards
+     give the lamps and the fire back, strongest at the foot and gone by
+     24 cm up (a block's or a ball's own few centimetres), IN THE THING'S
+     OWN COLOUR (the bounce's value, not its hue: the green chest stays
+     green, the bear's plush brown); the lid, the horse's back and the
+     blocks' tops stay the lit planes, the far side darker. A pale paint
+     takes no more than a mid one. MM_SH87 is the nursery's alone. */
+  if ((vShape > 45.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 47.5 ? 0.24 : 0.10, sp.y);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
