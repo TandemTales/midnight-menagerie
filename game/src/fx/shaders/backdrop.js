@@ -38760,11 +38760,17 @@ void main(){
      lamps reaching the boards there. */
   if (vShape > 45.5 && vShape < 47.5 && vSeed > 40.0) {
     float bnc82 = 1.0 - smoothstep(0.0, 0.40, sp.y);
-    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50;
+    vec3 flr82 = (uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.54);
+    /* (round 61 repair 83, both of 82's judges: the chest's night-blue
+       panel took a lavender haze at its lower left -- the boards' warm
+       red on a navy paint comes out violet. On the chest's blue paint the
+       bounce is its value only, a step down: a darker navy, the panel's
+       own. The bear, the gilt and the horse as 82 left them.) */
+    flr82 = mix(flr82, mmLum(flr82)*vec3(0.52, 0.44, 0.48), step(46.5, vShape)*smoothstep(1.15, 1.60, gWfCol.b/max(gWfCol.r, 1e-3)));
     /* (a pale paint takes no more of it than a mid one: on the gilt lines
        and the bear's plush at full it came back an orange streak) */
     float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
-    col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.54)*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    col += albedo*cap82*flr82*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH82
@@ -38782,6 +38788,56 @@ void main(){
   if (vShape > 81.5 && vShape < 82.5) {
     float bnc82 = 1.0 - smoothstep(0.0, 0.26, sp.y);
     col += albedo*(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.50)*(bnc82*1.10)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 83: THE MAZE'S NEAR LAWN LIT TO THE GROUND. The urns'
+     pedestals (81), the stone seat (83) and the clipped topiary (30) stood
+     with their lower fronts black -- the near pedestal's foot and the near
+     cone's skirt under luma 8. The turf and the walk under them give the
+     moon and the lamps back, strongest at the foot and gone by a hand-span
+     up, IN THE THING'S OWN COLOUR (the bounce's value, not its hue: the
+     stone stays stone grey, the yew green): a darker but coloured plane with
+     its mouldings and sprays; the urn's bowl, the seat's slab and the cone's
+     shoulder stay the lit planes, the far side darker. A pale paint takes
+     no more of it than a mid one. MM_SH30 is the maze's alone. */
+  if (vShape > 29.5 && (vShape < 30.5 || (vShape > 80.5 && vShape < 81.5) || (vShape > 82.5 && vShape < 83.5))) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 30.5 ? 0.50 : (vShape < 81.5 ? 0.42 : 0.30), sp.y);
+    float flr83 = mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*flr83*vec3(1.00, 0.94, 0.86)*bnc83*1.40*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH87
+  /* ROUND 61 REPAIR 83: THE NURSERY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     toy chest and its bear (47), the dapple horses' rockers (46) and the
+     blocks and balls on the rug (87) stood with their lower fronts black --
+     the chest's foot, the bear's feet, the balls' undersides. The boards
+     give the lamps and the fire back, strongest at the foot and gone by
+     24 cm up (a block's or a ball's own few centimetres), IN THE THING'S
+     OWN COLOUR (the bounce's value, not its hue: the green chest stays
+     green, the bear's plush brown); the lid, the horse's back and the
+     blocks' tops stay the lit planes, the far side darker. A pale paint
+     takes no more than a mid one. MM_SH87 is the nursery's alone. */
+  if ((vShape > 45.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 47.5 ? 0.24 : 0.10, sp.y);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH88
+  /* ROUND 61 REPAIR 83: THE LIBRARY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     wing chair (56), the globes' stands (54), the desk (53) and the books
+     piled on the floor (88) stood with their lower fronts black -- the
+     chair's seat rail and legs, the globe's feet, the bottom of each pile.
+     The boards give the lamps back on them, strongest at the foot and gone
+     by the seat (a pile's own few books), IN THE THING'S OWN COLOUR (the
+     bounce's value, not its hue: the oxblood leather stays oxblood, the
+     cloth bindings their own); the chair's back and arms, the globe and the
+     piles' tops stay the lit planes, the far side darker. A pale paint
+     (gilt titles, brass) takes no more than a mid one. MM_SH88 is the
+     study's alone. */
+  if ((vShape > 52.5 && vShape < 54.5) || (vShape > 55.5 && vShape < 56.5) || (vShape > 87.5 && vShape < 88.5)) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 54.5 ? 0.30 : (vShape < 56.5 ? 0.60 : 0.09), sp.y);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_PEN > 0
