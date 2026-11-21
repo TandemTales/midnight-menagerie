@@ -1276,3 +1276,17 @@ Judges: old towels "flat outlined cards", "a paper cut-out"; old graves "a flat 
 Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green; control 0 px.
 
 Key: `PAIRED-r61-repair78-key.json`. Evidence: `D:/UILOOP/s21/ev78/`.
+
+## Repair 79: seams off the props, lettering cut, copper without stipple. MERGED `2f630394`, 9-0 with 5 even (2026-11-21)
+
+Branch `ui/r61-repair79` (`c3340894` seams, `74bd404a` lettering and cross, `9c94fb5c` copper). What BOTH of repair 78's judges named inside its 14-0 win.
+
+- **Seams (crypt, 5-0-1):** the cause was `grvFloor` setting `Lst` from the flags' albedo at the same pixel, so every joint and each flag's value showed through the slab, kerbs and cist walls. The flags branch (pattern 2, FLAGK 2/3) now records what joint and flag value took out, giving the plain stone's value (`gGrvLift`, plus `uAlbLift`). Means +0.2%. Judges: the old joints ran "across the kerb tops, the kerb fronts and the pit beds, including a line through the catacomb skeleton's ribs".
+- **Lettering and cross (catacomb, by 1 and by 2):** `grvLetters` gives each slot its own glyph (off-centre stem of its own weight, one in four taller, a bar or second stem, one slot in six a word break), drawn tall to beat the slab's 4x foreshortening; beds a warm dark, a fine far-edge line, a lit near lip. The cross's wall away from the light lit with a fine shadow opposite. Judges: old "a regular grid of black rectangles that reads as a vent grille"; new "irregular and read as incised letters, though they are blobby and soft at 3x".
+- **Copper (4-0 in bathhouse and pipes, 4 even in pool and steam):** the "brick-course banding" both of 78's judges saw was the copper's OWN 22x25 staggered dimple grid, not a wall bleeding through. Dimples cut to 0.12; broad low-contrast lozenge facets on the curve's coordinate, breaking the specular into catches; the mean held. Bath prop +1% (noise).
+
+**Named by both:** copper still a flat, grubby tan with a soft horizontal light band across the lower belly: wants a sharp specular along the rim and down the belly and reflected floor colour low on the belly; lettering and crosses cut deeper and lit to hold at 1x; (one) the floor and stones still a uniform mottle.
+
+Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green; control 0 px. Crypt floors +5%, +6%.
+
+Key: `PAIRED-r61-repair79-key.json`. Evidence: `D:/UILOOP/s21/ev79/`.
