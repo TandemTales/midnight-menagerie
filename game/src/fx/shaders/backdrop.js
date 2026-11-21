@@ -28516,6 +28516,11 @@ float wgGtSD(vec2 q){
 }
 
 /* ── 39 THE ROLL-TOP BATH, 40 THE ZINC TUB ───────────────────────────── */
+/* (round 61 repair 78) a soft bump, 1 at 0 and 0 past |x| = 1: a gaussian's
+   shape for two multiplies */
+#if MM_SH32
+float wgBump(float x){ float b = max(1.0 - x*x, 0.0); return b*b; }
+#endif
 float wgBtSide(float seed){ return mmHash11(seed*6.37 + 0.5) < 0.5 ? -1.0 : 1.0; }
 /* ROUND 43 (CUPRITE): THE BATHS ARE NOT ONE BATH. Both survey-8 judges: "a
    dozen identical cloned clawfoot tubs, flat cream"; "vary the tubs (sizes,
@@ -30051,7 +30056,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       onW = max(onW, st);
       /* (round 61 repair 78: each stile a ROUND bar on the lit colour -- a
          line of light down the key's side, the far side in its own shade) */
-      gWgShade *= 1.0 + st*(0.45*exp(-pow((v*kx - 0.45)/0.28, 2.0)) - 0.40*smoothstep(-0.1, -0.8, v*kx));
+      gWgShade *= 1.0 + st*(0.45*wgBump((v*kx - 0.45)/0.50) - 0.40*smoothstep(-0.1, -0.8, v*kx));
     }
     for (int i = 0; i < 3; i++){
       float ry = i == 0 ? 0.32 : (i == 1 ? 0.70 : 1.04);
@@ -30060,7 +30065,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col = mix(col, teak*(0.55 + 0.85*smoothstep(-1.0, 0.8, v)), rl);
       /* (round 61 repair 78: and each rail a round bar: its top a line of
          light, its underside dark) */
-      gWgShade *= 1.0 + rl*(0.50*exp(-pow((v - 0.50)/0.25, 2.0)) - 0.45*smoothstep(-0.1, -0.7, v));
+      gWgShade *= 1.0 + rl*(0.50*wgBump((v - 0.50)/0.45) - 0.45*smoothstep(-0.1, -0.7, v));
       ink = max(ink, mmInkP(abs(m.y - ry) - 0.016, px, 1.0)*step(abs(m.x + 0.43), 0.40)*0.75);
     }
     /* THE TOWELS: linen, hung over their rails, folds down them, a fold of
@@ -30098,8 +30103,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         float fl = smoothstep(0.10, 0.90, fold);
         float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
         sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
-        float hemY = yH + 0.022*sin(u*8.0 + (seed + (i == 0 ? 2.1 : (i == 1 ? 1.3 : 0.0)))*3.0) - 0.045*(1.0 - 4.0*u*(1.0 - u));
-        sh *= 1.0 - 0.30*smoothstep(0.040, 0.005, m.y - hemY);
+        sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
         gWgShade = mix(gWgShade, gWgShade*sh, on);
       }
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
@@ -30425,8 +30429,8 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
            wrap round the rounded ends as they run along the side */
         float dE = max(-body, 0.0);
         float ks = smoothstep(-0.6, 0.6, kx2);
-        float lit = smoothstep(0.11, 0.19, dE)*smoothstep(0.62, 0.50, q.y)*exp(-pow((kx2 - 0.35)/0.45, 2.0));
-        float core = exp(-pow((dE - 0.080)/0.032, 2.0))*smoothstep(0.66, 0.50, q.y);
+        float lit = smoothstep(0.11, 0.19, dE)*smoothstep(0.62, 0.50, q.y)*wgBump((kx2 - 0.35)/0.80);
+        float core = wgBump((dE - 0.080)/0.058)*smoothstep(0.66, 0.50, q.y);
         float refl = (1.0 - smoothstep(0.0, 0.040, dE))*smoothstep(0.62, 0.42, q.y);
         gWgShade *= 1.0 + onB2*(0.40*lit - 0.50*core*(1.0 - 0.35*ks) + 0.30*refl*(1.0 - 0.5*ks));
         /* (the reflected light comes back where the room's light does not
@@ -30436,7 +30440,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
            outer face turning under into shade, the inside lip in the roll's
            own shadow where it goes over into the bath */
         float tR = clamp(rimE/min(rimE - inner, -1e-4), 0.0, 1.0);   // 0 at the outer edge, 1 at the inner
-        float crst = exp(-pow((tR - 0.38)/0.16, 2.0));
+        float crst = wgBump((tR - 0.38)/0.29);
         gWgShade *= 1.0 + onRoll*step(q.y, 0.80)*(0.30*crst*(0.35 + 0.65*smoothstep(-0.5, 0.7, kx2))
                                                  - 0.30*smoothstep(0.30, 0.0, tR) - 0.28*smoothstep(0.72, 1.0, tR));
         gWgShade *= 1.0 - 0.38*inS*(1.0 - smoothstep(0.0, 0.028 + iqp, -inner))*step(0.74, q.y);
