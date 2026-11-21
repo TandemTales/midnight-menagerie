@@ -30002,12 +30002,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float st = step(abs(m.x - sx), 0.022)*step(m.y, 1.10);
       col = mix(col, teak*(0.55 + 0.75*wgRound(v))*(1.0 + 0.30*kx*v), st);
       onW = max(onW, st);
+      /* (round 61 repair 78: each stile a ROUND bar on the lit colour -- a
+         line of light down the key's side, the far side in its own shade) */
+      gWgShade *= 1.0 + st*(0.45*exp(-pow((v*kx - 0.45)/0.28, 2.0)) - 0.40*smoothstep(-0.1, -0.8, v*kx));
     }
     for (int i = 0; i < 3; i++){
       float ry = i == 0 ? 0.32 : (i == 1 ? 0.70 : 1.04);
       float v = clamp((m.y - ry)/0.016, -1.0, 1.0);
       float rl = step(abs(m.y - ry), 0.016)*step(abs(m.x + 0.43), 0.40);
       col = mix(col, teak*(0.55 + 0.85*smoothstep(-1.0, 0.8, v)), rl);
+      /* (round 61 repair 78: and each rail a round bar: its top a line of
+         light, its underside dark) */
+      gWgShade *= 1.0 + rl*(0.50*exp(-pow((v - 0.50)/0.25, 2.0)) - 0.45*smoothstep(-0.1, -0.7, v));
       ink = max(ink, mmInkP(abs(m.y - ry) - 0.016, px, 1.0)*step(abs(m.x + 0.43), 0.40)*0.75);
     }
     /* THE TOWELS: linen, hung over their rails, folds down them, a fold of
@@ -30034,6 +30040,21 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       tc = mix(tc, dye*E*1.6*(0.70 + 0.35*fold), max(s1, s2));
       col = mix(col, tc, on);
       ow = max(ow, on);
+      /* (round 61 repair 78, repair 77's judges: the towels "flat-lit". The
+         folds on the LIT colour, where the cotton's brightness had pressed
+         them flat on the knee: each fold a soft lit ridge and a shaded
+         trough running DOWN the hang, opening from the rail to the hem; the
+         cloth just under the rail in the rail's shade; the hem a turned edge,
+         a stop darker) */
+      {
+        float fw = smoothstep(yT - 0.02, yT - 0.22, m.y);
+        float fl = smoothstep(0.10, 0.90, fold);
+        float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
+        sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
+        float hemY = yH + 0.022*sin(u*8.0 + (seed + (i == 0 ? 2.1 : (i == 1 ? 1.3 : 0.0)))*3.0) - 0.045*(1.0 - 4.0*u*(1.0 - u));
+        sh *= 1.0 - 0.30*smoothstep(0.040, 0.005, m.y - hemY);
+        gWgShade = mix(gWgShade, gWgShade*sh, on);
+      }
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
       ink = max(ink, mmInkP(abs(fract(u*(i == 1 ? 2.0 : 1.5) + 0.5 + seed*0.27) - 0.5) - 0.48, px*6.0, 0.8)
                     *on*smoothstep(yT, yH + 0.15, m.y)*0.30);
@@ -30341,6 +30362,45 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       gWgShade = mix(gWgShade, 0.82 + 0.38*smoothstep(0.70, 0.86, q.y), onRoll);
       /* the roll overhangs the body: a band of its shadow under the lip */
       gWgShade *= 1.0 - 0.50*smoothstep(0.53, 0.615, q.y)*onBody*(1.0 - onRoll)*(1.0 - inS);
+#if MM_SH32
+      /* (round 61 repair 78, both of repair 77's judges: "the bathhouse's
+         tubs ... still flat-lit". The body TURNED to the light as a drum is:
+         the lit flank a broad bright band a third in from the key's edge,
+         the core shadow a third in from the other, and past it the floor's
+         light coming back up the far edge; along the foot, the tiles' bounce
+         a band of reflected light under the belly's turn. On the lit colour,
+         where the prop's knee cannot press it flat) */
+      {
+        float kx2 = kq*xn;
+        float onB2 = onBody*(1.0 - onRoll)*(1.0 - inS);
+        /* the turn follows the bath's own outline: dE is how far in from
+           its silhouette, so the belly's core shadow and the bounce under it
+           wrap round the rounded ends as they run along the side */
+        float dE = max(-body, 0.0);
+        float ks = smoothstep(-0.6, 0.6, kx2);
+        float lit = smoothstep(0.11, 0.19, dE)*smoothstep(0.62, 0.50, q.y)*exp(-pow((kx2 - 0.35)/0.45, 2.0));
+        float core = exp(-pow((dE - 0.080)/0.032, 2.0))*smoothstep(0.66, 0.50, q.y);
+        float refl = (1.0 - smoothstep(0.0, 0.040, dE))*smoothstep(0.62, 0.42, q.y);
+        gWgShade *= 1.0 + onB2*(0.40*lit - 0.50*core*(1.0 - 0.35*ks) + 0.30*refl*(1.0 - 0.5*ks));
+        /* (the reflected light comes back where the room's light does not
+           reach: a light of its own, in the bath's own colour) */
+        emit += outside*vec3(1.0, 0.85, 0.70)*onB2*refl*(bk < 0.5 ? 0.07 : 0.20)*(1.0 - 0.6*ks);
+        /* the roll a ROUND edge: its crest lit in a line toward the key, its
+           outer face turning under into shade, the inside lip in the roll's
+           own shadow where it goes over into the bath */
+        float tR = clamp(rimE/min(rimE - inner, -1e-4), 0.0, 1.0);   // 0 at the outer edge, 1 at the inner
+        float crst = exp(-pow((tR - 0.38)/0.16, 2.0));
+        gWgShade *= 1.0 + onRoll*step(q.y, 0.80)*(0.30*crst*(0.35 + 0.65*smoothstep(-0.5, 0.7, kx2))
+                                                 - 0.30*smoothstep(0.30, 0.0, tR) - 0.28*smoothstep(0.72, 1.0, tR));
+        gWgShade *= 1.0 - 0.38*inS*(1.0 - smoothstep(0.0, 0.028 + iqp, -inner))*step(0.74, q.y);
+        /* copper: the lit flank warmer, and the patina gathered in the core
+           shadow, a darker green-brown, never a grey */
+        if (bk > 1.5 && bk < 2.5) {
+          col *= mix(vec3(1.0), vec3(1.16, 0.96, 0.80), lit*onB2);
+          col = mix(col, col*vec3(0.50, 0.72, 0.58), core*onB2*0.90);
+        }
+      }
+#endif
     }
     if (bk > 1.5 && bk < 2.5) {
       /* (round 45 GRAFT, both judges: LARIMAR's copper "with a THICK ROLLED
