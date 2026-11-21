@@ -38760,11 +38760,17 @@ void main(){
      lamps reaching the boards there. */
   if (vShape > 45.5 && vShape < 47.5 && vSeed > 40.0) {
     float bnc82 = 1.0 - smoothstep(0.0, 0.40, sp.y);
-    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50;
+    vec3 flr82 = (uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.54);
+    /* (round 61 repair 83, both of 82's judges: the chest's night-blue
+       panel took a lavender haze at its lower left -- the boards' warm
+       red on a navy paint comes out violet. On the chest's blue paint the
+       bounce is its value only, a step down: a darker navy, the panel's
+       own. The bear, the gilt and the horse as 82 left them.) */
+    flr82 = mix(flr82, mmLum(flr82)*vec3(0.52, 0.44, 0.48), step(46.5, vShape)*smoothstep(1.15, 1.60, gWfCol.b/max(gWfCol.r, 1e-3)));
     /* (a pale paint takes no more of it than a mid one: on the gilt lines
        and the bear's plush at full it came back an orange streak) */
     float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
-    col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.54)*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    col += albedo*cap82*flr82*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH82
