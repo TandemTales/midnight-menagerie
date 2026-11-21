@@ -38817,6 +38817,23 @@ void main(){
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH88
+  /* ROUND 61 REPAIR 83: THE LIBRARY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     wing chair (56), the globes' stands (54), the desk (53) and the books
+     piled on the floor (88) stood with their lower fronts black -- the
+     chair's seat rail and legs, the globe's feet, the bottom of each pile.
+     The boards give the lamps back on them, strongest at the foot and gone
+     by the seat (a pile's own few books), IN THE THING'S OWN COLOUR (the
+     bounce's value, not its hue: the oxblood leather stays oxblood, the
+     cloth bindings their own); the chair's back and arms, the globe and the
+     piles' tops stay the lit planes, the far side darker. A pale paint
+     (gilt titles, brass) takes no more than a mid one. MM_SH88 is the
+     study's alone. */
+  if ((vShape > 52.5 && vShape < 54.5) || (vShape > 55.5 && vShape < 56.5) || (vShape > 87.5 && vShape < 88.5)) {
+    float bnc83 = 1.0 - smoothstep(0.0, vShape < 54.5 ? 0.30 : (vShape < 56.5 ? 0.60 : 0.09), sp.y);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
