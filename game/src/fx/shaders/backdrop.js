@@ -17359,7 +17359,15 @@ void main(){
        girders' iron, z the glass. Only the bath hall draws this pattern.) */
     {
       float aw5 = max(0.016, mp*1.1);
-      float yy5 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      /* (repair 77) the girder HANGS below the glass, so from the floor its
+         near face shows: its depth (0.32 m) seen at this pixel's slant
+         pushes the underside away from the eye and opens a face the depth
+         of that push between the underside and the roof -- never under two
+         pixels and a bit. yy5 is the underside's own place now. */
+      float yy05 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      float r5 = mpp.y/max(mpp.x, 1e-4);
+      float Fp5 = clamp(0.32*sqrt(max(r5*r5 - 1.0, 0.0)), max(2.4*mpp.y, 0.05), 0.85);
+      float yy5 = yy05 + Fp5;
       float ty5 = abs(yy5);
       float gird5 = 1.0 - smoothstep(0.30, 0.30 + aw5, ty5);
       float fl5 = (1.0 - smoothstep(0.06, 0.06 + aw5, abs(ty5 - 0.24)))*gird5;
@@ -17381,16 +17389,37 @@ void main(){
       float nF5 = smoothstep(0.08, 0.08 + aw5, s5)*gird5;             // the bottom flange's plate
       float fF5 = smoothstep(0.16, 0.16 + aw5, -s5)*gird5;            // the top flange, its side face
       float py5 = max(mpp.y, 1e-4);
-      float eN5 = 1.0 - smoothstep(0.55, 1.25, abs(s5 - 0.30 + 0.6*py5)/py5);   // the arris, ruled a pixel and a bit
-      float eF5 = 1.0 - smoothstep(aw5*0.6, aw5*1.6, abs(s5 + 0.30));
       float rp5 = (fract(w.x/0.22 + 0.5) - 0.5)*0.22;
       float rv5 = (1.0 - smoothstep(0.60, 1.20, length(vec2(rp5/max(mpp.x, 1e-4), (s5 - 0.19)/max(mpp.y, 1e-4)))))
                 * (1.0 - smoothstep(0.028, 0.045, mpp.x))*(1.0 - smoothstep(0.075, 0.110, mpp.y))*gird5;
       float sh5 = smoothstep(0.30, 0.34, -s5)*(1.0 - smoothstep(0.36, 0.85, -s5));   // its shadow on the roof
       pat -= 0.10*sh5;
-      p68 = vec3(max(max(eN5*1.15, eF5*0.75), max(rv5*1.60, bar*(1.0 - gird5)*0.70*(1.0 - 0.55*sh5))),
-                 nF5*3.00*(1.0 - 0.30*rv5) + gird5*(1.0 - nF5)*(1.0 - fF5)*(0.90 + 1.00*web5) + fF5*(0.80 + 0.70*fl5),
-                 (1.0 - gird5)*(1.0 - bar)*(1.0 - 0.60*sh5));
+      /* (round 61 repair 77, survey 26, both judges: still "thin gold double
+         ruled lines, a little wiry, with no beam body". Each member now
+         takes ONE lit edge: the girder's near FACE, lit two pixels deep or
+         more (never under 0.05 m), hard-edged onto its underside a stop
+         darker; the far arris unlit, so no second line; the girder's shadow
+         deeper on the glass beyond. The glazing bars likewise: a lit near
+         edge a pixel wide, the bar's body a dark iron, a shadow on the glass
+         beside it. Girders heavier than bars, as repair 71 had them.) */
+      float fc5 = smoothstep(0.30, 0.30 + 0.35*py5, s5)*(1.0 - smoothstep(0.30 + Fp5, 0.30 + Fp5 + aw5, s5));   // the lit face, hard at its foot
+      float gA5 = max(gird5, fc5);                                                  // the whole member
+      float yb5 = w.y - floor(w.y/1.55 + 0.5)*1.55;                                // + toward the eye
+      float bw5 = max(0.035, mpp.y*0.9);
+      float ey5 = max(mpp.y, 0.012);
+      float bE5 = (1.0 - smoothstep(0.0, ey5, abs(yb5 - bw5 + 0.5*ey5)))*(1.0 - gA5);
+      float xb5 = (w.x - floor(w.x/1.55 + 0.5)*1.55)*(w.x < 0.0 ? 1.0 : -1.0);   // + toward the hall's middle
+      float bwx5 = max(0.035, mpp.x*0.9), ex5 = max(mpp.x, 0.012);
+      bE5 = max(bE5, (1.0 - smoothstep(0.0, ex5, abs(xb5 - bwx5 + 0.5*ex5)))*(1.0 - gA5)*0.85);
+      float bS5 = max((1.0 - smoothstep(0.0, 0.10, -yb5 - bw5))*step(yb5, -bw5),
+                      (1.0 - smoothstep(0.0, 0.08, -xb5 - bwx5))*step(xb5, -bwx5)*0.7);   // the bar's shadow on the glass beyond it
+      bS5 *= (1.0 - gA5)*(1.0 - bar);
+      p68 = vec3(max(fc5*1.10*(1.0 - 0.38*clamp((s5 - 0.30)/Fp5, 0.0, 1.0)), max(rv5*1.50, bE5*0.85*(1.0 - 0.55*sh5))),
+                 nF5*2.40*(1.0 - 0.30*rv5) + gird5*(1.0 - nF5)*(1.0 - fF5)*(0.90 + 1.00*web5) + fF5*(0.65 + 0.55*fl5)
+                 + bar*(1.0 - gA5)*0.90,
+                 (1.0 - gA5)*(1.0 - bar)*(1.0 - 0.80*sh5)*(1.0 - 0.45*bS5));
+      pat -= 0.06*bS5;
+      pat = mix(pat, 0.55, fc5);
     }
 #endif
   } else if (uPattern < 6.5) {               // 6 a beamed ceiling (round 28)
