@@ -1235,3 +1235,18 @@ Branch `ui/r61-repair75` (`b8975438` greenhouse, `9bdb27ea` attic). Asked by sur
 Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, attic-observatory 53/0, grounding, steam-deck green; control 0 px.
 
 Key: `PAIRED-r61-repair75-key.json`. Evidence: `D:/UILOOP/s21/ev75/`.
+
+## Repair 76: the greenhouse baskets few, irregular and varied. MERGED `cd891a10`, 8-0 (4-0 against 75's row, 4-0 against bare glass) (2026-11-20)
+
+Branch `ui/r61-repair76` (`326f78f7`), greenhouse wall program only (`MM_R25W == 3`, vinery gated out and identical). The baskets' last attempt after 75 split 2-2 against bare glass ("an identical row reads as a frieze").
+
+- One rib in each pair carries a basket (the pair's hash picks which): 4 in view instead of 8, gaps of one to three bays. Three plantings in turn, never neighbours: a full fern (1.06-1.2x, hung highest), a trailing ivy (0.9-0.98x, long strands, hung clearly lowest), a small one (0.74-0.82x, between). Palm house drops 25% shorter to clear its gallery.
+- Each hangs from a drawn iron bracket under the roundel band's transom (arm, brace, hook ring, lit lower edges); the chains meet at the hook.
+- Lit from below: the bowl's underside brightest on the lantern side, the fern's top falling to deep green, the rim cut to no brighter than the underside; lower baskets take more warm.
+- The rib-to-rib ivy swag dropped (both judges of 75 and 76: "a beaded dotted line", "bunting").
+
+Judges: against 75's row "a festoon frieze ... printed border" vs "read as furniture"; against bare glass, by 1 in both rooms with both judges: "furnish an otherwise bare glass roof without repeating", "an empty top looks unfinished". **Named by both:** the fern heads still rounded green masses at 1x ("a rounded green cushion with one pale highlight"), wanting separate fronds with a lit side and a dark core; the baskets wanting the room's warm light on bowls and chains rather than reading moonlit against the glass. Named by one: the bracket a thin bright brass stroke at 3x; the furthest basket small and dim.
+
+Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding, steam-deck green; control 0 px.
+
+Key: `PAIRED-r61-repair76-key.json` (the `-z` pairs against ev73's pre-basket captures). Evidence: `D:/UILOOP/s21/ev76/`.
