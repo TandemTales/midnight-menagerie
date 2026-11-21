@@ -11225,6 +11225,41 @@ float crSkull(vec2 p, float s, float px, out float holes){
   return d;
 }
 #if MM_SUBJ == 50
+/* (round 61 repair 77, survey 26, both judges: the ossuary's small skulls
+   "soft ochre blobs, slightly pillowy" with "hard black openings". A skull
+   MODELLED, face on, lit from below and to the side ls (+1 the lamp to the
+   right): the cranium a dome turned to the lamp, the brow lit over the
+   sockets, the sockets two hollows with a soft edge and a lit lower rim, the
+   cheek and jaw falling into shadow on the far side. q is crSkull's own
+   (p/s); eyeH comes back as the hard socket mask crSkull put in its holes,
+   for the caller to take back out. A multiplier on the bone, about 1 on
+   the lit dome. Arithmetic only. */
+float crSkullTone(vec2 q, float ls, float spx, out float eyeH){
+  vec2 c = (q - vec2(0.0, 0.12))/0.42;
+  float face = smoothstep(0.02, -0.22, q.y);
+  vec3 n = vec3(c, sqrt(max(1.0 - dot(c, c), 0.0)));
+  n = normalize(mix(n, vec3(q.x*1.1, -0.10, 0.95), face));
+  float dif = max(dot(n, normalize(vec3(ls*0.55, -0.15, 0.80))), 0.0)
+            + 0.45*max(dot(n, vec3(0.0, 0.70, 0.71)), 0.0)*(1.0 - face);   // the dome's crown takes the pool's upper reach
+  float t = 0.34 + 0.80*dif;
+  float eye = min(length(q - vec2(-0.16, 0.0)), length(q - vec2(0.16, 0.0))) - 0.115;
+  eyeH = clamp(0.5 - eye/spx, 0.0, 1.0);
+  t += 0.26*smoothstep(0.09, 0.0, abs(q.y - 0.15))*step(abs(q.x), 0.33);      // the brow
+  float sock = smoothstep(0.05, -0.06, eye);                                   // a hollow, its edge soft
+  float rim = smoothstep(0.05, 0.0, abs(eye - 0.02))*smoothstep(0.0, -0.06, q.y);
+  t = t*(1.0 - 0.72*sock) + 0.32*rim*(1.0 - sock);
+  float cheek = smoothstep(-0.06, -0.26, q.y);
+  t *= 1.0 - 0.38*cheek*(0.55 + 0.45*smoothstep(-0.05, 0.25, -q.x*ls));     // cheek and jaw, darker away from the lamp
+  return t;
+}
+/* (repair 77) the bone's colour: a cool ivory, going greyer and darker with
+   how deep in the niche's dark it sits (lit 0 the back, 1 the lamp's face) */
+vec3 crBoneC(vec3 bone, float lit){
+  float l = dot(bone, vec3(0.30, 0.55, 0.15));
+  vec3 iv = l*vec3(0.90, 0.97, 1.06);                        // ivory once the candle's own amber is on it
+  vec3 gr = l*vec3(0.80, 0.88, 1.02);                        // grey-ochre gone cold in the dark
+  return mix(gr*0.72, iv, clamp(lit, 0.0, 1.0));
+}
 /* (round 61 repair 70) A HIGH LOCULUS of the catacomb: an opening hw half
    wide and ht tall cut in the coursed stone, a lintel slab over it and a
    sill under, and in it (by k) a row of skulls, a bundle of long bones with
@@ -11233,7 +11268,7 @@ float crSkull(vec2 p, float s, float px, out float holes){
    is how far each thing's face is turned to the candle (0 none, 1 full),
    which takes it on the side toward the lamp; the lintel takes it on its
    foot. */
-void crHigh(vec2 p, float hw, float ht, float k, float lit, float lw, vec3 bone, vec3 stone, float px,
+void crHigh(vec2 p, float hw, float ht, float k, float lit, float ls, float lw, vec3 bone, vec3 stone, float px,
             inout vec3 col, inout float h, inout float occ){
   float oD = mmBox(vec2(p.x, p.y - ht*0.5), vec2(hw, ht*0.5), 0.015);
   float inO = RCV(-oD);
@@ -11260,12 +11295,32 @@ void crHigh(vec2 p, float hw, float ht, float k, float lit, float lw, vec3 bone,
   float d = k < 0.45 ? sk : (k < 0.75 ? min(bn, skT) : min(urn, skT));
   float holes = k < 0.45 ? hol : hl2*RCV(-skT);
   float on = RCV(-d)*inO;
+  /* (repair 77) each skull modelled (crSkullTone), its sockets hollows not
+     holes; each long bone lit along its top with its knuckle ends catching
+     the lamp; each thing casting a small shadow up the niche's back, away
+     from the lamp */
+  float yT = k < 0.75 ? 0.22 : 0.14;
+  vec2 qS = k < 0.45 ? vec2(sx, p.y - 0.14)/0.25 : vec2(p.x, p.y - yT)/0.25;
+  float isSk = k < 0.45 ? 1.0 : RCV(-skT);
+  float eyeH;
+  float skTone = crSkullTone(qS, ls, px/0.25, eyeH);
+  holes = max(holes - eyeH*isSk, 0.0);
+  float ri = clamp(floor((p.y - 0.032)/0.060 + 0.5), 0.0, 2.0);
+  float yl = p.y - 0.032 - 0.060*ri;
+  float Lr = hw - 0.10 - 0.04*ri;
+  float knob = smoothstep(Lr - 0.045, Lr - 0.005, abs(p.x));
+  float bnTone = (0.66 + 0.56*smoothstep(-0.030, 0.026, yl))*(1.0 + knob*(0.25 + 0.35*step(0.0, p.x*ls)));
+  float tone = mix(k < 0.45 ? 1.0 : (k < 0.75 ? bnTone : 1.0), skTone, isSk);
+  vec2 shO = vec2(-ls*0.050, 0.040);
+  float shR = length((qS*0.25 - shO)/vec2(0.115, 0.125));
+  float shBn = (k > 0.45 && k < 0.75) ? (1.0 - smoothstep(-0.01, 0.05, mmBox(vec2(p.x + ls*0.04, p.y - 0.12), vec2(hw - 0.08, 0.085), 0.04))) : 0.0;
+  float shd = max((1.0 - smoothstep(0.70, 1.15, shR))*step(abs(p.x), hw - 0.03), shBn)*(1.0 - on);
   /* the face turned to the candle: the lamp's side of each thing, and its
      top, a stop up; the far side in the niche's dark */
   vec3 urnC = vec3(0.30, 0.24, 0.17)*lw*1.8;
-  vec3 thing = (k > 0.75 && urn < skT) ? urnC : bone*0.80;
+  vec3 thing = (k > 0.75 && urn < skT) ? urnC : crBoneC(bone, lit)*0.80*tone;
   thing *= (0.30 + 0.85*lit)*(1.0 - 0.88*holes);
-  vec3 inside = stone*0.42*(0.55 + 0.45*lit)*(0.75 + 0.25*smoothstep(ht, 0.0, p.y));   // the niche's back, deep in its own stone's colour
+  vec3 inside = stone*0.42*(0.55 + 0.45*lit)*(0.75 + 0.25*smoothstep(ht, 0.0, p.y))*(1.0 - 0.55*shd);   // the niche's back, deep in its own stone's colour
   col = mix(col, inside, inO);
   col = mix(col, thing, on);
   col = mix(col, stone*(1.05 + 0.55*lit*smoothstep(ht + 0.10, ht, p.y)), lnt);
@@ -11569,7 +11624,7 @@ float cryptWallH(vec2 q, float qpx, out float occ){
       float LY0 = SPR + R + 0.16;   // its sill on the arch's crown, so the nearest is whole under the frame's top
       float lampS = mod(bi, 2.0) < 0.5 ? -1.0 : 1.0;   // the lit pier is the even one
       float lit = clamp(0.5 + 0.5*bx*lampS/0.55, 0.0, 1.0)*0.75 + 0.25;
-      crHigh(vec2(bx, q.y - LY0), 0.60, 0.36, mmHash11(bi*5.3 + uSeed + 2.0), lit, lw, bone, stone, px, col, h, occ);
+      crHigh(vec2(bx, q.y - LY0), 0.60, 0.36, mmHash11(bi*5.3 + uSeed + 2.0), lit, lampS, lw, bone, stone, px, col, h, occ);
       float pb2 = floor(u/BAY + 0.5);
       float lOn2 = step(mod(pb2, 2.0), 0.5);
       rPool(vec2(u - pb2*BAY, (q.y - 3.30)*0.75), 1.85, 1.60*lOn2*step(SPR + R + 0.20, q.y), candleP);
@@ -11663,7 +11718,7 @@ float cryptWallH(vec2 q, float qpx, out float occ){
         float hx = ax - 1.75 - (hi + 0.5)*HX;
         float onR = step(0.0, hi)*step(hi, 2.0);
         float litE = clamp(0.5 - 0.5*hx/0.45, 0.0, 1.0)*0.70 + 0.30*(1.0 - hi/3.0);
-        if (onR > 0.5) crHigh(vec2(hx, q.y - 3.36), 0.40, 0.40, mmHash11(hi*3.7 + step(0.0, cx)*11.0 + uSeed), litE, lw, bone, stone, px, col, h, occ);
+        if (onR > 0.5) crHigh(vec2(hx, q.y - 3.36), 0.40, 0.40, mmHash11(hi*3.7 + step(0.0, cx)*11.0 + uSeed), litE, -1.0, lw, bone, stone, px, col, h, occ);
         rPool(vec2(ax - 1.9, (q.y - 3.50)*0.75), 1.6, 0.70*step(3.25, q.y)*step(1.10, ax), candleP);
         /* a second tier over the first, the whole width, under the string
            course -- the dead stacked to the vault */
@@ -11671,7 +11726,7 @@ float cryptWallH(vec2 q, float qpx, out float occ){
         float hi2 = floor(cx/HX2 + 0.5);
         float hx2 = cx - hi2*HX2;
         float lit2 = clamp(0.5 - 0.5*hx2*sign(cx + 1e-4)/0.45, 0.0, 1.0)*0.55 + 0.25;
-        if (abs(hi2) < 4.5) crHigh(vec2(hx2, q.y - 4.04), 0.38, 0.34, mmHash11(hi2*7.1 + uSeed + 5.0), lit2, lw, bone, stone, px, col, h, occ);
+        if (abs(hi2) < 4.5) crHigh(vec2(hx2, q.y - 4.04), 0.38, 0.34, mmHash11(hi2*7.1 + uSeed + 5.0), lit2, -sign(cx + 1e-4), lw, bone, stone, px, col, h, occ);
         /* THE LUNETTE over the string course, under the barrel: a great
            carved ROUNDEL, its moulded ring, a cross in it with a skull at
            the crossing; either side of it a run of small arched niches with
@@ -11686,15 +11741,37 @@ float cryptWallH(vec2 q, float qpx, out float occ){
         float hol3;
         float skr = crSkull(rp - vec2(0.0, 0.10), 0.26, px, hol3);
         float underLit = smoothstep(0.2, -0.8, rp.y/0.86);
-        col = mix(col, stone*(0.95 + 0.70*underLit), ringO);
-        col = mix(col, stone*0.48, ringI);
-        col = mix(col, stone*(1.05 + 0.55*smoothstep(0.3, -0.5, rp.y)), RCV(-crs)*ringI);
-        col = mix(col, bone*0.75*(1.0 - 0.88*hol3)*(0.55 + 0.6*smoothstep(0.25, -0.05, rp.y)), RCV(-skr));
+        /* (repair 77, survey 26, both judges: the ring "a plain flat outline",
+           "a drawn ring with no carving". A CARVED ring: its inner bevel lit
+           where it faces up from the candles (the lower-inner edge) and
+           shaded at the upper-inner, its outer bevel lit along its foot, a
+           flat face between; a few chips worn out of its outer arris. The
+           cross in RELIEF: its lower and lamp-ward edges lit, the upper edges
+           in shade, its shadow cast up on the ring's dish.) */
+        float rt = clamp((rr - 0.66)/0.20, 0.0, 1.0);
+        float dn = -rp.y/max(rr, 1e-3);                                    // +1 at the ring's foot
+        float bvI = 1.0 - smoothstep(0.12, 0.34, rt);
+        float bvO = smoothstep(0.72, 0.90, rt);
+        float ang = atan(rp.y, rp.x);
+        float chip = step(0.64, mmHash11(floor(ang*4.2) + 3.1 + uSeed))*smoothstep(0.0, 0.5, sin(fract(ang*4.2)*3.14159));
+        float ringT = (0.95 + 0.70*underLit)*(1.0 + bvI*(1.00*max(dn, 0.0) - 0.62*max(-dn, 0.0)) + bvO*(0.40*dn - 0.12))*(1.0 - 0.40*chip*bvO);
+        col = mix(col, stone*ringT, ringO);
+        vec2 cL = vec2(0.022, -0.042);                                     // a step toward the candles, below and either side
+        float crsU = min(mmBox(rp + cL, vec2(0.10, 0.56), 0.01), mmBox(rp + cL - vec2(0.0, 0.10), vec2(0.40, 0.10), 0.01));
+        float crsD = min(mmBox(rp - cL, vec2(0.10, 0.56), 0.01), mmBox(rp - cL - vec2(0.0, 0.10), vec2(0.40, 0.10), 0.01));
+        float crsC = min(mmBox(rp + 2.2*cL, vec2(0.10, 0.56), 0.01), mmBox(rp + 2.2*cL - vec2(0.0, 0.10), vec2(0.40, 0.10), 0.01));
+        float onC = RCV(-crs);
+        float cLit = RCV(crsU)*onC, cSh = RCV(crsD)*onC;
+        col = mix(col, stone*0.48*(1.0 - 0.45*RCV(-crsC)*(1.0 - onC))*(1.0 + 0.30*max(dn, 0.0)*smoothstep(0.30, 0.0, rr - 0.36)), ringI);
+        col = mix(col, stone*(1.05 + 0.55*smoothstep(0.3, -0.5, rp.y))*(1.0 + 0.80*cLit - 0.50*cSh), onC*ringI);
+        float eye3;
+        float skT3 = crSkullTone((rp - vec2(0.0, 0.10))/0.26, 0.0, px/0.26, eye3);
+        col = mix(col, crBoneC(bone, 0.85)*0.75*skT3*(1.0 - 0.88*max(hol3 - eye3, 0.0))*(0.55 + 0.6*smoothstep(0.25, -0.05, rp.y)), RCV(-skr));
         h = mix(h, 1.35, ringO);
         h = mix(h, 0.70, ringI*(1.0 - RCV(-crs)));
         h = mix(h, 1.30, RCV(-crs)*ringI);
-        gInk = max(gInk, max(mmInkP(rr - 0.86, px, 1.3), mmInkP(rr - 0.66, px, 1.2))*0.9);
-        gInk = max(gInk, max(mmInkP(crs, px, 1.1)*ringI, mmInkP(skr, px, 1.0))*0.85);
+        gInk = max(gInk, max(mmInkP(rr - 0.86, px, 1.3), mmInkP(rr - 0.66, px, 1.2))*0.9*(0.40 + 0.60*max(-dn, 0.0)));   // (repair 77) inked where the carving turns from the light, not drawn round
+        gInk = max(gInk, max(mmInkP(crs, px, 1.1)*ringI*(1.0 - 0.65*cLit), mmInkP(skr, px, 1.0))*0.85);
         occ = max(occ, RCV(-(rr - 0.86)));
         float NX = 0.62;
         float ni2 = floor((ax - 1.20)/NX);
@@ -11705,8 +11782,16 @@ float cryptWallH(vec2 q, float qpx, out float occ){
         float inN = RCV(-nD)*onN;
         float hol4;
         float sk4 = crSkull(np - vec2(0.0, 0.14), 0.24, px, hol4);
-        col = mix(col, vec3(0.028, 0.024, 0.020)*lw, inN);
-        col = mix(col, bone*0.75*(1.0 - 0.88*hol4)*(0.40 + 0.65*smoothstep(0.30, 0.02, np.y)), RCV(-sk4)*inN);
+        /* (repair 77) each small arch's soffit lit from the candles below,
+           the recess dark behind it with the skull's shadow on it, the skull
+           modelled (crSkullTone), lamp-ward toward the passage */
+        float eye4;
+        vec2 q4 = (np - vec2(0.0, 0.14))/0.24;
+        float skT4 = crSkullTone(q4, -1.0, px/0.24, eye4);
+        float sof4 = smoothstep(-0.045, -0.008, nD)*smoothstep(0.10, 0.16, np.y);
+        float sh4 = 1.0 - smoothstep(0.70, 1.15, length((np - vec2(0.0, 0.14) - vec2(0.045, 0.035))/vec2(0.11, 0.125)));
+        col = mix(col, mix(vec3(0.028, 0.024, 0.020)*lw*(1.0 - 0.45*sh4), stone*1.10, sof4), inN);
+        col = mix(col, crBoneC(bone, 0.6)*0.75*skT4*(1.0 - 0.88*max(hol4 - eye4, 0.0))*(0.40 + 0.65*smoothstep(0.30, 0.02, np.y)), RCV(-sk4)*inN);
         float nSill = RCV(-mmBox(np + vec2(0.0, 0.035), vec2(0.27, 0.035), 0.006))*onN;
         col = mix(col, stone*1.40, nSill);
         h = mix(h, 0.5, inN);
@@ -17274,7 +17359,15 @@ void main(){
        girders' iron, z the glass. Only the bath hall draws this pattern.) */
     {
       float aw5 = max(0.016, mp*1.1);
-      float yy5 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      /* (repair 77) the girder HANGS below the glass, so from the floor its
+         near face shows: its depth (0.32 m) seen at this pixel's slant
+         pushes the underside away from the eye and opens a face the depth
+         of that push between the underside and the roof -- never under two
+         pixels and a bit. yy5 is the underside's own place now. */
+      float yy05 = w.y - floor(w.y/3.10 + 0.5)*3.10;
+      float r5 = mpp.y/max(mpp.x, 1e-4);
+      float Fp5 = clamp(0.32*sqrt(max(r5*r5 - 1.0, 0.0)), max(2.4*mpp.y, 0.05), 0.85);
+      float yy5 = yy05 + Fp5;
       float ty5 = abs(yy5);
       float gird5 = 1.0 - smoothstep(0.30, 0.30 + aw5, ty5);
       float fl5 = (1.0 - smoothstep(0.06, 0.06 + aw5, abs(ty5 - 0.24)))*gird5;
@@ -17296,16 +17389,37 @@ void main(){
       float nF5 = smoothstep(0.08, 0.08 + aw5, s5)*gird5;             // the bottom flange's plate
       float fF5 = smoothstep(0.16, 0.16 + aw5, -s5)*gird5;            // the top flange, its side face
       float py5 = max(mpp.y, 1e-4);
-      float eN5 = 1.0 - smoothstep(0.55, 1.25, abs(s5 - 0.30 + 0.6*py5)/py5);   // the arris, ruled a pixel and a bit
-      float eF5 = 1.0 - smoothstep(aw5*0.6, aw5*1.6, abs(s5 + 0.30));
       float rp5 = (fract(w.x/0.22 + 0.5) - 0.5)*0.22;
       float rv5 = (1.0 - smoothstep(0.60, 1.20, length(vec2(rp5/max(mpp.x, 1e-4), (s5 - 0.19)/max(mpp.y, 1e-4)))))
                 * (1.0 - smoothstep(0.028, 0.045, mpp.x))*(1.0 - smoothstep(0.075, 0.110, mpp.y))*gird5;
       float sh5 = smoothstep(0.30, 0.34, -s5)*(1.0 - smoothstep(0.36, 0.85, -s5));   // its shadow on the roof
       pat -= 0.10*sh5;
-      p68 = vec3(max(max(eN5*1.15, eF5*0.75), max(rv5*1.60, bar*(1.0 - gird5)*0.70*(1.0 - 0.55*sh5))),
-                 nF5*3.00*(1.0 - 0.30*rv5) + gird5*(1.0 - nF5)*(1.0 - fF5)*(0.90 + 1.00*web5) + fF5*(0.80 + 0.70*fl5),
-                 (1.0 - gird5)*(1.0 - bar)*(1.0 - 0.60*sh5));
+      /* (round 61 repair 77, survey 26, both judges: still "thin gold double
+         ruled lines, a little wiry, with no beam body". Each member now
+         takes ONE lit edge: the girder's near FACE, lit two pixels deep or
+         more (never under 0.05 m), hard-edged onto its underside a stop
+         darker; the far arris unlit, so no second line; the girder's shadow
+         deeper on the glass beyond. The glazing bars likewise: a lit near
+         edge a pixel wide, the bar's body a dark iron, a shadow on the glass
+         beside it. Girders heavier than bars, as repair 71 had them.) */
+      float fc5 = smoothstep(0.30, 0.30 + 0.35*py5, s5)*(1.0 - smoothstep(0.30 + Fp5, 0.30 + Fp5 + aw5, s5));   // the lit face, hard at its foot
+      float gA5 = max(gird5, fc5);                                                  // the whole member
+      float yb5 = w.y - floor(w.y/1.55 + 0.5)*1.55;                                // + toward the eye
+      float bw5 = max(0.035, mpp.y*0.9);
+      float ey5 = max(mpp.y, 0.012);
+      float bE5 = (1.0 - smoothstep(0.0, ey5, abs(yb5 - bw5 + 0.5*ey5)))*(1.0 - gA5);
+      float xb5 = (w.x - floor(w.x/1.55 + 0.5)*1.55)*(w.x < 0.0 ? 1.0 : -1.0);   // + toward the hall's middle
+      float bwx5 = max(0.035, mpp.x*0.9), ex5 = max(mpp.x, 0.012);
+      bE5 = max(bE5, (1.0 - smoothstep(0.0, ex5, abs(xb5 - bwx5 + 0.5*ex5)))*(1.0 - gA5)*0.85);
+      float bS5 = max((1.0 - smoothstep(0.0, 0.10, -yb5 - bw5))*step(yb5, -bw5),
+                      (1.0 - smoothstep(0.0, 0.08, -xb5 - bwx5))*step(xb5, -bwx5)*0.7);   // the bar's shadow on the glass beyond it
+      bS5 *= (1.0 - gA5)*(1.0 - bar);
+      p68 = vec3(max(fc5*1.10*(1.0 - 0.38*clamp((s5 - 0.30)/Fp5, 0.0, 1.0)), max(rv5*1.50, bE5*0.85*(1.0 - 0.55*sh5))),
+                 nF5*2.40*(1.0 - 0.30*rv5) + gird5*(1.0 - nF5)*(1.0 - fF5)*(0.90 + 1.00*web5) + fF5*(0.65 + 0.55*fl5)
+                 + bar*(1.0 - gA5)*0.90,
+                 (1.0 - gA5)*(1.0 - bar)*(1.0 - 0.80*sh5)*(1.0 - 0.45*bS5));
+      pat -= 0.06*bS5;
+      pat = mix(pat, 0.55, fc5);
     }
 #endif
   } else if (uPattern < 6.5) {               // 6 a beamed ceiling (round 28)
