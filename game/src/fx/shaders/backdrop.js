@@ -16006,6 +16006,16 @@ uniform vec4 uGrave[2];
 float gGrvCov = 0.0;     // how much of this pixel is a grave's kerb, its cist or a slab (round 43 graft)
 float gGrvK = 1.0;       // and how much of the room's light reaches it there
 float gGrvGlow = 0.0;    // and the candles at its head, on the flags round it
+/* (round 61 repair 79, both of repair 78's judges: "the floor's joint lines
+   run straight across the slab's top", "seam lines cross the grave rims".
+   The slab's, the kerbs' and the cist's stone took its value from the flags'
+   own albedo at the pixel, joints and each flag's value with it -- so every
+   joint of the floor under them was printed on them. gGrvLift is the flags'
+   plain stone's value instead: the floor's albedo where pat is laid on, with
+   the joint and the flag's own value taken out of pat and cellv (the
+   region's flat lift, uAlbLift, added back in grvFloor). Set by the flags
+   (pattern 2) as the pattern's terms to give back; -1 off the flags) */
+float gGrvLift = 0.0, gGrvCv = -1.0;
 float grvSeg(vec2 p, vec2 a, vec2 b, float r){
   vec2 pa = p - a, ba = b - a;
   float t = clamp(dot(pa, ba)/max(dot(ba, ba), 1e-6), 0.0, 1.0);
@@ -16105,7 +16115,7 @@ float grvHeap(vec2 h, float px, out float shade){
 }
 vec3 grvFloor(vec3 alb, vec3 P, float mp){
   float aa = max(mp, 0.004);
-  float Lst = mmLum(alb) + 0.02;
+  float Lst = (gGrvLift >= 0.0 ? gGrvLift + uAlbLift : mmLum(alb)) + 0.02;   // (repair 79: the flags' plain stone, no joint printed through)
   const float KB = 0.15;             // the kerb's width
   const float KH = 0.075;            // and its height over the flags
 #if MM_FLAGK == 3
@@ -17311,12 +17321,20 @@ void main(){
       pat = (0.50 + 0.40*slab) + 0.10*wear - jl*0.90 + 0.12*arF*(1.0 - jl) - 0.10*arN
           + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
       cellv = 0.35 + 0.40*slab;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+      gGrvLift = 0.40*(0.5 - slab) + jl*0.90 - 0.12*arF*(1.0 - jl) + 0.10*arN;   // (repair 79)
+      gGrvCv = 0.55;
+#endif
 #if MM_FLAGK == 4
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
 #endif
     } else {
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
     cellv = slab;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+    gGrvLift = 0.62*(0.5 - slab) + joint*0.95;   // (repair 79)
+    gGrvCv = 0.5;
+#endif
     }
 #if MM_FLAGK == 1
     /* ROUND 39 (RHODONITE): THE KITCHEN'S FLAGS, SMALL AND WORN. Both
@@ -18314,6 +18332,12 @@ void main(){
 #endif
   alb = mix(alb, vec3(mmLum(alb))*1.35 + 0.012, coping*0.55);
   alb *= mix(vec3(1.0), vec3(1.10, 0.95, 0.80), earth*0.70);
+#endif
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  /* (repair 79: the flags' plain stone over what this pixel's albedo is --
+     the graves' and the slab's own value, gGrvLift above) */
+  gGrvLift = gGrvCv < 0.0 ? -1.0
+           : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
 #if MM_RUGK == 6
