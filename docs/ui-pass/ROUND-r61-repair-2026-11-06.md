@@ -1209,3 +1209,17 @@ Branch `ui/r61-repair73` (`d5c4b117` crypt, `17eee3db` attic, `2aad1f82` greenho
 Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, attic-observatory 53/0, greenhouse 45/0, grounding, steam-deck green.
 
 Key: `PAIRED-r61-repair73-key.json`. Evidence: `D:/UILOOP/s21/ev73/`.
+
+## Repair 74: what both of repair 73's judges named. Crypt moss MERGED `8e6c640b` 6-0; greenhouse baskets and attic roof LOST 0-4 each, cut (2026-11-20)
+
+Branch `ui/r61-repair74` (`74133c15` greenhouse, `9c369404` attic, `28263542` + `43ef7462` crypt); merged as `ui/r61-repair74c`, the two crypt commits cherry-picked onto `00946c51` (link-queue 104/0, crypt 41/0 re-run on the cut).
+
+- **Crypt moss (6-0, by 1, near-identical at 1x):** each tuft a dark green mass with a lit top and a few blades, a second tuft at the corner the camera sees round, `r74MossSide` carrying moss along the side face's foot, a soft contact shadow. Both judges: the new "mounded moss tufts lit on top" against the old "thin bright-green zigzag", "scattered pixel sprigs". Crypt prop 4.9 s (`pow` rewritten as products).
+- **Greenhouse baskets (LOST 0-4, by 2):** five lobed frond clumps and a rounded bowl replaced 73's striped mound, but dimmed to fit the night glass: "dark lumpy clumps", "nearly lost against the dark glass at 1x". Repair 73's lit striped domes stay. Judge 2: the dark version's LOBED silhouette is the better shape. Next time: keep 73's light and value, change only the silhouette to lobes.
+- **Attic roof (LOST 0-4, by 1):** crisp 1.5 px arrises and hard-edged undersides replaced 73's soft lit purlins, and the mean fell (35.2 -> 32.9): "thin ruled double lines on black". Repair 73's broad lit purlins stay. Asked: keep that broad lit face, give it a crisp lower edge, and let it stop the rafters behind it (now they run through it).
+
+**The lesson again:** a refinement that DIMS a drawn thing loses even when its shape is better ("Remove only for something richer"); hold the value and light that won, change only the form.
+
+**Capture fault:** the builder's "before" batch came out regrained (control foyer 293,501 px off, the "after" session's own throwaway matching "after" exactly); "before" recaptured from `00946c51` in `base` on 8711, control 0 px. COMMON.md now requires the control diff before a report.
+
+Key: `PAIRED-r61-repair74-key.json`. Evidence: `D:/UILOOP/s21/ev74/` (clean befores in `ev74/rb/`).

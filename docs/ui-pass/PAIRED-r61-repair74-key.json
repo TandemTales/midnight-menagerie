@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-greenhouse-conservatory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-greenhouse-palm": {
+  "new_is_A": true
+ },
+ "SURVEY-room-attic-attic": {
+  "new_is_A": false
+ },
+ "SURVEY-room-attic-chart": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-chapel": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-ossuary": {
+  "new_is_A": false
+ }
+}
