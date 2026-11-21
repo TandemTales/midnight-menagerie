@@ -16148,11 +16148,48 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       float cr = min(max(abs(sq.x) - 0.045, abs(sq.y + 0.05) - 0.58),
                      max(abs(sq.y + 0.28) - 0.045, abs(sq.x) - 0.22));
       float cut = 1.0 - smoothstep(-aa, aa, cr);
-      vec3 tc = sl*(1.0 - 0.60*cut);
-      tc *= 1.0 - 0.70*(1.0 - smoothstep(0.0, aa*1.5, abs(cr)));          // the cut's edge inked
-      tc *= 1.0 + 0.30*(1.0 - smoothstep(0.0, aa*2.0 + 0.015, -dQs));     // its arris catches the light
-      tc *= 1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dQs)));          // and is inked
-      vec3 fc = sl*0.55*(1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dPs))));
+      /* (round 61 repair 78, both of repair 77's judges: "the crypt's front
+         slabs and floor are hazy". The slab CUT in stone, not printed on it:
+         every cut -- the cross, a border run round the top a hand in, two
+         short lines of lettering at its foot -- dark in its bed, a coloured
+         dark, with the lip on the eye's side of it catching the light (the
+         same cut looked up a centimetre further from the eye: in the cut
+         there and not here is its near lip); the top's arris a chamfer, lit
+         where it turns to the eye, shaded where it turns away) */
+      vec2 cL = uCamera.xz - uGrvSlab.xy;
+      cL = vec2(ca*cL.x + sa*cL.y, -sa*cL.x + ca*cL.y);
+      vec2 toE = normalize(cL - sq);
+      vec2 sq2 = sq - toE*0.014;
+      float cr2 = min(max(abs(sq2.x) - 0.045, abs(sq2.y + 0.05) - 0.58),
+                      max(abs(sq2.y + 0.28) - 0.045, abs(sq2.x) - 0.22));
+      /* the border, a hand in from the arris; the lettering, two rows of
+         short strokes, each its own length */
+      float bd = abs(dQs + 0.065) - 0.007;
+      vec2 e2 = abs(sq2) - SE;
+      float bd2 = abs(max(e2.x, e2.y) + 0.065) - 0.007;
+      float lr = abs(fract((sq.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
+      float li = floor((sq.y - 0.62)/0.080), lc = floor(sq.x/0.046);
+      float lt = max(max(lr, abs(fract(sq.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(lc, li))),
+                     max(abs(sq.x) - 0.20 + 0.06*li, max(0.62 - sq.y, sq.y - 0.78)));
+      float lr2 = abs(fract((sq2.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
+      float lt2 = max(max(lr2, abs(fract(sq2.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(floor(sq2.x/0.046), floor((sq2.y - 0.62)/0.080)))),
+                      max(abs(sq2.x) - 0.20 + 0.06*li, max(0.62 - sq2.y, sq2.y - 0.78)));
+      float cuts = min(cr, min(bd, lt)), cuts2 = min(cr2, min(bd2, lt2));
+      float inC = 1.0 - smoothstep(-aa, aa, cuts);
+      float lip = (1.0 - inC)*(1.0 - smoothstep(-aa, aa, cuts2));
+      vec3 tc = mix(sl, sl*vec3(0.36, 0.28, 0.21), inC);
+      tc *= 1.0 + 0.60*lip;
+      tc *= 1.0 - 0.60*(1.0 - smoothstep(0.0, aa*1.3, abs(cuts)))*(1.0 - lip);   // the far edge of each cut, a fine line
+      vec2 nE = eq.x > eq.y ? vec2(sign(sq.x), 0.0) : vec2(0.0, sign(sq.y));
+      float fE = dot(nE, toE);
+      float chf = 1.0 - smoothstep(0.022, 0.022 + aa, -dQs);
+      tc *= 1.0 + chf*(0.55*smoothstep(0.0, 0.6, fE) - 0.30*smoothstep(0.0, -0.6, fE));   // the chamfer
+      tc *= 1.0 - 0.25*(1.0 - smoothstep(0.0, aa*1.2, abs(dQs + 0.022)))*smoothstep(0.0, 0.6, fE);   // its crisp line onto the top
+      tc *= 1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dQs)));          // the arris inked
+      /* the side face a stop under the top, lighter under the arris and
+         darkening to a crisp line where it stands on the flags */
+      float hS = clamp(-dPs/max(dQs - dPs, 1e-3), 0.0, 1.0);
+      vec3 fc = sl*vec3(0.52, 0.48, 0.42)*(0.70 + 0.45*hS)*(1.0 - 0.85*(1.0 - smoothstep(0.0, aa*1.6, abs(dPs))));
       alb = mix(alb, tc, top);
       alb = mix(alb, fc, side);
       gGrvCov = max(gGrvCov, top + side);
@@ -16195,15 +16232,22 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
     vec3 kt = ks*(1.0 - 0.55*kj);
     kt *= 1.0 + 0.35*(1.0 - smoothstep(0.0, aa*2.0 + 0.018, KB - dQ));
     kt *= 1.0 - 0.70*(1.0 - smoothstep(0.0, aa*1.5, abs(dQ - KB)));
-    kt *= 1.0 - 0.80*(1.0 - smoothstep(0.0, aa*1.5, abs(dQ)));
+    /* (round 61 repair 78: the mouth's arris a LIT lip, as the slab's
+       chamfer -- a band of light along it and only a fine line where it
+       goes over, never the hard black it was) */
+    kt *= 1.0 + 0.40*(1.0 - smoothstep(0.004, 0.022 + aa, dQ))*step(0.0, dQ);
+    kt *= 1.0 - 0.45*(1.0 - smoothstep(0.0, aa*1.2, abs(dQ)));
     kt = mix(kt, kt*vec3(0.74, 0.92, 0.60), 0.40*step(0.72, kId));   // (lichen on one stone in four)
     /* THE OUTER FACE toward you: the candles are at the head, so it is in
        its own shade, darker to its foot where it meets the flags */
     float hF = clamp((KB - dOpen)/max(dQ - dOpen, 1e-3), 0.0, 1.0);   // how far up the face
     vec3 kf = ks*0.62*(0.55 + 0.45*hF)*(1.0 - 0.45*kj);
+    /* (round 61 repair 78: and its foot a crisp line where it stands on the
+       flags) */
+    kf *= 1.0 - 0.55*(1.0 - smoothstep(0.0, aa*1.6, KB - dOpen));
     /* THE INNER FACE of the far kerb, toward you and away from the candles:
-       dark stone */
-    vec3 ki = ks*0.40*(1.0 - 0.45*kj);
+       dark stone (repair 78: a coloured dark, warm, a stop under the top) */
+    vec3 ki = ks*vec3(0.46, 0.39, 0.31)*(1.0 - 0.45*kj);
     vec3 ka = kt*wTop + kf*wFace + ki*wInner;
     /* and a hand of shadow round its foot on the flags */
     alb *= 1.0 - 0.55*(1.0 - smoothstep(0.0, 0.07 + aa, dOpen - KB))*step(KB, dOpen)*(1.0 - wTop);
@@ -16274,13 +16318,16 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       /* the far wall faces the eye and the candles' spill; the sides are
          turned away */
       float facing = (t >= tz - 1e-4 && dir.z < 0.0) ? 0.85 : 0.55;
-      pc *= facing*mix(1.0, 0.35, smoothstep(0.0, D, hy));
+      /* (round 61 repair 78: falling to a COLOURED dark, the earth's warm
+         brown, never to black) */
+      pc *= facing*mix(vec3(1.0), vec3(0.50, 0.38, 0.27), smoothstep(0.0, D, hy));
       float corner = min(g.z - abs(H.x), g.w - abs(H.y));
-      pc *= 1.0 - 0.6*(1.0 - smoothstep(0.0, aa*1.5 + 0.003, corner));
+      pc *= 1.0 - 0.45*(1.0 - smoothstep(0.0, aa*1.5 + 0.003, corner));
       k = 0.92;
     }
-    /* the mouth's own edge, a line of the deepest dark under the kerb */
-    pc *= 1.0 - 0.7*(1.0 - smoothstep(0.0, aa*1.5, -dQ));
+    /* the mouth's own edge, a line of the deepest dark under the kerb (repair
+       78: a warm one) */
+    pc *= mix(vec3(1.0), vec3(0.42, 0.33, 0.26), 1.0 - smoothstep(0.0, aa*1.5, -dQ));
     alb = mix(alb, pc, wCist);
     gGrvCov = max(gGrvCov, wCist);
     gGrvK = mix(gGrvK, k, wCist);
