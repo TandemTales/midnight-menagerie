@@ -24368,7 +24368,7 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
-#if MM_SH30 || MM_SH51
+#if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
    to the floor. Laid in main, after the ceilings, with repair 83's bounce;
@@ -31929,8 +31929,14 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float rib = max(abs(b.y - 0.33) - 0.016, abs(b.x) - 0.09);
   rib = min(rib, min(wfEll(b - vec2(-0.03, 0.33), vec2(0.03, 0.025)), wfEll(b - vec2(0.03, 0.33), vec2(0.03, 0.025))));
   wfLay(col, ink, rib, vec3(0.70, 0.18, 0.24), px, 0.7);
-#if MM_SH51
+#if MM_SH51 || MM_SH87
+#if MM_SH87
+  /* (and the nursery's green or red one, the same: its foot "a featureless
+     black band" under a lit panel, both of 83's judges) */
+  {
+#else
   if (seed > 40.0) {
+#endif
     /* (round 61 repair 84, the ward's own chest: under its lit lid and
        panel the chest's foot "a black slab merged with the shadow", both of
        83's judges. Its base member is its FEET: their front a darker
@@ -38880,6 +38886,13 @@ void main(){
   if ((vShape > 45.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) {
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 47.5 ? 0.24 : 0.10, sp.y);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 84: AND THE TOY CHEST STANDS ON ITS FEET (gB84, from
+       wfChest, as the ward's does): the box's lowest hand-span and the
+       feet's fronts the boards' bounce in the chest's own green or red,
+       graded brightest at the boards; the box's bottom arris and the
+       lamp-side foot's outer arris a crisp edge of the room's light. */
+    col += albedo/(1.0 - 0.62*pfFoot*pfOn)*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)
+         *(gB84.x*0.90 + gB84.y*3.20 + gB84.z*6.00*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH88
