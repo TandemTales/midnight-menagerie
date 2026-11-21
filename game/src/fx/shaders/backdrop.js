@@ -12964,7 +12964,114 @@ float wallH(vec2 q, out float occ){
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
-    float ghPane = clear*ghTop*(1.0 - ghRib)*(1.0 - ghHeadIron)*(1.0 - ghScroll);
+    /* (round 61 repair 73, survey 24: the greenhouse's top among the darkest
+       left in the house -- its iron and its night glass fell to black over
+       the planting. What a conservatory hangs up there: a HANGING BASKET off
+       every rib, under its bracket on three chains (every second one hung
+       lower) -- a wire bowl
+       lined with moss, a fern mounded in it and an ivy trailing from it in
+       strands of its own lengths. Nothing emits: the lanterns on the staging
+       below reach up to it, so the bowl's underside and the strands' lower
+       leaves take their warm and its top stays dark; and the iron's lower
+       edges -- the frieze's and the roundel band's transom -- each a band
+       two pixels deep in it. The glass between stays the night's dark.) */
+    float r73Bk = 0.0;
+    vec3  r73C = vec3(0.0), r73Rcv = vec3(0.0);
+    /* (not in the vinery: its own rods are festooned up there already) */
+    float r73On = 1.0 - step(abs(uSubject - 23.0), 0.5);
+    if (uFar > 0.5 && r73On > 0.5) {
+      float rk  = floor(ghU/ghBW);
+      float bxr = ghU - (rk + 0.5)*ghBW;
+      float bh  = mmHash11(rk*3.71 + uSeed*1.3);
+      float hasB = step(0.12, bh)*ghTop*clear;
+      float yH = ghSP - 0.22;
+      float yR = yH - 0.85 - 0.16*bh - 0.45*step(0.5, mod(rk, 2.0));
+      float BR = 0.58 + 0.10*bh;
+      vec2  bp = vec2(bxr, q.y - yR);
+      if (hasB > 0.5 && abs(bp.x) < BR*1.5 && bp.y < yH - yR + 0.05 && bp.y > -1.45) {
+        /* the chains */
+        float chD = 1e3;
+        for (int k = 0; k < 3; k++){
+          vec2 ca = vec2(0.0, yH - yR), cb = vec2((float(k) - 1.0)*BR*0.90, 0.0);
+          vec2 pa = bp - ca, ba = cb - ca;
+          chD = min(chD, length(pa - ba*clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0)));
+        }
+        float cw = max(0.010, 0.45*ghPx);
+        float chain = (1.0 - smoothstep(cw, cw + ghPx, chD))*step(0.0, bp.y);
+        /* the bowl: wire ribs over the moss lining, a rolled rim */
+        vec2  e = bp/vec2(BR, 0.36);
+        float bowlD = (length(e) - 1.0)*0.36;
+        float bowl = clamp(0.5 - bowlD/ghPx, 0.0, 1.0)*step(bp.y, 0.0);
+        float wire = 1.0 - smoothstep(0.010, 0.010 + ghPx, abs(fract(bp.x/(BR*0.30) + 0.5) - 0.5)*BR*0.30);
+        float rim  = (1.0 - smoothstep(0.030, 0.030 + ghPx, abs(bp.y + 0.020)))*step(abs(bp.x), BR);
+        /* the fern mounded in it, its fronds' tips ragged */
+        float rg = 0.10*sin(bp.x*23.0 + bh*9.0) + 0.07*sin(bp.x*41.0 + bh*3.0);
+        float mnD = (length(vec2(bp.x/(BR*1.12), max(bp.y, 0.0)/(0.24 + 0.06*bh))) - 1.0 - rg*step(0.0, bp.y))*0.24;
+        float mound = clamp(0.5 - mnD/ghPx, 0.0, 1.0)*step(-0.03, bp.y);
+        /* the ivy, five strands from the rim, each its own length, a leaf
+           every hand down it by turns */
+        float ivy = 0.0, ivyT = 0.0, ivyL = 0.0;
+        for (int k = 0; k < 5; k++){
+          float fk = float(k);
+          float hk = mmHash11(rk*7.3 + fk*1.91 + uSeed);
+          float sx0 = (fk/4.0 - 0.5)*1.70*BR + (hk - 0.5)*0.10;
+          float L = 0.40 + 0.95*hk;
+          float t = -bp.y;
+          float sx = bp.x - sx0 - 0.05*sin(t*6.0 + fk*2.0 + bh*5.0);
+          float on = step(0.0, t)*step(t, L)*step(0.35, fract(hk*7.7 + 0.2));
+          float stem = (1.0 - smoothstep(0.008, 0.008 + ghPx, abs(sx)))*on;
+          float sd = mod(floor(t/0.075), 2.0)*2.0 - 1.0;
+          vec2  lq = vec2(sx - sd*0.034, mod(t, 0.075) - 0.0375)/vec2(0.036, 0.024);
+          float lf = clamp(0.5 - (length(lq) - 1.0)*0.024/ghPx, 0.0, 1.0)*on;
+          float sk = max(stem, lf);
+          ivyT = mix(ivyT, clamp(t/max(L, 0.1), 0.0, 1.0), sk*(1.0 - ivy));
+          ivyL = max(ivyL, lf);
+          ivy = max(ivy, sk);
+        }
+        ivy *= 1.0 - mound;
+        /* colours, front to back: the bowl, its rim, the fern, the ivy, the chains */
+        vec3 ironB = vec3(0.030, 0.030, 0.028);
+        vec3 moss  = vec3(0.050, 0.052, 0.026)*(0.80 + 0.40*bh);
+        vec3 fern  = mix(vec3(0.022, 0.052, 0.022), vec3(0.034, 0.068, 0.026), bh)*(0.72 + 0.40*(0.5 + 0.5*sin((abs(bp.x)*0.8 - bp.y*1.3)*42.0 + bh*4.0)));   // its fronds in chevrons from the crown
+        vec3 ivyC  = mix(vec3(0.020, 0.046, 0.022), vec3(0.032, 0.062, 0.026), fract(bh*5.3));
+        float under = smoothstep(0.05, -0.28, bp.y);          // the bowl's lower half faces the lamps
+        r73C = mix(moss, ironB, max(wire*0.85, rim));
+        float lit = 0.12 + 0.50*under;
+        r73C = mix(r73C, fern, mound);
+        lit = mix(lit, 0.18 + 0.35*smoothstep(0.20, -0.02, bp.y), mound);
+        r73C = mix(r73C, ivyC*(1.0 - 0.30*(1.0 - ivyL)), ivy);
+        lit = mix(lit, 0.35 + 0.65*ivyT, ivy);
+        r73Bk = clamp(max(max(bowl, mound), ivy), 0.0, 1.0);
+        r73C = mix(ironB, r73C, r73Bk);
+        lit *= r73Bk;
+        r73Bk = max(r73Bk, chain);
+        r73Rcv = r73C*vec3(1.00, 0.62, 0.30)*1.10*lit;
+        gInk = max(gInk, max(mmInkP(bowlD, ghPx, 1.0)*step(bp.y, 0.0)*(1.0 - mound)*(1.0 - ivy),
+                             mmInkP(mnD, ghPx, 1.0)*step(-0.03, bp.y))*0.75);
+      }
+    }
+    /* ...and along every wall, an IVY swagged from rib to rib under the
+       roundel band's transom, sagging between, its leaves by turns along
+       it; its lower leaves in the lanterns' warm */
+    {
+      float sxr = mod(ghU, ghBW) - ghBW*0.5;              // 0 mid-bay, the ribs at +-W/2
+      float sg = 0.34*(1.0 - (sxr/(ghBW*0.5))*(sxr/(ghBW*0.5)));
+      float dy = q.y - (ghBy - 0.25 - sg);
+      if (abs(dy) < 0.20 && ghTop*clear*r73On > 0.5 && r73Bk < 0.5) {
+        float stem = 1.0 - smoothstep(0.010, 0.010 + ghPx, abs(dy + 0.012*sin(ghU*9.0)));
+        float lx = mod(ghU, 0.095) - 0.0475;
+        float sd = mod(floor(ghU/0.095), 2.0)*2.0 - 1.0;
+        float lh = mmHash11(floor(ghU/0.095) + uSeed*2.3);
+        vec2  lq = vec2(lx, dy - sd*0.040)/vec2(0.044, 0.032)*(0.85 + 0.30*lh);
+        float lf = clamp(0.5 - (length(lq) - 1.0)*0.032/ghPx, 0.0, 1.0)*step(0.12, lh);
+        float iv = max(stem, lf);
+        vec3  ivC = mix(vec3(0.020, 0.046, 0.022), vec3(0.034, 0.064, 0.028), lh);
+        r73C = mix(r73C, ivC*(1.0 - 0.25*stem), iv);
+        r73Rcv = mix(r73Rcv, ivC*vec3(1.00, 0.62, 0.30)*1.10*(0.25 + 0.45*smoothstep(0.03, -0.05, dy)), iv);
+        r73Bk = max(r73Bk, iv);
+      }
+    }
+    float ghPane = clear*ghTop*(1.0 - ghRib)*(1.0 - ghHeadIron)*(1.0 - ghScroll)*(1.0 - r73Bk);
     vec3 ghIron = vec3(0.030, 0.034, 0.034);
     float ghIronM = clamp(ghRib + ghHeadIron + ghScroll, 0.0, 1.0);
     gCol = mix(gCol, ghGlass, ghPane);
@@ -12978,10 +13085,24 @@ float wallH(vec2 q, out float occ){
     gInk = max(gInk, ghCrack*ghPane*0.7);
     gPen = max(gPen, ghIronM);
     gGhPane = max(gGhPane, ghPane*(1.0 - ghCrack*0.5));
-    gGhGlassC = ghGlass;
+    gGhGlassC = mix(ghGlass, r73C*0.85, r73Bk);   // (repair 73: the basket lit only by what reaches it, not the moon's fill)
+    gGhPane = max(gGhPane, r73Bk);
     /* the moon in the old glass */
     gGhEmit += vec3(0.42, 0.52, 0.60)*0.040*ghSheen*ghPane*(1.0 - ghCrack)
              + vec3(0.30, 0.40, 0.46)*0.010*ghPane*smoothstep(1.5, uCeil, q.y);
+    /* (round 61 repair 73) the basket over the iron and the glass, and the
+       light the lanterns below lay on it and on the iron's lower edges */
+    gCol = mix(gCol, r73C, r73Bk);
+    gColAmt = max(gColAmt, r73Bk);
+    h += r73Bk*0.6;
+    gPen = max(gPen, r73Bk);
+    {
+      float ew = max(0.035, 2.0*max(gAAy, 1e-4));
+      float eF = mmBand(q.y, uCeil - 0.30, uCeil - 0.30 + ew)*ghHeadZ;
+      float eT = mmBand(q.y, ghBy - 0.244, ghBy - 0.244 + ew)*step(0.5, ghBandZ + ghHeadZ*0.0);
+      float eL = max(eF, eT)*(1.0 - r73Bk)*r73On;
+      gGhEmit += r73Rcv + ghIron*vec3(1.00, 0.62, 0.30)*2.6*eL;
+    }
 #endif
     /* EVEN, CRISP BARS (round 21 graft; both judges: the Greenhouse's
        "glazing grid's mullions are uneven in weight"). A 7 cm bar with a 5 cm
