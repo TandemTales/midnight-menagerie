@@ -38765,6 +38765,26 @@ void main(){
     col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.54)*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH82
+  /* ROUND 61 REPAIR 82: THE KITCHENS' NEAR FLOOR LIT OFF THE TERRACOTTA.
+     The floor things (82: the crates of potatoes, the sacks, the crocks,
+     the baskets) and the block on its legs (29) stood with their lower
+     fronts black -- the block's legs 82% under luma 8, a sack's foot and
+     the jug's at 5-10 of 255 beside tiles at 40-90 in the range's light.
+     The tiles give the fire back on them, warm (the terracotta's own,
+     softened), strongest at the foot and gone by 26 cm up: the crates'
+     boards and battens, the hessian and the glaze read down to the floor
+     as a darker but coloured plane, the lit tops stay the brightest, the
+     far side darker. In proportion to the lamps reaching the tiles there;
+     a pale paint (the salt glaze, the sacking) takes no more than a mid
+     one. */
+  if ((vShape > 81.5 && vShape < 82.5) || (vShape > 28.5 && vShape < 29.5)) {
+    float bnc82 = 1.0 - smoothstep(0.0, 0.26, sp.y);
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50;
+    float cap82 = vShape > 81.5 ? min(1.0, 0.24/max(mmLum(gWfCol), 1e-3)) : 1.0;
+    col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.50)*bnc82*1.30*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
