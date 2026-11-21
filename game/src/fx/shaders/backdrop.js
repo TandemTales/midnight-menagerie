@@ -24375,6 +24375,11 @@ float gWgShade = 1.0;
    0 everywhere it is not written) */
 vec3 gB84 = vec3(0.0);
 #endif
+#if MM_SH51 || MM_SH87
+/* (round 61 repair 85: a toy chest's side, the return at its far end --
+   the room's ambient and the boards' bounce graded to the floor; 0 off it) */
+float gS85 = 0.0;
+#endif
 #if MM_WINGS == 5
 /* (round 61 repair 53: and a COLOUR for the lit one, the churchyard's own --
    a stone's rock, the moss on it, the lantern's side of it. Laid after both
@@ -31962,6 +31967,18 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
     gB84 = vec3(onBx*smoothstep(0.110, 0.040, c.y)*(1.0 - aB),
                 max(aB, aF),
                 onFt*(1.0 - aF)*(0.04 + pow(clamp(1.0 - c.y/0.040, 0.0, 1.0), 2.0)));
+    /* (round 61 repair 85, survey 28's judge 2 and 84's: the chests' sides
+       "flat near-black slabs". The box's far end from the key is its SIDE,
+       a return of the same painted wood: a step darker than the front (the
+       key turns from it), never black -- the room's ambient on it and the
+       boards' bounce graded brightest at the floor, laid in main (gS85), so
+       its paint and its iron corner read. The corner where it turns from
+       the front a crisp line, ruled; the feet and the bear as they were.) */
+    float onR = (max(wfIn(box, px), wfIn(moul, px)))*(1.0 - wfIn(feet, px))*(1.0 - wfIn(bear, px));
+    float xr = -kq*c.x - (HW - 0.055);
+    float sR = smoothstep(-0.5*px, 0.5*px, xr)*onR;
+    gS85 = sR*(0.35 + pow(clamp(1.0 - c.y/0.32, 0.0, 1.0), 1.6));
+    ink = max(ink, (1.0 - smoothstep(0.4*px, 1.1*px, abs(xr)))*onR*0.70);
   }
 #endif
   gWfGloss = 0.25 + 0.6*wfIn(min(ball, moul), px);
@@ -38837,6 +38854,9 @@ void main(){
     float lt84 = mmLum(flr82);
     col += albedo/(1.0 - 0.62*pfFoot*pfOn)*cap82*lt84
          *(gB84.x*5.00 + gB84.y*12.0 + gB84.z*40.0*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 85: AND ITS SIDE A PLANE (gS85, from wfChest) -- the
+       room and the boards on the return, in the chest's own navy */
+    col += albedo*cap82*lt84*gS85*1.50*uGain;
   }
 #endif
 #if MM_SH82
@@ -38903,6 +38923,9 @@ void main(){
        lamp-side foot's outer arris a crisp edge of the room's light. */
     col += albedo/(1.0 - 0.62*pfFoot*pfOn)*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)
          *(gB84.x*0.90 + gB84.y*3.20 + gB84.z*6.00*smoothstep(0.0, 0.6*pfPx, sp.y))*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* ROUND 61 REPAIR 85: AND ITS SIDE A PLANE (gS85, from wfChest) -- the
+       room and the boards on the return, in the chest's own green or red */
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*gS85*0.60*uGain;
   }
 #endif
 #if MM_SH88
