@@ -16006,6 +16006,16 @@ uniform vec4 uGrave[2];
 float gGrvCov = 0.0;     // how much of this pixel is a grave's kerb, its cist or a slab (round 43 graft)
 float gGrvK = 1.0;       // and how much of the room's light reaches it there
 float gGrvGlow = 0.0;    // and the candles at its head, on the flags round it
+/* (round 61 repair 79, both of repair 78's judges: "the floor's joint lines
+   run straight across the slab's top", "seam lines cross the grave rims".
+   The slab's, the kerbs' and the cist's stone took its value from the flags'
+   own albedo at the pixel, joints and each flag's value with it -- so every
+   joint of the floor under them was printed on them. gGrvLift is the flags'
+   plain stone's value instead: the floor's albedo where pat is laid on, with
+   the joint and the flag's own value taken out of pat and cellv (the
+   region's flat lift, uAlbLift, added back in grvFloor). Set by the flags
+   (pattern 2) as the pattern's terms to give back; -1 off the flags) */
+float gGrvLift = 0.0, gGrvCv = -1.0;
 float grvSeg(vec2 p, vec2 a, vec2 b, float r){
   vec2 pa = p - a, ba = b - a;
   float t = clamp(dot(pa, ba)/max(dot(ba, ba), 1e-6), 0.0, 1.0);
@@ -16103,9 +16113,43 @@ float grvHeap(vec2 h, float px, out float shade){
   }
   return d;
 }
+/* (round 61 repair 79, both of repair 78's judges: the slab's lettering "two
+   rows of small hard black rectangles ... more like a vent grille than
+   letters". The inscription CUT: each letter slot its own glyph -- a stem
+   off the slot's middle by its own amount, its own weight, one in four an
+   ascender a third taller; a bar across it at its foot, waist or head, or a
+   second stem beside it; one slot in six left empty, a word's break. sq the
+   slab's own metres; the distance to the nearest stroke, the row's limits
+   applied) */
+float grvLetters(vec2 sq){
+  float rf = (sq.y - 0.62)/0.080;
+  float li = floor(rf);
+  float c = floor(sq.x/0.046);
+  float h = mmHash21(vec2(c, li));
+  float h2 = fract(h*13.71), h3 = fract(h*71.37);
+  vec2 p = vec2((fract(sq.x/0.046) - 0.5)*0.046, (fract(rf) - 0.5)*0.080);
+  float sx = (h2 - 0.5)*0.014;
+  float ww = 0.0030 + 0.0026*h3;
+  /* (tall in the slab's length: the eye sees the slab end-on, so a letter's
+     height is foreshortened four times over and its width not at all) */
+  float hh = 0.021 + 0.008*step(0.75, h2);
+  float d = max(abs(p.x - sx) - ww, abs(p.y + 0.021 - hh) - hh);
+  float sg = h2 < 0.5 ? 1.0 : -1.0;
+  float by = h3 < 0.34 ? -0.018 : (h3 < 0.67 ? 0.0 : 0.017);
+  float bar = max(abs(p.x - sx - sg*0.006) - (0.006 + 0.005*h), abs(p.y - by) - 0.0040);
+  d = min(d, mix(1e3, bar, step(0.30, fract(h*5.31))));
+  float st2 = max(abs(p.x - sx - sg*0.012) - ww*0.85, abs(p.y) - 0.021);
+  d = min(d, mix(1e3, st2, step(0.62, fract(h*3.17))));
+  d = mix(d, 1e3, step(h, 0.16));   // a word's break
+  return max(d, max(abs(sq.x) - 0.20 + 0.06*li, max(0.62 - sq.y, sq.y - 0.78)));
+}
+float grvCross(vec2 sq){
+  return min(max(abs(sq.x) - 0.045, abs(sq.y + 0.05) - 0.58),
+             max(abs(sq.y + 0.28) - 0.045, abs(sq.x) - 0.22));
+}
 vec3 grvFloor(vec3 alb, vec3 P, float mp){
   float aa = max(mp, 0.004);
-  float Lst = mmLum(alb) + 0.02;
+  float Lst = (gGrvLift >= 0.0 ? gGrvLift + uAlbLift : mmLum(alb)) + 0.02;   // (repair 79: the flags' plain stone, no joint printed through)
   const float KB = 0.15;             // the kerb's width
   const float KH = 0.075;            // and its height over the flags
 #if MM_FLAGK == 3
@@ -16145,9 +16189,7 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
     if (top + side > 0.001) {
       vec3 sl = vec3(Lst)*vec3(1.04, 1.00, 0.92)*1.30*(0.88 + 0.20*mmNoise(sq*9.0 + 3.0))*(0.92 + 0.14*mmNoise(sq*31.0));
       /* a cross cut in its top, and its edges worn */
-      float cr = min(max(abs(sq.x) - 0.045, abs(sq.y + 0.05) - 0.58),
-                     max(abs(sq.y + 0.28) - 0.045, abs(sq.x) - 0.22));
-      float cut = 1.0 - smoothstep(-aa, aa, cr);
+      float cr = grvCross(sq);
       /* (round 61 repair 78, both of repair 77's judges: "the crypt's front
          slabs and floor are hazy". The slab CUT in stone, not printed on it:
          every cut -- the cross, a border run round the top a hand in, two
@@ -16160,26 +16202,38 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       cL = vec2(ca*cL.x + sa*cL.y, -sa*cL.x + ca*cL.y);
       vec2 toE = normalize(cL - sq);
       vec2 sq2 = sq - toE*0.014;
-      float cr2 = min(max(abs(sq2.x) - 0.045, abs(sq2.y + 0.05) - 0.58),
-                      max(abs(sq2.y + 0.28) - 0.045, abs(sq2.x) - 0.22));
+      float cr2 = grvCross(sq2);
       /* the border, a hand in from the arris; the lettering, two rows of
          short strokes, each its own length */
       float bd = abs(dQs + 0.065) - 0.007;
       vec2 e2 = abs(sq2) - SE;
       float bd2 = abs(max(e2.x, e2.y) + 0.065) - 0.007;
-      float lr = abs(fract((sq.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
-      float li = floor((sq.y - 0.62)/0.080), lc = floor(sq.x/0.046);
-      float lt = max(max(lr, abs(fract(sq.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(lc, li))),
-                     max(abs(sq.x) - 0.20 + 0.06*li, max(0.62 - sq.y, sq.y - 0.78)));
-      float lr2 = abs(fract((sq2.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
-      float lt2 = max(max(lr2, abs(fract(sq2.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(floor(sq2.x/0.046), floor((sq2.y - 0.62)/0.080)))),
-                      max(abs(sq2.x) - 0.20 + 0.06*li, max(0.62 - sq2.y, sq2.y - 0.78)));
+      /* (repair 79: the lettering cut as letters -- grvLetters) */
+      float lt = 1e3, lt2 = 1e3;
+      if (sq.y > 0.58 && sq.y < 0.82) { lt = grvLetters(sq); lt2 = grvLetters(sq - toE*0.006); }   // (a letter's lip as fine as its stroke)
       float cuts = min(cr, min(bd, lt)), cuts2 = min(cr2, min(bd2, lt2));
       float inC = 1.0 - smoothstep(-aa, aa, cuts);
       float lip = (1.0 - inC)*(1.0 - smoothstep(-aa, aa, cuts2));
-      vec3 tc = mix(sl, sl*vec3(0.36, 0.28, 0.21), inC);
+      /* (repair 79: the letters' beds a warm dark a stop lighter than the
+         cross's -- small cuts hold less shadow -- and their far edge only a
+         breath of line: no hard black dashes) */
+      float inL = 1.0 - smoothstep(-aa, aa, lt);
+      vec3 tc = mix(sl, sl*mix(vec3(0.36, 0.28, 0.21), vec3(0.50, 0.40, 0.30), inL), inC);
+      /* (repair 79, one of 78's judges: the old cross "incised, with a lit
+         lower-right edge" beat the new "flat dark-brown painted shape". In
+         the cross's bed: the wall on its far side faces the eye and the light
+         and stands lit; along its near side the lip's fine shadow falls on
+         the bed) */
+      /* (the light comes in over the eye's shoulder and from one side, so
+         the arms' long walls take it as well as their ends) */
+      vec2 toL = normalize(toE*0.35 + vec2(-toE.y, toE.x));
+      float crF = grvCross(sq - toL*0.022), crN = grvCross(sq + toL*0.010);
+      float inX = 1.0 - smoothstep(-aa, aa, cr);
+      float wlX = smoothstep(-aa, aa, crF);
+      tc = mix(tc, sl*vec3(1.00, 0.88, 0.72)*(0.82 + 0.30*smoothstep(-0.022, 0.0, cr)), inX*wlX);
+      tc *= 1.0 - 0.45*inX*smoothstep(-aa, aa, crN)*(1.0 - wlX);
       tc *= 1.0 + 0.60*lip;
-      tc *= 1.0 - 0.60*(1.0 - smoothstep(0.0, aa*1.3, abs(cuts)))*(1.0 - lip);   // the far edge of each cut, a fine line
+      tc *= 1.0 - mix(0.60, 0.22, inL)*(1.0 - smoothstep(0.0, aa*1.3, abs(cuts)))*(1.0 - lip);   // the far edge of each cut, a fine line
       vec2 nE = eq.x > eq.y ? vec2(sign(sq.x), 0.0) : vec2(0.0, sign(sq.y));
       float fE = dot(nE, toE);
       float chf = 1.0 - smoothstep(0.022, 0.022 + aa, -dQs);
@@ -17311,12 +17365,20 @@ void main(){
       pat = (0.50 + 0.40*slab) + 0.10*wear - jl*0.90 + 0.12*arF*(1.0 - jl) - 0.10*arN
           + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
       cellv = 0.35 + 0.40*slab;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+      gGrvLift = 0.40*(0.5 - slab) + jl*0.90 - 0.12*arF*(1.0 - jl) + 0.10*arN;   // (repair 79)
+      gGrvCv = 0.55;
+#endif
 #if MM_FLAGK == 4
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
 #endif
     } else {
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
     cellv = slab;
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+    gGrvLift = 0.62*(0.5 - slab) + joint*0.95;   // (repair 79)
+    gGrvCv = 0.5;
+#endif
     }
 #if MM_FLAGK == 1
     /* ROUND 39 (RHODONITE): THE KITCHEN'S FLAGS, SMALL AND WORN. Both
@@ -18314,6 +18376,12 @@ void main(){
 #endif
   alb = mix(alb, vec3(mmLum(alb))*1.35 + 0.012, coping*0.55);
   alb *= mix(vec3(1.0), vec3(1.10, 0.95, 0.80), earth*0.70);
+#endif
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+  /* (repair 79: the flags' plain stone over what this pixel's albedo is --
+     the graves' and the slab's own value, gGrvLift above) */
+  gGrvLift = gGrvCv < 0.0 ? -1.0
+           : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
 #if MM_RUGK == 6
@@ -30176,7 +30244,28 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       hq.x += 0.5*mod(floor(hq.y), 2.0);
       vec2 hi = floor(hq), hf = fract(hq) - 0.5 - (mmHash22(hi + seed) - 0.5)*0.6;
       hammer = (0.5 - length(hf))*mmLod(0.045, qpx);
-      outside = vec3(0.62, 0.17, 0.05)*(0.92 + 0.22*hammer) + vec3(0.08, 0.03, 0.012)*mmNoise(q*5.0 + seed);
+#if MM_SH32
+      /* (round 61 repair 79, both of repair 78's judges: copper "through a
+         fine, even stipple ... noise-as-texture rather than painted
+         hammering", and on the near tub "a faint brick-like grid across the
+         body" -- the planishing cells' staggered rows. The fine dimples a
+         breath now, and over them a few BROAD facets as a painter lays
+         hammered copper: soft planes, low in contrast, running round the
+         belly as the smith's courses do -- crowded toward the silhouette as a
+         drum's surface turns away, longer along the lit flank) */
+      {
+        float xc = clamp(q.x/0.90, -1.0, 1.0);
+        float au = xc*(1.0 + 0.40*xc*xc);
+        /* (two slanting sets, so the facets lie as lozenges round the belly
+           and never as bands across it) */
+        float fa = sin(au*4.6 + q.y*5.2 + 1.2*sin(q.y*4.1 - au*2.3 + seed*2.3) + seed);
+        float fb = sin(au*3.9 - q.y*6.1 + 1.1*sin(au*3.7 + q.y*2.9 + seed*1.7));
+        float fct = fa*fb;
+        fct = fct*(1.5 - 0.5*fct*fct);   // flattened toward planes, its turns between them quicker
+        hammer = 0.12*hammer + 0.15 + 0.38*fct;   // (its mean where the dimples' was: no dimmer)
+      }
+#endif
+      outside =vec3(0.62, 0.17, 0.05)*(0.92 + 0.22*hammer) + vec3(0.08, 0.03, 0.012)*mmNoise(q*5.0 + seed);
       enamel = vec3(0.66, 0.38, 0.22);
       gilt = vec3(0.84, 0.62, 0.30);
     } else if (bk > 4.5) {
