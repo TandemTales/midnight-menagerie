@@ -27372,6 +27372,7 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
 /* (round 61 repair 81) the lantern's light off the boards on a trunk's
    lower front, given off by main() as wgE -- 0 everywhere else */
 vec3 gTrBounce = vec3(0.0);
+vec3 gTrSide = vec3(0.0);   // (round 61 repair 85: the same, on a trunk's end)
 vec3 trPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out float ink, out float moon){
   vec3 r;
   if (seed > 60.0) r = ahRugPaint(m, seed, px, E, kx, ink, moon);   // (round 47 graft)
@@ -27430,6 +27431,14 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     float eh = abs(length(vec2((t - 0.5)*abs(off.x)*3.0, (ye - 0.31)*1.4)) - 0.050) - 0.012;
     endC = mix(endC, vec3(0.07, 0.06, 0.05), w2In(eh, qpx));
     endC *= (kx*sd > 0.0 ? 0.78 : 0.50);
+    /* ROUND 61 REPAIR 85 (survey 28's judge 2 and judges of 81 and 84: the
+       trunks' side faces "a flat black slab" -- the blue trunk's left end).
+       The END is a plane of the same canvas, turned from the lamp: darker
+       than the front, never black. It takes the boards' bounce, graded
+       brightest at the floor as the front's did, and a little of the room,
+       so its canvas, battens, brass caps and handle read -- in the canvas's
+       own colour (navy stays navy), given off in main with the front's. */
+    gTrSide = isEnd*endC*E*vec3(1.00, 0.95, 0.90)*(1.20 + 4.40*(1.0 - smoothstep(0.0, 0.42, ye)))*(kx*sd > 0.0 ? 0.40 : 1.0)*step(ye, 0.62);
     ink = max(ink, isEnd*max(max(mmInkP(ye - 0.06, qpx, 1.0), mmInkP(ye - 0.12, qpx, 1.0)), max(mmInkP(ye - 0.30, qpx, 1.0), mmInkP(ye - 0.36, qpx, 1.0)))*0.65*step(ye, 0.46));
     /* the top: the dome's crown running back, lit, the straps and battens
        carried over it toward its far edge */
@@ -27609,6 +27618,7 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
   ink = max(ink, mmInkP(front, qpx, 1.2)*0.90);
   moon = 0.55*onL*dome + 0.65*(1.0 - onFront)*(1.0 - step(L, q.x*sd)) + 0.35*onSA*smoothstep(0.76, 0.85, q.y);
   gTrBounce *= onFront*(1.0 - onSA)*(1.0 - 0.72*ink);   // (repair 81: on the front only, under its lines)
+  gTrBounce += gTrSide*(1.0 - onFront)*(1.0 - onSA)*(1.0 - 0.72*ink);   // (repair 85: and the end, under its lines)
   return col;
 }
 /* 37  FURNITURE UNDER A DUST SHEET: a high-backed chair, or a cheval glass,
