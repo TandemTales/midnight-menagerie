@@ -38745,6 +38745,26 @@ void main(){
     col += albedo*flr82*vec3(1.00, 0.70, 0.42)*bnc82*(vShape < 27.5 ? 1.70 : 0.75)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH51
+  /* ROUND 61 REPAIR 82: THE DORMITORY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     ward's own toy chest, its bear and its bay horse (46 and 47 at seed
+     over 40, dealt only here) stood with their lower fronts at luma 0-1 --
+     the night-blue chest's moon and stars and its iron corners, the bear's
+     legs, the rockers lost in black. The boards give the lamps back on
+     them, warm (the boards' own red-brown, softened), strongest at the foot
+     and gone by 40 cm up: the chest's painted panel and the bear's plush
+     read as a darker but coloured plane; the lid, moulding and the horse's
+     back stay the lit planes, the far side darker. In proportion to the
+     lamps reaching the boards there. */
+  if (vShape > 45.5 && vShape < 47.5 && vSeed > 40.0) {
+    float bnc82 = 1.0 - smoothstep(0.0, 0.40, sp.y);
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50;
+    /* (a pale paint takes no more of it than a mid one: on the gilt lines
+       and the bear's plush at full it came back an orange streak) */
+    float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
+    col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.54)*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
