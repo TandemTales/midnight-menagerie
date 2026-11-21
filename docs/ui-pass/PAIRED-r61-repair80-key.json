@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-attic-attic": {
+  "new_is_A": true
+ },
+ "SURVEY-room-attic-eaves": {
+  "new_is_A": false
+ },
+ "SURVEY-room-attic-observatory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-catacombs": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-charnel": {
+  "new_is_A": true
+ },
+ "SURVEY-room-crypt-cryptchapel": {
+  "new_is_A": false
+ }
+}

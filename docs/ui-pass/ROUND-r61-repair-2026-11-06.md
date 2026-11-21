@@ -1290,3 +1290,17 @@ Branch `ui/r61-repair79` (`c3340894` seams, `74bd404a` lettering and cross, `9c9
 Tests: link-queue 104/0, room-mood 340/0, bathhouse 81/0, crypt 41/0, grounding, steam-deck green; control 0 px. Crypt floors +5%, +6%.
 
 Key: `PAIRED-r61-repair79-key.json`. Evidence: `D:/UILOOP/s21/ev79/`.
+
+## Repair 80: the attic's and the crypt's surfaces as material. The tooth cut LOST 0-14; 80b (painted work, house tooth) MERGED `95828c32`, 13-1 (2026-11-21)
+
+Branch `ui/r61-repair80` (`91da5a1c` attic boards, `e7298650` trunks and dust sheets, `c266b928` crypt flags), captured and judged on C: (`C:/UILOOP/s22`, D: detached). Asked by BOTH of survey 27's judges: "the grain is the same fine stipple everywhere".
+
+- **The finding:** the stipple was not in the floor shaders (both floors already on the calm near-floor path, 4% of their own grit) but the post grade's canvas TOOTH at the house's 0.097, boosted up to 2.3x in darks. Repair 80 set `tooth: 0.040` (the hedge's and graveyard's) on the attic and the crypt.
+- **That LOST 0-14** (every room, both judges): without it "stone, leather and canvas read smooth and plasticky", flags "like vinyl tile"; the mottled version "closer to the samples' grimy, hand-painted look". Both judges did prefer the new boards' lengthwise grain at 3x. **Keep the tooth; paint material-following grain under it.**
+- **80b** (`8308a410`): the three commits with the palettes put back. **13-1:** attic 6-0 (dust sheets' deeper fold troughs, boards' faint lengthwise grain and lit bevel by the joint, trunk studs small and shadowed instead of "stickers"); crypt 7-1 (the end kerbs one stone: the old "dark diagonal floor-joint band" across kerb top and riser gone in catacomb, catacombs, charnel; the one loss, cryptchapel with one judge, on the flags' arris and a bright sliver on the near kerb's outer corner).
+
+**Named by both (80b):** the floors still a fine, even mottle, wood grain and stone veining wanted strong enough to read at 1x; the near trunks' fronts fall to near-black below the strap (a warm bounce from the floor); dust sheets soft-edged, wanting a crisp hem and a lit top edge. Named by one: the mid-distance planks under the moon window break into short horizontal bright dashes; far crypt flags in streaky horizontal bands.
+
+Tests (80): link-queue 104/0, room-mood 340/0, attic-observatory 53/0, crypt 41/0, grounding, steam-deck green; control 0 px (80 and 80b). Attic prop +2%, attic floor +13-15%, crypt floors +8%.
+
+Keys: `PAIRED-r61-repair80-key.json`, `PAIRED-r61-repair80b-key.json`. Evidence: `C:/UILOOP/s22/ev80/`, `ev80b/`.
