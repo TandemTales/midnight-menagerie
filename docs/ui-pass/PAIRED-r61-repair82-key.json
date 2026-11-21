@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kitchens-scullery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-pumpkin-courtyard": {
+  "new_is_A": true
+ },
+ "SURVEY-room-pumpkin-gate": {
+  "new_is_A": true
+ },
+ "SURVEY-room-pumpkin-patch": {
+  "new_is_A": true
+ },
+ "SURVEY-room-pumpkin-pond": {
+  "new_is_A": true
+ },
+ "SURVEY-room-sleeping-dormitory": {
+  "new_is_A": true
+ }
+}

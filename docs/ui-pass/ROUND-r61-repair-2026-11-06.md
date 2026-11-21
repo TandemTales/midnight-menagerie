@@ -1320,3 +1320,13 @@ Link: attic floor 2.1 -> 1.8 s; attic prop +4-9% in ratio (12.6 s measured in th
 Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, grounding, steam-deck green; control 0 px.
 
 Key: `PAIRED-r61-repair81-key.json`. Evidence: `C:/UILOOP/s22/ev81/`.
+
+## Repair 82 -- near props lit to the floor in three more wings (merged 13-0-1, `4916905f`)
+
+Repair 81's floor bounce, generalised. The builder measured every wing's near props for lower-front pixels under luma 8 (props-on vs `props=0` masks) and took the worst three: pumpkin (23.2k px, 34%), sleeping (21.1k, 43%), kitchens (16.6k, 22%). Each wing got its own block before the pen in `backdrop.js` (`MM_SH27`, `MM_SH51` dormitory shapes 46/47, `MM_SH82`): a warm bounce on the prop's own colour, strongest at the foot, scaled by the light reaching that spot, arithmetic only. Feet: jacks 1.6-3.0 -> 8-13, bales 7-8 -> 18-27, chest 0.3 -> 11, bear 0.4 -> 11, rockers 0.2 -> 25, crates 10-12 -> 18. Tops unchanged except the short green jug. Control `foyer:parlor` 0 px; bedroom 0 px.
+
+Link (slow machine state, ratios to untouched wings): pumpkin 0%, kitchens about +4%, sleeping about +5-7% -- re-time sleeping in a fast state.
+
+Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, sleeping-quarters 62/0, kitchens 20/0, grounding PASS, steam-deck 6/0.
+
+Paired, two blind judges: new won every room with both judges by 1, except pond (judge 2: 0). Named by BOTH judges: the dormitory toy chest's navy panel takes a lavender/pink haze at its lower left; contact shadows under the props are soft and offset, so they hover a little. Named by one: an orange cast on the blue squash undersides; a reddish band on the flour/XXX sacks (judge 2: in both versions); an orange edge on a kitchen crate post. Next: the chest's bounce in its own navy, and a tight dark contact shadow at each foot.
