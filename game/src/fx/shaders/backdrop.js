@@ -27409,9 +27409,49 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     stud = min(stud, length(vec2(ax - L*0.42, vy)) - 0.0105 + step(0.44, q.y)*1e3);
     float onSt = w2In(stud, qpx)*onFront;
     colF = mix(colF, brass*(0.55 + 0.70*smoothstep(-0.006, 0.006, -(q.y - 0.0)*0.0 + kx*(q.x - floor(q.x/0.085 + 0.5)*0.085))), onSt);
+    /* (round 61 repair 80: each head a stop down, and one lit point on it
+       toward the lamp -- a domed stud catches the light as a point) */
+    {
+      vec2 sc1 = vec2((floor(q.x/0.085) + 0.5)*0.085, abs(q.y - 0.09) < abs(q.y - 0.33) ? 0.09 : 0.33);
+      vec2 sc2 = vec2(sign(q.x)*L*0.42, (floor(q.y/0.085) + 0.5)*0.085);
+      vec2 lo = vec2(kx*0.0045, 0.0045);
+      float dpt = min(length(q - sc1 - lo), length(q - sc2 - lo) + step(0.44, q.y)*1e3);
+      float spt = clamp(1.3 - dpt/max(qpx, 1e-5), 0.0, 1.0)*onSt;
+      colF = mix(colF, brass*0.38, onSt*(1.0 - spt));
+      colF = mix(colF, brass*1.75, spt);
+    }
     inkF = max(inkF, mmInkP(stud, qpx, 0.8)*onFront*0.55*mmLod(0.02, qpx));
     /* the crown of the lid, rubbed bright where it is lifted */
     colF *= 1.0 + 0.30*onL*smoothstep(0.55, 0.61, q.y)*(1.0 - bat);
+  }
+  /* ROUND 61 REPAIR 80 (survey 27, both judges: "painted detail on the
+     near props, which still read as flat-textured boxes (the attic trunks
+     ...)"). The trunk at its own scale: the valance, the corner caps and
+     the bottom caps as METAL -- a lit top edge and a darker underside --
+     the valance throwing a shade on the body under it and the hasp its
+     shadow on the canvas away from the lamp; and the canvas scuffed in a
+     few long, dull marks where it has been dragged and stacked. */
+  {
+    float onCan2 = onFront*(1.0 - bat)*(1.0 - strap);
+    float mTop = max(w2Band(q.y, 0.468, 0.480, qpx)*val, cap*max(w2Band(q.y, 0.467, 0.480, qpx), w2Band(q.y, 0.063, 0.075, qpx)));
+    float mBot = max(w2Band(q.y, 0.440, 0.452, qpx)*val, cap*max(w2Band(q.y, 0.400, 0.413, qpx), w2Band(q.y, 0.0, 0.013, qpx)));
+    colF *= (1.0 + 0.95*mTop)*(1.0 - 0.60*mBot);
+    float shV = smoothstep(0.385, 0.440, q.y)*step(q.y, 0.440)*onB*(1.0 - clamp(cap, 0.0, 1.0));
+    float shH = w2In(mmBox(q - vec2(-0.012*kx, 0.406), vec2(0.045, 0.075), 0.012), qpx)*(1.0 - w2In(min(hasp, plate), qpx))*onB;
+    colF *= (1.0 - 0.35*shV)*(1.0 - 0.50*shH);
+    float scf = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float h1 = mmHash11(seed*3.7 + fi*7.1), h2 = mmHash11(seed*5.3 + fi*3.9), h3 = mmHash11(seed*1.9 + fi*11.3);
+      vec2 sa = vec2((h1 - 0.5)*1.5*L, 0.15 + 0.22*h2);
+      vec2 sdr = normalize(vec2(1.0, (h3 - 0.5)*0.5));
+      float sl = 0.12 + 0.20*h3;
+      vec2 pa = q - sa;
+      float st = clamp(dot(pa, sdr)/sl, 0.0, 1.0);
+      float tp = sin(3.14159*st);
+      scf = max(scf, (1.0 - smoothstep(0.0, 0.013*tp + qpx*0.5, length(pa - sdr*sl*st)))*tp);
+    }
+    colF = mix(colF, mix(vec3(0.30, 0.27, 0.22), canvas, 0.35), 0.40*scf*onCan2);
   }
   colF *= (0.86 + 0.24*smoothstep(-L, L, q.x*kx))*1.15;
   col = mix(col, colF*E, max(onFront, w2In(max(hnd, L - ax), qpx)));
@@ -27433,6 +27473,11 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     sm = mix(sm, brass*0.85, ccap);
     float welt = (1.0 - smoothstep(0.0, 0.012 + qpx, abs(smallF + 0.014)))*onSF;
     sm *= 1.0 - 0.45*welt;
+    /* (round 61 repair 80: its lid's seam, a dark line with the lid's lit
+       lip over it, and its front's foot in its own shade) */
+    float seamC = w2Band(q.y, 0.796, 0.804, qpx)*onSF;
+    float lipC  = w2Band(q.y, 0.804, 0.813, qpx)*onSF;
+    sm *= (1.0 - 0.50*seamC)*(1.0 + 0.40*lipC)*(1.0 - 0.30*(1.0 - smoothstep(0.61, 0.67, q.y))*onSF);
   }
   sm *= mix(step(L*0.12 + L2, q.x*sd)*(kx*sd > 0.0 ? 0.78 : 0.55) + (1.0 - step(L*0.12 + L2, q.x*sd))*1.25, 1.0, onSF);
   col = mix(col, sm*E, onSA);
@@ -27570,7 +27615,12 @@ vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out floa
      metre a sheet's width held two, and read as a box with a crease) */
   float NF = 20.0 + 10.0*t;
   float ph = m.x*NF + 0.9*sin(m.y*2.4 + seed*3.0) + seed*5.0;
-  float crest = 0.5 + 0.5*cos(ph);
+  /* (round 61 repair 80, survey 27: "painted detail on the near props" --
+     the folds each their own width, not an even ribbing, and each turned
+     to the lamp: its lit flank toward it, its hollow shadowed) */
+  ph += 1.3*sin(m.x*NF*0.31 + seed*2.3);
+  float crest = clamp(0.5 + 0.5*cos(ph) + 0.22*kx*sin(ph), 0.0, 1.0);
+  crest = crest*crest*(3.0 - 2.0*crest);
   /* (round 35 graft, J2 on the library's sheet: "folds, a draped hem and a
      darker tone" -- the folds run the whole fall of the cloth, half-weight
      where it lies over the top and full toward the hem; and the linen a
