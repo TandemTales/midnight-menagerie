@@ -16148,11 +16148,48 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       float cr = min(max(abs(sq.x) - 0.045, abs(sq.y + 0.05) - 0.58),
                      max(abs(sq.y + 0.28) - 0.045, abs(sq.x) - 0.22));
       float cut = 1.0 - smoothstep(-aa, aa, cr);
-      vec3 tc = sl*(1.0 - 0.60*cut);
-      tc *= 1.0 - 0.70*(1.0 - smoothstep(0.0, aa*1.5, abs(cr)));          // the cut's edge inked
-      tc *= 1.0 + 0.30*(1.0 - smoothstep(0.0, aa*2.0 + 0.015, -dQs));     // its arris catches the light
-      tc *= 1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dQs)));          // and is inked
-      vec3 fc = sl*0.55*(1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dPs))));
+      /* (round 61 repair 78, both of repair 77's judges: "the crypt's front
+         slabs and floor are hazy". The slab CUT in stone, not printed on it:
+         every cut -- the cross, a border run round the top a hand in, two
+         short lines of lettering at its foot -- dark in its bed, a coloured
+         dark, with the lip on the eye's side of it catching the light (the
+         same cut looked up a centimetre further from the eye: in the cut
+         there and not here is its near lip); the top's arris a chamfer, lit
+         where it turns to the eye, shaded where it turns away) */
+      vec2 cL = uCamera.xz - uGrvSlab.xy;
+      cL = vec2(ca*cL.x + sa*cL.y, -sa*cL.x + ca*cL.y);
+      vec2 toE = normalize(cL - sq);
+      vec2 sq2 = sq - toE*0.014;
+      float cr2 = min(max(abs(sq2.x) - 0.045, abs(sq2.y + 0.05) - 0.58),
+                      max(abs(sq2.y + 0.28) - 0.045, abs(sq2.x) - 0.22));
+      /* the border, a hand in from the arris; the lettering, two rows of
+         short strokes, each its own length */
+      float bd = abs(dQs + 0.065) - 0.007;
+      vec2 e2 = abs(sq2) - SE;
+      float bd2 = abs(max(e2.x, e2.y) + 0.065) - 0.007;
+      float lr = abs(fract((sq.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
+      float li = floor((sq.y - 0.62)/0.080), lc = floor(sq.x/0.046);
+      float lt = max(max(lr, abs(fract(sq.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(lc, li))),
+                     max(abs(sq.x) - 0.20 + 0.06*li, max(0.62 - sq.y, sq.y - 0.78)));
+      float lr2 = abs(fract((sq2.y - 0.62)/0.080) - 0.5)*0.080 - 0.017;
+      float lt2 = max(max(lr2, abs(fract(sq2.x/0.046) - 0.5)*0.046 - 0.005 - 0.006*mmHash21(vec2(floor(sq2.x/0.046), floor((sq2.y - 0.62)/0.080)))),
+                      max(abs(sq2.x) - 0.20 + 0.06*li, max(0.62 - sq2.y, sq2.y - 0.78)));
+      float cuts = min(cr, min(bd, lt)), cuts2 = min(cr2, min(bd2, lt2));
+      float inC = 1.0 - smoothstep(-aa, aa, cuts);
+      float lip = (1.0 - inC)*(1.0 - smoothstep(-aa, aa, cuts2));
+      vec3 tc = mix(sl, sl*vec3(0.36, 0.28, 0.21), inC);
+      tc *= 1.0 + 0.60*lip;
+      tc *= 1.0 - 0.60*(1.0 - smoothstep(0.0, aa*1.3, abs(cuts)))*(1.0 - lip);   // the far edge of each cut, a fine line
+      vec2 nE = eq.x > eq.y ? vec2(sign(sq.x), 0.0) : vec2(0.0, sign(sq.y));
+      float fE = dot(nE, toE);
+      float chf = 1.0 - smoothstep(0.022, 0.022 + aa, -dQs);
+      tc *= 1.0 + chf*(0.55*smoothstep(0.0, 0.6, fE) - 0.30*smoothstep(0.0, -0.6, fE));   // the chamfer
+      tc *= 1.0 - 0.25*(1.0 - smoothstep(0.0, aa*1.2, abs(dQs + 0.022)))*smoothstep(0.0, 0.6, fE);   // its crisp line onto the top
+      tc *= 1.0 - 0.75*(1.0 - smoothstep(0.0, aa*1.4, abs(dQs)));          // the arris inked
+      /* the side face a stop under the top, lighter under the arris and
+         darkening to a crisp line where it stands on the flags */
+      float hS = clamp(-dPs/max(dQs - dPs, 1e-3), 0.0, 1.0);
+      vec3 fc = sl*vec3(0.52, 0.48, 0.42)*(0.70 + 0.45*hS)*(1.0 - 0.85*(1.0 - smoothstep(0.0, aa*1.6, abs(dPs))));
       alb = mix(alb, tc, top);
       alb = mix(alb, fc, side);
       gGrvCov = max(gGrvCov, top + side);
@@ -16195,15 +16232,22 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
     vec3 kt = ks*(1.0 - 0.55*kj);
     kt *= 1.0 + 0.35*(1.0 - smoothstep(0.0, aa*2.0 + 0.018, KB - dQ));
     kt *= 1.0 - 0.70*(1.0 - smoothstep(0.0, aa*1.5, abs(dQ - KB)));
-    kt *= 1.0 - 0.80*(1.0 - smoothstep(0.0, aa*1.5, abs(dQ)));
+    /* (round 61 repair 78: the mouth's arris a LIT lip, as the slab's
+       chamfer -- a band of light along it and only a fine line where it
+       goes over, never the hard black it was) */
+    kt *= 1.0 + 0.40*(1.0 - smoothstep(0.004, 0.022 + aa, dQ))*step(0.0, dQ);
+    kt *= 1.0 - 0.45*(1.0 - smoothstep(0.0, aa*1.2, abs(dQ)));
     kt = mix(kt, kt*vec3(0.74, 0.92, 0.60), 0.40*step(0.72, kId));   // (lichen on one stone in four)
     /* THE OUTER FACE toward you: the candles are at the head, so it is in
        its own shade, darker to its foot where it meets the flags */
     float hF = clamp((KB - dOpen)/max(dQ - dOpen, 1e-3), 0.0, 1.0);   // how far up the face
     vec3 kf = ks*0.62*(0.55 + 0.45*hF)*(1.0 - 0.45*kj);
+    /* (round 61 repair 78: and its foot a crisp line where it stands on the
+       flags) */
+    kf *= 1.0 - 0.55*(1.0 - smoothstep(0.0, aa*1.6, KB - dOpen));
     /* THE INNER FACE of the far kerb, toward you and away from the candles:
-       dark stone */
-    vec3 ki = ks*0.40*(1.0 - 0.45*kj);
+       dark stone (repair 78: a coloured dark, warm, a stop under the top) */
+    vec3 ki = ks*vec3(0.46, 0.39, 0.31)*(1.0 - 0.45*kj);
     vec3 ka = kt*wTop + kf*wFace + ki*wInner;
     /* and a hand of shadow round its foot on the flags */
     alb *= 1.0 - 0.55*(1.0 - smoothstep(0.0, 0.07 + aa, dOpen - KB))*step(KB, dOpen)*(1.0 - wTop);
@@ -16274,13 +16318,16 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       /* the far wall faces the eye and the candles' spill; the sides are
          turned away */
       float facing = (t >= tz - 1e-4 && dir.z < 0.0) ? 0.85 : 0.55;
-      pc *= facing*mix(1.0, 0.35, smoothstep(0.0, D, hy));
+      /* (round 61 repair 78: falling to a COLOURED dark, the earth's warm
+         brown, never to black) */
+      pc *= facing*mix(vec3(1.0), vec3(0.50, 0.38, 0.27), smoothstep(0.0, D, hy));
       float corner = min(g.z - abs(H.x), g.w - abs(H.y));
-      pc *= 1.0 - 0.6*(1.0 - smoothstep(0.0, aa*1.5 + 0.003, corner));
+      pc *= 1.0 - 0.45*(1.0 - smoothstep(0.0, aa*1.5 + 0.003, corner));
       k = 0.92;
     }
-    /* the mouth's own edge, a line of the deepest dark under the kerb */
-    pc *= 1.0 - 0.7*(1.0 - smoothstep(0.0, aa*1.5, -dQ));
+    /* the mouth's own edge, a line of the deepest dark under the kerb (repair
+       78: a warm one) */
+    pc *= mix(vec3(1.0), vec3(0.42, 0.33, 0.26), 1.0 - smoothstep(0.0, aa*1.5, -dQ));
     alb = mix(alb, pc, wCist);
     gGrvCov = max(gGrvCov, wCist);
     gGrvK = mix(gGrvK, k, wCist);
@@ -28469,6 +28516,11 @@ float wgGtSD(vec2 q){
 }
 
 /* ── 39 THE ROLL-TOP BATH, 40 THE ZINC TUB ───────────────────────────── */
+/* (round 61 repair 78) a soft bump, 1 at 0 and 0 past |x| = 1: a gaussian's
+   shape for two multiplies */
+#if MM_SH32
+float wgBump(float x){ float b = max(1.0 - x*x, 0.0); return b*b; }
+#endif
 float wgBtSide(float seed){ return mmHash11(seed*6.37 + 0.5) < 0.5 ? -1.0 : 1.0; }
 /* ROUND 43 (CUPRITE): THE BATHS ARE NOT ONE BATH. Both survey-8 judges: "a
    dozen identical cloned clawfoot tubs, flat cream"; "vary the tubs (sizes,
@@ -30002,12 +30054,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float st = step(abs(m.x - sx), 0.022)*step(m.y, 1.10);
       col = mix(col, teak*(0.55 + 0.75*wgRound(v))*(1.0 + 0.30*kx*v), st);
       onW = max(onW, st);
+      /* (round 61 repair 78: each stile a ROUND bar on the lit colour -- a
+         line of light down the key's side, the far side in its own shade) */
+      gWgShade *= 1.0 + st*(0.45*wgBump((v*kx - 0.45)/0.50) - 0.40*smoothstep(-0.1, -0.8, v*kx));
     }
     for (int i = 0; i < 3; i++){
       float ry = i == 0 ? 0.32 : (i == 1 ? 0.70 : 1.04);
       float v = clamp((m.y - ry)/0.016, -1.0, 1.0);
       float rl = step(abs(m.y - ry), 0.016)*step(abs(m.x + 0.43), 0.40);
       col = mix(col, teak*(0.55 + 0.85*smoothstep(-1.0, 0.8, v)), rl);
+      /* (round 61 repair 78: and each rail a round bar: its top a line of
+         light, its underside dark) */
+      gWgShade *= 1.0 + rl*(0.50*wgBump((v - 0.50)/0.45) - 0.45*smoothstep(-0.1, -0.7, v));
       ink = max(ink, mmInkP(abs(m.y - ry) - 0.016, px, 1.0)*step(abs(m.x + 0.43), 0.40)*0.75);
     }
     /* THE TOWELS: linen, hung over their rails, folds down them, a fold of
@@ -30034,6 +30092,20 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       tc = mix(tc, dye*E*1.6*(0.70 + 0.35*fold), max(s1, s2));
       col = mix(col, tc, on);
       ow = max(ow, on);
+      /* (round 61 repair 78, repair 77's judges: the towels "flat-lit". The
+         folds on the LIT colour, where the cotton's brightness had pressed
+         them flat on the knee: each fold a soft lit ridge and a shaded
+         trough running DOWN the hang, opening from the rail to the hem; the
+         cloth just under the rail in the rail's shade; the hem a turned edge,
+         a stop darker) */
+      {
+        float fw = smoothstep(yT - 0.02, yT - 0.22, m.y);
+        float fl = smoothstep(0.10, 0.90, fold);
+        float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
+        sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
+        sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
+        gWgShade = mix(gWgShade, gWgShade*sh, on);
+      }
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
       ink = max(ink, mmInkP(abs(fract(u*(i == 1 ? 2.0 : 1.5) + 0.5 + seed*0.27) - 0.5) - 0.48, px*6.0, 0.8)
                     *on*smoothstep(yT, yH + 0.15, m.y)*0.30);
@@ -30341,6 +30413,45 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       gWgShade = mix(gWgShade, 0.82 + 0.38*smoothstep(0.70, 0.86, q.y), onRoll);
       /* the roll overhangs the body: a band of its shadow under the lip */
       gWgShade *= 1.0 - 0.50*smoothstep(0.53, 0.615, q.y)*onBody*(1.0 - onRoll)*(1.0 - inS);
+#if MM_SH32
+      /* (round 61 repair 78, both of repair 77's judges: "the bathhouse's
+         tubs ... still flat-lit". The body TURNED to the light as a drum is:
+         the lit flank a broad bright band a third in from the key's edge,
+         the core shadow a third in from the other, and past it the floor's
+         light coming back up the far edge; along the foot, the tiles' bounce
+         a band of reflected light under the belly's turn. On the lit colour,
+         where the prop's knee cannot press it flat) */
+      {
+        float kx2 = kq*xn;
+        float onB2 = onBody*(1.0 - onRoll)*(1.0 - inS);
+        /* the turn follows the bath's own outline: dE is how far in from
+           its silhouette, so the belly's core shadow and the bounce under it
+           wrap round the rounded ends as they run along the side */
+        float dE = max(-body, 0.0);
+        float ks = smoothstep(-0.6, 0.6, kx2);
+        float lit = smoothstep(0.11, 0.19, dE)*smoothstep(0.62, 0.50, q.y)*wgBump((kx2 - 0.35)/0.80);
+        float core = wgBump((dE - 0.080)/0.058)*smoothstep(0.66, 0.50, q.y);
+        float refl = (1.0 - smoothstep(0.0, 0.040, dE))*smoothstep(0.62, 0.42, q.y);
+        gWgShade *= 1.0 + onB2*(0.40*lit - 0.50*core*(1.0 - 0.35*ks) + 0.30*refl*(1.0 - 0.5*ks));
+        /* (the reflected light comes back where the room's light does not
+           reach: a light of its own, in the bath's own colour) */
+        emit += outside*vec3(1.0, 0.85, 0.70)*onB2*refl*(bk < 0.5 ? 0.07 : 0.20)*(1.0 - 0.6*ks);
+        /* the roll a ROUND edge: its crest lit in a line toward the key, its
+           outer face turning under into shade, the inside lip in the roll's
+           own shadow where it goes over into the bath */
+        float tR = clamp(rimE/min(rimE - inner, -1e-4), 0.0, 1.0);   // 0 at the outer edge, 1 at the inner
+        float crst = wgBump((tR - 0.38)/0.29);
+        gWgShade *= 1.0 + onRoll*step(q.y, 0.80)*(0.30*crst*(0.35 + 0.65*smoothstep(-0.5, 0.7, kx2))
+                                                 - 0.30*smoothstep(0.30, 0.0, tR) - 0.28*smoothstep(0.72, 1.0, tR));
+        gWgShade *= 1.0 - 0.38*inS*(1.0 - smoothstep(0.0, 0.028 + iqp, -inner))*step(0.74, q.y);
+        /* copper: the lit flank warmer, and the patina gathered in the core
+           shadow, a darker green-brown, never a grey */
+        if (bk > 1.5 && bk < 2.5) {
+          col *= mix(vec3(1.0), vec3(1.16, 0.96, 0.80), lit*onB2);
+          col = mix(col, col*vec3(0.50, 0.72, 0.58), core*onB2*0.90);
+        }
+      }
+#endif
     }
     if (bk > 1.5 && bk < 2.5) {
       /* (round 45 GRAFT, both judges: LARIMAR's copper "with a THICK ROLLED
