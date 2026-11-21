@@ -38741,8 +38741,10 @@ void main(){
        crown is untouched however big it is) */
     float hB82 = vShape < 27.5 ? 0.90*pkFrame(vSize, vSeed).y : 0.40;
     float bnc82 = (1.0 - smoothstep(0.0, hB82, sp.y))*(1.0 - isFit);
-    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40;
-    col += albedo*flr82*vec3(1.00, 0.70, 0.42)*bnc82*(vShape < 27.5 ? 1.70 : 0.75)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* (a lantern's share eased: beside one, at its full, the bellies came
+       back a red-hot band) */
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40;
+    col += albedo*flr82*vec3(1.00, 0.76, 0.54)*bnc82*(vShape < 27.5 ? 1.70 : 0.75)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH51
