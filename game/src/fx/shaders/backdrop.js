@@ -26489,7 +26489,12 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         /* the mill's brand: a printed oval, a wheatsheaf in it, two red bands */
         float st1 = step(abs(cm.y - 0.18), 0.018) + step(abs(cm.y - 0.12), 0.010);
         vec3 red = vec3(0.46, 0.10, 0.07)*l1*(0.6 + 0.6*smoothstep(0.0, 0.55, cm.y));
-        c1 = mix(c1, red*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st1, 0.0, 1.0)*0.80*step(0.0, -s1));
+        /* (round 61 repair 85: the two bands PRINTED on the hessian -- a red
+           dye taken into the weave at the canvas's own value, its shade and
+           its bounce, where they stood as a flat dark red block across the
+           sack's foot: "a hard-edged reddish band", 82's judges and survey
+           28's) */
+        c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st1, 0.0, 1.0)*0.70*step(0.0, -s1));
         vec2 bp = cm - vec2(-0.30 + 0.03*kq, 0.40);
         float oval = abs(length(bp/vec2(0.115, 0.080)) - 1.0)*0.080 - 0.0045;
         float sheaf = 1e3;
@@ -38873,7 +38878,14 @@ void main(){
      link came out some 12% slower.) */
   if (vShape > 81.5 && vShape < 82.5) {
     float bnc82 = 1.0 - smoothstep(0.0, 0.26, sp.y);
-    col += albedo*(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.50)*(bnc82*1.10)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    /* (round 61 repair 85: on the sacks -- 40 to 50 -- the bounce is the
+       hessian's own colour, the floor's value and not its terracotta, and
+       it fades softly up the belly with no top edge: its warm red had
+       stood as a band across the foot under the printed stripes) */
+    float sk85 = step(40.0, vSeed)*step(vSeed, 50.0);
+    float bS85 = 1.0 - smoothstep(0.0, 0.46, sp.y);
+    bnc82 = mix(bnc82, bS85*bS85*2.60, sk85);
+    col += albedo*(uAmbient + uAccent*0.13 + raw*0.50)*mix(vec3(1.00, 0.70, 0.50), vec3(0.80, 0.72, 0.64), sk85)*(bnc82*1.10)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_SH30
