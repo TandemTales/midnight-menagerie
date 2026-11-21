@@ -1223,3 +1223,15 @@ Branch `ui/r61-repair74` (`74133c15` greenhouse, `9c369404` attic, `28263542` + 
 **Capture fault:** the builder's "before" batch came out regrained (control foyer 293,501 px off, the "after" session's own throwaway matching "after" exactly); "before" recaptured from `00946c51` in `base` on 8711, control 0 px. COMMON.md now requires the control diff before a report.
 
 Key: `PAIRED-r61-repair74-key.json`. Evidence: `D:/UILOOP/s21/ev74/` (clean befores in `ev74/rb/`).
+
+## Repair 75: the greenhouse baskets hung inside the house; the attic roof lit one edge per timber. MERGED `ebcbec2f`, 8-0 against 73; 2-2 against bare glass (2026-11-20)
+
+Branch `ui/r61-repair75` (`b8975438` greenhouse, `9bdb27ea` attic). Asked by survey 26, where repair 73's baskets lost to bare glass with both judges ("wallpaper", "a printed border outside the glass").
+
+- **Greenhouse (4-0 by 2 against 73's baskets):** a basket cover `r75Occ` switches off the bars', rib's and head ironwork's relief and ink under each basket and its chains, so they hang IN FRONT of the glass, with a faint shadow on the glass behind; the fern a crown of five clusters with a hard lit/shade turn and four arching fronds (no stripes); the bowl a shaded hemisphere with a lit wire rim and dark moss lip, ribs darker than the bowl; ivy leaves each their own size and side. Basket-box luma within 10% of 73's (-2.8%, +9.1%). Judges: 73's "translucent ... as if painted on the glass", the new "solid hung objects".
+- **Attic roof (4-0, 2+1 and 2+1):** one lit arris per rafter with a partner shadow on one side only; purlins pass under the rafters and stop them, each casting its own shadow; the lantern pool sampled per member, stepping board by board. Top band within 3% of 73's. Judges: 73's purlin "a see-through lattice of thin bright doubled streaks"; the new "a solid lit timber ... the boards stop at it".
+- **Against bare glass (the `-z` pairs, ev73's pre-basket captures): 2-2.** Judge 1 for the baskets by 1 in both rooms ("real objects in the room"); judge 2 for bare glass by 1 in both. **Both name the same cause:** eight identical baskets at one interval along one line "read as a repeated frieze"; both ask for baskets varied in size, height, drop and spacing, hanging from something visible, lit from a source in the room. Repair 76 does that and is judged against bare glass; if it does not win, the baskets come out.
+
+Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, attic-observatory 53/0, grounding, steam-deck green; control 0 px.
+
+Key: `PAIRED-r61-repair75-key.json`. Evidence: `D:/UILOOP/s21/ev75/`.
