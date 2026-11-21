@@ -38723,6 +38723,67 @@ void main(){
               mix(1.0, (0.34 + 0.14*wOv/(wOv + 0.14))/max(wSt, 1e-4), min(3.0*gw, 1.0)*step(col.g, col.r)));
   }
 #endif
+#if MM_SH27
+  /* ROUND 61 REPAIR 82: THE PUMPKIN GROUNDS' NEAR FLOOR LIT TO THE FLAGS,
+     as repair 81 lit the attic's trunks off its boards. Measured on survey
+     27's courtyard: a third of the pumpkins' and the bales' lower fronts
+     under luma 8 -- the near jack-o'-lanterns' bellies 1-2 of 255 under
+     crowns at 55-85, "a lit cap on a black ball". The flags under them take
+     the lamps and the moon and give a share back, warm, strongest at the
+     foot and gone by a hand-span up: the lower belly is a darker but
+     ORANGE plane with its lobes and grooves, the bale's straw and cords
+     read to the ground; the crown stays the lit plane, the far side darker
+     (the bounce is the prop's own local colour, after its turn). In
+     proportion to what reaches the flags here -- the same lamps that light
+     the prop, at a floor's share -- so a dark corner bounces less. */
+  if ((vShape > 26.5 && vShape < 27.5) || (vShape > 85.5 && vShape < 86.5)) {
+    /* (on a pumpkin, its lower half: gone by the body's middle, so its
+       crown is untouched however big it is) */
+    float hB82 = vShape < 27.5 ? 0.90*pkFrame(vSize, vSeed).y : 0.40;
+    float bnc82 = (1.0 - smoothstep(0.0, hB82, sp.y))*(1.0 - isFit);
+    /* (a lantern's share eased: beside one, at its full, the bellies came
+       back a red-hot band) */
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)) + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40;
+    col += albedo*flr82*vec3(1.00, 0.76, 0.54)*bnc82*(vShape < 27.5 ? 1.70 : 0.75)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH51
+  /* ROUND 61 REPAIR 82: THE DORMITORY'S NEAR FLOOR LIT OFF ITS BOARDS. The
+     ward's own toy chest, its bear and its bay horse (46 and 47 at seed
+     over 40, dealt only here) stood with their lower fronts at luma 0-1 --
+     the night-blue chest's moon and stars and its iron corners, the bear's
+     legs, the rockers lost in black. The boards give the lamps back on
+     them, warm (the boards' own red-brown, softened), strongest at the foot
+     and gone by 40 cm up: the chest's painted panel and the bear's plush
+     read as a darker but coloured plane; the lid, moulding and the horse's
+     back stay the lit planes, the far side darker. In proportion to the
+     lamps reaching the boards there. */
+  if (vShape > 45.5 && vShape < 47.5 && vSeed > 40.0) {
+    float bnc82 = 1.0 - smoothstep(0.0, 0.40, sp.y);
+    vec3 flr82 = uAmbient + uAccent*0.13 + raw*0.50;
+    /* (a pale paint takes no more of it than a mid one: on the gilt lines
+       and the bear's plush at full it came back an orange streak) */
+    float cap82 = min(1.0, 0.24/max(mmLum(gWfCol), 1e-3));
+    col += albedo*cap82*flr82*vec3(1.00, 0.70, 0.54)*bnc82*2.60*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH82
+  /* ROUND 61 REPAIR 82: THE KITCHENS' NEAR FLOOR LIT OFF THE TERRACOTTA.
+     The floor things (82: the crates of potatoes, the sacks, the crocks,
+     the baskets) stood with their lower fronts black -- a sack's foot and
+     the jug's at 5-10 of 255 beside tiles at 40-90 in the range's light.
+     The tiles give the fire back on them, warm (the terracotta's own,
+     softened), strongest at the foot and gone by 26 cm up: the crates'
+     boards and battens, the hessian and the glaze read down to the floor
+     as a darker but coloured plane, the lit tops stay the brightest, the
+     far side darker. In proportion to the lamps reaching the tiles there.
+     (Kept to the one shape and no paint cap: with them the kitchen's prop
+     link came out some 12% slower.) */
+  if (vShape > 81.5 && vShape < 82.5) {
+    float bnc82 = 1.0 - smoothstep(0.0, 0.26, sp.y);
+    col += albedo*(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.70, 0.50)*(bnc82*1.10)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
