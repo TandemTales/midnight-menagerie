@@ -27720,6 +27720,14 @@ vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out floa
   ph += 1.3*sin(m.x*NF*0.31 + seed*2.3);
   float crest = clamp(0.5 + 0.5*cos(ph) + 0.22*kx*sin(ph), 0.0, 1.0);
   crest = crest*crest*(3.0 - 2.0*crest);
+  /* (round 61 repair 81, 80b's judges: the sheets "a soft, even beige with
+     blurred folds ... need a crisp hem, a lit top edge and sharper fold
+     shadows to read as canvas and not as felt". Each fold's turn into its
+     shadow sharper -- 80's deep troughs kept -- and its ridge on the lamp
+     side a crisp lit edge, a finger wide, where the cloth turns) */
+  crest = mix(crest, smoothstep(0.28, 0.60, crest), 0.80);
+  float spF = (fract(ph/6.2832 + 0.5) - 0.5)*6.2832;          // 0 on the crest
+  float rdg = 1.0 - smoothstep(0.008, max(0.024, px*1.6), abs(spF - 0.50*kx)/NF);
   /* (round 35 graft, J2 on the library's sheet: "folds, a draped hem and a
      darker tone" -- the folds run the whole fall of the cloth, half-weight
      where it lies over the top and full toward the hem; and the linen a
@@ -27730,6 +27738,20 @@ vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out floa
   col *= 0.86 + 0.26*smoothstep(-hw, hw, m.x*kx);
   col = mix(col, col*vec3(0.92, 0.88, 0.80), 0.4*(1.0 - t));
   float onSh = w2In(d, px);
+  /* (repair 81) the ridges lit; the hem a crisp edge, its turn-up a stop
+     darker under a lit fold; and where the sheet goes over the edge of
+     what it covers, its top, a lit line */
+  col *= 1.0 + 0.42*rdg*amt;
+  {
+    float hy = m.y - (k < 0.5 ? 0.13 : 0.0) + 0.005*sin(m.x*23.0 + seed*3.0);
+    float hemZ = onSh*(1.0 - smoothstep(0.12, 0.20, hy));
+    float turn = (1.0 - smoothstep(0.045, 0.045 + px, hy))*hemZ;
+    float hemL = w2Band(hy, 0.045, max(0.065, 0.045 + px*1.5), px)*hemZ;
+    col *= (1.0 - 0.28*turn)*(1.0 + 0.45*hemL);
+    ink = max(ink, mmInkP(hy - 0.045, px, 0.9)*0.45*hemZ);
+    float tl = w2Band(-d, 0.006, max(0.028, 0.006 + px*1.6), px)*smoothstep(top - 0.30, top - 0.10, m.y);
+    col *= 1.0 + 0.55*tl*onSh;
+  }
   float dv = abs(fract((ph - 3.14159)/6.2832 + 0.5) - 0.5)*6.2832/NF;
   ink = max(ink, mmInkP(dv, px, 1.1)*amt*0.85*onSh);
   if (k < 0.5) {
