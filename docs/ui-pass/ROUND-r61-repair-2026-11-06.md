@@ -1417,3 +1417,16 @@ Paired, two blind judges: crawl, library, passage new with both (judge 2 crawl b
 
 
 Battery on `40162d94` (after repair 89 and survey 29): 120 gates; 1 standing red (`sprites/check.py`, the HALO false positives); help-frame failed once on "Page.captureScreenshot: Unable to capture screenshot" and passed 38/38 alone -- the same load flake as on `bd5052b9`. extra 15/15 green.
+
+
+## Repair 90: painted detail on the newly lit faces (14-0-4)
+
+Brief: `C:/UILOOP/s22/BRIEF-90.md`. Survey 29's two judges and both of 89's asked for the same next thing: painted detail on the faces 81-89 lit ("still flat fills").
+
+- Attic `a0ae32a4`: on 85's lit trunk ends (before `gTrSide`, so the bounce carries the detail): the canvas panel and the lid's end each stitched round with an inset seam and a pale welt; canvas rubbed pale 1-2 px in from the arrises; the foot scuffed darker under a wavering line; the lid's join a dark line under a lit lip; battens' top arrises paler; each brass cap lit on its top and key-side edges (front caps +45%: +85% made a hot rim ~240, cut back). Ends L +1.1 to +1.7, local contrast +40-65%; lid > front > end kept.
+- Crypt `850b83a2` (`r90Stone`, `MM_SH57||MM_SH59`): mortar joints where the stone is coursed (sarcophagus plinth steps breaking bond, headstone bases in blocks), a few chips bitten out of the lit arris with paler raw stone and a shadowed lip, a weathered foot; every term multiplies the stone's own colour. Means within a level.
+- Passages `79d9e1d0`: three wavering grain lines per board (a sin of the along-board position, per-board phase), the third only on boards >= ~8-12 px; knots by board index on boards >= ~7-10 px; 88's batten nail heads widened 0.65 -> 0.80; the case's board light warmed a touch toward umber (`bk89 *= (1.03, 1.00, 0.93)`).
+
+Link (alternated x5 vs study): attic -2.4%, crypt +0.3%, passages +0.9%. Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, crypt 41/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Control 0 px.
+
+Paired, two blind judges: attic (3 kinds) and crypt (3) new with both; passages crawl and passage new 1-0-1, library = with both. "The better versions add marks that state how the object is built ... read as material rather than texture noise." Named by BOTH next: the detail is 1-2 px and reads at 1x only on the attic ends and the near headstone bases -- make it **bolder on the nearest props** (crate board gaps and nail heads; "a lit edge paired with a shadowed edge rather than a single hairline"), and carry it onto **faces still blank** (the trunks' fronts and lids between the straps -- stitching along the straps, worn edges). Judge 1 alone: headstone faces (chamfer, broken corner, lichen). Judge 2 alone: tomb chest panels' quatrefoils chipped; the passages' wainscot; plinth undersides still near-black.

@@ -1,0 +1,26 @@
+SURVEY-room-passages-passage: B by 1 -- the near right-hand crate's lower plank has a drawn knot and darker running grain in B, where A's planks are plain and even. The margin is very thin and barely visible at 1x.
+SURVEY-room-passages-library: = by 0 -- the two crates by the left book stacks and the right crate pair differ only in where the plank grain streaks fall, and at their roughly 50 px size neither version reads better.
+SURVEY-room-passages-crawl: A by 1 -- the near right crate's top plank in A has a clearly drawn knot with grain flowing around it, which reads as real wood even at 1x; B's planks are mottled and blank.
+SURVEY-room-crypt-ossuary: B by 1 -- the plinths under the two tombstones and the candle/skull slab are cut into blocks by vertical joints and have chipped top edges in B, where A's are one undivided smear of mottled stone.
+SURVEY-room-crypt-chapel: B by 1 -- the base of the right-hand tombstone is jointed into three blocks with a chipped, broken top edge in B, and the left tomb's lower step gains faint joints as well.
+SURVEY-room-crypt-catacomb: B by 1 -- the tombstone bases are jointed and the skull pyramid's base slab has a chipped top edge in B, where A's are plain slabs.
+SURVEY-room-attic-observatory: B by 1 -- the end faces of the teal, blue and red trunks have an inset panel with a bead-edge highlight and a lit near corner in B, where A's ends are blank flat planes.
+SURVEY-room-attic-eaves: B by 1 -- the same panelled ends appear on the near teal, red and blue trunks in B, and the far trunks by the right lamp are touched the same way.
+SURVEY-room-attic-attic: B by 1 -- the teal, red and blue trunk ends are panelled in B (A's are blank), and the far green trunk's end lifts slightly.
+
+### PATTERN
+In every pair, the better version gives a prop's face drawn construction: block joints and chipped edges on stone plinths, a panel and bead edge on a trunk end, a knot on a crate plank. In all nine pairs that detail reads as structure of the material rather than as streaks or dirt, and every face keeps its own colour (stone stays grey-green, teal stays teal; mean tone moved by 1 level or less). The margins are small because the new detail is 1-2 px wide and the props are small on screen. The crate grain in particular is a coin-toss at library scale, and only where a feature is large (crawl's knot) does it decide a pair. Three things the better versions most need next:
+1. Make that drawn detail bolder and larger on the nearest props, so a knot, joint or bead edge holds at 1x on the Deck: wider lines, and a lit edge paired with a shadowed edge rather than a single hairline.
+2. Put the same treatment on faces still left blank. The trunks' lids and fronts between the straps are still mottled flat colour, the tomb chests' front panels need chips around the quatrefoils, and the passages' wall wainscot is untouched.
+3. Make the stone read as cut stone and not a dark smear. The undersides of the plinths still fall to near-black; a floor bounce or a lit lower arris would let the new joints carry down the whole face.
+
+## Per-object notes
+- passages-passage: only the near right crate changed (about x1035-1070, y390-440). B adds a dark knot on the lower plank and slightly darker grain strokes on the upper planks. The left crates, tables and books are pixel-identical.
+- passages-library: the lower-left crate pair and the right crate pair have a reshuffled plank-grain pattern, plus a 1-2 px brighter nail head at one corner in B. Tone and detail contrast are numerically identical (high-pass std 14.3 vs 14.5), with no knot on either side.
+- passages-crawl: the near right crate and the stacked crate behind it differ. A's top plank has an elliptical knot with grain flowing around it and long grain lines on the lower planks; B's are a fine mottle. The rest of the room is identical.
+- crypt-ossuary: B gives the right tombstone plinth and the candle/skull slab beside it block joints and a row of small chips along the lit top arris. The left tombstone base gains two vertical joints, and the back skull-pyramid bases show their joints slightly more. A's plinths are uniform mottle.
+- crypt-chapel: B cuts the right tombstone base into three blocks with a dark ledge line and chipped top edge. The left stone tomb's bottom step gains faint vertical joints, and the candle slab is unchanged in substance.
+- crypt-catacomb: the centre skull pyramid's base slab has a notched, chipped top arris in B where A's is a clean bright line. The right tombstone base is jointed and chipped in B, and the left tombstone base gains two joints.
+- attic-observatory: B adds an inset rectangular panel with a thin lighter bead line on each end face (teal trunk lower left, red trunk behind it, blue trunk at right), a highlight on the near vertical corner, and small lit corner-plate edges. The trunk fronts, rolled rug, hatbox and dress form are unchanged.
+- attic-eaves: the same panelled ends on the teal, red and blue near trunks, and the far trunks stacked by the right floor lamp get lighter end edges in B.
+- attic-attic: the same panelled ends on the teal, red and blue trunks, and the far green trunk at the back right gets a slightly lighter end in B. Nothing else changed.

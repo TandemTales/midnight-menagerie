@@ -1,0 +1,26 @@
+SURVEY-room-attic-attic: B by 1 -- the near trunks' end faces (green trunk at left, red trunk behind it, blue trunk at right) gain a lit inset end panel with its bevel drawn; in A those ends are plain smudged slabs.
+SURVEY-room-attic-eaves: B by 1 -- same change: the green and red trunks at left and the blue trunk at right show a drawn panel on each end face and stay their own colour; in A the ends are flat.
+SURVEY-room-attic-observatory: B by 1 -- the green trunk, the red trunk stack and the blue trunk get panelled ends with a lit top-left bevel, so each reads as a joined box rather than an extruded front.
+SURVEY-room-crypt-catacomb: B by 1 -- the left gravestone's base is split into dressed blocks by mortar joints, and the skull-pyramid plinth and candle ledges have small chips along their top arrises; in A all of these are clean, featureless slabs.
+SURVEY-room-crypt-chapel: B by 1 -- the right gravestone's base is cut into three jointed blocks and the candle ledge's lip is chipped; the tomb plinth changes too, but you cannot see it at 1x.
+SURVEY-room-crypt-ossuary: B by 1 -- jointed blocks on both gravestone bases and chipped edges on the candle ledges and pyramid tiers; in A these are smooth slabs.
+SURVEY-room-passages-crawl: A by 0 -- the near right crate's top board has a drawn knot in A; B has a slightly more streaky grain instead and no knot, and the two can't be told apart at 1x.
+SURVEY-room-passages-library: A by 0 -- the near left crate's lower boards have a dark knot or streak in A; B's grain is a touch lighter and more even, and the two can't be told apart at 1x.
+SURVEY-room-passages-passage: B by 0 -- the right-hand crate's bottom board has a small knot in B; A instead has a brighter lit stripe on its middle board, and at 1x the two can't be told apart.
+
+### PATTERN
+Every pair is the same room, lighting and composition; they differ only in small marks drawn on prop faces. The better versions add marks that state how the object is built: a panelled trunk end, a jointed block base, a chipped stone edge. Those read as material rather than texture noise, and each face keeps its own colour (green stays green, stone stays grey-green). The attic's panelled trunk ends are the only change you can see at 1x. The crypt's joints and chips can just be seen on the near gravestone bases. The passages pairs only move wood grain and knots around inside 30-60 px crate faces, which can't be seen at Deck size. What the better versions most need next:
+1. Make the crate faces in the passages carry structure big enough to read at 1x: a gap between boards, nail heads, a splintered corner, a darker end grain on the brace. Grain variation is too fine to read at this size.
+2. Carry the crypt's jointing and chipping up the stones themselves. The headstone faces are still a soft mottled wash with a pixel-row inscription; they want a chamfered edge, a broken corner and lichen in the recesses.
+3. Give the attic trunks' leather and canvas faces worn edges and stitching along their straps. Their large flat colour fields are still mostly an untextured gradient.
+
+## Per-object notes
+- attic-attic: the green trunk at front left, the red trunk with a crate on top at left, and the blue trunk with a crate at right all get an inset, lit-bevel panel on their end faces in B. The far trunks by the telescope also move by a pixel or two of the same marks. The hatbox stack, rolled rug and dress form are identical.
+- attic-eaves: in B, panelled ends on the green trunk at front left, the red trunk at left and the blue trunk at right, plus faint end marks on the distant trunk cluster by the right lamp. Nothing else differs.
+- attic-observatory: in B, panelled ends on the green trunk at front left, the red trunk under the crate stack at left and the blue trunk at right. The left lamp's base and a far-right trunk differ by a few pixels.
+- crypt-catacomb: in B, the left gravestone's base gets two vertical joints, the skull-pyramid plinth's top lip gets 6-7 chip notches, the two candle ledges get chip marks, and the right gravestone's base gets jointing. The altar tomb and floor are unchanged.
+- crypt-chapel: in B, the right gravestone's base is split into 3 blocks and the candle ledge beside it gets a few chips. The big tomb plinth at left changes only by scattered pixels. The left-edge tomb bases near x 100-280 differ slightly but you cannot see it at 1x.
+- crypt-ossuary: in B, both gravestone bases get vertical joints and chipped top lips, and the candle ledges and the rear pyramid tiers get chip marks along their top edges.
+- passages-crawl: on the near right crate, A has a knot on the top board and B has evenly streaked grain. The stacked crates behind it and the far left crates differ by a few grain pixels.
+- passages-library: on the near left crate under the book stack, A has a dark knot or streak on its lower boards and B is lighter and even. The crate behind the right book stacks differs the same way, and a desk leg at the far right changes by a few pixels.
+- passages-passage: on the right-hand crate by the table, B has a knot on its bottom board and A has a brighter lit stripe on the middle board. The left-wall crates and the crates at mid right differ by a few pixels.
