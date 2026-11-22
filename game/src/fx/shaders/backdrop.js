@@ -26448,8 +26448,18 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         c2 *= 1.0 - 0.30*(1.0 - smoothstep(0.02, 0.10, crease))*crW;
         c2 *= 1.0 + 0.16*smoothstep(0.10, 0.20, crease)*(1.0 - smoothstep(0.20, 0.30, crease))*crW;
         /* the printed stripes: two blue bands round the tied sack */
-        float st2 = (step(abs(cm.y - 0.21), 0.018) + step(abs(cm.y - 0.27), 0.010))*step(0.0, -s2);
-        c2 = mix(c2, vec3(0.14, 0.20, 0.44)*l2*(0.6 + 0.6*smoothstep(0.0, 0.40, cm.y))*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st2, 0.0, 1.0)*0.85);
+        /* (round 61 repair 86, both of 85's judges: dead-straight bars that
+           did not follow the belly, with a stepped notch at the left -- a
+           hard step() of a line one pixel off level. PRINTED ROUND THE
+           SACK: each band bows with the belly as a hoop seen from above
+           does, lowest at its middle, its edges a clean pixel wide, and it
+           takes the sack's own turn and its darkening to the flags (l2 and
+           the foot, as before). The print's grain is the weave under it,
+           not a noise of its own: one noise fewer, shared with the red.) */
+        float pn86 = mmNoise(cm*vec2(80.0, 20.0));
+        float bw2 = 0.040*sqrt(max(1.0 - u2*u2, 0.0));
+        float st2 = max(wfIn(abs(cm.y + bw2 - 0.230) - 0.018, px), wfIn(abs(cm.y + bw2 - 0.290) - 0.010, px))*wfIn(s2, px);
+        c2 = mix(c2, vec3(0.14, 0.20, 0.44)*l2*(0.6 + 0.6*smoothstep(0.0, 0.40, cm.y))*(0.85 + 0.25*pn86), st2*0.85);
         /* (round 45 graft, both judges: HOWLITE's miller's mark, XXX,
            stencilled over the stripes and half worn off the weave) */
         float xx = 1e3;
@@ -26487,14 +26497,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         c1 *= (1.0 - 0.26*smoothstep(0.3, 1.0, fo)*smoothstep(0.62, 0.15, cm.y))
             * (1.0 + 0.14*smoothstep(0.3, 1.0, -fo)*smoothstep(0.62, 0.15, cm.y));
         /* the mill's brand: a printed oval, a wheatsheaf in it, two red bands */
-        float st1 = step(abs(cm.y - 0.18), 0.018) + step(abs(cm.y - 0.12), 0.010);
+        /* (round 61 repair 86: bowed round the belly, a clean edge, as the
+           blue -- see the tied sack) */
+        float bw1 = 0.040*sqrt(max(1.0 - u1*u1, 0.0));
+        float st1 = max(wfIn(abs(cm.y + bw1 - 0.200) - 0.018, px), wfIn(abs(cm.y + bw1 - 0.140) - 0.010, px));
         vec3 red = vec3(0.46, 0.10, 0.07)*l1*(0.6 + 0.6*smoothstep(0.0, 0.55, cm.y));
         /* (round 61 repair 85: the two bands PRINTED on the hessian -- a red
            dye taken into the weave at the canvas's own value, its shade and
            its bounce, where they stood as a flat dark red block across the
            sack's foot: "a hard-edged reddish band", 82's judges and survey
            28's) */
-        c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st1, 0.0, 1.0)*0.70*step(0.0, -s1));
+        c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*pn86), st1*0.70*wfIn(s1, px));
         vec2 bp = cm - vec2(-0.30 + 0.03*kq, 0.40);
         float oval = abs(length(bp/vec2(0.115, 0.080)) - 1.0)*0.080 - 0.0045;
         float sheaf = 1e3;
@@ -38955,6 +38968,39 @@ void main(){
   if ((vShape > 52.5 && vShape < 54.5) || (vShape > 55.5 && vShape < 56.5) || (vShape > 87.5 && vShape < 88.5)) {
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 54.5 ? 0.30 : (vShape < 56.5 ? 0.60 : 0.09), sp.y);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+  /* ROUND 61 REPAIR 86: AND THE MIDDLE AND BACK OF THE FLOOR. Both of 85's
+     judges: the bounce stopped at the near row, and behind it the desk's
+     pedestals, the far wing chair's seat and the globes' stands kept murky
+     lower halves. Behind the near row (from 5 m out from the lens) the
+     boards give back on the lower half of each thing, in its own colour,
+     graded brightest at the boards -- and LESS the farther it stands, as
+     the room's light does, so the near row stays the brightest floor and
+     the room keeps its depth; the tops stay the lit planes. (A fire's or a
+     lamp's share eased, as 82's lantern: the fireside chairs' seats are lit
+     already.) */
+  if ((vShape > 52.5 && vShape < 56.5) || (vShape > 87.5 && vShape < 88.5)) {
+    float dp86 = length(vWorld.xz - uCamera.xz);
+    float pl86 = step(87.5, vShape);   // (a pile: its own lowest books, a step less -- its top stays lit over its front)
+    float bnc86 = (1.0 - smoothstep(0.0, mix(0.55, 0.30, pl86)*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH57 || MM_SH58 || MM_SH59
+  /* ROUND 61 REPAIR 86: THE CRYPT'S FLOOR LIT TO ITS FLAGS, middle and
+     back. The headstones' plinths, the skull pyramids' base courses, the
+     candle ledges and the altar tombs' steps (57-59, the crypt's alone)
+     stood as black slabs under lit stone. Behind the near row the flags
+     give the candles and the lamps back on each thing's lower half, in the
+     stone's own colour (the bounce's value, not its hue), brightest at the
+     flags and LESS the farther it stands, so the near row stays the
+     brightest floor and the vault keeps its depth; the lids, the crosses'
+     shoulders and the skulls' crowns stay the lit planes. A pale stone
+     takes no more than a mid one; a candle's share eased. */
+  if (vShape > 56.5 && vShape < 59.5) {
+    float dp86 = length(vWorld.xz - uCamera.xz);
+    float bnc86 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc86*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
 #if MM_PEN > 0
