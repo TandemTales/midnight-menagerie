@@ -37031,11 +37031,13 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
      (a) 0.8 of the prop's OWN lit top: this paint out of the foot's
          occlusion (about twice the foot's), lit as an up-facing plane with
          the turn's top lift -- 1.6 x the foot's paint in that light;
-     (b) the same paint as the NEAR ROW shows it, kN x its value, falling
-         with depth as (dk/d)^n -- so the farther the prop, the lower its
-         front's ceiling, and a back prop's front can never outshine a
-         nearer one. And a back prop that stands in more of the lamps than
-         the near row in front of it (the light at the point dk out along
+     (b) the NEAR ROW's front, kN (x the paint's value^ka: 1 where a wing
+         compares a paint with itself, 0 where every back thing is held
+         under one level -- the Heart's pale marble with its dark plinths),
+         falling with depth as (dk/d)^n -- so the farther the prop, the
+         lower its front's ceiling, and a back prop's front can never
+         outshine a nearer one. And a back prop that stands in more of the
+         lamps than the near row in front of it (the light at the point dk out along
          the line from the lens to it: a desk in the fire's light, a case
          at the corridor's lit end) is lit already -- the boards' bounce is
          not what its front lacks: past 1.2x the near row's light the
@@ -37044,17 +37046,20 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
    soft shoulder (no flat plateau, no band); over it nothing is added, and
    nothing already lit is taken away. Arithmetic only: no noise, no
    variant. */
-float mmCeil87(vec3 alb, vec3 raw, float lUp, float dk, float kN, float n, float g){
+float mmCeil87(vec3 alb, vec3 raw, float lUp, float dk, float kN, float n, float g, float ka){
   vec2 dxz = vWorld.xz - uCamera.xz;
   float s  = min(1.0, dk/max(length(dxz), 1e-3));
-  vec3 pN = vec3(uCamera.x + dxz.x*s, vWorld.y, uCamera.z + dxz.y*s);
-  vec3 rN = vec3(0.0);
-  for (int i = 0; i < 5; i++){
-    rN += uLightCol[i]*mmAtten(length(uLights[i].xyz - pN), uLights[i].w, uLightInt[i]);
+  float gt = 1.0;
+  if (g > 0.0) {   // (a wing that does not gate pays nothing for it)
+    vec3 pN = vec3(uCamera.x + dxz.x*s, vWorld.y, uCamera.z + dxz.y*s);
+    vec3 rN = vec3(0.0);
+    for (int i = 0; i < 5; i++){
+      rN += uLightCol[i]*mmAtten(length(uLights[i].xyz - pN), uLights[i].w, uLightInt[i]);
+    }
+    gt = mix(1.0, smoothstep(0.64, 0.84, mmLum(rN)/max(mmLum(raw), 1e-4)), g);
   }
   float tp = 1.60*mmLum(alb*(uAmbient + uAccent*0.13 + raw*(1.55 + 0.75*lUp)));
-  float q  = mmLum(rN)/max(mmLum(raw), 1e-4);
-  float nr = kN*mmLum(alb)*pow(s, n)*mix(1.0, smoothstep(0.64, 0.84, q), g);
+  float nr = kN*pow(max(mmLum(alb), 1e-4), ka)*pow(s, n)*gt;
   return min(tp, nr)*uGain;
 }
 /* (w: how far the cap holds -- 0 in the near row, whose fronts stay as
@@ -39035,7 +39040,7 @@ void main(){
        room's back desk, in the fire's light, had its drawer pedestals over
        the near armchair's front */
     col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
-                  mmCeil87(albedo, raw, lUp, 6.0, 3.0, 1.0, g87), smoothstep(6.0, 7.0, dp86));
+                  mmCeil87(albedo, raw, lUp, 6.0, 3.0, 1.0, g87, 1.0), smoothstep(6.0, 7.0, dp86));
   }
 #endif
 #if MM_SH57 || MM_SH58 || MM_SH59
@@ -39075,7 +39080,25 @@ void main(){
     float bnc87 = (1.0 - smoothstep(0.0, 0.50*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*fl87*fl87;
     vec3 pc87 = vShape < 8.5 ? albedo : gWfCol;
     col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
-                  mmCeil87(albedo, raw, lUp, 4.2, 0.45, 2.0, 1.0), 1.0);
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.45, 2.0, 1.0, 1.0), 1.0);
+  }
+#endif
+#if MM_SH85
+  /* ROUND 61 REPAIR 87: THE HEART'S MIDDLE AND BACK FLOOR LIT TO THE
+     BOARDS. The statues' plinths (31), the columns' bases (6), the
+     cabinets (5) and the far settles (0) -- the Heart's program alone,
+     MM_SH85 -- stood with their lower fronts black under lit stone and
+     wood. Behind the near row the boards give the candles back on each
+     thing's lower part, in its own colour (the bounce's value, not its
+     hue), brightest at the boards and LESS the farther it stands; the
+     statues, the capitals and the cabinets' cornices stay the lit planes.
+     A pale stone takes no more than a mid one; a candle's share eased. And
+     under the depth cap (mmCap87). */
+  if (vShape < 0.5 || (vShape > 4.5 && vShape < 6.5) || (vShape > 30.5 && vShape < 31.5)) {
+    float dp87 = length(vWorld.xz - uCamera.xz);
+    float bnc87 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*min(1.0, 6.0/dp87);
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(albedo), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc87*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.12, 1.0, 0.0, 0.0), 1.0);
   }
 #endif
 #if MM_PEN > 0
