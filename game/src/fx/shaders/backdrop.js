@@ -33136,6 +33136,28 @@ void crSkullLit(vec2 u, float kq, float trn, out vec3 tone, out float val){
   tone = mix(vec3(0.62, 0.45, 0.31), vec3(1.0), lit);
   val = (0.56 + 0.44*lit + 0.24*hi)*(1.0 - 0.20*under);
 }
+#if MM_SH57 || MM_SH59
+/* ROUND 61 REPAIR 90 (survey 29, both judges: "crypt ledges are still flat
+   fills"; "chipped stone"). The stonework on a crypt face the floor now
+   lights (repair 86), drawn from the block's own measure, no noise: p the
+   face's own metres (x along it, y up from its foot), top its lit arris.
+   Where the stone is coursed, a joint every jw (offset jo) as a dark mortar
+   line, inside lo..hi; the lit arris broken by a few small chips along its
+   length -- a bite out of the lit edge, the raw stone under it paler and
+   shadowed at its lip; and the foot weathered darker, its line wavering. */
+vec3 r90Stone(vec3 c, vec2 p, float top, float jw, float jo, float lo, float hi, float seed, float px){
+  float jx = abs(mod(p.x - jo, jw) - 0.5*jw);
+  float mort = (1.0 - smoothstep(0.35*px, 0.95*px, jx))*step(lo, p.x)*step(p.x, hi)*step(p.y, top - 0.6*px);
+  float cu = p.x/0.055 + seed*7.0;
+  float nh = mmHash11(floor(cu)*1.37 + seed);
+  float nd = step(0.56, nh)*max(0.0, 1.0 - abs(fract(cu) - 0.5)/(0.12 + 0.22*fract(nh*13.1)))*(0.012 + 0.012*fract(nh*7.7)) + 0.6*px*step(0.56, nh);
+  float dy = p.y - top;
+  float bite = step(abs(dy), nd)*step(0.56, nh)*step(lo, p.x)*step(p.x, hi);
+  float lip = (1.0 - smoothstep(0.4*px, 1.1*px, abs(dy + nd)))*step(0.56, nh)*step(nd, 2.0*nd - 1.0*px)*step(lo, p.x)*step(p.x, hi);
+  float ft = 1.0 - smoothstep(0.0, 0.040 + 0.020*(0.5 + 0.5*sin(p.x*41.0 + seed*3.0)), p.y);
+  return c*(1.0 - 0.50*mort)*(1.0 - bite*(dy > 0.0 ? 0.35 : -0.55))*(1.0 - 0.30*lip*(1.0 - bite))*(1.0 - 0.30*ft);
+}
+#endif
 /* ── 57 THE SARCOPHAGUS ────────────────────────────────────────────────────
    A stone tomb chest seen along its side: a moulded plinth, the side carved
    in an arcade of little cusped niches each with a weeping figure, the
@@ -33209,6 +33231,9 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
     float lch = abs(fract(q.x/0.030 + 0.5) - 0.5);
     float lwd = step(0.22, mmHash11(floor(q.x/0.14) + seed*2.1));
     pC = mix(pC, pC*0.38, lr*lwd*smoothstep(0.30, 0.18, lch)*mmLod(0.030, px));
+    /* (round 61 repair 90: its two steps coursed, the joints breaking bond,
+       their lit arrises chipped, the foot weathered -- see r90Stone) */
+    pC = mix(r90Stone(pC, q, q.y < 0.115 ? 0.10 : 0.17, 0.50, q.y < 0.095 ? 0.25 + 0.20*mmHash11(seed*4.1) : 0.20*mmHash11(seed*4.1), -HW - 0.04, HW + 0.04, seed, px), pC, r72OnE);
     /* the end of the plinth, receding */
     pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
     /* (repair 73) moss at the foot, in tufts, darker than the stone */
@@ -33546,6 +33571,11 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       ink = max(ink, mmInkP(q.x*cs - (0.38 - bW), px, 1.0)*step(0.015, bW)*step(q.y, 0.13)*wfIn(base, px)*0.50);
     }
 #endif
+#if MM_SH59
+    /* (round 61 repair 90: the base two blocks, its lit arris chipped, its
+       foot weathered -- r90Stone) */
+    bs = r90Stone(bs, q, 0.124, 0.38, (mmHash11(seed*4.3) - 0.5)*0.16, -0.32, 0.32, seed, px);
+#endif
     wfLay(col, ink, base, bs, px, 0.95);
     ink = max(ink, mmInkP(q.y - 0.124, px, 1.0)*0.55*wfIn(base, px));
     /* the skull and the bone at the kerb: bone gone brown with the damp,
@@ -33563,6 +33593,11 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     vec3 ed = sand*(0.62 + 0.30*gr)*(0.65 + 0.45*smoothstep(0.0, 0.16, b.y));
     ed = mix(ed, sand*1.25*(0.9 + 0.2*gr), smoothstep(0.130, 0.150, b.y));
     ed = mix(ed, ed*0.70, smoothstep(-0.24, -0.30, b.x));
+#if MM_SH59
+    /* (round 61 repair 90: one slab -- no joints; its lit arris chipped,
+       its foot weathered -- r90Stone) */
+    ed = r90Stone(ed, b, 0.136, 1e3, 0.0, -0.26, 0.34, seed + 5.0, px);
+#endif
     wfLay(col, ink, ledge, ed, px, 0.95);
     ink = max(ink, mmInkP(b.y - 0.136, px, 1.0)*0.60*wfIn(ledge, px));
     float sr2 = clamp(sk2.y/0.074, -1.0, 1.0);
@@ -33659,6 +33694,11 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
     /* the plinth: a lit top edge, a shaded face in three stones */
     float topE = smoothstep(0.094, 0.100, q.y);
     vec3 plC = vec3(0.52, 0.44, 0.34)*(0.8 + 0.3*smoothstep(0.0, 0.12, q.y));
+#if MM_SH59
+    /* (round 61 repair 90: its lit arris chipped, its foot weathered; its
+       joints are drawn below -- r90Stone) */
+    plC = r90Stone(plC, q, 0.096, 1e3, 0.0, -0.66, 0.66, seed, px);
+#endif
     wfLay(col, ink, pl, plC, px, 0.9);
     float jx = abs(mod(q.x + 0.23 + 0.05*mmHash11(seed*2.3), 0.46) - 0.23);
     float onPl = wfIn(pl, px);
