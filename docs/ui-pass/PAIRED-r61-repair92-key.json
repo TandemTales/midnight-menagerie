@@ -1,0 +1,29 @@
+{
+ "SURVEY-room-ballroom-ballroom": {
+  "new_is_A": false
+ },
+ "SURVEY-room-ballroom-mirror": {
+  "new_is_A": false
+ },
+ "SURVEY-room-ballroom-suite": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-chapel": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-ossuary": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-conservatory": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-palm": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-vine": {
+  "new_is_A": false
+ }
+}
