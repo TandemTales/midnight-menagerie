@@ -1401,3 +1401,16 @@ Brief: `C:/UILOOP/s22/BRIEF-88.md`. Repair 87's crawl lost with both judges: the
 Link (alternated medians): passages +1.5% pooled over 11 rounds; heart +0.5% (the plinth's light maths moved to JS). Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, heart 44/0, grounding PASS, steam-deck 6/0. Control 0 px; heart/memory/gallery and closet 0 px.
 
 Paired, two blind judges: heart stair and passages crawl new with both; library and passage new 1-0-1 (judge 1: the seams are real carpentry, not noise, but faint at 1x). Named by BOTH next: the far crate clusters by the back lamps in library, crawl and passage still have pale fronts brighter than the near crates (far ~46-66 vs near ~23-33) -- judge 1's remedy is to light the NEAR crates and desks so they carry the most modelled detail (never dim the far ones). Judge 1 alone: the statue above the lit plinth is still cold grey; judge 2 alone: the plinth near a beige wash, a hot rim at the cap's left end.
+
+
+## Repair 89: the passages' near crates and desks lit to the boards, with drawn wear (6-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-89.md`. Both of 88's judges: the far crates by the back lamps outshine the near crates; the passages never had 81-85's near-row bounce.
+
+- Near-row bounce `aa3398ac`: 87's bounce ramps in with `smoothstep(4.2, 6.0, d)`, so the NEAREST props got the least. A near-row bounce weighted by its complement (no step at 4.2 or 6 m), own colour, brightest at the boards, fading by half the prop's height (book piles 0.30), scaled by the light reaching the spot, pale paint capped. `gFace89` from the case drawing: front 1.0, side 0.75, lid 0 -- the lid stays the lit plane, the corner a crisp step. Not applied to a case 88 holds behind the near row (`wH89 = wN88`), so the crawl's back crate stays 14.4 under the near case. 87's bounce colour computed once (`bk89`) and shared.
+- Wear `64726bb3` (`gWear89`): 88's rubbed arrises and worn corners on the near row, line widths scaled with the board (up to 2x) so they read at 1x; only brightens. A pale ring round each nail head was built and CUT: it alone cost ~5% of the link.
+- Crawl near case front 17.9 -> 46.8 (lid 53.5 -> 58.1, side 4.4 -> 12.7); passage nearest case 24.9 -> 45.2; library desks 35.4 -> 40.0 and 25.7 -> 32.2, left lower case 26.2 -> 39.1 (still under two lamp-lit far fronts at 47.5/43.5: pushed further it washes). Hue 19-22, sat ~0.6: brown. Every far crate unchanged to 0.1.
+
+Link (alternated x8 vs study): +0.4% relative. Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Control 0 px; closet 0 px.
+
+Paired, two blind judges: crawl, library, passage new with both (judge 2 crawl by 2). "The lit fronts read as wood ... the rubbed slat edges read as structure, not streaks." Named by BOTH next: painted detail on the crate faces -- grain, knots, nail heads, a scuffed corner -- so a lit face is not one smooth brown tone. Judge 1 alone: back floor at the far wall a blue-black void; far crates one repeated grey cube. Judge 2 alone: warmer darks (umber/aubergine) on the shadow sides.
