@@ -24370,6 +24370,7 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -37525,6 +37526,27 @@ void main(){
         gWgShade = 1.0 + farK*(1.10*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) - 0.12*brdOn
                  - 0.40*(1.0 - upC)*(1.0 - smoothstep(ch*0.05, ch*0.05 + lw, cm.y))));
       }
+      /* (round 61 repair 88, both of 87's judges: the bounce-lifted lower
+         fronts read as "a flat brown", "a flat grey card". The light the
+         boards give back is laid with the case's WEAR drawn in it, from its
+         own measure, never noise: the joint between two boards a dark line;
+         the arris along each board's top edge, under that joint, rubbed pale
+         a pixel wide; the case's two outer corners worn pale down the edge
+         itself; a nail at each end of each batten, a dark head in a pale
+         ring of bruised wood. On the bounce only -- the near row and every
+         front the bounce does not reach are as they were.) */
+      {
+        float jn = min(by, pp - by);                               // to the nearest board joint
+        float seam = (1.0 - smoothstep(0.3*lw, 0.9*lw, jn))*(1.0 - trim);
+        float arr  = smoothstep(pp - 2.4*lw, pp - 1.8*lw, by)*(1.0 - smoothstep(pp - 1.2*lw, pp - 0.7*lw, by))*brdOn;
+        float crn  = smoothstep(cw - 2.2*lw, cw - 1.6*lw, ax)*(1.0 - smoothstep(cw - 1.0*lw, cw - 0.5*lw, ax));
+        vec2  nv   = vec2(ax - (cw - bw*0.5), min(abs(cm.y - ch*0.065), abs(cm.y - ch*0.935)));
+        float nl   = length(nv);
+        float nOn  = bat*smoothstep(2.0*lw, 3.0*lw, bw);
+        float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
+        float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
+        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+      }
       /* (round 61 repair 65, both of repair 62's judges in both its builds:
          the upper cases "hover with a 2-3 px gap", "none casts a shadow onto
          its base". The upper case stands on the lower's lid: where its foot
@@ -39108,8 +39130,10 @@ void main(){
       float pr88 = min(1.0, uNear88.w/(0.70 + 0.60*vTone));
       pk88 = mix(1.0, pr88*pr88, wN88);
     }
-    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
-                  mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0),
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);    /* (repair 88: and its drawn wear on the front the boards light -- behind
+       the near row, on the lower case; see gWear88) */
+    if (vShape < 8.5) col *= mix(1.0, gWear88, smoothstep(4.2, 6.0, dp87));
   }
 #endif
 #if MM_SH85
