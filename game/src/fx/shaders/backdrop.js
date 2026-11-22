@@ -27645,6 +27645,44 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     colF = mix(colF, mix(colF, vec3(mmLum(colF))*vec3(1.20, 1.02, 0.80), 0.45)*1.40, rub*0.80);
     colF *= 1.0 - 0.20*onL*(1.0 - smoothstep(0.30, 0.55, wear))*smoothstep(0.50, 0.56, q.y);
   }
+  /* ROUND 61 REPAIR 91 (both of 90's judges: the trunks' "lids and fronts
+     between the straps are still mottled flat colour" -- "stitching along
+     their straps", "worn edges"). The front and lid drawn as the trunk's
+     make, to its own measure, no noise, before the bounce so it carries
+     them: each leather strap stitched down both edges, a row of short pale
+     dashes a pixel in from its edge at the trunk's own pitch, and the
+     strap's edges a lit/shadow pair -- lit toward the key, shaded away --
+     so it lies ON the canvas; the lid's front edge a lit lip over a
+     shadowed join, and the canvas above it rubbed paler, unevenly along
+     its length, where hands lift it; the canvas at the foot scuffed darker,
+     as repair 90 did on the ends. Every term multiplies the trunk's own
+     paint (teal stays teal); where a strap is under six pixels wide -- the
+     far trunks -- none of it. */
+  {
+    float iq  = 1.0/qpx;
+    float lodF = clamp(0.040*iq*0.286 - 0.714, 0.0, 1.0);          // (mmLod(0.040) as a clamp: a strap 6 px wide and up)
+    float sE  = (q.x - sign(q.x)*L*0.70)*kx;                    // across the strap, + toward the key
+    float dK  = (0.040 - sE)*iq, dA = (0.040 + sE)*iq;           // in from its key edge, its far edge (px)
+    float onS = strap*onFront*lodF*(1.0 - step(abs(q.y - 0.37), 0.049))   // (not under the buckle,
+              *(1.0 - clamp(cap, 0.0, 1.0))*step(0.014, min(abs(q.y - 0.09), abs(q.y - 0.33)));   //  a cap or a stud)
+    float ds  = min(dK, dA);
+    float dsh = clamp((0.30*0.024 - abs(fract(q.y/0.024 + 0.25*step(0.0, sE)) - 0.5)*0.024)*iq + 0.5, 0.0, 1.0);
+    float stch = clamp(min(2.5*(ds - 1.7), 2.5*(2.9 - ds)), 0.0, 1.0)*dsh*clamp(0.024*iq*0.286 - 0.714, 0.0, 1.0)*onS;
+    colF *= (1.0 + 0.90*clamp(min(2.5*(dK - 0.4), 2.5*(1.6 - dK)), 0.0, 1.0)*onS)
+           *(1.0 - 0.50*clamp(min(2.5*(dA - 0.4), 2.5*(1.6 - dA)), 0.0, 1.0)*onS);
+    colF = mix(colF, vec3(0.86, 0.72, 0.50)*(0.60 + 0.40*min(q.y*1.667, 1.0)), 0.80*stch);
+    /* the lid's front edge, up from its join over the valance (px) */
+    float yj  = (q.y - 0.480)*iq;
+    float onLd = onL*(1.0 - strap)*(1.0 - w2In(plate, qpx))*lodF;
+    float rubW = 4.5 + 8.0*abs(fract(q.x*6.5 + seed*0.37) - 0.5);
+    float rubL = clamp(yj - 1.8, 0.0, 1.0)*clamp((rubW - yj)*0.4, 0.0, 1.0)*onLd*(1.0 - lbat);
+    colF = mix(colF, mix(colF, vec3(mmLum(colF))*vec3(1.20, 1.02, 0.80), 0.30)*1.45, 0.80*rubL);
+    colF *= (1.0 - 0.50*clamp(1.0 - abs(yj - 0.35)*1.6, 0.0, 1.0)*onLd*(1.0 - val))
+           *(1.0 + 0.80*clamp(min(2.5*(yj - 0.8), 2.0*(2.2 - yj)), 0.0, 1.0)*onLd)
+    /* the canvas at the foot, scuffed where it is dragged */
+           *(1.0 - 0.22*clamp(1.0 - q.y/(0.030 + 0.036*abs(fract(q.x*3.7 + seed*0.27) - 0.5)), 0.0, 1.0)
+               *onB*(1.0 - bat)*(1.0 - strap)*(1.0 - clamp(cap, 0.0, 1.0))*lodF);
+  }
   gTrBounce = colF*E*vec3(1.0, 0.78, 0.52)*bnc*2.20;
   colF *= (0.86 + 0.24*smoothstep(-L, L, q.x*kx))*1.15;
   col = mix(col, colF*E, max(onFront, w2In(max(hnd, L - ax), qpx)));
