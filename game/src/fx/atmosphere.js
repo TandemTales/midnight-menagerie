@@ -3758,9 +3758,9 @@ export const ROOM_KINDS = {
          between the two graves; the room showed that drawing only as two
          specks at the far wall. Its foot is footOf's crypt profile. `hand`:
          a fight leaves it out) */
-      { subject: 'catacombs', count: 4, swap: [[57, 59], [6, 58]],
+      { back92: 5.5, subject: 'catacombs', count: 4, swap: [[57, 59], [6, 58]],
         nearPlus: [{ shape: 59, ahead: 4.2, across: 0.55, tone: 0.97, hM: 1.1, keep: true, still: true, hand: true, seed: 3.0 }] },
-      { subject: 'cryptchapel', swap: [[6, 58]], count: 3, room: { d: 0.80 }, cam: { z: -1.0, look: 0.15 },
+      { back92: 0.5, subject: 'cryptchapel', swap: [[6, 58]], count: 3, room: { d: 0.80 }, cam: { z: -1.0, look: 0.15 },
         lamps: [{ i: 1, x: 0.0, z: 0.86, y: 1.6, color: '#e2a660', k: 0.85, fit: 'none' }],
         /* (round 43 graft: its sarcophagi forward -- the chapel's tomb a
            stride and a half nearer, -3.0 -> -1.2, and a second on the near
@@ -3770,7 +3770,7 @@ export const ROOM_KINDS = {
                { shape: 58, x: 2.4, z: -9.6, tone: 0.92, free: true },
                ...FAMILY_NEAR] },
       /* (round 43 graft: its graves bone-filled pits -- MM_FLAGK 3) */
-      { subject: 'charnel', swap: [[57, 59], [15, 59]], count: 3, cam: { y: -0.20, z: -0.4, fov: 3 }, flagK: 3,
+      { back92: 1.0, subject: 'charnel', swap: [[57, 59], [15, 59]], count: 3, cam: { y: -0.20, z: -0.4, fov: 3 }, flagK: 3,
         near: [{ shape: 58, x: -2.6, z: -4.3, tone: 0.95, free: true },
                { shape: 59, edge: 0.78, z: -3.2, tone: 0.96 },
                { shape: 58, x: 2.8, z: -9.5, tone: 0.92, free: true },
@@ -4679,6 +4679,7 @@ export class Atmosphere {
       if (kind.ceil !== undefined) R.ceilPattern = kind.ceil;
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
+      pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];

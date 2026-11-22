@@ -15772,6 +15772,47 @@ void main(){
   col *= 1.0 - max(drawn.x, gInk * wDraw) * uInk;
   col += col * drawn.y * uLip;
 
+#if MM_ROOMS == 20
+  /* ROUND 61 REPAIR 92: THE FAR WALL'S FOOT, a skirting (the wing's own: the
+     crypt's plinth course, the ballroom's marble skirting the relief already
+     steps at 0.19 m, the glasshouse's dwarf wall under its glazing). Its top
+     edge catches the light where the light reaches it -- the crypt's from
+     the stone's own light under the grounded base shadow; the others' from
+     the lamps' own irradiance at that height, on the skirting's own
+     material, because the wall above is glass or a dark dado -- and its
+     face takes a little of the lit floor in front of it, under the edge.
+     Edges antialiased a pixel; the edge two and a half pixels at least.
+     Nothing is darkened. */
+  if (uFar > 0.5 && q.y < 0.8) {
+#if MM_ROOMS == 20
+    const float SK92 = 0.30;
+#elif MM_R25W == 2
+    const float SK92 = 0.19;
+#else
+    const float SK92 = 0.36;
+#endif
+    float e92 = q.y - SK92;
+    float lw92 = max(dq.y*2.5, 0.020);
+    float edge92 = clamp((e92 + lw92)/dq.y + 0.5, 0.0, 1.0)*clamp(0.5 - e92/dq.y, 0.0, 1.0);
+    float face92 = clamp(0.5 - (e92 + lw92)/dq.y, 0.0, 1.0);
+#if MM_ROOMS == 20
+    vec3 colU92 = col/mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));   // (the base shadow, taken off)
+#else
+    vec3 colU92 = vec3(0.0);
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      colU92 += uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
+    }
+#if MM_R25W == 2
+    colU92 *= vec3(0.24, 0.19, 0.15)*0.6;
+#else
+    colU92 *= vec3(0.24, 0.22, 0.18)*0.6;
+#endif
+#endif
+    col += colU92*0.22*face92*(0.55 + 0.45*clamp(1.0 - q.y/SK92, 0.0, 1.0));
+    col = mix(col, max(col, colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))), edge92);
+  }
+#endif
   // ---- painterly break-up + depth fog ---------------------------------------
   col *= 0.90 + 0.20*motif;
   col = mix(col, uFog, uFogAmt * (0.50 + 0.50*smoothstep(6.0, 0.0, q.y)));
@@ -15911,6 +15952,11 @@ uniform float uRugGain, uRugGul;
      uNearFwd    the eye's heading on the floor (xz, unit) -- syncCamera
      uRugDye     1: the runner is woven in the Turkey dyes (the Foyer's
                  program always is) */
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3)
+/* (round 61 repair 92: how much of the room's lamps the back floor takes at the
+   far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
+uniform float uBack92;
+#endif
 uniform float uNearFall;
 uniform vec4  uNearPool;
 uniform vec3  uNearPoolC;
@@ -21062,6 +21108,38 @@ void main(){
   /* (round 44: the far lawn under the railing kept, not fogged to a black
      strip between the stones and the fence) */
   cFog *= 0.25;
+#endif
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3)
+  /* ROUND 61 REPAIR 92: THE BACK FLOOR RUN TO THE FAR WALL. Three reports
+     named it: "the back floor where it meets the far wall falls to black",
+     "a blue-black void behind the far crates". It was the fog: the floor's
+     is smoothstep(16, 34) of its depth, so twenty-five metres off the back
+     boards were the fog colour -- near-black, a little blue -- while the far
+     wall standing on them takes uFogAmt, a fifth of that. The same air at
+     the same depth, so near the wall the floor takes no more of it than
+     0.45. And the floor there takes the room's own lamps at the fall-off the
+     WALL takes them with (syncLights folds the lamp's distance off the plane
+     into its strength, then falls off across the plane), not the floor's
+     steep one, so a lamp's pool lies on the back boards under where it
+     stands and is darker between. Warm lamps only: the floor's own colour in
+     the dark, never blue-black. Ramps in from 40% of the room's depth to the
+     wall, so the mid floor and the fight's floor are untouched; uBack92 per
+     room kind (pal.back92) keeps the back under the mid floor. */
+  {
+    float dB92 = uSpan.y*0.5 - w.y;                       // metres out from the far wall's foot
+    float kB92 = 1.0 - smoothstep(0.06, 0.40, dB92/max(uSpan.y - 15.0, 1.0));
+    if (kB92 > 0.0 && uBack92 > 0.0) {
+      vec3 lb92 = vec3(0.0);
+      for (int i = 0; i < 5; i++){
+        vec4 L = uLights[i];
+        float kz = (w.y - L.y)/max(L.z, 0.001);
+        lb92 += uLightCol[i]*clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0)
+              * mmAtten(abs(w.x - L.x), L.z, L.w/(1.0 + kz*kz));
+      }
+      col += alb*lb92*kB92*uBack92;
+      cFog = mix(cFog, min(cFog, 0.45), kB92);
+    }
+  }
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
