@@ -236,10 +236,11 @@ precision highp float;
 /* ROUND 61 REPAIR 93: the far wall's foot (repair 92's skirting) runs BEHIND
    what stands against the wall. The programs whose subject draws such a
    thing on the wall's own surface hand its coverage out in gFoot93, and the
-   skirting stops there: the crypt's chapel (51), its altar in the niche. No
-   new variant: the same programs. */
+   skirting stops there: the crypt's chapel (51), its altar in the niche;
+   the palm house (22), its gallery's iron columns and the spiral stair's
+   newel. No new variant: the same programs. */
 #if defined(MM_SUBJ)
-#if MM_ROOMS == 20 && MM_SUBJ == 51
+#if (MM_ROOMS == 20 && MM_SUBJ == 51) || (MM_ROOMS == 3 && MM_R25W == 3 && MM_SUBJ == 22)
 #define MM_FOOT93 1
 #endif
 #endif
@@ -2017,13 +2018,15 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
   s += ring*0.62 + upr*0.50;
   float st = 0.0;
+  float nwl93 = 0.0;   // (round 61 repair 93: the stair's newel, its coverage)
   if (far > 0.5) {
     /* THE SPIRAL STAIR, 5.4 m left of the axis: a newel column, treads
        winding round it on 0.184 m risers, and the outer string and handrail
        as the helix they are, x = R sin(2 pi y / P), seen side-on. */
     const float R = 1.30, P = 2.40, TW = 6.28318;
     float sx = cx + 5.40;
-    st += (1.0 - smoothstep(0.085, 0.085 + aa, abs(sx)))*step(q.y, FL + 1.05)*0.80;
+    nwl93 = (1.0 - smoothstep(0.085, 0.085 + aa, abs(sx)))*step(q.y, FL + 1.05);   // (the newel)
+    st += nwl93*0.80;
     float ty = floor(q.y/0.184)*0.184;
     float th = ty/P*TW;
     float ex = R*sin(th);
@@ -2041,6 +2044,16 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
      white lattice against the dark glass that says cast iron and not timber */
   gTint = clamp(col + mmBand(q.y, FL - 0.20, FL) + rails + ring + upr + st, 0.0, 1.0)*0.55;
   occ = clamp(col + mmBand(q.y, FL - 1.2, FL + 1.04) + step(0.01, st), 0.0, 1.0);
+#if MM_FOOT93
+  /* (round 61 repair 93, both judges of 92: the dwarf wall's coping line
+     crossed the iron columns a hand above their feet, and they ran on below
+     it -- a stripe over the wall. The columns and the stair's newel stand
+     on the floor in front of the glazing's foot, so the coping runs behind
+     them. The shaft's own width, not the base's: the base's relief draws
+     no wider than the shaft, and a notch the base's width was a black
+     sliver either side of each foot.) */
+  gFoot93 = max(col, nwl93);
+#endif
   return s;
 }
 
@@ -15821,7 +15834,8 @@ void main(){
     float face92 = clamp(0.5 - (e92 + lw92)/dq.y, 0.0, 1.0);
 #if MM_FOOT93
     /* (round 61 repair 93: and it runs BEHIND what the wall's subject stands
-       against it -- the chapel's altar -- as it does behind the props) */
+       against it -- the chapel's altar, the palm house's columns -- as it
+       does behind the props) */
     float kF93 = 1.0 - clamp(gFoot93, 0.0, 1.0);
     edge92 *= kF93;
     face92 *= kF93;
