@@ -2731,7 +2731,7 @@ export const ROOM_KINDS = {
          its cast-iron rail. The wing's main room -- the Greenhouse fight -- is
          this kind seen square, as it always was, and has no fountain: its
          frame is the tight one (BRIEF-r14). */
-      { subject: 'terrace', rail: 'iron',
+      { back92: 5.5, subject: 'terrace', rail: 'iron',
         centre: { shape: 25, z: -2.9, clear: 2.9 },
         /* from up there the columns stand at the back and the birdcage stands
            are more planting (the view only: the fight's room is as it was) */
@@ -2836,7 +2836,7 @@ export const ROOM_KINDS = {
       /* (round 25 graft, both judges: SINOPIA's "brass birdcages on stands
          in the planters" -- the wirework stand's place in the palm house
          goes to a birdcage, 80) */
-      { subject: 'palm', layout: 'aisle', aisle: [0.12, 0.40], swap: [[6, 74], [76, 80]], countScale: 0.9, depth: 7,
+      { back92: 3.0, subject: 'palm', layout: 'aisle', aisle: [0.12, 0.40], swap: [[6, 74], [76, 80]], countScale: 0.9, depth: 7,
         /* (round 29 graft, BOLUS's: its warm lantern on the RIGHT of the walk
            by the right-hand bed -- with the roof's moon-pools gone the right
            of the floor would be black) */
@@ -2896,7 +2896,7 @@ export const ROOM_KINDS = {
       /* (round 25 graft, both judges: "keep the back wall's darks deep; the
          upper-left beam is starting to milk it" -- a lean-to's glass is over
          the vine, so the moon comes through it at half the great house's) */
-      { subject: 'vine', layout: 'rows', swap: [[6, 75]], room: { d: 0.70 }, ceil: 12, shaftK: 0.45,
+      { back92: 4.0, subject: 'vine', layout: 'rows', swap: [[6, 75]], room: { d: 0.70 }, ceil: 12, shaftK: 0.45,
         /* (round 29: potted palms crowding both sides of the vinery's walk) */
         nearView: [
           { shape: 74, edge: 0.12, z: -2.4, tone: 0.92, centre: 1, seed: 1.75, hM: 2.4 },
