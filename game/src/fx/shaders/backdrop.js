@@ -15872,6 +15872,9 @@ void main(){
       colU92 += uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
     }
 #endif
+#if MM_R25W == 3
+    vec3 irr94 = colU92;                // (round 61 repair 94: the lamps' light at the course's height, before it is stone)
+#endif
 #if MM_R25W == 2
     colU92 *= vec3(0.24, 0.19, 0.15)*0.6;
 #else
@@ -15964,6 +15967,25 @@ void main(){
       float mw94 = 1.0 - smoothstep(0.55*dq.x, 1.25*dq.x, jx94);
       float mK94 = mJ94*mw94*face92*smoothstep(0.25, 0.45, ft94);
       col = mix(col, vec3(0.55, 0.95, 0.40)*1.10*mmLum(colU92)*0.30, mK94*0.70);
+    }
+#endif
+#if MM_FOOT93 && MM_R25W == 3
+    {
+      /* ROUND 61 REPAIR 94 (both judges of 93: "a 1-2 px near-black sliver
+         at each side" of the iron columns where the coping stops, and "the
+         newel is so dark here that the notch reads as an unexplained black
+         gap in the line"). Where the coping runs behind a column's shaft or
+         the stair's newel, the iron takes the light the coping takes at that
+         height, on its own pale paint -- so each reads as the thing hiding
+         the line -- going back into its own dark a hand above the coping;
+         and the antialiased pixel at the shaft's edge is the two of them,
+         iron and stone, not a black seam. */
+      float g94 = clamp(gFoot93, 0.0, 1.0);
+      float ft94b = clamp(1.0 - q.y/SK92, 0.0, 1.0);
+      vec3 crs94 = e92 > -lw92 ? colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))
+                               : colU92*(0.22 + 0.09*ft94b + 0.22*(0.55 + 0.45*ft94b));
+      vec3 iron94 = irr94*vec3(0.15, 0.24, 0.22)*0.60*(1.0 - smoothstep(SK92, SK92 + 0.35, q.y));
+      col = max(col, mix(crs94*step(q.y, SK92), iron94, g94)*step(0.002, g94));
     }
 #endif
   }
