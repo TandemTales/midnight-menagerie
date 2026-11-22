@@ -15854,8 +15854,43 @@ void main(){
     colU92 *= vec3(0.24, 0.22, 0.18)*0.6;
 #endif
 #endif
+#if MM_ROOMS == 20
+    /* ROUND 61 REPAIR 94 (both judges of 93, and judge 1 of 92: "one smooth
+       tan bar"). The course is BUILT: its blocks are the wall's own first
+       course (cryptWallH's row 0 -- the same joints, the same module, 0.78-
+       1.02 m), each joint a dark mortar line with a lit lip on the block
+       whose arris faces the candles (the room's middle), and a few chips
+       bitten out of the lit top arris by block index, the raw stone of the
+       break paler under the bite. Drawn from the course's own metres, no
+       noise; the lit top and the face a step under it as 92 made them. */
+    float bl94 = 0.78 + 0.24*mmHash11(uSeed);
+    float xo94 = (q.x - uSize.x*0.5) + mmHash11(uSeed)*bl94;
+    float bc94 = floor(xo94/bl94);
+    float xl94 = xo94 - bc94*bl94;                     // metres in from the block's left joint
+    float jx94 = min(xl94, bl94 - xl94);               // ...to its nearest joint
+    float jS94 = xl94 < 0.5*bl94 ? 1.0 : -1.0;         // +1: right of that joint
+    float lS94 = step(0.0, jS94*(q.x - jS94*jx94 - uSize.x*0.5));   // the joint's lit side: the block facing the middle
+    float mort94 = 1.0 - smoothstep(0.35*dq.x, 0.95*dq.x, jx94);
+    float lip94 = (1.0 - smoothstep(1.05*dq.x, 2.05*dq.x, jx94))*(1.0 - mort94)*lS94;
+    /* the chips: one block in two, a bite out of the lit arris 2-5 px long */
+    float hb94 = mmHash11(bc94*3.71 + uSeed*1.3);
+    float cw94 = 0.035 + 0.035*fract(hb94*13.7);
+    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/cw94;
+    float dd94 = step(0.5, hb94)*dq.y*(1.4 + 0.9*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
+    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*step(0.6*dq.y, dd94);
+    float cv94 = clamp(edge92 + face92, 0.0, 1.0);    // the course's own pixels (not what stands before it)
+    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*step(0.6*dq.y, dd94)*cv94;
+    edge92 *= 1.0 - bite94;
+#endif
     col += colU92*0.22*face92*(0.55 + 0.45*clamp(1.0 - q.y/SK92, 0.0, 1.0));
     col = mix(col, max(col, colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))), edge92);
+#if MM_ROOMS == 20
+    {
+      col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
+      col *= 1.0 - mort94*cv94*mix(0.42, 0.30, edge92);               // the mortar joint
+      col *= 1.0 + lip94*cv94*mix(0.38, 0.14, edge92);                // ...and the arris it cuts, lit
+    }
+#endif
   }
 #endif
   // ---- painterly break-up + depth fog ---------------------------------------
