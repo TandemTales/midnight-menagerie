@@ -39030,7 +39030,12 @@ void main(){
     float dp86 = length(vWorld.xz - uCamera.xz);
     float pl86 = step(87.5, vShape);   // (a pile: its own lowest books, a step less -- its top stays lit over its front)
     float bnc86 = (1.0 - smoothstep(0.0, mix(0.55, 0.30, pl86)*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
-    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    float g87 = 1.0 - step(53.5, vShape)*step(vShape, 54.5);
+    /* ROUND 61 REPAIR 87: under the depth cap (mmCap87) -- the fireplace
+       room's back desk, in the fire's light, had its drawer pedestals over
+       the near armchair's front */
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
+                  mmCeil87(albedo, raw, lUp, 6.0, 3.0, 1.0, g87), smoothstep(6.0, 7.0, dp86));
   }
 #endif
 #if MM_SH57 || MM_SH58 || MM_SH59
