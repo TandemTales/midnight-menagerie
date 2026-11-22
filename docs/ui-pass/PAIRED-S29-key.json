@@ -1,0 +1,26 @@
+{
+ "SURVEY-room-attic-attic": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": false
+ },
+ "SURVEY-room-heart-heart": {
+  "new_is_A": false
+ },
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true
+ },
+ "SURVEY-room-nursery-nursery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-passages-passage": {
+  "new_is_A": true
+ },
+ "SURVEY-room-sleeping-dormitory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-study-library": {
+  "new_is_A": true
+ }
+}
