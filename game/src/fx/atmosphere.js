@@ -3670,7 +3670,11 @@ export const ROOM_KINDS = {
         nearFloor: { pool: { ahead: 7.2, across: -1.6, rAlong: 3.0, rAcross: 3.6, k: 4.6, color: '#f0a65a' },
                      pool2: { ahead: 5.6, across: 2.2, rAlong: 3.0, rAcross: 3.0, k: 3.4, color: '#eaa45e' } } },
       /* its inner stair, from low beside it */
-      { subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 },
+      /* (round 61 repair 88, both of 87's judges: the far column's plinth
+         (~94) outshone the nearer statue's pedestal (~45). candleStone: the
+         candelabrum burning beside that statue lights its plinth -- see
+         uCand88 in the Heart's program) */
+      { subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
         vantage: { at: 'among', low: 0.66, fwd: 3.0, pitch: 2.0, off: 0.04, yaw: 30, wide: 4 } },
       /* a memory room: shelves of kept things, from a corner */
       { subject: 'bookcase',
@@ -4674,6 +4678,7 @@ export class Atmosphere {
       pal.rugK = (!isMain && kind.rug) || null;
       if (kind.ceil !== undefined) R.ceilPattern = kind.ceil;
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
+      pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];

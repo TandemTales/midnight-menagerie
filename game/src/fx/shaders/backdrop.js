@@ -24339,6 +24339,7 @@ uniform float uRimAmt, uDread, uGain, uGloss, uInk;
 uniform vec2  uYaw;      // the lens's right vector in XZ; see PROP_VERT
 uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
+uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
 uniform vec4  uLights[5];      // xyz world, w radius
 uniform vec3  uLightCol[5];
 uniform float uLightInt[5];    // ALREADY scaled: cinematic key/fill are damped
@@ -39127,6 +39128,26 @@ void main(){
     float bnc87 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*min(1.0, 6.0/dp87);
     col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(albedo), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc87*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
                   mmCeil87(albedo, raw, lUp, 4.2, 0.12, 1.0, 0.0, 0.0), 1.0);
+  }
+  /* ROUND 61 REPAIR 88: THE CANDELABRUM'S LIGHT ON THE STATUE'S PLINTH --
+     the Heart's stair (its kind's candleStone; uCand88 0 in every other
+     room). Both of 87's judges: the far fluted column's plinth (~94), in
+     the chandelier's light, outshone the nearer statue's pedestal (~45), so
+     the floor read back to front. The candelabrum that burns a pace in
+     front of that statue is not one of the room's five lamps, so its
+     flames lit nothing. Now they light the plinth they stand by: the faces
+     turned to the lens by how they face the flames, the cornice's upper
+     face and the top by how high the flames stand over them -- laid in the
+     plinth's own painted stone and on its drawn modelling (gR37Sh), so the
+     top stays the brightest plane, the die's front next and its far side
+     in shade. Within a pace or two of the flames only; the figure above
+     the plinth is as it was. Nothing dimmed. Arithmetic only. */
+  if (uCand88.z + uCand88.w > 0.0 && vShape > 30.5 && vShape < 31.5) {
+    /* (uCand88: that statue's xz, and the light its die's face and its top
+       take -- Backdrop.syncCamera, so the shader pays a few multiplies) */
+    float qy88 = sp.y*2.44/max(vSize.y, 1e-3);                 // stDrawG's q.y
+    float on88 = (1.0 - step(0.755, qy88))*(1.0 - step(0.9, length(uCand88.xy - vWorld.xz)));
+    col += albedo*gR37Sh*vec3(1.00, 0.72, 0.44)*mix(uCand88.z, uCand88.w, step(0.668, qy88))*on88*uGain;
   }
 #endif
 #if MM_PEN > 0
