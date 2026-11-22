@@ -38990,6 +38990,29 @@ void main(){
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc86*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH8 && MM_SH66 && (MM_T66 & 1) == 0
+  /* ROUND 61 REPAIR 86: THE PASSAGES' FLOOR LIT TO THE BOARDS, middle and
+     back. The packing cases (8) down the walls and the passages' own
+     serving tables and book piles (66: seed over 40, the Passages' program
+     alone -- the Foyer's pier table is bit 1) stood with their lower halves
+     murky: a case's lower boards and battens at the ambient floor. Behind
+     the near row the boards give back on each thing's lower half, in the
+     deal's own colour (the bounce's value, not its hue), brightest at the
+     boards and LESS the farther it stands, so the near row stays the
+     brightest floor and the corridor keeps its depth; a case's lid and a
+     table's top stay the lit planes. A pale paint takes no more than a mid
+     one; a sconce's share eased. */
+  if ((vShape > 7.5 && vShape < 8.5) || (vShape > 65.5 && vShape < 66.5)) {
+    float dp86 = length(vWorld.xz - uCamera.xz);
+    /* (falling off faster than in the study and the crypt: the corridor's
+       far end is lit, and at 6/d the farthest cases' fronts outshone their
+       own lids: as the square) */
+    float fl86 = min(1.0, 6.0/dp86);
+    float bnc86 = (1.0 - smoothstep(0.0, 0.50*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*fl86*fl86;
+    vec3 pc86 = vShape < 8.5 ? albedo : gWfCol;
+    col += albedo*min(1.0, 0.24/max(mmLum(pc86), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
