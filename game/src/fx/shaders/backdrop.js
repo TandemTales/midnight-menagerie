@@ -24338,6 +24338,8 @@ uniform vec3  uAlbedo, uAlbedoHi, uFog, uRim, uAccent, uAmbient, uCamera;
 uniform float uRimAmt, uDread, uGain, uGloss, uInk;
 uniform vec2  uYaw;      // the lens's right vector in XZ; see PROP_VERT
 uniform vec2  uKeyDir;   // screen-space direction toward the key light
+uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
+uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
 uniform vec4  uLights[5];      // xyz world, w radius
 uniform vec3  uLightCol[5];
 uniform float uLightInt[5];    // ALREADY scaled: cinematic key/fill are damped
@@ -24368,6 +24370,7 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -37523,6 +37526,27 @@ void main(){
         gWgShade = 1.0 + farK*(1.10*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) - 0.12*brdOn
                  - 0.40*(1.0 - upC)*(1.0 - smoothstep(ch*0.05, ch*0.05 + lw, cm.y))));
       }
+      /* (round 61 repair 88, both of 87's judges: the bounce-lifted lower
+         fronts read as "a flat brown", "a flat grey card". The light the
+         boards give back is laid with the case's WEAR drawn in it, from its
+         own measure, never noise: the joint between two boards a dark line;
+         the arris along each board's top edge, under that joint, rubbed pale
+         a pixel wide; the case's two outer corners worn pale down the edge
+         itself; a nail at each end of each batten, a dark head in a pale
+         ring of bruised wood. On the bounce only -- the near row and every
+         front the bounce does not reach are as they were.) */
+      {
+        float jn = min(by, pp - by);                               // to the nearest board joint
+        float seam = (1.0 - smoothstep(0.3*lw, 0.9*lw, jn))*(1.0 - trim);
+        float arr  = smoothstep(pp - 2.4*lw, pp - 1.8*lw, by)*(1.0 - smoothstep(pp - 1.2*lw, pp - 0.7*lw, by))*brdOn;
+        float crn  = smoothstep(cw - 2.2*lw, cw - 1.6*lw, ax)*(1.0 - smoothstep(cw - 1.0*lw, cw - 0.5*lw, ax));
+        vec2  nv   = vec2(ax - (cw - bw*0.5), min(abs(cm.y - ch*0.065), abs(cm.y - ch*0.935)));
+        float nl   = length(nv);
+        float nOn  = bat*smoothstep(2.0*lw, 3.0*lw, bw);
+        float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
+        float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
+        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+      }
       /* (round 61 repair 65, both of repair 62's judges in both its builds:
          the upper cases "hover with a 2-3 px gap", "none casts a shadow onto
          its base". The upper case stands on the lower's lid: where its foot
@@ -39079,8 +39103,37 @@ void main(){
     float fl87 = min(1.0, 6.0/dp87);
     float bnc87 = (1.0 - smoothstep(0.0, 0.50*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*fl87*fl87;
     vec3 pc87 = vShape < 8.5 ? albedo : gWfCol;
-    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
-                  mmCeil87(albedo, raw, lUp, 4.2, 0.45, 2.0, 1.0, 1.0), 1.0);
+    /* ROUND 61 REPAIR 88: THE NEAR CASE'S OWN PAINT. The cap's near-row
+       ceiling (b) is "the same paint as the near row shows it" -- but it
+       read the BACK case's paint, and a case's deal is dealt per case
+       (0.70 + 0.60 x its tone). In the crawl the near right case is a dark
+       one (tone 0.10, paint 0.76) and the small case tucked behind it a pale
+       one (0.95, 1.27): its ceiling stood two-thirds over the near case it
+       sits behind, and the bounce lifted it past it (87's judges, both). The
+       gate was not it: that spot's lamps are 0.88 of the near row's, under
+       the 1.2x where (b) fades. Where a case stands behind the near row's
+       darkest case (uNear88, from the placed props each frame) and inside
+       its span as the lens sees it, its ceiling is that case's paint over
+       its own, squared -- once for the near paint, once because its own
+       bounce is laid in its own paint -- so its front holds where it stood
+       before the bounce, level with the near case and never over it. A case
+       out of that span, a table, and every room without a near case are as
+       87 left them. Arithmetic only. */
+    float pk88 = 1.0;
+    if (vShape < 8.5 && uNear88.w < 8.0) {
+      vec2  dB88 = vWorld.xz + (vSize.x*0.5 - sp.x)*uYaw - uCamera.xz;   // this case's centre, from the lens
+      vec2  dN88 = uNear88.xy - uCamera.xz;
+      float lB88 = max(length(dB88), 1e-3), lN88 = max(length(dN88), 1e-3);
+      float sn88 = abs(dB88.x*dN88.y - dB88.y*dN88.x)/(lB88*lN88);
+      float hw88 = uNear88.z/lN88 + 0.5*vSize.x/lB88;
+      float wN88 = (1.0 - smoothstep(hw88, 1.6*hw88, sn88))*step(lN88 + 0.3, lB88);
+      float pr88 = min(1.0, uNear88.w/(0.70 + 0.60*vTone));
+      pk88 = mix(1.0, pr88*pr88, wN88);
+    }
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0),
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);    /* (repair 88: and its drawn wear on the front the boards light -- behind
+       the near row, on the lower case; see gWear88) */
+    if (vShape < 8.5) col *= mix(1.0, gWear88, smoothstep(4.2, 6.0, dp87));
   }
 #endif
 #if MM_SH85
@@ -39099,6 +39152,26 @@ void main(){
     float bnc87 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*min(1.0, 6.0/dp87);
     col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(albedo), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc87*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
                   mmCeil87(albedo, raw, lUp, 4.2, 0.12, 1.0, 0.0, 0.0), 1.0);
+  }
+  /* ROUND 61 REPAIR 88: THE CANDELABRUM'S LIGHT ON THE STATUE'S PLINTH --
+     the Heart's stair (its kind's candleStone; uCand88 0 in every other
+     room). Both of 87's judges: the far fluted column's plinth (~94), in
+     the chandelier's light, outshone the nearer statue's pedestal (~45), so
+     the floor read back to front. The candelabrum that burns a pace in
+     front of that statue is not one of the room's five lamps, so its
+     flames lit nothing. Now they light the plinth they stand by: the faces
+     turned to the lens by how they face the flames, the cornice's upper
+     face and the top by how high the flames stand over them -- laid in the
+     plinth's own painted stone and on its drawn modelling (gR37Sh), so the
+     top stays the brightest plane, the die's front next and its far side
+     in shade. Within a pace or two of the flames only; the figure above
+     the plinth is as it was. Nothing dimmed. Arithmetic only. */
+  if (uCand88.z + uCand88.w > 0.0 && vShape > 30.5 && vShape < 31.5) {
+    /* (uCand88: that statue's xz, and the light its die's face and its top
+       take -- Backdrop.syncCamera, so the shader pays a few multiplies) */
+    float qy88 = sp.y*2.44/max(vSize.y, 1e-3);                 // stDrawG's q.y
+    float on88 = (1.0 - step(0.755, qy88))*(1.0 - step(0.9, length(uCand88.xy - vWorld.xz)));
+    col += albedo*gR37Sh*vec3(1.00, 0.72, 0.44)*mix(uCand88.z, uCand88.w, step(0.668, qy88))*on88*uGain;
   }
 #endif
 #if MM_PEN > 0

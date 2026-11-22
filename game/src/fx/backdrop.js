@@ -1389,6 +1389,8 @@ export class Backdrop {
         uPropSat: { value: 0.14 }, uPropSatMax: { value: 0.20 },
         uStatueMod: { value: 0 },          // (round 37: pal.statueModel -- the Heart's carved marble)
         uFitK: { value: 1 },               // (round 37: pal.fitGain -- a fitting's glass and burner)
+        uNear88: { value: new THREE.Vector4(0, 0, 0, 9) },   // (round 61 repair 88: see syncCamera)
+        uCand88: { value: new THREE.Vector4(0, 0, 0, 0) },   // (round 61 repair 88: pal.candleStone's candelabrum -- syncCamera)
         /* WHICH WAY THE LENS FACES, as its right vector in XZ (MADDER, round
            11). A prop is a drawn flat and it is drawn FRONT-ON, so when a
            vantage turns the camera the flats turn with it -- a cabinet drawn
@@ -2753,6 +2755,9 @@ export class Backdrop {
     const placed = fixtures
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
     this._setPropProgram(placed, pal.regionKey);
+    this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
+    this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,
+    this._statues88 = placed.filter((p) => p.shape === 31 && !p.hang);              //  and the statues they may stand by)
     this._castRegion = pal.regionKey;   // (round 44 graft: the churchyard's moon throw, _castShadows)
     const off = this._propOffset.array, sc = this._propScale.array,
       sh = this._propShape.array, sd = this._propSeed.array, tn = this._propTone.array;
@@ -3671,6 +3676,7 @@ export class Backdrop {
     pr.uGloss.value = p.propGloss ?? 0.55;
     pr.uStatueMod.value = p.statueModel ?? 0;
     pr.uFitK.value = p.fitGain ?? 1;
+    this._candK88 = p.candleStone ?? 0;   // (round 61 repair 88: syncCamera)
     /* THE PROP LUMINANCE CEILING, in pre-grade units. The grade multiplies by
        uExposure before ACES, so a fixed post-grade target is a MOVING pre-grade
        one: `heart` runs exposure 1.11 and `attic` 2.80, and a single hard clamp
@@ -4339,6 +4345,54 @@ export class Backdrop {
     this.ceilMat.uniforms.uCamera.value.copy(pos);
     this.propMat.uniforms.uCamera.value.copy(pos);
     for (const m of this.sides) m.material.uniforms.uCamera.value.copy(pos);
+    /* (round 61 repair 88: the near row's darkest packing case -- inside the
+       depth cap's 4.2 m and ahead of the lens -- for the passages' floor
+       bounce: a case standing behind it holds under ITS paint, not its own.
+       w 9 when there is none, and the shader then does nothing.) */
+    let k88 = 9, x88 = 0, z88 = 0, w88 = 0;
+    for (const p of (this._cases88 || [])) {
+      const dx = p.x - pos.x, dz = p.z - pos.z;
+      if (dx * dx + dz * dz > 4.2 * 4.2) continue;
+      if (quat && dx * _fwd.x + dz * _fwd.z <= 0) continue;
+      const k = 0.70 + 0.60 * p.tone;
+      if (k < k88) { k88 = k; x88 = p.x; z88 = p.z; w88 = 0.5 * p.w; }
+    }
+    this.propMat.uniforms.uNear88.value.set(x88, z88, w88, k88);
+    /* (and where a room kind says candleStone, the standing candelabrum
+       nearest the lens and ahead of it, and the statue within a few paces
+       of it: how much of its flames' light reaches that statue's plinth --
+       its die's face, turned to the lens, by how it faces the flames; its
+       top by how high they stand over it; each by mmAtten's falloff over
+       2.6 m, as the shader's lamps fall. The Heart's stair. All 0 where
+       there is none, and the shader then does nothing.) */
+    const u88 = this.propMat.uniforms.uCand88.value.set(0, 0, 0, 0);
+    let d88 = Infinity, c88 = null;
+    if (this._candK88 > 0) {
+      for (const p of (this._cands88 || [])) {
+        const dx = p.x - pos.x, dz = p.z - pos.z;
+        if (quat && dx * _fwd.x + dz * _fwd.z <= 0) continue;
+        const d = dx * dx + dz * dz;
+        if (d < d88) { d88 = d; c88 = p; }
+      }
+    }
+    let s88 = null, e88 = 3.2 * 3.2;
+    if (c88) {
+      for (const p of (this._statues88 || [])) {
+        const d = (p.x - c88.x) ** 2 + (p.z - c88.z) ** 2;
+        if (d < e88) { e88 = d; s88 = p; }
+      }
+    }
+    if (s88) {
+      const fy = (c88.y || 0) + 0.92 * c88.h, sc = s88.h / 2.44;
+      const lx = c88.x - s88.x, lz = c88.z - s88.z, ll = Math.hypot(lx, lz);
+      const cx = pos.x - s88.x, cz = pos.z - s88.z, cl = Math.hypot(cx, cz) || 1;
+      const att = (d) => { const k = d / 2.6; return 1 / (1 + k * k * (1 + k * 1.55)); };
+      const yF = (s88.y || 0) + 0.36 * sc, yT = (s88.y || 0) + 0.72 * sc;
+      const dF = Math.hypot(ll, fy - yF), dT = Math.hypot(ll, fy - yT);
+      const kF = Math.max((lx * cx + lz * cz) / (cl * dF), 0) * att(dF);
+      const kT = Math.max((fy - yT) / dT, 0) * att(dT);
+      u88.set(s88.x, s88.z, 4.5 * this._candK88 * kF, 4.5 * this._candK88 * kT);
+    }
   }
 
   setDread(v) {
