@@ -1414,3 +1414,6 @@ Brief: `C:/UILOOP/s22/BRIEF-89.md`. Both of 88's judges: the far crates by the b
 Link (alternated x8 vs study): +0.4% relative. Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Control 0 px; closet 0 px.
 
 Paired, two blind judges: crawl, library, passage new with both (judge 2 crawl by 2). "The lit fronts read as wood ... the rubbed slat edges read as structure, not streaks." Named by BOTH next: painted detail on the crate faces -- grain, knots, nail heads, a scuffed corner -- so a lit face is not one smooth brown tone. Judge 1 alone: back floor at the far wall a blue-black void; far crates one repeated grey cube. Judge 2 alone: warmer darks (umber/aubergine) on the shadow sides.
+
+
+Battery on `40162d94` (after repair 89 and survey 29): 120 gates; 1 standing red (`sprites/check.py`, the HALO false positives); help-frame failed once on "Page.captureScreenshot: Unable to capture screenshot" and passed 38/38 alone -- the same load flake as on `bd5052b9`. extra 15/15 green.
