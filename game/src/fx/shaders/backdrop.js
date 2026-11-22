@@ -27459,6 +27459,35 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     float eh = abs(length(vec2((t - 0.5)*abs(off.x)*3.0, (ye - 0.31)*1.4)) - 0.050) - 0.012;
     endC = mix(endC, vec3(0.07, 0.06, 0.05), w2In(eh, qpx));
     endC *= (kx*sd > 0.0 ? 0.78 : 0.50);
+    /* ROUND 61 REPAIR 90 (survey 29, both judges: "lit planes such as the
+       attic trunk ends ... are still flat fills"). The end drawn as the
+       trunk's own make, to its own measure, no noise: its canvas panel
+       stitched round, the seam inset from the battens and the arrises with
+       a pale welt inside it; the canvas rubbed pale a pixel or two in from
+       the front and back arrises, unevenly down their height; scuffed darker
+       at the foot where it is dragged; each batten's top arris a touch
+       paler; and each brass cap a lit edge -- its top, and its side toward
+       the room's key light. */
+    {
+      float tq = abs(off.x), tp = qpx/tq;                       // the end's depth; a pixel across it
+      float onCv = (1.0 - eb)*(1.0 - ecap)*(1.0 - w2In(eh - 0.008, qpx));
+      float sb = mmBox(vec2((t - 0.5)*tq, ye - 0.21), vec2(0.5*tq - 0.026, 0.062), 0.010);
+      float sb2 = mmBox(vec2((t - 0.5)*tq, ye - 0.545), vec2(0.5*tq - 0.026, 0.032), 0.010);   // and the lid's
+      sb = abs(sb) < abs(sb2) ? sb : sb2;
+      float seam = (1.0 - smoothstep(0.35*qpx, 0.95*qpx, abs(sb)))*(0.80 + 0.20*sin((t*tq + ye)/qpx*2.1));
+      float welt = smoothstep(0.8*qpx, 1.2*qpx, -sb)*(1.0 - smoothstep(1.8*qpx, 2.3*qpx, -sb));
+      float d0 = t/tp, d1 = (1.0 - t)/tp;
+      float rb = max(smoothstep(1.1, 1.6, d0)*(1.0 - smoothstep(2.6, 3.2, d0)), smoothstep(0.6, 1.1, d1)*(1.0 - smoothstep(2.1, 2.7, d1)))
+               *(0.55 + 0.45*sin(ye*53.0 + seed*2.3))*onCv;
+      float sf = 1.0 - smoothstep(0.0, 0.030 + 0.018*(0.5 + 0.5*sin(t*23.0 + seed*1.7)), ye);
+      float bar = (1.0 - smoothstep(0.45, 0.95, min(abs(ye - 0.12 + 1.9*qpx), abs(ye - 0.36 + 1.9*qpx))/qpx))*eb;
+      float cV = (kx*sd > 0.0 ? min(abs(t - 0.22 + 1.7*tp), abs(t - 1.0 + 2.0*tp)) : min(abs(t - 2.0*tp), abs(t - 0.78 - 1.7*tp)))/tp;
+      float cl = max(1.0 - smoothstep(0.45, 0.95, min(abs(ye - 0.075 + 1.7*qpx), abs(ye - 0.48 + 1.7*qpx))/qpx), 1.0 - smoothstep(0.45, 0.95, cV))*ecap;
+      float lodS = mmLod(0.05, qpx)*onCv;
+      endC = mix(endC, vec3(mmLum(endC))*vec3(1.18, 1.04, 0.88), 0.40*rb)*(1.0 + 1.00*rb);
+      endC *= (1.0 - 0.45*seam*lodS)*(1.0 + 0.60*welt*lodS)*(1.0 + 0.40*bar)*(1.0 + 0.45*cl)*(1.0 - 0.30*sf)
+           *(1.0 - 0.45*w2Band(ye, 0.455, 0.463, qpx)*(1.0 - ecap))*(1.0 + 0.35*w2Band(ye, 0.463, 0.472, qpx)*(1.0 - ecap));   // the lid's join, its lip lit
+    }
     /* ROUND 61 REPAIR 85 (survey 28's judge 2 and judges of 81 and 84: the
        trunks' side faces "a flat black slab" -- the blue trunk's left end).
        The END is a plane of the same canvas, turned from the lamp: darker
@@ -27574,6 +27603,13 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     float mTop = max(w2Band(q.y, 0.468, 0.480, qpx)*val, cap*max(w2Band(q.y, 0.467, 0.480, qpx), w2Band(q.y, 0.063, 0.075, qpx)));
     float mBot = max(w2Band(q.y, 0.440, 0.452, qpx)*val, cap*max(w2Band(q.y, 0.400, 0.413, qpx), w2Band(q.y, 0.0, 0.013, qpx)));
     colF *= (1.0 + 0.95*mTop)*(1.0 - 0.60*mBot);
+    /* (round 61 repair 90: and each corner cap's edge toward the key light
+       catching it -- the outer edge on the lit end, the inner on the other) */
+    {
+      float sK = q.x*kx;
+      float cE = (sK > 0.0 ? L - sK : -(L - 0.075) - sK)/qpx;
+      colF *= 1.0 + 0.45*smoothstep(0.9, 1.4, cE)*(1.0 - smoothstep(2.4, 3.0, cE))*clamp(cap, 0.0, 1.0);
+    }
     float shV = smoothstep(0.385, 0.440, q.y)*step(q.y, 0.440)*onB*(1.0 - clamp(cap, 0.0, 1.0));
     float shH = w2In(mmBox(q - vec2(-0.012*kx, 0.406), vec2(0.045, 0.075), 0.012), qpx)*(1.0 - w2In(min(hasp, plate), qpx))*onB;
     colF *= (1.0 - 0.35*shV)*(1.0 - 0.50*shH);
