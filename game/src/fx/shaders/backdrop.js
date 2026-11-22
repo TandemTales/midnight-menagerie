@@ -27645,6 +27645,44 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     colF = mix(colF, mix(colF, vec3(mmLum(colF))*vec3(1.20, 1.02, 0.80), 0.45)*1.40, rub*0.80);
     colF *= 1.0 - 0.20*onL*(1.0 - smoothstep(0.30, 0.55, wear))*smoothstep(0.50, 0.56, q.y);
   }
+  /* ROUND 61 REPAIR 91 (both of 90's judges: the trunks' "lids and fronts
+     between the straps are still mottled flat colour" -- "stitching along
+     their straps", "worn edges"). The front and lid drawn as the trunk's
+     make, to its own measure, no noise, before the bounce so it carries
+     them: each leather strap stitched down both edges, a row of short pale
+     dashes a pixel in from its edge at the trunk's own pitch, and the
+     strap's edges a lit/shadow pair -- lit toward the key, shaded away --
+     so it lies ON the canvas; the lid's front edge a lit lip over a
+     shadowed join, and the canvas above it rubbed paler, unevenly along
+     its length, where hands lift it; the canvas at the foot scuffed darker,
+     as repair 90 did on the ends. Every term multiplies the trunk's own
+     paint (teal stays teal); where a strap is under six pixels wide -- the
+     far trunks -- none of it. */
+  {
+    float iq  = 1.0/qpx;
+    float lodF = clamp(0.040*iq*0.286 - 0.714, 0.0, 1.0);          // (mmLod(0.040) as a clamp: a strap 6 px wide and up)
+    float sE  = (q.x - sign(q.x)*L*0.70)*kx;                    // across the strap, + toward the key
+    float dK  = (0.040 - sE)*iq, dA = (0.040 + sE)*iq;           // in from its key edge, its far edge (px)
+    float onS = strap*onFront*lodF*(1.0 - step(abs(q.y - 0.37), 0.049))   // (not under the buckle,
+              *(1.0 - clamp(cap, 0.0, 1.0))*step(0.014, min(abs(q.y - 0.09), abs(q.y - 0.33)));   //  a cap or a stud)
+    float ds  = min(dK, dA);
+    float dsh = clamp((0.30*0.024 - abs(fract(q.y/0.024 + 0.25*step(0.0, sE)) - 0.5)*0.024)*iq + 0.5, 0.0, 1.0);
+    float stch = clamp(min(2.5*(ds - 1.7), 2.5*(2.9 - ds)), 0.0, 1.0)*dsh*clamp(0.024*iq*0.286 - 0.714, 0.0, 1.0)*onS;
+    colF *= (1.0 + 0.90*clamp(min(2.5*(dK - 0.4), 2.5*(1.6 - dK)), 0.0, 1.0)*onS)
+           *(1.0 - 0.50*clamp(min(2.5*(dA - 0.4), 2.5*(1.6 - dA)), 0.0, 1.0)*onS);
+    colF = mix(colF, vec3(0.86, 0.72, 0.50)*(0.60 + 0.40*min(q.y*1.667, 1.0)), 0.80*stch);
+    /* the lid's front edge, up from its join over the valance (px) */
+    float yj  = (q.y - 0.480)*iq;
+    float onLd = onL*(1.0 - strap)*(1.0 - w2In(plate, qpx))*lodF;
+    float rubW = 4.5 + 8.0*abs(fract(q.x*6.5 + seed*0.37) - 0.5);
+    float rubL = clamp(yj - 1.8, 0.0, 1.0)*clamp((rubW - yj)*0.4, 0.0, 1.0)*onLd*(1.0 - lbat);
+    colF = mix(colF, mix(colF, vec3(mmLum(colF))*vec3(1.20, 1.02, 0.80), 0.30)*1.45, 0.80*rubL);
+    colF *= (1.0 - 0.50*clamp(1.0 - abs(yj - 0.35)*1.6, 0.0, 1.0)*onLd*(1.0 - val))
+           *(1.0 + 0.80*clamp(min(2.5*(yj - 0.8), 2.0*(2.2 - yj)), 0.0, 1.0)*onLd)
+    /* the canvas at the foot, scuffed where it is dragged */
+           *(1.0 - 0.22*clamp(1.0 - q.y/(0.030 + 0.036*abs(fract(q.x*3.7 + seed*0.27) - 0.5)), 0.0, 1.0)
+               *onB*(1.0 - bat)*(1.0 - strap)*(1.0 - clamp(cap, 0.0, 1.0))*lodF);
+  }
   gTrBounce = colF*E*vec3(1.0, 0.78, 0.52)*bnc*2.20;
   colF *= (0.86 + 0.24*smoothstep(-L, L, q.x*kx))*1.15;
   col = mix(col, colF*E, max(onFront, w2In(max(hnd, L - ax), qpx)));
@@ -37655,6 +37693,56 @@ void main(){
           float ar9 = smoothstep(pp - 2.6*l9, pp - 1.9*l9, by)*(1.0 - smoothstep(pp - 1.2*l9, pp - 0.7*l9, by))*brdOn;
           float cr9 = smoothstep(cw - 2.4*l9, cw - 1.7*l9, ax)*(1.0 - smoothstep(cw - 1.0*l9, cw - 0.5*l9, ax))*inC;
           gWear89 = 1.0 + 0.50*ar9 + 0.45*cr9;
+          /* ROUND 61 REPAIR 91 (both of 90's judges: the near cases' grain
+             and knots 1-2 px, "a coin-toss" at 1x; wanted "a lit edge paired
+             with a shadowed edge rather than a single hairline"). On the near
+             row, to the case's own measure, no noise: each joint between two
+             boards a real GAP -- a dark line two pixels wide, the board under
+             it catching the lit lip drawn above (ar9) and the board over it a
+             shadowed underside; each batten and the brace a lit edge toward
+             the light and a shaded edge away from it; the nail at each end of
+             each batten a clear dark head with a pixel of lit rim on the
+             key's side (65's bright point on it kept); and on some cases, by
+             the case's own index, the lit top corner splintered -- a notch of
+             raw, paler wood, its broken edge in shade. */
+          {
+            float fr9 = inC*step(ax, cw);                              // the front, not its side or lid
+            float bo9 = brdOn*step(ax, cw);
+            float il9 = 1.0/l9;                                        // (a band's edges in pixels: clamps, not smoothsteps)
+            float jn9 = min(by, pp - by)*il9;
+            float gp9 = clamp(2.5*(0.95 - jn9), 0.0, 1.0)*bo9;
+            float us9 = clamp(min(3.3*(by*il9 - 0.75), 1.25*(2.6 - by*il9)), 0.0, 1.0)*bo9;
+            /* the battens: bt is 1 on the edge toward the key */
+            float bE9 = bat*fr9*clamp(bw*il9 - 2.0, 0.0, 1.0);
+            float bL9 = clamp(min(3.3*((1.0 - bt)*bw*il9 - 0.4), 2.5*(1.6 - (1.0 - bt)*bw*il9)), 0.0, 1.0)*(1.0 - cr9);
+            float bS9 = clamp(min(3.3*(bt*bw*il9 - 0.4), 2.5*(1.6 - bt*bw*il9)), 0.0, 1.0);
+            /* the brace: bv is 1 on its upper edge; its half-width across it */
+            float rW9 = 0.456*bw*il9;
+            float rE9 = brace*fr9*clamp(1.7*(rW9 - 1.0), 0.0, 1.0);
+            float rL9 = clamp(min(3.3*((1.0 - bv)*rW9 - 0.3), 2.5*(1.5 - (1.0 - bv)*rW9)), 0.0, 1.0);
+            float rS9 = clamp(min(3.3*((1.0 + bv)*rW9 - 0.3), 2.5*(1.5 - (1.0 + bv)*rW9)), 0.0, 1.0);
+            /* the nails at the battens' ends (65's first and last), in the
+               batten's own frame; 65's bright point on each never dimmed */
+            vec2  nd9 = vec2(ax - (cw - bw*0.5), cm.y - (cm.y < ch*0.5 ? pp*0.25 : ch - pp*0.25));
+            float nl9 = length(nd9)*il9;
+            float nE9 = bat*fr9*clamp(bw*il9 - 2.0, 0.0, 1.0);
+            float nH9 = clamp(2.0*(1.5 - nl9), 0.0, 1.0);
+            float nR9 = clamp(min(2.8*(nl9 - 1.4), 2.2*(2.75 - nl9)), 0.0, 1.0)
+                      *clamp(2.0*(0.7071*dot(nd9, vec2(kx*sign(cm.x), 1.0))*il9/max(nl9, 1e-3) - 0.10), 0.0, 1.0);
+            float pt9 = clamp(2.0*(1.9 - length(nd9 - smoothstep(5.0*lw, 9.0*lw, pp*0.5)*vec2(kx, 1.0)*0.35*max(0.011, 1.3*lw))/lw), 0.0, 1.0);
+            gWear89 *= (1.0 - 0.62*gp9)*(1.0 - 0.30*us9)*(1.0 + 0.30*ar9*step(ax, cw))
+                     *(1.0 + 0.40*bE9*bL9 - 0.32*bE9*bS9)
+                     *(1.0 + 0.40*rE9*rL9 - 0.32*rE9*rS9)
+                     *(1.0 - 0.65*nE9*nH9*(1.0 - pt9) + 0.70*nE9*nR9*(1.0 - nH9));
+            /* the splintered corner, on some cases: by the case's own index */
+            float hs9 = fract(vSeed*0.6180 + upC*0.37);
+            float sO9 = step(hs9, 0.55)*fr9*step(0.0, cm.x*kx)*clamp(cw/lw*0.17 - 1.7, 0.0, 1.0);
+            float cx9 = (cw - ax)*il9, cy9 = (ch - cm.y)*il9;           // in from the lit top corner, in pixels
+            float sp9 = cx9 + 1.15*cy9 - 5.2 - 1.6*fract(hs9*7.1) - 1.1*abs(fract((cx9 - cy9)*0.41 + hs9*3.0) - 0.5);
+            float sI9 = clamp(1.7*(0.2 - sp9), 0.0, 1.0)*sO9;
+            float sL9 = clamp(min(2.5*(sp9 + 0.1), 1.7*(1.8 - sp9)), 0.0, 1.0)*sO9;
+            gWear89 = mix(gWear89, 1.60, sI9)*(1.0 - 0.62*sL9);
+          }
         }
       }
       /* (round 61 repair 65, both of repair 62's judges in both its builds:
