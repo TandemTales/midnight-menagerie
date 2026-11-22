@@ -1389,6 +1389,7 @@ export class Backdrop {
         uPropSat: { value: 0.14 }, uPropSatMax: { value: 0.20 },
         uStatueMod: { value: 0 },          // (round 37: pal.statueModel -- the Heart's carved marble)
         uFitK: { value: 1 },               // (round 37: pal.fitGain -- a fitting's glass and burner)
+        uNear88: { value: new THREE.Vector4(0, 0, 0, 9) },   // (round 61 repair 88: see syncCamera)
         /* WHICH WAY THE LENS FACES, as its right vector in XZ (MADDER, round
            11). A prop is a drawn flat and it is drawn FRONT-ON, so when a
            vantage turns the camera the flats turn with it -- a cabinet drawn
@@ -2753,6 +2754,7 @@ export class Backdrop {
     const placed = fixtures
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
     this._setPropProgram(placed, pal.regionKey);
+    this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._castRegion = pal.regionKey;   // (round 44 graft: the churchyard's moon throw, _castShadows)
     const off = this._propOffset.array, sc = this._propScale.array,
       sh = this._propShape.array, sd = this._propSeed.array, tn = this._propTone.array;
@@ -4339,6 +4341,19 @@ export class Backdrop {
     this.ceilMat.uniforms.uCamera.value.copy(pos);
     this.propMat.uniforms.uCamera.value.copy(pos);
     for (const m of this.sides) m.material.uniforms.uCamera.value.copy(pos);
+    /* (round 61 repair 88: the near row's darkest packing case -- inside the
+       depth cap's 4.2 m and ahead of the lens -- for the passages' floor
+       bounce: a case standing behind it holds under ITS paint, not its own.
+       w 9 when there is none, and the shader then does nothing.) */
+    let k88 = 9, x88 = 0, z88 = 0, w88 = 0;
+    for (const p of (this._cases88 || [])) {
+      const dx = p.x - pos.x, dz = p.z - pos.z;
+      if (dx * dx + dz * dz > 4.2 * 4.2) continue;
+      if (quat && dx * _fwd.x + dz * _fwd.z <= 0) continue;
+      const k = 0.70 + 0.60 * p.tone;
+      if (k < k88) { k88 = k; x88 = p.x; z88 = p.z; w88 = 0.5 * p.w; }
+    }
+    this.propMat.uniforms.uNear88.value.set(x88, z88, w88, k88);
   }
 
   setDread(v) {
