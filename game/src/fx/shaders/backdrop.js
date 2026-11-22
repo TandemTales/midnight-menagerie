@@ -15772,7 +15772,7 @@ void main(){
   col *= 1.0 - max(drawn.x, gInk * wDraw) * uInk;
   col += col * drawn.y * uLip;
 
-#if MM_ROOMS == 20
+#if MM_ROOMS == 20 || MM_R25W == 2
   /* ROUND 61 REPAIR 92: THE FAR WALL'S FOOT, a skirting (the wing's own: the
      crypt's plinth course, the ballroom's marble skirting the relief already
      steps at 0.19 m, the glasshouse's dwarf wall under its glazing). Its top
@@ -15952,7 +15952,7 @@ uniform float uRugGain, uRugGul;
      uNearFwd    the eye's heading on the floor (xz, unit) -- syncCamera
      uRugDye     1: the runner is woven in the Turkey dyes (the Foyer's
                  program always is) */
-#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3)
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10)
 /* (round 61 repair 92: how much of the room's lamps the back floor takes at the
    far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
 uniform float uBack92;
@@ -21109,7 +21109,7 @@ void main(){
      strip between the stones and the fence) */
   cFog *= 0.25;
 #endif
-#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3)
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10)
   /* ROUND 61 REPAIR 92: THE BACK FLOOR RUN TO THE FAR WALL. Three reports
      named it: "the back floor where it meets the far wall falls to black",
      "a blue-black void behind the far crates". It was the fog: the floor's

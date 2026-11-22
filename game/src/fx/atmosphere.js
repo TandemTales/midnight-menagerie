@@ -2671,7 +2671,7 @@ export const ROOM_KINDS = {
          it dealt the piano). The mirror hall is seen from a CORNER, its wall
          of glass running away beside you, laid in herringbone parquet
          (LIMEWASH's, the named graft). */
-      { subject: 'mirrors', layout: 'wings', swap: [[6, 72], [68, 65], [78, 72]], solo: [], doorX: -1,
+      { back92: 1.3, subject: 'mirrors', layout: 'wings', swap: [[6, 72], [68, 65], [78, 72]], solo: [], doorX: -1,
         room: { d: 0.74 }, ceil: 4, ceilGain: 0.35, floor: 10,
         /* (round 39 graft, J2 and J3: the salon's violet haze pool gone -- its
            cold lamp by the long windows a step down, as the suite's) */
@@ -2694,7 +2694,7 @@ export const ROOM_KINDS = {
          in violet velvet, drawn up beside the one at the near right, a step
          behind it, on the bare checker between it and the petals. `still`: the room
          round it is unchanged; `hand`: under the cards in a fight) */
-      { subject: 'music', lamps: [{ i: 2, x: 0.0, z: 0.80 }], swap: [[78, 72]], solo: [],
+      { back92: 4.0, subject: 'music', lamps: [{ i: 2, x: 0.0, z: 0.80 }], swap: [[78, 72]], solo: [],
         nearPlus: [{ shape: 72, ahead: 4.5, across: 1.6, tone: 0.97, keep: true, still: true, hand: true, seed: 8.0 }],
         fileZ0: -6.4, fileX: 0.66,
         cam: { y: -0.30, z: -1.1, look: 0.55, fov: -1 },
@@ -2705,7 +2705,7 @@ export const ROOM_KINDS = {
       /* ...the piano stands ON the stage, a little off its axis, and the
          room is seen from its door: a suite's state room is entered through
          a doorcase off the ballroom (FRAME_FRAG mode 3, door kind 1). */
-      { subject: 'dais', doorX: -1, lamps: [{ i: 2, x: 0.0, z: 0.76 }, { i: 3, k: 0.45 }],   // (round 39: its cold lamp a step down -- the violet haze on the wall beside the stage)
+      { back92: 4.0, subject: 'dais', doorX: -1, lamps: [{ i: 2, x: 0.0, z: 0.76 }, { i: 3, k: 0.45 }],   // (round 39: its cold lamp a step down -- the violet haze on the wall beside the stage)
         layout: 'nook', swap: [[6, 72], [68, 65], [78, 72]], solo: [],
         room: { w: 0.90, d: 0.80 }, ceilGain: 0.45, door: 'case',
         /* (1.00 from 1.35, round 18: the piano's quad is wider by its pianist
