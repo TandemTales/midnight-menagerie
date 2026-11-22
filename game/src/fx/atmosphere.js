@@ -2671,7 +2671,7 @@ export const ROOM_KINDS = {
          it dealt the piano). The mirror hall is seen from a CORNER, its wall
          of glass running away beside you, laid in herringbone parquet
          (LIMEWASH's, the named graft). */
-      { subject: 'mirrors', layout: 'wings', swap: [[6, 72], [68, 65], [78, 72]], solo: [], doorX: -1,
+      { back92: 1.3, subject: 'mirrors', layout: 'wings', swap: [[6, 72], [68, 65], [78, 72]], solo: [], doorX: -1,
         room: { d: 0.74 }, ceil: 4, ceilGain: 0.35, floor: 10,
         /* (round 39 graft, J2 and J3: the salon's violet haze pool gone -- its
            cold lamp by the long windows a step down, as the suite's) */
@@ -2694,7 +2694,7 @@ export const ROOM_KINDS = {
          in violet velvet, drawn up beside the one at the near right, a step
          behind it, on the bare checker between it and the petals. `still`: the room
          round it is unchanged; `hand`: under the cards in a fight) */
-      { subject: 'music', lamps: [{ i: 2, x: 0.0, z: 0.80 }], swap: [[78, 72]], solo: [],
+      { back92: 4.0, subject: 'music', lamps: [{ i: 2, x: 0.0, z: 0.80 }], swap: [[78, 72]], solo: [],
         nearPlus: [{ shape: 72, ahead: 4.5, across: 1.6, tone: 0.97, keep: true, still: true, hand: true, seed: 8.0 }],
         fileZ0: -6.4, fileX: 0.66,
         cam: { y: -0.30, z: -1.1, look: 0.55, fov: -1 },
@@ -2705,7 +2705,7 @@ export const ROOM_KINDS = {
       /* ...the piano stands ON the stage, a little off its axis, and the
          room is seen from its door: a suite's state room is entered through
          a doorcase off the ballroom (FRAME_FRAG mode 3, door kind 1). */
-      { subject: 'dais', doorX: -1, lamps: [{ i: 2, x: 0.0, z: 0.76 }, { i: 3, k: 0.45 }],   // (round 39: its cold lamp a step down -- the violet haze on the wall beside the stage)
+      { back92: 4.0, subject: 'dais', doorX: -1, lamps: [{ i: 2, x: 0.0, z: 0.76 }, { i: 3, k: 0.45 }],   // (round 39: its cold lamp a step down -- the violet haze on the wall beside the stage)
         layout: 'nook', swap: [[6, 72], [68, 65], [78, 72]], solo: [],
         room: { w: 0.90, d: 0.80 }, ceilGain: 0.45, door: 'case',
         /* (1.00 from 1.35, round 18: the piano's quad is wider by its pianist
@@ -2731,7 +2731,7 @@ export const ROOM_KINDS = {
          its cast-iron rail. The wing's main room -- the Greenhouse fight -- is
          this kind seen square, as it always was, and has no fountain: its
          frame is the tight one (BRIEF-r14). */
-      { subject: 'terrace', rail: 'iron',
+      { back92: 5.5, subject: 'terrace', rail: 'iron',
         centre: { shape: 25, z: -2.9, clear: 2.9 },
         /* from up there the columns stand at the back and the birdcage stands
            are more planting (the view only: the fight's room is as it was) */
@@ -2836,7 +2836,7 @@ export const ROOM_KINDS = {
       /* (round 25 graft, both judges: SINOPIA's "brass birdcages on stands
          in the planters" -- the wirework stand's place in the palm house
          goes to a birdcage, 80) */
-      { subject: 'palm', layout: 'aisle', aisle: [0.12, 0.40], swap: [[6, 74], [76, 80]], countScale: 0.9, depth: 7,
+      { back92: 3.0, subject: 'palm', layout: 'aisle', aisle: [0.12, 0.40], swap: [[6, 74], [76, 80]], countScale: 0.9, depth: 7,
         /* (round 29 graft, BOLUS's: its warm lantern on the RIGHT of the walk
            by the right-hand bed -- with the roof's moon-pools gone the right
            of the floor would be black) */
@@ -2896,7 +2896,7 @@ export const ROOM_KINDS = {
       /* (round 25 graft, both judges: "keep the back wall's darks deep; the
          upper-left beam is starting to milk it" -- a lean-to's glass is over
          the vine, so the moon comes through it at half the great house's) */
-      { subject: 'vine', layout: 'rows', swap: [[6, 75]], room: { d: 0.70 }, ceil: 12, shaftK: 0.45,
+      { back92: 4.0, subject: 'vine', layout: 'rows', swap: [[6, 75]], room: { d: 0.70 }, ceil: 12, shaftK: 0.45,
         /* (round 29: potted palms crowding both sides of the vinery's walk) */
         nearView: [
           { shape: 74, edge: 0.12, z: -2.4, tone: 0.92, centre: 1, seed: 1.75, hM: 2.4 },
@@ -3758,9 +3758,9 @@ export const ROOM_KINDS = {
          between the two graves; the room showed that drawing only as two
          specks at the far wall. Its foot is footOf's crypt profile. `hand`:
          a fight leaves it out) */
-      { subject: 'catacombs', count: 4, swap: [[57, 59], [6, 58]],
+      { back92: 5.5, subject: 'catacombs', count: 4, swap: [[57, 59], [6, 58]],
         nearPlus: [{ shape: 59, ahead: 4.2, across: 0.55, tone: 0.97, hM: 1.1, keep: true, still: true, hand: true, seed: 3.0 }] },
-      { subject: 'cryptchapel', swap: [[6, 58]], count: 3, room: { d: 0.80 }, cam: { z: -1.0, look: 0.15 },
+      { back92: 0.5, subject: 'cryptchapel', swap: [[6, 58]], count: 3, room: { d: 0.80 }, cam: { z: -1.0, look: 0.15 },
         lamps: [{ i: 1, x: 0.0, z: 0.86, y: 1.6, color: '#e2a660', k: 0.85, fit: 'none' }],
         /* (round 43 graft: its sarcophagi forward -- the chapel's tomb a
            stride and a half nearer, -3.0 -> -1.2, and a second on the near
@@ -3770,7 +3770,7 @@ export const ROOM_KINDS = {
                { shape: 58, x: 2.4, z: -9.6, tone: 0.92, free: true },
                ...FAMILY_NEAR] },
       /* (round 43 graft: its graves bone-filled pits -- MM_FLAGK 3) */
-      { subject: 'charnel', swap: [[57, 59], [15, 59]], count: 3, cam: { y: -0.20, z: -0.4, fov: 3 }, flagK: 3,
+      { back92: 1.0, subject: 'charnel', swap: [[57, 59], [15, 59]], count: 3, cam: { y: -0.20, z: -0.4, fov: 3 }, flagK: 3,
         near: [{ shape: 58, x: -2.6, z: -4.3, tone: 0.95, free: true },
                { shape: 59, edge: 0.78, z: -3.2, tone: 0.96 },
                { shape: 58, x: 2.8, z: -9.5, tone: 0.92, free: true },
@@ -4679,6 +4679,7 @@ export class Atmosphere {
       if (kind.ceil !== undefined) R.ceilPattern = kind.ceil;
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
+      pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];
