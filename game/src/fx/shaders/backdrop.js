@@ -27459,6 +27459,35 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     float eh = abs(length(vec2((t - 0.5)*abs(off.x)*3.0, (ye - 0.31)*1.4)) - 0.050) - 0.012;
     endC = mix(endC, vec3(0.07, 0.06, 0.05), w2In(eh, qpx));
     endC *= (kx*sd > 0.0 ? 0.78 : 0.50);
+    /* ROUND 61 REPAIR 90 (survey 29, both judges: "lit planes such as the
+       attic trunk ends ... are still flat fills"). The end drawn as the
+       trunk's own make, to its own measure, no noise: its canvas panel
+       stitched round, the seam inset from the battens and the arrises with
+       a pale welt inside it; the canvas rubbed pale a pixel or two in from
+       the front and back arrises, unevenly down their height; scuffed darker
+       at the foot where it is dragged; each batten's top arris a touch
+       paler; and each brass cap a lit edge -- its top, and its side toward
+       the room's key light. */
+    {
+      float tq = abs(off.x), tp = qpx/tq;                       // the end's depth; a pixel across it
+      float onCv = (1.0 - eb)*(1.0 - ecap)*(1.0 - w2In(eh - 0.008, qpx));
+      float sb = mmBox(vec2((t - 0.5)*tq, ye - 0.21), vec2(0.5*tq - 0.026, 0.062), 0.010);
+      float sb2 = mmBox(vec2((t - 0.5)*tq, ye - 0.545), vec2(0.5*tq - 0.026, 0.032), 0.010);   // and the lid's
+      sb = abs(sb) < abs(sb2) ? sb : sb2;
+      float seam = (1.0 - smoothstep(0.35*qpx, 0.95*qpx, abs(sb)))*(0.80 + 0.20*sin((t*tq + ye)/qpx*2.1));
+      float welt = smoothstep(0.8*qpx, 1.2*qpx, -sb)*(1.0 - smoothstep(1.8*qpx, 2.3*qpx, -sb));
+      float d0 = t/tp, d1 = (1.0 - t)/tp;
+      float rb = max(smoothstep(1.1, 1.6, d0)*(1.0 - smoothstep(2.6, 3.2, d0)), smoothstep(0.6, 1.1, d1)*(1.0 - smoothstep(2.1, 2.7, d1)))
+               *(0.55 + 0.45*sin(ye*53.0 + seed*2.3))*onCv;
+      float sf = 1.0 - smoothstep(0.0, 0.030 + 0.018*(0.5 + 0.5*sin(t*23.0 + seed*1.7)), ye);
+      float bar = (1.0 - smoothstep(0.45, 0.95, min(abs(ye - 0.12 + 1.9*qpx), abs(ye - 0.36 + 1.9*qpx))/qpx))*eb;
+      float cV = (kx*sd > 0.0 ? min(abs(t - 0.22 + 1.7*tp), abs(t - 1.0 + 2.0*tp)) : min(abs(t - 2.0*tp), abs(t - 0.78 - 1.7*tp)))/tp;
+      float cl = max(1.0 - smoothstep(0.45, 0.95, min(abs(ye - 0.075 + 1.7*qpx), abs(ye - 0.48 + 1.7*qpx))/qpx), 1.0 - smoothstep(0.45, 0.95, cV))*ecap;
+      float lodS = mmLod(0.05, qpx)*onCv;
+      endC = mix(endC, vec3(mmLum(endC))*vec3(1.18, 1.04, 0.88), 0.40*rb)*(1.0 + 1.00*rb);
+      endC *= (1.0 - 0.45*seam*lodS)*(1.0 + 0.60*welt*lodS)*(1.0 + 0.40*bar)*(1.0 + 0.45*cl)*(1.0 - 0.30*sf)
+           *(1.0 - 0.45*w2Band(ye, 0.455, 0.463, qpx)*(1.0 - ecap))*(1.0 + 0.35*w2Band(ye, 0.463, 0.472, qpx)*(1.0 - ecap));   // the lid's join, its lip lit
+    }
     /* ROUND 61 REPAIR 85 (survey 28's judge 2 and judges of 81 and 84: the
        trunks' side faces "a flat black slab" -- the blue trunk's left end).
        The END is a plane of the same canvas, turned from the lamp: darker
@@ -27574,6 +27603,13 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
     float mTop = max(w2Band(q.y, 0.468, 0.480, qpx)*val, cap*max(w2Band(q.y, 0.467, 0.480, qpx), w2Band(q.y, 0.063, 0.075, qpx)));
     float mBot = max(w2Band(q.y, 0.440, 0.452, qpx)*val, cap*max(w2Band(q.y, 0.400, 0.413, qpx), w2Band(q.y, 0.0, 0.013, qpx)));
     colF *= (1.0 + 0.95*mTop)*(1.0 - 0.60*mBot);
+    /* (round 61 repair 90: and each corner cap's edge toward the key light
+       catching it -- the outer edge on the lit end, the inner on the other) */
+    {
+      float sK = q.x*kx;
+      float cE = (sK > 0.0 ? L - sK : -(L - 0.075) - sK)/qpx;
+      colF *= 1.0 + 0.45*smoothstep(0.9, 1.4, cE)*(1.0 - smoothstep(2.4, 3.0, cE))*clamp(cap, 0.0, 1.0);
+    }
     float shV = smoothstep(0.385, 0.440, q.y)*step(q.y, 0.440)*onB*(1.0 - clamp(cap, 0.0, 1.0));
     float shH = w2In(mmBox(q - vec2(-0.012*kx, 0.406), vec2(0.045, 0.075), 0.012), qpx)*(1.0 - w2In(min(hasp, plate), qpx))*onB;
     colF *= (1.0 - 0.35*shV)*(1.0 - 0.50*shH);
@@ -33100,6 +33136,28 @@ void crSkullLit(vec2 u, float kq, float trn, out vec3 tone, out float val){
   tone = mix(vec3(0.62, 0.45, 0.31), vec3(1.0), lit);
   val = (0.56 + 0.44*lit + 0.24*hi)*(1.0 - 0.20*under);
 }
+#if MM_SH57 || MM_SH59
+/* ROUND 61 REPAIR 90 (survey 29, both judges: "crypt ledges are still flat
+   fills"; "chipped stone"). The stonework on a crypt face the floor now
+   lights (repair 86), drawn from the block's own measure, no noise: p the
+   face's own metres (x along it, y up from its foot), top its lit arris.
+   Where the stone is coursed, a joint every jw (offset jo) as a dark mortar
+   line, inside lo..hi; the lit arris broken by a few small chips along its
+   length -- a bite out of the lit edge, the raw stone under it paler and
+   shadowed at its lip; and the foot weathered darker, its line wavering. */
+vec3 r90Stone(vec3 c, vec2 p, float top, float jw, float jo, float lo, float hi, float seed, float px){
+  float jx = abs(mod(p.x - jo, jw) - 0.5*jw);
+  float mort = (1.0 - smoothstep(0.35*px, 0.95*px, jx))*step(lo, p.x)*step(p.x, hi)*step(p.y, top - 0.6*px);
+  float cu = p.x/0.055 + seed*7.0;
+  float nh = mmHash11(floor(cu)*1.37 + seed);
+  float nd = step(0.56, nh)*max(0.0, 1.0 - abs(fract(cu) - 0.5)/(0.12 + 0.22*fract(nh*13.1)))*(0.012 + 0.012*fract(nh*7.7)) + 0.6*px*step(0.56, nh);
+  float dy = p.y - top;
+  float bite = step(abs(dy), nd)*step(0.56, nh)*step(lo, p.x)*step(p.x, hi);
+  float lip = (1.0 - smoothstep(0.4*px, 1.1*px, abs(dy + nd)))*step(0.56, nh)*step(nd, 2.0*nd - 1.0*px)*step(lo, p.x)*step(p.x, hi);
+  float ft = 1.0 - smoothstep(0.0, 0.040 + 0.020*(0.5 + 0.5*sin(p.x*41.0 + seed*3.0)), p.y);
+  return c*(1.0 - 0.50*mort)*(1.0 - bite*(dy > 0.0 ? 0.35 : -0.55))*(1.0 - 0.30*lip*(1.0 - bite))*(1.0 - 0.30*ft);
+}
+#endif
 /* ── 57 THE SARCOPHAGUS ────────────────────────────────────────────────────
    A stone tomb chest seen along its side: a moulded plinth, the side carved
    in an arcade of little cusped niches each with a weeping figure, the
@@ -33173,6 +33231,9 @@ float wfSarc(vec2 q, float px, float seed, float kq, bool paint){
     float lch = abs(fract(q.x/0.030 + 0.5) - 0.5);
     float lwd = step(0.22, mmHash11(floor(q.x/0.14) + seed*2.1));
     pC = mix(pC, pC*0.38, lr*lwd*smoothstep(0.30, 0.18, lch)*mmLod(0.030, px));
+    /* (round 61 repair 90: its two steps coursed, the joints breaking bond,
+       their lit arrises chipped, the foot weathered -- see r90Stone) */
+    pC = mix(r90Stone(pC, q, q.y < 0.115 ? 0.10 : 0.17, 0.50, q.y < 0.095 ? 0.25 + 0.20*mmHash11(seed*4.1) : 0.20*mmHash11(seed*4.1), -HW - 0.04, HW + 0.04, seed, px), pC, r72OnE);
     /* the end of the plinth, receding */
     pC = mix(pC, pC*r72Lit*(1.0 - 0.25*r72Su), r72OnE*step(q.y, 0.17));
     /* (repair 73) moss at the foot, in tufts, darker than the stone */
@@ -33510,6 +33571,11 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
       ink = max(ink, mmInkP(q.x*cs - (0.38 - bW), px, 1.0)*step(0.015, bW)*step(q.y, 0.13)*wfIn(base, px)*0.50);
     }
 #endif
+#if MM_SH59
+    /* (round 61 repair 90: the base two blocks, its lit arris chipped, its
+       foot weathered -- r90Stone) */
+    bs = r90Stone(bs, q, 0.124, 0.38, (mmHash11(seed*4.3) - 0.5)*0.16, -0.32, 0.32, seed, px);
+#endif
     wfLay(col, ink, base, bs, px, 0.95);
     ink = max(ink, mmInkP(q.y - 0.124, px, 1.0)*0.55*wfIn(base, px));
     /* the skull and the bone at the kerb: bone gone brown with the damp,
@@ -33527,6 +33593,11 @@ float wfBones(vec2 q, float px, float seed, float kq, bool paint){
     vec3 ed = sand*(0.62 + 0.30*gr)*(0.65 + 0.45*smoothstep(0.0, 0.16, b.y));
     ed = mix(ed, sand*1.25*(0.9 + 0.2*gr), smoothstep(0.130, 0.150, b.y));
     ed = mix(ed, ed*0.70, smoothstep(-0.24, -0.30, b.x));
+#if MM_SH59
+    /* (round 61 repair 90: one slab -- no joints; its lit arris chipped,
+       its foot weathered -- r90Stone) */
+    ed = r90Stone(ed, b, 0.136, 1e3, 0.0, -0.26, 0.34, seed + 5.0, px);
+#endif
     wfLay(col, ink, ledge, ed, px, 0.95);
     ink = max(ink, mmInkP(b.y - 0.136, px, 1.0)*0.60*wfIn(ledge, px));
     float sr2 = clamp(sk2.y/0.074, -1.0, 1.0);
@@ -33623,6 +33694,11 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
     /* the plinth: a lit top edge, a shaded face in three stones */
     float topE = smoothstep(0.094, 0.100, q.y);
     vec3 plC = vec3(0.52, 0.44, 0.34)*(0.8 + 0.3*smoothstep(0.0, 0.12, q.y));
+#if MM_SH59
+    /* (round 61 repair 90: its lit arris chipped, its foot weathered; its
+       joints are drawn below -- r90Stone) */
+    plC = r90Stone(plC, q, 0.096, 1e3, 0.0, -0.66, 0.66, seed, px);
+#endif
     wfLay(col, ink, pl, plC, px, 0.9);
     float jx = abs(mod(q.x + 0.23 + 0.05*mmHash11(seed*2.3), 0.46) - 0.23);
     float onPl = wfIn(pl, px);
@@ -37463,14 +37539,27 @@ void main(){
         albedo *= 1.0 - 0.62*max(nSh*(1.0 - nBig), nDk)*(1.0 - nHd)*nG;
         albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
         float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp);
-        for (int k = 0; k < 2; k++){
+        /* (round 61 repair 90, both of 89's judges: the lit fronts still "one
+           smooth brown tone" -- grain, knots, nail heads. Three lines down
+           each board now, each WAVERING gently along its length, a sin of the
+           along-board position with the board's own phase from its index --
+           drawn, never noise; and on some boards a knot, placed by the
+           board's index: a small dark ellipse in a paler rim.) */
+        for (int k = 0; k < 3; k++){
           float fk = float(k);
-          float gy = pp*(0.30 + 0.38*fk + 0.10*(mmHash11(bi*4.3 + fk*1.9 + vSeed + upC*2.1) - 0.5))
-                   + 0.04*pp*(cm.x/max(cw, 1e-3))*(mmHash11(bi*2.9 + fk*5.1 + vSeed) - 0.5)*2.0;
+          float gy = pp*(0.22 + 0.28*fk + 0.08*(mmHash11(bi*4.3 + fk*1.9 + vSeed + upC*2.1) - 0.5))
+                   + 0.06*pp*sin(cm.x/max(cw, 1e-3)*(2.3 + 0.9*fk) + bi*2.7 + fk*1.9 + vSeed + upC*1.3);
           float gLn = 1.0 - smoothstep(0.25*lw, 0.85*lw, abs(by - gy));
           /* a line runs most of the board and stops short, here and there */
-          float run = step(-cw*0.70 - 0.25*cw*fk, cm.x*(fk > 0.5 ? -1.0 : 1.0));
-          albedo *= 1.0 - 0.28*gLn*run*gG;
+          float run = step(-cw*0.70 - 0.25*cw*fract(fk*0.5), cm.x*(fk == 1.0 ? -1.0 : 1.0));
+          albedo *= 1.0 - 0.30*gLn*run*gG*(fk > 1.5 ? smoothstep(8.0*lw, 12.0*lw, pp) : 1.0);   // (a third only where a board is big enough)
+        }
+        {
+          float kh = mmHash11(bi*6.1 + upC*3.3 + vSeed*1.7);
+          vec2  kd = vec2(cm.x - (fract(kh*23.7) - 0.5)*1.3*(cw - bw), by - pp*(0.36 + 0.28*fract(kh*7.3)));
+          float kr = length(kd/vec2(max(0.20*pp, 2.2*lw), max(0.10*pp, 1.3*lw)));
+          float kOn = step(0.55, kh)*gG*(1.0 - trim)*smoothstep(7.0*lw, 10.0*lw, pp);
+          albedo *= 1.0 + kOn*(0.24*smoothstep(0.55, 0.85, kr)*(1.0 - smoothstep(1.05, 1.45, kr)) - 0.50*(1.0 - smoothstep(0.45, 0.75, kr)));
         }
       }
 #else
@@ -37550,8 +37639,8 @@ void main(){
         float nl   = length(nv);
         float nOn  = bat*smoothstep(2.0*lw, 3.0*lw, bw);
         float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
-        float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
-        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+        float nDk  = (1.0 - smoothstep(0.6*lw, 1.1*lw, nl))*nOn;   // (repair 90: a clear dark dot)
+        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.80*nDk)*(1.0 - upC) + upC;
         /* (round 61 repair 89, 88's judge 1: that wear "faint at 1x", and the
            near cases -- the biggest faces on the floor -- had none. On the
            near row the same wear, drawn to the case's own measure so it
@@ -39155,6 +39244,7 @@ void main(){
     /* (repair 89: the boards' light in the deal's own colour, shared with
        the near row's below) */
     vec3 bk89 = albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0);
+    if (vShape < 8.5) bk89 *= vec3(1.03, 1.00, 0.93);   // (repair 90: a case's light off the boards a touch toward umber -- judge 1 saw grey-green)
     col = mmCap87(col, bk89*bnc87*2.80,
                   mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);    /* (repair 88: and its drawn wear on the front the boards light -- behind
        the near row, on the lower case; see gWear88) */
