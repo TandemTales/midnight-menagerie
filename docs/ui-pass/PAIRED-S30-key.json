@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-attic-attic": {
+  "new_is_A": false
+ },
+ "SURVEY-room-ballroom-ballroom": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-conservatory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-passages-passage": {
+  "new_is_A": true
+ }
+}
