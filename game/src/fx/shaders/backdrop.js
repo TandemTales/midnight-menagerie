@@ -15844,10 +15844,21 @@ void main(){
     vec3 colU92 = col/mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));   // (the base shadow, taken off)
 #else
     vec3 colU92 = vec3(0.0);
+#if MM_R25W == 3
+    float lxW94 = 0.0, lxS94 = 0.0;     // (round 61 repair 94: where the light on the coping comes from)
+    for (int i = 0; i < 5; i++){
+      vec4 L = uLights[i];
+      vec3 cL94 = uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
+      colU92 += cL94;
+      float mL94 = cL94.r + cL94.g + cL94.b;
+      lxW94 += mL94; lxS94 += mL94*L.x;
+    }
+#else
     for (int i = 0; i < 5; i++){
       vec4 L = uLights[i];
       colU92 += uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
     }
+#endif
 #if MM_R25W == 2
     colU92 *= vec3(0.24, 0.19, 0.15)*0.6;
 #else
@@ -15882,6 +15893,43 @@ void main(){
     float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*step(0.6*dq.y, dd94)*cv94;
     edge92 *= 1.0 - bite94;
 #endif
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 94 (both judges of 93: "one smooth tan bar ... no
+       joints, wear or moss"; "barely visible at 1x ... needs a little more
+       painted stone to count as an object"). The dwarf wall is BUILT: its
+       face the coping's own stone a step under the lit top (the lamps at
+       that height, a little more toward the foot where the lit floor throws
+       it back), in blocks half a metre long, each a little its own length;
+       every joint a dark mortar line with a lit lip on the block whose arris
+       faces the lamps (their light-weighted middle along the wall), moss in
+       most of the joints, thickest toward the damp foot -- the floor's own
+       joint moss -- and a chip bitten out of the lit top in one block in
+       two, the raw stone of the break paler under the bite. All from the
+       course's own metres; no noise. */
+    const float bl94 = 0.50;
+    float n94 = floor(q.x/bl94);
+    float xa94 = n94*bl94 + 0.13*(mmHash11(n94*1.73 + uSeed) - 0.5);
+    float xb94 = xa94 + bl94 + 0.13*(mmHash11(n94*1.73 + 1.73 + uSeed) - mmHash11(n94*1.73 + uSeed));
+    float bc94 = n94 - step(q.x, xa94) + step(xb94, q.x);
+    float jX94 = abs(q.x - xa94) < abs(q.x - xb94) ? xa94 : xb94;   // the nearest joint
+    float jx94 = abs(q.x - jX94);
+    float jS94 = q.x < jX94 ? -1.0 : 1.0;
+    float xl94 = q.x - (q.x < xa94 ? xa94 - bl94 : (q.x > xb94 ? xb94 : xa94));   // metres in from the block's left joint
+    float lX94 = lxS94/max(lxW94, 1e-5);
+    float lS94 = step(0.0, jS94*(jX94 - lX94));
+    float mort94 = 1.0 - smoothstep(0.35*dq.x, 0.95*dq.x, jx94);
+    float lip94 = (1.0 - smoothstep(1.05*dq.x, 2.05*dq.x, jx94))*(1.0 - mort94)*lS94;
+    float hb94 = mmHash11(bc94*3.71 + uSeed*1.3);
+    float cw94 = 0.030 + 0.030*fract(hb94*13.7);
+    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/cw94;
+    float dd94 = step(0.67, hb94)*dq.y*(1.3 + 0.5*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
+    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*step(0.6*dq.y, dd94);
+    float cv94 = clamp(edge92 + face92, 0.0, 1.0);
+    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*step(0.6*dq.y, dd94)*cv94;
+    edge92 *= 1.0 - bite94;
+    float ft94 = clamp(1.0 - q.y/SK92, 0.0, 1.0);
+    col = mix(col, max(col, colU92*(0.22 + 0.09*ft94)), face92);   // the dwarf wall's face, its own stone
+#endif
     col += colU92*0.22*face92*(0.55 + 0.45*clamp(1.0 - q.y/SK92, 0.0, 1.0));
     col = mix(col, max(col, colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))), edge92);
 #if MM_ROOMS == 20
@@ -15889,6 +15937,20 @@ void main(){
       col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
       col *= 1.0 - mort94*cv94*mix(0.42, 0.30, edge92);               // the mortar joint
       col *= 1.0 + lip94*cv94*mix(0.38, 0.14, edge92);                // ...and the arris it cuts, lit
+    }
+#endif
+#if MM_R25W == 3
+    {
+      col = mix(col, max(col, colU92*0.36), bite94*cv94);             // the bite: the coping's stone in its own shade, not the glass behind
+      col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
+      col *= 1.0 - mort94*cv94*mix(0.48, 0.30, edge92);               // the mortar joint
+      col *= 1.0 + lip94*cv94*mix(0.40, 0.14, edge92);                // ...and the arris it cuts, lit
+      /* moss in the joints, the floor's own (its joint green at the stone's
+         value), in half of them, from the damp foot two-thirds up */
+      float mJ94 = step(0.5, mmHash11(floor(jX94/bl94 + 0.5)*5.3 + uSeed*2.1));
+      float mw94 = 1.0 - smoothstep(0.55*dq.x, 1.25*dq.x, jx94);
+      float mK94 = mJ94*mw94*face92*smoothstep(0.25, 0.45, ft94);
+      col = mix(col, vec3(0.55, 0.95, 0.40)*1.10*mmLum(colU92)*0.30, mK94*0.70);
     }
 #endif
   }
