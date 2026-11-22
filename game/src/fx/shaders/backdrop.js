@@ -233,6 +233,20 @@ precision highp float;
 #ifndef MM_HEART63
 #define MM_HEART63 0
 #endif
+/* ROUND 61 REPAIR 93: the far wall's foot (repair 92's skirting) runs BEHIND
+   what stands against the wall. The programs whose subject draws such a
+   thing on the wall's own surface hand its coverage out in gFoot93, and the
+   skirting stops there: the crypt's chapel (51), its altar in the niche;
+   the palm house (22), its gallery's iron columns and the spiral stair's
+   newel. No new variant: the same programs. */
+#if defined(MM_SUBJ)
+#if (MM_ROOMS == 20 && MM_SUBJ == 51) || (MM_ROOMS == 3 && MM_R25W == 3 && MM_SUBJ == 22)
+#define MM_FOOT93 1
+#endif
+#endif
+#ifndef MM_FOOT93
+#define MM_FOOT93 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -730,6 +744,9 @@ float gPtSd, gPtAmt;
 float gPatch;
 #if MM_HEART63
 float gHt63 = 0.0;      // (round 61 repair 63: the Heart's upper wall -- how much of the pixel is a gilt edge that holds the light)
+#endif
+#if MM_FOOT93
+float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is something standing against the far wall, in front of its skirting)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -2001,13 +2018,15 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
   s += ring*0.62 + upr*0.50;
   float st = 0.0;
+  float nwl93 = 0.0;   // (round 61 repair 93: the stair's newel, its coverage)
   if (far > 0.5) {
     /* THE SPIRAL STAIR, 5.4 m left of the axis: a newel column, treads
        winding round it on 0.184 m risers, and the outer string and handrail
        as the helix they are, x = R sin(2 pi y / P), seen side-on. */
     const float R = 1.30, P = 2.40, TW = 6.28318;
     float sx = cx + 5.40;
-    st += (1.0 - smoothstep(0.085, 0.085 + aa, abs(sx)))*step(q.y, FL + 1.05)*0.80;
+    nwl93 = (1.0 - smoothstep(0.085, 0.085 + aa, abs(sx)))*step(q.y, FL + 1.05);   // (the newel)
+    st += nwl93*0.80;
     float ty = floor(q.y/0.184)*0.184;
     float th = ty/P*TW;
     float ex = R*sin(th);
@@ -2025,6 +2044,16 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
      white lattice against the dark glass that says cast iron and not timber */
   gTint = clamp(col + mmBand(q.y, FL - 0.20, FL) + rails + ring + upr + st, 0.0, 1.0)*0.55;
   occ = clamp(col + mmBand(q.y, FL - 1.2, FL + 1.04) + step(0.01, st), 0.0, 1.0);
+#if MM_FOOT93
+  /* (round 61 repair 93, both judges of 92: the dwarf wall's coping line
+     crossed the iron columns a hand above their feet, and they ran on below
+     it -- a stripe over the wall. The columns and the stair's newel stand
+     on the floor in front of the glazing's foot, so the coping runs behind
+     them. The shaft's own width, not the base's: the base's relief draws
+     no wider than the shaft, and a notch the base's width was a black
+     sliver either side of each foot.) */
+  gFoot93 = max(col, nwl93);
+#endif
   return s;
 }
 
@@ -11892,6 +11921,14 @@ float cryptWallH(vec2 q, float qpx, out float occ){
       h = mix(h, 1.6, onMe);
       mmPen(alt, 1.2, 0.9); mmPen(mensa, 1.2, 0.9);
       occ = max(occ, max(onAl, onMe));
+#if MM_FOOT93
+      /* (round 61 repair 93, both judges of 92: the plinth course's lit top
+         ran straight across the red frontal and lit its lower cloth and
+         fringe. The altar stands in the niche, in front of the wall's foot,
+         so the plinth stops at the niche's sides -- its inked edge, as it
+         stops at the catacomb's doorway -- and the altar is as it was.) */
+      gFoot93 = max(inN, onAl);
+#endif
       /* six tall candlesticks on the mensa and the altar cross */
       float SY = AH + 0.09;
       float cxx = cx;
@@ -15795,6 +15832,14 @@ void main(){
     float lw92 = max(dq.y*2.5, 0.020);
     float edge92 = clamp((e92 + lw92)/dq.y + 0.5, 0.0, 1.0)*clamp(0.5 - e92/dq.y, 0.0, 1.0);
     float face92 = clamp(0.5 - (e92 + lw92)/dq.y, 0.0, 1.0);
+#if MM_FOOT93
+    /* (round 61 repair 93: and it runs BEHIND what the wall's subject stands
+       against it -- the chapel's altar, the palm house's columns -- as it
+       does behind the props) */
+    float kF93 = 1.0 - clamp(gFoot93, 0.0, 1.0);
+    edge92 *= kF93;
+    face92 *= kF93;
+#endif
 #if MM_ROOMS == 20
     vec3 colU92 = col/mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));   // (the base shadow, taken off)
 #else
