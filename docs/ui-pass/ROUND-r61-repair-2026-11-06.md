@@ -1372,3 +1372,19 @@ Link (alternated x5): crypt -2.9%, study +0.9%, passages +0.8%.
 Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, study-library 50/0, secret-passages 74/0, kitchens 20/0, grounding PASS, steam-deck 6/0; after the cut link-queue, room-mood and secret-passages re-run green.
 
 Paired, two blind judges: crypt (3 rooms) and kitchens (2) new with both; study library new with both, fireplace split (judge 1 old: the back desk's drawer pedestals ~43 out-brighten the near armchair ~29); passages: passage new with both, library split (judge 1 old: a milky grey-mauve crate front), **crawl OLD with both** -- the far-left crates' fronts (~52-58) brighter than their own tops (~51) and double the near crate (~21), so they jump forward. Passages net 3-3 with a both-judge loss: **cut** (revert of `cbef4410`). Named by BOTH next: cap each mid/far front below its own top and below the nearest near prop, tied to depth so a back prop can never outshine a nearer one; darks coloured in the far zones; painted wear and edges on crate and plinth fronts (judge 1: curved print on other round props too).
+
+
+## Repair 87: a depth cap on the mid/far bounce (merge `ef2a6639`, 9-3-2)
+
+Brief: `C:/UILOOP/s22/BRIEF-87.md`. Repair 86 lost wherever a far prop's front rose past its own top or a nearer prop; both judges asked for a cap tied to depth.
+
+The cap (`7bc6c599`, before PROP_FRAG's `main`): `mmCap87(col, add, ceil, w)` adds the bounce in full up to 0.6 of the headroom, then eases onto the ceiling and never removes light; `w` fades it out in the near row. `mmCeil87(...)` is the lower of (a) 0.8 x an estimate of the prop's own lit top, and (b) the near row's front, kN x paint^ka x (dk/d)^n, gated off where the prop stands in more lamp light than the near row in front of it (fade 1.2x -> 1.6x; this is what separates the fire-lit study desk from the library's). Arithmetic only.
+
+- Passages `7bc6c599`: 86's cut block redone under the cap (library mid crate 8.5 -> 21.7 warm brown; passage L1 16.3 -> 20.8, R2 4.4 -> 15.4; crawl far-left case 16.7 -> 19.3 under a 68.6 lid).
+- Study `51af3986`: fireplace desk pedestals 44.1 -> 30.0 and 26.8 -> 18.5, under the near armchair (31.0) -- the pre-86 values, and the fireside chairs with them; library within 1.4 levels.
+- Heart `a536cd02` (`MM_SH85`): plinths, column bases and far settles lifted 2-7 levels, all under the urn pedestal and bench; lower-front px under luma 8 down 10-20% in all four kinds.
+- Pumpkin: built and reverted -- 82's bounce already reaches its middle floor, so a second share either washed the pale pumpkin or added nothing.
+
+Link (alternated x5): crypt +0.6%, study +0.7%, passages -1.3%; heart +2.0% (after a near-light loop skip for wings without the gate). Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, study-library 50/0, heart 44/0, grounding PASS, steam-deck 6/0. Control 0 px; crypt-catacomb 16 px (one 4x4 blob, same as run-to-run).
+
+Paired, two blind judges: heart-memory, passages-library, passages-passage new with both; heart-heart and heart-stair new 1-0-1 (one judge saw no real change); study fireplace split 1-1 (judge 1 missed the lit desk; judge 2 preferred it held under the armchair); **passages crawl OLD with both**: the small back crate behind the near right crate (~29) now outshines the near crate's front (~20-24). One block serves all passages kinds, so it was merged; repair 88 holds that crate under the near one. Named by BOTH next: painted surface detail (grain, worn edges, chipped stone) on the lifted lower fronts so they read as material, not a flat card; and the heart stair's far column plinth (~94) still outshining the nearer pedestal (~45) -- never by dimming, by bringing the near pedestal up.
