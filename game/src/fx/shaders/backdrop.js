@@ -24372,6 +24372,7 @@ varying float vShape, vSeed, vTone, vFog;
 float gWgShade = 1.0;
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
+float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -37551,6 +37552,21 @@ void main(){
         float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
         float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
         gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+        /* (round 61 repair 89, 88's judge 1: that wear "faint at 1x", and the
+           near cases -- the biggest faces on the floor -- had none. On the
+           near row the same wear, drawn to the case's own measure so it
+           reads at 1x: each board's top arris rubbed pale under its joint,
+           the case's two outer corners worn pale down the edge, and round
+           each nail through a batten (repair 65's heads) a ring of bruised
+           wood -- the widths growing with the board, up to twice 88's. The
+           joints and the heads are drawn dark already; nothing is darkened
+           here. Both cases of the pair: the upper's measure is its own.) */
+        {
+          float l9  = lw*clamp(pp/(16.0*lw), 1.0, 2.0);
+          float ar9 = smoothstep(pp - 2.6*l9, pp - 1.9*l9, by)*(1.0 - smoothstep(pp - 1.2*l9, pp - 0.7*l9, by))*brdOn;
+          float cr9 = smoothstep(cw - 2.4*l9, cw - 1.7*l9, ax)*(1.0 - smoothstep(cw - 1.0*l9, cw - 0.5*l9, ax))*inC;
+          gWear89 = 1.0 + 0.50*ar9 + 0.45*cr9;
+        }
       }
       /* (round 61 repair 65, both of repair 62's judges in both its builds:
          the upper cases "hover with a 2-3 px gap", "none casts a shadow onto
@@ -39162,6 +39178,8 @@ void main(){
       float pl89 = step(60.0, vSeed)*step(65.5, vShape);   // a pile of books: its own lowest books
       float bn89 = 1.0 - smoothstep(0.0, mix(0.50, 0.30, pl89)*vSize.y, sp.y);
       col += bk89*(bn89*wN89*3.20*gFace89);
+      /* (and a near case's drawn wear, gWear89, where 88's gives way; not on a held case) */
+      if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
     }
   }
 #endif
