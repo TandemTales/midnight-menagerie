@@ -37021,6 +37021,58 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   return h;
 }
 
+/* ROUND 61 REPAIR 87: THE DEPTH CAP on a middle or back prop's floor
+   bounce (repair 86's). Where a far prop stood in a lit end of the room its
+   bounce-lit front came up past the near row's fronts -- "the far crates
+   glow ahead of the near one", "the back desk's drawer pedestals out-
+   brighten the near armchair" (both judges of 86). Two ceilings on the
+   front, the lower binds, each from the light reaching the spot and the
+   prop's own paint (the front pixel cannot see its lid):
+     (a) 0.8 of the prop's OWN lit top: this paint out of the foot's
+         occlusion (about twice the foot's), lit as an up-facing plane with
+         the turn's top lift -- 1.6 x the foot's paint in that light;
+     (b) the NEAR ROW's front, kN (x the paint's value^ka: 1 where a wing
+         compares a paint with itself, 0 where every back thing is held
+         under one level -- the Heart's pale marble with its dark plinths),
+         falling with depth as (dk/d)^n -- so the farther the prop, the
+         lower its front's ceiling, and a back prop's front can never
+         outshine a nearer one. And a back prop that stands in more of the
+         lamps than the near row in front of it (the light at the point dk out along
+         the line from the lens to it: a desk in the fire's light, a case
+         at the corridor's lit end) is lit already -- the boards' bounce is
+         not what its front lacks: past 1.2x the near row's light the
+         ceiling fades, gone by 1.6x (g: how much of that a wing takes).
+   Under the ceiling the bounce is laid as it was; toward it, it eases in a
+   soft shoulder (no flat plateau, no band); over it nothing is added, and
+   nothing already lit is taken away. Arithmetic only: no noise, no
+   variant. */
+float mmCeil87(vec3 alb, vec3 raw, float lUp, float dk, float kN, float n, float g, float ka){
+  vec2 dxz = vWorld.xz - uCamera.xz;
+  float s  = min(1.0, dk/max(length(dxz), 1e-3));
+  float gt = 1.0;
+  if (g > 0.0) {   // (a wing that does not gate pays nothing for it)
+    vec3 pN = vec3(uCamera.x + dxz.x*s, vWorld.y, uCamera.z + dxz.y*s);
+    vec3 rN = vec3(0.0);
+    for (int i = 0; i < 5; i++){
+      rN += uLightCol[i]*mmAtten(length(uLights[i].xyz - pN), uLights[i].w, uLightInt[i]);
+    }
+    gt = mix(1.0, smoothstep(0.64, 0.84, mmLum(rN)/max(mmLum(raw), 1e-4)), g);
+  }
+  float tp = 1.60*mmLum(alb*(uAmbient + uAccent*0.13 + raw*(1.55 + 0.75*lUp)));
+  float nr = kN*pow(max(mmLum(alb), 1e-4), ka)*pow(s, n)*gt;
+  return min(tp, nr)*uGain;
+}
+/* (w: how far the cap holds -- 0 in the near row, whose fronts stay as
+   they were, to 1 a metre behind it) */
+vec3 mmCap87(vec3 c, vec3 add, float ceilL, float w){
+  float hd = max(ceilL - mmLum(c), 0.0);
+  float a  = mmLum(add);
+  float kn = 0.60*hd, sp = hd - kn;
+  float ov = max(a - kn, 0.0);
+  float got = min(a, kn) + sp*ov/(ov + sp + 1e-6);
+  return c + add*mix(1.0, got/max(a, 1e-6), w);
+}
+
 void main(){
   mmQuadInit();
   float gYpxV = max(fwidth(vUv.y), 1e-5);   // (fix/r44-frame: the glasshouse collars' pen, taken in the flow every pixel shares)
@@ -38983,7 +39035,12 @@ void main(){
     float dp86 = length(vWorld.xz - uCamera.xz);
     float pl86 = step(87.5, vShape);   // (a pile: its own lowest books, a step less -- its top stays lit over its front)
     float bnc86 = (1.0 - smoothstep(0.0, mix(0.55, 0.30, pl86)*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
-    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+    float g87 = 1.0 - step(53.5, vShape)*step(vShape, 54.5);
+    /* ROUND 61 REPAIR 87: under the depth cap (mmCap87) -- the fireplace
+       room's back desk, in the fire's light, had its drawer pedestals over
+       the near armchair's front */
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
+                  mmCeil87(albedo, raw, lUp, 6.0, 3.0, 1.0, g87, 1.0), smoothstep(6.0, 7.0, dp86));
   }
 #endif
 #if MM_SH57 || MM_SH58 || MM_SH59
@@ -39001,6 +39058,47 @@ void main(){
     float dp86 = length(vWorld.xz - uCamera.xz);
     float bnc86 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc86*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
+#if MM_SH8 && MM_SH66 && (MM_T66 & 1) == 0
+  /* ROUND 61 REPAIR 87: THE PASSAGES' FLOOR LIT TO THE BOARDS, middle and
+     back -- repair 86's (cut: the far cases' fronts outshone their own lids
+     and the near case), redone under the depth cap. The packing cases (8)
+     down the walls and the passages' own serving tables and book piles (66:
+     seed over 40, the Passages' program alone -- the Foyer's pier table is
+     bit 1) stood with their lower halves murky. Behind the near row the
+     boards give back on each thing's lower half, in the deal's own colour
+     (the bounce's value, not its hue), brightest at the boards and LESS the
+     farther it stands; a case's lid and a table's top stay the lit planes.
+     A pale paint takes no more than a mid one; a sconce's share eased. And
+     under mmCap87: never over 0.8 of its own lid, never over what a case in
+     the near row shows, less the farther back -- so the corridor's lit far
+     end cannot bring a back case forward. */
+  if ((vShape > 7.5 && vShape < 8.5) || (vShape > 65.5 && vShape < 66.5)) {
+    float dp87 = length(vWorld.xz - uCamera.xz);
+    float fl87 = min(1.0, 6.0/dp87);
+    float bnc87 = (1.0 - smoothstep(0.0, 0.50*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*fl87*fl87;
+    vec3 pc87 = vShape < 8.5 ? albedo : gWfCol;
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.45, 2.0, 1.0, 1.0), 1.0);
+  }
+#endif
+#if MM_SH85
+  /* ROUND 61 REPAIR 87: THE HEART'S MIDDLE AND BACK FLOOR LIT TO THE
+     BOARDS. The statues' plinths (31), the columns' bases (6), the
+     cabinets (5) and the far settles (0) -- the Heart's program alone,
+     MM_SH85 -- stood with their lower fronts black under lit stone and
+     wood. Behind the near row the boards give the candles back on each
+     thing's lower part, in its own colour (the bounce's value, not its
+     hue), brightest at the boards and LESS the farther it stands; the
+     statues, the capitals and the cabinets' cornices stay the lit planes.
+     A pale stone takes no more than a mid one; a candle's share eased. And
+     under the depth cap (mmCap87). */
+  if (vShape < 0.5 || (vShape > 4.5 && vShape < 6.5) || (vShape > 30.5 && vShape < 31.5)) {
+    float dp87 = length(vWorld.xz - uCamera.xz);
+    float bnc87 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*min(1.0, 6.0/dp87);
+    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(albedo), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc87*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU)),
+                  mmCeil87(albedo, raw, lUp, 4.2, 0.12, 1.0, 0.0, 0.0), 1.0);
   }
 #endif
 #if MM_PEN > 0
