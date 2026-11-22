@@ -233,6 +233,19 @@ precision highp float;
 #ifndef MM_HEART63
 #define MM_HEART63 0
 #endif
+/* ROUND 61 REPAIR 93: the far wall's foot (repair 92's skirting) runs BEHIND
+   what stands against the wall. The programs whose subject draws such a
+   thing on the wall's own surface hand its coverage out in gFoot93, and the
+   skirting stops there: the crypt's chapel (51), its altar in the niche. No
+   new variant: the same programs. */
+#if defined(MM_SUBJ)
+#if MM_ROOMS == 20 && MM_SUBJ == 51
+#define MM_FOOT93 1
+#endif
+#endif
+#ifndef MM_FOOT93
+#define MM_FOOT93 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -730,6 +743,9 @@ float gPtSd, gPtAmt;
 float gPatch;
 #if MM_HEART63
 float gHt63 = 0.0;      // (round 61 repair 63: the Heart's upper wall -- how much of the pixel is a gilt edge that holds the light)
+#endif
+#if MM_FOOT93
+float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is something standing against the far wall, in front of its skirting)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -11892,6 +11908,14 @@ float cryptWallH(vec2 q, float qpx, out float occ){
       h = mix(h, 1.6, onMe);
       mmPen(alt, 1.2, 0.9); mmPen(mensa, 1.2, 0.9);
       occ = max(occ, max(onAl, onMe));
+#if MM_FOOT93
+      /* (round 61 repair 93, both judges of 92: the plinth course's lit top
+         ran straight across the red frontal and lit its lower cloth and
+         fringe. The altar stands in the niche, in front of the wall's foot,
+         so the plinth stops at the niche's sides -- its inked edge, as it
+         stops at the catacomb's doorway -- and the altar is as it was.) */
+      gFoot93 = max(inN, onAl);
+#endif
       /* six tall candlesticks on the mensa and the altar cross */
       float SY = AH + 0.09;
       float cxx = cx;
@@ -15795,6 +15819,13 @@ void main(){
     float lw92 = max(dq.y*2.5, 0.020);
     float edge92 = clamp((e92 + lw92)/dq.y + 0.5, 0.0, 1.0)*clamp(0.5 - e92/dq.y, 0.0, 1.0);
     float face92 = clamp(0.5 - (e92 + lw92)/dq.y, 0.0, 1.0);
+#if MM_FOOT93
+    /* (round 61 repair 93: and it runs BEHIND what the wall's subject stands
+       against it -- the chapel's altar -- as it does behind the props) */
+    float kF93 = 1.0 - clamp(gFoot93, 0.0, 1.0);
+    edge92 *= kF93;
+    face92 *= kF93;
+#endif
 #if MM_ROOMS == 20
     vec3 colU92 = col/mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));   // (the base shadow, taken off)
 #else
