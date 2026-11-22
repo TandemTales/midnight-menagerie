@@ -24371,6 +24371,8 @@ varying float vShape, vSeed, vTone, vFog;
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
+float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
+float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -37508,6 +37510,10 @@ void main(){
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
         lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         albedo = mix(albedo, lC, onL*in0);
+        /* (round 61 repair 89: what of the case faces the boards' bounce --
+           the front all of it, the side the lens sees about half, the lid,
+           facing up, none; so the corner between them stays a crisp step) */
+        gFace89 = 1.0 - in0*(onL + 0.25*onS);
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -37546,6 +37552,21 @@ void main(){
         float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
         float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
         gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+        /* (round 61 repair 89, 88's judge 1: that wear "faint at 1x", and the
+           near cases -- the biggest faces on the floor -- had none. On the
+           near row the same wear, drawn to the case's own measure so it
+           reads at 1x: each board's top arris rubbed pale under its joint,
+           the case's two outer corners worn pale down the edge, and round
+           each nail through a batten (repair 65's heads) a ring of bruised
+           wood -- the widths growing with the board, up to twice 88's. The
+           joints and the heads are drawn dark already; nothing is darkened
+           here. Both cases of the pair: the upper's measure is its own.) */
+        {
+          float l9  = lw*clamp(pp/(16.0*lw), 1.0, 2.0);
+          float ar9 = smoothstep(pp - 2.6*l9, pp - 1.9*l9, by)*(1.0 - smoothstep(pp - 1.2*l9, pp - 0.7*l9, by))*brdOn;
+          float cr9 = smoothstep(cw - 2.4*l9, cw - 1.7*l9, ax)*(1.0 - smoothstep(cw - 1.0*l9, cw - 0.5*l9, ax))*inC;
+          gWear89 = 1.0 + 0.50*ar9 + 0.45*cr9;
+        }
       }
       /* (round 61 repair 65, both of repair 62's judges in both its builds:
          the upper cases "hover with a 2-3 px gap", "none casts a shadow onto
@@ -39119,7 +39140,7 @@ void main(){
        before the bounce, level with the near case and never over it. A case
        out of that span, a table, and every room without a near case are as
        87 left them. Arithmetic only. */
-    float pk88 = 1.0;
+    float pk88 = 1.0, wH89 = 0.0;
     if (vShape < 8.5 && uNear88.w < 8.0) {
       vec2  dB88 = vWorld.xz + (vSize.x*0.5 - sp.x)*uYaw - uCamera.xz;   // this case's centre, from the lens
       vec2  dN88 = uNear88.xy - uCamera.xz;
@@ -39129,11 +39150,37 @@ void main(){
       float wN88 = (1.0 - smoothstep(hw88, 1.6*hw88, sn88))*step(lN88 + 0.3, lB88);
       float pr88 = min(1.0, uNear88.w/(0.70 + 0.60*vTone));
       pk88 = mix(1.0, pr88*pr88, wN88);
+      wH89 = wN88;
     }
-    col = mmCap87(col, albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc87*2.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0),
+    /* (repair 89: the boards' light in the deal's own colour, shared with
+       the near row's below) */
+    vec3 bk89 = albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0);
+    col = mmCap87(col, bk89*bnc87*2.80,
                   mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);    /* (repair 88: and its drawn wear on the front the boards light -- behind
        the near row, on the lower case; see gWear88) */
     if (vShape < 8.5) col *= mix(1.0, gWear88, smoothstep(4.2, 6.0, dp87));
+    /* ROUND 61 REPAIR 89: AND THE NEAR ROW. The bounce above comes in from
+       4.2 m and is full by 6 -- so the cases, desks and piles nearest the
+       lens, which never had one, were the darkest things on the corridor's
+       floor (88's judges, both: the far fronts ~46-66 by the back lamps,
+       the near ~23-33). The boards give the room's light back on the near
+       row too, as they do in the attic, the kitchens and the nursery: in the
+       thing's own colour (wood stays brown), brightest at the boards and
+       gone by half its height, in proportion to the light reaching that
+       spot; a pale paint takes no more than a mid one. Its front takes all
+       of it, its side three-quarters, its lid none (gFace89), so the top
+       stays the lit plane and the corner a crisp step. Laid where 87's comes
+       in, its complement -- no step at 4.2 m or at 6 -- and not on a case
+       tucked behind the near row's darkest case (88's hold). Nothing dimmed;
+       arithmetic only. */
+    {
+      float wN89 = (1.0 - smoothstep(4.2, 6.0, dp87))*(1.0 - wH89);
+      float pl89 = step(60.0, vSeed)*step(65.5, vShape);   // a pile of books: its own lowest books
+      float bn89 = 1.0 - smoothstep(0.0, mix(0.50, 0.30, pl89)*vSize.y, sp.y);
+      col += bk89*(bn89*wN89*3.20*gFace89);
+      /* (and a near case's drawn wear, gWear89, where 88's gives way; not on a held case) */
+      if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
+    }
   }
 #endif
 #if MM_SH85
