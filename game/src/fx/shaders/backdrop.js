@@ -38956,6 +38956,22 @@ void main(){
     float bnc83 = 1.0 - smoothstep(0.0, vShape < 54.5 ? 0.30 : (vShape < 56.5 ? 0.60 : 0.09), sp.y);
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50)*vec3(1.00, 0.92, 0.82)*bnc83*1.80*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
+  /* ROUND 61 REPAIR 86: AND THE MIDDLE AND BACK OF THE FLOOR. Both of 85's
+     judges: the bounce stopped at the near row, and behind it the desk's
+     pedestals, the far wing chair's seat and the globes' stands kept murky
+     lower halves. Behind the near row (from 5 m out from the lens) the
+     boards give back on the lower half of each thing, in its own colour,
+     graded brightest at the boards -- and LESS the farther it stands, as
+     the room's light does, so the near row stays the brightest floor and
+     the room keeps its depth; the tops stay the lit planes. (A fire's or a
+     lamp's share eased, as 82's lantern: the fireside chairs' seats are lit
+     already.) */
+  if ((vShape > 52.5 && vShape < 56.5) || (vShape > 87.5 && vShape < 88.5)) {
+    float dp86 = length(vWorld.xz - uCamera.xz);
+    float pl86 = step(87.5, vShape);   // (a pile: its own lowest books, a step less -- its top stays lit over its front)
+    float bnc86 = (1.0 - smoothstep(0.0, mix(0.55, 0.30, pl86)*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
 #endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
