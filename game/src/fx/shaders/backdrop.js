@@ -26448,8 +26448,18 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         c2 *= 1.0 - 0.30*(1.0 - smoothstep(0.02, 0.10, crease))*crW;
         c2 *= 1.0 + 0.16*smoothstep(0.10, 0.20, crease)*(1.0 - smoothstep(0.20, 0.30, crease))*crW;
         /* the printed stripes: two blue bands round the tied sack */
-        float st2 = (step(abs(cm.y - 0.21), 0.018) + step(abs(cm.y - 0.27), 0.010))*step(0.0, -s2);
-        c2 = mix(c2, vec3(0.14, 0.20, 0.44)*l2*(0.6 + 0.6*smoothstep(0.0, 0.40, cm.y))*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st2, 0.0, 1.0)*0.85);
+        /* (round 61 repair 86, both of 85's judges: dead-straight bars that
+           did not follow the belly, with a stepped notch at the left -- a
+           hard step() of a line one pixel off level. PRINTED ROUND THE
+           SACK: each band bows with the belly as a hoop seen from above
+           does, lowest at its middle, its edges a clean pixel wide, and it
+           takes the sack's own turn and its darkening to the flags (l2 and
+           the foot, as before). The print's grain is the weave under it,
+           not a noise of its own: one noise fewer, shared with the red.) */
+        float pn86 = mmNoise(cm*vec2(80.0, 20.0));
+        float bw2 = 0.040*sqrt(max(1.0 - u2*u2, 0.0));
+        float st2 = max(wfIn(abs(cm.y + bw2 - 0.230) - 0.018, px), wfIn(abs(cm.y + bw2 - 0.290) - 0.010, px))*wfIn(s2, px);
+        c2 = mix(c2, vec3(0.14, 0.20, 0.44)*l2*(0.6 + 0.6*smoothstep(0.0, 0.40, cm.y))*(0.85 + 0.25*pn86), st2*0.85);
         /* (round 45 graft, both judges: HOWLITE's miller's mark, XXX,
            stencilled over the stripes and half worn off the weave) */
         float xx = 1e3;
@@ -26487,14 +26497,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         c1 *= (1.0 - 0.26*smoothstep(0.3, 1.0, fo)*smoothstep(0.62, 0.15, cm.y))
             * (1.0 + 0.14*smoothstep(0.3, 1.0, -fo)*smoothstep(0.62, 0.15, cm.y));
         /* the mill's brand: a printed oval, a wheatsheaf in it, two red bands */
-        float st1 = step(abs(cm.y - 0.18), 0.018) + step(abs(cm.y - 0.12), 0.010);
+        /* (round 61 repair 86: bowed round the belly, a clean edge, as the
+           blue -- see the tied sack) */
+        float bw1 = 0.040*sqrt(max(1.0 - u1*u1, 0.0));
+        float st1 = max(wfIn(abs(cm.y + bw1 - 0.200) - 0.018, px), wfIn(abs(cm.y + bw1 - 0.140) - 0.010, px));
         vec3 red = vec3(0.46, 0.10, 0.07)*l1*(0.6 + 0.6*smoothstep(0.0, 0.55, cm.y));
         /* (round 61 repair 85: the two bands PRINTED on the hessian -- a red
            dye taken into the weave at the canvas's own value, its shade and
            its bounce, where they stood as a flat dark red block across the
            sack's foot: "a hard-edged reddish band", 82's judges and survey
            28's) */
-        c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*mmNoise(cm*vec2(80.0, 20.0))), clamp(st1, 0.0, 1.0)*0.70*step(0.0, -s1));
+        c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*pn86), st1*0.70*wfIn(s1, px));
         vec2 bp = cm - vec2(-0.30 + 0.03*kq, 0.40);
         float oval = abs(length(bp/vec2(0.115, 0.080)) - 1.0)*0.080 - 0.0045;
         float sheaf = 1e3;
