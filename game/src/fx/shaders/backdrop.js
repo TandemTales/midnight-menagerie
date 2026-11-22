@@ -38973,6 +38973,23 @@ void main(){
     col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*bnc86*mix(2.10, 1.30, pl86)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
   }
 #endif
+#if MM_SH57 || MM_SH58 || MM_SH59
+  /* ROUND 61 REPAIR 86: THE CRYPT'S FLOOR LIT TO ITS FLAGS, middle and
+     back. The headstones' plinths, the skull pyramids' base courses, the
+     candle ledges and the altar tombs' steps (57-59, the crypt's alone)
+     stood as black slabs under lit stone. Behind the near row the flags
+     give the candles and the lamps back on each thing's lower half, in the
+     stone's own colour (the bounce's value, not its hue), brightest at the
+     flags and LESS the farther it stands, so the near row stays the
+     brightest floor and the vault keeps its depth; the lids, the crosses'
+     shoulders and the skulls' crowns stay the lit planes. A pale stone
+     takes no more than a mid one; a candle's share eased. */
+  if (vShape > 56.5 && vShape < 59.5) {
+    float dp86 = length(vWorld.xz - uCamera.xz);
+    float bnc86 = (1.0 - smoothstep(0.0, 0.45*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp86)*min(1.0, 6.0/dp86);
+    col += albedo*min(1.0, 0.24/max(mmLum(gWfCol), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.94, 0.86)*bnc86*2.10*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU));
+  }
+#endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
      family defect, both judges: the props have "soft edges and no line, so
