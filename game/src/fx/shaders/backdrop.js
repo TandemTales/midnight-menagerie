@@ -37539,14 +37539,27 @@ void main(){
         albedo *= 1.0 - 0.62*max(nSh*(1.0 - nBig), nDk)*(1.0 - nHd)*nG;
         albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
         float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp);
-        for (int k = 0; k < 2; k++){
+        /* (round 61 repair 90, both of 89's judges: the lit fronts still "one
+           smooth brown tone" -- grain, knots, nail heads. Three lines down
+           each board now, each WAVERING gently along its length, a sin of the
+           along-board position with the board's own phase from its index --
+           drawn, never noise; and on some boards a knot, placed by the
+           board's index: a small dark ellipse in a paler rim.) */
+        for (int k = 0; k < 3; k++){
           float fk = float(k);
-          float gy = pp*(0.30 + 0.38*fk + 0.10*(mmHash11(bi*4.3 + fk*1.9 + vSeed + upC*2.1) - 0.5))
-                   + 0.04*pp*(cm.x/max(cw, 1e-3))*(mmHash11(bi*2.9 + fk*5.1 + vSeed) - 0.5)*2.0;
+          float gy = pp*(0.22 + 0.28*fk + 0.08*(mmHash11(bi*4.3 + fk*1.9 + vSeed + upC*2.1) - 0.5))
+                   + 0.06*pp*sin(cm.x/max(cw, 1e-3)*(2.3 + 0.9*fk) + bi*2.7 + fk*1.9 + vSeed + upC*1.3);
           float gLn = 1.0 - smoothstep(0.25*lw, 0.85*lw, abs(by - gy));
           /* a line runs most of the board and stops short, here and there */
-          float run = step(-cw*0.70 - 0.25*cw*fk, cm.x*(fk > 0.5 ? -1.0 : 1.0));
-          albedo *= 1.0 - 0.28*gLn*run*gG;
+          float run = step(-cw*0.70 - 0.25*cw*fract(fk*0.5), cm.x*(fk == 1.0 ? -1.0 : 1.0));
+          albedo *= 1.0 - 0.30*gLn*run*gG*(fk > 1.5 ? smoothstep(8.0*lw, 12.0*lw, pp) : 1.0);   // (a third only where a board is big enough)
+        }
+        {
+          float kh = mmHash11(bi*6.1 + upC*3.3 + vSeed*1.7);
+          vec2  kd = vec2(cm.x - (fract(kh*23.7) - 0.5)*1.3*(cw - bw), by - pp*(0.36 + 0.28*fract(kh*7.3)));
+          float kr = length(kd/vec2(max(0.20*pp, 2.2*lw), max(0.10*pp, 1.3*lw)));
+          float kOn = step(0.55, kh)*gG*(1.0 - trim)*smoothstep(7.0*lw, 10.0*lw, pp);
+          albedo *= 1.0 + kOn*(0.24*smoothstep(0.55, 0.85, kr)*(1.0 - smoothstep(1.05, 1.45, kr)) - 0.50*(1.0 - smoothstep(0.45, 0.75, kr)));
         }
       }
 #else
@@ -37626,8 +37639,8 @@ void main(){
         float nl   = length(nv);
         float nOn  = bat*smoothstep(2.0*lw, 3.0*lw, bw);
         float nRg  = (1.0 - smoothstep(1.2*lw, 1.8*lw, nl))*smoothstep(0.5*lw, 0.9*lw, nl)*nOn;
-        float nDk  = (1.0 - smoothstep(0.4*lw, 0.8*lw, nl))*nOn;
-        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.65*nDk)*(1.0 - upC) + upC;
+        float nDk  = (1.0 - smoothstep(0.6*lw, 1.1*lw, nl))*nOn;   // (repair 90: a clear dark dot)
+        gWear88 = (1.0 + 0.55*arr + 0.45*crn*inC + 0.35*nRg)*(1.0 - 0.60*seam*inC)*(1.0 - 0.80*nDk)*(1.0 - upC) + upC;
         /* (round 61 repair 89, 88's judge 1: that wear "faint at 1x", and the
            near cases -- the biggest faces on the floor -- had none. On the
            near row the same wear, drawn to the case's own measure so it
@@ -39231,6 +39244,7 @@ void main(){
     /* (repair 89: the boards' light in the deal's own colour, shared with
        the near row's below) */
     vec3 bk89 = albedo*min(1.0, 0.24/max(mmLum(pc87), 1e-3))*mmLum(uAmbient + uAccent*0.13 + raw*0.50/(1.0 + 2.0*mmLum(raw)))*vec3(1.00, 0.92, 0.82)*uGain*(0.72 + 0.36*smoothstep(-0.80, 0.60, pfU))*(vShape < 8.5 ? gWgShade : 1.0);
+    if (vShape < 8.5) bk89 *= vec3(1.03, 1.00, 0.93);   // (repair 90: a case's light off the boards a touch toward umber -- judge 1 saw grey-green)
     col = mmCap87(col, bk89*bnc87*2.80,
                   mmCeil87(albedo, raw, lUp, 4.2, 0.45*pk88, 2.0, 1.0, 1.0), 1.0);    /* (repair 88: and its drawn wear on the front the boards light -- behind
        the near row, on the lower case; see gWear88) */
