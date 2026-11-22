@@ -1430,3 +1430,16 @@ Brief: `C:/UILOOP/s22/BRIEF-90.md`. Survey 29's two judges and both of 89's aske
 Link (alternated x5 vs study): attic -2.4%, crypt +0.3%, passages +0.9%. Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, crypt 41/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Control 0 px.
 
 Paired, two blind judges: attic (3 kinds) and crypt (3) new with both; passages crawl and passage new 1-0-1, library = with both. "The better versions add marks that state how the object is built ... read as material rather than texture noise." Named by BOTH next: the detail is 1-2 px and reads at 1x only on the attic ends and the near headstone bases -- make it **bolder on the nearest props** (crate board gaps and nail heads; "a lit edge paired with a shadowed edge rather than a single hairline"), and carry it onto **faces still blank** (the trunks' fronts and lids between the straps -- stitching along the straps, worn edges). Judge 1 alone: headstone faces (chamfer, broken corner, lichen). Judge 2 alone: tomb chest panels' quatrefoils chipped; the passages' wainscot; plinth undersides still near-black.
+
+
+## Repair 91: the near crates' joinery and the trunks' straps as lit/shadow pairs (10-1-1)
+
+Brief: `C:/UILOOP/s22/BRIEF-91.md`. Both of 90's judges: the drawn detail is 1-2 px and reads at 1x only on big faces -- make it bolder on the nearest props, "a lit edge paired with a shadowed edge rather than a single hairline", and carry it onto the trunks' blank fronts and lids.
+
+- Passages `366552d2` (`gWear89`, near row only): board joints as a ~2 px gap with a lit lip below (+30%) and a shadowed underside above; battens and brace as lit/shaded edge pairs; nail heads dark with a ~1 px lit rim on the key side (65's bright point spared); a splintered lit corner on some cases (`fract(vSeed*0.618)`), ~6-8 px. Face means within 0.5, local contrast +4-19%.
+- Attic `8ed3eee8` (`trPaint0`, before the bounce): straps stitched down both edges (pale dashes ~2 px in, 6 px pitch, never across studs, caps or buckles), strap edges as lit/shadow pairs (brass caps excluded), the lid's front edge a lit lip over a shadowed join, canvas rubbed paler above it and scuffed at the foot; gated on the strap's size on screen (far trunks and ends untouched). Lids +1.5 to +2, contrast +7-11%.
+- Both first builds used smoothstep/sin and cost +8% and +11% link; rebuilt in clamp arithmetic.
+
+Link (alternated x5 vs study): passages +0.3%, attic ~0%. Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, attic-observatory 53/0, grounding PASS, steam-deck 6/0. Control 0 px; closet 0 px.
+
+Paired, two blind judges: attic (3 kinds) and crawl new with both; library new 1-0-1; passage split -- judge 1 read the new brace's dark line as on its UPPER side (inset), judge 2 the opposite (raised). Measured across the crawl brace: the new adds a dark line (7) just outside its upper-left edge and brightens the top edge (97 -> 118), i.e. an outline more than a cast shadow -- one judge, not a repair. Named by BOTH next: still near the threshold at 1x (wider lit edges, darker shadow edges, larger chips on the nearest props); judge 1 more top light on the trunk lids; judge 2 grain/leather wear on big flat faces and the edge-cut props (left trunk in eaves/attic, the passages' side tables).

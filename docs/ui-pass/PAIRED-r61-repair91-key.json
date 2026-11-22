@@ -1,0 +1,20 @@
+{
+ "SURVEY-room-attic-attic": {
+  "new_is_A": false
+ },
+ "SURVEY-room-attic-eaves": {
+  "new_is_A": true
+ },
+ "SURVEY-room-attic-observatory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-passages-crawl": {
+  "new_is_A": true
+ },
+ "SURVEY-room-passages-library": {
+  "new_is_A": false
+ },
+ "SURVEY-room-passages-passage": {
+  "new_is_A": false
+ }
+}
