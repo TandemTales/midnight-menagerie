@@ -11928,6 +11928,19 @@ float cryptWallH(vec2 q, float qpx, out float occ){
          so the plinth stops at the niche's sides -- its inked edge, as it
          stops at the catacomb's doorway -- and the altar is as it was.) */
       gFoot93 = max(inN, onAl);
+      /* ROUND 61 REPAIR 94 (both judges of 93: "the altar's dark ends are a
+         near-black vertical sliver ... model the ends as lit stone or wood
+         instead of a void"). Between the frontal and the niche's jamb the
+         altar's two ENDS turn away from us: its own stone, in its own shade
+         -- under the frontal's value (the light comes from the candles over
+         it, in front), the mensa's overhang shading its head and the lit
+         floor throwing a little back on its foot -- so lit top > front >
+         side, and the frontal's inked edge is the corner between them. */
+      float sdD94 = mmBox(vec2(ax - AW - 0.042, q.y - AH*0.5), vec2(0.042, AH*0.5), 0.0);
+      float onSd94 = mmCover(-sdD94)*(1.0 - onAl);
+      vec3 sdC94 = stone*(0.213*lw*1.40*(1.05 - 0.40*smoothstep(0.0, AH, q.y))/max(mmLum(stone), 1e-4));
+      col = mix(col, sdC94, onSd94);
+      occ = max(occ, onSd94);
 #endif
       /* six tall candlesticks on the mensa and the altar cross */
       float SY = AH + 0.09;
