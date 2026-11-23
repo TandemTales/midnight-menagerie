@@ -1037,6 +1037,8 @@ function freshLightSlots(uniforms) {
   if (uniforms.uLights) uniforms.uLights.value = v4arr();
   if (uniforms.uLightCol) uniforms.uLightCol.value = colArr();
   if (uniforms.uLightInt) uniforms.uLightInt.value = new Array(NLIGHT).fill(0);
+  if (uniforms.uSrc98) uniforms.uSrc98.value = v4arr(2);
+  if (uniforms.uSrcC98) uniforms.uSrcC98.value = colArr(2);
   if (uniforms.uPool) uniforms.uPool.value = v4arr(MAX_POOLS);
   if (uniforms.uPoolAxis) uniforms.uPoolAxis.value = v4arr(MAX_POOLS);
   if (uniforms.uPoolCol) uniforms.uPoolCol.value = colArr(MAX_POOLS);
@@ -1062,6 +1064,8 @@ function freshLightSlots(uniforms) {
 
 /* scratch for syncCamera's heading (round 31) */
 const _fwd = new THREE.Vector3();
+/* (round 61 repair 98: and for where each lamp falls in the frame) */
+const _v98 = new THREE.Vector3();
 
 /* the room's mansion: UI/mainMenu.png's house, cut out (round 28) */
 const HOUSE_STILL_URL = new URL('../../assets/ui/house-still.webp', import.meta.url).href;
@@ -1194,6 +1198,7 @@ export class Backdrop {
       uCeilLit: { value: 0 },   // (round 61 repair 68: pal.ceilLit, the beamed ceiling's lit members)
       uBack92: { value: 0 },    // (round 61 repair 92: pal.back92, the back floor's lamps -- FLOOR_FRAG)
       uSide95: { value: 0 },    // (round 61 repair 95: pal.side95, the bath hall's left floor in its warm lamps -- FLOOR_FRAG)
+      uSrc98: { value: v4arr(2) }, uSrcC98: { value: colArr(2) },   // (round 61 repair 98: the lamps the eye can see, for the wet tiles -- syncCamera, FLOOR_FRAG)
       /* The drawn line, and how wet the floor is. uWet scales the vertical
          mirror smear a lamp leaves: it used to be uGloss*3.4 unconditionally,
          which is the loudest thing on a Foyer floor and nothing any sample
@@ -4053,6 +4058,7 @@ export class Backdrop {
 
   /** Pack the light rig into wall- and floor-local coordinates. */
   syncLights(rig) {
+    this._rig98 = rig;   // (round 61 repair 98: syncCamera asks which lamps are in the frame)
     const wl = this.wallMat.uniforms.uLights.value, wc = this.wallMat.uniforms.uLightCol.value;
     const fl = this.floorMat.uniforms.uLights.value, fc = this.floorMat.uniforms.uLightCol.value;
     const cl = this.ceilMat.uniforms.uLights.value, cc = this.ceilMat.uniforms.uLightCol.value;
@@ -4345,6 +4351,37 @@ export class Backdrop {
       _fwd.set(0, 0, -1).applyQuaternion(quat);
       const l = Math.hypot(_fwd.x, _fwd.z);
       if (l > 1e-4) this.floorMat.uniforms.uNearFwd.value.set(_fwd.x / l, _fwd.z / l);
+    }
+    /* (round 61 repair 98: the lamps the eye can SEE -- a practical lamp,
+       warm, inside the frame; the two strongest -- each lies in the wet
+       tiles as a streak, FLOOR_FRAG's THE NEAR TILES WET. A cinematic light
+       is no lamp in the room, one outside the frame has nothing for the
+       streak to come from, and a cold one is the moon at a window, which
+       the floor takes from the window itself. Read in the floor's bath
+       programs only.) */
+    const s98 = this.floorMat.uniforms.uSrc98, c98 = this.floorMat.uniforms.uSrcC98, rig98 = this._rig98;
+    if (s98 && c98 && camera && rig98) {
+      let n98 = 0;
+      const k98 = [];
+      for (let i = 0; i < NLIGHT; i++) {
+        const p = rig98.worldPos[i], c = rig98.colors[i];
+        if (!p || !c || rig98.cine[i] || !(rig98.inten[i] > 0)) continue;
+        _v98.set(p.x, p.y, p.z).project(camera);
+        if (_v98.z >= 1) continue;
+        const k = Math.min(1, Math.max(0, (1.02 - Math.abs(_v98.x)) / 0.06))
+                * Math.min(1, Math.max(0, (1.02 - Math.abs(_v98.y)) / 0.06))
+                * Math.min(1, Math.max(0, (c.r - c.b) * 2)) * rig98.inten[i];
+        if (k > 0) k98.push([k, i]);
+      }
+      k98.sort((a, b) => b[0] - a[0]);
+      for (const [k, i] of k98) {
+        if (n98 >= 2) break;
+        const p = rig98.worldPos[i], c = rig98.colors[i];
+        const dx = p.x - pos.x, dz = p.z - pos.z, D = Math.hypot(dx, dz) || 1;
+        s98.value[n98].set(dx / D, dz / D, D, p.y);
+        c98.value[n98++].setRGB(c.r * k, c.g * k, c.b * k);
+      }
+      for (; n98 < 2; n98++) { s98.value[n98].set(1, 0, 1, 1); c98.value[n98].setRGB(0, 0, 0); }
     }
     this.ceilMat.uniforms.uCamera.value.copy(pos);
     this.propMat.uniforms.uCamera.value.copy(pos);
