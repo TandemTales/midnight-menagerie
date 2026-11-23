@@ -1471,3 +1471,20 @@ Brief: `C:/UILOOP/s22/BRIEF-93.md`. Repair 92's two split rooms had one fault, a
 Link (6 alternated rounds vs study 0.972): chapel -1.1%, palm +2.0%; ballroom wall (subject 20) unchanged at ~5.4 s on this run's clock, still over its 4 s budget as before. Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, ballroom 46/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Control 0 px.
 
 Paired, two blind judges: chapel and palm house new with both, each by 1 (the strip is 3-15 px tall). Named by BOTH next: the objects' edges where they meet the line are near-black slivers (altar ends 5-7 px at luma ~5; 1-2 px at the columns) -- light them as the stone or iron they are; and the lit plinth/coping is one smooth tan bar -- paint joints, chips, moss. Judge 1 alone: the stair newel too dark to read as what hides the line; crypt effigies read as grey tubes; greenhouse puddles as outlined stickers. Judge 2 alone: a contact cue on the wall beside each object's foot.
+
+
+## Repair 94: the wall-foot courses laid as stone, and the slivers beside the altar and columns lit (10-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-94.md`. Both of 93's judges (and 92's judge 1): the plinth/coping is "one smooth tan bar", and the objects in front of it are edged by near-black slivers. Paused by Josh mid-build and resumed; the cut timing run was redone.
+
+- Crypt `3395b01d`: the plinth course's blocks follow the wall's own first course (`cryptWallH` row 0, 0.78-1.02 m) so its joints sit on the existing ones; each joint a dark mortar line with a lit lip on the block facing the room's middle; one block in two chipped on its lit top with paler raw stone under the bite.
+- Greenhouse `621c906e`: the dwarf wall's face under the coping is its own stone a step darker than the top (was black glass), 0.5 m blocks with joints, lips, chips (one in three), half the joints mossed in the floor's own joint-moss green.
+- Crypt `ab138a37`: the chapel altar's two ends drawn as its own stone in shade (x 593-595: 3-6 -> 9-19), lit top > front > side, the frontal's inked edge the corner.
+- Greenhouse `fd48f4e0`: where the coping runs behind a column or the stair post, the iron takes the coping's light at that height (the 809 column's edge 12-31 -> 67-77; the post 9-13 -> 26-33), `max()` only.
+- `8d9e0888` link-budget rebuild: first builds cost +7-17%; one stone length, the lit joint side toward the room's middle, joint and lip one multiply, golden-ratio chip placement, clamp ramps.
+- Ballroom left out (wall subject 20 over its 4 s budget); all ballroom and study programs text-identical after preprocessing, 0 px.
+- Course means: crypt and vinery within half a level; conservatory +7 and palm +3 (a stone face where there was black glass).
+
+Link (8 alternated rounds, net of study control 1.015): catacomb +2.4%, chapel +2.5%, ossuary +4.8%, conservatory +1.8%, palm +3.3%, vinery +2.5%. Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, ballroom 46/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Control 0 px.
+
+Paired, two blind judges: catacomb, chapel, conservatory, palm, vinery new with both (conservatory by 2 with judge 1). The old chapel's altar ends read as "a near-black slot ... exactly the black sliver failure"; the new courses as "laid stone: joints through the lit lip, a lit face under it so the course has thickness". Named by BOTH next: the chips and moss are 1-2 px and read as dots or dirt at 1x -- size them 3 px or more (enlarge, do not remove); more value spread on the course (brighter lip, mid face, darker joint) so blocks read at 1x. Judge 1 alone: the palm columns shift yellow-green -> teal over the course. Judge 2 alone: the conservatory's small ticks under the lip read as noise.
