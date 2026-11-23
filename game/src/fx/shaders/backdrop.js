@@ -25361,6 +25361,12 @@ float yewSD(vec2 m, vec2 msz, float seed){
        distances, metres; gTopPart 1 the stem and box, 2 the plinth. */
 float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
+/* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
+   its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
+   the tuft's hash, gTr99 how far out in it; gTopPx99 metres per pixel, from
+   shapeField; gTopLd99 the leaf's distance, the stem's shade under the mass) */
+vec2 gTq99 = vec2(0.0);
+float gTh99 = 0.5, gTr99 = 9.0, gTopPx99 = 0.01, gTopLd99 = 9.0;
 /* THE YEW'S LEAF, the wall program's own (VANDYKE's two scales of lobed
    sprays, graft), so a run across the way, a topiary and the walls either
    side are one hedge: tone 0..1 the crease dark and the upper face light,
@@ -25551,7 +25557,9 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
     leaf = max(max(abs(m.x) - hw*(1.0 - t), -yy)*0.94, yy - (H - 0.14));
     gTopTq = vec2(m.x/max(hw*(1.0 - t), 0.02), 0.0);   // (repair 96: across the cone, for its form)
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055, 0.08), 0.01);
+    /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
+       ground" -- the stem swells into the lawn over its last 6 cm) */
+    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
   } else if (k < 0.55) {
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
@@ -25609,13 +25617,60 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float sw = hw*(1.0 - t)*(0.66 + 0.34*notch);
     leaf = max(max(abs(m.x) - sw, -yy)*0.92, yy - (H - 0.14));
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repair 22: across the cone, for reliefH)
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055, 0.08), 0.01);
+    /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
+       ground" -- the stem swells into the lawn over its last 6 cm) */
+    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
   }
+#if MM_SH30
+  /* ROUND 61 REPAIR 99: THE OUTLINE IN LEAF. Both of repair 96's judges: the
+     near spiral is still "a smooth vector edge", "a smooth, leathery twisted
+     shape". A clipped yew's outline is its own leaf: the tufts of the face
+     (repair 96's rows up the turns) run on out past the edge, so the edge is
+     a run of small rounded clumps with a notch between each two -- the
+     silhouette taken out a little where a tuft's middle is and in where the
+     pocket between tufts is, a few pixels near the lens (0.020 m out, 0.010
+     in), the cone and the turns as they were. And judge 1's "pillowy,
+     uniform cells": each tuft its own size (0.80-1.14) and place, the rows
+     not ruled. One hash a tuft, as before; no noise tap. Only where a tuft
+     is 4 px or more, as its paint. */
+  if (k < 0.22 || k >= 0.78) {
+    vec2 tc = vec2(m.x, m.y + 0.62*m.x*step(0.78, k))/vec2(0.19, 0.13);
+    tc.y += 0.14*sin(tc.x*2.1 + seed*1.7);
+    float row = floor(tc.y);
+    float rh = mmHash11(row*3.7 + seed);
+    tc.x += 0.5*mod(row, 2.0) + rh;
+    float th = mmHash11(floor(tc.x)*7.31 + row*1.93 + seed*0.7);
+    /* (the place and size kept inside the cell: at its margin |tq| is 0.63
+       or more across and 0.74 up, so a clump's edge never steps where two
+       cells meet) */
+    gTq99 = (fract(tc) - 0.5 - (vec2(th, fract(th*13.7)) - 0.5)*vec2(0.28, 0.20))
+          / (vec2(0.50, 0.47)*(0.80 + 0.34*fract(th*31.7)));
+    gTh99 = th;
+    gTr99 = length(gTq99);
+    /* ...and down the two sides a clump every hand's height at the edge,
+       each its own depth, the notch between two a cusp, the two sides out
+       of step: so a side is clumps all the way up, the bigger tufts
+       bulging out of them (up the side, not along the rows -- the spiral's
+       rows run with its right edge, and it stayed smooth) */
+    float sy = m.y/0.115 + 0.5*step(0.0, m.x) + 0.25*sin(m.y*5.0 + seed);
+    float fy = fract(sy) - 0.5;
+    float sc = sqrt(max(1.0 - 4.0*fy*fy, 0.0))*(0.50 + 0.50*mmHash11(floor(sy)*5.3 + seed + 7.0*step(0.0, m.x))) - 0.45;
+    /* (laid on the clean form, before the ragged leaf below: across the
+       edge the form falls faster than a tuft rises -- up and down too, the
+       tuft's rise taken a quarter gentler there -- so every clump is part
+       of the bush and none stands alone off it) */
+    leaf += (0.055*(min(length(gTq99*vec2(1.0, 0.75)), 0.55) - 0.36) - 0.030*sc*smoothstep(0.45, 0.95, abs(gTopTq.x)))
+          * smoothstep(4.0, 8.0, 0.19/max(gTopPx99, 1e-5))*smoothstep(H - 0.06, H - 0.30, m.y);   // (and none on the sheared tip, too thin to carry one)
+  }
+#endif
   /* clipped, not smooth: a few centimetres of ragged leaf round the form */
   leaf += (mmNoise(m*11.0 + seed*3.0) - 0.5)*0.040;
   /* (round 34: and the clumps of a hand's width that grow out of a clipped
      form between shearings, so its silhouette is LEAF against the hedge) */
   leaf += (mmNoise(m*4.2 + seed*5.0) - 0.5)*0.075;
+#if MM_SH30
+  gTopLd99 = leaf;
+#endif
   float made = min(wood, stone);
   gTopWood = smoothstep(-0.006, 0.006, leaf - made);
   gTopPart = stone < wood ? 2.0 : 1.0;
@@ -35874,7 +35929,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     d += (mmFbm3(uv*13.0 + seed*2.7) - 0.50) * 0.013 * smoothstep(0.31, 0.40, uv.y);
 #endif
 #if MM_STONES == 1
-#if MM_SH25
+#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* ROUND 14, both judges: "the conservatory is unchanged from before round
        11: give it its own centre of interest (a fountain, a stove-pipe heater,
@@ -36013,6 +36068,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #endif
 #if MM_SH30
   } else if (shape < 30.5) {              // 30 -- a clipped topiary (graft)
+    gTopPx99 = wfPx;   // (repair 99)
     vec2 tw = topSD(p*msz, msz, seed);
     d = min(tw.x, tw.y) / msz.y;
 #endif
@@ -36209,7 +36265,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
 #if MM_STONES == 1
   if (shape > 24.5 && shape < 25.5) return 0.0;     // (round 29 graft: ftDraw paints it)
 #endif
-#if MM_SH31
+/* (round 61 repair 99, the link budget: never reached -- the return for 31
+   above takes every statue -- yet compiled, and its shapeField(..., 31.0, ...)
+   inlined a second whole stDraw into the Heart's and the maze's programs) */
+#if MM_SH31 && MM_WINGS != 1
   if (shape > 30.5 && shape < 31.5) {
     /* THE STATUE, CLEAN (round 22 graft, all three judges on the Heart:
        "the statues beside the columns are stair-stepped low-res silhouettes
@@ -37394,7 +37453,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h = mix(h, max(h, fh), step(1.0e-5, fh));
 #endif
 #if MM_STONES == 1
-#if MM_SH25
+#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* CARVED, in the same metres shapeField draws it in: the basin panelled
        between pilasters with a mask in each panel and a moulded rim; the
@@ -38806,7 +38865,7 @@ void main(){
        trunk, not the Versailles box's lead paint -- "a grey stub", "a cold
        blue-grey post": red-brown bark, a few shallow furrows up it) */
     if (gTopKind < 0.22 || gTopKind >= 0.78)
-      boxC = vec3(0.48, 0.31, 0.20)*(lum*1.10 + 0.022)*(0.80 + 0.30*abs(sin(ym.x*170.0 + 2.0*sin(ym.y*23.0))))*(0.86 + 0.28*grain);
+      boxC = vec3(0.48, 0.31, 0.20)*(lum*1.10 + 0.022)*0.99*(0.86 + 0.28*grain);   // (repair 99: its furrows drawn after the light, below; 0.99 their old mean)
     vec3 stnC = vec3(0.72, 0.70, 0.64)*(lum*1.25 + 0.030)*(0.84 + 0.30*blotch);
     albedo = mix(yew, mix(boxC, stnC, step(1.5, gTopPart)), gTopWood);
     }
@@ -38922,7 +38981,7 @@ void main(){
      as the bed's coping is, and the falling sheet a cool, lighter grey-blue. */
   float waterM = 0.0;
 #if MM_STONES == 1 || MM_BUST == 1
-#if MM_SH25 || MM_SH26
+#if (MM_SH25 && !(MM_WINGS == 1 && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below) */
   if (vShape > 24.5 && vShape < 26.5) {
     vec2  fm   = (vUv - vec2(0.5, 0.0)) * vSize;
     float lum  = max(mmLum(albedo), 0.02);
@@ -39624,19 +39683,20 @@ void main(){
     vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
     float dl96 = dot(n96, L96);
     float lit96 = smoothstep(-0.40, 0.85, dl96);
-    /* (b) the tufts, in rows that follow the turns */
-    vec2 tc96 = vec2(m96.x, m96.y + 0.62*m96.x*spi96)/vec2(0.19, 0.13);
-    float row96 = floor(tc96.y);
-    tc96.x += 0.5*mod(row96, 2.0) + mmHash11(row96*3.7 + vSeed);
-    float th96 = mmHash11(floor(tc96.x)*7.31 + row96*1.93 + vSeed*0.7);
-    vec2 tq96 = (fract(tc96) - 0.5 - (vec2(th96, fract(th96*13.7)) - 0.5)*vec2(0.26, 0.18))
-              / (vec2(0.50, 0.47)*(0.86 + 0.24*th96));
-    float tr96 = length(tq96);
+    /* (b) the tufts, in rows that follow the turns -- (repair 99) topSD's,
+       which its outline follows, each its own size and place */
+    vec2 tq96 = gTq99;
+    float th96 = gTh99;
+    float tr96 = gTr99;
     float tin96 = clamp((1.0 - tr96)*0.090/px96 + 0.5, 0.0, 1.0);
     float ttop96 = clamp(0.5 + 0.60*(tq96.y*0.80 + tq96.x*lx96*0.45), 0.0, 1.0);
     float tund96 = smoothstep(0.40, 0.95, tr96)*smoothstep(0.05, -0.75, tq96.y);
     float tw96 = smoothstep(4.0, 8.0, 0.19/px96)*smoothstep(-0.15, 0.55, dl96)*lf96;
-    float tuft96 = mix(0.80, mix(0.72, 1.58, ttop96)*(1.0 - 0.45*tund96), tin96);
+    /* (round 61 repair 99: the walls' clusters' own words, repair 101's --
+       each tuft a LIP toward the light round a darker core, and its own
+       value -- so the topiary and the hedge behind it are one yew) */
+    float li99 = smoothstep(0.52, 0.90, tr96)*smoothstep(0.10, 0.60, dot(tq96, normalize(vec2(0.50*lx96, 0.87)))/max(tr96, 1e-3));
+    float tuft96 = mix(0.80, mix(0.72, 1.58, ttop96)*(1.0 - 0.45*tund96)*(0.88 + 0.24*fract(th96*7.7))*(1.0 + 0.40*li99), tin96);
     /* (c) the pockets and the foot of the mass, deep green -- and the
        shade held IN green: the leaf's own green in the sky's light laid
        under the shadow side, added, so its sprays still read in it */
@@ -39646,9 +39706,43 @@ void main(){
     c96 *= mix(vec3(1.0), vec3(0.74, 0.88, 0.78), pk96*0.80);
     vec3 dg96 = gTopLf96*vec3(0.80, 1.00, 0.82)*(uAmbient + uAccent*0.13 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
     c96 += dg96*mix(0.24, 0.05, lit96)*lf96;
+    /* ROUND 61 REPAIR 99: THE FAR CONES LIT. Both of repair 96's judges: the
+       court's mid-distance cones "still sit dim and close to flat against the
+       hedge wall". The form's split above is a multiple of the light that
+       reaches them, and out there almost none does: the lit flank of a
+       far cone was 1.32 x dark. So the flank toward the light takes the
+       leaf's own green in the sky's light, ADDED, as the shade side holds
+       it -- each tuft's lit top the most of it: a clear lit side on every
+       cone and spiral by its own form, the most on the small far ones
+       (by their size on screen) and a quarter of it on the near, so a far
+       one stays the darker. */
+    c96 += dg96*(0.25 + 0.35*smoothstep(0.004, 0.014, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
+    /* (round 61 repair 99: and the clumps of the outline on the lit side
+       catch the light -- each one's lit top, a few pixels in from the pen
+       line, so it is the clump that is lit, not a line round the form) */
+    float le99 = smoothstep(1.2, 2.4, fpx)*(1.0 - smoothstep(3.0, 6.5, fpx))
+               * smoothstep(0.30, 0.85, sx96*lx96)*tin96*ttop96*tw96;
+    c96 *= 1.0 + 0.70*le99;
     /* (d) the stem's bark, lit on the lamps' side */
     float st96 = gTopWood*step(gTopPart, 1.5);
-    c96 *= mix(1.0, mix(0.74, 1.46, smoothstep(-0.6, 0.6, clamp(m96.x/0.055, -1.0, 1.0)*lx96)), st96);
+    /* ROUND 61 REPAIR 99: THE TRUNK GROWN INTO THE TREE. Both of repair 96's
+       judges: the trunk reads as "a peg set under it". A yew's stem is
+       furrowed bark: vertical furrows a pen-line dark, the plates between
+       them each lit on the edge toward the lamps, the furrows fanning out
+       into the root flare; and under the mass the mass's own shade cast on
+       the stem's top (the leaf's distance, gTopLd99, so the band follows the
+       clumps of the hem over it) -- a shade on the stem, not a pool on the
+       lawn, which is untouched. Only where a furrow is 2 px or more apart. */
+    float bw99 = 0.055 + 0.028*smoothstep(0.06, 0.0, m96.y);
+    float fz99 = m96.x*(0.055/bw99)/0.027 + 0.30*sin(m96.y*41.0 + vSeed*2.3) + 0.18*sin(m96.y*13.0 + vSeed);
+    float ff99 = fract(fz99) - 0.5;
+    float fr99 = smoothstep(2.0, 4.0, 0.027/px96);
+    float fur99 = (1.0 - smoothstep(0.10, 0.28, abs(ff99)))*fr99;
+    float pl99 = smoothstep(0.0, 0.40, ff99*lx96)*fr99*(1.0 - fur99);
+    float ov99 = smoothstep(0.042, 0.016, gTopLd99);
+    float bk99 = mix(0.86, 1.80, smoothstep(-0.6, 0.6, clamp(m96.x/bw99, -1.0, 1.0)*lx96))
+               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99);
+    c96 *= mix(1.0, bk99, st96);
     col = c96;
   }
 #endif
