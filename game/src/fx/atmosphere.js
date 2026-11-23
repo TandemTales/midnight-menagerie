@@ -3407,11 +3407,19 @@ export const ROOM_KINDS = {
                   cut" -- across -3.4 -> -2.45, so the whole bath, both rolled
                   ends and its claw feet, stands in the frame, in front of the
                   towel bench's end and clear of it) */
-               { shape: 32, ahead: 3.9, across: -2.45, tone: 0.97, scale: 1.08, keep: true, hand: true, seed: 17.5 },
+               /* (round 61 repair 103, repair 98's judges: whole now, it
+                  "covers half the bench and its towel stack" and the drain --
+                  back 3.9 -> 4.45 (0.55 m, behind the drain) and across
+                  -2.45 -> -2.9 (0.45 m left, the frame being wider there), so
+                  it stands whole beside the bench and the drain lies in front
+                  between them) */
+               { shape: 32, ahead: 4.45, across: -2.9, tone: 0.97, scale: 1.08, keep: true, hand: true, seed: 17.5 },
                { shape: 32, ahead: 5.4, across: 1.4, tone: 0.96, keep: true, seed: 43.0, hM: 1.25, wM: 1.90 },
                /* (round 39 graft: and the towel bench with its pail across
                   from the horse, under the hand in a fight) */
-               { shape: 32, ahead: 4.6, across: -1.7, tone: 0.97, keep: true, hand: true, seed: 26.0, hM: 1.00, wM: 1.50 },
+               /* (round 61 repair 103: and across -1.7 -> -1.3, 0.4 m right,
+                  its towel stack and left leg clear of the bath) */
+               { shape: 32, ahead: 4.6, across: -1.3, tone: 0.97, keep: true, hand: true, seed: 26.0, hM: 1.00, wM: 1.50 },
                /* (round 47 graft, TANZANITE's: and on the wet tiles at your
                   feet, in the stove's red streak, the stool with its towels
                   and the pail) */
@@ -3453,8 +3461,17 @@ export const ROOM_KINDS = {
                   bath, hammered copper on its plinth, by the bench, and a
                   second towel horse with its stool and pail at the left
                   edge, in the lamp's light laid wider over them) */
-               { shape: 32, ahead: 7.1, across: 1.5, tone: 0.97, keep: true, seed: 17.6, scale: 0.82 },
-               { shape: 32, ahead: 7.6, across: 4.8, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
+               /* (round 61 repair 103, repair 98's judges: the left edge's
+                  horse, towel stack, bench and jug-stool "overlap in one
+                  tangle" and the jug covers the lamp's base. The towel horse
+                  with its stool and pail out from behind the bench to its own
+                  floor between the bench and this bath: across 4.8 -> 3.15
+                  (1.65 m right) and back 7.6 -> 7.75 (0.15 m, as deep as the
+                  coping lets it stand), clear of the lamp's base; and this
+                  bath across 1.5 -> 1.2 (0.3 m right) to leave floor between
+                  it and the stool. The bench and the sheeted bath stay) */
+               { shape: 32, ahead: 7.1, across: 1.2, tone: 0.97, keep: true, seed: 17.6, scale: 0.82 },
+               { shape: 32, ahead: 7.75, across: 3.15, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
                /* (round 47 graft, TANZANITE's: and at the near rail on the
                   apron's other side, which fell to black, the stool with its
                   towels and the pail, in the gallery sconces' light, pool2) */
