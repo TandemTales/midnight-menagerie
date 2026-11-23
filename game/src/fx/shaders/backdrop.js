@@ -25845,7 +25845,10 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     gTopTq = vec2(m.x/max(hw*(1.0 - t), 0.02), 0.0);   // (repair 96: across the cone, for its form)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
+    /* (round 61 repair 104: and carried on up into the mass, behind its
+       lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
+       and the lawn showed between: "a little sawn off") */
+    wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
   } else if (k < 0.55) {
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
@@ -25905,7 +25908,10 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repair 22: across the cone, for reliefH)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
+    /* (round 61 repair 104: and carried on up into the mass, behind its
+       lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
+       and the lawn showed between: "a little sawn off") */
+    wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
   }
 #if MM_SH30
   /* ROUND 61 REPAIR 99: THE OUTLINE IN LEAF. Both of repair 96's judges: the
@@ -25959,6 +25965,12 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
 #endif
   float made = min(wood, stone);
   gTopWood = smoothstep(-0.006, 0.006, leaf - made);
+#if MM_SH30
+  /* (round 61 repair 104: the cone's and the spiral's stem goes up BEHIND the
+     leaf -- the leaf in front of it wherever both are, so the stem shows only
+     between the hem's clumps, and its flat top is inside the tree) */
+  if (k < 0.22 || k >= 0.78) gTopWood = smoothstep(-0.006, 0.006, min(leaf, leaf - made));
+#endif
   gTopPart = stone < wood ? 2.0 : 1.0;
   return vec2(leaf, made);
 }
@@ -40132,9 +40144,22 @@ void main(){
     float fur99 = (1.0 - smoothstep(0.10, 0.28, abs(ff99)))*fr99;
     float pl99 = smoothstep(0.0, 0.40, ff99*lx96)*fr99*(1.0 - fur99);
     float ov99 = smoothstep(0.042, 0.016, gTopLd99);
+    /* ROUND 61 REPAIR 104: THE TRUNK GROWN INTO THE CANOPY. Both of repair
+       99's judges: the trunk still stops at the canopy's bottom edge, the
+       lawn showing between ("a little sawn off", "a peg"). topSD now carries
+       the stem on up behind the lowest clumps; what shows of it between them
+       goes into the mass's own shadow as it rises (from the hem's line, 0.14
+       m, darkest by 0.21), and the hem's underside is darkest where the stem
+       enters it -- the last few centimetres of leaf over the stem, the form's
+       own shadow under its overhang. 99's band where the stem leaves the hem
+       (ov99) as it was. */
+    float up104 = smoothstep(0.13, 0.21, m96.y);
     float bk99 = mix(0.86, 1.80, smoothstep(-0.6, 0.6, clamp(m96.x/bw99, -1.0, 1.0)*lx96))
-               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99);
+               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99)*mix(1.0, 0.40, up104);
     c96 *= mix(1.0, bk99, st96);
+    float hm104 = smoothstep(-0.045, -0.005, gTopLd99)*smoothstep(0.26, 0.15, m96.y)
+                * (1.0 - smoothstep(0.065, 0.15, abs(m96.x)))*lf96;
+    c96 *= mix(vec3(1.0), vec3(0.50, 0.62, 0.54), hm104);
     col = c96;
   }
 #endif
