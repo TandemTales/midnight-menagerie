@@ -1,0 +1,17 @@
+SURVEY-room-hedge-hedge: A by 2 -- the near-left spiral topiary in A reads as a clipped spiral, with four distinct whorls and a scalloped leaf-pad edge, where B's is a smooth twisted green blob with fewer turns whose surface reads as wrapped cloth rather than clipped leaves.
+SURVEY-room-hedge-fountain: A by 2 -- the tall near-left cone in A is built of overlapping lit leaf pads with a bumpy leaf outline and a flared trunk, where B's has a smoothed, swirled surface, a wavy vector-like edge and a straight peg trunk with a pale notch cut into its top.
+
+### PATTERN
+The better versions build the topiaries out of many small clipped leaf pads, each lit on top and shadowed below, so the edge comes out bumpy and leafy and the whole tree belongs with the hedge walls' pad texture. The worse versions smooth the pads into a few broad swirls, which makes a hard, vector-like silhouette and a surface like folded fabric. Next, the better versions need: (1) trunks that grow into the canopy, flaring into roots at the ground and vanishing into the canopy's shadow instead of ending in a lit, flat sawn top; (2) far cones held a step darker and lower in contrast than the near ones, so the court recedes; (3) a little more lit/shadow separation across the near cone's whole mass (a moonlit side and a dark side), so it reads as one volume as well as a heap of pads.
+
+## Per-object notes
+
+**SURVEY-room-hedge-hedge** (only the near-left spiral topiary differs; every other pixel matches)
+1. Outline and surface: **A**. A's spiral has clear whorls, each turn a separate lit band, and a scalloped leaf edge. B's has fewer, broader turns, a smoother edge that is closer to a vector curve, and a surface that reads as twisted cloth or a flame shape more than clipped foliage.
+2. Trunk: **A**, slightly. A's trunk flares into roots at the ground and has a bark highlight, so it reads as a small stump growing out of the lawn, though its flat, lit top under the canopy still hints at a sawn cut. B's is a straight, even rectangle with plank-like grain that reads as a peg pushed into the ground.
+3. Far cones: **equal**. The far spiral topiary behind the bench is identical in both.
+
+**SURVEY-room-hedge-fountain** (the near-left cone, the two far-left cones, and the far-right cone by the urn differ)
+1. Outline and surface: **A**. A's near cone is made of overlapping leaf pads, each lit along its top, with a bumpy leaf outline that matches the hedge walls. B's pads are melted into long swirls, so the surface reads as smooth, folded green and the edge is a soft wave, closer to a vector shape.
+2. Trunk: **A**. A's trunk widens at the foot and has small highlights, so it reads as wood growing out of the ground. B's is a straight, parallel-sided post with a pale V-shaped notch at the top where it meets the canopy, and it reads clearly as a peg.
+3. Far cones: **A**, slightly. A's far cones keep their tiered pads, each tier lit on top and dark beneath, so they read as clipped cones at that distance. B's are smoother triangles with a single pale band down the lit side, and on the taller left one that band goes a little grey and milky. On brightness, a rough luminance check finds the taller far-left cone a touch brighter than the near cone in BOTH versions (90th percentile about 46 vs 39 in A, 35 vs 32 in B). A's gap is slightly larger, but to the eye neither far cone outshines the near one. Recession is a small shared fault, not what decides this.
