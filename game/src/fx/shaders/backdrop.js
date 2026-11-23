@@ -5347,7 +5347,15 @@ float yewRagW(float u, float sd, float amp){
   /* the cut sprays along the edge, at two sizes */
   float q2 = u/0.070 + sd*2.13;
   float f2 = fract(q2), h2 = mmHash11(floor(q2)*2.77 + sd);
-  float r = sqrt(max(1.0 - 4.0*(f2 - 0.5)*(f2 - 0.5), 0.0))*(0.010 + 0.016*h2);
+  /* (round 61 repair 101, both survey-31 judges: the top edge "a row of
+     thin grey spikes, not a sheared leaf line". The spikes were the cut
+     sprays at 7 cm, up to 5 cm proud at 2.1x -- teeth taller than they are
+     wide -- with a shoot in every seventh 13 cm cell and a dead sprig in
+     every fifth 11 cm one. A sheared top is a hard, nearly level line: the
+     7 cm sprays now small bumps of leaf, wider than they are tall, the 21 cm
+     ones as they were; a stray shoot in every twentieth cell, a handful along
+     a run; and the dead sprigs a few, most of them in the withered dips) */
+  float r = sqrt(max(1.0 - 4.0*(f2 - 0.5)*(f2 - 0.5), 0.0))*(0.004 + 0.007*h2);
   float q1 = u/0.21 + sd*1.37;
   float f1 = fract(q1), h1 = mmHash11(floor(q1)*1.71 + sd);
   r = max(r, sqrt(max(1.0 - 4.0*(f1 - 0.5)*(f1 - 0.5), 0.0))*(0.012 + 0.020*h1));
@@ -5355,7 +5363,7 @@ float yewRagW(float u, float sd, float amp){
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  r = max(r, step(0.86, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
+  r = max(r, step(0.95, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
   /* ROUND 43 (CUPRITE): GROWN OUT, AND WITHERED. Both survey-8 judges: "the
      hedge walls are flat noise-textured boxes with ruler-straight tops";
      "give the hedges ragged leafy tops and withered gaps with a drawn edge".
@@ -5384,7 +5392,7 @@ float yewRagW(float u, float sd, float amp){
   float qs = u/0.11 + sd*4.3;
   float fs = fract(qs), hs = mmHash11(floor(qs)*6.71 + sd);
   float cs = 0.5 + (fract(hs*7.3) - 0.5)*0.5;
-  float sprig = step(0.80 - 0.45*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - cs)/0.22, 0.0)*(0.08 + 0.24*fract(hs*17.1));
+  float sprig = step(0.96 - 0.24*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - cs)/0.22, 0.0)*(0.08 + 0.24*fract(hs*17.1));
   /* ZINCITE's: every few strides the yew has died back from the top -- the
      line drops into a ragged hollow a hand to two feet deep and a pace or two
      wide, the leaf breaking down into it in clumps (yewTwigW draws the dead
@@ -5452,11 +5460,12 @@ float yewTwigW(float u, float y, float top, float sd, float px){
       tw = max(tw, clamp(0.5 + (max(0.0, 0.75*px) - d)/max(px, 1e-5), 0.0, 1.0));
     }
   }
-  /* a dead sprig up out of the clipped line, one stride in three */
+  /* a dead sprig up out of the clipped line, one stride in three (round 61
+     repair 101: in five -- with the crown's own sprigs, a comb) */
   float sv = u/2.3 + sd*0.71;
   float si = floor(sv);
   float hs = mmHash11(si*3.91 + sd*2.2);
-  if (hs > 0.62) {
+  if (hs > 0.80) {
     float x0 = (si + 0.2 + 0.6*fract(hs*5.7) - sd*0.71)*2.3;
     float L = 0.18 + 0.32*fract(hs*11.3);
     float an = (fract(hs*23.1) - 0.5)*0.9;
@@ -5878,7 +5887,10 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      leaf's tips only breaking it a little) */
   /* (round 41 graft, LABRADORITE's SHOULDER: the clipped top rounding over
      takes the moon a hand and more deep, under the pen line of its top) */
-  gHedgeEdge = hedge*(1.0 - inGap)*smoothstep(topB - 0.26, topB - 0.04, q.y)*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov));
+  /* (round 61 repair 101: and a LIP -- the last few centimetres of the cut
+     take the moon hardest, the hard sheared edge the judges asked for, on
+     the edge itself and following its bumps, never across the face) */
+  gHedgeEdge = hedge*(1.0 - inGap)*(smoothstep(topB - 0.26, topB - 0.04, q.y) + 0.55*smoothstep(topB - 0.065, topB - 0.020, q.y)*step(q.y, topB + 0.01))*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov));
   gWLit *= 1.0 - 0.75*deadW*(1.0 - cov);    // (round 43 graft: the dead stems are wood, not a lit crown)
   gWLit += gHedgeEdge*1.3;
   gCol = yew;
@@ -25190,7 +25202,15 @@ float yewRagP(float u, float sd, float amp){
   /* the cut sprays along the edge, at two sizes */
   float q2 = u/0.070 + sd*2.13;
   float f2 = fract(q2), h2 = mmHash11(floor(q2)*2.77 + sd);
-  float r = sqrt(max(1.0 - 4.0*(f2 - 0.5)*(f2 - 0.5), 0.0))*(0.010 + 0.016*h2);
+  /* (round 61 repair 101, both survey-31 judges: the top edge "a row of
+     thin grey spikes, not a sheared leaf line". The spikes were the cut
+     sprays at 7 cm, up to 5 cm proud at 2.1x -- teeth taller than they are
+     wide -- with a shoot in every seventh 13 cm cell and a dead sprig in
+     every fifth 11 cm one. A sheared top is a hard, nearly level line: the
+     7 cm sprays now small bumps of leaf, wider than they are tall, the 21 cm
+     ones as they were; a stray shoot in every twentieth cell, a handful along
+     a run; and the dead sprigs a few, most of them in the withered dips) */
+  float r = sqrt(max(1.0 - 4.0*(f2 - 0.5)*(f2 - 0.5), 0.0))*(0.004 + 0.007*h2);
   float q1 = u/0.21 + sd*1.37;
   float f1 = fract(q1), h1 = mmHash11(floor(q1)*1.71 + sd);
   r = max(r, sqrt(max(1.0 - 4.0*(f1 - 0.5)*(f1 - 0.5), 0.0))*(0.012 + 0.020*h1));
@@ -25198,7 +25218,7 @@ float yewRagP(float u, float sd, float amp){
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  r = max(r, step(0.86, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
+  r = max(r, step(0.95, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
   /* (round 43 GRAFT: and a run across the way withers with the walls --
      all three survey-8 judges on CUPRITE's sheet: "the back wall still
      ruler-straight". BENITOITE's undulating leafy line, at a run's own
@@ -25215,7 +25235,7 @@ float yewRagP(float u, float sd, float amp){
   float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77));
   float qs = u/0.11 + sd*4.3;
   float fs = fract(qs), hs = mmHash11(floor(qs)*6.71 + sd);
-  float sprig = step(0.80 - 0.45*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - 0.5 - (fract(hs*7.3) - 0.5)*0.5)/0.22, 0.0)*(0.08 + 0.22*fract(hs*17.1))*min(amp, 1.0);
+  float sprig = step(0.96 - 0.24*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - 0.5 - (fract(hs*7.3) - 0.5)*0.5)/0.22, 0.0)*(0.08 + 0.22*fract(hs*17.1))*min(amp, 1.0);
   /* (ZINCITE's notches and their twigs are the walls' -- yewRagW, yewTwigW;
      the prop program is the maze fight's dearest, so a run withers by its
      dips and its sprigs) */
@@ -37658,6 +37678,9 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float topBP = top - gRagSprP*endP;
     gYewTop  = smoothstep(topBP - 0.55, topBP - 0.05, m.y) * step(m.y, topBP + 0.10) * ylit;
     gYewEdge = smoothstep(topBP - 0.12, topBP - 0.03, m.y) * step(m.y, topBP + 0.06) * (0.75 + 0.25*ylit) * (1.0 - topi);   // (round 41: the clipped line)
+    /* (round 61 repair 101: and its LIP, the last few centimetres of the cut
+       lit hardest -- the hard sheared edge, on the edge, following its bumps) */
+    gYewEdge += 1.6*smoothstep(topBP - 0.065, topBP - 0.020, m.y) * step(m.y, topBP + 0.01) * (0.75 + 0.25*ylit) * (1.0 - topi);
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
        hem hangs ragged a hand or two over the turf, and under it the old
