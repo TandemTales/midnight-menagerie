@@ -35874,7 +35874,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     d += (mmFbm3(uv*13.0 + seed*2.7) - 0.50) * 0.013 * smoothstep(0.31, 0.40, uv.y);
 #endif
 #if MM_STONES == 1
-#if MM_SH25
+#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* ROUND 14, both judges: "the conservatory is unchanged from before round
        11: give it its own centre of interest (a fountain, a stove-pipe heater,
@@ -36209,7 +36209,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
 #if MM_STONES == 1
   if (shape > 24.5 && shape < 25.5) return 0.0;     // (round 29 graft: ftDraw paints it)
 #endif
-#if MM_SH31
+/* (round 61 repair 99, the link budget: never reached -- the return for 31
+   above takes every statue -- yet compiled, and its shapeField(..., 31.0, ...)
+   inlined a second whole stDraw into the Heart's and the maze's programs) */
+#if MM_SH31 && MM_WINGS != 1
   if (shape > 30.5 && shape < 31.5) {
     /* THE STATUE, CLEAN (round 22 graft, all three judges on the Heart:
        "the statues beside the columns are stair-stepped low-res silhouettes
@@ -37394,7 +37397,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h = mix(h, max(h, fh), step(1.0e-5, fh));
 #endif
 #if MM_STONES == 1
-#if MM_SH25
+#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* CARVED, in the same metres shapeField draws it in: the basin panelled
        between pilasters with a mask in each panel and a moulded rim; the
@@ -38922,7 +38925,7 @@ void main(){
      as the bed's coping is, and the falling sheet a cool, lighter grey-blue. */
   float waterM = 0.0;
 #if MM_STONES == 1 || MM_BUST == 1
-#if MM_SH25 || MM_SH26
+#if (MM_SH25 && !(MM_WINGS == 1 && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below) */
   if (vShape > 24.5 && vShape < 26.5) {
     vec2  fm   = (vUv - vec2(0.5, 0.0)) * vSize;
     float lum  = max(mmLum(albedo), 0.02);
