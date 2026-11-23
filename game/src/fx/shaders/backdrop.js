@@ -25527,8 +25527,7 @@ vec3 hzWither(vec2 p, float sd, float px, float holes, out float gap, out float 
   /* (round 31 graft, SAFFLOWER's: the withering quieter and lower -- a
      yew dies from the FOOT up, so the rust lives in the lower half and goes
      to a dull brown, not a ginger; above it one deep green going olive in
-     patches. And the holes rarer and smaller: the big ones read as "black
-     holes torn through the hedge" and a "brown blotch" on the back wall) */
+     patches) */
   vec3 green = vec3(0.066, 0.128, 0.062);
   vec3 olive = vec3(0.118, 0.128, 0.068);
   vec3 rust  = vec3(0.168, 0.132, 0.088);
@@ -25536,32 +25535,14 @@ vec3 hzWither(vec2 p, float sd, float px, float holes, out float gap, out float 
   float die = smoothstep(0.52, 0.72, w + 0.32*footB + 0.08*w2 - 0.10);
   vec3 c = mix(green, olive, ol*0.75);
   c = mix(c, rust, die*0.55);
-  float gv = w + 0.10*footB + 0.07*(w2 - 0.5);
-  gap = smoothstep(0.765, 0.790, gv)*holes;
-  /* the leaf round a hole is in its shadow (round 29 graft: narrower and
-     0.30, from 0.50 -- wide, it was the "flat brown-black slab" judge 2
-     named) */
-  c *= 1.0 - 0.30*smoothstep(0.68, 0.740, gv)*(1.0 - gap)*holes;
+  /* (round 61 repair 101, the link budget: no holes in a prop's yew -- its
+     one caller passes holes 0, round 31's "no dead-through holes in a run
+     across the alley" -- so the hole, the shadow round it and the dead
+     stems across it (three more noise taps in a loop) multiplied out to
+     nothing on every pixel and are not compiled: gap and twig are 0, and
+     c*(1 - 0) and mix(c, x, 0) were c exactly) */
+  gap = 0.0;
   twig = 0.0;
-  if (gap > 0.0) {
-    for (int k = 0; k < 3; k++){
-      float fk = float(k);
-      float a = 1.10 + fk*1.05 + (mmHash11(fk*7.1 + sd) - 0.5)*0.5;
-      vec2 r = vec2(cos(a)*p.x + sin(a)*p.y, -sin(a)*p.x + cos(a)*p.y);
-      float per = 0.19 + 0.08*fk;
-      float cell = floor(r.y/per);
-      float dl = abs(r.y - (cell + 0.5)*per - (mmHash11(cell*3.3 + fk + sd) - 0.5)*per*0.5);
-      float brk = step(0.42, mmNoise(vec2(r.x*2.6, cell*1.7) + sd + fk*3.0));
-      float wd = mix(0.010, 0.005, fk*0.5);
-      twig = max(twig, clamp(0.5 + (max(wd, 0.45*px) - dl)/max(px, 1e-5), 0.0, 1.0)*brk*mmLod(per, px));
-    }
-  }
-  c = mix(c, vec3(0.010, 0.009, 0.011), gap);
-  /* (round 31, judge 2: "remove the floating gold lattice" -- the dead
-     stems across a hole were pale tan pen lines, a lattice hung on the
-     hedge; they are dead wood in the hedge's own dark now, a stop over the
-     hole and no more) */
-  c = mix(c, vec3(0.060, 0.046, 0.034)*(0.70 + 0.50*w2), twig*gap);
   return c;
 }
 
@@ -37628,7 +37609,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood;
     }
 #endif
-#if MM_SH28 || MM_SH29
+/* (round 61 repair 101, the link budget: the table's own -- MM_SH29, as its
+   shapeField and its paint are; under MM_SH28 too it was compiled into the
+   maze's program, which deals no table, and linked there for nothing) */
+#if MM_SH29
   } else if (shape < 29.5) {              // 29 -- a kitchen table (round 22)
     /* the top's scrubbed boards, the legs' turning, the things on it round */
     float tok;
