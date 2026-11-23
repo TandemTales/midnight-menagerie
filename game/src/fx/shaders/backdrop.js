@@ -16087,6 +16087,11 @@ uniform float uRugGain, uRugGul;
    far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
 uniform float uBack92;
 #endif
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+/* (round 61 repair 95: how much of the hall's warm lamps the floor left of the
+   eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
+uniform float uSide95;
+#endif
 uniform float uNearFall;
 uniform vec4  uNearPool;
 uniform vec3  uNearPoolC;
@@ -20140,12 +20145,18 @@ void main(){
        tufts and blades read as a dark green lawn and not a black field) */
          + alb * vec3(0.30, 0.40, 0.58) * 0.55 * turf * uGain;
 #endif
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+  vec3 lb95 = vec3(0.0);   // (round 61 repair 95: the warm lamps at a longer fall-off -- THE BATH HALL'S LEFT FLOOR)
+#endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
     if (L.w <= 0.001) continue;
     vec2 d = w - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+    lb95 += uLightCol[i]*(clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0)*L.w/(1.0 + dist*dist/(L.z*L.z*1.5625)));
+#endif
     /* (graft: the passages' lantern pools have an EDGE -- "the violet and
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
@@ -20917,6 +20928,27 @@ void main(){
     footE *= 1.0 + uNearFootS*footX*footX;
     col += alb * uNearFootC * footE * (0.62 + 0.38*smear);
   }
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+  /* ---- ROUND 61 REPAIR 95: THE BATH HALL'S LEFT FLOOR LIT ----------------
+     Survey 30, both judges: left of the eye, from the frame's edge to the
+     side wall's foot, the floor "drops to pure black, so the stool, jug and
+     bucket float". The props there are lit by the hall's warm lamps -- the
+     key over the near left and the lamp on its post -- and the floor under
+     them took the key at the eighth cineFloor leaves it. That floor takes
+     them again: the warm lamps only (the tiles' own glaze in the dark, never
+     blue-black), each at its own position with its fall-off drawn a little
+     longer (an inverse square, no root), on the floor's own albedo so the
+     checker, the grout and the water run on through it. Left of the eye only -- coming in over two
+     metres beside the fight's floor, which is lit already -- and not on the
+     near tiles under the hand. uSide95 per room kind (pal.side95). */
+  if (uSide95 > 0.0) {
+    vec2 de95 = vWorld.xz - uCamera.xz;
+    float al95 = dot(de95, uNearFwd);
+    float ac95 = de95.x*(-uNearFwd.y) + de95.y*uNearFwd.x;
+    float k95 = clamp(-(ac95 + 0.6)/2.4, 0.0, 1.0)*clamp((al95 - 3.0)/1.6, 0.0, 1.0);
+    col += alb*lb95*k95*uSide95*(0.62 + 0.38*smear);   // (lb95 taken in the lamp loop above)
+  }
+#endif
 #if MM_RUGK == 9
   /* ---- ROUND 44 GRAFT (EUCLASE's): THE NURSERY'S FLOOR LIT TO ITS WALL ---
      Judge 1: "a black floor strip between the back wall and the rug". The

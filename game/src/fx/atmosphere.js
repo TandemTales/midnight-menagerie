@@ -3375,7 +3375,10 @@ export const ROOM_KINDS = {
          great windows low and long, and lies on the wet tiles as the
          WINDOWS -- their round heads, mullions and glazing bars -- in three
          long streaks from the end wall to your feet: pal.win) */
-      { subject: 'baths', layout: 'colonnade', file: 32, fileX: 0.60, fileZ0: -4.6,
+      /* (round 61 repair 95, survey 30: the floor left of the eye, behind the
+         towel horse and the sheeted bath, black to the wall's foot -- side95
+         lays the hall's warm lamps on it, FLOOR_FRAG) */
+      { side95: 11.0, subject: 'baths', layout: 'colonnade', file: 32, fileX: 0.60, fileZ0: -4.6,
         /* (round 47, RUTILE -- J2: "the blue tile floor centre-left milky".
            The moon on the wet glaze a deeper, SATURATED moon blue, a little
            less of it, so the window lies on the tiles as cold light on a
@@ -4687,6 +4690,7 @@ export class Atmosphere {
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
       pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
+      pal.side95 = kind.side95 ?? 0;   // (round 61 repair 95: the bath hall's left floor in its warm lamps, FLOOR_FRAG)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];
