@@ -16087,6 +16087,11 @@ uniform float uRugGain, uRugGul;
    far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
 uniform float uBack92;
 #endif
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+/* (round 61 repair 95: how much of the hall's warm lamps the floor left of the
+   eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
+uniform float uSide95;
+#endif
 uniform float uNearFall;
 uniform vec4  uNearPool;
 uniform vec3  uNearPoolC;
@@ -19866,6 +19871,9 @@ void main(){
 #if MM_PAT == 1 && MM_R25W == 0
   float puddle = 0.0;
   vec3 pudR = vec3(0.0);
+  float tk95 = 0.0;      // (round 61 repair 95: 1 on the glazed tiles -- not the duckboard, the drain, the water)
+  float kB95 = 0.0;      // (round 61 repair 95: how much of the hall's lamps the left floor takes -- THE BATH HALL'S LEFT FLOOR)
+  float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -19920,12 +19928,44 @@ void main(){
       vec2 tf3 = abs(fract(tq3) - 0.5);
       /* (round 43 graft: the small tiles of a square one glaze, a hair off
          each other, 0.86-1.10 -> 0.97-1.03 -- the grout draws them) */
-      tile *= mix(1.0, (0.97 + 0.06*g3)*(0.92 + 0.14*smoothstep(0.50, 0.15, max(tf3.x, tf3.y))), lod3);
+      /* ROUND 61 REPAIR 95 (survey 30, judge 2: the near tiles "a flat grid
+         of untextured squares ... with no grout depth, wet sheen or wear").
+         Each tile GLAZED: its sheen a soft highlight in the tile's own
+         coordinates, set toward the key (uKeyF) as a domed glaze holds a
+         lamp, where round 43's sat square in every middle -- at the same
+         mean, so no tile is darker or lighter for it; its joint RECESSED, the
+         pen line now with a lit lip on the edge that faces the light (90-91's
+         lit/shadow pair); and the glaze rubbed dull at a corner here and
+         there. Gone to the tile's mean where it packs under a few pixels
+         (lod3). */
+      vec2 p3 = fract(tq3) - 0.5;
+      vec2 ld95 = normalize(uKeyF.xy - w + vec2(1e-4));
+      vec2 hq95 = (p3 - 0.22*ld95)*2.8;
+      float hl95 = max(1.0 - dot(hq95, hq95), 0.0);
+      tile *= mix(1.0, (0.97 + 0.06*g3)*(0.969 + 0.36*(hl95*hl95 - 0.134)), lod3);
       float gro3 = 1.0 - smoothstep(0.005, 0.005 + gpx*1.1, min(0.5 - tf3.x, 0.5 - tf3.y)*0.26);
       tile = mix(tile, vec3(0.008, 0.010, 0.013), gro3*0.85*lod3);   // (round 47 graft: inked darker)
       gro = max(gro, gro3*lod3*0.8);
+      {
+        vec2 e95 = (0.5 - tf3)*0.26;                          // metres in from the nearest edge, each way
+        float lw95 = max(gpx*1.6, 0.008);
+        vec2 cs95 = sign(p3);
+        vec2 lip2 = clamp((e95 - 0.005)/gpx, 0.0, 1.0)*clamp((0.005 + lw95 - e95)/gpx + 0.5, 0.0, 1.0)
+                  * clamp(cs95*ld95*1.6, 0.0, 1.0);
+        float lip95 = max(lip2.x, lip2.y);
+        /* the worn corner: at about one corner in six, its size its own,
+           the glaze rubbed to a dull, paler grey of itself */
+        float ch95 = fract(g3*7.13 + dot(cs95, vec2(0.37, 0.71)));     // (the tile's own hash, turned for each corner)
+        float cr95 = (0.030 + 0.030*fract(ch95*7.31))*step(0.82, ch95);
+        vec2 cv95 = cs95*0.5 - p3;                                   // (a chip is a cut across the corner)
+        float chip95 = clamp((cr95 - abs(cv95.x + cv95.y*cs95.x*cs95.y)*0.208)/gpx + 0.5, 0.0, 1.0)*(1.0 - gro3);
+        tile *= 1.0 + 0.90*lip95*lod3;
+        tile = mix(tile, vec3(mmLum(tile))*1.5 + vec3(0.020, 0.019, 0.017), chip95*lod3*0.55);
+      }
     }
     alb = tile*Lf*4.2;
+    tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
+    dk95 = 1.0 - chkB;
     /* standing water: a slow field thresholded with a one-pixel edge */
     float pf = mmNoise(w*0.34 + 7.1)*0.75 + 0.25*sin(w.x*1.7 + w.y*1.1 + 2.0)*0.5 + 0.125;
     puddle = mmCover(pf - 0.60)*smoothstep(1.0, 3.0, vDepth)*(1.0 - clamp(water + coping, 0.0, 1.0));
@@ -19949,6 +19989,7 @@ void main(){
       vec3 dcol = mix(vec3(0.010, 0.014, 0.018), teak, slat);
       dcol = mix(dcol, teak*0.45, bearer);
       alb = mix(alb, dcol*Lf*5.2, on);
+      tk95 *= 1.0 - on;
       puddle *= 1.0 - on;
       rugCov = max(rugCov, on*slat);
       /* the drain */
@@ -19963,6 +20004,7 @@ void main(){
       vec3 drn = mix(brass*0.55, vec3(0.008, 0.010, 0.012), slot);
       drn = mix(drn, brass*0.85, ring);
       alb = mix(alb, drn*Lf*5.0, disc);
+      tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
     alb *= 1.0 - 0.55*puddle;
@@ -20140,12 +20182,18 @@ void main(){
        tufts and blades read as a dark green lawn and not a black field) */
          + alb * vec3(0.30, 0.40, 0.58) * 0.55 * turf * uGain;
 #endif
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+  vec3 lb95 = vec3(0.0);   // (round 61 repair 95: the warm lamps at a longer fall-off -- THE BATH HALL'S LEFT FLOOR)
+#endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
     if (L.w <= 0.001) continue;
     vec2 d = w - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+    lb95 += uLightCol[i]*(clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0)*L.w/(1.0 + dist*dist/(L.z*L.z*1.5625)));
+#endif
     /* (graft: the passages' lantern pools have an EDGE -- "the violet and
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
@@ -20917,6 +20965,28 @@ void main(){
     footE *= 1.0 + uNearFootS*footX*footX;
     col += alb * uNearFootC * footE * (0.62 + 0.38*smear);
   }
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+  /* ---- ROUND 61 REPAIR 95: THE BATH HALL'S LEFT FLOOR LIT ----------------
+     Survey 30, both judges: left of the eye, from the frame's edge to the
+     side wall's foot, the floor "drops to pure black, so the stool, jug and
+     bucket float". The props there are lit by the hall's warm lamps -- the
+     key over the near left and the lamp on its post -- and the floor under
+     them took the key at the eighth cineFloor leaves it. That floor takes
+     them again: the warm lamps only (the tiles' own glaze in the dark, never
+     blue-black), each at its own position with its fall-off drawn a little
+     longer (an inverse square, no root), on the floor's own albedo so the
+     checker, the grout and the water run on through it. Left of the eye only -- coming in over two
+     metres beside the fight's floor, which is lit already -- and not on the
+     near tiles under the hand. uSide95 per room kind (pal.side95). */
+  if (uSide95 > 0.0) {
+    vec2 de95 = vWorld.xz - uCamera.xz;
+    float al95 = dot(de95, uNearFwd);
+    float ac95 = de95.x*(-uNearFwd.y) + de95.y*uNearFwd.x;
+    float k95 = clamp(-(ac95 + 0.6)/2.4, 0.0, 1.0)*clamp((al95 - 3.0)/1.6, 0.0, 1.0);
+    kB95 = k95;
+    col += alb*lb95*k95*uSide95*(0.62 + 0.38*smear);   // (lb95 taken in the lamp loop above)
+  }
+#endif
 #if MM_RUGK == 9
   /* ---- ROUND 44 GRAFT (EUCLASE's): THE NURSERY'S FLOOR LIT TO ITS WALL ---
      Judge 1: "a black floor strip between the back wall and the rug". The
@@ -20961,6 +21031,22 @@ void main(){
   if (uIsCeiling < 0.5 && uWinL.w > 0.0)
     col += max(alb, vec3(mmLum(alb))*0.55 + vec3(0.010, 0.012, 0.016)) * uWinC * uWinL.w * winLit(vWorld);
 #endif
+#endif
+#if MM_PAT == 1 && MM_R25W == 0
+  /* (round 61 repair 95: and the near tiles in their OWN glaze. Judge 2:
+     "pale milky green, mud brown and slate blue" -- the warm lamps took the
+     sea green to a milky olive and the near-black blue to mud. Each glazed
+     tile's lit colour pulled near half the way to its own glaze's hue at
+     the value it already has (the dark blue glaze, which the warm light
+     turned furthest, two-thirds), its chroma a quarter up: no tile lighter or
+     darker for it. The near floor, and the left floor the hall's lamps now
+     light (kB95), not the duckboard, the drain or the water) */
+  if (uIsCeiling < 0.5 && tk95 > 0.0) {
+    float kc95 = tk95*max(clamp((9.0 - vDepth)/3.5, 0.0, 1.0), kB95);
+    float Lc95 = mmLum(col);
+    vec3 gz95 = max(Lc95 + (alb/max(mmLum(alb), 1e-4) - 1.0)*Lc95*1.25, vec3(0.0))*1.06;   // (the 6%: a glaze's blue-green reads a shade darker than the lamp's olive at the same luminance -- measured, so the tile holds its value)
+    col = mix(col, gz95, (0.45 + 0.25*dk95)*kc95);
+  }
 #endif
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
@@ -29226,8 +29312,13 @@ float wgBtBody(vec2 q){
    roll's ends, falling a little wider toward a soft, gently scalloped hem,
    every corner rounded, and inside the quad with room for its pen line) */
 float wgBtDrapeTop(float xs){ return 0.90 + 0.10*smoothstep(0.50, 0.82, xs) - 0.035*cos(xs*3.4); }
+/* (round 61 repair 95: where the sheet's folds lie across it -- a few long
+   folds a hand and a half apart, unevenly spaced off a slow wave in its own
+   x, not noise. One fold a cycle; the hem hangs lower under each ridge and
+   rides up into each trough, so the hem is the folds' own edge) */
+float wgBtFoldU(float x, float seed){ return x*3.4 + 0.45*sin(x*1.9 + seed*1.3); }
 float wgBtDrapeHem(float x, float xs, float seed){
-  return 0.10 + 0.022*sin(x*7.0 + seed*2.0) + 0.010*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
+  return 0.10 - 0.020*cos(5.1233*wgBtFoldU(x, seed)) + 0.008*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
 }
 /* a rounded intersection: the corner where two edges meet turned on r */
 float wgBtRInt(float a, float b, float r){
@@ -30728,7 +30819,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float on = clamp(0.5 - tt/max(px, 1e-5), 0.0, 1.0);
       float u = clamp((m.x - x0)/(x1 - x0), 0.0, 1.0);
       float fold = 0.5 + 0.5*cos(u*6.2832*(i == 1 ? 2.0 : 1.5) + seed*1.7 + float(i));
-      vec3 lin = mix(vec3(0.84, 0.82, 0.76), vec3(0.74, 0.80, 0.84), step(0.5, mmHash11(seed + float(i)*3.1)))*E*1.75;
+      /* (round 61 repair 95: the second linen bleached, not blue -- at the
+         same value, (0.74, 0.80, 0.84) -> (0.80, 0.79, 0.73): "linen, not
+         grey-wash, not milky") */
+      vec3 lin = mix(vec3(0.84, 0.82, 0.76), vec3(0.80, 0.79, 0.73), step(0.5, mmHash11(seed + float(i)*3.1)))*E*1.75;
       vec3 tc = lin*(0.62 + 0.42*fold)*(1.0 - 0.45*smoothstep(yT - 0.02, yT + 0.03, m.y))
               *(0.86 + 0.20*kx*(u - 0.5));
       float hy = m.y - yH;
@@ -30749,8 +30843,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
         sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
         sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
-        gWgShade = mix(gWgShade, gWgShade*sh, on);
+        /* (round 61 repair 95: a towel hangs IN FRONT of the rails below its
+           own and of the towel behind it -- their pen lines and their round
+           no longer drawn through it, which read as a ruled box inside the
+           cloth once the horse came into the frame) */
+        gWgShade = mix(gWgShade, sh, on);
       }
+      ink *= 1.0 - on;
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
       ink = max(ink, mmInkP(abs(fract(u*(i == 1 ? 2.0 : 1.5) + 0.5 + seed*0.27) - 0.5) - 0.48, px*6.0, 0.8)
                     *on*smoothstep(yT, yH + 0.15, m.y)*0.30);
@@ -30952,29 +31051,37 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float xnD = clamp(q.x/0.98, -1.0, 1.0);
       col = mix(vec3(0.0), feetC*(0.55 + 0.55*smoothstep(0.0, 0.24, q.y)), step(feetD, 0.0));
       float fy = clamp((top - q.y)/max(top - hem, 0.1), 0.0, 1.0);
-      float fph = q.x*(9.0 + 5.0*fy) + 1.6*sin(q.y*5.0 + seed) + seed;
-      float fold = 0.5 + 0.5*cos(fph);
-      /* ROUND 47 (RUTILE), J2: "the sheet at left a grey blob". Cloth hangs
-         in FOLDS with hard shadowed troughs and lit ridges -- a second, finer
-         set of folds running into the first toward the hem, the troughs
-         dark as the hall, each ridge catching the window */
-      float fph2 = q.x*(23.0 + 9.0*fy) + 2.3*sin(q.y*7.0 + seed*1.7) + seed*2.1;
-      fold = mix(fold, fold*(0.55 + 0.45*(0.5 + 0.5*cos(fph2))), smoothstep(0.25, 0.85, fy));
-      fold = smoothstep(0.0, 1.0, fold);
-      vec3 lin = mix(vec3(0.66, 0.64, 0.58), vec3(0.56, 0.60, 0.64), step(0.5, mmHash11(seed*2.3)))*E*1.60;
-      vec3 sc = lin*(0.22 + 0.86*mix(0.80, fold, smoothstep(0.05, 0.45, fy)))
+      /* ROUND 61 REPAIR 95 (survey 30, both judges: the sheet "a flat grey
+         slab"). Cloth thrown over the roll: a few long folds hanging off it
+         (wgBtFoldU, fanning a little toward the hem), each a lit ridge and a
+         shadowed trough, the side of each turned to the key a shade lighter
+         -- drawn on the LIT colour (gWgShade), where the cloth's brightness
+         on the prop's knee had pressed round 47's folds flat. Unbleached
+         linen's own colour, warm, not a grey wash. Its top lit where it lies
+         over the roll, a crest of light where it turns down and the roll's
+         crease under it; the hem turned, a lit lip a finger over its edge. */
+      float uF = wgBtFoldU(q.x, seed)/(1.0 + 0.22*fy);
+      float cF = cos(6.2832*uF), sF = sin(6.2832*uF);
+      float fw = smoothstep(top - 0.08, top - 0.30, q.y);
+      float rdg = smoothstep(0.30, 1.0, cF), trh = smoothstep(-0.15, -1.0, cF);
+      vec3 lin = mix(vec3(0.74, 0.67, 0.54), vec3(0.70, 0.67, 0.60), step(0.5, mmHash11(seed*2.3)))*E*1.60;
+      vec3 sc = lin*(0.80 + 0.10*cF*fw)
               *(0.62 + 0.48*smoothstep(0.15, top, q.y))*(0.86 + 0.24*kq*xnD);
-      sc *= 1.0 - 0.30*smoothstep(0.035, 0.0, abs(q.y - (top - 0.16)))*step(abs(q.x), 0.85);
-      /* (round 43 touch-up: the hem turned, its fold catching the light a
-         finger over the edge -- a soft hem that reads, not a cut) */
-      sc *= 1.0 + 0.45*smoothstep(0.030, 0.0, abs(q.y - hem - 0.035));
       col = mix(col, sc, onSh);
+      {
+        float sh = 1.0 + fw*(0.48*rdg + 0.20*sF*kq - 0.40*trh);
+        sh *= 1.0 + 0.26*smoothstep(top - 0.14, top - 0.05, q.y) + 0.22*wgBump((q.y - top + 0.065)/0.035);
+        sh *= 1.0 - 0.26*wgBump((q.y - top + 0.17)/0.045)*step(abs(q.x), 0.85);
+        float hb = q.y - hem;
+        sh *= 1.0 + 0.36*wgBump((hb - 0.042)/0.016) - 0.20*clamp(1.0 - hb/0.030, 0.0, 1.0);
+        gWgShade = mix(gWgShade, gWgShade*sh, onSh);
+      }
       ink = max(ink, mmInkP(sheet, qpx, 1.3)*0.92);
-      ink = max(ink, mmInkP(abs(fract(fph/6.2832 + 0.5) - 0.5) - 0.47, qpx*(9.0 + 5.0*fy)/6.2832, 0.9)*onSh*smoothstep(0.15, 0.6, fy)*0.60);
-      ink = max(ink, mmInkP(abs(fract(fph2/6.2832 + 0.5) - 0.5) - 0.47, qpx*(23.0 + 9.0*fy)/6.2832, 0.8)*onSh*smoothstep(0.45, 0.85, fy)*0.40*mmLod(0.04, qpx));
-      emit += vec3(0.70, 0.80, 0.95)*onSh*smoothstep(0.80, 1.0, fold)*smoothstep(0.10, 0.50, fy)*0.06*(0.6 + 0.4*kq*xnD);
+      /* (each trough a soft pen line down the lower hang) */
+      ink = max(ink, mmInkP(abs(fract(uF) - 0.5), qpx*3.4/(1.0 + 0.22*fy), 0.9)*onSh*fw*smoothstep(0.20, 0.70, fy)*0.30);
+      emit += vec3(0.80, 0.78, 0.72)*onSh*rdg*fw*0.05*(0.6 + 0.4*kq*xnD);
       ink = max(ink, mmInkP(feetD, qpx, 1.1)*(1.0 - onSh)*0.9);
-      moon = onSh*smoothstep(top - 0.25, top, q.y)*0.8;
+      moon = onSh*smoothstep(top - 0.25, top, q.y)*0.6;
       return col;
     }
     float body = wgBtBody(q);

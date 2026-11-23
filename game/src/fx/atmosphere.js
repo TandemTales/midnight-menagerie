@@ -1761,7 +1761,10 @@ export const REGIONS = {
                { shape: 32, edge: 0.78, z: 1.7, tone: 0.97, scale: 1.06, free: true, keep: true, seed: 17.3 },
                { shape: 32, edge: 0.47, z: -3.4, tone: 0.95, keep: true, free: true, seed: 41.0, hM: 1.25, wM: 1.90 },
                { shape: 32, edge: 0.66, z: -2.9, tone: 0.95, keep: true, seed: 15.4, scale: 0.94 },
-               { shape: 32, edge: 0.15, z: 1.0, tone: 0.95, scale: 1.08, free: true, keep: true, seed: 16.3 },
+               /* (round 61 repair 95, survey 30: the sheeted bath "cut by the
+                  left frame edge" -- its right end at 0.18 of the frame, not
+                  0.15, so the whole sheet is in it) */
+               { shape: 32, edge: 0.18, z: 1.0, tone: 0.95, scale: 1.08, free: true, keep: true, seed: 16.3 },
                /* and on the near floor itself, in eye metres (across: + is
                   the frame's left from this lens): a third bath cropped by
                   the frame's left edge, and a second towel horse with its
@@ -1773,7 +1776,11 @@ export const REGIONS = {
                   claw foot are in the frame and it reads as a bath running
                   on out of it) */
                { shape: 32, ahead: 3.3, across: 3.05, tone: 0.97, scale: 1.20, keep: true, hand: true, seed: 11.0 },
-               { shape: 32, ahead: 3.8, across: -3.0, tone: 0.97, keep: true, hand: true, seed: 42.0, hM: 1.25, wM: 1.90 },
+               /* (round 61 repair 95, survey 30: the towel horse "a fragment
+                  the frame edge cuts" -- only its near stile was in it. In
+                  -3.0 -> -2.15, so both stiles, its towels, the pail and the
+                  stool are in the frame) */
+               { shape: 32, ahead: 3.8, across: -2.15, tone: 0.97, keep: true, hand: true, seed: 42.0, hM: 1.25, wM: 1.90 },
                /* (round 39 graft, J2: "a bench or tub in the near centre, not
                   a lone drain"; J3: the bench with stacked towels and a pail --
                   a bath dealt with seed 20-40 is the towel bench, wgTwSD) at
@@ -3368,7 +3375,10 @@ export const ROOM_KINDS = {
          great windows low and long, and lies on the wet tiles as the
          WINDOWS -- their round heads, mullions and glazing bars -- in three
          long streaks from the end wall to your feet: pal.win) */
-      { subject: 'baths', layout: 'colonnade', file: 32, fileX: 0.60, fileZ0: -4.6,
+      /* (round 61 repair 95, survey 30: the floor left of the eye, behind the
+         towel horse and the sheeted bath, black to the wall's foot -- side95
+         lays the hall's warm lamps on it, FLOOR_FRAG) */
+      { side95: 11.0, subject: 'baths', layout: 'colonnade', file: 32, fileX: 0.60, fileZ0: -4.6,
         /* (round 47, RUTILE -- J2: "the blue tile floor centre-left milky".
            The moon on the wet glaze a deeper, SATURATED moon blue, a little
            less of it, so the window lies on the tiles as cold light on a
@@ -4680,6 +4690,7 @@ export class Atmosphere {
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
       pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
+      pal.side95 = kind.side95 ?? 0;   // (round 61 repair 95: the bath hall's left floor in its warm lamps, FLOOR_FRAG)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];
