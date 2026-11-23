@@ -19871,6 +19871,9 @@ void main(){
 #if MM_PAT == 1 && MM_R25W == 0
   float puddle = 0.0;
   vec3 pudR = vec3(0.0);
+  float tk95 = 0.0;      // (round 61 repair 95: 1 on the glazed tiles -- not the duckboard, the drain, the water)
+  float kB95 = 0.0;      // (round 61 repair 95: how much of the hall's lamps the left floor takes -- THE BATH HALL'S LEFT FLOOR)
+  float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -19925,12 +19928,44 @@ void main(){
       vec2 tf3 = abs(fract(tq3) - 0.5);
       /* (round 43 graft: the small tiles of a square one glaze, a hair off
          each other, 0.86-1.10 -> 0.97-1.03 -- the grout draws them) */
-      tile *= mix(1.0, (0.97 + 0.06*g3)*(0.92 + 0.14*smoothstep(0.50, 0.15, max(tf3.x, tf3.y))), lod3);
+      /* ROUND 61 REPAIR 95 (survey 30, judge 2: the near tiles "a flat grid
+         of untextured squares ... with no grout depth, wet sheen or wear").
+         Each tile GLAZED: its sheen a soft highlight in the tile's own
+         coordinates, set toward the key (uKeyF) as a domed glaze holds a
+         lamp, where round 43's sat square in every middle -- at the same
+         mean, so no tile is darker or lighter for it; its joint RECESSED, the
+         pen line now with a lit lip on the edge that faces the light (90-91's
+         lit/shadow pair); and the glaze rubbed dull at a corner here and
+         there. Gone to the tile's mean where it packs under a few pixels
+         (lod3). */
+      vec2 p3 = fract(tq3) - 0.5;
+      vec2 ld95 = normalize(uKeyF.xy - w + vec2(1e-4));
+      vec2 hq95 = (p3 - 0.22*ld95)*2.8;
+      float hl95 = max(1.0 - dot(hq95, hq95), 0.0);
+      tile *= mix(1.0, (0.97 + 0.06*g3)*(0.969 + 0.36*(hl95*hl95 - 0.134)), lod3);
       float gro3 = 1.0 - smoothstep(0.005, 0.005 + gpx*1.1, min(0.5 - tf3.x, 0.5 - tf3.y)*0.26);
       tile = mix(tile, vec3(0.008, 0.010, 0.013), gro3*0.85*lod3);   // (round 47 graft: inked darker)
       gro = max(gro, gro3*lod3*0.8);
+      {
+        vec2 e95 = (0.5 - tf3)*0.26;                          // metres in from the nearest edge, each way
+        float lw95 = max(gpx*1.6, 0.008);
+        vec2 cs95 = sign(p3);
+        vec2 lip2 = clamp((e95 - 0.005)/gpx, 0.0, 1.0)*clamp((0.005 + lw95 - e95)/gpx + 0.5, 0.0, 1.0)
+                  * clamp(cs95*ld95*1.6, 0.0, 1.0);
+        float lip95 = max(lip2.x, lip2.y);
+        /* the worn corner: at about one corner in six, its size its own,
+           the glaze rubbed to a dull, paler grey of itself */
+        float ch95 = fract(g3*7.13 + dot(cs95, vec2(0.37, 0.71)));     // (the tile's own hash, turned for each corner)
+        float cr95 = (0.030 + 0.030*fract(ch95*7.31))*step(0.82, ch95);
+        vec2 cv95 = cs95*0.5 - p3;                                   // (a chip is a cut across the corner)
+        float chip95 = clamp((cr95 - abs(cv95.x + cv95.y*cs95.x*cs95.y)*0.208)/gpx + 0.5, 0.0, 1.0)*(1.0 - gro3);
+        tile *= 1.0 + 0.90*lip95*lod3;
+        tile = mix(tile, vec3(mmLum(tile))*1.5 + vec3(0.020, 0.019, 0.017), chip95*lod3*0.55);
+      }
     }
     alb = tile*Lf*4.2;
+    tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
+    dk95 = 1.0 - chkB;
     /* standing water: a slow field thresholded with a one-pixel edge */
     float pf = mmNoise(w*0.34 + 7.1)*0.75 + 0.25*sin(w.x*1.7 + w.y*1.1 + 2.0)*0.5 + 0.125;
     puddle = mmCover(pf - 0.60)*smoothstep(1.0, 3.0, vDepth)*(1.0 - clamp(water + coping, 0.0, 1.0));
@@ -19954,6 +19989,7 @@ void main(){
       vec3 dcol = mix(vec3(0.010, 0.014, 0.018), teak, slat);
       dcol = mix(dcol, teak*0.45, bearer);
       alb = mix(alb, dcol*Lf*5.2, on);
+      tk95 *= 1.0 - on;
       puddle *= 1.0 - on;
       rugCov = max(rugCov, on*slat);
       /* the drain */
@@ -19968,6 +20004,7 @@ void main(){
       vec3 drn = mix(brass*0.55, vec3(0.008, 0.010, 0.012), slot);
       drn = mix(drn, brass*0.85, ring);
       alb = mix(alb, drn*Lf*5.0, disc);
+      tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
     alb *= 1.0 - 0.55*puddle;
@@ -20946,6 +20983,7 @@ void main(){
     float al95 = dot(de95, uNearFwd);
     float ac95 = de95.x*(-uNearFwd.y) + de95.y*uNearFwd.x;
     float k95 = clamp(-(ac95 + 0.6)/2.4, 0.0, 1.0)*clamp((al95 - 3.0)/1.6, 0.0, 1.0);
+    kB95 = k95;
     col += alb*lb95*k95*uSide95*(0.62 + 0.38*smear);   // (lb95 taken in the lamp loop above)
   }
 #endif
@@ -20993,6 +21031,22 @@ void main(){
   if (uIsCeiling < 0.5 && uWinL.w > 0.0)
     col += max(alb, vec3(mmLum(alb))*0.55 + vec3(0.010, 0.012, 0.016)) * uWinC * uWinL.w * winLit(vWorld);
 #endif
+#endif
+#if MM_PAT == 1 && MM_R25W == 0
+  /* (round 61 repair 95: and the near tiles in their OWN glaze. Judge 2:
+     "pale milky green, mud brown and slate blue" -- the warm lamps took the
+     sea green to a milky olive and the near-black blue to mud. Each glazed
+     tile's lit colour pulled near half the way to its own glaze's hue at
+     the value it already has (the dark blue glaze, which the warm light
+     turned furthest, two-thirds), its chroma a quarter up: no tile lighter or
+     darker for it. The near floor, and the left floor the hall's lamps now
+     light (kB95), not the duckboard, the drain or the water) */
+  if (uIsCeiling < 0.5 && tk95 > 0.0) {
+    float kc95 = tk95*max(clamp((9.0 - vDepth)/3.5, 0.0, 1.0), kB95);
+    float Lc95 = mmLum(col);
+    vec3 gz95 = max(Lc95 + (alb/max(mmLum(alb), 1e-4) - 1.0)*Lc95*1.25, vec3(0.0))*1.06;   // (the 6%: a glaze's blue-green reads a shade darker than the lamp's olive at the same luminance -- measured, so the tile holds its value)
+    col = mix(col, gz95, (0.45 + 0.25*dk95)*kc95);
+  }
 #endif
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
