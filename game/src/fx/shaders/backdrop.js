@@ -29476,6 +29476,7 @@ float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
    paint takes that distance and part back rather than inlining the whole
    form a second time, as repair 96 did the topiary's) */
 float gYdD = 1e3, gYdPt = 0.0;
+vec4 gYdSk = vec4(1e3, 0.0, 0.5, 0.0);   // (repair 105: the nearest loose stalk -- its axis distance, upper side, value, along)
 float ydBalesSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   float f0, f1;
@@ -29534,7 +29535,10 @@ float ydBalesSD(vec2 m, float seed, out float part){
   float hc = fract(rg*57.3 + 0.5);
   float fall = clamp(1.0 - (eB + 0.015)/(0.025 + 0.075*hc), 0.0, 1.0);
   float hgt = (0.07*exp(-x*x/0.50) + rg + 0.005*sin(x*23.0))*fall;
-  float hb = 0.010*(1.0 - fall)*hc;
+  /* (repair 105: and past the bale's ends its foot no ruled edge -- a column
+     here and there lifts off the flags a few mm, so its lower edge is the
+     stalks' own ends; under the bale it stays down, on the bale's own foot) */
+  float hb = 0.010*(1.0 - fall)*hc + 0.009*step(0.42, fract(hc*7.31))*fract(hc*3.73)*step(0.0, eB);
   float hp = max(max(p.y - hgt, hb - p.y), 0.006 - (hgt - hb));
   /* past it, the straw spilled out onto the flags: two staggered runs of
      cells, a wisp of stalks to a cell and held inside it (never cut at its
@@ -29561,12 +29565,44 @@ float ydBalesSD(vec2 m, float seed, out float part){
              + (mmHash11(floor(al/0.007) + gi*7.1 + float(l)*3.3) - 0.5)*0.005 + (1.0 - keep);
     st = min(st, dd);
   }
-  float d = min(min(bale2, hp), st);
+  /* (round 61 repair 105 -- both repair 100 judges: the spill is "not yet a
+     true scatter", "a few single strands scattered on the floor". Past the
+     heap, single stalks lying on the flags, each at its own angle on the
+     floor and its own length, fewer the farther from the bale; two
+     staggered runs of cells, a stalk to a cell and held inside it. A stalk
+     a stalk's width is eaten by the prop's edge ramp and its pen (repair
+     100's came back ghosts), so each lies in a see-through carrier ~3 px
+     each side of it -- the field is the carrier's, the stalk itself is laid
+     on by the paint's alpha -- and only where nothing else of the bale is) */
+  vec4 skI = vec4(1e3, 0.0, 0.5, 0.0);
+  for (int l = 0; l < 2; l++){
+    const float cs = 0.075;
+    float gi = floor(p.x/cs + float(l)*0.5);
+    vec2 hh = mmHash22(vec2(gi*2.71 + float(l)*13.0 + 5.0, seed*0.61 + 1.7));
+    float cx = (gi + 0.5 + (hh.x - 0.5)*0.10 - float(l)*0.5)*cs;
+    float e = max(-0.66 - cx, cx - 0.377);
+    float keep = step(hh.y, 1.0 - smoothstep(0.03, 0.34, e))*step(0.022, e);
+    /* its lie on the floor: across it, or back into it (foreshortened) */
+    float an = fract(hh.x*7.31 + hh.y*3.7)*3.1416;
+    vec2 dir = normalize(vec2(cos(an) + 0.30*sin(an), 0.34*sin(an)));
+    float Ls = min(0.024 + 0.030*fract(hh.y*5.3), 0.0215/max(abs(dir.x), 0.30));
+    float cy = 0.007 + Ls*abs(dir.y) + 0.070*fract(hh.x*4.7 + hh.y*1.9)*(1.0 - 0.45*smoothstep(0.05, 0.25, e));
+    vec2 v = p - vec2(cx, cy);
+    float al = clamp(dot(v, dir), -Ls, Ls);
+    vec2 w = v - dir*al;
+    float dd = length(w) + (1.0 - keep)*1e3;
+    if (dd < skI.x) skI = vec4(dd, dot(w, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0), fract(hh.y*9.1 + hh.x), abs(al)/Ls);
+  }
+  float oth = min(min(bale2, hp), st);
+  float skC = skI.x - 0.011;
+  gYdSk = skI;
+  float d = min(oth, skC);
   part = b1 < b0 ? 10.0 + f1 : f0;
   if (ws < bale) part = 40.0;
   part = mix(part, 41.0, step(lw, min(bale, ws) - 1e-7));
   if (hp < bale2) part = 20.0;
   if (st < min(bale2, hp)) part = 25.0;
+  if (skC < oth && oth > 0.0) part = 26.0;
   /* the hay fork stuck in the top bale, its ash shaft leaning out */
   if (seed > 75.0) {
     float fk = wgSeg(p, vec2(0.26, 0.82), vec2(0.58, 1.62), 0.016);
@@ -29918,12 +29954,23 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       vec3 sta = hay*(0.70 + 0.30*stH)*(0.76 + 0.56*smoothstep(-0.002, 0.003, stU));
       c = mix(hay*0.34, mix(gap, sta, stk), hR)*crown;
     }
+    /* (round 61 repair 105: a loose stalk on the flags, a stalk's width,
+       its ends drawn to a point, lit along its upper side and a step down
+       under it, as the spill is lit -- the carrier round it see-through) */
+    if (part > 25.5 && part < 26.5) {
+      vec4 sk = gYdSk;
+      float rS = max(0.0040, 1.15*pxs)*(1.0 - 0.50*sk.w*sk.w);
+      float upS = sk.y/max(rS, 1e-5);
+      c = hay*(0.72 + 0.30*sk.z)*(0.74 + 0.62*smoothstep(-0.35, 0.35, upS))
+        *1.45*(1.0 + 0.75*step(kk*(p.x + 0.14), 0.0));
+      gWgAlpha = clamp(0.5 - (sk.x - rS)/pxs, 0.0, 1.0);
+    }
     /* the loose wisps: lit straw */
     if (part > 39.5) c = hay*1.45*(0.90 + 0.20*smoothstep(-0.5, 0.5, kk));
     /* the fork: an ash shaft, its grain, its ferrule */
     if (part > 29.5 && part < 39.5) c = vec3(0.52, 0.40, 0.26)*E*1.40*(0.70 + 0.40*smoothstep(-0.02, 0.02, kk))*(step(p.y, 0.92) > 0.5 ? 0.55 : 1.0);
     col = mix(col, c, onX);
-    ink = max(ink, mmInkP(d, px, 1.3)*(part > 39.5 ? 0.30 : (part > 24.5 && part < 29.5 ? 0.20 : 1.0)));
+    ink = max(ink, mmInkP(d, px, 1.3)*(part > 39.5 ? 0.30 : (part > 24.5 && part < 29.5 ? (part > 25.5 ? 0.0 : 0.20) : 1.0)));
     /* the edges between the faces, inked as the outline is (repair 100: each
        only along its own arris -- the front's top edge ran on across the end
        as a ruled line, the frame judge 1 saw) */
