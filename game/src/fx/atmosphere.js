@@ -1761,7 +1761,10 @@ export const REGIONS = {
                { shape: 32, edge: 0.78, z: 1.7, tone: 0.97, scale: 1.06, free: true, keep: true, seed: 17.3 },
                { shape: 32, edge: 0.47, z: -3.4, tone: 0.95, keep: true, free: true, seed: 41.0, hM: 1.25, wM: 1.90 },
                { shape: 32, edge: 0.66, z: -2.9, tone: 0.95, keep: true, seed: 15.4, scale: 0.94 },
-               { shape: 32, edge: 0.15, z: 1.0, tone: 0.95, scale: 1.08, free: true, keep: true, seed: 16.3 },
+               /* (round 61 repair 95, survey 30: the sheeted bath "cut by the
+                  left frame edge" -- its right end at 0.18 of the frame, not
+                  0.15, so the whole sheet is in it) */
+               { shape: 32, edge: 0.18, z: 1.0, tone: 0.95, scale: 1.08, free: true, keep: true, seed: 16.3 },
                /* and on the near floor itself, in eye metres (across: + is
                   the frame's left from this lens): a third bath cropped by
                   the frame's left edge, and a second towel horse with its
@@ -1773,7 +1776,11 @@ export const REGIONS = {
                   claw foot are in the frame and it reads as a bath running
                   on out of it) */
                { shape: 32, ahead: 3.3, across: 3.05, tone: 0.97, scale: 1.20, keep: true, hand: true, seed: 11.0 },
-               { shape: 32, ahead: 3.8, across: -3.0, tone: 0.97, keep: true, hand: true, seed: 42.0, hM: 1.25, wM: 1.90 },
+               /* (round 61 repair 95, survey 30: the towel horse "a fragment
+                  the frame edge cuts" -- only its near stile was in it. In
+                  -3.0 -> -2.15, so both stiles, its towels, the pail and the
+                  stool are in the frame) */
+               { shape: 32, ahead: 3.8, across: -2.15, tone: 0.97, keep: true, hand: true, seed: 42.0, hM: 1.25, wM: 1.90 },
                /* (round 39 graft, J2: "a bench or tub in the near centre, not
                   a lone drain"; J3: the bench with stacked towels and a pail --
                   a bath dealt with seed 20-40 is the towel bench, wgTwSD) at

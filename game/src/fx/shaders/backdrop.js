@@ -29226,8 +29226,13 @@ float wgBtBody(vec2 q){
    roll's ends, falling a little wider toward a soft, gently scalloped hem,
    every corner rounded, and inside the quad with room for its pen line) */
 float wgBtDrapeTop(float xs){ return 0.90 + 0.10*smoothstep(0.50, 0.82, xs) - 0.035*cos(xs*3.4); }
+/* (round 61 repair 95: where the sheet's folds lie across it -- a few long
+   folds a hand and a half apart, unevenly spaced off a slow wave in its own
+   x, not noise. One fold a cycle; the hem hangs lower under each ridge and
+   rides up into each trough, so the hem is the folds' own edge) */
+float wgBtFoldU(float x, float seed){ return x*3.4 + 0.45*sin(x*1.9 + seed*1.3); }
 float wgBtDrapeHem(float x, float xs, float seed){
-  return 0.10 + 0.022*sin(x*7.0 + seed*2.0) + 0.010*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
+  return 0.10 - 0.020*cos(5.1233*wgBtFoldU(x, seed)) + 0.008*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
 }
 /* a rounded intersection: the corner where two edges meet turned on r */
 float wgBtRInt(float a, float b, float r){
@@ -30728,7 +30733,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float on = clamp(0.5 - tt/max(px, 1e-5), 0.0, 1.0);
       float u = clamp((m.x - x0)/(x1 - x0), 0.0, 1.0);
       float fold = 0.5 + 0.5*cos(u*6.2832*(i == 1 ? 2.0 : 1.5) + seed*1.7 + float(i));
-      vec3 lin = mix(vec3(0.84, 0.82, 0.76), vec3(0.74, 0.80, 0.84), step(0.5, mmHash11(seed + float(i)*3.1)))*E*1.75;
+      /* (round 61 repair 95: the second linen bleached, not blue -- at the
+         same value, (0.74, 0.80, 0.84) -> (0.80, 0.79, 0.73): "linen, not
+         grey-wash, not milky") */
+      vec3 lin = mix(vec3(0.84, 0.82, 0.76), vec3(0.80, 0.79, 0.73), step(0.5, mmHash11(seed + float(i)*3.1)))*E*1.75;
       vec3 tc = lin*(0.62 + 0.42*fold)*(1.0 - 0.45*smoothstep(yT - 0.02, yT + 0.03, m.y))
               *(0.86 + 0.20*kx*(u - 0.5));
       float hy = m.y - yH;
@@ -30749,8 +30757,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
         sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
         sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
-        gWgShade = mix(gWgShade, gWgShade*sh, on);
+        /* (round 61 repair 95: a towel hangs IN FRONT of the rails below its
+           own and of the towel behind it -- their pen lines and their round
+           no longer drawn through it, which read as a ruled box inside the
+           cloth once the horse came into the frame) */
+        gWgShade = mix(gWgShade, sh, on);
       }
+      ink *= 1.0 - on;
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
       ink = max(ink, mmInkP(abs(fract(u*(i == 1 ? 2.0 : 1.5) + 0.5 + seed*0.27) - 0.5) - 0.48, px*6.0, 0.8)
                     *on*smoothstep(yT, yH + 0.15, m.y)*0.30);
@@ -30952,29 +30965,37 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float xnD = clamp(q.x/0.98, -1.0, 1.0);
       col = mix(vec3(0.0), feetC*(0.55 + 0.55*smoothstep(0.0, 0.24, q.y)), step(feetD, 0.0));
       float fy = clamp((top - q.y)/max(top - hem, 0.1), 0.0, 1.0);
-      float fph = q.x*(9.0 + 5.0*fy) + 1.6*sin(q.y*5.0 + seed) + seed;
-      float fold = 0.5 + 0.5*cos(fph);
-      /* ROUND 47 (RUTILE), J2: "the sheet at left a grey blob". Cloth hangs
-         in FOLDS with hard shadowed troughs and lit ridges -- a second, finer
-         set of folds running into the first toward the hem, the troughs
-         dark as the hall, each ridge catching the window */
-      float fph2 = q.x*(23.0 + 9.0*fy) + 2.3*sin(q.y*7.0 + seed*1.7) + seed*2.1;
-      fold = mix(fold, fold*(0.55 + 0.45*(0.5 + 0.5*cos(fph2))), smoothstep(0.25, 0.85, fy));
-      fold = smoothstep(0.0, 1.0, fold);
-      vec3 lin = mix(vec3(0.66, 0.64, 0.58), vec3(0.56, 0.60, 0.64), step(0.5, mmHash11(seed*2.3)))*E*1.60;
-      vec3 sc = lin*(0.22 + 0.86*mix(0.80, fold, smoothstep(0.05, 0.45, fy)))
+      /* ROUND 61 REPAIR 95 (survey 30, both judges: the sheet "a flat grey
+         slab"). Cloth thrown over the roll: a few long folds hanging off it
+         (wgBtFoldU, fanning a little toward the hem), each a lit ridge and a
+         shadowed trough, the side of each turned to the key a shade lighter
+         -- drawn on the LIT colour (gWgShade), where the cloth's brightness
+         on the prop's knee had pressed round 47's folds flat. Unbleached
+         linen's own colour, warm, not a grey wash. Its top lit where it lies
+         over the roll, a crest of light where it turns down and the roll's
+         crease under it; the hem turned, a lit lip a finger over its edge. */
+      float uF = wgBtFoldU(q.x, seed)/(1.0 + 0.22*fy);
+      float cF = cos(6.2832*uF), sF = sin(6.2832*uF);
+      float fw = smoothstep(top - 0.08, top - 0.30, q.y);
+      float rdg = smoothstep(0.30, 1.0, cF), trh = smoothstep(-0.15, -1.0, cF);
+      vec3 lin = mix(vec3(0.74, 0.67, 0.54), vec3(0.70, 0.67, 0.60), step(0.5, mmHash11(seed*2.3)))*E*1.60;
+      vec3 sc = lin*(0.80 + 0.10*cF*fw)
               *(0.62 + 0.48*smoothstep(0.15, top, q.y))*(0.86 + 0.24*kq*xnD);
-      sc *= 1.0 - 0.30*smoothstep(0.035, 0.0, abs(q.y - (top - 0.16)))*step(abs(q.x), 0.85);
-      /* (round 43 touch-up: the hem turned, its fold catching the light a
-         finger over the edge -- a soft hem that reads, not a cut) */
-      sc *= 1.0 + 0.45*smoothstep(0.030, 0.0, abs(q.y - hem - 0.035));
       col = mix(col, sc, onSh);
+      {
+        float sh = 1.0 + fw*(0.48*rdg + 0.20*sF*kq - 0.40*trh);
+        sh *= 1.0 + 0.26*smoothstep(top - 0.14, top - 0.05, q.y) + 0.22*wgBump((q.y - top + 0.065)/0.035);
+        sh *= 1.0 - 0.26*wgBump((q.y - top + 0.17)/0.045)*step(abs(q.x), 0.85);
+        float hb = q.y - hem;
+        sh *= 1.0 + 0.36*wgBump((hb - 0.042)/0.016) - 0.20*clamp(1.0 - hb/0.030, 0.0, 1.0);
+        gWgShade = mix(gWgShade, gWgShade*sh, onSh);
+      }
       ink = max(ink, mmInkP(sheet, qpx, 1.3)*0.92);
-      ink = max(ink, mmInkP(abs(fract(fph/6.2832 + 0.5) - 0.5) - 0.47, qpx*(9.0 + 5.0*fy)/6.2832, 0.9)*onSh*smoothstep(0.15, 0.6, fy)*0.60);
-      ink = max(ink, mmInkP(abs(fract(fph2/6.2832 + 0.5) - 0.5) - 0.47, qpx*(23.0 + 9.0*fy)/6.2832, 0.8)*onSh*smoothstep(0.45, 0.85, fy)*0.40*mmLod(0.04, qpx));
-      emit += vec3(0.70, 0.80, 0.95)*onSh*smoothstep(0.80, 1.0, fold)*smoothstep(0.10, 0.50, fy)*0.06*(0.6 + 0.4*kq*xnD);
+      /* (each trough a soft pen line down the lower hang) */
+      ink = max(ink, mmInkP(abs(fract(uF) - 0.5), qpx*3.4/(1.0 + 0.22*fy), 0.9)*onSh*fw*smoothstep(0.20, 0.70, fy)*0.30);
+      emit += vec3(0.80, 0.78, 0.72)*onSh*rdg*fw*0.05*(0.6 + 0.4*kq*xnD);
       ink = max(ink, mmInkP(feetD, qpx, 1.1)*(1.0 - onSh)*0.9);
-      moon = onSh*smoothstep(top - 0.25, top, q.y)*0.8;
+      moon = onSh*smoothstep(top - 0.25, top, q.y)*0.6;
       return col;
     }
     float body = wgBtBody(q);
