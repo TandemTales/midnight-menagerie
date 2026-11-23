@@ -40121,6 +40121,32 @@ void main(){
        (by their size on screen) and a quarter of it on the near, so a far
        one stays the darker. */
     c96 += dg96*(0.25 + 0.35*smoothstep(0.004, 0.014, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
+    /* ROUND 61 REPAIR 104: THE NEAR SPIRAL AS ONE VOLUME. Both of repair 99's
+       judges: a clearer lit side and shadow side across the near spiral's
+       whole shape, so it reads as one volume as well as a heap of pads
+       (judge 2: per tier, with a shaded groove where it turns). On the near
+       spirals (by their size on screen; the far cones are cones, as they
+       were):
+       - the whole form's face toward the key LIFTED, across the volume from
+         a terminator a quarter in from its turned-away edge (which stays as
+         it was) to its lit flank: the light already on it, and the leaf's
+         green in the sky's light on each tuft's lit top -- every tier lit on
+         its key side, and none of it in the groove;
+       - the GROOVE where the spiral turns in under the tier above, a drawn
+         form shadow: the helix's own line across the front, from a notch of
+         the outline on one side to the notch half a turn lower on the other
+         (topSD's notches), darkest in the turn and running up into the
+         underside of the tier over it, deepest in the pockets between
+         tufts, held in green. */
+    float nr104 = spi96*smoothstep(0.010, 0.006, px96)*lf96;
+    float hx104 = fract((m96.y - 0.14)/0.36 + asin(sx96)*0.15915 + 0.25);
+    float gc104 = smoothstep(0.26, 0.0, hx104);
+    float gv104 = max(gc104*gc104, smoothstep(0.94, 1.0, hx104))*nr104;
+    float ky104 = smoothstep(-0.55, 0.55, sx96*lx96)*nr104*(1.0 - gv104);
+    c96 *= 1.0 + 0.55*ky104;
+    c96 += dg96*0.25*ky104*mix(1.0, tuft96, tw96);
+    gv104 *= 0.70 + 0.30*(1.0 - tin96);
+    c96 *= mix(vec3(1.0), vec3(0.46, 0.58, 0.49), gv104);
     /* (round 61 repair 99: and the clumps of the outline on the lit side
        catch the light -- each one's lit top, a few pixels in from the pen
        line, so it is the clump that is lit, not a line round the form) */
