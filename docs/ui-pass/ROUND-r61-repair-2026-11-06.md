@@ -1488,3 +1488,6 @@ Brief: `C:/UILOOP/s22/BRIEF-94.md`. Both of 93's judges (and 92's judge 1): the 
 Link (8 alternated rounds, net of study control 1.015): catacomb +2.4%, chapel +2.5%, ossuary +4.8%, conservatory +1.8%, palm +3.3%, vinery +2.5%. Tests: link-queue 104/0, room-mood 340/0, crypt 41/0, ballroom 46/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Control 0 px.
 
 Paired, two blind judges: catacomb, chapel, conservatory, palm, vinery new with both (conservatory by 2 with judge 1). The old chapel's altar ends read as "a near-black slot ... exactly the black sliver failure"; the new courses as "laid stone: joints through the lit lip, a lit face under it so the course has thickness". Named by BOTH next: the chips and moss are 1-2 px and read as dots or dirt at 1x -- size them 3 px or more (enlarge, do not remove); more value spread on the course (brighter lip, mid face, darker joint) so blocks read at 1x. Judge 1 alone: the palm columns shift yellow-green -> teal over the course. Judge 2 alone: the conservatory's small ticks under the lip read as noise.
+
+
+Battery on `03b286d6` (after survey 30; repairs 89-93): 120 gates; 1 standing red (`sprites/check.py`, the HALO false positives); `coop/lobby.py` failed once (38/39) and passed 39/39 alone on the same build -- a load flake. run 54/54 green.
