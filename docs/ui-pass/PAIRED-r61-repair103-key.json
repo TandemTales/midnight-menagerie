@@ -1,0 +1,11 @@
+{
+ "SURVEY-room-bathhouse-bathhouse": {
+  "new_is_A": true
+ },
+ "SURVEY-room-bathhouse-steam": {
+  "new_is_A": false
+ },
+ "SURVEY-room-bathhouse-pool": {
+  "new_is_A": false
+ }
+}
