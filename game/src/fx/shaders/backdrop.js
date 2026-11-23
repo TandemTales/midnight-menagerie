@@ -21444,19 +21444,6 @@ void main(){
       float he98 = max(uCamera.y, 0.3);
       float a98 = max(length(p98), 0.3);   // how far out on the floor, from the eye's foot
       float sE98 = he98/a98;               // the slope the eye's ray climbs again off this tile
-      /* (round 61 repair 103, repair 98's judges, both: each streak kept its
-         width and strength to the frame's foot, so its lowest stretch read as
-         "a band or painted stripe laid on the floor". A wet floor gives back
-         most at a grazing look and less as the eye looks down on it more
-         steeply (sE98): from about half way down the near floor each streak
-         falls off (fr103), breaks into glints -- each tile kept or skipped by
-         its own hash, more skipped the nearer the eye (kp103) -- and spreads a
-         little as it comes nearer (wd103), never a parallel-sided column. Its
-         far stretch and peak, and every joint, as they were) */
-      float fr103 = 1.0 - 0.70*smoothstep(0.40, 0.80, sE98);
-      float kp103 = clamp((fract(gv98*7.31 + 0.27) - 0.78*smoothstep(0.40, 0.86, sE98))*6.0 + 1.0, 0.0, 1.0);
-      float wd103 = 1.0 + 0.6*smoothstep(0.28, 0.86, sE98);
-      float iw103 = 1.0/(wd103*wd103);
       vec3 s98 = vec3(0.0);
       for (int i = 0; i < 2; i++) {
         vec4 S = uSrc98[i];
@@ -21464,7 +21451,7 @@ void main(){
         float ac = (p98.x*S.y - p98.y*S.x)/max(al, 0.3);   // across the lamp's line, as the eye sees it
         float sv = sE98 - S.w/max(S.z - al, 0.3);           // the mirror angle missed, up (toward the eye) or down
         float lg = sv > 0.0 ? sv*0.9 : sv*sv*600.0;          // (long toward the eye, short past the mirror)
-        s98 += uSrcC98[i]*(exp(-ac*ac*1600.0*iw103 - lg)*step(0.0, al));
+        s98 += uSrcC98[i]*(exp(-ac*ac*1600.0 - lg)*step(0.0, al));
       }
       /* the windows: a wall of them (uWinM.w 0), as the moon comes through */
       if (uWinL.w > 0.0 && uWinM.w < 0.5) {
@@ -21482,9 +21469,9 @@ void main(){
            pool's whole glazed screen is no lamp: its middle bay, under the
            clock) */
         float qw98 = wx98/min(uWinB.z, 1.45);
-        s98 += uWinC*(uWinL.w*0.23*exp(-qw98*qw98*5.0*iw103 - lgW)*step(0.0, tw98));
+        s98 += uWinC*(uWinL.w*0.23*exp(-qw98*qw98*5.0 - lgW)*step(0.0, tw98));
       }
-      col += s98*nr98*(0.140*fr103*kp103);
+      col += s98*nr98*0.140;
     }
   }
 #endif
