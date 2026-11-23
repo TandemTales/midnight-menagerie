@@ -16763,7 +16763,7 @@ void main(){
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   float r80Hue = 0.0, r80Damp = 0.0;   // (round 61 repair 80: each flag warm or cool, and the damp in a few joints)
 #endif
-#if MM_FLAGK == 4
+#if MM_FLAGK == 4 || MM_RUGK == 6
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
 #endif
 #if MM_FLAGK == 1
@@ -17627,6 +17627,10 @@ void main(){
     float dx = min(g.x, 1.0-g.x)*cell.x;
     float dy = min(g.y, 1.0-g.y)*cell.y;
     float joint = 1.0 - smoothstep(0.018, max(0.055, jw*1.2), min(dx, dy));
+    /* (round 61 repair 97, the link budget: the kennel range's near floor is
+       calm 0.5 -- never over it -- so its program, MM_RUGK 6, never takes
+       the calm flags and does not compile them) */
+#if MM_RUGK != 6
     if (uNearCalm > 0.5) {
       /* ROUND 31 GRAFT (SAFFLOWER's uFlagCalm, on HEMATITE's nearFloor.calm --
          the Kitchens; all three judges: "calm the heavy mottled grain on the
@@ -17687,13 +17691,57 @@ void main(){
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
 #endif
     } else {
+#endif
+#if MM_RUGK == 6
+    float fb97 = mmFbm3(w*2.6 + slab)*0.22;
+    pat = (0.44 + 0.62*slab) - joint*0.95 + fb97;
+    /* ROUND 61 REPAIR 97 (survey 30, both judges: the kennels' near floor
+       "a dark brown smear"; "murky dark orange with no plank or flag
+       definition"). Near the lens, where a flag is two hundred pixels
+       across, each flag is DRAWN from its own measure, no new noise: its
+       joint a crisp pen line where it was a soft dark blur five
+       centimetres wide; the far arris catching the lanterns as a hairline
+       and the near one a shade (repairs 90-91's lit/shadow pair); its edge
+       worn to a soft lit chamfer on the near side of the joint beyond it;
+       and two broad mottles in it, one paler and one darker, the stone's
+       own beds (repair 80's). Past the near floor, as it was. The kennel
+       range's floor program only. */
+    {
+      float nr97 = 1.0 - smoothstep(0.007, 0.014, mp);
+      if (nr97 > 0.0) {
+        float jA = max(mp*1.15, 0.004);
+        float jl = 1.0 - smoothstep(0.011, 0.011 + jA, min(dx, dy));
+        float arF = (1.0 - smoothstep(0.0, jA*1.6, abs(dy - 0.024)))*step(0.5, g.y)*step(0.024, dx);
+        float arN = (1.0 - smoothstep(0.0, jA*2.0, abs(dy - 0.030)))*step(g.y, 0.5)*step(0.030, dx);
+        /* (and the head joints the same pair, lit on one side, shaded on the other) */
+        float arR = (1.0 - smoothstep(0.0, jA*1.6, abs(dx - 0.024)))*step(0.5, g.x)*step(0.024, dy);
+        float arL = (1.0 - smoothstep(0.0, jA*2.0, abs(dx - 0.030)))*step(g.x, 0.5)*step(0.030, dy);
+        vec2 lp = g*cell;
+        float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+        vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
+        vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
+        float mot = 0.16*exp(-dot(e1, e1)) - 0.15*exp(-dot(e2, e2));
+        float chF = (1.0 - smoothstep(0.016, 0.070, dy))*step(0.5, g.y)*smoothstep(0.012, 0.040, dx);
+        float p97 = (0.40 + 0.62*slab) - jl*0.92 + mot + 0.10*chF*(1.0 - jl) + fb97*0.85;
+        pat = mix(pat, p97, nr97);
+        /* (the pair on the LIT colour, below, as the pumpkin court's: in the
+           albedo the lanterns' fall pressed it back to nothing) */
+        r44Jl = jl*nr97;
+        r44Ar = min(arF + 0.75*arR, 1.0)*(1.0 - jl)*nr97;
+        r44An = min(arN + 0.75*arL, 1.0)*(1.0 - jl)*nr97;
+      }
+    }
+#else
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
+#endif
     cellv = slab;
 #if MM_FLAGK == 2 || MM_FLAGK == 3
     gGrvLift = 0.62*(0.5 - slab) + joint*0.95;   // (repair 79)
     gGrvCv = 0.5;
 #endif
+#if MM_RUGK != 6
     }
+#endif
 #if MM_FLAGK == 1
     /* ROUND 39 (RHODONITE): THE KITCHEN'S FLAGS, SMALL AND WORN. Both
        survey-6 judges: "the floor's huge flagstones are smooth flat
@@ -18806,6 +18854,9 @@ void main(){
       /* (the ink's line round a drift's foot -- its contact with the flags;
          round 41 graft: a pen line, crisp, a pixel and more) */
       alb *= 1.0 - 0.65*footInk*(1.0 - 0.5*stk);
+      /* (repair 97: the flags' joint and its pair lie under the straw) */
+      float uS97 = 1.0 - clamp(body + rim*0.6, 0.0, 1.0);
+      r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
     } else if (sRes > 0.001) {
       /* REPAIR r41 (survey 8's paired test, both judges: survey 7's "straw
          scattered over the flagstones" beat "an empty brown field"): the
@@ -18815,7 +18866,11 @@ void main(){
          each heap), thinner across the open flags but never swept bare */
       float drift = 0.04 + 0.12*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
                   + 0.90*smoothstep(0.36, 0.50, mE);
-      float strw = 0.0, strT = 0.0;
+      float strw = 0.0, strT = 0.0, strU = 0.0;
+      /* (round 61 repair 97: each stalk lit along its far side, a shade
+         along its near one -- the lit/shadow pair -- and a stalk's width
+         where it lies under the lens, not a hairline) */
+      float sW97 = mix(0.0035, 0.0050, smoothstep(0.012, 0.005, mp));
       for (int k = 0; k < 2; k++){
         vec2 cs = w/0.20 + float(k)*0.5;
         vec2 ci = floor(cs);
@@ -18827,12 +18882,15 @@ void main(){
         vec2 v = w - c0;
         float L = 0.05 + 0.05*hh.y;
         float t = clamp(dot(v, dir), -L, L);
-        float d = length(v - dir*t);
-        float on = (1.0 - smoothstep(0.0035, 0.0035 + mp*1.1, d))*sRes;
-        if (on > strw) { strw = on; strT = hh.y; }
+        vec2 dv = v - dir*t;
+        float d = length(dv);
+        float on = (1.0 - smoothstep(sW97, sW97 + mp*1.1, d))*sRes;
+        if (on > strw) { strw = on; strT = hh.y; strU = dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0); }
       }
       /* (the stroke old gold, not a lemon line) */
-      alb = mix(alb, vec3(mmLum(uMid))*vec3(2.5, 1.85, 0.85)*(1.0 + 0.6*strT)*uStraw, strw*0.70);
+      float sLit = smoothstep(-0.4*sW97, 0.4*sW97, strU);
+      alb = mix(alb, vec3(mmLum(uMid))*vec3(2.5, 1.85, 0.85)*(1.0 + 0.6*strT)*uStraw*(0.66 + 0.62*sLit), strw*0.70);
+      r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
 #else
@@ -20128,7 +20186,13 @@ void main(){
   float smear = 0.55;
   /* (round 31 graft: and on a calm floor the wet smear's cloud at two-fifths
      -- it was the rest of the "milky mottle" on the Kitchens' lit flags) */
+#if MM_RUGK == 6
+  /* (round 61 repair 97, the link budget: calm 0.5 here, never over it --
+     the one arm, one fbm) */
+  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mmFbm3(w*1.4);
+#else
   if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
+#endif
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
   /* WOOL DOES NOT MIRROR A LAMP. The wet sheen and the specular lobe belong to
      the boards; on the hall runner they would put a lamp's reflection in a
@@ -21152,6 +21216,11 @@ void main(){
     float nearJ = (1.0 - smoothstep(5.0, 13.0, vDepth))*dryPk;
     col *= (1.0 - 0.62*r44Jl*nearJ) * (1.0 + 0.55*r44Ar*nearJ) * (1.0 - 0.28*r44An*nearJ);
   }
+#endif
+#if MM_RUGK == 6
+  /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
+     pair on the lit colour -- see the flagstone, above) */
+  if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An);
 #endif
 #if MM_R25W == 4 && MM_PAT == 11
   /* ROUND 44 (PYRITE): THE CHURCHYARD'S LAWN BROKEN UP. Both survey-8
