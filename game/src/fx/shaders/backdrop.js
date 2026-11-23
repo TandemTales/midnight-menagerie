@@ -11928,6 +11928,18 @@ float cryptWallH(vec2 q, float qpx, out float occ){
          so the plinth stops at the niche's sides -- its inked edge, as it
          stops at the catacomb's doorway -- and the altar is as it was.) */
       gFoot93 = max(inN, onAl);
+      /* ROUND 61 REPAIR 94 (both judges of 93: "the altar's dark ends are a
+         near-black vertical sliver ... model the ends as lit stone or wood
+         instead of a void"). Between the frontal and the niche's jamb the
+         altar's two ENDS turn away from us: its own stone, in its own shade
+         -- under the frontal's value (the light comes from the candles over
+         it, in front), the mensa's overhang shading its head and the lit
+         floor throwing a little back on its foot -- so lit top > front >
+         side, and the frontal's inked edge is the corner between them. */
+      float onSd94 = clamp((AW + 0.084 - ax)/px + 0.5, 0.0, 1.0)*step(AW, ax)*step(q.y, AH)*(1.0 - onAl);
+      vec3 sdC94 = stone*(1.15 - 0.45*clamp(q.y/AH, 0.0, 1.0));   // (the stone's own blocks and damp)
+      col = mix(col, sdC94, onSd94);
+      occ = max(occ, onSd94);
 #endif
       /* six tall candlesticks on the mensa and the altar cross */
       float SY = AH + 0.09;
@@ -15854,8 +15866,81 @@ void main(){
     colU92 *= vec3(0.24, 0.22, 0.18)*0.6;
 #endif
 #endif
+#if MM_ROOMS == 20 || MM_R25W == 3
+    /* ROUND 61 REPAIR 94 (both judges of 93, and judge 1 of 92: "one smooth
+       tan bar ... no joints, wear or moss"; "barely visible at 1x"). The
+       course is BUILT. Its blocks: in the crypt the wall's own first course
+       (cryptWallH's row 0 -- the same joints at the same 0.78-1.02 m module),
+       in the glasshouse the dwarf wall's half-metre stones. Each joint a dark
+       mortar line with a lit lip on the block whose arris faces the room's
+       middle, where its lights are; one block in two (crypt) or three
+       (glasshouse) has a chip bitten out of the lit top arris, the break's raw
+       stone paler under the bite. In the glasshouse the face under the coping
+       is its own stone a step under the top (the lamps at that height, a
+       little more toward the foot, where the lit floor throws it back) -- it
+       was the black glass -- and the floor's own joint moss grows in half its
+       joints from the damp foot up. All from the course's own metres, no
+       noise; clamp arithmetic (the link budget). */
+#if MM_ROOMS == 20
+    float hs94 = mmHash11(uSeed);
+    float bl94 = 0.78 + 0.24*hs94;
+    float xo94 = q.x - uSize.x*0.5 + hs94*bl94;
+    const float CK94 = 0.50, CS94 = 1.40, CR94 = 0.90, MJ94 = 0.42;
+#else
+    const float bl94 = 0.50;
+    float xo94 = q.x - uSize.x*0.5;
+    const float CK94 = 0.67, CS94 = 1.30, CR94 = 0.50, MJ94 = 0.48;
+#endif
+    float bc94 = floor(xo94/bl94);
+    float xl94 = xo94 - bc94*bl94;                         // metres in from the block's left joint
+    float jx94 = min(xl94, bl94 - xl94)/dq.x;              // ...to its nearest joint, in pixels
+    float lS94 = step(0.0, (xl94 - 0.5*bl94)*(uSize.x*0.5 - q.x));   // the lit side: the block facing the middle
+    float mort94 = clamp(1.6 - 1.67*jx94, 0.0, 1.0);
+    float lip94 = clamp(2.05 - jx94, 0.0, 1.0)*(1.0 - mort94)*lS94;
+    float hb94 = fract(bc94*0.618034 + uSeed*0.37);
+    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/(0.035*(1.0 + fract(hb94*13.7)));
+    float dd94 = step(CK94, hb94)*dq.y*(CS94 + CR94*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
+    float on94 = step(0.6*dq.y, dd94);
+    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*on94;
+    float cv94 = clamp(edge92 + face92, 0.0, 1.0);    // the course's own pixels (not what stands before it)
+    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*on94*cv94;
+    edge92 *= 1.0 - bite94;
+#if MM_R25W == 3
+    float ft94 = clamp(1.0 - q.y/SK92, 0.0, 1.0);
+    col = mix(col, max(col, colU92*(0.22 + 0.09*ft94)), face92);   // the dwarf wall's face, its own stone
+#endif
+#endif
     col += colU92*0.22*face92*(0.55 + 0.45*clamp(1.0 - q.y/SK92, 0.0, 1.0));
     col = mix(col, max(col, colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))), edge92);
+#if MM_ROOMS == 20 || MM_R25W == 3
+#if MM_R25W == 3
+    col = mix(col, max(col, colU92*0.36), bite94*cv94);             // the bite: the coping's stone in its own shade, not the glass behind
+#endif
+    col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
+    col *= 1.0 + cv94*(lip94*mix(0.39, 0.14, edge92) - mort94*mix(MJ94, 0.30, edge92));   // the mortar joint, and the arris it cuts lit
+#if MM_R25W == 3
+    /* moss in half the joints, the floor's own joint green at the stone's
+       value, from the damp foot two-thirds up */
+    float mK94 = step(0.5, fract(floor(xo94/bl94 + 0.5)*0.618034 + 0.31))*clamp(1.8 - 1.43*jx94, 0.0, 1.0)
+               *face92*clamp(ft94*5.0 - 1.25, 0.0, 1.0);
+    col = mix(col, vec3(0.55, 0.95, 0.40)*1.10*mmLum(colU92)*0.30, mK94*0.70);
+#endif
+#endif
+#if MM_FOOT93 && MM_R25W == 3
+    /* ROUND 61 REPAIR 94 (both judges of 93: "a 1-2 px near-black sliver at
+       each side" of the iron columns where the coping stops, and "the newel
+       is so dark here that the notch reads as an unexplained black gap in the
+       line"). Where the coping runs behind a column's shaft or the stair's
+       newel, the iron takes the light the coping takes at that height, on its
+       own pale paint (the lamps' light there: the stone's colour taken off) --
+       so each reads as the thing hiding the line -- going back into its own
+       dark a hand above the coping; and the antialiased pixel at the shaft's
+       edge is the two of them, iron and stone, not a black seam. */
+    float g94 = clamp(gFoot93, 0.0, 1.0);
+    vec3 crs94 = colU92*mix(0.341 + 0.189*ft94, 1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0)), step(-lw92, e92))*step(q.y, SK92);
+    vec3 iron94 = colU92*vec3(0.625, 1.091, 1.222)*clamp(1.0 - (q.y - SK92)/0.35, 0.0, 1.0);
+    col = max(col, mix(crs94, iron94, g94)*step(0.002, g94));
+#endif
   }
 #endif
   // ---- painterly break-up + depth fog ---------------------------------------
