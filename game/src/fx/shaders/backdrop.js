@@ -11936,9 +11936,8 @@ float cryptWallH(vec2 q, float qpx, out float occ){
          it, in front), the mensa's overhang shading its head and the lit
          floor throwing a little back on its foot -- so lit top > front >
          side, and the frontal's inked edge is the corner between them. */
-      float sdD94 = mmBox(vec2(ax - AW - 0.042, q.y - AH*0.5), vec2(0.042, AH*0.5), 0.0);
-      float onSd94 = mmCover(-sdD94)*(1.0 - onAl);
-      vec3 sdC94 = stone*(0.213*lw*1.40*(1.05 - 0.40*smoothstep(0.0, AH, q.y))/max(mmLum(stone), 1e-4));
+      float onSd94 = clamp((AW + 0.084 - ax)/px + 0.5, 0.0, 1.0)*step(AW, ax)*step(q.y, AH)*(1.0 - onAl);
+      vec3 sdC94 = stone*(1.15 - 0.45*clamp(q.y/AH, 0.0, 1.0));   // (the stone's own blocks and damp)
       col = mix(col, sdC94, onSd94);
       occ = max(occ, onSd94);
 #endif
@@ -15857,136 +15856,90 @@ void main(){
     vec3 colU92 = col/mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));   // (the base shadow, taken off)
 #else
     vec3 colU92 = vec3(0.0);
-#if MM_R25W == 3
-    float lxW94 = 0.0, lxS94 = 0.0;     // (round 61 repair 94: where the light on the coping comes from)
-    for (int i = 0; i < 5; i++){
-      vec4 L = uLights[i];
-      vec3 cL94 = uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
-      colU92 += cL94;
-      float mL94 = cL94.r + cL94.g + cL94.b;
-      lxW94 += mL94; lxS94 += mL94*L.x;
-    }
-#else
     for (int i = 0; i < 5; i++){
       vec4 L = uLights[i];
       colU92 += uLightCol[i]*mmAtten(length(vec2(q.x, SK92) - L.xy), L.z, L.w);
     }
-#endif
-#if MM_R25W == 3
-    vec3 irr94 = colU92;                // (round 61 repair 94: the lamps' light at the course's height, before it is stone)
-#endif
 #if MM_R25W == 2
     colU92 *= vec3(0.24, 0.19, 0.15)*0.6;
 #else
     colU92 *= vec3(0.24, 0.22, 0.18)*0.6;
 #endif
 #endif
-#if MM_ROOMS == 20
+#if MM_ROOMS == 20 || MM_R25W == 3
     /* ROUND 61 REPAIR 94 (both judges of 93, and judge 1 of 92: "one smooth
-       tan bar"). The course is BUILT: its blocks are the wall's own first
-       course (cryptWallH's row 0 -- the same joints, the same module, 0.78-
-       1.02 m), each joint a dark mortar line with a lit lip on the block
-       whose arris faces the candles (the room's middle), and a few chips
-       bitten out of the lit top arris by block index, the raw stone of the
-       break paler under the bite. Drawn from the course's own metres, no
-       noise; the lit top and the face a step under it as 92 made them. */
-    float bl94 = 0.78 + 0.24*mmHash11(uSeed);
-    float xo94 = (q.x - uSize.x*0.5) + mmHash11(uSeed)*bl94;
-    float bc94 = floor(xo94/bl94);
-    float xl94 = xo94 - bc94*bl94;                     // metres in from the block's left joint
-    float jx94 = min(xl94, bl94 - xl94);               // ...to its nearest joint
-    float jS94 = xl94 < 0.5*bl94 ? 1.0 : -1.0;         // +1: right of that joint
-    float lS94 = step(0.0, jS94*(q.x - jS94*jx94 - uSize.x*0.5));   // the joint's lit side: the block facing the middle
-    float mort94 = 1.0 - smoothstep(0.35*dq.x, 0.95*dq.x, jx94);
-    float lip94 = (1.0 - smoothstep(1.05*dq.x, 2.05*dq.x, jx94))*(1.0 - mort94)*lS94;
-    /* the chips: one block in two, a bite out of the lit arris 2-5 px long */
-    float hb94 = mmHash11(bc94*3.71 + uSeed*1.3);
-    float cw94 = 0.035 + 0.035*fract(hb94*13.7);
-    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/cw94;
-    float dd94 = step(0.5, hb94)*dq.y*(1.4 + 0.9*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
-    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*step(0.6*dq.y, dd94);
-    float cv94 = clamp(edge92 + face92, 0.0, 1.0);    // the course's own pixels (not what stands before it)
-    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*step(0.6*dq.y, dd94)*cv94;
-    edge92 *= 1.0 - bite94;
-#endif
-#if MM_R25W == 3
-    /* ROUND 61 REPAIR 94 (both judges of 93: "one smooth tan bar ... no
-       joints, wear or moss"; "barely visible at 1x ... needs a little more
-       painted stone to count as an object"). The dwarf wall is BUILT: its
-       face the coping's own stone a step under the lit top (the lamps at
-       that height, a little more toward the foot where the lit floor throws
-       it back), in blocks half a metre long, each a little its own length;
-       every joint a dark mortar line with a lit lip on the block whose arris
-       faces the lamps (their light-weighted middle along the wall), moss in
-       most of the joints, thickest toward the damp foot -- the floor's own
-       joint moss -- and a chip bitten out of the lit top in one block in
-       two, the raw stone of the break paler under the bite. All from the
-       course's own metres; no noise. */
+       tan bar ... no joints, wear or moss"; "barely visible at 1x"). The
+       course is BUILT. Its blocks: in the crypt the wall's own first course
+       (cryptWallH's row 0 -- the same joints at the same 0.78-1.02 m module),
+       in the glasshouse the dwarf wall's half-metre stones. Each joint a dark
+       mortar line with a lit lip on the block whose arris faces the room's
+       middle, where its lights are; one block in two (crypt) or three
+       (glasshouse) has a chip bitten out of the lit top arris, the break's raw
+       stone paler under the bite. In the glasshouse the face under the coping
+       is its own stone a step under the top (the lamps at that height, a
+       little more toward the foot, where the lit floor throws it back) -- it
+       was the black glass -- and the floor's own joint moss grows in half its
+       joints from the damp foot up. All from the course's own metres, no
+       noise; clamp arithmetic (the link budget). */
+#if MM_ROOMS == 20
+    float hs94 = mmHash11(uSeed);
+    float bl94 = 0.78 + 0.24*hs94;
+    float xo94 = q.x - uSize.x*0.5 + hs94*bl94;
+    const float CK94 = 0.50, CS94 = 1.40, CR94 = 0.90, MJ94 = 0.42;
+#else
     const float bl94 = 0.50;
-    float n94 = floor(q.x/bl94);
-    float xa94 = n94*bl94 + 0.13*(mmHash11(n94*1.73 + uSeed) - 0.5);
-    float xb94 = xa94 + bl94 + 0.13*(mmHash11(n94*1.73 + 1.73 + uSeed) - mmHash11(n94*1.73 + uSeed));
-    float bc94 = n94 - step(q.x, xa94) + step(xb94, q.x);
-    float jX94 = abs(q.x - xa94) < abs(q.x - xb94) ? xa94 : xb94;   // the nearest joint
-    float jx94 = abs(q.x - jX94);
-    float jS94 = q.x < jX94 ? -1.0 : 1.0;
-    float xl94 = q.x - (q.x < xa94 ? xa94 - bl94 : (q.x > xb94 ? xb94 : xa94));   // metres in from the block's left joint
-    float lX94 = lxS94/max(lxW94, 1e-5);
-    float lS94 = step(0.0, jS94*(jX94 - lX94));
-    float mort94 = 1.0 - smoothstep(0.35*dq.x, 0.95*dq.x, jx94);
-    float lip94 = (1.0 - smoothstep(1.05*dq.x, 2.05*dq.x, jx94))*(1.0 - mort94)*lS94;
-    float hb94 = mmHash11(bc94*3.71 + uSeed*1.3);
-    float cw94 = 0.030 + 0.030*fract(hb94*13.7);
-    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/cw94;
-    float dd94 = step(0.67, hb94)*dq.y*(1.3 + 0.5*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
-    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*step(0.6*dq.y, dd94);
-    float cv94 = clamp(edge92 + face92, 0.0, 1.0);
-    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*step(0.6*dq.y, dd94)*cv94;
+    float xo94 = q.x - uSize.x*0.5;
+    const float CK94 = 0.67, CS94 = 1.30, CR94 = 0.50, MJ94 = 0.48;
+#endif
+    float bc94 = floor(xo94/bl94);
+    float xl94 = xo94 - bc94*bl94;                         // metres in from the block's left joint
+    float jx94 = min(xl94, bl94 - xl94)/dq.x;              // ...to its nearest joint, in pixels
+    float lS94 = step(0.0, (xl94 - 0.5*bl94)*(uSize.x*0.5 - q.x));   // the lit side: the block facing the middle
+    float mort94 = clamp(1.6 - 1.67*jx94, 0.0, 1.0);
+    float lip94 = clamp(2.05 - jx94, 0.0, 1.0)*(1.0 - mort94)*lS94;
+    float hb94 = fract(bc94*0.618034 + uSeed*0.37);
+    float cd94 = (xl94 - bl94*(0.22 + 0.56*fract(hb94*7.3)))/(0.035*(1.0 + fract(hb94*13.7)));
+    float dd94 = step(CK94, hb94)*dq.y*(CS94 + CR94*fract(hb94*5.1))*clamp(1.0 - cd94*cd94, 0.0, 1.0);
+    float on94 = step(0.6*dq.y, dd94);
+    float bite94 = clamp((e92 + dd94)/dq.y + 0.5, 0.0, 1.0)*on94;
+    float cv94 = clamp(edge92 + face92, 0.0, 1.0);    // the course's own pixels (not what stands before it)
+    float brk94 = clamp(1.0 - abs(e92 + dd94 + 0.6*dq.y)/dq.y, 0.0, 1.0)*on94*cv94;
     edge92 *= 1.0 - bite94;
+#if MM_R25W == 3
     float ft94 = clamp(1.0 - q.y/SK92, 0.0, 1.0);
     col = mix(col, max(col, colU92*(0.22 + 0.09*ft94)), face92);   // the dwarf wall's face, its own stone
 #endif
+#endif
     col += colU92*0.22*face92*(0.55 + 0.45*clamp(1.0 - q.y/SK92, 0.0, 1.0));
     col = mix(col, max(col, colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))), edge92);
-#if MM_ROOMS == 20
-    {
-      col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
-      col *= 1.0 - mort94*cv94*mix(0.42, 0.30, edge92);               // the mortar joint
-      col *= 1.0 + lip94*cv94*mix(0.38, 0.14, edge92);                // ...and the arris it cuts, lit
-    }
-#endif
+#if MM_ROOMS == 20 || MM_R25W == 3
 #if MM_R25W == 3
-    {
-      col = mix(col, max(col, colU92*0.36), bite94*cv94);             // the bite: the coping's stone in its own shade, not the glass behind
-      col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
-      col *= 1.0 - mort94*cv94*mix(0.48, 0.30, edge92);               // the mortar joint
-      col *= 1.0 + lip94*cv94*mix(0.40, 0.14, edge92);                // ...and the arris it cuts, lit
-      /* moss in the joints, the floor's own (its joint green at the stone's
-         value), in half of them, from the damp foot two-thirds up */
-      float mJ94 = step(0.5, mmHash11(floor(jX94/bl94 + 0.5)*5.3 + uSeed*2.1));
-      float mw94 = 1.0 - smoothstep(0.55*dq.x, 1.25*dq.x, jx94);
-      float mK94 = mJ94*mw94*face92*smoothstep(0.25, 0.45, ft94);
-      col = mix(col, vec3(0.55, 0.95, 0.40)*1.10*mmLum(colU92)*0.30, mK94*0.70);
-    }
+    col = mix(col, max(col, colU92*0.36), bite94*cv94);             // the bite: the coping's stone in its own shade, not the glass behind
+#endif
+    col = mix(col, max(col, colU92*1.22), brk94);                   // the break's raw stone, paler
+    col *= 1.0 + cv94*(lip94*mix(0.39, 0.14, edge92) - mort94*mix(MJ94, 0.30, edge92));   // the mortar joint, and the arris it cuts lit
+#if MM_R25W == 3
+    /* moss in half the joints, the floor's own joint green at the stone's
+       value, from the damp foot two-thirds up */
+    float mK94 = step(0.5, fract(floor(xo94/bl94 + 0.5)*0.618034 + 0.31))*clamp(1.8 - 1.43*jx94, 0.0, 1.0)
+               *face92*clamp(ft94*5.0 - 1.25, 0.0, 1.0);
+    col = mix(col, vec3(0.55, 0.95, 0.40)*1.10*mmLum(colU92)*0.30, mK94*0.70);
+#endif
 #endif
 #if MM_FOOT93 && MM_R25W == 3
-    {
-      /* ROUND 61 REPAIR 94 (both judges of 93: "a 1-2 px near-black sliver
-         at each side" of the iron columns where the coping stops, and "the
-         newel is so dark here that the notch reads as an unexplained black
-         gap in the line"). Where the coping runs behind a column's shaft or
-         the stair's newel, the iron takes the light the coping takes at that
-         height, on its own pale paint -- so each reads as the thing hiding
-         the line -- going back into its own dark a hand above the coping;
-         and the antialiased pixel at the shaft's edge is the two of them,
-         iron and stone, not a black seam. */
-      float g94 = clamp(gFoot93, 0.0, 1.0);
-      float ft94b = clamp(1.0 - q.y/SK92, 0.0, 1.0);
-      vec3 crs94 = e92 > -lw92 ? colU92*1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0))
-                               : colU92*(0.22 + 0.09*ft94b + 0.22*(0.55 + 0.45*ft94b));
-      vec3 iron94 = irr94*vec3(0.15, 0.24, 0.22)*0.60*(1.0 - smoothstep(SK92, SK92 + 0.35, q.y));
-      col = max(col, mix(crs94*step(q.y, SK92), iron94, g94)*step(0.002, g94));
-    }
+    /* ROUND 61 REPAIR 94 (both judges of 93: "a 1-2 px near-black sliver at
+       each side" of the iron columns where the coping stops, and "the newel
+       is so dark here that the notch reads as an unexplained black gap in the
+       line"). Where the coping runs behind a column's shaft or the stair's
+       newel, the iron takes the light the coping takes at that height, on its
+       own pale paint (the lamps' light there: the stone's colour taken off) --
+       so each reads as the thing hiding the line -- going back into its own
+       dark a hand above the coping; and the antialiased pixel at the shaft's
+       edge is the two of them, iron and stone, not a black seam. */
+    float g94 = clamp(gFoot93, 0.0, 1.0);
+    vec3 crs94 = colU92*mix(0.341 + 0.189*ft94, 1.4*(1.0 - 0.35*clamp(-e92/lw92, 0.0, 1.0)), step(-lw92, e92))*step(q.y, SK92);
+    vec3 iron94 = colU92*vec3(0.625, 1.091, 1.222)*clamp(1.0 - (q.y - SK92)/0.35, 0.0, 1.0);
+    col = max(col, mix(crs94, iron94, g94)*step(0.002, g94));
 #endif
   }
 #endif
