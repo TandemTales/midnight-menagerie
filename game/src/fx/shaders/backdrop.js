@@ -25329,6 +25329,9 @@ float gYewDomeP = 0.0;   // (round 34 graft: the upper face of a clump, for the 
 float gYewClB = 0.0;     // (...and how much of the pixel is the clump's swell, for its relief)
 float gYewClK = 1.0;     // (round 41: how much of the clump a face keeps -- a clipped run 0.30, a topiary 1)
 float gYewClWP = 0.0;    // (round 47: how withered this pixel's clump is -- the walls' gYewClW)
+#define YL101K 0.85
+#define YL101A 1.00
+#define YL101B 1.52
 vec2 gTopTq = vec2(0.0, 1.0);   // (round 34 graft, VIVIANITE's: the pixel in its tier, a tiered stand's)
 /* (round 61 repair 101: the walls' leaf clusters -- yewTuft101 in the wall
    program -- for a run of yew across the way, so the run and the walls
@@ -39434,6 +39437,13 @@ void main(){
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5))
     leafK = mix(1.0, 0.10 + 1.50*gYewCl*gYewCl, (vShape > 29.5 ? 1.0 - gTopWood : 1.0));
 #endif
+  /* (round 61 repair 101: a lantern on a run of yew lights the LEAF'S OWN
+     GREEN -- its warm light multiplied into the green, so the lit stretch is
+     green-gold and never survey 31's "tan clay": the lamp's colour taken most
+     of the way to a warm green-gold of the same luminance) */
+#if MM_WINGS == 1 && MM_SH28
+  float yl101 = (vShape > 27.5 && vShape < 28.5) ? 1.0 : 0.0;
+#endif
   /* N is in the QUAD's frame and the lamps are in the room's, so when a
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
@@ -39463,6 +39473,12 @@ void main(){
     gyLan = max(gyLan, (1.0 - smoothstep(0.7, 2.6, dist))*step(uLightCol[i].b*1.25, uLightCol[i].r));
 #endif
   }
+#if MM_WINGS == 1 && MM_SH28
+  /* (round 61 repair 101: see yl101 -- the lamps' sum taken to the leaf's
+     green-gold here, once, rather than in each of the five lamps' copies of
+     the loop: the change is linear in the light, so the sum's is theirs) */
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101);
+#endif
 
   /* Round 2 shipped "diff * 1.45" on top of a 2.6x authored gain — a lift no
      actual mesh in the scene gets. A MeshStandardMaterial with the same albedo
@@ -39482,7 +39498,16 @@ void main(){
   float pfSide = clamp(abs(lSide)*1.8, 0.35, 1.0) * pfOn;
   float pfTurn = mix(1.0, 0.58 + 0.56*smoothstep(-0.80, 0.45, pfU), pfSide);
   pfTurn *= 1.0 + pfTop * (0.55 + 0.75*lUp);
+#if MM_WINGS == 1 && MM_SH28
+  /* (round 61 repair 101: ...and the lamp lights the leaf's GREEN: where a
+     run has withered toward rust at its foot, the lantern's share falls on
+     the green under it, of the same luminance, a little brighter -- warm
+     light on green leaf is green-gold, never tan) */
+  vec3 col = albedo * (uAmbient + uAccent * 0.13) + spec * 0.85
+           + mix(albedo, vec3(mmLum(albedo))*vec3(0.68, 1.18, 0.42)*YL101B, YL101A*yl101) * diff * pfTurn;
+#else
   vec3 col = albedo * (uAmbient + uAccent * 0.13 + diff * pfTurn) + spec * 0.85;
+#endif
 #if MM_WINGS == 1
   /* THE MOON ON A YEW (round 22). A run of hedge across an open maze is lit
      by the sky, which no lamp in the rig stands for: its sprays catch it on
