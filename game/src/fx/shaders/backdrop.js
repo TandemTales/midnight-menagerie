@@ -5026,13 +5026,28 @@ vec3 gGhGlassC = vec3(0.0);
    the upper faces of its sprays -- never one continuous line of light. */
 /* the nearest of four jittered lobe centres (VANDYKE's wLobes): h > 0 on a
    lobe, its own hash in id, the offset from its centre in off */
-/* (round 61 repair 101: gWLP > 0 lays the lobes as DISCS one over another --
-   of those that cover the pixel by TF101TW, the one with the higher hash in
-   front -- the leaf clusters of yewTuft101; at 0, the sprays', the score is
-   hh and the nearest lobe wins exactly as it did) */
-#define TF101TW 0.15
-float gWLP = 0.0;
 float wLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
+  vec2 b = floor(c - 0.5);
+  float h = -1.0;
+  id = 0.0;
+  off = vec2(0.0);
+  for (int k = 0; k < 4; k++){
+    vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
+    vec2 hs = mmHash22(o + sd);
+    vec2 dv = c - (o + 0.5 + (hs - 0.5)*jit);
+    float hh = 0.72 + 0.22*hs.x - length(dv);
+    if (hh > h){ h = hh; id = hs.y; off = dv; }
+  }
+  return h;
+}
+/* (round 61 repair 101: the leaf clusters of yewTuft101 -- the lobes laid as
+   DISCS one over another: of those that cover the pixel by TF101TW, the one
+   with the higher hash in front)
+   (round 61 repair 102: its own loop, so the sprays' two calls are the plain
+   wLobes again -- the link budget -- and each cluster one of three sizes by
+   its own hash, small, middling or large, never a lattice of one rosette) */
+#define TF101TW 0.15
+float wLobesC(vec2 c, float jit, float sd, out float id, out vec2 off){
   vec2 b = floor(c - 0.5);
   float h = -1.0, bs = -1.0;
   id = 0.0;
@@ -5041,8 +5056,8 @@ float wLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
     vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(o + sd);
     vec2 dv = c - (o + 0.5 + (hs - 0.5)*jit);
-    float hh = 0.72 + 0.22*hs.x - length(dv);
-    float sc = hh + gWLP*hs.y*step(TF101TW, hh);
+    float hh = 0.61 + 0.22*hs.x + 0.11*floor(hs.x*2.5) - length(dv);
+    float sc = hh + 2.0*hs.y*step(TF101TW, hh);
     if (sc > bs){ h = hh; bs = sc; id = hs.y; off = dv; }
   }
   return h;
@@ -5103,19 +5118,64 @@ float gHzW = 0.5, gHzW2 = 0.5;   // (round 47 graft: hzWither's two taps, handed
    end in it, gTf101H the front cluster's hash, gTf101D its dome (relief). */
 float gTf101Pk = 0.0, gTf101Tw = 0.0, gTf101H = 0.5, gTf101D = 0.0;
 #define TF101K 0.77
+/* ROUND 61 REPAIR 102: A MASS UNDER THE LEAF. Both repair-101 judges: the
+   clusters were one size from the nearest wall to the farthest and lay
+   evenly over the whole face -- "bubble-wrap", "a repeated bubble pattern"
+   -- with shallow pockets; a clipped hedge that has grown unevenly swells
+   and dips under its leaf. yewMass102 is that form: a few broad, low swells
+   and hollows, 0.5-1.2 m, one to a jittered 1.3 m span, each its own size
+   and its own height or depth by the span's hash (half of them hollows), its
+   profile (1 - d^2/r^2)^2 -- no edge, no line round it, only the light
+   turning across it. Returns the height (+-1 a full swell or hollow) and,
+   in gr, its slope in metres per metre, for the light and for the clusters
+   to follow it. Arithmetic only: four hashes, no noise tap. */
+#define TF102C 1.30
+#define TF102D 15.5
+#define TF102A 0.65
+#define TF102GN 0.74
+#define TF102GX 1.60
+float gTf102U = 0.0, gTf102G = 1.0;   // the face's along-coordinate in clusters' metres, and their scale here (hedgeWallH)
+float yewMass102(vec2 p, float sd, out vec2 gr){
+  vec2 c = p/TF102C;
+  vec2 b = floor(c - 0.5);
+  float H = 0.0;
+  gr = vec2(0.0);
+  for (int k = 0; k < 4; k++){
+    vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
+    vec2 hs = mmHash22(o + sd*1.37 + 17.0);
+    vec2 dv = c - (o + 0.5 + (hs - 0.5)*0.5);
+    float r = 0.40 + 0.35*fract(hs.x*7.7);
+    float A = (hs.y < 0.5 ? -1.0 : 1.0)*(0.45 + 1.1*abs(hs.y - 0.5));
+    float f = max(1.0 - dot(dv, dv)/(r*r), 0.0);
+    H += A*r*f*f;
+    gr -= A*4.0*f/r*dv;
+  }
+  gr *= 0.3;
+  return clamp(H/0.55, -1.0, 1.0);
+}
 float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   lip = 0.0;
   gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0;
-  float w = mmLod(0.15, px);
+  /* (repair 102: g, the clusters' size here -- larger on a near face, in
+     proportion to its depth, so the eye reads the wall receding) */
+  float g = gTf102G;
+  float w = mmLod(0.15*g, px);
   if (w < 0.001) return 1.0;
+  /* (repair 102: the mass under the leaf -- mh its swell (+) or hollow (-),
+     msh how far its slope turns to the key, upper-left) */
+  vec2 mg;
+  float mh = yewMass102(p, sd, mg);
+  float msh = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
   /* the clusters 0.15 x 0.10 m on the clumps' old slow wander, laid one over
-     another by hash (gWLP); rag, the sprays' own field, frays each margin */
-  vec2 cp = vec2(p.x + 0.22*sin(p.y*2.1 + sd), p.y + 0.14*sin(p.x*1.7 + sd*2.0));
+     another by hash (wLobesC); rag, the sprays' own field, frays each margin */
+  /* (repair 102: laid over the mass -- spread a little on a swell and
+     crowded in a hollow, its slope's own throw, so no row runs even -- at
+     the face's scale g) */
+  vec2 P = vec2(gTf102U + 0.20*mg.x/g, (p.y - 1.6 + 0.20*mg.y)/g + 1.6);
+  vec2 cp = vec2(P.x + 0.22*sin(P.y*2.1 + sd), P.y + 0.14*sin(P.x*1.7 + sd*2.0));
   float cid; vec2 co;
-  gWLP = 2.0;
-  float cl = wLobes(cp/vec2(0.15, 0.10), 0.95, sd*5.1 + 3.0, cid, co) - rag;
-  gWLP = 0.0;
-  float apx = 0.12/max(px, 1e-5);               // a cluster's unit in pixels
+  float cl = wLobesC(cp/vec2(0.15, 0.10), 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
+  float apx = 0.12*g/max(px, 1e-5);             // a cluster's unit in pixels
   float dc = length(co);
   float R = max(dc + cl - TF101TW, 0.30);       // its own radius, to the pocket's margin
   vec2 fq = co/R;
@@ -5123,12 +5183,18 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   float v = clamp((cl - TF101TW)*apx + 0.5, 0.0, 1.0);
   /* the upper-left of it takes the light; its core and underside darker;
      each its own value */
+  /* (repair 102: and the mass's light over it -- a swell's upper-left
+     lighter, its underside darker, a hollow the reverse; the lips catch it
+     most where the slope turns to the key; a near cluster's lip a little
+     harder, and on a far face, where the clusters are small, the mass's
+     light a little stronger so the face holds its contrast) */
   float ld = dot(fq, vec2(-0.45, 0.89));
-  float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld);
+  float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*msh, 0.15, 1.9);
   float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
            * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
-           * (0.88 + 0.24*fract(cid*3.1))*(1.0 + 0.50*li);
-  tn = mix(0.30, tn, v);                         // a pocket
+           * (0.88 + 0.24*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li)
+           * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
+  tn = mix(0.30*(1.0 + 0.40*mh), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
      out from its lower margin, one in three -- only a pocket shows it */
   float th = fract(cid*29.3);
@@ -5516,11 +5582,25 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      the wall is seen square) it is the wall's own metres. The ways through
      (gx) and everything solid keep q.x. */
   float qpxL = qpx;
+  /* (round 61 repair 102: the leaf clusters' size by the face's depth D,
+     g = (15.5/D)^0.65 within 0.74-1.60 -- a run 15 m off as repair 101 drew
+     it, a near wall's larger and a far one's smaller. On the far wall D is
+     one number. Along a side wall it grows as the leaf's u goes out (past
+     sdd, D = sdd*e^(t/sdd)), and g eases down it at half that rate, so the
+     clusters' rows lean a few degrees at most; their along-coordinate is the
+     integral of 1/g -- a scale that changes smoothly down the wall with no
+     cluster stretched, gTf102U) */
+  gTf102G = clamp(pow(TF102D/max(abs(uCamera.z - vWorld.z), 1.0), TF102A), TF102GN, TF102GX);
   if (far < 0.5) {
     float sz = abs(uCamera.z - vWorld.z), sdd = max(abs(vWorld.x - uCamera.x), 0.8);
     u = (sz < sdd ? sz : sdd*(1.0 + log(sz/sdd)))*sign(vWorld.x);
     qpxL = max(gAAy*0.85, 0.010);
-  }
+    float g0 = clamp(pow(TF102D/sdd, TF102A), TF102GN, TF102GX);
+    float bt = 0.5*TF102A/sdd, t = max(abs(u) - sdd, 0.0);
+    float gb = g0 - TF102GN, e = exp(bt*t);
+    gTf102G = TF102GN + gb/e;
+    gTf102U = sign(u)*((abs(u) - t)/g0 + log((TF102GN*e + gb)/g0)/(TF102GN*bt));
+  } else gTf102U = u/gTf102G;
   /* (...and the crown's notches and sprigs laid at the far wall's own
      pitch on screen: in the side walls' leaf metres a run's notches came a
      stride apart, and the torn crown -- kept, 4 of 4 -- went smooth) */
@@ -25390,7 +25470,10 @@ float yLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
     vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(o + sd);
     vec2 dv = c - (o + 0.5 + (hs - 0.5)*jit);
-    float hh = 0.72 + 0.22*hs.x - length(dv) - gYLA*dv.y;
+    /* (round 61 repair 102: a run's leaf cluster -- gYLP 2 -- one of three
+       sizes by its own hash, as the walls'; at 0, every other caller's, as
+       it was) */
+    float hh = 0.72 + 0.22*hs.x + gYLP*(0.055*floor(hs.x*2.5) - 0.055) - length(dv) - gYLA*dv.y;
     float sc = hh + gYLP*hs.y*step(TF101T, hh);
     if (sc > bs){ h2 = h; y2 = y1; h = hh; bs = sc; id = hs.y; off = dv; y1 = dv.y; }
     else if (hh > h2){ h2 = hh; y2 = dv.y; }
@@ -25417,6 +25500,32 @@ vec2 gTopTq = vec2(0.0, 1.0);   // (round 34 graft, VIVIANITE's: the pixel in it
    its lit lip) */
 float gTf101PkP = 0.0, gTf101TwP = 0.0, gTf101HP = 0.5, gTf101DP = 0.0, gTf101LP = 0.0;
 #define TF101KP 0.69
+/* (round 61 repair 102: the walls' mass under the leaf -- yewMass102 in the
+   wall program, the same swells and hollows -- for a run of yew across the
+   way; and its clusters' size by its depth, as the walls') */
+#define TF102C 1.30
+#define TF102D 15.5
+#define TF102A 0.65
+#define TF102GN 0.74
+#define TF102GX 1.60
+float yewMass102(vec2 p, float sd, out vec2 gr){
+  vec2 c = p/TF102C;
+  vec2 b = floor(c - 0.5);
+  float H = 0.0;
+  gr = vec2(0.0);
+  for (int k = 0; k < 4; k++){
+    vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
+    vec2 hs = mmHash22(o + sd*1.37 + 17.0);
+    vec2 dv = c - (o + 0.5 + (hs - 0.5)*0.5);
+    float r = 0.40 + 0.35*fract(hs.x*7.7);
+    float A = (hs.y < 0.5 ? -1.0 : 1.0)*(0.45 + 1.1*abs(hs.y - 0.5));
+    float f = max(1.0 - dot(dv, dv)/(r*r), 0.0);
+    H += A*r*f*f;
+    gr -= A*4.0*f/r*dv;
+  }
+  gr *= 0.3;
+  return clamp(H/0.55, -1.0, 1.0);
+}
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
      here were the face's dearest line after the shoots -- the frame budget) */
@@ -25461,7 +25570,23 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      shrubs) and a tuft field at one scale does not. */
   /* (round 34 GRAFT, VIVIANITE's clumps -- the wall program's, yewClipF) */
   vec2 co;
-  vec2 cp = vec2(p.x + 0.22*sin(p.y*2.1 + sd), p.y + 0.14*sin(p.x*1.7 + sd*2.0));
+  float kc = gYewClK > 0.5 ? 1.0 : 0.0;
+  /* (round 61 repair 102: a run's clusters laid over the mass -- spread a
+     little on a swell, crowded in a hollow -- at the scale of the run's own
+     depth, g102, and thrown along and up as well as across; a topiary's
+     coordinates are p, exactly) */
+  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0;
+  vec2 pc = p;
+  if (kc < 0.5) {
+    float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
+    g102 = clamp(pow(TF102D/D, TF102A), TF102GN, TF102GX);
+    vec2 mg;
+    mh102 = yewMass102(p, sd, mg);
+    ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
+    pc = vec2(p.x + 0.20*mg.x, p.y - 1.6 + 0.20*mg.y)/g102 + vec2(0.0, 1.6);
+    pc += vec2(0.05*sin(pc.x*3.3 + sd*1.7), 0.035*sin(pc.y*4.3 + sd*0.7));
+  }
+  vec2 cp = vec2(pc.x + 0.22*sin(pc.y*2.1 + sd), pc.y + 0.14*sin(pc.x*1.7 + sd*2.0));
   /* (round 47: the clump's margin LEAFY -- thrown a few centimetres at a
      spray's scale, so its crease is ragged with leaf and never a smooth arc
      round a cobble) */
@@ -25470,12 +25595,11 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      one over another by hash, gYLP; the warp a little under half, so each
      cluster's margin is ragged and none sits on a grid. A topiary's call is
      its own, exactly: the selects take its old values) */
-  float kc = gYewClK > 0.5 ? 1.0 : 0.0;
-  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45);
+  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45/g102);
   float cid3;   // (the nearest of four jittered lobes: one cell's rows read as a tile, measured 0.04 ms dearer)
   gYLA = kc > 0.5 ? 0.45 : 0.0;   // (round 47: the clumps hang, as the walls' wLobes2)
   gYLP = kc > 0.5 ? 0.0 : 2.0;
-  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)), 0.95, sd*5.1 + 3.0, cid3, co);
+  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
   gYLA = 0.0; gYLP = 0.0;
   float clB = smoothstep(-0.02, 0.48, cl + (tone - 0.85)*0.25);
   float clU = smoothstep(-0.45, 0.50, co.y);
@@ -25514,21 +25638,26 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      centre, cid3 its hash. */
   gTf101PkP = 0.0; gTf101TwP = 0.0; gTf101HP = 0.5; gTf101DP = 0.0; gTf101LP = 0.0;
   if (kc < 0.5) {
-    float w = mmLod(0.15, px);
-    float apx = 0.12/max(px, 1e-5);             // a cluster's unit in pixels
+    /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
+       fuller on a swell, more and deeper pockets in a hollow -- and the
+       mass's light, ms102, on the clusters and their lips) */
+    float w = mmLod(0.15*g102, px);
+    float apx = 0.12*g102/max(px, 1e-5);        // a cluster's unit in pixels
+    float clc = cl + 0.13*mh102;
     float dc = length(co);
-    float R = max(dc + cl - TF101T, 0.30);      // its own radius, to the pocket's margin
+    float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
     vec2 fq = co/R;
     float frr = dc/R;
-    float v = clamp((cl - TF101T)*apx + 0.5, 0.0, 1.0);
+    float v = clamp((clc - TF101T)*apx + 0.5, 0.0, 1.0);
     /* the upper-left of it takes the light; its core and underside darker;
        each its own value */
     float ld = dot(fq, vec2(-0.45, 0.89));
-    float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld);
+    float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9);
     float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
-             * (0.88 + 0.24*fract(cid3*3.1))*(1.0 + 0.50*li);
-    tn = mix(0.30, tn, v);                      // a pocket
+             * (0.88 + 0.24*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
+             * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
+    tn = mix(0.30*(1.0 + 0.40*mh102), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
     /* a twig end: a short stub out from under the nearest cluster, down
        and out from its lower margin, one in three -- only a pocket shows it */
     float th = fract(cid3*29.3);
