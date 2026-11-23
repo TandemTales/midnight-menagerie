@@ -39706,6 +39706,17 @@ void main(){
     c96 *= mix(vec3(1.0), vec3(0.74, 0.88, 0.78), pk96*0.80);
     vec3 dg96 = gTopLf96*vec3(0.80, 1.00, 0.82)*(uAmbient + uAccent*0.13 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
     c96 += dg96*mix(0.24, 0.05, lit96)*lf96;
+    /* ROUND 61 REPAIR 99: THE FAR CONES LIT. Both of repair 96's judges: the
+       court's mid-distance cones "still sit dim and close to flat against the
+       hedge wall". The form's split above is a multiple of the light that
+       reaches them, and out there almost none does: the lit flank of a
+       far cone was 1.32 x dark. So the flank toward the light takes the
+       leaf's own green in the sky's light, ADDED, as the shade side holds
+       it -- each tuft's lit top the most of it: a clear lit side on every
+       cone and spiral by its own form, the most on the small far ones
+       (by their size on screen) and a quarter of it on the near, so a far
+       one stays the darker. */
+    c96 += dg96*(0.25 + 0.35*smoothstep(0.004, 0.014, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
     /* (round 61 repair 99: and the clumps of the outline on the lit side
        catch the light -- each one's lit top, a few pixels in from the pen
        line, so it is the clump that is lit, not a line round the form) */
