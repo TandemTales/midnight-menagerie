@@ -1,0 +1,14 @@
+{
+ "SURVEY-room-bathhouse-bathhouse": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-conservatory": {
+  "new_is_A": false
+ },
+ "SURVEY-room-hedge-hedge": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-kennels": {
+  "new_is_A": false
+ }
+}
