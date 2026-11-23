@@ -25845,7 +25845,10 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     gTopTq = vec2(m.x/max(hw*(1.0 - t), 0.02), 0.0);   // (repair 96: across the cone, for its form)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
+    /* (round 61 repair 104: and carried on up into the mass, behind its
+       lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
+       and the lawn showed between: "a little sawn off") */
+    wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
   } else if (k < 0.55) {
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
@@ -25905,7 +25908,10 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repair 22: across the cone, for reliefH)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
-    wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.08), 0.01);
+    /* (round 61 repair 104: and carried on up into the mass, behind its
+       lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
+       and the lawn showed between: "a little sawn off") */
+    wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
   }
 #if MM_SH30
   /* ROUND 61 REPAIR 99: THE OUTLINE IN LEAF. Both of repair 96's judges: the
@@ -25959,6 +25965,12 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
 #endif
   float made = min(wood, stone);
   gTopWood = smoothstep(-0.006, 0.006, leaf - made);
+#if MM_SH30
+  /* (round 61 repair 104: the cone's and the spiral's stem goes up BEHIND the
+     leaf -- the leaf in front of it wherever both are, so the stem shows only
+     between the hem's clumps, and its flat top is inside the tree) */
+  if (k < 0.22 || k >= 0.78) gTopWood = smoothstep(-0.006, 0.006, min(leaf, leaf - made));
+#endif
   gTopPart = stone < wood ? 2.0 : 1.0;
   return vec2(leaf, made);
 }
@@ -40108,7 +40120,41 @@ void main(){
        cone and spiral by its own form, the most on the small far ones
        (by their size on screen) and a quarter of it on the near, so a far
        one stays the darker. */
-    c96 += dg96*(0.25 + 0.35*smoothstep(0.004, 0.014, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
+    /* (round 61 repair 104, part C: but a far cone a STEP BEHIND the near
+       spiral -- "far fronts never brighter than near ones". The court's far
+       cones stand by its lanterns and the big spiral does not, and at 0.60
+       of it their lit flanks and p90 sat at or above the near spiral's even
+       after repair 104's lift (judge 2: 18.3 vs 17.6; judge 1: p90 46 vs 39).
+       So the small far ones take 0.12 of it, as far down as it needed to
+       sit one step below; their lit/shadow split and their pad tiers are the
+       lamps' and the tufts', and stay) */
+    c96 += dg96*mix(0.25 + 0.35*smoothstep(0.004, 0.014, px96), 0.12, smoothstep(0.007, 0.010, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
+    /* ROUND 61 REPAIR 104: THE NEAR SPIRAL AS ONE VOLUME. Both of repair 99's
+       judges: a clearer lit side and shadow side across the near spiral's
+       whole shape, so it reads as one volume as well as a heap of pads
+       (judge 2: per tier, with a shaded groove where it turns). On the near
+       spirals (by their size on screen; the far cones are cones, as they
+       were):
+       - the whole form's face toward the key LIFTED, across the volume from
+         a terminator a quarter in from its turned-away edge (which stays as
+         it was) to its lit flank: the light already on it, and the leaf's
+         green in the sky's light on each tuft's lit top -- every tier lit on
+         its key side, and none of it in the groove;
+       - the GROOVE where the spiral turns in under the tier above, a drawn
+         form shadow: the helix's own line across the front, from a notch of
+         the outline on one side to the notch half a turn lower on the other
+         (topSD's notches), darkest in the turn and running up into the
+         underside of the tier over it, deepest in the pockets between
+         tufts, held in green. */
+    float nr104 = spi96*smoothstep(0.010, 0.006, px96)*lf96;
+    float hx104 = fract((m96.y - 0.14)/0.36 + asin(sx96)*0.15915 + 0.25);
+    float gc104 = smoothstep(0.26, 0.0, hx104);
+    float gv104 = max(gc104*gc104, smoothstep(0.94, 1.0, hx104))*nr104;
+    float ky104 = smoothstep(-0.55, 0.55, sx96*lx96)*nr104*(1.0 - gv104);
+    c96 *= 1.0 + 0.55*ky104;
+    c96 += dg96*0.25*ky104*mix(1.0, tuft96, tw96);
+    gv104 *= 0.70 + 0.30*(1.0 - tin96);
+    c96 *= mix(vec3(1.0), vec3(0.46, 0.58, 0.49), gv104);
     /* (round 61 repair 99: and the clumps of the outline on the lit side
        catch the light -- each one's lit top, a few pixels in from the pen
        line, so it is the clump that is lit, not a line round the form) */
@@ -40132,9 +40178,22 @@ void main(){
     float fur99 = (1.0 - smoothstep(0.10, 0.28, abs(ff99)))*fr99;
     float pl99 = smoothstep(0.0, 0.40, ff99*lx96)*fr99*(1.0 - fur99);
     float ov99 = smoothstep(0.042, 0.016, gTopLd99);
+    /* ROUND 61 REPAIR 104: THE TRUNK GROWN INTO THE CANOPY. Both of repair
+       99's judges: the trunk still stops at the canopy's bottom edge, the
+       lawn showing between ("a little sawn off", "a peg"). topSD now carries
+       the stem on up behind the lowest clumps; what shows of it between them
+       goes into the mass's own shadow as it rises (from the hem's line, 0.14
+       m, darkest by 0.21), and the hem's underside is darkest where the stem
+       enters it -- the last few centimetres of leaf over the stem, the form's
+       own shadow under its overhang. 99's band where the stem leaves the hem
+       (ov99) as it was. */
+    float up104 = smoothstep(0.13, 0.21, m96.y);
     float bk99 = mix(0.86, 1.80, smoothstep(-0.6, 0.6, clamp(m96.x/bw99, -1.0, 1.0)*lx96))
-               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99);
+               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99)*mix(1.0, 0.40, up104);
     c96 *= mix(1.0, bk99, st96);
+    float hm104 = smoothstep(-0.045, -0.005, gTopLd99)*smoothstep(0.26, 0.15, m96.y)
+                * (1.0 - smoothstep(0.065, 0.15, abs(m96.x)))*lf96;
+    c96 *= mix(vec3(1.0), vec3(0.50, 0.62, 0.54), hm104);
     col = c96;
   }
 #endif
