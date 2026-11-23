@@ -25157,6 +25157,7 @@ float yewSD(vec2 m, vec2 msz, float seed){
        groove wound up it. x the leaf's and y the made parts' signed
        distances, metres; gTopPart 1 the stem and box, 2 the plinth. */
 float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
+vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* THE YEW'S LEAF, the wall program's own (VANDYKE's two scales of lobed
    sprays, graft), so a run across the way, a topiary and the walls either
    side are one hedge: tone 0..1 the crease dark and the upper face light,
@@ -25277,6 +25278,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float yy = m.y - 0.14;
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
     leaf = max(max(abs(m.x) - hw*(1.0 - t), -yy)*0.94, yy - (H - 0.14));
+    gTopTq = vec2(m.x/max(hw*(1.0 - t), 0.02), 0.0);   // (repair 96: across the cone, for its form)
     wood = mmBox(m - vec2(0.0, 0.08), vec2(0.055, 0.08), 0.01);
   } else if (k < 0.55) {
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
@@ -37328,7 +37330,12 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float mp = max(mpp.x, mpp.y);
     /* a topiary's box, stem and plinth are not leaf */
     float onLf = 1.0;
-    if (topi > 0.5) { topSD(m, msz, seed); onLf = 1.0 - gTopWood; }
+    /* (round 61 repair 96: shapeField drew this same topiary a moment ago
+       with the same arguments, and gTopWood, gTopPart, gTopKind and gTopTq
+       are still its -- a second topSD was a second copy of the whole form,
+       two noise taps and the tiers' loop, paid in the link and nowhere on
+       screen) */
+    if (topi > 0.5) onLf = 1.0 - gTopWood;
     float ytone, ylit;
     gYewClK = topi > 0.5 ? 1.0 : 0.30;   // (round 41: a run of yew is CLIPPED)
     /* (round 61 repair 22: a topiary's leaf at half the walls' scale --
@@ -38364,8 +38371,12 @@ void main(){
     }
   }
 #endif
-#if MM_SH28
-  if (vShape > 27.5 && vShape < 28.5) {
+#if MM_SH28 || MM_SH30
+  /* (round 61 repair 96: the clipped yew (28) and the topiary (30) take ONE
+     withering between them -- two calls were two inlined copies of hzWither
+     in the maze's program, its two noise taps each, and a pixel is only
+     ever one of the two. The topiary's sits 0.8 m up its own, as before) */
+  if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) {
     float lum = max(mmLum(albedo), 0.02);
     /* (round 29: withered, as the walls' -- hzWither) */
     vec2 ym = (vUv - vec2(0.5, 0.0))*vSize;
@@ -38373,7 +38384,10 @@ void main(){
     /* (round 31 graft: no dead-through holes in a run across the alley --
        the "brown blotch" on the maze's back wall, judges 1 and 2, was one: a
        run of yew standing across the walk IS the back wall the eye meets) */
-    vec3 yew = hzWither(vec2(ym.x + vSeed*1.7, ym.y), vSeed*3.1, max(max(mpp.x, mpp.y), 1e-5), 0.0, gapP, twigP)*(lum*1.05 + 0.018)*1.55;
+    vec3 hzC = hzWither(vec2(ym.x + vSeed*1.7, ym.y + 0.8*step(29.5, vShape)), vSeed*3.1, max(max(mpp.x, mpp.y), 1e-5), 0.0, gapP, twigP);
+#if MM_SH28
+    if (vShape < 28.5) {
+    vec3 yew = hzC*(lum*1.05 + 0.018)*1.55;
     yew *= mix(0.84 + 0.30*blotch, 1.0, gapP);
     yew *= mix(0.45 + 1.10*gYewCl, 1.0, gapP);
     yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), gYewClWP*0.80);   // (round 47: a dead clump)
@@ -38387,23 +38401,28 @@ void main(){
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
     yew = mix(yew, vec3(0.110, 0.092, 0.074)*(lum*1.05 + 0.018)*1.9, clamp(gYewDead - 1.0, 0.0, 1.0));
     albedo = yew * (1.0 - gYewRev*0.85);
-  }
+    }
 #endif
   /* the topiary (30, graft): the same yew, and a Versailles box painted a
      dark lead green on a pale stone plinth */
 #if MM_SH30
-  if (vShape > 29.5 && vShape < 30.5) {
-    float lum = max(mmLum(albedo), 0.02);
+    if (vShape > 29.5) {
     /* (a landmark stands out in the alley, a step over the hedge behind) */
-    vec2 ym = (vUv - vec2(0.5, 0.0))*vSize;
-    float gapP, twigP;
-    vec3 yew = hzWither(vec2(ym.x + vSeed*1.7, ym.y + 0.8), vSeed*3.1, max(max(mpp.x, mpp.y), 1e-5), 0.0, gapP, twigP)*(lum*1.60 + 0.030)*1.40;
+    vec3 yew = hzC*(lum*1.60 + 0.030)*1.40;
     yew *= 0.84 + 0.30*blotch;
+    gTopLf96 = yew;
     yew *= 0.45 + 1.10*gYewCl;
     yew = mix(yew, yew*vec3(1.55, 1.85, 2.10), gYewTop*0.60);
     vec3 boxC = vec3(0.30, 0.36, 0.32)*(lum*1.10 + 0.022)*(0.86 + 0.28*grain);
+    /* (round 61 repair 96: the cone's and the spiral's stem is a yew's own
+       trunk, not the Versailles box's lead paint -- "a grey stub", "a cold
+       blue-grey post": red-brown bark, a few shallow furrows up it) */
+    if (gTopKind < 0.22 || gTopKind >= 0.78)
+      boxC = vec3(0.48, 0.31, 0.20)*(lum*1.10 + 0.022)*(0.80 + 0.30*abs(sin(ym.x*170.0 + 2.0*sin(ym.y*23.0))))*(0.86 + 0.28*grain);
     vec3 stnC = vec3(0.72, 0.70, 0.64)*(lum*1.25 + 0.030)*(0.84 + 0.30*blotch);
     albedo = mix(yew, mix(boxC, stnC, step(1.5, gTopPart)), gTopWood);
+    }
+#endif
   }
 #endif
 #endif
@@ -39162,6 +39181,65 @@ void main(){
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
+  }
+#endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 96: THE NEAR TOPIARY A CLIPPED YEW IN LEAF. Both of
+     survey 30's judges: the near-left spiral is "a single flat dark-green
+     silhouette shaped like crumpled paper ... no leaf clumps, no lit side,
+     no layering"; the urns beside it are the standard. The cone and the
+     spiral (the forms on a bare stem), their silhouette as it was:
+       (a) a FORM -- the mass's own normal from its own coordinates: across
+           the cone (gTopTq.x), each turn of the spiral's upper face tipped
+           to the sky, the cone's taper; lit on the side the lamps light it
+           from (lSide, the shared finish's), turned away on the other;
+       (b) TUFTS -- small rounded cushions of clipped leaf in staggered rows
+           up the turns, each its own phase, its top lit and its underside
+           in its own shade, laid on the lit face and along the lit edge and
+           gone into the shade on the far side; only where one is 4 px or more;
+       (c) the deepest green in the pockets between tufts and at the foot
+           of the mass, holding its green;
+       (d) the stem's bark lit on the same side, shaded on the other.
+     Arithmetic and one hash a tuft, no noise tap. MM_SH30 is the maze's. */
+  if (vShape > 29.5 && vShape < 30.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) {
+    vec2 m96 = (vUv - vec2(0.5, 0.0))*vSize;
+    float px96 = max(max(mpp.x, mpp.y), 1e-5);
+    float spi96 = step(0.78, gTopKind);
+    float lf96 = 1.0 - gTopWood;
+    float lx96 = clamp(lSide*2.5, -1.0, 1.0);
+    vec3 L96 = normalize(vec3(0.85*lx96, 0.60, 0.45));
+    /* (a) the form */
+    float sx96 = clamp(gTopTq.x, -1.0, 1.0);
+    float tu96 = sin(6.2832*fract((m96.y - 0.14 + m96.x*0.62)/0.36))*spi96;
+    vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
+    float dl96 = dot(n96, L96);
+    float lit96 = smoothstep(-0.40, 0.85, dl96);
+    /* (b) the tufts, in rows that follow the turns */
+    vec2 tc96 = vec2(m96.x, m96.y + 0.62*m96.x*spi96)/vec2(0.19, 0.13);
+    float row96 = floor(tc96.y);
+    tc96.x += 0.5*mod(row96, 2.0) + mmHash11(row96*3.7 + vSeed);
+    float th96 = mmHash11(floor(tc96.x)*7.31 + row96*1.93 + vSeed*0.7);
+    vec2 tq96 = (fract(tc96) - 0.5 - (vec2(th96, fract(th96*13.7)) - 0.5)*vec2(0.26, 0.18))
+              / (vec2(0.50, 0.47)*(0.86 + 0.24*th96));
+    float tr96 = length(tq96);
+    float tin96 = clamp((1.0 - tr96)*0.090/px96 + 0.5, 0.0, 1.0);
+    float ttop96 = clamp(0.5 + 0.60*(tq96.y*0.80 + tq96.x*lx96*0.45), 0.0, 1.0);
+    float tund96 = smoothstep(0.40, 0.95, tr96)*smoothstep(0.05, -0.75, tq96.y);
+    float tw96 = smoothstep(4.0, 8.0, 0.19/px96)*smoothstep(-0.15, 0.55, dl96)*lf96;
+    float tuft96 = mix(0.80, mix(0.72, 1.58, ttop96)*(1.0 - 0.45*tund96), tin96);
+    /* (c) the pockets and the foot of the mass, deep green -- and the
+       shade held IN green: the leaf's own green in the sky's light laid
+       under the shadow side, added, so its sprays still read in it */
+    float pk96 = max((1.0 - tin96)*tw96, smoothstep(0.75, 0.20, m96.y)*lf96);
+    float fm96 = mix(0.58, 1.32, lit96)*mix(1.0, tuft96, tw96);
+    vec3 c96 = col*mix(1.0, fm96, lf96);
+    c96 *= mix(vec3(1.0), vec3(0.74, 0.88, 0.78), pk96*0.80);
+    vec3 dg96 = gTopLf96*vec3(0.80, 1.00, 0.82)*(uAmbient + uAccent*0.13 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
+    c96 += dg96*mix(0.24, 0.05, lit96)*lf96;
+    /* (d) the stem's bark, lit on the lamps' side */
+    float st96 = gTopWood*step(gTopPart, 1.5);
+    c96 *= mix(1.0, mix(0.74, 1.46, smoothstep(-0.6, 0.6, clamp(m96.x/0.055, -1.0, 1.0)*lx96)), st96);
+    col = c96;
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
