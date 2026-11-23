@@ -16854,6 +16854,66 @@ float r9Letter(vec2 g, float li){
   return L;
 }
 #endif
+#if MM_PAT == 13
+/* ROUND 61 REPAIR 107: THE MAZE'S TURF, drawn. Both survey-32 judges put the
+   lawns in the house's bottom three: "green-grey velour or a felt table",
+   "flat green felt" -- one olive with film grain on it, no blade, no tuft.
+   A lawn seen from a man's height is TUFTS STANDING UP: each a fan of blades
+   from a dark root, its tips catching the moon, the next row's roots in
+   front of it. So each tuft is drawn upright, in the picture's own plane:
+   a pixel at ground point p, beyond a root c on the eye's ray, sees the
+   tuft at the height h = along*camH/r it would stand to cover p -- a 7 cm
+   tuft is a hand's width at your feet and two pixels by the far hedge, as a
+   real one is, and never a stretched dash on the ground.
+   One tuft in each 11 cm square (dens of them), its root, height, lean and
+   blades from its own hashes; the pixel looks back along its ray toward the
+   eye for the roots that can reach it, three squares and the nearer side's
+   neighbour, and the nearest root standing over it wins. Arithmetic only.
+   Returns x the cover, y the value (a dark root up to a lit tip, the side
+   toward the key -- upper left -- lighter), z the tip's catch of the moon. */
+vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens){
+  const vec2 TC = vec2(0.10, 0.14);
+  vec2 dv = p - cam;
+  float rp = max(length(dv), 0.5);
+  vec2 er = dv/rp;
+  float kv = camH/rp;                 // ground metres beyond a root -> height on the tuft
+  float hCap = 3.0*TC.y*kv;           // a tuft reaches back no further than three squares
+  float cov = 0.0, val = 0.0, tip = 0.0;
+  for (int k = 0; k < 4; k++) {       // the farther roots first, the nearer drawn over them
+    vec2 g = (p - er*(float(k)*TC.y))/TC;
+    vec2 ci = floor(g);
+    float sx = fract(g.x) < 0.5 ? -1.0 : 1.0;
+    for (int j = 0; j < 2; j++) {
+      vec2 cj = ci + vec2(float(j)*sx, 0.0);
+      vec2 h = mmHash22(cj + 31.7);
+      float hz = fract(h.x*17.31 + h.y*5.13);    // a third number, and a fourth below
+      vec2 dc = p - (cj + 0.2 + 0.6*h)*TC;
+      float v = dot(dc, er)*kv;                   // the height on the tuft this pixel sees
+      float u = er.x*dc.y - er.y*dc.x;            // across the ray, + to the right
+      float H = min(hMul*(0.050 + 0.100*hz), hCap);
+      float vp = max(v, 0.0) + 0.35*H;
+      float fa = (u - (hz - 0.5)*0.55*v*v/H)/(vp*0.50);   // across the fan, -1..1, its tips laid over
+      float bc = fa*2.5 + 2.5;                    // five blades
+      float bf = fract(bc) - 0.5;
+      float Hb = H*(0.55 + 0.45*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
+      float t = clamp(v/Hb, 0.0, 1.0);
+      float wf = 0.52*(1.0 - t*t*t);
+      float pxB = pxW*5.0/vp;
+      float on = clamp((wf - abs(bf))/pxB + 0.5, 0.0, 1.0);
+      on = mix(on, min(2.0*wf, 1.0), clamp(pxB - 0.4, 0.0, 1.0));   // blades under a pixel: their cover
+      on *= clamp((Hb - v)/pxW + 0.5, 0.0, 1.0)*clamp(v/pxW + 1.0, 0.0, 1.0)
+          * step(abs(fa), 1.0)*step(fract(hz*13.7 + h.x*3.1), dens);
+      float sv = (0.22 + 0.78*t*t)*(0.99 - 0.15*fa)                 // the side toward the key lit
+               * (1.0 - 0.18*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6));   // each blade's lit edge, its fold dark
+      float tp = smoothstep(0.70, 0.96, t)*(0.55 + 0.45*max(-fa, 0.0));
+      val = mix(val, sv, on);
+      tip = mix(tip, tp, on);
+      cov += on*(1.0 - cov);
+    }
+  }
+  return vec3(cov, val, tip);
+}
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -16931,6 +16991,7 @@ void main(){
   float r43Rt = 0.0, r43RtI = 0.0;   // (round 43: the yews' roots out across the lawn, and their pen line)
   float r47Drift = 0.0, r47DriftV = 1.0, r47DriftH = 0.5, r47DriftI = 0.0;   // (round 47 graft: the leaf drifts, banked -- TANZANITE's)
   float r47FootI = 0.0;   // (round 47 graft: the inked line where the hedge meets the lawn)
+  float r107Tip = 0.0, r107Wd = 0.0, r107Ms = 0.0, r107Lz = 0.0, r107Res = 0.0;   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
 #endif
 #if MM_FLOORX >= 1
   /* (round 22: 13, the maze's lawn, and 14, the pumpkin patch, are the
@@ -17012,7 +17073,14 @@ void main(){
          the room has one (uRunner, uRunX), a gravel walk up to its gate
          between stone kerbs laid in 0.60 m lengths. LIMEWASH's and MADDER's,
          round 11. */
+#if MM_PAT == 13
+      /* (round 61 repair 107: the maze's lawn takes no cloud -- its worn
+         earth and its patches are placed by their own hashes, below, and the
+         fbm's three taps were the mottle both survey-32 judges called felt) */
+      const float pch = 0.5;
+#else
       float pch = mmFbm3(w*0.33 + uSeed);
+#endif
       earth = smoothstep(0.60, 0.76, pch);
       vec2 tc = w * vec2(5.0, 3.2);
       vec2 ti = floor(tc);
@@ -17226,7 +17294,9 @@ void main(){
         /* (round 45, AXINITE: the tufts and blades a step firmer -- both
            survey-9 judges: "the lawn is a milky flat green"; a free change,
            the same taps) */
-        pat = 0.48 + (tuft*0.30 + blade*0.28)*(1.0 - earth) - earth*0.14 + (st - 0.5)*0.30;
+        /* (round 61 repair 107: the hash dots and the noise blades out -- the
+           turf is drawn tuft by tuft below, r107Turf) */
+        pat = 0.48 - earth*0.14 + (st - 0.5)*0.30;
         /* (round 43: the lawn's own drawn tufts were tried here, a blade a
            clump every 0.36 m, and cost the maze fight over half a millisecond
            -- its frame is at the budget; the lawn's deep green is its hue,
@@ -17335,6 +17405,43 @@ void main(){
                hedge meets the lawn": the pen run along the hedge's foot on
                the turf, a hair out from it, so the yew stands ON the lawn) */
             r47FootI = mmInkP(footD - 0.03, mp, 1.8)*step(-0.02, footD);
+            /* ROUND 61 REPAIR 107: THE TURF (r107Turf, above). Longer, denser
+               and darker over the last stride to a hedge's foot and along the
+               walk's edging, where no mower goes; and the WITHERED maze's
+               patches -- about one 2.4 m square in four gone to straw, short
+               and thin, and one in seven to moss, a low dark cushion with a
+               tuft here and there -- each placed by its own square's hash,
+               its edge ragged by two sines and by its tufts. A broad light
+               across the lawn toward the key, upper left and away, so the
+               turf turns under it; no mown bands. */
+            {
+              vec2 pq = vWorld.xz;
+              const float PC = 2.4;
+              vec2 pci = floor(pq/PC);
+              vec2 ph = mmHash22(pci + 63.1);
+              float pk = mmHash21(pci + 12.9);
+              vec2 pr = vec2(0.45 + 0.40*ph.x, 0.35 + 0.30*ph.y);
+              vec2 pcn = (pci + 0.5)*PC + (ph.yx - 0.5)*max(PC - 2.0*max(pr.x, pr.y) - 0.1, 0.0);
+              float pd = length((pq - pcn)/pr) + 0.10*sin(pq.x*7.3 + pq.y*3.1 + pk*20.0) + 0.07*sin(pq.y*11.0 - pq.x*5.0);
+              float pAt = 1.0 - smoothstep(0.80, 1.0, pd);
+              r107Wd = pAt*step(pk, 0.24);
+              r107Ms = pAt*step(0.24, pk)*step(pk, 0.36);
+              r107Lz = max(1.0 - smoothstep(0.10, 0.85, footD), (1.0 - smoothstep(0.12, 0.60, pxdL - uRunner))*step(uRunner + 0.10, pxdL));
+              float tRes = smoothstep(0.050, 0.012, mpp.x);
+              vec3 tf = vec3(0.0, 0.40, 0.0);
+              if (tRes > 0.0) {
+                float hMul = mix(1.0, 1.55, r107Lz)*mix(1.0, 0.85, r107Wd)*mix(1.0, 0.45, r107Ms);
+                float tDen = mix(0.92, 0.98, r107Lz)*mix(1.0, 0.85, r107Wd)*mix(1.0, 0.22, r107Ms);
+                tf = r107Turf(pq, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, hMul, tDen);
+              }
+              float gnd = 0.10 + 0.16*r107Ms + 0.10*r107Wd;      // between the tufts: the sward's own dark
+              float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.12*r107Wd), tf.x);
+              pat += (tv - 0.31)*1.60*tRes*turf;
+              r107Res = tRes*turf;
+              float lgt = clamp(-pq.x*0.03 + (length(pq - uCamera.xz) - 9.0)*0.035, -0.6, 0.6);
+              pat += lgt*0.08*turf - r107Lz*0.03*turf;
+              r107Tip = tf.z*tRes*turf;
+            }
             if (lRes*dens > 0.001) {
               const float LC = 0.24;
               vec2 lci = floor(w/LC);
@@ -18850,13 +18957,16 @@ void main(){
      lawn is never one green: rank tussocks a stride across a stop darker
      and bluer, worn patches gone to a dry olive, and the two broken up at a
      hand's scale so the turf has a nap) */
+  /* (round 61 repair 107: its rank and worn patches were three noise taps
+     -- the "film grain" both survey-32 judges saw; the long grass, the
+     withered straw and the moss are drawn now, each placed by its own hash,
+     and the tufts' tips take the moon cold) */
   {
-    float tu1 = mmNoise(w*0.55 + 11.3), tu2 = mmNoise(w*2.3 + 5.1), tu3 = mmNoise(w*9.0 + 2.7);
-    float rank = smoothstep(0.50, 0.75, tu1*0.7 + tu2*0.3);
-    float worn = smoothstep(0.60, 0.82, (1.0 - tu1)*0.6 + tu2*0.4);
-    vec3 tA = alb*mix(1.0, 0.70, rank)*mix(vec3(1.0), vec3(0.86, 0.96, 1.10), rank);
-    tA = mix(tA, vec3(mmLum(alb))*vec3(1.05, 1.15, 0.55)*1.08, worn*0.55);
-    tA *= 0.88 + 0.24*tu3*smoothstep(0.03, 0.008, mp);
+    float rank = r107Lz;
+    vec3 tA = alb*mix(1.0, 0.90, rank)*mix(vec3(1.0), vec3(0.88, 0.97, 1.08), rank);
+    tA = mix(tA, vec3(mmLum(alb))*vec3(1.30, 1.12, 0.48)*1.06, r107Wd*0.45);
+    tA = mix(tA, vec3(mmLum(alb))*vec3(0.52, 1.16, 0.66)*0.96, r107Ms*0.60);
+    tA = mix(tA, vec3(mmLum(alb))*vec3(0.84, 1.08, 1.04)*1.45, r107Tip*0.60);
     alb = mix(alb, tA, turf);
   }
 #else
@@ -20826,6 +20936,13 @@ void main(){
     vec2 dc = w * 11.0;
     float dust = smoothstep(0.93, 1.0, mmHash21(floor(dc) + 71.3))
                * (1.0 - smoothstep(0.0, max(mp*11.0, 0.35), length(fract(dc) - 0.5)));
+#if MM_PAT == 13
+    /* (round 61 repair 107: not on the maze's drawn turf -- a crumb a pixel
+       across on a lawn was a pale dash lying flat, and the tufts' lit tips
+       are what catches the light there now) */
+    speck *= 1.0 - r107Res;
+    dust *= 1.0 - r107Res;
+#endif
     col += col * (speck * 1.45 + dust * 0.55) * drawable;
     col *= 1.0 - speck * 0.22;                      // and each one casts its own
   }
