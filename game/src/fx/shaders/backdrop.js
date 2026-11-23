@@ -29448,11 +29448,22 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
      inside the top and end arrises -- an inset panel. The sweep is taken
      inside the front too: the distance is to the bale's real edge) */
   if (fr < length(off) + 0.02) {
+    /* (round 61 repair 105, the link budget: a golden search carries one of
+       its two probes into the next step -- one new look at the front a
+       step, not two; the search ends where it did to a few microns) */
     float a = 0.0, b = 1.0;
-    for (int i = 0; i < 3; i++){
-      float m1 = a + (b - a)*0.382, m2 = a + (b - a)*0.618;
-      if (ydBaleF(r - off*m1, L, H) < ydBaleF(r - off*m2, L, H)) b = m2; else a = m1;
+    float m1 = 0.382, m2 = 0.618;
+    float f1 = ydBaleF(r - off*m1, L, H), f2 = ydBaleF(r - off*m2, L, H);
+    for (int i = 0; i < 2; i++){
+      bool lt = f1 < f2;
+      if (lt) b = m2; else a = m1;
+      float nm = lt ? a + (b - a)*0.382 : a + (b - a)*0.618;
+      float fn = ydBaleF(r - off*nm, L, H);
+      float om1 = m1, of1 = f1;
+      m1 = lt ? nm : m2; f1 = lt ? fn : f2;
+      m2 = lt ? om1 : nm; f2 = lt ? of1 : fn;
     }
+    if (f1 < f2) b = m2; else a = m1;
     d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), L, H)), ydBaleF(r - off, L, H));
   } else if (fr > 0.0) d = fr - length(off);
   /* which face: the front, the top (over it), or the end (beside it) */
@@ -29782,6 +29793,33 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     frS = mix(frS, (0.182 + 0.093*bh)*1.30, brk);
     frS = mix(0.26, frS, lodB);
     vec3 c = hay*mix(vec3(1.00, 0.98, 0.96), vec3(1.08, 0.96, 0.80), bh);
+    /* (round 61 repair 105, the link budget: the top's laid stalks and the
+       heap's loose ones were two loops of the same drawing -- a stroke held
+       in its own cell, two staggered runs -- and no pixel is on both. One
+       loop draws them, each run with its own cells, lean, length and width,
+       as they were) */
+    bool hpB = part > 19.5 && part < 29.5;
+    float stk = 0.0, stU = 0.0, stH = 0.5, shd = 0.0;
+    for (int l = 0; l < 2; l++){
+      vec2 cs = hpB ? vec2(l == 0 ? 0.030 : 0.022) : vec2(0.10, 0.028);
+      vec2 sh = hpB ? float(l)*vec2(0.37, 0.61) : float(l)*vec2(0.5, 0.5) + vec2(0.3, 0.2);
+      vec2 sq = hpB ? p : o;
+      vec2 g = sq/cs + sh;
+      vec2 gi = floor(g);
+      vec2 hh = mmHash22(hpB ? gi + seed*0.29 + float(l)*5.0 : gi + seed*0.37 + float(l)*7.0 + (top ? 9.0 : 0.0));
+      vec2 c0 = hpB ? (gi + 0.2 + 0.6*hh - sh)*cs : (gi + 0.5 + 0.30*(hh - 0.5) - sh)*cs;
+      float an = hpB ? (hh.y - 0.5)*1.3 + step(0.78, hh.x)*1.1 : (hh.y - 0.5)*0.90;
+      vec2 dir = vec2(cos(an), sin(an));
+      vec2 v = sq - c0;
+      float Ls = hpB ? cs.x*(0.85 + 0.60*hh.x) : 0.012 + 0.022*hh.x;
+      vec2 dv = v - dir*clamp(dot(v, dir), -Ls, Ls);
+      float dd = length(dv);
+      float up = dot(dv, vec2(-dir.y, dir.x));
+      float on = hpB ? clamp(0.5 - (dd - 0.0042)/pxs, 0.0, 1.0)
+                     : clamp(0.5 - (dd - 0.0052)/pxs, 0.0, 1.0)*step(0.25, hh.x + 0.3*hh.y);
+      shd = max(shd, (1.0 - smoothstep(0.0042, 0.0042 + 2.5*pxs, dd))*step(up, 0.0)*(1.0 - on));
+      if (on > stk) { stk = on; stU = up; stH = hh.x; }
+    }
     if (face < 0.5) {
       /* the long face: lit toward the key, a stop down away from it */
       c *= frS*(0.86 + 0.26*smoothstep(-1.0, 1.0, kk*o.x/bL));
@@ -29789,22 +29827,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* the top: lit, its stalks laid along it (two staggered layers of
          short strokes, each held inside its own cell -- round 47's) */
       float stR = mmLod(0.030, pxs);
-      float onS = 0.0, hS = 0.5;
-      for (int l = 0; l < 2; l++){
-        vec2 cs = vec2(0.10, 0.028);
-        vec2 sh = float(l)*vec2(0.5, 0.5) + vec2(0.3, 0.2);
-        vec2 g = o/cs + sh;
-        vec2 gi = floor(g);
-        vec2 hh = mmHash22(gi + seed*0.37 + float(l)*7.0 + (top ? 9.0 : 0.0));
-        vec2 c0 = (gi + 0.5 + 0.30*(hh - 0.5) - sh)*cs;
-        float an = (hh.y - 0.5)*0.90;
-        vec2 dir = vec2(cos(an), sin(an));
-        vec2 v = o - c0;
-        float L = 0.012 + 0.022*hh.x;
-        float sd = length(v - dir*clamp(dot(v, dir), -L, L)) - 0.0052;
-        float on2 = clamp(0.5 - sd/pxs, 0.0, 1.0)*step(0.25, hh.x + 0.3*hh.y);
-        if (on2 > onS) { onS = on2; hS = hh.x; }
-      }
+      /* (its stalks: the one loop above -- repair 105) */
+      float onS = stk, hS = stH;
       onS *= stR;
       c *= 0.95*(0.92 + 0.12*bh);
       /* (its strokes and its arris on the LIT colour, gWgShade, as 45's:
@@ -29860,25 +29884,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        its upper side with its own shadow under it, over the deeper gold of
        the straw beneath -- drawn, never a cut-out */
     if (part > 19.5 && part < 29.5) {
-      float stk = 0.0, stU = 0.0, stH = 0.5, shd = 0.0;
-      for (int l = 0; l < 2; l++){
-        float cs = l == 0 ? 0.030 : 0.022;
-        vec2 sh = float(l)*vec2(0.37, 0.61);
-        vec2 g = p/cs + sh;
-        vec2 gi = floor(g);
-        vec2 hh = mmHash22(gi + seed*0.29 + float(l)*5.0);
-        vec2 c0 = (gi + 0.2 + 0.6*hh - sh)*cs;
-        float an = (hh.y - 0.5)*1.3 + step(0.78, hh.x)*1.1;
-        vec2 dir = vec2(cos(an), sin(an));
-        vec2 v = p - c0;
-        float Ls = cs*(0.85 + 0.60*hh.x);
-        vec2 dv = v - dir*clamp(dot(v, dir), -Ls, Ls);
-        float dd = length(dv);
-        float up = dot(dv, vec2(-dir.y, dir.x));
-        float on = clamp(0.5 - (dd - 0.0042)/pxs, 0.0, 1.0);
-        shd = max(shd, (1.0 - smoothstep(0.0042, 0.0042 + 2.5*pxs, dd))*step(up, 0.0)*(1.0 - on));
-        if (on > stk) { stk = on; stU = up; stH = hh.x; }
-      }
+      /* (its stalks: the one loop above -- repair 105) */
       float hR = mmLod(0.022, pxs);
       float crown = 0.62 + 0.48*smoothstep(0.0, 0.065, p.y);
       /* (round 61 repair 100: the straw spilled past the bale's ends, its
