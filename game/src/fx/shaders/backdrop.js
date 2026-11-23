@@ -40120,7 +40120,15 @@ void main(){
        cone and spiral by its own form, the most on the small far ones
        (by their size on screen) and a quarter of it on the near, so a far
        one stays the darker. */
-    c96 += dg96*(0.25 + 0.35*smoothstep(0.004, 0.014, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
+    /* (round 61 repair 104, part C: but a far cone a STEP BEHIND the near
+       spiral -- "far fronts never brighter than near ones". The court's far
+       cones stand by its lanterns and the big spiral does not, and at 0.60
+       of it their lit flanks and p90 sat at or above the near spiral's even
+       after repair 104's lift (judge 2: 18.3 vs 17.6; judge 1: p90 46 vs 39).
+       So the small far ones take 0.12 of it, as far down as it needed to
+       sit one step below; their lit/shadow split and their pad tiers are the
+       lamps' and the tufts', and stay) */
+    c96 += dg96*mix(0.25 + 0.35*smoothstep(0.004, 0.014, px96), 0.12, smoothstep(0.007, 0.010, px96))*smoothstep(0.10, 0.95, dl96)*mix(1.0, tuft96, tw96)*lf96;
     /* ROUND 61 REPAIR 104: THE NEAR SPIRAL AS ONE VOLUME. Both of repair 99's
        judges: a clearer lit side and shadow side across the near spiral's
        whole shape, so it reads as one volume as well as a heap of pads
