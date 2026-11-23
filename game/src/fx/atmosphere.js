@@ -3403,7 +3403,11 @@ export const ROOM_KINDS = {
                   duckboard, cropped by the frame, and the towel horse with
                   its stool and pail between them) */
                { shape: 32, ahead: 3.4, across: 3.3, tone: 0.97, scale: 1.12, keep: true, hand: true, seed: 13.0 },
-               { shape: 32, ahead: 3.9, across: -3.4, tone: 0.97, scale: 1.08, keep: true, hand: true, seed: 17.5 },
+               /* (round 61 repair 98, repair 95's judges: "the near-left tubs
+                  cut" -- across -3.4 -> -2.45, so the whole bath, both rolled
+                  ends and its claw feet, stands in the frame, in front of the
+                  towel bench's end and clear of it) */
+               { shape: 32, ahead: 3.9, across: -2.45, tone: 0.97, scale: 1.08, keep: true, hand: true, seed: 17.5 },
                { shape: 32, ahead: 5.4, across: 1.4, tone: 0.96, keep: true, seed: 43.0, hM: 1.25, wM: 1.90 },
                /* (round 39 graft: and the towel bench with its pail across
                   from the horse, under the hand in a fight) */
@@ -3432,7 +3436,11 @@ export const ROOM_KINDS = {
          near end, high enough to look down INTO it. */
       /* (graft: and a bath at the pool's corner, ULTRAMARINE's) */
       { subject: 'pool', layout: 'colonnade', file: 6, fileX: 0.74, swap: [[32, 2]],
-        near: [{ shape: 32, x: 7.4, z: -2.6, tone: 0.95, free: true, seed: 16.6 },
+        /* (round 61 repair 98, repair 95's judges: "the pool view's
+           left-edge bench and sheet are still cut" -- the sheeted bath at the
+           pool's corner in 7.4 -> 6.7 and the towel horse in front of it
+           across 5.5 -> 4.8, both whole in the frame; the bench was) */
+        near: [{ shape: 32, x: 6.7, z: -2.6, tone: 0.95, free: true, seed: 16.6 },
                /* (round 39: the towel horse on the coping at the near
                   right, and a bath on the near left) */
                { shape: 32, ahead: 6.3, across: -4.5, tone: 0.97, keep: true, seed: 44.0, hM: 1.25, wM: 1.90 },
@@ -3446,7 +3454,7 @@ export const ROOM_KINDS = {
                   second towel horse with its stool and pail at the left
                   edge, in the lamp's light laid wider over them) */
                { shape: 32, ahead: 7.1, across: 1.5, tone: 0.97, keep: true, seed: 17.6, scale: 0.82 },
-               { shape: 32, ahead: 7.6, across: 5.5, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
+               { shape: 32, ahead: 7.6, across: 4.8, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
                /* (round 47 graft, TANZANITE's: and at the near rail on the
                   apron's other side, which fell to black, the stool with its
                   towels and the pail, in the gallery sconces' light, pool2) */

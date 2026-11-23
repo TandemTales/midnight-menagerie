@@ -16149,6 +16149,15 @@ uniform float uBack92;
    eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
 uniform float uSide95;
 #endif
+#if MM_PAT == 1 && MM_R25W == 0
+/* (round 61 repair 98: the room's own warm lamps the eye can SEE -- the two
+   strongest, Backdrop.syncCamera -- for the wet tiles' streaks: per lamp the
+   way to its foot from the eye's on the floor (x, y), how far (z) and its
+   height (w); and its colour at its strength, black for none. See THE NEAR
+   TILES WET below) */
+uniform vec4 uSrc98[2];
+uniform vec3 uSrcC98[2];
+#endif
 uniform float uNearFall;
 uniform vec4  uNearPool;
 uniform vec3  uNearPoolC;
@@ -19989,6 +19998,7 @@ void main(){
   float tk95 = 0.0;      // (round 61 repair 95: 1 on the glazed tiles -- not the duckboard, the drain, the water)
   float kB95 = 0.0;      // (round 61 repair 95: how much of the hall's lamps the left floor takes -- THE BATH HALL'S LEFT FLOOR)
   float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
+  float gj98 = 0.0, gv98 = 0.5;   // (round 61 repair 98: the joints, and each tile's own hash -- THE NEAR TILES WET)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -20061,6 +20071,8 @@ void main(){
       float gro3 = 1.0 - smoothstep(0.005, 0.005 + gpx*1.1, min(0.5 - tf3.x, 0.5 - tf3.y)*0.26);
       tile = mix(tile, vec3(0.008, 0.010, 0.013), gro3*0.85*lod3);   // (round 47 graft: inked darker)
       gro = max(gro, gro3*lod3*0.8);
+      gj98 = max(gro, gro3*lod3);   // (round 61 repair 98)
+      gv98 = g3;
       {
         vec2 e95 = (0.5 - tf3)*0.26;                          // metres in from the nearest edge, each way
         float lw95 = max(gpx*1.6, 0.008);
@@ -20755,6 +20767,9 @@ void main(){
     float sq2 = dot(sq, sq);
     if (uIsCeiling < 0.5 && sq2 < 4.84) col += alb * uStageCol * exp(-sq2) * (0.55 + 0.45*smear);
   }
+#if MM_PAT == 1 && MM_R25W == 0
+  float sh98 = 1.0;   // (round 61 repair 98: what the figures' shadows leave of the floor -- THE NEAR TILES WET)
+#endif
   if (uIsCeiling < 0.5 && all(greaterThan(w, uActorBox.xy)) && all(lessThan(w, uActorBox.zw))) {
     float occl = 0.0;
     /* THE KEY FINDS THE FLOOR THEY STAND ON. A shadow on an unlit floor is
@@ -20811,6 +20826,9 @@ void main(){
        be taken) */
     col += alb * uKeyCol * lit * (0.55 + 0.45*smear) * 1.7;
     col *= 1.0 - clamp(occl, 0.0, 0.94);
+#if MM_PAT == 1 && MM_R25W == 0
+    sh98 = 1.0 - clamp(occl, 0.0, 0.94);
+#endif
   }
 
   /* ---- the drawn line ----------------------------------------------------
@@ -21167,6 +21185,57 @@ void main(){
     float Lc95 = mmLum(col);
     vec3 gz95 = max(Lc95 + (alb/max(mmLum(alb), 1e-4) - 1.0)*Lc95*1.25, vec3(0.0))*1.06;   // (the 6%: a glaze's blue-green reads a shade darker than the lamp's olive at the same luminance -- measured, so the tile holds its value)
     col = mix(col, gz95, (0.45 + 0.25*dk95)*kc95);
+  }
+  /* ---- ROUND 61 REPAIR 98: THE NEAR TILES WET ---------------------------
+     Repair 95's paired judges, both: the near tiles read as glazed only up
+     close -- "a reflection or specular streak on the near tiles so they read
+     as wet glaze" at 1x. Each source the eye can SEE in the frame lies in the
+     wet glaze as a wet floor holds it: where the mirror angle from the eye
+     meets the floor, and from there drawn out long toward the eye (the
+     rough wet film spreads a reflection along the line of sight and hardly
+     at all across it). The warm lamps warm (uSrc98: a practical lamp inside
+     the frame, Backdrop.syncCamera), the windows cold, one soft streak a
+     window (uWinA/B, as winLit places them). On the glaze only: every
+     joint stays dark, so the streak is soft along its length and cut crisp
+     at each tile; each tile's film its own (gv98); under a figure's shadow,
+     none (sh98); strongest on the near tiles and gone by twelve metres. Not
+     the duckboard, the drain or the water (tk95). Arithmetic only. */
+  if (uIsCeiling < 0.5 && tk95 > 0.0) {
+    float nr98 = tk95*sh98*(1.0 - gj98)*(1.0 - smoothstep(4.0, 12.0, vDepth))*(0.80 + 0.40*gv98);
+    if (nr98 > 0.0) {
+      vec2 p98 = vWorld.xz - uCamera.xz;
+      float he98 = max(uCamera.y, 0.3);
+      float a98 = max(length(p98), 0.3);   // how far out on the floor, from the eye's foot
+      float sE98 = he98/a98;               // the slope the eye's ray climbs again off this tile
+      vec3 s98 = vec3(0.0);
+      for (int i = 0; i < 2; i++) {
+        vec4 S = uSrc98[i];
+        float al = dot(p98, S.xy);
+        float ac = (p98.x*S.y - p98.y*S.x)/max(al, 0.3);   // across the lamp's line, as the eye sees it
+        float sv = sE98 - S.w/max(S.z - al, 0.3);           // the mirror angle missed, up (toward the eye) or down
+        float lg = sv > 0.0 ? sv*0.9 : sv*sv*600.0;          // (long toward the eye, short past the mirror)
+        s98 += uSrcC98[i]*(exp(-ac*ac*1600.0 - lg)*step(0.0, al));
+      }
+      /* the windows: a wall of them (uWinM.w 0), as the moon comes through */
+      if (uWinL.w > 0.0 && uWinM.w < 0.5) {
+        float dz98 = uWinA.w - uCamera.z;
+        float tw98 = dz98/(p98.y < -1e-3 ? p98.y : -1e-3);   // the eye's line carried on to the window wall
+        float xw98 = uCamera.x + p98.x*tw98;
+        float aw98 = a98*tw98;                              // the wall, out along it
+        float top98 = uWinB.x + uWinB.y + (uWinB.w > 0.5 ? uWinB.z : 0.0);
+        float svT = sE98 - top98/max(aw98 - a98, 0.3);
+        float svS = sE98 - uWinB.x/max(aw98 - a98, 0.3);
+        float lgW = svT > 0.0 ? svT*0.9 : (svS < 0.0 ? svS*svS*600.0 : 0.0);
+        float k98 = clamp(floor((xw98 - uWinA.x)/max(uWinA.y, 1e-3) + 0.5), 0.0, max(uWinA.z - 1.0, 0.0));
+        float wx98 = xw98 - (uWinA.x + k98*uWinA.y);
+        /* one soft streak a window, as wide as the window's middle (the
+           pool's whole glazed screen is no lamp: its middle bay, under the
+           clock) */
+        float qw98 = wx98/min(uWinB.z, 1.45);
+        s98 += uWinC*(uWinL.w*0.23*exp(-qw98*qw98*5.0 - lgW)*step(0.0, tw98));
+      }
+      col += s98*nr98*0.140;
+    }
   }
 #endif
   if (uNearDark > 0.0) {
