@@ -20904,14 +20904,54 @@ void main(){
       vec2 dp = vWorld.xz - (uRug.xy + vec2(-uRug.z - 1.05, -0.35));
       float dr = length(dp);
       puddle = max(puddle, mmCover(0.95 + 0.10*sin(atan(dp.y, dp.x)*3.0 + 1.0) - dr)*smoothstep(1.0, 3.0, vDepth));
-      float ring = 1.0 - smoothstep(0.022 - mp, 0.022 + mp, abs(dr - 0.20));
-      float disc = 1.0 - smoothstep(0.20 - mp, 0.20 + mp, dr);
-      float sa = abs(fract(atan(dp.y, dp.x)*12.0/6.2832) - 0.5)*6.2832/12.0*dr;
-      float slot = (1.0 - smoothstep(0.012 - mp*0.7, 0.012 + mp*0.7, sa))*step(0.05, dr)*step(dr, 0.17);
-      vec3 brass = vec3(0.70, 0.52, 0.24);
-      vec3 drn = mix(brass*0.55, vec3(0.008, 0.010, 0.012), slot);
-      drn = mix(drn, brass*0.85, ring);
-      alb = mix(alb, drn*Lf*5.0, disc);
+      /* ROUND 61 REPAIR 108b (repair 108's two judges, of the radial drain:
+         "a cartwheel or sunburst with no dark recess to say hole"; of 108's
+         parallel bars, cut: "at those low angles the bars fade to a faint
+         hatch"). A drain is a HOLE with a grate in it, so the hole is drawn
+         first: a lit brass rim (108's collar: dished a little toward the
+         middle, so the slope away from the key faces it, its outer arris
+         catching the key and its inner lip catching it where it turns down
+         on the far side), then the eye's ray followed down past the lip to
+         the grate 3.5 cm below -- where it meets the hole's wall first (the
+         far side, from every eye) that wall, darkening as it goes down; a
+         dark gap all round between the wall and the grate; and the grate a
+         COARSE cross-grid, four openings across and three deep, its bars
+         along the room 2.2 cm and across it 3.4 cm (the foreshortened way
+         wider, so no bar packs under a pixel and a half where the hall and
+         the steam room see it low), each lit on its key edge, over near-black
+         openings, in a solid frame. Kept from the radial drain: its brass
+         and its round plate the puddle runs to; from 108's: the collar, the
+         tile's glaze stopping at a joint, the value the floor's own (Lm, not
+         the checker's), the bars lit on the key's side. Arithmetic only, the
+         slots' atan gone. */
+      float fc8 = dot(dp, k8)/max(dr, 1e-4);                      // +1 on the key's side of the drain
+      float disc = clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0);
+      vec3 brass = vec3(0.60, 0.47, 0.27)*Lm;
+      /* the rim, its arrises, and the joint where the tile's glaze stops */
+      vec3 drn = brass*(0.86 - 0.18*fc8
+                        + 0.40*clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*max(fc8, 0.0)
+                        + 0.40*clamp((0.170 - dr)/mp + 0.5, 0.0, 1.0)*max(-fc8, 0.0))
+               *(1.0 - 0.80*clamp((dr - 0.200)/mp + 0.5, 0.0, 1.0));
+      /* the hole: the ray at the grate's depth */
+      vec2 qg = dp - toE*0.035;
+      float rg = length(qg);
+      /* the grate: a frame, and bars on a 7.5 x 10.5 cm grid */
+      float sx8 = (fract(qg.x/0.075 + 0.5) - 0.5)*0.075;          // across a bar along the room, from its middle
+      float sz8 = (fract(qg.y/0.105) - 0.5)*0.105;                // across a bar across the room
+      float lx8 = mmLod(0.075, mpp.x), lz8 = mmLod(0.105, mpp.y);
+      float bx8 = clamp((0.011 - abs(sx8))/mpp.x + 0.5, 0.0, 1.0);
+      float bz8 = clamp((0.017 - abs(sz8))/mpp.y + 0.5, 0.0, 1.0);
+      float bar8 = max(1.0 - (1.0 - mix(0.293, bx8, lx8))*(1.0 - mix(0.324, bz8, lz8)),
+                       clamp((rg - 0.128)/mp + 0.5, 0.0, 1.0));
+      float hl8 = max(clamp((sx8*sign(k8.x) - 0.002)/mpp.x + 0.5, 0.0, 1.0)*abs(k8.x)*bx8*lx8,
+                      clamp((sz8*sign(k8.y) - 0.004)/mpp.y + 0.5, 0.0, 1.0)*abs(k8.y)*bz8*lz8);
+      vec3 gap8 = vec3(0.010, 0.011, 0.012);
+      vec3 hol8 = mix(gap8, brass*(0.56 + 0.42*hl8), bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0));
+      /* ...and the hole's wall where the ray meets it before the grate */
+      float fW8 = clamp((0.160 - dr)/max(rg - dr, 1e-4), 0.0, 1.0);   // how far down it meets the wall
+      hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+      drn = mix(drn, hol8, clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
+      alb = mix(alb, drn, disc);
       tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
