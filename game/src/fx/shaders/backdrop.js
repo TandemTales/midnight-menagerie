@@ -19265,9 +19265,10 @@ void main(){
       float nE9 = smoothstep(0.20, 0.60, gn9.y);
       /* (repair 109b: the face a half again as tall -- a heap, not a mat --
          and its lip never a ruled line: the crown's front edge comes
-         forward and back along it, a stalk's length or so) */
-      float lx9 = w.x/0.035;
-      float lpH9 = fh9*(1.05 + 0.50*mix(mmHash11(floor(lx9)*2.17 + 0.6), mmHash11(floor(lx9)*2.17 + 2.77), smoothstep(0.0, 1.0, fract(lx9))));
+         forward and back stalk by stalk, by the stalk columns' own hash) */
+      float cX9 = w.x/0.011;
+      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
+      float lpH9 = fh9*(1.05 + 0.50*fract(cH9*2.71));
       float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(lpH9*0.67, lpH9, dpx9));
       float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - lpH9*1.02)));
       /* (behind the far edge the bank along the stalls rises again, so the
@@ -19275,8 +19276,6 @@ void main(){
       vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
       float fT9 = smoothstep(0.20, 0.60, -gT9.y/max(length(gT9), 1e-4));
       float dT9 = 0.35*(mT9 + frz - 0.535)/max(length(dmT9), 1e-5);
-      float cX9 = w.x/0.011;
-      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
       float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
       float nr9 = smoothstep(0.015, 0.011, mp);   // (repair 109b: a NEAR drift -- see below)
       /* the stalks matted in it, packed every way, two layers */
@@ -19320,8 +19319,7 @@ void main(){
          1x", "the stalks only slightly warmer than the floor". The heap's
          OWN shading, in its straw -- nothing laid on the flags round it:
          - its CROWN (high, out of its near face and lip) takes the lamps:
-           its stalks lighter and warmer, a few standing proud of it, each
-           lit on the key's side;
+           its stalks lighter and warmer;
          - its near FACE in its own shade under the crown, a stop down, the
            crown's stalks hanging down it from the lip, each its own length,
            lit; the lip a line of light;
@@ -19356,14 +19354,6 @@ void main(){
       float sLt9 = smoothstep(-0.0015, 0.0015, stU);
       alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9)
                     *mix(vec3(1.0), vec3(2.05, 1.85, 1.30), eg9), stk*(1.0 - body)*0.88);
-      /* (109b: a few of the crown's stalks standing proud of it, each lit
-         on the key's side and a shade on the other, a pixel and more wide) */
-      float cY9b = w.y/0.10;
-      float sh9 = mmHash11(floor(cX9)*1.91 + floor(cY9b)*7.37 + 0.4);
-      float sx9 = (fract(cX9) - 0.5)*0.011;
-      float prd9 = crn9*body*sRes*step(0.86, sh9)*step(fract(cY9b), 0.20 + 0.30*fract(sh9*13.1))
-                 *(1.0 - smoothstep(max(0.0030, 0.6*mpp.x), max(0.0030, 0.6*mpp.x) + mpp.x, abs(sx9)));
-      alb = mix(alb, hay*vec3(1.10, 1.02, 0.84)*mix(1.18, 0.78, step(0.0, sx9)), prd9*0.85);
       /* (the crown's stalks standing up past its far edge, each its own height) */
       float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
       alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);
