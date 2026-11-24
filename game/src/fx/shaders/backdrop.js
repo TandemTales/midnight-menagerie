@@ -30782,6 +30782,21 @@ float ydBalesSD(vec2 m, float seed, out float part){
      the floor at its own lean, clear of the floor line, its outline the
      stalks' own ragged ends -- so no edge of the spill is ruled. (A lone
      stalk is too thin for the prop's edge ramp: it came back a ghost) */
+  /* (round 61 repair 105 -- both repair 100 judges: the spill is "not yet a
+     true scatter", "a few single strands scattered on the floor". Past the
+     heap, single stalks lying on the flags, each at its own angle on the
+     floor and its own length, fewer the farther from the bale; two
+     staggered runs of cells, a stalk to a cell and held inside it. A stalk
+     a stalk's width is eaten by the prop's edge ramp and its pen (repair
+     100's came back ghosts), so each lies in a see-through carrier ~3 px
+     each side of it -- the field is the carrier's, the stalk itself is laid
+     on by the paint's alpha -- and only where nothing else of the bale is) */
+  vec3 skI = vec3(1e3, 0.0, 1.0);
+  /* (and on the key's side of the bale only: on the other the stalks lie in
+     the foot lamp's pool on the flags, which the prop's own light does not
+     reach -- capped at the prop's ceiling they came back faint grey dashes
+     at the flags' own value, and two at one height read as a dashed rule) */
+  float kSk = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*ydMir(seed);
   float st = 1e3;
   for (int l = 0; l < 2; l++){
     const float cs = 0.070;
@@ -30800,39 +30815,36 @@ float ydBalesSD(vec2 m, float seed, out float part){
     float dd = length(v - dir*clamp(al, -Ls, Ls)) - rr
              + (mmHash11(floor(al/0.007) + gi*7.1 + float(l)*3.3) - 0.5)*0.005 + (1.0 - keep);
     st = min(st, dd);
-  }
-  /* (round 61 repair 105 -- both repair 100 judges: the spill is "not yet a
-     true scatter", "a few single strands scattered on the floor". Past the
-     heap, single stalks lying on the flags, each at its own angle on the
-     floor and its own length, fewer the farther from the bale; two
-     staggered runs of cells, a stalk to a cell and held inside it. A stalk
-     a stalk's width is eaten by the prop's edge ramp and its pen (repair
-     100's came back ghosts), so each lies in a see-through carrier ~3 px
-     each side of it -- the field is the carrier's, the stalk itself is laid
-     on by the paint's alpha -- and only where nothing else of the bale is) */
-  vec2 skI = vec2(1e3, 0.0);
-  /* (and on the key's side of the bale only: on the other the stalks lie in
-     the foot lamp's pool on the flags, which the prop's own light does not
-     reach -- capped at the prop's ceiling they came back faint grey dashes
-     at the flags' own value, and two at one height read as a dashed rule) */
-  float kSk = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*ydMir(seed);
-  for (int l = 0; l < 2; l++){
-    const float cs = 0.075;
-    float gi = floor(p.x/cs + float(l)*0.5);
-    vec2 hh = mmHash22(vec2(gi*2.71 + float(l)*13.0 + 5.0, seed*0.61 + 1.7));
-    float cx = (gi + 0.5 + (hh.x - 0.5)*0.10 - float(l)*0.5)*cs;
-    float e = max(-0.66 - cx, cx - 0.377);
-    float keep = step(hh.y, 1.0 - smoothstep(0.03, 0.34, e))*step(0.022, e)*step(0.0, kSk*(cx + 0.14));
+    /* (round 61 repair 113, the link budget: the single stalks (repair 105,
+       below) lie in the spill's own cells -- one loop, not two -- each with
+       its own place in its cell, its own keep and its own hash, so a stalk
+       may run in under a clump of the spill, as a stalk does) */
+    vec2 hk = fract(hh*vec2(31.7, 23.3) + vec2(0.41, 0.73));
+    float sx = (gi + 0.5 + (hk.x - 0.5)*0.10 - float(l)*0.5)*cs;
+    float es = max(-0.66 - sx, sx - 0.377);
+    float ks = step(hk.y, 1.0 - smoothstep(0.03, 0.34, es))*step(0.022, es)*step(0.0, kSk*(sx + 0.14));
     /* its lie on the floor: across it, or back into it (foreshortened) */
-    float an = fract(hh.x*7.31 + hh.y*3.7)*3.1416;
-    vec2 dir = normalize(vec2(cos(an) + 0.30*sin(an), 0.34*sin(an)));
-    float Ls = min(0.024 + 0.030*fract(hh.y*5.3), 0.0215/max(abs(dir.x), 0.30));
-    float cy = 0.007 + Ls*abs(dir.y) + 0.070*fract(hh.x*4.7 + hh.y*1.9)*(1.0 - 0.45*smoothstep(0.05, 0.25, e));
-    vec2 v = p - vec2(cx, cy);
-    float al = clamp(dot(v, dir), -Ls, Ls);
-    vec2 w = v - dir*al;
-    float dd = length(w) + (1.0 - keep)*1e3;
-    if (dd < skI.x) skI = vec2(dd, dot(w, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0));
+    /* (round 61 repair 113 -- both repair 105 judges: "identical straight
+       rods", "matchsticks", two "parallel like an = sign". Each cell along
+       the bale's foot turned 0.618 of a half turn on from the one beside it
+       (the two runs' cells interleave), so no two side by side lie parallel) */
+    float a2 = (fract((2.0*gi + 1.0 - float(l))*0.618) + (hk.x - 0.5)*0.10)*3.1416;
+    vec2 d2 = normalize(vec2(cos(a2) + 0.30*sin(a2), 0.34*sin(a2)));
+    vec2 nr = vec2(-d2.y, d2.x);
+    float L2 = min(0.018 + 0.036*fract(hk.y*5.3), 0.0200/max(abs(d2.x), 0.30));
+    vec2 v2 = p - vec2(sx, 0.014 + L2*abs(d2.y) + 0.070*fract(hk.x*4.7 + hk.y*1.9)*(1.0 - 0.45*smoothstep(0.05, 0.25, es)));
+    float a3 = clamp(dot(v2, d2), -L2, L2);
+    float u = a3/L2;
+    /* (and each bent -- its middle bowed off the line between its ends, its
+       own way and amount -- its own thickness, thinning to its ends) */
+    vec2 w = v2 - d2*a3 - nr*(fract(hk.y*9.7) - 0.5)*0.24*L2*(1.0 - u*u);
+    float d3 = length(w) - (fract(hk.x*3.9) - 0.5)*0.0016 + 0.0012*u*u + (1.0 - ks)*1e3;
+    /* (its light: it lies in the bale's cast shadow -- "lit bright even
+       though they sit inside the bale's dark cast shadow" -- so a dim warm
+       line, its own value, with only one end catching the light) */
+    float lk = mix(0.46 + 0.12*fract(hk.y*2.3), 1.05, smoothstep(0.30, 0.90, u*sign(fract(hk.x*11.3) - 0.5)))
+             *(0.85 + 0.25*fract(hk.x*17.9));
+    if (d3 < skI.x) skI = vec3(d3, dot(w, nr)*(d2.x < 0.0 ? -1.0 : 1.0), lk);
   }
   float oth = min(min(bale2, hp), st);
   float skC = skI.x - 0.011;
@@ -30842,8 +30854,10 @@ float ydBalesSD(vec2 m, float seed, out float part){
   part = mix(part, 41.0, step(lw, min(bale, ws) - 1e-7));
   if (hp < bale2) part = 20.0;
   if (st < min(bale2, hp)) part = 25.0;
-  /* (its upper side rides in its part: 26 +- 0.3) */
-  if (skC < oth && oth > 0.0) part = 26.0 + 0.30*clamp(skI.y/0.0050, -1.0, 1.0);
+  /* (its upper side rides in its part: 26 +- 0.3; and its light in the top
+     bale's distance, which the paint reads for the bales' pen only -- never
+     on a stalk) */
+  if (skC < oth && oth > 0.0) { part = 26.0 + 0.30*clamp(skI.y/0.0050, -1.0, 1.0); gYdB1 = skI.z; }
   /* the hay fork stuck in the top bale, its ash shaft leaning out */
   if (seed > 75.0) {
     float fk = wgSeg(p, vec2(0.26, 0.82), vec2(0.58, 1.62), 0.016);
@@ -31236,11 +31250,15 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        lit along its upper side and a step down under it, as the spill is
        lit -- the carrier round it see-through. Its distance is the field's
        own, less the carrier; its upper side rides in its part number) */
+    /* (repair 113 -- both repair 105 judges: thicker, straighter and paler
+       than "the thin, warm, curved strands" already on this floor, and lit
+       in the shadow. Thinner, warmed toward the floor's straw, and each its
+       own light from the field -- dim in the bale's shadow, one end lit) */
     if (part > 25.5 && part < 26.5) {
-      float rS = max(0.0040, 1.15*pxs);
+      float rS = max(0.0026, 0.80*pxs);
       float upS = (part - 26.0)/0.30*0.0050/max(rS, 1e-5);
-      c = hay*0.86*(0.74 + 0.62*smoothstep(-0.35, 0.35, upS))
-        *1.45*(1.0 + 0.75*step(kk*(p.x + 0.14), 0.0));
+      c = hay*vec3(1.06, 0.84, 0.66)*0.86*(0.74 + 0.62*smoothstep(-0.35, 0.35, upS))
+        *1.45*gYdB1*(1.0 + 0.75*step(kk*(p.x + 0.14), 0.0));
       gWgAlpha = clamp(0.5 - (d + 0.011 - rS)/pxs, 0.0, 1.0);
     }
     /* the loose wisps: lit straw */
