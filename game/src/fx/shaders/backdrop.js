@@ -30527,7 +30527,10 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
      pixel no shape of theirs reaches; wgPaint's is behind the same shapes.
      The Kennels' keeps it (MM_SH42): without it the D3D compiler laid out
      the Kennels' program differently, 1 level in 2-5 pixels of six rooms.) */
-#if MM_SH42 || MM_SH44 || MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76 || MM_SH77 || MM_SH78 || MM_SH79 || MM_SH80 || MM_SH81 || MM_SH82 || MM_SH83 || MM_SH84
+  /* (round 61 repair 105, the link budget: the Kennels' no longer -- 1 level
+     in a few pixels is under any eye, and the bales' paint needs the room;
+     the zinc tub, 42, keeps it wherever the kennels' yard, 40, is not) */
+#if (MM_SH42 && MM_SH40 == 0) || MM_SH44 || MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76 || MM_SH77 || MM_SH78 || MM_SH79 || MM_SH80 || MM_SH81 || MM_SH82 || MM_SH83 || MM_SH84
   else { float pt; d = wgOrrery(q, seed, pt); }
 #endif
   return d*sc;
