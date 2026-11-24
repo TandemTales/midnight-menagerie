@@ -5047,18 +5047,46 @@ float wLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
    wLobes again -- the link budget -- and each cluster one of three sizes by
    its own hash, small, middling or large, never a lattice of one rosette) */
 #define TF101TW 0.15
+/* (round 61 repair 106: both repair-102 judges -- the largest near-wall
+   clusters read as pillows, "rounded and highlight-rimmed, like
+   cauliflower", a smooth disc's outline. A big cluster near the eye is cut
+   leaf: its edge is the points of the leaves along it, so where a cluster is
+   large on screen (its own radius over TF106R0-TF106R1 px; gTf106A the
+   caller's cluster unit in px) its outline is broken into 7-9 leaf points
+   round it, each its own length by its own hash, a notch between two
+   biting through to the deep green of the bush. Small and far clusters are
+   exactly as they were. gTf106R: the front cluster's own radius; gTf106K
+   how big it is on screen, 0-1, for the face's shading (yewTuft101).) */
+#define TF106R0 7.0
+#define TF106R1 12.0
+float gTf106A = 0.0, gTf106R = 0.75, gTf106P = 0.0, gTf106K = 0.0;
 float wLobesC(vec2 c, float jit, float sd, out float id, out vec2 off){
   vec2 b = floor(c - 0.5);
-  float h = -1.0, bs = -1.0;
+  float h = -1.0, bs = -1.0, hx = 0.0;
   id = 0.0;
   off = vec2(0.0);
   for (int k = 0; k < 4; k++){
     vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(o + sd);
     vec2 dv = c - (o + 0.5 + (hs - 0.5)*jit);
-    float hh = 0.61 + 0.22*hs.x + 0.11*floor(hs.x*2.5) - length(dv);
+    float hc = 0.61 + 0.22*hs.x + 0.11*floor(hs.x*2.5);
+    float hh = hc - length(dv);
     float sc = hh + 2.0*hs.y*step(TF101TW, hh);
-    if (sc > bs){ h = hh; bs = sc; id = hs.y; off = dv; }
+    if (sc > bs){ h = hh; bs = sc; id = hs.y; off = dv; gTf106R = hc; hx = hs.x; }
+  }
+  /* (the front cluster's leaf points: where a notch bites, the pocket;
+     round it by a diamond angle, 0-4, not atan -- the link budget -- so the
+     points come a little closer at the diagonals, as leaves do not keep
+     step) */
+  float kN = smoothstep(TF106R0, TF106R1, (gTf106R - TF101TW)*gTf106A);
+  gTf106K = kN;
+  if (kN > 0.0){
+    float n = 7.0 + floor(fract(hx*5.3)*3.0);
+    float da = 1.0 - off.x/(abs(off.x) + abs(off.y) + 1e-6);
+    float t = (off.y < 0.0 ? 4.0 - da : da)*0.25*n + fract(id*11.3);
+    float hi = mmHash11(mod(floor(t), n) + hx*61.0 + id*17.0);
+    float tp = 1.0 - abs(2.0*fract(t + 0.18*(hi - 0.5)) - 1.0);
+    h += kN*((0.06 + 0.12*hi)*tp - 0.095);
   }
   return h;
 }
@@ -5155,7 +5183,7 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 }
 float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   lip = 0.0;
-  gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0;
+  gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0; gTf106P = 0.0;
   /* (repair 102: g, the clusters' size here -- larger on a near face, in
      proportion to its depth, so the eye reads the wall receding) */
   float g = gTf102G;
@@ -5174,8 +5202,9 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   vec2 P = vec2(gTf102U + 0.20*mg.x/g, (p.y - 1.6 + 0.20*mg.y)/g + 1.6);
   vec2 cp = vec2(P.x + 0.22*sin(P.y*2.1 + sd), P.y + 0.14*sin(P.x*1.7 + sd*2.0));
   float cid; vec2 co;
-  float cl = wLobesC(cp/vec2(0.15, 0.10), 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
   float apx = 0.12*g/max(px, 1e-5);             // a cluster's unit in pixels
+  gTf106A = apx;
+  float cl = wLobesC(cp/vec2(0.15, 0.10), 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
   float dc = length(co);
   float R = max(dc + cl - TF101TW, 0.30);       // its own radius, to the pocket's margin
   vec2 fq = co/R;
@@ -5189,10 +5218,26 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
      harder, and on a far face, where the clusters are small, the mass's
      light a little stronger so the face holds its contrast) */
   float ld = dot(fq, vec2(-0.45, 0.89));
-  float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*msh, 0.15, 1.9);
-  float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
-           * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
-           * (0.88 + 0.24*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li)
+  /* (round 61 repair 106: A SHEARED FACE. Judge 2: "a clipped hedge would
+     show a flatter sheared face with the swells under it". A big cluster
+     near the eye (kF, by its own radius on screen) is cut, not a ball: most
+     of it one value, the light turning only in its last third toward the
+     rim -- so 102's swells carry the form and the clusters ride on them --
+     its lip a crisp pixel or two on the upper-left edge alone (ep, px in
+     from its edge), not a broad crescent half round it; its underside turns
+     away only at the rim. Small and far clusters as they were.) */
+  float kF = gTf106K;
+  float ep = (cl - TF101TW)*apx;
+  float rim = smoothstep(mix(0.35, 0.62, kF), 0.95, frr);
+  float ldF = ld*mix(1.0, rim, kF);
+  /* (the face itself one lit plane, pl -- the crescent's light spread over
+     the whole cut face out to its rim, so nothing lit goes dark) */
+  float pl = 0.16*kF*(1.0 - rim*rim);
+  float sL = smoothstep(0.05, 0.50, ld);
+  float li = (sL*mix(smoothstep(0.48, 0.86, frr), 2.20*clamp((2.6 - ep)/1.9, 0.0, 1.0)*sL, kF) + pl)*clamp(1.0 + 0.9*msh, 0.15, 1.9);
+  float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ldF + 0.10*kF, 0.0, 1.0))
+           * (1.0 - (0.28 + 0.34*kF)*rim*smoothstep(0.0, -0.80, fq.y))
+           * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li)
            * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
   tn = mix(0.30*(1.0 + 0.40*mh), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
@@ -5204,8 +5249,9 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   gTf101Pk = (1.0 - v)*w;
   gTf101Tw = tw*(1.0 - v)*w;
   gTf101H = mix(0.5, cid, w*v);
-  gTf101D = sqrt(max(1.0 - frr*frr, 0.0))*v*w;
+  gTf101D = sqrt(max(1.0 - frr*frr, 0.0))*(1.0 - 0.6*kF)*v*w;
   lip = li*v*w;
+  gTf106P = kF*(1.0 - rim*rim)*v*w;
   return mix(1.0, tn/0.93, w)*TF101K;
 }
 /* ROUND 31 GRAFT (SAFFLOWER's, all three judges: "the fine, small-leaf
@@ -5255,8 +5301,16 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
      1280. Where the shoots are under a few pixels this was their tone's
      fallback, 0.84 x 1.0 -- a stop over the drawn shoots' own mean -- so
      the smaller the frame, the paler the yew. The fallback is their mean) */
-  tone = massT * mix(0.74, 0.52 + 0.52*s1, l1) * mix(0.92, 0.70 + 0.38*s2, l2);
   lit = clamp(0.30 + 4.0*rise0, 0.0, 1.0) * mix(0.8, 0.55 + 0.55*s1, l1);
+  /* (the leaf clusters, yewTuft101 -- below -- taken first, for repair
+     106: on a big cluster's cut face the sprays are cut too, each a flat
+     facet between its seams, not a floret lit on its own top (the
+     cauliflower): over the face, gTf106P, the facet's own top-lit ramp, o1,
+     goes to its mean; its seams, its value and the fine leaf, s2, stay) */
+  float tfLip;
+  float tuft = yewTuft101(p, px, sd, (0.30 - a)*0.35*l1, tfLip);
+  s1 = mix(s1, smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*0.97, gTf106P);
+  tone = massT * mix(0.74, 0.52 + 0.52*s1, l1) * mix(0.92, 0.70 + 0.38*s2, l2);
   /* ROUND 34: THE LEAF MASS (both survey-5 judges: "flat noise-textured
      slabs"). Under the shoots a grown-out yew is clumps a stride across,
      each a swell of leaf lit on its upper face by the moon and creased dark
@@ -5280,8 +5334,7 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
      decides a withered cluster (gYewClW) and the dead patches' edge
      (gYewCH), so a patch follows the clusters and never cuts across one.
      Three noise taps and the wLobes2 loop gone, for the clusters' arithmetic.) */
-  float tfLip;
-  tone *= yewTuft101(p, px, sd, (0.30 - a)*0.35*l1, tfLip);
+  tone *= tuft;
   gYewDome = tfLip;
   gYewClW = 0.55*smoothstep(0.88, 0.95, fract(gTf101H*7.31 + 0.13))*(1.0 - gTf101Pk);
   gYewCH = gTf101H;
