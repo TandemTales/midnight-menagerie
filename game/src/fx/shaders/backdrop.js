@@ -17765,7 +17765,8 @@ void main(){
                  a drift's two upper layers already under twelve -- so far off
                  a drift is fewer, smaller leaves, never a packed field of
                  dashes) */
-              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(f110)*smoothstep(L == 0 ? 2.0 : 4.0, L == 0 ? 6.0 : 12.0, LC/mpL));
+              float tK = L == 0 ? 0.0 : 1.0 - smoothstep(0.0, 0.15, dK110);   // (repair 110 C: along the kerb, where the drift must end in leaves at every distance, its layers thinned only as the turf's are)
+              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(f110)*smoothstep(2.0 + 2.0*tK, 6.0 + 6.0*tK, LC/mpL));
               float Ls = min(0.044 + 0.040*lh2.x*lh2.x, 0.5*LC - 0.006);   // half-length: most small, a few large (repair 114 B: the drift's as large as their squares allow)
               vec2 lp = lw - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(LC - 2.0*Ls - 0.008);   // whole in its square
               float la = lh2.y*6.2832;
@@ -17830,9 +17831,27 @@ void main(){
                leaf is under a few pixels, the drift's own russet and dun --
                what the leaves drawn nearer add up to. Its edge scalloped and
                crisp, never a speckle. */
+            /* ROUND 61 REPAIR 110 C: ...AND ITS OUTER EDGE IN LEAF TIPS AND
+               GRASS. Both of 114's judges: "a soft, fuzzy, scalloped brown
+               halo with no leaf shapes", worst far off. The scallops were one
+               sine along the walk; now the bed's edge onto the turf is the
+               tips of the leaves at its rim -- pointed lobes, each of its
+               own reach and breadth, dealt in the leaves' own stretched
+               ground so they stay leaf-sized on the screen however far; its
+               layers of drawn leaves are not thinned with distance along the
+               kerb as they are on the open turf -- and where a blade of the
+               long grass
+               stands over the outer hand's breadth of the bed, the blade is
+               drawn, not the bed */
             {
-              float aggD = dK110*(0.86 + 0.14*sin(w.y*9.0 + sdK*1.3)) - 0.26;
+              float eq = lw.y/0.075 + sdK*0.37;
+              float eh = mmHash11(floor(eq)*3.17 + sdK*5.3);
+              float eW = 0.45 + 0.55*fract(eh*13.7);                                   // each tip its own breadth, and placed in its own stretch
+              float eT = clamp(1.0 - abs(2.0*fract(eq) - 1.0 - (1.0 - eW)*(fract(eh*5.1) - 0.5)*2.0)/eW, 0.0, 1.0);
+              float eL = (0.025 + 0.085*eh)*eT*eT*step(0.20, fract(eh*7.3));
+              float aggD = dK110*(0.88 + 0.12*sin(w.y*2.3 + sdK*1.3)) - 0.26 + 1.7*eL*step(uRunner, pxdL);
               float aggM = clamp(aggD/(2.0*mpp.x) + 0.5, 0.0, 1.0)*(1.0 - lCov);
+              aggM *= 1.0 - 0.90*smoothstep(0.55, 0.85, r110Bl)*(1.0 - smoothstep(0.0, 0.14, aggD));
               float aggP = mix(0.32, 0.46, 1.0 - lRes) + 0.08*sin(w.y*2.3 + sdK);
               float cA = lCov + aggM;
               lPt = (lPt*lCov + aggP*aggM)/max(cA, 1e-4);
@@ -17963,6 +17982,7 @@ void main(){
              the arris away from it a step darker. Arithmetic only. */
           vec2 sw = vec2(w.x - uRunX, w.y);
           float sh, sett, sPat;
+          float r110Jc = 1.0;   // (round 61 repair 110 C: how much of the pixel the joint really covers)
           {
             float r0 = floor(sw.y/0.64 + 0.5);
             float yA = r114Ln(r0, sw.x);
@@ -17981,6 +18001,14 @@ void main(){
             vec4 sHa = vec4(mmHash22(vec2(ci, r) + 2.3), mmHash22(vec2(ci, r) + 7.9));
             /* a narrow stone always in two, a wide one by its hash */
             float spl = max(step(Lx, 0.40), step(0.50, sHa.x));
+            /* (round 61 repair 110 C: FEWER, LARGER FLAGS FAR OFF -- both of
+               114's judges: the far courses "thin", "a busy hatching". From
+               ten metres on, more and more of the split stones are laid
+               whole, each by its own hash and by its course's depth, so a
+               flag is one stone or two over its whole face, never a seam
+               half way down it; past twenty-two all of them) */
+            float Dc = 9.0 - vWorld.z + 0.5*(yb + yt) - sw.y;
+            spl *= step(smoothstep(10.0, 22.0, Dc), fract(sHa.y*7.1 + 0.3));
             float ys = yb + (0.38 + 0.24*sHa.y)*(yt - yb);
             float upS = step(ys, sw.y);
             float sB = mix(yb, ys, spl*upS), sT = mix(yt, ys, spl*(1.0 - upS));
@@ -18000,6 +18028,15 @@ void main(){
                     + 0.004*sin(vec4(sw.y, sw.y, sw.x, sw.x)*vec4(11.0, 13.0, 9.0, 12.0) + sh*30.0);
             vec4 d4 = vec4(xr0 - sL, sR - xr0, sw.y - sB, sT - sw.y) - max(jh, 0.5*mpv);
             vec4 e4 = d4/mpv;                                   // in pixels, each edge in its own axis
+            /* (round 61 repair 110 C: a joint drawn wider than it is, so it is
+               never under half a pixel a side, is drawn only as dark as the
+               share of that width it really is -- a far joint covered a
+               third of its course at full dark, near-black stripes; now it
+               is the soil-brown of a near one, seen through a pixel -- and
+               never under two fifths as dark, or the far courses melt
+               together) */
+            vec4 cv4 = 0.40 + 0.60*jh/max(jh, 0.5*mpv);
+            r110Jc = min(e4.x, e4.y) < min(e4.z, e4.w) ? (e4.x < e4.y ? cv4.x : cv4.y) : (e4.z < e4.w ? cv4.z : cv4.w);
             float mpA = 0.5*(mpp.x + mpp.y);
             /* chipped corners: about two in five, a finger to two across */
             vec4 chip = max(fract(vec4(sh3.y*11.3, sh3.y*23.9, sh3.y*37.1, sh3.y*51.7)) - 0.58, 0.0)*0.13/mpA*1.4142;
@@ -18054,7 +18091,7 @@ void main(){
               rimL = max(rimL*dRes, cLip);
               sett *= 1.0 - 0.85*cOn;
             }
-            sPat = mix(0.02, sPat, sett);
+            sPat = mix(mix(sPat, 0.02, r110Jc), sPat, sett);
             /* moss cushioned along the joints, lapping over a flag's edge in
                lumps; thicker toward the verges */
             float verge = smoothstep(0.35, 0.95, abs(sw.x)/uRunner);
@@ -18216,7 +18253,7 @@ void main(){
           {
             float onG = walk*(1.0 - edge);
             r41Gravel = onG;
-            r41Joint = walk*(1.0 - sett)*sRes*(1.0 - edge);
+            r41Joint = walk*(1.0 - sett)*sRes*(1.0 - edge)*r110Jc;
             r114Moss *= 1.0 - edge; r114Weed *= 1.0 - edge; r114Lic *= 1.0 - edge; r114Val *= 1.0 - edge;
             /* (round 61 repair 114 B: the kerb is drawn above; and the leaves
                lying on the walk, drawn with the lawn's, laid over its flags --
@@ -19521,7 +19558,7 @@ void main(){
      and soil in them -- ZIRCON's) */
   alb = mix(alb, vec3(mmLum(alb))*vec3(1.04, 0.95, 0.82)*0.80, r41Gravel*0.85);
   alb *= 1.0 - 0.62*r41Joint;
-  alb = mix(alb, alb*vec3(0.80, 1.06, 0.70), r41Joint*0.6);
+  alb = mix(alb, alb*mix(vec3(0.80, 1.06, 0.70), vec3(1.08, 0.94, 0.74), smoothstep(0.02, 0.05, mpp.y)), r41Joint*0.6);   // (repair 110 C: far off, where no moss is drawn in it, the joint's own soil-brown, not a green-black)
   /* (round 61 repair 114: each flag its own stone, a warm sandstone or a cool
      slate; the moon's cold line on its lit arris; moss and weeds green in the
      joints, the weeds' tips cold; lichen a pale grey-green crust) */
@@ -21835,7 +21872,7 @@ void main(){
      joint near-black; the lit arris a cold line; each flag warm or cool; the
      moss and the weeds green, the weeds' tips catching the moon */
   {
-    col *= (1.0 - 0.70*r41Joint*(1.0 - smoothstep(0.03, 0.12, mpp.y)))*(1.0 + 0.45*r114Rim)*(1.0 + r114Kb)*(1.0 + 1.00*r114Dr)*(1.0 + (0.36*r114Val + 0.13)*r41Gravel*(1.0 - r41Joint));
+    col *= (1.0 - 0.70*r41Joint*(1.0 - smoothstep(0.02, 0.07, mpp.y)))*(1.0 + 0.45*r114Rim)*(1.0 + r114Kb)*(1.0 + 1.00*r114Dr)*(1.0 + (0.36*r114Val + 0.13)*r41Gravel*(1.0 - r41Joint));
     col *= mix(vec3(1.0), r114Hue > 0.0 ? vec3(1.12, 0.97, 0.78) : vec3(0.86, 0.98, 1.20), abs(r114Hue)*r41Gravel);
     float lc114 = mmLum(col);
     col = mix(col, vec3(lc114)*vec3(0.80, 0.96, 1.24), r114Rim*0.55);
