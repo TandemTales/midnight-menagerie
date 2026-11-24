@@ -31803,7 +31803,11 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
   vec2 q = m/sc;
   q.x *= wgMirror(shape, seed);
   /* (round 45: the side of a crate the lens sees -- lcCrate) */
+#if MM_SH40 == 0
+  /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
   if (shape < 33.5 && seed > 40.0) gLcVs = sign(uCamera.x - (vWorld.x - m.x) + 1e-4)*wgMirror(shape, seed);
+#endif
   float d;
   if (false) {}
 #if MM_SH33 || MM_SH34
@@ -33796,6 +33800,13 @@ float wgU(float s){
   return 42.0;
 }
 float gW2Part = 0.0;
+#if MM_SH40
+/* (round 61 repair 113, the link budget: the gasolier's six arms are measured
+   in shapeField and again, the same twelve segments from the same point, in
+   reliefH for the ridge down each. In the kennels' program shapeField hands
+   reliefH the arms' relief, summed as it measures them) */
+float gCh113 = 0.0;
+#endif
 #endif
 #if MM_WINGS == 3
 /* ═══════════ ROUND 24: THE THINGS THE HOUSE'S OWN ROOMS ARE FOR ══════════
@@ -37681,8 +37692,20 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
       float a  = float(i)/6.0*6.2831;
       float ex = cos(a)*R;
       float ey = sk + 0.045 + sin(a)*0.082;
+#if MM_SH40
+      float sA = mmSeg2(mm, vec2(ex*0.17, sk + 0.02), vec2(ex*0.74, ey - 0.050), 0.0);
+      float sB = mmSeg2(mm, vec2(ex*0.74, ey - 0.050), vec2(ex, ey + 0.058), 0.0);
+      d = min(d, sA - limb);
+      d = min(d, sB - limb*0.92);
+      /* (reliefH's ridge down each arm, its drip pan -- pR written out) */
+      float ad = min(sA - 0.034, sB - 0.031);
+      gCh113 += 0.026 * (1.0 - smoothstep(0.0, 0.030, ad + 0.030));
+      gCh113 -= 0.014 * (1.0 - smoothstep(0.0, 0.012, abs(ad - 0.010)));
+      gCh113 += 0.020 * (1.0 - smoothstep(0.0, 0.014, abs(mm.y - (ey + 0.106)))) * (1.0 - smoothstep(0.0, 0.074, abs(mm.x - ex)));
+#else
       d = min(d, mmSeg2(mm, vec2(ex*0.17, sk + 0.02), vec2(ex*0.74, ey - 0.050), limb));
       d = min(d, mmSeg2(mm, vec2(ex*0.74, ey - 0.050), vec2(ex, ey + 0.058), limb*0.92));
+#endif
       /* the scroll an arm curls into where it leaves the stem */
       d = min(d, mmCircle(mm - vec2(ex*0.30, sk - 0.020), limb*1.55));
       d = min(d, mmBox(mm - vec2(ex, ey + 0.098), vec2(0.072, max(0.017, mppx)), 0.010));
@@ -37941,6 +37964,12 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      draw a made thing with ONE straight, clean inked line; a shrub, a drape,
      a statue, a planting bed and a weathered headstone keep their ragged
      edge, because a real one has it. */
+#if MM_SH40
+  /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+  float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
+  d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
+#else
   float made = (shape < 0.5 || (shape > 4.5 && shape < 6.5) || (shape > 7.5 && shape < 8.5)
              || (shape > 9.5 && shape < 10.5) || (shape > 11.5 && shape < 14.5)
              || (shape > 15.5 && shape < 21.5)) ? 1.0 : 0.0;
@@ -37949,6 +37978,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)
      * (((shape > 21.5 && shape < 23.5) || shape > 24.5) ? 0.0035*w23 : mix(0.022, 0.0030, made));
+#endif
   return -d;
 }
 
@@ -39184,6 +39214,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h -= 0.020 * pR(gr - 0.86, 0.055) * onG;
     /* THE ARMS ARE TUBES and the drip pans are dishes. A ridge down each arm
        is what turns a flat stroke into round brass. */
+#if MM_SH40
+    /* (repair 113: shapeField measured the arms a moment ago -- gCh113) */
+    h += gCh113;
+#else
     for (int i = 0; i < 6; i++){
       float a  = float(i)/6.0*6.2831;
       float ex = cos(a)*R;
@@ -39194,6 +39228,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       h -= 0.014 * pR(ad - 0.010, 0.012);
       h += 0.020 * pR(m.y - (ey + 0.106), 0.014) * pR(m.x - ex, 0.074);
     }
+#endif
     /* the stem's knops, and the gadroons round the bowl */
     h += 0.020 * pR(m.y - (sk + 0.355), 0.055) * pR(m.x, 0.080);
     h += 0.024 * pR(m.y - (sk - 0.300), 0.040) * pR(m.x, 0.150);
@@ -39861,6 +39896,10 @@ void main(){
   float stSmall = step(14.5, vShape) * step(vShape, 15.5) * smoothstep(0.008, 0.020, max(mpp.x, mpp.y));
   /* (graft: the clean statue's normal is gentle at every size) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
+#if MM_SH40
+  stSmall = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#endif
   rsl *= 1.0 - 0.65*stSmall;
   float rAct = smoothstep(0.02, 0.40, length(rsl));
 
@@ -39882,13 +39921,20 @@ void main(){
      by a lamp to one side, every column in the house came back with a hard
      STEPPED diagonal shadow across its foot. A column is round because
      reliefH's drum says so; its outline keeps the last four pixels.) */
+#if MM_SH40 == 0
   if (vShape > 5.5 && vShape < 6.5) edge = 1.0 - smoothstep(0.0, 4.0, fpx);
+#endif
   /* (graft: nor on the CLEAN STATUE, 31. Its outline's gradient is taken a
      2x2 quad at a time, and a normal turned by it lit the figure's flank in
      two-pixel steps -- the "stair-stepped silhouette" the judges saw on the
      Heart's statues. The figure is rounded by reliefH's own body instead.) */
+#if MM_SH40
+  float cleanS = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   float cleanS = step(30.5, vShape) * step(vShape, 31.5);
   edge *= 1.0 - 0.85*cleanS;
+#endif
 #if MM_SH30
   /* (round 61 repair 112: tl112, the near cone's and spiral's LEAF -- the
      far cones as they were -- for its outline, below) */
@@ -39920,8 +39966,13 @@ void main(){
      here and the material's directional grain below, stretched eight to
      one up the drum, were the rest of the "streaky vertical smear" on the
      Foyer's columns. On the shaft they stand down; the pen draws its flutes. */
+#if MM_SH40
+  float colSh = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   float colSh = step(5.5, vShape) * step(vShape, 6.5)
               * smoothstep(0.13, 0.19, vUv.y) * (1.0 - smoothstep(0.80, 0.86, vUv.y));
+#endif
   /* ...and a STATUE seen small is its silhouette and its lit side: at the
      hundred pixels the churchyard's angel gets at 1280, the break-up and
      the carving's derivative ink turned her into the "pixel blob" both
@@ -40732,7 +40783,12 @@ void main(){
        the bales, the wash corner -- at the prop's light WITHOUT the wing's
        material noise: through E the blotch laid a grey cloud over the
        bales' straw, the "flat-shaded" look. Each paints its own wear) */
+#if MM_SH40 && MM_SH32 == 0
+    if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0)   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
     if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0))
+#endif
       lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
 #endif
 #if MM_SH40
@@ -41284,6 +41340,10 @@ void main(){
      It shades its own seat, gkDraw) */
   float r45Low = step(81.5, vShape)*step(vShape, 82.5)*step(55.0, vSeed)*step(vSeed, 60.0);
   wgUp = max(wgUp, r45Low);
+#if MM_SH40
+  wgUp = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#endif
   /* (round 47 graft, TANZANITE's: nor the near floor's drawn groups -- the
      yard's trough, bales and wash corner, the bath hall's stool, the attic's
      hatboxes and rug -- whose quads run well past the thing itself; each
@@ -41291,8 +41351,12 @@ void main(){
      Lampworks, which shares this wing's program, the bare sum moved its
      crates' feet) */
 #if MM_WINGS == 2 && (MM_SH40 || MM_SH32 || MM_SH36)
+#if MM_SH40 && MM_SH32 == 0 && MM_SH36 == 0
+  if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) wgUp = 1.0;
+#else
   if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0)
       || (vShape > 35.5 && vShape < 36.5 && vSeed > 40.0)) wgUp = 1.0;
+#endif
 #endif
   if (isFit < 0.5 && wgUp < 0.5) albedo *= mix(1.0 - 0.44*uAO, 1.0, smoothstep(0.0, 0.26, vUv.y));
   albedo *= mix(1.0 - 0.30*uAO, 1.0, inner);
@@ -41318,9 +41382,14 @@ void main(){
      Not on a fitting (it hangs, and burns), a lantern on its chain or a
      truss (they hang), a hedge run (it is a wall: the moon does its top),
      or a column's shaft (its flutes turn it). */
+#if MM_SH40
+  float pfOn = (1.0 - isFit) * (1.0 - wgUp);   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   float pfOn = (1.0 - isFit) * (1.0 - wgUp)
              * (1.0 - step(27.5, vShape)*step(vShape, 28.5))
              * (1.0 - step(5.5, vShape)*step(vShape, 6.5));
+#endif
   float pfPx = max(max(mpp.x, mpp.y), 1e-5);
   /* 1. the foot */
   float pfFoot = 1.0 - smoothstep(0.0, max(0.045, 2.2*pfPx), sp.y);
@@ -41381,14 +41450,18 @@ void main(){
   glossP = mix(glossP, uGloss*2.4, waterM);        // falling water catches the lamp
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
+#if MM_SH40 == 0
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) glossP = uGloss*0.12;
+#endif
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
      own -- on a flat quad a lamp's highlight was a pale smudge across a
      kennel's side) */
   if (vShape > 35.5 && vShape < 41.5) glossP = uGloss*0.15;
   /* (round 28: scrubbed deal and a packing case are MATT -- under the
      Kitchens' metal gloss a table top came back a steel sheen) */
+#if MM_SH40 == 0
   if ((vShape > 28.5 && vShape < 29.5) || (vShape > 7.5 && vShape < 8.5)) glossP = uGloss*0.10;
+#endif
 #if MM_WINGS >= 3
   if (vShape > 44.5) glossP = uGloss*gWfGloss;
 #endif
@@ -41420,7 +41493,12 @@ void main(){
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
      and on a planting bed, which stays square to the room. */
+#if MM_SH40
+  vec2 ywN = uYaw;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   vec2 ywN = (vShape > 23.5 && vShape < 24.5) ? vec2(1.0, 0.0) : uYaw;
+#endif
   N = vec3(N.x*ywN.x - N.z*ywN.y, N.y, N.x*ywN.y + N.z*ywN.x);
   for (int i = 0; i < 5; i++){
     if (uLightInt[i] <= 0.001) continue;
@@ -41726,9 +41804,11 @@ void main(){
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
+#if MM_SH40 == 0
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
   rim *= 1.0 - 0.75*step(33.5, vShape)*step(vShape, 34.5)*step(40.0, vSeed);   // (round 45: nor a crate -- its side face is drawn)
+#endif
   col += (uRim * 0.07 + raw * 0.09) * rim * uRimAmt;
 
   /* --- THE CEILING --------------------------------------------------------
@@ -41744,7 +41824,12 @@ void main(){
      pool they are its brightest: their shoulder a third higher) */
   float pKn = uPropKnee, pMx = uPropMax;
 #if MM_WINGS == 2 && (MM_SH40 || MM_SH32)
+#if MM_SH40 && MM_SH32 == 0
+  if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) { pKn *= 1.35; pMx *= 1.35; }   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0)) { pKn *= 1.35; pMx *= 1.35; }
+#endif
 #endif
   if (Lp > pKn) {
     float over = Lp - pKn;
@@ -42268,12 +42353,19 @@ void main(){
      one was arriving at 43% fog against the other two's 14% -- which is most of
      why two of the three read and the middle of the dance floor still showed a
      pale oval attached to nothing. */
+#if MM_SH40
+  float fFog = isFit > 0.5 ? vFog*0.26 : vFog;   /* (round 61 repair 113, the link budget: the kennels' program draws only
+     22, 23 and 39-42 -- not compiled into it) */
+#else
   float fFog = (isFit > 0.5 || (vShape > 32.5 && vShape < 33.5)) ? vFog*0.26 : vFog;
+#endif
   /* (round 28 graft, TERREVERTE's; judge 1 on fight-passages: "make the far
      crates and lamp posts behind the creature read with more value
      contrast". A packing case is a thing on the boards of a corridor, not a
      shape in a fog: at full haze the far cases came back grey cut-outs) */
+#if MM_SH40 == 0
   if (vShape > 7.5 && vShape < 8.5) fFog *= 0.45;
+#endif
   col = mix(col, uFog, fFog);
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
   gl_FragColor = vec4(col, mask*(1.0 - fFog*0.30)*gWgAlpha);
