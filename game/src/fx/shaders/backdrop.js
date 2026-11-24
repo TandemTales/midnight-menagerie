@@ -19263,8 +19263,13 @@ void main(){
       float ht9 = smoothstep(0.56, 0.95, mU9);
       float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
       float nE9 = smoothstep(0.20, 0.60, gn9.y);
-      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(fh9*0.60, fh9*0.90, dpx9));
-      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - fh9*0.92)));
+      /* (repair 109b: the face a half again as tall -- a heap, not a mat --
+         and its lip never a ruled line: the crown's front edge comes
+         forward and back along it, a stalk's length or so) */
+      float lx9 = w.x/0.035;
+      float lpH9 = fh9*(1.05 + 0.50*mix(mmHash11(floor(lx9)*2.17 + 0.6), mmHash11(floor(lx9)*2.17 + 2.77), smoothstep(0.0, 1.0, fract(lx9))));
+      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(lpH9*0.67, lpH9, dpx9));
+      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - lpH9*1.02)));
       /* (behind the far edge the bank along the stalls rises again, so the
          crown's stalks stand where the TONGUE falls away) */
       vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
@@ -19273,6 +19278,7 @@ void main(){
       float cX9 = w.x/0.011;
       float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
       float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
+      float nr9 = smoothstep(0.015, 0.011, mp);   // (repair 109b: a NEAR drift -- see below)
       /* the stalks matted in it, packed every way, two layers */
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
@@ -19290,7 +19296,7 @@ void main(){
           vec2 v = w - c0;
           float L = cs*(0.75 + 0.55*hh.y);
           /* in the heap if its middle is -- each stalk at its own depth in the field */
-          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31), mE - dot(gm9, v));
+          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9, mE - dot(gm9, v));
           float tt = clamp(dot(v, dir), -L, L);
           vec2 dv = v - dir*tt;
           float dd = length(dv);
@@ -19308,13 +19314,35 @@ void main(){
       vec3 mass = mix(hayD, hay*(0.55 + 0.80*lit)*(0.88 + 0.24*ht), flank);
       /* (repair 109: the flank facing the lamps lit, the one toward you in
          shade, deepest at its foot) */
-      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - 0.42*face9*(1.0 - 0.50*col9*cH9) + 0.22*lip9);
+      /* (ROUND 61 REPAIR 109b -- both of 109's judges: the heaps have "no
+         lit crown and shadowed underside", "straw lying flat rather than a
+         heap", "stains"; the bottom-centre drift "barely reads as straw at
+         1x", "the stalks only slightly warmer than the floor". The heap's
+         OWN shading, in its straw -- nothing laid on the flags round it:
+         - its CROWN (high, out of its near face and lip) takes the lamps:
+           its stalks lighter and warmer, a few standing proud of it, each
+           lit on the key's side;
+         - its near FACE in its own shade under the crown, a stop down, the
+           crown's stalks hanging down it from the lip, each its own length,
+           lit; the lip a line of light;
+         - a NEAR drift (the bottom-centre one, the near-left tuft) its
+           stalks along its lit edge -- the slope toward the lamps and the
+           key, where the bale's shadow lies -- warmer and much lighter, and
+           its fringe reaching further out, so it reads as straw inside that
+           shadow; the shadow itself untouched) */
+      float crn9 = ht9*(1.0 - face9)*(1.0 - lip9);
+      float hang9 = col9*step(0.40, cH9)*step(lpH9*1.02*(0.70 - 0.60*fract(cH9*5.31)), dpx9);
+      float eg9 = nr9*(1.0 - smoothstep(1.2*fh9, 2.8*fh9, dpx9))*clamp(0.35 - 0.90*gn9.y + 0.60*lam9, 0.0, 1.0);
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(0.56 - 0.36*hang9) + 0.30*lip9);
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
       /* (repair 109: on the crown the stalks catch the light and the gaps
          between them go deeper -- a ragged crown, not a fill) */
-      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
+      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9 + 0.55*crn9 + 1.60*eg9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
+      /* (109b: the crown warm and lit, its stalks most; the near edge's lit stalks warmer) */
+      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk) + 0.60*eg9*stk);
+      mass *= 1.0 + 0.30*crn9;
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -19326,10 +19354,19 @@ void main(){
          its edge onto the flags, each lit along its upper side with a
          shade along the other -- the outline is their ends) */
       float sLt9 = smoothstep(-0.0015, 0.0015, stU);
-      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9), stk*(1.0 - body)*0.88);
+      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9)
+                    *mix(vec3(1.0), vec3(2.05, 1.85, 1.30), eg9), stk*(1.0 - body)*0.88);
+      /* (109b: a few of the crown's stalks standing proud of it, each lit
+         on the key's side and a shade on the other, a pixel and more wide) */
+      float cY9b = w.y/0.10;
+      float sh9 = mmHash11(floor(cX9)*1.91 + floor(cY9b)*7.37 + 0.4);
+      float sx9 = (fract(cX9) - 0.5)*0.011;
+      float prd9 = crn9*body*sRes*step(0.86, sh9)*step(fract(cY9b), 0.20 + 0.30*fract(sh9*13.1))
+                 *(1.0 - smoothstep(max(0.0030, 0.6*mpp.x), max(0.0030, 0.6*mpp.x) + mpp.x, abs(sx9)));
+      alb = mix(alb, hay*vec3(1.10, 1.02, 0.84)*mix(1.18, 0.78, step(0.0, sx9)), prd9*0.85);
       /* (the crown's stalks standing up past its far edge, each its own height) */
       float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
-      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9), sU9*0.85);
+      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
       float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
