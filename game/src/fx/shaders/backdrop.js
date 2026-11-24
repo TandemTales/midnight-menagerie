@@ -14830,6 +14830,12 @@ void main(){
      relief where the wallpaper is would light the pattern like plasterwork.
      Thinned by the same grime field that dirties the wall, so it wears off
      round the corners rather than tiling evenly to the edges. */
+  /* (round 61 repair 106b, the link budget: the maze's walls are foliage,
+     arch 3, whose paper Backdrop.damaskFor sets to 0 whatever the palette --
+     program 8 is the maze's alone and always arch 3 -- so uDamask is 0
+     whenever it draws and this block never ran there; it is compiled out of
+     it, pixel for pixel the same, a tenth of its link) */
+#if MM_ROOMS != 8
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
@@ -14850,6 +14856,7 @@ void main(){
     alb = mix(alb, dcol, dm.x * amt);
     alb *= 1.0 - dm.y * amt * 0.62;
   }
+#endif
 
   /* ---- a recess is darker than the face it is cut into -------------------
      The relief only reached the shading through the normal, and the flat floor
