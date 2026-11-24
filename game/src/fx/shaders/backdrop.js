@@ -19550,16 +19550,21 @@ void main(){
       float ht9 = smoothstep(0.56, 0.95, mU9);
       float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
       float nE9 = smoothstep(0.20, 0.60, gn9.y);
-      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(fh9*0.60, fh9*0.90, dpx9));
-      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - fh9*0.92)));
+      /* (repair 109b: the face a half again as tall -- a heap, not a mat --
+         and its lip never a ruled line: the crown's front edge comes
+         forward and back stalk by stalk, by the stalk columns' own hash) */
+      float cX9 = w.x/0.011;
+      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
+      float lpH9 = fh9*(1.05 + 0.50*fract(cH9*2.71));
+      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(lpH9*0.67, lpH9, dpx9));
+      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - lpH9*1.02)));
       /* (behind the far edge the bank along the stalls rises again, so the
          crown's stalks stand where the TONGUE falls away) */
       vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
       float fT9 = smoothstep(0.20, 0.60, -gT9.y/max(length(gT9), 1e-4));
       float dT9 = 0.35*(mT9 + frz - 0.535)/max(length(dmT9), 1e-5);
-      float cX9 = w.x/0.011;
-      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
       float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
+      float nr9 = smoothstep(0.015, 0.011, mp);   // (repair 109b: a NEAR drift -- see below)
       /* the stalks matted in it, packed every way, two layers */
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
@@ -19577,7 +19582,7 @@ void main(){
           vec2 v = w - c0;
           float L = cs*(0.75 + 0.55*hh.y);
           /* in the heap if its middle is -- each stalk at its own depth in the field */
-          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31), mE - dot(gm9, v));
+          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9, mE - dot(gm9, v));
           float tt = clamp(dot(v, dir), -L, L);
           vec2 dv = v - dir*tt;
           float dd = length(dv);
@@ -19595,13 +19600,34 @@ void main(){
       vec3 mass = mix(hayD, hay*(0.55 + 0.80*lit)*(0.88 + 0.24*ht), flank);
       /* (repair 109: the flank facing the lamps lit, the one toward you in
          shade, deepest at its foot) */
-      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - 0.42*face9*(1.0 - 0.50*col9*cH9) + 0.22*lip9);
+      /* (ROUND 61 REPAIR 109b -- both of 109's judges: the heaps have "no
+         lit crown and shadowed underside", "straw lying flat rather than a
+         heap", "stains"; the bottom-centre drift "barely reads as straw at
+         1x", "the stalks only slightly warmer than the floor". The heap's
+         OWN shading, in its straw -- nothing laid on the flags round it:
+         - its CROWN (high, out of its near face and lip) takes the lamps:
+           its stalks lighter and warmer;
+         - its near FACE in its own shade under the crown, a stop down, the
+           crown's stalks hanging down it from the lip, each its own length,
+           lit; the lip a line of light;
+         - a NEAR drift (the bottom-centre one, the near-left tuft) its
+           stalks along its lit edge -- the slope toward the lamps and the
+           key, where the bale's shadow lies -- warmer and much lighter, and
+           its fringe reaching further out, so it reads as straw inside that
+           shadow; the shadow itself untouched) */
+      float crn9 = ht9*(1.0 - face9)*(1.0 - lip9);
+      float hang9 = col9*step(0.40, cH9)*step(lpH9*1.02*(0.70 - 0.60*fract(cH9*5.31)), dpx9);
+      float eg9 = nr9*(1.0 - smoothstep(1.2*fh9, 2.8*fh9, dpx9))*clamp(0.35 - 0.90*gn9.y + 0.60*lam9, 0.0, 1.0);
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(0.56 - 0.36*hang9) + 0.30*lip9);
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
       /* (repair 109: on the crown the stalks catch the light and the gaps
          between them go deeper -- a ragged crown, not a fill) */
-      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
+      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9 + 0.55*crn9 + 1.60*eg9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
+      /* (109b: the crown warm and lit, its stalks most; the near edge's lit stalks warmer) */
+      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk) + 0.60*eg9*stk);
+      mass *= 1.0 + 0.30*crn9;
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -19613,10 +19639,11 @@ void main(){
          its edge onto the flags, each lit along its upper side with a
          shade along the other -- the outline is their ends) */
       float sLt9 = smoothstep(-0.0015, 0.0015, stU);
-      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9), stk*(1.0 - body)*0.88);
+      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9)
+                    *mix(vec3(1.0), vec3(2.05, 1.85, 1.30), eg9), stk*(1.0 - body)*0.88);
       /* (the crown's stalks standing up past its far edge, each its own height) */
       float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
-      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9), sU9*0.85);
+      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
       float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
@@ -25643,6 +25670,13 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+#if MM_WINGS == 2 || MM_SH40
+/* (round 61 repair 109b: the kennels' grain sack -- gE109 the feed
+   corner's light WITHOUT the wing's material noise, as the yard's near
+   floor takes it) */
+float gE109 = 0.104;
+vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedSD to wgFeedPaint)
+#endif
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
@@ -29880,10 +29914,21 @@ float wgKnSD(vec2 q){
    further out on its free side than where it leans on the bin, the
    shoulders falling in hard to the neck; straight runs between, so its
    outline keeps its corners and is never a pillow) */
+/* (round 61 repair 109b -- both of 109's judges: "no slump or crease where
+   it sits on the floor"; judge 1: "its right side drops as a near-vertical
+   straight edge ... stiff and box-like". Its foot POOLED on the flags, the
+   cloth spread out past the belly in a lip and the belly folded over onto
+   it, a notch in the outline at the fold; on its free side the belly sags
+   out over it and comes in to the shoulder in runs of growing slope, so the
+   right side is a sag and not a ruled edge) */
 float fdSackHW(float t, float side){
-  float w = mix(mix(0.215, 0.236, side), mix(0.229, 0.262, side), clamp(t/0.07, 0.0, 1.0));
-  w = mix(w, mix(0.222, 0.238, side), clamp((t - 0.07)/0.13, 0.0, 1.0));
-  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.20)/0.13, 0.0, 1.0));
+  float w = mix(mix(0.228, 0.282, side), mix(0.224, 0.276, side), clamp(t/0.030, 0.0, 1.0));
+  w = mix(w, mix(0.214, 0.252, side), clamp((t - 0.030)/0.026, 0.0, 1.0));
+  w = mix(w, mix(0.232, 0.277, side), clamp((t - 0.056)/0.050, 0.0, 1.0));
+  w = mix(w, mix(0.228, 0.268, side), clamp((t - 0.106)/0.054, 0.0, 1.0));
+  w = mix(w, mix(0.222, 0.250, side), clamp((t - 0.160)/0.045, 0.0, 1.0));
+  w = mix(w, mix(0.206, 0.224, side), clamp((t - 0.205)/0.055, 0.0, 1.0));
+  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.260)/0.070, 0.0, 1.0));
   w = mix(w, 0.108, clamp((t - 0.33)/0.08, 0.0, 1.0));
   return mix(w, 0.046, clamp((t - 0.41)/0.035, 0.0, 1.0));
 }
@@ -29898,8 +29943,10 @@ float fdNeckTop(float x){ return 0.552 + 0.022*(1.0 - abs(2.0*fract(x/0.026 + 0.
    shade falling away on the other. Linear ramps, a pen's width */
 float fdCrease(float c, float a, float L, float px){
   float on = clamp(a*40.0, 0.0, 1.0)*clamp(2.0*(L - a)/L, 0.0, 1.0);
-  return on*(0.34*clamp(-c/0.004, 0.0, 1.0)*clamp((c + 0.024)/0.016, 0.0, 1.0)
-           - 0.34*clamp(c/0.006, 0.0, 1.0)*clamp((0.050 - c)/0.036, 0.0, 1.0)
+  /* (repair 109b: a half again as wide, and deeper -- on the lit colour
+     now, at a scale that reads at 1x) */
+  return on*(0.40*clamp(-c/0.005, 0.0, 1.0)*clamp((c + 0.034)/0.022, 0.0, 1.0)
+           - 0.40*clamp(c/0.007, 0.0, 1.0)*clamp((0.072 - c)/0.052, 0.0, 1.0)
            - 0.45*clamp(1.0 - (abs(c) - 0.0025)/(0.8*px), 0.0, 1.0));
 }
 float wgFeedSD(vec2 m, float seed){
@@ -29909,14 +29956,17 @@ float wgFeedSD(vec2 m, float seed){
   vec2 lq = b - vec2(0.0, 0.66);
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
-  vec2 s = m - vec2(0.42, 0.0);
+  vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
   /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
      its top flared open, the twine's end hanging) */
   float xr = s.x - fdSackC(s.y);
-  float sack = max(abs(xr) - fdSackHW(s.y, step(0.0, xr)), max(-s.y, s.y - 0.445));
-  sack = min(sack, max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr))));
+  float hw = fdSackHW(s.y, step(0.0, xr));
+  float sack = max(abs(xr) - hw, max(-s.y, s.y - 0.445));
+  float nk = max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr)));
   vec2 tA = vec2(fdSackC(0.462) + 0.030, 0.462);
-  sack = min(sack, wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045));
+  float tl = wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045);
+  gFd109 = vec4(sack, nk, tl, hw);   // (repair 109b, the link: the paint takes these)
+  sack = min(min(sack, nk), tl);
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010;
   lead = max(lead, -l.y);
@@ -29929,16 +29979,18 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   vec2 lq = b - vec2(0.0, 0.66);
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
-  vec2 s = m - vec2(0.42, 0.0);
+  vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
+  /* (repair 109b, the link: the sack's, its neck's and its twine's
+     distances and its half-width as the field took them a moment ago with
+     the same m -- gFd109, as the bales' gYdD -- not worked out again) */
   float t9 = s.y;
   float xr9 = s.x - fdSackC(t9);
-  float hw9 = fdSackHW(t9, step(0.0, xr9));
-  float sack = max(abs(xr9) - hw9, max(-t9, t9 - 0.445));
+  float hw9 = gFd109.w;
+  float sack = gFd109.x;
   float nhw9 = fdNeckHW(t9), nt9 = fdNeckTop(xr9);
-  float neck = max(abs(xr9) - nhw9, max(0.435 - t9, t9 - nt9));
-  vec2 tA9 = vec2(fdSackC(0.462) + 0.030, 0.462);
-  float tail = wgSeg(s, tA9, tA9 + vec2(0.038, -0.057), 0.0045);
+  float neck = gFd109.y;
+  float tail = gFd109.z;
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = max(abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010, -l.y);
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
@@ -29977,9 +30029,36 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      crowd together where the surface turns away (not noise); the neck
      gathered in pleats, tied with
      twine, its top flared open in points) */
+  /* (round 61 repair 109b -- both of 109's judges: at 1x "almost flat-
+     shaded, with no lit shoulder, no burlap weave", "an even grey-brown
+     fill ... closer to a flat cut-out". 109's form was drawn in the paint,
+     and the paint goes through the prop's luminance ceiling, where a 27%
+     gain moved its lit side four levels; and the wing's material noise rode
+     in on E -- a blotch, a grain and ruled joints over it. So: the sack's
+     own light without that noise (gE109), its form, its creases and its
+     weave on the LIT colour (gWgShade, after the ceiling, as the baths'
+     and the bales' are), and its burlap a warmer, stronger colour:
+     - the volume turned to a lamp at the upper left -- the shoulder bulge
+       lit, catching a sheen at its crown, the free side in a core shadow
+       with the floor's light coming back at its very edge;
+     - the belly come down over its foot, the cloth pooled on the flags,
+       lying open to the lamps, a fold between, folds rippling the pool;
+     - the weave a coarse drawn tooth that follows the form: in each cell
+       the thread on top -- across or up, by turns -- lit on its upper or
+       left side, the gaps between the threads dark lines; a tooth at 1x) */
+  float onS9 = clamp(0.5 - sack/px, 0.0, 1.0);
   float u9 = clamp(xr9/max(hw9, 0.04), -1.0, 1.0);
-  float vU9 = 0.85*smoothstep(0.26, 0.445, t9) - 0.30*smoothstep(0.10, 0.0, t9);
-  float shd9 = 0.46 + 0.90*clamp((-0.62*u9 + 0.66*vU9 + 0.42*sqrt(max(1.0 - 0.92*u9*u9, 0.04)) + 0.25)/(1.25 + 0.30*vU9*vU9), 0.0, 1.0);
+  /* the fold where the belly has come down over its pooled foot */
+  float cY9 = 0.050 + 0.007*sin(u9*7.0 + 1.3);
+  float pool9 = clamp((cY9 - t9)/px + 0.5, 0.0, 1.0);
+  float ny9 = mix(0.80*smoothstep(0.16, 0.40, t9) - 0.60*smoothstep(cY9 + 0.050, cY9, t9), 0.62, pool9);
+  float nx9 = 0.94*u9*(1.0 - 0.40*pool9);
+  vec3 n9 = normalize(vec3(nx9, ny9, sqrt(max(1.0 - nx9*nx9 - ny9*ny9, 0.04))));
+  float lm9 = dot(n9, vec3(-0.50, 0.55, 0.67));
+  float shd9 = 0.48 + 1.00*max(lm9, 0.0) + 0.20*smoothstep(0.80, 0.97, lm9)
+             + 0.10*smoothstep(0.78, 0.98, u9)*(1.0 - pool9);
+  shd9 += 0.22*pool9;   // (open to the lamps overhead)
+  shd9 *= 1.0 + 0.15*cos(u9*15.0 + 0.7)*pool9;
   /* the creases: three from the tie, fanning down over the shoulders, and
      one where it has slumped and folded over on the flags */
   vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
@@ -29987,17 +30066,34 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
                     + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
                     + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
   fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* (109b) and the belly's fold over its pooled foot */
+  fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
   float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
   float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
-  const float sp9 = 0.028;
-  float th9 = max(0.0014, 0.55*px);
-  vec2 wq9 = abs(fract(vec2(arc9, wy9)/sp9 + 0.5) - 0.5)*sp9;
-  float wv9 = (1.0 - smoothstep(th9, th9 + px, min(wq9.x, wq9.y)))*mmLod(sp9, px);
-  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30;
-  vec3 burF = bur*shd9*fold9*(1.0 - 0.30*wv9);
-  col = mix(col, burF, clamp(0.5 - sack/px, 0.0, 1.0));
+  const float sp9 = 0.024;
+  vec2 wc9 = vec2(arc9, wy9)/sp9;
+  vec2 wf9 = fract(wc9);
+  float wt9 = mod(floor(wc9.x) + floor(wc9.y), 2.0);
+  vec2 wq9 = (0.5 - abs(wf9 - 0.5))*sp9;
+  float gap9 = 1.0 - smoothstep(0.30*px, 1.0*px, min(wq9.x, wq9.y));
+  float wv9 = (1.0 + 0.13*mix(2.0*wf9.y - 1.0, 1.0 - 2.0*wf9.x, wt9))*(1.0 - 0.22*gap9);
+  wv9 = mix(1.0, wv9, smoothstep(1.8*px, 3.2*px, sp9)*(1.0 - 0.6*pool9));
+  /* (109b, the link: its chroma in its own paint -- a flag carried from
+     here to the chroma ceiling at the end of main cost the program ~4%; the
+     wing's ceiling (0.40 / 0.58) presses this burlap's chroma to ~0.53,
+     past the 0.46 the old (0.44, 0.33, 0.20) came back at) */
+  vec3 bur = vec3(0.47, 0.32, 0.10)*gE109*1.30;
+  col = mix(col, bur, onS9);
+  gWgShade = mix(gWgShade, shd9*fold9*wv9, onS9);
+  /* the pool's top lies open to the lamps over it: the prop's dark seat
+     (the shared finish's foot, 4.5 cm up every prop) kept where its edge
+     meets the flags, and lifted off the cloth lying on them */
+  float pf9 = 1.0 - smoothstep(0.0, max(0.045, 2.2*px), t9);
+  float sf9 = (1.0 - 0.62*pf9)*(1.0 - 0.40*pf9);
+  gWgShade *= mix(1.0, 1.0/max(sf9, 0.2), 0.65*pool9*smoothstep(0.010, 0.026, t9)*onS9);
+  ink *= 1.0 - onS9;   // (109b: it stands in front of the bin's end now -- the bin's pen goes under it)
   ink = max(ink, mmInkP(sack, px, 1.1));
   /* the neck: gathered in pleats, each lit on the key's side; its top
      flared open and catching the light at its points */
@@ -30009,7 +30105,7 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   ink = max(ink, mmInkP(neck, px, 1.0)*0.8);
   /* the twine round it, its end hanging */
   float tw9 = (1.0 - smoothstep(0.0085, 0.0085 + px, abs(t9 - 0.462)))*onN9;
-  col = mix(col, vec3(0.72, 0.62, 0.42)*E*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
+  col = mix(col, vec3(0.72, 0.62, 0.42)*gE109*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
   ink = max(ink, mmInkP(abs(t9 - 0.462) - 0.0085, px, 1.0)*0.75*onN9);
   ink = max(ink, mmInkP(tail, px, 1.0)*0.6);
   /* the lead: oxblood leather, its brass clip */
@@ -40017,6 +40113,11 @@ void main(){
        bales' straw, the "flat-shaded" look. Each paints its own wear) */
     if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0))
       lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
+#endif
+#if MM_SH40
+    /* (round 61 repair 109b: and the grain sack -- the blotch, the grain and
+       the joints laid it in a grey cloud with ruled bars, over its form) */
+    gE109 = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;   // (wgPaint's E)
 #endif
     albedo = wgPaint((vUv - vec2(0.5, 0.0))*vSize, vSize, wgS, vSeed,
                      max(max(mpp.x, mpp.y), 1e-5), lumW, uKeyDir, wgE, wgInk, wgMoon);
