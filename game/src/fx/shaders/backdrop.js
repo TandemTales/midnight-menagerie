@@ -19109,31 +19109,83 @@ void main(){
     float body = smoothstep(0.530, 0.555, mE)*uStraw;
     float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
     float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
-    if (body + rim > 0.001) {
+    /* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
+       judges: "a flat yellow decal with a hard edge", "a flat yellow straw-
+       patch cutout". A drift is a low loose HEAP: its slope, from the field's
+       own screen derivatives (no tap), lights the flank toward the lamps over
+       the stalls and the key and leaves the flank toward you in its own
+       shade, darkest low down where it meets the flags -- the underside; and
+       its outline is the stalks' own: each stalk belongs to the heap by where
+       ITS middle lies in the field, so the ones at the edge stick out their
+       whole length past it, thinning out to single stalks on the flags) */
+    /* (a tongue's field is capped -- a plateau, every pixel of it the same
+       height, which is what made it a flat decal -- so the heap's own height
+       runs on past the cap with the same two taps; its outline is m's, as it
+       was) */
+    float mT9 = 0.20 + 0.42*min((nL - 0.57)/0.26, (nS - 0.26)/0.32);
+    float mU9 = max(m, mT9);
+    vec2 dmS9 = vec2(dFdx(mU9), dFdy(mU9)), dmT9 = vec2(dFdx(mT9), dFdy(mT9));
+    vec2 dwX9 = vec2(dFdx(w.x), dFdy(w.x)), dwY9 = vec2(dFdx(w.y), dFdy(w.y));
+    float dt9 = dwX9.x*dwY9.y - dwX9.y*dwY9.x;
+    vec2 gm9 = vec2(dmS9.x*dwY9.y - dmS9.y*dwY9.x, dwX9.x*dmS9.y - dwX9.y*dmS9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
+    gm9 *= min(1.0, 3.0/max(length(gm9), 1e-4));
+    if (mE > 0.43) {
       float ht = smoothstep(0.55, 0.80, m);               // how high the drift stands
       /* (round 41 graft: a heap is a MOUND -- its crown takes the lamps,
          its foot lies in its own shade; no second tap) */
       /* (...the lamps are over the stalls behind it: its back slope and
          crown lit, the slope toward you in its own shade) */
       float lit = clamp(0.25 + (m - 0.53)*2.6 + 0.35*clamp(kY, -1.0, 1.0)*step(0.0, kh), 0.0, 1.0);
+      /* (repair 109: which way this pixel of the heap faces, and how steeply) */
+      float gL9 = length(gm9);
+      vec2 gn9 = gm9/max(gL9, 1e-4);
+      float stp9 = smoothstep(0.15, 1.20, gL9);
+      float lam9 = gn9.x;                                   // the flank toward the key, at your left
+      /* (its THICKNESS, in pixels, as a standing eye sees a heap a hand
+         high: how far inside its edge this pixel lies, and the heap's height
+         on the screen. Along its near edge, its FRONT -- a face of straw
+         turned to you, out of the lamps, its stalks hanging down it; at the
+         crown's front edge a lip catching the light; along its far edge the
+         crown's stalks standing up against the flags behind) */
+      /* (the field steepens toward its edge, so its own slope overstates the
+         distance in; measured against the captures, a third of it) */
+      float dpx9 = 0.35*(mU9 + frz - 0.535)/max(length(dmS9), 1e-5);
+      float ht9 = smoothstep(0.56, 0.95, mU9);
+      float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
+      float nE9 = smoothstep(0.20, 0.60, gn9.y);
+      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(fh9*0.60, fh9*0.90, dpx9));
+      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - fh9*0.92)));
+      /* (behind the far edge the bank along the stalls rises again, so the
+         crown's stalks stand where the TONGUE falls away) */
+      vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
+      float fT9 = smoothstep(0.20, 0.60, -gT9.y/max(length(gT9), 1e-4));
+      float dT9 = 0.35*(mT9 + frz - 0.535)/max(length(dmT9), 1e-5);
+      float cX9 = w.x/0.011;
+      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
+      float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
       /* the stalks matted in it, packed every way, two layers */
-      float stk = 0.0, stT = 0.0;
+      /* (repair 109: every way -- they were laid along the drag, which read
+         as ruled streaks -- and the second layer at its own cells: its
+         centres were taken a whole cell-offset away and it drew nothing) */
+      float stk = 0.0, stT = 0.0, stU = 0.0;
       if (sRes > 0.001) {
         for (int l = 0; l < 2; l++){
           float cs = 0.070 - float(l)*0.022;
           vec2 g = w/cs + float(l)*3.7;
           vec2 gi = floor(g);
           vec2 hh = mmHash22(gi + float(l)*9.1);
-          vec2 c0 = (gi + 0.25 + 0.5*hh)*cs;
-          /* laid mostly along the drag, a few across it */
-          float an = (hh.x < 0.7 ? 0.35 + (hh.x - 0.35)*1.4 : hh.x*6.2832);
+          vec2 c0 = (gi + 0.25 + 0.5*hh - float(l)*3.7)*cs;
+          float an = hh.x*6.2832;
           vec2 dir = vec2(cos(an), sin(an));
           vec2 v = w - c0;
           float L = cs*(0.75 + 0.55*hh.y);
+          /* in the heap if its middle is -- each stalk at its own depth in the field */
+          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31), mE - dot(gm9, v));
           float tt = clamp(dot(v, dir), -L, L);
-          float dd = length(v - dir*tt);
-          float on = (1.0 - smoothstep(0.0034, 0.0034 + mp*1.1, dd));
-          if (on > stk) { stk = on; stT = hh.y; }
+          vec2 dv = v - dir*tt;
+          float dd = length(dv);
+          float on = (1.0 - smoothstep(0.0034, 0.0034 + mp*1.1, dd))*inH;
+          if (on > stk) { stk = on; stT = hh.y; stU = dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0); }
         }
         stk *= sRes;
       }
@@ -19144,19 +19196,32 @@ void main(){
       /* lit on its crown, its flank in its own shade only at the very edge */
       float flank = smoothstep(0.540, 0.600, mE);
       vec3 mass = mix(hayD, hay*(0.55 + 0.80*lit)*(0.88 + 0.24*ht), flank);
+      /* (repair 109: the flank facing the lamps lit, the one toward you in
+         shade, deepest at its foot) */
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - 0.42*face9*(1.0 - 0.50*col9*cH9) + 0.22*lip9);
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
-      mass *= 0.82 + 0.38*stk*(0.6 + 0.4*stT) - 0.14*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
+      /* (repair 109: on the crown the stalks catch the light and the gaps
+         between them go deeper -- a ragged crown, not a fill) */
+      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
-      alb = mix(alb, hay*(0.70 + 0.40*stT), rim*stk*0.45);
       /* (the ink's line round a drift's foot -- its contact with the flags;
          round 41 graft: a pen line, crisp, a pixel and more) */
-      alb *= 1.0 - 0.65*footInk*(1.0 - 0.5*stk);
+      /* (repair 109: broken wherever a stalk crosses it) */
+      alb *= 1.0 - 0.65*footInk*(1.0 - stk);
+      /* (repair 109: past the body, the heap's own stalks lying out over
+         its edge onto the flags, each lit along its upper side with a
+         shade along the other -- the outline is their ends) */
+      float sLt9 = smoothstep(-0.0015, 0.0015, stU);
+      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9), stk*(1.0 - body)*0.88);
+      /* (the crown's stalks standing up past its far edge, each its own height) */
+      float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
+      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9), sU9*0.85);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
-      float uS97 = 1.0 - clamp(body + rim*0.6, 0.0, 1.0);
+      float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
     } else if (sRes > 0.001) {
       /* REPAIR r41 (survey 8's paired test, both judges: survey 7's "straw
