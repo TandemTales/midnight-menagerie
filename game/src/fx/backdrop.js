@@ -781,6 +781,10 @@ export const PROP_SHAPES = {
      below. The Kennels' 16.25 is dealt by none of theirs either, but without
      it the D3D compiler laid their program out differently, 1 level in 2
      pixels: it stays.) */
+  /* (round 61 repair 109, the link budget: the Kennels' 16.25 goes after all --
+     it is dealt by no room of theirs, and its drawing and relief cost the
+     wing's prop link ~13%; 1 level in a few pixels is under any eye, as
+     repair 105 took the orrery's outline out on the same terms) */
   attic: [5, 14, 18, 23, 35, 36, 37, 38, 44],
   ballroom: [4, 6, 22, 65, 72, 78, 79],
   bathhouse: [2, 6, 8, 23, 32],
@@ -794,7 +798,7 @@ export const PROP_SHAPES = {
   greenhouse: [6, 23, 25, 74, 75, 76, 77, 80],
   heart: [0, 4, 5, 6, 22, 23, 31, 81, 83, 85],   // (round 37 graft: CARNELIAN's urn and seat, 81 and 83)
   hedge: [23, 25, 28, 30, 31, 81, 83],
-  kennels: [16.25, 22, 23, 39, 40, 41, 42],
+  kennels: [22, 23, 39, 40, 41, 42],
   kitchens: [8, 22, 29, 82],
   lampworks: [18, 22, 23, 33, 34, 43],
   nursery: [22, 45, 46, 47, 48, 49, 61, 87],
@@ -931,7 +935,7 @@ export const ROOM_VARIANTS = [
   { mat: 'prop', defines: { MM_STONES: 1, MM_BUST: 0, MM_WINGS: 6, MM_SHM0: 41943104, MM_SHM1: 0, MM_SHM2: 17940480, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['greenhouse'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 1, MM_SHM0: 12583025, MM_SHM1: 2, MM_SHM2: 44040192, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['heart'] },
   { mat: 'prop', defines: { MM_STONES: 1, MM_BUST: 0, MM_WINGS: 1, MM_SHM0: 310378496, MM_SHM1: 3, MM_SHM2: 10485760, MM_PEN: 1, MM_T66: 0, MM_SEEDS: 0 }, wings: ['hedge'] },
-  { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 2, MM_SHM0: 12648448, MM_SHM1: 7680, MM_SHM2: 0, MM_PEN: 1, MM_T66: 0, MM_SEEDS: 0 }, wings: ['kennels'] },
+  { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 2, MM_SHM0: 12582912, MM_SHM1: 7680, MM_SHM2: 0, MM_PEN: 1, MM_T66: 0, MM_SEEDS: 0 }, wings: ['kennels'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 1, MM_SHM0: 541065472, MM_SHM1: 0, MM_SHM2: 4194304, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['kitchens'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 2, MM_SHM0: 12845056, MM_SHM1: 8216, MM_SHM2: 0, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['lampworks'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 3, MM_SHM0: 4194304, MM_SHM1: 1015808, MM_SHM2: 134217730, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['nursery'] },

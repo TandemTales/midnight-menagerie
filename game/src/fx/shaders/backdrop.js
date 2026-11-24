@@ -18807,7 +18807,9 @@ void main(){
      runner -- neither the wing nor any of its kinds sets one, and uRunner
      and the floor pattern switch together -- so its two floor programs do
      not compile the runner's weave) */
-#if !(MM_PAT == 1 && MM_R25W == 0)
+  /* (round 61 repair 109, the link budget: nor the kennel range's -- neither
+     the wing nor either of its kinds sets a runner) */
+#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -19217,31 +19219,83 @@ void main(){
     float body = smoothstep(0.530, 0.555, mE)*uStraw;
     float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
     float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
-    if (body + rim > 0.001) {
+    /* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
+       judges: "a flat yellow decal with a hard edge", "a flat yellow straw-
+       patch cutout". A drift is a low loose HEAP: its slope, from the field's
+       own screen derivatives (no tap), lights the flank toward the lamps over
+       the stalls and the key and leaves the flank toward you in its own
+       shade, darkest low down where it meets the flags -- the underside; and
+       its outline is the stalks' own: each stalk belongs to the heap by where
+       ITS middle lies in the field, so the ones at the edge stick out their
+       whole length past it, thinning out to single stalks on the flags) */
+    /* (a tongue's field is capped -- a plateau, every pixel of it the same
+       height, which is what made it a flat decal -- so the heap's own height
+       runs on past the cap with the same two taps; its outline is m's, as it
+       was) */
+    float mT9 = 0.20 + 0.42*min((nL - 0.57)/0.26, (nS - 0.26)/0.32);
+    float mU9 = max(m, mT9);
+    vec2 dmS9 = vec2(dFdx(mU9), dFdy(mU9)), dmT9 = vec2(dFdx(mT9), dFdy(mT9));
+    vec2 dwX9 = vec2(dFdx(w.x), dFdy(w.x)), dwY9 = vec2(dFdx(w.y), dFdy(w.y));
+    float dt9 = dwX9.x*dwY9.y - dwX9.y*dwY9.x;
+    vec2 gm9 = vec2(dmS9.x*dwY9.y - dmS9.y*dwY9.x, dwX9.x*dmS9.y - dwX9.y*dmS9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
+    gm9 *= min(1.0, 3.0/max(length(gm9), 1e-4));
+    if (mE > 0.43) {
       float ht = smoothstep(0.55, 0.80, m);               // how high the drift stands
       /* (round 41 graft: a heap is a MOUND -- its crown takes the lamps,
          its foot lies in its own shade; no second tap) */
       /* (...the lamps are over the stalls behind it: its back slope and
          crown lit, the slope toward you in its own shade) */
       float lit = clamp(0.25 + (m - 0.53)*2.6 + 0.35*clamp(kY, -1.0, 1.0)*step(0.0, kh), 0.0, 1.0);
+      /* (repair 109: which way this pixel of the heap faces, and how steeply) */
+      float gL9 = length(gm9);
+      vec2 gn9 = gm9/max(gL9, 1e-4);
+      float stp9 = smoothstep(0.15, 1.20, gL9);
+      float lam9 = gn9.x;                                   // the flank toward the key, at your left
+      /* (its THICKNESS, in pixels, as a standing eye sees a heap a hand
+         high: how far inside its edge this pixel lies, and the heap's height
+         on the screen. Along its near edge, its FRONT -- a face of straw
+         turned to you, out of the lamps, its stalks hanging down it; at the
+         crown's front edge a lip catching the light; along its far edge the
+         crown's stalks standing up against the flags behind) */
+      /* (the field steepens toward its edge, so its own slope overstates the
+         distance in; measured against the captures, a third of it) */
+      float dpx9 = 0.35*(mU9 + frz - 0.535)/max(length(dmS9), 1e-5);
+      float ht9 = smoothstep(0.56, 0.95, mU9);
+      float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
+      float nE9 = smoothstep(0.20, 0.60, gn9.y);
+      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(fh9*0.60, fh9*0.90, dpx9));
+      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - fh9*0.92)));
+      /* (behind the far edge the bank along the stalls rises again, so the
+         crown's stalks stand where the TONGUE falls away) */
+      vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
+      float fT9 = smoothstep(0.20, 0.60, -gT9.y/max(length(gT9), 1e-4));
+      float dT9 = 0.35*(mT9 + frz - 0.535)/max(length(dmT9), 1e-5);
+      float cX9 = w.x/0.011;
+      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
+      float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
       /* the stalks matted in it, packed every way, two layers */
-      float stk = 0.0, stT = 0.0;
+      /* (repair 109: every way -- they were laid along the drag, which read
+         as ruled streaks -- and the second layer at its own cells: its
+         centres were taken a whole cell-offset away and it drew nothing) */
+      float stk = 0.0, stT = 0.0, stU = 0.0;
       if (sRes > 0.001) {
         for (int l = 0; l < 2; l++){
           float cs = 0.070 - float(l)*0.022;
           vec2 g = w/cs + float(l)*3.7;
           vec2 gi = floor(g);
           vec2 hh = mmHash22(gi + float(l)*9.1);
-          vec2 c0 = (gi + 0.25 + 0.5*hh)*cs;
-          /* laid mostly along the drag, a few across it */
-          float an = (hh.x < 0.7 ? 0.35 + (hh.x - 0.35)*1.4 : hh.x*6.2832);
+          vec2 c0 = (gi + 0.25 + 0.5*hh - float(l)*3.7)*cs;
+          float an = hh.x*6.2832;
           vec2 dir = vec2(cos(an), sin(an));
           vec2 v = w - c0;
           float L = cs*(0.75 + 0.55*hh.y);
+          /* in the heap if its middle is -- each stalk at its own depth in the field */
+          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31), mE - dot(gm9, v));
           float tt = clamp(dot(v, dir), -L, L);
-          float dd = length(v - dir*tt);
-          float on = (1.0 - smoothstep(0.0034, 0.0034 + mp*1.1, dd));
-          if (on > stk) { stk = on; stT = hh.y; }
+          vec2 dv = v - dir*tt;
+          float dd = length(dv);
+          float on = (1.0 - smoothstep(0.0034, 0.0034 + mp*1.1, dd))*inH;
+          if (on > stk) { stk = on; stT = hh.y; stU = dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0); }
         }
         stk *= sRes;
       }
@@ -19252,19 +19306,32 @@ void main(){
       /* lit on its crown, its flank in its own shade only at the very edge */
       float flank = smoothstep(0.540, 0.600, mE);
       vec3 mass = mix(hayD, hay*(0.55 + 0.80*lit)*(0.88 + 0.24*ht), flank);
+      /* (repair 109: the flank facing the lamps lit, the one toward you in
+         shade, deepest at its foot) */
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - 0.42*face9*(1.0 - 0.50*col9*cH9) + 0.22*lip9);
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
-      mass *= 0.82 + 0.38*stk*(0.6 + 0.4*stT) - 0.14*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
+      /* (repair 109: on the crown the stalks catch the light and the gaps
+         between them go deeper -- a ragged crown, not a fill) */
+      mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
-      alb = mix(alb, hay*(0.70 + 0.40*stT), rim*stk*0.45);
       /* (the ink's line round a drift's foot -- its contact with the flags;
          round 41 graft: a pen line, crisp, a pixel and more) */
-      alb *= 1.0 - 0.65*footInk*(1.0 - 0.5*stk);
+      /* (repair 109: broken wherever a stalk crosses it) */
+      alb *= 1.0 - 0.65*footInk*(1.0 - stk);
+      /* (repair 109: past the body, the heap's own stalks lying out over
+         its edge onto the flags, each lit along its upper side with a
+         shade along the other -- the outline is their ends) */
+      float sLt9 = smoothstep(-0.0015, 0.0015, stU);
+      alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9), stk*(1.0 - body)*0.88);
+      /* (the crown's stalks standing up past its far edge, each its own height) */
+      float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
+      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9), sU9*0.85);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
-      float uS97 = 1.0 - clamp(body + rim*0.6, 0.0, 1.0);
+      float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
     } else if (sRes > 0.001) {
       /* REPAIR r41 (survey 8's paired test, both judges: survey 7's "straw
@@ -29492,6 +29559,35 @@ float wgKnSD(vec2 q){
 /* (round 47 graft: RUTILE's trough-and-bale here gave way to TANZANITE's
    trough on its trestles and its bales, wgYardPaint -- the better drawn of
    the two, both judges' graft #1, and one trough to a room, not two) */
+/* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
+   judges: "a flat grey octagon, a silhouette with no folds, no tie and no
+   weave", "a cardboard grain sack". A filled burlap sack SETTLED on the
+   flags: its half-width at a height -- widest low where it has slumped,
+   further out on its free side than where it leans on the bin, the
+   shoulders falling in hard to the neck; straight runs between, so its
+   outline keeps its corners and is never a pillow) */
+float fdSackHW(float t, float side){
+  float w = mix(mix(0.215, 0.236, side), mix(0.229, 0.262, side), clamp(t/0.07, 0.0, 1.0));
+  w = mix(w, mix(0.222, 0.238, side), clamp((t - 0.07)/0.13, 0.0, 1.0));
+  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.20)/0.13, 0.0, 1.0));
+  w = mix(w, 0.108, clamp((t - 0.33)/0.08, 0.0, 1.0));
+  return mix(w, 0.046, clamp((t - 0.41)/0.035, 0.0, 1.0));
+}
+/* its middle, leaning on the bin, the neck a little further over */
+float fdSackC(float t){ return -0.10*min(t, 0.445) - 0.05*max(t - 0.445, 0.0); }
+/* the neck gathered to the tie, and the cloth above it flared open */
+float fdNeckHW(float t){ return mix(0.046, 0.031, clamp((t - 0.445)/0.02, 0.0, 1.0)) + max(t - 0.472, 0.0)*0.58; }
+/* its top the cloth's own points, not a cut line */
+float fdNeckTop(float x){ return 0.552 + 0.022*(1.0 - abs(2.0*fract(x/0.026 + 0.3) - 1.0)); }
+/* a hard crease in the cloth: c across it, a along it (0 at its root,
+   gone by its length L): a fold's lit lip on one side of a crisp line, its
+   shade falling away on the other. Linear ramps, a pen's width */
+float fdCrease(float c, float a, float L, float px){
+  float on = clamp(a*40.0, 0.0, 1.0)*clamp(2.0*(L - a)/L, 0.0, 1.0);
+  return on*(0.34*clamp(-c/0.004, 0.0, 1.0)*clamp((c + 0.024)/0.016, 0.0, 1.0)
+           - 0.34*clamp(c/0.006, 0.0, 1.0)*clamp((0.050 - c)/0.036, 0.0, 1.0)
+           - 0.45*clamp(1.0 - (abs(c) - 0.0025)/(0.8*px), 0.0, 1.0));
+}
 float wgFeedSD(vec2 m, float seed){
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
@@ -29500,9 +29596,13 @@ float wgFeedSD(vec2 m, float seed){
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.42, 0.0);
-  float sw = 0.20 + 0.04*sin(s.y*7.0) - 0.06*smoothstep(0.30, 0.46, s.y);
-  float sack = max(abs(s.x + 0.03*s.y) - sw, max(-s.y, s.y - 0.46));
-  sack = min(sack, mmBox(s - vec2(0.012, 0.50), vec2(0.040, 0.050), 0.02));
+  /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
+     its top flared open, the twine's end hanging) */
+  float xr = s.x - fdSackC(s.y);
+  float sack = max(abs(xr) - fdSackHW(s.y, step(0.0, xr)), max(-s.y, s.y - 0.445));
+  sack = min(sack, max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr))));
+  vec2 tA = vec2(fdSackC(0.462) + 0.030, 0.462);
+  sack = min(sack, wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045));
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010;
   lead = max(lead, -l.y);
@@ -29516,9 +29616,15 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.42, 0.0);
-  float sw = 0.20 + 0.04*sin(s.y*7.0) - 0.06*smoothstep(0.30, 0.46, s.y);
-  float sack = max(abs(s.x + 0.03*s.y) - sw, max(-s.y, s.y - 0.46));
-  float neck = mmBox(s - vec2(0.012, 0.50), vec2(0.040, 0.050), 0.02);
+  /* (round 61 repair 109) the sack's outline, as the field draws it */
+  float t9 = s.y;
+  float xr9 = s.x - fdSackC(t9);
+  float hw9 = fdSackHW(t9, step(0.0, xr9));
+  float sack = max(abs(xr9) - hw9, max(-t9, t9 - 0.445));
+  float nhw9 = fdNeckHW(t9), nt9 = fdNeckTop(xr9);
+  float neck = max(abs(xr9) - nhw9, max(0.435 - t9, t9 - nt9));
+  vec2 tA9 = vec2(fdSackC(0.462) + 0.030, 0.462);
+  float tail = wgSeg(s, tA9, tA9 + vec2(0.038, -0.057), 0.0045);
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = max(abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010, -l.y);
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
@@ -29548,17 +29654,50 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   col = mix(col, vec3(0.55, 0.56, 0.58)*E*1.4*(0.7 + 0.4*smoothstep(-0.01, 0.01, kx*(b.x - 0.15))), clamp(0.5 - scoop/px, 0.0, 1.0));
   ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
   /* the sack: burlap, its weave, its slumped folds in shade, the cord */
-  float wv = 0.5 + 0.25*step(0.5, fract(s.x/0.012)) + 0.25*step(0.5, fract(s.y/0.012));
-  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30*(0.80 + 0.20*wv*mmLod(0.012, px));   // (round 47: a darker, older burlap)
-  bur *= 0.62 + 0.55*wgRound(clamp((s.x + 0.03*s.y)/max(sw, 0.05), -1.0, 1.0));
-  bur *= 0.85 + 0.25*cos(s.y*22.0 + s.x*6.0);
-  float sten = (1.0 - smoothstep(0.0, px*1.2 + 0.004, abs(abs(s.y - 0.22) - 0.035)))*step(abs(s.x), 0.11);
-  bur = mix(bur, vec3(0.14, 0.12, 0.10)*E, sten*0.8);
-  col = mix(col, bur, clamp(0.5 - sack/px, 0.0, 1.0));
+  /* (round 61 repair 109: a FILLED sack -- the volume lit from the key's
+     upper side and turning into shade (a form, not a fill: its normal from
+     where across and how high this pixel lies); a few hard creases, from
+     the tie down over the shoulders and where it slumps on the flags, each
+     a fold's lit lip on one side of a crisp line and its shade on the
+     other; the weave as fine crossing threads that run round the belly and
+     crowd together where the surface turns away (not noise); the neck
+     gathered in pleats, tied with
+     twine, its top flared open in points) */
+  float u9 = clamp(xr9/max(hw9, 0.04), -1.0, 1.0);
+  float vU9 = 0.85*smoothstep(0.26, 0.445, t9) - 0.30*smoothstep(0.10, 0.0, t9);
+  float shd9 = 0.46 + 0.90*clamp((-0.62*u9 + 0.66*vU9 + 0.42*sqrt(max(1.0 - 0.92*u9*u9, 0.04)) + 0.25)/(1.25 + 0.30*vU9*vU9), 0.0, 1.0);
+  /* the creases: three from the tie, fanning down over the shoulders, and
+     one where it has slumped and folded over on the flags */
+  vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
+  float fold9 = 1.0 + fdCrease(-0.500*r9.x + 0.866*r9.y, -0.866*r9.x - 0.500*r9.y, 0.15, px)
+                    + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
+                    + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
+  fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* the weave: threads across on the surface (crowding at the turn) and
+     round it, bowed over the belly */
+  float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
+  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
+  const float sp9 = 0.028;
+  float th9 = max(0.0014, 0.55*px);
+  vec2 wq9 = abs(fract(vec2(arc9, wy9)/sp9 + 0.5) - 0.5)*sp9;
+  float wv9 = (1.0 - smoothstep(th9, th9 + px, min(wq9.x, wq9.y)))*mmLod(sp9, px);
+  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30;
+  vec3 burF = bur*shd9*fold9*(1.0 - 0.30*wv9);
+  col = mix(col, burF, clamp(0.5 - sack/px, 0.0, 1.0));
   ink = max(ink, mmInkP(sack, px, 1.1));
-  col = mix(col, bur*0.75, clamp(0.5 - neck/px, 0.0, 1.0));
-  col = mix(col, vec3(0.30, 0.22, 0.12)*E, (1.0 - smoothstep(0.0, px + 0.004, abs(s.y - 0.475)))*step(abs(s.x - 0.012), 0.05));
+  /* the neck: gathered in pleats, each lit on the key's side; its top
+     flared open and catching the light at its points */
+  float pl9 = fract(xr9/max(nhw9, 0.02)*1.7 + 0.5);
+  vec3 nkC = bur*(0.82 - 0.25*clamp(xr9/max(nhw9, 0.02), -1.0, 1.0))*(0.70 + 0.45*abs(2.0*pl9 - 1.0))
+           *(1.0 + 0.22*clamp((t9 - nt9)/0.035 + 1.0, 0.0, 1.0));
+  float onN9 = clamp(0.5 - neck/px, 0.0, 1.0);
+  col = mix(col, nkC, onN9);
   ink = max(ink, mmInkP(neck, px, 1.0)*0.8);
+  /* the twine round it, its end hanging */
+  float tw9 = (1.0 - smoothstep(0.0085, 0.0085 + px, abs(t9 - 0.462)))*onN9;
+  col = mix(col, vec3(0.72, 0.62, 0.42)*E*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
+  ink = max(ink, mmInkP(abs(t9 - 0.462) - 0.0085, px, 1.0)*0.75*onN9);
+  ink = max(ink, mmInkP(tail, px, 1.0)*0.6);
   /* the lead: oxblood leather, its brass clip */
   col = mix(col, vec3(0.34, 0.12, 0.08)*E*1.3, clamp(0.5 - lead/px, 0.0, 1.0));
   ink = max(ink, mmInkP(lead, px, 1.0)*0.8);
@@ -30733,6 +30872,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   float E = lum*2.2 + 0.060;
   vec3 col = vec3(0.3)*E;
   float kx = kd.x >= 0.0 ? 1.0 : -1.0;               // the key's side of a form
+#if MM_SH40
+  vec2 bwQ9 = vec2(1e3); float bwK9 = 1.0;           // (repair 109: the one bowl's place, and its shade)
+#endif
 
 #if MM_SH33
   if (shape < 32.5) {
@@ -31673,6 +31815,16 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float letter = step(0.0, lx)*step(lx, 0.21)*step(abs(pq.y), 0.016)
                  * (1.0 - smoothstep(0.006, 0.006 + qpx, abs(lx - (li + 0.5)*0.042 + 0.010*sin(li*3.7 + seed))));
     col = mix(col, vec3(0.06, 0.05, 0.04)*E, letter*onP);
+#if MM_SH40
+    /* (round 61 repair 109, the link budget: the kennel's bowl is the dog
+       bed's bowl, drawn once -- the kennel falls through to the bed's, below,
+       the box's shade laid on first and on the bowl's colours with it, which
+       is the same multiply) */
+    float bwS9 = (0.80 + 0.30*smoothstep(-0.6, 0.6, kq*k.x))*(1.0 - 0.35*smoothstep(0.20, 0.0, k.y)*onBody*(1.0 - onS));
+    col *= bwS9;
+    bwQ9 = q - vec2(0.78, 0.0); bwK9 = bwS9;
+  }
+#else
     /* the bowl: white enamel, a blue rim, water in it */
     vec2 bq = q - vec2(0.78, 0.0);
     float rim = wgEll(bq - vec2(0.0, 0.075), vec2(0.150, 0.045));
@@ -31690,9 +31842,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     return col;
   }
 #endif
+#endif
 
 #if MM_SH40
   if (shape < 37.5) {
+    if (shape > 36.5) {
     if (seed > 60.0) return wgYardPaint(m, seed, px, E, kx, ink);   // (round 47 graft)
     if (seed > 40.0) return wgFeedPaint(m, seed, px, E, kx, ink);   // (round 41)
     /* ---- THE BASKET ---- */
@@ -31743,15 +31897,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, vec3(0.86, 0.82, 0.70)*E*1.5, step(bone, 0.0));
     ink = max(ink, mmInkP(bone, qpx, 1.0));
     col *= 0.82 + 0.28*smoothstep(-0.5, 0.5, kq*q.x);
-    /* (graft) its bowl: white enamel, a blue rim, water in it */
-    vec2 bq = q0 - vec2(0.56, 0.0);
+    bwQ9 = q0 - vec2(0.56, 0.0);
+    }
+    /* (graft) its bowl: white enamel, a blue rim, water in it -- the bed's,
+       and (repair 109) the kennel's, in the kennel's shade (bwK9) */
+    vec2 bq = bwQ9;
     float brim = wgEll(bq - vec2(0.0, 0.075), vec2(0.150, 0.045));
     float bw = mmBox(bq - vec2(0.0, 0.040), vec2(0.128, 0.040), 0.012);
     float onB = step(min(brim, bw), 0.0);
-    col = mix(col, vec3(0.82, 0.83, 0.80)*E*1.4*(0.7 + 0.4*wgRound(clamp(bq.x/0.13, -1.0, 1.0))), onB);
+    col = mix(col, vec3(0.82, 0.83, 0.80)*E*1.4*bwK9*(0.7 + 0.4*wgRound(clamp(bq.x/0.13, -1.0, 1.0))), onB);
     float water = wgEll(bq - vec2(0.0, 0.078), vec2(0.118, 0.030));
-    col = mix(col, vec3(0.10, 0.18, 0.22)*E, step(water, 0.0));
-    col = mix(col, vec3(0.20, 0.30, 0.62)*E*1.2, step(abs(brim), 0.012)*step(0.0, brim + 0.012)*onB);
+    col = mix(col, vec3(0.10, 0.18, 0.22)*E*bwK9, step(water, 0.0));
+    col = mix(col, vec3(0.20, 0.30, 0.62)*E*1.2*bwK9, step(abs(brim), 0.012)*step(0.0, brim + 0.012)*onB);
     emit += vec3(0.55, 0.65, 0.80)*0.12*step(water, 0.0)*smoothstep(0.012, 0.0, abs(bq.x + 0.04 - bq.y*0.5));
     ink = max(ink, mmInkP(min(brim, bw), qpx, 1.0)*0.9);
     return col;
