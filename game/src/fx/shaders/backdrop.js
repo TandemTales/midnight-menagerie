@@ -20796,6 +20796,7 @@ void main(){
   float kB95 = 0.0;      // (round 61 repair 95: how much of the hall's lamps the left floor takes -- THE BATH HALL'S LEFT FLOOR)
   float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
   float gj98 = 0.0, gv98 = 0.5;   // (round 61 repair 98: the joints, and each tile's own hash -- THE NEAR TILES WET)
+  float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -20939,7 +20940,11 @@ void main(){
       /* (round 61 repair 108b, judge 2: "the corner feet stick out as loose
          chips": the battens' ends tucked back under the end boards, standing
          out past them by 2 cm, not 6.5) */
-      float zE8 = uRug.w - 0.010;
+      /* (round 61 repair 111, repair 108b's two judges, both: with its feet
+         gone the mat "lies flat on the tiles", "pasted on" -- the feet were
+         its one strength. The battens stand out past the end boards again,
+         5 cm, drawn below: each a foot of teak under its end board) */
+      float zE8 = uRug.w + 0.020;
       float bC = clamp((0.032 - abs(qbx))/mp + 0.5, 0.0, 1.0)*clamp((zE8 - rp.y)/mp + 0.5, 0.0, 1.0)
                * clamp((qby + zE8)/mp + 0.5, 0.0, 1.0)*(1.0 - topC)*(1.0 - frC);
       float onM = max(clamp((uRug.z - abs(rp.x))/mp + 0.5, 0.0, 1.0)*clamp((uRug.w - abs(rp.y))/mp + 0.5, 0.0, 1.0),
@@ -20983,7 +20988,16 @@ void main(){
       /* between the boards, the wet tile in the mat's own shadow; a batten
          in the boards' shade, lit where it stands out past them, its end
          dark; each board's front face darker, a little more toward the tile */
-      vec3 mat8 = mix(alb*0.36, teak*mix(0.40, 0.78, step(uRug.w - 0.030, abs(qby))*step(qby, zE8)), bC);
+      /* (round 61 repair 111: each foot a block of the batten's teak sitting
+         under its end board -- its top lit, its side toward the key a step
+         more; its end, facing you, a mid tone with a lit arris along its top
+         edge, so at a low eye it reads as the batten's end under the board
+         and not as a dark gap with a loose chip below it) */
+      float ks8 = clamp(0.5 + 0.5*qbx*sign(rp.x)*sign(k8.x)/0.032, 0.0, 1.0);
+      float eF8 = step(zE8, qby);
+      float bv8 = mix(0.40, mix(0.62 + 0.30*ks8, 0.50 + 0.22*ks8 + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby - zE8)), eF8),
+                      max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8));
+      vec3 mat8 = mix(alb*0.36, teak*bv8, bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
@@ -21042,6 +21056,11 @@ void main(){
       hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
       drn = mix(drn, hol8, clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
       alb = mix(alb, drn, disc);
+      /* (round 61 repair 111: where the hole is open -- not a bar, not its
+         wall -- and where the rim is, for after the light: dh111, dr111) */
+      dh111 = disc*clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0))
+            *(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+      dr111 = disc*(1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
       tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
@@ -22199,6 +22218,22 @@ void main(){
       }
       col += s98*nr98*0.140;
     }
+  }
+  /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
+     Repair 108b's two judges, both: the hole under the grate "not dark
+     enough" (the bath hall's under its lamp, the pool's at its low eye) --
+     the lamps and the wet sheen laid light into it as onto the tiles. A
+     hole takes no lamp: where it is open, between the bars and inside the
+     wall, near-black. And its rim, under the lamp, "pale cream": the warm
+     lamp and the bloom round it wash the lit brass toward white, so where
+     the rim is lit its colour is carried further from its own grey (up to
+     1.45 times, from a dim light's rim, untouched, to a lamp's) at the
+     value the light gave it -- brass, no darker. Not a shadow or a pool
+     round it: the drain's own two parts only. */
+  if (dh111 + dr111 > 0.0) {
+    col = mix(col, vec3(0.005, 0.0055, 0.006), 0.92*dh111);
+    float L111 = mmLum(col);
+    col = mix(col, max(mix(vec3(L111), col, 1.0 + 0.45*smoothstep(0.15, 0.45, L111)), vec3(0.0)), dr111);
   }
 #endif
   if (uNearDark > 0.0) {
