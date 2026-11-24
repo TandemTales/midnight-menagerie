@@ -31026,11 +31026,11 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     float hvT = mmHash11(fiT*3.7 + seed);
     float fcT = 0.34 + 0.26*fract(hvT*5.9);
     float crT = (fvT - fcT)*2.0*(0.026 + 0.010*fract(fiT*0.618 + 0.55));
-    vec3 cot = vec3(0.84, 0.80, 0.72)*E*1.45*(0.74 + 0.26*hvT);
+    vec3 cot = vec3(0.84, 0.80, 0.72)*E*1.45*(0.83 + 0.29*hvT);
     float uT = s.x + 0.014*step(fvT, fcT) + 0.006*sin(fvT*3.1416) + 0.12 - 0.06*hvT - 0.06*(fiT - 1.0);
     float st = (1.0 - smoothstep(0.009, 0.009 + px, abs(abs(uT - 0.11) - 0.11)))*step(0.5, abs(fiT - 1.0))*step(0.47, s.y);
     cot = mix(cot, (hvT < 0.5 ? vec3(0.62, 0.14, 0.12) : vec3(0.18, 0.28, 0.58))*E*1.4, st*0.85);
-    float shT = fvT < fcT ? 0.56 + 0.26*smoothstep(0.0, fcT, fvT)
+    float shT = fvT < fcT ? 0.68 + 0.24*smoothstep(0.0, fcT, fvT)
                           : 0.70 + 0.56*smoothstep(fcT, 0.84, fvT) - 0.20*smoothstep(0.90, 1.0, fvT);
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, crT - 0.004))*step(0.0, crT);
     shT *= (0.82 + 0.26*smoothstep(-0.20, 0.20, kk*s.x))*(0.80 + 0.20*smoothstep(0.0, 0.020, -d));
@@ -32669,13 +32669,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float fc = 0.36 + 0.24*fract(hv*7.3);
     float cr = (fv - fc)*2.0*th;                                  // metres over the crease
     vec3 lin = id < 0.5 ? vec3(0.92, 0.90, 0.84) : (id < 1.5 ? vec3(0.94, 0.80, 0.52) : (id < 2.5 ? vec3(0.50, 0.66, 0.84) : vec3(0.92, 0.90, 0.84)));
-    float shT = fv < fc ? 0.56 + 0.26*smoothstep(0.0, fc, fv)
+    float shT = fv < fc ? 0.68 + 0.24*smoothstep(0.0, fc, fv)
                         : 0.70 + 0.56*smoothstep(fc, 0.84, fv) - 0.20*smoothstep(0.90, 1.0, fv);
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, cr - 0.004))*step(0.0, cr);
     shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st));
-    vec3 tc = lin*E*1.55*(0.62 + 0.26*hv)*shT;
+    vec3 tc = lin*E*1.55*(0.70 + 0.29*hv)*shT;
     float stripe = step(2.5, id)*step(abs(tm.x + 0.36 - 0.018*step(fv, fc) - 0.008*sin(fv*3.1416)), 0.022);
-    tc = mix(tc, vec3(0.62, 0.12, 0.08)*E*1.3*(0.62 + 0.26*hv)*shT, stripe);
+    tc = mix(tc, vec3(0.62, 0.12, 0.08)*E*1.3*(0.70 + 0.29*hv)*shT, stripe);
     col = mix(col, tc, onSt);
     ink = max(ink, mmInkP(st, px, 1.0)*0.85);
     ink = max(ink, mmInkP(cr, px, 0.9)*onSt*0.70);
