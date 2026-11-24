@@ -29476,7 +29476,6 @@ float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
    paint takes that distance and part back rather than inlining the whole
    form a second time, as repair 96 did the topiary's) */
 float gYdD = 1e3, gYdPt = 0.0;
-vec4 gYdSk = vec4(1e3, 0.0, 0.5, 0.0);   // (repair 105: the nearest loose stalk -- its axis distance, upper side, value, along)
 float ydBalesSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   float f0, f1;
@@ -29574,7 +29573,7 @@ float ydBalesSD(vec2 m, float seed, out float part){
      100's came back ghosts), so each lies in a see-through carrier ~3 px
      each side of it -- the field is the carrier's, the stalk itself is laid
      on by the paint's alpha -- and only where nothing else of the bale is) */
-  vec4 skI = vec4(1e3, 0.0, 0.5, 0.0);
+  vec2 skI = vec2(1e3, 0.0);
   for (int l = 0; l < 2; l++){
     const float cs = 0.075;
     float gi = floor(p.x/cs + float(l)*0.5);
@@ -29591,18 +29590,18 @@ float ydBalesSD(vec2 m, float seed, out float part){
     float al = clamp(dot(v, dir), -Ls, Ls);
     vec2 w = v - dir*al;
     float dd = length(w) + (1.0 - keep)*1e3;
-    if (dd < skI.x) skI = vec4(dd, dot(w, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0), fract(hh.y*9.1 + hh.x), abs(al)/Ls);
+    if (dd < skI.x) skI = vec2(dd, dot(w, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0));
   }
   float oth = min(min(bale2, hp), st);
   float skC = skI.x - 0.011;
-  gYdSk = skI;
   float d = min(oth, skC);
   part = b1 < b0 ? 10.0 + f1 : f0;
   if (ws < bale) part = 40.0;
   part = mix(part, 41.0, step(lw, min(bale, ws) - 1e-7));
   if (hp < bale2) part = 20.0;
   if (st < min(bale2, hp)) part = 25.0;
-  if (skC < oth && oth > 0.0) part = 26.0;
+  /* (its upper side rides in its part: 26 +- 0.3) */
+  if (skC < oth && oth > 0.0) part = 26.0 + 0.30*clamp(skI.y/0.0050, -1.0, 1.0);
   /* the hay fork stuck in the top bale, its ash shaft leaning out */
   if (seed > 75.0) {
     float fk = wgSeg(p, vec2(0.26, 0.82), vec2(0.58, 1.62), 0.016);
@@ -29955,15 +29954,15 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       c = mix(hay*0.34, mix(gap, sta, stk), hR)*crown;
     }
     /* (round 61 repair 105: a loose stalk on the flags, a stalk's width,
-       its ends drawn to a point, lit along its upper side and a step down
-       under it, as the spill is lit -- the carrier round it see-through) */
+       lit along its upper side and a step down under it, as the spill is
+       lit -- the carrier round it see-through. Its distance is the field's
+       own, less the carrier; its upper side rides in its part number) */
     if (part > 25.5 && part < 26.5) {
-      vec4 sk = gYdSk;
-      float rS = max(0.0040, 1.15*pxs)*(1.0 - 0.50*sk.w*sk.w);
-      float upS = sk.y/max(rS, 1e-5);
-      c = hay*(0.72 + 0.30*sk.z)*(0.74 + 0.62*smoothstep(-0.35, 0.35, upS))
+      float rS = max(0.0040, 1.15*pxs);
+      float upS = (part - 26.0)/0.30*0.0050/max(rS, 1e-5);
+      c = hay*0.86*(0.74 + 0.62*smoothstep(-0.35, 0.35, upS))
         *1.45*(1.0 + 0.75*step(kk*(p.x + 0.14), 0.0));
-      gWgAlpha = clamp(0.5 - (sk.x - rS)/pxs, 0.0, 1.0);
+      gWgAlpha = clamp(0.5 - (d + 0.011 - rS)/pxs, 0.0, 1.0);
     }
     /* the loose wisps: lit straw */
     if (part > 39.5) c = hay*1.45*(0.90 + 0.20*smoothstep(-0.5, 0.5, kk));
