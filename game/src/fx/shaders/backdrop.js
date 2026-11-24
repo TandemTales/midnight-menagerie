@@ -29574,13 +29574,18 @@ float ydBalesSD(vec2 m, float seed, out float part){
      each side of it -- the field is the carrier's, the stalk itself is laid
      on by the paint's alpha -- and only where nothing else of the bale is) */
   vec2 skI = vec2(1e3, 0.0);
+  /* (and on the key's side of the bale only: on the other the stalks lie in
+     the foot lamp's pool on the flags, which the prop's own light does not
+     reach -- capped at the prop's ceiling they came back faint grey dashes
+     at the flags' own value, and two at one height read as a dashed rule) */
+  float kSk = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*ydMir(seed);
   for (int l = 0; l < 2; l++){
     const float cs = 0.075;
     float gi = floor(p.x/cs + float(l)*0.5);
     vec2 hh = mmHash22(vec2(gi*2.71 + float(l)*13.0 + 5.0, seed*0.61 + 1.7));
     float cx = (gi + 0.5 + (hh.x - 0.5)*0.10 - float(l)*0.5)*cs;
     float e = max(-0.66 - cx, cx - 0.377);
-    float keep = step(hh.y, 1.0 - smoothstep(0.03, 0.34, e))*step(0.022, e);
+    float keep = step(hh.y, 1.0 - smoothstep(0.03, 0.34, e))*step(0.022, e)*step(0.0, kSk*(cx + 0.14));
     /* its lie on the floor: across it, or back into it (foreshortened) */
     float an = fract(hh.x*7.31 + hh.y*3.7)*3.1416;
     vec2 dir = normalize(vec2(cos(an) + 0.30*sin(an), 0.34*sin(an)));
