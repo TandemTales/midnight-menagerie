@@ -18693,6 +18693,11 @@ void main(){
   float rLzB = 0.0, rLzO = 0.0;      // (round 31 graft: the border's lozenge chain and its gold outline, uRugDye)
   /* (the turf draws its own walk from the same two numbers: a carpet laid
      over grass would be a runner on a lawn) */
+  /* (round 61 repair 108, the link budget: no room of the Bathhouse lays a
+     runner -- neither the wing nor any of its kinds sets one, and uRunner
+     and the floor pattern switch together -- so its two floor programs do
+     not compile the runner's weave) */
+#if !(MM_PAT == 1 && MM_R25W == 0)
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -18781,6 +18786,7 @@ void main(){
           * (1.0 - runner) * 0.22;
     cellv = mix(cellv, 0.30 + 0.42*bord + 0.34*guard, runner);
   }
+#endif
 
   /* ---- THE POOL ----------------------------------------------------------
      ROUND 14 GRAFT, and it was both judges' first instruction. ORPIMENT's
