@@ -20079,6 +20079,9 @@ void main(){
      deleting it changes how the D3D compiler schedules the rest of every
      floor program: the seeded sweep found 136 pixels of the Hedge's lawn a
      level off without it. Delete it in a round that may move the Hedge.) */
+  /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
+     program, MM_PAT 13, where it cost a tenth of the link time) */
+#if MM_PAT != 13
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -20154,6 +20157,7 @@ void main(){
       alb *= 1.0 - inkL*0.80*kL;
     }
   }
+#endif
 #if MM_FLOORX == 2
   /* (round 23: the attic's roof is TIMBER -- the region's violet night
      carried to old pine, and no cloud in it: its value is its members) */
