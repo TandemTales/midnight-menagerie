@@ -18697,7 +18697,9 @@ void main(){
      runner -- neither the wing nor any of its kinds sets one, and uRunner
      and the floor pattern switch together -- so its two floor programs do
      not compile the runner's weave) */
-#if !(MM_PAT == 1 && MM_R25W == 0)
+  /* (round 61 repair 109, the link budget: nor the kennel range's -- neither
+     the wing nor either of its kinds sets a runner) */
+#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
