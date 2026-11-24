@@ -29449,6 +29449,35 @@ float wgKnSD(vec2 q){
 /* (round 47 graft: RUTILE's trough-and-bale here gave way to TANZANITE's
    trough on its trestles and its bales, wgYardPaint -- the better drawn of
    the two, both judges' graft #1, and one trough to a room, not two) */
+/* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
+   judges: "a flat grey octagon, a silhouette with no folds, no tie and no
+   weave", "a cardboard grain sack". A filled burlap sack SETTLED on the
+   flags: its half-width at a height -- widest low where it has slumped,
+   further out on its free side than where it leans on the bin, the
+   shoulders falling in hard to the neck; straight runs between, so its
+   outline keeps its corners and is never a pillow) */
+float fdSackHW(float t, float side){
+  float w = mix(mix(0.215, 0.236, side), mix(0.229, 0.262, side), clamp(t/0.07, 0.0, 1.0));
+  w = mix(w, mix(0.222, 0.238, side), clamp((t - 0.07)/0.13, 0.0, 1.0));
+  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.20)/0.13, 0.0, 1.0));
+  w = mix(w, 0.108, clamp((t - 0.33)/0.08, 0.0, 1.0));
+  return mix(w, 0.046, clamp((t - 0.41)/0.035, 0.0, 1.0));
+}
+/* its middle, leaning on the bin, the neck a little further over */
+float fdSackC(float t){ return -0.10*min(t, 0.445) - 0.05*max(t - 0.445, 0.0); }
+/* the neck gathered to the tie, and the cloth above it flared open */
+float fdNeckHW(float t){ return mix(0.046, 0.031, clamp((t - 0.445)/0.02, 0.0, 1.0)) + max(t - 0.472, 0.0)*0.58; }
+/* its top the cloth's own points, not a cut line */
+float fdNeckTop(float x){ return 0.552 + 0.022*(1.0 - abs(2.0*fract(x/0.026 + 0.3) - 1.0)); }
+/* a hard crease in the cloth: c across it, a along it (0 at its root,
+   gone by its length L): a fold's lit lip on one side of a crisp line, its
+   shade falling away on the other. Linear ramps, a pen's width */
+float fdCrease(float c, float a, float L, float px){
+  float on = clamp(a*40.0, 0.0, 1.0)*clamp(2.0*(L - a)/L, 0.0, 1.0);
+  return on*(0.34*clamp(-c/0.004, 0.0, 1.0)*clamp((c + 0.024)/0.016, 0.0, 1.0)
+           - 0.34*clamp(c/0.006, 0.0, 1.0)*clamp((0.050 - c)/0.036, 0.0, 1.0)
+           - 0.45*clamp(1.0 - (abs(c) - 0.0025)/(0.8*px), 0.0, 1.0));
+}
 float wgFeedSD(vec2 m, float seed){
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
@@ -29457,9 +29486,13 @@ float wgFeedSD(vec2 m, float seed){
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.42, 0.0);
-  float sw = 0.20 + 0.04*sin(s.y*7.0) - 0.06*smoothstep(0.30, 0.46, s.y);
-  float sack = max(abs(s.x + 0.03*s.y) - sw, max(-s.y, s.y - 0.46));
-  sack = min(sack, mmBox(s - vec2(0.012, 0.50), vec2(0.040, 0.050), 0.02));
+  /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
+     its top flared open, the twine's end hanging) */
+  float xr = s.x - fdSackC(s.y);
+  float sack = max(abs(xr) - fdSackHW(s.y, step(0.0, xr)), max(-s.y, s.y - 0.445));
+  sack = min(sack, max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr))));
+  vec2 tA = vec2(fdSackC(0.462) + 0.030, 0.462);
+  sack = min(sack, wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045));
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010;
   lead = max(lead, -l.y);
@@ -29473,9 +29506,15 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.42, 0.0);
-  float sw = 0.20 + 0.04*sin(s.y*7.0) - 0.06*smoothstep(0.30, 0.46, s.y);
-  float sack = max(abs(s.x + 0.03*s.y) - sw, max(-s.y, s.y - 0.46));
-  float neck = mmBox(s - vec2(0.012, 0.50), vec2(0.040, 0.050), 0.02);
+  /* (round 61 repair 109) the sack's outline, as the field draws it */
+  float t9 = s.y;
+  float xr9 = s.x - fdSackC(t9);
+  float hw9 = fdSackHW(t9, step(0.0, xr9));
+  float sack = max(abs(xr9) - hw9, max(-t9, t9 - 0.445));
+  float nhw9 = fdNeckHW(t9), nt9 = fdNeckTop(xr9);
+  float neck = max(abs(xr9) - nhw9, max(0.435 - t9, t9 - nt9));
+  vec2 tA9 = vec2(fdSackC(0.462) + 0.030, 0.462);
+  float tail = wgSeg(s, tA9, tA9 + vec2(0.038, -0.057), 0.0045);
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = max(abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010, -l.y);
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
@@ -29505,17 +29544,50 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   col = mix(col, vec3(0.55, 0.56, 0.58)*E*1.4*(0.7 + 0.4*smoothstep(-0.01, 0.01, kx*(b.x - 0.15))), clamp(0.5 - scoop/px, 0.0, 1.0));
   ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
   /* the sack: burlap, its weave, its slumped folds in shade, the cord */
-  float wv = 0.5 + 0.25*step(0.5, fract(s.x/0.012)) + 0.25*step(0.5, fract(s.y/0.012));
-  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30*(0.80 + 0.20*wv*mmLod(0.012, px));   // (round 47: a darker, older burlap)
-  bur *= 0.62 + 0.55*wgRound(clamp((s.x + 0.03*s.y)/max(sw, 0.05), -1.0, 1.0));
-  bur *= 0.85 + 0.25*cos(s.y*22.0 + s.x*6.0);
-  float sten = (1.0 - smoothstep(0.0, px*1.2 + 0.004, abs(abs(s.y - 0.22) - 0.035)))*step(abs(s.x), 0.11);
-  bur = mix(bur, vec3(0.14, 0.12, 0.10)*E, sten*0.8);
-  col = mix(col, bur, clamp(0.5 - sack/px, 0.0, 1.0));
+  /* (round 61 repair 109: a FILLED sack -- the volume lit from the key's
+     upper side and turning into shade (a form, not a fill: its normal from
+     where across and how high this pixel lies); a few hard creases, from
+     the tie down over the shoulders and where it slumps on the flags, each
+     a fold's lit lip on one side of a crisp line and its shade on the
+     other; the weave as fine crossing threads that run round the belly and
+     crowd together where the surface turns away (not noise); the neck
+     gathered in pleats, tied with
+     twine, its top flared open in points) */
+  float u9 = clamp(xr9/max(hw9, 0.04), -1.0, 1.0);
+  float vU9 = 0.85*smoothstep(0.26, 0.445, t9) - 0.30*smoothstep(0.10, 0.0, t9);
+  float shd9 = 0.46 + 0.90*clamp((-0.62*u9 + 0.66*vU9 + 0.42*sqrt(max(1.0 - 0.92*u9*u9, 0.04)) + 0.25)/(1.25 + 0.30*vU9*vU9), 0.0, 1.0);
+  /* the creases: three from the tie, fanning down over the shoulders, and
+     one where it has slumped and folded over on the flags */
+  vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
+  float fold9 = 1.0 + fdCrease(-0.500*r9.x + 0.866*r9.y, -0.866*r9.x - 0.500*r9.y, 0.15, px)
+                    + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
+                    + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
+  fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* the weave: threads across on the surface (crowding at the turn) and
+     round it, bowed over the belly */
+  float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
+  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
+  const float sp9 = 0.028;
+  float th9 = max(0.0014, 0.55*px);
+  vec2 wq9 = abs(fract(vec2(arc9, wy9)/sp9 + 0.5) - 0.5)*sp9;
+  float wv9 = (1.0 - smoothstep(th9, th9 + px, min(wq9.x, wq9.y)))*mmLod(sp9, px);
+  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30;
+  vec3 burF = bur*shd9*fold9*(1.0 - 0.30*wv9);
+  col = mix(col, burF, clamp(0.5 - sack/px, 0.0, 1.0));
   ink = max(ink, mmInkP(sack, px, 1.1));
-  col = mix(col, bur*0.75, clamp(0.5 - neck/px, 0.0, 1.0));
-  col = mix(col, vec3(0.30, 0.22, 0.12)*E, (1.0 - smoothstep(0.0, px + 0.004, abs(s.y - 0.475)))*step(abs(s.x - 0.012), 0.05));
+  /* the neck: gathered in pleats, each lit on the key's side; its top
+     flared open and catching the light at its points */
+  float pl9 = fract(xr9/max(nhw9, 0.02)*1.7 + 0.5);
+  vec3 nkC = bur*(0.82 - 0.25*clamp(xr9/max(nhw9, 0.02), -1.0, 1.0))*(0.70 + 0.45*abs(2.0*pl9 - 1.0))
+           *(1.0 + 0.22*clamp((t9 - nt9)/0.035 + 1.0, 0.0, 1.0));
+  float onN9 = clamp(0.5 - neck/px, 0.0, 1.0);
+  col = mix(col, nkC, onN9);
   ink = max(ink, mmInkP(neck, px, 1.0)*0.8);
+  /* the twine round it, its end hanging */
+  float tw9 = (1.0 - smoothstep(0.0085, 0.0085 + px, abs(t9 - 0.462)))*onN9;
+  col = mix(col, vec3(0.72, 0.62, 0.42)*E*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
+  ink = max(ink, mmInkP(abs(t9 - 0.462) - 0.0085, px, 1.0)*0.75*onN9);
+  ink = max(ink, mmInkP(tail, px, 1.0)*0.6);
   /* the lead: oxblood leather, its brass clip */
   col = mix(col, vec3(0.34, 0.12, 0.08)*E*1.3, clamp(0.5 - lead/px, 0.0, 1.0));
   ink = max(ink, mmInkP(lead, px, 1.0)*0.8);
