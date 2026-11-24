@@ -26778,6 +26778,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
   float H = msz.y*0.95;
   float k = topKind(seed);
   float leaf = 9.0, wood = 9.0, stone = 9.0;
+  float hem112 = 0.14;   // (repair 112: the cone's and the spiral's underside here)
   gTopKind = k;
   if (k < 0.22) {
     /* a CONE clipped from the ground on a hand's breadth of bare stem */
@@ -26785,7 +26786,8 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float yy = m.y - 0.14;
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
 #if MM_SH30
-    float yu = topHem112(m.x, hw, seed) - m.y;   // (repair 112: the underside in hanging clumps)
+    hem112 = topHem112(m.x, hw, seed);
+    float yu = hem112 - m.y;   // (repair 112: the underside in hanging clumps)
 #else
     float yu = -yy;
 #endif
@@ -26862,7 +26864,8 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float notch = sn*sn;
     float sw = hw*(1.0 - t)*(0.66 + 0.34*notch);
 #if MM_SH30
-    float yu = topHem112(m.x, hw, seed) - m.y;   // (repair 112: the underside in hanging clumps)
+    hem112 = topHem112(m.x, hw, seed);
+    float yu = hem112 - m.y;   // (repair 112: the underside in hanging clumps)
 #else
     float yu = -yy;
 #endif
@@ -26924,6 +26927,28 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
        of the bush and none stands alone off it) */
     leaf += (0.055*(min(length(gTq99*vec2(1.0, 0.75)), 0.55) - 0.36) - 0.030*sc*smoothstep(0.45, 0.95, abs(gTopTq.x)))
           * smoothstep(4.0, 8.0, 0.19/max(gTopPx99, 1e-5))*smoothstep(H - 0.06, H - 0.30, m.y);   // (and none on the sheared tip, too thin to carry one)
+    /* ROUND 61 REPAIR 112: THE EDGE IN LEAF TIPS. Both of repair 104's
+       judges, in the winner: the near spiral's outline "a hard, stair-stepped
+       cut-out". Past 99's clumps a clipped yew's edge is its sprays' tips --
+       the leaf's own scale, the size of the face's sprays (4-5 cm): down
+       each side a spray's tip every 4.2 cm standing out up to 0.9 cm past
+       the line (the notches 0.5 cm in), each its own length; along the
+       hanging hem the same, every 4.6 cm. Each tip round, so the outline's
+       own gradient turns smoothly and its 1.45 px ramp stays anti-aliased,
+       the notch the meeting of two. Only near the lens, where a tip is 5 px
+       or more. */
+    {
+      float sT = m.y/0.042 + 0.37*step(0.0, m.x) + seed*0.13;
+      float pT = fract(sT) - 0.5;
+      float bT = sqrt(max(1.0 - 4.0*pT*pT, 0.0))*(0.35 + 0.65*mmHash11(floor(sT)*3.17 + seed + 5.0*step(0.0, m.x)));
+      float hT = m.x/0.046 + seed*0.29;
+      float qT = fract(hT) - 0.5;
+      float cT = sqrt(max(1.0 - 4.0*qT*qT, 0.0))*(0.35 + 0.65*mmHash11(floor(hT)*2.71 + seed*1.9 + 11.0));
+      float wHem = smoothstep(0.075, 0.015, m.y - hem112);
+      float wSide = smoothstep(0.55, 0.92, abs(gTopTq.x))*(1.0 - wHem);
+      leaf -= (0.014*max(bT*wSide, cT*wHem) - 0.005*max(wSide, wHem))
+            * smoothstep(5.0, 9.0, 0.042/max(gTopPx99, 1e-5))*smoothstep(H - 0.06, H - 0.30, m.y);
+    }
   }
 #endif
   /* clipped, not smooth: a few centimetres of ragged leaf round the form */
@@ -39664,6 +39689,12 @@ void main(){
      Heart's statues. The figure is rounded by reliefH's own body instead.) */
   float cleanS = step(30.5, vShape) * step(vShape, 31.5);
   edge *= 1.0 - 0.85*cleanS;
+#if MM_SH30
+  /* (round 61 repair 112: tl112, the near cone's and spiral's LEAF -- the
+     far cones as they were -- for its outline, below) */
+  float tl112 = step(29.5, vShape)*step(vShape, 30.5)*(1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))
+              * (1.0 - gTopWood)*smoothstep(0.0075, 0.0055, max(mpp.x, mpp.y));
+#endif
 #if MM_BUST == 1
 #if MM_SH26
   /* (round 61 repair 49: nor on the gallery's NEAR BUST, 26 -- "still coarse
@@ -41305,6 +41336,24 @@ void main(){
     float ttop96 = clamp(0.5 + 0.60*(tq96.y*0.80 + tq96.x*lx96*0.45), 0.0, 1.0);
     float tund96 = smoothstep(0.40, 0.95, tr96)*smoothstep(0.05, -0.75, tq96.y);
     float tw96 = smoothstep(4.0, 8.0, 0.19/px96)*smoothstep(-0.15, 0.55, dl96)*lf96;
+    /* ROUND 61 REPAIR 112: THE GROOVE ONE CLEAN UNDERCUT. Repair 104 drew the
+       spiral's groove (below) as a shade over the tufts, and their lit tops
+       showed through it -- "a stair-stepped comb of tiny pads rather than one
+       clean shadowed undercut", repair 104's judge 2. A groove is the dark
+       under the tier above: from the lower tier's sheared top (hx 0.94-0.99,
+       as it was) up to that tier's hanging lip, whose leaf tips (one every
+       4.6 cm along it, each its own length) hang over it -- the band's upper
+       edge a run of rounded tips, not a ruled line; inside it no tufts, one
+       dark, deepest under the lip. The near spirals only (nr104), as 104. */
+    float nr104 = spi96*smoothstep(0.010, 0.006, px96)*lf96;
+    float hx104 = fract((m96.y - 0.14)/0.36 + asin(sx96)*0.15915 + 0.25);
+    float gx112 = m96.x/0.046 + vSeed*0.37;
+    float qg112 = fract(gx112) - 0.5;
+    float hb112 = 0.115 - 0.055*sqrt(max(1.0 - 4.0*qg112*qg112, 0.0))*(0.40 + 0.60*mmHash11(floor(gx112)*5.13 + vSeed));
+    float lo112 = step(hx104, 0.5);
+    float gv104 = max(smoothstep(hb112 + 0.020, hb112 - 0.012, hx104)*lo112, smoothstep(0.94, 0.99, hx104))*nr104;
+    float lip112 = smoothstep(hb112 - 0.012, hb112 + 0.020, hx104)*smoothstep(hb112 + 0.080, hb112 + 0.035, hx104)*lo112*nr104;
+    tw96 *= 1.0 - gv104;
     /* (round 61 repair 99: the walls' clusters' own words, repair 101's --
        each tuft a LIP toward the light round a darker core, and its own
        value -- so the topiary and the hedge behind it are one yew) */
@@ -41319,6 +41368,14 @@ void main(){
     c96 *= mix(vec3(1.0), vec3(0.74, 0.88, 0.78), pk96*0.80);
     vec3 dg96 = gTopLf96*vec3(0.80, 1.00, 0.82)*(uAmbient + uAccent*0.13 + mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*0.40);
     c96 += dg96*mix(0.24, 0.05, lit96)*lf96;
+    /* (round 61 repair 112: and on a near one the last of its shadow flank,
+       where the outline's turn takes it away from every lamp, holds that
+       green too -- "a dark pixel-stepped outline", the lower-left coils
+       "near-black (values 2-10)", repair 104's judges: the flank's edge a
+       deep green in its own shade, still the darkest of the leaf, by the
+       form's place across it, so it is smooth from pixel to pixel) */
+    c96 += dg96*0.60*smoothstep(0.70, 1.0, abs(sx96))*smoothstep(0.10, -0.45, sx96*lx96)
+         * smoothstep(0.0075, 0.0055, px96)*lf96;
     /* ROUND 61 REPAIR 99: THE FAR CONES LIT. Both of repair 96's judges: the
        court's mid-distance cones "still sit dim and close to flat against the
        hedge wall". The form's split above is a multiple of the light that
@@ -41355,15 +41412,17 @@ void main(){
          (topSD's notches), darkest in the turn and running up into the
          underside of the tier over it, deepest in the pockets between
          tufts, held in green. */
-    float nr104 = spi96*smoothstep(0.010, 0.006, px96)*lf96;
-    float hx104 = fract((m96.y - 0.14)/0.36 + asin(sx96)*0.15915 + 0.25);
-    float gc104 = smoothstep(0.26, 0.0, hx104);
-    float gv104 = max(gc104*gc104, smoothstep(0.94, 1.0, hx104))*nr104;
+    /* (repair 112: the groove's band and its lip above, now, before the
+       tufts' paint) */
     float ky104 = smoothstep(-0.55, 0.55, sx96*lx96)*nr104*(1.0 - gv104);
     c96 *= 1.0 + 0.55*ky104;
     c96 += dg96*0.25*ky104*mix(1.0, tuft96, tw96);
-    gv104 *= 0.70 + 0.30*(1.0 - tin96);
+    /* (repair 112: one dark in it, a step deeper right under the lip -- not
+       modulated by the tufts, which were its comb -- and the lip's tips
+       over it catching the key on its side, the leaf's own edge) */
+    gv104 *= 0.86 + 0.14*smoothstep(hb112 + 0.005, hb112 - 0.06, hx104)*lo112;
     c96 *= mix(vec3(1.0), vec3(0.46, 0.58, 0.49), gv104);
+    c96 *= 1.0 + 0.18*lip112*smoothstep(-0.30, 0.50, sx96*lx96);
     /* (round 61 repair 99: and the clumps of the outline on the lit side
        catch the light -- each one's lit top, a few pixels in from the pen
        line, so it is the clump that is lit, not a line round the form) */
@@ -41458,6 +41517,13 @@ void main(){
      The ink goes on first so the rim sits outside it, which is the order a
      brush lays them. */
   float sil = 1.0 - smoothstep(0.0, 2.7, fpx);
+#if MM_SH30
+  /* (round 61 repair 112: a clipped yew's edge is its leaf tips against the
+     lawn -- topSD's -- not an inked line round a cut-out: "a dark
+     pixel-stepped outline", both of repair 104's judges. Its near leaf takes
+     neither this nor the pen's stroke below) */
+  sil *= 1.0 - tl112;
+#endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
@@ -41981,6 +42047,9 @@ void main(){
     vec2 nq = vUv*vSize;
     float nib = 0.95 + 0.55*(0.5 + 0.5*sin(nq.x*5.3 + nq.y*3.1 + vSeed*2.7)*sin(nq.y*4.1 - nq.x*2.3 + vSeed));
     float pen = clamp(nib + 0.5 - fpx, 0.0, 1.0);
+#if MM_SH30
+    pen *= 1.0 - tl112;   // (repair 112: see sil)
+#endif
     col *= 1.0 - pen*0.50;
   }
 #endif
