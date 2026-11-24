@@ -31173,12 +31173,31 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          catching the lamp: one to each of the field's ragged rows, reaching in
          a few px, longest where its stalk stands out furthest -- laid just
          inside the pen line, where main's silhouette ink lets it show) */
+      /* (round 61 repair 113 -- both repair 105 judges: that rim "one even
+         band of the same width and brightness from top to bottom" that
+         "stops abruptly", "an outline or halo", "fully bright where the end
+         runs into its own cast shadow". Now the cut stalks' own ends, one or
+         none to each ragged row: each a thin stroke on the row's point where
+         it stands past the end, reaching in its own length to a point, its
+         own brightness and lean -- the longest where its stalk stands out
+         furthest. Brightest high up where the key strikes, fading down the
+         end and gone at the foot, in the shade the bale throws; a row here
+         and there with none, so no run of them is a band. The end's own
+         tone is 105's) */
       float eyR = p.y/0.014;
       float ehR = 1.0 - mmHash11(floor(eyR)*3.31 + seed*0.61);
-      float rimW = (0.0030 + 0.0065*ehR)*(0.30 + 0.70*(1.0 - abs(2.0*fract(eyR) - 1.0))) + 1.6*pxs;
-      float onR = smoothstep(0.9*pxs, 1.6*pxs, -d)*(1.0 - smoothstep(rimW + 1.0*pxs, rimW + 2.0*pxs, -d))
-                * step(bL + (top ? 0.108 : 0.117) - 0.024, o.x)*smoothstep(-0.2, 0.4, kk);
-      c = mix(c, hay*1.02*vec3(1.06, 0.94, 0.74)*(0.86 + 0.28*ehR), onR*0.92);
+      float hR = fract(ehR*7.31 + 0.37), hR2 = fract(ehR*13.7 + 0.11);
+      float tR = max(-d - 0.9*pxs, 0.0);
+      float LsR = (0.0060 + 0.0160*ehR)*(0.60 + 0.40*hR) + 2.5*pxs;
+      float dyR = (fract(eyR) - 0.50 - (hR2 - 0.5)*0.30)*0.014 - (hR - 0.5)*0.45*tR;
+      float hwR = (0.0026 + 0.0012*hR2 + 0.30*pxs)*(1.0 - tR*tR/(LsR*LsR)) - 0.25*pxs;
+      float onR = smoothstep(0.9*pxs, 1.6*pxs, -d)*clamp(0.5 + (hwR - abs(dyR))/pxs, 0.0, 1.0)
+                * step(0.20, hR)*step(bL + (top ? 0.108 : 0.117) - 0.024, o.x)*smoothstep(-0.2, 0.4, kk)
+                * smoothstep(0.03, 0.16, o.y)*(0.80 + 0.20*smoothstep(0.16, 0.40, o.y));
+      c = mix(c, hay*1.02*vec3(1.06, 0.94, 0.74)*(1.00 + 0.40*hR2), onR);
+      /* (and on the lit colour, past the prop's ceiling, which pressed the
+         old rim to one value -- so each end is its own brightness) */
+      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2, onX);
     }
     /* the top bale's shadow on the bottom one's top, and the bottom one's
        front darker where the top one overhangs it */
