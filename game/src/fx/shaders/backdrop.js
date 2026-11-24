@@ -17044,7 +17044,18 @@ float r9Letter(vec2 g, float li){
    neighbour, and the nearest root standing over it wins. Arithmetic only.
    Returns x the cover, y the value (a dark root up to a lit tip, the side
    toward the key -- upper left -- lighter), z the tip's catch of the moon. */
-vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens){
+/* ROUND 61 REPAIR 110 A: NOT ONE STAMP. Both of 107's judges: "the tuft is
+   one stamp at one size and spacing", "a repeating decal", tiling in rows.
+   Each tuft now takes its size (about half to one and a half times, so some
+   are three times others), its height, its lean, its fan's spread and its
+   number of blades (three to seven) from its own hashes; each row of
+   squares is slid along by its own amount and the roots wander over most of
+   their square, so no column or row lines up; and far off, where a tuft
+   would reach back past the three squares searched, each is cut to its own
+   share of that reach, not all to the one height (that cap was what made
+   the far lawn an even comb). flatK lays a withered patch's tufts over,
+   lower, wider and leaning hard one way. */
+vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, float flatK){
   const vec2 TC = vec2(0.10, 0.14);
   vec2 dv = p - cam;
   float rp = max(length(dv), 0.5);
@@ -17054,24 +17065,32 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens){
   float cov = 0.0, val = 0.0, tip = 0.0;
   for (int k = 0; k < 4; k++) {       // the farther roots first, the nearer drawn over them
     vec2 g = (p - er*(float(k)*TC.y))/TC;
+    float rs = fract(floor(g.y)*0.618 + 0.13);   // (repair 110 A: each row slid along by its own amount)
+    g.x += rs;
     vec2 ci = floor(g);
     float sx = fract(g.x) < 0.5 ? -1.0 : 1.0;
     for (int j = 0; j < 2; j++) {
       vec2 cj = ci + vec2(float(j)*sx, 0.0);
       vec2 h = mmHash22(cj + 31.7);
-      float hz = fract(h.x*17.31 + h.y*5.13);    // a third number, and a fourth below
-      vec2 dc = p - (cj + 0.2 + 0.6*h)*TC;
+      float hz = fract(h.x*17.31 + h.y*5.13);    // a third number, and more below
+      float hs = fract(h.x*7.77 + h.y*29.3);     // (repair 110 A: its size)
+      float hb = fract(h.y*13.1 + hz*3.7);       // (its blades and spread)
+      float sz = 0.55 + 1.25*hs*hs;
+      vec2 dc = p - (cj + 0.10 + 0.80*h - vec2(rs, 0.0))*TC;
       float v = dot(dc, er)*kv;                   // the height on the tuft this pixel sees
       float u = er.x*dc.y - er.y*dc.x;            // across the ray, + to the right
-      float H = min(hMul*(0.050 + 0.100*hz), hCap);
+      float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK), hCap*(0.40 + 0.60*fract(hs*5.3 + hz)));
       float vp = max(v, 0.0) + 0.35*H;
-      float fa = (u - (hz - 0.5)*0.55*v*v/H)/(vp*0.50);   // across the fan, -1..1, its tips laid over
-      float bc = fa*2.5 + 2.5;                    // five blades
+      float W = 0.38 + 0.26*hb + 0.30*flatK;      // the fan's spread
+      float lean = (fract(hb*7.3) - 0.5)*1.0 + flatK*(fract(h.y*3.3) < 0.5 ? -1.1 : 1.1);
+      float fa = (u - lean*v*v/H)/(vp*W);         // across the fan, -1..1, its tips laid over
+      float nb = 3.0 + floor(hb*4.99);            // three to seven blades
+      float bc = (fa + 1.0)*0.5*nb;
       float bf = fract(bc) - 0.5;
       float Hb = H*(0.55 + 0.45*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
       float t = clamp(v/Hb, 0.0, 1.0);
       float wf = 0.52*(1.0 - t*t*t);
-      float pxB = pxW*5.0/vp;
+      float pxB = pxW*0.5*nb/(vp*W);
       float on = clamp((wf - abs(bf))/pxB + 0.5, 0.0, 1.0);
       on = mix(on, min(2.0*wf, 1.0), clamp(pxB - 0.4, 0.0, 1.0));   // blades under a pixel: their cover
       on *= clamp((Hb - v)/pxW + 0.5, 0.0, 1.0)*clamp(v/pxW + 1.0, 0.0, 1.0)
@@ -17176,6 +17195,7 @@ void main(){
   float r47Drift = 0.0, r47DriftV = 1.0, r47DriftH = 0.5, r47DriftI = 0.0;   // (round 47 graft: the leaf drifts, banked -- TANZANITE's)
   float r47FootI = 0.0;   // (round 47 graft: the inked line where the hedge meets the lawn)
   float r107Tip = 0.0, r107Wd = 0.0, r107Ms = 0.0, r107Lz = 0.0, r107Res = 0.0;
+  float r110Bl = 0.0;   // (round 61 repair 110: the grass blades standing over this pixel, for the leaves lying among them)
   float r114Val = 0.0, r114Hue = 0.0, r114Rim = 0.0, r114Moss = 0.0, r114Weed = 0.0, r114Tip = 0.0, r114Lic = 0.0;   // (round 61 repair 114: each flag sandstone or slate, the moon on its arris, the moss, weeds and lichen)
   float r114LfP = 0.0, r114Kb = 0.0, r114Dr = 0.0;   // (round 61 repair 114 B: the leaves' own drawing, laid again over the flags; the kerb's light and shade on the lit colour)
   float r107LfH = 0.5, r107LfU = 0.0;   // (round 61 repair 107 B: each fallen leaf's colour, and a curled one's underside)   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
@@ -17550,11 +17570,37 @@ void main(){
             vec2 dq = w/1.7;
             vec2 dqh = mmHash22(floor(dq) + 23.9);
             float dr = (1.0 - smoothstep(0.16, 0.44, length(fract(dq) - 0.30 - 0.40*dqh)))*step(0.40, fract(dqh.x*11.7 + dqh.y*3.1));
-            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.40, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
+            /* (round 61 repair 110 B: thinner over the open turf, 0.40 ->
+               0.24, so the drifts against the hedge foot, the kerb and in
+               the clumps stand out of it -- both 107 judges: "an even
+               scatter; nothing drifts") */
+            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
             /* (round 61 repair 114 B: and on the walk -- a few scattered over
                its middle, thicker toward each kerb, where they drift) */
             dens += (0.05 + 0.80*smoothstep(uRunner - 0.40, uRunner - 0.02, pxdL))*step(pxdL, uRunner);
-            float lRes = smoothstep(0.060, 0.016, mp);
+            /* ROUND 61 REPAIR 110 B: THE LEAVES' OWN GROUND, SO THEY DO NOT
+               TURN TO HATCHING. Both 107 judges: at mid and far distance the
+               leaves became "evenly spaced, same-angle short dashes". Two
+               causes: a flat leaf seen at a grazing angle is squashed toward
+               the horizontal whatever its turn, and the 18 cm squares they
+               are dealt from, read at that angle, are thin rows of an even
+               pitch. So beyond two and a half metres the leaves are dealt and
+               drawn in a ground stretched in depth by f = (D/2.5)^0.85, most
+               of the foreshortening at depth D: there each square and each
+               leaf is f times deeper than it would lie, which gives back
+               most of the turn the angle took (a leaf lies on grass, never
+               quite flat) and deals fewer of them, each smaller on the
+               screen, the further off. Measured from fixed numbers for the
+               maze (every kind's eye stands near z 9, 1.4-2.3 m up), never
+               from the eye itself: the stage breathes the eye, and a ground
+               measured from it would slide the far leaves about. Nearer than
+               two and a half metres it is the ground itself. */
+            float D110 = max(9.0 - vWorld.z, 0.0);
+            float f110 = pow(max(D110/2.5, 1.0), 0.85);
+            float Y110 = D110 < 2.5 ? D110 : 2.5 + pow(2.5, 0.85)/0.15*(pow(D110, 0.15) - pow(2.5, 0.15));
+            vec2 lw = vec2(w.x, w.y + Y110 - D110);
+            float mpL = clamp(max(mpp.x, mpp.y/f110), 1e-5, 1e3);    // a pixel, measured in that ground
+            float lRes = smoothstep(0.060, 0.016, mpL);
             /* ROUND 47 GRAFT (TANZANITE's verges), both survey-10 judges on
                the Hedge: "the lawn is a flat green wash" -- "leaf litter and
                edging", "leaf drifts". Where the wind has laid the most leaves
@@ -17621,20 +17667,53 @@ void main(){
               vec2 pcn = (pci + 0.5)*PC + (ph.yx - 0.5)*max(PC - 2.0*max(pr.x, pr.y) - 0.1, 0.0);
               float pd = length((pq - pcn)/pr) + 0.10*sin(pq.x*7.3 + pq.y*3.1 + pk*20.0) + 0.07*sin(pq.y*11.0 - pq.x*5.0);
               float pAt = 1.0 - smoothstep(0.80, 1.0, pd);
-              r107Wd = pAt*step(pk, 0.24);
+              /* (round 61 repair 110 A: the straw and the bare earth with a
+                 crisper edge -- both 107 judges: "no withered, browned or
+                 bare patch reads" -- their tufts thinning over a wider ring
+                 inside it, so the edge is the last tufts standing over it,
+                 not a fade) */
+              float pdR = pd + 0.05*sin(pq.x*23.0 + pq.y*17.0 + pk*40.0) + 0.04*sin(pq.y*31.0 - pq.x*13.0);   // (and ragged at a hand's scale)
+              float pAtC = 1.0 - smoothstep(0.90, 0.98, pdR), pAtI = 1.0 - smoothstep(0.50, 0.86, pd);
+              r107Wd = pAtC*step(pk, 0.24);
               r107Ms = pAt*step(0.24, pk)*step(pk, 0.36);
+              /* (round 61 repair 110 A: and one in ten gone to BARE EARTH, a
+                 dark trodden scar with a tuft or two left standing in it) */
+              float bSel = step(0.36, pk)*step(pk, 0.46);      // (smaller than the straw: six tenths of its patch)
+              float r110Br = (1.0 - smoothstep(0.52, 0.60, pdR))*bSel, r110BrI = (1.0 - smoothstep(0.24, 0.52, pd))*bSel;
               r107Lz = max(1.0 - smoothstep(0.10, 0.85, footD), (1.0 - smoothstep(0.12, 0.60, pxdL - uRunner))*step(uRunner + 0.10, pxdL));
+              /* ROUND 61 REPAIR 110 A: THICK CLUMPS AND OPEN SHORT TURF. One
+                 in each jittered 1.5 m square, its own size, whole inside its
+                 square and its edge broken by two sines: half of them a clump
+                 of rank grass half again as tall, the other half an open
+                 patch cropped short, the sward between its tufts showing */
+              float r110Ck;
+              {
+                vec2 cci = floor(pq/1.5);
+                vec2 chh = mmHash22(cci + 87.3);
+                float cr = 0.34 + 0.22*fract(chh.x*9.7);
+                float cd = length(pq - (cci + 0.5 + (chh - 0.5)*(1.0 - 2.0*cr/1.5 - 0.06))*1.5)/cr
+                         + 0.10*sin(pq.x*9.1 + pq.y*6.3 + chh.y*30.0) + 0.07*sin(pq.y*13.0 - pq.x*4.0);
+                r110Ck = (1.0 - smoothstep(0.50, 1.0, cd))*(fract(chh.y*13.7) < 0.5 ? 1.0 : -1.0);
+              }
+              float r110Op = max(-r110Ck, 0.0)*(1.0 - pAt), r110Cl = max(r110Ck, 0.0)*(1.0 - pAt);
               float tRes = smoothstep(0.050, 0.012, mpp.x);
               vec3 tf = vec3(0.0, 0.40, 0.0);
               if (tRes > 0.0) {
-                float hMul = mix(1.0, 1.55, r107Lz)*mix(1.0, 0.85, r107Wd)*mix(1.0, 0.45, r107Ms);
-                float tDen = mix(0.92, 0.98, r107Lz)*mix(1.0, 0.85, r107Wd)*mix(1.0, 0.22, r107Ms);
-                tf = r107Turf(pq, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, hMul, tDen);
+                float hMul = mix(1.0, 1.55, r107Lz)*mix(1.0, 0.82, r107Wd)*mix(1.0, 0.45, r107Ms)*mix(1.0, 0.55, r110BrI)
+                           * mix(1.0, 1.70, r110Cl)*mix(1.0, 0.40, r110Op);
+                float tDen = mix(0.92, 0.98, r107Lz)*mix(1.0, 1.04, r107Wd)*mix(1.0, 0.22, r107Ms)*mix(1.0, 0.16, r110BrI);
+                tf = r107Turf(pq, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, hMul, tDen, r107Wd);
               }
-              float gnd = 0.10 + 0.16*r107Ms + 0.10*r107Wd;      // between the tufts: the sward's own dark
-              float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.12*r107Wd), tf.x);
+              float gnd = 0.10 + 0.16*r107Ms + 0.05*r107Wd + 0.22*r110Op - 0.07*r110Br;      // between the tufts: the sward's own dark (an open patch's short sward lighter, bare earth dark)
+              float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.30*r107Wd)*(1.0 - 0.12*r110Cl), tf.x);
               pat += (tv - 0.31)*1.60*tRes*turf;
               r107Res = tRes*turf;
+              r110Bl = tf.x*tRes*turf*step(uRunner + 0.12, pxdL);   // (on the lawn only, not the walk the tufts were also run under)
+              /* the bare earth is earth where no tuft stands over it */
+              float bE = r110Br*(1.0 - tf.x)*turf;
+              earth = max(earth, bE);
+              turf = min(turf, 1.0 - 0.85*bE);
+              pat -= 0.14*bE;     // (a dark earth, at every distance)
               float lgt = clamp(-pq.x*0.03 + (length(pq - uCamera.xz) - 9.0)*0.035, -0.6, 0.6);
               pat += lgt*0.08*turf - r107Lz*0.03*turf;
               r107Tip = tf.z*tRes*turf;
@@ -17661,9 +17740,16 @@ void main(){
                and thinner between, so they lie on one another against the
                stone; and over the walk's middle a few loose ones */
             float sdK = sign(w.x - uRunX);
-            float dens1 = max((1.0 - smoothstep(0.0, 0.50, pxdL - uRunner - 0.16))*step(uRunner + 0.12, pxdL),
+            float dK110 = max((1.0 - smoothstep(0.0, 0.50, pxdL - uRunner - 0.16))*step(uRunner + 0.12, pxdL),
                               (1.0 - smoothstep(0.0, 0.26, uRunner - pxdL))*step(pxdL, uRunner))
                         * (0.70 + 0.28*sin(w.y*1.9 + sdK*2.0 + 0.8*sin(w.y*0.7)));
+            /* (round 61 repair 110 B: and DRIFTED against the hedge's foot,
+               the two denser layers there too, thick in some strides and
+               thin in others -- the wind's work, not a border; and over the
+               wind's clumps on the open turf, so they lie two deep there) */
+            float dH110 = (1.0 - smoothstep(0.05, 0.75, footD))*step(uRunner + 0.12, pxdL)
+                        * (0.62 + 0.34*sin((w.x + w.y)*1.7 + 0.9*sin(w.y*0.6 - w.x*0.5)));
+            float dens1 = max(max(dK110, dH110), dr*0.70*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf)
             float lCov = 0.0, lPt = 0.0;
             for (int L = 0; L < 3; L++) {
               float fL = float(L);
@@ -17671,12 +17757,18 @@ void main(){
               if (lRes*dL <= 0.001) continue;
               float LC = L == 0 ? 0.18 : (L == 1 ? 0.12 : 0.10);
               float lOf = 0.37*fL;
-              vec2 lci = floor(w/LC + lOf);
+              vec2 lci = floor(lw/LC + lOf);
               vec2 lh = mmHash22(lci + 41.7 + 19.3*fL);
               vec2 lh2 = mmHash22(lci + 9.1 + 7.9*fL);
-              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL);
+              /* (repair 110 B: dealt from deeper squares, so a little more
+                 often; and THINNED where a square is under six pixels across,
+                 a drift's two upper layers already under twelve -- so far off
+                 a drift is fewer, smaller leaves, never a packed field of
+                 dashes) */
+              float tK = L == 0 ? 0.0 : 1.0 - smoothstep(0.0, 0.15, dK110);   // (repair 110 C: along the kerb, where the drift must end in leaves at every distance, its layers thinned only as the turf's are)
+              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(f110)*smoothstep(2.0 + 2.0*tK, 6.0 + 6.0*tK, LC/mpL));
               float Ls = min(0.044 + 0.040*lh2.x*lh2.x, 0.5*LC - 0.006);   // half-length: most small, a few large (repair 114 B: the drift's as large as their squares allow)
-              vec2 lp = w - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(LC - 2.0*Ls - 0.008);   // whole in its square
+              vec2 lp = lw - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(LC - 2.0*Ls - 0.008);   // whole in its square
               float la = lh2.y*6.2832;
               float ca = cos(la), sa = sin(la);
               vec2 lr = vec2(ca*lp.x + sa*lp.y, -sa*lp.x + ca*lp.y);
@@ -17686,15 +17778,40 @@ void main(){
               float yc = lr.y - (fract(lh.x*51.3) - 0.5)*1.1*Wd*(1.0 - xn*xn);   // across, from its bent midrib
               float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn);
               float dE = abs(yc) - hw;
-              float leaf = clamp(0.5 - dE/max(mp*1.1, 1e-5), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
+              /* (repair 110 B: the pixel measured ACROSS this leaf, in its own
+                 ground -- a pixel there is longer in depth than across, and
+                 measured as its longer side it smeared every far leaf sideways
+                 into a level dash) */
+              float mpN = max(length(vec2(-sa, ca)*vec2(mpp.x, mpp.y/f110)), 1e-5);
+              float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
+              /* (round 61 repair 110 B: about half of those on the turf lie
+                 down AMONG the grass, the blades standing in front of them
+                 drawn over them -- judge 1: "lying on the grass rather than
+                 among it") */
+              float hid = 1.0 - smoothstep(0.55, 0.85, r110Bl)*mix(0.90, 0.70, step(0.5, fL))*step(L == 0 ? 0.45 : 0.80, fract(lh2.x*23.1 + lh.y*3.7));   // (in a drift, one in five; only where a blade plainly stands, never a wash of green over the leaf)
+              leaf *= hid;
               /* the side of the leaf toward the key, in the floor's own axes
                  (+y runs toward the eye): its outward normal against the key */
               float face = dot(vec2(-sa, ca)*sign(yc), vec2(-0.60, -0.80));
               float litH = clamp(face*1.7 + 0.42, 0.0, 1.0);
-              float fold = clamp(1.0 - abs(yc)/max(mp*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
-              float rim = clamp(1.0 + dE/max(mp*1.8, 1e-5), 0.0, 1.0)*step(0.25, face);
+              float fold = clamp(1.0 - abs(yc)/max(mpN*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
+              float rim = clamp(1.0 + dE/(mpN*1.8), 0.0, 1.0)*step(0.25, face);
               float lPat = 0.26 + 0.20*fract(lh.y*7.3) + 0.52*litH - 0.30*fold + 0.42*rim
                          + curlK*(0.16*litH - 0.10*(1.0 - litH));
+              /* (round 61 repair 110 B: a near leaf's side veins, running out
+                 from the midrib toward its tip -- judge 2: "no leaf has a
+                 curl, vein"; and a curled leaf's edge rolled up, a lit lip
+                 with the hollow dark inside it) */
+              float vRes = smoothstep(5.0, 11.0, Ls/mpL);
+              if (vRes > 0.0) {
+                float vq = (lr.x - 1.3*abs(yc))/(Ls*0.42);
+                float vd = abs(fract(vq) - 0.5)*Ls*0.42*0.61;
+                float vein = clamp(1.0 - vd/(mpL*0.75), 0.0, 1.0)*step(abs(yc), hw*0.80)*step(Wd*0.12, abs(yc))*(1.0 - curlK);
+                float lipD = (hw - abs(yc))/max(mpL*1.4, Wd*0.26);
+                float lip = clamp(1.0 - lipD, 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK*step(0.0, -dE);
+                float hol = clamp(1.0 - abs(lipD - 1.6), 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK;
+                lPat += vRes*(-0.12*vein + 0.26*lip - 0.16*hol);
+              }
               float sel = L == 0 ? 1.0 : step(0.5, leaf);
               float cN = lCov + leaf*(1.0 - lCov);
               lPt = (lPt*lCov*(1.0 - leaf) + lPat*leaf)/max(cN, 1e-4);
@@ -17703,7 +17820,7 @@ void main(){
               r114Dr = max(r114Dr*(1.0 - leaf), leaf*step(0.5, fL));
               r107LfH = mix(r107LfH, fract(lh2.y*31.7 + lh.x*5.0), sel);
               r107LfU = mix(r107LfU, curlK*litH*leaf, sel);
-              r41LeafInk = max(r41LeafInk*(1.0 - leaf), mmInkP(dE, mp, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*(1.0 - step(0.25, face))*0.85);
+              r41LeafInk = max(r41LeafInk*(1.0 - leaf), mmInkP(dE, mpN, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*hid*(1.0 - step(0.25, face))*0.85);
               earth = max(earth, leaf*0.95);
               turf = min(turf, 1.0 - leaf*0.90);
               pat = mix(pat, lPat, leaf);
@@ -17714,9 +17831,27 @@ void main(){
                leaf is under a few pixels, the drift's own russet and dun --
                what the leaves drawn nearer add up to. Its edge scalloped and
                crisp, never a speckle. */
+            /* ROUND 61 REPAIR 110 C: ...AND ITS OUTER EDGE IN LEAF TIPS AND
+               GRASS. Both of 114's judges: "a soft, fuzzy, scalloped brown
+               halo with no leaf shapes", worst far off. The scallops were one
+               sine along the walk; now the bed's edge onto the turf is the
+               tips of the leaves at its rim -- pointed lobes, each of its
+               own reach and breadth, dealt in the leaves' own stretched
+               ground so they stay leaf-sized on the screen however far; its
+               layers of drawn leaves are not thinned with distance along the
+               kerb as they are on the open turf -- and where a blade of the
+               long grass
+               stands over the outer hand's breadth of the bed, the blade is
+               drawn, not the bed */
             {
-              float aggD = dens1*(0.86 + 0.14*sin(w.y*9.0 + sdK*1.3)) - 0.26;
+              float eq = lw.y/0.075 + sdK*0.37;
+              float eh = mmHash11(floor(eq)*3.17 + sdK*5.3);
+              float eW = 0.45 + 0.55*fract(eh*13.7);                                   // each tip its own breadth, and placed in its own stretch
+              float eT = clamp(1.0 - abs(2.0*fract(eq) - 1.0 - (1.0 - eW)*(fract(eh*5.1) - 0.5)*2.0)/eW, 0.0, 1.0);
+              float eL = (0.025 + 0.085*eh)*eT*eT*step(0.20, fract(eh*7.3));
+              float aggD = dK110*(0.88 + 0.12*sin(w.y*2.3 + sdK*1.3)) - 0.26 + 1.7*eL*step(uRunner, pxdL);
               float aggM = clamp(aggD/(2.0*mpp.x) + 0.5, 0.0, 1.0)*(1.0 - lCov);
+              aggM *= 1.0 - 0.90*smoothstep(0.55, 0.85, r110Bl)*(1.0 - smoothstep(0.0, 0.14, aggD));
               float aggP = mix(0.32, 0.46, 1.0 - lRes) + 0.08*sin(w.y*2.3 + sdK);
               float cA = lCov + aggM;
               lPt = (lPt*lCov + aggP*aggM)/max(cA, 1e-4);
@@ -17847,6 +17982,7 @@ void main(){
              the arris away from it a step darker. Arithmetic only. */
           vec2 sw = vec2(w.x - uRunX, w.y);
           float sh, sett, sPat;
+          float r110Jc = 1.0;   // (round 61 repair 110 C: how much of the pixel the joint really covers)
           {
             float r0 = floor(sw.y/0.64 + 0.5);
             float yA = r114Ln(r0, sw.x);
@@ -17865,6 +18001,14 @@ void main(){
             vec4 sHa = vec4(mmHash22(vec2(ci, r) + 2.3), mmHash22(vec2(ci, r) + 7.9));
             /* a narrow stone always in two, a wide one by its hash */
             float spl = max(step(Lx, 0.40), step(0.50, sHa.x));
+            /* (round 61 repair 110 C: FEWER, LARGER FLAGS FAR OFF -- both of
+               114's judges: the far courses "thin", "a busy hatching". From
+               ten metres on, more and more of the split stones are laid
+               whole, each by its own hash and by its course's depth, so a
+               flag is one stone or two over its whole face, never a seam
+               half way down it; past twenty-two all of them) */
+            float Dc = 9.0 - vWorld.z + 0.5*(yb + yt) - sw.y;
+            spl *= step(smoothstep(10.0, 22.0, Dc), fract(sHa.y*7.1 + 0.3));
             float ys = yb + (0.38 + 0.24*sHa.y)*(yt - yb);
             float upS = step(ys, sw.y);
             float sB = mix(yb, ys, spl*upS), sT = mix(yt, ys, spl*(1.0 - upS));
@@ -17884,6 +18028,15 @@ void main(){
                     + 0.004*sin(vec4(sw.y, sw.y, sw.x, sw.x)*vec4(11.0, 13.0, 9.0, 12.0) + sh*30.0);
             vec4 d4 = vec4(xr0 - sL, sR - xr0, sw.y - sB, sT - sw.y) - max(jh, 0.5*mpv);
             vec4 e4 = d4/mpv;                                   // in pixels, each edge in its own axis
+            /* (round 61 repair 110 C: a joint drawn wider than it is, so it is
+               never under half a pixel a side, is drawn only as dark as the
+               share of that width it really is -- a far joint covered a
+               third of its course at full dark, near-black stripes; now it
+               is the soil-brown of a near one, seen through a pixel -- and
+               never under two fifths as dark, or the far courses melt
+               together) */
+            vec4 cv4 = 0.40 + 0.60*jh/max(jh, 0.5*mpv);
+            r110Jc = min(e4.x, e4.y) < min(e4.z, e4.w) ? (e4.x < e4.y ? cv4.x : cv4.y) : (e4.z < e4.w ? cv4.z : cv4.w);
             float mpA = 0.5*(mpp.x + mpp.y);
             /* chipped corners: about two in five, a finger to two across */
             vec4 chip = max(fract(vec4(sh3.y*11.3, sh3.y*23.9, sh3.y*37.1, sh3.y*51.7)) - 0.58, 0.0)*0.13/mpA*1.4142;
@@ -17938,7 +18091,7 @@ void main(){
               rimL = max(rimL*dRes, cLip);
               sett *= 1.0 - 0.85*cOn;
             }
-            sPat = mix(0.02, sPat, sett);
+            sPat = mix(mix(sPat, 0.02, r110Jc), sPat, sett);
             /* moss cushioned along the joints, lapping over a flag's edge in
                lumps; thicker toward the verges */
             float verge = smoothstep(0.35, 0.95, abs(sw.x)/uRunner);
@@ -18100,7 +18253,7 @@ void main(){
           {
             float onG = walk*(1.0 - edge);
             r41Gravel = onG;
-            r41Joint = walk*(1.0 - sett)*sRes*(1.0 - edge);
+            r41Joint = walk*(1.0 - sett)*sRes*(1.0 - edge)*r110Jc;
             r114Moss *= 1.0 - edge; r114Weed *= 1.0 - edge; r114Lic *= 1.0 - edge; r114Val *= 1.0 - edge;
             /* (round 61 repair 114 B: the kerb is drawn above; and the leaves
                lying on the walk, drawn with the lawn's, laid over its flags --
@@ -19405,7 +19558,7 @@ void main(){
      and soil in them -- ZIRCON's) */
   alb = mix(alb, vec3(mmLum(alb))*vec3(1.04, 0.95, 0.82)*0.80, r41Gravel*0.85);
   alb *= 1.0 - 0.62*r41Joint;
-  alb = mix(alb, alb*vec3(0.80, 1.06, 0.70), r41Joint*0.6);
+  alb = mix(alb, alb*mix(vec3(0.80, 1.06, 0.70), vec3(1.08, 0.94, 0.74), smoothstep(0.02, 0.05, mpp.y)), r41Joint*0.6);   // (repair 110 C: far off, where no moss is drawn in it, the joint's own soil-brown, not a green-black)
   /* (round 61 repair 114: each flag its own stone, a warm sandstone or a cool
      slate; the moon's cold line on its lit arris; moss and weeds green in the
      joints, the weeds' tips cold; lichen a pale grey-green crust) */
@@ -19418,7 +19571,11 @@ void main(){
      palette -- russet, dun, old gold, a dark brown -- and a curled one's
      underside paler; the old russet's strength, 0.80, kept) */
   {
-    vec3 lfC = r107LfH < 0.32 ? vec3(1.75, 0.74, 0.28) : (r107LfH < 0.56 ? vec3(1.40, 1.00, 0.50) : (r107LfH < 0.78 ? vec3(1.75, 1.30, 0.28) : vec3(1.30, 0.72, 0.40)*0.62));
+    /* (round 61 repair 110 B: five of them, further apart -- judge 1: "all
+       one russet": a red russet, the dun, an old gold, a dark brown and a
+       withered olive-yellow) */
+    vec3 lfC = r107LfH < 0.32 ? vec3(1.85, 0.68, 0.24) : (r107LfH < 0.56 ? vec3(1.40, 1.00, 0.50) : (r107LfH < 0.72 ? vec3(1.75, 1.34, 0.26)
+             : (r107LfH < 0.86 ? vec3(1.30, 0.72, 0.40)*0.62 : vec3(1.30, 1.30, 0.36)*0.90)));
     lfC = mix(lfC, vec3(1.40, 1.10, 0.62)*1.05, r107LfU);
     alb = mix(alb, vec3(mmLum(alb))*lfC*(0.95 + 0.35*r114Dr), r41Leaf*0.88);   // (repair 114 B: the drift's leaves dry and catching the light, a step over the loose ones)
   }
@@ -19469,7 +19626,7 @@ void main(){
   {
     float rank = r107Lz;
     vec3 tA = alb*mix(1.0, 0.90, rank)*mix(vec3(1.0), vec3(0.88, 0.97, 1.08), rank);
-    tA = mix(tA, vec3(mmLum(alb))*vec3(1.30, 1.12, 0.48)*1.06, r107Wd*0.45);
+    tA = mix(tA, vec3(mmLum(alb))*vec3(1.36, 1.14, 0.46)*1.10, r107Wd*0.82);   // (repair 110 A: the withered straw at 1x, 0.45 -> 0.82)
     tA = mix(tA, vec3(mmLum(alb))*vec3(0.52, 1.16, 0.66)*0.96, r107Ms*0.60);
     tA = mix(tA, vec3(mmLum(alb))*vec3(0.84, 1.08, 1.04)*1.45, r107Tip*0.60);
     alb = mix(alb, tA, turf);
@@ -19922,6 +20079,9 @@ void main(){
      deleting it changes how the D3D compiler schedules the rest of every
      floor program: the seeded sweep found 136 pixels of the Hedge's lawn a
      level off without it. Delete it in a round that may move the Hedge.) */
+  /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
+     program, MM_PAT 13, where it cost a tenth of the link time) */
+#if MM_PAT != 13
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -19997,6 +20157,7 @@ void main(){
       alb *= 1.0 - inkL*0.80*kL;
     }
   }
+#endif
 #if MM_FLOORX == 2
   /* (round 23: the attic's roof is TIMBER -- the region's violet night
      carried to old pine, and no cloud in it: its value is its members) */
@@ -21779,7 +21940,7 @@ void main(){
      joint near-black; the lit arris a cold line; each flag warm or cool; the
      moss and the weeds green, the weeds' tips catching the moon */
   {
-    col *= (1.0 - 0.70*r41Joint*(1.0 - smoothstep(0.03, 0.12, mpp.y)))*(1.0 + 0.45*r114Rim)*(1.0 + r114Kb)*(1.0 + 1.00*r114Dr)*(1.0 + (0.36*r114Val + 0.13)*r41Gravel*(1.0 - r41Joint));
+    col *= (1.0 - 0.70*r41Joint*(1.0 - smoothstep(0.02, 0.07, mpp.y)))*(1.0 + 0.45*r114Rim)*(1.0 + r114Kb)*(1.0 + 1.00*r114Dr)*(1.0 + (0.36*r114Val + 0.13)*r41Gravel*(1.0 - r41Joint));
     col *= mix(vec3(1.0), r114Hue > 0.0 ? vec3(1.12, 0.97, 0.78) : vec3(0.86, 0.98, 1.20), abs(r114Hue)*r41Gravel);
     float lc114 = mmLum(col);
     col = mix(col, vec3(lc114)*vec3(0.80, 0.96, 1.24), r114Rim*0.55);
