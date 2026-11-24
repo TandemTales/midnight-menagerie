@@ -38957,9 +38957,6 @@ void main(){
      the carving's derivative ink turned her into the "pixel blob" both
      judges named. Both stand down as she gets smaller. */
   float brk = 0.34 * (1.0 - rAct*0.62) * (1.0 - 0.75*colSh) * (1.0 - 0.80*stSmall);
-#if MM_SH40
-  vec3 nP109 = N;   // (round 61 repair 109b: the grain sack turns by its drawn form, not this wobble)
-#endif
 #if MM_WINGS >= 4
   /* (performance pass, 2026-10-02: a round-25 drawing's normal is set
      outright just below, so its two noise fields here are not taken) */
@@ -40453,9 +40450,6 @@ void main(){
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
      and on a planting bed, which stays square to the room. */
-#if MM_SH40
-  N = normalize(mix(N, nP109, gSk109));   // (round 61 repair 109b)
-#endif
   vec2 ywN = (vShape > 23.5 && vShape < 24.5) ? vec2(1.0, 0.0) : uYaw;
   N = vec3(N.x*ywN.x - N.z*ywN.y, N.y, N.x*ywN.y + N.z*ywN.x);
   for (int i = 0; i < 5; i++){
