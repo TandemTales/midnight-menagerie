@@ -3419,7 +3419,15 @@ export const ROOM_KINDS = {
                   from the horse, under the hand in a fight) */
                /* (round 61 repair 103: and across -1.7 -> -1.3, 0.4 m right,
                   its towel stack and left leg clear of the bath) */
-               { shape: 32, ahead: 4.6, across: -1.3, tone: 0.97, keep: true, hand: true, seed: 26.0, hM: 1.00, wM: 1.50 },
+               /* (round 61 repair 111, repair 103's judges, both: the bath
+                  and this bench "on one depth line", "goods on a shelf". The
+                  bench steps BACK a metre, 4.6 -> 5.45, and left -1.3 ->
+                  -1.75, so the near-left corner goes back in three steps --
+                  the copper bath in front, the bench behind it with its left
+                  leg just behind the bath's rolled end, and the far bath
+                  against the wall -- each whole; its towel stack clear of
+                  the bath's rim, and the drain still in front of the bath) */
+               { shape: 32, ahead: 5.45, across: -1.75, tone: 0.97, keep: true, hand: true, seed: 26.0, hM: 1.00, wM: 1.50 },
                /* (round 47 graft, TANZANITE's: and on the wet tiles at your
                   feet, in the stove's red streak, the stool with its towels
                   and the pail) */
@@ -3455,7 +3463,15 @@ export const ROOM_KINDS = {
                /* (round 39 graft, PERIDOT's: a towel bench on the near
                   apron across from the horse, in the warm lamplight laid
                   there -- nearFloor below) */
-               { shape: 32, ahead: 6.5, across: 4.3, tone: 0.97, keep: true, seed: 25.0, hM: 1.00, wM: 1.50 },
+               /* (round 61 repair 111, repair 103's judges, both: the left
+                  edge's bench, horse and bath "in a single row on one depth
+                  line", "like a shop display". Staggered back from the
+                  lamp's pool: the hammered bath FORWARD, the bench in the
+                  middle, the towel horse at the back -- this bench back to
+                  the middle, 6.5 -> 6.6 and across 4.3 -> 2.45 (1.85 m in
+                  from the edge), its left leg just behind the bath's end;
+                  see the bath and the horse below) */
+               { shape: 32, ahead: 6.6, across: 2.45, tone: 0.97, keep: true, seed: 25.0, hM: 1.00, wM: 1.50 },
                /* (round 43 GRAFT, all three judges: "the pool's near floor and
                   left edge fall to black" -- the near apron DRESSED: a second
                   bath, hammered copper on its plinth, by the bench, and a
@@ -3470,8 +3486,16 @@ export const ROOM_KINDS = {
                   coping lets it stand), clear of the lamp's base; and this
                   bath across 1.5 -> 1.2 (0.3 m right) to leave floor between
                   it and the stool. The bench and the sheeted bath stay) */
-               { shape: 32, ahead: 7.1, across: 1.2, tone: 0.97, keep: true, seed: 17.6, scale: 0.82 },
-               { shape: 32, ahead: 7.75, across: 3.15, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
+               /* (round 61 repair 111: the hammered bath FORWARD to the near
+                  left, 7.1 -> 5.55 and across 1.2 -> 3.35, its rim below the
+                  sheeted bath's feet and clear of the lamp post's base --
+                  as far forward as a fight leaves it standing: nearer, the
+                  Kid's Companion stands across it and it is struck,
+                  stageAside -- and the towel horse with its stool and pail
+                  to the BACK in its place, across 3.15 -> 0.95, as deep as
+                  the coping lets it stand. The sheeted bath stays) */
+               { shape: 32, ahead: 5.55, across: 3.35, tone: 0.97, keep: true, seed: 17.6, scale: 0.82 },
+               { shape: 32, ahead: 7.75, across: 0.95, tone: 0.97, keep: true, seed: 43.5, hM: 1.25, wM: 1.90 },
                /* (round 47 graft, TANZANITE's: and at the near rail on the
                   apron's other side, which fell to black, the stool with its
                   towels and the pail, in the gallery sconces' light, pool2) */
