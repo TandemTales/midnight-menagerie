@@ -25329,6 +25329,13 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+#if MM_WINGS == 2 || MM_SH40
+/* (round 61 repair 109b: the kennels' grain sack -- gSk109 1 on it, its
+   burlap held at the straw's chroma; gE109 the feed corner's light WITHOUT
+   the wing's material noise, as the yard's near floor takes it) */
+float gSk109 = 0.0;
+float gE109 = 0.104;
+#endif
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
@@ -29566,10 +29573,21 @@ float wgKnSD(vec2 q){
    further out on its free side than where it leans on the bin, the
    shoulders falling in hard to the neck; straight runs between, so its
    outline keeps its corners and is never a pillow) */
+/* (round 61 repair 109b -- both of 109's judges: "no slump or crease where
+   it sits on the floor"; judge 1: "its right side drops as a near-vertical
+   straight edge ... stiff and box-like". Its foot POOLED on the flags, the
+   cloth spread out past the belly in a lip and the belly folded over onto
+   it, a notch in the outline at the fold; on its free side the belly sags
+   out over it and comes in to the shoulder in runs of growing slope, so the
+   right side is a sag and not a ruled edge) */
 float fdSackHW(float t, float side){
-  float w = mix(mix(0.215, 0.236, side), mix(0.229, 0.262, side), clamp(t/0.07, 0.0, 1.0));
-  w = mix(w, mix(0.222, 0.238, side), clamp((t - 0.07)/0.13, 0.0, 1.0));
-  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.20)/0.13, 0.0, 1.0));
+  float w = mix(mix(0.228, 0.282, side), mix(0.224, 0.276, side), clamp(t/0.030, 0.0, 1.0));
+  w = mix(w, mix(0.214, 0.252, side), clamp((t - 0.030)/0.026, 0.0, 1.0));
+  w = mix(w, mix(0.232, 0.277, side), clamp((t - 0.056)/0.050, 0.0, 1.0));
+  w = mix(w, mix(0.228, 0.268, side), clamp((t - 0.106)/0.054, 0.0, 1.0));
+  w = mix(w, mix(0.222, 0.250, side), clamp((t - 0.160)/0.045, 0.0, 1.0));
+  w = mix(w, mix(0.206, 0.224, side), clamp((t - 0.205)/0.055, 0.0, 1.0));
+  w = mix(w, mix(0.186, 0.194, side), clamp((t - 0.260)/0.070, 0.0, 1.0));
   w = mix(w, 0.108, clamp((t - 0.33)/0.08, 0.0, 1.0));
   return mix(w, 0.046, clamp((t - 0.41)/0.035, 0.0, 1.0));
 }
@@ -29584,8 +29602,10 @@ float fdNeckTop(float x){ return 0.552 + 0.022*(1.0 - abs(2.0*fract(x/0.026 + 0.
    shade falling away on the other. Linear ramps, a pen's width */
 float fdCrease(float c, float a, float L, float px){
   float on = clamp(a*40.0, 0.0, 1.0)*clamp(2.0*(L - a)/L, 0.0, 1.0);
-  return on*(0.34*clamp(-c/0.004, 0.0, 1.0)*clamp((c + 0.024)/0.016, 0.0, 1.0)
-           - 0.34*clamp(c/0.006, 0.0, 1.0)*clamp((0.050 - c)/0.036, 0.0, 1.0)
+  /* (repair 109b: a half again as wide, and deeper -- on the lit colour
+     now, at a scale that reads at 1x) */
+  return on*(0.40*clamp(-c/0.005, 0.0, 1.0)*clamp((c + 0.034)/0.022, 0.0, 1.0)
+           - 0.40*clamp(c/0.007, 0.0, 1.0)*clamp((0.072 - c)/0.052, 0.0, 1.0)
            - 0.45*clamp(1.0 - (abs(c) - 0.0025)/(0.8*px), 0.0, 1.0));
 }
 float wgFeedSD(vec2 m, float seed){
@@ -29595,7 +29615,7 @@ float wgFeedSD(vec2 m, float seed){
   vec2 lq = b - vec2(0.0, 0.66);
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
-  vec2 s = m - vec2(0.42, 0.0);
+  vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
   /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
      its top flared open, the twine's end hanging) */
   float xr = s.x - fdSackC(s.y);
@@ -29615,7 +29635,7 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   vec2 lq = b - vec2(0.0, 0.66);
   float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
-  vec2 s = m - vec2(0.42, 0.0);
+  vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
   float t9 = s.y;
   float xr9 = s.x - fdSackC(t9);
@@ -29663,9 +29683,36 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      crowd together where the surface turns away (not noise); the neck
      gathered in pleats, tied with
      twine, its top flared open in points) */
+  /* (round 61 repair 109b -- both of 109's judges: at 1x "almost flat-
+     shaded, with no lit shoulder, no burlap weave", "an even grey-brown
+     fill ... closer to a flat cut-out". 109's form was drawn in the paint,
+     and the paint goes through the prop's luminance ceiling, where a 27%
+     gain moved its lit side four levels; and the wing's material noise rode
+     in on E -- a blotch, a grain and ruled joints over it. So: the sack's
+     own light without that noise (gE109), its form, its creases and its
+     weave on the LIT colour (gWgShade, after the ceiling, as the baths'
+     and the bales' are), and its burlap at the straw's chroma (gSk109):
+     - the volume turned to a lamp at the upper left -- the shoulder bulge
+       lit, catching a sheen at its crown, the free side in a core shadow
+       with the floor's light coming back at its very edge;
+     - the belly come down over its foot, the cloth pooled on the flags,
+       lying open to the lamps, a fold between, folds rippling the pool;
+     - the weave a coarse drawn tooth that follows the form: in each cell
+       the thread on top -- across or up, by turns -- lit on its upper or
+       left side, the gaps between the threads dark lines; a tooth at 1x) */
+  float onS9 = clamp(0.5 - sack/px, 0.0, 1.0);
   float u9 = clamp(xr9/max(hw9, 0.04), -1.0, 1.0);
-  float vU9 = 0.85*smoothstep(0.26, 0.445, t9) - 0.30*smoothstep(0.10, 0.0, t9);
-  float shd9 = 0.46 + 0.90*clamp((-0.62*u9 + 0.66*vU9 + 0.42*sqrt(max(1.0 - 0.92*u9*u9, 0.04)) + 0.25)/(1.25 + 0.30*vU9*vU9), 0.0, 1.0);
+  /* the fold where the belly has come down over its pooled foot */
+  float cY9 = 0.050 + 0.007*sin(u9*7.0 + 1.3);
+  float pool9 = clamp((cY9 - t9)/px + 0.5, 0.0, 1.0);
+  float ny9 = mix(0.80*smoothstep(0.16, 0.40, t9) - 0.60*smoothstep(cY9 + 0.050, cY9, t9), 0.62, pool9);
+  float nx9 = 0.94*u9*(1.0 - 0.40*pool9);
+  vec3 n9 = normalize(vec3(nx9, ny9, sqrt(max(1.0 - nx9*nx9 - ny9*ny9, 0.04))));
+  float lm9 = dot(n9, vec3(-0.50, 0.55, 0.67));
+  float shd9 = 0.48 + 1.00*max(lm9, 0.0) + 0.20*smoothstep(0.80, 0.97, lm9)
+             + 0.10*smoothstep(0.78, 0.98, u9)*(1.0 - pool9);
+  shd9 += 0.22*pool9;   // (open to the lamps overhead)
+  shd9 *= 1.0 + 0.15*cos(u9*15.0 + 0.7)*pool9;
   /* the creases: three from the tie, fanning down over the shoulders, and
      one where it has slumped and folded over on the flags */
   vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
@@ -29673,17 +29720,30 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
                     + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
                     + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
   fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* (109b) and the belly's fold over its pooled foot */
+  fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
   float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
   float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
-  const float sp9 = 0.028;
-  float th9 = max(0.0014, 0.55*px);
-  vec2 wq9 = abs(fract(vec2(arc9, wy9)/sp9 + 0.5) - 0.5)*sp9;
-  float wv9 = (1.0 - smoothstep(th9, th9 + px, min(wq9.x, wq9.y)))*mmLod(sp9, px);
-  vec3 bur = vec3(0.44, 0.33, 0.20)*E*1.30;
-  vec3 burF = bur*shd9*fold9*(1.0 - 0.30*wv9);
-  col = mix(col, burF, clamp(0.5 - sack/px, 0.0, 1.0));
+  const float sp9 = 0.024;
+  vec2 wc9 = vec2(arc9, wy9)/sp9;
+  vec2 wf9 = fract(wc9);
+  float wt9 = mod(floor(wc9.x) + floor(wc9.y), 2.0);
+  vec2 wq9 = (0.5 - abs(wf9 - 0.5))*sp9;
+  float gap9 = 1.0 - smoothstep(0.30*px, 1.0*px, min(wq9.x, wq9.y));
+  float wv9 = (1.0 + 0.13*mix(2.0*wf9.y - 1.0, 1.0 - 2.0*wf9.x, wt9))*(1.0 - 0.22*gap9);
+  wv9 = mix(1.0, wv9, smoothstep(1.8*px, 3.2*px, sp9)*(1.0 - 0.6*pool9));
+  vec3 bur = vec3(0.46, 0.33, 0.18)*gE109*1.30;
+  col = mix(col, bur, onS9);
+  gWgShade = mix(gWgShade, shd9*fold9*wv9, onS9);
+  /* the pool's top lies open to the lamps over it: the prop's dark seat
+     (the shared finish's foot, 4.5 cm up every prop) kept where its edge
+     meets the flags, and lifted off the cloth lying on them */
+  float pf9 = 1.0 - smoothstep(0.0, max(0.045, 2.2*px), t9);
+  float sf9 = (1.0 - 0.62*pf9)*(1.0 - 0.40*pf9);
+  gWgShade *= mix(1.0, 1.0/max(sf9, 0.2), 0.65*pool9*smoothstep(0.010, 0.026, t9)*onS9);
+  ink *= 1.0 - onS9;   // (109b: it stands in front of the bin's end now -- the bin's pen goes under it)
   ink = max(ink, mmInkP(sack, px, 1.1));
   /* the neck: gathered in pleats, each lit on the key's side; its top
      flared open and catching the light at its points */
@@ -29692,10 +29752,11 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
            *(1.0 + 0.22*clamp((t9 - nt9)/0.035 + 1.0, 0.0, 1.0));
   float onN9 = clamp(0.5 - neck/px, 0.0, 1.0);
   col = mix(col, nkC, onN9);
+  gSk109 = max(onS9, onN9);
   ink = max(ink, mmInkP(neck, px, 1.0)*0.8);
   /* the twine round it, its end hanging */
   float tw9 = (1.0 - smoothstep(0.0085, 0.0085 + px, abs(t9 - 0.462)))*onN9;
-  col = mix(col, vec3(0.72, 0.62, 0.42)*E*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
+  col = mix(col, vec3(0.72, 0.62, 0.42)*gE109*1.40, max(tw9, clamp(0.5 - tail/px, 0.0, 1.0)));
   ink = max(ink, mmInkP(abs(t9 - 0.462) - 0.0085, px, 1.0)*0.75*onN9);
   ink = max(ink, mmInkP(tail, px, 1.0)*0.6);
   /* the lead: oxblood leather, its brass clip */
@@ -38896,6 +38957,9 @@ void main(){
      the carving's derivative ink turned her into the "pixel blob" both
      judges named. Both stand down as she gets smaller. */
   float brk = 0.34 * (1.0 - rAct*0.62) * (1.0 - 0.75*colSh) * (1.0 - 0.80*stSmall);
+#if MM_SH40
+  vec3 nP109 = N;   // (round 61 repair 109b: the grain sack turns by its drawn form, not this wobble)
+#endif
 #if MM_WINGS >= 4
   /* (performance pass, 2026-10-02: a round-25 drawing's normal is set
      outright just below, so its two noise fields here are not taken) */
@@ -39704,6 +39768,11 @@ void main(){
     if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0))
       lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
 #endif
+#if MM_SH40
+    /* (round 61 repair 109b: and the grain sack -- the blotch, the grain and
+       the joints laid it in a grey cloud with ruled bars, over its form) */
+    gE109 = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;   // (wgPaint's E)
+#endif
     albedo = wgPaint((vUv - vec2(0.5, 0.0))*vSize, vSize, wgS, vSeed,
                      max(max(mpp.x, mpp.y), 1e-5), lumW, uKeyDir, wgE, wgInk, wgMoon);
   }
@@ -40384,6 +40453,9 @@ void main(){
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
      and on a planting bed, which stays square to the room. */
+#if MM_SH40
+  N = normalize(mix(N, nP109, gSk109));   // (round 61 repair 109b)
+#endif
   vec2 ywN = (vShape > 23.5 && vShape < 24.5) ? vec2(1.0, 0.0) : uYaw;
   N = vec3(N.x*ywN.x - N.z*ywN.y, N.y, N.x*ywN.y + N.z*ywN.x);
   for (int i = 0; i < 5; i++){
@@ -40754,6 +40826,9 @@ void main(){
      straw, the trough's deal, the towels' stripes -- material facts, as the
      Lampworks' straw is; at the wing's 0.40 the bales came back olive) */
   if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) { satK = max(uPropSat, 0.52); satM = max(uPropSatMax, 0.72); }
+  /* (round 61 repair 109b: and the grain sack's burlap, warm as the straw
+     and the deal round it -- at the wing's 0.40 "cooler and greyer") */
+  satK = mix(satK, max(uPropSat, 0.52), gSk109); satM = mix(satM, max(uPropSatMax, 0.72), gSk109);
 #endif
 #endif
 #if MM_WINGS >= 3
