@@ -17570,11 +17570,37 @@ void main(){
             vec2 dq = w/1.7;
             vec2 dqh = mmHash22(floor(dq) + 23.9);
             float dr = (1.0 - smoothstep(0.16, 0.44, length(fract(dq) - 0.30 - 0.40*dqh)))*step(0.40, fract(dqh.x*11.7 + dqh.y*3.1));
-            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.40, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
+            /* (round 61 repair 110 B: thinner over the open turf, 0.40 ->
+               0.24, so the drifts against the hedge foot, the kerb and in
+               the clumps stand out of it -- both 107 judges: "an even
+               scatter; nothing drifts") */
+            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
             /* (round 61 repair 114 B: and on the walk -- a few scattered over
                its middle, thicker toward each kerb, where they drift) */
             dens += (0.05 + 0.80*smoothstep(uRunner - 0.40, uRunner - 0.02, pxdL))*step(pxdL, uRunner);
-            float lRes = smoothstep(0.060, 0.016, mp);
+            /* ROUND 61 REPAIR 110 B: THE LEAVES' OWN GROUND, SO THEY DO NOT
+               TURN TO HATCHING. Both 107 judges: at mid and far distance the
+               leaves became "evenly spaced, same-angle short dashes". Two
+               causes: a flat leaf seen at a grazing angle is squashed toward
+               the horizontal whatever its turn, and the 18 cm squares they
+               are dealt from, read at that angle, are thin rows of an even
+               pitch. So beyond two and a half metres the leaves are dealt and
+               drawn in a ground stretched in depth by f = (D/2.5)^0.85, most
+               of the foreshortening at depth D: there each square and each
+               leaf is f times deeper than it would lie, which gives back
+               most of the turn the angle took (a leaf lies on grass, never
+               quite flat) and deals fewer of them, each smaller on the
+               screen, the further off. Measured from fixed numbers for the
+               maze (every kind's eye stands near z 9, 1.4-2.3 m up), never
+               from the eye itself: the stage breathes the eye, and a ground
+               measured from it would slide the far leaves about. Nearer than
+               two and a half metres it is the ground itself. */
+            float D110 = max(9.0 - vWorld.z, 0.0);
+            float f110 = pow(max(D110/2.5, 1.0), 0.85);
+            float Y110 = D110 < 2.5 ? D110 : 2.5 + pow(2.5, 0.85)/0.15*(pow(D110, 0.15) - pow(2.5, 0.15));
+            vec2 lw = vec2(w.x, w.y + Y110 - D110);
+            float mpL = clamp(max(mpp.x, mpp.y/f110), 1e-5, 1e3);    // a pixel, measured in that ground
+            float lRes = smoothstep(0.060, 0.016, mpL);
             /* ROUND 47 GRAFT (TANZANITE's verges), both survey-10 judges on
                the Hedge: "the lawn is a flat green wash" -- "leaf litter and
                edging", "leaf drifts". Where the wind has laid the most leaves
@@ -17682,7 +17708,7 @@ void main(){
               float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.30*r107Wd)*(1.0 - 0.12*r110Cl), tf.x);
               pat += (tv - 0.31)*1.60*tRes*turf;
               r107Res = tRes*turf;
-              r110Bl = tf.x*tRes*turf;
+              r110Bl = tf.x*tRes*turf*step(uRunner + 0.12, pxdL);   // (on the lawn only, not the walk the tufts were also run under)
               /* the bare earth is earth where no tuft stands over it */
               float bE = r110Br*(1.0 - tf.x)*turf;
               earth = max(earth, bE);
@@ -17714,9 +17740,16 @@ void main(){
                and thinner between, so they lie on one another against the
                stone; and over the walk's middle a few loose ones */
             float sdK = sign(w.x - uRunX);
-            float dens1 = max((1.0 - smoothstep(0.0, 0.50, pxdL - uRunner - 0.16))*step(uRunner + 0.12, pxdL),
+            float dK110 = max((1.0 - smoothstep(0.0, 0.50, pxdL - uRunner - 0.16))*step(uRunner + 0.12, pxdL),
                               (1.0 - smoothstep(0.0, 0.26, uRunner - pxdL))*step(pxdL, uRunner))
                         * (0.70 + 0.28*sin(w.y*1.9 + sdK*2.0 + 0.8*sin(w.y*0.7)));
+            /* (round 61 repair 110 B: and DRIFTED against the hedge's foot,
+               the two denser layers there too, thick in some strides and
+               thin in others -- the wind's work, not a border; and over the
+               wind's clumps on the open turf, so they lie two deep there) */
+            float dH110 = (1.0 - smoothstep(0.05, 0.75, footD))*step(uRunner + 0.12, pxdL)
+                        * (0.62 + 0.34*sin((w.x + w.y)*1.7 + 0.9*sin(w.y*0.6 - w.x*0.5)));
+            float dens1 = max(max(dK110, dH110), dr*0.70*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf)
             float lCov = 0.0, lPt = 0.0;
             for (int L = 0; L < 3; L++) {
               float fL = float(L);
@@ -17724,12 +17757,17 @@ void main(){
               if (lRes*dL <= 0.001) continue;
               float LC = L == 0 ? 0.18 : (L == 1 ? 0.12 : 0.10);
               float lOf = 0.37*fL;
-              vec2 lci = floor(w/LC + lOf);
+              vec2 lci = floor(lw/LC + lOf);
               vec2 lh = mmHash22(lci + 41.7 + 19.3*fL);
               vec2 lh2 = mmHash22(lci + 9.1 + 7.9*fL);
-              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL);
+              /* (repair 110 B: dealt from deeper squares, so a little more
+                 often; and THINNED where a square is under six pixels across,
+                 a drift's two upper layers already under twelve -- so far off
+                 a drift is fewer, smaller leaves, never a packed field of
+                 dashes) */
+              float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(f110)*smoothstep(L == 0 ? 2.0 : 4.0, L == 0 ? 6.0 : 12.0, LC/mpL));
               float Ls = min(0.044 + 0.040*lh2.x*lh2.x, 0.5*LC - 0.006);   // half-length: most small, a few large (repair 114 B: the drift's as large as their squares allow)
-              vec2 lp = w - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(LC - 2.0*Ls - 0.008);   // whole in its square
+              vec2 lp = lw - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(LC - 2.0*Ls - 0.008);   // whole in its square
               float la = lh2.y*6.2832;
               float ca = cos(la), sa = sin(la);
               vec2 lr = vec2(ca*lp.x + sa*lp.y, -sa*lp.x + ca*lp.y);
@@ -17739,15 +17777,40 @@ void main(){
               float yc = lr.y - (fract(lh.x*51.3) - 0.5)*1.1*Wd*(1.0 - xn*xn);   // across, from its bent midrib
               float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn);
               float dE = abs(yc) - hw;
-              float leaf = clamp(0.5 - dE/max(mp*1.1, 1e-5), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
+              /* (repair 110 B: the pixel measured ACROSS this leaf, in its own
+                 ground -- a pixel there is longer in depth than across, and
+                 measured as its longer side it smeared every far leaf sideways
+                 into a level dash) */
+              float mpN = max(length(vec2(-sa, ca)*vec2(mpp.x, mpp.y/f110)), 1e-5);
+              float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
+              /* (round 61 repair 110 B: about half of those on the turf lie
+                 down AMONG the grass, the blades standing in front of them
+                 drawn over them -- judge 1: "lying on the grass rather than
+                 among it") */
+              float hid = 1.0 - smoothstep(0.55, 0.85, r110Bl)*mix(0.90, 0.70, step(0.5, fL))*step(L == 0 ? 0.45 : 0.80, fract(lh2.x*23.1 + lh.y*3.7));   // (in a drift, one in five; only where a blade plainly stands, never a wash of green over the leaf)
+              leaf *= hid;
               /* the side of the leaf toward the key, in the floor's own axes
                  (+y runs toward the eye): its outward normal against the key */
               float face = dot(vec2(-sa, ca)*sign(yc), vec2(-0.60, -0.80));
               float litH = clamp(face*1.7 + 0.42, 0.0, 1.0);
-              float fold = clamp(1.0 - abs(yc)/max(mp*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
-              float rim = clamp(1.0 + dE/max(mp*1.8, 1e-5), 0.0, 1.0)*step(0.25, face);
+              float fold = clamp(1.0 - abs(yc)/max(mpN*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
+              float rim = clamp(1.0 + dE/(mpN*1.8), 0.0, 1.0)*step(0.25, face);
               float lPat = 0.26 + 0.20*fract(lh.y*7.3) + 0.52*litH - 0.30*fold + 0.42*rim
                          + curlK*(0.16*litH - 0.10*(1.0 - litH));
+              /* (round 61 repair 110 B: a near leaf's side veins, running out
+                 from the midrib toward its tip -- judge 2: "no leaf has a
+                 curl, vein"; and a curled leaf's edge rolled up, a lit lip
+                 with the hollow dark inside it) */
+              float vRes = smoothstep(5.0, 11.0, Ls/mpL);
+              if (vRes > 0.0) {
+                float vq = (lr.x - 1.3*abs(yc))/(Ls*0.42);
+                float vd = abs(fract(vq) - 0.5)*Ls*0.42*0.61;
+                float vein = clamp(1.0 - vd/(mpL*0.75), 0.0, 1.0)*step(abs(yc), hw*0.80)*step(Wd*0.12, abs(yc))*(1.0 - curlK);
+                float lipD = (hw - abs(yc))/max(mpL*1.4, Wd*0.26);
+                float lip = clamp(1.0 - lipD, 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK*step(0.0, -dE);
+                float hol = clamp(1.0 - abs(lipD - 1.6), 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK;
+                lPat += vRes*(-0.12*vein + 0.26*lip - 0.16*hol);
+              }
               float sel = L == 0 ? 1.0 : step(0.5, leaf);
               float cN = lCov + leaf*(1.0 - lCov);
               lPt = (lPt*lCov*(1.0 - leaf) + lPat*leaf)/max(cN, 1e-4);
@@ -17756,7 +17819,7 @@ void main(){
               r114Dr = max(r114Dr*(1.0 - leaf), leaf*step(0.5, fL));
               r107LfH = mix(r107LfH, fract(lh2.y*31.7 + lh.x*5.0), sel);
               r107LfU = mix(r107LfU, curlK*litH*leaf, sel);
-              r41LeafInk = max(r41LeafInk*(1.0 - leaf), mmInkP(dE, mp, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*(1.0 - step(0.25, face))*0.85);
+              r41LeafInk = max(r41LeafInk*(1.0 - leaf), mmInkP(dE, mpN, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*hid*(1.0 - step(0.25, face))*0.85);
               earth = max(earth, leaf*0.95);
               turf = min(turf, 1.0 - leaf*0.90);
               pat = mix(pat, lPat, leaf);
@@ -17768,7 +17831,7 @@ void main(){
                what the leaves drawn nearer add up to. Its edge scalloped and
                crisp, never a speckle. */
             {
-              float aggD = dens1*(0.86 + 0.14*sin(w.y*9.0 + sdK*1.3)) - 0.26;
+              float aggD = dK110*(0.86 + 0.14*sin(w.y*9.0 + sdK*1.3)) - 0.26;
               float aggM = clamp(aggD/(2.0*mpp.x) + 0.5, 0.0, 1.0)*(1.0 - lCov);
               float aggP = mix(0.32, 0.46, 1.0 - lRes) + 0.08*sin(w.y*2.3 + sdK);
               float cA = lCov + aggM;
@@ -19471,7 +19534,11 @@ void main(){
      palette -- russet, dun, old gold, a dark brown -- and a curled one's
      underside paler; the old russet's strength, 0.80, kept) */
   {
-    vec3 lfC = r107LfH < 0.32 ? vec3(1.75, 0.74, 0.28) : (r107LfH < 0.56 ? vec3(1.40, 1.00, 0.50) : (r107LfH < 0.78 ? vec3(1.75, 1.30, 0.28) : vec3(1.30, 0.72, 0.40)*0.62));
+    /* (round 61 repair 110 B: five of them, further apart -- judge 1: "all
+       one russet": a red russet, the dun, an old gold, a dark brown and a
+       withered olive-yellow) */
+    vec3 lfC = r107LfH < 0.32 ? vec3(1.85, 0.68, 0.24) : (r107LfH < 0.56 ? vec3(1.40, 1.00, 0.50) : (r107LfH < 0.72 ? vec3(1.75, 1.34, 0.26)
+             : (r107LfH < 0.86 ? vec3(1.30, 0.72, 0.40)*0.62 : vec3(1.30, 1.30, 0.36)*0.90)));
     lfC = mix(lfC, vec3(1.40, 1.10, 0.62)*1.05, r107LfU);
     alb = mix(alb, vec3(mmLum(alb))*lfC*(0.95 + 0.35*r114Dr), r41Leaf*0.88);   // (repair 114 B: the drift's leaves dry and catching the light, a step over the loose ones)
   }
