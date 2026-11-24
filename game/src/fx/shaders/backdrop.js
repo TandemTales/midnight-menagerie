@@ -26700,6 +26700,80 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.020*clB*clL;
 }
 float topKind(float seed){ return mmHash11(seed*7.31 + 0.4); }
+#if MM_SH30
+/* ROUND 61 REPAIR 112: THE STEM A TREE'S, NOT A POST. Both of repair 104's
+   judges, in the winner: the cone's and the spiral's stem "a parallel-sided
+   post" meeting "a flat canopy underside in a hard horizontal line", "no
+   flare and no branch going up", "no root flare". A clipped yew's stem
+   swells into the lawn where its roots go down, narrows a little as it
+   rises, and parts into two or three short limbs that go up into the leaf;
+   the leaf hangs over them in clumps, so the mass's underside is a run of
+   hanging clumps with the limbs showing in the gaps between, never a ruled
+   line. gBx112 is the pixel's place across whichever of the stem and its
+   limbs it is on, -1..1 (+ toward +x), for its bark and its lit side.
+   Arithmetic only: one hash for the flare's lean, one a clump of the hem. */
+float gBx112 = 0.0;
+float topStem112(vec2 m, float seed){
+  float y = max(m.y, 0.0);
+  float sk = mmHash11(seed*3.3 + 1.0) - 0.5;
+  /* the flare: out to about twice the stem at the lawn, a buttress's concave
+     curve rising well clear of the foot's dark seat (4.5 cm), a little
+     further out on one side than the other */
+  float fl = exp(-y/0.050);
+  float w = 0.050 - 0.009*smoothstep(0.05, 0.17, y)
+          + fl*(0.044 + 0.026*sk*clamp(m.x/0.05, -1.0, 1.0));
+  float st = max(max(abs(m.x) - w, -m.y), m.y - 0.185);
+  /* ...and a root either side running out of it along the lawn, one longer,
+     going down into the turf as it goes (its upper edge takes the light) */
+  for (int i = 0; i < 2; i++){
+    float sg = float(i)*2.0 - 1.0;
+    vec2 pa = m - vec2(sg*0.050, 0.030);
+    vec2 ba = vec2(sg*(0.085 + 0.040*sk*sg), -0.034);
+    float hb = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0);
+    st = min(st, max(length(pa - ba*hb) - mix(0.024, 0.008, hb), -m.y));
+  }
+  /* (the place across, blended between the stem and the limbs by how deep
+     in each the pixel is -- one member's furrows run on into the next, never
+     a seam of jumbled bark in the crotch) */
+  float ws = exp2(-st/0.010);
+  float wsum = ws, bx = ws*clamp(m.x/w, -1.0, 1.0);
+  /* the limbs, from the fork 0.11 m up: two out to the sides and a leader,
+     each tapering as it goes up into the mass */
+  vec2 a = vec2(0.0, 0.11);
+  float bd = 9.0;
+  for (int i = 0; i < 3; i++){
+    float fi = float(i);
+    vec2 b = fi < 0.5 ? vec2(-0.090 + 0.030*sk, 0.335)
+           : (fi < 1.5 ? vec2(0.098 + 0.024*sk, 0.315) : vec2(0.016 - 0.020*sk, 0.38));
+    vec2 pa = m - a, ba = b - a;
+    float hb = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0);
+    float rl = mix(0.027, 0.013, hb);
+    float dl = length(pa - ba*hb) - rl;
+    bd = min(bd, dl);
+    float wl = exp2(-dl/0.010);
+    wsum += wl;
+    bx += wl*clamp((pa.x*ba.y - pa.y*ba.x)/length(ba)/rl, -1.0, 1.0);
+  }
+  gBx112 = bx/max(wsum, 1e-20);
+  /* (the crotch filled -- a smooth union, so the limbs grow out of the stem
+     and are not stuck onto it) */
+  float kk = 0.030, hh = max(kk - abs(st - bd), 0.0)/kk;
+  return min(st, bd) - hh*hh*kk*0.25;
+}
+/* the mass's underside: a hanging clump every 13 cm, each its own depth, the
+   notch between two a cusp, lifted over the stem where the limbs go in; out
+   toward the form's two tips (hw its half-width at the foot) back down to the
+   old line, so a thin tip is never cut off the bush -- the height under
+   which there is no leaf, at x */
+float topHem112(float x, float hw, float seed){
+  float ux = x/0.13 + 0.5 + 0.37*fract(seed*0.618);
+  float uf = fract(ux) - 0.5;
+  float uh = mmHash11(floor(ux)*4.13 + seed*1.31);
+  float hang = sqrt(max(1.0 - 4.0*uf*uf, 0.0))*(0.030 + 0.045*uh);
+  float c = 1.0 - smoothstep(0.10, 0.85, abs(x)/max(hw, 0.05));
+  return mix(0.14, 0.215 + 0.045*smoothstep(0.13, 0.0, abs(x)), c) - hang*mix(0.45, 1.0, c);
+}
+#endif
 vec2 topSD(vec2 m, vec2 msz, float seed){
   float H = msz.y*0.95;
   float k = topKind(seed);
@@ -26710,14 +26784,28 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float hw = min(msz.x*0.44, H*0.27);
     float yy = m.y - 0.14;
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
-    leaf = max(max(abs(m.x) - hw*(1.0 - t), -yy)*0.94, yy - (H - 0.14));
+#if MM_SH30
+    float yu = topHem112(m.x, hw, seed) - m.y;   // (repair 112: the underside in hanging clumps)
+#else
+    float yu = -yy;
+#endif
+#if MM_SH30
+    float sa = abs(m.x) - hw*(1.0 - t), sq = max(0.03 - abs(sa - yu), 0.0)/0.03;
+    leaf = max((max(sa, yu) + sq*sq*0.0075)*0.94, yy - (H - 0.14));   // (repair 112: its corners rounded)
+#else
+    leaf = max(max(abs(m.x) - hw*(1.0 - t), yu)*0.94, yy - (H - 0.14));
+#endif
     gTopTq = vec2(m.x/max(hw*(1.0 - t), 0.02), 0.0);   // (repair 96: across the cone, for its form)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
     /* (round 61 repair 104: and carried on up into the mass, behind its
        lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
        and the lawn showed between: "a little sawn off") */
+#if MM_SH30
+    wood = topStem112(m, seed);   // (repair 112: flared, tapering, parting into limbs)
+#else
     wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
+#endif
   } else if (k < 0.55) {
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
@@ -26773,14 +26861,28 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float sn = sin(3.14159*(yy/0.36 + 0.5*step(0.0, m.x)));
     float notch = sn*sn;
     float sw = hw*(1.0 - t)*(0.66 + 0.34*notch);
-    leaf = max(max(abs(m.x) - sw, -yy)*0.92, yy - (H - 0.14));
+#if MM_SH30
+    float yu = topHem112(m.x, hw, seed) - m.y;   // (repair 112: the underside in hanging clumps)
+#else
+    float yu = -yy;
+#endif
+#if MM_SH30
+    float sa = abs(m.x) - sw, sq = max(0.03 - abs(sa - yu), 0.0)/0.03;
+    leaf = max((max(sa, yu) + sq*sq*0.0075)*0.92, yy - (H - 0.14));   // (repair 112: its corners rounded)
+#else
+    leaf = max(max(abs(m.x) - sw, yu)*0.92, yy - (H - 0.14));
+#endif
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repair 22: across the cone, for reliefH)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground" -- the stem swells into the lawn over its last 6 cm) */
     /* (round 61 repair 104: and carried on up into the mass, behind its
        lowest clumps -- it stopped at 0.16 m, under a hem that hangs to 0.22,
        and the lawn showed between: "a little sawn off") */
+#if MM_SH30
+    wood = topStem112(m, seed);   // (repair 112: flared, tapering, parting into limbs)
+#else
     wood = mmBox(m - vec2(0.0, 0.15), vec2(0.055 + 0.028*smoothstep(0.06, 0.0, m.y), 0.15), 0.01);
+#endif
   }
 #if MM_SH30
   /* ROUND 61 REPAIR 99: THE OUTLINE IN LEAF. Both of repair 96's judges: the
@@ -41278,8 +41380,10 @@ void main(){
        the stem's top (the leaf's distance, gTopLd99, so the band follows the
        clumps of the hem over it) -- a shade on the stem, not a pool on the
        lawn, which is untouched. Only where a furrow is 2 px or more apart. */
-    float bw99 = 0.055 + 0.028*smoothstep(0.06, 0.0, m96.y);
-    float fz99 = m96.x*(0.055/bw99)/0.027 + 0.30*sin(m96.y*41.0 + vSeed*2.3) + 0.18*sin(m96.y*13.0 + vSeed);
+    /* (round 61 repair 112: across whichever of the stem and its limbs the
+       pixel is on -- gBx112 -- so the furrows run up each limb and fan out
+       into the wider flare, and each is lit on its own side toward the key) */
+    float fz99 = gBx112*(0.055/0.027) + 0.30*sin(m96.y*41.0 + vSeed*2.3) + 0.18*sin(m96.y*13.0 + vSeed);
     float ff99 = fract(fz99) - 0.5;
     float fr99 = smoothstep(2.0, 4.0, 0.027/px96);
     float fur99 = (1.0 - smoothstep(0.10, 0.28, abs(ff99)))*fr99;
@@ -41294,9 +41398,13 @@ void main(){
        enters it -- the last few centimetres of leaf over the stem, the form's
        own shadow under its overhang. 99's band where the stem leaves the hem
        (ov99) as it was. */
-    float up104 = smoothstep(0.13, 0.21, m96.y);
-    float bk99 = mix(0.86, 1.80, smoothstep(-0.6, 0.6, clamp(m96.x/bw99, -1.0, 1.0)*lx96))
-               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99)*mix(1.0, 0.40, up104);
+    /* (repair 112: the limbs show up to a quarter-metre now, between the
+       hem's clumps, so the stem goes into the mass's shade over 0.15-0.32 m,
+       to half -- the limbs read up into the leaf, the leaf's own band, ov99,
+       still dark under each clump) */
+    float up104 = smoothstep(0.15, 0.32, m96.y);
+    float bk99 = mix(0.86, 1.80, smoothstep(-0.6, 0.6, gBx112*lx96))
+               * (1.0 - 0.45*fur99)*(1.0 + 0.75*pl99)*mix(1.0, 0.45, ov99)*mix(1.0, 0.50, up104);
     c96 *= mix(1.0, bk99, st96);
     float hm104 = smoothstep(-0.045, -0.005, gTopLd99)*smoothstep(0.26, 0.15, m96.y)
                 * (1.0 - smoothstep(0.065, 0.15, abs(m96.x)))*lf96;
