@@ -20157,7 +20157,14 @@ void main(){
   vec2 rpH = vWorld.xz - uRug.xy;
   vec2 rpxH = vec2(length(vec2(dFdx(rpH.x), dFdy(rpH.x))), length(vec2(dFdx(rpH.y), dFdy(rpH.y))));
 #endif
+  /* (round 61 repair 114, the link budget: no maze room lays a rug -- the
+     hedge wing and its kinds set none, so uRug.z is 0 there and this block
+     never ran in the maze's floor program (MM_PAT 13); rugCov stays 0) */
+#if MM_PAT == 13
+  if (false
+#else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
+#endif
       && all(lessThan(abs(vWorld.xz - uRug.xy), uRug.zw + vec2(0.25)))) {
     vec2 rp = vWorld.xz - uRug.xy;
 #if MM_RUGK == 9
