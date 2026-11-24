@@ -25372,6 +25372,7 @@ float gWgShade = 1.0;
    the wing's material noise, as the yard's near floor takes it) */
 float gSk109 = 0.0;
 float gE109 = 0.104;
+vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedSD to wgFeedPaint)
 #endif
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
@@ -29656,10 +29657,13 @@ float wgFeedSD(vec2 m, float seed){
   /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
      its top flared open, the twine's end hanging) */
   float xr = s.x - fdSackC(s.y);
-  float sack = max(abs(xr) - fdSackHW(s.y, step(0.0, xr)), max(-s.y, s.y - 0.445));
-  sack = min(sack, max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr))));
+  float hw = fdSackHW(s.y, step(0.0, xr));
+  float sack = max(abs(xr) - hw, max(-s.y, s.y - 0.445));
+  float nk = max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr)));
   vec2 tA = vec2(fdSackC(0.462) + 0.030, 0.462);
-  sack = min(sack, wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045));
+  float tl = wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045);
+  gFd109 = vec4(sack, nk, tl, hw);   // (repair 109b, the link: the paint takes these)
+  sack = min(min(sack, nk), tl);
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010;
   lead = max(lead, -l.y);
@@ -29674,14 +29678,16 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
+  /* (repair 109b, the link: the sack's, its neck's and its twine's
+     distances and its half-width as the field took them a moment ago with
+     the same m -- gFd109, as the bales' gYdD -- not worked out again) */
   float t9 = s.y;
   float xr9 = s.x - fdSackC(t9);
-  float hw9 = fdSackHW(t9, step(0.0, xr9));
-  float sack = max(abs(xr9) - hw9, max(-t9, t9 - 0.445));
+  float hw9 = gFd109.w;
+  float sack = gFd109.x;
   float nhw9 = fdNeckHW(t9), nt9 = fdNeckTop(xr9);
-  float neck = max(abs(xr9) - nhw9, max(0.435 - t9, t9 - nt9));
-  vec2 tA9 = vec2(fdSackC(0.462) + 0.030, 0.462);
-  float tail = wgSeg(s, tA9, tA9 + vec2(0.038, -0.057), 0.0045);
+  float neck = gFd109.y;
+  float tail = gFd109.z;
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = max(abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010, -l.y);
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
