@@ -25357,10 +25357,9 @@ varying float vShape, vSeed, vTone, vFog;
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
 #if MM_WINGS == 2 || MM_SH40
-/* (round 61 repair 109b: the kennels' grain sack -- gSk109 1 on it, its
-   burlap held at the straw's chroma; gE109 the feed corner's light WITHOUT
-   the wing's material noise, as the yard's near floor takes it) */
-float gSk109 = 0.0;
+/* (round 61 repair 109b: the kennels' grain sack -- gE109 the feed
+   corner's light WITHOUT the wing's material noise, as the yard's near
+   floor takes it) */
 float gE109 = 0.104;
 vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedSD to wgFeedPaint)
 #endif
@@ -29724,7 +29723,7 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      in on E -- a blotch, a grain and ruled joints over it. So: the sack's
      own light without that noise (gE109), its form, its creases and its
      weave on the LIT colour (gWgShade, after the ceiling, as the baths'
-     and the bales' are), and its burlap at the straw's chroma (gSk109):
+     and the bales' are), and its burlap a warmer, stronger colour:
      - the volume turned to a lamp at the upper left -- the shoulder bulge
        lit, catching a sheen at its crown, the free side in a core shadow
        with the floor's light coming back at its very edge;
@@ -29767,7 +29766,11 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float gap9 = 1.0 - smoothstep(0.30*px, 1.0*px, min(wq9.x, wq9.y));
   float wv9 = (1.0 + 0.13*mix(2.0*wf9.y - 1.0, 1.0 - 2.0*wf9.x, wt9))*(1.0 - 0.22*gap9);
   wv9 = mix(1.0, wv9, smoothstep(1.8*px, 3.2*px, sp9)*(1.0 - 0.6*pool9));
-  vec3 bur = vec3(0.46, 0.33, 0.18)*gE109*1.30;
+  /* (109b, the link: its chroma in its own paint -- a flag carried from
+     here to the chroma ceiling at the end of main cost the program ~4%; the
+     wing's ceiling (0.40 / 0.58) presses this burlap's chroma to ~0.53,
+     past the 0.46 the old (0.44, 0.33, 0.20) came back at) */
+  vec3 bur = vec3(0.47, 0.32, 0.10)*gE109*1.30;
   col = mix(col, bur, onS9);
   gWgShade = mix(gWgShade, shd9*fold9*wv9, onS9);
   /* the pool's top lies open to the lamps over it: the prop's dark seat
@@ -29785,7 +29788,6 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
            *(1.0 + 0.22*clamp((t9 - nt9)/0.035 + 1.0, 0.0, 1.0));
   float onN9 = clamp(0.5 - neck/px, 0.0, 1.0);
   col = mix(col, nkC, onN9);
-  gSk109 = max(onS9, onN9);
   ink = max(ink, mmInkP(neck, px, 1.0)*0.8);
   /* the twine round it, its end hanging */
   float tw9 = (1.0 - smoothstep(0.0085, 0.0085 + px, abs(t9 - 0.462)))*onN9;
@@ -40853,9 +40855,6 @@ void main(){
      straw, the trough's deal, the towels' stripes -- material facts, as the
      Lampworks' straw is; at the wing's 0.40 the bales came back olive) */
   if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) { satK = max(uPropSat, 0.52); satM = max(uPropSatMax, 0.72); }
-  /* (round 61 repair 109b: and the grain sack's burlap, warm as the straw
-     and the deal round it -- at the wing's 0.40 "cooler and greyer") */
-  satK = mix(satK, max(uPropSat, 0.52), gSk109); satM = mix(satM, max(uPropSatMax, 0.72), gSk109);
 #endif
 #endif
 #if MM_WINGS >= 3
