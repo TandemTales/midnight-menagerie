@@ -30690,6 +30690,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   float E = lum*2.2 + 0.060;
   vec3 col = vec3(0.3)*E;
   float kx = kd.x >= 0.0 ? 1.0 : -1.0;               // the key's side of a form
+#if MM_SH40
+  vec2 bwQ9 = vec2(1e3); float bwK9 = 1.0;           // (repair 109: the one bowl's place, and its shade)
+#endif
 
 #if MM_SH33
   if (shape < 32.5) {
@@ -31630,6 +31633,16 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float letter = step(0.0, lx)*step(lx, 0.21)*step(abs(pq.y), 0.016)
                  * (1.0 - smoothstep(0.006, 0.006 + qpx, abs(lx - (li + 0.5)*0.042 + 0.010*sin(li*3.7 + seed))));
     col = mix(col, vec3(0.06, 0.05, 0.04)*E, letter*onP);
+#if MM_SH40
+    /* (round 61 repair 109, the link budget: the kennel's bowl is the dog
+       bed's bowl, drawn once -- the kennel falls through to the bed's, below,
+       the box's shade laid on first and on the bowl's colours with it, which
+       is the same multiply) */
+    float bwS9 = (0.80 + 0.30*smoothstep(-0.6, 0.6, kq*k.x))*(1.0 - 0.35*smoothstep(0.20, 0.0, k.y)*onBody*(1.0 - onS));
+    col *= bwS9;
+    bwQ9 = q - vec2(0.78, 0.0); bwK9 = bwS9;
+  }
+#else
     /* the bowl: white enamel, a blue rim, water in it */
     vec2 bq = q - vec2(0.78, 0.0);
     float rim = wgEll(bq - vec2(0.0, 0.075), vec2(0.150, 0.045));
@@ -31647,9 +31660,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     return col;
   }
 #endif
+#endif
 
 #if MM_SH40
   if (shape < 37.5) {
+    if (shape > 36.5) {
     if (seed > 60.0) return wgYardPaint(m, seed, px, E, kx, ink);   // (round 47 graft)
     if (seed > 40.0) return wgFeedPaint(m, seed, px, E, kx, ink);   // (round 41)
     /* ---- THE BASKET ---- */
@@ -31700,15 +31715,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, vec3(0.86, 0.82, 0.70)*E*1.5, step(bone, 0.0));
     ink = max(ink, mmInkP(bone, qpx, 1.0));
     col *= 0.82 + 0.28*smoothstep(-0.5, 0.5, kq*q.x);
-    /* (graft) its bowl: white enamel, a blue rim, water in it */
-    vec2 bq = q0 - vec2(0.56, 0.0);
+    bwQ9 = q0 - vec2(0.56, 0.0);
+    }
+    /* (graft) its bowl: white enamel, a blue rim, water in it -- the bed's,
+       and (repair 109) the kennel's, in the kennel's shade (bwK9) */
+    vec2 bq = bwQ9;
     float brim = wgEll(bq - vec2(0.0, 0.075), vec2(0.150, 0.045));
     float bw = mmBox(bq - vec2(0.0, 0.040), vec2(0.128, 0.040), 0.012);
     float onB = step(min(brim, bw), 0.0);
-    col = mix(col, vec3(0.82, 0.83, 0.80)*E*1.4*(0.7 + 0.4*wgRound(clamp(bq.x/0.13, -1.0, 1.0))), onB);
+    col = mix(col, vec3(0.82, 0.83, 0.80)*E*1.4*bwK9*(0.7 + 0.4*wgRound(clamp(bq.x/0.13, -1.0, 1.0))), onB);
     float water = wgEll(bq - vec2(0.0, 0.078), vec2(0.118, 0.030));
-    col = mix(col, vec3(0.10, 0.18, 0.22)*E, step(water, 0.0));
-    col = mix(col, vec3(0.20, 0.30, 0.62)*E*1.2, step(abs(brim), 0.012)*step(0.0, brim + 0.012)*onB);
+    col = mix(col, vec3(0.10, 0.18, 0.22)*E*bwK9, step(water, 0.0));
+    col = mix(col, vec3(0.20, 0.30, 0.62)*E*1.2*bwK9, step(abs(brim), 0.012)*step(0.0, brim + 0.012)*onB);
     emit += vec3(0.55, 0.65, 0.80)*0.12*step(water, 0.0)*smoothstep(0.012, 0.0, abs(bq.x + 0.04 - bq.y*0.5));
     ink = max(ink, mmInkP(min(brim, bw), qpx, 1.0)*0.9);
     return col;
