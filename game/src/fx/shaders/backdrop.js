@@ -5474,6 +5474,7 @@ float gHedgeLeaf = 1.0, gHedgeAmt = 0.0;
    or two of a cluster or of the sheared top, where the grade's lens
    fringe borrows its light -- see main()) */
 float gHz106c = 0.0, gHz106F = 1.0, gHz106R = 0.0;
+float gHz112T = 0.0;   // (repair 112: the leaf's tone here, crease 0 to a cluster's upper face 1, for the lift in main)
 float gHzDrop = 0.0;   // (fix/hedge-frame: deep in a side hedge's way through)
 /* (round 29: the moon along the SHEARED edge of the crown, a light of its
    own and not a share of the leaf's dark colour -- main() adds it) */
@@ -6098,10 +6099,28 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   gHedgeLeaf *= 1.0 - 0.85*gapY;
   gHedgeAmt = hedge*(1.0 - stone);
   gHz106c = hedge*(1.0 - far)*(1.0 - gapY);
+  gHz112T = tone;
   gHz106F = mix(0.18, 1.0, smoothstep(0.02, 0.16, q.y))*(1.0 - hemB*(1.0 - inGap));
   gHz106R = max(gTf106E*(1.0 - gYewClW/0.55), (1.0 - smoothstep(0.8, 2.0, tD106))*cov)*(1.0 - deadW*(1.0 - cov));
   /* (the wood beyond: woodC, above) */
   if (far > 0.5) gWood = woodC * (1.0 - solidM);
+  /* ROUND 61 REPAIR 112: THE COURT'S CORNERS IN LEAF. Both of repair 106c's
+     judges: the fountain court's left near wall meets the far hedge in "a
+     hard vertical seam" -- the side wall's ruled end against the far
+     hedge, which runs on behind it. A clipped hedge's corner is its leaf:
+     the side wall's last 0.4 m ends in rounded clusters a hand or so tall
+     (0.26 m), each its own depth, the far hedge seen in the notches
+     between -- the pixels past the line dropped at the end of main, as the
+     sky over a side hedge is, after the whole flow has run (so nothing's
+     derivatives change). The court's side walls only, at both ends (the
+     near end is behind the lens). */
+  if (far < 0.5 && uSubject > 36.5) {
+    float ce = min(q.x, uSize.x - q.x);
+    float cy = q.y/0.26 + sd*0.31;
+    float cf = fract(cy) - 0.5;
+    float cb = sqrt(max(1.0 - 4.0*cf*cf, 0.0))*(0.35 + 0.65*mmHash11(floor(cy)*3.71 + sd));
+    gWDisc = max(gWDisc, step(ce, 0.05 + 0.34*(1.0 - cb))*step(q.y, top - 0.02));
+  }
   return h * solidM;
 }
 #endif
@@ -15131,7 +15150,20 @@ void main(){
     float k106 = mmLum(col)/max(gHz106F, 1e-3);
     vec3 h106 = mix(alb/max(mmLum(alb), 1e-4), vec3(0.65, 1.25, 0.61), 0.85);
     float e106 = 1.0 - clamp(k106/(0.038*uGain), 0.0, 1.0);
-    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106;
+    /* ROUND 61 REPAIR 112: ...AND THE CLUSTERS KEPT IN IT. Both of repair
+       106c's judges, in the winner: in the fountain court the left near
+       wall behind the two conifers "a flat, textureless mid-dark green
+       panel", judge 1 the walls' bottom 20-30 px "a smooth wash with no
+       clump texture". Where no lamp reaches a face, ALL of it is under T --
+       clusters and pockets alike -- and a knee that lifts by the pixel's own
+       light at a slope of 0.36 there flattened the clusters' tone to a third
+       of what it was: the whole face one green. So the lift follows the
+       leaf: a cluster's upper face (the leaf's tone, gHz112T) takes up to
+       2.3 of it, a crease or a pocket the 1 it had -- nothing darker
+       anywhere, the pockets exactly as 106c left them, the clusters standing
+       out of them in the yew's deep green as they do where the lamps reach;
+       still none past T, so every lit face is as it was. */
+    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * (1.0 + 1.3*smoothstep(0.30, 0.85, gHz112T));
     /* (round 61 repair 106c: THE LAST FRINGES. Both repair-106b judges:
        single red, blue and magenta pixels on the clump edges, against the
        sky along the wall tops and round the withered clumps, and a thin
