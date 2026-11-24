@@ -5231,13 +5231,25 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   float rim = smoothstep(mix(0.35, 0.62, kF), 0.95, frr);
   float ldF = ld*mix(1.0, rim, kF);
   /* (the face itself one lit plane, pl -- the crescent's light spread over
-     the whole cut face out to its rim, so nothing lit goes dark) */
-  float pl = 0.16*kF*(1.0 - rim*rim);
+     the whole cut face out to its rim, so nothing lit goes dark)
+     (repair 106b: both repair-106 judges -- "isolated hot white specular
+     slivers, sometimes with a red or magenta fringe", "the rims carry red,
+     blue or white fringe pixels". The lip was 2.2 x the face's light, times
+     the swell's up to 1.9, through the tone AND the moon (gYewDome), on the
+     outermost pixel or two: four to five times the face, clipped white, and
+     the grade's lens fringe split that one-pixel step into red and blue. So
+     the plate's own face takes more of the light (pl, 0.16 -> 0.24) and its
+     lip, lT, is a step over it -- 0.7 of the tone, in the leaf's own hue (the
+     tone, not the moon's cool white), not raised again by the swell -- held
+     flat over the plate's outer two pixels and easing off over the next
+     one, so its outermost pixel, half pocket, is never a lone peak.) */
+  float pl = 0.24*kF*(1.0 - rim*rim);
   float sL = smoothstep(0.05, 0.50, ld);
-  float li = (sL*mix(smoothstep(0.48, 0.86, frr), 2.20*clamp((2.6 - ep)/1.9, 0.0, 1.0)*sL, kF) + pl)*clamp(1.0 + 0.9*msh, 0.15, 1.9);
+  float li = (sL*smoothstep(0.48, 0.86, frr)*(1.0 - kF) + pl)*clamp(1.0 + 0.9*msh, 0.15, 1.9);
+  float lT = 0.70*kF*sL*sL*(1.0 - smoothstep(3.0, 4.4, ep));
   float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ldF + 0.10*kF, 0.0, 1.0))
            * (1.0 - (0.28 + 0.34*kF)*rim*smoothstep(0.0, -0.80, fq.y))
-           * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li)
+           * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li + lT)
            * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
   tn = mix(0.30*(1.0 + 0.40*mh), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
@@ -5306,10 +5318,12 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
      106: on a big cluster's cut face the sprays are cut too, each a flat
      facet between its seams, not a floret lit on its own top (the
      cauliflower): over the face, gTf106P, the facet's own top-lit ramp, o1,
-     goes to its mean; its seams, its value and the fine leaf, s2, stay) */
+     goes to its mean; its seams, its value and the fine leaf, s2, stay)
+     (repair 106b: half way -- both repair-106 judges asked for leaf inside
+     the plates, "flat-filled with no internal leaf texture") */
   float tfLip;
   float tuft = yewTuft101(p, px, sd, (0.30 - a)*0.35*l1, tfLip);
-  s1 = mix(s1, smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*0.97, gTf106P);
+  s1 = mix(s1, smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*0.97, 0.5*gTf106P);
   tone = massT * mix(0.74, 0.52 + 0.52*s1, l1) * mix(0.92, 0.70 + 0.38*s2, l2);
   /* ROUND 34: THE LEAF MASS (both survey-5 judges: "flat noise-textured
      slabs"). Under the shoots a grown-out yew is clumps a stride across,
