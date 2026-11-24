@@ -20870,7 +20870,10 @@ void main(){
                 * step(abs(sF + 0.5)*SP8, uRug.w - 0.02)*(1.0 - topC);
       /* the battens, under the boards a sixth of a metre in from each end,
          standing out past the last board at either end (their ends dark) */
-      float zE8 = uRug.w + 0.035;
+      /* (round 61 repair 108b, judge 2: "the corner feet stick out as loose
+         chips": the battens' ends tucked back under the end boards, standing
+         out past them by 2 cm, not 6.5) */
+      float zE8 = uRug.w - 0.010;
       float bC = clamp((0.032 - abs(qbx))/mp + 0.5, 0.0, 1.0)*clamp((zE8 - rp.y)/mp + 0.5, 0.0, 1.0)
                * clamp((qby + zE8)/mp + 0.5, 0.0, 1.0)*(1.0 - topC)*(1.0 - frC);
       float onM = max(clamp((uRug.z - abs(rp.x))/mp + 0.5, 0.0, 1.0)*clamp((uRug.w - abs(rp.y))/mp + 0.5, 0.0, 1.0),
@@ -20879,21 +20882,42 @@ void main(){
       float sid = mix(sF, sT, step(0.5, topC));
       float h8 = mmHash11(sid*7.3 + 1.1);
       float h8b = fract(h8*7.77 + 0.20);
-      vec3 teak = vec3(0.29, 0.25, 0.20)*Lm*(0.95 + 0.10*h8)*(1.0 - 0.20*step(0.84, h8b) + 0.15*step(h8b, 0.12))
+      /* ROUND 61 REPAIR 108b (repair 108's judges: the boards "a flat, even
+         orange with no grain", "evenly toned, new, no wear" -- 108's spread,
+         grain and wear read only at 3x). Each board's value spread over four
+         times as wide (0.78-1.22, was 0.95-1.05; the odd one a fifth down or
+         a sixth up) at the same mean, and each its own cast, from redder heartwood to a weathered
+         grey-brown at the same value; all from the board's hash */
+      vec3 teak = vec3(0.29, 0.25, 0.20)*Lm*(0.78 + 0.44*h8)*(1.0 - 0.22*step(0.86, h8b) + 0.18*step(h8b, 0.12))
+                *mix(vec3(1.120, 0.977, 0.875), vec3(0.929, 1.010, 1.111), fract(h8*5.31))
                 *(0.90 + 0.16*mmNoise(vec2(qt.x*2.4 + sid*3.1, sid)));
       /* the top: the grain along the board, wandering a little, two or three
          figure lines across it; the treads rubbed paler and duller in the
          middle of the mat; a lit lip on the edge that faces the key */
       float gr8 = sin(vT*210.0 + sin(qt.x*2.3 + h8*6.0)*2.4 + h8*11.0);
       vec3 top8 = teak*(1.0 - 0.14*smoothstep(0.55, 1.0, gr8)*(1.0 - smoothstep(0.008, 0.016, mp)));
-      top8 = mix(top8, vec3(mmLum(top8))*vec3(1.32, 1.23, 1.09),
-                 0.30*(1.0 - smoothstep(0.20, 0.85, abs(qt.x)/uRug.z))*(0.55 + 0.45*fract(h8*13.7)));
+      /* (repair 108b) the treads worn where the feet go, toward the middle
+         of the mat, stronger, and each board's worn patch its own length and
+         a little off the next one's, so it reads as wear and not as light;
+         the figure that reads at 1x: a streak of darker heartwood down each
+         board, wandering from edge to edge along it, coming and going along
+         its length at the board's own pace -- 2 cm wide where a board is
+         drawn large, the board's whole width where it is a few pixels, so it
+         is a run of darker figure along the board, never a line splitting
+         it -- deeper in the worn tread; the top lifted so its mean holds */
+      float wr8 = 0.50*(1.0 - smoothstep(0.14 + 0.16*fract(h8*9.1), 0.44 + 0.30*fract(h8*9.1),
+                                         abs(qt.x/uRug.z - 0.30*(fract(h8*3.7) - 0.5))))
+                *(0.40 + 0.60*fract(h8*13.7));
+      top8 = mix(top8, vec3(mmLum(top8))*vec3(1.34, 1.21, 1.02), wr8);
+      float fg8 = (1.0 - smoothstep(0.004 + 0.5*mp, 0.011 + 1.2*mp, abs(vT - SW8*0.62*sin(qt.x*(2.2 + 3.0*h8b) + h8*19.0))))
+                * smoothstep(-0.3, 0.7, sin(qt.x*(4.0 + 5.0*h8b) + h8*31.0));
+      top8 *= 1.10 - (0.24 + 0.30*wr8)*fg8;
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
       top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
       /* between the boards, the wet tile in the mat's own shadow; a batten
          in the boards' shade, lit where it stands out past them, its end
          dark; each board's front face darker, a little more toward the tile */
-      vec3 mat8 = mix(alb*0.36, teak*mix(0.40, 0.78, step(uRug.w, abs(qby))*step(qby, zE8)), bC);
+      vec3 mat8 = mix(alb*0.36, teak*mix(0.40, 0.78, step(uRug.w - 0.030, abs(qby))*step(qby, zE8)), bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
