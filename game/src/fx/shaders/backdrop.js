@@ -17023,6 +17023,17 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens){
   }
   return vec3(cov, val, tip);
 }
+/* ROUND 61 REPAIR 114: THE WALK'S SET-OUT. Both survey-33 judges: "a flat
+   mauve-grey pavement of identical bricks with thin, even joints, like a
+   texture on a plane". The walk is laid in double courses 0.64 m deep, each
+   course line a little off square by its own hash (r114Ln); across a course
+   the stones' joints stand where their own hashes put them, each leaning a
+   little (r114Bd), so no two stones are one length. */
+float r114Ln(float r, float x){ return r*0.64 + (mmHash11(r*3.7 + 1.3) - 0.5)*0.08*x; }
+float r114Bd(float i, float r, float yl){
+  float h = mmHash11(i*7.31 + r*13.7 + 0.5);
+  return (i + 0.30*(2.0*h - 1.0))*0.56 + (fract(h*37.1) - 0.5)*0.10*yl;
+}
 #endif
 void main(){
   mmQuadInit();
@@ -17102,6 +17113,7 @@ void main(){
   float r47Drift = 0.0, r47DriftV = 1.0, r47DriftH = 0.5, r47DriftI = 0.0;   // (round 47 graft: the leaf drifts, banked -- TANZANITE's)
   float r47FootI = 0.0;   // (round 47 graft: the inked line where the hedge meets the lawn)
   float r107Tip = 0.0, r107Wd = 0.0, r107Ms = 0.0, r107Lz = 0.0, r107Res = 0.0;
+  float r114Val = 0.0, r114Hue = 0.0, r114Rim = 0.0, r114Moss = 0.0, r114Weed = 0.0, r114Tip = 0.0, r114Lic = 0.0;   // (round 61 repair 114: each flag sandstone or slate, the moon on its arris, the moss, weeds and lichen)
   float r107LfH = 0.5, r107LfU = 0.0;   // (round 61 repair 107 B: each fallen leaf's colour, and a curled one's underside)   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
 #endif
 #if MM_FLOORX >= 1
@@ -17703,9 +17715,165 @@ void main(){
              down the walk, so its joints run on toward the fountain closing
              up as they go, not dissolving to a slab half way) */
           float sRes = smoothstep(0.085, 0.030, mpp.x) * smoothstep(0.50, 0.18, mpp.y);
+          /* ROUND 61 REPAIR 114: AN OLD GARDEN WALK. Both survey-33 judges put
+             the maze in the house's bottom two for this walk: "a soft
+             grey-mauve slab", "identical bricks with thin, even joints, like
+             a texture on a plane", a 50-level band in mid-grey. ZIRCON's
+             flags were one 0.46 x 0.34 m rectangle in running bond, each
+             domed. Now they are laid as an old walk is: irregular flags of
+             their own size and proportion (r114Ln, r114Bd: a stone a whole
+             double course deep, or split in two, a wide half split again),
+             each its own value and its own stone, sandstone or slate; worn
+             into a smoother hollow toward its middle; chipped at a corner or
+             two; one in fourteen cracked across, its far half a step proud. The
+             joints between them crisp and DARK and of their own widths, moss
+             cushioned along them and a few weeds standing up out of them,
+             more toward the verges. Each flag's arris toward the key (upper
+             left: its far and left edges) catches the moon in a cool line;
+             the arris away from it a step darker. Arithmetic only. */
+          vec2 sw = vec2(w.x - uRunX, w.y);
+          float sh, sett, sPat;
+          {
+            float r0 = floor(sw.y/0.64 + 0.5);
+            float yA = r114Ln(r0, sw.x);
+            float upC = step(yA, sw.y);
+            float r = r0 - 1.0 + upC;
+            float yO = r114Ln(r0 + 2.0*upC - 1.0, sw.x);
+            float yb = min(yA, yO), yt = max(yA, yO);
+            float xr0 = sw.x + mmHash11(r*1.37 + 4.1)*0.56;
+            float yl = (sw.y - 0.5*(yb + yt))/0.64;
+            float i0 = floor(xr0/0.56 + 0.5);
+            float bA = r114Bd(i0, r, yl);
+            float lf0 = step(xr0, bA);
+            float bO = r114Bd(i0 + 1.0 - 2.0*lf0, r, yl);
+            float bL = min(bA, bO), bR = max(bA, bO);
+            float ci = i0 - lf0, Lx = bR - bL;
+            vec4 sHa = vec4(mmHash22(vec2(ci, r) + 2.3), mmHash22(vec2(ci, r) + 7.9));
+            /* a narrow stone always in two, a wide one by its hash */
+            float spl = max(step(Lx, 0.40), step(0.50, sHa.x));
+            float ys = yb + (0.38 + 0.24*sHa.y)*(yt - yb);
+            float upS = step(ys, sw.y);
+            float sB = mix(yb, ys, spl*upS), sT = mix(yt, ys, spl*(1.0 - upS));
+            float hv = fract(sHa.z*19.3 + upS*0.37);
+            float vs = spl*step(0.66, Lx)*step(0.45, hv);
+            float xm = bL + (0.36 + 0.28*fract(hv*7.7))*Lx;
+            float rtS = step(xm, xr0);
+            float sL = mix(bL, xm, vs*rtS), sR = mix(bR, xm, vs*(1.0 - rtS));
+            vec2 sid = vec2(ci + 0.31*upS*spl + 0.17*rtS*vs, r);
+            sh = mmHash21(sid + 2.3);
+            vec2 sh2 = mmHash22(sid + 5.1);
+            vec2 sh3 = mmHash22(sid + 8.7);
+            /* the joints: each edge its own half-width, wandering along it,
+               never under half a pixel a side (L, R, near B, far T) */
+            vec4 mpv = vec4(mpp.x, mpp.x, mpp.y, mpp.y);
+            vec4 jh = 0.006 + 0.013*fract(vec4(sh*13.1, sh*27.7, sh*41.3, sh*53.9))
+                    + 0.004*sin(vec4(sw.y, sw.y, sw.x, sw.x)*vec4(11.0, 13.0, 9.0, 12.0) + sh*30.0);
+            vec4 d4 = vec4(xr0 - sL, sR - xr0, sw.y - sB, sT - sw.y) - max(jh, 0.5*mpv);
+            vec4 e4 = d4/mpv;                                   // in pixels, each edge in its own axis
+            float mpA = 0.5*(mpp.x + mpp.y);
+            /* chipped corners: about two in five, a finger to two across */
+            vec4 chip = max(fract(vec4(sh3.y*11.3, sh3.y*23.9, sh3.y*37.1, sh3.y*51.7)) - 0.58, 0.0)*0.13/mpA*1.4142;
+            float eC = min(min(e4.x + e4.z - chip.x, e4.y + e4.z - chip.y), min(e4.x + e4.w - chip.z, e4.y + e4.w - chip.w))*0.7071;
+            float eK = (uRunner - abs(sw.x) - 0.010)/mpp.x;     // the flags stop at a joint along the kerb
+            float e = min(min(min(e4.x, e4.y), min(e4.z, e4.w)), min(eC, eK));
+            sett = clamp(e + 0.5, 0.0, 1.0);
+            float dRes = smoothstep(0.016, 0.006, mpp.x)*smoothstep(0.090, 0.035, mpp.y);   // the drawing on a flag, while a flag is many pixels
+            /* the arrises: toward the key (far T, left L) the moon's cold line,
+               a crisp centimetre; away from it (near B, right R) a step dark */
+            float rwX = max(0.020/mpp.x, 1.6), rwY = max(0.020/mpp.y, 1.6);
+            vec4 bnd = clamp(vec4(rwX, rwX, rwY, rwY) - e4 + 0.5, 0.0, 1.0)*sett;
+            float rimL = max(bnd.w*step(e4.w, e4.y), 0.65*bnd.x*step(e4.x, e4.z));
+            float rimD = max(bnd.z*step(e4.z, e4.x), 0.65*bnd.y*step(e4.y, e4.w));
+            /* the hollow worn toward its middle: its near-right slope faces the
+               key, its far-left slope away -- a dish, not a dome */
+            vec2 qc = vec2((xr0 - 0.5*(sL + sR))/max(sR - sL, 0.05), (sw.y - 0.5*(sB + sT))/max(sT - sB, 0.05))*2.0;
+            float q2 = min(dot(qc, qc)*0.5, 1.0);
+            float wear = (0.35 + 0.65*sh2.y)*(1.0 - q2);
+            float tilt = (0.015 + 0.055*step(0.86, sh3.x))*dot(qc, vec2(cos(sh2.x*6.2832), sin(sh2.x*6.2832)));
+            sPat = 0.28 + 0.40*sh + 0.23 + 0.10*wear*(0.6*qc.x - 0.8*qc.y) + 0.06*wear + tilt;
+            /* lichen: a few pale crusts toward a flag's weathered margin, none
+               in its worn hollow */
+            {
+              vec2 lq = sw/0.085;
+              vec2 lqi = floor(lq);
+              vec2 lqh = mmHash22(lqi + 3.3);
+              float lrad = (0.22 + 0.16*lqh.y)*0.085;
+              float ld = length(fract(lq) - 0.5 - (lqh - 0.5)*0.35)*0.085 + 0.006*sin(atan(fract(lq.y) - 0.5, fract(lq.x) - 0.5)*5.0 + lqh.x*20.0);
+              r114Lic = clamp((lrad - ld)/mp + 0.5, 0.0, 1.0)*step(0.86 - 0.30*q2, lqh.x)*sett*smoothstep(0.009, 0.004, mpp.x)*dRes;
+              sPat += 0.10*r114Lic;
+            }
+            sPat += 0.40*rimL*dRes - 0.30*rimD*dRes;
+            /* the crack: one flag in nine, across it on a jagged line, its far
+               half a step proud and its lip toward the key lit */
+            {
+              float crk = step(0.93, fract(sh3.x*7.3));
+              float ca = sh2.x*3.1416;
+              vec2 cdir = vec2(cos(ca), sin(ca));
+              vec2 cp = vec2(xr0 - 0.5*(sL + sR), sw.y - 0.5*(sB + sT)) - (sh3 - 0.5)*0.12;
+              float ct = dot(cp, cdir);
+              float cn = cdir.x*cp.y - cdir.y*cp.x;
+              float cd = cn + 0.007*(abs(fract(ct*7.0 + sh*3.0) - 0.5)*4.0 - 1.0) + 0.010*sin(ct*2.3 + sh*9.0);
+              float cpx = cd/mpA;
+              float cw = max(0.0025/mpA, 0.55);
+              float cOn = clamp(cw - abs(cpx) + 0.5, 0.0, 1.0)*crk*dRes;
+              float cLip = clamp(cw + 1.3 - abs(cpx) + 0.5, 0.0, 1.0)*(1.0 - cOn)*crk*dRes
+                         * step(0.0, -sign(cd)*dot(vec2(-cdir.y, cdir.x), vec2(-0.6, 0.8)));
+              sPat += 0.05*crk*step(0.0, cd);
+              sPat = mix(sPat, 0.04, cOn);
+              sPat += 0.20*cLip;
+              rimL = max(rimL*dRes, cLip);
+              sett *= 1.0 - 0.85*cOn;
+            }
+            sPat = mix(0.02, sPat, sett);
+            /* moss cushioned along the joints, lapping over a flag's edge in
+               lumps; thicker toward the verges */
+            float verge = smoothstep(0.35, 0.95, abs(sw.x)/uRunner);
+            float dmin = min(min(min(d4.x, d4.y), min(d4.z, d4.w)), eK*mpp.x);
+            float mW = 0.022*clamp(sin((sw.x + sw.y)*14.0 + sh*40.0)*1.7 - 0.25, 0.0, 1.0)*(0.30 + 0.70*verge);
+            float moss = clamp((mW - dmin)/mpA + 0.5, 0.0, 1.0)*step(0.0, dmin + 0.012)*dRes*smoothstep(0.004, 0.010, mW);
+            sPat = mix(sPat, 0.26 + 0.20*clamp(1.0 - dmin/max(mW, 1e-3), 0.0, 1.0), moss);
+            /* weeds standing up out of the joint along a flag's near edge, a
+               few, more toward the verges: drawn upright in the picture, the
+               height on a blade this pixel sees from how far past the joint
+               its ground point lies */
+            float wd = 0.0, wt = 0.0;
+            {
+              float hasW = step(fract(sh*71.3 + sh3.y*3.1), 0.08 + 0.34*verge);
+              float kvW = max(uCamera.y - vWorld.y, 0.6)/max(length(vWorld.xz - uCamera.xz), 0.5);
+              float hgt = (sw.y - sB)*kvW;
+              float Hw = 0.06 + 0.08*fract(sh*13.9 + 0.3);
+              float xw = sL + (0.15 + 0.70*fract(sh*91.7))*(sR - sL);
+              float wRes = smoothstep(3.0, 6.0, Hw/(kvW*mpp.y));
+              if (hasW*wRes > 0.001 && hgt > -0.002 && hgt < Hw) {
+                for (int k = 0; k < 3; k++) {
+                  float fk = float(k) - 1.0;
+                  float hk = fract(sh*(17.0 + float(k)*5.3));
+                  float Hk = Hw*(0.60 + 0.40*hk)*(1.0 - 0.20*abs(fk));
+                  float tk = clamp(hgt/Hk, 0.0, 1.0);
+                  float xc = xw + fk*0.010 + (fk*0.45 + (hk - 0.5)*0.40)*hgt*(0.6 + 0.8*tk);
+                  float hwB = 0.0060*(1.0 - 0.80*tk) + 0.45*mpp.x;
+                  float on = clamp((hwB - abs(xr0 - xc))/mpp.x + 0.5, 0.0, 1.0)*step(hgt, Hk);
+                  wt = mix(wt, tk, on*(1.0 - wd));
+                  wd = max(wd, on);
+                }
+                wd *= hasW*wRes;
+              }
+            }
+            sPat = mix(sPat, 0.22 + 0.55*wt, wd);
+            r114Weed = wd*walk;
+            r114Tip = wd*smoothstep(0.55, 0.95, wt);
+            r114Moss = moss*(1.0 - wd)*walk;
+            r114Rim = rimL*(1.0 - moss)*(1.0 - wd)*walk;
+            r114Lic *= (1.0 - moss)*(1.0 - wd)*walk;
+            r114Hue = (fract(sh*5.9 + sh3.x) - 0.5)*2.0;
+            r114Val = (sh - 0.5)*walk*(1.0 - moss)*(1.0 - wd);
+            sett = max(sett, max(moss, wd));
+          }
+          pat = mix(pat, mix(pat, sPat, sRes), walk);
+          cellv = mix(cellv, mix(cellv, 0.30 + 0.45*sh, sRes*sett), walk);
+          r25Walk = walk*mix(1.0, sett, sRes);
 #else
           float sRes = smoothstep(0.060, 0.022, mpp.x) * smoothstep(0.40, 0.14, mpp.y);
-#endif
           vec2 sw = vec2(w.x - uRunX, w.y);
           /* (laid by hand: each course a little off the line, from its own
              hash -- two noise taps a pixel here cost the churchyard fight's
@@ -17722,19 +17890,11 @@ void main(){
           float jAA = mpp.x*1.2;
           float sett = 1.0 - smoothstep(-jAA, jAA, sd);
           float dome = clamp(-sd/0.08, 0.0, 1.0);
-#if MM_PAT == 13
-          /* (round 41 graft, all three judges on AMETHYST's walk: "a smooth
-             tarmac strip with no flags". ZIRCON's: the maze's flags each their
-             own DARK stone, worn and domed, the joints between them open and
-             the darkest thing on the ground, so the walk reads as laid stone
-             at every depth it is drawn) */
-          float sPat = (0.26 + 0.42*sh + 0.26*dome + 0.08*sg.y) * sett + 0.02*(1.0 - sett);
-#else
           float sPat = (0.40 + 0.30*sh + 0.22*dome + 0.10*sg.y) * sett + 0.04*(1.0 - sett);
-#endif
           pat = mix(pat, mix(pat, sPat, sRes), walk);
           cellv = mix(cellv, mix(cellv, 0.30 + 0.45*sh, sRes*sett), walk);
           r25Walk = walk*mix(1.0, sett, sRes);
+#endif
           float ed = abs(pxd - uRunner - 0.06);
           float edge = 1.0 - smoothstep(0.06 - aaW*0.5, 0.06 + aaW*0.5, ed);
           float ejt = 1.0 - smoothstep(0.008, 0.008 + mpp.y*1.1, abs(fract(w.y/0.75) - 0.5)*0.75);
@@ -17769,6 +17929,7 @@ void main(){
             float onG = walk*(1.0 - edge);
             r41Gravel = onG;
             r41Joint = walk*(1.0 - sett)*sRes*(1.0 - edge);
+            r114Rim *= 1.0 - edge; r114Moss *= 1.0 - edge; r114Weed *= 1.0 - edge; r114Lic *= 1.0 - edge;
             float kI = floor(w.y/0.75 + 0.5*step(uRunX, w.x));
             float kv = mmHash11(kI*4.3 + step(uRunX, w.x)*7.1);
             pat = mix(pat, 0.56 + 0.10*eTop + 0.14*kv - ejt*0.40, edge);
@@ -19069,6 +19230,14 @@ void main(){
   alb = mix(alb, vec3(mmLum(alb))*vec3(1.04, 0.95, 0.82)*0.80, r41Gravel*0.85);
   alb *= 1.0 - 0.62*r41Joint;
   alb = mix(alb, alb*vec3(0.80, 1.06, 0.70), r41Joint*0.6);
+  /* (round 61 repair 114: each flag its own stone, a warm sandstone or a cool
+     slate; the moon's cold line on its lit arris; moss and weeds green in the
+     joints, the weeds' tips cold; lichen a pale grey-green crust) */
+  alb *= mix(vec3(1.0), r114Hue > 0.0 ? vec3(1.09, 0.98, 0.84) : vec3(0.89, 0.97, 1.10), abs(r114Hue)*r41Gravel*0.85);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.84, 0.97, 1.20), r114Rim*0.75);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.62, 1.14, 0.50)*0.95, r114Moss*0.85);
+  alb = mix(alb, vec3(mmLum(alb))*mix(vec3(0.52, 1.22, 0.42), vec3(0.82, 1.06, 1.06), r114Tip), r114Weed*0.90);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.98, 1.05, 0.92), r114Lic*0.70);
   /* (round 61 repair 107 B: each leaf its own colour of the withered
      palette -- russet, dun, old gold, a dark brown -- and a curled one's
      underside paler; the old russet's strength, 0.80, kept) */
@@ -20739,6 +20908,7 @@ void main(){
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #if MM_PAT == 13
+  wetK *= 1.0 - 0.90*r41Joint;   // (round 61 repair 114: nor does the open joint between two flags -- the moon's sheen lay over the joints and they went milky)
   wetK *= 1.0 - r41Leaf*0.90*(1.0 - r47Drift);   // (round 61 repair 107 B: nor does a dry fallen leaf lying loose on the maze's lawn -- the moon's sheen took its colour to a pale grey chip; the banked drifts keep theirs)
 #endif
   /* ...and WATER mirrors a lamp far harder than a wet tile, the image broken
@@ -21324,6 +21494,25 @@ void main(){
 #endif
   col *= 1.0 - drawn.x * uInk * 0.40;
   col += col * drawn.y * uLip * 0.40;
+#if MM_PAT == 13
+  /* (round 61 repair 114: the walk's joints are open gaps between the flags,
+     the darkest line on the ground -- the moon's pools do not reach down
+     into them) */
+  /* ...and the walk's own drawing laid again on the LIT colour, as the
+     court's joints are (round 44): the moon pool over the walk lights it
+     nearly regardless of its albedo, so drawn there alone a flag's arris, its
+     stone and the green in its joints came out a few levels at most. The
+     joint near-black; the lit arris a cold line; each flag warm or cool; the
+     moss and the weeds green, the weeds' tips catching the moon */
+  {
+    col *= (1.0 - 0.70*r41Joint*(1.0 - smoothstep(0.03, 0.12, mpp.y)))*(1.0 + 0.45*r114Rim)*(1.0 + (0.36*r114Val + 0.13)*r41Gravel*(1.0 - r41Joint));
+    col *= mix(vec3(1.0), r114Hue > 0.0 ? vec3(1.12, 0.97, 0.78) : vec3(0.86, 0.98, 1.20), abs(r114Hue)*r41Gravel);
+    float lc114 = mmLum(col);
+    col = mix(col, vec3(lc114)*vec3(0.80, 0.96, 1.24), r114Rim*0.55);
+    col = mix(col, vec3(lc114)*vec3(0.55, 1.18, 0.45)*0.90, r114Moss*0.75);
+    col = mix(col, vec3(lc114)*mix(vec3(0.50, 1.25, 0.40)*0.85, vec3(0.86, 1.05, 1.12)*1.6, r114Tip), r114Weed*0.85);
+  }
+#endif
 
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   col += alb * vec3(1.00, 0.60, 0.28) * gGrvGlow * 2.0;   // (round 43: the graves' candles on the flags -- graft: 2.8 -> 2.0, the kerbs lit stone, not lightboxes)
