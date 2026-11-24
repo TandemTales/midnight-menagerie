@@ -18917,7 +18917,12 @@ void main(){
   float water = 0.0, coping = 0.0, bathW = 0.0;
   /* (round 23 graft: the swimming bath's lit kerb edge, variant 2 only) */
   float kerbLit = 0.0;
-#if MM_FLOORX >= 1
+  /* (round 61 repair 114, the link budget: no maze room lays a pool -- the
+     hedge kinds set none, so uWater.w is 0 there and the water, its coping,
+     its lily pads and everything 'water' switches on below never ran in the
+     maze's floor program (MM_PAT 13); left out of it, water stays 0 and the
+     compiler drops those terms) */
+#if MM_FLOORX >= 1 && MM_PAT != 13
   if (uWater.w > 0.5 && uIsCeiling < 0.5) {
     float bath = 1.0 - step(1.5, uWater.w);
     bathW = bath;
