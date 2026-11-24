@@ -16401,6 +16401,9 @@ uniform float uBack92;
 /* (round 61 repair 95: how much of the hall's warm lamps the floor left of the
    eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
 uniform float uSide95;
+/* (round 61 repair 111: how far the steam room's near-left floor takes the
+   near tiles' own second lamp -- pal.left111; see THE NEAR FLOOR'S OWN LAMP) */
+uniform float uLeft111;
 #endif
 #if MM_PAT == 1 && MM_R25W == 0
 /* (round 61 repair 98: the room's own warm lamps the eye can SEE -- the two
@@ -20954,6 +20957,7 @@ void main(){
   float kB95 = 0.0;      // (round 61 repair 95: how much of the hall's lamps the left floor takes -- THE BATH HALL'S LEFT FLOOR)
   float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
   float gj98 = 0.0, gv98 = 0.5;   // (round 61 repair 98: the joints, and each tile's own hash -- THE NEAR TILES WET)
+  float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -21097,7 +21101,11 @@ void main(){
       /* (round 61 repair 108b, judge 2: "the corner feet stick out as loose
          chips": the battens' ends tucked back under the end boards, standing
          out past them by 2 cm, not 6.5) */
-      float zE8 = uRug.w - 0.010;
+      /* (round 61 repair 111, repair 108b's two judges, both: with its feet
+         gone the mat "lies flat on the tiles", "pasted on" -- the feet were
+         its one strength. The battens stand out past the end boards again,
+         5 cm, drawn below: each a foot of teak under its end board) */
+      float zE8 = uRug.w + 0.020;
       float bC = clamp((0.032 - abs(qbx))/mp + 0.5, 0.0, 1.0)*clamp((zE8 - rp.y)/mp + 0.5, 0.0, 1.0)
                * clamp((qby + zE8)/mp + 0.5, 0.0, 1.0)*(1.0 - topC)*(1.0 - frC);
       float onM = max(clamp((uRug.z - abs(rp.x))/mp + 0.5, 0.0, 1.0)*clamp((uRug.w - abs(rp.y))/mp + 0.5, 0.0, 1.0),
@@ -21141,7 +21149,16 @@ void main(){
       /* between the boards, the wet tile in the mat's own shadow; a batten
          in the boards' shade, lit where it stands out past them, its end
          dark; each board's front face darker, a little more toward the tile */
-      vec3 mat8 = mix(alb*0.36, teak*mix(0.40, 0.78, step(uRug.w - 0.030, abs(qby))*step(qby, zE8)), bC);
+      /* (round 61 repair 111: each foot a block of the batten's teak sitting
+         under its end board -- its top lit, its side toward the key a step
+         more; its end, facing you, a mid tone with a lit arris along its top
+         edge, so at a low eye it reads as the batten's end under the board
+         and not as a dark gap with a loose chip below it) */
+      float ks8 = clamp(0.5 + 0.5*qbx*sign(rp.x)*sign(k8.x)/0.032, 0.0, 1.0);
+      float eF8 = step(zE8, qby);
+      float bv8 = mix(0.40, mix(0.62 + 0.30*ks8, 0.50 + 0.22*ks8 + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby - zE8)), eF8),
+                      max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8));
+      vec3 mat8 = mix(alb*0.36, teak*bv8, bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
@@ -21200,6 +21217,11 @@ void main(){
       hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
       drn = mix(drn, hol8, clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
       alb = mix(alb, drn, disc);
+      /* (round 61 repair 111: where the hole is open -- not a bar, not its
+         wall -- and where the rim is, for after the light: dh111, dr111) */
+      dh111 = disc*clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0))
+            *(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+      dr111 = disc*(1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
       tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
@@ -22186,6 +22208,28 @@ void main(){
       float r22 = dot(q2, q2);
       float pool2 = exp(-r22*1.6)*0.80 + exp(-sqrt(r22)*1.3)*0.38;
       col += alb * uNearPool2C * pool2 * (0.62 + 0.38*smear);
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+      /* ROUND 61 REPAIR 111 (repair 103's two judges, both: in the steam
+         room the floor under and in front of the near-left copper bath
+         "falls to near-black", "empty and dark"). Nothing lit it: the stove's
+         streak runs down the middle and this lamp's spill, which lights the
+         near tiles in front of it, has let go there. The corner takes that
+         same light, half way to grey so it does not turn the glaze cyan,
+         topped up toward uLeft111 (what pool2 already gives there is taken
+         off) and set so the corner stays under the lit tiles beside it --
+         on the floor's albedo, so every tile face, its glaze highlight and
+         its grout run on through it, broken by the smear field as the lamp's
+         own spill is; the bath's own throw still lies over it. Left of the
+         eye (from 0.9 m, whole by 1.8 m), from three metres out, past the
+         near tiles, to behind the bath (gone by 5.4 m); on the glazed tiles
+         only (tk95), so the drain keeps its brass and the duckboard its
+         teak. Arithmetic only; uLeft111 per room kind (pal.left111), 0
+         elsewhere. */
+      if (uLeft111 > 0.0) {
+        float k111 = clamp(-(acrossE + 0.9)/0.9, 0.0, 1.0)*clamp((alongE - 3.0)/0.5, 0.0, 1.0)*clamp((5.4 - alongE)/0.8, 0.0, 1.0);
+        col += alb * mix(vec3(mmLum(uNearPool2C)), uNearPool2C, 0.45) * (max(uLeft111 - pool2, 0.0)*k111*tk95) * (0.62 + 0.38*smear);
+      }
+#endif
     }
   }
   /* ---- ROUND 61 REPAIR 6: THE LAMP BEHIND YOU ----------------------------
@@ -22335,6 +22379,22 @@ void main(){
       }
       col += s98*nr98*0.140;
     }
+  }
+  /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
+     Repair 108b's two judges, both: the hole under the grate "not dark
+     enough" (the bath hall's under its lamp, the pool's at its low eye) --
+     the lamps and the wet sheen laid light into it as onto the tiles. A
+     hole takes no lamp: where it is open, between the bars and inside the
+     wall, near-black. And its rim, under the lamp, "pale cream": the warm
+     lamp and the bloom round it wash the lit brass toward white, so where
+     the rim is lit its colour is carried further from its own grey (up to
+     1.45 times, from a dim light's rim, untouched, to a lamp's) at the
+     value the light gave it -- brass, no darker. Not a shadow or a pool
+     round it: the drain's own two parts only. */
+  if (dh111 + dr111 > 0.0) {
+    col = mix(col, vec3(0.005, 0.0055, 0.006), 0.92*dh111);
+    float L111 = mmLum(col);
+    col = mix(col, max(mix(vec3(L111), col, 1.0 + 0.45*smoothstep(0.15, 0.45, L111)), vec3(0.0)), dr111);
   }
 #endif
   if (uNearDark > 0.0) {
@@ -30646,6 +30706,11 @@ float ydPail(vec2 b){
    ago with the same m and seed, as the bales' does -- gYdD) */
 float gYdWD = 1e3, gYdWPt = 0.0;
 #endif
+#if MM_SH32
+/* (round 61 repair 111: the stool's folded towels, which of them and how far
+   up its own front -- ydWashSD for ydWashPaint) */
+float gTw111I = 0.0, gTw111V = 0.0;
+#endif
 float ydWashSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   vec2 b = p - vec2(-0.42, 0.0);
@@ -30656,7 +30721,20 @@ float ydWashSD(vec2 m, float seed, out float part){
   float seat = min(wgEll(s - vec2(0.0, 0.44), vec2(0.24, 0.055)), mmBox(s - vec2(0.0, 0.41), vec2(0.24, 0.030), 0.010));
   vec2 sa = vec2(abs(s.x), s.y);
   float legs = min(wgSeg(sa, vec2(0.13, 0.40), vec2(0.21, 0.01), 0.020), wgSeg(s, vec2(0.0, 0.40), vec2(0.02, 0.06), 0.018));
+#if MM_SH32
+  /* (round 61 repair 111, survey 33's two judges: the stool's towels a
+     "chair back", "a flat card with stripes" -- one box ruled across. In the
+     bath hall's program three folded towels, each its own thickness and
+     width, set a little off the one under it) */
+  /* (which towel, by the height: one box, not three -- the link budget) */
+  gTw111I = step(0.539, s.y) + step(0.5964, s.y);
+  float hhT = 0.026 + 0.010*fract(gTw111I*0.618 + 0.55);
+  vec2 qT = s - vec2(0.008*sin(gTw111I*4.1 + 1.0), (gTw111I < 0.5 ? 0.475 : (gTw111I < 1.5 ? 0.540 : 0.5974)) + hhT);
+  gTw111V = clamp(0.5 + qT.y/(2.0*hhT), 0.0, 1.0);
+  float tw = mmBox(qT, vec2(0.205 + 0.014*sin(gTw111I*2.9 + 0.4), hhT), 0.010);
+#else
   float tw = mmBox(s - vec2(0.0, 0.565), vec2(0.21, 0.090), 0.030);
+#endif
   /* one towel hung over the seat's edge, falling */
   float hang = mmBox(s - vec2(0.19 + 0.010*sin(s.y*30.0), 0.32), vec2(0.06, 0.13), 0.015);
   float d = min(min(min(pail, hdl), brush), min(min(seat, legs), min(tw, hang)));
@@ -31017,11 +31095,21 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   vec3 c = vec3(0.3)*E;
   vec2 b = p - vec2(-0.42, 0.0);
   vec2 s = p - vec2(0.28, 0.0);
+#if MM_SH32
+  /* (round 61 repair 111, the link budget: in the bath hall's program the
+     pail's spangle and the stool's grain from ONE noise tap, each at its own
+     scale -- the same values as their two taps gave) */
+  float nz111 = mmNoise(part > 2.5 ? vec2(s.x*4.0, s.y*50.0) + seed : b*60.0);
+#endif
   if (part < 0.5 || (part > 0.5 && part < 1.5)) {
     /* galvanised: a cool grey drum, its spangle, its hoops, the rim lit */
     float rnd = wgRound(clamp(b.x/0.16, -1.0, 1.0));
     c = vec3(0.56, 0.58, 0.60)*E*1.45*(0.45 + 0.70*rnd)*(1.0 + 0.30*kk*clamp(b.x/0.16, -1.0, 1.0));
+#if MM_SH32
+    c *= 0.90 + 0.18*nz111;
+#else
     c *= 0.90 + 0.18*mmNoise(b*60.0);
+#endif
     c *= 1.0 - 0.30*(1.0 - smoothstep(0.0, px + 0.004, abs(abs(b.y - 0.15) - 0.10)));
     float rim = wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.040));
     c = mix(c, vec3(0.07, 0.10, 0.12)*E, step(wgEll(b - vec2(0.0, 0.302), vec2(0.140, 0.028)), 0.0));
@@ -31056,7 +31144,11 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   }
   if (part > 1.5 && part < 2.5) c = vec3(0.50, 0.32, 0.16)*E*1.35*(0.8 + 0.3*step(b.y, 0.36));
   if (part > 2.5 && part < 3.5) {
+#if MM_SH32
+    float gr = nz111;
+#else
     float gr = mmNoise(vec2(s.x*4.0, s.y*50.0) + seed);
+#endif
     c = vec3(0.42, 0.29, 0.17)*E*1.30*(0.72 + 0.30*gr)*(0.80 + 0.30*smoothstep(-0.24, 0.24, kk*s.x));
     c *= 1.0 + 0.35*smoothstep(0.44, 0.47, s.y)*step(s.y, 0.50);
 #if MM_SH32
@@ -31083,6 +31175,29 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   }
   if (part > 3.5) {
     /* folded towels, white cotton gone to cream, a red and a blue stripe */
+#if MM_SH32
+    /* (round 61 repair 111: each folded towel as the bench's are -- its own
+       value, a soft roll lit along its top turning away at the crown, a
+       crisp crease part way down where it doubles with a lit lip over it,
+       the layer under it a step darker and turning under at its foot, its
+       ends in their own shade; its stripes its own, at its own place, over
+       the roll and stepping across the crease -- the middle one plain -- so
+       no stripe runs up the stack as a slat) */
+    float fiT = gTw111I, fvT = gTw111V;
+    float hvT = mmHash11(fiT*3.7 + seed);
+    float fcT = 0.34 + 0.26*fract(hvT*5.9);
+    float crT = (fvT - fcT)*2.0*(0.026 + 0.010*fract(fiT*0.618 + 0.55));
+    vec3 cot = vec3(0.84, 0.80, 0.72)*E*1.45*(0.83 + 0.29*hvT);
+    float uT = s.x + 0.014*step(fvT, fcT) + 0.006*sin(fvT*3.1416) + 0.12 - 0.06*hvT - 0.06*(fiT - 1.0);
+    float st = (1.0 - smoothstep(0.009, 0.009 + px, abs(abs(uT - 0.11) - 0.11)))*step(0.5, abs(fiT - 1.0))*step(0.47, s.y);
+    cot = mix(cot, (hvT < 0.5 ? vec3(0.62, 0.14, 0.12) : vec3(0.18, 0.28, 0.58))*E*1.4, st*0.85);
+    float shT = fvT < fcT ? 0.68 + 0.24*smoothstep(0.0, fcT, fvT)
+                          : 0.70 + 0.56*smoothstep(fcT, 0.84, fvT) - 0.20*smoothstep(0.90, 1.0, fvT);
+    shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, crT - 0.004))*step(0.0, crT);
+    shT *= (0.82 + 0.26*smoothstep(-0.20, 0.20, kk*s.x))*(0.80 + 0.20*smoothstep(0.0, 0.020, -d));
+    c = cot*mix(1.0, shT, step(0.47, s.y));
+    ink = max(ink, mmInkP(crT, px, 0.9)*0.70*step(0.475, s.y));
+#else
     float fold = floor((s.y - 0.475)/0.040);
     vec3 cot = vec3(0.84, 0.80, 0.72)*E*1.45*(0.80 + 0.18*mmHash11(fold*3.1 + seed));
     float st = 1.0 - smoothstep(0.010, 0.010 + px, abs(abs(s.x + 0.02) - 0.12));
@@ -31090,6 +31205,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     cot *= 0.80 + 0.25*smoothstep(-0.20, 0.20, kk*s.x);
     c = cot;
     ink = max(ink, mmInkP(abs(fract((s.y - 0.475)/0.045) - 0.5)*0.045 - 0.0225, px, 1.0)*0.55*step(0.475, s.y));
+#endif
     /* the hung towel: its folds falling, a stripe across its hem */
     if (s.y < 0.47) {
       cot *= 0.75 + 0.30*sin((s.x - 0.19)*90.0 + s.y*8.0)*0.5 + 0.15;
@@ -31275,11 +31391,19 @@ float wgBtRack(vec2 q, float seed){
 float wgThTowel(vec2 m, float x0, float x1, float yTop, float yHem, float seed){
   float u = clamp((m.x - x0)/(x1 - x0), 0.0, 1.0);
   float hem = yHem + 0.022*sin(u*8.0 + seed*3.0) - 0.045*(1.0 - 4.0*u*(1.0 - u));
-  return max(abs(m.x - (x0 + x1)*0.5) - (x1 - x0)*0.5, max(hem - m.y, m.y - (yTop + 0.030)));
+  /* (round 61 repair 111, survey 33's two judges: the hung towels "paper-
+     flat rectangles", "flat cards". Cloth over a bar: its top a roll over
+     the rail, the corners rounding down over it) */
+  float c = (2.0*u - 1.0)*(2.0*u - 1.0);
+  return max(abs(m.x - (x0 + x1)*0.5) - (x1 - x0)*0.5,
+             max(hem - m.y, m.y - (yTop + 0.032 - 0.030*c*c)));
 }
-float wgThSD(vec2 m, float seed){
+/* (round 61 repair 111, the link budget: the horse's paint has its three
+   towels' distances in hand already, so it passes them in -- wgThSDt -- and
+   the towels are not worked out twice) */
+float wgThSDt(vec2 m, float seed, float t1, float t2, float t3){
   /* the horse */
-  float d = 1e3;
+  float d = min(t1, min(t2, t3));
   for (int i = 0; i < 2; i++){
     float sx = i == 0 ? -0.82 : -0.04;
     d = min(d, mmBox(m - vec2(sx, 0.56), vec2(0.022, 0.54), 0.006));
@@ -31290,9 +31414,6 @@ float wgThSD(vec2 m, float seed){
     float ry = i == 0 ? 0.32 : (i == 1 ? 0.70 : 1.04);
     d = min(d, mmBox(m - vec2(-0.43, ry), vec2(0.40, 0.016), 0.006));
   }
-  d = min(d, wgThTowel(m, -0.78, -0.30, 1.04, 0.58, seed));
-  d = min(d, wgThTowel(m, -0.44, -0.08, 0.70, 0.27, seed + 1.3));
-  d = min(d, wgThTowel(m, -0.80, -0.56, 0.32, 0.08, seed + 2.1));
   /* the pail */
   float pt = clamp(m.y/0.30, 0.0, 1.0);
   float pail = max(abs(m.x - 0.18) - mix(0.125, 0.150, pt), max(-m.y, m.y - 0.30));
@@ -31316,31 +31437,37 @@ float wgThSD(vec2 m, float seed){
   d = min(d, mmBox(m - vec2(0.53, 0.468), vec2(0.050, 0.020), 0.008));      // the soap
   return d;
 }
+float wgThSD(vec2 m, float seed){
+  return wgThSDt(m, seed, wgThTowel(m, -0.78, -0.30, 1.04, 0.58, seed),
+                 wgThTowel(m, -0.44, -0.08, 0.70, 0.27, seed + 1.3), wgThTowel(m, -0.80, -0.56, 0.32, 0.08, seed + 2.1));
+}
 /* ROUND 39 GRAFT (PERIDOT's, as CHALCEDONY's bench was asked for -- J3:
    "the bench with stacked towels and a pail as a near prop in all three
    rooms"): THE TOWEL BENCH, a bath dealt with seed 20-40 (the towel horse is
    over 40). A slatted teak bench by the baths, a stack of folded towels on
    it and one hung over its end, and a brass pail under it. Placed by hand,
    never dealt; drawn in true metres (the near item gives hM and wM). */
-float wgTwStack(vec2 m, out float id){
-  id = 0.0;
-  float d = 1e3;
-  for (int i = 0; i < 4; i++){
-    float fi = float(i);
-    float y0 = 0.53 + fi*0.088;
-    float w = 0.27 - fi*0.010;
-    float t = mmBox(m - vec2(-0.24 + 0.018*sin(fi*2.1), y0 + 0.042), vec2(w, 0.040), 0.034);
-    if (t < d) { d = t; id = fi; }
-  }
-  return d;
+/* (round 61 repair 111, survey 33's two judges: the stack "four rounded
+   bars", "four rounded capsules" -- each towel was a box rounded to a
+   capsule, all four one thickness. Now each its own thickness (6.6 to 10.2
+   cm folded), its corners only eased, each a little off the one under it
+   and its own width; and fv, how far up its own front it is, for the
+   paint's roll and crease) */
+float wgTwStack(vec2 m, out float id, out float fv){
+  /* (which towel, by the height: one box, not four -- the link budget) */
+  id = step(0.6078, m.y) + step(0.7088, m.y) + step(0.7961, m.y);
+  float hh = 0.033 + 0.018*fract(id*0.618 + 0.30);
+  vec2 q = m - vec2(-0.24 + 0.018*sin(id*2.1), (id < 0.5 ? 0.53 : (id < 1.5 ? 0.6088 : (id < 2.5 ? 0.7098 : 0.7971))) + hh);
+  fv = clamp(0.5 + q.y/(2.0*hh), 0.0, 1.0);
+  return mmBox(q, vec2(0.27 - id*0.010 + 0.012*sin(id*3.7), hh), 0.012);
 }
 float wgTwSD(vec2 m, float seed){
   float seat = mmBox(m - vec2(0.0, 0.495), vec2(0.66, 0.035), 0.008);
   seat = min(seat, max(abs(m.x) - (0.66 - 0.6*(m.y - 0.53)), max(0.52 - m.y, m.y - 0.56)));
   float legs = mmBox(vec2(abs(m.x) - 0.55, m.y - 0.23), vec2(0.045, 0.23), 0.006);
   float rail = mmBox(m - vec2(0.0, 0.13), vec2(0.55, 0.022), 0.004);
-  float id;
-  float stack = wgTwStack(m, id);
+  float id, fv;
+  float stack = wgTwStack(m, id, fv);
   /* the towel hung over the end: over the seat's edge and down, its hem
      wavering */
   float hang = max(abs(m.x - 0.58) - 0.11, max(m.y - 0.55, 0.10 + 0.025*sin(m.x*55.0) - m.y));
@@ -32643,12 +32770,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
 #endif
 
 #if MM_SH32
+  /* (round 61 repair 111, the link budget: the towel bench's teak and the
+     towel horse's take their grain from ONE noise tap, at each one's own
+     scale -- the same values as their two taps gave) */
+  float gr111 = 0.0;
+  if (shape < 39.5 && seed > 19.5 && seed < 80.0)
+    gr111 = mmNoise((seed > 40.0 ? vec2(m.x*30.0, m.y*3.0) : vec2(m.x*3.0, m.y*40.0)) + seed);
   if (shape < 39.5 && seed > 19.5 && seed < 40.0) {
     /* ---- ROUND 39 GRAFT: THE TOWEL BENCH (PERIDOT's; see wgTwSD) ---- */
     vec2 tm = m;
     float kt = kx;
     vec3 teak = vec3(0.46, 0.25, 0.12)*E*1.3;
-    float gr = mmNoise(vec2(tm.x*3.0, tm.y*40.0) + seed);
+    float gr = gr111;
     col = teak*(0.55 + 0.30*gr);
     /* the seat: its top a band of slats seen from a standing eye, its front
        edge lit, the legs and the rail in its shade */
@@ -32678,18 +32811,35 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(min(pail, hnd), px, 1.0)*(1.0 - onSeat)*0.85);
     /* the folded towels: each its own linen, the fold round and lit along
        its top, one with a red stripe woven across */
-    float id;
-    float st = wgTwStack(tm, id);
+    /* (round 61 repair 111, survey 33's two judges: "four rounded bars",
+       "four rounded capsules" -- each was shaded as a tube, sin(fv), round
+       top and bottom alike. A folded towel seen from the front shows its
+       FOLD: the cloth doubled over, a soft roll lit along the top that turns
+       away at its crown, and part way down a crisp crease line where it
+       doubles, a lit lip over it, the layer under it a step darker and
+       turning under at its foot. Each towel its own thickness and width,
+       set a little off the one under it (wgTwStack), its own value and its
+       own crease height, its ends in their own shade; the stripe runs over
+       the roll and steps across the crease, as a stripe on folded cloth
+       does) */
+    float id, fv;
+    float st = wgTwStack(tm, id, fv);
     float onSt = clamp(0.5 - st/max(px, 1e-5), 0.0, 1.0);
-    float y0 = 0.53 + id*0.088;
-    float fv = clamp((tm.y - y0)/0.084, 0.0, 1.0);
+    float hv = mmHash11(id*5.1 + seed);
+    float th = 0.033 + 0.018*fract(id*0.618 + 0.30);
+    float fc = 0.36 + 0.24*fract(hv*7.3);
+    float cr = (fv - fc)*2.0*th;                                  // metres over the crease
     vec3 lin = id < 0.5 ? vec3(0.92, 0.90, 0.84) : (id < 1.5 ? vec3(0.94, 0.80, 0.52) : (id < 2.5 ? vec3(0.50, 0.66, 0.84) : vec3(0.92, 0.90, 0.84)));
-    vec3 tc = lin*E*1.55*(0.40 + 0.70*sin(fv*3.1416))*(0.85 + 0.25*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)));
-    float stripe = step(2.5, id)*step(abs(tm.x + 0.24 + 0.12), 0.022);
-    tc = mix(tc, vec3(0.62, 0.12, 0.08)*E*1.3*(0.5 + 0.6*sin(fv*3.1416)), stripe);
+    float shT = fv < fc ? 0.68 + 0.24*smoothstep(0.0, fc, fv)
+                        : 0.70 + 0.56*smoothstep(fc, 0.84, fv) - 0.20*smoothstep(0.90, 1.0, fv);
+    shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, cr - 0.004))*step(0.0, cr);
+    shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st));
+    vec3 tc = lin*E*1.55*(0.70 + 0.29*hv)*shT;
+    float stripe = step(2.5, id)*step(abs(tm.x + 0.36 - 0.018*step(fv, fc) - 0.008*sin(fv*3.1416)), 0.022);
+    tc = mix(tc, vec3(0.62, 0.12, 0.08)*E*1.3*(0.70 + 0.29*hv)*shT, stripe);
     col = mix(col, tc, onSt);
     ink = max(ink, mmInkP(st, px, 1.0)*0.85);
-    ink = max(ink, mmInkP(abs(tm.y - y0 - 0.036), px, 0.8)*onSt*0.25);
+    ink = max(ink, mmInkP(cr, px, 0.9)*onSt*0.70);
     /* the towel hung over the end, in folds to its hem */
     float hang = max(abs(tm.x - 0.58) - 0.11, max(tm.y - 0.55, 0.10 + 0.025*sin(tm.x*55.0) - tm.y));
     float onH = clamp(0.5 - hang/max(px, 1e-5), 0.0, 1.0);
@@ -32699,7 +32849,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, hcol, onH);
     ink = max(ink, mmInkP(hang, px, 1.0)*0.85);
     ink = max(ink, mmInkP(abs(fract((tm.x - 0.58)*70.0/6.2832 + 0.5) - 0.5)*0.090 - 0.001, px, 0.8)*onH*0.4);
-    moon = 0.45*onSt*sin(fv*3.1416) + 0.25*onH*hcr;
+    moon = 0.45*onSt*smoothstep(fc, 0.84, fv) + 0.25*onH*hcr;
     return col;
   }
 #endif
@@ -32710,9 +32860,8 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   if (shape < 39.5 && seed > 80.0) return wgYardPaint(m, seed, px, E, kx, ink);
   if (shape < 39.5 && seed > 40.0) {
     /* ---- ROUND 39: THE TOWEL HORSE, THE STOOL, THE PAIL ---- */
-    float d = wgThSD(m, seed);
     vec3 teak = vec3(0.44, 0.27, 0.15)*E*1.35;
-    float gr = mmNoise(vec2(m.x*30.0, m.y*3.0) + seed);
+    float gr = gr111;
     col = teak*(0.72 + 0.36*gr);
     /* the round of each stile and rail, lit on the key's side */
     float onW = 0.0;
@@ -32741,6 +32890,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float t1 = wgThTowel(m, -0.78, -0.30, 1.04, 0.58, seed);
     float t2 = wgThTowel(m, -0.44, -0.08, 0.70, 0.27, seed + 1.3);
     float t3 = wgThTowel(m, -0.80, -0.56, 0.32, 0.08, seed + 2.1);
+    float d = wgThSDt(m, seed, t1, t2, t3);
     float ow = 0.0;
     for (int i = 0; i < 3; i++){
       float x0 = i == 0 ? -0.80 : (i == 1 ? -0.44 : -0.78);
@@ -32755,9 +32905,12 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          same value, (0.74, 0.80, 0.84) -> (0.80, 0.79, 0.73): "linen, not
          grey-wash, not milky") */
       vec3 lin = mix(vec3(0.84, 0.82, 0.76), vec3(0.80, 0.79, 0.73), step(0.5, mmHash11(seed + float(i)*3.1)))*E*1.75;
-      vec3 tc = lin*(0.62 + 0.42*fold)*(1.0 - 0.45*smoothstep(yT - 0.02, yT + 0.03, m.y))
-              *(0.86 + 0.20*kx*(u - 0.5));
-      float hy = m.y - yH;
+      /* (round 61 repair 111: the roll over the rail no longer laid dark in
+         the albedo -- it is lit on the lit colour below; and the stripes
+         carried round with the hem's sweep, rising and falling with the
+         folds, so they bend with the cloth and do not rule across it) */
+      vec3 tc = lin*(0.62 + 0.42*fold)*(0.86 + 0.20*kx*(u - 0.5));
+      float hy = m.y - yH + 0.045*(1.0 - 4.0*u*(1.0 - u)) - 0.014*(fold - 0.5);
       float s1 = step(0.050, hy)*step(hy, 0.082), s2 = step(0.104, hy)*step(hy, 0.118);
       vec3 dye = mmHash11(seed*1.9 + float(i)) < 0.5 ? vec3(0.50, 0.08, 0.10) : vec3(0.12, 0.20, 0.46);
       tc = mix(tc, dye*E*1.6*(0.70 + 0.35*fold), max(s1, s2));
@@ -32775,6 +32928,14 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
         sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
         sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
+        /* (round 61 repair 111: the roll over the rail lit along its top and
+           turning away behind; the cloth turning at its two sides, a step into
+           its own shade, so it has an edge and not a cut) */
+        sh *= 1.0 + 0.34*smoothstep(yT - 0.004, yT + 0.016, m.y) - 0.30*smoothstep(yT + 0.020, yT + 0.034, m.y);
+        sh *= 0.80 + 0.20*smoothstep(0.0, 0.018, -tt);
+        /* (...and each fold's crest lit a step more down the hang, a broad
+           ridge opening from the rail as the fold does) */
+        sh *= 1.0 + 0.24*fw*wgBump((fold - 0.84)/0.16);
         /* (round 61 repair 95: a towel hangs IN FRONT of the rails below its
            own and of the towel behind it -- their pen lines and their round
            no longer drawn through it, which read as a ruled box inside the
@@ -32843,6 +33004,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     vec3 enamel = vec3(0.92, 0.92, 0.88);
     vec3 gilt = (bk > 0.5 && bk < 1.5 && ph > 0.75) ? vec3(0.12, 0.11, 0.11) : vec3(0.84, 0.62, 0.27);
     float hammer = 0.0;
+    /* (round 61 repair 111, the link budget: the copper's mottle and the
+       overturned bath's chips, which no bath has both of, from ONE noise
+       tap at each one's own scale -- the same values as their two taps) */
+    float nzB111 = mmNoise(bk < 2.5 ? q*5.0 + seed : q*vec2(46.0, 52.0) + seed*3.0);
     if (bk > 1.5 && bk < 2.5) {
       /* COPPER, hammered: the dimples of the planishing hammer catching the
          light, gone dark in the hollows, a brighter sheen on the swell */
@@ -32873,7 +33038,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         hammer = 0.12*hammer + 0.15 + 0.38*fct;   // (its mean where the dimples' was: no dimmer)
       }
 #endif
-      outside =vec3(0.62, 0.17, 0.05)*(0.92 + 0.22*hammer) + vec3(0.08, 0.03, 0.012)*mmNoise(q*5.0 + seed);
+      outside =vec3(0.62, 0.17, 0.05)*(0.92 + 0.22*hammer) + vec3(0.08, 0.03, 0.012)*nzB111;
       enamel = vec3(0.66, 0.38, 0.22);
       gilt = vec3(0.84, 0.62, 0.30);
     } else if (bk > 4.5) {
@@ -32918,7 +33083,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         float drip = smoothstep(0.86, 1.0, 0.5 + 0.5*sin(q.x*70.0 + seed*3.0))*smoothstep(0.62, 0.20, q.y)*step(0.5, mmHash11(floor(q.x*70.0/6.2832 + seed)));
         col = mix(col, col*0.55, drip*inBO*0.6);
         emit += vec3(0.70, 0.84, 1.00)*0.10*drip*inBO*smoothstep(-0.2, 0.6, kq*xnO);
-        float chipO = smoothstep(0.80, 0.83, mmNoise(q*vec2(46.0, 52.0) + seed*3.0))*smoothstep(0.35, 0.80, abs(xnO) + q.y*0.3);
+        float chipO = smoothstep(0.80, 0.83, nzB111)*smoothstep(0.35, 0.80, abs(xnO) + q.y*0.3);
         col = mix(col, vec3(0.05, 0.05, 0.06)*E, chipO*inBO*0.7);
         col *= 1.0 - 0.35*smoothstep(0.25, 0.16, q.y)*inBO;         // over the rim, in its shadow
         float onRim = clamp(0.5 - rimO/iqo, 0.0, 1.0)*clamp(0.5 + bodyO/iqo, 0.0, 1.0);
