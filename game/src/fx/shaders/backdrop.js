@@ -5060,6 +5060,11 @@ float wLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
 #define TF106R0 7.0
 #define TF106R1 12.0
 float gTf106A = 0.0, gTf106R = 0.75, gTf106P = 0.0, gTf106K = 0.0;
+/* (repair 106b: gTf106S, how a big cluster's disc is measured -- see
+   yewTuft101; gTf106J, the side wall's leaf coordinates per screen pixel,
+   taken in hedgeWallH where the flow is uniform) */
+mat2 gTf106S = mat2(1.0);
+vec4 gTf106J = vec4(0.0);
 float wLobesC(vec2 c, float jit, float sd, out float id, out vec2 off){
   vec2 b = floor(c - 0.5);
   float h = -1.0, bs = -1.0, hx = 0.0;
@@ -5068,7 +5073,7 @@ float wLobesC(vec2 c, float jit, float sd, out float id, out vec2 off){
   for (int k = 0; k < 4; k++){
     vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(o + sd);
-    vec2 dv = c - (o + 0.5 + (hs - 0.5)*jit);
+    vec2 dv = gTf106S*(c - (o + 0.5 + (hs - 0.5)*jit));
     float hc = 0.61 + 0.22*hs.x + 0.11*floor(hs.x*2.5);
     float hh = hc - length(dv);
     float sc = hh + 2.0*hs.y*step(TF101TW, hh);
@@ -5199,11 +5204,38 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   /* (repair 102: laid over the mass -- spread a little on a swell and
      crowded in a hollow, its slope's own throw, so no row runs even -- at
      the face's scale g) */
-  vec2 P = vec2(gTf102U + 0.20*mg.x/g, (p.y - 1.6 + 0.20*mg.y)/g + 1.6);
-  vec2 cp = vec2(P.x + 0.22*sin(P.y*2.1 + sd), P.y + 0.14*sin(P.x*1.7 + sd*2.0));
-  float cid; vec2 co;
+  /* (repair 106b: CLUMPS, NOT SHINGLES. Repair 106's judge 1: on the
+     gate's right wall "elongated flat plates with hard black gaps ... like
+     scales more than a clipped hedge". A cluster is a disc in its own space,
+     but three maps lie between that space and the eye, and each draws it
+     out: 102's throw (a swell spreads the clusters on its flank and crowds
+     them in a hollow -- across the flank the field is stretched as much as
+     1.8 to 1), the clusters' slow sine wander, and the side wall's own
+     perspective, which shears a disc along the wall's run toward the
+     vanishing point. A small cluster hides it; a big one near the eye (kS,
+     by its unit on screen) showed it as a plate twice to three times as long
+     as it was high, its pockets long black slits. So where they are big: the
+     throw eased out (thr), and each disc measured through the other two --
+     the wall's screen derivatives (gTf106J) and the wander's, analytically --
+     its stretch and shear taken out and its area kept (gTf106S, the map
+     normalised; mirrored where the wall's run goes right to left, so the
+     clusters' own upper-left key is not turned round), and the design's
+     1.5:1 eased to 1.25:1, a clump on screen, with the notched leaf edge,
+     not a slit, between two. Arithmetic only.) */
   float apx = 0.12*g/max(px, 1e-5);             // a cluster's unit in pixels
   gTf106A = apx;
+  float kS = smoothstep(4.0, 8.0, 0.62*apx);
+  float thr = 0.20*(1.0 - kS);
+  vec2 P = vec2(gTf102U + thr*mg.x/g, (p.y - 1.6 + thr*mg.y)/g + 1.6);
+  vec2 cp = vec2(P.x + 0.22*sin(P.y*2.1 + sd), P.y + 0.14*sin(P.x*1.7 + sd*2.0));
+  vec2 r0 = gTf106J.xy + 0.462*cos(P.y*2.1 + sd)*gTf106J.zw/g;
+  vec2 r1 = 0.238*cos(P.x*1.7 + sd*2.0)*gTf106J.xy + gTf106J.zw/g;
+  float dj = r0.x*r1.y - r0.y*r1.x;
+  float sn = (dj < 0.0 ? -1.0 : 1.0)*inversesqrt(abs(dj) + 1e-12);
+  kS *= step(1e-12, abs(dj));
+  gTf106S = mat2(1.0 + 0.095*kS, 0.0, 0.0, 1.0 - 0.087*kS)
+          * (mat2(1.0) + kS*(mat2(abs(sn)*r1.y, -1.5*r1.x*sn, -abs(sn)*r0.y/1.5, r0.x*sn) - mat2(1.0)));
+  float cid; vec2 co;
   float cl = wLobesC(cp/vec2(0.15, 0.10), 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
   float dc = length(co);
   float R = max(dc + cl - TF101TW, 0.30);       // its own radius, to the pocket's margin
@@ -5668,6 +5700,10 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     gTf102G = TF102GN + gb/e;
     gTf102U = sign(u)*((abs(u) - t)/g0 + log((TF102GN*e + gb)/g0)/(TF102GN*bt));
   } else gTf102U = u/gTf102G;
+  /* (repair 106b: the side wall's leaf coordinates per screen pixel, for the
+     big clusters' shape -- here, before any pixel can leave, so the
+     derivatives are defined; the far wall is seen square and takes none) */
+  gTf106J = far < 0.5 ? vec4(dFdx(gTf102U), dFdy(gTf102U), dFdx(q.y), dFdy(q.y)) : vec4(0.0);
   /* (...and the crown's notches and sprigs laid at the far wall's own
      pitch on screen: in the side walls' leaf metres a run's notches came a
      stride apart, and the torn crown -- kept, 4 of 4 -- went smooth) */
