@@ -3396,7 +3396,12 @@ export const ROOM_KINDS = {
          by hand either side of the eye, and its palms gone; and the GRATE's
          red light laid on the wet tiles in front of the stove (MADDERLAKE's)
          -- the wing's warm lamp, brought down to the firebox */
-      { subject: 'steam', layout: 'nook', swap: [[6, 32], [2, 32]], countScale: 0.30,
+      /* (round 61 repair 111, repair 103's judges, both: the floor under and
+         in front of the near-left copper bath "falls to near-black" --
+         left111 carries the near tiles' second lamp (pool2) into that
+         corner, its tiles and grout drawn, under the lit floor beside it;
+         FLOOR_FRAG) */
+      { left111: 10.0, subject: 'steam', layout: 'nook', swap: [[6, 32], [2, 32]], countScale: 0.30,
         room: { w: 0.76, d: 0.62, h: 0.76 }, ceil: 4, ceilGain: 2.1, atmos: { wallFog: 0.20 },
         near: [{ shape: 32, edge: 0.82, z: -2.6, tone: 0.95 }, { shape: 32, edge: 0.18, z: -3.4, tone: 0.93 },
                /* (round 39: and its near floor -- a bath either side of the
@@ -4740,6 +4745,7 @@ export class Atmosphere {
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
       pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
       pal.side95 = kind.side95 ?? 0;   // (round 61 repair 95: the bath hall's left floor in its warm lamps, FLOOR_FRAG)
+      pal.left111 = kind.left111 ?? 0;   // (round 61 repair 111: the steam room's near-left floor in the near tiles' lamp, FLOOR_FRAG)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
       for (const m of (kind.lamps || [])) {
         const L = pal.lights[m.i];

@@ -16401,6 +16401,9 @@ uniform float uBack92;
 /* (round 61 repair 95: how much of the hall's warm lamps the floor left of the
    eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
 uniform float uSide95;
+/* (round 61 repair 111: how far the steam room's near-left floor takes the
+   near tiles' own second lamp -- pal.left111; see THE NEAR FLOOR'S OWN LAMP) */
+uniform float uLeft111;
 #endif
 #if MM_PAT == 1 && MM_R25W == 0
 /* (round 61 repair 98: the room's own warm lamps the eye can SEE -- the two
@@ -22025,6 +22028,28 @@ void main(){
       float r22 = dot(q2, q2);
       float pool2 = exp(-r22*1.6)*0.80 + exp(-sqrt(r22)*1.3)*0.38;
       col += alb * uNearPool2C * pool2 * (0.62 + 0.38*smear);
+#if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+      /* ROUND 61 REPAIR 111 (repair 103's two judges, both: in the steam
+         room the floor under and in front of the near-left copper bath
+         "falls to near-black", "empty and dark"). Nothing lit it: the stove's
+         streak runs down the middle and this lamp's spill, which lights the
+         near tiles in front of it, has let go there. The corner takes that
+         same light, half way to grey so it does not turn the glaze cyan,
+         topped up toward uLeft111 (what pool2 already gives there is taken
+         off) and set so the corner stays under the lit tiles beside it --
+         on the floor's albedo, so every tile face, its glaze highlight and
+         its grout run on through it, broken by the smear field as the lamp's
+         own spill is; the bath's own throw still lies over it. Left of the
+         eye (from 0.9 m, whole by 1.8 m), from three metres out, past the
+         near tiles, to behind the bath (gone by 5.4 m); on the glazed tiles
+         only (tk95), so the drain keeps its brass and the duckboard its
+         teak. Arithmetic only; uLeft111 per room kind (pal.left111), 0
+         elsewhere. */
+      if (uLeft111 > 0.0) {
+        float k111 = clamp(-(acrossE + 0.9)/0.9, 0.0, 1.0)*clamp((alongE - 3.0)/0.5, 0.0, 1.0)*clamp((5.4 - alongE)/0.8, 0.0, 1.0);
+        col += alb * mix(vec3(mmLum(uNearPool2C)), uNearPool2C, 0.45) * (max(uLeft111 - pool2, 0.0)*k111*tk95) * (0.62 + 0.38*smear);
+      }
+#endif
     }
   }
   /* ---- ROUND 61 REPAIR 6: THE LAMP BEHIND YOU ----------------------------
