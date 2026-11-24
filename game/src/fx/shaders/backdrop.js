@@ -5465,6 +5465,11 @@ vec3 hzWither(vec2 p, float sd, float px, float holes, out float gap, out float 
    a lamp on a clipped yew lights its sprays, not a smooth disc of it --
    CASSEL's orange-and-purple blotch on the back hedge) */
 float gHedgeLeaf = 1.0, gHedgeAmt = 0.0;
+/* (round 61 repair 106c: where main() carries a near wall's darks to the
+   yew's own deep green -- the leaf of a side wall, not its dead-through
+   holes -- and, gHz106F, the turf edge's shade and the root line at this
+   pixel, so that green is shaded with them) */
+float gHz106c = 0.0, gHz106F = 1.0;
 float gHzDrop = 0.0;   // (fix/hedge-frame: deep in a side hedge's way through)
 /* (round 29: the moon along the SHEARED edge of the crown, a light of its
    own and not a share of the leaf's dark colour -- main() adds it) */
@@ -5662,6 +5667,7 @@ float yewTwigW(float u, float y, float top, float sd, float px){
 float hedgeWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
   gHedgeEdge = 0.0;
+  gHz106c = 0.0; gHz106F = 1.0;
   const float HH = 3.20;
   float far = step(0.5, uFar);
   float court = far * step(36.5, uSubject);
@@ -6030,7 +6036,12 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      foot: a FORM lit from above, not an even field of tufts) */
   /* (round 41 graft, LABRADORITE's: the face darkening toward the ground --
      the mass lit from above, a stop more) */
-  yew *= mix(0.46, 1.18, smoothstep(0.30, HH - 0.30, q.y));
+  /* (round 61 repair 106c: on a side wall, the near one, from 0.46 to
+     0.66 at the foot -- both repair-106b judges: "the lower half of the near
+     walls sinks to a black mass", "near-uniform black-green". Still a fall
+     toward the foot, lit from above, the same shape; the far runs as they
+     were) */
+  yew *= mix(mix(0.66, 0.46, far), 1.18, smoothstep(0.30, HH - 0.30, q.y));
   /* (round 43: the withered stretches of the crown brown and dry, going
      down into the hedge a metre under the sunk top, and the clumps either
      side of them green) */
@@ -6081,6 +6092,8 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   gHedgeLeaf = mix(1.0, (0.20 + 1.30*tone)*(1.0 - niche*0.8), hedge*(1.0 - stone));
   gHedgeLeaf *= 1.0 - 0.85*gapY;
   gHedgeAmt = hedge*(1.0 - stone);
+  gHz106c = hedge*(1.0 - far)*(1.0 - gapY);
+  gHz106F = mix(0.18, 1.0, smoothstep(0.02, 0.16, q.y))*(1.0 - hemB*(1.0 - inGap));
   /* (the wood beyond: woodC, above) */
   if (far > 0.5) gWood = woodC * (1.0 - solidM);
   return h * solidM;
@@ -15088,6 +15101,31 @@ void main(){
                            + moonH*2.2*gWLit) * uGain;
     /* (round 29: the sheared edge, crisp, in the moon's own light) */
     col += mix(moonH, vec3(0.46, 0.56, 0.42), 0.5) * 0.075 * gHedgeEdge * uGain;
+    /* (round 61 repair 106c: THE POCKETS HOLD GREEN. Both repair-106b
+       judges: "the gaps between clumps fall to pure black", the lower half
+       of the near walls "a black mass" -- each pocket wanted "a deep
+       shadowed GREEN, so the wall reads as one solid hedge and not a stack
+       of separate balls". Measured: the dark there is no one term but the
+       product of four -- a pocket's tone (0.30 of a face's, in both the
+       albedo and the leaf's share of the light), a cluster's underside
+       turned from the moon (0.10 of its light), the face's fall toward the
+       foot, and the lamps' reach -- and the grade's toe takes everything
+       under about 0.010 of linear to exactly 0: 41% of the near walls' leaf
+       was under 8 of 255. So the near wall's darks are carried to the yew's
+       own deep green, here, on what the pixel already is: a knee, 0.0122 at
+       nothing and falling as (1 - x/T)^2 to none at 0.038 (x the pixel's
+       own light, both over uGain), so it never turns over -- the slope is
+       0.36 at the darkest, 1 by T: the darkest pixel is still the darkest,
+       a pocket keeps its depth under its clumps, and the lit faces keep
+       their values. Its hue the leaf's: 0.85 the deep yew green, 0.15 the
+       albedo's own cast. Measured on the leaf before the turf edge's shade
+       and the root line (gHz106F) and shaded by them after, so the contact
+       shadow keeps its ratio to the wall over it. Side walls only (gHz106c),
+       never a dead-through hole; the far runs are untouched.) */
+    float k106 = mmLum(col)/max(gHz106F, 1e-3);
+    vec3 h106 = mix(alb/max(mmLum(alb), 1e-4), vec3(0.65, 1.25, 0.61), 0.85);
+    float e106 = 1.0 - clamp(k106/(0.038*uGain), 0.0, 1.0);
+    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106;
   }
 #endif
 #if MM_ROOMS >= 8
