@@ -3580,7 +3580,15 @@ export const ROOM_KINDS = {
                   survey 5) */
                /* (round 41 graft, J2: ZIRCON's SPIRAL, seed 4.5, where it
                   stood -- the court's nearest topiary a clipped corkscrew) */
-               { shape: 30, edge: 0.17, z: 3.6, tone: 0.95, seed: 4.5, fore: 1, keep: true }],
+               /* (round 61 repair 112: its right end at 0.18 of the frame and
+                  0.4 m further back, from 0.17 and 3.6 -- both of repair 104's
+                  judges: the frame's left edge cut it for most of its height,
+                  "a fragment". Now its whole height and both flanks stand in
+                  the frame, clear of the fountain and the lamps; in a fight it
+                  stands aside exactly where it did -- a standard fight, never
+                  a boss's, at 1024, 1280 and 1920 -- where further right it
+                  crossed the Kids at 1920) */
+               { shape: 30, edge: 0.18, z: 3.2, tone: 0.95, seed: 4.5, fore: 1, keep: true }],
         /* (round 34 graft, VIVIANITE's: the lanterns' spill carried down the
            walk to your feet, and the moon on the near-left lawn -- at the
            wing's strengths, which the dark turf needs) */
