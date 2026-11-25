@@ -29300,6 +29300,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, on2, onion*(0.55 + 0.50*smoothstep(0.33, 0.42, q.y)), qpx, 0.9);
     wfLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv), qpx, 0.8);
 #endif
+  /* (round 61 repair 119, the LINK: the seat -- 83, the Heart's carved bench
+     or the maze's stone seat -- only where a seat can be dealt; the
+     kitchens' and the Pumpkin Grounds' programs compiled the stone seat and
+     never drew it) */
+#if MM_SH83
   } else {
 #if MM_SH85
     /* ---- 83 THE HEART'S CARVED BENCH (round 37 graft: CARNELIAN's bench,
@@ -29434,6 +29439,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, seat, stone*(0.62 + 0.55*topF), qpx, 0.95);
     moon += 0.8*wfIn(seat, qpx)*topF;
     col *= 1.0 - 0.35*smoothstep(0.40, 0.30, q.y)*step(abs(q.x), 0.80)*(1.0 - wfIn(sub, qpx));
+#endif
 #endif
   }
   ink = max(ink, mmInkP(d, qpx, 1.3)*0.95*(1.0 - noInk));
