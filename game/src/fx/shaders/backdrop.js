@@ -31342,7 +31342,10 @@ float ydTroughSD(vec2 m, float seed){
   d = min(d, wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030));                 // the trestles
   d = min(d, wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030));
   d = min(d, mmBox(m - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));                  // the stretcher
-  d = min(d, wgSeg(m, vec2(0.18, 0.56), vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));   // the scoop's handle (repair 126b: rounder in the wash room's smaller trough)
+  /* the scoop's handle (repair 126b: rounder in the wash room's smaller
+     trough; 126c, judge 2 "a blunt square end": there it ends round inside
+     the quad's top, not cut off by it) */
+  d = min(d, wgSeg(m, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.297, 0.692) : vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
   d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
@@ -31644,7 +31647,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
                          wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
                      mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = wgSeg(p, vec2(0.18, 0.56), vec2(0.34, 0.74), hr);
+    float scoop = wgSeg(p, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.297, 0.692) : vec2(0.34, 0.74), hr);   // (126c: its end round in the wash room)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -31818,14 +31821,40 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        single grey bar"): a tin scoop dug into the feed, the feed in its
        mouth, a cold glint on its far lip toward the lamps; its haft ash,
        lit along its side to the lamps and its upper side */
-    vec2 sq = p - vec2(0.150, 0.553);
-    float sb = wgEll(sq, vec2(0.046, 0.018));
-    float sm = wgEll(sq - vec2(0.003, 0.0045), vec2(0.036, 0.0095));
-    float onSb = clamp(0.5 - sb/px, 0.0, 1.0);
-    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.55 + 0.60*smoothstep(-1.0, 0.8, kk*sq.x/0.046))*(0.80 + 0.30*smoothstep(-0.018, 0.010, sq.y));
-    col = mix(col, mix(tin, feedC*0.85, clamp(0.5 - sm/px, 0.0, 1.0)), onSb);
-    gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*px, abs(sm)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
-    ink = max(ink, mmInkP(sb, px, 1.0)*0.80);
+    /* (round 61 repair 126c -- judge 1: "a flat grey disc lying on the
+       feed, with no rim and no shadow inside"; both: in the wash room
+       "half-buried", "buried in the feed". A TIN BOWL sat in the feed: its
+       rim an ellipse, a ring of bright tin lit along the far lip (the tin's
+       cold glint kept there); inside it a step darker, the far inner wall
+       lighter than the bottom, a few pellets lying in the bottom; under the
+       near rim the bowl's outer wall standing proud of the feed, darkening
+       to its foot, the pen under the rim between the two. In the wash
+       room's smaller trough a fifth bigger, as its haft is thicker) */
+    float bS = seed < 62.5 ? 1.2 : 1.0;
+    float pxS = px/bS;
+    vec2 sq = (p - vec2(seed < 62.5 ? 0.136 : 0.150, 0.556))/bS;   // (there a little off its thicker haft's foot)
+    float sr = wgEll(sq, vec2(0.044, 0.016));                                     // the rim
+    float sb = min(sr, wgEll(sq + vec2(0.0, 0.009), vec2(0.040, 0.015)));         // and the near wall below it
+    float rt = max(0.0045, 1.1*pxS);
+    float si = wgEll(sq - vec2(0.0, 0.0012), vec2(0.044 - rt, 0.016 - 0.5*rt));   // the inside, within the rim's ring
+    float onSb = clamp(0.5 - sb/pxS, 0.0, 1.0), onSi = clamp(0.5 - si/pxS, 0.0, 1.0);
+    float wall = clamp(0.5 + sr/pxS, 0.0, 1.0);
+    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.55 + 0.60*smoothstep(-1.0, 0.8, kk*sq.x/0.044));
+    vec3 tinC = tin*mix(1.10, 0.92 - 0.24*smoothstep(-0.006, -0.022, sq.y), wall);
+    vec3 inT = tin*(0.42 + 0.22*smoothstep(-0.010, 0.012, sq.y));
+    float bc = floor(sq.x/0.013 + 0.5);
+    float bh = mmHash11(bc*3.7 + seed);
+    float br = max(0.0050 + 0.0018*fract(bh*3.3), 0.95*pxS);
+    vec2 bv = vec2(sq.x - (bc + 0.30*(bh - 0.5))*0.013, (sq.y + 0.0035 + 0.004*fract(bh*5.1))*1.18);
+    float bd = length(bv) - br + step(0.75, fract(bh*7.7));
+    float bpin = clamp(0.5 - bd/pxS, 0.0, 1.0)*onSi;
+    float bplit = clamp(bv.y/br*0.85 + kk*bv.x/br*0.45 + 0.25, -1.0, 1.0);
+    inT = mix(inT, vec3(0.62, 0.44, 0.22)*E*1.40*(0.70 + 0.46*bplit), bpin);
+    col = mix(col, mix(tinC, inT, onSi), onSb);
+    gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*pxS, abs(si)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
+    ink = max(ink, mmInkP(sb, pxS, 1.0)*0.85);
+    ink = max(ink, mmInkP(sr, pxS, 1.0)*0.55*step(sq.y, -0.002)*onSb);   // under the near rim
+    ink = max(ink, mmInkP(si, pxS, 1.0)*0.35*step(0.0, sq.y));            // the far rim's inner edge
     /* (round 61 repair 126b -- judge 1: "a hairline" in the wash room;
        judge 2: "a flat tan bar with no shading" -- its light was turned
        to the key across its slant, and with the key at the right it came
