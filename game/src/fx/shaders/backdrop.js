@@ -19929,8 +19929,14 @@ void main(){
     float gTl9 = max(length(gT9), 1e-3);
     float dT9 = (0.51 - mT9 - frz - length(dmT9)*fh9*(1.7*(kA9 - 0.5) + 4.5*k9d*sRes*(swQ9 - 0.5)))/gTl9;
     /* (how steep the edge -- 1 where it rose inside 10 cm -- on the near
-       floor only) */
-    float eSt9 = (1.0 - smoothstep(0.10, 0.30, 0.105/gTl9))*(1.0 - smoothstep(0.0060, 0.0070, mpp.x));
+       floor only; ROUND 61 REPAIR 109e B: out to the near-left tuft, which
+       sits at the frame's edge, where the floor's pixels run wider across
+       (mpp.x 6-8 mm), but never on a far heap (k9d): there the tuft's
+       outline was a closed rim -- "a bright-rimmed lozenge ... floats like a
+       decal", "a leaf-shaped plate with no stalk ends" -- and now its
+       stalks reach out past it, its own, at their own angles, the gaps
+       between them giving way to the flags over its last few centimetres) */
+    float eSt9 = (1.0 - smoothstep(0.10, 0.30, 0.105/gTl9))*(1.0 - smoothstep(0.0075, 0.0085, mpp.x))*(1.0 - k9d);
     float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
     float hP9 = clamp(0.085/max(mpp.x, 1e-4), 2.0, 26.0)*(0.45 + 0.95*swl9)*(0.35 + 0.65*kA9);
     float mD9 = r109cF(oF9 - vec2(0.0, hP9), nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
@@ -19980,6 +19986,13 @@ void main(){
       float cHs9 = mmHash11(floor(cXs9)*3.71 + 1.3);
       float cOl9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cXs9) - 0.5));
       float nr9 = smoothstep(0.015, 0.011, mp);   // (repair 109b: a NEAR drift -- see below)
+      /* (109e B: the tuft's own stalks drawn in real screen pixels, as a
+         stray's are -- with the larger of the two pixel sizes each was a
+         fat lit lozenge -- and the gaps between them a step darker, so it is
+         a bunch of crossing stalks, the lit ones over the darker under them,
+         not a lit plate: tz9, the floor between the near drift and the far
+         heaps, where the tuft lies) */
+      float tz9 = (1.0 - k9d)*smoothstep(0.0050, 0.0060, mpp.x);
       /* the stalks matted in it, packed every way, two layers */
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
@@ -20036,7 +20049,7 @@ void main(){
              dash)) */
           float sy9 = (1.0 - k9d)*(1.0 - top9)*max(step(fM9, 0.530), step(0.001, eSt9)*step(0.0, dM9));
           float syW9 = max(sy9, (1.0 - k9d)*(1.0 - top9)*(1.0 - foot9));
-          vec2 mXs9 = mix(mX9, rX9, syW9), mYs9 = mix(mY9, rY9, syW9);
+          vec2 mXs9 = mix(mX9, rX9, max(syW9, tz9)), mYs9 = mix(mY9, rY9, max(syW9, tz9));
           /* (109c -- survey 34: "a pattern fill of identical dashes, all the
              same length and angle". Each stalk its own length either side of
              its middle, ending where its length or its cell's edge stops it
@@ -20106,6 +20119,7 @@ void main(){
       /* (repair 109: on the crown the stalks catch the light and the gaps
          between them go deeper -- a ragged crown, not a fill) */
       mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9 + 0.55*crn9 + 1.60*eg9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
+      mass *= 1.0 - 0.26*tz9*(1.0 - stk)*sRes;
       mass = mix(mass, mass*mix(vec3(1.10, 1.02, 0.86), vec3(0.98, 1.04, 1.02), k9d), 0.5*stT*stk);
       mass *= mix(vec3(1.0), vec3(0.86, 1.08, 1.14), k9d*(1.0 - stk)*sRes);   // (109d: a far heap's stalks cream, the gaps a browner ochre at the same luminance: crisp stalks on the reddest dark lent the grade's fringe hot red pixels)
       /* (109b: the crown warm and lit, its stalks most; the near edge's lit stalks warmer) */
