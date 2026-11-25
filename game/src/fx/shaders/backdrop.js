@@ -6098,7 +6098,9 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   gHedgeLeaf = mix(1.0, (0.20 + 1.30*tone)*(1.0 - niche*0.8), hedge*(1.0 - stone));
   gHedgeLeaf *= 1.0 - 0.85*gapY;
   gHedgeAmt = hedge*(1.0 - stone);
-  gHz106c = hedge*(1.0 - far)*(1.0 - gapY);
+  /* (round 61 repair 112b: and the FAR hedge's faces too, but the court's --
+     see main(); not a finial, which keeps its own colour) */
+  gHz106c = hedge*(1.0 - far*court)*(1.0 - gapY)*(1.0 - finC);
   gHz112T = tone;
   gHz106F = mix(0.18, 1.0, smoothstep(0.02, 0.16, q.y))*(1.0 - hemB*(1.0 - inGap));
   gHz106R = max(gTf106E*(1.0 - gYewClW/0.55), (1.0 - smoothstep(0.8, 2.0, tD106))*cov)*(1.0 - deadW*(1.0 - cov));
@@ -15163,7 +15165,21 @@ void main(){
        anywhere, the pockets exactly as 106c left them, the clusters standing
        out of them in the yew's deep green as they do where the lamps reach;
        still none past T, so every lit face is as it was. */
-    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * (1.0 + 1.3*smoothstep(0.30, 0.85, gHz112T));
+    /* ROUND 61 REPAIR 112b: THE FAR HEDGE IN THE GAPS. Both of repair 112's
+       judges: the far dark faces and gaps "still drop to flat black and
+       read as voids" -- the walk's far right, "reads as a hole", and
+       the slab in the gap beside the gate pillar. Each is a way through a
+       side hedge (dropped, gWDisc), and what shows through it is the FAR
+       hedge running on behind the side walls -- where no lamp reaches and
+       this lift never ran (side walls only) -- over the lawn of the
+       passage beyond (the floor program). The far hedge's face takes it
+       now (not the court's, which its lanterns light and whose niches are
+       dark by design), and more by the leaf: its pockets under half of a
+       near wall's, its clusters' upper faces to 3.05 -- at that distance a
+       cluster is a few pixels, and at the near walls' 1-2.3 the face came
+       back one flat green. Still none past T, so nothing lit moves. */
+    float s112b = smoothstep(0.30, 0.85, gHz112T);
+    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * mix(1.0 + 1.3*s112b, 0.45 + 2.6*s112b, step(0.5, uFar));
     /* (round 61 repair 106c: THE LAST FRINGES. Both repair-106b judges:
        single red, blue and magenta pixels on the clump edges, against the
        sky along the wall tops and round the withered clumps, and a thin
@@ -17571,7 +17587,11 @@ void main(){
           {
             float hwH = max(uSconce.x, 1.0);
             float footD = min(hwH - abs(vWorld.x), vWorld.z - uSconceEnd);
-            r41Root = mix(0.28, 1.0, smoothstep(0.04, 0.70, footD));
+            /* (round 61 repair 112b: by the distance to the hedge's line on
+               either side of it -- past a side hedge, where the lawn is
+               the passage seen through a way through it, the root shade
+               lay over the whole of it, a black floor) */
+            r41Root = mix(0.28, 1.0, smoothstep(0.04, 0.70, abs(footD)));
             /* ROUND 43 (CUPRITE): ROOTS ON THE LAWN (survey-8 judge 2: "darken
                the lawn to a rich deep green with leaves and roots on it"). An
                old yew heaves its roots up through the turf at its foot: one
@@ -22741,6 +22761,24 @@ void main(){
       col += alb*lb92*kB92*uBack92;
       cFog = mix(cFog, min(cFog, 0.45), kB92);
     }
+  }
+#endif
+#if MM_PAT == 13
+  /* ROUND 61 REPAIR 112b: THE PASSAGE BEYOND A WAY THROUGH. Both of repair
+     112's judges: the gaps in the hedges "read as a hole", "flat black".
+     Through a way in a side hedge the eye meets the lawn of the passage
+     beyond, past the hedge's line, where no lamp of the alley reaches and
+     the floor's fog (the alley's, twenty metres of it) took the rest to
+     the fog colour. There the turf takes the knee the hedges' darks take
+     (106c's, its hue the turf's own green) and the fog no more than the
+     far hedge standing on it -- a lawn in the lamps' fall-off, its tufts
+     and drifts drawn, a step under the alley's. Past the hedge's line
+     only: the alley's own lawn is as it was. */
+  {
+    float out112b = smoothstep(0.0, 0.6, abs(vWorld.x) - max(uSconce.x, 1.0));
+    float e112b = 1.0 - clamp(mmLum(col)/(0.038*uGain), 0.0, 1.0);
+    col += mix(alb/max(mmLum(alb), 1e-4), vec3(0.65, 1.25, 0.61), 0.85)*uGain*0.0122*e112b*e112b*out112b;
+    cFog = mix(cFog, min(cFog, 0.30), out112b);
   }
 #endif
   col = mix(col, uFog, cFog);
@@ -39743,7 +39781,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          grooves as the tiers' pom-poms do) */
       float spi = step(0.78, gTopKind)*onLf;
       float sx = clamp(gTopTq.x, -1.0, 1.0);
-      float trn = clamp(abs(hu112b - 0.5)*2.0, 0.0, 1.0);
+      float trn = abs(hu112b - 0.5)*2.0;
       h += spi*(0.10*sqrt(1.0 - sx*sx) + 0.045*sqrt(trn));
       tint -= spi*0.30*smoothstep(0.55, 1.0, abs(sx));
       gYewTop = max(gYewTop, spi*smoothstep(0.55, 0.95, trn)*(0.5 + 0.5*ylit)*0.35);
@@ -41533,6 +41571,29 @@ void main(){
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
+#if MM_SH28
+    /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
+       of repair 112's judges: the gate's far inner face right of the far
+       opening "still mostly black at its foot, with clusters visible only
+       in the top half", and the far blocks "dark and flat"; the run seen
+       through the opening black. They are runs of yew across the way (28),
+       in the lamps' fall-off, their foot in its own shade -- and the near
+       walls' darks have had 106c's and 112's lift since, these never. The
+       same knee here, on the lit colour before the gain (T 0.038, as the
+       walls' 0.038*uGain after it), in this branch the run already takes
+       (the link budget): by the leaf's tone (gYewCl), so a cluster's upper
+       face takes up to 2.65 of it and a pocket 0.45 -- the clusters
+       carried down to the foot in the yew's deep green (106c's hue), the
+       pockets between them darker; a quarter of a near wall's, so a run
+       stays a step under the walls either side; and what the air (vFog)
+       will take of it given back and a little more, so a run further off,
+       seen through a way, is a hedge face in the fall-off and not a hole.
+       Not under the hem (the hedge's dark inside); still none past T, so
+       nothing lit moves. */
+    float e112b = 1.0 - clamp(mmLum(col)/0.038, 0.0, 1.0);
+    col += vec3(0.65, 1.25, 0.61)*(0.0122*0.26)*(1.0 + 1.1*vFog)/max(1.0 - vFog, 0.15)*e112b*e112b
+         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5);
+#endif
   }
 #endif
 #if MM_SH30
@@ -41562,7 +41623,7 @@ void main(){
     vec3 L96 = normalize(vec3(0.85*lx96, 0.60, 0.45));
     /* (a) the form */
     float sx96 = clamp(gTopTq.x, -1.0, 1.0);
-    float tu96 = sin(6.2832*fract(gHx112b + 0.52))*spi96;   // (repair 112b: on topSD's helix)
+    float tu96 = sin(6.2832*(gHx112b + 0.52))*spi96;   // (repair 112b: on topSD's helix)
     vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
     float dl96 = dot(n96, L96);
     float lit96 = smoothstep(-0.40, 0.85, dl96);
