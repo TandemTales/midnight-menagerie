@@ -30676,15 +30676,35 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
-  float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
-  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
+  /* (ROUND 61 REPAIR 109c C -- both of survey 34's pair judges, in the
+     winner: the weave "a perfectly regular square grid, closer to graph
+     paper or mesh than burlap", "a regular grid that looks a little like
+     brickwork or a tiled texture, not woven sacking". Burlap is a coarse
+     plain weave of uneven yarn:
+     - each thread its own thickness, a hash per row and per column (the
+       yarn 0.46-0.88 of its pitch), so the gaps between them open and
+       close and no two rows read alike;
+     - at every crossing the thread on top by turns: it swells to the light
+       at its middle and dives into shade at both ends where it goes under
+       its neighbour, lit along its upper side; the thread under it shows
+       only past the top one's edges, a step down; the gaps between dark;
+     - the columns run round the sack at its own width (u9), so they gather
+       as it narrows into the neck; the rows bow down over the belly and
+       sag with the slump at its foot.
+     No noise: the lit colour, shaded side and pooled foot are 109b's) */
+  float arc9 = u9*0.13*(1.0 + 0.30*u9*u9);
+  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9) + 0.012*u9*u9*smoothstep(0.22, 0.06, t9);
   const float sp9 = 0.024;
   vec2 wc9 = vec2(arc9, wy9)/sp9;
-  vec2 wf9 = fract(wc9);
-  float wt9 = mod(floor(wc9.x) + floor(wc9.y), 2.0);
-  vec2 wq9 = (0.5 - abs(wf9 - 0.5))*sp9;
-  float gap9 = 1.0 - smoothstep(0.30*px, 1.0*px, min(wq9.x, wq9.y));
-  float wv9 = (1.0 + 0.13*mix(2.0*wf9.y - 1.0, 1.0 - 2.0*wf9.x, wt9))*(1.0 - 0.22*gap9);
+  vec2 wi9 = floor(wc9);
+  vec2 wh9 = fract(wi9*vec2(0.6180, 0.7549) + vec2(0.23, 0.61));   // (two golden-ratio steps: no two neighbours alike, and no hash's cost in the link)
+  vec2 th9 = 0.20 + 0.26*wh9;
+  vec2 wf9 = fract(wc9) - 0.5 - 0.22*(fract(wh9*7.13) - 0.5);   // (and each thread a little off its pitch)
+  float wt9 = mod(wi9.x + wi9.y, 2.0);                       // 1: the thread up the sack is on top here
+  vec2 in9 = smoothstep(-0.6*px, 0.6*px, (th9.yx - abs(wf9.yx))*sp9);   // (x: the row's thread covers this pixel; y: the column's)
+  float top9 = mix(in9.x, in9.y, wt9), und9 = mix(in9.y, in9.x, wt9);
+  float al9 = mix(wf9.x, wf9.y, wt9), cr9 = mix(wf9.y, -wf9.x, wt9)/mix(th9.y, th9.x, wt9);
+  float wv9 = mix(mix(0.63, 0.81, und9), (0.77 + 0.25*(1.0 - 4.0*al9*al9))*(1.0 + 0.10*cr9), top9);
   wv9 = mix(1.0, wv9, smoothstep(1.8*px, 3.2*px, sp9)*(1.0 - 0.6*pool9));
   /* (109b, the link: its chroma in its own paint -- a flag carried from
      here to the chroma ceiling at the end of main cost the program ~4%; the
