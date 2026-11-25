@@ -40669,8 +40669,13 @@ void main(){
      test below that means "a fitting" reads this one flag. */
   float isFit = step(21.5, vShape) * step(vShape, 23.5);
   /* (round 23 graft: its made objects take a pen's edge, not foliage's) */
+#if MM_SH27
+  float w23m = step(85.5, vShape);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only
+     23, 27 and 86 -- of round 23's made things and the statue, only the bale) */
+#else
   float w23m = step(31.5, vShape)*(1.0 - step(35.5, vShape)*step(vShape, 37.5));
   w23m = max(w23m, step(30.5, vShape)*step(vShape, 31.5));     // (round 29: the carved statue)
+#endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
   if (mask < 0.004) discard;
 
@@ -40711,7 +40716,7 @@ void main(){
 #endif
   /* (graft: the clean statue's normal is gentle at every size) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
-#if MM_SH40
+#if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   stSmall = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #endif
@@ -40743,7 +40748,7 @@ void main(){
      2x2 quad at a time, and a normal turned by it lit the figure's flank in
      two-pixel steps -- the "stair-stepped silhouette" the judges saw on the
      Heart's statues. The figure is rounded by reliefH's own body instead.) */
-#if MM_SH40
+#if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   float cleanS = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -41689,7 +41694,11 @@ void main(){
   /* (round 29: the carved statue, in its own marble, as round 24's are;
      round 31: and the near floor's urn, basket and seat, gkDraw) */
 #if MM_SH31 || MM_SH81 || MM_SH82 || MM_SH83 || MM_SH85 || MM_SH86
+#if MM_SH27
+  if (vShape > 85.5) {   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: the bale is the one gkDraw here) */
+#else
   if ((vShape > 30.5 && vShape < 31.5) || (vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) {
+#endif
     wgOn = 1.0;
     float Ew = max(mmLum(albedo), 0.02)*2.2 + 0.060;
     /* (round 37: the Heart's marble a step down from white -- "pale, flat
@@ -42096,7 +42105,11 @@ void main(){
        the same 0.30 of wrapped diffuse whatever its distance from the flame.
        This is the falloff a painter puts in -- brightest at the burner, dying
        out up the chain. */
+#if MM_SH27
+    vec2  soc = vec2(0.0, vSize.y - 0.46);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: a standard, no pendant) */
+#else
     vec2  soc = (vShape < 22.5) ? vec2(0.0, 0.62) : vec2(0.0, vSize.y - 0.46);
+#endif
     float burn = exp(-length(sm - soc)/0.44);
     albedo *= 1.0 + 0.45 * burn;
     /* ...AND IT HAS TO BE EMISSION, NOT ALBEDO. The Ballroom's third
@@ -42244,7 +42257,7 @@ void main(){
      Not on a fitting (it hangs, and burns), a lantern on its chain or a
      truss (they hang), a hedge run (it is a wall: the moon does its top),
      or a column's shaft (its flutes turn it). */
-#if MM_SH40
+#if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: no yew, no column) */
   float pfOn = (1.0 - isFit) * (1.0 - wgUp);   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -42725,7 +42738,7 @@ void main(){
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && MM_SH27 == 0   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
 #if MM_SH38
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
@@ -42897,7 +42910,9 @@ void main(){
   if (vShape > 28.5 && vShape < 29.5) { satK = max(uPropSat, 0.46); satM = max(uPropSatMax, 0.64); }
 #endif
   /* (round 31: the basket's wicker and greens, the urn's moss -- their own) */
+#if MM_SH27 == 0   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   if (vShape > 80.5 && vShape < 83.5) { satK = max(uPropSat, 0.38); satM = max(uPropSatMax, 0.56); }
+#endif
 #if MM_SH82
   /* (round 45 graft, LARIMAR's: the kitchen's floor things -- hessian, salt
      glaze, maple, potatoes and onions -- keep the chroma of what they are
