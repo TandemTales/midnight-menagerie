@@ -41668,6 +41668,12 @@ void main(){
   if (isFit > 0.5) {
     vec2  sm = (vUv - vec2(0.5, 0.0)) * vSize;
     float glass;
+    /* (round 61 repair 119, the LINK: the pendant's globe and its six shades
+       only where a pendant can be dealt -- MM_SH22, as shapeField and
+       reliefH already gate its body; a program with standards and no
+       pendant, the Pumpkin Grounds', compiled this arm and drew nothing
+       with it) */
+#if MM_SH22
     if (vShape < 22.5) {
       float gr2 = length((sm - vec2(0.0, 0.62)) * vec2(1.0, 1.09)) / 0.212;
       glass = 1.0 - smoothstep(0.86, 1.00, gr2);
@@ -41683,7 +41689,9 @@ void main(){
         glass = max(glass, 1.0 - smoothstep(0.052, 0.070,
                     length((sm - vec2(ex, ey + 0.158)) * vec2(1.0, 0.86))));
       }
-    } else {
+    } else
+#endif
+    {
       /* FOUR PANES, NOT ONE WHITE BOX. The first Foyer capture with a standard
          in it came back with a white-hot obelisk on the floor, because the
          whole lantern was being treated as glass: a lantern is a dark metal
