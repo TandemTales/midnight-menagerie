@@ -28452,19 +28452,28 @@ float gBl119A = 1.0, gBl119F = 0.0, gBl119L = 0.0;
    Arithmetic only. (repair 119c: and ex, for the long face's own drawing:
    x how many pixels in from the stalk's upper edge this is, y the height
    of the stalk's middle -- the top's call does not read them) */
-float bl119Row(vec2 p, float rowH, float sd, float px, out float h, out float on, out vec2 ex){
-  float rk = p.y/rowH;
+/* (repair 119d D, both of survey 36's pair judges: the long face's
+   courses "very regular ... like stacked brick or wicker", "a uniform,
+   almost striped horizontal grain". With vr 1 (the long face; the top
+   passes 0 and is as it was) each course its own height, each stalk its
+   own length within its course, and one stalk in four on a steeper slant,
+   so it dives under the next course before its end) */
+float bl119Row(vec2 p, float rowH, float sd, float px, float vr, out float h, out float on, out vec2 ex){
+  float rk0 = p.y/rowH;
+  float rk = rk0 + vr*0.07*sin(rk0*1.9 + sd*5.0);
+  float rH = rowH/(1.0 + vr*0.133*cos(rk0*1.9 + sd*5.0));   // the course's own height here
   float ri = floor(rk), rf = fract(rk);
   float rh = mmHash11(ri*3.71 + sd);
-  float sk = p.x/(0.080 + 0.140*rh) + rh*7.3;
+  float u = p.x/((0.080 + 0.140*rh)*(1.0 + 0.55*vr)) + rh*7.3;
+  float sk = u + vr*0.32*sin(u*2.3 + rh*11.0);
   float si = floor(sk), sf = fract(sk);
   h = mmHash11(si*5.13 + ri*9.71 + sd);
-  float cy = 0.5 + (fract(h*7.31) - 0.5)*0.30 + (sf - 0.5)*(fract(h*3.17) - 0.5)*0.55;
+  float cy = 0.5 + (fract(h*7.31) - 0.5)*0.30 + (sf - 0.5)*(fract(h*3.17) - 0.5)*(0.55 + vr*1.10*step(0.75, fract(h*13.9)));
   float a = abs(2.0*sf - 1.0);
   float hw = (0.30 + 0.12*fract(h*11.3))*(1.0 - a*a*a*a*a);
   float dy = rf - cy;
-  on = clamp(0.5 + (hw - abs(dy))*rowH/max(px, 1e-6), 0.0, 1.0);
-  ex = vec2((hw - dy)*rowH/max(px, 1e-6), (ri + cy)*rowH);
+  on = clamp(0.5 + (hw - abs(dy))*rH/max(px, 1e-6), 0.0, 1.0);
+  ex = vec2((hw - dy)*rH/max(px, 1e-6), (ri + cy)*rowH);
   return (0.72 + 0.56*h)*(0.80 + 0.34*smoothstep(-0.7, 0.7, dy/max(hw, 0.05)));
 }
 #endif
@@ -28690,12 +28699,12 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        a few long) and set a little off its cell's middle, pointed */
     float fu = q.x/0.017 + seed*3.1;
     float fhT = mmHash11(floor(fu)*1.93 + seed*7.1);
-    float spT = (0.003 + 0.030*fhT*fhT)*step(0.38, fract(fhT*13.7))
+    float spT = (0.003 + 0.030*fhT*fhT + 0.030*step(0.86, fract(fhT*29.3)))*step(0.38, fract(fhT*13.7))   // (119d D: and one in seven a long tip, proud of the silhouette)
               * max(1.0 - abs(fract(fu) - 0.5 - (fract(fhT*5.3) - 0.5)*0.40
                               - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44 - bul, 0.0)/0.017)/0.28, 0.0);
     float fv = q.y/0.016 + seed*1.7;
     float fhE = mmHash11(floor(fv)*2.61 + seed*3.3 + step(0.0, q.x)*17.0);
-    float spE = (0.002 + 0.020*fhE*fhE*fhE)*step(0.25, fract(fhE*11.9))
+    float spE = (0.002 + 0.020*fhE*fhE*fhE + 0.024*step(0.86, fract(fhE*31.7)))*step(0.25, fract(fhE*11.9))
               * max(1.0 - abs(fract(fv) - 0.5 - (fract(fhE*7.7) - 0.5)*0.30
                               - (fract(fhE*3.3) - 0.5)*1.4*max(abs(q.x) - 0.465, 0.0)/0.016)/0.30, 0.0);
     float body = bx0 - spT*smoothstep(0.12, 0.19, bq.y)
@@ -28747,9 +28756,18 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     /* the long face: stalks along it, pinched in under each twine */
     float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.16*pin) + 0.0070*sin(q.x*8.0 + seed*3.0) + 0.0035*sin(q.x*23.0 + q.y*11.0 + seed);
     float rwF = max(0.013, 2.5*qpx);                        // (no finer than the pixels can carry)
+    /* (repair 119d D: here and there a few courses dip or bulge -- one
+       soft swell in most 17 cm runs of the face, at its own height, up or
+       down by up to a course) */
+    float bcx = q.x/0.17 + seed*1.7;
+    float hb = mmHash11(floor(bcx)*7.13 + seed*3.9);
+    float bux = (fract(bcx) - 0.35 - 0.30*fract(hb*5.7))/0.28;
+    float buy = (q.y - 0.08 - 0.26*fract(hb*3.3))/(0.07 + 0.05*fract(hb*9.1));
+    float bw = max(1.0 - bux*bux, 0.0)*max(1.0 - buy*buy, 0.0);
+    yb += (fract(hb*17.3) - 0.5)*2.0*rwF*step(0.30, fract(hb*23.1))*bw*bw;
     float hF, onF;
     vec2 exF;
-    bl119Row(vec2(q.x, yb), rwF, seed*1.3, qpx, hF, onF, exF);
+    bl119Row(vec2(q.x, yb), rwF, seed*1.3, qpx, 1.0, hF, onF, exF);
     /* (repair 119c, both of 119b's judges: the long face "flat, dark fields
        of horizontal stripes", "soft and smeared next to the pumpkins". Each
        stalk is a round straw lit from above: its light along its upper side
@@ -28782,7 +28800,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     /* the top: the same straw seen from above, lit toward the moon */
     float hT, onTp;
     vec2 exT;
-    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp, exT);
+    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, 0.0, hT, onTp, exT);
     /* (119b: the stalks varied in value over darker gaps; stalk ends
        standing out of it, most catching the moon and a few dark hollows;
        and the swell turning toward the front edge, the crown its lightest) */
@@ -28802,6 +28820,10 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        its own way, its own value, in a dark gap */
     vec2 ecS = vec2(max(0.016, 2.6*qpx), max(0.020, 3.2*qpx));
     vec2 ec = q/ecS;
+    /* (repair 119d D: the cut end's ends not on a grid -- each column of
+       them set at its own height and spacing, wandering as it goes) */
+    float eco = mmHash11(floor(ec.x)*3.7 + seed);
+    ec.y = ec.y*(0.82 + 0.36*eco) + eco*7.0 + 0.45*sin(q.y*29.0 + floor(ec.x)*1.9);
     float eh = mmHash21(floor(ec) + seed);
     vec2 eo = fract(ec) - 0.5 - (vec2(fract(eh*7.3), fract(eh*3.1)) - 0.5)*0.36;
     vec2 ed = vec2(cos(eh*6.2832), sin(eh*6.2832));
