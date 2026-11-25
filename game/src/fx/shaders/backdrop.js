@@ -26858,6 +26858,7 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
      shadow". All three leaves on a bale, each as big as a leaf on the
      ground, lying flat in the straw ON the crest and overlapping a little
      -- main() lights each as a blade facing the sky) */
+  float bA = mix(0.55, 0.45, onBl), b0 = mix(0.12, 0.07, onBl), b1 = mix(0.26, 0.23, onBl);
   for (int i = 0; i < 3; i++){
     float fi = float(i);
     float h = mmHash11(seed*5.7 + fi*3.31 + 0.2);
@@ -26869,7 +26870,7 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
        pixel; on a bale, lying flat) */
     float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : (0.44 + 0.14*fract(h*7.7))*(1.0 - 0.08*onBl);
     float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s);
-    float ax = i < 2 ? F.x*mix(0.55, 0.45, onBl) + (mix(0.12, 0.07, onBl) + mix(0.26, 0.23, onBl)*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
+    float ax = i < 2 ? F.x*bA + (b0 + b1*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
     ax = side*min(ax, W - R - 0.03*H);
     float ay = pkVineY(ax, yv, kv, ph, H);
     float cy = clamp(mix(ay + (0.006 + 0.045*fract(h*2.9))*H + 0.40*R*s, ay + 0.60*R*s, onBl), R*s + 0.006*H, 0.195*H - R*s);
@@ -28455,13 +28456,11 @@ float gBl119A = 1.0, gBl119F = 0.0, gBl119L = 0.0;
 /* (repair 119d D, both of survey 36's pair judges: the long face's
    courses "very regular ... like stacked brick or wicker", "a uniform,
    almost striped horizontal grain". With vr 1 (the long face; the top
-   passes 0 and is as it was) each course its own height, each stalk its
-   own length within its course, and one stalk in four on a steeper slant,
-   so it dives under the next course before its end) */
+   passes 0 and is as it was) each stalk its own length within its
+   course, and one stalk in four on a steeper slant, so it dives under the
+   next course before its end) */
 float bl119Row(vec2 p, float rowH, float sd, float px, float vr, out float h, out float on, out vec2 ex){
-  float rk0 = p.y/rowH;
-  float rk = rk0 + vr*0.07*sin(rk0*1.9 + sd*5.0);
-  float rH = rowH/(1.0 + vr*0.133*cos(rk0*1.9 + sd*5.0));   // the course's own height here
+  float rk = p.y/rowH;
   float ri = floor(rk), rf = fract(rk);
   float rh = mmHash11(ri*3.71 + sd);
   float u = p.x/((0.080 + 0.140*rh)*(1.0 + 0.55*vr)) + rh*7.3;
@@ -28472,8 +28471,8 @@ float bl119Row(vec2 p, float rowH, float sd, float px, float vr, out float h, ou
   float a = abs(2.0*sf - 1.0);
   float hw = (0.30 + 0.12*fract(h*11.3))*(1.0 - a*a*a*a*a);
   float dy = rf - cy;
-  on = clamp(0.5 + (hw - abs(dy))*rH/max(px, 1e-6), 0.0, 1.0);
-  ex = vec2((hw - dy)*rH/max(px, 1e-6), (ri + cy)*rowH);
+  on = clamp(0.5 + (hw - abs(dy))*rowH/max(px, 1e-6), 0.0, 1.0);
+  ex = vec2((hw - dy)*rowH/max(px, 1e-6), (ri + cy)*rowH);
   return (0.72 + 0.56*h)*(0.80 + 0.34*smoothstep(-0.7, 0.7, dy/max(hw, 0.05)));
 }
 #endif
@@ -28823,7 +28822,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     /* (repair 119d D: the cut end's ends not on a grid -- each column of
        them set at its own height and spacing, wandering as it goes) */
     float eco = mmHash11(floor(ec.x)*3.7 + seed);
-    ec.y = ec.y*(0.82 + 0.36*eco) + eco*7.0 + 0.45*sin(q.y*29.0 + floor(ec.x)*1.9);
+    ec.y = ec.y*(0.82 + 0.36*eco) + eco*7.0;
     float eh = mmHash21(floor(ec) + seed);
     vec2 eo = fract(ec) - 0.5 - (vec2(fract(eh*7.3), fract(eh*3.1)) - 0.5)*0.36;
     vec2 ed = vec2(cos(eh*6.2832), sin(eh*6.2832));
