@@ -28711,10 +28711,20 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        the light -- out on the flags, at the flags' light: the prop's
        values fall to its foot, and at the body's values they came back
        dark scratches on the lit stone */
-    vec3 lsC = straw*mix(vec3(1.02, 0.98, 0.90), vec3(1.10, 0.92, 0.66), fract(lsH*5.3));
-    float lsS = 1.9*(0.80 + 0.55*fract(lsH*9.1))*(0.74 + 0.50*smoothstep(-0.6, 0.6, lsU))*(0.85 + 0.35*lsT)
+    /* (round 61 repair 119b, both judges: the gate's strays "glowing
+       matchsticks", "orange-red streaks with hot edges" -- measured at up
+       to 150 of 255 on flags at 10, three times the bale's own face, and
+       the grade's lens fringe split each one red. A stray is the bale's own
+       straw at the bale's own value: gold, not orange, at the face's range,
+       its lit side a step over its shaded one, dimming toward both pointed
+       ends; and before the bale's long face, where a pumpkin stands in front
+       of it, none of the brightest) */
+    float lsF = smoothstep(0.40, 0.50, abs(q.x));
+    vec3 lsC = straw*mix(vec3(1.02, 0.98, 0.90), vec3(1.06, 0.96, 0.80), fract(lsH*5.3));
+    float lsA = 2.0*lsT - 1.0; lsA *= lsA;
+    float lsS = 1.70*(0.80 + 0.40*fract(lsH*9.1)*mix(0.45, 1.0, lsF))*(0.80 + 0.32*smoothstep(-0.6, 0.6, lsU))*(0.78 + 0.22*(1.0 - lsA*lsA))
               / mix(1.0 - 0.44*uAO, 1.0, smoothstep(0.0, 0.26, q.y/0.62))
-              * (1.0 + 1.0*step(0.0, e));           // (past the end the key turns from: the prop's light falls off there, the flags' does not)
+              * (1.0 + 0.6*step(0.0, e));           // (past the end the key turns from: the prop's light falls off there, the flags' does not)
     col = mix(col, lsC*0.78, onLs);
     gWgShade = mix(gWgShade, lsS, onLs);
     ink *= 1.0 - onLs;
