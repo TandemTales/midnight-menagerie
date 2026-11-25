@@ -42147,7 +42147,29 @@ void main(){
   rim *= 1.0 - 0.75*step(33.5, vShape)*step(vShape, 34.5)*step(40.0, vSeed);   // (round 45: nor a crate -- its side face is drawn)
 #endif
 #endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 112d: THE ROUND TOPIARIES' RIM IN THEIR OWN GREEN. Both
+     of repair 112c's judges: the walk's round topiary (far right) "has a
+     thin orange-red rim" ("an orange outline on its right edge", 3x).
+     Measured: the rim here is the room's warm uRim and the lamps' light,
+     peaking on the outermost one or two pixels (band, under the edge's
+     coverage: 0.64 of it at 1.5 px in, a third at 2), and the grade's lens
+     fringe pulls that warm pixel's red out over the dark hedge behind it --
+     the gate's piers' fault of repair 112c. On the ball-trees and the
+     tiered stands (kinds 0.22-0.78: the round forms; the cones and spirals
+     as they were) the rim is the same light in the surface's own hue (the
+     leaf's green, the box's stone) at the same luminance and the same peak
+     (0.65), a pixel further in (2.2-2.6 px, from 0.8 px, gone by 4.6), the
+     outermost pixel left to the outline's ink: lit leaf inside the edge,
+     not a warm line on it. */
+  vec3 rc112d = uRim * 0.07 + raw * 0.09;
+  float rb112d = step(29.5, vShape)*step(vShape, 30.5)*step(0.22, gTopKind)*step(gTopKind, 0.78);
+  rc112d = mix(rc112d, albedo/max(mmLum(albedo), 1e-4)*mmLum(rc112d), rb112d);
+  rim = mix(rim, 0.65*smoothstep(0.8, 2.2, fpx)*(1.0 - smoothstep(2.6, 4.6, fpx))*(0.04 + 0.96*pow(facing, 1.9)), rb112d);
+  col += rc112d * rim * uRimAmt;
+#else
   col += (uRim * 0.07 + raw * 0.09) * rim * uRimAmt;
+#endif
 
   /* --- THE CEILING --------------------------------------------------------
      Everything above still scales with the room's lamps, so a bright room could
@@ -43459,9 +43481,19 @@ void main(){
         col += uColor * stM * (3.0 + 0.8 * bv) * (0.85 + 0.30 * grain) * (1.0 + 2.6 * litG);
         col += uRim * stM * (0.060 + 0.028 * bv) * (0.80 + 0.40 * grain)
              * (0.55 + 0.75*smoothstep(0.30, -0.45, s.y)) * (0.45 + 1.85 * litG);
+        /* (ROUND 61 REPAIR 112d: THE BALL'S RIM A FEW PIXELS IN. Repair
+           112c's judge 2: "a thin orange-red rim on the sphere's outer edge"
+           of the ball finials. The ball's rim light below peaked on its last
+           three pixels (radius 0.046-0.050, half of it on the outermost),
+           against the dark hedge -- the lens fringe of the pier's arris
+           again. Now it peaks 4.5 px in (from 1.5 px, gone by 0.013 in),
+           in the stone's own hue as it was, a sixth fuller so its lit crest
+           is as bright as the old one was, and the outermost pixels are the
+           ball's own stone, never a lone bright one; the edge itself as
+           crisp as it was) */
         col += col/max(mmLum(col), 1e-4) * mmLum(uRim) * 0.22
              * (onP * smoothstep(1.0*pix, 4.0*pix, ax - hw) * (1.0 - smoothstep(4.0*pix, 0.014, ax - hw))
-              + ballM * smoothstep(0.040, 0.046, length(bc)) * (1.0 - 0.5*smoothstep(0.046, 0.050, length(bc)))
+              + ballM * 1.15 * smoothstep(1.5*pix, 4.5*pix, 0.050 - length(bc)) * (1.0 - smoothstep(4.5*pix, 0.013, 0.050 - length(bc)))
                       * clamp((bc.y - bc.x) / 0.05, 0.0, 1.0));
         col *= (1.0 + 0.34*lipB)*(1.0 - 0.20*undB)*(1.0 - 0.52*mort)*(1.0 + 0.09*onP);
         col *= 1.0 - 0.40*onP*(1.0 - smoothstep(0.0, 3.5*pix, ax - hw));
