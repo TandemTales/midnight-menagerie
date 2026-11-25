@@ -31627,6 +31627,12 @@ float wgYardSD(vec2 m, float seed){
 #if MM_SH40
   /* (the trough and the bales are the kennels' alone: the bath hall's
      program compiles only the wash corner -- the link budget) */
+/* (round 61 repair 126c) the heap's crest: a low dome along the trough with
+   two or three soft rises in it, each trough its own */
+float ydCrest(float x, float seed){
+  float hx = x/0.72;
+  return 0.531 + (0.030 + 0.015*(0.5 + 0.5*sin(hx*8.4 + 1.1 + seed*2.3)))*(1.0 - 0.75*hx*hx) + 0.003*sin(x*23.0 + seed);
+}
 vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout float ink){
   vec3 col = vec3(0.3)*E;
   {
@@ -31706,43 +31712,58 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        the wash room's smaller trough the grid opens out with the pixel,
        so a pellet is never finer than about 2 px there, and they are
        fewer. (The two rows' looks are written out, not looped: the link) */
+    /* (round 61 repair 126c -- both of 126b's judges: "uniform and lie
+       dead flat at rim height, so they read as a texture, not a heap", the
+       wash room's "all one size in an even row, like beads"; at 6x "a
+       regular diagonal weave ... like a knit pattern". The grid BROKEN: each
+       row's cells stretched and squeezed along it by a slow warp of its own
+       phase, so no two rows keep step and no diagonal runs through them; a
+       pellet's size over a wider range, and its place moved through what
+       its cell leaves it; the rows wandering up and down the slope; the
+       crest in soft rises along the trough (ydCrest), and here and there a
+       crest pellet sitting up over it from the far side of the heap. A
+       pellet still never under about 2 px across) */
     float G = max(1.0, px/0.0045);
-    float hx = p.x/0.72;
-    float crest = 0.533 + 0.041*(1.0 - hx*hx) + 0.004*sin(p.x*9.0 + seed);
-    float wq = (y - 0.522)/G;
+    float crest = ydCrest(p.x, seed);
+    float yw = 0.0035*G*sin(p.x*13.0 + seed*0.7);
+    float wq = (y - 0.522 - yw)/G;
     float jr = floor((wq + 8.0*wq*wq)/0.0115);
     float dP = 1e3;
     vec2 pu = vec2(0.0);
     {
-      float k = jr;                                 // this row
+      float k = jr;                               // this row
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
       float sc = 1.0/(1.0 + 16.0*wc);
       float cw = 0.025*G*sc;
-      float st = fract(k*0.618 + 0.2);
-      float ix = floor(p.x/cw + st);
+      float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
+      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
+      float cl = cw/(1.0 + 0.2745*cos(wa));         // this cell's own width
+      float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      vec2 c = vec2((ix + 0.5 - st + 0.16*(h - 0.5))*cw, 0.522 + G*(wc + 0.0030*sc*(h2 - 0.5)));
-      float r = (0.35 + 0.08*h2)*cw;
-      float hc = c.x/0.72;
-      vec2 v = vec2(p.x - c.x, (y - c.y)*1.18);
-      float d = length(v) - r + step(0.88, fract(h*3.7)) + step(0.533 + 0.041*(1.0 - hc*hc), c.y + 0.2*r);
+      float r = min(max((0.24 + 0.22*h2)*cl, 1.05*px), 0.47*cl);
+      vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
+                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+      float d = length(v) - r + step(0.88, fract(h*3.7))
+              + step(ydCrest(p.x - v.x, seed) + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       dP = d; pu = v/r;
     }
     {
-      float k = jr - 1.0;                           // then the nearer one below it
+      float k = jr - 1.0;                         // then the nearer one below it
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
       float sc = 1.0/(1.0 + 16.0*wc);
       float cw = 0.025*G*sc;
-      float st = fract(k*0.618 + 0.2);
-      float ix = floor(p.x/cw + st);
+      float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
+      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
+      float cl = cw/(1.0 + 0.2745*cos(wa));         // this cell's own width
+      float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      vec2 c = vec2((ix + 0.5 - st + 0.16*(h - 0.5))*cw, 0.522 + G*(wc + 0.0030*sc*(h2 - 0.5)));
-      float r = (0.35 + 0.08*h2)*cw;
-      float hc = c.x/0.72;
-      vec2 v = vec2(p.x - c.x, (y - c.y)*1.18);
-      float d = length(v) - r + step(0.88, fract(h*3.7)) + step(0.533 + 0.041*(1.0 - hc*hc), c.y + 0.2*r);
+      float r = min(max((0.24 + 0.22*h2)*cl, 1.05*px), 0.47*cl);
+      vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
+                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+      float d = length(v) - r + step(0.88, fract(h*3.7))
+              + step(ydCrest(p.x - v.x, seed) + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       if (d < dP || d < 0.0) { dP = d; pu = v/r; }
     }
     float feed = max(min(y - (crest - 0.004*G), dP), 0.004 - inX);
@@ -31761,11 +31782,25 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float onRimN = step(y, 0.522), onFd = clamp(0.5 - feed/px, 0.0, 1.0);
     vec3 topC = mix(inC*mix(1.0, 1.6, step(inX, 0.0)), feedC, onFd);
     topC = mix(topC, lipC, onRimN);
+    /* (126c -- judge 2: "a few pellets on the rim") a few pellets fallen on
+       the near board's worn lip, one cell in four, lit on the crown as the
+       heap's are, a darker pen under them than over */
+    float lw = 0.083*G;
+    float lc = floor(p.x/lw + 0.31);
+    float lh = mmHash11(lc*7.31 + seed*3.7 + 3.3);
+    float lr = max(0.0080 + 0.0030*fract(lh*5.9), 1.05*px);
+    vec2 lv = vec2(p.x - (lc + 0.19 + 0.62*fract(lh*7.7) - 0.31)*lw, (y - 0.5125 - 0.0035*(fract(lh*3.3) - 0.5))*1.18);
+    float ld = length(lv) - lr + step(fract(lh*13.1), 0.70) + step(0.66, abs(p.x));
+    float lpin = clamp(0.5 - ld/px, 0.0, 1.0);
+    float lplit = clamp(lv.y/lr*0.85 + kk*lv.x/lr*0.45 + 0.25, -1.0, 1.0);
+    topC = mix(topC, vec3(0.62, 0.44, 0.22)*E*1.40*(0.84 + 0.46*lplit), lpin);
     topC = mix(topC, dealB*0.98, step(0.588, y));                                          // the far board's top
     col = mix(col, topC, onT);
-    gWgShade = mix(gWgShade, mix(1.0 + 0.50*crestL*onFd, 1.0 + 1.10*(0.35 + 0.65*side)*smoothstep(0.9, 0.0, lipY), onRimN), onT);
+    gWgShade = mix(gWgShade, mix(mix(1.0 + 0.50*crestL*onFd, 1.0 + 1.10*(0.35 + 0.65*side)*smoothstep(0.9, 0.0, lipY), onRimN),
+                                 1.0 + 0.50*smoothstep(-0.2, 0.7, lplit), lpin), onT);
     ink = max(ink, mmInkP(tp, px, 1.2)*0.95);
-    ink = max(ink, mmInkP(y - 0.522, px, 1.0)*onT*0.30*step(0.0, inX));
+    ink = max(ink, mmInkP(y - 0.522, px, 1.0)*onT*0.30*step(0.0, inX)*(1.0 - lpin));
+    ink = max(ink, mmInkP(ld, px, 1.0)*onT*mix(0.65, 0.35, step(0.0, lv.y)));
     ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55);
     /* the end boards: their grain runs across the trough, so it is their END
        grain that faces you -- the growth rings in arcs round a heart off past
