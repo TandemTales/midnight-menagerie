@@ -30892,7 +30892,9 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      crate behind", "the bin the same value as the trough face, so the two
      merge into one slab". A FEED BIN, in its own paint and its own value:
      the deal painted a yard green long ago, worn back to the wood up its two
-     front corners; its grain drawn (lines along each board) where a noise
+     front corners -- its face a step up from the old deal's (38 -> 47 of
+     255 at 1280x800) and still a step under the trough's face in front of
+     it (54), as a far front must stay; its grain drawn (lines along each board) where a noise
      tap laid a mottle, and each board's upper arris lit, its foot a step
      down under the board over it -- on the lit colour; outlined a pen
      heavier than the trough in front of it. The pale band of meal painted
