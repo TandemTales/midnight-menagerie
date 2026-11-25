@@ -31062,13 +31062,26 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      down under the board over it -- on the lit colour; outlined a pen
      heavier than the trough in front of it. The pale band of meal painted
      on its front is gone: the meal is IN it now, under the lid) */
-  float bI = floor(b.y/0.145);
-  float bfy = fract(b.y/0.145);
+  float bI = min(floor(b.y/0.145), 4.0);   // (repair 126b: the lid's grain runs on from the top board's, unbroken)
+  float bfy = b.y/0.145 - bI;
   float bsd = smoothstep(-0.36, 0.36, kx*b.x);   // its side to the lamps
   float grnB = smoothstep(0.32, 0.0, abs(fract(b.y*45.0 + 1.3*sin(b.x*4.3 + bI*1.9 + seed)) - 0.5))*mmLod(1.0/45.0, px);
   float wearB = smoothstep(0.325, 0.350, abs(b.x) + 0.008*sin(b.y*70.0));
   vec3 paintB = vec3(0.23, 0.31, 0.22)*E*1.45*(0.86 + 0.24*fract(bI*0.618 + seed*0.1));
-  vec3 dealC = mix(paintB, vec3(0.46, 0.34, 0.20)*E*1.45, wearB)*(0.80 + 0.30*bsd);
+  /* (round 61 repair 126b -- judge 1: the planks "flat colour with no grain
+     or wear, so the box reads as a card"; judge 2: the lid "a uniform
+     bright green, cleaner than the worn bin body". The paint WORN: thinned
+     in runs along each plank so the grain shows through it as wood, and
+     chipped back to the wood at each plank's arrises -- a chip to a stretch
+     of the edge, each its own depth, some none) */
+  vec3 woodB = vec3(0.46, 0.34, 0.20)*E*1.45;
+  float thinB = smoothstep(0.30, 0.95, 0.5 + 0.5*sin(b.x*11.0 + bI*2.3 + seed + 2.5*bfy));
+  float cc = b.x*15.0 + 1.4*sin(b.x*6.0 + bI*1.7) + bI*0.37;
+  float chH = fract(floor(cc)*0.618 + bI*0.29 + 0.13), chF = fract(cc);
+  float chD = 0.019*step(0.40, chH)*chH*min(5.0*chF*(1.0 - chF), 1.0);   // this stretch's chip: how far in from the arris
+  float chipB = clamp(0.5 + (chD - min(bfy, 1.0 - bfy)*0.145)/px, 0.0, 1.0);
+  wearB = max(wearB, max(chipB, thinB*(0.28 + 0.55*grnB)));
+  vec3 dealC = mix(paintB, woodB, wearB)*(0.80 + 0.30*bsd);
   float strap = 1.0 - smoothstep(0.018, 0.018 + px, abs(abs(b.x) - 0.24));
   dealC = mix(dealC, vec3(0.10, 0.10, 0.11)*E*1.2, strap*step(b.y, 0.58));
   float onBn = clamp(0.5 - bin/px, 0.0, 1.0);
@@ -31103,7 +31116,12 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float onL = clamp(0.5 - lid/px, 0.0, 1.0);
   float lY = b.y - ly0;
   float lTop = step(0.034, lY);
-  col = mix(col, mix(paintB*(0.78 + 0.30*bsd), mix(paintB, vec3(0.46, 0.34, 0.20)*E*1.45, 0.35)*1.25, lTop), onL);
+  /* (repair 126b) the lid in the body's worn paint: its grain through the
+     thinned paint, and its front edge chipped back to the wood along the
+     arris (which stays lit); its top no cleaner than the body */
+  float chL = clamp(0.5 + (chD - abs(lY - 0.030))/px, 0.0, 1.0);
+  col = mix(col, mix(mix(paintB, woodB, max(chL, thinB*(0.20 + 0.45*grnB)))*(0.78 + 0.30*bsd),
+                     mix(paintB, woodB, 0.22 + thinB*(0.10 + 0.40*grnB))*1.25, lTop), onL);
   gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd), onL);
   ink = max(ink, mmInkP(lid, px, 1.2));
   /* the scoop in the meal, its haft propping the lid: its tin bowl at the
