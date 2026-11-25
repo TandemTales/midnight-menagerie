@@ -31053,8 +31053,9 @@ float ydTroughSD(vec2 m){
   d = min(d, wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030));
   d = min(d, mmBox(m - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));                  // the stretcher
   d = min(d, wgSeg(m, vec2(0.18, 0.56), vec2(0.34, 0.74), 0.014));                   // the scoop's handle
-  d = min(d, ydBowl(m - vec2(-1.02, 0.0)));
-  d = min(d, ydBowl(m - vec2(1.04, 0.0)));
+  /* (round 61 repair 126, the link budget: the nearer bowl only -- the
+     two stand 2 m apart, and the trough is always nearer than the other) */
+  d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
   return d;
 }
 #if MM_SH40
@@ -31385,14 +31386,17 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     col = mix(col, vec3(0.58, 0.58, 0.60)*E*1.5*(0.75 + 0.3*smoothstep(-0.01, 0.01, kk)), clamp(0.5 - scoop/px, 0.0, 1.0));
     ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
     /* the bowls, white enamel with a blue rim, water and meal in them */
-    for (int i = 0; i < 2; i++){
-      vec2 bq = p - vec2(i == 0 ? -1.02 : 1.04, 0.0);
+    /* (round 61 repair 126, the link budget: the nearer bowl only, not a
+       loop over both -- the other's every term is 0 at a pixel 2 m off) */
+    {
+      bool i0 = p.x < 0.01;
+      vec2 bq = p - vec2(i0 ? -1.02 : 1.04, 0.0);
       float bw = ydBowl(bq);
       float rim = wgEll(bq - vec2(0.0, 0.070), vec2(0.150, 0.042));
       float onB = clamp(0.5 - bw/px, 0.0, 1.0);
       col = mix(col, vec3(0.80, 0.80, 0.77)*E*1.45*(0.62 + 0.45*wgRound(clamp(bq.x/0.14, -1.0, 1.0))), onB);
       float fill = wgEll(bq - vec2(0.0, 0.073), vec2(0.118, 0.028));
-      vec3 fc = i == 0 ? vec3(0.08, 0.15, 0.19)*E : vec3(0.52, 0.40, 0.24)*E*1.2;
+      vec3 fc = i0 ? vec3(0.08, 0.15, 0.19)*E : vec3(0.52, 0.40, 0.24)*E*1.2;
       col = mix(col, fc, step(fill, 0.0));
       col = mix(col, vec3(0.16, 0.24, 0.52)*E*1.3, (1.0 - smoothstep(0.0, px + 0.004, abs(rim)))*onB);
       ink = max(ink, mmInkP(bw, px, 1.1)*0.95);
