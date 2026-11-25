@@ -26722,6 +26722,7 @@ float pkStem(vec2 m, vec3 F, float H, float seed){
    own frame and cos 5t, or the across-the-stem coordinate; which leaf;
    what part.) */
 vec4 gPkLq = vec4(0.0), gPkLp = vec4(0.0);
+vec3 gPkHu = vec3(1.0);   // (repair 119b: the vine's own hue at unit luminance, for main()'s end)
 float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   float H = msz.y, W = msz.x*0.5;
@@ -41223,10 +41224,14 @@ void main(){
         float part = gPkLp.z, lh = gPkLp.x, tu = gPkLp.y;
         vec2 la = gPkLq.xy;
         float rr = gPkLq.z;
-        vec3 lc = mix(vec3(0.34, 0.40, 0.14), vec3(0.52, 0.46, 0.14), fract(lh*3.1));
-        lc = mix(lc, vec3(0.50, 0.34, 0.13), 0.80*step(0.74, fract(lh*7.9)));
+        /* (repair 119b: the olive greener and most leaves near it, the
+           yellowing one less acid, the bronze one deeper and rarer -- lit at
+           the vine's end in main(), a bronze leaf came back gold) */
+        float yl = fract(lh*3.1);
+        vec3 lc = mix(vec3(0.30, 0.42, 0.13), vec3(0.45, 0.45, 0.17), yl*yl);
+        lc = mix(lc, vec3(0.48, 0.31, 0.12), 0.80*step(0.84, fract(lh*7.9)));
         lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
-        lc = mix(lc, vec3(0.50, 0.50, 0.26), tu);
+        lc = mix(lc, vec3(0.40, 0.50, 0.26), tu);   // (119b: its underside a pale sage, still green)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
         leaf = hue*(lum*3.10 + 0.085);
         float lfS;
@@ -41241,8 +41246,11 @@ void main(){
           lfS *= mix(1.0 - 0.32*vein, 1.0 + 0.24*vein, tu);
           lfS *= 1.0 - 0.45*crease*(1.0 - 0.6*tu);
           lfS = mix(lfS, 0.98 + 0.18*up, 0.45*tu);
-          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-3.5*pxm, -1.2*pxm, gPkLf);
-          leaf *= mix(vec3(1.0), mix(vec3(0.84, 0.94, 1.08), vec3(1.10, 1.04, 0.84), up), mmLod(gPkLp.w*0.9, pxm));
+          /* (119b: the moonlit rim peaks two pixels in from the edge, not on
+             the outline's own pixel; the shaded half's tint a deeper green,
+             where it was a blue that came back teal) */
+          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-4.2*pxm, -1.9*pxm, gPkLf)*(1.0 - 0.40*smoothstep(-1.4*pxm, -0.2*pxm, gPkLf));
+          leaf *= mix(vec3(1.0), mix(vec3(0.90, 1.00, 0.86), vec3(1.10, 1.04, 0.80), up), mmLod(gPkLp.w*0.9, pxm));
           lfS = mix(1.0, lfS, mmLod(gPkLp.w*0.9, pxm));
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
@@ -41250,6 +41258,7 @@ void main(){
         /* under the rind */
         lfS *= 1.0 - 0.55*smoothstep(0.050*Hp, 0.0, gPkBd);
         gWgShade = mix(gWgShade, lfS, gPkLeaf);
+        gPkHu = leaf/max(mmLum(leaf), 1e-4);   // (119b: the hue its light keeps -- main()'s end)
       }
     }
     albedo = mix(albedo, skin, gPkOn);
@@ -43100,6 +43109,25 @@ void main(){
      column's flutes are, and a lantern's glass and flame over everything */
   col *= 1.0 - wgInk*0.72;
   col += wgE * uPropMax * 2.8;
+#if MM_WINGS == 1 && MM_SH27
+  /* ROUND 61 REPAIR 119b: A LIT LEAF KEEPS A LEAF'S COLOUR. Both of repair
+     119's judges: the vine's lit leaves went "pale cream-grey", "milky", "a
+     bone or a stone, not a leaf" -- measured, their lit pixels at 0.20-0.30
+     saturation, the turned-up ones bluish. The light on them is the moon's
+     blue-white, the rim's white, the flags' warm bounce, each added on the
+     leaf's own colour and each paler than it, and the frame's tone curve
+     takes the rest of the chroma off a bright pixel. So the light keeps its
+     VALUE here and the leaf's own hue (gPkHu: its olive, its yellowing, its
+     bronze, its scorched margin, its sage underside) takes back the colour,
+     at the same luminance -- nothing brighter or darker: four-fifths of the
+     hue's own chroma on a dim pixel, all of it on a bright one, against the
+     curve to come. */
+  {
+    float lL = mmLum(col);
+    float ov = 0.80 + 0.22*smoothstep(0.05, 0.60, lL);
+    col = mix(col, lL*max(vec3(1.0) + (gPkHu - vec3(1.0))*ov, vec3(0.0)), gPkLeaf);
+  }
+#endif
 
   /* A LAMP CUTS THROUGH THE HAZE. Distance fog is right for a chest of drawers
      twenty-four metres back and wrong for the thing emitting the light: the
