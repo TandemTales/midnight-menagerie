@@ -26722,6 +26722,7 @@ float pkStem(vec2 m, vec3 F, float H, float seed){
    own frame and cos 5t, or the across-the-stem coordinate; which leaf;
    what part.) */
 vec4 gPkLq = vec4(0.0), gPkLp = vec4(0.0);
+vec3 gPkHu = vec3(1.0);   // (repair 119b: the vine's own hue at unit luminance, for main()'s end)
 float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   float H = msz.y, W = msz.x*0.5;
@@ -28563,15 +28564,22 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float e = kq*(-q.x);                                    // toward the shaded end
     const float YT = 0.385, EX = 0.375;
     vec2 bq = q - vec2(0.0, 0.235);
-    float bx0 = mmBox(bq, vec2(0.465, 0.205), 0.080);
+    /* (repair 119b, both judges: the top "a flat pale slab and no bulge",
+       "flat cream strips with no stalk ends". The straw swells between and
+       beyond the twines -- two centimetres over the pressed line,
+       pinched in under each twine -- so the top's silhouette is a row of
+       low swells; the top face rises with it) */
+    float twx = min(abs(q.x - 0.24), abs(q.x + 0.26));
+    float bul = 0.022*smoothstep(0.010, 0.110, twx)*(1.0 - smoothstep(0.36, 0.47, abs(q.x)));
+    float bx0 = mmBox(bq, vec2(0.465, 0.205), 0.080) - bul*smoothstep(0.10, 0.19, bq.y);
     /* the frayed edge: a stalk end in most 1.7 cm cells along the top, and
        in most 1.6 cm cells up either end, each its own length (most short,
        a few long) and set a little off its cell's middle, pointed */
     float fu = q.x/0.017 + seed*3.1;
     float fhT = mmHash11(floor(fu)*1.93 + seed*7.1);
-    float spT = (0.002 + 0.030*fhT*fhT*fhT)*step(0.38, fract(fhT*13.7))
+    float spT = (0.003 + 0.030*fhT*fhT)*step(0.38, fract(fhT*13.7))
               * max(1.0 - abs(fract(fu) - 0.5 - (fract(fhT*5.3) - 0.5)*0.40
-                              - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44, 0.0)/0.017)/0.28, 0.0);
+                              - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44 - bul, 0.0)/0.017)/0.28, 0.0);
     float fv = q.y/0.016 + seed*1.7;
     float fhE = mmHash11(floor(fv)*2.61 + seed*3.3 + step(0.0, q.x)*17.0);
     float spE = (0.002 + 0.020*fhE*fhE*fhE)*step(0.25, fract(fhE*11.9))
@@ -28611,9 +28619,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float onLs = wfIn(looseD, qpx);
     float frg = smoothstep(-0.5*qpx, 0.5*qpx, bx0);         // a stalk end past the pressed block
     float endF = step(EX + 0.005*sin(q.y*53.0 + seed*2.0), e);
-    float topY = YT + max(e - EX, 0.0)*0.45 + 0.0030*sin(q.x*41.0 + seed*3.0) + 0.0018*sin(q.x*97.0 + seed);
+    float topY = YT + max(e - EX, 0.0)*0.45 + 0.0030*sin(q.x*41.0 + seed*3.0) + 0.0018*sin(q.x*97.0 + seed) + 0.6*bul;
+    /* (119b: its front edge is stalk ends, not a ruled line -- in most cells
+       a stalk end hangs over it, pointed, each its own length) */
+    float fw = max(0.015, 2.2*qpx);
+    float fk = q.x/fw + seed*2.3;
+    float fhF = mmHash11(floor(fk)*3.17 + seed*5.3);
+    float drp = (0.003 + 0.017*fhF*fhF)*step(0.30, fract(fhF*9.1))
+              * max(1.0 - abs(fract(fk) - 0.5 - (fract(fhF*4.3) - 0.5)*0.40)/0.32, 0.0)*step(e, EX);
+    float topY0 = topY;
+    topY -= drp;
     float topF = step(topY, q.y);
-    float twx = min(abs(q.x - 0.24), abs(q.x + 0.26));
     float pin = 1.0 - smoothstep(0.0, 0.085, twx);
     /* the long face: stalks along it, pinched in under each twine */
     float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.16*pin) + 0.0070*sin(q.x*8.0 + seed*3.0) + 0.0035*sin(q.x*23.0 + q.y*11.0 + seed);
@@ -28640,9 +28656,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     frC = mix(frC, vec3(0.70, 0.66, 0.56), 0.45*step(0.86, fract(hF*2.3)));   // an old grey stalk
     /* the top: the same straw seen from above, lit toward the moon */
     float hT, onTp;
-    float vT = bl119Row(vec2(q.x*0.8, q.y - topY), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    /* (119b: the stalks varied in value over darker gaps; stalk ends
+       standing out of it, most catching the moon and a few dark hollows;
+       and the swell turning toward the front edge, the crown its lightest) */
+    float tt = clamp((q.y - topY0)/max(0.44 + bul - topY0, 0.01), 0.0, 1.0);
     float tpS = (1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))
-              * mix(0.82, 0.94 + 0.14*vT, onTp);
+              * mix(0.76, 0.88 + 0.30*vT, onTp)*(0.90 + 0.26*smoothstep(0.0, 0.60, tt));
+    vec2 tcS = vec2(max(0.018, 2.6*qpx), max(0.009, 2.0*qpx));
+    vec2 tc = vec2(q.x, q.y - topY0)/tcS + vec2(seed*1.9, 0.0);
+    float th = mmHash21(floor(tc) + seed*3.1);
+    vec2 to = fract(tc) - 0.5 - (vec2(fract(th*7.3), fract(th*3.1)) - 0.5)*0.40;
+    float tDot = clamp(0.5 + (0.32 - length(to))*tcS.y/max(qpx, 1e-6), 0.0, 1.0)*step(0.50, fract(th*11.7));
+    tpS = mix(tpS, mix(1.30 + 0.30*fract(th*5.1), 0.52, step(0.80, fract(th*2.9))), tDot);
+    /* the stalk ends hung over the front edge, each lit as an end */
+    tpS = mix(tpS, (0.98 + 0.40*fhF)*(1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))*0.84, step(q.y, topY0)*topF);
     vec3 tpC = straw*mix(vec3(1.04, 1.02, 0.92), vec3(1.10, 0.98, 0.78), fract(hT*5.9));
     /* the cut end: stalk ends, a dot or (one in three) a short stroke each
        its own way, its own value, in a dark gap */
@@ -38729,9 +38757,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      draw a made thing with ONE straight, clean inked line; a shrub, a drape,
      a statue, a planting bed and a weathered headstone keep their ragged
      edge, because a real one has it. */
-#if MM_SH40
+#if MM_SH40 || MM_SH27
   /* (round 61 repair 113, the link budget: the kennels' program draws only
-     22, 23 and 39-42 -- not compiled into it) */
+     22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
+     Grounds', 23, 27 and 86, where 86 has returned above) */
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
 #else
@@ -38888,7 +38917,9 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
 #if MM_WINGS == 1
   /* (round 29: the carved statue carries its form in its own paint) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
   if (shape > 30.5 && shape < 31.5) return 0.0;
+#endif
   if ((shape > 80.5 && shape < 83.5) || (shape > 84.5 && shape < 86.5)) return 0.0;     // (round 31: gkDraw paints them; round 37: 85, 86)
 #if MM_STONES == 1
   if (shape > 24.5 && shape < 25.5) return 0.0;     // (round 29 graft: ftDraw paints it)
@@ -40787,7 +40818,9 @@ void main(){
 #if MM_WINGS == 1
   /* (round 29 graft, GRISAILLE's: the carved statue's form is in its paint;
      the quad's uv break-up laid a grey cloud over the marble) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: not in the Pumpkin Grounds' program, which draws 23, 27 and 86) */
   if (vShape > 30.5 && vShape < 31.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#endif
   if ((vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) N = normalize(vec3(0.0, 0.30, 1.0));
 #if MM_STONES == 1
   if (vShape > 24.5 && vShape < 25.5) N = normalize(vec3(0.0, 0.30, 1.0));
@@ -41375,10 +41408,14 @@ void main(){
         float part = gPkLp.z, lh = gPkLp.x, tu = gPkLp.y;
         vec2 la = gPkLq.xy;
         float rr = gPkLq.z;
-        vec3 lc = mix(vec3(0.34, 0.40, 0.14), vec3(0.52, 0.46, 0.14), fract(lh*3.1));
-        lc = mix(lc, vec3(0.50, 0.34, 0.13), 0.80*step(0.74, fract(lh*7.9)));
+        /* (repair 119b: the olive greener and most leaves near it, the
+           yellowing one less acid, the bronze one deeper and rarer -- lit at
+           the vine's end in main(), a bronze leaf came back gold) */
+        float yl = fract(lh*3.1);
+        vec3 lc = mix(vec3(0.30, 0.42, 0.13), vec3(0.45, 0.45, 0.17), yl*yl);
+        lc = mix(lc, vec3(0.48, 0.31, 0.12), 0.80*step(0.84, fract(lh*7.9)));
         lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
-        lc = mix(lc, vec3(0.50, 0.50, 0.26), tu);
+        lc = mix(lc, vec3(0.40, 0.50, 0.26), tu);   // (119b: its underside a pale sage, still green)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
         leaf = hue*(lum*3.10 + 0.085);
         float lfS;
@@ -41393,8 +41430,11 @@ void main(){
           lfS *= mix(1.0 - 0.32*vein, 1.0 + 0.24*vein, tu);
           lfS *= 1.0 - 0.45*crease*(1.0 - 0.6*tu);
           lfS = mix(lfS, 0.98 + 0.18*up, 0.45*tu);
-          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-3.5*pxm, -1.2*pxm, gPkLf);
-          leaf *= mix(vec3(1.0), mix(vec3(0.84, 0.94, 1.08), vec3(1.10, 1.04, 0.84), up), mmLod(gPkLp.w*0.9, pxm));
+          /* (119b: the moonlit rim peaks two pixels in from the edge, not on
+             the outline's own pixel; the shaded half's tint a deeper green,
+             where it was a blue that came back teal) */
+          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-4.2*pxm, -1.9*pxm, gPkLf)*(1.0 - 0.40*smoothstep(-1.4*pxm, -0.2*pxm, gPkLf));
+          leaf *= mix(vec3(1.0), mix(vec3(0.90, 1.00, 0.86), vec3(1.10, 1.04, 0.80), up), mmLod(gPkLp.w*0.9, pxm));
           lfS = mix(1.0, lfS, mmLod(gPkLp.w*0.9, pxm));
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
@@ -41402,6 +41442,7 @@ void main(){
         /* under the rind */
         lfS *= 1.0 - 0.55*smoothstep(0.050*Hp, 0.0, gPkBd);
         gWgShade = mix(gWgShade, lfS, gPkLeaf);
+        gPkHu = leaf/max(mmLum(leaf), 1e-4);   // (119b: the hue its light keeps -- main()'s end)
       }
     }
     albedo = mix(albedo, skin, gPkOn);
@@ -41654,7 +41695,9 @@ void main(){
     /* (round 37: the Heart's marble a step down from white -- "pale, flat
        forms" -- so its modelling reads and it is not the brightest thing in
        the hall) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
     if (vShape > 30.5 && vShape < 31.5) Ew *= mix(1.0, 0.72, uStatueMod);
+#endif
 #if MM_SH82
     /* (round 45 graft, LARIMAR's: the kitchen's floor things at the prop's
        light WITHOUT the wing's material noise -- through Ew it mottled the
@@ -42275,7 +42318,7 @@ void main(){
   glossP = mix(glossP, uGloss*2.4, waterM);        // falling water catches the lamp
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) glossP = uGloss*0.12;
 #endif
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
@@ -42293,7 +42336,9 @@ void main(){
   if (vShape > 44.5) glossP = uGloss*gWfGloss;
 #endif
 #if MM_WINGS == 1
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
   if (vShape > 30.5 && vShape < 31.5) glossP = uGloss*gWfGloss;
+#endif
   if ((vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) glossP = uGloss*gWfGloss;
 #endif
   vec3 V = normalize(uCamera - vWorld);
@@ -42305,7 +42350,7 @@ void main(){
   /* a lamp on a clipped yew lights its sprays, not a smooth disc of it
      (graft: the orange and purple blotches on the maze's runs) */
   float leafK = 1.0;
-#if MM_WINGS == 1
+#if MM_WINGS == 1 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5))
     leafK = mix(1.0, 0.10 + 1.50*gYewCl*gYewCl, (vShape > 29.5 ? 1.0 - gTopWood : 1.0));
 #endif
@@ -43252,6 +43297,25 @@ void main(){
      column's flutes are, and a lantern's glass and flame over everything */
   col *= 1.0 - wgInk*0.72;
   col += wgE * uPropMax * 2.8;
+#if MM_WINGS == 1 && MM_SH27
+  /* ROUND 61 REPAIR 119b: A LIT LEAF KEEPS A LEAF'S COLOUR. Both of repair
+     119's judges: the vine's lit leaves went "pale cream-grey", "milky", "a
+     bone or a stone, not a leaf" -- measured, their lit pixels at 0.20-0.30
+     saturation, the turned-up ones bluish. The light on them is the moon's
+     blue-white, the rim's white, the flags' warm bounce, each added on the
+     leaf's own colour and each paler than it, and the frame's tone curve
+     takes the rest of the chroma off a bright pixel. So the light keeps its
+     VALUE here and the leaf's own hue (gPkHu: its olive, its yellowing, its
+     bronze, its scorched margin, its sage underside) takes back the colour,
+     at the same luminance -- nothing brighter or darker: four-fifths of the
+     hue's own chroma on a dim pixel, all of it on a bright one, against the
+     curve to come. */
+  {
+    float lL = mmLum(col);
+    float ov = 0.80 + 0.22*smoothstep(0.05, 0.60, lL);
+    col = mix(col, lL*max(vec3(1.0) + (gPkHu - vec3(1.0))*ov, vec3(0.0)), gPkLeaf);
+  }
+#endif
 
   /* A LAMP CUTS THROUGH THE HAZE. Distance fog is right for a chest of drawers
      twenty-four metres back and wrong for the thing emitting the light: the
