@@ -17168,6 +17168,17 @@ float r114Bd(float i, float r, float yl){
   return (i + 0.30*(2.0*h - 1.0))*0.56 + (fract(h*37.1) - 0.5)*0.10*yl;
 }
 #endif
+#if MM_RUGK == 6
+/* ROUND 61 REPAIR 109c: the kennels' straw field (FLOOR_FRAG's drift block)
+   o pixels off along the screen, each of its terms carried there by its own
+   screen slopes -- no tap. o = 0 is the field itself. */
+float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS, vec2 dB, vec2 dK){
+  nL += dot(dL, o); nS += dot(dS, o);
+  return max(max(0.20 + 0.30*nS + 0.34*(bank + dot(dB, o)),
+                 0.20 + 0.42*smoothstep(0.57, 0.83, nL)*smoothstep(0.26, 0.58, nS)),
+             0.44 + 0.40*(kh + dot(dK, o)) + 0.20*(nL - 0.5));
+}
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -19777,10 +19788,6 @@ void main(){
     m = max(m, 0.44 + 0.40*kh + 0.20*(nL - 0.5));
     /* its edge broken at a stalk's scale, never a ruled outline */
     float frz = (mmNoise(w*13.0 + 2.1) - 0.5)*0.070*smoothstep(0.06, 0.012, mp);
-    float mE = m + frz;
-    float body = smoothstep(0.530, 0.555, mE)*uStraw;
-    float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
-    float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
     /* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
        judges: "a flat yellow decal with a hard edge", "a flat yellow straw-
        patch cutout". A drift is a low loose HEAP: its slope, from the field's
@@ -19796,18 +19803,62 @@ void main(){
        was) */
     float mT9 = 0.20 + 0.42*min((nL - 0.57)/0.26, (nS - 0.26)/0.32);
     float mU9 = max(m, mT9);
-    vec2 dmS9 = vec2(dFdx(mU9), dFdy(mU9)), dmT9 = vec2(dFdx(mT9), dFdy(mT9));
+    vec2 dmS9 = vec2(dFdx(mU9), dFdy(mU9));
     vec2 dwX9 = vec2(dFdx(w.x), dFdy(w.x)), dwY9 = vec2(dFdx(w.y), dFdy(w.y));
     float dt9 = dwX9.x*dwY9.y - dwX9.y*dwY9.x;
     vec2 gm9 = vec2(dmS9.x*dwY9.y - dmS9.y*dwY9.x, dwX9.x*dmS9.y - dwX9.y*dmS9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
     gm9 *= min(1.0, 3.0/max(length(gm9), 1e-4));
-    if (mE > 0.43) {
-      float ht = smoothstep(0.55, 0.80, m);               // how high the drift stands
+    /* ---- ROUND 61 REPAIR 109c: A HEAP STANDS UP OFF THE BOARDS -----------
+       Both of 109b's judges: the straw heaps still "flat bright patches
+       with a lumpy lit lip, not heaps with height", "the right heap's
+       pasted-on rectangular shelf"; both of survey 34's weakest-judges, the
+       near straw "a stamped rectangle ... the patches end in a hard cut-out
+       edge". A heap reads as height by its OUTLINE. Its TOP is seen a
+       heap's height up the screen from the floor it stands on: so the top
+       drawn at this pixel is the heap's footprint hP9 pixels further down
+       -- the field there taken from this pixel's own slopes down the screen
+       (no tap). Over its far edge the top rises over the boards behind it
+       (a crest); along its near edge the footprint shows under the top (its
+       near face, as tall as the heap is high there); and the top stands
+       only over ground a little inside the footprint, so it falls away down
+       a heap's sides to the floor. The height swells along the range by a
+       heap's stride and breaks into clumps a fist across (hashes), never one
+       height along a heap: one height was the "rectangular shelf". */
+    float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
+    float sX9 = w.x/0.15;
+    float swl9 = mix(mmHash11(floor(sX9)*2.39 + 0.7), mmHash11(floor(sX9)*2.39 + 3.09), smoothstep(0.0, 1.0, fract(sX9)));
+    float kX9 = dot(w, vec2(1.0, 0.6))/0.075, kX9b = dot(w, vec2(1.0, -0.5))/0.026;
+    float kH9 = mmHash11(floor(kX9)*5.13 + 0.9);
+    float kA9 = 0.55*mix(kH9, mmHash11(floor(kX9)*5.13 + 6.03), smoothstep(0.0, 1.0, fract(kX9)))
+              + 0.45*mix(mmHash11(floor(kX9b)*3.17 + 0.2), mmHash11(floor(kX9b)*3.17 + 3.37), smoothstep(0.0, 1.0, fract(kX9b)));
+    /* (the field a few pixels off along the screen, from each term's own
+       screen slopes -- r109cF; the noise's own boxy cells drew the straight
+       runs and square corners, so the outline is the clumps' own: each
+       bulges its foot out on the flags by how big it is) */
+    vec2 dmB9 = vec2(dFdx(m), dFdy(m));
+    float gB9 = max(length(dmB9), 1e-5);
+    vec2 dnL9 = vec2(dFdx(nL), dFdy(nL)), dnS9 = vec2(dFdx(nS), dFdy(nS)), dbk9 = vec2(dFdx(bank), dFdy(bank)), dkh9 = vec2(dFdx(kh), dFdy(kh));
+    vec2 oF9 = dmB9/gB9*fh9*1.7*(kA9 - 0.5);
+    float mE = r109cF(oF9, nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
+    float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
+    float hP9 = clamp(0.085/max(mpp.x, 1e-4), 2.0, 26.0)*(0.45 + 0.95*swl9)*(0.35 + 0.65*kA9);
+    float mD9 = r109cF(oF9 - vec2(0.0, hP9), nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
+    float top9 = smoothstep(0.545, 0.565, mD9)*uStraw;
+    vec2 dmD9 = vec2(dFdx(mD9), dFdy(mD9));
+    float foot9 = smoothstep(0.530, 0.555, mE)*uStraw;
+    float body = max(foot9, top9);
+    float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
+    if (max(mE, mD9) > 0.43) {
+      /* (the surface seen at this pixel: the top where it stands, else the
+         footprint's face) */
+      float mV9 = mix(mE, max(mE, mD9), top9);
+      float cB9 = top9*(1.0 - foot9);                     // the crest, over the far edge
+      float ht = smoothstep(0.55, 0.80, mV9 - frz);       // how high the drift stands
       /* (round 41 graft: a heap is a MOUND -- its crown takes the lamps,
          its foot lies in its own shade; no second tap) */
       /* (...the lamps are over the stalls behind it: its back slope and
          crown lit, the slope toward you in its own shade) */
-      float lit = clamp(0.25 + (m - 0.53)*2.6 + 0.35*clamp(kY, -1.0, 1.0)*step(0.0, kh), 0.0, 1.0);
+      float lit = max(clamp(0.25 + (mV9 - frz - 0.53)*2.6 + 0.35*clamp(kY, -1.0, 1.0)*step(0.0, kh), 0.0, 1.0), 0.60*cB9);
       /* (repair 109: which way this pixel of the heap faces, and how steeply) */
       float gL9 = length(gm9);
       vec2 gn9 = gm9/max(gL9, 1e-4);
@@ -19822,47 +19873,65 @@ void main(){
       /* (the field steepens toward its edge, so its own slope overstates the
          distance in; measured against the captures, a third of it) */
       float dpx9 = 0.35*(mU9 + frz - 0.535)/max(length(dmS9), 1e-5);
-      float ht9 = smoothstep(0.56, 0.95, mU9);
-      float fh9 = clamp(0.055/max(mpp.x, 1e-4), 2.0, 16.0);
-      float nE9 = smoothstep(0.20, 0.60, gn9.y);
-      /* (repair 109b: the face a half again as tall -- a heap, not a mat --
-         and its lip never a ruled line: the crown's front edge comes
-         forward and back stalk by stalk, by the stalk columns' own hash) */
-      float cX9 = w.x/0.011;
-      float cH9 = mmHash11(floor(cX9)*3.71 + 1.3);
-      float lpH9 = fh9*(1.05 + 0.50*fract(cH9*2.71));
-      float face9 = nE9*step(0.0, dpx9)*(1.0 - smoothstep(lpH9*0.67, lpH9, dpx9));
-      float lip9 = nE9*(1.0 - smoothstep(0.0, 1.4, abs(dpx9 - lpH9*1.02)));
-      /* (behind the far edge the bank along the stalls rises again, so the
-         crown's stalks stand where the TONGUE falls away) */
-      vec2 gT9 = vec2(dmT9.x*dwY9.y - dmT9.y*dwY9.x, dwX9.x*dmT9.y - dwX9.y*dmT9.x)/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
-      float fT9 = smoothstep(0.20, 0.60, -gT9.y/max(length(gT9), 1e-4));
-      float dT9 = 0.35*(mT9 + frz - 0.535)/max(length(dmT9), 1e-5);
-      float col9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cX9) - 0.5));
+      float ht9 = max(smoothstep(0.56, 0.95, mU9 + mV9 - mE), 0.55*cB9);
+      /* (109c: the face is the footprint not under the top -- as tall as
+         the heap is high there; its lip the top's front edge, broken stalk
+         by stalk. The stalks hanging down the face, and the ones standing
+         over the crest, lean with their clump: a stalk column a cm across,
+         carried sideways as it runs from the top's edge) */
+      float gD9 = gB9;
+      float dl9 = (0.555 - mD9)/gD9;
+      float face9 = foot9*(1.0 - top9);
+      float lip9 = foot9*(1.0 - smoothstep(0.0, 1.4, abs(dl9)));
+      float cXs9 = (w.x + (kH9 - 0.5)*1.4*max(dl9, 0.0)*mpp.x)/0.011;
+      float cHs9 = mmHash11(floor(cXs9)*3.71 + 1.3);
+      float cOl9 = 1.0 - smoothstep(0.16, 0.34, abs(fract(cXs9) - 0.5));
       float nr9 = smoothstep(0.015, 0.011, mp);   // (repair 109b: a NEAR drift -- see below)
       /* the stalks matted in it, packed every way, two layers */
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
          centres were taken a whole cell-offset away and it drew nothing) */
-      float stk = 0.0, stT = 0.0, stU = 0.0;
+      float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0;
       if (sRes > 0.001) {
+        vec2 wS9 = w - top9*hP9*vec2(dwX9.y, dwY9.y);
         for (int l = 0; l < 2; l++){
           float cs = 0.070 - float(l)*0.022;
-          vec2 g = w/cs + float(l)*3.7;
+          vec2 g = wS9/cs + float(l)*3.7;
           vec2 gi = floor(g);
           vec2 hh = mmHash22(gi + float(l)*9.1);
-          vec2 c0 = (gi + 0.25 + 0.5*hh - float(l)*3.7)*cs;
+          vec2 of = (0.30 + 0.40*hh)*cs;
+          vec2 c0 = (gi - float(l)*3.7)*cs + of;
           float an = hh.x*6.2832;
           vec2 dir = vec2(cos(an), sin(an));
-          vec2 v = w - c0;
+          vec2 v = wS9 - c0;
           float L = cs*(0.75 + 0.55*hh.y);
           /* in the heap if its middle is -- each stalk at its own depth in the field */
-          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9, mE - dot(gm9, v));
-          float tt = clamp(dot(v, dir), -L, L);
-          vec2 dv = v - dir*tt;
-          float dd = length(dv);
-          float on = (1.0 - smoothstep(0.0034, 0.0034 + mp*1.1, dd))*inH;
-          if (on > stk) { stk = on; stT = hh.y; stU = dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0); }
+          float inH = step(0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9, mV9 - top9*0.02 - dot(gm9, v));
+          /* (109c -- survey 34: "a pattern fill of identical dashes, all the
+             same length and angle". Each stalk its own length either side of
+             its middle, ending where its length or its cell's edge stops it
+             -- never cut square by the cell, which stamped the drift into a
+             hatch -- narrowing to its tips, and bowed its own way) */
+          float h3 = fract(hh.x*13.7 + hh.y*5.3);
+          vec2 ad = max(abs(dir), vec2(1e-3));
+          vec2 fw = mix(of, cs - of, step(0.0, dir))/ad, bw = mix(cs - of, of, step(0.0, dir))/ad;
+          float wq = 0.0034 + mp*1.1;
+          float Lp = max(min(L*(0.40 + 0.95*h3), min(fw.x, fw.y) - wq), 0.0);
+          float Lm = max(min(L*(0.40 + 0.95*fract(h3*3.7)), min(bw.x, bw.y) - wq), 0.0);
+          float ta = dot(v, dir);
+          float tt = clamp(ta, -Lm, Lp);
+          float sa = tt/max(tt < 0.0 ? Lm : Lp, 1e-4);
+          float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*0.09*(Lp + Lm)*(1.0 - sa*sa);
+          float wd = 0.0034*(1.0 - 0.45*sa*sa);
+          float on = (1.0 - smoothstep(wd, wd + mp*1.1, length(vec2(ta - tt, pc))))*inH;
+          /* (109c B: the finer layer lies ON the coarser one: where its
+             stalk is, it is the one you see; and on its side away from the
+             lamps over the stalls it shades the straw under it, a stalk's
+             width or so) */
+          float sgU = pc*(dir.x < 0.0 ? -1.0 : 1.0);
+          if (l == 1) shT9 = (1.0 - on)*inH*step(abs(ta - tt), 0.5*wd)*step(0.0, -sgU)
+                           *(1.0 - smoothstep(wd + 0.0025 + 0.6*mp, wd + 0.0045 + 1.2*mp, -sgU));
+          if (on > stk || (l == 1 && on > 0.5)) { stk = max(stk, on); stT = hh.y; stU = sgU; stTop = float(l); stSa = sa; }
         }
         stk *= sRes;
       }
@@ -19871,7 +19940,7 @@ void main(){
       vec3 hay = vec3(Lm)*vec3(3.30, 2.60, 1.55)*uStraw*1.55;   // (round 41 graft: a heap a stop over the flags it lies on)
       vec3 hayD = hay*0.58*vec3(0.95, 0.88, 0.80);
       /* lit on its crown, its flank in its own shade only at the very edge */
-      float flank = smoothstep(0.540, 0.600, mE);
+      float flank = max(smoothstep(0.540, 0.600, mV9), cB9);
       vec3 mass = mix(hayD, hay*(0.55 + 0.80*lit)*(0.88 + 0.24*ht), flank);
       /* (repair 109: the flank facing the lamps lit, the one toward you in
          shade, deepest at its foot) */
@@ -19891,9 +19960,9 @@ void main(){
            its fringe reaching further out, so it reads as straw inside that
            shadow; the shadow itself untouched) */
       float crn9 = ht9*(1.0 - face9)*(1.0 - lip9);
-      float hang9 = col9*step(0.40, cH9)*step(lpH9*1.02*(0.70 - 0.60*fract(cH9*5.31)), dpx9);
+      float hang9 = cOl9*step(0.62, cHs9)*step(dl9, hP9*(0.30 + 0.60*fract(cHs9*5.31)));
       float eg9 = nr9*(1.0 - smoothstep(1.2*fh9, 2.8*fh9, dpx9))*clamp(0.35 - 0.90*gn9.y + 0.60*lam9, 0.0, 1.0);
-      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(0.56 - 0.36*hang9) + 0.30*lip9);
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(0.56 - 0.36*hang9) + 0.30*lip9*max(smoothstep(0.40, 0.80, gn9.y), cOl9*step(0.62, cHs9)));   // (109c: the lip lit along a front, and down a heap's slanting side only at the stalk ends hanging from it -- there a continuous lit lip was a bright contour)
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
       /* (repair 109: on the crown the stalks catch the light and the gaps
@@ -19901,24 +19970,50 @@ void main(){
       mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9 + 0.55*crn9 + 1.60*eg9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
       /* (109b: the crown warm and lit, its stalks most; the near edge's lit stalks warmer) */
-      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk) + 0.60*eg9*stk);
+      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk));
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.10, 1.04, 0.84), 0.60*eg9*stk);   // (109c B: the near drift's lit edge cream, not a warmer gold: its stalks are the brightest on the floor, and a gold pushed warmer lent the grade's fringe hot red pixels along the left tuft's rim)
       mass *= 1.0 + 0.30*crn9;
+      /* (ROUND 61 REPAIR 109c B -- 109b's judge 1: the drift should "build
+         into a pile, lit stalks on top of darker ones"; survey 34: "no
+         depth order, so the drift has no height". Stalks over stalks, in
+         three values: the top layer lit and warm, the end of each that
+         catches the lamps cream; the straw under it a step down where a
+         top stalk overhangs it, its gaps the deep ochre they were. Cream
+         lends the grade's colour fringe less red than the gold: at the
+         frame's sides a lit gold end on dark flags left hot red pixels) */
+      float tip9 = stTop*stk*smoothstep(0.50, 0.95, abs(stSa))*smoothstep(-0.0015, 0.0015, stU);
+      mass *= 1.0 + 0.18*stTop*stk - 0.40*shT9*sRes;
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.12, 1.04, 0.80)*1.22, 0.70*tip9);
+      /* (and the crest's own skyline, its outer pixel or two, cream and a
+         fifth under the gold's luminance: the same fringe, on a heap's lit
+         rim against the dark flags behind it) */
+      float sk9 = (mD9 - 0.555)/max(length(dmD9), 1e-5);   // pixels in from the crest's skyline
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.08, 1.04, 0.86)*0.80, 0.80*cB9*(1.0 - smoothstep(0.5, 2.0, sk9)));
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
       /* (the ink's line round a drift's foot -- its contact with the flags;
          round 41 graft: a pen line, crisp, a pixel and more) */
       /* (repair 109: broken wherever a stalk crosses it) */
-      alb *= 1.0 - 0.65*footInk*(1.0 - stk);
+      alb *= 1.0 - 0.65*footInk*(1.0 - stk)*(1.0 - top9);   // (109c: and out of sight behind the crest)
       /* (repair 109: past the body, the heap's own stalks lying out over
          its edge onto the flags, each lit along its upper side with a
          shade along the other -- the outline is their ends) */
       float sLt9 = smoothstep(-0.0015, 0.0015, stU);
       alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9)
-                    *mix(vec3(1.0), vec3(2.05, 1.85, 1.30), eg9), stk*(1.0 - body)*0.88);
-      /* (the crown's stalks standing up past its far edge, each its own height) */
-      float sU9 = fT9*step(dT9, 0.0)*step(-fh9*(0.20 + 0.80*fract(cH9*7.31)), dT9)*step(0.30, cH9)*col9*sRes*(1.0 - body);
-      alb = mix(alb, hay*(0.66 + 0.40*fract(cH9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);
+                    *mix(vec3(1.0), vec3(1.90, 1.90, 1.45), eg9), stk*(1.0 - body)*0.88);   // (109c B: the near drift's lit edge at the old luminance, less red: (2.05, 1.85, 1.30) pushed the gold past its own hue)
+      alb = mix(alb, vec3(mmLum(alb))*vec3(1.12, 1.04, 0.80)*1.15, 0.60*tip9*(1.0 - body));
+      /* (the crown's stalks standing up past its far edge, each its own
+         height; 109c: off the crest's top now, leaning with their clump) */
+      float sU9 = smoothstep(0.10, 0.70, -dmS9.y/gD9)*step(0.0, dl9)*step(dl9, fh9*(0.20 + 0.80*fract(cHs9*7.31)))*step(0.30, cHs9)*cOl9*sRes*(1.0 - body);
+      alb = mix(alb, vec3(mmLum(hay))*vec3(1.10, 1.04, 0.84)*(0.66 + 0.40*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);   // (109c B: cream, the ends that stand against the dark flags -- a gold one lent the grade's fringe a hot red pixel)
+      /* (109c: and its near foot broken by stalks hanging down over it onto
+         the flags, each its own length, in the face's shade) */
+      float dB9 = (0.535 - mE)/gD9;
+      float hgO9 = smoothstep(0.30, 0.70, dmS9.y/gD9)*step(0.0, dB9)*step(dB9, fh9*(0.15 + 0.60*fract(cHs9*5.91)))
+                 *step(0.45, fract(cHs9*2.33))*cOl9*sRes*(1.0 - body);
+      alb = mix(alb, hay*(0.46 + 0.22*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9), hgO9*0.85);
+      sU9 = max(sU9, hgO9);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
       float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
@@ -20135,8 +20230,9 @@ void main(){
      floor program: the seeded sweep found 136 pixels of the Hedge's lawn a
      level off without it. Delete it in a round that may move the Hedge.) */
   /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
-     program, MM_PAT 13, where it cost a tenth of the link time) */
-#if MM_PAT != 13
+     program, MM_PAT 13, where it cost a tenth of the link time; repair 109c:
+     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it) */
+#if MM_PAT != 13 && MM_RUGK != 6
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -30653,15 +30749,35 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
-  float arc9 = u9*hw9*(1.0 + 0.30*u9*u9);
-  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9);
+  /* (ROUND 61 REPAIR 109c C -- both of survey 34's pair judges, in the
+     winner: the weave "a perfectly regular square grid, closer to graph
+     paper or mesh than burlap", "a regular grid that looks a little like
+     brickwork or a tiled texture, not woven sacking". Burlap is a coarse
+     plain weave of uneven yarn:
+     - each thread its own thickness, a hash per row and per column (the
+       yarn 0.46-0.88 of its pitch), so the gaps between them open and
+       close and no two rows read alike;
+     - at every crossing the thread on top by turns: it swells to the light
+       at its middle and dives into shade at both ends where it goes under
+       its neighbour, lit along its upper side; the thread under it shows
+       only past the top one's edges, a step down; the gaps between dark;
+     - the columns run round the sack at its own width (u9), so they gather
+       as it narrows into the neck; the rows bow down over the belly and
+       sag with the slump at its foot.
+     No noise: the lit colour, shaded side and pooled foot are 109b's) */
+  float arc9 = u9*0.13*(1.0 + 0.30*u9*u9);
+  float wy9 = t9 - 0.026*(1.0 - u9*u9)*smoothstep(0.42, 0.10, t9) + 0.012*u9*u9*smoothstep(0.22, 0.06, t9);
   const float sp9 = 0.024;
   vec2 wc9 = vec2(arc9, wy9)/sp9;
-  vec2 wf9 = fract(wc9);
-  float wt9 = mod(floor(wc9.x) + floor(wc9.y), 2.0);
-  vec2 wq9 = (0.5 - abs(wf9 - 0.5))*sp9;
-  float gap9 = 1.0 - smoothstep(0.30*px, 1.0*px, min(wq9.x, wq9.y));
-  float wv9 = (1.0 + 0.13*mix(2.0*wf9.y - 1.0, 1.0 - 2.0*wf9.x, wt9))*(1.0 - 0.22*gap9);
+  vec2 wi9 = floor(wc9);
+  vec2 wh9 = fract(wi9*vec2(0.6180, 0.7549) + vec2(0.23, 0.61));   // (two golden-ratio steps: no two neighbours alike, and no hash's cost in the link)
+  vec2 th9 = 0.20 + 0.26*wh9;
+  vec2 wf9 = fract(wc9) - 0.5 - 0.22*(fract(wh9*7.13) - 0.5);   // (and each thread a little off its pitch)
+  float wt9 = mod(wi9.x + wi9.y, 2.0);                       // 1: the thread up the sack is on top here
+  vec2 in9 = smoothstep(-0.6*px, 0.6*px, (th9.yx - abs(wf9.yx))*sp9);   // (x: the row's thread covers this pixel; y: the column's)
+  float top9 = mix(in9.x, in9.y, wt9), und9 = mix(in9.y, in9.x, wt9);
+  float al9 = mix(wf9.x, wf9.y, wt9), cr9 = mix(wf9.y, -wf9.x, wt9)/mix(th9.y, th9.x, wt9);
+  float wv9 = mix(mix(0.63, 0.81, und9), (0.77 + 0.25*(1.0 - 4.0*al9*al9))*(1.0 + 0.10*cr9), top9);
   wv9 = mix(1.0, wv9, smoothstep(1.8*px, 3.2*px, sp9)*(1.0 - 0.6*pool9));
   /* (109b, the link: its chroma in its own paint -- a flag carried from
      here to the chroma ceiling at the end of main cost the program ~4%; the
