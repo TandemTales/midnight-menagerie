@@ -26609,6 +26609,7 @@ float gYewClWP = 0.0;    // (round 47: how withered this pixel's clump is -- the
 #define YL101A 1.00
 #define YL101B 1.52
 vec2 gTopTq = vec2(0.0, 1.0);   // (round 34 graft, VIVIANITE's: the pixel in its tier, a tiered stand's)
+float gHx112b = 0.0;   // (repair 112b: the spiral's helix -- topSD's, for its relief and its paint)
 float gTw112b = 1.0;   // (repair 112b: a cone's or a spiral's half-width at this height, metres -- topSD's)
 /* (round 61 repair 101: the walls' leaf clusters -- yewTuft101 in the wall
    program -- for a run of yew across the way, so the run and the walls
@@ -26900,6 +26901,23 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float sa = abs(m.x) - sw, sq = max(0.03 - abs(sa - yu), 0.0)/0.03;
     leaf = max((max(sa, yu) + sq*sq*0.0075)*mix(0.94, 0.92, spi), yy - (H - 0.14));   // (repair 112: its corners rounded)
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repairs 22, 96: across the cone, for its form)
+    /* ROUND 61 REPAIR 112b: ONE HELIX. Both of repair 112's judges, in the
+       winner: the spiral's groove reads weaker -- "the clipped corkscrew
+       starts to read as an ordinary fir"; judge 2, the old smooth groove
+       "shows the spiral more clearly". Three things drew the spiral's
+       turns, on two different lines: 104's and 112's groove (main's
+       hx104) climbs the form by its place across it, from a notch of the
+       outline on one side to the notch half a turn on, on the other; the
+       relief's groove -- the leaf's own form shadow, its tint and the
+       relief that turns the light -- and the turns' tipped faces
+       (reliefH, main's tu96) ran on a straight slant, 0.62 m up per metre
+       across: a turn and more across the form. Two grooves crossed on the
+       front, and the shadow band lay across the turns instead of in them.
+       Now all three wind on this one helix (hx 0 the groove, rising with
+       the turn), computed here once: the band 112 drew deep under the lip,
+       the form shadow round it turning up into light on the turn below,
+       each turn's upper face tipped to the sky between them. */
+    gHx112b = fract(yy/0.36 + asin(clamp(gTopTq.x, -1.0, 1.0))*0.15915 + 0.25);
     gTw112b = hw*(1.0 - t);   // (repair 112b: for its tufts, below)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground"; repair 104: carried on up into the mass, behind its lowest
@@ -39708,7 +39726,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       tint -= tier*0.40*smoothstep(0.15, -0.85, gTopTq.y);
       gYewTop = max(gYewTop, tier*smoothstep(0.10, 0.80, gTopTq.y)*(0.5 + 0.5*ylit)*0.8);
       /* the spiral's groove, wound up the cone */
-      float gro = (1.0 - smoothstep(0.08, 0.16, abs(fract((m.y - 0.14 + m.x*0.62)/0.36) - 0.5)))
+      /* (round 61 repair 112b: on topSD's helix, gHx112b -- this groove is
+         the leaf's form shadow round 112's band, the same line; its middle
+         a little under the lip, so the lip's tips stay in the light) */
+      float hu112b = fract(gHx112b + 0.52);
+      float gro = (1.0 - smoothstep(0.08, 0.16, abs(hu112b - 0.5)))
                 * step(0.78, gTopKind) * onLf;
       tint -= 0.55*gro;
       h -= 0.025*gro;
@@ -39721,7 +39743,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          grooves as the tiers' pom-poms do) */
       float spi = step(0.78, gTopKind)*onLf;
       float sx = clamp(gTopTq.x, -1.0, 1.0);
-      float trn = clamp(abs(fract((m.y - 0.14 + m.x*0.62)/0.36) - 0.5)*2.0, 0.0, 1.0);
+      float trn = clamp(abs(hu112b - 0.5)*2.0, 0.0, 1.0);
       h += spi*(0.10*sqrt(1.0 - sx*sx) + 0.045*sqrt(trn));
       tint -= spi*0.30*smoothstep(0.55, 1.0, abs(sx));
       gYewTop = max(gYewTop, spi*smoothstep(0.55, 0.95, trn)*(0.5 + 0.5*ylit)*0.35);
@@ -41540,7 +41562,7 @@ void main(){
     vec3 L96 = normalize(vec3(0.85*lx96, 0.60, 0.45));
     /* (a) the form */
     float sx96 = clamp(gTopTq.x, -1.0, 1.0);
-    float tu96 = sin(6.2832*fract((m96.y - 0.14 + m96.x*0.62)/0.36))*spi96;
+    float tu96 = sin(6.2832*fract(gHx112b + 0.52))*spi96;   // (repair 112b: on topSD's helix)
     vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
     float dl96 = dot(n96, L96);
     float lit96 = smoothstep(-0.40, 0.85, dl96);
@@ -41563,7 +41585,7 @@ void main(){
        edge a run of rounded tips, not a ruled line; inside it no tufts, one
        dark, deepest under the lip. The near spirals only (nr104), as 104. */
     float nr104 = spi96*smoothstep(0.010, 0.006, px96)*lf96;
-    float hx104 = fract((m96.y - 0.14)/0.36 + asin(sx96)*0.15915 + 0.25);
+    float hx104 = gHx112b;   // (repair 112b: topSD's, the same helix, computed once)
     float gx112 = m96.x/0.046 + vSeed*0.37;
     float qg112 = fract(gx112) - 0.5;
     float hb112 = 0.115 - 0.055*sqrt(max(1.0 - 4.0*qg112*qg112, 0.0))*(0.40 + 0.60*mmHash11(floor(gx112)*5.13 + vSeed));
