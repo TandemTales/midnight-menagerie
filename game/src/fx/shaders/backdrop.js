@@ -26805,6 +26805,7 @@ float pkStem(vec2 m, vec3 F, float H, float seed){
    what part.) */
 vec4 gPkLq = vec4(0.0), gPkLp = vec4(0.0);
 vec3 gPkHu = vec3(1.0);   // (repair 119b: the vine's own hue at unit luminance, for main()'s end)
+float gPkCh = 1.0;        // (repair 119d C: how much of that hue's chroma main()'s end gives it back)
 /* (repair 119c: the blade's turn on the ground and its two radii -- rb, R
    and the flattening s -- so main() measures a vein or a fold in pixels;
    and the blade's own edge in pixels, from reliefH) */
@@ -41758,7 +41759,7 @@ void main(){
         vec3 lc = mix(vec3(0.30, 0.42, 0.13), vec3(0.45, 0.45, 0.17), yl*yl);
         lc = mix(lc, vec3(0.48, 0.31, 0.12), 0.80*step(0.84, fract(lh*7.9))*(1.0 - gPkOB));
         lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
-        lc = mix(lc, vec3(0.40, 0.50, 0.26), tu);   // (119b: its underside a pale sage, still green)
+        lc = mix(lc, vec3(0.37, 0.515, 0.21), tu);   // (119b: its underside a pale sage, still green -- 119d C: a step greener, its pallor the milky lime survey 36's judges named)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
         /* (repair 119c: at the prop's light WITHOUT the wing's material
            noise -- grain, blotch and a 6 cm hashed speck, times 3.1 through
@@ -41831,7 +41832,8 @@ void main(){
           float fdP = (rr - 0.64)*length(la)/max(rr, 1e-4)*sR*lpx;   // pixels past the fold
           float cuP = smoothstep(-0.5, 0.5, fdP)*cuOn;              // the turned-up tip
           lfS = mix(lfS, 0.90, cuP);
-          lfS *= 1.0 + 0.38*mmInkP(fdP - 0.6, 1.0, 1.2)*cuOn;       // the fold, a lit edge
+          float fdI = mmInkP(fdP - 0.6, 1.0, 1.2)*cuOn;
+          lfS *= 1.0 + 0.38*fdI;                                    // the fold, a lit edge
           lfS *= 1.0 - 0.22*mmInkP(fdP + 1.4, 1.0, 1.4)*cuOn;       // its shadow on the blade
           leaf = mix(leaf, vec3(0.40, 0.50, 0.26)*(lumL*3.10 + 0.085), 0.75*cuP);
           /* (119b: the moonlit rim peaks two pixels in from the edge, not on
@@ -41839,8 +41841,20 @@ void main(){
              where it was a blue that came back teal) -- (119c: in the blade's
              own pixels; on the curl, its turned-up rim lit) */
           lfS *= 1.0 + max(mix(0.15, 0.60, up), 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
-          leaf *= mix(vec3(1.0), mix(vec3(0.90, 1.00, 0.86), vec3(1.10, 1.04, 0.80), up), mmLod(gPkLp.w*0.9, pxm));
-          lfS = mix(1.0, lfS, mmLod(gPkLp.w*0.9, pxm));
+          /* (repair 119d C, both of survey 36's pair judges: the lit leaves
+             "a pale, slightly milky lime that glows against the dark floor",
+             "pale lettuce-green". The blade MODELLED, not washed: its shaded
+             half and its cupped hollows toward the sinuses a deeper, more
+             saturated green; its lit half at the same value turned from lime
+             toward a warm leaf green, less red and blue in it, and given back
+             more of its chroma at main()'s end; the veins and the curl's lit
+             fold the only near-white) */
+          float lodC = mmLod(gPkLp.w*0.9, pxm);
+          float hol = 0.5 - 0.5*gPkLq.w;
+          leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), vec3(0.98, 1.05, 0.60), up), lodC);
+          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), 1.32, up)*(1.0 - 0.12*tu), lodC);
+          gPkCh = mix(gPkCh, 0.40, max(0.85*vein, 0.70*fdI)*lodC);
+          lfS = mix(1.0, lfS, lodC);
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
         }
@@ -43739,8 +43753,10 @@ void main(){
      curve to come. */
   {
     float lL = mmLum(col);
-    float ov = 0.80 + 0.22*smoothstep(0.05, 0.60, lL);
-    col = mix(col, lL*max(vec3(1.0) + (gPkHu - vec3(1.0))*ov, vec3(0.0)), gPkLeaf);
+    float ov = (0.80 + 0.22*smoothstep(0.05, 0.60, lL))*gPkCh;   // (119d C: x gPkCh)
+    /* (119d C: and a step of value with the chroma, so the frame's curve
+       does not take the lit half's value with it) */
+    col = mix(col, lL*(1.0 + 0.24*max(gPkCh - 1.0, 0.0))*max(vec3(1.0) + (gPkHu - vec3(1.0))*ov, vec3(0.0)), gPkLeaf);
   }
 #endif
 
