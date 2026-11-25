@@ -21705,7 +21705,9 @@ void main(){
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
        other room) */
-    att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);
+#if MM_RUGK != 6
+    att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program)
+#endif
     col += alb * uLightCol[i] * att * 1.05;
     if (uIsCeiling > 0.5) continue;
     /* The wet-floor smear: a vertical mirror of every lamp, pulled toward the
@@ -21742,6 +21744,12 @@ void main(){
   col += pudR;      // (round 39: the bath hall's windows in its standing water)
 #endif
 
+  /* (ROUND 61 REPAIR 109e part 0, the link: the kennel range's floor
+     program, MM_RUGK 6, never has a passage's open-door wedges (uWedgeK 0),
+     a sconce run (uSconce.w 0), a moonlit court (uMoonF black) or a crisp
+     floor (uCrisp 0) -- no kennels room sets one -- so none of their terms
+     is compiled into it; the same rule repair 109c used for the litter) */
+#if MM_RUGK != 6
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -21798,13 +21806,16 @@ void main(){
     col += alb * vec3(1.00, 0.64, 0.32) * acc * uSconce.w * mix(1.0, 30.0, onC) * uGain;
   }
 
+#endif
   /* THE MOON ON THE FLAGS (graft; uMoonF is black everywhere but the
      Pumpkin Grounds): a cold, even light from the open sky over the whole
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
+#if MM_RUGK != 6
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
+#endif
 
   /* ---- shaft pools: the bright ellipse where a light shaft LANDS ----------
      Without this every shaft in the game faded out in mid-air and the floor
