@@ -20674,8 +20674,10 @@ void main(){
 #endif
   /* (round 61 repair 114, the link budget: no maze room lays a rug -- the
      hedge wing and its kinds set none, so uRug.z is 0 there and this block
-     never ran in the maze's floor program (MM_PAT 13); rugCov stays 0) */
-#if MM_PAT == 13
+     never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
+     Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
+     floor has no dyes (kDye 0), so the carpet never drew there either) */
+#if MM_PAT == 13 || MM_RUGK == 6
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
