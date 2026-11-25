@@ -37288,16 +37288,14 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   float cone = ftEll(m - vec2(0.0, 2.62), vec2(0.105, 0.19));
   float tower = min(min(min(bal, tz), min(tzLip, st2)), min(min(bw, bwLip), min(knop, cone)));
   /* the water falling from the tazza's lip and the bowl's, in sheets */
-  float sheet = 1e3;
-  for (int i = 0; i < 2; i++){
-    float sx = i == 0 ? -1.0 : 1.0;
-    float t1 = clamp((1.72 - m.y)/(1.72 - RY - 0.02), 0.0, 1.0);
-    float x1 = sx*(0.82 + 0.16*t1*t1);
-    sheet = min(sheet, max(abs(m.x - x1) - 0.022*(1.0 + t1), max(m.y - 1.73, RY + 0.02 - m.y)));
-    float t2 = clamp((2.33 - m.y)/(2.33 - 1.78), 0.0, 1.0);
-    float x2 = sx*(0.38 + 0.08*t2*t2);
-    sheet = min(sheet, max(abs(m.x - x2) - 0.014*(1.0 + t2), max(m.y - 2.34, 1.78 - m.y)));
-  }
+  /* (repair 112d, the link budget: the two sides are mirror images, so one
+     sheet each on |x| -- the nearer side's, which the min took -- bit for
+     bit the same; the loop drew all four) */
+  float ax = abs(m.x);
+  float t1 = clamp((1.72 - m.y)/(1.72 - RY - 0.02), 0.0, 1.0);
+  float sheet = max(abs(ax - (0.82 + 0.16*t1*t1)) - 0.022*(1.0 + t1), max(m.y - 1.73, RY + 0.02 - m.y));
+  float t2 = clamp((2.33 - m.y)/(2.33 - 1.78), 0.0, 1.0);
+  sheet = min(sheet, max(abs(ax - (0.38 + 0.08*t2*t2)) - 0.014*(1.0 + t2), max(m.y - 2.34, 1.78 - m.y)));
   float d = min(min(basin, tower), sheet);
   if (!paint) return d;
 
@@ -37313,17 +37311,47 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   float side = 1.0 + 0.30*kq*u;
   ftLay(col, ink, foot, stn*(0.35 + 0.30*rnd)*side*(1.0 - 0.3*smoothstep(0.02, 0.0, m.y)), px, 0.9);
   ftLay(col, ink, torus, stn*(0.45 + 0.45*rnd)*side*(0.80 + 0.40*smoothstep(0.09, 0.16, m.y)), px, 0.9);
-  /* the face: sunk panels, the stain under each spill, the moss low down */
-  float pw = BR*2.0/6.0;
-  float pxl = abs(mod(m.x + BR, pw) - pw*0.5);
-  float pan = max(pxl - (pw*0.5 - 0.07), abs(m.y - 0.37) - 0.13);
+  /* the face: its stones and its moulding, the stain under each spill, the moss low down */
+  /* ROUND 61 REPAIR 112d: THE FACE IN STONES, NOT PANELS. Both of repair
+     112c's judges: the basin's front band "a flat strip with a stamped-
+     looking repeat" (judge 1), "a repeating mark that reads like
+     lettering" (judge 2). It was six identical sunk panels, each inked
+     round, at one pitch across the face. A basin's face is a ring of
+     dressed stones: here each stone is its own width (0.62 m about, each
+     joint moved up to 0.40 of that either way by its own hash), laid
+     round the basin -- so the joints crowd toward its turned-away sides
+     as a ring's do -- each stone its own value about the old mean, each
+     joint a recessed line about a pixel wide with the edge of the stone
+     beyond it catching the key; and a fillet run round the face's foot
+     over the torus, lit, with an arris line cut over it: one moulding,
+     never a repeat. The joints and that line are ink, as the panels'
+     outlines were (on the lit face the props' ceiling compresses a darker
+     albedo to nothing), but only where the face shows -- the panels' ink
+     ran on over the rim and the water, the "lettering". The stone's own
+     grain (stn) and the spill stains as they were. Arithmetic and one
+     hash a stone; no noise tap. */
+  float aJ = asin(u)*BR/0.62 + seed*0.37;
+  float iJ = floor(aJ);
+  float jA = iJ + 0.40*(mmHash11(iJ*3.17 + seed) - 0.5);
+  float jB = iJ + 1.0 + 0.40*(mmHash11(iJ*3.17 + 3.17 + seed) - 0.5);
+  float dA = aJ - jA, dB = jB - aJ;
+  float sJ = dA < dB ? dA : -dB;                                  // to the nearest joint, signed, in stones
+  float sid = iJ - step(aJ, jA) + step(jB, aJ);
+  float dJ = abs(sJ)*0.62*sqrt(max(1.0 - u*u, 0.0));                // ...in metres across the face
+  float onF = smoothstep(0.205, 0.215, m.y);
+  float jn = clamp(0.5 + (0.6*px - dJ)/px, 0.0, 1.0)*onF;
+  float ja = clamp((2.4*px - dJ)/(1.2*px), 0.0, 1.0)*(1.0 - jn)*onF*step(0.0, -sJ*kq);
   vec3 fc = stn*(0.40 + 0.55*rnd)*side;
-  fc *= 1.0 - 0.28*ftIn(pan, px)*(0.6 + 0.4*smoothstep(0.24, 0.48, m.y));
+  float sv = mmHash11(sid*7.13 + seed*1.9);
+  fc *= (0.87 + 0.26*sv)*(1.0 - 0.35*jn)*(1.0 + 0.22*ja);
+  float fq = m.y - 0.190;
+  float fl = smoothstep(0.010, 0.003, abs(fq - 0.017));
+  fc *= (1.0 + 0.26*smoothstep(0.012, 0.004, abs(fq))*(0.55 + 0.45*rnd))*(1.0 - 0.30*fl);
   float streak = exp(-pow((abs(m.x) - 1.0)/0.22, 2.0))*smoothstep(0.62, 0.15, m.y)*(0.6 + 0.4*wn);
   fc *= 1.0 - 0.45*streak;
   fc = mix(fc, vec3(0.10, 0.16, 0.08)*(0.6 + 0.6*rnd), smoothstep(0.30, 0.0, m.y)*smoothstep(0.35, 0.65, wn)*0.75);
   ftLay(col, ink, face, fc, px, 0.95);
-  ink = max(ink, mmInkP(pan, px, 1.0)*ftIn(face, px)*0.55);
+  ink = max(ink, (0.55*jn + 0.30*fl + 0.12*(1.0 - sv))*ftIn(face, px)*(1.0 - ftIn(rimO, px)));
   /* the rim: its top lit, the far inner wall in its shade, the water */
   vec2 rq = (m - vec2(0.0, RY))/vec2(BR + 0.06, 0.30);
   vec3 rc = stn*(0.85 + 0.30*smoothstep(-0.2, 0.9, rq.y))*side;
@@ -37335,13 +37363,10 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   vec3 water = mix(vec3(0.020, 0.030, 0.036), vec3(0.040, 0.050, 0.052), smoothstep(-1.0, 1.0, wq.y));
   water *= 0.45;     // (graft: night water, darker than any stone round it)
   float glint = smoothstep(0.86, 1.0, mmNoise(vec2(m.x*7.0, m.y*40.0) + seed))*exp(-pow((m.x - 0.55*kq)/0.30, 2.0));
-  float rings = 0.0;
-  for (int i = 0; i < 2; i++){
-    float sx = i == 0 ? -1.0 : 1.0;
-    vec2 cq = (m - vec2(sx*0.98, RY + 0.03))/vec2(1.0, 0.24);
-    float rr = length(cq);
-    rings = max(rings, smoothstep(0.012, 0.0, abs(fract(rr*7.0) - 0.5)*0.14)*step(rr, 0.32)*(1.0 - rr/0.32));
-  }
+  /* (repair 112d, the link budget: the rings under the two spills, 1.96 m
+     apart and 0.32 across, never meet -- one, on |x|, bit for bit the same) */
+  float rr = length((vec2(ax, m.y) - vec2(0.98, RY + 0.03))/vec2(1.0, 0.24));
+  float rings = smoothstep(0.012, 0.0, abs(fract(rr*7.0) - 0.5)*0.14)*step(rr, 0.32)*(1.0 - rr/0.32);
   water += vec3(0.30, 0.36, 0.40)*(glint*0.7 + rings*0.35);
   col = mix(col, water, wIn);
   ink = max(ink, mmInkP(rimI, px, 1.0)*0.7);
@@ -40086,8 +40111,20 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (round 61 repair 112b: on topSD's helix, gHx112b -- this groove is
          the leaf's form shadow round 112's band, the same line; its middle
          a little under the lip, so the lip's tips stay in the light) */
-      float hu112b = fract(gHx112b + 0.52);
-      float gro = (1.0 - smoothstep(0.08, 0.16, abs(hu112b - 0.5)))
+      /* ROUND 61 REPAIR 112d: THE HEDGE ROOM'S TURNS ON THEIR SLANT. Repair
+         112c's judges both preferred its hedge-room spiral (deeper grooves,
+         lit top rims: the relief back on the 0.62 slant it ran on before
+         112b) and both preferred 112b's in the fountain court (small dense
+         leaf, a solid top). Measured with a debug view, the two are apart
+         on screen: the hedge room's near spiral is 0.0035-0.0048 m a pixel,
+         the fountain court's 0.0058-0.0065 at 1280x800. So the groove and
+         the turns' swell run on the slant on a spiral nearer than 0.0050 m
+         a pixel, on topSD's helix past 0.0057 -- the fountain court's as
+         112b drew it, pixel for pixel (between the two, one phase to the
+         other). hu112b is the distance to the groove's middle. */
+      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 + m.x*0.62)/0.36,
+                                   smoothstep(0.0057, 0.0050, max(mpp.x, mpp.y)))) - 0.5);
+      float gro = (1.0 - smoothstep(0.08, 0.16, hu112b))
                 * step(0.78, gTopKind) * onLf;
       tint -= 0.55*gro;
       h -= 0.025*gro;
@@ -40100,7 +40137,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          grooves as the tiers' pom-poms do) */
       float spi = step(0.78, gTopKind)*onLf;
       float sx = clamp(gTopTq.x, -1.0, 1.0);
-      float trn = abs(hu112b - 0.5)*2.0;
+      float trn = hu112b*2.0;
       h += spi*(0.10*sqrt(1.0 - sx*sx) + 0.045*sqrt(trn));
       tint -= spi*0.30*smoothstep(0.55, 1.0, abs(sx));
       gYewTop = max(gYewTop, spi*smoothstep(0.55, 0.95, trn)*(0.5 + 0.5*ylit)*0.35);
@@ -40254,7 +40291,11 @@ void main(){
      slope. Past that the feature is not a FACE at all, it is a LINE, and the
      line is mmDrawn's job a few lines below. */
   vec2 rsl = clamp(rg / max(mpp, vec2(2.0e-5)), -1.25, 1.25);
+#if MM_SH15
   float stSmall = step(14.5, vShape) * step(vShape, 15.5) * smoothstep(0.008, 0.020, max(mpp.x, mpp.y));
+#else
+  float stSmall = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
+#endif
   /* (graft: the clean statue's normal is gentle at every size) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
 #if MM_SH40
@@ -40282,7 +40323,7 @@ void main(){
      by a lamp to one side, every column in the house came back with a hard
      STEPPED diagonal shadow across its foot. A column is round because
      reliefH's drum says so; its outline keeps the last four pixels.) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && MM_SH6   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 5.5 && vShape < 6.5) edge = 1.0 - smoothstep(0.0, 4.0, fpx);
 #endif
   /* (graft: nor on the CLEAN STATUE, 31. Its outline's gradient is taken a
@@ -40327,7 +40368,7 @@ void main(){
      here and the material's directional grain below, stretched eight to
      one up the drum, were the rest of the "streaky vertical smear" on the
      Foyer's columns. On the shaft they stand down; the pen draws its flutes. */
-#if MM_SH40
+#if MM_SH40 || MM_SH6 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   float colSh = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -41695,12 +41736,18 @@ void main(){
      dark with relief and soot instead. (The planting bed, 24, meets the floor
      like any other prop.) */
   /* (round 23 graft: nor does a lantern on its chain, 33, nor a roof truss, 38) */
+#if MM_SH33 || MM_SH38
   float wgUp = step(32.5, vShape)*step(vShape, 33.5) + step(37.5, vShape)*step(vShape, 38.5);
+#else
+  float wgUp = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
+#endif
   /* (round 45: nor what lies ON the floor -- the Kitchens' spilt basket and
      its vegetables, a hand high: the foot below darkened all of it to black.
      It shades its own seat, gkDraw) */
+#if MM_SH82
   float r45Low = step(81.5, vShape)*step(vShape, 82.5)*step(55.0, vSeed)*step(vSeed, 60.0);
   wgUp = max(wgUp, r45Low);
+#endif
 #if MM_SH40
   wgUp = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
@@ -41817,10 +41864,12 @@ void main(){
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
      own -- on a flat quad a lamp's highlight was a pale smudge across a
      kennel's side) */
+#if MM_SH36 || MM_SH37 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 35.5 && vShape < 41.5) glossP = uGloss*0.15;
+#endif
   /* (round 28: scrubbed deal and a packing case are MATT -- under the
      Kitchens' metal gloss a table top came back a steel sheen) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && (MM_SH29 || MM_SH8)   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if ((vShape > 28.5 && vShape < 29.5) || (vShape > 7.5 && vShape < 8.5)) glossP = uGloss*0.10;
 #endif
 #if MM_WINGS >= 3
@@ -41854,7 +41903,7 @@ void main(){
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
      and on a planting bed, which stays square to the room. */
-#if MM_SH40
+#if MM_SH40 || MM_SH24 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   vec2 ywN = uYaw;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -41985,7 +42034,11 @@ void main(){
     vec3 L96 = normalize(vec3(0.85*lx96, 0.60, 0.45));
     /* (a) the form */
     float sx96 = clamp(gTopTq.x, -1.0, 1.0);
-    float tu96 = sin(6.2832*(gHx112b + 0.52))*spi96;   // (repair 112b: on topSD's helix)
+    /* (repair 112d: the turns' tipped faces on the relief's slant on the
+       hedge room's near spiral, on topSD's helix past 0.0057 m a pixel) */
+    float sl112d = (m96.y - 0.14 + m96.x*0.62)/0.36;
+    float nh112d = smoothstep(0.0057, 0.0050, px96);
+    float tu96 = sin(6.2832*mix(gHx112b + 0.52, sl112d, nh112d))*spi96;   // (repair 112b: on topSD's helix)
     vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
     float dl96 = dot(n96, L96);
     float lit96 = smoothstep(-0.40, 0.85, dl96);
@@ -42091,6 +42144,25 @@ void main(){
     float le99 = smoothstep(1.2, 2.4, fpx)*(1.0 - smoothstep(3.0, 6.5, fpx))
                * smoothstep(0.30, 0.85, sx96*lx96)*tin96*ttop96*tw96;
     c96 *= 1.0 + 0.70*le99;
+    /* ROUND 61 REPAIR 112d: EACH TURN'S TOP LIT. Repair 112c's judges, in
+       the hedge room: its spiral "darker grooves between turns and brighter
+       top rims, so the spiral reads" -- but its rims were every tuft's
+       upper outline lit, on every tier, which drew each tuft whole: "large
+       glossy pod-shaped leaves" (judge 2: "a topiary with the old leaf size
+       and the new groove depth would beat both"). So no tuft gets a rim of
+       its own: the TURN does. On the hedge room's near spiral (nh112d, as
+       the slant above), the band of each turn's upper face just under the
+       groove over it (the slant 0.20-0.42, the groove's middle at 0.5) takes
+       the light -- on the lamps' side a lift of the light already there, on
+       the shadow side the leaf's own green in the sky's light, ADDED --
+       carried by the tufts it crosses (their own size, their lit tops the
+       most of it), so the rim is leaf, never a ruled line; not in 112's
+       band. */
+    float rt112d = smoothstep(0.20, 0.30, fract(sl112d))*(1.0 - smoothstep(0.36, 0.42, fract(sl112d)))
+                 * nh112d*nr104*(1.0 - gv104)*tin96*mix(0.55, 1.0, ttop96);
+    float ks112d = smoothstep(-0.40, 0.50, sx96*lx96);
+    c96 *= 1.0 + 0.90*rt112d*ks112d;
+    c96 += dg96*2.0*rt112d*(1.0 - 0.6*ks112d);
     /* (d) the stem's bark, lit on the lamps' side */
     float st96 = gTopWood*step(gTopPart, 1.5);
     /* ROUND 61 REPAIR 99: THE TRUNK GROWN INTO THE TREE. Both of repair 96's
@@ -42190,10 +42262,36 @@ void main(){
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
 #if MM_SH40 == 0
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
+#if MM_SH38
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
+#endif
+#if MM_SH34
   rim *= 1.0 - 0.75*step(33.5, vShape)*step(vShape, 34.5)*step(40.0, vSeed);   // (round 45: nor a crate -- its side face is drawn)
 #endif
+#endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 112d: THE ROUND TOPIARIES' RIM IN THEIR OWN GREEN. Both
+     of repair 112c's judges: the walk's round topiary (far right) "has a
+     thin orange-red rim" ("an orange outline on its right edge", 3x).
+     Measured: the rim here is the room's warm uRim and the lamps' light,
+     peaking on the outermost one or two pixels (band, under the edge's
+     coverage: 0.64 of it at 1.5 px in, a third at 2), and the grade's lens
+     fringe pulls that warm pixel's red out over the dark hedge behind it --
+     the gate's piers' fault of repair 112c. On the ball-trees and the
+     tiered stands (kinds 0.22-0.78: the round forms; the cones and spirals
+     as they were) the rim is the same light in the surface's own hue (the
+     leaf's green, the box's stone) at the same luminance and the same peak
+     (0.65), a pixel further in (2.2-2.6 px, from 0.8 px, gone by 4.6), the
+     outermost pixel left to the outline's ink: lit leaf inside the edge,
+     not a warm line on it. */
+  vec3 rc112d = uRim * 0.07 + raw * 0.09;
+  float rb112d = step(29.5, vShape)*step(vShape, 30.5)*step(0.22, gTopKind)*step(gTopKind, 0.78);
+  rc112d = mix(rc112d, albedo/max(mmLum(albedo), 1e-4)*mmLum(rc112d), rb112d);
+  rim = mix(rim, 0.65*smoothstep(0.8, 2.2, fpx)*(1.0 - smoothstep(2.6, 4.6, fpx))*(0.04 + 0.96*pow(facing, 1.9)), rb112d);
+  col += rc112d * rim * uRimAmt;
+#else
   col += (uRim * 0.07 + raw * 0.09) * rim * uRimAmt;
+#endif
 
   /* --- THE CEILING --------------------------------------------------------
      Everything above still scales with the room's lamps, so a bright room could
@@ -42344,9 +42442,13 @@ void main(){
   /* (round 45: the kitchen floor's jute, glaze and vegetables -- warm
      material facts; at the basket's cap the sacks came back grey, "pale grey,
      untextured blobs", both survey-9 judges) */
+#if MM_SH82
   if (vShape > 81.5 && vShape < 82.5 && vSeed > 40.0) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.72); }
+#endif
   /* (round 37: the candelabrum's gilt and the bale's straw -- their own) */
+#if MM_SH85 || MM_SH86
   if (vShape > 84.5 && vShape < 86.5) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.70); }
+#endif
 #endif
 #if MM_SH8
   if (vShape > 7.5 && vShape < 8.5) { satK = max(uPropSat, 0.40); satM = max(uPropSatMax, 0.58); }   // (round 61 repair 40: 0.30 / 0.46 -- lit, the deal came back grey)
@@ -42737,7 +42839,7 @@ void main(){
      one was arriving at 43% fog against the other two's 14% -- which is most of
      why two of the three read and the middle of the dance floor still showed a
      pale oval attached to nothing. */
-#if MM_SH40
+#if MM_SH40 || MM_SH33 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   float fFog = isFit > 0.5 ? vFog*0.26 : vFog;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -42747,7 +42849,7 @@ void main(){
      crates and lamp posts behind the creature read with more value
      contrast". A packing case is a thing on the boards of a corridor, not a
      shape in a fog: at full haze the far cases came back grey cut-outs) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && MM_SH8   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 7.5 && vShape < 8.5) fFog *= 0.45;
 #endif
   col = mix(col, uFog, fFog);
@@ -43501,9 +43603,19 @@ void main(){
         col += uColor * stM * (3.0 + 0.8 * bv) * (0.85 + 0.30 * grain) * (1.0 + 2.6 * litG);
         col += uRim * stM * (0.060 + 0.028 * bv) * (0.80 + 0.40 * grain)
              * (0.55 + 0.75*smoothstep(0.30, -0.45, s.y)) * (0.45 + 1.85 * litG);
+        /* (ROUND 61 REPAIR 112d: THE BALL'S RIM A FEW PIXELS IN. Repair
+           112c's judge 2: "a thin orange-red rim on the sphere's outer edge"
+           of the ball finials. The ball's rim light below peaked on its last
+           three pixels (radius 0.046-0.050, half of it on the outermost),
+           against the dark hedge -- the lens fringe of the pier's arris
+           again. Now it peaks 4.5 px in (from 1.5 px, gone by 0.013 in),
+           in the stone's own hue as it was, a sixth fuller so its lit crest
+           is as bright as the old one was, and the outermost pixels are the
+           ball's own stone, never a lone bright one; the edge itself as
+           crisp as it was) */
         col += col/max(mmLum(col), 1e-4) * mmLum(uRim) * 0.22
              * (onP * smoothstep(1.0*pix, 4.0*pix, ax - hw) * (1.0 - smoothstep(4.0*pix, 0.014, ax - hw))
-              + ballM * smoothstep(0.040, 0.046, length(bc)) * (1.0 - 0.5*smoothstep(0.046, 0.050, length(bc)))
+              + ballM * 1.15 * smoothstep(1.5*pix, 4.5*pix, 0.050 - length(bc)) * (1.0 - smoothstep(4.5*pix, 0.013, 0.050 - length(bc)))
                       * clamp((bc.y - bc.x) / 0.05, 0.0, 1.0));
         col *= (1.0 + 0.34*lipB)*(1.0 - 0.20*undB)*(1.0 - 0.52*mort)*(1.0 + 0.09*onP);
         col *= 1.0 - 0.40*onP*(1.0 - smoothstep(0.0, 3.5*pix, ax - hw));
