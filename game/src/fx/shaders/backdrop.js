@@ -31079,7 +31079,8 @@ float wgFeedSD(vec2 m, float seed){
      haft: its front edge and the top it shows, and the gap under it, so
      the bin is one solid form with its inside showing) */
   float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;
-  float lid = min(max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056)),
+  float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);   // (126d: its underside, shown as it lifts)
+  float lid = min(max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056)),
                   max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0)));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
@@ -31103,7 +31104,8 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
   float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;   // (repair 126 B: the lid ajar, its underside)
-  float lid = max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056));
+  float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);
+  float lid = max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
@@ -31157,7 +31159,11 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   dealC = mix(dealC, vec3(0.10, 0.10, 0.11)*E*1.2, strap*step(b.y, 0.58));
   float onBn = clamp(0.5 - bin/px, 0.0, 1.0);
   col = mix(col, dealC, onBn);
-  gWgShade = mix(gWgShade, (1.0 + 0.40*smoothstep(0.80, 0.97, bfy) - 0.30*smoothstep(0.22, 0.02, bfy))*(1.05 - 0.24*grnB*(1.0 - strap)), onBn);
+  /* (round 61 repair 126d -- survey 36's pair judges, both: its green planks
+     flat. Modelled across from the lamps' side, on the lit colour: that
+     side lifted, the far side as it was -- nothing dimmed) */
+  gWgShade = mix(gWgShade, (1.0 + 0.40*smoothstep(0.80, 0.97, bfy) - 0.30*smoothstep(0.22, 0.02, bfy))*(1.05 - 0.24*grnB*(1.0 - strap))
+                           *(1.0 + 0.13*smoothstep(0.25, 1.0, bsd)), onBn);
   ink = max(ink, mmInkP(bin, px, 1.6));
   ink = max(ink, mmInkP(abs(bfy - 0.5)*0.145 - 0.0725, px, 1.0)*0.6*onBn);
   /* the gap under the lid: the bin's dark inside, and the sack of meal
@@ -31190,11 +31196,42 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   /* (repair 126b) the lid in the body's worn paint: its grain through the
      thinned paint, and its front edge chipped back to the wood along the
      arris (which stays lit); its top no cleaner than the body */
-  float chL = clamp(0.5 + (chD - abs(lY - 0.030))/px, 0.0, 1.0);
-  col = mix(col, mix(mix(paintB, woodB, max(chL, thinB*(0.20 + 0.45*grnB)))*(0.78 + 0.30*bsd),
-                     mix(paintB, woodB, 0.22 + thinB*(0.10 + 0.40*grnB))*1.25, lTop), onL);
-  gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd), onL);
+  /* (round 61 repair 126d -- survey 36's pair judges, both: the open lid "a
+     thin plank with a faint edge", "a flat slab that hovers at an angle with
+     no visible hinge contact". A LID WITH A THICKNESS: its front edge a step
+     up into the lamps' light, its lower arris catching a thinner line; under
+     it, where it lifts, its underside in shade (a wedge, none at the hinge,
+     about 4 px at its propped end); 126b's chipped, worn paint carried onto
+     its lower arris (chips of their own) and its two ends (worn to the wood);
+     and at the left, where it rests on the box, its HINGE: an iron strap down
+     the lid's front and on down the box's top board, the knuckle across the
+     joint with its pin lit) */
+  float cc2 = b.x*13.0 + 1.1*sin(b.x*5.0 + 2.0);
+  float chH2 = fract(floor(cc2)*0.618 + 0.71), chF2 = fract(cc2);
+  float chD2 = 0.015*step(0.45, chH2)*chH2*min(5.0*chF2*(1.0 - chF2), 1.0);
+  float chL = max(clamp(0.5 + (chD - abs(lY - 0.030))/px, 0.0, 1.0),
+                  max(clamp(0.5 + (chD2 - abs(lY - 0.002))/px, 0.0, 1.0),
+                      smoothstep(0.364, 0.382, abs(b.x) + 0.006*sin(lY*90.0 + b.x))));
+  float under = step(lY, 0.0);
+  col = mix(col, mix(mix(mix(paintB, woodB, max(chL, thinB*(0.20 + 0.45*grnB)))*(0.90 + 0.30*bsd),
+                         mix(paintB, woodB, 0.22 + thinB*(0.10 + 0.40*grnB))*1.25, lTop),
+                     mix(paintB, woodB, 0.30)*0.58, under), onL);
+  gWgShade = mix(gWgShade, (1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd)
+                              + 0.45*(1.0 - smoothstep(0.0, max(0.003, 0.9*px), abs(lY - 0.003)))*(0.35 + 0.65*bsd))*(1.0 - under), onL);
+  gWgShade = mix(gWgShade, 0.85, under*onL);
   ink = max(ink, mmInkP(lid, px, 1.2));
+  ink = max(ink, mmInkP(lY, px, 1.0)*0.55*onL*step(0.0005, uT));   // the arris over the underside
+  ink = max(ink, mmInkP(lY - 0.034, px, 1.0)*0.40*onL);              // and the one between its front and its top
+  /* the hinge */
+  float hgX = abs(b.x + 0.320) - 0.017;
+  float hgS = max(hgX, max(0.528 - b.y, b.y - ly0 - 0.030));                  // the strap, box to lid
+  float hgK = max(abs(b.x + 0.320) - 0.024, abs(b.y - 0.5855) - 0.0060);      // the knuckle over the joint
+  float onHg = clamp(0.5 - min(hgS, hgK)/px, 0.0, 1.0);
+  float pinG = 1.0 - smoothstep(0.0, max(0.0040, 1.1*px), length(b - vec2(-0.314, 0.5875)));
+  col = mix(col, vec3(0.12, 0.115, 0.12)*E*1.30*(1.0 + 1.1*step(hgK, 0.0)*smoothstep(0.581, 0.589, b.y)), onHg);   // (the knuckle round, lit on its top)
+  col = mix(col, vec3(0.62, 0.56, 0.46)*E*1.45, pinG*onHg);
+  gWgShade = mix(gWgShade, 1.0 + 0.8*pinG, onHg);
+  ink = max(ink, mmInkP(min(hgS, hgK), px, 1.0)*0.85);
   /* the scoop in the meal, its haft propping the lid: its tin bowl at the
      rim, its haft ash, lit along its side to the lamps */
   float onSc = clamp(0.5 - scoop/px, 0.0, 1.0);
