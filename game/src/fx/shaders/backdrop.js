@@ -31371,6 +31371,22 @@ float gTrH126 = 0.0, gTrU126 = 0.0;
    smaller spill of its own in the same manner: its own phase, wider cells
    (fewer pellets), more of them bare, a pellet bigger for the farther
    eye) */
+/* (round 61 repair 126d -- both of 126c's judges: "one horizontal band",
+   "same-size dots on one line", the wash room's "a single evenly spaced
+   dotted line ... no pellets nearer the camera and no clusters"; and the
+   pellets on the trestles' feet "caps on the legs", "knobs on the trestle
+   legs". The spill IN DEPTH and in CLUSTERS: the cells dealt three to a
+   group, a group kept or bare floor as a whole, and its pellets drawn in
+   toward its middle, so they lie two to four together with bare flags
+   between; each group at its own depth on the flags -- from the quad's
+   foot, the nearest the floor comes, back toward the trough's shade, the
+   ones under the trough reaching farthest -- and each pellet a little off
+   its group's depth; a nearer pellet a little bigger, a farther one
+   smaller; sizes over a wider range. No pellet on or touching a trestle's
+   foot: a pellet there is moved along the flags clear of the foot, and
+   dropped if its cell has no room for it. The lit tops and dark near
+   edges, the pellets past the outer feet and the wash room's own smaller
+   spill all as 126c drew them) */
 float ydTrPellet(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float CW = 0.046 + 0.014*wr;
@@ -31380,16 +31396,29 @@ float ydTrPellet(vec2 p, float seed){
   float ax = abs((fc + 0.5)*CW);
   float fan = smoothstep(0.06, 0.40, ax);
   float fo = step(0.42, ax);                      // out by the trestles' feet and past them
+  float gq = (fc + 1.0)/3.0;
+  float rel = floor(fract(gq)*3.0 + 0.5) - 1.0;     // -1, 0, 1: this cell's place in its group
+  float gh = fract(floor(gq)*0.7549 + 0.21 + 0.43*wr);
+  float dep = clamp(fract(gh*7.13 + 0.1) + 0.36*(h2 - 0.5), 0.0, 1.0);   // the group's depth, each pellet a little off it
   gTrH126 = step(0.78, fract(fh*7.3));
-  float r = mix(0.0105 + 0.0045*h2, 0.0095, gTrH126)*(1.0 + 0.40*wr);
+  float r = mix(0.0092 + 0.0085*h2, 0.0095, gTrH126)*(1.0 + 0.40*wr)*(1.18 - 0.36*dep);
   float sd = h3 > 0.5 ? 1.0 : -1.0;
-  float two = step(fract(fh*13.7), 0.34)*(1.0 - gTrH126);
-  vec2 q = p - vec2((fc + 0.5 + (0.30*(h3 - 0.5) - 0.20*sd)*(1.0 - 0.5*two))*CW, r + mix(0.050*(1.0 - 0.75*fan), 0.016, fo)*fract(fh*11.3));
+  float two = step(fract(fh*13.7), 0.30)*(1.0 - gTrH126);
+  float cx = (fc + 0.5 - 0.27*rel + (0.22*(h3 - 0.5) - 0.16*sd)*(1.0 - 0.5*two))*CW;
+  /* clear of the trestles' feet (|x| 0.48 and 0.72, 3 cm round) */
+  float acx = abs(cx);
+  float fN = acx < 0.60 ? 0.48 : 0.72;
+  float clr = 0.042 + r*(1.0 + 1.6*two);
+  acx = abs(acx - fN) < clr ? fN + (acx < fN ? -clr : clr) : acx;
+  cx = clamp(sign(cx)*acx, fc*CW + 0.8*r, (fc + 1.0)*CW - 0.8*r);
+  float bad = step(abs(abs(cx) - fN), clr - 0.003);
+  vec2 q = p - vec2(cx, r + mix(0.085 - 0.020*fan, 0.058, fo)*dep);
   float e = length(q*vec2(mix(0.80, 0.36, gTrH126), 1.0)) - r;
   vec2 q2 = q - vec2(sd*1.75*r, (h2 - 0.5)*0.8*r);
   float e2 = length(q2*vec2(0.86, 1.0)) - 0.78*r + 1.0 - two;
   gTrU126 = (e2 < e ? q2.y/(0.78*r) : q.y/r);
-  return min(e, e2) + step(mix(0.62 - 0.30*fan, 0.50, fo) - 0.16*wr, fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
+  float keepG = mix(0.62 - 0.16*fan, 0.74, fo) + 0.06*wr + step(0.765, ax);   // (past the outer feet always some)
+  return min(e, e2) + bad + step(keepG, fract(gh*9.7 + 0.3)) + step(0.78 + 0.08*wr + 0.12*step(0.765, ax), fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
 }
 float ydTroughSD(vec2 m, float seed){
   float d = min(ydTroughF(m), ydTroughT(m));
