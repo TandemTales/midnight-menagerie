@@ -31331,7 +31331,7 @@ float gTrH126 = 0.0, gTrU126 = 0.0;
 float ydTrPellet(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float CW = 0.046 + 0.014*wr;
-  float fc = floor(p.x/CW);
+  float fc = floor(p.x*(21.739 - 5.072*wr));         // (p.x/CW)
   float fh = fract(fc*0.618 + 0.37 + 0.29*wr);
   float h2 = fract(fh*5.1 + 0.2), h3 = fract(fh*3.7);
   float ax = abs((fc + 0.5)*CW);
@@ -31346,7 +31346,7 @@ float ydTrPellet(vec2 p, float seed){
   vec2 q2 = q - vec2(sd*1.75*r, (h2 - 0.5)*0.8*r);
   float e2 = length(q2*vec2(0.86, 1.0)) - 0.78*r + 1.0 - two;
   gTrU126 = (e2 < e ? q2.y/(0.78*r) : q.y/r);
-  return min(e, e2) + step(mix(0.62 - 0.30*fan, 0.50, fo) - 0.16*wr, fract(fh*17.9)) + step(0.86, abs(p.x));
+  return min(e, e2) + step(mix(0.62 - 0.30*fan, 0.50, fo) - 0.16*wr, fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
 }
 float ydTroughSD(vec2 m, float seed){
   float d = min(ydTroughF(m), ydTroughT(m));
