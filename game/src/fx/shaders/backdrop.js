@@ -19824,6 +19824,7 @@ void main(){
     float hP9 = clamp(0.085/max(mpp.x, 1e-4), 2.0, 26.0)*(0.45 + 0.95*swl9)*(0.35 + 0.65*kA9);
     float mD9 = r109cF(oF9 - vec2(0.0, hP9), nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
     float top9 = smoothstep(0.545, 0.565, mD9)*uStraw;
+    vec2 dmD9 = vec2(dFdx(mD9), dFdy(mD9));
     float foot9 = smoothstep(0.530, 0.555, mE)*uStraw;
     float body = max(foot9, top9);
     float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
@@ -19870,7 +19871,7 @@ void main(){
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
          centres were taken a whole cell-offset away and it drew nothing) */
-      float stk = 0.0, stT = 0.0, stU = 0.0;
+      float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0;
       if (sRes > 0.001) {
         vec2 wS9 = w - top9*hP9*vec2(dwX9.y, dwY9.y);
         for (int l = 0; l < 2; l++){
@@ -19903,7 +19904,14 @@ void main(){
           float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*0.09*(Lp + Lm)*(1.0 - sa*sa);
           float wd = 0.0034*(1.0 - 0.45*sa*sa);
           float on = (1.0 - smoothstep(wd, wd + mp*1.1, length(vec2(ta - tt, pc))))*inH;
-          if (on > stk) { stk = on; stT = hh.y; stU = pc*(dir.x < 0.0 ? -1.0 : 1.0); }
+          /* (109c B: the finer layer lies ON the coarser one: where its
+             stalk is, it is the one you see; and on its side away from the
+             lamps over the stalls it shades the straw under it, a stalk's
+             width or so) */
+          float sgU = pc*(dir.x < 0.0 ? -1.0 : 1.0);
+          if (l == 1) shT9 = (1.0 - on)*inH*step(abs(ta - tt), 0.5*wd)*step(0.0, -sgU)
+                           *(1.0 - smoothstep(wd + 0.0025 + 0.6*mp, wd + 0.0045 + 1.2*mp, -sgU));
+          if (on > stk || (l == 1 && on > 0.5)) { stk = max(stk, on); stT = hh.y; stU = sgU; stTop = float(l); stSa = sa; }
         }
         stk *= sRes;
       }
@@ -19942,8 +19950,25 @@ void main(){
       mass *= 0.80 + 0.38*stk*(0.6 + 0.4*stT)*(1.0 + 0.20*ht9 + 0.55*crn9 + 1.60*eg9) - (0.14 + 0.10*ht9)*(1.0 - stk)*sRes;   // (round 41 graft: the stalks a texture of the mass, not a scribble; round 47: a stop more of them, so a drift reads as STRAW and not a gold stain)
       mass = mix(mass, mass*vec3(1.10, 1.02, 0.86), 0.5*stT*stk);
       /* (109b: the crown warm and lit, its stalks most; the near edge's lit stalks warmer) */
-      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk) + 0.60*eg9*stk);
+      mass = mix(mass, mass*vec3(1.14, 1.04, 0.80), crn9*(0.35 + 0.45*stk));
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.10, 1.04, 0.84), 0.60*eg9*stk);   // (109c B: the near drift's lit edge cream, not a warmer gold: its stalks are the brightest on the floor, and a gold pushed warmer lent the grade's fringe hot red pixels along the left tuft's rim)
       mass *= 1.0 + 0.30*crn9;
+      /* (ROUND 61 REPAIR 109c B -- 109b's judge 1: the drift should "build
+         into a pile, lit stalks on top of darker ones"; survey 34: "no
+         depth order, so the drift has no height". Stalks over stalks, in
+         three values: the top layer lit and warm, the end of each that
+         catches the lamps cream; the straw under it a step down where a
+         top stalk overhangs it, its gaps the deep ochre they were. Cream
+         lends the grade's colour fringe less red than the gold: at the
+         frame's sides a lit gold end on dark flags left hot red pixels) */
+      float tip9 = stTop*stk*smoothstep(0.50, 0.95, abs(stSa))*smoothstep(-0.0015, 0.0015, stU);
+      mass *= 1.0 + 0.18*stTop*stk - 0.40*shT9*sRes;
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.12, 1.04, 0.80)*1.22, 0.70*tip9);
+      /* (and the crest's own skyline, its outer pixel or two, cream and a
+         fifth under the gold's luminance: the same fringe, on a heap's lit
+         rim against the dark flags behind it) */
+      float sk9 = (mD9 - 0.555)/max(length(dmD9), 1e-5);   // pixels in from the crest's skyline
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.08, 1.04, 0.86)*0.80, 0.80*cB9*(1.0 - smoothstep(0.5, 2.0, sk9)));
       alb = mix(alb, mass, body*0.96);
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -19956,11 +19981,12 @@ void main(){
          shade along the other -- the outline is their ends) */
       float sLt9 = smoothstep(-0.0015, 0.0015, stU);
       alb = mix(alb, hay*(0.58 + 0.40*stT)*(0.72 + 0.50*sLt9)*(0.90 + 0.25*stp9*lam9)
-                    *mix(vec3(1.0), vec3(2.05, 1.85, 1.30), eg9), stk*(1.0 - body)*0.88);
+                    *mix(vec3(1.0), vec3(1.90, 1.90, 1.45), eg9), stk*(1.0 - body)*0.88);   // (109c B: the near drift's lit edge at the old luminance, less red: (2.05, 1.85, 1.30) pushed the gold past its own hue)
+      alb = mix(alb, vec3(mmLum(alb))*vec3(1.12, 1.04, 0.80)*1.15, 0.60*tip9*(1.0 - body));
       /* (the crown's stalks standing up past its far edge, each its own
          height; 109c: off the crest's top now, leaning with their clump) */
       float sU9 = smoothstep(0.10, 0.70, -dmS9.y/gD9)*step(0.0, dl9)*step(dl9, fh9*(0.20 + 0.80*fract(cHs9*7.31)))*step(0.30, cHs9)*cOl9*sRes*(1.0 - body);
-      alb = mix(alb, hay*(0.66 + 0.40*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);
+      alb = mix(alb, vec3(mmLum(hay))*vec3(1.10, 1.04, 0.84)*(0.66 + 0.40*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);   // (109c B: cream, the ends that stand against the dark flags -- a gold one lent the grade's fringe a hot red pixel)
       /* (109c: and its near foot broken by stalks hanging down over it onto
          the flags, each its own length, in the face's shade) */
       float dB9 = (0.535 - mE)/gD9;
