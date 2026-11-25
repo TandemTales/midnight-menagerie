@@ -31643,12 +31643,6 @@ float wgYardSD(vec2 m, float seed){
 #if MM_SH40
   /* (the trough and the bales are the kennels' alone: the bath hall's
      program compiles only the wash corner -- the link budget) */
-/* (round 61 repair 126c) the heap's crest: a low dome along the trough with
-   two or three soft rises in it, each trough its own */
-float ydCrest(float x, float seed){
-  float hx = x/0.72;
-  return 0.531 + (0.030 + 0.015*(0.5 + 0.5*sin(hx*8.4 + 1.1 + seed*2.3)))*(1.0 - 0.75*hx*hx) + 0.003*sin(x*23.0 + seed);
-}
 vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout float ink){
   vec3 col = vec3(0.3)*E;
   {
@@ -31736,11 +31730,17 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        phase, so no two rows keep step and no diagonal runs through them; a
        pellet's size over a wider range, and its place moved through what
        its cell leaves it; the rows wandering up and down the slope; the
-       crest in soft rises along the trough (ydCrest), and here and there a
+       crest a low dome with two or three soft rises along it, each trough
+       its own, and here and there a
        crest pellet sitting up over it from the far side of the heap. A
        pellet still never under about 2 px across) */
     float G = max(1.0, px/0.0045);
-    float crest = ydCrest(p.x, seed);
+    float hx = p.x/0.72;
+    float ca = hx*8.4 + 1.1 + seed*2.3;
+    float rs = 0.0375 + 0.0075*sin(ca), dm = 1.0 - 0.75*hx*hx;
+    float crS = 0.531 + rs*dm;                          // (the dome and its rises)
+    float dCr = 0.0875*cos(ca)*dm - 2.083*rs*hx;        // (and their slope: a pellet's own crest, from its centre's x)
+    float crest = crS + 0.003*sin(p.x*23.0 + seed);
     float yw = 0.0035*G*sin(p.x*13.0 + seed*0.7);
     float wq = (y - 0.522 - yw)/G;
     float jr = floor((wq + 8.0*wq*wq)/0.0115);
@@ -31757,11 +31757,11 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      float r = min(max((0.24 + 0.22*h2)*cl, 1.05*px), 0.47*cl);
+      float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
                     (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
-              + step(ydCrest(p.x - v.x, seed) + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
+              + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       dP = d; pu = v/r;
     }
     {
@@ -31775,11 +31775,11 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      float r = min(max((0.24 + 0.22*h2)*cl, 1.05*px), 0.47*cl);
+      float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
                     (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
-              + step(ydCrest(p.x - v.x, seed) + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
+              + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       if (d < dP || d < 0.0) { dP = d; pu = v/r; }
     }
     float feed = max(min(y - (crest - 0.004*G), dP), 0.004 - inX);
