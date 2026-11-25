@@ -31045,7 +31045,24 @@ float ydTroughT(vec2 t){ return wgQuad(t, vec2(-0.76, 0.50), vec2(0.76, 0.50), v
 float ydBowl(vec2 b){
   return min(wgEll(b - vec2(0.0, 0.070), vec2(0.150, 0.042)), mmBox(b - vec2(0.0, 0.036), vec2(0.126, 0.036), 0.012));
 }
-float ydTroughSD(vec2 m){
+/* (round 61 repair 126 A: a few pellets of the feed spilled on the flags at
+   the trough's foot, between its trestles, and a broken stalk of straw
+   or two among them -- the range's trough only, the wash room's stands too
+   far off for them to read: one to a 6 cm cell, two cells in five bare,
+   each its own size, one kept cell in four a stalk's piece lying along the
+   flags (gTrH126 1). Long fine stalks, laid by their alpha in a carrier as
+   the bales' loose stalks are, cost the program ~4% of its link: cut) */
+float gTrH126 = 0.0;
+float ydTrPellet(vec2 p, float seed){
+  float fc = floor(p.x/0.060);
+  float fh = fract(fc*0.618 + 0.37);
+  float fs = 0.85 + 0.40*fract(fh*5.1);
+  gTrH126 = step(0.75, fract(fh*7.3));
+  float r = mix(0.0140*fs, 0.0095, gTrH126);
+  vec2 q = p - vec2((fc + 0.5 + 0.24*(fract(fh*3.7) - 0.5))*0.060, r);
+  return length(q*vec2(mix(0.78, 0.36, gTrH126), 1.0)) - r + step(fh, 0.40) + step(0.40, abs(p.x)) + step(seed, 62.5);
+}
+float ydTroughSD(vec2 m, float seed){
   float d = min(ydTroughF(m), ydTroughT(m));
   d = min(d, mmBox(vec2(abs(m.x) - 0.78, m.y - 0.43), vec2(0.035, 0.14), 0.006));     // the end boards
   vec2 a = vec2(abs(m.x), m.y);
@@ -31056,7 +31073,7 @@ float ydTroughSD(vec2 m){
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
   d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
-  return d;
+  return min(d, ydTrPellet(m, seed));   // (repair 126 A)
 }
 #if MM_SH40
   /* (round 61 repair 97: the bales are the kennels' alone -- their form is
@@ -31327,7 +31344,7 @@ float wgYardSD(vec2 m, float seed){
      "potentially uninitialized" and its optimiser paid for them) */
   float pt, r;
 #if MM_SH40
-  if (seed < 70.0) r = ydTroughSD(vec2(m.x*ydMir(seed), m.y));
+  if (seed < 70.0) r = ydTroughSD(vec2(m.x*ydMir(seed), m.y), seed);
   else if (seed < 80.0) r = ydBalesSD(m, seed, pt);
   else
 #endif
@@ -31350,41 +31367,124 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float scoop = wgSeg(p, vec2(0.18, 0.56), vec2(0.34, 0.74), 0.014);
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
+    /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
+       boards with a stamped band and an untextured interior", "an empty grey
+       plank box ... every plank edge the same thin dark outline". The grain
+       DRAWN where two noise taps laid a mottle: lines run along each board,
+       a hand's breadth of wander in them; each board's upper arris lit and
+       its foot a step down under the board over it) */
     float bI = step(0.40, p.y);
-    float gr = mmNoise(vec2(p.x*3.0, p.y*55.0) + seed + bI*7.0);
-    /* (the grain: dark streaks run along each board, knots here and there) */
-    float gs = mmNoise(vec2(p.x*1.6 + bI*3.0, p.y*140.0) + seed*1.3);
+    float side = smoothstep(-0.76, 0.76, kk*p.x);   // 0 the end away from the lamps, 1 the end toward them
     float knot = smoothstep(0.020, 0.008, length(vec2((fract(p.x*1.7 + bI*0.37 + seed*0.11) - 0.5)/1.7, p.y - (bI > 0.5 ? 0.45 : 0.35))));
-    vec3 deal = vec3(0.44, 0.30, 0.18)*E*1.40*(0.68 + 0.42*mmHash11(bI*5.3 + seed))*(0.78 + 0.30*gr);
-    deal *= 1.0 - 0.32*smoothstep(0.55, 0.80, gs)*mmLod(0.007, px) - 0.45*knot;
-    deal *= 0.72 + 0.42*smoothstep(-0.76, 0.76, kk*p.x);
-    col = mix(col, deal*0.70*(0.85 + 0.25*gr), clamp(0.5 - legs/px, 0.0, 1.0));
+    float grn = smoothstep(0.32, 0.0, abs(fract(p.y*45.0 + 1.4*sin(p.x*3.7 + bI*2.3 + seed)) - 0.5))*mmLod(1.0/45.0, px);
+    vec3 dealB = vec3(0.44, 0.30, 0.18)*E*1.33*(0.68 + 0.42*mmHash11(bI*5.3 + seed))*(0.72 + 0.42*side);
+    vec3 deal = dealB*(1.0 - 0.45*knot);
+    float fy = fract((p.y - 0.30)/0.10);
+    float bev = 1.0 + 0.30*smoothstep(0.80, 0.96, fy) - 0.20*smoothstep(0.18, 0.02, fy);
+    float onF = clamp(0.5 - fr/px, 0.0, 1.0);
+    col = mix(col, dealB*0.70, clamp(0.5 - legs/px, 0.0, 1.0));
     ink = max(ink, mmInkP(legs, px, 1.1)*0.9);
-    col = mix(col, deal, clamp(0.5 - fr/px, 0.0, 1.0));
+    col = mix(col, deal, onF);
+    /* (its grain and its arrises on the LIT colour, gWgShade, after the
+       prop's ceiling -- laid in the paint, the knee pressed them flat) */
+    gWgShade = mix(gWgShade, bev*(1.05 - 0.32*grn), onF);
     ink = max(ink, mmInkP(fr, px, 1.3));
-    ink = max(ink, mmInkP(p.y - 0.40, px, 1.0)*clamp(0.5 - fr/px, 0.0, 1.0)*0.75);
+    ink = max(ink, mmInkP(p.y - 0.40, px, 1.0)*onF*0.75);
     /* the nails at each board's end, a rust dot under each */
     float nl = length(vec2(abs(p.x) - 0.66, mod(p.y - 0.30, 0.10) - 0.05)) - 0.010;
-    col = mix(col, vec3(0.06)*E, (1.0 - smoothstep(0.0, px, nl))*clamp(0.5 - fr/px, 0.0, 1.0));
+    col = mix(col, vec3(0.06)*E, (1.0 - smoothstep(0.0, px, nl))*onF);
     /* two iron bands round it, a rust bloom under each */
-    float band = 1.0 - smoothstep(0.016, 0.016 + px, abs(abs(p.x) - 0.40));
-    col = mix(col, vec3(0.11, 0.10, 0.10)*E*1.3, band*clamp(0.5 - fr/px, 0.0, 1.0));
-    col = mix(col, vec3(0.40, 0.18, 0.08)*E*1.2, (1.0 - band)*smoothstep(0.05, 0.0, abs(abs(p.x) - 0.40) - 0.016)*smoothstep(0.44, 0.30, p.y)*0.45*clamp(0.5 - fr/px, 0.0, 1.0));
-    /* the top: the near rim's lit edge, the meal heaped in it, the far rim */
+    float bx = abs(p.x) - 0.40;
+    float band = 1.0 - smoothstep(0.016, 0.016 + px, abs(bx));
+    col = mix(col, vec3(0.11, 0.10, 0.10)*E*1.3, band*onF);
+    col = mix(col, vec3(0.40, 0.18, 0.08)*E*1.2, (1.0 - band)*smoothstep(0.05, 0.0, abs(bx) - 0.016)*smoothstep(0.44, 0.30, p.y)*0.45*onF);
+    /* (repair 126 A) a rivet through each band at each board: its dome dark
+       iron, lit on the lamps' side, a glint at its crown -- on the lit
+       colour, so the ceiling cannot eat it */
+    vec2 rq = vec2(bx*sign(p.x)*kk, mod(p.y - 0.30, 0.10) - 0.047);   // x toward the lamps
+    float rv = length(rq) - 0.0092;
+    float onRv = clamp(0.5 - rv/px, 0.0, 1.0)*onF;
+    float hl = smoothstep(0.0070, 0.0, length(rq - vec2(0.0030, 0.0032)));
+    col = mix(col, vec3(0.13, 0.12, 0.12)*E*1.3*(0.70 + 1.10*hl), onRv);
+    gWgShade = mix(gWgShade, 1.0 + 1.6*hl*hl, onRv);
+    ink = max(ink, mmInkP(rv, px, 1.0)*0.55*onF);
+    /* the top (repair 126 A -- judge 2: "the inside lighter than its outer
+       face, so it reads as a closed lid"; the brief: FILLED). Seen from a
+       standing eye: the near board's top, a worn lip lit on the lamps' side;
+       the feed heaped in it, kibble, the pellets on its crest each lit on
+       its upper side with the dark between them, its near slope in the near board's shade and its crest in the
+       lamps; the crest's edge the crest pellets' own tops, so it is broken;
+       above it the far board's inner face deep in shade, which is what
+       makes it hollow; the far board's top; at each end the end board's
+       inner face, a step lighter */
     float onT = clamp(0.5 - tp/px, 0.0, 1.0);
-    float meal = wgQuad(p, vec2(-0.68, 0.515), vec2(0.68, 0.515), vec2(0.64, 0.585), vec2(-0.64, 0.585));
-    vec3 inC = vec3(0.10, 0.075, 0.05)*E;
-    vec3 mealC = vec3(0.62, 0.50, 0.32)*E*1.35*(0.80 + 0.30*mmNoise(p*vec2(40.0, 90.0) + seed))*(0.70 + 0.45*smoothstep(0.52, 0.58, p.y));
-    col = mix(col, mix(inC, mealC, clamp(0.5 - meal/px, 0.0, 1.0)), onT);
-    col = mix(col, deal*1.45, onT*(1.0 - smoothstep(0.0, px*2.0 + 0.006, p.y - 0.50)));     // the near rim, lit
-    col = mix(col, deal*0.95, onT*smoothstep(0.585, 0.590, p.y));                          // the far rim
+    float y = p.y;
+    float inX = 0.735 - (y - 0.50)*0.60 - abs(p.x);   // > 0: inside the end boards
+    /* (the crest a column of pellets at a time -- the columns drawn on a
+       warped run, so they crowd and thin along it -- each column its own
+       height, its pellet its own size, one in five missing, a notch) */
+    float xw = p.x + 0.0055*sin(p.x*47.0 + seed);
+    float ci = floor(xw/0.024);
+    float ch = fract(ci*0.618 + seed*0.13);
+    float cxc = (ci + 0.5)*0.024 + (ch - 0.5)*0.004;
+    float hx = cxc/0.68;
+    float crest = 0.545 + 0.016*(1.0 - hx*hx) + 0.005*sin(cxc*11.0 + seed) + 0.009*(fract(ch*3.7) - 0.5);
+    float cr = (0.0062 + 0.0052*fract(ch*7.1))*step(fract(ch*11.3), 0.80);
+    vec2 cq = vec2(xw - cxc, (y - crest)*1.30);
+    float feed = max(min(y - (crest - 0.005), length(cq) - cr), 0.004 - inX);
+    /* (each crest pellet lit on its upper side, the dark between two; the
+       heap's body under them a gradient from the near board's shade up into
+       the lamps) */
+    vec2 pu = cq/max(cr, 1e-4);
+    float pin = clamp(0.5 - (length(cq) - cr)/px, 0.0, 1.0)*step(crest - 0.010, y);
+    float plit = clamp(pu.y*0.85 + kk*pu.x*0.45 + 0.25, -1.0, 1.0);
+    float hgt = clamp((y - 0.522)/max(crest - 0.522, 0.01), 0.0, 1.0);
+    vec3 feedC = vec3(0.62, 0.44, 0.22)*E*1.40*(0.48 + 0.62*hgt*hgt)*mix(0.86, 0.84 + 0.40*plit, pin);
+    feedC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, 0.0045, y - 0.522));   // wet and dark where it meets the near board
+    float crestL = smoothstep(-0.2, 0.7, plit)*pin;
+    vec3 inC = vec3(0.10, 0.075, 0.05)*E*(0.75 + 0.60*smoothstep(crest, 0.588, y));
+    float lipY = (y - 0.500)/0.022;
+    vec3 lipC = dealB*1.60*(1.0 + 0.35*smoothstep(0.55, 0.0, lipY));
+    float onRimN = step(y, 0.522), onFd = clamp(0.5 - feed/px, 0.0, 1.0);
+    vec3 topC = mix(inC*mix(1.0, 1.6, step(inX, 0.0)), feedC, onFd);
+    topC = mix(topC, lipC, onRimN);
+    topC = mix(topC, dealB*0.98, step(0.588, y));                                          // the far board's top
+    col = mix(col, topC, onT);
+    gWgShade = mix(gWgShade, mix(1.0 + 0.50*crestL*onFd, 1.0 + 1.10*(0.35 + 0.65*side)*smoothstep(0.9, 0.0, lipY), onRimN), onT);
     ink = max(ink, mmInkP(tp, px, 1.2)*0.95);
-    ink = max(ink, mmInkP(meal, px, 1.0)*onT*0.5);
-    col = mix(col, deal*0.82, clamp(0.5 - ends/px, 0.0, 1.0));
+    ink = max(ink, mmInkP(y - 0.522, px, 1.0)*onT*0.30*step(0.0, inX));
+    ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55);
+    /* the end boards: their grain runs across the trough, so it is their END
+       grain that faces you -- the growth rings in arcs round a heart off past
+       each board's outer edge; the top lit */
+    float onE = clamp(0.5 - ends/px, 0.0, 1.0);
+    float eb = step(0.43, p.y);
+    vec2 eq = vec2(abs(p.x) - 0.85, p.y - mix(0.30, 0.47, eb));
+    float er = length(eq*vec2(1.0, 1.25));
+    float ring = smoothstep(0.30, 0.0, abs(fract(er/0.018) - 0.5))*mmLod(0.018, px);
+    col = mix(col, dealB*0.84, onE);
+    gWgShade = mix(gWgShade, (1.04 - 0.34*ring)*(1.0 + 0.45*smoothstep(0.553, 0.566, p.y)), onE);
     ink = max(ink, mmInkP(ends, px, 1.2));
-    /* the tin scoop */
-    col = mix(col, vec3(0.58, 0.58, 0.60)*E*1.5*(0.75 + 0.3*smoothstep(-0.01, 0.01, kk)), clamp(0.5 - scoop/px, 0.0, 1.0));
-    ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
+    ink = max(ink, mmInkP(p.y - 0.43, px, 1.0)*0.60*onE);
+    /* the scoop (repair 126 A -- judge 2: "the stick across the top is a
+       single grey bar"): a tin scoop dug into the feed, the feed in its
+       mouth, a cold glint on its far lip toward the lamps; its haft ash,
+       lit along its side to the lamps and its upper side */
+    vec2 sq = p - vec2(0.150, 0.553);
+    float sb = wgEll(sq, vec2(0.046, 0.018));
+    float sm = wgEll(sq - vec2(0.003, 0.0045), vec2(0.036, 0.0095));
+    float onSb = clamp(0.5 - sb/px, 0.0, 1.0);
+    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.55 + 0.60*smoothstep(-1.0, 0.8, kk*sq.x/0.046))*(0.80 + 0.30*smoothstep(-0.018, 0.010, sq.y));
+    col = mix(col, mix(tin, feedC*0.85, clamp(0.5 - sm/px, 0.0, 1.0)), onSb);
+    gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*px, abs(sm)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
+    ink = max(ink, mmInkP(sb, px, 1.0)*0.80);
+    vec2 hq = p - vec2(0.18, 0.56);
+    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/0.014, -1.0, 1.0);
+    float hlt = clamp(hu*(0.66 - 0.75*kk), -1.0, 1.0);
+    float onH = clamp(0.5 - scoop/px, 0.0, 1.0);
+    col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.78 + 0.40*hlt), onH);
+    gWgShade = mix(gWgShade, 1.0 + 0.30*max(hlt, 0.0), onH);
+    ink = max(ink, mmInkP(scoop, px, 1.0)*0.85);
     /* the bowls, white enamel with a blue rim, water and meal in them */
     /* (round 61 repair 126, the link budget: the nearer bowl only, not a
        loop over both -- the other's every term is 0 at a pixel 2 m off) */
@@ -31403,6 +31503,13 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     }
     /* the whole in shade toward the flags */
     col *= 1.0 - 0.32*smoothstep(0.10, 0.0, p.y);
+    /* (round 61 repair 126 A) the pellets spilled on the flags at its foot,
+       the feed's colour lit on their upper side and inked round, and the
+       straw's pieces gold -- in the lamps' light, not the trough's shade */
+    float pel = ydTrPellet(p, seed);
+    float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
+    col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y)), onPl);
+    ink = max(ink, mmInkP(pel, px, 1.0)*0.55*onPl);
     return col;
   }
 }
