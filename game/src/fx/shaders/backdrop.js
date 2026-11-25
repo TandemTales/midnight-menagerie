@@ -31082,13 +31082,20 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
      lumps, each lump's crown lit */
   float gap = max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0));
   float onG = clamp(0.5 - gap/px, 0.0, 1.0)*(1.0 - onBn);
-  float mt = 0.580 + 0.60*(ly0 - 0.580) + 0.007*abs(sin(b.x*130.0));
+  /* (round 61 repair 126b -- judge 1: the meal in the gap "a hard sawtooth
+     strip that looks like a serrated metal edge". Soft lumps: a lump to a
+     cell of a run warped so they come wide and narrow, each its own
+     height, round-topped, pinched between) */
+  float mxw = b.x*24.0 + 1.3*sin(b.x*9.0 + seed);
+  float mf = fract(mxw);
+  float mt = 0.578 + 0.60*(ly0 - 0.580) + 0.013*(0.35 + 0.65*fract(floor(mxw)*0.618 + 0.3))*4.0*mf*(1.0 - mf);
+  float inM = clamp((mt - b.y)/px + 0.5, 0.0, 1.0);
   vec3 gC = mix(vec3(0.05, 0.04, 0.03)*E*(0.8 + 0.6*smoothstep(ly0, ly0 - 0.03, b.y)),
-                vec3(0.70, 0.54, 0.30)*E*1.45*(0.55 + 0.60*smoothstep(mt - 0.024, mt, b.y)), step(b.y, mt));
+                vec3(0.70, 0.54, 0.30)*E*1.45*(0.55 + 0.60*smoothstep(mt - 0.024, mt, b.y)), inM);
   float roll = step(b.y, 0.591 + 0.003*sin(b.x*45.0));
   gC = mix(gC, vec3(0.47, 0.32, 0.10)*E*1.40*(0.70 + 0.45*smoothstep(0.570, 0.590, b.y)), roll);
   col = mix(col, gC, onG);
-  gWgShade = mix(gWgShade, 1.0 + 0.45*step(b.y, mt)*(1.0 - roll)*smoothstep(mt - 0.012, mt, b.y), onG);
+  gWgShade = mix(gWgShade, 1.0 + 0.45*inM*(1.0 - roll)*smoothstep(mt - 0.014, mt, b.y)*(0.75 + 0.5*clamp(kx*(mf - 0.5)*2.0 + 0.5, 0.0, 1.0)), onG);
   /* the lid, ajar: resting on the back of the rim at the left and propped
      open at the right; its front edge in the bin's paint, and its top arris
      lit full -- the edge the lamps catch -- and the top it shows above it,
@@ -31624,28 +31631,67 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float onT = clamp(0.5 - tp/px, 0.0, 1.0);
     float y = p.y;
     float inX = 0.735 - (y - 0.50)*0.60 - abs(p.x);   // > 0: inside the end boards
-    /* (the crest a column of pellets at a time -- the columns drawn on a
-       warped run, so they crowd and thin along it -- each column its own
-       height, its pellet its own size, one in five missing, a notch) */
-    float xw = p.x + 0.0055*sin(p.x*47.0 + seed);
-    float ci = floor(xw/0.024);
-    float ch = fract(ci*0.618 + seed*0.13);
-    float cxc = (ci + 0.5)*0.024 + (ch - 0.5)*0.004;
-    float hx = cxc/0.68;
-    float crest = 0.545 + 0.016*(1.0 - hx*hx) + 0.005*sin(cxc*11.0 + seed) + 0.009*(fract(ch*3.7) - 0.5);
-    float cr = (0.0062 + 0.0052*fract(ch*7.1))*step(fract(ch*11.3), 0.80);
-    vec2 cq = vec2(xw - cxc, (y - crest)*1.30);
-    float feed = max(min(y - (crest - 0.005), length(cq) - cr), 0.004 - inX);
-    /* (each crest pellet lit on its upper side, the dark between two; the
-       heap's body under them a gradient from the near board's shade up into
-       the lamps) */
-    vec2 pu = cq/max(cr, 1e-4);
-    float pin = clamp(0.5 - (length(cq) - cr)/px, 0.0, 1.0)*step(crest - 0.010, y);
+    /* (round 61 repair 126b -- both of 126's judges: "one even row of
+       beads, not a mound", "a fine speckle close to texture noise at 1x"
+       in the wash room. A HEAP: its crest rising to the trough's middle
+       and falling to the ends, and the whole of it pellets, in rows that
+       recede up the slope -- each row a step smaller and closer than the
+       one in front of it, set off by its own phase, each pellet its own
+       size and place, one in eight missing -- the nearer row drawn over
+       the lower part of the row behind it, so they overlap row on row;
+       the crest's edge the top pellets' own tops, their crowns lit. In
+       the wash room's smaller trough the grid opens out with the pixel,
+       so a pellet is never finer than about 2 px there, and they are
+       fewer. (The two rows' looks are written out, not looped: the link) */
+    float G = max(1.0, px/0.0045);
+    float hx = p.x/0.72;
+    float crest = 0.533 + 0.041*(1.0 - hx*hx) + 0.004*sin(p.x*9.0 + seed);
+    float wq = (y - 0.522)/G;
+    float jr = floor((wq + 8.0*wq*wq)/0.0115);
+    float dP = 1e3;
+    vec2 pu = vec2(0.0);
+    {
+      float k = jr;                                 // this row
+      float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
+      float sc = 1.0/(1.0 + 16.0*wc);
+      float cw = 0.025*G*sc;
+      float st = fract(k*0.618 + 0.2);
+      float ix = floor(p.x/cw + st);
+      float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
+      float h2 = fract(h*7.13 + 0.31);
+      vec2 c = vec2((ix + 0.5 - st + 0.16*(h - 0.5))*cw, 0.522 + G*(wc + 0.0030*sc*(h2 - 0.5)));
+      float r = (0.35 + 0.08*h2)*cw;
+      float hc = c.x/0.72;
+      vec2 v = vec2(p.x - c.x, (y - c.y)*1.18);
+      float d = length(v) - r + step(0.88, fract(h*3.7)) + step(0.533 + 0.041*(1.0 - hc*hc), c.y + 0.2*r);
+      dP = d; pu = v/r;
+    }
+    {
+      float k = jr - 1.0;                           // then the nearer one below it
+      float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
+      float sc = 1.0/(1.0 + 16.0*wc);
+      float cw = 0.025*G*sc;
+      float st = fract(k*0.618 + 0.2);
+      float ix = floor(p.x/cw + st);
+      float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
+      float h2 = fract(h*7.13 + 0.31);
+      vec2 c = vec2((ix + 0.5 - st + 0.16*(h - 0.5))*cw, 0.522 + G*(wc + 0.0030*sc*(h2 - 0.5)));
+      float r = (0.35 + 0.08*h2)*cw;
+      float hc = c.x/0.72;
+      vec2 v = vec2(p.x - c.x, (y - c.y)*1.18);
+      float d = length(v) - r + step(0.88, fract(h*3.7)) + step(0.533 + 0.041*(1.0 - hc*hc), c.y + 0.2*r);
+      if (d < dP || d < 0.0) { dP = d; pu = v/r; }
+    }
+    float feed = max(min(y - (crest - 0.004*G), dP), 0.004 - inX);
+    /* (each pellet lit on its upper side and toward the lamps, the dark
+       between them; the heap's body a gradient from the near board's shade
+       up into the lamps) */
+    float pin = clamp(0.5 - dP/px, 0.0, 1.0);
     float plit = clamp(pu.y*0.85 + kk*pu.x*0.45 + 0.25, -1.0, 1.0);
     float hgt = clamp((y - 0.522)/max(crest - 0.522, 0.01), 0.0, 1.0);
-    vec3 feedC = vec3(0.62, 0.44, 0.22)*E*1.40*(0.48 + 0.62*hgt*hgt)*mix(0.86, 0.84 + 0.40*plit, pin);
+    vec3 feedC = vec3(0.62, 0.44, 0.22)*E*1.40*(0.48 + 0.62*hgt*hgt)*mix(0.46, 0.84 + 0.46*plit, pin);
     feedC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, 0.0045, y - 0.522));   // wet and dark where it meets the near board
-    float crestL = smoothstep(-0.2, 0.7, plit)*pin;
+    float crestL = smoothstep(-0.2, 0.7, plit)*pin*(0.4 + 0.6*hgt);
     vec3 inC = vec3(0.10, 0.075, 0.05)*E*(0.75 + 0.60*smoothstep(crest, 0.588, y));
     float lipY = (y - 0.500)/0.022;
     vec3 lipC = dealB*1.60*(1.0 + 0.35*smoothstep(0.55, 0.0, lipY));
