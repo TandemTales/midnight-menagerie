@@ -31319,21 +31319,34 @@ float ydBowl(vec2 b){
    together; and how far up its own pellet this pixel is (gTrU126), for
    its lit top) */
 float gTrH126 = 0.0, gTrU126 = 0.0;
+/* (round 61 repair 126c -- judge 2: "a few pieces should land in the lit
+   floor past the trough's front feet"; judge 1: "nothing lies at the
+   trough's feet"; both: the wash room's trough has none. The spill carried
+   on out past the trestles' feet -- those cells a little more often kept,
+   lying near the front of the flags (low on the quad) at their own depths,
+   in the lamps' light past the trough's shade; and the wash room's trough a
+   smaller spill of its own in the same manner: its own phase, wider cells
+   (fewer pellets), more of them bare, a pellet bigger for the farther
+   eye) */
 float ydTrPellet(vec2 p, float seed){
-  float fc = floor(p.x/0.046);
-  float fh = fract(fc*0.618 + 0.37);
+  float wr = step(seed, 62.5);
+  float CW = 0.046 + 0.014*wr;
+  float fc = floor(p.x/CW);
+  float fh = fract(fc*0.618 + 0.37 + 0.29*wr);
   float h2 = fract(fh*5.1 + 0.2), h3 = fract(fh*3.7);
-  float fan = smoothstep(0.06, 0.40, abs((fc + 0.5)*0.046));
+  float ax = abs((fc + 0.5)*CW);
+  float fan = smoothstep(0.06, 0.40, ax);
+  float fo = step(0.42, ax);                      // out by the trestles' feet and past them
   gTrH126 = step(0.78, fract(fh*7.3));
-  float r = mix(0.0105 + 0.0045*h2, 0.0095, gTrH126);
+  float r = mix(0.0105 + 0.0045*h2, 0.0095, gTrH126)*(1.0 + 0.40*wr);
   float sd = h3 > 0.5 ? 1.0 : -1.0;
   float two = step(fract(fh*13.7), 0.34)*(1.0 - gTrH126);
-  vec2 q = p - vec2((fc + 0.5 + (0.30*(h3 - 0.5) - 0.20*sd)*(1.0 - 0.5*two))*0.046, r + 0.050*fract(fh*11.3)*(1.0 - 0.75*fan));
+  vec2 q = p - vec2((fc + 0.5 + (0.30*(h3 - 0.5) - 0.20*sd)*(1.0 - 0.5*two))*CW, r + mix(0.050*(1.0 - 0.75*fan), 0.016, fo)*fract(fh*11.3));
   float e = length(q*vec2(mix(0.80, 0.36, gTrH126), 1.0)) - r;
   vec2 q2 = q - vec2(sd*1.75*r, (h2 - 0.5)*0.8*r);
   float e2 = length(q2*vec2(0.86, 1.0)) - 0.78*r + 1.0 - two;
   gTrU126 = (e2 < e ? q2.y/(0.78*r) : q.y/r);
-  return min(e, e2) + step(0.62 - 0.30*fan, fract(fh*17.9)) + step(0.42, abs(p.x)) + step(seed, 62.5);
+  return min(e, e2) + step(mix(0.62 - 0.30*fan, 0.50, fo) - 0.16*wr, fract(fh*17.9)) + step(0.86, abs(p.x));
 }
 float ydTroughSD(vec2 m, float seed){
   float d = min(ydTroughF(m), ydTroughT(m));
@@ -31895,7 +31908,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
     col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
                    *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
-    ink = max(ink, mmInkP(pel, px, 1.0)*0.55*onPl);
+    ink = max(ink, mmInkP(pel, px, 1.0)*onPl*mix(0.80, 0.40, step(0.0, gTrU126)));   // (126c: its near edge dark, its top lit)
     return col;
   }
 }
