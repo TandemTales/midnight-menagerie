@@ -26723,6 +26723,11 @@ float pkStem(vec2 m, vec3 F, float H, float seed){
    what part.) */
 vec4 gPkLq = vec4(0.0), gPkLp = vec4(0.0);
 vec3 gPkHu = vec3(1.0);   // (repair 119b: the vine's own hue at unit luminance, for main()'s end)
+/* (repair 119c: the blade's turn on the ground and its two radii -- rb, R
+   and the flattening s -- so main() measures a vein or a fold in pixels;
+   and the blade's own edge in pixels, from reliefH) */
+vec4 gPkLr = vec4(1.0, 0.0, 1.0, 1.0);
+float gPkLx = 0.0;
 float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   float H = msz.y, W = msz.x*0.5;
@@ -26758,32 +26763,46 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
     if (dT < best) { best = dT; gPkLp.z = 2.0; gPkLq.w = cw/(0.0042*H); }
   }
   /* the leaves: on long stalks off the vine, a lobed blade each */
+  /* (repair 119c, both of 119b's judges: on a bale's top the leaves were
+     "rounded broccoli clumps" -- held up on their stalks over the straw.
+     A pumpkin set on a bale -- its foot over the flags, from the quad's own
+     place in the room -- lays fewer leaves, flatter, lying in the straw) */
+  float onBl = step(0.20, vWorld.y - m.y);
   for (int i = 0; i < 3; i++){
     float fi = float(i);
     float h = mmHash11(seed*5.7 + fi*3.31 + 0.2);
-    float has = i < 2 ? 1.0 : two*step(0.30, fract(h*17.3));
+    float has = (i < 2 ? 1.0 : two*step(0.30, fract(h*17.3)))*(1.0 - onBl*two*step(0.5, fi)*step(fi, 1.5));
     float side = i < 2 ? sd : -sd;
-    float turned = step(0.68, fract(h*5.3));
-    float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : 0.38 + 0.14*fract(h*7.7);
+    float turned = step(0.68, fract(h*5.3))*(1.0 - onBl);
+    /* (119c: a leaf on the ground a little more open to the eye -- at 0.38
+       its lobes came back as a cross of flat paddles, its veins under a
+       pixel; on a bale, lying flat) */
+    float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : (0.44 + 0.14*fract(h*7.7))*(1.0 - 0.18*onBl);
     float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s);
     float ax = i < 2 ? F.x*0.55 + (0.12 + 0.26*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
     ax = side*min(ax, W - R - 0.03*H);
     float ay = pkVineY(ax, yv, kv, ph, H);
-    float cy = clamp(ay + (0.006 + 0.045*fract(h*2.9))*H + 0.40*R*s, R*s + 0.006*H, 0.195*H - R*s);
+    float cy = clamp(mix(ay + (0.006 + 0.045*fract(h*2.9))*H + 0.40*R*s, ay + 0.30*R*s, onBl), R*s + 0.006*H, 0.195*H - R*s);
     vec2 c = vec2(ax + side*0.02*H*(fract(h*4.1) - 0.3), cy);
-    /* its stalk, from the vine up to under the blade */
-    float dP = mmSeg2(m, vec2(ax - side*0.03*H, ay), c - vec2(0.0, 0.35*R*s), 0.0045*H);
     /* its blade: five lobes, the deep sinus at the stalk, a toothed edge;
        turned on the ground by be, seen low so flattened by s */
     float tb = 2.0*fract(h*13.1) - 1.0;
     vec2 rb = vec2(1.0 - tb*tb, 2.0*tb)/(1.0 + tb*tb)*(fract(h*6.3) < 0.5 ? 1.0 : -1.0);
+    /* its stalk, from the vine to the blade's basal sinus (119c: it met the
+       blade's middle, and the leaf had no base) */
+    float dP = mmSeg2(m, vec2(ax - side*0.03*H, ay), c - 0.40*vec2(rb.x*R, rb.y*R*s), 0.0045*H);
     vec2 g = (m - c)/vec2(R, R*s);
     vec2 a = vec2(g.x*rb.x + g.y*rb.y, g.y*rb.x - g.x*rb.y);
     /* the five lobes by the angle's cosine, cos 5t from cos t -- no atan */
     float la = length(a);
     float ct = a.x/max(la, 1e-5), ct2 = ct*ct;
     float c5 = ct*(16.0*ct2*ct2 - 20.0*ct2 + 5.0);
-    float re = 0.76 + 0.24*sqrt(max(0.5 + 0.5*c5, 0.0));
+    /* (119c, both judges: "blocky lobes", "paddles". The sinuses between
+       the lobes cut a little deeper, each lobe drawn out to a point, and the
+       deep narrow basal sinus where the stalk comes in, so the blade is a
+       leaf's outline: broad, heart-based, five-pointed) */
+    float k5 = max(c5, 0.0), k52 = k5*k5, k54 = k52*k52;
+    float re = (0.73 + 0.27*sqrt(max(0.5 + 0.5*c5, 0.0)) + 0.06*k54*k54)*(1.0 - 0.40*smoothstep(-0.91, -1.0, ct));
     float rr = la/re;
     float dL = (la - re)*R*s;
     dP = mix(1e3, dP, has); dL = mix(1e3, dL, has);
@@ -26791,6 +26810,7 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
     if (dL < 0.0 || dL < min(best, dP)) {
       gPkLq = vec4(a, rr, c5);
       gPkLp = vec4(h, turned, 0.0, R*s);
+      gPkLr = vec4(rb, R, s);
     }
     best = min(best, min(dP, dL));
   }
@@ -40396,7 +40416,15 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float onB = smoothstep(ew, -ew, bd);
     float sdS = gPkSt;
     float onS = smoothstep(ew, -ew, sdS);
-    float onL = smoothstep(ew, -ew, gPkLf) * (1.0 - onB);
+    /* (repair 119c: the blade's edge by its OWN field's screen gradient --
+       the field is foreshortened, so a fixed width in metres was a pixel
+       across the blade's top and bottom and two and a half at its tips,
+       where the leaf's colour went to the rind's before the outline did.
+       Bounded, so the jump where the leaves are not looked for (above a
+       fifth of the quad) cannot draw a line) */
+    float lfW = clamp(length(vec2(dFdx(gPkLf), dFdy(gPkLf))), 0.25*ew, 4.0*ew);
+    gPkLx = -gPkLf/lfW;
+    float onL = smoothstep(-0.7, 0.7, gPkLx) * (1.0 - onB);
     float rib = (1.0 - smoothstep(0.0, max(0.016*H, ew*1.6), z1 - z2)) * step(-5.0, z2) * onB;
     h += onB * lb * 0.050*H;
     h -= rib * 0.012*H;
@@ -40836,6 +40864,18 @@ void main(){
   if ((vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) N = normalize(vec3(0.0, 0.30, 1.0));
 #if MM_STONES == 1
   if (vShape > 24.5 && vShape < 25.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#endif
+#if MM_SH27
+  /* (repair 119c: a pumpkin's leaf lies on the ground facing the sky. Its
+     whole blade was the coverage normal's "edge" -- a leaf is a few
+     hundredths of the quad tall -- so every lobe came back a pillow lit on
+     its upper half, the normal taken a 2x2 quad at a time and flipping
+     along each lobe's middle: "rubbery, blocky lobes". Inside its last two
+     pixels the blade faces up, the two halves of its crease turned to and
+     from the sky as main()'s paint draws them, so the light lands on the
+     drawing's planes and not on a pillow) */
+  float upN = smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0));
+  N = normalize(mix(N, vec3(0.0, mix(0.12, 0.50, upN), 0.92), gPkLeaf*smoothstep(1.5, 3.5, gPkLx)));
 #endif
 #endif
 
@@ -41429,23 +41469,82 @@ void main(){
         lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
         lc = mix(lc, vec3(0.40, 0.50, 0.26), tu);   // (119b: its underside a pale sage, still green)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
-        leaf = hue*(lum*3.10 + 0.085);
+        /* (repair 119c: at the prop's light WITHOUT the wing's material
+           noise -- grain, blotch and a 6 cm hashed speck, times 3.1 through
+           lum, were the pixel mosaic inside every blade; as the bale's) */
+        float lumL = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
+        leaf = hue*(lumL*3.10 + 0.085);
         float lfS;
         if (part < 0.5) {
           float pyl = pxm/max(gPkLp.w, 1e-4);
-          float up = smoothstep(-pyl, pyl, la.y*(fract(lh*2.7) < 0.5 ? 1.0 : -1.0));
-          float lobeV = 0.92 + 0.16*mmHash11(floor(la.x/max(length(la), 1e-5)*1.6 + 2.0)*3.7 + sign(la.y)*1.3 + lh*17.0);
-          float vd = length(la)*sqrt(max(2.0 - 2.0*gPkLq.w, 0.0))*0.2;
-          float vein = mmInkP(vd, pyl, 0.9)*step(rr, 0.88)*mmLod(gPkLp.w*0.5, pxm);
-          float crease = mmInkP(la.y, pyl, 1.1)*step(-0.70, la.x);
-          lfS = mix(0.78, 1.55, up)*lobeV;
-          lfS *= mix(1.0 - 0.32*vein, 1.0 + 0.24*vein, tu);
-          lfS *= 1.0 - 0.45*crease*(1.0 - 0.6*tu);
-          lfS = mix(lfS, 0.98 + 0.18*up, 0.45*tu);
+          float sgU = fract(lh*2.7) < 0.5 ? 1.0 : -1.0;
+          float up = smoothstep(-pyl, pyl, la.y*sgU);
+          /* (repair 119c, both of 119b's judges: "rubbery, blocky lobes
+             with no edge or vein", "flat, blocky, stair-stepped paddles with
+             no vein or curl". Drawn as a leaf at its screen size:
+             - its VEINS, pale, from the stalk's end in the basal sinus: the
+               midrib to the middle lobe's point and two pairs to the others,
+               a pixel wide (the midrib a touch more), tapering, measured in
+               pixels through the blade's own turn and flattening (gPkLr),
+               and left out where the blade is too small to carry them;
+             - each lobe a shallow cup, lighter along its vein and darker
+               into the sinuses either side, where the old hashed lobe value
+               stepped across the blade (and the dark crease is the pale
+               midrib now);
+             - on one leaf in two, a side lobe's tip CURLED UP, on the
+               blade's shaded half (so no lit lobe is darkened): past a fold
+               its underside shows, sage and in its own shade, the fold a lit
+               edge with a shadow under it on the blade, its rim lit;
+             - the moonlit rim measured in the blade's own pixels.) */
+          vec2 rbL = gPkLr.xy;
+          float sgy = la.y < 0.0 ? -1.0 : 1.0;
+          vec2 af = vec2(la.x, abs(la.y));
+          float lpx = 1.0/pxm;
+          float vMid, vLat, vBas;
+          {
+            /* a-space distance to each vein, times the metres one a-unit
+               spans across it -- pixels */
+            vec2 P0 = vec2(-0.36, 0.0);
+            vec2 e1 = vec2(0.90, 0.0) - P0, e2 = vec2(0.272, 0.837) - P0, e3 = vec2(-0.647, 0.470) - P0;
+            vec2 q0 = af - P0;
+            float t1 = clamp(dot(q0, e1)/dot(e1, e1), 0.0, 1.0);
+            float t2 = clamp(dot(q0, e2)/dot(e2, e2), 0.0, 1.0);
+            float t3 = clamp(dot(q0, e3)/dot(e3, e3), 0.0, 1.0);
+            vec2 n2 = normalize(vec2(-e2.y, e2.x)), n3 = normalize(vec2(-e3.y, e3.x));
+            n2.y *= sgy; n3.y *= sgy;
+            float s1 = length(vec2(gPkLr.z*rbL.y, gPkLr.z*gPkLr.w*rbL.x));   // across the midrib (a-space y)
+            float s2 = length(vec2(gPkLr.z*(rbL.x*n2.x - rbL.y*n2.y), gPkLr.z*gPkLr.w*(rbL.y*n2.x + rbL.x*n2.y)));
+            float s3 = length(vec2(gPkLr.z*(rbL.x*n3.x - rbL.y*n3.y), gPkLr.z*gPkLr.w*(rbL.y*n3.x + rbL.x*n3.y)));
+            vMid = mmInkP(length(q0 - e1*t1)*s1*lpx, 1.0, 1.70 - 0.70*t1);
+            vLat = mmInkP(length(q0 - e2*t2)*s2*lpx, 1.0, 1.40 - 0.60*t2);
+            vBas = mmInkP(length(q0 - e3*t3)*s3*lpx, 1.0, 1.20 - 0.50*t3);
+          }
+          float lpxS = gPkLp.w*lpx;                           // the blade's height in pixels
+          float vein = max(vMid*smoothstep(3.0, 5.5, lpxS), max(vLat, vBas)*smoothstep(4.5, 7.5, lpxS))
+                     * (1.0 - smoothstep(0.84, 0.96, rr));
+          float cup = 0.93 + 0.13*(0.5 + 0.5*gPkLq.w);
+          lfS = mix(0.78, 1.55, up)*cup;
+          lfS = mix(lfS, max(lfS*mix(1.32, 1.24, tu), 1.30), 0.90*vein);
+          lfS = mix(lfS, (0.98 + 0.18*up)*(1.0 + 0.30*vein), 0.45*tu);
+          /* the curl: a side lobe past its fold, on a leaf lying open on the
+             flags (not one turned up already, not one lying in the straw) */
+          float onBlP = step(0.20, vWorld.y - mP.y);
+          float ctL = la.x/max(length(la), 1e-5);
+          float cuOn = step(0.50, fract(lh*4.3))*(1.0 - tu)*(1.0 - onBlP)*step(0.0, -sgU*la.y)
+                     * smoothstep(-0.42, -0.22, ctL)*smoothstep(0.92, 0.72, ctL)*smoothstep(4.0, 6.5, lpxS);
+          vec2 nr = la/max(length(la), 1e-5);
+          float sR = length(vec2(gPkLr.z*(rbL.x*nr.x - rbL.y*nr.y), gPkLr.z*gPkLr.w*(rbL.y*nr.x + rbL.x*nr.y)));
+          float fdP = (rr - 0.64)*length(la)/max(rr, 1e-4)*sR*lpx;   // pixels past the fold
+          float cuP = smoothstep(-0.5, 0.5, fdP)*cuOn;              // the turned-up tip
+          lfS = mix(lfS, 0.90, cuP);
+          lfS *= 1.0 + 0.38*mmInkP(fdP - 0.6, 1.0, 1.2)*cuOn;       // the fold, a lit edge
+          lfS *= 1.0 - 0.22*mmInkP(fdP + 1.4, 1.0, 1.4)*cuOn;       // its shadow on the blade
+          leaf = mix(leaf, vec3(0.40, 0.50, 0.26)*(lumL*3.10 + 0.085), 0.75*cuP);
           /* (119b: the moonlit rim peaks two pixels in from the edge, not on
              the outline's own pixel; the shaded half's tint a deeper green,
-             where it was a blue that came back teal) */
-          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-4.2*pxm, -1.9*pxm, gPkLf)*(1.0 - 0.40*smoothstep(-1.4*pxm, -0.2*pxm, gPkLf));
+             where it was a blue that came back teal) -- (119c: in the blade's
+             own pixels; on the curl, its turned-up rim lit) */
+          lfS *= 1.0 + max(mix(0.15, 0.60, up), 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
           leaf *= mix(vec3(1.0), mix(vec3(0.90, 1.00, 0.86), vec3(1.10, 1.04, 0.80), up), mmLod(gPkLp.w*0.9, pxm));
           lfS = mix(1.0, lfS, mmLod(gPkLp.w*0.9, pxm));
         } else {
@@ -42742,6 +42841,13 @@ void main(){
 #endif
 #if MM_SH86
   sil *= 1.0 - 0.6*gBl119F;   // (repair 119: the bale's stalk ends, not an inked cut-out)
+#endif
+#if MM_SH27
+  /* (repair 119c: a pumpkin leaf's outline is a clean pen line on its own
+     outermost pixel, by the blade's own field -- the 2.7 px band, taken off
+     the whole prop's field a 2x2 quad at a time, was a third of a small
+     leaf and stepped round every lobe: "rubbery", "stair-stepped") */
+  sil = mix(sil, 0.85*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
