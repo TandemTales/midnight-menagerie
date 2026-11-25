@@ -5701,8 +5701,10 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      integral of 1/g -- a scale that changes smoothly down the wall with no
      cluster stretched, gTf102U) */
   gTf102G = clamp(pow(TF102D/max(abs(uCamera.z - vWorld.z), 1.0), TF102A), TF102GN, TF102GX);
+  float kj112c = 1.0;   // (repair 112c: a metre of leaf along a side wall in its own metres, for the jambs)
   if (far < 0.5) {
     float sz = abs(uCamera.z - vWorld.z), sdd = max(abs(vWorld.x - uCamera.x), 0.8);
+    kj112c = max(sz/sdd, 1.0);
     u = (sz < sdd ? sz : sdd*(1.0 + log(sz/sdd)))*sign(vWorld.x);
     qpxL = max(gAAy*0.85, 0.010);
     float g0 = clamp(pow(TF102D/sdd, TF102A), TF102GN, TF102GX);
@@ -5710,7 +5712,21 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     float gb = g0 - TF102GN, e = exp(bt*t);
     gTf102G = TF102GN + gb/e;
     gTf102U = sign(u)*((abs(u) - t)/g0 + log((TF102GN*e + gb)/g0)/(TF102GN*bt));
-  } else gTf102U = u/gTf102G;
+  } else {
+    /* ROUND 61 REPAIR 112c: THE FAR HEDGE IN CLUSTERS. Both of repair 112b's
+       judges, in the winner: the far hedge seen through a side hedge's way
+       through (the walk's far right, the gap by the ball-topped pillar) "a
+       soft, flat green panel", "a flat clumpless green card". At twenty
+       metres and more a cluster at the far face's g (0.74, its floor) was
+       under three pixels, and mmLod took every one of them -- and the
+       sprays under them -- to its mean: one flat green. So on the far face
+       (not the court's) the clusters are never under six pixels across: the
+       near walls' clusters at its distance, each its lit upper face over a
+       pocket, small on screen beside the near walls' and the runs', and
+       112b's lift by the leaf's tone across them. */
+    gTf102G = max(gTf102G, 40.0*qpx*(1.0 - court));
+    gTf102U = u/gTf102G;
+  }
   /* (repair 106b: the side wall's leaf coordinates per screen pixel, for the
      big clusters' shape -- here, before any pixel can leave, so the
      derivatives are defined; the far wall is seen square and takes none) */
@@ -5786,6 +5802,24 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   /* (round 34: the two jambs of a way through are LEAF too -- grown out a
      hand into the gap and back, never a ruled upright) */
   gw += (0.06*sin(q.y*3.4 + sign(gx)*7.0 + sd) + 0.03*sin(q.y*9.1 - sign(gx)*3.0))*step(0.01, gw);
+  /* ROUND 61 REPAIR 112c: A SIDE HEDGE'S JAMBS IN LEAF. Both of repair
+     112b's judges: the far hedge in a way through framed by "hard straight
+     edges", judge 1 "a straight vertical cut that reads as a rendering
+     seam". The jambs' wave above is a few centimetres along the wall, and
+     a side wall seen down its length is foreshortened by its depth over its
+     offset (sz/sdd, the leaf's own map -- kj112c): at the far end of a run
+     it was under a pixel, a ruled line. So each jamb is a column of the
+     clusters' own rounded lobes standing out into the way, a cluster's
+     height apiece (0.16 of the face's g), each its own depth by hash, laid
+     in the leaf's metres and taken back to the wall's -- round on screen at
+     every depth, the pen line following them; the notches between them
+     cut back into the leaf as far, so the way is as wide as it was. Side
+     walls only. */
+  if (far < 0.5) {
+    float jy = q.y/(0.16*gTf102G) + 0.5*sign(gx) + sd*0.37;
+    float jc = fract(jy) - 0.5;
+    gw -= (0.025 + 0.055*mmHash11(floor(jy) + sign(gx)*13.0 + sd))*gTf102G*kj112c*(sqrt(max(1.0 - 4.0*jc*jc, 0.0)) - 0.62)*step(0.01, gw);
+  }
   float inGap = (1.0 - smoothstep(gw - qpx, gw + qpx, abs(gx))) * step(0.01, gw);
   /* the hedge's coverage: under its crown, or in a finial */
   float finC = mmCover(-fin) * finOn;
@@ -15178,8 +15212,13 @@ void main(){
        near wall's, its clusters' upper faces to 3.05 -- at that distance a
        cluster is a few pixels, and at the near walls' 1-2.3 the face came
        back one flat green. Still none past T, so nothing lit moves. */
+    /* (round 61 repair 112c: and now that the far face has its clusters
+       -- hedgeWallH -- its pockets as a near wall's, 0.90 of it, not 0.45:
+       a cluster a few pixels across leaves a pocket a pixel or two, and at
+       0.45 two in five of them fell under 8 of 255, a black speckle; the
+       clusters' upper faces at 3.05 as 112b set them) */
     float s112b = smoothstep(0.30, 0.85, gHz112T);
-    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * mix(1.0 + 1.3*s112b, 0.45 + 2.6*s112b, step(0.5, uFar));
+    col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * mix(1.0 + 1.3*s112b, 0.90 + 2.15*s112b, step(0.5, uFar));
     /* (round 61 repair 106c: THE LAST FRINGES. Both repair-106b judges:
        single red, blue and magenta pixels on the clump edges, against the
        sky along the wall tops and round the withered clumps, and a thin
@@ -42815,7 +42854,9 @@ uniform float uAspect;
 /* Which door (mode 3): 0 a segmental arch with a keystone and a pair of doors
    standing open -- a hall's; 1 a square-headed DOORCASE under a frieze and a
    cornice with its leaf open on the left -- a ballroom's, a library's.
-   Which rail (mode 4): 0 turned timber balusters, 1 a cast-iron catwalk rail. */
+   Which rail (mode 4): 0 turned timber balusters, 1 a cast-iron catwalk rail.
+   Which gate (mode 5): 0 the Pumpkin Grounds', 1 the Hedge Maze's (its piers
+   in brick, repair 112c), 2 the churchyard's. */
 uniform float uDoorKind;
 varying vec2  vUv;
 void main(){
@@ -43314,12 +43355,74 @@ void main(){
         gl_FragColor = vec4(colR * (1.0 - uDread*0.25), max(iron, stone) * uAmount);
         return;
       }
-      if (max(iron, stone) < 0.5) discard;
+      /* ROUND 61 REPAIR 112c: THE HEDGE MAZE'S PIERS IN BRICK (uDoorKind 1,
+         the maze's own gate; the Pumpkin Grounds' keep 0, exactly as they
+         were). Both of repair 112b's judges: the gate's piers at the frame's
+         edges "blocky, stair-stepped brick", "upscaled into blocky squares,
+         with a hot orange fringe down the inner edge". Measured, the cause
+         is the set-out, not a texture: each block was 0.058 x 0.060 of the
+         view -- 46 x 48 px at 800 -- one value apiece over a range of
+         2.6-4.2 (a third of the face's light from block to block), on an fbm
+         of 9 x 14 cycles a view (a blotch a block wide), with a joint 1.3 px
+         wide at 0.55: at 1x a column of big flat squares a pixel apart, the
+         ball and cap cut into the same squares; and every edge a step(). The
+         fringe is the grade's lens fringe on the pier's arris, its
+         brightest pixel -- uRim, the lanterns' orange, at 0.22 over the
+         face -- standing on the outermost pixel against the dark hedge.
+         So here: the outline one distance, its edge over a pixel (the
+         pier, cap, plinth and ball as one solid, no seam where they meet);
+         the pier's inner face laid in BRICK at its screen size -- courses a
+         third of the old block (0.0193, 15 px), stretchers three times as
+         long, half-bond, the head joints clear of the arris -- its mortar
+         two pixels wide, recessed, each edge over one; each brick's upper
+         arris a pixel or two of light under the bed joint over it and its
+         lower edge in that joint's shadow; each its own value over a
+         narrow range (the same mean); the stone's own grain at a brick's
+         scale (the same fbm tap, at 40 x 60 a view, on the stone only); the
+         cap, plinth and ball one stone each. The arris light in the stone's
+         own hue at the same luminance, from a pixel in -- not the
+         lanterns' orange on the outermost pixel. The iron as it was. */
+      float hk112c = step(0.5, uDoorKind);
+      if (hk112c > 0.5) {
+        float dS = min(min(max(hw - ax, s.y - CAP), max(hw - 0.018 - ax, abs(s.y - CAP - 0.020) - 0.020)),
+                       min(max(hw - 0.010 - ax, abs(s.y - CAP - 0.051) - 0.011), length(bc) - 0.050));
+        stone = clamp(0.5 - dS/max(px, 1e-5), 0.0, 1.0);
+      }
+      if (max(iron, stone) < mix(0.5, 0.004, hk112c)) discard;
+      float stM = step(0.002, stone)*hk112c;
+      float grain = mmFbm3(s * (stM > 0.5 ? vec2(40.0, 60.0) : vec2(9.0, 14.0)) + uSeed);
+      if (hk112c > 0.5) {
+        float pix = px/1.2;
+        float onP = stM*step(s.y, CAP);
+        float bcY = (s.y + 0.5)/0.0193;
+        float crB = floor(bcY);
+        float bcX = (ax - hw)/0.058 + 0.08 + 0.5*mod(crB, 2.0);
+        float bv = mix(0.5, mmHash21(vec2(floor(bcX), crB) + uSeed), onP);
+        float dTop = (1.0 - fract(bcY))*0.0193, dBot = fract(bcY)*0.0193;
+        float dJ = min(min(dTop, dBot), (0.5 - abs(fract(bcX) - 0.5))*0.058);
+        float mort = onP*clamp(0.5 + (pix - dJ)/pix, 0.0, 1.0);
+        float lipB = onP*(1.0 - mort)*clamp((3.2*pix - dTop)/(1.6*pix), 0.0, 1.0);
+        float undB = onP*(1.0 - mort)*clamp((3.2*pix - dBot)/(1.6*pix), 0.0, 1.0);
+        float capM = stM*step(CAP, s.y)*step(s.y, CAP + 0.040);
+        float ballM = stM*step(CAP + 0.062, s.y);
+        col = uColor * (0.55 + 0.45 * grain);
+        col += uColor * stM * (3.0 + 0.8 * bv) * (0.85 + 0.30 * grain) * (1.0 + 2.6 * litG);
+        col += uRim * stM * (0.060 + 0.028 * bv) * (0.80 + 0.40 * grain)
+             * (0.55 + 0.75*smoothstep(0.30, -0.45, s.y)) * (0.45 + 1.85 * litG);
+        col += col/max(mmLum(col), 1e-4) * mmLum(uRim) * 0.22
+             * (onP * smoothstep(1.0*pix, 4.0*pix, ax - hw) * (1.0 - smoothstep(4.0*pix, 0.014, ax - hw))
+              + ballM * smoothstep(0.040, 0.046, length(bc)) * (1.0 - 0.5*smoothstep(0.046, 0.050, length(bc)))
+                      * clamp((bc.y - bc.x) / 0.05, 0.0, 1.0));
+        col *= (1.0 + 0.34*lipB)*(1.0 - 0.20*undB)*(1.0 - 0.52*mort)*(1.0 + 0.09*onP);
+        col *= 1.0 - 0.40*onP*(1.0 - smoothstep(0.0, 3.5*pix, ax - hw));
+        col += uRim * capM * (1.0 - smoothstep(0.0, 0.008, abs(s.y - CAP - 0.040))) * 0.22;
+        col += uRim * iron * 0.030;
+        a = max(iron, stone);
+      } else {
       float crs = floor((s.y + 0.5) / 0.058);
       float jx = abs(fract((ax - hw + mod(crs, 2.0) * 0.030) / 0.060) - 0.5) * 0.060;
       float jy = abs(fract((s.y + 0.5) / 0.058) - 0.5) * 0.058;
       float joint = pier * (1.0 - smoothstep(0.0, px * 1.3, min(jx, jy)));
-      float grain = mmFbm3(s * vec2(9.0, 14.0) + uSeed);
       float blk = mmHash21(vec2(floor((ax - hw + mod(crs, 2.0) * 0.030) / 0.060), crs) + uSeed);
       col = uColor * (0.55 + 0.45 * grain);
       col += uColor * stone * (2.6 + 1.6 * blk) * (0.75 + 0.5 * grain) * (1.0 + 2.6 * litG);
@@ -43341,6 +43444,7 @@ void main(){
       col += uRim * rimS * 0.22;
       col += uRim * iron * 0.030;
       a = 1.0;
+      }
     } else {
       /* 4  THE GALLERY RAIL. You are up on the landing, so the rail you stand
          at runs across the foot of the view: a moulded handrail with a lit
