@@ -38615,9 +38615,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      draw a made thing with ONE straight, clean inked line; a shrub, a drape,
      a statue, a planting bed and a weathered headstone keep their ragged
      edge, because a real one has it. */
-#if MM_SH40
+#if MM_SH40 || MM_SH27
   /* (round 61 repair 113, the link budget: the kennels' program draws only
-     22, 23 and 39-42 -- not compiled into it) */
+     22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
+     Grounds', 23, 27 and 86, where 86 has returned above) */
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
 #else
@@ -38774,7 +38775,9 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
 #if MM_WINGS == 1
   /* (round 29: the carved statue carries its form in its own paint) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
   if (shape > 30.5 && shape < 31.5) return 0.0;
+#endif
   if ((shape > 80.5 && shape < 83.5) || (shape > 84.5 && shape < 86.5)) return 0.0;     // (round 31: gkDraw paints them; round 37: 85, 86)
 #if MM_STONES == 1
   if (shape > 24.5 && shape < 25.5) return 0.0;     // (round 29 graft: ftDraw paints it)
@@ -40673,7 +40676,9 @@ void main(){
 #if MM_WINGS == 1
   /* (round 29 graft, GRISAILLE's: the carved statue's form is in its paint;
      the quad's uv break-up laid a grey cloud over the marble) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: not in the Pumpkin Grounds' program, which draws 23, 27 and 86) */
   if (vShape > 30.5 && vShape < 31.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#endif
   if ((vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) N = normalize(vec3(0.0, 0.30, 1.0));
 #if MM_STONES == 1
   if (vShape > 24.5 && vShape < 25.5) N = normalize(vec3(0.0, 0.30, 1.0));
@@ -41548,7 +41553,9 @@ void main(){
     /* (round 37: the Heart's marble a step down from white -- "pale, flat
        forms" -- so its modelling reads and it is not the brightest thing in
        the hall) */
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
     if (vShape > 30.5 && vShape < 31.5) Ew *= mix(1.0, 0.72, uStatueMod);
+#endif
 #if MM_SH82
     /* (round 45 graft, LARIMAR's: the kitchen's floor things at the prop's
        light WITHOUT the wing's material noise -- through Ew it mottled the
@@ -42169,7 +42176,7 @@ void main(){
   glossP = mix(glossP, uGloss*2.4, waterM);        // falling water catches the lamp
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) glossP = uGloss*0.12;
 #endif
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
@@ -42187,7 +42194,9 @@ void main(){
   if (vShape > 44.5) glossP = uGloss*gWfGloss;
 #endif
 #if MM_WINGS == 1
+#if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
   if (vShape > 30.5 && vShape < 31.5) glossP = uGloss*gWfGloss;
+#endif
   if ((vShape > 80.5 && vShape < 83.5) || (vShape > 84.5 && vShape < 86.5)) glossP = uGloss*gWfGloss;
 #endif
   vec3 V = normalize(uCamera - vWorld);
@@ -42199,7 +42208,7 @@ void main(){
   /* a lamp on a clipped yew lights its sprays, not a smooth disc of it
      (graft: the orange and purple blotches on the maze's runs) */
   float leafK = 1.0;
-#if MM_WINGS == 1
+#if MM_WINGS == 1 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5))
     leafK = mix(1.0, 0.10 + 1.50*gYewCl*gYewCl, (vShape > 29.5 ? 1.0 - gTopWood : 1.0));
 #endif
