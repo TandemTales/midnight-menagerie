@@ -19815,12 +19815,12 @@ void main(){
     float nL = mmNoise(w*2.6 + 1.3);
     float m = 0.20 + 0.30*nS + 0.34*bank;
     m = max(m, 0.20 + 0.42*smoothstep(0.57, 0.83, nL)*smoothstep(0.26, 0.58, nS));   // (round 47: drifts a stride across, in tongues where the dogs drag it)
-    float kh = -1.0, kY = 0.0;
+    float kh = -1.0, kY = 0.0, kXk9 = 1.0;
     for (int i = 0; i < 6; i++){
       vec4 K = uKnFoot[i];
       vec2 dk = vec2(w.x - K.x, w.y - K.y + 0.38)/vec2(K.z + 0.10, 0.42);
       float e = (1.0 - length(dk))*K.w - (1.0 - K.w);
-      if (e > kh) { kh = e; kY = dk.y; }
+      if (e > kh) { kh = e; kY = dk.y; kXk9 = dk.x; }
     }
     /* (lumped: its outline broken at a stride's scale, never an oval mat --
        nL, above) */
@@ -19939,6 +19939,14 @@ void main(){
     float eSt9 = (1.0 - smoothstep(0.10, 0.30, 0.105/gTl9))*(1.0 - smoothstep(0.0075, 0.0085, mpp.x))*(1.0 - k9d);
     float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
     float hP9 = clamp(0.085/max(mpp.x, 1e-4), 2.0, 26.0)*(0.45 + 0.95*swl9)*(0.35 + 0.65*kA9);
+    /* (ROUND 61 REPAIR 109e C -- both of 109d's judges: the right heap "a
+       flat, lit slab with no height", its back strip against the kennel "a
+       flat ribbon with no height" -- there the top stood no higher than its
+       own foot. A far heap stands taller, and the straw a dog has pulled out
+       against its kennel's foot tallest at the middle of the heap, where it
+       is thickest, falling away toward its ends (kXk9: along the kennel)) */
+    float hS9 = hP9;   // (the top's straw still taken from the footprint as far down as it was: its stalks as 109d drew them)
+    hP9 *= 1.0 + k9d*(0.45 + 1.10*smoothstep(-0.30, 0.10, kh)*clamp(1.0 - kXk9*kXk9, 0.0, 1.0));
     float mD9 = r109cF(oF9 - vec2(0.0, hP9), nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
     float top9 = smoothstep(0.545, 0.565, mD9)*uStraw;
     vec2 dmD9 = vec2(dFdx(mD9), dFdy(mD9));
@@ -20005,7 +20013,7 @@ void main(){
          side, where its top stands over the end) */
       pB9 = max(pB9, (1.0 - top9)*eSt9*step(dTt9, 0.32)*smoothstep(0.55, 0.85, abs(dmT9.x)/max(length(dmT9), 1e-6)));
       if (sRes > 0.001) {
-        vec2 wS9 = w - top9*hP9*vec2(dwX9.y, dwY9.y);
+        vec2 wS9 = w - top9*hS9*vec2(dwX9.y, dwY9.y);
         float iDt9 = 1.0/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
         /* (109d: a metre on the floor in pixels -- on a far heap from the
            plane's own slopes; elsewhere one size, the larger, as it was) */
@@ -20015,7 +20023,7 @@ void main(){
           float cs = 0.070 - float(l)*0.022;
           float kc9 = step(0.5, k9d)*step(0.5, max(top9, float(l)*pB9));
           vec2 csv = cs*vec2(1.0 + 0.7*kc9, 1.0);
-          vec2 wL9 = wS9 - float(l)*pB9*hP9*vec2(dwX9.y, dwY9.y);
+          vec2 wL9 = wS9 - float(l)*pB9*hS9*vec2(dwX9.y, dwY9.y);
           vec2 g = wL9/csv + float(l)*3.7;
           vec2 gi = floor(g);
           vec2 hh = mmHash22(gi + float(l)*9.1);
@@ -20113,7 +20121,15 @@ void main(){
       float pr9 = pB9*stTop*stk;   // (109d: a top stalk reaching past the top's edge: lit as the top is)
       hang9 = max(hang9, 1.5*pr9);
       float eg9 = nr9*(1.0 - smoothstep(1.2*fh9, 2.8*fh9, dpx9))*clamp(0.35 - 0.90*gn9.y + 0.60*lam9, 0.0, 1.0);
-      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(0.56 - 0.36*hang9) + 0.30*lip9*max(smoothstep(0.40, 0.80, gn9.y), cOl9*step(0.62, cHs9)));   // (109c: the lip lit along a front, and down a heap's slanting side only at the stalk ends hanging from it -- there a continuous lit lip was a bright contour)
+      /* (ROUND 61 REPAIR 109e C -- both of 109d's judges: the right heap
+         "a flat, lit slab with no height", its back strip "a flat ribbon".
+         A far heap's near face steps DOWN from its lit top, a layer of
+         hanging straw at a time -- the upper face half lit, the foot in the
+         face's old shade -- each step's edge broken stalk column by stalk
+         column, never a band across it) */
+      float fz9 = clamp(dl9/max(hP9, 1.0) + 0.30*(cHs9 - 0.5), 0.0, 1.0);
+      float fzs9 = (floor(fz9*3.0) + smoothstep(0.30, 0.70, fract(fz9*3.0)))/3.0;
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(mix(0.56, 0.20 + 0.36*fzs9, k9d) - 0.36*hang9) + 0.30*lip9*max(smoothstep(0.40, 0.80, gn9.y), cOl9*step(0.62, cHs9)));   // (109c: the lip lit along a front, and down a heap's slanting side only at the stalk ends hanging from it -- there a continuous lit lip was a bright contour)
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
       /* (repair 109: on the crown the stalks catch the light and the gaps
