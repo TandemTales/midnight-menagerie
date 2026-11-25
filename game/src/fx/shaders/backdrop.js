@@ -30839,9 +30839,14 @@ float fdCrease(float c, float a, float L, float px){
 float wgFeedSD(vec2 m, float seed){
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
-  /* the lid, propped open on its stay, seen edge-on above the back */
-  vec2 lq = b - vec2(0.0, 0.66);
-  float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
+  /* (round 61 repair 126 B: the lid AJAR -- it hung above the bin edge-on,
+     a stick in the air over a closed box. Resting on the back of the rim at
+     the left, propped a hand's breadth open at the right on the scoop's
+     haft: its front edge and the top it shows, and the gap under it, so
+     the bin is one solid form with its inside showing) */
+  float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;
+  float lid = min(max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056)),
+                  max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0)));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
   /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
@@ -30863,8 +30868,8 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   vec3 col = vec3(0.3)*E;
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
-  vec2 lq = b - vec2(0.0, 0.66);
-  float lid = mmBox(vec2(lq.x, lq.y - 0.10*(lq.x + 0.36)/0.72), vec2(0.37, 0.022), 0.006);
+  float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;   // (repair 126 B: the lid ajar, its underside)
+  float lid = max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
@@ -30883,28 +30888,61 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
   /* the bin: deal boards across it, each its own value, two iron straps,
      its inside dark under the lid with the meal pale in it */
+  /* (round 61 repair 126 B -- both of survey 35's weakest-judges: "a blank
+     crate behind", "the bin the same value as the trough face, so the two
+     merge into one slab". A FEED BIN, in its own paint and its own value:
+     the deal painted a yard green long ago, worn back to the wood up its two
+     front corners; its grain drawn (lines along each board) where a noise
+     tap laid a mottle, and each board's upper arris lit, its foot a step
+     down under the board over it -- on the lit colour; outlined a pen
+     heavier than the trough in front of it. The pale band of meal painted
+     on its front is gone: the meal is IN it now, under the lid) */
   float bI = floor(b.y/0.145);
-  /* (round 47: an old deal gone dark with handling, each board bevelled --
-     its upper edge lit, its foot in the shade of the board over it -- and
-     its grain run along it: it stood in the lamp's pool as a pale slab) */
-  vec3 dealC = vec3(0.34, 0.25, 0.15)*E*1.25*(0.80 + 0.28*mmHash11(bI*3.7 + seed))*(0.85 + 0.25*mmNoise(vec2(b.x*3.0, b.y*40.0) + seed));
-  {
-    float bfy = fract(b.y/0.145);
-    dealC *= 1.0 + 0.30*smoothstep(0.80, 0.97, bfy) - 0.32*smoothstep(0.22, 0.02, bfy);
-    float grn = smoothstep(0.35, 0.0, abs(fract(b.y*95.0 + 2.0*sin(b.x*9.0 + bI)) - 0.5))*mmLod(1.0/95.0, px);
-    dealC *= 1.0 - 0.14*grn;
-  }
-  dealC *= 0.80 + 0.30*smoothstep(-0.36, 0.36, kx*b.x);
+  float bfy = fract(b.y/0.145);
+  float bsd = smoothstep(-0.36, 0.36, kx*b.x);   // its side to the lamps
+  float grnB = smoothstep(0.32, 0.0, abs(fract(b.y*45.0 + 1.3*sin(b.x*4.3 + bI*1.9 + seed)) - 0.5))*mmLod(1.0/45.0, px);
+  float wearB = smoothstep(0.325, 0.350, abs(b.x) + 0.008*sin(b.y*70.0));
+  vec3 paintB = vec3(0.23, 0.31, 0.22)*E*1.45*(0.86 + 0.24*fract(bI*0.618 + seed*0.1));
+  vec3 dealC = mix(paintB, vec3(0.46, 0.34, 0.20)*E*1.45, wearB)*(0.80 + 0.30*bsd);
   float strap = 1.0 - smoothstep(0.018, 0.018 + px, abs(abs(b.x) - 0.24));
   dealC = mix(dealC, vec3(0.10, 0.10, 0.11)*E*1.2, strap*step(b.y, 0.58));
-  float meal = step(0.53, b.y)*step(abs(b.x), 0.34);
-  dealC = mix(dealC, vec3(0.62, 0.54, 0.38)*E*1.3, meal*(0.85 + 0.15*mmNoise(b*30.0)));
-  col = mix(col, dealC, clamp(0.5 - bin/px, 0.0, 1.0));
-  ink = max(ink, mmInkP(bin, px, 1.2));
-  ink = max(ink, mmInkP(abs(fract(b.y/0.145) - 0.5)*0.145 - 0.0725, px, 1.0)*0.6*clamp(0.5 - bin/px, 0.0, 1.0)*step(b.y, 0.53));
-  col = mix(col, vec3(0.36, 0.28, 0.19)*E*1.2, clamp(0.5 - lid/px, 0.0, 1.0));
-  ink = max(ink, mmInkP(lid, px, 1.1));
-  col = mix(col, vec3(0.55, 0.56, 0.58)*E*1.4*(0.7 + 0.4*smoothstep(-0.01, 0.01, kx*(b.x - 0.15))), clamp(0.5 - scoop/px, 0.0, 1.0));
+  float onBn = clamp(0.5 - bin/px, 0.0, 1.0);
+  col = mix(col, dealC, onBn);
+  gWgShade = mix(gWgShade, (1.0 + 0.40*smoothstep(0.80, 0.97, bfy) - 0.30*smoothstep(0.22, 0.02, bfy))*(1.05 - 0.24*grnB*(1.0 - strap)), onBn);
+  ink = max(ink, mmInkP(bin, px, 1.6));
+  ink = max(ink, mmInkP(abs(bfy - 0.5)*0.145 - 0.0725, px, 1.0)*0.6*onBn);
+  /* the gap under the lid: the bin's dark inside, and the sack of meal
+     stood in it, its mouth rolled down over the rim -- the roll a fold of
+     burlap lit along its top, the meal heaped in the mouth above it in
+     lumps, each lump's crown lit */
+  float gap = max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0));
+  float onG = clamp(0.5 - gap/px, 0.0, 1.0)*(1.0 - onBn);
+  float mt = 0.580 + 0.60*(ly0 - 0.580) + 0.007*abs(sin(b.x*130.0));
+  vec3 gC = mix(vec3(0.05, 0.04, 0.03)*E*(0.8 + 0.6*smoothstep(ly0, ly0 - 0.03, b.y)),
+                vec3(0.70, 0.54, 0.30)*E*1.45*(0.55 + 0.60*smoothstep(mt - 0.024, mt, b.y)), step(b.y, mt));
+  float roll = step(b.y, 0.591 + 0.003*sin(b.x*45.0));
+  gC = mix(gC, vec3(0.47, 0.32, 0.10)*E*1.40*(0.70 + 0.45*smoothstep(0.570, 0.590, b.y)), roll);
+  col = mix(col, gC, onG);
+  gWgShade = mix(gWgShade, 1.0 + 0.45*step(b.y, mt)*(1.0 - roll)*smoothstep(mt - 0.012, mt, b.y), onG);
+  /* the lid, ajar: resting on the back of the rim at the left and propped
+     open at the right; its front edge in the bin's paint, and its top arris
+     lit full -- the edge the lamps catch -- and the top it shows above it,
+     turned up to them, worn */
+  float onL = clamp(0.5 - lid/px, 0.0, 1.0);
+  float lY = b.y - ly0;
+  float lTop = step(0.034, lY);
+  col = mix(col, mix(paintB*(0.78 + 0.30*bsd), mix(paintB, vec3(0.46, 0.34, 0.20)*E*1.45, 0.35)*1.25, lTop), onL);
+  gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd), onL);
+  ink = max(ink, mmInkP(lid, px, 1.2));
+  /* the scoop in the meal, its haft propping the lid: its tin bowl at the
+     rim, its haft ash, lit along its side to the lamps */
+  float onSc = clamp(0.5 - scoop/px, 0.0, 1.0);
+  float hu2 = clamp(dot(b - vec2(0.10, 0.56), vec2(-0.874, 0.486))/0.012, -1.0, 1.0);
+  vec3 scC = mix(vec3(0.66, 0.50, 0.31)*E*1.60*(0.78 + 0.40*clamp(hu2*(0.49 - 0.87*kx), -1.0, 1.0)),
+                 vec3(0.55, 0.56, 0.58)*E*1.4*(0.7 + 0.4*smoothstep(-0.01, 0.01, kx*(b.x - 0.06))),
+                 step(0.0, wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012)));
+  col = mix(col, scC, onSc);
+  gWgShade = mix(gWgShade, 1.0, onSc);
   ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
   /* the sack: burlap, its weave, its slumped folds in shade, the cord */
   /* (round 61 repair 109: a FILLED sack -- the volume lit from the key's
@@ -31019,6 +31057,7 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   col = mix(col, vec3(0.34, 0.12, 0.08)*E*1.3, clamp(0.5 - lead/px, 0.0, 1.0));
   ink = max(ink, mmInkP(lead, px, 1.0)*0.8);
   col = mix(col, vec3(0.86, 0.64, 0.30)*E*1.6, clamp(0.5 - clip/px, 0.0, 1.0));
+  gWgShade = mix(gWgShade, 1.0, clamp(0.5 - min(lead, clip)/px, 0.0, 1.0));   // (repair 126 B: its own light, not the bin's arrises)
   /* each in its own shade on the flags */
   col *= 1.0 - 0.30*smoothstep(0.04, 0.0, m.y);
   return col;
