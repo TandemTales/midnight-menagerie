@@ -26399,6 +26399,15 @@ float gWgShade = 1.0;
 float gE109 = 0.104;
 vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedSD to wgFeedPaint)
 #endif
+#if MM_SH40
+/* (round 61 repair 126b, the link budget: mmFbm3 less its finer octaves --
+   held at their mean -- wherever the kennels' program takes it for a
+   texture no pixel of which moves more than 8 levels without them (each
+   place proven alone): its third octave (0.1375 of the sum) in mmFbm2k, and
+   its second and third (0.4125) in mmFbm1k. One noise tap where it took three) */
+float mmFbm2k(vec2 p){ return 0.55*mmNoise(p) + 0.275*mmNoise(p*2.11 + vec2(4.2, 9.1)) + 0.06875; }
+float mmFbm1k(vec2 p){ return 0.55*mmNoise(p) + 0.20625; }
+#endif
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
@@ -40767,8 +40776,13 @@ void main(){
      outright just below, so its two noise fields here are not taken) */
   if (vShape <= 61.5)
 #endif
+#if MM_SH40
+  N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves)
+                         (mmFbm2k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
+#else
   N = normalize(N + vec3((mmFbm3(vUv*9.0 + vSeed*3.1) - 0.5)*brk,
                          (mmFbm3(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
+#endif
 #if MM_WINGS >= 4
   /* (round 25: a drawing carries its form in its own paint, so its normal
      is the quad's, tipped a little up to the lamps overhead -- turned by
@@ -40809,8 +40823,13 @@ void main(){
      periodic joints (planks, drawer lines, courses, staves) and a fine speckle.
      Each is weighted per region by uMatMix, so one program covers every
      material in the house. */
+#if MM_SH40
+  float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave)
+  float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
+#else
   float grain  = mmFbm3(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
   float blotch = mmFbm3(sp*2.6 + vSeed*11.3);
+#endif
   /* (round 21 graft: a 6 cm speck cell is two or three pixels on a prop in
      the middle distance at the Deck's tier, and a hash per cell at that size
      is not stone, it is the pixel mosaic the judges saw on the churchyard's
@@ -42044,8 +42063,13 @@ void main(){
        A lantern's frame is black iron; the samples draw every form as a light
        body inside a dark line and this is the same instruction. */
     vec3 brass = mix(uAlbedoHi, vec3(1.00, 0.82, 0.50), 0.44) * 0.50;
+#if MM_SH40
+    albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave)
+                 brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
+#else
     albedo = mix(brass * (0.78 + 0.44*mmFbm3(sm*5.0 + vSeed*2.3)),
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm3(sm*7.0 + vSeed)),
+#endif
                  clamp(glass, 0.0, 1.0));
     /* A CHANDELIER'S ARMS ARE LIT BY ITS OWN CANDLES, and the room's per-pixel
        term cannot say so: the lamp sits AT the middle of the fitting, so ldir
