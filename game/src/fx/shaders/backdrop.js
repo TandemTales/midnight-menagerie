@@ -31420,8 +31420,41 @@ float ydTrPellet(vec2 p, float seed){
   float keepG = mix(0.62 - 0.16*fan, 0.74, fo) + 0.06*wr + step(0.765, ax);   // (past the outer feet always some)
   return min(e, e2) + bad + step(keepG, fract(gh*9.7 + 0.3)) + step(0.78 + 0.08*wr + 0.12*step(0.765, ax), fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
 }
+/* (round 61 repair 126d -- both of 126c's judges: the feed "lumpy but
+   stays level with the rim, with no crest", "the mound barely clears the
+   trough rim", the wash room's "a single layer with no heap". The heap
+   HEAPED: its crest a flatter dome, high along most of the trough and
+   falling only toward the end boards, standing a few pixels over the far
+   rim (more in the wash room, for the farther eye) with 126c's soft rises
+   along it, so the feed hides the far board's top there and its far pellets
+   show over the rim against the wall behind. The silhouette is the field's:
+   the heap's body under its crest, and along the crest a row of the far
+   pellets each its own size and place, one in seven missing. The paint
+   takes the crest, its slope, its body line and that row as the field left
+   them a moment ago with the same p (as the bales' gYdD)) */
+float gTrCS = 0.0, gTrDC = 0.0, gTrBT = 0.0, gTrCD = 1e3;
+vec2 gTrCU = vec2(0.0);
+float ydHeap(vec2 p, float seed){
+  float wr = step(seed, 62.5);
+  float hx = p.x/0.72;
+  float ca = hx*8.4 + 1.1 + seed*2.3;
+  float h3 = hx*hx*hx;
+  float rs = 0.0530 + 0.0110*sin(ca), dm = 1.0 - h3*hx;
+  gTrCS = 0.560 + 0.0046*wr + rs*dm;                 // (the dome and its rises)
+  gTrDC = 0.1283*cos(ca)*dm - 5.556*rs*h3;           // (and their slope: a pellet's own crest, from its centre's x)
+  gTrBT = gTrCS + 0.003*sin(p.x*23.0 + seed) - 0.004*(1.0 + 0.58*wr);   // the body's top
+  float cw = 0.025*(1.0 + 0.30*wr);
+  float u = p.x/cw + 0.30*sin(p.x*27.0 + seed);
+  float hc = fract(floor(u)*0.7549 + seed*0.31 + 0.17), hc2 = fract(hc*7.13 + 0.29);
+  float rc = cw*(0.30 + 0.12*hc2);   // (inside its cell: never cut by the cell's edge)
+  vec2 v = vec2((fract(u) - 0.5 - 0.12*(hc - 0.5))*cw, (p.y - gTrBT - rc*(0.45 + 0.40*(fract(hc*5.3) - 0.5)))*1.18);
+  gTrCD = length(v) - rc + step(0.86, fract(hc*3.7));
+  gTrCU = v/rc;
+  float inX = 0.735 - (p.y - 0.50)*0.60 - abs(p.x);
+  return max(max(min(p.y - gTrBT, gTrCD), 0.004 - inX), 0.56 - p.y);
+}
 float ydTroughSD(vec2 m, float seed){
-  float d = min(ydTroughF(m), ydTroughT(m));
+  float d = min(min(ydTroughF(m), ydTroughT(m)), ydHeap(m, seed));   // (126d: the heap over the rim)
   d = min(d, mmBox(vec2(abs(m.x) - 0.78, m.y - 0.43), vec2(0.035, 0.14), 0.006));     // the end boards
   vec2 a = vec2(abs(m.x), m.y);
   d = min(d, wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030));                 // the trestles
@@ -31807,21 +31840,21 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        crest pellet sitting up over it from the far side of the heap. A
        pellet still never under about 2 px across) */
     float G = max(1.0, px/0.0045);
-    float hx = p.x/0.72;
-    float ca = hx*8.4 + 1.1 + seed*2.3;
-    float rs = 0.0375 + 0.0075*sin(ca), dm = 1.0 - 0.75*hx*hx;
-    float crS = 0.531 + rs*dm;                          // (the dome and its rises)
-    float dCr = 0.0875*cos(ca)*dm - 2.083*rs*hx;        // (and their slope: a pellet's own crest, from its centre's x)
-    float crest = crS + 0.003*sin(p.x*23.0 + seed);
+    /* (126d: the crest, its slope and the body's top as the field took them
+       (ydHeap); the rows half as tall again up the taller heap, and a far
+       row's pellets shrinking less, so the crest is not a speckle) */
+    float crS = gTrCS, dCr = gTrDC;
+    float crest = gTrBT + 0.004*(1.0 + 0.58*step(seed, 62.5));
     float yw = 0.0035*G*sin(p.x*13.0 + seed*0.7);
-    float wq = (y - 0.522 - yw)/G;
+    float GS = G*1.35;
+    float wq = (y - 0.522 - yw)/GS;
     float jr = floor((wq + 8.0*wq*wq)/0.0115);
     float dP = 1e3;
     vec2 pu = vec2(0.0);
     {
       float k = jr;                               // this row
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
-      float sc = 1.0/(1.0 + 16.0*wc);
+      float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
       float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
@@ -31831,7 +31864,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float h2 = fract(h*7.13 + 0.31);
       float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
-                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+                    (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
               + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       dP = d; pu = v/r;
@@ -31839,7 +31872,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     {
       float k = jr - 1.0;                         // then the nearer one below it
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
-      float sc = 1.0/(1.0 + 16.0*wc);
+      float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
       float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
@@ -31849,16 +31882,21 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float h2 = fract(h*7.13 + 0.31);
       float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
-                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+                    (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
               + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       if (d < dP || d < 0.0) { dP = d; pu = v/r; }
     }
-    float feed = max(min(y - (crest - 0.004*G), dP), 0.004 - inX);
+    /* (126d: the body under its crest and the far row along it, as the
+       field drew them; a row pellet over the body's top gives way to them) */
+    float feed = max(min(y - gTrBT, gTrCD), 0.004 - inX);
+    float onCr = clamp(0.5 - gTrCD/px, 0.0, 1.0)*(1.0 - clamp(0.5 - dP/px, 0.0, 1.0)*step(y, gTrBT));
+    pu = mix(pu, gTrCU, onCr);
+    onT = max(onT, clamp(0.5 - max(feed, 0.56 - y)/px, 0.0, 1.0));
     /* (each pellet lit on its upper side and toward the lamps, the dark
        between them; the heap's body a gradient from the near board's shade
        up into the lamps) */
-    float pin = clamp(0.5 - dP/px, 0.0, 1.0);
+    float pin = max(clamp(0.5 - dP/px, 0.0, 1.0)*step(y, gTrBT), onCr);
     float plit = clamp(pu.y*0.85 + kk*pu.x*0.45 + 0.25, -1.0, 1.0);
     float hgt = clamp((y - 0.522)/max(crest - 0.522, 0.01), 0.0, 1.0);
     vec3 feedC = vec3(0.62, 0.44, 0.22)*E*1.40*(0.48 + 0.62*hgt*hgt)*mix(0.46, 0.84 + 0.46*plit, pin);
@@ -31882,14 +31920,15 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float lpin = clamp(0.5 - ld/px, 0.0, 1.0);
     float lplit = clamp(lv.y/lr*0.85 + kk*lv.x/lr*0.45 + 0.25, -1.0, 1.0);
     topC = mix(topC, vec3(0.62, 0.44, 0.22)*E*1.40*(0.84 + 0.46*lplit), lpin);
-    topC = mix(topC, dealB*0.98, step(0.588, y));                                          // the far board's top
+    topC = mix(topC, dealB*0.98, step(0.588, y)*(1.0 - onFd));                             // the far board's top (126d: under the heap)
     col = mix(col, topC, onT);
     gWgShade = mix(gWgShade, mix(mix(1.0 + 0.50*crestL*onFd, 1.0 + 1.10*(0.35 + 0.65*side)*smoothstep(0.9, 0.0, lipY), onRimN),
                                  1.0 + 0.50*smoothstep(-0.2, 0.7, lplit), lpin), onT);
-    ink = max(ink, mmInkP(tp, px, 1.2)*0.95);
+    ink = max(ink, mmInkP(tp, px, 1.2)*0.95*(1.0 - onFd*step(0.56, y)));
+    ink = max(ink, mmInkP(max(feed, 0.56 - y), px, 1.0)*step(0.594, y)*0.55);   // (126d: the heap's own edge over the rim)
     ink = max(ink, mmInkP(y - 0.522, px, 1.0)*onT*0.30*step(0.0, inX)*(1.0 - lpin));
     ink = max(ink, mmInkP(ld, px, 1.0)*onT*mix(0.65, 0.35, step(0.0, lv.y)));
-    ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55);
+    ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55*(1.0 - onFd));
     /* the end boards: their grain runs across the trough, so it is their END
        grain that faces you -- the growth rings in arcs round a heart off past
        each board's outer edge; the top lit */
