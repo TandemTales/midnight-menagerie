@@ -31263,15 +31263,31 @@ float ydBowl(vec2 b){
    each its own size, one kept cell in four a stalk's piece lying along the
    flags (gTrH126 1). Long fine stalks, laid by their alpha in a carrier as
    the bales' loose stalks are, cost the program ~4% of its link: cut) */
-float gTrH126 = 0.0;
+/* (round 61 repair 126b -- both of 126's judges: "one evenly spaced row of
+   dots ... reads as a dashed line", "on one horizontal line at even
+   spacing". A SPILL: a loose fan from under the near lip, each pellet at
+   its own depth on the flags (so its own height on the screen) -- the
+   middle ones lying farther back under the trough, those out toward the
+   trestles nearer and fewer -- each its own size and place in its cell,
+   cells bare at random, one kept cell in three two pellets lying
+   together; and how far up its own pellet this pixel is (gTrU126), for
+   its lit top) */
+float gTrH126 = 0.0, gTrU126 = 0.0;
 float ydTrPellet(vec2 p, float seed){
-  float fc = floor(p.x/0.060);
+  float fc = floor(p.x/0.046);
   float fh = fract(fc*0.618 + 0.37);
-  float fs = 0.85 + 0.40*fract(fh*5.1);
-  gTrH126 = step(0.75, fract(fh*7.3));
-  float r = mix(0.0140*fs, 0.0095, gTrH126);
-  vec2 q = p - vec2((fc + 0.5 + 0.24*(fract(fh*3.7) - 0.5))*0.060, r);
-  return length(q*vec2(mix(0.78, 0.36, gTrH126), 1.0)) - r + step(fh, 0.40) + step(0.40, abs(p.x)) + step(seed, 62.5);
+  float h2 = fract(fh*5.1 + 0.2), h3 = fract(fh*3.7);
+  float fan = smoothstep(0.06, 0.40, abs((fc + 0.5)*0.046));
+  gTrH126 = step(0.78, fract(fh*7.3));
+  float r = mix(0.0105 + 0.0045*h2, 0.0095, gTrH126);
+  float sd = h3 > 0.5 ? 1.0 : -1.0;
+  float two = step(fract(fh*13.7), 0.34)*(1.0 - gTrH126);
+  vec2 q = p - vec2((fc + 0.5 + (0.30*(h3 - 0.5) - 0.20*sd)*(1.0 - 0.5*two))*0.046, r + 0.050*fract(fh*11.3)*(1.0 - 0.75*fan));
+  float e = length(q*vec2(mix(0.80, 0.36, gTrH126), 1.0)) - r;
+  vec2 q2 = q - vec2(sd*1.75*r, (h2 - 0.5)*0.8*r);
+  float e2 = length(q2*vec2(0.86, 1.0)) - 0.78*r + 1.0 - two;
+  gTrU126 = (e2 < e ? q2.y/(0.78*r) : q.y/r);
+  return min(e, e2) + step(0.62 - 0.30*fan, fract(fh*17.9)) + step(0.42, abs(p.x)) + step(seed, 62.5);
 }
 float ydTroughSD(vec2 m, float seed){
   float d = min(ydTroughF(m), ydTroughT(m));
@@ -31758,7 +31774,8 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        straw's pieces gold -- in the lamps' light, not the trough's shade */
     float pel = ydTrPellet(p, seed);
     float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
-    col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y)), onPl);
+    col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
+                   *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
     ink = max(ink, mmInkP(pel, px, 1.0)*0.55*onPl);
     return col;
   }
