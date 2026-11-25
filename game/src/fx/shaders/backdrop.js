@@ -31358,7 +31358,7 @@ float ydTroughSD(vec2 m, float seed){
   /* the scoop's handle (repair 126b: rounder in the wash room's smaller
      trough; 126c, judge 2 "a blunt square end": there it ends round inside
      the quad's top, not cut off by it) */
-  d = min(d, wgSeg(m, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.297, 0.692) : vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));
+  d = min(d, wgSeg(m, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
   d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
@@ -31654,7 +31654,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
                          wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
                      mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = wgSeg(p, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.297, 0.692) : vec2(0.34, 0.74), hr);   // (126c: its end round in the wash room)
+    float scoop = wgSeg(p, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), hr);   // (126c: its end round in the wash room)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
