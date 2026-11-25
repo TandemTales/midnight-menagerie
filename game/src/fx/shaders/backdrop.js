@@ -31453,6 +31453,18 @@ float ydHeap(vec2 p, float seed){
   float inX = 0.735 - (p.y - 0.50)*0.60 - abs(p.x);
   return max(max(min(p.y - gTrBT, gTrCD), 0.004 - inX), 0.56 - p.y);
 }
+/* the scoop's haft (round 61 repair 126d -- judge 1: "no neck or
+   thickening where it meets the bowl"): narrowing into the bowl's rim over
+   its last quarter, to 0.62 of its girth; its radius here kept (gTrHR) for
+   the paint's round */
+float gTrHR = 0.014;
+float ydHaft(vec2 p, float seed){
+  float hr = seed < 62.5 ? 0.020 : 0.014;
+  vec2 pa = p - vec2(0.18, 0.56), ba = (seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74)) - vec2(0.18, 0.56);
+  float t = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0);
+  gTrHR = hr*(0.62 + 0.38*smoothstep(0.0, 0.25, t));
+  return length(pa - ba*t) - gTrHR;
+}
 float ydTroughSD(vec2 m, float seed){
   float d = min(min(ydTroughF(m), ydTroughT(m)), ydHeap(m, seed));   // (126d: the heap over the rim)
   d = min(d, mmBox(vec2(abs(m.x) - 0.78, m.y - 0.43), vec2(0.035, 0.14), 0.006));     // the end boards
@@ -31463,7 +31475,7 @@ float ydTroughSD(vec2 m, float seed){
   /* the scoop's handle (repair 126b: rounder in the wash room's smaller
      trough; 126c, judge 2 "a blunt square end": there it ends round inside
      the quad's top, not cut off by it) */
-  d = min(d, wgSeg(m, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));
+  d = min(d, ydHaft(m, seed));   // (126d: its neck)
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
   d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
@@ -31759,7 +31771,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
                          wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
                      mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = wgSeg(p, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), hr);   // (126c: its end round in the wash room)
+    float scoop = ydHaft(p, seed);   // (126c: its end round in the wash room; 126d: its neck)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -31954,31 +31966,44 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        near rim the bowl's outer wall standing proud of the feed, darkening
        to its foot, the pen under the rim between the two. In the wash
        room's smaller trough a fifth bigger, as its haft is thicker) */
-    float bS = seed < 62.5 ? 1.2 : 1.0;
+    /* (round 61 repair 126d -- both of 126c's judges, at 1x: "a flat grey
+       oval with no dark interior, so its depth is ambiguous", "a low-
+       contrast grey smudge"; the wash room's "a flat, boxy grey slab with no
+       hollow or rim highlight", "tiny and grey-on-brown". The bowl HOLLOW:
+       its far lip a band of bright tin at least 2 px deep, lit all along and
+       most toward the lamps; its near lip a thinner lit line; between them
+       the hollow, two steps under the feed round it and never black, its far
+       inner wall lighter than the bottom, fewer pellets in it; the outer
+       wall's near face under the near lip a mid grey. In the wash room the
+       bowl a third bigger again than 126c's, so its far lip clears the feed) */
+    float bS = seed < 62.5 ? 1.35 : 1.0;
     float pxS = px/bS;
     vec2 sq = (p - vec2(seed < 62.5 ? 0.136 : 0.150, 0.556))/bS;   // (there a little off its thicker haft's foot)
     float sr = wgEll(sq, vec2(0.044, 0.016));                                     // the rim
     float sb = min(sr, wgEll(sq + vec2(0.0, 0.009), vec2(0.040, 0.015)));         // and the near wall below it
-    float rt = max(0.0045, 1.1*pxS);
-    float si = wgEll(sq - vec2(0.0, 0.0012), vec2(0.044 - rt, 0.016 - 0.5*rt));   // the inside, within the rim's ring
+    float tF = max(0.0055, 2.1*pxS), tN = max(0.0030, 1.0*pxS);                   // the far lip's depth, the near lip's
+    float ciy = 0.5*(tN - tF);
+    float si = wgEll(sq - vec2(0.0, ciy), vec2(0.044 - max(0.0040, 1.2*pxS), 0.016 - 0.5*(tF + tN)));   // the hollow, within the rim's ring
     float onSb = clamp(0.5 - sb/pxS, 0.0, 1.0), onSi = clamp(0.5 - si/pxS, 0.0, 1.0);
     float wall = clamp(0.5 + sr/pxS, 0.0, 1.0);
-    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.55 + 0.60*smoothstep(-1.0, 0.8, kk*sq.x/0.044));
-    vec3 tinC = tin*mix(1.10, 0.92 - 0.24*smoothstep(-0.006, -0.022, sq.y), wall);
-    vec3 inT = tin*(0.42 + 0.22*smoothstep(-0.010, 0.012, sq.y));
+    float farL = step(ciy, sq.y);
+    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.62 + 0.50*smoothstep(-1.0, 0.8, kk*sq.x/0.044));
+    vec3 tinC = tin*mix(mix(1.02, 1.20, farL), 0.80 - 0.16*smoothstep(-0.006, -0.022, sq.y), wall);
+    vec3 inT = tin*(0.15 + 0.15*smoothstep(ciy - 0.008, ciy + 0.010, sq.y));
     float bc = floor(sq.x/0.013 + 0.5);
     float bh = mmHash11(bc*3.7 + seed);
     float br = max(0.0050 + 0.0018*fract(bh*3.3), 0.95*pxS);
     vec2 bv = vec2(sq.x - (bc + 0.30*(bh - 0.5))*0.013, (sq.y + 0.0035 + 0.004*fract(bh*5.1))*1.18);
-    float bd = length(bv) - br + step(0.75, fract(bh*7.7));
+    float bd = length(bv) - br + step(0.45, fract(bh*7.7));   // (126d: fewer, so the hollow reads)
     float bpin = clamp(0.5 - bd/pxS, 0.0, 1.0)*onSi;
     float bplit = clamp(bv.y/br*0.85 + kk*bv.x/br*0.45 + 0.25, -1.0, 1.0);
     inT = mix(inT, vec3(0.62, 0.44, 0.22)*E*1.40*(0.70 + 0.46*bplit), bpin);
     col = mix(col, mix(tinC, inT, onSi), onSb);
-    gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*pxS, abs(si)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
+    float sRing = (1.0 - wall)*(1.0 - onSi);
+    gWgShade = mix(gWgShade, 1.0 + sRing*mix(0.35, 0.75 + 0.45*clamp(kk*sq.x/0.044 + 0.4, 0.0, 1.0), farL), onSb);
     ink = max(ink, mmInkP(sb, pxS, 1.0)*0.85);
     ink = max(ink, mmInkP(sr, pxS, 1.0)*0.55*step(sq.y, -0.002)*onSb);   // under the near rim
-    ink = max(ink, mmInkP(si, pxS, 1.0)*0.35*step(0.0, sq.y));            // the far rim's inner edge
+    ink = max(ink, mmInkP(si, pxS, 1.0)*mix(0.30, 0.45, farL));          // the lips' inner edges
     /* (round 61 repair 126b -- judge 1: "a hairline" in the wash room;
        judge 2: "a flat tan bar with no shading" -- its light was turned
        to the key across its slant, and with the key at the right it came
@@ -31988,7 +32013,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        wash room's smaller trough a haft half again as thick, so it is
        never under about 3 px across) */
     vec2 hq = p - vec2(0.18, 0.56);
-    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/hr, -1.0, 1.0);   // +1 its upper side
+    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/gTrHR, -1.0, 1.0);   // +1 its upper side
     float onH = clamp(0.5 - scoop/px, 0.0, 1.0);
     float hsn = 1.0 - smoothstep(0.0, 0.30, abs(hu - 0.38));
     col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.46 + 0.66*smoothstep(-0.80, 0.45, hu) + 0.10*kk*hu), onH);
