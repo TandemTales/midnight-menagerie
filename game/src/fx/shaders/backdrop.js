@@ -20115,8 +20115,9 @@ void main(){
      floor program: the seeded sweep found 136 pixels of the Hedge's lawn a
      level off without it. Delete it in a round that may move the Hedge.) */
   /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
-     program, MM_PAT 13, where it cost a tenth of the link time) */
-#if MM_PAT != 13
+     program, MM_PAT 13, where it cost a tenth of the link time; repair 109c:
+     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it) */
+#if MM_PAT != 13 && MM_RUGK != 6
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
