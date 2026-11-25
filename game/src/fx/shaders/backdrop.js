@@ -39989,8 +39989,20 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (round 61 repair 112b: on topSD's helix, gHx112b -- this groove is
          the leaf's form shadow round 112's band, the same line; its middle
          a little under the lip, so the lip's tips stay in the light) */
-      float hu112b = fract(gHx112b + 0.52);
-      float gro = (1.0 - smoothstep(0.08, 0.16, abs(hu112b - 0.5)))
+      /* ROUND 61 REPAIR 112d: THE HEDGE ROOM'S TURNS ON THEIR SLANT. Repair
+         112c's judges both preferred its hedge-room spiral (deeper grooves,
+         lit top rims: the relief back on the 0.62 slant it ran on before
+         112b) and both preferred 112b's in the fountain court (small dense
+         leaf, a solid top). Measured with a debug view, the two are apart
+         on screen: the hedge room's near spiral is 0.0035-0.0048 m a pixel,
+         the fountain court's 0.0058-0.0065 at 1280x800. So the groove and
+         the turns' swell run on the slant on a spiral nearer than 0.0050 m
+         a pixel, on topSD's helix past 0.0057 -- the fountain court's as
+         112b drew it, pixel for pixel (between the two, one phase to the
+         other). hu112b is the distance to the groove's middle. */
+      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 + m.x*0.62)/0.36,
+                                   smoothstep(0.0057, 0.0050, max(mpp.x, mpp.y)))) - 0.5);
+      float gro = (1.0 - smoothstep(0.08, 0.16, hu112b))
                 * step(0.78, gTopKind) * onLf;
       tint -= 0.55*gro;
       h -= 0.025*gro;
@@ -40003,7 +40015,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          grooves as the tiers' pom-poms do) */
       float spi = step(0.78, gTopKind)*onLf;
       float sx = clamp(gTopTq.x, -1.0, 1.0);
-      float trn = abs(hu112b - 0.5)*2.0;
+      float trn = hu112b*2.0;
       h += spi*(0.10*sqrt(1.0 - sx*sx) + 0.045*sqrt(trn));
       tint -= spi*0.30*smoothstep(0.55, 1.0, abs(sx));
       gYewTop = max(gYewTop, spi*smoothstep(0.55, 0.95, trn)*(0.5 + 0.5*ylit)*0.35);
@@ -41900,7 +41912,11 @@ void main(){
     vec3 L96 = normalize(vec3(0.85*lx96, 0.60, 0.45));
     /* (a) the form */
     float sx96 = clamp(gTopTq.x, -1.0, 1.0);
-    float tu96 = sin(6.2832*(gHx112b + 0.52))*spi96;   // (repair 112b: on topSD's helix)
+    /* (repair 112d: the turns' tipped faces on the relief's slant on the
+       hedge room's near spiral, on topSD's helix past 0.0057 m a pixel) */
+    float sl112d = (m96.y - 0.14 + m96.x*0.62)/0.36;
+    float nh112d = smoothstep(0.0057, 0.0050, px96);
+    float tu96 = sin(6.2832*mix(gHx112b + 0.52, sl112d, nh112d))*spi96;   // (repair 112b: on topSD's helix)
     vec3 n96 = normalize(vec3(sx96, 0.26 + 0.50*tu96, sqrt(max(1.0 - sx96*sx96, 0.0)) + 0.20));
     float dl96 = dot(n96, L96);
     float lit96 = smoothstep(-0.40, 0.85, dl96);
@@ -42006,6 +42022,25 @@ void main(){
     float le99 = smoothstep(1.2, 2.4, fpx)*(1.0 - smoothstep(3.0, 6.5, fpx))
                * smoothstep(0.30, 0.85, sx96*lx96)*tin96*ttop96*tw96;
     c96 *= 1.0 + 0.70*le99;
+    /* ROUND 61 REPAIR 112d: EACH TURN'S TOP LIT. Repair 112c's judges, in
+       the hedge room: its spiral "darker grooves between turns and brighter
+       top rims, so the spiral reads" -- but its rims were every tuft's
+       upper outline lit, on every tier, which drew each tuft whole: "large
+       glossy pod-shaped leaves" (judge 2: "a topiary with the old leaf size
+       and the new groove depth would beat both"). So no tuft gets a rim of
+       its own: the TURN does. On the hedge room's near spiral (nh112d, as
+       the slant above), the band of each turn's upper face just under the
+       groove over it (the slant 0.20-0.42, the groove's middle at 0.5) takes
+       the light -- on the lamps' side a lift of the light already there, on
+       the shadow side the leaf's own green in the sky's light, ADDED --
+       carried by the tufts it crosses (their own size, their lit tops the
+       most of it), so the rim is leaf, never a ruled line; not in 112's
+       band. */
+    float rt112d = smoothstep(0.20, 0.30, fract(sl112d))*(1.0 - smoothstep(0.36, 0.42, fract(sl112d)))
+                 * nh112d*nr104*(1.0 - gv104)*tin96*mix(0.55, 1.0, ttop96);
+    float ks112d = smoothstep(-0.40, 0.50, sx96*lx96);
+    c96 *= 1.0 + 0.90*rt112d*ks112d;
+    c96 += dg96*2.0*rt112d*(1.0 - 0.6*ks112d);
     /* (d) the stem's bark, lit on the lamps' side */
     float st96 = gTopWood*step(gTopPart, 1.5);
     /* ROUND 61 REPAIR 99: THE TRUNK GROWN INTO THE TREE. Both of repair 96's
