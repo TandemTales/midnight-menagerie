@@ -37196,16 +37196,14 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   float cone = ftEll(m - vec2(0.0, 2.62), vec2(0.105, 0.19));
   float tower = min(min(min(bal, tz), min(tzLip, st2)), min(min(bw, bwLip), min(knop, cone)));
   /* the water falling from the tazza's lip and the bowl's, in sheets */
-  float sheet = 1e3;
-  for (int i = 0; i < 2; i++){
-    float sx = i == 0 ? -1.0 : 1.0;
-    float t1 = clamp((1.72 - m.y)/(1.72 - RY - 0.02), 0.0, 1.0);
-    float x1 = sx*(0.82 + 0.16*t1*t1);
-    sheet = min(sheet, max(abs(m.x - x1) - 0.022*(1.0 + t1), max(m.y - 1.73, RY + 0.02 - m.y)));
-    float t2 = clamp((2.33 - m.y)/(2.33 - 1.78), 0.0, 1.0);
-    float x2 = sx*(0.38 + 0.08*t2*t2);
-    sheet = min(sheet, max(abs(m.x - x2) - 0.014*(1.0 + t2), max(m.y - 2.34, 1.78 - m.y)));
-  }
+  /* (repair 112d, the link budget: the two sides are mirror images, so one
+     sheet each on |x| -- the nearer side's, which the min took -- bit for
+     bit the same; the loop drew all four) */
+  float ax = abs(m.x);
+  float t1 = clamp((1.72 - m.y)/(1.72 - RY - 0.02), 0.0, 1.0);
+  float sheet = max(abs(ax - (0.82 + 0.16*t1*t1)) - 0.022*(1.0 + t1), max(m.y - 1.73, RY + 0.02 - m.y));
+  float t2 = clamp((2.33 - m.y)/(2.33 - 1.78), 0.0, 1.0);
+  sheet = min(sheet, max(abs(ax - (0.38 + 0.08*t2*t2)) - 0.014*(1.0 + t2), max(m.y - 2.34, 1.78 - m.y)));
   float d = min(min(basin, tower), sheet);
   if (!paint) return d;
 
@@ -37243,13 +37241,10 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   vec3 water = mix(vec3(0.020, 0.030, 0.036), vec3(0.040, 0.050, 0.052), smoothstep(-1.0, 1.0, wq.y));
   water *= 0.45;     // (graft: night water, darker than any stone round it)
   float glint = smoothstep(0.86, 1.0, mmNoise(vec2(m.x*7.0, m.y*40.0) + seed))*exp(-pow((m.x - 0.55*kq)/0.30, 2.0));
-  float rings = 0.0;
-  for (int i = 0; i < 2; i++){
-    float sx = i == 0 ? -1.0 : 1.0;
-    vec2 cq = (m - vec2(sx*0.98, RY + 0.03))/vec2(1.0, 0.24);
-    float rr = length(cq);
-    rings = max(rings, smoothstep(0.012, 0.0, abs(fract(rr*7.0) - 0.5)*0.14)*step(rr, 0.32)*(1.0 - rr/0.32));
-  }
+  /* (repair 112d, the link budget: the rings under the two spills, 1.96 m
+     apart and 0.32 across, never meet -- one, on |x|, bit for bit the same) */
+  float rr = length((vec2(ax, m.y) - vec2(0.98, RY + 0.03))/vec2(1.0, 0.24));
+  float rings = smoothstep(0.012, 0.0, abs(fract(rr*7.0) - 0.5)*0.14)*step(rr, 0.32)*(1.0 - rr/0.32);
   water += vec3(0.30, 0.36, 0.40)*(glint*0.7 + rings*0.35);
   col = mix(col, water, wIn);
   ink = max(ink, mmInkP(rimI, px, 1.0)*0.7);
@@ -40162,7 +40157,11 @@ void main(){
      slope. Past that the feature is not a FACE at all, it is a LINE, and the
      line is mmDrawn's job a few lines below. */
   vec2 rsl = clamp(rg / max(mpp, vec2(2.0e-5)), -1.25, 1.25);
+#if MM_SH15
   float stSmall = step(14.5, vShape) * step(vShape, 15.5) * smoothstep(0.008, 0.020, max(mpp.x, mpp.y));
+#else
+  float stSmall = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
+#endif
   /* (graft: the clean statue's normal is gentle at every size) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
 #if MM_SH40
@@ -40190,7 +40189,7 @@ void main(){
      by a lamp to one side, every column in the house came back with a hard
      STEPPED diagonal shadow across its foot. A column is round because
      reliefH's drum says so; its outline keeps the last four pixels.) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && MM_SH6   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 5.5 && vShape < 6.5) edge = 1.0 - smoothstep(0.0, 4.0, fpx);
 #endif
   /* (graft: nor on the CLEAN STATUE, 31. Its outline's gradient is taken a
@@ -40235,7 +40234,7 @@ void main(){
      here and the material's directional grain below, stretched eight to
      one up the drum, were the rest of the "streaky vertical smear" on the
      Foyer's columns. On the shaft they stand down; the pen draws its flutes. */
-#if MM_SH40
+#if MM_SH40 || MM_SH6 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   float colSh = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -41603,12 +41602,18 @@ void main(){
      dark with relief and soot instead. (The planting bed, 24, meets the floor
      like any other prop.) */
   /* (round 23 graft: nor does a lantern on its chain, 33, nor a roof truss, 38) */
+#if MM_SH33 || MM_SH38
   float wgUp = step(32.5, vShape)*step(vShape, 33.5) + step(37.5, vShape)*step(vShape, 38.5);
+#else
+  float wgUp = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
+#endif
   /* (round 45: nor what lies ON the floor -- the Kitchens' spilt basket and
      its vegetables, a hand high: the foot below darkened all of it to black.
      It shades its own seat, gkDraw) */
+#if MM_SH82
   float r45Low = step(81.5, vShape)*step(vShape, 82.5)*step(55.0, vSeed)*step(vSeed, 60.0);
   wgUp = max(wgUp, r45Low);
+#endif
 #if MM_SH40
   wgUp = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
@@ -41725,10 +41730,12 @@ void main(){
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
      own -- on a flat quad a lamp's highlight was a pale smudge across a
      kennel's side) */
+#if MM_SH36 || MM_SH37 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 35.5 && vShape < 41.5) glossP = uGloss*0.15;
+#endif
   /* (round 28: scrubbed deal and a packing case are MATT -- under the
      Kitchens' metal gloss a table top came back a steel sheen) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && (MM_SH29 || MM_SH8)   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if ((vShape > 28.5 && vShape < 29.5) || (vShape > 7.5 && vShape < 8.5)) glossP = uGloss*0.10;
 #endif
 #if MM_WINGS >= 3
@@ -41762,7 +41769,7 @@ void main(){
      vantage has turned the flat to face the lens the normal turns with it
      (PROP_VERT). Exactly N itself on the square rig, where uYaw is (1, 0),
      and on a planting bed, which stays square to the room. */
-#if MM_SH40
+#if MM_SH40 || MM_SH24 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   vec2 ywN = uYaw;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -42098,8 +42105,12 @@ void main(){
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
 #if MM_SH40 == 0
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
+#if MM_SH38
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
+#endif
+#if MM_SH34
   rim *= 1.0 - 0.75*step(33.5, vShape)*step(vShape, 34.5)*step(40.0, vSeed);   // (round 45: nor a crate -- its side face is drawn)
+#endif
 #endif
   col += (uRim * 0.07 + raw * 0.09) * rim * uRimAmt;
 
@@ -42252,9 +42263,13 @@ void main(){
   /* (round 45: the kitchen floor's jute, glaze and vegetables -- warm
      material facts; at the basket's cap the sacks came back grey, "pale grey,
      untextured blobs", both survey-9 judges) */
+#if MM_SH82
   if (vShape > 81.5 && vShape < 82.5 && vSeed > 40.0) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.72); }
+#endif
   /* (round 37: the candelabrum's gilt and the bale's straw -- their own) */
+#if MM_SH85 || MM_SH86
   if (vShape > 84.5 && vShape < 86.5) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.70); }
+#endif
 #endif
 #if MM_SH8
   if (vShape > 7.5 && vShape < 8.5) { satK = max(uPropSat, 0.40); satM = max(uPropSatMax, 0.58); }   // (round 61 repair 40: 0.30 / 0.46 -- lit, the deal came back grey)
@@ -42645,7 +42660,7 @@ void main(){
      one was arriving at 43% fog against the other two's 14% -- which is most of
      why two of the three read and the middle of the dance floor still showed a
      pale oval attached to nothing. */
-#if MM_SH40
+#if MM_SH40 || MM_SH33 == 0   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   float fFog = isFit > 0.5 ? vFog*0.26 : vFog;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
@@ -42655,7 +42670,7 @@ void main(){
      crates and lamp posts behind the creature read with more value
      contrast". A packing case is a thing on the boards of a corridor, not a
      shape in a fog: at full haze the far cases came back grey cut-outs) */
-#if MM_SH40 == 0
+#if MM_SH40 == 0 && MM_SH8   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 7.5 && vShape < 8.5) fFog *= 0.45;
 #endif
   col = mix(col, uFog, fFog);
