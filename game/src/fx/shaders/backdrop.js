@@ -28258,6 +28258,34 @@ vec3 gkBurlap(vec2 p, float px, float seed){
   return c;
 }
 #endif
+#if MM_SH86
+/* (round 61 repair 119: the Pumpkin Grounds' bale, 86, as tied straw. Its
+   loose stalks lie on the flags in a see-through carrier, as the kennels'
+   do -- gBl119A is their coverage, read into gWgAlpha in main(); gBl119F
+   the frayed fringe of stalk ends round its outline, where the pen and the
+   prop's silhouette ink stand down) */
+float gBl119A = 1.0, gBl119F = 0.0, gBl119L = 0.0;
+/* A run of stalks laid along x, one row of them every rowH: the value of
+   the stalk under p, or of the gap between two. Each stalk its own length,
+   value and lean -- its middle drifting across its row along its length,
+   so no two run parallel and none is ruled -- pointed at both ends, lit
+   along its upper side. h is the stalk's own hash, on its coverage.
+   Arithmetic only. */
+float bl119Row(vec2 p, float rowH, float sd, float px, out float h, out float on){
+  float rk = p.y/rowH;
+  float ri = floor(rk), rf = fract(rk);
+  float rh = mmHash11(ri*3.71 + sd);
+  float sk = p.x/(0.080 + 0.140*rh) + rh*7.3;
+  float si = floor(sk), sf = fract(sk);
+  h = mmHash11(si*5.13 + ri*9.71 + sd);
+  float cy = 0.5 + (fract(h*7.31) - 0.5)*0.30 + (sf - 0.5)*(fract(h*3.17) - 0.5)*0.55;
+  float a = abs(2.0*sf - 1.0);
+  float hw = (0.30 + 0.12*fract(h*11.3))*(1.0 - a*a*a*a*a);
+  float dy = rf - cy;
+  on = clamp(0.5 + (hw - abs(dy))*rowH/max(px, 1e-6), 0.0, 1.0);
+  return (0.72 + 0.56*h)*(0.80 + 0.34*smoothstep(-0.7, 0.7, dy/max(hw, 0.05)));
+}
+#endif
 float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
   float nom = shape > 85.5 ? 0.62 : (shape > 84.5 ? 1.80 : (shape < 81.5 ? 1.55 : (shape < 82.5 ? 0.62 : 0.95)));
   float sc = msz.y/nom;
@@ -28451,90 +28479,130 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        twines, the stalks running its length in light and shade, and loose
        straw fallen on the flags at its foot. A lantern-pumpkin may be set
        on it (the near item's own y). */
-    float rag = 0.030*(mmNoise(vec2(q.y*34.0, seed*3.0)) - 0.5) + 0.024*(mmNoise(vec2(q.x*30.0, seed*5.0)) - 0.5);
-    float body = mmBox(q - vec2(0.0, 0.235), vec2(0.475, 0.215), 0.055) + rag;
-    /* tufts standing proud of its top */
-    float tuft = 1e3;
-    for (int i = 0; i < 5; i++){
-      float fi = float(i);
-      float x0 = -0.40 + fi*0.20 + 0.05*(mmHash11(fi*2.7 + seed) - 0.5);
-      float an = (mmHash11(fi*5.3 + seed) - 0.5)*1.4;
-      tuft = min(tuft, wfSegT(q, vec2(x0, 0.43), vec2(x0 + 0.07*sin(an), 0.43 + 0.05*cos(an)), 0.007, 0.002));
-    }
-    /* loose straw on the flags: stalks lying every way */
-    float loose = 1e3;
-    for (int i = 0; i < 7; i++){
-      float fi = float(i);
-      float x0 = (mmHash11(fi*3.1 + seed*1.3) - 0.5)*1.25;
-      float an = (mmHash11(fi*7.9 + seed) - 0.5)*0.9;
-      float L = 0.07 + 0.08*mmHash11(fi*1.3 + seed);
-      vec2 c = vec2(x0, 0.010 + 0.012*mmHash11(fi*9.1));
-      loose = min(loose, wfSegT(q, c - vec2(cos(an), sin(an)*0.25)*L, c + vec2(cos(an), sin(an)*0.25)*L, 0.0045, 0.003));
-    }
-    d = min(min(body, tuft), loose);
-    if (!paint || d > 3.0*qpx) return d*sc;
-    vec3 straw = vec3(0.80, 0.63, 0.30)*(0.92 + 0.12*mv);
-    float st = mmNoise(vec2(q.x*70.0 + q.y*40.0, q.y*55.0 - q.x*20.0) + seed*4.0);
-    /* (round 61 repair 45, repair 42's judges: "the hay bales are a
-       camouflage blotch rather than straw" -- the stalks were two noises
-       thresholded, and a noise is not straw at any size. A bale is a BLOCK
-       with three faces, and each is ruled: the long face in pressed LAYERS,
-       five bands each its own straw-gold, each swelling to a lit upper
-       edge, a thin dark line between two, a few short cut stalks drawn in
-       each as single strokes; the top face lit; the end away from the key
-       in shade, its cut straw a stipple; an arris between faces, lit on its
-       upper side; two pale twines with a dark line each side and a shadow
-       beside them, the layers pinched in under each. No noise in it, and
-       the outline is the old one. The values go on the LIT colour --
-       gWgShade -- and the hues in the paint.) */
-    float onBd = wfIn(body, qpx);
+    /* (round 61 repair 119 -- survey 33's two weakest-judges: "plain boxes",
+       "plank boxes"; survey 35's: "a smeared tan box hovering over a black
+       oval", its face "horizontal mottled bands like wet planks", no lit
+       top and dark side. Repair 45's pressed layers were bands across the
+       face, its outline a noise. A bale is a BUNDLE OF STRAW tied with two
+       twines: its long face stalks running its length, each its own
+       length, value and lean, lit along its upper side, the gaps between
+       them dark; its top the same stalks seen from above, lit toward the
+       moon; its cut end the stalks' ends -- dots and short strokes, darker
+       in the gaps; its corners rounded by the press and frayed, single
+       stalk ends standing out of the top edge and both ends; a few stalks
+       fallen on the flags at its foot. Arithmetic only: the outline's two
+       noise taps, the colour's and the loose straw's are gone.) */
     float e = kq*(-q.x);                                    // toward the shaded end
     const float YT = 0.385, EX = 0.375;
-    float endF = step(EX, e);
-    float topY = YT + max(e - EX, 0.0)*0.45;                // the top's near edge, going back along the end
+    vec2 bq = q - vec2(0.0, 0.235);
+    float bx0 = mmBox(bq, vec2(0.465, 0.205), 0.080);
+    /* the frayed edge: a stalk end in most 1.7 cm cells along the top, and
+       in most 1.6 cm cells up either end, each its own length (most short,
+       a few long) and set a little off its cell's middle, pointed */
+    float fu = q.x/0.017 + seed*3.1;
+    float fhT = mmHash11(floor(fu)*1.93 + seed*7.1);
+    float spT = (0.002 + 0.030*fhT*fhT*fhT)*step(0.38, fract(fhT*13.7))
+              * max(1.0 - abs(fract(fu) - 0.5 - (fract(fhT*5.3) - 0.5)*0.40
+                              - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44, 0.0)/0.017)/0.28, 0.0);
+    float fv = q.y/0.016 + seed*1.7;
+    float fhE = mmHash11(floor(fv)*2.61 + seed*3.3 + step(0.0, q.x)*17.0);
+    float spE = (0.002 + 0.020*fhE*fhE*fhE)*step(0.25, fract(fhE*11.9))
+              * max(1.0 - abs(fract(fv) - 0.5 - (fract(fhE*7.7) - 0.5)*0.30
+                              - (fract(fhE*3.3) - 0.5)*1.4*max(abs(q.x) - 0.465, 0.0)/0.016)/0.30, 0.0);
+    float body = bx0 - spT*smoothstep(0.12, 0.19, bq.y)
+                     - spE*smoothstep(0.36, 0.44, abs(bq.x))*smoothstep(-0.19, -0.12, bq.y);
+    /* loose stalks fallen on the flags at its foot, most of them out past
+       its ends: one in a 7.5 cm cell or none, the two cells nearest looked
+       at; each its own angle on the ground (seen low, so flattened), length
+       and bow, pointed at both ends, a stalk's width at the least */
+    float looseD = 1e3, lsU = 0.0, lsT = 0.5, lsH = 0.0;
+    float lc0 = floor(q.x/0.075 - 0.5);
+    for (int k = 0; k < 2; k++){
+      float ci = lc0 + float(k);
+      float h1 = mmHash11(ci*4.37 + seed*2.3);
+      float ax = abs((ci + 0.5)*0.075);
+      float has = step(0.88 - 0.73*smoothstep(0.40, 0.50, ax), fract(h1*7.9))*step(ax, 0.64);
+      float an = (fract(h1*5.7) - 0.5)*3.0;
+      vec2 dir = normalize(vec2(cos(an), 0.42*sin(an)));
+      float L = 0.020 + 0.040*fract(h1*13.1);
+      vec2 c = vec2((ci + 0.30 + 0.40*h1)*0.075, 0.006 + L*abs(dir.y) + 0.014*fract(h1*3.3));
+      vec2 nr = vec2(-dir.y, dir.x);
+      vec2 pa = q - c + dir*L;
+      float t = clamp(dot(pa, dir)/(2.0*L), 0.0, 1.0);
+      vec2 v = pa - dir*(2.0*L*t) - nr*(fract(h1*17.3) - 0.5)*0.048*t*(1.0 - t);
+      float a4 = 2.0*t - 1.0; a4 *= a4;
+      float r = max(0.0040, 0.90*qpx)*(1.0 - 0.85*a4*a4);
+      float dd = mix(1e3, length(v) - r, has);
+      if (dd < looseD) { looseD = dd; lsU = dot(v, nr)/max(r, 1e-5); lsT = t; lsH = h1; }
+    }
+    float lM = max(0.008, 3.0*qpx);                         // the see-through carrier round each
+    d = min(body, looseD - lM);
+    if (!paint || d > 3.0*qpx) return d*sc;
+    vec3 straw = vec3(0.80, 0.63, 0.30);
+    float onBd = wfIn(body, qpx);
+    float onLs = wfIn(looseD, qpx);
+    float frg = smoothstep(-0.5*qpx, 0.5*qpx, bx0);         // a stalk end past the pressed block
+    float endF = step(EX + 0.005*sin(q.y*53.0 + seed*2.0), e);
+    float topY = YT + max(e - EX, 0.0)*0.45 + 0.0030*sin(q.x*41.0 + seed*3.0) + 0.0018*sin(q.x*97.0 + seed);
     float topF = step(topY, q.y);
     float twx = min(abs(q.x - 0.24), abs(q.x + 0.26));
     float pin = 1.0 - smoothstep(0.0, 0.085, twx);
-    /* the long face: the layers */
-    float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.09*pin) + 0.007*sin(q.x*7.0 + seed*3.0) + 0.004*sin(q.x*19.0 + q.y*9.0 + seed);
-    float bk = yb/0.064 + 0.35*mmHash11(seed*1.7);
-    float bi = floor(bk), bf = fract(bk);
-    float bh = mmHash11(bi*3.7 + seed);
-    float lodB = mmLod(0.064, qpx);
-    float seamL = mmInkP(min(bf, 1.0 - bf)*0.064, qpx, 1.0);
-    float ck = q.x/0.072 + bi*0.37 + bh*3.0;
-    float ci = floor(ck), cf = fract(ck);
-    float ch = mmHash11(ci*5.1 + bi*9.7 + seed);
-    float dash = mmInkP((bf - (0.28 + 0.44*fract(ch*7.3)))*0.064, qpx, 0.9)
-               * step(abs(cf - 0.5), 0.18 + 0.26*fract(ch*13.1))*step(0.30, ch);
-    float dashL = mmInkP((bf - (0.30 + 0.44*fract(ch*3.9)))*0.064, qpx, 0.9)
-                * step(abs(fract(ck + 0.5) - 0.5), 0.14 + 0.24*fract(ch*23.3))*step(fract(ch*5.7), 0.60);
-    float frS = (0.98 + 0.34*bh)*(0.84 + 0.36*smoothstep(0.10, 0.85, bf));
-    frS *= 1.0 - 0.42*seamL;
-    frS *= (1.0 - 0.46*dash*step(seamL, 0.01))*(1.0 + 0.42*dashL*(1.0 - dash)*step(seamL, 0.01));
-    frS = mix(1.18, frS, lodB);
-    vec3 frC = straw*mix(vec3(1.00, 0.98, 0.96), vec3(1.10, 0.96, 0.74), bh);
-    /* the end: cut straw, stippled, in shade */
-    vec2 stq = q/0.030 + vec2(0.0, 0.5*floor(q.x/0.030));
-    float dot_ = 1.0 - smoothstep(0.20, 0.20 + qpx/0.030, length(fract(stq) - 0.5));
-    float enS = 0.72*(1.0 - 0.40*dot_*mmLod(0.030, qpx));
-    vec3 enC = straw*vec3(1.04, 1.00, 0.90);
-    /* the top: lit, the stalks' run along it a ruled line or two */
-    float tpS = 1.42*(1.0 - 0.16*mmInkP(abs(fract((q.y - topY)/0.024) - 0.5)*0.024, qpx, 0.8)*mmLod(0.024, qpx));
-    vec3 tpC = straw*vec3(1.04, 1.02, 0.92);
+    /* the long face: stalks along it, pinched in under each twine */
+    float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.16*pin) + 0.0070*sin(q.x*8.0 + seed*3.0) + 0.0035*sin(q.x*23.0 + q.y*11.0 + seed);
+    float rwF = max(0.013, 2.5*qpx);                        // (no finer than the pixels can carry)
+    float hF, onF;
+    float vF = bl119Row(vec2(q.x, yb), rwF, seed*1.3, qpx, hF, onF);
+    float frS = mix(0.70, 1.28*vF, onF);
+    frS *= (0.92 + 0.20*smoothstep(0.05, 0.36, q.y))*(0.86 + 0.18*smoothstep(0.010, 0.090, twx));
+    /* a loose stalk here and there lying across the rows, bright, its
+       shadow a step under it */
+    vec2 xc = vec2(q.x/0.110, q.y/0.060) + vec2(seed*1.3, 0.0);
+    float xh = mmHash21(floor(xc) + seed*2.1);
+    vec2 xo = (fract(xc) - 0.5)*vec2(0.110, 0.060);
+    float xa = (fract(xh*7.7) - 0.5)*0.9;
+    vec2 xdir = vec2(cos(xa), sin(xa));
+    float xL = 0.036 + 0.026*fract(xh*3.9);
+    float xt = clamp(dot(xo, xdir), -xL, xL);
+    float xd = length(xo - xdir*xt) - max(0.0030, 0.7*qpx)*(1.0 - xt*xt/(xL*xL));
+    float xOn = clamp(0.5 - xd/max(qpx, 1e-6), 0.0, 1.0)*step(0.50, xh)*(1.0 - topF)*(1.0 - endF);
+    float xSh = clamp(0.5 - (length(xo - xdir*xt + vec2(0.0, 0.006)) - 0.0035)/max(qpx, 1e-6), 0.0, 1.0)*step(0.50, xh)*(1.0 - xOn);
+    frS *= 1.0 - 0.30*xSh*(1.0 - topF)*(1.0 - endF);
+    frS = mix(frS, 1.42 + 0.20*fract(xh*5.1), xOn);
+    vec3 frC = straw*mix(vec3(1.00, 0.98, 0.94), vec3(1.10, 0.94, 0.70), fract(hF*5.9));
+    frC = mix(frC, vec3(0.70, 0.66, 0.56), 0.45*step(0.86, fract(hF*2.3)));   // an old grey stalk
+    /* the top: the same straw seen from above, lit toward the moon */
+    float hT, onTp;
+    float vT = bl119Row(vec2(q.x*0.8, q.y - topY), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    float tpS = (1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))
+              * mix(0.82, 0.94 + 0.14*vT, onTp);
+    vec3 tpC = straw*mix(vec3(1.04, 1.02, 0.92), vec3(1.10, 0.98, 0.78), fract(hT*5.9));
+    /* the cut end: stalk ends, a dot or (one in three) a short stroke each
+       its own way, its own value, in a dark gap */
+    vec2 ecS = vec2(max(0.016, 2.6*qpx), max(0.020, 3.2*qpx));
+    vec2 ec = q/ecS;
+    float eh = mmHash21(floor(ec) + seed);
+    vec2 eo = fract(ec) - 0.5 - (vec2(fract(eh*7.3), fract(eh*3.1)) - 0.5)*0.36;
+    vec2 ed = vec2(cos(eh*6.2832), sin(eh*6.2832));
+    float stk = step(0.66, fract(eh*13.3));
+    float er = length(vec2(dot(eo, ed)*mix(1.0, 0.45, stk), dot(eo, vec2(-ed.y, ed.x))*mix(1.0, 1.7, stk)));
+    float eDot = clamp(0.5 + (0.36 - er)*ecS.x/max(qpx, 1e-6), 0.0, 1.0);
+    float enS = mix(0.48, 0.90 + 0.50*fract(eh*5.1), eDot);
+    vec3 enC = straw*vec3(1.04, 1.00, 0.90)*mix(1.0, 1.06, eDot);
     float bS = mix(mix(frS, enS, endF), tpS, topF);
     vec3 bc = mix(mix(frC, enC, endF), tpC, topF)*0.78;
     /* the arrises: a dark line under the top face, light along its edge;
        a dark line down the corner of the end */
     float arT = q.y - topY;
-    bS *= 1.0 - 0.50*mmInkP(arT + 1.2*qpx, qpx, 1.0);
+    bS *= 1.0 - 0.45*mmInkP(arT + 1.2*qpx, qpx, 1.0)*(1.0 - frg);
     bS *= 1.0 + 0.30*mmInkP(arT - 1.0*qpx, qpx, 1.0);
-    bS *= 1.0 - 0.50*mmInkP(e - EX, qpx, 1.0)*(1.0 - topF);
+    bS *= 1.0 - 0.45*mmInkP(e - EX, qpx, 1.0)*(1.0 - topF)*(1.0 - frg);
+    /* the frayed ends: each a stalk end, its own value, lit as its face */
+    bS = mix(bS, mix(0.95, 1.30, topF)*(0.80 + 0.45*mix(fhE, fhT, topF)), frg);
     /* its foot dark where it sits on the flags */
     bS *= 1.0 - 0.55*smoothstep(0.060, 0.022, q.y);
-    wfLay(col, ink, body, bc, qpx, 0.9);
-    /* the two twines round it: pale sisal, a dark line each side, and the
-       twine's shadow on the straw beside it */
+    wfLay(col, ink, body, bc, qpx, 0.9*(1.0 - 0.6*frg));
+    /* the two twines round it: pale sisal, a dark line each side where it
+       bites into the straw, and the twine's shadow on the straw beside it */
     float tw = twx - 0.010;
     float onT = wfIn(tw, qpx)*onBd;
     float twSh = (1.0 - smoothstep(0.0, 0.016, twx - 0.010))*step(0.0, tw)*step(0.0, -kq*(abs(q.x - 0.24) < abs(q.x + 0.26) ? q.x - 0.24 : q.x + 0.26));
@@ -28543,9 +28611,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     bS = mix(bS, (0.92 + 0.30*topF)*(0.82 + 0.30*step(0.5, fract(q.y/0.022 + twx*40.0))*mmLod(0.022, qpx)), onT);
     bS *= 1.0 - 0.55*mmInkP(tw, qpx, 1.0);
     gWgShade = mix(1.0, bS, onBd);
-    wfLay(col, ink, tuft, straw*0.95, qpx, 0.4);
-    wfLay(col, ink, loose, straw*(0.65 + 0.35*st), qpx, 0.35);
-    gWgShade = mix(gWgShade, 1.0, max(wfIn(tuft, qpx), wfIn(loose, qpx))*(1.0 - onBd));
+    /* the loose stalks: straw, lit along the upper side, one end catching
+       the light -- out on the flags, at the flags' light: the prop's
+       values fall to its foot, and at the body's values they came back
+       dark scratches on the lit stone */
+    vec3 lsC = straw*mix(vec3(1.02, 0.98, 0.90), vec3(1.10, 0.92, 0.66), fract(lsH*5.3));
+    float lsS = 1.9*(0.80 + 0.55*fract(lsH*9.1))*(0.74 + 0.50*smoothstep(-0.6, 0.6, lsU))*(0.85 + 0.35*lsT)
+              / mix(1.0 - 0.44*uAO, 1.0, smoothstep(0.0, 0.26, q.y/0.62))
+              * (1.0 + 1.0*step(0.0, e));           // (past the end the key turns from: the prop's light falls off there, the flags' does not)
+    col = mix(col, lsC*0.78, onLs);
+    gWgShade = mix(gWgShade, lsS, onLs);
+    ink *= 1.0 - onLs;
+    noInk = max(0.55*frg, onLs);
+    gBl119A = max(onBd, onLs);
+    gBl119F = frg;
+    gBl119L = onLs*(1.0 - onBd);
     moon += 0.6*onBd*topF;
 #endif
 #if MM_SH81
@@ -41354,6 +41434,13 @@ void main(){
     if (vShape > 81.5 && vShape < 82.5)
       Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
 #endif
+#if MM_SH86
+    /* (round 61 repair 119: and the Pumpkin Grounds' bale -- the foliage
+       wing's grain and blotch, through Ew, laid the "mottled bands" both
+       survey judges read as wet planks over its straw) */
+    if (vShape > 85.5)
+      Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
+#endif
     albedo = gWfCol*Ew;
     wgE = gWfEmit; wgInk = gWfInk; wgMoon = gWfMoon;
   }
@@ -41858,6 +41945,11 @@ void main(){
 #endif
 #endif
   if (isFit < 0.5 && wgUp < 0.5) albedo *= mix(1.0 - 0.44*uAO, 1.0, smoothstep(0.0, 0.26, vUv.y));
+#if MM_SH86
+  /* (round 61 repair 119: the bale's outline is frayed straw, its top and
+     cut end within the band this shades -- the "smeared" rim) */
+  inner = max(inner, step(85.5, vShape));
+#endif
   albedo *= mix(1.0 - 0.30*uAO, 1.0, inner);
 
   /* ═══ THE SHARED FINISH (round 28, MAUVEINE) ═════════════════════════════
@@ -41891,6 +41983,9 @@ void main(){
 #endif
   float pfPx = max(max(mpp.x, mpp.y), 1e-5);
   /* 1. the foot */
+#if MM_SH86
+  pfOn *= 1.0 - gBl119L;   // (repair 119: a loose stalk on the flags is not the bale's body)
+#endif
   float pfFoot = 1.0 - smoothstep(0.0, max(0.045, 2.2*pfPx), sp.y);
   albedo *= 1.0 - 0.62*pfFoot*pfOn;
   /* 2. the lit top: where the outline's inward gradient points DOWN, within
@@ -41901,6 +41996,9 @@ void main(){
   /* (one noise tap, not an fbm: this is paid on every prop pixel in the
      house, and the Foyer and the Greenhouse are already at the budget) */
   float pfB = mmNoise(vec2(sp.x*11.0, sp.y*25.0) + vSeed*5.3) - 0.5;
+#if MM_SH86
+  pfB *= 1.0 - step(85.5, vShape);   // (repair 119: the bale's straw is drawn)
+#endif
   albedo *= 1.0 + pfB*0.18*pfOn*smoothstep(4.0, 7.0, 0.09/pfPx);
 
   /* --- A RECESS IS DARKER THAN THE FACE IT IS CUT INTO ----------------------
@@ -42348,6 +42446,9 @@ void main(){
      pixel-stepped outline", both of repair 104's judges. Its near leaf takes
      neither this nor the pen's stroke below) */
   sil *= 1.0 - tl112;
+#endif
+#if MM_SH86
+  sil *= 1.0 - 0.6*gBl119F;   // (repair 119: the bale's stalk ends, not an inked cut-out)
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
@@ -42945,6 +43046,9 @@ void main(){
 #endif
   col = mix(col, uFog, fFog);
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
+#if MM_SH86
+  gWgAlpha *= gBl119A;   // (repair 119: the bale's loose stalks, in a see-through carrier)
+#endif
   gl_FragColor = vec4(col, mask*(1.0 - fFog*0.30)*gWgAlpha);
 }`;
 
