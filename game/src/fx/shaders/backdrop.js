@@ -28359,8 +28359,10 @@ float gBl119A = 1.0, gBl119F = 0.0, gBl119L = 0.0;
    value and lean -- its middle drifting across its row along its length,
    so no two run parallel and none is ruled -- pointed at both ends, lit
    along its upper side. h is the stalk's own hash, on its coverage.
-   Arithmetic only. */
-float bl119Row(vec2 p, float rowH, float sd, float px, out float h, out float on){
+   Arithmetic only. (repair 119c: and ex, for the long face's own drawing:
+   x how many pixels in from the stalk's upper edge this is, y the height
+   of the stalk's middle -- the top's call does not read them) */
+float bl119Row(vec2 p, float rowH, float sd, float px, out float h, out float on, out vec2 ex){
   float rk = p.y/rowH;
   float ri = floor(rk), rf = fract(rk);
   float rh = mmHash11(ri*3.71 + sd);
@@ -28372,6 +28374,7 @@ float bl119Row(vec2 p, float rowH, float sd, float px, out float h, out float on
   float hw = (0.30 + 0.12*fract(h*11.3))*(1.0 - a*a*a*a*a);
   float dy = rf - cy;
   on = clamp(0.5 + (hw - abs(dy))*rowH/max(px, 1e-6), 0.0, 1.0);
+  ex = vec2((hw - dy)*rowH/max(px, 1e-6), (ri + cy)*rowH);
   return (0.72 + 0.56*h)*(0.80 + 0.34*smoothstep(-0.7, 0.7, dy/max(hw, 0.05)));
 }
 #endif
@@ -28655,9 +28658,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.16*pin) + 0.0070*sin(q.x*8.0 + seed*3.0) + 0.0035*sin(q.x*23.0 + q.y*11.0 + seed);
     float rwF = max(0.013, 2.5*qpx);                        // (no finer than the pixels can carry)
     float hF, onF;
-    float vF = bl119Row(vec2(q.x, yb), rwF, seed*1.3, qpx, hF, onF);
-    float frS = mix(0.70, 1.28*vF, onF);
-    frS *= (0.92 + 0.20*smoothstep(0.05, 0.36, q.y))*(0.86 + 0.18*smoothstep(0.010, 0.090, twx));
+    vec2 exF;
+    bl119Row(vec2(q.x, yb), rwF, seed*1.3, qpx, hF, onF, exF);
+    /* (repair 119c, both of 119b's judges: the long face "flat, dark fields
+       of horizontal stripes", "soft and smeared next to the pumpkins". Each
+       stalk is a round straw lit from above: its light along its upper side
+       peaking a pixel in from its edge, in its own value, falling to its
+       underside; the gap under it dark -- the stalk's own shadow -- at a
+       contrast a pixel holds at 1x. Down the face the light turns, stalk by
+       stalk: the rows under the top's front edge the lightest, a step darker
+       toward the foot, each stalk taking its step at its own height, so it
+       is never a band) */
+    float litF = smoothstep(-0.2, 0.9, exF.x)*(1.0 - smoothstep(1.2, 2.4, exF.x));
+    float frS = mix(0.52, (0.78 + 0.44*hF)*(0.86 + 0.66*litF), onF);
+    frS *= mix(0.92, 1.24, smoothstep(0.07, 0.35, exF.y + (fract(hF*4.7) - 0.5)*0.07))
+         * (0.86 + 0.18*smoothstep(0.010, 0.090, twx));
     /* a loose stalk here and there lying across the rows, bright, its
        shadow a step under it */
     vec2 xc = vec2(q.x/0.110, q.y/0.060) + vec2(seed*1.3, 0.0);
@@ -28676,7 +28691,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     frC = mix(frC, vec3(0.70, 0.66, 0.56), 0.45*step(0.86, fract(hF*2.3)));   // an old grey stalk
     /* the top: the same straw seen from above, lit toward the moon */
     float hT, onTp;
-    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    vec2 exT;
+    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp, exT);
     /* (119b: the stalks varied in value over darker gaps; stalk ends
        standing out of it, most catching the moon and a few dark hollows;
        and the swell turning toward the front edge, the crown its lightest) */
@@ -28721,10 +28737,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        bites into the straw, and the twine's shadow on the straw beside it */
     float tw = twx - 0.010;
     float onT = wfIn(tw, qpx)*onBd;
-    float twSh = (1.0 - smoothstep(0.0, 0.016, twx - 0.010))*step(0.0, tw)*step(0.0, -kq*(abs(q.x - 0.24) < abs(q.x + 0.26) ? q.x - 0.24 : q.x + 0.26));
-    bS *= 1.0 - 0.30*twSh;
+    float twC = abs(q.x - 0.24) < abs(q.x + 0.26) ? q.x - 0.24 : q.x + 0.26;   // across the nearer twine
+    float twSh = (1.0 - smoothstep(0.0, 0.016, twx - 0.010))*step(0.0, tw)*step(0.0, -kq*twC);
+    bS *= 1.0 - 0.40*twSh;
     col = mix(col, vec3(0.66, 0.50, 0.27), onT);
-    bS = mix(bS, (0.92 + 0.30*topF)*(0.82 + 0.30*step(0.5, fract(q.y/0.022 + twx*40.0))*mmLod(0.022, qpx)), onT);
+    /* (repair 119c, both judges: "a few faint bindings". The twine a CORD
+       standing proud of the straw it pinches: round, lit on the key's side
+       and shaded on the other, its lay of twisted strands running across
+       it on the slant; its shadow on the straw a step deeper) */
+    float cdR = 0.62 + 0.80*smoothstep(-0.85, 0.55, kq*twC/0.010);
+    float cdT = 0.84 + 0.30*smoothstep(-0.45, 0.45, sin(6.2832*(q.y/0.020 + 0.55*twC/0.010)))*mmLod(0.020, qpx);
+    bS = mix(bS, (0.92 + 0.30*topF)*cdR*cdT, onT);
     bS *= 1.0 - 0.55*mmInkP(tw, qpx, 1.0);
     gWgShade = mix(1.0, bS, onBd);
     /* the loose stalks: straw, lit along the upper side, one end catching
