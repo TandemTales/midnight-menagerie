@@ -3801,10 +3801,13 @@ export class Backdrop {
         /* (round 25: the churchyard's gate, 2, is drawn with the pen --
            the Hedge Maze's and the Pumpkin Grounds' keep theirs, 0) */
         : (m === this.portals[2] && p.r25w === 4 ? 2
+          /* (round 61 repair 112c: the Hedge Maze's gate, 1 -- its piers
+             in brick, drawn to the pixel; the Pumpkin Grounds' keep 0) */
+          : (m === this.portals[2] && p.regionKey === 'hedge' ? 1
           /* (round 34: the Foyer's parlour doorcase is CARVED, kind 3 --
              both survey-5 judges read kind 1's flat jambs and head as "grey
              slabs ... a 3D scene's bounding box". The ballroom suite keeps 1) */
-          : (p.door === 'case' ? (p.r25w === 1 ? 3 : 1) : 0));
+          : (p.door === 'case' ? (p.r25w === 1 ? 3 : 1) : 0)));
     }
   }
 

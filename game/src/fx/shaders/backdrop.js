@@ -42738,7 +42738,9 @@ uniform float uAspect;
 /* Which door (mode 3): 0 a segmental arch with a keystone and a pair of doors
    standing open -- a hall's; 1 a square-headed DOORCASE under a frieze and a
    cornice with its leaf open on the left -- a ballroom's, a library's.
-   Which rail (mode 4): 0 turned timber balusters, 1 a cast-iron catwalk rail. */
+   Which rail (mode 4): 0 turned timber balusters, 1 a cast-iron catwalk rail.
+   Which gate (mode 5): 0 the Pumpkin Grounds', 1 the Hedge Maze's (its piers
+   in brick, repair 112c), 2 the churchyard's. */
 uniform float uDoorKind;
 varying vec2  vUv;
 void main(){
@@ -43237,12 +43239,74 @@ void main(){
         gl_FragColor = vec4(colR * (1.0 - uDread*0.25), max(iron, stone) * uAmount);
         return;
       }
-      if (max(iron, stone) < 0.5) discard;
+      /* ROUND 61 REPAIR 112c: THE HEDGE MAZE'S PIERS IN BRICK (uDoorKind 1,
+         the maze's own gate; the Pumpkin Grounds' keep 0, exactly as they
+         were). Both of repair 112b's judges: the gate's piers at the frame's
+         edges "blocky, stair-stepped brick", "upscaled into blocky squares,
+         with a hot orange fringe down the inner edge". Measured, the cause
+         is the set-out, not a texture: each block was 0.058 x 0.060 of the
+         view -- 46 x 48 px at 800 -- one value apiece over a range of
+         2.6-4.2 (a third of the face's light from block to block), on an fbm
+         of 9 x 14 cycles a view (a blotch a block wide), with a joint 1.3 px
+         wide at 0.55: at 1x a column of big flat squares a pixel apart, the
+         ball and cap cut into the same squares; and every edge a step(). The
+         fringe is the grade's lens fringe on the pier's arris, its
+         brightest pixel -- uRim, the lanterns' orange, at 0.22 over the
+         face -- standing on the outermost pixel against the dark hedge.
+         So here: the outline one distance, its edge over a pixel (the
+         pier, cap, plinth and ball as one solid, no seam where they meet);
+         the pier's inner face laid in BRICK at its screen size -- courses a
+         third of the old block (0.0193, 15 px), stretchers three times as
+         long, half-bond, the head joints clear of the arris -- its mortar
+         two pixels wide, recessed, each edge over one; each brick's upper
+         arris a pixel or two of light under the bed joint over it and its
+         lower edge in that joint's shadow; each its own value over a
+         narrow range (the same mean); the stone's own grain at a brick's
+         scale (the same fbm tap, at 40 x 60 a view, on the stone only); the
+         cap, plinth and ball one stone each. The arris light in the stone's
+         own hue at the same luminance, from a pixel in -- not the
+         lanterns' orange on the outermost pixel. The iron as it was. */
+      float hk112c = step(0.5, uDoorKind);
+      if (hk112c > 0.5) {
+        float dS = min(min(max(hw - ax, s.y - CAP), max(hw - 0.018 - ax, abs(s.y - CAP - 0.020) - 0.020)),
+                       min(max(hw - 0.010 - ax, abs(s.y - CAP - 0.051) - 0.011), length(bc) - 0.050));
+        stone = clamp(0.5 - dS/max(px, 1e-5), 0.0, 1.0);
+      }
+      if (max(iron, stone) < mix(0.5, 0.004, hk112c)) discard;
+      float stM = step(0.002, stone)*hk112c;
+      float grain = mmFbm3(s * (stM > 0.5 ? vec2(40.0, 60.0) : vec2(9.0, 14.0)) + uSeed);
+      if (hk112c > 0.5) {
+        float pix = px/1.2;
+        float onP = stM*step(s.y, CAP);
+        float bcY = (s.y + 0.5)/0.0193;
+        float crB = floor(bcY);
+        float bcX = (ax - hw)/0.058 + 0.08 + 0.5*mod(crB, 2.0);
+        float bv = mix(0.5, mmHash21(vec2(floor(bcX), crB) + uSeed), onP);
+        float dTop = (1.0 - fract(bcY))*0.0193, dBot = fract(bcY)*0.0193;
+        float dJ = min(min(dTop, dBot), (0.5 - abs(fract(bcX) - 0.5))*0.058);
+        float mort = onP*clamp(0.5 + (pix - dJ)/pix, 0.0, 1.0);
+        float lipB = onP*(1.0 - mort)*clamp((3.2*pix - dTop)/(1.6*pix), 0.0, 1.0);
+        float undB = onP*(1.0 - mort)*clamp((3.2*pix - dBot)/(1.6*pix), 0.0, 1.0);
+        float capM = stM*step(CAP, s.y)*step(s.y, CAP + 0.040);
+        float ballM = stM*step(CAP + 0.062, s.y);
+        col = uColor * (0.55 + 0.45 * grain);
+        col += uColor * stM * (3.0 + 0.8 * bv) * (0.85 + 0.30 * grain) * (1.0 + 2.6 * litG);
+        col += uRim * stM * (0.060 + 0.028 * bv) * (0.80 + 0.40 * grain)
+             * (0.55 + 0.75*smoothstep(0.30, -0.45, s.y)) * (0.45 + 1.85 * litG);
+        col += col/max(mmLum(col), 1e-4) * mmLum(uRim) * 0.22
+             * (onP * smoothstep(1.0*pix, 4.0*pix, ax - hw) * (1.0 - smoothstep(4.0*pix, 0.014, ax - hw))
+              + ballM * smoothstep(0.040, 0.046, length(bc)) * (1.0 - 0.5*smoothstep(0.046, 0.050, length(bc)))
+                      * clamp((bc.y - bc.x) / 0.05, 0.0, 1.0));
+        col *= (1.0 + 0.34*lipB)*(1.0 - 0.20*undB)*(1.0 - 0.52*mort)*(1.0 + 0.09*onP);
+        col *= 1.0 - 0.40*onP*(1.0 - smoothstep(0.0, 3.5*pix, ax - hw));
+        col += uRim * capM * (1.0 - smoothstep(0.0, 0.008, abs(s.y - CAP - 0.040))) * 0.22;
+        col += uRim * iron * 0.030;
+        a = max(iron, stone);
+      } else {
       float crs = floor((s.y + 0.5) / 0.058);
       float jx = abs(fract((ax - hw + mod(crs, 2.0) * 0.030) / 0.060) - 0.5) * 0.060;
       float jy = abs(fract((s.y + 0.5) / 0.058) - 0.5) * 0.058;
       float joint = pier * (1.0 - smoothstep(0.0, px * 1.3, min(jx, jy)));
-      float grain = mmFbm3(s * vec2(9.0, 14.0) + uSeed);
       float blk = mmHash21(vec2(floor((ax - hw + mod(crs, 2.0) * 0.030) / 0.060), crs) + uSeed);
       col = uColor * (0.55 + 0.45 * grain);
       col += uColor * stone * (2.6 + 1.6 * blk) * (0.75 + 0.5 * grain) * (1.0 + 2.6 * litG);
@@ -43264,6 +43328,7 @@ void main(){
       col += uRim * rimS * 0.22;
       col += uRim * iron * 0.030;
       a = 1.0;
+      }
     } else {
       /* 4  THE GALLERY RAIL. You are up on the landing, so the rail you stand
          at runs across the foot of the view: a moulded handrail with a lit
