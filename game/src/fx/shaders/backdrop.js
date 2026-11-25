@@ -31314,7 +31314,7 @@ float ydTroughSD(vec2 m, float seed){
   d = min(d, wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030));                 // the trestles
   d = min(d, wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030));
   d = min(d, mmBox(m - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));                  // the stretcher
-  d = min(d, wgSeg(m, vec2(0.18, 0.56), vec2(0.34, 0.74), 0.014));                   // the scoop's handle
+  d = min(d, wgSeg(m, vec2(0.18, 0.56), vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));   // the scoop's handle (repair 126b: rounder in the wash room's smaller trough)
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
   d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
@@ -31609,7 +31609,8 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float legs = min(min(wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030),
                          wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
                      mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
-    float scoop = wgSeg(p, vec2(0.18, 0.56), vec2(0.34, 0.74), 0.014);
+    float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
+    float scoop = wgSeg(p, vec2(0.18, 0.56), vec2(0.34, 0.74), hr);
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -31762,13 +31763,21 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     col = mix(col, mix(tin, feedC*0.85, clamp(0.5 - sm/px, 0.0, 1.0)), onSb);
     gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*px, abs(sm)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
     ink = max(ink, mmInkP(sb, px, 1.0)*0.80);
+    /* (round 61 repair 126b -- judge 1: "a hairline" in the wash room;
+       judge 2: "a flat tan bar with no shading" -- its light was turned
+       to the key across its slant, and with the key at the right it came
+       out even. A ROUND ash haft under the lamps: its upper side lit, a
+       sheen along it, its lower side turning into shade and a thin dark
+       underside -- the pen there, a lighter pen on the lit side; in the
+       wash room's smaller trough a haft half again as thick, so it is
+       never under about 3 px across) */
     vec2 hq = p - vec2(0.18, 0.56);
-    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/0.014, -1.0, 1.0);
-    float hlt = clamp(hu*(0.66 - 0.75*kk), -1.0, 1.0);
+    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/hr, -1.0, 1.0);   // +1 its upper side
     float onH = clamp(0.5 - scoop/px, 0.0, 1.0);
-    col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.78 + 0.40*hlt), onH);
-    gWgShade = mix(gWgShade, 1.0 + 0.30*max(hlt, 0.0), onH);
-    ink = max(ink, mmInkP(scoop, px, 1.0)*0.85);
+    float hsn = 1.0 - smoothstep(0.0, 0.30, abs(hu - 0.38));
+    col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.46 + 0.66*smoothstep(-0.80, 0.45, hu) + 0.10*kk*hu), onH);
+    gWgShade = mix(gWgShade, 1.0 + 0.40*hsn, onH);
+    ink = max(ink, mmInkP(scoop, px, 1.0)*mix(0.90, 0.45, step(0.0, hu)));
     /* the bowls, white enamel with a blue rim, water and meal in them */
     /* (round 61 repair 126, the link budget: the nearer bowl only, not a
        loop over both -- the other's every term is 0 at a pixel 2 m off) */
