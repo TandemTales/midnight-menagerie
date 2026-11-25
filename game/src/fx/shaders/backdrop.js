@@ -26609,6 +26609,7 @@ float gYewClWP = 0.0;    // (round 47: how withered this pixel's clump is -- the
 #define YL101A 1.00
 #define YL101B 1.52
 vec2 gTopTq = vec2(0.0, 1.0);   // (round 34 graft, VIVIANITE's: the pixel in its tier, a tiered stand's)
+float gTw112b = 1.0;   // (repair 112b: a cone's or a spiral's half-width at this height, metres -- topSD's)
 /* (round 61 repair 101: the walls' leaf clusters -- yewTuft101 in the wall
    program -- for a run of yew across the way, so the run and the walls
    either side are one hedge; a topiary keeps its own leaf and its clumps.
@@ -26899,6 +26900,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float sa = abs(m.x) - sw, sq = max(0.03 - abs(sa - yu), 0.0)/0.03;
     leaf = max((max(sa, yu) + sq*sq*0.0075)*mix(0.94, 0.92, spi), yy - (H - 0.14));   // (repair 112: its corners rounded)
     gTopTq = vec2(m.x/max(sw, 0.02), 0.0);   // (repairs 22, 96: across the cone, for its form)
+    gTw112b = hw*(1.0 - t);   // (repair 112b: for its tufts, below)
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground"; repair 104: carried on up into the mass, behind its lowest
        clumps; repair 112: flared, tapering, parting into limbs) */
@@ -27003,7 +27005,22 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     tc.y += 0.14*sin(tc.x*2.1 + seed*1.7);
     float row = floor(tc.y);
     float rh = mmHash11(row*3.7 + seed);
-    tc.x += 0.5*mod(row, 2.0) + rh;
+    /* ROUND 61 REPAIR 112b: THE NARROW TURNS SOLID. Both of repair 112's
+       judges, in the winner: the fountain court's spiral's upper third,
+       where it crosses the far hedge, "translucent", "semi-transparent
+       ... ghostly", "the wall's texture shows through the tip". Measured:
+       nothing there is transparent -- the leaf's alpha is 1 and its fog 0
+       over the whole form -- but up there the form is narrower than one
+       of its tufts (0.19 m), and each row's tufts sat wherever its random
+       offset left them: the narrow face showed only their rims and the
+       pockets between, in the walls' own cluster pattern, never a tuft's
+       lit top -- a mid-green veil over the wall's clusters (against a
+       flat field it reads as a dark, unmodelled spike). So where the form
+       is under two tufts across, each row's tuft is laid on the form's
+       axis: every turn up there shows a whole tuft, lit on its key side
+       and in shade on the other, as the turns below it are; the tufts
+       keep their size, their jitter and their own values. */
+    tc.x += mix(0.5, 0.5*mod(row, 2.0) + rh, smoothstep(0.08, 0.18, gTw112b));
     float th = mmHash11(floor(tc.x)*7.31 + row*1.93 + seed*0.7);
     /* (the place and size kept inside the cell: at its margin |tq| is 0.63
        or more across and 0.74 up, so a clump's edge never steps where two
