@@ -17301,6 +17301,9 @@ void main(){
   float r114LfP = 0.0, r114Kb = 0.0, r114Dr = 0.0;   // (round 61 repair 114 B: the leaves' own drawing, laid again over the flags; the kerb's light and shade on the lit colour)
   float r107LfH = 0.5, r107LfU = 0.0;   // (round 61 repair 107 B: each fallen leaf's colour, and a curled one's underside)   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
 #endif
+#if MM_PAT == 14
+  float r119Lf = 0.0, r119Sh = 1.0, r119Vn = 0.0;   // (round 61 repair 119d B: the patch's leaf, its light and shade, its pale veins)
+#endif
 #if MM_FLOORX >= 1
   /* (round 22: 13, the maze's lawn, and 14, the pumpkin patch, are the
      turf's own branch -- see there) */
@@ -18003,11 +18006,66 @@ void main(){
         vec2 lce = lc*vec2(1.0, 1.25);
         float lrr = length(lce);
         float has = step(0.33, mmHash11(li*7.7 + rid*2.3));
+#if MM_PAT == 14
+        /* (repair 119d B: its edge a pixel wide by the blade's own radius --
+           at mp, the larger of the two metres-per-pixel, it was two pixels
+           down the frame and five or six across it) */
+        float lrW = clamp(length(vec2(dFdx(lrr), dFdy(lrr))), 0.25*mp, mp);
+        float lEd = (lr - lrr)/lrW;                         // pixels in from its edge
+        float leaf = smoothstep(-0.6, 0.6, lEd) * has;
+#else
         float leaf = (1.0 - smoothstep(lr - mp, lr + mp, lrr)) * has;
+#endif
         float shadowL = (1.0 - smoothstep(lr - mp, lr + mp*3.0, length((lc + vec2(-0.035, 0.030))*vec2(1.0, 1.25))))
                       * has * (1.0 - leaf);
         float vein = (1.0 - smoothstep(0.0, max(mp*1.2, 0.006)/max(lrr, 0.02), abs(sin((la + rid)*2.5))))
                    * step(lrr, lr*0.92) * leaf;
+#if MM_PAT == 14
+        /* ROUND 61 REPAIR 119d B: A LEAF LYING ON THE EARTH. Both of 119c's
+           judges: these were "flat yellow-green cut-outs that read as
+           stickers", "flat, unshaded stencils next to the lit 3D leaves" --
+           half earth, half a flat green, the turf's tufts and a noise tap
+           mottling them. Drawn now to the props' leaves: a darker green
+           blade; a pale midrib from the stalk's end out to the lobe that
+           points away from the vine, and a lateral vein to each lobe beside
+           it, tapering, a pixel wide; the blade a step lighter on the midrib's
+           side toward the moon than on the other; a fine dark edge on its
+           outermost pixel; and one or two side lobes lifted past a fold, a
+           step lighter, their edge lit instead of inked. Same places, same
+           sizes; no shadow or pool added. */
+        {
+          float kM = floor((sd*7.854 + rid)/6.2832 + 0.5);
+          float tm = (6.2832*kM - rid)*0.2;
+          vec2 dm = vec2(cos(tm), sin(tm)), dn = vec2(-dm.y, dm.x);
+          vec2 q = lc + 0.28*lsz*dm;                        // from the stalk's end, a little back of the middle
+          float u = dot(q, dm), v = dot(q, dn), sv = v < 0.0 ? -1.0 : 1.0;
+          float mN = max(length(dn*mpp), 1e-5);
+          float tM = clamp(u, 0.0, 1.20*lsz);
+          float vM = mmInkP(length(vec2(u - tM, v)), mN, 1.15 - 0.55*tM/(1.20*lsz));
+          vec2 pL = vec2(u, abs(v)), eL = vec2(0.309, 0.951);
+          float tL = clamp(dot(pL, eL), 0.0, 0.95*lsz);
+          float mL = max(length((dn*(eL.x*sv) - dm*eL.y)*mpp), 1e-5);
+          float vL = mmInkP(length(pL - eL*tL), mL, 0.90 - 0.45*tL/(0.95*lsz));
+          float vn = max(vM, vL*step(0.12*lsz, u + 0.40*lsz))*step(1.4, lEd)*smoothstep(0.075, 0.035, mp);
+          float lit = smoothstep(-mN, mN, v*(dot(dn, vec2(-0.6, 0.8)) < 0.0 ? -1.0 : 1.0));
+          /* the side lobes lifted: one, and on half the leaves a second
+             two lobes round from it, never the midrib's own */
+          float hL = mmHash11(li*2.9 + rid*1.3);
+          float kk = floor((5.0*la + rid)/6.2832 + 0.5);
+          float j = mod(kk - kM + 10.0, 5.0);
+          float l1 = 1.0 + floor(hL*4.0), l2 = mod(l1 + 2.0, 5.0);
+          float lif = max(step(abs(j - l1), 0.5), step(abs(j - l2), 0.5)*step(0.5, fract(hL*7.3))*step(0.5, l2));
+          float fld = mmInkP(lrr - 0.62*lr, lrW, 1.0)*lif;   // the fold
+          lif *= step(0.62*lr, lrr);
+          float edg = 1.0 - smoothstep(0.7, 1.7, lEd);       // its outermost whole pixel
+          float sh = mix(0.84, 1.12, lit)*(1.0 - 0.10*(1.0 - lob)*smoothstep(0.45, 0.90, lrr/lr));
+          sh *= mix(1.0, 1.36, lif)*(1.0 - 0.40*fld);
+          sh *= mix(1.0, mix(0.50, 1.55, lif), edg);
+          r119Lf = leaf*mix(0.40, 1.0, res);
+          r119Sh = mix(1.0, sh, mix(0.30, 1.0, res));
+          r119Vn = vn*leaf;
+        }
+#endif
         /* a tendril curling off the stem between leaves: a spiral of one turn */
         vec2 tq = vec2(mod(w.x + rid*0.61, 0.92) - 0.46 - 0.08, dy + sd*0.10);
         float tr = length(tq), ta = atan(tq.y, tq.x);
@@ -18024,11 +18082,18 @@ void main(){
            each furrow -- with the leaves on it) */
         vineR = clamp(max(ten*0.5, leaf), 0.0, 1.0) * mix(0.30, 1.0, res) * 0.62;
         earth = 0.22 + 0.50*furrow*(0.6 + 0.4*pch);
+#if MM_PAT == 14
+        /* (119d B: on the leaf its own drawing, not the turf's tufts and the
+           noise tap through it -- r119Sh, below) */
+        pat = mix(0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
+                  + (mmNoise(w*9.0) - 0.5)*0.08*res, 0.50, leaf) - shadowL*0.24;
+#else
         pat = 0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
             + (mmNoise(w*9.0) - 0.5)*0.08*res
             + leaf*(0.16*(1.0 - smoothstep(0.0, lr, lrr)) - 0.10*smoothstep(lr*0.55, lr, lrr)
                     + 0.08*clamp(dot(lce/max(lrr, 1e-3), vec2(-0.6, 0.8)), 0.0, 1.0))*res
             - vein*0.20*res - shadowL*0.24;
+#endif
         cellv = 0.30 + 0.40*pch;
         turf = 0.85*(1.0 - earth*0.70);
       }
@@ -19746,6 +19811,14 @@ void main(){
      vinery's rafter vines, the roof only, a step down: the pumpkin patch's
      leaves on the floor are as they were) */
   alb = mix(alb, vec3(0.050, 0.110, 0.034)*(0.70 + 0.60*cellv)*mix(1.0, 0.55, step(0.5, uIsCeiling)), vineR*0.85);
+#if MM_PAT == 14
+  /* (round 61 repair 119d B: the patch's leaf a leaf's own deep green, not
+     half the earth under it -- which the lamps took to yellow-green -- its
+     midrib and veins pale, and its light and shade drawn on it) */
+  alb = mix(alb, vec3(0.014, 0.058, 0.036)*(0.80 + 0.40*cellv), 0.92*r119Lf);
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.90, 1.08, 0.80)*1.9, 0.70*r119Vn);
+  alb *= mix(1.0, r119Sh, r119Lf);
+#endif
   /* water is dark and green-blue; the coping pale stone. A BATH'S water is
      the bath's own green over white tile rather than a pond's near-black, so
      the tank drawn into 'pat' above -- its tiles, its lane lines and the steps
