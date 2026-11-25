@@ -26708,24 +26708,92 @@ float pkStem(vec2 m, vec3 F, float H, float seed){
   float s = min(mmSeg2(m, a, b, 0.032*H), mmSeg2(m, b, c, 0.021*H));
   return min(s, mmBox(m - vec2(0.0, y0 + 0.004*H), vec2(0.050*H, 0.016*H), 0.012*H));
 }
-/* broad leaves lying on the ground beside it, seen low: a lobed ellipse
-   pressed flat, one or two, on three pumpkins in four */
+/* PUMPKIN VINES ON THE GROUND BESIDE IT (round 61 repair 119 -- survey 33's
+   two weakest-judges: "flat green squiggle decals", "bright green leaf
+   cut-outs lie flat like stickers"; survey 35's: "an identical green leaf
+   stamp" beside every pumpkin. Repair 45's leaves were one lobed ellipse
+   or two pressed flat at the same place by every pumpkin. Now the VINE:
+   a running stem along the ground out past the pumpkin, on most a shorter
+   run out the other side, sagging and lifting as it goes and tapering to
+   its tip; a tendril coiled off it near its end; and two or three broad
+   lobed leaves on stalks off it -- each its own size, its own turn on the
+   ground and its own height on its stalk, a few turned up. In metres from
+   the quad's foot. gPkLq and gPkLp hand main() what it paints: the leaf's
+   own frame and cos 5t, or the across-the-stem coordinate; which leaf;
+   what part.) */
+vec4 gPkLq = vec4(0.0), gPkLp = vec4(0.0);
+float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
-  float H = msz.y;
-  if (mmHash11(seed*4.4 + 1.3) < 0.26) return 1e3;
+  float H = msz.y, W = msz.x*0.5;
   float sd = mmHash11(seed*6.1) < 0.5 ? -1.0 : 1.0;
-  vec2 c = vec2(sd*min(F.x*0.92 + 0.10*H, msz.x*0.5 - 0.25*H), 0.050*H);
-  vec2 q = (m - c)/vec2(0.20*H, 0.070*H);
-  /* (round 61 repair 45: a pumpkin leaf is LOBED -- the sinus between two
-     lobes cut deeper INTO the old outline, never past it; and the second
-     leaf, a plain ellipse, lobed the same way) */
-  float c5 = cos(atan(q.y, q.x)*5.0 + seed);
-  float lf = (length(q) - (1.0 + 0.17*c5 - 0.08*smoothstep(-0.25, -1.0, c5)))*0.070*H;
-  vec2 c2 = vec2(-sd*min(F.x*0.86 + 0.06*H, msz.x*0.5 - 0.18*H), 0.034*H);
-  vec2 q2 = (m - c2)/vec2(0.14*H, 0.050*H);
-  float c52 = cos(atan(q2.y, q2.x)*5.0 + seed*2.0);
-  float l2 = (length(q2) - (0.88 + 0.12*c52 - 0.06*smoothstep(-0.25, -1.0, c52)))*0.050*H;
-  return min(lf, mmHash11(seed*8.8) < 0.55 ? 1e3 : l2);
+  float hv = mmHash11(seed*4.4 + 1.3);
+  float two = step(0.35, hv);                               // a second run out the other side
+  float xb = sd*(W - 0.05*H);
+  float xa = -sd*mix(0.10*H, W*0.66, two);
+  float xm = 0.5*(xa + xb), hl = 0.5*abs(xb - xa);
+  float yv = (0.024 + 0.022*fract(hv*7.3))*H;
+  float ph = seed*3.1, kv = 9.0/H;
+  float yc = pkVineY(m.x, yv, kv, ph, H);
+  float sl = 0.012*H*kv*cos(m.x*kv + ph);
+  float u = clamp((m.x - xm)/hl, -1.0, 1.0);
+  float wv = 0.0105*H*(1.0 - 0.70*u*u);
+  float dy = (m.y - yc)*inversesqrt(1.0 + sl*sl);
+  float best = length(vec2(max(abs(m.x - xm) - hl, 0.0), dy)) - wv;
+  gPkLq = vec4(0.0, 0.0, 0.0, dy/max(wv, 1e-4));
+  gPkLp = vec4(0.0, 0.0, 1.0, 0.0);
+  /* the tendril: a coiled spring off the vine toward its tip, leaning out
+     and up, seen from the side -- its coil a wave about its axis */
+  {
+    float xt = sd*(W*0.50 + 0.10*H*fract(hv*3.9));
+    vec2 p0 = vec2(xt, pkVineY(xt, yv, kv, ph, H));
+    vec2 ta = normalize(vec2(sd*(0.5 + 0.6*fract(hv*5.1)), 1.0));
+    vec2 tv = m - p0;
+    float Lt = 0.11*H;
+    float t = clamp(dot(tv, ta), 0.0, Lt);
+    float n = dot(tv, vec2(-ta.y, ta.x));
+    float amp = 0.011*H*smoothstep(0.0, 0.25*Lt, t);
+    float cw = n - amp*sin(t*(6.2832*3.0/Lt) + hv*6.0);
+    float dT = length(vec2(dot(tv, ta) - t, cw*0.62)) - 0.0042*H;
+    if (dT < best) { best = dT; gPkLp.z = 2.0; gPkLq.w = cw/(0.0042*H); }
+  }
+  /* the leaves: on long stalks off the vine, a lobed blade each */
+  for (int i = 0; i < 3; i++){
+    float fi = float(i);
+    float h = mmHash11(seed*5.7 + fi*3.31 + 0.2);
+    float has = i < 2 ? 1.0 : two*step(0.30, fract(h*17.3));
+    float side = i < 2 ? sd : -sd;
+    float turned = step(0.68, fract(h*5.3));
+    float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : 0.38 + 0.14*fract(h*7.7);
+    float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s);
+    float ax = i < 2 ? F.x*0.55 + (0.12 + 0.26*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
+    ax = side*min(ax, W - R - 0.03*H);
+    float ay = pkVineY(ax, yv, kv, ph, H);
+    float cy = clamp(ay + (0.006 + 0.045*fract(h*2.9))*H + 0.40*R*s, R*s + 0.006*H, 0.195*H - R*s);
+    vec2 c = vec2(ax + side*0.02*H*(fract(h*4.1) - 0.3), cy);
+    /* its stalk, from the vine up to under the blade */
+    float dP = mmSeg2(m, vec2(ax - side*0.03*H, ay), c - vec2(0.0, 0.35*R*s), 0.0045*H);
+    /* its blade: five lobes, the deep sinus at the stalk, a toothed edge;
+       turned on the ground by be, seen low so flattened by s */
+    float tb = 2.0*fract(h*13.1) - 1.0;
+    vec2 rb = vec2(1.0 - tb*tb, 2.0*tb)/(1.0 + tb*tb)*(fract(h*6.3) < 0.5 ? 1.0 : -1.0);
+    vec2 g = (m - c)/vec2(R, R*s);
+    vec2 a = vec2(g.x*rb.x + g.y*rb.y, g.y*rb.x - g.x*rb.y);
+    /* the five lobes by the angle's cosine, cos 5t from cos t -- no atan */
+    float la = length(a);
+    float ct = a.x/max(la, 1e-5), ct2 = ct*ct;
+    float c5 = ct*(16.0*ct2*ct2 - 20.0*ct2 + 5.0);
+    float re = 0.76 + 0.24*sqrt(max(0.5 + 0.5*c5, 0.0));
+    float rr = la/re;
+    float dL = (la - re)*R*s;
+    dP = mix(1e3, dP, has); dL = mix(1e3, dL, has);
+    if (dP < best && dP < 0.0) { gPkLp.z = 1.0; gPkLq.w = 0.0; }
+    if (dL < 0.0 || dL < min(best, dP)) {
+      gPkLq = vec4(a, rr, c5);
+      gPkLp = vec4(h, turned, 0.0, R*s);
+    }
+    best = min(best, min(dP, dL));
+  }
+  return best;
 }
 /* an isosceles triangle, base on the origin, half-width w, apex at y = h */
 float pkTri(vec2 p, float w, float h){
@@ -40145,8 +40213,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     tint -= rib * 0.32;
     tint -= 0.30*smoothstep(0.12*H, 0.0, m.y)*onB;            // its underside, on the ground
     h = mix(h, 0.05*H + 0.004*H*pR(mod(m.x + 0.01*H, 0.018*H) - 0.009*H, 0.005*H), onS);
-    /* a leaf's veins, radiating from where its stalk joins */
-    h += onL * 0.004*H * pR(sin(atan(m.y - 0.02*H, m.x)*9.0), 0.25);
+    /* (a leaf's veins: drawn now, in main() -- repair 119) */
     float cut = 0.0, near = 0.0;
     if (pkCarved(seed) > 0.5) {
       float fd = pkFace(m, F, seed);
@@ -41094,7 +41161,7 @@ void main(){
        at 1.70 / 0.045 they came out black on the flags, the "black blob
        shadows" both judges named under every pumpkin; a dull green that
        keeps its colour in the dark) */
-    vec3 leaf = vec3(0.24, 0.44, 0.15)*(lum*3.10 + 0.085)*(0.85 + 0.30*blotch);
+    vec3 leaf = vec3(0.24, 0.44, 0.15)*(lum*3.10 + 0.085);
     /* (round 61 repair 42, survey 21: the pumpkins "still read as smooth 3D
        models rather than brushwork". Each lobe is PAINTED now: a shaded
        flank on the side away from the key, a turn, and a lit crown ruled
@@ -41140,40 +41207,49 @@ void main(){
       stS = mix(stS, 1.45, onE)*(1.0 - 0.45*underE);
       stem = mix(stem, vec3(0.74, 0.66, 0.42)*(lum*1.30 + 0.040), onE*lodS);
       gWgShade = mix(gWgShade, mix(1.0, stS, lodS), gPkStem);
-      /* (round 61 repair 45, repair 42's judges: "the vine leaves are flat
-         green smears". Each leaf is DRAWN now, in its own frame (pkLeaf's
-         numbers): a midrib from the stalk end to the tip, the half beyond it
-         turned up to the light and the half this side of it in shade, a hard
-         line between; two side veins running out to the lobes; each lobe its
-         own value; and the pumpkin's shadow on the leaf where it lies under
-         the rind. Dark greens, never pale: the values on the lit colour.) */
+      /* (round 61 repair 119: the VINE, in a late-autumn vine's colours --
+         each leaf its own: a dull olive, one going yellow, one gone to
+         bronze, its margin scorched brown, and a leaf turned up showing its
+         pale sage underside; the running stem a darker olive, the tendril
+         a paler one. pkLeaf's frame, through gPkLq / gPkLp. A blade is
+         creased down its midrib: the half on one side up to the light, the
+         other in its own shade, the crease dark between; veins from the
+         stalk out to each lobe's point, dark on a leaf's face and pale on
+         its underside; each lobe its own value; the rim of the lit half
+         catching the moon; and the pumpkin's shadow where it lies under
+         the rind. The stem and the tendril round, lit along their tops.
+         The values on the lit colour; no noise in any of it.) */
       {
-        float sdL = mmHash11(vSeed*6.1) < 0.5 ? -1.0 : 1.0;
-        float first = step(0.0, mP.x*sdL);
-        vec2 cL = mix(vec2(-sdL*min(Fb.x*0.86 + 0.06*Hp, vSize.x*0.5 - 0.18*Hp), 0.034*Hp),
-                      vec2( sdL*min(Fb.x*0.92 + 0.10*Hp, vSize.x*0.5 - 0.25*Hp), 0.050*Hp), first);
-        vec2 rL = mix(vec2(0.14, 0.050), vec2(0.20, 0.070), first)*Hp;
-        vec2 ql = (mP - cL)/rL;
-        float ul = ql.x*sign(mP.x);                         // -1 the stalk end, by the pumpkin; +1 the tip
-        float pyl = pxm/rL.y;
-        float lodF = mmLod(rL.y*0.9, pxm);
-        float mid = 0.10 + 0.14*ul*ul - 0.10*ul;            // the midrib, a little bowed
-        float dm = ql.y - mid;
-        float up = smoothstep(-pyl, pyl, dm);
-        float sv = abs(abs(dm) - 0.46*(ul + 0.80)) ;
-        float veinS = mmInkP(sv, pyl, 0.9)*step(-0.80, ul)*step(abs(dm), 0.80)*mmLod(rL.y*0.45, pxm);
-        float veinM = mmInkP(dm, pyl, 1.0);
-        float lobeI = floor((atan(ql.y, ql.x)*5.0 + vSeed*(2.0 - first))/6.2832 + 0.5);
-        float lobeV = 0.88 + 0.24*mmHash11(lobeI*3.7 + vSeed);
-        float lfS = mix(0.60, 1.34, up)*lobeV;
-        lfS *= 1.0 - 0.34*veinS;
-        lfS *= 1.0 - 0.50*veinM;
-        /* the lit half's far edge catches the moon: a curled rim */
-        lfS *= 1.0 + 0.30*up*smoothstep(-3.5*pxm, -1.2*pxm, gPkLf);
+        float part = gPkLp.z, lh = gPkLp.x, tu = gPkLp.y;
+        vec2 la = gPkLq.xy;
+        float rr = gPkLq.z;
+        vec3 lc = mix(vec3(0.34, 0.40, 0.14), vec3(0.52, 0.46, 0.14), fract(lh*3.1));
+        lc = mix(lc, vec3(0.50, 0.34, 0.13), 0.80*step(0.74, fract(lh*7.9)));
+        lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
+        lc = mix(lc, vec3(0.50, 0.50, 0.26), tu);
+        vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
+        leaf = hue*(lum*3.10 + 0.085);
+        float lfS;
+        if (part < 0.5) {
+          float pyl = pxm/max(gPkLp.w, 1e-4);
+          float up = smoothstep(-pyl, pyl, la.y*(fract(lh*2.7) < 0.5 ? 1.0 : -1.0));
+          float lobeV = 0.92 + 0.16*mmHash11(floor(la.x/max(length(la), 1e-5)*1.6 + 2.0)*3.7 + sign(la.y)*1.3 + lh*17.0);
+          float vd = length(la)*sqrt(max(2.0 - 2.0*gPkLq.w, 0.0))*0.2;
+          float vein = mmInkP(vd, pyl, 0.9)*step(rr, 0.88)*mmLod(gPkLp.w*0.5, pxm);
+          float crease = mmInkP(la.y, pyl, 1.1)*step(-0.70, la.x);
+          lfS = mix(0.78, 1.55, up)*lobeV;
+          lfS *= mix(1.0 - 0.32*vein, 1.0 + 0.24*vein, tu);
+          lfS *= 1.0 - 0.45*crease*(1.0 - 0.6*tu);
+          lfS = mix(lfS, 0.98 + 0.18*up, 0.45*tu);
+          lfS *= 1.0 + mix(0.15, 0.60, up)*smoothstep(-3.5*pxm, -1.2*pxm, gPkLf);
+          leaf *= mix(vec3(1.0), mix(vec3(0.84, 0.94, 1.08), vec3(1.10, 1.04, 0.84), up), mmLod(gPkLp.w*0.9, pxm));
+          lfS = mix(1.0, lfS, mmLod(gPkLp.w*0.9, pxm));
+        } else {
+          lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
+        }
         /* under the rind */
         lfS *= 1.0 - 0.55*smoothstep(0.050*Hp, 0.0, gPkBd);
-        leaf *= mix(vec3(1.0), mix(vec3(0.80, 0.92, 1.10), vec3(1.10, 1.04, 0.80), up), lodF);
-        gWgShade = mix(gWgShade, mix(1.0, lfS, lodF), gPkLeaf);
+        gWgShade = mix(gWgShade, lfS, gPkLeaf);
       }
     }
     albedo = mix(albedo, skin, gPkOn);
