@@ -38761,8 +38761,15 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
      Grounds', 23, 27 and 86, where 86 has returned above) */
+#if MM_SH27 == 0
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
+#endif
+  /* (repair 119c, the link budget, and both of 119b's judges on the
+     pumpkins' leaves -- "stair-stepped" edges: in the Pumpkin Grounds'
+     program the outline's 3.5 mm noise wobble is gone. A pumpkin, its stem,
+     its vine and its leaves and the lantern standard keep the edge their own
+     fields draw) */
 #else
   float made = (shape < 0.5 || (shape > 4.5 && shape < 6.5) || (shape > 7.5 && shape < 8.5)
              || (shape > 9.5 && shape < 10.5) || (shape > 11.5 && shape < 14.5)
