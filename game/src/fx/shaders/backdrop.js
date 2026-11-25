@@ -28564,15 +28564,22 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float e = kq*(-q.x);                                    // toward the shaded end
     const float YT = 0.385, EX = 0.375;
     vec2 bq = q - vec2(0.0, 0.235);
-    float bx0 = mmBox(bq, vec2(0.465, 0.205), 0.080);
+    /* (repair 119b, both judges: the top "a flat pale slab and no bulge",
+       "flat cream strips with no stalk ends". The straw swells between and
+       beyond the twines -- two centimetres over the pressed line,
+       pinched in under each twine -- so the top's silhouette is a row of
+       low swells; the top face rises with it) */
+    float twx = min(abs(q.x - 0.24), abs(q.x + 0.26));
+    float bul = 0.022*smoothstep(0.010, 0.110, twx)*(1.0 - smoothstep(0.36, 0.47, abs(q.x)));
+    float bx0 = mmBox(bq, vec2(0.465, 0.205), 0.080) - bul*smoothstep(0.10, 0.19, bq.y);
     /* the frayed edge: a stalk end in most 1.7 cm cells along the top, and
        in most 1.6 cm cells up either end, each its own length (most short,
        a few long) and set a little off its cell's middle, pointed */
     float fu = q.x/0.017 + seed*3.1;
     float fhT = mmHash11(floor(fu)*1.93 + seed*7.1);
-    float spT = (0.002 + 0.030*fhT*fhT*fhT)*step(0.38, fract(fhT*13.7))
+    float spT = (0.003 + 0.030*fhT*fhT)*step(0.38, fract(fhT*13.7))
               * max(1.0 - abs(fract(fu) - 0.5 - (fract(fhT*5.3) - 0.5)*0.40
-                              - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44, 0.0)/0.017)/0.28, 0.0);
+                              - (fract(fhT*3.7) - 0.5)*1.6*max(q.y - 0.44 - bul, 0.0)/0.017)/0.28, 0.0);
     float fv = q.y/0.016 + seed*1.7;
     float fhE = mmHash11(floor(fv)*2.61 + seed*3.3 + step(0.0, q.x)*17.0);
     float spE = (0.002 + 0.020*fhE*fhE*fhE)*step(0.25, fract(fhE*11.9))
@@ -28612,9 +28619,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float onLs = wfIn(looseD, qpx);
     float frg = smoothstep(-0.5*qpx, 0.5*qpx, bx0);         // a stalk end past the pressed block
     float endF = step(EX + 0.005*sin(q.y*53.0 + seed*2.0), e);
-    float topY = YT + max(e - EX, 0.0)*0.45 + 0.0030*sin(q.x*41.0 + seed*3.0) + 0.0018*sin(q.x*97.0 + seed);
+    float topY = YT + max(e - EX, 0.0)*0.45 + 0.0030*sin(q.x*41.0 + seed*3.0) + 0.0018*sin(q.x*97.0 + seed) + 0.6*bul;
+    /* (119b: its front edge is stalk ends, not a ruled line -- in most cells
+       a stalk end hangs over it, pointed, each its own length) */
+    float fw = max(0.015, 2.2*qpx);
+    float fk = q.x/fw + seed*2.3;
+    float fhF = mmHash11(floor(fk)*3.17 + seed*5.3);
+    float drp = (0.003 + 0.017*fhF*fhF)*step(0.30, fract(fhF*9.1))
+              * max(1.0 - abs(fract(fk) - 0.5 - (fract(fhF*4.3) - 0.5)*0.40)/0.32, 0.0)*step(e, EX);
+    float topY0 = topY;
+    topY -= drp;
     float topF = step(topY, q.y);
-    float twx = min(abs(q.x - 0.24), abs(q.x + 0.26));
     float pin = 1.0 - smoothstep(0.0, 0.085, twx);
     /* the long face: stalks along it, pinched in under each twine */
     float yb = 0.20 + (q.y - 0.20)*(1.0 + 0.16*pin) + 0.0070*sin(q.x*8.0 + seed*3.0) + 0.0035*sin(q.x*23.0 + q.y*11.0 + seed);
@@ -28641,9 +28656,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     frC = mix(frC, vec3(0.70, 0.66, 0.56), 0.45*step(0.86, fract(hF*2.3)));   // an old grey stalk
     /* the top: the same straw seen from above, lit toward the moon */
     float hT, onTp;
-    float vT = bl119Row(vec2(q.x*0.8, q.y - topY), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    float vT = bl119Row(vec2(q.x*0.8, q.y - topY0), max(0.011, 2.5*qpx), seed*2.9, qpx, hT, onTp);
+    /* (119b: the stalks varied in value over darker gaps; stalk ends
+       standing out of it, most catching the moon and a few dark hollows;
+       and the swell turning toward the front edge, the crown its lightest) */
+    float tt = clamp((q.y - topY0)/max(0.44 + bul - topY0, 0.01), 0.0, 1.0);
     float tpS = (1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))
-              * mix(0.82, 0.94 + 0.14*vT, onTp);
+              * mix(0.76, 0.88 + 0.30*vT, onTp)*(0.90 + 0.26*smoothstep(0.0, 0.60, tt));
+    vec2 tcS = vec2(max(0.018, 2.6*qpx), max(0.009, 2.0*qpx));
+    vec2 tc = vec2(q.x, q.y - topY0)/tcS + vec2(seed*1.9, 0.0);
+    float th = mmHash21(floor(tc) + seed*3.1);
+    vec2 to = fract(tc) - 0.5 - (vec2(fract(th*7.3), fract(th*3.1)) - 0.5)*0.40;
+    float tDot = clamp(0.5 + (0.32 - length(to))*tcS.y/max(qpx, 1e-6), 0.0, 1.0)*step(0.50, fract(th*11.7));
+    tpS = mix(tpS, mix(1.30 + 0.30*fract(th*5.1), 0.52, step(0.80, fract(th*2.9))), tDot);
+    /* the stalk ends hung over the front edge, each lit as an end */
+    tpS = mix(tpS, (0.98 + 0.40*fhF)*(1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))*0.84, step(q.y, topY0)*topF);
     vec3 tpC = straw*mix(vec3(1.04, 1.02, 0.92), vec3(1.10, 0.98, 0.78), fract(hT*5.9));
     /* the cut end: stalk ends, a dot or (one in three) a short stroke each
        its own way, its own value, in a dark gap */
