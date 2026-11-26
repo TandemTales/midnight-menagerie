@@ -1,0 +1,11 @@
+{
+ "SURVEY-room-sleeping-dormitory": {
+  "new_is_A": true
+ },
+ "SURVEY-room-nursery-nursery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-nursery-sewing": {
+  "new_is_A": false
+ }
+}
