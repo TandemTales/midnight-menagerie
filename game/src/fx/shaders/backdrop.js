@@ -26520,6 +26520,10 @@ vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedS
    texture no pixel of which moves more than 8 levels without them (each
    place proven alone): its third octave (0.1375 of the sum) in mmFbm2k, and
    its second and third (0.4125) in mmFbm1k. One noise tap where it took three) */
+#endif
+#if MM_SH40 || MM_SH27
+/* (round 61 repair 119e, the link budget: and the Pumpkin Grounds' program
+   the same way, each place proven alone there too) */
 float mmFbm2k(vec2 p){ return 0.55*mmNoise(p) + 0.275*mmNoise(p*2.11 + vec2(4.2, 9.1)) + 0.06875; }
 float mmFbm1k(vec2 p){ return 0.55*mmNoise(p) + 0.20625; }
 #endif
@@ -41222,8 +41226,8 @@ void main(){
      outright just below, so its two noise fields here are not taken) */
   if (vShape <= 61.5)
 #endif
-#if MM_SH40
-  N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves)
+#if MM_SH40 || MM_SH27
+  N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 119e: the pumpkins' too)
                          (mmFbm2k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
 #else
   N = normalize(N + vec3((mmFbm3(vUv*9.0 + vSeed*3.1) - 0.5)*brk,
@@ -41285,8 +41289,8 @@ void main(){
      periodic joints (planks, drawer lines, courses, staves) and a fine speckle.
      Each is weighted per region by uMatMix, so one program covers every
      material in the house. */
-#if MM_SH40
-  float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave)
+#if MM_SH40 || MM_SH27
+  float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
 #else
   float grain  = mmFbm3(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
@@ -42629,8 +42633,8 @@ void main(){
        A lantern's frame is black iron; the samples draw every form as a light
        body inside a dark line and this is the same instruction. */
     vec3 brass = mix(uAlbedoHi, vec3(1.00, 0.82, 0.50), 0.44) * 0.50;
-#if MM_SH40
-    albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave)
+#if MM_SH40 || MM_SH27
+    albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
 #else
     albedo = mix(brass * (0.78 + 0.44*mmFbm3(sm*5.0 + vSeed*2.3)),
