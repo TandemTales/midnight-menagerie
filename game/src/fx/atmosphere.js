@@ -1960,6 +1960,17 @@ export const REGIONS = {
                   a fight (`hand`), so the fight's frame pays nothing */
                { shape: 40, ahead: 2.75, across: -0.6, tone: 0.97, keep: true, still: true, hand: true, seed: 63.0, hM: 0.72, wM: 2.45 },
                { shape: 40, ahead: 2.5, across: 0.75, tone: 0.97, keep: true, still: true, hand: true, seed: 77.0, hM: 1.70, wM: 1.90 },
+               /* (round 61 repair 126e -- both of 126d's judges: the spill
+                  "still almost all in the near-black shadow under the
+                  trough ... Some of it should go out onto the lit floor in
+                  front", "None of it reaches the lit floor". The quad's foot
+                  is the floor's contact line under the trough, and a quad
+                  carried down past it is under the flags, so their depth
+                  hides it: the spill out in front stands on a low quad of
+                  its own nearer the eye, on the flags past the trough's
+                  shade -- its pellets only (wgYardPaint, seed 66+), no
+                  contact shadow of its own (`noShd`)) */
+               { shape: 40, ahead: 2.22, across: -0.515, tone: 0.97, keep: true, still: true, hand: true, seed: 67.0, hM: 0.18, wM: 1.80, noShd: true },
                /* (second pass: the kennel at your right shoulder is gone
                   again -- a frame-tall quad of the prop program, and the
                   kennels fight measured +2.3 ms over BASE with it) */
@@ -3804,7 +3815,11 @@ export const ROOM_KINDS = {
                         are dried, and the bales for the beds (RUTILE's zinc
                         tub stands for TANZANITE's: one tub forward, not two) */
                      { shape: 40, ahead: 2.6, across: -0.3, tone: 0.97, keep: true, still: true, hand: true, seed: 84.0, hM: 0.95, wM: 1.40 },
-                     { shape: 40, ahead: 3.0, across: 1.75, tone: 0.97, keep: true, still: true, hand: true, seed: 71.0, hM: 0.85, wM: 1.70 }],
+                     { shape: 40, ahead: 3.0, across: 1.75, tone: 0.97, keep: true, still: true, hand: true, seed: 71.0, hM: 0.85, wM: 1.70 },
+                     /* (round 61 repair 126e: and the trough's spill out on
+                        the lit tiles in front of it, its own low quad -- see
+                        the range's above) */
+                     { shape: 40, edge: 0.45, z: 1.23, tone: 0.95, keep: true, still: true, seed: 60.5, hM: 0.18, wM: 1.70, noShd: true }],
               /* (round 41 graft, J3: the wash house's "near-left corner pure
                  black" -- the range lantern's pool carried to the near left,
                  where the dog's bed waits by the door) */

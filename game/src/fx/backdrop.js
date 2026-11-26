@@ -2587,6 +2587,10 @@ export class Backdrop {
          lies over it -- `hand` -- dresses the empty room and is not drawn
          under the cards: _handCull. Read only where written.) */
       if (it.hand && out.length > n0) out[out.length - 1].hand = 1;
+      /* (round 61 repair 126e: a piece that is only what lies on the floor
+         round another -- the kennels trough's spill out in front of it --
+         casts no contact shadow of its own: `noShd`. Read only where written) */
+      if (it.noShd && out.length > n0) out[out.length - 1].noShd = 1;
       /* (round 43: a piece that stands at the head of an open grave -- `grave`,
          [half-length across, half-width along, ...] in metres -- names the
          cist FLOOR_FRAG cuts in the flags in front of it: MM_FLAGK 2) */
@@ -2793,7 +2797,7 @@ export class Backdrop {
          lifted 1.1 m a shadow on the floor 1.1 m below it, and it silently
          dropped the shadow of anything standing higher. The shadow now sits at
          the prop's own base, and hanging props do not get one. */
-      if (!p.hang) {
+      if (!p.hang && !p.noShd) {
         const i = shadowN++;
         this._shdCast.array[i * 2] = 0; this._shdCast.array[i * 2 + 1] = 0;
         castOf[i] = p;
