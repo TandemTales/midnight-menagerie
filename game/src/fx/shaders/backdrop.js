@@ -41874,6 +41874,7 @@ void main(){
         float lfS;
         if (part < 0.5) {
           float pyl = pxm/max(gPkLp.w, 1e-4);
+          float lodC = mmLod(gPkLp.w*0.9, pxm);   // (119e: taken here, for the bale's blades below as well)
           float sgU = fract(lh*2.7) < 0.5 ? 1.0 : -1.0;
           float up = smoothstep(-pyl, pyl, la.y*sgU);
           /* (repair 119d: a leaf lying in a bale's straw is a flat blade
@@ -41882,8 +41883,9 @@ void main(){
              "a glossy lime mass" -- both halves lit, at a value the frame's
              curve took to yellow. The shaded half a real step down again --
              on a blade a few pixels long less so, where a dark half left a
-             far bale's leaf a dark speck) */
-          up = max(up, gPkOB*mix(0.72, 0.45, smoothstep(4.0, 9.0, gPkLp.w/pxm)));
+             far bale's leaf a dark speck: by lodC, the blade's own detail
+             level) */
+          up = max(up, gPkOB*mix(0.80, 0.45, lodC));
           /* (repair 119c, both of 119b's judges: "rubbery, blocky lobes
              with no edge or vein", "flat, blocky, stair-stepped paddles with
              no vein or curl". Drawn as a leaf at its screen size:
@@ -41959,7 +41961,6 @@ void main(){
              toward a warm leaf green, less red and blue in it, and given back
              more of its chroma at main()'s end; the veins and the curl's lit
              fold the only near-white) */
-          float lodC = mmLod(gPkLp.w*0.9, pxm);
           float hol = 0.5 - 0.5*gPkLq.w;
           leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), vec3(0.98, 1.05, 0.60), up), lodC);
           gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), 1.32, up)*(1.0 - 0.12*tu), lodC);
@@ -41970,9 +41971,8 @@ void main(){
              lamp-lit top gave it, so the curve keeps it green and not lime --
              and a dark pen line on its outermost pixel where it meets the
              straw) */
-          leaf *= mix(vec3(1.0), vec3(0.84, 1.0, 1.06), gPkOB*up);
-          lfS *= 1.0 + 0.14*gPkOB*up;
-          lfS *= 1.0 - 0.50*gPkOB*(1.0 - smoothstep(0.4, 1.6, gPkLx))*smoothstep(4.0, 7.0, lpxS);
+          leaf *= mix(vec3(1.0), vec3(0.96, 1.14, 1.21), gPkOB*up);   // (x1.14: the step of value back, in the colour)
+          lfS *= 1.0 - 0.50*gPkOB*(1.0 - smoothstep(0.4, 1.6, gPkLx))*lodC;
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
         }
