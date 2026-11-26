@@ -26859,6 +26859,14 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
      ground, lying flat in the straw ON the crest and overlapping a little
      -- main() lights each as a blade facing the sky) */
   float bA = mix(0.55, 0.45, onBl), b0 = mix(0.12, 0.07, onBl), b1 = mix(0.26, 0.23, onBl);
+  /* (repair 119e, both of 119d's judges: on a bale the three leaves were
+     "lime smears", "acid lime blobs with no separate blades" -- three
+     ground-sized blades crowded against the quad's edge, overlapping into
+     one mass over the crest. On a bale now each blade a little smaller,
+     the first just past the body, the second its own width and a hand of
+     straw further out -- smaller to fit the quad, left off if it cannot --
+     the third on the other side: separate leaves with the crest between) */
+  float pX = 0.0, pR = 0.0;
   for (int i = 0; i < 3; i++){
     float fi = float(i);
     float h = mmHash11(seed*5.7 + fi*3.31 + 0.2);
@@ -26869,8 +26877,14 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
        its lobes came back as a cross of flat paddles, its veins under a
        pixel; on a bale, lying flat) */
     float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : (0.44 + 0.14*fract(h*7.7))*(1.0 - 0.08*onBl);
-    float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s);
+    float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s)*mix(1.0, 0.94, onBl);
     float ax = i < 2 ? F.x*bA + (b0 + b1*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
+    float i1B = onBl*step(0.5, fi)*step(fi, 1.5);
+    R = mix(R, clamp((W - 0.075*H - pX - 1.06*pR)/2.12, 0.03*H, R), i1B);
+    has *= 1.0 - i1B*step(R, 0.065*H);
+    float axB = i == 1 ? pX + 1.06*(pR + R) + 0.045*H : F.x*0.80 + 0.50*R + 0.03*H*fract(h*9.1);
+    ax = mix(ax, axB, onBl);
+    if (i == 0) { pX = ax; pR = R; }
     ax = side*min(ax, W - R - 0.03*H);
     float ay = pkVineY(ax, yv, kv, ph, H);
     float cy = clamp(mix(ay + (0.006 + 0.045*fract(h*2.9))*H + 0.40*R*s, ay + 0.60*R*s, onBl), R*s + 0.006*H, 0.195*H - R*s);
@@ -41180,7 +41194,9 @@ void main(){
      pixels the blade faces up, the two halves of its crease turned to and
      from the sky as main()'s paint draws them, so the light lands on the
      drawing's planes and not on a pillow) */
-  float upN = max(smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0)), gPkOB);
+  /* (repair 119e: on a bale too the crease's shaded half turned from the
+     sky a little -- both halves up was the "lime mass") */
+  float upN = max(smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0)), 0.70*gPkOB);
   N = normalize(mix(N, vec3(0.0, mix(0.12, 0.50, upN), 0.92), gPkLeaf*smoothstep(1.5, 3.5, gPkLx)));
 #endif
 #endif
@@ -41794,7 +41810,10 @@ void main(){
           float up = smoothstep(-pyl, pyl, la.y*sgU);
           /* (repair 119d: a leaf lying in a bale's straw is a flat blade
              open to the sky -- both its halves lit, the crease a step) */
-          up = max(up, 0.80*gPkOB);
+          /* (repair 119e, both of 119d's judges: "flat bright lime smears",
+             "a glossy lime mass" -- both halves lit, at a value the frame's
+             curve took to yellow. The shaded half a real step down again) */
+          up = max(up, 0.45*gPkOB);
           /* (repair 119c, both of 119b's judges: "rubbery, blocky lobes
              with no edge or vein", "flat, blocky, stair-stepped paddles with
              no vein or curl". Drawn as a leaf at its screen size:
@@ -41876,6 +41895,14 @@ void main(){
           gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), 1.32, up)*(1.0 - 0.12*tu), lodC);
           gPkCh = mix(gPkCh, 0.40, max(0.85*vein, 0.70*fdI)*lodC);
           lfS = mix(1.0, lfS, lodC);
+          /* (repair 119e: in the straw the lit half at the ground leaves'
+             warm green -- less red in it and a step less value than the
+             lamp-lit top gave it, so the curve keeps it green and not lime --
+             and a dark pen line on its outermost pixel where it meets the
+             straw) */
+          leaf *= mix(vec3(1.0), vec3(0.84, 1.0, 1.06), gPkOB*up);
+          lfS *= 1.0 + 0.14*gPkOB*up*lodC;
+          lfS *= 1.0 - 0.50*gPkOB*(1.0 - smoothstep(0.4, 1.6, gPkLx))*smoothstep(4.0, 7.0, lpxS);
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
         }
