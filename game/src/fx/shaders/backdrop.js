@@ -28871,21 +28871,45 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     /* the stalk ends hung over the front edge, each lit as an end */
     tpS = mix(tpS, (0.98 + 0.40*fhF)*(1.26 + 0.30*smoothstep(-0.45, 0.45, kq*q.x))*0.84, step(q.y, topY0)*topF);
     vec3 tpC = straw*mix(vec3(1.04, 1.02, 0.92), vec3(1.10, 0.98, 0.78), fract(hT*5.9));
-    /* the cut end: stalk ends, a dot or (one in three) a short stroke each
-       its own way, its own value, in a dark gap */
-    vec2 ecS = vec2(max(0.016, 2.6*qpx), max(0.020, 3.2*qpx));
-    vec2 ec = q/ecS;
-    /* (repair 119d D: the cut end's ends not on a grid -- each column of
-       them set at its own height and spacing, wandering as it goes) */
-    float eco = mmHash11(floor(ec.x)*3.7 + seed);
-    ec.y = ec.y*(0.82 + 0.36*eco) + eco*7.0;
-    float eh = mmHash21(floor(ec) + seed);
-    vec2 eo = fract(ec) - 0.5 - (vec2(fract(eh*7.3), fract(eh*3.1)) - 0.5)*0.36;
-    vec2 ed = vec2(cos(eh*6.2832), sin(eh*6.2832));
-    float stk = step(0.66, fract(eh*13.3));
-    float er = length(vec2(dot(eo, ed)*mix(1.0, 0.45, stk), dot(eo, vec2(-ed.y, ed.x))*mix(1.0, 1.7, stk)));
-    float eDot = clamp(0.5 + (0.36 - er)*ecS.x/max(qpx, 1e-6), 0.0, 1.0);
-    float enS = mix(0.48, 0.90 + 0.50*fract(eh*5.1), eDot);
+    /* THE CUT END (round 61 repair 119e C, both of 119d's judges: "cobblestone
+       or brick, not cut straw", "flat or dark crosshatch with no stalk-end
+       texture" -- one dot or stroke to a cell of a grid, the cells' columns
+       still read as courses. The stalks seen END-ON: a dense scatter of
+       small round or oval ends of every size, packed as they fall -- two
+       scatters at two sizes, the smaller filling the gaps of the larger, each
+       row its own phase so no column or course runs through them -- each
+       end a hollow straw: its rim lit on its upper side, a step down on its
+       lower, its centre a dark hole; the gaps between them dark. Ovals,
+       narrower across, as the end is seen on the slant. Toward the arris and
+       the foot, where the binding draws the bundle in, the ends smaller,
+       flatter and a little darker; along its upper edge the end lit) */
+    float pE = 1.0 - smoothstep(0.0, 0.040, min(e - EX, q.y - 0.030));
+    float c1 = max(0.016, 5.2*qpx);
+    vec2 e1 = vec2(q.x/(0.84*c1), q.y/c1);
+    e1.x += mmHash11(floor(e1.y)*5.31 + seed*1.7)*7.0;
+    float h1 = mmHash21(floor(e1) + seed);
+    vec2 o1 = (fract(e1) - 0.5 - (vec2(fract(h1*7.3), fract(h1*3.1)) - 0.5)*0.40)*vec2(0.84*c1, c1);
+    float a1 = 0.84*(0.82 + 0.36*fract(h1*9.7))*(1.0 - 0.25*pE);
+    float r1 = c1*(0.30 + 0.18*fract(h1*5.1))*(1.0 - 0.30*pE);
+    float d1 = length(vec2(o1.x/a1, o1.y));
+    float cv1 = clamp(0.5 + (r1 - d1)*a1/max(qpx, 1e-6), 0.0, 1.0);
+    float c2 = 0.78*c1;
+    vec2 e2 = vec2(q.x/(0.84*c2), q.y/c2) + vec2(0.5, 0.37);
+    e2.x += mmHash11(floor(e2.y)*3.77 + seed*2.9)*5.0;
+    float h2 = mmHash21(floor(e2) + seed*1.3 + 11.0);
+    vec2 o2 = (fract(e2) - 0.5 - (vec2(fract(h2*7.3), fract(h2*3.1)) - 0.5)*0.40)*vec2(0.84*c2, c2);
+    float a2 = 0.84*(0.82 + 0.36*fract(h2*9.7))*(1.0 - 0.25*pE);
+    float r2 = c2*(0.26 + 0.16*fract(h2*5.1))*(1.0 - 0.30*pE);
+    float d2 = length(vec2(o2.x/a2, o2.y));
+    float cv2 = clamp(0.5 + (r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0)*(1.0 - cv1);
+    /* each end: its rim lit above, a step down below, the hole dark */
+    float sE1 = mix(0.80 + 0.14*fract(h1*3.7), 1.46 + 0.26*fract(h1*2.3), smoothstep(-0.20, 0.55, o1.y/max(r1, 1e-5)));
+    sE1 = mix(sE1, 0.42, clamp(0.5 + (0.42*r1 - d1)*a1/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, r1*a1));
+    float sE2 = mix(0.76 + 0.14*fract(h2*3.7), 1.36 + 0.26*fract(h2*2.3), smoothstep(-0.20, 0.55, o2.y/max(r2, 1e-5)));
+    sE2 = mix(sE2, 0.42, clamp(0.5 + (0.42*r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, r2*a2));
+    float enS = mix(mix(0.32, sE2, cv2), sE1, cv1)*(1.0 - 0.14*pE);
+    enS *= 1.0 + 0.30*smoothstep(4.0*qpx, 0.0, topY0 - q.y);   // its upper edge lit
+    float eDot = max(cv1, cv2);
     vec3 enC = straw*vec3(1.04, 1.00, 0.90)*mix(1.0, 1.06, eDot);
     float bS = mix(mix(frS, enS, endF), tpS, topF);
     vec3 bc = mix(mix(frC, enC, endF), tpC, topF)*0.78;
