@@ -19674,8 +19674,10 @@ void main(){
      and the floor pattern switch together -- so its two floor programs do
      not compile the runner's weave) */
   /* (round 61 repair 109, the link budget: nor the kennel range's -- neither
-     the wing nor either of its kinds sets a runner) */
-#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6
+     the wing nor either of its kinds sets a runner; repair 132: nor the
+     Pumpkin Grounds', MM_FLAGK 4 -- the patch's runner is 0 and its walk is
+     the turf's own, drawn in its branch) */
+#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -20529,7 +20531,9 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#else
+#elif MM_FLAGK != 4
+  /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
+     no room of that wing sets uStraw) */
   /* ---- ROUND 28 GRAFT (NAPLES's): STRAW ON THE FLAGS (uStraw, the Kennels;
      0 elsewhere). Both judges: "add a straw texture to the bare lower floor".
      A kennel block's floor is a deep warm dark with the straw tracked out of
@@ -20925,6 +20929,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
+#if MM_FLAGK != 4
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -21131,6 +21136,7 @@ void main(){
       alb = mix(alb, alb*vec3(0.34, 0.36, 0.52), hpBand*runner*0.85);
     }
   }
+#endif
   /* ---- A TURKEY CARPET (round 25 graft, PAYNE's) -------------------------
      Both judges: "PAYNE's patterned rug on the Foyer landing floor". A hall
      of this date lays a Turkey carpet before its stair: a madder field with
@@ -21156,7 +21162,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_PAT == 13 || MM_RUGK == 6
+#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
@@ -22098,8 +22104,10 @@ void main(){
      program, MM_RUGK 6, never has a passage's open-door wedges (uWedgeK 0),
      a sconce run (uSconce.w 0), a moonlit court (uMoonF black) or a crisp
      floor (uCrisp 0) -- no kennels room sets one -- so none of their terms
-     is compiled into it; the same rule repair 109c used for the litter) */
-#if MM_RUGK != 6
+     is compiled into it; the same rule repair 109c used for the litter.
+     Repair 132: nor the wedges and the sconces into the Pumpkin Grounds',
+     MM_FLAGK 4 -- out of doors no door stands ajar and no sconce run hangs) */
+#if MM_RUGK != 6 && MM_FLAGK != 4
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
