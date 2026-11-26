@@ -28901,13 +28901,15 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float a2 = 0.84*(0.82 + 0.36*fract(h2*9.7))*(1.0 - 0.25*pE);
     float r2 = c2*(0.26 + 0.16*fract(h2*5.1))*(1.0 - 0.30*pE);
     float d2 = length(vec2(o2.x/a2, o2.y));
-    float cv2 = clamp(0.5 + (r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0)*(1.0 - cv1);
-    /* each end: its rim lit above, a step down below, the hole dark */
-    float sE1 = mix(0.80 + 0.14*fract(h1*3.7), 1.46 + 0.26*fract(h1*2.3), smoothstep(-0.20, 0.55, o1.y/max(r1, 1e-5)));
-    sE1 = mix(sE1, 0.42, clamp(0.5 + (0.42*r1 - d1)*a1/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, r1*a1));
-    float sE2 = mix(0.76 + 0.14*fract(h2*3.7), 1.36 + 0.26*fract(h2*2.3), smoothstep(-0.20, 0.55, o2.y/max(r2, 1e-5)));
-    sE2 = mix(sE2, 0.42, clamp(0.5 + (0.42*r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, r2*a2));
-    float enS = mix(mix(0.32, sE2, cv2), sE1, cv1)*(1.0 - 0.14*pE);
+    float cv2 = clamp(0.5 + (r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0);
+    /* each end: its rim lit above, a step down below, the hole dark --
+       shaded once, as the end that covers the pixel (the larger over the
+       smaller) */
+    float s1 = step(0.5, cv1);
+    float hE = mix(h2, h1, s1), rE = mix(r2, r1, s1), dE = mix(d2, d1, s1), aE = mix(a2, a1, s1);
+    float sE = mix(0.76 + 0.04*s1 + 0.14*fract(hE*3.7), 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smoothstep(-0.20, 0.55, mix(o2.y, o1.y, s1)/max(rE, 1e-5)));
+    sE = mix(sE, 0.42, clamp(0.5 + (0.42*rE - dE)*aE/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, rE*aE));
+    float enS = mix(0.32, sE, max(cv1, cv2))*(1.0 - 0.14*pE);
     enS *= 1.0 + 0.30*smoothstep(4.0*qpx, 0.0, topY0 - q.y);   // its upper edge lit
     float eDot = max(cv1, cv2);
     vec3 enC = straw*vec3(1.04, 1.00, 0.90)*mix(1.0, 1.06, eDot);
