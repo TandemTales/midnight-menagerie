@@ -33758,7 +33758,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          closed crate's lid boards read it here, an open crate's straw reads
          it below as sn, and never both: the open crate's lid colour is all
          straw) */
-      float lidN = mmNoise(big < 0.5 ? vec2(q.x*90.0, q.y*30.0) + seed : vec2(uT*40.0, vT*3.0) + big*5.0);
+      /* (and the small crate's label lines below its brim, 0.74 and under,
+         where no straw is) */
+      vec2 lbN = q - vec2(LC_BH.x - 0.112, 0.700);
+      float lidN = mmNoise(big < 0.5 ? (q.y < 0.770 ? vec2(lbN.x*90.0, floor((lbN.y + 0.030)/0.019)*3.0 + seed) : vec2(q.x*90.0, q.y*30.0) + seed)
+                                     : vec2(uT*40.0, vT*3.0) + big*5.0);
       vec3 cT = pine*1.22*(0.80 + 0.30*lidN)*(0.85 + 0.25*vT);
       cT = mix(cT, vec3(0.05, 0.035, 0.02)*E, 1.0 - smoothstep(0.004 - qpx*0.6, 0.004 + qpx*0.6, lb));
       if (big < 0.5) {
@@ -33824,9 +33828,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       moon += onT*(0.35 + 0.25*vT) + onF*smoothstep(hi.y - 0.04, hi.y, q.y)*0.25;
       /* the stencils, worn off the grain where the boards have been handled */
       /* (repair 125, the link budget: the big crate's LAMPS and the small
-         one's diamond each wore by its own noise; one tap, read by whichever
-         crate this pixel is) */
-      float stN = mmNoise(big > 0.5 ? q*vec2(60.0, 38.0) + seed : q*vec2(55.0, 40.0) + seed*2.0);
+         one's diamond each wore by its own noise, and the small one's paper
+         label foxed by a third; one tap, read by whichever this pixel is --
+         the diamond ends at x -0.327, the label begins at -0.310) */
+      float stN = mmNoise(big > 0.5 ? q*vec2(60.0, 38.0) + seed
+                        : (q.x > -0.318 ? (q - vec2(LC_BH.x - 0.112, 0.700))*60.0 + seed : q*vec2(55.0, 40.0) + seed*2.0));
       if (big > 0.5 && onF > 0.0) {
         float sten = 0.0;
         if (abs(q.x + 0.36) < 0.22 && abs(q.y - 0.24) < 0.08) {
@@ -33849,9 +33855,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         vec2 lb = q - vec2(hi.x - 0.112, 0.700);
         float lbd = mmBox(lb, vec2(0.058, 0.040), 0.004);
         float onLb = clamp(0.5 - lbd/max(qpx, 1e-5), 0.0, 1.0)*onF;
-        vec3 paper = vec3(0.70, 0.60, 0.44)*E*1.05*(0.80 + 0.25*mmNoise(lb*60.0 + seed))*(0.88 + 0.22*smoothstep(-0.04, 0.04, lb.y));
+        vec3 paper = vec3(0.70, 0.60, 0.44)*E*1.05*(0.80 + 0.25*stN)*(0.88 + 0.22*smoothstep(-0.04, 0.04, lb.y));
         float scr = step(abs(lb.x), 0.044)*(1.0 - smoothstep(0.0025, 0.0045, abs(mod(lb.y + 0.030, 0.019) - 0.0095)))
-                  * step(0.38, mmNoise(vec2(lb.x*90.0, floor((lb.y + 0.030)/0.019)*3.0 + seed)))*step(abs(lb.y), 0.030);
+                  * step(0.38, lidN)*step(abs(lb.y), 0.030);
         float tack = length(vec2(abs(lb.x) - 0.048, lb.y - 0.030)) - 0.0055;
         vec3 lbC = mix(paper, vec3(0.10, 0.08, 0.10)*E, scr*0.75);
         lbC = mix(lbC, vec3(0.20, 0.19, 0.18)*E, clamp(0.5 - tack/max(qpx, 1e-5), 0.0, 1.0));
