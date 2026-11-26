@@ -30042,17 +30042,80 @@ float ahHatSD(vec2 m, float seed, out float part){
    printed with no roll curvature", "a stamped spiral" -- a rolled rug SAGS
    where it rests: its crown a little low through the middle of its run, its
    foot flat on the boards, full round at its two ends) */
-float ahSag130(float x){ float u = clamp((x + 0.09)/0.71, -1.0, 1.0); u = 1.0 - u*u; return 0.016*u*u; }
+/* (repair 130 B: the roll a little shorter at its far end, 0.80 -> 0.72,
+   and round there too, so its fringe hangs inside the quad) */
+float ahSag130(float x){ float u = clamp((x + 0.05)/0.67, -1.0, 1.0); u = 1.0 - u*u; return 0.016*u*u; }
+/* ROUND 61 REPAIR 130 B: THE FRINGE IN TASSELS. Both weakest-judges of
+   surveys 30-36: the far end's fringe "a grey zig-zag paper cutout", "a
+   zigzag card". Now each end of the roll has its tassels: five short
+   bunches of undyed wool threads knotted on the outer turn's edge round
+   the end's rim, each falling out and down off the roll as its own weight
+   takes it -- the high ones hanging off the roll, the low ones lying out
+   over the boards (what reaches the boards lies on them) -- each of its
+   own length and lie, its three strands each ending at its own length.
+   ahTas130 finds the nearest: its distance, how far along it the pixel is
+   (t), where across it (s, -1..1) and that strand's length (as a t). */
+float ahTas130(vec2 p, float R, float seed, float far, out vec4 tin){
+  float dm = 1e3;
+  tin = vec4(1e3, 0.0, 0.0, 1.0);
+  /* (one end's five: a pixel is never near both ends -- far is 0 at the
+     near end, 1 at the far) */
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i) + 5.0*far;
+    float sg = 1.0 - 2.0*far;                      // out of the end: +x near, -x far
+    float h1 = mmHash11(fi*7.13 + seed*0.37), h2 = mmHash11(fi*3.71 + seed*1.13 + 0.5);
+    float kq = (fi - 5.0*far)/4.0;                  // 0 the top of the rim .. 1 its foot
+    float th = 1.05 - 2.45*clamp(kq + (0.6*h1 - 0.3)/4.0, 0.0, 1.0);   // its knot's place round the rim
+    vec2 r0 = vec2(mix(0.62, -0.72, far) + sg*0.0672*cos(th), R + R*sin(th));
+    float L = 0.065 + 0.045*h2;
+    vec2 A = vec2(sg*L*(0.45 + 0.35*h1 + 0.60*kq), -L*0.10);  // out off the rim (the low ones out over the boards)...
+    vec2 B = vec2(sg*L*0.15, -L*(0.55 + 0.30*h2));  // ...and down, as it falls
+    vec2 ch = A + B;
+    vec2 q = p - r0;
+    float t = clamp(dot(q, ch)/dot(ch, ch), 0.0, 1.0);
+    /* (two Newton steps along the fall to the nearest point of it: the
+       chord's own projection is off the curve by more than a tassel is
+       wide) */
+    vec2 e = A*t + B*(t*t) - q, Pd = A + 2.0*B*t;
+    t = clamp(t - dot(e, Pd)/max(dot(Pd, Pd) + 2.0*dot(e, B), 1e-6), 0.0, 1.0);
+    e = A*t + B*(t*t) - q; Pd = A + 2.0*B*t;
+    t = clamp(t - dot(e, Pd)/max(dot(Pd, Pd) + 2.0*dot(e, B), 1e-6), 0.0, 1.0);
+    float w = 0.0055 + 0.0100*t + 0.0020*exp(-(t - 0.12)*(t - 0.12)/0.003);   // the knot, then the threads spreading
+    vec2 P = r0 + A*t + B*(t*t);
+    float onB = step(P.y, w);
+    P.y = max(P.y, w);
+    vec2 T = mix(normalize(A + 2.0*B*t), vec2(sg, 0.0), onB);
+    vec2 o = p - P;
+    float s = dot(o, vec2(-T.y, T.x))/w;
+    float j = floor(clamp(s*0.5 + 0.5, 0.0, 0.999)*3.0);
+    float Lj = 1.0 - 0.30*mmHash11(fi*5.3 + j*1.7 + seed);
+    float dd = max(length(o) - w, (t - Lj)*length(ch));
+    if (dd < dm) { dm = dd; tin = vec4(dd, t, s, Lj); }
+  }
+  return dm;
+}
+/* (repair 130 B: what the paint needs of the outline, kept as the outline
+   is found -- shapeField calls trSD with the very m ahRugPaint is given, so
+   the paint takes these and does not search the tassels a second time) */
+float gRugRoll130 = 1e3, gRugPart130 = 0.0;
+vec4 gRugTas130 = vec4(1e3, 0.0, 0.0, 1.0);
+float gRug130 = 0.0;   // (on a tassel: main's outline, pen, rim and coverage normal stand off it)
+vec3 gRugE130 = vec3(0.0);   // (the boards' light on a tassel, given off by main() as wgE)
 float ahRugSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ahMir(seed), m.y);
   float R = 0.16;
   float Rl = R - 0.5*ahSag130(p.x);
-  float body = mmBox(p - vec2(-0.09, Rl), vec2(0.71, Rl), 0.02);
+  float body = mmBox(p - vec2(-0.05, Rl), vec2(0.67, Rl), 0.02);
   float end = ahEll(p - vec2(0.62, R), vec2(R*0.42, R));
-  /* the fringe at the far end, its threads ragged */
-  float fr = mmBox(p - vec2(-0.85, R), vec2(0.06 + 0.010*sin(p.y*140.0 + seed), R*0.92), 0.01);
-  part = end < 0.0 ? 1.0 : (fr < 0.0 && body > 0.0 ? 2.0 : 0.0);
-  return min(min(body, end), fr);
+  float endF = ahEll(p - vec2(-0.72, R), vec2(R*0.42, R));
+  float roll = min(min(body, end), endF);
+  vec4 tin = vec4(1e3, 0.0, 0.0, 1.0);
+  float tas = 1e3;
+  if (p.x > 0.56 || p.x < -0.66) tas = ahTas130(p, R, seed, step(p.x, 0.0), tin);
+  part = end < 0.0 ? 1.0 : 0.0;
+  gRugRoll130 = roll; gRugPart130 = part; gRugTas130 = tin;
+  gRug130 = clamp(1.0 - tas/0.004, 0.0, 1.0);
+  return min(roll, tas);
 }
 vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, out float moon){
   float mir = ahMir(seed);
@@ -30150,8 +30213,10 @@ vec3 ahRugPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
   float mir = ahMir(seed);
   vec2 p = vec2(m.x*mir, m.y);
   float kk = kx*mir;
-  float part;
-  float d = ahRugSD(m, seed, part);
+  /* (repair 130 B: the roll's outline and its part as shapeField found
+     them -- ahRugSD -- and the tassels' outline apart from it, below) */
+  float part = gRugPart130;
+  float d = gRugRoll130;
   float R = 0.16;
   ink = mmInkP(d, px, 1.3);
   /* the back of the rug on the outermost turn, round in section; up the
@@ -30194,9 +30259,13 @@ vec3 ahRugPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
   /* the knots of the weave: a fine grid, dissolved where too small */
   float kn = (0.5 + 0.5*sin(ax*520.0))*(0.5 + 0.5*sin(y*520.0));
   c *= 1.0 - 0.14*kn*mmLod(0.012, max(apx, vpx));
-  c *= 0.88 + 0.16*mmNoise(p*vec2(30.0, 60.0) + seed);
+  /* (repair 130 B, the link budget: the pile's mottle, a noise tap laid
+     over the weave, is its mean -- the knots above are its texture) */
+  c *= 0.96;
   /* worn: the pile thin along the crown where feet went over it */
-  c = mix(c, vec3(0.42, 0.34, 0.26), 0.25*smoothstep(0.55, 0.85, v)*smoothstep(0.45, 0.80, mmNoise(p*vec2(9.0, 4.0) + seed)));
+  /* (repair 130 B: in drawn patches along the roll, not a second noise
+     tap) */
+  c = mix(c, vec3(0.42, 0.34, 0.26), 0.25*smoothstep(0.55, 0.85, v)*smoothstep(0.45, 0.80, 0.5 + 0.35*sin(ax*11.0 + seed) + 0.15*sin(ax*29.0 + y*40.0)));
   /* (repair 130 A: the roll in the room's light, which falls from above --
      a lit band along its crown, and its underside turned from the light,
      going down into its own shade toward the boards; the front as it was) */
@@ -30242,14 +30311,30 @@ vec3 ahRugPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     c *= 0.86 + 0.28*smoothstep(-0.9, 0.9, e.y);
   }
   /* the fringe: undyed wool threads, each drawn */
-  if (part > 1.5) {
-    float th = abs(fract(p.y*80.0) - 0.5)/80.0;
-    c = vec3(0.72, 0.66, 0.52)*(0.60 + 0.35*smoothstep(0.0, 0.004, th))*(0.6 + 0.5*rnd);
-    ink = max(ink, mmInkP(th - 0.0045, px, 0.6)*0.40*mmLod(1.0/80.0, px));
+  /* (repair 130 B: in tassels -- ahTas130. Over the roll where one crosses
+     it, and wherever the roll is not. Each darker in the roll's lee at its
+     knot, the wrapped knot a step darker still, paler along its fall, and
+     LIT AT ITS TIP; its strands drawn where a strand is wide enough to be
+     one and its mean where not, and only a light pen round it) */
+  vec4 tq = gRugTas130;
+  float wT = max(clamp(0.5 - tq.x/px, 0.0, 1.0), 1.0 - clamp(0.5 - d/px, 0.0, 1.0));
+  if (wT > 0.0) {
+    float t = tq.y, Lj = tq.w;
+    float u = fract((tq.z*0.5 + 0.5)*3.0);
+    float sw = (0.0055 + 0.0100*t)*0.667;                    // a strand's width
+    float str = mix(0.80, 0.55 + 0.50*sqrt(1.0 - abs(u - 0.5)*2.0), mmLod(sw*2.0, px));
+    float tip = smoothstep(Lj - 0.32, Lj - 0.04, t);
+    float knot = exp(-(t - 0.12)*(t - 0.12)/0.003);
+    vec3 tc = vec3(0.82, 0.69, 0.47)*(0.72 + 0.45*t)*str*(1.0 + 0.90*tip)*(1.0 - 0.25*knot);
+    c = mix(c, tc, wT);
+    ink = mix(ink, mmInkP(tq.x, px, 0.6)*0.35, wT);
+    /* the lamp's light off the boards on the wool, as on a trunk's foot
+       (repair 81): most where it lies on them, at its tip most of all */
+    gRugE130 = tc*E*vec3(1.00, 0.84, 0.62)*(0.45 + 2.60*(1.0 - smoothstep(0.0, 0.12, p.y)))*(0.70 + 0.30*tip)*wT;
   }
   vec3 col = c*E*1.30;
-  col *= 1.0 - 0.35*smoothstep(0.05, 0.0, p.y);
-  moon = 0.30*smoothstep(0.2, 0.9, v);
+  col *= 1.0 - 0.35*smoothstep(0.05, 0.0, p.y)*(1.0 - wT);
+  moon = mix(0.30*smoothstep(0.2, 0.9, v), 0.0, wT);   // (undyed wool in the lamp's light, not grey in the moon's)
   return col;
 }
 float trSD0(vec2 m, vec2 msz, float seed, out float part);
@@ -41673,6 +41758,13 @@ void main(){
   N = normalize(mix(N, vec3(0.0, mix(0.12, 0.50, upN), 0.92), gPkLeaf*smoothstep(1.5, 3.5, gPkLx)));
 #endif
 #endif
+#if MM_WINGS == 2 && MM_SH36
+  /* (repair 130 B: a tassel is a few pixels wide, so the coverage normal
+     took the whole of it for "edge" and turned it from the light -- a dark
+     hair on the lit boards. It faces up as the boards it falls to do, so it
+     takes the light they take) */
+  N = normalize(mix(N, vec3(0.0, 0.91, 0.41), gRug130));
+#endif
 
   float facing = max(dot(-g, uKeyDir), 0.0);
   float band = 1.0 - smoothstep(0.6, 3.4, fpx);             // pixels, not uv
@@ -42637,7 +42729,7 @@ void main(){
     wgOn = 1.0;
     if (vShape < 36.5) albedo = trPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
     else               albedo = dsPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
-    wgE = gTrBounce;   // (repair 81: a trunk's lower front, lit off the boards)
+    wgE = gTrBounce + gRugE130;   // (repair 81: a trunk's lower front, lit off the boards; repair 130 B: a rug's tassels)
   }
 #endif
 #endif
@@ -43259,6 +43351,9 @@ void main(){
 #if MM_SH86
   pfOn *= 1.0 - gBl119L;   // (repair 119: a loose stalk on the flags is not the bale's body)
 #endif
+#if MM_WINGS == 2 && MM_SH36
+  pfOn *= 1.0 - gRug130;   // (repair 130 B: nor a tassel lying on the boards the roll's foot)
+#endif
   float pfFoot = 1.0 - smoothstep(0.0, max(0.045, 2.2*pfPx), sp.y);
   albedo *= 1.0 - 0.62*pfFoot*pfOn;
   /* 2. the lit top: where the outline's inward gradient points DOWN, within
@@ -43732,8 +43827,14 @@ void main(){
      leaf and stepped round every lobe: "rubbery", "stair-stepped") */
   sil = mix(sil, 0.85*gPkPn*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);   // (119f A: x gPkPn)
 #endif
+#if MM_WINGS == 2 && MM_SH36
+  sil *= 1.0 - 0.75*gRug130;   // (repair 130 B: the rug's tassels, threads and not an inked cut-out)
+#endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
+#if MM_WINGS == 2 && MM_SH36
+  rim *= 1.0 - 0.70*gRug130;   // (repair 130 B: see sil)
+#endif
 #if MM_SH40 == 0 && MM_SH27 == 0   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
 #if MM_SH38
@@ -44296,6 +44397,9 @@ void main(){
     float pen = clamp(nib + 0.5 - fpx, 0.0, 1.0);
 #if MM_SH30
     pen *= 1.0 - tl112;   // (repair 112: see sil)
+#endif
+#if MM_WINGS == 2 && MM_SH36
+    pen *= 1.0 - 0.75*gRug130;   // (repair 130 B: see sil)
 #endif
     col *= 1.0 - pen*0.50;
   }
