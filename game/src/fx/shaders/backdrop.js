@@ -30038,10 +30038,16 @@ float ahHatSD(vec2 m, float seed, out float part){
   part = hat < 0.0 ? 3.0 : (b2 < 0.0 ? 2.0 : (b1 < 0.0 ? 1.0 : 0.0));
   return min(min(b0, b1), min(b2, hat));
 }
+/* (round 61 repair 130 A, both of survey 36's weakest-judges: "stripes
+   printed with no roll curvature", "a stamped spiral" -- a rolled rug SAGS
+   where it rests: its crown a little low through the middle of its run, its
+   foot flat on the boards, full round at its two ends) */
+float ahSag130(float x){ float u = clamp((x + 0.09)/0.71, -1.0, 1.0); u = 1.0 - u*u; return 0.016*u*u; }
 float ahRugSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ahMir(seed), m.y);
   float R = 0.16;
-  float body = mmBox(p - vec2(-0.09, R), vec2(0.71, R), 0.02);
+  float Rl = R - 0.5*ahSag130(p.x);
+  float body = mmBox(p - vec2(-0.09, Rl), vec2(0.71, Rl), 0.02);
   float end = ahEll(p - vec2(0.62, R), vec2(R*0.42, R));
   /* the fringe at the far end, its threads ragged */
   float fr = mmBox(p - vec2(-0.85, R), vec2(0.06 + 0.010*sin(p.y*140.0 + seed), R*0.92), 0.01);
@@ -30150,22 +30156,34 @@ vec3 ahRugPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
   ink = mmInkP(d, px, 1.3);
   /* the back of the rug on the outermost turn, round in section; up the
      roll its pixel grows toward the crown and the foot */
-  float v = clamp((p.y - R)/R, -1.0, 1.0);
+  /* (repair 130 A: round on its own sagging section -- ahSag130) */
+  float Rl = R - 0.5*ahSag130(p.x);
+  float v = clamp((p.y - Rl)/Rl, -1.0, 1.0);
   float rnd = ahRound(v);
   float vpx = px/max(rnd, 0.10);
-  float y = asin(v)*R;
+  float y = asin(v)*Rl;
+  /* (repair 130 A: and its pattern goes ROUND it. Every ring of the rug
+     round the roll -- a stripe, a guard line, a cord, a row of lozenges --
+     is seen as the near half of an ellipse, as the end is: bowed away from
+     the end you see by as much as that end is wide. ax is the place
+     along the roll, so each of them is drawn on its ring; apx the
+     pixel across a ring where it bends toward the crown and the foot) */
+  float ax = p.x + 0.42*Rl*rnd;
+  float apx = px*sqrt(1.0 + 0.1764*v*v/max(rnd*rnd, 0.0225));
   vec3 madder = vec3(0.46, 0.12, 0.10), navy = vec3(0.11, 0.13, 0.28), gold = vec3(0.70, 0.54, 0.26);
   /* the border: where the rug's edge winds round, a navy band between two
      ruled gold guard lines, inked either side */
-  float bandX = abs(fract((p.x + 0.80)/0.47) - 0.5)*0.47;
-  float onBd = clamp(0.5 + (0.065 - bandX)/px, 0.0, 1.0);
-  float guard = clamp(0.5 + (0.007 - abs(bandX - 0.082))/px, 0.0, 1.0);
+  /* (repair 130 A: laid so a border is the roll's outer turn at each end,
+     where the rug's edge is, and not a lozenge cut in half by the end) */
+  float bandX = abs(fract((ax + 0.085)/0.47) - 0.5)*0.47;
+  float onBd = clamp(0.5 + (0.065 - bandX)/apx, 0.0, 1.0);
+  float guard = clamp(0.5 + (0.007 - abs(bandX - 0.082))/apx, 0.0, 1.0);
   vec3 c = mix(madder, navy, onBd);
   c = mix(c, gold, guard*0.9);
-  ink = max(ink, (mmInkP(bandX - 0.065, px, 0.9) + mmInkP(abs(bandX - 0.082) - 0.007, px, 0.7))*0.55*step(part, 0.5));
+  ink = max(ink, (mmInkP(bandX - 0.065, apx, 0.9) + mmInkP(abs(bandX - 0.082) - 0.007, apx, 0.7))*0.55*step(part, 0.5));
   /* in the field, a row of inked lozenges with a gold heart each; in the
      border a running zigzag */
-  vec2 lz = vec2((fract((p.x + 0.80)/0.47 + 0.5) - 0.5)*0.47, y);   // (centred between the borders)
+  vec2 lz = vec2((fract((ax + 0.085)/0.47 + 0.5) - 0.5)*0.47, y);   // (centred between the borders)
   float lzD = (abs(lz.x)/0.10 + abs(lz.y)/0.11 - 1.0)*0.07;
   float inF = step(0.090, bandX);
   c = mix(c, mix(madder, navy, 0.55), w2In(lzD, px)*inF*0.80);
@@ -30174,25 +30192,54 @@ vec3 ahRugPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
   float zz = abs(fract(y/0.05 + bandX*6.0) - 0.5) - 0.25;
   ink = max(ink, mmInkP(zz*0.02, vpx, 0.7)*onBd*0.40*mmLod(0.05, vpx));
   /* the knots of the weave: a fine grid, dissolved where too small */
-  float kn = (0.5 + 0.5*sin(p.x*520.0))*(0.5 + 0.5*sin(y*520.0));
-  c *= 1.0 - 0.14*kn*mmLod(0.012, max(px, vpx));
+  float kn = (0.5 + 0.5*sin(ax*520.0))*(0.5 + 0.5*sin(y*520.0));
+  c *= 1.0 - 0.14*kn*mmLod(0.012, max(apx, vpx));
   c *= 0.88 + 0.16*mmNoise(p*vec2(30.0, 60.0) + seed);
   /* worn: the pile thin along the crown where feet went over it */
   c = mix(c, vec3(0.42, 0.34, 0.26), 0.25*smoothstep(0.55, 0.85, v)*smoothstep(0.45, 0.80, mmNoise(p*vec2(9.0, 4.0) + seed)));
-  c *= (0.32 + 0.86*rnd)*(0.75 + 0.35*smoothstep(-0.6, 0.9, v));
+  /* (repair 130 A: the roll in the room's light, which falls from above --
+     a lit band along its crown, and its underside turned from the light,
+     going down into its own shade toward the boards; the front as it was) */
+  float lb = 1.0 + 0.55*exp(-(v - 0.58)*(v - 0.58)/0.045);
+  float sh = (0.32 + 0.86*rnd)*(0.75 + 0.35*smoothstep(-0.6, 0.9, v))*mix(0.58, 1.0, smoothstep(-0.95, -0.20, v));
+  c *= sh*lb;
   /* the two cords round it, twisted, inked */
-  float cd = min(abs(p.x - 0.30), abs(p.x + 0.42));
-  float onCd = clamp(0.5 + (0.010 - cd)/px, 0.0, 1.0);
-  c = mix(c, vec3(0.66, 0.58, 0.42)*(0.55 + 0.6*rnd)*(0.8 + 0.3*step(0.5, fract(y*60.0 + p.x*20.0))), onCd);
-  ink = max(ink, mmInkP(cd - 0.010, px, 1.0)*0.75*step(part, 0.5));
+  /* (repair 130 A: round it, on their rings over the two inner borders,
+     and lit on the crown too) */
+  float cd = min(abs(ax - 0.15), abs(ax + 0.32));
+  float onCd = clamp(0.5 + (0.010 - cd)/apx, 0.0, 1.0);
+  c = mix(c, vec3(0.66, 0.58, 0.42)*(0.55 + 0.6*rnd)*lb*(0.8 + 0.3*step(0.5, fract(y*60.0 + ax*20.0))), onCd);
+  ink = max(ink, mmInkP(cd - 0.010, apx, 1.0)*0.75*step(part, 0.5));
   /* its end: the spiral of its turns, the pile and the backing, inked */
+  /* (repair 130 A: a REAL rolled end, not a spiral stamped on a disc -- the
+     rug's own layers wound round, four and a half turns of it: each turn
+     the coarse jute of its backing on the inside and its madder pile on the
+     outside, the pile's edge lit where the turn faces up, a dark gap
+     between one turn and the next, and in the middle the innermost turn's
+     dark hole. Across a turn, s: from the middle of the pile out to its
+     lit edge, the gap, the backing, then the pile's inner half) */
   if (part > 0.5 && part < 1.5) {
     vec2 e = (p - vec2(0.62, R))/vec2(R*0.42, R);
     float rr = length(e), an = atan(e.y, e.x);
-    float sp = fract(rr*6.0 - an/6.2832);
-    c = mix(vec3(0.52, 0.15, 0.11), vec3(0.18, 0.08, 0.06), smoothstep(0.55, 0.85, sp));
-    c *= 0.70 + 0.50*smoothstep(1.0, 0.2, rr)*(0.8 + 0.3*kk);
-    ink = max(ink, mmInkP((sp - 0.88)*R*0.42/6.0, px, 0.9)*0.70*step(rr, 0.97));
+    vec2 dir = e/max(rr, 1e-4);
+    float rpx = px/max(length(dir*vec2(R*0.42, R)), 1e-4);   // a pixel, in rr
+    float spx = 4.5*rpx;                                       // ...and in turns
+    float s = fract(rr*4.5 - an/6.2832 - 0.70);
+    float gap = clamp((s - 0.30)/spx + 0.5, 0.0, 1.0) - clamp((s - 0.46)/spx + 0.5, 0.0, 1.0);
+    float bk = clamp((s - 0.46)/spx + 0.5, 0.0, 1.0) - clamp((s - 0.72)/spx + 0.5, 0.0, 1.0);
+    float up = smoothstep(-0.35, 0.85, dir.y);
+    float so = s < 0.5 ? s + 1.0 : s;                          // across the pile, inner -> outer
+    vec3 pileC = vec3(0.52, 0.15, 0.11)*(0.72 + 0.30*smoothstep(0.72, 1.30, so));
+    /* its edge lit on the turn's upper side, the light falling on it */
+    float lit = smoothstep(0.08, 0.26, s)*clamp((0.30 - s)/spx + 0.5, 0.0, 1.0)*(1.0 - step(0.5, s));
+    pileC *= 1.0 + 1.60*lit*up;
+    /* the backing a coarse jute, its weft in ticks across the turn */
+    float tk = abs(fract(an/6.2832*24.0 + rr*1.5) - 0.5);
+    vec3 bkC = vec3(0.50, 0.38, 0.21)*(1.0 - 0.32*(1.0 - smoothstep(0.10, 0.24, tk))*mmLod(6.2832*max(rr, 0.2)*0.123/24.0, px));
+    c = pileC*(1.0 - gap - bk) + bkC*bk + vec3(0.10, 0.045, 0.035)*gap;
+    float hole = clamp((0.12 - rr)/rpx + 0.5, 0.0, 1.0);
+    c = mix(c, vec3(0.055, 0.028, 0.022), hole);
+    c *= 0.86 + 0.28*smoothstep(-0.9, 0.9, e.y);
   }
   /* the fringe: undyed wool threads, each drawn */
   if (part > 1.5) {
