@@ -17276,6 +17276,9 @@ void main(){
 #if MM_FLAGK == 4 || MM_RUGK == 6
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
 #endif
+#if MM_FLAGK == 4
+  float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
+#endif
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
 #endif
@@ -17398,7 +17401,11 @@ void main(){
       vec2 ti = floor(tc);
       float tuft = (1.0 - smoothstep(0.16, 0.44, length(fract(tc) - 0.5 - (mmHash22(ti) - 0.5)*0.40)))
                  * step(0.35, mmHash21(ti + 3.1)) * smoothstep(0.12, 0.03, mp);
+#if MM_PAT == 14
+      const float blade = 0.0;   // (repair 132 B: the patch's earth drawn, not a noise -- see there)
+#else
       float blade = (mmNoise(vec2(w.x*34.0, w.y*6.0) + uSeed) - 0.5) * smoothstep(0.05, 0.012, mp);
+#endif
       pat = 0.50 + (tuft*0.24 + blade*0.24)*(1.0 - earth) - earth*0.14;
       cellv = 0.30 + 0.50*pch;
       turf = 1.0 - earth*0.65;
@@ -18175,10 +18182,125 @@ void main(){
         vineR = clamp(max(ten*0.5, leaf), 0.0, 1.0) * mix(0.30, 1.0, res) * 0.62;
         earth = 0.22 + 0.50*furrow*(0.6 + 0.4*pch);
 #if MM_PAT == 14
+        /* ROUND 61 REPAIR 132 B (survey 37's judge A on the grounds: "a soft
+           brown smear"; repair 119d's judge 2: "near floors empty and blotchy
+           in all rooms, softest in the patch's mud"). The near mud TILLED:
+           its blotch -- the turf's blade noise and a noise tap a pixel -- gone,
+           and in its place what a dug bed is made of, every line sized in
+           pixels along its own normal:
+           - soft RIDGES running across the patch, four to a row of vines,
+             wandering with the rows: each a lit crest and a darker trough,
+             broken -- each in lengths of its own, not ruled -- its face
+             toward the eye a little lighter than the one away;
+           - CLODS, two sizes, 3-6 cm and 6-13 cm, lumpy, lying thicker on
+             the ridges than in the troughs, lit on their tops, the lower
+             edge of each a pen line;
+           - a few STONES half in the earth, grey, a lit top edge, the soil's
+             line across their foot;
+           - pale ROOT threads turned up, and a WEED sprouting here and
+             there, four leaves from its heart, dark green, lit at the tips.
+           Off the leaves (r119Lf); far off, where a clod is under two
+           pixels, the turf's tufts as they were. The patch's program only. */
+        float tilth = 0.0, tilN = 1.0 - smoothstep(0.035, 0.070, mpp.y);
+        {
+          vec2 mq = max(mpp, vec2(1e-5));
+          float rP = rowP*0.25;
+          float ry = (w.y + 0.30*sin(w.x*1.1 + uSeed) + 0.035*sin(w.x*4.3 + 1.9))/rP;
+          float ri = floor(ry), rf = ry - ri;
+          float rH = mmHash11(ri*3.7 + 1.3);
+          float pyR = max(mq.y/rP, 1e-5);
+          float brk = smoothstep(-0.25, 0.25, sin(w.x*2.1 + ri*1.7 + rH*6.3) + 0.6*sin(w.x*5.3 + ri*4.1));
+          float brk2 = smoothstep(-0.35, 0.15, sin(w.x*1.7 + ri*2.9 + rH*3.1) + 0.6*sin(w.x*4.7 + ri*1.3));
+          float crW = 0.055 + 0.045*(0.5 + 0.5*sin(w.x*3.1 + ri*2.3));
+          float crest = (1.0 - smoothstep(-0.6, 0.6, (abs(rf - 0.38) - crW)/pyR - 0.5))*brk;
+          float trW = 0.08 + 0.06*(0.5 + 0.5*sin(w.x*2.7 + ri*5.1));
+          float trough = (1.0 - smoothstep(-0.6, 0.6, (abs(rf - 0.86) - trW)/pyR - 0.5))*(0.35 + 0.65*brk2);
+          float face = rf < 0.38 ? 0.07 : -0.05*smoothstep(0.38, 0.86, rf);
+          tilth = (0.62*crest - 0.46*trough + face)*tilN;
+          float onRidge = 1.0 - smoothstep(0.15, 0.35, abs(rf - 0.40));
+          float resC = 1.0 - smoothstep(0.006, 0.012, mq.x);
+          float kS = 1.0 + 0.35*clamp(mq.y/mq.x, 1.0, 6.0);
+          vec2 mqS = vec2(mq.x, mq.y/kS);
+          if (resC > 0.0) {
+            /* the clods: two sizes, each lumpy, lit on its top */
+            float cov = 0.0, cv0 = 0.0;
+            for (int l = 0; l < 2; l++){
+              float cs = l == 0 ? 0.11 : 0.24;
+              vec2 cq = w/cs + float(l)*0.37;
+              vec2 ci = floor(cq);
+              vec2 ch = mmHash22(ci + float(l)*7.3 + 2.1);
+              float cr = cs*(0.13 + 0.14*ch.x);
+              vec2 cv = (fract(cq) - 0.30 - 0.40*ch)*cs/vec2(1.0, kS);
+              float hasC = step(mix(0.72, 0.42, onRidge) + 0.12*float(l), fract(ch.y*7.1 + ch.x*3.0));
+              float cd = length(cv) - cr*(1.0 + 0.16*sin(cv.x/cr*4.0 + ch.x*9.0)*sin(cv.y/cr*3.0 + ch.y*7.0));
+              float cM = length(mqS*normalize(cv + 1e-6));
+              float on = (1.0 - smoothstep(-0.6, 0.6, cd/cM))*hasC;
+              float top = smoothstep(-0.5*cr, 0.7*cr, cv.y + 0.35*cv.x);
+              float pen = (1.0 - smoothstep(0.0, 1.6, -cd/cM))*step(cv.y, 0.10*cr);
+              float v = 0.22 + 0.95*top - 0.30*pen;
+              if (on > cov) { cov = on; cv0 = v; }
+            }
+            /* a stone half in the earth, one in five of a 0.55 m lattice */
+            vec2 sq = w/0.55;
+            vec2 si = floor(sq);
+            vec2 sh = mmHash22(si + 13.7);
+            vec2 sv = (fract(sq) - 0.30 - 0.40*sh)*0.55/vec2(1.0, 0.55 + 0.45*kS);
+            float sr = 0.035 + 0.035*sh.x;
+            vec2 se = sv/vec2(1.0, 0.70);
+            float sDd = length(se) - sr*(1.0 + 0.10*sin(se.x/sr*3.0 + sh.y*6.0));
+            float sM = length(vec2(mq.x, mq.y/(0.55 + 0.45*kS))*normalize(sv + 1e-6));
+            float sOn = (1.0 - smoothstep(-0.6, 0.6, sDd/sM))*step(0.80, fract(sh.y*5.3));
+            float sLit = (1.0 - smoothstep(1.2, 2.8, -sDd/sM))*smoothstep(-0.2*sr, 0.3*sr, sv.y);
+            float sGr = (se.y + 0.30*sr + 0.012*sin(se.x*90.0))/sM;   // the ground line across its foot, in pixels
+            sOn *= smoothstep(-0.6, 0.6, sGr);
+            float sSoil = 1.0 - smoothstep(0.0, 1.6, sGr);
+            float sV = 0.36 + 0.20*smoothstep(-sr, sr, sv.y) + 1.05*sLit - 0.30*sSoil;
+            /* a root thread turned up, one in four of a 0.45 m lattice:
+               pale, wandering, 6-14 cm */
+            vec2 rq = w/0.45;
+            vec2 rc = floor(rq);
+            vec2 rh = mmHash22(rc + 41.3);
+            vec2 rv = (fract(rq) - 0.30 - 0.40*rh)*0.45;
+            float ra = rh.x*6.2832;
+            vec2 rd = vec2(cos(ra), sin(ra));
+            float ru = dot(rv, rd), rw = dot(rv, vec2(-rd.y, rd.x)) - 0.010*sin(ru*55.0 + rh.y*6.3);
+            float rL = 0.030 + 0.040*rh.y;
+            float rM = length(mq*vec2(-rd.y, rd.x));
+            float root = (1.0 - smoothstep(-0.6, 0.6, (abs(rw) - 0.0016*(1.0 - 0.5*abs(ru)/rL))/rM - 0.4))
+                       * step(abs(ru), rL)*step(0.75, fract(rh.y*9.1 + rh.x));
+            /* a weed sprouting, one in three of a 0.8 m lattice: four leaves
+               from its heart, 4.5-8 cm, dark green, their tips lit */
+            vec2 wq = w/0.80;
+            vec2 wc = floor(wq);
+            vec2 wh = mmHash22(wc + 57.1);
+            vec2 wv = (fract(wq) - 0.30 - 0.40*wh)*0.80/vec2(1.0, kS);
+            float weed = 0.0, wt = 0.0;
+            if (fract(wh.y*6.7 + wh.x) > 0.70) {
+              for (int k = 0; k < 4; k++){
+                float a = wh.x*6.2832 + float(k)*1.5708 + 0.30*sin(float(k)*2.1 + wh.y*5.0);
+                vec2 ld = vec2(cos(a), sin(a));
+                float L = 0.045 + 0.035*fract(wh.y*(3.0 + float(k)));
+                float u = dot(wv, ld), v = dot(wv, vec2(-ld.y, ld.x));
+                float hw = 0.42*L*sin(3.1416*clamp(u/L, 0.0, 1.0));
+                float lM = length(mqS*vec2(-ld.y, ld.x));
+                float on = (1.0 - smoothstep(-0.6, 0.6, (abs(v) - hw)/lM))*step(0.0, u)*step(u, L);
+                if (on > weed) { weed = on; wt = u/L; }
+              }
+            }
+            float tv = mix(0.0, cv0 - (0.44 + tilth), cov);
+            tv = mix(tv, sV - (0.44 + tilth), sOn);
+            tv = mix(tv, 0.80 - (0.44 + tilth), root);
+            tv = mix(tv, 0.10 + 1.40*smoothstep(0.55, 1.0, wt) - (0.44 + tilth), weed);
+            tilth += tv*resC*(1.0 - leaf);
+            r132Ob = max(sOn, root)*resC*(1.0 - leaf);
+            r132ObC = sOn > root ? vec3(1.06, 1.00, 0.88) : vec3(1.25, 1.10, 0.86);
+            r132Tf = weed*resC*(1.0 - leaf);
+          }
+        }
         /* (119d B: on the leaf its own drawing, not the turf's tufts and the
            noise tap through it -- r119Sh, below) */
-        pat = mix(0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
-                  + (mmNoise(w*9.0) - 0.5)*0.08*res, 0.50, leaf) - shadowL*0.24;
+        pat = mix(0.44 + 0.025*tilN + tuft*0.26*(1.0 - earth)*(1.0 - tilN) - furrow*0.14 - stem*0.06*res + tilth,
+                  0.50, leaf) - shadowL*0.24;
 #else
         pat = 0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
             + (mmNoise(w*9.0) - 0.5)*0.08*res
@@ -18755,7 +18877,7 @@ void main(){
        can drive the distance negative, which floods the joint over the whole
        stone -- the first attempt did exactly that, and the flagstone floors
        came back as blank bands with no joints in them at all. */
-#if MM_FLAGK == 2 || MM_FLAGK == 3
+#if MM_FLAGK == 2 || MM_FLAGK == 3 || MM_FLAGK == 4
     /* ROUND 61 REPAIR 129 (survey 36, both weakest-judges: the crypt's near
        floor "one plain sepia plane with only hairline joints", "an empty
        sepia plane"). A crypt's flags are not one size: they are laid in
@@ -18763,7 +18885,10 @@ void main(){
        its own hash puts the joint, so a course is 0.50 to 0.90 m deep -- and
        each course of stones of its own length, 0.70 to 1.20 m, one stone in
        three cut in two across it. The courses wander by arithmetic, where
-       they wandered by two noise taps. The crypt's floor programs only. */
+       they wandered by two noise taps. The crypt's floor programs only.
+       (ROUND 61 REPAIR 132: and the Pumpkin Grounds' court -- survey 37's
+       judge A: "slabs of varied size" where it was one 0.95 x 0.70 m flag
+       laid as a grid; no ledger slabs in a court) */
     vec2 ww = w + vec2(sin(w.y*0.71 + uSeed*1.3) + 0.55*sin(w.y*1.93 + 2.1),
                        sin(w.x*0.67 + 0.4) + 0.55*sin(w.x*1.71 + uSeed*0.7))*0.055;
     float pr129 = floor(ww.y/1.40);
@@ -18781,9 +18906,13 @@ void main(){
     /* (and in seven pairs of courses in ten, a LEDGER SLAB: the whole stone
        of one of its two courses lying across a line drawn within 1.8 m of
        the walk -- ld129, drawn with the flags below) */
+#if MM_FLAGK == 4
+    const float ld129 = 0.0;
+#else
     float hp129 = mmHash11(pr129*5.71 + uSeed*0.53 + 1.9);
     float ld129 = step(0.3, hp129)*(1.0 - abs(up129 - step(0.65, hp129)))
                 * (1.0 - step(0.5, abs(ix129 - floor(((fract(hp129*41.3) - 0.5)*3.6 + ox)/cell.x))));
+#endif
     float cut129 = (0.34 + 0.32*fract(hs129*13.7))*step(0.66, hs129)*(1.0 - ld129);   // where a cut stone is cut across; 0 whole
     float rt129 = step(cut129, gx129)*step(0.001, cut129);              // 1 the far part of a cut stone
     float x0129 = rt129*cut129;
@@ -18936,6 +19065,211 @@ void main(){
       cellv = 0.35 + 0.40*slab;
       gGrvLift = 0.70 + 0.10*wear + nz - pat;   // (repair 79: the plain stone for the graves, as it was)
       gGrvCv = 0.55;
+#elif MM_FLAGK == 4
+      /* ROUND 61 REPAIR 132 A (survey 37, judge A put the court LAST of
+         seventeen: its near floor "a sheet of brown suede laid in rectangles,
+         with some black lines ruled across it ... the joints are flat black
+         strokes of even width. No slab has a chipped arris, a bevel or a lit
+         edge"; both of repair 119d's judges: "bare and empty", "empty and
+         blotchy"). Each flag a dressed stone, in its own metres (lp, from its
+         near-left corner), every line sized in pixels along its own normal:
+         - its arrises wander on their own, so the joint is 2.4 to 4.8 cm and
+           uneven; a chip bitten out of the near or far arris in one stone of
+           two; in one of five a corner broken off and settled, the break a
+           dark line;
+         - a CHAMFER 2.2 to 3.2 cm on every arris, a hard edge to the face:
+           the far one taking the moon (r132Bl: a cold line, below) and the
+           lanterns, the near one in shade, the right side lit toward the moon;
+         - the joint RECESSED: near-black, packed in places with dark moss,
+           its beads lit on their tops, a grain of grit catching the light;
+           and in one stone of three a tuft of grass breaking out of the
+           joint at its near arris, four blades fanned up, lit at the tips;
+         - the face: its own value in a narrow range about the floor's mean
+           (as it was), pitted, a lichen rosette on one stone of two (pale,
+           its heart gone dark), the claw-tool's strokes on one of three;
+           down the walk worn and dished, paler inside its arrises;
+         - lying on it, one in four of a half-metre lattice: a curled dry
+           leaf, a stalk of straw, or two or three pumpkin seeds -- each lit
+           on its top.
+         No noise: the flag's cloud (a tap a pixel) is gone for these.
+         The Pumpkin Grounds' floor programs only (MM_FLAGK 4). */
+      vec2 lp = g*cell;
+      float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+      vec2 mq = max(mpp, vec2(1e-5));
+      float resF = 1.0 - smoothstep(0.014, 0.028, mp);   // the face's own marks, the near court
+      float resO = 1.0 - smoothstep(0.022, 0.040, mp);   // what lies on it
+      float hx = 0.012 + 0.012*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
+      float hy = 0.012 + 0.012*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
+      float ex = dx - hx, ey = dy - hy;
+      vec2 cc = vec2(cell.x*(0.15 + 0.70*h3), cell.y*step(0.5, h2));
+      float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.030 - 0.045*fract(h1*7.3), step(0.50, fract(h3*5.1)));
+      float sd = min(min(ex, ey), chip);
+      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(hx/mq.x, 0.6), dy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
+      vec2 cl = mix(lp, cell - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
+      float kL = length(vec2(1.0, 1.25)*mq);
+      float kP = (cl.x + 1.25*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
+      float hasK = step(0.80, fract(h2*5.3 + h1));
+      float sunk = (1.0 - smoothstep(-0.6, 0.6, kP))*hasK;
+      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0064/kL, 0.6)))*hasK;
+      /* the chamfer: which edge this pixel is nearest, a pixel along its normal */
+      float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
+      float nM = mix(mix(mq.x, mq.y, onY), mp, onC);
+      float bW = 0.022 + 0.010*h3;
+      float bnd = (1.0 - smoothstep(-0.6, 0.6, (sd - bW)/nM))*(1.0 - jl);
+      float cUp = step(cc.y, lp.y);
+      float farE = onY*step(0.5, g.y) + onC*(1.0 - cUp);
+      float nearE = onY*step(g.y, 0.5) + onC*cUp;
+      float sdR = (1.0 - onY - onC)*step(0.5, g.x);
+      /* the joint: moss packed along it in places, in beads lit on top */
+      float onH = step(dy, dx);
+      float aJ = mix(ww.y, ww.x, onH);
+      float kJ = mix(ww.x - lp.x + step(0.5, g.x)*cell.x, ww.y - lp.y + step(0.5, g.y)*cell.y, onH);
+      float moss = smoothstep(0.10, 0.45, sin(aJ*5.3 + kJ*7.1)*0.6 + sin(aJ*13.1 + kJ*3.3)*0.4);
+      float bead = smoothstep(-0.2, 0.8, sin(aJ*190.0 + 4.0*sin(aJ*31.0 + kJ*2.0) + kJ*5.0));
+      vec2 gq = w/0.026;
+      float gh = mmHash21(floor(gq) + 2.7);
+      float grain = (1.0 - smoothstep(0.24, 0.24 + mp/0.026, length(fract(gq) - 0.3 - 0.4*vec2(gh, fract(gh*9.1)))))
+                  * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp))*(1.0 - moss);
+      float wear = smoothstep(2.6, 0.4, abs(w.x));
+      pat = (0.52 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.03, 0.18, sd)*(0.12 + 0.06*h3)
+          + (0.36*farE - 0.30*nearE + 0.14*sdR)*bnd - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
+          - jl*(0.92 - 0.35*grain - moss*(0.74 + 0.26*bead*resF));
+      r132Ms = jl*moss;
+      r132Bl = farE*bnd;
+      float cov = 0.0;
+      if (resF > 0.0) {
+        /* the face: pits, a dark hole with its far wall lit (it faces the
+           eye), on a 4 cm lattice, one cell in four */
+        vec2 pq = lp/0.045;
+        vec2 pc = floor(pq);
+        vec2 ph = mmHash22(pc + id*7.1);
+        vec2 pv = (fract(pq) - 0.30 - 0.4*ph)*0.045;
+        float pr = 0.0045 + 0.0065*ph.x;
+        float pD = length(pv) - pr;
+        float pM = length(mq*normalize(pv + 1e-6));
+        float hasP = step(0.78, fract(ph.y*7.3))*step(0.05, sd);
+        float pit = (1.0 - smoothstep(-0.6, 0.6, pD/pM))*hasP;
+        float pLip = (1.0 - smoothstep(0.0, 1.2, abs(pD/pM - 0.4)))*step(0.0, pv.y)*hasP*(1.0 - pit);
+        /* the lichen: a rosette on one stone of two, a crust ring 4-7 cm
+           across, lobed, pale, its heart gone dark and patchy */
+        vec2 lc = lp - cell*vec2(0.22 + 0.56*h2, 0.25 + 0.50*h1);
+        float lR = 0.040 + 0.040*h3;
+        float lr = length(lc) + 0.0070*sin(lc.x*150.0 + h1*9.0)*sin(lc.y*140.0 + h2*7.0);
+        float lM = length(mq*normalize(lc + 1e-6));
+        float hasL = step(0.50, fract(h1*17.3 + h3));
+        float lic = (1.0 - smoothstep(-0.6, 0.6, (lr - lR)/lM))*hasL;
+        float licM = (1.0 - smoothstep(-0.6, 0.6, (lr - lR)/lM))*smoothstep(-0.6, 0.6, (lr - 0.78*lR)/lM)*hasL;
+        float licP = mmInkP(lr - lR - 0.9*lM, lM, 1.5)*hasL;
+        float licI = (1.0 - smoothstep(-0.6, 0.6, (lr - 0.45*lR)/lM))*hasL*step(0.0, sin(lc.x*170.0)*sin(lc.y*150.0));
+        /* the claw tool's strokes: on one stone in three, fine parallel
+           lines on a slant near the y axis, a hand's breadth of them in a
+           band, a step darker, worn fainter down the walk */
+        vec2 tdir = normalize(vec2(1.0, 0.45*(h2 - 0.5)));
+        float ta = dot(lp - cell*0.5, tdir);
+        float tb = dot(lp - cell*0.5, vec2(-tdir.y, tdir.x));
+        float tq = abs(fract(ta/0.018) - 0.5)*0.018;
+        float tM = length(mq*tdir);
+        float tool = (1.0 - smoothstep(-0.6, 0.6, tq/tM - 0.6))*step(0.66, fract(h3*7.7))
+                   * (1.0 - smoothstep(0.06, 0.09, abs(tb + 0.15*(h1 - 0.5))))*smoothstep(0.03, 0.06, sd)*(1.0 - 0.6*wear)
+                   * (1.0 - smoothstep(0.008, 0.012, mp));
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cL = length(vec2(-cn.y, cn.x)*mq);
+        float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0))/cL;
+        float cW = max(0.0025/cL, 0.5);
+        float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK)*smoothstep(0.02, 0.05, sd);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
+        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
+        r132Lc = lic*(1.0 - jl)*(1.0 - crk);
+        pat += (-0.60*crk + 0.22*cLip)*(1.0 - jl);
+        pat += (-0.62*licP - 0.75*pit + 0.34*pLip - 0.22*tool)*(1.0 - jl)*resF;
+        pat = mix(pat, 1.02 + 0.34*licM - 0.40*licI, lic*(1.0 - jl)*resF);
+        /* the tuft, in one stone of two, rooted in the joint at its near
+           arris: seven blades from a narrow root fanned up the stone, 14-28
+           cm (a blade standing up, laid on the floor behind it as the eye
+           sees it), each a tapering stroke, a dark green, its top third lit */
+        if (fract(h2*13.7) > 0.50) {
+          vec2 tr = lp - vec2(cell.x*(0.20 + 0.60*fract(h1*5.9)), 0.0);
+          float tf = 0.0, tt = 0.0;
+          for (int k = 0; k < 7; k++){
+            float fk = float(k) - 3.0;
+            float ak = fk*0.15 + 0.22*(fract(h3*(3.1 + float(k))) - 0.5);
+            vec2 bd = vec2(sin(ak), cos(ak));
+            float L = 0.14 + 0.14*fract(h1*(7.0 + float(k)*2.3));
+            vec2 bv = tr - vec2(fk*0.005, 0.0);
+            float t = clamp(dot(bv, bd), 0.0, L);
+            vec2 bn = vec2(-bd.y, bd.x);
+            float bM = length(mq*bn);
+            float bw = 0.0080*(1.0 - 0.75*t/L);
+            float on = (1.0 - smoothstep(-0.6, 0.6, (abs(dot(bv, bn) - 0.010*fk*(t/L)*(t/L)) - bw)/bM))*step(0.0, dot(bv, bd))*step(dot(bv, bd), L);
+            if (on > tf) { tf = on; tt = t/L; }
+          }
+          pat = mix(pat, 0.06 + 1.75*smoothstep(0.60, 1.0, tt), tf);
+          r132Tf = tf;
+          cov = tf;
+        }
+      }
+      if (resO > 0.0) {
+        /* what lies on the flags: a half-metre lattice over the court, one
+           cell in four holding a thing */
+        vec2 oq = w/0.50;
+        vec2 oc = floor(oq);
+        vec2 oh = mmHash22(oc + 31.7);
+        float ok = mmHash21(oc + 5.9);
+        if (ok < 0.33) {
+          vec2 ov = (fract(oq) - 0.25 - 0.5*oh)*0.50;
+          float oa = oh.x*6.2832;
+          vec2 od = vec2(cos(oa), sin(oa));
+          float ou = dot(ov, od), ow = dot(ov, vec2(-od.y, od.x));
+          float oM = length(mq*vec2(-od.y, od.x));
+          float kind = fract(ok*3.0*7.13);
+          float on = 0.0, lit = 0.0;
+          vec3 oC = vec3(1.0);
+          if (kind < 0.55) {
+            /* a dry leaf, 4.5-7 cm, curled: its one half lifted, lit along
+               the curl's edge, its midrib dark */
+            float L = 0.040 + 0.022*oh.y;
+            float hw = L*0.46*(1.0 - (ou/L)*(ou/L));
+            float side = step(0.0, ow);
+            float wE = hw*mix(1.0, 0.62, side);
+            on = (1.0 - smoothstep(-0.6, 0.6, (abs(ow) - wE)/oM))*step(abs(ou), L);
+            float rib = (1.0 - smoothstep(0.0, 1.0, abs(ow)/oM))*step(abs(ou), 0.85*L);
+            float curl = (1.0 - smoothstep(0.0, 1.6, (wE - abs(ow))/oM))*side;
+            float lPen = (1.0 - smoothstep(0.0, 1.6, (wE - abs(ow))/oM))*(1.0 - side);
+            lit = mix(0.26, 0.92, side) + 0.25*smoothstep(-L, L, ov.y) + 0.60*curl - 0.20*rib - 0.22*lPen;
+            oC = mix(vec3(1.55, 0.78, 0.38), vec3(1.30, 0.98, 0.42), fract(ok*41.0));
+          } else if (kind < 0.80) {
+            /* a stalk of straw, 9-15 cm, its upper edge lit, a node */
+            float L = 0.060 + 0.040*oh.y;
+            on = (1.0 - smoothstep(-0.6, 0.6, (abs(ow) - 0.0042)/oM))*step(abs(ou), L);
+            lit = 0.28 + 0.92*step(0.0, ow*sign(od.x + 1e-4)) - 0.25*(1.0 - smoothstep(0.0, 0.004, abs(ou - 0.3*L)));
+            oC = vec3(1.30, 1.10, 0.62);
+          } else {
+            /* two or three pumpkin seeds, 1.5 x 0.9 cm, cream, lit on the
+               far half */
+            for (int s = 0; s < 3; s++){
+              vec2 sh = mmHash22(oc*1.3 + float(s)*4.1);
+              vec2 sv = ov - (sh - 0.5)*0.05;
+              float sa = sh.x*6.2832 + float(s);
+              vec2 sdr = vec2(cos(sa), sin(sa));
+              vec2 se = vec2(dot(sv, sdr)/0.0090, dot(sv, vec2(-sdr.y, sdr.x))/0.0055);
+              float sr = length(se);
+              float sM = length(mq/vec2(0.0090, 0.0055));
+              float son = (1.0 - smoothstep(-0.6, 0.6, (sr - 1.0)/sM))*step(float(s), 1.0 + step(0.5, sh.y));
+              if (son > on) { on = son; lit = 1.10 + 0.60*smoothstep(-0.004, 0.004, sv.y) - 1.00*smoothstep(0.55, 0.95, sr); }
+            }
+            oC = vec3(1.22, 1.12, 0.84);
+          }
+          on *= resO*(1.0 - jl*0.5);
+          pat = mix(pat, lit, on);
+          r132Ob = on; r132ObC = oC;
+          cov = max(cov, on);
+        }
+      }
+      cellv = 0.35 + 0.40*slab;
+      r44Jl = jl*(1.0 - cov)*(1.0 - moss); r44Ar = 0.55*farE*bnd*(1.0 - cov); r44An = nearE*bnd*(1.0 - cov);
+      r132Bl *= 1.0 - cov;
 #else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
@@ -18945,9 +19279,6 @@ void main(){
       pat = (0.50 + 0.40*slab) + 0.10*wear - jl*0.90 + 0.12*arF*(1.0 - jl) - 0.10*arN
           + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
       cellv = 0.35 + 0.40*slab;
-#endif
-#if MM_FLAGK == 4
-      r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
 #endif
     } else {
 #endif
@@ -19674,8 +20005,10 @@ void main(){
      and the floor pattern switch together -- so its two floor programs do
      not compile the runner's weave) */
   /* (round 61 repair 109, the link budget: nor the kennel range's -- neither
-     the wing nor either of its kinds sets a runner) */
-#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6
+     the wing nor either of its kinds sets a runner; repair 132: nor the
+     Pumpkin Grounds', MM_FLAGK 4 -- the patch's runner is 0 and its walk is
+     the turf's own, drawn in its branch) */
+#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -20050,6 +20383,17 @@ void main(){
            : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
+#if MM_FLAGK == 4
+  /* (repair 132 A: the court's moss, tufts, lichen and what lies on it, each
+     in its own hue at the value drawn above) */
+  {
+    float lA = mmLum(alb);
+    alb = mix(alb, lA*vec3(0.56, 1.22, 0.46), 0.92*r132Ms);
+    alb = mix(alb, lA*vec3(0.62, 1.20, 0.50), 0.92*r132Tf);
+    alb = mix(alb, lA*vec3(0.80, 1.10, 0.90), 0.90*r132Lc);
+    alb = mix(alb, lA*r132ObC, 0.92*r132Ob);
+  }
+#endif
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   /* (repair 80: the flag's own warm or cool -- a stone, not a fill -- and
      the damp in its joints a dark moss-green; grvFloor lays its slab and
@@ -20529,7 +20873,9 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#else
+#elif MM_FLAGK != 4
+  /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
+     no room of that wing sets uStraw) */
   /* ---- ROUND 28 GRAFT (NAPLES's): STRAW ON THE FLAGS (uStraw, the Kennels;
      0 elsewhere). Both judges: "add a straw texture to the bare lower floor".
      A kennel block's floor is a deep warm dark with the straw tracked out of
@@ -20709,8 +21055,9 @@ void main(){
      program, MM_PAT 13, where it cost a tenth of the link time; repair 109c:
      nor into the kennel range's, MM_RUGK 6, where it was a sixth of it;
      repair 129: nor into the Crypt's two, MM_FLAGK 2 and 3, for the time
-     their flags' drawing costs) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 2 && MM_FLAGK != 3
+     their flags' drawing costs; repair 132: nor into the Pumpkin Grounds'
+     three, MM_FLAGK 4, for the time its flags and its earth cost) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -20924,6 +21271,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
+#if MM_FLAGK != 4
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -21130,6 +21478,7 @@ void main(){
       alb = mix(alb, alb*vec3(0.34, 0.36, 0.52), hpBand*runner*0.85);
     }
   }
+#endif
   /* ---- A TURKEY CARPET (round 25 graft, PAYNE's) -------------------------
      Both judges: "PAYNE's patterned rug on the Foyer landing floor". A hall
      of this date lays a Turkey carpet before its stair: a madder field with
@@ -21155,7 +21504,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_PAT == 13 || MM_RUGK == 6
+#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
@@ -22097,8 +22446,10 @@ void main(){
      program, MM_RUGK 6, never has a passage's open-door wedges (uWedgeK 0),
      a sconce run (uSconce.w 0), a moonlit court (uMoonF black) or a crisp
      floor (uCrisp 0) -- no kennels room sets one -- so none of their terms
-     is compiled into it; the same rule repair 109c used for the litter) */
-#if MM_RUGK != 6
+     is compiled into it; the same rule repair 109c used for the litter.
+     Repair 132: nor the wedges and the sconces into the Pumpkin Grounds',
+     MM_FLAGK 4 -- out of doors no door stands ajar and no sconce run hangs) */
+#if MM_RUGK != 6 && MM_FLAGK != 4
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -23139,6 +23490,12 @@ void main(){
        gone, and nothing past the middle of the court, where they read) */
     float nearJ = (1.0 - smoothstep(5.0, 13.0, vDepth))*dryPk;
     col *= (1.0 - 0.62*r44Jl*nearJ) * (1.0 + 0.55*r44Ar*nearJ) * (1.0 - 0.28*r44An*nearJ);
+#if MM_PAT == 2
+    /* (repair 132 A, survey 37's judge A: each flag's far arris "lit with a
+       cold moon-blue line" -- the moon over the house on the chamfer that
+       faces it) */
+    col += albPk*vec3(0.42, 0.52, 0.72)*2.2*r132Bl*nearJ;
+#endif
   }
 #endif
 #if MM_RUGK == 6
