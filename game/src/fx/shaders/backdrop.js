@@ -20593,8 +20593,10 @@ void main(){
      level off without it. Delete it in a round that may move the Hedge.) */
   /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
      program, MM_PAT 13, where it cost a tenth of the link time; repair 109c:
-     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it) */
-#if MM_PAT != 13 && MM_RUGK != 6
+     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it;
+     repair 129: nor into the Crypt's two, MM_FLAGK 2 and 3, for the time
+     their flags' drawing costs) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 2 && MM_FLAGK != 3
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
