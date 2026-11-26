@@ -18003,6 +18003,26 @@ void main(){
         float lsz = 0.15*(0.80 + 0.40*mmHash11(li*3.1 + rid));
         float lob = 0.5 + 0.5*cos(la*5.0 + rid);
         float lr = lsz*(0.62 + 0.46*pow(lob, 0.6));
+#if MM_PAT == 14
+        /* (ROUND 61 REPAIR 119e B, judge 1 of 119d: "every floor leaf is the
+           same clover stamp at the same angle" -- the lobes set by the row,
+           so a row's leaves all turned alike, all five deep round lobes. Each
+           leaf now its own: its midrib turned its own way off the line away
+           from the vine; five lobes or three; the lobes cut deep, or broad
+           and shallow, or three, each drawn out to a point (the rounded
+           scallops were the clover); a narrow notch at the stalk, so it is a
+           leaf's heart-shaped base and not a flower. Its size 0.8-1.2 as
+           before) */
+        float hS = mmHash11(li*5.3 + rid*3.7);
+        float tmL = sd*1.5708 + (mmHash11(li*1.7 + rid*4.1) - 0.5)*1.9;
+        float nL = hS < 0.34 ? 3.0 : 5.0;
+        float tA = la - tmL;
+        lob = 0.5 + 0.5*cos(nL*tA);
+        float lb4 = lob*lob; lb4 *= lb4;
+        float lDp = hS < 0.34 ? 0.36 : (hS < 0.67 ? 0.34 : 0.22);
+        lr = lsz*(1.08 - lDp - 0.10 + lDp*lob + 0.10*lb4*lb4)
+           * (1.0 - 0.32*smoothstep(-0.88, -1.0, cos(tA)));
+#endif
         vec2 lce = lc*vec2(1.0, 1.25);
         float lrr = length(lce);
         float has = step(0.33, mmHash11(li*7.7 + rid*2.3));
@@ -18034,27 +18054,49 @@ void main(){
            step lighter, their edge lit instead of inked. Same places, same
            sizes; no shadow or pool added. */
         {
-          float kM = floor((sd*7.854 + rid)/6.2832 + 0.5);
-          float tm = (6.2832*kM - rid)*0.2;
-          vec2 dm = vec2(cos(tm), sin(tm)), dn = vec2(-dm.y, dm.x);
+          vec2 dm = vec2(cos(tmL), sin(tmL)), dn = vec2(-dm.y, dm.x);
           vec2 q = lc + 0.28*lsz*dm;                        // from the stalk's end, a little back of the middle
           float u = dot(q, dm), v = dot(q, dn), sv = v < 0.0 ? -1.0 : 1.0;
           float mN = max(length(dn*mpp), 1e-5);
-          float tM = clamp(u, 0.0, 1.20*lsz);
-          float vM = mmInkP(length(vec2(u - tM, v)), mN, 1.15 - 0.55*tM/(1.20*lsz));
-          vec2 pL = vec2(u, abs(v)), eL = vec2(0.309, 0.951);
-          float tL = clamp(dot(pL, eL), 0.0, 0.95*lsz);
+          /* (repair 119e B, both of 119d's judges: each vein "one straight
+             light crease that reads as a fold", "pale, thick scratch-like
+             lines". Fine lines a step lighter than the blade, each tapering
+             from a pixel to under half of one: the midrib bowed a little its
+             own way and fading out before the lobe's point, a lateral to each
+             lobe beside it bowed out, and each vein forking once toward the
+             edge) */
+          float bw = (fract(hS*7.9) - 0.5)*0.30/lsz;
+          float vC = v - bw*u*u;
+          float LM = 1.36*lsz;
+          float tM = clamp(u, 0.0, LM);
+          float vM = mmInkP(length(vec2(u - tM, vC)), mN, 1.25 - 0.70*tM/LM)*(1.0 - smoothstep(0.55, 0.85, u/LM));
+          vec2 pL = vec2(u, abs(vC));
+          float aL = 6.2832/nL;
+          vec2 eT = vec2(0.28 + 1.08*cos(aL), 1.08*sin(aL));
+          float LL = 0.86*length(eT);
+          vec2 eL = normalize(eT);
+          float tL = clamp(dot(pL, eL), 0.0, LL*lsz);
+          float wL = dot(pL, vec2(-eL.y, eL.x)) - 0.10*lsz*(tL/(LL*lsz))*(1.0 - tL/(LL*lsz));
           float mL = max(length((dn*(eL.x*sv) - dm*eL.y)*mpp), 1e-5);
-          float vL = mmInkP(length(pL - eL*tL), mL, 0.90 - 0.45*tL/(0.95*lsz));
-          float vn = max(vM, vL*step(0.12*lsz, u + 0.40*lsz))*step(1.4, lEd)*smoothstep(0.075, 0.035, mp);
+          float vL = mmInkP(length(vec2(dot(pL, eL) - tL, wL)), mL, 1.05 - 0.60*tL/(LL*lsz));
+          /* the forks: off the midrib at 0.55 of it, out to either side;
+             off each lateral at 0.55 of it, toward the blade's edge */
+          vec2 fM = vec2(0.55*LM, 0.0), eF = vec2(0.643, 0.766);
+          float tF = clamp(dot(pL - fM, eF), 0.0, 0.34*lsz);
+          float vF = mmInkP(length(pL - fM - eF*tF), mN, 0.80 - 0.40*tF/(0.34*lsz));
+          vec2 fL = eL*(0.55*LL*lsz), eG = vec2(eL.x*0.766 - eL.y*0.643, eL.y*0.766 + eL.x*0.643);
+          float tG = clamp(dot(pL - fL, eG), 0.0, 0.30*lsz);
+          float vG = mmInkP(length(pL - fL - eG*tG), mL, 0.75 - 0.40*tG/(0.30*lsz));
+          float vn = max(max(vM, vF*(1.0 - smoothstep(0.80, 0.95, u/LM))), max(vL, vG)*step(0.12*lsz, u + 0.40*lsz))
+                   * step(1.4, lEd)*smoothstep(0.075, 0.035, mp);
           float lit = smoothstep(-mN, mN, v*(dot(dn, vec2(-0.6, 0.8)) < 0.0 ? -1.0 : 1.0));
           /* the side lobes lifted: one, and on half the leaves a second
              two lobes round from it, never the midrib's own */
           float hL = mmHash11(li*2.9 + rid*1.3);
-          float kk = floor((5.0*la + rid)/6.2832 + 0.5);
-          float j = mod(kk - kM + 10.0, 5.0);
-          float l1 = 1.0 + floor(hL*4.0), l2 = mod(l1 + 2.0, 5.0);
-          float lif = max(step(abs(j - l1), 0.5), step(abs(j - l2), 0.5)*step(0.5, fract(hL*7.3))*step(0.5, l2));
+          float kk = floor(nL*tA/6.2832 + 0.5);
+          float j = mod(kk, nL);
+          float l1 = 1.0 + floor(hL*(nL - 1.0)), l2 = mod(l1 + 2.0, nL);
+          float lif = max(step(abs(j - l1), 0.5), step(abs(j - l2), 0.5)*step(0.5, fract(hL*7.3))*step(0.5, l2)*step(4.0, nL));   // (119e: a three-lobed leaf lifts one)
           float fld = mmInkP(lrr - 0.62*lr, lrW, 1.0)*lif;   // the fold
           lif *= step(0.62*lr, lrr);
           float edg = 1.0 - smoothstep(0.7, 1.7, lEd);       // its outermost whole pixel
@@ -19816,7 +19858,7 @@ void main(){
      half the earth under it -- which the lamps took to yellow-green -- its
      midrib and veins pale, and its light and shade drawn on it) */
   alb = mix(alb, vec3(0.014, 0.058, 0.036)*(0.80 + 0.40*cellv), 0.92*r119Lf);
-  alb = mix(alb, vec3(mmLum(alb))*vec3(0.90, 1.08, 0.80)*1.9, 0.70*r119Vn);
+  alb *= mix(vec3(1.0), vec3(2.45, 2.35, 1.60), r119Vn);   // (119e B: a step lighter than the blade, in its green -- not the near-white crease)
   alb *= mix(1.0, r119Sh, r119Lf);
 #endif
   /* water is dark and green-blue; the coping pale stone. A BATH'S water is
