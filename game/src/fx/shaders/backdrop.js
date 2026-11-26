@@ -28902,13 +28902,14 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float r2 = c2*(0.26 + 0.16*fract(h2*5.1))*(1.0 - 0.30*pE);
     float d2 = length(vec2(o2.x/a2, o2.y));
     float cv2 = clamp(0.5 + (r2 - d2)*a2/max(qpx, 1e-6), 0.0, 1.0);
-    /* each end: its rim lit above, a step down below, the hole dark --
-       shaded once, as the end that covers the pixel (the larger over the
-       smaller) */
+    /* each end: its rim lit above, a step down below, the gaps round it
+       dark -- shaded once, as the end that covers the pixel (the larger
+       over the smaller). (The hole in an end's middle cut to fit the link:
+       at three to five pixels an end it was a pixel, and the dark gaps are
+       the brief's "dark centre or gap") */
     float s1 = step(0.5, cv1);
-    float hE = mix(h2, h1, s1), rE = mix(r2, r1, s1), dE = mix(d2, d1, s1), aE = mix(a2, a1, s1);
-    float sE = mix(0.76 + 0.04*s1 + 0.14*fract(hE*3.7), 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smoothstep(-0.20, 0.55, mix(o2.y, o1.y, s1)/max(rE, 1e-5)));
-    sE = mix(sE, 0.42, clamp(0.5 + (0.42*rE - dE)*aE/max(qpx, 1e-6), 0.0, 1.0)*step(1.3*qpx, rE*aE));
+    float hE = mix(h2, h1, s1), rE = mix(r2, r1, s1);
+    float sE = mix(0.60 + 0.04*s1 + 0.12*fract(hE*3.7), 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smoothstep(-0.20, 0.55, mix(o2.y, o1.y, s1)/max(rE, 1e-5)));
     float enS = mix(0.32, sE, max(cv1, cv2))*(1.0 - 0.14*pE);
     enS *= 1.0 + 0.30*smoothstep(4.0*qpx, 0.0, topY0 - q.y);   // its upper edge lit
     float eDot = max(cv1, cv2);
