@@ -28597,7 +28597,9 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
+#if MM_SH27 == 0   /* (repair 119f, the link: the Pumpkin Grounds' program draws only the bale here, which never reads it) */
   float mv = mmNoise(q*vec2(5.0, 9.0) + seed*7.0);
+#endif
   vec3 col = vec3(0.1);
   float ink = 0.0, moon = 0.0;
   vec3 emit = vec3(0.0);
@@ -42026,7 +42028,8 @@ void main(){
       float rr = clamp(dot(mb, mb), 0.0, 1.0);
       skin *= (0.48 + 0.62*sqrt(1.0 - rr)) * (0.86 + 0.24*clamp(mb.y, -1.0, 1.0));
     }
-    skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm3(sp*6.0 + vSeed*2.0));
+    /* (repair 119f, the link: the blotch's finest octave held at its mean -- mmFbm2k, one noise tap fewer) */
+    skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm2k(sp*6.0 + vSeed*2.0));
     vec3 stem = vec3(0.46, 0.44, 0.24)*(lum*1.30 + 0.040)*(0.80 + 0.40*grain);
     /* (round 61 repair 32: the leaves at a pumpkin's foot are LEAVES --
        at 1.70 / 0.045 they came out black on the flags, the "black blob
