@@ -28993,8 +28993,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float loE = 0.60 + 0.04*s1 + 0.12*fract(hE*3.7);
     float sE = mix(loE, 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smE);
     float dpE = fract(hE*6.1);
-    sE = dpE > 0.66 ? sE*(1.0 + 0.20*smE) : (dpE < 0.33 ? loE*(0.78 + 0.22*(1.0 - smE)) : sE);   // proud: its upper rim catches the light; sunk: in the shade of the ends above
-    float enS = mix(mix(0.32, 0.16, coreE), sE*(1.0 - 0.28*coreE), max(cv1, cv2))*(1.0 - 0.14*pE);
+    sE = dpE > 0.66 ? sE*(1.0 + 0.32*smE) : (dpE < 0.33 ? loE*(0.78 + 0.22*(1.0 - smE)) : sE);   // proud: its upper rim catches the light; sunk: in the shade of the ends above
+    float enS = mix(mix(0.32, 0.16, coreE), sE*(1.0 - 0.14*coreE), max(cv1, cv2))*(1.0 - 0.14*pE);
     enS *= 1.0 + 0.30*smoothstep(4.0*qpx, 0.0, topY0 - q.y);   // its upper edge lit
     /* the loose stalks across the face: one in most 7 cm rows of it, at its
        own slant and length, lit, a step of shadow under it */
