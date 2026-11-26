@@ -31658,23 +31658,42 @@ float ydTrPellet(vec2 p, float seed){
    pellets each its own size and place, one in seven missing. The paint
    takes the crest, its slope, its body line and that row as the field left
    them a moment ago with the same p (as the bales' gYdD)) */
+/* (round 61 repair 126e -- both of 126d's judges: "a level ridge of
+   identical pellets, with a regular row of nubs along the crest", "a
+   regular 'picket' row of specks stands proud of it ... The pellets are all
+   about one size". The heap MOUNDED along its length: a broad main mound off
+   the middle, a lesser rise across a saddle from it, both falling toward the
+   end boards -- each trough its own (sg) -- the mound some 16 px over the far
+   rim in the kennels and the saddle 4; and along the crest pellets of mixed
+   size breaking its line: cells stretched and squeezed, one in five a big
+   chunk, dealt three cells to a cluster and a cluster full or thin with gaps,
+   each sitting up on the crest or sunk part-way behind it. In the heap's
+   rows, sizes over a wider range too, one pellet in seven a chunk as big as
+   its cell allows; still never under about 2 px) */
 float gTrCS = 0.0, gTrDC = 0.0, gTrBT = 0.0, gTrCD = 1e3;
 vec2 gTrCU = vec2(0.0);
 float ydHeap(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float hx = p.x/0.72;
-  float ca = hx*8.4 + 1.1 + seed*2.3;
-  float h3 = hx*hx*hx;
-  float rs = 0.0530 + 0.0110*sin(ca), dm = 1.0 - h3*hx;
-  gTrCS = 0.560 + 0.0046*wr + rs*dm;                 // (the dome and its rises)
-  gTrDC = 0.1283*cos(ca)*dm - 5.556*rs*h3;           // (and their slope: a pellet's own crest, from its centre's x)
+  float sg = fract(seed*0.37);                       // (each trough its own heap)
+  float t1 = (hx - 0.12 - 0.30*sg)/0.40, t2 = (hx + 0.50 - 0.18*sg)/0.22;
+  float b1 = 1.0/(1.0 + t1*t1), b2 = 1.0/(1.0 + t2*t2);
+  float h3 = hx*hx*hx, dm = 1.0 - h3*hx, A = 1.0 + 0.30*wr;
+  float rs = A*(0.022 + 0.068*b1*b1 + 0.034*b2*b2);
+  gTrCS = 0.560 + 0.0046*wr + rs*dm;                 // (the mound, the saddle, the lesser rise)
+  gTrDC = -A*(0.9444*t1*b1*b1*b1 + 0.8586*t2*b2*b2*b2)*dm - 5.556*rs*h3;   // (and their slope: a pellet's own crest, from its centre's x)
   gTrBT = gTrCS + 0.003*sin(p.x*23.0 + seed) - 0.004*(1.0 + 0.58*wr);   // the body's top
   float cw = 0.025*(1.0 + 0.30*wr);
-  float u = p.x/cw + 0.30*sin(p.x*27.0 + seed);
-  float hc = fract(floor(u)*0.7549 + seed*0.31 + 0.17), hc2 = fract(hc*7.13 + 0.29);
-  float rc = cw*(0.30 + 0.12*hc2);   // (inside its cell: never cut by the cell's edge)
-  vec2 v = vec2((fract(u) - 0.5 - 0.12*(hc - 0.5))*cw, (p.y - gTrBT - rc*(0.45 + 0.40*(fract(hc*5.3) - 0.5)))*1.18);
-  gTrCD = length(v) - rc + step(0.86, fract(hc*3.7));
+  float wa = p.x*19.0 + seed*1.7;
+  float u = p.x/cw + 0.80*sin(wa);
+  float cl = cw/(1.0 + 15.2*cw*cos(wa));             // (this cell's own width)
+  float ic = floor(u);
+  float hc = fract(ic*0.7549 + seed*0.31 + 0.17), hc2 = fract(hc*7.13 + 0.29);
+  float hg = fract(floor(ic/3.0)*0.618 + seed*0.13);   // (its cluster: full, or thin with gaps)
+  float rc = max(cl*mix(0.22 + 0.18*hc2, 0.46, step(0.78, fract(hc*11.3))), 0.0045*(1.0 + 0.6*wr));   // (inside its cell: never cut by the cell's edge)
+  vec2 v = vec2((fract(u) - 0.5 - (0.47 - rc/cl)*(2.0*fract(hc*5.3) - 1.0))*cl,
+                (p.y - gTrBT - rc*(1.15*fract(hc*2.9) - 0.35))*1.18);
+  gTrCD = length(v) - rc + step(mix(0.90, 0.35, step(hg, 0.40)), fract(hc*3.7));
   gTrCU = v/rc;
   float inX = 0.735 - (p.y - 0.50)*0.60 - abs(p.x);
   return max(max(min(p.y - gTrBT, gTrCD), 0.004 - inX), 0.56 - p.y);
@@ -32103,12 +32122,12 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
-      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
-      float cl = cw/(1.0 + 0.2745*cos(wa));         // this cell's own width
+      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.60*sin(wa);
+      float cl = cw/(1.0 + 0.366*cos(wa));          // this cell's own width
       float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
+      float r = min(max(mix(0.28 + 0.16*h2, 0.47, step(0.85, fract(h*11.3)))*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
                     (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
@@ -32121,12 +32140,12 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
-      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
-      float cl = cw/(1.0 + 0.2745*cos(wa));         // this cell's own width
+      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.60*sin(wa);
+      float cl = cw/(1.0 + 0.366*cos(wa));          // this cell's own width
       float ix = floor(u);
       float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
       float h2 = fract(h*7.13 + 0.31);
-      float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
+      float r = min(max(mix(0.28 + 0.16*h2, 0.47, step(0.85, fract(h*11.3)))*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
                     (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
