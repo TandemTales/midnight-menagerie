@@ -31181,7 +31181,8 @@ float wgFeedSD(vec2 m, float seed){
      haft: its front edge and the top it shows, and the gap under it, so
      the bin is one solid form with its inside showing) */
   float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;
-  float lid = min(max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056)),
+  float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);   // (126d: its underside, shown as it lifts)
+  float lid = min(max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056)),
                   max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0)));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
@@ -31205,7 +31206,8 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
   float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;   // (repair 126 B: the lid ajar, its underside)
-  float lid = max(abs(b.x) - 0.385, max(ly0 - b.y, b.y - ly0 - 0.056));
+  float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);
+  float lid = max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056));
   float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
@@ -31259,7 +31261,11 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   dealC = mix(dealC, vec3(0.10, 0.10, 0.11)*E*1.2, strap*step(b.y, 0.58));
   float onBn = clamp(0.5 - bin/px, 0.0, 1.0);
   col = mix(col, dealC, onBn);
-  gWgShade = mix(gWgShade, (1.0 + 0.40*smoothstep(0.80, 0.97, bfy) - 0.30*smoothstep(0.22, 0.02, bfy))*(1.05 - 0.24*grnB*(1.0 - strap)), onBn);
+  /* (round 61 repair 126d -- survey 36's pair judges, both: its green planks
+     flat. Modelled across from the lamps' side, on the lit colour: that
+     side lifted, the far side as it was -- nothing dimmed) */
+  gWgShade = mix(gWgShade, (1.0 + 0.40*smoothstep(0.80, 0.97, bfy) - 0.30*smoothstep(0.22, 0.02, bfy))*(1.05 - 0.24*grnB*(1.0 - strap))
+                           *(1.0 + 0.13*smoothstep(0.25, 1.0, bsd)), onBn);
   ink = max(ink, mmInkP(bin, px, 1.6));
   ink = max(ink, mmInkP(abs(bfy - 0.5)*0.145 - 0.0725, px, 1.0)*0.6*onBn);
   /* the gap under the lid: the bin's dark inside, and the sack of meal
@@ -31292,11 +31298,42 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   /* (repair 126b) the lid in the body's worn paint: its grain through the
      thinned paint, and its front edge chipped back to the wood along the
      arris (which stays lit); its top no cleaner than the body */
-  float chL = clamp(0.5 + (chD - abs(lY - 0.030))/px, 0.0, 1.0);
-  col = mix(col, mix(mix(paintB, woodB, max(chL, thinB*(0.20 + 0.45*grnB)))*(0.78 + 0.30*bsd),
-                     mix(paintB, woodB, 0.22 + thinB*(0.10 + 0.40*grnB))*1.25, lTop), onL);
-  gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd), onL);
+  /* (round 61 repair 126d -- survey 36's pair judges, both: the open lid "a
+     thin plank with a faint edge", "a flat slab that hovers at an angle with
+     no visible hinge contact". A LID WITH A THICKNESS: its front edge a step
+     up into the lamps' light, its lower arris catching a thinner line; under
+     it, where it lifts, its underside in shade (a wedge, none at the hinge,
+     about 4 px at its propped end); 126b's chipped, worn paint carried onto
+     its lower arris (chips of their own) and its two ends (worn to the wood);
+     and at the left, where it rests on the box, its HINGE: an iron strap down
+     the lid's front and on down the box's top board, the knuckle across the
+     joint with its pin lit) */
+  float cc2 = b.x*13.0 + 1.1*sin(b.x*5.0 + 2.0);
+  float chH2 = fract(floor(cc2)*0.618 + 0.71), chF2 = fract(cc2);
+  float chD2 = 0.015*step(0.45, chH2)*chH2*min(5.0*chF2*(1.0 - chF2), 1.0);
+  float chL = max(clamp(0.5 + (chD - abs(lY - 0.030))/px, 0.0, 1.0),
+                  max(clamp(0.5 + (chD2 - abs(lY - 0.002))/px, 0.0, 1.0),
+                      smoothstep(0.364, 0.382, abs(b.x) + 0.006*sin(lY*90.0 + b.x))));
+  float under = step(lY, 0.0);
+  col = mix(col, mix(mix(mix(paintB, woodB, max(chL, thinB*(0.20 + 0.45*grnB)))*(0.90 + 0.30*bsd),
+                         mix(paintB, woodB, 0.22 + thinB*(0.10 + 0.40*grnB))*1.25, lTop),
+                     mix(paintB, woodB, 0.30)*0.58, under), onL);
+  gWgShade = mix(gWgShade, (1.0 + 0.90*(1.0 - smoothstep(0.0, max(0.005, 1.3*px), abs(lY - 0.030)))*(0.45 + 0.55*bsd)
+                              + 0.45*(1.0 - smoothstep(0.0, max(0.003, 0.9*px), abs(lY - 0.003)))*(0.35 + 0.65*bsd))*(1.0 - under), onL);
+  gWgShade = mix(gWgShade, 0.85, under*onL);
   ink = max(ink, mmInkP(lid, px, 1.2));
+  ink = max(ink, mmInkP(lY, px, 1.0)*0.55*onL*step(0.0005, uT));   // the arris over the underside
+  ink = max(ink, mmInkP(lY - 0.034, px, 1.0)*0.40*onL);              // and the one between its front and its top
+  /* the hinge */
+  float hgX = abs(b.x + 0.320) - 0.017;
+  float hgS = max(hgX, max(0.528 - b.y, b.y - ly0 - 0.030));                  // the strap, box to lid
+  float hgK = max(abs(b.x + 0.320) - 0.024, abs(b.y - 0.5855) - 0.0060);      // the knuckle over the joint
+  float onHg = clamp(0.5 - min(hgS, hgK)/px, 0.0, 1.0);
+  float pinG = 1.0 - smoothstep(0.0, max(0.0040, 1.1*px), length(b - vec2(-0.314, 0.5875)));
+  col = mix(col, vec3(0.12, 0.115, 0.12)*E*1.30*(1.0 + 1.1*step(hgK, 0.0)*smoothstep(0.581, 0.589, b.y)), onHg);   // (the knuckle round, lit on its top)
+  col = mix(col, vec3(0.62, 0.56, 0.46)*E*1.45, pinG*onHg);
+  gWgShade = mix(gWgShade, 1.0 + 0.8*pinG, onHg);
+  ink = max(ink, mmInkP(min(hgS, hgK), px, 1.0)*0.85);
   /* the scoop in the meal, its haft propping the lid: its tin bowl at the
      rim, its haft ash, lit along its side to the lamps */
   float onSc = clamp(0.5 - scoop/px, 0.0, 1.0);
@@ -31473,6 +31510,22 @@ float gTrH126 = 0.0, gTrU126 = 0.0;
    smaller spill of its own in the same manner: its own phase, wider cells
    (fewer pellets), more of them bare, a pellet bigger for the farther
    eye) */
+/* (round 61 repair 126d -- both of 126c's judges: "one horizontal band",
+   "same-size dots on one line", the wash room's "a single evenly spaced
+   dotted line ... no pellets nearer the camera and no clusters"; and the
+   pellets on the trestles' feet "caps on the legs", "knobs on the trestle
+   legs". The spill IN DEPTH and in CLUSTERS: the cells dealt three to a
+   group, a group kept or bare floor as a whole, and its pellets drawn in
+   toward its middle, so they lie two to four together with bare flags
+   between; each group at its own depth on the flags -- from the quad's
+   foot, the nearest the floor comes, back toward the trough's shade, the
+   ones under the trough reaching farthest -- and each pellet a little off
+   its group's depth; a nearer pellet a little bigger, a farther one
+   smaller; sizes over a wider range. No pellet on or touching a trestle's
+   foot: a pellet there is moved along the flags clear of the foot, and
+   dropped if its cell has no room for it. The lit tops and dark near
+   edges, the pellets past the outer feet and the wash room's own smaller
+   spill all as 126c drew them) */
 float ydTrPellet(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float CW = 0.046 + 0.014*wr;
@@ -31482,32 +31535,98 @@ float ydTrPellet(vec2 p, float seed){
   float ax = abs((fc + 0.5)*CW);
   float fan = smoothstep(0.06, 0.40, ax);
   float fo = step(0.42, ax);                      // out by the trestles' feet and past them
+  float gq = (fc + 1.0)/3.0;
+  float rel = floor(fract(gq)*3.0 + 0.5) - 1.0;     // -1, 0, 1: this cell's place in its group
+  float gh = fract(floor(gq)*0.7549 + 0.21 + 0.43*wr);
+  float dep = clamp(fract(gh*7.13 + 0.1) + 0.36*(h2 - 0.5), 0.0, 1.0);   // the group's depth, each pellet a little off it
   gTrH126 = step(0.78, fract(fh*7.3));
-  float r = mix(0.0105 + 0.0045*h2, 0.0095, gTrH126)*(1.0 + 0.40*wr);
+  float r = mix(0.0092 + 0.0085*h2, 0.0095, gTrH126)*(1.0 + 0.40*wr)*(1.18 - 0.36*dep);
   float sd = h3 > 0.5 ? 1.0 : -1.0;
-  float two = step(fract(fh*13.7), 0.34)*(1.0 - gTrH126);
-  vec2 q = p - vec2((fc + 0.5 + (0.30*(h3 - 0.5) - 0.20*sd)*(1.0 - 0.5*two))*CW, r + mix(0.050*(1.0 - 0.75*fan), 0.016, fo)*fract(fh*11.3));
+  float two = step(fract(fh*13.7), 0.30)*(1.0 - gTrH126);
+  float cx = (fc + 0.5 - 0.27*rel + (0.22*(h3 - 0.5) - 0.16*sd)*(1.0 - 0.5*two))*CW;
+  /* clear of the trestles' feet (|x| 0.48 and 0.72, 3 cm round) */
+  float acx = abs(cx);
+  float fN = acx < 0.60 ? 0.48 : 0.72;
+  float clr = 0.042 + r*(1.0 + 1.6*two);
+  acx = abs(acx - fN) < clr ? fN + (acx < fN ? -clr : clr) : acx;
+  cx = clamp(sign(cx)*acx, fc*CW + 0.8*r, (fc + 1.0)*CW - 0.8*r);
+  float bad = step(abs(abs(cx) - fN), clr - 0.003);
+  vec2 q = p - vec2(cx, r + mix(0.085 - 0.020*fan, 0.058, fo)*dep);
   float e = length(q*vec2(mix(0.80, 0.36, gTrH126), 1.0)) - r;
   vec2 q2 = q - vec2(sd*1.75*r, (h2 - 0.5)*0.8*r);
   float e2 = length(q2*vec2(0.86, 1.0)) - 0.78*r + 1.0 - two;
   gTrU126 = (e2 < e ? q2.y/(0.78*r) : q.y/r);
-  return min(e, e2) + step(mix(0.62 - 0.30*fan, 0.50, fo) - 0.16*wr, fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
+  float keepG = mix(0.62 - 0.16*fan, 0.74, fo) + 0.06*wr + step(0.765, ax);   // (past the outer feet always some)
+  return min(e, e2) + bad + step(keepG, fract(gh*9.7 + 0.3)) + step(0.78 + 0.08*wr + 0.12*step(0.765, ax), fract(fh*mix(17.9, 21.7, fo))) + step(0.86, abs(p.x));
 }
+/* (round 61 repair 126d -- both of 126c's judges: the feed "lumpy but
+   stays level with the rim, with no crest", "the mound barely clears the
+   trough rim", the wash room's "a single layer with no heap". The heap
+   HEAPED: its crest a flatter dome, high along most of the trough and
+   falling only toward the end boards, standing a few pixels over the far
+   rim (more in the wash room, for the farther eye) with 126c's soft rises
+   along it, so the feed hides the far board's top there and its far pellets
+   show over the rim against the wall behind. The silhouette is the field's:
+   the heap's body under its crest, and along the crest a row of the far
+   pellets each its own size and place, one in seven missing. The paint
+   takes the crest, its slope, its body line and that row as the field left
+   them a moment ago with the same p (as the bales' gYdD)) */
+float gTrCS = 0.0, gTrDC = 0.0, gTrBT = 0.0, gTrCD = 1e3;
+vec2 gTrCU = vec2(0.0);
+float ydHeap(vec2 p, float seed){
+  float wr = step(seed, 62.5);
+  float hx = p.x/0.72;
+  float ca = hx*8.4 + 1.1 + seed*2.3;
+  float h3 = hx*hx*hx;
+  float rs = 0.0530 + 0.0110*sin(ca), dm = 1.0 - h3*hx;
+  gTrCS = 0.560 + 0.0046*wr + rs*dm;                 // (the dome and its rises)
+  gTrDC = 0.1283*cos(ca)*dm - 5.556*rs*h3;           // (and their slope: a pellet's own crest, from its centre's x)
+  gTrBT = gTrCS + 0.003*sin(p.x*23.0 + seed) - 0.004*(1.0 + 0.58*wr);   // the body's top
+  float cw = 0.025*(1.0 + 0.30*wr);
+  float u = p.x/cw + 0.30*sin(p.x*27.0 + seed);
+  float hc = fract(floor(u)*0.7549 + seed*0.31 + 0.17), hc2 = fract(hc*7.13 + 0.29);
+  float rc = cw*(0.30 + 0.12*hc2);   // (inside its cell: never cut by the cell's edge)
+  vec2 v = vec2((fract(u) - 0.5 - 0.12*(hc - 0.5))*cw, (p.y - gTrBT - rc*(0.45 + 0.40*(fract(hc*5.3) - 0.5)))*1.18);
+  gTrCD = length(v) - rc + step(0.86, fract(hc*3.7));
+  gTrCU = v/rc;
+  float inX = 0.735 - (p.y - 0.50)*0.60 - abs(p.x);
+  return max(max(min(p.y - gTrBT, gTrCD), 0.004 - inX), 0.56 - p.y);
+}
+/* the scoop's haft (round 61 repair 126d -- judge 1: "no neck or
+   thickening where it meets the bowl"): narrowing into the bowl's rim over
+   its last quarter, to 0.62 of its girth; its radius here kept (gTrHR) for
+   the paint's round */
+float gTrHR = 0.014;
+float ydHaft(vec2 p, float seed){
+  float hr = seed < 62.5 ? 0.020 : 0.014;
+  vec2 pa = p - vec2(0.18, 0.56), ba = (seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74)) - vec2(0.18, 0.56);
+  float t = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0);
+  gTrHR = hr*(0.62 + 0.38*smoothstep(0.0, 0.25, t));
+  return length(pa - ba*t) - gTrHR;
+}
+/* (round 61 repair 126d, the link: each part's distance as the field takes
+   it, kept (gTr..). The paint reading them instead of running them again
+   measured no faster -- slower, after part F (1.089 against 1.036 over
+   eca3037d, 8 rounds alternated): the D3D compiler lays the program out
+   its own way. So the paint runs its own, and these are the field's) */
+float gTrFr = 1e3, gTrTp = 1e3, gTrEn = 1e3, gTrLg = 1e3, gTrHf = 1e3, gTrBw = 1e3, gTrPl = 1e3;
 float ydTroughSD(vec2 m, float seed){
-  float d = min(ydTroughF(m), ydTroughT(m));
-  d = min(d, mmBox(vec2(abs(m.x) - 0.78, m.y - 0.43), vec2(0.035, 0.14), 0.006));     // the end boards
+  gTrFr = ydTroughF(m); gTrTp = ydTroughT(m);
+  float d = min(min(gTrFr, gTrTp), ydHeap(m, seed));   // (126d: the heap over the rim)
+  gTrEn = mmBox(vec2(abs(m.x) - 0.78, m.y - 0.43), vec2(0.035, 0.14), 0.006);         // the end boards
   vec2 a = vec2(abs(m.x), m.y);
-  d = min(d, wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030));                 // the trestles
-  d = min(d, wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030));
-  d = min(d, mmBox(m - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));                  // the stretcher
+  gTrLg = min(min(wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030),             // the trestles
+                  wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
+              mmBox(m - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));                  // the stretcher
   /* the scoop's handle (repair 126b: rounder in the wash room's smaller
      trough; 126c, judge 2 "a blunt square end": there it ends round inside
      the quad's top, not cut off by it) */
-  d = min(d, wgSeg(m, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), seed < 62.5 ? 0.020 : 0.014));
+  gTrHf = ydHaft(m, seed);   // (126d: its neck)
   /* (round 61 repair 126, the link budget: the nearer bowl only -- the
      two stand 2 m apart, and the trough is always nearer than the other) */
-  d = min(d, ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0)));
-  return min(d, ydTrPellet(m, seed));   // (repair 126 A)
+  gTrBw = ydBowl(m - vec2(m.x < 0.01 ? -1.02 : 1.04, 0.0));
+  gTrPl = ydTrPellet(m, seed);   // (repair 126 A)
+  return min(min(min(d, gTrEn), min(gTrLg, gTrHf)), min(gTrBw, gTrPl));
 }
 #if MM_SH40
   /* (round 61 repair 97: the bales are the kennels' alone -- their form is
@@ -31799,7 +31918,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
                          wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
                      mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = wgSeg(p, vec2(0.18, 0.56), seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74), hr);   // (126c: its end round in the wash room)
+    float scoop = ydHaft(p, seed);   // (126c: its end round in the wash room; 126d: its neck)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -31880,21 +31999,21 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        crest pellet sitting up over it from the far side of the heap. A
        pellet still never under about 2 px across) */
     float G = max(1.0, px/0.0045);
-    float hx = p.x/0.72;
-    float ca = hx*8.4 + 1.1 + seed*2.3;
-    float rs = 0.0375 + 0.0075*sin(ca), dm = 1.0 - 0.75*hx*hx;
-    float crS = 0.531 + rs*dm;                          // (the dome and its rises)
-    float dCr = 0.0875*cos(ca)*dm - 2.083*rs*hx;        // (and their slope: a pellet's own crest, from its centre's x)
-    float crest = crS + 0.003*sin(p.x*23.0 + seed);
+    /* (126d: the crest, its slope and the body's top as the field took them
+       (ydHeap); the rows half as tall again up the taller heap, and a far
+       row's pellets shrinking less, so the crest is not a speckle) */
+    float crS = gTrCS, dCr = gTrDC;
+    float crest = gTrBT + 0.004*(1.0 + 0.58*step(seed, 62.5));
     float yw = 0.0035*G*sin(p.x*13.0 + seed*0.7);
-    float wq = (y - 0.522 - yw)/G;
+    float GS = G*1.35;
+    float wq = (y - 0.522 - yw)/GS;
     float jr = floor((wq + 8.0*wq*wq)/0.0115);
     float dP = 1e3;
     vec2 pu = vec2(0.0);
     {
       float k = jr;                               // this row
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
-      float sc = 1.0/(1.0 + 16.0*wc);
+      float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
       float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
@@ -31904,7 +32023,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float h2 = fract(h*7.13 + 0.31);
       float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
-                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+                    (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
               + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       dP = d; pu = v/r;
@@ -31912,7 +32031,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     {
       float k = jr - 1.0;                         // then the nearer one below it
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
-      float sc = 1.0/(1.0 + 16.0*wc);
+      float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
       float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
       float u = p.x/cw + fract(k*0.618 + 0.2) + 0.45*sin(wa);
@@ -31922,16 +32041,21 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
       float h2 = fract(h*7.13 + 0.31);
       float r = min(max((0.28 + 0.20*h2)*cl, 1.05*px), 0.47*cl);
       vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
-                    (y - 0.522 - yw - G*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
+                    (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
       float d = length(v) - r + step(0.88, fract(h*3.7))
               + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
       if (d < dP || d < 0.0) { dP = d; pu = v/r; }
     }
-    float feed = max(min(y - (crest - 0.004*G), dP), 0.004 - inX);
+    /* (126d: the body under its crest and the far row along it, as the
+       field drew them; a row pellet over the body's top gives way to them) */
+    float feed = max(min(y - gTrBT, gTrCD), 0.004 - inX);
+    float onCr = clamp(0.5 - gTrCD/px, 0.0, 1.0)*(1.0 - clamp(0.5 - dP/px, 0.0, 1.0)*step(y, gTrBT));
+    pu = mix(pu, gTrCU, onCr);
+    onT = max(onT, clamp(0.5 - max(feed, 0.56 - y)/px, 0.0, 1.0));
     /* (each pellet lit on its upper side and toward the lamps, the dark
        between them; the heap's body a gradient from the near board's shade
        up into the lamps) */
-    float pin = clamp(0.5 - dP/px, 0.0, 1.0);
+    float pin = max(clamp(0.5 - dP/px, 0.0, 1.0)*step(y, gTrBT), onCr);
     float plit = clamp(pu.y*0.85 + kk*pu.x*0.45 + 0.25, -1.0, 1.0);
     float hgt = clamp((y - 0.522)/max(crest - 0.522, 0.01), 0.0, 1.0);
     vec3 feedC = vec3(0.62, 0.44, 0.22)*E*1.40*(0.48 + 0.62*hgt*hgt)*mix(0.46, 0.84 + 0.46*plit, pin);
@@ -31955,14 +32079,15 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float lpin = clamp(0.5 - ld/px, 0.0, 1.0);
     float lplit = clamp(lv.y/lr*0.85 + kk*lv.x/lr*0.45 + 0.25, -1.0, 1.0);
     topC = mix(topC, vec3(0.62, 0.44, 0.22)*E*1.40*(0.84 + 0.46*lplit), lpin);
-    topC = mix(topC, dealB*0.98, step(0.588, y));                                          // the far board's top
+    topC = mix(topC, dealB*0.98, step(0.588, y)*(1.0 - onFd));                             // the far board's top (126d: under the heap)
     col = mix(col, topC, onT);
     gWgShade = mix(gWgShade, mix(mix(1.0 + 0.50*crestL*onFd, 1.0 + 1.10*(0.35 + 0.65*side)*smoothstep(0.9, 0.0, lipY), onRimN),
                                  1.0 + 0.50*smoothstep(-0.2, 0.7, lplit), lpin), onT);
-    ink = max(ink, mmInkP(tp, px, 1.2)*0.95);
+    ink = max(ink, mmInkP(tp, px, 1.2)*0.95*(1.0 - onFd*step(0.56, y)));
+    ink = max(ink, mmInkP(max(feed, 0.56 - y), px, 1.0)*step(0.594, y)*0.55);   // (126d: the heap's own edge over the rim)
     ink = max(ink, mmInkP(y - 0.522, px, 1.0)*onT*0.30*step(0.0, inX)*(1.0 - lpin));
     ink = max(ink, mmInkP(ld, px, 1.0)*onT*mix(0.65, 0.35, step(0.0, lv.y)));
-    ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55);
+    ink = max(ink, mmInkP(y - 0.588, px, 1.0)*onT*0.55*(1.0 - onFd));
     /* the end boards: their grain runs across the trough, so it is their END
        grain that faces you -- the growth rings in arcs round a heart off past
        each board's outer edge; the top lit */
@@ -31988,31 +32113,44 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        near rim the bowl's outer wall standing proud of the feed, darkening
        to its foot, the pen under the rim between the two. In the wash
        room's smaller trough a fifth bigger, as its haft is thicker) */
-    float bS = seed < 62.5 ? 1.2 : 1.0;
+    /* (round 61 repair 126d -- both of 126c's judges, at 1x: "a flat grey
+       oval with no dark interior, so its depth is ambiguous", "a low-
+       contrast grey smudge"; the wash room's "a flat, boxy grey slab with no
+       hollow or rim highlight", "tiny and grey-on-brown". The bowl HOLLOW:
+       its far lip a band of bright tin at least 2 px deep, lit all along and
+       most toward the lamps; its near lip a thinner lit line; between them
+       the hollow, two steps under the feed round it and never black, its far
+       inner wall lighter than the bottom, fewer pellets in it; the outer
+       wall's near face under the near lip a mid grey. In the wash room the
+       bowl a third bigger again than 126c's, so its far lip clears the feed) */
+    float bS = seed < 62.5 ? 1.35 : 1.0;
     float pxS = px/bS;
     vec2 sq = (p - vec2(seed < 62.5 ? 0.136 : 0.150, 0.556))/bS;   // (there a little off its thicker haft's foot)
     float sr = wgEll(sq, vec2(0.044, 0.016));                                     // the rim
     float sb = min(sr, wgEll(sq + vec2(0.0, 0.009), vec2(0.040, 0.015)));         // and the near wall below it
-    float rt = max(0.0045, 1.1*pxS);
-    float si = wgEll(sq - vec2(0.0, 0.0012), vec2(0.044 - rt, 0.016 - 0.5*rt));   // the inside, within the rim's ring
+    float tF = max(0.0055, 2.1*pxS), tN = max(0.0030, 1.0*pxS);                   // the far lip's depth, the near lip's
+    float ciy = 0.5*(tN - tF);
+    float si = wgEll(sq - vec2(0.0, ciy), vec2(0.044 - max(0.0040, 1.2*pxS), 0.016 - 0.5*(tF + tN)));   // the hollow, within the rim's ring
     float onSb = clamp(0.5 - sb/pxS, 0.0, 1.0), onSi = clamp(0.5 - si/pxS, 0.0, 1.0);
     float wall = clamp(0.5 + sr/pxS, 0.0, 1.0);
-    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.55 + 0.60*smoothstep(-1.0, 0.8, kk*sq.x/0.044));
-    vec3 tinC = tin*mix(1.10, 0.92 - 0.24*smoothstep(-0.006, -0.022, sq.y), wall);
-    vec3 inT = tin*(0.42 + 0.22*smoothstep(-0.010, 0.012, sq.y));
+    float farL = step(ciy, sq.y);
+    vec3 tin = vec3(0.60, 0.61, 0.64)*E*1.45*(0.62 + 0.50*smoothstep(-1.0, 0.8, kk*sq.x/0.044));
+    vec3 tinC = tin*mix(mix(1.02, 1.20, farL), 0.80 - 0.16*smoothstep(-0.006, -0.022, sq.y), wall);
+    vec3 inT = tin*(0.15 + 0.15*smoothstep(ciy - 0.008, ciy + 0.010, sq.y));
     float bc = floor(sq.x/0.013 + 0.5);
     float bh = mmHash11(bc*3.7 + seed);
     float br = max(0.0050 + 0.0018*fract(bh*3.3), 0.95*pxS);
     vec2 bv = vec2(sq.x - (bc + 0.30*(bh - 0.5))*0.013, (sq.y + 0.0035 + 0.004*fract(bh*5.1))*1.18);
-    float bd = length(bv) - br + step(0.75, fract(bh*7.7));
+    float bd = length(bv) - br + step(0.45, fract(bh*7.7));   // (126d: fewer, so the hollow reads)
     float bpin = clamp(0.5 - bd/pxS, 0.0, 1.0)*onSi;
     float bplit = clamp(bv.y/br*0.85 + kk*bv.x/br*0.45 + 0.25, -1.0, 1.0);
     inT = mix(inT, vec3(0.62, 0.44, 0.22)*E*1.40*(0.70 + 0.46*bplit), bpin);
     col = mix(col, mix(tinC, inT, onSi), onSb);
-    gWgShade = mix(gWgShade, 1.0 + 0.90*(1.0 - smoothstep(0.0, 1.5*pxS, abs(si)))*step(0.0045, sq.y)*step(0.0, kk*sq.x), onSb);
+    float sRing = (1.0 - wall)*(1.0 - onSi);
+    gWgShade = mix(gWgShade, 1.0 + sRing*mix(0.35, 0.75 + 0.45*clamp(kk*sq.x/0.044 + 0.4, 0.0, 1.0), farL), onSb);
     ink = max(ink, mmInkP(sb, pxS, 1.0)*0.85);
     ink = max(ink, mmInkP(sr, pxS, 1.0)*0.55*step(sq.y, -0.002)*onSb);   // under the near rim
-    ink = max(ink, mmInkP(si, pxS, 1.0)*0.35*step(0.0, sq.y));            // the far rim's inner edge
+    ink = max(ink, mmInkP(si, pxS, 1.0)*mix(0.30, 0.45, farL));          // the lips' inner edges
     /* (round 61 repair 126b -- judge 1: "a hairline" in the wash room;
        judge 2: "a flat tan bar with no shading" -- its light was turned
        to the key across its slant, and with the key at the right it came
@@ -32022,7 +32160,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        wash room's smaller trough a haft half again as thick, so it is
        never under about 3 px across) */
     vec2 hq = p - vec2(0.18, 0.56);
-    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/hr, -1.0, 1.0);   // +1 its upper side
+    float hu = clamp(dot(hq, vec2(-0.7474, 0.6644))/gTrHR, -1.0, 1.0);   // +1 its upper side
     float onH = clamp(0.5 - scoop/px, 0.0, 1.0);
     float hsn = 1.0 - smoothstep(0.0, 0.30, abs(hu - 0.38));
     col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.46 + 0.66*smoothstep(-0.80, 0.45, hu) + 0.10*kk*hu), onH);
@@ -39082,10 +39220,9 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
      Grounds', 23, 27 and 86, where 86 has returned above) */
-#if MM_SH27 == 0
-  float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
-  d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
-#endif
+  /* (round 61 repair 126d, the link: nor the Kennels' -- its things are
+     made things, timber and tin and canvas, and its things' own fields
+     draw their edges; the 3.5 mm wobble was three noise taps a pixel) */
   /* (repair 119c, the link budget, and both of 119b's judges on the
      pumpkins' leaves -- "stair-stepped" edges: in the Pumpkin Grounds'
      program the outline's 3.5 mm noise wobble is gone. A pumpkin, its stem,
@@ -41140,8 +41277,8 @@ void main(){
   if (vShape <= 61.5)
 #endif
 #if MM_SH40
-  N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves)
-                         (mmFbm2k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
+  N = normalize(N + vec3((mmFbm1k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 126d, the link: one)
+                         (mmFbm1k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
 #else
   N = normalize(N + vec3((mmFbm3(vUv*9.0 + vSeed*3.1) - 0.5)*brk,
                          (mmFbm3(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
