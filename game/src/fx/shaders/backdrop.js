@@ -34206,52 +34206,122 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     if (seed > 60.0) return wgYardPaint(m, seed, px, E, kx, ink);   // (round 47 graft)
     if (seed > 40.0) return wgFeedPaint(m, seed, px, E, kx, ink);   // (round 41)
     /* ---- THE BASKET ---- */
+    /* (round 61 repair 128 A -- both survey-36 weakest-judges: "a flat grey
+       lens with a magenta oval and a stamped bone sticker ... the closest
+       object to the player", "a pink oval pad with a stamped bone"; the rim
+       "one dull grey-brown", the cushion "one flat magenta under grain", the
+       bone "a pale cut-out with no shading". A WICKER basket: its wall woven
+       over and under, each weaver's top catching the lamps and the gaps
+       between dark, the courses round the drum and up into the lip's dip;
+       its lip a rolled coil of cane wrapped round, high at the back and
+       dipping at the front where the dog steps in, the inner wall under it
+       in shade; the cushion plump and sagging where the dog sleeps, two
+       quilted seams in it, its cloth lit on the roll toward the eye and
+       shaded down into the fold at the wall; the bone a chew-bone lying in
+       it, its knuckles lit and its underside shaded. The outline (wgBkSD) is
+       the same) */
     vec2 q0 = q;
     q += vec2(0.20, 0.0);
-    float rim  = wgEll(q - vec2(0.0, 0.330), vec2(0.510, 0.135));
-    float inner = wgEll(q - vec2(0.0, 0.330), vec2(0.440, 0.098));
     vec3 wick = vec3(0.66, 0.48, 0.24)*E*1.35;
-    float wv = abs(fract((q.x + q.y*0.9)/0.045) - 0.5) + abs(fract((q.x - q.y*0.9)/0.045) - 0.5);
-    col = wick*(0.70 + 0.35*smoothstep(0.3, 0.8, wv));
-    ink = max(ink, mmInkP(abs(fract((q.y)/0.042) - 0.5) - 0.46, qpx/0.042, 1.0)*0.35*step(q.y, 0.30));
-    /* the roll of its rim, a thick coil of cane */
-    float onRim = step(rim, 0.0)*step(0.0, inner);
-    col = mix(col, wick*1.25*(0.75 + 0.35*mmNoise(vec2(atan(q.y - 0.33, q.x)*18.0, 0.0))), onRim);
-    /* the cushion inside it: tartan */
-    float onC = step(inner, 0.0);
-    vec2 tq = q*vec2(1.0, 2.2);
-    float tA = step(abs(fract(tq.x/0.12) - 0.5), 0.12), tB = step(abs(fract(tq.y/0.12) - 0.5), 0.12);
+    float bu = clamp(q.x/0.50, -1.0, 1.0);
+    float dip = 0.040*exp(-q.x*q.x/0.045);                               // the front's dip, where the dog steps in
+    float yF = 0.330 - 0.135*wgRound(clamp(q.x/0.51, -1.0, 1.0)) - dip;  // the front lip's line
+    float hoodD = wgEll(q - vec2(0.0, 0.330), vec2(0.505, 0.300));      // the high back's outline
+    vec2 hq = (q - vec2(0.0, 0.330))/vec2(0.505, 0.300);
+    float ang = atan(hq.y, hq.x);
+    float aIn = clamp((q.y - yF - 0.020)/qpx + 0.5, 0.0, 1.0);          // inside, past the front lip
+    /* the weave: courses (hh) and stakes (su) -- outside, round the drum
+       and rising into the front's dip; inside, along the back's lip */
+    float xs = 0.445 + 0.065*clamp((q.y - 0.04)/0.29, 0.0, 1.0);
+    float ty = clamp((q.y - 0.03)/0.30, 0.0, 1.0);
+    float rx = clamp(q.x/xs, -0.999, 0.999);
+    float inn = step(0.5, aIn);
+    float hh = mix(q.y + 0.135*(xs/0.51)*mix(0.45, 1.0, ty)*wgRound(rx) + dip*ty, 0.80 + hoodD, inn);
+    float su = mix(asin(rx)*8.0, ang*7.0, inn);
+    float ri = floor(hh/0.036);
+    float v = 2.0*fract(hh/0.036) - 1.0;                 // across a weaver: +1 its top
+    float sx = su + 0.5*mod(ri, 2.0);                    // over a stake, under the next, a step a course
+    float w = 2.0*fract(sx) - 1.0;                       // along it, stake to stake
+    float hw = mmHash11(ri*7.13 + floor(sx)*1.37 + seed);
+    float vp = 2.0*qpx/0.036;
+    float onWv = (1.0 - smoothstep(0.72 - vp, 0.72 + vp, abs(v)))*(1.0 - smoothstep(0.80, 0.90, abs(w)));
+    float wr = wgRound(w*1.1);
+    float lw = (0.66 + 0.40*v)*(0.62 + 0.38*wgRound(v/0.72))*(0.72 + 0.28*wr)*(0.84 + 0.30*hw)
+             + 0.42*smoothstep(0.18, 0.46, v)*(1.0 - smoothstep(0.46, 0.72, v))*wr;   // its top lit, warm
+    float lv = mix(0.30 + 0.20*smoothstep(0.86, 1.0, abs(w))*step(abs(v), 0.80), lw, onWv);   // the gaps dark, a stake glimpsed where it dives
+    lv = mix(0.52, lv, mmLod(0.036, qpx));
+    /* (each part's colour at its mean value, and its modelling on the LIT
+       colour, sh -> gWgShade: a near prop sits on the knee, where a value
+       laid in the albedo is compressed to nothing) */
+    /* outside: the drum's round, and the lip's shade on the courses under it */
+    col = wick*0.86*(0.45 + 0.70*wgRound(bu));
+    float sh = lv/0.52*(0.62 + 0.38*smoothstep(0.0, 0.035, yF - 0.020 - q.y));
+    /* inside: the back's inner wall in shade, darkest down by the cushion
+       and under the lip's roll */
+    col = mix(col, wick*0.86*(0.42 + 0.34*smoothstep(0.36, 0.58, q.y)), aIn);
+    sh = mix(sh, lv/0.52*(0.70 + 0.30*smoothstep(0.0, 0.030, -hoodD - 0.042)), aIn);
+    /* the cushion: plump, its roll's crown at 0.62 of the way out, the
+       middle sagging where the dog lies */
+    vec2 cq = (q - vec2(0.0, 0.318))/vec2(0.448, 0.150);
+    float cr = length(cq);
+    float cD = (cr - 1.0)*0.150;
+    float onC = clamp(0.5 - cD/qpx, 0.0, 1.0)*aIn;
+    float ch = cr > 0.62 ? 1.0 - (cr - 0.62)*(cr - 0.62)/0.1444 : 1.0 - 0.55*(1.0 - cr/0.62)*(1.0 - cr/0.62);
+    float cg = cr > 0.62 ? -2.0*(cr - 0.62)/0.1444 : 1.10*(1.0 - cr/0.62)/0.62;
+    float cl = -cg*dot(cq/max(cr, 1e-3), vec2(0.45*kq, -0.55));   // its slopes toward the lamps and the eye lit
+    float cs = clamp(0.20 + 1.05*ch + 0.25*cl, 0.15, 1.70);
+    /* two quilted seams, front to back, the cloth pulled in along them and
+       puffed either side, fading out over the roll */
+    float sdn = abs(abs(cq.x + 0.06*cq.y) - 0.34)*0.448;
+    float seamK = 1.0 - smoothstep(0.70, 0.92, cr);
+    cs *= 1.0 - 0.30*(1.0 - smoothstep(0.0, 0.030, sdn))*seamK;
+    cs += 0.18*mmInkP(sdn - 1.5*qpx, qpx, 1.0)*seamK;
     /* (round 28 graft, TERREVERTE's; both judges: "vary the pet-bed
        cushions -- green, red, pink" -- "all the same red cushion". Each bed
-       its own cloth off its seed, checked in its own darker shade) */
+       its own cloth off its seed, checked in its own darker shade; repair
+       128: the pink a deep rose, the checks bending over the roll and down
+       into the sag, as a cloth's lines show its form) */
     float bkC = mmHash11(seed*5.3 + 2.1);
-    vec3 cl0 = bkC < 0.36 ? vec3(0.56, 0.12, 0.10) : (bkC < 0.68 ? vec3(0.14, 0.34, 0.15) : vec3(0.66, 0.28, 0.40));
-    vec3 tart = mix(cl0, cl0*0.42, max(tA, tB)*0.7);
-    tart = mix(tart, vec3(0.80, 0.70, 0.30), tA*tB*0.45);
-    col = mix(col, tart*E*1.25*(0.70 + 0.45*smoothstep(0.23, 0.36, q.y)), onC);
-    ink = max(ink, mmInkP(rim, qpx, 1.2) + mmInkP(inner, qpx, 1.0)*0.9);
-    /* (round 28) the basket is ROUND: its wall falls into shade at both
-       sides as a drum does; and the stuffed cushion domes up over the rim,
-       its crown catching the lamps, its tartan bending over the swell */
-    float bu = clamp(q.x/0.50, -1.0, 1.0);
-    col *= mix(1.0, 0.45 + 0.70*wgRound(bu), step(q.y, 0.31)*(1.0 - onC));
-    float domeD = max(wgEll(q - vec2(0.0, 0.335), vec2(0.400, 0.130)), 0.30 - q.y);
-    float onDm = step(domeD, 0.0)*step(0.335, q.y);
-    vec2 dq = (q - vec2(0.0, 0.335))/vec2(0.40, 0.13);
-    float sw = wgRound(clamp(length(dq), 0.0, 1.0));
-    vec2 tq2 = vec2(q.x, (q.y - 0.335)*(1.0 + 1.8*sw))*vec2(1.0, 2.2);
-    float tA2 = step(abs(fract(tq2.x/0.12) - 0.5), 0.12), tB2 = step(abs(fract(tq2.y/0.12) - 0.5), 0.12);
-    vec3 tart2 = mix(cl0, cl0*0.42, max(tA2, tB2)*0.7);
-    tart2 = mix(tart2, vec3(0.80, 0.70, 0.30), tA2*tB2*0.45);
-    col = mix(col, tart2*E*1.30*(0.55 + 0.75*sw*(0.75 + 0.25*smoothstep(-0.6, 0.6, dq.y - 0.3*kq*dq.x))), onDm);
-    ink = max(ink, mmInkP(domeD, qpx, 1.1)*step(0.335, q.y));
-    /* and a bone on it */
+    vec3 cl0 = bkC < 0.36 ? vec3(0.56, 0.12, 0.10) : (bkC < 0.68 ? vec3(0.14, 0.34, 0.15) : vec3(0.64, 0.22, 0.31));
+    vec2 tq = vec2(q.x*(1.0 + 0.12*ch), q.y - 0.318 - 0.050*ch)*vec2(1.0, 2.2);
+    float tA = step(abs(fract(tq.x/0.12) - 0.5), 0.12), tB = step(abs(fract(tq.y/0.12) - 0.5), 0.12);
+    vec3 tart = mix(cl0, cl0*0.42, max(tA, tB)*0.55);
+    tart = mix(tart, vec3(0.80, 0.70, 0.30), tA*tB*0.35);
+    col = mix(col, tart*E*1.30*0.85, onC);
+    sh = mix(sh, cs/0.85, onC);
+    ink = max(ink, mmInkP(sdn, qpx, 1.0)*0.55*seamK*onC);
+    ink = max(ink, mmInkP(cD, qpx, 1.0)*0.60*aIn);
+    /* and a chew-bone lying in it: its shaft and knuckles round, lit on
+       top and on the key's side, shaded underneath */
     vec2 bo = q - vec2(0.10, 0.345);
     float bone = min(mmBox(bo, vec2(0.085, 0.014), 0.012),
                  min(min(length(bo - vec2(-0.09, 0.012)) - 0.020, length(bo - vec2(-0.09, -0.012)) - 0.020),
                      min(length(bo - vec2(0.09, 0.012)) - 0.020, length(bo - vec2(0.09, -0.012)) - 0.020)));
-    col = mix(col, vec3(0.86, 0.82, 0.70)*E*1.5, step(bone, 0.0));
+    float kn = step(0.075, abs(bo.x));
+    vec2 bn = mix(vec2(0.0, bo.y/0.016), (bo - vec2(sign(bo.x)*0.09, bo.y > 0.0 ? 0.012 : -0.012))/0.022, kn);
+    float bd = dot(bn, vec2(0.40*kq, 0.92));
+    float bl = clamp(0.40 + 0.55*bd + 0.35*wgRound(clamp(length(bn), 0.0, 1.0)), 0.25, 1.25) + 0.30*smoothstep(0.45, 0.80, bd)*kn;
+    float onBn = clamp(0.5 - bone/qpx, 0.0, 1.0);
+    col = mix(col, vec3(0.86, 0.82, 0.70)*E*1.5*0.75, onBn);
+    sh = mix(sh, bl/0.75*1.6, onBn);   // (paler than the cloth it lies on)
     ink = max(ink, mmInkP(bone, qpx, 1.0));
+    /* the lip: a coil of cane wrapped round, high at the back, dipping at
+       the front -- its top catching the lamps, the wraps slanting round it */
+    float onFL = clamp((0.020 - abs(q.y - yF))/qpx + 0.5, 0.0, 1.0);
+    float onBL = clamp((hoodD + 0.042)/qpx + 0.5, 0.0, 1.0)*clamp((q.y - 0.315)/qpx, 0.0, 1.0)*(1.0 - onFL);
+    float fl = step(0.5, onFL);
+    float lu = mix(1.0 + 2.0*hoodD/0.042, (q.y - yF)/0.020, fl);   // across it: +1 its top
+    float ls = mix(ang*16.7, q.x/0.022, fl) + lu*0.35;
+    float lw2 = wgRound(2.0*fract(ls) - 1.0);
+    float ll = (0.58 + 0.42*lu)*(0.62 + 0.38*wgRound(clamp(lu, -1.0, 1.0)))*(0.50 + 0.55*lw2) + 0.40*lw2*smoothstep(0.10, 0.70, lu);
+    ll = mix(0.70, ll, mmLod(0.024, qpx));
+    float onL = max(onFL, onBL);
+    col = mix(col, wick*1.55*0.75*(0.62 + 0.45*wgRound(bu)), onL);
+    sh = mix(sh, ll/0.75, onL);
+    gWgShade = sh;
+    ink = max(ink, mmInkP(q.y - yF + 0.020, qpx, 1.1));                        // the front lip over the wall
+    ink = max(ink, mmInkP(q.y - yF - 0.020, qpx, 1.0)*0.80);                   // ...and over the cushion
+    ink = max(ink, mmInkP(hoodD + 0.042, qpx, 1.0)*0.85*step(0.33, q.y)*(1.0 - onFL));   // the back lip's inner edge
     col *= 0.82 + 0.28*smoothstep(-0.5, 0.5, kq*q.x);
     bwQ9 = q0 - vec2(0.56, 0.0);
     }
@@ -34261,6 +34331,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float brim = wgEll(bq - vec2(0.0, 0.075), vec2(0.150, 0.045));
     float bw = mmBox(bq - vec2(0.0, 0.040), vec2(0.128, 0.040), 0.012);
     float onB = step(min(brim, bw), 0.0);
+    gWgShade = mix(gWgShade, 1.0, onB);   // (repair 128: the basket's modelling is not the bowl's)
     col = mix(col, vec3(0.82, 0.83, 0.80)*E*1.4*bwK9*(0.7 + 0.4*wgRound(clamp(bq.x/0.13, -1.0, 1.0))), onB);
     float water = wgEll(bq - vec2(0.0, 0.078), vec2(0.118, 0.030));
     col = mix(col, vec3(0.10, 0.18, 0.22)*E*bwK9, step(water, 0.0));
@@ -42351,11 +42422,14 @@ void main(){
        material noise: through E the blotch laid a grey cloud over the
        bales' straw, the "flat-shaded" look. Each paints its own wear) */
 #if MM_SH40 && MM_SH32 == 0
-    if (vShape > 39.5 && vShape < 40.5 && vSeed > 60.0)   /* (round 61 repair 113, the link budget: the kennels' program draws only
+    if (vShape > 39.5 && vShape < 40.5 && (vSeed > 60.0 || vSeed < 40.0))   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
-    if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0))
+    if ((vShape > 39.5 && vShape < 40.5 && (vSeed > 60.0 || vSeed < 40.0)) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0))
 #endif
+    /* (round 61 repair 128: and the dog's basket, < 40 -- through E the
+       blotch laid its grey cloud over the weave and the cushion, "one flat
+       magenta under grain") */
       lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
 #endif
 #if MM_SH40
