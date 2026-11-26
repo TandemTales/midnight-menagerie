@@ -34005,7 +34005,26 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       /* (each file in its wooden handle) */
       float flH = min(wgSeg(q, vec2(0.30, 0.990), vec2(0.30, 1.060), 0.016), wgSeg(q, vec2(0.37, 1.010), vec2(0.37, 1.075), 0.015));
       fl2 = min(fl2, flH);
-      float wire = abs(length(q - vec2(0.76, 1.15)) - 0.085) - 0.014;
+      /* (repair 125 A2, survey 37's both judges: "a flat gold ring", "the
+         ring has no thickness" -- a coil of copper wire, three turns hung
+         on their peg, each turn round and lit along its crest on the key's
+         side, the front turn over the ones behind) */
+      float wire = 1e3, wlam = 0.0, wcov = 0.0, wink = 0.0;
+      for (int j = 2; j >= 0; j--){
+        float fj = float(j);
+        vec2 wc = vec2(0.760 + (fj - 1.0)*0.013, 1.150 - (fj - 1.0)*0.008);
+        float wR = 0.082 + (fj - 1.0)*0.004;
+        vec2 wr = q - wc;
+        float wl = length(wr);
+        float wd = abs(wl - wR) - 0.0115;
+        float wIn = clamp(0.5 - wd/max(qpx, 1e-5), 0.0, 1.0)*(1.0 - wcov);
+        float wu = clamp((wl - wR)/0.0115, -1.0, 1.0);
+        wlam += wIn*max(dot(vec3(wr/max(wl, 1e-5)*wu, wgRound(wu)), L3), 0.0);
+        wink = max(wink, mmInkP(wd, qpx, 0.8)*(1.0 - wcov));
+        wcov += wIn;
+        wire = min(wire, wd);
+      }
+      wlam /= max(wcov, 1e-3);
       float tools = min(min(pl, sn), min(hm, fl2));
       /* the shadow: the same drawing, a little down and AWAY from the key */
       vec2 so = vec2(kq*0.018, 0.018);
@@ -34014,6 +34033,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float hmS = min(wgSeg(q + so, vec2(0.06, 0.975), vec2(0.06, 1.215), 0.012), mmBox(q + so - vec2(0.06, 1.245), vec2(0.075, 0.024), 0.008));
       float snS = wgEll(q + so - vec2(-0.32, 1.215), vec2(0.024, 0.085));
       float flS = min(wgSeg(q + so, vec2(0.30, 0.990), vec2(0.30, 1.285), 0.012), wgSeg(q + so, vec2(0.37, 1.010), vec2(0.37, 1.27), 0.011));
+      flS = min(flS, abs(length(q + so - vec2(0.760, 1.150)) - 0.082) - 0.020);
       col *= 1.0 - 0.45*board*clamp(0.5 - min(min(plS, hmS), min(snS, flS))/max(qpx, 1e-5), 0.0, 1.0);
       /* the pegs: a brass knob under each tool's hang, lit on its shoulder */
       vec2 pv = q - vec2(-0.612, 1.300), pt;
@@ -34063,10 +34083,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       }
       float onTl = board*clamp(0.5 - tools/max(qpx, 1e-5), 0.0, 1.0);
       col = mix(col, metal*(0.22 + 1.25*lam) + vec3(0.86, 0.84, 0.78)*E*2.4*smoothstep(0.86, 0.96, lam), onTl);
-      float onWi = board*clamp(0.5 - wire/max(qpx, 1e-5), 0.0, 1.0);
-      col = mix(col, vec3(0.84, 0.60, 0.26)*E*1.7, onWi);
+      float onWi = board*min(wcov, 1.0);
+      col = mix(col, vec3(0.84, 0.40, 0.17)*E*2.0*(0.20 + 1.25*wlam) + vec3(1.00, 0.84, 0.62)*E*2.4*smoothstep(0.86, 0.96, wlam), onWi);
       ink = max(ink, mmInkP(tools, qpx, 0.9)*board*mix(0.85, 0.45, step(0.5, lam)));
-      ink = max(ink, mmInkP(wire, qpx, 0.8)*board*0.6);
+      ink = max(ink, wink*board*0.6);
       emit += vec3(1.0, 0.80, 0.50)*onWi*0.05;
     }
     /* the shelf along the board's head, its front edge in light */
