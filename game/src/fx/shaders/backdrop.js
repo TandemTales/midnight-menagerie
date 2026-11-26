@@ -39113,10 +39113,9 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
      Grounds', 23, 27 and 86, where 86 has returned above) */
-#if MM_SH27 == 0
-  float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
-  d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)*0.0035*w23;
-#endif
+  /* (round 61 repair 126d, the link: nor the Kennels' -- its things are
+     made things, timber and tin and canvas, and its things' own fields
+     draw their edges; the 3.5 mm wobble was three noise taps a pixel) */
   /* (repair 119c, the link budget, and both of 119b's judges on the
      pumpkins' leaves -- "stair-stepped" edges: in the Pumpkin Grounds'
      program the outline's 3.5 mm noise wobble is gone. A pumpkin, its stem,
@@ -41171,8 +41170,8 @@ void main(){
   if (vShape <= 61.5)
 #endif
 #if MM_SH40
-  N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves)
-                         (mmFbm2k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
+  N = normalize(N + vec3((mmFbm1k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 126d, the link: one)
+                         (mmFbm1k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
 #else
   N = normalize(N + vec3((mmFbm3(vUv*9.0 + vSeed*3.1) - 0.5)*brk,
                          (mmFbm3(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
