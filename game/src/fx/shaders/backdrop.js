@@ -31112,6 +31112,9 @@ float wgBnThing(vec2 o, float k, out float gl){
     float g2, w2;
     d = wgLanBody(o/0.52, 0.0, g2, w2)*0.52;
     gl = g2*0.52;
+    /* (repair 125: and its wire bail, from the hood's rim over the top) */
+    vec2 ql = o/0.52;
+    d = min(d, max(abs(length(ql - vec2(0.0, 0.36)) - 0.165) - 0.012, 0.36 - ql.y)*0.52);
   } else if (k < 3.5) {
     /* a brass fount waiting for its burner, and an oil can with its spout */
     d = wgEll(o - vec2(-0.04, 0.060), vec2(0.075, 0.060));
@@ -34182,19 +34185,96 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         if (td < 0.02) {
           float on = clamp(0.5 - td/max(qpx, 1e-4), 0.0, 1.0);
           float ong = clamp(0.5 - gl/max(qpx, 1e-4), 0.0, 1.0);
-          vec3 brass = vec3(0.80, 0.58, 0.25)*E*1.35*(0.55 + 0.70*wgRound(clamp(o.x/0.09, -1.0, 1.0)))
-                     * (1.0 + 0.30*kq*clamp(o.x/0.09, -1.0, 1.0));
-          /* glass against the dark board: ROUND, not flat (round 39 graft,
-             CHALCEDONY's) -- dark and clear through its body, lit toward its
-             rim, and a point of the shop's light in it on the key's side */
-          vec3 glass = vec3(0.32, 0.40, 0.46)*E*(0.50 + 1.05*smoothstep(-0.035, 0.0, gl));
-          emit += vec3(1.00, 0.88, 0.66)*0.40*clamp(0.5 - (length(o - vec2(-kq*0.020, 0.080)) - 0.008)*1.15/max(qpx, 1e-4), 0.0, 1.0)*ong;
-          vec3 c = mix(brass, glass, ong);
-          if (kk > 1.5 && kk < 2.5) c = mix(vec3(0.58, 0.12, 0.08)*E*1.2, glass, ong);
+          /* (round 61 repair 125, survey 35's both weakest-judges and survey
+             37's: "red lantern silhouettes with flat blue glass, olive
+             oil-lamp shapes", "each fill is one flat value". Each thing
+             modelled as itself in the shop's light, from the key's side and
+             above: a lamp's brass fount a ball with a lit shoulder, a dark
+             underside and a hot point; its foot, stem and collar turned,
+             the foot's top catching; a storm lantern's tin -- red, green or
+             blued, by a hash -- round, its hood's brass rim and its wire
+             bail lit on top, its cage's hoops lit, a darker back pane seen
+             through its glass; and all the glass SEE-THROUGH, the board
+             behind it, a lit edge each side -- the key's the brighter -- and
+             one sharp light down the key's side of a chimney) */
+          vec3 L3 = normalize(vec3(kq*0.55, 0.62, 0.56));
+          float th = mmHash11(seed*5.3 + fi*1.37 + 0.4);
+          vec3 brass = vec3(0.95, 0.58, 0.18)*E*1.45;
+          vec3 tin = (th < 0.70 ? vec3(0.58, 0.12, 0.08) : (th < 0.88 ? vec3(0.12, 0.30, 0.18) : vec3(0.11, 0.12, 0.15)))*E*1.25;
+          vec3 base = brass;
+          float lam = 0.0, xh = 0.0, yh0 = 1.0, yh1 = 0.0;
+          if (kk < 0.5) {
+            vec2 e = (o - vec2(0.0, 0.135))/vec2(0.085, 0.060);
+            if (dot(e, e) < 1.0) lam = dot(vec3(e, wgRound(length(e))), L3);
+            else {
+              float u = clamp(o.x/(o.y < 0.030 ? 0.070 : (o.y < 0.092 ? 0.018 : 0.036)), -1.0, 1.0);
+              lam = dot(vec3(u, 0.0, wgRound(u)), L3) + 0.40*step(o.y, 0.030)*smoothstep(0.012, 0.026, o.y);
+            }
+            xh = 0.012; yh0 = 0.300; yh1 = 0.395;
+          } else if (kk < 1.5) {
+            xh = 0.013; yh0 = 0.110; yh1 = 0.215;
+          } else if (kk < 2.5) {
+            vec2 ql = o/0.52;
+            base = tin;
+            float hwp = ql.y < 0.090 ? 0.150 : (ql.y < 0.375 ? 0.122 : (ql.y < 0.475 ? max(0.160 - (ql.y - 0.375)*1.15, 0.03) : 0.046));
+            float u = clamp(ql.x/hwp, -1.0, 1.0);
+            lam = dot(normalize(vec3(u, (ql.y > 0.375 && ql.y < 0.475) ? 0.55 : 0.0, wgRound(u) + 0.05)), L3);
+            /* the hood's rim, the cap and the ring: brass */
+            if ((ql.y > 0.372 && ql.y < 0.394) || ql.y > 0.468) base = brass;
+            float bl = abs(length(ql - vec2(0.0, 0.36)) - 0.165);
+            if (ql.y > 0.36 && bl < 0.016) {
+              base = brass;
+              vec2 bn = normalize(ql - vec2(0.0, 0.36));
+              lam = dot(normalize(vec3(bn*0.85, 0.5)), L3);
+            }
+            xh = 0.036; yh0 = 0.070; yh1 = 0.170;
+          } else if (kk < 3.5) {
+            vec2 e = (o - vec2(-0.04, 0.060))/vec2(0.075, 0.060);
+            if (dot(e, e) < 1.0) lam = dot(vec3(e, wgRound(length(e))), L3);
+            else {
+              if (o.x > 0.045) base = tin;
+              float u = clamp(o.x > 0.045 ? (o.x - 0.09)/0.040 : (o.x + 0.04)/0.020, -1.0, 1.0);
+              lam = dot(vec3(u, 0.0, wgRound(u)), L3);
+            }
+          } else {
+            lam = 0.25 + 0.70*smoothstep(0.004, 0.018, o.y);
+          }
+          lam = max(lam, 0.0);
+          vec3 c = base*(0.14 + 1.30*lam*lam + 0.15*lam);
+          /* (the hot point on the brass is LIGHT, laid on after the prop's
+             ceiling as a lamp's glass is: in the paint it hit the ceiling and
+             was lost) */
+          float spB = smoothstep(0.90, 0.99, lam)*(1.0 - ong);
+          emit += vec3(1.00, 0.84, 0.56)*spB*0.30*on;
+          /* the glass: the board through it, its two edges lit */
+          float rimB = clamp(1.0 + gl/(2.0*qpx), 0.0, 1.0);
+          vec3 gC = col*vec3(0.78, 0.88, 0.96) + vec3(0.04, 0.06, 0.08)*E
+                  + vec3(0.66, 0.76, 0.86)*E*1.5*rimB*(kq*o.x > 0.0 ? 1.0 : 0.5)
+                  + vec3(0.30, 0.36, 0.42)*E*smoothstep(-0.040, 0.0, gl);
+          if (kk > 1.5 && kk < 2.5) {
+            /* the storm lantern's back pane darker than its front, its
+               cage over it: the hoops lit on top, the uprights in shade */
+            vec2 ql = o/0.52;
+            gC *= mix(1.0, 0.68, step(gl, -0.030));
+            gC += vec3(0.56, 0.62, 0.68)*E*0.85*smoothstep(-0.02, 0.09, kq*ql.x)*step(gl, -0.006);
+            float wv = mix(1e3, min(abs(ql.x), abs(abs(ql.x) - 0.092)), step(0.08, ql.y)*step(ql.y, 0.375));
+            float wh = max(min(abs(ql.y - 0.118), abs(ql.y - 0.335)), abs(ql.x) - 0.13);
+            float wpx = qpx/(0.52*1.15);
+            gC = mix(gC, tin*0.45, clamp(1.2 - wv/wpx, 0.0, 1.0));
+            gC = mix(gC, mix(tin*0.70, brass*1.25, step(0.0, ql.y - 0.118 - (ql.y > 0.2 ? 0.217 : 0.0))), clamp(1.2 - wh/wpx, 0.0, 1.0));
+          }
+          float hlG = mmInkP(o.x - kq*xh, qpx/1.15, 0.9)*step(yh0, o.y)*step(o.y, yh1);
+          gC += vec3(0.86, 0.90, 0.94)*E*1.9*hlG;
+          emit += vec3(0.80, 0.86, 0.92)*hlG*ong*0.16;
+          emit += vec3(1.00, 0.88, 0.66)*0.40*clamp(0.5 - (length(o - vec2(kq*0.020, kk > 3.5 ? 0.095 : (kk < 0.5 ? 0.280 : 0.080))) - 0.008)*1.15/max(qpx, 1e-4), 0.0, 1.0)*ong;
+          c = mix(c, gC, ong);
           col = mix(col, c, on);
+          /* (the board's lines and the tools' pens stop at the thing in
+             front of them; through its glass they show, fainter) */
+          ink *= 1.0 - on*(1.0 - 0.6*ong);
           float edge = mmInkP(gl + 0.006, qpx, 1.2)*step(0.0, kq*o.x);
           emit += vec3(0.62, 0.72, 0.84)*edge*0.18;
-          ink = max(ink, mmInkP(td, qpx, 1.0)*0.9);
+          ink = max(ink, mmInkP(td, qpx, 1.0)*(kq*o.x > 0.0 ? 0.55 : 0.95));
           ink = max(ink, mmInkP(gl, qpx, 1.0)*0.5);
           /* the lamp it works by is burning */
           if (kk < 0.5 && (abs(fi - 1.0) < 0.5 || mmHash11(seed*9.1 + fi) < 0.35)) {
