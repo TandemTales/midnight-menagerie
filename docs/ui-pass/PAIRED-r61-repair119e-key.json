@@ -1,0 +1,14 @@
+{
+ "SURVEY-room-pumpkin-courtyard": {
+  "new_is_A": false
+ },
+ "SURVEY-room-pumpkin-gate": {
+  "new_is_A": false
+ },
+ "SURVEY-room-pumpkin-patch": {
+  "new_is_A": false
+ },
+ "SURVEY-room-pumpkin-pond": {
+  "new_is_A": true
+ }
+}
