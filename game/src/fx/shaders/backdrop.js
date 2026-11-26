@@ -31707,7 +31707,7 @@ float ydHaft(vec2 p, float seed){
   float hr = seed < 62.5 ? 0.020 : 0.014;
   vec2 pa = p - vec2(0.18, 0.56), ba = (seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74)) - vec2(0.18, 0.56);
   float t = clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0);
-  gTrHR = hr*(0.62 + 0.38*smoothstep(0.0, 0.25, t));
+  gTrHR = hr*(0.62 + 0.38*smoothstep(0.0, 0.25, t))*(0.80 + 0.20*t);   // (126e: and tapering all its length toward the bowl)
   return length(pa - ba*t) - gTrHR;
 }
 /* (round 61 repair 126d, the link: each part's distance as the field takes
@@ -32232,6 +32232,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float bS = seed < 62.5 ? 1.35 : 1.0;
     float pxS = px/bS;
     vec2 sq = (p - vec2(seed < 62.5 ? 0.136 : 0.150, 0.556))/bS;   // (there a little off its thicker haft's foot)
+    sq = vec2(0.982*sq.x + 0.191*sq.y, 0.982*sq.y - 0.191*sq.x);   // (126e: tipped in the heap, its far lip higher toward the haft)
     float sr = wgEll(sq, vec2(0.044, 0.016));                                     // the rim
     float sb = min(sr, wgEll(sq + vec2(0.0, 0.009), vec2(0.040, 0.015)));         // and the near wall below it
     float tF = max(0.0055, 2.1*pxS), tN = max(0.0030, 1.0*pxS);                   // the far lip's depth, the near lip's
@@ -32254,9 +32255,16 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     col = mix(col, mix(tinC, inT, onSi), onSb);
     float sRing = (1.0 - wall)*(1.0 - onSi);
     gWgShade = mix(gWgShade, 1.0 + sRing*mix(0.35, 0.75 + 0.45*clamp(kk*sq.x/0.044 + 0.4, 0.0, 1.0), farL), onSb);
-    ink = max(ink, mmInkP(sb, pxS, 1.0)*0.85);
-    ink = max(ink, mmInkP(sr, pxS, 1.0)*0.55*step(sq.y, -0.002)*onSb);   // under the near rim
-    ink = max(ink, mmInkP(si, pxS, 1.0)*mix(0.30, 0.45, farL));          // the lips' inner edges
+    /* (round 61 repair 126e -- both of 126d's judges: "lies flat on the heap
+       like a sticker", "a flat silver lens". The bowl SUNK in the heap: tipped
+       (above), and the heap's own pellets lying over its near lip and outer
+       wall, over the lip into the hollow on its low side, away from the haft) */
+    float bur = pin*onSb*step(sq.y, -0.0125 + 0.0035*smoothstep(0.0, -0.040, sq.x));
+    col = mix(col, feedC, bur);
+    gWgShade = mix(gWgShade, 1.0 + 0.50*crestL, bur);
+    ink = max(ink, mmInkP(sb, pxS, 1.0)*0.85*(1.0 - bur));
+    ink = max(ink, mmInkP(sr, pxS, 1.0)*0.55*step(sq.y, -0.002)*onSb*(1.0 - bur));   // under the near rim
+    ink = max(ink, mmInkP(si, pxS, 1.0)*mix(0.30, 0.45, farL)*(1.0 - bur));          // the lips' inner edges
     /* (round 61 repair 126b -- judge 1: "a hairline" in the wash room;
        judge 2: "a flat tan bar with no shading" -- its light was turned
        to the key across its slant, and with the key at the right it came
@@ -32270,8 +32278,9 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float onH = clamp(0.5 - scoop/px, 0.0, 1.0);
     float hsn = 1.0 - smoothstep(0.0, 0.30, abs(hu - 0.38));
     col = mix(col, vec3(0.66, 0.50, 0.31)*E*1.60*(0.46 + 0.66*smoothstep(-0.80, 0.45, hu) + 0.10*kk*hu), onH);
-    gWgShade = mix(gWgShade, 1.0 + 0.40*hsn, onH);
-    ink = max(ink, mmInkP(scoop, px, 1.0)*mix(0.90, 0.45, step(0.0, hu)));
+    float hle = smoothstep(0.52, 0.80, hu);   // (126e -- judge 2: "no lit edge": its upper arris lit, a lighter pen over it, the full pen under)
+    gWgShade = mix(gWgShade, 1.0 + 0.40*hsn + 0.55*hle, onH);
+    ink = max(ink, mmInkP(scoop, px, 1.0)*mix(1.0, 0.30, step(0.0, hu)));
     /* the bowls, white enamel with a blue rim, water and meal in them */
     /* (round 61 repair 126, the link budget: the nearer bowl only, not a
        loop over both -- the other's every term is 0 at a pixel 2 m off) */
