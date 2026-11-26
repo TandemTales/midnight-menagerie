@@ -36440,20 +36440,88 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   wfLay(col, ink, hand, vec3(0.94, 0.82, 0.72)*(0.60 + 0.55*fS), px, 0.8);
   wfLay(col, ink, arm, frock*(0.62 + 0.55*aS)*(1.0 + 0.30*smoothstep(0.55, 0.59, c.y)), px, 0.8);
   col = mix(col, vec3(0.90, 0.86, 0.80)*(0.62 + 0.55*aS), wfIn(max(arm, -(length(c - vec2(-0.163, 0.512)) - 0.012)), px)*step(c.y, 0.522));
-  /* the bear: brown plush, a paler muzzle, boot-button eyes, a ribbon */
-  float fur = 0.80 + 0.30*mmNoise(b*60.0);
-  vec3 bear0 = vec3(0.56, 0.38, 0.22)*fur;
-  wfLay(col, ink, min(bl, ba), bear0*0.80, px, 0.85);
-  wfLay(col, ink, bb, bear0*(0.75 + 0.35*smoothstep(0.05, 0.30, b.y)), px, 0.9);
-  wfLay(col, ink, be, bear0*0.85, px, 0.9);
-  col = mix(col, vec3(0.80, 0.62, 0.48), wfIn(min(length(b - vec2(-0.068, 0.495)) - 0.018, length(b - vec2(0.068, 0.495)) - 0.018), px));
-  wfLay(col, ink, bh, bear0, px, 0.9);
-  float muz = wfEll(b - vec2(0.0, 0.395), vec2(0.042, 0.034));
-  col = mix(col, vec3(0.82, 0.66, 0.50), wfIn(muz, px));
-  col = mix(col, vec3(0.05), wfIn(min(length(b - vec2(-0.034, 0.445)) - 0.011, min(length(b - vec2(0.034, 0.445)) - 0.011, wfEll(b - vec2(0.0, 0.41), vec2(0.014, 0.010)))), px));
-  float rib = max(abs(b.y - 0.33) - 0.016, abs(b.x) - 0.09);
-  rib = min(rib, min(wfEll(b - vec2(-0.03, 0.33), vec2(0.03, 0.025)), wfEll(b - vec2(0.03, 0.33), vec2(0.03, 0.025))));
-  wfLay(col, ink, rib, vec3(0.70, 0.18, 0.24), px, 0.7);
+  /* ROUND 61 REPAIR 131: THE BEAR A PLUSH BEAR. Survey 36's judge: "translucent
+     mud: its arm and leg joints are drawn as circle outlines straight
+     through the body ... the floor grain shows at its belly", its brightest
+     pixel 72. ONE solid form, painted once over its whole silhouette and
+     taking away every pen line under it (wfLay had kept each part's outline
+     through the parts laid over it): the ears, the body, the arms over it,
+     the legs out toward you, the head; where a part lies on the body only a
+     seam -- the body a shade darker against it -- and the pen on the bear's
+     outer edge alone. Each part turned in the
+     round to the light from above on the key's side, a clear lit side and a
+     shaded side; the plush in clumps, each lit on the lip toward the light
+     round a darker core; the muzzle, the inner ears and the paw pads paler
+     felt; bead eyes with a catchlight, a stitched nose and mouth, the bow
+     with a lit fold on each loop. */
+  vec3 Lb = normalize(vec3(0.55*kq, 0.75, 0.40));
+  vec3 plush = vec3(0.66, 0.45, 0.26);
+  vec3 felt = vec3(0.96, 0.80, 0.62);
+  /* the clumps: a half-drop of tufts 3 cm across, each its own place */
+  vec2 cg = b/0.030;
+  cg.x += 0.5*mod(floor(cg.y), 2.0);
+  float ch = mmHash21(floor(cg));
+  vec2 cf = fract(cg) - 0.5 - (vec2(ch, fract(ch*17.31)) - 0.5)*0.30;
+  float ck = length(cf)/0.46;
+  float clump = smoothstep(0.40, 0.85, ck)*smoothstep(0.0, 0.70, dot(cf, Lb.xy)/max(length(cf), 1e-4));
+  float cgap = smoothstep(0.78, 1.02, ck);
+  /* each pixel turned by the part on top there -- the ears, then the body,
+     the arms over it, the legs, the head -- from that part's own centre
+     and half-size, one light and one paint for the whole bear */
+  vec2 pc = vec2(0.068*sign(b.x + 1e-5), 0.495), pr = vec2(0.036);
+  if (bb < 0.0) { pc = vec2(0.0, 0.20); pr = vec2(0.115, 0.150); }
+  if (ba < 0.0) { pc = vec2(0.125*sign(b.x + 1e-5), 0.22); pr = vec2(0.042, 0.085); }
+  if (bl < 0.0) { pc = vec2(sign(b.x - 0.0025)*0.0775, 0.055); pr = vec2(0.060, 0.050); }
+  if (bh < 0.0) { pc = vec2(0.0, 0.42); pr = vec2(0.092); }
+  vec2 pu = (b - pc)/pr;
+  float pl = smoothstep(0.02, 0.36, dot(vec3(pu, sqrt(max(1.0 - dot(pu, pu), 0.0))), Lb));
+  float bIn = wfIn(bear, px);
+  col = mix(col, plush*mix(0.64, 1.62, pl)*(1.0 + (0.45*clump - 0.16*cgap)*(0.20 + 0.80*pl)), bIn);
+  ink *= 1.0 - bIn;
+  /* the inner ears and the paw pads on the soles toward you, felt */
+  col = mix(col, felt*(0.55 + 0.40*smoothstep(-0.02, 0.02, b.y - 0.49 + 0.3*kq*(abs(b.x) - 0.068))), wfIn(length(vec2(abs(b.x) - 0.068, b.y - 0.492)) - 0.019, px)*(1.0 - wfIn(bh, px)));
+  col = mix(col, felt*(0.62 + 0.40*smoothstep(-0.03, 0.03, b.y - 0.050 + 0.4*kq*(b.x - pc.x))), wfIn(wfEll(vec2(abs(b.x - 0.0025) - 0.080, b.y - 0.050), vec2(0.030, 0.027)), px));
+  ink = max(ink, mmInkP(wfEll(vec2(abs(b.x - 0.0025) - 0.080, b.y - 0.050), vec2(0.030, 0.027)), px, 1.0)*0.40*wfIn(bl, px));
+  /* the seams: the body a shade darker where an arm, a leg or the head
+     lies over it, and the head over the body */
+  float lim = min(min(ba, bl), bh);
+  col *= 1.0 - 0.32*(1.0 - wfIn(lim, px))*(1.0 - smoothstep(0.0, 0.016, lim))*wfIn(bb, px);
+  ink = max(ink, mmInkP(lim, px, 1.0)*0.22*wfIn(bb, px));
+  /* the muzzle, felt, standing out of the face: lit on its top */
+  vec2 mq = b - vec2(0.0, 0.395);
+  float muz = wfEll(mq, vec2(0.044, 0.035));
+  col = mix(col, felt*(0.58 + 0.55*smoothstep(-0.03, 0.03, mq.y + 0.5*kq*mq.x)), wfIn(muz, px));
+  ink = max(ink, mmInkP(muz, px, 1.0)*0.30*wfIn(bh, px));
+  /* the nose, stitched in black thread, a catchlight; the mouth's stitches */
+  float nose = wfEll(b - vec2(0.0, 0.410), vec2(0.016, 0.011));
+  col = mix(col, vec3(0.06, 0.04, 0.03), wfIn(nose, px));
+  float mth = min(wfSeg(b, vec2(0.0, 0.400), vec2(0.0, 0.384), 0.0022),
+                  max(abs(length(vec2(abs(b.x) - 0.011, b.y - 0.389)) - 0.011) - 0.0020, b.y - 0.386));
+  col = mix(col, vec3(0.10, 0.06, 0.04), wfIn(mth, px));
+  /* the bead eyes, each with its catchlight toward the key */
+  vec2 eq = vec2(abs(b.x) - 0.034, b.y - 0.445);
+  float eye = length(eq) - 0.011;
+  col = mix(col, vec3(0.03, 0.02, 0.02), wfIn(eye, px));
+  float cat = min(length(vec2(b.x - 0.034 - 0.004*kq, b.y - 0.449)), length(vec2(b.x + 0.034 - 0.004*kq, b.y - 0.449))) - 0.0035;
+  cat = min(cat, length(b - vec2(-0.004*kq, 0.414)) - 0.003);
+  col = mix(col, vec3(0.95, 0.92, 0.86), wfIn(cat, px));
+  emit += vec3(0.30, 0.28, 0.24)*wfIn(cat, px);
+  /* the bow at the neck: the band, two loops each lit on its upper fold,
+     the knot, two tails */
+  vec2 rq = b - vec2(0.0, 0.335);
+  float band = max(abs(rq.y) - 0.014, abs(rq.x) - 0.088);
+  float loops = wfEll(vec2(abs(rq.x) - 0.034, rq.y - 0.004), vec2(0.034, 0.022));
+  float tails = max(abs(abs(rq.x) - 0.016 - 0.30*(-rq.y)) - 0.009, max(rq.y + 0.050, -rq.y));
+  float knot = wfEll(rq, vec2(0.013, 0.015));
+  float rib = min(min(band, loops), min(tails, knot));
+  float fold = smoothstep(0.000, 0.010, rq.y - 0.002)*step(0.010, abs(rq.x));
+  vec3 ribC = vec3(0.84, 0.18, 0.24)*(0.70 + 0.95*fold)*(0.85 + 0.30*smoothstep(-0.05, 0.05, kq*rq.x));
+  ribC = mix(ribC, vec3(0.50, 0.08, 0.12), wfIn(knot, px));
+  col = mix(col, ribC, wfIn(rib, px));
+  ink *= 1.0 - wfIn(rib, px);
+  ink = max(ink, mmInkP(min(loops, knot), px, 1.0)*0.40*wfIn(rib, px));
+  /* the pen on the bear's outer edge alone */
+  ink = max(ink, mmInkP(bear, px, 1.0)*0.85);
 #if MM_SH51 || MM_SH87
 #if MM_SH87
   /* (and the nursery's green or red one, the same: its foot "a featureless
