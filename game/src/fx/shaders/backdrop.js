@@ -18755,6 +18755,43 @@ void main(){
        can drive the distance negative, which floods the joint over the whole
        stone -- the first attempt did exactly that, and the flagstone floors
        came back as blank bands with no joints in them at all. */
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+    /* ROUND 61 REPAIR 129 (survey 36, both weakest-judges: the crypt's near
+       floor "one plain sepia plane with only hairline joints", "an empty
+       sepia plane"). A crypt's flags are not one size: they are laid in
+       COURSES OF THEIR OWN DEPTH -- two to every 1.40 m, the pair split where
+       its own hash puts the joint, so a course is 0.50 to 0.90 m deep -- and
+       each course of stones of its own length, 0.70 to 1.20 m, one stone in
+       three cut in two across it. The courses wander by arithmetic, where
+       they wandered by two noise taps. The crypt's floor programs only. */
+    vec2 ww = w + vec2(sin(w.y*0.71 + uSeed*1.3) + 0.55*sin(w.y*1.93 + 2.1),
+                       sin(w.x*0.67 + 0.4) + 0.55*sin(w.x*1.71 + uSeed*0.7))*0.055;
+    float pr129 = floor(ww.y/1.40);
+    float pf129 = ww.y/1.40 - pr129;
+    float sp129 = 0.36 + 0.28*mmHash11(pr129*3.17 + uSeed*0.37 + 2.0);
+    float up129 = step(sp129, pf129);
+    float ch129 = mix(sp129, 1.0 - sp129, up129);
+    float row = pr129*2.0 + up129;
+    vec2 cell = vec2(0.70 + 0.50*mmHash11(row*1.91 + uSeed*0.29 + 7.3), 1.40*ch129);
+    float ox  = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cell.x;
+    float gx129 = (ww.x + ox)/cell.x;
+    float ix129 = floor(gx129);
+    gx129 -= ix129;
+    float hs129 = mmHash21(vec2(ix129, row) + 5.3);
+    /* (and in seven pairs of courses in ten, a LEDGER SLAB: the whole stone
+       of one of its two courses lying across a line drawn within 1.8 m of
+       the walk -- ld129, drawn with the flags below) */
+    float hp129 = mmHash11(pr129*5.71 + uSeed*0.53 + 1.9);
+    float ld129 = step(0.3, hp129)*(1.0 - abs(up129 - step(0.65, hp129)))
+                * (1.0 - step(0.5, abs(ix129 - floor(((fract(hp129*41.3) - 0.5)*3.6 + ox)/cell.x))));
+    float cut129 = (0.34 + 0.32*fract(hs129*13.7))*step(0.66, hs129)*(1.0 - ld129);   // where a cut stone is cut across; 0 whole
+    float rt129 = step(cut129, gx129)*step(0.001, cut129);              // 1 the far part of a cut stone
+    float x0129 = rt129*cut129;
+    float x1129 = 1.0 - (1.0 - cut129)*(1.0 - rt129)*step(0.001, cut129);
+    vec2 g  = vec2((gx129 - x0129)/(x1129 - x0129), (pf129 - up129*sp129)/ch129);
+    cell.x *= x1129 - x0129;
+    vec2 id = vec2(ix129*2.0 + rt129, row);
+#else
     vec2 cell = vec2(0.95, 0.70);
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * 0.30;
@@ -18768,6 +18805,7 @@ void main(){
     float ox  = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cell.x;
     vec2 g  = vec2(fract((ww.x+ox)/cell.x), fract(ww.y/cell.y));
     vec2 id = vec2(floor((ww.x+ox)/cell.x), row);
+#endif
     float slab = mmHash11(id.x*17.3 + id.y*31.7 + uSeed);
     float dx = min(g.x, 1.0-g.x)*cell.x;
     float dy = min(g.y, 1.0-g.y)*cell.y;
@@ -18785,6 +18823,120 @@ void main(){
          and the near one a shade; the stones worn a little paler down the
          walk to the range. 0 in every room without a calm near floor. */
       float jA = max(mp*1.15, 0.004);
+#if MM_FLAGK == 2 || MM_FLAGK == 3
+      /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
+         (the crypt floor ...) painted as material"): each flag's two broad
+         soft beds, one paler and one darker; one flag in five cracked across,
+         the crack a fine dark line with its lit lip; damp gone into a few of
+         the joints (greened below, r80Damp); each flag a little warm or a
+         little cool (r80Hue).
+         ROUND 61 REPAIR 129: AND EACH FLAG A WORN STONE, DRAWN. In the
+         stone's own metres (lp, from its near-left corner): its arrises each
+         wander on their own, so the joint between two stones is 2.0 to 3.4
+         cm and uneven, and a pen line far off (jA); a chip bitten out of the
+         far or the near arris in two stones of three; in one of four a
+         corner broken off and settled a shade lower, the break a dark line.
+         The joint RECESSED and packed with dark grit, a grain of it catching
+         the light here and there. Each stone its own value in a narrow range
+         about the floor's mean (0.70, as it was); its far arris worn to a lit
+         chamfer and its near edge in shade, the sides the same, lit on the
+         left where the key is; down the walk to the vault the tops polished
+         a shade paler inside their worn arrises. And here and there -- one
+         stone in each block of four by three, where it is whole -- a LEDGER
+         SLAB: a worn incised border and two or three rows of eroded
+         capitals. Given back to grvFloor's plain stone (gGrvLift) as repair
+         79 has it, so none of it reaches the slab or the kerbs. */
+      vec2 lp = g*cell;
+      float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+      float resF = 1.0 - smoothstep(0.05, 0.12, mp);
+      float jd = min(dx, dy);
+      vec2 mq = max(mpp, vec2(1e-5));
+      /* (every line here is drawn in PIXELS along its own normal: on the near
+         flags a pixel is a third as long across the floor (mpp.x) as along
+         it (mpp.y), and a line given the larger, mp, came out a soft brown
+         band wherever it ran up the frame -- a head joint, a stem) */
+      float hx = 0.013 + 0.010*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
+      float hy = 0.013 + 0.010*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
+      float ex = dx - hx, ey = dy - hy;
+      vec2 cc = vec2(cell.x*(0.15 + 0.70*h3), cell.y*step(0.5, h2));
+      float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.035 - 0.050*fract(h1*7.3), step(0.33, fract(h3*5.1)));
+      float sd = min(min(ex, ey), chip);
+      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(hx/mq.x, 0.6), dy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
+      vec2 cl = mix(lp, cell - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
+      float kL = length(vec2(1.0, 1.25)*mq);
+      float kP = (cl.x + 1.25*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
+      float hasK = step(0.75, fract(h2*5.3 + h1));
+      float sunk = (1.0 - smoothstep(-0.6, 0.6, kP))*hasK;
+      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0064/kL, 0.6)))*hasK;
+      vec2 gq = w/0.026;
+      float gh = mmHash21(floor(gq) + 2.7);
+      float grain = (1.0 - smoothstep(0.24, 0.24 + mp/0.026, length(fract(gq) - 0.3 - 0.4*vec2(gh, fract(gh*9.1)))))
+                  * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
+      float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
+      float cUp = step(cc.y, lp.y);
+      float lit = onY*step(0.5, g.y) + (1.0 - onY - onC)*0.55*step(g.x, 0.5) + onC*cUp;
+      float shd = onY*step(g.y, 0.5) + (1.0 - onY - onC)*0.55*step(0.5, g.x) + onC*(1.0 - cUp);
+      float bnd = (1.0 - smoothstep(0.0, 0.036 + 0.5*jA, sd))*(1.0 - jl);
+      float wear = smoothstep(2.6, 0.4, abs(w.x));
+      float nz = (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
+      pat = (0.50 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.03, 0.16, sd)*(0.14 + 0.08*h3)
+          + (0.42*lit - 0.30*shd)*bnd - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
+          - jl*(0.92 - 0.35*grain) + nz;
+      {
+        vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
+        vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
+        float mot = 0.16*exp(-dot(e1, e1)) - 0.15*exp(-dot(e2, e2));
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cL = length(vec2(-cn.y, cn.x)*mq);
+        float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0))/cL;
+        float cW = max(0.0025/cL, 0.5);
+        float cLen = 1.0 - smoothstep(0.18, 0.34 + 0.10*h3, abs(ca + 0.06*(h1 - 0.5)));
+        float hasC = step(0.62, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.04, 0.08, jd)*(1.0 - hasK);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
+        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
+        r80Damp = (1.0 - smoothstep(0.0, 0.10, jd))*step(0.70, h2)*(0.55 + 0.45*h3);
+        r80Hue = (h1 - 0.5)*resF;
+        pat += mot*resF - 0.40*crk + 0.12*cLip - 0.14*r80Damp;
+        /* the ledger slab (ld129, above) */
+        float resL = 1.0 - smoothstep(0.030, 0.050, mp);
+        if (ld129 > 0.5 && resL > 0.0) {
+          float wrn = smoothstep(0.50, 0.80, 0.5 + 0.5*sin((lp.x + lp.y)*9.0 + h1*6.3)*sin((lp.x - lp.y)*5.3 + h2*4.0));
+          /* its border a groove cut 7 cm in, its far wall catching the light
+             along the long sides; worn through where the feet went */
+          float onB = step(dy, dx);
+          float bM = mix(mq.x, mq.y, onB);
+          float bLn = (1.0 - smoothstep(-0.6, 0.6, abs(jd - 0.070)/bM - max(0.006/bM, 0.6)))*(1.0 - 0.80*wrn);
+          float bLp = (1.0 - smoothstep(0.3, 0.9, abs(dy - 0.070 - (0.006 + 1.2*mq.y)*(1.0 - 2.0*step(0.5, g.y)))/mq.y))
+                    * onB*(1.0 - bLn)*(1.0 - 0.80*wrn);
+          /* the letters: 15 cm capitals at a 12 cm pitch, one row, or two
+             (21 cm apart) on a deep slab, each row its own length; each
+             letter a few of the six strokes a capital is cut from (two stems,
+             three bars, a diagonal), 2.4 cm wide, some worn away and all
+             worn shallow */
+          vec2 tp = lp - cell*vec2(0.5, 0.52);
+          float rc = 0.105*sign(tp.y)*step(0.76, cell.y);
+          float rowHalf = (0.50 + 0.30*mmHash11(rc*31.0 + h2*17.0))*(0.5*cell.x - 0.14);
+          vec2 lq = vec2(tp.x/0.12, (tp.y - rc)/0.15 + 0.5);
+          float hl = mmHash21(vec2(floor(lq.x), rc*11.0) + h1*13.0);
+          vec2 um = vec2((fract(lq.x) - 0.125)/0.75*0.09, lq.y*0.15);
+          float sv = min(mix(1.0, abs(um.x), step(0.30, hl)), mix(1.0, abs(um.x - 0.09), step(0.5, fract(hl*3.1))));
+          float sh = min(min(mix(1.0, abs(um.y - 0.15), step(0.45, fract(hl*5.7))), mix(1.0, abs(um.y), step(0.55, fract(hl*7.9)))),
+                         mix(1.0, abs(um.y - 0.075), step(0.6, fract(hl*11.3))));
+          float dL = length(vec2(0.15, 0.09)/0.1749*mq);
+          float sdg = mix(1.0, abs(um.x*0.15 - um.y*0.09)/0.1749, step(0.72, fract(hl*13.1)));
+          float sP = min(min(sv/mq.x - max(0.012/mq.x, 0.6), sh/mq.y - max(0.012/mq.y, 0.6)), sdg/dL - max(0.012/dL, 0.6));
+          float inL = step(-0.012, um.x)*step(um.x, 0.102)*step(-0.012, um.y)*step(um.y, 0.162);
+          float sLn = (1.0 - smoothstep(-0.6, 0.6, sP))*inL
+                    * step(abs(tp.x), rowHalf)*step(0.11, jd)*(1.0 - 0.75*wrn)*(0.60 + 0.40*fract(hl*17.3));
+          pat += (0.30*bLp - 0.80*bLn - 0.88*sLn)*resL;
+        }
+      }
+      cellv = 0.35 + 0.40*slab;
+      gGrvLift = 0.70 + 0.10*wear + nz - pat;   // (repair 79: the plain stone for the graves, as it was)
+      gGrvCv = 0.55;
+#else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
       float arF = (1.0 - smoothstep(0.0, jA*1.6, abs(dy - 0.024)))*step(0.5, g.y)*step(0.024, dx);
@@ -18793,44 +18945,6 @@ void main(){
       pat = (0.50 + 0.40*slab) + 0.10*wear - jl*0.90 + 0.12*arF*(1.0 - jl) - 0.10*arN
           + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
       cellv = 0.35 + 0.40*slab;
-#if MM_FLAGK == 2 || MM_FLAGK == 3
-      gGrvLift = 0.40*(0.5 - slab) + jl*0.90 - 0.12*arF*(1.0 - jl) + 0.10*arN;   // (repair 79)
-      gGrvCv = 0.55;
-      /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
-         (the crypt floor ...) painted as material: today the grain is the
-         same fine stipple everywhere"). Each flag painted as STONE at the
-         flag's own scale, nothing per pixel: two broad soft mottles in it,
-         one paler and one darker (a stone's own beds); its edge worn to a
-         lit chamfer on the near side of the joint beyond it, broad and
-         soft, not a hairline; one flag in six cracked across, the crack a
-         fine dark line with its lit lip; and damp gone into a few of the
-         joints, darkening the stone along them (greened below, r80Damp).
-         Each flag a little warm or a little cool (r80Hue). Given back to
-         grvFloor's plain stone with the rest (gGrvLift), so none of it
-         reaches the slab or the kerbs. The crypt's floor programs only. */
-      {
-        vec2 lp = g*cell;
-        float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
-        float resF = 1.0 - smoothstep(0.05, 0.12, mp);
-        vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
-        vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
-        float mot = 0.16*exp(-dot(e1, e1)) - 0.15*exp(-dot(e2, e2));
-        float chF = (1.0 - smoothstep(0.016, 0.070, dy))*step(0.5, g.y)*smoothstep(0.012, 0.040, dx);
-        float chS = (1.0 - smoothstep(0.012, 0.050, dx))*step(0.5, g.x)*smoothstep(0.010, 0.030, dy);
-        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
-        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
-        float ca = dot(cp, cn);
-        float cd = dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0);
-        float cLen = 1.0 - smoothstep(0.18, 0.34 + 0.10*h3, abs(ca + 0.06*(h1 - 0.5)));
-        float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.004, 0.010, mp))*smoothstep(0.02, 0.06, min(dx, dy));
-        float crk = (1.0 - smoothstep(0.0025, 0.0025 + jA, abs(cd)))*hasC;
-        float cLip = (1.0 - smoothstep(0.0, jA*1.2, abs(cd - 0.0060 - jA*0.6)))*hasC*(1.0 - crk);
-        r80Damp = (1.0 - smoothstep(0.0, 0.10, min(dx, dy)))*step(0.70, h2)*(0.55 + 0.45*h3);
-        r80Hue = (h1 - 0.5)*resF;
-        float r80 = mot*resF + (0.13*chF + 0.07*chS)*(1.0 - jl)*resF - 0.40*crk + 0.12*cLip - 0.14*r80Damp;
-        pat += r80;
-        gGrvLift -= r80;
-      }
 #endif
 #if MM_FLAGK == 4
       r44Jl = jl; r44Ar = arF*(1.0 - jl); r44An = arN*(1.0 - jl);
@@ -20593,8 +20707,10 @@ void main(){
      level off without it. Delete it in a round that may move the Hedge.) */
   /* (round 61 repair 110: such a round -- not compiled into the Hedge's own
      program, MM_PAT 13, where it cost a tenth of the link time; repair 109c:
-     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it) */
-#if MM_PAT != 13 && MM_RUGK != 6
+     nor into the kennel range's, MM_RUGK 6, where it was a sixth of it;
+     repair 129: nor into the Crypt's two, MM_FLAGK 2 and 3, for the time
+     their flags' drawing costs) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 2 && MM_FLAGK != 3
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
