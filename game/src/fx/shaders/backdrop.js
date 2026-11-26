@@ -17303,6 +17303,7 @@ void main(){
 #endif
 #if MM_PAT == 14
   float r119Lf = 0.0, r119Sh = 1.0, r119Vn = 0.0;   // (round 61 repair 119d B: the patch's leaf, its light and shade, its pale veins)
+  float r119Dr = 0.0, r119Cu = 0.0;   // (round 61 repair 119f B: a dried leaf; a curled lobe's underside)
 #endif
 #if MM_FLOORX >= 1
   /* (round 22: 13, the maze's lawn, and 14, the pumpkin patch, are the
@@ -17992,7 +17993,9 @@ void main(){
         float li = floor(w.x/0.46 + rid*0.37);
         float sd = mod(li, 2.0) < 0.5 ? 1.0 : -1.0;
         vec2 lc = vec2(w.x - (li - rid*0.37 + 0.5)*0.46, dy - sd*0.15);
+#if MM_PAT != 14   /* (repair 119f B, the link: the patch's own leaf takes its angle in its own frame) */
         float la = atan(lc.y, lc.x);
+#endif
         /* (graft, all three judges: "the flat green stencil leaf blobs on the
            patch floor -> drawn vine leaves with shape, shaded veins, curling
            tendrils into the pumpkins, relief and shadow". A pumpkin leaf is
@@ -18001,8 +18004,12 @@ void main(){
            raised side, lying in its own shadow on the earth -- smaller than
            the blobs were, and darker, and one in three gone.) */
         float lsz = 0.15*(0.80 + 0.40*mmHash11(li*3.1 + rid));
+#if MM_PAT != 14
         float lob = 0.5 + 0.5*cos(la*5.0 + rid);
         float lr = lsz*(0.62 + 0.46*pow(lob, 0.6));
+#else
+        float lob, lr;
+#endif
 #if MM_PAT == 14
         /* (ROUND 61 REPAIR 119e B, judge 1 of 119d: "every floor leaf is the
            same clover stamp at the same angle" -- the lobes set by the row,
@@ -18014,17 +18021,37 @@ void main(){
            leaf's heart-shaped base and not a flower. Its size 0.8-1.2 as
            before) */
         float hS = mmHash11(li*5.3 + rid*3.7);
-        float tmL = sd*1.5708 + (mmHash11(li*1.7 + rid*4.1) - 0.5)*1.9;
+        /* (ROUND 61 REPAIR 119f B, both of 119e's judges: "one blade shape
+           lying horizontal, repeated everywhere"; all one green, "a bright
+           rim all the way round", the middle one "symmetric enough to read
+           as a moth". Every leaf had been squashed across the row in the
+           ground's own frame -- wider than long whichever way it pointed,
+           so the low eye laid them all flat along the frame -- and turned
+           only within a right angle of "away from the vine". Now each leaf
+           lies at its own angle, any way round, long along its own midrib;
+           its size over a wider range (0.6-1.3 of the old middle); its two
+           halves unlike -- one side's lobes fuller and set a little round
+           from the other's -- so no leaf mirrors about its midrib) */
+        lsz = 0.15*(0.62 + 0.68*mmHash11(li*3.1 + rid));
+        float tmL = 6.2832*mmHash11(li*1.7 + rid*4.1);
+        tmL -= 0.40*sin(2.0*tmL);   // (fewer pointing straight at the eye, where a leaf is a sliver)
         float nL = hS < 0.34 ? 3.0 : 5.0;
-        float tA = la - tmL;
+        vec2 dmL = vec2(cos(tmL), sin(tmL)), dnL = vec2(-dmL.y, dmL.x);
+        vec2 lce = vec2(dot(lc, dmL), 1.22*dot(lc, dnL));
+        float lrr = length(lce);
+        float hA = fract(hS*13.7);
+        float snT = lce.y/max(lrr, 1e-5);
+        float tA = atan(lce.y, lce.x) + 0.34*(hA - 0.5)*snT*snT*step(0.0, lce.y);
         lob = 0.5 + 0.5*cos(nL*tA);
         float lb4 = lob*lob; lb4 *= lb4;
         float lDp = hS < 0.34 ? 0.36 : (hS < 0.67 ? 0.34 : 0.22);
         lr = lsz*(1.08 - lDp - 0.10 + lDp*lob + 0.10*lb4*lb4)
-           * (1.0 - 0.32*smoothstep(-0.88, -1.0, cos(tA)));
-#endif
+           * (1.0 - 0.32*smoothstep(-0.88, -1.0, cos(tA)))
+           * (1.0 + 0.18*(hA - 0.5)*snT);
+#else
         vec2 lce = lc*vec2(1.0, 1.25);
         float lrr = length(lce);
+#endif
         float has = step(0.33, mmHash11(li*7.7 + rid*2.3));
 #if MM_PAT == 14
         /* (repair 119d B: its edge a pixel wide by the blade's own radius --
@@ -18033,13 +18060,25 @@ void main(){
         float lrW = clamp(length(vec2(dFdx(lrr), dFdy(lrr))), 0.25*mp, mp);
         float lEd = (lr - lrr)/lrW;                         // pixels in from its edge
         float leaf = smoothstep(-0.6, 0.6, lEd) * has;
+        /* (119f B: one leaf in three partly under the earth -- a side of it
+           gone under a ragged edge of soil, the soil's edge a pixel of
+           shade on the blade) */
+        float hB = fract(hS*29.3);
+        vec2 bD = vec2(cos(hB*40.0), sin(hB*40.0));
+        float bDs = (lsz*(0.22 + 0.40*fract(hB*7.1)) - dot(lc, bD)
+                     + 0.012*sin(dot(lc, vec2(-bD.y, bD.x))*80.0 + hB*20.0))/lrW;
+        float bur = step(hB, 0.333);
+        float bCv = mix(1.0, clamp(0.5 + bDs, 0.0, 1.0), bur);
+        leaf *= bCv;
+        float shadowL = (1.0 - smoothstep(lr - mp, lr + mp*3.0, length(lce + vec2(dot(vec2(-0.035, 0.030), dmL), 1.22*dot(vec2(-0.035, 0.030), dnL)))))
+                      * has * bCv * (1.0 - leaf);
 #else
         float leaf = (1.0 - smoothstep(lr - mp, lr + mp, lrr)) * has;
-#endif
         float shadowL = (1.0 - smoothstep(lr - mp, lr + mp*3.0, length((lc + vec2(-0.035, 0.030))*vec2(1.0, 1.25))))
                       * has * (1.0 - leaf);
         float vein = (1.0 - smoothstep(0.0, max(mp*1.2, 0.006)/max(lrr, 0.02), abs(sin((la + rid)*2.5))))
                    * step(lrr, lr*0.92) * leaf;
+#endif
 #if MM_PAT == 14
         /* ROUND 61 REPAIR 119d B: A LEAF LYING ON THE EARTH. Both of 119c's
            judges: these were "flat yellow-green cut-outs that read as
@@ -18054,10 +18093,9 @@ void main(){
            step lighter, their edge lit instead of inked. Same places, same
            sizes; no shadow or pool added. */
         {
-          vec2 dm = vec2(cos(tmL), sin(tmL)), dn = vec2(-dm.y, dm.x);
-          vec2 q = lc + 0.28*lsz*dm;                        // from the stalk's end, a little back of the middle
-          float u = dot(q, dm), v = dot(q, dn), sv = v < 0.0 ? -1.0 : 1.0;
-          float mN = max(length(dn*mpp), 1e-5);
+          vec2 dm = dmL, dn = dnL;
+          float u = lce.x + 0.28*lsz, v = lce.y, sv = v < 0.0 ? -1.0 : 1.0;   // (from the stalk's end, a little back of the middle; 119f: in the blade's own frame)
+          float mN = max(1.22*length(dn*mpp), 1e-5);
           /* (repair 119e B, both of 119d's judges: each vein "one straight
              light crease that reads as a fold", "pale, thick scratch-like
              lines". Fine lines a step lighter than the blade, each tapering
@@ -18097,15 +18135,27 @@ void main(){
           float j = mod(kk, nL);
           float l1 = 1.0 + floor(hL*(nL - 1.0)), l2 = mod(l1 + 2.0, nL);
           float lif = max(step(abs(j - l1), 0.5), step(abs(j - l2), 0.5)*step(0.5, fract(hL*7.3))*step(0.5, l2)*step(4.0, nL));   // (119e: a three-lobed leaf lifts one)
+          /* (119f B: one leaf in four curls up at an edge -- past the fold
+             its paler underside in its own shade, the fold the lit line; the
+             rest lie flat. No rim all the way round: the outermost pixel lit
+             only on the side toward the light and on a curl, a darker pen on
+             the far side. One leaf in five dried, brown-olive and crisp, its
+             pen darker) */
+          lif *= step(0.75, fract(hL*3.7));
           float fld = mmInkP(lrr - 0.62*lr, lrW, 1.0)*lif;   // the fold
           lif *= step(0.62*lr, lrr);
           float edg = 1.0 - smoothstep(0.7, 1.7, lEd);       // its outermost whole pixel
+          float dry = step(fract(hS*41.9), 0.20);
+          float fac = smoothstep(0.25, 0.75, dot(lc/max(length(lc), 1e-5), vec2(-0.6, 0.8)));
           float sh = mix(0.84, 1.12, lit)*(1.0 - 0.10*(1.0 - lob)*smoothstep(0.45, 0.90, lrr/lr));
-          sh *= mix(1.0, 1.36, lif)*(1.0 - 0.40*fld);
-          sh *= mix(1.0, mix(0.50, 1.55, lif), edg);
+          sh *= mix(1.0, 0.82, lif)*(1.0 + 0.60*fld);
+          sh *= mix(1.0, mix(mix(0.52, 0.40, dry), 1.20, max(fac, lif)), edg);
+          sh *= 1.0 - 0.35*bur*mmInkP(bDs - 1.0, 1.0, 1.2);   // (the soil's edge on the blade)
           r119Lf = leaf*mix(0.40, 1.0, res);
           r119Sh = mix(1.0, sh, mix(0.30, 1.0, res));
           r119Vn = vn*leaf;
+          r119Dr = dry*r119Lf;
+          r119Cu = lif*r119Lf;
         }
 #endif
         /* a tendril curling off the stem between leaves: a spiral of one turn */
@@ -19858,6 +19908,8 @@ void main(){
      half the earth under it -- which the lamps took to yellow-green -- its
      midrib and veins pale, and its light and shade drawn on it) */
   alb = mix(alb, vec3(0.014, 0.058, 0.036)*(0.80 + 0.40*cellv), 0.92*r119Lf);
+  alb = mix(alb, vec3(0.018, 0.047, 0.020)*(0.80 + 0.40*cellv), 0.92*r119Dr);   // (119f B: a dried leaf, brown-olive)
+  alb = mix(alb, mix(vec3(0.034, 0.062, 0.044), vec3(0.017, 0.042, 0.024), r119Dr/max(r119Lf, 1e-4))*(0.80 + 0.40*cellv), 0.92*r119Cu);   // (119f B: a curl's paler underside)
   alb *= mix(vec3(1.0), vec3(2.45, 2.35, 1.60), r119Vn);   // (119e B: a step lighter than the blade, in its green -- not the near-white crease)
   alb *= mix(1.0, r119Sh, r119Lf);
 #endif
@@ -26858,6 +26910,7 @@ float gPkCh = 1.0;        // (repair 119d C: how much of that hue's chroma main(
 vec4 gPkLr = vec4(1.0, 0.0, 1.0, 1.0);
 float gPkLx = 0.0;
 float gPkOB = 0.0;   // (repair 119d: this pumpkin sits on a bale -- its leaves lie in the straw, lit as the sky sees them)
+float gPkPn = 1.0;   // (repair 119f A: how much of the pen a ground leaf's edge takes -- its shaded edge all, its lit edge little)
 float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   float H = msz.y, W = msz.x*0.5;
@@ -28544,7 +28597,9 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
+#if MM_SH27 == 0   /* (repair 119f, the link: the Pumpkin Grounds' program draws only the bale here, which never reads it) */
   float mv = mmNoise(q*vec2(5.0, 9.0) + seed*7.0);
+#endif
   vec3 col = vec3(0.1);
   float ink = 0.0, moon = 0.0;
   vec3 emit = vec3(0.0);
@@ -41983,7 +42038,8 @@ void main(){
       float rr = clamp(dot(mb, mb), 0.0, 1.0);
       skin *= (0.48 + 0.62*sqrt(1.0 - rr)) * (0.86 + 0.24*clamp(mb.y, -1.0, 1.0));
     }
-    skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm3(sp*6.0 + vSeed*2.0));
+    /* (repair 119f, the link: the blotch's finest octave held at its mean -- mmFbm2k, one noise tap fewer) */
+    skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm2k(sp*6.0 + vSeed*2.0));
     vec3 stem = vec3(0.46, 0.44, 0.24)*(lum*1.30 + 0.040)*(0.80 + 0.40*grain);
     /* (round 61 repair 32: the leaves at a pumpkin's foot are LEAVES --
        at 1.70 / 0.045 they came out black on the flags, the "black blob
@@ -42056,10 +42112,30 @@ void main(){
            the vine's end in main(), a bronze leaf came back gold) */
         /* (repair 119d: a leaf in a bale's straw stays green -- a yellowing
            or bronze one there was a khaki blot the straw's own colour) */
-        float yl = fract(lh*3.1)*(1.0 - 0.70*gPkOB);
+        float kY = fract(lh*3.1);
+        float yl = kY*(1.0 - 0.70*gPkOB);
         vec3 lc = mix(vec3(0.30, 0.42, 0.13), vec3(0.45, 0.45, 0.17), yl*yl);
         lc = mix(lc, vec3(0.48, 0.31, 0.12), 0.80*step(0.84, fract(lh*7.9))*(1.0 - gPkOB));
-        lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
+        /* (ROUND 61 REPAIR 119f A, both of 119e's judges: the ground leaves
+           "flat lime cut-outs" in every room -- every leaf part-way to yellow
+           by its hash, every margin scorched toward yellow-brown, the lit
+           half a lime. On the ground now most leaves a deep warm leaf green;
+           one in five off it: one yellowing, one with a dry brown papery
+           edge (a crisp band, ragged with the lobes), one gone to bronze.
+           A leaf in a bale's straw as 119e left it) */
+        float gG = 1.0 - gPkOB, gYw = 0.0, gBz = 0.0;
+        float mgK = 0.60, mgP = 0.0;
+        if (gPkOB < 0.5) {
+          gYw = step(0.80, kY)*step(kY, 0.87);
+          mgP = step(0.87, kY)*step(kY, 0.94);
+          gBz = step(0.94, kY);
+          lc = mix(vec3(0.27, 0.43, 0.15), vec3(0.46, 0.45, 0.16), 0.80*gYw);
+          lc = mix(lc, vec3(0.47, 0.31, 0.13), 0.80*gBz);
+          mgK = 0.18;
+          gG = 1.0 - max(gYw, gBz);
+        }
+        lc = mix(lc, vec3(0.46, 0.33, 0.13), mgK*smoothstep(0.80, 0.98, rr));
+        lc = mix(lc, vec3(0.52, 0.41, 0.23), 0.92*mgP*smoothstep(0.69, 0.73, rr - 0.05*gPkLq.w));   // (119f A: the papery edge)
         lc = mix(lc, vec3(0.37, 0.515, 0.21), tu);   // (119b: its underside a pale sage, still green -- 119d C: a step greener, its pallor the milky lime survey 36's judges named)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
         /* (repair 119c: at the prop's light WITHOUT the wing's material
@@ -42128,6 +42204,16 @@ void main(){
           float cup = 0.93 + 0.13*(0.5 + 0.5*gPkLq.w);
           lfS = mix(0.78, 1.55, up)*cup;
           lfS = mix(lfS, max(lfS*mix(1.32, 1.24, tu), 1.30), 0.90*vein);
+          /* (repair 119f A: on the ground the shaded half and the cupped
+             hollows toward the sinuses a real step darker, the lit half a
+             touch up for it; each vein a fine line one step lighter than the
+             blade round it, in its own green -- not lifted to one pale value
+             across both halves) */
+          float gC = (1.0 - gPkOB)*lodC;
+          float cupG = 0.80 + 0.28*(0.5 + 0.5*gPkLq.w);
+          float lfG = mix(0.60, 1.70, up)*cupG;
+          lfG *= 1.0 + mix(0.30, 0.22, up)*vein;
+          lfS = mix(lfS, lfG, (1.0 - gPkOB)*(1.0 - tu));
           lfS = mix(lfS, (0.98 + 0.18*up)*(1.0 + 0.30*vein), 0.45*tu);
           /* the curl: a side lobe past its fold, on a leaf lying open on the
              flags (not one turned up already, not one lying in the straw) */
@@ -42148,7 +42234,12 @@ void main(){
              the outline's own pixel; the shaded half's tint a deeper green,
              where it was a blue that came back teal) -- (119c: in the blade's
              own pixels; on the curl, its turned-up rim lit) */
-          lfS *= 1.0 + max(mix(0.15, 0.60, up), 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
+          /* (repair 119f A: on the ground the moon's rim along the blade's far
+             edge -- the edge that faces the sky from this low eye -- and not
+             round the whole lit half, where it was the bright outline of a
+             cut-out; the curl's lit rim kept) */
+          float rimF = mix(1.0, 0.20 + 0.80*smoothstep(-0.30, 0.40, dot(nr, vec2(rbL.y, rbL.x))), gC);
+          lfS *= 1.0 + max(mix(0.15, 0.60, up)*rimF, 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
           /* (repair 119d C, both of survey 36's pair judges: the lit leaves
              "a pale, slightly milky lime that glows against the dark floor",
              "pale lettuce-green". The blade MODELLED, not washed: its shaded
@@ -42158,9 +42249,17 @@ void main(){
              more of its chroma at main()'s end; the veins and the curl's lit
              fold the only near-white) */
           float hol = 0.5 - 0.5*gPkLq.w;
-          leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), vec3(0.98, 1.05, 0.60), up), lodC);
-          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), 1.32, up)*(1.0 - 0.12*tu), lodC);
-          gPkCh = mix(gPkCh, 0.40, max(0.85*vein, 0.70*fdI)*lodC);
+          /* (repair 119f A: on a green leaf on the ground the lit half a deep
+             warm leaf green -- less red, the blue the lime had lost given
+             back -- at a little less chroma; its veins keep the blade's own
+             green) */
+          vec3 litT = mix(vec3(0.98, 1.05, 0.60), vec3(0.88, 1.05, 0.78), gG*(1.0 - tu));
+          leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), litT, up), lodC);
+          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), mix(1.32, 1.20, gG*(1.0 - tu)), up)*(1.0 - 0.12*tu), lodC);
+          gPkCh = mix(gPkCh, 0.40, max(0.85*vein*gPkOB, 0.70*fdI)*lodC);
+          /* (repair 119f A: the pen on its shaded edge only; the lit edge
+             carried by its value against the ground) */
+          gPkPn = mix(1.0, 0.12, up*(1.0 - cuP)*gC);
           lfS = mix(1.0, lfS, lodC);
           /* (repair 119e: in the straw the lit half at the ground leaves'
              warm green -- less red in it and a step less value than the
@@ -43474,7 +43573,7 @@ void main(){
      outermost pixel, by the blade's own field -- the 2.7 px band, taken off
      the whole prop's field a 2x2 quad at a time, was a third of a small
      leaf and stepped round every lobe: "rubbery", "stair-stepped") */
-  sil = mix(sil, 0.85*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);
+  sil = mix(sil, 0.85*gPkPn*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);   // (119f A: x gPkPn)
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
