@@ -42242,13 +42242,11 @@ void main(){
           /* (repair 119f A: on a green leaf on the ground the lit half a deep
              warm leaf green -- less red, the blue the lime had lost given
              back -- at a little less chroma; its veins keep the blade's own
-             green, a touch warmer) */
+             green) */
           vec3 litT = mix(vec3(0.98, 1.05, 0.60), vec3(0.88, 1.05, 0.78), gG*(1.0 - tu));
           leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), litT, up), lodC);
-          leaf *= mix(vec3(1.0), vec3(1.05, 1.02, 0.90), vein*gC);
           gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), mix(1.32, 1.20, gG*(1.0 - tu)), up)*(1.0 - 0.12*tu), lodC);
-          gPkCh = mix(gPkCh, mix(0.40, 1.0, 1.0 - gPkOB), 0.85*vein*lodC);
-          gPkCh = mix(gPkCh, 0.40, 0.70*fdI*lodC);
+          gPkCh = mix(gPkCh, 0.40, max(0.85*vein*gPkOB, 0.70*fdI)*lodC);
           /* (repair 119f A: the pen on its shaded edge only; the lit edge
              carried by its value against the ground) */
           gPkPn = mix(1.0, 0.12, up*(1.0 - cuP)*gC);
