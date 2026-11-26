@@ -31503,8 +31503,10 @@ float ydHaft(vec2 p, float seed){
   return length(pa - ba*t) - gTrHR;
 }
 /* (round 61 repair 126d, the link: each part's distance as the field takes
-   it, kept for the paint, which ran every one of them again a moment later
-   with the same p -- as the bales' gYdD and the sack's gFd109) */
+   it, kept (gTr..). The paint reading them instead of running them again
+   measured no faster -- slower, after part F (1.089 against 1.036 over
+   eca3037d, 8 rounds alternated): the D3D compiler lays the program out
+   its own way. So the paint runs its own, and these are the field's) */
 float gTrFr = 1e3, gTrTp = 1e3, gTrEn = 1e3, gTrLg = 1e3, gTrHf = 1e3, gTrBw = 1e3, gTrPl = 1e3;
 float ydTroughSD(vec2 m, float seed){
   gTrFr = ydTroughF(m); gTrTp = ydTroughT(m);
@@ -31807,11 +31809,14 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
   vec3 col = vec3(0.3)*E;
   {
     /* ---- THE FEEDING TROUGH ---- */
-    /* (126d, the link: the parts' distances as the field took them) */
-    float fr = gTrFr, tp = gTrTp;
-    float ends = gTrEn;
-    float legs = gTrLg;
-    float scoop = gTrHf;   // (126c: its end round in the wash room; 126d: its neck)
+    float fr = ydTroughF(p), tp = ydTroughT(p);
+    float ends = mmBox(vec2(abs(p.x) - 0.78, p.y - 0.43), vec2(0.035, 0.14), 0.006);
+    vec2 a = vec2(abs(p.x), p.y);
+    float legs = min(min(wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030),
+                         wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
+                     mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
+    float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
+    float scoop = ydHaft(p, seed);   // (126c: its end round in the wash room; 126d: its neck)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -32065,7 +32070,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     {
       bool i0 = p.x < 0.01;
       vec2 bq = p - vec2(i0 ? -1.02 : 1.04, 0.0);
-      float bw = gTrBw;   // (126d, the link: the field's)
+      float bw = ydBowl(bq);
       float rim = wgEll(bq - vec2(0.0, 0.070), vec2(0.150, 0.042));
       float onB = clamp(0.5 - bw/px, 0.0, 1.0);
       col = mix(col, vec3(0.80, 0.80, 0.77)*E*1.45*(0.62 + 0.45*wgRound(clamp(bq.x/0.14, -1.0, 1.0))), onB);
@@ -32080,7 +32085,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     /* (round 61 repair 126 A) the pellets spilled on the flags at its foot,
        the feed's colour lit on their upper side and inked round, and the
        straw's pieces gold -- in the lamps' light, not the trough's shade */
-    float pel = gTrPl;   // (126d, the link: the field's; gTrH126 and gTrU126 with it)
+    float pel = ydTrPellet(p, seed);
     float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
     col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
                    *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
