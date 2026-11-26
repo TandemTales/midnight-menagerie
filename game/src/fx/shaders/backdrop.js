@@ -28836,6 +28836,15 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       vec2 dir = normalize(vec2(cos(an), 0.42*sin(an)));
       float L = 0.020 + 0.040*fract(h1*13.1);
       vec2 c = vec2((ci + 0.30 + 0.40*h1)*0.075, 0.006 + L*abs(dir.y) + 0.014*fract(h1*3.3));
+      /* (repair 119f C, judge 2 of 119e: "a few loose stalks proud of the
+         face". On every bale the stalk of the cell just past the
+         shaded end hangs over the cut end's lower edge: from the flags up
+         across the arris onto the end's foot) */
+      float lnC = step(abs(ci - (kq > 0.0 ? -7.0 : 6.0)), 0.5);
+      has = max(has, lnC);
+      dir = mix(dir, vec2(kq*0.555, 0.832), lnC);
+      L = mix(L, 0.056 + 0.010*fract(h1*13.1), lnC);
+      c = mix(c, vec2(-kq*(0.458 + 0.012*h1), 0.054), lnC);
       vec2 nr = vec2(-dir.y, dir.x);
       vec2 pa = q - c + dir*L;
       float t = clamp(dot(pa, dir)/(2.0*L), 0.0, 1.0);
@@ -28964,12 +28973,44 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        over the smaller). (The hole in an end's middle cut to fit the link:
        at three to five pixels an end it was a pixel, and the dark gaps are
        the brief's "dark centre or gap") */
+    /* (ROUND 61 REPAIR 119f C, both of 119e's judges: the cut end "small
+       and noisy, with no depth", near "cobble"; judge 2: "a darker core
+       and a few loose stalks proud of the face". DEPTH: the bundle packed
+       tighter at its middle -- the core a step darker and coarser than its
+       rim, its small ends gone so the large ones stand in deeper gaps; each
+       end at its own depth, one in three proud of the face and catching the
+       light on its upper rim, one in three sunk in shade under the ends
+       above it; short lit stalks lying across the face on the slant, each
+       with its shadow under it; and one hanging over the lower edge from
+       the flags -- the loose stalks' own, above) */
+    float coreE = 1.0 - smoothstep(0.30, 0.85, length(vec2((e - 0.420)/0.052, (q.y - 0.205)/0.165)));
+    cv2 *= 1.0 - 0.90*coreE;
     float s1 = step(0.5, cv1);
     float hE = mix(h2, h1, s1), rE = mix(r2, r1, s1);
-    float sE = mix(0.60 + 0.04*s1 + 0.12*fract(hE*3.7), 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smoothstep(-0.20, 0.55, mix(o2.y, o1.y, s1)/max(rE, 1e-5)));
-    float enS = mix(0.32, sE, max(cv1, cv2))*(1.0 - 0.14*pE);
+    float smE = smoothstep(-0.20, 0.55, mix(o2.y, o1.y, s1)/max(rE, 1e-5));
+    float loE = 0.60 + 0.04*s1 + 0.12*fract(hE*3.7);
+    float sE = mix(loE, 1.36 + 0.10*s1 + 0.26*fract(hE*2.3), smE);
+    float dpE = fract(hE*6.1);
+    sE = dpE > 0.66 ? sE*(1.0 + 0.20*smE) : (dpE < 0.33 ? loE*(0.78 + 0.22*(1.0 - smE)) : sE);   // proud: its upper rim catches the light; sunk: in the shade of the ends above
+    float enS = mix(mix(0.32, 0.16, coreE), sE*(1.0 - 0.28*coreE), max(cv1, cv2))*(1.0 - 0.14*pE);
     enS *= 1.0 + 0.30*smoothstep(4.0*qpx, 0.0, topY0 - q.y);   // its upper edge lit
-    float eDot = max(cv1, cv2);
+    /* the loose stalks across the face: one in most 7 cm rows of it, at its
+       own slant and length, lit, a step of shadow under it */
+    float lyC = q.y/0.070 + seed*1.9;
+    float lhC = mmHash11(floor(lyC)*3.71 + seed*5.3);
+    vec2 ldC = vec2(0.80, (0.45 + 0.55*fract(lhC*7.1))*(fract(lhC*3.3) < 0.5 ? -1.0 : 1.0));
+    ldC *= inversesqrt(dot(ldC, ldC));
+    vec2 loC = vec2(e - 0.420 - 0.030*(fract(lhC*5.9) - 0.5), (fract(lyC) - 0.5)*0.070);
+    float lLC = 0.024 + 0.014*fract(lhC*9.7);
+    float ltC = dot(loC, ldC)/lLC;
+    float lpC = dot(loC, vec2(-ldC.y, ldC.x))*sign(ldC.x)/max(qpx, 1e-6);   // pixels across it, + above
+    float lwC = max(0.0030, 0.70*qpx)/max(qpx, 1e-6)*(1.0 - 0.6*ltC*ltC);
+    float lIn = step(abs(ltC), 1.0)*step(0.30, lhC);
+    float lOn = clamp(0.5 + lwC - abs(lpC), 0.0, 1.0)*lIn;
+    float lSh = clamp(0.5 + 1.2 - abs(lpC + lwC + 1.2), 0.0, 1.0)*lIn*(1.0 - lOn);
+    enS *= 1.0 - 0.45*lSh;
+    enS = mix(enS, (1.55 + 0.25*fract(lhC*2.9))*(0.80 + 0.30*smoothstep(-1.0, 1.0, ltC)), lOn);
+    float eDot = max(max(cv1, cv2), lOn);
     vec3 enC = straw*vec3(1.04, 1.00, 0.90)*mix(1.0, 1.06, eDot);
     float bS = mix(mix(frS, enS, endF), tpS, topF);
     vec3 bc = mix(mix(frC, enC, endF), tpC, topF)*0.78;
