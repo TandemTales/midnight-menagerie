@@ -44558,7 +44558,11 @@ void main(){
   /* (round 45 graft, HOWLITE's: the Lampworks' crates of lamps are deal and
      straw in the forge's light -- their own colour, as the bale's straw is
      the Heart's; at 0.40 the straw came back olive) */
-  if (vShape > 33.5 && vShape < 34.5 && vSeed > 40.0) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.70); }
+  /* (round 61 repair 125, both survey-35 weakest-judges and survey 37's:
+     the bench's "olive oil-lamp shapes", "the olive sits at the wood's own
+     mid value" -- its brass founts, its copper coil and its oak the same:
+     at 0.40 the brass came back olive and the copper tan) */
+  if (vShape > 33.5 && vShape < 34.5) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.70); }
 #endif
 #if MM_SH32
   /* (round 45 graft, LARIMAR's: a bath's copper, its oxblood or bottle-green
