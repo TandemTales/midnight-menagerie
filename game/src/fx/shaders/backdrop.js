@@ -31691,13 +31691,14 @@ vec2 gTrCU = vec2(0.0);
 float ydHeap(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float hx = p.x/0.72;
-  float sg = fract(seed*0.37);                       // (each trough its own heap)
-  float t1 = (hx - 0.12 - 0.30*sg)/0.40, t2 = (hx + 0.50 - 0.18*sg)/0.22;
-  float b1 = 1.0/(1.0 + t1*t1), b2 = 1.0/(1.0 + t2*t2);
+  float ca = (hx - 0.20*fract(seed*0.37))*3.2 - 2.9;   // (each trough its own heap)
+  float s = sin(ca), c = cos(ca), s2 = s*s, c2 = c*c;
   float h3 = hx*hx*hx, dm = 1.0 - h3*hx, A = 1.0 + 0.30*wr;
-  float rs = A*(0.022 + 0.068*b1*b1 + 0.034*b2*b2);
-  gTrCS = 0.560 + 0.0046*wr + rs*dm;                 // (the mound, the saddle, the lesser rise)
-  gTrDC = -A*(0.9444*t1*b1*b1*b1 + 0.8586*t2*b2*b2*b2)*dm - 5.556*rs*h3;   // (and their slope: a pellet's own crest, from its centre's x)
+  /* (the mound, the saddle, the lesser rise: three harmonics of one turn,
+     each from the one sine and cosine -- the link) */
+  float rs = A*(0.04881 + s*(-0.03029 + 0.0264*s2) + c*(-0.03704 + 0.02092*c2) + 0.01836*s*c - 0.00817*(c2 - s2));
+  gTrCS = 0.560 + 0.0046*wr + rs*dm;
+  gTrDC = 4.444*A*(c*(-0.03029 + 0.0792*s2) - s*(-0.03704 + 0.06276*c2) + 0.01836*(c2 - s2) + 0.03268*s*c)*dm - 5.556*rs*h3;   // (and their slope: a pellet's own crest, from its centre's x)
   gTrBT = gTrCS + 0.003*sin(p.x*23.0 + seed) - 0.004*(1.0 + 0.58*wr);   // the body's top
   float cw = 0.025*(1.0 + 0.30*wr);
   float wa = p.x*19.0 + seed*1.7;
