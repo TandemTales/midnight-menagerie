@@ -36414,6 +36414,10 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   vec3 sdC = paintC*wood*0.78*(1.0 + 0.10*smoothstep(0.04, 0.50, c.y));
   sdC = mix(sdC, brass*0.80, onCap);
   bxC = mix(bxC, sdC, onSide);
+  /* (the toys' pens stop at the rim: what lies behind the front, its
+     moulding and the rim's top is not drawn through them) */
+  float rimT = max(abs(c.x) - mix(HW + 0.010, HW + 0.002, smoothstep(0.522, 0.540, c.y)), max(0.520 - c.y, c.y - 0.540));
+  ink *= 1.0 - wfIn(min(min(box, moul), rimT), px);
   wfLay(col, ink, box, bxC, px, 0.95);
   ink = max(ink, mmInkP(pan, px, 1.0)*0.30*wfIn(box, px)*(1.0 - onSide));
   ink = max(ink, mmInkP(cap, px, 1.0)*0.45*wfIn(box, px));
@@ -36423,7 +36427,6 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   wfLay(col, ink, feet, paintC*0.5, px, 0.9);
   /* the moulding round the front's top, its face, and the wall's top over
      it -- the rim, lit by the moon and the candle */
-  float rimT = max(abs(c.x) - mix(HW + 0.010, HW + 0.002, smoothstep(0.522, 0.540, c.y)), max(0.520 - c.y, c.y - 0.540));
   wfLay(col, ink, moul, paintC*1.25*(0.80 + 0.35*smoothstep(0.496, 0.520, c.y)), px, 0.9);
   wfLay(col, ink, rimT, paintC*2.3 + vec3(0.04), px, 0.6);
   moonT = max(moonT, wfIn(rimT, px));
