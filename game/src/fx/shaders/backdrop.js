@@ -31128,6 +31128,15 @@ float wgBnThing(vec2 o, float k, out float gl){
   }
   return d;
 }
+/* (round 61 repair 125) the light on a ROUND member of a hung tool: p on
+   it, a->b its axis, r its radius, L3 toward the key in q's frame with z to
+   the eye; 0 in its shade, 1 full on, so the member stands off the board by
+   its own lit edge and its own shaded edge */
+float wgBnRod(vec2 p, vec2 a, vec2 b, float r, vec3 L3){
+  vec2 d = normalize(b - a), n = vec2(-d.y, d.x);
+  float u = clamp(dot(p - a, n)/r, -1.0, 1.0);
+  return max(dot(vec3(n*u, wgRound(u)), L3), 0.0);
+}
 /* ROUND 39 (RHODONITE): THE BENCH HAS MASS. Both survey-6 judges: "the
    workbenches are thin sparse frames", "spindly stick frames carrying flat
    coloured squares". A lamp-maker's bench is joinery, and heavy: a thick
@@ -33961,34 +33970,102 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     vec3 deal = vec3(0.24, 0.16, 0.10)*E*1.05*(0.78 + 0.32*grV);
     col = mix(col, deal, board);
     if (board > 0.5) {
+      /* (round 61 repair 125, both survey-35 judges and survey 37's: "a
+         strip of flat icon cut-outs pasted on a near-black board", "the
+         board without grain". Each upright its own plank -- a tone of its
+         own, its figure drawn up it in a few long wandering lines, the arris
+         toward the key lit and the far one in shade -- and every tool hung
+         on a brass peg, drawn as itself: a round steel or wooden member lit
+         on the key's side and shaded on the other, so it stands off the
+         board by its own edges, its shadow cast down and away from the key) */
+      float bu = mod(q.x + 0.06, 0.24), bh = mmHash11(floor((q.x + 0.06)/0.24)*7.13 + seed*0.37);
+      float bL = mmLod(0.24, qpx);
+      col *= 1.0 + (0.30*bh - 0.15)*bL;
+      float fgU = (bu + (0.006 + 0.010*bh)*sin(q.y*(5.0 + 6.0*bh) + bh*6.28))/0.052 + bh*3.1;
+      col *= 1.0 - 0.30*mmInkP(abs(fract(fgU) - 0.5)*0.052, qpx, 1.0)*mmLod(0.052, qpx);
+      float bjL = kq > 0.0 ? 0.24 - bu : bu;
+      col *= 1.0 + 0.45*clamp(1.5 - abs(bjL - 0.003)/max(qpx, 1e-5), 0.0, 1.0)*bL;
+      col *= 1.0 - 0.22*clamp(2.5 - (0.24 - bjL)/max(qpx, 1e-5), 0.0, 1.0)*bL;
       float bj = abs(mod(q.x + 0.06, 0.24) - 0.12);
       ink = max(ink, mmInkP(bj - 0.119, qpx, 0.8)*board*0.40);
+      vec3 L3 = normalize(vec3(kq*0.55, 0.62, 0.56));
       float t0;
-      float pl = min(wgSegT(q, vec2(-0.62, 1.17), vec2(-0.665, 0.985), 0.013, 0.010, t0),
-                     wgSegT(q, vec2(-0.62, 1.17), vec2(-0.575, 0.985), 0.013, 0.010, t0));
-      pl = min(pl, wgSegT(q, vec2(-0.62, 1.17), vec2(-0.612, 1.285), 0.016, 0.006, t0));
-      float sn = min(wgSegT(q, vec2(-0.32, 1.13), vec2(-0.385, 0.975), 0.014, 0.011, t0),
-                     wgSegT(q, vec2(-0.32, 1.13), vec2(-0.255, 0.975), 0.014, 0.011, t0));
-      sn = min(sn, wgEll(q - vec2(-0.32, 1.215), vec2(0.024, 0.085)));
+      float pl1 = wgSegT(q, vec2(-0.62, 1.17), vec2(-0.665, 0.985), 0.013, 0.010, t0);
+      float pl2 = wgSegT(q, vec2(-0.62, 1.17), vec2(-0.575, 0.985), 0.013, 0.010, t0);
+      float pl3 = wgSegT(q, vec2(-0.62, 1.17), vec2(-0.612, 1.285), 0.016, 0.006, t0);
+      float pl = min(min(pl1, pl2), pl3);
+      float sn1 = wgSegT(q, vec2(-0.32, 1.13), vec2(-0.385, 0.975), 0.014, 0.011, t0);
+      float sn2 = wgSegT(q, vec2(-0.32, 1.13), vec2(-0.255, 0.975), 0.014, 0.011, t0);
+      float snB = wgEll(q - vec2(-0.32, 1.215), vec2(0.024, 0.085));
+      float sn = min(min(sn1, sn2), snB);
       float hmS0 = wgSeg(q, vec2(0.06, 0.975), vec2(0.06, 1.215), 0.012);
-      float hm = min(hmS0, mmBox(q - vec2(0.06, 1.245), vec2(0.075, 0.024), 0.008));
+      float hmH = mmBox(q - vec2(0.06, 1.245), vec2(0.075, 0.024), 0.008);
+      float hm = min(hmS0, hmH);
       float fl2 = min(wgSeg(q, vec2(0.30, 0.985), vec2(0.30, 1.285), 0.009), wgSeg(q, vec2(0.37, 1.005), vec2(0.37, 1.27), 0.008));
+      /* (each file in its wooden handle) */
+      float flH = min(wgSeg(q, vec2(0.30, 0.990), vec2(0.30, 1.060), 0.016), wgSeg(q, vec2(0.37, 1.010), vec2(0.37, 1.075), 0.015));
+      fl2 = min(fl2, flH);
       float wire = abs(length(q - vec2(0.76, 1.15)) - 0.085) - 0.014;
       float tools = min(min(pl, sn), min(hm, fl2));
-      /* (the shadow: the same drawing, a little down and away from the key) */
-      vec2 so = vec2(-kq*0.018, 0.018);
+      /* the shadow: the same drawing, a little down and AWAY from the key */
+      vec2 so = vec2(kq*0.018, 0.018);
       float plS = min(wgSegT(q + so, vec2(-0.62, 1.17), vec2(-0.665, 0.985), 0.013, 0.010, t0),
                       wgSegT(q + so, vec2(-0.62, 1.17), vec2(-0.575, 0.985), 0.013, 0.010, t0));
       float hmS = min(wgSeg(q + so, vec2(0.06, 0.975), vec2(0.06, 1.215), 0.012), mmBox(q + so - vec2(0.06, 1.245), vec2(0.075, 0.024), 0.008));
       float snS = wgEll(q + so - vec2(-0.32, 1.215), vec2(0.024, 0.085));
-      col *= 1.0 - 0.45*board*clamp(0.5 - min(min(plS, hmS), snS)/max(qpx, 1e-5), 0.0, 1.0);
+      float flS = min(wgSeg(q + so, vec2(0.30, 0.990), vec2(0.30, 1.285), 0.012), wgSeg(q + so, vec2(0.37, 1.010), vec2(0.37, 1.27), 0.011));
+      col *= 1.0 - 0.45*board*clamp(0.5 - min(min(plS, hmS), min(snS, flS))/max(qpx, 1e-5), 0.0, 1.0);
+      /* the pegs: a brass knob under each tool's hang, lit on its shoulder */
+      vec2 pv = q - vec2(-0.612, 1.300), pt;
+      pt = q - vec2(-0.320, 1.312); pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      pt = q - vec2(0.008, 1.212);  pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      pt = q - vec2(0.112, 1.212);  pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      pt = q - vec2(0.300, 1.300);  pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      pt = q - vec2(0.370, 1.285);  pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      pt = q - vec2(0.760, 1.222);  pv = dot(pt, pt) < dot(pv, pv) ? pt : pv;
+      float pgD = length(pv) - 0.013;
+      float onPg = board*clamp(0.5 - pgD/max(qpx, 1e-5), 0.0, 1.0);
+      vec2 pn = pv/0.013;
+      float pgL = max(dot(vec3(pn, wgRound(length(pn))), L3), 0.0);
+      col = mix(col, vec3(0.80, 0.58, 0.25)*E*1.40*(0.30 + 1.10*pgL) + vec3(1.0, 0.86, 0.55)*E*1.6*smoothstep(0.90, 0.98, pgL), onPg);
+      ink = max(ink, mmInkP(pgD, qpx, 0.8)*board*0.55);
+      /* the tools: steel and iron, each member round and lit as itself */
+      float lam = 0.0;
+      vec3 metal = vec3(0.30, 0.30, 0.33)*E*1.6;
+      if (tools < qpx) {
+        if (pl < qpx) {
+          lam = pl1 < min(pl2, pl3) ? wgBnRod(q, vec2(-0.62, 1.17), vec2(-0.665, 0.985), 0.012, L3)
+              : (pl2 < pl3 ? wgBnRod(q, vec2(-0.62, 1.17), vec2(-0.575, 0.985), 0.012, L3)
+                           : wgBnRod(q, vec2(-0.62, 1.17), vec2(-0.612, 1.285), 0.012, L3));
+        } else if (sn < qpx) {
+          vec2 se = (q - vec2(-0.32, 1.215))/vec2(0.024, 0.085);
+          lam = snB < min(sn1, sn2) ? max(dot(vec3(se.x, 0.25*se.y, wgRound(length(se))), L3), 0.0)
+              : (sn1 < sn2 ? wgBnRod(q, vec2(-0.32, 1.13), vec2(-0.385, 0.975), 0.013, L3)
+                           : wgBnRod(q, vec2(-0.32, 1.13), vec2(-0.255, 0.975), 0.013, L3));
+        } else if (hm < qpx) {
+          if (hmH < hmS0) {
+            /* the head: steel, lit along its top edge, dark under it, the
+               striking face toward the key catching it */
+            vec2 hv = (q - vec2(0.06, 1.245))/vec2(0.075, 0.024);
+            lam = 0.12 + 0.70*smoothstep(-0.7, 0.8, hv.y) + 0.30*smoothstep(0.80, 0.95, kq*hv.x);
+            metal = vec3(0.48, 0.49, 0.53)*E*1.6;
+          } else {
+            lam = wgBnRod(q, vec2(0.06, 0.975), vec2(0.06, 1.215), 0.012, L3);
+            /* the haft: ash, darkening toward the grip */
+            metal = vec3(0.46, 0.28, 0.15)*E*1.15*1.25*(0.72 + 0.28*smoothstep(0.975, 1.17, q.y));
+          }
+        } else {
+          float onH = step(flH, 0.0);
+          lam = q.x < 0.335 ? wgBnRod(q, vec2(0.30, 0.985), vec2(0.30, 1.285), onH > 0.5 ? 0.016 : 0.009, L3)
+                            : wgBnRod(q, vec2(0.37, 1.005), vec2(0.37, 1.27), onH > 0.5 ? 0.015 : 0.008, L3);
+          metal = mix(vec3(0.42, 0.43, 0.47)*E*1.6, vec3(0.46, 0.28, 0.15)*E*1.15*1.10, onH);
+        }
+      }
       float onTl = board*clamp(0.5 - tools/max(qpx, 1e-5), 0.0, 1.0);
-      vec3 iron = vec3(0.16, 0.16, 0.17)*E*1.6;
-      col = mix(col, iron*(0.75 + 0.5*smoothstep(-0.02, 0.02, kq*(q.x - 0.06))), onTl);
-      col = mix(col, oak*1.25, board*clamp(0.5 - hmS0/max(qpx, 1e-5), 0.0, 1.0));   // the hammer's ash shaft
+      col = mix(col, metal*(0.22 + 1.25*lam) + vec3(0.86, 0.84, 0.78)*E*2.4*smoothstep(0.86, 0.96, lam), onTl);
       float onWi = board*clamp(0.5 - wire/max(qpx, 1e-5), 0.0, 1.0);
       col = mix(col, vec3(0.84, 0.60, 0.26)*E*1.7, onWi);
-      ink = max(ink, mmInkP(tools, qpx, 0.9)*board*0.85);
+      ink = max(ink, mmInkP(tools, qpx, 0.9)*board*mix(0.85, 0.45, step(0.5, lam)));
       ink = max(ink, mmInkP(wire, qpx, 0.8)*board*0.6);
       emit += vec3(1.0, 0.80, 0.50)*onWi*0.05;
     }
