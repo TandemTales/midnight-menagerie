@@ -35731,6 +35731,7 @@ float wfCot(vec2 q, float px, float seed, float kq, bool paint){
    mid grey under pale dapples ringed darker, going dark to the fetlocks and
    the muzzle, the barrel rounded into shade at its edges and lit along the
    back, with a line of light down its key side. */
+#if MM_SH51 == 0   /* (round 61 repair 131, the link budget: not in the ward's program, whose horse is its own bay) */
 float wfHorseN(vec2 q, float px, float seed, float kq, bool paint){
   vec2 rc = vec2(0.0, 2.62);
   float rr = length(q - rc);
@@ -35867,13 +35868,22 @@ float wfHorseN(vec2 q, float px, float seed, float kq, bool paint){
   gWfCol = col; gWfInk = ink;
   return d;
 }
+#endif
 /* ── 46 THE ROCKING HORSE ──────────────────────────────────────────────────
    A dapple grey at full stretch on its bow rockers: forelegs out ahead,
    hind legs out behind, head up, a real horsehair mane and tail, a red
    saddle on its gilt-edged cloth, a stirrup, the bridle and reins; the
    rockers red with a gilt line and the turned stretcher between them. */
+#if MM_SH87
+/* (round 61 repair 131, the link budget: the Nursery's program draws only
+   its own dapple grey, seeds under 10 -- the dormitory's bay, seed > 40, is
+   dealt only in the Sleeping Quarters and is not compiled into it) */
+float wfHorse(vec2 q, float px, float seed, float kq, bool paint){ return wfHorseN(q, px, seed, kq, paint); }
+#else
 float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
+#if MM_SH51 == 0
   if (seed < 40.0) return wfHorseN(q, px, seed, kq, paint);   // (round 44: the Nursery's own)
+#endif
   /* the rocker: an arc of a 2.6 m circle */
   vec2 rc = vec2(0.0, 2.62);
   float rr = length(q - rc);
@@ -35923,7 +35933,13 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
      coat a worn chestnut-brown with black points (mane, tail, the legs below
      the knee), a madder cloth under a black saddle, on bottle-green rockers
      with their gilt line */
+#if MM_SH51
+  /* (round 61 repair 131, the link budget: the ward's program draws only
+     its own bay, seed 42 -- the dapple grey's paint is not compiled into it) */
+  bool own = true;
+#else
   bool own = seed > 40.0;
+#endif
   vec3 rockC = own ? vec3(0.13, 0.27, 0.17) : red;
   /* the rockers and the platform */
   wfLay(col, ink, rock, rockC*(0.62 + 0.55*smoothstep(-0.04, 0.03, 2.56 - rr)), px, 0.95);
@@ -35975,6 +35991,7 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   gWfCol = col; gWfInk = ink;
   return d;
 }
+#endif
 
 /* ── 47 THE TOY CHEST ──────────────────────────────────────────────────────
    A painted chest on bun feet, its lid thrown back and its toys spilling
