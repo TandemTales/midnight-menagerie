@@ -17401,7 +17401,11 @@ void main(){
       vec2 ti = floor(tc);
       float tuft = (1.0 - smoothstep(0.16, 0.44, length(fract(tc) - 0.5 - (mmHash22(ti) - 0.5)*0.40)))
                  * step(0.35, mmHash21(ti + 3.1)) * smoothstep(0.12, 0.03, mp);
+#if MM_PAT == 14
+      const float blade = 0.0;   // (repair 132 B: the patch's earth drawn, not a noise -- see there)
+#else
       float blade = (mmNoise(vec2(w.x*34.0, w.y*6.0) + uSeed) - 0.5) * smoothstep(0.05, 0.012, mp);
+#endif
       pat = 0.50 + (tuft*0.24 + blade*0.24)*(1.0 - earth) - earth*0.14;
       cellv = 0.30 + 0.50*pch;
       turf = 1.0 - earth*0.65;
@@ -18178,10 +18182,125 @@ void main(){
         vineR = clamp(max(ten*0.5, leaf), 0.0, 1.0) * mix(0.30, 1.0, res) * 0.62;
         earth = 0.22 + 0.50*furrow*(0.6 + 0.4*pch);
 #if MM_PAT == 14
+        /* ROUND 61 REPAIR 132 B (survey 37's judge A on the grounds: "a soft
+           brown smear"; repair 119d's judge 2: "near floors empty and blotchy
+           in all rooms, softest in the patch's mud"). The near mud TILLED:
+           its blotch -- the turf's blade noise and a noise tap a pixel -- gone,
+           and in its place what a dug bed is made of, every line sized in
+           pixels along its own normal:
+           - soft RIDGES running across the patch, four to a row of vines,
+             wandering with the rows: each a lit crest and a darker trough,
+             broken -- each in lengths of its own, not ruled -- its face
+             toward the eye a little lighter than the one away;
+           - CLODS, two sizes, 3-6 cm and 6-13 cm, lumpy, lying thicker on
+             the ridges than in the troughs, lit on their tops, the lower
+             edge of each a pen line;
+           - a few STONES half in the earth, grey, a lit top edge, the soil's
+             line across their foot;
+           - pale ROOT threads turned up, and a WEED sprouting here and
+             there, four leaves from its heart, dark green, lit at the tips.
+           Off the leaves (r119Lf); far off, where a clod is under two
+           pixels, the turf's tufts as they were. The patch's program only. */
+        float tilth = 0.0, tilN = 1.0 - smoothstep(0.035, 0.070, mpp.y);
+        {
+          vec2 mq = max(mpp, vec2(1e-5));
+          float rP = rowP*0.25;
+          float ry = (w.y + 0.30*sin(w.x*1.1 + uSeed) + 0.035*sin(w.x*4.3 + 1.9))/rP;
+          float ri = floor(ry), rf = ry - ri;
+          float rH = mmHash11(ri*3.7 + 1.3);
+          float pyR = max(mq.y/rP, 1e-5);
+          float brk = smoothstep(-0.25, 0.25, sin(w.x*2.1 + ri*1.7 + rH*6.3) + 0.6*sin(w.x*5.3 + ri*4.1));
+          float brk2 = smoothstep(-0.35, 0.15, sin(w.x*1.7 + ri*2.9 + rH*3.1) + 0.6*sin(w.x*4.7 + ri*1.3));
+          float crW = 0.055 + 0.045*(0.5 + 0.5*sin(w.x*3.1 + ri*2.3));
+          float crest = (1.0 - smoothstep(-0.6, 0.6, (abs(rf - 0.38) - crW)/pyR - 0.5))*brk;
+          float trW = 0.08 + 0.06*(0.5 + 0.5*sin(w.x*2.7 + ri*5.1));
+          float trough = (1.0 - smoothstep(-0.6, 0.6, (abs(rf - 0.86) - trW)/pyR - 0.5))*(0.35 + 0.65*brk2);
+          float face = rf < 0.38 ? 0.07 : -0.05*smoothstep(0.38, 0.86, rf);
+          tilth = (0.62*crest - 0.46*trough + face)*tilN;
+          float onRidge = 1.0 - smoothstep(0.15, 0.35, abs(rf - 0.40));
+          float resC = 1.0 - smoothstep(0.006, 0.012, mq.x);
+          float kS = 1.0 + 0.35*clamp(mq.y/mq.x, 1.0, 6.0);
+          vec2 mqS = vec2(mq.x, mq.y/kS);
+          if (resC > 0.0) {
+            /* the clods: two sizes, each lumpy, lit on its top */
+            float cov = 0.0, cv0 = 0.0;
+            for (int l = 0; l < 2; l++){
+              float cs = l == 0 ? 0.11 : 0.24;
+              vec2 cq = w/cs + float(l)*0.37;
+              vec2 ci = floor(cq);
+              vec2 ch = mmHash22(ci + float(l)*7.3 + 2.1);
+              float cr = cs*(0.13 + 0.14*ch.x);
+              vec2 cv = (fract(cq) - 0.30 - 0.40*ch)*cs/vec2(1.0, kS);
+              float hasC = step(mix(0.72, 0.42, onRidge) + 0.12*float(l), fract(ch.y*7.1 + ch.x*3.0));
+              float cd = length(cv) - cr*(1.0 + 0.16*sin(cv.x/cr*4.0 + ch.x*9.0)*sin(cv.y/cr*3.0 + ch.y*7.0));
+              float cM = length(mqS*normalize(cv + 1e-6));
+              float on = (1.0 - smoothstep(-0.6, 0.6, cd/cM))*hasC;
+              float top = smoothstep(-0.5*cr, 0.7*cr, cv.y + 0.35*cv.x);
+              float pen = (1.0 - smoothstep(0.0, 1.6, -cd/cM))*step(cv.y, 0.10*cr);
+              float v = 0.22 + 0.95*top - 0.30*pen;
+              if (on > cov) { cov = on; cv0 = v; }
+            }
+            /* a stone half in the earth, one in five of a 0.55 m lattice */
+            vec2 sq = w/0.55;
+            vec2 si = floor(sq);
+            vec2 sh = mmHash22(si + 13.7);
+            vec2 sv = (fract(sq) - 0.30 - 0.40*sh)*0.55/vec2(1.0, 0.55 + 0.45*kS);
+            float sr = 0.035 + 0.035*sh.x;
+            vec2 se = sv/vec2(1.0, 0.70);
+            float sDd = length(se) - sr*(1.0 + 0.10*sin(se.x/sr*3.0 + sh.y*6.0));
+            float sM = length(vec2(mq.x, mq.y/(0.55 + 0.45*kS))*normalize(sv + 1e-6));
+            float sOn = (1.0 - smoothstep(-0.6, 0.6, sDd/sM))*step(0.80, fract(sh.y*5.3));
+            float sLit = (1.0 - smoothstep(1.2, 2.8, -sDd/sM))*smoothstep(-0.2*sr, 0.3*sr, sv.y);
+            float sGr = (se.y + 0.30*sr + 0.012*sin(se.x*90.0))/sM;   // the ground line across its foot, in pixels
+            sOn *= smoothstep(-0.6, 0.6, sGr);
+            float sSoil = 1.0 - smoothstep(0.0, 1.6, sGr);
+            float sV = 0.36 + 0.20*smoothstep(-sr, sr, sv.y) + 1.05*sLit - 0.30*sSoil;
+            /* a root thread turned up, one in four of a 0.45 m lattice:
+               pale, wandering, 6-14 cm */
+            vec2 rq = w/0.45;
+            vec2 rc = floor(rq);
+            vec2 rh = mmHash22(rc + 41.3);
+            vec2 rv = (fract(rq) - 0.30 - 0.40*rh)*0.45;
+            float ra = rh.x*6.2832;
+            vec2 rd = vec2(cos(ra), sin(ra));
+            float ru = dot(rv, rd), rw = dot(rv, vec2(-rd.y, rd.x)) - 0.010*sin(ru*55.0 + rh.y*6.3);
+            float rL = 0.030 + 0.040*rh.y;
+            float rM = length(mq*vec2(-rd.y, rd.x));
+            float root = (1.0 - smoothstep(-0.6, 0.6, (abs(rw) - 0.0016*(1.0 - 0.5*abs(ru)/rL))/rM - 0.4))
+                       * step(abs(ru), rL)*step(0.75, fract(rh.y*9.1 + rh.x));
+            /* a weed sprouting, one in three of a 0.8 m lattice: four leaves
+               from its heart, 4.5-8 cm, dark green, their tips lit */
+            vec2 wq = w/0.80;
+            vec2 wc = floor(wq);
+            vec2 wh = mmHash22(wc + 57.1);
+            vec2 wv = (fract(wq) - 0.30 - 0.40*wh)*0.80/vec2(1.0, kS);
+            float weed = 0.0, wt = 0.0;
+            if (fract(wh.y*6.7 + wh.x) > 0.70) {
+              for (int k = 0; k < 4; k++){
+                float a = wh.x*6.2832 + float(k)*1.5708 + 0.30*sin(float(k)*2.1 + wh.y*5.0);
+                vec2 ld = vec2(cos(a), sin(a));
+                float L = 0.045 + 0.035*fract(wh.y*(3.0 + float(k)));
+                float u = dot(wv, ld), v = dot(wv, vec2(-ld.y, ld.x));
+                float hw = 0.42*L*sin(3.1416*clamp(u/L, 0.0, 1.0));
+                float lM = length(mqS*vec2(-ld.y, ld.x));
+                float on = (1.0 - smoothstep(-0.6, 0.6, (abs(v) - hw)/lM))*step(0.0, u)*step(u, L);
+                if (on > weed) { weed = on; wt = u/L; }
+              }
+            }
+            float tv = mix(0.0, cv0 - (0.44 + tilth), cov);
+            tv = mix(tv, sV - (0.44 + tilth), sOn);
+            tv = mix(tv, 0.80 - (0.44 + tilth), root);
+            tv = mix(tv, 0.10 + 1.40*smoothstep(0.55, 1.0, wt) - (0.44 + tilth), weed);
+            tilth += tv*resC*(1.0 - leaf);
+            r132Ob = max(sOn, root)*resC*(1.0 - leaf);
+            r132ObC = sOn > root ? vec3(1.06, 1.00, 0.88) : vec3(1.25, 1.10, 0.86);
+            r132Tf = weed*resC*(1.0 - leaf);
+          }
+        }
         /* (119d B: on the leaf its own drawing, not the turf's tufts and the
            noise tap through it -- r119Sh, below) */
-        pat = mix(0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
-                  + (mmNoise(w*9.0) - 0.5)*0.08*res, 0.50, leaf) - shadowL*0.24;
+        pat = mix(0.44 + 0.025*tilN + tuft*0.26*(1.0 - earth)*(1.0 - tilN) - furrow*0.14 - stem*0.06*res + tilth,
+                  0.50, leaf) - shadowL*0.24;
 #else
         pat = 0.44 + (tuft*0.26 + blade*0.26)*(1.0 - earth) - furrow*0.14 - stem*0.06*res
             + (mmNoise(w*9.0) - 0.5)*0.08*res
