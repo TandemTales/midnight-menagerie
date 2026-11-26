@@ -36198,21 +36198,42 @@ float wfBooks(vec2 q, float px, float seed, float kq, bool paint){
   gWfCol = col; gWfInk = ink; gWfGloss = 0.25; gWfMoon = 0.0;
   return d;
 }
+#if MM_SH47
+/* (round 61 repair 131: a brass corner cap's field on the chest's front --
+   an angle iron's two arms along the edges, cx and cy in from them) */
+float r131Cap(vec2 b, float HF){
+  float cx = HF - abs(b.x), cy = 0.23 - abs(b.y);
+  return min(max(cx - 0.024, cy - 0.082), max(cy - 0.024, cx - 0.082));
+}
+/* (and the carving on its panel: the moon and its three stars -- each
+   pixel measured to the star it is nearest, s.xy its centre and s.z its
+   size, so the panel takes one star's field and not three) */
+float r131Moon(vec2 b, vec3 s){
+  float mn = max(length(b - vec2(-0.12, 0.02)) - 0.075, -(length(b - vec2(-0.09, 0.04)) - 0.068));
+  return min(mn, wfStar(b - s.xy, s.z));
+}
+#endif
 float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float CX = -0.16, HW = 0.38, TOP = 0.52;
   vec2 c = q - vec2(CX, 0.0);
   float box = mmBox(c - vec2(0.0, 0.28), vec2(HW, 0.24), 0.010);
   float feet = mmBox(vec2(abs(c.x) - HW + 0.06, c.y - 0.022), vec2(0.040, 0.024), 0.012);
   float moul = mmBox(c - vec2(0.0, TOP - 0.010), vec2(HW + 0.012, 0.014), 0.004);
-  float lid = mmBox(c - vec2(0.0, 0.66), vec2(HW - 0.01, 0.10), 0.012);
-  /* the toys */
-  float doll = length(c - vec2(-0.20, 0.61)) - 0.058;
-  float dollA = wfSeg(c, vec2(-0.14, 0.58), vec2(-0.02, 0.66), 0.016);
-  float drum = mmBox(c - vec2(0.07, 0.58), vec2(0.085, 0.070), 0.006);
-  float ball = length(c - vec2(0.27, 0.57)) - 0.060;
-  float shako = mmBox(c - vec2(-0.05, 0.585), vec2(0.030, 0.055), 0.006);
-  float toys = min(min(doll, dollA), min(min(drum, ball), shako));
-  toys = max(toys, -(c.y - TOP + 0.005));
+  /* ROUND 61 REPAIR 131: A WOODEN CHEST, NOT A CARD. Both of survey 36's
+     weakest-room judges: "a navy card with printed stars and a crescent. Its
+     open lid is a second card, and the toys are pasted along one strip with
+     no depth inside"; "the moon and stars are a sticker panel". Seen from a
+     little above, as the lens sees it: the front wall's top a lit rim; the
+     box's MOUTH behind it, its inside in the lid's shadow, narrowing to the
+     back rim; the lid hinged there on two brass knuckles and thrown back past
+     upright, its inside toward you -- a frame of the painted wood round a
+     lining of faded paper with a small print -- its far edge's thickness
+     catching the light. The toys inside at their depths. */
+  float ty = clamp((c.y - 0.52)/0.09, 0.0, 1.0);
+  float mouth = max(abs(c.x) - mix(HW + 0.006, HW - 0.022, ty), max(0.515 - c.y, c.y - 0.612));
+  float tl = clamp((c.y - 0.612)/0.25, 0.0, 1.0);
+  float lw = mix(HW - 0.022, HW - 0.045, tl);
+  float lid = max(abs(c.x) - lw, max(0.606 - c.y, c.y - 0.862));
   /* the bear, sat against the chest's end */
   vec2 b = q - vec2(0.43, 0.0);
   float bb = wfEll(b - vec2(0.0, 0.20), vec2(0.115, 0.150));
@@ -36221,7 +36242,7 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float bl = min(wfEll(b - vec2(-0.075, 0.055), vec2(0.060, 0.050)), wfEll(b - vec2(0.080, 0.055), vec2(0.060, 0.050)));
   float ba = min(wfSeg(b, vec2(-0.10, 0.28), vec2(-0.15, 0.16), 0.035), wfSeg(b, vec2(0.10, 0.28), vec2(0.15, 0.16), 0.035));
   float bear = min(min(bb, bh), min(be, min(bl, ba)));
-  float d = min(min(min(box, feet), moul), min(lid, min(toys, bear)));
+  float d = min(min(min(box, feet), moul), min(min(lid, mouth), bear));
   if (!paint) return d;
 
   vec3 col = vec3(0.1);
@@ -36233,45 +36254,192 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
      the ward's own colours, where the Nursery's is green or red */
   if (seed > 40.0) paintC = vec3(0.13, 0.18, 0.38);
   vec3 gilt = vec3(0.90, 0.66, 0.30);
-  /* the lid's inside, lined with a printed paper */
-  vec2 lp = c - vec2(0.0, 0.66);
-  float pp = 0.5 + 0.5*sin(lp.x*70.0)*sin(lp.y*70.0);
-  vec3 lidC = mix(paintC*0.55, mix(vec3(0.46, 0.36, 0.40), vec3(0.36, 0.28, 0.34), pp)*0.80, step(abs(lp.x), HW - 0.05)*step(abs(lp.y), 0.065));
-  wfLay(col, ink, lid, lidC, px, 0.9);
-  ink = max(ink, mmInkP(mmBox(lp, vec2(HW - 0.05, 0.065), 0.01), px, 1.0)*0.6*wfIn(lid, px));
-  /* the toys */
-  wfLay(col, ink, shako, vec3(0.12, 0.12, 0.20), px, 0.8);
-  vec2 dr = c - vec2(0.07, 0.58);
-  vec3 drC = vec3(0.70, 0.16, 0.10)*(0.6 + 0.5*wfRound(clamp(dr.x/0.085, -1.0, 1.0)));
-  float zz = mmInkP(abs(fract((dr.x + abs(dr.y - 0.0)*0.9)/0.05) - 0.5) - 0.0, px/0.05, 1.5);
-  drC = mix(drC, vec3(0.90, 0.86, 0.74), zz*step(abs(dr.y), 0.050));
-  drC = mix(drC, gilt, step(0.052, abs(dr.y)));
-  wfLay(col, ink, drum, drC, px, 0.9);
-  vec2 bq = c - vec2(0.27, 0.57);
-  float bs = step(0.0, sin(atan(bq.y, bq.x)*3.0));
-  wfLay(col, ink, ball, mix(vec3(0.80, 0.70, 0.30), vec3(0.30, 0.40, 0.70), bs)*(0.55 + 0.55*smoothstep(-0.06, 0.05, bq.y + 0.4*kq*bq.x)), px, 0.9);
-  wfLay(col, ink, dollA, vec3(0.86, 0.72, 0.62), px, 0.7);
-  vec2 dq = c - vec2(-0.20, 0.61);
-  vec3 face = vec3(0.90, 0.78, 0.68)*(0.65 + 0.45*smoothstep(-0.05, 0.05, dq.x*kq + dq.y));
+  vec3 brass = vec3(0.72, 0.53, 0.25);
+  /* the light on the carving and the brass: from above, on the key's side */
+  vec2 Ld = normalize(vec2(0.45*kq, 1.0));
+  float moonT = 0.0, metal = 0.0;
+  vec3 emit = vec3(0.0);
+  /* the lid's inside: the painted frame, the lining's rosebuds and sprigs in
+     a half-drop, foxed toward the frame, the far edge's thickness lit */
+  {
+    float fr = min(lw - abs(c.x), min(c.y - 0.606, 0.838 - c.y));
+    vec2 cl = vec2(c.x, c.y - 0.612)/0.046;
+    cl.x += 0.5*step(0.5, fract(cl.y*0.5));
+    vec2 f = fract(cl) - 0.5;
+    float sr = length(f*vec2(1.0, 1.25));
+    float pl = 0.70 + 0.35*tl;
+    vec3 paper = vec3(0.50, 0.44, 0.35);
+    paper = mix(paper, vec3(0.64, 0.34, 0.32), (1.0 - smoothstep(0.12, 0.18, sr))*0.90);
+    paper = mix(paper, vec3(0.36, 0.44, 0.28), (1.0 - smoothstep(0.03, 0.07, abs(sr - 0.26)))*step(0.06, f.y)*0.80);
+    paper *= pl*(0.80 + 0.20*smoothstep(0.026, 0.070, fr));
+    vec3 lc = mix(paintC*(0.85 + 0.25*tl), paper, clamp((fr - 0.026)/px + 0.5, 0.0, 1.0));
+    float le = smoothstep(0.837, 0.841, c.y);
+    lc = mix(lc, paintC*2.2 + vec3(0.05), le);
+    moonT = max(moonT, le*wfIn(lid, px));
+    wfLay(col, ink, lid, lc, px, 0.9);
+    ink = max(ink, mmInkP(fr - 0.026, px, 1.0)*0.50*wfIn(lid, px)*step(c.y, 0.836));
+    ink = max(ink, mmInkP(c.y - 0.839, px, 1.0)*0.45*wfIn(lid, px));
+  }
+  /* the hinges: a brass knuckle at the back rim each side, its leaf on the
+     lid with two screws, the knuckle's crown lit */
+  vec2 hq = vec2(abs(c.x) - 0.21, c.y - 0.612);
+  float hk = mmBox(hq, vec2(0.040, 0.012), 0.010);
+  float hlf = mmBox(hq - vec2(0.0, 0.040), vec2(0.022, 0.030), 0.003);
+  wfLay(col, ink, hlf, brass*0.80, px, 0.5);
+  col = mix(col, vec3(0.10, 0.08, 0.05), wfIn(length(vec2(hq.x, abs(hq.y - 0.040) - 0.016)) - 0.0045, px)*wfIn(hlf, px));
+  /* the mouth: the back wall's inside in the lid's shadow, its top lit --
+     the back rim, the wall's own thickness */
+  {
+    vec3 mc = paintC*0.32*(0.55 + 0.90*smoothstep(0.54, 0.60, c.y));
+    float br = smoothstep(0.598, 0.602, c.y);
+    mc = mix(mc, paintC*2.0, br);
+    moonT = max(moonT, br*wfIn(mouth, px));
+    wfLay(col, ink, mouth, mc, px, 0.5);
+  }
+  float hkL = 0.55 + 1.05*smoothstep(-0.012, 0.010, hq.y);
+  wfLay(col, ink, hk, brass*hkL, px, 0.6);
+  metal = max(metal, wfIn(min(hk, hlf), px));
+  emit += brass*0.10*smoothstep(0.004, 0.009, hq.y)*wfIn(hk, px);
+  /* the toys at their depths, each lit on its top and deeper in shadow the
+     further down into the box: at the back a doll, her head up over the lip
+     and one arm hung out over the front; a soldier standing; a drum; at the
+     front a ball sunk to its middle */
+  float dep = 0.45 + 0.55*smoothstep(0.53, 0.66, c.y);
+  float dress = wfEll(c - vec2(-0.21, 0.590), vec2(0.080, 0.065));
+  vec3 frock = vec3(0.70, 0.22, 0.30);
+  wfLay(col, ink, dress, frock*dep*(0.75 + 0.45*smoothstep(0.56, 0.64, c.y)), px, 0.7);
+  vec2 dq = c - vec2(-0.215, 0.672);
+  float doll = length(dq) - 0.050;
+  vec3 face = vec3(0.92, 0.80, 0.70)*(0.62 + 0.55*smoothstep(-0.5, 0.7, dot(dq/0.050, Ld)));
   wfLay(col, ink, doll, face, px, 0.9);
-  col = mix(col, vec3(0.30, 0.16, 0.08), wfIn(max(length(dq - vec2(0.0, 0.02)) - 0.064, -dq.y + 0.015), px));
-  col = mix(col, vec3(0.06), wfIn(min(length(dq - vec2(-0.020, 0.0)) - 0.008, length(dq - vec2(0.022, 0.0)) - 0.008), px));
-  col = mix(col, vec3(0.80, 0.30, 0.30), wfIn(length(dq - vec2(0.0, -0.030)) - 0.010, px));
-  /* the chest: painted, its panel bordered in gilt with a moon and stars */
-  vec2 bc = c - vec2(0.0, 0.28);
-  vec3 bxC = paintC*(0.75 + 0.30*mmNoise(bc*14.0 + seed));
-  float pan = mmBox(bc, vec2(HW - 0.07, 0.17), 0.02);
-  bxC = mix(bxC, gilt*0.85, mmInkP(pan, px, 1.6));
-  float mn = max(length(bc - vec2(-0.12, 0.02)) - 0.075, -(length(bc - vec2(-0.09, 0.04)) - 0.068));
-  bxC = mix(bxC, vec3(0.92, 0.84, 0.56), wfIn(mn, px));
-  float st = min(wfStar(bc - vec2(0.10, 0.06), 0.045), min(wfStar(bc - vec2(0.20, -0.06), 0.030), wfStar(bc - vec2(0.02, -0.08), 0.026)));
-  bxC = mix(bxC, gilt*1.1, wfIn(st, px));
-  /* the iron corners */
-  float corner = step(HW - 0.06, abs(bc.x))*step(0.18, abs(bc.y));
-  bxC = mix(bxC, vec3(0.14, 0.13, 0.13), corner);
+  float hair = max(length(dq - vec2(0.0, 0.018)) - 0.058, -dq.y + 0.010);
+  col = mix(col, vec3(0.38, 0.20, 0.09)*(0.65 + 0.75*smoothstep(0.02, 0.07, dq.y + 0.3*kq*dq.x)), wfIn(max(hair, doll), px));
+  col = mix(col, vec3(0.05), wfIn(min(length(dq - vec2(-0.020, 0.0)) - 0.008, length(dq - vec2(0.022, 0.0)) - 0.008), px));
+  col = mix(col, vec3(0.95), wfIn(min(length(dq - vec2(-0.018, 0.003)) - 0.0028, length(dq - vec2(0.024, 0.003)) - 0.0028), px));
+  col = mix(col, vec3(0.82, 0.36, 0.34), wfIn(length(dq - vec2(0.0, -0.028)) - 0.009, px));
+  moonT = max(moonT, wfIn(max(hair, doll), px)*smoothstep(0.03, 0.06, dq.y));
+  /* the soldier: red coat, white cross-belts, his face, the black shako
+     with its gilt plate and its crown lit */
+  vec2 sq = c - vec2(-0.045, 0.630);
+  float coat = mmBox(sq, vec2(0.030, 0.070), 0.010);
+  float sface = length(sq - vec2(0.0, 0.088)) - 0.021;
+  float shako = mmBox(sq - vec2(0.0, 0.135), vec2(0.025, 0.030), 0.004);
+  float sx = smoothstep(-0.03, 0.03, kq*sq.x);
+  vec3 coatC = vec3(0.66, 0.13, 0.10)*dep*(0.70 + 0.50*sx);
+  coatC = mix(coatC, vec3(0.86, 0.84, 0.78)*dep, (1.0 - smoothstep(0.004, 0.007, min(abs(sq.y - 0.02 - sq.x*1.4), abs(sq.y - 0.02 + sq.x*1.4))))*step(sq.y, 0.06));
+  wfLay(col, ink, coat, coatC, px, 0.8);
+  wfLay(col, ink, sface, vec3(0.90, 0.74, 0.62)*(0.75 + 0.35*sx), px, 0.8);
+  vec3 shC = vec3(0.10, 0.10, 0.14)*(1.0 + 2.6*smoothstep(0.155, 0.163, sq.y));
+  shC = mix(shC, gilt, wfIn(mmBox(sq - vec2(0.0, 0.130), vec2(0.010, 0.010), 0.004), px));
+  wfLay(col, ink, shako, shC, px, 0.8);
+  moonT = max(moonT, wfIn(shako, px)*smoothstep(0.155, 0.163, sq.y));
+  /* the drum: its head a lit ellipse of vellum, its shell red and round,
+     the cords' zigzag, gilt hoops */
+  vec2 dr = c - vec2(0.10, 0.585);
+  float shell = mmBox(dr, vec2(0.085, 0.050), 0.004);
+  float dhead = wfEll(dr - vec2(0.0, 0.050), vec2(0.085, 0.024));
+  vec3 drC = vec3(0.72, 0.16, 0.10)*(0.55 + 0.55*wfRound(clamp(dr.x/0.085, -1.0, 1.0)))*(0.85 + 0.25*smoothstep(-0.08, 0.08, kq*dr.x));
+  float zz = mmInkP(abs(fract((dr.x + abs(dr.y)*0.9)/0.05) - 0.5), px/0.05, 1.5);
+  drC = mix(drC, vec3(0.90, 0.86, 0.74), zz*step(abs(dr.y + 0.004), 0.040));
+  drC = mix(drC, gilt*(0.70 + 0.50*sx), step(0.040, abs(dr.y + 0.004)));
+  wfLay(col, ink, shell, drC*dep, px, 0.9);
+  wfLay(col, ink, dhead, vec3(0.88, 0.82, 0.66)*(0.80 + 0.40*smoothstep(-0.06, 0.06, kq*dr.x)), px, 0.9);
+  moonT = max(moonT, wfIn(dhead, px));
+  /* the ball: in its gores, round, a sheen on its crown */
+  vec2 bq = c - vec2(0.27, 0.565);
+  float ball = length(bq) - 0.058;
+  float bs = step(0.0, sin(atan(bq.y, bq.x)*3.0));
+  vec3 balC = mix(vec3(0.80, 0.70, 0.30), vec3(0.30, 0.40, 0.70), bs)*(0.50 + 0.70*smoothstep(-0.06, 0.05, bq.y + 0.4*kq*bq.x));
+  balC = mix(balC, vec3(1.0, 0.96, 0.88), (1.0 - smoothstep(0.0, 0.016, length(bq - vec2(0.020*kq, 0.030))))*0.6);
+  wfLay(col, ink, ball, balC, px, 0.9);
+  /* the chest: its front a painted panel in a frame, the side the return
+     away from the key in the room's light, every face its own value */
+  float sideX = -kq*c.x - (HW - 0.055);
+  float onSide = smoothstep(-0.5*px, 0.5*px, sideX);
+  float HF = HW - 0.0275;
+  vec2 bc = vec2(c.x - kq*0.0275, c.y - 0.27);
+  vec2 bn = c - vec2(0.0, 0.28);
+  float wood = 0.75 + 0.30*mmNoise(bn*14.0 + seed);
+  /* the front: lit by the key from above -- brighter toward its top and its
+     lit end, a step over the old card everywhere */
+  vec3 bxC = paintC*wood*1.02*(1.0 + 0.22*smoothstep(0.04, 0.50, c.y))*(0.94 + 0.12*smoothstep(-HF, HF, kq*bc.x));
+  /* the raised panel and its gilt bead, carved: the bead's half toward the
+     light lit, the half away shaded */
+  float pan = mmBox(bc, vec2(HF - 0.070, 0.155), 0.02);
+  float panU = mmBox(bc + Ld*0.004, vec2(HF - 0.070, 0.155), 0.02);
+  bxC *= mix(1.0, 1.10, step(pan, 0.0));
+  float tb = clamp(pan/0.010, -1.0, 1.0);
+  float bead = 1.0 - smoothstep(0.009, 0.010 + 0.6*px, abs(pan));
+  bxC = mix(bxC, gilt*(0.40 + 1.10*clamp(0.55 + 0.9*tb*(panU - pan)/0.004, 0.0, 1.0)), bead);
+  /* the moon and stars carved in low relief and gilt: their flat face, a
+     bevel lit on the edges toward the light and shaded on the edges away,
+     and the shadow they cast on the panel */
+  vec3 sS = vec3(0.10, 0.06, 0.045);
+  if (length(bc - vec2(0.20, -0.06)) < 0.09) sS = vec3(0.20, -0.06, 0.030);
+  if (length(bc - vec2(0.02, -0.08)) < 0.07) sS = vec3(0.02, -0.08, 0.026);
+  float rl = r131Moon(bc, sS);
+  float rlU = r131Moon(bc + Ld*0.008, sS);
+  bxC *= 1.0 - 0.60*wfIn(rlU, px)*(1.0 - wfIn(rl, px));
+  float rb = clamp(1.0 + rl/0.010, 0.0, 1.0);
+  bxC = mix(bxC, vec3(0.92, 0.76, 0.44)*clamp(1.10 + 1.40*rb*(rlU - rl)/0.008, 0.40, 2.30), wfIn(rl, px));
+  /* the brass corner caps, angle irons along both edges, each arm's arris
+     toward the light catching a glint, two dome rivets in each */
+  float cap = r131Cap(bc, HF);
+  float capU = r131Cap(bc + Ld*0.004, HF);
+  float cy = 0.23 - abs(bc.y);
+  cap = mix(cap, cy - 0.082, onSide);
+  capU = mix(capU, cy - 0.082 - 0.004*sign(bc.y)*Ld.y, onSide);
+  float cb = clamp(1.0 + cap/0.006, 0.0, 1.0);
+  float cl = clamp(0.80 + 1.20*cb*(capU - cap)/0.004, 0.35, 2.0);
+  vec2 rv = vec2(abs(bc.x) - (HF - 0.012), abs(bc.y) - (0.23 - 0.060));
+  vec2 rv2 = vec2(abs(bc.x) - (HF - 0.060), abs(bc.y) - (0.23 - 0.012));
+  float riv = min(length(rv), length(rv2)) - 0.0065;
+  vec2 rvv = (length(rv) < length(rv2) ? rv : rv2)*sign(bc);
+  cl = mix(cl, 0.55 + 1.30*smoothstep(-0.4, 0.8, dot(rvv, Ld)/max(length(rvv), 1e-4)), wfIn(riv, px)*(1.0 - onSide));
+  float onCap = wfIn(cap, px);
+  bxC = mix(bxC, brass*cl, onCap);
+  /* the lock plate on the top rail, its keyhole, the staple for the hasp */
+  vec2 lk = bc - vec2(0.0, 0.193);
+  float plate = mmBox(lk, vec2(0.028, 0.021), 0.009);
+  float kh = min(length(lk - vec2(0.0, -0.002)) - 0.0055, mmBox(lk - vec2(0.0, -0.010), vec2(0.0022, 0.007), 0.001));
+  float stap = max(abs(length(lk - vec2(0.0, 0.016)) - 0.009) - 0.003, 0.016 - lk.y);
+  float plL = 0.70 + 0.70*smoothstep(-0.026, 0.020, dot(lk, Ld));
+  bxC = mix(bxC, brass*plL, wfIn(plate, px));
+  bxC = mix(bxC, vec3(0.03, 0.02, 0.02), wfIn(kh, px));
+  bxC = mix(bxC, brass*1.30, wfIn(stap, px));
+  float onBrass = max(onCap, wfIn(min(plate, stap), px))*(1.0 - wfIn(kh, px));
+  /* the side: the same wood a plane turned from the key, a step under the
+     front -- still over the old card's value, which the wing's material
+     noise had held down -- so the front reads as the lit face beside it */
+  vec3 sdC = paintC*wood*0.78*(1.0 + 0.10*smoothstep(0.04, 0.50, c.y));
+  sdC = mix(sdC, brass*0.80, onCap);
+  bxC = mix(bxC, sdC, onSide);
   wfLay(col, ink, box, bxC, px, 0.95);
+  ink = max(ink, mmInkP(pan, px, 1.0)*0.30*wfIn(box, px)*(1.0 - onSide));
+  ink = max(ink, mmInkP(cap, px, 1.0)*0.45*wfIn(box, px));
+  ink = max(ink, mmInkP(plate, px, 1.0)*0.45*wfIn(box, px));
+  metal = max(metal, onBrass*wfIn(box, px));
+  emit += brass*0.14*smoothstep(1.35, 1.9, cl)*onCap*wfIn(box, px);
   wfLay(col, ink, feet, paintC*0.5, px, 0.9);
-  wfLay(col, ink, moul, paintC*1.25, px, 0.9);
+  /* the moulding round the front's top, its face, and the wall's top over
+     it -- the rim, lit by the moon and the candle */
+  float rimT = max(abs(c.x) - mix(HW + 0.010, HW + 0.002, smoothstep(0.522, 0.540, c.y)), max(0.520 - c.y, c.y - 0.540));
+  wfLay(col, ink, moul, paintC*1.25*(0.80 + 0.35*smoothstep(0.496, 0.520, c.y)), px, 0.9);
+  wfLay(col, ink, rimT, paintC*2.3 + vec3(0.04), px, 0.6);
+  moonT = max(moonT, wfIn(rimT, px));
+  /* the doll's arm hung out over the lip, her sleeve and her hand lit on
+     the key's side */
+  float tA;
+  float tF;
+  float arm = wfSegT(c, vec2(-0.188, 0.585), vec2(-0.163, 0.512), 0.024, 0.019, tA);
+  float fore = wfSegT(c, vec2(-0.163, 0.512), vec2(-0.150, 0.458), 0.015, 0.012, tF);
+  float hand = wfEll(c - vec2(-0.149, 0.446), vec2(0.015, 0.019));
+  float aS = smoothstep(-0.016, 0.016, kq*(c.x - mix(-0.188, -0.163, tA)));
+  float fS = smoothstep(-0.012, 0.012, kq*(c.x - mix(-0.163, -0.150, tF)));
+  wfLay(col, ink, fore, vec3(0.92, 0.80, 0.70)*(0.60 + 0.55*fS), px, 0.8);
+  wfLay(col, ink, hand, vec3(0.94, 0.82, 0.72)*(0.60 + 0.55*fS), px, 0.8);
+  wfLay(col, ink, arm, frock*(0.62 + 0.55*aS)*(1.0 + 0.30*smoothstep(0.55, 0.59, c.y)), px, 0.8);
+  col = mix(col, vec3(0.90, 0.86, 0.80)*(0.62 + 0.55*aS), wfIn(max(arm, -(length(c - vec2(-0.163, 0.512)) - 0.012)), px)*step(c.y, 0.522));
   /* the bear: brown plush, a paler muzzle, boot-button eyes, a ribbon */
   float fur = 0.80 + 0.30*mmNoise(b*60.0);
   vec3 bear0 = vec3(0.56, 0.38, 0.22)*fur;
@@ -36323,8 +36491,9 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
     ink = max(ink, (1.0 - smoothstep(0.4*px, 1.1*px, abs(xr)))*onR*0.70);
   }
 #endif
-  gWfGloss = 0.25 + 0.6*wfIn(min(ball, moul), px);
-  gWfMoon = 0.0;
+  gWfGloss = 0.25 + 0.6*max(metal, wfIn(min(ball, moul), px));
+  gWfMoon = 0.55*moonT;
+  gWfEmit = emit;
   gWfCol = col; gWfInk = ink;
   return d;
 }
@@ -41732,7 +41901,14 @@ void main(){
      it -- on a four-poster a lit and an unlit blob every third of a metre:
      the "soft smear" judge 2 saw over its curtains, and the grey cloud on
      the counterpanes) */
+#if MM_SH47
+  /* (round 61 repair 131: and the toy chest and its bear, 47, the Nursery's
+     and the ward's -- its form is in its paint now, its faces each their
+     own value, and the break-up laid lit and unlit blobs across them) */
+  if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5)) N = normalize(vec3(0.0, 0.30, 1.0));
+#else
   if (vShape > 49.5 && vShape < 52.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#endif
 #endif
 #if MM_WINGS == 1
   /* (round 29 graft, GRISAILLE's: the carved statue's form is in its paint;
@@ -42738,7 +42914,15 @@ void main(){
        take the prop's light WITHOUT its material noise -- in a 'cloth' wing
        the blotch term is strong, and through Ew it laid a grey cloud over
        every counterpane and curtain) */
+#if MM_SH47
+    /* (round 61 repair 131: and the toy chest and its bear, 47 -- the wing's
+       grain, blotch and plank joints, through Ew, ran across the chest's
+       painted front and through the bear's belly: "the floor grain shows at
+       its belly", survey 36's judge) */
+    if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5))
+#else
     if (vShape > 49.5 && vShape < 52.5)
+#endif
       Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
     /* (...and the four-poster a step under it: without the cloud its
        counterpane came up a flat pale panel -- the defect judge 1 named on
