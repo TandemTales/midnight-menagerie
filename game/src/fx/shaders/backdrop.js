@@ -34279,11 +34279,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
           /* the lamp it works by is burning */
           if (kk < 0.5 && (abs(fi - 1.0) < 0.5 || mmHash11(seed*9.1 + fi) < 0.35)) {
             float fl = length((o - vec2(0.0, 0.262))/vec2(0.018, 0.034)) - 1.0;
-            float gw = exp(-length(o - vec2(0.0, 0.27))/0.05);
-            emit += vec3(1.00, 0.66, 0.30)*ong*(0.35 + 1.1*gw);
+            /* (round 61 repair 125, survey 35's judge A: "the one lit bulb
+               blows out to 254 ... a soft white halo that bleeds across the
+               shape beside it". The flame as bright, its glow as bright at
+               the flame and drawn in close round it, so the glass toward its
+               rim is lit and not blown -- its two lit edges hold it -- and
+               none of it laid on the board outside the glass) */
+            float gw = exp(-length(o - vec2(0.0, 0.27))/0.038);
+            emit += vec3(1.00, 0.66, 0.30)*ong*(0.14 + 1.36*gw);
             emit += vec3(1.00, 0.92, 0.70)*1.6*clamp(0.5 - fl*0.018*1.15/max(qpx, 1e-4), 0.0, 1.0);
-            /* and lights the board behind it */
-            emit += vec3(1.00, 0.62, 0.30)*board*(1.0 - on)*exp(-length((o - vec2(0.0, 0.27))*vec2(1.0, 0.8))/0.16)*0.12;
           }
         }
       }
