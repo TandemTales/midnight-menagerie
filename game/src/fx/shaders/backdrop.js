@@ -26858,6 +26858,7 @@ float gPkCh = 1.0;        // (repair 119d C: how much of that hue's chroma main(
 vec4 gPkLr = vec4(1.0, 0.0, 1.0, 1.0);
 float gPkLx = 0.0;
 float gPkOB = 0.0;   // (repair 119d: this pumpkin sits on a bale -- its leaves lie in the straw, lit as the sky sees them)
+float gPkPn = 1.0;   // (repair 119f A: how much of the pen a ground leaf's edge takes -- its shaded edge all, its lit edge little)
 float pkVineY(float x, float yv, float kv, float ph, float H){ return yv + 0.012*H*sin(x*kv + ph); }
 float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   float H = msz.y, W = msz.x*0.5;
@@ -42005,10 +42006,30 @@ void main(){
            the vine's end in main(), a bronze leaf came back gold) */
         /* (repair 119d: a leaf in a bale's straw stays green -- a yellowing
            or bronze one there was a khaki blot the straw's own colour) */
-        float yl = fract(lh*3.1)*(1.0 - 0.70*gPkOB);
+        float kY = fract(lh*3.1);
+        float yl = kY*(1.0 - 0.70*gPkOB);
         vec3 lc = mix(vec3(0.30, 0.42, 0.13), vec3(0.45, 0.45, 0.17), yl*yl);
         lc = mix(lc, vec3(0.48, 0.31, 0.12), 0.80*step(0.84, fract(lh*7.9))*(1.0 - gPkOB));
-        lc = mix(lc, vec3(0.46, 0.33, 0.13), 0.60*smoothstep(0.80, 0.98, rr));
+        /* (ROUND 61 REPAIR 119f A, both of 119e's judges: the ground leaves
+           "flat lime cut-outs" in every room -- every leaf part-way to yellow
+           by its hash, every margin scorched toward yellow-brown, the lit
+           half a lime. On the ground now most leaves a deep warm leaf green;
+           one in five off it: one yellowing, one with a dry brown papery
+           edge (a crisp band, ragged with the lobes), one gone to bronze.
+           A leaf in a bale's straw as 119e left it) */
+        float gG = 1.0 - gPkOB, gYw = 0.0, gBz = 0.0;
+        float mgK = 0.60, mgP = 0.0;
+        if (gPkOB < 0.5) {
+          gYw = step(0.80, kY)*step(kY, 0.87);
+          mgP = step(0.87, kY)*step(kY, 0.94);
+          gBz = step(0.94, kY);
+          lc = mix(vec3(0.27, 0.43, 0.15), vec3(0.46, 0.45, 0.16), 0.80*gYw);
+          lc = mix(lc, vec3(0.47, 0.31, 0.13), 0.80*gBz);
+          mgK = 0.18;
+          gG = 1.0 - max(gYw, gBz);
+        }
+        lc = mix(lc, vec3(0.46, 0.33, 0.13), mgK*smoothstep(0.80, 0.98, rr));
+        lc = mix(lc, vec3(0.52, 0.41, 0.23), 0.92*mgP*smoothstep(0.69, 0.73, rr - 0.05*gPkLq.w));   // (119f A: the papery edge)
         lc = mix(lc, vec3(0.37, 0.515, 0.21), tu);   // (119b: its underside a pale sage, still green -- 119d C: a step greener, its pallor the milky lime survey 36's judges named)
         vec3 hue = part < 0.5 ? lc : (part < 1.5 ? vec3(0.42, 0.42, 0.18) : vec3(0.50, 0.48, 0.21));
         /* (repair 119c: at the prop's light WITHOUT the wing's material
@@ -42077,6 +42098,16 @@ void main(){
           float cup = 0.93 + 0.13*(0.5 + 0.5*gPkLq.w);
           lfS = mix(0.78, 1.55, up)*cup;
           lfS = mix(lfS, max(lfS*mix(1.32, 1.24, tu), 1.30), 0.90*vein);
+          /* (repair 119f A: on the ground the shaded half and the cupped
+             hollows toward the sinuses a real step darker, the lit half a
+             touch up for it; each vein a fine line one step lighter than the
+             blade round it, in its own green -- not lifted to one pale value
+             across both halves) */
+          float gC = (1.0 - gPkOB)*lodC;
+          float cupG = 0.80 + 0.28*(0.5 + 0.5*gPkLq.w);
+          float lfG = mix(0.60, 1.70, up)*cupG;
+          lfG *= 1.0 + mix(0.30, 0.22, up)*vein;
+          lfS = mix(lfS, lfG, (1.0 - gPkOB)*(1.0 - tu));
           lfS = mix(lfS, (0.98 + 0.18*up)*(1.0 + 0.30*vein), 0.45*tu);
           /* the curl: a side lobe past its fold, on a leaf lying open on the
              flags (not one turned up already, not one lying in the straw) */
@@ -42097,7 +42128,12 @@ void main(){
              the outline's own pixel; the shaded half's tint a deeper green,
              where it was a blue that came back teal) -- (119c: in the blade's
              own pixels; on the curl, its turned-up rim lit) */
-          lfS *= 1.0 + max(mix(0.15, 0.60, up), 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
+          /* (repair 119f A: on the ground the moon's rim along the blade's far
+             edge -- the edge that faces the sky from this low eye -- and not
+             round the whole lit half, where it was the bright outline of a
+             cut-out; the curl's lit rim kept) */
+          float rimF = mix(1.0, 0.20 + 0.80*smoothstep(-0.30, 0.40, dot(nr, vec2(rbL.y, rbL.x))), gC);
+          lfS *= 1.0 + max(mix(0.15, 0.60, up)*rimF, 0.55*cuP)*smoothstep(4.2, 1.9, gPkLx)*(1.0 - 0.40*smoothstep(1.4, 0.2, gPkLx));
           /* (repair 119d C, both of survey 36's pair judges: the lit leaves
              "a pale, slightly milky lime that glows against the dark floor",
              "pale lettuce-green". The blade MODELLED, not washed: its shaded
@@ -42107,9 +42143,19 @@ void main(){
              more of its chroma at main()'s end; the veins and the curl's lit
              fold the only near-white) */
           float hol = 0.5 - 0.5*gPkLq.w;
-          leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), vec3(0.98, 1.05, 0.60), up), lodC);
-          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), 1.32, up)*(1.0 - 0.12*tu), lodC);
-          gPkCh = mix(gPkCh, 0.40, max(0.85*vein, 0.70*fdI)*lodC);
+          /* (repair 119f A: on a green leaf on the ground the lit half a deep
+             warm leaf green -- less red, the blue the lime had lost given
+             back -- at a little less chroma; its veins keep the blade's own
+             green, a touch warmer) */
+          vec3 litT = mix(vec3(0.98, 1.05, 0.60), vec3(0.88, 1.05, 0.78), gG*(1.0 - tu));
+          leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), litT, up), lodC);
+          leaf *= mix(vec3(1.0), vec3(1.05, 1.02, 0.90), vein*gC);
+          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), mix(1.32, 1.20, gG*(1.0 - tu)), up)*(1.0 - 0.12*tu), lodC);
+          gPkCh = mix(gPkCh, mix(0.40, 1.0, 1.0 - gPkOB), 0.85*vein*lodC);
+          gPkCh = mix(gPkCh, 0.40, 0.70*fdI*lodC);
+          /* (repair 119f A: the pen on its shaded edge only; the lit edge
+             carried by its value against the ground) */
+          gPkPn = mix(1.0, 0.12, up*(1.0 - cuP)*gC);
           lfS = mix(1.0, lfS, lodC);
           /* (repair 119e: in the straw the lit half at the ground leaves'
              warm green -- less red in it and a step less value than the
@@ -43423,7 +43469,7 @@ void main(){
      outermost pixel, by the blade's own field -- the 2.7 px band, taken off
      the whole prop's field a 2x2 quad at a time, was a third of a small
      leaf and stepped round every lobe: "rubbery", "stair-stepped") */
-  sil = mix(sil, 0.85*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);
+  sil = mix(sil, 0.85*gPkPn*(1.0 - smoothstep(0.0, 1.3, gPkLx)), gPkLeaf);   // (119f A: x gPkPn)
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
