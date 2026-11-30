@@ -17256,10 +17256,11 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
 #undef MM_RUND
 #define MM_RUND 1
 #endif
-#if MM_CEIL == 0 && MM_RUGK == 1
-#undef MM_RUND
-#define MM_RUND 3
-#endif
+/* (survey 39: the dormitory's kilim lost to its old moon-and-star drugget with BOTH paired judges,
+   2-0 -- "its far third sinks into a patternless dark maroon with the border lost", the old one
+   "keeps its gold zigzag border and its pattern all the way to the far wall" and "echoes the toy
+   chest". Cut: the sleeping quarters keep MM_RUND 0 and draw the drugget as before repair 137.
+   The kilim below (MM_RUND 3) is no longer compiled into any program.) */
 #if MM_CEIL == 0 && MM_R25W == 0 && MM_PAT == 0 && MM_RUGK == 0 && MM_FLAGK == 0 && MM_FLOORX == 0
 #ifdef MM_RUGO
 #if MM_RUGO == 0
