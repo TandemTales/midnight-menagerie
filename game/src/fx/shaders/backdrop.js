@@ -26807,22 +26807,8 @@ float ghPot(vec2 q, float H, float urn, float seed, float px, float kq, inout ve
    A kentia palm, a Boston fern or a spiky aloe, in a terracotta pot or a
    stone urn: the pot a fifth of the plant, its crown out of the soil, its
    back fronds behind the rim and its outer fronds falling over the pot. */
-float wfPlant(vec2 q, float px, float seed, float kq, bool paint){
-  float spH = mmHash11(seed*1.17 + 0.3);
-  float sp = spH < 0.44 ? 0.0 : (spH < 0.72 ? 1.0 : 2.0);
-  float urn = step(0.74, mmHash11(seed*4.9 + 0.7));
-  float PH = urn > 0.5 ? 0.34 : 0.27;
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  float S = sp < 0.5 ? 1.00 : (sp < 1.5 ? 0.82 : 0.86);
-  float pot = ghPot(q, PH, urn, seed, px, kq, col, ink);
-  float pl = ghCrown(q, vec2(0.0, PH*0.97), S, sp, seed, px, kq, PH*0.9, PH*0.93, col, ink);
-  float plA = wfIn(pl, px);
-  gWfCol = col; gWfInk = ink;
-  gWfGloss = 0.55*plA + 0.15;
-  gWfMoon = 0.45*plA*smoothstep(PH, PH + 0.6, q.y);
-  return min(pl, pot);
-}
+/* (trim 136: drawn in wfGreen, below the stand, with the bed's crowns
+   through ONE ghCrown) */
 
 /* ROUND 34: THE BED IS FULL (both survey-5 judges: "the 'greenhouse' holds
    a handful of small plants"; "the beds hold a few tiny plants"). A Victorian
@@ -26897,12 +26883,15 @@ void ghBedClump(float seed, float fi, out float cx, out float S, out float sp){
   cx = (fi - 1.0)*0.92 + (mmHash11(seed*4.1 + fi) - 0.5)*0.16;
   S = (sp < 0.5 ? 1.10 : (sp < 1.5 ? 0.72 : 0.84))*(0.78 + 0.44*mmHash11(seed*2.9 + fi));
 }
-float wfBed(vec2 q, float px, float seed, float kq, bool paint){
+/* (trim 136: the bed in two halves either side of its three crowns, which
+   wfGreen draws through the potted plant's ghCrown: under them the brick,
+   the coping, the soil and the back mass; over them the front mass and the
+   ivy) */
+void wfBedUnder(vec2 q, float px, float seed, inout vec3 col, inout float ink,
+                out float body, out float cop, out float mF, out float shMF, out float dAll){
   const float HL = 1.42, BH = 0.43, CT = 0.50;
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  float dAll = 1e3;
-  float body = mmBox(q - vec2(0.0, BH*0.5), vec2(HL, BH*0.5), 0.0);
+  dAll = 1e3;
+  body = mmBox(q - vec2(0.0, BH*0.5), vec2(HL, BH*0.5), 0.0);
   const float CH = 0.075, BL = 0.225;
   /* (performance pass: the brick and the coping are painted only within a
      pixel of them, where ghLay and the moss can lay anything) */
@@ -26927,7 +26916,7 @@ float wfBed(vec2 q, float px, float seed, float kq, bool paint){
   ghLay(col, ink, body, brick, px, 0.9);
   col = mix(col, vec3(0.12, 0.24, 0.10), wfIn(body, px)*smoothstep(0.10, 0.0, q.y)*0.55);
   }
-  float cop = mmBox(q - vec2(0.0, (BH + CT)*0.5), vec2(HL + 0.04, (CT - BH)*0.5), 0.008);
+  cop = mmBox(q - vec2(0.0, (BH + CT)*0.5), vec2(HL + 0.04, (CT - BH)*0.5), 0.008);
   if (cop < max(px, 1e-5)) {
   vec3 cc = vec3(0.52, 0.52, 0.47)*(0.70 + 0.40*smoothstep(BH, CT, q.y))*(0.88 + 0.22*mmFbm3(q*vec2(5.0, 20.0) + seed));
   /* the coping MOULDED: a rounded nosing over a sunk fillet, the arris lit */
@@ -26948,23 +26937,17 @@ float wfBed(vec2 q, float px, float seed, float kq, bool paint){
   /* (round 34 graft, item 0: the front layer first, and the back one only
      where the front does not already cover the pixel -- painted in the same
      order as before, so what shows is what showed) */
-  float shM, shMF;
-  float mF = max(ghMassL(q, q.x, CT - 0.01, 0.44, 0.22, 0.50, seed*2.71 + 0.6, px, shMF), CT + 0.035 - q.y);
+  float shM;
+  mF = max(ghMassL(q, q.x, CT - 0.01, 0.44, 0.22, 0.50, seed*2.71 + 0.6, px, shMF), CT + 0.035 - q.y);
   float mB = 1e3;
   if (mF > -max(px, 1e-5)) mB = max(ghMassL(q, q.x, CT - 0.01, 0.62, 0.40, 0.92, seed*1.31 + 0.2, px, shM), CT + 0.035 - q.y);
   if (mB < max(px, 1e-5)) ghLay(col, ink, mB, vec3(0.075, 0.180, 0.078)*shM, px, 0.80);
   dAll = min(dAll, mB);
-  gGhFew = 1.0;
-  /* the plants, the two outer ones first so the middle one stands in front;
-     only their falling outer fronds come down over the coping's face */
-  for (int i = 0; i < 3; i++){
-    float fi = i < 2 ? float(i*2) : 1.0;          // the outer two, then the middle
-    float cx, S, sp;
-    ghBedClump(seed, fi, cx, S, sp);
-    float pd = ghCrown(q, vec2(cx, CT - 0.02), S, sp, seed + fi*17.0, px, kq, 0.35, CT - 0.005, col, ink);
-    dAll = min(dAll, pd);
-  }
-  gGhFew = 0.0;
+}
+/* ...the crowns (wfGreen), then over them: */
+float wfBedOver(vec2 q, float px, float seed, vec3 col, float ink,
+                float body, float cop, float mF, float shMF, float dAll){
+  const float HL = 1.42, BH = 0.43, CT = 0.50;
   /* (round 34: ...and the front layer, low, over the crowns' feet) */
   if (mF < max(px, 1e-5)) ghLay(col, ink, mF, vec3(0.12, 0.25, 0.095)*shMF, px, 0.85);
   dAll = min(dAll, mF);
@@ -27135,7 +27118,11 @@ float wfBirdcage(vec2 q, float px, float seed, float kq, bool paint){
    A Victorian wirework plant stand: three half-moon tiers on scrolled iron
    legs, a pot of trailing ivy or a fern on each, the ivy hanging over the
    edges in strings of leaves. */
-float wfStand(vec2 q, float px, float seed, float kq, bool paint){
+/* (trim 136: the pot on the tier is drawn by wfGreen's one potted plant --
+   the program compiled the whole potted plant twice, once for 74 and once
+   here; dd is that plant's distance in the stand's units, its paint still
+   in gWfCol and gWfInk) */
+float wfStand(vec2 q, float px, float dd, float kq, bool paint){
   float ax = abs(q.x);
   float t0;
   float legs = min(wfSegT(vec2(ax, q.y), vec2(0.40, 0.0), vec2(0.20, 1.18), 0.016, 0.012, t0),
@@ -27151,18 +27138,7 @@ float wfStand(vec2 q, float px, float seed, float kq, bool paint){
   float pd = 1e3;
   vec3 pcol = vec3(0.0);
   float pink = 0.0;
-  /* the pots on the tiers: the nearest tier's two */
-  float ti = clamp(floor((q.y - 0.34 + 0.20)/0.40), 0.0, 2.0);
-  for (int j = 0; j < 1; j++){
-    float y = 0.35 + ti*0.40;
-    float hw = 0.40 - ti*0.09;
-    float cx = (step(0.0, q.x) - 0.5)*hw*1.05;
-    float sd = seed*5.0 + ti*3.1 + float(j)*1.7;
-    float scl = 0.36;
-    vec2 pq = (q - vec2(cx, y))/scl;
-    float dd = wfPlant(pq, px/scl, sd, kq, paint)*scl;
-    if (dd < pd) { pd = dd; pcol = gWfCol; pink = gWfInk; }
-  }
+  if (dd < pd) { pd = dd; pcol = gWfCol; pink = gWfInk; }
   float d = min(min(legs, tiers), pd);
   if (!paint || d > WF_GONE) return d;
   vec3 iron = vec3(0.12, 0.13, 0.12);
@@ -27174,6 +27150,67 @@ float wfStand(vec2 q, float px, float seed, float kq, bool paint){
   gWfMoon = 0.25*wfIn(pd, px);
   gWfCol = col; gWfInk = ink;
   return d;
+}
+/* (trim 136) 74, 75 and 76 through ONE ghCrown: the program compiled the
+   crown -- eight fronds, each solved along its curve -- once for the potted
+   plant, once more for the stand's pots and once for the bed's three. kind
+   0 a potted plant in its own units; 1 the stand's pot on the nearest
+   tier's side, scaled 0.36 into the stand's units, and the stand drawn
+   round it; 2 the bed, its three crowns between its two halves. A pixel is
+   only ever one of the three. */
+float wfGreen(vec2 q, float px, float seed, float kq, bool paint, float kind){
+  bool st = kind > 0.5 && kind < 1.5, bed = kind > 1.5;
+  vec2 pq = q;
+  float ppx = px, sd = seed;
+  if (st) {
+    /* the pots on the tiers: the nearest tier's two */
+    float ti = clamp(floor((q.y - 0.34 + 0.20)/0.40), 0.0, 2.0);
+    float y = 0.35 + ti*0.40;
+    float hw = 0.40 - ti*0.09;
+    float cx = (step(0.0, q.x) - 0.5)*hw*1.05;
+    /* (ti*3.1 as its three values, each the same float: written as a
+       product the compiler folded it into the seed's multiply-add, and
+       the hashes of a seed a bit off are another plant) */
+    sd = seed*5.0 + (ti < 0.5 ? 0.0 : (ti < 1.5 ? 3.1 : 6.2));
+    pq = (q - vec2(cx, y))/0.36;
+    ppx = px/0.36;
+  }
+  /* 74: a kentia palm, a Boston fern or a spiky aloe, in a terracotta pot or
+     a stone urn */
+  float spH = mmHash11(sd*1.17 + 0.3);
+  float sp = spH < 0.44 ? 0.0 : (spH < 0.72 ? 1.0 : 2.0);
+  float urn = step(0.74, mmHash11(sd*4.9 + 0.7));
+  float PH = urn > 0.5 ? 0.34 : 0.27;
+  vec3 col = vec3(0.1);
+  float ink = 0.0;
+  float S = sp < 0.5 ? 1.00 : (sp < 1.5 ? 0.82 : 0.86);
+  float pot = 1e3, body = 1e3, cop = 1e3, mF = 1e3, shMF = 0.0, dAll = 1e3;
+  if (bed) wfBedUnder(q, px, seed, col, ink, body, cop, mF, shMF, dAll);
+  else pot = ghPot(pq, PH, urn, sd, ppx, kq, col, ink);
+  gGhFew = bed ? 1.0 : 0.0;
+  /* the bed's plants, the two outer ones first so the middle one stands in
+     front; only their falling outer fronds come down over the coping's face */
+  float pl = 1e3;
+  for (int i = 0; i < 3; i++){
+    if (!bed && i > 0) break;
+    float fi = i < 2 ? float(i*2) : 1.0;          // the outer two, then the middle
+    float cx = 0.0, cy = PH*0.97, cS = S, csp = sp, csd = sd, spread = PH*0.9, clipY = PH*0.93;
+    if (bed) {
+      ghBedClump(seed, fi, cx, cS, csp);
+      cy = 0.50 - 0.02; csd = seed + fi*17.0; spread = 0.35; clipY = 0.50 - 0.005;
+    }
+    float pd = ghCrown(pq, vec2(cx, cy), cS, csp, csd, ppx, kq, spread, clipY, col, ink);
+    pl = min(pl, pd);
+  }
+  gGhFew = 0.0;
+  if (bed) return wfBedOver(q, px, seed, col, ink, body, cop, mF, shMF, min(dAll, pl));
+  float plA = wfIn(pl, ppx);
+  gWfCol = col; gWfInk = ink;
+  gWfGloss = 0.55*plA + 0.15;
+  gWfMoon = 0.45*plA*smoothstep(PH, PH + 0.6, pq.y);
+  float dd = min(pl, pot);
+  if (!st) return dd;
+  return wfStand(q, px, dd*0.36, kq, paint);
 }
 
 /* ── 77 THE STAGING ────────────────────────────────────────────────────────
@@ -27322,14 +27359,11 @@ float wfDraw(vec2 m, vec2 msz, float s, float seed, float px, bool paint){
 #endif
 #if MM_WINGS == 6
   if (false) {}
-#if MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74
-  else if (s < 74.5)      d = wfPlant(q, qpx, seed, kq, paint);
-#endif
-#if MM_SH75
-  else if (s < 75.5) d = wfBed(q, qpx, seed, kq, paint);
-#endif
-#if MM_SH76
-  else if (s < 76.5) d = wfStand(q, qpx, seed, kq, paint);
+  /* (trim 136: the plant (74), the bed (75) and the stand (76) through ONE
+     wfGreen and its one ghCrown -- a pixel is only ever one of the three;
+     a program deals the greenhouse's three together) */
+#if MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76
+  else if (s < 76.5) d = wfGreen(q, qpx, seed, kq, paint, s < 74.5 ? 0.0 : (s < 75.5 ? 2.0 : 1.0));
 #endif
 #if MM_SH84
   else if (s > 83.5) d = wfPotBench(q, qpx, seed, kq, paint);   // 84 (round 34 graft)
@@ -40184,6 +40218,258 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   return d;
 }
 #endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+/* ── 25 THE CONSERVATORY'S FOUNTAIN, DRAWN (round 61 repair 136) ──────────
+   Survey 38's two weakest-judges, both, with the Greenhouse in their bottom
+   three: "a ghost of a fountain ... the floor bricks and a grey puddle show
+   through the upper bowl and the column", "a translucent ghost ... no dark
+   side, no wet dark stone". Measured: not its cover -- the haze takes none
+   of it in this room, and with the alpha forced whole the column still
+   showed the flags -- but its VALUES: it was relief read back through the
+   2x2 normal on one blotched mid-ochre, the value and the grain of the
+   lamp-lit flags behind it, so it dissolved into them; and its water was
+   sheets two centimetres wide, a third of a pixel's cover at the edges. The
+   maze's fountain has been DRAWN since round 29 (ftDraw); this one is drawn
+   now, to the same silhouette in the same metres: weathered limestone, each
+   bowl a thick lip whose top catches the lamp and whose underside falls into
+   cool shade, the baluster and the stem turned on the key's side, wet and
+   moss in the joints and down the stem under each lip; the bowls holding
+   dark glassy water with the lamp in it and rings where the water falls in;
+   the water falling lip to lip in broken ribbons, a pale break where each
+   lands; and on the top a cherub, the jar tipped on his shoulder pouring the
+   top stream. The form goes on the lit colour (gWgShade, after the props'
+   ceiling), the hues in the paint. Metres, origin at the foot of its axis.
+   Arithmetic: no noise, one hash a stone of the basin's face. */
+vec3  gFtCol = vec3(0.5);
+float gFtWater = 0.0, gFtE = 0.0;
+/* a turned member's value across its own width, k its width toward the key
+   (-1..1): lit, its core shadow a third in from the far edge, a little
+   reflected light at the far arris */
+float gfTurn(float k){
+  return 0.44 + 0.98*clamp((k + 0.50)/1.20, 0.0, 1.0) + 0.14*clamp((-k - 0.80)/0.18, 0.0, 1.0);
+}
+/* a round carved part (centre c, radii r) lit from the key and above */
+float gfBall(vec2 q, vec2 c, vec2 r, float kx){
+  vec2 n = clamp((q - c)/r, -1.0, 1.0);
+  return 0.50 + 0.85*smoothstep(-0.55, 0.75, 0.80*kx*n.x + 0.55*n.y);
+}
+void gfLay(inout vec3 col, inout float ink, inout float shd, float d, vec3 c, float s, float px, float k){
+  float o = wfIn(d, px);
+  col = mix(col, c, o);
+  shd = mix(shd, s, o);
+  ink = max(ink, mmInkP(d, px, 1.0)*k);
+}
+/* dark glassy water in a bowl, seen from the gallery: w the pool as a unit
+   disc (a ring on the water is a circle in it), the water falling in at
+   x = +-xr, sp a ring's pitch and pd a pixel, both in the disc's units; rx
+   its half-width in metres. The night glass lies in its far half and the
+   lamp toward its far side on the key's, a hand across; a ring spreads
+   where the water falls in, round a pale break. e: the light it gives. */
+vec3 gfPool(vec2 w, float rx, float kx, float xr, float sp, float pd, inout float e){
+  vec3 c = mix(vec3(0.075, 0.095, 0.105), vec3(0.15, 0.19, 0.21), smoothstep(-0.6, 0.7, w.y));
+  c *= 1.0 - 0.45*smoothstep(0.78, 0.96, w.y);                 // a thin shadow under the far wall
+  float gx = (w.x - kx*0.36)*rx/0.13, gy = (w.y - 0.40)/0.24;
+  float gl = exp(-gx*gx - gy*gy);
+  float rd = length(vec2(abs(w.x) - xr, w.y));
+  float ring = clamp(1.0 - abs(rd - 1.6*sp)/pd, 0.0, 1.0);
+  float foam = clamp((0.65*sp - rd)/(0.35*sp), 0.0, 1.0);
+  e += 0.85*gl + 0.12*ring + 0.30*foam;
+  return mix(c + vec3(0.20, 0.24, 0.26)*ring, vec3(0.80, 0.84, 0.84), foam);
+}
+/* (the link budget: each part is measured just before it is laid, so the
+   program carries a few distances at a time and not thirty -- this drawing
+   is inlined into the props' main(), whose own state is live round it --
+   and each part is ONE layer, its faces told apart by where the pixel is in
+   it; the three pools are one) */
+float gfDraw(vec2 m, float seed, float px){
+  /* ITS KEY IS THE LAMP BESIDE IT, not the room's: the room's key
+     (uKeyDir) is its brightest warm lamp, the lantern among the far beds,
+     and the lamp post at the fountain's own shoulder -- "it should rake it
+     from upper left", both judges -- is not that one. So the side the lamps
+     light it from, weighed at its own axis a metre and a half up, as main()
+     weighs a prop's turn (lSide): one side for the whole fountain */
+  vec3 pAx = vec3(vWorld.x - m.x*uYaw.x, vWorld.y - m.y + 1.5, vWorld.z - m.x*uYaw.y);
+  float ks = 0.0;
+  for (int i = 0; i < 5; i++){
+    vec3 Lv = uLights[i].xyz - pAx;
+    ks += mmAtten(length(Lv), uLights[i].w, uLightInt[i])*mmLum(uLightCol[i])*dot(Lv.xz, uYaw)/max(length(Lv), 0.01);
+  }
+  float kx = ks >= 0.0 ? 1.0 : -1.0;
+  float ax = abs(m.x);
+  vec3 stone = vec3(0.68, 0.66, 0.59);           // weathered limestone
+  vec3 wetS  = vec3(0.30, 0.33, 0.27);           // ...wet, and greening
+  vec3 moss  = vec3(0.16, 0.25, 0.09);
+  vec3 cool  = vec3(0.46, 0.50, 0.53);           // a bowl's underside, out of the lamp
+  vec3 col = stone*0.5;
+  float ink = 0.0, shd = 1.0, emit = 0.0;
+  /* THE BASIN: the plinth with moss in its foot, the torus lit along its
+     top, the face in dressed stones each its own width and value, wet
+     toward the lip and in the lip's shadow just under it */
+  float foot  = mmBox(m - vec2(0.0, 0.055), vec2(2.12, 0.055), 0.02);
+  float torus = mmBox(m - vec2(0.0, 0.140), vec2(2.01, 0.035), 0.03);
+  float face  = max(ax - (1.86 + 0.06*clamp((m.y - 0.17)/0.40, 0.0, 1.0)), max(0.11 - m.y, m.y - 0.57));
+  float d = min(min(foot, torus), face);
+  float aJ = m.x/0.62 + 0.37;
+  float iJ = floor(aJ);
+  float jA = iJ + 0.40*(mmHash11(iJ*3.17 + seed) - 0.5);
+  float jB = iJ + 1.0 + 0.40*(mmHash11(iJ*3.17 + 3.17 + seed) - 0.5);
+  float sv = mmHash11((iJ - step(aJ, jA) + step(jB, aJ))*7.13 + seed*1.9);
+  float ry = 0.27*sqrt(max(1.0 - m.x*m.x/4.3264, 0.0));    // the rim's half-depth at this x
+  float lipB = 0.52 - ry;                                  // ...and the lip's foot
+  float onFace = step(0.175, m.y);
+  vec3 bcol = mix(mix(stone, moss, 0.45*(1.0 - onFace)), wetS, onFace*(0.30*smoothstep(0.30, 0.55, m.y) + 0.25*sv));
+  bcol = mix(bcol, moss, 0.55*onFace*smoothstep(0.30, 0.12, m.y));
+  float bs = m.y < 0.11 ? 0.60 : (m.y < 0.175 ? 0.78 + 0.42*smoothstep(0.11, 0.17, m.y)
+           : (0.86 + 0.26*sv)*(1.0 - 0.45*smoothstep(-0.08, 0.0, m.y - lipB)));
+  gfLay(col, ink, shd, d, bcol, gfTurn(kx*m.x/1.92)*bs, px, 0.9);
+  ink = max(ink, max(0.85*max(mmInkP(foot, px, 1.0), mmInkP(torus, px, 1.0)),
+                     0.55*clamp(0.5 + (0.6*px - min(abs(aJ - jA), abs(jB - aJ))*0.62)/px, 0.0, 1.0)*onFace)*wfIn(face, px));
+  /* THE RIM, from the gallery an ellipse, the far side over the near: its
+     front a lip of stone a hand thick, its foot in its own shadow; its top
+     lit, brightest toward the key, the far side's a step under the near */
+  float rimO = wfEll(m - vec2(0.0, 0.600), vec2(2.08, 0.27));
+  float rimF = max(wfEll(m - vec2(0.0, 0.520), vec2(2.08, 0.27)), m.y - 0.60);
+  d = min(d, min(rimO, rimF));
+  float ur = kx*m.x/2.08;
+  float rT = wfIn(rimO, px);
+  gfLay(col, ink, shd, min(rimO, rimF), mix(mix(stone, wetS, 0.25), stone*1.04, rT),
+        mix(gfTurn(ur)*(0.60 + 0.45*clamp((m.y - lipB)/0.08, 0.0, 1.0)),
+            (1.40 + 0.35*smoothstep(-0.3, 0.9, ur))*mix(1.0, 0.84, step(0.615, m.y)), rT), px, 0.9);
+  ink = max(ink, 0.6*mmInkP(rimO, px, 1.0));
+  /* THE BALUSTER, turned, a collar at its foot and its neck: turned to the
+     key, wet runs down it from under the tazza, moss ragged at its foot, the
+     water lapping round it; the collars lit along their tops */
+  float by  = clamp((m.y - 0.62)/0.88, 0.0, 1.0);
+  float bR  = 0.11 + 0.07*sin(by*3.1416)*(1.0 - by*0.4);
+  float bal = max(ax - bR, max(0.58 - m.y, m.y - 1.52));
+  float cl  = min(mmBox(m - vec2(0.0, 0.70), vec2(0.155, 0.026), 0.012),
+                  mmBox(m - vec2(0.0, 1.45), vec2(0.140, 0.024), 0.012));
+  d = min(d, min(bal, cl));
+  float uB = m.x/bR;
+  float run = clamp((cos(uB*7.0 + 0.8) - 0.55)/0.45, 0.0, 1.0)*smoothstep(0.80, 1.45, m.y);
+  float onCl = wfIn(cl, px);
+  vec3 bc = mix(mix(stone, wetS, 0.65*run), moss, max(0.60*smoothstep(0.80 + 0.06*sin(uB*4.0 + seed), 0.62, m.y), 0.30*onCl));
+  float wl = smoothstep(0.022, 0.0, abs(m.y - 0.625));
+  bc = mix(bc, vec3(0.70, 0.76, 0.78), 0.65*wl);
+  float balS = mix(gfTurn(kx*uB)*(1.0 - 0.30*run)*(1.0 - 0.45*smoothstep(1.38, 1.50, m.y)),
+                   gfTurn(kx*m.x/0.15)*(0.85 + 0.35*smoothstep(-0.01, 0.015, m.y < 1.0 ? m.y - 0.70 : m.y - 1.45)), onCl);
+  gfLay(col, ink, shd, min(bal, cl), bc, mix(balS, 1.15, 0.65*wl), px, 0.9);
+  ink = max(ink, 0.9*mmInkP(cl, px, 1.0));
+  /* THE TAZZA: its bowl from below gadrooned, in cool shade, darkest under
+     its lip, wet and green at its foot where the drip gathers; its lip from
+     above, thick, the front in its own shade at its foot, the top catching
+     the lamp */
+  float tzO = wfEll(m - vec2(0.0, 1.690), vec2(0.79, 0.080));
+  float tzF = max(wfEll(m - vec2(0.0, 1.645), vec2(0.79, 0.080)), m.y - 1.69);
+  float tz  = min(max(wfEll(m - vec2(0.0, 1.660), vec2(0.74, 0.26)), m.y - 1.66), min(tzO, tzF));
+  d = min(d, tz);
+  float tl = kx*m.x/0.79;
+  float tsq = 0.080*sqrt(max(1.0 - tl*tl, 0.0));
+  float tT = wfIn(tzO, px), tF = max(tT, wfIn(tzF, px));
+  gfLay(col, ink, shd, tz, mix(mix(cool, wetS, 0.45*smoothstep(1.52, 1.42, m.y)), stone, tF),
+        mix(mix(gfTurn(tl)*(0.62 + 0.32*cos(m.x*28.0))*(1.0 - 0.30*smoothstep(1.55, 1.645, m.y)),
+                gfTurn(tl)*(0.58 + 0.45*clamp((m.y - 1.645 + tsq)/0.045, 0.0, 1.0)), tF),
+            (1.42 + 0.38*smoothstep(-0.3, 0.9, tl))*mix(1.0, 0.85, step(1.698, m.y)), tT), px, 0.9);
+  ink = max(ink, max(0.6*mmInkP(tzO, px, 1.0), 0.8*mmInkP(tzF, px, 1.0)));
+  /* THE UPPER STEM and its knop, wet from the bowl over it */
+  float kn  = (m.y - 2.02)/0.045;
+  float st2 = max(ax - (0.052 + 0.035*smoothstep(1.84, 1.70, m.y) + 0.032*sqrt(max(1.0 - kn*kn, 0.0))),
+                  max(1.66 - m.y, m.y - 2.26));
+  d = min(d, st2);
+  gfLay(col, ink, shd, st2, mix(stone, wetS, 0.30), gfTurn(kx*m.x/0.07)*(1.0 - 0.40*smoothstep(2.17, 2.26, m.y)), px, 0.85);
+  /* THE UPPER BOWL, as the tazza */
+  float bwO = wfEll(m - vec2(0.0, 2.300), vec2(0.41, 0.046));
+  float bwF = max(wfEll(m - vec2(0.0, 2.272), vec2(0.41, 0.046)), m.y - 2.30);
+  float bw  = min(max(wfEll(m - vec2(0.0, 2.280), vec2(0.38, 0.13)), m.y - 2.28), min(bwO, bwF));
+  d = min(d, bw);
+  float ul = kx*m.x/0.41;
+  float bsq = 0.046*sqrt(max(1.0 - ul*ul, 0.0));
+  float bT = wfIn(bwO, px), bF = max(bT, wfIn(bwF, px));
+  gfLay(col, ink, shd, bw, mix(mix(cool, wetS, 0.35*smoothstep(2.22, 2.16, m.y)), stone, bF),
+        mix(mix(gfTurn(ul)*0.62*(1.0 - 0.30*smoothstep(2.20, 2.27, m.y)),
+                gfTurn(ul)*(0.58 + 0.45*clamp((m.y - 2.272 + bsq)/0.028, 0.0, 1.0)), bF),
+            (1.42 + 0.38*smoothstep(-0.3, 0.9, ul))*mix(1.0, 0.85, step(2.305, m.y)), bT), px, 0.85);
+  ink = max(ink, 0.8*max(mmInkP(bwO, px, 1.0), mmInkP(bwF, px, 1.0)));
+  /* THE WATER IN THE THREE BOWLS -- one pool, chosen by height; the
+     baluster and the stem stand up out of it */
+  vec4 PL = m.y < 1.2 ? vec4(0.615, 1.86, 0.205, 0.92) : (m.y < 2.0 ? vec4(1.698, 0.68, 0.052, 0.485) : vec4(2.305, 0.335, 0.027, 0.270));
+  vec2 pw = vec2(m.x/PL.y, (m.y - PL.x)/PL.z);
+  float pD = (length(pw) - 1.0)*PL.z;
+  float pS = 1.0 - wfIn(min(bal, st2), px);
+  float pI = wfIn(pD, px)*pS;
+  float pe = 0.0;
+  vec3 pc = gfPool(pw, PL.y, kx, PL.w/PL.y, (m.y < 2.0 ? 0.05 : 0.04)/PL.y, px/PL.y, pe);
+  col = mix(col, pc, pI); shd = mix(shd, 0.60, pI); emit += pe*pI;
+  ink = max(ink, 0.60*mmInkP(pD, px, 1.0)*pS);
+  /* THE CHERUB'S SOCLE, out of the water */
+  float soc = mmBox(m - vec2(0.0, 2.365), vec2(0.052 - 0.012*smoothstep(2.33, 2.40, m.y), 0.040), 0.010);
+  d = min(d, soc);
+  gfLay(col, ink, shd, soc, stone, gfTurn(kx*m.x/0.05)*(0.80 + 0.30*smoothstep(2.37, 2.40, m.y)), px, 0.85);
+  /* THE CHERUB, 0.62 m of him, a paler, cleaner stone: a wing up and out
+     from each shoulder, lit along its top, its feathers' ends scalloped and
+     two lines of feathers; two plump legs, the belly and the chest, a big
+     head of curls, the left hand on his hip and the right up under the jar
+     on his shoulder, tipped toward its mouth -- turned to the key and up to
+     the lamp, an inked line where the head and the arm lie over the rest;
+     the sockets of his eyes, the jar's mouth dark */
+  vec2 q = m - vec2(0.0, 2.40);
+  vec3 fs = vec3(0.68, 0.66, 0.60);
+  vec2 wq = vec2(ax - 0.150, q.y - 0.425);
+  wq = vec2(wq.x*0.866 + wq.y*0.5, wq.y*0.866 - wq.x*0.5);
+  float wing = wfEll(wq, vec2(0.112, 0.048)) - 0.010*abs(sin(wq.x*70.0 + 0.6))*step(wq.y, 0.0);
+  d = min(d, wing);
+  gfLay(col, ink, shd, wing, fs*0.96, (0.62 + 0.55*smoothstep(-0.035, 0.040, wq.y))*(1.0 + 0.22*kx*sign(m.x)), px, 0.85);
+  ink = max(ink, 0.40*wfIn(wing, px)*max(mmInkP(wq.y + 0.006, px, 1.0), mmInkP(wq.y + 0.024, px, 1.0))*step(abs(wq.x), 0.08));
+  float hd   = length(q - vec2(0.006, 0.488)) - 0.074;
+  float curl = min(min(min(length(q - vec2(-0.050, 0.522)), length(q - vec2(-0.028, 0.548))), length(q - vec2(0.006, 0.558))),
+                   min(length(q - vec2( 0.040, 0.548)), length(q - vec2( 0.062, 0.522)))) - 0.024;
+  vec2 jq = q - vec2(0.118, 0.505);
+  vec2 jl = vec2(dot(jq, vec2(0.82, -0.57)), dot(jq, vec2(0.57, 0.82)));
+  float jar = min(min(wfEll(jl, vec2(0.072, 0.052)), mmBox(jl - vec2(0.095, 0.0), vec2(0.030, 0.019), 0.006)),
+                  mmBox(jl - vec2(0.124, 0.0), vec2(0.008, 0.027), 0.004));
+  float armR = wfSeg(q, vec2(0.068, 0.392), vec2(0.100, 0.460), 0.021);
+  float fig = min(min(min(wfSeg(q, vec2(-0.036, 0.024), vec2(-0.030, 0.19), 0.031),
+                          wfSeg(q, vec2( 0.036, 0.024), vec2( 0.044, 0.19), 0.031)),
+                      min(wfEll(q - vec2(0.0, 0.270), vec2(0.086, 0.105)), wfEll(q - vec2(0.003, 0.365), vec2(0.088, 0.062)))),
+                  min(min(min(hd, curl), min(jar, armR)),
+                      min(wfSeg(q, vec2(-0.074, 0.392), vec2(-0.100, 0.305), 0.020),
+                          wfSeg(q, vec2(-0.100, 0.305), vec2(-0.072, 0.250), 0.018))));
+  d = min(d, fig);
+  vec4 pcR = q.y > 0.43 ? vec4(0.040, 0.50, 0.11, 0.08) : vec4(0.0, 0.24, 0.09, 0.17);   // the head and the jar; the body
+  gfLay(col, ink, shd, fig, fs, gfBall(q, pcR.xy, pcR.zw, kx), px, 0.85);
+  ink = max(ink, 0.80*wfIn(fig, px)*max(mmInkP(hd, px, 1.0), mmInkP(armR, px, 1.0)));
+  float sock = min(length(q - vec2(-0.020, 0.492)), length(q - vec2(0.032, 0.492))) - max(0.011, 0.55*px);
+  ink = max(ink, 0.75*wfIn(sock, px)*wfIn(hd, px));
+  ink = max(ink, 0.80*wfIn(mmBox(jl - vec2(0.130, 0.0), vec2(0.004, 0.017), 0.003), px));
+  /* THE FALLING WATER: the stream from the jar's mouth into the upper
+     bowl, and a sheet from each lip, thrown out and falling to the water
+     below -- pale ribbons, threaded down their fall and broken across it,
+     lit on the key's side, a pale break at the foot of each */
+  float s0 = clamp((0.430 - q.y)/0.525, 0.0, 1.0);
+  float t1 = clamp((1.665 - m.y)/1.050, 0.0, 1.0);
+  float t2 = clamp((2.280 - m.y)/0.582, 0.0, 1.0);
+  float wat = min(min(max(abs(ax - (0.79 + 0.13*sqrt(t1))) - (0.022 + 0.026*t1 + 0.040*smoothstep(0.88, 1.0, t1)), max(m.y - 1.665, 0.615 - m.y)),
+                      max(abs(ax - (0.41 + 0.075*sqrt(t2))) - (0.015 + 0.015*t2 + 0.026*smoothstep(0.85, 1.0, t2)), max(m.y - 2.28, 1.698 - m.y))),
+                  max(abs(q.x - (0.226 + 0.050*sqrt(s0))) - (0.011 + 0.006*s0), max(q.y - 0.432, -0.095 - q.y)));
+  d = min(d, wat);
+  float wOn = wfIn(wat, px);
+  float thr = 0.62 + 0.38*sin(m.x*150.0 + m.y*7.0 + seed);
+  float brk = smoothstep(0.08, 0.30, fract(m.y*2.7 + 0.37*sign(m.x) + 0.23*step(2.29, m.y)));
+  float land = max(smoothstep(0.70, 0.62, m.y),
+                   max(smoothstep(1.77, 1.70, m.y)*step(1.69, m.y), smoothstep(2.38, 2.31, m.y)*step(2.29, m.y)));
+  col = mix(col, mix(vec3(0.64, 0.74, 0.80)*(0.72 + 0.28*thr)*(0.78 + 0.22*brk), vec3(0.86, 0.89, 0.89), land), wOn);
+  shd = mix(shd, (1.05 + 0.25*kx*sign(m.x))*(0.92 + 0.16*brk), wOn);
+  emit += wOn*(0.20*thr*brk + 0.30*land);
+  ink = max(ink, 0.30*mmInkP(wat, px, 1.0))*(1.0 - 0.7*wOn);
+  /* (the link budget: the ink goes on with the form, on the lit colour --
+     both only scale it, and nothing between the two in main() changes with
+     the scale -- so main() carries one value for both) */
+  gFtCol = col; gFtE = emit;
+  gFtWater = wOn;
+  gWgShade = shd*(1.0 - 0.72*ink);
+  return d;
+}
+#endif
 #if MM_SH8 && MM_WINGS == 4
 /* ROUND 61 REPAIR 118: THE PASSAGES' CASES, EACH ITS OWN. Survey 33's two
    weakest-judges, both: "one pale-rimmed cube repeated about 15 times",
@@ -40274,6 +40560,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   if (shape > 24.5 && shape < 25.5) return -ftDraw(p*msz, msz, seed, max(wfPx, 1e-5), true)/msz.y;
 #endif
 #endif
+#endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  /* (round 61 repair 136: and the conservatory's, DRAWN -- gfDraw) */
+  if (shape > 24.5 && shape < 25.5) return -gfDraw(p*msz, seed, max(wfPx, 1e-5))/msz.y;
 #endif
   if (false) {
 #if MM_SH0
@@ -41016,7 +41306,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     d += (mmFbm3(uv*13.0 + seed*2.7) - 0.50) * 0.013 * smoothstep(0.31, 0.40, uv.y);
 #endif
 #if MM_STONES == 1
-#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
+#if MM_SH25 && MM_WINGS != 1 && MM_WINGS != 6   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it; repair 136: in the conservatory gfDraw) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* ROUND 14, both judges: "the conservatory is unchanged from before round
        11: give it its own centre of interest (a fountain, a stove-pipe heater,
@@ -41358,6 +41648,9 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
 #if MM_WINGS >= 3
   /* round 24's drawings carry their form in their own paint */
   if (shape > 44.5) { gBedLeaf = 0.0; return 0.0; }
+#endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (shape > 24.5 && shape < 25.5) { gBedLeaf = 0.0; return 0.0; }   // (repair 136: gfDraw paints it)
 #endif
   gBedLeaf = 0.0;
   gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0;
@@ -42578,7 +42871,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h = mix(h, max(h, fh), step(1.0e-5, fh));
 #endif
 #if MM_STONES == 1
-#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
+#if MM_SH25 && MM_WINGS != 1 && MM_WINGS != 6   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it; repair 136: in the conservatory gfDraw) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* CARVED, in the same metres shapeField draws it in: the basin panelled
        between pilasters with a mask in each panel and a moulded rim; the
@@ -43270,7 +43563,11 @@ void main(){
 #if MM_WINGS >= 4
   /* (performance pass, 2026-10-02: a round-25 drawing's normal is set
      outright just below, so its two noise fields here are not taken) */
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (vShape <= 61.5 && (vShape < 24.5 || vShape > 25.5))   // (repair 136: nor the drawn fountain's)
+#else
   if (vShape <= 61.5)
+#endif
 #endif
 #if MM_SH40
   N = normalize(N + vec3((mmFbm1k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 126d, the link: one)
@@ -43288,6 +43585,9 @@ void main(){
      the outline's gradient, a coarse derivative, it lit every drawn edge
      in 2x2 blocks: the stepping this round exists to remove) */
   if (vShape > 61.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (vShape > 24.5 && vShape < 25.5) N = normalize(vec3(0.0, 0.30, 1.0));   // (repair 136: gfDraw's form is in its paint)
+#endif
 #endif
 #if MM_WINGS == 3
   /* (round 29 graft, GRISAILLE's: and the Sleeping Quarters' drawings,
@@ -44489,7 +44789,7 @@ void main(){
      as the bed's coping is, and the falling sheet a cool, lighter grey-blue. */
   float waterM = 0.0;
 #if MM_STONES == 1 || MM_BUST == 1
-#if (MM_SH25 && !(MM_WINGS == 1 && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below) */
+#if (MM_SH25 && !((MM_WINGS == 1 || MM_WINGS == 6) && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below; repair 136: and the conservatory's) */
   if (vShape > 24.5 && vShape < 26.5) {
     vec2  fm   = (vUv - vec2(0.5, 0.0)) * vSize;
     float lum  = max(mmLum(albedo), 0.02);
@@ -44509,15 +44809,20 @@ void main(){
   }
 #endif
 #endif
-#if MM_STONES == 1 && MM_WINGS == 1
+#if MM_STONES == 1 && (MM_WINGS == 1 || MM_WINGS == 6)
   /* (round 29 graft, GRISAILLE's) the maze court's drawn fountain in its own
-     stone and water, at the prop's own light without its material noise */
+     stone and water, at the prop's own light without its material noise
+     (round 61 repair 136: and the conservatory's, gfDraw's) */
 #if MM_SH25
   if (vShape > 24.5 && vShape < 25.5) {
     wgOn = 1.0;
     float Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
     albedo = gFtCol*Ew;
+#if MM_WINGS == 6
+    wgE = gFtE*vec3(0.85, 0.80, 0.70);   // (repair 136: its ink is in gWgShade, its light one value in one colour -- the link budget)
+#else
     wgInk = gFtInk; wgMoon = gFtMoon; wgE = gFtEmit;
+#endif
     waterM = gFtWater;
   }
 #endif
@@ -45093,6 +45398,11 @@ void main(){
   }
 #endif
   glossP = mix(glossP, uGloss*2.4, waterM);        // falling water catches the lamp
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  /* (repair 136: dressed stone is matt -- at the planting's waxy gloss the
+     lamp laid a broad brown sheen over the drawn fountain and its pools) */
+  if (vShape > 24.5 && vShape < 25.5) glossP = uGloss*mix(0.12, 2.4, waterM);
+#endif
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
 #if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
@@ -46981,13 +47291,68 @@ void main(){
                   * (1.0 - step(0.0, scq.x * opens) * step(abs(scq.y), 0.004));
         string = max(step(y, 0.020), max(lowBar, scr));
       }
-      float body = max(max(onRail, bal), string);
+      /* ROUND 61 REPAIR 136: THE CONSERVATORY'S RAIL, MADE (door kind 1.25,
+         the Greenhouse's alone). Survey 38's two weakest-judges, both: "one
+         flat green bar" across the frame's foot. It was a 0.012 strip of the
+         rim's green over a band of the frame's own, the same value from end to
+         end. A gallery rail you lean on is a ROUND brass handrail on cast-iron
+         standards: lit along its top where the room's lamps catch it, the
+         front of its section turning down into the shade under it, a dark
+         line where it sits on the bars; the brass rubbed bright along the top
+         and gone dull and green in a few places underneath; and a newel post
+         at every few feet, square iron with a lit edge, a collar and a brass
+         ball on it standing proud of the rail, its top catching the light.
+         Arithmetic: the same grain tap as before, nothing more. */
+      float gh = step(1.1, uDoorKind);
+      float pX = mod(s.x + 0.215, 0.43) - 0.215;                   // to the nearest newel
+      float hrC = 0.107, hrR = 0.011;                               // the handrail's axis and radius
+      float post = 0.0, cap = 0.0, capV = 0.0;
+      if (gh > 0.5) {
+        onRail = step(abs(y - hrC), hrR);
+        post = step(abs(pX), 0.0072) * step(0.020, y) * step(y, hrC + 0.012);
+        float cb = length(vec2(pX, (y - 0.128)*1.05)) - 0.0100;        // the ball
+        float cc = max(abs(pX) - 0.0098, abs(y - 0.1195) - 0.0026);    // its collar
+        cap = step(min(cb, cc), 0.0);
+        capV = clamp((y - 0.128)/0.0100, -1.0, 1.0);
+        bal *= 1.0 - step(abs(pX), 0.020);                             // no bar against a newel
+      }
+      float body = max(max(max(onRail, bal), string), max(post, cap));
       if (body < 0.5) discard;
       float grain = mmFbm3(vec2(s.x * 30.0, y * 8.0) + uSeed);
       col = uColor * (0.60 + 0.40 * grain);
+      if (gh > 0.5) {
+        float lR = mmLum(uRim);
+        vec3 brass = vec3(1.00, 0.66, 0.26)*lR;
+        vec3 iron = uColor*0.75 + vec3(0.020, 0.032, 0.026)*lR;
+        /* the iron: its bars and scrolls round, a lit edge toward the room's
+           middle and the shade under the handrail */
+        float ibx = mod(s.x + 0.0155, 0.031) - 0.0155;
+        float edgeL = smoothstep(0.35, 0.95, -sign(s.x + 1e-4)*ibx/0.0034);
+        col = iron*(0.70 + 0.30*grain) + uRim*(0.03 + 0.16*edgeL)*bal;
+        col *= 1.0 - 0.55*smoothstep(0.016, 0.0, hrC - hrR - y)*(1.0 - onRail);
+        /* the handrail, round: the top lit, the front turning into its shade,
+           the dark seat under it; rubbed bright along the top, gone green
+           in a few places underneath */
+        float v = clamp((y - hrC)/hrR, -1.0, 1.0);
+        float rnd = sqrt(max(1.0 - v*v, 0.0));
+        float hv = (v - 0.62)/0.14;
+        float hl = exp(-hv*hv)*(0.80 + 0.20*sin(s.x*5.3 + 1.1));
+        vec3 hr = brass*(0.09 + 0.44*smoothstep(-0.55, 0.85, v)*(0.55 + 0.45*rnd)) + vec3(1.00, 0.78, 0.45)*lR*0.50*hl;
+        float vg = smoothstep(-0.10, -0.65, v)*step(0.70, mmHash11(floor(s.x*38.0) + uSeed));
+        hr = mix(hr, vec3(0.12, 0.26, 0.21)*lR*0.40*(0.8 + 0.4*grain), vg*0.55);
+        hr *= 1.0 - 0.60*smoothstep(-0.70, -1.0, v);
+        col = mix(col, hr, onRail);
+        /* the newel: square iron, its edge toward the room lit; the collar
+           and the brass ball on it, the ball's top catching the light */
+        float pe = smoothstep(0.0030, 0.0068, -sign(s.x + 1e-4)*pX);
+        col = mix(col, iron*(0.95 + 0.20*grain) + uRim*(0.05 + 0.28*pe), post*(1.0 - onRail));
+        float cl = 0.10 + 0.35*smoothstep(-0.6, 0.9, capV) + 0.55*exp(-(capV - 0.60)*(capV - 0.60)/0.04);
+        col = mix(col, brass*cl*(0.85 + 0.15*grain), cap);
+      } else {
       col += uRim * onRail * smoothstep(railTop - 0.016, railTop - 0.002, y) * 0.34;
       col += uRim * bal * smoothstep(bw * 0.2, bw, bx) * 0.10;
       col *= 1.0 - onRail * (1.0 - smoothstep(railBot, railBot + 0.006, y)) * 0.45;
+      }
       a = 1.0;
     }
     col *= (1.0 - uDread*0.25);
