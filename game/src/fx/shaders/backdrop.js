@@ -19341,37 +19341,139 @@ void main(){
        -- its face dished paler by two hundred years of feet, a crack across
        one stone in eight, and the flour trodden into the joints by the
        tables. The Kitchens' floor program only (MM_FLAGK, Backdrop). */
+    /* ROUND 61 REPAIR 134 (survey 37, both weakest-judges: the near flags
+       "soft mottled orange with no stone tooth"; before the range "the
+       flagstones ... dissolve into the same red veil", the joints "soften to
+       nothing within about 100 px of the range"). The flags laid as repair
+       129 laid the crypt's, at a kitchen's size: in COURSES OF THEIR OWN
+       DEPTH -- two to every metre, the pair split where its own hash puts the
+       joint, so a course is 0.38 to 0.62 m deep -- each course of stones of
+       its own length, 0.46 to 0.86 m, one in three cut in two across it; the
+       courses wander by arithmetic where they wandered by two noise taps.
+       Each stone its own value in a narrow range about the old mean. In the
+       stone's own metres (lp, from its near-left corner), every line sized in
+       PIXELS along its own normal (a near pixel is about three times longer
+       up the floor than across it):
+       - its arrises wander on their own, so the joint between two stones is
+         1.6 to 4.0 cm and uneven, and never under a pixel and a bit far off:
+         RECESSED and near-black, with a grain of grit catching the light and,
+         by the tables, a crumb of flour trodden in;
+       - a CHAMFER on every arris with a hard edge to the face, the one
+         toward the range's fire lit (the far arris, and the side toward the
+         middle of the room) and the one away from it in shade; the lit one
+         keeps a pixel's width far off, so the joints before the range stay
+         a dark line with its lit lip, never a red veil;
+       - a chip bitten out of the near or far arris in one stone of two, a
+         corner broken and settled in one of six, a crack with its lit lip in
+         one of five;
+       - the face pitted, each pit's far wall dark and its near wall lit by
+         the fire, and worn smooth and paler, its arrises rounder, down the
+         walk to the range, where the feet went. */
     {
-      vec2 kc = vec2(0.56, 0.42);
-      /* (round 39 graft, CHALCEDONY's flags -- all three judges: each stone
-         its OWN value, the joint a wide dark line wandering round spalls and
-         knocked corners, the courses a little out of true) */
-      vec2 kw = w + vec2(mmNoise(w*0.9 + 3.1) - 0.5, mmNoise(w*0.9 + 9.7) - 0.5)*0.16;
-      float krow = floor(kw.y/kc.y);
+      vec2 mq = max(mpp, vec2(1e-5));
+      vec2 kw = w + vec2(sin(w.y*0.83 + uSeed*1.1) + 0.55*sin(w.y*2.11 + 1.3),
+                         sin(w.x*0.77 + 0.9) + 0.55*sin(w.x*1.87 + uSeed*0.5))*0.030;
+      float kp = floor(kw.y);
+      float kf = kw.y - kp;
+      float ks = 0.38 + 0.24*mmHash11(kp*3.17 + uSeed*0.37 + 5.0);
+      float ku = step(ks, kf);
+      float kch = mix(ks, 1.0 - ks, ku);
+      float krow = kp*2.0 + ku;
+      vec2 kc = vec2(0.46 + 0.40*mmHash11(krow*1.91 + uSeed*0.29 + 3.3), kch);
       float kox = mmHash21(vec2(krow*1.37, uSeed*0.61 + 2.9))*kc.x;
-      vec2 kg = vec2(fract((kw.x + kox)/kc.x), fract(kw.y/kc.y));
-      vec2 kid = vec2(floor((kw.x + kox)/kc.x), krow);
+      float kgx = (kw.x + kox)/kc.x;
+      float kix = floor(kgx);
+      kgx -= kix;
+      float khs = mmHash21(vec2(kix, krow) + 5.3);
+      float kcut = (0.34 + 0.32*fract(khs*13.7))*step(0.68, khs);      // where a cut stone is cut across; 0 whole
+      float krt = step(kcut, kgx)*step(0.001, kcut);                   // 1 the far part of a cut stone
+      float kx0 = krt*kcut;
+      float kx1 = 1.0 - (1.0 - kcut)*(1.0 - krt)*step(0.001, kcut);
+      vec2 kg = vec2((kgx - kx0)/(kx1 - kx0), (kf - ku*ks)/kch);
+      kc.x *= kx1 - kx0;
+      vec2 kid = vec2(kix*2.0 + krt, krow);
       float kh = mmHash21(kid + 0.37);
+      float h1 = mmHash21(kid + 3.1), h2 = mmHash21(kid + 7.7), h3 = mmHash21(kid + 1.3);
       float kdx = min(kg.x, 1.0 - kg.x)*kc.x, kdy = min(kg.y, 1.0 - kg.y)*kc.y;
       vec2 lp = kg*kc;
-      float jA = max(mp*1.15, 0.004);
-      /* the chips: where a slow field along the stone runs high, the arris is
-         bitten out -- the joint's own dark opened a few centimetres */
-      float bite = smoothstep(0.55, 0.85, mmNoise(lp*13.0 + kid*7.31))*0.040;
-      float corner = 1.0 - smoothstep(0.0, 0.05 + 0.06*mmHash21(kid*1.7 + floor(kg*2.0)*5.3), kdx + kdy);
-      float jd = min(kdx, kdy) - bite*mmLod(0.10, mp) - corner*0.030;
-      float jl = 1.0 - smoothstep(0.015, 0.015 + jA, jd);
-      float worn = smoothstep(0.0, 0.12, min(kdx, kdy));
-      float arF = (1.0 - smoothstep(0.0, jA*1.6, abs(jd - 0.022)))*step(0.5, kg.y);
-      float arN = (1.0 - smoothstep(0.0, jA*2.0, abs(jd - 0.026)))*step(kg.y, 0.5);
-      /* one stone in eight cracked across */
-      vec2 cn = normalize(vec2(mmHash11(kh*91.0) - 0.5, 0.35));
-      float crk = (1.0 - smoothstep(0.003, 0.003 + jA, abs(dot(lp - kc*0.5, vec2(-cn.y, cn.x)) + 0.02*sin(lp.x*30.0 + kh*9.0))))
-                * step(0.93, kh)*worn;
-      pat = (0.40 + 0.52*kh) + 0.09*worn + 0.05*smoothstep(1.6, 0.2, abs(w.x)) - jl*0.95 + 0.13*arF*(1.0 - jl) - 0.10*arN*(1.0 - jl)
-          - crk*0.28 + (mmNoise(w*2.2 + kh*7.0) - 0.5)*0.05;
-      cellv = 0.26 + 0.52*kh;
-      r39Flour = jl*smoothstep(0.55, 0.80, mmNoise(w*0.45 + 5.0));
+      float resF = 1.0 - smoothstep(0.05, 0.12, mp);
+      float wear = smoothstep(2.4, 0.4, abs(w.x));
+      /* the arrises, each wandering on its own; a chip out of one */
+      float hx = 0.008 + 0.012*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
+      float hy = 0.008 + 0.012*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
+      float ex = kdx - hx, ey = kdy - hy;
+      vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
+      float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.026 - 0.036*fract(h1*7.3), step(0.5, fract(h3*5.1)));
+      float sd = min(min(ex, ey), chip);
+      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(kdx/mq.x - max(hx/mq.x, 0.6), kdy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
+      /* a corner broken off and settled, the break a dark line */
+      vec2 cl = mix(lp, kc - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
+      float kL = length(vec2(1.0, 1.25)*mq);
+      float kP = (cl.x + 1.25*cl.y - 0.10 - 0.08*fract(h1*3.7))/kL;
+      float hasK = step(0.83, fract(h2*5.3 + h1));
+      float sunk = (1.0 - smoothstep(-0.6, 0.6, kP))*hasK;
+      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0050/kL, 0.6)))*hasK;
+      /* the grit packed in the joint, a grain of it here and there lit; by
+         the tables, flour trodden in */
+      vec2 gq = w/0.024;
+      float gh = mmHash21(floor(gq) + 2.7);
+      float grain = (1.0 - smoothstep(0.24, 0.24 + mp/0.024, length(fract(gq) - 0.3 - 0.4*vec2(gh, fract(gh*9.1)))))
+                  * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
+      float fl = smoothstep(0.35, 0.85, (0.5 + 0.5*sin(w.x*1.31 + 0.7))*(0.5 + 0.5*sin(w.y*1.07 + 2.3 + 0.6*sin(w.x*0.53))));
+      /* the chamfer: lit toward the fire, shaded away from it */
+      float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
+      float cUp = step(cc.y, lp.y);
+      float sFire = mix(step(0.5, kg.x), step(kg.x, 0.5), step(0.0, w.x));
+      float lit = onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.55*sFire + onC*cUp;
+      float shd = onY*step(kg.y, 0.5) + (1.0 - onY - onC)*0.55*(1.0 - sFire) + onC*(1.0 - cUp);
+      float cw = 0.016 + 0.010*h2 + 0.008*wear;
+      float sPx = mix(mix(mq.x, mq.y, onY), mp, onC);
+      float bnd = (1.0 - smoothstep(-0.6, 0.6, sd/sPx - max(cw/sPx, 0.7*step(0.5, lit))))*(1.0 - jl);
+      float bR = 1.0 - clamp(sd/cw, 0.0, 1.0);
+      /* the face: two broad beds, the pits, a crack */
+      vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*kc)/vec2(0.22, 0.15);
+      vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*kc)/vec2(0.18, 0.13);
+      float mot = (0.10*exp(-dot(e1, e1)) - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear);
+      vec2 pq = w/0.030;
+      float ph = mmHash21(floor(pq) + 4.9);
+      vec2 pc = (fract(pq) - 0.28 - 0.44*vec2(ph, fract(ph*7.3)))*0.030;
+      float pl = max(length(pc), 1e-5);
+      float pz = fract(ph*13.1);
+      float pP = (pl - 0.0030 - 0.0090*pz*pz)*pl/max(length(pc*mq), 1e-7);
+      float pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.30*wear, ph)
+                * (1.0 - smoothstep(0.007, 0.014, mp))*(1.0 - jl)*(1.0 - bnd);
+      /* riven: the face split along its bed, a step across it here and
+         there, short, its riser lit where it faces the fire and a pen line
+         at its foot (in pixels across the step) */
+      vec2 rd = vec2(0.30 + 0.50*h1, 1.0 - 0.30*h3);
+      float rv = (dot(lp, rd) + 0.020*sin(lp.x*13.0 + h2*6.3) + 0.010*sin(lp.y*31.0 + h1*5.0))/0.11 + h3*3.0;
+      float rPx = length(rd*mq)/0.11;
+      float rn = floor(rv + 0.5);
+      float rdd = (rv - rn)/rPx;
+      float rOn = step(0.55, fract(rn*0.37 + h2*3.1))*(1.0 - smoothstep(0.10, 0.22 + 0.10*h1, length(lp - kc*vec2(0.25 + 0.5*fract(rn*0.61 + h1), 0.5))))
+                * (1.0 - smoothstep(0.010, 0.018, mp))*(1.0 - jl)*(1.0 - wear*0.7);
+      float rLn = (1.0 - smoothstep(-0.6, 0.6, abs(rdd) - 0.6))*rOn;
+      float rLt = (1.0 - smoothstep(-0.6, 0.6, abs(rdd + 1.4) - 0.7))*rOn*(1.0 - rLn);
+      vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+      vec2 cp = lp - kc*vec2(0.30 + 0.40*h2, 0.5);
+      float ca = dot(cp, cn);
+      float cL = length(vec2(-cn.y, cn.x)*mq);
+      float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.012*sin(ca*21.0 + h2*6.3) + 0.005*sin(ca*57.0 + h1*4.0))/cL;
+      float cW = max(0.0022/cL, 0.5);
+      float cLen = 1.0 - smoothstep(0.12, 0.24 + 0.08*h3, abs(ca + 0.05*(h1 - 0.5)));
+      float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy))*(1.0 - hasK);
+      float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
+      float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
+      pat = (0.68 + 0.26*kh) + 0.02*wear + wear*smoothstep(0.03, 0.14, sd)*(0.06 + 0.04*h3)
+          + (0.62*lit*(0.55 + 0.45*bR) - 0.40*shd)*bnd
+          - 0.34*rLn + 0.16*rLt
+          - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
+          - jl*(0.95 - 0.35*grain*(1.0 - fl))
+          + mot*resF - 0.40*crk + 0.12*cLip
+          - pit*(0.40 - 0.24*step(pc.y, 0.0))
+          + (mmNoise(w*2.2 + kh*7.0) - 0.5)*0.05;
+      cellv = 0.40 + 0.24*kh;
+      r39Flour = jl*grain*fl;
     }
 #endif
 #if MM_R25W == 1 || MM_R25W == 3
