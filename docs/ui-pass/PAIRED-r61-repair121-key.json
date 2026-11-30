@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-greenhouse-conservatory": {
+  "new_is_A": false
+ },
+ "SURVEY-room-greenhouse-greenhouse": {
+  "new_is_A": true
+ },
+ "SURVEY-room-greenhouse-orangery": {
+  "new_is_A": true
+ },
+ "SURVEY-room-greenhouse-overgrown": {
+  "new_is_A": true
+ },
+ "SURVEY-room-greenhouse-palm": {
+  "new_is_A": true
+ }
+}
