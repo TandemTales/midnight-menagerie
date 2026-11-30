@@ -20007,8 +20007,9 @@ void main(){
   /* (round 61 repair 109, the link budget: nor the kennel range's -- neither
      the wing nor either of its kinds sets a runner; repair 132: nor the
      Pumpkin Grounds', MM_FLAGK 4 -- the patch's runner is 0 and its walk is
-     the turf's own, drawn in its branch) */
-#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4
+     the turf's own, drawn in its branch; repair 134: nor the Kitchens',
+     MM_FLAGK 1 -- neither the wing nor either of its kinds sets a runner) */
+#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -20873,9 +20874,9 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4
+#elif MM_FLAGK != 4 && MM_FLAGK != 1
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
-     no room of that wing sets uStraw) */
+     no room of that wing sets uStraw; repair 134: nor in the Kitchens') */
   /* ---- ROUND 28 GRAFT (NAPLES's): STRAW ON THE FLAGS (uStraw, the Kennels;
      0 elsewhere). Both judges: "add a straw texture to the bare lower floor".
      A kennel block's floor is a deep warm dark with the straw tracked out of
@@ -21056,8 +21057,9 @@ void main(){
      nor into the kennel range's, MM_RUGK 6, where it was a sixth of it;
      repair 129: nor into the Crypt's two, MM_FLAGK 2 and 3, for the time
      their flags' drawing costs; repair 132: nor into the Pumpkin Grounds'
-     three, MM_FLAGK 4, for the time its flags and its earth cost) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4
+     three, MM_FLAGK 4, for the time its flags and its earth cost; repair
+     134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -21271,7 +21273,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
-#if MM_FLAGK != 4
+#if MM_FLAGK != 4 && MM_FLAGK != 1
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -22448,8 +22450,11 @@ void main(){
      floor (uCrisp 0) -- no kennels room sets one -- so none of their terms
      is compiled into it; the same rule repair 109c used for the litter.
      Repair 132: nor the wedges and the sconces into the Pumpkin Grounds',
-     MM_FLAGK 4 -- out of doors no door stands ajar and no sconce run hangs) */
-#if MM_RUGK != 6 && MM_FLAGK != 4
+     MM_FLAGK 4 -- out of doors no door stands ajar and no sconce run hangs.
+     Repair 134: nor any of the four into the Kitchens', MM_FLAGK 1 -- no
+     kitchens room has an ajar door, a sconce run, a moonlit court or a
+     crisp floor) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -22512,7 +22517,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6
+#if MM_RUGK != 6 && MM_FLAGK != 1
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
