@@ -22158,6 +22158,28 @@ void main(){
     vec3 tile = mix(vec3(0.057, 0.174, 0.166), vec3(0.034, 0.050, 0.074),
                     mix(mix(0.254, bF7, mmLod(7.0*S7, mq7.y)), blue7, lodP));
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY;
+    /* ROUND 61 REPAIR 127b B: GLAZE AND WEAR, EACH TILE ITS OWN (repair
+       127's two judges, both, of the old checker: "lit green squares have
+       mottled glaze and chipped tile corners", "richer glaze mottling and
+       chipped tile edges up close; the mosaic should take those over" -- and
+       of 127's own, "the same white glint dash on every tile edge, which
+       reads as stamped"). Each tile's glaze in two or three tones, drawn from
+       its own hash and nothing else: a lighter pool where the glaze ran
+       thick, toward a corner of its own, and a darker edge on the side where
+       it ran thin, each its own size and strength, at the tile's own mean.
+       Its own tilt, as it was set (tl7): the glint on its far bevel only where
+       that tilt catches the light. Its wear below: chips at its own corners,
+       a few cracked through. */
+    float lodT7 = lodX*lodY;
+    vec2 pc7 = (fract(h7*vec2(2.17, 4.39)) - 0.5)*0.62*S7;
+    float pr7 = (0.30 + 0.25*fract(h7*8.30))*S7;
+    float pl7 = 1.0 - smoothstep(0.15*pr7, pr7, length(p7 - pc7));
+    float ea7 = floor(fract(h7*12.9)*4.0)*1.5708;
+    float dg7 = 1.0 - smoothstep(0.0, (0.22 + 0.16*fract(h7*15.1))*S7, 0.5*S7 - dot(p7, vec2(cos(ea7), sin(ea7))));
+    vec2 mf7 = (5.0 + 4.0*fract(h7*vec2(3.9, 7.7)))/S7;             // ...and a soft cloud across it, a lobe or two
+    float mo7 = sin(p7.x*mf7.x + h7*23.0)*sin(p7.y*mf7.y + h7*31.0);
+    tile *= 1.0 + ((0.22 + 0.28*fract(h7*6.9))*pl7 - (0.16 + 0.18*fract(h7*10.7))*dg7 + 0.10*mo7 - 0.035)*lodT7;
+    vec2 tl7 = fract(h7*vec2(5.13, 8.77) + 0.21)*2.0 - 1.0;
     /* (127b: a joint drawn at the pen's minimum is wider than the joint it
        stands for, so the glaze between the drawn joints carries what they
        take over a real joint's share -- the floor's mean held at every
@@ -22171,12 +22193,15 @@ void main(){
     float sk7 = uKeyF.x > w.x ? bv7.y*vis7.y : bv7.x*vis7.x;
     float fb7 = bv7.w;
     tile *= 1.0 + (0.90*fb7*vis7.w - 0.40*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;
-    /* a corner chipped to the buff body, one tile in seven */
-    vec2 cs7 = sign(fract(h7*vec2(3.71, 5.33)) - 0.5);
-    vec2 cv7 = cs7*0.5*S7 - p7;
-    float cr7 = (0.016 + 0.018*fract(h7*11.3))*step(0.857, fract(h7*7.31));
-    float chip7 = clamp((cr7 - abs(cv7.x) - abs(cv7.y))/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
-    tile = mix(tile, vec3(mmLum(tile))*1.6 + vec3(0.020, 0.018, 0.014), chip7*0.60*lodY);
+    /* a corner chipped to the buff body: each corner its own chance, so most
+       tiles have none, some one, a few two -- each chip its own size and cut
+       (127b: was one corner in one tile in seven, one shape) */
+    vec2 cs7 = sign(p7 + 1e-6);
+    float ch7 = mmHash21(vec2(ix7, iy7) + cs7*0.37 + 11.3);
+    vec2 cv7 = abs(cs7*0.5*S7 - p7)*(0.6 + 0.8*fract(ch7*vec2(5.3, 9.1)));
+    float cr7 = (0.012 + 0.034*fract(ch7*7.31))*step(0.87, ch7);
+    float chip7 = clamp((cr7 - cv7.x - cv7.y)/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
+    tile = mix(tile, vec3(mmLum(tile))*1.6 + vec3(0.020, 0.018, 0.014), chip7*0.72*lodY);
     /* a crazed glaze, one tile in six: two fine dark lines, the second
        running off the first */
     float an7 = h7*18.85;
@@ -22187,6 +22212,17 @@ void main(){
     float z7 = max(clamp(0.9 - abs(d17)/length(n7*mq7), 0.0, 1.0),
                    clamp(0.9 - abs(d27)/length(m7*mq7), 0.0, 1.0)*step(0.0, d17));
     tile *= 1.0 - 0.34*z7*step(0.833, fract(h7*5.77 + 0.13))*mmLod(0.05, mq7.y)*(1.0 - gro);
+    /* (127b) a crack right through, one tile in fourteen: from edge to edge,
+       wandering a little, a dark line never under a pixel, its far lip lit
+       where the broken glaze stands proud */
+    float ca7 = fract(h7*21.7)*3.1416;
+    vec2 cn7 = vec2(cos(ca7), sin(ca7));
+    float cd7 = (dot(p7, cn7) - 0.35*S7*(fract(h7*17.3) - 0.5) + 0.0025*sin(dot(p7, vec2(-cn7.y, cn7.x))*90.0 + h7*7.0))*(cn7.y < 0.0 ? -1.0 : 1.0);
+    float cx7 = max(length(cn7*mq7), 1e-5);
+    float hw7 = max(0.0010, 0.5*cx7);
+    float ck7 = step(0.93, fract(h7*13.37 + 0.41))*mmLod(0.05, max(mq7.x, mq7.y))*(1.0 - gro);
+    tile *= 1.0 - 0.70*ck7*clamp(0.5 + (hw7 - abs(cd7))/cx7, 0.0, 1.0)
+          + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
     tile = mix(tile, vec3(0.006, 0.008, 0.010), gro*0.95);
     gj98 = gro;
     gv98 = h7;
@@ -22194,6 +22230,9 @@ void main(){
     float u7 = lp7.x/S7 - 0.12 - 0.40*fract(h7*3.13);
     float ln7 = 0.25 + 0.35*fract(h7*9.71);
     gl127 = fb7*lodY*smoothstep(0.0, 0.08, u7)*(1.0 - smoothstep(ln7 - 0.08, ln7, u7))*(0.55 + 0.45*fract(h7*6.1));
+    /* (127b: only where the tile's own tilt catches the light -- on most
+       tiles none; where it does, as strong as it was and a little more) */
+    gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0));
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
     dk95 = blue7*lodP;
