@@ -40853,7 +40853,11 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      draw a made thing with ONE straight, clean inked line; a shrub, a drape,
      a statue, a planting bed and a weathered headstone keep their ragged
      edge, because a real one has it. */
-#if MM_SH40 || MM_SH27
+#if MM_SH40 || MM_SH27 || (MM_SH8 && MM_WINGS == 4)
+  /* (round 61 repair 118, the link budget: nor the Secret Passages' -- its
+     cases, its lamp standards, its deal tables and its books are all made
+     things, and each one's own field draws its edge; the 3-3.5 mm wobble
+     was three noise taps a pixel, under half a pixel on the nearest case) */
   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
      Grounds', 23, 27 and 86, where 86 has returned above) */
