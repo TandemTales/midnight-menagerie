@@ -36933,7 +36933,6 @@ float wfBooks(vec2 q, float px, float seed, float kq, bool paint){
   gWfCol = col; gWfInk = ink; gWfGloss = 0.25; gWfMoon = 0.0;
   return d;
 }
-#if MM_SH47
 /* (round 61 repair 131: a brass corner cap's field on the chest's front --
    an angle iron's two arms along the edges, cx and cy in from them) */
 float r131Cap(vec2 b, float HF){
@@ -36947,7 +36946,7 @@ float r131Moon(vec2 b, vec3 s){
   float mn = max(length(b - vec2(-0.12, 0.02)) - 0.075, -(length(b - vec2(-0.09, 0.04)) - 0.068));
   return min(mn, wfStar(b - s.xy, s.z));
 }
-#endif
+/* (fix: these two were under #if MM_SH47 while wfChest calls them unguarded, so a prop program that compiles wfChest without shape 47 failed to compile -- "r131Moon / r131Cap: no matching overloaded function"; unguarded, an uncalled helper is pruned, and the chest is never drawn in such a program) */
 float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   float CX = -0.16, HW = 0.38, TOP = 0.52;
   vec2 c = q - vec2(CX, 0.0);
