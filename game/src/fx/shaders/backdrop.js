@@ -21260,6 +21260,13 @@ void main(){
 #endif
 #if MM_R25W == 1
   const float kDye = 1.0;
+#elif MM_PAT == 1 && MM_R25W == 0
+  /* (round 61 repair 127, the link budget: the Bathhouse's near floor is
+     never dyed -- neither the wing nor any of its kinds writes
+     nearFloor.dye, so uRugDye is 0 there; its duckboard is its own, drawn
+     in its tile block. Neither the runner's dyes nor the carpet below ever
+     drew in its two floor programs, and they no longer compile there) */
+  const float kDye = 0.0;
 #else
   /* (round 31: and in any room whose near floor asks for it -- uRugDye) */
   float kDye = uRugDye;
