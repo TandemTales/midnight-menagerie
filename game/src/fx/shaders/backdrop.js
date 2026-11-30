@@ -23245,8 +23245,12 @@ void main(){
      Repair 134: nor any of the four into the Kitchens', MM_FLAGK 1 -- no
      kitchens room has an ajar door, a sconce run, a moonlit court or a
      crisp floor. Repair 127b part 0b: nor any of the four into the
-     Bathhouse's two, MM_PAT 1 -- no bathhouse room sets one either) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
+     Bathhouse's two, MM_PAT 1 -- no bathhouse room sets one either.
+     Repair 137b, the link: nor any of the three into the Foyer's two or
+     the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
+     only the Passages and the Hedge Maze hang a sconce run, and only the
+     Graveyard and the Pumpkin Grounds have a moonlit court) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -23309,7 +23313,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -23348,8 +23352,10 @@ void main(){
     /* (ROUND 61 REPAIR 133 part 0, the link: no candle stands in a kennels
        room -- neither the wing nor either of its kinds sets candlePools, so
        uPoolAxis.w is never 2 there and this branch is not compiled into the
-       kennel range's floor program, MM_RUGK 6) */
-#if MM_RUGK != 6
+       kennel range's floor program, MM_RUGK 6; repair 137b: nor into the
+       Heart's, MM_RUND 2 -- no room of the Heart, the Nursery or the Study
+       sets candlePools) */
+#if MM_RUGK != 6 && MM_RUND != 2
     if (uIsCeiling < 0.5 && uPoolAxis[i].w > 1.5) {
       col += alb * uPoolCol[i] * P.w * (exp(-r*r*1.7)*0.85 + exp(-r*1.9)*0.22) * (0.62 + 0.38*smear);
       continue;
