@@ -17295,7 +17295,9 @@ void main(){
   float r44Sw = 0.5;        // (round 44 graft: the lawn's swathe, for its leaf drifts below)
 #endif
 #if MM_R25W == 3
-  float r44Pud = 0.0, r44PudR = 0.0, r44Bar = 0.0; vec2 r44PudQ = vec2(0.0);   // (round 44 graft: the glasshouse's pool, and the roof's bars in the moon)
+  float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
+  float r121Lo = 0.0, r121Pd = 0.0, r121Wt = 0.0, r121Rm = 0.0, r121S = 0.0;   // (round 61 repair 121: each flag's own fall, the standing water, the wet round it, its meniscus, px in from its edge)
+  vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
 #endif
   float r29Edge = 0.0;      // (round 29 graft: the maze walk's dressed edging, for its stone below)
   float r35Edge = 0.0;      // (round 35 graft: the churchyard's lit turf edge along its walk, for its light below)
@@ -19504,6 +19506,12 @@ void main(){
        its joint kept for the moss that grows in it) */
     pat = (0.44 + 0.62*slab) - joint*0.95 + (mmNoise(w*1.1 + slab*9.0) - 0.5)*0.08;
     r25Joint = joint;
+#if MM_R25W == 3
+    /* (round 61 repair 121: each flag laid a little out of true -- its own
+       height and its own fall across it -- so water stands to a flag's
+       edge and stops at the joint, not in a round dish) */
+    r121Lo = 0.024*(slab - 0.5) + 0.036*dot(g - 0.5, vec2(sin(slab*41.0), cos(slab*41.0)));
+#endif
 #endif
   } else if (uPattern < 3.5) {               // 3 coffered ceiling beams
     float bx = abs(fract(w.x/2.70 + 0.5) - 0.5)*2.70;
@@ -21376,11 +21384,34 @@ void main(){
       /* (two lobes run together, its edge wandering round the flags) */
       float pr = min(length(pq), length((pq - vec2(0.85, 0.35))*1.35)) + 0.09*sin(cP*4.3 + 1.0) + 0.06*sin(aP*5.9 + cP*2.1);
       float prPx = max(fwidth(pr), 1e-4);
-      r44Pud = 1.0 - smoothstep(1.0 - prPx, 1.0 + prPx, pr);
-      r44PudR = (1.0 - smoothstep(1.0, 1.0 + max(prPx*3.0, 0.10), pr))*(1.0 - r44Pud);
-      r44PudQ = pq;
-      alb *= 1.0 - 0.45*r44PudR;
-      alb = mix(alb, alb*vec3(0.30, 0.34, 0.36), r44Pud);
+      /* ROUND 61 REPAIR 121: STANDING WATER, NOT DARK ELLIPSES. Survey 33's
+         and survey 38's weakest-judges, both, twice: "flat dark ellipses
+         pasted on the floor, with no reflection and no wet sheen", "identical
+         stamped ellipses that ignore the brick joints". The water off the
+         benches stands where the floor is LOW: in the dips (the one tap it
+         always had, and the pool under the staging), and on each flag as that
+         flag was laid -- its own height and fall (r121Lo) -- and in the
+         joints, which are lower still; so an outline runs straight along a
+         flag, steps at a joint and sends a finger of water down it. Both
+         outlines as one, in pixels from the edge. Round it the flags are wet:
+         the stone's own colour a shade deeper and richer, to a step, never a
+         pool or a ring. */
+      vec2 gq = vWorld.xz;
+      float pn = 0.78*mmNoise(gq*1.15 + 3.0) + 0.11 + 0.08*sin(gq.x*3.1 + 1.0)*sin(gq.y*2.9 + 2.3)
+               + 0.032*sin(gq.x*7.3 + 2.3*sin(gq.y*5.3))*sin(gq.y*6.7 + 1.9*sin(gq.x*4.1))
+               + 0.014*sin(gq.x*17.0 + 2.0*sin(gq.y*13.0))*sin(gq.y*15.0 + 1.7*sin(gq.x*11.0));   // (its bays and spits)
+      float pnPx = max(length(vec2(dFdx(pn), dFdy(pn))), 1e-4);
+      float lo121 = r121Lo + 0.022*clamp(r25Joint, 0.0, 1.0);
+      float s121 = max((pn + lo121 - 0.80)/pnPx, (1.0 - pr + 1.6*lo121)/prPx);
+      float h121 = max((pn + lo121 - 0.745)/pnPx, (1.13 - pr + 1.6*lo121)/prPx);
+      r121Pd = clamp(s121 + 0.5, 0.0, 1.0);
+      r121Wt = clamp(h121 + 0.5, 0.0, 1.0)*(1.0 - r121Pd);
+      r121S = s121;
+      /* (its meniscus: a pixel and a half in from the edge, on the far side,
+         where the water's lip turns up toward the glass and the lamps) */
+      r121Rm = (1.0 - smoothstep(0.5, 2.0, s121))*r121Pd*clamp(-dFdy(s121)*0.7, 0.0, 1.0);
+      float Lw121 = mmLum(alb);
+      alb = mix(alb, max(mix(vec3(Lw121), alb, 1.60), vec3(0.0))*0.84, max(r121Wt, r121Pd));
       vec2 rb = vec2(vWorld.x + vWorld.z*0.30, vWorld.z);
       vec2 rbf = abs(fract(rb/vec2(0.92, 1.40)) - 0.5)*vec2(0.92, 1.40);
       float rib = abs(fract(rb.x/3.68) - 0.5)*3.68;
@@ -22713,6 +22744,24 @@ void main(){
     /* (round 39: standing water holds a lamp in a long, tight column) */
     float streak = exp(-abs(d.x + ripX)*smear*wideK*(1.0 + puddle*3.5)) * exp(-max(d.y, 0.0)*lenK*(1.0 - puddle*0.70));
     col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK * (1.0 + puddle*3.0);
+#elif MM_R25W == 3 && MM_PAT == 2
+    float streak = exp(-abs(d.x + ripX)*smear*wideK) * exp(-max(d.y, 0.0)*lenK);
+    col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK;
+    /* (round 61 repair 121: and in the glasshouse's standing water each lamp
+       itself, a tight bright column drawn from its foot toward the eye -- the
+       eye's own way across the floor, not the room's axis -- laid on the
+       water below, not under it -- and no nearer the eye than the mirror
+       puts it, a third of the way out from the lamp's foot and the ripples'
+       length beyond. A lamp standing out in the room, not the
+       cinematic key over the eye's shoulder, which no one sees to mirror) */
+    {
+      vec2 c121 = vec2(uCamera.x, w.y + vWorld.z - uCamera.z) - L.xy + vec2(0.0, 1e-3);
+      float D121 = length(c121);
+      vec2 u121 = c121/D121;
+      float al121 = dot(d, u121), ac121 = d.x*u121.y - d.y*u121.x;
+      r121L += uLightCol[i] * clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0) * L.w * smoothstep(4.0, 7.0, D121)
+             * (1.0 - smoothstep(0.015, 0.060, abs(ac121))) * exp(-max(-al121, 0.0)*2.5) * smoothstep(0.55*D121, 0.25*D121, al121);
+    }
 #elif MM_RUGK == 7
     /* (round 41: the wash house's standing water holds each lamp in a long
        tight column, as the bath hall's does) */
@@ -23997,42 +24046,48 @@ void main(){
       float m1 = 1.0/(1.0 + 1.3*dot(qm, qm)), m2 = 1.0/(1.0 + 1.3*dot(qm2, qm2));
       col += alb*vec3(0.50, 0.70, 0.95)*(m1*m1 + 0.60*m2*m2)*(1.0 - 0.72*barS)*2.2*(0.70 + 0.30*smear);
     }
-    /* the puddles (round 44 graft: WITHOUT the black ring -- judge 2, "black
-       ink outlines that read as holes": the wet stone round each is not
-       darkened to a line, and the water holds the night's glass a little
-       lighter than the flags under it, its edge a bright meniscus) */
-    float pn = 0.78*mmNoise(gq*1.15 + 3.0) + 0.11 + 0.08*sin(gq.x*3.1 + 1.0)*sin(gq.y*2.9 + 2.3);   // (the frame budget: one tap, its fine edge a sine)
-    float pnPx = max(length(vec2(dFdx(pn), dFdy(pn))), 1e-4);
-    float pud = clamp((pn - 0.80)/pnPx + 0.5, 0.0, 1.0);
-    if (pud > 0.0) {
-      /* the glass overhead mirrored: its bars as dark lines, the panes
-         the night's dark blue-green, a long glint of the moon in it */
-      vec2 rp = vec2(gq.x/0.66, gq.y/0.90);
-      vec2 rf = abs(fract(rp) - 0.5)*vec2(0.66, 0.90);
-      float rbar = max(1.0 - smoothstep(0.020, 0.020 + pxG*1.2, rf.x), 1.0 - smoothstep(0.030, 0.030 + pxG*1.2, rf.y))*mmLod(0.66, pxG);
-      vec3 sky = vec3(0.035, 0.065, 0.080)*(0.70 + 0.60*mmHash21(floor(rp) + 3.0));
-      float gl = mmNoise(vec2(gq.x*2.2, gq.y*0.35) + 9.0);
-      gl = smoothstep(0.62, 0.92, gl);
-      vec3 refl = sky*(1.0 - 0.70*rbar) + vec3(0.46, 0.62, 0.72)*gl*0.85*(1.0 - rbar);
-      /* its rim: the water's edge, a thin bright meniscus toward the moon */
-      float rim = (1.0 - smoothstep(0.0, pnPx*1.6, pn - 0.80))*pud;
-      refl += vec3(0.26, 0.34, 0.38)*rim;
-      col = mix(col, col*0.30 + refl*uGain*0.45, pud*0.92);
-    }
-    /* (round 44 graft, SPHENE's: the round POOL under the staging holds the
-       roof -- the glazing's bars as dark lines across a cold sheet of night
-       sky, and the moon itself, a bright broken disc) */
-    if (r44Pud > 0.0) {
-      vec2 rq = vWorld.xz/vec2(0.62, 1.10);
-      vec2 rf2 = abs(fract(rq) - 0.5)*vec2(0.62, 1.10);
-      vec2 rpx2 = max(fwidth(rq)*vec2(0.62, 1.10), vec2(1e-4));
-      float bar = max(1.0 - smoothstep(0.012, 0.012 + rpx2.x*1.2, rf2.x), 1.0 - smoothstep(0.016, 0.016 + rpx2.y*1.2, rf2.y));
-      float ripple = 0.85 + 0.15*sin(length(r44PudQ)*26.0 + mmNoise(r44PudQ*4.0)*3.0);
-      vec3 skyR = vec3(0.030, 0.060, 0.078)*(0.60 + 0.70*smoothstep(-1.0, 1.0, -r44PudQ.y))*ripple;
-      skyR *= 1.0 - 0.88*bar;
-      vec2 mq = (r44PudQ - vec2(0.28, 0.30))*vec2(1.0, 2.2);
-      float moonR = (1.0 - smoothstep(0.16, 0.22, length(mq) + 0.05*(mmNoise(r44PudQ*9.0) - 0.5)))*(1.0 - 0.6*bar);
-      col = mix(col, col*0.35 + (skyR + vec3(0.36, 0.42, 0.46)*moonR*ripple)*uGain, r44Pud);
+    /* ROUND 61 REPAIR 121: WHAT THE WATER HOLDS (its outline, r121Pd, and
+       the wet flags round it are drawn on the albedo, above). Standing water
+       is a mirror lying on the stone: through it the wet flags a little
+       deeper (the water lifts nothing off them, it takes a part), and in it
+       what is overhead -- the glasshouse's roof, found where the eye's ray off
+       the water meets it nine metres up, so the bars lie in it as the eye
+       would see them: the moonlit glass a lighter patch, the glazing bars
+       across it, and the iron ribs catching the moon as a few bright lines
+       broken by the water's stir. More of the mirror the flatter the eye
+       looks across it; each lamp held in it as a tight column (r121L, from
+       the lamp loop); the lip on its far side a thin lit edge; and here and
+       there a fallen leaf afloat. In place of round 44's dark fill and the
+       pool's own copy of the roof (the same roof, now one drawing) */
+    if (r121Pd > 0.0) {
+      float e121 = max(uCamera.y - vWorld.y, 0.5);
+      float cv = e121/max(length(vWorld - uCamera), 0.5);   // (the sine of the eye's angle down onto the water)
+      vec2 rq = vWorld.xz + (vWorld.xz - uCamera.xz)*(9.0/e121);
+      rq.x += 0.06*sin(gq.y*9.0 + gq.x*6.0 + 1.3*sin(gq.x*13.0));   // (the water's stir bends them)
+      float rpx = max(fwidth(rq.x), 1e-4);
+      float bar = (1.0 - smoothstep(0.022, 0.022 + rpx*1.2, abs(fract(rq.x/0.62) - 0.5)*0.62))*mmLod(0.62, rpx);
+      float ribD = abs(fract(rq.x/3.72 + 0.5) - 0.5)*3.72;
+      /* (the lighter patch and the breaks in the ribs set by the angle the
+         eye looks down at, not by where the ray meets the roof: far off, at
+         a glance along the floor, that runs away to the end wall) */
+      float pk = smoothstep(0.45, 0.85, 0.5 + 0.5*sin(rq.x*0.90 + 1.3 + 0.8*sin(cv*7.0))*sin(cv*11.0 + 0.4));
+      float rib = (1.0 - smoothstep(0.050, 0.050 + rpx*1.4, ribD))*smoothstep(0.0, 0.6, sin(cv*37.0 + 2.2*sin(rq.x*0.61 + 1.0)))*(0.35 + 0.65*pk);
+      vec3 sky = vec3(0.024, 0.040, 0.046) + vec3(0.085, 0.125, 0.135)*pk*(1.0 - 0.75*bar) + vec3(0.20, 0.25, 0.27)*rib;
+      float fr = 0.45 + 0.55*(1.0 - cv)*(1.0 - cv);
+      vec3 wat = col*(0.62 - 0.30*fr) + sky*uGain*fr*0.75 + r121L/(1.0 + 0.8*mmLum(r121L))*fr*0.60;
+      wat += vec3(0.42, 0.50, 0.52)*uGain*r121Rm*0.40;
+      /* a fallen leaf or two afloat, one in a cell of the floor, in some */
+      vec2 lc121 = floor(gq/0.45);
+      float lh = mmHash21(lc121 + 5.3);
+      vec2 lp121 = gq - (lc121 + 0.25 + 0.50*vec2(fract(lh*7.13), fract(lh*13.71)))*0.45;
+      float la = lh*19.0;
+      vec2 lq = vec2(dot(lp121, vec2(cos(la), sin(la))), dot(lp121, vec2(-sin(la), cos(la))));
+      float lx = lq.x/0.10;
+      float lw121 = abs(lq.y) - 0.036*max(1.0 - lx*lx, 0.0)*(1.0 - 0.25*lx);
+      float lf121 = (1.0 - smoothstep(-pxG*0.6, pxG*0.6, lw121))*step(abs(lx), 1.0)*step(0.35, lh)*smoothstep(0.5, 2.5, r121S);
+      vec3 lfC = col*mix(vec3(1.05, 0.88, 0.48), vec3(1.30, 1.10, 0.58), step(0.0, lq.y));
+      wat = mix(wat, lfC, lf121);
+      col = mix(col, wat, r121Pd);
     }
   }
 #endif
