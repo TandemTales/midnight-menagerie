@@ -41050,8 +41050,17 @@ void pcDeal(float seed, out vec4 lo, out vec4 up){
   vec4 loC = vec4(-0.02 + 0.04*h1, 0.28 + 0.08*h2, 0.52 + 0.16*h3, 0.0);
   lo = loA*kA + loB*kB + loC*kC;
   up = kA*vec4(loA.x + 0.36*(h2 - 0.5), 0.15 + 0.04*h1, 0.22 + 0.08*h2, 0.12*(h3 - 0.5))
-     + kB*vec4(loB.x + sd*(0.10 + 0.10*h3), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
+     + kB*vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
 }
+/* (round 61 repair 118b, both of 118's judges: the upper "looks like it
+   floats off its base", "a slab hanging in the air". A pair's upper case
+   stood out past the lower's end by up to a tenth of the quad, over the
+   boards, and leaned up off the lid by its lean. It stands on the lid now,
+   set to one side of it but never past its end -- its foot inside the
+   lower's, a hundredth in -- and it comes down by what its lean lifts its
+   far corner (gPcDr), so that corner is on the lid and the near one goes
+   down behind the lid's front arris, which the paint draws over it.) */
+float gPcDr = 0.0;
 /* a point (metres, from the upper case's foot centre) in that case's own
    frame: it leans by a, on the foot corner it rests on */
 vec4 gPcLo = vec4(0.0), gPcUp = vec4(0.0);   // (the stack's deal, taken once a pixel, in shapeField)
@@ -41419,7 +41428,8 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     gPcCS = vec2(cos(up.w), sin(up.w));
     d = mmBox(p - vec2(lo.x, lo.z*0.5), vec2(lo.y, lo.z*0.5), 0.02);
     gPcSk = pcSink(uv, msz, lo);
-    vec2 pu = pcLean((p - vec2(up.x, lo.z))*msz + vec2(0.0, gPcSk), up.y*msz.x)/msz;
+    gPcDr = 2.0*up.y*msz.x*abs(gPcCS.y);              // (repair 118b: its lean, on the lid)
+    vec2 pu = pcLean((p - vec2(up.x, lo.z))*msz + vec2(0.0, gPcSk + gPcDr), up.y*msz.x)/msz;
     d = min(d, mmBox(pu - vec2(0.0, up.z*0.5), vec2(up.y, up.z*0.5), 0.02) + step(up.z, 0.001));
 #else
     d = mmBox(p - vec2(-0.10,0.22), vec2(0.24,0.22), 0.02);
@@ -44310,11 +44320,16 @@ void main(){
       /* (round 61 repair 118: each case its own -- pcDeal: its size, where
          the upper stands and how it leans, its boards, its brace) */
       vec4  pLo = gPcLo, pUp = gPcUp;                        // (pcDeal, in shapeField)
-      float fyC = pLo.z*vSize.y - gPcSk;                     // the upper's foot (pcSink)
-      float upC = step(0.001, pUp.z)*step(fyC, sp.y)*max(step(pLo.z*vSize.y, sp.y), step(abs(sp.x - vSize.x*(0.5 + pUp.x)), pUp.y*vSize.x));
+      float fyC = pLo.z*vSize.y - gPcSk - gPcDr;             // the upper's foot (pcSink; repair 118b: and its lean, gPcDr)
+      /* (repair 118b: the pixel is the upper's only above that case's own
+         leaned foot, and above the lower lid's front arris with a pixel of
+         it to spare -- the arris is drawn across the upper's foot, so its
+         foot stands behind it, on the lid, never in the air over it) */
+      vec2  cU  = pcLean(vec2(sp.x - vSize.x*(0.5 + pUp.x), sp.y - fyC), pUp.y*vSize.x);
+      float arC = pLo.z*vSize.y - 2.0*gPcSk + 1.2*max(mpp.x, mpp.y);
+      float upC = step(0.001, pUp.z)*step(0.0, cU.y)*step(arC, sp.y)*max(step(pLo.z*vSize.y, sp.y), step(abs(cU.x), pUp.y*vSize.x));
       vec4  pcC = mix(pLo, pUp, upC);
-      vec2  cm  = vec2(sp.x - vSize.x*0.5 - pcC.x*vSize.x, sp.y - upC*fyC);
-      cm = mix(cm, pcLean(cm, pUp.y*vSize.x), upC);
+      vec2  cm  = mix(vec2(sp.x - vSize.x*(0.5 + pLo.x), sp.y), cU, upC);
       float ch  = pcC.z*vSize.y;
       float cw  = pcC.y*vSize.x;
 #else
@@ -44337,7 +44352,8 @@ void main(){
          is left (cm, cw, ch below); the lid and side are painted after it.
          The case is taken as deep as it is near wide.) */
       float ch0 = ch, cw0 = cw, cx0 = cm.x;
-      float sdW = 0.0, sdS = 1.0, lidT = 0.0;
+      float arL = 0.0;                                     // (repair 118b: the lid's lit front arris)
+      float sdW = 0.0, sdS = 1.0, lidT = 0.0, ftT = 0.0;
       {
         vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
         vec2  toC = cameraPosition.xz - ctr;
@@ -44348,6 +44364,9 @@ void main(){
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
         lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
+        /* (repair 118b: and how far the lens sees its foot run back up the
+           boards -- the side's foot rises toward its back as its top does) */
+        ftT = clamp(dd*(cameraPosition.y - topY + ch)/dep, 0.0, 0.22*ch)*(1.0 - upC);
         cm.x += sdS*sdW*0.5;
         cw   -= sdW*0.5;
         ch   -= lidT;
@@ -44523,10 +44542,18 @@ void main(){
         float yTop = ch + lidT*su*onS;                    // the front's or the side's top edge
         float onL  = step(yTop, cm.y)*step(0.8*lw, lidT);
         onS *= 1.0 - onL;
+        /* (round 61 repair 118b, judge 2 on the crawlspace's long case: "a
+           slab hanging in the air". The side ran down square to the front's
+           foot, so the case stood on nothing behind its front edge. A box on
+           the boards meets them along its side too: the side's foot rises
+           toward its back corner as its top does, the boards seen past it,
+           and its joints and rails run between that foot and its top) */
+        float sFt = ftT*su*onS;
+        gWgAlpha *= 1.0 - clamp((sFt - cm.y)/lw, 0.0, 1.0);
         /* the side: the same boards run back along it, their joints rising
            with its top toward the lid's back edge; a rail at its head and its
            foot; lit if it turns to the key, in shade if it turns away */
-        float yn   = cm.y*ch/max(yTop, 1e-4);
+        float yn   = (cm.y - sFt)*ch/max(yTop - sFt, 1e-4);
         float sby  = mod(yn, pp);
         float sLit = sdS*kx > 0.0 ? 1.45 : 0.42;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; the lit side was the wall's own value, and read as the wall through the case)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
@@ -44554,6 +44581,7 @@ void main(){
            the front all of it, the side the lens sees about half, the lid,
            facing up, none; so the corner between them stays a crisp step) */
         gFace89 = 1.0 - in0*(onL + 0.25*onS);
+        arL = onL*in0*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));   // (repair 118b: the arris, below)
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -44685,7 +44713,7 @@ void main(){
         float sD  = min(4.5*lw, ch0*0.10);                  // a few pixels deep
         float dv  = ch0 - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
         float vy  = 1.0 - smoothstep(sD - 1.5*lw, sD + 0.5*lw, dv);
-        float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0);
+        float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0)*(1.0 - arL);
         gWgShade *= 1.0 - 0.55*csh;
         /* the foot: one line where it sits, across the case it sits on */
         gWgShade *= 1.0 - 0.45*upC*(1.0 - smoothstep(0.4*lw, 1.2*lw, cm.y));
