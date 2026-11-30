@@ -3653,9 +3653,19 @@ export const ROOM_KINDS = {
       /* (round 41, AMETHYST: its own near floor -- the books come off the
          backs of the cases stacked on the boards, a candle burning on one
          pile, wfBookPile) */
+      /* (round 61 repair 118b, both of 118's judges: in the library "a crate
+         ... stands in front of the left book pile and hides most of it" and
+         "a crate sits on the right book pile". The passage's two cases set
+         in by the runner (`ahead`/`across`, round 59) land beside the piles
+         from this vantage, and repair 118's deal made them wider than the
+         two boxes they were. The piles step clear of them, toward the middle
+         of the boards: the left one a fortieth of the frame to the right of
+         its case, its candle and top book in view as before 118; the right
+         one off the front of the case behind it, its foot on the boards
+         beside the pile. The cases are where they were, in every room) */
       { subject: 'backcase', floorK: 4, runner: 0,
-        nearPlus: [{ shape: 66, edge: 0.34, z: 1.8, tone: 0.96, fore: 1, keep: true, seed: 62.0, hM: 1.25, wM: 1.45 },
-                   { shape: 66, edge: 0.66, z: 0.6, tone: 0.96, fore: 1, keep: true, seed: 64.0, hM: 1.25, wM: 1.45 }],
+        nearPlus: [{ shape: 66, edge: 0.38, z: 1.8, tone: 0.96, fore: 1, keep: true, seed: 62.0, hM: 1.25, wM: 1.45 },
+                   { shape: 66, edge: 0.55, z: 0.6, tone: 0.96, fore: 1, keep: true, seed: 64.0, hM: 1.25, wM: 1.45 }],
         vantage: { at: 'along', off: 0.12, wall: 1.6, fwd: 0.8, yaw: 8, wide: 2 } },
       /* a false closet, a portrait cavity: seen from its hidden door */
       /* (round 22: a CLOSET, 8 m of it and not the passage's 20: its pegs
