@@ -47015,13 +47015,68 @@ void main(){
                   * (1.0 - step(0.0, scq.x * opens) * step(abs(scq.y), 0.004));
         string = max(step(y, 0.020), max(lowBar, scr));
       }
-      float body = max(max(onRail, bal), string);
+      /* ROUND 61 REPAIR 136: THE CONSERVATORY'S RAIL, MADE (door kind 1.25,
+         the Greenhouse's alone). Survey 38's two weakest-judges, both: "one
+         flat green bar" across the frame's foot. It was a 0.012 strip of the
+         rim's green over a band of the frame's own, the same value from end to
+         end. A gallery rail you lean on is a ROUND brass handrail on cast-iron
+         standards: lit along its top where the room's lamps catch it, the
+         front of its section turning down into the shade under it, a dark
+         line where it sits on the bars; the brass rubbed bright along the top
+         and gone dull and green in a few places underneath; and a newel post
+         at every few feet, square iron with a lit edge, a collar and a brass
+         ball on it standing proud of the rail, its top catching the light.
+         Arithmetic: the same grain tap as before, nothing more. */
+      float gh = step(1.1, uDoorKind);
+      float pX = mod(s.x + 0.215, 0.43) - 0.215;                   // to the nearest newel
+      float hrC = 0.107, hrR = 0.011;                               // the handrail's axis and radius
+      float post = 0.0, cap = 0.0, capV = 0.0;
+      if (gh > 0.5) {
+        onRail = step(abs(y - hrC), hrR);
+        post = step(abs(pX), 0.0072) * step(0.020, y) * step(y, hrC + 0.012);
+        float cb = length(vec2(pX, (y - 0.128)*1.05)) - 0.0100;        // the ball
+        float cc = max(abs(pX) - 0.0098, abs(y - 0.1195) - 0.0026);    // its collar
+        cap = step(min(cb, cc), 0.0);
+        capV = clamp((y - 0.128)/0.0100, -1.0, 1.0);
+        bal *= 1.0 - step(abs(pX), 0.020);                             // no bar against a newel
+      }
+      float body = max(max(max(onRail, bal), string), max(post, cap));
       if (body < 0.5) discard;
       float grain = mmFbm3(vec2(s.x * 30.0, y * 8.0) + uSeed);
       col = uColor * (0.60 + 0.40 * grain);
+      if (gh > 0.5) {
+        float lR = mmLum(uRim);
+        vec3 brass = vec3(1.00, 0.66, 0.26)*lR;
+        vec3 iron = uColor*0.75 + vec3(0.020, 0.032, 0.026)*lR;
+        /* the iron: its bars and scrolls round, a lit edge toward the room's
+           middle and the shade under the handrail */
+        float ibx = mod(s.x + 0.0155, 0.031) - 0.0155;
+        float edgeL = smoothstep(0.35, 0.95, -sign(s.x + 1e-4)*ibx/0.0034);
+        col = iron*(0.70 + 0.30*grain) + uRim*(0.03 + 0.16*edgeL)*bal;
+        col *= 1.0 - 0.55*smoothstep(0.016, 0.0, hrC - hrR - y)*(1.0 - onRail);
+        /* the handrail, round: the top lit, the front turning into its shade,
+           the dark seat under it; rubbed bright along the top, gone green
+           in a few places underneath */
+        float v = clamp((y - hrC)/hrR, -1.0, 1.0);
+        float rnd = sqrt(max(1.0 - v*v, 0.0));
+        float hv = (v - 0.62)/0.14;
+        float hl = exp(-hv*hv)*(0.80 + 0.20*sin(s.x*5.3 + 1.1));
+        vec3 hr = brass*(0.09 + 0.44*smoothstep(-0.55, 0.85, v)*(0.55 + 0.45*rnd)) + vec3(1.00, 0.78, 0.45)*lR*0.50*hl;
+        float vg = smoothstep(-0.10, -0.65, v)*step(0.70, mmHash11(floor(s.x*38.0) + uSeed));
+        hr = mix(hr, vec3(0.12, 0.26, 0.21)*lR*0.40*(0.8 + 0.4*grain), vg*0.55);
+        hr *= 1.0 - 0.60*smoothstep(-0.70, -1.0, v);
+        col = mix(col, hr, onRail);
+        /* the newel: square iron, its edge toward the room lit; the collar
+           and the brass ball on it, the ball's top catching the light */
+        float pe = smoothstep(0.0030, 0.0068, -sign(s.x + 1e-4)*pX);
+        col = mix(col, iron*(0.95 + 0.20*grain) + uRim*(0.05 + 0.28*pe), post*(1.0 - onRail));
+        float cl = 0.10 + 0.35*smoothstep(-0.6, 0.9, capV) + 0.55*exp(-(capV - 0.60)*(capV - 0.60)/0.04);
+        col = mix(col, brass*cl*(0.85 + 0.15*grain), cap);
+      } else {
       col += uRim * onRail * smoothstep(railTop - 0.016, railTop - 0.002, y) * 0.34;
       col += uRim * bal * smoothstep(bw * 0.2, bw, bx) * 0.10;
       col *= 1.0 - onRail * (1.0 - smoothstep(railBot, railBot + 0.006, y)) * 0.45;
+      }
       a = 1.0;
     }
     col *= (1.0 - uDread*0.25);

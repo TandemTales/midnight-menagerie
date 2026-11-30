@@ -3801,7 +3801,9 @@ export class Backdrop {
       m.material.uniforms.uColor.value.copy(p._frame).lerp(p._deep, 0.35);
       m.material.uniforms.uRim.value.copy(p._rim);
       m.material.uniforms.uDoorKind.value = m === this.portals[1]
-        ? (p.rail === 'iron' ? 1 : 0)
+        /* (round 61 repair 136: the conservatory's gallery rail is DRAWN,
+           1.25 -- the Lampworks' and the bath hall's iron rails keep 1) */
+        ? (p.rail === 'iron' ? (p.regionKey === 'greenhouse' ? 1.25 : 1) : 0)
         /* (round 25: the churchyard's gate, 2, is drawn with the pen --
            the Hedge Maze's and the Pumpkin Grounds' keep theirs, 0) */
         : (m === this.portals[2] && p.r25w === 4 ? 2
