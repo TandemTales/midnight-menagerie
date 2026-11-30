@@ -46108,6 +46108,23 @@ void main(){
      terminator a quarter in from the far edge. Only the LAMPS' share of the
      light, so the ambient floor of every dark stays where it was; and the lit
      top takes what of that light comes from above. */
+#if MM_SH8 && MM_WINGS == 4
+  /* (round 61 repair 118b, both of 118's judges: "a far crate in the library
+     ... is tinted pink-magenta". Not its wood -- the redder of the three --
+     but the lamp it stands under: the passage's cold lamp at its far end,
+     a lilac (#8e78ca) whose blue is over half again its green, laid on red
+     wood and taken down to the case's chroma cap, came back a pink with as
+     much blue in it as green. A case takes a lamp's light on its own wood:
+     the light's blue held under its green (0.72 of it, the warm lamps'
+     are 0.58), its brightness kept, so under the
+     lilac lamp an oiled case is the red-brown it is under the others) */
+  if (vShape > 7.5 && vShape < 8.5) {
+    float dL8 = mmLum(diff);
+    diff.b = min(diff.b, 0.72*diff.g);
+    diff *= dL8/max(mmLum(diff), 1e-5);
+    spec.b = min(spec.b, 0.72*spec.g);
+  }
+#endif
   float lSide = clamp(lsS / lsW, -1.0, 1.0);
   float lUp   = clamp(lsU / lsW, 0.0, 1.0);
   float pfU   = (vUv.x - 0.5) * 2.0 * sign(lSide + 1e-4);
