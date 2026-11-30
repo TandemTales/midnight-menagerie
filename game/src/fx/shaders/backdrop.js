@@ -17348,20 +17348,24 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   vec3 col, bind, head;
   const vec2 kn = vec2(0.022, 0.055);
   float amp;
-  /* (repair 137b C: WOVEN IN THE SAME ROWS. Where a row of knots is three
-     pixels or more, each figure takes its dye at its row's centre line, so
+  /* (repair 137b C: WOVEN IN THE SAME ROWS. Where a pass of weft -- half a
+     row of knots -- is two pixels or more, each figure takes its dye at
+     that pass's centre line, so
      its slanted and curved edges step row by row as a carpet's do and are
      not laid over the pile; across the warp its edges stay on the pixel.
-     Its edges are covered over half a row along the runner (fY; the
-     pixel's own pY still sets how much is drawn), so a row an edge crosses
-     near its centre takes its share of both dyes. The guard lines and the
+     Its edges are covered over half a pass along the runner (fY; the
+     pixel's own pY still sets how much is drawn), so a pass an edge
+     crosses near its centre takes its share of both dyes. (Stepped by
+     whole rows of knots, the Foyer's gul lost its ink outline and its boss
+     at the frame's foot.) The guard lines and the
      selvedge run straight down the warp, as woven lines do; smaller rows,
      every edge over its own pixel as before) */
-  float kRow = floor(p.y/kn.y);
-  float kq = smoothstep(2.6, 3.4, kn.y/pY);
-  vec2 q = vec2(p.x, mix(p.y, (kRow + 0.5)*kn.y, kq));
+  const float kr = 0.5*kn.y;   // (two passes of weft to a row of knots)
+  float kRow = floor(p.y/kr);
+  float kq = smoothstep(1.6, 2.4, kr/pY);
+  vec2 q = vec2(p.x, mix(p.y, (kRow + 0.5)*kr, kq));
   float aq = abs(q.x), iq = hw - aq;
-  gRnPY = mix(pY, max(pY, 0.5*kn.y), kq);
+  gRnPY = mix(pY, max(pY, 0.5*kr), kq);
   float fX = gRnPX, fY = gRnPY;
 #if MM_RUND == 1
   /* THE FOYER'S TURKEY RUNNER */
