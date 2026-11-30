@@ -1,0 +1,14 @@
+{
+ "SURVEY-room-lampworks-lampworks": {
+  "new_is_A": false
+ },
+ "SURVEY-room-lampworks-wax": {
+  "new_is_A": true
+ },
+ "SURVEY-room-lampworks-reflector": {
+  "new_is_A": true
+ },
+ "SURVEY-room-lampworks-boiler": {
+  "new_is_A": false
+ }
+}
