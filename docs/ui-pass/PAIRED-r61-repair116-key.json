@@ -1,0 +1,11 @@
+{
+ "SURVEY-room-heart-heart": {
+  "new_is_A": true
+ },
+ "SURVEY-room-heart-stair": {
+  "new_is_A": false
+ },
+ "SURVEY-room-heart-gallery": {
+  "new_is_A": false
+ }
+}
