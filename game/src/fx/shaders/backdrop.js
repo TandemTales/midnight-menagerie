@@ -23953,17 +23953,37 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float at = abs(t)/sw;
   float style = fract(tw*13.0);
   float tooled = step(0.62, style), labOn = step(0.28, style);
+#if MM_WINGS == 4
+  /* (round 61 repair 118, survey 34's two weakest-judges and survey 37's:
+     the piles "repeat one label rectangle", "pale stamped spines that
+     repeat" -- every label the same box at the middle of its spine, its
+     rules and its lettering with it. Each book its own: the label set along
+     the spine where its binder put it, as long and as deep as its own, the
+     gilt rules framing it and the title lettered in it there) */
+  float lc  = (fract(tw*23.0) - 0.5)*0.60*sw*labOn;          // the label's centre along the spine
+  float lhw = (0.15 + 0.15*fract(tw*41.0))*sw;              // its half-length
+  float tL  = t - lc;
+  float e = at > 0.61 ? (at - 0.80)*sw*sign(t) : (abs(tL) - mix(2.0*sw, lhw + 0.12*sw, labOn))*sign(tL);
+  float wdE = mix(0.30*sw, 0.75*lhw, labOn);                 // the title's half-length, inside its label
+#else
+  float tL  = t;
+  float wdE = mix(0.30, 0.20, labOn)*sw;
   float e = (at - (at > 0.61 ? 0.80 : mix(2.0, 0.42, labOn)))*sw*sign(t);
+#endif
   vec3 sc = lea*(0.70 + 0.46*smoothstep(-hh, hh*0.7, b.y));
   sc *= 1.0 + 0.40*mmInkP(b.y - 0.52*hh, px, 0.6);
   sc = mix(sc, mix(lea*1.60, gilt, max(tooled, 1.0 - labOn)), wfIn(abs(e) - 0.0032*S, px));
+#if MM_WINGS == 4
+  float lab = mmBox(vec2(tL, b.y), vec2(lhw, (0.44 + 0.26*fract(tw*53.0))*hh), 0.001);
+#else
   float lab = mmBox(vec2(t, b.y), vec2(0.27*sw, 0.62*hh), 0.001);
+#endif
   bool redBook = lea.r > 0.30 && lea.g < 0.20;
   vec3 labC = fract(tw*17.0) > 0.55 ? vec3(0.10, 0.07, 0.05) : (redBook ? vec3(0.07, 0.15, 0.10) : vec3(0.47, 0.09, 0.07));
   sc = mix(sc, labC*(0.75 + 0.45*smoothstep(-hh, hh, b.y)), wfIn(lab, px)*labOn);
   /* the lettering: a line of it, two on a thick book */
   float ly = mix(b.y, abs(b.y) - 0.26*hh, step(0.027*S, hh));
-  float word = step(fract(t/(0.017*S) + tw*5.0 + 0.4*step(0.0, b.y)), 0.62)*step(abs(t), mix(0.30, 0.20, labOn)*sw);
+  float word = step(fract(tL/(0.017*S) + tw*5.0 + 0.4*step(0.0, b.y)), 0.62)*step(abs(tL), wdE);
   sc = mix(sc, gilt, max(mmInkP(lab, px, 0.8)*0.85*labOn, mmInkP(ly, px, 0.45)*word));
   sc = mix(sc, gilt, wfIn(abs((at - 0.61)*sw) + abs(b.y) - min(0.0075*S, 0.55*hh), px)*tooled);
   float sInk = mmInkP(e*kq + 0.0055*S, px, 0.7)*0.60;
@@ -23977,6 +23997,10 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float pe = fract(tw*29.0);
   vec3 pc = (pe < 0.55 ? vec3(0.58, 0.49, 0.33) : (pe < 0.80 && !redBook ? vec3(0.56, 0.24, 0.16) : vec3(0.60, 0.44, 0.18)))*(1.0 - 0.45*ln);
 #if MM_WINGS == 4
+  /* (repair 118: each book's leaves their own age -- a new white book and a
+     foxed brown one are not one cream; about the cream they were, a tenth
+     either way, so the piles as a whole are no darker) */
+  pc *= 0.88 + 0.24*fract(tw*61.0);
   /* (round 61 repair 65, repair 64's judges: the piles "clean but read as
      models". The page block's upper edge takes the light over the pile -- a
      pale band, its leaves ruled through it -- under one dark line where the
@@ -24003,8 +24027,13 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   {
     float kS  = kq >= 0.0 ? 1.0 : -1.0;
     float bnd = 0.0, bndL = 0.0, bndD = 0.0;
+    /* (repair 118: and its raised bands its own -- none on a cloth book,
+       the pair at the ends, or a pair set in toward the middle, each where
+       its binder put it, clear of the label) */
+    float bdK = fract(tw*37.0);
+    float bdX = mix(0.80, 0.50 + 0.10*fract(tw*71.0), step(0.62, bdK))*sw;
     for (int j = 0; j < 2; j++){
-      float xb = (j == 0 ? -1.0 : 1.0)*0.80*sw;   // the outer pair of bands
+      float xb = (j == 0 ? -1.0 : 1.0)*bdX + 3.0*step(bdK, 0.22)*sw;   // (none: set off the book)
       float dx = t - xb;
       float w  = max(1.0*px, 0.004*S);
       bnd  = max(bnd,  1.0 - smoothstep(w - 0.5*px, w + 0.5*px, abs(dx)));
@@ -24744,12 +24773,22 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   float opx = px/OS;
   vec2 ofl = vec2(oq.x, oq.y/0.55 - 0.150);
   vec2 bk = vec2(ofl.x*0.976 + ofl.y*0.218, ofl.y*0.976 - ofl.x*0.218);
+  /* (round 61 repair 118, survey 34's judge B: "the open books are flat
+     cards". A book lying open does not lie flat: each page rises from the
+     gutter in a curve and falls to the fore-edge, the spread a shallow M
+     with the gutter its dip, and under each page's near edge the block of
+     leaves shows, lit toward the stub. The leaves lifted by their curve,
+     on the lens's up; the block between them and the boards) */
+  float lft = 0.015*sin(clamp(abs(bk.x)/0.140, 0.0, 1.0)*3.1416)*(1.0 - 0.35*clamp(abs(bk.x)/0.140, 0.0, 1.0));
+  vec2 oflL = vec2(oq.x, (oq.y - lft)/0.55 - 0.150);
+  vec2 bkL = vec2(oflL.x*0.976 + oflL.y*0.218, oflL.y*0.976 - oflL.x*0.218);
+  float oPageL = mmBox(bkL, vec2(0.140, 0.094), 0.003)*0.55;
   float oCover = mmBox(bk, vec2(0.150, 0.105), 0.006)*0.55;
   vec2 ofl2 = vec2(oq.x, (oq.y + 0.014)/0.55 - 0.150);
   float oEdge = mmBox(vec2(ofl2.x*0.976 + ofl2.y*0.218, ofl2.y*0.976 - ofl2.x*0.218), vec2(0.150, 0.105), 0.006)*0.55;
   float open = min(oCover, oEdge);
   float oPage = mmBox(bk, vec2(0.140, 0.094), 0.003)*0.55;
-  d = min(d, open*OS);
+  d = min(d, min(open, oPageL)*OS);
   if (paint) {
     float ok = mmHash11(seed*4.7 + 1.9);
     vec3 cloth = (ok < 0.34 ? vec3(0.46, 0.11, 0.08) : (ok < 0.67 ? vec3(0.12, 0.28, 0.17) : vec3(0.15, 0.18, 0.36)));
@@ -24759,6 +24798,10 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     wfLay(col, ink, oEdge, cloth*0.62, opx, 0.9);
     wfLay(col, ink, oBlock, vec3(0.70, 0.64, 0.50)*(0.78 + 0.22*sin(oq.y*1400.0)), opx, 0.5);
     wfLay(col, ink, oCover, cloth*(0.95 + 0.25*kq*sx), opx, 0.9);
+    /* (repair 118: the block of leaves under the lifted pages, its edge
+       lit toward the stub on the pile, ruled by its leaves) */
+    wfLay(col, ink, min(oPage, oBlock), vec3(0.70, 0.62, 0.46)*(0.70 + 0.30*sin(oq.y*1400.0))*(1.0 + 0.18*kq*sx), opx, 0.5);
+    bk = bkL;
     float crest = sin(clamp(au/0.140, 0.0, 1.0)*3.1416);
     vec3 pgc = vec3(0.90, 0.84, 0.68)*(0.66 + 0.40*crest)*(1.0 - 0.30*smoothstep(0.020, 0.0, au))*(1.0 + 0.10*kq*sx);
     float plate = mmBox(bk - vec2(-0.078, 0.040), vec2(0.036, 0.030), 0.002)*0.55;
@@ -24768,15 +24811,15 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     float txt = (1.0 - smoothstep(0.10, 0.30, abs(fract(bk.y/0.030) - 0.5)))
               * step(0.022, au)*step(au, rowE)*step(abs(bk.y), 0.080)*step(0.004, plate);
     pgc = mix(pgc, pgc*0.42, txt*0.75*mmLod(0.0165, opx));
-    wfLay(col, ink, oPage, pgc, opx, 0.55);
-    ink = max(ink, mmInkP(plate, opx, 1.0)*wfIn(oPage, opx)*0.6);
-    ink = max(ink, mmInkP(au - 0.0015, opx, 0.8)*wfIn(oPage, opx)*0.75);
+    wfLay(col, ink, oPageL, pgc, opx, 0.55);
+    ink = max(ink, mmInkP(plate, opx, 1.0)*wfIn(oPageL, opx)*0.6);
+    ink = max(ink, mmInkP(au - 0.0015, opx, 0.8)*wfIn(oPageL, opx)*0.75);
   }
   /* (round 61 repair 37: each book is found here and PAINTED ONCE below, by
      wfBookFace -- its spine or its fore-edge, where every one was a slab of
      its cloth. The one the pixel is in is the nearest; the book above lays
      a dark line of shadow on the one it rests on.) */
-  float bSel = 1e3, fiSel = 0.0, shd = 0.0, topX = -0.37;
+  float bSel = 1e3, fiSel = 0.0, shd = 0.0, topX = -0.37, selA = 0.0;
   vec4 sel = vec4(0.0, 0.0, 0.1, 0.03);
   for (int pile = 0; pile < 2; pile++){
     float x0 = pile == 0 ? -0.37 : 0.13;
@@ -24789,10 +24832,15 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
       float hw = 0.15 + 0.06*mmHash11(fi*5.7 + seed) - 0.010*float(i);
       float ox = x0 + 0.05*(mmHash11(fi*7.3 + seed) - 0.5) + 0.012*float(i)*(pile == 0 ? 1.0 : -1.0);
       vec2 c = vec2(ox, y + th*0.5);
-      float b = mmBox(q - c, vec2(hw, th*0.5), 0.006);
+      /* (round 61 repair 118: each book set down a little askew on the one
+         under it, a degree or two either way -- "stacked a little askew") */
+      float ag = 0.120*(fract(hw*91.7 + ox*53.3) - 0.5);
+      vec2 rq = q - c;
+      rq = vec2(rq.x + ag*rq.y, rq.y - ag*rq.x);
+      float b = mmBox(rq, vec2(hw, th*0.5), 0.006);
       d = min(d, b);
       if (i > 0) shd = max(shd, step(abs(q.x - ox), hw + 0.004)*step(q.y, y)*smoothstep(0.013, 0.0, y - q.y));
-      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); }
+      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); selA = ag; }
       if (pile == 0) topX = ox;
       y += th;
     }
@@ -24822,8 +24870,14 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   {
     float k = mmHash11(fiSel*9.1 + seed);
     vec3 lea = k < 0.25 ? vec3(0.42, 0.12, 0.08) : (k < 0.50 ? vec3(0.13, 0.25, 0.16) : (k < 0.75 ? vec3(0.15, 0.17, 0.30) : vec3(0.44, 0.29, 0.14)));
+    /* (repair 118: and three cloths more -- a brown calf, an oxblood and a
+       plum -- each book's own depth of colour, not four dyes repeated) */
+    float k2 = fract(k*7.31);
+    lea = k2 < 0.18 ? vec3(0.34, 0.17, 0.07) : (k2 < 0.32 ? vec3(0.40, 0.09, 0.11) : (k2 < 0.42 ? vec3(0.22, 0.10, 0.18) : lea));
+    lea *= 0.86 + 0.28*fract(k*13.7);
     vec3 bc = vec3(0.0); float bink = 0.0;
-    wfBookFace(q - sel.xy, sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
+    vec2 rs = q - sel.xy;
+    wfBookFace(vec2(rs.x + selA*rs.y, rs.y - selA*rs.x), sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
     wfLay(col, ink, bSel, bc*(1.0 - 0.55*shd), px, 0.95);
     ink = max(ink, bink*wfIn(bSel, px));
   }
@@ -39831,6 +39885,65 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   return d;
 }
 #endif
+#if MM_SH8 && MM_WINGS == 4
+/* ROUND 61 REPAIR 118: THE PASSAGES' CASES, EACH ITS OWN. Survey 33's two
+   weakest-judges, both: "one pale-rimmed cube repeated about 15 times",
+   "bare boxes"; survey 37's, both: "the same box repeated". Every case down
+   the passage's walls was one drawing -- a case and a smaller one on it, set
+   the same way, three boards each, the brace the same way. Now each stack is
+   dealt from its own seed: a long low case with a box dropped on it, a pair
+   each of its own size with the upper set to either side, or a tall chest
+   standing alone; the upper case leaning a few degrees on the foot corner it
+   rests on. In quad uv, the origin at the foot's centre:
+   lo = (its centre, half-width, height, 0), up = (the same, its lean). An
+   upper of no height is not there. The passages' program only (MM_WINGS 4
+   is the Foyer's and the Ballroom's too, and neither deals an 8). */
+void pcDeal(float seed, out vec4 lo, out vec4 up){
+  float k  = fract(seed*0.7548 + 0.137);
+  float h1 = fract(seed*3.1416 + 0.271);
+  float h2 = fract(seed*1.6180 + 0.519);
+  float h3 = fract(seed*2.2361 + 0.083);
+  /* (chosen by arithmetic, not by branches: the link budget) */
+  float kA = step(k, 0.30), kC = step(0.64, k), kB = 1.0 - kA - kC;
+  float sd = 1.0 - 2.0*step(0.5, h1);
+  vec4 loA = vec4(-0.03 + 0.06*h1, 0.40 + 0.03*h2, 0.26 + 0.06*h3, 0.0);
+  vec4 loB = vec4(-0.10*sd + 0.04*(h2 - 0.5), 0.22 + 0.06*h3, 0.38 + 0.10*h2, 0.0);
+  vec4 loC = vec4(-0.02 + 0.04*h1, 0.28 + 0.08*h2, 0.52 + 0.16*h3, 0.0);
+  lo = loA*kA + loB*kB + loC*kC;
+  up = kA*vec4(loA.x + 0.36*(h2 - 0.5), 0.15 + 0.04*h1, 0.22 + 0.08*h2, 0.12*(h3 - 0.5))
+     + kB*vec4(loB.x + sd*(0.10 + 0.10*h3), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
+}
+/* a point (metres, from the upper case's foot centre) in that case's own
+   frame: it leans by a, on the foot corner it rests on */
+vec4 gPcLo = vec4(0.0), gPcUp = vec4(0.0);   // (the stack's deal, taken once a pixel, in shapeField)
+vec2 gPcCS = vec2(1.0, 0.0);                  // (and its lean's cosine and sine)
+vec2 pcLean(vec2 q, float hw){
+  vec2  pv = vec2(-sign(gPcUp.w)*hw, 0.0);
+  vec2  r = q - pv;
+  return vec2(gPcCS.x*r.x + gPcCS.y*r.y, gPcCS.x*r.y - gPcCS.y*r.x) + pv;
+}
+/* its boards, each case its own width of board: the pitch */
+float pcPitch(float ch, float seed, float up){
+  return ch/max(2.0, floor(ch/(0.10 + 0.08*fract(seed*5.83 + up*0.61)) + 0.5));
+}
+/* THE UPPER CASE STANDS ON THE LID, NOT BEHIND IT. Repair 65 draws the lower
+   case's lid as a band inside its outline, as deep as the lens looks down
+   on it, and the upper case stood at the outline's top -- the lid's BACK
+   edge -- so between its foot and the lid's lit front arris lay the whole
+   lid, in the upper's shadow: a dark gap, the upper case hovering. A case
+   stands in the middle of the lid it is set on: its foot comes down half
+   the lid's depth as the lens sees it (repair 65's own measure, here in
+   metres), and stands over the lid's back half. Set by shapeField for the
+   pixel, read by reliefH and the paint. */
+float gPcSk = 0.0;
+float pcSink(vec2 uv, vec2 msz, vec4 lo){
+  vec2  ctr = vWorld.xz + (msz.x*(0.5 + lo.x) - uv.x*msz.x)*uYaw;
+  vec2  toC = cameraPosition.xz - ctr;
+  float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
+  float topY = vWorld.y + (lo.z - uv.y)*msz.y;
+  return 0.5*clamp(1.7*min(lo.y, 0.25)*msz.x*(cameraPosition.y - topY)/dep, 0.0, 0.10*lo.z*msz.y);
+}
+#endif
 float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   vec2 p = uv - vec2(0.5, 0.0);          // origin at bottom centre
   vec2 g = uv - vec2(0.5, 1.0);          // origin at top centre (hanging props)
@@ -40156,8 +40269,19 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #endif
 #if MM_SH8
   } else if (shape < 8.5) {               // 8 — crate stack
+#if MM_WINGS == 4
+    /* (round 61 repair 118: each stack its own -- pcDeal) */
+    pcDeal(seed, gPcLo, gPcUp);
+    vec4 lo = gPcLo, up = gPcUp;
+    gPcCS = vec2(cos(up.w), sin(up.w));
+    d = mmBox(p - vec2(lo.x, lo.z*0.5), vec2(lo.y, lo.z*0.5), 0.02);
+    gPcSk = pcSink(uv, msz, lo);
+    vec2 pu = pcLean((p - vec2(up.x, lo.z))*msz + vec2(0.0, gPcSk), up.y*msz.x)/msz;
+    d = min(d, mmBox(pu - vec2(0.0, up.z*0.5), vec2(up.y, up.z*0.5), 0.02) + step(up.z, 0.001));
+#else
     d = mmBox(p - vec2(-0.10,0.22), vec2(0.24,0.22), 0.02);
     d = min(d, mmBox(p - vec2(0.16,0.62), vec2(0.19,0.19), 0.02));
+#endif
 #endif
 #if MM_SH9
   } else if (shape < 9.5) {               // 9 — shrub / hedge
@@ -40772,7 +40896,11 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      draw a made thing with ONE straight, clean inked line; a shrub, a drape,
      a statue, a planting bed and a weathered headstone keep their ragged
      edge, because a real one has it. */
-#if MM_SH40 || MM_SH27
+#if MM_SH40 || MM_SH27 || (MM_SH8 && MM_WINGS == 4)
+  /* (round 61 repair 118, the link budget: nor the Secret Passages' -- its
+     cases, its lamp standards, its deal tables and its books are all made
+     things, and each one's own field draws its edge; the 3-3.5 mm wobble
+     was three noise taps a pixel, under half a pixel on the nearest case) */
   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it; repair 119b: nor the Pumpkin
      Grounds', 23, 27 and 86, where 86 has returned above) */
@@ -41434,6 +41562,18 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* Planks with thickness, corner battens and a diagonal brace. A packing
        case is the most DRAWN object in the house -- it is nothing but joinery
        -- and it was two rounded boxes with material noise on them. 30 of them. */
+#if MM_WINGS == 4
+    /* (round 61 repair 118, the link budget: in the passages' program the
+       case's relief is not taken. Each case's joinery -- its boards, battens,
+       rails, brace, nails, lid and side -- is drawn in its paint (repairs
+       40, 52, 65, 88-91, 118), lit and shaded there; the relief's few
+       millimetres under it moved nothing an eye finds (measured on the
+       passage: 0.6% of the frame's crate band past 8 levels, at most 55,
+       all of it along the cases' joint lines and battens' edges), and it
+       cost the link about what the repair adds. Its foot
+       still falls into its own shade.) */
+    tint -= 0.30 * smoothstep(0.10, 0.01, uv.y);
+#else
     float up = step(0.435, uv.y);
     vec2  cm = vec2(m.x - mix(-0.10, 0.16, up)*msz.x,
                     m.y - mix(0.000, 0.430, up)*msz.y);
@@ -41448,6 +41588,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h += 0.018 * pR(cm.x*0.92 - (cm.y - ch*0.5)*0.78, 0.030);  // the brace
     h -= 0.032 * pR(cm.y - 0.006, 0.012) * up;                 // where it sits on
     tint -= 0.30 * smoothstep(0.10, 0.01, uv.y);
+#endif
 
 #endif
 #if MM_SH9
@@ -43006,11 +43147,24 @@ void main(){
        to carry it. Lines only, and nothing lighter than the case was: the
        deal's value is the one it had.) */
     {
+#if MM_WINGS == 4
+      /* (round 61 repair 118: each case its own -- pcDeal: its size, where
+         the upper stands and how it leans, its boards, its brace) */
+      vec4  pLo = gPcLo, pUp = gPcUp;                        // (pcDeal, in shapeField)
+      float fyC = pLo.z*vSize.y - gPcSk;                     // the upper's foot (pcSink)
+      float upC = step(0.001, pUp.z)*step(fyC, sp.y)*max(step(pLo.z*vSize.y, sp.y), step(abs(sp.x - vSize.x*(0.5 + pUp.x)), pUp.y*vSize.x));
+      vec4  pcC = mix(pLo, pUp, upC);
+      vec2  cm  = vec2(sp.x - vSize.x*0.5 - pcC.x*vSize.x, sp.y - upC*fyC);
+      cm = mix(cm, pcLean(cm, pUp.y*vSize.x), upC);
+      float ch  = pcC.z*vSize.y;
+      float cw  = pcC.y*vSize.x;
+#else
       float upC = step(0.435*vSize.y, sp.y);
       vec2  cm  = vec2(sp.x - vSize.x*0.5 - mix(-0.10, 0.16, upC)*vSize.x,
                        sp.y - mix(0.000, 0.430, upC)*vSize.y);
       float ch  = mix(0.440, 0.380, upC)*vSize.y;
       float cw  = mix(0.240, 0.190, upC)*vSize.x;
+#endif
 #if MM_WINGS == 4
       /* (round 61 repair 65: A CASE IS A BOX, SEEN FROM WHERE THE LENS STANDS.
          Repair 62's judges: the right-wall library case "looks sheared", "a
@@ -43026,14 +43180,14 @@ void main(){
       float ch0 = ch, cw0 = cw, cx0 = cm.x;
       float sdW = 0.0, sdS = 1.0, lidT = 0.0;
       {
-        vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + mix(-0.10, 0.16, upC)*vSize.x)*uYaw;
+        vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
         vec2  toC = cameraPosition.xz - ctr;
         float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
         float lat = dot(toC, uYaw);
-        float dd  = 1.7*cw;
+        float dd  = 1.7*min(cw, 0.25*vSize.x);              // (repair 118: a long case is not as deep as it is long)
         sdW = min(dd*abs(lat)/dep, 0.50*cw);
         sdS = lat < 0.0 ? -1.0 : 1.0;
-        float topY = vWorld.y - sp.y + mix(0.44, 0.81, upC)*vSize.y;
+        float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
         lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
         cm.x += sdS*sdW*0.5;
         cw   -= sdW*0.5;
@@ -43041,25 +43195,44 @@ void main(){
       }
 #endif
       float ax  = abs(cm.x);
-      float bw  = max(cw*0.16, 0.035);
       float lw  = max(mpp.x, mpp.y)*1.1;
+#if MM_WINGS == 4
+      /* (round 61 repair 118: its battens' width, its boards' (as the
+         relief's, pcPitch, over the front the lid leaves), which way its
+         brace runs and whether it has one; and its WOOD. Survey 37's judge A:
+         the cases "the palest objects in the passage ... milky and unlit",
+         wanting "dark oiled wood in the corridor's red-brown family". A
+         change of colour, not of value: each case one of three oiled woods,
+         mahogany red-brown, a redder one and an old tan, each at the deal's
+         own luminance -- so every lit face is as bright as it was) */
+      float bw  = max(cw*(0.12 + 0.07*fract(vSeed*3.77 + upC*0.71)), 0.035);
+      float pp  = ch*pcPitch(ch0, vSeed, upC)/ch0;
+      float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
+      float bOn = step(0.28, fract(vSeed*4.47 + upC*0.29));
+      float hW  = fract(vSeed*0.9213 + upC*0.57);
+      vec3  wdH = 1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)));
+#else
+      float bw  = max(cw*0.16, 0.035);
       float pp  = ch/3.0;                                   // three boards, as the relief's
+      float sg  = sign(0.5 - upC + 0.01);
+      float bOn = 1.0;
+      vec3  wdH = vec3(0.68, 0.47, 0.26);
+#endif
       float bi  = floor(cm.y/pp);
       float by  = cm.y - bi*pp;
       float inC = step(0.0, cm.y)*step(cm.y, ch);
       float kx  = uKeyDir.x >= 0.0 ? 1.0 : -1.0;
-      float sg  = sign(0.5 - upC + 0.01);
       float brd = mmHash11(bi*3.7 + upC*5.1 + vSeed);
       /* (round 28 graft: a step up -- judge 1 on fight-passages: "make the far
          crates ... read with more value contrast") */
-      vec3 deal = vec3(0.68, 0.47, 0.26)*(lum*2.5 + 0.042)*(0.66 + 0.58*brd)*(0.86 + 0.26*grain);
+      vec3 deal = wdH*(lum*2.5 + 0.042)*(0.66 + 0.58*brd)*(0.86 + 0.26*grain);
       albedo = mix(albedo, deal, 0.88);
       float bat = step(cw - bw, ax)*step(ax, cw);
       float rail = (step(cm.y, ch*0.13) + step(ch*0.87, cm.y))*step(ax, cw);
       float bs  = cm.x*0.92 - (cm.y - ch*0.5)*0.78*sg;
       float bd  = abs(bs);
       float mid = step(ax, cw - bw)*step(ch*0.13, cm.y)*step(cm.y, ch*0.87);
-      float brace = (1.0 - step(bw*0.55, bd))*mid;
+      float brace = (1.0 - step(bw*0.55, bd))*mid*bOn;
       float trim = clamp(bat + rail + brace, 0.0, 1.0);
       float brdOn = (1.0 - trim)*inC;
       /* the boards: each lit along its upper edge, falling to its foot */
@@ -43093,7 +43266,7 @@ void main(){
       /* ...and lays its shadow on the boards under it: the brace's, the top
          rail's, and the batten's on the side away from the key */
       float bl = -bs*sg + bw*0.55;                          // below the brace's lower edge: < 0
-      float shB = (1.0 - smoothstep(2.0*lw, 3.4*lw, -bl))*step(bl, 0.0);
+      float shB = (1.0 - smoothstep(2.0*lw, 3.4*lw, -bl))*step(bl, 0.0)*bOn;
       shB = max(shB, (1.0 - smoothstep(2.0*lw, 3.4*lw, ch*0.87 - cm.y))*step(cm.y, ch*0.87));
       float sdx = (cw - bw) - ax;                           // in from a batten's inner edge
       shB = max(shB, (1.0 - smoothstep(1.6*lw, 3.0*lw, sdx))*step(0.0, sdx)*step(0.0, cm.x*kx));
@@ -43101,8 +43274,8 @@ void main(){
       float lines = (1.0 - smoothstep(0.0, lw, abs(ax - (cw - bw))))*step(ch*0.13, cm.y)*step(cm.y, ch*0.87)
                   + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*0.13)))*step(ax, cw - bw)
                   + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*0.87)))*step(ax, cw - bw)
-                  + (1.0 - smoothstep(0.0, lw, abs(bd - bw*0.55)))*step(ax, cw - bw)*step(ch*0.13, cm.y)*step(cm.y, ch*0.87)*(1.0 - bat)
-                  + (1.0 - smoothstep(0.0, lw, ch/6.0 - abs(mod(cm.y, ch/3.0) - ch/6.0)))*step(ax, cw - bw)*(1.0 - brace);
+                  + (1.0 - smoothstep(0.0, lw, abs(bd - bw*0.55)))*step(ax, cw - bw)*step(ch*0.13, cm.y)*step(cm.y, ch*0.87)*(1.0 - bat)*bOn
+                  + (1.0 - smoothstep(0.0, lw, pp*0.5 - abs(mod(cm.y, pp) - pp*0.5)))*step(ax, cw - bw)*(1.0 - brace);
       albedo *= 1.0 - 0.66*clamp(lines, 0.0, 1.0)*inC;
       /* the nails: two through each batten into each board, dark heads */
       float nr = max(0.011, 1.3*lw);
@@ -43156,6 +43329,33 @@ void main(){
       albedo *= 1.0 - 0.72*nOn;
 #endif
 #if MM_WINGS == 4
+      /* (round 61 repair 118: what each case was made with. On some, an IRON
+         PLATE bent round each corner of its front -- a dark L of iron over
+         the batten and the rail, its outer arris catching the lamps, a rivet
+         head through it that glints, its inner edge inked; and on a case
+         with no brace, the shipper's STENCIL across its middle boards, a
+         diamond with a bar through it, in a dark paint the boards' joints
+         break. Survey 37's judge A: "iron corner caps and nail heads that
+         glint", "a stencilled shipping mark ... on a few". To the case's own
+         measure, arithmetic only; the wood round them as it was.) */
+      {
+        float fr  = inC*step(ax, cw);
+        vec2  cq  = vec2(cw - ax, min(cm.y, ch - cm.y));                 // in from the front's nearest corner
+        float cs  = max(1.7*bw, 5.0*lw), ct = max(0.65*bw, 1.8*lw);     // the plate's legs, and their width
+        float dP  = min(max(cq.x - cs, cq.y - ct), max(cq.x - ct, cq.y - cs));
+        float onP = (1.0 - smoothstep(-0.5*lw, 0.5*lw, dP))*fr*step(0.50, fract(vSeed*2.71 + upC*0.47))*step(2.2*lw, ct);
+        vec3  irn = vec3(0.42, 0.38, 0.35)*(lum*2.5 + 0.042);
+        irn *= 1.0 + 0.90*(1.0 - smoothstep(0.6*lw, 1.4*lw, min(cq.x, cq.y)));   // its arris, lit
+        irn *= 1.0 - 0.55*(1.0 - smoothstep(0.3*lw, 1.0*lw, -dP));               // its inner edge, inked
+        float rv  = length(cq - vec2(0.5*ct));
+        irn = mix(irn, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*(1.0 - smoothstep(0.35*ct - 0.5*lw, 0.35*ct + 0.5*lw, rv)));
+        albedo = mix(albedo, irn, onP);
+        float stA = 0.55*(cw - bw), stB = 0.30*ch;
+        float stD = abs(ax/stA + abs(cm.y - 0.5*ch)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
+        float stR = max(abs(cm.y - 0.5*ch), ax - 0.62*stA);              // the bar through it
+        float onS = 1.0 - smoothstep(0.4*lw, 1.4*lw, min(stD, stR));
+        albedo *= 1.0 - 0.50*onS*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw);
+      }
       /* (round 61 repair 65: the side and the lid -- see cx0 above) */
       {
         float in0  = step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0);
@@ -43169,7 +43369,7 @@ void main(){
            foot; lit if it turns to the key, in shade if it turns away */
         float yn   = cm.y*ch/max(yTop, 1e-4);
         float sby  = mod(yn, pp);
-        float sLit = sdS*kx > 0.0 ? 1.22 : 0.52;
+        float sLit = sdS*kx > 0.0 ? 1.45 : 0.42;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; the lit side was the wall's own value, and read as the wall through the case)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
         float sRl  = step(yn, ch*0.13) + step(ch*0.87, yn);
         sC *= 1.0 + 0.24*sRl;
@@ -43184,7 +43384,10 @@ void main(){
            boards' ends a darker line front to back, its front arris a line of
            light and the outline's ink behind it */
         float lb   = (0.5 - abs(fract((cx0 + cw0)/(2.0*cw0)*3.0) - 0.5))*2.0*cw0/3.0;   // to the nearest joint
-        vec3  lC   = deal*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
+        /* (repair 118: the oiled lid catches the lamps paler than its
+           boards' red -- a red that bright clips in its red channel and came
+           back darker than the grey deal's lid) */
+        vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.55)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
         lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         albedo = mix(albedo, lC, onL*in0);
@@ -43204,10 +43407,15 @@ void main(){
          case over a hundred pixels is as repair 40 left it. The passages'
          program only.) */
       {
+        /* (round 61 repair 118: the boards a step UP, not down -- survey
+           33's judge A: "the far ones are semi-transparent". Lit rails and a
+           lit batten round boards a step under the case's paint were a lit
+           frame round a dark hole, the wall's own dark seen through it: now
+           the front reads as the boarded face it is, under its top rail) */
         float farK = (1.0 - smoothstep(20.0*lw, 30.0*lw, pp))*inC*step(ax, cw);
         float topP = smoothstep(ch*0.86 - lw, ch*0.86, cm.y);
         float kSd  = step(0.0, cm.x*kx);
-        gWgShade = 1.0 + farK*(1.10*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) - 0.12*brdOn
+        gWgShade = 1.0 + farK*(1.10*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) + 0.20*brdOn
                  - 0.40*(1.0 - upC)*(1.0 - smoothstep(ch*0.05, ch*0.05 + lw, cm.y))));
       }
       /* (round 61 repair 88, both of 87's judges: the bounce-lifted lower
@@ -43307,10 +43515,14 @@ void main(){
          the lower case's measure.) */
       {
         float sW  = vSize.x;
-        float u0  = 0.07*sW;
+        /* (repair 118: the footprint where this stack's upper case stands,
+           and none where it has none -- pcDeal) */
+        float u0  = (pUp.x - pUp.y - pLo.x)*sW;
         float ex  = 3.5*lw;                                 // the throw, off the footprint
         float dl  = u0 - cx0;                               // > 0 left of the footprint
+        float dr  = cx0 - u0 - 2.0*pUp.y*sW;                // > 0 right of it
         float hx  = 1.0 - (kx > 0.0 ? smoothstep(0.0, ex, dl) : smoothstep(-0.5*lw, 0.5*lw, dl));
+        hx *= step(0.001, pUp.z)*(1.0 - (kx > 0.0 ? smoothstep(-0.5*lw, 0.5*lw, dr) : smoothstep(0.0, ex, dr)));
         float sD  = min(4.5*lw, ch0*0.10);                  // a few pixels deep
         float dv  = ch0 - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
         float vy  = 1.0 - smoothstep(sD - 1.5*lw, sD + 0.5*lw, dv);
@@ -45194,7 +45406,13 @@ void main(){
 #endif
 #endif
 #if MM_SH8
+#if MM_WINGS == 4
+  /* (round 61 repair 118: the passages' cases oiled red-brown woods, not a
+     grey deal -- survey 37's judge A, "milky ... about 60% grey-white") */
+  if (vShape > 7.5 && vShape < 8.5) { satK = max(uPropSat, 0.52); satM = max(uPropSatMax, 0.72); }
+#else
   if (vShape > 7.5 && vShape < 8.5) { satK = max(uPropSat, 0.40); satM = max(uPropSatMax, 0.58); }   // (round 61 repair 40: 0.30 / 0.46 -- lit, the deal came back grey)
+#endif
 #endif
   if (sat > satK) {
     float over = sat - satK;
@@ -45623,6 +45841,14 @@ void main(){
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
 #if MM_SH86
   gWgAlpha *= gBl119A;   // (repair 119: the bale's loose stalks, in a see-through carrier)
+#endif
+#if MM_SH8 && MM_WINGS == 4
+  /* (round 61 repair 118, survey 33's judge A: the passages' far cases "are
+     semi-transparent" -- and they were: the haze took up to 30% of every
+     prop's cover with it, a case's 0.45 of the haze too, so a case at the
+     far end let the boards and the panelling through. A packing case is
+     solid wood at any distance: the haze greys it, it does not thin it) */
+  if (vShape > 7.5 && vShape < 8.5) fFog = 0.0;
 #endif
   gl_FragColor = vec4(col, mask*(1.0 - fFog*0.30)*gWgAlpha);
 }`;
