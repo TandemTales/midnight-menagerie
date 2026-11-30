@@ -23232,10 +23232,16 @@ void main(){
        radii, so the dark round it stays dark. Arithmetic only.) */
     /* (round 61 repair 44 TRIED a tighter, value-weighted, capped pool here
        and it LOST 0-4 blind: "the same room a shade dimmer". Leave it bright.) */
+    /* (ROUND 61 REPAIR 133 part 0, the link: no candle stands in a kennels
+       room -- neither the wing nor either of its kinds sets candlePools, so
+       uPoolAxis.w is never 2 there and this branch is not compiled into the
+       kennel range's floor program, MM_RUGK 6) */
+#if MM_RUGK != 6
     if (uIsCeiling < 0.5 && uPoolAxis[i].w > 1.5) {
       col += alb * uPoolCol[i] * P.w * (exp(-r*r*1.7)*0.85 + exp(-r*1.9)*0.22) * (0.62 + 0.38*smear);
       continue;
     }
+#endif
     float core = exp(-r*r*2.1);
     float spill = exp(-r*1.05) * 0.42;
     /* MEASURED, AND PUT BACK. Cutting the pools off the ceiling entirely took
