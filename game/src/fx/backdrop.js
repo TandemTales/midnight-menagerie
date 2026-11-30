@@ -165,6 +165,17 @@ function footOf(region, p) {
   return null;
 }
 
+/* (round 61 repair 127b C: what a bath is by its seed -- PROP_FRAG's
+   wgBtKind, the same numbers: 2 is copper) */
+function btKind127(seed) {
+  if (seed >= 15 && seed < 16) return 3;
+  if (seed >= 16 && seed < 17) return 4;
+  if (seed >= 17 && seed < 18) return 2;
+  if (seed >= 18 && seed < 19.5) return 5;
+  const h = mmHash11(seed * 7.3 + 0.2);
+  return h < 0.36 ? 0 : (h < 0.66 ? 1 : 2);
+}
+
 /** Default room if a region does not author one. */
 export const DEFAULT_ROOM = {
   w: 24, d: 19, h: 6.6, side: 0.0, ceilPattern: 3, wallPad: 7.0,
@@ -1043,6 +1054,8 @@ function freshLightSlots(uniforms) {
   if (uniforms.uLightInt) uniforms.uLightInt.value = new Array(NLIGHT).fill(0);
   if (uniforms.uSrc98) uniforms.uSrc98.value = v4arr(2);
   if (uniforms.uSrcC98) uniforms.uSrcC98.value = colArr(2);
+  if (uniforms.uWall127) uniforms.uWall127.value = uniforms.uWall127.value.clone();
+  if (uniforms.uTub127) uniforms.uTub127.value = zeroV4(3);
   if (uniforms.uPool) uniforms.uPool.value = v4arr(MAX_POOLS);
   if (uniforms.uPoolAxis) uniforms.uPoolAxis.value = v4arr(MAX_POOLS);
   if (uniforms.uPoolCol) uniforms.uPoolCol.value = colArr(MAX_POOLS);
@@ -1204,6 +1217,8 @@ export class Backdrop {
       uSide95: { value: 0 },    // (round 61 repair 95: pal.side95, the bath hall's left floor in its warm lamps -- FLOOR_FRAG)
       uLeft111: { value: 0 },   // (round 61 repair 111: pal.left111, the steam room's near-left floor in the near tiles' lamp -- FLOOR_FRAG)
       uSrc98: { value: v4arr(2) }, uSrcC98: { value: colArr(2) },   // (round 61 repair 98: the lamps the eye can see, for the wet tiles -- syncCamera, FLOOR_FRAG)
+      uWall127: { value: new THREE.Vector4(0, 0, 0, 0) },   // (round 61 repair 127b: where the floor meets its walls, for the bath tiles' border -- _applyRoom, FLOOR_FRAG)
+      uTub127: { value: zeroV4(3) },                       // (round 61 repair 127b: the copper baths the wet tiles mirror -- syncCamera, FLOOR_FRAG)
       /* The drawn line, and how wet the floor is. uWet scales the vertical
          mirror smear a lamp leaves: it used to be uGloss*3.4 unconditionally,
          which is the loudest thing on a Foyer floor and nothing any sample
@@ -1713,6 +1728,11 @@ export class Backdrop {
     this.floor.geometry = new THREE.PlaneGeometry(groundW, spanZ);
     this.floor.position.set(0, 0, cz);
     this.floorMat.uniforms.uSpan.value.set(groundW, spanZ);
+    /* (round 61 repair 127b C: where the floor meets the side walls -- their
+       half-width at the floor's middle, and how far in they come per metre
+       back, as the room's splay turns them -- and the end wall's floor-local
+       y: the bath tiles lay their border along them. FLOOR_FRAG.) */
+    this.floorMat.uniforms.uWall127.value.set(room.w / 2, Math.tan(room.side ?? 0), spanZ / 2, 0);
 
     this.ceiling.visible = !open;
     if (!open) {
@@ -2774,6 +2794,11 @@ export class Backdrop {
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,
     this._statues88 = placed.filter((p) => p.shape === 31 && !p.hang);              //  and the statues they may stand by)
+    /* (round 61 repair 127b C: the Bathhouse's COPPER baths on their feet --
+       shape 32 under seed 20, of the copper kind as PROP_FRAG's wgBtKind
+       deals it -- for the wet tiles to mirror, syncCamera) */
+    this._tubs127 = pal.regionKey === 'bathhouse'
+      ? placed.filter((p) => p.shape === 32 && !p.hang && p.seed <= 20 && btKind127(p.seed) === 2) : [];
     this._castRegion = pal.regionKey;   // (round 44 graft: the churchyard's moon throw, _castShadows)
     const off = this._propOffset.array, sc = this._propScale.array,
       sh = this._propShape.array, sd = this._propSeed.array, tn = this._propTone.array;
@@ -4395,6 +4420,26 @@ export class Backdrop {
         c98.value[n98++].setRGB(c.r * k, c.g * k, c.b * k);
       }
       for (; n98 < 2; n98++) { s98.value[n98].set(1, 0, 1, 1); c98.value[n98].setRGB(0, 0, 0); }
+    }
+    /* (round 61 repair 127b C: the three nearest copper baths ahead of the
+       eye, within ten metres, for the wet tiles' mirror -- x, z, half the
+       length of the bath's body, the unit its drawing is in; none, a zero
+       half-length) */
+    const t127 = this.floorMat.uniforms.uTub127;
+    if (t127) {
+      const k127 = [];
+      for (const p of (this._tubs127 || [])) {
+        const dx = p.x - pos.x, dz = p.z - pos.z;
+        if (dx * dx + dz * dz > 100) continue;
+        if (quat && dx * _fwd.x + dz * _fwd.z <= 0.5) continue;
+        k127.push([dx * dx + dz * dz, p]);
+      }
+      k127.sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i < 3; i++) {
+        const p = k127[i] && k127[i][1];
+        if (p) t127.value[i].set(p.x, p.z, 0.40 * p.w, 0.50 * p.w);   // (PROP_FRAG draws a bath in half-widths: its body 0.79 of one, its rim at 0.76 of one up)
+        else t127.value[i].set(0, 0, 0, 0);
+      }
     }
     this.ceilMat.uniforms.uCamera.value.copy(pos);
     this.propMat.uniforms.uCamera.value.copy(pos);
