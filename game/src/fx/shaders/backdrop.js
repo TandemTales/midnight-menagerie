@@ -45776,6 +45776,14 @@ void main(){
 #if MM_SH86
   gWgAlpha *= gBl119A;   // (repair 119: the bale's loose stalks, in a see-through carrier)
 #endif
+#if MM_SH8 && MM_WINGS == 4
+  /* (round 61 repair 118, survey 33's judge A: the passages' far cases "are
+     semi-transparent" -- and they were: the haze took up to 30% of every
+     prop's cover with it, a case's 0.45 of the haze too, so a case at the
+     far end let the boards and the panelling through. A packing case is
+     solid wood at any distance: the haze greys it, it does not thin it) */
+  if (vShape > 7.5 && vShape < 8.5) fFog = 0.0;
+#endif
   gl_FragColor = vec4(col, mask*(1.0 - fFog*0.30)*gWgAlpha);
 }`;
 
