@@ -17090,18 +17090,6 @@ float winLit(vec3 P){
 }
 #endif
 
-#if MM_FLAGK == 1
-/* (round 61 repair 134 B: the Kitchens' braided rag rug -- its rounded
-   oblong as a signed distance in metres, the corners 0.40 m round, and the
-   faded rags it is braided from: madder, oatmeal, ochre, a brown, a rose, a
-   khaki) */
-float r134Rug(vec2 p, vec2 c){ vec2 q = abs(p) - c; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.40; }
-vec3 r134Rag(float h){
-  return h < 0.17 ? vec3(0.50, 0.19, 0.14) : (h < 0.34 ? vec3(0.62, 0.53, 0.40) : (h < 0.50 ? vec3(0.60, 0.42, 0.18)
-       : (h < 0.66 ? vec3(0.36, 0.21, 0.13) : (h < 0.83 ? vec3(0.58, 0.33, 0.28) : vec3(0.44, 0.38, 0.22)))));
-}
-#endif
-
 #if MM_RUGK == 9
 #define R9UP -1.0   /* (round 44 graft: the rug's +y runs TOWARD the player -- measured: at +1 the near run stood on its head) */
 /* (round 44: the nursery rug's drawing helpers -- the prop program's own,
@@ -21633,124 +21621,6 @@ void main(){
     vec2 rpx = vec2(length(vec2(dFdx(rp.x), dFdy(rp.x))), length(vec2(dFdx(rp.y), dFdy(rp.y))));
 #endif
     rpx = max(rpx, vec2(1e-4));
-#if MM_FLAGK == 1
-    /* ROUND 61 REPAIR 134 B (survey 37, judge B on the kitchen's weakest
-       region: "a flat red rectangle with one diamond decal ... the rug has
-       a hard edge and no thickness"). A kitchen lays a BRAIDED RAG RUG
-       before its range, not a Turkey carpet: an oblong with rounded corners
-       coiled round and round from a straight start (its coils the offsets of
-       its outline, r134Rug), each coil a three-strand braid of old rags --
-       the strands crossing in chevrons, each strand lit on its crown where it
-       rides over the next and dark where it tucks under, the braid round
-       across its width -- and a dark gap of lacing between one coil and the
-       next. In runs of two or three coils the rags change: faded madder,
-       oatmeal, ochre, a brown, a rose, a khaki, all inside the room's warm
-       range; the outer coil a darker binding. It is two centimetres thick:
-       its top seen from the eye lies a little further off than its foot, so
-       its near edge shows its shaded side under a lit lip. Its far-left
-       corner is folded back over it, showing the coarser, greyer underside
-       with the lacing stitches across the coils, the fold a lit roll; and a
-       few frayed rag ends stick out of its edge. Every line over its own
-       pixel along its own normal. The Kitchens' floor program only. */
-    vec3 ivory = vec3(0.76, 0.70, 0.56);
-    float frg = 0.0;
-    vec2 ext = max(uRug.zw, vec2(0.6));
-    vec2 cR = ext - 0.40;
-    const float BW = 0.075, SP = 0.048;
-    /* the foot, the top (lifted 2 cm, so seen further off), the fold */
-    vec2 rt = rp - (vWorld.xz - uCamera.xz)*(0.020/max(uCamera.y, 0.5));
-    float dF = r134Rug(rp, cR), dT = r134Rug(rt, cR);
-    vec2 qF = abs(rp) - cR;
-    vec2 nF = (qF.x > 0.0 && qF.y > 0.0) ? normalize(qF) : (qF.x > qF.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
-    float pxF = max(length(nF*rpx), 1e-4);
-    float cFoot = clamp(0.5 - dF/pxF, 0.0, 1.0);
-    float cTop = clamp(0.5 - dT/pxF, 0.0, 1.0);
-    vec2 dg = vec2(0.7071);
-    float fd = dot(rt + ext, dg) - 0.68;            // < 0 the corner lifted off the floor
-    float fdPx = max(length(dg*rpx), 1e-4);
-    float away = clamp(0.5 - fd/fdPx, 0.0, 1.0);
-    vec2 rm = rt - 2.0*max(fd, 0.0)*dg;             // the point of the flap lying here
-    float dM = r134Rug(rm, cR);
-    float flap = clamp(0.5 + fd/fdPx, 0.0, 1.0)*clamp(0.5 - dM/pxF, 0.0, 1.0);
-    float under = step(0.5, flap);
-    /* the braid, at the point of the top or the flap seen here */
-    vec2 bp = mix(rt, rm, under);
-    vec2 qb = abs(bp) - cR;
-    float corn = step(0.0, min(qb.x, qb.y));
-    float eM = -r134Rug(bp, cR);
-    vec2 nb = corn > 0.5 ? normalize(qb) : (qb.x > qb.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
-    float erPx = max(length(nb*rpx), 1e-4);
-    float esPx = max(length(vec2(-nb.y, nb.x)*rpx), 1e-4);
-    float rr = max(0.40 - eM, 0.0);
-    float along = corn > 0.5 ? cR.x + (1.5708 - atan(qb.y, qb.x))*rr
-                : (qb.x > qb.y ? cR.x + 1.5708*rr + cR.y - abs(bp.y) : abs(bp.x));
-    float bi = floor(eM/BW), bf = fract(eM/BW);
-    float tt = bf - 0.5;
-    float sideB = step(0.0, tt);
-    float dir = mod(bi, 2.0) < 0.5 ? 1.0 : -1.0;
-    float u = along/SP + dir*abs(tt)*1.7 + 0.5*sideB + bi*0.37;
-    float fu = fract(u);
-    float sid = mod(floor(u)*2.0 + sideB, 3.0);
-    float ri = floor(bi*0.42 + 0.3);
-    float hb = mmHash11(ri*3.71 + 2.0);
-    vec3 cA = r134Rag(hb), cB = r134Rag(fract(hb*7.31 + 0.2)), cC = r134Rag(fract(hb*3.17 + 0.55));
-    cC = mix(cC, cA, step(0.5, fract(hb*11.3)));
-    float bind = step(bi, 0.5);
-    cA = mix(cA, vec3(0.30, 0.16, 0.10), bind); cB = mix(cB, vec3(0.36, 0.20, 0.12), bind); cC = mix(cC, vec3(0.30, 0.16, 0.10), bind);
-    vec3 sc = sid < 0.5 ? cA : (sid < 1.5 ? cB : cC);
-    float chR = smoothstep(2.0, 4.0, SP/esPx);       // the strands resolvable along the coil
-    float coR = smoothstep(1.6, 3.2, BW/erPx);       // the coils resolvable across it
-    float crown = sin(3.14159*fu);
-    float roll = sqrt(clamp(1.0 - 4.0*tt*tt, 0.0, 1.0));
-    float gap = 1.0 - smoothstep(0.0, max(erPx/BW*1.3, 0.07), min(bf, 1.0 - bf));
-    /* (where a strand is under three pixels long the coil still changes
-       rag along its length, a run of each strand's colour in turn) */
-    float sid2 = mod(floor(u/2.5)*2.0 + sideB, 3.0);
-    vec3 sc2 = sid2 < 0.5 ? cA : (sid2 < 1.5 ? cB : cC);
-    vec3 rag = mix(mix((cA + cB + cC)/3.0, sc2, 0.65*smoothstep(1.5, 3.0, 2.5*SP/esPx)), sc, chR);
-    rag *= mix(0.80, mix(0.80, (0.46 + 0.54*crown)*(0.60 + 0.40*roll), chR), coR);
-    rag += sc*0.30*pow(crown*roll, 6.0)*chR*coR;     // the crown of each strand lit
-    rag *= 1.0 - 0.62*gap*coR;                       // the lacing gap between coils, dark
-    /* the underside: coarser, greyer, the braid flatter, the lacing stitched
-       across each gap in a pale thread */
-    float stc = (1.0 - smoothstep(0.0, max(esPx/0.028*1.2, 0.10), abs(fract(along/0.028 + bi*0.5) - 0.5)*2.0 - 0.25))
-              * (1.0 - smoothstep(0.0, max(erPx/BW*1.5, 0.12), min(bf, 1.0 - bf) - 0.10))*coR*chR;
-    vec3 rUn = mix(rag, vec3(mmLum(rag))*vec3(1.06, 0.98, 0.86), 0.62)*1.05;
-    rUn = mix(rUn, vec3(0.70, 0.64, 0.50), stc*0.85);
-    rag = mix(rag, rUn, under);
-    /* the fold a lit roll; the flap's own edge a pen line */
-    float crease = (1.0 - smoothstep(0.8, 2.2, fd/fdPx))*under;
-    rag = mix(rag, rag*1.55 + vec3(0.04, 0.03, 0.02), crease);
-    rag *= 1.0 - 0.55*(1.0 - smoothstep(0.4, 1.4, abs(dM)/pxF))*under;
-    /* the near edge: the top's outer coil lit along its lip, the side under
-       it in shade */
-    vec2 toC = normalize(uCamera.xz - vWorld.xz);
-    float facing = clamp(dot(nF*sign(rp), toC)*2.0, 0.0, 1.0);
-    float lip = (1.0 - smoothstep(0.6, 2.0, -dT/pxF))*facing*(1.0 - under);
-    rag *= 1.0 + 0.45*lip;
-    vec3 sideC = (cA + cB)*0.5*0.42*(0.80 + 0.20*crown);
-    float sideV = cFoot*(1.0 - cTop)*(1.0 - away)*(1.0 - flap);
-    /* a few frayed rag ends out of the edge, at the floor */
-    float fq = floor(along*3.3);
-    float hq = mmHash21(vec2(fq, step(0.0, rp.x)*2.0 + step(0.0, rp.y)) + 9.1);
-    float fray = 0.0;
-    if (hq > 0.64 && dF > 0.0 && dF < 0.09 && away < 0.5) {
-      for (int k = 0; k < 4; k++) {
-        float hk = fract(hq*(17.0 + float(k)*5.3));
-        float ok = (fq + 0.35 + 0.30*fract(hq*7.7))/3.3 + (float(k) - 1.5)*0.011;
-        float ds = (abs(along) - ok - dF*(float(k) - 1.5)*0.45)/esPx;
-        float L = 0.030 + 0.050*hk;
-        fray = max(fray, (1.0 - smoothstep(-0.5, 0.5, abs(ds) - 0.55))*(1.0 - smoothstep(L - pxF, L + pxF, dF)));
-      }
-    }
-    vec3 fC = r134Rag(fract(hq*5.9))*(0.75 + 0.35*smoothstep(0.0, 0.05, dF));
-    rugCov = max(max(cTop*(1.0 - away), flap), max(sideV, fray*0.90));
-    vec3 rugCol = mix(rag, sideC, sideV*(1.0 - flap));
-    rugCol = mix(rugCol, fC, fray*(1.0 - cFoot));
-    rugCol *= 1.20;
-    float eIn = -dF;
-    float ePx = pxF;
-#else
     vec2 ed = uRug.zw - abs(rp);
     rugCov = clamp(ed.x/rpx.x + 0.5, 0.0, 1.0) * clamp(ed.y/rpx.y + 0.5, 0.0, 1.0);
     float eIn = min(ed.x, ed.y);
@@ -21813,7 +21683,6 @@ void main(){
     float frg = (1.0 - smoothstep(0.0, 0.10, -ed.y)) * step(ed.y, 0.0)
               * clamp(ed.x/rpx.x + 0.5, 0.0, 1.0)
               * (0.45 + 0.55*step(0.5, fract(rp.x*22.0)));
-#endif
 #ifdef MM_RUGO
 #if MM_RUGO == 1
     {
