@@ -17308,7 +17308,7 @@ void main(){
   float r119Lf = 0.0, r119Sh = 1.0, r119Vn = 0.0;   // (round 61 repair 119d B: the patch's leaf, its light and shade, its pale veins)
   float r119Dr = 0.0, r119Cu = 0.0;   // (round 61 repair 119f B: a dried leaf; a curled lobe's underside)
 #endif
-#if MM_FLOORX >= 1
+#if MM_FLOORX >= 1 && !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127b part 0, the link: the bath programs draw pattern 1 only) */
   /* (round 22: 13, the maze's lawn, and 14, the pumpkin patch, are the
      turf's own branch -- see there) */
   if ((uPattern > 9.5 && uPattern < 11.5) || (uPattern > 12.5 && uPattern < 14.5)) {
@@ -18718,6 +18718,10 @@ void main(){
     }
   } else
 #endif
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 -- MM_PAT is compiled from it -- so of the pattern chain it runs the checker's branch alone) */
+  {
+#else
   if (uPattern < 0.5) {                      // 0 planks
     /* ROUND 16 ITEM 3, judge 1 on the parlor: the floorboards "do not shorten
        with distance -- a single repeated width all the way to the back wall,
@@ -18845,6 +18849,7 @@ void main(){
     }
 #endif
   } else if (uPattern < 1.5) {               // 1 checker tile
+#endif
 #if MM_PAT == 1 && MM_R25W == 0
     /* (round 61 repair 127: the bath hall's tiles are laid, valued and
        jointed in their own block below -- here only the checker's mean, so
@@ -18874,6 +18879,9 @@ void main(){
       pat = r25Chk*0.62 - (1.0 - smoothstep(0.008, max(0.026, jw), min(gx, gy)))*0.30;
     }
 #endif
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  }
+#else
   } else if (uPattern < 2.5) {               // 2 irregular flagstone
     /* Flags at 0.95 x 0.70 m, not 1.45 x 1.00: at the camera's distance the
        old cell was 185 px across and read as a slab, where selectKid's flags
@@ -20054,6 +20062,7 @@ void main(){
     }
 #endif
   }
+#endif
 
   /* ---- A PENDANT HANGS FROM A CEILING ROSE ---------------------------------
      ROUND 15, FIX 3 ("carry the wall treatment up into the ceiling zone so the
@@ -20074,6 +20083,7 @@ void main(){
      _vary(), for nothing but the arithmetic. No atan: a run of acanthus rays
      costs five inverse tangents a pixel and reads as nothing at the 30 px a
      rose occupies, where the concentric mouldings read as all of it. */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
   if (uIsCeiling > 0.5 && uPattern > 2.5 && uPattern < 8.5) {
     float rose = 0.0;
     float aaR = max(max(mpp.x, mpp.y)*1.2, 0.020);
@@ -20088,6 +20098,7 @@ void main(){
     }
     pat += clamp(rose, -0.4, 1.3) * 0.55;
   }
+#endif
 
   /* ---- A HALL RUNNER -------------------------------------------------------
      ROUND 10 FIX 6, first half, and both judges: "the lower 40% of the frame is
@@ -22747,6 +22758,7 @@ void main(){
      bright patch lands round each pendant and the bays between them go dark.
      That is what gives the plaster its roses, its ribs and its coffers
      something to be seen by, and it is the room's own lamps doing it. */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5) {
     float plasterC = step(2.5, uPattern)*step(uPattern, 4.5)
                    + step(6.5, uPattern)*step(uPattern, 7.5)
@@ -22783,6 +22795,7 @@ void main(){
     }
 #endif
   }
+#endif
 
   /* ---- THE WINDOW IN THE WATER (round 14) ---------------------------------
      What says water at night is the room lying IN it. A dark basin under a
@@ -23133,6 +23146,7 @@ void main(){
      the passage's lanterns and candles reach of it, laid after the fall
      toward the eye so the members overhead keep their edge; in the oak's
      colour, the edges the candle's.) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5) {
     float reach = 0.0;
     for (int i = 0; i < 5; i++){
@@ -23152,6 +23166,7 @@ void main(){
     col = mix(col, vec3(mmLum(col))*vec3(2.00, 0.80, 0.45), 0.60);
   }
 #endif
+#endif
 #if MM_PAT == 6 || MM_PAT == 8
   /* (round 61 repair 68, survey 24: the kennels' ceiling the darkest top of
      the house with the lampworks'. Its beams and joists were drawn and fell
@@ -23161,6 +23176,7 @@ void main(){
      the soffits a stop over the boards, the boards the timber's own dark.
      Only where the room asks for it (uCeilLit): the Kitchens' ceiling, on
      the same program, is as it was.) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5 && uCeilLit > 0.001) {
     float reach = 0.0;
     for (int i = 0; i < 5; i++){
@@ -23176,6 +23192,7 @@ void main(){
             + oak68*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
 #endif
+#endif
 #if MM_PAT == 15
   /* (round 61 repair 73, survey 24: the attic's roof, its near slopes the
      darkest corners of its frame. As the kennels' (repair 68): what the
@@ -23183,6 +23200,7 @@ void main(){
      purlins' and the rafters' arrises in the lanterns' amber, the timber a
      stop over the boarding, the boarding its own dark pine. Laid after the
      fall toward the eye; never on the skylight's glass.) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5) {
     /* (repair 75, survey 26: "a brighter orange light band crosses the
        boards diagonally (a band laid across the form)". The pool now
@@ -23212,12 +23230,14 @@ void main(){
             + pine73*(p68.y*0.050*reachT + p68.z*0.012*reachB)) * nearK * uGain * 3.4 * (1.0 - glazed);
   }
 #endif
+#endif
 #if MM_PAT == 5
   /* (round 61 repair 70, survey 24: the bath hall's roof. As the kennels'
      (repair 68): what the gas brackets and the lamps of the hall reach of its
      iron -- the girders' lower flanges and the glazing bars' edges in the
      gaslight's amber, the girders' iron a stop over the glass, the glass the
      night's own blue-black. Laid after the fall toward the eye.) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5) {
     float reach = 0.0;
     for (int i = 0; i < 5; i++){
@@ -23233,6 +23253,7 @@ void main(){
     col += vec3(0.010, 0.022, 0.045)*p68.z*nearK*uGain;
   }
 #endif
+#endif
 #if MM_PAT == 3
   /* (round 61 repair 69, survey 24: the dormitory's and the nursery's
      ceilings among the darkest tops of the house. Their coffers were drawn
@@ -23242,6 +23263,7 @@ void main(){
      the coffers its own distemper, dark. Only where the room asks for it
      (uCeilLit): the Foyer's, the Study's and the Bathhouse's are as they
      were.) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   if (uIsCeiling > 0.5 && uCeilLit > 0.001) {
     float reach = 0.0;
     for (int i = 0; i < 5; i++){
@@ -23255,6 +23277,7 @@ void main(){
     col += (vec3(1.00, 0.60, 0.30)*p68.x*0.100
             + pl69*(p68.y*0.170 + p68.z*0.040)) * reach * nearK * uGain * 3.4 * uCeilLit;
   }
+#endif
 #endif
   /* THE NIGHT IS ON THE OTHER SIDE OF IT. Glass is not a surface: the panes
      take the sky's own cold and the bars take the room's. Without this the
