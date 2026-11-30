@@ -23998,8 +23998,9 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   vec3 pc = (pe < 0.55 ? vec3(0.58, 0.49, 0.33) : (pe < 0.80 && !redBook ? vec3(0.56, 0.24, 0.16) : vec3(0.60, 0.44, 0.18)))*(1.0 - 0.45*ln);
 #if MM_WINGS == 4
   /* (repair 118: each book's leaves their own age -- a new white book and a
-     foxed brown one are not one cream; never paler than the palest was) */
-  pc *= 0.76 + 0.24*fract(tw*61.0);
+     foxed brown one are not one cream; about the cream they were, a tenth
+     either way, so the piles as a whole are no darker) */
+  pc *= 0.88 + 0.24*fract(tw*61.0);
   /* (round 61 repair 65, repair 64's judges: the piles "clean but read as
      models". The page block's upper edge takes the light over the pile -- a
      pale band, its leaves ruled through it -- under one dark line where the
