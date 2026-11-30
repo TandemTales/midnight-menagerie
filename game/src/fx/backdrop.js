@@ -931,7 +931,7 @@ export const ROOM_VARIANTS = [
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 3, MM_SHM0: 32832, MM_SHM1: 939524096, MM_SHM2: 0, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['crypt'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 1, MM_WINGS: 4, MM_SHM0: 79691856, MM_SHM1: 0, MM_SHM2: 508, MM_PEN: 0, MM_T66: 1, MM_SEEDS: 0 }, wings: ['foyer'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 5, MM_SHM0: 8388608, MM_SHM1: 0, MM_SHM2: 11776, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['graveyard'] },
-  { mat: 'prop', defines: { MM_STONES: 1, MM_BUST: 0, MM_WINGS: 6, MM_SHM0: 41943104, MM_SHM1: 0, MM_SHM2: 1294336, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['greenhouse'] },
+  { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 6, MM_SHM0: 8388672, MM_SHM1: 0, MM_SHM2: 1294336, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['greenhouse'] },
   { mat: 'prop', defines: { MM_STONES: 1, MM_BUST: 0, MM_WINGS: 6, MM_SHM0: 41943104, MM_SHM1: 0, MM_SHM2: 17940480, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['greenhouse'] },
   { mat: 'prop', defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 1, MM_SHM0: 12583025, MM_SHM1: 2, MM_SHM2: 44040192, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 }, wings: ['heart'] },
   { mat: 'prop', defines: { MM_STONES: 1, MM_BUST: 0, MM_WINGS: 1, MM_SHM0: 310378496, MM_SHM1: 3, MM_SHM2: 10485760, MM_PEN: 1, MM_T66: 0, MM_SEEDS: 0 }, wings: ['hedge'] },
@@ -3860,6 +3860,13 @@ export class Backdrop {
        program does not carry it: 1.8 s of that program's 12 s link. A room
        that did set both down would bring the staging in itself, below.) */
     if (wing === 'greenhouse' && placed.some((p) => Math.round(p.shape) === 84)) shapes.delete(77);
+    /* (round 61 repair 136, the link budget: and the rooms that set no
+       potting bench down -- the wing's first program -- set no fountain
+       down either: the conservatory's 25 stands only in its gallery view,
+       which sets the bench. So that program does not carry the fountain, nor
+       the carved stone it is drawn in (MM_STONES); a room that did set one
+       down would bring it in itself, below.) */
+    if (wing === 'greenhouse' && !placed.some((p) => Math.round(p.shape) === 84)) shapes.delete(25);
     for (const p of placed) shapes.add(p.shape);
     let stones = 0, bust = 0, wings = 0, w25 = 0;
     for (const s of shapes) {
