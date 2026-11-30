@@ -23953,17 +23953,37 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float at = abs(t)/sw;
   float style = fract(tw*13.0);
   float tooled = step(0.62, style), labOn = step(0.28, style);
+#if MM_WINGS == 4
+  /* (round 61 repair 118, survey 34's two weakest-judges and survey 37's:
+     the piles "repeat one label rectangle", "pale stamped spines that
+     repeat" -- every label the same box at the middle of its spine, its
+     rules and its lettering with it. Each book its own: the label set along
+     the spine where its binder put it, as long and as deep as its own, the
+     gilt rules framing it and the title lettered in it there) */
+  float lc  = (fract(tw*23.0) - 0.5)*0.60*sw*labOn;          // the label's centre along the spine
+  float lhw = (0.15 + 0.15*fract(tw*41.0))*sw;              // its half-length
+  float tL  = t - lc;
+  float e = at > 0.61 ? (at - 0.80)*sw*sign(t) : (abs(tL) - mix(2.0*sw, lhw + 0.12*sw, labOn))*sign(tL);
+  float wdE = mix(0.30*sw, 0.75*lhw, labOn);                 // the title's half-length, inside its label
+#else
+  float tL  = t;
+  float wdE = mix(0.30, 0.20, labOn)*sw;
   float e = (at - (at > 0.61 ? 0.80 : mix(2.0, 0.42, labOn)))*sw*sign(t);
+#endif
   vec3 sc = lea*(0.70 + 0.46*smoothstep(-hh, hh*0.7, b.y));
   sc *= 1.0 + 0.40*mmInkP(b.y - 0.52*hh, px, 0.6);
   sc = mix(sc, mix(lea*1.60, gilt, max(tooled, 1.0 - labOn)), wfIn(abs(e) - 0.0032*S, px));
+#if MM_WINGS == 4
+  float lab = mmBox(vec2(tL, b.y), vec2(lhw, (0.44 + 0.26*fract(tw*53.0))*hh), 0.001);
+#else
   float lab = mmBox(vec2(t, b.y), vec2(0.27*sw, 0.62*hh), 0.001);
+#endif
   bool redBook = lea.r > 0.30 && lea.g < 0.20;
   vec3 labC = fract(tw*17.0) > 0.55 ? vec3(0.10, 0.07, 0.05) : (redBook ? vec3(0.07, 0.15, 0.10) : vec3(0.47, 0.09, 0.07));
   sc = mix(sc, labC*(0.75 + 0.45*smoothstep(-hh, hh, b.y)), wfIn(lab, px)*labOn);
   /* the lettering: a line of it, two on a thick book */
   float ly = mix(b.y, abs(b.y) - 0.26*hh, step(0.027*S, hh));
-  float word = step(fract(t/(0.017*S) + tw*5.0 + 0.4*step(0.0, b.y)), 0.62)*step(abs(t), mix(0.30, 0.20, labOn)*sw);
+  float word = step(fract(tL/(0.017*S) + tw*5.0 + 0.4*step(0.0, b.y)), 0.62)*step(abs(tL), wdE);
   sc = mix(sc, gilt, max(mmInkP(lab, px, 0.8)*0.85*labOn, mmInkP(ly, px, 0.45)*word));
   sc = mix(sc, gilt, wfIn(abs((at - 0.61)*sw) + abs(b.y) - min(0.0075*S, 0.55*hh), px)*tooled);
   float sInk = mmInkP(e*kq + 0.0055*S, px, 0.7)*0.60;
@@ -23977,6 +23997,9 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float pe = fract(tw*29.0);
   vec3 pc = (pe < 0.55 ? vec3(0.58, 0.49, 0.33) : (pe < 0.80 && !redBook ? vec3(0.56, 0.24, 0.16) : vec3(0.60, 0.44, 0.18)))*(1.0 - 0.45*ln);
 #if MM_WINGS == 4
+  /* (repair 118: each book's leaves their own age -- a new white book and a
+     foxed brown one are not one cream; never paler than the palest was) */
+  pc *= 0.76 + 0.24*fract(tw*61.0);
   /* (round 61 repair 65, repair 64's judges: the piles "clean but read as
      models". The page block's upper edge takes the light over the pile -- a
      pale band, its leaves ruled through it -- under one dark line where the
@@ -24003,8 +24026,13 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   {
     float kS  = kq >= 0.0 ? 1.0 : -1.0;
     float bnd = 0.0, bndL = 0.0, bndD = 0.0;
+    /* (repair 118: and its raised bands its own -- none on a cloth book,
+       the pair at the ends, or a pair set in toward the middle, each where
+       its binder put it, clear of the label) */
+    float bdK = fract(tw*37.0);
+    float bdX = mix(0.80, 0.50 + 0.10*fract(tw*71.0), step(0.62, bdK))*sw;
     for (int j = 0; j < 2; j++){
-      float xb = (j == 0 ? -1.0 : 1.0)*0.80*sw;   // the outer pair of bands
+      float xb = (j == 0 ? -1.0 : 1.0)*bdX + 3.0*step(bdK, 0.22)*sw;   // (none: set off the book)
       float dx = t - xb;
       float w  = max(1.0*px, 0.004*S);
       bnd  = max(bnd,  1.0 - smoothstep(w - 0.5*px, w + 0.5*px, abs(dx)));
@@ -24744,12 +24772,22 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   float opx = px/OS;
   vec2 ofl = vec2(oq.x, oq.y/0.55 - 0.150);
   vec2 bk = vec2(ofl.x*0.976 + ofl.y*0.218, ofl.y*0.976 - ofl.x*0.218);
+  /* (round 61 repair 118, survey 34's judge B: "the open books are flat
+     cards". A book lying open does not lie flat: each page rises from the
+     gutter in a curve and falls to the fore-edge, the spread a shallow M
+     with the gutter its dip, and under each page's near edge the block of
+     leaves shows, lit toward the stub. The leaves lifted by their curve,
+     on the lens's up; the block between them and the boards) */
+  float lft = 0.015*sin(clamp(abs(bk.x)/0.140, 0.0, 1.0)*3.1416)*(1.0 - 0.35*clamp(abs(bk.x)/0.140, 0.0, 1.0));
+  vec2 oflL = vec2(oq.x, (oq.y - lft)/0.55 - 0.150);
+  vec2 bkL = vec2(oflL.x*0.976 + oflL.y*0.218, oflL.y*0.976 - oflL.x*0.218);
+  float oPageL = mmBox(bkL, vec2(0.140, 0.094), 0.003)*0.55;
   float oCover = mmBox(bk, vec2(0.150, 0.105), 0.006)*0.55;
   vec2 ofl2 = vec2(oq.x, (oq.y + 0.014)/0.55 - 0.150);
   float oEdge = mmBox(vec2(ofl2.x*0.976 + ofl2.y*0.218, ofl2.y*0.976 - ofl2.x*0.218), vec2(0.150, 0.105), 0.006)*0.55;
   float open = min(oCover, oEdge);
   float oPage = mmBox(bk, vec2(0.140, 0.094), 0.003)*0.55;
-  d = min(d, open*OS);
+  d = min(d, min(open, oPageL)*OS);
   if (paint) {
     float ok = mmHash11(seed*4.7 + 1.9);
     vec3 cloth = (ok < 0.34 ? vec3(0.46, 0.11, 0.08) : (ok < 0.67 ? vec3(0.12, 0.28, 0.17) : vec3(0.15, 0.18, 0.36)));
@@ -24759,6 +24797,10 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     wfLay(col, ink, oEdge, cloth*0.62, opx, 0.9);
     wfLay(col, ink, oBlock, vec3(0.70, 0.64, 0.50)*(0.78 + 0.22*sin(oq.y*1400.0)), opx, 0.5);
     wfLay(col, ink, oCover, cloth*(0.95 + 0.25*kq*sx), opx, 0.9);
+    /* (repair 118: the block of leaves under the lifted pages, its edge
+       lit toward the stub on the pile, ruled by its leaves) */
+    wfLay(col, ink, min(oPage, oBlock), vec3(0.70, 0.62, 0.46)*(0.70 + 0.30*sin(oq.y*1400.0))*(1.0 + 0.18*kq*sx), opx, 0.5);
+    bk = bkL;
     float crest = sin(clamp(au/0.140, 0.0, 1.0)*3.1416);
     vec3 pgc = vec3(0.90, 0.84, 0.68)*(0.66 + 0.40*crest)*(1.0 - 0.30*smoothstep(0.020, 0.0, au))*(1.0 + 0.10*kq*sx);
     float plate = mmBox(bk - vec2(-0.078, 0.040), vec2(0.036, 0.030), 0.002)*0.55;
@@ -24768,15 +24810,15 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     float txt = (1.0 - smoothstep(0.10, 0.30, abs(fract(bk.y/0.030) - 0.5)))
               * step(0.022, au)*step(au, rowE)*step(abs(bk.y), 0.080)*step(0.004, plate);
     pgc = mix(pgc, pgc*0.42, txt*0.75*mmLod(0.0165, opx));
-    wfLay(col, ink, oPage, pgc, opx, 0.55);
-    ink = max(ink, mmInkP(plate, opx, 1.0)*wfIn(oPage, opx)*0.6);
-    ink = max(ink, mmInkP(au - 0.0015, opx, 0.8)*wfIn(oPage, opx)*0.75);
+    wfLay(col, ink, oPageL, pgc, opx, 0.55);
+    ink = max(ink, mmInkP(plate, opx, 1.0)*wfIn(oPageL, opx)*0.6);
+    ink = max(ink, mmInkP(au - 0.0015, opx, 0.8)*wfIn(oPageL, opx)*0.75);
   }
   /* (round 61 repair 37: each book is found here and PAINTED ONCE below, by
      wfBookFace -- its spine or its fore-edge, where every one was a slab of
      its cloth. The one the pixel is in is the nearest; the book above lays
      a dark line of shadow on the one it rests on.) */
-  float bSel = 1e3, fiSel = 0.0, shd = 0.0, topX = -0.37;
+  float bSel = 1e3, fiSel = 0.0, shd = 0.0, topX = -0.37, selA = 0.0;
   vec4 sel = vec4(0.0, 0.0, 0.1, 0.03);
   for (int pile = 0; pile < 2; pile++){
     float x0 = pile == 0 ? -0.37 : 0.13;
@@ -24789,10 +24831,15 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
       float hw = 0.15 + 0.06*mmHash11(fi*5.7 + seed) - 0.010*float(i);
       float ox = x0 + 0.05*(mmHash11(fi*7.3 + seed) - 0.5) + 0.012*float(i)*(pile == 0 ? 1.0 : -1.0);
       vec2 c = vec2(ox, y + th*0.5);
-      float b = mmBox(q - c, vec2(hw, th*0.5), 0.006);
+      /* (round 61 repair 118: each book set down a little askew on the one
+         under it, a degree or two either way -- "stacked a little askew") */
+      float ag = 0.120*(fract(hw*91.7 + ox*53.3) - 0.5);
+      vec2 rq = q - c;
+      rq = vec2(rq.x + ag*rq.y, rq.y - ag*rq.x);
+      float b = mmBox(rq, vec2(hw, th*0.5), 0.006);
       d = min(d, b);
       if (i > 0) shd = max(shd, step(abs(q.x - ox), hw + 0.004)*step(q.y, y)*smoothstep(0.013, 0.0, y - q.y));
-      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); }
+      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); selA = ag; }
       if (pile == 0) topX = ox;
       y += th;
     }
@@ -24822,8 +24869,14 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   {
     float k = mmHash11(fiSel*9.1 + seed);
     vec3 lea = k < 0.25 ? vec3(0.42, 0.12, 0.08) : (k < 0.50 ? vec3(0.13, 0.25, 0.16) : (k < 0.75 ? vec3(0.15, 0.17, 0.30) : vec3(0.44, 0.29, 0.14)));
+    /* (repair 118: and three cloths more -- a brown calf, an oxblood and a
+       plum -- each book's own depth of colour, not four dyes repeated) */
+    float k2 = fract(k*7.31);
+    lea = k2 < 0.18 ? vec3(0.34, 0.17, 0.07) : (k2 < 0.32 ? vec3(0.40, 0.09, 0.11) : (k2 < 0.42 ? vec3(0.22, 0.10, 0.18) : lea));
+    lea *= 0.86 + 0.28*fract(k*13.7);
     vec3 bc = vec3(0.0); float bink = 0.0;
-    wfBookFace(q - sel.xy, sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
+    vec2 rs = q - sel.xy;
+    wfBookFace(vec2(rs.x + selA*rs.y, rs.y - selA*rs.x), sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
     wfLay(col, ink, bSel, bc*(1.0 - 0.55*shd), px, 0.95);
     ink = max(ink, bink*wfIn(bSel, px));
   }
