@@ -17244,10 +17244,13 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
      3 the dormitory's: a worn, homely kilim, faded -- rose bands with one
        stepped diamond and three small ones in turn, striped bands between,
        a narrow indigo border with its running teeth.
-   Every motif edge is covered over its own pixel along its own normal (the
-   floor's Jacobian, taken in uniform flow, gRnJx and gRnJy); where a repeat
-   is under a few pixels it is its own mean, never a moire. Arithmetic only:
-   no noise tap. */
+   And on all three it is WOVEN, not printed: rows of knots lit on their
+   crowns toward the key (rnPile), every motif edge covered over its own pixel
+   along its own normal (the floor's Jacobian, taken in uniform flow, gRnJx
+   and gRnJy), worn paler and flatter down the middle where the feet go, a
+   selvedge binding a step darker than its border, and the warp's ends left as
+   a fringe past each end. Where a repeat is under a few pixels it is its own
+   mean, never a moire. Arithmetic only: no noise tap. */
 #define MM_RUND 0
 #if MM_CEIL == 0 && MM_R25W == 1
 #undef MM_RUND
@@ -17335,12 +17338,31 @@ float rnStep(vec4 st, float a, float kb, float m){
   return c.x*(1.0 - st.z - st.w) + c.y*st.z + c.z*st.w;
 }
 #endif
+/* THE PILE: rows of knots across the runner, each row half a knot on from the
+   last, each knot's crown lit on its side toward the key (kd, metres) and its
+   foot in the row's shade -- k the knot's size, across and along. A product
+   of two arches that are flat at the knot's edge, so nothing steps between
+   knots; its mean is 1, so the runner's value is the dyes' own. Where a knot
+   is under two pixels it is gone, not a moire. */
+float rnPile(vec2 p, vec2 k, vec2 kd, float amp){
+  float row = floor(p.y/k.y);
+  vec2 f = fract(vec2(p.x/k.x + 0.5*mod(row, 2.0), p.y/k.y)) - 0.5;
+  vec2 c = 1.0 - 4.0*f*f;
+  float h = c.x*c.y;
+  float lit = 5.0*h*(f.x*c.y*kd.x + f.y*c.x*kd.y);
+  float lod = smoothstep(1.8, 3.5, k.x/gRnPX)*smoothstep(1.8, 3.5, k.y/gRnPY);
+  return 1.0 + amp*lod*(0.9*lit + 0.6*(h*h - 0.2844));
+}
 /* the runner's dyes at p (metres: across from its centre line, along the
    floor), hw its half-width, kd toward the key, fr 1 in its fringe */
 vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   float ax = abs(p.x), ins = hw - ax;
   float pX = gRnPX, pY = gRnPY;
-  vec3 col;
+  /* metres inside the nearer of its two ends */
+  float tEnd = min(uSpan.y*0.5 - 3.2 - p.y, p.y + uSpan.y*0.5 - 0.5);
+  vec3 col, bind, head;
+  vec2 kn;
+  float amp;
 #if MM_RUND == 1
   /* THE FOYER'S TURKEY RUNNER */
   const vec3 MAD = vec3(0.45, 0.075, 0.060), MAD2 = vec3(0.29, 0.050, 0.044), IND = vec3(0.06, 0.09, 0.27);
@@ -17408,6 +17430,8 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     bc = mix(bc, GLD, max(rnBand(ins - 0.047, 0.010, pX), rnBand(ins - 0.422, 0.011, pX)));
     col = mix(col, bc, rnIn(ins - BI, pX));
   }
+  bind = IND*0.58; head = MAD2;
+  kn = vec2(0.022, 0.055); amp = 0.38;
 #elif MM_RUND == 2
   /* THE HEART'S OWN */
   const vec3 WIN = vec3(0.50, 0.085, 0.11), GRN = vec3(0.10, 0.25, 0.17), GLD = vec3(0.80, 0.60, 0.25);
@@ -17472,6 +17496,8 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     bc = mix(bc, IVO, rnBand(ins - 0.357, 0.009, pX));
     col = mix(col, bc, rnIn(ins - BI, pX));
   }
+  bind = GRN*0.55; head = WIN*0.70;
+  kn = vec2(0.022, 0.055); amp = 0.38;
 #else
   /* THE DORMITORY'S KILIM: faded, flat-woven, homely */
   const vec3 ROS = vec3(0.40, 0.16, 0.135), IND = vec3(0.165, 0.20, 0.29), CRM = vec3(0.66, 0.59, 0.46);
@@ -17529,7 +17555,26 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   }
   /* faded: every dye gone toward the wool */
   col = mix(col, vec3(mmLum(col))*vec3(1.18, 1.00, 0.80), 0.30);
+  bind = BRN*0.80; head = CRM*0.80;
+  kn = vec2(0.020, 0.045); amp = 0.30;
 #endif
+  /* its ends: a plain woven band before the fringe */
+  col = mix(col, head, rnIn(tEnd - 0.045, pY));
+  /* worn: paler and flatter down the middle, where the feet go */
+  float tr = (1.0 - smoothstep(0.12, 0.62, ax/hw))*(0.80 + 0.20*sin(p.y*0.73 + 1.1));
+  col = mix(col, vec3(mmLum(col))*vec3(1.20, 1.04, 0.86) + 0.010, 0.26*tr);
+  /* the selvedge: a binding a step darker than the border */
+  col = mix(col, bind, rnIn(ins - 0.024, pX));
+  /* the pile, thinner where it is worn */
+  col *= rnPile(p, kn, kd, amp*(1.0 - 0.55*tr));
+  /* THE FRINGE: the warp's ends, ivory wool, each strand round and lit on
+     its side toward the key, knotted off where they leave the runner */
+  if (fr > 0.0) {
+    float fx = fract(p.x/0.030) - 0.5;
+    vec3 fc = vec3(0.74, 0.68, 0.54)*(0.78 + 0.30*(1.0 - 4.0*fx*fx) + 0.22*fx*sign(kd.x)*mmLod(0.030, pX));
+    fc *= 1.0 - 0.28*(1.0 - smoothstep(0.0, 0.030, -tEnd));
+    col = mix(col, fc, fr);
+  }
   return col;
 }
 #endif
@@ -20474,6 +20519,24 @@ void main(){
     runner = rnIn(rx - uRunner, gRnPX)
            * smoothstep(nearEnd - aaY, nearEnd + aaY, w.y)
            * (1.0 - smoothstep(farEnd - aaY, farEnd + aaY, w.y));
+    /* THE FRINGE (repair 137 B): the warp's ends past each end of the runner,
+       a strand every 3 cm, each a little longer or shorter than the next and
+       swaying as it was left, thinning to its tip. The runner's own mask
+       takes them, so they are wool on the boards; where a strand is under a
+       pixel they are its mean, a pale band */
+    {
+      float tE = max(w.y - farEnd, nearEnd - w.y);       // metres past the nearer end
+      float sF = (w.x - uRunX)/0.030, id = floor(sF);
+      float len = 0.22*(0.80 + 0.20*fract(id*0.618 + 0.31));
+      float tt = clamp(tE/len, 0.0, 1.0);
+      float hS = 0.0095*(1.0 - 0.40*tt);
+      float dS = (fract(sF) - 0.5)*0.030 - 0.0045*sin(tE*24.0 + id*2.1)*tt;
+      float pXr = gRnPX;
+      float cS = mix(2.0*hS/0.030, rnBand(dS, hS, pXr), smoothstep(1.2, 2.5, 0.030/pXr));
+      float pYr = gRnPY;
+      rFr = rnIn(-tE, pYr)*rnIn(tE - len, pYr)*rnIn(rx - (uRunner - 0.030), pXr);
+      runner = max(runner, cS*rFr);
+    }
     float rpat = 0.54;
     /* ...and the carpet lies 2 cm proud of the boards, so its selvedge is a
        drawn line and the floor beside it takes its shadow. */
@@ -21749,7 +21812,7 @@ void main(){
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
 #if MM_RUND != 0
-    /* ROUND 61 REPAIR 137: each wing its own runner (rnRunner). The
+    /* ROUND 61 REPAIR 137: each wing its own runner, woven (rnRunner). The
        Foyer's chain of target rings, which the Heart shared, and the
        dormitory's night-sky drugget of starred roundels (repair r41) --
        "the same flat ring medallion repeated down each" -- are given up for
