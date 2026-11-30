@@ -17365,7 +17365,7 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   float amp;
 #if MM_RUND == 1
   /* THE FOYER'S TURKEY RUNNER */
-  const vec3 MAD = vec3(0.45, 0.075, 0.060), MAD2 = vec3(0.29, 0.050, 0.044), IND = vec3(0.06, 0.09, 0.27);
+  const vec3 MAD = vec3(0.47, 0.080, 0.062), MAD2 = vec3(0.30, 0.052, 0.046), IND = vec3(0.065, 0.10, 0.29);
   const vec3 GLD = vec3(0.74, 0.55, 0.21), IVO = vec3(0.80, 0.73, 0.58), INK = vec3(0.035, 0.04, 0.10);
   const float BI = 0.45, P = 1.70;
   float F = hw - BI;
@@ -17375,12 +17375,13 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   vec2 g = vec2(p.x, p.y - k*P);                      // from the major gul's centre
   vec2 h = vec2(p.x, p.y - (floor(p.y/P) + 0.5)*P);  // from the minor gul's
   /* the major gul: a quartered octagon, ink, ivory, its opposite quarters
-     alike, a gold hooked lozenge in each, a gold octagon at its heart */
+     alike -- old gold and dark madder -- a hooked lozenge in each, indigo on
+     the gold and gold on the madder, a gold octagon at its heart */
   {
     float qm = 0.5 + 0.5*clamp(g.x/pX, -1.0, 1.0)*clamp(g.y/pY, -1.0, 1.0);
-    vec3 gc = mix(IND, MAD2, qm);
+    vec3 gc = mix(GLD*0.80, MAD2, qm);
     gc = mix(gc, IVO, max(rnBand(g.x, 0.012, pX), rnBand(g.y, 0.012, pY)));
-    gc = mix(gc, GLD, rnCov(rnOct(abs(g) - vec2(0.225, 0.195), 0.090, 0.080, 1.0), 0.0));
+    gc = mix(gc, mix(IND, GLD, qm), rnCov(rnOct(abs(g) - vec2(0.225, 0.195), 0.090, 0.080, 1.0), 0.0));
     vec2 e0 = rnOct(g, 0.125, 0.115, 1.40);
     gc = mix(gc, INK, rnCov(e0, 0.0));
     gc = mix(gc, GLD, rnCov(e0, 0.015));
@@ -17413,7 +17414,7 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     col = mix(col, IVO, rnCov(rnOct(vec2(ax - 0.70, g.y), 0.05, 0.075, 1.0), 0.0));
   }
   /* where a gul is a few pixels: the field's mean */
-  col = mix(vec3(0.36, 0.13, 0.13), col, mmLod(0.30, pY));
+  col = mix(vec3(0.42, 0.17, 0.13), col, mmLod(0.55, pY));
   /* THE BORDER: indigo between madder guard stripes, each with a gold line
      down it, carrying a madder octagon quartered in ivory and a gold lozenge
      round a madder heart in turn */
@@ -17474,7 +17475,7 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     col = mix(col, GLD, rnCov(e3, 0.0));
     col = mix(col, CRM, rnCov(e3, 0.040));
   }
-  col = mix(vec3(0.42, 0.15, 0.14), col, mmLod(0.30, pY));
+  col = mix(vec3(0.42, 0.15, 0.14), col, mmLod(0.60, pY));
   /* THE BORDER: bottle green between a gold and an ivory guard, a gold vine
      running down it, a crimson heart and a gold leaf in turn in its loops */
   {
@@ -17500,8 +17501,8 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   kn = vec2(0.022, 0.055); amp = 0.38;
 #else
   /* THE DORMITORY'S KILIM: faded, flat-woven, homely */
-  const vec3 ROS = vec3(0.40, 0.16, 0.135), IND = vec3(0.165, 0.20, 0.29), CRM = vec3(0.66, 0.59, 0.46);
-  const vec3 OCH = vec3(0.56, 0.41, 0.19), BRN = vec3(0.17, 0.11, 0.085);
+  const vec3 ROS = vec3(0.43, 0.172, 0.145), IND = vec3(0.18, 0.215, 0.31), CRM = vec3(0.70, 0.63, 0.49);
+  const vec3 OCH = vec3(0.60, 0.44, 0.205), BRN = vec3(0.18, 0.118, 0.09);
   const float BI = 0.115, P = 1.10, PM = 0.70;
   float j = floor(p.y/P), t = p.y - j*P;
   /* the bands across it: a rose band, then stripes */
@@ -17541,7 +17542,7 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     col = mix(col, IND, rnStep(st, 0.17, 0.030, 2.0));
     col = mix(col, OCH, rnStep(st, 0.17, 0.030, 4.0));
   }
-  col = mix(vec3(0.37, 0.22, 0.17), col, mmLod(0.16, pY));
+  col = mix(vec3(0.40, 0.235, 0.18), col, mmLod(0.16, pY));
   /* the border: faded indigo, cream teeth running down it, a brown line in */
   {
     vec3 bc = IND;
