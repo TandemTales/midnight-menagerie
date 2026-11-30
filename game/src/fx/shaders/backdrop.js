@@ -17226,6 +17226,34 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
              0.44 + 0.40*(kh + dot(dK, o)) + 0.20*(nL - 0.5));
 }
 #endif
+/* ---- ROUND 61 REPAIR 137: WHICH FLOOR PROGRAMS LAY A RUNNER ------------
+   MM_RUND, read off the defines each wing's floor program already compiles
+   (no new variant): 1 the Foyer's two, 2 the Heart's (the Study's too, which
+   lays none), 3 the Sleeping Quarters'; 0 every other program, ceilings
+   included. Repair 137 gives each of the three a runner of its own; part 0
+   first takes out of them two blocks none of their rooms ever runs --
+   uLitter (nothing sets it) and uStraw (the Kennels only) -- pixel-
+   identically, for the link time the runners will cost. (The open doors'
+   wedges and the sconce runs, the Passages' only, stay: cut with these two
+   they moved five pixels of the Foyer gallery's flags by up to 22 levels,
+   the compiler scheduling the floor's light another way.) */
+#define MM_RUND 0
+#if MM_CEIL == 0 && MM_R25W == 1
+#undef MM_RUND
+#define MM_RUND 1
+#endif
+#if MM_CEIL == 0 && MM_RUGK == 1
+#undef MM_RUND
+#define MM_RUND 3
+#endif
+#if MM_CEIL == 0 && MM_R25W == 0 && MM_PAT == 0 && MM_RUGK == 0 && MM_FLAGK == 0 && MM_FLOORX == 0
+#ifdef MM_RUGO
+#if MM_RUGO == 0
+#undef MM_RUND
+#define MM_RUND 2
+#endif
+#endif
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -21002,10 +21030,12 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
      no room of that wing sets uStraw; repair 134: nor in the Kitchens';
-     repair 127b part 0b: nor in the Bathhouse's two) */
+     repair 127b part 0b: nor in the Bathhouse's two; repair 137: nor in the
+     Foyer's two, the Heart's or the Sleeping Quarters' -- only the Kennels
+     strew straw) */
   /* ---- ROUND 28 GRAFT (NAPLES's): STRAW ON THE FLAGS (uStraw, the Kennels;
      0 elsewhere). Both judges: "add a straw texture to the bare lower floor".
      A kennel block's floor is a deep warm dark with the straw tracked out of
@@ -21187,8 +21217,10 @@ void main(){
      repair 129: nor into the Crypt's two, MM_FLAGK 2 and 3, for the time
      their flags' drawing costs; repair 132: nor into the Pumpkin Grounds'
      three, MM_FLAGK 4, for the time its flags and its earth cost; repair
-     134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0)   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
+     134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug;
+     repair 137: nor into the three programs that lay a runner of their own,
+     MM_RUND, for the time their runners cost) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
