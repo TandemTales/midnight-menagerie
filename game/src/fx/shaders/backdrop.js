@@ -27626,11 +27626,14 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
    A blade was lit down one straight line, its midrib -- "a hard
    light/shadow split down the middle". Now each lobe is creased along its
    own vein, its two halves rising from it, and the half that faces the key
-   (uKeyDir, the screen's up taken as the ground's far) is the lit one; and
-   the whole blade cupped, its rim tilted in, so the lobes on the far side
-   from the key face it more. In the blade's own frame from pkLeaf (gPkLq,
-   gPkLr): > 0 lit, < 0 in its own shade, a fold's sine at the vein, no atan.
-   Each leaf its own lean from its hash. sin 5t from cos t and sin t) */
+   (uKeyDir, the screen's up taken as the ground's far) is the lit one --
+   crisp, so a lobe lying nearly along the key still has one lit half and
+   not two grey ones; and the whole blade domed a little, its lobes toward
+   the key lifted to it (the far rim, where the moon's rim light lies). In
+   the blade's own frame from pkLeaf (gPkLq, gPkLr): > 0 lit, < 0 in its
+   own shade, no atan; each leaf its own lean from its hash, and a little
+   more of each blade lit than shaded, as the half was. sin 5t from cos t
+   and sin t) */
 float pkLeafF(){
   vec2 a = gPkLq.xy;
   vec2 rd = a/max(length(a), 1e-4);
@@ -27638,9 +27641,10 @@ float pkLeafF(){
   float s5 = rd.y*(16.0*c2*c2 - 12.0*c2 + 1.0);
   vec2 Lg = normalize(uKeyDir + vec2(0.0, 0.35));
   vec2 La = vec2(Lg.x*gPkLr.x + Lg.y*gPkLr.y, Lg.y*gPkLr.x - Lg.x*gPkLr.y);
-  float fold = -s5*dot(vec2(-rd.y, rd.x), La);
-  float cupF = -dot(rd, La)*smoothstep(0.20, 0.95, gPkLq.z);
-  return fold + 0.55*cupF + 0.16*(fract(gPkLp.x*8.3) - 0.5);
+  float dt = dot(vec2(-rd.y, rd.x), La);
+  float fold = -s5*dt/(abs(dt) + 0.25);   // (crisp: a lobe nearly along the key still has one lit half, not two grey ones)
+  float cupF = dot(rd, La)*smoothstep(0.20, 0.95, gPkLq.z);
+  return fold + 0.55*cupF + 0.16*(fract(gPkLp.x*8.3) - 0.5) + 0.18;
 }
 float gPkUf = 0.0;   // (119g: pkLeafF, taken once where the normal is turned, for the paint)
 #endif
