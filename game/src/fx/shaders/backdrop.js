@@ -26565,22 +26565,8 @@ float ghPot(vec2 q, float H, float urn, float seed, float px, float kq, inout ve
    A kentia palm, a Boston fern or a spiky aloe, in a terracotta pot or a
    stone urn: the pot a fifth of the plant, its crown out of the soil, its
    back fronds behind the rim and its outer fronds falling over the pot. */
-float wfPlant(vec2 q, float px, float seed, float kq, bool paint){
-  float spH = mmHash11(seed*1.17 + 0.3);
-  float sp = spH < 0.44 ? 0.0 : (spH < 0.72 ? 1.0 : 2.0);
-  float urn = step(0.74, mmHash11(seed*4.9 + 0.7));
-  float PH = urn > 0.5 ? 0.34 : 0.27;
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  float S = sp < 0.5 ? 1.00 : (sp < 1.5 ? 0.82 : 0.86);
-  float pot = ghPot(q, PH, urn, seed, px, kq, col, ink);
-  float pl = ghCrown(q, vec2(0.0, PH*0.97), S, sp, seed, px, kq, PH*0.9, PH*0.93, col, ink);
-  float plA = wfIn(pl, px);
-  gWfCol = col; gWfInk = ink;
-  gWfGloss = 0.55*plA + 0.15;
-  gWfMoon = 0.45*plA*smoothstep(PH, PH + 0.6, q.y);
-  return min(pl, pot);
-}
+/* (trim 136: drawn in wfGreen, below the stand, with the bed's crowns
+   through ONE ghCrown) */
 
 /* ROUND 34: THE BED IS FULL (both survey-5 judges: "the 'greenhouse' holds
    a handful of small plants"; "the beds hold a few tiny plants"). A Victorian
@@ -26655,12 +26641,15 @@ void ghBedClump(float seed, float fi, out float cx, out float S, out float sp){
   cx = (fi - 1.0)*0.92 + (mmHash11(seed*4.1 + fi) - 0.5)*0.16;
   S = (sp < 0.5 ? 1.10 : (sp < 1.5 ? 0.72 : 0.84))*(0.78 + 0.44*mmHash11(seed*2.9 + fi));
 }
-float wfBed(vec2 q, float px, float seed, float kq, bool paint){
+/* (trim 136: the bed in two halves either side of its three crowns, which
+   wfGreen draws through the potted plant's ghCrown: under them the brick,
+   the coping, the soil and the back mass; over them the front mass and the
+   ivy) */
+void wfBedUnder(vec2 q, float px, float seed, inout vec3 col, inout float ink,
+                out float body, out float cop, out float mF, out float shMF, out float dAll){
   const float HL = 1.42, BH = 0.43, CT = 0.50;
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  float dAll = 1e3;
-  float body = mmBox(q - vec2(0.0, BH*0.5), vec2(HL, BH*0.5), 0.0);
+  dAll = 1e3;
+  body = mmBox(q - vec2(0.0, BH*0.5), vec2(HL, BH*0.5), 0.0);
   const float CH = 0.075, BL = 0.225;
   /* (performance pass: the brick and the coping are painted only within a
      pixel of them, where ghLay and the moss can lay anything) */
@@ -26685,7 +26674,7 @@ float wfBed(vec2 q, float px, float seed, float kq, bool paint){
   ghLay(col, ink, body, brick, px, 0.9);
   col = mix(col, vec3(0.12, 0.24, 0.10), wfIn(body, px)*smoothstep(0.10, 0.0, q.y)*0.55);
   }
-  float cop = mmBox(q - vec2(0.0, (BH + CT)*0.5), vec2(HL + 0.04, (CT - BH)*0.5), 0.008);
+  cop = mmBox(q - vec2(0.0, (BH + CT)*0.5), vec2(HL + 0.04, (CT - BH)*0.5), 0.008);
   if (cop < max(px, 1e-5)) {
   vec3 cc = vec3(0.52, 0.52, 0.47)*(0.70 + 0.40*smoothstep(BH, CT, q.y))*(0.88 + 0.22*mmFbm3(q*vec2(5.0, 20.0) + seed));
   /* the coping MOULDED: a rounded nosing over a sunk fillet, the arris lit */
@@ -26706,23 +26695,17 @@ float wfBed(vec2 q, float px, float seed, float kq, bool paint){
   /* (round 34 graft, item 0: the front layer first, and the back one only
      where the front does not already cover the pixel -- painted in the same
      order as before, so what shows is what showed) */
-  float shM, shMF;
-  float mF = max(ghMassL(q, q.x, CT - 0.01, 0.44, 0.22, 0.50, seed*2.71 + 0.6, px, shMF), CT + 0.035 - q.y);
+  float shM;
+  mF = max(ghMassL(q, q.x, CT - 0.01, 0.44, 0.22, 0.50, seed*2.71 + 0.6, px, shMF), CT + 0.035 - q.y);
   float mB = 1e3;
   if (mF > -max(px, 1e-5)) mB = max(ghMassL(q, q.x, CT - 0.01, 0.62, 0.40, 0.92, seed*1.31 + 0.2, px, shM), CT + 0.035 - q.y);
   if (mB < max(px, 1e-5)) ghLay(col, ink, mB, vec3(0.075, 0.180, 0.078)*shM, px, 0.80);
   dAll = min(dAll, mB);
-  gGhFew = 1.0;
-  /* the plants, the two outer ones first so the middle one stands in front;
-     only their falling outer fronds come down over the coping's face */
-  for (int i = 0; i < 3; i++){
-    float fi = i < 2 ? float(i*2) : 1.0;          // the outer two, then the middle
-    float cx, S, sp;
-    ghBedClump(seed, fi, cx, S, sp);
-    float pd = ghCrown(q, vec2(cx, CT - 0.02), S, sp, seed + fi*17.0, px, kq, 0.35, CT - 0.005, col, ink);
-    dAll = min(dAll, pd);
-  }
-  gGhFew = 0.0;
+}
+/* ...the crowns (wfGreen), then over them: */
+float wfBedOver(vec2 q, float px, float seed, vec3 col, float ink,
+                float body, float cop, float mF, float shMF, float dAll){
+  const float HL = 1.42, BH = 0.43, CT = 0.50;
   /* (round 34: ...and the front layer, low, over the crowns' feet) */
   if (mF < max(px, 1e-5)) ghLay(col, ink, mF, vec3(0.12, 0.25, 0.095)*shMF, px, 0.85);
   dAll = min(dAll, mF);
@@ -26893,8 +26876,8 @@ float wfBirdcage(vec2 q, float px, float seed, float kq, bool paint){
    A Victorian wirework plant stand: three half-moon tiers on scrolled iron
    legs, a pot of trailing ivy or a fern on each, the ivy hanging over the
    edges in strings of leaves. */
-/* (trim 136: the pot on the tier is drawn by wfPlantAt's ONE wfPlant -- the
-   program compiled the whole potted plant twice, once for 74 and once
+/* (trim 136: the pot on the tier is drawn by wfGreen's one potted plant --
+   the program compiled the whole potted plant twice, once for 74 and once
    here; dd is that plant's distance in the stand's units, its paint still
    in gWfCol and gWfInk) */
 float wfStand(vec2 q, float px, float dd, float kq, bool paint){
@@ -26926,10 +26909,15 @@ float wfStand(vec2 q, float px, float dd, float kq, bool paint){
   gWfCol = col; gWfInk = ink;
   return d;
 }
-/* 74 and 76 through one wfPlant: a potted plant (st false) in its own
-   units, or (st true) the stand's pot on the nearest tier's side, scaled
-   0.36 into the stand's units, and the stand drawn round it */
-float wfPlantAt(vec2 q, float px, float seed, float kq, bool paint, bool st){
+/* (trim 136) 74, 75 and 76 through ONE ghCrown: the program compiled the
+   crown -- eight fronds, each solved along its curve -- once for the potted
+   plant, once more for the stand's pots and once for the bed's three. kind
+   0 a potted plant in its own units; 1 the stand's pot on the nearest
+   tier's side, scaled 0.36 into the stand's units, and the stand drawn
+   round it; 2 the bed, its three crowns between its two halves. A pixel is
+   only ever one of the three. */
+float wfGreen(vec2 q, float px, float seed, float kq, bool paint, float kind){
+  bool st = kind > 0.5 && kind < 1.5, bed = kind > 1.5;
   vec2 pq = q;
   float ppx = px, sd = seed;
   if (st) {
@@ -26938,11 +26926,47 @@ float wfPlantAt(vec2 q, float px, float seed, float kq, bool paint, bool st){
     float y = 0.35 + ti*0.40;
     float hw = 0.40 - ti*0.09;
     float cx = (step(0.0, q.x) - 0.5)*hw*1.05;
-    sd = seed*5.0 + ti*3.1;
+    /* (ti*3.1 as its three values, each the same float: written as a
+       product the compiler folded it into the seed's multiply-add, and
+       the hashes of a seed a bit off are another plant) */
+    sd = seed*5.0 + (ti < 0.5 ? 0.0 : (ti < 1.5 ? 3.1 : 6.2));
     pq = (q - vec2(cx, y))/0.36;
     ppx = px/0.36;
   }
-  float dd = wfPlant(pq, ppx, sd, kq, paint);
+  /* 74: a kentia palm, a Boston fern or a spiky aloe, in a terracotta pot or
+     a stone urn */
+  float spH = mmHash11(sd*1.17 + 0.3);
+  float sp = spH < 0.44 ? 0.0 : (spH < 0.72 ? 1.0 : 2.0);
+  float urn = step(0.74, mmHash11(sd*4.9 + 0.7));
+  float PH = urn > 0.5 ? 0.34 : 0.27;
+  vec3 col = vec3(0.1);
+  float ink = 0.0;
+  float S = sp < 0.5 ? 1.00 : (sp < 1.5 ? 0.82 : 0.86);
+  float pot = 1e3, body = 1e3, cop = 1e3, mF = 1e3, shMF = 0.0, dAll = 1e3;
+  if (bed) wfBedUnder(q, px, seed, col, ink, body, cop, mF, shMF, dAll);
+  else pot = ghPot(pq, PH, urn, sd, ppx, kq, col, ink);
+  gGhFew = bed ? 1.0 : 0.0;
+  /* the bed's plants, the two outer ones first so the middle one stands in
+     front; only their falling outer fronds come down over the coping's face */
+  float pl = 1e3;
+  for (int i = 0; i < 3; i++){
+    if (!bed && i > 0) break;
+    float fi = i < 2 ? float(i*2) : 1.0;          // the outer two, then the middle
+    float cx = 0.0, cy = PH*0.97, cS = S, csp = sp, csd = sd, spread = PH*0.9, clipY = PH*0.93;
+    if (bed) {
+      ghBedClump(seed, fi, cx, cS, csp);
+      cy = 0.50 - 0.02; csd = seed + fi*17.0; spread = 0.35; clipY = 0.50 - 0.005;
+    }
+    float pd = ghCrown(pq, vec2(cx, cy), cS, csp, csd, ppx, kq, spread, clipY, col, ink);
+    pl = min(pl, pd);
+  }
+  gGhFew = 0.0;
+  if (bed) return wfBedOver(q, px, seed, col, ink, body, cop, mF, shMF, min(dAll, pl));
+  float plA = wfIn(pl, ppx);
+  gWfCol = col; gWfInk = ink;
+  gWfGloss = 0.55*plA + 0.15;
+  gWfMoon = 0.45*plA*smoothstep(PH, PH + 0.6, pq.y);
+  float dd = min(pl, pot);
   if (!st) return dd;
   return wfStand(q, px, dd*0.36, kq, paint);
 }
@@ -27093,22 +27117,11 @@ float wfDraw(vec2 m, vec2 msz, float s, float seed, float px, bool paint){
 #endif
 #if MM_WINGS == 6
   if (false) {}
-  /* (trim 136: the plant (74) and the stand's pots (76) share ONE wfPlant,
-     wfPlantAt -- a pixel is only ever one of the two) */
-#if MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74
-#if MM_SH76 && MM_SH75
-  else if (s < 74.5 || (s > 75.5 && s < 76.5)) d = wfPlantAt(q, qpx, seed, kq, paint, s > 74.5);
-#elif MM_SH76
-  else if (s < 76.5) d = wfPlantAt(q, qpx, seed, kq, paint, s > 74.5);
-#else
-  else if (s < 74.5)      d = wfPlantAt(q, qpx, seed, kq, paint, false);
-#endif
-#endif
-#if MM_SH75
-  else if (s < 75.5) d = wfBed(q, qpx, seed, kq, paint);
-#endif
-#if MM_SH76 && !(MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74)
-  else if (s < 76.5) d = wfPlantAt(q, qpx, seed, kq, paint, true);
+  /* (trim 136: the plant (74), the bed (75) and the stand (76) through ONE
+     wfGreen and its one ghCrown -- a pixel is only ever one of the three;
+     a program deals the greenhouse's three together) */
+#if MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76
+  else if (s < 76.5) d = wfGreen(q, qpx, seed, kq, paint, s < 74.5 ? 0.0 : (s < 75.5 ? 2.0 : 1.0));
 #endif
 #if MM_SH84
   else if (s > 83.5) d = wfPotBench(q, qpx, seed, kq, paint);   // 84 (round 34 graft)
