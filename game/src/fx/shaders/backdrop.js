@@ -39942,6 +39942,258 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   return d;
 }
 #endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+/* ── 25 THE CONSERVATORY'S FOUNTAIN, DRAWN (round 61 repair 136) ──────────
+   Survey 38's two weakest-judges, both, with the Greenhouse in their bottom
+   three: "a ghost of a fountain ... the floor bricks and a grey puddle show
+   through the upper bowl and the column", "a translucent ghost ... no dark
+   side, no wet dark stone". Measured: not its cover -- the haze takes none
+   of it in this room, and with the alpha forced whole the column still
+   showed the flags -- but its VALUES: it was relief read back through the
+   2x2 normal on one blotched mid-ochre, the value and the grain of the
+   lamp-lit flags behind it, so it dissolved into them; and its water was
+   sheets two centimetres wide, a third of a pixel's cover at the edges. The
+   maze's fountain has been DRAWN since round 29 (ftDraw); this one is drawn
+   now, to the same silhouette in the same metres: weathered limestone, each
+   bowl a thick lip whose top catches the lamp and whose underside falls into
+   cool shade, the baluster and the stem turned on the key's side, wet and
+   moss in the joints and down the stem under each lip; the bowls holding
+   dark glassy water with the lamp in it and rings where the water falls in;
+   the water falling lip to lip in broken ribbons, a pale break where each
+   lands; and on the top a cherub, the jar tipped on his shoulder pouring the
+   top stream. The form goes on the lit colour (gWgShade, after the props'
+   ceiling), the hues in the paint. Metres, origin at the foot of its axis.
+   Arithmetic: no noise, one hash a stone of the basin's face. */
+vec3  gFtCol = vec3(0.5);
+float gFtWater = 0.0, gFtE = 0.0;
+/* a turned member's value across its own width, k its width toward the key
+   (-1..1): lit, its core shadow a third in from the far edge, a little
+   reflected light at the far arris */
+float gfTurn(float k){
+  return 0.44 + 0.98*clamp((k + 0.50)/1.20, 0.0, 1.0) + 0.14*clamp((-k - 0.80)/0.18, 0.0, 1.0);
+}
+/* a round carved part (centre c, radii r) lit from the key and above */
+float gfBall(vec2 q, vec2 c, vec2 r, float kx){
+  vec2 n = clamp((q - c)/r, -1.0, 1.0);
+  return 0.50 + 0.85*smoothstep(-0.55, 0.75, 0.80*kx*n.x + 0.55*n.y);
+}
+void gfLay(inout vec3 col, inout float ink, inout float shd, float d, vec3 c, float s, float px, float k){
+  float o = wfIn(d, px);
+  col = mix(col, c, o);
+  shd = mix(shd, s, o);
+  ink = max(ink, mmInkP(d, px, 1.0)*k);
+}
+/* dark glassy water in a bowl, seen from the gallery: w the pool as a unit
+   disc (a ring on the water is a circle in it), the water falling in at
+   x = +-xr, sp a ring's pitch and pd a pixel, both in the disc's units; rx
+   its half-width in metres. The night glass lies in its far half and the
+   lamp toward its far side on the key's, a hand across; a ring spreads
+   where the water falls in, round a pale break. e: the light it gives. */
+vec3 gfPool(vec2 w, float rx, float kx, float xr, float sp, float pd, inout float e){
+  vec3 c = mix(vec3(0.075, 0.095, 0.105), vec3(0.15, 0.19, 0.21), smoothstep(-0.6, 0.7, w.y));
+  c *= 1.0 - 0.45*smoothstep(0.78, 0.96, w.y);                 // a thin shadow under the far wall
+  float gx = (w.x - kx*0.36)*rx/0.13, gy = (w.y - 0.40)/0.24;
+  float gl = exp(-gx*gx - gy*gy);
+  float rd = length(vec2(abs(w.x) - xr, w.y));
+  float ring = clamp(1.0 - abs(rd - 1.6*sp)/pd, 0.0, 1.0);
+  float foam = clamp((0.65*sp - rd)/(0.35*sp), 0.0, 1.0);
+  e += 0.85*gl + 0.12*ring + 0.30*foam;
+  return mix(c + vec3(0.20, 0.24, 0.26)*ring, vec3(0.80, 0.84, 0.84), foam);
+}
+/* (the link budget: each part is measured just before it is laid, so the
+   program carries a few distances at a time and not thirty -- this drawing
+   is inlined into the props' main(), whose own state is live round it --
+   and each part is ONE layer, its faces told apart by where the pixel is in
+   it; the three pools are one) */
+float gfDraw(vec2 m, float seed, float px){
+  /* ITS KEY IS THE LAMP BESIDE IT, not the room's: the room's key
+     (uKeyDir) is its brightest warm lamp, the lantern among the far beds,
+     and the lamp post at the fountain's own shoulder -- "it should rake it
+     from upper left", both judges -- is not that one. So the side the lamps
+     light it from, weighed at its own axis a metre and a half up, as main()
+     weighs a prop's turn (lSide): one side for the whole fountain */
+  vec3 pAx = vec3(vWorld.x - m.x*uYaw.x, vWorld.y - m.y + 1.5, vWorld.z - m.x*uYaw.y);
+  float ks = 0.0;
+  for (int i = 0; i < 5; i++){
+    vec3 Lv = uLights[i].xyz - pAx;
+    ks += mmAtten(length(Lv), uLights[i].w, uLightInt[i])*mmLum(uLightCol[i])*dot(Lv.xz, uYaw)/max(length(Lv), 0.01);
+  }
+  float kx = ks >= 0.0 ? 1.0 : -1.0;
+  float ax = abs(m.x);
+  vec3 stone = vec3(0.68, 0.66, 0.59);           // weathered limestone
+  vec3 wetS  = vec3(0.30, 0.33, 0.27);           // ...wet, and greening
+  vec3 moss  = vec3(0.16, 0.25, 0.09);
+  vec3 cool  = vec3(0.46, 0.50, 0.53);           // a bowl's underside, out of the lamp
+  vec3 col = stone*0.5;
+  float ink = 0.0, shd = 1.0, emit = 0.0;
+  /* THE BASIN: the plinth with moss in its foot, the torus lit along its
+     top, the face in dressed stones each its own width and value, wet
+     toward the lip and in the lip's shadow just under it */
+  float foot  = mmBox(m - vec2(0.0, 0.055), vec2(2.12, 0.055), 0.02);
+  float torus = mmBox(m - vec2(0.0, 0.140), vec2(2.01, 0.035), 0.03);
+  float face  = max(ax - (1.86 + 0.06*clamp((m.y - 0.17)/0.40, 0.0, 1.0)), max(0.11 - m.y, m.y - 0.57));
+  float d = min(min(foot, torus), face);
+  float aJ = m.x/0.62 + 0.37;
+  float iJ = floor(aJ);
+  float jA = iJ + 0.40*(mmHash11(iJ*3.17 + seed) - 0.5);
+  float jB = iJ + 1.0 + 0.40*(mmHash11(iJ*3.17 + 3.17 + seed) - 0.5);
+  float sv = mmHash11((iJ - step(aJ, jA) + step(jB, aJ))*7.13 + seed*1.9);
+  float ry = 0.27*sqrt(max(1.0 - m.x*m.x/4.3264, 0.0));    // the rim's half-depth at this x
+  float lipB = 0.52 - ry;                                  // ...and the lip's foot
+  float onFace = step(0.175, m.y);
+  vec3 bcol = mix(mix(stone, moss, 0.45*(1.0 - onFace)), wetS, onFace*(0.30*smoothstep(0.30, 0.55, m.y) + 0.25*sv));
+  bcol = mix(bcol, moss, 0.55*onFace*smoothstep(0.30, 0.12, m.y));
+  float bs = m.y < 0.11 ? 0.60 : (m.y < 0.175 ? 0.78 + 0.42*smoothstep(0.11, 0.17, m.y)
+           : (0.86 + 0.26*sv)*(1.0 - 0.45*smoothstep(-0.08, 0.0, m.y - lipB)));
+  gfLay(col, ink, shd, d, bcol, gfTurn(kx*m.x/1.92)*bs, px, 0.9);
+  ink = max(ink, max(0.85*max(mmInkP(foot, px, 1.0), mmInkP(torus, px, 1.0)),
+                     0.55*clamp(0.5 + (0.6*px - min(abs(aJ - jA), abs(jB - aJ))*0.62)/px, 0.0, 1.0)*onFace)*wfIn(face, px));
+  /* THE RIM, from the gallery an ellipse, the far side over the near: its
+     front a lip of stone a hand thick, its foot in its own shadow; its top
+     lit, brightest toward the key, the far side's a step under the near */
+  float rimO = wfEll(m - vec2(0.0, 0.600), vec2(2.08, 0.27));
+  float rimF = max(wfEll(m - vec2(0.0, 0.520), vec2(2.08, 0.27)), m.y - 0.60);
+  d = min(d, min(rimO, rimF));
+  float ur = kx*m.x/2.08;
+  float rT = wfIn(rimO, px);
+  gfLay(col, ink, shd, min(rimO, rimF), mix(mix(stone, wetS, 0.25), stone*1.04, rT),
+        mix(gfTurn(ur)*(0.60 + 0.45*clamp((m.y - lipB)/0.08, 0.0, 1.0)),
+            (1.40 + 0.35*smoothstep(-0.3, 0.9, ur))*mix(1.0, 0.84, step(0.615, m.y)), rT), px, 0.9);
+  ink = max(ink, 0.6*mmInkP(rimO, px, 1.0));
+  /* THE BALUSTER, turned, a collar at its foot and its neck: turned to the
+     key, wet runs down it from under the tazza, moss ragged at its foot, the
+     water lapping round it; the collars lit along their tops */
+  float by  = clamp((m.y - 0.62)/0.88, 0.0, 1.0);
+  float bR  = 0.11 + 0.07*sin(by*3.1416)*(1.0 - by*0.4);
+  float bal = max(ax - bR, max(0.58 - m.y, m.y - 1.52));
+  float cl  = min(mmBox(m - vec2(0.0, 0.70), vec2(0.155, 0.026), 0.012),
+                  mmBox(m - vec2(0.0, 1.45), vec2(0.140, 0.024), 0.012));
+  d = min(d, min(bal, cl));
+  float uB = m.x/bR;
+  float run = clamp((cos(uB*7.0 + 0.8) - 0.55)/0.45, 0.0, 1.0)*smoothstep(0.80, 1.45, m.y);
+  float onCl = wfIn(cl, px);
+  vec3 bc = mix(mix(stone, wetS, 0.65*run), moss, max(0.60*smoothstep(0.80 + 0.06*sin(uB*4.0 + seed), 0.62, m.y), 0.30*onCl));
+  float wl = smoothstep(0.022, 0.0, abs(m.y - 0.625));
+  bc = mix(bc, vec3(0.70, 0.76, 0.78), 0.65*wl);
+  float balS = mix(gfTurn(kx*uB)*(1.0 - 0.30*run)*(1.0 - 0.45*smoothstep(1.38, 1.50, m.y)),
+                   gfTurn(kx*m.x/0.15)*(0.85 + 0.35*smoothstep(-0.01, 0.015, m.y < 1.0 ? m.y - 0.70 : m.y - 1.45)), onCl);
+  gfLay(col, ink, shd, min(bal, cl), bc, mix(balS, 1.15, 0.65*wl), px, 0.9);
+  ink = max(ink, 0.9*mmInkP(cl, px, 1.0));
+  /* THE TAZZA: its bowl from below gadrooned, in cool shade, darkest under
+     its lip, wet and green at its foot where the drip gathers; its lip from
+     above, thick, the front in its own shade at its foot, the top catching
+     the lamp */
+  float tzO = wfEll(m - vec2(0.0, 1.690), vec2(0.79, 0.080));
+  float tzF = max(wfEll(m - vec2(0.0, 1.645), vec2(0.79, 0.080)), m.y - 1.69);
+  float tz  = min(max(wfEll(m - vec2(0.0, 1.660), vec2(0.74, 0.26)), m.y - 1.66), min(tzO, tzF));
+  d = min(d, tz);
+  float tl = kx*m.x/0.79;
+  float tsq = 0.080*sqrt(max(1.0 - tl*tl, 0.0));
+  float tT = wfIn(tzO, px), tF = max(tT, wfIn(tzF, px));
+  gfLay(col, ink, shd, tz, mix(mix(cool, wetS, 0.45*smoothstep(1.52, 1.42, m.y)), stone, tF),
+        mix(mix(gfTurn(tl)*(0.62 + 0.32*cos(m.x*28.0))*(1.0 - 0.30*smoothstep(1.55, 1.645, m.y)),
+                gfTurn(tl)*(0.58 + 0.45*clamp((m.y - 1.645 + tsq)/0.045, 0.0, 1.0)), tF),
+            (1.42 + 0.38*smoothstep(-0.3, 0.9, tl))*mix(1.0, 0.85, step(1.698, m.y)), tT), px, 0.9);
+  ink = max(ink, max(0.6*mmInkP(tzO, px, 1.0), 0.8*mmInkP(tzF, px, 1.0)));
+  /* THE UPPER STEM and its knop, wet from the bowl over it */
+  float kn  = (m.y - 2.02)/0.045;
+  float st2 = max(ax - (0.052 + 0.035*smoothstep(1.84, 1.70, m.y) + 0.032*sqrt(max(1.0 - kn*kn, 0.0))),
+                  max(1.66 - m.y, m.y - 2.26));
+  d = min(d, st2);
+  gfLay(col, ink, shd, st2, mix(stone, wetS, 0.30), gfTurn(kx*m.x/0.07)*(1.0 - 0.40*smoothstep(2.17, 2.26, m.y)), px, 0.85);
+  /* THE UPPER BOWL, as the tazza */
+  float bwO = wfEll(m - vec2(0.0, 2.300), vec2(0.41, 0.046));
+  float bwF = max(wfEll(m - vec2(0.0, 2.272), vec2(0.41, 0.046)), m.y - 2.30);
+  float bw  = min(max(wfEll(m - vec2(0.0, 2.280), vec2(0.38, 0.13)), m.y - 2.28), min(bwO, bwF));
+  d = min(d, bw);
+  float ul = kx*m.x/0.41;
+  float bsq = 0.046*sqrt(max(1.0 - ul*ul, 0.0));
+  float bT = wfIn(bwO, px), bF = max(bT, wfIn(bwF, px));
+  gfLay(col, ink, shd, bw, mix(mix(cool, wetS, 0.35*smoothstep(2.22, 2.16, m.y)), stone, bF),
+        mix(mix(gfTurn(ul)*0.62*(1.0 - 0.30*smoothstep(2.20, 2.27, m.y)),
+                gfTurn(ul)*(0.58 + 0.45*clamp((m.y - 2.272 + bsq)/0.028, 0.0, 1.0)), bF),
+            (1.42 + 0.38*smoothstep(-0.3, 0.9, ul))*mix(1.0, 0.85, step(2.305, m.y)), bT), px, 0.85);
+  ink = max(ink, 0.8*max(mmInkP(bwO, px, 1.0), mmInkP(bwF, px, 1.0)));
+  /* THE WATER IN THE THREE BOWLS -- one pool, chosen by height; the
+     baluster and the stem stand up out of it */
+  vec4 PL = m.y < 1.2 ? vec4(0.615, 1.86, 0.205, 0.92) : (m.y < 2.0 ? vec4(1.698, 0.68, 0.052, 0.485) : vec4(2.305, 0.335, 0.027, 0.270));
+  vec2 pw = vec2(m.x/PL.y, (m.y - PL.x)/PL.z);
+  float pD = (length(pw) - 1.0)*PL.z;
+  float pS = 1.0 - wfIn(min(bal, st2), px);
+  float pI = wfIn(pD, px)*pS;
+  float pe = 0.0;
+  vec3 pc = gfPool(pw, PL.y, kx, PL.w/PL.y, (m.y < 2.0 ? 0.05 : 0.04)/PL.y, px/PL.y, pe);
+  col = mix(col, pc, pI); shd = mix(shd, 0.60, pI); emit += pe*pI;
+  ink = max(ink, 0.60*mmInkP(pD, px, 1.0)*pS);
+  /* THE CHERUB'S SOCLE, out of the water */
+  float soc = mmBox(m - vec2(0.0, 2.365), vec2(0.052 - 0.012*smoothstep(2.33, 2.40, m.y), 0.040), 0.010);
+  d = min(d, soc);
+  gfLay(col, ink, shd, soc, stone, gfTurn(kx*m.x/0.05)*(0.80 + 0.30*smoothstep(2.37, 2.40, m.y)), px, 0.85);
+  /* THE CHERUB, 0.62 m of him, a paler, cleaner stone: a wing up and out
+     from each shoulder, lit along its top, its feathers' ends scalloped and
+     two lines of feathers; two plump legs, the belly and the chest, a big
+     head of curls, the left hand on his hip and the right up under the jar
+     on his shoulder, tipped toward its mouth -- turned to the key and up to
+     the lamp, an inked line where the head and the arm lie over the rest;
+     the sockets of his eyes, the jar's mouth dark */
+  vec2 q = m - vec2(0.0, 2.40);
+  vec3 fs = vec3(0.68, 0.66, 0.60);
+  vec2 wq = vec2(ax - 0.150, q.y - 0.425);
+  wq = vec2(wq.x*0.866 + wq.y*0.5, wq.y*0.866 - wq.x*0.5);
+  float wing = wfEll(wq, vec2(0.112, 0.048)) - 0.010*abs(sin(wq.x*70.0 + 0.6))*step(wq.y, 0.0);
+  d = min(d, wing);
+  gfLay(col, ink, shd, wing, fs*0.96, (0.62 + 0.55*smoothstep(-0.035, 0.040, wq.y))*(1.0 + 0.22*kx*sign(m.x)), px, 0.85);
+  ink = max(ink, 0.40*wfIn(wing, px)*max(mmInkP(wq.y + 0.006, px, 1.0), mmInkP(wq.y + 0.024, px, 1.0))*step(abs(wq.x), 0.08));
+  float hd   = length(q - vec2(0.006, 0.488)) - 0.074;
+  float curl = min(min(min(length(q - vec2(-0.050, 0.522)), length(q - vec2(-0.028, 0.548))), length(q - vec2(0.006, 0.558))),
+                   min(length(q - vec2( 0.040, 0.548)), length(q - vec2( 0.062, 0.522)))) - 0.024;
+  vec2 jq = q - vec2(0.118, 0.505);
+  vec2 jl = vec2(dot(jq, vec2(0.82, -0.57)), dot(jq, vec2(0.57, 0.82)));
+  float jar = min(min(wfEll(jl, vec2(0.072, 0.052)), mmBox(jl - vec2(0.095, 0.0), vec2(0.030, 0.019), 0.006)),
+                  mmBox(jl - vec2(0.124, 0.0), vec2(0.008, 0.027), 0.004));
+  float armR = wfSeg(q, vec2(0.068, 0.392), vec2(0.100, 0.460), 0.021);
+  float fig = min(min(min(wfSeg(q, vec2(-0.036, 0.024), vec2(-0.030, 0.19), 0.031),
+                          wfSeg(q, vec2( 0.036, 0.024), vec2( 0.044, 0.19), 0.031)),
+                      min(wfEll(q - vec2(0.0, 0.270), vec2(0.086, 0.105)), wfEll(q - vec2(0.003, 0.365), vec2(0.088, 0.062)))),
+                  min(min(min(hd, curl), min(jar, armR)),
+                      min(wfSeg(q, vec2(-0.074, 0.392), vec2(-0.100, 0.305), 0.020),
+                          wfSeg(q, vec2(-0.100, 0.305), vec2(-0.072, 0.250), 0.018))));
+  d = min(d, fig);
+  vec4 pcR = q.y > 0.43 ? vec4(0.040, 0.50, 0.11, 0.08) : vec4(0.0, 0.24, 0.09, 0.17);   // the head and the jar; the body
+  gfLay(col, ink, shd, fig, fs, gfBall(q, pcR.xy, pcR.zw, kx), px, 0.85);
+  ink = max(ink, 0.80*wfIn(fig, px)*max(mmInkP(hd, px, 1.0), mmInkP(armR, px, 1.0)));
+  float sock = min(length(q - vec2(-0.020, 0.492)), length(q - vec2(0.032, 0.492))) - max(0.011, 0.55*px);
+  ink = max(ink, 0.75*wfIn(sock, px)*wfIn(hd, px));
+  ink = max(ink, 0.80*wfIn(mmBox(jl - vec2(0.130, 0.0), vec2(0.004, 0.017), 0.003), px));
+  /* THE FALLING WATER: the stream from the jar's mouth into the upper
+     bowl, and a sheet from each lip, thrown out and falling to the water
+     below -- pale ribbons, threaded down their fall and broken across it,
+     lit on the key's side, a pale break at the foot of each */
+  float s0 = clamp((0.430 - q.y)/0.525, 0.0, 1.0);
+  float t1 = clamp((1.665 - m.y)/1.050, 0.0, 1.0);
+  float t2 = clamp((2.280 - m.y)/0.582, 0.0, 1.0);
+  float wat = min(min(max(abs(ax - (0.79 + 0.13*sqrt(t1))) - (0.022 + 0.026*t1 + 0.040*smoothstep(0.88, 1.0, t1)), max(m.y - 1.665, 0.615 - m.y)),
+                      max(abs(ax - (0.41 + 0.075*sqrt(t2))) - (0.015 + 0.015*t2 + 0.026*smoothstep(0.85, 1.0, t2)), max(m.y - 2.28, 1.698 - m.y))),
+                  max(abs(q.x - (0.226 + 0.050*sqrt(s0))) - (0.011 + 0.006*s0), max(q.y - 0.432, -0.095 - q.y)));
+  d = min(d, wat);
+  float wOn = wfIn(wat, px);
+  float thr = 0.62 + 0.38*sin(m.x*150.0 + m.y*7.0 + seed);
+  float brk = smoothstep(0.08, 0.30, fract(m.y*2.7 + 0.37*sign(m.x) + 0.23*step(2.29, m.y)));
+  float land = max(smoothstep(0.70, 0.62, m.y),
+                   max(smoothstep(1.77, 1.70, m.y)*step(1.69, m.y), smoothstep(2.38, 2.31, m.y)*step(2.29, m.y)));
+  col = mix(col, mix(vec3(0.64, 0.74, 0.80)*(0.72 + 0.28*thr)*(0.78 + 0.22*brk), vec3(0.86, 0.89, 0.89), land), wOn);
+  shd = mix(shd, (1.05 + 0.25*kx*sign(m.x))*(0.92 + 0.16*brk), wOn);
+  emit += wOn*(0.20*thr*brk + 0.30*land);
+  ink = max(ink, 0.30*mmInkP(wat, px, 1.0))*(1.0 - 0.7*wOn);
+  /* (the link budget: the ink goes on with the form, on the lit colour --
+     both only scale it, and nothing between the two in main() changes with
+     the scale -- so main() carries one value for both) */
+  gFtCol = col; gFtE = emit;
+  gFtWater = wOn;
+  gWgShade = shd*(1.0 - 0.72*ink);
+  return d;
+}
+#endif
 #if MM_SH8 && MM_WINGS == 4
 /* ROUND 61 REPAIR 118: THE PASSAGES' CASES, EACH ITS OWN. Survey 33's two
    weakest-judges, both: "one pale-rimmed cube repeated about 15 times",
@@ -40032,6 +40284,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   if (shape > 24.5 && shape < 25.5) return -ftDraw(p*msz, msz, seed, max(wfPx, 1e-5), true)/msz.y;
 #endif
 #endif
+#endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  /* (round 61 repair 136: and the conservatory's, DRAWN -- gfDraw) */
+  if (shape > 24.5 && shape < 25.5) return -gfDraw(p*msz, seed, max(wfPx, 1e-5))/msz.y;
 #endif
   if (false) {
 #if MM_SH0
@@ -40774,7 +41030,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     d += (mmFbm3(uv*13.0 + seed*2.7) - 0.50) * 0.013 * smoothstep(0.31, 0.40, uv.y);
 #endif
 #if MM_STONES == 1
-#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
+#if MM_SH25 && MM_WINGS != 1 && MM_WINGS != 6   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it; repair 136: in the conservatory gfDraw) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* ROUND 14, both judges: "the conservatory is unchanged from before round
        11: give it its own centre of interest (a fountain, a stove-pipe heater,
@@ -41116,6 +41372,9 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
 #if MM_WINGS >= 3
   /* round 24's drawings carry their form in their own paint */
   if (shape > 44.5) { gBedLeaf = 0.0; return 0.0; }
+#endif
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (shape > 24.5 && shape < 25.5) { gBedLeaf = 0.0; return 0.0; }   // (repair 136: gfDraw paints it)
 #endif
   gBedLeaf = 0.0;
   gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0;
@@ -42336,7 +42595,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h = mix(h, max(h, fh), step(1.0e-5, fh));
 #endif
 #if MM_STONES == 1
-#if MM_SH25 && MM_WINGS != 1   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it) */
+#if MM_SH25 && MM_WINGS != 1 && MM_WINGS != 6   /* (repair 99: in the maze ftDraw draws 25 and reliefH returns 0 for it; repair 136: in the conservatory gfDraw) */
   } else if (shape < 25.5) {              // 25 -- a conservatory fountain
     /* CARVED, in the same metres shapeField draws it in: the basin panelled
        between pilasters with a mask in each panel and a moulded rim; the
@@ -43028,7 +43287,11 @@ void main(){
 #if MM_WINGS >= 4
   /* (performance pass, 2026-10-02: a round-25 drawing's normal is set
      outright just below, so its two noise fields here are not taken) */
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (vShape <= 61.5 && (vShape < 24.5 || vShape > 25.5))   // (repair 136: nor the drawn fountain's)
+#else
   if (vShape <= 61.5)
+#endif
 #endif
 #if MM_SH40
   N = normalize(N + vec3((mmFbm1k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 126d, the link: one)
@@ -43046,6 +43309,9 @@ void main(){
      the outline's gradient, a coarse derivative, it lit every drawn edge
      in 2x2 blocks: the stepping this round exists to remove) */
   if (vShape > 61.5) N = normalize(vec3(0.0, 0.30, 1.0));
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  if (vShape > 24.5 && vShape < 25.5) N = normalize(vec3(0.0, 0.30, 1.0));   // (repair 136: gfDraw's form is in its paint)
+#endif
 #endif
 #if MM_WINGS == 3
   /* (round 29 graft, GRISAILLE's: and the Sleeping Quarters' drawings,
@@ -44247,7 +44513,7 @@ void main(){
      as the bed's coping is, and the falling sheet a cool, lighter grey-blue. */
   float waterM = 0.0;
 #if MM_STONES == 1 || MM_BUST == 1
-#if (MM_SH25 && !(MM_WINGS == 1 && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below) */
+#if (MM_SH25 && !((MM_WINGS == 1 || MM_WINGS == 6) && MM_STONES == 1)) || MM_SH26   /* (repair 99: the maze's 25 takes gFtCol and gFtWater below; repair 136: and the conservatory's) */
   if (vShape > 24.5 && vShape < 26.5) {
     vec2  fm   = (vUv - vec2(0.5, 0.0)) * vSize;
     float lum  = max(mmLum(albedo), 0.02);
@@ -44267,15 +44533,20 @@ void main(){
   }
 #endif
 #endif
-#if MM_STONES == 1 && MM_WINGS == 1
+#if MM_STONES == 1 && (MM_WINGS == 1 || MM_WINGS == 6)
   /* (round 29 graft, GRISAILLE's) the maze court's drawn fountain in its own
-     stone and water, at the prop's own light without its material noise */
+     stone and water, at the prop's own light without its material noise
+     (round 61 repair 136: and the conservatory's, gfDraw's) */
 #if MM_SH25
   if (vShape > 24.5 && vShape < 25.5) {
     wgOn = 1.0;
     float Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
     albedo = gFtCol*Ew;
+#if MM_WINGS == 6
+    wgE = gFtE*vec3(0.85, 0.80, 0.70);   // (repair 136: its ink is in gWgShade, its light one value in one colour -- the link budget)
+#else
     wgInk = gFtInk; wgMoon = gFtMoon; wgE = gFtEmit;
+#endif
     waterM = gFtWater;
   }
 #endif
@@ -44851,6 +45122,11 @@ void main(){
   }
 #endif
   glossP = mix(glossP, uGloss*2.4, waterM);        // falling water catches the lamp
+#if MM_STONES == 1 && MM_WINGS == 6 && MM_SH25
+  /* (repair 136: dressed stone is matt -- at the planting's waxy gloss the
+     lamp laid a broad brown sheen over the drawn fountain and its pools) */
+  if (vShape > 24.5 && vShape < 25.5) glossP = uGloss*mix(0.12, 2.4, waterM);
+#endif
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
 #if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
