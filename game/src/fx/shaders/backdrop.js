@@ -27660,26 +27660,68 @@ float wfStaging(vec2 m, vec2 msz, float px, float kq, bool paint){
 }
 #endif
 
+/* (round 61 repair 118b, the link budget: each drawing's line by its own
+   shape's flag -- the size is the same constant for every pixel of a quad,
+   and a program that draws one of these drawings carried all twenty of its
+   tests and returns: the Passages', which draws only 66, carried nineteen) */
 float wfNom(float s){
-  if (s < 62.5) return 2.12;   // the clock
+#if (MM_SHM1 >> 15) != 0 || (MM_SHM2 & 7) != 0
+  if (s < 62.5) return 2.12;   // the clock (and any of 45-61)
+#endif
+#if MM_SH63
   if (s < 63.5) return 1.04;   // the hall chair
+#endif
+#if MM_SH64
   if (s < 64.5) return 2.02;   // the vitrine
+#endif
+#if MM_SH65
   if (s < 65.5) return 1.56;   // the torchere
+#endif
+#if MM_SH66
   if (s < 66.5) return 1.25;   // the hall table and what is on it
+#endif
+#if MM_SH67
   if (s < 67.5) return 1.08;   // the umbrella stand
+#endif
+#if MM_SH68
   if (s < 68.5) return 2.75;   // the pier glass and its console
+#endif
+#if MM_SH69
   if (s < 69.5) return 1.00;   // a headstone
+#endif
+#if MM_SH70
   if (s < 70.5) return 1.27;   // a table tomb
+#endif
+#if MM_SH71
   if (s < 71.5) return 2.44;   // the angel
+#endif
+#if MM_SH72
   if (s < 72.5) return 1.04;   // the gilt chair
+#endif
+#if MM_SH73
   if (s < 73.5) return 2.70;   // the Celtic cross
+#endif
+#if MM_SH74
   if (s < 74.5) return 1.30;   // a potted plant
+#endif
+#if MM_SH75
   if (s < 75.5) return 1.55;   // a planting bed
+#endif
+#if MM_SH76
   if (s < 76.5) return 1.60;   // the plant stand
+#endif
+#if MM_SH77
   if (s < 77.5) return 1.00;   // (77, the staging, is sized to the room)
+#endif
+#if MM_SH78
   if (s < 78.5) return 2.05;   // the grand piano and its stool
+#endif
+#if MM_SH79
   if (s < 79.5) return 0.30;   // 79, a fan dropped on the floor
+#endif
+#if (MM_SHM2 >> 24) != 0
   if (s > 83.5) return 1.15;   // 84, the potting bench (round 34 graft)
+#endif
   return 1.56;                 // 80, a birdcage on its stand (graft)
 }
 /* which way it faces: the room's seed turns some round */
@@ -43948,7 +43990,9 @@ void main(){
      23, 27 and 86 -- of round 23's made things and the statue, only the bale) */
 #else
   float w23m = step(31.5, vShape)*(1.0 - step(35.5, vShape)*step(vShape, 37.5));
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   w23m = max(w23m, step(30.5, vShape)*step(vShape, 31.5));     // (round 29: the carved statue)
+#endif
 #endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
   if (mask < 0.004) discard;
@@ -43989,7 +44033,9 @@ void main(){
   float stSmall = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
 #endif
   /* (graft: the clean statue's normal is gentle at every size) */
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
+#endif
 #if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   stSmall = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
@@ -44025,6 +44071,8 @@ void main(){
 #if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   float cleanS = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
+#elif MM_SH31 == 0
+  float cleanS = 0.0;   /* (repair 118b, the link budget: by the shape's own flag) */
 #else
   float cleanS = step(30.5, vShape) * step(vShape, 31.5);
   edge *= 1.0 - 0.85*cleanS;
@@ -45235,19 +45283,25 @@ void main(){
        painted front and through the bear's belly: "the floor grain shows at
        its belly", survey 36's judge) */
     if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5))
-#else
+#elif MM_SH50 || MM_SH51 || MM_SH52   /* (repair 118b, the link budget: by the shapes' own flags) */
     if (vShape > 49.5 && vShape < 52.5)
+#else
+    if (false)
 #endif
       Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
     /* (...and the four-poster a step under it: without the cloud its
        counterpane came up a flat pale panel -- the defect judge 1 named on
        another build's bed) */
+#if MM_SH50
     if (vShape > 49.5 && vShape < 50.5) Ew *= 0.62;
+#endif
     /* (round 29 graft, both judges on the fight: the dormitory's beds and
        washstands set low in tone -- the near file behind the Kid -- go down
        a full stop, not the tenth the shared tone term gives a drawing) */
+#if MM_SH51 || MM_SH52
     if (vShape > 50.5 && vShape < 52.5) Ew *= mix(0.50, 1.0, smoothstep(0.0, 0.70, vTone));
-#if MM_WINGS == 4
+#endif
+#if MM_WINGS == 4 && MM_SH72   /* (repair 118b, the link budget: by the shape's own flag) */
     /* (round 61 repair 40: the ballroom's gilt chair, 72, the same -- the
        'cloth' wing's blotch laid a grey cloud over its gilding and velvet,
        and the frame's lit and shaded edges were lost in it) */
@@ -45691,7 +45745,7 @@ void main(){
        the same 0.30 of wrapped diffuse whatever its distance from the flame.
        This is the falloff a painter puts in -- brightest at the burner, dying
        out up the chain. */
-#if MM_SH27
+#if MM_SH27 || MM_SH22 == 0   /* (repair 118b, the link budget: no pendant, 22, in the program) */
     vec2  soc = vec2(0.0, vSize.y - 0.46);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: a standard, no pendant) */
 #else
     vec2  soc = (vShape < 22.5) ? vec2(0.0, 0.62) : vec2(0.0, vSize.y - 0.46);
@@ -45847,9 +45901,14 @@ void main(){
   float pfOn = (1.0 - isFit) * (1.0 - wgUp);   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
-  float pfOn = (1.0 - isFit) * (1.0 - wgUp)
+  float pfOn = (1.0 - isFit) * (1.0 - wgUp)   /* (repair 118b, the link budget: by the shapes' own flags) */
+#if MM_SH28
              * (1.0 - step(27.5, vShape)*step(vShape, 28.5))
-             * (1.0 - step(5.5, vShape)*step(vShape, 6.5));
+#endif
+#if MM_SH6
+             * (1.0 - step(5.5, vShape)*step(vShape, 6.5))
+#endif
+             ;
 #endif
   float pfPx = max(max(mpp.x, mpp.y), 1e-5);
   /* 1. the foot */
@@ -45925,7 +45984,7 @@ void main(){
 #endif
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
-#if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
+#if MM_SH40 == 0 && (MM_SH28 || MM_SH30)   /* (repair 119b, the link budget: as above; repair 118b: by the shapes' own flags) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) glossP = uGloss*0.12;
 #endif
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
@@ -46346,7 +46405,9 @@ void main(){
   rim *= 1.0 - 0.70*gRug130;   // (repair 130 B: see sil)
 #endif
 #if MM_SH40 == 0 && MM_SH27 == 0   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
+#endif
 #if MM_SH38
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
 #endif
@@ -46498,18 +46559,26 @@ void main(){
   /* (round 35: the four-poster's wine velvet and counterpane are a material
      fact -- held at the chroma a dyed silk keeps, or the key's warmth turned
      the whole bed one beige panel) */
+#if MM_SH50   /* (repair 118b, the link budget: by the shape's own flag, as below) */
   if (vShape > 49.5 && vShape < 50.5) { satK = max(uPropSat, 0.60); satM = max(uPropSatMax, 0.85); }
+#endif
 #if MM_WINGS == 4
   /* (round 61 repair 40: a gilt chair is GOLD -- a material fact, as the
      candelabrum's gilt is in the Heart; at 0.42 it came back putty) */
+#if MM_SH72
   if (vShape > 71.5 && vShape < 72.5) { satK = max(uPropSat, 0.54); satM = max(uPropSatMax, 0.76); }
+#endif
   /* (round 61 repair 47: and the torchere's brass -- measured at 0.53-0.59,
      the cap, a putty) */
+#if MM_SH65
   if (vShape > 64.5 && vShape < 65.5) { satK = max(uPropSat, 0.54); satM = max(uPropSatMax, 0.76); }
+#endif
   /* (round 61 repair 49: and the hall's mahogany -- the clock, the vitrine,
      the pier table. The vitrine's cornice measured 0.50 off a paint of 0.79:
      under the cap its lit edges came back a pink putty) */
+#if MM_SH62 || MM_SH64 || (MM_SH66 && (MM_T66 & 1))   /* (the pier table: 66 under seed 40, T66 bit 1) */
   if ((vShape > 61.5 && vShape < 62.5) || (vShape > 63.5 && vShape < 64.5) || (vShape > 65.5 && vShape < 66.5 && vSeed < 40.0)) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.72); }
+#endif
 #endif
 #endif
 #endif
