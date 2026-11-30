@@ -17559,8 +17559,11 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   amp = 0.46;   // (repair 137b C: the pile at its full strength, 0.38 before)
 #endif
   gRnPX = pX; gRnPY = pY;
-  /* its ends: a plain woven band before the fringe */
-  col = mix(col, head, rnIn(tEnd - 0.045, pY));
+  /* its ends: a plain woven band before the fringe. (Repair 137b D: never
+     under a pixel and a half along the runner, so where its far end lies at
+     the wall it is still a bound end -- a dark band, then the fringe --
+     and not a runner running off into the dark) */
+  col = mix(col, head, rnIn(tEnd - max(0.045, 1.5*pY), pY));
   /* worn: paler and flatter down the middle, where the feet go */
   float tr = (1.0 - smoothstep(0.12, 0.62, ax/hw))*(0.80 + 0.20*sin(p.y*0.73 + 1.1));
   col = mix(col, vec3(mmLum(col))*vec3(1.20, 1.04, 0.86) + 0.010, 0.26*tr);
@@ -20537,7 +20540,9 @@ void main(){
     {
       float tE = max(w.y - farEnd, nearEnd - w.y);       // metres past the nearer end
       float sF = (w.x - uRunX)/0.030, id = floor(sF);
-      float len = 0.22*(0.80 + 0.20*fract(id*0.618 + 0.31));
+      /* (repair 137b D: never under a pixel and six-tenths long, so the far
+         end's fringe is a pale edge past its band and not lost) */
+      float len = max(0.22*(0.80 + 0.20*fract(id*0.618 + 0.31)), 1.6*gRnPY);
       float tt = clamp(tE/len, 0.0, 1.0);
       float hS = 0.0095*(1.0 - 0.40*tt);
       float dS = (fract(sF) - 0.5)*0.030 - 0.0045*sin(tE*24.0 + id*2.1)*tt;
