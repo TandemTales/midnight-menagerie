@@ -27572,12 +27572,16 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
     float h = mmHash11(seed*5.7 + fi*3.31 + 0.2);
     float has = max(i < 2 ? 1.0 : two*step(0.30, fract(h*17.3)), onBl);
     float side = i < 2 ? sd : -sd;
-    float turned = step(0.68, fract(h*5.3))*(1.0 - onBl);
+    float turned = step(0.80, fract(h*5.3))*(1.0 - onBl);   // (119g B: one in five, was one in three)
     /* (119c: a leaf on the ground a little more open to the eye -- at 0.38
        its lobes came back as a cross of flat paddles, its veins under a
        pixel; on a bale, lying flat) */
     float s = turned > 0.5 ? 0.60 + 0.12*fract(h*7.7) : (0.44 + 0.14*fract(h*7.7))*(1.0 - 0.08*onBl);
-    float R = min((0.12 + 0.10*fract(h*3.7))*H, 0.088*H/s)*mix(1.0, 0.94, onBl);
+    /* (ROUND 61 REPAIR 119g B, survey 37's pair judges: "every floor leaf is
+       still the same three-lobe stamp at a few rotations", "one repeated
+       lobed shape". On the ground the sizes over a wider range -- a small
+       young leaf to one half again the old largest, as the quad lets it) */
+    float R = min(mix((0.088 + 0.20*fract(h*3.7))*H, (0.12 + 0.10*fract(h*3.7))*H, onBl), mix(0.094, 0.088, onBl)*H/s)*mix(1.0, 0.94, onBl);
     float ax = i < 2 ? F.x*bA + (b0 + b1*fi + 0.08*fract(h*9.1))*H : F.x*0.75 + 0.10*H;
     float i1B = onBl*step(0.5, fi)*step(fi, 1.5);
     R = mix(R, clamp((W - 0.075*H - pX - 1.06*pR)/2.12, 0.03*H, R), i1B);
@@ -27595,7 +27599,7 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
     vec2 rb = vec2(1.0 - tb*tb, 2.0*tb)/(1.0 + tb*tb)*(fract(h*6.3) < 0.5 ? 1.0 : -1.0);
     /* its stalk, from the vine to the blade's basal sinus (119c: it met the
        blade's middle, and the leaf had no base) */
-    float dP = mmSeg2(m, vec2(ax - side*0.03*H, ay), c - 0.40*vec2(rb.x*R, rb.y*R*s), 0.0045*H);
+    float dP = mmSeg2(m, vec2(ax - side*0.03*H, ay), c - 0.40*vec2(rb.x*R, rb.y*R*s), mix(0.0054, 0.0045, onBl)*H);   // (119g B: on the ground a stalk a little stouter, to carry at 1x)
     vec2 g = (m - c)/vec2(R, R*s);
     vec2 a = vec2(g.x*rb.x + g.y*rb.y, g.y*rb.x - g.x*rb.y);
     /* the five lobes by the angle's cosine, cos 5t from cos t -- no atan */
@@ -27607,7 +27611,18 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
        deep narrow basal sinus where the stalk comes in, so the blade is a
        leaf's outline: broad, heart-based, five-pointed) */
     float k5 = max(c5, 0.0), k52 = k5*k5, k54 = k52*k52;
-    float re = (0.73 + 0.27*sqrt(max(0.5 + 0.5*c5, 0.0)) + 0.06*k54*k54)*(1.0 - 0.40*smoothstep(-0.91, -1.0, ct));
+    /* (ROUND 61 REPAIR 119g B: on the ground each leaf one of three: deep
+       five-lobed, its sinuses cut to under two-thirds of it; broad, five shallow
+       scallops on a round heart; or three-lobed, the back pair of lobes not
+       grown so the blade is a trident on a rounded base. And its two halves
+       unlike -- one side's lobes longer. A leaf in a bale's straw as 119e
+       left it) */
+    float kd = fract(h*11.3);
+    vec3 shp = kd < 0.38 ? vec3(0.62, 0.38, 0.06) : (kd < 0.70 ? vec3(0.85, 0.15, 0.03) : vec3(0.64, 0.36, 0.07));
+    shp = mix(shp, vec3(0.73, 0.27, 0.06), onBl);
+    float bk = mix(kd < 0.70 ? 1.0 : smoothstep(-0.62, -0.30, ct), 1.0, onBl);
+    float asy = 1.0 + 0.30*(fract(h*19.7) - 0.5)*(a.y/max(la, 1e-5))*(1.0 - onBl);
+    float re = (shp.x + (shp.y*sqrt(max(0.5 + 0.5*c5, 0.0)) + shp.z*k54*k54)*bk*asy)*(1.0 - 0.40*smoothstep(-0.91, -1.0, ct));
     float rr = la/re;
     float dL = (la - re)*R*s;
     dP = mix(1e3, dP, has); dL = mix(1e3, dL, has);
@@ -42874,8 +42889,7 @@ void main(){
      draws them, and the shaded ones turned from the sky -- 0.70 of the way
      up on every blade there was the lime: both halves lit) */
   gPkUf = pkLeafF();
-  float upN = mix(smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0)),
-                  max(smoothstep(-0.10, 0.10, gPkUf), 0.40), gPkOB);
+  float upN = max(smoothstep(-0.10, 0.10, gPkUf), 0.40*gPkOB);   // (119g B: and on the ground)
   N = normalize(mix(N, vec3(0.0, mix(0.12, 0.50, upN), 0.92), gPkLeaf*smoothstep(1.5, 3.5, gPkLx)));
 #endif
 #endif
@@ -43525,7 +43539,6 @@ void main(){
           float pyl = pxm/max(gPkLp.w, 1e-4);
           float lodC = mmLod(gPkLp.w*0.9, pxm);   // (119e: taken here, for the bale's blades below as well)
           float sgU = fract(lh*2.7) < 0.5 ? 1.0 : -1.0;
-          float up = smoothstep(-pyl, pyl, la.y*sgU);
           /* (repair 119d: a leaf lying in a bale's straw is a flat blade
              open to the sky -- both its halves lit, the crease a step) */
           /* (repair 119e, both of 119d's judges: "flat bright lime smears",
@@ -43540,7 +43553,7 @@ void main(){
              hottest clump's glow. A blade of a few pixels still lifted, as
              119e found, or it is a dark speck) */
           float upF = smoothstep(-1.0, 1.0, gPkUf/clamp(2.5*pyl/max(length(la), 0.25), 0.03, 0.60));
-          up = mix(up, max(upF, mix(0.80, 0.18, lodC)), gPkOB);
+          float up = max(upF, gPkOB*mix(0.80, 0.18, lodC));   // (119g B: on the ground too -- the midrib's one straight split was the "hard light/shadow split down the middle")
           /* (repair 119c, both of 119b's judges: "rubbery, blocky lobes
              with no edge or vein", "flat, blocky, stair-stepped paddles with
              no vein or curl". Drawn as a leaf at its screen size:
@@ -43579,7 +43592,7 @@ void main(){
             float s3 = length(vec2(gPkLr.z*(rbL.x*n3.x - rbL.y*n3.y), gPkLr.z*gPkLr.w*(rbL.y*n3.x + rbL.x*n3.y)));
             vMid = mmInkP(length(q0 - e1*t1)*s1*lpx, 1.0, 1.70 - 0.70*t1);
             vLat = mmInkP(length(q0 - e2*t2)*s2*lpx, 1.0, 1.40 - 0.60*t2);
-            vBas = mmInkP(length(q0 - e3*t3)*s3*lpx, 1.0, 1.20 - 0.50*t3);
+            vBas = mmInkP(length(q0 - e3*t3)*s3*lpx, 1.0, 1.20 - 0.50*t3)*step(fract(lh*11.3), 0.70 + gPkOB);   // (119g B: a three-lobed blade has no back pair)
           }
           float lpxS = gPkLp.w*lpx;                           // the blade's height in pixels
           float vein = max(vMid*smoothstep(3.0, 5.5, lpxS), max(vLat, vBas)*smoothstep(4.5, 7.5, lpxS))
