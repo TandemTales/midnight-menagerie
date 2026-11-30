@@ -26893,7 +26893,11 @@ float wfBirdcage(vec2 q, float px, float seed, float kq, bool paint){
    A Victorian wirework plant stand: three half-moon tiers on scrolled iron
    legs, a pot of trailing ivy or a fern on each, the ivy hanging over the
    edges in strings of leaves. */
-float wfStand(vec2 q, float px, float seed, float kq, bool paint){
+/* (trim 136: the pot on the tier is drawn by wfPlantAt's ONE wfPlant -- the
+   program compiled the whole potted plant twice, once for 74 and once
+   here; dd is that plant's distance in the stand's units, its paint still
+   in gWfCol and gWfInk) */
+float wfStand(vec2 q, float px, float dd, float kq, bool paint){
   float ax = abs(q.x);
   float t0;
   float legs = min(wfSegT(vec2(ax, q.y), vec2(0.40, 0.0), vec2(0.20, 1.18), 0.016, 0.012, t0),
@@ -26909,18 +26913,7 @@ float wfStand(vec2 q, float px, float seed, float kq, bool paint){
   float pd = 1e3;
   vec3 pcol = vec3(0.0);
   float pink = 0.0;
-  /* the pots on the tiers: the nearest tier's two */
-  float ti = clamp(floor((q.y - 0.34 + 0.20)/0.40), 0.0, 2.0);
-  for (int j = 0; j < 1; j++){
-    float y = 0.35 + ti*0.40;
-    float hw = 0.40 - ti*0.09;
-    float cx = (step(0.0, q.x) - 0.5)*hw*1.05;
-    float sd = seed*5.0 + ti*3.1 + float(j)*1.7;
-    float scl = 0.36;
-    vec2 pq = (q - vec2(cx, y))/scl;
-    float dd = wfPlant(pq, px/scl, sd, kq, paint)*scl;
-    if (dd < pd) { pd = dd; pcol = gWfCol; pink = gWfInk; }
-  }
+  if (dd < pd) { pd = dd; pcol = gWfCol; pink = gWfInk; }
   float d = min(min(legs, tiers), pd);
   if (!paint || d > WF_GONE) return d;
   vec3 iron = vec3(0.12, 0.13, 0.12);
@@ -26932,6 +26925,26 @@ float wfStand(vec2 q, float px, float seed, float kq, bool paint){
   gWfMoon = 0.25*wfIn(pd, px);
   gWfCol = col; gWfInk = ink;
   return d;
+}
+/* 74 and 76 through one wfPlant: a potted plant (st false) in its own
+   units, or (st true) the stand's pot on the nearest tier's side, scaled
+   0.36 into the stand's units, and the stand drawn round it */
+float wfPlantAt(vec2 q, float px, float seed, float kq, bool paint, bool st){
+  vec2 pq = q;
+  float ppx = px, sd = seed;
+  if (st) {
+    /* the pots on the tiers: the nearest tier's two */
+    float ti = clamp(floor((q.y - 0.34 + 0.20)/0.40), 0.0, 2.0);
+    float y = 0.35 + ti*0.40;
+    float hw = 0.40 - ti*0.09;
+    float cx = (step(0.0, q.x) - 0.5)*hw*1.05;
+    sd = seed*5.0 + ti*3.1;
+    pq = (q - vec2(cx, y))/0.36;
+    ppx = px/0.36;
+  }
+  float dd = wfPlant(pq, ppx, sd, kq, paint);
+  if (!st) return dd;
+  return wfStand(q, px, dd*0.36, kq, paint);
 }
 
 /* ── 77 THE STAGING ────────────────────────────────────────────────────────
@@ -27080,14 +27093,22 @@ float wfDraw(vec2 m, vec2 msz, float s, float seed, float px, bool paint){
 #endif
 #if MM_WINGS == 6
   if (false) {}
+  /* (trim 136: the plant (74) and the stand's pots (76) share ONE wfPlant,
+     wfPlantAt -- a pixel is only ever one of the two) */
 #if MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74
-  else if (s < 74.5)      d = wfPlant(q, qpx, seed, kq, paint);
+#if MM_SH76 && MM_SH75
+  else if (s < 74.5 || (s > 75.5 && s < 76.5)) d = wfPlantAt(q, qpx, seed, kq, paint, s > 74.5);
+#elif MM_SH76
+  else if (s < 76.5) d = wfPlantAt(q, qpx, seed, kq, paint, s > 74.5);
+#else
+  else if (s < 74.5)      d = wfPlantAt(q, qpx, seed, kq, paint, false);
+#endif
 #endif
 #if MM_SH75
   else if (s < 75.5) d = wfBed(q, qpx, seed, kq, paint);
 #endif
-#if MM_SH76
-  else if (s < 76.5) d = wfStand(q, qpx, seed, kq, paint);
+#if MM_SH76 && !(MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74)
+  else if (s < 76.5) d = wfPlantAt(q, qpx, seed, kq, paint, true);
 #endif
 #if MM_SH84
   else if (s > 83.5) d = wfPotBench(q, qpx, seed, kq, paint);   // 84 (round 34 graft)
