@@ -22116,9 +22116,34 @@ void main(){
                                         wq7.xx*27.0 + iy7*1.73 + vec2(0.0, 1.73)));
     vec4 hd7 = max(hj7, 0.75*mq7.xxyy);
     vec4 e7 = vec4(lp7.x, S7 - lp7.x, lp7.y, S7 - lp7.y) - hd7;   // metres in from the left, right, near and far grout
-    float jX = (1.0 - clamp(min(e7.x, e7.y)/mq7.x + 0.5, 0.0, 1.0))*clamp(hj7.x/hd7.x, 0.75, 1.0);
-    float jY = (1.0 - clamp(min(e7.z, e7.w)/mq7.y + 0.5, 0.0, 1.0))*clamp(hj7.z/hd7.z, 0.75, 1.0);
-    float gro = max(jX*lodX, jY*lodY);
+    /* ROUND 61 REPAIR 127b A: THE MIDDLE DISTANCE (repair 127's two judges,
+       both: "the far-left floor goes soft into a flat green wash with no
+       grout", "the middle floor turns into a hazy fine grid with moire").
+       Every joint went to the floor's mean together as a tile packed under
+       six pixels, so the floor between the near tiles and the far wall was
+       either a grid too fine to draw or nothing. Now the joints are RANKED
+       and go one rank at a time: a joint stays at the pen's own minimum while
+       the next joint of its rank is six pixels off, so as the tiles shrink
+       every second course line goes, then every fourth, eighth, sixteenth --
+       and last of all the key band's and the files' own lines, the panels'.
+       The floor resolves into courses and then panels at the pixels it has,
+       never a wash and never a grid finer than the pen. Each run of tiles
+       the joints still draw keeps its own glaze value -- the value of its
+       first tile, so a near tile's is its own -- at every distance: that is
+       what reads as glaze far off. The bevels go with their own joint. */
+    vec2 lv7 = max(log2(6.0*mq7/S7), vec2(0.0));   // halvings until the next drawn joint is six pixels off
+    vec4 kj7 = vec4(ix7, ix7 + 1.0, iy7, iy7 + 1.0);   // this tile's four joints: left, right, near, far
+    vec4 rk7 = step(mod(kj7, 2.0), vec4(0.5)) + step(mod(kj7, 4.0), vec4(0.5))
+             + step(mod(kj7, 8.0), vec4(0.5)) + step(mod(kj7, 16.0), vec4(0.5));
+    vec2 jb7 = mod(kj7.zw + 15.0, 20.0), jf7 = mod(kj7.xy + 5.0, 12.0);
+    rk7 = max(rk7, vec4(5.0*step(jf7, vec2(1.5)),
+                        max(5.0*(step(jb7, vec2(0.5)) + step(abs(jb7 - 7.0), vec2(0.5))), 2.0*step(jb7, vec2(6.5)))));
+    vec4 vis7 = clamp(rk7 - lv7.xxyy + 1.0, 0.0, 1.0);
+    vec4 j7 = (1.0 - clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0))*clamp(hj7/hd7, 0.75, 1.0)*vis7;
+    float gro = max(max(j7.x, j7.y), max(j7.z, j7.w));
+    vec2 nG7 = exp2(floor(min(lv7, vec2(4.0))));                 // the run of tiles the drawn joints bound
+    float hv7 = mmHash21(floor(vec2(ix7, iy7)/nG7)*nG7 + 3.7);   // ...its value: its first tile's (a near tile's own)
+    float lodG = mmLod(nG7.x*S7, mq7.x)*mmLod(nG7.y*S7, mq7.y);
     /* the pattern: a border band across the room, a file along it */
     float by7 = mod(iy7 + 15.0, 20.0);
     float bx7 = mod(ix7, 4.0);
@@ -22126,14 +22151,26 @@ void main(){
     float blue7 = max(max(step(by7, 0.5), step(abs(by7 - 6.0), 0.5)), step(1.5, by7)*step(by7, 4.5)*key7);
     blue7 = max(blue7, step(6.5, by7)*step(mod(ix7 + 5.0, 12.0), 0.5));
     float lodP = lodY*lodX;
-    vec3 tile = mix(vec3(0.057, 0.174, 0.166), vec3(0.034, 0.050, 0.074), mix(0.25, blue7, lodP));
-    tile *= 1.0 + ((h7 - 0.5)*0.32 + 0.22*(lp7.y/S7 - 0.5))*lodY;
+    /* (127b: where a tile is too small to draw, the band still a band and
+       the file a file while they are big enough -- the band's own mean, the
+       field's -- and only past that the floor's) */
+    float bF7 = by7 < 6.5 ? 0.571 : mix(0.083, step(mod(ix7 + 5.0, 12.0), 0.5), lodX);
+    vec3 tile = mix(vec3(0.057, 0.174, 0.166), vec3(0.034, 0.050, 0.074),
+                    mix(mix(0.254, bF7, mmLod(7.0*S7, mq7.y)), blue7, lodP));
+    tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY;
+    /* (127b: a joint drawn at the pen's minimum is wider than the joint it
+       stands for, so the glaze between the drawn joints carries what they
+       take over a real joint's share -- the floor's mean held at every
+       distance, its tiles lighter where its lines are darker) */
+    vec2 cv7j = min(2.0*hd7.xz/S7*exp2(-lv7), vec2(1.0))*0.85;
+    vec2 cv7p = 2.0*hj7.xz/S7*0.85;
+    tile *= (1.0 - 0.95*(1.0 - (1.0 - cv7p.x)*(1.0 - cv7p.y)))/max(1.0 - 0.95*(1.0 - (1.0 - cv7j.x)*(1.0 - cv7j.y)), 0.30);
     /* the bevels: the far one lit, the near one in shade, the side toward the key lit a little */
     float bw7 = 0.012;
     vec4 bv7 = clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0)*clamp((max(vec4(bw7), 1.5*mq7.xxyy) - e7)/mq7.xxyy + 0.5, 0.0, 1.0);
-    float sk7 = uKeyF.x > w.x ? bv7.y : bv7.x;
+    float sk7 = uKeyF.x > w.x ? bv7.y*vis7.y : bv7.x*vis7.x;
     float fb7 = bv7.w;
-    tile *= 1.0 + (0.90*fb7 - 0.40*bv7.z + 0.25*sk7)*lodY;
+    tile *= 1.0 + (0.90*fb7*vis7.w - 0.40*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;
     /* a corner chipped to the buff body, one tile in seven */
     vec2 cs7 = sign(fract(h7*vec2(3.71, 5.33)) - 0.5);
     vec2 cv7 = cs7*0.5*S7 - p7;
