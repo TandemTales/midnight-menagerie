@@ -27693,26 +27693,68 @@ float wfStaging(vec2 m, vec2 msz, float px, float kq, bool paint){
 }
 #endif
 
+/* (round 61 repair 118b, the link budget: each drawing's line by its own
+   shape's flag -- the size is the same constant for every pixel of a quad,
+   and a program that draws one of these drawings carried all twenty of its
+   tests and returns: the Passages', which draws only 66, carried nineteen) */
 float wfNom(float s){
-  if (s < 62.5) return 2.12;   // the clock
+#if (MM_SHM1 >> 15) != 0 || (MM_SHM2 & 7) != 0
+  if (s < 62.5) return 2.12;   // the clock (and any of 45-61)
+#endif
+#if MM_SH63
   if (s < 63.5) return 1.04;   // the hall chair
+#endif
+#if MM_SH64
   if (s < 64.5) return 2.02;   // the vitrine
+#endif
+#if MM_SH65
   if (s < 65.5) return 1.56;   // the torchere
+#endif
+#if MM_SH66
   if (s < 66.5) return 1.25;   // the hall table and what is on it
+#endif
+#if MM_SH67
   if (s < 67.5) return 1.08;   // the umbrella stand
+#endif
+#if MM_SH68
   if (s < 68.5) return 2.75;   // the pier glass and its console
+#endif
+#if MM_SH69
   if (s < 69.5) return 1.00;   // a headstone
+#endif
+#if MM_SH70
   if (s < 70.5) return 1.27;   // a table tomb
+#endif
+#if MM_SH71
   if (s < 71.5) return 2.44;   // the angel
+#endif
+#if MM_SH72
   if (s < 72.5) return 1.04;   // the gilt chair
+#endif
+#if MM_SH73
   if (s < 73.5) return 2.70;   // the Celtic cross
+#endif
+#if MM_SH74
   if (s < 74.5) return 1.30;   // a potted plant
+#endif
+#if MM_SH75
   if (s < 75.5) return 1.55;   // a planting bed
+#endif
+#if MM_SH76
   if (s < 76.5) return 1.60;   // the plant stand
+#endif
+#if MM_SH77
   if (s < 77.5) return 1.00;   // (77, the staging, is sized to the room)
+#endif
+#if MM_SH78
   if (s < 78.5) return 2.05;   // the grand piano and its stool
+#endif
+#if MM_SH79
   if (s < 79.5) return 0.30;   // 79, a fan dropped on the floor
+#endif
+#if (MM_SHM2 >> 24) != 0
   if (s > 83.5) return 1.15;   // 84, the potting bench (round 34 graft)
+#endif
   return 1.56;                 // 80, a birdcage on its stand (graft)
 }
 /* which way it faces: the room's seed turns some round */
@@ -41041,8 +41083,17 @@ void pcDeal(float seed, out vec4 lo, out vec4 up){
   vec4 loC = vec4(-0.02 + 0.04*h1, 0.28 + 0.08*h2, 0.52 + 0.16*h3, 0.0);
   lo = loA*kA + loB*kB + loC*kC;
   up = kA*vec4(loA.x + 0.36*(h2 - 0.5), 0.15 + 0.04*h1, 0.22 + 0.08*h2, 0.12*(h3 - 0.5))
-     + kB*vec4(loB.x + sd*(0.10 + 0.10*h3), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
+     + kB*vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
 }
+/* (round 61 repair 118b, both of 118's judges: the upper "looks like it
+   floats off its base", "a slab hanging in the air". A pair's upper case
+   stood out past the lower's end by up to a tenth of the quad, over the
+   boards, and leaned up off the lid by its lean. It stands on the lid now,
+   set to one side of it but never past its end -- its foot inside the
+   lower's, a hundredth in -- and it comes down by what its lean lifts its
+   far corner (gPcDr), so that corner is on the lid and the near one goes
+   down behind the lid's front arris, which the paint draws over it.) */
+float gPcDr = 0.0;
 /* a point (metres, from the upper case's foot centre) in that case's own
    frame: it leans by a, on the foot corner it rests on */
 vec4 gPcLo = vec4(0.0), gPcUp = vec4(0.0);   // (the stack's deal, taken once a pixel, in shapeField)
@@ -41410,7 +41461,8 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
     gPcCS = vec2(cos(up.w), sin(up.w));
     d = mmBox(p - vec2(lo.x, lo.z*0.5), vec2(lo.y, lo.z*0.5), 0.02);
     gPcSk = pcSink(uv, msz, lo);
-    vec2 pu = pcLean((p - vec2(up.x, lo.z))*msz + vec2(0.0, gPcSk), up.y*msz.x)/msz;
+    gPcDr = 2.0*up.y*msz.x*abs(gPcCS.y);              // (repair 118b: its lean, on the lid)
+    vec2 pu = pcLean((p - vec2(up.x, lo.z))*msz + vec2(0.0, gPcSk + gPcDr), up.y*msz.x)/msz;
     d = min(d, mmBox(pu - vec2(0.0, up.z*0.5), vec2(up.y, up.z*0.5), 0.02) + step(up.z, 0.001));
 #else
     d = mmBox(p - vec2(-0.10,0.22), vec2(0.24,0.22), 0.02);
@@ -43981,7 +44033,9 @@ void main(){
      23, 27 and 86 -- of round 23's made things and the statue, only the bale) */
 #else
   float w23m = step(31.5, vShape)*(1.0 - step(35.5, vShape)*step(vShape, 37.5));
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   w23m = max(w23m, step(30.5, vShape)*step(vShape, 31.5));     // (round 29: the carved statue)
+#endif
 #endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
   if (mask < 0.004) discard;
@@ -44022,7 +44076,9 @@ void main(){
   float stSmall = 0.0;   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
 #endif
   /* (graft: the clean statue's normal is gentle at every size) */
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   stSmall = max(stSmall, step(30.5, vShape) * step(vShape, 31.5) * 0.55);
+#endif
 #if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   stSmall = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
@@ -44058,6 +44114,8 @@ void main(){
 #if MM_SH40 || MM_SH27   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
   float cleanS = 0.0;   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
+#elif MM_SH31 == 0
+  float cleanS = 0.0;   /* (repair 118b, the link budget: by the shape's own flag) */
 #else
   float cleanS = step(30.5, vShape) * step(vShape, 31.5);
   edge *= 1.0 - 0.85*cleanS;
@@ -44295,11 +44353,16 @@ void main(){
       /* (round 61 repair 118: each case its own -- pcDeal: its size, where
          the upper stands and how it leans, its boards, its brace) */
       vec4  pLo = gPcLo, pUp = gPcUp;                        // (pcDeal, in shapeField)
-      float fyC = pLo.z*vSize.y - gPcSk;                     // the upper's foot (pcSink)
-      float upC = step(0.001, pUp.z)*step(fyC, sp.y)*max(step(pLo.z*vSize.y, sp.y), step(abs(sp.x - vSize.x*(0.5 + pUp.x)), pUp.y*vSize.x));
+      float fyC = pLo.z*vSize.y - gPcSk - gPcDr;             // the upper's foot (pcSink; repair 118b: and its lean, gPcDr)
+      /* (repair 118b: the pixel is the upper's only above that case's own
+         leaned foot, and above the lower lid's front arris with a pixel of
+         it to spare -- the arris is drawn across the upper's foot, so its
+         foot stands behind it, on the lid, never in the air over it) */
+      vec2  cU  = pcLean(vec2(sp.x - vSize.x*(0.5 + pUp.x), sp.y - fyC), pUp.y*vSize.x);
+      float arC = pLo.z*vSize.y - 2.0*gPcSk + 1.2*max(mpp.x, mpp.y);
+      float upC = step(0.001, pUp.z)*step(0.0, cU.y)*step(arC, sp.y)*max(step(pLo.z*vSize.y, sp.y), step(abs(cU.x), pUp.y*vSize.x));
       vec4  pcC = mix(pLo, pUp, upC);
-      vec2  cm  = vec2(sp.x - vSize.x*0.5 - pcC.x*vSize.x, sp.y - upC*fyC);
-      cm = mix(cm, pcLean(cm, pUp.y*vSize.x), upC);
+      vec2  cm  = mix(vec2(sp.x - vSize.x*(0.5 + pLo.x), sp.y), cU, upC);
       float ch  = pcC.z*vSize.y;
       float cw  = pcC.y*vSize.x;
 #else
@@ -44322,7 +44385,8 @@ void main(){
          is left (cm, cw, ch below); the lid and side are painted after it.
          The case is taken as deep as it is near wide.) */
       float ch0 = ch, cw0 = cw, cx0 = cm.x;
-      float sdW = 0.0, sdS = 1.0, lidT = 0.0;
+      float arL = 0.0;                                     // (repair 118b: the lid's lit front arris)
+      float sdW = 0.0, sdS = 1.0, lidT = 0.0, ftT = 0.0;
       {
         vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
         vec2  toC = cameraPosition.xz - ctr;
@@ -44333,6 +44397,9 @@ void main(){
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
         lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
+        /* (repair 118b: and how far the lens sees its foot run back up the
+           boards -- the side's foot rises toward its back as its top does) */
+        ftT = clamp(dd*(cameraPosition.y - topY + ch)/dep, 0.0, 0.22*ch)*(1.0 - upC);
         cm.x += sdS*sdW*0.5;
         cw   -= sdW*0.5;
         ch   -= lidT;
@@ -44508,10 +44575,18 @@ void main(){
         float yTop = ch + lidT*su*onS;                    // the front's or the side's top edge
         float onL  = step(yTop, cm.y)*step(0.8*lw, lidT);
         onS *= 1.0 - onL;
+        /* (round 61 repair 118b, judge 2 on the crawlspace's long case: "a
+           slab hanging in the air". The side ran down square to the front's
+           foot, so the case stood on nothing behind its front edge. A box on
+           the boards meets them along its side too: the side's foot rises
+           toward its back corner as its top does, the boards seen past it,
+           and its joints and rails run between that foot and its top) */
+        float sFt = ftT*su*onS;
+        gWgAlpha *= 1.0 - clamp((sFt - cm.y)/lw, 0.0, 1.0);
         /* the side: the same boards run back along it, their joints rising
            with its top toward the lid's back edge; a rail at its head and its
            foot; lit if it turns to the key, in shade if it turns away */
-        float yn   = cm.y*ch/max(yTop, 1e-4);
+        float yn   = (cm.y - sFt)*ch/max(yTop - sFt, 1e-4);
         float sby  = mod(yn, pp);
         float sLit = sdS*kx > 0.0 ? 1.45 : 0.42;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; the lit side was the wall's own value, and read as the wall through the case)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
@@ -44539,6 +44614,7 @@ void main(){
            the front all of it, the side the lens sees about half, the lid,
            facing up, none; so the corner between them stays a crisp step) */
         gFace89 = 1.0 - in0*(onL + 0.25*onS);
+        arL = onL*in0*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));   // (repair 118b: the arris, below)
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -44670,7 +44746,7 @@ void main(){
         float sD  = min(4.5*lw, ch0*0.10);                  // a few pixels deep
         float dv  = ch0 - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
         float vy  = 1.0 - smoothstep(sD - 1.5*lw, sD + 0.5*lw, dv);
-        float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0);
+        float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0)*(1.0 - arL);
         gWgShade *= 1.0 - 0.55*csh;
         /* the foot: one line where it sits, across the case it sits on */
         gWgShade *= 1.0 - 0.45*upC*(1.0 - smoothstep(0.4*lw, 1.2*lw, cm.y));
@@ -45268,19 +45344,25 @@ void main(){
        painted front and through the bear's belly: "the floor grain shows at
        its belly", survey 36's judge) */
     if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5))
-#else
+#elif MM_SH50 || MM_SH51 || MM_SH52   /* (repair 118b, the link budget: by the shapes' own flags) */
     if (vShape > 49.5 && vShape < 52.5)
+#else
+    if (false)
 #endif
       Ew = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;
     /* (...and the four-poster a step under it: without the cloud its
        counterpane came up a flat pale panel -- the defect judge 1 named on
        another build's bed) */
+#if MM_SH50
     if (vShape > 49.5 && vShape < 50.5) Ew *= 0.62;
+#endif
     /* (round 29 graft, both judges on the fight: the dormitory's beds and
        washstands set low in tone -- the near file behind the Kid -- go down
        a full stop, not the tenth the shared tone term gives a drawing) */
+#if MM_SH51 || MM_SH52
     if (vShape > 50.5 && vShape < 52.5) Ew *= mix(0.50, 1.0, smoothstep(0.0, 0.70, vTone));
-#if MM_WINGS == 4
+#endif
+#if MM_WINGS == 4 && MM_SH72   /* (repair 118b, the link budget: by the shape's own flag) */
     /* (round 61 repair 40: the ballroom's gilt chair, 72, the same -- the
        'cloth' wing's blotch laid a grey cloud over its gilding and velvet,
        and the frame's lit and shaded edges were lost in it) */
@@ -45724,7 +45806,7 @@ void main(){
        the same 0.30 of wrapped diffuse whatever its distance from the flame.
        This is the falloff a painter puts in -- brightest at the burner, dying
        out up the chain. */
-#if MM_SH27
+#if MM_SH27 || MM_SH22 == 0   /* (repair 118b, the link budget: no pendant, 22, in the program) */
     vec2  soc = vec2(0.0, vSize.y - 0.46);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: a standard, no pendant) */
 #else
     vec2  soc = (vShape < 22.5) ? vec2(0.0, 0.62) : vec2(0.0, vSize.y - 0.46);
@@ -45880,9 +45962,14 @@ void main(){
   float pfOn = (1.0 - isFit) * (1.0 - wgUp);   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
 #else
-  float pfOn = (1.0 - isFit) * (1.0 - wgUp)
+  float pfOn = (1.0 - isFit) * (1.0 - wgUp)   /* (repair 118b, the link budget: by the shapes' own flags) */
+#if MM_SH28
              * (1.0 - step(27.5, vShape)*step(vShape, 28.5))
-             * (1.0 - step(5.5, vShape)*step(vShape, 6.5));
+#endif
+#if MM_SH6
+             * (1.0 - step(5.5, vShape)*step(vShape, 6.5))
+#endif
+             ;
 #endif
   float pfPx = max(max(mpp.x, mpp.y), 1e-5);
   /* 1. the foot */
@@ -45958,7 +46045,7 @@ void main(){
 #endif
   /* (round 22: a sheared yew is ten thousand tiny leaves at every angle,
      so it has no sheen of its own to run along a spray) */
-#if MM_SH40 == 0 && (MM_SH28 || MM_SH30 || MM_SH27 == 0)   /* (repair 119b, the link budget: as above) */
+#if MM_SH40 == 0 && (MM_SH28 || MM_SH30)   /* (repair 119b, the link budget: as above; repair 118b: by the shapes' own flags) */
   if (vShape > 27.5 && vShape < 30.5 && (vShape < 28.5 || vShape > 29.5)) glossP = uGloss*0.12;
 #endif
   /* (round 23: boards, wicker, canvas and a sheet have no sheen of their
@@ -46054,6 +46141,23 @@ void main(){
      terminator a quarter in from the far edge. Only the LAMPS' share of the
      light, so the ambient floor of every dark stays where it was; and the lit
      top takes what of that light comes from above. */
+#if MM_SH8 && MM_WINGS == 4
+  /* (round 61 repair 118b, both of 118's judges: "a far crate in the library
+     ... is tinted pink-magenta". Not its wood -- the redder of the three --
+     but the lamp it stands under: the passage's cold lamp at its far end,
+     a lilac (#8e78ca) whose blue is over half again its green, laid on red
+     wood and taken down to the case's chroma cap, came back a pink with as
+     much blue in it as green. A case takes a lamp's light on its own wood:
+     the light's blue held under its green (0.72 of it, the warm lamps'
+     are 0.58), its brightness kept, so under the
+     lilac lamp an oiled case is the red-brown it is under the others) */
+  if (vShape > 7.5 && vShape < 8.5) {
+    float dL8 = mmLum(diff);
+    diff.b = min(diff.b, 0.72*diff.g);
+    diff *= dL8/max(mmLum(diff), 1e-5);
+    spec.b = min(spec.b, 0.72*spec.g);
+  }
+#endif
   float lSide = clamp(lsS / lsW, -1.0, 1.0);
   float lUp   = clamp(lsU / lsW, 0.0, 1.0);
   float pfU   = (vUv.x - 0.5) * 2.0 * sign(lSide + 1e-4);
@@ -46379,7 +46483,9 @@ void main(){
   rim *= 1.0 - 0.70*gRug130;   // (repair 130 B: see sil)
 #endif
 #if MM_SH40 == 0 && MM_SH27 == 0   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86) */
+#if MM_SH31   /* (repair 118b, the link budget: by the shape's own flag) */
   rim *= 1.0 - 0.75*step(30.5, vShape)*step(vShape, 31.5);   // (graft: see cleanS)
+#endif
 #if MM_SH38
   rim *= 1.0 - 0.85*step(37.5, vShape)*step(vShape, 38.5);   // (round 23 graft: a truss is timber, not chrome)
 #endif
@@ -46531,18 +46637,26 @@ void main(){
   /* (round 35: the four-poster's wine velvet and counterpane are a material
      fact -- held at the chroma a dyed silk keeps, or the key's warmth turned
      the whole bed one beige panel) */
+#if MM_SH50   /* (repair 118b, the link budget: by the shape's own flag, as below) */
   if (vShape > 49.5 && vShape < 50.5) { satK = max(uPropSat, 0.60); satM = max(uPropSatMax, 0.85); }
+#endif
 #if MM_WINGS == 4
   /* (round 61 repair 40: a gilt chair is GOLD -- a material fact, as the
      candelabrum's gilt is in the Heart; at 0.42 it came back putty) */
+#if MM_SH72
   if (vShape > 71.5 && vShape < 72.5) { satK = max(uPropSat, 0.54); satM = max(uPropSatMax, 0.76); }
+#endif
   /* (round 61 repair 47: and the torchere's brass -- measured at 0.53-0.59,
      the cap, a putty) */
+#if MM_SH65
   if (vShape > 64.5 && vShape < 65.5) { satK = max(uPropSat, 0.54); satM = max(uPropSatMax, 0.76); }
+#endif
   /* (round 61 repair 49: and the hall's mahogany -- the clock, the vitrine,
      the pier table. The vitrine's cornice measured 0.50 off a paint of 0.79:
      under the cap its lit edges came back a pink putty) */
+#if MM_SH62 || MM_SH64 || (MM_SH66 && (MM_T66 & 1))   /* (the pier table: 66 under seed 40, T66 bit 1) */
   if ((vShape > 61.5 && vShape < 62.5) || (vShape > 63.5 && vShape < 64.5) || (vShape > 65.5 && vShape < 66.5 && vSeed < 40.0)) { satK = max(uPropSat, 0.50); satM = max(uPropSatMax, 0.72); }
+#endif
 #endif
 #endif
 #endif
