@@ -24583,33 +24583,69 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   vec3 gilt = vec3(0.84, 0.62, 0.24);
   /* THE SPINE */
   float at = abs(t)/sw;
+#if MM_WINGS == 4
+  /* ROUND 61 REPAIR 118b: EACH SPINE LETTERED ITS OWN WAY. Both of 118's
+     judges, on both builds: "the spine title plates are the same blocky
+     rectangles", "book spines repeat one stamped plaque". Repair 118 set the
+     one label where each binder put it and sized it; it was still one kind
+     of thing on every lettered spine. Now a book is lettered one of four
+     ways, by its own hash: plain, its ends ruled and nothing between (one in
+     five); a LABEL of its own length and depth, in another leather, a gilt
+     rule round its edge and a second just inside it where there is room,
+     its title in it; the title STAMPED straight onto the leather between two
+     gilt rules, no label at all; or a PLATE of another leather standing
+     proud, lit along its top and its end toward the key, dark under its
+     foot and its far end, its title blind-stamped dark into it. And the
+     title is never a row of even dashes: short gilt strokes each its own
+     length, a gap here and there, a line or two of them. To the book's own
+     measure; arithmetic only. The fleurons by a hash of their own. */
+  float kd  = fract(tw*13.0);
+  float k1  = step(0.22, kd) - step(0.50, kd);                  // a gilt-ruled label
+  float k2  = step(0.50, kd) - step(0.76, kd);                  // the title stamped on the leather
+  float k3  = step(0.76, kd);                                    // a raised plate of another leather
+  float tooled = step(0.62, fract(tw*19.0));
+  float lc  = (fract(tw*23.0) - 0.5)*0.60*sw*step(0.22, kd);    // where along the spine its binder put it
+  float lhw = (0.15 + 0.15*fract(tw*41.0))*sw;                  // a label's or a plate's half-length
+  float tL  = t - lc;
+  float frm = k1*(lhw + 0.12*sw) + k2*(0.24 + 0.14*fract(tw*31.0))*sw + (1.0 - k1 - k2)*2.0*sw;   // the gilt rules either side
+  float e = at > 0.61 ? (at - 0.80)*sw*sign(t) : (abs(tL) - frm)*sign(tL);
+  float wdE = k1*0.75*lhw + k2*(frm - 0.07*sw) + k3*0.62*lhw;   // the title's half-length
+  vec3 sc = lea*(0.70 + 0.46*smoothstep(-hh, hh*0.7, b.y));
+  sc *= 1.0 + 0.40*mmInkP(b.y - 0.52*hh, px, 0.6);
+  sc = mix(sc, mix(lea*1.60, gilt, max(tooled, k2)), wfIn(abs(e) - 0.0032*S, px));
+  float lhh = (0.44 + 0.26*fract(tw*53.0))*hh;
+  float lab = mmBox(vec2(tL, b.y), vec2(lhw, lhh), 0.001);
+  bool redBook = lea.r > 0.30 && lea.g < 0.20;
+  vec3 labC = fract(tw*17.0) > 0.55 ? vec3(0.10, 0.07, 0.05) : (redBook ? vec3(0.07, 0.15, 0.10) : vec3(0.47, 0.09, 0.07));
+  /* the plate stands proud: lit along its top and its end toward the key,
+     dark along its foot and its far end */
+  float kS0 = kq >= 0.0 ? 1.0 : -1.0;
+  float pLt = max(1.0 - smoothstep(0.5*px, 1.3*px, lhh - b.y), 1.0 - smoothstep(0.5*px, 1.3*px, lhw - tL*kS0));
+  float pDk = max(1.0 - smoothstep(0.5*px, 1.3*px, b.y + lhh), 1.0 - smoothstep(0.5*px, 1.3*px, lhw + tL*kS0));
+  vec3 plB = mix(labC, mix(lea*0.70, vec3(0.44, 0.27, 0.13), 0.60), k3);   // (a plate: a tan calf, not the label's dark)
+  vec3 plC = plB*(0.75 + 0.45*smoothstep(-hh, hh, b.y))*(1.0 + k3*(0.85*pLt - 0.55*pDk*(1.0 - pLt)));
+  sc = mix(sc, plC, wfIn(lab, px)*(k1 + k3));
+  /* the title: short strokes, each its own length, a gap here and there --
+     gilt on a label and on the leather, dark on a plate; two lines on a
+     thick book */
+  float ly = mix(b.y, abs(b.y) - 0.26*hh, step(0.027*S, hh));
+  float sU = (tL + wdE)/(0.019*S) + 0.45*step(0.0, b.y);
+  float sH = mmHash11(floor(sU)*1.7 + tw*31.0 + step(0.0, b.y)*3.1);
+  float word = step(fract(sU), 0.30 + 0.50*sH)*step(0.14, fract(sH*7.3))*step(abs(tL), wdE)*step(0.22, kd);
+  sc = mix(sc, gilt, mmInkP(lab, px, 0.8)*0.85*k1);
+  sc = mix(sc, gilt, mmInkP(lab + max(0.0045*S, 1.5*px), px, 0.45)*0.70*k1*step(2.8*px, lhh));
+  sc = mix(sc, mix(gilt, plB*0.42, k3), mmInkP(ly, px, 0.45)*word);
+  sc = mix(sc, gilt, wfIn(abs((at - 0.61)*sw) + abs(b.y) - min(0.0075*S, 0.55*hh), px)*tooled);
+#else
   float style = fract(tw*13.0);
   float tooled = step(0.62, style), labOn = step(0.28, style);
-#if MM_WINGS == 4
-  /* (round 61 repair 118, survey 34's two weakest-judges and survey 37's:
-     the piles "repeat one label rectangle", "pale stamped spines that
-     repeat" -- every label the same box at the middle of its spine, its
-     rules and its lettering with it. Each book its own: the label set along
-     the spine where its binder put it, as long and as deep as its own, the
-     gilt rules framing it and the title lettered in it there) */
-  float lc  = (fract(tw*23.0) - 0.5)*0.60*sw*labOn;          // the label's centre along the spine
-  float lhw = (0.15 + 0.15*fract(tw*41.0))*sw;              // its half-length
-  float tL  = t - lc;
-  float e = at > 0.61 ? (at - 0.80)*sw*sign(t) : (abs(tL) - mix(2.0*sw, lhw + 0.12*sw, labOn))*sign(tL);
-  float wdE = mix(0.30*sw, 0.75*lhw, labOn);                 // the title's half-length, inside its label
-#else
   float tL  = t;
   float wdE = mix(0.30, 0.20, labOn)*sw;
   float e = (at - (at > 0.61 ? 0.80 : mix(2.0, 0.42, labOn)))*sw*sign(t);
-#endif
   vec3 sc = lea*(0.70 + 0.46*smoothstep(-hh, hh*0.7, b.y));
   sc *= 1.0 + 0.40*mmInkP(b.y - 0.52*hh, px, 0.6);
   sc = mix(sc, mix(lea*1.60, gilt, max(tooled, 1.0 - labOn)), wfIn(abs(e) - 0.0032*S, px));
-#if MM_WINGS == 4
-  float lab = mmBox(vec2(tL, b.y), vec2(lhw, (0.44 + 0.26*fract(tw*53.0))*hh), 0.001);
-#else
   float lab = mmBox(vec2(t, b.y), vec2(0.27*sw, 0.62*hh), 0.001);
-#endif
   bool redBook = lea.r > 0.30 && lea.g < 0.20;
   vec3 labC = fract(tw*17.0) > 0.55 ? vec3(0.10, 0.07, 0.05) : (redBook ? vec3(0.07, 0.15, 0.10) : vec3(0.47, 0.09, 0.07));
   sc = mix(sc, labC*(0.75 + 0.45*smoothstep(-hh, hh, b.y)), wfIn(lab, px)*labOn);
@@ -24618,6 +24654,7 @@ void wfBookFace(vec2 b, float hw, float hh, float fi, float seed, float kq, floa
   float word = step(fract(tL/(0.017*S) + tw*5.0 + 0.4*step(0.0, b.y)), 0.62)*step(abs(tL), wdE);
   sc = mix(sc, gilt, max(mmInkP(lab, px, 0.8)*0.85*labOn, mmInkP(ly, px, 0.45)*word));
   sc = mix(sc, gilt, wfIn(abs((at - 0.61)*sw) + abs(b.y) - min(0.0075*S, 0.55*hh), px)*tooled);
+#endif
   float sInk = mmInkP(e*kq + 0.0055*S, px, 0.7)*0.60;
   /* THE PAGES between their boards */
   float bt = max(0.0075*S, 2.0*px);
@@ -25438,11 +25475,21 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     vec3 pgc = vec3(0.90, 0.84, 0.68)*(0.66 + 0.40*crest)*(1.0 - 0.30*smoothstep(0.020, 0.0, au))*(1.0 + 0.10*kq*sx);
     float plate = mmBox(bk - vec2(-0.078, 0.040), vec2(0.036, 0.030), 0.002)*0.55;
     pgc = mix(pgc, vec3(0.52, 0.36, 0.20)*(0.8 + 0.4*crest), wfIn(plate, opx));
-    float rowI = floor(bk.y/0.030);
-    float rowE = 0.124 - 0.045*step(0.72, mmHash11(rowI*3.7 + sx*1.3 + seed));
-    float txt = (1.0 - smoothstep(0.10, 0.30, abs(fract(bk.y/0.030) - 0.5)))
-              * step(0.022, au)*step(au, rowE)*step(abs(bk.y), 0.080)*step(0.004, plate);
-    pgc = mix(pgc, pgc*0.42, txt*0.75*mmLod(0.0165, opx));
+    /* (round 61 repair 118b, both of 118's judges: "the open books' text is
+       a grey smear". Each line of it was a band half the line's own height,
+       solid from margin to margin. Now the lines are fine dark strokes, a
+       pixel's width, each broken into words of their own lengths, the
+       spaces between them and the line's ends never in step with the line
+       above; the lines run with the page's own curve (bk is the lifted
+       page) inside a margin all round, and a paragraph's last line short) */
+    float rowI = floor(bk.y/0.026);
+    float rowE = 0.118 - 0.042*step(0.72, mmHash11(rowI*3.7 + sx*1.3 + seed));
+    float wU   = (au + 0.37*fract(rowI*0.618 + sx*0.31))/0.017;
+    float wH   = mmHash11(floor(wU)*2.3 + rowI*7.1 + sx*0.7 + seed);
+    float txt  = mmInkP((fract(bk.y/0.026) - 0.5)*0.026, opx/0.55, 0.95)
+               * step(fract(wU), 0.48 + 0.40*wH)
+               * step(0.026, au)*step(au, rowE)*step(abs(bk.y), 0.074)*step(0.004, plate);
+    pgc = mix(pgc, pgc*0.30, txt*0.95*mmLod(0.0165, opx));
     wfLay(col, ink, oPageL, pgc, opx, 0.55);
     ink = max(ink, mmInkP(plate, opx, 1.0)*wfIn(oPageL, opx)*0.6);
     ink = max(ink, mmInkP(au - 0.0015, opx, 0.8)*wfIn(oPageL, opx)*0.75);
