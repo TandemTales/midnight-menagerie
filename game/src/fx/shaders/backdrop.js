@@ -20994,9 +20994,10 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
-     no room of that wing sets uStraw; repair 134: nor in the Kitchens') */
+     no room of that wing sets uStraw; repair 134: nor in the Kitchens';
+     repair 127b part 0b: nor in the Bathhouse's two) */
   /* ---- ROUND 28 GRAFT (NAPLES's): STRAW ON THE FLAGS (uStraw, the Kennels;
      0 elsewhere). Both judges: "add a straw texture to the bare lower floor".
      A kennel block's floor is a deep warm dark with the straw tracked out of
@@ -21179,7 +21180,7 @@ void main(){
      their flags' drawing costs; repair 132: nor into the Pumpkin Grounds'
      three, MM_FLAGK 4, for the time its flags and its earth cost; repair
      134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0)   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -22533,8 +22534,8 @@ void main(){
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
        other room) */
-#if MM_RUGK != 6
-    att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program)
+#if MM_RUGK != 6 && !(MM_PAT == 1 && MM_R25W == 0)
+    att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program; repair 127b part 0b: nor the Bathhouse's, uCrisp 0 there)
 #endif
     col += alb * uLightCol[i] * att * 1.05;
     if (uIsCeiling > 0.5) continue;
@@ -22581,8 +22582,9 @@ void main(){
      MM_FLAGK 4 -- out of doors no door stands ajar and no sconce run hangs.
      Repair 134: nor any of the four into the Kitchens', MM_FLAGK 1 -- no
      kitchens room has an ajar door, a sconce run, a moonlit court or a
-     crisp floor) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
+     crisp floor. Repair 127b part 0b: nor any of the four into the
+     Bathhouse's two, MM_PAT 1 -- no bathhouse room sets one either) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -22645,7 +22647,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
