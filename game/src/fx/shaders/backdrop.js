@@ -27621,6 +27621,29 @@ float pkLeaf(vec2 m, vec3 F, vec2 msz, float seed){
   }
   return best;
 }
+#if MM_SH27
+/* (ROUND 61 REPAIR 119g: which of a blade's facets the key light finds.
+   A blade was lit down one straight line, its midrib -- "a hard
+   light/shadow split down the middle". Now each lobe is creased along its
+   own vein, its two halves rising from it, and the half that faces the key
+   (uKeyDir, the screen's up taken as the ground's far) is the lit one; and
+   the whole blade cupped, its rim tilted in, so the lobes on the far side
+   from the key face it more. In the blade's own frame from pkLeaf (gPkLq,
+   gPkLr): > 0 lit, < 0 in its own shade, a fold's sine at the vein, no atan.
+   Each leaf its own lean from its hash. sin 5t from cos t and sin t) */
+float pkLeafF(){
+  vec2 a = gPkLq.xy;
+  vec2 rd = a/max(length(a), 1e-4);
+  float c2 = rd.x*rd.x;
+  float s5 = rd.y*(16.0*c2*c2 - 12.0*c2 + 1.0);
+  vec2 Lg = normalize(uKeyDir + vec2(0.0, 0.35));
+  vec2 La = vec2(Lg.x*gPkLr.x + Lg.y*gPkLr.y, Lg.y*gPkLr.x - Lg.x*gPkLr.y);
+  float fold = -s5*dot(vec2(-rd.y, rd.x), La);
+  float cupF = -dot(rd, La)*smoothstep(0.20, 0.95, gPkLq.z);
+  return fold + 0.55*cupF + 0.16*(fract(gPkLp.x*8.3) - 0.5);
+}
+float gPkUf = 0.0;   // (119g: pkLeafF, taken once where the normal is turned, for the paint)
+#endif
 /* an isosceles triangle, base on the origin, half-width w, apex at y = h */
 float pkTri(vec2 p, float w, float h){
   return max(-p.y, (abs(p.x)/w + p.y/h - 1.0)*(w*h/sqrt(w*w + h*h)));
@@ -42843,7 +42866,12 @@ void main(){
      drawing's planes and not on a pillow) */
   /* (repair 119e: on a bale too the crease's shaded half turned from the
      sky a little -- both halves up was the "lime mass") */
-  float upN = max(smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0)), 0.70*gPkOB);
+  /* (ROUND 61 REPAIR 119g A: on a bale each lobe's facets as the paint
+     draws them, and the shaded ones turned from the sky -- 0.70 of the way
+     up on every blade there was the lime: both halves lit) */
+  gPkUf = pkLeafF();
+  float upN = mix(smoothstep(-0.12, 0.12, gPkLq.y*(fract(gPkLp.x*2.7) < 0.5 ? 1.0 : -1.0)),
+                  max(smoothstep(-0.10, 0.10, gPkUf), 0.40), gPkOB);
   N = normalize(mix(N, vec3(0.0, mix(0.12, 0.50, upN), 0.92), gPkLeaf*smoothstep(1.5, 3.5, gPkLx)));
 #endif
 #endif
@@ -43468,7 +43496,17 @@ void main(){
           lc = mix(lc, vec3(0.47, 0.31, 0.13), 0.80*gBz);
           mgK = 0.18;
           gG = 1.0 - max(gYw, gBz);
+        } else {
+          /* (ROUND 61 REPAIR 119g A, both of survey 37's pair judges: the
+             near bale's top leaves "bright lime blobs that sit on the straw
+             like stickers, and the left end clump is the hottest green in
+             the frame", "saturated lime clumps". A leaf in the straw now the
+             ground leaves' deep warm green, its lit half their warm green
+             and never more of its chroma than theirs; and it is MODELLED:
+             below) */
+          lc = vec3(0.27, 0.43, 0.15);
         }
+        float gGb = max(gG, gPkOB);   // (119g A: a bale's leaf takes the green leaf's lit colour)
         lc = mix(lc, vec3(0.46, 0.33, 0.13), mgK*smoothstep(0.80, 0.98, rr));
         lc = mix(lc, vec3(0.52, 0.41, 0.23), 0.92*mgP*smoothstep(0.69, 0.73, rr - 0.05*gPkLq.w));   // (119f A: the papery edge)
         lc = mix(lc, vec3(0.37, 0.515, 0.21), tu);   // (119b: its underside a pale sage, still green -- 119d C: a step greener, its pallor the milky lime survey 36's judges named)
@@ -43492,7 +43530,13 @@ void main(){
              on a blade a few pixels long less so, where a dark half left a
              far bale's leaf a dark speck: by lodC, the blade's own detail
              level) */
-          up = max(up, gPkOB*mix(0.80, 0.45, lodC));
+          /* (ROUND 61 REPAIR 119g A: in the straw the lit half only on the
+             lobes' facets that face the key -- pkLeafF -- the rest a real
+             step down; 0.45 of the way up on every shaded half was the
+             hottest clump's glow. A blade of a few pixels still lifted, as
+             119e found, or it is a dark speck) */
+          float upF = smoothstep(-1.0, 1.0, gPkUf/clamp(2.5*pyl/max(length(la), 0.25), 0.03, 0.60));
+          up = mix(up, max(upF, mix(0.80, 0.18, lodC)), gPkOB);
           /* (repair 119c, both of 119b's judges: "rubbery, blocky lobes
              with no edge or vein", "flat, blocky, stair-stepped paddles with
              no vein or curl". Drawn as a leaf at its screen size:
@@ -43588,9 +43632,9 @@ void main(){
              warm leaf green -- less red, the blue the lime had lost given
              back -- at a little less chroma; its veins keep the blade's own
              green) */
-          vec3 litT = mix(vec3(0.98, 1.05, 0.60), vec3(0.88, 1.05, 0.78), gG*(1.0 - tu));
+          vec3 litT = mix(vec3(0.98, 1.05, 0.60), vec3(0.88, 1.05, 0.78), gGb*(1.0 - tu));
           leaf *= mix(vec3(1.0), mix(mix(vec3(0.84, 1.00, 0.70), vec3(0.74, 1.00, 0.56), hol), litT, up), lodC);
-          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), mix(1.32, 1.20, gG*(1.0 - tu)), up)*(1.0 - 0.12*tu), lodC);
+          gPkCh = mix(1.0, mix(mix(1.16, 1.28, hol), mix(1.32, 1.20 - 0.06*gPkOB, gGb*(1.0 - tu)), up)*(1.0 - 0.12*tu), lodC);   // (119g A: in the straw, under the lanterns' warm light, a touch under the ground's)
           gPkCh = mix(gPkCh, 0.40, max(0.85*vein*gPkOB, 0.70*fdI)*lodC);
           /* (repair 119f A: the pen on its shaded edge only; the lit edge
              carried by its value against the ground) */
@@ -43601,8 +43645,12 @@ void main(){
              lamp-lit top gave it, so the curve keeps it green and not lime --
              and a dark pen line on its outermost pixel where it meets the
              straw) */
-          leaf *= mix(vec3(1.0), vec3(0.96, 1.14, 1.21), gPkOB*up);   // (x1.14: the step of value back, in the colour)
-          lfS *= 1.0 - 0.50*gPkOB*(1.0 - smoothstep(0.4, 1.6, gPkLx))*lodC;
+          /* (119g A: that step of value kept, in the value -- (0.96, 1.14,
+             1.21) put it in the colour, and the colour was the lime; and the
+             pen where the blade meets the straw a step darker and a pixel
+             wider on its shaded facets) */
+          lfS *= 1.0 + 0.11*gPkOB*up;
+          lfS *= 1.0 - gPkOB*mix(0.66, 0.50, up)*(1.0 - smoothstep(0.4, mix(2.4, 1.6, up), gPkLx))*lodC;
         } else {
           lfS = mix(0.85 + 0.60*smoothstep(-0.7, 0.7, gPkLq.w), 1.25, step(1.5, part)*0.3);
         }
