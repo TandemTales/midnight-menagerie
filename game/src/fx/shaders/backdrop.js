@@ -41463,18 +41463,16 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        case is the most DRAWN object in the house -- it is nothing but joinery
        -- and it was two rounded boxes with material noise on them. 30 of them. */
 #if MM_WINGS == 4
-    /* (round 61 repair 118: each case its own size, boards and brace -- pcDeal) */
-    vec4 pLo = gPcLo, pUp = gPcUp;                            // (pcDeal, in shapeField)
-    float fy = pLo.z*msz.y - gPcSk;                           // the upper's foot (pcSink)
-    float up = step(0.001, pUp.z)*step(fy, m.y)*max(step(pLo.z*msz.y, m.y), step(abs(m.x - pUp.x*msz.x), pUp.y*msz.x));
-    vec4  pc = mix(pLo, pUp, up);
-    vec2  cm = vec2(m.x - pc.x*msz.x, m.y - up*fy);
-    cm = mix(cm, pcLean(cm, pUp.y*msz.x), up);
-    float ch  = pc.z*msz.y;
-    float cwm = pc.y*msz.x;
-    float pp  = pcPitch(ch, seed, up);
-    float bsg = fract(seed*7.31 + up*0.43) < 0.5 ? 1.0 : -1.0;
-    float bOn = step(0.28, fract(seed*4.47 + up*0.29));
+    /* (round 61 repair 118, the link budget: in the passages' program the
+       case's relief is not taken. Each case's joinery -- its boards, battens,
+       rails, brace, nails, lid and side -- is drawn in its paint (repairs
+       40, 52, 65, 88-91, 118), lit and shaded there; the relief's few
+       millimetres under it moved nothing an eye finds (measured on the
+       passage: 0.6% of the frame's crate band past 8 levels, at most 55,
+       all of it along the cases' joint lines and battens' edges), and it
+       cost the link about what the repair adds. Its foot
+       still falls into its own shade.) */
+    tint -= 0.30 * smoothstep(0.10, 0.01, uv.y);
 #else
     float up = step(0.435, uv.y);
     vec2  cm = vec2(m.x - mix(-0.10, 0.16, up)*msz.x,
@@ -41482,16 +41480,15 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float ch  = mix(0.440, 0.380, up)*msz.y;
     float cwm = mix(0.240, 0.190, up)*msz.x;
     float pp  = ch/3.0;                                       // three boards
-    float bsg = 1.0, bOn = 1.0;
-#endif
     float res = pRes(pp, mpp.y);
     h -= 0.022 * pR(mod(cm.y, pp) - pp*0.5, 0.018) * res;
     h += 0.010 * (mmHash21(vec2(up*7.0, floor(cm.y/max(pp,1e-3))) + seed) - 0.5)*2.0 * res;
     float ab = abs(cm.x);
     h += 0.026 * (smoothstep(cwm*0.70, cwm*0.79, ab) - smoothstep(cwm*0.95, cwm*1.02, ab));
-    h += 0.018 * pR(cm.x*0.92 - (cm.y - ch*0.5)*0.78*bsg, 0.030)*bOn;  // the brace
+    h += 0.018 * pR(cm.x*0.92 - (cm.y - ch*0.5)*0.78, 0.030);  // the brace
     h -= 0.032 * pR(cm.y - 0.006, 0.012) * up;                 // where it sits on
     tint -= 0.30 * smoothstep(0.10, 0.01, uv.y);
+#endif
 
 #endif
 #if MM_SH9
