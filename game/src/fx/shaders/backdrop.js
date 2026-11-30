@@ -32166,6 +32166,14 @@ float wgStencil(vec2 p, float W, float H, float r){
    round the foot. The storm lantern on the flags is a globe of glass round
    a flame, caged in its guards, not a lit panel (lcLan). */
 float gLcVs = 1.0;
+/* (round 61 repair 135, the link budget: the silhouette, wgLcSD, measures
+   both crates, the straw and the storm lantern at this pixel's own q;
+   the paint read each again at the same q, and each was compiled twice.
+   They are kept here for it: each crate's distance and its front, lid
+   and end; the straw's; the lantern's, its glass and its guards, 1e3
+   off its box as the paint's own bounds gave) */
+vec4 gLcA = vec4(1e3), gLcB = vec4(1e3);
+float gLcSt = 1e3, gLcLd = 1e3, gLcLg = 1e3, gLcLw = 1e3;
 /* a convex quad a-b-c-d, counter-clockwise: < 0 inside (as wgQuad, which
    only the kennels' program has) */
 float lcQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
@@ -32277,7 +32285,10 @@ float lcLan(vec2 q, out float glass, out float wire){
 float wgLcSD(vec2 q, float seed){
   float fr, tp, sd;
   float d = lcCrate(q, LC_AL, LC_AH, lcBack(1.0), fr, tp, sd);
-  d = min(d, lcCrate(q, LC_BL, LC_BH, lcBack(0.0), fr, tp, sd));
+  gLcA = vec4(d, fr, tp, sd);
+  float dB0 = lcCrate(q, LC_BL, LC_BH, lcBack(0.0), fr, tp, sd);
+  gLcB = vec4(dB0, fr, tp, sd);
+  d = min(d, dB0);
   vec2 kb = lcBack(0.0);
   /* (the frame budget: each member only in its own box -- a pixel out of
      it is answered by the box, which is never nearer than the member) */
@@ -32290,10 +32301,16 @@ float wgLcSD(vec2 q, float seed){
                          : min(wgEll(o - vec2(0.0, 0.05), vec2(0.045, 0.05)), mmBox(o - vec2(0.0, 0.12), vec2(0.022, 0.05), 0.006)));
     }
   }
-  d = min(d, lcStraw(q, seed));
+  gLcSt = lcStraw(q, seed);
+  d = min(d, gLcSt);
   float g, w;
   float lanB = mmBox(q - vec2(0.38, 0.23), vec2(0.19, 0.25), 0.0);
-  d = min(d, lanB > 0.04 ? lanB : lcLan((q - vec2(0.38, 0.0))/0.95, g, w)*0.95);
+  if (lanB > 0.04) d = min(d, lanB);
+  else {
+    gLcLd = lcLan((q - vec2(0.38, 0.0))/0.95, g, w)*0.95;
+    gLcLg = g; gLcLw = w;
+    d = min(d, gLcLd);
+  }
   /* the oil can: a squat body on its base ring, shoulders drawn in to a
      brass cap, the long spout, the loop of its handle behind */
   vec2 cq = q - vec2(0.80, 0.0);
@@ -34656,17 +34673,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       /* (ONE crate per pixel -- the upper where it is drawn, else the lower --
          painted once: painted for each in a loop, the Lampworks' prop
          program linked in 14 s, over the 12 s budget) */
-      vec2 kB0 = lcBack(0.0);
-      float frB = 1e3, tpB = 1e3, sdB = 1e3;
-      float dB = (q.y > LC_BL.y - 0.02 && q.x > LC_BL.x + min(kB0.x, 0.0) - 0.02 && q.x < LC_BH.x + max(kB0.x, 0.0) + 0.02)
-               ? lcCrate(q, LC_BL, LC_BH, kB0, frB, tpB, sdB) : 1e3;
-      float big = dB < 0.5*qpx ? 0.0 : 1.0;
+      /* (repair 135, the link budget: both crates as the silhouette measured
+         them -- gLcA, gLcB) */
+      float big = gLcB.x < 0.5*qpx ? 0.0 : 1.0;
       vec2 lo = big < 0.5 ? LC_BL : LC_AL, hi = big < 0.5 ? LC_BH : LC_AH;
-      vec2 k = big < 0.5 ? kB0 : lcBack(1.0);
-      float fr = frB, tp = tpB, sdF = sdB;
-      float dc = dB;
-      if (big > 0.5) dc = (q.y > hi.y + k.y + 0.02 || q.x < lo.x + min(k.x, 0.0) - 0.02 || q.x > hi.x + max(k.x, 0.0) + 0.02)
-                         ? 1e3 : lcCrate(q, lo, hi, k, fr, tp, sdF);
+      vec2 k = lcBack(big);
+      vec4 cr4 = big < 0.5 ? gLcB : gLcA;
+      float dc = cr4.x, fr = cr4.y, tp = cr4.z, sdF = cr4.w;
       float onC = clamp(0.5 - dc/max(qpx, 1e-5), 0.0, 1.0);
       if (onC > 0.0) {
       float onF = clamp(0.5 - fr/max(qpx, 1e-5), 0.0, 1.0);
@@ -34841,7 +34854,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       }
     }
     /* the straw: dry stalks, each lit along its length */
-    float st = (q.y < 0.070 || q.y > LC_BH.y - 0.02) ? lcStraw(q, seed) : 1e3;
+    float st = gLcSt;   // (repair 135, the link budget: as the silhouette measured it)
     float onSt = clamp(0.5 - st/max(qpx, 1e-5), 0.0, 1.0);
     /* (round 45 graft, HOWLITE's: straw is STRANDS -- two crossing runs of
        them, gold on its own shade, warm on the forge's side) */
@@ -34884,10 +34897,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        where it is not lit -- the flame a small bright tear, its light
        falling off through the glass to an amber rim, the guards across it */
     if (q.x > 0.17 && q.y < 0.50) {
-    float g, w;
+    float g = gLcLg, w = gLcLw;   // (repair 135, the link budget: as the silhouette measured them)
     vec2 lq = (q - vec2(0.38, 0.0))/0.95;
     float lqpx = qpx/0.95;
-    float ld = lcLan(lq, g, w)*0.95;
+    float ld = gLcLd;
     float onL = clamp(0.5 - ld/max(qpx, 1e-5), 0.0, 1.0);
     float onG = clamp(0.5 - g/max(lqpx, 1e-5), 0.0, 1.0);
     float lu = clamp(lq.x/0.14, -1.0, 1.0);
