@@ -22074,6 +22074,7 @@ void main(){
   float gj98 = 0.0, gv98 = 0.5;   // (round 61 repair 98: the joints, and each tile's own hash -- THE NEAR TILES WET)
   float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
   float gl127 = 0.0;              // (round 61 repair 127: the glaze's glint on each tile's far bevel -- after the light, below)
+  float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -22433,11 +22434,35 @@ void main(){
          slots' atan gone. */
       float fc8 = dot(dp, k8)/max(dr, 1e-4);                      // +1 on the key's side of the drain
       float disc = clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0);
-      vec3 brass = vec3(0.60, 0.47, 0.27)*Lm;
+      /* ROUND 61 REPAIR 127b D: THE DRAIN IN IRON (survey 38, both
+         weakest-judges: the drain "a hot-plate", "an orange sticker disc").
+         Its brass is gone: the frame and the grate are dark cast IRON, the
+         grate's bars lit along their tops on the side the light comes from,
+         the frame's arrises catching it; the water standing in the slots
+         near-black but for ONE cool highlight, where the lamp lies in it;
+         and the drain SET IN A RING OF TILES -- twelve green wedges round
+         its frame, each its own glaze, jointed to it and to the square tiles
+         at a circle, inside the medallion's blue. Kept: the hole, its wall
+         and the coarse grate repair 108b drew, and its pool. */
+      vec3 brass = vec3(0.150, 0.158, 0.170)*Lm;   // (127b D: iron, the name kept for the drawing below)
+      /* the ring of tiles it is set in */
+      float rg127 = clamp((0.305 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - disc);
+      if (rg127 > 0.0) {
+        vec2 qa7 = abs(dp);
+        float l30 = dot(qa7, vec2(-0.5, 0.866)), l60 = dot(qa7, vec2(-0.866, 0.5));
+        float rj7 = min(min(qa7.x, qa7.y), min(abs(l30), abs(l60)));             // to the nearest radial joint
+        float hw7 = mmHash11(step(0.0, l30) + step(0.0, l60) + 3.0*step(dp.x, 0.0) + 6.0*step(dp.y, 0.0) + 1.7);
+        float jw7 = max(0.0035, 0.6*mp);
+        float jr7 = max(1.0 - clamp((rj7 - jw7)/mp + 0.5, 0.0, 1.0), 1.0 - clamp((abs(dr - 0.305) - jw7)/mp + 0.5, 0.0, 1.0));
+        vec3 wt7 = vec3(0.057, 0.174, 0.166)*(0.86 + 0.30*hw7)*(0.92 + 0.30*smoothstep(0.215, 0.29, dr))*Lf*4.2;
+        wt7 = mix(wt7, vec3(0.004, 0.005, 0.007)*Lf*4.2, jr7*0.97);
+        alb = mix(alb, wt7, rg127);
+        gj98 = mix(gj98, jr7, rg127);
+      }
       /* the rim, its arrises, and the joint where the tile's glaze stops */
       vec3 drn = brass*(0.86 - 0.18*fc8
-                        + 0.40*clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*max(fc8, 0.0)
-                        + 0.40*clamp((0.170 - dr)/mp + 0.5, 0.0, 1.0)*max(-fc8, 0.0))
+                        + 1.10*clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*max(fc8, 0.0)       // (127b D: the iron's arrises, 0.40 -> 1.10: an edge of light on a dark frame)
+                        + 1.10*clamp((0.170 - dr)/mp + 0.5, 0.0, 1.0)*max(-fc8, 0.0))
                *(1.0 - 0.80*clamp((dr - 0.200)/mp + 0.5, 0.0, 1.0));
       /* the hole: the ray at the grate's depth */
       vec2 qg = dp - toE*0.035;
@@ -22453,7 +22478,7 @@ void main(){
       float hl8 = max(clamp((sx8*sign(k8.x) - 0.002)/mpp.x + 0.5, 0.0, 1.0)*abs(k8.x)*bx8*lx8,
                       clamp((sz8*sign(k8.y) - 0.004)/mpp.y + 0.5, 0.0, 1.0)*abs(k8.y)*bz8*lz8);
       vec3 gap8 = vec3(0.010, 0.011, 0.012);
-      vec3 hol8 = mix(gap8, brass*(0.56 + 0.42*hl8), bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0));
+      vec3 hol8 = mix(gap8, brass*(0.56 + 2.60*hl8), bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0));   // (127b D: the iron's lit tops, a stronger step off its dark)
       /* ...and the hole's wall where the ray meets it before the grate */
       float fW8 = clamp((0.160 - dr)/max(rg - dr, 1e-4), 0.0, 1.0);   // how far down it meets the wall
       hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
@@ -22464,6 +22489,12 @@ void main(){
       dh111 = disc*clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0))
             *(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
       dr111 = disc*(1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
+      /* (127b D: all of the drain that is iron, and the glint: a small
+         cool fleck on the water in a slot on the far side, toward the
+         light, its size never under a pixel and a half) */
+      di127 = disc*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0) - dh111;
+      vec2 gq127 = (qg - vec2(0.0375*sign(k8.x), -0.105))/max(vec2(0.016, 0.010), 1.5*mpp);   // (the middle of a slot on the far side)
+      dg127 = dh111*clamp(1.5 - 1.5*dot(gq127, gq127), 0.0, 1.0);
       tk95 *= 1.0 - disc;
       puddle *= 1.0 - disc;
     }
@@ -23718,8 +23749,12 @@ void main(){
      round it: the drain's own two parts only. */
   if (dh111 + dr111 > 0.0) {
     col = mix(col, vec3(0.005, 0.0055, 0.006), 0.92*dh111);
+    /* (round 61 repair 127b D: the rim is iron now, not brass: under the
+       warm lamp it keeps the iron's cold grey at the value the light gave
+       it, never a cream or an orange; and the one cool glint on the water) */
     float L111 = mmLum(col);
-    col = mix(col, max(mix(vec3(L111), col, 1.0 + 0.45*smoothstep(0.15, 0.45, L111)), vec3(0.0)), dr111);
+    col = mix(col, vec3(L111)*vec3(0.93, 0.98, 1.06), 0.85*max(di127, 0.0));
+    col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
 #endif
   if (uNearDark > 0.0) {
