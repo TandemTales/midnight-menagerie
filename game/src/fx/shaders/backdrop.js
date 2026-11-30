@@ -18845,12 +18845,19 @@ void main(){
     }
 #endif
   } else if (uPattern < 1.5) {               // 1 checker tile
+#if MM_PAT == 1 && MM_R25W == 0
+    /* (round 61 repair 127: the bath hall's tiles are laid, valued and
+       jointed in their own block below -- here only the checker's mean, so
+       the floor's value holds and no 0.78 m square or its joint shows) */
+    pat = 0.33;
+#else
     vec2 t = floor(w/0.78);
     pat = mod(t.x + t.y, 2.0)*0.62;
     float gx = abs(fract(w.x/0.78 + 0.5) - 0.5)*0.78;
     float gy = abs(fract(w.y/0.78 + 0.5) - 0.5)*0.78;
     pat -= (1.0 - smoothstep(0.008, max(0.026, jw), min(gx, gy)))*0.45;
     cellv = mmHash11(t.x*7.7 + t.y*23.3 + uSeed);
+#endif
 #if MM_R25W == 2
     /* ROUND 25: THE CHECKER IS FILTERED. mod(floor(x)+floor(y), 2) is a
        hard step at every tile's edge, and on a floor seen at this angle the
@@ -21942,6 +21949,7 @@ void main(){
   float dk95 = 0.0;      // (round 61 repair 95: 1 on the checker's dark glaze)
   float gj98 = 0.0, gv98 = 0.5;   // (round 61 repair 98: the joints, and each tile's own hash -- THE NEAR TILES WET)
   float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
+  float gl127 = 0.0;              // (round 61 repair 127: the glaze's glint on each tile's far bevel -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -21950,92 +21958,92 @@ void main(){
 #if MM_PAT == 1 && MM_R25W == 0
   if (uIsCeiling < 0.5) {
     float Lf = mmLum(alb);
-    vec2 tq = w/0.78;
-    vec2 ti = floor(tq);
-    float glz = mmHash21(ti + 3.7);
-    vec2 fwB = max(mpp*1.2, vec2(1e-4))/0.78;
-    vec2 ibB = 2.0*(abs(fract((tq - 0.5*fwB)*0.5) - 0.5) - abs(fract((tq + 0.5*fwB)*0.5) - 0.5))/fwB;
-    float chkB = 0.5 - 0.5*ibB.x*ibB.y;
-    /* (round 39 graft, item 5 -- PERIDOT's wet-tile light, which won the
-       fight 3 of 3: its checker READ, a pale tile against a dark one. The
-       pale glaze a half again lighter; the dark one, and the grout, as
-       RHODONITE laid them -- J3's "finer, darker tile tooth") */
-    /* (round 43 graft, J3 on CUPRITE's: "the near tiles a busy patchwork" --
-       ONE laid pattern: each square of the checker its glaze within a shade
-       of its neighbours, 0.80-1.20 -> 0.92-1.08) */
-    /* (round 45, AXINITE -- both survey-9 judges: "the floor tiles break
-       into milky grey patches under the moon". The pale glaze was a grey
-       sage; under the moon's blue it came up the palest dark in the hall. A
-       bath hall's glaze is deep: a sea green going to blue, its dark tile
-       near-black blue -- the same checker, the moon on it a COLOUR) */
-    vec3 green = vec3(0.070, 0.190, 0.215)*(0.92 + 0.16*glz);
-    vec3 dark  = vec3(0.030, 0.044, 0.068)*(0.93 + 0.14*glz);
-    vec3 tile = mix(dark, green, chkB);
-    /* the glaze's own sheen: a little lighter toward each tile's middle */
-    vec2 tf = abs(fract(tq) - 0.5);
-    tile *= 0.90 + 0.16*smoothstep(0.50, 0.20, max(tf.x, tf.y));
-    float gpx = max(mp, 1e-4);
-    /* (round 47 graft, SPESSARTINE's -- both judges: "dark inked grout":
-       the joint a near-black pen line, never under a pixel and a third
-       while the tiles are drawn) */
-    float groD = min(abs(fract(tq.x + 0.5) - 0.5), abs(fract(tq.y + 0.5) - 0.5))*0.78;
-    float gro = max(1.0 - smoothstep(0.009, 0.009 + gpx*1.2, groD), mmInkP(groD, gpx, 1.3));
-    gro *= mmLod(0.78, gpx);
+    /* ROUND 61 REPAIR 127 (survey 35, both weakest-judges: the near floor
+       "two flat tile colours that read as a game grid", "a quilt or
+       pixel-art carpet ... 3x3 blocks of flat teal alternate with flat
+       navy, cut by even grout"; survey 37's judge B: "each tile is one flat
+       value ... the grout is a uniform hairline, and the tiles have no
+       bevel"). The 0.78 m checker of nine-tile squares is gone. The floor
+       is laid in 16 cm glazed tiles, HAND-LAID: the courses wander a
+       centimetre or so (sines, no tap), each course set a little along from
+       the last, and every joint its own width along its length, 4 to 8 mm,
+       so the grout is uneven, recessed near-black, and narrows with
+       distance -- each joint drawn in pixels along its OWN normal (a near
+       pixel is three times longer along the floor than across it), never
+       under a pixel and a fifth. Bottle-green tiles, each its own glaze in
+       a narrow range about the floor's mean; the ink-blue laid as a PATTERN,
+       not blocks: across the room every 3.2 m a border band -- a blue
+       course, a green one, a running key three courses deep, a green one, a
+       blue one -- and between the bands a single blue file along the room
+       every 1.9 m, so the field reads as panels. Each tile a glazed cushion:
+       its far edge a lit bevel, its near edge a shade darker where it turns
+       down to the joint in front, its side toward the key lit a little, the
+       glaze a shade lighter toward its far edge; a corner chipped to the
+       buff body in one tile in seven; a crazed glaze, two fine dark lines,
+       in one in six. All of it goes to the floor's mean where a tile packs
+       under a few pixels. The glint on the far bevel is drawn after the
+       light (gl127). */
+    const float S7 = 0.16;
+    vec2 wq7 = w + vec2(0.010*sin(w.y*1.31 + 0.7) + 0.005*sin(w.y*3.70 + 2.2),
+                        0.010*sin(w.x*1.17 + 1.9) + 0.005*sin(w.x*3.30 + 0.4));
+    float iy7 = floor(wq7.y/S7);
+    float ox7 = (mmHash11(iy7*1.37 + 4.1) - 0.5)*0.022;     // each course laid a little along from the last
+    float ix7 = floor((wq7.x + ox7)/S7);
+    vec2 lp7 = vec2(wq7.x + ox7 - ix7*S7, wq7.y - iy7*S7);   // metres into the tile from its near-left corner
+    vec2 p7 = lp7 - 0.5*S7;
+    float h7 = mmHash21(vec2(ix7, iy7) + 3.7);
+    vec2 mq7 = max(mpp, vec2(1e-5));
+    float lodX = mmLod(S7, mq7.x), lodY = mmLod(S7, mq7.y);
+    /* the joints: each edge's half-width its own, wandering along it, drawn
+       never under 0.6 px a side and as much fainter as it is thinner */
+    vec4 hj7 = 0.0036 + 0.0013*sin(vec4(wq7.yy*29.0 + ix7*2.31 + vec2(0.0, 2.31),
+                                        wq7.xx*27.0 + iy7*1.73 + vec2(0.0, 1.73)));
+    vec4 hd7 = max(hj7, 0.75*mq7.xxyy);
+    vec4 e7 = vec4(lp7.x, S7 - lp7.x, lp7.y, S7 - lp7.y) - hd7;   // metres in from the left, right, near and far grout
+    float jX = (1.0 - clamp(min(e7.x, e7.y)/mq7.x + 0.5, 0.0, 1.0))*clamp(hj7.x/hd7.x, 0.75, 1.0);
+    float jY = (1.0 - clamp(min(e7.z, e7.w)/mq7.y + 0.5, 0.0, 1.0))*clamp(hj7.z/hd7.z, 0.75, 1.0);
+    float gro = max(jX*lodX, jY*lodY);
+    /* the pattern: a border band across the room, a file along it */
+    float by7 = mod(iy7 + 15.0, 20.0);
+    float bx7 = mod(ix7, 4.0);
+    float key7 = by7 < 2.5 ? step(bx7, 2.5) : (by7 < 3.5 ? 1.0 - mod(bx7, 2.0) : 1.0 - step(abs(bx7 - 1.0), 0.5));
+    float blue7 = max(max(step(by7, 0.5), step(abs(by7 - 6.0), 0.5)), step(1.5, by7)*step(by7, 4.5)*key7);
+    blue7 = max(blue7, step(6.5, by7)*step(mod(ix7 + 5.0, 12.0), 0.5));
+    float lodP = lodY*lodX;
+    vec3 tile = mix(vec3(0.057, 0.174, 0.166), vec3(0.034, 0.050, 0.074), mix(0.25, blue7, lodP));
+    tile *= 1.0 + ((h7 - 0.5)*0.32 + 0.22*(lp7.y/S7 - 0.5))*lodY;
+    /* the bevels: the far one lit, the near one in shade, the side toward the key lit a little */
+    float bw7 = 0.012;
+    vec4 bv7 = clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0)*clamp((max(vec4(bw7), 1.5*mq7.xxyy) - e7)/mq7.xxyy + 0.5, 0.0, 1.0);
+    float sk7 = uKeyF.x > w.x ? bv7.y : bv7.x;
+    float fb7 = bv7.w;
+    tile *= 1.0 + (0.90*fb7 - 0.40*bv7.z + 0.25*sk7)*lodY;
+    /* a corner chipped to the buff body, one tile in seven */
+    vec2 cs7 = sign(fract(h7*vec2(3.71, 5.33)) - 0.5);
+    vec2 cv7 = cs7*0.5*S7 - p7;
+    float cr7 = (0.016 + 0.018*fract(h7*11.3))*step(0.857, fract(h7*7.31));
+    float chip7 = clamp((cr7 - abs(cv7.x) - abs(cv7.y))/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
+    tile = mix(tile, vec3(mmLum(tile))*1.6 + vec3(0.020, 0.018, 0.014), chip7*0.60*lodY);
+    /* a crazed glaze, one tile in six: two fine dark lines, the second
+       running off the first */
+    float an7 = h7*18.85;
+    vec2 n7 = vec2(cos(an7), sin(an7));
+    vec2 m7 = vec2(-n7.y + 0.6*n7.x, n7.x + 0.6*n7.y);
+    float d17 = dot(p7, n7) - 0.020*(fract(h7*3.3) - 0.5) + 0.004*sin(dot(p7, vec2(-n7.y, n7.x))*60.0 + h7*9.0);
+    float d27 = dot(p7, m7) + 0.030*(fract(h7*4.1) - 0.5);
+    float z7 = max(clamp(0.9 - abs(d17)/length(n7*mq7), 0.0, 1.0),
+                   clamp(0.9 - abs(d27)/length(m7*mq7), 0.0, 1.0)*step(0.0, d17));
+    tile *= 1.0 - 0.34*z7*step(0.833, fract(h7*5.77 + 0.13))*mmLod(0.05, mq7.y)*(1.0 - gro);
     tile = mix(tile, vec3(0.006, 0.008, 0.010), gro*0.95);
-    /* ROUND 43 (CUPRITE): THE TILES SHARPENED (survey-8 judge 2: "sharpen
-       the floor tiles"). Each square of the checker is laid in nine small
-       tiles, as a bath hall's floor is -- each its own glaze a shade off its
-       neighbours, a little domed so its middle holds more of the light, the
-       grout between them a crisp pen line -- going to the square's mean
-       where a tile packs under a few pixels */
-    {
-      vec2 tq3 = w/0.26;
-      vec2 ti3 = floor(tq3);
-      float lod3 = mmLod(0.26, gpx);
-      float g3 = mmHash21(ti3 + 9.1);
-      vec2 tf3 = abs(fract(tq3) - 0.5);
-      /* (round 43 graft: the small tiles of a square one glaze, a hair off
-         each other, 0.86-1.10 -> 0.97-1.03 -- the grout draws them) */
-      /* ROUND 61 REPAIR 95 (survey 30, judge 2: the near tiles "a flat grid
-         of untextured squares ... with no grout depth, wet sheen or wear").
-         Each tile GLAZED: its sheen a soft highlight in the tile's own
-         coordinates, set toward the key (uKeyF) as a domed glaze holds a
-         lamp, where round 43's sat square in every middle -- at the same
-         mean, so no tile is darker or lighter for it; its joint RECESSED, the
-         pen line now with a lit lip on the edge that faces the light (90-91's
-         lit/shadow pair); and the glaze rubbed dull at a corner here and
-         there. Gone to the tile's mean where it packs under a few pixels
-         (lod3). */
-      vec2 p3 = fract(tq3) - 0.5;
-      vec2 ld95 = normalize(uKeyF.xy - w + vec2(1e-4));
-      vec2 hq95 = (p3 - 0.22*ld95)*2.8;
-      float hl95 = max(1.0 - dot(hq95, hq95), 0.0);
-      tile *= mix(1.0, (0.97 + 0.06*g3)*(0.969 + 0.36*(hl95*hl95 - 0.134)), lod3);
-      float gro3 = 1.0 - smoothstep(0.005, 0.005 + gpx*1.1, min(0.5 - tf3.x, 0.5 - tf3.y)*0.26);
-      tile = mix(tile, vec3(0.008, 0.010, 0.013), gro3*0.85*lod3);   // (round 47 graft: inked darker)
-      gro = max(gro, gro3*lod3*0.8);
-      gj98 = max(gro, gro3*lod3);   // (round 61 repair 98)
-      gv98 = g3;
-      {
-        vec2 e95 = (0.5 - tf3)*0.26;                          // metres in from the nearest edge, each way
-        float lw95 = max(gpx*1.6, 0.008);
-        vec2 cs95 = sign(p3);
-        vec2 lip2 = clamp((e95 - 0.005)/gpx, 0.0, 1.0)*clamp((0.005 + lw95 - e95)/gpx + 0.5, 0.0, 1.0)
-                  * clamp(cs95*ld95*1.6, 0.0, 1.0);
-        float lip95 = max(lip2.x, lip2.y);
-        /* the worn corner: at about one corner in six, its size its own,
-           the glaze rubbed to a dull, paler grey of itself */
-        float ch95 = fract(g3*7.13 + dot(cs95, vec2(0.37, 0.71)));     // (the tile's own hash, turned for each corner)
-        float cr95 = (0.030 + 0.030*fract(ch95*7.31))*step(0.82, ch95);
-        vec2 cv95 = cs95*0.5 - p3;                                   // (a chip is a cut across the corner)
-        float chip95 = clamp((cr95 - abs(cv95.x + cv95.y*cs95.x*cs95.y)*0.208)/gpx + 0.5, 0.0, 1.0)*(1.0 - gro3);
-        tile *= 1.0 + 0.90*lip95*lod3;
-        tile = mix(tile, vec3(mmLum(tile))*1.5 + vec3(0.020, 0.019, 0.017), chip95*lod3*0.55);
-      }
-    }
+    gj98 = gro;
+    gv98 = h7;
+    /* the glint's place: a run of each far bevel, its own start and length */
+    float u7 = lp7.x/S7 - 0.12 - 0.40*fract(h7*3.13);
+    float ln7 = 0.25 + 0.35*fract(h7*9.71);
+    gl127 = fb7*lodY*smoothstep(0.0, 0.08, u7)*(1.0 - smoothstep(ln7 - 0.08, ln7, u7))*(0.55 + 0.45*fract(h7*6.1));
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
-    dk95 = 1.0 - chkB;
+    dk95 = blue7*lodP;
     /* standing water: a slow field thresholded with a one-pixel edge */
     float pf = mmNoise(w*0.34 + 7.1)*0.75 + 0.25*sin(w.x*1.7 + w.y*1.1 + 2.0)*0.5 + 0.125;
     puddle = mmCover(pf - 0.60)*smoothstep(1.0, 3.0, vDepth)*(1.0 - clamp(water + coping, 0.0, 1.0));
@@ -23377,6 +23385,12 @@ void main(){
       col += s98*nr98*0.140;
     }
   }
+  /* (round 61 repair 127: the glaze's gloss -- a thin glint in the moon's
+     hue along a run of each tile's lit far bevel, its own start, length and
+     strength (gl127, above); on the glazed tiles, near the frame's foot
+     only, gone by seven metres; none under a figure's shadow) */
+  if (uIsCeiling < 0.5 && gl127*tk95 > 0.0)
+    col += vec3(0.50, 0.66, 0.95)*(0.110*gl127*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
   /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
      Repair 108b's two judges, both: the hole under the grate "not dark
      enough" (the bath hall's under its lamp, the pool's at its low eye) --
