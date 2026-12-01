@@ -17663,6 +17663,9 @@ void main(){
   float r121Lo = 0.0, r121Pd = 0.0, r121Wt = 0.0, r121Rm = 0.0, r121S = 0.0;   // (round 61 repair 121: each flag's own fall, the standing water, the wet round it, its meniscus, px in from its edge)
   vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
 #endif
+#if MM_R25W == 2
+  float r120Pet = 0.0;      // (round 61 repair 120: a rose petal over this pixel, for the marble's sheen below)
+#endif
   float r29Edge = 0.0;      // (round 29 graft: the maze walk's dressed edging, for its stone below)
   float r35Edge = 0.0;      // (round 35 graft: the churchyard's lit turf edge along its walk, for its light below)
 #if MM_PAT == 13
@@ -19092,7 +19095,7 @@ void main(){
     }
   } else
 #endif
-#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+#if MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)   /* (repair 120 part 0, the link: and the Ballroom checker program's -- its uPattern is 1 too) */
   /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 -- MM_PAT is compiled from it -- so of the pattern chain it runs the checker's branch alone) */
   {
 #else
@@ -19253,7 +19256,7 @@ void main(){
       pat = r25Chk*0.62 - (1.0 - smoothstep(0.008, max(0.026, jw), min(gx, gy)))*0.30;
     }
 #endif
-#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+#if MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)
   }
 #else
   } else if (uPattern < 2.5) {               // 2 irregular flagstone
@@ -20463,7 +20466,7 @@ void main(){
      _vary(), for nothing but the arithmetic. No atan: a run of acanthus rays
      costs five inverse tangents a pixel and reads as nothing at the 30 px a
      rose occupies, where the concentric mouldings read as all of it. */
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2))   /* (round 61 repair 127b part 0, the link: a bath program's (and repair 120: the Ballroom checker's) uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
   if (uIsCeiling > 0.5 && uPattern > 2.5 && uPattern < 8.5) {
     float rose = 0.0;
     float aaR = max(max(mpp.x, mpp.y)*1.2, 0.020);
@@ -20509,7 +20512,12 @@ void main(){
      Pumpkin Grounds', MM_FLAGK 4 -- the patch's runner is 0 and its walk is
      the turf's own, drawn in its branch; repair 134: nor the Kitchens',
      MM_FLAGK 1 -- neither the wing nor either of its kinds sets a runner) */
-#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
+  /* (round 61 repair 120 part 0, the link: nor the Ballroom checker's,
+     MM_PAT 1 with MM_R25W 2 -- no ballroom room lays a runner, strews straw,
+     stands a door ajar, hangs a sconce run, has a moonlit court or a crisp
+     floor, and nothing sets uLitter: here and in the five guards below, as
+     the bath programs already are) */
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -21442,7 +21450,7 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
      no room of that wing sets uStraw; repair 134: nor in the Kitchens';
      repair 127b part 0b: nor in the Bathhouse's two; repair 137: nor in the
@@ -21632,7 +21640,7 @@ void main(){
      134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug;
      repair 137: nor into the three programs that lay a runner of their own,
      MM_RUND, for the time their runners cost) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -21749,13 +21757,28 @@ void main(){
        wing -- nearFloor.rug): each petal a curled oval in its own red,
        a darker heart and a lit edge, scattered thickest in the middle and
        thinning out, and here and there a whole dropped rose. */
+    /* (round 61 repair 120, both survey-33 weakest-judges and survey 39's
+       B: "identical glowing red rings stamped on the checkerboard ... UI
+       markers, not petals". Each was one oval lit all round its rim with a
+       darker heart -- a ring -- and its edge spread over the plane's LONG
+       pixel, so the sides came back fuzzy, a halo. Now a ROSE PETAL: a
+       cupped teardrop, narrow and dark where it joined the bloom, broad at
+       its tip with the heart-notch a rose petal has, a crease down its
+       base; each its own size, turn and red; the edge that curls up away
+       from you lit, the near one in the cup's shade, never a rim all round;
+       a few lying face down, paler and domed; a wilted one browning at its
+       edge. Its edge one screen pixel across its own normal. And they lie
+       in a TRAILING DRIFT -- an S of petals across the floor, thick in
+       places and thinning, single strays round it -- not an even scatter.
+       No noise: the same three hashes a petal always took.) */
     if (uRug.z > 0.01 && uIsCeiling < 0.5) {
       vec2 rp = (vWorld.xz - uRug.xy)/max(uRug.zw, vec2(0.3));
-      float dens = 1.0 - smoothstep(0.35, 1.0, length(rp));
-      if (dens > 0.001) {
+      vec2 pdx = dFdx(vWorld.xz), pdy = dFdy(vWorld.xz);
+      if (length(rp) < 1.70) {
         vec2 pc0 = vWorld.xz/0.17;
         vec2 pci = floor(pc0);
         float best = 1e3, bh = 0.0;
+        vec2 bq = vec2(0.0);
         /* (round 39 graft, the frame budget: a petal reaches 0.06 m from its
            centre and its centre lies in its own 0.17 m cell, so only this
            cell and the three toward the pixel's own quarter can touch it --
@@ -21765,21 +21788,55 @@ void main(){
           vec2 o = vec2(mod(float(j), 2.0), floor(float(j)/2.0))*qs;
           vec2 cid = pci + o;
           float h = mmHash21(cid*1.7 + 3.3);
-          if (h > dens*0.48) continue;   // (round 39 graft: a few, round the fans -- PERIDOT's)
+          /* the drift, read at the petal's own cell so no petal is cut: an S
+             trailing across the floor, clumped along it, strays round it */
+          vec2 rc = ((cid + 0.5)*0.17 - uRug.xy)/max(uRug.zw, vec2(0.3));
+          float pth = (rc.y + 0.22 + rc.x*(1.15 - 0.36*(1.0 - rc.x*rc.x)))*0.66;
+          float trail = (1.0 - smoothstep(0.08, 0.42, abs(pth)))*(1.0 - smoothstep(0.80, 1.12, abs(rc.x)));
+          float clump = abs(fract(0.84*rc.x + 0.33*rc.y + 0.11) - 0.5)*2.0;
+          float dn = max(trail*(0.48 + 0.52*clump), 0.22*(1.0 - smoothstep(0.50, 1.10, length(rc))));
+          if (h > dn*0.86) continue;
           vec2 cc = (cid + vec2(mmHash21(cid + 9.1), mmHash21(cid + 4.7)))*0.17;
           vec2 d2 = vWorld.xz - cc;
           float an = h*31.0;
-          d2 = vec2(d2.x*cos(an) - d2.y*sin(an), d2.x*sin(an) + d2.y*cos(an));
-          float pd = (length(d2/vec2(0.050, 0.032)) - 1.0)*0.032 + 0.008*sin(atan(d2.y, d2.x)*2.0 + h*9.0);
-          if (pd < best) { best = pd; bh = h; }
+          float sz = 0.80 + 0.60*fract(h*17.31);   // its own size
+          d2 = vec2(d2.x*cos(an) - d2.y*sin(an), d2.x*sin(an) + d2.y*cos(an))/sz;
+          /* its base at x -0.046, narrow; its tip at +0.046, broad, notched */
+          float wv = 0.030*(0.62 + 0.38*smoothstep(-0.046, 0.030, d2.x));
+          float nt = max(1.0 - d2.y*d2.y*9000.0, 0.0);
+          float pd = (length(vec2(d2.x/0.046, d2.y/wv)) - 1.0)*wv
+                   + 0.008*nt*nt*clamp((d2.x - 0.012)*29.4, 0.0, 1.0);
+          pd *= sz;
+          if (pd < best) { best = pd; bh = h; bq = d2; }
         }
-        float onP = clamp(0.5 - best/max(mp, 1e-4), 0.0, 1.0);
-        /* (round 39 graft, PERIDOT's petals: crimson and LIT as the marble
-           round them is -- at RHODONITE's value they were maroon specks on
-           the black squares; a lit lip on each, its heart darker) */
-        vec3 petal = mix(vec3(0.58, 0.05, 0.10), vec3(0.80, 0.14, 0.18), bh*1.6)*(0.80 + 0.40*smoothstep(-0.02, 0.0, best));
-        petal = mix(petal, petal*0.50, 1.0 - smoothstep(-0.020, -0.008, best));
-        alb = mix(alb, petal*max(Lf, 0.030)*6.5, onP);
+        if (best < 0.02) {
+          float an = bh*31.0, ca = cos(an), sa = sin(an);
+          float k1 = fract(bh*17.31), k2 = fract(bh*53.97), k3 = fract(bh*91.37);
+          float wv = 0.030*(0.62 + 0.38*smoothstep(-0.046, 0.030, bq.x));
+          vec2 nl = normalize(vec2(bq.x/0.002116, bq.y/(wv*wv)) + 1e-6);
+          vec2 nw = vec2(nl.x*ca + nl.y*sa, nl.y*ca - nl.x*sa);
+          /* one screen pixel across the petal's own edge, not the plane's
+             long pixel -- that spread its sides into a halo */
+          float g = length(vec2(dot(nw, pdx), dot(nw, pdy)));
+          float onP = clamp(0.5 - best/max(g, 1e-5), 0.0, 1.0);
+          float t = clamp((bq.x + 0.046)/0.092, 0.0, 1.0);    // 0 where it joined the bloom, 1 its tip
+          float lip = smoothstep(-0.011, -0.002, best);       // the curled edge
+          float fz = dot(nw, normalize(vWorld.xz - cameraPosition.xz + 1e-4));   // +1 the far edge
+          float up = step(k2, 0.18);                          // lying face down
+          float wilt = step(0.90, k3);
+          vec3 red = mix(vec3(0.46, 0.03, 0.08), vec3(0.80, 0.13, 0.14), k1);
+          red = mix(red, vec3(0.82, 0.30, 0.36), step(0.86, k1)*0.8);   // a pinker bloom's
+          red = mix(red, mix(red, vec3(0.86, 0.50, 0.52), 0.28), up);  // its back, paler
+          float sh = mix(0.52, 1.0, smoothstep(0.0, 0.42, t));
+          float crease = (1.0 - smoothstep(0.0025, 0.0065, abs(bq.y)))*(1.0 - smoothstep(0.15, 0.70, t))*(1.0 - up);
+          sh *= 1.0 - 0.38*crease;
+          float far = lip*smoothstep(0.0, 0.7, fz)*(1.0 - up);
+          sh *= 1.0 + 0.26*far - lip*mix(0.22*smoothstep(0.0, 0.7, -fz), 0.18, up);
+          vec3 petal = red*sh + vec3(0.12, 0.0, 0.0)*far;   // the lip lit in its own red, not toward white
+          petal = mix(petal, vec3(0.36, 0.17, 0.07), wilt*smoothstep(-0.014, -0.004, best)*0.9);
+          alb = mix(alb, petal*max(Lf, 0.030)*5.2, onP);
+          r120Pet = onP;
+        }
       }
     }
   }
@@ -23220,6 +23277,9 @@ void main(){
   wetK *= 1.0 - gGrvCov;                // (round 43: nor does a grave's dry stone or its inside)
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
+#if MM_R25W == 2
+  wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
+#endif
 #if MM_PAT == 13
   wetK *= 1.0 - 0.90*r41Joint;   // (round 61 repair 114: nor does the open joint between two flags -- the moon's sheen lay over the joints and they went milky)
   wetK *= 1.0 - r41Leaf*0.90*(1.0 - r47Drift);   // (round 61 repair 107 B: nor does a dry fallen leaf lying loose on the maze's lawn -- the moon's sheen took its colour to a pale grey chip; the banked drifts keep theirs)
@@ -23282,7 +23342,7 @@ void main(){
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
        other room) */
-#if MM_RUGK != 6 && !(MM_PAT == 1 && MM_R25W == 0)
+#if MM_RUGK != 6 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2))
     att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program; repair 127b part 0b: nor the Bathhouse's, uCrisp 0 there)
 #endif
     col += alb * uLightCol[i] * att * 1.05;
@@ -23354,7 +23414,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -23417,7 +23477,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -23538,7 +23598,7 @@ void main(){
      bright patch lands round each pendant and the bays between them go dark.
      That is what gives the plaster its roses, its ribs and its coffers
      something to be seen by, and it is the room's own lamps doing it. */
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2))   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's) */
   if (uIsCeiling > 0.5) {
     float plasterC = step(2.5, uPattern)*step(uPattern, 4.5)
                    + step(6.5, uPattern)*step(uPattern, 7.5)
@@ -26285,47 +26345,105 @@ float wfPiano(vec2 q, float px, float seed, float kq, bool paint){
    its painted leaf (roses on cream), the pierced ivory sticks fanning from
    the rivet, the lace along its edge -- and a red rose fallen beside it.
    Something to stage the floor with: "a dropped fan, a chair". */
+/* (round 61 repair 120, both survey-33 weakest-judges and survey 39's B:
+   the fans "grey blurred smears with a stick". Measured: every edge was
+   taken as a distance in the leaf's own unforeshortened units times 0.32 --
+   right across the far rim, and a third of the truth along the guards and
+   the sides, so those came back three pixels soft; the leaf's roses were two
+   noise taps, speckle at this size; its pleats a soft ramp. Now each edge is
+   measured in the quad's units along its own direction (kr across a radius,
+   kt across an arc), so every one is a pixel; the leaf is SIXTEEN PLEATS,
+   each face flat, one lit and the next turned from the key, its edge pointed
+   at every mountain fold; a painted garland -- roses and their leaves on
+   the ivory silk, gilt sprigs on the rose one -- drawn, not noise; the lace
+   scalloped a pleat at a time and pierced; the sticks one by one with the
+   floor between them; the guards darker; a silk tassel off the rivet. And
+   the far one was dropped HALF SHUT and lies turned on the boards.) */
 float wfFan(vec2 q, float px, float seed, float kq, bool paint){
   const float SQ = 0.32;                         // the foreshortening
-  vec2 f = vec2(q.x + 0.06, q.y/SQ);
+  float shut = step(seed, 4.5);                  // the far one, half shut
+  float A = mix(1.25, 0.62, shut);               // half the opening
+  float ct = mix(1.0, 0.906, shut), st = mix(0.0, 0.423, shut);   // ...and lying turned 25 degrees
+  vec2 f0 = vec2(q.x + 0.06, q.y/SQ);
+  vec2 f = vec2(ct*f0.x - st*f0.y, st*f0.x + ct*f0.y);
   float r = length(f), a = atan(f.x, f.y);
-  float A = 1.25;                                // half the opening
-  float leaf = max(max(r - 0.30, 0.10 - r), abs(a) - A)*SQ;
-  float lace = max(max(abs(r - 0.315) - 0.016, abs(a) - A), -0.0)*SQ;
+  /* the quad's units per leaf unit, across a radius and across an arc */
+  vec2 fr = f/max(r, 1e-4);
+  float kr = length(vec2(ct*fr.x + st*fr.y, (ct*fr.y - st*fr.x)*SQ));
+  float kt = length(vec2(ct*fr.y - st*fr.x, (ct*fr.x + st*fr.y)*SQ));
+  float pw = A/8.0;                              // sixteen pleats across the leaf
+  float u = (a + A)/pw;
+  float pf = fract(u);
+  float tri = abs(fract(u*0.5) - 0.5)*2.0;       // 1 at a mountain fold, 0 at a valley
+  float rE = 0.288 + 0.012*tri;                  // the leaf's edge, pointed at each mountain fold
+  float angD = (abs(a) - A)*r*kt;
+  float leaf = max(max((r - rE)*kr, (0.105 - r)*kr), angD);
+  float scal = 1.0 - (2.0*pf - 1.0)*(2.0*pf - 1.0);
+  float lace = max(max((r - (rE + 0.010 + 0.008*scal))*kr, (rE - 0.006 - r)*kr), angD);
+  /* the sticks, a stick to every second pleat, broader at the head */
+  float ps = 2.0*pw;
+  float sk = abs(fract((a + A)/ps + 0.5) - 0.5)*ps*r*kt - (0.0042 + 0.005*(1.0 - r/0.112));
+  float sticks = max(max(sk, (r - 0.112)*kr), angD);
   float guard = 1e3;
   for (int i = 0; i < 2; i++){
     float sa = (float(i)*2.0 - 1.0)*A;
     vec2 dir = vec2(sin(sa), cos(sa));
-    vec2 pp = f - dir*clamp(dot(f, dir), 0.0, 0.33);
-    guard = min(guard, length(pp)*SQ - 0.006);
+    vec2 pp = f - dir*clamp(dot(f, dir), 0.0, 0.318);
+    guard = min(guard, length(vec2(ct*pp.x + st*pp.y, (ct*pp.y - st*pp.x)*SQ)) - 0.0062);
   }
-  float rivet = (length(f) - 0.025)*SQ;
-  float sticks = max(max(r - 0.11, -0.0), abs(a) - A)*SQ;
+  float rivet = length(q - vec2(-0.06, 0.0)) - 0.0085;
+  /* the tassel off the rivet: fallen across the open one's leaf, lying out
+     along the boards from the half-shut one */
+  float cord = wfSeg(q, vec2(-0.06, 0.005), mix(vec2(-0.112, 0.034), vec2(-0.150, 0.012), shut), 0.0028);
+  float tHead = wfEll(q - mix(vec2(-0.118, 0.037), vec2(-0.158, 0.012), shut), vec2(0.0105, 0.0068));
+  float tSkirt = wfEll(q - mix(vec2(-0.150, 0.044), vec2(-0.196, 0.013), shut), vec2(0.034, 0.0098));
+  float tassel = min(cord, min(tHead, tSkirt));
   /* the rose, lying beside it: its head and its stem */
   vec2 rq = q - vec2(0.30, 0.025);
   float rose = wfEll(rq, vec2(0.040, 0.026));
   float stem = wfSeg(q, vec2(0.27, 0.02), vec2(0.05, 0.005), 0.005);
-  float d = min(min(min(leaf, lace), min(guard, rivet)), min(sticks, min(rose, stem)));
+  float d = min(min(min(leaf, lace), min(guard, rivet)), min(min(sticks, tassel), min(rose, stem)));
   if (!paint || d > WF_GONE) return d;
   vec3 col = vec3(0.1);
   float ink = 0.0;
   vec3 ivory = vec3(0.86, 0.80, 0.66);
-  /* the sticks under the leaf */
-  float stk = abs(fract(a/(A/7.0)) - 0.5);
-  wfLay(col, ink, sticks, ivory*(0.55 + 0.4*step(0.25, stk)), px, 0.6);
-  /* the leaf: cream, painted with roses, pleated */
-  float pleat = abs(fract(a/(A/9.0)) - 0.5)*2.0;
-  vec3 lc = vec3(0.80, 0.74, 0.62)*(0.72 + 0.35*pleat);
-  float rs = smoothstep(0.62, 0.70, mmNoise(vec2(a*6.0, r*30.0) + seed*3.0));
-  lc = mix(lc, vec3(0.62, 0.16, 0.20), rs*0.85);
-  lc = mix(lc, vec3(0.20, 0.34, 0.16), smoothstep(0.66, 0.72, mmNoise(vec2(a*9.0, r*40.0) + 7.0))*0.7);
+  float ipx = 1.0/max(px, 1e-5);
+  /* which of a pleat's two faces takes the key: a face falling from a
+     mountain fold to a valley as the angle runs faces that way */
+  float t2 = fract(u*0.5 + 0.25) - 0.5;
+  float faceA = clamp(0.5 + (0.25 - abs(t2))*2.0*pw*r*kt*ipx, 0.0, 1.0);
+  float litF = mix(1.0 - faceA, faceA, step(0.0, kq));
+  /* the sticks: ivory, one by one, the floor between them */
+  wfLay(col, ink, sticks, ivory*(0.66 + 0.30*smoothstep(0.03, 0.11, r))*mix(0.80, 1.06, litF), px, 0.0);
+  /* the leaf: ivory silk (the half-shut one deep rose), each face flat */
+  vec3 silk = mix(vec3(0.88, 0.78, 0.58), vec3(0.70, 0.28, 0.36), shut);
+  vec3 lc = silk*mix(0.26, 1.08, litF)*(0.90 + 0.10*smoothstep(0.10, 0.28, r));
+  /* its garland, painted: a rose at every second cell and a pair of its
+     leaves between (the rose one: a gilt sprig in every cell) */
+  float cs = 2.0*pw;
+  float ci = floor((a + A)/cs);
+  vec2 dm = vec2((a + A - (ci + 0.5)*cs)*r, r - 0.205);
+  float dl = length(dm);
+  float sc = length(vec2(dm.x*kt, dm.y*kr))/max(dl, 1e-5);
+  float ev = 1.0 - mod(ci, 2.0);
+  float roseD = (dl - 0.019)*sc;
+  float sprD = (length(vec2(dm.x/0.024, dm.y/0.0075)) - 1.0)*0.0075*sc;
+  float giltD = (length(vec2(dm.x/0.0065, dm.y/0.024)) - 1.0)*0.0065*sc;
+  float motD = mix(mix(sprD, roseD, ev), giltD, shut);
+  vec3 motC = mix(mix(vec3(0.24, 0.40, 0.18), vec3(0.70, 0.10, 0.14), ev), vec3(0.94, 0.74, 0.34), shut);
+  lc = mix(lc, motC*mix(0.72, 1.10, litF), wfIn(motD, px)*0.92);
+  lc = mix(lc, vec3(0.36, 0.03, 0.06), wfIn((dl - 0.0075)*sc, px)*ev*(1.0 - shut));   // each rose's heart
   wfLay(col, ink, leaf, lc, px, 0.85);
-  ink = max(ink, mmInkP((pleat - 0.0)*0.004, px, 1.0)*0.25*wfIn(leaf, px)*mmLod(0.03, px));
-  /* the lace edge, pierced */
-  float holes = step(0.5, fract(a*28.0))*step(0.5, fract((r - 0.30)*120.0));
-  wfLay(col, ink, lace, ivory*(1.0 - 0.6*holes), px, 0.5);
-  wfLay(col, ink, guard, ivory*0.9, px, 0.8);
+  /* the lace edge, scalloped and pierced, a hole to a pleat */
+  float hole = length(vec2((pf - 0.5)*pw*r*kt, (r - rE - 0.011)*kr)) - 0.0045;
+  wfLay(col, ink, lace, ivory*(1.0 - 0.50*wfIn(hole, px))*mix(0.82, 1.06, litF), px, 0.5);
+  /* the guards, darker: tortoiseshell, the rose one's ebony */
+  wfLay(col, ink, guard, mix(vec3(0.36, 0.20, 0.10), vec3(0.16, 0.09, 0.07), shut), px, 0.8);
   col = mix(col, vec3(0.92, 0.70, 0.32), wfIn(rivet, px));
+  /* the tassel: its silk, its gilt head */
+  vec3 tc = mix(vec3(0.66, 0.08, 0.12), vec3(0.88, 0.82, 0.68), shut);
+  wfLay(col, ink, min(cord, tSkirt), tc*(0.75 + 0.30*smoothstep(-0.225, -0.130, q.x)), px, 0.3);
+  wfLay(col, ink, tHead, vec3(0.92, 0.72, 0.34), px, 0.3);
   /* the rose */
   wfLay(col, ink, stem, vec3(0.10, 0.26, 0.08), px, 0.5);
   float pet = 0.5 + 0.5*sin(atan(rq.y, rq.x)*5.0 + length(rq)*120.0);
@@ -46251,6 +46369,12 @@ void main(){
   pfOn *= 1.0 - gRug130;   // (repair 130 B: nor a tassel lying on the boards the roll's foot)
 #endif
   float pfFoot = 1.0 - smoothstep(0.0, max(0.045, 2.2*pfPx), sp.y);
+#if MM_WINGS == 4 && MM_SH79
+  /* (round 61 repair 120: nor a fan dropped on the floor -- it lies flat, so
+     the seat's band was its sticks, its rivet and its tassel, all gone to
+     the dark; the floor's own shadow under it is unchanged) */
+  pfFoot *= 1.0 - step(78.5, vShape)*step(vShape, 79.5);
+#endif
   albedo *= 1.0 - 0.62*pfFoot*pfOn;
   /* 2. the lit top: where the outline's inward gradient points DOWN, within
      three pixels of the outline */
