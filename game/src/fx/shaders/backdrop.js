@@ -17591,6 +17591,15 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   return col;
 }
 #endif
+#if MM_RUND == 1 && MM_PAT == 0
+/* (round 61 repair 140 A: the board under this pixel, set by the plank
+   pattern and read where the Foyer's boards are drawn and lit: x across it,
+   0 at its left joint; y along it, 1 at its far end; z its own hash. g140S
+   its width and length in metres, and how far its joints resolve -- 0
+   wherever the plank pattern did not run, so nothing is drawn there) */
+vec4 g140B = vec4(0.5);
+vec3 g140S = vec3(0.19, 3.9, 0.0);
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -19267,7 +19276,14 @@ void main(){
        is exactly the uniform hatch the judge was reading. */
     float bw  = 0.19 + (mmHash11(floor(w.x/0.19)*5.1 + uSeed) - 0.5)*0.05;
     float bi  = floor(w.x/bw);
+#if MM_RUND == 1 && MM_PAT == 0
+    /* (round 61 repair 140 A: the Foyer's boards' joints wander by two
+       slow waves along each board, its own phase -- drawn arithmetic for a
+       noise tap, the link) */
+    float wob = (0.28*sin(w.y*0.55*2.1 + bi*3.3 + uSeed) + 0.18*sin(w.y*0.55*4.7 + bi*1.7)) * 0.012;
+#else
     float wob = (mmNoise(vec2(w.y*0.55, bi*3.3) + uSeed) - 0.5) * 0.012;
+#endif
     float jx = abs(fract(w.x/bw + 0.5 + wob) - 0.5)*bw;
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
        the other half of what says boards -- a butt joint in line across the
@@ -19276,6 +19292,11 @@ void main(){
     float off = mmHash11(bi*11.3 + uSeed)*bl;
     float jy = abs(fract((w.y + off)/bl + 0.5) - 0.5)*bl;
     float resP = 1.0 - smoothstep(bw*0.55, bw*1.9, mp);
+#if MM_RUND == 1 && MM_PAT == 0
+    g140B = vec4(fract(w.x/bw + wob), fract((w.y + off)/bl),
+                 mmHash11(floor(w.x/bw + wob)*5.37 + floor((w.y + off)/bl)*3.11 + uSeed*1.3), 0.0);
+    g140S = vec3(bw, bl, resP);
+#endif
     pat  = (1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx)) * (0.60 + 0.28*uCrisp) * resP;
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
     pat = 0.55 - pat;
@@ -19284,7 +19305,13 @@ void main(){
     pat -= (1.0 - smoothstep(0.0, 0.40, jy)) * 0.10 * resP;
     /* ...and past that the boards are gone and the floor is polished timber
        with the room's own length in its grain */
+#if MM_RUND == 1 && MM_PAT == 0
+    /* (repair 140 A: and the far polished timber's long grain the same
+       way: waves up the room, slow across it) */
+    pat += (0.30*sin(w.x*0.26*2.3 + uSeed) * sin(w.y*2.2*1.9 + w.x*0.4) + 0.12*sin(w.y*2.2*4.1 + w.x*0.9)) * 0.10 * (1.0 - resP);
+#else
     pat += (mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5) * 0.10 * (1.0 - resP);
+#endif
 #if MM_RUGK == 8
     /* ROUND 61 REPAIR 80 (survey 27, both judges: "the large flat planes
        ... the attic boards ... the grain is the same fine stipple
@@ -20918,6 +20945,15 @@ void main(){
      puddle -- and their calm near floor took a twelfth of this cloud; its
      three taps were the floor's work thrown away) */
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
+#elif MM_RUND == 1 && MM_PAT == 0
+  /* (round 61 repair 140 A, the link: the slow drift of value over the
+     Foyer's boards -- a third of it since round 35's crisp floor -- drawn
+     as three long waves across the room at the cloud's own mean and
+     spread, for the cloud's three noise taps; the boards' own values are
+     cellv's, below) */
+  vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(0.481 + 0.13*sin(w.x*0.61 + uSeed)*sin(w.y*0.47 + 1.3*uSeed)
+                                                     + 0.07*sin((w.x + w.y)*1.13 + 2.0*uSeed),
+                                              0.46, max(uCrisp*0.70, uNearCalm)));
 #else
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(mmFbm3(w*0.42 + uSeed), 0.46, max(uCrisp*0.70, uNearCalm)));
 #endif
@@ -23441,9 +23477,92 @@ void main(){
 #endif
   }
 #endif
+#if MM_RUND == 1 && MM_PAT == 0
+  /* (round 61 repair 140: how much of this pixel is the Foyer's bare boards
+     -- not its runner, not a carpet -- for the drawing here and the cold
+     lamp's term below) */
+  float b140 = (1.0 - runner)*(1.0 - rugCov);
+  vec3 c140 = vec3(0.0);   // the cold lamps' light on this pixel, gathered in the lamp loop
+  /* ROUND 61 REPAIR 140 A: THE BOARDS DRAWN AS BOARDS (survey 40, both
+     weakest-judges on the Foyer's right floor: "no sharp joints, nail heads
+     or end-grain breaks ... soft gradient stripes"). The plank pattern's
+     joints are measured against the larger of the two pixel sizes, and on
+     a floor seen at this rake that is the one ALONG the boards -- so a long
+     joint came out a soft groove a third of a board wide. Each line drawn
+     here is a pixel along its OWN normal: the gap between two boards
+     across them (mpp.x), the butt joint along them (mpp.y). The gap a crisp
+     dark line in its groove; each butt joint, staggered as the lengths
+     are, a step darker with the end grain a step paler either side of it;
+     a pair of nail heads in from each end; and the boards worn paler up
+     the two walks feet take from the door, to the cabinet and to the right
+     arch, broken board by board. Each faded out where it would be under a
+     pixel, never a moire. The wood's own colour, arithmetic only. */
+  {
+    float ub = g140B.x, vy = g140B.y, h140 = g140B.z;
+    float bw = g140S.x, bl = g140S.y, rP = g140S.z*b140;
+    float gpx = max(mpp.x, 1e-5), gpy = max(mpp.y, 1e-5);
+    float dS = min(ub, 1.0 - ub)*bw;            // metres to the nearer long joint
+    float dE = min(vy, 1.0 - vy)*bl;            // metres to the nearer butt joint
+    float gap = mmInkP(dS, gpx, 1.0)*(1.0 - smoothstep(0.014, 0.032, gpx));
+    float rE = 1.0 - smoothstep(0.035, 0.085, gpy);
+    float bj = mmInkP(dE, gpy, 1.0)*rE;
+    float eg = mmInkP(dE - 1.6*gpy, gpy, 1.3)*rE*(1.0 - bj);
+    float nOff = max(0.045, 2.6*gpy);
+    float nX = min(abs(ub - 0.26), abs(ub - 0.74))*bw/gpx;
+    float nail = clamp(1.25 - length(vec2(nX, (dE - nOff)/gpy)), 0.0, 1.0)
+               * (1.0 - smoothstep(0.009, 0.016, gpx))*(1.0 - smoothstep(0.030, 0.060, gpy));
+    /* the two walks, from the door at the frame's foot: to the cabinet by
+       the right wall, and on up the room to the right arch */
+    vec2 q140 = w - vec2(1.9, -7.5);
+    vec2 s1 = vec2(4.1, 21.0), s2 = vec2(3.5, 9.9);
+    float t1 = clamp(dot(q140, s1)/dot(s1, s1), 0.0, 1.0), t2 = clamp(dot(q140, s2)/dot(s2, s2), 0.0, 1.0);
+    vec2 e1 = q140 - s1*t1, e2 = q140 - s2*t2;
+    float tk = max(exp(-dot(e1, e1)*4.0)*(1.0 - smoothstep(0.78, 1.0, t1)),
+                   exp(-dot(e2, e2)*4.0)*(1.0 - smoothstep(0.82, 1.0, t2)))*(0.50 + 0.50*h140);
+    alb *= (1.0 + 0.34*tk*rP)*(1.0 + 0.65*eg*rP)*(1.0 - 0.36*bj*rP)*(1.0 - 0.50*gap*rP);
+    alb = mix(alb, vec3(mmLum(alb))*vec3(0.30, 0.27, 0.25), nail*rP*0.85);   // (iron, not a red speck)
+  }
+#endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * 0.09);
+#if MM_RUND == 1 && MM_PAT == 0
+  /* ROUND 61 REPAIR 140 B: THE COLD LIGHT GIVEN A REASON (survey 40, both
+     weakest-judges: "the cold light has no source, so it reads as a
+     grading error"). It is the moon, come in by the right arch, and it
+     lands on the wood's own FORM: a cold rim on each board's far arris,
+     where the board's end is lifted to it; a thinner one along each
+     board's long arris toward the arch; and its sheen lying along the
+     grain -- two wandering figure lines to a board -- where it was a flat
+     cold glaze laid over the boards (gr140, on the cold lamp's specular
+     below: the same light, broken by the grain). Strongest toward the
+     right arch (kA, a broad rise up the room's right side, never a pool's
+     edge); nothing on the runner or a carpet; each line a pixel along its
+     own normal, gone where it would be under one. f140 is how much of the
+     rig's cold lamps (m140, gathered in the lamp loop) lands here.
+     Arithmetic on the board's own frame (g140B): no noise tap. */
+  float gr140 = 1.0, f140 = 0.0;
+  vec3 m140 = vec3(0.0);
+  {
+    float ub = g140B.x, vy = g140B.y, h140 = g140B.z;
+    float bw = g140S.x, bl = g140S.y, rP = g140S.z*b140;
+    float gpx = max(mpp.x, 1e-5), gpy = max(mpp.y, 1e-5);
+    float hB = fract(h140*17.3), hC = fract(h140*31.7 + 0.3);
+    float gx = ub*bw;
+    float g1 = abs(gx - bw*(0.20 + 0.16*hB) - 0.014*sin(w.y*2.1 + h140*6.3));
+    float g2 = abs(gx - bw*(0.58 + 0.16*hC) - 0.016*sin(w.y*1.6 + hB*6.3));
+    float gw = max(0.010, gpx*1.3);
+    float r1 = smoothstep(0.20, 0.80, 0.5 + 0.5*sin(w.y*(0.55 + 0.40*hC) + hB*9.0));
+    float r2 = smoothstep(0.15, 0.75, 0.5 + 0.5*sin(w.y*(0.45 + 0.35*h140) + hC*7.0));
+    float resG = (1.0 - smoothstep(0.012, 0.024, gpx))*rP;
+    float sh = max((1.0 - smoothstep(0.0, gw, g1))*r1, (1.0 - smoothstep(0.0, gw, g2))*r2*0.8);
+    gr140 = mix(1.0, 0.72 + 3.00*sh, resG);
+    float rimE = mmInkP((1.0 - vy)*bl - 1.6*gpy, gpy, 1.3)*(1.0 - smoothstep(0.050, 0.100, gpy));
+    float rimL = mmInkP((1.0 - ub)*bw - 1.3*gpx, gpx, 1.0)*(1.0 - smoothstep(bw/10.0, bw/4.0, gpx));
+    float kA = smoothstep(0.8, 5.5, w.x)*(0.40 + 0.60*smoothstep(-6.0, 13.0, w.y));
+    f140 = mmLum(alb)*4.30*kA*rP*(rimE + 0.80*rimL + 0.35*sh*resG);
+  }
+#endif
   /* FIX 6: DOES THE CEILING EARN THIS? A ceiling has no wet sheen, no mirror
      smear of a lamp pulled toward the camera, and no elliptical pool where a
      light shaft lands -- a shaft lands on the FLOOR. All three were being
@@ -23465,6 +23584,14 @@ void main(){
      its smear is the clean one, 0.825, as the line below made it, and the
      cloud it replaced is no longer worked out first) */
   smear = 0.825;
+#elif MM_RUND == 1 && MM_PAT == 0
+  /* (round 61 repair 140 A: the Foyer's boards take a lamp's wet sheen
+     BOARD BY BOARD -- each its own, from its own value, cellv -- where a
+     cloud a metre across broke it over the boards as a soft mottle with no
+     joint in it: the "blurred streaks rather than planks". Its mean as it
+     was; arithmetic for the cloud's three noise taps, which were most of
+     what this repair's drawing cost the link) */
+  smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
 #else
   if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
 #endif
@@ -23559,6 +23686,28 @@ void main(){
 #if MM_RUGK != 6 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2))
     att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program; repair 127b part 0b: nor the Bathhouse's, uCrisp 0 there)
 #endif
+#if MM_RUND == 1 && MM_PAT == 0
+    /* ROUND 61 REPAIR 140 A (survey 40, both weakest-judges: the Foyer's
+       right floor "a cold grey-violet smear where wooden boards should be",
+       chroma 12 against the left floor's 40). Probed term by term on
+       foyer:parlor's right floor: the cinematic FILL, the cold #79afce lamp
+       at the frame's right, is the whole of that floor's light -- without
+       it the boards there are near-black umber -- and a blue light times a
+       brown board is GREY, its hue the wood's opposite. The ambient, the
+       fog, the shafts, the pools and the grade's split tone and shadow hue
+       each moved it under half a level. The albedo is the left floor's,
+       and a share of the cause: it is a plum-brown (floorDeep is a violet)
+       that only the warm lamps make oak -- under a NEUTRAL light of the
+       fill's strength the right floor measured chroma 19, saturation 134.
+       So on the boards a cold lamp keeps its strength and lays it in the
+       oak's hue, the left floor's lit hue, tinted a step toward blue: its
+       chroma held, its darks umber, never a lifted grey. Not on the runner
+       or a carpet -- b140 -- whose wool takes the lamp as it always did.
+       The cold lamps' light is gathered here (c140) and laid on the
+       boards once, after the loop: the link time. */
+    float k140 = step(uLightCol[i].r + 0.05, uLightCol[i].b);   // a cold lamp: bluer than it is red
+    m140 += uLightCol[i]*min(L.w, 2.0)*k140;   // (repair 140 B: the moon, for its rims below)
+#endif
     col += alb * uLightCol[i] * att * 1.05;
     if (uIsCeiling > 0.5) continue;
     /* The wet-floor smear: a vertical mirror of every lamp, pulled toward the
@@ -23593,6 +23742,12 @@ void main(){
        tight column, as the bath hall's does) */
     float streak = exp(-abs(d.x + ripX)*smear*wideK*(1.0 + r41Wet*3.5)) * exp(-max(d.y, 0.0)*lenK*(1.0 - r41Wet*0.70));
     col += mix(reflA, vec3(0.090, 0.105, 0.115), r41Wet) * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK * (1.0 + r41Wet*3.0);
+#elif MM_RUND == 1 && MM_PAT == 0
+    /* (repair 140 A: and the boards' waxed sheen of a cold lamp is the
+       oak's own colour too -- reflA is alb in this program) */
+    float streak = exp(-abs(d.x + ripX)*smear*wideK) * exp(-max(d.y, 0.0)*lenK);
+    col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK;
+    c140 += uLightCol[i] * att * (1.05 + streak * uGloss * 3.4 * uWet * wetK) * k140;
 #else
     float streak = exp(-abs(d.x + ripX)*smear*wideK) * exp(-max(d.y, 0.0)*lenK);
     col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK;
@@ -23606,8 +23761,21 @@ void main(){
     if (kS > 2.0) continue;
     vec3 ldir = normalize(vec3(-d.x, 3.0, d.y));
     col += mmSpec(N, ldir, V, uLightCol[i], att, uGloss*0.9, specP) * wetK * specK
-         * (1.0 - smoothstep(1.6, 2.0, kS));
+         * (1.0 - smoothstep(1.6, 2.0, kS))
+#if MM_RUND == 1 && MM_PAT == 0
+         * mix(1.0, gr140, k140*b140)   // (repair 140 B: the cold sheen along the grain, not a glaze)
+#endif
+         ;
   }
+#if MM_RUND == 1 && MM_PAT == 0
+  /* (repair 140 A: the cold lamps' light, gathered above, laid on the
+     boards in the oak's hue a step toward blue -- exactly nothing where
+     b140 is 0, the runner and a carpet) */
+  col += mix(alb, vec3(mmLum(alb))*vec3(1.91, 0.795, 0.36), 0.70*b140)
+         *((1.0 - 0.78*b140)*c140 + 0.78*b140*mmLum(c140)*vec3(0.94, 1.00, 1.09))
+       - alb*c140;
+  col += m140*f140;   // (repair 140 B: the moon on the boards' arrises and grain)
+#endif
 
 #if MM_PAT == 1 && MM_R25W == 0
   col += pudR;      // (round 39: the bath hall's windows in its standing water)
