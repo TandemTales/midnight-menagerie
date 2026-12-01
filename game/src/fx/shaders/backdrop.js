@@ -16631,7 +16631,7 @@ uniform float uSide95;
    near tiles' own second lamp -- pal.left111; see THE NEAR FLOOR'S OWN LAMP) */
 uniform float uLeft111;
 #endif
-#if MM_PAT == 1 && MM_R25W == 0
+#if MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)   /* (repair 145 B: and the Ballroom checker's, for its polish -- uWall127) */
 /* (round 61 repair 98: the room's own warm lamps the eye can SEE -- the two
    strongest, Backdrop.syncCamera -- for the wet tiles' streaks: per lamp the
    way to its foot from the eye's on the floor (x, y), how far (z) and its
@@ -17779,6 +17779,30 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
 vec4 g140B = vec4(0.5);
 vec3 g140S = vec3(0.19, 3.9, 0.0);
 #endif
+#if MM_PAT == 1 && MM_R25W == 2 && MM_CEIL == 0
+/* (round 61 repair 145 B: a candelabrum standing on the Ballroom's floor --
+   one of the candle slots of the pools, P its foot in the floor's metres and
+   its pool's radius, k 1 where the slot holds a candle -- its three flames
+   in the polish, drawn out along the eye's line from its own foot to where
+   the mirror angle meets the floor (tm 0 to 1), brightest there and gone a
+   little past it; returned in xyz times its pool's colour, and in w how far
+   this pixel is inside the ring its wax falls in) */
+vec4 r145Cand(vec4 P, float k, vec3 pc, vec2 w, vec2 p5, float H5){
+  float q = max(P.z, 0.07)/0.70;
+  vec2 dw = w - P.xy;
+  vec2 F = vec2(p5.x - dw.x, p5.y + dw.y);          // its foot from the eye, world (the floor's y runs against world z)
+  float D = max(length(F), 0.5);
+  vec2 u = F/D;
+  float al = dot(p5, u);
+  float ac = (p5.x*u.y - p5.y*u.x)/max(al, 0.3);    // across, as the eye sees it
+  float tm = (D - al)/max(D - D*H5/(H5 + q*1.44), 0.1);
+  float st = smoothstep(0.0, 0.18, tm)*(0.30 + 0.70*min(tm, 1.0))*exp(-max(tm - 1.0, 0.0)*2.5)*k;
+  float ar = 0.24*q/D;                              // its arms
+  float fl = exp(-ac*ac*7000.0) + 0.80*exp(-(ac - ar)*(ac - ar)*7000.0) + 0.80*exp(-(ac + ar)*(ac + ar)*7000.0);
+  float rw = length(dw)/q;
+  return vec4(pc*(st*fl*0.60), (1.0 - smoothstep(0.35, 0.75, rw))*step(0.10, rw)*k);
+}
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -17860,6 +17884,8 @@ void main(){
 #endif
 #if MM_R25W == 2
   float r120Pet = 0.0;      // (round 61 repair 120: a rose petal over this pixel, for the marble's sheen below)
+  float r145Wk = 1.0;       // (round 61 repair 145 B: how much of the marble's sheen a dull scuff or a drop of wax leaves)
+  vec3 r145Rf = vec3(0.0);  // (round 61 repair 145 B: the room's lights in the polish, laid on the floor's light below)
 #endif
   float r29Edge = 0.0;      // (round 29 graft: the maze walk's dressed edging, for its stone below)
   float r35Edge = 0.0;      // (round 35 graft: the churchyard's lit turf edge along its walk, for its light below)
@@ -22191,7 +22217,8 @@ void main(){
     vec2 ci5 = floor(cq5);
     vec2 lq5 = (cq5 - ci5 - 0.5)*0.78;          // metres from the slab's centre
     float gd5 = 1.0 - mod(ci5.x + ci5.y, 2.0);  // 1 a gold slab (r25Chk's own parity)
-    vec3 hv5 = vec3(mmHash21(ci5 + 17.3), mmHash21(ci5*1.31 + 4.1), mmHash21(ci5*0.71 + 9.7));
+    float h05 = mmHash21(ci5 + 17.3);
+    vec3 hv5 = vec3(h05, fract(h05*13.37 + 0.19), fract(h05*71.93 + 0.53));   // (three of the slab's own numbers off one hash: the link)
     float mk5 = 1.0 - smoothstep(0.06, 0.09, mp);    // (past it every vein has packed under a few pixels and gone to its mean, below)
     float vG5 = 0.0, vL5 = 0.0, vP5 = 0.0, vS5 = 0.0;   // gold's dark and light veins, nero's pale ones, a main vein's stain
     if (mk5 > 0.0) {
@@ -22213,18 +22240,17 @@ void main(){
         float dv5 = abs(fract(u5) - 0.5)*pt5;   // metres to the nearest vein
         float hi5 = mmHash21(vec2(iv5, ff) + ci5*3.7);
         /* its strength along it: a vein comes and goes */
-        float on5 = smoothstep(0.10, 0.55, 0.5 + 0.5*sin(al5*(3.0 + 4.0*hi5) + hi5*6.283))*step(0.22, hi5);
+        float on5 = clamp(0.80 + 1.10*sin(al5*(3.0 + 4.0*hi5) + hi5*6.283), 0.0, 1.0)*step(0.22, hi5);
         float fw5 = max(length(vec2(dr5.y*mpp.x, dr5.x*mpp.y))*1.2, 1e-5);   // a pixel across the vein
         float wv5 = max(mix(mix(0.0040, 0.0026, ff), mix(0.0100, 0.0036, ff), gd5)
-                        * (0.70 + 0.60*fract(hi5*7.13))*(0.75 + 0.25*sin(al5*11.0 + hi5*9.0)),
+                        * (0.70 + 0.60*fract(hi5*7.13))*(0.75 + 0.25*abs(fract(al5*1.75 + hi5) - 0.5)*4.0 - 0.25),
                         mix(0.75, 0.45, ff)*fw5);   // (never under a pen line at 1x)
-        float cv5 = clamp((wv5 - dv5)/fw5 + 0.5, 0.0, 1.0)*min(1.0, 2.0*wv5/fw5)
-                  * on5*(1.0 - smoothstep(0.16, 0.36, fw5/pt5));
+        float rs5 = on5*(1.0 - smoothstep(0.16, 0.36, fw5/pt5));   // (and gone where the veins pack under a few pixels)
+        float cv5 = clamp((wv5 - dv5)/fw5 + 0.5, 0.0, 1.0)*min(1.0, 2.0*wv5/fw5)*rs5;
         float lt5 = step(0.62, hi5)*(1.0 - ff);  // a gold slab's lighter veins
         /* (and round a main vein its stain, feathered out into the stone a
            few centimetres -- what makes a vein marble and not a crack) */
-        vS5 = max(vS5, (1.0 - smoothstep(wv5, wv5 + 0.030 + 0.025*hi5, dv5))*on5*(1.0 - ff)
-                       *(1.0 - smoothstep(0.30, 0.60, fw5/pt5)));
+        vS5 = max(vS5, clamp(1.0 - (dv5 - wv5)/(0.030 + 0.025*hi5), 0.0, 1.0)*rs5*(1.0 - ff));
         vG5 = max(vG5, cv5*(1.0 - lt5)*mix(1.0, 0.55, ff));
         vL5 = max(vL5, cv5*lt5);
         vP5 = max(vP5, cv5*mix(1.0, 0.62, ff));
@@ -22239,6 +22265,123 @@ void main(){
     black = mix(black, vec3(0.80, 0.80, 0.84)*(0.80 + 0.30*cellv), vP5*mk5*0.80);  // the nero's pale veins
     vec3 mar = mix(black, cream, r25Chk);
     alb = mar*Lf*3.0*(0.55 + 0.90*clamp(pat + 0.38*(1.0 - r25Chk), 0.0, 1.2));
+    /* ROUND 61 REPAIR 145 B (survey 41's weakest-judge B: "the tile joints
+       are just the meeting of two values, with no inlay ... the floor
+       reflects nothing"). THE INLAY: a brass fillet two centimetres across
+       laid in every joint, a pixel's edge per axis, its far edge (away from
+       the eye) catching the light and its near edge a shade; where it packs
+       under half a pixel, the joint as it was. THE WEAR of a danced floor:
+       here and there a scuff, three dull arcs where a heel turned (the
+       polish gone off them: greyer on the black, duller on the gold), and
+       round the candelabra's feet a few drops of wax, each a flat ivory
+       splash lit on its far rim. All drawn; no noise. */
+    {
+      vec2 eyeF = vec2(uCamera.x, w.y + vWorld.z - uCamera.z);   // the eye, in the floor's own metres
+      vec2 fwd5 = sign(w - eyeF + 1e-4);                         // which way is away from it, per axis
+      vec2 sj5 = (fract(w/0.78 + 0.5) - 0.5)*0.78*fwd5;           // metres from each joint, + its far side
+      vec2 pj5 = max(mpp, vec2(1e-5));
+      const float HW5 = 0.0100;
+      vec2 fc5 = clamp((HW5 - abs(sj5))/pj5 + 0.5, 0.0, 1.0)*min(vec2(1.0), 2.0*HW5/pj5)
+               * smoothstep(0.30, 0.65, 2.0*HW5/pj5);
+      vec2 lt5 = clamp((sj5 - HW5*0.30)/pj5 + 0.5, 0.0, 1.0)*fc5;    // its far third, lit
+      vec2 sh5 = clamp((-sj5 - HW5*0.30)/pj5 + 0.5, 0.0, 1.0)*fc5;   // its near third, a shade
+      float fil5 = max(fc5.x, fc5.y);
+      float lit5 = max(lt5.x, lt5.y);
+      float shd5 = max(sh5.x, sh5.y)*(1.0 - lit5);
+      vec3 brass = vec3(0.74, 0.53, 0.22);
+      brass = mix(brass, vec3(1.00, 0.86, 0.56), lit5/max(fil5, 1e-3)*0.85);
+      brass *= 1.0 - 0.42*shd5/max(fil5, 1e-3);
+      alb = mix(alb, brass*Lf*3.0*1.05, fil5*0.95);
+      /* the scuffs: one in a 1.9 m cell, in three cells of five */
+      vec2 sc5 = floor(w/1.9);
+      float hs5 = mmHash21(sc5 + 31.7);
+      vec2 dc5 = w - (sc5 + 0.25 + 0.5*vec2(fract(hs5*13.1), fract(hs5*71.3)))*1.9;
+      float R5 = 0.32 + 0.48*fract(hs5*5.3);
+      float lc5 = length(dc5);
+      float dr5 = lc5 - R5;
+      float px5 = 0.5*(pj5.x + pj5.y);
+      if (hs5 < 0.70 && abs(dr5) < 0.042 && px5 < 0.020) {
+        float ca5 = dot(dc5, vec2(cos(hs5*40.0), sin(hs5*40.0)))/lc5;   // the cosine round from the arc's middle
+        float sp5 = 0.55 + 0.75*fract(hs5*3.7);
+        float ln5 = abs(fract((dr5 + 0.042)/0.028) - 0.5)*0.028;   // three arcs, 2.8 cm apart
+        float sc = clamp((0.0060 - ln5)/px5 + 0.5, 0.0, 1.0)*min(1.0, 0.0120/px5)
+                 * smoothstep(1.0 - 0.5*sp5*sp5, 1.0 - 0.15*sp5*sp5, ca5 - abs(dr5)*3.0);
+        alb = mix(alb, mix(alb*0.80, vec3(0.34, 0.33, 0.33)*Lf*3.0, 1.0 - r25Chk), sc*(1.0 - fil5)*0.70);
+        r145Wk = 1.0 - sc*0.70;
+      }
+      /* round each candelabrum standing on the floor (the candle slots of
+         the pools): a few drops of wax at its feet, and its three flames in
+         the polish -- the polish is not a perfect mirror, so each flame's
+         image is drawn out along the eye's line from the candelabrum's own
+         foot to where the mirror angle meets the floor (tm5 0 to 1),
+         brightest there and gone a little past it; laid on the floor's light
+         below (THE POLISH) */
+      vec2 fd5 = normalize(w - eyeF + 1e-4);                       // away from the eye
+      vec2 p5 = vWorld.xz - uCamera.xz;
+      float H5 = max(uCamera.y, 0.3);
+      vec2 gc5 = floor(w/0.10);
+      float wN5 = 0.0, wQ5 = 0.0;
+      /* (the link: a candle's pool always follows the moon's shafts in the
+         four slots -- Backdrop._candlePools lays the shafts first -- and the
+         Ballroom keeps two shafts and two candles, so a candle is only ever
+         in the last two) */
+      for (int i = 2; i < 4; i++) {
+        vec4 c5 = r145Cand(uPool[i], step(0.001, uPool[i].w)*step(1.5, uPoolAxis[i].w), uPoolCol[i], w, p5, H5);
+        r145Rf += c5.xyz;
+        wQ5 = max(wQ5, uPool[i].z*step(0.001, c5.w)/0.70);
+        wN5 = max(wN5, c5.w);
+      }
+      /* (the wax: one drop at most in each 10 cm cell, drawn once, outside the
+         loop -- the link) */
+      float hw5 = mmHash21(gc5 + 2.7);
+      if (hw5 < 0.24*wN5) {
+        vec2 dd5 = w - (gc5 + 0.35 + 0.30*vec2(fract(hw5*37.1), fract(hw5*91.7)))*0.10;
+        float rd5 = (0.012 + 0.014*fract(hw5*17.3))*wQ5;
+        float ld5 = max(length(dd5), 1e-4);
+        float dd = ld5 - rd5;
+        float on5 = clamp(0.5 - dd/px5, 0.0, 1.0);
+        float rim5 = dot(dd5, fd5)/ld5;                           // + its far rim, - its near one
+        vec3 wax = vec3(0.84, 0.80, 0.72)*(0.88 + 0.30*rim5*smoothstep(-rd5*0.6, 0.0, dd));
+        alb = mix(alb, wax*Lf*3.0, on5);
+        r145Wk *= 1.0 - on5*0.60;
+      }
+      /* ---- ROUND 61 REPAIR 145 B: THE POLISH ---------------------------------
+         Survey 41's weakest-judge B: "a ballroom floor should be the room's
+         mirror. Right now it reflects nothing: no candle flames ... no blue
+         windows". What the eye sees in polished marble is the room's lights
+         where the mirror angle from the eye meets the floor, each a soft streak
+         drawn out a little toward the eye, upright under its source: the three
+         flames of each candelabrum standing on the floor (the candle slots of
+         the pools, their own colour -- the chandeliers' lamps lie in it
+         already, as the floor's wet smear), and the tall blue glasses down
+         the side walls, the eye's line carried on to the wall and up at the mirror
+         angle (uWall127 -- the glasses' set-out is the wall's own, 3.30 m
+         bays). Light on the floor's surface: stronger on the black, as a
+         reflection is; broken by the brass, a scuff, wax and the petals
+         (wetK). Arithmetic only. */
+      {
+        float a5 = max(length(p5), 0.3);
+        float cz5 = vWorld.z + w.y;           // the floor's middle, world z
+        /* the side walls' glasses: the eye's line carried on to the wall
+           its way runs (t5, in lengths of the line to this pixel), and up at
+           the mirror angle (gy5); none short of the wall, t5 under 1 */
+        float sg5 = sign(p5.x + 1e-5);
+        float t5 = (sg5*(uWall127.x - uWall127.y*(cz5 - uCamera.z)) - uCamera.x)/(p5.x - sg5*uWall127.y*p5.y);
+        float gy5 = H5*(t5 - 1.0) - 0.98;                             // how high up the wall, over the glasses' foot
+        float qx5 = sg5*(uCamera.z + p5.y*t5) + mix(15.0, 2.0*uWall127.z - 15.0, step(0.0, sg5));   // along it (its splay's secant is 1.001)
+        float mx5 = abs(qx5 - floor(qx5/3.30 + 0.5)*3.30);
+        /* soft: its sides a hand's breadth, its round head drawn out toward
+           the eye as the polish draws an image out; only on the floor
+           along its own wall (the colonnade stands between the room's
+           middle and the glasses), and only the nearer bays */
+        float in5 = (1.0 - smoothstep(-0.50, 0.25, mx5 - 1.03))
+                  * smoothstep(0.0, 0.60, gy5)*(1.0 - smoothstep(4.10, 7.40, gy5))
+                  * (1.0 - smoothstep(7.0, 12.0, uWall127.x - uWall127.y*(cz5 - vWorld.z) - abs(vWorld.x)))
+                  * (1.0 - smoothstep(16.0, 26.0, a5));
+        r145Rf += vec3(0.22, 0.30, 0.64)*(in5*0.17);
+        r145Rf *= uGloss*r145Wk*(1.0 - fil5*0.75)*mix(1.0, 0.30, r25Chk);
+      }
+    }
     /* ROUND 39 (RHODONITE): THE DANCE IS OVER. Rose petals fallen across
        the marble where the near floor lays its rug (uRug, undyed in this
        wing -- nearFloor.rug): each petal a curled oval in its own red,
@@ -23889,6 +24032,9 @@ void main(){
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * 0.09);
+#if MM_PAT == 1 && MM_R25W == 2 && MM_CEIL == 0
+  col += r145Rf*(1.0 - r120Pet*0.90);   // (round 61 repair 145 B: THE POLISH, drawn with the marble above -- not on a petal)
+#endif
 #if MM_RUND == 1 && MM_PAT == 0
   /* ROUND 61 REPAIR 140 B: THE COLD LIGHT GIVEN A REASON (survey 40, both
      weakest-judges: "the cold light has no source, so it reads as a
@@ -23955,6 +24101,13 @@ void main(){
      was; arithmetic for the cloud's three noise taps, which were most of
      what this repair's drawing cost the link) */
   smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
+#elif MM_PAT == 1 && MM_R25W == 2 && MM_CEIL == 0
+  /* (round 61 repair 145 B: and the Ballroom's marble takes its sheen SLAB
+     BY SLAB, each its own polish (cellv), as repair 140 laid the Foyer's
+     boards' -- the cloud a metre across over it was the "mottled paper" of
+     survey 41's judge B, and its three noise taps paid for the polish.
+     Every ballroom room's near floor is calm, 0.70: the calm arm's mean) */
+  smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
 #else
   /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
      and laid to rest after -- the two arms of the choice each called it, and
@@ -23983,6 +24136,7 @@ void main(){
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
+  wetK *= r145Wk;                       // (round 61 repair 145 B: nor a dull scuff, nor wax, as the polish does)
 #endif
 #if MM_R25W == 4
   wetK *= 1.0 - max(r122Lf, r122Br)*0.90;   // (repair 122 B: nor does the trodden earth -- the sheen on the old soft blots was the milky film)   // (round 61 repair 122 A: nor does a dry fallen leaf on the churchyard's lawn -- the moon's sheen took the old ovals to pale grey chips)
