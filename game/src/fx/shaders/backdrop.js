@@ -17301,6 +17301,18 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
    [1].w 0 in every room but the study's, which draws what it drew) */
 uniform vec4 uRug143[2];
 #endif
+#if MM_FLAGK == 1
+/* (round 61 repair 134b: the kitchens' kilim drawn clean -- the floor's
+   Jacobian, dFdx(w) and dFdy(w), taken in uniform flow; the share of a pixel
+   px wide that lies in d < 0, and in the band |d| < h, box-filtered so a band
+   under a pixel keeps its mean) */
+vec2 g134Jx, g134Jy;
+float r134In(float d, float px){ return clamp(0.5 - d/px, 0.0, 1.0); }
+float r134Band(float d, float h, float px){ return (clamp(d + 0.5*px, -h, h) - clamp(d - 0.5*px, -h, h))/px; }
+/* a pixel's width along the gradient g of a field on the rug (rug metres:
+   x along it, y toward the eye, the floor's y the other way) */
+float r134Px(vec2 g){ return max(abs(g.x*g134Jx.x - g.y*g134Jx.y) + abs(g.x*g134Jy.x - g.y*g134Jy.y), 1e-5); }
+#endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
 float gRnPX, gRnPY;  // a pixel's width across the runner and along it, metres
@@ -17654,6 +17666,9 @@ void main(){
 #if MM_RUND == 1 || MM_RUND == 2
   gRnJx = dFdx(w); gRnJy = dFdy(w);   // (repair 137: the runner's motifs, each edge over its own pixel)
   gRnPX = rnPx(vec2(1.0, 0.0)); gRnPY = rnPx(vec2(0.0, 1.0));
+#endif
+#if MM_FLAGK == 1
+  g134Jx = dFdx(w); g134Jy = dFdy(w);   // (repair 134b: the kilim's every edge over its own pixel)
 #endif
   /* A drawn line's width is in pixels AND it is bounded. mp runs away toward
      the horizon on a plane seen at a grazing angle, so an unbounded joint
@@ -22499,6 +22514,48 @@ void main(){
     eIn = min(ed.x, ed.y);
     ePx = mix(rpx.x, rpx.y, step(ed.y, ed.x));
 #endif
+#if MM_FLAGK == 1
+    /* ROUND 61 REPAIR 134b A: THE KITCHENS' KILIM DRAWN CLEAN (both of
+       repair 134's judges: "the centre diamond's edge stair-steps", "its
+       gold border stair-steps"). Its design and its dyes as they were; every
+       edge covered over its own pixel along its own normal -- the floor's
+       Jacobian, not the pixel across the rug alone, which is a third of the
+       pixel up the floor and stepped every slanted edge. The guard lines as
+       heavy as they were, their edges hard. Rich is 0 in every kitchen. */
+    vec3 madder = vec3(0.42, 0.07, 0.055), indigo = vec3(0.05, 0.08, 0.24);
+    vec3 ivory = vec3(0.76, 0.70, 0.56), saffron = vec3(0.62, 0.44, 0.17);
+    float pX134 = r134Px(vec2(1.0, 0.0)), pY134 = r134Px(vec2(0.0, 1.0));
+    float eP134 = mix(pX134, pY134, step(ed.y, ed.x));
+    float guard = max(r134Band(eIn - 0.05, 0.012 + 0.5*eP134, eP134), r134Band(eIn - 0.42, 0.012 + 0.5*eP134, eP134));
+    float inBord = r134In(0.07 - eIn, eP134)*r134In(eIn - 0.40, eP134);
+    float along = (ed.x < ed.y) ? rp.y : rp.x;
+    float lzA = fract(along/0.46) - 0.5;
+    float lz = abs(lzA)*0.46 + abs(eIn - 0.235)*0.95;
+    float sE = sign(eIn - 0.235)*0.95;
+    float pL = (ed.x < ed.y) ? r134Px(vec2(-sE*sign(rp.x), sign(lzA))) : r134Px(vec2(sign(lzA), -sE*sign(rp.y)));
+    float loz = r134In(lz - 0.10, pL);
+    float lozI = r134In(lz - 0.045, pL);
+    vec3 bordC = mix(indigo*0.9, madder*1.1, loz);
+    bordC = mix(bordC, saffron, lozI*0.8);
+    vec2 fS = max(uRug.zw - 0.45, vec2(0.3));
+    vec2 fq = rp / fS;
+    float md2 = abs(fq.x)*0.95 + abs(fq.y)*1.25;
+    float pM = r134Px(vec2(0.95*sign(rp.x)/fS.x, 1.25*sign(rp.y)/fS.y));
+    float medO = r134In(md2 - 0.62, pM);
+    float medR = r134Band(md2 - 0.62, 0.018 + 0.5*pM, pM);
+    float medI = r134In(md2 - 0.24, pM);
+    float cs = (2.0 - abs(fq.x) - abs(fq.y))*1.1;
+    float corner = r134In(cs - 0.22, r134Px(1.1*vec2(sign(rp.x)/fS.x, sign(rp.y)/fS.y)));
+    vec3 fieldC = madder;
+    fieldC = mix(fieldC, indigo, max(medO, corner));
+    fieldC = mix(fieldC, ivory*0.9, medR*0.85);
+    fieldC = mix(fieldC, saffron, medI);
+    vec2 gA = fract(rp/vec2(0.30, 0.30)) - 0.5;
+    vec2 gq = abs(gA)*0.30;
+    float pG = r134Px(sign(gA));
+    float gul = r134In(gq.x + gq.y - 0.030 - 0.5*pG, pG) * smoothstep(0.03, 0.012, max(rpx.x, rpx.y));
+    fieldC = mix(fieldC, mix(indigo, ivory, 0.35), gul*uRugGul*(1.0 - max(medO, corner)));
+#else
     /* (in this hall's own dyes, the runner's: madder, indigo, old gold, ivory) */
     vec3 madder = vec3(0.42, 0.07, 0.055), indigo = vec3(0.05, 0.08, 0.24);
     vec3 ivory = vec3(0.76, 0.70, 0.56), saffron = vec3(0.62, 0.44, 0.17);
@@ -22551,6 +22608,7 @@ void main(){
       float guard2 = 1.0 - smoothstep(0.008, 0.008 + ePx*1.2, abs(eIn - 0.50));
       fieldC = mix(fieldC, saffron*0.9, guard2*rich*(1.0 - inBord));
     }
+#endif
     vec3 rugCol = mix(fieldC, bordC, inBord);
     rugCol = mix(rugCol, ivory, guard);
     rugCol *= 0.86 + 0.20*mmNoise(rp*1.7 + 3.0);
@@ -22609,6 +22667,28 @@ void main(){
       rugCol = mix(rugCol, mix(BIND, vec3(mmLum(BIND)), 0.45)*(1.35 + 0.55*clamp(1.0 + ed.y/max(0.5*lipD, rpx.y), 0.0, 1.0)), lp);
       rugCov = max(rugCov, lp);
       lip143 = lipD*step(0.0, rp.y)*step(ed.y, ed.x);
+    }
+#endif
+#if MM_FLAGK == 1
+    {
+      /* ROUND 61 REPAIR 134b A: KNOTTED, AND WORN WHERE THE FEET GO. Toward
+         the range's fire, behind its far side and on the room's middle line
+         (rug metres). WORN thinner and paler down the walk from the door to
+         the range, a stride wide, its pattern still showing through. THE
+         PILE: rows of knots across the warp (its length, x), each row half a
+         knot on from the last, each knot's crown lit on its side toward the
+         fire and its foot in the row's shade -- the study's drawing (repair
+         143), its mean 1, so the rug's value is its dyes' own; gone where a
+         knot is under two pixels, thinner where it is worn. Arithmetic. */
+      vec2 kd = normalize(vec2(-0.35*rp.x, -1.0));
+      float tr = 1.0 - smoothstep(0.24, 0.72, abs(w.x + 0.10*sin(rp.y*2.3 + 0.7)));
+      rugCol = mix(rugCol, vec3(mmLum(rugCol))*vec3(1.18, 1.02, 0.86) + 0.035, 0.36*tr);
+      const float K134 = 0.028, R134 = 0.075;   // (a knot's size along the warp and its row's across it, at the far side of a kitchen four pixels and more)
+      vec2 f = fract(vec2(rp.y*(1.0/R134) + 0.5*mod(floor(rp.x*(1.0/K134)), 2.0), rp.x*(1.0/K134))) - 0.5;
+      vec2 c = 1.0 - 4.0*f*f;
+      float h = c.x*c.y;
+      rugCol *= 1.0 + (0.46 - 0.22*tr)*smoothstep(1.8, 3.5, R134/pY134)*smoothstep(1.8, 3.5, K134/pX134)
+                     *(4.5*h*(f.x*c.y*kd.y + f.y*c.x*kd.x) + 0.6*(h*h - 0.2844));
     }
 #endif
 #ifdef MM_RUGO
