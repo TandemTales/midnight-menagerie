@@ -7125,6 +7125,12 @@ float kCrocks(vec2 q, float cx, float x0, float xs, float x1, float px, float lu
   }
   return drawn;
 }
+/* (round 61 repair 144: the range's coverage and its merged pen, measured
+   off the pixel in the range's own units, rpx -- K144CV(d) is how much of the
+   pixel lies where d < 0, K144PEN lays one pen line along every zero a
+   group's distances min() together, d >= 0) */
+#define K144CV(d) clamp(0.5 - (d)/rpx, 0.0, 1.0)
+#define K144PEN(dd, k) { float a144 = (dd)/rpx; gInk = max(gInk, clamp(1.1 - a144, 0.0, 1.0)*(k)); gPen = max(gPen, 1.0 - smoothstep(1.5, 3.0, a144)); }
 /* THE KITCHENS' WALLS (round 22). Both survey judges: "a pale silver foil
    sheet, and the ovens and range across it are flat outline circles and
    rectangles -- a wireframe on foil". A Victorian kitchen is BRICK gone
@@ -7179,105 +7185,234 @@ float kitchenWallH(vec2 q, float qpx, out float occ){
     float BRW = 2.35;                               // the chimney breast's half-width
     float onBr = 1.0 - smoothstep(BRW - rpx, BRW + rpx, rax);
     h += onBr*0.28;
-    mmPen(rax - BRW, 1.3, 0.85);
     /* the arch it stands in: a segmental head over a 3.5 m opening */
     float OW = 1.78, OH = 1.72;
     float archY = OH + 0.30*(1.0 - (rcx*rcx)/(OW*OW));
-    float inOp = (1.0 - smoothstep(OW - rpx, OW + rpx, rax)) * mmCover(archY - rqy);
+    float inOp = (1.0 - smoothstep(OW - rpx, OW + rpx, rax)) * K144CV(rqy - archY);
     /* the arch's voussoirs: a band of bricks on end round the head */
-    float vous = (1.0 - smoothstep(OW - rpx, OW + rpx, rax)) * mmCover(archY + 0.24 - rqy) * (1.0 - inOp);
+    float vous = (1.0 - smoothstep(OW - rpx, OW + rpx, rax)) * K144CV(rqy - archY - 0.24) * (1.0 - inOp);
     h += vous*0.12;
-    mmPen(rqy - archY, 1.3, 0.9*(1.0 - smoothstep(OW, OW + 0.02, rax)));
-    mmPen(rax - OW, 1.3, 0.9*step(rqy, archY));
-    /* inside the opening: the iron back of the recess, black with soot */
+    /* inside the opening: the iron back of the recess, black with soot --
+       (repair 144 A: the soot a fall from the arch's head toward the range,
+       drawn, where it was a noise tap) */
     vec3 iron = vec3(0.075, 0.075, 0.085)*(lum*1.4 + 0.012);
-    col = mix(col, iron*(0.7 + 0.2*mmNoise(q*4.0)), inOp);
+    col = mix(col, iron*(0.72 + 0.24*smoothstep(archY, 0.9, rqy)), inOp);
     h = mix(h, 0.72, inOp);
+    /* ROUND 61 REPAIR 144 A: BLACK-LEADED CAST IRON. Survey 41's judge A,
+       the kitchens last of 17: "a flat dark-brown cut-out ... one dark value
+       with no gradient toward its fire ... only the outer silhouette is
+       drawn". The iron is graded now -- warmed toward the grate (fk, the
+       fire's reach), a cold blue-black toward its ends -- and its high back,
+       its doors and its rail are BUILT, their bevels turned to the light:
+       rE is the light the iron gives back, folded into the wall's emission
+       after the range; kn a bevel's normal in the wall's plane and how much
+       of the pixel it covers. (The pens here are merged, one per group, and
+       measured off the pixel: the link budget.) */
+    float sx = rcx < 0.0 ? -1.0 : 1.0;
+    float fk = exp(-length(vec2(rcx*0.80, (rqy - 0.50)*1.10))/0.75);
+    vec3 rE = vec3(0.0), kn = vec3(0.0);
+    vec3 cold = vec3(0.36, 0.42, 0.54);
+    vec3 lead = mix(vec3(0.050, 0.053, 0.068), vec3(0.28, 0.15, 0.080), fk)*(lum*1.4 + 0.012);
+    vec3 brass = vec3(0.80, 0.60, 0.28)*(lum*2.4 + 0.03);
+    vec3 nick = vec3(0.50, 0.51, 0.55)*(lum*2.0 + 0.02);
     /* the range itself: 3.3 m of cast iron, its hot plate at 0.92 m */
     float RW = 1.64, RH = 0.92;
-    float onR = (1.0 - smoothstep(RW - rpx, RW + rpx, rax)) * mmCover(RH - rqy);
+    float onR = (1.0 - smoothstep(RW - rpx, RW + rpx, rax)) * K144CV(rqy - RH);
     h = mix(h, 1.05, onR);
-    col = mix(col, iron*1.25, onR);
-    mmPen(rax - RW, 1.2, 0.9*step(rqy, RH));
-    /* the hot plate's steel edge and the brass towel rail under it */
+    col = mix(col, lead*1.9, onR);
+    /* (the breast's edge, the arch's head and jambs and the range's ends:
+       one pen, off the pixel -- repair 144's link budget) */
+    K144PEN(min(min(abs(rax - BRW), abs(rax - RW) + 9.0*step(RH, rqy)),
+                min(abs(rqy - archY) + 9.0*step(OW, rax), abs(rax - OW) + 9.0*step(archY, rqy))), 0.9);
+    /* THE HIGH BACK over the hot plate: an iron canopy the range's width,
+       a cornice shelf across its top -- its arris the black lead's sheen */
+    float hbD = mmBox(vec2(rcx, rqy - 1.34), vec2(1.50, 0.42), 0.0);
+    float onHB = K144CV(hbD);
+    float cnD = max(rax - 1.58, abs(rqy - 1.74) - 0.04);
+    float corn = K144CV(cnD);
+    col = mix(col, lead*1.6, onHB);
+    col = mix(col, lead*2.2, corn);
+    h = mix(h, 0.98, onHB) + corn*0.30;
+    rE += cold*corn*0.10*smoothstep(1.755, 1.78, rqy);
+    /* FOUR WARMING OVENS in it, where four milky half-moon dish covers sat
+       on a shelf: arched doors in nickel frames, a brass grille across each,
+       the oven glowing amber behind it -- brightest low, where the heat is,
+       and shadowed under the frame's head */
+    float wy = rqy - 1.10;
+    vec2 wv = vec2(rax - (rax < 0.74 ? 0.42 : 1.06), max(wy - 0.28, 0.0));
+    float wl = length(wv);
+    vec2 wn = wv/max(wl, 1e-4);
+    float wD = max(-wy, wl - 0.185);
+    float wFr = K144CV(abs(wD - 0.016) - 0.016)*onHB;                     // the nickel frame
+    float wIn = K144CV(wD)*onHB;                                           // the oven's mouth
+    float rib = max(1.0 - smoothstep(0.011, 0.011 + rpx, mmRowX(wv.x + 0.031, 0.062)),
+                    1.0 - smoothstep(0.010, 0.010 + rpx, abs(wy - 0.28)))*wIn;
+    float glow = (0.40 + 0.60*smoothstep(0.42, 0.0, wy))*(0.30 + 0.70*smoothstep(0.0, 0.07, -wD));
+    col = mix(col, vec3(0.06, 0.035, 0.02)*(lum + 0.01), wIn);
+    col = mix(col, brass*0.40, rib);
+    col = mix(col, nick*(0.50 + 0.50*smoothstep(-0.5, 0.8, wn.y*sign(wD - 0.016))), wFr);
+    rE += vec3(1.00, 0.50, 0.15)*glow*glow*0.22*(wIn - rib) + cold*wFr*0.07*smoothstep(0.2, 0.9, wn.y)*step(0.016, wD);
+    h += wFr*0.22 - wIn*0.18;
+    kn = mix(kn, vec3(wn*vec2(sx, 1.0), 1.0), wFr);
+    K144PEN(min(min(abs(hbD), abs(cnD)), min(abs(wD), abs(wD - 0.032))), 0.85);
+    /* the hot plate's steel edge: its top arris catching the cold light */
     float plate = (1.0 - smoothstep(RW + 0.04 - rpx, RW + 0.04 + rpx, rax)) * mmBandA(rqy, RH - 0.02, RH + 0.06, rpx);
     h += plate*0.25;
     col = mix(col, vec3(0.36, 0.36, 0.38)*(lum*1.8 + 0.02), plate);
-    float rail = (1.0 - smoothstep(RW - 0.08 - rpx, RW - 0.08 + rpx, rax)) * (1.0 - smoothstep(0.014, 0.014 + rpx, abs(rqy - 0.80)));
-    h += rail*0.20;
-    col = mix(col, vec3(0.86, 0.66, 0.30)*(lum*2.6 + 0.03), rail);
-    gloss = max(gloss, rail);
-    /* THE FIRE, between its bars: 0.74 m of grate, the coals a live orange
-       deepening to red at the bottom, the bars black across it */
+    rE += cold*plate*0.09*smoothstep(RH + 0.035, RH + 0.06, rqy);
+    /* THE FIRE, between its bars: 0.74 m of grate. ROUND 61 REPAIR 144 B
+       (survey 41's judge A: "an orange box with red bars for a firebox ...
+       the fire lights nothing"): a DEEP grate of coals in staggered courses
+       to a ragged top, each lump its own size and heat -- a white-gold core
+       in the hottest, orange, a dull red, every lump's edge black -- the
+       fireback's firebrick over them lit from below, and the bars black iron
+       edged by the glow behind them. Drawn: where it was two noise taps. */
     vec2 fq = vec2(rcx, rqy - 0.52);
     float fireB = mmBox(fq, vec2(0.37, 0.24), 0.02);
-    float inF = mmCover(-fireB);
-    float bars = (1.0 - smoothstep(0.013, 0.013 + rpx, mmRowX(rcx + 0.05, 0.10))) + (1.0 - smoothstep(0.012, 0.012 + rpx, abs(fq.y - 0.08)));
-    float coal = mmNoise(q*vec2(14.0, 11.0) + uSeed) * 0.6 + mmNoise(q*30.0)*0.4;
-    float hot = smoothstep(0.30, 0.85, coal) * (0.55 + 0.45*smoothstep(-0.24, 0.10, -fq.y));
+    float inF = K144CV(fireB);
+    float cy = fq.y + 0.24, crow = floor(cy/0.072);
+    float cxo = rcx + 0.037*mod(crow, 3.0) + 4.0;
+    float hs = mmHash21(vec2(floor(cxo/0.087), crow) + uSeed*0.37);
+    vec2 cl = vec2(mod(cxo, 0.087) - 0.0435, cy - (crow + 0.5)*0.072) - (vec2(fract(hs*7.3), fract(hs*3.1)) - 0.5)*0.016;
+    float lt = length(cl*vec2(1.0, 1.25))/(0.031 + 0.016*fract(hs*13.7));   // 0 a lump's heart, 1 its edge
+    float bedT = 0.05 + 0.03*sin(rcx*21.0 + uSeed);
+    float hr = fract(hs*29.3);
+    float heat = clamp((0.32 + 0.40*hr + 0.32*step(0.80, hr))*(1.10 - 1.6*rcx*rcx) + 0.15*smoothstep(0.10, -0.20, fq.y), 0.0, 1.0)*(1.0 - 0.40*lt*lt);
+    float lump = step(fq.y, bedT)*(1.0 - smoothstep(0.66, 0.90, lt));
+    float bx = mmRowX(rcx + 0.05, 0.10);
+    float bar = max(1.0 - smoothstep(0.016, 0.016 + rpx, bx), 1.0 - smoothstep(0.014, 0.014 + rpx, abs(fq.y + 0.03)));
+    float bk = fq.y - bedT;
+    vec3 fE = lump*vec3(1.0, 0.22 + 0.62*heat*heat, 0.04 + 0.50*heat*heat*heat)*(0.14 + 1.70*heat)   // the coals
+            + step(fq.y, bedT)*(1.0 - lump)*vec3(0.16, 0.025, 0.005)                                  // the black between them
+            + step(0.0, bk)*vec3(1.0, 0.44, 0.13)*0.80*exp(-bk/0.08)*(1.0 - 0.55*(1.0 - smoothstep(0.004, 0.004 + rpx, mmRowX(bk, 0.05))));   // the fireback's firebrick
+    rE += inF*((1.0 - bar)*fE + bar*vec3(1.0, 0.45, 0.14)*0.30*smoothstep(0.008, 0.016, bx));
     col = mix(col, vec3(0.05, 0.03, 0.02), inF);
-    emit += inF * (1.0 - clamp(bars, 0.0, 1.0)) * (0.35 + 1.25*hot);
     /* its brass surround */
     float sur = (1.0 - smoothstep(0.022, 0.022 + rpx, abs(fireB - 0.03)));
     col = mix(col, vec3(0.80, 0.60, 0.28)*(lum*2.4 + 0.03), sur);
     h += sur*0.18;
     gloss = max(gloss, sur);
-    /* the ash pit under it, a faint glow */
-    float ash = mmCover(-mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01));
-    emit += ash * 0.12 * mmNoise(q*9.0);
-    mmPen(mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01), 1.0, 0.8);
-    /* THE OVENS, one each side: a door with a sunk panel, its brass handle
-       bar and hinges, and a round damper knob over it */
+    /* the ash pit under it: its door a fret of slots, the glow through them
+       (where it was a noise tap) */
+    float ashD = mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01);
+    float slot = K144CV(ashD + 0.025)*(1.0 - smoothstep(0.010, 0.010 + rpx, mmRowX(rcx, 0.06)));
+    col = mix(col, lead*2.0, K144CV(ashD));
+    rE += vec3(1.0, 0.36, 0.08)*slot*(0.10 + 0.22*mmHash11(floor(rcx/0.06) + 5.0));
+    /* THE HEARTH at the range's foot: a kerb of glazed tiles, red and buff
+       by turns, its top arris lit by the fire nearest it; on it the ash
+       spilt from the pit in a low drift, embers alive in it */
+    float hth = K144CV(rax - RW - 0.10)*K144CV(rqy - 0.075);
+    float tI = floor(rcx/0.075);
+    vec3 tile = mix(vec3(0.46, 0.15, 0.07), vec3(0.52, 0.40, 0.25), step(0.5, mod(tI, 2.0)))*(0.80 + 0.35*mmHash11(tI + 3.1))*(lum*1.8 + 0.02);
+    col = mix(col, tile, hth);
+    h = mix(h, 1.12, hth);
+    vec2 ap = vec2(rcx - 0.02, rqy - 0.075);
+    float ashH = (length(ap/vec2(0.27, 0.032)) - 1.0)*0.032;
+    float onAsh = K144CV(ashH)*step(0.0, ap.y);
+    col = mix(col, vec3(0.30, 0.28, 0.26)*(lum*1.8 + 0.02)*(0.75 + 0.40*smoothstep(0.0, 0.03, ap.y)), onAsh);
+    vec2 ep = vec2(mod(rcx, 0.034) - 0.017, ap.y - 0.012*mmHash11(floor(rcx/0.034)));
+    float emb = onAsh*K144CV(length(ep) - 0.009)*step(0.45, mmHash11(floor(rcx/0.034) + 9.0));
+    rE += vec3(1.0, 0.40, 0.10)*emb*1.1
+        + vec3(1.0, 0.60, 0.30)*hth*(0.30*smoothstep(0.058, 0.075, rqy) + 0.04)*exp(-rax/0.55);
+    K144PEN(min(min(abs(ashD), abs(rqy - 0.075) + 9.0*step(RW + 0.10, rax)), min(abs(ashH) + 9.0*step(ap.y, 0.0), mmRowX(rcx, 0.075) + 9.0*max(step(0.075, rqy), step(RW + 0.10, rax)))), 0.8);
+    /* THE OVENS, one each side (repair 144 A): the door nickel-trimmed round
+       its edge, a sunk panel in it with its bevels and a raised oval boss in
+       the panel; a brass knob on its latch side and the damper knob over it
+       on the plate, each a dome lit on its crown. dn is an edge's outward
+       normal -- the door's and, reversed, the sunk panel's bevel's (their
+       corners lie on the same diagonals). */
     vec2 oq = vec2(rax - 1.03, rqy - 0.50);
     float door = mmBox(oq, vec2(0.34, 0.30), 0.03);
     float pan2 = mmBox(oq, vec2(0.25, 0.21), 0.02);
-    h += mmCover(-door)*0.10 - mmCover(-pan2)*0.06;
-    /* black-leaded iron has a blue-grey sheen along its upper edges */
-    col = mix(col, vec3(0.20, 0.21, 0.25)*(lum*1.8 + 0.02), mmCover(-door)*(1.0 - mmCover(-pan2))*0.8);
-    mmPen(door, 1.3, 0.9);
-    mmPen(pan2, 1.0, 0.6);
-    float hbar = mmCover(-mmBox(oq - vec2(0.0, 0.24), vec2(0.20, 0.016), 0.012));
-    float hinge = mmCover(-mmBox(vec2(abs(oq.x) - 0.33, abs(oq.y - 0.0) - 0.20), vec2(0.03, 0.035), 0.01));
-    float knob = mmCover(-(length(oq - vec2(0.0, 0.40)) - 0.045));
-    col = mix(col, vec3(0.82, 0.62, 0.28)*(lum*2.4 + 0.03), max(max(hbar, knob), hinge*0.7));
-    gloss = max(gloss, max(hbar, knob));
-    /* the plinth, and the flue from the back of the range up into the arch */
-    float flue = (1.0 - smoothstep(0.13 - rpx, 0.13 + rpx, rax)) * step(RH, rqy) * step(rqy, archY);
+    float onDr = K144CV(door);
+    float trim = onDr*K144CV(-door - 0.030);
+    float bev = K144CV(pan2)*K144CV(-pan2 - 0.032);
+    vec2 dn = abs(oq.x) - abs(oq.y) > 0.04 ? vec2(sign(oq.x), 0.0) : vec2(0.0, sign(oq.y));
+    float boss = length(oq/vec2(0.11, 0.075)) - 1.0;
+    float onB = K144CV(boss*0.075), bRim = onB*smoothstep(-0.40, 0.0, boss);
+    vec2 bn = normalize(oq/vec2(0.0121, 0.0056) + 1e-5);
+    vec2 kp = oq - (oq.y > 0.33 ? vec2(0.0, 0.40) : vec2(-0.27, 0.0));
+    float kr = oq.y > 0.33 ? 0.040 : 0.030;
+    float kd = length(kp) - kr, onK = K144CV(kd);
+    vec2 kv = kp/kr;
+    h += onDr*0.10 - (bev*0.5 + K144CV(pan2 + 0.032))*0.06 + onB*0.06;
+    col = mix(col, lead*2.1, onDr);
+    col = mix(col, nick*(0.50 + 0.55*smoothstep(-0.5, 0.8, dn.y)), trim);
+    col = mix(col, lead*(1.2 + 1.8*max(-dn.y, 0.0)), bev);
+    col = mix(col, lead*(1.6 + 1.4*smoothstep(-0.3, 0.9, bn.y)*smoothstep(-0.40, 0.0, boss)), onB);
+    col = mix(col, brass*(0.30 + 0.75*smoothstep(-0.9, 0.7, kv.y)), onK);
+    rE += cold*(trim*0.08*max(dn.y, 0.0) + bev*0.05*max(-dn.y, 0.0) + bRim*0.05*max(bn.y, 0.0))
+        + vec3(1.00, 0.88, 0.62)*onK*smoothstep(0.62, 0.0, length(kv - vec2(-0.15, 0.45)))*0.30;
+    gloss = max(gloss, max(trim, onK));
+    kn = mix(kn, vec3(dn*vec2(sx, 1.0), 1.0), trim);
+    kn = mix(kn, vec3(-dn*vec2(sx, 1.0), 1.0), bev);
+    kn = mix(kn, vec3(bn*vec2(sx, 1.0), 1.0), bRim);
+    kn = mix(kn, vec3(kv.x*sx, kv.y, 1.0), onK*smoothstep(0.3, 0.9, length(kv)));
+    K144PEN(min(min(min(abs(door), abs(door + 0.030)), min(abs(pan2), abs(pan2 + 0.032))), min(abs(boss*0.075), abs(kd))), 0.8);
+    /* the steel towel rail across the front: a cylinder -- its underside in
+       shadow, its top lit, and one hot specular line along it, white-gold
+       over the fire, cooler toward its ends */
+    float rlT = (rqy - 0.80)/0.020;
+    float rail = K144CV(rax - RW + 0.08)*K144CV(abs(rqy - 0.80) - 0.020);
+    h += rail*0.28;
+    col = mix(col, vec3(0.40, 0.41, 0.44)*(lum*2.0 + 0.02)*(0.30 + 0.70*smoothstep(-1.0, 0.5, rlT)), rail);
+    gloss = max(gloss, rail);
+    rE += mix(vec3(0.70, 0.78, 0.92), vec3(1.00, 0.84, 0.55), fk)*rail*clamp(1.0 - abs(rlT - 0.40)*3.3, 0.0, 1.0)*(0.22 + 0.95*fk);
+    kn = mix(kn, vec3(0.0, clamp(rlT, -1.0, 1.0), 1.0), rail);
+    /* the flue from the back of the range up into the arch, over the cornice */
+    float flue = (1.0 - smoothstep(0.13 - rpx, 0.13 + rpx, rax)) * step(1.78, rqy) * step(rqy, archY);
     col = mix(col, iron*1.1, flue);
     h += flue*0.15;
-    mmPen(rax - 0.13, 1.0, 0.8*flue);
-    /* the warming shelf across the back of the recess, with its dish covers */
-    float wsh = (1.0 - smoothstep(OW - 0.1 - rpx, OW - 0.1 + rpx, rax)) * mmBandA(rqy, 1.30, 1.36, rpx) * (1.0 - flue);
-    h += wsh*0.2;
-    mmPen(rqy - 1.30, 1.0, 0.6*(1.0 - smoothstep(OW - 0.1, OW, rax)));
-    float cvx = mod(rcx + 0.30, 0.60) - 0.30;
-    float cover = mmCover(-max(length(vec2(cvx, (rqy - 1.36)*1.5)) - 0.20, 1.36 - rqy))
-                * (1.0 - smoothstep(OW - 0.35, OW - 0.25, rax)) * step(0.25, rax);
-    col = mix(col, vec3(0.62, 0.62, 0.64)*(lum*2.0 + 0.02), cover);
-    h += cover*0.12;
-    gloss = max(gloss, cover*0.6);
+    K144PEN(min(abs(rax - 0.13) + 9.0*(1.0 - step(1.78, rqy)*step(rqy, archY)), abs(abs(rqy - 0.80) - 0.020) + 9.0*step(RW - 0.08, rax)), 0.8);
     /* the glow of the fire on the iron round it and up the arch */
     emit += 0.10*exp(-length(vec2(rcx*0.8, rqy - 0.55))/0.45)*(1.0 - inF)*inOp;
-    /* THE MANTEL SHELF over the arch, crowded: copper jugs, candlesticks,
-       a row of jelly moulds */
+    /* THE MANTEL SHELF over the arch, crowded. ROUND 61 REPAIR 144 C
+       (survey 41's judge A: "a row of glowing orange lozenges and thin
+       sticks ... emissive blobs, not pots or jars"): copper pans and lidded
+       stoneware crocks, each a CYLINDER -- a lit band on the side turned to
+       the room's middle, a core shadow on the far side, the rim an ellipse
+       (a pan's dark mouth inside it, a crock's domed lid and knob over it)
+       -- and on the copper, low on the side toward it, the fire's glint */
     float MY = archY + 0.40;
     MY = 2.46;
     float mant = (1.0 - smoothstep(BRW + 0.12 - rpx, BRW + 0.12 + rpx, rax)) * mmBandA(rqy, MY - 0.07, MY + 0.03, rpx);
     h += mant*0.40;
-    mmPen(rqy - (MY - 0.07), 1.3, 0.9*step(rax, BRW + 0.12));
+    K144PEN(abs(rqy - (MY - 0.07)) + 9.0*step(BRW + 0.12, rax), 0.9);
     col = mix(col, vec3(0.20, 0.13, 0.08)*(lum*1.8 + 0.01), mant);
     float oi = floor((rcx + 3.0)/0.34);
     float ox = rcx + 3.0 - (oi + 0.5)*0.34;
     float ok = mmHash11(oi*4.1 + uSeed);
     float oy = rqy - MY - 0.03;
-    float obj = ok < 0.4 ? mmCover(-(length(vec2(ox, (oy - 0.12)*1.1)) - 0.11))            // a copper jug
-              : (ok < 0.65 ? mmCover(-mmBox(vec2(ox, oy - 0.14), vec2(0.018, 0.14), 0.01))  // a candlestick
-                           : mmCover(-mmBox(vec2(ox, oy - 0.06), vec2(0.09 - oy*0.25, 0.06), 0.02)));   // a mould
-    obj *= step(rax, BRW - 0.1) * step(0.0, oy);
-    vec3 objC = ok < 0.65 && ok >= 0.4 ? vec3(0.80, 0.62, 0.28) : vec3(0.86, 0.40, 0.19);
-    col = mix(col, objC*(lum*2.4 + 0.02)*(0.75 + 0.5*smoothstep(0.05, -0.05, ox)), obj);
-    h += obj*0.25;
-    gloss = max(gloss, obj);
+    float crk = step(0.55, ok);
+    float ohw = mix(0.085 + 0.045*fract(ok*7.0), 0.068 + 0.030*fract(ok*5.0), crk);    // half its width
+    float oht = mix(0.10 + 0.05*fract(ok*3.0), 0.16 + 0.06*fract(ok*11.0), crk);       // its body's height
+    float ot = clamp(ox/ohw, -1.0, 1.0)*sx;                                             // across it, -1 the side to the room's middle
+    float oell = length(vec2(ox, (oy - oht)*4.0)) - ohw;                                // the rim's ellipse
+    float olid = crk > 0.5 ? min((length(vec2(ox, (oy - oht)*2.4)) - ohw*0.94)*0.42, length(vec2(ox, oy - oht - ohw*0.42)) - 0.018) : 1.0;
+    float ohd = crk > 0.5 ? 1.0 : mmBox(vec2(ox*sx - ohw - 0.055, oy - oht + 0.025), vec2(0.060, 0.011), 0.005);   // a pan's handle, out to the side
+    float oD = min(min(max(abs(ox) - ohw, abs(oy - oht*0.5) - oht*0.5), oell*0.25), min(olid, ohd));
+    float obj = K144CV(oD)*step(rax, BRW - 0.1)*step(0.0, oy)*step(0.10, ok);
+    float oIn = (1.0 - crk)*K144CV(oell*0.25)*step(oht, oy);                            // a pan's mouth
+    vec3 objC = crk > 0.5 ? mix(vec3(0.58, 0.48, 0.32), vec3(0.32, 0.17, 0.08), step(oht*0.58, oy)) : vec3(0.78, 0.30, 0.12);
+    float osh = 0.26 + 1.25*exp(-(ot + 0.38)*(ot + 0.38)*6.0) - 0.20*smoothstep(0.10, 0.80, ot) + 0.14*smoothstep(0.82, 1.0, ot);
+    col = mix(col, objC*(lum*2.4 + 0.02)*mix(osh, 0.22, oIn), obj);
+    h = mix(h, 1.30 + 0.12*sqrt(max(1.0 - ot*ot, 0.0)), obj);                          // its own relief, not the brick's courses through it
+    gloss = max(gloss, obj*(1.0 - 0.45*crk));
+    rE += obj*((1.0 - crk)*vec3(1.00, 0.55, 0.24)*0.22*exp(-(ot + 0.55)*(ot + 0.55)*24.0)*smoothstep(oht*0.7, 0.0, oy)
+             + cold*0.05*(1.0 - oIn)*step(oht, oy)*(1.0 - crk))
+        + cold*mant*0.06*smoothstep(MY + 0.01, MY + 0.03, rqy);
+    K144PEN(abs(oD) + 9.0*(1.0 - step(rax, BRW - 0.1)*step(0.0, oy)*step(0.10, ok)), 0.8);
+    /* (repair 144 B: the firelight raking the range's own forms -- every
+       bevel, frame, the rail and the knobs lit as each faces the grate, by
+       the fire's reach: light on the forms, never a pool) */
+    vec2 toF = -vec2(rcx, rqy - 0.50)/max(length(vec2(rcx, rqy - 0.50)), 1e-3);
+    rE += vec3(1.00, 0.58, 0.26)*fk*kn.z*max(dot(kn.xy, toF), 0.0)*0.45;
+    /* (repair 144: the light the range's iron gives back, folded into the
+       wall's own emission, its colour with it) */
+    vec3 eT = emit*emitC + rE;
+    float eM = max(eT.r, max(eT.g, eT.b));
+    emitC = mix(emitC, eT/max(eM, 1e-4), step(1e-4, eM));
+    emit = eM;
   }
   if (far > 0.5 && scul > 0.5) {
     /* ================= THE SCULLERY ================= */
@@ -14959,7 +15094,11 @@ void main(){
      program 8 is the maze's alone and always arch 3 -- so uDamask is 0
      whenever it draws and this block never ran there; it is compiled out of
      it, pixel for pixel the same, a tenth of its link) */
-#if MM_ROOMS != 8
+  /* (round 61 repair 144, the link budget: and out of the kitchens' --
+     program 9 is theirs alone, built with MM_ARCH 4, industrial, whose paper
+     damaskFor sets to 0 in the same applyPalette that picks the program: a
+     seventh of its link, paid toward the range's iron) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4)
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
