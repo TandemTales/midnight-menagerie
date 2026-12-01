@@ -1,0 +1,13 @@
+SURVEY-room-crypt-catacomb: A by 2 -- the skeleton in the near-right open grave reads as a body in A (skull, curved ribcage, pelvis, arm and leg bones), while B's is a ring, a ladder and two loops that read as a brass glyph or key, not a skeleton.
+SURVEY-room-crypt-chapel: A by 2 -- the skeleton in the right-edge open grave is a skull, ribs and pelvis lying in the pit in A; in B it is an oval ring on a ladder of bars that reads as an inlaid ornament.
+SURVEY-room-crypt-ossuary: A by 1 -- the base courses under the skull pyramids are long bones laid lengthwise in A and read as bones; in B they are an even row of round knobs that reads as a bead or balustrade stamp.
+
+SURVEY-room-crypt-catacomb / skeleton: A by 2 -- A's near grave holds a recognisable lying skeleton with a shaded skull and curved ribs; B's is a flat symmetric glyph (circle skull, straight ladder ribs, ring pelvis), and the far-left grave's bones are also a little more bone-like in A.
+SURVEY-room-crypt-catacomb / skulls: A by 1 -- the skulls are near-identical, but A's base of lit long bones laid in courses reads as an ossuary stack, while B's two rows of identical knobs read as a dotted strip.
+SURVEY-room-crypt-chapel / skeleton: A by 2 -- A shows a skull, rib cage and pelvis foreshortened in the pit; B's ring-and-ladder shape does not read as a body.
+SURVEY-room-crypt-chapel / skulls: = by 0 -- none differ in this room (the skulls on the plinths are identical).
+SURVEY-room-crypt-ossuary / skeleton: = by 0 -- the bone-litter graves are identical in both; no lying skeleton differs.
+SURVEY-room-crypt-ossuary / skulls: A by 1 -- the skulls themselves are a tie, but A's femurs laid along the base read as bones at 1x; B's end-on knob rows are crisper but regular enough to read as a carved bead moulding rather than stacked bone ends.
+
+### PATTERN
+The better versions draw bones as the objects they are: a skeleton with a rounded, shaded skull, curved ribs and a real pelvis, and long bones lying with their knobbed ends visible. The worse versions turn the same objects into symmetric, evenly spaced line glyphs (ring + ladder skeletons, identical knob rows) that read as heraldry or moulding. Next, the better versions most need: (1) the skeleton made to sit IN the grave, with a shadow under it, some disorder (a turned skull, a fallen arm) and some bones half-sunk in earth, so it reads as remains rather than a decal laid on the pit floor; (2) the skull pyramids given variation, with skulls of different sizes and tilts, a few jaws missing and chipped crowns, so the stack stops reading as one stamp repeated; (3) the far-left grave's skeleton made legible at its oblique angle, since at 1x it is still a few pale strokes.

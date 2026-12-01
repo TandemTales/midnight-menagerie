@@ -1,0 +1,13 @@
+SURVEY-room-crypt-ossuary: B by 1 -- the plinths under the right-hand skull pyramids are courses of stacked bone ends in B, which read as charnel bone at this distance, where A's long bones flatten into plain planks.
+SURVEY-room-crypt-chapel: A by 2 -- the skeleton in the near-right open grave is a real skeleton in A (socketed skull, curved ribcage, pelvis, arms), where B's is a ring skull, ladder ribs and ring pelvis that read as a glyph.
+SURVEY-room-crypt-catacomb: A by 2 -- the skeleton in the near-right grave reads at once as a body in A (skull with face, rib cage, crossed arms, pelvis, legs), where B's is a target-ring head on a ladder, a cipher rather than bones.
+
+SURVEY-room-crypt-ossuary / skeleton: = by 0 -- none (the scattered bones in both graves are identical)
+SURVEY-room-crypt-ossuary / skulls: B by 1 -- B's bone-end courses under the right and left pyramids read as stacked femur heads, where A's base is plain bars like timber; the skulls themselves are close (B a touch more even, A has one oversized skull in the far pyramid).
+SURVEY-room-crypt-chapel / skeleton: A by 2 -- A has a skull with sockets, rounded ribs, a pelvis and a lying arm; B's ring head, straight ladder rungs and ring pelvis turn the body into an emblem.
+SURVEY-room-crypt-chapel / skulls: = by 0 -- the skulls on the grave-side stands are identical in both.
+SURVEY-room-crypt-catacomb / skeleton: A by 3 -- A's near grave holds a modelled skeleton with a face, a ribcage that curves, arms and a pelvis; B's is a flat ring-and-ladder symbol, and its far-left grave is a bare stick where A's shows bones with joints.
+SURVEY-room-crypt-catacomb / skulls: A by 1 -- close up, A's plinth is long femurs laid with knobbed ends, clearly bones; B's two courses of identical double knobs make a regular stamped bead row; the skulls in the two pyramids are nearly the same.
+
+### PATTERN
+Every skeleton and stack wins when it shows bone shapes (a skull with a face, ribs that curve, a femur with knobbed ends) and loses when it becomes a clean geometric sign (rings, ladders, a perfect grid of knobs). The bone-end course on the plinths is better than planks at mid distance but becomes a stamped bead pattern up close, so it needs jitter in size, angle and spacing. Next: (1) give the open-grave skeletons more modelling (rounder skull with cheek and jaw shadow, a rib cage that tapers, hands and feet), a shadow under the bones, and a few loose bones; (2) vary the plinth bone courses: mix femur shafts lying lengthwise with ends facing out, in uneven sizes; (3) vary the pyramid skulls in tilt, tone and size so a pyramid stops reading as one skull repeated.
