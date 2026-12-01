@@ -1,0 +1,23 @@
+{
+ "SURVEY-room-foyer-parlor": {
+  "new_is_A": true
+ },
+ "SURVEY-room-foyer-stair": {
+  "new_is_A": false
+ },
+ "SURVEY-room-foyer-gallery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-heart-heart": {
+  "new_is_A": false
+ },
+ "SURVEY-room-heart-gallery": {
+  "new_is_A": false
+ },
+ "SURVEY-room-heart-stair": {
+  "new_is_A": true
+ },
+ "SURVEY-room-heart-memory": {
+  "new_is_A": true
+ }
+}
