@@ -23526,6 +23526,43 @@ void main(){
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * 0.09);
+#if MM_RUND == 1 && MM_PAT == 0
+  /* ROUND 61 REPAIR 140 B: THE COLD LIGHT GIVEN A REASON (survey 40, both
+     weakest-judges: "the cold light has no source, so it reads as a
+     grading error"). It is the moon, come in by the right arch, and it
+     lands on the wood's own FORM: a cold rim on each board's far arris,
+     where the board's end is lifted to it; a thinner one along each
+     board's long arris toward the arch; and its sheen lying along the
+     grain -- two wandering figure lines to a board -- where it was a flat
+     cold glaze laid over the boards (gr140, on the cold lamp's specular
+     below: the same light, broken by the grain). Strongest toward the
+     right arch (kA, a broad rise up the room's right side, never a pool's
+     edge); nothing on the runner or a carpet; each line a pixel along its
+     own normal, gone where it would be under one. f140 is how much of the
+     rig's cold lamps (m140, gathered in the lamp loop) lands here.
+     Arithmetic on the board's own frame (g140B): no noise tap. */
+  float gr140 = 1.0, f140 = 0.0;
+  vec3 m140 = vec3(0.0);
+  {
+    float ub = g140B.x, vy = g140B.y, h140 = g140B.z;
+    float bw = g140S.x, bl = g140S.y, rP = g140S.z*b140;
+    float gpx = max(mpp.x, 1e-5), gpy = max(mpp.y, 1e-5);
+    float hB = fract(h140*17.3), hC = fract(h140*31.7 + 0.3);
+    float gx = ub*bw;
+    float g1 = abs(gx - bw*(0.20 + 0.16*hB) - 0.014*sin(w.y*2.1 + h140*6.3));
+    float g2 = abs(gx - bw*(0.58 + 0.16*hC) - 0.016*sin(w.y*1.6 + hB*6.3));
+    float gw = max(0.010, gpx*1.3);
+    float r1 = smoothstep(0.20, 0.80, 0.5 + 0.5*sin(w.y*(0.55 + 0.40*hC) + hB*9.0));
+    float r2 = smoothstep(0.15, 0.75, 0.5 + 0.5*sin(w.y*(0.45 + 0.35*h140) + hC*7.0));
+    float resG = (1.0 - smoothstep(0.012, 0.024, gpx))*rP;
+    float sh = max((1.0 - smoothstep(0.0, gw, g1))*r1, (1.0 - smoothstep(0.0, gw, g2))*r2*0.8);
+    gr140 = mix(1.0, 0.72 + 3.00*sh, resG);
+    float rimE = mmInkP((1.0 - vy)*bl - 1.6*gpy, gpy, 1.3)*(1.0 - smoothstep(0.050, 0.100, gpy));
+    float rimL = mmInkP((1.0 - ub)*bw - 1.3*gpx, gpx, 1.0)*(1.0 - smoothstep(bw/10.0, bw/4.0, gpx));
+    float kA = smoothstep(0.8, 5.5, w.x)*(0.40 + 0.60*smoothstep(-6.0, 13.0, w.y));
+    f140 = mmLum(alb)*4.30*kA*rP*(rimE + 0.80*rimL + 0.35*sh*resG);
+  }
+#endif
   /* FIX 6: DOES THE CEILING EARN THIS? A ceiling has no wet sheen, no mirror
      smear of a lamp pulled toward the camera, and no elliptical pool where a
      light shaft lands -- a shaft lands on the FLOOR. All three were being
@@ -23669,6 +23706,7 @@ void main(){
        The cold lamps' light is gathered here (c140) and laid on the
        boards once, after the loop: the link time. */
     float k140 = step(uLightCol[i].r + 0.05, uLightCol[i].b);   // a cold lamp: bluer than it is red
+    m140 += uLightCol[i]*min(L.w, 2.0)*k140;   // (repair 140 B: the moon, for its rims below)
 #endif
     col += alb * uLightCol[i] * att * 1.05;
     if (uIsCeiling > 0.5) continue;
@@ -23723,7 +23761,11 @@ void main(){
     if (kS > 2.0) continue;
     vec3 ldir = normalize(vec3(-d.x, 3.0, d.y));
     col += mmSpec(N, ldir, V, uLightCol[i], att, uGloss*0.9, specP) * wetK * specK
-         * (1.0 - smoothstep(1.6, 2.0, kS));
+         * (1.0 - smoothstep(1.6, 2.0, kS))
+#if MM_RUND == 1 && MM_PAT == 0
+         * mix(1.0, gr140, k140*b140)   // (repair 140 B: the cold sheen along the grain, not a glaze)
+#endif
+         ;
   }
 #if MM_RUND == 1 && MM_PAT == 0
   /* (repair 140 A: the cold lamps' light, gathered above, laid on the
@@ -23732,6 +23774,7 @@ void main(){
   col += mix(alb, vec3(mmLum(alb))*vec3(1.91, 0.795, 0.36), 0.70*b140)
          *((1.0 - 0.78*b140)*c140 + 0.78*b140*mmLum(c140)*vec3(0.94, 1.00, 1.09))
        - alb*c140;
+  col += m140*f140;   // (repair 140 B: the moon on the boards' arrises and grain)
 #endif
 
 #if MM_PAT == 1 && MM_R25W == 0
