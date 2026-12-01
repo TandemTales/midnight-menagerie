@@ -17128,7 +17128,7 @@ float r9Letter(vec2 g, float li){
   return L;
 }
 #endif
-#if MM_PAT == 13
+#if MM_PAT == 13 || MM_R25W == 4   /* (round 61 repair 122 B: the churchyard's turf drawn tuft by tuft too) */
 /* ROUND 61 REPAIR 107: THE MAZE'S TURF, drawn. Both survey-32 judges put the
    lawns in the house's bottom three: "green-grey velour or a felt table",
    "flat green felt" -- one olive with film grain on it, no blade, no tuft.
@@ -17206,6 +17206,8 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
   }
   return vec3(cov, val, tip);
 }
+#endif
+#if MM_PAT == 13
 /* ROUND 61 REPAIR 114: THE WALK'S SET-OUT. Both survey-33 judges: "a flat
    mauve-grey pavement of identical bricks with thin, even joints, like a
    texture on a plane". The walk is laid in double courses 0.64 m deep, each
@@ -17660,7 +17662,8 @@ void main(){
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
 #if MM_R25W == 4
   float r44Sw = 0.5;        // (round 44 graft: the lawn's swathe, for its leaf drifts below)
-  float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
+  float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;
+  float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -17771,6 +17774,32 @@ void main(){
          earth and its patches are placed by their own hashes, below, and the
          fbm's three taps were the mottle both survey-32 judges called felt) */
       const float pch = 0.5;
+#elif MM_R25W == 4
+      /* ROUND 61 REPAIR 122 B: THE CHURCHYARD'S BARE EARTH DRAWN. Survey 33's
+         weakest-judges: the leaves lay on "a smeared brown-grey ground";
+         survey 39's: the lawn's "soft smeared" swirls. Its worn earth was an
+         fbm's three taps, soft-edged blots a few metres across. Now, as
+         repair 110 A drew the maze's: a trodden scar in about half the 2.4 m
+         squares, each placed and sized by its own square's hash, its edge
+         crisp and ragged at a stride's and a hand's scale, the turf's last
+         tufts standing over it and thinning toward its heart */
+      float pch = 0.5;
+      {
+        vec2 pq = vWorld.xz;
+        const float PC = 2.4;
+        vec2 pci = floor(pq/PC);
+        vec2 ph = mmHash22(pci + 63.1);
+        float pk = mmHash21(pci + 12.9);
+        vec2 pr = vec2(0.50 + 0.45*ph.x, 0.32 + 0.28*ph.y);
+        vec2 pcn = (pci + 0.5)*PC + (ph.yx - 0.5)*max(PC - 2.0*max(pr.x, pr.y) - 0.1, 0.0);
+        float pd = length((pq - pcn)/pr) + 0.10*sin(pq.x*7.3 + pq.y*3.1 + pk*20.0) + 0.07*sin(pq.y*11.0 - pq.x*5.0);
+        float pdR = pd + 0.05*sin(pq.x*23.0 + pq.y*17.0 + pk*40.0) + 0.04*sin(pq.y*31.0 - pq.x*13.0);
+        float bSel = step(pk, 0.50);
+        float aaP = max(fwidth(pdR), 0.02);
+        r122Br = (1.0 - smoothstep(0.90 - aaP, 0.90 + aaP, pdR))*bSel;
+        r122BrI = (1.0 - smoothstep(0.30, 0.85, pd))*bSel;
+        pch = 0.50 + 0.26*r122Br;
+      }
 #else
       float pch = mmFbm3(w*0.33 + uSeed);
 #endif
@@ -17844,6 +17873,21 @@ void main(){
           }
           pat += ((bladeC*0.22 + tipC*0.30) - rootC*0.16 - (1.0 - bladeC)*0.06) * gRes;
           cellv = mix(cellv, 0.42 + 0.30*tipC, gRes*bladeC*0.6);
+        }
+      }
+      /* ROUND 61 REPAIR 122 B: THE TURF TUFT BY TUFT (repair 107's r107Turf,
+         the maze's): each tuft a fan of blades up from a dark root, standing
+         in the picture's plane, its tips catching the moon cold; the sward
+         dark between them; few in a bare scar and none at its heart. Survey
+         39's judge B: "tussock grass in deep green-black with silver blade
+         tips". Where a tuft is under a pixel, the lawn as it was. */
+      {
+        float tRes = smoothstep(0.050, 0.012, mpp.x);
+        if (tRes > 0.0) {
+          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, 1.0, mix(0.86, 0.10, r122BrI), 0.0);
+          float tv = mix(0.16, tf.y, tf.x);
+          pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
+          r122Tip = tf.z*tRes;
         }
       }
       /* ROUND 31: THE LAWN HAS TONE AND EDGES (both survey-4 judges: "give
@@ -20898,6 +20942,7 @@ void main(){
      most of the way to a deep moss, so a lamp on it reads green-gold and
      the moon green-blue; 0.55 -> 0.70 of the way, a little darker) */
   alb = mix(alb, vec3(mmLum(alb))*vec3(0.56, 1.12, 0.62)*0.90, 0.70*turf*(1.0 - r25Walk));
+  alb = mix(alb, vec3(mmLum(alb))*vec3(0.84, 1.08, 1.10)*1.45, r122Tip*turf*0.60*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them)
   /* (round 61 repair 122 A: each fallen leaf its own colour of the withered
      palette -- repair 110's five: a red russet, the dun, an old gold, a
      dark brown and a withered olive-yellow -- a curled one's underside
@@ -23336,7 +23381,7 @@ void main(){
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #if MM_R25W == 4
-  wetK *= 1.0 - r122Lf*0.90;   // (round 61 repair 122 A: nor does a dry fallen leaf on the churchyard's lawn -- the moon's sheen took the old ovals to pale grey chips)
+  wetK *= 1.0 - max(r122Lf, r122Br)*0.90;   // (repair 122 B: nor does the trodden earth -- the sheen on the old soft blots was the milky film)   // (round 61 repair 122 A: nor does a dry fallen leaf on the churchyard's lawn -- the moon's sheen took the old ovals to pale grey chips)
 #endif
 #if MM_PAT == 13
   wetK *= 1.0 - 0.90*r41Joint;   // (round 61 repair 114: nor does the open joint between two flags -- the moon's sheen lay over the joints and they went milky)
