@@ -22592,12 +22592,14 @@ void main(){
     float sB7 = -1.0;            // the band's half-course here (0..5), -1 off it
     float kq7 = 0.0, km7 = 0.0;  // the key's step here, counted from its run's middle; the step beside the corner's square
     vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
+    float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
       vec2 sw7 = vec2(floor((wm7 - abs(tc7.x))/S7), floor((uWall127.z - tc7.y)/S7))*2.0
                + vec2(tc7.x > 0.0 ? 1.0 - hs7.x : hs7.x, 1.0 - hs7.y);   // half-tiles in from the side wall, the end wall
       float rw7 = min(sw7.x, sw7.y);
+      gp7 = rw7 > -0.5 ? rw7 : gp7;
       if (rw7 > -0.5 && rw7 < 5.5) {
         if (max(sw7.x, sw7.y) < 5.5) {                              // the room's corner
           if (max(abs(sw7.x - 3.0), abs(sw7.y - 3.0)) < 1.5) sq7 = sw7;
@@ -22611,6 +22613,7 @@ void main(){
       vec2 sm7 = (max(vec2(mi7.x - ix7, mi7.z - iy7), vec2(ix7 - mi7.y, iy7 - mi7.w)) - 1.0)*2.0
                + vec2(ix7 > mi7.y ? hs7.x : 1.0 - hs7.x, iy7 > mi7.w ? hs7.y : 1.0 - hs7.y);   // half-tiles out from the duckboard's ring of whole tiles
       float rm7 = max(sm7.x, sm7.y);
+      gp7 = min(gp7, max(rm7, 0.0));
       if (rm7 > -0.5 && rm7 < 5.5) {
         vec2 nm7 = mi7.yw - mi7.xz + 1.0;                           // the ring's tiles each way
         sB7 = -1.0; sq7 = vec2(-1.0);
@@ -22652,12 +22655,28 @@ void main(){
       inB7 = 0.0;
       jh7 = 0.0;
     }
+    /* ROUND 61 REPAIR 127c C: THE FIELD DESIGNED (127b's two judges: "in
+       pipes the near green field is monotonous across two-thirds of the
+       frame", "an even field of green tiles"). Past the borders the green
+       field is laid as a DIAPER: a single cobalt tile on a regular lattice,
+       four tiles apart each way and the rows between set half a step over,
+       counted from the mat's own middle so it sits square to the border --
+       none within a clear tile of a band or the drain's medallion. Not
+       stripes across the floor: points on a lattice. Its cobalt a step
+       lighter than the band's, so in shade it is a blue tile and never a
+       hole, and the green between it a shade up, so the field's mean holds. */
+    float dt7 = 0.0, dz7 = 0.0;
+    if (uRug.z > 0.01 && gp7 > 7.5 && dd7 > 0.90) {
+      dz7 = 1.0;
+      vec2 lq7 = mod(vec2(ix7, iy7) - floor(vec2(uRug.x, czF - uRug.y)/S7), 4.0);
+      dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
+    }
     gro = max(gro, jh7);
     float lodP = lodY*lodX;
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
-    vec3 tile = mix(av7, mix(mix(gG7, gC7, cob7), gW7, crm7), lodP);
+    vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodP)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
               + (mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1) - 0.5)*0.24*inB7*lodP;   // (127b C: each half-tile of the border its own)
     /* ROUND 61 REPAIR 127b B: GLAZE AND WEAR, EACH TILE ITS OWN (repair
@@ -22741,7 +22760,7 @@ void main(){
     gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0));
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
-    dk95 = cob7*lodP;
+    dk95 = max(cob7, dt7)*lodP;
     /* standing water: a slow field thresholded with a one-pixel edge */
     float pf = mmNoise(w*0.34 + 7.1)*0.75 + 0.25*sin(w.x*1.7 + w.y*1.1 + 2.0)*0.5 + 0.125;
     puddle = mmCover(pf - 0.60)*smoothstep(1.0, 3.0, vDepth)*(1.0 - clamp(water + coping, 0.0, 1.0));
