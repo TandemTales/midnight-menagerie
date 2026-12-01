@@ -17663,6 +17663,9 @@ void main(){
   float r121Lo = 0.0, r121Pd = 0.0, r121Wt = 0.0, r121Rm = 0.0, r121S = 0.0;   // (round 61 repair 121: each flag's own fall, the standing water, the wet round it, its meniscus, px in from its edge)
   vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
 #endif
+#if MM_R25W == 2
+  float r120Pet = 0.0;      // (round 61 repair 120: a rose petal over this pixel, for the marble's sheen below)
+#endif
   float r29Edge = 0.0;      // (round 29 graft: the maze walk's dressed edging, for its stone below)
   float r35Edge = 0.0;      // (round 35 graft: the churchyard's lit turf edge along its walk, for its light below)
 #if MM_PAT == 13
@@ -21754,13 +21757,28 @@ void main(){
        wing -- nearFloor.rug): each petal a curled oval in its own red,
        a darker heart and a lit edge, scattered thickest in the middle and
        thinning out, and here and there a whole dropped rose. */
+    /* (round 61 repair 120, both survey-33 weakest-judges and survey 39's
+       B: "identical glowing red rings stamped on the checkerboard ... UI
+       markers, not petals". Each was one oval lit all round its rim with a
+       darker heart -- a ring -- and its edge spread over the plane's LONG
+       pixel, so the sides came back fuzzy, a halo. Now a ROSE PETAL: a
+       cupped teardrop, narrow and dark where it joined the bloom, broad at
+       its tip with the heart-notch a rose petal has, a crease down its
+       base; each its own size, turn and red; the edge that curls up away
+       from you lit, the near one in the cup's shade, never a rim all round;
+       a few lying face down, paler and domed; a wilted one browning at its
+       edge. Its edge one screen pixel across its own normal. And they lie
+       in a TRAILING DRIFT -- an S of petals across the floor, thick in
+       places and thinning, single strays round it -- not an even scatter.
+       No noise: the same three hashes a petal always took.) */
     if (uRug.z > 0.01 && uIsCeiling < 0.5) {
       vec2 rp = (vWorld.xz - uRug.xy)/max(uRug.zw, vec2(0.3));
-      float dens = 1.0 - smoothstep(0.35, 1.0, length(rp));
-      if (dens > 0.001) {
+      vec2 pdx = dFdx(vWorld.xz), pdy = dFdy(vWorld.xz);
+      if (length(rp) < 1.70) {
         vec2 pc0 = vWorld.xz/0.17;
         vec2 pci = floor(pc0);
         float best = 1e3, bh = 0.0;
+        vec2 bq = vec2(0.0);
         /* (round 39 graft, the frame budget: a petal reaches 0.06 m from its
            centre and its centre lies in its own 0.17 m cell, so only this
            cell and the three toward the pixel's own quarter can touch it --
@@ -21770,21 +21788,55 @@ void main(){
           vec2 o = vec2(mod(float(j), 2.0), floor(float(j)/2.0))*qs;
           vec2 cid = pci + o;
           float h = mmHash21(cid*1.7 + 3.3);
-          if (h > dens*0.48) continue;   // (round 39 graft: a few, round the fans -- PERIDOT's)
+          /* the drift, read at the petal's own cell so no petal is cut: an S
+             trailing across the floor, clumped along it, strays round it */
+          vec2 rc = ((cid + 0.5)*0.17 - uRug.xy)/max(uRug.zw, vec2(0.3));
+          float pth = (rc.y + 0.22 + rc.x*(1.15 - 0.36*(1.0 - rc.x*rc.x)))*0.66;
+          float trail = (1.0 - smoothstep(0.08, 0.42, abs(pth)))*(1.0 - smoothstep(0.80, 1.12, abs(rc.x)));
+          float clump = abs(fract(0.84*rc.x + 0.33*rc.y + 0.11) - 0.5)*2.0;
+          float dn = max(trail*(0.48 + 0.52*clump), 0.22*(1.0 - smoothstep(0.50, 1.10, length(rc))));
+          if (h > dn*0.86) continue;
           vec2 cc = (cid + vec2(mmHash21(cid + 9.1), mmHash21(cid + 4.7)))*0.17;
           vec2 d2 = vWorld.xz - cc;
           float an = h*31.0;
-          d2 = vec2(d2.x*cos(an) - d2.y*sin(an), d2.x*sin(an) + d2.y*cos(an));
-          float pd = (length(d2/vec2(0.050, 0.032)) - 1.0)*0.032 + 0.008*sin(atan(d2.y, d2.x)*2.0 + h*9.0);
-          if (pd < best) { best = pd; bh = h; }
+          float sz = 0.80 + 0.60*fract(h*17.31);   // its own size
+          d2 = vec2(d2.x*cos(an) - d2.y*sin(an), d2.x*sin(an) + d2.y*cos(an))/sz;
+          /* its base at x -0.046, narrow; its tip at +0.046, broad, notched */
+          float wv = 0.030*(0.62 + 0.38*smoothstep(-0.046, 0.030, d2.x));
+          float nt = max(1.0 - d2.y*d2.y*9000.0, 0.0);
+          float pd = (length(vec2(d2.x/0.046, d2.y/wv)) - 1.0)*wv
+                   + 0.008*nt*nt*clamp((d2.x - 0.012)*29.4, 0.0, 1.0);
+          pd *= sz;
+          if (pd < best) { best = pd; bh = h; bq = d2; }
         }
-        float onP = clamp(0.5 - best/max(mp, 1e-4), 0.0, 1.0);
-        /* (round 39 graft, PERIDOT's petals: crimson and LIT as the marble
-           round them is -- at RHODONITE's value they were maroon specks on
-           the black squares; a lit lip on each, its heart darker) */
-        vec3 petal = mix(vec3(0.58, 0.05, 0.10), vec3(0.80, 0.14, 0.18), bh*1.6)*(0.80 + 0.40*smoothstep(-0.02, 0.0, best));
-        petal = mix(petal, petal*0.50, 1.0 - smoothstep(-0.020, -0.008, best));
-        alb = mix(alb, petal*max(Lf, 0.030)*6.5, onP);
+        if (best < 0.02) {
+          float an = bh*31.0, ca = cos(an), sa = sin(an);
+          float k1 = fract(bh*17.31), k2 = fract(bh*53.97), k3 = fract(bh*91.37);
+          float wv = 0.030*(0.62 + 0.38*smoothstep(-0.046, 0.030, bq.x));
+          vec2 nl = normalize(vec2(bq.x/0.002116, bq.y/(wv*wv)) + 1e-6);
+          vec2 nw = vec2(nl.x*ca + nl.y*sa, nl.y*ca - nl.x*sa);
+          /* one screen pixel across the petal's own edge, not the plane's
+             long pixel -- that spread its sides into a halo */
+          float g = length(vec2(dot(nw, pdx), dot(nw, pdy)));
+          float onP = clamp(0.5 - best/max(g, 1e-5), 0.0, 1.0);
+          float t = clamp((bq.x + 0.046)/0.092, 0.0, 1.0);    // 0 where it joined the bloom, 1 its tip
+          float lip = smoothstep(-0.011, -0.002, best);       // the curled edge
+          float fz = dot(nw, normalize(vWorld.xz - cameraPosition.xz + 1e-4));   // +1 the far edge
+          float up = step(k2, 0.18);                          // lying face down
+          float wilt = step(0.90, k3);
+          vec3 red = mix(vec3(0.46, 0.03, 0.08), vec3(0.80, 0.13, 0.14), k1);
+          red = mix(red, vec3(0.82, 0.30, 0.36), step(0.86, k1)*0.8);   // a pinker bloom's
+          red = mix(red, mix(red, vec3(0.86, 0.50, 0.52), 0.28), up);  // its back, paler
+          float sh = mix(0.52, 1.0, smoothstep(0.0, 0.42, t));
+          float crease = (1.0 - smoothstep(0.0025, 0.0065, abs(bq.y)))*(1.0 - smoothstep(0.15, 0.70, t))*(1.0 - up);
+          sh *= 1.0 - 0.38*crease;
+          float far = lip*smoothstep(0.0, 0.7, fz)*(1.0 - up);
+          sh *= 1.0 + 0.26*far - lip*mix(0.22*smoothstep(0.0, 0.7, -fz), 0.18, up);
+          vec3 petal = red*sh + vec3(0.12, 0.0, 0.0)*far;   // the lip lit in its own red, not toward white
+          petal = mix(petal, vec3(0.36, 0.17, 0.07), wilt*smoothstep(-0.014, -0.004, best)*0.9);
+          alb = mix(alb, petal*max(Lf, 0.030)*5.2, onP);
+          r120Pet = onP;
+        }
       }
     }
   }
@@ -23225,6 +23277,9 @@ void main(){
   wetK *= 1.0 - gGrvCov;                // (round 43: nor does a grave's dry stone or its inside)
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
+#if MM_R25W == 2
+  wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
+#endif
 #if MM_PAT == 13
   wetK *= 1.0 - 0.90*r41Joint;   // (round 61 repair 114: nor does the open joint between two flags -- the moon's sheen lay over the joints and they went milky)
   wetK *= 1.0 - r41Leaf*0.90*(1.0 - r47Drift);   // (round 61 repair 107 B: nor does a dry fallen leaf lying loose on the maze's lawn -- the moon's sheen took its colour to a pale grey chip; the banked drifts keep theirs)
