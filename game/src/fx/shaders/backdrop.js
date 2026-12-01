@@ -41689,13 +41689,20 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
   float cxl = q.x + rw - (ci + 0.5)*SZ;
   /* this skull: its size, its tip, its turn, its jaw */
   float hs = mmHash11(seed*3.1 + ci*7.3 + ri*13.7);
-  float hs2 = fract(hs*17.31), hs3 = fract(hs*41.7), hs4 = fract(hs*89.3);
+  float hs2 = fract(hs*17.31), hs3 = fract(hs*41.7), hs4 = fract(hs*89.3), hs5 = fract(hs*131.9);
   float endS = step(n - 1.5, ci) - step(ci, 0.5);                  // +1 the row's right end, -1 its left
-  float trn = clamp(endS*0.75 + (hs3 < 0.45 ? (hs2 - 0.5)*2.4 : 0.0), -1.0, 1.0);
-  float jaw = step(0.20, hs4);
-  float sS = SZ*(0.85 + 0.15*hs);
-  float tip = (hs2 - 0.5)*0.34*step(0.3, hs3);
-  vec2 skp = vec2(cxl - (hs3 - 0.5)*0.012, ry - (RH - 0.545*sS - 0.004 - 0.016*(1.0 - jaw)));
+  /* (round 61 repair 115, survey 34's and 41's separate weakest-judges,
+     both: "one skull stamped about 25 times". Repair 42 varied them too
+     little to see: two in three face on, all but one in five with the jaw,
+     a size within 15%. Now EVERY skull its own -- turned left or right by
+     its own amount, tipped either way, one in three without its jaw, one in
+     four a size step smaller and sat lower in the heap, each off the row's
+     line by its own amount) */
+  float trn = clamp(endS*0.75 + (hs3 - 0.5)*2.2, -1.0, 1.0);
+  float jaw = step(0.34, hs4);
+  float sS = SZ*(hs5 < 0.26 ? 0.78 + 0.06*hs : 0.90 + 0.12*hs);
+  float tip = (hs2 - 0.5)*0.56;
+  vec2 skp = vec2(cxl - (hs3 - 0.5)*0.024, ry - (RH - 0.545*sS - 0.004 - 0.016*(1.0 - jaw)) - (hs2 - 0.5)*0.018);
   skp = vec2(skp.x*cos(tip) - skp.y*sin(tip), skp.x*sin(tip) + skp.y*cos(tip));
   float hol, lin;
   float sk = crSkullV(skp, sS, px, trn, jaw, hol, lin);
@@ -41748,10 +41755,34 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
     }
 #endif
   }
-  /* the thighbone ends */
-  vec2 fq = vec2(mod(q.x, 0.075) - 0.0375, mod(q.y - y0, 0.07) - 0.035);
-  float fe = min(length(fq - vec2(-0.014, 0.0)) - 0.021, length(fq - vec2(0.014, 0.0)) - 0.021);
-  vec3 bC = mix(vec3(0.05, 0.04, 0.03), bone*(0.55 + 0.45*smoothstep(-0.02, 0.02, fq.y + kq*fq.x*0.5)), wfIn(fe, px)*mmLod(0.07, px) + 0.5*(1.0 - mmLod(0.07, px)));
+  /* the base course (round 61 repair 115, survey 41's separate weakest-
+     judges, both: "a strip of identical bead-skulls", "the bead band under
+     the skull pyramid" -- it was thighbone ENDS, one double knob stamped on
+     a 7.5 cm grid). THIGHBONES LAID ALONG IT, two deep: each its own length,
+     staggered course to course, the ball of its head at one end and the
+     two condyles of its knee at the other, which way by its own hash; round
+     -- lit along its top toward the key, shaded under; ivory to dun bone by
+     bone; the dark between them, and where two ends meet a gap */
+  float fc = floor((q.y - y0)/0.07);
+  float fy = q.y - y0 - (fc + 0.5)*0.07;
+  float fo = (fc*0.5 + 0.3*mmHash11(seed*5.1 + fc*3.7))*0.37;
+  float fi = floor((q.x + 0.70 + fo)/0.37);
+  float fh = mmHash11(fi*5.3 + fc*17.1 + seed*2.9);
+  float fx = q.x + 0.70 + fo - (fi + 0.5)*0.37 - (fh - 0.5)*0.05;
+  float fL = 0.108 + 0.050*fract(fh*7.3);
+  fy -= (fract(fh*3.9) - 0.5)*0.10*fx;                                                // (each lying a little askew)
+  float fsg = fh < 0.5 ? 1.0 : -1.0;
+  float fe = length(vec2(max(abs(fx) - fL, 0.0), fy)) - 0.020;                       // the shaft
+  fe = min(fe, length(vec2(fx - fsg*(fL + 0.004), fy + 0.003)) - 0.028);              // its head
+  fe = min(fe, length(vec2(fx + fsg*(fL + 0.002), abs(fy) - 0.014)) - 0.021);         // the knee's two condyles
+  /* ...and in the dark between the two courses, the shafts of the rank laid
+     behind them, in their shade */
+  float fx2 = mod(q.x + 0.70 + fo + 0.185, 0.37) - 0.185;
+  float fe2 = length(vec2(max(abs(fx2) - 0.120, 0.0), q.y - y0 - 0.07 - 0.004*sign(fx2))) - 0.018;
+  vec3 fT = mix(vec3(0.72, 0.60, 0.46), vec3(1.04, 1.00, 0.92), fract(fh*31.7));
+  float fLit = smoothstep(-0.024, 0.020, fy + 0.25*kq*(fx/max(fL, 1e-3))*0.020);
+  vec3 bC = mix(mix(vec3(0.05, 0.04, 0.03), bone*vec3(0.36, 0.30, 0.24), wfIn(fe2, px)*mmLod(0.07, px)),
+                bone*fT*(0.50 + 0.55*fLit), wfIn(fe, px)*mmLod(0.07, px) + 0.5*(1.0 - mmLod(0.07, px)));
   wfLay(col, ink, base, bC, px, 0.9);
   ink = max(ink, mmInkP(fe, px, 1.0)*0.5*wfIn(base, px)*mmLod(0.07, px));
   /* the rows of skulls: the warm dark between them, the rank behind in it,
@@ -41764,12 +41795,26 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
   vec2 su = skp/(sS*0.5);
   vec3 skT; float skS;
   crSkullLit(su, kq, trn, skT, skS);
-  vec3 skC = bone*skT*(0.92 + 0.16*hs2)*(1.0 - 0.86*hol);
+  /* (repair 115) each its own value, ivory to dun */
+  vec3 skC = bone*skT*mix(vec3(0.84, 0.74, 0.60), vec3(1.12, 1.10, 1.05), fract(hs*57.3))*(1.0 - 0.86*hol);
   /* the shadow of the row above along the top of each row */
   float shelfSh = smoothstep(RH*0.72, RH*0.98, ry)*0.50;
   vec3 gap = vec3(0.105, 0.056, 0.030);
   vec3 bkC = bone*vec3(0.36, 0.27, 0.19)*(1.0 - 0.80*holB)*(0.75 + 0.35*smoothstep(-0.03, 0.05, ry - RH*0.60));
-  vec3 mc = mix(mix(gap, bkC, onBk), skC, onSk);
+  /* (repair 115, the judges: "stack them as a heap with long bones laid
+     between rows") a long bone laid along the top of each row, under the
+     skulls of the row above, seen in the gaps between them: end to end, each
+     its own length and value, a knuckle at its ends, lit along its top */
+  float lbo = mmHash11(ri*3.3 + seed*1.9)*0.20;
+  float lbc = floor((q.x + rw + lbo)/0.30);
+  float lbh = mmHash11(lbc*7.1 + ri*11.3 + seed);
+  float lbx = q.x + rw + lbo - (lbc + 0.5)*0.30 - (lbh - 0.5)*0.03;
+  float lbL = 0.105 + 0.030*lbh, lbY = ry - RH + 0.016 + 0.006*lbh;
+  float lbd = min(length(vec2(max(abs(lbx) - lbL, 0.0), lbY)) - 0.015,
+                  length(vec2(abs(lbx) - lbL, abs(lbY) - 0.010)) - 0.017);
+  float onLb = wfIn(lbd, px)*inRow*(1.0 - onSk)*mmLod(0.03, px);
+  vec3 lbC = bone*mix(vec3(0.70, 0.58, 0.44), vec3(1.0, 0.96, 0.88), lbh)*(0.50 + 0.55*smoothstep(-0.014, 0.012, lbY));
+  vec3 mc = mix(mix(mix(gap, bkC, onBk), lbC, onLb), skC, onSk);
   wfLay(col, ink, mound, mc, px, 0.9);
   float onM = wfIn(mound, px);
   /* (round 61 repair 45, repair 42's judges: "the far wall piles brought up
@@ -41779,9 +41824,10 @@ float wfCharnel(vec2 q, float px, float seed, float kq, bool paint){
      turn between -- and its socket; the near stack, at lodK 1, is as it was.) */
   float farS = 0.95 + 1.15*smoothstep(-0.18, 0.18, su.x*kq + 0.35*su.y - 0.10);
   shd = mix(shd, mix(farS, skS, lodK)*(1.0 - 0.32*flank)*back, onSk*onM);
-  shd = mix(shd, 1.0 - 0.6*shelfSh, (1.0 - onSk)*inRow*onM);
+  shd = mix(shd, 1.0 - 0.6*shelfSh*(1.0 - onLb), (1.0 - onSk)*inRow*onM);
   ink = max(ink, mmInkP(sk, px, 1.0)*0.85*inRow*onM);
   ink = max(ink, mmInkP(skB, px, 1.0)*0.45*onBk*onM);
+  ink = max(ink, mmInkP(lbd, px, 1.0)*0.55*inRow*(1.0 - onSk)*onM*mmLod(0.03, px));
   ink = max(ink, lin*0.60*onSk*onM);
   /* the top skull */
   vec3 tT; float tS;
