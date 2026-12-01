@@ -1,0 +1,10 @@
+SURVEY-room-ballroom-suite: A by 2 -- the near checkered floor: A's squares carry marble veining, crisp inlaid joint lines and wax scuff arcs, while B's squares are flat mottled felt with no joints, so its near floor reads soft.
+SURVEY-room-ballroom-ballroom: A by 2 -- the near checkered floor: A's black squares hold veins, a gold joint line and candle reflections, while B's black squares fall to solid black and its gold squares are plain sponged felt.
+
+SURVEY-room-ballroom-suite / stone: A by 2 -- A's squares vary in value and carry branching veins on both the gold and the black marble; B's are uniform sponge-mottled tiles with no veins, closer to carpet than stone.
+SURVEY-room-ballroom-suite / polish: A by 2 -- A has thin lit joint lines, glossy gold and blue moonlight streaks across the mid floor and swirl scuffs by the left candelabrum; B has no joints and a matte mid floor.
+SURVEY-room-ballroom-ballroom / stone: A by 2 -- A's black squares read as veined marble with depth instead of void; B's black squares are dead flat black and its gold squares a uniform grain.
+SURVEY-room-ballroom-ballroom / polish: A by 2 -- A shows joint lines and warm candle reflections standing in the dark squares under the central candelabrum, so it reads as a waxed floor; B shows no reflection or joint at all.
+
+### PATTERN
+In both rooms the better floor is the one that reads as polished marble: veins in the squares, a fine joint line between them, and reflections and scuffs on the surface. The worse floor is a flat sponge-textured checkerboard whose dark squares drop to plain black. The winner most needs, first, veins that taper and branch like marble instead of being one even crack-width line (on the gold squares they still read as cracks). Second, the candle reflections should fade softly down the floor instead of stopping hard at the square edges as vertical bars. Third, the far third of the floor needs some of the same joint and sheen detail so it doesn't flatten into a uniform grid.
