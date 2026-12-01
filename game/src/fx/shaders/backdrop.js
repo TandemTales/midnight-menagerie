@@ -33008,6 +33008,7 @@ float wgKnStraw(vec2 k){
   float e = clamp(abs(x)/hw, 0.0, 1.0);
   return max(max(k.y - top*sqrt(1.0 - e*e), abs(x) - hw), -k.y);
 }
+float gKnSt138 = 1e3, gKnSi138 = 1e3, gKnRs138 = 1e3;
 float wgKnSD(vec2 q){
   vec2 k = q - vec2(-0.16, 0.0);
   float body = mmBox(k - vec2(0.0, 0.470), vec2(0.600, 0.385), 0.008);
@@ -33015,7 +33016,8 @@ float wgKnSD(vec2 q){
   float roof = wgTri(k - vec2(0.0, 0.810), 0.760, 0.500);
   float bowl = min(wgEll(q - vec2(0.78, 0.075), vec2(0.150, 0.045)),
                    mmBox(q - vec2(0.78, 0.040), vec2(0.128, 0.040), 0.012));
-  return min(min(min(min(body, skid), min(roof, bowl)), min(wgKnSideD(k), wgKnRoofS(k))), wgKnStraw(k));
+  gKnSi138 = wgKnSideD(k); gKnRs138 = wgKnRoofS(k); gKnSt138 = wgKnStraw(k);
+  return min(min(min(min(body, skid), min(roof, bowl)), min(gKnSi138, gKnRs138)), gKnSt138);
 }
 
 /* ── ROUND 41 (AMETHYST): THE KENNEL MAN'S CORNER (the basket's quad, 40,
@@ -33852,14 +33854,12 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
   float ink0 = ink, gs0 = gWgShade;   // (126e: the spill's quad keeps neither the trough's pens nor its light)
   {
     /* ---- THE FEEDING TROUGH ---- */
-    float fr = ydTroughF(p), tp = ydTroughT(p);
-    float ends = mmBox(vec2(abs(p.x) - 0.78, p.y - 0.43), vec2(0.035, 0.14), 0.006);
+    float fr = gTrFr, tp = gTrTp;
+    float ends = gTrEn;
     vec2 a = vec2(abs(p.x), p.y);
-    float legs = min(min(wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030),
-                         wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
-                     mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
+    float legs = gTrLg;
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = ydHaft(p, seed);   // (126c: its end round in the wash room; 126d: its neck)
+    float scoop = gTrHf;   // (126c: its end round in the wash room; 126d: its neck)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -34135,7 +34135,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     gYdBwQ = mix(gYdBwQ, vec2(1e3), sp);
     ink = mix(ink, ink0, sp);
     gWgShade = mix(gWgShade, gs0, sp);
-    float pel = ydTrPellet(p, seed);
+    float pel = gTrPl;
     float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
     col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
                    *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
@@ -34872,6 +34872,7 @@ float wgZtTap(vec2 q){
   float clip = mmBox(q - vec2(0.80, 0.30), vec2(0.045, 0.016), 0.005);
   return min(min(min(p, neck), nose), min(hd, clip));
 }
+float gZtTp138 = 1e3;   // (round 61 repair 138, the link budget: the tap's distance as the field took it)
 float wgZtSD(vec2 q){
   /* the tub: oval, galvanised, its rolled rim and drop handles, on a trestle */
   float xs = abs(q.x) - 0.08*clamp((q.y - 0.50)/0.36, 0.0, 1.0);
@@ -34883,7 +34884,8 @@ float wgZtSD(vec2 q){
   leg = min(leg, wgSegT(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028, 0.022, t0));
   float bar = mmBox(q - vec2(0.0, 0.505), vec2(0.66, 0.030), 0.006);
   float brush = mmBox(q - vec2(-0.30, 0.975), vec2(0.100, 0.028), 0.012);
-  return min(min(min(body, rim), min(hnd, leg)), min(min(bar, brush), wgZtTap(q)));
+  gZtTp138 = wgZtTap(q);
+  return min(min(min(body, rim), min(hnd, leg)), min(min(bar, brush), gZtTp138));
 }
 
 /* THE NOMINAL SIZE each shape is authored at (its quad's height, metres);
@@ -36183,7 +36185,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (round 28) ITS SIDE, in the shade the front is not, its boards running
        on round the corner; and the far slope of its roof, lit from above --
        the one face of a kennel the lamps overhead fall straight on */
-    float sideD = wgKnSideD(k), roofSD = wgKnRoofS(k);
+    float sideD = gKnSi138, roofSD = gKnRs138;
     float onSide = step(sideD, 0.0)*(1.0 - onRoof);
     float bdx2 = abs(fract((k.x - 0.60)/0.093) - 0.5)*0.093;
     col = mix(col, board*(0.50 + 0.18*kq)*(0.85 + 0.25*smoothstep(0.085, 0.95, k.y)), onSide);
@@ -36242,7 +36244,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        straw's dull gold, its crown lit by the lamps over the run and its
        foot in its own shade, its stalks a texture of the mass, inked round) */
     {
-      float smD = wgKnStraw(k);
+      float smD = gKnSt138;
       float onM = clamp(0.5 - smD/qpx, 0.0, 1.0);
       float sx2 = k.x*42.0;
       float strand2 = abs(fract(sx2 + 0.5*sin(k.y*70.0 + floor(sx2)*1.7)) - 0.5);
@@ -37357,7 +37359,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   col = mix(col, vec3(0.05, 0.12, 0.14)*E*1.3, step(wtr, 0.0)*smoothstep(0.10, -0.15, q.x));
   emit += vec3(0.62, 0.78, 0.92)*0.30*step(wtr, 0.0)*smoothstep(0.010, 0.0, abs(q.y - 0.885 - 0.006*sin(q.x*40.0 + seed)))*smoothstep(0.10, -0.15, q.x);
   /* the standpipe and its tap: brass, round */
-  float tp = wgZtTap(q);
+  float tp = gZtTp138;
   float onTp = step(tp, 0.0);
   col = mix(col, vec3(0.86, 0.64, 0.28)*E*1.6*(0.55 + 0.6*smoothstep(-0.5, 0.5, kq)), onTp);
   ink = max(ink, mmInkP(tp, qpx, 1.0)*0.9);
