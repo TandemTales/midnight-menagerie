@@ -1287,6 +1287,13 @@ export class Backdrop {
          z of the quad's foot, the plinth's half-length, 1 -- for the leaves
          banked against them, MM_R25W 4) */
       uKnFoot: { value: v4arr(6) },
+      /* (round 61 repair 143: the study's carpet woven -- [0] the way worn
+         across it, from the eye's foot to the desk, as a line in world x and
+         z: its unit normal (x, y) and offset (z); [1] where the feet of the
+         wing chair drawn up at its corner wear it, world x and z, and 1 (w)
+         where the near floor asks for a pile (nearFloor.pile); read by
+         MM_RUND 2 only, 0 everywhere else) */
+      uRug143: { value: v4arr(2) },
       /* (round 61 repair 122: the stage's built eye, world x and z, without
          its breathing -- the churchyard's leaves are dealt on a ground
          measured from it, MM_R25W 4; see syncCamera) */
@@ -3190,6 +3197,31 @@ export class Backdrop {
         if (!p) { kf[i].set(0, 0, 0, 0); continue; }
         kf[i].set(p.x, -(p.z - this._floorCz), p.w * 0.33, 1);
       }
+    }
+    /* (round 61 repair 143: the study's carpet, woven -- the way worn across
+       it from where you come in to the desk, and the wing chair drawn up at
+       its corner; FLOOR_FRAG's MM_RUND 2, nearFloor.pile) */
+    {
+      const ru = this.floorMat.uniforms.uRug143.value;
+      const nf = pal.nearFloor;
+      const on = !!(nf && nf.pile && pal.rug && this.placed);
+      const fl = on ? this.placed.filter((p) => !p.hang) : [];
+      const desk = fl.find((p) => p.shape === 53);
+      const chair = fl.filter((p) => p.shape === 56)
+        .sort((a, b) => Math.hypot(a.x - pal.rug.x, a.z - pal.rug.z) - Math.hypot(b.x - pal.rug.x, b.z - pal.rug.z))[0];
+      const L = this.lens;
+      /* the way: the line from the eye's foot to the desk's front, as its
+         unit normal (x, y) and offset (z) -- it is drawn on the carpet only,
+         which lies between the two; the chair's: where the sitter's feet go,
+         in front of it toward the carpet. (No desk, no chair: each laid a
+         long way off, so it wears nothing.) */
+      if (on && L && desk) {
+        const ax = desk.x - L.ex, az = desk.z + 0.35 - L.ez, al = Math.hypot(ax, az) || 1;
+        const nx = -az / al, nz = ax / al;
+        ru[0].set(nx, nz, nx * L.ex + nz * L.ez, 0);
+      } else ru[0].set(0, 1, -999, 0);
+      if (on && chair) ru[1].set(chair.x - Math.sign(chair.x || 1) * 0.45 * chair.w, chair.z + 0.30, 0, 1);
+      else ru[1].set(999, 999, 0, on ? 1 : 0);
     }
     /* (round 43: the Crypt's open graves, each in front of the stone that
        stands at its head -- the mouth's world centre and half extents, for

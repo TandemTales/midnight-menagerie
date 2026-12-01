@@ -948,7 +948,11 @@ export const REGIONS = {
        carpet centred and the lamps' light lying over the whole of it and
        the boards to the frame's foot -- with BERYL's lattice carpet on it) */
     footBand: false,   // (round 61 repair 13: the floor drawn to the frame's foot -- Backdrop.applyPalette)
-    nearFloor: { foot: { k: 2.2, reach: 6.0, sides: 2.0, color: '#e8a868' }, fall: 0.95, dye: 1, calm: 0.92, clean: 1, rug: { ahead: 4.6, hw: 1.9, hd: 1.15 }, rugGain: 0.70, rugGul: 0.85,
+    /* (round 61 repair 143, both of survey 40's weakest-judges: the carpet "a
+       flat print with no pile or wear" -- `pile`: it is woven, its knots lit
+       toward the key, worn on the way to the desk and by the wing chair,
+       fringed at its ends, bound along its sides; FLOOR_FRAG, uRug143) */
+    nearFloor: { foot: { k: 2.2, reach: 6.0, sides: 2.0, color: '#e8a868' }, fall: 0.95, dye: 1, calm: 0.92, clean: 1, rug: { ahead: 4.6, hw: 1.9, hd: 1.15 }, rugGain: 0.70, rugGul: 0.85, pile: 1,
                  pool: { ahead: 5.0, across: -1.4, rAlong: 2.8, rAcross: 2.6, k: 2.2, color: '#eab26a' },
                  /* (and the green lamp's warmth on the boards round the desk
                     and between the cases and the carpet -- the stripe the
