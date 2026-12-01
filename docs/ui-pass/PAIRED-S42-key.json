@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true
+ },
+ "SURVEY-room-ballroom-ballroom": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": false
+ },
+ "SURVEY-room-study-library": {
+  "new_is_A": false
+ },
+ "SURVEY-room-nursery-nursery": {
+  "new_is_A": true
+ }
+}
