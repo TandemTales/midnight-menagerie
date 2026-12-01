@@ -21181,6 +21181,7 @@ void main(){
          as ruled streaks -- and the second layer at its own cells: its
          centres were taken a whole cell-offset away and it drew nothing) */
       float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0, stSy = 0.0, stL2 = 0.0;
+      float nrK9 = nr9*(1.0 - k9d)*(1.0 - tz9);   // (133b A: the near drift, not the tuft)
       /* (109d: the band just past a far heap's top -- over its crest, and
          down over its lip -- where the top's own upper stalks still reach) */
       float pB9 = k9d*(1.0 - top9)*step(0.0, dl9)*step(dl9, 2.0*fh9);
@@ -21203,7 +21204,7 @@ void main(){
            THIRD layer of stalks lies on the other two (l 2), each stalk there
            only if the drift is deep enough under its own middle -- its own
            depth, so the layer thins out raggedly toward the edges and is
-           gone well inside them, never a ruled line. pl9: the drift deep
+           gone well inside them, never a ruled line. pG9: the drift deep
            enough within a stalk's reach of this pixel for any of them to be
            here (the field's own slope, gm9, carries it 15 cm) */
         /* (ROUND 61 REPAIR 133b B -- both of 133's judges, the right heap:
@@ -21214,10 +21215,9 @@ void main(){
            light as the stalks. On a far heap's crown, and just past it over
            its crest, layer 2 is a few LONGER lit stalks, in about half its
            cells, at their own angles, over a darker matted body) */
-        float pl9 = max(nr9*(1.0 - k9d)*(1.0 - tz9)*step(0.54, mU9 + frz + 0.15*length(gm9)), k9d*step(0.001, max(top9, pB9)));
+        float pG9 = step(0.5, max(nrK9*step(0.54, mU9 + frz + 0.15*length(gm9)), k9d*step(0.001, max(top9, pB9))));
         for (int l = 0; l < 3; l++){
           float lT = min(float(l), 1.0), l2 = step(1.5, float(l));   // (133b A: layer 2 a top layer in all but its cells and where it lies)
-          if (l == 2 && pl9 < 0.5) break;
           /* (ROUND 61 REPAIR 133 A -- both of survey 37's weakest-judges and
              survey 38's: the near straw "a hatch pattern, not stalks", "stamped
              dashes", "an orange chevron hatch stamp". Each stalk was one
@@ -21250,12 +21250,12 @@ void main(){
              edge, in metres -- a stalk deeper in the field reaching further:
              most near the edge, thinning out over several stalk lengths) */
           float dM9 = mix(dT9, dTt9, max(top9, lT*pB9)) + dot(gT9, v)/gTl9;
-          inH = max(inH, step(0.001, eSt9)*step(dM9, 0.22*eSt9*(1.0 - sqrt(clamp((th9 - 0.42)/0.14, 0.0, 1.0)))));
+          inH = max(inH, (1.0 - l2)*step(0.001, eSt9)*step(dM9, 0.22*eSt9*(1.0 - sqrt(clamp((th9 - 0.42)/0.14, 0.0, 1.0)))));   // (133b: not layer 2, which lies well inside the edge)
           /* (133b A: a third-layer stalk lies on the pile where the drift
              under its middle is deep -- the uncapped field, mU9, carried to
              its middle by its own slope -- each at its own depth) */
           inH = mix(inH, step(0.58 + 0.12*fract(hh.y*7.13 + hh.x*3.31), mU9 + frz - dot(gm9, v)), l2*(1.0 - k9d));
-          inH *= 1.0 - l2*k9d*step(0.68, fract(hh.x*5.77 + hh.y*2.13));   // (133b B: on a far heap's crown, about two cells in three)
+          inH *= mix(1.0, pG9*(1.0 - k9d*step(0.68, fract(hh.x*5.77 + hh.y*2.13))), l2);   // (133b: layer 2 only where pG9 lets it; B: on a far crown in about two cells in three)
           /* (ROUND 61 REPAIR 109e A -- both of 109d's judges: the strays "all
              the same short dash ... sprinkles", "rounded lozenges, not tapered
              stalks"; judge 1: the bits on the floor right of the trough "pale,
@@ -21350,7 +21350,7 @@ void main(){
          column, never a band across it) */
       float fz9 = clamp(dl9/max(hP9, 1.0) + 0.30*(cHs9 - 0.5), 0.0, 1.0);
       float fzs9 = (floor(fz9*3.0) + smoothstep(0.30, 0.70, fract(fz9*3.0)))/3.0;
-      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(mix(0.56, 0.20 + 0.36*fzs9 + 0.16*smoothstep(0.55, 0.70, fzs9), k9d) - 0.36*hang9) + 0.30*lip9*max(smoothstep(0.40, 0.80, gn9.y), cOl9*step(0.62, cHs9)));   // (109c: the lip lit along a front, and down a heap's slanting side only at the stalk ends hanging from it -- there a continuous lit lip was a bright contour)
+      mass *= (1.0 + 0.28*stp9*lam9)*(0.86 + 0.26*ht9)*(1.0 - face9*(mix(0.56, 0.20 + 0.36*fzs9 + 0.16*step(0.62, fzs9), k9d) - 0.36*hang9) + 0.30*lip9*max(smoothstep(0.40, 0.80, gn9.y), cOl9*step(0.62, cHs9)));   // (109c: the lip lit along a front, and down a heap's slanting side only at the stalk ends hanging from it -- there a continuous lit lip was a bright contour)
       /* (the gaps between the stalks are the straw's own deeper gold, not
          the floor: a mass, not a scatter) */
       /* (repair 109: on the crown the stalks catch the light and the gaps
@@ -21381,11 +21381,11 @@ void main(){
          layers' stalks catch the lamps, the third most; toward its thin
          edges, where it meets the boards, the straw under them goes a step
          darker as it goes under, the top stalks there kept) */
-      float pc9 = nr9*(1.0 - k9d)*(1.0 - tz9)*smoothstep(0.55, 0.72, mU9 + frz);
+      float pc9 = nrK9*smoothstep(0.55, 0.72, mU9 + frz);
       /* (133b B: a far heap's crown a darker matted body under its few long
          lit stalks, which catch the lamps) */
       mass *= mix(1.0, mix(0.74, 1.85, stL2*stk), k9d*top9);
-      mass *= (1.0 + 0.35*pc9 + stk*(0.40*pc9*stTop + 0.30*stL2))*(1.0 - 0.20*nr9*(1.0 - k9d)*(1.0 - tz9)*(1.0 - pc9)*(1.0 - stk*stTop));
+      mass *= (1.0 + 0.35*pc9 + stk*(0.40*pc9*stTop + 0.30*stL2))*(1.0 - 0.20*(nrK9 - pc9)*(1.0 - stk*stTop));
       mass = mix(mass, vec3(mmLum(mass))*vec3(1.12, 1.04, 0.80)*1.22, 0.70*tip9);
       /* (and the crest's own skyline, its outer pixel or two, cream and a
          fifth under the gold's luminance: the same fringe, on a heap's lit
@@ -21459,12 +21459,12 @@ void main(){
          left at the heap edge". Seen at a grazing angle a stalk lying any
          way on the boards foreshortens toward the horizontal, so the strays
          round a far heap lay in level dashes, one over another, a ladder.
-         Out there each is turned its own way ON THE SCREEN -- its angle
-         there dealt, then carried back onto the boards through the floor's
-         own foreshortening (mpp) -- the two grids leaning opposite ways, so
-         no two neighbours lie parallel and none lies level. Which strays:
-         by where each one's own middle lies (fF9), so no stray is bent; the
-         near floor's as they were. cW9: the eye, on the boards) */
+         Out there each lies between a seventh and six-sevenths of a
+         right angle off the range, the two grids leaning opposite ways, so
+         no two neighbours lie parallel and none lies level however far the
+         boards foreshorten. Which strays: by where each one's own middle
+         lies (fF9, past 3.55 m from the eye), so no stray is bent; the near
+         floor's as they were. cW9: the eye, on the boards) */
       vec2 cW9 = vec2(w.x + uCamera.x - vWorld.x, w.y + vWorld.z - uCamera.z);
       for (int k = 0; k < 2; k++){
         vec2 cs = w/0.20 + float(k)*0.5;
@@ -21473,10 +21473,10 @@ void main(){
         if (mmHash21(ci + 1.3) > drift*0.95) continue;
         vec2 o5 = 0.20 + 0.60*hh;
         vec2 c0 = (ci + o5 - float(k)*0.5)*0.20;
-        float an = hh.x*6.2832;
-        float aS9 = (float(k) + 0.15 + 0.70*hh.x)*1.5708;
-        float fF9 = smoothstep(3.45, 3.65, length(c0 - cW9));
-        vec2 dir = normalize(mix(vec2(cos(an), sin(an)), normalize(vec2(cos(aS9)*mpp.x, sin(aS9)*mpp.y)), fF9));
+        vec2 cD9 = c0 - cW9;
+        float fF9 = step(12.6, dot(cD9, cD9));   // (its middle past 3.55 m from the eye)
+        float an = fF9 > 0.5 ? (float(k) + 0.15 + 0.70*hh.x)*1.5708 : hh.x*6.2832;
+        vec2 dir = vec2(cos(an), sin(an));
         vec2 v = w - c0;
         /* (ROUND 61 REPAIR 133 A: a stray its own length -- a broken bit, a
            stalk, a long one -- ending short of its cell's edge, where it was
