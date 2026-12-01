@@ -20895,7 +20895,10 @@ void main(){
      stands a door ajar, hangs a sconce run, has a moonlit court or a crisp
      floor, and nothing sets uLitter: here and in the five guards below, as
      the bath programs already are) */
-#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
+  /* (round 61 repair 115 part 0, the link: nor the catacomb's and the
+     chapel's, MM_FLAGK 2 -- neither the crypt wing nor those kinds sets a
+     runner or a rug, uRunner and uRug.z 0 in both) */
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -22631,7 +22634,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4 || MM_FLAGK == 2   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 115 part 0: nor the catacomb or the chapel, MM_FLAGK 2) */
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
