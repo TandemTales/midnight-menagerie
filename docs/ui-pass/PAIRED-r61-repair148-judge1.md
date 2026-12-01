@@ -1,0 +1,16 @@
+SURVEY-room-hedge-hedge: A by 3 -- A's lawns are a striped, tufted night-green turf with blades up to the kerb, where B's are a flat grey-olive felt that smears away behind the urns and the bench.
+SURVEY-room-hedge-gate: B by 2 -- B's lawns under the gate hold mowing stripes and grass tufts right to the kerb and the gate piers, where A's go milky grey-green in the middle ground and only get a fine fuzz at the very front.
+SURVEY-room-hedge-walk: B by 2 -- B's lawns either side of the walk carry stripes in the distance and drawn tufts in front (most clearly the right lawn under the urn), where A's are a hazy olive sheet with leaves scattered on nothing.
+SURVEY-room-hedge-fountain: A by 2 -- A's fountain court lawn is striped dark green running back to the niches, with tufted turf under the bench, where B's is a grey, milky haze with no stripe and no blade until the lower-right corner.
+
+SURVEY-room-hedge-hedge / colour: A by 3 -- A is a deep night green with dark stripes; B goes grey-olive and milky, worst behind the right urns.
+SURVEY-room-hedge-hedge / turf: A by 3 -- A has distinct blade tufts, stripes and a leaf-strewn kerb; B has no blades at all except a faint fuzz, and its leaves float on a smooth wash.
+SURVEY-room-hedge-gate / colour: B by 2 -- B's lawn keeps a saturated dark green with real darks between the stripes; A's middle ground is a lifted grey-green.
+SURVEY-room-hedge-gate / turf: B by 2 -- B has tufts, stripes and a straw patch sitting in the grass; A's fine fuzz at the front is plausible but the rest is a blank wash (B's tufts are stamp-repetitive, which keeps this at 2).
+SURVEY-room-hedge-walk / colour: B by 2 -- B's lawns are a dark night green with stripes; A's read as a grey-olive veil over both sides.
+SURVEY-room-hedge-walk / turf: B by 2 -- B's tufts and stripes give the lawns a surface and a recession; A has only scattered leaves and a faint fuzz in the lower right.
+SURVEY-room-hedge-fountain / colour: A by 2 -- A's lawn is a deep striped green to the back hedge; B's is a pale grey-green haze that flattens the court.
+SURVEY-room-hedge-fountain / turf: A by 2 -- A has stripes in depth and tufts under the bench; B is smooth until a little soft grass in the bottom-right corner (A's front tufts are large, bright and stamped, the one thing B does better).
+
+### PATTERN
+In every pair the better lawn is the one drawn as turf: a deep night green with mowing stripes going back in depth and individual grass tufts up to the kerb. The worse lawn is a smooth grey-olive wash that goes milky in the middle ground, and its leaves sit on it like decals. Neither version is yet close to the samples' painted grass. What the better versions need next: (1) break up the tuft stamp so that size, lean and colour vary and the same clump does not repeat in a grid (it is most visible in the bright, oversized front tufts of hedge-fountain and hedge-gate); (2) push the nearest tufts down in value toward the night key, since they are currently the brightest green in the room and pull the eye away from the walk; (3) seat the fallen leaves into the grass by putting them under some blades and in the grass's shadow, and let the grass at the kerb grow over the kerb edge instead of stopping in a clean line.
