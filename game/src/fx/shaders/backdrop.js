@@ -23671,7 +23671,10 @@ void main(){
      what this repair's drawing cost the link) */
   smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
 #else
-  if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
+  /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
+     and laid to rest after -- the two arms of the choice each called it, and
+     the compiler kept both: the same value, a twentieth of a floor's link) */
+  if (uIsCeiling < 0.5) { float fb0 = mmFbm3(w*1.4); smear = 0.55 + 0.55*(uNearCalm > 0.5 ? mix(fb0, 0.5, 0.6) : fb0); }
 #endif
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
