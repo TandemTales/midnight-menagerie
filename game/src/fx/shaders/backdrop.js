@@ -31088,6 +31088,68 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float rimT = wfEll(mq, vec2(0.338, 0.030));
     float hole = wfEll(mq - vec2(0.0, 0.005), vec2(0.298, 0.020));
 #endif
+#if MM_SH30
+    /* (round 61 repair 141 B -- survey 40's weakest-judge: "their plant tops
+       are jagged green paper crowns"; survey 38's: "planting that spills
+       over the rim instead of a green zig-zag crown". The urn PLANTED: a
+       few upright leaves of their own, and ivy -- a cushion of it on the
+       rim and strands of it gone over the lip and down the body. Each leaf
+       its own shape, size and turn, lit on the half that faces up, a pen
+       line round it; the dark mouth between them. Arithmetic, one leaf a
+       pixel (the link budget): the old crown's two noise taps are gone.
+       pC/pA/pSh/pInk/pMn carry it to the paint and the lit colour.) */
+    float plant = 1e3, ivy = 1e3;
+    vec3 pC = vec3(0.0);
+    float pA = 0.0, pSh = 1.0, pInk = 0.0, pMn = 0.0;
+    {
+      /* ONE LEAF a pixel, its own: above the rim's front, the planting in
+         the mouth -- a row of cells across it, each an ivy leaf of the
+         cushion, or (in the middle, one in two) an upright leaf, pointed,
+         its own height; below, the ivy gone over the lip -- six strands
+         across the urn, each its own length, the outer ones longest, from a
+         stub to past the bowl, its leaves alternating down a wandering
+         stem. An ivy leaf a spade of three shallow lobes, the tip lobe
+         longest, notched at its stalk, drawn from the cosine about its axis
+         (no angle taken); lit on the half that faces up; a pen line round
+         it */
+      float sI = clamp(floor((q.x + 0.39)/0.13), 0.0, 5.0);
+      float sH = mmHash11(sI*7.7 + seed*4.1);
+      float sx0 = (sI - 2.5)*0.116 + 0.012*(fract(sH*5.3) - 0.5);
+      float sN = floor((abs(sI - 2.5) > 2.0 ? 0.30 + 0.25*sH : (abs(sI - 2.5) > 1.0 ? 0.12 + 0.28*sH : 0.04 + 0.26*sH))/0.068) + 1.0;
+      float sW = 0.012*sin((1.30 - q.y)*24.0 + sH*6.28);
+      ivy = max(abs(q.x - sx0 - sW) - 0.0035, max(q.y - 1.345, 1.284 - (sN - 1.0)*0.068 - q.y));
+      bool rim = q.y > 1.318;
+      float ci = rim ? floor(q.x/0.095 + 0.5) : clamp(floor((1.284 - q.y)/0.068 + 0.5), 0.0, sN - 1.0);
+      float h = mmHash11(ci*3.37 + (rim ? 0.0 : sI*9.7 + 1.3) + seed*6.1);
+      float sd = mod(ci + sI, 2.0) < 0.5 ? 1.0 : -1.0;
+      /* the cushion: its leaves along a low dome, highest in the middle,
+         turned outward and over toward its ends */
+      float up = rim ? step(fract(h*13.7), 0.55)*step(abs(q.x), 0.143) : 0.0;
+      float cx = ci*0.095;
+      vec2 ctr = rim ? vec2(cx, 1.342 + 0.060*sqrt(max(1.0 - cx*cx/0.109, 0.0))*(0.60 + 0.50*fract(h*7.1))*(1.0 - up) + 0.020*up)
+                     : vec2(sx0 + sW + sd*0.016, 1.284 - ci*0.068);
+      float R = rim ? (0.034 + 0.012*fract(h*3.3))*step(abs(cx), 0.29) : (0.027 - 0.006*ci/sN)*(0.90 + 0.20*h);
+      vec2 dr = normalize(rim ? vec2((1.2*(fract(h*5.9) - 0.5) + 4.0*cx)*(1.0 - 0.85*up), 1.0 - 2.8*abs(cx)) : vec2(sd*(0.55 + 0.45*h), -1.0));
+      vec2 lp = q - ctr;
+      vec2 lq = vec2(dot(lp, dr), dr.y*lp.x - dr.x*lp.y);
+      float c = lq.x/max(length(lq), 1e-5);
+      /* the upright leaf: a blade from its stalk, widest a third up, to a
+         point, 0.13-0.18 long */
+      float L = (0.13 + 0.05*fract(h*2.9))*up;
+      float t = clamp(lq.x/max(L, 1e-3), 0.0, 1.0);
+      float dl = mix((length(lq) - R*(0.86 + 0.14*(4.0*c*c*c - 3.0*c))*(1.0 + 0.20*c*c*c*step(0.0, c))*(1.0 - 0.30*smoothstep(-0.80, -1.0, c)))*0.8,
+                     max(abs(lq.y) - 0.036*sqrt(t)*(1.0 - t)*2.6*(0.85 + 0.30*fract(h*4.3)), max(-lq.x, lq.x - L)), up);
+      if (rim) plant = dl; else ivy = min(ivy, dl);
+      float aSt = rim ? 0.0 : wfIn(ivy, qpx);
+      float a = wfIn(dl, qpx);
+      vec3 lc = mix(vec3(0.07, 0.15, 0.055), vec3(0.11, 0.21, 0.075), fract(h*9.1)) + (rim ? vec3(0.03, 0.05, 0.015)*(1.0 - up) : vec3(0.0));
+      pA = max(a, aSt);
+      pC = mix(vec3(0.16, 0.13, 0.07), lc, a);
+      pSh = mix(0.80, mix(0.60, 1.25, smoothstep(-0.8*max(R, 0.3*L), 0.5*max(R, 0.3*L), mix(lp.y, -lq.y*sign(dr.x + 1e-4), up))), a);
+      pInk = max(mmInkP(dl, qpx, 1.0)*0.55, mmInkP(ivy, qpx, 1.0)*0.40*(1.0 - a)*(rim ? 0.0 : 1.0));
+      pMn = (rim ? 0.55 - 0.30*up : 0.35)*a*smoothstep(-0.8*max(R, 0.3*L), 0.5*max(R, 0.3*L), lp.y);
+    }
+#else
     /* what was planted in it, gone over the rim, and the ivy trailing down */
     vec2 pq = q - vec2(0.0, 1.36);
     float pn = mmNoise(vec2(q.x*9.0, 0.0) + seed*3.0);
@@ -31105,6 +31167,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float lf = length(vec2(q.x - xc, mod(yy + float(i)*0.03, 0.075) - 0.037)) - 0.030;
       ivy = min(ivy, mix(1e3, min(abs(q.x - xc) - 0.007, lf), on));
     }
+#endif
     float urn = min(min(min(socle, stem), min(bowl, flare)), min(lip, hnd));
 #if MM_SH30
     urn = min(urn, min(astr, rimT));
@@ -31173,6 +31236,10 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, rimT, stone*1.04, qpx, 0.8);
     moon += 0.8*wfIn(rimT, qpx);
     wfLay(col, ink, hole, vec3(0.045, 0.040, 0.034), qpx, 0.6);
+    /* the planting over it all (B) */
+    col = mix(col, pC, pA);
+    ink = max(ink*(1.0 - pA), pInk);
+    moon = mix(moon, pMn, pA);
     /* THE FORM, a value for each side the lamps may light it from: x what
        is the same on both, y what turns with the side (lit from +x in q) */
     vec2 D;
@@ -31211,7 +31278,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       D = vec2(1.0 + 0.35*step(0.612, y)*step(y, 0.630) + 0.30*step(0.678, y) - 0.38*smoothstep(0.530, 0.548, y)*step(y, 0.570) + arr - ret,
                sign(q.x)*(arr + ret));
     }
-    D = mix(D, vec2(1.0, 0.0), wfIn(min(plant, ivy), qpx));
+    D = mix(D, vec2(pSh, 0.0), pA);
     gWgShade = D.x;
     gA141 = D.y*mir;
     }
@@ -31248,7 +31315,6 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, hnd, stone*(0.60 + 0.30*kq*sign(q.x)), qpx, 0.9);
     wfLay(col, ink, lip, stone*(0.80 + 0.35*smoothstep(1.285, 1.33, q.y)), qpx, 0.95);
     moon += 0.8*wfIn(lip, qpx)*smoothstep(1.29, 1.33, q.y);
-#endif
     /* the dead planting: brown and dun leaf, dark in its depths */
     float ln = mmNoise(q*vec2(46.0, 40.0) + seed*5.0);
     /* (an ivy-leaved geranium gone leggy and an old fern: dark green going
@@ -31257,6 +31323,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, plant, dead, qpx, 0.85);
     moon += 0.35*wfIn(plant, qpx)*smoothstep(1.36, 1.46, q.y)*ln;
     wfLay(col, ink, ivy, vec3(0.08, 0.13, 0.06)*(0.8 + 0.5*ln), qpx, 0.6);
+#endif
 #if MM_SH85
     {
       /* (round 61 repair 47, the Heart's urn only -- MM_SH85, so the maze's
