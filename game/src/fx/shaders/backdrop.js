@@ -18063,6 +18063,7 @@ void main(){
   float r47FootI = 0.0;   // (round 47 graft: the inked line where the hedge meets the lawn)
   float r107Tip = 0.0, r107Wd = 0.0, r107Ms = 0.0, r107Lz = 0.0, r107Res = 0.0;
   float r110Bl = 0.0;   // (round 61 repair 110: the grass blades standing over this pixel, for the leaves lying among them)
+  float r148V = 0.36;   // (round 61 repair 148 A: the turf's own drawn value here -- the sward's dark between the tufts up to a lit tip -- for the floor's lift, below)
   float r114Val = 0.0, r114Hue = 0.0, r114Rim = 0.0, r114Moss = 0.0, r114Weed = 0.0, r114Tip = 0.0, r114Lic = 0.0;   // (round 61 repair 114: each flag sandstone or slate, the moon on its arris, the moss, weeds and lichen)
   float r114LfP = 0.0, r114Kb = 0.0, r114Dr = 0.0;   // (round 61 repair 114 B: the leaves' own drawing, laid again over the flags; the kerb's light and shade on the lit colour)
   float r107LfH = 0.5, r107LfU = 0.0;   // (round 61 repair 107 B: each fallen leaf's colour, and a curled one's underside)   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
@@ -18603,6 +18604,7 @@ void main(){
               float gnd = 0.10 + 0.16*r107Ms + 0.05*r107Wd + 0.22*r110Op - 0.07*r110Br;      // between the tufts: the sward's own dark (an open patch's short sward lighter, bare earth dark)
               float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.30*r107Wd)*(1.0 - 0.12*r110Cl), tf.x);
               pat += (tv - 0.31)*1.60*tRes*turf;
+              r148V = mix(0.36, tv, tRes);
               r107Res = tRes*turf;
               r110Bl = tf.x*tRes*turf*step(uRunner + 0.12, pxdL);   // (on the lawn only, not the walk the tufts were also run under)
               /* the bare earth is earth where no tuft stands over it */
@@ -22396,7 +22398,32 @@ void main(){
   /* (round 35: the Crypt's rib vault (17) is its STONE, ribs over webs --
      the region's flat lift laid on it was a milky grey plane, and its ribs
      drowned in it; elsewhere this is the lift it always was) */
+#if MM_PAT == 13
+  /* ROUND 61 REPAIR 148 A: THE LAWN'S DARK A NIGHT GREEN. Survey 42's
+     weakest-judge put the maze last of seventeen: "a grey-olive felt",
+     "the least saturated region in the house", "the darks lifted ... a
+     pale, milky dark". Probed: it is THIS line. The floor's flat albedo
+     lift, 0.010 of grey on every floor pixel, is three times the turf's
+     own albedo (the maze's floorMid is near-black) -- taken off the turf
+     the near lawn fell from 54 to 14 and went pure green. So the lift was
+     a grey sheet laid over the drawn tufts: the sward between them and
+     the lit blades raised by the same grey, their ratio squeezed toward
+     one and their green toward grey; the amber lamps did the rest (olive).
+     On the turf the lift is now laid IN the drawing: the light it stood
+     for given to each blade by its own drawn value, in grass green, and
+     the sward between the tufts and the blades' roots keeping a fraction
+     of it, in a deep viridian -- the same mean, the tufts' own range. The
+     walk, the kerb and the leaves keep the lift they had. */
+  {
+    float sw148 = 1.0 - smoothstep(0.10, 0.42, r148V);
+    vec3 hT148 = mix(vec3(0.66, 1.12, 0.58), vec3(0.50, 1.05, 1.00), sw148);
+    hT148 = mix(hT148, vec3(1.22, 1.06, 0.62), r107Wd*0.80);   // (a withered patch's in its straw)
+    float g148 = clamp((turf - 0.10)/0.90, 0.0, 1.0);          // (a leaf lying on the turf keeps the lift it had)
+    alb += uAlbLift*((1.0 - g148) + g148*hT148*max(0.26 + 4.70*r148V, 0.0));
+  }
+#else
   alb += uAlbLift*(1.0 - 0.90*step(16.5, uPattern)*step(uPattern, 17.5)*uIsCeiling);
+#endif
   if (uPattern > 16.5 && uPattern < 17.5)
     alb = vec3(mmLum(mix(uDeep, uMid, 0.55)))*vec3(1.10, 1.00, 0.86)
         *(0.10 + 1.70*max(pat, 0.0))*(0.86 + 0.28*cellv);
