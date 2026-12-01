@@ -20663,7 +20663,7 @@ void main(){
      its lily pads and everything 'water' switches on below never ran in the
      maze's floor program (MM_PAT 13); left out of it, water stays 0 and the
      compiler drops those terms) */
-#if MM_FLOORX >= 1 && MM_PAT != 13
+#if MM_FLOORX >= 1 && MM_PAT != 13 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   if (uWater.w > 0.5 && uIsCeiling < 0.5) {
     float bath = 1.0 - step(1.5, uWater.w);
     bathW = bath;
@@ -21442,7 +21442,7 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
      no room of that wing sets uStraw; repair 134: nor in the Kitchens';
      repair 127b part 0b: nor in the Bathhouse's two; repair 137: nor in the
@@ -21632,7 +21632,7 @@ void main(){
      134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug;
      repair 137: nor into the three programs that lay a runner of their own,
      MM_RUND, for the time their runners cost) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0 && MM_R25W != 4   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -21876,7 +21876,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
-#if MM_FLAGK != 4 && MM_FLAGK != 1
+#if MM_FLAGK != 4 && MM_FLAGK != 1 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -22118,7 +22118,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4
+#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
@@ -23354,7 +23354,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
