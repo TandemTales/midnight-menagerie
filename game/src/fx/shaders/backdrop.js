@@ -17722,6 +17722,7 @@ void main(){
 #endif
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
+  float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
 #endif
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
 #if MM_R25W == 4
@@ -20061,7 +20062,7 @@ void main(){
       float pl = max(length(pc), 1e-5);
       float pz = fract(ph*13.1);
       float pP = (pl - 0.0030 - 0.0090*pz*pz)*pl/max(length(pc*mq), 1e-7);
-      float pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.30*wear, ph)
+      float pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.40*wear, ph)
                 * (1.0 - smoothstep(0.007, 0.014, mp))*(1.0 - jl)*(1.0 - bnd);
       /* riven: the face split along its bed, a step across it here and
          there, short, its riser lit where it faces the fire and a pen line
@@ -20080,21 +20081,30 @@ void main(){
       float ca = dot(cp, cn);
       float cL = length(vec2(-cn.y, cn.x)*mq);
       float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.012*sin(ca*21.0 + h2*6.3) + 0.005*sin(ca*57.0 + h1*4.0))/cL;
-      float cW = max(0.0022/cL, 0.5);
+      float cW = max(0.0022/cL, 0.85);   // (repair 134b C: never under a pixel and a bit wide, so the tooth keeps it a line)
       float cLen = 1.0 - smoothstep(0.12, 0.24 + 0.08*h3, abs(ca + 0.05*(h1 - 0.5)));
       float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy))*(1.0 - hasK);
       float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
-      float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
-      pat = (0.68 + 0.26*kh) + 0.02*wear + wear*smoothstep(0.03, 0.14, sd)*(0.06 + 0.04*h3)
-          + (0.62*lit*(0.55 + 0.45*bR) - 0.40*shd)*bnd
+      float cLip = (1.0 - smoothstep(0.6, 1.2, abs(cP - cW - 1.2)))*hasC*(1.0 - crk);
+      /* (ROUND 61 REPAIR 134b C, survey 41's judge B: the near floor "the
+         softest stone in the house ... one orange haze from the fire to the
+         frame foot, with blurred joints and a dotted track across it". Each
+         flag a wider step from the next about the same mean; the lit far
+         arris one even light with a hard edge each side, not a ramp into the
+         face -- the ramp read as a blur; the walk a step paler, with no
+         pits; the joints' ink and each flag's own sheen below) */
+      pat = (0.63 + 0.36*kh) + 0.035*wear + wear*smoothstep(0.03, 0.14, sd)*(0.06 + 0.04*h3)
+          + ((0.62 + 0.26*(1.0 - smoothstep(0.006, 0.016, mp)))*lit*(0.80 + 0.20*bR) - 0.40*shd)*bnd
           - 0.34*rLn + 0.16*rLt
           - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
           - jl*(0.95 - 0.35*grain*(1.0 - fl))
-          + mot*resF - 0.40*crk + 0.12*cLip
+          + mot*resF - 0.62*crk + 0.22*cLip
           - pit*(0.40 - 0.24*step(pc.y, 0.0))
           + (mmNoise(w*2.2 + kh*7.0) - 0.5)*0.05;
-      cellv = 0.40 + 0.24*kh;
+      cellv = 0.37 + 0.30*kh;
       r39Flour = jl*grain*fl;
+      r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp));
+      r134Kh = kh;
     }
 #endif
 #if MM_R25W == 1 || MM_R25W == 3
@@ -21184,6 +21194,11 @@ void main(){
            : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
+#if MM_FLAGK == 1
+  /* (round 61 repair 134b C: the near joints recessed to a near-black line,
+     the grit in them still catching the light; far off as they were) */
+  alb *= 1.0 - 0.60*r134Jl;
+#endif
 #if MM_FLAGK == 4
   /* (repair 132 A: the court's moss, tufts, lichen and what lies on it, each
      in its own hue at the value drawn above) */
@@ -23882,6 +23897,13 @@ void main(){
      its smear is the clean one, 0.825, as the line below made it, and the
      cloud it replaced is no longer worked out first) */
   smear = 0.825;
+#elif MM_FLAGK == 1
+  /* (round 61 repair 134b C: the kitchens' flags take the range's sheen
+     FLAG BY FLAG -- each its own, from its own hash -- where a cloud a metre
+     across laid one orange haze from the fire to the frame's foot over the
+     joints; about the cloud's own mean, a little wider; arithmetic for its
+     three noise taps) */
+  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mix(r134Kh, 0.5, 0.45);
 #elif MM_RUND == 1 && MM_PAT == 0
   /* (round 61 repair 140 A: the Foyer's boards take a lamp's wet sheen
      BOARD BY BOARD -- each its own, from its own value, cellv -- where a
@@ -24594,6 +24616,15 @@ void main(){
      with the floor now in shot behind the fight, the boards behind the Kid
      came back as a woven dot-screen. It keeps the flags' and kerbs' edges.) */
   vec2 drawn = mmDrawn(pat, 0.020, 0.30) * drawable;
+#if MM_FLAGK == 1
+  /* (round 61 repair 134b C: on the kitchens' near flags every joint and
+     crack is inked per pixel above -- r134Jl inks the joints there -- and
+     this ink from the quads' derivative doubled each of them, a second line
+     a pixel or two off the joint, and broke the slanted crack into a row of
+     dots: "blurred joints and a dotted track". Its lit lip kept; its ink kept
+     where the flags are small, far off, as it was) */
+  drawn.x *= smoothstep(0.006, 0.016, mp);
+#endif
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   drawn *= 1.0 - gGrvCov;            // (round 43: the flags' joints do not run on over a grave's kerb or mouth)
 #endif
