@@ -23016,10 +23016,18 @@ void main(){
   /* (round 61 repair 97, the link budget: calm 0.5 here, never over it --
      the one arm, one fbm) */
   if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mmFbm3(w*1.4);
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  /* (round 61 repair 127c part 0, the link: the Bathhouse's near floor is
+     clean -- nearFloor.clean 1, uNearClean 1 in all four of its rooms -- so
+     its smear is the clean one, 0.825, as the line below made it, and the
+     cloud it replaced is no longer worked out first) */
+  smear = 0.825;
 #else
   if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
 #endif
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
+#endif
   /* WOOL DOES NOT MIRROR A LAMP. The wet sheen and the specular lobe belong to
      the boards; on the hall runner they would put a lamp's reflection in a
      carpet. (On ui/r10-bg3-c this factor also carried the churchyard's 0.30
@@ -24174,11 +24182,13 @@ void main(){
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
 #endif
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four) */
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
     float vig = max(smoothstep(-0.24, -0.92, ndc.y), 0.75*smoothstep(0.62, 1.0, abs(ndc.x)));
     col *= 1.0 - uNearDark * vig * (1.0 - uIsCeiling);
   }
+#endif
 #if MM_FLAGK == 4
   /* ROUND 44 (PYRITE): THE COURT LAID AND LIT TO ITS WALL. Both survey-8
      judges: "a black void band runs across the middle between the wall and
