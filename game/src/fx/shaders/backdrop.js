@@ -21119,10 +21119,12 @@ void main(){
   /* (graft: the passages' boards are not a cloud -- the fbm drift under
      their pools is what made the pools "soft smears"; uCrisp is 0 in every
      other room) */
-#if MM_PAT == 1 && MM_R25W == 0
+#if MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)
   /* (round 39: the bath hall's tiles are laid in their own glazes below --
      puddle -- and their calm near floor took a twelfth of this cloud; its
-     three taps were the floor's work thrown away) */
+     three taps were the floor's work thrown away. Round 61 repair 145 part
+     0, the link: and the Ballroom checker's, whose marble below lays its
+     whole albedo over this one -- the cloud never reached a pixel) */
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
 #elif MM_RUND == 1 && MM_PAT == 0
   /* (round 61 repair 140 A, the link: the slow drift of value over the
@@ -22341,12 +22343,14 @@ void main(){
 #endif
 #if MM_R25W == 1
   const float kDye = 1.0;
-#elif MM_PAT == 1 && MM_R25W == 0
+#elif MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)
   /* (round 61 repair 127, the link budget: the Bathhouse's near floor is
      never dyed -- neither the wing nor any of its kinds writes
      nearFloor.dye, so uRugDye is 0 there; its duckboard is its own, drawn
      in its tile block. Neither the runner's dyes nor the carpet below ever
-     drew in its two floor programs, and they no longer compile there) */
+     drew in its two floor programs, and they no longer compile there.
+     Repair 145 part 0: nor in the Ballroom checker's -- its near floor's
+     rug is its petals, undyed, in every ballroom room) */
   const float kDye = 0.0;
 #else
   /* (round 31: and in any room whose near floor asks for it -- uRugDye) */
@@ -22601,7 +22605,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4 || (MM_PAT == 1 && MM_R25W == 2)   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 145 part 0: nor any ballroom room, undyed) */
   if (false
 #else
   if (uRug.z > 0.01 && uIsCeiling < 0.5 && kDye > 0.5
