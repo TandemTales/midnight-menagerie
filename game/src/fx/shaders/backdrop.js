@@ -17030,17 +17030,30 @@ float winLit(vec3 P){
   if (uWinL.w <= 0.0 || L.y > -0.01) return 0.0;
   vec2 wp;          // where the light came through the window's plane, in the window's metres
   float t;
+  /* (round 61 repair 127d part 0, the link: in the Bathhouse's floor
+     programs the moon comes only through the bath hall's round-headed
+     windows and the pool hall's glazed screen -- pal.win 'bathhall' and
+     'poolscreen', uWinM.w 0 and uWinB.w 1 or 0 -- never a skylight or a
+     round window, so those branches are not compiled there) */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  {
+#else
   if (uWinM.w < 0.5) {
+#endif
     if (L.z < 0.01) return 0.0;
     t = (P.z - uWinA.w)/L.z;
     if (t <= 0.0) return 0.0;
     float wx = P.x - L.x*t, wy = P.y - L.y*t;
     float k = clamp(floor((wx - uWinA.x)/max(uWinA.y, 1e-3) + 0.5), 0.0, max(uWinA.z - 1.0, 0.0));
     wp = vec2(wx - (uWinA.x + k*uWinA.y), wy - uWinB.x);
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  }
+#else
   } else {
     t = (uWinA.w - P.y)/(-L.y);
     wp = vec2(P.x - L.x*t - uWinA.x, P.z - L.z*t - uWinA.y);
   }
+#endif
   /* the penumbra: a window's edge is sharp on the floor under it and soft
      a room away */
 #if MM_RUGK == 8 || (MM_PAT == 1 && MM_R25W == 0)
@@ -17054,12 +17067,16 @@ float winLit(vec3 P){
   float hw = uWinB.z;
   float d;
   vec2 bq = wp;
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  {
+#else
   if (uWinM.w > 0.5) {
     d = max(abs(wp.x) - uWinB.z, abs(wp.y) - uWinB.w);
   } else if (uWinB.w > 1.5) {
     bq = wp - vec2(0.0, uWinB.y);
     d = length(bq) - hw;
   } else {
+#endif
     float body = max(abs(wp.x) - hw, max(-wp.y, wp.y - uWinB.y));
     float head = uWinB.w > 0.5 ? max(length(wp - vec2(0.0, uWinB.y)) - hw, uWinB.y - wp.y) : 1e3;
     d = min(body, head);
@@ -17069,11 +17086,15 @@ float winLit(vec3 P){
   if (uWinM.z > 0.0) {
     float bw = uWinM.z;
     float m;
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+    {
+#else
     if (uWinM.w < 0.5 && uWinB.w > 1.5) {
       float r = length(bq), an = atan(bq.y, bq.x);
       float sp = abs(fract(an/0.7854 + 0.5) - 0.5)*0.7854*r + step(r, hw*0.30)*1e3;
       m = min(sp, min(abs(r - hw*0.30), abs(r - hw*0.68)));
     } else {
+#endif
       float bx = uWinM.x > 0.0 ? abs(fract((bq.x - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x : 1e3;
       float by = uWinM.y > 0.0 ? abs(fract((bq.y - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y : 1e3;
       m = min(bx, by);
