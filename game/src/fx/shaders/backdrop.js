@@ -33124,6 +33124,7 @@ float wgKnStraw(vec2 k){
   float e = clamp(abs(x)/hw, 0.0, 1.0);
   return max(max(k.y - top*sqrt(1.0 - e*e), abs(x) - hw), -k.y);
 }
+float gKnSt138 = 1e3, gKnSi138 = 1e3, gKnRs138 = 1e3;
 float wgKnSD(vec2 q){
   vec2 k = q - vec2(-0.16, 0.0);
   float body = mmBox(k - vec2(0.0, 0.470), vec2(0.600, 0.385), 0.008);
@@ -33131,7 +33132,8 @@ float wgKnSD(vec2 q){
   float roof = wgTri(k - vec2(0.0, 0.810), 0.760, 0.500);
   float bowl = min(wgEll(q - vec2(0.78, 0.075), vec2(0.150, 0.045)),
                    mmBox(q - vec2(0.78, 0.040), vec2(0.128, 0.040), 0.012));
-  return min(min(min(min(body, skid), min(roof, bowl)), min(wgKnSideD(k), wgKnRoofS(k))), wgKnStraw(k));
+  gKnSi138 = wgKnSideD(k); gKnRs138 = wgKnRoofS(k); gKnSt138 = wgKnStraw(k);
+  return min(min(min(min(body, skid), min(roof, bowl)), min(gKnSi138, gKnRs138)), gKnSt138);
 }
 
 /* ── ROUND 41 (AMETHYST): THE KENNEL MAN'S CORNER (the basket's quad, 40,
@@ -33968,14 +33970,12 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
   float ink0 = ink, gs0 = gWgShade;   // (126e: the spill's quad keeps neither the trough's pens nor its light)
   {
     /* ---- THE FEEDING TROUGH ---- */
-    float fr = ydTroughF(p), tp = ydTroughT(p);
-    float ends = mmBox(vec2(abs(p.x) - 0.78, p.y - 0.43), vec2(0.035, 0.14), 0.006);
+    float fr = gTrFr, tp = gTrTp;
+    float ends = gTrEn;
     vec2 a = vec2(abs(p.x), p.y);
-    float legs = min(min(wgSeg(a, vec2(0.58, 0.32), vec2(0.48, 0.015), 0.030),
-                         wgSeg(a, vec2(0.62, 0.32), vec2(0.72, 0.015), 0.030)),
-                     mmBox(p - vec2(0.0, 0.13), vec2(0.56, 0.020), 0.006));
+    float legs = gTrLg;
     float hr = seed < 62.5 ? 0.020 : 0.014;   // (repair 126b, D)
-    float scoop = ydHaft(p, seed);   // (126c: its end round in the wash room; 126d: its neck)
+    float scoop = gTrHf;   // (126c: its end round in the wash room; 126d: its neck)
     /* deal boards, two across the front, each its own value, the grain run
        along them, the paint long gone to a grey-brown, lit on the key's side */
     /* (round 61 repair 126 A -- both of survey 35's weakest-judges: "flat
@@ -34251,7 +34251,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     gYdBwQ = mix(gYdBwQ, vec2(1e3), sp);
     ink = mix(ink, ink0, sp);
     gWgShade = mix(gWgShade, gs0, sp);
-    float pel = ydTrPellet(p, seed);
+    float pel = gTrPl;
     float onPl = clamp(0.5 - pel/px, 0.0, 1.0);
     col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
                    *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
@@ -34988,6 +34988,7 @@ float wgZtTap(vec2 q){
   float clip = mmBox(q - vec2(0.80, 0.30), vec2(0.045, 0.016), 0.005);
   return min(min(min(p, neck), nose), min(hd, clip));
 }
+float gZtTp138 = 1e3;   // (round 61 repair 138, the link budget: the tap's distance as the field took it)
 float wgZtSD(vec2 q){
   /* the tub: oval, galvanised, its rolled rim and drop handles, on a trestle */
   float xs = abs(q.x) - 0.08*clamp((q.y - 0.50)/0.36, 0.0, 1.0);
@@ -34999,7 +35000,8 @@ float wgZtSD(vec2 q){
   leg = min(leg, wgSegT(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028, 0.022, t0));
   float bar = mmBox(q - vec2(0.0, 0.505), vec2(0.66, 0.030), 0.006);
   float brush = mmBox(q - vec2(-0.30, 0.975), vec2(0.100, 0.028), 0.012);
-  return min(min(min(body, rim), min(hnd, leg)), min(min(bar, brush), wgZtTap(q)));
+  gZtTp138 = wgZtTap(q);
+  return min(min(min(body, rim), min(hnd, leg)), min(min(bar, brush), gZtTp138));
 }
 
 /* THE NOMINAL SIZE each shape is authored at (its quad's height, metres);
@@ -36299,7 +36301,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (round 28) ITS SIDE, in the shade the front is not, its boards running
        on round the corner; and the far slope of its roof, lit from above --
        the one face of a kennel the lamps overhead fall straight on */
-    float sideD = wgKnSideD(k), roofSD = wgKnRoofS(k);
+    float sideD = gKnSi138, roofSD = gKnRs138;
     float onSide = step(sideD, 0.0)*(1.0 - onRoof);
     float bdx2 = abs(fract((k.x - 0.60)/0.093) - 0.5)*0.093;
     col = mix(col, board*(0.50 + 0.18*kq)*(0.85 + 0.25*smoothstep(0.085, 0.95, k.y)), onSide);
@@ -36358,7 +36360,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        straw's dull gold, its crown lit by the lamps over the run and its
        foot in its own shade, its stalks a texture of the mass, inked round) */
     {
-      float smD = wgKnStraw(k);
+      float smD = gKnSt138;
       float onM = clamp(0.5 - smD/qpx, 0.0, 1.0);
       float sx2 = k.x*42.0;
       float strand2 = abs(fract(sx2 + 0.5*sin(k.y*70.0 + floor(sx2)*1.7)) - 0.5);
@@ -36392,20 +36394,77 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* the name BOARD over the door (round 41: "name boards over the doors",
        both judges): a plank nailed across the front, painted bone and gone
        grey at its ends, the dog's name lettered on it in black */
+    /* (round 61 repair 138 -- survey 39, both weakest-judges: the plates
+       "blank pale labels", "blank stickers". Its five ruled bars read as
+       nothing, and the boards' joints ran on over it. A small PAINTED BOARD:
+       the deal's grain along it under a bone paint, its top arris lit and
+       its lower edge a step down in its own thickness, the paint worn off one
+       corner to the grey wood with the edge of the paint inked, two nail
+       heads each lit on its top with its rust run under it -- and the dog's
+       NAME sign-written on it in the house's own paint, darker: Rex, Bess,
+       Pip, Toby, Nell or Max, a letter of brush dabs on a 3 by 5 grid, each
+       letter set a little off the line by hand, a dab here and there worn.
+       Legible from close to; from across the room a line of lettering) */
     vec2 pq = k - vec2(0.0, 0.745);
     float plq = mmBox(pq, vec2(0.190, 0.040), 0.006);
     float onP = step(plq, 0.0);
-    vec3 nbC = vec3(0.70, 0.66, 0.56)*E*1.40*(0.80 + 0.25*smoothstep(0.04, -0.04, pq.y))*(0.85 + 0.20*mmNoise(vec2(pq.x*40.0, seed)));
-    nbC = mix(nbC, vec3(0.32, 0.28, 0.23)*E*1.3, smoothstep(0.12, 0.19, abs(pq.x))*0.7);
+    float pkh = mmHash11(seed*2.71 + 0.9);
+    float grn = 0.5 + 0.5*sin(pq.y*700.0 + 2.6*sin(pq.x*31.0 + seed*3.0) + seed);
+    vec3 nbC = vec3(0.70, 0.66, 0.56)*E*1.40*(0.84 + 0.14*grn);
+    nbC = mix(nbC, vec3(0.32, 0.28, 0.23)*E*1.3, smoothstep(0.13, 0.19, abs(pq.x))*0.40);
+    /* its top arris catching the lamps, its lower edge in its own shade */
+    nbC *= 1.0 + 0.36*step(0.031, pq.y) - 0.34*step(pq.y, -0.034);
+    /* the paint worn off one corner, ragged, to the grey deal */
+    vec2 pcn = vec2(pkh < 0.5 ? -0.19 : 0.19, fract(pkh*7.3) < 0.5 ? -0.04 : 0.04);
+    float chp = length(pq - pcn) - 0.030 - 0.007*sin(pq.x*260.0 + seed*5.0) - 0.005*sin(pq.y*340.0 + seed);
+    float onCh = step(chp, 0.0);
+    nbC = mix(nbC, vec3(0.36, 0.33, 0.28)*E*1.30*(0.78 + 0.30*grn), onCh);
+    /* (the boards' joints and their pen stop at its edge: it is nailed on
+       over them) */
+    ink *= 1.0 - onP;
     col = mix(col, nbC, onP);
     ink = max(ink, mmInkP(plq, qpx, 1.2));
-    /* its two nails, and its shadow on the boards under it */
-    col = mix(col, vec3(0.05)*E, step(min(length(pq - vec2(-0.165, 0.0)), length(pq - vec2(0.165, 0.0))), 0.008)*onP);
+    ink = max(ink, mmInkP(chp, qpx, 0.9)*0.45*onP);
+    /* its two nails, each lit on its top, and its shadow on the boards under it */
+    vec2 nq = vec2(abs(pq.x) - 0.165, pq.y);
+    float onN = step(length(nq), 0.0085)*onP;
+    col = mix(col, vec3(0.05)*E, onN);
+    col = mix(col, vec3(0.42, 0.40, 0.36)*E*1.4, step(length(nq - vec2(-0.0025, 0.0030)), 0.0035)*onN);
+    col = mix(col, col*vec3(0.62, 0.42, 0.30), step(abs(nq.x), 0.0030)*step(pq.y, -0.009)*step(-0.030, pq.y)*onP*(1.0 - onCh)*0.70);
     col *= 1.0 - 0.35*step(0.0, plq)*smoothstep(-0.075, -0.040, pq.y)*step(pq.y, -0.040)*step(abs(pq.x), 0.19);
-    float lx = pq.x + 0.105, li = floor(lx/0.042);
-    float letter = step(0.0, lx)*step(lx, 0.21)*step(abs(pq.y), 0.016)
-                 * (1.0 - smoothstep(0.006, 0.006 + qpx, abs(lx - (li + 0.5)*0.042 + 0.010*sin(li*3.7 + seed))));
-    col = mix(col, vec3(0.06, 0.05, 0.04)*E, letter*onP);
+    {
+      float nI = floor(fract(pkh*3.71 + 0.17)*6.0);
+      vec4 nm = nI < 0.5 ? vec4(23275.0, 29391.0, 23213.0, 0.0)          // REX
+              : nI < 1.5 ? vec4(15083.0, 29391.0, 14478.0, 14478.0)      // BESS
+              : nI < 2.5 ? vec4(4843.0, 29847.0, 4843.0, 0.0)            // PIP
+              : nI < 3.5 ? vec4(9367.0, 11114.0, 15083.0, 9389.0)        // TOBY
+              : nI < 4.5 ? vec4(23403.0, 29391.0, 29257.0, 29257.0)      // NELL
+              :            vec4(23485.0, 23530.0, 23213.0, 0.0);         // MAX
+      float nL = dot(step(0.5, nm), vec4(1.0));
+      const float LW = 0.0140, LH = 0.0122;
+      /* the lettering's grid: four cells a letter (three and a space), five
+         rows down from its top, a hand's lean in it */
+      vec2 g = vec2((pq.x*mir + (nL*4.0 - 1.0)*0.5*LW)/LW, (0.0300 - pq.y)/LH);   // (read the right way round on a house drawn mirrored)
+      float li = floor(g.x/4.0);
+      g.y += (fract(li*0.618 + pkh*5.0) - 0.5)*0.40;
+      g.x += (g.y - 2.5)*0.07;
+      vec2 gl = vec2(g.x - li*4.0, g.y);
+      float code = dot(nm, vec4(equal(vec4(li), vec4(0.0, 1.0, 2.0, 3.0))));
+      vec2 ci = floor(gl), cf = fract(gl) - 0.5;
+      /* (a dab to a cell, the cell's own: the whole cell, its corners
+         rounded, so cells side by side run into one stroke and a stroke's
+         end and corner are round -- one look-up, not four: the link budget) */
+      float on1 = step(0.0, ci.x)*step(ci.x, 2.0)*step(0.0, ci.y)*step(ci.y, 4.0)
+                * mod(floor(code/exp2(clamp(ci.y*3.0 + ci.x, 0.0, 14.0))), 2.0);   // (clamped: off the grid, no inf -- a NaN here blacked the frame)
+      float cpx = LW/max(qpx, 1e-5);
+      vec2 qd = abs(cf) - 0.26;
+      float lt = clamp(1.0 - (length(max(qd, 0.0)) - 0.24)*cpx*1.6, 0.0, 1.0)*on1;
+      lt *= 1.0 - 0.45*step(0.86, fract((ci.x + ci.y*3.0 + li*15.0)*0.381 + pkh*3.0));
+      /* (too small to letter: the line of lettering as a tone) */
+      float inN = step(0.0, gl.y)*step(gl.y, 5.0)*step(0.0, g.x)*step(g.x, nL*4.0 - 1.0);
+      lt = mix(0.30*inN, lt, clamp(cpx*2.5 - 0.9, 0.0, 1.0));   // (qpx is about two of the frame's pixels)
+      col = mix(col, mix(vec3(0.07, 0.05, 0.04), paint*0.45, 0.45)*E, lt*onP*(1.0 - onCh)*0.92);
+    }
 #if MM_SH40
     /* (round 61 repair 109, the link budget: the kennel's bowl is the dog
        bed's bowl, drawn once -- the kennel falls through to the bed's, below,
@@ -37473,7 +37532,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   col = mix(col, vec3(0.05, 0.12, 0.14)*E*1.3, step(wtr, 0.0)*smoothstep(0.10, -0.15, q.x));
   emit += vec3(0.62, 0.78, 0.92)*0.30*step(wtr, 0.0)*smoothstep(0.010, 0.0, abs(q.y - 0.885 - 0.006*sin(q.x*40.0 + seed)))*smoothstep(0.10, -0.15, q.x);
   /* the standpipe and its tap: brass, round */
-  float tp = wgZtTap(q);
+  float tp = gZtTp138;
   float onTp = step(tp, 0.0);
   col = mix(col, vec3(0.86, 0.64, 0.28)*E*1.6*(0.55 + 0.6*smoothstep(-0.5, 0.5, kq)), onTp);
   ink = max(ink, mmInkP(tp, qpx, 1.0)*0.9);
