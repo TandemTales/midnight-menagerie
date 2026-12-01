@@ -22626,7 +22626,15 @@ void main(){
 #endif
     vec3 rugCol = mix(fieldC, bordC, inBord);
     rugCol = mix(rugCol, ivory, guard);
+#if MM_FLAGK == 1
+    /* (round 61 repair 134b, the link: the kitchens' rug's slow mottle as two
+       long waves at the noise's own value and spread -- its knots are its
+       texture now -- for two noise taps, here and below) */
+    float mt134 = sin(rp.x*3.1 + 1.3)*sin(rp.y*2.7 + 0.4);
+    rugCol *= 1.00 + 0.07*mt134;
+#else
     rugCol *= 0.86 + 0.20*mmNoise(rp*1.7 + 3.0);
+#endif
     float frg = (1.0 - smoothstep(0.0, 0.10, -ed.y)) * step(ed.y, 0.0)
               * clamp(ed.x/rpx.x + 0.5, 0.0, 1.0)
               * (0.45 + 0.55*step(0.5, fract(rp.x*22.0)));
@@ -23075,7 +23083,11 @@ void main(){
        hall's value it was a black mat on the lit flags) */
     LfR *= 1.9;
 #endif
+#if MM_FLAGK == 1
+    alb = mix(alb, rugCol*LfR*5.2*uRugGain*(1.00 + 0.06*sin(rp.x*1.6 + 4.1)*sin(rp.y*1.4 + 2.2)), rugCov*0.95);
+#else
     alb = mix(alb, rugCol*LfR*5.2*uRugGain*(0.86 + 0.20*mmNoise(rp*0.9 + 7.0)), rugCov*0.95);
+#endif
     /* its edge stands a centimetre proud: a hairline of shadow round it */
 #if MM_FLAGK == 1
     eIn += lip134;   // (repair 134b B: along the near side, at the side's foot)
