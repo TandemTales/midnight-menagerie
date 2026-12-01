@@ -28677,6 +28677,14 @@ float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on t
    0 everywhere it is not written) */
 vec3 gB84 = vec3(0.0);
 #endif
+#if MM_SH30
+/* (round 61 repair 141: the maze's urn's form on the lit colour, the part of
+   it that turns with the side the lamps light it from -- gWgShade is the
+   rest. main() lays it by lSide, once the lamps are known: an urn left of
+   the lanterns is lit on its right, one right of them on its left, which
+   the room's one key direction cannot say. 0 everywhere it is not written) */
+float gA141 = 0.0;
+#endif
 #if MM_SH51 || MM_SH87
 /* (round 61 repair 85: a toy chest's side, the return at its far end --
    the room's ambient and the boards' bounce graded to the floor; 0 off it) */
@@ -30456,7 +30464,9 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      flat forms". The marble is MODELLED, not lit flat: the half turned from
      the key goes down into its own shadow and the lit half keeps its
      light, so the figure has a turn on it as a carved round thing does) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
   col *= mix(1.0, mix(0.40, 1.06, smoothstep(-0.22, 0.22, kq*q.x)), uStatueMod);
+#endif
   gStCol = col; gStInk = ink; gStMoon = clamp(moon, 0.0, 1.0);
   /* (graft: painted through the round-29 statue's own channel) */
   gWfCol = col; gWfInk = ink; gWfMoon = gStMoon; gWfEmit = vec3(0.0); gWfGloss = 0.32;
@@ -30479,7 +30489,15 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
+#if MM_SH30
+  /* (round 61 repair 141, the link budget: past the line above this hash
+     is at least 0.5, so every figure drawn here bears the urn -- as a
+     constant the veiled mourner's branches, which no pixel here reaches,
+     are not compiled into the maze's program) */
+  const float urn = 1.0;
+#else
   float urn = step(0.5, mmHash11(seed*1.93 + 0.41));
+#endif
   /* the pedestal: a plinth, the die with its sunk panel, the cap, and the
      rough rock the figure stands on */
   float base = mmBox(q - vec2(0.0, 0.055), vec2(0.40, 0.055), 0.008);
@@ -30599,7 +30617,9 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   }
   wfLay(col, ink, extra, xC, qpx, 0.95);
   /* (round 37: modelled, as the mourner above -- the turn from the key) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
   col *= mix(1.0, mix(0.40, 1.06, smoothstep(-0.24, 0.24, kq*q.x)), uStatueMod);
+#endif
   /* the silhouette is one hard pen line */
   ink = max(ink, mmInkP(d, qpx, 1.4)*0.95);
   gWfGloss = 0.32;
@@ -31222,6 +31242,82 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     vec2 hq = vec2(abs(q.x) - 0.30, q.y - 1.13);
     float hnd = abs(length(hq/vec2(1.0, 1.25)) - 0.075) - 0.018;
     hnd = max(hnd, -(abs(q.x) - 0.27));
+#if MM_SH30
+    /* (round 61 repair 141 A -- survey 40's two weakest-judges: the maze's
+       urns "flat grey cut-outs", "milky"; survey 38's: "veined, chipped
+       stone with a lit lip and dark interior". Its handles drawn inside the
+       quad, whose half-width is 0.349 -- the loops ran out to 0.393 and the
+       quad's edge cut them --; a bead round the bowl's joint; and the lip's
+       TOP, the rim seen from above with its dark mouth inside it) */
+    hq = vec2(abs(q.x) - 0.287, q.y - 1.150);
+    hnd = max(abs(length(hq/vec2(1.0, 1.30)) - 0.042) - 0.013, 0.262 - abs(q.x));
+    float astr = mmBox(q - vec2(0.0, 0.936), vec2(0.226, 0.018), 0.016);
+    vec2 mq = q - vec2(0.0, 1.333);
+    float rimT = wfEll(mq, vec2(0.338, 0.030));
+    float hole = wfEll(mq - vec2(0.0, 0.005), vec2(0.298, 0.020));
+#endif
+#if MM_SH30
+    /* (round 61 repair 141 B -- survey 40's weakest-judge: "their plant tops
+       are jagged green paper crowns"; survey 38's: "planting that spills
+       over the rim instead of a green zig-zag crown". The urn PLANTED: a
+       few upright leaves of their own, and ivy -- a cushion of it on the
+       rim and strands of it gone over the lip and down the body. Each leaf
+       its own shape, size and turn, lit on the half that faces up, a pen
+       line round it; the dark mouth between them. Arithmetic, one leaf a
+       pixel (the link budget): the old crown's two noise taps are gone.
+       pC/pA/pSh/pInk/pMn carry it to the paint and the lit colour.) */
+    float plant = 1e3, ivy = 1e3;
+    vec3 pC = vec3(0.0);
+    float pA = 0.0, pSh = 1.0, pInk = 0.0, pMn = 0.0;
+    {
+      /* ONE LEAF a pixel, its own: above the rim's front, the planting in
+         the mouth -- a row of cells across it, each an ivy leaf of the
+         cushion, or (in the middle, one in two) an upright leaf, pointed,
+         its own height; below, the ivy gone over the lip -- six strands
+         across the urn, each its own length, the outer ones longest, from a
+         stub to past the bowl, its leaves alternating down a wandering
+         stem. An ivy leaf a spade of three shallow lobes, the tip lobe
+         longest, notched at its stalk, drawn from the cosine about its axis
+         (no angle taken); lit on the half that faces up; a pen line round
+         it */
+      float sI = clamp(floor((q.x + 0.39)/0.13), 0.0, 5.0);
+      float sH = mmHash11(sI*7.7 + seed*4.1);
+      float sx0 = (sI - 2.5)*0.116 + 0.012*(fract(sH*5.3) - 0.5);
+      float sN = floor((abs(sI - 2.5) > 2.0 ? 0.30 + 0.25*sH : (abs(sI - 2.5) > 1.0 ? 0.12 + 0.28*sH : 0.04 + 0.26*sH))/0.068) + 1.0;
+      float sW = 0.012*sin((1.30 - q.y)*24.0 + sH*6.28);
+      ivy = max(abs(q.x - sx0 - sW) - 0.0035, max(q.y - 1.345, 1.284 - (sN - 1.0)*0.068 - q.y));
+      bool rim = q.y > 1.318;
+      float ci = rim ? floor(q.x/0.095 + 0.5) : clamp(floor((1.284 - q.y)/0.068 + 0.5), 0.0, sN - 1.0);
+      float h = mmHash11(ci*3.37 + (rim ? 0.0 : sI*9.7 + 1.3) + seed*6.1);
+      float sd = mod(ci + sI, 2.0) < 0.5 ? 1.0 : -1.0;
+      /* the cushion: its leaves along a low dome, highest in the middle,
+         turned outward and over toward its ends */
+      float up = rim ? step(fract(h*13.7), 0.55)*step(abs(q.x), 0.143) : 0.0;
+      float cx = ci*0.095;
+      vec2 ctr = rim ? vec2(cx, 1.342 + 0.060*sqrt(max(1.0 - cx*cx/0.109, 0.0))*(0.60 + 0.50*fract(h*7.1))*(1.0 - up) + 0.020*up)
+                     : vec2(sx0 + sW + sd*0.016, 1.284 - ci*0.068);
+      float R = rim ? (0.034 + 0.012*fract(h*3.3))*step(abs(cx), 0.29) : (0.027 - 0.006*ci/sN)*(0.90 + 0.20*h);
+      vec2 dr = normalize(rim ? vec2((1.2*(fract(h*5.9) - 0.5) + 4.0*cx)*(1.0 - 0.85*up), 1.0 - 2.8*abs(cx)) : vec2(sd*(0.55 + 0.45*h), -1.0));
+      vec2 lp = q - ctr;
+      vec2 lq = vec2(dot(lp, dr), dr.y*lp.x - dr.x*lp.y);
+      float c = lq.x/max(length(lq), 1e-5);
+      /* the upright leaf: a blade from its stalk, widest a third up, to a
+         point, 0.13-0.18 long */
+      float L = (0.13 + 0.05*fract(h*2.9))*up;
+      float t = clamp(lq.x/max(L, 1e-3), 0.0, 1.0);
+      float dl = mix((length(lq) - R*(0.86 + 0.14*(4.0*c*c*c - 3.0*c))*(1.0 + 0.20*c*c*c*step(0.0, c))*(1.0 - 0.30*smoothstep(-0.80, -1.0, c)))*0.8,
+                     max(abs(lq.y) - 0.036*sqrt(t)*(1.0 - t)*2.6*(0.85 + 0.30*fract(h*4.3)), max(-lq.x, lq.x - L)), up);
+      if (rim) plant = dl; else ivy = min(ivy, dl);
+      float aSt = rim ? 0.0 : wfIn(ivy, qpx);
+      float a = wfIn(dl, qpx);
+      vec3 lc = mix(vec3(0.07, 0.15, 0.055), vec3(0.11, 0.21, 0.075), fract(h*9.1)) + (rim ? vec3(0.03, 0.05, 0.015)*(1.0 - up) : vec3(0.0));
+      pA = max(a, aSt);
+      pC = mix(vec3(0.16, 0.13, 0.07), lc, a);
+      pSh = mix(0.80, mix(0.60, 1.25, smoothstep(-0.8*max(R, 0.3*L), 0.5*max(R, 0.3*L), mix(lp.y, -lq.y*sign(dr.x + 1e-4), up))), a);
+      pInk = max(mmInkP(dl, qpx, 1.0)*0.55, mmInkP(ivy, qpx, 1.0)*0.40*(1.0 - a)*(rim ? 0.0 : 1.0));
+      pMn = (rim ? 0.55 - 0.30*up : 0.35)*a*smoothstep(-0.8*max(R, 0.3*L), 0.5*max(R, 0.3*L), lp.y);
+    }
+#else
     /* what was planted in it, gone over the rim, and the ivy trailing down */
     vec2 pq = q - vec2(0.0, 1.36);
     float pn = mmNoise(vec2(q.x*9.0, 0.0) + seed*3.0);
@@ -31239,7 +31335,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float lf = length(vec2(q.x - xc, mod(yy + float(i)*0.03, 0.075) - 0.037)) - 0.030;
       ivy = min(ivy, mix(1e3, min(abs(q.x - xc) - 0.007, lf), on));
     }
+#endif
     float urn = min(min(min(socle, stem), min(bowl, flare)), min(lip, hnd));
+#if MM_SH30
+    urn = min(urn, min(astr, rimT));
+#endif
     float ped = min(min(base, die), cap);
 #if MM_SH85
     /* (round 61 repair 59, the Heart's only: the pedestal MOULDED -- a bed
@@ -31251,6 +31351,106 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
 #endif
     d = min(min(ped, urn), min(plant, ivy));
     if (!paint) return d*sc;
+#if MM_SH30
+    {
+    /* (round 61 repair 141 A: the maze's urn CARVED, WEATHERED STONE. The
+       paint holds the stone and what weather has done to it, the same on
+       both sides; the form -- the turn, the planes -- goes on the lit
+       colour, gWgShade and gA141, since the prop's ceiling compressed the
+       paint's own modelling to the "milky mid-grey" both judges named.
+         the stone: grime at the foot and in the shelter of the lip and the
+         cap (arithmetic, where the old streaks were a noise tap); lichen in
+         crusts on it; the sunk panel's head in shade and its sill lit;
+         the form: every turned member (lip, flare, bead, bowl, stem) a
+         turned form lit on the lamps' side, a core shadow a quarter in from
+         the far edge and the garden's light back on that edge; the lip's
+         round lit above and dark under, its shadow on the flare; the bead
+         lit on its top; the bowl GADROONED -- each lobe turning its own way
+         to the light, its head an arch, the spandrels between in shade; the
+         plinth's members square, each a lit face, a shaded return on the
+         far side and a lit arris on the near, the cap's and the socle's
+         tops lit planes, the cap's shadow on the die; the rim's top a lit
+         plane, the mouth inside it dark.) */
+    vec3 stone = vec3(0.62, 0.60, 0.55)*(0.88 + 0.18*mv);
+    float grime = smoothstep(0.9, 0.0, q.y)*0.28
+                + 0.22*smoothstep(1.215, 1.275, q.y)*step(q.y, 1.277)
+                + 0.18*smoothstep(0.505, 0.568, q.y)*step(q.y, 0.570);
+    stone *= 1.0 - grime;
+    stone = mix(stone, vec3(0.26, 0.32, 0.20), smoothstep(0.20, 0.0, q.y)*0.5*(0.5 + 0.7*mv));
+    /* lichen: crusts where the stone holds the wet, grey-green on the grey */
+    float lich = smoothstep(0.655, 0.675, mv)*smoothstep(0.12, 0.30, q.y);
+    stone = mix(stone, vec3(0.62, 0.64, 0.44)*(0.90 + 0.18*mv), lich*0.60);
+    /* (the plinth's members in the old paint's values, under the vase) */
+    wfLay(col, ink, base, stone*0.56, qpx, 0.9);
+    float panel = mmBox(q - vec2(0.0, 0.33), vec2(0.165, 0.165), 0.004);
+    wfLay(col, ink, die, stone*0.60*(1.0 - wfIn(panel, qpx)*(0.10 + 0.40*smoothstep(0.478, 0.490, q.y) - 0.45*smoothstep(0.182, 0.170, q.y))), qpx, 0.95);
+    ink = max(ink, mmInkP(panel, qpx, 1.0)*0.7*wfIn(die, qpx));
+    wfLay(col, ink, cap, stone*0.95, qpx, 0.95);
+    moon += 0.7*wfIn(cap, qpx)*smoothstep(0.59, 0.63, q.y);
+    wfLay(col, ink, socle, stone*0.88, qpx, 0.9);
+    wfLay(col, ink, stem, stone*0.92, qpx, 0.9);
+    /* the bowl's gadroons: fourteen lobes round it, seven seen */
+    float hwB = 0.215*sqrt(max(1.0 - pow((0.92 - q.y)/0.135, 2.0), 0.0));
+    float gA = asin(clamp(q.x/max(hwB, 0.02), -1.0, 1.0));
+    float gw = 2.0*fract(gA*2.2282 + 0.5) - 1.0;
+    float gTop = 0.918 - 0.028*gw*gw;
+    float gSp = smoothstep(-0.5*qpx, 0.5*qpx, q.y - gTop);
+    wfLay(col, ink, bowl, stone*0.92, qpx, 0.9);
+    ink = max(ink, max(smoothstep(0.80, 0.95, abs(gw))*mmLod(0.09*max(hwB, 0.02)/0.215, qpx), mmInkP(q.y - gTop, qpx, 1.0))*wfIn(bowl, qpx)*0.55);
+    wfLay(col, ink, flare, stone*0.95, qpx, 0.95);
+    wfLay(col, ink, astr, stone*0.95, qpx, 0.9);
+    wfLay(col, ink, hnd, stone*0.85, qpx, 0.9);
+    wfLay(col, ink, lip, stone, qpx, 0.95);
+    wfLay(col, ink, rimT, stone*1.04, qpx, 0.8);
+    moon += 0.8*wfIn(rimT, qpx);
+    wfLay(col, ink, hole, vec3(0.045, 0.040, 0.034), qpx, 0.6);
+    /* the planting over it all (B) */
+    col = mix(col, pC, pA);
+    ink = max(ink*(1.0 - pA), pInk);
+    moon = mix(moon, pMn, pA);
+    /* THE FORM, a value for each side the lamps may light it from: x what
+       is the same on both, y what turns with the side (lit from +x in q) */
+    vec2 D;
+    float y = q.y;
+    if (y > 0.692) {
+      /* the turned members, stacked: the half-width this height turns on
+         and what its own section does to the light */
+      bool onBw = y < 0.918 && y > 0.785;
+      float hw = y > 1.277 ? 0.345 : (y > 0.954 ? gkUrnW(y) : (y > 0.918 ? 0.226 : 0.060 + 0.05*smoothstep(0.80, 0.70, y)));
+      float tu = clamp(onBw ? sin(clamp(gA + 0.42*gw, -1.5707, 1.5707)) : q.x/hw, -1.0, 1.0);
+      float V = y > 1.277 ? 0.62 + 0.70*smoothstep(-0.8, 0.6, (y - 1.305)/0.028)
+              : (y > 0.954 ? 1.0 - 0.45*smoothstep(1.225, 1.272, y)
+              : (y > 0.918 ? 0.55 + 0.80*smoothstep(-0.7, 0.5, (y - 0.936)/0.018)
+              : (onBw ? (1.0 - 0.38*gSp)*(1.0 - 0.25*smoothstep(0.83, 0.79, y)) : 1.0 - 0.35*smoothstep(0.76, 0.80, y))));
+      /* lit from 58 degrees off the eye: the lit plane, a terminator a
+         quarter in from the far edge, the core shadow, the light back */
+      float nz = sqrt(max(1.0 - tu*tu, 0.0));
+      float c1 = 0.85*tu + 0.53*nz, c2 = -0.85*tu + 0.53*nz;
+      float t1 = smoothstep(-0.08, 0.50, c1) + 0.24*smoothstep(0.70, 1.0, -tu);
+      float t2 = smoothstep(-0.08, 0.50, c2) + 0.24*smoothstep(0.70, 1.0, tu);
+      D = V*vec2(0.28 + 0.5*(t1 + t2), 0.5*(t1 - t2));
+      /* the handles: the one on the lamps' side lit */
+      D = mix(D, vec2(0.95, 0.30*sign(q.x)), wfIn(hnd, qpx));
+      /* the rim's top a lit plane; the mouth dark */
+      D = mix(D, vec2(1.40, 0.0), wfIn(rimT, qpx));
+      D = mix(D, vec2(0.50, 0.0), wfIn(hole, qpx));
+    } else {
+      /* the square members: a face, a shaded return on the far side, a lit
+         arris a pixel and a half in from the near edge (repair 63: not ON
+         the outline, where the grade's lens parts its red over the lawn);
+         the cap's and the socle's tops lit planes, the cap's shadow on the
+         die */
+      float hwP = y > 0.630 ? 0.150 : (y > 0.570 ? 0.300 : (y > 0.090 ? 0.245 : 0.310));
+      float arr = 0.225*(1.0 - smoothstep(0.6*qpx, 1.4*qpx, abs(abs(q.x) - hwP + 2.4*qpx)));
+      float ret = 0.25*step(0.84*hwP, abs(q.x));
+      D = vec2(1.0 + 0.35*step(0.612, y)*step(y, 0.630) + 0.30*step(0.678, y) - 0.38*smoothstep(0.530, 0.548, y)*step(y, 0.570) + arr - ret,
+               sign(q.x)*(arr + ret));
+    }
+    D = mix(D, vec2(pSh, 0.0), pA);
+    gWgShade = D.x;
+    gA141 = D.y*mir;
+    }
+#else
     vec3 stone = vec3(0.62, 0.60, 0.55)*(0.88 + 0.18*mv);
     float grime = smoothstep(0.9, 0.0, q.y)*0.28 + smoothstep(0.55, 0.85, mmNoise(vec2(q.x*30.0, q.y*1.4) + seed))*0.22;
     stone *= 1.0 - grime;
@@ -31291,6 +31491,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, plant, dead, qpx, 0.85);
     moon += 0.35*wfIn(plant, qpx)*smoothstep(1.36, 1.46, q.y)*ln;
     wfLay(col, ink, ivy, vec3(0.08, 0.13, 0.06)*(0.8 + 0.5*ln), qpx, 0.6);
+#endif
 #if MM_SH85
     {
       /* (round 61 repair 47, the Heart's urn only -- MM_SH85, so the maze's
@@ -46200,7 +46401,9 @@ void main(){
        forms" -- so its modelling reads and it is not the brightest thing in
        the hall) */
 #if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
     if (vShape > 30.5 && vShape < 31.5) Ew *= mix(1.0, 0.72, uStatueMod);
+#endif
 #endif
 #if MM_SH82
     /* (round 45 graft, LARIMAR's: the kitchen's floor things at the prop's
@@ -47366,6 +47569,9 @@ void main(){
      lit wall to its shadowed one, the line of light on the lit arris, and
      the inked groove -- on the lit colour, so the ceiling cannot eat them. */
   col *= (1.0 + fWall*0.24) * (1.0 + fLit*0.55) * (1.0 - fInk*0.72);
+#if MM_SH30
+  gWgShade += gA141*clamp(lSide*6.0, -1.0, 1.0);   // (repair 141: see gA141)
+#endif
   col *= gWgShade;   // (round 45: see gWgShade)
   /* THE SHARED FINISH, ON THE LIT COLOUR (round 28): the same three marks
      again, after the ceiling -- a drawn object already carries its light in
