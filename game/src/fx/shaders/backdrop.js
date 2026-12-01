@@ -17296,6 +17296,11 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
 #endif
 #endif
 #endif
+#if MM_RUND == 2
+/* (round 61 repair 143: the study's carpet woven -- Backdrop.applyPalette;
+   [1].w 0 in every room but the study's, which draws what it drew) */
+uniform vec4 uRug143[2];
+#endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
 float gRnPX, gRnPY;  // a pixel's width across the runner and along it, metres
@@ -22474,6 +22479,26 @@ void main(){
     rugCov = clamp(ed.x/rpx.x + 0.5, 0.0, 1.0) * clamp(ed.y/rpx.y + 0.5, 0.0, 1.0);
     float eIn = min(ed.x, ed.y);
     float ePx = mix(rpx.x, rpx.y, step(ed.y, ed.x));
+#if MM_RUND == 2
+    /* ROUND 61 REPAIR 143: THE STUDY'S CARPET WOVEN (nearFloor.pile, uRug143;
+       both of survey 40's weakest-judges: "a flat print with no pile or
+       wear"). Its warp runs down its length (x), its knots in rows across
+       it, two passes of weft to a row. Where a pass is two pixels or more,
+       each figure takes its dye at that pass's centre line, so its slanted
+       edges step row by row as a carpet's do, covered over half a pass
+       (repair 137b C's rule); its design and its dyes are what they were.
+       Its pile, its wear, its fringe, its selvedge and its near lip below. */
+    float s143 = step(0.5, uRug143[1].w);
+    vec2 rp143 = rp, rpx143 = rpx, ed143 = ed;
+    float eIn143 = eIn, ePx143 = ePx;
+    const float K143 = 0.024;                  // a row of knots along the warp, metres
+    float kq143 = s143*smoothstep(1.6, 2.4, 0.5*K143/rpx.x);
+    rp.x = mix(rp.x, (floor(rp.x*(2.0/K143)) + 0.5)*(0.5*K143), kq143);
+    rpx.x = mix(rpx.x, max(rpx.x, 0.25*K143), kq143);
+    ed.x = uRug.z - abs(rp.x);
+    eIn = min(ed.x, ed.y);
+    ePx = mix(rpx.x, rpx.y, step(ed.y, ed.x));
+#endif
     /* (in this hall's own dyes, the runner's: madder, indigo, old gold, ivory) */
     vec3 madder = vec3(0.42, 0.07, 0.055), indigo = vec3(0.05, 0.08, 0.24);
     vec3 ivory = vec3(0.76, 0.70, 0.56), saffron = vec3(0.62, 0.44, 0.17);
@@ -22532,6 +22557,60 @@ void main(){
     float frg = (1.0 - smoothstep(0.0, 0.10, -ed.y)) * step(ed.y, 0.0)
               * clamp(ed.x/rpx.x + 0.5, 0.0, 1.0)
               * (0.45 + 0.55*step(0.5, fract(rp.x*22.0)));
+    float fSh143 = 1.0;   // (repair 143: the fringe's own light; 1 wherever it is not drawn)
+#if MM_RUND == 2
+    float lip143 = 0.0;   // (repair 143: how far the near lip stands out over the boards)
+    float frg143 = frg;   // (and the hairline round its edge kept where it was kept)
+    if (s143 > 0.5) {
+      rp = rp143; rpx = rpx143; ed = ed143; eIn = eIn143; ePx = ePx143;
+      /* toward the key across the floor, world x and z */
+      vec2 kd = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y) + vec2(1e-4, 0.0));
+      /* WORN: paler and flatter on the way from where you come in to the
+         desk, and in front of the wing chair drawn up at its corner, where
+         the sitter's feet go and its own feet are dragged in and out */
+      float tr = max(1.0 - smoothstep(0.16, 0.58, abs(dot(vWorld.xz, uRug143[0].xy) - uRug143[0].z)),
+                     0.85 - 0.85*smoothstep(0.12, 0.55, length((vWorld.xz - uRug143[1].xy)*vec2(0.9, 1.2))));
+      rugCol = mix(rugCol, vec3(mmLum(rugCol))*vec3(1.20, 1.04, 0.86) + 0.040, 0.34*tr);
+      /* THE SELVEDGE along its two long sides: a binding of madder wool, a
+         step darker than the field it wraps */
+      const vec3 BIND = vec3(0.42, 0.07, 0.055)*0.70;
+      rugCol = mix(rugCol, BIND, rnIn(ed.y - max(0.022, 1.2*rpx.y), rpx.y));
+      /* THE PILE: rows of knots across the warp, each row half a knot on
+         from the last, each knot's crown lit on its side toward the key and
+         its foot in the row's shade -- rnPile's drawing, its rows down the
+         carpet's length; its mean 1, so the carpet's value is its dyes' own;
+         gone where a knot is under two pixels; thinner where it is worn */
+      vec2 f = fract(vec2(rp.y*20.0 + 0.5*mod(floor(rp.x*(1.0/K143)), 2.0), rp.x*(1.0/K143))) - 0.5;
+      vec2 c = 1.0 - 4.0*f*f;
+      float h = c.x*c.y;
+      rugCol *= 1.0 + (0.46 - 0.25*tr)*smoothstep(1.8, 3.5, 0.050/rpx.y)*smoothstep(1.8, 3.5, K143/rpx.x)
+                     *(4.5*h*(f.x*c.y*kd.y + f.y*c.x*kd.x) + 0.6*(h*h - 0.2844));
+      /* THE FRINGE at each end, where the warp runs out: its ends left long
+         and knotted off in bundles, each bundle round and lit on its side
+         toward the key, its ends ragged, its tips lit; under a few
+         pixels a bundle is its own mean, never a moire. (Not along the long
+         sides, where it was: those are bound.) */
+      const float PB = 0.055;
+      float bi = floor(rp.y*(1.0/PB));
+      float fu = rp.y - (bi + 0.5)*PB;
+      float t = clamp(-ed.x*(1.0/0.085), 0.0, 1.0);
+      float bw = PB*(0.22 + 0.14*t);
+      float lodB = smoothstep(3.0, 5.0, PB/rpx.y);
+      float fn = fu/bw;
+      frg = mix(2.0*bw/PB, clamp((bw - abs(fu))/rpx.y + 0.5, 0.0, 1.0), lodB)
+          * clamp((0.085*(0.82 + 0.36*fract(bi*0.618 + 0.31*sign(rp.x))) + ed.x)/rpx.x + 0.5, 0.0, 1.0)
+          * clamp((uRug.w - 0.022 - abs(rp.y))/rpx.y + 0.5, 0.0, 1.0);
+      fSh143 = mix(1.0, 0.74 + 0.30*(1.0 - fn*fn) + 0.22*fn*kd.y, lodB) + 0.22*smoothstep(0.55, 1.0, t);
+      /* A LIT LIP: the near side's own thickness, a centimetre of bound
+         wool standing up off the boards, facing you and catching the light
+         along its top -- so far out over the boards as the eye sees it */
+      float lipD = 0.012*length(vWorld.xz - uCamera.xz)/max(uCamera.y, 0.5);
+      float lp = step(0.0, rp.y)*step(0.0, ed.x)*clamp((ed.y + lipD)/rpx.y + 0.5, 0.0, 1.0)*(1.0 - rugCov);
+      rugCol = mix(rugCol, mix(BIND, vec3(mmLum(BIND)), 0.45)*(1.35 + 0.55*clamp(1.0 + ed.y/max(0.5*lipD, rpx.y), 0.0, 1.0)), lp);
+      rugCov = max(rugCov, lp);
+      lip143 = lipD*step(0.0, rp.y)*step(ed.y, ed.x);
+    }
+#endif
 #ifdef MM_RUGO
 #if MM_RUGO == 1
     {
@@ -22837,7 +22916,7 @@ void main(){
       frg = 0.0;
     }
 #endif
-    rugCol = mix(rugCol, ivory*0.85, frg*(1.0 - rugCov));
+    rugCol = mix(rugCol, ivory*0.85*fSh143, frg*(1.0 - rugCov));
     rugCov = max(rugCov, frg*0.85);
     /* (laid in the runner's own value: the hall's lit board tone, as the
        runner's dyes are) */
@@ -22849,6 +22928,10 @@ void main(){
 #endif
     alb = mix(alb, rugCol*LfR*5.2*uRugGain*(0.86 + 0.20*mmNoise(rp*0.9 + 7.0)), rugCov*0.95);
     /* its edge stands a centimetre proud: a hairline of shadow round it */
+#if MM_RUND == 2
+    eIn += lip143;   // (repair 143: along the near side, at the lip's foot)
+    frg = max(frg, frg143);
+#endif
     alb *= 1.0 - (1.0 - smoothstep(0.0, max(ePx*2.0, 0.02), abs(eIn)))*0.30*step(eIn, 0.0)*(1.0 - frg);
   }
 #if MM_FLAGK == 2 || MM_FLAGK == 3
@@ -23671,7 +23754,10 @@ void main(){
      what this repair's drawing cost the link) */
   smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
 #else
-  if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
+  /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
+     and laid to rest after -- the two arms of the choice each called it, and
+     the compiler kept both: the same value, a twentieth of a floor's link) */
+  if (uIsCeiling < 0.5) { float fb0 = mmFbm3(w*1.4); smear = 0.55 + 0.55*(uNearCalm > 0.5 ? mix(fb0, 0.5, 0.6) : fb0); }
 #endif
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
