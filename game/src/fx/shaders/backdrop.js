@@ -17785,7 +17785,8 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
 #if MM_RUND == 1 && MM_PAT == 0
 /* (round 61 repair 140 A: the board under this pixel, set by the plank
    pattern and read where the Foyer's boards are drawn and lit: x across it,
-   0 at its left joint; y along it, 1 at its far end; z its own hash. g140S
+   0 at its left joint; y along it, 1 at its far end; z its own hash; w
+   (repair 140b) the board's own index, for its tone. g140S
    its width and length in metres, and how far its joints resolve -- 0
    wherever the plank pattern did not run, so nothing is drawn there) */
 vec4 g140B = vec4(0.5);
@@ -19517,6 +19518,19 @@ void main(){
     g140B = vec4(fract(w.x/bw + wob), fract((w.y + off)/bl),
                  mmHash11(floor(w.x/bw + wob)*5.37 + floor((w.y + off)/bl)*3.11 + uSeed*1.3), 0.0);
     g140S = vec3(bw, bl, resP);
+    /* (repair 140b A: the board's own index across the run, for its tone.
+       The widths are dealt every 19 cm and where one changes the lattice of
+       joints steps, so a board that crosses that line is ONE board drawn
+       from two lattices: it takes its index from the cell its left joint
+       lies in, the last cell's lattice where that is the one) */
+    {
+      float cI = floor(w.x/0.19), nI = floor(w.x/bw + wob);
+      float bwP = 0.19 + (mmHash11((cI - 1.0)*5.1 + uSeed) - 0.5)*0.05;
+      float xP = cI*0.19 - 1e-4, biP = floor(xP/bwP);
+      float nP = floor(xP/bwP + (0.28*sin(w.y*0.55*2.1 + biP*3.3 + uSeed) + 0.18*sin(w.y*0.55*4.7 + biP*1.7))*0.012);
+      float inP = step((nI - wob)*bw, cI*0.19);
+      g140B.w = mix(nI, nP, inP) + (cI - inP)*1.2207;
+    }
 #endif
     pat  = (1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx)) * (0.60 + 0.28*uCrisp) * resP;
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
@@ -19620,8 +19634,18 @@ void main(){
            + 0.65*(1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy))*(0.35 + 0.25*uCrisp)*fM;
     }
 #endif
+#if MM_RUND == 1 && MM_PAT == 0
+  }
+  /* (round 61 repair 140b, the link: the Foyer's boards program lays the
+     planks alone -- its uPattern is 0, MM_PAT is compiled from it -- so the
+     rest of the pattern chain, the flags' and the ceilings' with their noise
+     taps, never ran in it and is not compiled into it, as the Bathhouse's
+     program lays its checker alone) */
+#else
   } else if (uPattern < 1.5) {               // 1 checker tile
 #endif
+#endif
+#if !(MM_RUND == 1 && MM_PAT == 0)
 #if MM_PAT == 1 && MM_R25W == 0
     /* (round 61 repair 127: the bath hall's tiles are laid, valued and
        jointed in their own block below -- here only the checker's mean, so
@@ -20850,6 +20874,7 @@ void main(){
 #endif
   }
 #endif
+#endif
 
   /* ---- A PENDANT HANGS FROM A CEILING ROSE ---------------------------------
      ROUND 15, FIX 3 ("carry the wall treatment up into the ceiling zone so the
@@ -20870,7 +20895,7 @@ void main(){
      _vary(), for nothing but the arithmetic. No atan: a run of acanthus rays
      costs five inverse tangents a pixel and reads as nothing at the 30 px a
      rose occupies, where the concentric mouldings read as all of it. */
-#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2))   /* (round 61 repair 127b part 0, the link: a bath program's (and repair 120: the Ballroom checker's) uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)) && !(MM_RUND == 1 && MM_PAT == 0)   /* (round 61 repair 127b part 0, the link: a bath program's (and repair 120: the Ballroom checker's) uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block; repair 140b: nor the Foyer's boards, a floor) */
   if (uIsCeiling > 0.5 && uPattern > 2.5 && uPattern < 8.5) {
     float rose = 0.0;
     float aaR = max(max(mpp.x, mpp.y)*1.2, 0.020);
@@ -24127,6 +24152,28 @@ void main(){
                    exp(-dot(e2, e2)*4.0)*(1.0 - smoothstep(0.82, 1.0, t2)))*(0.50 + 0.50*h140);
     alb *= (1.0 + 0.34*tk*rP)*(1.0 + 0.65*eg*rP)*(1.0 - 0.36*bj*rP)*(1.0 - 0.50*gap*rP);
     alb = mix(alb, vec3(mmLum(alb))*vec3(0.30, 0.27, 0.25), nail*rP*0.85);   // (iron, not a red speck)
+    /* ROUND 61 REPAIR 140b A: EACH BOARD ITS OWN (repair 140's two judges,
+       in the winner: "the boards are still a flat tone under a mottled
+       stain overlay"; "plank-to-plank variation in tone ... so the far half
+       of the floor stops reading as one repeated board texture"). Each
+       board's tone from its own index across the run, a golden step from
+       its neighbour's (tA) -- so no two side by side are alike and no run
+       of them repeats -- a step lighter or darker, and a touch warmer or
+       cooler within the oak (tH, a step of its own); each board-length a
+       little off its board's (h140). In place of cellv's random value here,
+       not on top of it, so the floor's mean is kept. Read while a board is a
+       few pixels ACROSS -- the boards run up the room, so up the room they
+       stay boards -- and through the mean across each long joint over its
+       own pixel, never a stepped edge. Not on the runner or a carpet. */
+    float rA = (1.0 - smoothstep(bw*0.30, bw*0.75, gpx))*b140;
+    float rL = 1.0 - smoothstep(bl*0.06, bl*0.20, gpy);
+    float eA = smoothstep(0.0, 1.3*gpx, dS);
+    float eC = smoothstep(0.0, 1.3*gpx, abs(fract(w.x/0.19 + 0.5) - 0.5)*0.19);   // (a board-length's own step comes from its lattice, which steps there)
+    float tA = fract(g140B.w*0.618034 + 0.27) - 0.5;
+    float tH = fract(g140B.w*0.414214 + 0.61) - 0.5;
+    float tone = (0.80*tA + 0.34*(h140 - 0.5)*rL*eC)*eA;
+    alb *= mix(1.0, (1.0 + 0.62*tone)/(0.74 + 0.52*cellv), rA);
+    alb *= mix(vec3(1.0), vec3(1.0 + 0.20*tH, 1.0 + 0.03*tH, 1.0 - 0.28*tH), rA*eA);
   }
 #endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
