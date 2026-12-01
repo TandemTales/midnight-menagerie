@@ -31128,10 +31128,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        colour, gWgShade and gA141, since the prop's ceiling compressed the
        paint's own modelling to the "milky mid-grey" both judges named.
          the stone: grime at the foot and in the shelter of the lip and the
-         cap (drawn, where the old streaks were a noise tap); lichen in
-         crusts on it and a few rosettes; chips out of the lip's and the
-         cap's top edges, each a notch -- its broken face in shadow, a lit
-         edge under it;
+         cap (arithmetic, where the old streaks were a noise tap); lichen in
+         crusts on it; the sunk panel's head in shade and its sill lit;
          the form: every turned member (lip, flare, bead, bowl, stem) a
          turned form lit on the lamps' side, a core shadow a quarter in from
          the far edge and the garden's light back on that edge; the lip's
@@ -31140,30 +31138,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
          to the light, its head an arch, the spandrels between in shade; the
          plinth's members square, each a lit face, a shaded return on the
          far side and a lit arris on the near, the cap's and the socle's
-         tops lit planes, the cap's shadow on the die, the sunk panel; the
-         rim's top a lit plane, the mouth inside it dark.) */
+         tops lit planes, the cap's shadow on the die; the rim's top a lit
+         plane, the mouth inside it dark.) */
     vec3 stone = vec3(0.62, 0.60, 0.55)*(0.88 + 0.18*mv);
     float grime = smoothstep(0.9, 0.0, q.y)*0.28
                 + 0.22*smoothstep(1.215, 1.275, q.y)*step(q.y, 1.277)
                 + 0.18*smoothstep(0.505, 0.568, q.y)*step(q.y, 0.570);
     stone *= 1.0 - grime;
     stone = mix(stone, vec3(0.26, 0.32, 0.20), smoothstep(0.20, 0.0, q.y)*0.5*(0.5 + 0.7*mv));
-    /* the rain's runs: the wet's stain down from under the lip and the
-       cap, each its own length, narrowing as it goes */
-    float rx = q.x/0.032;
-    float rH = mmHash11(floor(rx)*5.3 + seed*2.9);
-    float rt = ((q.y > 0.95 ? 1.262 : 0.556) - q.y)/(0.07 + 0.24*fract(rH*3.1));
-    float rW = 0.30*(1.0 - 0.6*clamp(rt, 0.0, 1.0));
-    float run = step(0.45, rH)*step(0.0, rt)*pow(1.0 - clamp(rt, 0.0, 1.0), 1.5)
-              *(1.0 - smoothstep(rW - 0.08, rW, abs(fract(rx) - 0.5 - 0.2*(fract(rH*7.7) - 0.5))));
-    stone *= 1.0 - 0.24*run;
     /* lichen: crusts where the stone holds the wet, grey-green on the grey */
     float lich = smoothstep(0.655, 0.675, mv)*smoothstep(0.12, 0.30, q.y);
     stone = mix(stone, vec3(0.62, 0.64, 0.44)*(0.90 + 0.18*mv), lich*0.60);
     /* (the plinth's members in the old paint's values, under the vase) */
     wfLay(col, ink, base, stone*0.56, qpx, 0.9);
     float panel = mmBox(q - vec2(0.0, 0.33), vec2(0.165, 0.165), 0.004);
-    wfLay(col, ink, die, stone*0.60*(1.0 - 0.10*wfIn(panel, qpx)), qpx, 0.95);
+    wfLay(col, ink, die, stone*0.60*(1.0 - wfIn(panel, qpx)*(0.10 + 0.40*smoothstep(0.478, 0.490, q.y) - 0.45*smoothstep(0.182, 0.170, q.y))), qpx, 0.95);
     ink = max(ink, mmInkP(panel, qpx, 1.0)*0.7*wfIn(die, qpx));
     wfLay(col, ink, cap, stone*0.95, qpx, 0.95);
     moon += 0.7*wfIn(cap, qpx)*smoothstep(0.59, 0.63, q.y);
@@ -31184,17 +31173,6 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     wfLay(col, ink, rimT, stone*1.04, qpx, 0.8);
     moon += 0.8*wfIn(rimT, qpx);
     wfLay(col, ink, hole, vec3(0.045, 0.040, 0.034), qpx, 0.6);
-    /* the chips: one in two lip cells, fewer on the cap */
-    float cxq = q.x/0.11;
-    float chH = mmHash11(floor(cxq)*4.7 + seed*5.9);
-    float cxo = (fract(cxq) - 0.5 - 0.30*(fract(chH*9.3) - 0.5))*0.11;
-    float cr = 0.024 + 0.016*fract(chH*3.7);
-    float chL = wfEll(vec2(cxo, q.y - 1.318), vec2(cr, 0.016)) + 1e3*step(chH, 0.5) + 1e3*step(0.31, abs(q.x));
-    float chC = wfEll(vec2(cxo, q.y - 0.630), vec2(cr*0.9, 0.011)) + 1e3*step(fract(chH*17.3), 0.62) + 1e3*step(0.27, abs(q.x));
-    float chip = min(chL, chC);
-    float onCh = wfIn(chip, qpx)*max(wfIn(lip, qpx)*(1.0 - wfIn(hole, qpx)), wfIn(cap, qpx));
-    col = mix(col, vec3(0.60, 0.58, 0.52)*(0.90 + 0.15*mv), onCh);
-    ink = max(ink*(1.0 - onCh), mmInkP(chip, qpx, 1.0)*0.55*max(wfIn(lip, qpx), wfIn(cap, qpx)));
     /* THE FORM, a value for each side the lamps may light it from: x what
        is the same on both, y what turns with the side (lit from +x in q) */
     vec2 D;
@@ -31213,34 +31191,26 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
          quarter in from the far edge, the core shadow, the light back */
       float nz = sqrt(max(1.0 - tu*tu, 0.0));
       float c1 = 0.85*tu + 0.53*nz, c2 = -0.85*tu + 0.53*nz;
-      float t1 = smoothstep(-0.08, 0.50, c1) + 0.12*smoothstep(0.85, 1.0, c1) + 0.24*smoothstep(0.70, 1.0, -tu);
-      float t2 = smoothstep(-0.08, 0.50, c2) + 0.12*smoothstep(0.85, 1.0, c2) + 0.24*smoothstep(0.70, 1.0, tu);
+      float t1 = smoothstep(-0.08, 0.50, c1) + 0.24*smoothstep(0.70, 1.0, -tu);
+      float t2 = smoothstep(-0.08, 0.50, c2) + 0.24*smoothstep(0.70, 1.0, tu);
       D = V*vec2(0.28 + 0.5*(t1 + t2), 0.5*(t1 - t2));
       /* the handles: the one on the lamps' side lit */
       D = mix(D, vec2(0.95, 0.30*sign(q.x)), wfIn(hnd, qpx));
-      /* the rim's top a lit plane; the mouth dark, its far inner wall lit */
+      /* the rim's top a lit plane; the mouth dark */
       D = mix(D, vec2(1.40, 0.0), wfIn(rimT, qpx));
-      D = mix(D, vec2(0.50, -0.30*clamp(q.x/0.30, -1.0, 1.0)), wfIn(hole, qpx));
+      D = mix(D, vec2(0.50, 0.0), wfIn(hole, qpx));
     } else {
       /* the square members: a face, a shaded return on the far side, a lit
          arris a pixel and a half in from the near edge (repair 63: not ON
          the outline, where the grade's lens parts its red over the lawn);
-         the sunk panel's head in shade and its sill lit, its side under the
-         lamps' side in shade and the other lit */
+         the cap's and the socle's tops lit planes, the cap's shadow on the
+         die */
       float hwP = y > 0.630 ? 0.150 : (y > 0.570 ? 0.300 : (y > 0.090 ? 0.245 : 0.310));
-      float ax = abs(q.x), sx = sign(q.x);
-      float arr = 0.225*(1.0 - smoothstep(0.6*qpx, 1.4*qpx, abs(ax - hwP + 2.4*qpx)));
-      float ret = 0.25*step(0.84*hwP, ax);
-      float eW = max(0.016, 1.6*qpx);
-      float pIn = wfIn(panel, qpx);
-      float pT = smoothstep(eW, eW - qpx, 0.495 - y), pS = smoothstep(eW, eW - qpx, 0.165 - ax);
-      float pB = smoothstep(0.6*eW, 0.6*eW - qpx, y - 0.165)*(1.0 - pT);
-      float V = 1.0 + 0.35*step(0.612, y)*step(y, 0.630) + 0.30*step(0.678, y)
-              - 0.38*smoothstep(0.530, 0.548, y)*step(y, 0.570);
-      D = V*vec2(1.0 + arr - ret + pIn*(0.45*pB - 0.52*pT - 0.035*pS), sx*(arr + ret - 0.485*pS*pIn));
+      float arr = 0.225*(1.0 - smoothstep(0.6*qpx, 1.4*qpx, abs(abs(q.x) - hwP + 2.4*qpx)));
+      float ret = 0.25*step(0.84*hwP, abs(q.x));
+      D = vec2(1.0 + 0.35*step(0.612, y)*step(y, 0.630) + 0.30*step(0.678, y) - 0.38*smoothstep(0.530, 0.548, y)*step(y, 0.570) + arr - ret,
+               sign(q.x)*(arr + ret));
     }
-    /* a chip: its broken face in shadow, a lit edge under it */
-    D = mix(D, vec2(0.45 + 0.90*smoothstep(0.3, -0.7, (y - (y > 1.0 ? 1.318 : 0.630))/0.016), 0.0), onCh);
     D = mix(D, vec2(1.0, 0.0), wfIn(min(plant, ivy), qpx));
     gWgShade = D.x;
     gA141 = D.y*mir;
