@@ -5207,7 +5207,7 @@ export class Atmosphere {
     this.backdrop.syncLights(this.rig);
     this.backdrop.syncFlames(this.rig);
     const eye = this.ctx.stage.camera;
-    this.backdrop.syncCamera(eye.position, eye.quaternion, eye);
+    this.backdrop.syncCamera(eye.position, eye.quaternion, eye, this.ctx.stage._camBase);
     this.particles.syncLights(this.rig);
 
     this._cssT += dt;
