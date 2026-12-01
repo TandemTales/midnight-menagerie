@@ -30296,7 +30296,9 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      flat forms". The marble is MODELLED, not lit flat: the half turned from
      the key goes down into its own shadow and the lit half keeps its
      light, so the figure has a turn on it as a carved round thing does) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
   col *= mix(1.0, mix(0.40, 1.06, smoothstep(-0.22, 0.22, kq*q.x)), uStatueMod);
+#endif
   gStCol = col; gStInk = ink; gStMoon = clamp(moon, 0.0, 1.0);
   /* (graft: painted through the round-29 statue's own channel) */
   gWfCol = col; gWfInk = ink; gWfMoon = gStMoon; gWfEmit = vec3(0.0); gWfGloss = 0.32;
@@ -30319,7 +30321,15 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
+#if MM_SH30
+  /* (round 61 repair 141, the link budget: past the line above this hash
+     is at least 0.5, so every figure drawn here bears the urn -- as a
+     constant the veiled mourner's branches, which no pixel here reaches,
+     are not compiled into the maze's program) */
+  const float urn = 1.0;
+#else
   float urn = step(0.5, mmHash11(seed*1.93 + 0.41));
+#endif
   /* the pedestal: a plinth, the die with its sunk panel, the cap, and the
      rough rock the figure stands on */
   float base = mmBox(q - vec2(0.0, 0.055), vec2(0.40, 0.055), 0.008);
@@ -30439,7 +30449,9 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   }
   wfLay(col, ink, extra, xC, qpx, 0.95);
   /* (round 37: modelled, as the mourner above -- the turn from the key) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
   col *= mix(1.0, mix(0.40, 1.06, smoothstep(-0.24, 0.24, kq*q.x)), uStatueMod);
+#endif
   /* the silhouette is one hard pen line */
   ink = max(ink, mmInkP(d, qpx, 1.4)*0.95);
   gWfGloss = 0.32;
@@ -46184,7 +46196,9 @@ void main(){
        forms" -- so its modelling reads and it is not the brightest thing in
        the hall) */
 #if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
+#if MM_SH30 == 0   /* (round 61 repair 141, the link budget: the maze's palette has no statueModel, so uStatueMod is 0 in every frame its program draws and this is 1) */
     if (vShape > 30.5 && vShape < 31.5) Ew *= mix(1.0, 0.72, uStatueMod);
+#endif
 #endif
 #if MM_SH82
     /* (round 45 graft, LARIMAR's: the kitchen's floor things at the prop's
