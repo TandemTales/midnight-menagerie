@@ -3200,9 +3200,16 @@ export class Backdrop {
          banked against their feet; FLOOR_FRAG, MM_R25W 4) */
       const gy = (pal.regionKey === 'graveyard' && this.placed)
         ? this.placed.filter((p) => p.shape === 69 || p.shape === 70 || p.shape === 73).sort((a, b) => b.z - a.z) : [];
+      /* (round 61 repair 148 B: the maze's six nearest urns, statues and
+         topiary boxes standing on its lawn -- for the leaves banked against
+         their feet; FLOOR_FRAG, MM_PAT 13: world x, z, the foot's half-width) */
+      const hm = (pal.regionKey === 'hedge' && this.placed)
+        ? this.placed.filter((p) => (p.shape === 81 || p.shape === 31 || p.shape === 30) && !p.hang && p.y < 0.2).sort((a, b) => b.z - a.z) : [];
       for (let i = 0; i < kf.length; i++) {
         const g = gy[i];
         if (g) { kf[i].set(g.x, g.z, g.w * (g.shape === 70 ? 0.46 : 0.36), 1); continue; }
+        const m = hm[i];
+        if (m) { kf[i].set(m.x, m.z, m.w * 0.30, 1); continue; }
         const p = dh[i];
         if (!p) { kf[i].set(0, 0, 0, 0); continue; }
         kf[i].set(p.x, -(p.z - this._floorCz), p.w * 0.33, 1);

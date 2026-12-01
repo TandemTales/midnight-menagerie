@@ -16677,7 +16677,7 @@ uniform float uNearClean;
    long bones and fallen rubble. Zero in every other room. */
 uniform vec4  uLitter;
 uniform float uLitterK;
-#if MM_RUGK == 6 || MM_R25W == 4
+#if MM_RUGK == 6 || MM_R25W == 4 || MM_PAT == 13   /* (repair 148 B: the maze's nearest plinths too -- it reads the first four) */
 uniform vec4  uKnFoot[6];      // (round 41 graft: the doghouses' feet -- floor-local x, y, half-width, on; repair 122: the churchyard's six nearest stones -- world x, z, the plinth's half-length, on)
 #endif
 #if MM_R25W == 4
@@ -18063,6 +18063,7 @@ void main(){
   float r47FootI = 0.0;   // (round 47 graft: the inked line where the hedge meets the lawn)
   float r107Tip = 0.0, r107Wd = 0.0, r107Ms = 0.0, r107Lz = 0.0, r107Res = 0.0;
   float r110Bl = 0.0;   // (round 61 repair 110: the grass blades standing over this pixel, for the leaves lying among them)
+  float r148V = 0.36;   // (round 61 repair 148 A: the turf's own drawn value here -- the sward's dark between the tufts up to a lit tip -- for the floor's lift, below)
   float r114Val = 0.0, r114Hue = 0.0, r114Rim = 0.0, r114Moss = 0.0, r114Weed = 0.0, r114Tip = 0.0, r114Lic = 0.0;   // (round 61 repair 114: each flag sandstone or slate, the moon on its arris, the moss, weeds and lichen)
   float r114LfP = 0.0, r114Kb = 0.0, r114Dr = 0.0;   // (round 61 repair 114 B: the leaves' own drawing, laid again over the flags; the kerb's light and shade on the lit colour)
   float r107LfH = 0.5, r107LfU = 0.0;   // (round 61 repair 107 B: each fallen leaf's colour, and a curled one's underside)   // (round 61 repair 107: the tufts' lit tips, the withered and the mossy patches, the long grass)
@@ -18470,7 +18471,20 @@ void main(){
                0.24, so the drifts against the hedge foot, the kerb and in
                the clumps stand out of it -- both 107 judges: "an even
                scatter; nothing drifts") */
-            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
+            /* ROUND 61 REPAIR 148 B: AND DRIFTED AGAINST THE PLINTHS' FEET (survey
+               42: "drift against the plinth feet") -- the four nearest urns,
+               statues and topiary boxes standing on the lawn (uKnFoot, world
+               x, z, the foot's half-width), banked round each foot, deepest
+               along its front and ragged at its own reach */
+            float dP148 = 0.0;
+            for (int i = 0; i < 4; i++) {
+              vec4 K = uKnFoot[i];
+              vec2 q = vWorld.xz - K.xy;
+              float eP = length(max(abs(q) - vec2(K.z), 0.0));
+              float reach = (0.40 + 0.07*sin(q.x*7.0 + K.x*3.1)*sin(q.y*6.0 + K.y*2.0))*(0.70 + 0.30*step(0.0, q.y));
+              dP148 = max(dP148, (1.0 - smoothstep(0.30*reach, reach, eP))*K.w);
+            }
+            float dens = clamp(max(max(dr*0.85, dP148*0.90), max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
             /* (round 61 repair 114 B: and on the walk -- a few scattered over
                its middle, thicker toward each kerb, where they drift) */
             dens += (0.05 + 0.80*smoothstep(uRunner - 0.40, uRunner - 0.02, pxdL))*step(pxdL, uRunner);
@@ -18603,6 +18617,16 @@ void main(){
               float gnd = 0.10 + 0.16*r107Ms + 0.05*r107Wd + 0.22*r110Op - 0.07*r110Br;      // between the tufts: the sward's own dark (an open patch's short sward lighter, bare earth dark)
               float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.30*r107Wd)*(1.0 - 0.12*r110Cl), tf.x);
               pat += (tv - 0.31)*1.60*tRes*turf;
+              /* ROUND 61 REPAIR 148 B: MOWN IN STRIPES OF NAP. The lanes round
+                 22 laid (st, 1.4 m, running away to the hedge) as the mower
+                 left them: the grass of one lane laid away from the eye, its
+                 blades showing their lit backs, the next laid toward it, its
+                 blades and the sward between them a step darker -- the turf's
+                 own drawn value, so a tuft keeps its root-to-tip; stronger
+                 with distance, where a mown lawn's stripes read most, and so
+                 the lawn recedes */
+              float nap148 = (st - 0.5)*2.0*mix(0.10, 0.24, smoothstep(2.0, 12.0, length(pq - uCamera.xz)))*(1.0 - r107Wd)*(1.0 - r107Ms);
+              r148V = mix(0.36, tv - (0.18*r110Op + 0.12*r107Ms)*(1.0 - tf.x), tRes)*(1.0 + nap148);   // (an open patch's short sward and a moss cushion only a little over the sward, never a pale felt)
               r107Res = tRes*turf;
               r110Bl = tf.x*tRes*turf*step(uRunner + 0.12, pxdL);   // (on the lawn only, not the walk the tufts were also run under)
               /* the bare earth is earth where no tuft stands over it */
@@ -18645,7 +18669,7 @@ void main(){
                wind's clumps on the open turf, so they lie two deep there) */
             float dH110 = (1.0 - smoothstep(0.05, 0.75, footD))*step(uRunner + 0.12, pxdL)
                         * (0.62 + 0.34*sin((w.x + w.y)*1.7 + 0.9*sin(w.y*0.6 - w.x*0.5)));
-            float dens1 = max(max(dK110, dH110), dr*0.70*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf)
+            float dens1 = max(max(dK110, dH110), max(dr*0.70, dP148)*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf; repair 148 B: and against the plinths)
             float lCov = 0.0, lPt = 0.0;
             for (int L = 0; L < 3; L++) {
               float fL = float(L);
@@ -18669,7 +18693,7 @@ void main(){
               float ca = cos(la), sa = sin(la);
               vec2 lr = vec2(ca*lp.x + sa*lp.y, -sa*lp.x + ca*lp.y);
               float xn = clamp(lr.x/Ls, -1.0, 1.0);
-              float curlK = step(0.75, fract(lh.y*29.0));             // one in four curled over
+              float curlK = step(0.62, fract(lh.y*29.0));             // one in four curled over (repair 148 B: nearer two in five)
               float Wd = Ls*mix(0.48, 0.26, curlK)*(0.80 + 0.40*fract(lh2.x*17.0))*(1.0 + 0.20*step(0.5, fL));   // (repair 114 B: the drift's leaves a little broader, lime and yew mixed)
               float yc = lr.y - (fract(lh.x*51.3) - 0.5)*1.1*Wd*(1.0 - xn*xn);   // across, from its bent midrib
               float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn);
@@ -18693,7 +18717,7 @@ void main(){
               float fold = clamp(1.0 - abs(yc)/max(mpN*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
               float rim = clamp(1.0 + dE/(mpN*1.8), 0.0, 1.0)*step(0.25, face);
               float lPat = 0.26 + 0.20*fract(lh.y*7.3) + 0.52*litH - 0.30*fold + 0.42*rim
-                         + curlK*(0.16*litH - 0.10*(1.0 - litH));
+                         + curlK*(0.22*litH - 0.24*(1.0 - litH));   // (repair 148 B: a curled leaf's lit edge over its darker underside, 0.16/0.10 -> 0.22/0.24)
               /* (round 61 repair 110 B: a near leaf's side veins, running out
                  from the midrib toward its tip -- judge 2: "no leaf has a
                  curl, vein"; and a curled leaf's edge rolled up, a lit lip
@@ -18706,7 +18730,7 @@ void main(){
                 float lipD = (hw - abs(yc))/max(mpL*1.4, Wd*0.26);
                 float lip = clamp(1.0 - lipD, 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK*step(0.0, -dE);
                 float hol = clamp(1.0 - abs(lipD - 1.6), 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK;
-                lPat += vRes*(-0.12*vein + 0.26*lip - 0.16*hol);
+                lPat += vRes*(-0.12*vein + 0.36*lip - 0.26*hol);   // (repair 148 B: the lip 0.26 -> 0.36, its hollow 0.16 -> 0.26)
               }
               float sel = L == 0 ? 1.0 : step(0.5, leaf);
               float cN = lCov + leaf*(1.0 - lCov);
@@ -19343,6 +19367,7 @@ void main(){
              The lawn's shade behind it is the one it had, its width kept,
              begun where the top ends on the screen. */
           float edge, kTopW = 0.0, kOn = 1.0, kvv = 0.5;
+          float fr148 = 0.0, fV148 = 0.5;   // (round 61 repair 148 B: the grass over the kerb, its cover and value)
           {
             const float KH = 0.06, KW = 0.13;
             vec2 camW = w + vec2(uCamera.x - vWorld.x, vWorld.z - uCamera.z);
@@ -19376,11 +19401,42 @@ void main(){
             pat = mix(pat, kPat, edge);
             r114Kb = edge*mix(-0.70, mix(-0.42 + 0.14*hS - 0.20*crease, 0.06 + 0.30*aIn - 0.22*aOut + 0.12*(kvv - 0.5), kTopW), kOn);
             r114Rim = max(r114Rim*(1.0 - edge), aIn*kTop*kOn);
+            /* ROUND 61 REPAIR 148 B: THE TURF OVER THE KERB. Survey 42: "where
+               the lawn meets the path it fades in a soft gradient, with no
+               crisp turf edge over the kerb". The verge's grass grows over
+               the back of the kerb in CLUMPS, one in about every other
+               22 cm stride, each its own length along the stone and its own
+               reach over the top (three to eight centimetres, longest at
+               its middle); in a clump the blades two centimetres apart, each
+               its own reach and lean, pointed toward the walk, dark at the
+               back arris and lit to the tip, crisp against the stone */
+            {
+              float dB = uRunner + KW - qd;
+              float cq = ky/0.22 + kS*0.37;
+              float ch = mmHash11(floor(cq)*5.71 + kS*2.9);
+              float cu = (fract(cq) - 0.5 - 0.30*(fract(ch*7.3) - 0.5))/(0.18 + 0.22*fract(ch*3.7));
+              float cR = (0.040 + 0.055*fract(ch*13.1))*max(1.0 - cu*cu, 0.0)*step(0.45, ch);
+              float lean = (fract(ch*17.9) - 0.5)*1.2;
+              float fq = (ky - lean*dB)/0.019 + kS*0.41;
+              float fh = mmHash11(floor(fq)*7.13 + kS*3.3);
+              float fu = abs(fract(fq) - 0.5)*2.0/(0.60 + 0.35*fract(fh*11.3));
+              float fR = cR*(0.45 + 0.55*fract(fh*5.7));
+              float fT = clamp(dB/max(fR, 1e-3), 0.0, 1.0);
+              fr148 = clamp((fR*(1.0 - fu) - dB)/mpp.x + 0.5, 0.0, 1.0)*step(fu, 1.0)*kTop*kOn*smoothstep(0.016, 0.006, mpp.x);
+              fV148 = 0.18 + 0.58*fT*sqrt(fT);
+              pat = mix(pat, fV148, fr148);
+              r114Kb *= 1.0 - fr148;
+              r114Rim *= 1.0 - fr148;
+            }
           }
           turf *= 1.0 - edge;
           earth *= 1.0 - edge;
           cellv = mix(cellv, 0.42 + 0.30*kvv, edge);
           r25Walk = max(r25Walk, edge);
+          turf = max(turf, fr148);                                   // (repair 148 B: the blades over the kerb are turf)
+          r25Walk *= 1.0 - fr148;
+          r148V = mix(r148V, fV148, fr148);
+          r107Tip = max(r107Tip, fr148*smoothstep(0.55, 0.95, fV148 - 0.30)*0.8);
           r29Edge = edge*kOn;
 #else
           float ed = abs(pxd - uRunner - 0.06);
@@ -22148,7 +22204,7 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room, MM_PAT 13) */
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
      no room of that wing sets uStraw; repair 134: nor in the Kitchens';
      repair 127b part 0b: nor in the Bathhouse's two; repair 137: nor in the
@@ -22435,7 +22491,33 @@ void main(){
   /* (round 35: the Crypt's rib vault (17) is its STONE, ribs over webs --
      the region's flat lift laid on it was a milky grey plane, and its ribs
      drowned in it; elsewhere this is the lift it always was) */
+#if MM_PAT == 13
+  /* ROUND 61 REPAIR 148 A: THE LAWN'S DARK A NIGHT GREEN. Survey 42's
+     weakest-judge put the maze last of seventeen: "a grey-olive felt",
+     "the least saturated region in the house", "the darks lifted ... a
+     pale, milky dark". Probed: it is THIS line. The floor's flat albedo
+     lift, 0.010 of grey on every floor pixel, is three times the turf's
+     own albedo (the maze's floorMid is near-black) -- taken off the turf
+     the near lawn fell from 54 to 14 and went pure green. So the lift was
+     a grey sheet laid over the drawn tufts: the sward between them and
+     the lit blades raised by the same grey, their ratio squeezed toward
+     one and their green toward grey; the amber lamps did the rest (olive).
+     On the turf the lift is now laid IN the drawing: the light it stood
+     for given to each blade by its own drawn value, in grass green, and
+     the sward between the tufts and the blades' roots keeping a fraction
+     of it, in a deep viridian -- the same mean, the tufts' own range. The
+     walk, the kerb and the leaves keep the lift they had. */
+  {
+    float sw148 = 1.0 - smoothstep(0.10, 0.42, r148V);
+    vec3 hT148 = mix(vec3(0.66, 1.12, 0.58), vec3(0.50, 1.05, 1.00), sw148);
+    hT148 = mix(hT148, vec3(1.22, 1.06, 0.62), r107Wd*0.80);   // (a withered patch's in its straw)
+    hT148 = mix(hT148, vec3(0.82, 1.04, 0.98), clamp(r107Tip*2.6, 0.0, 1.0)*0.85*turf);   // (repair 148 B: a tip catching the moon, cool)
+    float g148 = clamp((turf - 0.10)/0.90, 0.0, 1.0);          // (a leaf lying on the turf keeps the lift it had)
+    alb += uAlbLift*((1.0 - g148) + g148*hT148*max(0.26 + 4.70*r148V, 0.0));
+  }
+#else
   alb += uAlbLift*(1.0 - 0.90*step(16.5, uPattern)*step(uPattern, 17.5)*uIsCeiling);
+#endif
   if (uPattern > 16.5 && uPattern < 17.5)
     alb = vec3(mmLum(mix(uDeep, uMid, 0.55)))*vec3(1.10, 1.00, 0.86)
         *(0.10 + 1.70*max(pat, 0.0))*(0.86 + 0.28*cellv);
@@ -24702,7 +24784,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -24765,7 +24847,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds') */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -24779,6 +24861,11 @@ void main(){
      nearly the whole floor -- and where two pools overlap nobody can tell
      whose break-up is whose. It is the wet smear's field, already taken
      above, and the pool's own index turns it over.) */
+  /* (round 61 repair 148, the link: no maze room lays a shaft or a candle's
+     pool -- the wing's shafts are count 0, no kind rakes one in, and none
+     sets candlePools -- so its four slots are all w 0 and this loop never
+     added a photon to the maze's floor program, MM_PAT 13) */
+#if MM_PAT != 13
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -24870,6 +24957,7 @@ void main(){
          * (0.16 + 0.84*mmLum(alb)*3.4) * 0.50 * gate * (1.0 - water*0.90)
          * (1.0 - degen*0.90) * r44K;
   }
+#endif
 
   /* ---- A CEILING IS LIT BY WHAT HANGS FROM IT -----------------------------
      The main light loop above reaches the ceiling through mmAtten, which is a
@@ -26018,6 +26106,14 @@ void main(){
       col = mix(col, wat, r121Pd);
     }
   }
+#endif
+#if MM_PAT == 13
+  /* (round 61 repair 148 B: the tufts' tips catch the MOON, a cold grey-green
+     over whatever lamp lights the blade below them -- in the lanterns' warm
+     pool a tip was a hot sap green. Here, after the near pools and the lamp
+     behind the eye are laid on, so it is the tip's whole light; r107Tip is
+     a blade's top quarter at its pixel cover, and a tip is narrow) */
+  col = mix(col, vec3(mmLum(col))*vec3(0.74, 1.06, 0.94)*1.05, clamp(r107Tip*2.6, 0.0, 1.0)*0.70*turf);   // (on the turf: the tufts are also run under the walk)
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
 #if MM_FLAGK == 4
