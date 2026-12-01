@@ -1962,8 +1962,8 @@ export const REGIONS = {
                   from, two stacked and bound, the fork stuck in the top one
                   (wgYardPaint, seed 60-80) -- in the band the hand covers in
                   a fight (`hand`), so the fight's frame pays nothing */
-               { shape: 40, ahead: 2.75, across: -0.6, tone: 0.97, keep: true, still: true, hand: true, seed: 63.0, hM: 0.72, wM: 2.45 },
-               { shape: 40, ahead: 2.5, across: 0.75, tone: 0.97, keep: true, still: true, hand: true, seed: 77.0, hM: 1.70, wM: 1.90 },
+               { shape: 40, ahead: 2.75, across: -0.6, tone: 0.97, keep: true, still: true, hand: true, seed: 63.0, hM: 0.72, wM: 2.45, shdCap: 0.62 },
+               { shape: 40, ahead: 2.5, across: 0.75, tone: 0.97, keep: true, still: true, hand: true, seed: 77.0, hM: 1.70, wM: 1.90, shdCap: 0.66 },
                /* (round 61 repair 126e -- both of 126d's judges: the spill
                   "still almost all in the near-black shadow under the
                   trough ... Some of it should go out onto the lit floor in

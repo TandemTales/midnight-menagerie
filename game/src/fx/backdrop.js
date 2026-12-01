@@ -2625,6 +2625,11 @@ export class Backdrop {
          round another -- the kennels trough's spill out in front of it --
          casts no contact shadow of its own: `noShd`. Read only where written) */
       if (it.noShd && out.length > n0) out[out.length - 1].noShd = 1;
+      /* (round 61 repair 147 B: a piece whose contact pool and throw keep
+         their outline and reach but never take the floor under it past
+         `shdCap` -- the kennels trough's and its bales': SHADOW_FRAG. Read
+         only where written) */
+      if (it.shdCap && out.length > n0) out[out.length - 1].shdCap = it.shdCap;
       /* (round 43: a piece that stands at the head of an open grave -- `grave`,
          [half-length across, half-width along, ...] in metres -- names the
          cist FLOOR_FRAG cuts in the flags in front of it: MM_FLAGK 2) */
@@ -2964,6 +2969,11 @@ export class Backdrop {
             else (extraAside || (extraAside = [])).push({ p, j });
           }
         }
+        /* (round 61 repair 147 B: a capped pool -- shdCap, above -- carries
+           its cap in its strength: 20 + the cap in hundredths + a tenth of
+           the strength, which is always under 10 here; SHADOW_FRAG unpacks
+           it) */
+        if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
