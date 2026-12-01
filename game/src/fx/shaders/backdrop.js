@@ -31443,7 +31443,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
            glaze ran, running further below the strokes than above. Its
            noise is that arithmetic now: one noise fewer.) */
         float awC = max(aw, 0.05);
-        float c3 = -0.072*kq;
+        float c3 = -0.046*kq;
         vec2 n3 = vec2((asin(clamp(a.x/awC, -0.97, 0.97)) - asin(c3/awC))*awC*mir,
                        a.y - 0.175 + 0.016*(wfRound(ua) - wfRound(c3/0.19)));
         float three = min(abs(length((n3 - vec2(0.0, 0.026))*vec2(1.0, 1.15)) - 0.026) - 0.0060,
