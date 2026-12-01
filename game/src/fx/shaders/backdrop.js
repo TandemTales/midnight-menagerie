@@ -14959,7 +14959,11 @@ void main(){
      program 8 is the maze's alone and always arch 3 -- so uDamask is 0
      whenever it draws and this block never ran there; it is compiled out of
      it, pixel for pixel the same, a tenth of its link) */
-#if MM_ROOMS != 8
+  /* (round 61 repair 144, the link budget: and out of the kitchens' --
+     program 9 is theirs alone, built with MM_ARCH 4, industrial, whose paper
+     damaskFor sets to 0 in the same applyPalette that picks the program: a
+     seventh of its link, paid toward the range's iron) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4)
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
