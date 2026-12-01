@@ -19092,7 +19092,7 @@ void main(){
     }
   } else
 #endif
-#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+#if MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)   /* (repair 120 part 0, the link: and the Ballroom checker program's -- its uPattern is 1 too) */
   /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 -- MM_PAT is compiled from it -- so of the pattern chain it runs the checker's branch alone) */
   {
 #else
@@ -19253,7 +19253,7 @@ void main(){
       pat = r25Chk*0.62 - (1.0 - smoothstep(0.008, max(0.026, jw), min(gx, gy)))*0.30;
     }
 #endif
-#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+#if MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)
   }
 #else
   } else if (uPattern < 2.5) {               // 2 irregular flagstone
@@ -20463,7 +20463,7 @@ void main(){
      _vary(), for nothing but the arithmetic. No atan: a run of acanthus rays
      costs five inverse tangents a pixel and reads as nothing at the 30 px a
      rose occupies, where the concentric mouldings read as all of it. */
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127b part 0, the link: a bath program's uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2))   /* (round 61 repair 127b part 0, the link: a bath program's (and repair 120: the Ballroom checker's) uPattern is 1 and its uIsCeiling 0 -- MM_PAT and MM_CEIL are compiled from them -- so it never runs this block) */
   if (uIsCeiling > 0.5 && uPattern > 2.5 && uPattern < 8.5) {
     float rose = 0.0;
     float aaR = max(max(mpp.x, mpp.y)*1.2, 0.020);
@@ -20509,7 +20509,12 @@ void main(){
      Pumpkin Grounds', MM_FLAGK 4 -- the patch's runner is 0 and its walk is
      the turf's own, drawn in its branch; repair 134: nor the Kitchens',
      MM_FLAGK 1 -- neither the wing nor either of its kinds sets a runner) */
-#if !(MM_PAT == 1 && MM_R25W == 0) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
+  /* (round 61 repair 120 part 0, the link: nor the Ballroom checker's,
+     MM_PAT 1 with MM_R25W 2 -- no ballroom room lays a runner, strews straw,
+     stands a door ajar, hangs a sconce run, has a moonlit court or a crisp
+     floor, and nothing sets uLitter: here and in the five guards below, as
+     the bath programs already are) */
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -21442,7 +21447,7 @@ void main(){
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
     }
   }
-#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0
+#elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0
   /* (repair 132, the link budget: not in the Pumpkin Grounds' programs --
      no room of that wing sets uStraw; repair 134: nor in the Kitchens';
      repair 127b part 0b: nor in the Bathhouse's two; repair 137: nor in the
@@ -21632,7 +21637,7 @@ void main(){
      134: nor into the Kitchens', MM_FLAGK 1, for its flags and its rug;
      repair 137: nor into the three programs that lay a runner of their own,
      MM_RUND, for the time their runners cost) */
-#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
+#if MM_PAT != 13 && MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0   /* (repair 127b part 0b: and not the Bathhouse's two -- nothing in the game sets uLitter) */
   /* ---- ROUND 35: WHAT LIES ON THE NEAR FLOOR (uLitter; the Crypt) --------
      Survey-5 judge 2 on the Crypt: "the centre of the floor [is] black void
      and the floor flags are soft"; the brief: "bones or rubble on the
@@ -23282,7 +23287,7 @@ void main(){
        amber floor pools are soft smears, sharpen them" -- a pool of lamp
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
        other room) */
-#if MM_RUGK != 6 && !(MM_PAT == 1 && MM_R25W == 0)
+#if MM_RUGK != 6 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2))
     att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program; repair 127b part 0b: nor the Bathhouse's, uCrisp 0 there)
 #endif
     col += alb * uLightCol[i] * att * 1.05;
@@ -23354,7 +23359,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -23417,7 +23422,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -23538,7 +23543,7 @@ void main(){
      bright patch lands round each pendant and the bays between them go dark.
      That is what gives the plaster its roses, its ribs and its coffers
      something to be seen by, and it is the room's own lamps doing it. */
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2))   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's) */
   if (uIsCeiling > 0.5) {
     float plasterC = step(2.5, uPattern)*step(uPattern, 4.5)
                    + step(6.5, uPattern)*step(uPattern, 7.5)
