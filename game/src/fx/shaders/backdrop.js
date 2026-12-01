@@ -22670,6 +22670,7 @@ void main(){
     }
 #endif
 #if MM_FLAGK == 1
+    float lip134 = 0.0;   // (repair 134b B: how far the near side stands out over the flags)
     {
       /* ROUND 61 REPAIR 134b A: KNOTTED, AND WORN WHERE THE FEET GO. Toward
          the range's fire, behind its far side and on the room's middle line
@@ -22689,6 +22690,59 @@ void main(){
       float h = c.x*c.y;
       rugCol *= 1.0 + (0.46 - 0.22*tr)*smoothstep(1.8, 3.5, R134/pY134)*smoothstep(1.8, 3.5, K134/pX134)
                      *(4.5*h*(f.x*c.y*kd.y + f.y*c.x*kd.x) + 0.6*(h*h - 0.2844));
+      /* ROUND 61 REPAIR 134b B: A FRINGE, A SELVAGE AND A THICKNESS (both
+         of repair 134's judges: "no pile, fringe or wear"; "give the kilim
+         a fringe at the short ends and some edge lift").
+         THE FRINGE at each short end, where the warp runs out: bundles of
+         the cream warp knotted off, each its own length and its own lie, one
+         in five flopped over onto the flags and bent; each round and lit on
+         its side toward the fire, its tip catching the light. Each bundle
+         looks at its neighbours, so a slanted one is not cut at its cell;
+         where a bundle is under a few pixels it is its own mean. (Not along
+         the long sides, where it was: those are bound.) */
+      const float PB = 0.055;
+      float dx = -ed.x;                       // metres past the end
+      float bi0 = floor(rp.y*(1.0/PB));
+      float fC = 0.0, fN = 0.0, fT = 0.0;
+      float lodB = smoothstep(1.6, 3.0, PB/pY134);
+      for (int k = -1; k <= 1; k++) {
+        float bi = bi0 + float(k);
+        float hb = mmHash11(bi*7.31 + sign(rp.x)*3.7 + 11.0);
+        float hb2 = fract(hb*13.7), hb3 = fract(hb*91.3);
+        float flop = step(0.80, hb3);
+        float L = (0.085 + 0.065*hb)*(1.0 - 0.25*flop);
+        float sl = (hb2 - 0.5)*0.50 + flop*sign(hb2 - 0.5)*0.85;
+        float dc = max(dx, 0.0);
+        float fu = rp.y - (bi + 0.5)*PB - dc*sl*(1.0 + flop*dc/L);
+        float t = clamp(dc/L, 0.0, 1.0);
+        float bw = PB*(0.22 + 0.10*t);
+        float pF = pY134 + abs(sl)*pX134;
+        float cv = mix(k == 0 ? 2.0*bw/PB : 0.0, r134Band(fu, bw, pF), lodB)
+                 * r134In(dx - L, pX134)
+                 * step(abs((bi + 0.5)*PB), uRug.w - 0.035);
+        if (cv > fC) { fC = cv; fN = clamp(fu/bw, -1.0, 1.0); fT = t; }
+      }
+      frg = fC;
+      fSh143 = mix(1.0, 0.74 + 0.30*(1.0 - fN*fN) + 0.22*fN*kd.y, lodB) + 0.34*smoothstep(0.62, 1.0, fT);
+      /* THE SELVAGE along its two long sides: a binding of madder wool, a
+         step darker than the strip it wraps */
+      const vec3 BIND = vec3(0.42, 0.07, 0.055)*0.70;
+      rugCol = mix(rugCol, BIND, r134In(ed.y - max(0.022, 1.2*pY134), pY134)*r134In(-ed.x, pX134));
+      /* ITS THICKNESS: a centimetre of wool. Along the near side, as the eye
+         sees it, a lit lip along the top of the binding and under it the
+         side, facing you and away from the fire, in shade -- thrown out over
+         the flags as far as a centimetre stands up at this distance. Never a
+         cast pool: the hairline at its foot as it was, moved to the side's
+         foot. */
+      float lipD = 0.010*length(vWorld.xz - uCamera.xz)/max(uCamera.y, 0.5);
+      float nr = step(0.0, rp.y)*r134In(-ed.x, pX134);
+      float inY = clamp(ed.y/pY134 + 0.5, 0.0, 1.0);
+      float lit = nr*inY*r134In(ed.y - max(0.008, 1.5*pY134), pY134);
+      float sid = nr*(1.0 - inY)*clamp((ed.y + lipD)/pY134 + 0.5, 0.0, 1.0);
+      rugCol = mix(rugCol, mix(BIND, vec3(mmLum(BIND)), 0.45)*2.20, lit);
+      rugCol = mix(rugCol, BIND*0.55, sid);
+      rugCov = max(rugCov, sid);
+      lip134 = lipD*step(0.0, rp.y)*step(ed.y, ed.x);
     }
 #endif
 #ifdef MM_RUGO
@@ -23008,6 +23062,9 @@ void main(){
 #endif
     alb = mix(alb, rugCol*LfR*5.2*uRugGain*(0.86 + 0.20*mmNoise(rp*0.9 + 7.0)), rugCov*0.95);
     /* its edge stands a centimetre proud: a hairline of shadow round it */
+#if MM_FLAGK == 1
+    eIn += lip134;   // (repair 134b B: along the near side, at the side's foot)
+#endif
 #if MM_RUND == 2
     eIn += lip143;   // (repair 143: along the near side, at the lip's foot)
     frg = max(frg, frg143);
