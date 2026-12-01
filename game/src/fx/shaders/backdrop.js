@@ -17562,21 +17562,14 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     /* (repair 137b A: and where the heart and the leaf are a few pixels,
        each a block of its own dye either side of the vine in turn, crimson
        and gold, the gaps closing as they shrink) */
-    /* (repair 137c B: NO SEAM. The blocks had crossfaded with the figures
-       over four pixels while each block was twice a heart's length, so a
-       band of ghosts -- a faint long block with a heart in it -- marked where
-       the drawing changed. Now the change is two pixels wide, each block at
-       that point the size of its own figure and sitting where it sits, and
-       a block grows to its far length only once its figure is gone) */
-    float dM = smoothstep(5.5, 7.5, 0.10/pY), gM = 1.0 - smoothstep(3.0, 5.5, 0.10/pY);
+    float dM = smoothstep(5.0, 9.0, 0.10/pY);
     float hb = 0.25*PV - 0.05*smoothstep(1.5, 3.0, 0.05/pY);
     if (yv < 0.5*PV) {
       vec2 e2 = rnHeart(vec2(iq - 0.150, yv - 0.25*PV), 0.050, 1.3);
       mc = mix(mc, INK, rnCov(e2, 0.0)*dM);
-      mc = mix(mc, CRM, mix(rnBand(yv - 0.25*PV + 0.0225*(1.0 - gM), mix(0.055, hb, gM), fY)*rnBand(iq - 0.150, mix(0.040, 0.042, gM), fX),
-                            rnCov(e2, 0.008), dM));
+      mc = mix(mc, CRM, mix(rnBand(yv - 0.25*PV, hb, fY)*rnBand(iq - 0.150, 0.042, fX), rnCov(e2, 0.008), dM));
     } else {
-      mc = mix(mc, GLD, mix(rnBand(yv - 0.75*PV, mix(0.040, hb, gM), fY)*rnBand(iq - 0.262, mix(0.020, 0.026, gM), fX),
+      mc = mix(mc, GLD, mix(rnBand(yv - 0.75*PV, hb, fY)*rnBand(iq - 0.262, 0.026, fX),
                             rnCov(rnOct(vec2(iq - 0.262, yv - 0.75*PV), 0.024, 0.058, 1.0), 0.0), dM));
     }
     /* under four pixels a loop: their mean, the gold carrying the green */
