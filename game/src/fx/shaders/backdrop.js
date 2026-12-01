@@ -23001,6 +23001,7 @@ void main(){
     float kq7 = 0.0, km7 = 0.0;  // the key's step here, counted from its run's middle; the step beside the corner's square
     vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
     float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
+    vec2 hpx7 = 0.5*S7/mq7;      // (127d A: pixels to a half-tile, across the room and along it)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
@@ -23048,10 +23049,25 @@ void main(){
       }
       cob7 = 1.0 - crm7;
     }
+    /* ROUND 61 REPAIR 127d A: THE KEY ONE LINE FAR OFF (127c's two judges,
+       both: the key's far and shadowed arms "break into loose squares",
+       "its hooks do not join into one running pattern, so they read as
+       separate pixel glyphs"). Where a half-tile packs under five or six
+       pixels, the key's cream half-tiles stop being drawn as tiles: every
+       one of them its own value, its own fine joint all round, the tile's
+       joints, bevels, chips and crazing across it -- at that size each of
+       those is a pixel of dark or light that cuts the stroke into squares.
+       There the cream is laid as one running line: its risers and treads one
+       even cream, run on over every joint it crosses into the next half-tile
+       and into the corner's square, the half-tiles' own joints dropped from
+       the band (the cobalt between keeps its tiles), and drawn whole to the
+       far side of the mat, where 127c's band had already gone to its mean.
+       The near band, its tiles at full size, is 127c's to the pixel. */
+    float lm7 = inB7*(1.0 - smoothstep(4.5, 6.0, min(hpx7.x, hpx7.y)));
     /* ...the half-tiles' own joints, finer than the tiles', and each its own glaze */
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7);
     float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.x),
-                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.y))*inB7;
+                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.y))*inB7*(1.0 - lm7);   // (127d A: not where the key is a line)
     float md7 = 0.0;
     float dd7 = length(vec2(tc7.x, czF - tc7.y) - (uRug.xy + vec2(-uRug.z - 1.05, -0.35)));
     if (uRug.z > 0.01 && dd7 < 0.66) {
@@ -23080,11 +23096,13 @@ void main(){
       dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
     }
     gro = max(gro, jh7);
+    float lnK7 = lm7*crm7*inB7;   // (127d A: on the key's line)
     float lodP = lodY*lodX;
+    float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
-    vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodP)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
+    vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodB7)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
               + (mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1) - 0.5)*0.24*inB7*lodP;   // (127b C: each half-tile of the border its own)
     /* ROUND 61 REPAIR 127b B: GLAZE AND WEAR, EACH TILE ITS OWN (repair
@@ -23115,7 +23133,8 @@ void main(){
        distance, its tiles lighter where its lines are darker) */
     vec2 cv7j = min(2.0*hd7.xz/S7*exp2(-lv7), vec2(1.0))*0.85;
     vec2 cv7p = 2.0*hj7.xz/S7*0.85;
-    tile *= (1.0 - 0.95*(1.0 - (1.0 - cv7p.x)*(1.0 - cv7p.y)))/max(1.0 - 0.95*(1.0 - (1.0 - cv7j.x)*(1.0 - cv7j.y)), 0.30);
+    float cj7 = (1.0 - 0.95*(1.0 - (1.0 - cv7p.x)*(1.0 - cv7p.y)))/max(1.0 - 0.95*(1.0 - (1.0 - cv7j.x)*(1.0 - cv7j.y)), 0.30);
+    tile *= cj7;
     /* the bevels: the far one lit, the near one in shade, the side toward the key lit a little */
     float bw7 = 0.012;
     vec4 bv7 = clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0)*clamp((max(vec4(bw7), 1.5*mq7.xxyy) - e7)/mq7.xxyy + 0.5, 0.0, 1.0);
@@ -23167,7 +23186,8 @@ void main(){
     tile *= 1.0 - 0.70*ck7*clamp(0.5 + (hw7 - abs(cd7))/cx7, 0.0, 1.0)
           + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
     tile = mix(tile, mix(vec3(0.006, 0.008, 0.010), vec3(0.003, 0.004, 0.006), nr7), gro*mix(0.95, 0.99, nr7));   // (127b C: the near joints darker, wet)
-    gj98 = gro;
+    tile = mix(tile, gW7*cj7, lnK7);   // (127d A: the key's line one even cream, over the joints it crosses and the tile it lies in)
+    gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
     /* the glint's place: a run of each far bevel, its own start and length */
     float u7 = lp7.x/S7 - 0.12 - 0.40*fract(h7*3.13);
@@ -23175,7 +23195,7 @@ void main(){
     gl127 = fb7*lodY*smoothstep(0.0, 0.08, u7)*(1.0 - smoothstep(ln7 - 0.08, ln7, u7))*(0.55 + 0.45*fract(h7*6.1));
     /* (127b: only where the tile's own tilt catches the light -- on most
        tiles none; where it does, as strong as it was and a little more) */
-    gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0));
+    gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0))*(1.0 - lnK7);
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
     dk95 = max(cob7, dt7)*lodP;
