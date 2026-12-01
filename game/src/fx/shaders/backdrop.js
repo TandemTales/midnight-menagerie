@@ -17426,24 +17426,19 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     col = mix(col, IND, rnCov(e3, 0.072)*dIn);
   }
   /* the field runs on under the border: a half-gul at each edge beside the
-     star, and an ivory lozenge beside each major gul. (Repair 137b B: the
-     half-gul is the major gul's own half, in its dyes -- ink, an ivory
-     ring, its old gold and dark madder halves either side of an ivory line,
-     a gold boss with an indigo eye -- and not an indigo shape, which ran
-     into the indigo border and read as a notch in the guard) */
+     star, and an ivory lozenge beside each major gul. (Repair 137c A: the
+     half-gul an indigo half-octagon round a gold centre, ink-edged on an
+     ivory ring, as it was before repair 137b B -- both of 137b's judges
+     preferred it to the major gul's own gold-and-madder half, which "read as
+     letter A shapes" and ran into the centre guls' gold; now cut clean
+     along the inner gold guard, the field running to its edge at 0.433) */
   {
     vec2 e = vec2(aq - F, h.y);
     vec2 e4 = rnOct(e, 0.24, 0.27, 1.40);
-    float qh = 0.5 + 0.5*clamp(h.y/fY, -1.0, 1.0);
-    vec3 hc = mix(MAD2, mix(GLD*0.80, MAD2, qh), dIn);
-    hc = mix(hc, IVO, rnBand(h.y, 0.012, fY)*dIn);
     col = mix(col, INK, rnCov(e4, 0.0));
     col = mix(col, IVO, rnCov(e4, 0.016));
-    col = mix(col, hc, rnCov(e4, max(0.040, 0.016 + 1.3*e4.y)));
-    vec2 e6 = rnOct(e, 0.085, 0.100, 1.40);
-    col = mix(col, INK, rnCov(e6, 0.0)*dIn);
-    col = mix(col, GLD, rnCov(e6, min(0.014, 0.100 - 0.9*e6.y))*dC);
-    col = mix(col, IND, rnCov(e6, 0.060)*dIn);
+    col = mix(col, IND, rnCov(e4, max(0.036, 0.016 + 1.3*e4.y)));
+    col = mix(col, GLD, rnCov(e4, min(0.165, 0.27 - 0.9*e4.y))*dC);
     col = mix(col, IVO, rnCov(rnOct(vec2(aq - 0.70, g.y), 0.05, 0.075, 1.0), 0.0));
   }
   /* where a gul is under four pixels: the field's mean */
