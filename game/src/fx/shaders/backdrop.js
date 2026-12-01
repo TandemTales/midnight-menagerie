@@ -17451,21 +17451,40 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     const float PB = 0.46;
     float kb = floor(q.y/PB + 0.5), alt = mod(kb, 2.0);
     vec2 b = vec2(iq - 0.235, q.y - kb*PB);
-    vec2 e5 = rnOct(b, mix(0.105, 0.120, alt), mix(0.125, 0.155, alt), mix(1.40, 1.0, alt));
+    /* (repair 137c B: ONE MOTIF TO THE WALL. Repair 137b A turned the
+       motifs up the room into gold and rose blocks the border's width, which
+       both of its judges read as "ladder" stripes, a different border from
+       the near one's crosses and diamonds, with a seam where it changed.
+       Now the same two figures all the way, simplified as they shrink and
+       never swapped: the octagon's ink ring and the lozenge's madder heart
+       go, the octagon's cross stays two ivory strokes never under 0.8 px
+       across their own run -- a plus -- on a madder a step rosier, and the
+       lozenge a solid gold block; each grows toward its neighbours as it
+       shrinks, the gaps closing, so the far border keeps its pattern and
+       most of the blocks' light. Every change runs on the figure's
+       own length in pixels over a band of a few, so no line where the
+       drawing changes; the border's mean only where a repeat is under four
+       pixels, and that mean is these figures' own) */
+    float sB = 0.28/pY;
+    float dB = smoothstep(5.0, 8.0, sB), gB = 1.0 - smoothstep(3.5, 9.0, sB);
+    vec2 gS = 1.0 + vec2(mix(0.33, 0.29, alt), mix(0.60, 0.45, alt))*gB;
+    vec2 e5 = rnOct(b, mix(0.105, 0.120, alt)*gS.x, mix(0.125, 0.155, alt)*gS.y, mix(1.40, 1.0, alt));
     vec3 mc = mix(bc, INK, rnCov(e5, 0.0));
-    mc = mix(mc, mix(MAD, GLD, alt), rnCov(e5, 0.014));
-    mc = mix(mc, mix(IVO, MAD, alt), mix(max(rnBand(b.x, 0.010, fX), rnBand(b.y, 0.012, fY))*rnCov(e5, 0.030), rnCov(e5, 0.070), alt));
-    /* (repair 137b A: up the room, where a motif is a few pixels long, it
-       is a block of its own dye -- the lozenge's gold, the octagon's rose --
-       in turn down the indigo, the gaps between them closing as they shrink;
-       never the border faded to its mean while the blocks are over four
-       pixels) */
-    float hl = 0.5*PB - 0.08*smoothstep(1.5, 3.0, 0.08/pY);
-    float bx = rnBand(b.x, 0.112, fX);
-    vec3 bk = mix(mix(MAD, IVO, 0.30), GLD, alt);
-    vec3 fb = mix(bc, bk, rnBand(b.y, hl, fY)*bx);
-    fb = mix(mix(bc, mix(mix(MAD, IVO, 0.30), GLD, 0.5), bx), fb, smoothstep(3.5, 5.0, PB/pY));
-    bc = mix(fb, mc, smoothstep(5.0, 9.0, 0.28/pY));
+    vec3 RSE = mix(MAD, IVO, 0.30);   // (the rose of 137b's far blocks)
+    mc = mix(mc, mix(mix(MAD, RSE, gB), GLD, alt), rnCov(e5, 0.014*dB));
+    float cX = rnBand(b.x, max(0.010, 0.42*fX), fX);
+    mc = mix(mc, mix(IVO, MAD, alt), mix(max(cX, rnBand(b.y, max(0.012, 0.42*fY), fY))*rnCov(e5, 0.030*dB), rnCov(e5, 0.070)*dB, alt));
+    /* the mean, column by column: the share of a repeat each figure covers
+       at this distance across the border, the octagon's madder carrying its
+       cross */
+    {
+      float ab = abs(b.x);
+      float lo = 0.400*clamp(1.40 - ab/0.1397, 0.0, 1.0)*rnIn(ab - 0.1397, fX);
+      float ll = 0.4495*clamp(1.0 - ab/0.1548, 0.0, 1.0);
+      vec3 bm = bc + (lo*(mix(RSE, IVO, max(0.25, cX)) - bc) + ll*(GLD - bc))/(2.0*PB);
+      mc = mix(bm, mc, smoothstep(3.5, 5.0, PB/pY));
+    }
+    bc = mc;
     bc = mix(bc, GLD, max(rnBand(ins - 0.047, 0.010, pX), rnBand(ins - 0.422, 0.011, pX)));
     col = mix(col, bc, rnIn(ins - BI, pX));
   }
@@ -17543,14 +17562,21 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     /* (repair 137b A: and where the heart and the leaf are a few pixels,
        each a block of its own dye either side of the vine in turn, crimson
        and gold, the gaps closing as they shrink) */
-    float dM = smoothstep(5.0, 9.0, 0.10/pY);
+    /* (repair 137c B: NO SEAM. The blocks had crossfaded with the figures
+       over four pixels while each block was twice a heart's length, so a
+       band of ghosts -- a faint long block with a heart in it -- marked where
+       the drawing changed. Now the change is two pixels wide, each block at
+       that point the size of its own figure and sitting where it sits, and
+       a block grows to its far length only once its figure is gone) */
+    float dM = smoothstep(5.5, 7.5, 0.10/pY), gM = 1.0 - smoothstep(3.0, 5.5, 0.10/pY);
     float hb = 0.25*PV - 0.05*smoothstep(1.5, 3.0, 0.05/pY);
     if (yv < 0.5*PV) {
       vec2 e2 = rnHeart(vec2(iq - 0.150, yv - 0.25*PV), 0.050, 1.3);
       mc = mix(mc, INK, rnCov(e2, 0.0)*dM);
-      mc = mix(mc, CRM, mix(rnBand(yv - 0.25*PV, hb, fY)*rnBand(iq - 0.150, 0.042, fX), rnCov(e2, 0.008), dM));
+      mc = mix(mc, CRM, mix(rnBand(yv - 0.25*PV + 0.0225*(1.0 - gM), mix(0.055, hb, gM), fY)*rnBand(iq - 0.150, mix(0.040, 0.042, gM), fX),
+                            rnCov(e2, 0.008), dM));
     } else {
-      mc = mix(mc, GLD, mix(rnBand(yv - 0.75*PV, hb, fY)*rnBand(iq - 0.262, 0.026, fX),
+      mc = mix(mc, GLD, mix(rnBand(yv - 0.75*PV, mix(0.040, hb, gM), fY)*rnBand(iq - 0.262, mix(0.020, 0.026, gM), fX),
                             rnCov(rnOct(vec2(iq - 0.262, yv - 0.75*PV), 0.024, 0.058, 1.0), 0.0), dM));
     }
     /* under four pixels a loop: their mean, the gold carrying the green */
