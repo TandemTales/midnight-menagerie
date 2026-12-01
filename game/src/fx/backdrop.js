@@ -1461,7 +1461,7 @@ export class Backdrop {
     shGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, -9), 80);
     this.shadowGeo = shGeo;
     this.shadowMat = new THREE.ShaderMaterial({
-      uniforms: { uFogNear: { value: 14 }, uFogFar: { value: 30 } },
+      uniforms: { uFogNear: { value: 14 }, uFogFar: { value: 30 }, uDrain127: { value: new THREE.Vector4(0, 0, 0, 0) } },   // (round 61 repair 127c B: the bath drain, SHADOW_FRAG -- applyPalette)
       vertexShader: SHADOW_VERT, fragmentShader: SHADOW_FRAG,
       transparent: true, depthWrite: false, depthTest: true,
       blending: THREE.MultiplyBlending, fog: false,
@@ -3578,6 +3578,11 @@ export class Backdrop {
     f.uNearDark.value = p.nearDark ?? 0;
     if (p.rug) f.uRug.value.set(p.rug.x, p.rug.z, p.rug.hw, p.rug.hd);
     else f.uRug.value.set(0, 0, 0, 0);
+    /* (round 61 repair 127c B: where the Bathhouse's drain lies -- FLOOR_FRAG
+       draws it a metre and five off the mat's left end -- so the contact
+       shadows spare its iron a little, SHADOW_FRAG; off in every other wing) */
+    if (p.rug && p.regionKey === 'bathhouse') this.shadowMat.uniforms.uDrain127.value.set(p.rug.x - p.rug.hw - 1.05, p.rug.z - 0.35, 0.207, 1);
+    else this.shadowMat.uniforms.uDrain127.value.set(0, 0, 0, 0);
     /* ROUND 31: THE NEAR FLOOR, one rule for any room that asks
        (pal.nearFloor -- see atmosphere.js NEAR FLOOR): how far its
        foreground falls, the pool of lamplight in front of the eye, the

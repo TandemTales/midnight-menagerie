@@ -22468,6 +22468,7 @@ void main(){
   float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
   float gl127 = 0.0;              // (round 61 repair 127: the glaze's glint on each tile's far bevel -- after the light, below)
   float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
+  float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -22939,6 +22940,15 @@ void main(){
          cool fleck on the water in a slot on the far side, toward the
          light, its size never under a pixel and a half) */
       di127 = disc*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0) - dh111;
+      /* (127c B: of that iron, the rim's outer arris all round and its lip
+         where it turns down, the flat of the frame, and the tops of the
+         grate's bars -- not the hole's wall, which goes down into the dark) */
+      float rm127 = 1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0);
+      float ar127 = min(clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0)
+                      + clamp((dr - 0.160)/mp + 0.5, 0.0, 1.0)*clamp((0.172 - dr)/mp + 0.5, 0.0, 1.0), 1.0);
+      fl127 = rm127*max(1.25, 2.40*ar127)
+            + (1.0 - rm127)*1.90*bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0)*(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+      lt127 = mmLum(vec3(0.057, 0.174, 0.166))*Lf*4.2;
       vec2 gq127 = (qg - vec2(0.0375*sign(k8.x), -0.105))/max(vec2(0.016, 0.010), 1.5*mpp);   // (the middle of a slot on the far side)
       dg127 = dh111*clamp(1.5 - 1.5*dot(gq127, gq127), 0.0, 1.0);
       tk95 *= 1.0 - disc;
@@ -24231,6 +24241,20 @@ void main(){
        warm lamp it keeps the iron's cold grey at the value the light gave
        it, never a cream or an orange; and the one cool glint on the water) */
     float L111 = mmLum(col);
+    /* ROUND 61 REPAIR 127c B: THE DRAIN IN SHADOW (127b's two judges, both:
+       "the iron drain rim goes near-black in shadow: steam is almost
+       invisible under the bath, and pool (150,450) is very dark", "in steam
+       it cannot be seen"). Iron at a third of the glaze's value, lit only by
+       what lights the tiles, went under them wherever no lamp reached. Wet
+       iron still takes the room: the rim's arris and lip stand a clear step
+       OVER the tiles round it, the bars' tops a step over, the flat of the
+       frame never under about three-quarters of them -- each a share of the
+       glaze's own value under the same light (2.40, 1.90, 1.25 of the
+       glaze's albedo: the lit tiles carry the wet film's sheen too, which
+       the iron does not) -- and the slots stay black, darker than the bars.
+       Where a lamp already lights the iron over that, it is 127b's, as it
+       was. Grey, never a glow or an orange. */
+    L111 = max(L111, fl127*lt127*L111/max(mmLum(alb), 1e-4));
     col = mix(col, vec3(L111)*vec3(0.93, 0.98, 1.06), 0.85*max(di127, 0.0));
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
@@ -47215,7 +47239,7 @@ attribute float aStrength;
    a contact pool alone -- every actor's, which this draw also carries and
    which is exactly what it was. */
 attribute vec2  aCast;
-varying vec2  vUv, vRel, vHalf, vCast;
+varying vec2  vUv, vRel, vHalf, vCast, vWxz127;
 varying float vStrength, vFade, vSeed;
 uniform float uFogNear, uFogFar;
 void main(){
@@ -47228,6 +47252,7 @@ void main(){
   vec2 lo = min(-vHalf, aCast - vHalf*1.15), hi = max(vHalf, aCast + vHalf*1.15);
   vRel = mix(lo, hi, position.xy + 0.5);
   vec3 wp = vec3(vRel.x, 0.0, vRel.y) + aOffset;
+  vWxz127 = wp.xz;
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
   vFade = 1.0 - smoothstep(uFogNear, uFogFar, -mv.z);
   gl_Position = projectionMatrix * mv;
@@ -47236,8 +47261,9 @@ void main(){
 export const SHADOW_FRAG = /* glsl */`
 precision highp float;
 ${GLSL_LIB}
-varying vec2  vUv, vRel, vHalf, vCast;
+varying vec2  vUv, vRel, vHalf, vCast, vWxz127;
 varying float vStrength, vFade, vSeed;
+uniform vec4 uDrain127;   // (round 61 repair 127c B: the bath drain -- x, z, its radius, on)
 void main(){
   vec2 d = vRel / max(vHalf, vec2(1e-3));
   /* A CORE and a PENUMBRA, not one smoothstep doing both. Where a thing
@@ -47278,6 +47304,15 @@ void main(){
     a = max(a, th*0.62);
   }
   a *= st * vFade;
+  /* ROUND 61 REPAIR 127c B: THE BATH DRAIN UNDER A BATH (127b's judges: the
+     steam room's drain "almost invisible under the bath"). Wet iron at the
+     mouth of a drain still catches the room under a bath's rim: over the
+     drain's own disc a contact shadow takes at most 75% of the light, so
+     the iron the floor drew there -- its lit arris, its bars' tops, its
+     black slots -- still reads as a grate. Set for the Bathhouse alone
+     (uDrain127.w 0 everywhere else). */
+  if (uDrain127.w > 0.0)
+    a = min(clamp(a, 0.0, 1.0), mix(1.0, 0.25, uDrain127.w*clamp((uDrain127.z - length(vWxz127 - uDrain127.xy))/0.006 + 0.5, 0.0, 1.0)));
   gl_FragColor = vec4(vec3(1.0 - clamp(a, 0.0, 1.0)), 1.0);
 }`;
 
