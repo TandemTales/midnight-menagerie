@@ -22726,7 +22726,17 @@ void main(){
     vec2 cv7 = abs(cs7*0.5*S7 - p7)*(0.6 + 0.8*fract(ch7*vec2(5.3, 9.1)));
     float cr7 = (0.012 + 0.034*fract(ch7*7.31))*step(0.87, ch7);
     float chip7 = clamp((cr7 - cv7.x - cv7.y)/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
-    tile = mix(tile, vec3(mmLum(tile))*1.6 + vec3(0.020, 0.018, 0.014), chip7*0.72*lodY);
+    /* (ROUND 61 REPAIR 127c D: 127b's two judges, both: "stray orange
+       specks at tile corners", "repeated ochre corner chips look stamped".
+       The chip was the tile's grey plus a buff, and the warm lamps took
+       that buff to orange. A chip shows the tile's own body: its glaze
+       paler and chalkier -- a little of its colour, most of its value
+       lifted -- over the cool grey of the biscuit, so a green tile chips
+       pale green-grey, a cobalt one pale blue-grey, never orange; its broken
+       face, the pixel or so inside the chip's edge, lit where the corner
+       turns to the key and a shade down where it turns away) */
+    float cf7 = clamp(1.0 - (cr7 - cv7.x - cv7.y)/(1.6*length(mq7)), 0.0, 1.0)*(uKeyF.x > w.x ? 0.5 + 0.5*cs7.x : 0.5 - 0.5*cs7.x);
+    tile = mix(tile, (mix(tile, vec3(mmLum(tile)), 0.20)*2.60 + vec3(0.010, 0.016, 0.020))*(0.88 + 0.40*cf7), chip7*0.72*lodY);
     /* a crazed glaze, one tile in six: two fine dark lines, the second
        running off the first */
     float an7 = h7*18.85;
