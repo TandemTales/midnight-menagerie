@@ -35817,8 +35817,8 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
        one bowl paint in the program; here its place, in the bowl's frame,
        the trough's 0.042 m rim brought to the bed bowl's 0.045) */
     gYdBwQ = (p - vec2(p.x < 0.01 ? -1.02 : 1.04, 0.0))*vec2(1.0, 1.0714);
-    gYdBwK = 1.0 - 0.32*smoothstep(0.10, 0.0, p.y);
-    gYdBwF = step(0.01, p.x);   // (the one at the far end has meal in it, the other water)
+    gYdBwK = 1.0 - 0.12*smoothstep(0.10, 0.0, p.y);   // (147 B: out past the trough's end, on the lit flags, not in its shade)
+    gYdBwF = step(p.x, 0.01);   // (the one at the near end has meal in it, the other water; repair 147 B: the one out on the lit flags water, its meniscus lit)
     /* the whole in shade toward the flags */
     col *= 1.0 - 0.32*smoothstep(0.10, 0.0, p.y);
     /* (round 61 repair 126 A) the pellets spilled on the flags at its foot,
@@ -35834,6 +35834,7 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     col = mix(col, mix(vec3(0.62, 0.44, 0.22)*1.40, vec3(1.04, 0.78, 0.36), gTrH126)*E*(0.70 + 0.50*smoothstep(0.004, 0.020, p.y))
                    *(0.80 + 0.40*clamp(gTrU126 + 0.35, 0.0, 1.0)), onPl);   // (126b: its top lit)
     gWgShade = mix(gWgShade, 1.20 + 0.60*clamp(gTrU126 + 0.35, 0.0, 1.0), onPl*sp);   // (126e: out in the lamps' pool, on the lit colour)
+    gWgShade = mix(gWgShade, 1.0 + 1.4*smoothstep(0.35, 0.90, gTrU126), onPl*(1.0 - sp));   // (147 B: under the trough, a pin of the lamps' light on each one's top)
     ink = max(ink, mmInkP(pel, px, 1.0)*onPl*mix(0.80, 0.40, step(0.0, gTrU126)));   // (126c: its near edge dark, its top lit)
     return col;
   }
@@ -38232,18 +38233,26 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float rr = wgRound(2.0*rt - 1.0);
     float onR = clamp(0.5 - brim/qpx, 0.0, 1.0)*(1.0 - onI);
     float hl = smoothstep(0.082, 0.112, bq.y)*rr;      // the far lip's crown
-    bc = mix(bc, mix(vec3(0.24, 0.34, 0.70)*E*1.3, enam*1.05, 0.50*hl)*bwK9, onR);
-    bsh = mix(bsh, (0.60 + 0.55*rr)*(0.85 + 0.35*smoothstep(-0.6, 0.6, kq*bx))*(1.0 + 0.55*hl), onR);
+    /* (ROUND 61 REPAIR 147 B -- survey 42's weakest-judge, the trough's
+       bowl: "a flat blue disc" -> "a lit rolled rim, chipped enamel, and a
+       water meniscus". The roll's crown lit all round, a pale line along
+       it; the enamel chipped to black iron in two places on the near lip
+       and the wall under it; the water's far meniscus lit, a cold line) */
+    float ch147 = 2.0 - smoothstep(0.0090, 0.0125, length((bq - vec2(-0.074, 0.034))*vec2(1.0, 1.25))) - smoothstep(0.0065, 0.0095, length((bq - vec2(0.046, 0.030))*vec2(1.0, 1.25)));
+    bc = mix(bc, mix(vec3(0.24, 0.34, 0.70)*E*1.3, enam*1.05, 0.50*hl + 0.35*rr*rr)*bwK9, onR);
+    bsh = mix(bsh, (0.60 + 0.70*rr)*(0.85 + 0.35*smoothstep(-0.6, 0.6, kq*bx))*(1.0 + 0.55*hl), onR);
     /* inside: the far wall in shade, darker down toward the water */
     bc = mix(bc, enam*0.80, onI);
     bsh = mix(bsh, 0.46 + 0.26*smoothstep(0.072, 0.100, bq.y), onI);
     /* the water: dark, its far edge a lighter meniscus, one cold glint
        (or, in the trough's far bowl, its meal, lit toward the far side) */
-    float men = (1.0 - smoothstep(0.0, 0.006, -wat))*smoothstep(0.070, 0.080, bq.y);
+    float men = (1.0 - smoothstep(0.0, 0.010, -wat))*smoothstep(0.070, 0.080, bq.y);   // (147 B: a pixel or two wide, not under one)
     float gl = clamp(0.5 - wgEll(bq - vec2(0.040*kq, 0.074), vec2(0.024, 0.0050))/qpx, 0.0, 1.0);
-    bc = mix(bc, mix(mix(vec3(0.07, 0.11, 0.14), vec3(0.26, 0.33, 0.40), men), vec3(0.62, 0.48, 0.29), gYdBwF)*E*bwK9, onW);
-    bsh = mix(bsh, mix(1.0 + 0.35*men, (0.80 + 0.45*wgRound(clamp(length((bq - vec2(0.0, 0.072))/vec2(0.110, 0.024)), 0.0, 1.0)))*(0.90 + 0.25*smoothstep(0.060, 0.090, bq.y)), gYdBwF), onW);
-    emit += vec3(0.62, 0.74, 0.92)*0.30*gl*onW*(1.0 - gYdBwF);
+    bc = mix(bc, mix(mix(vec3(0.07, 0.11, 0.14), vec3(0.50, 0.58, 0.64), men), vec3(0.62, 0.48, 0.29), gYdBwF)*E*bwK9, onW);
+    bc = mix(bc, vec3(0.09, 0.08, 0.075)*E*bwK9, 0.92*clamp(ch147, 0.0, 1.0)*(1.0 - onI));   // (147 B: the chips, black iron)
+    bsh = mix(bsh, mix(1.0 + 0.70*men, (0.80 + 0.45*wgRound(clamp(length((bq - vec2(0.0, 0.072))/vec2(0.110, 0.024)), 0.0, 1.0)))*(0.90 + 0.25*smoothstep(0.060, 0.090, bq.y)), gYdBwF), onW);
+    emit += vec3(0.62, 0.74, 0.92)*(0.30*gl + 0.30*men)*onW*(1.0 - gYdBwF);
+    emit += vec3(0.95, 0.86, 0.70)*0.22*(hl + 0.40*rr*rr)*onR*bwK9*(1.0 - clamp(ch147, 0.0, 1.0));   // (147 B: the roll's crown catching the lamps)
     col = mix(col, bc, onB);
     gWgShade = mix(gWgShade, bsh, onB);
     ink = max(ink, mmInkP(min(brim, bw), qpx, 1.1)*0.95);
@@ -49173,7 +49182,16 @@ void main(){
      and letting go within a hand, so a bath sits ON its tiles and a crate on
      its flags, where the soft pool round the quad read as no shadow at all.
      Every other wing's strengths are under 3, so it never reaches them. */
-  float st = vStrength;
+  float st = vStrength, cp147 = 2.0;
+  /* (ROUND 61 REPAIR 147 B -- survey 42's weakest-judge, the kennels'
+     trough: "hovering over a black hole ... the floor, the trestle feet
+     and the straw all disappear into one shapeless dark". Its pool, its
+     throw and its bales' overlapped past black. A capped pool -- the
+     strength 20 + the cap in hundredths + a tenth of the strength,
+     Backdrop.build -- keeps its outline and its reach, and its dark lets
+     go as it nears the cap: the flags, their joints and the straw drawn
+     inside it at a shaded value, never black) */
+  if (st > 19.5) { st -= 20.0; cp147 = floor(st)*0.01; st = fract(st)*10.0; }
   if (st > 9.5) {
     st -= 10.0;
     float rf = length(d) * (1.0 + wob*0.14);
@@ -49195,6 +49213,7 @@ void main(){
     a = max(a, th*0.62);
   }
   a *= st * vFade;
+  if (cp147 < 1.5) { float t147 = a/cp147; t147 *= t147; a *= inversesqrt(sqrt(1.0 + t147*t147)); }
   /* ROUND 61 REPAIR 127c B: THE BATH DRAIN UNDER A BATH (127b's judges: the
      steam room's drain "almost invisible under the bath"). Wet iron at the
      mouth of a drain still catches the room under a bath's rim: over the
