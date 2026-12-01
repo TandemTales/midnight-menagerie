@@ -226,8 +226,14 @@ async def main():
 
         # ── 6 ── a stranger with the password ──────────────────────────────────
         C = await tab("C")
-        await C.wait_for_timeout(1500)
-        words = await C.evaluate("() => document.querySelector('.lo__room')?.textContent || ''")
+        # (wait for the word to arrive, up to 10 s: a fixed 1.5 s raced the relay's message and failed on
+        #  old and new builds alike under load -- 2026-12-01, survey 40's battery and its reruns)
+        words = ''
+        for _ in range(40):
+            await C.wait_for_timeout(250)
+            words = await C.evaluate("() => document.querySelector('.lo__room')?.textContent || ''")
+            if "already gone into the house" in words:
+                break
         check("already gone into the house" in words, "a stranger is told the party has gone in", words[:90])
         await C.close()
 
