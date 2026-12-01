@@ -38897,8 +38897,55 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
    every edge inked, the paint rubbed through to the beech at the corners
    and arrises where small hands have had them, and the bottom edge sitting
    down in its own shadow on the rug.) */
-float gWbFace = 0.0;
-vec2  gWbUV = vec2(0.0);
+/* (round 61 repair 142, both of survey 40's weakest-judges: "grey cubes
+   with stamped letters, washed out against the rug"; "ghost edges and
+   sticker letters". Each face was a cream sunk panel with a thin letter
+   in it, so a block read cream-grey whatever its paint; wfLay kept every
+   block's pen through the blocks laid over it (the ghost edges); and the
+   side face's letters were drawn mirror-wise. Now: PAINTED WOODEN BLOCKS.
+   Each face a coloured ground -- red, blue, yellow, green, varied face by
+   face and block by block -- with a RAISED letter in a contrasting paint,
+   lit on its edges toward the light and throwing a hand of shade on its
+   ground the other way; three faces at three values, the top lit, the
+   front by the key, the side in shade; the arrises rounded (the front's
+   edge into the top lifting toward the top's value, into the side falling
+   toward the side's) and worn to the bare beech at the corners, each
+   corner its own chip; every letter different on every face of the five
+   and read the right way round; painted ONCE, by the block on top at the
+   pixel, with only its own pen and the pens of those laid over it -- so
+   opaque. The tumbled block leans on the tower's foot, its corner on the
+   bottom block's flank. The letters are capsule strokes from a table, one
+   loop, no noise.) */
+const vec4 WB_GLYPH[128] = vec4[128](
+  vec4(-0.52, -0.72, 0.00, 0.72), vec4(0.52, -0.72, 0.00, 0.72), vec4(-0.28, -0.14, 0.28, -0.14), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // A
+  vec4(-0.45, -0.72, -0.45, 0.72), vec4(-0.45, 0.72, 0.16, 0.72), vec4(0.16, 0.72, 0.40, 0.38), vec4(0.40, 0.38, 0.14, 0.03), vec4(0.14, 0.03, -0.45, 0.03), vec4(0.14, 0.03, 0.46, -0.34), vec4(0.46, -0.34, 0.20, -0.72), vec4(0.20, -0.72, -0.45, -0.72),   // B
+  vec4(0.35, 0.54, -0.02, 0.72), vec4(-0.02, 0.72, -0.36, 0.46), vec4(-0.36, 0.46, -0.48, 0.00), vec4(-0.48, 0.00, -0.36, -0.46), vec4(-0.36, -0.46, -0.02, -0.72), vec4(-0.02, -0.72, 0.35, -0.54), vec4(4.0), vec4(4.0),   // C
+  vec4(-0.45, -0.72, -0.45, 0.72), vec4(-0.45, 0.72, 0.04, 0.72), vec4(0.04, 0.72, 0.45, 0.34), vec4(0.45, 0.34, 0.45, -0.34), vec4(0.45, -0.34, 0.04, -0.72), vec4(0.04, -0.72, -0.45, -0.72), vec4(4.0), vec4(4.0),   // D
+  vec4(-0.42, -0.72, -0.42, 0.72), vec4(-0.42, 0.72, 0.42, 0.72), vec4(-0.42, 0.02, 0.24, 0.02), vec4(-0.42, -0.72, 0.44, -0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // E
+  vec4(-0.40, -0.72, -0.40, 0.72), vec4(-0.40, 0.72, 0.44, 0.72), vec4(-0.40, 0.04, 0.26, 0.04), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // F
+  vec4(-0.46, -0.72, -0.46, 0.72), vec4(0.46, -0.72, 0.46, 0.72), vec4(-0.46, 0.02, 0.46, 0.02), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // H
+  vec4(-0.44, -0.72, -0.44, 0.72), vec4(-0.44, -0.06, 0.46, 0.72), vec4(-0.12, 0.22, 0.48, -0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // K
+  vec4(-0.38, 0.72, -0.38, -0.72), vec4(-0.38, -0.72, 0.46, -0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // L
+  vec4(-0.52, -0.72, -0.46, 0.72), vec4(-0.46, 0.72, 0.00, -0.14), vec4(0.00, -0.14, 0.46, 0.72), vec4(0.46, 0.72, 0.52, -0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // M
+  vec4(-0.45, -0.72, -0.45, 0.72), vec4(-0.45, 0.72, 0.45, -0.72), vec4(0.45, -0.72, 0.45, 0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0),   // N
+  vec4(0.50, 0.00, 0.35, 0.51), vec4(0.35, 0.51, 0.00, 0.72), vec4(0.00, 0.72, -0.35, 0.51), vec4(-0.35, 0.51, -0.50, 0.00), vec4(-0.50, 0.00, -0.35, -0.51), vec4(-0.35, -0.51, -0.00, -0.72), vec4(-0.00, -0.72, 0.35, -0.51), vec4(0.35, -0.51, 0.50, -0.00),   // O
+  vec4(-0.44, -0.72, -0.44, 0.72), vec4(-0.44, 0.72, 0.16, 0.72), vec4(0.16, 0.72, 0.44, 0.36), vec4(0.44, 0.36, 0.16, -0.02), vec4(0.16, -0.02, -0.44, -0.02), vec4(4.0), vec4(4.0), vec4(4.0),   // P
+  vec4(-0.44, -0.72, -0.44, 0.72), vec4(-0.44, 0.72, 0.16, 0.72), vec4(0.16, 0.72, 0.44, 0.36), vec4(0.44, 0.36, 0.16, -0.02), vec4(0.16, -0.02, -0.44, -0.02), vec4(0.02, -0.02, 0.48, -0.72), vec4(4.0), vec4(4.0),   // R
+  vec4(0.44, 0.50, 0.16, 0.72), vec4(0.16, 0.72, -0.20, 0.72), vec4(-0.20, 0.72, -0.44, 0.44), vec4(-0.44, 0.44, 0.44, -0.42), vec4(0.44, -0.42, 0.20, -0.72), vec4(0.20, -0.72, -0.18, -0.72), vec4(-0.18, -0.72, -0.46, -0.48), vec4(4.0),   // S
+  vec4(-0.52, 0.72, 0.52, 0.72), vec4(0.00, 0.72, 0.00, -0.72), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0), vec4(4.0)   // T
+);
+/* the distance to glyph li's strokes at g, and at g + o (the same letter
+   moved off the light, for its relief), in one pass */
+vec2 wbGlyph(vec2 g, vec2 o, float li, float r){
+  vec2 m = vec2(1e3);
+  int b = int(li + 0.5)*8;
+  for (int k = 0; k < 8; k++){
+    vec4 s = WB_GLYPH[b + k];
+    m.x = min(m.x, wfSeg(g, s.xy, s.zw, r));
+    m.y = min(m.y, wfSeg(g + o, s.xy, s.zw, r));
+  }
+  return m;
+}
 float wfCube(vec2 q, vec2 c, float S, float a, float sx, out float face, out vec2 fuv){
   vec2 p = q - c;
   float cs = cos(a), sn = sin(a);
@@ -38914,24 +38961,19 @@ float wfCube(vec2 q, vec2 c, float S, float a, float sx, out float face, out vec
   float dS = mmBox(ps - vec2(h + ax*0.5, 0.0), vec2(ax*0.5, h), S*0.02);
   face = 0.0; fuv = p/h;
   if (dT < 0.0 && dT < dF) { face = 1.0; fuv = vec2(pt.x/h, (p.y - h - o.y*0.5)/(o.y*0.5)); }
-  if (dS < 0.0 && dS < dF && dS < dT) { face = 2.0; fuv = vec2((ps.x - h - ax*0.5)/(ax*0.5), ps.y/h); }
+  /* (repair 142: the side's across runs as the eye reads it, so its letter
+     is the right way round on either side) */
+  if (dS < 0.0 && dS < dF && dS < dT) { face = 2.0; fuv = vec2(sx*(ps.x - h - ax*0.5)/(ax*0.5), ps.y/h); }
   return min(dF, min(dT, dS));
-}
-float wfLetter(vec2 g, float li){
-  float L;
-  if (li < 0.5)      L = min(min(wfSeg(g, vec2(-0.55, -0.70), vec2(0.0, 0.75), 0.16), wfSeg(g, vec2(0.55, -0.70), vec2(0.0, 0.75), 0.16)), wfSeg(g, vec2(-0.28, -0.12), vec2(0.28, -0.12), 0.14));
-  else if (li < 1.5) L = min(wfSeg(g, vec2(-0.45, -0.72), vec2(-0.45, 0.72), 0.15), min(abs(length((g - vec2(-0.05, 0.36))/vec2(1.0, 0.9)) - 0.38) - 0.13, abs(length((g - vec2(-0.02, -0.36))/vec2(1.0, 0.9)) - 0.42) - 0.13) + 1e3*step(g.x, -0.45));
-  else if (li < 2.5) L = max(abs(length(g/vec2(0.62, 0.78)) - 1.0)*0.62 - 0.13, mix(-1.0, g.x - 0.20, step(abs(g.y), 0.45)));
-  else if (li < 3.5) L = min(wfSeg(g, vec2(-0.50, -0.70), vec2(0.50, 0.70), 0.15), wfSeg(g, vec2(0.50, -0.70), vec2(-0.50, 0.70), 0.15));
-  else if (li < 4.5) L = min(wfSeg(g, vec2(-0.40, 0.72), vec2(-0.40, -0.70), 0.15), wfSeg(g, vec2(-0.40, -0.70), vec2(0.50, -0.70), 0.15));
-  else               L = min(wfSeg(g, vec2(-0.55, 0.70), vec2(0.55, 0.70), 0.15), wfSeg(g, vec2(0.0, 0.70), vec2(0.0, -0.72), 0.15));
-  return L;
 }
 float wfBlocks(vec2 q, float px, float seed, float kq, bool paint){
   const float S = 0.105;
-  vec2 c0 = vec2(-0.06, S*0.5), c1 = vec2(-0.045, S*1.5), c2 = vec2(-0.07, S*2.5);
-  vec2 c3 = vec2(0.10, S*0.5), c4 = vec2(-0.24, S*0.5 + 0.022);
-  float a1 = 0.08, a2 = -0.10, a4 = 0.48;
+  vec2 c0 = vec2(-0.06, S*0.5), c1 = vec2(-0.045, S*1.5), c2 = vec2(-0.072, S*2.5);
+  /* (repair 142: the fifth leans on the tower's foot -- turned 0.42 to the
+     tower, its low corner on the rug, its high one on the bottom block's
+     flank) */
+  vec2 c3 = vec2(0.10, S*0.5), c4 = vec2(-0.182, 0.0694);
+  float a1 = 0.08, a2 = -0.12, a4 = -0.42;
   float sx = kq >= 0.0 ? -1.0 : 1.0;      // the side away from the key is the one in shade
   float f0, f1, f2, f3, f4; vec2 u0, u1, u2, u3, u4;
   float b0 = wfCube(q, c0, S, 0.0, sx, f0, u0), b1 = wfCube(q, c1, S, a1, sx, f1, u1), b2 = wfCube(q, c2, S, a2, sx, f2, u2);
@@ -38943,39 +38985,55 @@ float wfBlocks(vec2 q, float px, float seed, float kq, bool paint){
      part, the whole quad of pixels is dropped -- nothing painted here is
      ever seen: return before the paint) */
   if (d > 0.004 + 4.0*px) return d;
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  /* their paint: red, blue, mustard, green, cream -- old enamel, rubbed */
-  vec3 P[6];
-  P[0] = vec3(0.62, 0.16, 0.12); P[1] = vec3(0.18, 0.28, 0.56); P[2] = vec3(0.72, 0.56, 0.18);
-  P[3] = vec3(0.22, 0.44, 0.24); P[4] = vec3(0.80, 0.72, 0.56); P[5] = vec3(0.50, 0.24, 0.44);
-  vec3 beech = vec3(0.74, 0.60, 0.40);
-  /* back to front: the bottom pair, the tower, the tumbled one */
-  for (int i = 0; i < 5; i++){
-    float bd = i == 0 ? b0 : (i == 1 ? b1 : (i == 2 ? b2 : (i == 3 ? b3 : b4)));
-    float fc = i == 0 ? f0 : (i == 1 ? f1 : (i == 2 ? f2 : (i == 3 ? f3 : f4)));
-    vec2 fu = i == 0 ? u0 : (i == 1 ? u1 : (i == 2 ? u2 : (i == 3 ? u3 : u4)));
-    float pi = mod(float(i)*2.0 + fc + floor(seed*3.0), 6.0);
-    vec3 pc = pi < 0.5 ? P[0] : (pi < 1.5 ? P[1] : (pi < 2.5 ? P[2] : (pi < 3.5 ? P[3] : (pi < 4.5 ? P[4] : P[5]))));
-    /* the faces' light: the top lit, the front by the key, the side in shade */
-    float lit = fc > 1.5 ? 0.52 : (fc > 0.5 ? 1.22 : 0.86 + 0.12*smoothstep(-1.0, 1.0, kq*fu.x));
-    /* the sunk panel and the letter on it (each face its own letter) */
-    float pan = max(abs(fu.x), abs(fu.y)) - 0.74;
-    float li = mod(float(i)*3.0 + fc*2.0 + floor(seed*3.0), 6.0);
-    float L = wfLetter(fu/0.60, li)*0.60;
-    vec3 fcC = pc*lit;
-    fcC = mix(fcC, vec3(0.86, 0.80, 0.64)*lit, step(pan, 0.0));
-    fcC = mix(fcC, pc*lit*1.10, step(L, 0.0)*step(pan, 0.0));
-    /* rubbed through to the beech along every arris, more at the corners */
-    float edgeD = 1.0 - max(abs(fu.x), abs(fu.y));
-    float corner = 1.0 - min(abs(abs(fu.x) - 1.0) + abs(abs(fu.y) - 1.0), 1.0);
-    float rub = smoothstep(0.62, 0.0, edgeD + 0.20*mmNoise(fu*6.0 + float(i)*3.1) - 0.35*corner)*step(0.0, pan);
-    fcC = mix(fcC, beech*lit*0.9, rub*0.75);
-    wfLay(col, ink, bd, fcC, px, 0.95);
-    ink = max(ink, mmInkP(pan, px/(S*0.5), 0.9)*0.40*wfIn(bd, px));
-    /* the face's edges inked where two faces meet */
-    ink = max(ink, mmInkP(edgeD, px/(S*0.5), 1.0)*0.55*wfIn(bd, px)*step(0.5, fc));
+  /* the block on top here: the last laid (the tumbled one, then the right
+     one, the tower top down) whose face covers the pixel -- or, in the
+     fringe outside them all, the nearest; the pen of its outline and of
+     those laid over it, and no other */
+  float sd = 1e3, si = 0.0, fc = 0.0, ink = 0.0;
+  vec2 fu = vec2(0.0);
+  for (int k = 0; k < 5; k++){
+    float bd = k == 0 ? b4 : (k == 1 ? b3 : (k == 2 ? b2 : (k == 3 ? b1 : b0)));
+    if (sd < 0.0) break;
+    ink = max(ink, mmInkP(bd, px, 1.0)*0.95);
+    if (bd < sd) {
+      sd = bd; si = float(4 - k);
+      fc = k == 0 ? f4 : (k == 1 ? f3 : (k == 2 ? f2 : (k == 3 ? f1 : f0)));
+      fu = k == 0 ? u4 : (k == 1 ? u3 : (k == 2 ? u2 : (k == 3 ? u1 : u0)));
+    }
   }
+  /* its paint, face by face and block by block: red, blue, yellow, green;
+     each letter in a paint that stands off its ground */
+  float pi = mod(si*2.0 + fc + floor(seed*3.0), 4.0);
+  vec3 pc = pi < 0.5 ? vec3(1.04, 0.21, 0.13) : (pi < 1.5 ? vec3(0.20, 0.38, 0.86) : (pi < 2.5 ? vec3(1.15, 0.90, 0.02) : vec3(0.13, 0.44, 0.17)));
+  vec3 lc = pi < 0.5 ? vec3(1.10, 1.00, 0.72) : (pi < 1.5 ? vec3(1.15, 0.92, 0.22) : (pi < 2.5 ? vec3(0.10, 0.17, 0.50) : vec3(1.10, 1.02, 0.76)));
+  pc *= 0.92 + 0.16*mmHash11(si*7.3 + fc*2.9 + seed);     // (each block's enamel its own)
+  /* the faces' light: the top lit, the front by the key, the side in shade;
+     the front's arrises rounded -- toward the top's value at its top, the
+     side's at its side */
+  float lit = fc > 1.5 ? 0.70 : (fc > 0.5 ? 1.42 : 1.06 + 0.12*smoothstep(-1.0, 1.0, kq*fu.x));
+  if (fc < 0.5) lit = mix(mix(lit, 1.36, smoothstep(0.80, 1.0, fu.y)), 0.74, smoothstep(0.82, 1.0, fu.x*sx));
+  vec2 ef = vec2(1.0) - abs(fu);                       // in from each edge, face halves
+  /* the letter, raised: a different one on every face of the five */
+  float li = mod(si*3.0 + fc + floor(seed*5.0), 16.0);
+  vec2 lo = vec2(0.55*kq, 0.84)*0.10/0.80;            // (a relief's offset off the light, in glyph units)
+  float mr = kq*(uKeyDir.x >= 0.0 ? 1.0 : -1.0);       // (wfDraw's mirror, so the letter reads on a mirrored block too)
+  vec2 Lg = wbGlyph(vec2(fu.x*mr, fu.y)/0.80, vec2(lo.x*mr, lo.y), li, 0.17);
+  float lIn = wfIn(Lg.x*0.80*S*0.5, px);
+  float lUp = lIn*(1.0 - wfIn(Lg.y*0.80*S*0.5, px));   // its edge toward the light
+  float lSh = (1.0 - lIn)*wfIn(Lg.y*0.80*S*0.5 + 0.002, px)*step(fc, 1.5);   // its shade on its ground, away from it (not on the shaded side)
+  vec3 colB = pc*lit*(1.0 - 0.45*lSh);
+  colB = mix(colB, lc*lit*(1.0 + 0.40*lUp), lIn);
+  /* worn to the beech: a chip at each corner, its own size, and the paint
+     rubbed off the arris between them */
+  vec2 cn = sign(fu) + 1.0;
+  float hc = mmHash11(si*5.1 + fc*1.7 + cn.x*0.37 + cn.y*0.91 + seed);
+  float chip = step(length(ef*vec2(1.0, 0.75 + 0.5*hc)), 0.14 + 0.24*hc);
+  float rub = step(min(ef.x, ef.y), 0.035 + 0.030*sin(dot(fu, vec2(9.1, 7.3)) + si*2.3 + fc));
+  vec3 beech = vec3(0.76, 0.62, 0.42)*lit;
+  colB = mix(colB, beech, max(chip, rub*0.85));
+  vec3 col = colB;
+  /* the pen where two faces meet (the top's and the side's edges) */
+  ink = max(ink, mmInkP(min(ef.x, ef.y), px/(S*0.5), 1.0)*0.55*wfIn(sd, px)*step(0.5, fc));
   /* the ball: quartered in red and cream, round, a sheen on its crown */
   vec2 bq = q - vec2(0.34, 0.072);
   float ang = atan(bq.y, bq.x);
@@ -45228,7 +45286,14 @@ void main(){
   /* (round 61 repair 131: and the toy chest and its bear, 47, the Nursery's
      and the ward's -- its form is in its paint now, its faces each their
      own value, and the break-up laid lit and unlit blobs across them) */
+#if MM_SH87
+  /* (round 61 repair 142: and the blocks on the rug, 87 -- each face its
+     own value in its paint; the outline's normal and the break-up's blobs
+     lit their faces in 2x2 steps and grey clouds) */
+  if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) N = normalize(vec3(0.0, 0.30, 1.0));
+#else
   if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5)) N = normalize(vec3(0.0, 0.30, 1.0));
+#endif
 #else
   if (vShape > 49.5 && vShape < 52.5) N = normalize(vec3(0.0, 0.30, 1.0));
 #endif
@@ -46369,7 +46434,14 @@ void main(){
        grain, blotch and plank joints, through Ew, ran across the chest's
        painted front and through the bear's belly: "the floor grain shows at
        its belly", survey 36's judge) */
+#if MM_SH87
+    /* (round 61 repair 142: and the nursery's blocks, 87 -- the wing's
+       grain and blotch, through Ew, greyed and mottled their paint: "grey
+       cubes ... washed out against the rug", survey 40's judge) */
+    if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5))
+#else
     if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5))
+#endif
 #elif MM_SH50 || MM_SH51 || MM_SH52   /* (repair 118b, the link budget: by the shapes' own flags) */
     if (vShape > 49.5 && vShape < 52.5)
 #else
