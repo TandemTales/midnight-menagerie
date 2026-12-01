@@ -7260,25 +7260,61 @@ float kitchenWallH(vec2 q, float qpx, out float occ){
     h += plate*0.25;
     col = mix(col, vec3(0.36, 0.36, 0.38)*(lum*1.8 + 0.02), plate);
     rE += cold*plate*0.09*smoothstep(RH + 0.035, RH + 0.06, rqy);
-    /* THE FIRE, between its bars: 0.74 m of grate, the coals a live orange
-       deepening to red at the bottom, the bars black across it */
+    /* THE FIRE, between its bars: 0.74 m of grate. ROUND 61 REPAIR 144 B
+       (survey 41's judge A: "an orange box with red bars for a firebox ...
+       the fire lights nothing"): a DEEP grate of coals in staggered courses
+       to a ragged top, each lump its own size and heat -- a white-gold core
+       in the hottest, orange, a dull red, every lump's edge black -- the
+       fireback's firebrick over them lit from below, and the bars black iron
+       edged by the glow behind them. Drawn: where it was two noise taps. */
     vec2 fq = vec2(rcx, rqy - 0.52);
     float fireB = mmBox(fq, vec2(0.37, 0.24), 0.02);
     float inF = mmCover(-fireB);
-    float bars = (1.0 - smoothstep(0.013, 0.013 + rpx, mmRowX(rcx + 0.05, 0.10))) + (1.0 - smoothstep(0.012, 0.012 + rpx, abs(fq.y - 0.08)));
-    float coal = mmNoise(q*vec2(14.0, 11.0) + uSeed) * 0.6 + mmNoise(q*30.0)*0.4;
-    float hot = smoothstep(0.30, 0.85, coal) * (0.55 + 0.45*smoothstep(-0.24, 0.10, -fq.y));
+    float cy = fq.y + 0.24, crow = floor(cy/0.072);
+    float cxo = rcx + 0.037*mod(crow, 3.0) + 4.0;
+    float hs = mmHash21(vec2(floor(cxo/0.087), crow) + uSeed*0.37);
+    vec2 cl = vec2(mod(cxo, 0.087) - 0.0435, cy - (crow + 0.5)*0.072) - (vec2(fract(hs*7.3), fract(hs*3.1)) - 0.5)*0.016;
+    float lt = length(cl*vec2(1.0, 1.25))/(0.031 + 0.016*fract(hs*13.7));   // 0 a lump's heart, 1 its edge
+    float bedT = 0.05 + 0.03*sin(rcx*21.0 + uSeed);
+    float hr = fract(hs*29.3);
+    float heat = clamp((0.32 + 0.40*hr + 0.32*step(0.80, hr))*(1.10 - 1.6*rcx*rcx) + 0.15*smoothstep(0.10, -0.20, fq.y), 0.0, 1.0)*(1.0 - 0.40*lt*lt);
+    float lump = step(fq.y, bedT)*(1.0 - smoothstep(0.66, 0.90, lt));
+    float bx = mmRowX(rcx + 0.05, 0.10);
+    float bar = max(1.0 - smoothstep(0.016, 0.016 + rpx, bx), 1.0 - smoothstep(0.014, 0.014 + rpx, abs(fq.y + 0.03)));
+    float bk = fq.y - bedT;
+    vec3 fE = lump*vec3(1.0, 0.22 + 0.62*heat*heat, 0.04 + 0.50*heat*heat*heat)*(0.14 + 1.70*heat)   // the coals
+            + step(fq.y, bedT)*(1.0 - lump)*vec3(0.16, 0.025, 0.005)                                  // the black between them
+            + step(0.0, bk)*vec3(1.0, 0.44, 0.13)*0.80*exp(-bk/0.08)*(1.0 - 0.55*(1.0 - smoothstep(0.004, 0.004 + rpx, mmRowX(bk, 0.05))));   // the fireback's firebrick
+    rE += inF*((1.0 - bar)*fE + bar*vec3(1.0, 0.45, 0.14)*0.30*smoothstep(0.008, 0.016, bx));
     col = mix(col, vec3(0.05, 0.03, 0.02), inF);
-    emit += inF * (1.0 - clamp(bars, 0.0, 1.0)) * (0.35 + 1.25*hot);
     /* its brass surround */
     float sur = (1.0 - smoothstep(0.022, 0.022 + rpx, abs(fireB - 0.03)));
     col = mix(col, vec3(0.80, 0.60, 0.28)*(lum*2.4 + 0.03), sur);
     h += sur*0.18;
     gloss = max(gloss, sur);
-    /* the ash pit under it, a faint glow */
-    float ash = mmCover(-mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01));
-    emit += ash * 0.12 * mmNoise(q*9.0);
-    mmPen(mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01), 1.0, 0.8);
+    /* the ash pit under it: its door a fret of slots, the glow through them
+       (where it was a noise tap) */
+    float ashD = mmBox(vec2(rcx, rqy - 0.17), vec2(0.30, 0.08), 0.01);
+    float slot = K144CV(ashD + 0.025)*(1.0 - smoothstep(0.010, 0.010 + rpx, mmRowX(rcx, 0.06)));
+    col = mix(col, lead*2.0, K144CV(ashD));
+    rE += vec3(1.0, 0.36, 0.08)*slot*(0.10 + 0.22*mmHash11(floor(rcx/0.06) + 5.0));
+    /* THE HEARTH at the range's foot: a kerb of glazed tiles, red and buff
+       by turns, its top arris lit by the fire nearest it; on it the ash
+       spilt from the pit in a low drift, embers alive in it */
+    float hth = K144CV(rax - RW - 0.10)*K144CV(rqy - 0.075);
+    float tI = floor(rcx/0.075);
+    vec3 tile = mix(vec3(0.46, 0.15, 0.07), vec3(0.52, 0.40, 0.25), step(0.5, mod(tI, 2.0)))*(0.80 + 0.35*mmHash11(tI + 3.1))*(lum*1.8 + 0.02);
+    col = mix(col, tile, hth);
+    h = mix(h, 1.12, hth);
+    vec2 ap = vec2(rcx - 0.02, rqy - 0.075);
+    float ashH = (length(ap/vec2(0.27, 0.032)) - 1.0)*0.032;
+    float onAsh = K144CV(ashH)*step(0.0, ap.y);
+    col = mix(col, vec3(0.30, 0.28, 0.26)*(lum*1.8 + 0.02)*(0.75 + 0.40*smoothstep(0.0, 0.03, ap.y)), onAsh);
+    vec2 ep = vec2(mod(rcx, 0.034) - 0.017, ap.y - 0.012*mmHash11(floor(rcx/0.034)));
+    float emb = onAsh*K144CV(length(ep) - 0.009)*step(0.45, mmHash11(floor(rcx/0.034) + 9.0));
+    rE += vec3(1.0, 0.40, 0.10)*emb*1.1
+        + vec3(1.0, 0.60, 0.30)*hth*(0.30*smoothstep(0.058, 0.075, rqy) + 0.04)*exp(-rax/0.55);
+    K144PEN(min(min(abs(ashD), abs(rqy - 0.075) + 9.0*step(RW + 0.10, rax)), min(abs(ashH) + 9.0*step(ap.y, 0.0), mmRowX(rcx, 0.075) + 9.0*max(step(0.075, rqy), step(RW + 0.10, rax)))), 0.8);
     /* THE OVENS, one each side (repair 144 A): the door nickel-trimmed round
        its edge, a sunk panel in it with its bevels and a raised oval boss in
        the panel; a brass knob on its latch side and the damper knob over it
@@ -7350,6 +7386,11 @@ float kitchenWallH(vec2 q, float qpx, out float occ){
     col = mix(col, objC*(lum*2.4 + 0.02)*(0.75 + 0.5*smoothstep(0.05, -0.05, ox)), obj);
     h += obj*0.25;
     gloss = max(gloss, obj);
+    /* (repair 144 B: the firelight raking the range's own forms -- every
+       bevel, frame, the rail and the knobs lit as each faces the grate, by
+       the fire's reach: light on the forms, never a pool) */
+    vec2 toF = -vec2(rcx, rqy - 0.50)/max(length(vec2(rcx, rqy - 0.50)), 1e-3);
+    rE += vec3(1.00, 0.58, 0.26)*fk*kn.z*max(dot(kn.xy, toF), 0.0)*0.45;
     /* (repair 144: the light the range's iron gives back, folded into the
        wall's own emission, its colour with it) */
     vec3 eT = emit*emitC + rE;
