@@ -16677,7 +16677,7 @@ uniform float uNearClean;
    long bones and fallen rubble. Zero in every other room. */
 uniform vec4  uLitter;
 uniform float uLitterK;
-#if MM_RUGK == 6 || MM_R25W == 4
+#if MM_RUGK == 6 || MM_R25W == 4 || MM_PAT == 13   /* (repair 148 B: the maze's nearest plinths too -- it reads the first four) */
 uniform vec4  uKnFoot[6];      // (round 41 graft: the doghouses' feet -- floor-local x, y, half-width, on; repair 122: the churchyard's six nearest stones -- world x, z, the plinth's half-length, on)
 #endif
 #if MM_R25W == 4
@@ -18471,7 +18471,20 @@ void main(){
                0.24, so the drifts against the hedge foot, the kerb and in
                the clumps stand out of it -- both 107 judges: "an even
                scatter; nothing drifts") */
-            float dens = clamp(max(dr*0.85, max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
+            /* ROUND 61 REPAIR 148 B: AND DRIFTED AGAINST THE PLINTHS' FEET (survey
+               42: "drift against the plinth feet") -- the four nearest urns,
+               statues and topiary boxes standing on the lawn (uKnFoot, world
+               x, z, the foot's half-width), banked round each foot, deepest
+               along its front and ragged at its own reach */
+            float dP148 = 0.0;
+            for (int i = 0; i < 4; i++) {
+              vec4 K = uKnFoot[i];
+              vec2 q = vWorld.xz - K.xy;
+              float eP = length(max(abs(q) - vec2(K.z), 0.0));
+              float reach = (0.40 + 0.07*sin(q.x*7.0 + K.x*3.1)*sin(q.y*6.0 + K.y*2.0))*(0.70 + 0.30*step(0.0, q.y));
+              dP148 = max(dP148, (1.0 - smoothstep(0.30*reach, reach, eP))*K.w);
+            }
+            float dens = clamp(max(max(dr*0.85, dP148*0.90), max(kb*0.65, wf*0.85)) + 0.24, 0.0, 0.94)*step(uRunner + 0.10, pxdL);
             /* (round 61 repair 114 B: and on the walk -- a few scattered over
                its middle, thicker toward each kerb, where they drift) */
             dens += (0.05 + 0.80*smoothstep(uRunner - 0.40, uRunner - 0.02, pxdL))*step(pxdL, uRunner);
@@ -18604,7 +18617,16 @@ void main(){
               float gnd = 0.10 + 0.16*r107Ms + 0.05*r107Wd + 0.22*r110Op - 0.07*r110Br;      // between the tufts: the sward's own dark (an open patch's short sward lighter, bare earth dark)
               float tv = mix(gnd, tf.y*mix(1.0, 0.80, r107Lz)*(1.0 + 0.30*r107Wd)*(1.0 - 0.12*r110Cl), tf.x);
               pat += (tv - 0.31)*1.60*tRes*turf;
-              r148V = mix(0.36, tv, tRes);
+              /* ROUND 61 REPAIR 148 B: MOWN IN STRIPES OF NAP. The lanes round
+                 22 laid (st, 1.4 m, running away to the hedge) as the mower
+                 left them: the grass of one lane laid away from the eye, its
+                 blades showing their lit backs, the next laid toward it, its
+                 blades and the sward between them a step darker -- the turf's
+                 own drawn value, so a tuft keeps its root-to-tip; stronger
+                 with distance, where a mown lawn's stripes read most, and so
+                 the lawn recedes */
+              float nap148 = (st - 0.5)*2.0*mix(0.10, 0.24, smoothstep(2.0, 12.0, length(pq - uCamera.xz)))*(1.0 - r107Wd)*(1.0 - r107Ms);
+              r148V = mix(0.36, tv - (0.18*r110Op + 0.12*r107Ms)*(1.0 - tf.x), tRes)*(1.0 + nap148);   // (an open patch's short sward and a moss cushion only a little over the sward, never a pale felt)
               r107Res = tRes*turf;
               r110Bl = tf.x*tRes*turf*step(uRunner + 0.12, pxdL);   // (on the lawn only, not the walk the tufts were also run under)
               /* the bare earth is earth where no tuft stands over it */
@@ -18647,7 +18669,7 @@ void main(){
                wind's clumps on the open turf, so they lie two deep there) */
             float dH110 = (1.0 - smoothstep(0.05, 0.75, footD))*step(uRunner + 0.12, pxdL)
                         * (0.62 + 0.34*sin((w.x + w.y)*1.7 + 0.9*sin(w.y*0.6 - w.x*0.5)));
-            float dens1 = max(max(dK110, dH110), dr*0.70*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf)
+            float dens1 = max(max(dK110, dH110), max(dr*0.70, dP148)*step(uRunner + 0.12, pxdL));   // (and piled two deep in the wind's clumps on the open turf; repair 148 B: and against the plinths)
             float lCov = 0.0, lPt = 0.0;
             for (int L = 0; L < 3; L++) {
               float fL = float(L);
@@ -18671,7 +18693,7 @@ void main(){
               float ca = cos(la), sa = sin(la);
               vec2 lr = vec2(ca*lp.x + sa*lp.y, -sa*lp.x + ca*lp.y);
               float xn = clamp(lr.x/Ls, -1.0, 1.0);
-              float curlK = step(0.75, fract(lh.y*29.0));             // one in four curled over
+              float curlK = step(0.62, fract(lh.y*29.0));             // one in four curled over (repair 148 B: nearer two in five)
               float Wd = Ls*mix(0.48, 0.26, curlK)*(0.80 + 0.40*fract(lh2.x*17.0))*(1.0 + 0.20*step(0.5, fL));   // (repair 114 B: the drift's leaves a little broader, lime and yew mixed)
               float yc = lr.y - (fract(lh.x*51.3) - 0.5)*1.1*Wd*(1.0 - xn*xn);   // across, from its bent midrib
               float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn);
@@ -18695,7 +18717,7 @@ void main(){
               float fold = clamp(1.0 - abs(yc)/max(mpN*1.2, Wd*0.18), 0.0, 1.0)*(1.0 - curlK);
               float rim = clamp(1.0 + dE/(mpN*1.8), 0.0, 1.0)*step(0.25, face);
               float lPat = 0.26 + 0.20*fract(lh.y*7.3) + 0.52*litH - 0.30*fold + 0.42*rim
-                         + curlK*(0.16*litH - 0.10*(1.0 - litH));
+                         + curlK*(0.22*litH - 0.24*(1.0 - litH));   // (repair 148 B: a curled leaf's lit edge over its darker underside, 0.16/0.10 -> 0.22/0.24)
               /* (round 61 repair 110 B: a near leaf's side veins, running out
                  from the midrib toward its tip -- judge 2: "no leaf has a
                  curl, vein"; and a curled leaf's edge rolled up, a lit lip
@@ -18708,7 +18730,7 @@ void main(){
                 float lipD = (hw - abs(yc))/max(mpL*1.4, Wd*0.26);
                 float lip = clamp(1.0 - lipD, 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK*step(0.0, -dE);
                 float hol = clamp(1.0 - abs(lipD - 1.6), 0.0, 1.0)*step(0.0, yc*(fract(lh.x*7.9) - 0.5))*curlK;
-                lPat += vRes*(-0.12*vein + 0.26*lip - 0.16*hol);
+                lPat += vRes*(-0.12*vein + 0.36*lip - 0.26*hol);   // (repair 148 B: the lip 0.26 -> 0.36, its hollow 0.16 -> 0.26)
               }
               float sel = L == 0 ? 1.0 : step(0.5, leaf);
               float cN = lCov + leaf*(1.0 - lCov);
@@ -19345,6 +19367,7 @@ void main(){
              The lawn's shade behind it is the one it had, its width kept,
              begun where the top ends on the screen. */
           float edge, kTopW = 0.0, kOn = 1.0, kvv = 0.5;
+          float fr148 = 0.0, fV148 = 0.5;   // (round 61 repair 148 B: the grass over the kerb, its cover and value)
           {
             const float KH = 0.06, KW = 0.13;
             vec2 camW = w + vec2(uCamera.x - vWorld.x, vWorld.z - uCamera.z);
@@ -19378,11 +19401,42 @@ void main(){
             pat = mix(pat, kPat, edge);
             r114Kb = edge*mix(-0.70, mix(-0.42 + 0.14*hS - 0.20*crease, 0.06 + 0.30*aIn - 0.22*aOut + 0.12*(kvv - 0.5), kTopW), kOn);
             r114Rim = max(r114Rim*(1.0 - edge), aIn*kTop*kOn);
+            /* ROUND 61 REPAIR 148 B: THE TURF OVER THE KERB. Survey 42: "where
+               the lawn meets the path it fades in a soft gradient, with no
+               crisp turf edge over the kerb". The verge's grass grows over
+               the back of the kerb in CLUMPS, one in about every other
+               22 cm stride, each its own length along the stone and its own
+               reach over the top (three to eight centimetres, longest at
+               its middle); in a clump the blades two centimetres apart, each
+               its own reach and lean, pointed toward the walk, dark at the
+               back arris and lit to the tip, crisp against the stone */
+            {
+              float dB = uRunner + KW - qd;
+              float cq = ky/0.22 + kS*0.37;
+              float ch = mmHash11(floor(cq)*5.71 + kS*2.9);
+              float cu = (fract(cq) - 0.5 - 0.30*(fract(ch*7.3) - 0.5))/(0.18 + 0.22*fract(ch*3.7));
+              float cR = (0.040 + 0.055*fract(ch*13.1))*max(1.0 - cu*cu, 0.0)*step(0.45, ch);
+              float lean = (fract(ch*17.9) - 0.5)*1.2;
+              float fq = (ky - lean*dB)/0.019 + kS*0.41;
+              float fh = mmHash11(floor(fq)*7.13 + kS*3.3);
+              float fu = abs(fract(fq) - 0.5)*2.0/(0.60 + 0.35*fract(fh*11.3));
+              float fR = cR*(0.45 + 0.55*fract(fh*5.7));
+              float fT = clamp(dB/max(fR, 1e-3), 0.0, 1.0);
+              fr148 = clamp((fR*(1.0 - fu) - dB)/mpp.x + 0.5, 0.0, 1.0)*step(fu, 1.0)*kTop*kOn*smoothstep(0.016, 0.006, mpp.x);
+              fV148 = 0.18 + 0.58*fT*sqrt(fT);
+              pat = mix(pat, fV148, fr148);
+              r114Kb *= 1.0 - fr148;
+              r114Rim *= 1.0 - fr148;
+            }
           }
           turf *= 1.0 - edge;
           earth *= 1.0 - edge;
           cellv = mix(cellv, 0.42 + 0.30*kvv, edge);
           r25Walk = max(r25Walk, edge);
+          turf = max(turf, fr148);                                   // (repair 148 B: the blades over the kerb are turf)
+          r25Walk *= 1.0 - fr148;
+          r148V = mix(r148V, fV148, fr148);
+          r107Tip = max(r107Tip, fr148*smoothstep(0.55, 0.95, fV148 - 0.30)*0.8);
           r29Edge = edge*kOn;
 #else
           float ed = abs(pxd - uRunner - 0.06);
@@ -22418,6 +22472,7 @@ void main(){
     float sw148 = 1.0 - smoothstep(0.10, 0.42, r148V);
     vec3 hT148 = mix(vec3(0.66, 1.12, 0.58), vec3(0.50, 1.05, 1.00), sw148);
     hT148 = mix(hT148, vec3(1.22, 1.06, 0.62), r107Wd*0.80);   // (a withered patch's in its straw)
+    hT148 = mix(hT148, vec3(0.82, 1.04, 0.98), clamp(r107Tip*2.6, 0.0, 1.0)*0.85*turf);   // (repair 148 B: a tip catching the moon, cool)
     float g148 = clamp((turf - 0.10)/0.90, 0.0, 1.0);          // (a leaf lying on the turf keeps the lift it had)
     alb += uAlbLift*((1.0 - g148) + g148*hT148*max(0.26 + 4.70*r148V, 0.0));
   }
@@ -26012,6 +26067,14 @@ void main(){
       col = mix(col, wat, r121Pd);
     }
   }
+#endif
+#if MM_PAT == 13
+  /* (round 61 repair 148 B: the tufts' tips catch the MOON, a cold grey-green
+     over whatever lamp lights the blade below them -- in the lanterns' warm
+     pool a tip was a hot sap green. Here, after the near pools and the lamp
+     behind the eye are laid on, so it is the tip's whole light; r107Tip is
+     a blade's top quarter at its pixel cover, and a tip is narrow) */
+  col = mix(col, vec3(mmLum(col))*vec3(0.74, 1.06, 0.94)*1.05, clamp(r107Tip*2.6, 0.0, 1.0)*0.70*turf);   // (on the turf: the tufts are also run under the walk)
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
 #if MM_FLAGK == 4
