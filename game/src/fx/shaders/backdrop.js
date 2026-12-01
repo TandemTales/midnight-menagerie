@@ -17241,10 +17241,12 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
        wine field, a heart in a lozenge cartouche and a crowned crest in turn;
        a bottle-green border with a gold vine, a heart and a leaf in turn in
        its loops;
-     3 the dormitory's: a worn, homely kilim, faded -- rose bands with one
-       stepped diamond and three small ones in turn, striped bands between,
-       a narrow indigo border with its running teeth.
-   And on all three it is WOVEN, not printed: rows of knots lit on their
+     3 the dormitory's: its own night-sky drugget of starred roundels (repair
+       r41), drawn in its own block below and not by rnRunner -- repair 137
+       gave it a kilim, which lost to the drugget with both of survey 39's
+       judges ("its far third sinks into a patternless dark maroon"), so
+       repair 137b put the drugget back, as it was at bd4fa4d3.
+   And on the first two it is WOVEN, not printed: rows of knots lit on their
    crowns toward the key (rnPile), every motif edge covered over its own pixel
    along its own normal (the floor's Jacobian, taken in uniform flow, gRnJx
    and gRnJy), worn paler and flatter down the middle where the feet go, a
@@ -17268,7 +17270,7 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
 #endif
 #endif
 #endif
-#if MM_RUND != 0
+#if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
 float gRnPX, gRnPY;  // a pixel's width across the runner and along it, metres
 /* a pixel's width, in metres, along the unit normal n */
@@ -17305,9 +17307,12 @@ vec2 rnHeart(vec2 p, float s, float ay){
   vec2 q = vec2(abs(p.x), p.y/ay + 0.20*s);
   vec2 px = vec2(gRnPX, gRnPY/ay);
   vec2 n = vec2(0.8034, -0.5951);   // normalize(1.35, -1)
-  vec2 dc = q - vec2(0.48*s, 0.30*s);
+  /* (repair 137b B: its lobes 0.40 s out, not 0.48 s, so the cleft between
+     them is a dip and not a notch -- "the hearts split or notched" -- and
+     the wedge still tangent to them) */
+  vec2 dc = q - vec2(0.40*s, 0.30*s);
   float l = length(dc);
-  vec2 wedge = rnAnd(vec2(dot(q, n) - 0.7274*s, dot(abs(n), px)), vec2(q.y - 0.12*s, px.y));
+  vec2 wedge = rnAnd(vec2(dot(q, n) - 0.6628*s, dot(abs(n), px)), vec2(q.y - 0.12*s, px.y));
   return rnOr(vec2(l - 0.52*s, dot(abs(dc), px)/max(l, 1e-5)), wedge);
 }
 /* a crest's shield: |x| < a, its top at t, its point toward you at -bt */
@@ -17316,26 +17321,6 @@ vec2 rnShield(vec2 p, float a, float t, float bt){
   vec2 n = normalize(vec2(bt, -a));
   return rnAnd(rnAnd(vec2(q.x - a, gRnPX), vec2(q.y - t, gRnPY)),
                vec2(dot(q, n) - a*bt/length(vec2(a, bt)), rnPn(n)));
-}
-#endif
-#if MM_RUND == 3
-/* a kilim's STEPPED lozenge, half-diagonals a and b, in steps s along the
-   runner: its tread's distance across in this row and the rows either side
-   (d), and how far the pixel lies over the riser into each (wt) -- each
-   riser covered over the pixel along the runner, each tread over the pixel
-   across it. A row past the point is empty, not a pixel-wide spike. */
-vec4 rnStepD(vec2 p, float s){
-  vec2 q = abs(p);
-  float k = floor(q.y/s), fy = q.y - k*s;
-  return vec4(q.x, k, clamp(0.5 - fy/gRnPY, 0.0, 0.5), clamp(0.5 - (s - fy)/gRnPY, 0.0, 0.5));
-}
-/* ...a half-width a at its middle row, kb less each row out, and m whole rows
-   in (a kilim's outline is a row of its weave, so a ring is one row wide and
-   its steps join corner to corner) */
-float rnStep(vec4 st, float a, float kb, float m){
-  vec3 wd = a - kb*(vec3(st.y, max(st.y - 1.0, 0.0), st.y + 1.0) + m);
-  vec3 c = clamp(0.5 - (st.x - wd)/gRnPX, 0.0, 1.0)*step(1e-4, wd);
-  return c.x*(1.0 - st.z - st.w) + c.y*st.z + c.z*st.w;
 }
 #endif
 /* THE PILE: rows of knots across the runner, each row half a knot on from the
@@ -17361,35 +17346,67 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
   /* metres inside the nearer of its two ends */
   float tEnd = min(uSpan.y*0.5 - 3.2 - p.y, p.y + uSpan.y*0.5 - 0.5);
   vec3 col, bind, head;
-  vec2 kn;
+  const vec2 kn = vec2(0.022, 0.055);
   float amp;
+  /* (repair 137b C: WOVEN IN THE SAME ROWS. Where a pass of weft -- half a
+     row of knots -- is two pixels or more, each figure takes its dye at
+     that pass's centre line, so
+     its slanted and curved edges step row by row as a carpet's do and are
+     not laid over the pile; across the warp its edges stay on the pixel.
+     Its edges are covered over half a pass along the runner (fY; the
+     pixel's own pY still sets how much is drawn), so a pass an edge
+     crosses near its centre takes its share of both dyes. (Stepped by
+     whole rows of knots, the Foyer's gul lost its ink outline and its boss
+     at the frame's foot.) The guard lines and the
+     selvedge run straight down the warp, as woven lines do; smaller rows,
+     every edge over its own pixel as before) */
+  const float kr = 0.5*kn.y;   // (two passes of weft to a row of knots)
+  float kRow = floor(p.y/kr);
+  float kq = smoothstep(1.6, 2.4, kr/pY);
+  vec2 q = vec2(p.x, mix(p.y, (kRow + 0.5)*kr, kq));
+  float aq = abs(q.x), iq = hw - aq;
+  gRnPY = mix(pY, max(pY, 0.5*kr), kq);
+  float fX = gRnPX, fY = gRnPY;
 #if MM_RUND == 1
   /* THE FOYER'S TURKEY RUNNER */
   const vec3 MAD = vec3(0.47, 0.080, 0.062), MAD2 = vec3(0.30, 0.052, 0.046), IND = vec3(0.065, 0.10, 0.29);
   const vec3 GLD = vec3(0.74, 0.55, 0.21), IVO = vec3(0.80, 0.73, 0.58), INK = vec3(0.035, 0.04, 0.10);
-  const float BI = 0.45, P = 1.70;
+  /* (repair 137b B: the field runs to the inner gold guard's own inner
+     edge, 0.433, not 0.45 -- the 1.7 cm of madder stripe between them was
+     the field's own dye, so a half-gul's cut fell short of the gold line
+     and read as a fragment: now it is cut clean along that line) */
+  const float BI = 0.433, P = 1.70;
   float F = hw - BI;
+  /* (repair 137b A: READABLE TO THE WALL. How much of a figure is drawn
+     goes by its length in pixels along the runner, and it is never faded:
+     all of it; then its outline and its centre; then its outline only, the
+     outline never under a pixel and a third along its own normal, so up the
+     room the gul is still a light ring on the madder; its own mean only
+     under four pixels) */
+  float sG = 0.88/pY;
+  float dIn = smoothstep(9.0, 14.0, sG), dC = smoothstep(5.0, 7.0, sG);
   /* the field: madder, the guls linked down its centre by an indigo bar */
   col = mix(MAD, IND, rnBand(p.x, 0.020, pX));
-  float k = floor(p.y/P + 0.5);
-  vec2 g = vec2(p.x, p.y - k*P);                      // from the major gul's centre
-  vec2 h = vec2(p.x, p.y - (floor(p.y/P) + 0.5)*P);  // from the minor gul's
+  float k = floor(q.y/P + 0.5);
+  vec2 g = vec2(q.x, q.y - k*P);                      // from the major gul's centre
+  vec2 h = vec2(q.x, q.y - (floor(q.y/P) + 0.5)*P);  // from the minor gul's
   /* the major gul: a quartered octagon, ink, ivory, its opposite quarters
      alike -- old gold and dark madder -- a hooked lozenge in each, indigo on
      the gold and gold on the madder, a gold octagon at its heart */
   {
-    float qm = 0.5 + 0.5*clamp(g.x/pX, -1.0, 1.0)*clamp(g.y/pY, -1.0, 1.0);
-    vec3 gc = mix(GLD*0.80, MAD2, qm);
-    gc = mix(gc, IVO, max(rnBand(g.x, 0.012, pX), rnBand(g.y, 0.012, pY)));
-    gc = mix(gc, mix(IND, GLD, qm), rnCov(rnOct(abs(g) - vec2(0.225, 0.195), 0.090, 0.080, 1.0), 0.0));
+    float qm = 0.5 + 0.5*clamp(g.x/fX, -1.0, 1.0)*clamp(g.y/fY, -1.0, 1.0);
+    vec3 gc = mix(MAD2, mix(GLD*0.80, MAD2, qm), dIn);
+    gc = mix(gc, IVO, max(rnBand(g.x, 0.012, fX), rnBand(g.y, 0.012, fY))*dIn);
+    gc = mix(gc, mix(IND, GLD, qm), rnCov(rnOct(abs(g) - vec2(0.225, 0.195), 0.090, 0.080, 1.0), 0.0)*dIn);
     vec2 e0 = rnOct(g, 0.125, 0.115, 1.40);
-    gc = mix(gc, INK, rnCov(e0, 0.0));
-    gc = mix(gc, GLD, rnCov(e0, 0.015));
-    gc = mix(gc, IND, rnCov(e0, 0.078));
+    gc = mix(gc, INK, rnCov(e0, 0.0)*dIn);
+    /* (its centre a gold boss, never under a pixel and four-fifths tall) */
+    gc = mix(gc, GLD, rnCov(e0, min(0.015, 0.115 - 0.9*e0.y))*dC);
+    gc = mix(gc, IND, rnCov(e0, 0.078)*dIn);
     vec2 e1 = rnOct(g, 0.50, 0.44, 1.40);
     col = mix(col, INK, rnCov(e1, 0.0));
     col = mix(col, IVO, rnCov(e1, 0.018));
-    col = mix(col, gc, rnCov(e1, 0.046));
+    col = mix(col, gc, rnCov(e1, max(0.046, 0.018 + 1.3*e1.y)));
   }
   /* the minor gul between: an eight-pointed star in gold, ink-edged, round
      an ivory lozenge with a madder heart and an indigo eye */
@@ -17398,169 +17415,159 @@ vec3 rnRunner(vec2 p, float hw, vec2 kd, float fr){
     col = mix(col, INK, rnCov(e2, 0.0));
     col = mix(col, GLD, rnCov(e2, 0.016));
     vec2 e3 = rnOct(h, 0.14, 0.13, 1.0);
-    col = mix(col, IVO, rnCov(e3, 0.0));
-    col = mix(col, MAD, rnCov(e3, 0.016));
-    col = mix(col, IND, rnCov(e3, 0.072));
+    col = mix(col, IVO, rnCov(e3, 0.0)*dIn);
+    /* (up the room the star's heart a madder eye, never under a pixel) */
+    col = mix(col, MAD, rnCov(e3, mix(min(0.0, 0.13 - 0.9*e3.y), 0.016, dIn))*dC);
+    col = mix(col, IND, rnCov(e3, 0.072)*dIn);
   }
   /* the field runs on under the border: a half-gul at each edge beside the
-     star, and an ivory lozenge beside each major gul */
+     star, and an ivory lozenge beside each major gul. (Repair 137b B: the
+     half-gul is the major gul's own half, in its dyes -- ink, an ivory
+     ring, its old gold and dark madder halves either side of an ivory line,
+     a gold boss with an indigo eye -- and not an indigo shape, which ran
+     into the indigo border and read as a notch in the guard) */
   {
-    vec2 e = vec2(ax - F, h.y);
+    vec2 e = vec2(aq - F, h.y);
     vec2 e4 = rnOct(e, 0.24, 0.27, 1.40);
+    float qh = 0.5 + 0.5*clamp(h.y/fY, -1.0, 1.0);
+    vec3 hc = mix(MAD2, mix(GLD*0.80, MAD2, qh), dIn);
+    hc = mix(hc, IVO, rnBand(h.y, 0.012, fY)*dIn);
     col = mix(col, INK, rnCov(e4, 0.0));
     col = mix(col, IVO, rnCov(e4, 0.016));
-    col = mix(col, IND, rnCov(e4, 0.036));
-    col = mix(col, GLD, rnCov(e4, 0.165));
-    col = mix(col, IVO, rnCov(rnOct(vec2(ax - 0.70, g.y), 0.05, 0.075, 1.0), 0.0));
+    col = mix(col, hc, rnCov(e4, max(0.040, 0.016 + 1.3*e4.y)));
+    vec2 e6 = rnOct(e, 0.085, 0.100, 1.40);
+    col = mix(col, INK, rnCov(e6, 0.0)*dIn);
+    col = mix(col, GLD, rnCov(e6, min(0.014, 0.100 - 0.9*e6.y))*dC);
+    col = mix(col, IND, rnCov(e6, 0.060)*dIn);
+    col = mix(col, IVO, rnCov(rnOct(vec2(aq - 0.70, g.y), 0.05, 0.075, 1.0), 0.0));
   }
-  /* where a gul is a few pixels: the field's mean */
-  col = mix(vec3(0.42, 0.17, 0.13), col, mmLod(0.55, pY));
+  /* where a gul is under four pixels: the field's mean */
+  col = mix(vec3(0.42, 0.17, 0.13), col, smoothstep(3.0, 4.5, sG));
   /* THE BORDER: indigo between madder guard stripes, each with a gold line
      down it, carrying a madder octagon quartered in ivory and a gold lozenge
      round a madder heart in turn */
   {
     vec3 bc = mix(MAD, IND, rnBand(ins - 0.235, 0.165, pX));
     const float PB = 0.46;
-    float kb = floor(p.y/PB + 0.5), alt = mod(kb, 2.0);
-    vec2 b = vec2(ins - 0.235, p.y - kb*PB);
+    float kb = floor(q.y/PB + 0.5), alt = mod(kb, 2.0);
+    vec2 b = vec2(iq - 0.235, q.y - kb*PB);
     vec2 e5 = rnOct(b, mix(0.105, 0.120, alt), mix(0.125, 0.155, alt), mix(1.40, 1.0, alt));
     vec3 mc = mix(bc, INK, rnCov(e5, 0.0));
     mc = mix(mc, mix(MAD, GLD, alt), rnCov(e5, 0.014));
-    mc = mix(mc, mix(IVO, MAD, alt), mix(max(rnBand(b.x, 0.010, pX), rnBand(b.y, 0.012, pY))*rnCov(e5, 0.030), rnCov(e5, 0.070), alt));
-    bc = mix(mix(bc, vec3(0.22, 0.11, 0.19), 0.30), mc, mmLod(0.16, pY));
+    mc = mix(mc, mix(IVO, MAD, alt), mix(max(rnBand(b.x, 0.010, fX), rnBand(b.y, 0.012, fY))*rnCov(e5, 0.030), rnCov(e5, 0.070), alt));
+    /* (repair 137b A: up the room, where a motif is a few pixels long, it
+       is a block of its own dye -- the lozenge's gold, the octagon's rose --
+       in turn down the indigo, the gaps between them closing as they shrink;
+       never the border faded to its mean while the blocks are over four
+       pixels) */
+    float hl = 0.5*PB - 0.08*smoothstep(1.5, 3.0, 0.08/pY);
+    float bx = rnBand(b.x, 0.112, fX);
+    vec3 bk = mix(mix(MAD, IVO, 0.30), GLD, alt);
+    vec3 fb = mix(bc, bk, rnBand(b.y, hl, fY)*bx);
+    fb = mix(mix(bc, mix(mix(MAD, IVO, 0.30), GLD, 0.5), bx), fb, smoothstep(3.5, 5.0, PB/pY));
+    bc = mix(fb, mc, smoothstep(5.0, 9.0, 0.28/pY));
     bc = mix(bc, GLD, max(rnBand(ins - 0.047, 0.010, pX), rnBand(ins - 0.422, 0.011, pX)));
     col = mix(col, bc, rnIn(ins - BI, pX));
   }
   bind = IND*0.58; head = MAD2;
-  kn = vec2(0.022, 0.055); amp = 0.38;
+  amp = 0.46;   // (repair 137b C: the pile at its full strength, 0.38 before)
 #elif MM_RUND == 2
   /* THE HEART'S OWN */
   const vec3 WIN = vec3(0.50, 0.085, 0.11), GRN = vec3(0.10, 0.25, 0.17), GLD = vec3(0.80, 0.60, 0.25);
   const vec3 IVO = vec3(0.84, 0.76, 0.58), CRM = vec3(0.70, 0.12, 0.11), INK = vec3(0.05, 0.035, 0.035);
+  /* (repair 137b A: the border's green a step lighter than the cartouches',
+     so at a grazing angle it does not sink into the shadowed boards) */
+  const vec3 GRB = vec3(0.14, 0.33, 0.22);
   const float BI = 0.38, P = 1.90;
   /* the field: wine, its medallions on a gold stem */
   col = mix(WIN, GLD, rnBand(p.x, 0.010, pX));
-  float k = floor(p.y/P + 0.5);
-  vec2 g = vec2(p.x, p.y - k*P);
+  float k = floor(q.y/P + 0.5);
+  vec2 g = vec2(q.x, q.y - k*P);
+  /* (repair 137b A: as the Foyer's -- all of a figure; its outline and its
+     heart; its outline only, never under a pixel and a third; its mean
+     under four pixels) */
+  float sG = mix(1.60, 1.0, mod(k, 2.0))/pY;
+  float dIn = smoothstep(9.0, 14.0, sG), dC = smoothstep(5.0, 7.0, sG);
   if (mod(k, 2.0) < 0.5) {
     /* a heart in a lozenge cartouche: ink, ivory, bottle green, gold
        pendants at its points, the heart gold round a crimson heart */
     vec2 e0 = rnOct(g, 0.50, 0.80, 1.0);
     col = mix(col, INK, rnCov(e0, 0.0));
     col = mix(col, IVO, rnCov(e0, 0.018));
-    col = mix(col, GRN, rnCov(e0, 0.042));
-    col = mix(col, GLD, rnCov(rnOct(vec2(g.x, abs(g.y) - 0.62), 0.035, 0.07, 1.0), 0.0));
+    col = mix(col, GRN, rnCov(e0, max(0.042, 0.018 + 1.3*e0.y)));
+    col = mix(col, GLD, rnCov(rnOct(vec2(g.x, abs(g.y) - 0.62), 0.035, 0.07, 1.0), 0.0)*dIn);
     vec2 e1 = rnHeart(g, 0.215, 1.5);
-    col = mix(col, INK, rnCov(e1, 0.0));
-    col = mix(col, GLD, rnCov(e1, 0.016));
-    col = mix(col, CRM, rnCov(rnHeart(g - vec2(0.0, 0.035), 0.125, 1.5), 0.0));
+    col = mix(col, INK, rnCov(e1, 0.0)*dIn);
+    col = mix(col, GLD, rnCov(e1, 0.016*dIn)*dC);
+    col = mix(col, CRM, rnCov(rnHeart(g - vec2(0.0, 0.035), 0.125, 1.5), 0.0)*dIn);
   } else {
     /* a crest: a gold shield, ink-edged, crowned, a crimson heart on its
        green field */
     vec2 e0 = rnShield(g, 0.29, 0.34, 0.58);
     col = mix(col, INK, rnCov(e0, 0.0));
     col = mix(col, GLD, rnCov(e0, 0.016));
-    col = mix(col, GRN, rnCov(e0, 0.046));
+    col = mix(col, GRN, rnCov(e0, max(0.046, 0.016 + 1.3*e0.y)));
+    /* (repair 137b B: ONE DRAWING. The heart on the shield whole, edged in
+       the shield's gold so it does not split against the green; the crown
+       SEATED on the shield -- its band from the shield's top edge up, its
+       three points standing on the band -- where it had floated 4 cm above
+       as a stray bar) */
     vec2 e1 = rnHeart(g - vec2(0.0, 0.02), 0.14, 1.5);
-    col = mix(col, INK, rnCov(e1, 0.0));
-    col = mix(col, CRM, rnCov(e1, 0.012));
-    float cr = rnBand(g.y - 0.400, 0.022, pY)*rnIn(abs(g.x) - 0.21, pX);
-    cr = max(cr, rnCov(rnOct(vec2(abs(g.x) - (abs(g.x) > 0.06 ? 0.14 : 0.0), g.y - 0.47), 0.038, 0.075, 1.0), 0.0));
+    col = mix(col, GLD, rnCov(e1, 0.0)*dC);
+    col = mix(col, CRM, rnCov(e1, 0.014)*dIn);
+    float cr = rnBand(g.y - 0.362, 0.022, fY)*rnIn(abs(g.x) - 0.21, fX);
+    cr = max(cr, rnCov(rnOct(vec2(abs(g.x) - (abs(g.x) > 0.07 ? 0.14 : 0.0), g.y - 0.43), 0.038, 0.075, 1.0), 0.0));
     col = mix(col, GLD, cr);
   }
   /* a gold flower either side between them */
   {
-    vec2 fl = vec2(ax - 0.53, p.y - (floor(p.y/P) + 0.5)*P);
+    vec2 fl = vec2(aq - 0.53, q.y - (floor(q.y/P) + 0.5)*P);
     vec2 e3 = rnOct(fl, 0.080, 0.110, 1.0);
     col = mix(col, GLD, rnCov(e3, 0.0));
     col = mix(col, CRM, rnCov(e3, 0.040));
   }
-  col = mix(vec3(0.42, 0.15, 0.14), col, mmLod(0.60, pY));
+  col = mix(vec3(0.42, 0.15, 0.14), col, smoothstep(3.0, 4.5, sG));
   /* THE BORDER: bottle green between a gold and an ivory guard, a gold vine
      running down it, a crimson heart and a gold leaf in turn in its loops */
   {
-    vec3 bc = mix(WIN, GRN, rnBand(ins - 0.205, 0.140, pX));
+    float gb = rnBand(ins - 0.205, 0.140, pX);
+    vec3 bc = mix(WIN, GRB, gb);
     const float PV = 0.56, AV = 0.062, KV = 6.2832/PV;
-    float sv = sin(p.y*KV), cv = cos(p.y*KV);
+    float sv = sin(q.y*KV), cv = cos(q.y*KV);
     vec2 nv = normalize(vec2(1.0, -AV*KV*cv));
-    vec3 mc = mix(bc, GLD, rnBand((ins - 0.205 - AV*sv)*nv.x, 0.010, rnPn(nv)));
-    float jv = floor(p.y/PV), yv = p.y - jv*PV;
+    /* (repair 137b A: the vine never under nine-tenths of a pixel across
+       its own run, while a loop is seven pixels or more) */
+    float pv = rnPn(nv);
+    vec3 mc = mix(bc, GLD, rnBand((iq - 0.205 - AV*sv)*nv.x, max(0.010, 0.45*pv), pv)*smoothstep(4.0, 7.0, PV/pY));
+    float jv = floor(q.y/PV), yv = q.y - jv*PV;
+    /* (repair 137b A: and where the heart and the leaf are a few pixels,
+       each a block of its own dye either side of the vine in turn, crimson
+       and gold, the gaps closing as they shrink) */
+    float dM = smoothstep(5.0, 9.0, 0.10/pY);
+    float hb = 0.25*PV - 0.05*smoothstep(1.5, 3.0, 0.05/pY);
     if (yv < 0.5*PV) {
-      vec2 e2 = rnHeart(vec2(ins - 0.150, yv - 0.25*PV), 0.050, 1.3);
-      mc = mix(mc, INK, rnCov(e2, 0.0));
-      mc = mix(mc, CRM, rnCov(e2, 0.008));
+      vec2 e2 = rnHeart(vec2(iq - 0.150, yv - 0.25*PV), 0.050, 1.3);
+      mc = mix(mc, INK, rnCov(e2, 0.0)*dM);
+      mc = mix(mc, CRM, mix(rnBand(yv - 0.25*PV, hb, fY)*rnBand(iq - 0.150, 0.042, fX), rnCov(e2, 0.008), dM));
     } else {
-      mc = mix(mc, GLD, rnCov(rnOct(vec2(ins - 0.262, yv - 0.75*PV), 0.024, 0.058, 1.0), 0.0));
+      mc = mix(mc, GLD, mix(rnBand(yv - 0.75*PV, hb, fY)*rnBand(iq - 0.262, 0.026, fX),
+                            rnCov(rnOct(vec2(iq - 0.262, yv - 0.75*PV), 0.024, 0.058, 1.0), 0.0), dM));
     }
-    bc = mix(mix(bc, vec3(0.30, 0.25, 0.12), 0.25), mc, mmLod(0.14, pY));
+    /* under four pixels a loop: their mean, the gold carrying the green */
+    bc = mix(mix(bc, mix(GLD, CRM, 0.35), 0.24*gb), mc, smoothstep(3.5, 5.0, PV/pY));
     bc = mix(bc, GLD, rnBand(ins - 0.045, 0.011, pX));
     bc = mix(bc, IVO, rnBand(ins - 0.357, 0.009, pX));
     col = mix(col, bc, rnIn(ins - BI, pX));
   }
-  bind = GRN*0.55; head = WIN*0.70;
-  kn = vec2(0.022, 0.055); amp = 0.38;
-#else
-  /* THE DORMITORY'S KILIM: faded, flat-woven, homely */
-  const vec3 ROS = vec3(0.43, 0.172, 0.145), IND = vec3(0.18, 0.215, 0.31), CRM = vec3(0.70, 0.63, 0.49);
-  const vec3 OCH = vec3(0.60, 0.44, 0.205), BRN = vec3(0.18, 0.118, 0.09);
-  const float BI = 0.115, P = 1.10, PM = 0.70;
-  float j = floor(p.y/P), t = p.y - j*P;
-  /* the bands across it: a rose band, then stripes */
-  col = ROS;
-  {
-    float u = t - PM;     // into the stripes
-    vec3 sc = BRN;
-    sc = mix(sc, CRM, rnBand(u - 0.041, 0.029, pY));
-    sc = mix(sc, IND, rnBand(u - 0.200, 0.115, pY));
-    sc = mix(sc, CRM, rnBand(u - 0.359, 0.029, pY));
-    /* a row of small cream lozenges down the indigo stripe, each with an
-       ochre eye */
-    vec2 e0 = rnOct(vec2(p.x - (floor(p.x/0.14) + 0.5)*0.14, u - 0.200), 0.045, 0.060, 1.0);
-    float inF = rnIn(ax - 0.62, pX);
-    sc = mix(sc, CRM, rnCov(e0, 0.0)*inF);
-    sc = mix(sc, OCH, rnCov(e0, 0.030)*inF);
-    col = mix(col, sc, rnIn(-u, pY)*rnIn(u - (P - PM), pY));
-    col = mix(col, BRN, max(rnBand(t, 0.012, pY), rnBand(t - P, 0.012, pY)));
-  }
-  vec2 g = vec2(p.x, t - 0.5*PM);
-  if (mod(j, 2.0) < 0.5) {
-    /* one great stepped diamond: brown, cream, ochre, an indigo heart round
-       a cream eye; a cream lozenge either side */
-    vec4 st = rnStepD(g, 0.0375);
-    col = mix(col, BRN, rnStep(st, 0.52, 0.060, 0.0));
-    col = mix(col, CRM, rnStep(st, 0.52, 0.060, 1.0));
-    col = mix(col, OCH, rnStep(st, 0.52, 0.060, 2.0));
-    col = mix(col, BRN, rnStep(st, 0.52, 0.060, 4.0));
-    col = mix(col, IND, rnStep(st, 0.52, 0.060, 5.0));
-    col = mix(col, CRM, rnStep(st, 0.52, 0.060, 7.0));
-    col = mix(col, CRM, rnCov(rnOct(vec2(ax - 0.615, g.y), 0.050, 0.085, 1.0), 0.0));
-  } else {
-    /* three small ones across: indigo, cream-edged, an ochre eye */
-    vec4 st = rnStepD(vec2(p.x - clamp(floor(p.x/0.44 + 0.5), -1.0, 1.0)*0.44, g.y), 0.040);
-    col = mix(col, BRN, rnStep(st, 0.17, 0.030, 0.0));
-    col = mix(col, CRM, rnStep(st, 0.17, 0.030, 1.0));
-    col = mix(col, IND, rnStep(st, 0.17, 0.030, 2.0));
-    col = mix(col, OCH, rnStep(st, 0.17, 0.030, 4.0));
-  }
-  col = mix(vec3(0.40, 0.235, 0.18), col, mmLod(0.16, pY));
-  /* the border: faded indigo, cream teeth running down it, a brown line in */
-  {
-    vec3 bc = IND;
-    float tz = abs(fract(p.y/0.09) - 0.5)*2.0;        // a triangle wave down it
-    float dz = (ins - 0.030 - 0.045*tz)*0.7071;     // (its slope is 1: across its own normal)
-    float lz = mmLod(0.09, pY);
-    bc = mix(bc, CRM, rnIn(dz, 0.7071*(gRnPX + gRnPY))*lz);
-    bc = mix(bc, mix(IND, CRM, 0.25), 1.0 - lz);
-    bc = mix(bc, BRN, rnBand(ins - 0.104, 0.011, pX));
-    col = mix(col, bc, rnIn(ins - BI, pX));
-  }
-  /* faded: every dye gone toward the wool */
-  col = mix(col, vec3(mmLum(col))*vec3(1.18, 1.00, 0.80), 0.30);
-  bind = BRN*0.80; head = CRM*0.80;
-  kn = vec2(0.020, 0.045); amp = 0.30;
+  bind = GRB*0.50; head = WIN*0.70;
+  amp = 0.46;   // (repair 137b C: the pile at its full strength, 0.38 before)
 #endif
-  /* its ends: a plain woven band before the fringe */
-  col = mix(col, head, rnIn(tEnd - 0.045, pY));
+  gRnPX = pX; gRnPY = pY;
+  /* its ends: a plain woven band before the fringe. (Repair 137b D: never
+     under a pixel and a half along the runner, so where its far end lies at
+     the wall it is still a bound end -- a dark band, then the fringe --
+     and not a runner running off into the dark) */
+  col = mix(col, head, rnIn(tEnd - max(0.045, 1.5*pY), pY));
   /* worn: paler and flatter down the middle, where the feet go */
   float tr = (1.0 - smoothstep(0.12, 0.62, ax/hw))*(0.80 + 0.20*sin(p.y*0.73 + 1.1));
   col = mix(col, vec3(mmLum(col))*vec3(1.20, 1.04, 0.86) + 0.010, 0.26*tr);
@@ -17590,7 +17597,7 @@ void main(){
      way is why the far half of every floor in the house was blank. */
   vec2 mpp = vec2(length(vec2(dFdx(w.x), dFdy(w.x))),
                   length(vec2(dFdx(w.y), dFdy(w.y))));
-#if MM_RUND != 0
+#if MM_RUND == 1 || MM_RUND == 2
   gRnJx = dFdx(w); gRnJy = dFdy(w);   // (repair 137: the runner's motifs, each edge over its own pixel)
   gRnPX = rnPx(vec2(1.0, 0.0)); gRnPY = rnPx(vec2(0.0, 1.0));
 #endif
@@ -20522,8 +20529,9 @@ void main(){
        its border go into the floor's value no longer -- that chain of
        target rings, inked by the floor's derivative line, was what both
        survey-38 judges named. Each wing's runner is drawn in its own dyes
-       below, rnRunner) */
-#if MM_RUND != 0
+       below, rnRunner; the dormitory's drugget, MM_RUND 3, is laid as it
+       was before, repair 137b) */
+#if MM_RUND == 1 || MM_RUND == 2
     /* (repair 137: its selvedge over its own pixel, as its motifs are) */
     runner = rnIn(rx - uRunner, gRnPX)
            * smoothstep(nearEnd - aaY, nearEnd + aaY, w.y)
@@ -20536,7 +20544,9 @@ void main(){
     {
       float tE = max(w.y - farEnd, nearEnd - w.y);       // metres past the nearer end
       float sF = (w.x - uRunX)/0.030, id = floor(sF);
-      float len = 0.22*(0.80 + 0.20*fract(id*0.618 + 0.31));
+      /* (repair 137b D: never under a pixel and six-tenths long, so the far
+         end's fringe is a pale edge past its band and not lost) */
+      float len = max(0.22*(0.80 + 0.20*fract(id*0.618 + 0.31)), 1.6*gRnPY);
       float tt = clamp(tE/len, 0.0, 1.0);
       float hS = 0.0095*(1.0 - 0.40*tt);
       float dS = (fract(sF) - 0.5)*0.030 - 0.0045*sin(tE*24.0 + id*2.1)*tt;
@@ -21870,14 +21880,87 @@ void main(){
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
-#if MM_RUND != 0
+#if MM_RUND == 1 || MM_RUND == 2
     /* ROUND 61 REPAIR 137: each wing its own runner, woven (rnRunner). The
        Foyer's chain of target rings, which the Heart shared, and the
        dormitory's night-sky drugget of starred roundels (repair r41) --
        "the same flat ring medallion repeated down each" -- are given up for
-       it: a Turkey runner of linked guls, the Heart's hearts and crests, a
-       worn kilim. */
+       it: a Turkey runner of linked guls, the Heart's hearts and crests.
+       (Repair 137b: the dormitory's kilim lost to its drugget, which is back
+       below as it was.) */
     rug = rnRunner(vec2(w.x - uRunX, w.y), uRunner, normalize(uKeyF.xy - w + vec2(1e-4, 0.0)), rFr);
+#elif MM_RUGK == 1
+    /* REPAIR r41: THE DORMITORY'S OWN RUNNER. Survey 8's paired test (both
+       judges, Sleeping Quarters by 1 and 2): survey 7's "medallion-patterned
+       runner" beat round 41's "bare striped rag runner" -- and survey 7's was
+       the Foyer's. The dormitory's is its own: a NIGHT-SKY runner such as a
+       children's ward is given, an ingrain carpet of indigo wool down the
+       aisle under the beds' feet -- a cream eight-pointed star on the centre
+       line every metre, a gold crescent moon between each pair, each in a
+       night-blue roundel ringed in cream on a dusk-plum field, small
+       four-point twinkles staggered either side; a night-blue border
+       between cream guards with a cream wave running down it; its fringe.
+       Worn toward the wool and trodden down the middle. Every line a pen
+       width over its own pixel, its mean colour where a repeat is under a few
+       pixels. */
+    {
+      float rxK = w.x - uRunX, axK = abs(rxK), insK = uRunner - axK;
+      float pxX = max(mpp.x, 0.002), pxD = max(max(mpp.x, mpp.y), 0.002);
+      const float BW = 0.14, P = 0.50;
+      /* (the field a dusk PLUM: under the ward's candles a navy field went
+         to black and a lighter blue to an olive smear; the night's blue is
+         in the roundels and the border, where it reads as the dark) */
+      vec3 navy = vec3(0.38, 0.12, 0.24);
+      vec3 crm  = vec3(0.86, 0.78, 0.56);
+      vec3 gold = vec3(0.80, 0.58, 0.22);
+      vec3 mad  = vec3(0.10, 0.12, 0.30);   // the border's night blue
+      vec3 carp = navy;
+      float rpL = mmLod(P, mpp.y);
+      /* the centre line: a star, a moon, a star ... */
+      float yk = floor(w.y/P + 0.5);
+      vec2 c0 = vec2(rxK, w.y - yk*P);
+      float isMoon = mod(yk, 2.0);
+      vec2 ca = abs(c0);
+      float st8 = min(max(ca.x, ca.y) - 0.092, (max(abs(c0.x + c0.y), abs(c0.x - c0.y)))*0.7071 - 0.092);
+      float moon = max(length(c0) - 0.110, -(length(c0 - vec2(0.052, 0.034)) - 0.096));
+      float mot = isMoon > 0.5 ? moon : st8;
+      /* each in its roundel: a night-blue disc ringed in cream, a medallion */
+      float rnd = length(c0) - 0.175;
+      carp = mix(carp, vec3(0.10, 0.12, 0.32), (1.0 - smoothstep(0.0, pxD*1.2, rnd))*rpL);
+      carp = mix(carp, crm, (1.0 - smoothstep(0.008, 0.008 + pxD*1.2, abs(rnd)))*0.90*rpL);
+      carp = mix(carp, gold, (1.0 - smoothstep(0.004, 0.004 + pxD*1.1, abs(rnd + 0.026)))*0.70*rpL*mmLod(0.05, pxD));
+      float onM = (1.0 - smoothstep(0.0, pxD*1.2, mot))*rpL;
+      carp = mix(carp, isMoon > 0.5 ? gold : crm, onM*0.95);
+      carp = mix(carp, vec3(0.05, 0.05, 0.10), (1.0 - smoothstep(0.004, 0.004 + pxD*1.1, abs(mot + 0.004)))*0.7*rpL);
+      /* (the star's eye: a navy dot) */
+      carp = mix(carp, navy*0.8, (1.0 - smoothstep(0.016, 0.016 + pxD*1.2, length(c0)))*(1.0 - isMoon)*rpL);
+      /* the twinkles either side, half a period on */
+      float fh = max(uRunner - BW, 0.2);
+      vec2 c1 = vec2(axK - fh*0.55, w.y - (floor(w.y/P) + 0.5)*P);
+      vec2 c1a = abs(c1);
+      float tw = min(max(c1a.x*0.30, c1a.y) - 0.016, max(c1a.x, c1a.y*0.30) - 0.016);
+      tw = min(tw, length(c1) - 0.022);
+      carp = mix(carp, crm*0.95, (1.0 - smoothstep(0.0, pxD*1.2, tw))*mmLod(P*0.5, mpp.y));
+      /* where the repeat is under a few pixels: its mean */
+      carp = mix(mix(navy, crm, 0.10), carp, rpL);
+      /* the border: night blue between cream guards, a cream wave down it */
+      float onB = 1.0 - smoothstep(BW - pxX, BW + pxX, insK);
+      vec3 bc = mad;
+      float wv = abs(insK - (0.070 + 0.026*sin(w.y*39.27)));
+      float wvL = mmLod(0.16, mpp.y);
+      bc = mix(bc, crm, (1.0 - smoothstep(0.009, 0.009 + pxD*1.2, wv))*0.90*wvL);
+      bc = mix(bc, mix(mad, crm, 0.22), 1.0 - wvL);
+      float g1 = 1.0 - smoothstep(0.010, 0.010 + pxX*1.1, abs(insK - 0.026));
+      float g2 = 1.0 - smoothstep(0.010, 0.010 + pxX*1.1, abs(insK - (BW - 0.012)));
+      bc = mix(bc, crm, max(g1, g2)*0.95);
+      carp = mix(carp, bc, onB);
+      carp = mix(carp, vec3(0.05, 0.04, 0.05), 1.0 - smoothstep(0.012 - pxX, 0.012 + pxX, insK));
+      /* worn: toward the wool, trodden down the middle */
+      carp = mix(carp, vec3(mmLum(carp))*vec3(1.20, 1.00, 0.80), 0.14);
+      carp *= 1.0 - 0.16*(1.0 - smoothstep(0.05, uRunner*0.6, axK))*(0.6 + 0.4*mmNoise(vec2(w.x*3.0, w.y*0.5) + uSeed));
+      carp = mix(carp, vec3(0.70, 0.64, 0.52), rFr*0.85);   // its fringe at the end
+      rug = carp;
+    }
 #elif MM_RUGK == 3
     /* REPAIR r41: THE PASSAGE'S OWN RUNNER. Survey 8's paired test (both
        judges, Passages by 2): survey 7's "red runner with gold medallions and
@@ -23020,6 +23103,13 @@ void main(){
   if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
 #endif
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
+#if MM_RUND == 1 || MM_RUND == 2
+  /* (repair 137b C: on the Foyer's and the Heart's runners the lamp's light
+     is not broken by the wet boards' cloud -- that cloud, a metre across,
+     was the "low-frequency mottle" over their fields; the wool's own knots
+     are its texture. Its mean, so nothing is dimmed) */
+  smear = mix(smear, 0.825, runner);
+#endif
   /* WOOL DOES NOT MIRROR A LAMP. The wet sheen and the specular lobe belong to
      the boards; on the hall runner they would put a lamp's reflection in a
      carpet. (On ui/r10-bg3-c this factor also carried the churchyard's 0.30
@@ -23159,8 +23249,12 @@ void main(){
      Repair 134: nor any of the four into the Kitchens', MM_FLAGK 1 -- no
      kitchens room has an ajar door, a sconce run, a moonlit court or a
      crisp floor. Repair 127b part 0b: nor any of the four into the
-     Bathhouse's two, MM_PAT 1 -- no bathhouse room sets one either) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
+     Bathhouse's two, MM_PAT 1 -- no bathhouse room sets one either.
+     Repair 137b, the link: nor any of the three into the Foyer's two or
+     the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
+     only the Passages and the Hedge Maze hang a sconce run, and only the
+     Graveyard and the Pumpkin Grounds have a moonlit court) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -23223,7 +23317,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0)
+#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && MM_R25W == 0) && MM_RUND != 1 && MM_RUND != 2   /* (repair 137b: no moonlit court in the Foyer or the Heart) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -23262,8 +23356,10 @@ void main(){
     /* (ROUND 61 REPAIR 133 part 0, the link: no candle stands in a kennels
        room -- neither the wing nor either of its kinds sets candlePools, so
        uPoolAxis.w is never 2 there and this branch is not compiled into the
-       kennel range's floor program, MM_RUGK 6) */
-#if MM_RUGK != 6
+       kennel range's floor program, MM_RUGK 6; repair 137b: nor into the
+       Heart's, MM_RUND 2 -- no room of the Heart, the Nursery or the Study
+       sets candlePools) */
+#if MM_RUGK != 6 && MM_RUND != 2
     if (uIsCeiling < 0.5 && uPoolAxis[i].w > 1.5) {
       col += alb * uPoolCol[i] * P.w * (exp(-r*r*1.7)*0.85 + exp(-r*1.9)*0.22) * (0.62 + 0.38*smear);
       continue;
