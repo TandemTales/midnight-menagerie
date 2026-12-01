@@ -1282,8 +1282,15 @@ export class Backdrop {
       uStraw: { value: 0 },
       /* (round 41 graft: the kennel range's doghouses -- floor-local x and y
          of each one's foot, its half-width, 1 where it is -- for the straw
-         heaped against their footings; read by MM_RUGK 6 only) */
+         heaped against their footings; read by MM_RUGK 6 only; round 61
+         repair 122: in the Graveyard the six nearest stones -- world x and
+         z of the quad's foot, the plinth's half-length, 1 -- for the leaves
+         banked against them, MM_R25W 4) */
       uKnFoot: { value: v4arr(6) },
+      /* (round 61 repair 122: the stage's built eye, world x and z, without
+         its breathing -- the churchyard's leaves are dealt on a ground
+         measured from it, MM_R25W 4; see syncCamera) */
+      uEye122: { value: new THREE.Vector2(0, 12) },
       /* (round 43: the Crypt's open graves -- each mouth's world x and z,
          its half extents across and along; read by MM_FLAGK 2 only) */
       uGrave: { value: v4arr(2) },
@@ -3171,7 +3178,14 @@ export class Backdrop {
       const kf = this.floorMat.uniforms.uKnFoot.value;
       const dh = (pal.floorK === 6 && this.placed)
         ? this.placed.filter((p) => p.shape === 39 && !p.hang).sort((a, b) => b.z - a.z) : [];
+      /* (round 61 repair 122 A: the churchyard's six nearest stones --
+         headstones, crosses and chest tombs -- for the leaves the wind has
+         banked against their feet; FLOOR_FRAG, MM_R25W 4) */
+      const gy = (pal.regionKey === 'graveyard' && this.placed)
+        ? this.placed.filter((p) => p.shape === 69 || p.shape === 70 || p.shape === 73).sort((a, b) => b.z - a.z) : [];
       for (let i = 0; i < kf.length; i++) {
+        const g = gy[i];
+        if (g) { kf[i].set(g.x, g.z, g.w * (g.shape === 70 ? 0.46 : 0.36), 1); continue; }
         const p = dh[i];
         if (!p) { kf[i].set(0, 0, 0, 0); continue; }
         kf[i].set(p.x, -(p.z - this._floorCz), p.w * 0.33, 1);
@@ -4380,7 +4394,7 @@ export class Backdrop {
   }
 
   /** Every lit surface needs the eye position for its specular term. */
-  syncCamera(pos, quat, camera) {
+  syncCamera(pos, quat, camera, base) {
     /* A portal is drawn ON the lens, so it follows the eye exactly --
        breathing included -- and it is the size of the LIVE lens: the stage
        ramps its fov over 0.7 s from the last room's, and a window can be
@@ -4398,6 +4412,10 @@ export class Backdrop {
     }
     this.wallMat.uniforms.uCamera.value.copy(pos);
     this.floorMat.uniforms.uCamera.value.copy(pos);
+    /* (round 61 repair 122: the eye the stage breathes about -- the
+       churchyard's leaves lie on a ground measured from it, so they keep
+       still while the eye breathes) */
+    if (base) this.floorMat.uniforms.uEye122.value.set(base.x, base.z);
     /* (round 31: the eye's heading on the floor, for the near floor's pool) */
     if (quat) {
       _fwd.set(0, 0, -1).applyQuaternion(quat);
