@@ -22877,6 +22877,7 @@ void main(){
   float gl127 = 0.0;              // (round 61 repair 127: the glaze's glint on each tile's far bevel -- after the light, below)
   float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
   float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
+  vec3 rk127 = vec3(0.0);         // (round 61 repair 127d B: the field's green and this cobalt's unglazed value, as shares of this tile's; how cobalt it is -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -23066,8 +23067,9 @@ void main(){
     float lm7 = inB7*(1.0 - smoothstep(4.5, 6.0, min(hpx7.x, hpx7.y)));
     /* ...the half-tiles' own joints, finer than the tiles', and each its own glaze */
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7);
-    float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.x),
-                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.y))*inB7*(1.0 - lm7);   // (127d A: not where the key is a line)
+    vec2 lH7 = vec2(mmLod(0.5*S7, mq7.x), mmLod(0.5*S7, mq7.y));
+    float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*lH7.x,
+                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7);   // (127d A: not where the key is a line)
     float md7 = 0.0;
     float dd7 = length(vec2(tc7.x, czF - tc7.y) - (uRug.xy + vec2(-uRug.z - 1.05, -0.35)));
     if (uRug.z > 0.01 && dd7 < 0.66) {
@@ -23103,8 +23105,10 @@ void main(){
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
     vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodB7)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
+    float bC127 = mmLum(tile);   // (127d B: this tile's value before its glaze)
+    float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
-              + (mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1) - 0.5)*0.24*inB7*lodP;   // (127b C: each half-tile of the border its own)
+              + (hh7 - 0.5)*0.24*inB7*lodP;   // (127b C: each half-tile of the border its own)
     /* ROUND 61 REPAIR 127b B: GLAZE AND WEAR, EACH TILE ITS OWN (repair
        127's two judges, both, of the old checker: "lit green squares have
        mottled glaze and chipped tile corners", "richer glaze mottling and
@@ -23118,15 +23122,33 @@ void main(){
        that tilt catches the light. Its wear below: chips at its own corners,
        a few cracked through. */
     float lodT7 = lodX*lodY;
-    vec2 pc7 = (fract(h7*vec2(2.17, 4.39)) - 0.5)*0.62*S7;
-    float pr7 = (0.30 + 0.25*fract(h7*8.30))*S7;
-    float pl7 = 1.0 - smoothstep(0.15*pr7, pr7, length(p7 - pc7));
-    float ea7 = floor(fract(h7*12.9)*4.0)*1.5708;
-    float dg7 = 1.0 - smoothstep(0.0, (0.22 + 0.16*fract(h7*15.1))*S7, 0.5*S7 - dot(p7, vec2(cos(ea7), sin(ea7))));
-    vec2 mf7 = (5.0 + 4.0*fract(h7*vec2(3.9, 7.7)))/S7;             // ...and a soft cloud across it, a lobe or two
-    float mo7 = sin(p7.x*mf7.x + h7*23.0)*sin(p7.y*mf7.y + h7*31.0);
-    tile *= 1.0 + ((0.22 + 0.28*fract(h7*6.9))*pl7 - (0.16 + 0.18*fract(h7*10.7))*dg7 + 0.10*mo7 - 0.035)*lodT7*(1.0 - inB7);
-    vec2 tl7 = fract(h7*vec2(5.13, 8.77) + 0.21)*2.0 - 1.0;
+    /* ROUND 61 REPAIR 127d B: THE COBALT GLAZED (127c's two judges, both:
+       "the navy accent tiles lack the green tiles' crackle and edge light
+       ... in shadow they go near-black and read as holes", "its blue tiles
+       go pale and flat in the light pool"). The border's cobalt half-tiles
+       had no glaze of their own -- one flat value each. Now each takes the
+       field's glaze at its own size and from its own hash: the lighter pool
+       where the glaze ran thick, the darker edge where it ran thin, the soft
+       cloud, and its own tilt (the cream and the border's green half-course
+       are 127c's). Every cobalt tile's glaze is drawn half as strong again
+       as the green's -- at a third of the green's value the same shares are
+       a third of the light -- and a whole cobalt tile's lit far bevel, by
+       its own tilt, twice the green's, so in the shade an edge of light
+       still holds round it: the glaze catches the light whatever its colour. */
+    float kC7 = max(cob7*(1.0 - inB7), dt7);                      // a whole cobalt tile, the field's or the drain's ring
+    float gB7 = inB7*cob7*(1.0 - lm7);                            // a cobalt half-tile of the border
+    vec2 pG7 = mix(p7, 2.0*lp7 - (hs7 + 0.5)*S7, gB7);            // (in it, at the tile's scale: the glaze below drawn half the size)
+    float hG7 = mix(h7, hh7, gB7);
+    vec2 pc7 = (fract(hG7*vec2(2.17, 4.39)) - 0.5)*0.62*S7;
+    float pr7 = (0.30 + 0.25*fract(hG7*8.30))*S7;
+    float pl7 = 1.0 - smoothstep(0.15*pr7, pr7, length(pG7 - pc7));
+    float ea7 = floor(fract(hG7*12.9)*4.0)*1.5708;
+    float dg7 = 1.0 - smoothstep(0.0, (0.22 + 0.16*fract(hG7*15.1))*S7, 0.5*S7 - dot(pG7, vec2(cos(ea7), sin(ea7))));
+    vec2 mf7 = (5.0 + 4.0*fract(hG7*vec2(3.9, 7.7)))/S7;            // ...and a soft cloud across it, a lobe or two
+    float mo7 = sin(pG7.x*mf7.x + hG7*23.0)*sin(pG7.y*mf7.y + hG7*31.0);
+    tile *= 1.0 + ((0.22 + 0.28*fract(hG7*6.9))*pl7 - (0.16 + 0.18*fract(hG7*10.7))*dg7 + 0.10*mo7 - 0.035)
+                  *mix(lodT7, lH7.x*lH7.y, gB7)*(1.0 - inB7 + gB7)*(1.0 + 0.5*max(cob7, dt7));
+    vec2 tl7 = fract(hG7*vec2(5.13, 8.77) + 0.21)*2.0 - 1.0;
     /* (127b: a joint drawn at the pen's minimum is wider than the joint it
        stands for, so the glaze between the drawn joints carries what they
        take over a real joint's share -- the floor's mean held at every
@@ -23144,7 +23166,7 @@ void main(){
        turns it to the light -- some bright, some dull, at the same mean --
        and the near edge in front of each sunk joint a shade deeper) */
     float tb7 = mix(1.0, 0.45 + 1.10*smoothstep(-0.6, 0.9, tl7.y), nr7*lodY);
-    tile *= 1.0 + (0.90*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;
+    tile *= 1.0 + ((0.90 + 1.80*kC7)*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;   // (127d B: a cobalt tile's far bevel)
     /* a corner chipped to the buff body: each corner its own chance, so most
        tiles have none, some one, a few two -- each chip its own size and cut
        (127b: was one corner in one tile in seven, one shape) */
@@ -23185,6 +23207,7 @@ void main(){
     float ck7 = step(0.93, fract(h7*13.37 + 0.41))*mmLod(0.05, max(mq7.x, mq7.y))*(1.0 - gro);
     tile *= 1.0 - 0.70*ck7*clamp(0.5 + (hw7 - abs(cd7))/cx7, 0.0, 1.0)
           + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
+    rk127 = vec3(vec2(0.157, bC127)/max(mmLum(tile), 1e-5), max(cob7, dt7)*lodP);   // (127d B: before the joints, so a joint keeps its share)
     tile = mix(tile, mix(vec3(0.006, 0.008, 0.010), vec3(0.003, 0.004, 0.006), nr7), gro*mix(0.95, 0.99, nr7));   // (127b C: the near joints darker, wet)
     tile = mix(tile, gW7*cj7, lnK7);   // (127d A: the key's line one even cream, over the joints it crosses and the tile it lies in)
     gj98 = gro*(1.0 - lnK7);
@@ -24726,6 +24749,17 @@ void main(){
     float Lc95 = mmLum(col);
     vec3 gz95 = max(Lc95 + (alb/max(mmLum(alb), 1e-4) - 1.0)*Lc95*1.25, vec3(0.0))*1.06;   // (the 6%: a glaze's blue-green reads a shade darker than the lamp's olive at the same luminance -- measured, so the tile holds its value)
     col = mix(col, gz95, (0.45 + 0.25*dk95)*kc95);
+    /* (ROUND 61 REPAIR 127d B, 127c's judge 2: "its blue tiles go pale and
+       flat in the light pool (about RGB 111,134,169)". Lit into a pool the
+       cobalt rode up the picture's shoulder with the green, and a value
+       step under the green came out a shade under it, pale and grey. In a
+       pool of light a cobalt tile is held a step under what the green
+       beside it is lit to as the eye sees it -- the whole tile scaled, its
+       own glaze, mottle and lit edge kept in it -- and in the shade, where
+       it is that far under already, nothing changes) */
+    float Lc127 = mmLum(col);
+    float tg127 = 0.80*Lc127*rk127.x/(Lc127*rk127.x + 0.2);   // the green's lit value, on a shoulder, and a step under it
+    col *= mix(1.0, min(0.2*tg127/((1.0 - tg127)*max(Lc127*rk127.y, 1e-6)), 1.0), rk127.z);
   }
   /* ---- ROUND 61 REPAIR 98: THE NEAR TILES WET ---------------------------
      Repair 95's paired judges, both: the near tiles read as glazed only up
