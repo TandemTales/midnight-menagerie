@@ -16769,42 +16769,168 @@ float grvBone(vec2 p, vec2 a, vec2 b, float r){
   s = min(s, min(length(p - b - n), length(p - b + n)) - r*1.25);
   return s;
 }
-/* THE ONE WHO LAY THERE, in the cist's own metres (x along it, y across,
-   + toward the eye): bone, or 0; the sockets and the dark between ribs in
-   hole */
-float grvSkel(vec2 b, float sd, float px, out float hole){
-  hole = 0.0;
-  float s = 1e3;
-  /* the skull, turned a little on its side */
-  vec2 sk = b - vec2(0.70*sd, 0.02);
-  float cran = length(sk/vec2(0.135, 0.115)) - 1.0;
-  s = min(s, cran*0.115);
-  float jaw = length((sk - vec2(-0.075*sd, 0.0))/vec2(0.070, 0.075)) - 1.0;
-  s = min(s, jaw*0.06);
-  float sock = min(length(sk - vec2(-0.030*sd, 0.032)), length(sk - vec2(-0.030*sd, -0.032))) - 0.030;
-  hole = max(hole, clamp(0.5 - sock/max(px, 1e-4), 0.0, 1.0)*step(cran, 0.0));
-  /* the spine, the ribs round it and the breastbone */
-  s = min(s, grvSeg(b, vec2(0.58*sd, 0.0), vec2(0.02*sd, 0.0), 0.026));
-  vec2 rc = b - vec2(0.40*sd, 0.0);
-  float cage = length(rc/vec2(0.185, 0.165)) - 1.0;
-  float ribP = abs(fract(rc.x/0.048 + 0.5) - 0.5)*0.048;
-  float ribs = max(ribP - 0.015, max(cage*0.15, -(abs(rc.y) - 0.025)));
-  s = min(s, ribs);
-  hole = max(hole, clamp(0.5 - (cage*0.15)/max(px, 1e-4), 0.0, 1.0)*step(0.015 + px, ribP)*step(0.03, abs(rc.y))*0.8);
-  /* the pelvis: a broad ring */
-  vec2 pq = b - vec2(-0.02*sd, 0.0);
-  float pel = abs(length(pq/vec2(0.085, 0.135)) - 1.0)*0.09 - 0.024;
-  s = min(s, pel);
-  /* the arms down the sides, the legs below the pelvis */
-  for (int i = 0; i < 2; i++){
-    float sy = float(i)*2.0 - 1.0;
-    s = min(s, grvBone(b, vec2(0.56*sd, 0.175*sy), vec2(0.30*sd, 0.195*sy), 0.024));
-    s = min(s, grvBone(b, vec2(0.29*sd, 0.195*sy), vec2(0.06*sd, 0.150*sy), 0.020));
-    s = min(s, grvBone(b, vec2(-0.06*sd, 0.075*sy), vec2(-0.48*sd, 0.090*sy + 0.015), 0.031));
-    s = min(s, grvBone(b, vec2(-0.51*sd, 0.090*sy + 0.015), vec2(-0.88*sd, 0.075*sy + 0.03*sy*sy), 0.026));
-  }
-  return s;
+#if MM_FLAGK == 2
+/* THE ONE WHO LAY THERE, in the cist's own metres (x along it, + to the head
+   at the far end; y across). (round 61 repair 115: survey 33's and survey
+   41's two separate weakest-judges, both times -- "a bright flat glyph, like
+   a sigil, not bones in a grave", "a flat gold stick figure". It was one: a
+   ring for a skull, a ladder of stripes for ribs, a ring for a pelvis and
+   four pairs of strokes, each lit by a second whole drawing of it shifted
+   toward the candles. Now BONES, each its own: a skull with its cheekbones,
+   sockets, nose and teeth, the jaw dropped a little askew; the spine a chain
+   of vertebrae; each rib its own arc off the breastbone; the pelvis two
+   dished wings, the sacrum and the rings of the pubis; each long bone a
+   shaft with a knuckle at either end; the forearm's two bones; the
+   knee-caps; the small bones of a hand and of the feet fallen outward. One
+   arm lies at the side, the other folded across, its hand on the pelvis --
+   bones laid over bones, the edge of the one above inked on the one below.
+   Returned with the distance: the top bone's PLAN NORMAL at the pixel (the
+   offset from its axis over its radius), so each is lit as a round thing
+   from this one drawing.) */
+float gSkO = 1e3;        // how near the edge of a bone laid over the bone at this pixel
+vec3 grvCap(vec2 p, vec2 a, vec2 b, float r){
+  vec2 pa = p - a, ba = b - a;
+  vec2 o = pa - ba*clamp(dot(pa, ba)/max(dot(ba, ba), 1e-6), 0.0, 1.0);
+  return vec3(length(o) - r, o/r);
 }
+vec3 grvKnob(vec2 p, vec2 c, vec2 r){
+  vec2 o = (p - c)/r;
+  return vec3((length(o) - 1.0)*min(r.x, r.y), o);
+}
+vec3 grvMin(vec3 A, vec3 B){ return A.x < B.x ? A : B; }
+/* a long bone: its shaft, and at each end a knuckle of two condyles */
+vec3 grvLong(vec2 p, vec2 a, vec2 b, float r, float ka, float kb){
+  vec2 d = normalize(b - a), n = vec2(-d.y, d.x)*r*0.80;
+  vec3 s = grvCap(p, a, b, r);
+  s = grvMin(s, grvKnob(p, a + n, vec2(r*ka)));
+  s = grvMin(s, grvKnob(p, a - n + d*r*0.3, vec2(r*ka*0.85)));
+  s = grvMin(s, grvKnob(p, b + n, vec2(r*kb)));
+  return grvMin(s, grvKnob(p, b - n - d*r*0.3, vec2(r*kb*0.85)));
+}
+/* laid over the bones drawn before it */
+void grvLay(inout vec3 S, vec3 B){
+  if (S.x < 0.0 && B.x > 0.0) gSkO = min(gSkO, B.x);
+  if (B.x < 0.0 || B.x < S.x) S = B;
+}
+/* a rib: the half of an elliptical ring toward the feet */
+vec3 grvArc(vec2 q, vec2 R, float r){
+  vec2 g = q/(R*R);
+  float lq = length(q/R), lg = max(length(g), 1e-4);
+  float dd = (lq - 1.0)*lq/lg;
+  return vec3(abs(dd) - r, g/lg*dd/r);
+}
+vec3 grvSkel(vec2 b, float px, out float hole){
+  hole = 0.0;
+  gSkO = 1e3;
+  float sy = b.y < 0.0 ? -1.0 : 1.0;
+  float ay = abs(b.y);
+  vec2 ba = vec2(b.x, ay);
+  /* THE SPINE, under everything: the neck's vertebrae, those of the back
+     where the ribs leave gaps, the loins' broader ones, each a knuckle */
+  float lum = step(b.x, 0.27);                    // the loins
+  float vt = abs(fract(b.x/mix(0.034, 0.042, lum)) - 0.5)*2.0;
+  vec3 S = grvCap(b, vec2(0.60, 0.004), vec2(0.06, -0.004), mix(0.014, 0.019, lum));
+  S.x -= mix(0.008, 0.014, lum)*vt - 0.004;
+  /* THE PELVIS: the two wings of the ilium, dished; the sacrum between them;
+     the rings of the pubis, the earth seen through them */
+  vec3 pw = grvKnob(ba, vec2(0.035, 0.088), vec2(0.060, 0.064));
+  vec2 pu = vec2(b.x + 0.050, ay - 0.046);
+  pw = grvMin(pw, vec3(abs(length(pu/vec2(0.034, 0.030)) - 1.0)*0.030 - 0.010, pu/0.040));
+  pw.z *= sy;
+  vec3 pel = grvMin(pw, grvCap(b, vec2(0.055, 0.0), vec2(-0.030, 0.0), 0.028));
+  grvLay(S, pel);
+  /* THE RIBS: each its own arc off the breastbone, round the side to where
+     it turns under; longest in the middle of the cage, the lowest shorter
+     and steeper; the cage a little twisted, one side a rib's breadth on */
+  vec3 rb = vec3(1e3, 0.0, 0.0);
+  for (int i = 0; i < 6; i++){
+    float fi = float(i);
+    float cx = 0.535 - 0.046*fi + 0.008*sy;
+    vec2 R = vec2(0.040 + 0.011*fi, 0.098 + 0.012*fi - 0.0035*fi*fi + 0.020*step(0.5, fi));
+    vec2 q = vec2(b.x - cx, ay);
+    vec3 r1 = grvArc(q, R, 0.0118 - 0.0006*fi);
+    r1.x = max(r1.x, max(q.x - 0.004, 0.030 - ay));
+    rb = grvMin(rb, r1);
+  }
+  rb.z *= sy;
+  grvLay(S, rb);
+  /* the breastbone and the collarbones */
+  vec3 cl = grvMin(grvCap(ba, vec2(0.512, 0.024), vec2(0.522, 0.090), 0.010),
+                   grvCap(ba, vec2(0.522, 0.090), vec2(0.497, 0.168), 0.011));
+  cl.z *= sy;
+  vec3 st = grvMin(grvCap(b, vec2(0.470, 0.0), vec2(0.330, 0.0), 0.020), grvKnob(b, vec2(0.488, 0.0), vec2(0.026, 0.030)));
+  grvLay(S, grvMin(st, cl));
+  /* THE LEGS, each on its own side: the thighbone from its ball in the hip
+     socket and the knob of the hip to the knee's two condyles, the shin and
+     the thin bone beside it, the ankle's knuckle and the foot fallen
+     outward, its small bones splayed; the knee-cap laid on the knee */
+  float lb = step(sy, 0.0);                       // the left leg a little bent out
+  vec2 hip = vec2(-0.004, 0.090*sy), kn = vec2(-0.455, (0.097 + 0.016*lb)*sy), an = vec2(-0.840, (0.086 + 0.030*lb)*sy);
+  vec2 ld = normalize(an - kn), lp = vec2(-ld.y, ld.x)*sy;
+  vec3 lg = grvLong(b, vec2(-0.040, 0.128*sy), kn, 0.0185, 1.25, 1.40);
+  lg = grvMin(lg, grvCap(b, hip, vec2(-0.034, 0.124*sy), 0.013));
+  lg = grvMin(lg, grvKnob(b, hip, vec2(0.022)));
+  lg = grvMin(lg, grvKnob(b, vec2(-0.030, 0.140*sy), vec2(0.018, 0.016)));
+  lg = grvMin(lg, grvCap(b, kn + ld*0.04 + lp*0.030, an + lp*0.020, 0.0075));          // the fibula
+  lg = grvMin(lg, grvLong(b, kn + ld*0.036, an, 0.0168, 1.35, 1.15));                   // the tibia
+  lg = grvMin(lg, grvKnob(b, an + vec2(-0.012, 0.004*sy), vec2(0.022, 0.020)));         // the ankle
+  for (int j = 0; j < 3; j++){
+    float fj = float(j);
+    lg = grvMin(lg, grvCap(b, an + vec2(-0.020, (0.006 + 0.011*fj)*sy),
+                           an + vec2(-0.062 + 0.008*fj - 0.010*lb, (0.020 + 0.031*fj + 0.012*lb)*sy), 0.0068));
+  }
+  grvLay(S, lg);
+  grvLay(S, grvKnob(b, kn + ld*0.004, vec2(0.020, 0.018)));                             // the knee-cap
+  /* THE ARMS, each on its own side: the upper arm from the shoulder; on the
+     right the forearm's two bones on down beside the thigh and the hand open
+     by it; on the left the forearm folded across the belly, its hand on the
+     pelvis -- laid over the ribs and the pelvis, their edges inked on them */
+  float rs = step(0.0, sy);
+  vec2 el = vec2(0.205, (0.196 + 0.012*rs)*sy);
+  vec2 wr = mix(vec2(0.034, -0.088), vec2(-0.046, 0.182), rs);
+  vec2 hc = mix(vec2(0.020, -0.072), vec2(-0.066, 0.182), rs);
+  vec3 am = grvLong(b, vec2(0.478, 0.172*sy), el, 0.0168, 1.30, 1.25);
+  vec2 ed = normalize(wr - el), ep = vec2(-ed.y, ed.x)*0.008;
+  am = grvMin(am, grvCap(b, el - ep, wr - ep, 0.0088));                                  // the radius
+  am = grvMin(am, grvCap(b, el + ep*1.6, wr + ep, 0.0082));                              // the ulna
+  am = grvMin(am, grvKnob(b, el + ep*1.8 - ed*0.006, vec2(0.0125)));                     // its elbow
+  am = grvMin(am, grvKnob(b, hc, vec2(0.018, 0.019)));                                   // the wrist's small bones
+  for (int j = 0; j < 3; j++){
+    float fj = float(j);
+    vec2 f0 = hc + mix(vec2(-0.004 - 0.004*fj, -0.012 + 0.012*fj), vec2(-0.012, -0.014 + 0.014*fj), rs);
+    vec2 f1 = hc + mix(vec2(-0.046 + 0.008*abs(fj - 1.0), 0.020 + 0.016*fj), vec2(-0.082 + 0.010*abs(fj - 1.0), -0.026 + 0.026*fj), rs);
+    am = grvMin(am, grvCap(b, f0, f1, 0.0062));
+  }
+  grvLay(S, am);
+  /* THE SKULL, face up and turned a little to one side: the cranium a dome,
+     its cheekbones, the upper jaw; the lower jaw dropped a little, askew */
+  const float CT = 0.94, ST = 0.34;
+  vec2 c = (b - vec2(0.712, 0.006))*vec2(0.62, 1.0);
+  vec2 k = vec2(CT*c.x - ST*c.y, ST*c.x + CT*c.y);
+  vec3 cr = grvKnob(k, vec2(0.0), vec2(0.100, 0.076));
+  vec3 ck = grvKnob(vec2(k.x, abs(k.y)), vec2(-0.040, 0.058), vec2(0.020, 0.016));
+  ck.z *= k.y < 0.0 ? -1.0 : 1.0;
+  cr = grvMin(grvMin(cr, ck), grvKnob(k, vec2(-0.072, 0.0), vec2(0.026, 0.040)));
+  cr.yz = vec2(CT*cr.y + ST*cr.z, -ST*cr.y + CT*cr.z);
+  grvLay(S, cr);
+  vec2 kj = k - vec2(-0.080, 0.010);
+  vec3 jw = vec3(abs(length(kj/vec2(0.050, 0.048)) - 1.0)*0.048 - 0.0105, kj/0.050);
+  jw.x = max(jw.x, kj.x - 0.004);
+  jw.yz = vec2(CT*jw.y + ST*jw.z, -ST*jw.y + CT*jw.z);
+  grvLay(S, jw);
+  /* the sockets, the nose, the dark of the mouth between the teeth */
+  float so = length((vec2(k.x, abs(k.y)) - vec2(-0.022, 0.031))/vec2(0.023, 0.022)) - 1.0;
+  float no = length((k - vec2(-0.050, 0.0))/vec2(0.011, 0.009)) - 1.0;
+  float mo = max(abs(k.x + 0.092) - 0.006, abs(k.y) - 0.030);
+  float tt = step(0.5, fract(k.y/0.0115))*0.55;
+  hole = max(hole, clamp(0.5 - min(so*0.022, no*0.009)/max(px, 1e-4), 0.0, 1.0)*step(cr.x, 0.0)*1.25);
+  hole = max(hole, clamp(0.5 - mo/max(px, 1e-4), 0.0, 1.0)*(0.45 + tt)*step(S.x, 0.0));
+  /* the wing's dish, in its own shade, where nothing lies over it */
+  float foss = length((ba - vec2(0.045, 0.080))/vec2(0.034, 0.036));
+  hole = max(hole, (1.0 - smoothstep(0.55, 1.0, foss))*0.30*float(S.x == pel.x));
+  return S;
+}
+#endif
 /* the grave at one pixel of the floor: the kerb's and the cist's albedo laid
    over alb, gGrvCov and gGrvK set for the light below.
    ROUND 43 GRAFT. Three judges on CUPRITE's sheet: the kerbs "glow an even
@@ -17083,18 +17209,40 @@ vec3 grvFloor(vec3 alb, vec3 P, float mp){
       /* its floor: earth gone dark with the damp, and the one who lay there
          on it, head to the far end (the skull at the ledger's foot) */
       float sc = max(g.w/0.98, 0.6);
-      vec2 bq = vec2(-H.y - 0.05, H.x)/sc;
-      float hole, holeB;
-      float sk = grvSkel(bq, 1.0, pxB/sc, hole)*sc;
-      /* (one sample toward the candles at its head: each bone lit on the
-         side toward them and throwing its shadow on the earth away from
-         them -- the bones with VOLUME, J3: "flat sticker outlines") */
-      float sk2 = sk;
-      if (sk < 0.035) sk2 = grvSkel(bq + vec2(0.030, 0.012)/sc, 1.0, pxB/sc, holeB)*sc;   // (only by a bone: the frame budget)
+      /* (repair 115: the second grave's dead laid the other way about -- the
+         folded arm on the other side) */
+      vec2 bq = vec2(-H.y - 0.05, H.x*sd)/sc;
+      float hole;
+      vec3 SK = grvSkel(bq, pxB/sc, hole);
+      float sk = SK.x*sc;
+      vec2 nB = vec2(SK.y, SK.z*sd);
+      float hB = sqrt(max(1.0 - dot(nB, nB), 0.0));     // how high on its round the pixel is
+      /* (repair 115) sunk in the grave's earth here and there, its rounds
+         showing out of it, the feet most */
+      float soil = 0.50*smoothstep(0.35, 0.95, 0.5 + 0.5*sin(bq.x*14.0 + 2.0)*cos(bq.y*21.0 - 1.0)) + 0.55*smoothstep(-0.80, -0.93, bq.x);
+      sk = max(sk, (soil - hB)*0.010);
+      /* each bone throwing its shadow on the earth away from the candles at
+         its head: the distance a step toward them, from its own normal (one
+         drawing, not a second) */
+      float sk2 = sk + dot(nB/max(length(nB), 1e-4), vec2(0.030, 0.012));
 #endif
       float onB = clamp(0.5 - sk/pxB, 0.0, 1.0);
+#if MM_FLAGK == 3
       float litB = clamp(0.5 + (sk2 - sk)/0.020, 0.0, 1.0);
       bone *= (0.45 + 0.55*clamp(-sk/0.020, 0.0, 1.0))*(0.62 + 0.70*litB);   // round, lit toward the head
+#else
+      /* (repair 115) each bone ROUND in the candles' light, from its own
+         normal: its side toward the head and the key lit ivory, turning
+         through dun to its shaded side -- never the old flat gold, a stroke
+         of one value lit until it clipped (the lit side cooler, so the
+         candles' orange leaves it ivory) */
+      float lam = dot(vec3(nB, hB), vec3(0.636, 0.256, 0.728));
+      bone *= mix(vec3(0.88, 0.84, 0.78)*0.80, vec3(1.02, 1.30, 1.80), smoothstep(-0.30, 0.85, lam))*(0.84 + 1.04*smoothstep(-0.30, 0.95, lam));
+      /* each its own stain, a cleaner ivory or a darker dun, slowly along it */
+      bone *= mix(vec3(0.84, 0.76, 0.64), vec3(1.06, 1.05, 1.04), 0.5 + 0.5*sin(bq.x*11.0 + bq.y*7.0)*sin(bq.y*17.0 - bq.x*5.0));
+      /* the edge of a bone laid over another, inked on the one below */
+      bone *= 1.0 - 0.55*(1.0 - smoothstep(0.0, pxB*1.4, gSkO*sc));
+#endif
       bone *= 1.0 - 0.75*hole;
       bone *= 1.0 - 0.60*(1.0 - smoothstep(0.0, pxB*1.6, abs(sk)));   // inked
       earth *= 1.0 - 0.55*(1.0 - smoothstep(-0.004, 0.012, sk2))*(1.0 - onB);   // each bone's shadow on the earth
