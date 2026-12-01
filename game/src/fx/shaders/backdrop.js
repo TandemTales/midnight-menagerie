@@ -31209,6 +31209,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float spill = wfEll(cm - vec2(-0.06, 0.008), vec2(0.62, 0.020)) + 0.012*(mmNoise(vec2(cm.x*14.0, seed)) - 0.35);
       dm = min(min(min(s1, roll), min(flour, scoop)), min(min(s2, neck), min(min(tuft, min(tie, tieEnd)), spill)));
       dm = min(dm, crock);
+      dm = min(dm, wfEll(cm - vec2(0.07, 0.002), vec2(0.110, 0.046)) + 0.005);
       if (paint) {
         gkLay(col, ink, spill, vec3(0.80, 0.78, 0.70)*(0.80 + 0.25*mmNoise(cm*30.0)), px, 0.30);
         /* the crock: dipped in a brown slip over its shoulder, salt-glazed
@@ -31277,13 +31278,35 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         c2 = mix(c2, vec3(0.14, 0.20, 0.44)*l2*(0.6 + 0.6*smoothstep(0.0, 0.40, cm.y))*(0.85 + 0.25*pn86), st2*0.85);
         /* (round 45 graft, both judges: HOWLITE's miller's mark, XXX,
            stencilled over the stripes and half worn off the weave) */
+        /* (round 61 repair 139, both of survey 39's weakest-judges: "the
+           sack's XXX ... read as stencils", "stickers" -- a flat dark paint
+           laid OVER the cloth. The mark PRINTED INTO the sacking: laid out
+           in the cloth's own measure round the belly, so its strokes narrow
+           toward the sides as the belly turns away, bowed as the blue bands
+           are; kinked where a crease takes up the cloth and broken in the
+           crease itself; and a faded ink that darkens the hessian under it
+           where it painted over it -- the weave showing through, each
+           thread's crown rubbed paler, the lit bulge paler again, the
+           folds' shade darker in it. Its edges stay a crisp pixel. Its
+           worn-off noise is the weave's own arithmetic now: one noise
+           fewer.) */
+        float sxX = asin(u2*0.985)*w2 + 0.20 + 0.040*crW*(0.25 - crease);
+        vec2 xq = vec2(sxX, cm.y + 1.5*(bw2 - 0.040));
         float xx = 1e3;
         for (int i = 0; i < 3; i++){
-          vec2 xc = vec2(0.135 + float(i)*0.064, 0.335);
-          xx = min(xx, min(wfSeg(cm, xc - vec2(0.022, 0.028), xc + vec2(0.022, 0.028), 0.0058),
-                           wfSeg(cm, xc - vec2(0.022, -0.028), xc + vec2(0.022, -0.028), 0.0058)));
+          float fi = float(i);
+          vec2 xc = vec2(0.112 + fi*0.088, 0.338 + 0.004*sin(fi*2.4 + seed));
+          vec2 xa = vec2(0.029, 0.036 - 0.002*fi);
+          xx = min(xx, min(wfSeg(xq, xc - xa, xc + xa, 0.0066),
+                           wfSeg(xq, xc - vec2(xa.x, -xa.y), xc + vec2(xa.x, -xa.y), 0.0060)));
         }
-        c2 = mix(c2, vec3(0.11, 0.07, 0.05)*l2, wfIn(xx, px)*0.82*(0.55 + 0.45*step(0.35, mmNoise(cm*vec2(80.0, 50.0) + seed))));
+        vec2 wpX = cm + vec2(seed, 0.0);
+        float wxX = sin(wpX.x*369.6), wyX = sin(wpX.y*369.6 + 1.5708*step(0.5, fract(wpX.x*29.41)));
+        float xA = wfIn(xx, px)*wfIn(s2, px)
+                 * (0.94 - 0.40*(0.5 + 0.5*wxX*wyX)*mmLod(0.017, px))
+                 * (1.0 - 0.36*smoothstep(0.80, 1.25, l2))
+                 * mix(1.0, smoothstep(0.012, 0.050, crease), crW);
+        c2 = mix(c2, c2*vec3(0.27, 0.20, 0.17), xA);
         c2 *= mix(0.45, 1.0, smoothstep(0.0, 0.06, cm.y));
         gkLay(col, ink, s2, c2, px, 1.0);
         ink = max(ink, (1.0 - smoothstep(0.0, 0.03, crease))*crW*wfIn(s2, px)*0.30*mmLod(0.05, px));
@@ -31293,7 +31316,14 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         ink = max(ink, mmInkP(sx2, px, 1.0)*seam2*0.55);
         ink = max(ink, mmInkP(abs(sx2) - 0.010, px, 0.9)*step(0.5, fract(cm.y/0.030))*seam2*0.45);
         vec3 nb = gkBurlap(cm*1.3, px, seed + 2.0);
-        gkLay(col, ink, neck, nb*0.62*(0.8 + 0.4*smoothstep(-0.05, 0.05, kq*(cm.x - 0.165))), px, 0.9);
+        /* (repair 139: the neck GATHERED -- its cloth drawn into the tie in
+           pleats that fan out above and below it, each lit on its key side
+           and dark in its fold, where it stood as one dark plug) */
+        float npl = (cm.x - 0.165)/(0.016 + 0.62*abs(cm.y - 0.545));
+        float pleat = 0.5 + 0.5*sin(npl*7.0);
+        float pLt = 0.5 + 0.5*cos(npl*7.0)*kq;
+        gkLay(col, ink, neck, nb*0.62*(0.8 + 0.4*smoothstep(-0.05, 0.05, kq*(cm.x - 0.165)))*(0.74 + 0.30*pleat + 0.26*pLt), px, 0.9);
+        ink = max(ink, (1.0 - smoothstep(0.0, 0.22, pleat))*wfIn(neck, px)*0.35*mmLod(0.010, px));
         float fray = 0.5 + 0.5*sin(cm.x*260.0 + seed);
         gkLay(col, ink, tuft, nb*(0.80 + 0.40*smoothstep(0.62, 0.68, cm.y))*(0.85 + 0.25*fray*mmLod(0.024, px)), px, 0.9);
         /* the tie: a twine cord wound twice round the neck, its knot and end */
@@ -31301,6 +31331,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         gkLay(col, ink, tie, twine*(0.75 + 0.45*smoothstep(0.535, 0.552, cm.y)), px, 0.9);
         gkLay(col, ink, tieEnd, twine*0.80, px, 0.7);
         ink = max(ink, mmInkP(cm.y - 0.545, px, 0.8)*wfIn(tie, px)*0.6);
+        /* (repair 139: a little flour sifted out at the tied sack's foot, a
+           low drift against its seam, lit on its crown) */
+        float fl139 = wfEll(cm - vec2(0.07, 0.002), vec2(0.110, 0.046)) + 0.003*sin(cm.x*110.0 + seed) + 0.002*sin(cm.x*230.0);
+        gkLay(col, ink, fl139, vec3(0.86, 0.83, 0.74)*(0.46 + 0.42*smoothstep(-0.004, 0.040, cm.y))*(0.92 + 0.14*kq*(cm.x - 0.07)/0.110), px, 0.30);
+        moon += 0.25*wfIn(fl139, px);
         /* the open sack */
         float w1 = mix(0.27, 0.21, clamp(cm.y/0.68, 0.0, 1.0));
         float u1 = clamp((cm.x + 0.30)/w1, -1.0, 1.0);
