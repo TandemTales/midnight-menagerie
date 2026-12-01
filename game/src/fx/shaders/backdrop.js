@@ -22551,6 +22551,7 @@ void main(){
   float dh111 = 0.0, dr111 = 0.0; // (round 61 repair 111: the drain's open hole, and its brass rim -- after the light, below)
   float gl127 = 0.0;              // (round 61 repair 127: the glaze's glint on each tile's far bevel -- after the light, below)
   float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
+  float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -22649,44 +22650,116 @@ void main(){
     float czF = vWorld.z + w.y;                                   // the floor's middle in world z: a tile at local y lies at czF - y
     vec2 tc7 = vec2((ix7 + 0.5)*S7, (iy7 + 0.5)*S7);
     vec2 hs7 = step(vec2(0.5*S7), lp7);                           // which half of the tile, across and along
-    float sB7 = -1.0, sA7 = 0.0;                                  // the border's half-course here (0..5) and the half-tile's place along it
-    vec2 sQ7 = vec2(-1.0);                                        // ...in a corner, its half-courses each way
+    /* ROUND 61 REPAIR 127c A: THE BORDER A WHOLE MOTIF (127b's two judges,
+       both: "the border's loose single green tiles read as noise rather than
+       a motif", "the meander breaks into isolated blocks"; survey 39's judge
+       B: "blue squares scattered through them like a Tetris board ... the
+       blue squares match the teal in value and differ only in hue"). 127b's
+       key ran three courses of blue with green notches between two blue
+       courses, so its green fell into single orphan tiles; and its step was
+       counted from the floor's origin, so every corner and every meeting
+       with the mat or a wall cut it mid-step. Now the border is ONE drawn
+       band, three tiles deep in 8 cm half-tiles as 127b's: a green
+       half-course, then
+       cobalt -- a value step down from the green as well as a hue -- with a
+       cream key running through it, one half-tile wide and never broken: a
+       riser, two half-tiles along the top, a riser, two along the foot. Each
+       run's key is counted from that run's own middle, so it is the same at
+       both ends, and it runs into a square at every corner (a cream ring, a
+       cobalt eye) by a straight length of the key, never a step cut short.
+       The bands start on the tile grid: round the mat at its ring of whole
+       tiles, as before; along the side walls at ONE column, where the wall
+       stands abreast of the mat, so the band runs straight down the room
+       instead of stepping with the splay (further off, the splayed wall
+       stands over its foot). */
+    float sB7 = -1.0;            // the band's half-course here (0..5), -1 off it
+    float kq7 = 0.0, km7 = 0.0;  // the key's step here, counted from its run's middle; the step beside the corner's square
+    vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
+    float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
     if (uWall127.x > 0.0) {
-      vec2 sw7 = floor(vec2(uWall127.x - uWall127.y*tc7.y - abs(tc7.x), uWall127.z - tc7.y)/S7)*2.0
+      float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
+      float fw7 = floor(wm7/S7 - 0.5);
+      vec2 sw7 = vec2(floor((wm7 - abs(tc7.x))/S7), floor((uWall127.z - tc7.y)/S7))*2.0
                + vec2(tc7.x > 0.0 ? 1.0 - hs7.x : hs7.x, 1.0 - hs7.y);   // half-tiles in from the side wall, the end wall
       float rw7 = min(sw7.x, sw7.y);
-      if (rw7 > -0.5 && rw7 < 5.5) { sB7 = rw7; sA7 = sw7.y < sw7.x ? 2.0*ix7 + hs7.x : 2.0*iy7 + hs7.y; sQ7 = max(sw7.x, sw7.y) < 5.5 ? sw7 : vec2(-1.0); }
+      gp7 = rw7 > -0.5 ? rw7 : gp7;
+      if (rw7 > -0.5 && rw7 < 5.5) {
+        if (max(sw7.x, sw7.y) < 5.5) {                              // the room's corner
+          if (max(abs(sw7.x - 3.0), abs(sw7.y - 3.0)) < 1.5) sq7 = sw7;
+          else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); }
+        } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; }               // down a side wall, from the corner
+        else { sB7 = sw7.y; km7 = 2.0*fw7 - 4.0; kq7 = 2.0*fw7 + 1.0 - sw7.x; }                // along the end wall, from the room's middle
+      }
     }
     if (uRug.z > 0.01) {
       vec4 mi7 = floor(vec4(uRug.x - uRug.z, uRug.x + uRug.z, czF - uRug.y - uRug.w, czF - uRug.y + uRug.w)/S7);
       vec2 sm7 = (max(vec2(mi7.x - ix7, mi7.z - iy7), vec2(ix7 - mi7.y, iy7 - mi7.w)) - 1.0)*2.0
                + vec2(ix7 > mi7.y ? hs7.x : 1.0 - hs7.x, iy7 > mi7.w ? hs7.y : 1.0 - hs7.y);   // half-tiles out from the duckboard's ring of whole tiles
       float rm7 = max(sm7.x, sm7.y);
-      if (rm7 > -0.5 && rm7 < 5.5) { sB7 = rm7; sA7 = sm7.y > sm7.x ? 2.0*ix7 + hs7.x : 2.0*iy7 + hs7.y; sQ7 = min(sm7.x, sm7.y) > -0.5 ? sm7 : vec2(-1.0); }
+      gp7 = min(gp7, max(rm7, 0.0));
+      if (rm7 > -0.5 && rm7 < 5.5) {
+        vec2 nm7 = mi7.yw - mi7.xz + 1.0;                           // the ring's tiles each way
+        sB7 = -1.0; sq7 = vec2(-1.0);
+        if (min(sm7.x, sm7.y) > -0.5) {                             // a corner
+          if (max(abs(sm7.x - 3.0), abs(sm7.y - 3.0)) < 1.5) sq7 = sm7;
+          else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); }
+        } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); }
+        else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); }
+      }
     }
-    float inB7 = step(-0.5, sB7);
-    float bx7 = mod(sA7, 4.0);
-    float key7 = sB7 < 2.5 ? step(bx7, 2.5) : (sB7 < 3.5 ? 1.0 - mod(bx7, 2.0) : 1.0 - step(abs(bx7 - 1.0), 0.5));
-    float blue7 = sQ7.x > -0.5 ? max(step(4.5, max(sQ7.x, sQ7.y)), max(step(0.5, min(sQ7.x, sQ7.y))*step(min(sQ7.x, sQ7.y), 1.5),
-                                                                   step(abs(sQ7.x - 3.0) + abs(sQ7.y - 3.0), 0.5)))
-                : (sB7 < 0.5 ? 0.0 : (sB7 < 1.5 || sB7 > 4.5 ? 1.0 : key7));
-    blue7 *= inB7;
-    float bF7 = 0.667*inB7;
+    float inB7 = step(-0.5, max(sB7, sq7.x));
+    float cob7 = 0.0, crm7 = 0.0;   // cobalt, cream
+    if (sq7.x > -0.5) {
+      crm7 = step(0.5, max(abs(sq7.x - 3.0), abs(sq7.y - 3.0)));     // the corner's square: a cream ring, a cobalt eye
+      cob7 = 1.0 - crm7;
+    } else if (sB7 > 0.5) {
+      if (sB7 > 1.5 && sB7 < 4.5) {
+        /* the key: a riser where the step is 1 in 3, a tread along the top
+           or the foot between; beside the square never a riser (it would
+           double the square's side), the tread before it run on instead */
+        float k7 = (kq7 > km7 - 0.5 && abs(mod(km7, 3.0) - 1.0) < 0.5) ? km7 - 1.0 : kq7;
+        float m7 = mod(k7, 6.0);
+        crm7 = max(step(abs(mod(k7, 3.0) - 1.0), 0.5), (m7 < 0.5 || m7 > 4.5) ? step(3.5, sB7) : step(sB7, 2.5));
+      }
+      cob7 = 1.0 - crm7;
+    }
     /* ...the half-tiles' own joints, finer than the tiles', and each its own glaze */
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7);
     float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.x),
                     (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*mmLod(0.5*S7, mq7.y))*inB7;
+    float md7 = 0.0;
     float dd7 = length(vec2(tc7.x, czF - tc7.y) - (uRug.xy + vec2(-uRug.z - 1.05, -0.35)));
     if (uRug.z > 0.01 && dd7 < 0.66) {
-      blue7 = dd7 < 0.37 ? 1.0 : (dd7 < 0.50 ? 0.0 : 1.0 - mod(ix7 + iy7, 2.0));
-      bF7 = 0.6;
+      /* (127c A: its outer ring closed -- 127b dashed it in single blue
+         tiles, every other one, the orphans the judges named) */
+      crm7 = 0.0;
+      cob7 = 1.0 - step(0.37, dd7)*step(dd7, 0.50);
+      md7 = 1.0;
       inB7 = 0.0;
       jh7 = 0.0;
     }
+    /* ROUND 61 REPAIR 127c C: THE FIELD DESIGNED (127b's two judges: "in
+       pipes the near green field is monotonous across two-thirds of the
+       frame", "an even field of green tiles"). Past the borders the green
+       field is laid as a DIAPER: a single cobalt tile on a regular lattice,
+       four tiles apart each way and the rows between set half a step over,
+       counted from the mat's own middle so it sits square to the border --
+       none within a clear tile of a band or the drain's medallion. Not
+       stripes across the floor: points on a lattice. Its cobalt a step
+       lighter than the band's, so in shade it is a blue tile and never a
+       hole, and the green between it a shade up, so the field's mean holds. */
+    float dt7 = 0.0, dz7 = 0.0;
+    if (uRug.z > 0.01 && gp7 > 7.5 && dd7 > 0.90) {
+      dz7 = 1.0;
+      vec2 lq7 = mod(vec2(ix7, iy7) - floor(vec2(uRug.x, czF - uRug.y)/S7), 4.0);
+      dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
+    }
     gro = max(gro, jh7);
     float lodP = lodY*lodX;
-    vec3 tile = mix(vec3(0.057, 0.174, 0.166), vec3(0.034, 0.050, 0.074),
-                    mix(bF7*mmLod(5.0*S7, max(mq7.x, mq7.y)), blue7, lodP));
+    float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
+    vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
+    vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
+    vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodP)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
               + (mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1) - 0.5)*0.24*inB7*lodP;   // (127b C: each half-tile of the border its own)
     /* ROUND 61 REPAIR 127b B: GLAZE AND WEAR, EACH TILE ITS OWN (repair
@@ -22736,7 +22809,17 @@ void main(){
     vec2 cv7 = abs(cs7*0.5*S7 - p7)*(0.6 + 0.8*fract(ch7*vec2(5.3, 9.1)));
     float cr7 = (0.012 + 0.034*fract(ch7*7.31))*step(0.87, ch7);
     float chip7 = clamp((cr7 - cv7.x - cv7.y)/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
-    tile = mix(tile, vec3(mmLum(tile))*1.6 + vec3(0.020, 0.018, 0.014), chip7*0.72*lodY);
+    /* (ROUND 61 REPAIR 127c D: 127b's two judges, both: "stray orange
+       specks at tile corners", "repeated ochre corner chips look stamped".
+       The chip was the tile's grey plus a buff, and the warm lamps took
+       that buff to orange. A chip shows the tile's own body: its glaze
+       paler and chalkier -- a little of its colour, most of its value
+       lifted -- over the cool grey of the biscuit, so a green tile chips
+       pale green-grey, a cobalt one pale blue-grey, never orange; its broken
+       face, the pixel or so inside the chip's edge, lit where the corner
+       turns to the key and a shade down where it turns away) */
+    float cf7 = clamp(1.0 - (cr7 - cv7.x - cv7.y)/(1.6*length(mq7)), 0.0, 1.0)*(uKeyF.x > w.x ? 0.5 + 0.5*cs7.x : 0.5 - 0.5*cs7.x);
+    tile = mix(tile, (mix(tile, vec3(mmLum(tile)), 0.20)*2.60 + vec3(0.010, 0.016, 0.020))*(0.88 + 0.40*cf7), chip7*0.72*lodY);
     /* a crazed glaze, one tile in six: two fine dark lines, the second
        running off the first */
     float an7 = h7*18.85;
@@ -22770,7 +22853,7 @@ void main(){
     gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0));
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
-    dk95 = blue7*lodP;
+    dk95 = max(cob7, dt7)*lodP;
     /* standing water: a slow field thresholded with a one-pixel edge */
     float pf = mmNoise(w*0.34 + 7.1)*0.75 + 0.25*sin(w.x*1.7 + w.y*1.1 + 2.0)*0.5 + 0.125;
     puddle = mmCover(pf - 0.60)*smoothstep(1.0, 3.0, vDepth)*(1.0 - clamp(water + coping, 0.0, 1.0));
@@ -22969,6 +23052,15 @@ void main(){
          cool fleck on the water in a slot on the far side, toward the
          light, its size never under a pixel and a half) */
       di127 = disc*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0) - dh111;
+      /* (127c B: of that iron, the rim's outer arris all round and its lip
+         where it turns down, the flat of the frame, and the tops of the
+         grate's bars -- not the hole's wall, which goes down into the dark) */
+      float rm127 = 1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0);
+      float ar127 = min(clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0)
+                      + clamp((dr - 0.160)/mp + 0.5, 0.0, 1.0)*clamp((0.172 - dr)/mp + 0.5, 0.0, 1.0), 1.0);
+      fl127 = rm127*max(1.25, 2.40*ar127)
+            + (1.0 - rm127)*1.90*bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0)*(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+      lt127 = mmLum(vec3(0.057, 0.174, 0.166))*Lf*4.2;
       vec2 gq127 = (qg - vec2(0.0375*sign(k8.x), -0.105))/max(vec2(0.016, 0.010), 1.5*mpp);   // (the middle of a slot on the far side)
       dg127 = dh111*clamp(1.5 - 1.5*dot(gq127, gq127), 0.0, 1.0);
       tk95 *= 1.0 - disc;
@@ -23099,10 +23191,18 @@ void main(){
   /* (round 61 repair 97, the link budget: calm 0.5 here, never over it --
      the one arm, one fbm) */
   if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mmFbm3(w*1.4);
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  /* (round 61 repair 127c part 0, the link: the Bathhouse's near floor is
+     clean -- nearFloor.clean 1, uNearClean 1 in all four of its rooms -- so
+     its smear is the clean one, 0.825, as the line below made it, and the
+     cloud it replaced is no longer worked out first) */
+  smear = 0.825;
 #else
   if (uIsCeiling < 0.5) smear = uNearCalm > 0.5 ? 0.55 + 0.55*mix(mmFbm3(w*1.4), 0.5, 0.6) : 0.55 + 0.55*mmFbm3(w*1.4);
 #endif
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
+#endif
 #if MM_RUND == 1 || MM_RUND == 2
   /* (repair 137b C: on the Foyer's and the Heart's runners the lamp's light
      is not broken by the wet boards' cloud -- that cloud, a metre across,
@@ -24266,15 +24366,31 @@ void main(){
        warm lamp it keeps the iron's cold grey at the value the light gave
        it, never a cream or an orange; and the one cool glint on the water) */
     float L111 = mmLum(col);
+    /* ROUND 61 REPAIR 127c B: THE DRAIN IN SHADOW (127b's two judges, both:
+       "the iron drain rim goes near-black in shadow: steam is almost
+       invisible under the bath, and pool (150,450) is very dark", "in steam
+       it cannot be seen"). Iron at a third of the glaze's value, lit only by
+       what lights the tiles, went under them wherever no lamp reached. Wet
+       iron still takes the room: the rim's arris and lip stand a clear step
+       OVER the tiles round it, the bars' tops a step over, the flat of the
+       frame never under about three-quarters of them -- each a share of the
+       glaze's own value under the same light (2.40, 1.90, 1.25 of the
+       glaze's albedo: the lit tiles carry the wet film's sheen too, which
+       the iron does not) -- and the slots stay black, darker than the bars.
+       Where a lamp already lights the iron over that, it is 127b's, as it
+       was. Grey, never a glow or an orange. */
+    L111 = max(L111, fl127*lt127*L111/max(mmLum(alb), 1e-4));
     col = mix(col, vec3(L111)*vec3(0.93, 0.98, 1.06), 0.85*max(di127, 0.0));
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
 #endif
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four) */
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
     float vig = max(smoothstep(-0.24, -0.92, ndc.y), 0.75*smoothstep(0.62, 1.0, abs(ndc.x)));
     col *= 1.0 - uNearDark * vig * (1.0 - uIsCeiling);
   }
+#endif
 #if MM_FLAGK == 4
   /* ROUND 44 (PYRITE): THE COURT LAID AND LIT TO ITS WALL. Both survey-8
      judges: "a black void band runs across the middle between the wall and
@@ -47248,7 +47364,7 @@ attribute float aStrength;
    a contact pool alone -- every actor's, which this draw also carries and
    which is exactly what it was. */
 attribute vec2  aCast;
-varying vec2  vUv, vRel, vHalf, vCast;
+varying vec2  vUv, vRel, vHalf, vCast, vWxz127;
 varying float vStrength, vFade, vSeed;
 uniform float uFogNear, uFogFar;
 void main(){
@@ -47261,6 +47377,7 @@ void main(){
   vec2 lo = min(-vHalf, aCast - vHalf*1.15), hi = max(vHalf, aCast + vHalf*1.15);
   vRel = mix(lo, hi, position.xy + 0.5);
   vec3 wp = vec3(vRel.x, 0.0, vRel.y) + aOffset;
+  vWxz127 = wp.xz;
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
   vFade = 1.0 - smoothstep(uFogNear, uFogFar, -mv.z);
   gl_Position = projectionMatrix * mv;
@@ -47269,8 +47386,9 @@ void main(){
 export const SHADOW_FRAG = /* glsl */`
 precision highp float;
 ${GLSL_LIB}
-varying vec2  vUv, vRel, vHalf, vCast;
+varying vec2  vUv, vRel, vHalf, vCast, vWxz127;
 varying float vStrength, vFade, vSeed;
+uniform vec4 uDrain127;   // (round 61 repair 127c B: the bath drain -- x, z, its radius, on)
 void main(){
   vec2 d = vRel / max(vHalf, vec2(1e-3));
   /* A CORE and a PENUMBRA, not one smoothstep doing both. Where a thing
@@ -47311,6 +47429,15 @@ void main(){
     a = max(a, th*0.62);
   }
   a *= st * vFade;
+  /* ROUND 61 REPAIR 127c B: THE BATH DRAIN UNDER A BATH (127b's judges: the
+     steam room's drain "almost invisible under the bath"). Wet iron at the
+     mouth of a drain still catches the room under a bath's rim: over the
+     drain's own disc a contact shadow takes at most 75% of the light, so
+     the iron the floor drew there -- its lit arris, its bars' tops, its
+     black slots -- still reads as a grate. Set for the Bathhouse alone
+     (uDrain127.w 0 everywhere else). */
+  if (uDrain127.w > 0.0)
+    a = min(clamp(a, 0.0, 1.0), mix(1.0, 0.25, uDrain127.w*clamp((uDrain127.z - length(vWxz127 - uDrain127.xy))/0.006 + 0.5, 0.0, 1.0)));
   gl_FragColor = vec4(vec3(1.0 - clamp(a, 0.0, 1.0)), 1.0);
 }`;
 
