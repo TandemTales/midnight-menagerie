@@ -31432,41 +31432,14 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
            '3'") its gallon size brushed on its belly in the same cobalt --
            the two bowls of a 3, reading the right way round */
         cA = mix(cA, vec3(0.16, 0.22, 0.46)*la, step(abs(a.y - 0.070), 0.010)*(1.0 - onBr)*0.85);
-        /* (round 61 repair 139, both of survey 39's weakest-judges: "the
-           crock's 3 ... read as a stencil", "a sticker" -- a flat blue
-           figure square to the eye. The 3 painted IN THE GLAZE: laid out in
-           the belly's own measure, so it narrows toward the side it turns
-           to and bows as a hoop round it does; set over toward the key side
-           so the glaze's window of light crosses it; the cobalt loaded at
-           the brush's start and thinning down the strokes; its core a
-           crisp pixel and round it a soft bleed of paler blue where the
-           glaze ran, running further below the strokes than above. Its
-           noise is that arithmetic now: one noise fewer.) */
-        float awC = max(aw, 0.05);
-        float c3 = -0.046*kq;
-        vec2 n3 = vec2((asin(clamp(a.x/awC, -0.97, 0.97)) - asin(c3/awC))*awC*mir,
-                       a.y - 0.175 + 0.016*(wfRound(ua) - wfRound(c3/0.19)));
+        vec2 n3 = a - vec2(0.0, 0.175);
+        n3.x *= mir;
         float three = min(abs(length((n3 - vec2(0.0, 0.026))*vec2(1.0, 1.15)) - 0.026) - 0.0060,
                           abs(length((n3 + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065);
         three = max(three, -(n3.x + 0.010));
-        vec2 n3r = n3 + vec2(0.0, 0.012);
-        float threeR = min(abs(length((n3r - vec2(0.0, 0.026))*vec2(1.0, 1.15)) - 0.026) - 0.0060,
-                           abs(length((n3r + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065);
-        threeR = max(threeR, -(n3r.x + 0.010));
-        float bleed = max(1.0 - smoothstep(0.0, 0.0100, three), 0.80*(1.0 - smoothstep(0.0, 0.0080, threeR)));
-        float cob = (0.66 + 0.34*smoothstep(-0.050, 0.045, n3.y))*(1.0 - onBr);
-        cA = mix(cA, mix(cA, vec3(0.30, 0.38, 0.62)*la, 0.55), bleed*(1.0 - onBr)*0.60);
-        cA = mix(cA, vec3(0.13, 0.20, 0.48)*la, wfIn(three, px)*0.92*cob);
+        cA = mix(cA, vec3(0.13, 0.20, 0.48)*la, wfIn(three, px)*(1.0 - onBr)*0.88*(0.75 + 0.25*mmNoise(n3*90.0 + seed)));
         gkLay(col, ink, crockA, cA, px, 0.95);
         gkLay(col, ink, lidA, brown*(0.75 + 0.45*smoothstep(0.46, 0.50, a.y))*(0.8 + 0.3*kq*ua), px, 0.95);
-        /* (repair 139: a chip flaked out of the lid's rim -- the buff
-           stoneware bared under the glaze, its broken wall in shade at the
-           top and its floor lit, the glaze's edge a dark line round it) */
-        vec2 chq = a - vec2(0.104, 0.468);
-        float chipA = wfEll(chq, vec2(0.028, 0.012)) + 0.002*sin(chq.x*260.0);
-        float chF = wfIn(lidA, px)*wfIn(chipA, px);
-        col = mix(col, vec3(0.80, 0.67, 0.48)*(0.55 + 0.70*smoothstep(0.004, -0.008, chq.y))*(0.85 + 0.30*kq*ua), chF);
-        ink = max(ink, mmInkP(chipA, px, 0.8)*wfIn(lidA, px)*0.50*smoothstep(-0.010, 0.002, chq.y));
         ink = max(ink, mmInkP(a.y - dipA, px, 0.8)*wfIn(crockA, px)*0.40);
         /* the glint: a hard window of light on the glaze, the key's side */
         float gA = smoothstep(0.010, 0.0, abs(a.x + 0.085*kq) - 0.005)*smoothstep(0.10, 0.18, a.y)*smoothstep(0.42, 0.34, a.y);
