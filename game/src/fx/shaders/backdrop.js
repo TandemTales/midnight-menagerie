@@ -24213,6 +24213,8 @@ void main(){
   float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
   vec3 rk127 = vec3(0.0);         // (round 61 repair 127d B: the field's green and this cobalt's unglazed value, as shares of this tile's; how cobalt it is -- after the light, below)
   float kf127 = 0.0;              // (round 61 repair 127f A: how much of the pixel is the key's cream laid as a path -- after the light, below)
+  float ka127 = 0.0;              // (round 61 repair 127g C: how much of that path is drawn as the band's mean, far off...
+  vec3 kc127 = vec3(0.0);         // ...and what the cream's own albedo has over that mean -- after the light, below)
   float wt127 = 0.0;              // (round 61 repair 127f B: how wet a slat's top is, near a bath -- in the lamps' sheen, below)
 #endif
 #if MM_FLAGK == 1
@@ -24449,6 +24451,8 @@ void main(){
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
+    ka127 = (1.0 - lodB7)*lnK7;   // (127g C: how much of the key's path here is drawn as the band's mean -- the far wall's foot)
+    kc127 = (gW7 - av7)*Lf*4.2;   // (...and what the cream's own albedo has over that mean)
     vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodB7)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     float bC127 = mmLum(tile);   // (127d B: this tile's value before its glaze)
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
@@ -26546,8 +26550,19 @@ void main(){
      where a lamp already lights the cream more, nothing changes. */
   if (kf127*tk95 > 0.0) {
     float Lk127 = mmLum(col)/max(mmLum(alb), 1e-5);
-    col += alb*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
+    col += (alb + kc127*ka127)*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
   }
+  /* (ROUND 61 REPAIR 127g C, 127f's two judges, both: the key to hold cream
+     "wherever it runs, including where it reaches the far wall foot and the
+     frame edge", "across every room ... without going grey". At the far
+     wall's foot the key's half-tiles pack under a pixel and the band is
+     drawn as its own mean -- a third cream, the rest cobalt and green --
+     and the floor of light above lifted that mean, so the path there came
+     out a dark grey-blue line (the hall's 17, the pool's 5 at 1x). There
+     the light the cream lacks now falls on the cream's own albedo (ka127),
+     so the far wall's key is cream at the floor's value, its steps along
+     the wall as the band's own sampling draws them; the near and middle
+     path, drawn whole, as 127f left it to the pixel) */
   /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
      Repair 108b's two judges, both: the hole under the grate "not dark
      enough" (the bath hall's under its lamp, the pool's at its low eye) --
@@ -26919,6 +26934,14 @@ void main(){
     col += mix(alb/max(mmLum(alb), 1e-4), vec3(0.65, 1.25, 0.61), 0.85)*uGain*0.0122*e112b*e112b*out112b;
     cFog = mix(cFog, min(cFog, 0.30), out112b);
   }
+#endif
+#if MM_PAT == 1 && MM_R25W == 0
+  /* (ROUND 61 REPAIR 127g C: the key's cream at the far wall's foot in the
+     air the wall itself stands in -- repair 92's finding: the floor's fog is
+     smoothstep(16, 34) of its depth, so twenty-odd metres off the key was
+     half the fog colour while the wall it runs along takes a fifth. On the
+     key's path only, the far fog taken at half) */
+  cFog *= 1.0 - 0.5*kf127*tk95;
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
