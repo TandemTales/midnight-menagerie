@@ -24213,6 +24213,8 @@ void main(){
   float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
   vec3 rk127 = vec3(0.0);         // (round 61 repair 127d B: the field's green and this cobalt's unglazed value, as shares of this tile's; how cobalt it is -- after the light, below)
   float kf127 = 0.0;              // (round 61 repair 127f A: how much of the pixel is the key's cream laid as a path -- after the light, below)
+  float ka127 = 0.0;              // (round 61 repair 127g C: how much of that path is drawn as the band's mean, far off...
+  vec3 kc127 = vec3(0.0);         // ...and what the cream's own albedo has over that mean -- after the light, below)
   float wt127 = 0.0;              // (round 61 repair 127f B: how wet a slat's top is, near a bath -- in the lamps' sheen, below)
 #endif
 #if MM_FLAGK == 1
@@ -24449,6 +24451,8 @@ void main(){
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
+    ka127 = (1.0 - lodB7)*lnK7;   // (127g C: how much of the key's path here is drawn as the band's mean -- the far wall's foot)
+    kc127 = (gW7 - av7)*Lf*4.2;   // (...and what the cream's own albedo has over that mean)
     vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodB7)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     float bC127 = mmLum(tile);   // (127d B: this tile's value before its glaze)
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
@@ -24738,13 +24742,18 @@ void main(){
          the hall's floor link 2%.) */
       float xE8 = uRug.z - abs(qt.x);                                  // in from the board's end, at its top
       float cw8 = max(0.010, 2.2*mpp.x);                               // the chamfer, across
-      float fE8 = step(0.0, qt.x*k8.x);                                // 1: this end faces the key
       float hE8 = fract(h8*6.71 + 0.37*step(0.0, qt.x));               // this end's own hash
       float eG8 = clamp((cw8 - xE8)/mpp.x + 0.5, 0.0, 1.0);             // on the end grain
       float eA8 = clamp((xE8 - cw8)/mpp.x + 0.5, 0.0, 1.0)*clamp((cw8 + 1.1*mpp.x - xE8)/mpp.x + 0.5, 0.0, 1.0);   // its top arris
       float ck8 = clamp(1.0 - abs(vT - SW8*(1.2*fract(hE8*9.1) - 0.6))/max(mpp.y, 1e-5), 0.0, 1.0)
                 * step(fract(hE8*5.3), 0.34)*clamp((0.020 + 0.040*fract(hE8*2.3) - xE8)/mpp.x + 0.5, 0.0, 1.0);
-      top8 = mix(top8*(1.0 + (0.30 + 0.25*fE8)*eA8), teak*(0.44 + 0.12*fE8), eG8)*(1.0 - 0.32*ck8);
+      /* (ROUND 61 REPAIR 127g A, 127f's two judges, both: "board ends lit
+         and cut the same way on both ends", "cut ends on both sides at once,
+         rather than lit ends on one side and soft ends on the other". Both
+         ends now cut alike: the end away from the key lifted to the key's
+         end -- its arris lit as strongly, its end grain at the same value,
+         still darker than the face; its checks as before) */
+      top8 = mix(top8*(1.0 + 0.55*eA8), teak*0.56, eG8)*(1.0 - 0.32*ck8);
       /* ...and where the boards lie near a bath (uTub127[0], the nearest the
          eye sees), their tops are WET -- in patches along each board, most at
          the mat's end toward the bath: they take a share of the lamps' sheen
@@ -24769,6 +24778,20 @@ void main(){
          gap shows one, its top arris toward the key lit -- a pixel and a
          bit, on the edge it turns to the light; the feet as they were) */
       float bE8 = clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*smoothstep(0.45, 0.65, ks8)*(1.0 - eF8);
+      /* (ROUND 61 REPAIR 127g B, 127f's two judges, both: "the battens
+         beneath showing a little more", "the mat needs visible battens".
+         Under the gaps a batten was 0.40 of its dark wood, within a shade of
+         the wet tile beside it, so a gap read as one dark slot. Now each
+         batten in a gap is its own wood a step up (0.66, about its stub's
+         top), both its top arrises lit (the one turned from the key at half
+         the other's light), so in every gap the two battens read as wood
+         across it; and the far stub's end, past the far long edge, gets the lit
+         arris the near stub's end face already has -- a pixel and a half of
+         light where its top turns down, so both stubs read as the battens'
+         ends standing on the tiles) */
+      bv8 += 0.26*(1.0 - max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8))
+           + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby + zE8))*(1.0 - eF8);
+      bE8 += 0.5*clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.35, 0.55, ks8))*(1.0 - eF8);
       vec3 mat8 = mix(alb*0.68, mix(vec3(0.29, 0.25, 0.20)*Lm*vec3(1.04, 0.96, 0.88), teak, eF8)*(bv8 + 0.60*bE8), bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
@@ -26527,8 +26550,19 @@ void main(){
      where a lamp already lights the cream more, nothing changes. */
   if (kf127*tk95 > 0.0) {
     float Lk127 = mmLum(col)/max(mmLum(alb), 1e-5);
-    col += alb*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
+    col += (alb + kc127*ka127)*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
   }
+  /* (ROUND 61 REPAIR 127g C, 127f's two judges, both: the key to hold cream
+     "wherever it runs, including where it reaches the far wall foot and the
+     frame edge", "across every room ... without going grey". At the far
+     wall's foot the key's half-tiles pack under a pixel and the band is
+     drawn as its own mean -- a third cream, the rest cobalt and green --
+     and the floor of light above lifted that mean, so the path there came
+     out a dark grey-blue line (the hall's 17, the pool's 5 at 1x). There
+     the light the cream lacks now falls on the cream's own albedo (ka127),
+     so the far wall's key is cream at the floor's value, its steps along
+     the wall as the band's own sampling draws them; the near and middle
+     path, drawn whole, as 127f left it to the pixel) */
   /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
      Repair 108b's two judges, both: the hole under the grate "not dark
      enough" (the bath hall's under its lamp, the pool's at its low eye) --
@@ -26900,6 +26934,14 @@ void main(){
     col += mix(alb/max(mmLum(alb), 1e-4), vec3(0.65, 1.25, 0.61), 0.85)*uGain*0.0122*e112b*e112b*out112b;
     cFog = mix(cFog, min(cFog, 0.30), out112b);
   }
+#endif
+#if MM_PAT == 1 && MM_R25W == 0
+  /* (ROUND 61 REPAIR 127g C: the key's cream at the far wall's foot in the
+     air the wall itself stands in -- repair 92's finding: the floor's fog is
+     smoothstep(16, 34) of its depth, so twenty-odd metres off the key was
+     half the fog colour while the wall it runs along takes a fifth. On the
+     key's path only, the far fog taken at half) */
+  cFog *= 1.0 - 0.5*kf127*tk95;
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
