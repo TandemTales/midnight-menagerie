@@ -17599,6 +17599,16 @@ float r134Band(float d, float h, float px){ return (clamp(d + 0.5*px, -h, h) - c
 /* a pixel's width along the gradient g of a field on the rug (rug metres:
    x along it, y toward the eye, the floor's y the other way) */
 float r134Px(vec2 g){ return max(abs(g.x*g134Jx.x - g.y*g134Jx.y) + abs(g.x*g134Jy.x - g.y*g134Jy.y), 1e-5); }
+/* (round 61 repair 134c A: a lamp's light on the flags laid in the stone's
+   own hue, g134H, by g134S of it -- its value kept -- so a warm light lands
+   ON a grey-ochre stone and does not dye it; 0 on the rug and on the edges
+   turned to the fire) */
+vec3 g134H = vec3(1.0);
+float g134S = 0.0;
+vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
+#define R134W(v) r134W(v)
+#else
+#define R134W(v) (v)
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
@@ -18035,6 +18045,8 @@ void main(){
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
+  float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
+  float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
 #endif
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
 #if MM_R25W == 4
@@ -20415,7 +20427,27 @@ void main(){
       /* the arrises, each wandering on its own; a chip out of one */
       float hx = 0.008 + 0.012*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
       float hy = 0.008 + 0.012*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
-      float ex = kdx - hx, ey = kdy - hy;
+      /* ROUND 61 REPAIR 134c B (survey 42's weakest-judge B: "the joints are
+         vague dark smudges with no bevel or chips"; "chip a bevel on every
+         flag"). EVERY ARRIS CHIPPED IN PLACES: along each of a flag's four
+         edges, in spans of 9 and 11 cm, two spans in five bitten -- a round
+         bite 4 to 8 cm long and 6 to 20 mm deep, each span's own from the
+         flag's hash and its side's. The face's edge is pulled back over the
+         bite (the joint itself stays where it was), so the chamfer runs
+         round the bite's rim -- lit where the arris faces the fire, shaded
+         where it faces away -- and the bite's floor is broken stone a step
+         darker, below. */
+      float bX, bY;
+      {
+        float tX = lp.y/0.09 + h1*5.0, tY = lp.x/0.11 + h2*5.0;
+        float hX = mmHash21(vec2(floor(tX), step(0.5, kg.x)) + kid*0.37 + 1.9);
+        float hY = mmHash21(vec2(floor(tY), step(0.5, kg.y)) + kid*0.29 + 6.1);
+        float uX = (fract(tX) - 0.5)/(0.22 + 0.20*fract(hX*5.3));
+        float uY = (fract(tY) - 0.5)/(0.22 + 0.20*fract(hY*5.3));
+        bX = step(0.60, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
+        bY = step(0.60, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
+      }
+      float ex = kdx - hx - bX, ey = kdy - hy - bY;
       vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
       float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.026 - 0.036*fract(h1*7.3), step(0.5, fract(h3*5.1)));
       float sd = min(min(ex, ey), chip);
@@ -20442,8 +20474,28 @@ void main(){
       float shd = onY*step(kg.y, 0.5) + (1.0 - onY - onC)*0.55*(1.0 - sFire) + onC*(1.0 - cUp);
       float cw = 0.016 + 0.010*h2 + 0.008*wear;
       float sPx = mix(mix(mq.x, mq.y, onY), mp, onC);
-      float bnd = (1.0 - smoothstep(-0.6, 0.6, sd/sPx - max(cw/sPx, 0.7*step(0.5, lit))))*(1.0 - jl);
+      /* (repair 134c B: a bite's floor -- inside the face's pulled-back edge,
+         out of the joint -- is not the chamfer; the chamfer is its rim) */
+      float bz = (1.0 - smoothstep(-0.6, 0.6, min(ex/mq.x, ey/mq.y)))*(1.0 - jl);
+      float bnd = (1.0 - smoothstep(-0.6, 0.6, sd/sPx - max(cw/sPx, 0.7*step(0.5, lit))))*(1.0 - jl)*(1.0 - bz);
       float bR = 1.0 - clamp(sd/cw, 0.0, 1.0);
+      /* ROUND 61 REPAIR 134c B: THE WALK, DISHED AND POLISHED (survey 42's
+         weakest-judge B: "dished, polished wear paths"). Two hundred years of
+         feet down the middle of the room to the range, and from the range to
+         the butcher's block at the left (2.1 m left and 6 m forward of the
+         fire): on them each flag is worn hollow -- its near half rising
+         toward the eye, so it faces the range and takes its light, its far
+         half a shade -- and polished, its middle most, the polish taken up
+         by the lamps' sheen below (r134Pol), not a pale wash. */
+      /* (flag by flag: a flag is on the walk by where its middle lies, so the
+         walk is laid in whole stones and never a band across one) */
+      vec2 wc = w - lp + 0.5*kc;
+      vec2 pAB = vec2(-2.15, -6.1);
+      float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
+      float wp = max(1.0 - smoothstep(0.45, 0.85, length(wc - vec2(0.0, 10.2) - pT*pAB)),
+                     (1.0 - smoothstep(0.60, 1.00, abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0))))*(1.0 - smoothstep(9.6, 10.4, wc.y)));
+      vec2 dq134 = kg*2.0 - 1.0;
+      float dsh = wp*(-dq134.y)*(1.0 - jl)*(1.0 - bnd);
       /* the face: two broad beds, the pits, a crack */
       vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*kc)/vec2(0.22, 0.15);
       vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*kc)/vec2(0.18, 0.13);
@@ -20485,6 +20537,45 @@ void main(){
          arris one even light with a hard edge each side, not a ramp into the
          face -- the ramp read as a blur; the walk a step paler, with no
          pits; the joints' ink and each flag's own sheen below) */
+      /* ROUND 61 REPAIR 134c A (survey 42, all four judges: the near flags
+         "smooth, soft orange slabs, like suede ... The stone has no grit or
+         tooth"). THE GRIT: a gritstone's own speck, drawn -- in cells 3.2
+         cm across, each holding at most one grain set off its cell's middle
+         by the cell's own hash, two in three of them there; a grain 7 to 13
+         mm across (a near pixel is about 5 by 10 mm at the Deck's scale, and
+         a grain under two of them is lost in the upscale),
+         never under three-quarters of a pixel either way, and its edge a
+         pixel wide, so it is a crisp fleck and not a haze; two values only,
+         a dark one (iron, a pore) and a pale one (a quartz grain catching
+         the light). Fewer on the walk, where the feet wore them. Gone once a
+         grain is under a pixel, far off. It stands where a noise tap broke
+         the face at 5%: that tap is gone. */
+      /* ROUND 61 REPAIR 134c B: CRUMBS AND FLOUR IN THE JOINTS ("crisp dark
+         mortar joints with crumbs and flour dust"): the same cells, in the
+         joint and the first 2.5 cm of the face beside it (nJ), hold a crumb
+         where they would hold a grain -- one cell in four, never a row of
+         them (a dotted track has lost before), more by the tables
+         (fl, where the flour is trodden in), flour-white or crust-brown by
+         the cell's hash, at the value of a lit thing, so the joint's black
+         is broken by them, not paled. */
+      float gtK = 1.0 - smoothstep(0.018, 0.032, mp);
+      float gtD = 0.0, gtL = 0.0, crm = 0.0, crH = 0.0;
+      float nJ = 1.0 - smoothstep(0.0, 0.025, min(ex, ey));
+      if (gtK > 0.0) {
+        vec2 tq = w/0.038;
+        vec2 tc = floor(tq);
+        float th = mmHash21(tc + kid*0.173 + 11.3);
+        float th2 = fract(th*23.17);
+        vec2 to = (fract(tq) - 0.30 - 0.40*vec2(th2, fract(th*7.91)))*0.038;   // metres from the grain's middle
+        vec2 tr = max(vec2(0.0040 + 0.0035*fract(th*3.73)), 0.75*mq);             // its half-size, at least 3/4 px
+        float tE = (length(to/tr) - 1.0)*min(tr.x/mq.x, tr.y/mq.y);              // pixels outside its edge
+        float tIn = (1.0 - smoothstep(-0.5, 0.5, tE))*gtK;
+        crm = tIn*step(th, 0.26 + 0.30*fl)*nJ;
+        float tOn = tIn*step(th, 0.66 - 0.26*wear - 0.20*wp)*(1.0 - jl - bz)*(1.0 - nJ);
+        gtD = tOn*step(0.40, th2);
+        gtL = tOn - gtD;
+        crH = th2;
+      }
       pat = (0.63 + 0.36*kh) + 0.035*wear + wear*smoothstep(0.03, 0.14, sd)*(0.06 + 0.04*h3)
           + ((0.62 + 0.26*(1.0 - smoothstep(0.006, 0.016, mp)))*lit*(0.80 + 0.20*bR) - 0.40*shd)*bnd
           - 0.34*rLn + 0.16*rLt
@@ -20492,10 +20583,17 @@ void main(){
           - jl*(0.95 - 0.35*grain*(1.0 - fl))
           + mot*resF - 0.62*crk + 0.22*cLip
           - pit*(0.40 - 0.24*step(pc.y, 0.0))
-          + (mmNoise(w*2.2 + kh*7.0) - 0.5)*0.05;
+          - 0.55*gtD + 0.50*gtL
+          - 0.22*bz + 0.10*dsh;
+      pat = mix(pat, 0.95 + 0.25*fract(crH*3.7), crm);
+      /* (repair 134c A: the lips turned to the range's fire -- the lit far
+         arris, and a little of a side one on the fire's side -- keep the
+         fire's orange in the stone's colour and its light, below) */
+      r134Lt = (onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.30*sFire)*bnd*(1.0 - jl);
       cellv = 0.37 + 0.30*kh;
-      r39Flour = jl*grain*fl;
-      r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp));
+      r39Flour = max(jl*grain*fl, crm*0.40*step(0.45, fract(crH*5.9)));
+      r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp))*(1.0 - crm);
+      r134Pol = wp*(1.0 - 0.35*dot(dq134, dq134))*(1.0 - jl)*(1.0 - bz);
       r134Kh = kh;
     }
 #endif
@@ -21417,6 +21515,12 @@ void main(){
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(0.481 + 0.13*sin(w.x*0.61 + uSeed)*sin(w.y*0.47 + 1.3*uSeed)
                                                      + 0.07*sin((w.x + w.y)*1.13 + 2.0*uSeed),
                                               0.46, max(uCrisp*0.70, uNearCalm)));
+#elif MM_FLAGK == 1
+  /* (round 61 repair 134c, the link: the Kitchens' near floor is calm 0.95
+     in both rooms and never crisp -- the cloud a twentieth of its weight, a
+     level at most -- so its three noise taps are laid to its mean, 0.46,
+     whose value the flags' own drawing carries) */
+  vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
 #else
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(mmFbm3(w*0.42 + uSeed), 0.46, max(uCrisp*0.70, uNearCalm)));
 #endif
@@ -21429,7 +21533,22 @@ void main(){
   /* (round 39 graft, PERIDOT's: York stone is a grey-buff, not the range's
      red -- the flags' own colour a step toward stone, so the fire lies ON
      them and their shadow side is shadow: the Kitchens' floor only) */
-  alb = mix(alb, vec3(mmLum(alb))*vec3(1.06, 0.98, 0.88), 0.32*(1.0 - uIsCeiling));
+  /* ROUND 61 REPAIR 134c A (survey 42's weakest-judge B: the near flags "a
+     single hue (mean RGB 82/29/11) ... floor, walls, pans and sacks all share
+     one value band"; judge A: "the rug is the same orange as the floor"). The
+     flags a SANDSTONE of their own: each flag a grey-ochre of its own -- some
+     a cool grey, some a buff, from its own hash -- laid where the step toward
+     York stone was a third, so the range's orange light lands ON a stone that
+     is not orange and the rug's madder stands off it. The fire's orange stays
+     in the stone only on the edges and faces turned to it (r134Lt, above).
+     A little more value, so under the warm lamps the stone is no darker than
+     the orange it replaces (a cool albedo takes less of an orange light). */
+  {
+    float t134 = fract(r134Kh*7.31 + 0.17);
+    vec3 st134 = mix(vec3(1.12, 0.99, 0.84), vec3(1.36, 0.95, 0.56), t134);
+    vec3 fi134 = vec3(1.24, 0.92, 0.64);
+    alb = mix(alb, vec3(mmLum(alb))*mix(st134, fi134, r134Lt), 0.92*(1.0 - uIsCeiling));
+  }
 #endif
   /* GRASS IS GREEN AND EARTH IS BROWN -- material facts, like the foliage
      props' green, laid over the region's own ground colour and not in place
@@ -24510,6 +24629,25 @@ void main(){
     }
   }
 #endif
+#if MM_FLAGK == 1
+  /* ROUND 61 REPAIR 134c A: THE LIGHT ON THE STONE, NOT IN IT. Survey 42's
+     weakest-judge B: the near flags "a single hue (mean RGB 82/29/11)",
+     "floor, walls, pans and sacks all share one value band". Probed: with
+     the flags' albedo a neutral grey the near floor still measured
+     113/47/15 -- the colour was all in the lamps (the cinematic key, the
+     chandeliers and the near pools are an amber a stone that colour cannot
+     tint), and the grade gives a grey back grey (60/60/60). So on the flags
+     each warm lamp's light is laid in the STONE's own hue at its own value,
+     as repair 140 laid the cold lamp in the Foyer's oak: 86% of the way on
+     a flag's face, none of the way on an edge or face turned to the fire
+     (r134Lt), where the fire's orange stays; and half the range's own
+     fire's light keeps its colour (f134), so the flags before the range
+     glow; none on the rug or its fringe. Each warm term below goes through R134W; the moon's lamp is
+     gathered apart (c134) and keeps its own colour. */
+  g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
+  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - rugCov)*(1.0 - uIsCeiling);
+  vec3 c134 = vec3(0.0), f134 = vec3(0.0);
+#endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * 0.09);
@@ -24622,6 +24760,9 @@ void main(){
   wetK *= 1.0 - gGrvCov;                // (round 43: nor does a grave's dry stone or its inside)
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
+#if MM_FLAGK == 1
+  wetK *= 1.0 + 0.30*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash)
+#endif
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
   wetK *= r145Wk;                       // (round 61 repair 145 B: nor a dull scuff, nor wax, as the polish does)
@@ -24716,6 +24857,10 @@ void main(){
     float k140 = step(uLightCol[i].r + 0.05, uLightCol[i].b);   // a cold lamp: bluer than it is red
     m140 += uLightCol[i]*min(L.w, 2.0)*k140;   // (repair 140 B: the moon, for its rims below)
 #endif
+#if MM_FLAGK == 1
+    c134 += alb*uLightCol[i]*(att*1.05*step(uLightCol[i].r + 0.05, uLightCol[i].b));   // (repair 134c A: a cold lamp -- the moon at the window -- gathered apart)
+    f134 += alb*uLightCol[i]*(att*1.05*step(2.0, L.w));   // (and the range's fire, the one lamp over 2: half its light keeps its orange)
+#endif
     col += alb * uLightCol[i] * att * 1.05;
     if (uIsCeiling > 0.5) continue;
     /* The wet-floor smear: a vertical mirror of every lamp, pulled toward the
@@ -24775,6 +24920,20 @@ void main(){
 #endif
          ;
   }
+#if MM_FLAGK == 1
+  /* (repair 134c A: the warm light on the flags in the stone's own hue;
+     half the fire's as it was. ROUND 61 REPAIR 134c B, survey 42's judge B:
+     "the two moon windows put no cool light on the floor". The moon's lamp
+     under the window -- and the cold fill -- did reach the flags, but in the
+     stone's colour it was a dull umber. Its light, at its own value, laid
+     in a cool blue-grey, on the stone's own FORM -- it is the flags'
+     albedo lit, so every joint, chip, grain and crumb runs on through it,
+     and the far lips, turned to the back wall where the windows are, take a
+     little more of it (r134Lt) -- not a pool laid over them. No new light:
+     the same light recoloured. Not on the rug.) */
+  col = r134W(col - c134 - 0.5*f134) + 0.5*f134
+      + mix(c134, vec3(mmLum(c134))*vec3(0.70, 0.92, 1.36)*(1.0 + 0.6*r134Lt), (1.0 - rugCov)*(1.0 - uIsCeiling));
+#endif
 #if MM_RUND == 1 && MM_PAT == 0
   /* (repair 140 A: the cold lamps' light, gathered above, laid on the
      boards in the oak's hue a step toward blue -- exactly nothing where
@@ -24884,8 +25043,10 @@ void main(){
   /* (round 61 repair 148, the link: no maze room lays a shaft or a candle's
      pool -- the wing's shafts are count 0, no kind rakes one in, and none
      sets candlePools -- so its four slots are all w 0 and this loop never
-     added a photon to the maze's floor program, MM_PAT 13) */
-#if MM_PAT != 13
+     added a photon to the maze's floor program, MM_PAT 13; repair 134c, the
+     link: nor the Kitchens', MM_FLAGK 1 -- the wing's shafts are intensity
+     0, so each slot's w is 0, and neither kind sets candlePools) */
+#if MM_PAT != 13 && MM_FLAGK != 1
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -24994,7 +25155,7 @@ void main(){
      bright patch lands round each pendant and the bays between them go dark.
      That is what gives the plaster its roses, its ribs and its coffers
      something to be seen by, and it is the room's own lamps doing it. */
-#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)) && !(MM_RUND == 1 && MM_PAT == 0)   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's; repair 140b: nor the Foyer's boards') */
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)) && !(MM_RUND == 1 && MM_PAT == 0) && MM_FLAGK != 1   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's; repair 140b: nor the Foyer's boards'; repair 134c: nor the Kitchens' flags') */
   if (uIsCeiling > 0.5) {
     float plasterC = step(2.5, uPattern)*step(uPattern, 4.5)
                    + step(6.5, uPattern)*step(uPattern, 7.5)
@@ -25228,7 +25389,7 @@ void main(){
   {
     vec2 sq = (w - uStage.xy) / max(uStage.zw, vec2(0.1));
     float sq2 = dot(sq, sq);
-    if (uIsCeiling < 0.5 && sq2 < 4.84) col += alb * uStageCol * exp(-sq2) * (0.55 + 0.45*smear);
+    if (uIsCeiling < 0.5 && sq2 < 4.84) col += R134W(alb * uStageCol * exp(-sq2) * (0.55 + 0.45*smear));
   }
 #if MM_PAT == 1 && MM_R25W == 0
   float sh98 = 1.0;   // (round 61 repair 98: what the figures' shadows leave of the floor -- THE NEAR TILES WET)
@@ -25287,7 +25448,7 @@ void main(){
        shadow "soft and colourless": a shadow reads in the colour of the light
        it takes away, so the key round each figure's feet has to be there to
        be taken) */
-    col += alb * uKeyCol * lit * (0.55 + 0.45*smear) * 1.7;
+    col += R134W(alb * uKeyCol * lit * (0.55 + 0.45*smear) * 1.7);
     col *= 1.0 - clamp(occl, 0.0, 0.94);
 #if MM_PAT == 1 && MM_R25W == 0
     sh98 = 1.0 - clamp(occl, 0.0, 0.94);
@@ -25582,12 +25743,12 @@ void main(){
     vec2 qe = vec2((alongE - uNearPool.x)/max(uNearPool.z, 0.1), (acrossE - uNearPool.y)/max(uNearPool.w, 0.1));
     float re2 = dot(qe, qe);
     float poolE = exp(-re2*1.6)*0.80 + exp(-sqrt(re2)*1.3)*0.38;
-    col += alb * uNearPoolC * poolE * (0.62 + 0.38*smear);
+    col += R134W(alb * uNearPoolC * poolE * (0.62 + 0.38*smear));
     if ((uNearPool2C.r + uNearPool2C.g + uNearPool2C.b) > 0.0001) {
       vec2 q2 = vec2((alongE - uNearPool2.x)/max(uNearPool2.z, 0.1), (acrossE - uNearPool2.y)/max(uNearPool2.w, 0.1));
       float r22 = dot(q2, q2);
       float pool2 = exp(-r22*1.6)*0.80 + exp(-sqrt(r22)*1.3)*0.38;
-      col += alb * uNearPool2C * pool2 * (0.62 + 0.38*smear);
+      col += R134W(alb * uNearPool2C * pool2 * (0.62 + 0.38*smear));
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
       /* ROUND 61 REPAIR 111 (repair 103's two judges, both: in the steam
          room the floor under and in front of the near-left copper bath
@@ -25625,7 +25786,7 @@ void main(){
     float footE = 1.0 - smoothstep(uNearFootR*0.5, uNearFootR, vDepth);
     float footX = vClip.x / max(vClip.z, 1e-4);
     footE *= 1.0 + uNearFootS*footX*footX;
-    col += alb * uNearFootC * footE * (0.62 + 0.38*smear);
+    col += R134W(alb * uNearFootC * footE * (0.62 + 0.38*smear));
   }
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
   /* ---- ROUND 61 REPAIR 95: THE BATH HALL'S LEFT FLOOR LIT ----------------
