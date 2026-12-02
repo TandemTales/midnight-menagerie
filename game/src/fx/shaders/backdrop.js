@@ -17722,6 +17722,12 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #endif
 #if MM_FLAGK == 1
 #define R134W(v) r134W(v)
+/* (ROUND 61 REPAIR 134d part 0, the link: no kitchens room lays its floor
+   crisp, clean or darkened at the frame's foot -- uCrisp, uNearClean and
+   uNearDark 0 in both kinds -- so their terms fold away in its program) */
+#define uCrisp 0.0
+#define uNearClean 0.0
+#define uNearDark 0.0
 #else
 #define R134W(v) (v)   /* (round 61 repair 147c B: the kennel range's flags take r134W once, on the whole light -- it is linear in the light, so the same as term by term) */
 #endif
@@ -18167,6 +18173,7 @@ void main(){
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
+  float r134Sh = 1.0, r134So = 1.0, r134Pf = 0.0;   // (round 61 repair 134d C: how much of the lamps' sheen this pixel holds -- none in a joint or a cut -- and how much of the flag's sooty body is in it)
 #endif
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
 #if MM_R25W == 4
@@ -20023,6 +20030,7 @@ void main(){
        can drive the distance negative, which floods the joint over the whole
        stone -- the first attempt did exactly that, and the flagstone floors
        came back as blank bands with no joints in them at all. */
+#if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134d part 0, the link: the Kitchens' own flags, below, lay their pat and cellv over every pixel of this pattern, so the house's flags -- two noise taps for the wander and the calm or the clouded face -- were worked out there for nothing, and are not compiled into its program) */
 #if MM_FLAGK == 2 || MM_FLAGK == 3 || MM_FLAGK == 4
     /* ROUND 61 REPAIR 129 (survey 36, both weakest-judges: the crypt's near
        floor "one plain sepia plane with only hairline joints", "an empty
@@ -20634,6 +20642,7 @@ void main(){
 #if MM_RUGK != 6
     }
 #endif
+#endif
 #if MM_FLAGK == 1
     /* ROUND 39 (RHODONITE): THE KITCHEN'S FLAGS, SMALL AND WORN. Both
        survey-6 judges: "the floor's huge flagstones are smooth flat
@@ -20700,6 +20709,31 @@ void main(){
       vec2 lp = kg*kc;
       float resF = 1.0 - smoothstep(0.05, 0.12, mp);
       float wear = smoothstep(2.4, 0.4, abs(w.x));
+      /* (the walk, below: whether this flag is on it -- by where its
+         middle lies -- and whether it lies beside it) */
+      /* (ROUND 61 REPAIR 134d B, both of 134c's judges: "a worn, polished
+         path from the range to the work tables, where the grit thins and a
+         soft sheen picks up the fire" / "a distinct polished, slightly
+         glossier trodden path ... with the grit and chips concentrated away
+         from it". 134c's walk down the middle was laid two and three flags
+         wide -- about the whole near floor, so there was no "beside" for it
+         to read against -- and its polish took the lamps' sheen x1.3 on
+         flags that were half of them sooty anyway. Now the walk to the range
+         is a flag or two wide, every flag on it polished and the flags along
+         its sides (sF) mostly sooty, with the grit and chips gathered on
+         them; on the walk the grit nearly gone, the chips fewer, and the
+         lamps' sheen on it broader (smear) and x1.45 at a flag's middle
+         where it was x1.3, the lamps on a polished flag keeping more of
+         their warmth -- the same light, on the stone's own value) */
+      vec2 wc = w - lp + 0.5*kc;
+      vec2 pAB = vec2(-2.15, -6.1);
+      float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
+      float dB = length(wc - vec2(0.0, 10.2) - pT*pAB);
+      float dM = abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0));
+      float fM = 1.0 - smoothstep(9.6, 10.4, wc.y);
+      float wp = max(1.0 - smoothstep(0.45, 0.85, dB), (1.0 - smoothstep(0.34, 0.62, dM))*fM);
+      float sF = max(smoothstep(0.45, 0.85, dB)*(1.0 - smoothstep(1.1, 1.6, dB)),
+                     smoothstep(0.34, 0.62, dM)*(1.0 - smoothstep(1.2, 1.7, dM))*fM)*(1.0 - wp);
       /* the arrises, each wandering on its own; a chip out of one */
       float hx = 0.008 + 0.012*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
       float hy = 0.008 + 0.012*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
@@ -20720,8 +20754,8 @@ void main(){
         float hY = mmHash21(vec2(floor(tY), step(0.5, kg.y)) + kid*0.29 + 6.1);
         float uX = (fract(tX) - 0.5)/(0.22 + 0.20*fract(hX*5.3));
         float uY = (fract(tY) - 0.5)/(0.22 + 0.20*fract(hY*5.3));
-        bX = step(0.60, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
-        bY = step(0.60, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
+        bX = step(0.60 + 0.30*wp - 0.15*sF, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
+        bY = step(0.60 + 0.30*wp - 0.15*sF, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
       }
       float ex = kdx - hx - bX, ey = kdy - hy - bY;
       vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
@@ -20765,11 +20799,6 @@ void main(){
          by the lamps' sheen below (r134Pol), not a pale wash. */
       /* (flag by flag: a flag is on the walk by where its middle lies, so the
          walk is laid in whole stones and never a band across one) */
-      vec2 wc = w - lp + 0.5*kc;
-      vec2 pAB = vec2(-2.15, -6.1);
-      float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
-      float wp = max(1.0 - smoothstep(0.45, 0.85, length(wc - vec2(0.0, 10.2) - pT*pAB)),
-                     (1.0 - smoothstep(0.60, 1.00, abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0))))*(1.0 - smoothstep(9.6, 10.4, wc.y)));
       vec2 dq134 = kg*2.0 - 1.0;
       float dsh = wp*(-dq134.y)*(1.0 - jl)*(1.0 - bnd);
       /* the face: two broad beds, the pits, a crack */
@@ -20847,7 +20876,7 @@ void main(){
         float tE = (length(to/tr) - 1.0)*min(tr.x/mq.x, tr.y/mq.y);              // pixels outside its edge
         float tIn = (1.0 - smoothstep(-0.5, 0.5, tE))*gtK;
         crm = tIn*step(th, 0.26 + 0.30*fl)*nJ;
-        float tOn = tIn*step(th, 0.66 - 0.26*wear - 0.20*wp)*(1.0 - jl - bz)*(1.0 - nJ);
+        float tOn = tIn*step(th, 0.66 - 0.26*wear - 0.50*wp + 0.24*sF)*(1.0 - jl - bz)*(1.0 - nJ);
         gtD = tOn*step(0.40, th2);
         gtL = tOn - gtD;
         crH = th2;
@@ -20871,6 +20900,53 @@ void main(){
       r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp))*(1.0 - crm);
       r134Pol = wp*(1.0 - 0.35*dot(dq134, dq134))*(1.0 - jl)*(1.0 - bz);
       r134Kh = kh;
+      /* ROUND 61 REPAIR 134d C (survey 44, both weakest-judges: the near
+         floor "a grey pavement ... the most lifted dark of any floor in the
+         house" -- p5 36 -- and "the softest floor in the house ... the
+         flagstone joints are blurred bands"). Probed: with the lamps' sheen
+         taken off, the near middle floor fell from 75 to 15 -- its grey is
+         the SHEEN of the chandeliers and the key on the wet flags, laid as
+         one veil over face, joint and cut alike (the crypt's case, 129b);
+         the near pools and the foot lamp are the rest. So the sheen is held
+         by the stone's own top only: none in a joint or a bite's floor, a
+         little in a pit, a dark grain, a crack, a broken corner's line or a
+         riven step's foot, a third less on a chamfer turned from the fire and
+         a fifth more on one turned to it -- the near and middle floor,
+         where those are drawn a pixel or more; far off, before the range,
+         the fire's sheen lies as it did. And each flag's body below it
+         (r134So, at the light) by its own stone: the lighter flags, and
+         some others by their own hash (pol, about half), worn and
+         polished -- their value kept, a step over, their sheen a tenth
+         more and the lamps on them a little warmer (r134Pf): the lit tops;
+         the rest SOOTY, a step and a half down, their sheen less -- all
+         but a sooty flag's lit lips and the crumbs, which keep their value.
+         Near and middle floor; far off, before the range, as it was. */
+      {
+        float nrS = 1.0 - smoothstep(0.010, 0.022, mp);
+        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
+                 * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
+        float pol = max(smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3)*(1.0 - 0.70*sF), wp);   // (134d B: every flag on the walk polished, most beside it sooty)
+        r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
+        r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
+        r134Pf = pol*nrS;
+      }
+      /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
+         flag-to-flag tint and value variation, with a few darker,
+         oil-stained or damp flags"; "some greener, some browner stones, so
+         individual flags read at a glance in the middle floor"). Each flag
+         a wider step of value about the old mean (its third hash, h1), and
+         in about one flag in seven a stain of its own -- lamp oil or damp
+         gone into the stone, in the flag's own colour, darker -- an
+         irregular patch in two lobes across about half the flag, set by the
+         flag's two beds (e1, e2), its edge a step and a tide-line a little
+         darker inside it where it dried; never across a joint or on a lit
+         lip, and nothing to do with what stands on the flag. Its hue from
+         a wider family, below. */
+      {
+        float sD = min(dot(e1, e1), 1.4*dot(e2, e2))*0.36;
+        float sIn = (1.0 - smoothstep(0.49, 0.55, sD))*step(fract(h2*7.13 + kh*3.17), 0.15)*(1.0 - bz)*(1.0 - r134Lt);
+        pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012 - sIn*(0.30 + 0.12*smoothstep(0.42, 0.50, sD)))*(1.0 - jl);
+      }
     }
 #endif
 #if MM_R25W == 1 || MM_R25W == 3
@@ -21821,7 +21897,12 @@ void main(){
      the orange it replaces (a cool albedo takes less of an orange light). */
   {
     float t134 = fract(r134Kh*7.31 + 0.17);
-    vec3 st134 = mix(vec3(1.12, 0.99, 0.84), vec3(1.36, 0.95, 0.56), t134);
+    /* (ROUND 61 REPAIR 134d A: each flag's hue from a wider family --
+       a greener grey to a cool grey, a buff to a brown -- on two hashes of
+       its own) */
+    float u134 = fract(r134Kh*3.93 + 0.61);
+    vec3 st134 = mix(mix(vec3(0.90, 1.07, 0.90), vec3(1.06, 1.00, 0.96), t134),
+                     mix(vec3(1.34, 1.02, 0.62), vec3(1.54, 0.90, 0.50), t134), u134);
     vec3 fi134 = vec3(1.24, 0.92, 0.64);
     alb = mix(alb, vec3(mmLum(alb))*mix(st134, fi134, r134Lt), 0.92*(1.0 - uIsCeiling));
   }
@@ -25189,8 +25270,20 @@ void main(){
      fire's light keeps its colour (f134), so the flags before the range
      glow; none on the rug or its fringe. Each warm term below goes through R134W; the moon's lamp is
      gathered apart (c134) and keeps its own colour. */
+  /* ROUND 61 REPAIR 134d C (survey 44's weakest-judges: "a grey
+     pavement", "mauve-grey ... no true darks"; 134c took the lamps'
+     orange off the stone and left its body value where it was, so the
+     darks lifted and greyed). A sooty flag's body a deep stone -- a step
+     and a half down, its own umber a little deeper -- under every lamp's
+     light on it; its lit lips turned to the fire and the crumbs keep
+     theirs, and the sheen keeps the face's value as it was (a134, reflA
+     below); a polished flag a step over its old value, the lamps laid on
+     it a little less far into the stone's hue, so their warmth stays on
+     the lit tops. The darks go down, the lit tops stand. */
+  vec3 a134 = alb;
+  alb *= mix(vec3(1.0 + 0.08*r134Pf), vec3(1.08, 0.96, 0.80)*0.64, r134So*(1.0 - rugCov)*(1.0 - uIsCeiling));
   g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
-  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - rugCov)*(1.0 - uIsCeiling);
+  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - 0.55*r134Pf)*(1.0 - rugCov)*(1.0 - uIsCeiling);
   vec3 c134 = vec3(0.0), f134 = vec3(0.0);
 #endif
 #if MM_RUGK == 6
@@ -25285,7 +25378,7 @@ void main(){
      across laid one orange haze from the fire to the frame's foot over the
      joints; about the cloud's own mean, a little wider; arithmetic for its
      three noise taps) */
-  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mix(r134Kh, 0.5, 0.45);
+  if (uIsCeiling < 0.5) smear = (0.55 + 0.55*mix(r134Kh, 0.5, 0.45))*(1.0 - 0.40*r134Pol);   // (134d B: and on the walk's polish a broader catch)
 #elif MM_RUND == 1 && MM_PAT == 0
   /* (round 61 repair 140 A: the Foyer's boards take a lamp's wet sheen
      BOARD BY BOARD -- each its own, from its own value, cellv -- where a
@@ -25341,7 +25434,8 @@ void main(){
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #endif
 #if MM_FLAGK == 1
-  wetK *= 1.0 + 0.30*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash)
+  wetK *= 1.0 + 0.45*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
+  wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
 #endif
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
@@ -25360,6 +25454,9 @@ void main(){
   /* ...and what the water does to each lamp, taken ONCE here and not inside
      the lamp loop: exactly the tile's terms wherever there is no water */
   vec3  reflA = alb;
+#if MM_FLAGK == 1
+  reflA = a134;   // (round 61 repair 134d C: the sheen off the stone's face at its old value -- the soot is in its body)
+#endif
   float ripX = 0.0, wideK = 1.0, lenK = 0.30, specP = 30.0, specK = 1.0;
 #if MM_FLOORX >= 1
   if (water > 0.001) {
