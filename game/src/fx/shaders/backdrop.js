@@ -17730,6 +17730,17 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uNearDark 0.0
 #else
 #define R134W(v) (v)   /* (round 61 repair 147c B: the kennel range's flags take r134W once, on the whole light -- it is linear in the light, so the same as term by term) */
+#if MM_RUGK == 6
+/* (ROUND 61 REPAIR 147g part 0b, the link -- as 134d's part 0 for the
+   kitchens: the kennel range's floor program serves the kennels wing's
+   range alone, and no room of it lays its floor crisp (no crispFloor, no
+   ajar doors), clean (nearFloor.clean) or darkened at the frame's foot
+   (nearDark) -- uCrisp, uNearClean and uNearDark 0 there -- so their terms
+   fold away in its program) */
+#define uCrisp 0.0
+#define uNearClean 0.0
+#define uNearDark 0.0
+#endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
@@ -18164,6 +18175,7 @@ void main(){
 #endif
 #if MM_RUGK == 6
   float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
+  float r147fJ = 0.0, r147fT = 1.0;   // (round 61 repair 147f A: the middle floor's joints, and how much of the pixel is a flag's top, which holds the lamps' sheen)
 #endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
@@ -20504,6 +20516,7 @@ void main(){
 #if MM_RUGK == 6
     float fb97 = mmFbm3(w*2.6 + slab)*0.22;
     pat = (0.44 + 0.62*slab) - joint*0.95 + fb97;
+    r147fJ = joint*smoothstep(0.007, 0.014, mp);   // (147f A: past the near floor, where repair 97's pen line is not, the joint holds no sheen)
     /* ROUND 61 REPAIR 97 (survey 30, both judges: the kennels' near floor
        "a dark brown smear"; "murky dark orange with no plank or flag
        definition"). Near the lens, where a flag is two hundred pixels
@@ -21943,7 +21956,33 @@ void main(){
      same colour either, some pulling warm and some plum, and that alone is
      most of the difference between a floor and a fill. */
   alb *= 0.74 + 0.52*cellv;
+#if MM_RUGK == 6
+  /* ROUND 61 REPAIR 147f A: EACH FLAG ITS OWN STONE'S HUE. Survey 44, both
+     weakest-judges: the kennel range's floor "a milky mauve-grey sheet with
+     smears on it, not stone", "a pale, milky dark". Part of the mauve was
+     this line: a brown flag mixed with its own reverse, zyx, goes pinkish-
+     grey (red high, green and blue level), and the floorDeep it is mixed
+     from is a violet-black. Here each flag is laid in a stone's own hue at
+     its own value (a hash of the flag's own, off cellv -- no new tap).
+     ROUND 61 REPAIR 147g A: ONE STONE, NOT TWO. Both of 147f's judges: its
+     umber and blue-black flags "a crazy-quilt of flat orange slabs and
+     navy-black slabs that look like two different materials", "a
+     checkerboard patchwork"; "vary flags within one family", "push its hue
+     toward a warm brown-grey so the darks are true". So every flag is one
+     brown-grey stone: its hue a small step between a warmer brown and a
+     cooler grey-brown (red over green over blue always -- never a slate
+     blue, never an orange), its value a clear step -- about one flag in
+     six a darker, damp one, one in ten a paler, worn one -- and the body
+     a step under 147f's umber, so the darks stay true. */
+  {
+    float hh = fract(cellv*5.17 + 0.61), kd = fract(cellv*11.37 + 0.29);
+    float dk = smoothstep(0.80, 0.86, kd), pl = 1.0 - smoothstep(0.07, 0.13, kd);
+    vec3 hS = mix(vec3(1.30, 1.0, 0.70), vec3(1.08, 1.0, 0.90), hh);
+    alb = hS*(mmLum(alb)*(0.86 - 0.38*dk + 0.16*pl)/mmLum(hS));
+  }
+#else
   alb = mix(alb, alb.zyx, (cellv - 0.5) * 0.16 + 0.08);
+#endif
 #if MM_FLAGK == 1
   /* (round 39 graft, PERIDOT's: York stone is a grey-buff, not the range's
      red -- the flags' own colour a step toward stone, so the fire lies ON
@@ -23213,6 +23252,20 @@ void main(){
     float g148 = clamp((turf - 0.10)/0.90, 0.0, 1.0);          // (a leaf lying on the turf keeps the lift it had)
     alb += uAlbLift*((1.0 - g148) + g148*hT148*max(0.26 + 4.70*r148V, 0.0));
   }
+#elif MM_RUGK == 6
+  /* ROUND 61 REPAIR 147f A: THE KENNEL RANGE'S FLAGS A DEEP STONE. Survey 44's
+     weakest-judges: "a milky mauve-grey sheet ... saturation 0.47-0.54
+     against 0.68-0.95 for the good rooms' floors, and no true darks".
+     Probed as repair 148 probed the maze: this line's flat 0.010 of grey is
+     as much as the flags' own albedo on their tops and four times it in a
+     joint -- taken off, the near-right flags fell from 47 to 25 and their
+     saturation rose from 0.55 to 0.73. It lifted every dark by the same
+     grey and drew the flags' hue toward it. On the flags (not the straw,
+     which keeps it) the lift is laid IN the stone: in proportion to its own
+     value, so a joint, a dark flag and the low side of its grain go down
+     and keep their hue, and never over what it was, so a lit top, a worn
+     centre and a pale flag stand where they stood. */
+  alb = mix(alb + uAlbLift, alb*min(1.0 + 104.0*uAlbLift, 1.0 + uAlbLift/max(mmLum(alb), 1e-5)), 1.0 - g147C);
 #else
 #if MM_FLAGK == 1
   /* ROUND 61 REPAIR 134e (147f's lead, laid in the Kitchens). Probed on
@@ -25516,6 +25569,16 @@ void main(){
 #else
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #endif
+#if MM_RUGK == 6
+  /* (ROUND 61 REPAIR 147f A: and the kennel range's sheen on a flag's TOP --
+     with it off the middle floor fell from 37 to 18: the lamps over the
+     stalls laid it as one veil over face, joint and chip alike (repair
+     134d's kitchens, 129b's crypt). None in a joint or a chip's bite,
+     half on a shaded arris, a little more on a lit one; the straw keeps
+     its own) */
+  r147fT = (1.0 - min(r44Jl, 1.0))*(1.0 - r147fJ)*(1.0 - 0.5*r44An);
+  wetK *= mix(r147fT*(1.0 + 0.3*r44Ar), 1.0, g147C);
+#endif
 #if MM_FLAGK == 1
   wetK *= 1.0 + 0.45*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
   wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
@@ -26952,6 +27015,41 @@ void main(){
   }
 #endif
 #if MM_RUGK == 6
+  /* ROUND 61 REPAIR 147f B: THE LAMP'S WARMTH WHERE IT FALLS. Survey 44's
+     pair judges: the near-right slabs under the lamp "wash toward a pale,
+     milky pinkish-grey". 147c laid every lamp's light in the stone's own
+     hue, 72% of the way, wherever it fell -- so a slab in the lantern's
+     full light was the same hue as one in the dark beside it, only paler.
+     Where a lamp's light lies strongest on a flag's TOP (how lit the pixel
+     is, its light over its albedo: about 3 at the middle floor, 6-13 under
+     the near lamps) more of that lamp's own warm colour is kept, as a
+     glaze on the lit top -- none in a joint, a chip's bite or on a shaded
+     arris (r147fT), none on the straw. Its value as it was: the same
+     light, its colour kept. No new light, no pool.
+     ROUND 61 REPAIR 147g B: GRADED, NOT FILLED. Both of 147f's judges:
+     under the near-right lamp "a flat, even orange like terracotta tile",
+     "reads as leather or wood planking rather than stone" -- the old had
+     "a warm gradient with dark joints and chipped edges", "a nicer sheen
+     falloff across each flag". 147f gave the lamp's colour back wherever a
+     flag was lit at all (its ramp was full by a light of 11, and the flags
+     under the near lamps take 6-13), so a whole flag filled one orange.
+     Now the warmth is graded by the light itself, over the near lamps'
+     whole range (f147, 5 -> 13): strongest on the part of a lit flag
+     nearest the lamp, where its light is, and falling off across the flag
+     -- and the next -- into the stone's own brown-grey, which the part
+     of a lit flag turned away from it takes further than before (0.72 ->
+     0.90 of the way); its top in the lamp's full light a shade brighter,
+     as a worn top catches a lamp (a tenth at most: its brightest under the
+     tip's). Joints, chips and shaded arrises take none of it (r147fT, as
+     147f), nor the straw; the middle floor, under a light of 3, as it was.
+     No new light, no pool. */
+  {
+    float q147 = mmLum(col)/max(mmLum(alb), 1e-5);
+    float k147 = smoothstep(3.0, 11.0, q147)*r147fT*(1.0 - g147C);
+    float f147 = smoothstep(5.0, 13.0, q147);
+    g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.55*f147)), 0.95);
+    col *= 1.0 + 0.10*k147*f147;
+  }
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
      pair on the lit colour -- see the flagstone, above) */
