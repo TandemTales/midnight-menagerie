@@ -20966,6 +20966,32 @@ void main(){
           r134Sh *= 1.0 - wN*(0.40*scr + 0.20*scf);
           pat -= wN*(0.035*scr + 0.020*scf);
         }
+        /* ROUND 61 REPAIR 134e B (both of 134d's judges: the sooty flags
+           "plain charcoal fields", wanting "soot, grease, water rings" at a
+           flag's scale). Each sooty flag carries ONE mark of its own, a
+           shape with an edge, in its own dark -- never paler than the flag,
+           never across a joint (faded out 3.5 to 6.5 cm from the flag's
+           edges), never noise: by the flag's own hash a GREASE patch in two
+           lobes, about 17 by 12 cm, darker, its sheen dulled less than the
+           soot's (a soft, dull gleam); or a WATER RING where a pot stood, 9
+           to 14 cm across, a thin dark ring round a faintly darker disc; or
+           a SOOT smudge, about 19 by 13 cm, darkest on its side toward the
+           range. Laid on the flag's own two beds (e1, e2 -- its stain's),
+           for the link. Near and middle floor, where a mark is a few pixels
+           or more. */
+        {
+          float gK = (1.0 - pol)*(1.0 - smoothstep(0.022, 0.036, mp))*(1.0 - jl)*(1.0 - bz)*smoothstep(0.035, 0.065, min(kdx, kdy));
+          float gt = fract(h2*3.77 + h1*1.91);
+          float gGr = step(gt, 0.36), gRg = step(0.36, gt)*step(gt, 0.64), gSo = step(0.64, gt);
+          float q1 = dot(e1, e1), q2 = dot(e2, e2);
+          float gR2 = length(e2*vec2(0.18, 0.13))/(0.045 + 0.025*fract(h3*5.31));
+          float gD = gGr*min(q1, 1.4*q2)*1.7 + gSo*q1*1.3 + gRg*gR2*gR2;
+          float gIn = 1.0 - smoothstep(0.90, 1.0, gD);
+          float gRim = (1.0 - smoothstep(0.06, 0.14, abs(gR2 - 0.93)))*gRg;
+          float gTo = clamp(0.5 + 0.40*e1.y, 0.0, 1.0);
+          pat -= gK*(gGr*0.38*gIn + gRg*(0.40*gRim + 0.08*gIn) + gSo*gIn*(0.04 + 0.44*gTo*gTo));
+          r134Sh *= 1.0 + gK*(gGr*gIn*0.15 - gRg*(0.55*gRim + 0.15*gIn) - gSo*gIn*(0.25 + 0.45*gTo));   // (grease a soft gleam; a ring and soot matt)
+        }
       }
       /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
          flag-to-flag tint and value variation, with a few darker,
