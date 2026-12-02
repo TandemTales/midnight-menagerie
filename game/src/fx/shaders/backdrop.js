@@ -21924,7 +21924,8 @@ void main(){
       vec4 K = uKnFoot[i];
       vec2 dk = vec2(w.x - K.x, w.y - K.y + 0.38)/vec2(K.z + 0.10, 0.42);
       float e = (1.0 - length(dk))*K.w - (1.0 - K.w);
-      if (e > kh) { kh = e; kY = dk.y; kXk9 = dk.x; }
+      bool ke7 = e > kh;   // (147c part 0, the link: selects, not a branch)
+      kY = ke7 ? dk.y : kY; kXk9 = ke7 ? dk.x : kXk9; kh = ke7 ? e : kh;
     }
     /* (lumped: its outline broken at a stride's scale, never an oval mat --
        nL, above) */
@@ -22136,7 +22137,7 @@ void main(){
       /* (109d B: and the same for the top's own ends at a near drift's
          side, where its top stands over the end) */
       pB9 = max(pB9, (1.0 - top9)*eSt9*step(dTt9, 0.32)*smoothstep(0.55, 0.85, abs(dmT9.x)/max(length(dmT9), 1e-6))*(1.0 - nrK9));   // (147 A: not on the near drift, where it came and went pixel by pixel and drew its stalks a heap's height off beside themselves -- zigzags)
-      if (sRes > 0.001) {
+      {   // (147c part 0, the link: no branch on sRes -- where it is under 0.001 every stalk is multiplied by it, below)
         /* (147 A: the near drift's stalks where they lie on the boards: its
            top, taken a heap's height lower down the screen off one 2x2
            block's slopes, came and went block by block, and every stalk
@@ -22273,9 +22274,10 @@ void main(){
              lamps over the stalls it shades the straw under it, a stalk's
              width or so) */
           float sgU = pc*(dir.x < 0.0 ? -1.0 : 1.0);
-          if (l >= 1) shT9 = max(shT9, (1.0 - on)*inH*step(abs(ta - tt), 0.5*wd)*step(0.0, -sgU)
+          shT9 = max(shT9, float(l >= 1)*(1.0 - on)*inH*step(abs(ta - tt), 0.5*wd)*step(0.0, -sgU)
                            *(1.0 - smoothstep(mix(wP9 + 0.0025*lN9 + 0.6, 1.3, k9d), mix(wP9 + 0.0045*lN9 + 1.2, 2.4, k9d), -sgU*lN9)));
-          if (on > stk || (l >= 1 && on > 0.5)) { stk = max(stk, on); stT = hh.y; stU = sgU; stTop = lT; stSa = sa; stSy = syW9; stL2 = l2; }
+          bool tk7 = on > stk || (l >= 1 && on > 0.5);   // (147c part 0, the link: selects, not a branch)
+          stk = tk7 ? max(stk, on) : stk; stT = tk7 ? hh.y : stT; stU = tk7 ? sgU : stU; stTop = tk7 ? lT : stTop; stSa = tk7 ? sa : stSa; stSy = tk7 ? syW9 : stSy; stL2 = tk7 ? l2 : stL2;
         }
         stk *= sRes;
       }
@@ -22458,7 +22460,7 @@ void main(){
         vec2 cs = w/0.20 + float(k)*0.5;
         vec2 ci = floor(cs);
         vec2 hh = mmHash22(ci + float(k)*7.1);
-        if (mmHash21(ci + 1.3) > drift*0.95) continue;
+        float sk7 = step(mmHash21(ci + 1.3), drift*0.95);   // (147c part 0, the link: a cell with no stray draws nothing -- on is 0 -- where it was a continue)
         vec2 o5 = 0.20 + 0.60*hh;
         vec2 c0 = (ci + o5 - float(k)*0.5)*0.20;
         vec2 cD9 = c0 - cW9;
@@ -22476,8 +22478,9 @@ void main(){
         vec2 dv = v - dir*t;
         float s5 = t/L;
         float d = length(dv) + 0.85*sW97*s5*s5;   // (109e A: narrowing to a point at both ends -- a round cap was a "lozenge")
-        float on = (1.0 - smoothstep(sW97, sW97 + mp*1.1, d))*sRes;
-        if (on > strw) { strw = on; strT = hh.y; strU = dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0); strS = s5; }
+        float on = (1.0 - smoothstep(sW97, sW97 + mp*1.1, d))*sRes*sk7;
+        bool sw7 = on > strw;
+        strT = sw7 ? hh.y : strT; strU = sw7 ? dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0) : strU; strS = sw7 ? s5 : strS; strw = sw7 ? on : strw;
       }
       strw *= 1.0 - body;
       /* (the stroke old gold, not a lemon line) */
