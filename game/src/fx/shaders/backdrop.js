@@ -17730,6 +17730,17 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uNearDark 0.0
 #else
 #define R134W(v) (v)   /* (round 61 repair 147c B: the kennel range's flags take r134W once, on the whole light -- it is linear in the light, so the same as term by term) */
+#if MM_RUGK == 6
+/* (ROUND 61 REPAIR 147g part 0b, the link -- as 134d's part 0 for the
+   kitchens: the kennel range's floor program serves the kennels wing's
+   range alone, and no room of it lays its floor crisp (no crispFloor, no
+   ajar doors), clean (nearFloor.clean) or darkened at the frame's foot
+   (nearDark) -- uCrisp, uNearClean and uNearDark 0 there -- so their terms
+   fold away in its program) */
+#define uCrisp 0.0
+#define uNearClean 0.0
+#define uNearDark 0.0
+#endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
