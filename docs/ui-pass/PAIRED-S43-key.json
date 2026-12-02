@@ -1,0 +1,17 @@
+{
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true
+ },
+ "SURVEY-room-hedge-hedge": {
+  "new_is_A": false
+ },
+ "SURVEY-room-crypt-catacomb": {
+  "new_is_A": true
+ },
+ "SURVEY-room-kennels-kennels": {
+  "new_is_A": false
+ },
+ "SURVEY-room-foyer-parlor": {
+  "new_is_A": true
+ }
+}
