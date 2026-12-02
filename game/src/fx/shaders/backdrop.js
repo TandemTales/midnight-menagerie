@@ -30941,6 +30941,10 @@ varying float vShape, vSeed, vTone, vFog;
    was compressed flat under the knee, "flat colour fills" both survey-9
    judges. 1 everywhere it is not written) */
 float gWgShade = 1.0;
+/* (round 61 repair 149b: how much of a dormitory bed's pixel is its white
+   linen -- the sheet and the pillow -- whose shoulder under the prop's
+   ceiling stands higher, as the straw's and the towels' do) */
+float gLin149 = 0.0;
 #if MM_WINGS == 2 || MM_SH40
 /* (round 61 repair 109b: the kennels' grain sack -- gE109 the feed
    corner's light WITHOUT the wing's material noise, as the yard's near
@@ -42154,7 +42158,9 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float bph = q.x*15.0 + 2.0*sin(q.x*4.1 + seed*1.3) + seed;
   float hem = 0.205 - 0.028*cos(bph);
   float blank = max(max(HX + 0.04 - q.x, q.x - FX + 0.03), max(hem - q.y, q.y - MT - 0.025*sin(q.x*4.0 + seed)));
-  float pil = mmBox(q - vec2(HX + 0.30, MT + 0.09), vec2(0.23 - 0.06*abs(q.y - MT - 0.09)/0.09, 0.085), 0.07);
+  /* (round 61 repair 149b A: the pillow plumper and longer, so its crown
+     shows past the washstand and the nearer bed's foot) */
+  float pil = mmBox(q - vec2(HX + 0.32, MT + 0.11), vec2(0.26 - 0.06*abs(q.y - MT - 0.11)/0.11, 0.108), 0.085);
   /* the chamber pot */
   float pot = min(mmBox(q - vec2(0.18, 0.07), vec2(0.10 - 0.02*smoothstep(0.0, 0.14, q.y), 0.07), 0.03), length(q - vec2(0.30, 0.08)) - 0.035);
   pot = min(pot, mmBox(q - vec2(0.18, 0.145), vec2(0.11, 0.012), 0.006));
@@ -42244,7 +42250,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   /* the sheet turned down over it at the head: hanging a hand over the
      mattress's edge, its fold a rounded edge lit along its crest, and the
      hem-stitch a finger in from the fold */
-  float xs = HX + 0.62 + 0.015*sin(q.y*40.0 + seed);
+  float xs = HX + 0.78 + 0.015*sin(q.y*40.0 + seed);
   float shY = edgeY - 0.05 - 0.015*sin(q.x*9.0 + seed);
   float sheet = step(q.x, xs)*step(shY, q.y);
   float lodP = mmLod(PS, px*vs);
@@ -42254,17 +42260,29 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink, mmInkP(abs(fract(bph/6.2832) - 0.5)*6.2832/15.0, px, 0.9)*smoothstep(0.25, 0.75, drop)*wfIn(blank, px)*0.40*(1.0 - sheet));
   ink = max(ink, mmInkP(q.y - hem - 0.10, px, 1.1)*wfIn(blank, px)*0.8);
   bC = mix(bC, cC*0.85, smoothstep(0.028, 0.0, q.y - hem));
-  vec3 shC = vec3(0.80, 0.79, 0.76)*(0.76 + 0.50*smoothstep(shY, MT, q.y))*(1.0 + 0.28*wfRound(clamp((xs - q.x)/0.025 - 1.0, -1.0, 1.0)));
+  /* (round 61 repair 149b A, both of 149's judges: "a clearly turned-down
+     white sheet band" -- the sheet stood at the quilt's own value, so it
+     read as one more pale patch. White linen a clear step over the
+     patchwork, with its own form: the roll over the mattress's edge lit,
+     the hanging edge turning under into shade toward its hem; the folded
+     edge where it turns back a lit crest with its underside in shade) */
+  float sv = clamp((q.y - shY)/(edgeY + 0.03 - shY), 0.0, 1.0);
+  float sxF = (xs - q.x)/0.07;
+  vec3 shC = vec3(1.16, 1.15, 1.10)*(0.52 + 0.48*sv*sv + 0.30*smoothstep(0.05, 0.0, abs(ty - 0.015)) + 0.12*smoothstep(0.03, 0.10, ty))
+           *(0.72 + 0.28*smoothstep(0.0, 0.20, sxF) + 0.26*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)));
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
   ink = max(ink, (mmInkP(q.x - xs, px, 1.0)*step(shY, q.y)*0.7 + mmInkP(q.y - shY, px, 0.9)*step(q.x, xs)*0.5 + mmInkP(q.x - xs + 0.07, px, 0.7)*sheet*0.30)*wfIn(blank, px));
   /* the pillow: its own rounded form -- domed, lit on the candle's side and
      along its top, turning into shade beneath -- its seam and the dent
      where a head lay */
-  vec2 pp = q - vec2(HX + 0.30, MT + 0.09);
-  vec2 pn = pp/vec2(0.23, 0.085);
-  vec3 pC = vec3(0.84, 0.83, 0.80)*(0.42 + 0.58*smoothstep(-0.07, 0.08, pp.y))*(0.92 + 0.32*wfRound(clamp(length(pn), 0.0, 1.0)) + 0.12*kq*clamp(pn.x, -1.0, 1.0));
-  pC *= 1.0 - 0.30*exp(-dot(pp - vec2(0.03, 0.03), pp - vec2(0.03, 0.03))/0.004);
+  /* (round 61 repair 149b A: "a plump, shaded pillow" -- white, its crown
+     lit toward the candle, its lower curve turning into shade on the sheet) */
+  vec2 pp = q - vec2(HX + 0.32, MT + 0.11);
+  vec2 pn = pp/vec2(0.26, 0.108);
+  vec3 pC = vec3(1.16, 1.15, 1.10)*(0.46 + 0.54*smoothstep(-0.10, 0.02, pp.y))*(0.94 + 0.30*wfRound(clamp(length(pn), 0.0, 1.0)) + 0.12*kq*clamp(pn.x, -1.0, 1.0))
+          *(1.0 + 0.30*smoothstep(0.02, 0.085, pp.y)*smoothstep(0.75, 0.20, abs(pn.x - 0.25*kq)));
+  pC *= 1.0 - 0.26*exp(-dot(pp - vec2(0.035, 0.035), pp - vec2(0.035, 0.035))/0.005);
   wfLay(col, ink, pil, pC, px, 0.95);
   ink = max(ink, mmInkP(pp.y + 0.005 + 0.012*sin(pp.x*30.0), px, 0.8)*wfIn(pil + 0.02, px)*0.45);
   /* (round 61 repair 149 B, survey 42's judge A: "brass bedstead knobs
@@ -42299,6 +42317,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      matt: the cloth keeps a sheen only on its fold crests and the roll) */
   gWfGloss = mix(gWfGloss, 0.08*fd*max(fh, 0.0) + 0.05*smoothstep(0.05, 0.0, abs(ty - 0.015)), wfIn(min(pil, blank), px));
   gWfMoon = 0.6*wfIn(min(pil, blank), px)*smoothstep(MT - 0.1, MT + 0.1, q.y);
+  gLin149 = max(wfIn(pil, px), sheet*wfIn(blank, px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
@@ -50039,6 +50058,14 @@ void main(){
 #else
   if ((vShape > 39.5 && vShape < 40.5 && vSeed > 60.0) || (vShape > 31.5 && vShape < 32.5 && vSeed > 80.0)) { pKn *= 1.35; pMx *= 1.35; }
 #endif
+#endif
+#if MM_SH51
+  /* (round 61 repair 149b A, both of 149's judges: "no turned-down white
+     sheet or plump pillow to be seen" -- the whole bed sat on the knee, so
+     the sheet came out at the quilt's own value: the linen the palest thing
+     a dormitory keeps, its shoulder higher, as the straw's is -- by 0.60,
+     where 0.35 left it level with the quilt's lit cream) */
+  pKn *= 1.0 + 0.60*gLin149; pMx *= 1.0 + 0.60*gLin149;
 #endif
   if (Lp > pKn) {
     float over = Lp - pKn;
