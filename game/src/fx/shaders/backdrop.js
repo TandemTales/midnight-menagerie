@@ -24210,26 +24210,28 @@ void main(){
        the tile's edge, as the band's half-courses pair into tiles; in a
        corner's square the joints round its cream ring. The cream between
        the hairlines lifted by their share, so the path's mean holds. */
-    vec2 fJ7 = smoothstep(1.7, 2.6, hpx7);   // a joint drawn while the next is two pixels off
-    vec2 ax7 = vec2(aw7, 1.0 - aw7);         // the band's along axis
-    vec2 wM7, wE7;                           // which joints this half-tile draws: the tile's middle, its edge
-    if (sq7.x > -0.5) {
-      vec2 of7 = step(0.5, abs(sq7.yx - 3.0));
-      wM7 = step(sq7, vec2(3.5))*of7;
-      wE7 = step(vec2(2.5), sq7)*of7;
-    } else {
-      wM7 = mix(ax7, (1.0 - ax7)*step(sB7, 3.5), rz7);
-      wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
+    if (lnK7 > 0.0) {   /* (127e, the link: drawn only on the key's cream where it is a path) */
+      vec2 fJ7 = smoothstep(1.7, 2.6, hpx7);   // a joint drawn while the next is two pixels off
+      vec2 ax7 = vec2(aw7, 1.0 - aw7);         // the band's along axis
+      vec2 wM7, wE7;                           // which joints this half-tile draws: the tile's middle, its edge
+      if (sq7.x > -0.5) {
+        vec2 of7 = step(0.5, abs(sq7.yx - 3.0));
+        wM7 = step(sq7, vec2(3.5))*of7;
+        wE7 = step(vec2(2.5), sq7)*of7;
+      } else {
+        wM7 = mix(ax7, (1.0 - ax7)*step(sB7, 3.5), rz7);
+        wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
+      }
+      vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
+      /* (127e B: toward the near tiles the hairline darkens and the tile's own
+         value joins the half-tile's, as each meets what the tiles draw there,
+         so the joints and values fade on the half-tile's size in pixels and
+         never at a line) */
+      vec2 kJ7 = 0.22 + 0.40*smoothstep(4.0, 8.0, hpx7);
+      vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)) + (hv7 - 0.5)*0.32*lodG*nK7)
+                *(1.0 - max(kJ7.x*cJ7.x, kJ7.y*cJ7.y))*(1.0 + dot(kJ7*fJ7*max(wM7, wE7), 1.0/hpx7));
+      tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
     }
-    vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
-    /* (127e B: toward the near tiles the hairline darkens and the tile's own
-       value joins the half-tile's, as each meets what the tiles draw there,
-       so the joints and values fade on the half-tile's size in pixels and
-       never at a line) */
-    vec2 kJ7 = 0.22 + 0.40*smoothstep(4.0, 8.0, hpx7);
-    vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)) + (hv7 - 0.5)*0.32*lodG*nK7)
-              *(1.0 - max(kJ7.x*cJ7.x, kJ7.y*cJ7.y))*(1.0 + dot(kJ7*fJ7*max(wM7, wE7), 1.0/hpx7));
-    tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
     gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
     /* the glint's place: a run of each far bevel, its own start and length */
