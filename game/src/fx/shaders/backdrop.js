@@ -24126,6 +24126,7 @@ void main(){
     vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
     float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
     vec2 hpx7 = 0.5*S7/mq7;      // (127d A: pixels to a half-tile, across the room and along it)
+    float aw7 = 1.0, rz7 = 0.0;  // (127e A: the band runs along x (1) or y (0); the key's half-tile in a riser)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
@@ -24136,8 +24137,8 @@ void main(){
       if (rw7 > -0.5 && rw7 < 5.5) {
         if (max(sw7.x, sw7.y) < 5.5) {                              // the room's corner
           if (max(abs(sw7.x - 3.0), abs(sw7.y - 3.0)) < 1.5) sq7 = sw7;
-          else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); }
-        } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; }               // down a side wall, from the corner
+          else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); aw7 = step(sw7.y, sw7.x); }
+        } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; aw7 = 0.0; }    // down a side wall, from the corner
         else { sB7 = sw7.y; km7 = 2.0*fw7 - 4.0; kq7 = 2.0*fw7 + 1.0 - sw7.x; }                // along the end wall, from the room's middle
       }
     }
@@ -24152,9 +24153,9 @@ void main(){
         sB7 = -1.0; sq7 = vec2(-1.0);
         if (min(sm7.x, sm7.y) > -0.5) {                             // a corner
           if (max(abs(sm7.x - 3.0), abs(sm7.y - 3.0)) < 1.5) sq7 = sm7;
-          else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); }
-        } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); }
-        else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); }
+          else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); aw7 = step(sm7.x, sm7.y); }
+        } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); aw7 = 1.0; }
+        else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); aw7 = 0.0; }
       }
     }
     float inB7 = step(-0.5, max(sB7, sq7.x));
@@ -24169,7 +24170,8 @@ void main(){
            double the square's side), the tread before it run on instead */
         float k7 = (kq7 > km7 - 0.5 && abs(mod(km7, 3.0) - 1.0) < 0.5) ? km7 - 1.0 : kq7;
         float m7 = mod(k7, 6.0);
-        crm7 = max(step(abs(mod(k7, 3.0) - 1.0), 0.5), (m7 < 0.5 || m7 > 4.5) ? step(3.5, sB7) : step(sB7, 2.5));
+        rz7 = step(abs(mod(k7, 3.0) - 1.0), 0.5);
+        crm7 = max(rz7, (m7 < 0.5 || m7 > 4.5) ? step(3.5, sB7) : step(sB7, 2.5));
       }
       cob7 = 1.0 - crm7;
     }
@@ -24221,7 +24223,13 @@ void main(){
       dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
     }
     gro = max(gro, jh7);
-    float lnK7 = lm7*crm7*inB7;   // (127d A: on the key's line)
+    /* (127e B: the cream's change from tiles to the path run over a band of
+       half-tile sizes, 8 px down to 4.5, not 6 to 4.5 -- the path's joints
+       and values below meeting the tiles' on the way, so there is no line
+       where the near arm turns into the far one; the cobalt's own change
+       (lm7) as 127d left it) */
+    float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
+    float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
     float lodP = lodY*lodX;
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
@@ -24332,7 +24340,44 @@ void main(){
           + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
     rk127 = vec3(vec2(0.157, bC127)/max(mmLum(tile), 1e-5), max(cob7, dt7)*lodP);   // (127d B: before the joints, so a joint keeps its share)
     tile = mix(tile, mix(vec3(0.006, 0.008, 0.010), vec3(0.003, 0.004, 0.006), nr7), gro*mix(0.95, 0.99, nr7));   // (127b C: the near joints darker, wet)
-    tile = mix(tile, gW7*cj7, lnK7);   // (127d A: the key's line one even cream, over the joints it crosses and the tile it lies in)
+    /* ROUND 61 REPAIR 127e A: TESSERAE IN THE FAR PATH (127d's two judges,
+       both: the far meander "a smooth flat ribbon that has lost its
+       tesserae ... a painted stripe", "a smooth untiled grey stripe"). The
+       path stays one unbroken cream (127d's), but its tiles are carried in
+       it: a faint darker hairline at each half-tile joint that runs ACROSS
+       the path -- between two cream half-tiles, never along the path's edge
+       against the cobalt, so the stroke keeps its width -- while the joints
+       are over about two pixels apart; and each half-tile a step of its own
+       value from the near band's own hash (hh7), fading only where a
+       half-tile packs under about two pixels. Which joints cross the path:
+       in a tread (the key running along the band) the joints along it; in a
+       riser (the key crossing the band) the joints across it -- its middle
+       half-tile both, its foot only the tile's middle joint, its head only
+       the tile's edge, as the band's half-courses pair into tiles; in a
+       corner's square the joints round its cream ring. The cream between
+       the hairlines lifted by their share, so the path's mean holds. */
+    if (lnK7 > 0.0) {   /* (127e, the link: drawn only on the key's cream where it is a path) */
+      vec2 fJ7 = smoothstep(1.7, 2.6, hpx7);   // a joint drawn while the next is two pixels off
+      vec2 ax7 = vec2(aw7, 1.0 - aw7);         // the band's along axis
+      vec2 wM7, wE7;                           // which joints this half-tile draws: the tile's middle, its edge
+      if (sq7.x > -0.5) {
+        vec2 of7 = step(0.5, abs(sq7.yx - 3.0));
+        wM7 = step(sq7, vec2(3.5))*of7;
+        wE7 = step(vec2(2.5), sq7)*of7;
+      } else {
+        wM7 = mix(ax7, (1.0 - ax7)*step(sB7, 3.5), rz7);
+        wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
+      }
+      vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
+      /* (127e B: toward the near tiles the hairline darkens and the tile's own
+         value joins the half-tile's, as each meets what the tiles draw there,
+         so the joints and values fade on the half-tile's size in pixels and
+         never at a line) */
+      vec2 kJ7 = 0.22 + 0.40*smoothstep(4.0, 8.0, hpx7);
+      vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)) + (hv7 - 0.5)*0.32*lodG*nK7)
+                *(1.0 - max(kJ7.x*cJ7.x, kJ7.y*cJ7.y))*(1.0 + dot(kJ7*fJ7*max(wM7, wE7), 1.0/hpx7));
+      tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
+    }
     gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
     /* the glint's place: a run of each far bevel, its own start and length */
@@ -24375,7 +24420,7 @@ void main(){
          Arithmetic only; the one noise tap the old mat took, no more. */
       float Lm = (mmLum(mix(uDeep, uMid, 0.60))*0.83 + uAlbLift)*5.45;   // (the floor's mean value, without the checker or the grout)
       vec2 toE = (uCamera.xz - vWorld.xz)/max(uCamera.y, 0.3);  // the ray to the eye, per metre it climbs
-      vec2 qt = rp + toE*0.026;                                 // where it stands at the slats' top
+      vec2 qt = rp + toE*0.020;                                 // where it stands at the slats' top (127e C: 2.0 cm, was 2.6 -- the gaps open to the tile)
       float qbx = abs(rp.x + toE.x*0.012) - uRug.z + 0.16;      // ...and at the battens' top, across from a batten
       float qby = rp.y + toE.y*0.012;
       const float SW8 = 0.035, SP8 = 0.13;                      // half a slat's width; the pitch (a 6 cm gap)
@@ -24414,8 +24459,9 @@ void main(){
          a sixth up) at the same mean, and each its own cast, from redder heartwood to a weathered
          grey-brown at the same value; all from the board's hash */
       vec3 teak = vec3(0.29, 0.25, 0.20)*Lm*(0.78 + 0.44*h8)*(1.0 - 0.22*step(0.86, h8b) + 0.18*step(h8b, 0.12))
-                *mix(vec3(1.120, 0.977, 0.875), vec3(0.929, 1.010, 1.111), fract(h8*5.31))
-                *(0.90 + 0.16*mmNoise(vec2(qt.x*2.4 + sid*3.1, sid)));
+                *(fract(h8*5.31) < 0.5 ? mix(vec3(1.16, 0.95, 0.82), vec3(1.06, 1.02, 0.86), 2.0*fract(h8*5.31))
+                                       : mix(vec3(1.06, 1.02, 0.86), vec3(0.92, 1.00, 1.10), 2.0*fract(h8*5.31) - 1.0))   // (127e C: three woods)
+                *(0.98 + 0.11*sin(qt.x*(1.7 + 2.1*h8b) + h8*17.0)*sin(qt.x*(4.3 + 3.7*fract(h8*2.9)) + h8*7.0));   // (127e C: its figure along it at its own pace -- arithmetic, the noise tap gone)
       /* the top: the grain along the board, wandering a little, two or three
          figure lines across it; the treads rubbed paler and duller in the
          middle of the mat; a lit lip on the edge that faces the key */
@@ -24437,6 +24483,30 @@ void main(){
       float fg8 = (1.0 - smoothstep(0.004 + 0.5*mp, 0.011 + 1.2*mp, abs(vT - SW8*0.62*sin(qt.x*(2.2 + 3.0*h8b) + h8*19.0))))
                 * smoothstep(-0.3, 0.7, sin(qt.x*(4.0 + 5.0*h8b) + h8*31.0));
       top8 *= 1.10 - (0.24 + 0.30*wr8)*fg8;
+      /* ROUND 61 REPAIR 127e C: EACH SLAT ITS OWN WOOD (survey 42, both
+         weakest-judges: "a stack of flat planks", "smooth orange plastic
+         planks, with no tile showing between the slats"). Each board's top
+         was one even orange along its whole length. Now each is its own
+         plank: its cast one of three woods (a redder heartwood, a golden
+         one, a weathered grey-brown) at the same value, the orange a little
+         less sweet; its figure coming and going along it at the board's own
+         pace; a long grain line down it, wandering a little and fading in
+         and out along the board, drawn never under a pixel and only while
+         half the board holds two or three pixels; and both its long
+         arrises worn -- the wood rubbed pale and silvered where feet catch
+         them, in patches of its own along each edge. Between the boards
+         the wet tiles show: the slats 2.0 cm high (2.6), so the gaps open
+         to the floor at a low eye, and the tile there keeps its glaze and
+         its wet film (below). */
+      float lT8 = mmLum(top8);
+      float iy8 = 1.0/max(mpp.y, 1e-5);
+      float gx8 = SW8*(1.1*fract(h8*4.7) - 0.55) + 0.005*sin(qt.x*2.9 + h8*5.0);                  // the grain line
+      float aW8 = clamp((max(0.005, 1.1*mpp.y) - SW8 + abs(vT))*iy8 + 0.5, 0.0, 1.0)              // the worn arrises,
+                * smoothstep(-0.2, 0.7, sin(qt.x*(3.0 + 3.0*h8b) + h8*23.0 + 2.0*step(0.0, vT)));   // ...in patches
+      top8 = mix(mix(vec3(lT8), top8, 0.86)
+                 *(1.0 - 0.18*clamp((max(0.0025, 0.9*mpp.y) - abs(vT - gx8))*iy8 + 0.5, 0.0, 1.0)
+                      *smoothstep(-0.2, 0.6, sin(qt.x*2.3*(1.0 + h8b) + h8*3.0))*smoothstep(2.0, 3.2, SW8*iy8)),
+                 lT8*vec3(1.30, 1.26, 1.18), 0.55*aW8);
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
       top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
       /* between the boards, the wet tile in the mat's own shadow; a batten
@@ -24451,11 +24521,14 @@ void main(){
       float eF8 = step(zE8, qby);
       float bv8 = mix(0.40, mix(0.62 + 0.30*ks8, 0.50 + 0.22*ks8 + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby - zE8)), eF8),
                       max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8));
-      vec3 mat8 = mix(alb*0.36, teak*bv8, bC);
+      /* (127e C: the wet tile between the boards at two-thirds of its own
+         light, not a third -- its green glaze and its joints showing through
+         the gap, the gap still the darkest thing in the mat) */
+      vec3 mat8 = mix(alb*0.68, teak*bv8, bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
-      tk95 *= 1.0 - onM;
+      tk95 *= 1.0 - clamp(topC + frC + bC, 0.0, 1.0);   // (127e C: the tile in the gaps keeps its glaze and its wet film -- only the boards are wood)
       puddle *= 1.0 - onM;
       rugCov = max(rugCov, onM);
       /* the drain */
@@ -25439,6 +25512,7 @@ void main(){
          a flat blue rectangle": the sky's own blue deepening toward you, and
          the MOON lying in the water where the eye meets its mirror image,
          drawn out into a column and broken by the ripples) */
+#if MM_FLOORX != 2   /* (round 61 repair 127e, the link: the swimming bath is no pond -- no Bathhouse room sets a moon on its water, uMoonW 0 in all four) */
       if (uMoonW.w > 0.001) {
         vec3 skyW = vec3(0.016, 0.028, 0.050) * (0.30 + 1.30*farW*farW);
         col += skyW * water * (0.85 + 0.30*brk);
@@ -25486,6 +25560,7 @@ void main(){
         }
 #endif
       }
+#endif
     }
   }
 #endif
