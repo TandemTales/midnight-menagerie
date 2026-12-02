@@ -1,0 +1,12 @@
+SURVEY-room-kitchens-kitchen: A by 2 -- the near flags in front of the crates and the spilled basket are a deep stone with dark cracked joints and chipped lips in A, where B lays a lifted, even grey-mauve pavement.
+SURVEY-room-kitchens-kitchen / darks: A by 2 -- A's near floor sits much lower (median ~29 vs ~48) with ink-dark joints and cracks and the hearth's orange only on the lit tops; B's near flags are a milky grey-mauve with soft joints.
+SURVEY-room-kitchens-kitchen / flags: A by 2 -- A's near and middle flags each carry their own value and hue (sooty brown, warm lit, cracked), while B repeats one grey slab across the whole near floor.
+SURVEY-room-kitchens-kitchen / path: A by 1 -- toward the range A's lit flags break into separate polished, silvery stones against sootier neighbours, where B's pool is a smoother, more uniform warm wash.
+
+SURVEY-room-kitchens-scullery: A by 2 -- the near flags under the crates and the gourds are darker and individually coloured (blue-grey, brown, warm) with crisp dark broken joints in A, against B's even, lifted grey pavement.
+SURVEY-room-kitchens-scullery / darks: A by 2 -- A's near-left floor median is ~27 against B's ~41, with deep crack ink; only A's single pale mauve flag front-centre lets the side down.
+SURVEY-room-kitchens-scullery / flags: A by 2 -- A's flags differ stone to stone in hue and value and carry cracks, while B's read as one repeated grey-mauve slab.
+SURVEY-room-kitchens-scullery / path: = by 0 -- neither version shows a walked, polished path toward the back counter; the mid floor is the same dim grid of flags in both.
+
+### PATTERN
+The better version in both rooms puts the near floor down into true darks with crisp, inked joints and lets each flag be its own stone, so the floor holds together as heavy, worn paving rather than a lifted grey pavement; the worse version is the paler, more uniform, slightly milky floor. Next, the better versions most need: (1) a readable walked path in the scullery (and a stronger one in the kitchen) -- a polished, paler lane of worn flags toward the range/counter against sootier ones either side; (2) no pale mauve or flat-orange outlier flags near the camera (A's front-centre scullery flag and its brightest kitchen flag read as washed, not as stone) -- keep variation inside a dark band; (3) more stain and grime detail at flag scale on the near floor (soot, grease, water rings) so the stones read painted at the samples' level rather than as smooth tinted tiles.
