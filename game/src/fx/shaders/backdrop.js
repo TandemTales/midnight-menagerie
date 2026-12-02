@@ -17684,6 +17684,8 @@ float r134Band(float d, float h, float px){ return (clamp(d + 0.5*px, -h, h) - c
 /* a pixel's width along the gradient g of a field on the rug (rug metres:
    x along it, y toward the eye, the floor's y the other way) */
 float r134Px(vec2 g){ return max(abs(g.x*g134Jx.x - g.y*g134Jx.y) + abs(g.x*g134Jy.x - g.y*g134Jy.y), 1e-5); }
+#endif
+#if MM_FLAGK == 1 || MM_RUGK == 6
 /* (round 61 repair 134c A: a lamp's light on the flags laid in the stone's
    own hue, g134H, by g134S of it -- its value kept -- so a warm light lands
    ON a grey-ochre stone and does not dye it; 0 on the rug and on the edges
@@ -17691,9 +17693,11 @@ float r134Px(vec2 g){ return max(abs(g.x*g134Jx.x - g.y*g134Jx.y) + abs(g.x*g134
 vec3 g134H = vec3(1.0);
 float g134S = 0.0;
 vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
+#endif
+#if MM_FLAGK == 1
 #define R134W(v) r134W(v)
 #else
-#define R134W(v) (v)
+#define R134W(v) (v)   /* (round 61 repair 147c B: the kennel range's flags take r134W once, on the whole light -- it is linear in the light, so the same as term by term) */
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
@@ -21884,6 +21888,8 @@ void main(){
   alb = mix(alb, vec3(mmLum(alb))*vec3(0.80, 1.04, 0.70), 0.50*r80Damp);
 #endif
 #if MM_RUGK == 6
+  float g147C = 0.0;   // (round 61 repair 147c B: how much of this pixel is straw -- the flags take the lamps in their own hue, the straw keeps theirs)
+  float g147K = 0.0;   // (147c B: a stalk, not the matted straw between them)
   /* ---- ROUND 41 (AMETHYST): THE STRAW LIES WHERE THE DOGS LEAVE IT ---------
      Both survey-7 judges on the kennel range: "the straw is yellow
      line-segment confetti over the whole floor"; "replace the stick-confetti
@@ -22468,6 +22474,25 @@ void main(){
       sU9 = max(sU9, hgO9);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
       float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
+      g147C = max(1.0 - uS97, max(hol7, rng7));   // (and the dog's hollow, its pressed straw)
+      g147K = stk;
+      /* (147c B: THE STRAW LIT BY WHERE IT LIES. Survey 43's weakest-judge B:
+         "glowing straw scattered on top like confetti ... every strand has
+         the same high value whether it is in the lamp pool or not". The
+         lantern over the trough (147 A's, at upper right and back: L147)
+         reaches the near bed's side toward it (r7, along L147 over 70 cm of
+         the bed, where the near pool's light falls from its core to
+         two-thirds of it), so the bed has a lit side -- back and right --
+         and a far side, front and left. In its reach a top stalk's (or a
+         stray's) lit edge catches a warm highlight; out of it the straw a
+         step darker and an ochre, not an orange, and a lit edge a cool
+         glint -- the moon's, at its own value, never a grey. The near
+         floor's straw only (nr9): the far heaps stand in their own lamps) */
+      {
+        float r7 = smoothstep(-0.75, -0.05, dot(w, L147));
+        float e7 = stk*sLt9*max(stTop, stSy)*nr9, o7 = (1.0 - r7)*nr9*g147C;
+        alb *= (1.0 + vec3(0.42, 0.34, 0.20)*(r7*e7))*(1.0 - 0.20*o7*(1.0 - e7))*mix(vec3(1.0), mix(vec3(0.90, 1.0, 1.08), vec3(0.80, 0.98, 1.30), e7), o7);
+      }
       r44Jl *= uS97; r44Ar *= uS97; r44An *= uS97;
     }
     /* (109d B: and the strewn stalks under the strays, as they were outside
@@ -22532,6 +22557,7 @@ void main(){
          toward the lamps, on its lit side, cream) */
       alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit), strw*0.70);
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
+      g147C = max(g147C, strw);
     }
   }
 #elif MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND == 0 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room, MM_PAT 13) */
@@ -24839,6 +24865,28 @@ void main(){
   g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - rugCov)*(1.0 - uIsCeiling);
   vec3 c134 = vec3(0.0), f134 = vec3(0.0);
 #endif
+#if MM_RUGK == 6
+  /* ROUND 61 REPAIR 147c B: THE LIGHT ON THE FLAGS, NOT IN THEM. Survey 43's
+     weakest-judges: the kennels' near floor "a flat, pale terracotta slab",
+     "an orange photo filter over the floor ... saturation 0.88, mean RGB
+     about 72/33/11". Probed as 134c probed the kitchens: with the flags'
+     albedo a neutral grey the near floor still measured 70/37/12 (it was
+     82/35/11) -- the colour is the lamps' (the lantern's pool, the foot
+     lamp, the key, the lamps over the stalls: an amber no stone can tint).
+     The flags are a grey-violet slate, each its own value. So on the flags
+     each warm lamp's light is laid in the slate's own hue at its own value
+     (r134W, as the kitchens' flags), 72% of the way -- the rest of the
+     lamp's amber kept, so the floor is lamp-lit slate, warm, never grey;
+     on the straw's stalks none of the way -- they take the lamps as they
+     always did -- and the matted straw between them under half way, an
+     umber, so the bed does not lie on the slate as an orange patch.
+     r134W is linear in the light, so it is laid once, on the floor's whole
+     light (the lamps, the pools, the key, the lamp behind you), after the
+     last of them: the moon's lamps take the slate's hue at their own value
+     too, which is the slate's cool. */
+  g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
+  g134S = 0.72*(1.0 - g147C) + 0.45*g147C*(1.0 - g147K);
+#endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * 0.09);
@@ -26339,6 +26387,7 @@ void main(){
   }
 #endif
 #if MM_RUGK == 6
+  col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
      pair on the lit colour -- see the flagstone, above) */
   if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An);
