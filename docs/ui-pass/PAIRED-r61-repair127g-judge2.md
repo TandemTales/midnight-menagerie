@@ -1,0 +1,16 @@
+SURVEY-room-bathhouse-pipes: A by 1 -- the slat mat's battens show as lit orange stubs between the boards at both ends in A (L 38 vs 24), where B sinks them into the gaps.
+SURVEY-room-bathhouse-pool: B by 1 -- the cream meander along the far wall's foot holds as a visible dashed cream line in B, where in A it has fallen almost to black.
+SURVEY-room-bathhouse-steam: B by 1 -- the far stretch of the key band at the wall's foot is cream in B but grey in A, and B's battens under both mat ends are lit a little more.
+SURVEY-room-bathhouse-bathhouse: A by 1 -- the far key band beyond the bench holds its cream in A (it dims toward black in B), and A's battens show under both ends of the mat.
+
+SURVEY-room-bathhouse-pipes / key: = by 0 -- the camera looks down at the near floor, no far stretch of the band is in frame, and not one pixel of the band differs.
+SURVEY-room-bathhouse-pipes / mat: A by 1 -- at both the left and right board ends A shows the battens as lit wood between the boards (rgb ~63,31,11 vs ~41,19,7), so the mat sits on its runners; in B they read as gap shadow.
+SURVEY-room-bathhouse-pool / key: B by 2 -- the band's farthest run along the far wall (y~172) stays a readable cream dash line in B (L ~23) and is nearly black in A (L ~5), so in A the meander simply stops a few tiles back.
+SURVEY-room-bathhouse-pool / mat: B by 1 -- the battens under both board ends are a touch brighter in B (L 40 vs 31 left, 20 vs 13 right); the boards themselves are identical.
+SURVEY-room-bathhouse-steam / key: B by 1 -- along the far wall's foot B's band reads warm cream (78,72,69) where A's goes neutral grey (63,65,64) and loses its colour against the tiles.
+SURVEY-room-bathhouse-steam / mat: B by 1 -- B's battens peeking between the boards at both ends are lit ~10 L brighter, so the slats sit up off the tiles slightly more.
+SURVEY-room-bathhouse-bathhouse / key: A by 1 -- the far stretch beyond the bench (y~318) is cream in A (L 29) and sinks toward black in B (L 18); B's only other change is a few stray white glints on the NEAR band, which is noise, not the band.
+SURVEY-room-bathhouse-bathhouse / mat: A by 1 -- under both board ends A shows the battens as lit wood (L 78 vs 63 left, 41 vs 32 right), and B's slats look more pasted flat.
+
+### PATTERN
+Both versions are the same in every pair, apart from two things: how much light the mat's battens get, and whether the key band's farthest run keeps its value. The better version (pipes A, pool B, steam B, bathhouse A) wins both groups wherever the band is in frame. The margins are small. Seen at 1x, only the pool's far band, which goes from present to absent, would catch a player's eye; the batten change only shows when zoomed in. Next, the better version most needs: (1) the far key band raised further, so it reads as a cream meander and not a faint dashed line, especially at the far wall's foot in the pool and bathhouse rooms where it is still close to the floor's black; (2) the mat's two ends given real depth, meaning a lit end-grain face on each board plus a cast shadow from the boards onto the battens and tiles, so the mat stands up at both ends and not only reads as lighter wood in the gaps; (3) the far floor as a whole kept above the black, since in the pool room the floor between the props and the far wall still drops off into a dark band that hides the mosaic.
