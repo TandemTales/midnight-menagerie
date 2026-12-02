@@ -24313,7 +24313,7 @@ void main(){
       vec3 teak = vec3(0.29, 0.25, 0.20)*Lm*(0.78 + 0.44*h8)*(1.0 - 0.22*step(0.86, h8b) + 0.18*step(h8b, 0.12))
                 *(fract(h8*5.31) < 0.5 ? mix(vec3(1.16, 0.95, 0.82), vec3(1.06, 1.02, 0.86), 2.0*fract(h8*5.31))
                                        : mix(vec3(1.06, 1.02, 0.86), vec3(0.92, 1.00, 1.10), 2.0*fract(h8*5.31) - 1.0))   // (127e C: three woods)
-                *(0.90 + 0.16*mmNoise(vec2(qt.x*2.4 + sid*3.1, sid)));
+                *(0.98 + 0.11*sin(qt.x*(1.7 + 2.1*h8b) + h8*17.0)*sin(qt.x*(4.3 + 3.7*fract(h8*2.9)) + h8*7.0));   // (127e C: its figure along it at its own pace -- arithmetic, the noise tap gone)
       /* the top: the grain along the board, wandering a little, two or three
          figure lines across it; the treads rubbed paler and duller in the
          middle of the mat; a lit lip on the edge that faces the key */
@@ -24342,24 +24342,23 @@ void main(){
          plank: its cast one of three woods (a redder heartwood, a golden
          one, a weathered grey-brown) at the same value, the orange a little
          less sweet; its figure coming and going along it at the board's own
-         pace; three long grain lines down it, each wandering a little and
-         fading in and out along the board, drawn never under a pixel and
-         only while they are two or three pixels apart; and both its long
+         pace; a long grain line down it, wandering a little and fading in
+         and out along the board, drawn never under a pixel and only while
+         half the board holds two or three pixels; and both its long
          arrises worn -- the wood rubbed pale and silvered where feet catch
          them, in patches of its own along each edge. Between the boards
          the wet tiles show: the slats 2.0 cm high (2.6), so the gaps open
          to the floor at a low eye, and the tile there keeps its glaze and
          its wet film (below). */
-      top8 = mix(vec3(mmLum(top8)), top8, 0.86);
-      top8 *= 1.0 + 0.11*sin(qt.x*(1.7 + 2.1*h8b) + h8*17.0)*sin(qt.x*(4.3 + 3.7*fract(h8*2.9)) + h8*7.0);
-      vec3 gx8 = vec3(-0.60, 0.05, 0.57)*SW8 + 0.005*sin(qt.x*vec3(3.1, 2.3, 3.7) + h8*vec3(5.0, 9.0, 13.0));
-      vec3 gc8 = clamp((max(0.0025, 0.9*mpp.y) - abs(vT - gx8))/max(mpp.y, 1e-5) + 0.5, 0.0, 1.0)
-               *smoothstep(-0.2, 0.6, sin(qt.x*vec3(2.3, 3.1, 1.9)*(1.0 + h8b) + h8*vec3(3.0, 11.0, 29.0)));
-      top8 *= 1.0 - 0.16*max(max(gc8.x, gc8.y), gc8.z)*smoothstep(2.0, 3.2, 0.022/max(mpp.y, 1e-5));
-      float aE8 = SW8 - abs(vT);                                  // in from the nearer long arris
-      float aW8 = clamp((max(0.005, 1.1*mpp.y) - aE8)/max(mpp.y, 1e-5) + 0.5, 0.0, 1.0);
-      float wP8 = smoothstep(-0.3, 0.8, sin(qt.x*(5.0 + 4.0*h8b) + h8*23.0 + 2.0*step(0.0, vT))*sin(qt.x*(1.3 + h8) + h8*5.0));
-      top8 = mix(top8, vec3(mmLum(top8))*vec3(1.30, 1.26, 1.18), aW8*0.55*wP8);
+      float lT8 = mmLum(top8);
+      float iy8 = 1.0/max(mpp.y, 1e-5);
+      float gx8 = SW8*(1.1*fract(h8*4.7) - 0.55) + 0.005*sin(qt.x*2.9 + h8*5.0);                  // the grain line
+      float aW8 = clamp((max(0.005, 1.1*mpp.y) - SW8 + abs(vT))*iy8 + 0.5, 0.0, 1.0)              // the worn arrises,
+                * smoothstep(-0.2, 0.7, sin(qt.x*(3.0 + 3.0*h8b) + h8*23.0 + 2.0*step(0.0, vT)));   // ...in patches
+      top8 = mix(mix(vec3(lT8), top8, 0.86)
+                 *(1.0 - 0.18*clamp((max(0.0025, 0.9*mpp.y) - abs(vT - gx8))*iy8 + 0.5, 0.0, 1.0)
+                      *smoothstep(-0.2, 0.6, sin(qt.x*2.3*(1.0 + h8b) + h8*3.0))*smoothstep(2.0, 3.2, SW8*iy8)),
+                 lT8*vec3(1.30, 1.26, 1.18), 0.55*aW8);
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
       top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
       /* between the boards, the wet tile in the mat's own shadow; a batten
@@ -25353,6 +25352,7 @@ void main(){
          a flat blue rectangle": the sky's own blue deepening toward you, and
          the MOON lying in the water where the eye meets its mirror image,
          drawn out into a column and broken by the ripples) */
+#if MM_FLOORX != 2   /* (round 61 repair 127e, the link: the swimming bath is no pond -- no Bathhouse room sets a moon on its water, uMoonW 0 in all four) */
       if (uMoonW.w > 0.001) {
         vec3 skyW = vec3(0.016, 0.028, 0.050) * (0.30 + 1.30*farW*farW);
         col += skyW * water * (0.85 + 0.30*brk);
@@ -25400,6 +25400,7 @@ void main(){
         }
 #endif
       }
+#endif
     }
   }
 #endif
