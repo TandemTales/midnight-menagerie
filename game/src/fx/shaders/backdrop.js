@@ -24027,6 +24027,7 @@ void main(){
   float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
   float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
   vec3 rk127 = vec3(0.0);         // (round 61 repair 127d B: the field's green and this cobalt's unglazed value, as shares of this tile's; how cobalt it is -- after the light, below)
+  float kf127 = 0.0;              // (round 61 repair 127f A: how much of the pixel is the key's cream laid as a path -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -24256,6 +24257,7 @@ void main(){
        (lm7) as 127d left it) */
     float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
     float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
+    kf127 = lnK7;
     float lodP = lodY*lodX;
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
@@ -26262,6 +26264,28 @@ void main(){
      only, gone by seven metres; none under a figure's shadow) */
   if (uIsCeiling < 0.5 && gl127*tk95 > 0.0)
     col += vec3(0.50, 0.66, 0.95)*(0.110*gl127*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
+  /* ---- ROUND 61 REPAIR 127f A: THE FAR KEY HOLDS ITS VALUE --------------
+     127e's two judges, both: the key's far arms "dim and low-contrast
+     against the blue ground, so they nearly vanish in shadow (pool most of
+     all)", "pool's far arm is barely above black". Found: not the fog (it
+     starts at 16 m; taken off, 0 px moved), not the wet film's mirror (it
+     darkens the hall's tiles a little and none in the pool), not the cream's
+     albedo (laid unlit, the far path is as light as the near band) -- the
+     LIGHT: past the mat no lamp of the pool hall reaches, the floor there is
+     lit by the room's air alone, and the picture's toe takes what is left of
+     a lit cream down to the black of the cobalt round it. A pale glaze holds
+     the room's light where a dark one goes black, so the key's cream, where
+     it is laid as a path, never takes less than 4.2 of light (col over alb,
+     the gain in: the bath hall's lit far arm takes more and keeps it) --
+     that light falling on the cream's own albedo, so each half-tile's value
+     step and its hairlines go with it, and a figure's shadow (sh98) takes
+     its share. Set so the pool's far arm (14 -> 45 at 1x) stays under its
+     near band (56). The cobalt and the green round it keep what they had;
+     where a lamp already lights the cream more, nothing changes. */
+  if (kf127*tk95 > 0.0) {
+    float Lk127 = mmLum(col)/max(mmLum(alb), 1e-5);
+    col += alb*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
+  }
   /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
      Repair 108b's two judges, both: the hole under the grate "not dark
      enough" (the bath hall's under its lamp, the pool's at its low eye) --
