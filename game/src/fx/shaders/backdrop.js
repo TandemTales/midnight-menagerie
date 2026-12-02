@@ -20562,6 +20562,7 @@ void main(){
        floor program only. */
     {
       float k1 = fract(slab*37.17 + 0.31), k3 = fract(slab*13.31 + 0.53), k4 = fract(slab*57.93 + 0.11);
+      float k2 = fract(slab*23.71 + 0.67), k6 = fract(slab*91.73 + 0.47);   // (147e A: two more of the flag's own draws, off slab)
       float nrD = 1.0 - smoothstep(0.007, 0.014, mp);           // the near floor
       float rV = 1.0 - smoothstep(0.020, 0.045, mpp.x);         // its value: near, middle and some way past
       float rC = 1.0 - smoothstep(0.016, 0.030, mpp.x);         // its worn centre and chip: near and middle
@@ -20569,23 +20570,52 @@ void main(){
       vec2 mq = max(mpp, vec2(1e-5));
       /* (the worn centre; wn's own mean over a flag is 0.225) */
       vec2 wq = (g - 0.5 - 0.12*(vec2(k4, k1) - 0.5))*cell;
-      float wn = 1.0 - smoothstep(0.10, 0.36, length(wq/vec2(1.0, 0.85)));
-      pat -= 0.40*wn*(fb97 - 0.106)*rC;
+      /* (ROUND 61 REPAIR 147e A -- both of 147d's judges: the chips and wear
+         should read "on the NEAR flags as clearly as they do on the middle
+         floor; up close they are still mostly flat, mottled planes"; "the
+         bottom row still reads as smooth slabs". All of it scaled to a near
+         flag's size on the screen, nrD; the middle floor as it was. The
+         worn centre where feet pass a clear STEP on a near flag -- its edge
+         soft over 8 cm, where it was a gradient over 26 -- its grain
+         quieter, and the stone round it a step DARKER (below: survey 44
+         found these flags already milky, so the step is paid for in the
+         darks, not by lifting the centre); its mean over a flag 0.316.
+         (Not drawn, for the link budget: its arrises worn pale in patches
+         -- built, and it lifted their highlights, which survey 44 asked
+         not to rise) */
+      float wn = 1.0 - smoothstep(mix(0.10, 0.24, nrD), mix(0.36, 0.32, nrD), length(wq/vec2(1.0, 0.85)));
+      pat -= mix(0.40, 0.70, nrD)*wn*(fb97 - 0.106)*rC;
       /* (the chip: the far arris's own distance less the bite there, in
          pixels down the screen; its lower lip the pixel and a half of the
          flag's top just below the bite's rim) */
       float uA7 = (lp.x - cell.x*(0.12 + 0.76*k1))/max(0.050 + 0.050*k3, (6.0 + 4.0*k3)*mq.x);
       float bA7 = (0.011 + min(max(0.030 + 0.025*k3, (5.0 + 3.0*k3)*mq.y), 0.14))*max(1.0 - uA7*uA7, 0.0)*step(mix(0.30, 0.12, nrD), k4)*rC;   // (the near flags chipped more often)
-      float e7 = (cell.y - lp.y - bA7)/mq.y;
-      float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bA7);
-      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9, 2.1, e7))*step(0.012, bA7);
+      /* (147e A: and along both long arrises of a near flag -- the far one
+         and the one toward you, whichever this pixel is nearer, dE7 -- a
+         draw every 26-38 cm, chipped there or not, each chip its own width,
+         depth and place, broken, not scooped (straight sides, a flat floor,
+         a jag in its rim), one in seven a spall: a near flag's arrises
+         broken as often, for their length on the screen, as a middle
+         flag's. The middle floor's single chip as it was) */
+      float up7 = step(0.5, g.y), dE7 = mix(lp.y, cell.y - lp.y, up7);
+      float nrE7 = 1.0 - smoothstep(0.011, 0.017, mp);   // (the near flags, and the row behind them)
+      float tE7 = lp.x/(0.26 + 0.12*k2) + mix(k3, k6, up7);
+      float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
+      float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
+      float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
+                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41, hE7)*nrE7);
+      float e7 = (dE7 - bE7)/mq.y;
+      float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
+      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7, e7))*step(0.012, bE7);
       /* (its value and worn centre -- the last term what the chips take
          off a flag's mean, given back) */
-      r147dC = 1.0 + (k1 - 0.5)*mix(0.24, 0.44, nrD)*rV + mix(0.18, 0.24, nrD)*(wn - 0.225)*rC + 0.018*rC;
+      r147dC = 1.0 + (k1 - 0.5)*mix(0.24, 0.44, nrD)*rV + mix(0.18, 0.30, nrD)*(wn - mix(0.225, 0.55, nrD))*rC + 0.018*rC*(1.0 - nrD);   // (147e A: the near flags' worn centre a clearer step -- paid for by the stone round it going darker, never by the centre going paler: their highlights held)
       /* (the chip in the joints' own ink, a little darker than a joint
-         (0.35); its lower lip in the arrises' own light (0.26)) */
-      r44Jl = max(r44Jl, 1.15*in7);
-      r44Ar = max(r44Ar, 0.43*lip7);
+         (0.35); its lower lip in the arrises' own light (0.26); 147e A: a
+         near bite darker, the broken stone out of the lamps, its lip
+         brighter) */
+      r44Jl = max(r44Jl, (1.15 + 0.40*nrE7)*in7);
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
     }
 #else
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
