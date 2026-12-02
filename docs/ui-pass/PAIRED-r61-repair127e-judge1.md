@@ -1,0 +1,16 @@
+SURVEY-room-bathhouse-bathhouse: A by 2 -- the far arm of the cream key beyond the slat mat stays laid in separate tesserae on the tile grid in A, where B smooths it into a plain painted stripe; A's mat boards also stand apart over the tile.
+SURVEY-room-bathhouse-steam: A by 2 -- on the left the key's far arm and the turn down toward the near band stay tiled in A, while in B they become a smooth cream stripe that seams into the tiled near band; B's mat also closes into one slab.
+SURVEY-room-bathhouse-pool: B by 2 -- the far arm of the key behind the mat, and its right-hand turn, are tesserae in B but a smooth ribbon in A, which only breaks into tiles at the near band; B's mat also shows lit tile through its gaps.
+SURVEY-room-bathhouse-pipes: A by 1 -- in this close view both keys are tiled, but A's far meander is a whole ribbon where B's has dropped tesserae that break the glyphs, and A's mat shows teal tile between its boards.
+
+SURVEY-room-bathhouse-bathhouse / key: A by 2 -- A's far arm is a tiled ribbon on the same grout grid as the near bands; B's is a continuous smooth stripe with no tesserae, so there is a seam where the near tiles meet it.
+SURVEY-room-bathhouse-bathhouse / mat: A by 2 -- A's slats are separate boards with tile visible in the gaps; B's boards butt together into one banded orange slab.
+SURVEY-room-bathhouse-steam / key: A by 2 -- A keeps tesserae across the far arm and down the left turn; B draws the far arm and turn as a smooth stripe that changes into tiles where it meets the near band.
+SURVEY-room-bathhouse-steam / mat: A by 2 -- A has open gaps with the blue/teal tile beneath; B's slats are closed, reading as one flat slab with stripes painted on.
+SURVEY-room-bathhouse-pool / key: B by 2 -- B's far arm and right-hand turn are cream tesserae with grout; A's are a smooth glyph-stripe that turns into tiles only lower down, so there is a visible seam at the turn.
+SURVEY-room-bathhouse-pool / mat: B by 1 -- B's boards have narrow gaps where wet tile glints through; A's boards close into a continuous orange block.
+SURVEY-room-bathhouse-pipes / key: A by 1 -- both are tiled, but B's far arms are missing tesserae, so the meander breaks into separate glyphs; A's ribbon is continuous.
+SURVEY-room-bathhouse-pipes / mat: A by 1 -- A's gaps show lit teal tile between real boards; B's gaps fill with shadow, so the mat reads slightly more as one dark-lined slab.
+
+### PATTERN
+The better version in every pair keeps the cream key built from the same tesserae and grout as the field around it, all the way out to the far arms and through the turns. It also lets the wet tile show between the mat's boards. The worse version either smooths the far arm into a painted stripe, with a seam where it meets the tiled near band, or drops tesserae so the meander breaks into glyphs, and its mat closes into one orange slab. Next, the better versions most need: (1) the far key band to keep its tesserae legible at distance without fading into the dark floor (pool's far arm is barely above black); (2) a mat with wood grain, end-grain and cross-battens, and a cast shadow and wet sheen under it so it sits on the tiles rather than floating; (3) slightly crisper tile and grout in the middle distance, which is still a little soft compared with the painted crispness of the samples.

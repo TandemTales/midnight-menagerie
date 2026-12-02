@@ -1,0 +1,16 @@
+SURVEY-room-bathhouse-pipes: A by 1 -- the slat mat: A's boards are separate planks with crisp lit edges and the teal tile showing in the gaps, while B's soften into rounded dowels over dark brown gaps; the key band is near-identical here.
+SURVEY-room-bathhouse-pool: B by 2 -- the meander's far arm and right-hand turn: B lays them in tesserae continuous with the near arm, while A draws them as a smooth plain stripe that seams into tiles where it meets the nearer band.
+SURVEY-room-bathhouse-steam: A by 2 -- the meander's far arm and left turn: A keeps them tiled tesserae, while B's are a plain stripe-line glyph with a seam into the tiled near arm, and A's mat shows tile between its boards where B's reads as one corrugated slab.
+SURVEY-room-bathhouse-bathhouse: A by 2 -- the meander's far arm behind the mat: A's is tiled and continuous, while B's is a smooth stripe; A's mat also reads as separate planks over tile, where B's is a ribbed slab.
+
+SURVEY-room-bathhouse-pipes / key: B by 1 -- only the far arm at the frame's top is visible; both are tiled, and B's tesserae carry slightly more per-tile shading, though A's ribbon is a touch brighter.
+SURVEY-room-bathhouse-pipes / mat: A by 2 -- A's planks are distinct boards with wet teal tile visible in every gap; B's gaps go dark brown and the boards blur into rounded rods.
+SURVEY-room-bathhouse-pool / key: B by 2 -- B's far and right arms are one tiled ribbon; A's are plain smooth stripes with a visible seam where they turn into the tiled near arm.
+SURVEY-room-bathhouse-pool / mat: B by 0 -- at this distance and in this shadow both mats are dark ribbed boards with black gaps; no real difference.
+SURVEY-room-bathhouse-steam / key: A by 2 -- A's far arm and left turn are tesserae; B's are a flat stripe glyph that changes material at the turn into the near arm.
+SURVEY-room-bathhouse-steam / mat: A by 2 -- A's boards stand apart with teal tile glinting between them; B's close up into one corrugated orange slab.
+SURVEY-room-bathhouse-bathhouse / key: A by 2 -- A's far arm is a tiled ribbon matching the near band; B's is a smooth plain stripe.
+SURVEY-room-bathhouse-bathhouse / mat: A by 2 -- A's planks are separate with tile visible in the gaps; B's are ribbed and slab-like with dark gaps.
+
+### PATTERN
+The better versions build the meander out of the same tesserae everywhere, so its far arms and turns stay one continuous tiled ribbon, and they lay the mat as separate planks with the wet tile showing through the gaps. The worse versions turn the far arms into a smooth vector stripe that changes material at the turn, and they fill the mat gaps with dark wood so it reads as one ribbed slab. What the better versions need next: (1) the far arms of the key are still dim and low-contrast against the blue ground, so they nearly vanish in shadow (pool most of all); the cream tesserae need to hold value with distance. (2) The mat's gaps should catch a wet highlight off the tile and the boards need end-grain and a cast shadow, so the mat sits on the floor and isn't pasted over it. (3) The tesserae need a little per-tile irregularity in size and grout, like the painted floors in the samples, so the band reads as hand-laid and not as a pixel grid.
