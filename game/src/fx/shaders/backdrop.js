@@ -20748,7 +20748,7 @@ void main(){
          round the bite's rim -- lit where the arris faces the fire, shaded
          where it faces away -- and the bite's floor is broken stone a step
          darker, below. */
-      float bX, bY;
+      float bX, bY, rHx, rHy;   // (134f C: rHx, rHy each span's own hash, for its lit lip below)
       {
         float tX = lp.y/0.09 + h1*5.0, tY = lp.x/0.11 + h2*5.0;
         float hX = mmHash21(vec2(floor(tX), step(0.5, kg.x)) + kid*0.37 + 1.9);
@@ -20757,6 +20757,7 @@ void main(){
         float uY = (fract(tY) - 0.5)/(0.22 + 0.20*fract(hY*5.3));
         bX = step(0.60 + 0.30*wp - 0.15*sF, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
         bY = step(0.60 + 0.30*wp - 0.15*sF, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
+        rHx = fract(hX*3.71); rHy = fract(hY*3.71);
       }
       float ex = kdx - hx - bX, ey = kdy - hy - bY;
       vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
@@ -20787,6 +20788,19 @@ void main(){
       float cUp = step(cc.y, lp.y);
       float sFire = mix(step(0.5, kg.x), step(kg.x, 0.5), step(0.0, w.x));
       float lit = onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.55*sFire + onC*cUp;
+      /* ROUND 61 REPAIR 134f C (134e's judge 2: "the orange rim along each
+         flag's edge still reads as a glowing outline rather than worn
+         stone"). Along each arris, in the bites' own spans (9 cm along a
+         flag's side, 11 along its near and far edges), each span by its own
+         hash: about two in five lit where it faces the fire as it was, a
+         third worn round and lit a little (0.35), three in ten worn away --
+         no lit edge, the face running on to the joint -- so the lit lip
+         comes and goes along the edge and never runs round a flag as one
+         line; a chip's rim as it was. The near floor, where the lip is
+         a pixel or more; the joint itself as dark as it was. */
+      vec2 rF = step(0.30, vec2(rHx, rHy))*mix(vec2(0.35), vec2(1.0), step(0.62, vec2(rHx, rHy)));
+      float rV = mix(1.0, mix(mix(rF.x, rF.y, onY), 1.0, onC), 1.0 - smoothstep(0.015, 0.030, mp));
+      float litR = lit*rV;
       float shd = onY*step(kg.y, 0.5) + (1.0 - onY - onC)*0.55*(1.0 - sFire) + onC*(1.0 - cUp);
       float cw = 0.016 + 0.010*h2 + 0.008*wear + 0.006*wp;   // (repair 134e A: on the walk the arrises worn rounder)
       float sPx = mix(mix(mq.x, mq.y, onY), mp, onC);
@@ -20901,7 +20915,7 @@ void main(){
         crH = th2;
       }
       pat = (0.63 + 0.36*kh) + 0.035*wear + wear*smoothstep(0.03, 0.14, sd)*(0.06 + 0.04*h3)
-          + ((0.62 + 0.26*(1.0 - smoothstep(0.006, 0.016, mp)))*lit*(0.80 + 0.20*bR) - 0.40*shd)*bnd
+          + ((0.62 + 0.26*(1.0 - smoothstep(0.006, 0.016, mp)))*litR*(0.80 + 0.20*bR) - 0.40*shd)*bnd   // (134f C: litR, the lip broken along the arris)
           - 0.34*rLn + 0.16*rLt
           - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
           - jl*(0.95 - 0.35*grain*(1.0 - fl))
@@ -20913,7 +20927,7 @@ void main(){
       /* (repair 134c A: the lips turned to the range's fire -- the lit far
          arris, and a little of a side one on the fire's side -- keep the
          fire's orange in the stone's colour and its light, below) */
-      r134Lt = (onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.30*sFire)*bnd*(1.0 - jl);
+      r134Lt = (onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.30*sFire)*rV*bnd*(1.0 - jl);   // (134f C: and the fire's orange only where the lip is lit)
       cellv = 0.37 + 0.30*kh;
       r39Flour = max(jl*grain*fl, crm*0.40*step(0.45, fract(crH*5.9)));
       r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp))*(1.0 - crm);
@@ -20956,7 +20970,7 @@ void main(){
       r134So = 0.0;   // (repair 134e part 0: past 24 cm a pixel -- 134f A; it was 4.8 -- the block below gives 1, 0 and 0 exactly -- a branch of its own)
       if (mp < 0.24) {
         float nrS = 1.0 - smoothstep(0.16, 0.24, mp);
-        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
+        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*litR*bnd)
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
         float pol = pol0;   // (134d B: every flag on the walk polished, most beside it sooty -- 134f B: worked out above, for the corner chips)
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
