@@ -24077,7 +24077,13 @@ void main(){
       dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
     }
     gro = max(gro, jh7);
-    float lnK7 = lm7*crm7*inB7;   // (127d A: on the key's line)
+    /* (127e B: the cream's change from tiles to the path run over a band of
+       half-tile sizes, 8 px down to 4.5, not 6 to 4.5 -- the path's joints
+       and values below meeting the tiles' on the way, so there is no line
+       where the near arm turns into the far one; the cobalt's own change
+       (lm7) as 127d left it) */
+    float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
+    float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
     float lodP = lodY*lodX;
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
@@ -24216,9 +24222,13 @@ void main(){
       wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
     }
     vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
-    float kJ7 = 0.22;
-    vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)))
-              *(1.0 - kJ7*max(cJ7.x, cJ7.y))*(1.0 + kJ7*dot(fJ7*max(wM7, wE7), 1.0/hpx7));
+    /* (127e B: toward the near tiles the hairline darkens and the tile's own
+       value joins the half-tile's, as each meets what the tiles draw there,
+       so the joints and values fade on the half-tile's size in pixels and
+       never at a line) */
+    vec2 kJ7 = 0.22 + 0.40*smoothstep(4.0, 8.0, hpx7);
+    vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)) + (hv7 - 0.5)*0.32*lodG*nK7)
+              *(1.0 - max(kJ7.x*cJ7.x, kJ7.y*cJ7.y))*(1.0 + dot(kJ7*fJ7*max(wM7, wE7), 1.0/hpx7));
     tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
     gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
