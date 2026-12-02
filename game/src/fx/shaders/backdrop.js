@@ -20562,6 +20562,7 @@ void main(){
        floor program only. */
     {
       float k1 = fract(slab*37.17 + 0.31), k3 = fract(slab*13.31 + 0.53), k4 = fract(slab*57.93 + 0.11);
+      float k2 = fract(slab*23.71 + 0.67), k6 = fract(slab*91.73 + 0.47);   // (147e A: two more of the flag's own draws, off slab)
       float nrD = 1.0 - smoothstep(0.007, 0.014, mp);           // the near floor
       float rV = 1.0 - smoothstep(0.020, 0.045, mpp.x);         // its value: near, middle and some way past
       float rC = 1.0 - smoothstep(0.016, 0.030, mpp.x);         // its worn centre and chip: near and middle
@@ -20569,23 +20570,61 @@ void main(){
       vec2 mq = max(mpp, vec2(1e-5));
       /* (the worn centre; wn's own mean over a flag is 0.225) */
       vec2 wq = (g - 0.5 - 0.12*(vec2(k4, k1) - 0.5))*cell;
-      float wn = 1.0 - smoothstep(0.10, 0.36, length(wq/vec2(1.0, 0.85)));
-      pat -= 0.40*wn*(fb97 - 0.106)*rC;
+      /* (ROUND 61 REPAIR 147e A -- both of 147d's judges: the chips and wear
+         should read "on the NEAR flags as clearly as they do on the middle
+         floor; up close they are still mostly flat, mottled planes"; "the
+         bottom row still reads as smooth slabs". All of it scaled to a near
+         flag's size on the screen, nrD; the middle floor as it was. The
+         worn centre where feet pass a clear STEP on a near flag -- its edge
+         soft over 8 cm, where it was a gradient over 26 -- its grain
+         quieter, and the stone round it a step DARKER (below: survey 44
+         found these flags already milky, so the step is paid for in the
+         darks, not by lifting the centre); its mean over a flag 0.316.
+         (Not drawn, for the link budget: its arrises worn pale in patches
+         -- built, and it lifted their highlights, which survey 44 asked
+         not to rise) */
+      float wn = 1.0 - smoothstep(mix(0.10, 0.24, nrD), mix(0.36, 0.32, nrD), length(wq/vec2(1.0, 0.85)));
+      pat -= mix(0.40, 0.70, nrD)*wn*(fb97 - 0.106)*rC;
       /* (the chip: the far arris's own distance less the bite there, in
          pixels down the screen; its lower lip the pixel and a half of the
          flag's top just below the bite's rim) */
       float uA7 = (lp.x - cell.x*(0.12 + 0.76*k1))/max(0.050 + 0.050*k3, (6.0 + 4.0*k3)*mq.x);
       float bA7 = (0.011 + min(max(0.030 + 0.025*k3, (5.0 + 3.0*k3)*mq.y), 0.14))*max(1.0 - uA7*uA7, 0.0)*step(mix(0.30, 0.12, nrD), k4)*rC;   // (the near flags chipped more often)
-      float e7 = (cell.y - lp.y - bA7)/mq.y;
-      float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bA7);
-      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9, 2.1, e7))*step(0.012, bA7);
+      /* (147e A: and along both long arrises of a near flag -- the far one
+         and the one toward you, whichever this pixel is nearer, dE7 -- a
+         draw every 26-38 cm, chipped there or not, each chip its own width,
+         depth and place, broken, not scooped (straight sides, a flat floor,
+         a jag in its rim), one in seven a spall: a near flag's arrises
+         broken as often, for their length on the screen, as a middle
+         flag's. The middle floor's single chip as it was) */
+      float up7 = step(0.5, g.y), dE7 = mix(lp.y, cell.y - lp.y, up7);
+      float nrE7 = 1.0 - smoothstep(0.011, 0.017, mp);   // (the near flags, and the row behind them)
+      float tE7 = lp.x/(0.26 + 0.12*k2) + mix(k3, k6, up7);
+      float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
+      float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
+      float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
+                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41, hE7)*nrE7);
+      float e7 = (dE7 - bE7)/mq.y;
+      float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
+      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7, e7))*step(0.012, bE7);
       /* (its value and worn centre -- the last term what the chips take
          off a flag's mean, given back) */
-      r147dC = 1.0 + (k1 - 0.5)*mix(0.24, 0.44, nrD)*rV + mix(0.18, 0.24, nrD)*(wn - 0.225)*rC + 0.018*rC;
+      /* (ROUND 61 REPAIR 147e C -- 147d's judge 2: "a little more value break
+         between neighbouring flags in the middle floor, which is still a dim,
+         even brown under the doghouses". Each flag's step off the floor's
+         mean never near nothing -- a quarter to a half of its range, either
+         way, so two neighbours are a clear step apart as often as not --
+         and the middle floor's range 0.24 -> 0.36 (the near flags' as they
+         were), set a little to the dark side, so the floor's darks deepen
+         and its highlights do not rise -- survey 44: "no true darks") */
+      float v7 = mix(0.5*(k1 - 0.5) + 0.25*sign(k1 - 0.5) - 0.10, k1 - 0.5, nrD);   // (the near flags' as they were)
+      r147dC = 1.0 + v7*mix(0.36, 0.44, nrD)*rV + mix(0.18, 0.30, nrD)*(wn - mix(0.225, 0.55, nrD))*rC + 0.018*rC*(1.0 - nrD);   // (147e A: the near flags' worn centre a clearer step -- paid for by the stone round it going darker, never by the centre going paler: their highlights held)
       /* (the chip in the joints' own ink, a little darker than a joint
-         (0.35); its lower lip in the arrises' own light (0.26)) */
-      r44Jl = max(r44Jl, 1.15*in7);
-      r44Ar = max(r44Ar, 0.43*lip7);
+         (0.35); its lower lip in the arrises' own light (0.26); 147e A: a
+         near bite darker, the broken stone out of the lamps, its lip
+         brighter) */
+      r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
     }
 #else
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
@@ -22436,7 +22475,7 @@ void main(){
              little fuller) */
           float hW7 = fract(hh.x*5.37 + h3*2.71);
           float wf7 = 1.0 + nrK9*(mix(mix(0.84 + 0.36*hW7, 1.90, step(0.88, hW7)), 0.52, step(hW7, 0.26))*(1.0 + 0.25*lg7) - 1.0);
-          float wd = mix(0.0034*wf7*(1.0 - lT*wK7)*(1.0 - (0.45 + lT*tK7)*sa*sa), (0.0030 + 0.0012*fract(h3*7.9))*(1.0 - 0.80*sa*sa), syW9);   // (147 A: a near drift's top stalk finer, tapering to its ends)
+          float wd = mix(0.0034*wf7*(1.0 - lT*wK7)*(1.0 - (0.45 + lT*tK7)*sa*sa), (0.0024 + 0.0010*fract(h3*7.9))*(1.0 - 0.94*sa*sa), syW9);   // (147 A: a near drift's top stalk finer, tapering to its ends)
           /* (133 A: a top stalk's node -- a ring a little proud and a step
              darker -- and one in twelve flattened under a paw, wider) */
           float nb3 = (1.0 - smoothstep(0.03, 0.09, abs(sa - fract(h3*9.13) + 0.5)))*lT*(1.0 - k9d);
@@ -22564,6 +22603,18 @@ void main(){
          the gaps between the stalks give way to the flags over the last
          12 cm, raggedly, the stalks themselves kept; its pen line with it) */
       float eTh9 = eSt9*(1.0 - top9)*(1.0 - smoothstep(0.0, 0.12, -dT9 + 0.10*(frz/0.07)));
+      /* (ROUND 61 REPAIR 147e B -- both of 147d's judges: "the straw bed's
+         outer stalks should thin out more gradually over the stone, so the
+         bed reads as a heap and not a decal". The near bed's matted body
+         ran solid to its outline -- 147c drew its top to its footprint, so
+         109d's thinning edge (eTh9) never reached it -- and stopped there.
+         Over its outer band, from its outline in to where it stands (the
+         field 0.545 -> 0.64, broken by its own fringe, frz) the gaps
+         between its stalks give way to the flags, more toward the outline;
+         its stalks, thinning there already by their own depth (147b's
+         crM7), lie on the stone) */
+      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mE));
+      eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -22588,7 +22639,14 @@ void main(){
          had; never a whole pale stray) */
       float sL9 = mmLum(alb);
       float sTp9 = smoothstep(0.40, 0.90, stSa)*sLt9;
-      alb = mix(alb, mix(vec3(sL9)*vec3(1.13, 1.00, 0.74)*(1.00 + 0.25*stT + 0.20*sLt9), vec3(sL9)*vec3(1.10, 1.04, 0.84)*1.25, sTp9),
+      /* (147e B -- 147d's judge 2: "loose stalks over the stone that read as
+         straw (thin, tapered, with a dark side) rather than short bright
+         dashes". A stray finer, to a fine tip (wd, above), and ROUND across
+         its width: its underside a step down from the old ochre, rising to
+         its lit upper edge -- three values in two or three pixels, not two
+         halves; its cream end a little less hot) */
+      float sR7 = smoothstep(-0.0024, 0.0020, stU);
+      alb = mix(alb, mix(vec3(sL9)*vec3(1.13, 1.00, 0.74)*(0.55 + 0.22*stT + 0.55*sR7), vec3(sL9)*vec3(1.10, 1.04, 0.84)*1.12, sTp9),
                 stSy*stk*(1.0 - body)*0.90);
       /* (the crown's stalks standing up past its far edge, each its own
          height; 109c: off the crest's top now, leaning with their clump) */
@@ -22603,7 +22661,7 @@ void main(){
       alb = mix(alb, hay*(0.46 + 0.22*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9), hgO9*0.85);
       sU9 = max(sU9, hgO9);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
-      float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
+      float uS97 = 1.0 - clamp(body*(1.0 - thN7*(1.0 - stk)) + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);   // (147e B: the flags seen between the thinning stalks the flags, joints and all)
       g147C = max(1.0 - uS97, max(hol7, rng7));   // (and the dog's hollow, its pressed straw)
       g147K = stk;
       /* (147c B: THE STRAW LIT BY WHERE IT LIES. Survey 43's weakest-judge B:
@@ -22650,7 +22708,7 @@ void main(){
       /* (round 61 repair 97: each stalk lit along its far side, a shade
          along its near one -- the lit/shadow pair -- and a stalk's width
          where it lies under the lens, not a hairline) */
-      float sW97 = mix(0.0035, 0.0050, smoothstep(0.012, 0.005, mp));
+      float sW97 = mix(0.0035, 0.0040, smoothstep(0.012, 0.005, mp));   // (147e B: a near stray thin -- 0.0050 was a dash)
       /* (ROUND 61 REPAIR 133b B -- 133's judge 2: "a few parallel dashes are
          left at the heap edge". Seen at a grazing angle a stalk lying any
          way on the boards foreshortens toward the horizontal, so the strays
@@ -22679,23 +22737,23 @@ void main(){
            cut square) */
         float h5 = fract(hh.x*13.7 + hh.y*5.3);
         vec2 a5 = min(o5, 1.0 - o5)/max(abs(dir), vec2(1e-3));
-        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
+        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : (0.050 + 0.075*(h5 - 0.20))*(1.0 + 0.45*nS7))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);   // (147e B: a near stray longer, as far as its cell lets it)
         float t = clamp(dot(v, dir), -L, L);
         vec2 dv = v - dir*t;
         float s5 = t/L;
-        float d = length(dv) + 0.85*sW97*s5*s5;   // (109e A: narrowing to a point at both ends -- a round cap was a "lozenge")
+        float d = length(dv) + sW97*s5*s5;   // (109e A: narrowing to a point at both ends -- a round cap was a "lozenge"; 147e B: to a fine tip, widest at its middle)
         float on = (1.0 - smoothstep(sW97, sW97 + mp*1.1, d))*sRes*sk7;
         bool sw7 = on > strw;
         strT = sw7 ? hh.y : strT; strU = sw7 ? dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0) : strU; strS = sw7 ? s5 : strS; strw = sw7 ? on : strw;
       }
       strw *= 1.0 - body;
       /* (the stroke old gold, not a lemon line) */
-      float sLit = smoothstep(-0.4*sW97, 0.4*sW97, strU);
+      float sLit = smoothstep(0.1*sW97, 0.7*sW97, strU);   // (147e B: the lit side its upper edge, not half the stalk)
       /* (ROUND 61 REPAIR 109e A: a loose stalk in the straw's three values --
          its shade side a dark ochre, its lit side gold, and only its end
          toward the lamps, on its lit side, cream) */
       alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit)
-                    *(1.0 - 0.28*smoothstep(0.20*sW97, 0.80*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
+                    *(1.0 - 0.50*smoothstep(0.0, 0.50*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
       g147C = max(g147C, strw);
     }
@@ -26717,7 +26775,15 @@ void main(){
      pair on the lit colour -- see the flagstone, above) */
   /* (round 61 repair 147d A: and each flag's own value and its worn
      centre, where the straw is not) */
-  if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
+  /* (ROUND 61 REPAIR 147e C -- 147d's judge 1: "the near floor's far-right
+     flags need a little more depth between flags (darker, cleaner joints)".
+     A joint's ink on the near flags (r44Jl is only theirs, and the chips')
+     0.30 -> 0.40 of the lit colour -- the near-right flags, under the
+     lantern, are where it had washed out; no arris lit any brighter
+     (survey 44: the near-right slabs already "a pale, milky pinkish-
+     grey"); the chips' own ink scaled to match, the middle floor's as
+     dark as it was) */
+  if (uIsCeiling < 0.5) col *= (1.0 - 0.40*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
 #endif
 #if MM_R25W == 4 && MM_PAT == 11
   /* ROUND 44 (PYRITE): THE CHURCHYARD'S LAWN BROKEN UP. Both survey-8
