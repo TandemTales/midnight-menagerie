@@ -20670,6 +20670,31 @@ void main(){
       vec2 lp = kg*kc;
       float resF = 1.0 - smoothstep(0.05, 0.12, mp);
       float wear = smoothstep(2.4, 0.4, abs(w.x));
+      /* (the walk, below: whether this flag is on it -- by where its
+         middle lies -- and whether it lies beside it) */
+      /* (ROUND 61 REPAIR 134d B, both of 134c's judges: "a worn, polished
+         path from the range to the work tables, where the grit thins and a
+         soft sheen picks up the fire" / "a distinct polished, slightly
+         glossier trodden path ... with the grit and chips concentrated away
+         from it". 134c's walk down the middle was laid two and three flags
+         wide -- about the whole near floor, so there was no "beside" for it
+         to read against -- and its polish took the lamps' sheen x1.3 on
+         flags that were half of them sooty anyway. Now the walk to the range
+         is a flag or two wide, every flag on it polished and the flags along
+         its sides (sF) mostly sooty, with the grit and chips gathered on
+         them; on the walk the grit nearly gone, the chips fewer, and the
+         lamps' sheen on it broader (smear) and x1.45 at a flag's middle
+         where it was x1.3, the lamps on a polished flag keeping more of
+         their warmth -- the same light, on the stone's own value) */
+      vec2 wc = w - lp + 0.5*kc;
+      vec2 pAB = vec2(-2.15, -6.1);
+      float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
+      float dB = length(wc - vec2(0.0, 10.2) - pT*pAB);
+      float dM = abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0));
+      float fM = 1.0 - smoothstep(9.6, 10.4, wc.y);
+      float wp = max(1.0 - smoothstep(0.45, 0.85, dB), (1.0 - smoothstep(0.34, 0.62, dM))*fM);
+      float sF = max(smoothstep(0.45, 0.85, dB)*(1.0 - smoothstep(1.1, 1.6, dB)),
+                     smoothstep(0.34, 0.62, dM)*(1.0 - smoothstep(1.2, 1.7, dM))*fM)*(1.0 - wp);
       /* the arrises, each wandering on its own; a chip out of one */
       float hx = 0.008 + 0.012*(0.5 + 0.5*sin(lp.y*23.0 + h1*6.3));
       float hy = 0.008 + 0.012*(0.5 + 0.5*sin(lp.x*17.0 + h2*6.3));
@@ -20690,8 +20715,8 @@ void main(){
         float hY = mmHash21(vec2(floor(tY), step(0.5, kg.y)) + kid*0.29 + 6.1);
         float uX = (fract(tX) - 0.5)/(0.22 + 0.20*fract(hX*5.3));
         float uY = (fract(tY) - 0.5)/(0.22 + 0.20*fract(hY*5.3));
-        bX = step(0.60, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
-        bY = step(0.60, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
+        bX = step(0.60 + 0.30*wp - 0.15*sF, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
+        bY = step(0.60 + 0.30*wp - 0.15*sF, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
       }
       float ex = kdx - hx - bX, ey = kdy - hy - bY;
       vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
@@ -20735,11 +20760,6 @@ void main(){
          by the lamps' sheen below (r134Pol), not a pale wash. */
       /* (flag by flag: a flag is on the walk by where its middle lies, so the
          walk is laid in whole stones and never a band across one) */
-      vec2 wc = w - lp + 0.5*kc;
-      vec2 pAB = vec2(-2.15, -6.1);
-      float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
-      float wp = max(1.0 - smoothstep(0.45, 0.85, length(wc - vec2(0.0, 10.2) - pT*pAB)),
-                     (1.0 - smoothstep(0.60, 1.00, abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0))))*(1.0 - smoothstep(9.6, 10.4, wc.y)));
       vec2 dq134 = kg*2.0 - 1.0;
       float dsh = wp*(-dq134.y)*(1.0 - jl)*(1.0 - bnd);
       /* the face: two broad beds, the pits, a crack */
@@ -20817,7 +20837,7 @@ void main(){
         float tE = (length(to/tr) - 1.0)*min(tr.x/mq.x, tr.y/mq.y);              // pixels outside its edge
         float tIn = (1.0 - smoothstep(-0.5, 0.5, tE))*gtK;
         crm = tIn*step(th, 0.26 + 0.30*fl)*nJ;
-        float tOn = tIn*step(th, 0.66 - 0.26*wear - 0.20*wp)*(1.0 - jl - bz)*(1.0 - nJ);
+        float tOn = tIn*step(th, 0.66 - 0.26*wear - 0.50*wp + 0.24*sF)*(1.0 - jl - bz)*(1.0 - nJ);
         gtD = tOn*step(0.40, th2);
         gtL = tOn - gtD;
         crH = th2;
@@ -20866,7 +20886,7 @@ void main(){
         float nrS = 1.0 - smoothstep(0.010, 0.022, mp);
         float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
-        float pol = smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3);
+        float pol = max(smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3)*(1.0 - 0.70*sF), wp);   // (134d B: every flag on the walk polished, most beside it sooty)
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
         r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
         r134Pf = pol*nrS;
@@ -25205,7 +25225,7 @@ void main(){
   vec3 a134 = alb;
   alb *= mix(vec3(1.0 + 0.08*r134Pf), vec3(1.08, 0.96, 0.80)*0.64, r134So*(1.0 - rugCov)*(1.0 - uIsCeiling));
   g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
-  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - 0.30*r134Pf)*(1.0 - rugCov)*(1.0 - uIsCeiling);
+  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - 0.55*r134Pf)*(1.0 - rugCov)*(1.0 - uIsCeiling);
   vec3 c134 = vec3(0.0), f134 = vec3(0.0);
 #endif
 #if MM_RUGK == 6
@@ -25300,7 +25320,7 @@ void main(){
      across laid one orange haze from the fire to the frame's foot over the
      joints; about the cloud's own mean, a little wider; arithmetic for its
      three noise taps) */
-  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mix(r134Kh, 0.5, 0.45);
+  if (uIsCeiling < 0.5) smear = (0.55 + 0.55*mix(r134Kh, 0.5, 0.45))*(1.0 - 0.40*r134Pol);   // (134d B: and on the walk's polish a broader catch)
 #elif MM_RUND == 1 && MM_PAT == 0
   /* (round 61 repair 140 A: the Foyer's boards take a lamp's wet sheen
      BOARD BY BOARD -- each its own, from its own value, cellv -- where a
@@ -25356,7 +25376,7 @@ void main(){
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #endif
 #if MM_FLAGK == 1
-  wetK *= 1.0 + 0.30*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash)
+  wetK *= 1.0 + 0.45*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
   wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
 #endif
 #if MM_R25W == 2
