@@ -17722,6 +17722,12 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #endif
 #if MM_FLAGK == 1
 #define R134W(v) r134W(v)
+/* (ROUND 61 REPAIR 134d part 0, the link: no kitchens room lays its floor
+   crisp, clean or darkened at the frame's foot -- uCrisp, uNearClean and
+   uNearDark 0 in both kinds -- so their terms fold away in its program) */
+#define uCrisp 0.0
+#define uNearClean 0.0
+#define uNearDark 0.0
 #else
 #define R134W(v) (v)   /* (round 61 repair 147c B: the kennel range's flags take r134W once, on the whole light -- it is linear in the light, so the same as term by term) */
 #endif
@@ -20023,6 +20029,7 @@ void main(){
        can drive the distance negative, which floods the joint over the whole
        stone -- the first attempt did exactly that, and the flagstone floors
        came back as blank bands with no joints in them at all. */
+#if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134d part 0, the link: the Kitchens' own flags, below, lay their pat and cellv over every pixel of this pattern, so the house's flags -- two noise taps for the wander and the calm or the clouded face -- were worked out there for nothing, and are not compiled into its program) */
 #if MM_FLAGK == 2 || MM_FLAGK == 3 || MM_FLAGK == 4
     /* ROUND 61 REPAIR 129 (survey 36, both weakest-judges: the crypt's near
        floor "one plain sepia plane with only hairline joints", "an empty
@@ -20594,6 +20601,7 @@ void main(){
 #endif
 #if MM_RUGK != 6
     }
+#endif
 #endif
 #if MM_FLAGK == 1
     /* ROUND 39 (RHODONITE): THE KITCHEN'S FLAGS, SMALL AND WORN. Both
