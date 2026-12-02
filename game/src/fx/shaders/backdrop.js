@@ -22039,9 +22039,15 @@ void main(){
      cooler grey-brown (red over green over blue always -- never a slate
      blue, never an orange), its value a clear step -- about one flag in
      six a darker, damp one, one in ten a paler, worn one -- and the body
-     a step under 147f's umber, so the darks stay true. */
+     a step under 147f's umber, so the darks stay true.
+     ROUND 61 REPAIR 147h C: ONE FLOOR IN THE MIDDLE. 147g's judge 1: the
+     middle floor's grey and buff flags "lean slightly toward patchwork".
+     Past the near floor (mp over 7-14 mm, where a flag is a few dozen
+     pixels and its neighbours sit side by side) each flag's hue step is
+     a third of what it is on the near flags, about the family's middle; its
+     value step as it was. */
   {
-    float hh = fract(cellv*5.17 + 0.61), kd = fract(cellv*11.37 + 0.29);
+    float hh = 0.5 + (fract(cellv*5.17 + 0.61) - 0.5)*(1.0 - 0.65*clamp(mp*143.0 - 1.0, 0.0, 1.0)), kd = fract(cellv*11.37 + 0.29);
     float dk = smoothstep(0.80, 0.86, kd), pl = 1.0 - smoothstep(0.07, 0.13, kd);
     vec3 hS = mix(vec3(1.30, 1.0, 0.70), vec3(1.08, 1.0, 0.90), hh);
     alb = hS*(mmLum(alb)*(0.86 - 0.38*dk + 0.16*pl)/mmLum(hS));
