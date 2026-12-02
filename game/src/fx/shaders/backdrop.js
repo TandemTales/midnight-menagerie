@@ -24738,13 +24738,18 @@ void main(){
          the hall's floor link 2%.) */
       float xE8 = uRug.z - abs(qt.x);                                  // in from the board's end, at its top
       float cw8 = max(0.010, 2.2*mpp.x);                               // the chamfer, across
-      float fE8 = step(0.0, qt.x*k8.x);                                // 1: this end faces the key
       float hE8 = fract(h8*6.71 + 0.37*step(0.0, qt.x));               // this end's own hash
       float eG8 = clamp((cw8 - xE8)/mpp.x + 0.5, 0.0, 1.0);             // on the end grain
       float eA8 = clamp((xE8 - cw8)/mpp.x + 0.5, 0.0, 1.0)*clamp((cw8 + 1.1*mpp.x - xE8)/mpp.x + 0.5, 0.0, 1.0);   // its top arris
       float ck8 = clamp(1.0 - abs(vT - SW8*(1.2*fract(hE8*9.1) - 0.6))/max(mpp.y, 1e-5), 0.0, 1.0)
                 * step(fract(hE8*5.3), 0.34)*clamp((0.020 + 0.040*fract(hE8*2.3) - xE8)/mpp.x + 0.5, 0.0, 1.0);
-      top8 = mix(top8*(1.0 + (0.30 + 0.25*fE8)*eA8), teak*(0.44 + 0.12*fE8), eG8)*(1.0 - 0.32*ck8);
+      /* (ROUND 61 REPAIR 127g A, 127f's two judges, both: "board ends lit
+         and cut the same way on both ends", "cut ends on both sides at once,
+         rather than lit ends on one side and soft ends on the other". Both
+         ends now cut alike: the end away from the key lifted to the key's
+         end -- its arris lit as strongly, its end grain at the same value,
+         still darker than the face; its checks as before) */
+      top8 = mix(top8*(1.0 + 0.55*eA8), teak*0.56, eG8)*(1.0 - 0.32*ck8);
       /* ...and where the boards lie near a bath (uTub127[0], the nearest the
          eye sees), their tops are WET -- in patches along each board, most at
          the mat's end toward the bath: they take a share of the lamps' sheen
