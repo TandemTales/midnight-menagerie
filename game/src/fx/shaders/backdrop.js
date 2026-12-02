@@ -18156,6 +18156,9 @@ void main(){
 #if MM_FLAGK == 4 || MM_RUGK == 6
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
 #endif
+#if MM_RUGK == 6
+  float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
+#endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
 #endif
@@ -20529,6 +20532,61 @@ void main(){
         r44An = min(arN + 0.75*arL, 1.0)*(1.0 - jl)*nr97;
       }
     }
+    /* ---- ROUND 61 REPAIR 147d A: EACH FLAG A STONE OF ITS OWN ---------------
+       Both of 147c's judges, the winner's flags: "stone flags with a little
+       surface value variation per flag (worn centres, chipped arrises) so the
+       near floor carries the painted, cobbled texture of mainMenu.png's path";
+       "the near-right flags are a touch light and flat ... add some wear or
+       edge chips so they read as hewn stone". Every flag of the near and
+       middle floor, from its own hash (k1, k3, k4, off slab: no new tap):
+       - its own value step about the floor's mean -- one flag darker is paid
+         by another lighter -- widest on the near flags, which read flattest;
+       - a worn centre where feet pass: a step paler, and its grain a little
+         quieter there, at its own mean;
+       - its far arris chipped in most flags (more often on the near ones):
+         a bite out of the arris, its depth past the joint at least a few
+         pixels -- seen edge on, a far arris's chip a few centimetres deep is
+         under the joint's own line -- the broken stone in it a step darker,
+         its lower lip (the flag's top along the bite) catching the lamps.
+       (Not drawn, for the link: each flag's own hue within the slate --
+       greyer, more violet, a rust stain -- and hairline cracks; with them
+       this program linked 7-10% slower than b2db8f51, its budget 5%.)
+       All of it on the LIT colour, where the straw is not (r147dC and the
+       joints' own ink and light, r44Jl and r44Ar, below): laid in the
+       albedo the lamps pressed it back to nothing, as repair 97 found for
+       the joints. The chip drawn in pixels down the screen (mpp, as 129's
+       crypt flags); how far off by a pixel's width
+       ACROSS the floor -- along it, seen at a grazing angle, a pixel of the
+       middle floor is centimetres long, and gated on that the flags behind
+       the trough took nothing. The joints as they were. The kennel range's
+       floor program only. */
+    {
+      float k1 = fract(slab*37.17 + 0.31), k3 = fract(slab*13.31 + 0.53), k4 = fract(slab*57.93 + 0.11);
+      float nrD = 1.0 - smoothstep(0.007, 0.014, mp);           // the near floor
+      float rV = 1.0 - smoothstep(0.020, 0.045, mpp.x);         // its value: near, middle and some way past
+      float rC = 1.0 - smoothstep(0.016, 0.030, mpp.x);         // its worn centre and chip: near and middle
+      vec2 lp = g*cell;
+      vec2 mq = max(mpp, vec2(1e-5));
+      /* (the worn centre; wn's own mean over a flag is 0.225) */
+      vec2 wq = (g - 0.5 - 0.12*(vec2(k4, k1) - 0.5))*cell;
+      float wn = 1.0 - smoothstep(0.10, 0.36, length(wq/vec2(1.0, 0.85)));
+      pat -= 0.40*wn*(fb97 - 0.106)*rC;
+      /* (the chip: the far arris's own distance less the bite there, in
+         pixels down the screen; its lower lip the pixel and a half of the
+         flag's top just below the bite's rim) */
+      float uA7 = (lp.x - cell.x*(0.12 + 0.76*k1))/max(0.050 + 0.050*k3, (6.0 + 4.0*k3)*mq.x);
+      float bA7 = (0.011 + min(max(0.030 + 0.025*k3, (5.0 + 3.0*k3)*mq.y), 0.14))*max(1.0 - uA7*uA7, 0.0)*step(mix(0.30, 0.12, nrD), k4)*rC;   // (the near flags chipped more often)
+      float e7 = (cell.y - lp.y - bA7)/mq.y;
+      float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bA7);
+      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9, 2.1, e7))*step(0.012, bA7);
+      /* (its value and worn centre -- the last term what the chips take
+         off a flag's mean, given back) */
+      r147dC = 1.0 + (k1 - 0.5)*mix(0.24, 0.44, nrD)*rV + mix(0.18, 0.24, nrD)*(wn - 0.225)*rC + 0.018*rC;
+      /* (the chip in the joints' own ink, a little darker than a joint
+         (0.35); its lower lip in the arrises' own light (0.26)) */
+      r44Jl = max(r44Jl, 1.15*in7);
+      r44Ar = max(r44Ar, 0.43*lip7);
+    }
 #else
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
 #endif
@@ -21966,8 +22024,22 @@ void main(){
        front of its crown -- see nrK9, below -- at the bed's own height: a
        clump the field's own way, its middle in the bay, in the floor's
        metres as the dog's hollow is) */
-    float bq147 = length((w - vec2(-0.17, -0.07))/vec2(0.36, 0.26));
-    kh = max(kh, 0.62*smoothstep(0.0, 1.0, 1.10 - bq147) - smoothstep(1.0, 1.3, bq147));
+    /* (ROUND 61 REPAIR 147d B -- both of 147c's judges: "remove what is
+       left of the dark arc under the foreground straw so the bed simply
+       thins out over stone"; "the faint dark arc under the near straw
+       removed entirely, so the bed's near edge is lit straw, not shadow".
+       Probed (the bed's field, mU9, along the frame at x 520-640): between
+       the clump and the crown it fell into a VALLEY at y 732-750 -- the
+       clump's far rim falling away before the crown rose -- and the bed is
+       lit by its own height (its crown light, cr7 and pc9; its matted gold
+       and its third layer of stalks), so the valley drew a dark arc over
+       the clump. The clump now reaches back into the crown and right into
+       the drift's right arm (0.60 m behind its middle where it was 0.26,
+       0.62 m to its right where it was 0.36), a little higher, so the bed
+       rises without a dip from the frame's foot to its crown, and thins
+       toward the frame's foot as before) */
+    float bq147 = length((w - vec2(-0.17, -0.07))/vec2(w.x > -0.17 ? 0.62 : 0.36, w.y > -0.07 ? 0.60 : 0.26));
+    kh = max(kh, 0.72*smoothstep(0.0, 1.0, 1.10 - bq147) - smoothstep(1.0, 1.3, bq147));
     /* (lumped: its outline broken at a stride's scale, never an oval mat --
        nL, above) */
     m = max(m, 0.44 + 0.40*kh + 0.20*(nL - 0.5));
@@ -22565,6 +22637,15 @@ void main(){
          each heap), thinner across the open flags but never swept bare */
       float drift = 0.04 + 0.12*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
                   + 0.90*smoothstep(0.36, 0.50, mE);
+      /* (ROUND 61 REPAIR 147d B -- 147c's judge 1: "some loose stalks lying
+         on the flags around the bed so it sits in the light and is not a
+         pasted patch". Round the near bed, out to 30 cm past its steep
+         edge, a few more loose stalks on the flags; on the near floor none
+         a stub -- a stub there, two pixels long down the screen, was a dot)
+         -- and each one's underside, the edge it lies on away from the
+         lamps, a step darker, below) */
+      float nS7 = smoothstep(0.015, 0.011, mp);
+      drift += 0.30*nS7*eSt9*(1.0 - smoothstep(0.08, 0.30, dT9));
       float strw = 0.0, strT = 0.0, strU = 0.0, strS = 0.0;
       /* (round 61 repair 97: each stalk lit along its far side, a shade
          along its near one -- the lit/shadow pair -- and a stalk's width
@@ -22598,7 +22679,7 @@ void main(){
            cut square) */
         float h5 = fract(hh.x*13.7 + hh.y*5.3);
         vec2 a5 = min(o5, 1.0 - o5)/max(abs(dir), vec2(1e-3));
-        float L = min((h5 < 0.20 ? 0.020 + 0.07*h5 : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
+        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
         float t = clamp(dot(v, dir), -L, L);
         vec2 dv = v - dir*t;
         float s5 = t/L;
@@ -22613,7 +22694,8 @@ void main(){
       /* (ROUND 61 REPAIR 109e A: a loose stalk in the straw's three values --
          its shade side a dark ochre, its lit side gold, and only its end
          toward the lamps, on its lit side, cream) */
-      alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit), strw*0.70);
+      alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit)
+                    *(1.0 - 0.28*smoothstep(0.20*sW97, 0.80*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
       g147C = max(g147C, strw);
     }
@@ -26599,7 +26681,9 @@ void main(){
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
      pair on the lit colour -- see the flagstone, above) */
-  if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An);
+  /* (round 61 repair 147d A: and each flag's own value and its worn
+     centre, where the straw is not) */
+  if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
 #endif
 #if MM_R25W == 4 && MM_PAT == 11
   /* ROUND 44 (PYRITE): THE CHURCHYARD'S LAWN BROKEN UP. Both survey-8
