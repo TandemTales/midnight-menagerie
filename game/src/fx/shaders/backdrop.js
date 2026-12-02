@@ -24884,8 +24884,10 @@ void main(){
   /* (round 61 repair 148, the link: no maze room lays a shaft or a candle's
      pool -- the wing's shafts are count 0, no kind rakes one in, and none
      sets candlePools -- so its four slots are all w 0 and this loop never
-     added a photon to the maze's floor program, MM_PAT 13) */
-#if MM_PAT != 13
+     added a photon to the maze's floor program, MM_PAT 13; repair 134c, the
+     link: nor the Kitchens', MM_FLAGK 1 -- the wing's shafts are intensity
+     0, so each slot's w is 0, and neither kind sets candlePools) */
+#if MM_PAT != 13 && MM_FLAGK != 1
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -24994,7 +24996,7 @@ void main(){
      bright patch lands round each pendant and the bays between them go dark.
      That is what gives the plaster its roses, its ribs and its coffers
      something to be seen by, and it is the room's own lamps doing it. */
-#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)) && !(MM_RUND == 1 && MM_PAT == 0)   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's; repair 140b: nor the Foyer's boards') */
+#if !(MM_PAT == 1 && MM_CEIL == 0 && (MM_R25W == 0 || MM_R25W == 2)) && !(MM_RUND == 1 && MM_PAT == 0) && MM_FLAGK != 1   /* (repair 120 part 0: a floor program never lights a ceiling -- the bath's and the Ballroom checker's; repair 140b: nor the Foyer's boards'; repair 134c: nor the Kitchens' flags') */
   if (uIsCeiling > 0.5) {
     float plasterC = step(2.5, uPattern)*step(uPattern, 4.5)
                    + step(6.5, uPattern)*step(uPattern, 7.5)
