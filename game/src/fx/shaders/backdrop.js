@@ -20771,10 +20771,6 @@ void main(){
       float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0050/kL, 0.6)))*hasK;
       /* the grit packed in the joint, a grain of it here and there lit; by
          the tables, flour trodden in */
-      vec2 gq = w/0.024;
-      float gh = mmHash21(floor(gq) + 2.7);
-      float grain = (1.0 - smoothstep(0.24, 0.24 + mp/0.024, length(fract(gq) - 0.3 - 0.4*vec2(gh, fract(gh*9.1)))))
-                  * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
       float fl = smoothstep(0.35, 0.85, (0.5 + 0.5*sin(w.x*1.31 + 0.7))*(0.5 + 0.5*sin(w.y*1.07 + 2.3 + 0.6*sin(w.x*0.53))));
       /* the chamfer: lit toward the fire, shaded away from it */
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
@@ -20805,36 +20801,49 @@ void main(){
       vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*kc)/vec2(0.22, 0.15);
       vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*kc)/vec2(0.18, 0.13);
       float mot = (0.10*exp(-dot(e1, e1)) - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear);
-      vec2 pq = w/0.030;
-      float ph = mmHash21(floor(pq) + 4.9);
-      vec2 pc = (fract(pq) - 0.28 - 0.44*vec2(ph, fract(ph*7.3)))*0.030;
-      float pl = max(length(pc), 1e-5);
-      float pz = fract(ph*13.1);
-      float pP = (pl - 0.0030 - 0.0090*pz*pz)*pl/max(length(pc*mq), 1e-7);
-      float pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.40*wear, ph)
-                * (1.0 - smoothstep(0.007, 0.014, mp))*(1.0 - jl)*(1.0 - bnd);
-      /* riven: the face split along its bed, a step across it here and
-         there, short, its riser lit where it faces the fire and a pen line
-         at its foot (in pixels across the step) */
-      vec2 rd = vec2(0.30 + 0.50*h1, 1.0 - 0.30*h3);
-      float rv = (dot(lp, rd) + 0.020*sin(lp.x*13.0 + h2*6.3) + 0.010*sin(lp.y*31.0 + h1*5.0))/0.11 + h3*3.0;
-      float rPx = length(rd*mq)/0.11;
-      float rn = floor(rv + 0.5);
-      float rdd = (rv - rn)/rPx;
-      float rOn = step(0.55, fract(rn*0.37 + h2*3.1))*(1.0 - smoothstep(0.10, 0.22 + 0.10*h1, length(lp - kc*vec2(0.25 + 0.5*fract(rn*0.61 + h1), 0.5))))
-                * (1.0 - smoothstep(0.010, 0.018, mp))*(1.0 - jl)*(1.0 - wear*0.7);
-      float rLn = (1.0 - smoothstep(-0.6, 0.6, abs(rdd) - 0.6))*rOn;
-      float rLt = (1.0 - smoothstep(-0.6, 0.6, abs(rdd + 1.4) - 0.7))*rOn*(1.0 - rLn);
-      vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
-      vec2 cp = lp - kc*vec2(0.30 + 0.40*h2, 0.5);
-      float ca = dot(cp, cn);
-      float cL = length(vec2(-cn.y, cn.x)*mq);
-      float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.012*sin(ca*21.0 + h2*6.3) + 0.005*sin(ca*57.0 + h1*4.0))/cL;
-      float cW = max(0.0022/cL, 0.85);   // (repair 134b C: never under a pixel and a bit wide, so the tooth keeps it a line)
-      float cLen = 1.0 - smoothstep(0.12, 0.24 + 0.08*h3, abs(ca + 0.05*(h1 - 0.5)));
-      float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy))*(1.0 - hasK);
-      float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
-      float cLip = (1.0 - smoothstep(0.6, 1.2, abs(cP - cW - 1.2)))*hasC*(1.0 - crk);
+      /* (ROUND 61 REPAIR 134e part 0, the link: the grain, the pits, the
+         riven steps and the cracks are each faded out by the pixel's size
+         -- every one of them exactly 0 past 4.5 cm a pixel -- so they are
+         worked out only nearer than that, in a branch of their own: the
+         same pixels, and the program links faster for it) */
+      vec2 pc = vec2(0.0);
+      float pit = 0.0, rLn = 0.0, rLt = 0.0, crk = 0.0, cLip = 0.0, grain = 0.0;
+      if (mp < 0.045) {
+        vec2 gq = w/0.024;
+        float gh = mmHash21(floor(gq) + 2.7);
+        grain = (1.0 - smoothstep(0.24, 0.24 + mp/0.024, length(fract(gq) - 0.3 - 0.4*vec2(gh, fract(gh*9.1)))))
+              * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
+        vec2 pq = w/0.030;
+        float ph = mmHash21(floor(pq) + 4.9);
+        pc = (fract(pq) - 0.28 - 0.44*vec2(ph, fract(ph*7.3)))*0.030;
+        float pl = max(length(pc), 1e-5);
+        float pz = fract(ph*13.1);
+        float pP = (pl - 0.0030 - 0.0090*pz*pz)*pl/max(length(pc*mq), 1e-7);
+        pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.40*wear, ph)
+                  * (1.0 - smoothstep(0.007, 0.014, mp))*(1.0 - jl)*(1.0 - bnd);
+        /* riven: the face split along its bed, a step across it here and
+           there, short, its riser lit where it faces the fire and a pen line
+           at its foot (in pixels across the step) */
+        vec2 rd = vec2(0.30 + 0.50*h1, 1.0 - 0.30*h3);
+        float rv = (dot(lp, rd) + 0.020*sin(lp.x*13.0 + h2*6.3) + 0.010*sin(lp.y*31.0 + h1*5.0))/0.11 + h3*3.0;
+        float rPx = length(rd*mq)/0.11;
+        float rn = floor(rv + 0.5);
+        float rdd = (rv - rn)/rPx;
+        float rOn = step(0.55, fract(rn*0.37 + h2*3.1))*(1.0 - smoothstep(0.10, 0.22 + 0.10*h1, length(lp - kc*vec2(0.25 + 0.5*fract(rn*0.61 + h1), 0.5))))
+                  * (1.0 - smoothstep(0.010, 0.018, mp))*(1.0 - jl)*(1.0 - wear*0.7);
+        rLn = (1.0 - smoothstep(-0.6, 0.6, abs(rdd) - 0.6))*rOn;
+        rLt = (1.0 - smoothstep(-0.6, 0.6, abs(rdd + 1.4) - 0.7))*rOn*(1.0 - rLn);
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - kc*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cL = length(vec2(-cn.y, cn.x)*mq);
+        float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.012*sin(ca*21.0 + h2*6.3) + 0.005*sin(ca*57.0 + h1*4.0))/cL;
+        float cW = max(0.0022/cL, 0.85);   // (repair 134b C: never under a pixel and a bit wide, so the tooth keeps it a line)
+        float cLen = 1.0 - smoothstep(0.12, 0.24 + 0.08*h3, abs(ca + 0.05*(h1 - 0.5)));
+        float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy))*(1.0 - hasK);
+        crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
+        cLip = (1.0 - smoothstep(0.6, 1.2, abs(cP - cW - 1.2)))*hasC*(1.0 - crk);
+      }
       /* (ROUND 61 REPAIR 134b C, survey 41's judge B: the near floor "the
          softest stone in the house ... one orange haze from the fire to the
          frame foot, with blurred joints and a dotted track across it". Each
@@ -20921,7 +20930,8 @@ void main(){
          the rest SOOTY, a step and a half down, their sheen less -- all
          but a sooty flag's lit lips and the crumbs, which keep their value.
          Near and middle floor; far off, before the range, as it was. */
-      {
+      r134So = 0.0;   // (repair 134e part 0: past 4.8 cm a pixel the block below gives 1, 0 and 0 exactly -- a branch of its own)
+      if (mp < 0.048) {
         float nrS = 1.0 - smoothstep(0.010, 0.022, mp);
         float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
@@ -25498,7 +25508,9 @@ void main(){
 #endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
+#if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it) */
     if (L.w <= 0.001) continue;
+#endif
     vec2 d = w - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
