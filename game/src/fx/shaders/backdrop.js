@@ -18171,6 +18171,7 @@ void main(){
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
+  float r134Mk = 0.0;   // (round 61 repair 134f B: how far a sooty flag's mark takes its albedo down)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
   float r134Sh = 1.0, r134So = 1.0, r134Pf = 0.0;   // (round 61 repair 134d C: how much of the lamps' sheen this pixel holds -- none in a joint or a cut -- and how much of the flag's sooty body is in it)
@@ -20760,6 +20761,15 @@ void main(){
       float ex = kdx - hx - bX, ey = kdy - hy - bY;
       vec2 cc = vec2(kc.x*(0.15 + 0.70*h3), kc.y*step(0.5, h2));
       float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.026 - 0.036*fract(h1*7.3), step(0.5, fract(h3*5.1)));
+      /* (ROUND 61 REPAIR 134f B, 134e's judge 2: "chips at the corners". On
+         about two sooty flags in five a corner knocked off, a round bite 3.5
+         to 7 cm across -- the joint opens into it, and its rim takes the
+         chamfer as any chip's; pol0 is the flag's polish, below) */
+      float pol0 = max(smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3)*(1.0 - 0.70*sF), wp);
+      vec2 cc2 = kc*step(0.5, fract(vec2(h1, h3)*vec2(17.3, 23.9)));
+      float chip2 = mix(1.0, length((lp - cc2)/vec2(1.0, 0.8)) - 0.035 - 0.035*fract(kh*9.13), step(pol0, 0.35)*step(0.60, fract(kh*5.71 + h2*2.93)));
+      cc = mix(cc, cc2, step(chip2, chip));
+      chip = min(chip, chip2);
       float sd = min(min(ex, ey), chip);
       float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(kdx/mq.x - max(hx/mq.x, 0.6), kdy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
       /* a corner broken off and settled, the break a dark line */
@@ -20948,7 +20958,7 @@ void main(){
         float nrS = 1.0 - smoothstep(0.16, 0.24, mp);
         float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
-        float pol = max(smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3)*(1.0 - 0.70*sF), wp);   // (134d B: every flag on the walk polished, most beside it sooty)
+        float pol = pol0;   // (134d B: every flag on the walk polished, most beside it sooty -- 134f B: worked out above, for the corner chips)
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
         r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*nrS;   // (134f A: to the range, as the sheen mask)
         r134Pf = pol*nrS;
@@ -20983,27 +20993,52 @@ void main(){
            "plain charcoal fields", wanting "soot, grease, water rings" at a
            flag's scale). Each sooty flag carries ONE mark of its own, a
            shape with an edge, in its own dark -- never paler than the flag,
-           never across a joint (faded out 3.5 to 6.5 cm from the flag's
-           edges), never noise: by the flag's own hash a GREASE patch in two
-           lobes, about 17 by 12 cm, darker, its sheen dulled less than the
-           soot's (a soft, dull gleam); or a WATER RING where a pot stood, 9
-           to 14 cm across, a thin dark ring round a faintly darker disc; or
-           a SOOT smudge, about 19 by 13 cm, darkest on its side toward the
-           range. Laid on the flag's own two beds (e1, e2 -- its stain's),
-           for the link. Near and middle floor, where a mark is a few pixels
-           or more. */
+           never across a joint, never noise: by the flag's own hash a
+           GREASE patch in two lobes, darker, its sheen dulled less than the
+           soot's (a soft, dull gleam); or a WATER RING where a pot stood, a
+           dark ring round a faintly darker disc; or a SOOT smudge, darkest
+           on its side toward the range. Near and middle floor, where a mark
+           is a few pixels or more. */
+        /* ROUND 61 REPAIR 134f B (both of 134e's judges: the marks "too
+           faint to carry at play distance ... pushed from faint smudges to
+           readable shapes with a crisp tide-line"; "larger, rarer marks and
+           more value range inside each flag (a few deep soot or grease
+           blacks, chips at the corners)"). About half the sooty flags carry
+           a mark now, and it is drawn: set about the flag's middle and sized
+           to it -- up to 20 by 14 cm across each half, never within 5 cm of
+           its edges, so no fade cuts it -- its edge a pixel wide. A grease or
+           soot patch a step down just inside its edge and near black at its
+           core (soot blackest toward the range), a crisp darker tide-line at
+           the edge itself; a water ring a clear dark ring 6.5 to 9.5 cm
+           across its radius, about 1.2 cm wide and never under a pixel and a
+           half, round a disc a shade down. Laid in the albedo (r134Mk, below)
+           and not in pat, so no drawn lip lights a mark's far edge, and the
+           sheen on it is the mark's own dark. */
         {
-          float gK = (1.0 - pol)*(1.0 - smoothstep(0.022, 0.036, mp))*(1.0 - jl)*(1.0 - bz)*smoothstep(0.035, 0.065, min(kdx, kdy));
           float gt = fract(h2*3.77 + h1*1.91);
           float gGr = step(gt, 0.36), gRg = step(0.36, gt)*step(gt, 0.64), gSo = step(0.64, gt);
-          float q1 = dot(e1, e1), q2 = dot(e2, e2);
-          float gR2 = length(e2*vec2(0.18, 0.13))/(0.045 + 0.025*fract(h3*5.31));
-          float gD = gGr*min(q1, 1.4*q2)*1.7 + gSo*q1*1.3 + gRg*gR2*gR2;
-          float gIn = 1.0 - smoothstep(0.90, 1.0, gD);
-          float gRim = (1.0 - smoothstep(0.06, 0.14, abs(gR2 - 0.93)))*gRg;
-          float gTo = clamp(0.5 + 0.40*e1.y, 0.0, 1.0);
-          pat -= gK*(gGr*0.38*gIn + gRg*(0.40*gRim + 0.08*gIn) + gSo*gIn*(0.04 + 0.44*gTo*gTo));
-          r134Sh *= 1.0 + gK*(gGr*gIn*0.15 - gRg*(0.55*gRim + 0.15*gIn) - gSo*gIn*(0.25 + 0.45*gTo));   // (grease a soft gleam; a ring and soot matt)
+          vec2 gS = min(vec2(0.20, 0.14)*vec2(0.80 + 0.20*fract(kh*13.1), 0.80 + 0.20*fract(h1*11.7)), 0.36*kc - 0.05);
+          float gK = (1.0 - pol)*step(0.45, fract(h3*7.73 + kh*2.31))*step(0.06, min(gS.x, gS.y))
+                   * (1.0 - smoothstep(0.026, 0.042, mp))*(1.0 - jl)*(1.0 - bz)*smoothstep(0.02, 0.045, min(kdx, kdy));
+          vec2 gm = lp - kc*vec2(0.36 + 0.28*h1, 0.34 + 0.32*h2);
+          vec2 g1 = gm/gS, g2 = (gm - gS*vec2(0.8*(h3 - 0.5), 0.40))/(gS*vec2(0.70, 0.65));
+          float gRr = min(0.065 + 0.030*fract(h3*5.31), min(gS.x, gS.y) + 0.025);
+          float gSz = mix(gS.y, gRr, gRg);
+          float gr = mix(sqrt(mix(dot(g1, g1), min(dot(g1, g1), dot(g2, g2)), gGr)), length(gm)/gRr, gRg)
+                   * (1.0 + (1.0 - 0.7*gRg)*(0.07*sin(g1.x*4.1 + h1*6.3)*sin(g1.y*3.3 + h2*6.3 + 1.0) + 0.05*sin((g1.x - g1.y)*6.7 + h3*6.3)));   // (its edge wanders, as a spill's does; a pot's ring less)
+          float pxN = max(mp/gSz, 1e-3);
+          float dIn = 1.0 - gr;
+          float gIn = clamp(0.5 + dIn/pxN, 0.0, 1.0);
+          float tW = max(0.07, 1.4*pxN);
+          float tide = gIn*clamp(0.5 + (tW - dIn)/pxN, 0.0, 1.0);
+          float rW = max(0.09, 0.75*pxN);
+          float ring = clamp(0.5 + (rW - abs(dIn))/pxN, 0.0, 1.0);
+          float gTo = clamp(0.5 + 0.45*g1.y, 0.0, 1.0);
+          float cor = smoothstep(0.15, 0.60, dIn);
+          r134Mk = gK*(gGr*max(gIn*mix(0.50, 0.88, cor), 0.82*tide)
+                     + gSo*max(gIn*mix(0.30, 0.92, cor*gTo), 0.74*tide)
+                     + gRg*max(0.72*ring, 0.14*gIn));
+          r134Sh *= 1.0 + gK*(gGr*gIn*0.15 - gRg*0.40*ring - gSo*gIn*0.40);   // (grease a soft gleam; a ring and soot matt)
         }
       }
       /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
@@ -22148,6 +22183,7 @@ void main(){
   /* (round 61 repair 134b C: the near joints recessed to a near-black line,
      the grit in them still catching the light; far off as they were) */
   alb *= 1.0 - 0.60*r134Jl;
+  alb *= 1.0 - r134Mk;   // (repair 134f B: the marks, in the albedo -- no lip on them, and the sheen on a mark is its own dark)
 #endif
 #if MM_FLAGK == 4
   /* (repair 132 A: the court's moss, tufts, lichen and what lies on it, each
