@@ -20609,12 +20609,21 @@ void main(){
       float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7, e7))*step(0.012, bE7);
       /* (its value and worn centre -- the last term what the chips take
          off a flag's mean, given back) */
-      r147dC = 1.0 + (k1 - 0.5)*mix(0.24, 0.44, nrD)*rV + mix(0.18, 0.30, nrD)*(wn - mix(0.225, 0.55, nrD))*rC + 0.018*rC*(1.0 - nrD);   // (147e A: the near flags' worn centre a clearer step -- paid for by the stone round it going darker, never by the centre going paler: their highlights held)
+      /* (ROUND 61 REPAIR 147e C -- 147d's judge 2: "a little more value break
+         between neighbouring flags in the middle floor, which is still a dim,
+         even brown under the doghouses". Each flag's step off the floor's
+         mean never near nothing -- a quarter to a half of its range, either
+         way, so two neighbours are a clear step apart as often as not --
+         and the middle floor's range 0.24 -> 0.36 (the near flags' as they
+         were), set a little to the dark side, so the floor's darks deepen
+         and its highlights do not rise -- survey 44: "no true darks") */
+      float v7 = mix(0.5*(k1 - 0.5) + 0.25*sign(k1 - 0.5) - 0.10, k1 - 0.5, nrD);   // (the near flags' as they were)
+      r147dC = 1.0 + v7*mix(0.36, 0.44, nrD)*rV + mix(0.18, 0.30, nrD)*(wn - mix(0.225, 0.55, nrD))*rC + 0.018*rC*(1.0 - nrD);   // (147e A: the near flags' worn centre a clearer step -- paid for by the stone round it going darker, never by the centre going paler: their highlights held)
       /* (the chip in the joints' own ink, a little darker than a joint
          (0.35); its lower lip in the arrises' own light (0.26); 147e A: a
          near bite darker, the broken stone out of the lamps, its lip
          brighter) */
-      r44Jl = max(r44Jl, (1.15 + 0.40*nrE7)*in7);
+      r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
       r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
     }
 #else
@@ -26732,7 +26741,15 @@ void main(){
      pair on the lit colour -- see the flagstone, above) */
   /* (round 61 repair 147d A: and each flag's own value and its worn
      centre, where the straw is not) */
-  if (uIsCeiling < 0.5) col *= (1.0 - 0.30*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
+  /* (ROUND 61 REPAIR 147e C -- 147d's judge 1: "the near floor's far-right
+     flags need a little more depth between flags (darker, cleaner joints)".
+     A joint's ink on the near flags (r44Jl is only theirs, and the chips')
+     0.30 -> 0.40 of the lit colour -- the near-right flags, under the
+     lantern, are where it had washed out; no arris lit any brighter
+     (survey 44: the near-right slabs already "a pale, milky pinkish-
+     grey"); the chips' own ink scaled to match, the middle floor's as
+     dark as it was) */
+  if (uIsCeiling < 0.5) col *= (1.0 - 0.40*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
 #endif
 #if MM_R25W == 4 && MM_PAT == 11
   /* ROUND 44 (PYRITE): THE CHURCHYARD'S LAWN BROKEN UP. Both survey-8
