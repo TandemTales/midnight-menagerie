@@ -20296,6 +20296,11 @@ void main(){
 #endif
     } else {
 #endif
+#if !(MM_FLAGK == 2 || MM_FLAGK == 3)
+    /* (round 61 repair 129b, the link budget: every crypt room's near floor
+       is calm 0.90 -- the wing's nearFloor, which no kind overrides -- so its
+       programs, MM_FLAGK 2 and 3, never take the plain flags and do not
+       compile them) */
 #if MM_RUGK == 6
     float fb97 = mmFbm3(w*2.6 + slab)*0.22;
     pat = (0.44 + 0.62*slab) - joint*0.95 + fb97;
@@ -20339,9 +20344,6 @@ void main(){
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
 #endif
     cellv = slab;
-#if MM_FLAGK == 2 || MM_FLAGK == 3
-    gGrvLift = 0.62*(0.5 - slab) + joint*0.95;   // (repair 79)
-    gGrvCv = 0.5;
 #endif
 #if MM_RUGK != 6
     }
@@ -24804,7 +24806,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -24867,7 +24869,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds') */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -24884,8 +24886,11 @@ void main(){
   /* (round 61 repair 148, the link: no maze room lays a shaft or a candle's
      pool -- the wing's shafts are count 0, no kind rakes one in, and none
      sets candlePools -- so its four slots are all w 0 and this loop never
-     added a photon to the maze's floor program, MM_PAT 13) */
-#if MM_PAT != 13
+     added a photon to the maze's floor program, MM_PAT 13; repair 129b, the
+     link: nor the crypt's, MM_FLAGK 2 and 3 -- the wing's shafts are count
+     0 at intensity 0, no kind rakes one in, and none sets candlePools or a
+     kennel's glow) */
+#if MM_PAT != 13 && MM_FLAGK != 2 && MM_FLAGK != 3
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
