@@ -23214,7 +23214,21 @@ void main(){
     alb += uAlbLift*((1.0 - g148) + g148*hT148*max(0.26 + 4.70*r148V, 0.0));
   }
 #else
+#if MM_FLAGK == 1
+  /* ROUND 61 REPAIR 134e (147f's lead, laid in the Kitchens). Probed on
+     134d's floor: with the region's flat lift off the kitchens' flags the
+     sooty flags fell 35 -> 25 and their saturation rose 0.70 -> 0.84, the
+     middle floor before the range 63 -> 51 -- 0.010 of grey laid over
+     every flag, joint and mark alike, greying the darks and drawing every
+     flag's hue toward grey. As 147f laid it on the kennel range: the lift
+     laid IN the stone, in proportion to its own value, and never over
+     what it was -- so a joint, a pit and a grime mark keep their dark and
+     every flag its own hue, and a lit top, the walk and a pale flag stand
+     where they stood (means and p95 held). */
+  alb = alb*min(1.0 + 104.0*uAlbLift, 1.0 + uAlbLift/max(mmLum(alb), 1e-5));
+#else
   alb += uAlbLift*(1.0 - 0.90*step(16.5, uPattern)*step(uPattern, 17.5)*uIsCeiling);
+#endif
 #endif
   if (uPattern > 16.5 && uPattern < 17.5)
     alb = vec3(mmLum(mix(uDeep, uMid, 0.55)))*vec3(1.10, 1.00, 0.86)
