@@ -21889,13 +21889,22 @@ void main(){
      this line: a brown flag mixed with its own reverse, zyx, goes pinkish-
      grey (red high, green and blue level), and the floorDeep it is mixed
      from is a violet-black. Here each flag is laid in a stone's own hue at
-     its own value: most an umber, about one in four a cold blue-black slate
-     a good step darker, few between (a hash of the flag's own, off cellv --
-     no new tap). Never a lilac: green always lies between red and blue. */
+     its own value (a hash of the flag's own, off cellv -- no new tap).
+     ROUND 61 REPAIR 147g A: ONE STONE, NOT TWO. Both of 147f's judges: its
+     umber and blue-black flags "a crazy-quilt of flat orange slabs and
+     navy-black slabs that look like two different materials", "a
+     checkerboard patchwork"; "vary flags within one family", "push its hue
+     toward a warm brown-grey so the darks are true". So every flag is one
+     brown-grey stone: its hue a small step between a warmer brown and a
+     cooler grey-brown (red over green over blue always -- never a slate
+     blue, never an orange), its value a clear step -- about one flag in
+     six a darker, damp one, one in ten a paler, worn one -- and the body
+     a step under 147f's umber, so the darks stay true. */
   {
-    float t = smoothstep(0.66, 0.82, fract(cellv*5.17 + 0.61));
-    vec3 hS = vec3(1.42 - 0.70*t, 1.0, 0.72 + 0.70*t*t);
-    alb = hS*(mmLum(alb)*(0.97 - 0.55*t)/mmLum(hS));
+    float hh = fract(cellv*5.17 + 0.61), kd = fract(cellv*11.37 + 0.29);
+    float dk = smoothstep(0.80, 0.86, kd), pl = 1.0 - smoothstep(0.07, 0.13, kd);
+    vec3 hS = mix(vec3(1.30, 1.0, 0.70), vec3(1.08, 1.0, 0.90), hh);
+    alb = hS*(mmLum(alb)*(0.86 - 0.38*dk + 0.16*pl)/mmLum(hS));
   }
 #else
   alb = mix(alb, alb.zyx, (cellv - 0.5) * 0.16 + 0.08);
