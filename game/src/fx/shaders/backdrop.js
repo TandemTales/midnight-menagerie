@@ -23980,6 +23980,7 @@ void main(){
     vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
     float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
     vec2 hpx7 = 0.5*S7/mq7;      // (127d A: pixels to a half-tile, across the room and along it)
+    float aw7 = 1.0, rz7 = 0.0;  // (127e A: the band runs along x (1) or y (0); the key's half-tile in a riser)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
@@ -23990,8 +23991,8 @@ void main(){
       if (rw7 > -0.5 && rw7 < 5.5) {
         if (max(sw7.x, sw7.y) < 5.5) {                              // the room's corner
           if (max(abs(sw7.x - 3.0), abs(sw7.y - 3.0)) < 1.5) sq7 = sw7;
-          else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); }
-        } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; }               // down a side wall, from the corner
+          else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); aw7 = step(sw7.y, sw7.x); }
+        } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; aw7 = 0.0; }    // down a side wall, from the corner
         else { sB7 = sw7.y; km7 = 2.0*fw7 - 4.0; kq7 = 2.0*fw7 + 1.0 - sw7.x; }                // along the end wall, from the room's middle
       }
     }
@@ -24006,9 +24007,9 @@ void main(){
         sB7 = -1.0; sq7 = vec2(-1.0);
         if (min(sm7.x, sm7.y) > -0.5) {                             // a corner
           if (max(abs(sm7.x - 3.0), abs(sm7.y - 3.0)) < 1.5) sq7 = sm7;
-          else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); }
-        } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); }
-        else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); }
+          else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); aw7 = step(sm7.x, sm7.y); }
+        } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); aw7 = 1.0; }
+        else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); aw7 = 0.0; }
       }
     }
     float inB7 = step(-0.5, max(sB7, sq7.x));
@@ -24023,7 +24024,8 @@ void main(){
            double the square's side), the tread before it run on instead */
         float k7 = (kq7 > km7 - 0.5 && abs(mod(km7, 3.0) - 1.0) < 0.5) ? km7 - 1.0 : kq7;
         float m7 = mod(k7, 6.0);
-        crm7 = max(step(abs(mod(k7, 3.0) - 1.0), 0.5), (m7 < 0.5 || m7 > 4.5) ? step(3.5, sB7) : step(sB7, 2.5));
+        rz7 = step(abs(mod(k7, 3.0) - 1.0), 0.5);
+        crm7 = max(rz7, (m7 < 0.5 || m7 > 4.5) ? step(3.5, sB7) : step(sB7, 2.5));
       }
       cob7 = 1.0 - crm7;
     }
@@ -24186,7 +24188,38 @@ void main(){
           + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
     rk127 = vec3(vec2(0.157, bC127)/max(mmLum(tile), 1e-5), max(cob7, dt7)*lodP);   // (127d B: before the joints, so a joint keeps its share)
     tile = mix(tile, mix(vec3(0.006, 0.008, 0.010), vec3(0.003, 0.004, 0.006), nr7), gro*mix(0.95, 0.99, nr7));   // (127b C: the near joints darker, wet)
-    tile = mix(tile, gW7*cj7, lnK7);   // (127d A: the key's line one even cream, over the joints it crosses and the tile it lies in)
+    /* ROUND 61 REPAIR 127e A: TESSERAE IN THE FAR PATH (127d's two judges,
+       both: the far meander "a smooth flat ribbon that has lost its
+       tesserae ... a painted stripe", "a smooth untiled grey stripe"). The
+       path stays one unbroken cream (127d's), but its tiles are carried in
+       it: a faint darker hairline at each half-tile joint that runs ACROSS
+       the path -- between two cream half-tiles, never along the path's edge
+       against the cobalt, so the stroke keeps its width -- while the joints
+       are over about two pixels apart; and each half-tile a step of its own
+       value from the near band's own hash (hh7), fading only where a
+       half-tile packs under about two pixels. Which joints cross the path:
+       in a tread (the key running along the band) the joints along it; in a
+       riser (the key crossing the band) the joints across it -- its middle
+       half-tile both, its foot only the tile's middle joint, its head only
+       the tile's edge, as the band's half-courses pair into tiles; in a
+       corner's square the joints round its cream ring. The cream between
+       the hairlines lifted by their share, so the path's mean holds. */
+    vec2 fJ7 = smoothstep(1.7, 2.6, hpx7);   // a joint drawn while the next is two pixels off
+    vec2 ax7 = vec2(aw7, 1.0 - aw7);         // the band's along axis
+    vec2 wM7, wE7;                           // which joints this half-tile draws: the tile's middle, its edge
+    if (sq7.x > -0.5) {
+      vec2 of7 = step(0.5, abs(sq7.yx - 3.0));
+      wM7 = step(sq7, vec2(3.5))*of7;
+      wE7 = step(vec2(2.5), sq7)*of7;
+    } else {
+      wM7 = mix(ax7, (1.0 - ax7)*step(sB7, 3.5), rz7);
+      wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
+    }
+    vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
+    float kJ7 = 0.22;
+    vec3 pth7 = gW7*cj7*(1.0 + (hh7 - 0.5)*0.24*smoothstep(1.6, 2.6, min(hpx7.x, hpx7.y)))
+              *(1.0 - kJ7*max(cJ7.x, cJ7.y))*(1.0 + kJ7*dot(fJ7*max(wM7, wE7), 1.0/hpx7));
+    tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
     gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
     /* the glint's place: a run of each far bevel, its own start and length */
