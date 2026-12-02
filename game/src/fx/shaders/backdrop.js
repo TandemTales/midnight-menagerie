@@ -22466,7 +22466,7 @@ void main(){
              little fuller) */
           float hW7 = fract(hh.x*5.37 + h3*2.71);
           float wf7 = 1.0 + nrK9*(mix(mix(0.84 + 0.36*hW7, 1.90, step(0.88, hW7)), 0.52, step(hW7, 0.26))*(1.0 + 0.25*lg7) - 1.0);
-          float wd = mix(0.0034*wf7*(1.0 - lT*wK7)*(1.0 - (0.45 + lT*tK7)*sa*sa), (0.0030 + 0.0012*fract(h3*7.9))*(1.0 - 0.80*sa*sa), syW9);   // (147 A: a near drift's top stalk finer, tapering to its ends)
+          float wd = mix(0.0034*wf7*(1.0 - lT*wK7)*(1.0 - (0.45 + lT*tK7)*sa*sa), (0.0024 + 0.0010*fract(h3*7.9))*(1.0 - 0.94*sa*sa), syW9);   // (147 A: a near drift's top stalk finer, tapering to its ends)
           /* (133 A: a top stalk's node -- a ring a little proud and a step
              darker -- and one in twelve flattened under a paw, wider) */
           float nb3 = (1.0 - smoothstep(0.03, 0.09, abs(sa - fract(h3*9.13) + 0.5)))*lT*(1.0 - k9d);
@@ -22594,6 +22594,18 @@ void main(){
          the gaps between the stalks give way to the flags over the last
          12 cm, raggedly, the stalks themselves kept; its pen line with it) */
       float eTh9 = eSt9*(1.0 - top9)*(1.0 - smoothstep(0.0, 0.12, -dT9 + 0.10*(frz/0.07)));
+      /* (ROUND 61 REPAIR 147e B -- both of 147d's judges: "the straw bed's
+         outer stalks should thin out more gradually over the stone, so the
+         bed reads as a heap and not a decal". The near bed's matted body
+         ran solid to its outline -- 147c drew its top to its footprint, so
+         109d's thinning edge (eTh9) never reached it -- and stopped there.
+         Over its outer band, from its outline in to where it stands (the
+         field 0.545 -> 0.64, broken by its own fringe, frz) the gaps
+         between its stalks give way to the flags, more toward the outline;
+         its stalks, thinning there already by their own depth (147b's
+         crM7), lie on the stone) */
+      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mE));
+      eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -22618,7 +22630,14 @@ void main(){
          had; never a whole pale stray) */
       float sL9 = mmLum(alb);
       float sTp9 = smoothstep(0.40, 0.90, stSa)*sLt9;
-      alb = mix(alb, mix(vec3(sL9)*vec3(1.13, 1.00, 0.74)*(1.00 + 0.25*stT + 0.20*sLt9), vec3(sL9)*vec3(1.10, 1.04, 0.84)*1.25, sTp9),
+      /* (147e B -- 147d's judge 2: "loose stalks over the stone that read as
+         straw (thin, tapered, with a dark side) rather than short bright
+         dashes". A stray finer, to a fine tip (wd, above), and ROUND across
+         its width: its underside a step down from the old ochre, rising to
+         its lit upper edge -- three values in two or three pixels, not two
+         halves; its cream end a little less hot) */
+      float sR7 = smoothstep(-0.0024, 0.0020, stU);
+      alb = mix(alb, mix(vec3(sL9)*vec3(1.13, 1.00, 0.74)*(0.55 + 0.22*stT + 0.55*sR7), vec3(sL9)*vec3(1.10, 1.04, 0.84)*1.12, sTp9),
                 stSy*stk*(1.0 - body)*0.90);
       /* (the crown's stalks standing up past its far edge, each its own
          height; 109c: off the crest's top now, leaning with their clump) */
@@ -22633,7 +22652,7 @@ void main(){
       alb = mix(alb, hay*(0.46 + 0.22*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9), hgO9*0.85);
       sU9 = max(sU9, hgO9);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
-      float uS97 = 1.0 - clamp(body + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);
+      float uS97 = 1.0 - clamp(body*(1.0 - thN7*(1.0 - stk)) + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);   // (147e B: the flags seen between the thinning stalks the flags, joints and all)
       g147C = max(1.0 - uS97, max(hol7, rng7));   // (and the dog's hollow, its pressed straw)
       g147K = stk;
       /* (147c B: THE STRAW LIT BY WHERE IT LIES. Survey 43's weakest-judge B:
@@ -22680,7 +22699,7 @@ void main(){
       /* (round 61 repair 97: each stalk lit along its far side, a shade
          along its near one -- the lit/shadow pair -- and a stalk's width
          where it lies under the lens, not a hairline) */
-      float sW97 = mix(0.0035, 0.0050, smoothstep(0.012, 0.005, mp));
+      float sW97 = mix(0.0035, 0.0040, smoothstep(0.012, 0.005, mp));   // (147e B: a near stray thin -- 0.0050 was a dash)
       /* (ROUND 61 REPAIR 133b B -- 133's judge 2: "a few parallel dashes are
          left at the heap edge". Seen at a grazing angle a stalk lying any
          way on the boards foreshortens toward the horizontal, so the strays
@@ -22709,23 +22728,23 @@ void main(){
            cut square) */
         float h5 = fract(hh.x*13.7 + hh.y*5.3);
         vec2 a5 = min(o5, 1.0 - o5)/max(abs(dir), vec2(1e-3));
-        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
+        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : (0.050 + 0.075*(h5 - 0.20))*(1.0 + 0.45*nS7))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);   // (147e B: a near stray longer, as far as its cell lets it)
         float t = clamp(dot(v, dir), -L, L);
         vec2 dv = v - dir*t;
         float s5 = t/L;
-        float d = length(dv) + 0.85*sW97*s5*s5;   // (109e A: narrowing to a point at both ends -- a round cap was a "lozenge")
+        float d = length(dv) + sW97*s5*s5;   // (109e A: narrowing to a point at both ends -- a round cap was a "lozenge"; 147e B: to a fine tip, widest at its middle)
         float on = (1.0 - smoothstep(sW97, sW97 + mp*1.1, d))*sRes*sk7;
         bool sw7 = on > strw;
         strT = sw7 ? hh.y : strT; strU = sw7 ? dot(dv, vec2(-dir.y, dir.x))*(dir.x < 0.0 ? -1.0 : 1.0) : strU; strS = sw7 ? s5 : strS; strw = sw7 ? on : strw;
       }
       strw *= 1.0 - body;
       /* (the stroke old gold, not a lemon line) */
-      float sLit = smoothstep(-0.4*sW97, 0.4*sW97, strU);
+      float sLit = smoothstep(0.1*sW97, 0.7*sW97, strU);   // (147e B: the lit side its upper edge, not half the stalk)
       /* (ROUND 61 REPAIR 109e A: a loose stalk in the straw's three values --
          its shade side a dark ochre, its lit side gold, and only its end
          toward the lamps, on its lit side, cream) */
       alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit)
-                    *(1.0 - 0.28*smoothstep(0.20*sW97, 0.80*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
+                    *(1.0 - 0.50*smoothstep(0.0, 0.50*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
       g147C = max(g147C, strw);
     }
