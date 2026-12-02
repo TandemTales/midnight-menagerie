@@ -20625,6 +20625,21 @@ void main(){
       float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
       float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
                      *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41, hE7)*nrE7);
+      /* (ROUND 61 REPAIR 147h A: and about one flag in three -- one near
+         flag in two -- a CORNER CHIP, a broken spall out of one corner of
+         its far arris more often than its near one (a near flag's near
+         corners lie under the frame): the bite this arris's own, deepest
+         at the corner and running out along it, its rim jagged -- its ink
+         and its lit lip the chips' own. m1-m3: three more of the flag's
+         own draws, off slab and its place, no new tap; the rest of 147h A's
+         marks below) */
+      float m1 = fract(slab*43.19 + dot(id, vec2(0.6180, 0.3819)) + 0.83), m2 = fract(slab*67.41 + 0.27), m3 = fract(slab*29.83 + m1*0.5 + 0.59);
+      {
+        float kX7 = mix(lp.x, cell.x - lp.x, step(0.5, fract(m2*13.7)));
+        float kL7 = max(0.08 + 0.08*fract(m2*17.3), 10.0*mq.x);
+        bE7 = max(bE7, max(0.05 + 0.05*fract(m3*11.9), (7.0 + 5.0*fract(m3*11.9))*mq.y)*max(1.0 - kX7/kL7 - 0.15*abs(fract(kX7*29.0 + m1*5.0) - 0.5), 0.0)
+                       *step(mix(0.64, 0.42, nrD), fract(m3*3.71 + m1))*rC*(1.0 - abs(up7 - step(0.25, fract(m3*9.1)))));
+      }
       float e7 = (dE7 - bE7)/mq.y;
       float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
       float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7, e7))*step(0.012, bE7);
@@ -20646,6 +20661,57 @@ void main(){
          brighter) */
       r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
       r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
+      /* ---- ROUND 61 REPAIR 147h A: WEAR DRAWN IN EACH FLAG ------------------
+         Both of 147g's judges, in the winner: "chips, scratches, a grease
+         mark ... so the near flags carry detail at the samples' density, as
+         the mainMenu cobbles do"; "chips, worn edges, a few cracks so the
+         near floor reads as painted stone rather than a textured tile". On
+         the near and middle flags (rC), from three more of the flag's own
+         draws (off slab: no new tap), one or two marks at most, each a
+         shape with an edge, laid in from the joints (never across one) and
+         never paler than the flag but for a crack's lit lip:
+         - about one flag in three a HAIRLINE CRACK across part of it, 20-50
+           cm, wandering a little, tapering to its tip; dark, as a joint's
+           ink, its lip on the side facing the lit arrises catching the
+           lamps a pixel wide;
+         - about one in eight a DAMP PATCH where a dog lay or a bowl
+           spilled, a two-lobed stain darker than its flag with a darker
+           tide-line a pixel or two wide at its edge;
+         - about one in ten a DARK SCUFF, a long smear dragged across the
+           flag, darkest at its head, matt (the sheen breaks in it);
+         - and about one flag in three a CORNER CHIP (drawn above, as one
+           of the arrises' own bites).
+         All on the lit colour, as 147d's chips (r147dC, r44Jl, r44Ar), so
+         the straw keeps its own; drawn in pixels across the mark (mq), so a
+         hairline is a hairline at any depth. The kennel range's floor
+         program only. */
+      {
+        float inF = clamp(min(dx, dy)*28.6 - 1.0, 0.0, 1.0)*rC;
+        /* the crack: along the flag or across it, by its draw, a little
+           out of line (cr7: along it in y, across it in x; its edges in
+           pixels across it; ramps for the link, as a pixel's coverage) */
+        float ax7 = step(0.62, fract(m3*7.31));
+        vec2 cr7 = lp - cell*vec2(0.25 + 0.50*m3, 0.30 + 0.40*m2);
+        cr7 = mix(cr7, cr7.yx, ax7);
+        float cP7 = (cr7.x - (0.55*m2 - 0.275)*cr7.y + 0.011*sin(cr7.y*19.0 + m2*6.3) + 0.010*abs(fract(cr7.y*9.0 + m3) - 0.5))/mix(mq.x, mq.y, ax7);
+        float ct7 = min(abs(cr7.y)/(0.10 + 0.15*fract(m1*5.31)), 1.0);
+        float cW7 = max(0.0030*(1.0 - 0.65*ct7)/mix(mq.x, mq.y, ax7), 0.45 + 0.35*nrD*(1.0 - ct7));
+        float hC7 = step(m1, 0.38)*min(5.0 - 5.0*ct7, 1.0)*inF;
+        float crk7 = clamp(0.5 - (abs(cP7) - cW7)/1.2, 0.0, 1.0)*hC7;
+        float cLp7 = clamp((1.5 + 0.5*nrD - abs(cP7 + cW7 + 1.0 + 0.5*nrD))/(0.6 + 0.2*nrD), 0.0, 1.0)*(hC7 - crk7);
+        /* the damp patch and the scuff: one shape, its edge in pixels */
+        float dS7 = step(0.38, m1)*step(m1, 0.58), sS7 = step(0.58, m1)*step(m1, 0.72);
+        vec2 sR7 = mix(vec2(0.10 + 0.07*m3, 0.07 + 0.05*m2), vec2(0.17 + 0.08*m3, 0.032 + 0.012*m2), sS7);
+        vec2 sp7 = (lp - cell*vec2(0.24 + 0.52*m2, 0.26 + 0.48*m3))/sR7;
+        vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2))*(1.0 - sS7);
+        float se7 = (min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y - 1.0)/(1.6*dot(mq, 1.0/sR7));
+        float sIn7 = clamp(0.5 - se7/1.2, 0.0, 1.0)*(dS7 + sS7)*inF;
+        float sTd7 = clamp((1.2 + nrD - abs(se7 + 1.0 + 0.8*nrD))/(0.7 + 0.5*nrD), 0.0, 1.0)*dS7*inF;
+        r147dC *= (1.0 - sIn7*(dS7*0.20 + sS7*(0.18 + 0.32*clamp(0.5 + 0.5*sp7.x*sign(m2 - 0.5), 0.0, 1.0))))*(1.0 - 0.50*sTd7);
+        r147fJ = max(r147fJ, 0.7*sIn7*sS7);
+        r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
+        r44Ar = max(r44Ar, (0.50 + 0.20*nrD)*cLp7);
+      }
     }
 #else
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
