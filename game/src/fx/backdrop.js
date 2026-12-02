@@ -1287,6 +1287,11 @@ export class Backdrop {
          z of the quad's foot, the plinth's half-length, 1 -- for the leaves
          banked against them, MM_R25W 4) */
       uKnFoot: { value: v4arr(6) },
+      /* (round 61 repair 147c A: the kennel range's near bale stack -- the
+         trough's bales -- its foot on the flags, floor-local x and y, its
+         half-width, 1 where it is: the near straw's stalks lying across it;
+         read by MM_RUGK 6 only) */
+      uBale147: { value: new THREE.Vector4() },
       /* (round 61 repair 143: the study's carpet woven -- [0] the way worn
          across it, from the eye's foot to the desk, as a line in world x and
          z: its unit normal (x, y) and offset (z); [1] where the feet of the
@@ -3214,6 +3219,16 @@ export class Backdrop {
         if (!p) { kf[i].set(0, 0, 0, 0); continue; }
         kf[i].set(p.x, -(p.z - this._floorCz), p.w * 0.33, 1);
       }
+    }
+    /* (round 61 repair 147c A: the near bale stack's foot -- the bales by
+       the trough, the tall one with a capped pool -- for the near straw's
+       stalks lying across it; FLOOR_FRAG, MM_RUGK 6) */
+    {
+      const bf = this.floorMat.uniforms.uBale147.value;
+      const bl = (pal.floorK === 6 && this.placed) ? this.placed.find((p) => p.shape === 40 && p.shdCap && p.h > 1.2) : null;
+      /* (its lower bale, the one on the flags, is drawn left of the quad's
+         middle and about half its width) */
+      if (bl) bf.set(bl.x - 0.07 * bl.w, -(bl.z - this._floorCz), bl.w * 0.28, 1); else bf.set(0, 0, 0, 0);
     }
     /* (round 61 repair 143: the study's carpet, woven -- the way worn across
        it from where you come in to the desk, and the wing chair drawn up at
