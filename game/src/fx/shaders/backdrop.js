@@ -41638,13 +41638,37 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   pC *= 1.0 - 0.30*exp(-dot(pp - vec2(0.03, 0.03), pp - vec2(0.03, 0.03))/0.004);
   wfLay(col, ink, pil, pC, px, 0.95);
   ink = max(ink, mmInkP(pp.y + 0.005 + 0.012*sin(pp.x*30.0), px, 0.8)*wfIn(pil + 0.02, px)*0.45);
-  wfLay(col, ink, knobs, brass*(0.55 + 0.65*smoothstep(1.24, 1.32, q.y)), px, 0.95);
-  wfLay(col, ink, fknob, brass*(0.55 + 0.65*smoothstep(0.96, 1.04, q.y)), px, 0.95);
+  /* (round 61 repair 149 B, survey 42's judge A: "brass bedstead knobs
+     that catch the candle". Each knob a brass ball, where it was one flat
+     disc lit from its top down: its lit shoulder on the candle's side, the
+     shade beneath, and the catchlight high on the candle's side) */
+  bool kH = q.y > 1.14;
+  bool kN = kH ? q.x < HX + HW*0.5 : q.x > FX - FW*0.5;
+  vec2 kp = (q - (kH ? (kN ? vec2(HX, 1.285) : vec2(HX + HW, 1.275)) : (kN ? vec2(FX, 1.00) : vec2(FX - FW, 0.995))))
+          / (kH ? (kN ? 0.058 : 0.048) : (kN ? 0.054 : 0.044));
+  float kl = clamp(0.5 + 0.45*kq*kp.x + 0.55*kp.y, 0.0, 1.0)*(0.35 + 0.65*wfRound(clamp(length(kp), 0.0, 1.0)));
+  vec2 kh = kp - vec2(0.36*kq, 0.40);
+  float kS = exp(-dot(kh, kh)/0.05);
+  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.90, 0.66)*0.55*kS, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
   china = mix(china, vec3(0.20, 0.30, 0.62), mmInkP(q.y - 0.10, px, 1.6));
   wfLay(col, ink, pot, china*0.7, px, 0.8);
-  gWfGloss = 0.20 + 0.7*wfIn(min(min(knobs, fknob), brassR), px) + 0.5*wfIn(pot, px) + 0.35*wfIn(min(headE, footE), px);
+  /* (round 61 repair 149 B: each bedstead's rails lit by the candle along
+     their crests -- the catchlight line down each post and over each top
+     rail takes the lamps' sheen, its flank a little less, so a post reads
+     round and each bed's foot a form of its own against the quilt of the
+     bed behind; and each knob its catchlight, its underside none) */
+  float lpS = clamp(max(lp, max(lpH*wfIn(hTop, px), lpF*wfIn(fTop, px))), 0.0, 1.0);
+  gWfGloss = 0.20 + 0.7*wfIn(brassR, px) + (0.05 + 0.45*kl + 1.4*kS)*wfIn(min(knobs, fknob), px) + 0.5*wfIn(pot, px) + (0.15 + 1.6*lpS)*wfIn(min(headE, footE), px);
+  /* (round 61 repair 149 B, survey 42's judge B: "the beds behind them are
+     veiled". The veil was the lamps' SHEEN on the cloth: the drawing's 0.20
+     floor of gloss lay over the quilt and the pillow too, so every lamp near
+     a bed -- the cold one at the far right file's foot most -- laid one flat
+     milky highlight across the whole flat of its bedding, and the far right
+     file's madder, indigo and green came back lilac and grey. Cotton is
+     matt: the cloth keeps a sheen only on its fold crests and the roll) */
+  gWfGloss = mix(gWfGloss, 0.08*fd*max(fh, 0.0) + 0.05*smoothstep(0.05, 0.0, abs(ty - 0.015)), wfIn(min(pil, blank), px));
   gWfMoon = 0.6*wfIn(min(pil, blank), px)*smoothstep(MT - 0.1, MT + 0.1, q.y);
   gWfCol = col; gWfInk = ink;
   return d;
