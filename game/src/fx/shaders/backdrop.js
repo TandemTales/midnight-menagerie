@@ -17450,12 +17450,27 @@ float winLit(vec3 P){
   } else {
 #endif
     float body = max(abs(wp.x) - hw, max(-wp.y, wp.y - uWinB.y));
+    /* (round 61 repair 127f part 0, the link: the bath hall's windows are
+       round-headed, uWinB.w 1, and the pool hall's screen square, 0 --
+       pal.win 'bathhall' and 'poolscreen', the only two the wing sets --
+       and both glazed with bars both ways, so each floor program takes
+       its own; the same below) */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0
+    float head = max(length(wp - vec2(0.0, uWinB.y)) - hw, uWinB.y - wp.y);
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 2
+    float head = 1e3;
+#else
     float head = uWinB.w > 0.5 ? max(length(wp - vec2(0.0, uWinB.y)) - hw, uWinB.y - wp.y) : 1e3;
+#endif
     d = min(body, head);
   }
   float lit = 1.0 - smoothstep(-pen, pen, d);
   /* the glazing bars -- in a round window its two rings and eight spokes */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  {
+#else
   if (uWinM.z > 0.0) {
+#endif
     float bw = uWinM.z;
     float m;
 #if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
@@ -17467,8 +17482,13 @@ float winLit(vec3 P){
       m = min(sp, min(abs(r - hw*0.30), abs(r - hw*0.68)));
     } else {
 #endif
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+      float bx = abs(fract((bq.x - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x;
+      float by = abs(fract((bq.y - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y;
+#else
       float bx = uWinM.x > 0.0 ? abs(fract((bq.x - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x : 1e3;
       float by = uWinM.y > 0.0 ? abs(fract((bq.y - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y : 1e3;
+#endif
       m = min(bx, by);
       /* (round 43 GRAFT, all three judges: BENITOITE's TRACERIED shafts --
          a round-headed window's head is not squared glazing: its fan of
@@ -17480,7 +17500,13 @@ float winLit(vec3 P){
          room long, smeared into rays; "its crisp window-pane light" was the
          parent's. The head keeps its squared panes, and the transom and the
          eye's ring are drawn over them: tracery, never rays) */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0
+      if (bq.y > uWinB.y - 0.05) {
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 2
+      if (false) {
+#else
       if (uWinB.w > 0.5 && uWinB.w < 1.5 && bq.y > uWinB.y - 0.05) {
+#endif
         vec2 hq = bq - vec2(0.0, uWinB.y);
         float ring = abs(length(hq) - hw*0.22);
         m = min(m, min(ring, abs(hq.y)));
@@ -24104,6 +24130,8 @@ void main(){
   float di127 = 0.0, dg127 = 0.0; // (round 61 repair 127b D: the drain's iron, and the one cool glint on the water in its slots -- after the light, below)
   float fl127 = 0.0, lt127 = 0.0; // (round 61 repair 127c B: the least the drain's iron may be, as a share of the tiles round it, and the tiles' glaze -- after the light, below)
   vec3 rk127 = vec3(0.0);         // (round 61 repair 127d B: the field's green and this cobalt's unglazed value, as shares of this tile's; how cobalt it is -- after the light, below)
+  float kf127 = 0.0;              // (round 61 repair 127f A: how much of the pixel is the key's cream laid as a path -- after the light, below)
+  float wt127 = 0.0;              // (round 61 repair 127f B: how wet a slat's top is, near a bath -- in the lamps' sheen, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -24333,6 +24361,7 @@ void main(){
        (lm7) as 127d left it) */
     float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
     float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
+    kf127 = lnK7;
     float lodP = lodY*lodX;
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
@@ -24612,6 +24641,33 @@ void main(){
                  lT8*vec3(1.30, 1.26, 1.18), 0.55*aW8);
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
       top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
+      /* ROUND 61 REPAIR 127f B: A MAT OF BOARDS (127e's two judges, both:
+         "the boards need end-grain ... so the mat sits on the floor and isn't
+         pasted over it", "a mat with wood grain, end-grain and cross-battens
+         ... and wet sheen under it so it sits on the tiles rather than
+         floating"). Each slat's two ENDS cut and their arrises taken off: a
+         chamfer of END GRAIN across the board's end, never under two pixels,
+         darker than its face (the end turned to the key a little less), the
+         arris where it meets the top lit -- the key's end more -- and one
+         end in three CHECKED, the end grain split open along the board, a
+         step darker: a dark line from the end a few centimetres in, never
+         under a pixel. (Not its rings: at 4-5 mm a ring is under a pixel at
+         every distance a bath room sees the mat from, and drawn they cost
+         the hall's floor link 2%.) */
+      float xE8 = uRug.z - abs(qt.x);                                  // in from the board's end, at its top
+      float cw8 = max(0.010, 2.2*mpp.x);                               // the chamfer, across
+      float fE8 = step(0.0, qt.x*k8.x);                                // 1: this end faces the key
+      float hE8 = fract(h8*6.71 + 0.37*step(0.0, qt.x));               // this end's own hash
+      float eG8 = clamp((cw8 - xE8)/mpp.x + 0.5, 0.0, 1.0);             // on the end grain
+      float eA8 = clamp((xE8 - cw8)/mpp.x + 0.5, 0.0, 1.0)*clamp((cw8 + 1.1*mpp.x - xE8)/mpp.x + 0.5, 0.0, 1.0);   // its top arris
+      float ck8 = clamp(1.0 - abs(vT - SW8*(1.2*fract(hE8*9.1) - 0.6))/max(mpp.y, 1e-5), 0.0, 1.0)
+                * step(fract(hE8*5.3), 0.34)*clamp((0.020 + 0.040*fract(hE8*2.3) - xE8)/mpp.x + 0.5, 0.0, 1.0);
+      top8 = mix(top8*(1.0 + (0.30 + 0.25*fE8)*eA8), teak*(0.44 + 0.12*fE8), eG8)*(1.0 - 0.32*ck8);
+      /* ...and where the boards lie near a bath (uTub127[0], the nearest the
+         eye sees), their tops are WET -- in patches along each board, most at
+         the mat's end toward the bath: they take a share of the lamps' sheen
+         as the wet tile does (wetK, below), the dry boards none */
+      wt127 = topC*(1.0 - eG8)*step(0.001, uTub127[0].z)*(1.0 - smoothstep(1.4, 3.0, length(vWorld.xz - uTub127[0].xy)))*smoothstep(-0.4, 0.8, sin(qt.x*(2.6 + 1.9*h8b) + h8*13.0));
       /* between the boards, the wet tile in the mat's own shadow; a batten
          in the boards' shade, lit where it stands out past them, its end
          dark; each board's front face darker, a little more toward the tile */
@@ -24627,7 +24683,11 @@ void main(){
       /* (127e C: the wet tile between the boards at two-thirds of its own
          light, not a third -- its green glaze and its joints showing through
          the gap, the gap still the darkest thing in the mat) */
-      vec3 mat8 = mix(alb*0.68, teak*bv8, bC);
+      /* (127f B: the battens under the gaps their own dark wood, and where a
+         gap shows one, its top arris toward the key lit -- a pixel and a
+         bit, on the edge it turns to the light; the feet as they were) */
+      float bE8 = clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*smoothstep(0.45, 0.65, ks8)*(1.0 - eF8);
+      vec3 mat8 = mix(alb*0.68, mix(vec3(0.29, 0.25, 0.20)*Lm*vec3(1.04, 0.96, 0.88), teak, eF8)*(bv8 + 0.60*bE8), bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
@@ -25112,7 +25172,11 @@ void main(){
      little of it; its lit wall, turned up to it, a little more. */
   wetK *= (1.0 - 0.80*r129Sh)*(1.0 + 0.40*r129Lit)*r129Fv;
 #endif
+#if MM_PAT == 1 && MM_R25W == 0
+  wetK *= 1.0 - rugCov*0.92*(1.0 - 0.35*wt127);   // (round 61 repair 127f B: nor does the duckboard, but where its boards lie wet by a bath)
+#else
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
+#endif
 #if MM_FLAGK == 1
   wetK *= 1.0 + 0.30*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash)
 #endif
@@ -25401,8 +25465,11 @@ void main(){
      0, so each slot's w is 0, and neither kind sets candlePools; repair
      129b, the link: nor the crypt's, MM_FLAGK 2 and 3 -- the wing's shafts
      are count 0 at intensity 0, no kind rakes one in, and none sets
-     candlePools or a kennel's glow) */
-#if MM_PAT != 13 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3
+     candlePools or a kennel's glow; repair 127f part 0, the link: nor
+     the Bathhouse's two, MM_PAT 1 with no round-25 wing -- the wing's
+     shafts land with pool 0, which no kind changes, no kind rakes one
+     in, and none sets candlePools or a kennel's glow) */
+#if MM_PAT != 13 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && MM_R25W == 0)
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -25825,6 +25892,11 @@ void main(){
      one-pixel joint breaks up into dots along any joint that runs at a slant:
      with the floor now in shot behind the fight, the boards behind the Kid
      came back as a woven dot-screen. It keeps the flags' and kerbs' edges.) */
+  /* (round 61 repair 127f part 0, the link: the bath hall's floor program
+     lays its tiles in their own block -- pat is the checker's mean, 0.33,
+     on every pixel of it, so this line, a derivative of it, is nothing
+     there and is not compiled) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0)
   vec2 drawn = mmDrawn(pat, 0.020, 0.30) * drawable;
 #if MM_FLAGK == 1
   /* (round 61 repair 134b C: on the kitchens' near flags every joint and
@@ -25841,6 +25913,7 @@ void main(){
 #endif
   col *= 1.0 - drawn.x * uInk * 0.40;
   col += col * drawn.y * uLip * 0.40;
+#endif
 #if MM_PAT == 13
   /* (round 61 repair 114: the walk's joints are open gaps between the flags,
      the darkest line on the ground -- the moon's pools do not reach down
@@ -26276,7 +26349,11 @@ void main(){
         float tw98 = dz98/(p98.y < -1e-3 ? p98.y : -1e-3);   // the eye's line carried on to the window wall
         float xw98 = uCamera.x + p98.x*tw98;
         float aw98 = a98*tw98;                              // the wall, out along it
-        float top98 = uWinB.x + uWinB.y + (uWinB.w > 0.5 ? uWinB.z : 0.0);
+#if MM_FLOORX == 0   /* (round 61 repair 127f part 0, the link: as winLit -- the hall's windows round-headed, the pool's screen square and its middle bay soft) */
+        float top98 = uWinB.x + uWinB.y + uWinB.z;
+#else
+        float top98 = uWinB.x + uWinB.y;
+#endif
         float svT = sE98 - top98/max(aw98 - a98, 0.3);
         float svS = sE98 - uWinB.x/max(aw98 - a98, 0.3);
         float lgW = svT > 0.0 ? svT*0.9 : (svS < 0.0 ? svS*svS*600.0 : 0.0);
@@ -26297,13 +26374,16 @@ void main(){
         float px98 = max(mp*max(tw98, 1.0), 0.01);                       // a pixel, as far off as the wall
         float yw98 = sE98*(aw98 - a98);                                   // the height on the wall the mirrored ray meets
         float sp98 = uWinB.x + uWinB.y;
+#if MM_FLOORX == 0
         float dw98 = abs(wx98) - hw98;
-        if (uWinB.w > 0.5 && uWinB.w < 1.5 && yw98 > sp98 && yw98 < sp98 + hw98) dw98 = length(vec2(wx98, yw98 - sp98)) - hw98;
+        if (yw98 > sp98 && yw98 < sp98 + hw98) dw98 = length(vec2(wx98, yw98 - sp98)) - hw98;
         float in98 = 1.0 - smoothstep(-0.03 - px98, 0.03 + px98, dw98);
-        if (uWinB.z > 1.45) in98 = exp(-wx98*wx98/(hw98*hw98)*5.0);       // (a whole glazed screen has no sides here: its middle bay, soft, as it was)
+#else
+        float in98 = exp(-wx98*wx98/(hw98*hw98)*5.0);       // (a whole glazed screen has no sides here: its middle bay, soft, as it was)
+#endif
         float bk98 = clamp(2.0*uWinM.z/px98 - 0.5, 0.0, 1.0);             // the bars, only while a bar is a pixel or more
-        float bv98 = uWinM.x > 0.0 ? 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((wx98 - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x) : 0.0;
-        float bh98 = uWinM.y > 0.0 ? 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((yw98 - uWinB.x - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y) : 0.0;
+        float bv98 = 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((wx98 - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x);
+        float bh98 = 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((yw98 - uWinB.x - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y);
         float tr98 = step(svT, 0.0)*step(0.0, svS);                       // where the mirror angle lands inside the window's height
         in98 *= 1.0 - 0.85*bk98*max(bv98, bh98*tr98);
         s98 += uWinC*(uWinL.w*0.23*in98*exp(-lgW)*step(0.0, tw98));
@@ -26345,6 +26425,28 @@ void main(){
      only, gone by seven metres; none under a figure's shadow) */
   if (uIsCeiling < 0.5 && gl127*tk95 > 0.0)
     col += vec3(0.50, 0.66, 0.95)*(0.110*gl127*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
+  /* ---- ROUND 61 REPAIR 127f A: THE FAR KEY HOLDS ITS VALUE --------------
+     127e's two judges, both: the key's far arms "dim and low-contrast
+     against the blue ground, so they nearly vanish in shadow (pool most of
+     all)", "pool's far arm is barely above black". Found: not the fog (it
+     starts at 16 m; taken off, 0 px moved), not the wet film's mirror (it
+     darkens the hall's tiles a little and none in the pool), not the cream's
+     albedo (laid unlit, the far path is as light as the near band) -- the
+     LIGHT: past the mat no lamp of the pool hall reaches, the floor there is
+     lit by the room's air alone, and the picture's toe takes what is left of
+     a lit cream down to the black of the cobalt round it. A pale glaze holds
+     the room's light where a dark one goes black, so the key's cream, where
+     it is laid as a path, never takes less than 4.2 of light (col over alb,
+     the gain in: the bath hall's lit far arm takes more and keeps it) --
+     that light falling on the cream's own albedo, so each half-tile's value
+     step and its hairlines go with it, and a figure's shadow (sh98) takes
+     its share. Set so the pool's far arm (14 -> 45 at 1x) stays under its
+     near band (56). The cobalt and the green round it keep what they had;
+     where a lamp already lights the cream more, nothing changes. */
+  if (kf127*tk95 > 0.0) {
+    float Lk127 = mmLum(col)/max(mmLum(alb), 1e-5);
+    col += alb*vec3(1.10, 1.00, 0.84)*(max(4.2*sh98 - Lk127, 0.0)*kf127*tk95);   // (a lamp-warm light, at the value it lacks: the cream reads as the near band's cream, not grey)
+  }
   /* ---- ROUND 61 REPAIR 111: THE DRAIN'S HOLE AND ITS BRASS -------------
      Repair 108b's two judges, both: the hole under the grate "not dark
      enough" (the bath hall's under its lamp, the pool's at its low eye) --
