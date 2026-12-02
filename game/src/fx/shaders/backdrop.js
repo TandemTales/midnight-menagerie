@@ -16979,6 +16979,88 @@ float grvHeap(vec2 h, float px, out float shade){
   }
   return d;
 }
+/* ROUND 61 REPAIR 129b A (both of repair 129's judges: the ledger slabs'
+   letters "scribble, not lettering", "chevrons rather than letters", "broken
+   pieces with no depth"; the border "nearly vanishes into the floor"). The
+   inscription CUT as a mason cuts it: incised Roman capitals, every stroke
+   a V-cut groove -- its two walls meeting in a dark line at the bottom, the
+   wall that faces the key lit and the other in shade -- thick stems and thin
+   bars, the round letters stressed on their sides, each straight stroke
+   flaring to a small wedge at its ends; and WORDS, not a row of random
+   strokes. A glyph is up to twelve strokes in cap heights (x about the
+   letter's middle, y up from its foot -- the far way on the floor), each
+   packed in one int of R129_S: its ends' x in 78ths about the middle (bits
+   0-5, 12-17) and y in 63rds (6-11, 18-23), its weight (24-25: thin,
+   middle, thick) and 1 at bit 26 when it is part of a bowl (no flare);
+   R129_I holds each glyph's first stroke (bits 0-7) and its count (8 up).
+   Every width is sized in pixels along its own normal, never under 1.3 px a
+   wall. The glyphs: space A C D E H I L M N O R T V X P, a nibble each in
+   the words of the inscriptions. (The link: the inscription costs the
+   crypt's floor programs about 0.2 s however it is written -- a vec4 table,
+   ints, a uniform, one stroke or eight -- and the commit before this one
+   took that out of what they compiled and could never draw.) */
+const int R129_S[74] = int[74](
+  16646148, 33804256, 5698897, 100064633, 83754861, 82128863, 95985234,
+  109075337, 105158661, 85533769, 67236242, 67817503, 86741165, 50098183,
+  16641991, 122887, 82755550, 96423659, 109280244, 105072695, 85111860,
+  67232043, 50106377, 16740297, 8841289, 233481, 50094086, 50307130, 9152646,
+  50200608, 50110474, 225290, 16535553, 33689541, 16756768, 33816571,
+  16543751, 33791943, 16748601, 113227839, 99552251, 83758832, 82644960,
+  96231120, 109059013, 104880129, 85001221, 67240208, 68354080, 88322352,
+  109048891, 50106377, 16658377, 8005513, 83025890, 114515757, 111893813,
+  109501109, 75114605, 33798046, 16760773, 50200608, 33689540, 16760864,
+  33791943, 16748551, 50106377, 16658377, 7743305, 83029986, 114257710,
+  111635702, 109242998, 74852398
+);
+const int R129_I[16] = int[16](
+  0, 768, 2563, 2317, 1046, 794, 285, 542, 1056, 804, 3111, 2355, 572, 574,
+  576, 2114
+);
+/* one V-cut at the pixel: q its offset from the stroke's spine, hw its
+   half-width (in q's units, mq the metres per pixel in them); keeps the
+   deepest cut in cv -- x how deep (1 on the spine, 0 at the arris), y how
+   squarely its wall faces the key, z the pixel's distance from the spine in
+   pixels, w how much of the pixel is in the cut */
+void r129Cut(vec2 q, float hw, vec2 mq, vec2 Lk, inout vec4 cv){
+  float dq = max(length(q), 1e-6);
+  vec2 nq = q/dq;
+  float pN = length(nq*mq);
+  float dP = dq/pN;
+  float hP = max(hw/pN, 1.3);
+  float dep = 1.0 - dP/hP;
+  if (dep > cv.x) cv = vec4(dep, dot(-nq, Lk), dP, clamp(hP - dP + 0.5, 0.0, 1.0));
+}
+/* the cut of glyph gi at p (cap heights; mqH the cap heights per pixel): the
+   stroke the pixel lies deepest in, then that one cut. thin 0 on a worn
+   letter, whose thin strokes have gone first (the link budget: one cut per
+   glyph, not one per stroke) */
+vec4 r129Glyph(vec2 p, int gi, vec2 mqH, vec2 Lk, float thin){
+  float bd = 1e3, bhw = 0.0;
+  vec2 bq = vec2(1.0);
+  int ix = R129_I[gi];
+  int o = ix & 255, n = ix >> 8;
+  for (int k = 0; k < 12; k++){
+    if (k >= n) break;
+    int v = R129_S[o + k];
+    vec4 s = vec4(float(v & 63) - 32.0, float((v >> 6) & 63), float((v >> 12) & 63) - 32.0, float((v >> 18) & 63))
+           / vec4(78.0, 63.0, 78.0, 63.0);
+    float lv = float((v >> 24) & 3);
+    float nf = float((v >> 26) & 1);
+    vec2 a = s.xy;
+    vec2 ba = s.zw - a;
+    float L2 = dot(ba, ba);
+    float t = clamp(dot(p - a, ba)/L2, 0.0, 1.0);
+    vec2 q = p - a - ba*t;
+    /* (the wedge at each end of a straight stroke, a serif's flare) */
+    float hw = (0.030 + 0.015*lv)*(1.0 + 0.7*(1.0 - nf)*max(0.0, 1.0 - min(t, 1.0 - t)*sqrt(L2)/0.12))
+             * step(0.5, lv + thin);
+    float r = dot(q, q)/max(hw*hw, 1e-8);
+    if (r < bd) { bd = r; bq = q; bhw = hw; }
+  }
+  vec4 cv = vec4(-1.0, 0.0, 1e3, 0.0);
+  if (bhw > 0.0) r129Cut(bq, bhw, mqH, Lk, cv);
+  return cv;
+}
 /* (round 61 repair 79, both of repair 78's judges: the slab's lettering "two
    rows of small hard black rectangles ... more like a vent grille than
    letters". The inscription CUT: each letter slot its own glyph -- a stem
@@ -18035,6 +18117,8 @@ void main(){
   float r25Joint = 0.0, r25Chk = 0.0;
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   float r80Hue = 0.0, r80Damp = 0.0;   // (round 61 repair 80: each flag warm or cool, and the damp in a few joints)
+  float r129Lit = 0.0, r129Sh = 0.0;   // (round 61 repair 129b A: how much of the pixel is a lit wall of a cut -- the drawn line keeps off it -- and how much a shaded one or the dark line at its bottom, which holds no sheen)
+  float r129Fv = 1.0;   // (round 61 repair 129b B: each near flag's own sheen)
 #endif
 #if MM_FLAGK == 4 || MM_RUGK == 6
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
@@ -20029,14 +20113,48 @@ void main(){
                   * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
       float cUp = step(cc.y, lp.y);
-      float lit = onY*step(0.5, g.y) + (1.0 - onY - onC)*0.55*step(g.x, 0.5) + onC*cUp;
-      float shd = onY*step(g.y, 0.5) + (1.0 - onY - onC)*0.55*step(0.5, g.x) + onC*(1.0 - cUp);
-      float bnd = (1.0 - smoothstep(0.0, 0.036 + 0.5*jA, sd))*(1.0 - jl);
+      /* ROUND 61 REPAIR 129b B (repair 129's judges: the joints near the
+         frame's foot "blur into soft dark smears", "soft bands 4-6 px wide,
+         with no lit or shaded lip"; surveys 41 and 42: the near floor "a
+         plain soft slab", "the candles light none of it"). Found: the arris
+         was a RAMP -- its light and shade laid over 3.6 cm and more from the
+         joint, which at the frame's foot is 12-15 px across the floor, so
+         the shade on the near side of every head joint ran into its joint as
+         one soft dark band. Now every joint a recessed channel crisp to the
+         frame's foot: the arris a CHAMFER 1.4-2.4 cm wide with a hard edge
+         onto the face (a pixel's width of edge, sized along its own normal,
+         never under 1.2 px) -- lit on the far stone's near arris, which
+         faces the eye and the key, the near stone's far arris in shade; the
+         head joints' arrises lit on the side the room's lamps are (the
+         candles', where they stand near; the key's, on the left, where none
+         does) and shaded on the other. The polish down the walk carried up
+         to the chamfer, not faded out over 13 cm. */
+      vec2 lq = vec2(0.0);
+      for (int i = 0; i < 5; i++){
+        vec2 dl = uLights[i].xy - w;
+        lq += dl*(max(uLights[i].w, 0.0)/(dot(dl, dl) + 1.0));
+      }
+      float kLf = smoothstep(-0.02, 0.02, 0.01 - lq.x);       // 1: the lamps on the left
+      float sdL = mix(1.0 - kLf, kLf, step(g.x, 0.5));         // this side's arris turned to them
+      float lit = onY*step(g.y, 0.5) + (1.0 - onY - onC)*0.70*sdL + onC*cUp;
+      float shd = onY*step(0.5, g.y) + (1.0 - onY - onC)*0.55*(1.0 - sdL) + onC*(1.0 - cUp);
+      float mqN = onC > 0.5 ? mp : (onY > 0.5 ? mq.y : mq.x);
+      float cwP = max((0.014 + 0.010*h2)/mqN, 1.2);
+      float bnd = (1.0 - smoothstep(-0.6, 0.6, sd/mqN - cwP))*(1.0 - jl);
       float wear = smoothstep(2.6, 0.4, abs(w.x));
       float nz = (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
-      pat = (0.50 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.03, 0.16, sd)*(0.14 + 0.08*h3)
+      pat = (0.50 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.024, 0.07, sd)*(0.14 + 0.08*h3)
           + (0.42*lit - 0.30*shd)*bnd - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
           - jl*(0.92 - 0.35*grain) + nz;
+      /* (and the lamps' sheen, which is most of the near floor's light in a
+         pool -- see repair 129b A at wetK: a fifth of it down in the joint
+         and on a shaded chamfer, more on a lit one; and each near flag its own
+         sheen as its own value, a worn bright stone glossier than a dull
+         one, so the flags do not go to one value under the lamps) */
+      float nr129 = 1.0 - smoothstep(0.012, 0.025, mp);
+      r129Lit = lit*bnd*nr129;
+      r129Sh = max(jl*(1.0 - 0.35*grain), shd*bnd)*nr129;
+      r129Fv = mix(1.0, 0.84 + 0.42*slab, nr129);
       {
         vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
         vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
@@ -20057,35 +20175,61 @@ void main(){
         /* the ledger slab (ld129, above) */
         float resL = 1.0 - smoothstep(0.030, 0.050, mp);
         if (ld129 > 0.5 && resL > 0.0) {
-          float wrn = smoothstep(0.50, 0.80, 0.5 + 0.5*sin((lp.x + lp.y)*9.0 + h1*6.3)*sin((lp.x - lp.y)*5.3 + h2*4.0));
-          /* its border a groove cut 7 cm in, its far wall catching the light
-             along the long sides; worn through where the feet went */
+          /* (repair 129b A: CUT, not scratched -- r129Cut, r129Glyph. The
+             key comes in over the eye's shoulder from the left: the wall of
+             a cut that faces it is lit, the other in shade, and the two meet
+             in a dark line at the bottom. Worn down the walk and letter by
+             letter shallower, filled with dark grit, the thin strokes going
+             first -- never broken into dashes) */
+          const vec2 Lk = vec2(-0.600, -0.800);
+          /* its border a V-cut 7 cm in, run all round */
           float onB = step(dy, dx);
-          float bM = mix(mq.x, mq.y, onB);
-          float bLn = (1.0 - smoothstep(-0.6, 0.6, abs(jd - 0.070)/bM - max(0.006/bM, 0.6)))*(1.0 - 0.80*wrn);
-          float bLp = (1.0 - smoothstep(0.3, 0.9, abs(dy - 0.070 - (0.006 + 1.2*mq.y)*(1.0 - 2.0*step(0.5, g.y)))/mq.y))
-                    * onB*(1.0 - bLn)*(1.0 - 0.80*wrn);
-          /* the letters: 15 cm capitals at a 12 cm pitch, one row, or two
-             (21 cm apart) on a deep slab, each row its own length; each
-             letter a few of the six strokes a capital is cut from (two stems,
-             three bars, a diagonal), 2.4 cm wide, some worn away and all
-             worn shallow */
-          vec2 tp = lp - cell*vec2(0.5, 0.52);
-          float rc = 0.105*sign(tp.y)*step(0.76, cell.y);
-          float rowHalf = (0.50 + 0.30*mmHash11(rc*31.0 + h2*17.0))*(0.5*cell.x - 0.14);
-          vec2 lq = vec2(tp.x/0.12, (tp.y - rc)/0.15 + 0.5);
-          float hl = mmHash21(vec2(floor(lq.x), rc*11.0) + h1*13.0);
-          vec2 um = vec2((fract(lq.x) - 0.125)/0.75*0.09, lq.y*0.15);
-          float sv = min(mix(1.0, abs(um.x), step(0.30, hl)), mix(1.0, abs(um.x - 0.09), step(0.5, fract(hl*3.1))));
-          float sh = min(min(mix(1.0, abs(um.y - 0.15), step(0.45, fract(hl*5.7))), mix(1.0, abs(um.y), step(0.55, fract(hl*7.9)))),
-                         mix(1.0, abs(um.y - 0.075), step(0.6, fract(hl*11.3))));
-          float dL = length(vec2(0.15, 0.09)/0.1749*mq);
-          float sdg = mix(1.0, abs(um.x*0.15 - um.y*0.09)/0.1749, step(0.72, fract(hl*13.1)));
-          float sP = min(min(sv/mq.x - max(0.012/mq.x, 0.6), sh/mq.y - max(0.012/mq.y, 0.6)), sdg/dL - max(0.012/dL, 0.6));
-          float inL = step(-0.012, um.x)*step(um.x, 0.102)*step(-0.012, um.y)*step(um.y, 0.162);
-          float sLn = (1.0 - smoothstep(-0.6, 0.6, sP))*inL
-                    * step(abs(tp.x), rowHalf)*step(0.11, jd)*(1.0 - 0.75*wrn)*(0.60 + 0.40*fract(hl*17.3));
-          pat += (0.30*bLp - 0.80*bLn - 0.88*sLn)*resL;
+          vec2 nB = onB > 0.5 ? vec2(0.0, g.y < 0.5 ? 1.0 : -1.0) : vec2(g.x < 0.5 ? 1.0 : -1.0, 0.0);
+          vec4 cv = vec4(-1.0, 0.0, 1e3, 0.0);
+          r129Cut(nB*(jd - 0.070), 0.013, mq, Lk, cv);
+          float grit = 0.30*wear;
+          /* the letters: an inscription of one or two lines, in words -- a
+             short stone's short ones -- its capitals as tall as the stone
+             lets them be, up to 20 cm, at 0.86 of their height apart */
+          float two = step(0.62, cell.y), lng = step(0.90, cell.x);
+          float hq = fract(h2*7.31 + h1*3.3);
+          int pk = int(hq*(2.0 + 2.0*lng));
+          int tT = lng > 0.5 ? (pk == 0 ? 180963400 : (pk == 1 ? 43409 : (pk == 2 ? 311738 : 613))) : (pk == 0 ? 613 : 43409);   // MEMENTO ANNO ORATE HIC
+          int tB = lng > 0.5 ? (pk == 0 ? 27560 : (pk == 1 ? 15147576 : (pk == 2 ? 4721343 : 803350))) : (pk == 0 ? 803350 : 8760);   // MORI MDCCLX PRO.ME IACET MDCC
+          float nT = lng > 0.5 ? (pk == 0 ? 7.0 : (pk == 1 ? 4.0 : (pk == 2 ? 5.0 : 3.0))) : (pk == 0 ? 3.0 : 4.0);
+          float nL = lng > 0.5 ? (pk == 0 ? 4.0 : (pk == 1 ? 6.0 : (pk == 2 ? 6.0 : 5.0))) : (pk == 0 ? 5.0 : 4.0);
+          if (two < 0.5) {   // one line: IN.PACE MDCCXL, or VALE MDCC
+            tB = lng > 0.5 ? (pk < 2 ? 69333142 : 8266296) : (pk == 0 ? 18205 : 8760);
+            nL = lng > 0.5 ? (pk < 2 ? 7.0 : 6.0) : 4.0;
+          }
+          float H = min(0.20, (cell.x - 0.20)/(0.86*max(nL, nT*two)));
+          H = min(H, two > 0.5 ? (cell.y - 0.20)/2.44 : (cell.y - 0.20)*0.90);
+          vec2 tp = lp - cell*vec2(0.5, 0.5);
+          float up = two*step(0.0, tp.y);
+          float n = up > 0.5 ? nT : nL;
+          float rc = two*(up - 0.5)*1.44*H;
+          float x0 = -0.43*n*H;
+          float ci = floor((tp.x - x0)/(0.86*H));
+          vec2 pq = vec2((tp.x - x0)/H - (ci + 0.5)*0.86, (tp.y - rc)/H + 0.5);
+          if (ci >= 0.0 && ci < n && abs(pq.y - 0.5) < 0.70) {
+            int gi = ((up > 0.5 ? tT : tB) >> (4*int(ci))) & 15;
+            float wl = mmHash21(vec2(ci, up) + h1*13.0);
+            vec4 cg = r129Glyph(pq, gi, mq/H, Lk, 1.0 - step(0.82, wl));
+            if (cg.x > cv.x) { cv = cg; grit = max(grit, smoothstep(0.45, 1.0, wl)); }
+          }
+          float cut = cv.w*step(0.0, cv.x);
+          /* (a wall lit or shaded firmly, not by degrees, and far harder
+             than the stone's own marks: measured in the ossuary's warm pool,
+             a cut drawn at the joints' weight moved its pixels a tenth of
+             what the albedo said -- the lamps' bloom over a line three
+             pixels wide and the grade's shoulder take the rest. Its dark
+             never under the stone's own black: pat is held at -0.55) */
+          float wv = 1.40*smoothstep(0.0, 0.55, cv.y) - 1.05*smoothstep(0.0, 0.55, -cv.y);
+          float cV = mix(wv, -1.25, 1.0 - smoothstep(0.20, 0.70, cv.z));
+          cV = mix(cV, -0.70, 0.45*grit);
+          r129Lit = max(r129Lit, cut*clamp(cV/1.40, 0.0, 1.0)*resL);
+          r129Sh = max(r129Sh, cut*clamp(-cV/1.25, 0.0, 1.0)*resL);
+          pat = max(pat + cut*cV*(1.0 - 0.25*grit)*resL, min(pat, -0.55));
         }
       }
       cellv = 0.35 + 0.40*slab;
@@ -20308,6 +20452,11 @@ void main(){
 #endif
     } else {
 #endif
+#if !(MM_FLAGK == 2 || MM_FLAGK == 3)
+    /* (round 61 repair 129b, the link budget: every crypt room's near floor
+       is calm 0.90 -- the wing's nearFloor, which no kind overrides -- so its
+       programs, MM_FLAGK 2 and 3, never take the plain flags and do not
+       compile them) */
 #if MM_RUGK == 6
     float fb97 = mmFbm3(w*2.6 + slab)*0.22;
     pat = (0.44 + 0.62*slab) - joint*0.95 + fb97;
@@ -20351,9 +20500,6 @@ void main(){
     pat = (0.44 + 0.62*slab) - joint*0.95 + mmFbm3(w*2.6 + slab)*0.22;
 #endif
     cellv = slab;
-#if MM_FLAGK == 2 || MM_FLAGK == 3
-    gGrvLift = 0.62*(0.5 - slab) + joint*0.95;   // (repair 79)
-    gGrvCv = 0.5;
 #endif
 #if MM_RUGK != 6
     }
@@ -24758,6 +24904,15 @@ void main(){
   float wetK = (1.0 - runner*0.86) * (1.0 - turf*0.85);   // nor does grass
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   wetK *= 1.0 - gGrvCov;                // (round 43: nor does a grave's dry stone or its inside)
+  /* ROUND 61 REPAIR 129b A: nor does the shaded wall of a cut, nor the dark
+     line at its bottom. Measured in the ossuary: the warm pool on the near
+     floor is the lamps' sheen, not their light on the stone -- with the sheen
+     taken off, the floor there went from 115 to 25 -- and it lay over the
+     ledgers' cuts as over the face, so a cut that took the stone's albedo to
+     a twentieth moved its pixels by a tenth ("faint and washed out by the
+     warm light"). A cut's shaded wall faces away from the lamp and holds
+     little of it; its lit wall, turned up to it, a little more. */
+  wetK *= (1.0 - 0.80*r129Sh)*(1.0 + 0.40*r129Lit)*r129Fv;
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #if MM_FLAGK == 1
@@ -24963,7 +25118,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -25026,7 +25181,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds') */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
   if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -25045,8 +25200,11 @@ void main(){
      sets candlePools -- so its four slots are all w 0 and this loop never
      added a photon to the maze's floor program, MM_PAT 13; repair 134c, the
      link: nor the Kitchens', MM_FLAGK 1 -- the wing's shafts are intensity
-     0, so each slot's w is 0, and neither kind sets candlePools) */
-#if MM_PAT != 13 && MM_FLAGK != 1
+     0, so each slot's w is 0, and neither kind sets candlePools; repair
+     129b, the link: nor the crypt's, MM_FLAGK 2 and 3 -- the wing's shafts
+     are count 0 at intensity 0, no kind rakes one in, and none sets
+     candlePools or a kennel's glow) */
+#if MM_PAT != 13 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -25479,6 +25637,7 @@ void main(){
 #endif
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   drawn *= 1.0 - gGrvCov;            // (round 43: the flags' joints do not run on over a grave's kerb or mouth)
+  drawn.x *= 1.0 - r129Lit;          // (round 61 repair 129b A: a cut's ink on its shaded wall only, never across its lit one)
 #endif
   col *= 1.0 - drawn.x * uInk * 0.40;
   col += col * drawn.y * uLip * 0.40;
