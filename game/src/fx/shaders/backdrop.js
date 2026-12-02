@@ -20871,6 +20871,23 @@ void main(){
         r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
         r134Pf = pol*nrS;
       }
+      /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
+         flag-to-flag tint and value variation, with a few darker,
+         oil-stained or damp flags"; "some greener, some browner stones, so
+         individual flags read at a glance in the middle floor"). Each flag
+         a wider step of value about the old mean (its third hash, h1), and
+         in about one flag in seven a stain of its own -- lamp oil or damp
+         gone into the stone, in the flag's own colour, darker -- an
+         irregular patch in two lobes across about half the flag, set by the
+         flag's two beds (e1, e2), its edge a step and a tide-line a little
+         darker inside it where it dried; never across a joint or on a lit
+         lip, and nothing to do with what stands on the flag. Its hue from
+         a wider family, below. */
+      {
+        float sD = min(dot(e1, e1), 1.4*dot(e2, e2))*0.36;
+        float sIn = (1.0 - smoothstep(0.49, 0.55, sD))*step(fract(h2*7.13 + kh*3.17), 0.15)*(1.0 - bz)*(1.0 - r134Lt);
+        pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012 - sIn*(0.30 + 0.12*smoothstep(0.42, 0.50, sD)))*(1.0 - jl);
+      }
     }
 #endif
 #if MM_R25W == 1 || MM_R25W == 3
@@ -21821,7 +21838,12 @@ void main(){
      the orange it replaces (a cool albedo takes less of an orange light). */
   {
     float t134 = fract(r134Kh*7.31 + 0.17);
-    vec3 st134 = mix(vec3(1.12, 0.99, 0.84), vec3(1.36, 0.95, 0.56), t134);
+    /* (ROUND 61 REPAIR 134d A: each flag's hue from a wider family --
+       a greener grey to a cool grey, a buff to a brown -- on two hashes of
+       its own) */
+    float u134 = fract(r134Kh*3.93 + 0.61);
+    vec3 st134 = mix(mix(vec3(0.90, 1.07, 0.90), vec3(1.06, 1.00, 0.96), t134),
+                     mix(vec3(1.34, 1.02, 0.62), vec3(1.54, 0.90, 0.50), t134), u134);
     vec3 fi134 = vec3(1.24, 0.92, 0.64);
     alb = mix(alb, vec3(mmLum(alb))*mix(st134, fi134, r134Lt), 0.92*(1.0 - uIsCeiling));
   }
