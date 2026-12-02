@@ -20778,7 +20778,7 @@ void main(){
       float sFire = mix(step(0.5, kg.x), step(kg.x, 0.5), step(0.0, w.x));
       float lit = onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.55*sFire + onC*cUp;
       float shd = onY*step(kg.y, 0.5) + (1.0 - onY - onC)*0.55*(1.0 - sFire) + onC*(1.0 - cUp);
-      float cw = 0.016 + 0.010*h2 + 0.008*wear;
+      float cw = 0.016 + 0.010*h2 + 0.008*wear + 0.006*wp;   // (repair 134e A: on the walk the arrises worn rounder)
       float sPx = mix(mix(mq.x, mq.y, onY), mp, onC);
       /* (repair 134c B: a bite's floor -- inside the face's pulled-back edge,
          out of the joint -- is not the chamfer; the chamfer is its rim) */
@@ -20800,7 +20800,7 @@ void main(){
       /* the face: two broad beds, the pits, a crack */
       vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*kc)/vec2(0.22, 0.15);
       vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*kc)/vec2(0.18, 0.13);
-      float mot = (0.10*exp(-dot(e1, e1)) - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear);
+      float mot = (0.10*exp(-dot(e1, e1)) - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear)*(1.0 - 0.5*wp);   // (repair 134e A: the walk's face smoother)
       /* (ROUND 61 REPAIR 134e part 0, the link: the grain, the pits, the
          riven steps and the cracks are each faded out by the pixel's size
          -- every one of them exactly 0 past 4.5 cm a pixel -- so they are
@@ -20819,7 +20819,7 @@ void main(){
         float pl = max(length(pc), 1e-5);
         float pz = fract(ph*13.1);
         float pP = (pl - 0.0030 - 0.0090*pz*pz)*pl/max(length(pc*mq), 1e-7);
-        pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.40*wear, ph)
+        pit = (1.0 - smoothstep(-0.6, 0.6, pP))*step(0.62 + 0.40*wear + 0.30*wp, ph)
                   * (1.0 - smoothstep(0.007, 0.014, mp))*(1.0 - jl)*(1.0 - bnd);
         /* riven: the face split along its bed, a step across it here and
            there, short, its riser lit where it faces the fire and a pen line
@@ -20939,6 +20939,33 @@ void main(){
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
         r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
         r134Pf = pol*nrS;
+        /* ROUND 61 REPAIR 134e A (both of 134d's judges: the walk's flags
+           "kept as stone rather than drifting to a flat rose-mauve
+           (scullery) or orange (kitchen) tint -- give them a polished sheen
+           and fine wear marks, not just a hue"). The walk's polish is the
+           feet's, drawn: on each flag on it a few hairline scratches running
+           along the walk, each a straight cut 12 to 30 cm long fading out at
+           both ends, one every 4.5 cm across the flag in about half the
+           places, its line kept to about a pixel; and a scuff here and
+           there, a rubbed streak 2 to 3 cm across and 8 to 14 long. Both are DULL --
+           the sheen broken in them, the stone a shade down -- never a
+           bright line; near floor only, where they are a pixel or more. The
+           face between them smoother (half the beds' mottle, fewer pits) and
+           the arrises rounder, above. */
+        {
+          float wN = wp*(1.0 - smoothstep(0.008, 0.016, mp))*(1.0 - jl)*(1.0 - bz);
+          float sQ = (lp.x + (lp.y - 0.5*kc.y)*0.08*(h2 - 0.5))/0.045;
+          float sH = fract(floor(sQ)*0.6180 + kh*7.31 + 0.37);
+          float sAc = abs(fract(sQ) - 0.25 - 0.5*fract(sH*9.7))*0.045/mq.x;
+          float sT = clamp(1.0 - abs(lp.y - 0.15*kc.y - 0.70*kc.y*fract(sH*5.1))/(0.06 + 0.09*fract(sH*3.3)), 0.0, 1.0);
+          float scr = clamp(1.0 - sAc/0.6, 0.0, 1.0)*step(0.50, sH)*sT*sT;
+          vec2 sc = lp/vec2(0.10, 0.24);
+          float sH2 = fract(dot(floor(sc), vec2(0.7548, 0.5698)) + h3*3.91);
+          vec2 sq = (fract(sc) - 0.40 - 0.20*vec2(fract(sH2*7.1), fract(sH2*3.9)))*vec2(0.10, 0.24)/vec2(0.010 + 0.006*fract(sH2*5.7), 0.040 + 0.030*fract(sH2*2.3));
+          float scf = (1.0 - smoothstep(0.80, 1.20, length(sq)))*step(0.70, sH2);
+          r134Sh *= 1.0 - wN*(0.40*scr + 0.20*scf);
+          pat -= wN*(0.035*scr + 0.020*scf);
+        }
       }
       /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
          flag-to-flag tint and value variation, with a few darker,
@@ -25293,7 +25320,13 @@ void main(){
   vec3 a134 = alb;
   alb *= mix(vec3(1.0 + 0.08*r134Pf), vec3(1.08, 0.96, 0.80)*0.64, r134So*(1.0 - rugCov)*(1.0 - uIsCeiling));
   g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
-  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - 0.55*r134Pf)*(1.0 - rugCov)*(1.0 - uIsCeiling);
+  /* (ROUND 61 REPAIR 134e A: and on a polished flag the lamps laid as far
+     into the stone's own hue as on any other -- 134d laid them 55% less far
+     there, and the walk's flags and the brightest outliers read a flat
+     orange (kitchen) or rose-mauve (scullery); the stone keeps its grey,
+     buff or brown, its value a step over as it was, the lamps' warmth on
+     the fire-lit lips) */
+  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - rugCov)*(1.0 - uIsCeiling);
   vec3 c134 = vec3(0.0), f134 = vec3(0.0);
 #endif
 #if MM_RUGK == 6
