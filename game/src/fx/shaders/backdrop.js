@@ -17447,12 +17447,27 @@ float winLit(vec3 P){
   } else {
 #endif
     float body = max(abs(wp.x) - hw, max(-wp.y, wp.y - uWinB.y));
+    /* (round 61 repair 127f part 0, the link: the bath hall's windows are
+       round-headed, uWinB.w 1, and the pool hall's screen square, 0 --
+       pal.win 'bathhall' and 'poolscreen', the only two the wing sets --
+       and both glazed with bars both ways, so each floor program takes
+       its own; the same below) */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0
+    float head = max(length(wp - vec2(0.0, uWinB.y)) - hw, uWinB.y - wp.y);
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 2
+    float head = 1e3;
+#else
     float head = uWinB.w > 0.5 ? max(length(wp - vec2(0.0, uWinB.y)) - hw, uWinB.y - wp.y) : 1e3;
+#endif
     d = min(body, head);
   }
   float lit = 1.0 - smoothstep(-pen, pen, d);
   /* the glazing bars -- in a round window its two rings and eight spokes */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+  {
+#else
   if (uWinM.z > 0.0) {
+#endif
     float bw = uWinM.z;
     float m;
 #if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
@@ -17464,8 +17479,13 @@ float winLit(vec3 P){
       m = min(sp, min(abs(r - hw*0.30), abs(r - hw*0.68)));
     } else {
 #endif
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
+      float bx = abs(fract((bq.x - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x;
+      float by = abs(fract((bq.y - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y;
+#else
       float bx = uWinM.x > 0.0 ? abs(fract((bq.x - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x : 1e3;
       float by = uWinM.y > 0.0 ? abs(fract((bq.y - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y : 1e3;
+#endif
       m = min(bx, by);
       /* (round 43 GRAFT, all three judges: BENITOITE's TRACERIED shafts --
          a round-headed window's head is not squared glazing: its fan of
@@ -17477,7 +17497,13 @@ float winLit(vec3 P){
          room long, smeared into rays; "its crisp window-pane light" was the
          parent's. The head keeps its squared panes, and the transom and the
          eye's ring are drawn over them: tracery, never rays) */
+#if MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0
+      if (bq.y > uWinB.y - 0.05) {
+#elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 2
+      if (false) {
+#else
       if (uWinB.w > 0.5 && uWinB.w < 1.5 && bq.y > uWinB.y - 0.05) {
+#endif
         vec2 hq = bq - vec2(0.0, uWinB.y);
         float ring = abs(length(hq) - hw*0.22);
         m = min(m, min(ring, abs(hq.y)));
@@ -25276,8 +25302,11 @@ void main(){
      0, so each slot's w is 0, and neither kind sets candlePools; repair
      129b, the link: nor the crypt's, MM_FLAGK 2 and 3 -- the wing's shafts
      are count 0 at intensity 0, no kind rakes one in, and none sets
-     candlePools or a kennel's glow) */
-#if MM_PAT != 13 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3
+     candlePools or a kennel's glow; repair 127f part 0, the link: nor
+     the Bathhouse's two, MM_PAT 1 with no round-25 wing -- the wing's
+     shafts land with pool 0, which no kind changes, no kind rakes one
+     in, and none sets candlePools or a kennel's glow) */
+#if MM_PAT != 13 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && MM_R25W == 0)
   float grainF = uIsCeiling < 0.5 ? (smear - 0.55)/0.55 : 0.0;   // the smear's own fbm
   for (int i = 0; i < 4; i++){
     vec4 P = uPool[i];
@@ -25700,6 +25729,11 @@ void main(){
      one-pixel joint breaks up into dots along any joint that runs at a slant:
      with the floor now in shot behind the fight, the boards behind the Kid
      came back as a woven dot-screen. It keeps the flags' and kerbs' edges.) */
+  /* (round 61 repair 127f part 0, the link: the bath hall's floor program
+     lays its tiles in their own block -- pat is the checker's mean, 0.33,
+     on every pixel of it, so this line, a derivative of it, is nothing
+     there and is not compiled) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0)
   vec2 drawn = mmDrawn(pat, 0.020, 0.30) * drawable;
 #if MM_FLAGK == 1
   /* (round 61 repair 134b C: on the kitchens' near flags every joint and
@@ -25716,6 +25750,7 @@ void main(){
 #endif
   col *= 1.0 - drawn.x * uInk * 0.40;
   col += col * drawn.y * uLip * 0.40;
+#endif
 #if MM_PAT == 13
   /* (round 61 repair 114: the walk's joints are open gaps between the flags,
      the darkest line on the ground -- the moon's pools do not reach down
@@ -26151,7 +26186,11 @@ void main(){
         float tw98 = dz98/(p98.y < -1e-3 ? p98.y : -1e-3);   // the eye's line carried on to the window wall
         float xw98 = uCamera.x + p98.x*tw98;
         float aw98 = a98*tw98;                              // the wall, out along it
-        float top98 = uWinB.x + uWinB.y + (uWinB.w > 0.5 ? uWinB.z : 0.0);
+#if MM_FLOORX == 0   /* (round 61 repair 127f part 0, the link: as winLit -- the hall's windows round-headed, the pool's screen square and its middle bay soft) */
+        float top98 = uWinB.x + uWinB.y + uWinB.z;
+#else
+        float top98 = uWinB.x + uWinB.y;
+#endif
         float svT = sE98 - top98/max(aw98 - a98, 0.3);
         float svS = sE98 - uWinB.x/max(aw98 - a98, 0.3);
         float lgW = svT > 0.0 ? svT*0.9 : (svS < 0.0 ? svS*svS*600.0 : 0.0);
@@ -26172,13 +26211,16 @@ void main(){
         float px98 = max(mp*max(tw98, 1.0), 0.01);                       // a pixel, as far off as the wall
         float yw98 = sE98*(aw98 - a98);                                   // the height on the wall the mirrored ray meets
         float sp98 = uWinB.x + uWinB.y;
+#if MM_FLOORX == 0
         float dw98 = abs(wx98) - hw98;
-        if (uWinB.w > 0.5 && uWinB.w < 1.5 && yw98 > sp98 && yw98 < sp98 + hw98) dw98 = length(vec2(wx98, yw98 - sp98)) - hw98;
+        if (yw98 > sp98 && yw98 < sp98 + hw98) dw98 = length(vec2(wx98, yw98 - sp98)) - hw98;
         float in98 = 1.0 - smoothstep(-0.03 - px98, 0.03 + px98, dw98);
-        if (uWinB.z > 1.45) in98 = exp(-wx98*wx98/(hw98*hw98)*5.0);       // (a whole glazed screen has no sides here: its middle bay, soft, as it was)
+#else
+        float in98 = exp(-wx98*wx98/(hw98*hw98)*5.0);       // (a whole glazed screen has no sides here: its middle bay, soft, as it was)
+#endif
         float bk98 = clamp(2.0*uWinM.z/px98 - 0.5, 0.0, 1.0);             // the bars, only while a bar is a pixel or more
-        float bv98 = uWinM.x > 0.0 ? 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((wx98 - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x) : 0.0;
-        float bh98 = uWinM.y > 0.0 ? 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((yw98 - uWinB.x - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y) : 0.0;
+        float bv98 = 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((wx98 - uWinO.x)/uWinM.x + 0.5) - 0.5)*uWinM.x);
+        float bh98 = 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((yw98 - uWinB.x - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y);
         float tr98 = step(svT, 0.0)*step(0.0, svS);                       // where the mirror angle lands inside the window's height
         in98 *= 1.0 - 0.85*bk98*max(bv98, bh98*tr98);
         s98 += uWinC*(uWinL.w*0.23*in98*exp(-lgW)*step(0.0, tw98));
