@@ -27108,13 +27108,29 @@ void main(){
      as a worn top catches a lamp (a tenth at most: its brightest under the
      tip's). Joints, chips and shaded arrises take none of it (r147fT, as
      147f), nor the straw; the middle floor, under a light of 3, as it was.
-     No new light, no pool. */
+     No new light, no pool.
+     ROUND 61 REPAIR 147h B: CANDLELIGHT ON A DEEP GROUND. Both of 147g's
+     judges, in the winner: the lamplit flags "pulled slightly off pure
+     orange toward the stone's own grey or buff, keeping their dark
+     joints" / "a slightly cooler, darker falloff away from the lamp pools
+     so the warm light reads as candlelight against a deep ground". At the
+     lamp's core (f147 near 1) less of its amber is kept -- the stone's
+     pull 0.45 -> 0.64 of 147c's, so the sheen there is a warm buff on the
+     stone, not an orange -- and its top a shade brighter to hold its
+     value (p95 not lowered); away from the core, over the falloff (c147,
+     where a flag is lit but not in the core), the light goes into a
+     cooler grey-brown and a little darker, sooner, so the warmth lies
+     only round the lamp. Joints, chips and shaded arrises take none of
+     it (r147fT, as before), nor the straw; the middle floor, under a light
+     of 3, as it was. No new light, no pool. */
   {
     float q147 = mmLum(col)/max(mmLum(alb), 1e-5);
     float k147 = smoothstep(3.0, 11.0, q147)*r147fT*(1.0 - g147C);
     float f147 = smoothstep(5.0, 13.0, q147);
-    g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.55*f147)), 0.95);
-    col *= 1.0 + 0.10*k147*f147;
+    float c147 = k147*(1.0 - f147)*(1.0 - f147)*(1.0 - f147);
+    g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.36*f147)), 0.95);
+    g134H = mix(g134H, vec3(1.12, 1.04, 0.94), 0.45*c147);
+    col *= 1.0 + 0.17*k147*f147 - 0.28*c147;
   }
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
