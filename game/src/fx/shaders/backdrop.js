@@ -18173,6 +18173,7 @@ void main(){
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
+  float r134Sh = 1.0, r134So = 1.0, r134Pf = 0.0;   // (round 61 repair 134d C: how much of the lamps' sheen this pixel holds -- none in a joint or a cut -- and how much of the flag's sooty body is in it)
 #endif
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
 #if MM_R25W == 4
@@ -20840,6 +20841,36 @@ void main(){
       r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp))*(1.0 - crm);
       r134Pol = wp*(1.0 - 0.35*dot(dq134, dq134))*(1.0 - jl)*(1.0 - bz);
       r134Kh = kh;
+      /* ROUND 61 REPAIR 134d C (survey 44, both weakest-judges: the near
+         floor "a grey pavement ... the most lifted dark of any floor in the
+         house" -- p5 36 -- and "the softest floor in the house ... the
+         flagstone joints are blurred bands"). Probed: with the lamps' sheen
+         taken off, the near middle floor fell from 75 to 15 -- its grey is
+         the SHEEN of the chandeliers and the key on the wet flags, laid as
+         one veil over face, joint and cut alike (the crypt's case, 129b);
+         the near pools and the foot lamp are the rest. So the sheen is held
+         by the stone's own top only: none in a joint or a bite's floor, a
+         little in a pit, a dark grain, a crack, a broken corner's line or a
+         riven step's foot, a third less on a chamfer turned from the fire and
+         a fifth more on one turned to it -- the near and middle floor,
+         where those are drawn a pixel or more; far off, before the range,
+         the fire's sheen lies as it did. And each flag's body below it
+         (r134So, at the light) by its own stone: the lighter flags, and
+         some others by their own hash (pol, about half), worn and
+         polished -- their value kept, a step over, their sheen a tenth
+         more and the lamps on them a little warmer (r134Pf): the lit tops;
+         the rest SOOTY, a step and a half down, their sheen less -- all
+         but a sooty flag's lit lips and the crumbs, which keep their value.
+         Near and middle floor; far off, before the range, as it was. */
+      {
+        float nrS = 1.0 - smoothstep(0.010, 0.022, mp);
+        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
+                 * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
+        float pol = smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3);
+        r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
+        r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
+        r134Pf = pol*nrS;
+      }
     }
 #endif
 #if MM_R25W == 1 || MM_R25W == 3
@@ -25139,8 +25170,20 @@ void main(){
      fire's light keeps its colour (f134), so the flags before the range
      glow; none on the rug or its fringe. Each warm term below goes through R134W; the moon's lamp is
      gathered apart (c134) and keeps its own colour. */
+  /* ROUND 61 REPAIR 134d C (survey 44's weakest-judges: "a grey
+     pavement", "mauve-grey ... no true darks"; 134c took the lamps'
+     orange off the stone and left its body value where it was, so the
+     darks lifted and greyed). A sooty flag's body a deep stone -- a step
+     and a half down, its own umber a little deeper -- under every lamp's
+     light on it; its lit lips turned to the fire and the crumbs keep
+     theirs, and the sheen keeps the face's value as it was (a134, reflA
+     below); a polished flag a step over its old value, the lamps laid on
+     it a little less far into the stone's hue, so their warmth stays on
+     the lit tops. The darks go down, the lit tops stand. */
+  vec3 a134 = alb;
+  alb *= mix(vec3(1.0 + 0.08*r134Pf), vec3(1.08, 0.96, 0.80)*0.64, r134So*(1.0 - rugCov)*(1.0 - uIsCeiling));
   g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
-  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - rugCov)*(1.0 - uIsCeiling);
+  g134S = 0.80*(1.0 - 0.75*r134Lt)*(1.0 - 0.30*r134Pf)*(1.0 - rugCov)*(1.0 - uIsCeiling);
   vec3 c134 = vec3(0.0), f134 = vec3(0.0);
 #endif
 #if MM_RUGK == 6
@@ -25292,6 +25335,7 @@ void main(){
 #endif
 #if MM_FLAGK == 1
   wetK *= 1.0 + 0.30*r134Pol*(1.0 - rugCov);   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash)
+  wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
 #endif
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
@@ -25310,6 +25354,9 @@ void main(){
   /* ...and what the water does to each lamp, taken ONCE here and not inside
      the lamp loop: exactly the tile's terms wherever there is no water */
   vec3  reflA = alb;
+#if MM_FLAGK == 1
+  reflA = a134;   // (round 61 repair 134d C: the sheen off the stone's face at its old value -- the soot is in its body)
+#endif
   float ripX = 0.0, wideK = 1.0, lenK = 0.30, specP = 30.0, specK = 1.0;
 #if MM_FLOORX >= 1
   if (water > 0.001) {
