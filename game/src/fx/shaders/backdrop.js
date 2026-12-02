@@ -21936,6 +21936,12 @@ void main(){
       bool ke7 = e > kh;   // (147c part 0, the link: selects, not a branch)
       kY = ke7 ? dk.y : kY; kXk9 = ke7 ? dk.x : kXk9; kh = ke7 ? e : kh;
     }
+    /* (ROUND 61 REPAIR 147c C: the near bed drawn on through the bay in
+       front of its crown -- see nrK9, below -- at the bed's own height: a
+       clump the field's own way, its middle in the bay, in the floor's
+       metres as the dog's hollow is) */
+    float bq147 = length((w - vec2(-0.17, -0.07))/vec2(0.36, 0.26));
+    kh = max(kh, 0.62*smoothstep(0.0, 1.0, 1.10 - bq147) - smoothstep(1.0, 1.3, bq147));
     /* (lumped: its outline broken at a stride's scale, never an oval mat --
        nL, above) */
     m = max(m, 0.44 + 0.40*kh + 0.20*(nL - 0.5));
@@ -22065,6 +22071,12 @@ void main(){
     float top9 = smoothstep(0.545, 0.565, mD9)*uStraw;
     vec2 dmD9 = vec2(dFdx(mD9), dFdy(mD9));
     float foot9 = smoothstep(0.530, 0.555, mE)*uStraw;
+    /* (147c C: on the near drift -- its stalks lie where they are, 147 A --
+       the bed's top is its footprint: where the field dipped in front of the
+       crown the top, looked for a heap's height down the screen, fell in the
+       dip and a band of the bed was drawn as a face and a thinning edge.
+       nrK9 below, taken here) */
+    top9 = max(top9, foot9*smoothstep(0.015, 0.011, mp)*(1.0 - k9d)*(1.0 - (1.0 - k9d)*smoothstep(0.0050, 0.0060, mpp.x)));
     float body = max(foot9, top9);
     float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
     bool hp9 = max(mE, mD9) > 0.43;
@@ -22121,6 +22133,26 @@ void main(){
          centres were taken a whole cell-offset away and it drew nothing) */
       float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0, stSy = 0.0, stL2 = 0.0;
       float nrK9 = nr9*(1.0 - k9d)*(1.0 - tz9);   // (133b A: the near drift, not the tuft)
+      /* ---- ROUND 61 REPAIR 147c C: THE DARK ARC -------------------------------
+         Survey 43's two pair judges: "an odd curved dark arc across the
+         straw at about x 470-640, y 720-800", "an unexplained dark arc (a
+         rounded shadow from something out of frame)". Probed (with the props
+         off it stays; then term by term, coloured): no pool, no prop, not
+         the dog's hollow (that lies left of it) -- the near drift's own
+         outline. In front of the crown its field dips into a bay that opens
+         to the frame's foot: the bay is bare flags, but the stalks of both
+         arms reach across it, so it read as straw in shadow; and over it the
+         crown's edge was drawn as the near FACE of a heap a hand high
+         (face9, 109c's -- the footprint not under the top, a stop down), its
+         gaps giving way to the flags (eTh9), the foot's pen line round it,
+         its lit lip on top: a dome-shaped dark band. On the near drift the
+         straw is drawn through it at its neighbours' value: the bed laid on
+         over the bay (the clump at kh, above), its top its footprint (top9,
+         above -- no face, no thinning, no pen line inside the bed) and no
+         lip; the bed's own light (its crown, its slope to the lantern, its
+         thinning outer edges) is what shapes it. The far heaps keep their
+         faces */
+      lip9 *= 1.0 - nrK9;
       /* ---- ROUND 61 REPAIR 147 A: THE NEAR DRIFT A STRAW BED ------------
          Survey 42's weakest-judge, the WORST room in the house: the near
          straw "orange confetti: short hot-orange flecks, all the same length
