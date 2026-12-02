@@ -21998,8 +21998,22 @@ void main(){
        front of its crown -- see nrK9, below -- at the bed's own height: a
        clump the field's own way, its middle in the bay, in the floor's
        metres as the dog's hollow is) */
-    float bq147 = length((w - vec2(-0.17, -0.07))/vec2(0.36, 0.26));
-    kh = max(kh, 0.62*smoothstep(0.0, 1.0, 1.10 - bq147) - smoothstep(1.0, 1.3, bq147));
+    /* (ROUND 61 REPAIR 147d B -- both of 147c's judges: "remove what is
+       left of the dark arc under the foreground straw so the bed simply
+       thins out over stone"; "the faint dark arc under the near straw
+       removed entirely, so the bed's near edge is lit straw, not shadow".
+       Probed (the bed's field, mU9, along the frame at x 520-640): between
+       the clump and the crown it fell into a VALLEY at y 732-750 -- the
+       clump's far rim falling away before the crown rose -- and the bed is
+       lit by its own height (its crown light, cr7 and pc9; its matted gold
+       and its third layer of stalks), so the valley drew a dark arc over
+       the clump. The clump now reaches back into the crown and right into
+       the drift's right arm (0.60 m behind its middle where it was 0.26,
+       0.62 m to its right where it was 0.36), a little higher, so the bed
+       rises without a dip from the frame's foot to its crown, and thins
+       toward the frame's foot as before) */
+    float bq147 = length((w - vec2(-0.17, -0.07))/vec2(w.x > -0.17 ? 0.62 : 0.36, w.y > -0.07 ? 0.60 : 0.26));
+    kh = max(kh, 0.72*smoothstep(0.0, 1.0, 1.10 - bq147) - smoothstep(1.0, 1.3, bq147));
     /* (lumped: its outline broken at a stride's scale, never an oval mat --
        nL, above) */
     m = max(m, 0.44 + 0.40*kh + 0.20*(nL - 0.5));
@@ -22597,6 +22611,15 @@ void main(){
          each heap), thinner across the open flags but never swept bare */
       float drift = 0.04 + 0.12*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
                   + 0.90*smoothstep(0.36, 0.50, mE);
+      /* (ROUND 61 REPAIR 147d B -- 147c's judge 1: "some loose stalks lying
+         on the flags around the bed so it sits in the light and is not a
+         pasted patch". Round the near bed, out to 30 cm past its steep
+         edge, a few more loose stalks on the flags; on the near floor none
+         a stub -- a stub there, two pixels long down the screen, was a dot)
+         -- and each one's underside, the edge it lies on away from the
+         lamps, a step darker, below) */
+      float nS7 = smoothstep(0.015, 0.011, mp);
+      drift += 0.30*nS7*eSt9*(1.0 - smoothstep(0.08, 0.30, dT9));
       float strw = 0.0, strT = 0.0, strU = 0.0, strS = 0.0;
       /* (round 61 repair 97: each stalk lit along its far side, a shade
          along its near one -- the lit/shadow pair -- and a stalk's width
@@ -22630,7 +22653,7 @@ void main(){
            cut square) */
         float h5 = fract(hh.x*13.7 + hh.y*5.3);
         vec2 a5 = min(o5, 1.0 - o5)/max(abs(dir), vec2(1e-3));
-        float L = min((h5 < 0.20 ? 0.020 + 0.07*h5 : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
+        float L = min((h5 < 0.20 ? (0.020 + 0.07*h5)*(1.0 + 1.4*nS7) : 0.050 + 0.075*(h5 - 0.20))*(0.85 + 0.30*hh.y), 0.20*min(a5.x, a5.y) - 0.006);
         float t = clamp(dot(v, dir), -L, L);
         vec2 dv = v - dir*t;
         float s5 = t/L;
@@ -22645,7 +22668,8 @@ void main(){
       /* (ROUND 61 REPAIR 109e A: a loose stalk in the straw's three values --
          its shade side a dark ochre, its lit side gold, and only its end
          toward the lamps, on its lit side, cream) */
-      alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit), strw*0.70);
+      alb = mix(alb, vec3(mmLum(uMid))*(1.0 + 0.6*strT)*uStraw*mix(vec3(2.5, 1.85, 0.85)*(0.66 + 0.62*sLit), vec3(2.48, 2.31, 1.76), smoothstep(0.50, 0.92, strS)*sLit)
+                    *(1.0 - 0.28*smoothstep(0.20*sW97, 0.80*sW97, -strU)), strw*0.70);   // (147d B: its underside a step darker)
       r44Jl *= 1.0 - strw; r44Ar *= 1.0 - strw; r44An *= 1.0 - strw;
       g147C = max(g147C, strw);
     }
