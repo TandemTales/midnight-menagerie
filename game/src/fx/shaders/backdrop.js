@@ -21459,6 +21459,12 @@ void main(){
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(0.481 + 0.13*sin(w.x*0.61 + uSeed)*sin(w.y*0.47 + 1.3*uSeed)
                                                      + 0.07*sin((w.x + w.y)*1.13 + 2.0*uSeed),
                                               0.46, max(uCrisp*0.70, uNearCalm)));
+#elif MM_FLAGK == 1
+  /* (round 61 repair 134c, the link: the Kitchens' near floor is calm 0.95
+     in both rooms and never crisp -- the cloud a twentieth of its weight, a
+     level at most -- so its three noise taps are laid to its mean, 0.46,
+     whose value the flags' own drawing carries) */
+  vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
 #else
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(mmFbm3(w*0.42 + uSeed), 0.46, max(uCrisp*0.70, uNearCalm)));
 #endif
