@@ -24272,7 +24272,7 @@ void main(){
          Arithmetic only; the one noise tap the old mat took, no more. */
       float Lm = (mmLum(mix(uDeep, uMid, 0.60))*0.83 + uAlbLift)*5.45;   // (the floor's mean value, without the checker or the grout)
       vec2 toE = (uCamera.xz - vWorld.xz)/max(uCamera.y, 0.3);  // the ray to the eye, per metre it climbs
-      vec2 qt = rp + toE*0.026;                                 // where it stands at the slats' top
+      vec2 qt = rp + toE*0.020;                                 // where it stands at the slats' top (127e C: 2.0 cm, was 2.6 -- the gaps open to the tile)
       float qbx = abs(rp.x + toE.x*0.012) - uRug.z + 0.16;      // ...and at the battens' top, across from a batten
       float qby = rp.y + toE.y*0.012;
       const float SW8 = 0.035, SP8 = 0.13;                      // half a slat's width; the pitch (a 6 cm gap)
@@ -24311,7 +24311,8 @@ void main(){
          a sixth up) at the same mean, and each its own cast, from redder heartwood to a weathered
          grey-brown at the same value; all from the board's hash */
       vec3 teak = vec3(0.29, 0.25, 0.20)*Lm*(0.78 + 0.44*h8)*(1.0 - 0.22*step(0.86, h8b) + 0.18*step(h8b, 0.12))
-                *mix(vec3(1.120, 0.977, 0.875), vec3(0.929, 1.010, 1.111), fract(h8*5.31))
+                *(fract(h8*5.31) < 0.5 ? mix(vec3(1.16, 0.95, 0.82), vec3(1.06, 1.02, 0.86), 2.0*fract(h8*5.31))
+                                       : mix(vec3(1.06, 1.02, 0.86), vec3(0.92, 1.00, 1.10), 2.0*fract(h8*5.31) - 1.0))   // (127e C: three woods)
                 *(0.90 + 0.16*mmNoise(vec2(qt.x*2.4 + sid*3.1, sid)));
       /* the top: the grain along the board, wandering a little, two or three
          figure lines across it; the treads rubbed paler and duller in the
@@ -24334,6 +24335,31 @@ void main(){
       float fg8 = (1.0 - smoothstep(0.004 + 0.5*mp, 0.011 + 1.2*mp, abs(vT - SW8*0.62*sin(qt.x*(2.2 + 3.0*h8b) + h8*19.0))))
                 * smoothstep(-0.3, 0.7, sin(qt.x*(4.0 + 5.0*h8b) + h8*31.0));
       top8 *= 1.10 - (0.24 + 0.30*wr8)*fg8;
+      /* ROUND 61 REPAIR 127e C: EACH SLAT ITS OWN WOOD (survey 42, both
+         weakest-judges: "a stack of flat planks", "smooth orange plastic
+         planks, with no tile showing between the slats"). Each board's top
+         was one even orange along its whole length. Now each is its own
+         plank: its cast one of three woods (a redder heartwood, a golden
+         one, a weathered grey-brown) at the same value, the orange a little
+         less sweet; its figure coming and going along it at the board's own
+         pace; three long grain lines down it, each wandering a little and
+         fading in and out along the board, drawn never under a pixel and
+         only while they are two or three pixels apart; and both its long
+         arrises worn -- the wood rubbed pale and silvered where feet catch
+         them, in patches of its own along each edge. Between the boards
+         the wet tiles show: the slats 2.0 cm high (2.6), so the gaps open
+         to the floor at a low eye, and the tile there keeps its glaze and
+         its wet film (below). */
+      top8 = mix(vec3(mmLum(top8)), top8, 0.86);
+      top8 *= 1.0 + 0.11*sin(qt.x*(1.7 + 2.1*h8b) + h8*17.0)*sin(qt.x*(4.3 + 3.7*fract(h8*2.9)) + h8*7.0);
+      vec3 gx8 = vec3(-0.60, 0.05, 0.57)*SW8 + 0.005*sin(qt.x*vec3(3.1, 2.3, 3.7) + h8*vec3(5.0, 9.0, 13.0));
+      vec3 gc8 = clamp((max(0.0025, 0.9*mpp.y) - abs(vT - gx8))/max(mpp.y, 1e-5) + 0.5, 0.0, 1.0)
+               *smoothstep(-0.2, 0.6, sin(qt.x*vec3(2.3, 3.1, 1.9)*(1.0 + h8b) + h8*vec3(3.0, 11.0, 29.0)));
+      top8 *= 1.0 - 0.16*max(max(gc8.x, gc8.y), gc8.z)*smoothstep(2.0, 3.2, 0.022/max(mpp.y, 1e-5));
+      float aE8 = SW8 - abs(vT);                                  // in from the nearer long arris
+      float aW8 = clamp((max(0.005, 1.1*mpp.y) - aE8)/max(mpp.y, 1e-5) + 0.5, 0.0, 1.0);
+      float wP8 = smoothstep(-0.3, 0.8, sin(qt.x*(5.0 + 4.0*h8b) + h8*23.0 + 2.0*step(0.0, vT))*sin(qt.x*(1.3 + h8) + h8*5.0));
+      top8 = mix(top8, vec3(mmLum(top8))*vec3(1.30, 1.26, 1.18), aW8*0.55*wP8);
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
       top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
       /* between the boards, the wet tile in the mat's own shadow; a batten
@@ -24348,11 +24374,14 @@ void main(){
       float eF8 = step(zE8, qby);
       float bv8 = mix(0.40, mix(0.62 + 0.30*ks8, 0.50 + 0.22*ks8 + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby - zE8)), eF8),
                       max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8));
-      vec3 mat8 = mix(alb*0.36, teak*bv8, bC);
+      /* (127e C: the wet tile between the boards at two-thirds of its own
+         light, not a third -- its green glaze and its joints showing through
+         the gap, the gap still the darkest thing in the mat) */
+      vec3 mat8 = mix(alb*0.68, teak*bv8, bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
       alb = mix(alb, mat8, onM);
-      tk95 *= 1.0 - onM;
+      tk95 *= 1.0 - clamp(topC + frC + bC, 0.0, 1.0);   // (127e C: the tile in the gaps keeps its glaze and its wet film -- only the boards are wood)
       puddle *= 1.0 - onM;
       rugCov = max(rugCov, onM);
       /* the drain */
