@@ -18108,6 +18108,7 @@ void main(){
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   float r80Hue = 0.0, r80Damp = 0.0;   // (round 61 repair 80: each flag warm or cool, and the damp in a few joints)
   float r129Lit = 0.0, r129Sh = 0.0;   // (round 61 repair 129b A: how much of the pixel is a lit wall of a cut -- the drawn line keeps off it -- and how much a shaded one or the dark line at its bottom, which holds no sheen)
+  float r129Fv = 1.0;   // (round 61 repair 129b B: each near flag's own sheen)
 #endif
 #if MM_FLAGK == 4 || MM_RUGK == 6
   float r44Jl = 0.0, r44Ar = 0.0, r44An = 0.0;   // (round 44 graft: the court's joints and arrises, inked on the lit colour below)
@@ -20100,14 +20101,48 @@ void main(){
                   * step(0.55, gh)*(1.0 - smoothstep(0.010, 0.020, mp));
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
       float cUp = step(cc.y, lp.y);
-      float lit = onY*step(0.5, g.y) + (1.0 - onY - onC)*0.55*step(g.x, 0.5) + onC*cUp;
-      float shd = onY*step(g.y, 0.5) + (1.0 - onY - onC)*0.55*step(0.5, g.x) + onC*(1.0 - cUp);
-      float bnd = (1.0 - smoothstep(0.0, 0.036 + 0.5*jA, sd))*(1.0 - jl);
+      /* ROUND 61 REPAIR 129b B (repair 129's judges: the joints near the
+         frame's foot "blur into soft dark smears", "soft bands 4-6 px wide,
+         with no lit or shaded lip"; surveys 41 and 42: the near floor "a
+         plain soft slab", "the candles light none of it"). Found: the arris
+         was a RAMP -- its light and shade laid over 3.6 cm and more from the
+         joint, which at the frame's foot is 12-15 px across the floor, so
+         the shade on the near side of every head joint ran into its joint as
+         one soft dark band. Now every joint a recessed channel crisp to the
+         frame's foot: the arris a CHAMFER 1.4-2.4 cm wide with a hard edge
+         onto the face (a pixel's width of edge, sized along its own normal,
+         never under 1.2 px) -- lit on the far stone's near arris, which
+         faces the eye and the key, the near stone's far arris in shade; the
+         head joints' arrises lit on the side the room's lamps are (the
+         candles', where they stand near; the key's, on the left, where none
+         does) and shaded on the other. The polish down the walk carried up
+         to the chamfer, not faded out over 13 cm. */
+      vec2 lq = vec2(0.0);
+      for (int i = 0; i < 5; i++){
+        vec2 dl = uLights[i].xy - w;
+        lq += dl*(max(uLights[i].w, 0.0)/(dot(dl, dl) + 1.0));
+      }
+      float kLf = smoothstep(-0.02, 0.02, 0.01 - lq.x);       // 1: the lamps on the left
+      float sdL = mix(1.0 - kLf, kLf, step(g.x, 0.5));         // this side's arris turned to them
+      float lit = onY*step(g.y, 0.5) + (1.0 - onY - onC)*0.70*sdL + onC*cUp;
+      float shd = onY*step(0.5, g.y) + (1.0 - onY - onC)*0.55*(1.0 - sdL) + onC*(1.0 - cUp);
+      float mqN = onC > 0.5 ? mp : (onY > 0.5 ? mq.y : mq.x);
+      float cwP = max((0.014 + 0.010*h2)/mqN, 1.2);
+      float bnd = (1.0 - smoothstep(-0.6, 0.6, sd/mqN - cwP))*(1.0 - jl);
       float wear = smoothstep(2.6, 0.4, abs(w.x));
       float nz = (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
-      pat = (0.50 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.03, 0.16, sd)*(0.14 + 0.08*h3)
+      pat = (0.50 + 0.40*slab) + 0.03*wear + wear*smoothstep(0.024, 0.07, sd)*(0.14 + 0.08*h3)
           + (0.42*lit - 0.30*shd)*bnd - 0.16*sunk*(1.0 - jl) - 0.55*kLn*(1.0 - jl)
           - jl*(0.92 - 0.35*grain) + nz;
+      /* (and the lamps' sheen, which is most of the near floor's light in a
+         pool -- see repair 129b A at wetK: a fifth of it down in the joint
+         and on a shaded chamfer, more on a lit one; and each near flag its own
+         sheen as its own value, a worn bright stone glossier than a dull
+         one, so the flags do not go to one value under the lamps) */
+      float nr129 = 1.0 - smoothstep(0.012, 0.025, mp);
+      r129Lit = lit*bnd*nr129;
+      r129Sh = max(jl*(1.0 - 0.35*grain), shd*bnd)*nr129;
+      r129Fv = mix(1.0, 0.84 + 0.42*slab, nr129);
       {
         vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*cell)/vec2(0.30, 0.20);
         vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*cell)/vec2(0.24, 0.17);
@@ -20180,8 +20215,8 @@ void main(){
           float wv = 1.40*smoothstep(0.0, 0.55, cv.y) - 1.05*smoothstep(0.0, 0.55, -cv.y);
           float cV = mix(wv, -1.25, 1.0 - smoothstep(0.20, 0.70, cv.z));
           cV = mix(cV, -0.70, 0.45*grit);
-          r129Lit = cut*clamp(cV/1.40, 0.0, 1.0)*resL;
-          r129Sh = cut*clamp(-cV/1.25, 0.0, 1.0)*resL;
+          r129Lit = max(r129Lit, cut*clamp(cV/1.40, 0.0, 1.0)*resL);
+          r129Sh = max(r129Sh, cut*clamp(-cV/1.25, 0.0, 1.0)*resL);
           pat = max(pat + cut*cV*(1.0 - 0.25*grit)*resL, min(pat, -0.55));
         }
       }
@@ -24739,7 +24774,7 @@ void main(){
      a twentieth moved its pixels by a tenth ("faint and washed out by the
      warm light"). A cut's shaded wall faces away from the lamp and holds
      little of it; its lit wall, turned up to it, a little more. */
-  wetK *= (1.0 - 0.80*r129Sh)*(1.0 + 0.40*r129Lit);
+  wetK *= (1.0 - 0.80*r129Sh)*(1.0 + 0.40*r129Lit)*r129Fv;
 #endif
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #if MM_R25W == 2
