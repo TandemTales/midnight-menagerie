@@ -26940,8 +26940,31 @@ void main(){
      the near lamps) more of that lamp's own warm colour is kept, as a
      glaze on the lit top -- none in a joint, a chip's bite or on a shaded
      arris (r147fT), none on the straw. Its value as it was: the same
-     light, its colour kept. No new light, no pool. */
-  g134S *= 1.0 - 0.42*smoothstep(3.0, 11.0, mmLum(col)/max(mmLum(alb), 1e-5))*r147fT*(1.0 - g147C);
+     light, its colour kept. No new light, no pool.
+     ROUND 61 REPAIR 147g B: GRADED, NOT FILLED. Both of 147f's judges:
+     under the near-right lamp "a flat, even orange like terracotta tile",
+     "reads as leather or wood planking rather than stone" -- the old had
+     "a warm gradient with dark joints and chipped edges", "a nicer sheen
+     falloff across each flag". 147f gave the lamp's colour back wherever a
+     flag was lit at all (its ramp was full by a light of 11, and the flags
+     under the near lamps take 6-13), so a whole flag filled one orange.
+     Now the warmth is graded by the light itself, over the near lamps'
+     whole range (f147, 5 -> 13): strongest on the part of a lit flag
+     nearest the lamp, where its light is, and falling off across the flag
+     -- and the next -- into the stone's own brown-grey, which the part
+     of a lit flag turned away from it takes further than before (0.72 ->
+     0.90 of the way); its top in the lamp's full light a shade brighter,
+     as a worn top catches a lamp (a tenth at most: its brightest under the
+     tip's). Joints, chips and shaded arrises take none of it (r147fT, as
+     147f), nor the straw; the middle floor, under a light of 3, as it was.
+     No new light, no pool. */
+  {
+    float q147 = mmLum(col)/max(mmLum(alb), 1e-5);
+    float k147 = smoothstep(3.0, 11.0, q147)*r147fT*(1.0 - g147C);
+    float f147 = smoothstep(5.0, 13.0, q147);
+    g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.55*f147)), 0.95);
+    col *= 1.0 + 0.10*k147*f147;
+  }
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
      pair on the lit colour -- see the flagstone, above) */
