@@ -24774,6 +24774,20 @@ void main(){
          gap shows one, its top arris toward the key lit -- a pixel and a
          bit, on the edge it turns to the light; the feet as they were) */
       float bE8 = clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*smoothstep(0.45, 0.65, ks8)*(1.0 - eF8);
+      /* (ROUND 61 REPAIR 127g B, 127f's two judges, both: "the battens
+         beneath showing a little more", "the mat needs visible battens".
+         Under the gaps a batten was 0.40 of its dark wood, within a shade of
+         the wet tile beside it, so a gap read as one dark slot. Now each
+         batten in a gap is its own wood a step up (0.66, about its stub's
+         top), both its top arrises lit (the one turned from the key at half
+         the other's light), so in every gap the two battens read as wood
+         across it; and the far stub's end, past the far long edge, gets the lit
+         arris the near stub's end face already has -- a pixel and a half of
+         light where its top turns down, so both stubs read as the battens'
+         ends standing on the tiles) */
+      bv8 += 0.26*(1.0 - max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8))
+           + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby + zE8))*(1.0 - eF8);
+      bE8 += 0.5*clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.35, 0.55, ks8))*(1.0 - eF8);
       vec3 mat8 = mix(alb*0.68, mix(vec3(0.29, 0.25, 0.20)*Lm*vec3(1.04, 0.96, 0.88), teak, eF8)*(bv8 + 0.60*bE8), bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
