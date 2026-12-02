@@ -21950,6 +21950,13 @@ void main(){
           inH = mix(inH, step(0.58 + 0.12*fract(hh.y*7.13 + hh.x*3.31), mU9 + frz - dot(gm9, v)), l2*(1.0 - k9d));
           inH *= mix(1.0, pG9*(1.0 - k9d*step(0.68, fract(hh.x*5.77 + hh.y*2.13))), l2);   // (133b: layer 2 only where pG9 lets it; B: on a far crown in about two cells in three)
           inH = mix(max(inH, hq7), inH*(1.0 - hq7), l2);   // (147 A: the hollow matted close, no pile over it)
+          /* (147b A: the near drift's two lower layers thinning toward its
+             edges to single stalks -- each stalk kept by how deep inside the
+             heap its own middle lies (crM7: inside the tongue's edge, or the
+             heap standing high), by its own draw, the top layer thinning
+             sooner; over the crown every one, the hollow's ring kept) */
+          float crM7 = max(smoothstep(0.02, 0.30, -dM9), smoothstep(0.56, 0.90, fM9));
+          inH *= 1.0 - nrK9*(1.0 - l2)*(1.0 - hq7)*step(mix(0.70, 0.45, lT) + 3.0*crM7, fract(hh.x*7.91 + hh.y*4.37));
           /* (ROUND 61 REPAIR 109e A -- both of 109d's judges: the strays "all
              the same short dash ... sprinkles", "rounded lozenges, not tapered
              stalks"; judge 1: the bits on the floor right of the trough "pale,
@@ -22087,6 +22094,19 @@ void main(){
          lamp, its rim's crest lit) */
       float lM7 = mmLum(mass);
       mass = mix(mass, mix(lM7*vec3(1.28, 0.96, 0.66)*1.20, mix(lM7*vec3(1.18, 1.00, 0.72)*(1.00 + 0.50*stT), mass*(0.88 + 0.35*stT), stTop), stk), nrK9*0.85);
+      /* (147b A: the bed's body -- its crown, cr7, high where the heap is
+         deep, falling away to its edges; fl7, its slope toward the lantern.
+         The top stalks lit over the crown and where it faces the lantern;
+         on its shaded side darker and warmer, an umber; the under-layer
+         stalks a step under the top, deepest and warmest low at the edges;
+         and where a top stalk lies across one under it, its thin shade on
+         that stalk, not on the gaps) */
+      float cr7 = nrK9*max(smoothstep(0.02, 0.30, -dT9), smoothstep(0.56, 0.90, mU9)), fl7 = nrK9*clamp(2.0*lam9*stp9, -1.0, 1.0);
+      float sd7 = max(-fl7, 0.0)*(1.0 - 0.5*cr7)*stk*stTop;
+      mass *= 1.0 + nrK9*mix(-0.08 + 0.12*cr7, mix(-0.25 + 0.90*cr7, 0.10 + 0.30*cr7 + 0.25*max(fl7, 0.0), stTop), stk);
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.16, 1.00, 0.74), 0.55*cr7*(1.0 - stk*stTop));   // (the crown's matted under-straw an ochre, not an orange: a hot orange there lent the grade's fringe red)
+      mass = mix(mass, vec3(mmLum(mass))*vec3(1.34, 0.92, 0.56)*0.80, 0.65*sd7 + nrK9*0.35*(1.0 - cr7)*stk*(1.0 - stTop));
+      mass *= 1.0 - nrK9*shT9*sRes*(0.50*stk*(1.0 - stTop) - 0.22*(1.0 - stk));
       mass *= (1.0 - 0.20*hol7 - hol7*q7*(0.50*max(rl7, 0.0) - 0.32*max(-rl7, 0.0)))*(1.0 + rng7*(0.28 + 0.30*rl7));
       mass = mix(mass, vec3(mmLum(mass))*vec3(1.12, 1.04, 0.80)*1.22, 0.70*tip9);
       mass = mix(mass, vec3(mmLum(mass))*vec3(1.10, 1.04, 0.84)*1.18, 0.60*nrK9*pc9*stk*stTop*smoothstep(-0.3, 0.6, lam9));   // (147 A: the crest's top stalks toward the lantern straw-cream)
