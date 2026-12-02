@@ -42303,7 +42303,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
           / (kH ? (kN ? 0.058 : 0.048) : (kN ? 0.054 : 0.044));
   float kl = clamp(0.5 + 0.45*kq*kp.x + 0.55*kp.y, 0.0, 1.0)*(0.35 + 0.65*wfRound(clamp(length(kp), 0.0, 1.0)));
   vec2 kh = kp - vec2(0.36*kq, 0.40);
-  float kS = exp(-dot(kh, kh)/0.05);
+  float kS = exp(-dot(kh, kh)/0.07);
   wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.90, 0.66)*0.55*kS, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
@@ -42326,6 +42326,22 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   gWfGloss = mix(gWfGloss, 0.08*fd*max(fh, 0.0) + 0.05*smoothstep(0.05, 0.0, abs(ty - 0.015)), wfIn(min(pil, blank), px));
   gWfMoon = 0.6*wfIn(min(pil, blank), px)*smoothstep(MT - 0.1, MT + 0.1, q.y);
   gLin149 = max(wfIn(pil, px), sheet*wfIn(blank, px));
+  /* (round 61 repair 149b C, both of 149's judges: "a highlight and a
+     shadow side so the bedsteads read as round metal rather than flat tan
+     cut-outs" -- the posts and knobs sit on the prop ceiling's knee, where a
+     shade laid in their paint is pressed flat, so their form goes on the LIT
+     colour (gWgShade): the side toward the candle as it was, a dark core
+     shadow past the middle, a thin reflected light at the far edge; each
+     knob a ball turned from the candle and from above, its catchlight kept) */
+  float pX = q.x < 0.0 ? (q.x < HX + HW*0.5 ? HX : HX + HW) : (q.x > FX - FW*0.5 ? FX : FX - FW);
+  float pW = q.x < 0.0 ? (q.x < HX + HW*0.5 ? 0.046 : 0.036) : (q.x > FX - FW*0.5 ? 0.044 : 0.034);
+  float pu = clamp(kq*(q.x - pX)/pW, -1.0, 1.0);
+  float pCore = smoothstep(0.25, -0.25, pu)*(1.0 - 0.70*smoothstep(-0.45, -0.78, pu));
+  float pOn = wfIn(min(min(hpN, hpF), min(fpN, fpF)), px)*(1.0 - wfIn(min(min(blank, pil), min(knobs, fknob)), px))*(1.0 - wfIn(min(min(hCol, fCol), rail), px));
+  vec3 kn = vec3(kp, sqrt(max(1.0 - dot(kp, kp), 0.0)));
+  float kd = dot(kn, normalize(vec3(0.70*kq, 0.55, 0.45)));
+  float kCore = smoothstep(0.45, 0.05, kd)*(1.0 - 0.65*smoothstep(0.55, 0.85, length(kp))*smoothstep(0.0, -0.30, kd));
+  gWgShade *= (1.0 - 0.58*pCore*pOn)*(1.0 + (0.35*kS - 0.70*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
