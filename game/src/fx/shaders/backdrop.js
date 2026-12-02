@@ -20930,14 +20930,27 @@ void main(){
          the rest SOOTY, a step and a half down, their sheen less -- all
          but a sooty flag's lit lips and the crumbs, which keep their value.
          Near and middle floor; far off, before the range, as it was. */
-      r134So = 0.0;   // (repair 134e part 0: past 4.8 cm a pixel the block below gives 1, 0 and 0 exactly -- a branch of its own)
-      if (mp < 0.048) {
-        float nrS = 1.0 - smoothstep(0.010, 0.022, mp);
+      /* ROUND 61 REPAIR 134f A (both of 134e's judges: "the lane is barely
+         visible past the rug"; "the mid-floor band between the rug and the
+         crates given the same per-flag hue and dark joints as the near
+         floor, so the floor holds together back to the range instead of
+         fading into a uniform red-brown grid"). Probed: past the rug every
+         pixel is over 4.8 cm (the range's foot about 14), so the sheen held
+         to the stone's top, the soot and the polish all stopped at the rug,
+         and the middle floor was one sheen laid over flag and joint alike
+         (sheen off: a dark red grid). Now the sheen mask, each flag's soot or
+         polish and the walk's own sheen run on to the range: the joints
+         there dark and continuous, the walk a polished lane against the
+         sootier flags beside it. The pixel-sized terms (grain, pits,
+         cracks, scratches, the marks) keep their own fades. */
+      r134So = 0.0;   // (repair 134e part 0: past 24 cm a pixel -- 134f A; it was 4.8 -- the block below gives 1, 0 and 0 exactly -- a branch of its own)
+      if (mp < 0.24) {
+        float nrS = 1.0 - smoothstep(0.16, 0.24, mp);
         float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*lit*bnd)
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
         float pol = max(smoothstep(0.25, 0.75, 0.65*kh + 0.35*h3)*(1.0 - 0.70*sF), wp);   // (134d B: every flag on the walk polished, most beside it sooty)
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
-        r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*(1.0 - smoothstep(0.024, 0.048, mp));
+        r134So = (1.0 - max(r134Lt, crm))*(1.0 - pol)*nrS;   // (134f A: to the range, as the sheen mask)
         r134Pf = pol*nrS;
         /* ROUND 61 REPAIR 134e A (both of 134d's judges: the walk's flags
            "kept as stone rather than drifting to a flat rose-mauve
@@ -25693,7 +25706,13 @@ void main(){
      and the far lips, turned to the back wall where the windows are, take a
      little more of it (r134Lt) -- not a pool laid over them. No new light:
      the same light recoloured. Not on the rug.) */
-  col = r134W(col - c134 - 0.5*f134) + 0.5*f134
+  /* (ROUND 61 REPAIR 134f A, 134e's judge 1: "its far flanking flags still
+     go flat orange in the kitchen". On a sooty flag the fire's light too is
+     laid in the stone's own hue -- its value kept -- as every other lamp's;
+     the walk's polished flags, the lips turned to the fire and the crumbs
+     keep half its orange as they did) */
+  float k134 = 0.5*(1.0 - r134So);
+  col = r134W(col - c134 - k134*f134) + k134*f134
       + mix(c134, vec3(mmLum(c134))*vec3(0.70, 0.92, 1.36)*(1.0 + 0.6*r134Lt), (1.0 - rugCov)*(1.0 - uIsCeiling));
 #endif
 #if MM_RUND == 1 && MM_PAT == 0
