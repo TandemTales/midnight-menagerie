@@ -1,0 +1,16 @@
+SURVEY-room-bathhouse-bathhouse: A by 1 -- the slat mat's left and right board ends in A catch the light as cut, bevelled ends with a thickness under them, where B's ends are blunt and soft; the far key also keeps a few more cream tesserae at the wall foot in A.
+SURVEY-room-bathhouse-steam: B by 2 -- the far meander arm beyond the mat holds cream right across in B (past the warm stove stripe it stays cream), where A's same tesserae sink to a dull grey-brown, and B's mat boards have lit chamfered ends.
+SURVEY-room-bathhouse-pool: B by 2 -- the far meander arm beyond the mat reads as a clear cream key against the blue in B, while in A the same arm has fallen almost to black-brown and barely reads.
+SURVEY-room-bathhouse-pipes: A by 1 -- the mat's left board ends in A show lit cut faces with a step of thickness each, where B's ends are soft and flat; A's far key at the frame top is also slightly more cream.
+
+SURVEY-room-bathhouse-bathhouse / key: A by 1 -- the few far tesserae at the wall foot are faintly cream in A and nearly black in B (a tiny area; the rest of the band is identical).
+SURVEY-room-bathhouse-bathhouse / mat: A by 1 -- A's board ends are cut and lit with an end face, so the boards sit on the tiles with thickness; B's ends are blunter and read flatter.
+SURVEY-room-bathhouse-steam / key: B by 2 -- B's far arm keeps its cream value along its whole length (about 66/58/51 vs A's 52/44/40), A's dims toward the right into the shadow.
+SURVEY-room-bathhouse-steam / mat: B by 1 -- B's boards have a lit chamfer on every left end and brighter top edges, so they read as cut wood; A's ends are square and the boards flatter.
+SURVEY-room-bathhouse-pool / key: B by 2 -- B's far arm is cream (about 48/42/31) and reads at distance; A's is about 17/13/8, fading to black in the shadow beyond the mat.
+SURVEY-room-bathhouse-pool / mat: A by 1 -- A's left board ends carry a slight lit bevel where B's are blunt; B's right-hand ends glint a little more, so it is close.
+SURVEY-room-bathhouse-pipes / key: A by 1 -- the far arm along the frame top is a shade more cream in A (51/43/30 vs 44/37/26); the near arms are identical.
+SURVEY-room-bathhouse-pipes / mat: A by 1 -- A's board ends show a lit cut face and a visible step of thickness, with the batten end showing beneath; B's ends are soft and the boards look pasted on.
+
+### PATTERN
+The better versions keep the far meander tesserae near true cream even in the shadow beyond the mat (pool and steam show it most), and they give each mat board a lit cut end with a visible thickness so the boards sit on the tiles instead of lying flat on them. The two traits don't always come together: steam's better build has both, but in pool the brighter key and the better board ends belong to different versions. What they most need next: (1) a far key that holds cream at the same value wherever it runs, including where it reaches the far wall foot and the frame edge, instead of sinking toward black a few tiles back; (2) mat board ends lit and cut the same way on both ends, with the battens beneath showing a little more and a wet dark sheen or water line where the wood meets the tile; (3) a real contact shadow and a thin wet halo under the mat's perimeter so it rests on the mosaic, plus a little grain or wear on the board faces, which still read as smooth orange strips.
