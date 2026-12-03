@@ -31187,6 +31187,10 @@ float gWgShade = 1.0;
    linen -- the sheet and the pillow -- whose shoulder under the prop's
    ceiling stands higher, as the straw's and the towels' do) */
 float gLin149 = 0.0;
+/* (round 61 repair 149d B: how much of a dormitory bed's pixel is its
+   brass's glint -- a post's catchlight line, a knob's sheen -- which keeps
+   a candle gold's chroma where the prop's cap would make it a tan) */
+float gBr149 = 0.0;
 #if MM_WINGS == 2 || MM_SH40
 /* (round 61 repair 109b: the kennels' grain sack -- gE109 the feed
    corner's light WITHOUT the wing's material noise, as the yard's near
@@ -42597,7 +42601,11 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   lp = max(lp, smoothstep(0.018, 0.0, abs(kq*(q.x - FX + FW) - 0.014))*step(abs(q.x - FX + FW), 0.034));
   float lpH = smoothstep(0.014, 0.0, abs(q.y - hArch - 0.012));
   float lpF = smoothstep(0.014, 0.0, abs(q.y - fArch - 0.012));
-  vec3 ironL = vec3(0.46, 0.44, 0.48);
+  /* (round 61 repair 149d B, both of 149c's judges: "a warm candle tint
+     in the brass highlights so the posts glow like the samples' gold, not
+     just read lighter" -- the catchlight line was a grey, which the lamps
+     made a paler tan. A candle gold at the same value) */
+  vec3 ironL = vec3(0.62, 0.44, 0.17);
   wfLay(col, ink, headE, mix(iron, ironL, clamp(max(lp, lpH*wfIn(hTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, footE, mix(iron, ironL, clamp(max(lp, lpF*wfIn(fTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, rail, mix(iron, ironL, smoothstep(0.016, 0.0, abs(q.y - 0.388))*0.8), px, 0.9);
@@ -42694,7 +42702,13 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float sCw = max(0.015, 1.3*px);
   float sCd = xs - q.x - 0.125 - 0.010*sin(q.y*23.0 + seed*1.7);
   shC *= 1.0 + 0.22*smoothstep(sCw, 0.0, abs(sCd - 1.4*sCw));
-  float sCast = smoothstep(0.030, 0.004, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
+  /* (round 61 repair 149d C, 149c's judge 1: "a turned-down sheet that
+     visibly folds back and casts a soft shadow onto the quilt" -- the cast
+     was 0.030 of the bed's measure, under three pixels at the near beds.
+     Wider, held to at least five pixels, and soft: it fades from the sheet's
+     edge to nothing, never a line) */
+  float sCo = max(0.060, 8.0*px);
+  float sCast = smoothstep(sCo, 0.0, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
   /* (round 61 repair 149c C, both of 149b's judges, on 149's fall: "a
      real lit crest where the quilt turns over the mattress edge" -- the
      roll's light was laid in the paint, wide and pressed flat on the knee.
@@ -42702,8 +42716,20 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      a fold's crest, and just under it the cloth turning down into a band
      of shade before the fall; the folds, their phase and the hem as 149
      left them) */
-  float fC149 = (1.0 + 0.55*(0.85 + 0.15*fh)*smoothstep(0.017, 0.0, abs(ty - 0.010)))*(1.0 - 0.32*smoothstep(-0.006, -0.020, ty)*smoothstep(-0.065, -0.040, ty));
-  float f149 = mix((1.0 - 0.30*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
+  /* (round 61 repair 149d A, both of 149c's judges: "in both the turn is
+     barely there", "a thicker lit crest and a deeper shade band that holds
+     at Deck size" -- the crest was +-0.017 of the bed's own measure, two
+     pixels at the nearest bed and one at the far ones. Both held to the
+     PIXEL now: a rounded roll about three and a half pixels tall, brightest
+     at its top toward the candle and turning down into shade, and under it
+     a band of shade about four pixels deep, darkest where the cloth turns
+     under the roll, easing back into the fall before the patchwork
+     resumes. The folds, their phase and the hem as 149 left them) */
+  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(3.2*px, 0.028, 0.056);
+  float u149 = (ty - 0.006)/tw149, v149 = (0.006 - tw149 - ty)/hs149;
+  float fC149 = (1.0 + 0.85*(0.85 + 0.15*fh)*smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149))
+              *(1.0 - 0.55*smoothstep(-0.10, 0.12, v149)*smoothstep(1.0, 0.50, v149));
+  float f149 = mix((1.0 - 0.48*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
   ink = max(ink, (mmInkP(q.x - xs, px, 1.0)*step(shY, q.y)*0.7 + mmInkP(q.y - shY, px, 0.9)*step(q.x, xs)*0.5 + mmInkP(q.x - xs + 0.07, px, 0.7)*sheet*0.30)*wfIn(blank, px));
@@ -42750,7 +42776,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      the candle itself: a small hard near-white spot, edged in under half a
      pixel at the near beds) */
   float kC = smoothstep(0.26, 0.17, length(kh));
-  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.90, 0.66)*0.55*kS + vec3(1.0, 0.98, 0.94)*2.40*kC, px, 0.95);
+  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.76, 0.34)*0.70*kS + vec3(1.0, 0.98, 0.94)*2.40*kC, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
   china = mix(china, vec3(0.20, 0.30, 0.62), mmInkP(q.y - 0.10, px, 1.6));
@@ -42772,6 +42798,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   gWfGloss = mix(gWfGloss, 0.08*fd*max(fh, 0.0) + 0.05*smoothstep(0.05, 0.0, abs(ty - 0.015)), wfIn(min(pil, blank), px));
   gWfMoon = 0.6*wfIn(min(pil, blank), px)*smoothstep(MT - 0.1, MT + 0.1, q.y);
   gLin149 = max(wfIn(pil, px), sheet*wfIn(blank, px));
+  gBr149 = max(lpS*wfIn(min(headE, footE), px)*(1.0 - wfIn(min(blank, pil), px)), clamp(1.6*kS, 0.0, 1.0)*wfIn(min(knobs, fknob), px));   // (149d B: see gBr149)
   /* (round 61 repair 149b C, both of 149's judges: "a highlight and a
      shadow side so the bedsteads read as round metal rather than flat tan
      cut-outs" -- the posts and knobs sit on the prop ceiling's knee, where a
@@ -42793,7 +42820,12 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      core shadow beside it as 149b left it; each knob's spot lifted past
      the sheen around it) */
   float pSp149 = smoothstep(0.15, 0.0, abs(pu - 0.45));
-  gWgShade *= (1.0 - 0.58*pCore*pOn)*(1.0 + 0.70*pSp149*pOn)*(1.0 + (0.35*kS + 0.95*kC - 0.70*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
+  /* (round 61 repair 149d B, judge 1: "more contrast between the brass's
+     dark core and its highlight, so the bedsteads glint in the candlelight"
+     -- the range grown from both ends: the core a step deeper on the far
+     side of each post and the lower far side of each knob, the specular
+     line a step brighter; nothing lit dimmed) */
+  gWgShade *= (1.0 - 0.72*pCore*pOn)*(1.0 + 0.90*pSp149*pOn)*(1.0 + (0.35*kS + 0.95*kC - 0.84*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
@@ -50705,6 +50737,13 @@ void main(){
 #else
   if (vShape > 7.5 && vShape < 8.5) { satK = max(uPropSat, 0.40); satM = max(uPropSatMax, 0.58); }   // (round 61 repair 40: 0.30 / 0.46 -- lit, the deal came back grey)
 #endif
+#endif
+#if MM_SH51
+  /* (round 61 repair 149d B, both of 149c's judges: "a warm candle tint in
+     the brass highlights so the posts glow like the samples' gold, not just
+     read lighter" -- the bedsteads' glint is gilt's chroma, as the ballroom's
+     gilt chair's; the rest of the bedstead keeps the room's cap) */
+  satK = mix(satK, max(satK, 0.58), gBr149); satM = mix(satM, max(satM, 0.80), gBr149);
 #endif
   if (sat > satK) {
     float over = sat - satK;
