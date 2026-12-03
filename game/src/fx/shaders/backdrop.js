@@ -37589,6 +37589,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* the layers: on the front by height, on the end carried round it */
     float yL = face > 1.5 ? (slp > 0.5 ? yE1 : yE0) : o.y;
     float yb = bH*0.5 + (yL - bH*0.5)*(1.0 + 0.10*pin) + 0.006*sin(o.x*7.0 + sB*3.0) + 0.003*sin(o.x*19.0 + yL*9.0 + seed);
+    /* (repair 150b B: and every lip drawn down into the twine's bite, so
+       each kinks into the groove where the cord holds it) */
+    float pinG = 1.0 - smoothstep(0.0, 0.028, twx);
+    yb += 0.016*pinG*pinG;
     float t0 = yb/LH + phT;
     /* (round 61 repair 150 -- survey 43's two weakest-judges: "one repeated
        grass texture", "one ochre with horizontal tuft dashes"; repair 138's
@@ -37654,6 +37658,23 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float pK = step(0.80, fract(hS.x*41.3))*(1.0 - mL), pU = step(0.80, fract(hS.y*41.3))*(1.0 - mU);
     float pB = bi > kC + 0.5 ? pU : (bi < kC - 0.5 ? 0.0 : pK);
     float pA = bi > kC + 0.5 ? 0.0 : (bi < kC - 0.5 ? pK : pU);
+    /* (repair 150b B -- both repair 150 judges: "in neither does the twine
+       really bite in", "the twine lies flat on the surface". The cord SUNK:
+       the straw of each lip (the tufts, and on the top its laid stalks)
+       standing over its edges, so its width comes and goes; either side a
+       groove in shade (deeper on its lower side over the top, and away from
+       the key on the front); past the groove the straw bulging out of the
+       bite, its crown turned up to the lamps; over the top arris the arris
+       itself drawn in with it and the bulge following it round) */
+    float tLp = clamp(3.4 - (1.0 - bf)*hF/pxs, 0.0, 1.0)*(0.4 + 0.6*tL);
+    float hwT = 0.0085*(1.0 - 0.42*tLp*step(face, 0.5));
+    float tw = twx - hwT;
+    float sd0 = abs(tx0) - twC;
+    float gW = max(0.0045, 2.0*pxs);
+    float grv = (1.0 - smoothstep(0.0, gW, tw))*step(0.0, tw);
+    float lwS = face > 0.5 && face < 1.5 ? step(0.0, sign(tx0)*sd0) : step(0.0, -kk*sign(tx0)*sd0);
+    float bul = smoothstep(0.6*gW, gW + 0.003, tw)*(1.0 - smoothstep(gW + 0.006, gW + 0.032, tw));
+    float bulK = bul*(1.0 - 0.55*lwS);
     /* (repair 150: each course its own value -- stepped on round the golden
        angle, so no two neighbours match -- and its own straw: gold, a
        greener cut, or sun-bleached) */
@@ -37741,11 +37762,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* the long face: lit toward the key, a stop down away from it */
       c *= frS*(0.86 + 0.26*smoothstep(-1.0, 1.0, kk*o.x/bL));
       /* (repair 150: either side of each twine the flakes swell out of its
-         bite, their faces turned up to the light a little more) */
-      c *= 1.0 + 0.18*smoothstep(0.0090, 0.0150, twx)*(1.0 - smoothstep(0.022, 0.060, twx))*(1.0 - und);
+         bite, their faces turned up to the light a little more -- 150b: a
+         bulge with a crown, out of a groove) */
+      c *= (1.0 + 0.36*bulK*(1.0 - und))*(1.0 - 0.60*grv);
       /* (and each lip on the LIT colour, past the prop ceiling's knee, which
          pressed it back into the flake's body) */
-      gWgShade = mix(1.0, 1.0 + (0.08 + 0.52*fract(bh*5.3 + bt))*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL), onX);
+      gWgShade = mix(1.0, 1.0 + (0.08 + 0.52*fract(bh*5.3 + bt))*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
     } else if (face < 1.5) {
       /* the top: lit, its stalks laid along it (two staggered layers of
          short strokes, each held inside its own cell -- round 47's) */
@@ -37762,7 +37784,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float tY = (o.y - bH)/0.12;
       tS *= 1.0 - 0.18*mmInkP((fract(tY*3.0 + 0.35*fract(sB*0.618)) - 0.5)*0.040, pxs, 1.0)*step(0.35, fract(hr*5.3))*mmLod(0.040, pxs);
       /* its near edge, the arris, catching the lamp */
-      tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs, pxs, 1.6);
+      tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bulK);
+      tS *= (1.0 + 0.36*bulK)*(1.0 - 0.55*grv);
       gWgShade = mix(1.0, tS, onX);
     } else {
       /* the cut end: in its own shade (lit only when the key is round that
@@ -37843,9 +37866,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        straw, its twist catching the lamp, and its shadow on the straw on
        the side away from the key */
     float onBl = step(face, 1.5)*step(part, 19.0);
-    float tw = twx - 0.0085;
     float onT = clamp(0.5 - tw/pxs, 0.0, 1.0)*onBl;
-    float sd0 = abs(tx0) - twC;
     float twSh = (1.0 - smoothstep(0.0, 0.016, tw))*step(0.0, tw)*step(0.0, -kk*sign(tx0)*sd0);
     c *= 1.0 - 0.34*twSh*onBl;
     vec3 sis = vec3(0.70, 0.58, 0.38)*E*2.45*(face > 0.5 ? 1.12 : 0.92)*(0.86 + 0.20*smoothstep(-1.0, 1.0, kk*o.x/bL));
@@ -37853,6 +37874,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* (repair 150: lit on its top -- where it bends over the arris onto the
        top it catches the lamps) */
     sis *= 1.0 + 0.45*clamp(3.0 - abs(o.y - bH)/pxs, 0.0, 1.0);
+    sis *= 0.94 + 0.44*smoothstep(-hwT, hwT, (face > 0.5 ? -1.0 : sign(kk))*sign(tx0)*sd0);
     c = mix(c, sis, onT);
     ink = max(ink, mmInkP(tw, pxs, 1.0)*0.80*onBl*onX);
     /* the heap at their foot: loose stalks lying every way, each lit along
