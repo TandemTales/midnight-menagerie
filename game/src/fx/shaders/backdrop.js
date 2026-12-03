@@ -42155,11 +42155,8 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      phase warped by the bed's own seed, so no two beds hang alike and no
      fold falls on a beat -- and its hem follows them, a crest hanging a
      little lower than the trough beside it) */
-  /* (round 61 repair 149b B, both of 149's judges: "a flat panel with a
-     wavy hem" -- eight folds a bed were too fine to read at 1x: two or
-     three broad ones, and the hem following them deeper) */
-  float bph = q.x*9.0 + 1.5*sin(q.x*3.3 + seed*1.3) + seed;
-  float hem = 0.205 - 0.040*cos(bph);
+  float bph = q.x*15.0 + 2.0*sin(q.x*4.1 + seed*1.3) + seed;
+  float hem = 0.205 - 0.028*cos(bph);
   float blank = max(max(HX + 0.04 - q.x, q.x - FX + 0.03), max(hem - q.y, q.y - MT - 0.025*sin(q.x*4.0 + seed)));
   /* (round 61 repair 149b A: the pillow plumper and longer, so its crown
      shows past the washstand and the nearer bed's foot) */
@@ -42217,7 +42214,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   const float XC = FX - 0.12;                  // where the cloth turns round the foot
   float endF = clamp((q.x - XC)/max(px, 1e-5) + 0.5, 0.0, 1.0);
   const float PS = 0.15;
-  vec2 pq = vec2(q.x + 0.052*fs*fd + max(q.x - XC, 0.0)*1.6, 0.40 - ty*vs + 0.024*fh*fd*step(ty, 0.0))/PS;
+  vec2 pq = vec2(q.x + 0.032*fs*fd + max(q.x - XC, 0.0)*1.6, 0.40 - ty*vs + 0.016*fh*fd*step(ty, 0.0))/PS;
   vec2 pc = floor(pq);
   vec2 pf = fract(pq) - 0.5;
   float ph = mmHash21(pc + floor(seed*7.0));
@@ -42238,13 +42235,8 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   /* the cloth: each fold's crest lit along its top and on its side toward
      the candle, the trough between in shade; the fall darker toward the hem,
      under the mattress's edge; its top rolled and lit */
-  /* (round 61 repair 149b B: "real fold shading where it breaks over the
-     mattress edge and hangs" -- each trough a broad shade the patchwork's
-     own contrast cannot hide, each crest lit; and under the lit roll at
-     the mattress's edge, the cloth turning under it into shade) */
-  vec3 bC = pat*(1.12 + fd*(0.40*fh + 0.30*kq*fs))*(1.0 - 0.45*fd*smoothstep(0.2, -0.9, fh))*(1.02 + 0.40*smoothstep(0.2, MT, q.y));
+  vec3 bC = pat*(1.12 + fd*(0.30*fh + 0.30*kq*fs))*(1.02 + 0.40*smoothstep(0.2, MT, q.y));
   bC *= 1.0 + 0.55*smoothstep(0.05, 0.0, abs(ty - 0.015));
-  bC *= 1.0 - 0.45*exp(-(ty + 0.07)*(ty + 0.07)/0.0012);
   /* the mattress's foot: the cloth turned round it, its end a face of its
      own -- lit if it faces the candle, in shade if it does not -- and the
      arris where it turns catching the light */
@@ -42265,7 +42257,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink, seam*0.55*lodP*wfIn(blank, px)*(1.0 - sheet));
   bC *= (1.0 - 0.25*stitch*lodP)*(1.0 + 0.30*lip*lodP*(1.0 - bandB));
   /* a fold's trough drawn where the fall is deep enough to hold one */
-  ink = max(ink, mmInkP(abs(fract(bph/6.2832) - 0.5)*6.2832/9.0, px, 0.9)*smoothstep(0.25, 0.75, drop)*wfIn(blank, px)*0.40*(1.0 - sheet));
+  ink = max(ink, mmInkP(abs(fract(bph/6.2832) - 0.5)*6.2832/15.0, px, 0.9)*smoothstep(0.25, 0.75, drop)*wfIn(blank, px)*0.40*(1.0 - sheet));
   ink = max(ink, mmInkP(q.y - hem - 0.10, px, 1.1)*wfIn(blank, px)*0.8);
   bC = mix(bC, cC*0.85, smoothstep(0.028, 0.0, q.y - hem));
   /* (round 61 repair 149b A, both of 149's judges: "a clearly turned-down
