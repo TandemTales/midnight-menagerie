@@ -18189,6 +18189,9 @@ void main(){
 #if MM_RUGK == 6
   float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
   float r147fJ = 0.0, r147fT = 1.0;   // (round 61 repair 147f A: the middle floor's joints, and how much of the pixel is a flag's top, which holds the lamps' sheen)
+#if MM_RUGK == 6
+  float fbA153 = 0.0, fbS153 = 0.0;   // (round 61 repair 153 part 0: the floor's cloud and its wet smear, taken with the flags' grain below)
+#endif
 #endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
@@ -20529,7 +20532,16 @@ void main(){
        programs, MM_FLAGK 2 and 3, never take the plain flags and do not
        compile them) */
 #if MM_RUGK == 6
-    float fb97 = mmFbm3(w*2.6 + slab)*0.22;
+    /* (ROUND 61 REPAIR 153 part 0, the link: the kennel range's three
+       three-octave clouds -- the flags' grain here, the floor's albedo
+       cloud and its wet smear below -- each the same noise at its own
+       point, taken in one loop whose count is read off uStraw, as 147i's
+       octaves are: one cloud's code, not three. The same pixels) */
+    float fb97 = 0.0;
+    for (int t = 0; t < 3 + int(min(uStraw, 0.0)); t++){
+      float f0 = mmFbm3(t == 0 ? w*2.6 + slab : (t == 1 ? w*0.42 + uSeed : w*1.4));
+      fb97 = t == 0 ? f0*0.22 : fb97; fbA153 = t == 1 ? f0 : fbA153; fbS153 = t == 2 ? f0 : fbS153;
+    }
     pat = (0.44 + 0.62*slab) - joint*0.95 + fb97;
     r147fJ = joint*smoothstep(0.007, 0.014, mp);   // (147f A: past the near floor, where repair 97's pen line is not, the joint holds no sheen)
     /* ROUND 61 REPAIR 97 (survey 30, both judges: the kennels' near floor
@@ -22188,6 +22200,8 @@ void main(){
      level at most -- so its three noise taps are laid to its mean, 0.46,
      whose value the flags' own drawing carries) */
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
+#elif MM_RUGK == 6
+  vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(fbA153, 0.46, max(uCrisp*0.70, uNearCalm)));   // (153 part 0: its cloud taken with the flags' grain)
 #else
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(mmFbm3(w*0.42 + uSeed), 0.46, max(uCrisp*0.70, uNearCalm)));
 #endif
@@ -22476,7 +22490,17 @@ void main(){
        stays, broken; the dragged drifts across the open floor go -- it is
        swept -- and each doghouse has its straw pulled out over its sill and
        heaped against its footing, a clump a stride across) */
-    float nS = mmNoise(dw*0.70 + 5.3);
+    /* (ROUND 61 REPAIR 153 part 0, the link: the drifts' slow field, the
+       tongues' lumping and the fringe's break -- nS, nL and frz, below --
+       three taps of the same noise, each at its own point, taken in one
+       loop whose count is read off uStraw (over zero here, so always
+       three): one tap's code, not three. The same pixels) */
+    vec3 nq153 = vec3(0.0);
+    for (int t = 0; t < 3 + int(min(uStraw, 0.0)); t++){
+      float n0 = mmNoise(t == 0 ? dw*0.70 + 5.3 : (t == 1 ? w*2.6 + 1.3 : w*13.0 + 2.1));
+      nq153 = t == 0 ? vec3(n0, nq153.yz) : (t == 1 ? vec3(nq153.x, n0, nq153.z) : vec3(nq153.xy, n0));
+    }
+    float nS = nq153.x;
     /* (round 47, RUTILE -- both survey-10 judges: "an empty floor scattered
        with flat orange straw strokes"; "straw bales and drifts where dogs
        drag it". REPAIR r41's rule holds -- never a barer floor -- so the
@@ -22486,7 +22510,7 @@ void main(){
        the ragged hem round a drift) */
     /* (the frame budget: the tongues from the heaps' own lumping tap, nL,
        taken here rather than a tap of their own) */
-    float nL = mmNoise(w*2.6 + 1.3);
+    float nL = nq153.y;
     float m = 0.20 + 0.30*nS + 0.34*bank;
     m = max(m, 0.20 + 0.42*smoothstep(0.57, 0.83, nL)*smoothstep(0.26, 0.58, nS));   // (round 47: drifts a stride across, in tongues where the dogs drag it)
     float kh = -1.0, kY = 0.0, kXk9 = 1.0;
@@ -22521,7 +22545,7 @@ void main(){
        nL, above) */
     m = max(m, 0.44 + 0.40*kh + 0.20*(nL - 0.5));
     /* its edge broken at a stalk's scale, never a ruled outline */
-    float frz = (mmNoise(w*13.0 + 2.1) - 0.5)*0.070*smoothstep(0.06, 0.012, mp);
+    float frz = (nq153.z - 0.5)*0.070*smoothstep(0.06, 0.012, mp);
     /* (round 61 repair 109 -- both of surveys 31's and 32's separate weakest-
        judges: "a flat yellow decal with a hard edge", "a flat yellow straw-
        patch cutout". A drift is a low loose HEAP: its slope, from the field's
@@ -25760,7 +25784,7 @@ void main(){
 #if MM_RUGK == 6
   /* (round 61 repair 97, the link budget: calm 0.5 here, never over it --
      the one arm, one fbm) */
-  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mmFbm3(w*1.4);
+  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*fbS153;   // (153 part 0: its cloud taken with the flags' grain)
 #elif MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0
   /* (round 61 repair 127c part 0, the link: the Bathhouse's near floor is
      clean -- nearFloor.clean 1, uNearClean 1 in all four of its rooms -- so
