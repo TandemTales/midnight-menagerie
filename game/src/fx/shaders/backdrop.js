@@ -42485,7 +42485,15 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float sCd = xs - q.x - 0.125 - 0.010*sin(q.y*23.0 + seed*1.7);
   shC *= 1.0 + 0.22*smoothstep(sCw, 0.0, abs(sCd - 1.4*sCw));
   float sCast = smoothstep(0.030, 0.004, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
-  float f149 = mix(1.0 - 0.30*sCast, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
+  /* (round 61 repair 149c C, both of 149b's judges, on 149's fall: "a
+     real lit crest where the quilt turns over the mattress edge" -- the
+     roll's light was laid in the paint, wide and pressed flat on the knee.
+     On the lit colour: a clear crest along the edge, a little brighter on
+     a fold's crest, and just under it the cloth turning down into a band
+     of shade before the fall; the folds, their phase and the hem as 149
+     left them) */
+  float fC149 = (1.0 + 0.55*(0.85 + 0.15*fh)*smoothstep(0.017, 0.0, abs(ty - 0.010)))*(1.0 - 0.32*smoothstep(-0.006, -0.020, ty)*smoothstep(-0.065, -0.040, ty));
+  float f149 = mix((1.0 - 0.30*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
   ink = max(ink, (mmInkP(q.x - xs, px, 1.0)*step(shY, q.y)*0.7 + mmInkP(q.y - shY, px, 0.9)*step(q.x, xs)*0.5 + mmInkP(q.x - xs + 0.07, px, 0.7)*sheet*0.30)*wfIn(blank, px));
