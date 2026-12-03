@@ -20639,7 +20639,7 @@ void main(){
       float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
       float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
       float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
-                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41, hE7)*nrE7);
+                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41 - 0.17*nrD, hE7)*nrE7);   // (147i B: the near row's arrises chipped more often, 59% -> 76% of their draws)
       /* (ROUND 61 REPAIR 147h A: and about one flag in three -- one near
          flag in two -- a CORNER CHIP, a broken spall out of one corner of
          its far arris more often than its near one (a near flag's near
@@ -20675,7 +20675,25 @@ void main(){
          near bite darker, the broken stone out of the lamps, its lip
          brighter) */
       r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
-      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD)*lip7);   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
+      /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
+         and a little edge wear along the lit near flags' joints, so the lamp
+         catches stone relief rather than only surface marks" / "the near row
+         is the largest stone on screen and still carries the fewest marks".
+         The near row's arrises chipped more often (above); and along three
+         draws in five, beside the bites, on the near flags and the row
+         behind, the arris WORN: a broken chamfer two to five pixels deep, tapering out at
+         each end of its draw -- on the far arris its lip catching the lamps,
+         on the near one a shaded bevel -- so the edge comes and goes between
+         bites, worn lips and a sharp arris. Laid in from the joint's ink,
+         never across it; on the lit colour, as the chips) */
+      {
+        float wW7 = 0.013 + (2.5 + 2.5*fract(hE7*23.1))*mq.y*max(1.0 - 0.22*uE7*uE7, 0.0);
+        float wr7 = clamp((dE7 - 0.013)/mq.y + 0.5, 0.0, 1.0)*clamp((wW7 - dE7)/mq.y + 0.5, 0.0, 1.0)
+                  *step(0.40, fract(hE7*17.3))*(1.0 - in7)*nrE7;
+        r44Ar = max(r44Ar, (0.70 + 0.30*nrD)*wr7*up7);
+        r44An = max(r44An, 0.55*wr7*(1.0 - up7));
+      }
       /* ---- ROUND 61 REPAIR 147h A: WEAR DRAWN IN EACH FLAG ------------------
          Both of 147g's judges, in the winner: "chips, scratches, a grease
          mark ... so the near flags carry detail at the samples' density, as
@@ -20708,6 +20726,12 @@ void main(){
         float ax7 = step(0.62, fract(m3*7.31));
         vec2 cr7 = lp - cell*vec2(0.25 + 0.50*m3, 0.30 + 0.40*m2);
         cr7 = mix(cr7, cr7.yx, ax7);
+        /* (147i B -- 147h's judge 2: "scuffs along the traffic line from the
+           doghouses to the trough". On a near flag the short crack of A's
+           scuffed flags is a SCUFF: three short parallel scratches a
+           centimetre apart, each a scratch's dark line and lit lip) */
+        float sc7 = 0.010*step(0.58, m1)*nrD;
+        cr7.x -= sc7*clamp(floor(cr7.x/max(sc7, 1e-4) + 0.5), -1.0, 1.0);
         float cP7 = (cr7.x - (0.55*m2 - 0.275)*cr7.y + 0.011*sin(cr7.y*19.0 + m2*6.3) + 0.010*abs(fract(cr7.y*9.0 + m3) - 0.5))/mix(mq.x, mq.y, ax7);
         float ct7 = min(abs(cr7.y)/(0.10 + 0.15*fract(m1*5.31)), 1.0);
         float cW7 = max(0.0030*(1.0 - 0.65*ct7)/mix(mq.x, mq.y, ax7), 0.45 + 0.35*nrD*(1.0 - ct7));
@@ -20717,7 +20741,7 @@ void main(){
            of their own, a third to a half of a crack's length) */
         float hC7 = step(m1, 0.72)*(1.0 - step(0.38, m1)*step(m1, 0.58))*min(5.0 - 5.0*ct7/(1.0 - 0.6*step(0.58, m1)), 1.0)*inF;
         float crk7 = clamp(0.5 - (abs(cP7) - cW7)/1.2, 0.0, 1.0)*hC7;
-        float cLp7 = clamp((1.5 + 0.5*nrD - abs(cP7 + cW7 + 1.0 + 0.5*nrD))/(0.6 + 0.2*nrD), 0.0, 1.0)*(hC7 - crk7);
+        float cLp7 = clamp((1.0 - abs(cP7 + cW7 + 0.8))/0.5, 0.0, 1.0)*(hC7 - crk7);   // (147i B -- 147h's judge 2: the cracks' lips "a dark line with a thin lit lip on one side only": a pixel and a half wide where it was three, hard by the line, no halo)
         /* the damp patch: one shape, its edge in pixels
            (ROUND 61 REPAIR 147i A -- both of 147h's judges, of the damp
            stains: "slightly decal-like in its clean outline"; "their cores
@@ -20743,7 +20767,7 @@ void main(){
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
         r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
-        r44Ar = max(r44Ar, (0.50 + 0.20*nrD)*cLp7);
+        r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
     }
 #else
