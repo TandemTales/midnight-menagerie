@@ -21068,7 +21068,12 @@ void main(){
            bright line; near floor only, where they are a pixel or more. The
            face between them smoother (half the beds' mottle, fewer pits) and
            the arrises rounder, above. */
-        {
+        /* (ROUND 61 REPAIR 134g part 0: the scratches are exactly nothing
+           past 16 mm a pixel and the marks past 42 mm -- wN and gK are 0
+           there -- so each is worked out nearer than that only, in a branch
+           of its own: the same pixels, no work for them far off. Tried for
+           the link and it did not move it, x1.004) */
+        if (mp < 0.016) {
           float wN = wp*(1.0 - smoothstep(0.008, 0.016, mp))*(1.0 - jl)*(1.0 - bz);
           float sQ = (lp.x + (lp.y - 0.5*kc.y)*0.08*(h2 - 0.5))/0.045;
           float sH = fract(floor(sQ)*0.6180 + kh*7.31 + 0.37);
@@ -21107,7 +21112,7 @@ void main(){
            half, round a disc a shade down. Laid in the albedo (r134Mk, below)
            and not in pat, so no drawn lip lights a mark's far edge, and the
            sheen on it is the mark's own dark. */
-        {
+        if (mp < 0.042) {
           float gt = fract(h2*3.77 + h1*1.91);
           float gGr = step(gt, 0.36), gRg = step(0.36, gt)*step(gt, 0.64), gSo = step(0.64, gt);
           vec2 gS = min(vec2(0.20, 0.14)*vec2(0.80 + 0.20*fract(kh*13.1), 0.80 + 0.20*fract(h1*11.7)), 0.36*kc - 0.05);
