@@ -39488,18 +39488,30 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        Pip, Toby, Nell or Max, a letter of brush dabs on a 3 by 5 grid, each
        letter set a little off the line by hand, a dab here and there worn.
        Legible from close to; from across the room a line of lettering) */
-    vec2 pq = k - vec2(0.0, 0.745);
-    float plq = mmBox(pq, vec2(0.190, 0.040), 0.006);
+    /* (round 61 repair 150 -- survey 43's weakest-judges: the names "blurred
+       smudges", "illegible pixel glyphs (one half-reads 'HELL')"; survey
+       44's judge 1 "pixel-smeared". The letters were two pixels a cell, dark
+       grey on a mid board. The board as large as the front allows between
+       the door's head and the eaves -- 0.38 x 0.08 -> 0.51 x 0.128 -- and the
+       name in plain painted CAPITALS: a round pen drawn through the 3 by 5
+       grid's cells, joining each to its lit neighbours (and across a corner
+       where the square's other two are bare), so a letter is strokes with
+       round ends, never a block of dabs; dark paint on a lighter board, each
+       letter about 18 px tall on the near house at 1x. The names short and
+       unmistakable: Rex, Pip, Bess, Toby, Rosy, Jake -- the house's paint in
+       the deal too, so the range's near houses each carry their own) */
+    vec2 pq = k - vec2(0.0, 0.770);
+    float plq = mmBox(pq, vec2(0.255, 0.064), 0.006);
     float onP = step(plq, 0.0);
     float pkh = mmHash11(seed*2.71 + 0.9);
     float grn = 0.5 + 0.5*sin(pq.y*700.0 + 2.6*sin(pq.x*31.0 + seed*3.0) + seed);
-    vec3 nbC = vec3(0.70, 0.66, 0.56)*E*1.40*(0.84 + 0.14*grn);
-    nbC = mix(nbC, vec3(0.32, 0.28, 0.23)*E*1.3, smoothstep(0.13, 0.19, abs(pq.x))*0.40);
+    vec3 nbC = vec3(0.70, 0.66, 0.56)*E*1.80*(0.84 + 0.14*grn);
+    nbC = mix(nbC, vec3(0.32, 0.28, 0.23)*E*1.3, smoothstep(0.180, 0.255, abs(pq.x))*0.40);
     /* its top arris catching the lamps, its lower edge in its own shade */
-    nbC *= 1.0 + 0.36*step(0.031, pq.y) - 0.34*step(pq.y, -0.034);
+    nbC *= 1.0 + 0.36*step(0.055, pq.y) - 0.34*step(pq.y, -0.058);
     /* the paint worn off one corner, ragged, to the grey deal */
-    vec2 pcn = vec2(pkh < 0.5 ? -0.19 : 0.19, fract(pkh*7.3) < 0.5 ? -0.04 : 0.04);
-    float chp = length(pq - pcn) - 0.030 - 0.007*sin(pq.x*260.0 + seed*5.0) - 0.005*sin(pq.y*340.0 + seed);
+    vec2 pcn = vec2(pkh < 0.5 ? -0.255 : 0.255, fract(pkh*7.3) < 0.5 ? -0.064 : 0.064);
+    float chp = length(pq - pcn) - 0.032 - 0.007*sin(pq.x*260.0 + seed*5.0) - 0.005*sin(pq.y*340.0 + seed);
     float onCh = step(chp, 0.0);
     nbC = mix(nbC, vec3(0.36, 0.33, 0.28)*E*1.30*(0.78 + 0.30*grn), onCh);
     /* (the boards' joints and their pen stop at its edge: it is nailed on
@@ -39509,44 +39521,53 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(plq, qpx, 1.2));
     ink = max(ink, mmInkP(chp, qpx, 0.9)*0.45*onP);
     /* its two nails, each lit on its top, and its shadow on the boards under it */
-    vec2 nq = vec2(abs(pq.x) - 0.165, pq.y);
+    vec2 nq = vec2(abs(pq.x) - 0.228, pq.y);
     float onN = step(length(nq), 0.0085)*onP;
     col = mix(col, vec3(0.05)*E, onN);
     col = mix(col, vec3(0.42, 0.40, 0.36)*E*1.4, step(length(nq - vec2(-0.0025, 0.0030)), 0.0035)*onN);
-    col = mix(col, col*vec3(0.62, 0.42, 0.30), step(abs(nq.x), 0.0030)*step(pq.y, -0.009)*step(-0.030, pq.y)*onP*(1.0 - onCh)*0.70);
-    col *= 1.0 - 0.35*step(0.0, plq)*smoothstep(-0.075, -0.040, pq.y)*step(pq.y, -0.040)*step(abs(pq.x), 0.19);
+    col = mix(col, col*vec3(0.62, 0.42, 0.30), step(abs(nq.x), 0.0030)*step(pq.y, -0.009)*step(-0.040, pq.y)*onP*(1.0 - onCh)*0.70);
+    col *= 1.0 - 0.35*step(0.0, plq)*smoothstep(-0.099, -0.064, pq.y)*step(pq.y, -0.064)*step(abs(pq.x), 0.255);
     {
-      float nI = floor(fract(pkh*3.71 + 0.17)*6.0);
+      float nI = mod(floor(mmHash11(seed*1.73 + 4.3)*6.0) + step(pk, 0.36), 6.0);
       vec4 nm = nI < 0.5 ? vec4(23275.0, 29391.0, 23213.0, 0.0)          // REX
               : nI < 1.5 ? vec4(15083.0, 29391.0, 14478.0, 14478.0)      // BESS
               : nI < 2.5 ? vec4(4843.0, 29847.0, 4843.0, 0.0)            // PIP
               : nI < 3.5 ? vec4(9367.0, 11114.0, 15083.0, 9389.0)        // TOBY
-              : nI < 4.5 ? vec4(23403.0, 29391.0, 29257.0, 29257.0)      // NELL
-              :            vec4(23485.0, 23530.0, 23213.0, 0.0);         // MAX
+              : nI < 4.5 ? vec4(23275.0, 11114.0, 14478.0, 9389.0)       // ROSY
+              :            vec4(11044.0, 23530.0, 23277.0, 29391.0);     // JAKE
       float nL = dot(step(0.5, nm), vec4(1.0));
-      const float LW = 0.0140, LH = 0.0122;
-      /* the lettering's grid: four cells a letter (three and a space), five
-         rows down from its top, a hand's lean in it */
-      vec2 g = vec2((pq.x*mir + (nL*4.0 - 1.0)*0.5*LW)/LW, (0.0300 - pq.y)/LH);   // (read the right way round on a house drawn mirrored)
-      float li = floor(g.x/4.0);
-      g.y += (fract(li*0.618 + pkh*5.0) - 0.5)*0.40;
-      g.x += (g.y - 2.5)*0.07;
-      vec2 gl = vec2(g.x - li*4.0, g.y);
+      const float CW = 0.0200;
+      /* the cells' centres: three across a letter and a space, five down
+         from the top row, a hand's lean in it and each letter a little off
+         the line (read the right way round on a house drawn mirrored) */
+      vec2 g = vec2(pq.x*mir/CW + (nL*4.0 - 2.0)*0.5, 2.0 - pq.y/CW);
+      float li = floor((g.x + 1.0)/4.0);
+      g.y += (fract(li*0.618 + pkh*5.0) - 0.5)*0.30;
+      g.x += (2.0 - g.y)*0.06;
       float code = dot(nm, vec4(equal(vec4(li), vec4(0.0, 1.0, 2.0, 3.0))));
-      vec2 ci = floor(gl), cf = fract(gl) - 0.5;
-      /* (a dab to a cell, the cell's own: the whole cell, its corners
-         rounded, so cells side by side run into one stroke and a stroke's
-         end and corner are round -- one look-up, not four: the link budget) */
-      float on1 = step(0.0, ci.x)*step(ci.x, 2.0)*step(0.0, ci.y)*step(ci.y, 4.0)
-                * mod(floor(code/exp2(clamp(ci.y*3.0 + ci.x, 0.0, 14.0))), 2.0);   // (clamped: off the grid, no inf -- a NaN here blacked the frame)
-      float cpx = LW/max(qpx, 1e-5);
-      vec2 qd = abs(cf) - 0.26;
-      float lt = clamp(1.0 - (length(max(qd, 0.0)) - 0.24)*cpx*1.6, 0.0, 1.0)*on1;
-      lt *= 1.0 - 0.45*step(0.86, fract((ci.x + ci.y*3.0 + li*15.0)*0.381 + pkh*3.0));
+      vec2 gl = vec2(g.x - li*4.0, g.y);
+      vec2 i0 = floor(gl), f = gl - i0;
+      /* the four cells round this point, lit or bare (off the grid bare;
+         the power clamped -- an unclamped exp2 here once blacked the frame) */
+      vec4 ix = i0.x + vec4(0.0, 1.0, 0.0, 1.0), iy = i0.y + vec4(0.0, 0.0, 1.0, 1.0);
+      vec4 bb = mod(floor(code/exp2(clamp(iy*3.0 + ix, 0.0, 14.0))), 2.0)
+              * step(0.0, ix)*step(ix, vec4(2.0))*step(0.0, iy)*step(iy, vec4(4.0));
+      /* the pen: a dot on each lit cell, a stroke to each lit neighbour, a
+         diagonal where the square's other two are bare */
+      float dL = min(min(mix(9.0, length(f), bb.x), mix(9.0, length(f - vec2(1.0, 0.0)), bb.y)),
+                     min(mix(9.0, length(f - vec2(0.0, 1.0)), bb.z), mix(9.0, length(f - 1.0), bb.w)));
+      dL = min(dL, min(min(mix(9.0, abs(f.y), bb.x*bb.y), mix(9.0, abs(1.0 - f.y), bb.z*bb.w)),
+                       min(mix(9.0, abs(f.x), bb.x*bb.z), mix(9.0, abs(1.0 - f.x), bb.y*bb.w))));
+      dL = min(dL, min(mix(9.0, abs(f.x - f.y)*0.7071, bb.x*bb.w*(1.0 - bb.y)*(1.0 - bb.z)),
+                       mix(9.0, abs(f.x + f.y - 1.0)*0.7071, bb.y*bb.z*(1.0 - bb.x)*(1.0 - bb.w))));
+      float cpx = CW/max(qpx, 1e-5);
+      float lt = clamp(0.5 - (dL - 0.36)*cpx*2.0, 0.0, 1.0);
+      /* the paint a little worn here and there */
+      lt *= 1.0 - 0.28*step(0.90, fract((i0.x + i0.y*3.0 + li*15.0)*0.381 + pkh*3.0));
       /* (too small to letter: the line of lettering as a tone) */
-      float inN = step(0.0, gl.y)*step(gl.y, 5.0)*step(0.0, g.x)*step(g.x, nL*4.0 - 1.0);
-      lt = mix(0.30*inN, lt, clamp(cpx*2.5 - 0.9, 0.0, 1.0));   // (qpx is about two of the frame's pixels)
-      col = mix(col, mix(vec3(0.07, 0.05, 0.04), paint*0.45, 0.45)*E, lt*onP*(1.0 - onCh)*0.92);
+      float inN = step(-0.3, g.y)*step(g.y, 4.3)*step(-0.3, g.x)*step(g.x, nL*4.0 - 1.7);
+      lt = mix(0.30*inN, lt, clamp(cpx*2.5 - 0.9, 0.0, 1.0));
+      col = mix(col, mix(vec3(0.05, 0.04, 0.035), paint*0.40, 0.35)*E, lt*onP*(1.0 - onCh)*0.94);
     }
 #if MM_SH40
     /* (round 61 repair 109, the link budget: the kennel's bowl is the dog
