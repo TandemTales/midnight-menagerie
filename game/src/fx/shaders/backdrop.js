@@ -22257,22 +22257,25 @@ void main(){
      A little more value, so under the warm lamps the stone is no darker than
      the orange it replaces (a cool albedo takes less of an orange light). */
   {
+    float t134 = fract(r134Kh*7.31 + 0.17);
     /* (ROUND 61 REPAIR 134d A: each flag's hue from a wider family --
        a greener grey to a cool grey, a buff to a brown -- on two hashes of
        its own) */
-    /* (ROUND 61 REPAIR 134g, survey 45's pair judges: "a cold blue-grey
-       flag beside an orange-buff one" (the side floors); "the grey/buff
-       alternation is strong enough to read as a checkerboard in places,
-       the step per flag is too big" (the middle floor). As the kennels'
-       147g found: ONE STONE -- each flag's hue a step between a warmer
-       brown and a cooler grey-brown, red over green over blue always (no
-       slate, no green-grey, no orange), the family's middle a little
-       warmer than the old one's mean, so no flag goes milky under the
-       scullery's whiter lamps; and past the near floor, where
-       neighbours sit side by side a few dozen pixels each, half that step.
-       The value steps as they were) */
-    float u134 = 0.5 + (fract(r134Kh*3.93 + 0.61) - 0.5)*(1.0 - 0.5*smoothstep(0.015, 0.035, mp));
-    vec3 st134 = mix(vec3(1.40, 1.00, 0.62), vec3(1.16, 1.00, 0.80), u134);
+    /* (ROUND 61 REPAIR 134h A, survey 46 lost the kitchens 0-2 on 134g's
+       one stone family: "A's stones vary between cool grey and warm, so
+       single stones read; B's stones are almost all one warm tone" / "B
+       tints the whole floor one even warm beige and the slabs merge into a
+       texture". The full step back -- cool grey stones among warm buff
+       ones, flag by flag, near and middle floor alike -- but the cool end a
+       STONE grey, neutral to a touch of slate (no green-grey: it read teal),
+       and a step under the warm ones in value, so a cool stone is never
+       the paler; in the scullery, whose lamps are whiter, that grey a
+       little warmer still, so it never goes lilac or blue. The warm end
+       a deeper buff. Below, a cool stone takes the lamps' sheen a step
+       less, so before the range it is never a near-white grey) */
+    float u134 = fract(r134Kh*3.93 + 0.61);
+    vec3 st134 = mix(mix(vec3(0.98, 1.00, 1.03), vec3(1.05, 1.00, 0.94), t134)*mix(vec3(0.86), vec3(0.91, 0.86, 0.73), step(1.3, abs(uNearPool2.y))),
+                     mix(vec3(1.42, 0.99, 0.55), vec3(1.54, 0.90, 0.50), t134), u134);
     vec3 fi134 = vec3(1.24, 0.92, 0.64);
     alb = mix(alb, vec3(mmLum(alb))*mix(st134, fi134, r134Lt), 0.92*(1.0 - uIsCeiling));
   }
@@ -25912,6 +25915,7 @@ void main(){
 #if MM_FLAGK == 1
   wetK *= 1.0 + (0.45*r134Pol + 0.90*r134Ln)*(1.0 - rugCov);   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
   wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
+  wetK *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.5, fract(r134Kh*3.93 + 0.61)))*(1.0 - rugCov);   // (134h A: a cool stone takes the lamps' sheen a step less -- never paler than its warm neighbour, never a near-white grey under the fire)
 #endif
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
