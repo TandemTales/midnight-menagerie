@@ -42350,7 +42350,16 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float blank = max(max(HX + 0.04 - q.x, q.x - FX + 0.03), max(hem - q.y, q.y - MT - 0.025*sin(q.x*4.0 + seed)));
   /* (round 61 repair 149b A: the pillow plumper and longer, so its crown
      shows past the washstand and the nearer bed's foot) */
-  float pil = mmBox(q - vec2(HX + 0.32, MT + 0.11), vec2(0.26 - 0.06*abs(q.y - MT - 0.11)/0.11, 0.108), 0.085);
+  /* (round 61 repair 149c A, both of 149b's judges: "a pointed lozenge",
+     "angular, pointed pale-grey slabs" -- its ends were cut on a slant to a
+     point. A stuffed pillow: the crown puffed in one curve, highest at the
+     middle; each end rounded and drawn in a little between its corners,
+     the corners pulled out; the underside flatter, where it presses on the
+     mattress) */
+  vec2 pp = q - vec2(HX + 0.32, MT + 0.11);
+  float plu = clamp(pp.x/0.27, -1.0, 1.0), plv = clamp(pp.y/0.108, -1.0, 1.0);
+  float plH = 0.108*(pp.y > 0.0 ? 0.70 + 0.30*(1.0 - plu*plu) : 0.90 + 0.10*(1.0 - plu*plu));
+  float pil = mmBox(pp, vec2(0.27 - 0.016*(1.0 - plv*plv), plH), 0.05);
   /* the chamber pot */
   float pot = min(mmBox(q - vec2(0.18, 0.07), vec2(0.10 - 0.02*smoothstep(0.0, 0.14, q.y), 0.07), 0.03), length(q - vec2(0.30, 0.08)) - 0.035);
   pot = min(pot, mmBox(q - vec2(0.18, 0.145), vec2(0.11, 0.012), 0.006));
@@ -42440,8 +42449,13 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   /* the sheet turned down over it at the head: hanging a hand over the
      mattress's edge, its fold a rounded edge lit along its crest, and the
      hem-stitch a finger in from the fold */
-  float xs = HX + 0.78 + 0.015*sin(q.y*40.0 + seed);
-  float shY = edgeY - 0.05 - 0.015*sin(q.x*9.0 + seed);
+  /* (round 61 repair 149c A, both of 149b's judges: "flat boxes", "a
+     plank" -- its turned-back edge was one straight cut. It is a roll of
+     cloth: standing a little proud where it goes over the mattress's edge
+     and swinging back toward the head as it hangs, the hem's corner at the
+     fold rounded off) */
+  float xs = HX + 0.78 + 0.015*sin(q.y*40.0 + seed) + 0.022*smoothstep(0.06, 0.0, abs(ty - 0.010)) - 0.030*smoothstep(-0.01, -0.06, ty);
+  float shY = edgeY - 0.05 - 0.015*sin(q.x*9.0 + seed) - 0.008*sin(q.x*29.0 + seed*2.1) + 0.035*smoothstep(-0.10, 0.0, q.x - HX - 0.78);
   float sheet = step(q.x, xs)*step(shY, q.y);
   float lodP = mmLod(PS, px*vs);
   ink = max(ink, seam*0.55*lodP*wfIn(blank, px)*(1.0 - sheet));
@@ -42460,6 +42474,18 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float sxF = (xs - q.x)/0.07;
   vec3 shC = vec3(1.16, 1.15, 1.10)*(0.52 + 0.48*sv*sv + 0.30*smoothstep(0.05, 0.0, abs(ty - 0.015)) + 0.12*smoothstep(0.03, 0.10, ty))
            *(0.72 + 0.28*smoothstep(0.0, 0.20, sxF) + 0.26*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)));
+  /* (round 61 repair 149c A, both of 149b's judges: "flat boxes with no
+     crease or shadow". A crease pressed along the fold, a hand in from it,
+     its lip toward the head lit; the folded edge a lit crest whose
+     underside rolls into shade; and the sheet's own thin shade cast on the
+     quilt under its hem and beside its fold -- the shades on the LIT
+     colour (f149, laid into gWgShade below), where the ceiling's knee
+     cannot press them flat) */
+  float sCw = max(0.015, 1.3*px);
+  float sCd = xs - q.x - 0.125 - 0.010*sin(q.y*23.0 + seed*1.7);
+  shC *= 1.0 + 0.22*smoothstep(sCw, 0.0, abs(sCd - 1.4*sCw));
+  float sCast = smoothstep(0.030, 0.004, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
+  float f149 = mix(1.0 - 0.30*sCast, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
   ink = max(ink, (mmInkP(q.x - xs, px, 1.0)*step(shY, q.y)*0.7 + mmInkP(q.y - shY, px, 0.9)*step(q.x, xs)*0.5 + mmInkP(q.x - xs + 0.07, px, 0.7)*sheet*0.30)*wfIn(blank, px));
@@ -42468,11 +42494,25 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      where a head lay */
   /* (round 61 repair 149b A: "a plump, shaded pillow" -- white, its crown
      lit toward the candle, its lower curve turning into shade on the sheet) */
-  vec2 pp = q - vec2(HX + 0.32, MT + 0.11);
-  vec2 pn = pp/vec2(0.26, 0.108);
+  /* (round 61 repair 149c A: its form read off its own outline -- the
+     crown turning down to each end, the lower curve to the mattress; two
+     creases run in from its upper corners, each a soft valley with its
+     upper lip lit, the longer on the candle's side; where it presses on the
+     mattress its lower curve turns into shade, on the lit colour) */
+  vec2 pn = vec2(plu, pp.y/plH);
   vec3 pC = vec3(1.16, 1.15, 1.10)*(0.46 + 0.54*smoothstep(-0.10, 0.02, pp.y))*(0.94 + 0.30*wfRound(clamp(length(pn), 0.0, 1.0)) + 0.12*kq*clamp(pn.x, -1.0, 1.0))
           *(1.0 + 0.30*smoothstep(0.02, 0.085, pp.y)*smoothstep(0.75, 0.20, abs(pn.x - 0.25*kq)));
   pC *= 1.0 - 0.26*exp(-dot(pp - vec2(0.035, 0.035), pp - vec2(0.035, 0.035))/0.005);
+  vec2 pcp = vec2(abs(pp.x), pp.y) - vec2(0.215, 0.058);
+  float pct = dot(pcp, vec2(-0.884, -0.468)), pcs = 0.884*pcp.y - 0.468*pcp.x;
+  float pcL = kq*pp.x > 0.0 ? 0.16 : 0.11;
+  float pcW = max(0.012, 1.2*px);
+  float pcOn = smoothstep(0.0, 0.02, pct)*smoothstep(pcL, pcL - 0.06, pct)*mmLod(0.06, px);
+  pC *= 1.0 + 0.25*smoothstep(pcW, 0.0, abs(pcs - 1.5*pcW))*pcOn;
+  float onP149 = wfIn(pil, px);
+  vec3 pN = normalize(vec3(0.7*sign(plu)*smoothstep(0.45, 1.0, abs(plu)), 1.2*pn.y*abs(pn.y), 1.0));
+  float pF = clamp((0.45 + 0.70*dot(pN, vec3(0.509*kq, 0.694, 0.509)))/0.806, 0.60 + 0.25*smoothstep(-0.2, 0.3, pn.y), 1.15);
+  f149 = mix(f149, (1.0 - 0.32*smoothstep(pcW, 0.0, abs(pcs))*pcOn)*pF, onP149);
   wfLay(col, ink, pil, pC, px, 0.95);
   ink = max(ink, mmInkP(pp.y + 0.005 + 0.012*sin(pp.x*30.0), px, 0.8)*wfIn(pil + 0.02, px)*0.45);
   /* (round 61 repair 149 B, survey 42's judge A: "brass bedstead knobs
@@ -42523,6 +42563,7 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   vec3 kn = vec3(kp, sqrt(max(1.0 - dot(kp, kp), 0.0)));
   float kd = dot(kn, normalize(vec3(0.70*kq, 0.55, 0.45)));
   float kCore = smoothstep(0.45, 0.05, kd)*(1.0 - 0.65*smoothstep(0.55, 0.85, length(kp))*smoothstep(0.0, -0.30, kd));
+  gWgShade *= mix(1.0, f149, max(wfIn(blank, px), onP149)*(1.0 - wfIn(min(knobs, fknob), px)));   // (149c A: the linen's shades)
   gWgShade *= (1.0 - 0.58*pCore*pOn)*(1.0 + (0.35*kS - 0.70*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
