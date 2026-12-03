@@ -20877,7 +20877,7 @@ void main(){
       vec2 pAB = vec2(-2.15, -6.1);
       float pT = clamp(dot(wc - vec2(0.0, 10.2), pAB)/dot(pAB, pAB), 0.0, 1.0);
       float dB = length(wc - vec2(0.0, 10.2) - pT*pAB);
-      float dM = abs(wc.x + 0.12*sin(wc.y*0.45 + 1.0));
+      float sM = wc.x + 0.12*sin(wc.y*0.45 + 1.0), dM = abs(sM);   // (134h B: signed, for the lane's band below)
       float fM = 1.0 - smoothstep(9.6, 10.4, wc.y);
       float wp = max(1.0 - smoothstep(0.45, 0.85, dB), (1.0 - smoothstep(0.34, 0.62, dM))*fM);
       float sF = max(smoothstep(0.45, 0.85, dB)*(1.0 - smoothstep(1.1, 1.6, dB)),
@@ -21110,9 +21110,9 @@ void main(){
          joint and fades toward its ends; weaker toward the far wall. Off the
          band the lane's stone keeps less sheen than it had. The same lamps;
          no new light, no pool. */
-      float lnX = w.x + 0.12*sin(w.y*0.45 + 1.0) + 0.06*(h3 - 0.5);
-      float dq4 = dq134.y*dq134.y;
-      r134Ln = scl134*wp*exp(-lnX*lnX*60.0)*(1.0 - jl)*(1.0 - bz)*(1.0 - dq4*dq4)*(0.70 + 0.30*h1)
+      float lnX = sM + lp.x - 0.5*kc.x + 0.06*(h3 - 0.5);   // (across the lane's middle line, as it runs past this flag's middle)
+      float dq4 = dq134.y*dq134.y, lnB = max(1.0 - 30.0*lnX*lnX, 0.0);
+      r134Ln = scl134*wp*lnB*lnB*(1.0 - jl)*(1.0 - bz)*(1.0 - dq4*dq4)*(0.70 + 0.30*h1)
              * mix(0.80, 1.0, smoothstep(0.02, 0.06, mp))*mix(1.0, 0.75, smoothstep(3.0, 9.5, w.y));
       r134Lw = scl134*wp;
       r134Sf = scl134*sF;
