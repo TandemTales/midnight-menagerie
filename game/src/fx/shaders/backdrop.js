@@ -20711,19 +20711,37 @@ void main(){
         float cP7 = (cr7.x - (0.55*m2 - 0.275)*cr7.y + 0.011*sin(cr7.y*19.0 + m2*6.3) + 0.010*abs(fract(cr7.y*9.0 + m3) - 0.5))/mix(mq.x, mq.y, ax7);
         float ct7 = min(abs(cr7.y)/(0.10 + 0.15*fract(m1*5.31)), 1.0);
         float cW7 = max(0.0030*(1.0 - 0.65*ct7)/mix(mq.x, mq.y, ax7), 0.45 + 0.35*nrD*(1.0 - ct7));
-        float hC7 = step(m1, 0.38)*min(5.0 - 5.0*ct7, 1.0)*inF;
+        /* (ROUND 61 REPAIR 147i A -- 147h's judge 1: "two short dark bars on
+           the middle flags left of the trough read as smears". The scuff is
+           no longer a dark smear: its flags (m1 0.58-0.72) take a short crack
+           of their own, a third to a half of a crack's length) */
+        float hC7 = step(m1, 0.72)*(1.0 - step(0.38, m1)*step(m1, 0.58))*min(5.0 - 5.0*ct7/(1.0 - 0.6*step(0.58, m1)), 1.0)*inF;
         float crk7 = clamp(0.5 - (abs(cP7) - cW7)/1.2, 0.0, 1.0)*hC7;
         float cLp7 = clamp((1.5 + 0.5*nrD - abs(cP7 + cW7 + 1.0 + 0.5*nrD))/(0.6 + 0.2*nrD), 0.0, 1.0)*(hC7 - crk7);
-        /* the damp patch and the scuff: one shape, its edge in pixels */
-        float dS7 = step(0.38, m1)*step(m1, 0.58), sS7 = step(0.58, m1)*step(m1, 0.72);
-        vec2 sR7 = mix(vec2(0.10 + 0.07*m3, 0.07 + 0.05*m2), vec2(0.17 + 0.08*m3, 0.032 + 0.012*m2), sS7);
+        /* the damp patch: one shape, its edge in pixels
+           (ROUND 61 REPAIR 147i A -- both of 147h's judges, of the damp
+           stains: "slightly decal-like in its clean outline"; "their cores
+           are near-black with soft edges ... close to reading as a hole";
+           survey 45's pair, of the one left of the near-right bowl: "a
+           near-black oval with a hard edge". Its outline now wanders with
+           the stone's own mottle (fb97, the flag's own noise: no new tap)
+           and a slanted ripple of its own, so its two lobes are never one
+           clean shape and never mirror each other; its edge soft over two
+           or three centimetres (never under two pixels) and broken where
+           the mottle crosses it; its inside a damp darkening of 10-17%,
+           lighter toward its middle and mottled; the tide-line a step
+           darker just inside the edge, coming and going round it. At its
+           darkest about 0.71 of the flag -- no darker than the flag's own
+           shaded arris (0.68), where it was 0.40) */
+        float dS7 = step(0.38, m1)*step(m1, 0.58);
+        vec2 sR7 = vec2(0.10 + 0.07*m3, 0.07 + 0.05*m2);
         vec2 sp7 = (lp - cell*vec2(0.24 + 0.52*m2, 0.26 + 0.48*m3))/sR7;
-        vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2))*(1.0 - sS7);
-        float se7 = (min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y - 1.0)/(1.6*dot(mq, 1.0/sR7));
-        float sIn7 = clamp(0.5 - se7/1.2, 0.0, 1.0)*(dS7 + sS7)*inF;
-        float sTd7 = clamp((1.2 + nrD - abs(se7 + 1.0 + 0.8*nrD))/(0.7 + 0.5*nrD), 0.0, 1.0)*dS7*inF;
-        r147dC *= (1.0 - sIn7*(dS7*0.20 + sS7*(0.18 + 0.32*clamp(0.5 + 0.5*sp7.x*sign(m2 - 0.5), 0.0, 1.0))))*(1.0 - 0.50*sTd7);
-        r147fJ = max(r147fJ, 0.7*sIn7*sS7);
+        vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2));
+        float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
+        float se7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
+        float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
+        float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
+        r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.50 + 0.20*nrD)*cLp7);
       }
