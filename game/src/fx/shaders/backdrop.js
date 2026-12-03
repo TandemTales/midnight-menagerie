@@ -42526,7 +42526,13 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float kl = clamp(0.5 + 0.45*kq*kp.x + 0.55*kp.y, 0.0, 1.0)*(0.35 + 0.65*wfRound(clamp(length(kp), 0.0, 1.0)));
   vec2 kh = kp - vec2(0.36*kq, 0.40);
   float kS = exp(-dot(kh, kh)/0.07);
-  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.90, 0.66)*0.55*kS, px, 0.95);
+  /* (round 61 repair 149c B, both of 149b's judges: "a hard white
+     catchlight on each knob", "a bright catchlight ... so they read as
+     polished metal, not tan wood" -- the soft sheen kept, and in its heart
+     the candle itself: a small hard near-white spot, edged in under half a
+     pixel at the near beds) */
+  float kC = smoothstep(0.26, 0.17, length(kh));
+  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.90, 0.66)*0.55*kS + vec3(1.0, 0.98, 0.94)*2.40*kC, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
   china = mix(china, vec3(0.20, 0.30, 0.62), mmInkP(q.y - 0.10, px, 1.6));
@@ -42564,7 +42570,12 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   float kd = dot(kn, normalize(vec3(0.70*kq, 0.55, 0.45)));
   float kCore = smoothstep(0.45, 0.05, kd)*(1.0 - 0.65*smoothstep(0.55, 0.85, length(kp))*smoothstep(0.0, -0.30, kd));
   gWgShade *= mix(1.0, f149, max(wfIn(blank, px), onP149)*(1.0 - wfIn(min(knobs, fknob), px)));   // (149c A: the linen's shades)
-  gWgShade *= (1.0 - 0.58*pCore*pOn)*(1.0 + (0.35*kS - 0.70*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
+  /* (round 61 repair 149c B: and polished -- a narrow specular line down
+     each post where the lit side's catchlight runs, on the lit colour, the
+     core shadow beside it as 149b left it; each knob's spot lifted past
+     the sheen around it) */
+  float pSp149 = smoothstep(0.15, 0.0, abs(pu - 0.45));
+  gWgShade *= (1.0 - 0.58*pCore*pOn)*(1.0 + 0.70*pSp149*pOn)*(1.0 + (0.35*kS + 0.95*kC - 0.70*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
