@@ -21112,31 +21112,57 @@ void main(){
            half, round a disc a shade down. Laid in the albedo (r134Mk, below)
            and not in pat, so no drawn lip lights a mark's far edge, and the
            sheen on it is the mark's own dark. */
+        /* ROUND 61 REPAIR 134g A (both of 134f's judges: "vary more (soot
+           fans, drips, chipped corners) so the near flags don't repeat the
+           same blob"; "a few of its darkest stains lightened at the centre,
+           so none can read as a hole"; survey 45's pair judges, of the
+           grease patch and the ring at the near left: "flat blobs with hard
+           ring outlines", "a hard-edged blob that can read as a hole or a
+           puddle"). Each mark its own KIND by the flag's hash, its own size
+           and -- all but the ring and the soot -- laid along or across the
+           flag: a GREASE patch in two lobes (a soft, dull gleam); a SPILL,
+           its edge in deeper lobes; a pot's RING, broken -- it comes and
+           goes round the circle; a DRIP RUN, a narrow trail with the drop it
+           ran to at its end; a SOOT FAN, pinched toward the eye and opening
+           toward the range, darkest at its far end and soft all round. One
+           drawing serves every kind (a few numbers by kind, arithmetic, no
+           new tap). Each edge soft (a centimetre and a half, never under a
+           pixel), the inside in a few broad lobes of its own and dark, never
+           black -- the darkest a step short of the old core, the middle
+           lifted a little toward the stone; the tide-line kept, but
+           irregular: its width and its dark wander round the edge, so it
+           never closes as one clean outline. */
         if (mp < 0.042) {
           float gt = fract(h2*3.77 + h1*1.91);
-          float gGr = step(gt, 0.36), gRg = step(0.36, gt)*step(gt, 0.64), gSo = step(0.64, gt);
-          vec2 gS = min(vec2(0.20, 0.14)*vec2(0.80 + 0.20*fract(kh*13.1), 0.80 + 0.20*fract(h1*11.7)), 0.36*kc - 0.05);
+          float gGr = step(gt, 0.22), gSp = step(0.22, gt)*step(gt, 0.42), gRg = step(0.42, gt)*step(gt, 0.60),
+                gDr = step(0.60, gt)*step(gt, 0.78), gSo = step(0.78, gt);
+          vec2 gS = min(vec2(0.20, 0.14)*vec2(0.76 + 0.24*fract(kh*13.1), 0.76 + 0.24*fract(h1*11.7)), 0.36*kc - 0.05);
           float gK = (1.0 - pol)*step(0.45, fract(h3*7.73 + kh*2.31))*step(0.06, min(gS.x, gS.y))
                    * (1.0 - smoothstep(0.026, 0.042, mp))*(1.0 - jl)*(1.0 - bz)*smoothstep(0.02, 0.045, min(kdx, kdy));
           vec2 gm = lp - kc*vec2(0.36 + 0.28*h1, 0.34 + 0.32*h2);
-          vec2 g1 = gm/gS, g2 = (gm - gS*vec2(0.8*(h3 - 0.5), 0.40))/(gS*vec2(0.70, 0.65));
+          gm = mix(gm, vec2(gm.y, -gm.x), step(0.5, fract(kh*1.71))*(1.0 - gRg - gSo));   // (some turned across the flag)
+          /* one drawing for every kind: a drip's trail a narrow lobe with
+             its drop at the end; soot a lobe pinched toward the eye and
+             fanning toward the range; a spill's edge in deeper lobes */
+          vec2 g1 = gm/(gS*vec2(1.0, 1.0 - 0.72*gDr));
+          g1.x /= 1.0 - 0.72*gSo*(1.0 - clamp(0.5 + 0.5*g1.y, 0.0, 1.0));
+          vec2 g2 = (gm - gS*mix(vec2(0.8*(h3 - 0.5), 0.40), vec2(0.95, 0.0), gDr))/(gS*mix(vec2(0.70, 0.65), vec2(0.40), gDr));
           float gRr = min(0.065 + 0.030*fract(h3*5.31), min(gS.x, gS.y) + 0.025);
-          float gSz = mix(gS.y, gRr, gRg);
-          float gr = mix(sqrt(mix(dot(g1, g1), min(dot(g1, g1), dot(g2, g2)), gGr)), length(gm)/gRr, gRg)
-                   * (1.0 + (1.0 - 0.7*gRg)*(0.07*sin(g1.x*4.1 + h1*6.3)*sin(g1.y*3.3 + h2*6.3 + 1.0) + 0.05*sin((g1.x - g1.y)*6.7 + h3*6.3)));   // (its edge wanders, as a spill's does; a pot's ring less)
+          float gSz = mix(gS.y*(1.0 - 0.60*gDr), gRr, gRg);
+          float gw1 = sin(g1.x*4.1 + h1*6.3)*sin(g1.y*3.3 + h2*6.3 + 1.0), gw2 = sin((g1.x - g1.y)*6.7 + h3*6.3);
+          float gr = mix(sqrt(mix(dot(g1, g1), min(dot(g1, g1), dot(g2, g2)), gGr + gDr)), length(gm)/gRr, gRg)
+                   * (1.0 + (1.0 - 0.7*gRg)*((0.07 + 0.11*gSp)*gw1 + (0.05 + 0.05*gSp)*gw2));   // (its edge wanders; a spill's in deeper lobes, a pot's ring less)
           float pxN = max(mp/gSz, 1e-3);
           float dIn = 1.0 - gr;
-          float gIn = clamp(0.5 + dIn/pxN, 0.0, 1.0);
-          float tW = max(0.07, 1.4*pxN);
-          float tide = gIn*clamp(0.5 + (tW - dIn)/pxN, 0.0, 1.0);
-          float rW = max(0.09, 0.75*pxN);
-          float ring = clamp(0.5 + (rW - abs(dIn))/pxN, 0.0, 1.0);
-          float gTo = clamp(0.5 + 0.45*g1.y, 0.0, 1.0);
-          float cor = smoothstep(0.15, 0.60, dIn);
-          r134Mk = gK*(gGr*max(gIn*mix(0.50, 0.88, cor), 0.82*tide)
-                     + gSo*max(gIn*mix(0.30, 0.92, cor*gTo), 0.74*tide)
-                     + gRg*max(0.72*ring, 0.14*gIn));
-          r134Sh *= 1.0 + gK*(gGr*gIn*0.15 - gRg*0.40*ring - gSo*gIn*0.40);   // (grease a soft gleam; a ring and soot matt)
+          float gIn = clamp(0.5 + dIn/max(1.2*pxN, (0.016 + 0.020*gSo)/gSz), 0.0, 1.0);   // (the edge soft; soot's softer)
+          float tv = 0.5 + 0.5*gw2;   // (round its edge: the tide-line's width and its dark)
+          float tW = max(0.05 + 0.07*tv, 1.4*pxN);
+          float tide = clamp(0.5 + (0.5*tW - abs(dIn - 0.5*tW))/pxN, 0.0, 1.0)*(0.55 + 0.30*tv)*(1.0 - gSo);
+          float ring = clamp(0.5 + (max(0.09, 0.75*pxN) - abs(dIn))/pxN, 0.0, 1.0)*(0.40 + 0.60*tv);
+          float cor = mix(smoothstep(0.15, 0.60, dIn)*(1.0 - 0.18*dIn*dIn), clamp(0.5 + 0.45*g1.y, 0.0, 1.0), gSo);   // (darkest a way in, the middle lifted; soot darkest toward the range)
+          r134Mk = gK*mix(max(gIn*(0.95 - 0.10*gw1)*mix(0.62 - 0.04*gSp - 0.22*gSo, 0.78 - 0.04*gSp + 0.02*gSo, cor), tide),
+                          max(0.76*ring, 0.18*gIn), gRg);   // (its inside in broad lobes of its own; never black)
+          r134Sh *= 1.0 + gK*gIn*(0.15*gGr + 0.10*gDr - 0.15*gSp - 0.40*gSo) - gK*gRg*0.40*ring;   // (grease and a drip a soft gleam; a spill, a ring and soot matt)
         }
       }
       /* ROUND 61 REPAIR 134d A (both of 134c's judges: "stronger
@@ -21151,10 +21177,16 @@ void main(){
          darker inside it where it dried; never across a joint or on a lit
          lip, and nothing to do with what stands on the flag. Its hue from
          a wider family, below. */
+      /* (ROUND 61 REPAIR 134g A, survey 45: and its edge wanders in lobes
+         of its own and goes soft, its inside a few broad lobes lighter and
+         darker, its tide-line coming and going round it -- never one clean
+         ring) */
       {
-        float sD = min(dot(e1, e1), 1.4*dot(e2, e2))*0.36;
-        float sIn = (1.0 - smoothstep(0.49, 0.55, sD))*step(fract(h2*7.13 + kh*3.17), 0.15)*(1.0 - bz)*(1.0 - r134Lt);
-        pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012 - sIn*(0.30 + 0.12*smoothstep(0.42, 0.50, sD)))*(1.0 - jl);
+        float sD = min(dot(e1, e1), 1.4*dot(e2, e2))*0.36*(1.0 + 0.10*sin(lp.x*29.0 + h1*6.3)*sin(lp.y*23.0 + h3*6.3));
+        float sIn = (1.0 - smoothstep(0.46, 0.57, sD))*step(fract(h2*7.13 + kh*3.17), 0.15)*(1.0 - bz)*(1.0 - r134Lt);
+        float sTv = 0.5 + 0.5*sin(lp.x*37.0 + lp.y*17.0 + h2*6.3)*sin(lp.y*13.0 - lp.x*7.0 + h1*6.3);
+        pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012
+              - sIn*(0.30*(0.86 + 0.14*sin(lp.x*11.0 + h3*6.3)*sin(lp.y*9.0 + h2*6.3)) + 0.12*sTv*smoothstep(0.40, 0.50, sD)))*(1.0 - jl);
       }
     }
 #endif
