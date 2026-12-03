@@ -36950,20 +36950,24 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
     float a = 0.0, b = 1.0;
     float m1 = 0.382, m2 = 0.618;
     float f1 = ydBaleF(r - off*m1, L, H), f2 = ydBaleF(r - off*m2, L, H);
+    /* (round 61 repair 150b, the link budget: the search's choices as a
+       0-or-1 weight, not ?: -- ANGLE writes each ?: as an if for the D3D
+       compiler; the same search to the bit) */
     for (int i = 0; i < 2; i++){
-      bool lt = f1 < f2;
-      if (lt) b = m2; else a = m1;
-      float nm = lt ? a + (b - a)*0.382 : a + (b - a)*0.618;
+      float lt = 1.0 - step(f2, f1), ge = 1.0 - lt;
+      b = b*ge + m2*lt; a = a*lt + m1*ge;
+      float nm = a + (b - a)*(0.618*ge + 0.382*lt);
       float fn = ydBaleF(r - off*nm, L, H);
       float om1 = m1, of1 = f1;
-      m1 = lt ? nm : m2; f1 = lt ? fn : f2;
-      m2 = lt ? om1 : nm; f2 = lt ? of1 : fn;
+      m1 = m2*ge + nm*lt; f1 = f2*ge + fn*lt;
+      m2 = nm*ge + om1*lt; f2 = fn*ge + of1*lt;
     }
-    if (f1 < f2) b = m2; else a = m1;
+    float lt2 = 1.0 - step(f2, f1);
+    b = b*(1.0 - lt2) + m2*lt2; a = a*lt2 + m1*(1.0 - lt2);
     d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), L, H)), ydBaleF(r - off, L, H));
   } else if (fr > 0.0) d = fr - length(off);
   /* which face: the front, the top (over it), or the end (beside it) */
-  face = fr < 0.0 ? 0.0 : ((r.y - H) > (r.x - L)*(D/(D*0.9)) - 0.02 ? 1.0 : 2.0);
+  face = step(0.0, fr)*(2.0 - (1.0 - step(r.y - H, (r.x - L)*(D/(D*0.9)) - 0.02)));
   return d;
 }
 float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
@@ -37017,7 +37021,7 @@ float ydBalesSD(vec2 m, float seed, out float part){
   {
     float ey = p.y/0.014;
     float eh = mmHash11(floor(ey)*3.31 + seed*0.61);
-    bale += (eh - 0.5)*0.011*(0.35 + 0.65*(1.0 - abs(2.0*fract(ey) - 1.0)))*step(1.5, b1 < b0 ? f1 : f0);
+    bale += (eh - 0.5)*0.011*(0.35 + 0.65*(1.0 - abs(2.0*fract(ey) - 1.0)))*step(1.5, f0 + (f1 - f0)*(1.0 - step(b0, b1)));
   }
   /* (round 61 repair 97, survey 30's two judges: "no straw ends, no loose
      wisps". A few loose stalks stand off the top bale's back edge and off
@@ -37031,7 +37035,8 @@ float ydBalesSD(vec2 m, float seed, out float part){
   float wx = (fract(wh*5.7) - 0.5)*0.040;
   float ws = wgSeg(wq, vec2(wx, 0.0), vec2(wx + (wh - 0.5)*0.070, 0.018 + 0.044*fract(wh*7.3)), 0.0070)
            + step(fract(wh*13.1), 0.25) + step(7.5, wc) + step(wc, -0.5);
-  ws = min(ws, wgSeg(vec2(p.x + (p.x < -0.50 ? 0.32 : 0.0), p.y + (p.x < -0.50 ? 0.42 : 0.0)), vec2(-0.328, 0.772), vec2(-0.394, 0.800), 0.0070));
+  float wsL = 1.0 - step(-0.50, p.x);
+  ws = min(ws, wgSeg(vec2(p.x + 0.32*wsL, p.y + 0.42*wsL), vec2(-0.328, 0.772), vec2(-0.394, 0.800), 0.0070));
   /* (round 61 repair 100, both repair 97 judges: "a few stalk ends breaking
      out of the front faces too, not only on top". Out of each front's open
      side, a stalk end every flake or so, each its own lean and length) */
@@ -37085,7 +37090,7 @@ float ydBalesSD(vec2 m, float seed, out float part){
      the foot lamp's pool on the flags, which the prop's own light does not
      reach -- capped at the prop's ceiling they came back faint grey dashes
      at the flags' own value, and two at one height read as a dashed rule) */
-  float kSk = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*ydMir(seed);
+  float kSk = (2.0*step(0.0, uKeyDir.x) - 1.0)*ydMir(seed);
   float st = 1e3;
   for (int l = 0; l < 2; l++){
     const float cs = 0.070;
@@ -37133,20 +37138,23 @@ float ydBalesSD(vec2 m, float seed, out float part){
        line, its own value, with only one end catching the light) */
     float lk = mix(0.46 + 0.12*fract(hk.y*2.3), 1.05, smoothstep(0.30, 0.90, u*sign(fract(hk.x*11.3) - 0.5)))
              *(0.85 + 0.25*fract(hk.x*17.9));
-    if (d3 < skI.x) skI = vec3(d3, dot(w, nr)*(d2.x < 0.0 ? -1.0 : 1.0), lk);
+    float sk3 = 1.0 - step(skI.x, d3);
+    skI = skI*(1.0 - sk3) + vec3(d3, dot(w, nr)*(2.0*step(0.0, d2.x) - 1.0), lk)*sk3;
   }
   float oth = min(min(bale2, hp), st);
   float skC = skI.x - 0.011;
   float d = min(oth, skC);
-  part = b1 < b0 ? 10.0 + f1 : f0;
-  if (ws < bale) part = 40.0;
+  float pc = 1.0 - step(b0, b1);
+  part = f0*(1.0 - pc) + (10.0 + f1)*pc;
+  pc = 1.0 - step(bale, ws); part = part*(1.0 - pc) + 40.0*pc;
   part = mix(part, 41.0, step(lw, min(bale, ws) - 1e-7));
-  if (hp < bale2) part = 20.0;
-  if (st < min(bale2, hp)) part = 25.0;
+  pc = 1.0 - step(bale2, hp); part = part*(1.0 - pc) + 20.0*pc;
+  pc = 1.0 - step(min(bale2, hp), st); part = part*(1.0 - pc) + 25.0*pc;
   /* (its upper side rides in its part: 26 +- 0.3; and its light in the top
      bale's distance, which the paint reads for the bales' pen only -- never
      on a stalk) */
-  if (skC < oth && oth > 0.0) { part = 26.0 + 0.30*clamp(skI.y/0.0050, -1.0, 1.0); gYdB1 = skI.z; }
+  pc = (1.0 - step(oth, skC))*(1.0 - step(oth, 0.0));
+  part = part*(1.0 - pc) + (26.0 + 0.30*clamp(skI.y/0.0050, -1.0, 1.0))*pc; gYdB1 = gYdB1*(1.0 - pc) + skI.z*pc;
   /* the hay fork stuck in the top bale, its ash shaft leaning out */
   if (seed > 75.0) {
     float fk = wgSeg(p, vec2(0.26, 0.82), vec2(0.58, 1.62), 0.016);
