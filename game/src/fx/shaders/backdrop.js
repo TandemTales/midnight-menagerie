@@ -37575,30 +37575,13 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        from the key and the layers pinched in under them. Never rounder.) */
     const float LH = 0.060;
     float phT = 0.35*fract(sB*0.618);
-    /* (round 61 repair 150b -- judge 2 of repair 150: "a few flakes sitting
-       proud or slipped". One flake on each bale slipped a little out at the
-       end: its front run on past the arris, its own end set out beside the
-       others' (its stalk ends with it), and the strip of end it left the
-       ledge of its own top, lit -- the slipped flake read by where it sits.
-       The end has no twine, so its height is read unpinched) */
-    const float SLP = 0.014;
-    float kS = 1.0 + floor(3.0*fract(sB*0.731 + 0.20));
-    float bS0 = kS + ydCrsB(kS, 1.0, 1.0, 1.0, sB).x, bS1 = kS + 1.0 + ydCrsB(kS + 1.0, 1.0, 1.0, 1.0, sB).x;
-    float yE0 = o.y - max(o.x - bL, 0.0)/0.9, yE1 = o.y - max(o.x - bL - SLP, 0.0)/0.9;
-    float tE0 = (yE0 + 0.006*sin(o.x*7.0 + sB*3.0) + 0.003*sin(o.x*19.0 + yE0*9.0 + seed))/LH + phT;
-    float tE1 = tE0 + (yE1 - yE0)/LH;
-    bool onE = face > 1.5 && part < 19.5;
-    float slp = onE && tE1 >= bS0 && tE1 < bS1 ? 1.0 : 0.0;
-    float slL = onE && slp < 0.5 && tE0 < bS1 && tE1 >= bS1 ? 1.0 : 0.0;
-    float slSh = onE && slp < 0.5 && slL < 0.5 ? clamp(1.0 - (bS0 - tE1)*LH/(2.6*pxs), 0.0, 1.0)*step(tE1, bS0) : 0.0;
-    face = slp > 0.5 && o.x < bL + SLP ? 0.0 : (slL > 0.5 ? 1.0 : face);
     /* the twine: over the front, swept back over the top */
     float tx0 = o.x - (face > 0.5 ? (o.y - bH)*0.9 : 0.0);
     float twC = top ? 0.22 : 0.24;
     float twx = abs(abs(tx0) - twC);
     float pin = 1.0 - smoothstep(0.0, 0.070, twx);
     /* the layers: on the front by height, on the end carried round it */
-    float yL = face > 1.5 ? (slp > 0.5 ? yE1 : yE0) : o.y;
+    float yL = face > 1.5 ? o.y - max(o.x - bL, 0.0)/0.9 : o.y;
     float yb = bH*0.5 + (yL - bH*0.5)*(1.0 + 0.10*pin) + 0.006*sin(o.x*7.0 + sB*3.0) + 0.003*sin(o.x*19.0 + yL*9.0 + seed);
     /* (repair 150b B: and every lip drawn down into the twine's bite, so
        each kinks into the groove where the cord holds it) */
@@ -37727,14 +37710,11 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
                      vec3(1.02, 0.98, 0.92), step(0.5, face)*step(face, 1.5));   // (the top its own: lit gold)
     /* (repair 150b B -- both repair 150 judges: "in neither does the twine
        really bite in", "the twine lies flat on the surface". The cord SUNK:
-       the straw of each lip (the tufts, and on the top its laid stalks)
-       standing over its edges, so its width comes and goes; either side a
-       groove in shade (deeper on its lower side over the top, and away from
-       the key on the front); past the groove the straw bulging out of the
+       either side a groove in shade (deeper on its lower side over the top,
+       and away from the key on the front); past the groove the straw bulging out of the
        bite, its crown turned up to the lamps; over the top arris the arris
        itself drawn in with it and the bulge following it round) */
-    float tLp = clamp(3.4 - (1.0 - bf)*hF/pxs, 0.0, 1.0)*(0.4 + 0.6*tL);
-    float hwT = 0.0085*(1.0 - 0.42*tLp*step(face, 0.5));
+    float hwT = 0.0085;
     float tw = twx - hwT;
     float sd0 = abs(tx0) - twC;
     float gW = max(0.0045, 2.0*pxs);
@@ -37798,7 +37778,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          two, and in it its rows of cut stalk ends -- each a pore dark in its
          hollow with its lip lit toward the lamps above, its own size and
          place, a few missing -- so the end reads in rows by course) */
-      c *= 0.80 + 0.30*bh;
+      c *= 0.83 + 0.30*bh;   // (150b C: a step up, so the larger hollows leave the end no darker)
       /* (round 61 repair 150b C -- judge 2 of repair 150: "the end faces are
          the same streaky brown, with no cut stalk ends to read". Fewer and
          larger, so they read at 1x: each cut end a hollow, deepest low in
@@ -37815,10 +37795,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float lD = length(dv);
       float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.22, hh.y);
       float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(-0.25*rP, 0.45*rP, dv.y);
-      c = mix(c, c*mix(mix(0.40, 0.74, smoothstep(-rP, rP, dv.y)), 2.30 + 0.50*hh.y, lpE), onD);
+      c = mix(c, c*mix(mix(0.52, 0.86, smoothstep(-rP, rP, dv.y)), 2.60 + 0.50*hh.y, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
-      /* (150b: the slipped flake's shade on the end of the one under it) */
-      c *= (1.0 - 0.55*slSh)*(1.0 + 0.20*slp);
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
          outline, where the end turns away at the back), the cut stalks' ends
