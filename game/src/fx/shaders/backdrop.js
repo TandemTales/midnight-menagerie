@@ -39550,7 +39550,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       /* the four cells round this point, lit or bare (off the grid bare;
          the power clamped -- an unclamped exp2 here once blacked the frame) */
       vec4 ix = i0.x + vec4(0.0, 1.0, 0.0, 1.0), iy = i0.y + vec4(0.0, 0.0, 1.0, 1.0);
-      vec4 bb = mod(floor(code/exp2(clamp(iy*3.0 + ix, 0.0, 14.0))), 2.0)
+      /* (one power for the four: the cell right is twice it, the cell below
+         eight times -- the link budget) */
+      vec4 bb = mod(floor(code/(exp2(clamp(i0.y*3.0 + i0.x, -4.0, 14.0))*vec4(1.0, 2.0, 8.0, 16.0))), 2.0)
               * step(0.0, ix)*step(ix, vec4(2.0))*step(0.0, iy)*step(iy, vec4(4.0));
       /* the pen: a dot on each lit cell, a stroke to each lit neighbour, a
          diagonal where the square's other two are bare */
