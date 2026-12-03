@@ -23083,6 +23083,17 @@ void main(){
          the fresh: between the stalks a stop under them, deepest in a
          trough; each under stalk lit along its upper edge, a step down
          under it, lit on a crown and in shade in a trough */
+      /* ---- ROUND 61 REPAIR 153 B: THE LIGHT THE RIGHT WAY UP ----------------
+         Survey 45's judges: "the straw nearest the camera is lit hardest, so
+         the falloff is upside down"; "every stalk is lit at the same high,
+         orange-white top value, whether it lies by the lamp or in the dark
+         foreground". The lit gold only on the lantern's side of each mound:
+         the lantern's reach over the bed (147c's, rM153, taken back toward
+         the lantern) read per mound -- a crown out of it is no lit crown --
+         and the mat a step down away from it (rL153); a fresh top stalk off
+         a lit crown -- in a trough, on a mound's camera side, or out of the
+         reach -- in that side's own shade, an umber, at the mat's light, its
+         lit edge kept; on a lit crown as it was */
       float sA3 = 5.30*w.x + 1.13*w.y + 4.75, sB3 = 12.01*w.y - 0.55*w.x + 0.13, sC3 = 11.36*w.x + 3.71*w.y + 0.71;
       vec3 cs3 = cos(vec3(sA3, sB3, sC3)), sn3 = sin(vec3(sA3, sB3, sC3));
       float hM153 = clamp(1.6*(0.257 + 0.391*sn3.x*sn3.y + 0.175*sn3.z + 0.15*(kA9 - 0.5)), 0.0, 1.0);
@@ -23090,11 +23101,12 @@ void main(){
       float dM153 = nrK9*smoothstep(0.52, 0.64, mU9 + frz)*(1.0 - max(hol7, rng7));
       float sM153 = clamp(1.0 - dM153*dot(gL3, vec2(0.325, 0.753)), 0.2, 1.6);
       float aM153 = mix(1.0, 0.36 + 0.64*smoothstep(0.0, 0.20, hM153), dM153);
-      float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153);
+      float rM153 = smoothstep(-0.45, 0.15, dot(w, L147)), rL153 = 0.72 + 0.28*rM153;
+      float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153)*rM153;
       float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
-      mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
-                       lE153*1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), stk),
-                 dM153*(1.0 - stk*stTop));
+      mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*rL153*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
+                       lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
+                 dM153*(1.0 - stk*stTop*cM153));
       /* (and the crest's own skyline, its outer pixel or two, cream and a
          fifth under the gold's luminance: the same fringe, on a heap's lit
          rim against the dark flags behind it) */
@@ -23178,7 +23190,7 @@ void main(){
          glint -- the moon's, at its own value, never a grey. The near
          floor's straw only (nr9): the far heaps stand in their own lamps) */
       {
-        float r7 = smoothstep(-0.75, -0.05, dot(w, L147));
+        float r7 = smoothstep(-0.75, -0.05, dot(w, L147))*mix(1.0, cM153, dM153);   // (153 B: inside the bed its reach a mound's lit crown's)
         float e7 = stk*sLt9*max(stTop, stSy)*nr9, o7 = (1.0 - r7)*nr9*g147C;
         alb *= (1.0 + vec3(0.42, 0.34, 0.20)*(r7*e7))*(1.0 - 0.20*o7*(1.0 - e7))*mix(vec3(1.0), mix(vec3(0.90, 1.0, 1.08), vec3(0.80, 0.98, 1.30), e7), o7);
       }
