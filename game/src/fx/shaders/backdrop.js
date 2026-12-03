@@ -16696,6 +16696,19 @@ uniform float uCrisp;
 /* (round 28 graft, NAPLES's: straw tracked across the kennels' flags, its
    strength; 0 elsewhere) */
 uniform float uStraw;
+#if MM_RUGK == 6
+/* (ROUND 61 REPAIR 147i part 0, the link: in the kennel range's floor
+   program its three-octave noise is this one -- the same octaves, but their
+   count read off uStraw (over zero there, so always three), which the
+   compiler cannot unroll; its three calls are each one octave's code, not
+   three. The same pixels; about 5% of this program's link) */
+float mmFbm3K(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uStraw, 0.0)); i++){ s += a*mmNoise(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3K
+#endif
 /* (round 28 graft: the passage's sconce pools on its boards and its beams --
    x the line of the sconces off the axis, y the first one's depth, z their
    pitch, w the strength (0 in every other room); uSconceEnd the end wall's z,
@@ -20626,7 +20639,7 @@ void main(){
       float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
       float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
       float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
-                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41, hE7)*nrE7);
+                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41 - 0.17*nrD, hE7)*nrE7);   // (147i B: the near row's arrises chipped more often, 59% -> 76% of their draws)
       /* (ROUND 61 REPAIR 147h A: and about one flag in three -- one near
          flag in two -- a CORNER CHIP, a broken spall out of one corner of
          its far arris more often than its near one (a near flag's near
@@ -20662,7 +20675,25 @@ void main(){
          near bite darker, the broken stone out of the lamps, its lip
          brighter) */
       r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
-      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7)*lip7);
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD)*lip7);   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
+      /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
+         and a little edge wear along the lit near flags' joints, so the lamp
+         catches stone relief rather than only surface marks" / "the near row
+         is the largest stone on screen and still carries the fewest marks".
+         The near row's arrises chipped more often (above); and along three
+         draws in five, beside the bites, on the near flags and the row
+         behind, the arris WORN: a broken chamfer two to five pixels deep, tapering out at
+         each end of its draw -- on the far arris its lip catching the lamps,
+         on the near one a shaded bevel -- so the edge comes and goes between
+         bites, worn lips and a sharp arris. Laid in from the joint's ink,
+         never across it; on the lit colour, as the chips) */
+      {
+        float wW7 = 0.013 + (2.5 + 2.5*fract(hE7*23.1))*mq.y*max(1.0 - 0.22*uE7*uE7, 0.0);
+        float wr7 = clamp((dE7 - 0.013)/mq.y + 0.5, 0.0, 1.0)*clamp((wW7 - dE7)/mq.y + 0.5, 0.0, 1.0)
+                  *step(0.40, fract(hE7*17.3))*(1.0 - in7)*nrE7;
+        r44Ar = max(r44Ar, (0.70 + 0.30*nrD)*wr7*up7);
+        r44An = max(r44An, 0.55*wr7*(1.0 - up7));
+      }
       /* ---- ROUND 61 REPAIR 147h A: WEAR DRAWN IN EACH FLAG ------------------
          Both of 147g's judges, in the winner: "chips, scratches, a grease
          mark ... so the near flags carry detail at the samples' density, as
@@ -20695,24 +20726,48 @@ void main(){
         float ax7 = step(0.62, fract(m3*7.31));
         vec2 cr7 = lp - cell*vec2(0.25 + 0.50*m3, 0.30 + 0.40*m2);
         cr7 = mix(cr7, cr7.yx, ax7);
+        /* (147i B -- 147h's judge 2: "scuffs along the traffic line from the
+           doghouses to the trough". On a near flag the short crack of A's
+           scuffed flags is a SCUFF: three short parallel scratches a
+           centimetre apart, each a scratch's dark line and lit lip) */
+        float sc7 = 0.010*step(0.58, m1)*nrD;
+        cr7.x -= sc7*clamp(floor(cr7.x/max(sc7, 1e-4) + 0.5), -1.0, 1.0);
         float cP7 = (cr7.x - (0.55*m2 - 0.275)*cr7.y + 0.011*sin(cr7.y*19.0 + m2*6.3) + 0.010*abs(fract(cr7.y*9.0 + m3) - 0.5))/mix(mq.x, mq.y, ax7);
         float ct7 = min(abs(cr7.y)/(0.10 + 0.15*fract(m1*5.31)), 1.0);
         float cW7 = max(0.0030*(1.0 - 0.65*ct7)/mix(mq.x, mq.y, ax7), 0.45 + 0.35*nrD*(1.0 - ct7));
-        float hC7 = step(m1, 0.38)*min(5.0 - 5.0*ct7, 1.0)*inF;
+        /* (ROUND 61 REPAIR 147i A -- 147h's judge 1: "two short dark bars on
+           the middle flags left of the trough read as smears". The scuff is
+           no longer a dark smear: its flags (m1 0.58-0.72) take a short crack
+           of their own, a third to a half of a crack's length) */
+        float hC7 = step(m1, 0.72)*(1.0 - step(0.38, m1)*step(m1, 0.58))*min(5.0 - 5.0*ct7/(1.0 - 0.6*step(0.58, m1)), 1.0)*inF;
         float crk7 = clamp(0.5 - (abs(cP7) - cW7)/1.2, 0.0, 1.0)*hC7;
-        float cLp7 = clamp((1.5 + 0.5*nrD - abs(cP7 + cW7 + 1.0 + 0.5*nrD))/(0.6 + 0.2*nrD), 0.0, 1.0)*(hC7 - crk7);
-        /* the damp patch and the scuff: one shape, its edge in pixels */
-        float dS7 = step(0.38, m1)*step(m1, 0.58), sS7 = step(0.58, m1)*step(m1, 0.72);
-        vec2 sR7 = mix(vec2(0.10 + 0.07*m3, 0.07 + 0.05*m2), vec2(0.17 + 0.08*m3, 0.032 + 0.012*m2), sS7);
+        float cLp7 = clamp((1.0 - abs(cP7 + cW7 + 0.8))/0.5, 0.0, 1.0)*(hC7 - crk7);   // (147i B -- 147h's judge 2: the cracks' lips "a dark line with a thin lit lip on one side only": a pixel and a half wide where it was three, hard by the line, no halo)
+        /* the damp patch: one shape, its edge in pixels
+           (ROUND 61 REPAIR 147i A -- both of 147h's judges, of the damp
+           stains: "slightly decal-like in its clean outline"; "their cores
+           are near-black with soft edges ... close to reading as a hole";
+           survey 45's pair, of the one left of the near-right bowl: "a
+           near-black oval with a hard edge". Its outline now wanders with
+           the stone's own mottle (fb97, the flag's own noise: no new tap)
+           and a slanted ripple of its own, so its two lobes are never one
+           clean shape and never mirror each other; its edge soft over two
+           or three centimetres (never under two pixels) and broken where
+           the mottle crosses it; its inside a damp darkening of 10-17%,
+           lighter toward its middle and mottled; the tide-line a step
+           darker just inside the edge, coming and going round it. At its
+           darkest about 0.71 of the flag -- no darker than the flag's own
+           shaded arris (0.68), where it was 0.40) */
+        float dS7 = step(0.38, m1)*step(m1, 0.58);
+        vec2 sR7 = vec2(0.10 + 0.07*m3, 0.07 + 0.05*m2);
         vec2 sp7 = (lp - cell*vec2(0.24 + 0.52*m2, 0.26 + 0.48*m3))/sR7;
-        vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2))*(1.0 - sS7);
-        float se7 = (min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y - 1.0)/(1.6*dot(mq, 1.0/sR7));
-        float sIn7 = clamp(0.5 - se7/1.2, 0.0, 1.0)*(dS7 + sS7)*inF;
-        float sTd7 = clamp((1.2 + nrD - abs(se7 + 1.0 + 0.8*nrD))/(0.7 + 0.5*nrD), 0.0, 1.0)*dS7*inF;
-        r147dC *= (1.0 - sIn7*(dS7*0.20 + sS7*(0.18 + 0.32*clamp(0.5 + 0.5*sp7.x*sign(m2 - 0.5), 0.0, 1.0))))*(1.0 - 0.50*sTd7);
-        r147fJ = max(r147fJ, 0.7*sIn7*sS7);
+        vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2));
+        float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
+        float se7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
+        float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
+        float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
+        r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
-        r44Ar = max(r44Ar, (0.50 + 0.20*nrD)*cLp7);
+        r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
     }
 #else
@@ -22732,7 +22787,11 @@ void main(){
            cells, at their own angles, over a darker matted body) */
         float pG9 = step(0.5, max(nrK9*step(0.54, mU9 + frz + 0.15*length(gm9)), k9d*step(0.001, max(top9, pB9))));
         float cK7 = 0.24*nrK9, wK7 = 0.15*nrK9, tK7 = 0.20*nrK9;   // (147 A: the near drift's top stalks' cells and taper, taken once; 147c A: 0.40 -> 0.24, the cells a little closer for the long stalks laid in place of four)
-        for (int l = 0; l < 3; l++){
+        /* (ROUND 61 REPAIR 147i part 0, the link: the three layers' count
+           read off uStraw, which is over zero wherever this runs, so it is
+           always three -- but not a constant the compiler unrolls the
+           layers by; the same pixels, about 1.3% of this program's link) */
+        for (int l = 0; l < 3 + int(min(uStraw, 0.0)); l++){
           float lT = min(float(l), 1.0), l2 = step(1.5, float(l));   // (133b A: layer 2 a top layer in all but its cells and where it lies)
           /* (ROUND 61 REPAIR 133 A -- both of survey 37's weakest-judges and
              survey 38's: the near straw "a hatch pattern, not stalks", "stamped
@@ -23103,7 +23162,7 @@ void main(){
          lies (fF9, past 3.55 m from the eye), so no stray is bent; the near
          floor's as they were. cW9: the eye, on the boards) */
       vec2 cW9 = vec2(w.x + uCamera.x - vWorld.x, w.y + vWorld.z - uCamera.z);
-      for (int k = 0; k < 2; k++){
+      for (int k = 0; k < 2 + int(min(uStraw, 0.0)); k++){   // (147i part 0, the link: always two, as the layers above)
         vec2 cs = w/0.20 + float(k)*0.5;
         vec2 ci = floor(cs);
         vec2 hh = mmHash22(ci + float(k)*7.1);
