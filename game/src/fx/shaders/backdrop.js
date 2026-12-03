@@ -20827,6 +20827,12 @@ void main(){
          round the bite's rim -- lit where the arris faces the fire, shaded
          where it faces away -- and the bite's floor is broken stone a step
          darker, below. */
+      /* (ROUND 61 REPAIR 134g B, 134f's judge 2: "worn-edge chipping ... so
+         the large near flags are not flat fields". On about one flag in
+         three ONE arris -- its own by the flag's hash -- worn to a ragged
+         run of bites: nearly every span along it bitten, the bites a little
+         deeper, so that edge reads chipped along its length against the
+         flag's other three) */
       float bX, bY, rHx, rHy;   // (134f C: rHx, rHy each span's own hash, for its lit lip below)
       {
         float tX = lp.y/0.09 + h1*5.0, tY = lp.x/0.11 + h2*5.0;
@@ -20834,8 +20840,10 @@ void main(){
         float hY = mmHash21(vec2(floor(tY), step(0.5, kg.y)) + kid*0.29 + 6.1);
         float uX = (fract(tX) - 0.5)/(0.22 + 0.20*fract(hX*5.3));
         float uY = (fract(tY) - 0.5)/(0.22 + 0.20*fract(hY*5.3));
-        bX = step(0.60 + 0.30*wp - 0.15*sF, hX)*(0.006 + 0.014*fract(hX*9.7))*sqrt(max(1.0 - uX*uX, 0.0));
-        bY = step(0.60 + 0.30*wp - 0.15*sF, hY)*(0.006 + 0.014*fract(hY*9.7))*sqrt(max(1.0 - uY*uY, 0.0));
+        float eC = fract(h3*9.7 + kh*0.53), hC = step(0.66, fract(h1*5.9 + kh*2.3));
+        float cX = hC*step(eC, 0.5)*step(0.5, kg.x), cY = hC*step(0.5, eC)*step(0.5, kg.y);   // (its right or its far arris)
+        bX = step(0.60 + 0.30*wp - 0.15*sF - 0.48*cX, hX)*(0.006 + 0.014*fract(hX*9.7) + 0.004*cX)*sqrt(max(1.0 - uX*uX, 0.0));
+        bY = step(0.60 + 0.30*wp - 0.15*sF - 0.48*cY, hY)*(0.006 + 0.014*fract(hY*9.7) + 0.004*cY)*sqrt(max(1.0 - uY*uY, 0.0));
         rHx = fract(hX*3.71); rHy = fract(hY*3.71);
       }
       float ex = kdx - hx - bX, ey = kdy - hy - bY;
@@ -20865,7 +20873,12 @@ void main(){
       /* the chamfer: lit toward the fire, shaded away from it */
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
       float cUp = step(cc.y, lp.y);
-      float sFire = mix(step(0.5, kg.x), step(kg.x, 0.5), step(0.0, w.x));
+      /* (ROUND 61 REPAIR 134g B, 134f's judge 1: the lit arris "only on the
+         edges that face the lamp". A side arris turned toward the middle of
+         the room is lit only where the flag lies far enough off the room's
+         middle line for that side to face the fire at the back; a flag
+         before the range lights its far arris alone) */
+      float sFire = mix(step(0.5, kg.x), step(kg.x, 0.5), step(0.0, w.x))*step(1.6, abs(wc.x));
       float lit = onY*step(0.5, kg.y) + (1.0 - onY - onC)*0.55*sFire + onC*cUp;
       /* ROUND 61 REPAIR 134f C (134e's judge 2: "the orange rim along each
          flag's edge still reads as a glowing outline rather than worn
@@ -20903,7 +20916,17 @@ void main(){
       /* the face: two broad beds, the pits, a crack */
       vec2 e1 = (lp - vec2(0.20 + 0.55*h1, 0.15 + 0.40*h2)*kc)/vec2(0.22, 0.15);
       vec2 e2 = (lp - vec2(0.25 + 0.50*h3, 0.45 + 0.40*h1)*kc)/vec2(0.18, 0.13);
-      float mot = (0.10*exp(-dot(e1, e1)) - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear)*(1.0 - 0.5*wp);   // (repair 134e A: the walk's face smoother)
+      /* ROUND 61 REPAIR 134g B (134f's judge 2: "worn-edge chipping and
+         value variation inside each flag, so the large near flags are not
+         flat fields"). The face's first bed drawn as a WORN PATCH -- a
+         lobed oval across about half the flag, its edge a shape (a
+         wandering line, two or three centimetres soft), a step paler and
+         holding a little more of the lamps' sheen (wB134, the sheen mask
+         below; on this floor most of a flag's light is its sheen) -- where
+         it was a soft cloud with no edge. Near floor, as the beds were. */
+      float wr = dot(e1, e1)*0.55 + 0.10*sin(lp.x*19.0 + lp.y*7.0 + h2*6.3);
+      float wB134 = (1.0 - smoothstep(0.88, 1.12, wr))*resF;
+      float mot = (0.16*wB134 - 0.09*exp(-dot(e2, e2)))*(1.0 - 0.6*wear)*(1.0 - 0.5*wp);   // (repair 134e A: the walk's face smoother)
       /* (ROUND 61 REPAIR 134e part 0, the link: the grain, the pits, the
          riven steps and the cracks are each faded out by the pixel's size
          -- every one of them exactly 0 past 4.5 cm a pixel -- so they are
@@ -21049,7 +21072,7 @@ void main(){
       r134So = 0.0;   // (repair 134e part 0: past 24 cm a pixel -- 134f A; it was 4.8 -- the block below gives 1, 0 and 0 exactly -- a branch of its own)
       if (mp < 0.24) {
         float nrS = 1.0 - smoothstep(0.16, 0.24, mp);
-        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*litR*bnd)
+        float sh = (1.0 - jl)*(1.0 - 0.85*bz)*(1.0 - 0.35*shd*bnd)*(1.0 + 0.20*litR*bnd)*(1.0 + 0.15*wB134*(1.0 - 0.5*wp))
                  * (1.0 - 0.75*pit)*(1.0 - 0.40*gtD)*(1.0 - 0.75*crk)*(1.0 - 0.60*kLn)*(1.0 - 0.50*rLn);
         float pol = pol0;   // (134d B: every flag on the walk polished, most beside it sooty -- 134f B: worked out above, for the corner chips)
         r134Sh = mix(1.0, sh*mix(0.70, 1.12, pol), nrS);
