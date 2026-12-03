@@ -18188,7 +18188,6 @@ void main(){
 #endif
 #if MM_RUGK == 6
   float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
-  float r147jS = 0.0, r147jB = 0.0, r147jT = 0.0;   // (round 61 repair 147j A: a damp stain's cover, its body's depth and its tide-line's, set by its flag's light below)
   float r147fJ = 0.0, r147fT = 1.0;   // (round 61 repair 147f A: the middle floor's joints, and how much of the pixel is a flag's top, which holds the lamps' sheen)
 #if MM_RUGK == 6
   float fbA153 = 0.0, fbS153 = 0.0;   // (round 61 repair 153 part 0: the floor's cloud and its wet smear, taken with the flags' grain below)
@@ -20796,33 +20795,9 @@ void main(){
         vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2));
         float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
         float se7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
-        float sIn7 = clamp(0.5 - se7/max(0.40, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
+        float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
-        /* (ROUND 61 REPAIR 147j A -- both of 147i's judges, in the winner:
-           "A's patch under the left trestle is so faint it nearly reads as
-           missing" / "A's ring and bale stain are so faint they read as
-           missing"; judge 1: "one stain should never vanish while another
-           reads clearly". Measured, it was not the light: a stain's depth
-           was set by the level of its flag's own grain (fb97, whose mean
-           over a stain runs 0.08 to 0.19 from flag to flag), so the stain
-           on a flag of light grain was half as deep as the one by the
-           near-right bowl -- 0.78 and 0.70 of their flags against its
-           0.50. Now every stain takes one depth, the grain only a mottle
-           in it (and the slanted ripple a second), and that depth is set
-           by the light its flag sits in (r147jB, laid on below, where the
-           flag's lit value is known): a stain in a lit flag a step deeper
-           in absolute terms than one in shade, so its step below its
-           flag reads alike at 1x -- the lit stains at about 0.50-0.56 of
-           their flags, the near-right one where 147i left it. Its cover
-           now reaches its full depth on a far flag, where the soft edge
-           (never under 2 px) ate a small stain's body, and a middle-floor
-           stain a step deeper still, a few pixels across. The edge soft
-           over 3-4 cm and wandering as 147i drew it, the tide-line coming
-           and going, a little fainter; the darkest held at about 0.45 of
-           the flag, never black) */
-        r147jS = min(sIn7/min(0.5 + 1.0/max(0.40, 3.2*dot(mq, 1.0/sR7)), 1.0), 1.0);
-        r147jB = (0.34 - 0.12*clamp(-se7, 0.0, 1.0) + 0.45*(fb97 - 0.106) - 0.10*(sv7 - 0.25))*mix(1.60, 1.0, nrD);
-        r147jT = 0.16*sTd7;
+        r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
@@ -27460,7 +27435,7 @@ void main(){
      (survey 44: the near-right slabs already "a pale, milky pinkish-
      grey"); the chips' own ink scaled to match, the middle floor's as
      dark as it was) */
-  if (uIsCeiling < 0.5) col *= (1.0 - 0.40*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC*(1.0 - r147jS*min(r147jB*(1.0 + 0.45*smoothstep(0.09, 0.14, mmLum(col)*r147dC)) + r147jT, 0.55)), 1.0, g147C);   // (147j A: and the damp stains, their depth set by the light their flag sits in -- its lit value here)
+  if (uIsCeiling < 0.5) col *= (1.0 - 0.40*r44Jl) * (1.0 + 0.60*r44Ar) * (1.0 - 0.32*r44An) * mix(r147dC, 1.0, g147C);
 #endif
 #if MM_R25W == 4 && MM_PAT == 11
   /* ROUND 44 (PYRITE): THE CHURCHYARD'S LAWN BROKEN UP. Both survey-8
