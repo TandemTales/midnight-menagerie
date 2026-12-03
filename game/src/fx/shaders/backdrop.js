@@ -23060,6 +23060,41 @@ void main(){
       mass *= (1.0 - 0.20*hol7 - hol7*q7*(0.50*max(rl7, 0.0) - 0.32*max(-rl7, 0.0)))*(1.0 + rng7*(0.28 + 0.30*rl7));
       mass = mix(mass, vec3(mmLum(mass))*vec3(1.12, 1.04, 0.80)*1.22, 0.70*tip9);
       mass = mix(mass, vec3(mmLum(mass))*vec3(1.10, 1.04, 0.84)*1.18, 0.60*nrK9*pc9*stk*stTop*smoothstep(-0.3, 0.6, lam9));   // (147 A: the crest's top stalks toward the lantern straw-cream)
+      /* ---- ROUND 61 REPAIR 153 A: A DRIFT WITH A BODY ----------------------
+         Survey 45's two weakest-room judges, the kennels in both bottom
+         threes for this straw: "a spray of glowing orange matchsticks ... no
+         clump and no body"; "no dark under-layer where stalks pile up, so the
+         spill has no mass". 150 C's recolour of the same stalks only dimmed
+         them: the bed was one crown, so every stalk was a crown stalk, and
+         every stalk was drawn at a top stalk's value. Under the fresh top
+         stalks now a MAT of packed older straw, a surface of its own: a few
+         broad, low mounds and trodden troughs between them -- a height in
+         the floor's metres from three slow waves leaning across one another
+         (the drag's way, and across it), never a repeat over the bed, its
+         outline broken by the clumps' own swell (kA9: no tap), its slope per
+         metre worked out from the same waves (gM153: no derivative, no
+         tap); it stands only inside the bed (dM153, the dog's hollow kept),
+         fading out to the fringe, where the straw thins onto the flags. The
+         lantern at upper right and back (L147, risen about 50 degrees)
+         lights each mound's side toward it (sM153, 1 on a level mat) and its
+         crown (cM153); a trough's floor lies low in its own shade (aM153).
+         The mat -- the gaps between the stalks and the under-layer's
+         stalks, packed -- an older straw, darker, duller and browner than
+         the fresh: between the stalks a stop under them, deepest in a
+         trough; each under stalk lit along its upper edge, a step down
+         under it, lit on a crown and in shade in a trough */
+      float sA3 = 5.30*w.x + 1.13*w.y + 4.75, sB3 = 12.01*w.y - 0.55*w.x + 0.13, sC3 = 11.36*w.x + 3.71*w.y + 0.71;
+      vec3 cs3 = cos(vec3(sA3, sB3, sC3)), sn3 = sin(vec3(sA3, sB3, sC3));
+      float hM153 = clamp(1.6*(0.257 + 0.391*sn3.x*sn3.y + 0.175*sn3.z + 0.15*(kA9 - 0.5)), 0.0, 1.0);
+      vec2 gL3 = 0.16*step(hM153, 0.999)*step(0.001, hM153)*(0.391*(cs3.x*sn3.y*vec2(5.30, 1.13) + sn3.x*cs3.y*vec2(-0.55, 12.01)) + 0.175*cs3.z*vec2(11.36, 3.71));
+      float dM153 = nrK9*smoothstep(0.52, 0.64, mU9 + frz)*(1.0 - max(hol7, rng7));
+      float sM153 = clamp(1.0 - dM153*dot(gL3, vec2(0.325, 0.753)), 0.2, 1.6);
+      float aM153 = mix(1.0, 0.36 + 0.64*smoothstep(0.0, 0.20, hM153), dM153);
+      float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153);
+      float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
+      mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
+                       lE153*1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), stk),
+                 dM153*(1.0 - stk*stTop));
       /* (and the crest's own skyline, its outer pixel or two, cream and a
          fifth under the gold's luminance: the same fringe, on a heap's lit
          rim against the dark flags behind it) */
@@ -23079,7 +23114,7 @@ void main(){
          between its stalks give way to the flags, more toward the outline;
          its stalks, thinning there already by their own depth (147b's
          crM7), lie on the stone) */
-      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mE));
+      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mE))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
       eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
