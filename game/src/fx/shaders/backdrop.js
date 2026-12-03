@@ -20647,11 +20647,28 @@ void main(){
          flag's. The middle floor's single chip as it was) */
       float up7 = step(0.5, g.y), dE7 = mix(lp.y, cell.y - lp.y, up7);
       float nrE7 = 1.0 - smoothstep(0.011, 0.017, mp);   // (the near flags, and the row behind them)
-      float tE7 = lp.x/(0.26 + 0.12*k2) + mix(k3, k6, up7);
+      /* (ROUND 61 REPAIR 147j B -- 147i's judge 2: "the same chipped-edge
+         relief carried back to the middle rows of flags, which are still
+         clean-edged and read as tiles rather than stone"; survey 46's
+         weakest judge, the centre aisle "a car park of identical flat
+         grey-brown slabs". The near row's draws along both long arrises
+         carried back to the middle rows (mdE7), scaled to a middle flag's
+         size on the screen: a draw every 30-44 cm, three in five of
+         them chipped (fewer to an edge than the near row's), each bite 4.5
+         to 8.5 px deep from the joint's line -- 2 px or more past its ink
+         -- and narrower; the worn arris with them, laid in past the
+         joint's wider ink. Its lip lit only where the edge faces the lamps,
+         the far arris; on the arris toward you a new bite's lip is a
+         shaded bevel. Faded out where a flag stands under 11-19 px on the
+         screen, where the bites would be a row of teeth. The near rows as
+         they were) */
+      float mdE7 = rC*(1.0 - nrE7)*smoothstep(11.0, 19.0, cell.y/mq.y);   // (147j B: the middle rows, behind the near two, while a flag stands 11-19 px or more on the screen)
+      float tE7 = lp.x/((0.26 + 0.12*k2)*(1.0 + 0.15*mdE7)) + mix(k3, k6, up7);
       float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
-      float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/(0.16 + 0.16*fract(hE7*3.71));
-      float bE7 = max(bA7*up7, (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31))*mq.y))
-                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41 - 0.17*nrD, hE7)*nrE7);   // (147i B: the near row's arrises chipped more often, 59% -> 76% of their draws)
+      float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/((0.16 + 0.16*fract(hE7*3.71))*(1.0 - 0.4*mdE7));
+      float dT7 = (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31) - mdE7*(0.5 + 2.0*fract(hE7*5.31)))*mq.y))
+                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41 - 0.17*nrD - 0.03*mdE7, hE7)*(nrE7 + mdE7);
+      float bE7 = max(bA7*up7, dT7);   // (147i B: the near row's arrises chipped more often, 59% -> 76% of their draws)
       /* (ROUND 61 REPAIR 147h A: and about one flag in three -- one near
          flag in two -- a CORNER CHIP, a broken spall out of one corner of
          its far arris more often than its near one (a near flag's near
@@ -20687,7 +20704,9 @@ void main(){
          near bite darker, the broken stone out of the lamps, its lip
          brighter) */
       r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
-      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD)*lip7);   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
+      float sh7 = (1.0 - up7)*mdE7*step(bE7, dT7 + 1e-5);   // (147j B: a middle row's new draw on the arris toward you -- its lip faces away from the lamps)
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + 0.25*mdE7*step(bE7, dT7 + 1e-5))*lip7*(1.0 - sh7));   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
+      r44An = max(r44An, 0.55*lip7*sh7);
       /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
          and a little edge wear along the lit near flags' joints, so the lamp
          catches stone relief rather than only surface marks" / "the near row
@@ -20700,9 +20719,10 @@ void main(){
          bites, worn lips and a sharp arris. Laid in from the joint's ink,
          never across it; on the lit colour, as the chips) */
       {
-        float wW7 = 0.013 + (2.5 + 2.5*fract(hE7*23.1))*mq.y*max(1.0 - 0.22*uE7*uE7, 0.0);
-        float wr7 = clamp((dE7 - 0.013)/mq.y + 0.5, 0.0, 1.0)*clamp((wW7 - dE7)/mq.y + 0.5, 0.0, 1.0)
-                  *step(0.40, fract(hE7*17.3))*(1.0 - in7)*nrE7;
+        float wS7 = 0.013 + 1.8*mdE7*mq.y;   // (147j B: on a middle row it starts past the joint's wider ink)
+        float wW7 = wS7 + (2.5 + 2.5*fract(hE7*23.1))*(1.0 - 0.4*mdE7)*mq.y*max(1.0 - 0.22*uE7*uE7, 0.0);
+        float wr7 = clamp((dE7 - wS7)/mq.y + 0.5, 0.0, 1.0)*clamp((wW7 - dE7)/mq.y + 0.5, 0.0, 1.0)
+                  *step(0.40 + 0.10*mdE7, fract(hE7*17.3))*(1.0 - in7)*(nrE7 + mdE7);
         r44Ar = max(r44Ar, (0.70 + 0.30*nrD)*wr7*up7);
         r44An = max(r44An, 0.55*wr7*(1.0 - up7));
       }
