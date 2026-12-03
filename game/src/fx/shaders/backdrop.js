@@ -42682,7 +42682,19 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      a fold's crest, and just under it the cloth turning down into a band
      of shade before the fall; the folds, their phase and the hem as 149
      left them) */
-  float fC149 = (1.0 + 0.55*(0.85 + 0.15*fh)*smoothstep(0.017, 0.0, abs(ty - 0.010)))*(1.0 - 0.32*smoothstep(-0.006, -0.020, ty)*smoothstep(-0.065, -0.040, ty));
+  /* (round 61 repair 149d A, both of 149c's judges: "in both the turn is
+     barely there", "a thicker lit crest and a deeper shade band that holds
+     at Deck size" -- the crest was +-0.017 of the bed's own measure, two
+     pixels at the nearest bed and one at the far ones. Both held to the
+     PIXEL now: a rounded roll about three and a half pixels tall, brightest
+     at its top toward the candle and turning down into shade, and under it
+     a band of shade about four pixels deep, darkest where the cloth turns
+     under the roll, easing back into the fall before the patchwork
+     resumes. The folds, their phase and the hem as 149 left them) */
+  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(3.2*px, 0.028, 0.056);
+  float u149 = (ty - 0.006)/tw149, v149 = (0.006 - tw149 - ty)/hs149;
+  float fC149 = (1.0 + 0.85*(0.85 + 0.15*fh)*smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149))
+              *(1.0 - 0.55*smoothstep(-0.10, 0.12, v149)*smoothstep(1.0, 0.50, v149));
   float f149 = mix((1.0 - 0.30*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
