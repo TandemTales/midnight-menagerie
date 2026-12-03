@@ -1,0 +1,14 @@
+{
+ "SURVEY-room-kitchens-kitchen": {
+  "new_is_A": true,
+  "old": "TIP 1f5f95c4"
+ },
+ "SURVEY-room-kitchens-scullery": {
+  "new_is_A": false,
+  "old": "TIP 1f5f95c4"
+ },
+ "SURVEY-room-kitchens-kitchen2": {
+  "new_is_A": true,
+  "old": "survey 45 0f759a03"
+ }
+}
