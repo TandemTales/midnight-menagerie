@@ -16696,6 +16696,19 @@ uniform float uCrisp;
 /* (round 28 graft, NAPLES's: straw tracked across the kennels' flags, its
    strength; 0 elsewhere) */
 uniform float uStraw;
+#if MM_RUGK == 6
+/* (ROUND 61 REPAIR 147i part 0, the link: in the kennel range's floor
+   program its three-octave noise is this one -- the same octaves, but their
+   count read off uStraw (over zero there, so always three), which the
+   compiler cannot unroll; its three calls are each one octave's code, not
+   three. The same pixels; about 5% of this program's link) */
+float mmFbm3K(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uStraw, 0.0)); i++){ s += a*mmNoise(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3K
+#endif
 /* (round 28 graft: the passage's sconce pools on its boards and its beams --
    x the line of the sconces off the axis, y the first one's depth, z their
    pitch, w the strength (0 in every other room); uSconceEnd the end wall's z,
@@ -22732,7 +22745,11 @@ void main(){
            cells, at their own angles, over a darker matted body) */
         float pG9 = step(0.5, max(nrK9*step(0.54, mU9 + frz + 0.15*length(gm9)), k9d*step(0.001, max(top9, pB9))));
         float cK7 = 0.24*nrK9, wK7 = 0.15*nrK9, tK7 = 0.20*nrK9;   // (147 A: the near drift's top stalks' cells and taper, taken once; 147c A: 0.40 -> 0.24, the cells a little closer for the long stalks laid in place of four)
-        for (int l = 0; l < 3; l++){
+        /* (ROUND 61 REPAIR 147i part 0, the link: the three layers' count
+           read off uStraw, which is over zero wherever this runs, so it is
+           always three -- but not a constant the compiler unrolls the
+           layers by; the same pixels, about 1.3% of this program's link) */
+        for (int l = 0; l < 3 + int(min(uStraw, 0.0)); l++){
           float lT = min(float(l), 1.0), l2 = step(1.5, float(l));   // (133b A: layer 2 a top layer in all but its cells and where it lies)
           /* (ROUND 61 REPAIR 133 A -- both of survey 37's weakest-judges and
              survey 38's: the near straw "a hatch pattern, not stalks", "stamped
@@ -23103,7 +23120,7 @@ void main(){
          lies (fF9, past 3.55 m from the eye), so no stray is bent; the near
          floor's as they were. cW9: the eye, on the boards) */
       vec2 cW9 = vec2(w.x + uCamera.x - vWorld.x, w.y + vWorld.z - uCamera.z);
-      for (int k = 0; k < 2; k++){
+      for (int k = 0; k < 2 + int(min(uStraw, 0.0)); k++){   // (147i part 0, the link: always two, as the layers above)
         vec2 cs = w/0.20 + float(k)*0.5;
         vec2 ci = floor(cs);
         vec2 hh = mmHash22(ci + float(k)*7.1);
