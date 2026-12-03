@@ -37827,15 +37827,23 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          hollow with its lip lit toward the lamps above, its own size and
          place, a few missing -- so the end reads in rows by course) */
       c *= 0.80 + 0.30*bh;
-      float stR = mmLod(0.020, pxs);
-      float nR = max(2.0, floor(hF/0.0200 + 0.5));
+      /* (round 61 repair 150b C -- judge 2 of repair 150: "the end faces are
+         the same streaky brown, with no cut stalk ends to read". Fewer and
+         larger, so they read at 1x: each cut end a hollow, deepest low in
+         it, its upper lip a lit crescent where it turns up to the lamps --
+         still in rows by course, each its own size and place) */
+      const float PC = 0.032;
+      float stR = mmLod(PC, pxs);
+      float nR = max(1.0, floor(hF/PC + 0.5));
       float ry = bf*nR;
-      float cxE = (o.x - bL)/0.0200 + 0.5*mod(floor(ry), 2.0) + 3.7*bh;
+      float cxE = (o.x - bL)/PC + 0.5*mod(floor(ry), 2.0) + 3.7*bh;
       vec2 hh = mmHash22(vec2(floor(cxE), floor(ry) + bi*5.0) + seed*0.71);
-      vec2 dv = vec2((fract(cxE) - 0.5)*0.0200, (fract(ry) - 0.5)*hF/nR) - (hh - 0.5)*vec2(0.0050, 0.0030);
-      float rP = 0.0045 + 0.0020*hh.x;
-      float onD = clamp(0.5 - (length(dv) - rP)/pxs, 0.0, 1.0)*stR*step(0.22, hh.y);
-      c = mix(c, c*mix(0.35, 1.90 + 0.50*hh.y, smoothstep(-0.30*rP, 0.30*rP, dv.y)), onD);
+      vec2 dv = vec2((fract(cxE) - 0.5)*PC, (fract(ry) - 0.5)*hF/nR) - (hh - 0.5)*vec2(0.0080, 0.0040);
+      float rP = min(0.0072 + 0.0036*hh.x, 0.42*hF/nR);
+      float lD = length(dv);
+      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.22, hh.y);
+      float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(-0.25*rP, 0.45*rP, dv.y);
+      c = mix(c, c*mix(mix(0.40, 0.74, smoothstep(-rP, rP, dv.y)), 2.30 + 0.50*hh.y, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (150b: the slipped flake's shade on the end of the one under it) */
       c *= (1.0 - 0.55*slSh)*(1.0 + 0.20*slp);
@@ -39845,11 +39853,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(chp, qpx, 0.9)*0.45*onP);
     /* its two nails, each lit on its top, and its shadow on the boards under it */
     vec2 nq = vec2(abs(pq.x) - 0.228, pq.y);
-    float onN = step(length(nq), 0.0085)*onP;
+    /* (round 61 repair 150b C -- judge 2 of repair 150: the board wanting
+       "a shadow under the board and nail heads, so it reads as a hung
+       painted board and not a flat decal". The heads large enough to read,
+       each a dark domed head, twice the old across, its glint on its top) */
+    float onN = clamp(0.5 - (length(nq) - 0.0160)/qpx, 0.0, 1.0)*onP;
     col = mix(col, vec3(0.05)*E, onN);
-    col = mix(col, vec3(0.42, 0.40, 0.36)*E*1.4, step(length(nq - vec2(-0.0025, 0.0030)), 0.0035)*onN);
+    col = mix(col, vec3(0.42, 0.40, 0.36)*E*1.9, clamp(0.5 - (length(nq - vec2(-0.0045, 0.0050)) - max(0.0055, 0.8*qpx))/qpx, 0.0, 1.0)*onN);
     col = mix(col, col*vec3(0.62, 0.42, 0.30), step(abs(nq.x), 0.0030)*step(pq.y, -0.009)*step(-0.040, pq.y)*onP*(1.0 - onCh)*0.70);
     col *= 1.0 - 0.35*step(0.0, plq)*smoothstep(-0.099, -0.064, pq.y)*step(pq.y, -0.064)*step(abs(pq.x), 0.255);
+    /* (150b C: and right under its lower edge a thin shade of its own
+       thickness, where it stands off the boards) */
+    col *= 1.0 - 0.50*step(0.0, plq)*step(pq.y, -0.064)*step(-0.064 - max(0.007, 2.0*qpx), pq.y)*step(abs(pq.x), 0.250);
     {
       float nI = mod(floor(mmHash11(seed*1.73 + 4.3)*6.0) + step(pk, 0.36), 6.0);
       vec4 nm = nI < 0.5 ? vec4(23275.0, 29391.0, 23213.0, 0.0)          // REX
