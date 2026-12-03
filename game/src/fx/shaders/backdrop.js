@@ -18202,7 +18202,7 @@ void main(){
   float r134Mk = 0.0;   // (round 61 repair 134f B: how far a sooty flag's mark takes its albedo down)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
-  float r134Ln = 0.0, r134Sf = 0.0;   // (round 61 repair 134g C: the scullery's lane, its sheen along it; and how far a flag beside it is the scullery's sootier)
+  float r134Ln = 0.0, r134Sf = 0.0, r134Lw = 0.0;   // (round 61 repair 134g C: the scullery's lane, its sheen along it; and how far a flag beside it is the scullery's sootier)
   float r134Sh = 1.0, r134So = 1.0, r134Pf = 0.0;   // (round 61 repair 134d C: how much of the lamps' sheen this pixel holds -- none in a joint or a cut -- and how much of the flag's sooty body is in it)
 #endif
   float r25Walk = 0.0;      // (round 25 graft: the churchyard's laid walk, for its stone below)
@@ -21095,7 +21095,26 @@ void main(){
       r39Flour = max(jl*grain*fl, crm*0.40*step(0.45, fract(crH*5.9)));
       r134Jl = jl*(1.0 - 0.6*grain*(1.0 - fl))*(1.0 - smoothstep(0.006, 0.016, mp))*(1.0 - crm);
       r134Pol = wp*(1.0 - 0.35*dot(dq134, dq134))*(1.0 - jl)*(1.0 - bz);
-      r134Ln = scl134*wp*(1.0 - 0.85*dq134.x*dq134.x)*(1.0 - jl)*(1.0 - bz)*mix(0.25, 1.0, smoothstep(0.02, 0.06, mp));
+      /* ROUND 61 REPAIR 134h B (both of 134g's judges, of the scullery's
+         lane: "mostly as merely pale grey with only a little sheen" / "partly
+         as merely pale (silver-grey) rather than polished"; "a darker,
+         glossier band catching a long highlight along its length -- rather
+         than simply lighter flags" / "a highlight that streaks along the
+         walking direction and a slightly darker, warmer body"). The lane's
+         flags their neighbours' deep warm stone, a touch darker and wetter
+         (r134Lw, at the light below), and the lamps' sheen on them gathered
+         into ONE BAND down the lane's own middle -- about 13 cm each side,
+         brightest along its line -- that runs on from flag to flag toward
+         the counters, each flag's polish tilting it a little its own way and
+         taking it a little stronger or weaker, so it breaks and jogs at every
+         joint and fades toward its ends; weaker toward the far wall. Off the
+         band the lane's stone keeps less sheen than it had. The same lamps;
+         no new light, no pool. */
+      float lnX = w.x + 0.12*sin(w.y*0.45 + 1.0) + 0.06*(h3 - 0.5);
+      float dq4 = dq134.y*dq134.y;
+      r134Ln = scl134*wp*exp(-lnX*lnX*60.0)*(1.0 - jl)*(1.0 - bz)*(1.0 - dq4*dq4)*(0.70 + 0.30*h1)
+             * mix(0.80, 1.0, smoothstep(0.02, 0.06, mp))*mix(1.0, 0.75, smoothstep(3.0, 9.5, w.y));
+      r134Lw = scl134*wp;
       r134Sf = scl134*sF;
       r134Kh = kh;
       /* ROUND 61 REPAIR 134d C (survey 44, both weakest-judges: the near
@@ -22274,6 +22293,7 @@ void main(){
        a deeper buff. Below, a cool stone takes the lamps' sheen a step
        less, so before the range it is never a near-white grey) */
     float u134 = fract(r134Kh*3.93 + 0.61);
+    u134 = mix(u134, 0.55 + 0.45*u134, r134Lw);   // (134h B: the scullery's lane its neighbours' warm stone -- under its whiter lamps a grey there read silver)
     vec3 st134 = mix(mix(vec3(0.98, 1.00, 1.03), vec3(1.05, 1.00, 0.94), t134)*mix(vec3(0.86), vec3(0.91, 0.86, 0.73), step(1.3, abs(uNearPool2.y))),
                      mix(vec3(1.42, 0.99, 0.55), vec3(1.54, 0.90, 0.50), t134), u134);
     vec3 fi134 = vec3(1.24, 0.92, 0.64);
@@ -25743,7 +25763,9 @@ void main(){
      below); a polished flag a step over its old value, the lamps laid on
      it a little less far into the stone's hue, so their warmth stays on
      the lit tops. The darks go down, the lit tops stand. */
+  alb *= mix(vec3(1.0), vec3(1.06, 0.98, 0.84), r134Lw*(1.0 - rugCov)*(1.0 - uIsCeiling));   // (134h B: the scullery's lane a warm stone, its sheen too)
   vec3 a134 = alb;
+  alb *= 1.0 - 0.15*r134Lw*(1.0 - rugCov)*(1.0 - uIsCeiling);   // (134h B: and its body a touch darker, wetter -- the highlight carries it)
   alb *= mix(vec3(1.0 + 0.08*r134Pf), vec3(1.08, 0.96, 0.80)*0.64*(1.0 - 0.32*r134Sf), r134So*(1.0 - rugCov)*(1.0 - uIsCeiling));   // (134g C: the scullery's flags beside its lane a step blacker)
   g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
   /* (ROUND 61 REPAIR 134e A: and on a polished flag the lamps laid as far
@@ -25913,7 +25935,7 @@ void main(){
   wetK *= mix(r147fT*(1.0 + 0.3*r44Ar), 1.0, g147C);
 #endif
 #if MM_FLAGK == 1
-  wetK *= 1.0 + (0.45*r134Pol + 0.90*r134Ln)*(1.0 - rugCov);   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
+  wetK *= (1.0 + (0.45*r134Pol*(1.0 - 0.40*r134Lw) + 7.0*r134Ln)*(1.0 - rugCov))*(1.0 - 0.15*r134Lw*(1.0 - rugCov));   // (134h B: the scullery's lane its sheen in one band along it, its stone off the band less)   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
   wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
   wetK *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.5, fract(r134Kh*3.93 + 0.61)))*(1.0 - rugCov);   // (134h A: a cool stone takes the lamps' sheen a step less -- never paler than its warm neighbour, never a near-white grey under the fire)
 #endif
