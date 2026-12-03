@@ -21267,6 +21267,7 @@ void main(){
           float cor = mix(smoothstep(0.15, 0.60, dIn)*(1.0 - 0.18*dIn*dIn), clamp(0.5 + 0.45*g1.y, 0.0, 1.0), gSo);   // (darkest a way in, the middle lifted; soot darkest toward the range)
           r134Mk = gK*mix(max(gIn*(0.95 - 0.10*gw1)*mix(0.62 - 0.04*gSp - 0.22*gSo, 0.78 - 0.04*gSp + 0.02*gSo, cor), tide),
                           max(0.76*ring, 0.18*gIn), gRg);   // (its inside in broad lobes of its own; never black)
+          r134Mk *= 1.0 + (0.08*scl134 + 0.40*r134Sf)*cor*gIn*(1.0 - gRg);   // (134h C, 134g's judge 1: the scullery's marks "almost too faint" -- a step deeper at the core on its sootier flags, the edge and the tide-line as they were, the darkest still a step short of black)
           r134Sh *= 1.0 + gK*gIn*(0.15*gGr + 0.10*gDr - 0.15*gSp - 0.40*gSo) - gK*gRg*0.40*ring;   // (grease and a drip a soft gleam; a spill, a ring and soot matt)
         }
       }
