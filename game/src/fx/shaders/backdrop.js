@@ -37582,26 +37582,24 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        loop draws them, each run with its own cells, lean, length and width,
        as they were) -- (150b, the link budget: drawn first, before the
        courses are read, so its working values and theirs are never held at
-       once; the same strokes) */
-    bool hpB = part > 19.5 && part < 29.5;
+       once; the same strokes) -- (150c: the heap's alone now; the top takes
+       the flakes' own stalks, below) */
     float stk = 0.0, stU = 0.0, stH = 0.5, shd = 0.0;
     for (int l = 0; l < 2; l++){
-      vec2 cs = hpB ? vec2(l == 0 ? 0.030 : 0.022) : vec2(0.10, 0.028);
-      vec2 sh = hpB ? float(l)*vec2(0.37, 0.61) : float(l)*vec2(0.5, 0.5) + vec2(0.3, 0.2);
-      vec2 sq = hpB ? p : o;
-      vec2 g = sq/cs + sh;
+      vec2 cs = vec2(l == 0 ? 0.030 : 0.022);
+      vec2 sh = float(l)*vec2(0.37, 0.61);
+      vec2 g = p/cs + sh;
       vec2 gi = floor(g);
-      vec2 hh = mmHash22(hpB ? gi + seed*0.29 + float(l)*5.0 : gi + seed*0.37 + float(l)*7.0 + (top ? 9.0 : 0.0));
-      vec2 c0 = hpB ? (gi + 0.2 + 0.6*hh - sh)*cs : (gi + 0.5 + 0.30*(hh - 0.5) - sh)*cs;
-      float an = hpB ? (hh.y - 0.5)*1.3 + step(0.78, hh.x)*1.1 : (hh.y - 0.5)*0.90;
+      vec2 hh = mmHash22(gi + seed*0.29 + float(l)*5.0);
+      vec2 c0 = (gi + 0.2 + 0.6*hh - sh)*cs;
+      float an = (hh.y - 0.5)*1.3 + step(0.78, hh.x)*1.1;
       vec2 dir = vec2(cos(an), sin(an));
-      vec2 v = sq - c0;
-      float Ls = hpB ? cs.x*(0.85 + 0.60*hh.x) : 0.012 + 0.022*hh.x;
+      vec2 v = p - c0;
+      float Ls = cs.x*(0.85 + 0.60*hh.x);
       vec2 dv = v - dir*clamp(dot(v, dir), -Ls, Ls);
       float dd = length(dv);
       float up = dot(dv, vec2(-dir.y, dir.x));
-      float on = hpB ? clamp(0.5 - (dd - 0.0042)/pxs, 0.0, 1.0)
-                     : clamp(0.5 - (dd - 0.0052)/pxs, 0.0, 1.0)*step(0.25, hh.x + 0.3*hh.y);
+      float on = clamp(0.5 - (dd - 0.0042)/pxs, 0.0, 1.0);
       shd = max(shd, (1.0 - smoothstep(0.0042, 0.0042 + 2.5*pxs, dd))*step(up, 0.0)*(1.0 - on));
       if (on > stk) { stk = on; stU = up; stH = hh.x; }
     }
@@ -37727,21 +37725,27 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        and lit on one -- each flake its own phase, count across it, stroke
        length and tilt, so no two flakes print the same tile; two or three
        across it, four pixels or more apart at 1x) */
-    float fq = mmHash11(bi*5.31 + sB*0.73);
+    /* (150c: over the top longer, wider, the more of them lit, a few lying
+       across the rest, and laid by the flakes' untufted courses -- the lips'
+       tufts bent them into hooks there) */
+    float onTp = step(0.5, face)*step(face, 1.5);
+    float bkL = mix(bk, bk0, onTp);
+    float biL = floor(bkL), bfL = bkL - biL;
+    float fq = mmHash11(biL*5.31 + sB*0.73);
     float fT = (fract(fq*7.13) - 0.5)*0.10;
     float NS = 2.0 + floor(2.0*fract(fq*3.71));
-    float CL = 0.045 + 0.025*fract(fq*11.3);
+    float CL = (0.045 + 0.025*fract(fq*11.3))*(1.0 + 1.2*onTp);
     float dkS = 0.0, ltS = 0.0;
     for (int l = 0; l < 2; l++){
-      float sy = bf*NS + float(l)*0.5;
+      float sy = bfL*NS + float(l)*0.5;
       float sj = floor(sy), sf = fract(sy);
       float u = o.x/CL + fq*5.0 + sj*0.618 + float(l)*0.5;
       float uf = fract(u) - 0.5;
-      float sh = mmHash11(floor(u)*3.1 + sj*7.7 + bi*13.3 + float(l)*29.0 + sB);
-      float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*0.05)*uf*CL;
+      float sh = mmHash11(floor(u)*3.1 + sj*7.7 + biL*13.3 + float(l)*29.0 + sB);
+      float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*0.05 + onTp*step(0.84, fract(sh*3.7))*(fract(sh*11.9) - 0.5)*1.6)*uf*CL;
       float hl = 0.26 + 0.20*fract(sh*2.3);
-      float on = mmInkP(dyS, pxs, 1.0)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
-      float isD = step(fract(sh*17.1), 0.58);
+      float on = mmInkP(dyS, pxs, 1.0 + 1.0*onTp)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
+      float isD = step(fract(sh*17.1), 0.58 - 0.18*onTp);
       dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD));
     }
     float lodS = mmLod(hF/NS, pxs);
@@ -37797,20 +37801,24 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float fLp = fract(bh*5.3 + bt);
       gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
     } else if (face < 1.5) {
-      /* the top: lit, its stalks laid along it (two staggered layers of
-         short strokes, each held inside its own cell -- round 47's) */
-      float stR = mmLod(0.030, pxs);
-      /* (its stalks: the one loop above -- repair 105) */
-      float onS = stk, hS = stH;
-      onS *= stR;
-      c *= 0.95*(0.92 + 0.12*bh);
+      /* (round 61 repair 150c -- both repair 150b judges: the tops "smooth
+         mottled slabs with a fringe only at the front lip", "a soft cloudy
+         noise" -- round 47's short strokes, each in its own cell, blurred
+         to a cloud at 1x. The top built of the straw the front is: the
+         flakes carried over the arris, their own stalks laid along the bale
+         -- fine strokes, dark between two and lit on one, a few lying across
+         the rest -- clumped into each flake's top at its own value, the seams
+         carried over as shallow breaks, broken where the lips are; lit
+         toward the key) */
+      c *= 0.95*(0.86 + 0.24*bh);
       /* (its strokes and its arris on the LIT colour, gWgShade, as 45's:
          the top sits on the prop ceiling's knee, where a mark laid in the
          albedo is pressed out) */
-      float tS = mix(mix(1.0, 0.88, stR), 1.14 + 0.18*hS, onS*0.85);
-      /* the layers' tops, a ruled run of stalk ends across it now and then */
-      float tY = (o.y - bH)/0.12;
-      tS *= 1.0 - 0.18*mmInkP((fract(tY*3.0 + 0.35*fract(sB*0.618)) - 0.5)*0.040, pxs, 1.0)*step(0.35, fract(hr*5.3))*mmLod(0.040, pxs);
+      float tS = (0.88 + 0.24*smoothstep(-1.0, 1.0, kk*o.x/bL))*(1.0 - 0.04*lodS);
+      tS *= (1.0 - 0.34*dkS*nsm)*(1.0 + 0.55*ltS*(1.0 - dkS)*nsm);
+      /* (the seams over it shallow: no tufts, a soft break, gapped) */
+      float b0f = fract(bk0);
+      tS *= 1.0 - 0.30*mmInkP(min(b0f, 1.0 - b0f)*hF, pxs, 1.4)*gL*mmLod(0.5*LH, pxs);
       /* its near edge, the arris, catching the lamp */
       tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bulK);
       tS *= (1.0 + 0.36*bulK)*(1.0 - 0.55*grv);
