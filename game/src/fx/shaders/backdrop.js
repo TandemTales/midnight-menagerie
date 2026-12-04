@@ -17759,6 +17759,23 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uCrisp 0.0
 #define uNearClean 0.0
 #define uNearDark 0.0
+/* (ROUND 61 REPAIR 147k part 0, the link -- as 147g's above: every one of
+   the range's rooms (95, read from the floor material of each room the
+   wing can show) lays its floor with the same gloss, near-floor fall,
+   calm, foot lamp and rug terms -- one palette, the wing's own -- and the
+   ink, lip, wet and albedo lift are no room's to set; so they are the
+   program's constants, and the arithmetic on them folds) */
+#define uGloss 0.38
+#define uAlbLift 0.010
+#define uInk 0.80
+#define uLip 0.45
+#define uWet 0.26
+#define uNearFall 0.86
+#define uNearCalm 0.5
+#define uNearFootR 6.0
+#define uNearFootS 2.2
+#define uRugGain 1.0
+#define uRugGul 0.45
 #endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
@@ -20642,8 +20659,25 @@ void main(){
       /* (the chip: the far arris's own distance less the bite there, in
          pixels down the screen; its lower lip the pixel and a half of the
          flag's top just below the bite's rim) */
+      float nrE7 = 1.0 - smoothstep(0.011, 0.017, mp);   // (the near flags, and the row behind them)
+      float mdE7 = rC*(1.0 - nrE7)*smoothstep(11.0, 19.0, cell.y/mq.y);   // (147j B: the middle rows, behind the near two, while a flag stands 11-19 px or more on the screen -- see below)
+      float mS7 = min(4.0*mdE7, 1.0);   // (147k A: a middle row's bites their own shape and place wherever it takes any, their depth still fading with mdE7)
+      /* (ROUND 61 REPAIR 147k A -- both of 147j's judges, in the winner: the
+         middle rows' chips "near-black, very alike in size and shape ...
+         two or three sit at even spacing, so they come close to reading as
+         a stamped row of teeth" / "squared, evenly spaced notches"; judge 2
+         "the same half-round bite on two flags of the middle row (a stamped
+         repeat)". On the middle rows (mdE7) every bite now its own: its
+         outline rounded and ragged -- one side steeper than the other, its
+         curve from a round scoop to a fuller one, its rim broken -- never
+         the flat-floored notch; this far-arris chip's curve,
+         skew, rim and depth (3.5-9 px, most shallow) its flag's own, so no
+         two neighbours take the same half-round. The near rows as they
+         were) */
       float uA7 = (lp.x - cell.x*(0.12 + 0.76*k1))/max(0.050 + 0.050*k3, (6.0 + 4.0*k3)*mq.x);
-      float bA7 = (0.011 + min(max(0.030 + 0.025*k3, (5.0 + 3.0*k3)*mq.y), 0.14))*max(1.0 - uA7*uA7, 0.0)*step(mix(0.30, 0.12, nrD), k4)*rC;   // (the near flags chipped more often)
+      float aA7 = uA7 + (0.70*k1 - 0.35)*uA7*uA7*mS7;
+      float pA7 = max(1.0 - aA7*aA7*mix(1.0, aA7*aA7, 0.6*fract(k3*7.31)*mS7) - 0.30*mS7*abs(fract(aA7*(1.7 + 1.9*k4) + k1*3.1) - 0.5), 0.0);   // (147k A: one curve, the near rows' half-round where mS7 is 0)
+      float bA7 = (0.011 + min(max(0.030 + 0.025*k3, mix(5.0 + 3.0*k3, 3.5 + 5.5*k3*k3, mdE7)*mq.y), 0.14))*pA7*step(mix(0.30, 0.12, nrD), k4)*rC;   // (the near flags chipped more often)
       /* (147e A: and along both long arrises of a near flag -- the far one
          and the one toward you, whichever this pixel is nearer, dE7 -- a
          draw every 26-38 cm, chipped there or not, each chip its own width,
@@ -20652,8 +20686,8 @@ void main(){
          broken as often, for their length on the screen, as a middle
          flag's. The middle floor's single chip as it was) */
       float up7 = step(0.5, g.y), dE7 = mix(lp.y, cell.y - lp.y, up7);
-      float nrE7 = 1.0 - smoothstep(0.011, 0.017, mp);   // (the near flags, and the row behind them)
-      /* (ROUND 61 REPAIR 147j B -- 147i's judge 2: "the same chipped-edge
+      /* (nrE7, above: the near flags, and the row behind them)
+         (ROUND 61 REPAIR 147j B -- 147i's judge 2: "the same chipped-edge
          relief carried back to the middle rows of flags, which are still
          clean-edged and read as tiles rather than stone"; survey 46's
          weakest judge, the centre aisle "a car park of identical flat
@@ -20667,13 +20701,24 @@ void main(){
          the far arris; on the arris toward you a new bite's lip is a
          shaded bevel. Faded out where a flag stands under 11-19 px on the
          screen, where the bites would be a row of teeth. The near rows as
-         they were) */
-      float mdE7 = rC*(1.0 - nrE7)*smoothstep(11.0, 19.0, cell.y/mq.y);   // (147j B: the middle rows, behind the near two, while a flag stands 11-19 px or more on the screen)
+         they were; mdE7 above) */
+      /* (ROUND 61 REPAIR 147k A: and the middle rows' draws each their own
+         -- a few large, most small (its depth 4-10.5 px from the joint's
+         line, by the square of its draw; its width with it), its place
+         anywhere in its draw (where it was within 15% of the draw's middle,
+         so the bites along an edge came at one pitch), and its outline
+         rounded, skewed and ragged as the far chip's, above) */
       float tE7 = lp.x/((0.26 + 0.12*k2)*(1.0 + 0.15*mdE7)) + mix(k3, k6, up7);
       float hE7 = mmHash11(floor(tE7) + slab*31.7 + 5.1*up7);
-      float uE7 = (fract(tE7) - 0.5 + 0.30*(fract(hE7*7.13) - 0.5))/((0.16 + 0.16*fract(hE7*3.71))*(1.0 - 0.4*mdE7));
-      float dT7 = (0.012 + max((0.016 + 0.040*fract(hE7*5.31))*(1.0 + 0.8*step(0.86, hE7)), (5.0 + 6.0*fract(hE7*5.31) - mdE7*(0.5 + 2.0*fract(hE7*5.31)))*mq.y))
-                     *max(min(min((1.0 + uE7)*(1.3 + 1.2*fract(hE7*9.71)), (1.0 - uE7)*(1.3 + 1.2*fract(hE7*2.93))), 1.0) - 0.22*abs(fract(uE7*1.9 + hE7) - 0.5), 0.0)*step(0.41 - 0.17*nrD - 0.03*mdE7, hE7)*(nrE7 + mdE7);
+      float zE7 = fract(hE7*5.31);
+      float wE7 = mix(0.16 + 0.16*fract(hE7*3.71), 0.08 + 0.17*zE7*zE7 + 0.05*fract(hE7*3.71), mS7);
+      float uE7 = (fract(tE7) - 0.5 + mix(0.30, 2.0*(0.47 - wE7), mS7)*(fract(hE7*7.13) - 0.5))/wE7;
+      float aE7 = uE7 + (0.70*fract(hE7*9.71) - 0.35)*uE7*uE7*mS7;
+      float pE7 = max(min(min((1.0 + aE7)*mix(1.3 + 1.2*fract(hE7*9.71), 1e3, mS7), (1.0 - aE7)*mix(1.3 + 1.2*fract(hE7*2.93), 1e3, mS7)), 1.0) - mS7*aE7*aE7*mix(1.0, aE7*aE7, 0.6*fract(hE7*13.7))
+                - mix(0.22, 0.30, mS7)*abs(fract(aE7*mix(1.9, 1.7 + 1.9*fract(hE7*19.3), mS7) + mix(hE7, hE7*3.0, mS7)) - 0.5), 0.0);   // (147k A: one profile -- the near rows' broken notch where mS7 is 0, a middle row's rounded bite where it is 1 -- its terms mixed, not the two drawn and mixed)
+      float dT7 = (0.012 + max((0.016 + 0.040*zE7)*(1.0 + 0.8*step(0.86, hE7)), mix(5.0 + 6.0*zE7, 4.0 + 6.5*zE7*zE7, mdE7)*mq.y))
+                     *pE7
+                     *step(0.41 - 0.17*nrD - 0.03*mdE7, hE7)*(nrE7 + mdE7);
       float bE7 = max(bA7*up7, dT7);   // (147i B: the near row's arrises chipped more often, 59% -> 76% of their draws)
       /* (ROUND 61 REPAIR 147h A: and about one flag in three -- one near
          flag in two -- a CORNER CHIP, a broken spall out of one corner of
@@ -20692,7 +20737,7 @@ void main(){
       }
       float e7 = (dE7 - bE7)/mq.y;
       float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
-      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7, e7))*step(0.012, bE7);
+      float lip7 = (smoothstep(-0.6, 0.6, e7) - smoothstep(0.9 + 0.6*nrE7, 2.1 + 0.8*nrE7 + 0.8*mdE7, e7))*step(0.012, bE7);   // (147k A: a middle row's bite a wider lip)
       /* (its value and worn centre -- the last term what the chips take
          off a flag's mean, given back) */
       /* (ROUND 61 REPAIR 147e C -- 147d's judge 2: "a little more value break
@@ -20709,10 +20754,21 @@ void main(){
          (0.35); its lower lip in the arrises' own light (0.26); 147e A: a
          near bite darker, the broken stone out of the lamps, its lip
          brighter) */
-      r44Jl = max(r44Jl, (0.8625 + 0.30*nrE7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
-      float sh7 = (1.0 - up7)*mdE7*step(bE7, dT7 + 1e-5);   // (147j B: a middle row's new draw on the arris toward you -- its lip faces away from the lamps)
-      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + 0.25*mdE7*step(bE7, dT7 + 1e-5))*lip7*(1.0 - sh7));   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
-      r44An = max(r44An, 0.55*lip7*sh7);
+      /* (ROUND 61 REPAIR 147k A -- both of 147j's judges: the middle rows'
+         chips "near-black", wanting "a lit lip rather than a black hole".
+         A middle row's bite was the joint's ink (0.345 off the lit colour)
+         AND took none of the lamps' sheen (r147fT), which is most of a
+         middle flag's light: 0.24 of the flag beside it. Now its floor a
+         step under the flag, each bite its own depth (an ink of 0.42-0.70
+         where it was 0.86), so it reads as
+         broken stone stepping down, not a hole; and every bite's rim -- on
+         the far arris its lower lip, on the arris toward you the lip at
+         its far side, the side toward the lamps (147j B's shaded bevel
+         there, out) -- lit along the bottom of its curve, not its sides,
+         a little wider. The near rows as they were) */
+      r44Jl = max(r44Jl, mix(0.8625 + 0.30*nrE7, (0.42 + 0.28*fract(hE7*41.3)), mS7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
+      float fc7 = max(pE7, pA7);   // (147k A: how square to the lamps the rim lies here -- the bottom of a bite's curve, not its sides)
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + mdE7*(0.25 + 0.10*zE7)*max(up7, step(bE7, dT7 + 1e-5)))*lip7*mix(1.0, smoothstep(0.55, 0.95, fc7), mS7));   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
       /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
          and a little edge wear along the lit near flags' joints, so the lamp
          catches stone relief rather than only surface marks" / "the near row
@@ -20800,10 +20856,35 @@ void main(){
         vec2 sp7 = (lp - cell*vec2(0.24 + 0.52*m2, 0.26 + 0.48*m3))/sR7;
         vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2));
         float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
-        float se7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
+        float sL7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7));   // (147k B: the lobes' own distance, kept for the core below)
+        float se7 = sL7 + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
         float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
-        r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
+        /* (ROUND 61 REPAIR 147k B -- both of 147j's judges: the stains
+           "darker in value than the dry stone but soft at the edges, with
+           no lighter rim" / "a slight darkening that is mottled inside and
+           fades at the edge, darker than B's trestle patch but without A's
+           crisp lens outline" (147j A, one flat depth for every stain,
+           cut). 147j found it: a stain's depth followed its flag's grain
+           (fb97), and the faint ones -- under the trough's left trestle,
+           beside the left bale -- lie on flags of light grain (0.06-0.10
+           where the near-right one's is over 0.12), so their body came
+           out shallow and lighter toward the middle, the tide-line its
+           darkest part. Where the grain is under 0.10 (sA7: the trestle's,
+           the bale's and the near-left edge's; none where it is over, so
+           the near-right stain, the middle floor's and the left edge's are
+           where they were) the CORE is taken a step darker -- deepest at
+           a lobe's centre, falling off smoothly over the whole radius to
+           nothing at the edge (sK7, how far in from the edge toward a
+           lobe's centre, whatever the stain's size, so no plateau) and
+           mottled by the grain, which shapes the field -- and the
+           lightening toward the middle and most of the tide-line go, so
+           nothing lighter rings the core; and its body thins to nothing
+           over the outer half of the way in, so no rim or step draws its
+           edge: damp soaking into the stone) */
+        float sA7 = 1.0 - smoothstep(0.094, 0.106, fb97);
+        float sK7 = clamp(-se7/max(sL7 - se7, 0.05), 0.0, 1.0);
+        r147dC *= 1.0 - sIn7*((0.33 - 0.17*clamp(-se7, 0.0, 1.0)*(1.0 - sA7) + 1.0*(fb97 - 0.106) + 0.24*sTd7*(1.0 - 0.75*sA7))*mix(1.0, 0.75*smoothstep(0.0, 0.8, sK7), sA7) + 0.30*sA7*sK7*(2.0 - sK7));
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
