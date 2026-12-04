@@ -16623,6 +16623,12 @@ uniform float uRugGain, uRugGul;
    far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
 uniform float uBack92;
 #endif
+#if MM_R25W == 3 && MM_PAT == 2
+/* (round 61 repair 154 B: how much of the moonlit glass the flags round the
+   conservatory's fountain court take where no lamp reaches -- pal.moon154;
+   see THE COURT'S FLANKS UNDER THE GLASS below) */
+uniform float uMoon154;
+#endif
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
 /* (round 61 repair 95: how much of the hall's warm lamps the floor left of the
    eye takes -- pal.side95; see THE BATH HALL'S LEFT FLOOR below) */
@@ -27568,6 +27574,25 @@ void main(){
       float m1 = 1.0/(1.0 + 1.3*dot(qm, qm)), m2 = 1.0/(1.0 + 1.3*dot(qm2, qm2));
       col += alb*vec3(0.50, 0.70, 0.95)*(m1*m1 + 0.60*m2*m2)*(1.0 - 0.72*barS)*2.2*(0.70 + 0.30*smear);
     }
+    /* ROUND 61 REPAIR 154 B: THE COURT'S FLANKS UNDER THE GLASS. Survey 46's
+       weakest-judge B: the floor either side of the conservatory's fountain
+       "a black void" (median L 1 and 4), "the planters and the step-stand
+       float on nothing", "the cold moonlit glass above never reaches the
+       floor". Round 44's moon through the glass reaches every flag, but at
+       2.2 of an albedo this dark it came to a level or two. Where no lamp
+       already lights the flags, the moon through the panes over them lays a
+       cold light on the stone at pal.moon154 -- each pane its own (pane),
+       the glazing bars' and ribs' shadow across it (barS), the joints left
+       dark (the flags' own ink and their moss joint), so the flags run on in
+       perspective to the wall's foot; and it gives way as the lamps' warm
+       pool takes the floor (a seam, by how lit the flag already is), so
+       nothing lit is touched -- nor the back floor, which repair 92 lights
+       from the lamps after this. Before the standing water, which takes it
+       as it takes the floor. 0 in every other room. */
+    col += alb*vec3(0.52, 0.64, 0.80)*uMoon154*(0.62 + 0.38*pane)*(0.80 + 0.20*cloud)*(1.0 - 0.66*barS)
+         *(1.0 - 0.60*drawn.x*uInk)*(1.0 - 0.70*clamp(r25Joint, 0.0, 1.0))
+         *(1.0 - smoothstep(0.030, 0.120, mmLum(col)))
+         *smoothstep(0.06, 0.40, (uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0));   // (not on the back floor repair 92 lights from the lamps, below)
     /* ROUND 61 REPAIR 121: WHAT THE WATER HOLDS (its outline, r121Pd, and
        the wet flags round it are drawn on the albedo, above). Standing water
        is a mirror lying on the stone: through it the wet flags a little

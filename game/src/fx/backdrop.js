@@ -1214,6 +1214,7 @@ export class Backdrop {
       uIsCeiling: { value: 0 },
       uCeilLit: { value: 0 },   // (round 61 repair 68: pal.ceilLit, the beamed ceiling's lit members)
       uBack92: { value: 0 },    // (round 61 repair 92: pal.back92, the back floor's lamps -- FLOOR_FRAG)
+      uMoon154: { value: 0 },   // (round 61 repair 154 B: pal.moon154, the moon on the conservatory court's flanks -- FLOOR_FRAG)
       uSide95: { value: 0 },    // (round 61 repair 95: pal.side95, the bath hall's left floor in its warm lamps -- FLOOR_FRAG)
       uLeft111: { value: 0 },   // (round 61 repair 111: pal.left111, the steam room's near-left floor in the near tiles' lamp -- FLOOR_FRAG)
       uSrc98: { value: v4arr(2) }, uSrcC98: { value: colArr(2) },   // (round 61 repair 98: the lamps the eye can see, for the wet tiles -- syncCamera, FLOOR_FRAG)
@@ -3674,6 +3675,7 @@ export class Backdrop {
          brought toward the eye. Unwritten, the pool every fight had.) */
       this._stagePool = p.stagePool || null;
       f.uBack92.value = p.back92 ?? 0;   // (round 61 repair 92: the back floor run to the far wall)
+      f.uMoon154.value = p.moon154 ?? 0;   // (round 61 repair 154 B: the conservatory court's flanks under the glass)
       f.uSide95.value = p.side95 ?? 0;   // (round 61 repair 95: the bath hall's left floor lit)
       f.uLeft111.value = p.left111 ?? 0;   // (round 61 repair 111: the steam room's near-left floor lit)
       f.uNearFall.value = nf ? (nf.fall ?? 0) : 0;
