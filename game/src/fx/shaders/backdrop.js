@@ -26047,6 +26047,17 @@ void main(){
 #endif
 #if MM_PAT == 1 && MM_R25W == 0
   wetK *= 1.0 - rugCov*0.92*(1.0 - 0.35*wt127);   // (round 61 repair 127f B: nor does the duckboard, but where its boards lie wet by a bath)
+#if MM_FLOORX == 0
+  /* (ROUND 61 REPAIR 155 B, survey 47's judge B, of the standing lamp's
+     pool: "each tile in it catches its own small, sharp glint ... its edge
+     is a soft smear across crisp tile". Out where the pool lies, eight to
+     thirteen metres off, each glazed tile gives back the lamps' wet sheen
+     as its own tilt and film do -- the flatter, wetter ones up to 1.7 times
+     it, none under it -- so the pool's light lies on the tiles as
+     their glints and its edge goes off tile by tile, not as one smooth
+     smear; never on a joint, nor on the duckboard or the drain) */
+  wetK *= 1.0 + 0.7*tk95*(1.0 - gj98)*ct155*smoothstep(5.5, 8.0, vDepth)*(1.0 - smoothstep(12.0, 15.0, vDepth));
+#endif
 #else
   wetK *= 1.0 - rugCov*0.92;            // (nor does the carpet: round 25 graft)
 #endif
@@ -40365,6 +40376,33 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     vec3 teak = vec3(0.46, 0.25, 0.12)*E*1.3;
     float gr = gr111;
     col = teak*(0.55 + 0.30*gr);
+    /* ROUND 61 REPAIR 155 B: THE LAMP'S POOL BEHIND THE BENCH LIGHTS IT
+       (survey 47's weakest-judge B: "a cream pool ... lands on empty floor
+       ... the objects in the beam are not lit by it"). The hall's standing
+       lamp lays its pool on the tiles behind the bench, and the bench, its
+       towels and its pail stand against it: their upper edges, turned up and
+       back to it, catch its light -- the lamp grazing their tops, and the
+       pool's own light thrown back off the wet tiles. A warm lamp beyond
+       the bench lies on the wet floor as a column running from its foot
+       toward the eye (the floor's streak), so its light here is the lamp's
+       own strength in a band of the frame about that column, a sixth of the
+       frame wide: the bench's end in front of the pool lit, the end in front
+       of dark floor not -- the light where the beam crosses them, laid on as
+       what they give back (emit), on the top faces only: the towels' rolled
+       crowns, the seat's slats (not the gaps between), the pail's near rim,
+       its hoops' glints and the water in it, the hung towel's fold over the
+       seat. The pool itself is untouched. */
+    vec2 fw155 = vec2(uYaw.y, -uYaw.x);                                   // the lens's forward, in XZ
+    vec2 pP155 = vWorld.xz - uCamera.xz;
+    float aP155 = dot(pP155, uYaw)/max(dot(pP155, fw155), 0.3);            // where this pixel lies across the frame
+    vec3 pl155 = vec3(0.0);
+    for (int i = 0; i < 5; i++) {
+      vec2 pL155 = uLights[i].xz - uCamera.xz;
+      float dL155 = dot(pL155, fw155);
+      float aL155 = (dot(pL155, uYaw)/max(dL155, 0.3) - aP155)/0.10;      // ...from the lamp's column, in about a sixth of the frame
+      pl155 += uLightCol[i]*(step(uLightCol[i].b*1.25, uLightCol[i].r)*step(dot(pP155, fw155) + 0.5, dL155)*uLightInt[i]*0.30*exp(-aL155*aL155));
+    }
+    pl155 = min(pl155, vec3(1.6));
     /* the seat: its top a band of slats seen from a standing eye, its front
        edge lit, the legs and the rail in its shade */
     float seat = mmBox(tm - vec2(0.0, 0.495), vec2(0.66, 0.035), 0.008);
@@ -40373,24 +40411,58 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float onSeat = clamp(0.5 - seat/max(px, 1e-5), 0.0, 1.0);
     col = mix(col, teak*(0.85 + 0.30*gr)*(1.0 + 0.9*smoothstep(0.525, 0.535, tm.y)), onSeat);
     ink = max(ink, mmInkP(seat, px, 1.0)*0.85);
-    ink = max(ink, mmInkP(abs(fract(tm.x/0.105) - 0.5)*0.105, px, 1.0)*onSeat*0.35);
+    float sl155 = abs(fract(tm.x/0.105) - 0.5)*0.105;                     // (155 B: from the gap between two slats)
+    ink = max(ink, mmInkP(sl155, px, 1.0)*onSeat*0.35);
+    /* (155 B: each slat's top lit where the pool lies behind it, the gaps not) */
+    emit += teak*pl155*(1.40*onSeat*smoothstep(0.522, 0.540, tm.y)*smoothstep(px, 2.5*px, sl155));
     float legs = mmBox(vec2(abs(tm.x) - 0.55, tm.y - 0.23), vec2(0.045, 0.23), 0.006);
     float rail = mmBox(tm - vec2(0.0, 0.13), vec2(0.55, 0.022), 0.004);
     col = mix(col, teak*(0.42 + 0.20*smoothstep(-0.03, 0.03, kt*(abs(tm.x) - 0.55)*sign(tm.x)))*(0.8 + 0.3*gr),
               clamp(0.5 - min(legs, rail)/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat));
     ink = max(ink, mmInkP(min(legs, rail), px, 1.0)*0.8);
-    /* the pail under it: brass, round, its rim lit, its handle up */
+    /* the pail under it, round, its rim lit, its handle up */
+    /* (ROUND 61 REPAIR 155 B, survey 47's judge B: the bucket "flat with a
+       one-line handle". A pail COOPERED: its staves round the drum, each its
+       own oak, a dark joint between, closer together toward its sides as the
+       drum turns away; two iron hoops, each with a glint where it turns to
+       the key; the staves' top ends lit, and inside the rim the far staves'
+       inner face and the WATER, dark, with a lit meniscus along its far edge
+       and the lamp lying in it; the handle an iron bail, lit along its top) */
     vec2 pq = tm - vec2(0.12, 0.0);
-    float pail = max(abs(pq.x) - (0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0)), max(-pq.y, pq.y - 0.30));
-    float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.007, 0.30 - pq.y);
-    float pu = clamp(pq.x/0.16, -1.0, 1.0);
-    vec3 brass = vec3(0.92, 0.52, 0.22)*E*1.9*(0.35 + 0.75*wgRound(pu))*(1.0 + 0.40*kt*pu);
-    brass *= 0.70 + 0.40*smoothstep(0.0, 0.28, pq.y);
-    col = mix(col, brass, clamp(0.5 - pail/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat));
-    col = mix(col, brass*1.5, (1.0 - smoothstep(0.0, px*1.5 + 0.005, abs(pq.y - 0.29)))*step(abs(pq.x), 0.17)*(1.0 - onSeat));
-    col = mix(col, brass*0.55, (1.0 - smoothstep(0.0, px*1.5 + 0.004, abs(pq.y - 0.10)))*step(abs(pq.x), 0.15)*(1.0 - onSeat));
+    float hwP = 0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0);                   // its half-width here
+    float pail = max(abs(pq.x) - hwP, max(-pq.y, pq.y - 0.30));
+    float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.010, 0.30 - pq.y);
+    float pu = clamp(pq.x/hwP, -1.0, 1.0);
+    float pa = (pu + 0.571*pu*pu*pu)/0.33 + 0.5;                          // round the drum, in staves
+    float pr = wgRound(pu);
+    vec3 oak = vec3(0.86, 0.54, 0.27)*E*1.9*(0.35 + 0.75*pr)*(1.0 + 0.40*kt*pu)*(0.84 + 0.32*fract(floor(pa)*0.618 + 0.21));
+    oak *= 0.72 + 0.40*smoothstep(0.0, 0.28, pq.y);
+    float onP = clamp(0.5 - pail/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat);
+    col = mix(col, oak, onP);
+    ink = max(ink, mmInkP(min(fract(pa), 1.0 - fract(pa))*0.33*hwP*max(pr, 0.15), px, 0.9)*onP*0.55);   // the joints between the staves
+    col = mix(col, oak*1.45, (1.0 - smoothstep(0.0, px*1.2 + 0.004, abs(pq.y - 0.292)))*onP);           // the staves' top ends
+    /* the hoops */
+    float ho = max(1.0 - smoothstep(0.0, px + 0.002, abs(pq.y - 0.075) - 0.014), 1.0 - smoothstep(0.0, px + 0.002, abs(pq.y - 0.232) - 0.012));
+    float hg = exp(-(pu - 0.55*kt)*(pu - 0.55*kt)*30.0)*(0.55 + 0.45*step(0.07, pq.y)*step(pq.y, 0.24));
+    col = mix(col, vec3(0.13, 0.13, 0.14)*E*1.8*(0.35 + 0.85*pr) + vec3(0.95, 0.88, 0.74)*E*2.6*hg, ho*onP);
+    ink = max(ink, mmInkP(abs(abs(pq.y - 0.154) - 0.078) - 0.014, px, 0.8)*onP*0.5*step(0.06, abs(pq.y - 0.154)));
+    /* the open top seen from above: the far staves' inner face, and the
+       water standing in it */
+    float eo = length((pq - vec2(0.0, 0.262))/vec2(0.158, 0.038));
+    float inO = clamp((1.0 - eo)*0.038/max(px, 1e-5) + 0.5, 0.0, 1.0)*onP;
+    float ew = length((pq - vec2(0.0, 0.256))/vec2(0.136, 0.028));
+    float inW = clamp((1.0 - ew)*0.028/max(px, 1e-5) + 0.5, 0.0, 1.0)*onP;
+    col = mix(col, oak*0.40*(0.80 + 0.36*fract(floor(pa)*0.618 + 0.21)), inO);
+    col = mix(col, vec3(0.040, 0.060, 0.066)*E*2.2, inW);
+    col = mix(col, oak*1.40, (1.0 - smoothstep(0.0, px*1.3 + 0.003, abs(eo - 1.0)*0.038))*step(pq.y, 0.262)*onP);   // the near rim's lit stave ends
+    float mn155 = (1.0 - smoothstep(0.0, px*1.3, abs(ew - 1.0)*0.028))*step(0.256, pq.y)*onP;            // the water's meniscus on the far side
+    col = mix(col, vec3(0.70, 0.74, 0.72)*E*1.8, mn155*0.8);
+    float wl155 = exp(-((pq.x - 0.35*kt*0.136)*(pq.x - 0.35*kt*0.136))/0.0008 - (pq.y - 0.252)*(pq.y - 0.252)/0.00005)*inW;   // the lamp in it
+    col += vec3(0.90, 0.86, 0.74)*E*1.8*wl155;
     col = mix(col, vec3(0.12, 0.11, 0.10)*E, clamp(0.5 - hnd/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat));
+    col = mix(col, vec3(0.42, 0.40, 0.38)*E*1.6, (1.0 - smoothstep(0.0, px*1.2, abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0 - 0.06)*0.12))*step(0.30, pq.y)*(1.0 - onSeat)*0.85);   // the bail lit along its top
     ink = max(ink, mmInkP(min(pail, hnd), px, 1.0)*(1.0 - onSeat)*0.85);
+    emit += pl155*(oak*(1.30*(1.0 - smoothstep(0.0, px*1.3 + 0.003, abs(eo - 1.0)*0.038))*step(pq.y, 0.262)*onP + 1.40*hg*ho*onP) + vec3(0.30)*E*(3.0*mn155 + 3.6*wl155));
     /* the folded towels: each its own linen, the fold round and lit along
        its top, one with a red stripe woven across */
     /* (round 61 repair 111, survey 33's two judges: "four rounded bars",
@@ -40412,16 +40484,32 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float fc = 0.36 + 0.24*fract(hv*7.3);
     float cr = (fv - fc)*2.0*th;                                  // metres over the crease
     vec3 lin = id < 0.5 ? vec3(0.92, 0.90, 0.84) : (id < 1.5 ? vec3(0.94, 0.80, 0.52) : (id < 2.5 ? vec3(0.50, 0.66, 0.84) : vec3(0.92, 0.90, 0.84)));
-    float shT = fv < fc ? 0.68 + 0.24*smoothstep(0.0, fc, fv)
-                        : 0.70 + 0.56*smoothstep(fc, 0.84, fv) - 0.20*smoothstep(0.90, 1.0, fv);
+    /* (ROUND 61 REPAIR 155 B, survey 47's judge B: "four flat bars for a
+       towel stack, each one value within +-5 across 80 px". Folded LINEN:
+       the roll lit on its top and turning away at its crown, the doubled
+       layer under the crease a step darker and its underside, where it turns
+       under onto the towel below, in shade; along it the cloth is not a
+       bar -- two or three soft folds of its own and its ends turning away;
+       and every towel's woven stripes, a broad one and a narrow, near one
+       end (its own end, its own red or blue), bowing over the roll and
+       stepping across the crease as they wrap round the fold, narrower where
+       they turn away top and bottom) */
+    float tx = (tm.x + 0.24 - 0.018*sin(id*2.1))/(0.27 - id*0.010 + 0.012*sin(id*3.7));   // along it, -1 to 1
+    float sg = hv < 0.5 ? -1.0 : 1.0;                                     // which end is striped
+    float shT = fv < fc ? 0.50 + 0.42*smoothstep(0.0, fc, fv)
+                        : 0.70 + 0.66*smoothstep(fc, 0.80, fv) - 0.34*smoothstep(0.86, 1.0, fv);
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, cr - 0.004))*step(0.0, cr);
-    shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st));
+    shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st))*(0.68 + 0.32*smoothstep(0.0, 0.14, 1.0 - abs(tx)));   // its ends turning away
+    shT *= 1.0 + 0.16*sin(tx*(5.0 + 3.0*hv) + hv*13.0);                 // its soft folds along it
     vec3 tc = lin*E*1.55*(0.70 + 0.29*hv)*shT;
-    float stripe = step(2.5, id)*step(abs(tm.x + 0.36 - 0.018*step(fv, fc) - 0.008*sin(fv*3.1416)), 0.022);
-    tc = mix(tc, vec3(0.62, 0.12, 0.08)*E*1.3*(0.70 + 0.29*hv)*shT, stripe);
+    float sx = tx*sg - 0.62 - 0.10*fract(hv*3.3) - 0.035*step(fv, fc) - 0.020*sin(fv*3.1416);   // across the stripes, as they wrap
+    float sw = 0.6 + 0.4*sin(fv*3.1416);
+    float stripe = max(step(abs(sx), 0.055*sw), step(abs(sx - 0.11), 0.020*sw));
+    tc = mix(tc, (fract(hv*5.7) < 0.55 ? vec3(0.62, 0.12, 0.08) : vec3(0.26, 0.34, 0.62))*E*1.3*(0.70 + 0.29*hv)*shT, stripe);
     col = mix(col, tc, onSt);
     ink = max(ink, mmInkP(st, px, 1.0)*0.85);
     ink = max(ink, mmInkP(cr, px, 0.9)*onSt*0.70);
+    emit += tc*pl155*(1.20*onSt*smoothstep(0.76, 0.93, fv)*(1.0 - smoothstep(0.96, 1.0, fv)));   // (the crown of each roll, where the pool lies behind it)
     /* the towel hung over the end, in folds to its hem */
     float hang = max(abs(tm.x - 0.58) - 0.11, max(tm.y - 0.55, 0.10 + 0.025*sin(tm.x*55.0) - tm.y));
     float onH = clamp(0.5 - hang/max(px, 1e-5), 0.0, 1.0);
@@ -40431,6 +40519,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, hcol, onH);
     ink = max(ink, mmInkP(hang, px, 1.0)*0.85);
     ink = max(ink, mmInkP(abs(fract((tm.x - 0.58)*70.0/6.2832 + 0.5) - 0.5)*0.090 - 0.001, px, 0.8)*onH*0.4);
+    emit += hcol*pl155*(1.20*onH*smoothstep(0.48, 0.54, tm.y)*hcr);   // (155 B: its fold over the seat, where the pool lies behind it)
     moon = 0.45*onSt*smoothstep(fc, 0.84, fv) + 0.25*onH*hcr;
     return col;
   }
