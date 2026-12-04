@@ -25972,6 +25972,7 @@ void main(){
   wetK *= (1.0 + (0.45*r134Pol*(1.0 - 0.40*r134Lw) + 7.0*r134Ln)*(1.0 - rugCov))*(1.0 - 0.15*r134Lw*(1.0 - rugCov));   // (134h B: the scullery's lane its sheen in one band along it, its stone off the band less)   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
   wetK *= mix(r134Sh, 1.0, rugCov);             // (round 61 repair 134d C: on the stone's top, not in its joints and cuts)
   wetK *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.5, fract(r134Kh*3.93 + 0.61)))*(1.0 - rugCov);   // (134h A: a cool stone takes the lamps' sheen a step less -- never paler than its warm neighbour, never a near-white grey under the fire)
+  float q134s = (1.0 - smoothstep(0.0, 0.5, fract(r134Kh*3.93 + 0.61)))*(1.0 - rugCov)*(1.0 - r134Lt);   // (134i A: how cool a stone this is, for the fire pool below -- not on a lip turned to the fire; the scullery has no fire, so the pool's gate leaves it as it was -- gating it on the room as well cost 7% of the link)
 #endif
 #if MM_R25W == 2
   wetK *= 1.0 - r120Pet*0.90;           // (round 61 repair 120: nor does a rose petal -- velvet, not glaze: the marble's sheen took it to a pale salmon chip)
@@ -27652,6 +27653,31 @@ void main(){
      behind the eye are laid on, so it is the tip's whole light; r107Tip is
      a blade's top quarter at its pixel cover, and a tip is narrow) */
   col = mix(col, vec3(mmLum(col))*vec3(0.74, 1.06, 0.94)*1.05, clamp(r107Tip*2.6, 0.0, 1.0)*0.70*turf);   // (on the turf: the tufts are also run under the walk)
+#endif
+#if MM_FLAGK == 1
+  /* ROUND 61 REPAIR 134i A (134h's judges, of the fire pool before the
+     range: "three or four mauve-grey slabs gone nearly white" / "cool grey
+     stones that are still grey inside the fire pool, a darker slate grey
+     under warm light rather than near-white or ashen" / "cool greys that are
+     DARKER than the buff, never paler"). Probed: those slabs are the cool
+     stones on the walk, lit there by everything at once -- the stage's pool,
+     the lamps' sheen and the fire (the fire alone is under a quarter of
+     their light) -- and laid in their own grey at the value a buff stone
+     takes, a grey read near-white beside the buff. So in the hearth rows
+     (past the rug, where the fire reaches: its light over a twentieth of
+     the stone's) a cool stone's whole light is held under a soft knee: the
+     brightest taken down about a third, the middle a little, the dim ones
+     not at all -- a slate a step under its lit buff neighbours -- and as it
+     comes down, a little of the red off it, so it reads grey, not mauve.
+     The warm stones, the lips turned to the fire and the scullery as they
+     were) */
+  {
+    float l134 = mmLum(col)/0.15;
+    l134 *= l134;
+    l134 *= l134;
+    float f134c = 1.0 - q134s*smoothstep(0.06, 0.35, mmLum(f134)/max(mmLum(alb), 1e-4))*smoothstep(4.0, 5.0, w.y)*0.60*l134/(1.0 + l134);
+    col *= f134c*vec3(1.0 - 0.20*(1.0 - f134c), 1.0, 1.0);
+  }
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
 #if MM_FLAGK == 4
