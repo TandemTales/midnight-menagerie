@@ -17759,6 +17759,23 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uCrisp 0.0
 #define uNearClean 0.0
 #define uNearDark 0.0
+/* (ROUND 61 REPAIR 147k part 0, the link -- as 147g's above: every one of
+   the range's rooms (95, read from the floor material of each room the
+   wing can show) lays its floor with the same gloss, near-floor fall,
+   calm, foot lamp and rug terms -- one palette, the wing's own -- and the
+   ink, lip, wet and albedo lift are no room's to set; so they are the
+   program's constants, and the arithmetic on them folds) */
+#define uGloss 0.38
+#define uAlbLift 0.010
+#define uInk 0.80
+#define uLip 0.45
+#define uWet 0.26
+#define uNearFall 0.86
+#define uNearCalm 0.5
+#define uNearFootR 6.0
+#define uNearFootS 2.2
+#define uRugGain 1.0
+#define uRugGul 0.45
 #endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
