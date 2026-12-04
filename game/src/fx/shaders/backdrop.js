@@ -20840,10 +20840,35 @@ void main(){
         vec2 sp7 = (lp - cell*vec2(0.24 + 0.52*m2, 0.26 + 0.48*m3))/sR7;
         vec2 sq7 = sp7 - vec2(0.50*(m3 - 0.5) + 0.75, 0.70 - 1.40*step(0.5, m2));
         float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
-        float se7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7)) + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
+        float sL7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7));   // (147k B: the lobes' own distance, kept for the core below)
+        float se7 = sL7 + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
         float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
-        r147dC *= 1.0 - sIn7*(0.33 - 0.17*clamp(-se7, 0.0, 1.0) + 1.0*(fb97 - 0.106) + 0.24*sTd7);
+        /* (ROUND 61 REPAIR 147k B -- both of 147j's judges: the stains
+           "darker in value than the dry stone but soft at the edges, with
+           no lighter rim" / "a slight darkening that is mottled inside and
+           fades at the edge, darker than B's trestle patch but without A's
+           crisp lens outline" (147j A, one flat depth for every stain,
+           cut). 147j found it: a stain's depth followed its flag's grain
+           (fb97), and the faint ones -- under the trough's left trestle,
+           beside the left bale -- lie on flags of light grain (0.06-0.10
+           where the near-right one's is over 0.12), so their body came
+           out shallow and lighter toward the middle, the tide-line its
+           darkest part. Where the grain is under 0.10 (sA7: the trestle's,
+           the bale's and the near-left edge's; none where it is over, so
+           the near-right stain, the middle floor's and the left edge's are
+           where they were) the CORE is taken a step darker -- deepest at
+           a lobe's centre, falling off smoothly over the whole radius to
+           nothing at the edge (sK7, how far in from the edge toward a
+           lobe's centre, whatever the stain's size, so no plateau) and
+           mottled by the grain, which shapes the field -- and the
+           lightening toward the middle and most of the tide-line go, so
+           nothing lighter rings the core; and its body thins to nothing
+           over the outer half of the way in, so no rim or step draws its
+           edge: damp soaking into the stone) */
+        float sA7 = 1.0 - smoothstep(0.094, 0.106, fb97);
+        float sK7 = clamp(-se7/max(sL7 - se7, 0.05), 0.0, 1.0);
+        r147dC *= 1.0 - sIn7*((0.33 - 0.17*clamp(-se7, 0.0, 1.0)*(1.0 - sA7) + 1.0*(fb97 - 0.106) + 0.24*sTd7*(1.0 - 0.75*sA7))*mix(1.0, 0.75*smoothstep(0.0, 0.8, sK7), sA7) + 0.30*sA7*sK7*(2.0 - sK7));
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
