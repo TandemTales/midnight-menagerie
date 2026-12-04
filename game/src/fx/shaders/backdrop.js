@@ -37722,7 +37722,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        round the golden angle along the lip, so no run goes long) */
     float gL = smoothstep(0.16 + 0.14*pB, 0.24 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sB*0.13)));
     /* the stalk's end, lit, at the top of its layer */
-    float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk*(0.40 + 0.60*gL);
+    float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk*(0.55 + 0.45*gL);
     /* the stalks in a flake: fine strokes laid along it, dark between two
        and lit on one -- each flake its own phase, count across it, stroke
        length and tilt, so no two flakes print the same tile; two or three
@@ -37759,8 +37759,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float und = clamp(2.2 + 0.9*pB - bf*hF/pxs, 0.0, 1.0)*lodB*mLk;
     /* (150b: the shade a proud flake casts down on the top of this one) */
     float pSh = pA*clamp(3.8 - (1.0 - bf)*hF/pxs, 0.0, 1.0)*lodB;
-    float frS = (0.165 + 0.130*bh)*(0.82 + 0.26*smoothstep(0.0, 1.0, bfM))*(1.0 + 0.08*pB);
-    frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - 0.22*lip0*(1.0 - gL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
+    float frS = (0.165 + 0.130*bh)*(0.82 + 0.26*smoothstep(0.0, 1.0, bfM))*(1.0 + 0.08*pB)*1.06;   // (150c: x1.06, the light the lips' gaps took held in the flake)
+    frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - 0.12*lip0*(1.0 - gL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
     frS *= 1.0 + 0.24*tip*(1.0 - seamL);
     frS *= 1.0 - 0.55*seamL;
     frS *= 0.96*(1.0 - 0.60*dkS*nsm)*(1.0 + 0.40*ltS*(1.0 - dkS)*nsm);
@@ -37792,9 +37792,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* (and each lip on the LIT colour, past the prop ceiling's knee, which
          pressed it back into the flake's body) */
       /* (150c: a proud lip's brightest held among the bale's other proud
-         lips -- the course's own lift drawn from a narrower range) */
+         lips -- the course's own lift drawn from a narrower range; and the
+         flake a step up here too, x1.02, the light the gaps took held) */
       float fLp = fract(bh*5.3 + bt);
-      gWgShade = mix(1.0, 1.0 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
+      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
     } else if (face < 1.5) {
       /* the top: lit, its stalks laid along it (two staggered layers of
          short strokes, each held inside its own cell -- round 47's) */
