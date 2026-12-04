@@ -2753,7 +2753,10 @@ export const ROOM_KINDS = {
          its cast-iron rail. The wing's main room -- the Greenhouse fight -- is
          this kind seen square, as it always was, and has no fountain: its
          frame is the tight one (BRIEF-r14). */
-      { back92: 5.5, subject: 'terrace', rail: 'iron',
+      /* (round 61 repair 154 B: moon154 -- the flags either side of the
+         fountain's court lit by the moonlit glass over them, where no lamp
+         reaches; survey 46's judge B, "a black void") */
+      { back92: 5.5, moon154: 13.0, subject: 'terrace', rail: 'iron',
         centre: { shape: 25, z: -2.9, clear: 2.9 },
         /* from up there the columns stand at the back and the birdcage stands
            are more planting (the view only: the fight's room is as it was) */
@@ -4781,6 +4784,7 @@ export class Atmosphere {
       if (kind.ceilGain !== undefined) pal.ceilGain = kind.ceilGain;
       pal.candleStone = kind.candleStone ?? 0;   // (round 61 repair 88: see the Heart's stair kind)
       pal.back92 = kind.back92 ?? 0;   // (round 61 repair 92: the back floor's lamps, FLOOR_FRAG -- set on the kinds of the wings whose floor program draws it)
+      pal.moon154 = (!isMain && kind.moon154) || 0;   // (round 61 repair 154 B: the moon through the glass on the conservatory court's flanks, FLOOR_FRAG -- never the fight's own room)
       pal.side95 = kind.side95 ?? 0;   // (round 61 repair 95: the bath hall's left floor in its warm lamps, FLOOR_FRAG)
       pal.left111 = kind.left111 ?? 0;   // (round 61 repair 111: the steam room's near-left floor in the near tiles' lamp, FLOOR_FRAG)
       /* a lamp the room itself places (z as a fraction of the room's depth) */
