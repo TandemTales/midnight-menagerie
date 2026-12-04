@@ -37713,8 +37713,16 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float seamL = mmInkP(min(bf + 9.0*mLo, 1.0 - bf + 9.0*mHi)*hF, pxs, 1.0);
     float mHk = 1.0 - 0.45*mHi, mLk = 1.0 - 0.40*mLo;   // (the crease inside a thick flake: a faint lip, a faint turn)
     float bfM = mLo > 0.5 ? 0.5 + 0.5*bf : (mHi > 0.5 ? 0.5*bf : bf);
+    /* (repair 150c -- both repair 150b judges: a proud flake's lip "one hard
+       pale streak running the bale's whole width", "a pasted-on band". Every
+       lip broken along its length: here and there a tuft's dip with no lit
+       lip at all, the flake's own turn in shade there instead, its stalk ends
+       under the lip a step down with it -- a proud lip's gaps the more
+       often, its tufts each its own depth of lit straw. The gaps stepped
+       round the golden angle along the lip, so no run goes long) */
+    float gL = smoothstep(0.16 + 0.14*pB, 0.24 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sB*0.13)));
     /* the stalk's end, lit, at the top of its layer */
-    float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk;
+    float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk*(0.40 + 0.60*gL);
     /* the stalks in a flake: fine strokes laid along it, dark between two
        and lit on one -- each flake its own phase, count across it, stroke
        length and tilt, so no two flakes print the same tile; two or three
@@ -37746,12 +37754,13 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        a crisp shaded line where it turns under, its upper lip lit where it
        turns up to the lamps; so every seam is a lit lip over a dark turn,
        crisp, where it was a soft ramp up each band) */
-    float lip = clamp(3.4 + 1.2*pB - (1.0 - bf)*hF/pxs, 0.0, 1.0)*lodB*(1.0 - 0.80*pA)*mHk;
+    float lip0 = clamp(3.4 + pB*(0.4 + 2.2*fract(th*7.7)) - (1.0 - bf)*hF/pxs, 0.0, 1.0)*lodB*(1.0 - 0.80*pA)*mHk;
+    float lip = lip0*gL;
     float und = clamp(2.2 + 0.9*pB - bf*hF/pxs, 0.0, 1.0)*lodB*mLk;
     /* (150b: the shade a proud flake casts down on the top of this one) */
     float pSh = pA*clamp(3.8 - (1.0 - bf)*hF/pxs, 0.0, 1.0)*lodB;
     float frS = (0.165 + 0.130*bh)*(0.82 + 0.26*smoothstep(0.0, 1.0, bfM))*(1.0 + 0.08*pB);
-    frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
+    frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - 0.22*lip0*(1.0 - gL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
     frS *= 1.0 + 0.24*tip*(1.0 - seamL);
     frS *= 1.0 - 0.55*seamL;
     frS *= 0.96*(1.0 - 0.60*dkS*nsm)*(1.0 + 0.40*ltS*(1.0 - dkS)*nsm);
@@ -37782,7 +37791,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       c *= (1.0 + 0.36*bulK*(1.0 - und))*(1.0 - 0.60*grv);
       /* (and each lip on the LIT colour, past the prop ceiling's knee, which
          pressed it back into the flake's body) */
-      gWgShade = mix(1.0, 1.0 + (0.08 + 0.52*fract(bh*5.3 + bt))*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
+      /* (150c: a proud lip's brightest held among the bale's other proud
+         lips -- the course's own lift drawn from a narrower range) */
+      float fLp = fract(bh*5.3 + bt);
+      gWgShade = mix(1.0, 1.0 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
     } else if (face < 1.5) {
       /* the top: lit, its stalks laid along it (two staggered layers of
          short strokes, each held inside its own cell -- round 47's) */
