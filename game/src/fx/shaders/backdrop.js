@@ -43346,11 +43346,20 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   /* the candle and its flame */
   ink *= 1.0 - wfIn(min(stick, candle), px);   // (repair 158 A: nor the top's line through the stick)
   wfLay(col, ink, stick, brass*(0.6 + 0.6*smoothstep(-0.03, 0.03, kq*c.x)), px, 0.9);
-  wfLay(col, ink, candle, vec3(0.92, 0.88, 0.76), px, 0.7);
-  float fl = length((c - vec2(0.0, 0.305))/vec2(0.014, 0.032)) - 1.0;
-  float flame = clamp(0.5 - fl*0.016/max(px, 1e-5), 0.0, 1.0);
-  gWfEmit = vec3(1.00, 0.86, 0.56)*1.6*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame);
-  gWfEmit += vec3(1.0, 0.70, 0.36)*0.25*wfIn(candle, px)*smoothstep(0.20, 0.28, c.y);
+  /* ROUND 61 REPAIR 158 C: THE CANDLE ITSELF. A round of wax, its middle
+     lit and its sides turning away, glowing through toward the flame as
+     wax does; the wick a dark stroke standing out of it into the flame's
+     foot; the flame a drop narrowing to its tip, gold at its edge round a
+     hot white core low in it. On the paint and the emission, arithmetic. */
+  float cr = clamp(c.x/0.016, -1.0, 1.0);
+  wfLay(col, ink, candle, vec3(0.92, 0.88, 0.76)*(0.64 + 0.42*wfRound(cr)), px, 0.7);
+  float wick = wfIn(mmBox(c - vec2(0.0, 0.287), vec2(max(0.0025, 0.45*px), 0.009), 0.001), px);
+  col = mix(col, vec3(0.05, 0.04, 0.03), wick);
+  float fl = length((c - vec2(0.0, 0.305))/vec2(0.014*(1.0 - 0.45*smoothstep(0.300, 0.337, c.y)), 0.032)) - 1.0;
+  float flame = clamp(0.5 - fl*0.016/max(px, 1e-5), 0.0, 1.0)*(1.0 - 0.9*wick);
+  float fCore = wfIn(wfEll(c - vec2(0.0, 0.299), vec2(max(0.0065, 0.6*px), max(0.014, 1.0*px))), px)*flame;
+  gWfEmit = mix(vec3(1.00, 0.78, 0.40)*1.75, vec3(1.00, 0.96, 0.86)*2.6, fCore)*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame)*(1.0 - wick);
+  gWfEmit += vec3(1.0, 0.70, 0.36)*0.40*wfIn(candle, px)*smoothstep(0.16, 0.28, c.y)*(0.55 + 0.45*wfRound(cr));
   gWfEmit += vec3(1.0, 0.90, 0.70)*0.90*eA;   // (repair 158 A: the jug's glint, the water's)
   /* (repair 158 B: the candle's light on what it reaches -- lc, how much of
      it each face takes: the splashback stood behind it, the top's upper
