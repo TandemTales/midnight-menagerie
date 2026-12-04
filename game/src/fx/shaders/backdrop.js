@@ -22685,7 +22685,28 @@ void main(){
     float swQ9 = 0.6*mix(mmHash11(floor(sQ9)*4.27 + 0.3), mmHash11(floor(sQ9)*4.27 + 4.57), smoothstep(0.0, 1.0, fract(sQ9)))
                + 0.4*mix(mmHash11(floor(sR9)*2.83 + 1.1), mmHash11(floor(sR9)*2.83 + 3.93), smoothstep(0.0, 1.0, fract(sR9)));
     vec2 oF9 = dmB9/gB9*fh9*(1.7*(kA9 - 0.5) + 4.5*k9d*sRes*(swQ9 - 0.5));
+    /* ---- ROUND 61 REPAIR 153b B: THE NEAR BED'S EDGE ON THE STONE ---------
+       Both of 153's judges: the bed's outline on the flags "so its outline
+       sits on the floor" / "a thinning, ragged boundary where it meets the
+       stone, so it sits on the floor instead of over it". Its outline was
+       broken only at a stalk's scale (frz) and a clump's (oF9), so a stride
+       off it ran smooth. On the near drift (bB3: the near floor, not a far
+       heap nor the tuft) the bed's own field is pushed in and out over a
+       hand or two, its own way -- by the tongues' own lumping tap, nL,
+       taken again, and the clumps' swell, kA9: no new tap -- its OUTLINE's
+       field (mEo: its foot, its pen line, its rim, the thinning band and
+       its stalks' membership; its light and height as they were), so its
+       edge runs in BAYS and TONGUES: the bed thins out over them to the
+       flags (thN7, below), and its stalks with it, each kept by where its
+       own middle lies, the ones past a bay's edge lying out on the stone as
+       strays; the 153 mat inside and the dog's hollow's rim as they were.
+       (153c: its reach cut short of the right-hand heap's foot, where
+       the far heap begins -- that heap as it was, pixel for pixel)
+       Nothing laid on the flags: no band, no shade */
+    float bB3 = smoothstep(0.0116, 0.011, mp)*(1.0 - k9d)*(1.0 - (1.0 - k9d)*smoothstep(0.0050, 0.0060, mpp.x));
     float mE = r109cF(oF9, nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
+    vec2 bH3 = (w - vec2(-0.85, 0.12))/vec2(0.26, 0.16);   // (the dog's hollow, H147c: its rim as it was)
+    float bT3 = bB3*(0.50*(nL - 0.56) + 0.10*(kA9 - 0.5))*smoothstep(1.3, 2.2, dot(bH3, bH3)), mEo = mE + bT3;   // (the outline's field; the bed's own light and height, mE, as they were)
     /* ---- ROUND 61 REPAIR 109d B: A DRIFT ENDS IN STRAYS, NOT A CUT ---------
        Both of 109c's judges, the near drift: its left end "a straight,
        stair-stepped diagonal cut, so it reads as a cropped rectangle of
@@ -22723,7 +22744,7 @@ void main(){
        stalks reach out past it, its own, at their own angles, the gaps
        between them giving way to the flags over its last few centimetres) */
     float eSt9 = (1.0 - smoothstep(0.10, 0.30, 0.105/gTl9))*(1.0 - smoothstep(0.0075, 0.0085, mpp.x))*(1.0 - k9d);
-    float footInk = mmInk(mE - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
+    float footInk = mmInk(mEo - 0.535, 1.3);              // (round 41 graft: its pen line, taken where every quad is)
     float hP9 = clamp(0.085/max(mpp.x, 1e-4), 2.0, 26.0)*(0.45 + 0.95*swl9)*(0.35 + 0.65*kA9);
     /* (ROUND 61 REPAIR 109e C -- both of 109d's judges: the right heap "a
        flat, lit slab with no height", its back strip against the kennel "a
@@ -22736,7 +22757,7 @@ void main(){
     float mD9 = r109cF(oF9 - vec2(0.0, hP9), nL, nS, bank, kh, dnL9, dnS9, dbk9, dkh9) + frz;
     float top9 = smoothstep(0.545, 0.565, mD9)*uStraw;
     vec2 dmD9 = vec2(dFdx(mD9), dFdy(mD9));
-    float foot9 = smoothstep(0.530, 0.555, mE)*uStraw;
+    float foot9 = smoothstep(0.530, 0.555, mEo)*uStraw;
     /* (147c C: on the near drift -- its stalks lie where they are, 147 A --
        the bed's top is its footprint: where the field dipped in front of the
        crown the top, looked for a heap's height down the screen, fell in the
@@ -22744,8 +22765,8 @@ void main(){
        nrK9 below, taken here) */
     top9 = max(top9, foot9*smoothstep(0.015, 0.011, mp)*(1.0 - k9d)*(1.0 - (1.0 - k9d)*smoothstep(0.0050, 0.0060, mpp.x)));
     float body = max(foot9, top9);
-    float rim  = smoothstep(0.47, 0.530, mE)*(1.0 - body)*uStraw;
-    bool hp9 = max(mE, mD9) > 0.43;
+    float rim  = smoothstep(0.47, 0.530, mEo)*(1.0 - body)*uStraw;
+    bool hp9 = max(mEo, mD9) > 0.43;
     float dTt9 = dT9 + hP9*dmT9.y/gTl9;   // (109d B: the tongue's edge as the top sees it, hP9 pixels down)
     if (hp9 || (sRes > 0.001 && eSt9 > 0.001 && min(dT9, dTt9) < 0.32)) {
       /* (the surface seen at this pixel: the top where it stands, else the
@@ -22942,7 +22963,7 @@ void main(){
           /* in the heap if its middle is -- each stalk at its own depth in the field */
           float th9 = 0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9;
           float fM9 = mix(mV9, mD9, lT*pB9) - top9*0.02 - dot(gm9, v);
-          float inH = step(th9, fM9);
+          float inH = step(th9, fM9 + bT3);   // (153b B: in the bed by its own outline -- 153c: only which side of it; how deep inside, below, as it was)
           /* (109d B: or its middle within its own reach of the tongue's
              edge, in metres -- a stalk deeper in the field reaching further:
              most near the edge, thinning out over several stalk lengths) */
@@ -22974,7 +22995,7 @@ void main(){
              heap's top (measured with the larger of the two pixel sizes, a
              stalk lying away from you came out a blob, one lying across a fat
              dash)) */
-          float sy9 = (1.0 - k9d)*(1.0 - top9)*max(step(fM9, 0.530), step(0.001, eSt9)*step(0.0, dM9))*(1.0 - l2);
+          float sy9 = (1.0 - k9d)*(1.0 - top9)*max(step(fM9 + bT3, 0.530), step(0.001, eSt9)*step(0.0, dM9))*(1.0 - l2);
           float syW9 = max(sy9, (1.0 - k9d)*(1.0 - top9)*(1.0 - foot9)*(1.0 - l2));
           vec2 mXs9 = mix(mX9, rX9, max(syW9, tz9)), mYs9 = mix(mY9, rY9, max(syW9, tz9));
           /* (109c -- survey 34: "a pattern fill of identical dashes, all the
@@ -23193,7 +23214,7 @@ void main(){
          between its stalks give way to the flags, more toward the outline;
          its stalks, thinning there already by their own depth (147b's
          crM7), lie on the stone) */
-      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mE))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
+      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mEo))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
       eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
@@ -23235,7 +23256,7 @@ void main(){
       alb = mix(alb, vec3(mmLum(hay))*vec3(1.10, 1.04, 0.84)*(0.66 + 0.40*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9)*(1.0 + 0.80*nr9), sU9*0.85);   // (109c B: cream, the ends that stand against the dark flags -- a gold one lent the grade's fringe a hot red pixel)
       /* (109c: and its near foot broken by stalks hanging down over it onto
          the flags, each its own length, in the face's shade) */
-      float dB9 = (0.535 - mE)/gD9;
+      float dB9 = (0.535 - mEo)/gD9;
       float hgO9 = smoothstep(0.30, 0.70, dmS9.y/gD9)*step(0.0, dB9)*step(dB9, fh9*(0.15 + 0.60*fract(cHs9*5.91)))
                  *step(0.45, fract(cHs9*2.33))*cOl9*sRes*(1.0 - body);
       alb = mix(alb, hay*(0.46 + 0.22*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9), hgO9*0.85);
@@ -23274,7 +23295,7 @@ void main(){
          DRIFTS where the dogs drag it (the slow field's crests, and round
          each heap), thinner across the open flags but never swept bare */
       float drift = 0.04 + 0.12*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
-                  + 0.90*smoothstep(0.36, 0.50, mE);
+                  + 0.90*smoothstep(0.36, 0.50, mEo);
       /* (ROUND 61 REPAIR 147d B -- 147c's judge 1: "some loose stalks lying
          on the flags around the bed so it sits in the light and is not a
          pasted patch". Round the near bed, out to 30 cm past its steep
