@@ -21053,7 +21053,14 @@ void main(){
         float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.012*sin(ca*21.0 + h2*6.3) + 0.005*sin(ca*57.0 + h1*4.0))/cL;
         float cW = max(0.0022/cL, 0.85);   // (repair 134b C: never under a pixel and a bit wide, so the tooth keeps it a line)
         float cLen = 1.0 - smoothstep(0.12, 0.24 + 0.08*h3, abs(ca + 0.05*(h1 - 0.5)));
-        float hasC = step(0.80, h3)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy))*(1.0 - hasK);
+        /* (ROUND 61 REPAIR 134i part 0, the link: a flag with a broken
+           corner takes no crack -- its h3 taken down by hasK, 0 or 1, inside
+           the crack's own step, where it was a factor (1 - hasK) on the
+           crack's weight. The same pixels -- h3 is under 1, so h3 - 1 never
+           reaches 0.80 -- and the floor program links about 7% faster: that
+           one factor, joining the crack to the corner's break, was most of
+           what the crack cost) */
+        float hasC = step(0.80, h3 - hasK)*cLen*(1.0 - smoothstep(0.025, 0.045, mp))*smoothstep(0.03, 0.06, min(kdx, kdy));
         crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
         cLip = (1.0 - smoothstep(0.6, 1.2, abs(cP - cW - 1.2)))*hasC*(1.0 - crk);
       }
