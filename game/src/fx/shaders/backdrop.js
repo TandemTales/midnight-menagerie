@@ -49634,42 +49634,43 @@ void main(){
     /* (round 44 graft: drawn without loops and on single noise taps -- the
        Greenhouse's prop programs link at 11.6 s on BASE and PYRITE's block,
        three fbms and two loops of three collars, took them over the 12 s
-       budget. Each pixel is near one collar and under at most one: those two
-       are found, not looped over) */
+       budget. Each pixel is near one collar and under at most one: that one
+       is found, not looped over) */
+    /* ROUND 61 REPAIR 154 A: CAST IRON, NOT A FRINGED PRINT. Survey 46's two
+       weakest-judges, both: the conservatory's great columns "red and green
+       fringed stripes ... a misregistered print". They were PAINTED stripes:
+       round 44's rust ran down the drum off a sine across it (u*31 -- ten
+       runs across the view, a flute's width each) beside a verdigris streak
+       off another (u*19), so flute by flute the drum went red, green, red;
+       and the lens's own aberration at the frame's edge split each of them
+       and each 1 px pen beside it a pixel further. Now the drum is ONE paint
+       -- a deep painted iron green, a step paler where it has weathered, in
+       broad patches up the drum (the one noise tap, a third of the drum
+       across: never a flute's width), a value darker under each collar --
+       and its form is turned on the LIT colour after the lamps (below,
+       before the pens), from the side its own lamps are on. The capital's
+       leaves each a body darker in the cleft, lit along the curl's top under
+       the abacus and shaded under it; the base's torus a roll lit on top,
+       the plinth's face a step under the drum. No rust on the drum. */
     float lum = max(mmLum(albedo), 0.02);
     float lv  = lum*2.1 + 0.030;
     float u   = clamp((vUv.x - 0.5)/0.135, -1.0, 1.0);
     float y   = vUv.y;
-    vec3 iron = vec3(0.060, 0.068, 0.074);
-    vec3 verd = vec3(0.120, 0.290, 0.270);   // (round 44 graft: bluer-green, SPHENE's)
-    vec3 verdP = vec3(0.300, 0.480, 0.440);
-    vec3 rust = vec3(0.400, 0.190, 0.075);
-    /* the collar nearest this pixel, and the one above it the rust runs from */
+    vec3 paint = vec3(0.080, 0.158, 0.106);
+    /* the collar nearest this pixel */
     float cN = y < 0.44 ? 0.305 : (y < 0.70 ? 0.575 : 0.828);
-    float cA = y < 0.305 ? 0.305 : (y < 0.575 ? 0.575 : (y < 0.828 ? 0.828 : 9.0));
-    /* the bloom: streaks run down from each moulding, thick under it --
-       and (SPHENE's, both judges) in PATCHES over the drum as well, gathered
-       in every moulding: at a fifth of the bloom the drum read grey stone */
-    float sources = max(max(smoothstep(0.30, 0.0, 0.840 - y)*step(y, 0.842),
-                            smoothstep(0.20, 0.0, abs(y - 0.120))),
-                        0.55*smoothstep(0.10, 0.0, abs(y - cN)));
-    /* (the link budget: ONE noise tap -- the bloom's patches -- and the
-       streaks and the rust's runs off sines down the drum broken by it) */
     float nB = mmNoise(vec2(u*3.0, y*9.0) + vSeed*5.3);
-    float streak = smoothstep(0.50, 0.74, 0.5 + 0.30*sin(u*19.0 + vSeed*3.1 + 1.6*sin(y*3.1)) + 0.20*(nB - 0.5) + 0.26*sources);
-    float bloom = smoothstep(0.35, 0.80, nB);
-    float mould = 1.0 - smoothstep(0.13, 0.19, y)*(1.0 - smoothstep(0.80, 0.86, y));
-    float patina = clamp(streak*0.80 + bloom*0.62 + mould*0.45, 0.0, 1.0);
-    /* the capital's leaves hold the most of it, their tips rubbed bright */
-    float capM = smoothstep(0.850, 0.870, y);
-    patina = max(patina, capM*(0.55 + 0.45*bloom));
-    vec3 c = mix(iron, mix(verd, verdP, max(bloom*streak, capM*0.6*(0.5 + 0.5*sin(vUv.x*180.0)))), patina);
-    /* rust: out of the plinth and RUNNING DOWN from under the collar above,
-       in long orange-brown runs, the iron eaten bare along them */
-    float rS = max(smoothstep(0.10, 0.0, y)*0.9,
-                   smoothstep(0.17, 0.0, cA - y)*(0.55 + 0.45*step(0.70, fract(u*3.7 + vSeed*1.3 + cA*1.3))));
-    float rN = smoothstep(0.42, 0.70, 0.5 + 0.35*sin(u*31.0 + vSeed*7.0 + 2.5*nB + y*1.3) + 0.15*sin(u*13.0 - vSeed));
-    c = mix(c, rust, clamp(rS*rN*1.6, 0.0, 0.90));
+    vec3 c = paint*(1.0 + 0.36*smoothstep(0.35, 0.85, nB));
+    c *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.07, cN - 0.020 - y))*step(y, cN - 0.020);
+    /* the capital: each leaf's body, the cleft between two darker; the
+       curl's top lit under the abacus, the bell under it in shade */
+    float lfY = clamp((y - 0.866)/0.066, 0.0, 1.0);
+    float capV = (0.50 + 0.70*abs(sin((vUv.x - 0.5)*48.0 + 0.6)))*(0.84 - 0.36*smoothstep(0.35, 0.66, lfY) + 1.00*smoothstep(0.70, 0.92, lfY));
+    capV = y > 0.930 ? 1.15 : capV;
+    /* the base: the torus a roll, lit on its top and shaded under; the
+       plinth's face a step down */
+    float baseV = y < 0.066 ? 0.80 : 0.55 + 0.75*smoothstep(0.070, 0.112, y);
+    c *= y > 0.862 ? capV : (y < 0.120 ? baseV : 1.0);
     /* the collar: a band round the drum with rivet heads along it */
     float kx = sign(uKeyDir.x + 0.001);
     float onB = 1.0 - smoothstep(0.015, 0.019, abs(y - cN));
@@ -49677,25 +49678,23 @@ void main(){
     vec2 rq = vec2(rp*0.135*3.1416*0.5*vSize.x/max(vSize.y, 0.01), y - cN);
     float rivet = (1.0 - smoothstep(0.0040, 0.0062, length(rq)))*onB*step(abs(u), 0.92);
     float rivL = (1.0 - smoothstep(0.0012, 0.0030, length(rq + vec2(kx*0.0018, -0.0018))))*onB*step(abs(u), 0.92);
-    c = mix(c, iron*0.9, onB*0.92);
-    c = mix(c, verdP*0.8, onB*0.30*bloom);
-    c = mix(c, verdP*1.4, rivet*(0.4 + 0.6*clamp(u*kx + 0.4, 0.0, 1.0)));
-    /* the drum lit on the key's side, a hard line of light down it */
-    float litE = smoothstep(0.30, 0.62, u*kx) * (1.0 - smoothstep(0.70, 0.95, u*kx));
-    c *= 0.78 + 0.50*litE*colSh;
+    c = mix(c, paint*0.62, onB*0.92);
+    c = mix(c, paint*1.7, rivet*(0.4 + 0.6*clamp(u*kx + 0.4, 0.0, 1.0)));
     /* (round 44 graft, SPHENE's: the collar's seam, its lit lip, the rivets'
-       heads and the lit edge drawn on the LIT colour, in pixels -- marks in
-       albedo here went under the prop's luminance knee) */
+       heads drawn on the LIT colour, in pixels -- marks in albedo here went
+       under the prop's luminance knee) */
     /* (folded into the column's own pens, fInk and fLit, which the flutes
        below lay on the lit colour: new variables live from here to the end
        of the program took the Greenhouse's prop links 1.5 s over BASE) */
     float ypx = gYpxV;
     fInk = max(fInk, max(1.0 - smoothstep(0.6, 1.8, abs(y - cN + 0.017)/ypx), rivet*0.62));
     fLit = max(fLit, max((1.0 - smoothstep(0.5, 1.5, abs(y - cN - 0.016)/ypx))*1.6, rivL*2.6));
-    fLit = max(fLit, litE*(1.0 - onB)*0.70);
+    /* (repair 154 A: and the abacus's top edge lit, its underside a line of shade) */
+    fLit = max(fLit, (1.0 - smoothstep(0.5, 1.5, abs(y - 0.990)/ypx))*1.2);
+    fInk = max(fInk, (1.0 - smoothstep(0.5, 1.5, abs(y - 0.927)/ypx))*0.70);
     albedo = mix(albedo, c*lv*3.0, 0.97);
   }
-#endif
+#else
     /* -1 TO 1 ACROSS THE SHAFT, WHICH IS NOT ACROSS THE QUAD, and that one
        line is why no column in this game has ever had a visible flute. The
        shaft's half-width in shapeField is 0.132 of the quad, so
@@ -49741,6 +49740,7 @@ void main(){
     fLit  = max(fLit, litE * lod * (0.45 + 0.55*toward));
     albedo *= 1.0 - (1.0 - mmLod(1.0, tpx)) * onShaft * 0.10;   // a packed flank's mean
     albedo *= 1.0 + onShaft * 0.10 * toward;
+#endif
   }
 #endif
 
@@ -50583,6 +50583,40 @@ void main(){
   /* A COLUMN'S FLUTES, IN INK (round 21 graft): the channel's value from its
      lit wall to its shadowed one, the line of light on the lit arris, and
      the inked groove -- on the lit colour, so the ceiling cannot eat them. */
+#if MM_WINGS == 6 && MM_SH6
+  /* ROUND 61 REPAIR 154 A: THE GLASSHOUSE'S COLUMN TURNED AS ONE CYLINDER,
+     on the lit colour, from the side ITS OWN lamps are on (lSide -- the
+     key's side, uKeyDir, is the far lantern, and lit the left column from
+     the glass). Lit toward them, a core past the middle, and at the far
+     edge a thin light the glass gives back, cold; the flutes riding on it,
+     each a channel darkening to its shadowed wall with one crisp lit edge
+     at the arris on the lamps' side -- deep on the lit side, faint in the
+     core. The pens a pixel and more wide, never a 1 px ink line beside a
+     1 px light: that pair is what the lens's aberration at the frame's edge
+     split into red and cyan. (The shared flutes are not compiled here.) */
+  if (vShape > 5.5 && vShape < 6.5) {
+    float k154 = sign(lSide + 1e-4);
+    float y154 = vUv.y;
+    float t154 = clamp((y154 - 0.14)/0.72, 0.0, 1.0);
+    float sh154 = (y154 > 0.130 && y154 < 0.862) ? 1.0 : 0.0;   // the drum; the capital and the base turn more gently
+    float hw154 = mix(0.215, 0.133*(1.0 + 0.085*sin(t154*2.6) - 0.20*t154*t154), sh154);
+    float s154 = clamp((vUv.x - 0.5)/hw154, -1.0, 1.0)*k154;   // +1 the edge toward its lamps
+    float rf154 = smoothstep(-1.0, -0.88, s154)*(1.0 - smoothstep(-0.78, -0.56, s154));
+    col *= mix(1.0, 0.34 + 0.80*smoothstep(-0.50, 0.42, s154) - 0.26*smoothstep(0.70, 1.0, s154), 0.40 + 0.60*sh154);
+    col += mmLum(albedo)*vec3(0.74, 0.86, 0.94)*rf154*(0.50 + 0.65*sh154);
+    float u154 = clamp((vUv.x - 0.5)/0.135, -1.0, 1.0);
+    float on154 = smoothstep(0.13, 0.19, y154)*(1.0 - smoothstep(0.80, 0.86, y154));
+    float tt154 = asin(clamp(u154, -0.999, 0.999))/1.5708*5.0;
+    float tpx154 = max(length(vec2(dFdx(tt154), dFdy(tt154))), 1e-5);   // flutes per pixel
+    float lod154 = mmLod(1.0, tpx154)*on154;
+    float ft154 = fract(tt154);
+    float sd154 = ft154 < 0.5 ? ft154 : ft154 - 1.0;
+    float tw154 = smoothstep(-0.30, 0.60, s154);
+    float fs154 = k154 > 0.0 ? ft154 : 1.0 - ft154;   // across the channel: 0 its lit wall, 1 its shadowed one
+    col *= 1.0 - lod154*(0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*(0.55 + 0.45*tw154);
+    col *= 1.0 + 0.36*lod154*mmInkP(sd154 - k154*1.3*tpx154, tpx154, 2.0)*(0.12 + 0.88*tw154);
+  }
+#endif
   col *= (1.0 + fWall*0.24) * (1.0 + fLit*0.55) * (1.0 - fInk*0.72);
 #if MM_SH30
   gWgShade += gA141*clamp(lSide*6.0, -1.0, 1.0);   // (repair 141: see gA141)
