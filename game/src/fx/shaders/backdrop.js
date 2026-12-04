@@ -37799,7 +37799,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          lips -- the course's own lift drawn from a narrower range; and the
          flake a step up here too, x1.02, the light the gaps took held) */
       float fLp = fract(bh*5.3 + bt);
-      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und), onX);
+      /* (150c C -- judge 1 of repair 150b: the straw's bulge past each twine
+         to read at 1x, not only the dark groove. On the key side its crown
+         a lit ridge where the straw turns up out of the bite -- each flake's
+         its own, broken at the seams, lit the more toward its lip) */
+      float crn = (1.0 - smoothstep(0.0, max(0.0035, 1.4*pxs), abs(tw - gW - 0.009)))*(1.0 - lwS)*(1.0 - und)*smoothstep(0.15, 0.75, bf)*(1.0 - seamL);
+      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und) + 0.60*crn, onX);
     } else if (face < 1.5) {
       /* (round 61 repair 150c -- both repair 150b judges: the tops "smooth
          mottled slabs with a fringe only at the front lip", "a soft cloudy
@@ -37867,7 +37872,11 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float lD = length(dv);
       float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.22, hh.y);
       float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(-0.25*rP, 0.45*rP, dv.y);
-      c = mix(c, c*mix(mix(0.52, 0.86, smoothstep(-rP, rP, dv.y)), 2.60 + 0.50*hh.y, lpE), onD);
+      /* (150c C -- judge 1 of repair 150b: the pores clearer, less brown
+         mottle. Each hollow one dark, its lip turning up sharp out of it,
+         where its value ramped across it as a soft blot; the lit crescent
+         on the lit colour too, below) */
+      c = mix(c, c*mix(mix(0.50, 0.70, smoothstep(-0.3*rP, 0.5*rP, dv.y)), 2.60 + 0.50*hh.y, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
@@ -37899,7 +37908,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       c = mix(c, hay*1.02*vec3(1.06, 0.94, 0.74)*(1.00 + 0.40*hR2), onR);
       /* (and on the lit colour, past the prop's ceiling, which pressed the
          old rim to one value -- so each end is its own brightness) */
-      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2, onX);
+      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + 0.40*lpE*onD, onX);
     }
     /* the top bale's shadow on the bottom one's top, and the bottom one's
        front darker where the top one overhangs it */
@@ -37916,7 +37925,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* (repair 150: lit on its top -- where it bends over the arris onto the
        top it catches the lamps) */
     sis *= 1.0 + 0.45*clamp(3.0 - abs(o.y - bH)/pxs, 0.0, 1.0);
-    sis *= 0.94 + 0.44*smoothstep(-hwT, hwT, (face > 0.5 ? -1.0 : sign(kk))*sign(tx0)*sd0);
+    /* (150c C: the cord ROUND -- its far side in shade, a lit line along it
+       a little in from its key-side edge, as a twisted cord turns) */
+    float wv = clamp((face > 0.5 ? -1.0 : sign(kk))*sign(tx0)*sd0/hwT, -1.0, 1.0);
+    sis *= 0.80 + 0.46*smoothstep(-1.0, 0.5, wv) + 0.36*(1.0 - smoothstep(0.0, 0.45, abs(wv - 0.40)));
     c = mix(c, sis, onT);
     ink = max(ink, mmInkP(tw, pxs, 1.0)*0.80*onBl*onX);
     /* the heap at their foot: loose stalks lying every way, each lit along
