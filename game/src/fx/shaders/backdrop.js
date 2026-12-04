@@ -40488,8 +40488,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        towel stack, each one value within +-5 across 80 px". Folded LINEN:
        the roll lit on its top and turning away at its crown, the doubled
        layer under the crease a step darker and its underside, where it turns
-       under onto the towel below, in shade; along it the cloth is not a
-       bar -- two or three soft folds of its own and its ends turning away;
+       under onto the towel below, in shade; its ends turning away (repair
+       155 C, the link budget: not its soft folds along it -- the prop link
+       x1.060 with them, x1.033 without, over twelve alternated rounds);
        and every towel's woven stripes, a broad one and a narrow, near one
        end (its own end, its own red or blue), bowing over the roll and
        stepping across the crease as they wrap round the fold, narrower where
@@ -40500,7 +40501,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
                         : 0.70 + 0.66*smoothstep(fc, 0.80, fv) - 0.34*smoothstep(0.86, 1.0, fv);
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, cr - 0.004))*step(0.0, cr);
     shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st))*(0.68 + 0.32*smoothstep(0.0, 0.14, 1.0 - abs(tx)));   // its ends turning away
-    shT *= 1.0 + 0.16*sin(tx*(5.0 + 3.0*hv) + hv*13.0);                 // its soft folds along it
     vec3 tc = lin*E*1.55*(0.70 + 0.29*hv)*shT;
     float sx = tx*sg - 0.62 - 0.10*fract(hv*3.3) - 0.035*step(fv, fc) - 0.020*sin(fv*3.1416);   // across the stripes, as they wrap
     float sw = 0.6 + 0.4*sin(fv*3.1416);
