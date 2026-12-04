@@ -43254,6 +43254,12 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   float d = min(min(min(legs, shelf), min(apron, top)), min(splash, min(basin, jug)));
   float flm = wfEll(c - vec2(0.0, 0.305), vec2(0.016, 0.034));
   d = min(d, min(min(stick, candle), min(trail, min(towel, flm))));
+  /* (round 61 repair 158 B: the candle's halo on the panelling behind it,
+     in the quad's own see-through carrier -- gWgAlpha; it is gone well
+     inside the quad's top and side) */
+  float hE = length((q - vec2(0.28, TOP + 0.33))/vec2(0.21, 0.115));
+  float dS = d;
+  d = min(d, (hE - 1.0)*0.115);
   if (!paint) return d;
 
   vec3 col = vec3(0.1);
@@ -43264,8 +43270,20 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   vec3 china = vec3(0.90, 0.90, 0.88);
   float u = clamp((ax - 0.36)/0.03, -1.0, 1.0);
   wfLay(col, ink, legs, maho*(0.45 + 0.65*wfRound(u)), px, 0.85);
-  wfLay(col, ink, shelf, maho*0.85, px, 0.8);
-  wfLay(col, ink, apron, maho*(0.80 + 0.20*smoothstep(-0.05, 0.05, q.y - TOP + 0.06)), px, 0.9);
+  /* ROUND 61 REPAIR 158 B: THE STANDS LIT BY THEIR OWN CANDLES. Survey
+     47's judge B: "each washstand is one flat greige slab ... The candles
+     on the washstands throw no light at all". The body is mahogany with
+     its own long grain (a slow wave, no noise tap), lit toward the top's
+     edge, in the top's shade just under it and turning under at its foot;
+     the marble top in two planes -- its upper face pale, a lit arris along
+     its front edge, the front face a step down, and a faint vein wandering
+     through it and through the splashback's cap -- a value step from the
+     wood; and the candle's light laid ON the stand and its ware below
+     (the near faces warm, falling off with distance, nothing under the top
+     reached), and a soft halo on the panelling behind the flame. */
+  float gr = sin(q.x*74.0 + 3.0*sin(q.y*55.0 + q.x*4.0 + seed))*mmLod(0.085, px);
+  wfLay(col, ink, shelf, maho*(0.85 + 0.09*gr)*(0.80 + 0.26*smoothstep(0.226, 0.254, q.y)), px, 0.8);
+  wfLay(col, ink, apron, maho*(0.80 + 0.28*smoothstep(-0.05, 0.03, q.y - TOP + 0.06) + 0.08*gr)*(1.0 - 0.42*smoothstep(TOP - 0.024, TOP - 0.013, q.y))*(1.0 - 0.26*smoothstep(TOP - 0.098, TOP - 0.108, q.y)), px, 0.9);
   ink = max(ink, mmInkP(mmBox(q - vec2(0.0, TOP - 0.06), vec2(0.16, 0.030), 0.004), px, 1.0)*wfIn(apron, px)*0.6);
   /* the splashback: a band of blue-and-white tiles under a marble cap */
   vec2 sp = q - vec2(-0.02, TOP + 0.13);
@@ -43273,7 +43291,13 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   vec3 tile = mix(vec3(0.80, 0.82, 0.84), vec3(0.22, 0.34, 0.62), smoothstep(0.022, 0.0, length(fract(sp/0.075) - 0.5) - 0.012));
   tile = mix(tile, marble, step(0.07, sp.y));
   wfLay(col, ink, splash, tile*(1.0 - 0.4*tg*mmLod(0.075, px))*0.75, px, 0.9);
-  wfLay(col, ink, top, marble*(0.75 + 0.30*smoothstep(TOP, TOP + 0.03, q.y)), px, 0.95);
+  float tY = q.y - TOP - 0.015;                       // across the slab, -0.022 its foot
+  float tAr = max(0.006, 1.3*px);
+  vec3 tC = marble*mix(0.70 + 0.12*smoothstep(-0.022, 0.006, tY), 1.04, smoothstep(0.007, 0.009, tY));
+  tC *= 1.0 + 0.20*smoothstep(0.008 - tAr, 0.008 - 0.5*tAr, tY)*(1.0 - smoothstep(0.007, 0.009, tY));
+  tC *= 1.0 - 0.12*mmInkP(tY + 0.004 - 0.010*sin(q.x*9.0 + seed*1.7) - 0.004*sin(q.x*37.0 + seed), px, 0.8);
+  wfLay(col, ink, top, tC, px, 0.95);
+  col *= 1.0 - 0.10*mmInkP(sp.y - 0.085 - 0.008*sin(sp.x*11.0 + seed*2.3) - 0.003*sin(sp.x*43.0 + seed), px, 0.8)*step(0.07, sp.y)*wfIn(splash, px)*(1.0 - wfIn(top, px));
   /* ROUND 61 REPAIR 158 A: SOLID WARE. Survey 47's judge B: "the jug and
      basin are drawn only as outlines on it. On the far stand you can see
      the basin's ellipse through the jug's body" -- each member's outline
@@ -43328,9 +43352,27 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   gWfEmit = vec3(1.00, 0.86, 0.56)*1.6*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame);
   gWfEmit += vec3(1.0, 0.70, 0.36)*0.25*wfIn(candle, px)*smoothstep(0.20, 0.28, c.y);
   gWfEmit += vec3(1.0, 0.90, 0.70)*0.90*eA;   // (repair 158 A: the jug's glint, the water's)
+  /* (repair 158 B: the candle's light on what it reaches -- lc, how much of
+     it each face takes: the splashback stood behind it, the top's upper
+     face full and its front face barely, the basin's rim and its lit side,
+     the jug by its own round, the stick's column; nothing under the top) */
+  vec2 dF = q - vec2(0.28, TOP + 0.345);
+  float lc = 0.70*wfIn(splash, px);
+  lc = mix(lc, mix(0.10, 1.0, smoothstep(0.007, 0.009, tY)), wfIn(top, px));
+  lc = mix(lc, mix(mix(0.55*smoothstep(-0.6, 0.9, bx), 1.0, onRim), 0.22, wfIn(bIn, px)), wfIn(basin, px));
+  lc = mix(lc, mix(0.15 + 0.85*jD, 0.25, wfIn(jh, px)*(1.0 - wfIn(jb, px))), wfIn(jug, px));
+  lc = mix(lc, 0.0, wfIn(min(towel, candle), px));
+  lc = mix(lc, 0.85*smoothstep(0.02, 0.12, c.y), wfIn(stick, px));
+  gWfEmit += col*vec3(1.0, 0.66, 0.34)*1.00*lc*(1.0 - 0.72*ink)/(1.0 + 20.0*dot(dF, dF));
   gWfGloss = 0.25 + 0.7*wfIn(min(min(top, basin), min(jug, stick)), px);
   gWfMoon = 0.5*wfIn(min(top, jug), px);
-  gWfCol = col; gWfInk = ink;
+  /* (the halo: off the stand, the flame's warm light alone, see-through) */
+  float onS = wfIn(dS, px);
+  float hA = 1.0 - smoothstep(0.0, 1.0, hE);
+  gWgAlpha = mix(0.75*hA*sqrt(hA), 1.0, onS);
+  gWfEmit = mix(vec3(1.0, 0.66, 0.34)*0.28, gWfEmit, onS);
+  gWfGloss *= onS; gWfMoon *= onS;
+  gWfCol = col*onS; gWfInk = ink*onS;
   return d;
 }
 
