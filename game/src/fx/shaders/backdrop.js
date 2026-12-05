@@ -35533,7 +35533,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        there is more of it -- tpx -- or the band's foot stepped at its ends) */
     float tpx = px*min(sqrt(1.0 + 0.09*q.x*q.x/max(wl, 1e-6)), 8.0);
     float lidB = w2Band(tl, h - 0.055, h + 0.02, tpx);
-    c = mix(c, pap*0.78*(0.62 + 0.38*ru), lidB);
+    c = mix(c, pap*(0.62 + 0.38*ru), lidB);   // (repair 159b B: the band the paper's own value, 0.78 -> 1.0 -- a step over the side, not under it)
     c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - t)*step(t, h - 0.055)*(1.0 - lidB);
     /* the top: the whole ellipse, the lid's paper lit from above and by
        the lantern -- the paper's own colour warmed, never an ivory card;
@@ -35571,11 +35571,17 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        ring; a lit lip along its front where the top turns down into it,
        brightest toward the lantern; and under its edge, where it stands
        proud of the drum, a thin dark line -- the lid's own edge */
-    float lip = (1.0 - smoothstep(0.6, 1.9, (h - tl)/tpx))*lidB;
-    float sL = sS*(1.0 + 0.95*lip*(0.45 + 0.55*smoothstep(-0.70, 0.60, a)));
+    /* (repair 159b B, both of 159's judges: "a stronger lit lip and dark
+       undercut under the lid so every box reads as lidded at Deck size".
+       The band a step over the side under it at the same turn; its lip two
+       pixels of light, half again as strong, brightest to the lantern; and
+       the seam under its edge a crisp dark pixel going to the side's value
+       by the second -- the lid's own overhang, nothing cast) */
+    float lip = (1.0 - smoothstep(0.9, 2.4, (h - tl)/tpx))*lidB;
+    float sL = sS*(1.10 + 1.45*lip*(0.40 + 0.60*smoothstep(-0.70, 0.60, a)));
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
-    float und = (1.0 - smoothstep(0.4, 1.6, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
-    sS = mix(sS*(1.0 - 0.55*und), sL, lidB);
+    float und = (1.0 - smoothstep(0.7, 2.0, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
+    sS = mix(sS*(1.0 - 0.82*und), sL, lidB);
     gWgShade = mix(sS, 1.85 + 0.40*smoothstep(-r, r, q.x*ls), onT);
     gHat159 = c*E*vec3(1.00, 0.80, 0.56)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);
   } else {
