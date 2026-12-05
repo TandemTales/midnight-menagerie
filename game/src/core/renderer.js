@@ -256,7 +256,19 @@ export class Stage {
       Save.save?.();
     }
     this.tierForced = !auto;
-    if (next === this.tier) return this;
+    if (next === this.tier) {
+      /* A tier chosen keeps the scale it asks for (see _watchStalls): a trim
+         the timing probe or a stall step made before the choice goes with
+         it. Without this, choosing the tier already in use kept a loaded
+         machine's trim, and captures pinned to a tier drew at whatever the
+         probe had settled on (repair 158: 500k px of the control). */
+      if (!auto && this._scaleAdjust !== 1) {
+        this._scaleAdjust = 1;
+        this._stallStep = false;
+        this.resize();
+      }
+      return this;
+    }
     this.tier = next;
     this.tierSpec = QUALITY_TIERS[next];
     this._scaleAdjust = 1;
