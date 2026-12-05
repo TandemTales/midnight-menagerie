@@ -1,0 +1,17 @@
+SURVEY-room-passages-crawlspace: B by 1 -- the near-left stack: B's two slatted packing crates have braces, corner irons and a dark shaded side with a firm floor shadow, while A's pink trunk lid and the tall blank-faced chests at right read as pale cut-outs.
+SURVEY-room-passages-crawlspace / variety: A by 2 -- A mixes a red brass-banded steamer trunk, tall chests and a packing crate; every case in B is the same braced slat crate at a different scale.
+SURVEY-room-passages-crawlspace / form: B by 1 -- B's crates turn a lit top, a lit front and a darker side to the lamp; A's trunk lid and the tall right-hand chest are flat beige-pink planes with little turn.
+SURVEY-room-passages-crawlspace / surface: B by 2 -- B's faces carry boards, diagonal braces and riveted corners; A's tall chests show a blank inset panel and the trunk's front is plain red.
+
+SURVEY-room-passages-library: A by 2 -- the case left of the candle stack: A's braced crate pair is dark, solid and slatted, while B's low trunk there is a pale, milky beige box with a blank top that is the brightest blank thing on the floor.
+SURVEY-room-passages-library / variety: B by 1 -- B has a low trunk, chests and crates of different shapes; A repeats one braced crate everywhere, though the differing heights and stacks help a little.
+SURVEY-room-passages-library / form: A by 2 -- A's crates hold a lit top and a shaded side; B's left trunk and the back-centre chest read pale and milky, and the right-hand cases are pinkish blank boxes.
+SURVEY-room-passages-library / surface: A by 2 -- A's crates show planks, braces and corner irons even at distance; B's faces are mostly blank beige or pink with a thin rim.
+
+SURVEY-room-passages-passage: B by 2 -- the case under the left table: B's braced crate stack reads as worn wood, while A's is a pale blank beige chest with a faint stamped mark that reads milky against the dark panelling.
+SURVEY-room-passages-passage / variety: A by 1 -- A has a red banded trunk, tall chests and crates; B is all one braced crate design, though with a diamond-marked crate and different sizes.
+SURVEY-room-passages-passage / form: B by 2 -- B's crates have a darker shaded side and lit top edge; A's left chest and right trunk lid are pale beige-pink planes that sit flat.
+SURVEY-room-passages-passage / surface: B by 2 -- B shows slats, braces, rivets and a faded diamond stencil; A's chest faces are blank panels and its trunk front is plain.
+
+### PATTERN
+In all three rooms the better version is the one with the darker, slatted, braced packing crates: their faces have boards, braces and corner irons, and they hold a lit top and a shaded side. The worse version has more kinds of case (trunk, tea chest, crate), but its non-crate cases are pale, milky beige or pink with blank faces, and that is the defect that decides each pair. Its variety is real but does not make up for it. What the better versions most need next: (1) the variety of the other build, a brass-banded steamer trunk and a tall tea chest, painted at the crates' darkness and wear rather than as blank beige planes; (2) fewer near-identical braced crates, since one stamped design repeats a dozen times per room; (3) fixes for cases that pass through furniture, since in the passage and library a crate goes through the side tables and in the passage one swallows the candle on top. A deeper contact shadow on the far-back cases would also help them sit on the floor.

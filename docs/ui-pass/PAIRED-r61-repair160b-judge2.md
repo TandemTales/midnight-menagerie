@@ -1,0 +1,17 @@
+SURVEY-room-passages-crawlspace: A by 1 -- the near-left case is a low strapped steamer trunk with buckles and brass corners, plus a suitcase-shaped trunk at the far end, where B has stacks of X-braced crates (its near-left stack's top crate also sits askew).
+SURVEY-room-passages-crawlspace / variety: A by 2 -- A mixes a wide strapped trunk, plain-panelled chests and a far suitcase trunk; B is nearly all one X-braced packing crate in several sizes.
+SURVEY-room-passages-crawlspace / form: B by 1 -- B's near stacks show a darker side turned from the lamp and a lit top lip, while A's trunk is mostly a front face with a thin top and a see-through slatted end that reads flatter.
+SURVEY-room-passages-crawlspace / surface: A by 1 -- A's trunk has leather straps, buckles and brass corner caps; B's crates have nails, braces and one faint stencil diamond, but every face carries the same brace pattern.
+
+SURVEY-room-passages-library: B by 2 -- in A a crate stands jammed into the right-hand writing desk, a candle on top of it, and a tall two-crate stack leans to the left; in B the desk is clear and a low strapped trunk sits beside the left book piles.
+SURVEY-room-passages-library / variety: B by 2 -- B has a strapped trunk, a low chest, a braced crate and small tea-chest boxes; A's far group and right side are four or five copies of one X-braced crate.
+SURVEY-room-passages-library / form: = by 0 -- A's tall left stack shows a shaded side, but its crates look sheared; B's trunk is mostly a front face with a lit top edge; both far groups read beige and a little flat under the lamp.
+SURVEY-room-passages-library / surface: B by 1 -- B's trunk carries straps, buckles and corner caps and its crates have plank grain; A repeats the same diagonal brace on every face.
+
+SURVEY-room-passages-passage: A by 2 -- in B a crate stack stands through the right console table, so the table's candle sits in front of the crate face, and another crate is stuffed under the left table; A keeps both tables clear and puts a strapped trunk on each side.
+SURVEY-room-passages-passage / variety: A by 1 -- A mixes strapped steamer trunks, tall plain chests and small braced crates; B is mostly braced crates, with one low case marked with a faded diamond.
+SURVEY-room-passages-passage / form: B by 1 -- B's crates turn a clearly darker side face from the light and show lit rims, while A's trunks read more front-on, with a pale see-through slatted end.
+SURVEY-room-passages-passage / surface: = by 0 -- A has straps, buckles and brass corners; B has rivets, braces and faded stencil diamonds; both show plank grain, and neither looks plastic or noisy.
+
+### PATTERN
+The better versions win on what kinds of case are placed and where, more than on how each is painted. A steamer trunk with straps and buckles beside plain chests and small crates reads as a lived-in passage, while rows of one X-braced crate read as copies stamped from one mould. In all three rooms the worst flaw is a crate pushed through a desk or console table, which breaks the room more than any surface detail does. The braced-crate versions do model the box better, with a darker side face turned from the lamp. Next, the cases most need: (1) placement that never overlaps furniture and keeps stacks square and upright; (2) a clear lit top and shaded side on the trunks, which now read front-on and have a pale see-through slatted end; (3) deeper values on the far cases, which turn beige and flat under the lamp, plus more worn marks (scuffed corners, faded labels) so no two cases share a face.
