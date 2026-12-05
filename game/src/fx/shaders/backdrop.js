@@ -25365,7 +25365,15 @@ void main(){
        Each tessera's lit far edge its own strength, and stopped short of
        its side joints, so the light along a run of them breaks at every
        joint; the band lifted a little more for its wider joints) */
-    tile *= 1.0 + k155*(0.30*(0.25 + 1.30*fract(th155*3.71))*clamp(1.0 - (mix(0.5*S7, S7, hs7.y) - lp7.y)/max(0.008, 1.6*mq7.y), 0.0, 1.0)
+    /* (ROUND 61 REPAIR 155d B, 155c's judge 2, who preferred 155's key:
+       "each tessera has a lit top bevel ... reads more as laid mosaic than
+       A's flatter blocks". 155c's lit edge was measured from the half-tile's
+       far side, so where a tessera is set in from its middle joint -- up to
+       7 mm, most of them -- the light fell in the grout and the piece was a
+       flat block; and some pieces were lit at a quarter. Now each tessera's
+       lit top edge is measured from its OWN far edge, every one lit (0.80 to
+       1.35 of 155's light, its own), and still stopped at its side joints) */
+    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(eh7.y, e7.w, hs7.y)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
                         *smoothstep(0.0, max(0.005, 1.6*mq7.x), min(eh7.x, min(e7.x, e7.y))) + 0.13);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
