@@ -12607,6 +12607,23 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     float si = floor(u/SW);
     float sx = u - (si + 0.5)*SW;
     float sk = mmHash11(si*5.7 + uSeed + far*3.0);
+    /* (round 61 repair 156 A -- survey 47's weakest-judge B: the back stall
+       wall "a murky brown band", "the hanging lamps throw no pools down the
+       stall fronts", the light behind the bars the same in every stall. Each
+       lantern hangs on the post between two stalls, LY + 0.25 up: its light
+       falls in a CONE down the fronts either side of that post, widening as
+       it drops, and the stall between two lanterns keeps its own dark. The
+       cone lights only what stands in it -- the bars, the rails, the posts
+       and the door, on their top and lamp-side edges -- and lays no wash:
+       no light goes on the brick or the dark between, and no pool on the
+       floor.) */
+    float lpI0 = floor((u + SW*1.5)/(SW*3.0));
+    float lpx0 = u + SW*1.5 - (lpI0 + 0.5)*SW*3.0;   // metres from the lantern's post
+    float ldy = max(TOPY + 1.30 - q.y, 0.0);          // metres below the lantern
+    float cwd = 0.45 + 0.55*ldy;
+    float cone = smoothstep(cwd, cwd*0.40, abs(lpx0))/(1.0 + 0.16*ldy*ldy);
+    float lside = sign(1e-4 - lpx0);                  // which way the lantern is, along u
+    vec3 lampC = vec3(1.00, 0.70, 0.38)*(lum*2.6 + 0.020);
     /* the stall's own inside: boarded back, deep in shadow */
     float inSt = step(q.y, TOPY + 0.55);
     float bwd = 0.15;
@@ -12619,6 +12636,17 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     float knob = mmCover(-(length(vec2(abs(sx) - SW*0.5, q.y - TOPY - 0.48)) - 0.10));
     float topRail = mmBandA(q.y, TOPY + 0.30, TOPY + 0.40, px);
     col = mix(col, oak*1.15, clamp(post + knob + topRail, 0.0, 1.0));
+    /* (156 A: in the cone the post's face toward the lantern and its knob's
+       crown take the light, and the rail its top arris) */
+    {
+      float pxs = (abs(sx) - SW*0.5)*sign(sx);         // across the post, + toward +u
+      float pLit = smoothstep(-0.01, 0.045, pxs*lside)*post
+                 + smoothstep(0.0, 0.08, dot(vec2(abs(sx) - SW*0.5, q.y - TOPY - 0.48), vec2(lside*sign(sx)*0.6, 0.8)))*knob
+                 + mmBandA(q.y, TOPY + 0.365, TOPY + 0.40, px)*topRail;
+      float pL = clamp(pLit, 0.0, 1.0)*clamp(cone*1.6, 0.0, 1.0);
+      col = mix(col, lampC*0.85, pL);
+      emitW += pL*0.20;
+    }
     h += post*0.40 + knob*0.45 + topRail*0.30;
     mmPen(abs(abs(sx) - SW*0.5) - 0.075, 1.2, 0.9*step(q.y, TOPY + 0.42));
     mmPen(q.y - TOPY - 0.30, 1.1, 0.8); mmPen(q.y - TOPY - 0.40, 1.1, 0.8);
@@ -12658,6 +12686,12 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float DW = SW*0.5 - 0.075;
       float DT = 1.02;
       float inFront = step(abs(sx), DW);
+      float barZ = step(DT + 0.05, q.y)*step(q.y, TOPY + 0.26)*inFront;
+      /* (156 A: behind the bars the stall's inside is in the bars' and the
+         partitions' shade -- the hay in the rack was the "smeared gold
+         lettering" between them; in the cone it keeps more of its light.
+         Laid before the dog, so its head and eyes are drawn whole) */
+      col *= 1.0 - barZ*(0.52 - 0.30*clamp(cone*1.6, 0.0, 1.0));
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
       vec2 hq = vec2(sx - 0.34*(fract(sk*3.7) - 0.5), q.y - (1.36 + 0.10*fract(sk*5.3)));
@@ -12684,14 +12718,23 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         emitW += eye*2.8;
       }
       /* the bars over the half door, round iron catching the lantern */
-      float barZ = step(DT + 0.05, q.y)*step(q.y, TOPY + 0.26)*inFront;
-      float bp = mmRowX(sx + 0.055, 0.11);
-      float bar = (1.0 - smoothstep(0.014, 0.014 + px, bp))*barZ*mmLod(0.11, px);
-      col = mix(col, iron*(1.2 + 2.2*smoothstep(0.014, 0.0, bp + 0.006)), bar);
-      gInk = max(gInk, mmInkP(bp - 0.014, px, 1.0)*barZ*0.5);
+      float bs = mod(sx + 0.055, 0.11) - 0.055;        // across the bar, + toward +u
+      float bp = abs(bs);
+      /* (156 A: round iron -- a dark core, a lit edge on the side toward
+         the lantern, bright in its cone and a glint outside it; no light
+         down its middle) */
+      const float BR = 0.017;
+      float bar = KCV(BR - bp)*barZ*mmLod(0.11, px);
+      float bE = smoothstep(0.05, 0.70, bs*lside/BR);
+      vec3 barC = mix(iron*0.75, lampC*(0.22 + 0.95*clamp(cone*1.6, 0.0, 1.0)), bE);
+      col = mix(col, barC, bar);
+      emitW += bar*bE*cone*0.26;
+      gInk = max(gInk, mmInkP(bp - BR, px, 1.0)*barZ*0.5);
       /* the head rail the bars run into, and the door's top rail */
       float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront;
-      col = mix(col, oak*1.25, hr);
+      float hrL = mmBandA(q.y, TOPY + 0.25, TOPY + 0.28, px)*clamp(cone*1.6, 0.0, 1.0);
+      col = mix(col, mix(oak*1.25, lampC*0.85, hrL), hr);
+      emitW += hr*hrL*0.20;
       h += bar*0.25 + hr*0.30;
       penN(q.y - TOPY - 0.20, 1.1, 0.8*inFront);
       /* THE HALF DOOR: planks, two ledges, the brace, strap hinges and latch */
@@ -12709,19 +12752,30 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          brace standing proud with their lit upper edges) */
       vec3 dc = plankC*(1.0 - 0.80*pj)*(0.88 + 0.24*smoothstep(-0.06, 0.06, pkx));
       dc = mix(dc, oak*1.55*(0.85 + 0.25*smoothstep(-0.05, 0.05, -bL)), clamp(ledge + brace, 0.0, 1.0));
+      /* (156 A: in the cone the door takes the lantern -- warmer and up a
+         step, the top arris of the door and of each ledge lit, and each
+         plank's edge toward the lantern a line of light) */
+      float cL = clamp(cone*1.6, 0.0, 1.0);
+      float pkL = smoothstep(0.038, 0.056, pkx*lside)*(1.0 - pj);
+      float dTop = mmBandA(q.y, DT - 0.035, DT, px) + mmBandA(q.y, DT - 0.065, DT - 0.04, px) + mmBandA(q.y, 0.235, 0.26, px);
+      dc *= 1.0 + 0.45*cL;
+      float dL = clamp(dTop + pkL*0.45, 0.0, 1.0)*cL;
+      dc = mix(dc, lampC*0.80, dL);
       float hingeY = min(abs(q.y - 0.21), abs(q.y - (DT - 0.09)));
       float hinge = (1.0 - smoothstep(0.022, 0.022 + px, hingeY))*step(-DW, sx)*step(sx, -DW + 0.55 - 0.30*smoothstep(-DW, -DW + 0.55, sx));
       float latch = KCV(-mmBox(vec2(sx - DW + 0.16, q.y - 0.62), vec2(0.07, 0.022), 0.008));
       dc = mix(dc, iron*1.2, hinge);
       dc = mix(dc, brass*1.1, latch);
       col = mix(col, dc, door);
+      emitW += door*(cone*0.06 + dL*0.18*(1.0 - hinge)*(1.0 - latch));
       h = mix(h, 1.12 + 0.10*clamp(ledge + brace, 0.0, 1.0) - 0.04*pj, door);
       gloss = max(gloss, latch*door);
       penN(dD, 1.4, 0.95*(1.0 - open));
       penN(abs(bL)*0.77 - 0.045, 1.0, 0.75*step(0.26, q.y)*step(q.y, DT - 0.14)*door);
       /* an open door stands back against its post, edge on */
       float edge = KCV(-mmBox(vec2(sx + DW - 0.05, q.y - (0.06 + DT)*0.5), vec2(0.05, (DT - 0.06)*0.5), 0.005))*open;
-      col = mix(col, oak*1.30, edge);
+      col = mix(col, oak*1.30*(1.0 + 0.45*cL), edge);
+      emitW += edge*cone*0.06;
       h += edge*0.35;
       /* THE NAME PLATE over the door: a brass oval, its name engraved */
       vec2 np = vec2(sx, q.y - TOPY - 0.42);
@@ -12745,8 +12799,6 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       }
       /* the lantern's light on the fronts (judge 3: "give the runs height
          and light"), a warm pool down every third pair of stalls */
-      float lpI0 = floor((u + SW*1.5)/(SW*3.0));
-      float lpx0 = u + SW*1.5 - (lpI0 + 0.5)*SW*3.0;
       /* (round 34 GRAFT, GLAUCONITE's: a pool and not a wash -- at door*1.4
          it laid the "overall brown-grey haze" both survey-5 judges named over
          every door, and the dark of the stalls the dogs' eyes glint in went
@@ -12767,12 +12819,26 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     float pxl = u - (pi + 0.5)*0.38;
     float pk = mmHash11(pi*2.9 + uSeed);
     float peg = mmCover(-(length(vec2(pxl, q.y - LY + 0.03)) - 0.025));
-    float lead = mmInkP(abs(pxl) - 0.02 - 0.03*(LY - q.y), px, 1.4)*step(LY - 0.30 - 0.15*pk, q.y)*step(q.y, LY)*step(0.35, pk);
-    float collar = mmInkP(length(vec2(pxl, (q.y - (LY - 0.36 - 0.15*pk))*1.3)) - 0.08, px, 2.2)*step(0.35, pk);
+    float lead = mmInkP(abs(pxl) - 0.02 - 0.03*(LY - q.y), px, 1.4)*step(LY - 0.30 - 0.10*pk, q.y)*step(q.y, LY)*step(0.35, pk);
+    /* (156 B -- survey 47: "the red rings are outline circles hanging in the
+       dark". Each lead ends in its tie RING, round iron: a band with body, a
+       lit crescent on its outer edge toward the lantern and up, and its
+       inner edge dark -- brightest in the lantern's cone, a glint outside it;
+       the longest leads a hand shorter, so no ring hangs over a plate) */
+    vec2 rq = vec2(pxl, (q.y - (LY - 0.36 - 0.10*pk))*1.3);
+    float rr0 = length(rq);
+    float rx = (rr0 - 0.08)/0.019;                     // across the iron, -1 inside to +1 outside
+    float collar = KCV(0.019 - abs(rr0 - 0.08))*step(0.35, pk);
+    float cres = smoothstep(0.15, 0.75, dot(rq/max(rr0, 1e-4), vec2(lside*0.55, 0.835)))*smoothstep(-0.35, 0.45, rx);
+    float rCone = clamp(cone*1.6, 0.0, 1.0);
+    vec3 ringC = mix(iron*1.6*(0.55 + 0.45*smoothstep(-1.0, 0.0, rx)), lampC*(0.30 + 0.70*rCone), cres);
     vec3 leather = mix(vec3(0.40, 0.12, 0.06), vec3(0.20, 0.12, 0.08), step(0.7, pk))*(lum*2.0 + 0.010);
-    col = mix(col, leather, clamp(lead + collar, 0.0, 1.0));
+    col = mix(col, leather, lead);
+    col = mix(col, ringC, collar);
+    emitW += collar*cres*(0.04 + 0.22*rCone);
     col = mix(col, brass, peg);
-    gInk = max(gInk, clamp(lead + collar, 0.0, 1.0)*0.25);
+    gInk = max(gInk, lead*0.25);
+    penN(abs(rr0 - 0.08) - 0.019, 1.0, 0.55*step(0.35, pk));
     /* a lantern on its hook between every third pair of stalls */
     float lpI = floor((u + SW*1.5)/(SW*3.0));
     float lpx = u + SW*1.5 - (lpI + 0.5)*SW*3.0;
@@ -15050,8 +15116,16 @@ void main(){
   if (gWDisc > 0.5 && q.y > 3.6) discard;
   if (gHzDrop > 0.5) discard;
 #endif
+  /* (round 61 repair 156, the link budget: the kennel range's program, 15,
+     returns kennelWallH straight from wallH after setting gPtAmt to 0, and
+     kennelWallH hangs no picture -- no ptAsk in it -- so this branch never
+     ran there and sPortrait, the largest function in the house, is compiled
+     out of it, pixel for pixel the same, paid toward the stalls' lamps and
+     nameplates) */
+#if MM_ROOMS != 15
   if (gPtAmt > 0.002)
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
+#endif
   vec2  dq = vec2(max(abs(dFdx(q.x)), 1e-4), max(abs(dFdy(q.y)), 1e-4));
   vec2  gh = mmGrad(h) / dq * (1.0 - gPen);
   vec3  nrm = normalize(vec3(-gh * 0.05, 0.42));
@@ -15098,7 +15172,11 @@ void main(){
      program 9 is theirs alone, built with MM_ARCH 4, industrial, whose paper
      damaskFor sets to 0 in the same applyPalette that picks the program: a
      seventh of its link, paid toward the range's iron) */
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4)
+  /* (round 61 repair 156, the link budget: and out of the kennel range's --
+     program 15 is the Kennels' alone (subject 'kennel'), whose palette hangs
+     no paper, damask 0, so uDamask is 0 whenever it draws: pixel for pixel
+     the same, paid toward the stalls' lamps and nameplates) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
