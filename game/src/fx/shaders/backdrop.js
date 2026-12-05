@@ -25063,6 +25063,9 @@ void main(){
   vec3 kc127 = vec3(0.0);         // ...and what the cream's own albedo has over that mean -- after the light, below)
   float wt127 = 0.0;              // (round 61 repair 127f B: how wet a slat's top is, near a bath -- in the lamps' sheen, below)
   float ct155 = 0.0;              // (round 61 repair 155: how flat and wet this glazed tile lies, its own -- for its reflections and sheen, below)
+  float fm155 = 1.0;              // (round 61 repair 155d D: the green glaze's own albedo here, that a tile's is a share of -- for the window in the wet film, below)
+  float gs155 = 0.0;              // (round 61 repair 155d A: the glint, and the lip only along its short run -- for where little light reaches, after the light, below)
+  float cw155 = 0.0;              // (round 61 repair 155e A: how much of this tile is the key's gold glaze -- for the moon on it, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -25291,6 +25294,28 @@ void main(){
     float th155 = fract(hh7*(13.73 + 6.11*pc155) + 0.37*pc155);            // ...each its own
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7) - k155*vec2(0.0060, 0.0070)*fract(th155*vec2(5.31, 11.37));   // the tile's middle joint, each piece set in from it its own (155b C: up to 6-7 mm, so some are off square)
     eh7.x = min(eh7.x, mix(1.0, abs(xc155 - sp155) - 0.0015 - 0.0045*fract(th155*7.93), k155));                              // ...and the joint between the two
+    /* ROUND 61 REPAIR 155d D: THE KEY LAID IN CHIPS (survey 49, both
+       weakest-judges: the border "reads as a garbled word", "like a bitmap
+       or QR stamp ... every mosaic square has the same hard pixel edge";
+       both: a Greek key of irregular chipped tesserae with dark grout and a
+       keyline). Each tessera was a box square to the grid, its corners
+       sharp. Now each piece is turned on the floor its own, up to six
+       degrees either way, so its sides run off the grid and the grout
+       between two pieces opens and closes along them; and its corners are
+       taken off -- every one a little, and in two pieces of three a deeper
+       chip of its own size -- so no two match and none is a pixel square.
+       The near band only (k155); the far key as it was */
+    vec2 qh155 = lp7 - (hs7 + 0.5)*0.5*S7;                                                                                  // from the half-tile's middle
+    eh7 += k155*(fract(th155*4.73) - 0.5)*0.20*vec2(qh155.y, -qh155.x);                                                       // each piece turned its own
+    eh7.x = min(eh7.x, mix(1.0, (0.0755 - 0.014*step(0.33, fract(th155*6.1))*fract(th155*2.9) - abs(qh155.x) - abs(qh155.y))*0.7071, k155));   // its corners taken off
+    /* (and a dark KEYLINE straight along both edges of the band -- the
+       joint between its green half-course and its first cobalt one, and its
+       last cobalt one's outer joint -- a pixel and four-fifths wide at
+       least, so the meander reads as a band laid in the floor) */
+    vec2 ax155 = vec2(1.0 - aw7, aw7);                                                                                      // across the band
+    float kw155 = k155*step(-0.5, sB7)*max(0.006, 0.90*dot(mq7, ax155));
+    eh7 -= ax155*kw155*step(sB7, 1.5);
+    eh7 = min(eh7, mix(vec2(1.0), vec2(0.5*S7) - abs(lp7 - 0.5*S7) - kw155, ax155*step(4.5, sB7)));
     vec2 lH7 = vec2(mmLod(0.5*S7, mq7.x), mmLod(0.5*S7, mq7.y));
     float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*lH7.x,
                     (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7*(1.0 - k155));   // (127d A: not where the key is a line)
@@ -25364,7 +25389,15 @@ void main(){
        Each tessera's lit far edge its own strength, and stopped short of
        its side joints, so the light along a run of them breaks at every
        joint; the band lifted a little more for its wider joints) */
-    tile *= 1.0 + k155*(0.30*(0.25 + 1.30*fract(th155*3.71))*clamp(1.0 - (mix(0.5*S7, S7, hs7.y) - lp7.y)/max(0.008, 1.6*mq7.y), 0.0, 1.0)
+    /* (ROUND 61 REPAIR 155d B, 155c's judge 2, who preferred 155's key:
+       "each tessera has a lit top bevel ... reads more as laid mosaic than
+       A's flatter blocks". 155c's lit edge was measured from the half-tile's
+       far side, so where a tessera is set in from its middle joint -- up to
+       7 mm, most of them -- the light fell in the grout and the piece was a
+       flat block; and some pieces were lit at a quarter. Now each tessera's
+       lit top edge is measured from its OWN far edge, every one lit (0.80 to
+       1.35 of 155's light, its own), and still stopped at its side joints) */
+    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(eh7.y, e7.w, hs7.y)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
                         *smoothstep(0.0, max(0.005, 1.6*mq7.x), min(eh7.x, min(e7.x, e7.y))) + 0.13);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
@@ -25554,9 +25587,18 @@ void main(){
        grout; laid with the glint, on the glaze only, none under a figure's
        shadow) */
 #if MM_FLOORX == 0
+    /* (ROUND 61 REPAIR 155d A: and kept apart, the glint with the lip drawn
+       only along a short soft run of its own -- the glint's own place on
+       that tile, softer at both ends -- for where little light reaches it,
+       after the light) */
+    gs155 = gl127 + 1.6*bv155*smoothstep(-0.04, 0.14, u7)*(1.0 - smoothstep(ln7 - 0.16, ln7 + 0.04, u7));
     gl127 += 1.6*bv155;
 #endif
     alb = tile*Lf*4.2;
+#if MM_FLOORX == 0
+    fm155 = 0.149*Lf*4.2;
+    cw155 = crm7*(1.0 - dt7);
+#endif
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
     dk95 = max(cob7, dt7)*lodP;
     /* standing water: a slow field thresholded with a one-pixel edge */
@@ -27395,7 +27437,28 @@ void main(){
     col += (vec3(mmLum(alb))*1.05 + vec3(0.008, 0.010, 0.014)) * uWinC * uWinL.w * winLit(vWorld);
 #else
   if (uIsCeiling < 0.5 && uWinL.w > 0.0)
+#if MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
+    /* ROUND 61 REPAIR 155d D: THE MOON A LIGHT ON THE TILES (survey 49,
+       both weakest-judges: "a cyan wash covers the middle of the floor",
+       "every tile has the same value, in or out of the moon shaft, which
+       sits on top as a milky blue sheet"). The moon through the windows was
+       laid on the floor's albedo or, where that was darker, on a grey floor
+       of its own -- so the near-black joints and the cobalt took a pale
+       blue lift and the darks went milky. Now it falls on each tile's own
+       albedo alone, in a light near half way to grey: each face lifts
+       in its own hue, near twice as bright as it was lit (never below
+       the moon's own colour on it in any channel, so no lit tile dims), and
+       every joint and dark glaze keeps its dark */
+    /* (ROUND 61 REPAIR 155e A: and on the key's gold glaze the moon lifts
+       it in its OWN warm hue -- the same light, laid in the gold's hue at
+       its own value -- so a lit tessera stays gold, not a blue-white block) */
+    {
+      vec3 mn155 = alb * max(uWinC, mix(vec3(mmLum(uWinC)), uWinC, 0.55) * 1.90);
+      col += mix(mn155, mmLum(mn155)*vec3(1.62, 0.89, 0.22), cw155) * (uWinL.w * winLit(vWorld));
+    }
+#else
     col += max(alb, vec3(mmLum(alb))*0.55 + vec3(0.010, 0.012, 0.016)) * uWinC * uWinL.w * winLit(vWorld);
+#endif
 #endif
 #endif
 #if MM_PAT == 1 && MM_R25W == 0
@@ -27459,6 +27522,7 @@ void main(){
       float a98 = max(length(p98), 0.3);   // how far out on the floor, from the eye's foot
       float sE98 = he98/a98;               // the slope the eye's ray climbs again off this tile
       vec3 s98 = vec3(0.0);
+      vec3 sw155 = vec3(0.0);   // (155d D: the windows' streak, apart)
       for (int i = 0; i < 2; i++) {
         vec4 S = uSrc98[i];
         float al = dot(p98, S.xy);
@@ -27510,7 +27574,11 @@ void main(){
         float bh98 = 1.0 - smoothstep(uWinM.z, uWinM.z + px98, abs(fract((yw98 - uWinB.x - uWinO.y)/uWinM.y + 0.5) - 0.5)*uWinM.y);
         float tr98 = step(svT, 0.0)*step(0.0, svS);                       // where the mirror angle lands inside the window's height
         in98 *= 1.0 - 0.85*bk98*max(bv98, bh98*tr98);
+#if MM_FLOORX == 0
+        sw155 = uWinC*(uWinL.w*0.23*in98*exp(-lgW)*step(0.0, tw98));
+#else
         s98 += uWinC*(uWinL.w*0.23*in98*exp(-lgW)*step(0.0, tw98));
+#endif
       }
       /* (round 61 repair 127b C: and the copper baths standing on the wet
          tiles, each the eye can see ahead of it (uTub127: x, z, half its
@@ -27540,15 +27608,58 @@ void main(){
                                   : 1.20*exp(-(y127 - 0.86)*2.2);
         s98 += vec3(1.00, 0.52, 0.24)*(0.85*bd127*lt127*(1.0 - 0.60*u127*u127));
       }
+#if MM_FLOORX == 0
+      /* (ROUND 61 REPAIR 155d D: and the windows in the wet film the same:
+         the long cool streak each window lays toward the eye was one even
+         light over every tile in it, the cobalt and the cream alike -- the
+         "milky blue sheet" over the key. Now it is as bright as each glaze
+         is light, as a share of the green's: the green a third again, the cream twice, the
+         cobalt a third, so in the streak the cobalt stays dark and the cream
+         catches it -- and never less than it was on any glaze but the dark,
+         so no lit tile dims; the lamps' and the baths' images as they were) */
+      /* (ROUND 61 REPAIR 155e A: 155d's two judges: the gold tesserae in
+         the streaks "bleach to flat white blocks that read as pixel
+         lettering"; and the streaks "lean a little blue". The streak is
+         as bright as it was on every glaze; laid on the key's gold in the
+         gold's own warm hue, so the brightest stays yellow-gold, and on the
+         rest in a paler light, the moon's blue cast taken three-tenths
+         toward grey at the same value) */
+      col += s98*nr98*0.140 + (mmLum(sw155)*max(1.0 - 0.67*dk95, 1.3*mmLum(alb)/fm155)*nr98*0.140)
+             *mix(mix(vec3(1.0), uWinC/mmLum(uWinC), 0.70), vec3(1.62, 0.89, 0.22), cw155);
+#else
       col += s98*nr98*0.140;
+#endif
     }
   }
   /* (round 61 repair 127: the glaze's gloss -- a thin glint in the moon's
      hue along a run of each tile's lit far bevel, its own start, length and
      strength (gl127, above); on the glazed tiles, near the frame's foot
      only, gone by seven metres; none under a figure's shadow) */
+#if MM_FLOORX == 0
+  /* ROUND 61 REPAIR 155d A: THE LIPS LIT BY THE LIGHT THAT REACHES THEM
+     (repair 155c's two judges, both: in the dark right-hand rows "long
+     horizontal bevel highlights ... scan-line streaks", "in shadow the same
+     bevel turns into a ruled bright line ... tile bevels should fade out
+     where no light reaches"). The lip and the glint were one cool light laid
+     on every near tile at one strength, lit or not, so where a tile lay
+     dark its lip stood at three times its face: a ruled line. A glaze lip
+     is a reflection of what is above it. Now each is drawn as strong as the
+     light this tile takes (col, here: its lamps, the moon on it, the
+     window, lamp and copper in its wet film) -- as the square of that light
+     under a lit tile's (0.16), so a tile in a lamp's or the moon's light
+     keeps its whole lip, and a dark one a faint sheen -- and where the light
+     is little the lip -- and its own step in the albedo -- draws only along
+     its own short soft run (gs155): a glint, not a line. Arithmetic only; the bath hall's program */
+  if (uIsCeiling < 0.5 && gl127*tk95 > 0.0) {
+    float w155 = smoothstep(0.10, 0.22, mmLum(col)/(1.0 + 0.5*gl127));   // (how lit the tile is, its own lip's step in the albedo set aside)
+    col *= mix((1.0 + 0.5*gs155)/(1.0 + 0.5*gl127), 1.0, w155);          // (the lip's own step in the albedo, too)
+    float s155 = min(mmLum(col)/0.16, 1.0);
+    col += vec3(0.50, 0.66, 0.95)*(0.110*mix(gs155, gl127, w155)*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth))*s155*s155);
+  }
+#else
   if (uIsCeiling < 0.5 && gl127*tk95 > 0.0)
     col += vec3(0.50, 0.66, 0.95)*(0.110*gl127*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
+#endif
   /* ---- ROUND 61 REPAIR 127f A: THE FAR KEY HOLDS ITS VALUE --------------
      127e's two judges, both: the key's far arms "dim and low-contrast
      against the blue ground, so they nearly vanish in shadow (pool most of
