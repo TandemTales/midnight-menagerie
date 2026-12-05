@@ -35307,13 +35307,21 @@ float trLidS(vec2 q, float L, vec2 v){
             never a step-sampled check. */
 float ahEll(vec2 p, vec2 r){ return (length(p/r) - 1.0)*min(r.x, r.y); }
 float ahRound(float v){ return sqrt(max(1.0 - v*v, 0.0)); }
+/* (round 61 repair 159b A: an ellipse's DISTANCE, near its rim -- ahEll is
+   its field scaled by the short radius, so at the long ends of a lid seen
+   at 0.30 it ran at a third of a distance: the lid's ends came back three
+   pixels soft beside a one-pixel front, and where that field met the
+   drum's box (a true distance) the outline's pixel turned a corner, so
+   the rim stepped. Divided by its own gradient it is a pixel everywhere) */
+float ahEllX(vec2 p, vec2 r){ float k0 = length(p/r); return k0*(k0 - 1.0)/max(length(p/(r*r)), 1e-5); }
 /* (round 61 repair 159 B: and its lid overhangs the drum by a centimetre --
    the lid's band a ring of its own, the top its ellipse) */
+/* (repair 159b A: the band its own box -- the one box whose width jumped
+   at the band's foot was no distance there, and its far corners notched) */
 float ahDrum(vec2 p, float r, float h, float e){
   float rl = r + 0.010;
-  /* (the link budget: one box, the lid's centimetre wider over its band) */
-  float side = mmBox(p - vec2(0.0, h*0.5), vec2(p.y > h - 0.055 ? rl : r, h*0.5), 0.004);
-  return min(min(side, ahEll(p - vec2(0.0, h), vec2(rl, rl*e))), ahEll(p, vec2(r, r*e)));
+  float side = min(mmBox(p - vec2(0.0, h*0.5), vec2(r, h*0.5), 0.004), mmBox(p - vec2(0.0, h - 0.0275), vec2(rl, 0.0275), 0.002));
+  return min(min(side, ahEllX(p - vec2(0.0, h), vec2(rl, rl*e))), ahEllX(p, vec2(r, r*e)));
 }
 float ahMir(float seed){ return mmHash11(seed*4.1 + 0.3) < 0.5 ? -1.0 : 1.0; }
 /* (repair 159 B: the stack stood up by the bottom box's own ellipse,
@@ -35332,6 +35340,7 @@ vec2 ahHatQ(vec2 p){
    very m ahHatPaint is given, as the rug's (gRugRoll130), so the paint
    takes these and does not find the stack a second time) */
 float gHatD159 = 1e3, gHatPart159 = 0.0, gHatBE159 = 1e3, gHatCE159 = 1e3;
+vec4 gHatB159 = vec4(1e3);   // (repair 159b A: each box's outline and the hat's, for the edges where one stands in front of another)
 float ahHatSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ahMir(seed), m.y);
   float b0 = ahDrum(p - ahHatO(0), ahHatR(0), ahHatH(0), 0.30);
@@ -35347,6 +35356,10 @@ float ahHatSD(vec2 m, float seed, out float part){
   part = hat < 0.0 ? 3.0 : (b2 < 0.0 ? 2.0 : (b1 < 0.0 ? 1.0 : 0.0));
   float d = min(min(b0, b1), min(b2, hat));
   gHatD159 = d; gHatPart159 = part; gHatCE159 = crn;
+  /* (repair 159b A: the hat's outline as a DISTANCE, for its edge over the
+     box only -- the brim's field is kept for the outline, whose turn its
+     inside gives the straw: ahEllX's is creased at its centre) */
+  gHatB159 = vec4(b0, b1, b2, min(ahEllX(hr + vec2(0.0, 0.006), vec2(0.25, 0.051)), crn));
   gHatBE159 = ahEll(hr, vec2(0.25, 0.045));   // (the brim's upper face)
   return d;
 }
@@ -35510,14 +35523,18 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     /* (repair 159 B: the lid overhangs, so its band is a ring a centimetre
        wider than the drum: tl the height up THAT ring, al its flank) */
     float rl = r + 0.010;
-    float tl = q.y + 0.30*sqrt(max(rl*rl - q.x*q.x, 0.0));
-    float lidB = w2Band(tl, h - 0.055, h + 0.02, px);
+    float wl = max(rl*rl - q.x*q.x, 0.0);
+    float tl = q.y + 0.30*sqrt(wl);
+    /* (repair 159b A: tl climbs steeply toward the ring's ends, so a pixel
+       there is more of it -- tpx -- or the band's foot stepped at its ends) */
+    float tpx = px*min(sqrt(1.0 + 0.09*q.x*q.x/max(wl, 1e-6)), 8.0);
+    float lidB = w2Band(tl, h - 0.055, h + 0.02, tpx);
     c = mix(c, pap*0.78*(0.62 + 0.38*ru), lidB);
     c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - t)*step(t, h - 0.055)*(1.0 - lidB);
     /* the top: the whole ellipse, the lid's paper lit from above and by
        the lantern -- the paper's own colour warmed, never an ivory card;
        a step down toward its far rim, so it keeps its dark */
-    float tE = ahEll(q - vec2(0.0, h), vec2(rl, rl*0.30));
+    float tE = ahEllX(q - vec2(0.0, h), vec2(rl, rl*0.30));   // (repair 159b A: a distance -- ahEllX)
     float onT = w2In(tE, px);
     ink = mix(ink, ink0, onT);
     c = mix(c, pap*vec3(1.12, 1.00, 0.82)*(0.80 + 0.30*smoothstep(-r, r, q.x*ls)), onT);
@@ -35529,8 +35546,18 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     c = mix(c, vec3(0.66, 0.52, 0.28)*(0.75 + 0.35*step(0.5, fract(t*45.0))), cord*0.85);
     ink = max(ink, mmInkP(cdx - 0.007, px, 0.8)*0.6*(1.0 - onT)*step(abs(q.x), r));
     col = c;
-    ink = max(ink, mmInkP(tl - (h - 0.055), px, 1.0)*0.70*(1.0 - onT));
+    ink = max(ink, mmInkP(tl - (h - 0.055), tpx, 1.0)*0.70*(1.0 - onT));
     ink = max(ink, mmInkP(tE, px, 1.1)*0.95);
+    /* (repair 159b A: where one box stands in front of another the paint
+       changes box at a pixel's edge -- part is a hard choice -- and that
+       edge stepped, "the green top's rim stair-steps". The front box's
+       outline is inked from both sides of it, so the change of paper lies
+       under a pen line antialiased to the pixel: each box its own outline,
+       and on each box the outlines of those in front of it) */
+    vec4 bo = gHatB159;
+    float own = i == 0 ? bo.x : (i == 1 ? bo.y : bo.z);
+    float occ = i == 0 ? min(bo.y, min(bo.z, bo.w)) : (i == 1 ? min(bo.z, bo.w) : bo.w);
+    ink = max(ink, max(mmInkP(own, px, 1.1), mmInkP(occ, px, 1.1))*0.90);
     moon = 0.20*onT;   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
     /* (repair 159 A) the turn, on the lit colour: the flank toward the
        lantern lit, past the middle a clear core going dark on the far
@@ -35540,9 +35567,10 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        ring; a lit lip along its front where the top turns down into it,
        brightest toward the lantern; and under its edge, where it stands
        proud of the drum, a thin dark line -- the lid's own edge */
-    float lip = (1.0 - smoothstep(0.6, 1.9, (h - tl)/px))*lidB;
+    float lip = (1.0 - smoothstep(0.6, 1.9, (h - tl)/tpx))*lidB;
     float sL = sS*(1.0 + 0.95*lip*(0.45 + 0.55*smoothstep(-0.70, 0.60, a)));
-    float und = (1.0 - smoothstep(0.4, 1.6, (h - 0.055 - tl)/px))*step(tl, h - 0.055)*(1.0 - lidB)*step(abs(q.x), r);
+    float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
+    float und = (1.0 - smoothstep(0.4, 1.6, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
     sS = mix(sS*(1.0 - 0.55*und), sL, lidB);
     gWgShade = mix(sS, 1.85 + 0.40*smoothstep(-r, r, q.x*ls), onT);
     gHat159 = c*E*vec3(1.00, 0.80, 0.56)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);
@@ -35588,6 +35616,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     ink = mix(ink, max(ink0, max(mmInkP(rowL - 0.0135, cpx, 0.9), mmInkP(plt - 0.0115, cpx, 0.7)*0.7)*0.75*wv*(1.0 - rib)), onC);
     ink = max(ink, (mmInkP(hr.y - 0.032, px, 1.0) + mmInkP(hr.y - 0.068, px, 0.8))*0.55*onC);
     ink = max(ink, mmInkP(bE, px, 1.0)*0.60*(1.0 - onC));   // (the rim's edge over the brim's thickness)
+    ink = max(ink, mmInkP(gHatB159.w, px, 1.1)*0.90);   // (repair 159b A: its own outline where it lies over the box -- see the boxes')
     moon = 0.35*(1.0 - onBr);
     float bLip = (1.0 - smoothstep(0.6, 2.0, -bE/px))*onBT*(1.0 - onC);
     float sB = (0.92 + 0.30*smoothstep(-0.8, 0.8, hr.x/0.25*ls))*(1.0 + 0.80*bLip);
