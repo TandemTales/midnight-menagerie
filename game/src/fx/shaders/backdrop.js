@@ -37335,10 +37335,13 @@ float ydBalesSD(vec2 m, float seed, out float part){
      each bale's front corner) */
   float wc = floor((p.x + 0.17)/0.09);
   float wh = mmHash11(wc*3.17 + seed*0.41);
-  vec2 wq = vec2(mod(p.x + 0.17, 0.09) - 0.045, p.y - 0.893);
+  /* (round 61 repair 150d D -- survey 48, both weakest-judges: "ruler-
+     straight edges with no loose stalks". And off the lower bale's back edge
+     too, where it stands clear of the top one: two cells more) */
+  vec2 wq = vec2(mod(p.x + 0.17, 0.09) - 0.045, p.y - 0.893 + 0.410*step(wc, -0.5));
   float wx = (fract(wh*5.7) - 0.5)*0.040;
   float ws = wgSeg(wq, vec2(wx, 0.0), vec2(wx + (wh - 0.5)*0.070, 0.018 + 0.044*fract(wh*7.3)), 0.0070)
-           + step(fract(wh*13.1), 0.25) + step(7.5, wc) + step(wc, -0.5);
+           + step(fract(wh*13.1), 0.25) + step(7.5, wc) + step(wc, -0.5)*step(-2.5, wc) + step(wc, -4.5);
   ws = min(ws, wgSeg(vec2(p.x + (p.x < -0.50 ? 0.32 : 0.0), p.y + (p.x < -0.50 ? 0.42 : 0.0)), vec2(-0.328, 0.772), vec2(-0.394, 0.800), 0.0070));
   /* (round 61 repair 100, both repair 97 judges: "a few stalk ends breaking
      out of the front faces too, not only on top". Out of each front's open
@@ -38017,7 +38020,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float fq = mmHash11(biL*5.31 + sB*0.73);
     float fT = (fract(fq*7.13) - 0.5)*0.10;
     float NS = 2.0 + floor(2.0*fract(fq*3.71));
-    float CL = (0.045 + 0.025*fract(fq*11.3))*(1.0 + 1.2*onTp);
+    float CL = (0.045 + 0.025*fract(fq*11.3))*(1.5 + 0.7*onTp);   // (150d D: on the front longer too, laid along it)
     float dkS = 0.0, ltS = 0.0;
     for (int l = 0; l < 2; l++){
       float sy = bfL*NS + float(l)*0.5;
@@ -38057,7 +38060,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - 0.12*lip0*(1.0 - gL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
     frS *= 1.0 + 0.24*tip*(1.0 - seamL);
     frS *= 1.0 - 0.55*seamL;
-    frS *= 0.96*(1.0 - 0.60*dkS*nsm)*(1.0 + 0.40*ltS*(1.0 - dkS)*nsm);
+    frS *= 0.96*(1.0 - 0.66*dkS*nsm)*(1.0 + 0.52*ltS*(1.0 - dkS)*nsm);   // (150d D: the front's stalks lying along it, to read as its own plane)
     frS = mix(frS, (0.165 + 0.130*bh)*1.30, brk);
     frS = mix(0.26, frS, lodB);
     vec3 c = hay*mix(mix(mix(vec3(1.05, 0.98, 0.88), vec3(0.95, 0.98, 0.84), step(0.36, bt)), vec3(1.06, 1.10, 1.38), step(0.70, bt)),
@@ -38078,7 +38081,11 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float bulK = bul*(1.0 - 0.55*lwS);
     if (face < 0.5) {
       /* the long face: lit toward the key, a stop down away from it */
-      c *= frS*(0.86 + 0.26*smoothstep(-1.0, 1.0, kk*o.x/bL));
+      /* (round 61 repair 150d D -- survey 48, both weakest-judges: "the
+         top, front and side faces are nearly one value". Three values: the
+         front a mid, a step up from before, between the lit top and the end in
+         its shade) */
+      c *= frS*(0.86 + 0.26*smoothstep(-1.0, 1.0, kk*o.x/bL))*1.10;
       /* (repair 150: either side of each twine the flakes swell out of its
          bite, their faces turned up to the light a little more -- 150b: a
          bulge with a crown, out of a groove) */
@@ -38117,7 +38124,9 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* its near edge, the arris, catching the lamp */
       tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bulK);
       tS *= (1.0 + 0.36*bulK)*(1.0 - 0.55*grv);
-      gWgShade = mix(1.0, tS, onX);
+      /* (150d D: the top the lit plane, a clear step over the front -- on the
+         lit colour, raised, never the front dimmed to make the step) */
+      gWgShade = mix(1.0, tS*1.22, onX);
     } else {
       /* the cut end: in its own shade (lit only when the key is round that
          side), warm -- its layers' seams, and the stalks' cut ends a
@@ -38137,7 +38146,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          narrow a face, deeper the taller the card: the end takes its tone
          back from it, so it reads the same in every room) */
       float aoE = mix(1.0 - 0.30*uAO, 1.0, smoothstep(0.0, 0.09, -d/max(vSize.y, 1e-3)));
-      float enS = mix(0.128, 0.165, smoothstep(-0.4, 0.4, kk))*0.88/aoE;
+      /* (150d D: the end, the face turned from the lamps, a clear step under
+         the front -- its straw only; its cut ends' lit lips and the stalks at
+         its edge keep their light) */
+      float enS = mix(0.128, 0.150, smoothstep(-0.4, 0.4, kk))*0.88*0.82/aoE;
       c = hay*enS*vec3(1.03, 0.92, 0.80);
       /* (round 61 repair 150 -- survey 43's judge B: the ends "ragged
          brushed smears, not cut straw". The flakes' own ends seen end-on:
@@ -38188,7 +38200,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          where its value ramped across it as a soft blot; the lit crescent
          on the lit colour too, below) */
       float dkE = 0.36 + 0.22*fract(hh.x*5.7);
-      c = mix(c, c*mix(mix(dkE, dkE + 0.22, smoothstep(-0.3*rP, 0.5*rP, sE)), 2.50 + 0.90*hq.x, lpE), onD);
+      c = mix(c, c*mix(mix(dkE, dkE + 0.22, smoothstep(-0.3*rP, 0.5*rP, sE)), (2.50 + 0.90*hq.x)/0.82, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
@@ -38276,7 +38288,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       gWgAlpha = clamp(0.5 - (d + 0.011 - rS)/pxs, 0.0, 1.0);
     }
     /* the loose wisps: lit straw */
-    if (part > 39.5) c = hay*1.45*(0.90 + 0.20*smoothstep(-0.5, 0.5, kk));
+    /* (150d D: on the lit colour, past the prop's ceiling) */
+    if (part > 39.5) { c = hay*1.45*(0.90 + 0.20*smoothstep(-0.5, 0.5, kk)); gWgShade = mix(1.0, 1.35, onX); }
     /* the fork: an ash shaft, its grain, its ferrule */
     if (part > 29.5 && part < 39.5) c = vec3(0.52, 0.40, 0.26)*E*1.40*(0.70 + 0.40*smoothstep(-0.02, 0.02, kk))*(step(p.y, 0.92) > 0.5 ? 0.55 : 1.0);
     col = mix(col, c, onX);
