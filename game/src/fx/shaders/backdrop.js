@@ -38365,11 +38365,16 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     float fcT = 0.34 + 0.26*fract(hvT*5.9);
     float crT = (fvT - fcT)*2.0*(0.026 + 0.010*fract(fiT*0.618 + 0.55));
     vec3 cot = vec3(0.84, 0.80, 0.72)*E*1.45*(0.83 + 0.29*hvT);
-    float uT = s.x + 0.014*step(fvT, fcT) + 0.006*sin(fvT*3.1416) + 0.12 - 0.06*hvT - 0.06*(fiT - 1.0);
+    float uT = s.x + 0.014*step(fvT, fcT) + 0.018*sin(fvT*3.1416) + 0.12 - 0.06*hvT - 0.06*(fiT - 1.0);   // (155b A: bowing three times as far over the roll)
     float st = (1.0 - smoothstep(0.009, 0.009 + px, abs(abs(uT - 0.11) - 0.11)))*step(0.5, abs(fiT - 1.0))*step(0.47, s.y);
     cot = mix(cot, (hvT < 0.5 ? vec3(0.62, 0.14, 0.12) : vec3(0.18, 0.28, 0.58))*E*1.4, st*0.85);
     float shT = fvT < fcT ? 0.68 + 0.24*smoothstep(0.0, fcT, fvT)
                           : 0.70 + 0.56*smoothstep(fcT, 0.84, fvT) - 0.20*smoothstep(0.90, 1.0, fvT);
+    /* (ROUND 61 REPAIR 155b A: as the bench's -- on the lit colour, a crown
+       of light a clear step over the fold's face, the underside turning
+       under into shade, a crease of shade between two towels) */
+    float bzT = max(1.0 - (fvT - 0.86)*(fvT - 0.86)/0.0144, 0.0);
+    gWgShade = mix(gWgShade, gWgShade*(1.0 + 0.46*bzT*bzT*step(fcT, fvT) - 0.46*(1.0 - smoothstep(0.0, 0.24, fvT))), onX*step(0.47, s.y));
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, crT - 0.004))*step(0.0, crT);
     shT *= (0.82 + 0.26*smoothstep(-0.20, 0.20, kk*s.x))*(0.80 + 0.20*smoothstep(0.0, 0.020, -d));
     c = cot*mix(1.0, shT, step(0.47, s.y));
@@ -38522,7 +38527,7 @@ float wgBtDrapeTop(float xs){ return 0.90 + 0.10*smoothstep(0.50, 0.82, xs) - 0.
    rides up into each trough, so the hem is the folds' own edge) */
 float wgBtFoldU(float x, float seed){ return x*3.4 + 0.45*sin(x*1.9 + seed*1.3); }
 float wgBtDrapeHem(float x, float xs, float seed){
-  return 0.10 - 0.020*cos(5.1233*wgBtFoldU(x, seed)) + 0.008*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
+  return 0.10 - 0.032*cos(5.1233*wgBtFoldU(x, seed))   /* (155b A: 0.020 -> 0.032, the hem broken by its folds) */ + 0.008*sin(x*16.0 + seed) + 0.17*smoothstep(-0.05, -0.75, xs);
 }
 /* a rounded intersection: the corner where two edges meet turned on r */
 float wgBtRInt(float a, float b, float r){
@@ -38647,7 +38652,7 @@ float wgTwSD(vec2 m, float seed){
   float stack = wgTwStack(m, id, fv);
   /* the towel hung over the end: over the seat's edge and down, its hem
      wavering */
-  float hang = max(abs(m.x - 0.58) - 0.11, max(m.y - 0.55, 0.10 + 0.025*sin(m.x*55.0) - m.y));
+  float hang = max(abs(m.x - 0.58) - 0.11, max(m.y - 0.55, 0.10 + 0.010*sin(m.x*30.0) - m.y));   // (155c A: a finished hem, gently waved -- as the paint's)
   vec2 pq = m - vec2(0.12, 0.0);
   float pail = max(abs(pq.x) - (0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0)), max(-pq.y, pq.y - 0.30));
   float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.007, 0.30 - pq.y);
@@ -40599,21 +40604,40 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        they turn away top and bottom) */
     float tx = (tm.x + 0.24 - 0.018*sin(id*2.1))/(0.27 - id*0.010 + 0.012*sin(id*3.7));   // along it, -1 to 1
     float sg = hv < 0.5 ? -1.0 : 1.0;                                     // which end is striped
+    /* (ROUND 61 REPAIR 155b A, repair 155's two judges, both: the stack
+       "still read as stacked bars ... a lit crown and a shaded underside on
+       every fold" -- 155's roll rose from the crease to the top in one ramp,
+       so at 1x each towel was a bar lit at its top. Now each fold is three
+       planes the eye can count: the CROWN, a band of light where the roll
+       turns up to the lamps, a clear step over the face below it and
+       turning away again at its very top; the FACE, the front of the fold,
+       even; and under the crease the doubled layer, its foot turning under
+       into shade -- the UNDERSIDE a step down, dark where it meets the towel
+       below, so between two towels there is a crease of shade and they read
+       as separate cloths. On the LIT colour (gWgShade), below: in the
+       albedo the linen's brightness put the crown on the prop's shoulder,
+       which pressed it back to the face's value) */
     float shT = fv < fc ? 0.50 + 0.42*smoothstep(0.0, fc, fv)
                         : 0.70 + 0.66*smoothstep(fc, 0.80, fv) - 0.34*smoothstep(0.86, 1.0, fv);
     shT *= 1.0 + 0.40*(1.0 - smoothstep(0.0, 1.5*px + 0.003, cr - 0.004))*step(0.0, cr);
     shT *= (0.84 + 0.26*smoothstep(-0.25, 0.25, kt*(tm.x + 0.24)))*(0.80 + 0.20*smoothstep(0.0, 0.025, -st))*(0.68 + 0.32*smoothstep(0.0, 0.14, 1.0 - abs(tx)));   // its ends turning away
     vec3 tc = lin*E*1.55*(0.70 + 0.29*hv)*shT;
-    float sx = tx*sg - 0.62 - 0.10*fract(hv*3.3) - 0.035*step(fv, fc) - 0.020*sin(fv*3.1416);   // across the stripes, as they wrap
-    float sw = 0.6 + 0.4*sin(fv*3.1416);
+    /* (155b A: the stripes bow three times as far over the crown, and narrow
+       to a thread where they turn under top and bottom) */
+    float sx = tx*sg - 0.62 - 0.10*fract(hv*3.3) - 0.035*step(fv, fc) - 0.065*sin(fv*3.1416);   // across the stripes, as they wrap
+    float sw = 0.30 + 0.70*sin(fv*3.1416);
     float stripe = max(step(abs(sx), 0.055*sw), step(abs(sx - 0.11), 0.020*sw));
     tc = mix(tc, (fract(hv*5.7) < 0.55 ? vec3(0.62, 0.12, 0.08) : vec3(0.26, 0.34, 0.62))*E*1.3*(0.70 + 0.29*hv)*shT, stripe);
     col = mix(col, tc, onSt);
+    gWgShade = mix(gWgShade, gWgShade*(1.0 + 0.46*wgBump((fv - 0.86)/0.12)*step(fc, fv) - 0.46*(1.0 - smoothstep(0.0, 0.24, fv))), onSt);   // (155b A: the crown, the underside)
     ink = max(ink, mmInkP(st, px, 1.0)*0.85);
     ink = max(ink, mmInkP(cr, px, 0.9)*onSt*0.70);
     emit += tc*pl155*(1.20*onSt*smoothstep(0.76, 0.93, fv)*(1.0 - smoothstep(0.96, 1.0, fv)));   // (the crown of each roll, where the pool lies behind it)
     /* the towel hung over the end, in folds to its hem */
-    float hang = max(abs(tm.x - 0.58) - 0.11, max(tm.y - 0.55, 0.10 + 0.025*sin(tm.x*55.0) - tm.y));
+    /* (ROUND 61 REPAIR 155c A, repair 155b's judge 2: the towel over the
+       bench's end "ragged" -- its hem wavered 2.5 cm every 11 cm, which at 1x
+       read as a torn edge. A finished hem, gently waved: 1 cm over 21 cm) */
+    float hang = max(abs(tm.x - 0.58) - 0.11, max(tm.y - 0.55, 0.10 + 0.010*sin(tm.x*30.0) - tm.y));
     float onH = clamp(0.5 - hang/max(px, 1e-5), 0.0, 1.0);
     float hcr = 0.5 + 0.5*cos((tm.x - 0.58)*70.0 + seed);
     vec3 hcol = vec3(0.92, 0.90, 0.84)*E*1.45*(0.40 + 0.60*hcr)*(0.65 + 0.45*smoothstep(0.10, 0.52, tm.y));
@@ -40664,7 +40688,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float t2 = wgThTowel(m, -0.44, -0.08, 0.70, 0.27, seed + 1.3);
     float t3 = wgThTowel(m, -0.80, -0.56, 0.32, 0.08, seed + 2.1);
     float d = wgThSDt(m, seed, t1, t2, t3);
-    float ow = 0.0;
+    float ow = 0.0, mw = 0.0;
     for (int i = 0; i < 3; i++){
       float x0 = i == 0 ? -0.80 : (i == 1 ? -0.44 : -0.78);
       float x1 = i == 0 ? -0.56 : (i == 1 ? -0.08 : -0.30);
@@ -40673,7 +40697,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float tt = i == 0 ? t3 : (i == 1 ? t2 : t1);
       float on = clamp(0.5 - tt/max(px, 1e-5), 0.0, 1.0);
       float u = clamp((m.x - x0)/(x1 - x0), 0.0, 1.0);
-      float fold = 0.5 + 0.5*cos(u*6.2832*(i == 1 ? 2.0 : 1.5) + seed*1.7 + float(i));
+      float phF = u*6.2832*(i == 1 ? 2.0 : 1.5) + seed*1.7 + float(i);
+      float fold = 0.5 + 0.5*cos(phF);
+      float sdF = -sin(phF)*kx;   // (155b A: which flank of the fold: + turned to the key, - to the windows)
       /* (round 61 repair 95: the second linen bleached, not blue -- at the
          same value, (0.74, 0.80, 0.84) -> (0.80, 0.79, 0.73): "linen, not
          grey-wash, not milky") */
@@ -40683,10 +40709,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          carried round with the hem's sweep, rising and falling with the
          folds, so they bend with the cloth and do not rule across it) */
       vec3 tc = lin*(0.62 + 0.42*fold)*(0.86 + 0.20*kx*(u - 0.5));
-      float hy = m.y - yH + 0.045*(1.0 - 4.0*u*(1.0 - u)) - 0.014*(fold - 0.5);
+      /* (ROUND 61 REPAIR 155b A, survey 48's weakest-judge 1, of the hung
+         towels: "flat grey rectangles ... carrying ruler-straight stripes
+         like stickers ... no dark fold undersides and no lit crests". The
+         stripes ride the folds three times as far -- up over each crest, down
+         into each tuck -- so they bend with the cloth; each crest warm on its
+         flank turned to the lamp, below) */
+      float hy = m.y - yH + 0.045*(1.0 - 4.0*u*(1.0 - u)) - 0.042*(fold - 0.5);
       float s1 = step(0.050, hy)*step(hy, 0.082), s2 = step(0.104, hy)*step(hy, 0.118);
       vec3 dye = mmHash11(seed*1.9 + float(i)) < 0.5 ? vec3(0.50, 0.08, 0.10) : vec3(0.12, 0.20, 0.46);
       tc = mix(tc, dye*E*1.6*(0.70 + 0.35*fold), max(s1, s2));
+      tc *= (1.0 + vec3(0.24, 0.07, -0.12)*smoothstep(0.45, 0.95, fold)*smoothstep(-0.2, 0.8, sdF)*smoothstep(yT - 0.02, yT - 0.22, m.y))
+            *mix(vec3(1.0), vec3(0.86, 0.70, 0.84), smoothstep(0.24, 0.0, fold)*smoothstep(yT - 0.02, yT - 0.22, m.y));   // (a plum-dark in each tuck)
       col = mix(col, tc, on);
       ow = max(ow, on);
       /* (round 61 repair 78, repair 77's judges: the towels "flat-lit". The
@@ -40697,8 +40731,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          a stop darker) */
       {
         float fw = smoothstep(yT - 0.02, yT - 0.22, m.y);
-        float fl = smoothstep(0.10, 0.90, fold);
-        float sh = 1.0 + fw*(0.42*fl - 0.40*(1.0 - fl))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
+        /* (ROUND 61 REPAIR 155b A: each fold a lit crest and a deep TUCK --
+           the trough narrowed to the fold's turn and taken down near black,
+           the crest a broad ridge of light, where 78's ridge and trough were
+           one even swing of value round a mid grey) */
+        float sh = 1.0 + fw*(0.50*smoothstep(0.40, 0.95, fold) - 0.70*smoothstep(0.24, 0.0, fold))*(0.85 + 0.30*smoothstep(-0.3, 0.3, kx*(u - 0.5)));
         sh *= 1.0 - 0.28*smoothstep(yT - 0.015, yT - 0.075, m.y)*smoothstep(yT - 0.16, yT - 0.075, m.y);
         sh *= 1.0 - 0.30*smoothstep(0.035, 0.004, -tt)*step(m.y, yH + 0.06);
         /* (round 61 repair 111: the roll over the rail lit along its top and
@@ -40715,6 +40752,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
            cloth once the horse came into the frame) */
         gWgShade = mix(gWgShade, sh, on);
       }
+      /* (155b A: the windows' cool light on the crests' flanks turned from
+         the lamp -- a rim down each fold -- and not a wash over the cloth) */
+      mw = max(mw, on*(0.10 + 0.75*fold*smoothstep(-0.2, 0.8, -sdF)));
       ink *= 1.0 - on;
       ink = max(ink, mmInkP(tt, px, 1.1)*0.85);
       ink = max(ink, mmInkP(abs(fract(u*(i == 1 ? 2.0 : 1.5) + 0.5 + seed*0.27) - 0.5) - 0.48, px*6.0, 0.8)
@@ -40763,7 +40803,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, vec3(0.80, 0.70, 0.52)*E*1.6, clamp(0.5 - soap/max(px, 1e-5), 0.0, 1.0));
     ink = max(ink, mmInkP(soap, px, 1.0)*0.7);
     ink = max(ink, mmInkP(d, px, 1.2)*0.9);
-    moon = ow*0.35 + onS*0.25;
+    moon = mw + onS*0.25;
     return col;
   }
   if (shape < 39.5) {
@@ -40937,9 +40977,16 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       vec3 lin = mix(vec3(0.74, 0.67, 0.54), vec3(0.70, 0.67, 0.60), step(0.5, mmHash11(seed*2.3)))*E*1.60;
       vec3 sc = lin*(0.80 + 0.10*cF*fw)
               *(0.62 + 0.48*smoothstep(0.15, top, q.y))*(0.86 + 0.24*kq*xnD);
+      /* (ROUND 61 REPAIR 155b A, survey 48's weakest-judge 1, of this sheet
+         behind the towel horse: "a sagging grey tarp ... one mid grey ...
+         no dark fold undersides and no lit crests ... the milkiest patch in
+         the room". Each fold's tuck goes down to a plum-dark in its own
+         shade, its crest warms where it turns to the lamp) */
+      float tk155 = smoothstep(-0.35, -1.0, cF)*fw;
+      sc *= mix(vec3(1.0), vec3(0.80, 0.64, 0.76), tk155)*(1.0 + vec3(0.10, 0.04, -0.05)*rdg*fw*smoothstep(-0.4, 0.6, kq*sF + 0.3));
       col = mix(col, sc, onSh);
       {
-        float sh = 1.0 + fw*(0.48*rdg + 0.20*sF*kq - 0.40*trh);
+        float sh = 1.0 + fw*(0.70*rdg + 0.22*sF*kq - 0.40*trh - 0.34*tk155);
         sh *= 1.0 + 0.26*smoothstep(top - 0.14, top - 0.05, q.y) + 0.22*wgBump((q.y - top + 0.065)/0.035);
         sh *= 1.0 - 0.26*wgBump((q.y - top + 0.17)/0.045)*step(abs(q.x), 0.85);
         float hb = q.y - hem;
