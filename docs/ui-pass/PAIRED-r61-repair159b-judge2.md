@@ -1,0 +1,14 @@
+SURVEY-room-attic-archive: A by 2 -- the hatbox stack's lids: in A the blue and red tops are lit planes in their own colour, while in B they wash out to a milky lavender-grey and a chalky pink.
+SURVEY-room-attic-archive / rims: A by 1 -- A's blue lid edge and the green box's lower edge read as cleaner drawn lines; B's green box edges step a little more visibly against the rug.
+SURVEY-room-attic-archive / lids: A by 1 -- A's blue box shows a lit lip along the lid front with a dark seam under it; in B the paler top merges with the lip, so it reads closer to a plain tube.
+SURVEY-room-attic-archive / tops: A by 2 -- B's blue top is a lavender, milky card and its red top a dusty pink; A's tops are saturated cobalt and warm salmon, lit but not garish (A's blue is the brightest thing in the stack, but it still fits lantern light).
+SURVEY-room-attic-archive / turn: A by 1 -- both sides darken toward the far edge, but A's stronger top-to-side value step makes the cylinders turn more clearly; in B the pale top flattens the form.
+
+SURVEY-room-attic-attic: A by 2 -- the three hatbox lids: A's cobalt, leaf-green and salmon tops read as lit lids, while B's lavender, sage-milk and pink tops read as greyed cards.
+SURVEY-room-attic-attic / rims: A by 1 -- in B the straw brim's lower edge over the blue box and the green box's right side stair-step visibly at zoom; A's edges are smoother.
+SURVEY-room-attic-attic / lids: A by 1 -- A's green and blue boxes show a lit lip band a step over the side with a dark seam under it; in B the milky top bleeds into the lip, so the step is weaker.
+SURVEY-room-attic-attic / tops: A by 2 -- B's blue top is a pale lavender and its red top a milky pink, which is the "pale dark" defect; A's tops keep their own colour, and its green top is bright but still reads as lantern-lit, not garish.
+SURVEY-room-attic-attic / turn: A by 1 -- both sides shade from lit near-left to darker far-right, and A's darker, more saturated sides against its lit tops sell the cylinder better than B's lighter, flatter sides.
+
+### PATTERN
+In both rooms the version that wins keeps each hatbox's lid top in its own saturated colour (cobalt, green, salmon) with a clear value step down to the side. The losing version lifts every top toward a milky lavender or pink, and its edges stair-step a little more where the brim and lids meet the box behind them. The better version most needs, next: (1) a darker, more decisive seam shadow under each lid lip, so lids separate from sides at Deck size; (2) a stronger terminator on each side, shading to near-black on the side away from the lantern, so the cylinders turn the way the samples' painted forms do; (3) a cast shadow from the straw brim and each upper box onto the box below, plus a firmer contact shadow on the floor, so the stack sits as one weighted, lit object.
