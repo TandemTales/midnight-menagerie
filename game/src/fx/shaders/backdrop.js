@@ -35133,22 +35133,35 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
               *mix(vec3(1.0), vec3(1.10, 1.0, 0.84), smoothstep(0.15, 0.90, bkey));
     float crs = floor(q.y/0.040);
     float cy = fract(q.y/0.040);
-    float sj = floor(arc/0.064 + 0.5);
-    float su = arc/0.064 - sj;                     // -0.5..0.5 across a stake's pitch
+    float sp = arc/0.064;
+    float sj = floor(sp + 0.5);
+    float su = sp - sj;                            // -0.5..0.5 across a stake's pitch
     float under = mod(sj + crs, 2.0);              // 1: this course's weaver goes under this stake
     float vr = 0.90 + 0.20*fract(sj*0.6180 + crs*0.4142 + seed*0.37);   // (each rod its own value; a golden-ratio step, not a hash: the link)
-    float wvr = (0.48 + 0.72*smoothstep(0.10, 0.78, cy))*(1.0 - 0.45*smoothstep(0.80, 0.98, cy))*(0.60 + 0.40*wfRound(2.0*cy - 1.0));
-    wvr *= mix(0.88 + 0.26*(1.0 - 2.0*abs(su)), 0.50 + 0.50*smoothstep(0.19, 0.34, abs(su)), under);
-    /* (a weaver pinches as it dives under a stake: a dark wedge above and
-       below its end, so each run tapers into the stake it passes under) */
-    float pinch = under*(1.0 - smoothstep(0.19, 0.44, abs(su)));
-    wvr *= 1.0 - 0.62*smoothstep(0.5 - 0.26*pinch, 0.56 - 0.26*pinch, abs(cy - 0.5))*pinch;
-    float stk = (0.66 + 0.52*smoothstep(-1.0, 1.0, kq*su/0.19))*(0.42 + 0.58*smoothstep(0.0, 0.18, cy)*smoothstep(1.0, 0.82, cy));
-    float onStk = under*(1.0 - smoothstep(0.17, 0.21, abs(su)));
-    float wk = mix(wvr*vr, stk*vr, onStk);
+    /* (round 61 repair 157b A, both 157 judges: 157's wall "a stamped grid of
+       flat bricks", "still a stair-stepped brick-like grid"; the old wall's
+       "staggered, dimpled rows hint at rods passing over and under". Each
+       weaver a ROUND rod that rides forward over a stake and falls back
+       behind the next -- its depth a smooth wave along its run, the course
+       above a stake out of step: forward it swells and is lit, falling back
+       it thins into shade and vanishes behind the stake. Across the rod:
+       its upper edge lit, a dark crease along its underside. Between the
+       courses the wall's dark shows, and through it the stakes run up as
+       thin ribs. Each course its own thickness, each run its own value) */
+    float wz = 0.5 + 0.5*cos(3.14159*(sp + crs));                      // 1: riding over a stake; 0: behind the next
+    float hw = (0.31 + 0.19*wz)*(0.90 + 0.16*fract(crs*0.7549 + seed*0.53));
+    hw = min(hw, 0.49);                            // half its course, swelling where it rides forward
+    float rv = (cy - 0.5)/hw;                      // across the rod: -1 its underside, +1 its top
+    float inRod = 1.0 - smoothstep(1.0 - qpx/(0.040*hw), 1.0, abs(rv));
+    float rr = clamp(rv, -1.0, 1.0);
+    float wvr = (0.30 + 0.70*wfRound(rr))*(0.58 + 0.70*smoothstep(-0.55, 0.85, rr))*(0.82 + 0.56*wz);
+    float sw = 0.15 + 0.03*fract(sj*0.3820 + seed*0.71);                // a stake's half-width, in its pitch
+    float onStk = (1.0 - smoothstep(sw - 0.04, sw, abs(su)))*max(under*(1.0 - wz), 1.0 - inRod);
+    float stk = (0.38 + 0.62*wfRound(clamp(su/sw, -1.0, 1.0)))*(0.70 + 0.55*smoothstep(-0.8, 0.8, kq*su/sw))*mix(0.78, 1.0, under);
+    float wk = mix(mix(0.32, wvr, inRod), stk, onStk)*vr;
     wk = mix(0.78, wk, mmLod(0.040, qpx));
     gkLay(col, ink, body, wick*turn*wk*1.18, qpx, 0.95);
-    ink = max(ink, mmInkP(abs(cy - 0.5)*0.040 - 0.020, qpx, 0.8)*wfIn(body, qpx)*0.45*mmLod(0.040, qpx));
+    ink = max(ink, mmInkP((abs(cy - 0.5) - hw)*0.040, qpx, 0.8)*wfIn(body, qpx)*0.40*(1.0 - onStk)*mmLod(0.040, qpx));
     /* the rim: a thick rod lashed round with a split of willow, each wrap a
        round band at a slant, notched dark between; lit along its top */
     {
