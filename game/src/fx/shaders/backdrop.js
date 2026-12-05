@@ -43683,6 +43683,14 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      just read lighter" -- the catchlight line was a grey, which the lamps
      made a paler tan. A candle gold at the same value) */
   vec3 ironL = vec3(0.62, 0.44, 0.17);
+  float pX = q.x < 0.0 ? (q.x < HX + HW*0.5 ? HX : HX + HW) : (q.x > FX - FW*0.5 ? FX : FX - FW);
+  float pW = q.x < 0.0 ? (q.x < HX + HW*0.5 ? 0.046 : 0.036) : (q.x > FX - FW*0.5 ? 0.044 : 0.034);
+  float pu = clamp(kq*(q.x - pX)/pW, -1.0, 1.0);
+  /* (round 61 repair 149e B: on each post one short glint on the specular
+     line, under the collar, where it runs brightest -- a warm white in the
+     paint, lifted on the lit colour below) */
+  float pG149 = smoothstep(0.9*px, 0.3*px, abs(pu - clamp(1.0 - 1.6*px/pW, 0.0, 0.42))*pW)*smoothstep(max(0.012, 1.3*px), 0.0, abs(q.y - (q.x < 0.0 ? 1.14 : 0.86)));
+  ironL = mix(ironL, vec3(1.0, 0.88, 0.66), pG149);
   wfLay(col, ink, headE, mix(iron, ironL, clamp(max(lp, lpH*wfIn(hTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, footE, mix(iron, ironL, clamp(max(lp, lpF*wfIn(fTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, rail, mix(iron, ironL, smoothstep(0.016, 0.0, abs(q.y - 0.388))*0.8), px, 0.9);
@@ -43862,7 +43870,18 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      the candle itself: a small hard near-white spot, edged in under half a
      pixel at the near beds) */
   float kC = smoothstep(0.26, 0.17, length(kh));
-  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.76, 0.34)*0.70*kS + vec3(1.0, 0.98, 0.94)*2.40*kC, px, 0.95);
+  /* (round 61 repair 149e B, both of 149d's judges: "a small, sharp,
+     candle-warm specular and a reflected rim on the shadow side", "a single
+     specular glint on each brass knob and post, picking out the candle as a
+     point of light". On each knob the candle itself, a warm white spot about
+     two pixels across on the candle's side just above the sheen; round its
+     shadow side a thin warm rim a pixel in from the edge -- in the paint and
+     on the lit colour below) */
+  float kR149 = kH ? (kN ? 0.058 : 0.048) : (kN ? 0.054 : 0.044);
+  float kG149 = smoothstep(1.1*px, 0.35*px, length(kp - vec2(0.36*kq, 0.56))*kR149)*smoothstep(0.4*px, 1.6*px, (1.0 - length(kp))*kR149);   // (never on the silhouette's edge)
+  float kRim149 = smoothstep(1.8*px, 0.5*px, (1.0 - length(kp))*kR149)*smoothstep(-0.10, 0.45, -(0.78*kq*kp.x + 0.62*kp.y));
+  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.76, 0.34)*0.70*kS + vec3(1.0, 0.98, 0.94)*2.40*kC
+        + vec3(1.0, 0.90, 0.72)*2.0*kG149 + vec3(1.0, 0.78, 0.52)*0.70*kRim149, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
   china = mix(china, vec3(0.20, 0.30, 0.62), mmInkP(q.y - 0.10, px, 1.6));
@@ -43892,9 +43911,6 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      colour (gWgShade): the side toward the candle as it was, a dark core
      shadow past the middle, a thin reflected light at the far edge; each
      knob a ball turned from the candle and from above, its catchlight kept) */
-  float pX = q.x < 0.0 ? (q.x < HX + HW*0.5 ? HX : HX + HW) : (q.x > FX - FW*0.5 ? FX : FX - FW);
-  float pW = q.x < 0.0 ? (q.x < HX + HW*0.5 ? 0.046 : 0.036) : (q.x > FX - FW*0.5 ? 0.044 : 0.034);
-  float pu = clamp(kq*(q.x - pX)/pW, -1.0, 1.0);
   float pCore = smoothstep(0.25, -0.25, pu)*(1.0 - 0.70*smoothstep(-0.45, -0.78, pu));
   float pOn = wfIn(min(min(hpN, hpF), min(fpN, fpF)), px)*(1.0 - wfIn(min(min(blank, pil), min(knobs, fknob)), px))*(1.0 - wfIn(min(min(hCol, fCol), rail), px));
   vec3 kn = vec3(kp, sqrt(max(1.0 - dot(kp, kp), 0.0)));
@@ -43911,7 +43927,13 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      -- the range grown from both ends: the core a step deeper on the far
      side of each post and the lower far side of each knob, the specular
      line a step brighter; nothing lit dimmed) */
-  gWgShade *= (1.0 - 0.72*pCore*pOn)*(1.0 + 0.90*pSp149*pOn)*(1.0 + (0.35*kS + 0.95*kC - 0.84*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
+  /* (round 61 repair 149e B: the knob's glint and rim on the lit colour,
+     the core easing under the rim; on each post one short glint on the
+     specular line, under the collar, where it runs brightest. The cores as
+     149d set them) */
+  kCore *= 1.0 - kRim149;
+  gWgShade *= (1.0 - 0.72*pCore*pOn)*(1.0 + 0.90*pSp149*pOn)*(1.0 + 1.8*pG149*pOn)
+            *(1.0 + (0.35*kS + 0.95*kC - 0.84*kCore*(1.0 - kS) + 3.2*kG149 + 2.0*kRim149)*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
