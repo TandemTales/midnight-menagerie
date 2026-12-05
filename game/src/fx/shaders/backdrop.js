@@ -31591,6 +31591,7 @@ float mmFbm1k(vec2 p){ return 0.55*mmNoise(p) + 0.20625; }
 float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on its floor bounce only)
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
+float gLit160 = 0.0;   // (round 61 repair 160: a passages case's lid and lit side -- no outline's ink there)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -46143,7 +46144,7 @@ float pcSink(vec2 uv, vec2 msz, vec4 lo){
   vec2  toC = cameraPosition.xz - ctr;
   float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
   float topY = vWorld.y + (lo.z - uv.y)*msz.y;
-  return 0.5*clamp(1.7*min(lo.y, 0.25)*msz.x*(cameraPosition.y - topY)/dep, 0.0, 0.10*lo.z*msz.y);
+  return 0.5*clamp(1.7*min(lo.y, 0.25)*msz.x*(cameraPosition.y - topY)/dep, 0.0, 0.16*lo.z*msz.y);   // (repair 160: 0.16, as the lid's)
 }
 #endif
 float shapeField(vec2 uv, vec2 msz, float shape, float seed){
@@ -49414,6 +49415,7 @@ void main(){
          The case is taken as deep as it is near wide.) */
       float ch0 = ch, cw0 = cw, cx0 = cm.x;
       float arL = 0.0;                                     // (repair 118b: the lid's lit front arris)
+      float fc160 = 1.0;                                   // (repair 160: its face's step, on the lit colour)
       float sdW = 0.0, sdS = 1.0, lidT = 0.0, ftT = 0.0;
       {
         vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
@@ -49426,7 +49428,7 @@ void main(){
         sdW = min(dd*abs(lat)/dep*(0.65 + 1.10*fract(vSeed*1.37 + upC*0.53)), 0.55*cw);
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
-        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
+        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.16*ch);   // (repair 160: 0.16 of it, from 0.10 -- a lid two pixels deep at the passage's middle read as no lid at all)
         /* (repair 118b: and how far the lens sees its foot run back up the
            boards -- the side's foot rises toward its back as its top does) */
         ftT = clamp(dd*(cameraPosition.y - topY + ch)/dep, 0.0, 0.22*ch)*(1.0 - upC);
@@ -49462,7 +49464,7 @@ void main(){
       float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
       vec3  wdH = tP*1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)))
                 + tT*vec3(1.22, 0.64, 0.27)*(0.88 + 0.26*hW)
-                + tK*(hW < 0.40 ? vec3(0.70, 0.54, 0.25) : (hW < 0.75 ? vec3(0.84, 0.30, 0.20) : vec3(0.58, 0.32, 0.17)))*(0.95 + 0.30*fract(hW*7.3));
+                + tK*(hW < 0.40 ? vec3(0.76, 0.50, 0.24) : (hW < 0.75 ? vec3(0.84, 0.30, 0.20) : vec3(0.58, 0.32, 0.17)))*(0.95 + 0.30*fract(hW*7.3));
 #else
       float bw  = max(cw*0.16, 0.035);
       float pp  = ch/3.0;                                   // three boards, as the relief's
@@ -49474,7 +49476,16 @@ void main(){
       float bi  = floor(cm.y/pp);
       float by  = cm.y - bi*pp;
       float inC = step(0.0, cm.y)*step(cm.y, ch);
+#if MM_WINGS == 4
+      /* (round 61 repair 160: each case lit from its OWN lamp -- the one of
+         the room's lamps that lights it most, on the lens's right or its
+         left, which Backdrop deals into its seed's fraction (caseKinds160).
+         Its battens' and brace's lit edges, its nails' glints, its lit side
+         and its iron all turn to that lamp, not to the room's one key) */
+      float kx  = fract(vSeed) < 0.5 ? -1.0 : 1.0;
+#else
       float kx  = uKeyDir.x >= 0.0 ? 1.0 : -1.0;
+#endif
       float brd = mmHash11(bi*3.7 + upC*5.1 + vSeed);
       /* (round 28 graft: a step up -- judge 1 on fight-passages: "make the far
          crates ... read with more value contrast") */
@@ -49657,7 +49668,7 @@ void main(){
         /* (repair 118: the oiled lid catches the lamps paler than its
            boards' red -- a red that bright clips in its red channel and came
            back darker than the grey deal's lid) */
-        vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.55)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
+        vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.75)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
         lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         albedo = mix(albedo, lC, onL*in0);
@@ -49666,6 +49677,16 @@ void main(){
            facing up, none; so the corner between them stays a crisp step) */
         gFace89 = 1.0 - in0*(onL + 0.25*onS);
         arL = onL*in0*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));   // (repair 118b: the arris, below)
+        gLit160 = in0*(onL + onS*step(1.0, sLit));
+        /* (round 61 repair 160 B, both of survey 49's weakest-judges: "evenly
+           lit", "the candle lights nothing". Its three faces each a clear step
+           on the lit colour, where the prop's ceiling cannot press them back
+           together: the lid, which faces the lamps over it, the brightest;
+           the face that turns to its own lamp next; the face that turns away
+           a step under it. The side the lamp is on is raised; the front, when
+           the lamp is on the side, is the face that turns away) */
+        float sL160 = step(1.0, sLit);
+        fc160 = 1.0 + in0*((2.00 - 0.30*sL160)*onL + (0.25*onS - 0.15*(1.0 - onL - onS))*sL160 + 0.08*(1.0 - onL - onS)*(1.0 - sL160));
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -49798,7 +49819,7 @@ void main(){
         float dv  = ch0 - cm.y + 0.6*max(dl, 0.0)*step(0.0, kx);
         float vy  = 1.0 - smoothstep(sD - 1.5*lw, sD + 0.5*lw, dv);
         float csh = hx*vy*(1.0 - upC)*step(0.0, cm.y)*step(cm.y, ch0)*step(abs(cx0), cw0)*(1.0 - arL);
-        gWgShade *= 1.0 - 0.55*csh;
+        gWgShade *= (1.0 - 0.55*csh)*fc160;
         /* the foot: one line where it sits, across the case it sits on */
         gWgShade *= 1.0 - 0.45*upC*(1.0 - smoothstep(0.4*lw, 1.2*lw, cm.y));
       }
@@ -51542,6 +51563,13 @@ void main(){
 #endif
 #if MM_WINGS == 2 && MM_SH36
   sil *= 1.0 - 0.75*gRug130;   // (repair 130 B: the rug's tassels, threads and not an inked cut-out)
+#endif
+#if MM_SH8 && MM_WINGS == 4
+  /* (round 61 repair 160, survey 49's judge B: "the crate outlines are crisp
+     cut-outs". A case's lid and the side it turns to its lamp meet the dark
+     behind them as a lit arris, not an inked line: the ink stays on its
+     shaded edges and its foot) */
+  sil *= 1.0 - 0.75*gLit160;
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;

@@ -340,14 +340,25 @@ function footNear(region, p, feet) {
    floor(seed) mod 3. Dealt here, after the room is laid out, down each wall
    in turn from the lens -- so two cases side by side are never one kind --
    from the seed rand() gave it, its fraction kept (it still varies its size,
-   wood and joinery) and nothing else read: the stream is what it was. */
-function caseKinds160(placed) {
+   wood and joinery) and nothing else read: the stream is what it was.
+   (Part B: and which of the room's lamps lights it most -- the lamp's reach
+   and strength over its distance, as PROP_FRAG's mmAtten weighs them -- on
+   the lens's right (a half on the seed's fraction) or its left, so each
+   case's lit side and lit edges turn to its own lamp.) */
+function caseKinds160(placed, lights = [], lens = { rx: 1, rz: 0 }) {
   const cases = placed.filter((p) => p.shape === 8 && !p.hang);
   for (const side of [-1, 1]) {
     const row = cases.filter((p) => (p.x < 0 ? -1 : 1) === side).sort((a, b) => b.z - a.z);
     row.forEach((p, i) => {
       const f = p.seed - Math.floor(p.seed);
-      p.seed = (i + (side > 0 ? 1 : 0)) % 3 + 3 * Math.min(2, Math.floor(p.seed / 3.34)) + 0.49 * f;
+      let best = null, bw = -1;
+      for (const L of lights) {
+        const r = L.radius || 4, d2 = (L.x - p.x) ** 2 + (L.z - p.z) ** 2;
+        const wt = (L.intensity ?? 1) / (1 + d2 / (r * r));
+        if (wt > bw) { bw = wt; best = L; }
+      }
+      const right = best && ((best.x - p.x) * lens.rx + (best.z - p.z) * lens.rz) > 0 ? 0.5 : 0;
+      p.seed = (i + (side > 0 ? 1 : 0)) % 3 + 3 * Math.min(2, Math.floor(p.seed / 3.34)) + right + 0.49 * f;
     });
   }
 }
@@ -2834,7 +2845,7 @@ export class Backdrop {
     const fixtures = this._fixtures(pal, room);
     const placed = fixtures
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
-    if (pal.regionKey === 'passages') caseKinds160(placed);   // (round 61 repair 160)
+    if (pal.regionKey === 'passages') caseKinds160(placed, pal.lights || [], this.lens);   // (round 61 repair 160)
     this._setPropProgram(placed, pal.regionKey);
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,
