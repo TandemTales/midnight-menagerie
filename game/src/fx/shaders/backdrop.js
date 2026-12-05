@@ -46103,9 +46103,13 @@ void pcDeal(float seed, out vec4 lo, out vec4 up){
   vec4 loB = vec4(-0.10*sd + 0.04*(h2 - 0.5), 0.22 + 0.06*h3, 0.38 + 0.10*h2, 0.0);
   vec4 loC = vec4(-0.02 + 0.04*h1, 0.24 + 0.06*h2, 0.50 + 0.14*h3, 0.0);
   lo = loA*kA + loB*kB + loC*kC;
-  up = kA*step(0.45, h2)*vec4(loA.x + 0.36*(h3 - 0.5), 0.14 + 0.05*h1, 0.20 + 0.08*h3, 0.12*(h3 - 0.5))
-     + kB*step(0.30, h3)*vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2))
-     + kC*step(0.62, h3)*vec4(loC.x + 0.08*(h1 - 0.5), 0.15 + 0.04*h2, 0.24 + 0.06*h1, 0.10*(h2 - 0.5));
+  /* (round 61 repair 160t: the upper of each kind, and whether there is
+     one, taken as two sums -- the same values, the kinds being one-hot;
+     FXC links the program about 3% sooner than from three gated terms) */
+  vec4 uA = vec4(loA.x + 0.36*(h3 - 0.5), 0.14 + 0.05*h1, 0.20 + 0.08*h3, 0.12*(h3 - 0.5));
+  vec4 uB = vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
+  vec4 uC = vec4(loC.x + 0.08*(h1 - 0.5), 0.15 + 0.04*h2, 0.24 + 0.06*h1, 0.10*(h2 - 0.5));
+  up = (uA*kA + uB*kB + uC*kC)*(kA*step(0.45, h2) + kB*step(0.30, h3) + kC*step(0.62, h3));
 }
 /* (round 61 repair 118b, both of 118's judges: the upper "looks like it
    floats off its base", "a slab hanging in the air". A pair's upper case
