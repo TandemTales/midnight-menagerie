@@ -25063,6 +25063,7 @@ void main(){
   vec3 kc127 = vec3(0.0);         // ...and what the cream's own albedo has over that mean -- after the light, below)
   float wt127 = 0.0;              // (round 61 repair 127f B: how wet a slat's top is, near a bath -- in the lamps' sheen, below)
   float ct155 = 0.0;              // (round 61 repair 155: how flat and wet this glazed tile lies, its own -- for its reflections and sheen, below)
+  float lp155 = 0.0, wn155 = 0.0, bf155 = 0.0; // (round 61 repair 155d A: each near tile's glaze lip, its short glint where little light reaches, and the lip's share of its albedo -- after the light, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -25448,6 +25449,7 @@ void main(){
     tile *= 1.0 + ((0.90 + 1.80*kC7)*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;   // (127d B: a cobalt tile's far bevel)
 #if MM_FLOORX == 0
     float bv155 = fb7*vis7.w*tb7*lodY*nr7*(1.0 - inB7);   // (155 A: the near field's far bevels, for their cool light -- with the glint, gl127)
+    bf155 = (0.90 + 1.80*kC7)*fb7*vis7.w*tb7*mix(0.45, 1.0, lodY)*nr7*(1.0 - inB7);   // (155d A: what the lit far bevel put on the near field's albedo, for after the light)
     /* (155 A: the near joint's edge soft against the tile -- on the side
        turned from the key, as the near edge already is, the glaze turning
        down into the recess over its bevel's pixel and a half, a quarter
@@ -25554,7 +25556,12 @@ void main(){
        grout; laid with the glint, on the glaze only, none under a figure's
        shadow) */
 #if MM_FLOORX == 0
-    gl127 += 1.6*bv155;
+    /* (ROUND 61 REPAIR 155d A: the lip kept apart from the glint, so after
+       the light each is drawn as a reflection of the light that reaches its
+       tile; and where little does, the lip only along a short soft run of
+       its own -- the glint's own place on that tile, softer at both ends) */
+    lp155 = 1.6*bv155;
+    wn155 = smoothstep(-0.04, 0.14, u7)*(1.0 - smoothstep(ln7 - 0.16, ln7 + 0.04, u7));
 #endif
     alb = tile*Lf*4.2;
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
@@ -27547,8 +27554,41 @@ void main(){
      hue along a run of each tile's lit far bevel, its own start, length and
      strength (gl127, above); on the glazed tiles, near the frame's foot
      only, gone by seven metres; none under a figure's shadow) */
+#if MM_FLOORX == 0
+  /* ROUND 61 REPAIR 155d A: THE LIPS LIT BY THE LIGHT THAT REACHES THEM
+     (repair 155c's two judges, both: in the dark right-hand rows "long
+     horizontal bevel highlights ... scan-line streaks", "in shadow the same
+     bevel turns into a ruled bright line ... tile bevels should fade out
+     where no light reaches"). The lip and the glint were one cool light laid
+     on every near tile at one strength, lit or not, so where a tile lay
+     dark its lip stood at three times its face: a ruled line. A glaze lip
+     is a reflection of what is above it. Now each lip and glint is drawn in
+     the light this tile takes (col, here: its lamps, the moon on it, the
+     window, lamp and copper in its wet film) -- its colour that light's
+     (warm in the lamp's pool, cool under the windows, copper by a bath;
+     seven-tenths of it, the rest the moon's glaze), its strength going as
+     the square of the tile's lit value under a lit tile's (0.11), so a tile
+     in a lamp's or the moon's light keeps its whole lip and the pool's a
+     shade more, and a dark tile a faint sheen -- and where that light is
+     little the lip draws only along its own short soft run: a glint, not a
+     line. Arithmetic only; the bath hall's program */
+  if (uIsCeiling < 0.5 && (gl127 + lp155 + bf155)*tk95 > 0.0) {
+    /* (the light on the tile's face: what its lit far bevel put on the
+       albedo taken out, so the lip is not lit by itself; and the lip in the
+       albedo as well drawn only along its short run where the face is dark) */
+    float Lc155 = mmLum(col)/(1.0 + bf155);
+    float s155 = min(Lc155/0.16, 1.0);
+    float f155 = smoothstep(0.08, 0.18, Lc155);
+    col *= (1.0 + bf155*mix(0.85*wn155, 1.0, f155))/(1.0 + bf155);
+    vec3 lc155 = col/max(alb, vec3(0.15*mmLum(alb) + 1e-5));
+    vec3 hu155 = mix(vec3(0.773, 1.020, 1.468), lc155/max(mmLum(lc155), 1e-5), 0.70);
+    col += hu155*(0.071*(gl127 + lp155*mix(wn155, 1.0, f155))*s155*s155
+                  *(1.0 + 0.15*smoothstep(0.15, 0.30, Lc155))*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
+  }
+#else
   if (uIsCeiling < 0.5 && gl127*tk95 > 0.0)
     col += vec3(0.50, 0.66, 0.95)*(0.110*gl127*tk95*sh98*(1.0 - smoothstep(3.5, 7.0, vDepth)));
+#endif
   /* ---- ROUND 61 REPAIR 127f A: THE FAR KEY HOLDS ITS VALUE --------------
      127e's two judges, both: the key's far arms "dim and low-contrast
      against the blue ground, so they nearly vanish in shadow (pool most of
