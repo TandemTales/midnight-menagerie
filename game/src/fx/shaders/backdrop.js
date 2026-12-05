@@ -25065,6 +25065,7 @@ void main(){
   float ct155 = 0.0;              // (round 61 repair 155: how flat and wet this glazed tile lies, its own -- for its reflections and sheen, below)
   float fm155 = 1.0;              // (round 61 repair 155d D: the green glaze's own albedo here, that a tile's is a share of -- for the window in the wet film, below)
   float gs155 = 0.0;              // (round 61 repair 155d A: the glint, and the lip only along its short run -- for where little light reaches, after the light, below)
+  float cw155 = 0.0;              // (round 61 repair 155e A: how much of this tile is the key's gold glaze -- for the moon on it, below)
 #endif
 #if MM_FLAGK == 1
   /* (round 39: the flour trodden into the kitchen flags' joints, pale) */
@@ -25596,6 +25597,7 @@ void main(){
     alb = tile*Lf*4.2;
 #if MM_FLOORX == 0
     fm155 = 0.149*Lf*4.2;
+    cw155 = crm7*(1.0 - dt7);
 #endif
     tk95 = 1.0 - clamp(water + coping, 0.0, 1.0);
     dk95 = max(cob7, dt7)*lodP;
@@ -27447,7 +27449,13 @@ void main(){
        in its own hue, near twice as bright as it was lit (never below
        the moon's own colour on it in any channel, so no lit tile dims), and
        every joint and dark glaze keeps its dark */
-    col += alb * max(uWinC, mix(vec3(mmLum(uWinC)), uWinC, 0.55) * 1.90) * (uWinL.w * winLit(vWorld));
+    /* (ROUND 61 REPAIR 155e A: and on the key's gold glaze the moon lifts
+       it in its OWN warm hue -- the same light, laid in the gold's hue at
+       its own value -- so a lit tessera stays gold, not a blue-white block) */
+    {
+      vec3 mn155 = alb * max(uWinC, mix(vec3(mmLum(uWinC)), uWinC, 0.55) * 1.90);
+      col += mix(mn155, mmLum(mn155)*vec3(1.62, 0.89, 0.22), cw155) * (uWinL.w * winLit(vWorld));
+    }
 #else
     col += max(alb, vec3(mmLum(alb))*0.55 + vec3(0.010, 0.012, 0.016)) * uWinC * uWinL.w * winLit(vWorld);
 #endif
@@ -27609,7 +27617,15 @@ void main(){
          cobalt a third, so in the streak the cobalt stays dark and the cream
          catches it -- and never less than it was on any glaze but the dark,
          so no lit tile dims; the lamps' and the baths' images as they were) */
-      col += (s98 + sw155*max(1.0 - 0.67*dk95, 1.3*mmLum(alb)/fm155))*nr98*0.140;
+      /* (ROUND 61 REPAIR 155e A: 155d's two judges: the gold tesserae in
+         the streaks "bleach to flat white blocks that read as pixel
+         lettering"; and the streaks "lean a little blue". The streak is
+         as bright as it was on every glaze; laid on the key's gold in the
+         gold's own warm hue, so the brightest stays yellow-gold, and on the
+         rest in a paler light, the moon's blue cast taken three-tenths
+         toward grey at the same value) */
+      col += s98*nr98*0.140 + (mmLum(sw155)*max(1.0 - 0.67*dk95, 1.3*mmLum(alb)/fm155)*nr98*0.140)
+             *mix(mix(vec3(1.0), uWinC/mmLum(uWinC), 0.70), vec3(1.62, 0.89, 0.22), cw155);
 #else
       col += s98*nr98*0.140;
 #endif
