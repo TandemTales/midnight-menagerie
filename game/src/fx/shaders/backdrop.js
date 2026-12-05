@@ -15106,7 +15106,11 @@ void main(){
      program 9 is theirs alone, built with MM_ARCH 4, industrial, whose paper
      damaskFor sets to 0 in the same applyPalette that picks the program: a
      seventh of its link, paid toward the range's iron) */
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4)
+  /* (round 61 repair 156, the link budget: and out of the kennel range's --
+     program 15 is the Kennels' alone (subject 'kennel'), whose palette hangs
+     no paper, damask 0, so uDamask is 0 whenever it draws: pixel for pixel
+     the same, paid toward the stalls' lamps and nameplates) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
