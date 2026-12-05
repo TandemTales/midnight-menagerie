@@ -43836,7 +43836,8 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      turned from the candle, and a soft fold of shade just past the lit
      arris -- so each bed's quilt ends where the next begins) */
   float eD149 = q.x - XC;
-  f149 *= mix((1.0 - 0.20*seam*lodP)*(1.0 + 0.26*lip*lodP*(1.0 - bandB))
+  float cr149 = 1.0 - smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149);   // (149e C: off the crest, which 149d set)
+  f149 *= mix((1.0 - 0.20*seam*lodP*cr149)*(1.0 + 0.26*lip*lodP*(1.0 - bandB)*cr149)
               *(1.0 - 0.11*endF*(1.0 - kq))*(1.0 - 0.40*smoothstep(0.8*px, 1.8*px, eD149)*smoothstep(6.0*px, 2.5*px, eD149)), 1.0, sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
