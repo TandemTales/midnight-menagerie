@@ -38137,22 +38137,44 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          larger, so they read at 1x: each cut end a hollow, deepest low in
          it, its upper lip a lit crescent where it turns up to the lamps --
          still in rows by course, each its own size and place) */
+      /* (round 61 repair 150d A -- both repair 150c judges: "that same hook
+         mark repeats like a stamp", "a regular diagonal grid of identical
+         commas". The row's every other cell set over by half -- a diagonal
+         lattice on the sheared end -- and every pore one size, one round
+         hollow, one crescent over its top. Now each cut stalk its own: each
+         row set along by its own amount (no column lines up), each pore
+         jittered in its cell as far as its size lets it, its own size (some
+         three times others), its own lean and squash (a stalk cut at a
+         slant), its own depth; the lit crescent on its own side, a long arc on
+         one, a short tick on the next, none on a few; and the field thick in
+         one patch and thin in the next, a few rows at a time) */
       const float PC = 0.032;
       float stR = mmLod(PC, pxs);
       float nR = max(1.0, floor(hF/PC + 0.5));
       float ry = bf*nR;
-      float cxE = (o.x - bL)/PC + 0.5*mod(floor(ry), 2.0) + 3.7*bh;
-      vec2 hh = mmHash22(vec2(floor(cxE), floor(ry) + bi*5.0) + seed*0.71);
-      vec2 dv = vec2((fract(cxE) - 0.5)*PC, (fract(ry) - 0.5)*hF/nR) - (hh - 0.5)*vec2(0.0080, 0.0040);
-      float rP = min(0.0072 + 0.0036*hh.x, 0.42*hF/nR);
-      float lD = length(dv);
-      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.22, hh.y);
-      float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(-0.25*rP, 0.45*rP, dv.y);
+      float rI = floor(ry) + bi*5.0;
+      float rH = hF/nR;
+      float cxE = (o.x - bL)/PC + 3.0*fract(rI*0.618 + 3.7*bh);
+      vec2 hh = mmHash22(vec2(floor(cxE), rI) + seed*0.71);
+      vec2 hq = fract(hh.yx*vec2(7.13, 5.31) + vec2(0.29, 0.61));
+      float rP = min(0.0060 + 0.0080*fract(hh.x*3.3), 0.44*rH);
+      vec2 dv = vec2((fract(cxE) - 0.5)*PC - (hh.y - 0.5)*2.0*max(0.0150 - rP, 0.0),
+                     (fract(ry) - 0.5)*rH - (hq.x - 0.5)*2.0*max(0.5*rH - rP, 0.0));
+      float an = (hq.y - 0.5)*3.0;
+      vec2 ea = vec2(cos(an), sin(an));
+      float lD = length(vec2(dot(dv, ea), dot(dv, vec2(-ea.y, ea.x))*(1.0 + 0.5*fract(hh.y*9.7))));
+      float cl = mmHash11(floor(cxE*0.34) + floor(ry*0.5)*7.0 + bi*3.0 + seed);
+      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.06 + 0.42*cl, fract(hh.y*11.7));
+      float ca = (fract(hh.x*9.1) - 0.5)*2.4;
+      float sE = dot(dv, vec2(sin(ca), cos(ca)));
+      float c0 = 0.80*fract(hh.x*13.9) - 0.62;
+      float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(c0*rP, (c0 + 0.55)*rP, sE)*step(0.14, fract(hh.y*5.9));
       /* (150c C -- judge 1 of repair 150b: the pores clearer, less brown
          mottle. Each hollow one dark, its lip turning up sharp out of it,
          where its value ramped across it as a soft blot; the lit crescent
          on the lit colour too, below) */
-      c = mix(c, c*mix(mix(0.50, 0.70, smoothstep(-0.3*rP, 0.5*rP, dv.y)), 2.60 + 0.50*hh.y, lpE), onD);
+      float dkE = 0.36 + 0.22*fract(hh.x*5.7);
+      c = mix(c, c*mix(mix(dkE, dkE + 0.22, smoothstep(-0.3*rP, 0.5*rP, sE)), 2.50 + 0.90*hq.x, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
@@ -38184,7 +38206,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       c = mix(c, hay*1.02*vec3(1.06, 0.94, 0.74)*(1.00 + 0.40*hR2), onR);
       /* (and on the lit colour, past the prop's ceiling, which pressed the
          old rim to one value -- so each end is its own brightness) */
-      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + 0.40*lpE*onD, onX);
+      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + (0.26 + 0.44*fract(hh.y*3.7))*lpE*onD, onX);
     }
     /* the top bale's shadow on the bottom one's top, and the bottom one's
        front darker where the top one overhangs it */
