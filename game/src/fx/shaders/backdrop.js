@@ -15050,8 +15050,16 @@ void main(){
   if (gWDisc > 0.5 && q.y > 3.6) discard;
   if (gHzDrop > 0.5) discard;
 #endif
+  /* (round 61 repair 156, the link budget: the kennel range's program, 15,
+     returns kennelWallH straight from wallH after setting gPtAmt to 0, and
+     kennelWallH hangs no picture -- no ptAsk in it -- so this branch never
+     ran there and sPortrait, the largest function in the house, is compiled
+     out of it, pixel for pixel the same, paid toward the stalls' lamps and
+     nameplates) */
+#if MM_ROOMS != 15
   if (gPtAmt > 0.002)
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
+#endif
   vec2  dq = vec2(max(abs(dFdx(q.x)), 1e-4), max(abs(dFdy(q.y)), 1e-4));
   vec2  gh = mmGrad(h) / dq * (1.0 - gPen);
   vec3  nrm = normalize(vec3(-gh * 0.05, 0.42));
