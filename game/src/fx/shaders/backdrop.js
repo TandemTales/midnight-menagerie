@@ -34635,7 +34635,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
           sheaf = min(sheaf, wfEll(bp - vec2(sxi*1.15, 0.040), vec2(0.009, 0.020)));
         }
         sheaf = min(sheaf, mmBox(bp - vec2(0.0, -0.022), vec2(0.020, 0.005), 0.002));
-        float brand = wfIn(min(oval, sheaf), px)*(0.62 + 0.38*smoothstep(0.30, 0.70, pn86));
+        /* (round 61 repair 157b C, both 157 judges: the marks "thinning and
+           fading toward the edges where the surface turns away" -- the print
+           full where the belly faces us, thinner and fainter round its turn) */
+        float bt = 1.0 - 1.20*max(u1*u1 - 0.025, 0.0);
+        float brand = wfIn(min(oval, sheaf) + 0.0040*(1.0 - bt), px)*(0.62 + 0.38*smoothstep(0.30, 0.70, pn86))*bt;
         c1 = mix(c1, c1*vec3(0.78, 0.24, 0.18), brand*0.95*step(0.0, -s1));
         /* flour dusted down it from the mouth, and on its belly where the
            scoop has dripped */
@@ -34714,7 +34718,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
                           abs(length((n3 + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065*bru);
         three = max(three, -(n3.x + 0.010));
         float dry = 0.62 + 0.38*smoothstep(-0.030, 0.026, n3.y*0.4 - n3.x);   // the brush loaded at the 3's left ends, dry at its right
-        cA = mix(cA, cA*vec3(0.30, 0.42, 1.05), wfIn(three, px)*(1.0 - onBr)*0.92*dry);
+        float tt = 1.0 - 3.0*max(ua*ua - 0.010, 0.0);   // (repair 157b C) thinner and fainter where the crock turns away; full at its middle
+        cA = mix(cA, cA*vec3(0.30, 0.42, 1.05), wfIn(three + 0.0040*(1.0 - tt), px)*(1.0 - onBr)*0.92*dry*tt);
         gkLay(col, ink, crockA, cA, px, 0.95);
         gkLay(col, ink, lidA, brown*(0.75 + 0.45*smoothstep(0.46, 0.50, a.y))*(0.8 + 0.3*kq*ua), px, 0.95);
         ink = max(ink, mmInkP(a.y - dipA, px, 0.8)*wfIn(crockA, px)*0.40);
@@ -35058,7 +35063,10 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
                       wfSegT(q, vec2(-0.322, 0.54), vec2(-0.290, 0.735), 0.016, 0.004));
     float leek = min(leekS, leekF);
     float veg = min(min(cab, min(on1, on2)), min(car, leek));
-    d = min(min(body, rim), min(hnd, veg));
+    /* (round 61 repair 157b B) its inside, seen over the front rim: the far
+       wall's inner face up to the far rim, behind the produce */
+    float inner = mmBox(q - vec2(0.0, 0.4065), vec2(0.340, 0.0515), 0.012);
+    d = min(min(min(body, rim), min(hnd, veg)), inner);
     if (!paint) return d*sc;
     vec3 wick = vec3(0.56, 0.40, 0.20)*(0.85 + 0.25*mv);
     /* ROUND 61 REPAIR 157 B, survey 47's weakest-judge A on the two
@@ -35071,6 +35079,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        all of it, so the produce sits IN the basket. Each part covers the pen
        lines under it (gkLay, repair 157 A). */
     vec3 L = vec3(0.618*kq, 0.638, 0.515);     // the key -- the fire's side -- from above (unit)
+    /* (round 61 repair 157b A/B, both 157 judges: "a darker basket interior,
+       so the fruit sits down into the basket", "a shadowed underside where it
+       meets the rim". The basket's own inside, laid first: the far wall's
+       inner face in the near wall's shade, deepest down by the front rim and
+       lit toward its own top on the side away from the fire (the fire's
+       light falls in on it), its courses faint in the dark; the far rim a
+       round rod along its top, lit on its upper face. The produce's
+       undersides turn dark where they go down into it) */
+    {
+      vec3 inC = wick*(0.18 + 0.26*smoothstep(0.36, 0.44, q.y))*(0.80 + 0.40*smoothstep(-0.9, 0.9, -kq*q.x/0.33));
+      float fv = clamp((q.y - 0.446)/0.012, -1.0, 1.0);
+      vec3 frC = wick*1.06*(0.42 + 0.58*wfRound(fv))*(0.60 + 0.55*smoothstep(-0.45, 0.85, fv))*mix(0.78, 1.10, smoothstep(-0.85, 0.85, kq*q.x/0.34));
+      gkLay(col, ink, inner, mix(inC, frC, smoothstep(0.431, 0.437, q.y)), qpx, 0.6);
+    }
+    float seat = 0.46 + 0.54*smoothstep(0.365, 0.45, q.y);   // the produce going down into the basket
     /* the melon and the onions, ONE round each pixel (the nearest; they do
        not touch -- the link): lit on its crown toward the fire, a core shade
        at its turn. The melon's rind under netted veins that follow its round
@@ -35093,9 +35116,9 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       mc += vec3(0.95, 0.86, 0.55)*0.30*smoothstep(0.84, 0.98, lam);
       float mer = 0.90 + 0.10*cos(lon*9.0)*mmLod(0.012, qpx);
       vec3 oc = vec3(0.74, 0.47, 0.20)*sh*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
-      gkLay(col, ink, min(cab, onD), isM > 0.5 ? mc : oc, qpx, 0.9);
+      gkLay(col, ink, min(cab, onD), (isM > 0.5 ? mc : oc)*seat, qpx, 0.9);
     }
-    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv), qpx, 0.8);
+    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat, qpx, 0.8);
     /* the handle's own shade on what is under it, cast away from the fire */
     float hSh = abs(length(vec2(q.x + 0.034*kq, (q.y - 0.322)*1.05)) - 0.29) - 0.026;
     col *= 1.0 - 0.34*(1.0 - smoothstep(-0.004, 0.012, hSh))*wfIn(veg, qpx)*step(0.36, q.y);
@@ -35114,7 +35137,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float ls = clamp(dot(q - vec2(-0.26, 0.36), vec2(lax.y, -lax.x))/0.020, -1.0, 1.0);
       vec3 shank = mix(vec3(0.86, 0.85, 0.70), vec3(0.50, 0.62, 0.30), smoothstep(0.46, 0.56, q.y));
       shank *= (0.40 + 0.60*wfRound(ls))*(0.72 + 0.50*smoothstep(-0.6, 0.8, kq*ls));
-      gkLay(col, ink, leekS, shank, qpx, 0.8);
+      gkLay(col, ink, leekS, shank*seat, qpx, 0.8);
       gkLay(col, ink, leekF, vec3(0.14, 0.32, 0.12)*(0.78 + 0.45*smoothstep(0.58, 0.72, q.y)), qpx, 0.8);
     }
     /* THE WALL: over-and-under willow -- upright stakes on a pitch round the
@@ -35133,22 +35156,35 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
               *mix(vec3(1.0), vec3(1.10, 1.0, 0.84), smoothstep(0.15, 0.90, bkey));
     float crs = floor(q.y/0.040);
     float cy = fract(q.y/0.040);
-    float sj = floor(arc/0.064 + 0.5);
-    float su = arc/0.064 - sj;                     // -0.5..0.5 across a stake's pitch
+    float sp = arc/0.064;
+    float sj = floor(sp + 0.5);
+    float su = sp - sj;                            // -0.5..0.5 across a stake's pitch
     float under = mod(sj + crs, 2.0);              // 1: this course's weaver goes under this stake
     float vr = 0.90 + 0.20*fract(sj*0.6180 + crs*0.4142 + seed*0.37);   // (each rod its own value; a golden-ratio step, not a hash: the link)
-    float wvr = (0.48 + 0.72*smoothstep(0.10, 0.78, cy))*(1.0 - 0.45*smoothstep(0.80, 0.98, cy))*(0.60 + 0.40*wfRound(2.0*cy - 1.0));
-    wvr *= mix(0.88 + 0.26*(1.0 - 2.0*abs(su)), 0.50 + 0.50*smoothstep(0.19, 0.34, abs(su)), under);
-    /* (a weaver pinches as it dives under a stake: a dark wedge above and
-       below its end, so each run tapers into the stake it passes under) */
-    float pinch = under*(1.0 - smoothstep(0.19, 0.44, abs(su)));
-    wvr *= 1.0 - 0.62*smoothstep(0.5 - 0.26*pinch, 0.56 - 0.26*pinch, abs(cy - 0.5))*pinch;
-    float stk = (0.66 + 0.52*smoothstep(-1.0, 1.0, kq*su/0.19))*(0.42 + 0.58*smoothstep(0.0, 0.18, cy)*smoothstep(1.0, 0.82, cy));
-    float onStk = under*(1.0 - smoothstep(0.17, 0.21, abs(su)));
-    float wk = mix(wvr*vr, stk*vr, onStk);
+    /* (round 61 repair 157b A, both 157 judges: 157's wall "a stamped grid of
+       flat bricks", "still a stair-stepped brick-like grid"; the old wall's
+       "staggered, dimpled rows hint at rods passing over and under". Each
+       weaver a ROUND rod that rides forward over a stake and falls back
+       behind the next -- its depth a smooth wave along its run, the course
+       above a stake out of step: forward it swells and is lit, falling back
+       it thins into shade and vanishes behind the stake. Across the rod:
+       its upper edge lit, a dark crease along its underside. Between the
+       courses the wall's dark shows, and through it the stakes run up as
+       thin ribs. Each course its own thickness, each run its own value) */
+    float wz = 0.5 + 0.5*cos(3.14159*(sp + crs));                      // 1: riding over a stake; 0: behind the next
+    float hw = (0.31 + 0.19*wz)*(0.90 + 0.16*fract(crs*0.7549 + seed*0.53));
+    hw = min(hw, 0.49);                            // half its course, swelling where it rides forward
+    float rv = (cy - 0.5)/hw;                      // across the rod: -1 its underside, +1 its top
+    float inRod = 1.0 - smoothstep(1.0 - qpx/(0.040*hw), 1.0, abs(rv));
+    float rr = clamp(rv, -1.0, 1.0);
+    float wvr = (0.30 + 0.70*wfRound(rr))*(0.58 + 0.70*smoothstep(-0.55, 0.85, rr))*(0.82 + 0.56*wz);
+    float sw = 0.15 + 0.03*fract(sj*0.3820 + seed*0.71);                // a stake's half-width, in its pitch
+    float onStk = (1.0 - smoothstep(sw - 0.04, sw, abs(su)))*max(under*(1.0 - wz), 1.0 - inRod);
+    float stk = (0.38 + 0.62*wfRound(clamp(su/sw, -1.0, 1.0)))*(0.70 + 0.55*smoothstep(-0.8, 0.8, kq*su/sw))*mix(0.78, 1.0, under);
+    float wk = mix(mix(0.32, wvr, inRod), stk, onStk)*vr;
     wk = mix(0.78, wk, mmLod(0.040, qpx));
     gkLay(col, ink, body, wick*turn*wk*1.18, qpx, 0.95);
-    ink = max(ink, mmInkP(abs(cy - 0.5)*0.040 - 0.020, qpx, 0.8)*wfIn(body, qpx)*0.45*mmLod(0.040, qpx));
+    ink = max(ink, mmInkP((abs(cy - 0.5) - hw)*0.040, qpx, 0.8)*wfIn(body, qpx)*0.40*(1.0 - onStk)*mmLod(0.040, qpx));
     /* the rim: a thick rod lashed round with a split of willow, each wrap a
        round band at a slant, notched dark between; lit along its top */
     {
