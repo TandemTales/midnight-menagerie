@@ -333,6 +333,25 @@ function footNear(region, p, feet) {
   return null;
 }
 
+/* ROUND 61 REPAIR 160: EACH CASE ITS OWN KIND, NEVER ITS NEIGHBOUR'S (both
+   of survey 49's weakest-judges on the Secret Passages: "about a dozen copies
+   of one pale crate", "bare X-brace boxes"). PROP_FRAG's pcDeal draws a
+   passages case (8) as a tea chest, a steamer trunk or a packing case by
+   floor(seed) mod 3. Dealt here, after the room is laid out, down each wall
+   in turn from the lens -- so two cases side by side are never one kind --
+   from the seed rand() gave it, its fraction kept (it still varies its size,
+   wood and joinery) and nothing else read: the stream is what it was. */
+function caseKinds160(placed) {
+  const cases = placed.filter((p) => p.shape === 8 && !p.hang);
+  for (const side of [-1, 1]) {
+    const row = cases.filter((p) => (p.x < 0 ? -1 : 1) === side).sort((a, b) => b.z - a.z);
+    row.forEach((p, i) => {
+      const f = p.seed - Math.floor(p.seed);
+      p.seed = (i + (side > 0 ? 1 : 0)) % 3 + 3 * Math.min(2, Math.floor(p.seed / 3.34)) + 0.49 * f;
+    });
+  }
+}
+
 /* ROUND 61 REPAIR 41: THE FOOT OF A TORCHERE THAT THROWS A POOL (both of
    repair 38's judges: "a contact shadow on the floor around their feet ...
    the stands still float slightly"). The house's pool under it is 1.6 x 1.0
@@ -2815,6 +2834,7 @@ export class Backdrop {
     const fixtures = this._fixtures(pal, room);
     const placed = fixtures
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
+    if (pal.regionKey === 'passages') caseKinds160(placed);   // (round 61 repair 160)
     this._setPropProgram(placed, pal.regionKey);
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,

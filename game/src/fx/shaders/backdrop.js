@@ -46082,20 +46082,29 @@ float gfDraw(vec2 m, float seed, float px){
    lo = (its centre, half-width, height, 0), up = (the same, its lean). An
    upper of no height is not there. The passages' program only (MM_WINGS 4
    is the Foyer's and the Ballroom's too, and neither deals an 8). */
+/* (round 61 repair 160, both of survey 49's weakest-judges: "about a dozen
+   copies of one pale crate", "bare X-brace boxes that read as placeholder
+   cubes". 118's three stacks were all one packing case at three sizes. Now
+   each stack is one of three KINDS of case, dealt by Backdrop (caseKinds160:
+   floor(seed) mod 3, cycled down each wall so no two neighbours share one):
+   0 a TEA CHEST, squarer, alone or with a smaller case on it; 1 a STEAMER
+   TRUNK, long and low, a small case on some; 2 a PACKING CASE, a pair or one
+   alone. An upper case is the next kind on (the paint's ty).) */
 void pcDeal(float seed, out vec4 lo, out vec4 up){
-  float k  = fract(seed*0.7548 + 0.137);
   float h1 = fract(seed*3.1416 + 0.271);
   float h2 = fract(seed*1.6180 + 0.519);
   float h3 = fract(seed*2.2361 + 0.083);
   /* (chosen by arithmetic, not by branches: the link budget) */
-  float kA = step(k, 0.30), kC = step(0.64, k), kB = 1.0 - kA - kC;
+  float t  = mod(floor(seed), 3.0);
+  float kC = step(t, 0.5), kB = step(1.5, t), kA = 1.0 - kC - kB;
   float sd = 1.0 - 2.0*step(0.5, h1);
-  vec4 loA = vec4(-0.03 + 0.06*h1, 0.40 + 0.03*h2, 0.26 + 0.06*h3, 0.0);
+  vec4 loA = vec4(-0.03 + 0.06*h1, 0.39 + 0.07*h2, 0.29 + 0.09*h3, 0.0);
   vec4 loB = vec4(-0.10*sd + 0.04*(h2 - 0.5), 0.22 + 0.06*h3, 0.38 + 0.10*h2, 0.0);
-  vec4 loC = vec4(-0.02 + 0.04*h1, 0.28 + 0.08*h2, 0.52 + 0.16*h3, 0.0);
+  vec4 loC = vec4(-0.02 + 0.04*h1, 0.24 + 0.06*h2, 0.50 + 0.14*h3, 0.0);
   lo = loA*kA + loB*kB + loC*kC;
-  up = kA*vec4(loA.x + 0.36*(h2 - 0.5), 0.15 + 0.04*h1, 0.22 + 0.08*h2, 0.12*(h3 - 0.5))
-     + kB*vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
+  up = kA*step(0.45, h2)*vec4(loA.x + 0.36*(h3 - 0.5), 0.14 + 0.05*h1, 0.20 + 0.08*h3, 0.12*(h3 - 0.5))
+     + kB*step(0.30, h3)*vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2))
+     + kC*step(0.62, h3)*vec4(loC.x + 0.08*(h1 - 0.5), 0.15 + 0.04*h2, 0.24 + 0.06*h1, 0.10*(h2 - 0.5));
 }
 /* (round 61 repair 118b, both of 118's judges: the upper "looks like it
    floats off its base", "a slab hanging in the air". A pair's upper case
@@ -49412,7 +49421,9 @@ void main(){
         float dep = max(dot(toC, vec2(-uYaw.y, uYaw.x)), 0.6);
         float lat = dot(toC, uYaw);
         float dd  = 1.7*min(cw, 0.25*vSize.x);              // (repair 118: a long case is not as deep as it is long)
-        sdW = min(dd*abs(lat)/dep, 0.50*cw);
+        /* (repair 160: each case set at its own turn to the wall -- the
+           more it is turned, the more of its side the lens sees) */
+        sdW = min(dd*abs(lat)/dep*(0.65 + 1.10*fract(vSeed*1.37 + upC*0.53)), 0.55*cw);
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
         lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.10*ch);
@@ -49435,18 +49446,30 @@ void main(){
          change of colour, not of value: each case one of three oiled woods,
          mahogany red-brown, a redder one and an old tan, each at the deal's
          own luminance -- so every lit face is as bright as it was) */
-      float bw  = max(cw*(0.12 + 0.07*fract(vSeed*3.77 + upC*0.71)), 0.035);
-      float pp  = ch*pcPitch(ch0, vSeed, upC)/ch0;
-      float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
-      float bOn = step(0.28, fract(vSeed*4.47 + upC*0.29));
+      /* (round 61 repair 160: and its KIND -- pcDeal's; the upper case the
+         next kind on. A tea chest: plywood in one sheet, framed in narrow
+         tin edge strips, no brace, its shipper's mark. A steamer trunk:
+         canvas or leather, framed in wooden slats with a slat along its lid
+         line, brass corners. A packing case: deal boards, battens, the brace
+         on half of them. Each its own wood or covering, value and hue) */
+      float ty  = mod(floor(vSeed) + upC, 3.0);
+      float tT  = step(ty, 0.5), tP = step(1.5, ty), tK = 1.0 - tT - tP;
       float hW  = fract(vSeed*0.9213 + upC*0.57);
-      vec3  wdH = 1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)));
+      float bw  = max(cw*(tP*(0.12 + 0.07*fract(vSeed*3.77 + upC*0.71)) + 0.10*tT + 0.11*tK), 0.035 - 0.011*tT);
+      float pp  = mix(ch, ch*pcPitch(ch0, vSeed, upC)/ch0, tP);
+      float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
+      float bOn = step(0.50, fract(vSeed*4.47 + upC*0.29))*tP + tK;
+      float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
+      vec3  wdH = tP*1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)))
+                + tT*vec3(1.22, 0.64, 0.27)*(0.88 + 0.26*hW)
+                + tK*(hW < 0.40 ? vec3(0.70, 0.54, 0.25) : (hW < 0.75 ? vec3(0.84, 0.30, 0.20) : vec3(0.58, 0.32, 0.17)))*(0.95 + 0.30*fract(hW*7.3));
 #else
       float bw  = max(cw*0.16, 0.035);
       float pp  = ch/3.0;                                   // three boards, as the relief's
       float sg  = sign(0.5 - upC + 0.01);
       float bOn = 1.0;
       vec3  wdH = vec3(0.68, 0.47, 0.26);
+      const float rh = 0.13, rT = 0.87, tP = 1.0;
 #endif
       float bi  = floor(cm.y/pp);
       float by  = cm.y - bi*pp;
@@ -49458,10 +49481,15 @@ void main(){
       vec3 deal = wdH*(lum*2.5 + 0.042)*(0.66 + 0.58*brd)*(0.86 + 0.26*grain);
       albedo = mix(albedo, deal, 0.88);
       float bat = step(cw - bw, ax)*step(ax, cw);
-      float rail = (step(cm.y, ch*0.13) + step(ch*0.87, cm.y))*step(ax, cw);
+      float rail = (step(cm.y, ch*rh) + step(ch*rT, cm.y))*step(ax, cw);
+#if MM_WINGS == 4
+      /* (repair 160: a trunk's "brace" is the slat along its lid line, level) */
+      float bs  = cm.x*0.92*(1.0 - tK) - (cm.y - ch*(0.5 + 0.17*tK))*(0.78 + 0.22*tK)*sg;
+#else
       float bs  = cm.x*0.92 - (cm.y - ch*0.5)*0.78*sg;
+#endif
       float bd  = abs(bs);
-      float mid = step(ax, cw - bw)*step(ch*0.13, cm.y)*step(cm.y, ch*0.87);
+      float mid = step(ax, cw - bw)*step(ch*rh, cm.y)*step(cm.y, ch*rT);
       float brace = (1.0 - step(bw*0.55, bd))*mid*bOn;
       float trim = clamp(bat + rail + brace, 0.0, 1.0);
       float brdOn = (1.0 - trim)*inC;
@@ -49475,8 +49503,12 @@ void main(){
 #endif
       /* a board butted from two lengths, here and there */
       float bj = abs(cm.x - (mmHash11(bi*9.1 + vSeed*2.3 + upC) - 0.5)*cw*1.1);
-      albedo *= 1.0 - 0.45*brdOn*(1.0 - smoothstep(0.0, lw, bj))*step(0.55, brd)*(1.0 - brace);
+      albedo *= 1.0 - 0.45*brdOn*(1.0 - smoothstep(0.0, lw, bj))*step(0.55, brd)*(1.0 - brace)*tP;
       albedo *= 1.0 + 0.32*trim;
+#if MM_WINGS == 4
+      /* (repair 160: a tea chest's strips are tin, a trunk's slats honey oak) */
+      albedo = mix(albedo, (tT*vec3(0.72, 0.70, 0.64) + tK*vec3(1.10, 0.66, 0.32))*(lum*2.5 + 0.042)*(1.30 + 0.25*brd), trim*(1.0 - tP));
+#endif
       /* what is nailed over the boards stands proud of them: lit down the
          edge toward the key, shaded down the other */
       float bu = (ax - (cw - bw))/bw;                       // across a batten, in to out
@@ -49485,7 +49517,7 @@ void main(){
       albedo *= 1.0 + bat*inC*(0.26*smoothstep(1.0 - ew - 0.04, 1.0 - ew, bt) - 0.30*(1.0 - smoothstep(ew, ew + 0.04, bt)));
       float bv = -bs*sg/(bw*0.55);                          // across the brace, 1 its upper edge
       albedo *= 1.0 + brace*(0.26*smoothstep(0.50, 0.58, bv) - 0.28*(1.0 - smoothstep(-0.58, -0.50, bv)));
-      float ry = cm.y < ch*0.5 ? cm.y/(ch*0.13) : (cm.y - ch*0.87)/(ch*0.13);   // up a rail, 0..1
+      float ry = cm.y < ch*0.5 ? cm.y/(ch*rh) : (cm.y - ch*rT)/(ch*rh);   // up a rail, 0..1
       float upFoot = 0.0;
 #if MM_WINGS == 4
       /* (round 61 repair 65: the upper case's foot rail RESTS on the case
@@ -49497,14 +49529,14 @@ void main(){
          rail's, and the batten's on the side away from the key */
       float bl = -bs*sg + bw*0.55;                          // below the brace's lower edge: < 0
       float shB = (1.0 - smoothstep(2.0*lw, 3.4*lw, -bl))*step(bl, 0.0)*bOn;
-      shB = max(shB, (1.0 - smoothstep(2.0*lw, 3.4*lw, ch*0.87 - cm.y))*step(cm.y, ch*0.87));
+      shB = max(shB, (1.0 - smoothstep(2.0*lw, 3.4*lw, ch*rT - cm.y))*step(cm.y, ch*rT));
       float sdx = (cw - bw) - ax;                           // in from a batten's inner edge
       shB = max(shB, (1.0 - smoothstep(1.6*lw, 3.0*lw, sdx))*step(0.0, sdx)*step(0.0, cm.x*kx));
       albedo *= 1.0 - 0.34*shB*brdOn;
-      float lines = (1.0 - smoothstep(0.0, lw, abs(ax - (cw - bw))))*step(ch*0.13, cm.y)*step(cm.y, ch*0.87)
-                  + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*0.13)))*step(ax, cw - bw)
-                  + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*0.87)))*step(ax, cw - bw)
-                  + (1.0 - smoothstep(0.0, lw, abs(bd - bw*0.55)))*step(ax, cw - bw)*step(ch*0.13, cm.y)*step(cm.y, ch*0.87)*(1.0 - bat)*bOn
+      float lines = (1.0 - smoothstep(0.0, lw, abs(ax - (cw - bw))))*step(ch*rh, cm.y)*step(cm.y, ch*rT)
+                  + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*rh)))*step(ax, cw - bw)
+                  + (1.0 - smoothstep(0.0, lw, abs(cm.y - ch*rT)))*step(ax, cw - bw)
+                  + (1.0 - smoothstep(0.0, lw, abs(bd - bw*0.55)))*step(ax, cw - bw)*step(ch*rh, cm.y)*step(cm.y, ch*rT)*(1.0 - bat)*bOn
                   + (1.0 - smoothstep(0.0, lw, pp*0.5 - abs(mod(cm.y, pp) - pp*0.5)))*step(ax, cw - bw)*(1.0 - brace);
       albedo *= 1.0 - 0.66*clamp(lines, 0.0, 1.0)*inC;
       /* the nails: two through each batten into each board, dark heads */
@@ -49530,7 +49562,7 @@ void main(){
         float nDk = (1.0 - smoothstep(nr - lw*0.6, nr + lw*0.6, length(nq)))*nBig;
         albedo *= 1.0 - 0.62*max(nSh*(1.0 - nBig), nDk)*(1.0 - nHd)*nG;
         albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
-        float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp);
+        float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp)*tP;   // (repair 160: a trunk's canvas and a chest's plywood sheet carry no board's grain)
         /* (round 61 repair 90, both of 89's judges: the lit fronts still "one
            smooth brown tone" -- grain, knots, nail heads. Three lines down
            each board now, each WAVERING gently along its length, a sin of the
@@ -49573,8 +49605,8 @@ void main(){
         vec2  cq  = vec2(cw - ax, min(cm.y, ch - cm.y));                 // in from the front's nearest corner
         float cs  = max(1.7*bw, 5.0*lw), ct = max(0.65*bw, 1.8*lw);     // the plate's legs, and their width
         float dP  = min(max(cq.x - cs, cq.y - ct), max(cq.x - ct, cq.y - cs));
-        float onP = (1.0 - smoothstep(-0.5*lw, 0.5*lw, dP))*fr*step(0.50, fract(vSeed*2.71 + upC*0.47))*step(2.2*lw, ct);
-        vec3  irn = vec3(0.42, 0.38, 0.35)*(lum*2.5 + 0.042);
+        float onP = (1.0 - smoothstep(-0.5*lw, 0.5*lw, dP))*fr*max(step(0.50, fract(vSeed*2.71 + upC*0.47))*tP, tK)*step(2.2*lw, ct);
+        vec3  irn = mix(vec3(0.42, 0.38, 0.35), vec3(0.78, 0.58, 0.28), tK)*(lum*2.5 + 0.042);   // (repair 160: a trunk's corners brass)
         irn *= 1.0 + 0.90*(1.0 - smoothstep(0.6*lw, 1.4*lw, min(cq.x, cq.y)));   // its arris, lit
         irn *= 1.0 - 0.55*(1.0 - smoothstep(0.3*lw, 1.0*lw, -dP));               // its inner edge, inked
         float rv  = length(cq - vec2(0.5*ct));
@@ -49609,11 +49641,11 @@ void main(){
         float sby  = mod(yn, pp);
         float sLit = sdS*kx > 0.0 ? 1.45 : 0.42;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; the lit side was the wall's own value, and read as the wall through the case)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
-        float sRl  = step(yn, ch*0.13) + step(ch*0.87, yn);
+        float sRl  = step(yn, ch*rh) + step(ch*rT, yn);
         sC *= 1.0 + 0.24*sRl;
         sC *= 1.0 - 0.62*(1.0 - smoothstep(0.0, lw, min(sby, pp - sby)))*(1.0 - sRl);
-        sC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*0.13)))
-                 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*0.87)));
+        sC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*rh)))
+                 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*rT)));
         /* the arris where it turns from the front: a line of light on the lit face */
         sC *= 1.0 + 0.40*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(1.0, sLit);
         sC *= 1.0 - 0.45*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(sLit, 1.0);
