@@ -35307,27 +35307,48 @@ float trLidS(vec2 q, float L, vec2 v){
             never a step-sampled check. */
 float ahEll(vec2 p, vec2 r){ return (length(p/r) - 1.0)*min(r.x, r.y); }
 float ahRound(float v){ return sqrt(max(1.0 - v*v, 0.0)); }
+/* (round 61 repair 159 B: and its lid overhangs the drum by a centimetre --
+   the lid's band a ring of its own, the top its ellipse) */
 float ahDrum(vec2 p, float r, float h, float e){
-  float side = mmBox(p - vec2(0.0, h*0.5), vec2(r, h*0.5), 0.004);
-  return min(min(side, ahEll(p - vec2(0.0, h), vec2(r, r*e))), ahEll(p, vec2(r, r*e)));
+  float rl = r + 0.010;
+  /* (the link budget: one box, the lid's centimetre wider over its band) */
+  float side = mmBox(p - vec2(0.0, h*0.5), vec2(p.y > h - 0.055 ? rl : r, h*0.5), 0.004);
+  return min(min(side, ahEll(p - vec2(0.0, h), vec2(rl, rl*e))), ahEll(p, vec2(r, r*e)));
 }
 float ahMir(float seed){ return mmHash11(seed*4.1 + 0.3) < 0.5 ? -1.0 : 1.0; }
-vec2 ahHatO(int i){ return i == 0 ? vec2(-0.06, 0.0) : (i == 1 ? vec2(0.06, 0.255) : vec2(-0.02, 0.470)); }
+/* (repair 159 B: the stack stood up by the bottom box's own ellipse,
+   0.078, so its foot is the near half of a ring and not cut flat by the
+   quad's foot; and the bottom box in by 2 cm, so its far flank and its
+   lid are inside the quad's 0.31 half-width and not cut straight) */
+vec2 ahHatO(int i){ return i == 0 ? vec2(-0.04, 0.078) : (i == 1 ? vec2(0.06, 0.333) : vec2(-0.02, 0.548)); }
 float ahHatR(int i){ return i == 0 ? 0.26 : (i == 1 ? 0.19 : 0.145); }
 float ahHatH(int i){ return i == 0 ? 0.24 : (i == 1 ? 0.19 : 0.15); }
 vec2 ahHatQ(vec2 p){
-  vec2 h = p - vec2(0.03, 0.650);
+  vec2 h = p - vec2(0.03, 0.728);   // (repair 159 B: 0.650 + 0.078, with the stack)
   return vec2(h.x*0.985 - h.y*0.17, h.x*0.17 + h.y*0.985);
 }
+/* (round 61 repair 159 B, the link budget: what the paint needs of the
+   outline, kept as the outline is found -- shapeField calls trSD with the
+   very m ahHatPaint is given, as the rug's (gRugRoll130), so the paint
+   takes these and does not find the stack a second time) */
+float gHatD159 = 1e3, gHatPart159 = 0.0, gHatBE159 = 1e3, gHatCE159 = 1e3;
 float ahHatSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ahMir(seed), m.y);
   float b0 = ahDrum(p - ahHatO(0), ahHatR(0), ahHatH(0), 0.30);
   float b1 = ahDrum(p - ahHatO(1), ahHatR(1), ahHatH(1), 0.30);
   float b2 = ahDrum(p - ahHatO(2), ahHatR(2), ahHatH(2), 0.30);
   vec2 hr = ahHatQ(p);
-  float hat = min(ahEll(hr, vec2(0.25, 0.045)), max(ahEll(hr - vec2(0.0, 0.035), vec2(0.12, 0.10)), -hr.y + 0.02));
+  /* (repair 159 B: the brim with a thickness -- its outline 1.2 cm deeper
+     at the front, the edge you see under its rim: one ellipse, 6 mm lower
+     and 6 mm taller, the link budget) */
+  float brim = ahEll(hr + vec2(0.0, 0.006), vec2(0.25, 0.051));
+  float crn = max(ahEll(hr - vec2(0.0, 0.035), vec2(0.12, 0.10)), -hr.y + 0.02);
+  float hat = min(brim, crn);
   part = hat < 0.0 ? 3.0 : (b2 < 0.0 ? 2.0 : (b1 < 0.0 ? 1.0 : 0.0));
-  return min(min(b0, b1), min(b2, hat));
+  float d = min(min(b0, b1), min(b2, hat));
+  gHatD159 = d; gHatPart159 = part; gHatCE159 = crn;
+  gHatBE159 = ahEll(hr, vec2(0.25, 0.045));   // (the brim's upper face)
+  return d;
 }
 /* (round 61 repair 130 A, both of survey 36's weakest-judges: "stripes
    printed with no roll curvature", "a stamped spiral" -- a rolled rug SAGS
@@ -35408,13 +35429,18 @@ float ahRugSD(vec2 m, float seed, out float part){
   gRug130 = clamp(1.0 - tas/0.004, 0.0, 1.0);
   return min(roll, tas);
 }
+/* (round 61 repair 159 A: the lantern's light on a hatbox's lit flank and
+   its top, given off by main() as wgE -- 0 everywhere else) */
+vec3 gHat159 = vec3(0.0);
 vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, out float moon){
   float mir = ahMir(seed);
   vec2 p = vec2(m.x*mir, m.y);
   float kk = kx*mir;
-  float part;
-  float d = ahHatSD(m, seed, part);
+  float ls = -mir;   // (repair 159: the lantern's side, in p -- it stands at the stack's left)
+  float part = gHatPart159;   // (repair 159 B: as shapeField found them -- gHatD159)
+  float d = gHatD159;
   ink = mmInkP(d, px, 1.3);
+  float ink0 = ink;   // (repair 159 A: the outline alone, for the tops -- the figure is the side's)
   moon = 0.0;
   vec3 col = vec3(0.0);
   float pi = floor(part + 0.5);
@@ -35425,12 +35451,31 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     /* each box its own paper: a faded rose, a sage, an ink blue -- dark
        enough that the attic's darks stay dark round them */
     float pk = mod(pi + floor(seed), 3.0);
-    vec3 pap = pk < 0.5 ? vec3(0.52, 0.28, 0.30) : (pk < 1.5 ? vec3(0.32, 0.40, 0.29) : vec3(0.18, 0.22, 0.38));
+    vec3 pap = pk < 0.5 ? vec3(0.52, 0.28, 0.30) : (pk < 1.5 ? vec3(0.32, 0.40, 0.29) : vec3(0.21, 0.26, 0.45));   // (repair 159 A: the ink blue a step up, 0.18/0.22/0.38 -- its lit flank read as one dark)
     vec3 ivory = vec3(0.80, 0.74, 0.60);
     float u = clamp(q.x/r, -1.0, 1.0);
     float ru = ahRound(u);
+    /* ROUND 61 REPAIR 159 A: BOXES THAT TURN. Survey 48's weakest-judge:
+       "three flat cylinders cut from wallpaper swatches", "the side of each
+       box has the same value as its top", "the patterns are pasted flat and
+       do not bend around the curve", "the lantern ... puts no light on it".
+       Why: the side's only turn was 0.42 + 0.74*ru in the paint -- level
+       across the drum's middle three-quarters and the same on both edges,
+       with no side toward any lamp (wgUp takes the shared finish's turn off
+       this quad); the top was the back HALF of its ellipse, an ivory-mixed
+       card at 1.55 that the chroma cap took to a lilac grey; and the figure
+       ran on q.y, flat across the drum. Now t is the height up the side at
+       this pixel -- the front of the drum is the near half of an ellipse, so
+       a ring of the paper at one height bows down toward the eye -- the
+       figure is drawn on (s, t), the whole near half of the top ellipse is
+       the top, and the drum is turned to the lantern (screen-left, beside
+       the stack: ls is its side in p) on the LIT colour, gWgShade, with the
+       lantern's warm light given off on the lit flank and the top (gHat159,
+       given off by main() as wgE). */
+    float t = q.y + 0.30*r*ru;
+    float a = u*ls;   // +1 the flank toward the lantern
     /* the figure, round the drum: s its arc (foreshortened toward the
-       sides, so its pixel grows there), q.y up the side */
+       sides, so its pixel grows there), t up the side */
     float s = asin(u)*r;
     float spx = px/max(ru, 0.08);
     float fig = 0.0;
@@ -35441,7 +35486,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, mmInkP(sp - 0.016, spx, 0.8)*0.45*mmLod(0.055, spx));
     } else if (pk < 1.5) {
       /* a sprig: a small inked leaf pair, row on row, the rows offset */
-      vec2 g = vec2(s, q.y)/vec2(0.060, 0.050);
+      vec2 g = vec2(s, t)/vec2(0.060, 0.050);
       float ro = 0.5*mod(floor(g.y), 2.0);
       vec2 gf = fract(g + vec2(ro, 0.0)) - 0.5;
       float lf = min(length((gf - vec2(-0.14, 0.04))*vec2(1.0, 2.2)), length((gf - vec2(0.14, 0.04))*vec2(1.0, 2.2))) - 0.16;
@@ -35451,36 +35496,56 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, mmInkP(abs(gf.x) - 0.012, lpx, 0.7)*step(abs(gf.y + 0.12), 0.12)*0.40*mmLod(0.050, spx));
     } else {
       /* a lattice: two sets of inked diagonals, a dot at each crossing */
-      float l1 = abs(fract((s + q.y)/0.070) - 0.5)*0.070;
-      float l2 = abs(fract((s - q.y)/0.070) - 0.5)*0.070;
+      float l1 = abs(fract((s + t)/0.070) - 0.5)*0.070;
+      float l2 = abs(fract((s - t)/0.070) - 0.5)*0.070;
       ink = max(ink, max(mmInkP(l1, spx, 0.8), mmInkP(l2, spx, 0.8))*0.55*mmLod(0.070, spx));
       fig = clamp(0.5 + (0.008 - length(vec2(l1, l2)))/spx, 0.0, 1.0);
     }
     vec3 c = mix(pap, mix(pap, ivory, 0.60), fig*mmLod(0.05, spx));
     /* the paper's tooth, at its own scale */
-    c *= 0.90 + 0.14*mmNoise(vec2(s, q.y)*160.0 + seed)*mmLod(0.008, px);
-    c *= 0.42 + 0.74*ru*(0.85 + 0.25*kk*u);
-    /* the lid's band at the top of the side, lit along its rim, its shadow
-       on the paper under it */
-    float lidB = w2Band(q.y, h - 0.055, h, px);
-    c = mix(c, pap*0.78*(0.42 + 0.74*ru), lidB);
-    c *= 1.0 + 0.30*lidB*smoothstep(h - 0.012, h, q.y);
-    c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - q.y)*step(q.y, h - 0.055);
-    /* the top's ellipse in the light from above */
-    float tE = ahEll(q - vec2(0.0, h), vec2(r, r*0.30));
-    float onT = w2In(tE, px)*step(h, q.y);
-    c = mix(c, mix(pap, ivory, 0.40)*1.55*(0.85 + 0.25*smoothstep(-r, r, q.x*kk)), onT);
+    c *= 0.90 + 0.14*mmNoise(vec2(s, t)*160.0 + seed)*mmLod(0.008, px);
+    c *= 0.62 + 0.38*ru;
+    /* the lid's band at the top of the side, its shadow on the paper under
+       it -- on its ring, bowed as the drum's front is */
+    /* (repair 159 B: the lid overhangs, so its band is a ring a centimetre
+       wider than the drum: tl the height up THAT ring, al its flank) */
+    float rl = r + 0.010;
+    float tl = q.y + 0.30*sqrt(max(rl*rl - q.x*q.x, 0.0));
+    float lidB = w2Band(tl, h - 0.055, h + 0.02, px);
+    c = mix(c, pap*0.78*(0.62 + 0.38*ru), lidB);
+    c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - t)*step(t, h - 0.055)*(1.0 - lidB);
+    /* the top: the whole ellipse, the lid's paper lit from above and by
+       the lantern -- the paper's own colour warmed, never an ivory card;
+       a step down toward its far rim, so it keeps its dark */
+    float tE = ahEll(q - vec2(0.0, h), vec2(rl, rl*0.30));
+    float onT = w2In(tE, px);
+    ink = mix(ink, ink0, onT);
+    c = mix(c, pap*vec3(1.12, 1.00, 0.82)*(0.80 + 0.30*smoothstep(-r, r, q.x*ls)), onT);
     /* the box above sits in its own shadow on this one's lid */
     if (i < 2) c *= 1.0 - 0.45*onT*(1.0 - smoothstep(0.0, 0.05, ahEll(q - vec2(0.0, h) - (ahHatO(i + 1) - ahHatO(i) - vec2(0.0, h)), vec2(ahHatR(i + 1) + 0.02, (ahHatR(i + 1) + 0.02)*0.30))));
     /* the cord round it, twisted */
     float cdx = abs(q.x - 0.24*r);
-    float cord = clamp(0.5 + (0.007 - cdx)/px, 0.0, 1.0)*step(q.y, h);
-    c = mix(c, vec3(0.66, 0.52, 0.28)*(0.75 + 0.35*step(0.5, fract(q.y*45.0))), cord*0.85);
-    ink = max(ink, mmInkP(cdx - 0.007, px, 0.8)*0.6*step(q.y, h)*step(abs(q.x), r));
+    float cord = clamp(0.5 + (0.007 - cdx)/px, 0.0, 1.0)*(1.0 - onT);
+    c = mix(c, vec3(0.66, 0.52, 0.28)*(0.75 + 0.35*step(0.5, fract(t*45.0))), cord*0.85);
+    ink = max(ink, mmInkP(cdx - 0.007, px, 0.8)*0.6*(1.0 - onT)*step(abs(q.x), r));
     col = c;
-    ink = max(ink, mmInkP(q.y - (h - 0.055), px, 1.0)*0.70*step(abs(q.x), r)*step(q.y, h));
-    ink = max(ink, mmInkP(tE, px, 1.1)*0.95*step(h - 0.01, q.y));
-    moon = 0.35*onT;
+    ink = max(ink, mmInkP(tl - (h - 0.055), px, 1.0)*0.70*(1.0 - onT));
+    ink = max(ink, mmInkP(tE, px, 1.1)*0.95);
+    moon = 0.20*onT;   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
+    /* (repair 159 A) the turn, on the lit colour: the flank toward the
+       lantern lit, past the middle a clear core going dark on the far
+       side; the top a lit plane a step over the lit flank */
+    float sS = 0.64 + 0.96*smoothstep(-0.60, 0.80, a);
+    /* (repair 159 B) the lid: its band turned as the drum is, on its own
+       ring; a lit lip along its front where the top turns down into it,
+       brightest toward the lantern; and under its edge, where it stands
+       proud of the drum, a thin dark line -- the lid's own edge */
+    float lip = (1.0 - smoothstep(0.6, 1.9, (h - tl)/px))*lidB;
+    float sL = sS*(1.0 + 0.95*lip*(0.45 + 0.55*smoothstep(-0.70, 0.60, a)));
+    float und = (1.0 - smoothstep(0.4, 1.6, (h - 0.055 - tl)/px))*step(tl, h - 0.055)*(1.0 - lidB)*step(abs(q.x), r);
+    sS = mix(sS*(1.0 - 0.55*und), sL, lidB);
+    gWgShade = mix(sS, 1.85 + 0.40*smoothstep(-r, r, q.x*ls), onT);
+    gHat159 = c*E*vec3(1.00, 0.80, 0.56)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
@@ -35490,11 +35555,46 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     vec3 straw = vec3(0.78, 0.64, 0.40)*(0.84 + 0.20*smoothstep(0.0, 0.008, pl)*mmLod(0.022, px));
     ink = max(ink, mmInkP(pl, px*3.0, 0.7)*0.35*mmLod(0.022, px));
     straw *= 0.68 + 0.45*smoothstep(-0.04, 0.10, hr.y + 0.20*kk*hr.x);
-    float rib = w2Band(hr.y, 0.032, 0.068, px)*step(abs(hr.x), 0.12);
-    straw = mix(straw, vec3(0.40, 0.24, 0.48)*(0.8 + 0.3*smoothstep(0.03, 0.07, hr.y)), rib);
+    /* ROUND 61 REPAIR 159 B: A BRIM AND A CROWN. The weakest-judge: "a straw
+       hat cut-out hovering on top", "the hat brim has no thickness". The
+       brim's upper face lit along its rim, and under the rim its edge, 1.2
+       cm of it, in its own shade (ahHatSD sweeps the brim down by that);
+       the crown a dome of plait in rows round it -- each row's plaits laid
+       slant, the next row the other way -- turned to the lantern with its
+       lit flank catching it, its top lit; the band turned too, with one
+       highlight where it faces the lantern. Values on the lit colour. */
+    float bE = gHatBE159;
+    float onBT = w2In(bE, px);                         // the brim's upper face
+    float cE = gHatCE159;
+    float onC = w2In(cE, px);                          // the crown
+    float onBr = (1.0 - onC)*(1.0 - onBT);             // the brim's edge, under its rim
+    float uc = clamp(hr.x/0.12, -1.0, 1.0);
+    float rc = ahRound(uc);
+    float ac = uc*ls;
+    /* the crown's plait: rows round the dome, bowed with its front; in each
+       row the plaits slant, the next row's the other way */
+    float yc = (hr.y - 0.02 + 0.020*rc)/0.028;
+    float sc = asin(uc)*0.12/0.024 + (mod(floor(yc), 2.0) < 0.5 ? 1.0 : -1.0)*fract(yc)*0.9;
+    float cpx = px/max(rc, 0.12);
+    float rowL = abs(fract(yc) - 0.5)*0.028;
+    float plt = abs(fract(sc) - 0.5)*0.024;
+    float wv = mmLod(0.024, cpx);
+    vec3 strawC = vec3(0.78, 0.64, 0.40)*(0.70 + 0.45*smoothstep(0.0, 0.009, plt)*wv);
+    float rib = w2Band(hr.y, 0.032, 0.068, px)*onC;
+    strawC = mix(strawC, vec3(0.40, 0.24, 0.48)*(0.8 + 0.3*smoothstep(0.03, 0.07, hr.y)), rib);
+    straw = mix(straw, strawC, onC);
+    straw = mix(straw, vec3(0.62, 0.50, 0.31), onBr);
     col = straw;
-    ink = max(ink, (mmInkP(hr.y - 0.032, px, 1.0) + mmInkP(hr.y - 0.068, px, 0.8))*0.55*step(abs(hr.x), 0.12));
-    moon = 0.35;
+    ink = mix(ink, max(ink0, max(mmInkP(rowL - 0.0135, cpx, 0.9), mmInkP(plt - 0.0115, cpx, 0.7)*0.7)*0.75*wv*(1.0 - rib)), onC);
+    ink = max(ink, (mmInkP(hr.y - 0.032, px, 1.0) + mmInkP(hr.y - 0.068, px, 0.8))*0.55*onC);
+    ink = max(ink, mmInkP(bE, px, 1.0)*0.60*(1.0 - onC));   // (the rim's edge over the brim's thickness)
+    moon = 0.35*(1.0 - onBr);
+    float bLip = (1.0 - smoothstep(0.6, 2.0, -bE/px))*onBT*(1.0 - onC);
+    float sB = (0.92 + 0.30*smoothstep(-0.8, 0.8, hr.x/0.25*ls))*(1.0 + 0.80*bLip);
+    float sC = (0.62 + 0.86*smoothstep(-0.60, 0.80, ac))*(1.0 + 0.35*smoothstep(0.07, 0.12, hr.y))
+             *(1.0 + 1.30*rib*exp(-(ac - 0.40)*(ac - 0.40)/0.012));
+    gWgShade = mix(mix(sB, 0.50 + 0.25*smoothstep(-0.8, 0.8, hr.x/0.25*ls), onBr), sC, onC);
+    gHat159 = straw*E*vec3(1.00, 0.80, 0.56)*mix(0.35*(1.0 - onBr), 0.70*smoothstep(-0.10, 0.90, ac), onC)*(1.0 - 0.72*ink);
   }
   col *= E*1.25;
   col *= 1.0 - 0.30*smoothstep(0.06, 0.0, p.y);
@@ -35638,6 +35738,12 @@ float trSD(vec2 m, vec2 msz, float seed, out float part){
   else r = trSD0(m, msz, seed, part);
   return r;
 }
+/* (round 61 repair 159, the link budget: the swept box and its case as
+   trSD0 finds them, for trPaint0's outline -- shapeField calls trSD with
+   the very m the paint is given (as the rug's, gRugRoll130), and the two
+   computed these from the same q, L and off; so the paint takes them and
+   does not sweep the trunk a second time) */
+float gTrSwept159 = 1e3, gTrSmall159 = 1e3;
 float trSD0(vec2 m, vec2 msz, float seed, out float part){
   float sc = msz.y/1.05;
   vec2 q = m/sc;
@@ -35653,7 +35759,9 @@ float trSD0(vec2 m, vec2 msz, float seed, out float part){
      front, and past the sweep's reach the front less the reach bounds it) */
   /* (round 47: swept exactly -- trHex, trLidS) */
   d = min(trBodyS(qf, L, -off), trLidS(qf, L, -off));
-  if (hasC > 0.5) d = min(d, trCaseS(qf, L, -off));
+  gTrSwept159 = d;
+  gTrSmall159 = 1e3;
+  if (hasC > 0.5) { float cs = trCaseS(qf, L, -off); d = min(d, cs); gTrSmall159 = mix(1e3, cs, hasC); }   // (the paint's own mix, so its value to the bit)
   /* the drop handle at the near end, standing proud of the outline */
   float ax = abs(qf.x);
   float hnd = abs(length(vec2(ax - L - 0.010, (q.y - 0.31)*1.4)) - 0.045) - 0.012;
@@ -35696,9 +35804,9 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
   float smallF = mix(1e3, trCase(q, L), hasSmall);
   /* the whole box swept back, for its outline */
   /* (round 47: swept exactly, as trSD) */
-  float swept = min(trBodyS(q, L, -off), trLidS(q, L, -off));
-  float smallS = trCaseS(q, L, -off);
-  float smallAll = mix(1e3, smallS, hasSmall);
+  /* (repair 159: as trSD0 found them -- gTrSwept159) */
+  float swept = gTrSwept159;
+  float smallAll = gTrSmall159;
   float dAll = min(swept, smallAll);
   /* the canvas: oxblood, bottle green or a dark navy, by the trunk */
   float tk = mmHash11(seed*8.3 + 0.7);
@@ -36025,7 +36133,7 @@ float dsForm(vec2 m, float H, out float torso){
   legs = min(legs, wgSegT0(m, vec2(0.0, 0.17*H), vec2(0.06, 0.03), 0.020));
   return min(min(torso, min(neck, knob)), min(min(pole, collar), legs));
 }
-float dsSD(vec2 m, vec2 msz, float seed){
+float dsSD0(vec2 m, vec2 msz, float seed){
   float k = dsKind(seed);
   float hw = msz.x*0.5 - 0.05;
   float d;
@@ -36069,9 +36177,18 @@ float dsSD(vec2 m, vec2 msz, float seed){
   d -= flare*0.06*(1.0 + 0.6*sin(m.x*17.0 + seed*4.0));
   return d;
 }
+/* (round 61 repair 159, the link budget: the sheet's outline kept as
+   shapeField finds it -- it calls dsSD with the very m dsPaint is given,
+   as the rug's (gRugRoll130) -- so the paint does not find it again) */
+float gDsD159 = 1e3;
+float dsSD(vec2 m, vec2 msz, float seed){
+  float d = dsSD0(m, msz, seed);
+  gDsD159 = d;
+  return d;
+}
 vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out float ink, out float moon){
   float k = dsKind(seed);
-  float d = dsSD(m, msz, seed);
+  float d = gDsD159;   // (repair 159: as shapeField found it)
   ink = mmInkP(d, px, 1.4)*0.95;
   moon = 0.0;
   if (k > 2.5) {
@@ -49953,7 +50070,7 @@ void main(){
     wgOn = 1.0;
     if (vShape < 36.5) albedo = trPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
     else               albedo = dsPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
-    wgE = gTrBounce + gRugE130;   // (repair 81: a trunk's lower front, lit off the boards; repair 130 B: a rug's tassels)
+    wgE = gTrBounce + gRugE130 + gHat159;   // (repair 81: a trunk's lower front, lit off the boards; repair 130 B: a rug's tassels; repair 159 A: a hatbox in the lantern's light)
   }
 #endif
 #endif
