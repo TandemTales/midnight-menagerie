@@ -37962,11 +37962,18 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        lip broken along its length into tufts, a clump of stalk ends standing
        up off the line and a dip between two, each its own height and width,
        never a ruled line; the tufts' tops lit the more the higher they stand) */
-    float tq = (o.x + slt*yL)/max(0.026 + 0.012*fract(bn*0.618 + sB*0.21), 6.0*pxs) + 3.0*fract(bn*0.382);
+    /* (round 61 repair 150d B -- both repair 150c judges: the tufts "a
+       regular sawtooth rhythm", "a repeating stencil", wanting "real variation
+       in tuft height and spacing". The run along the lip stretched and
+       squeezed by two slow waves of no common period, so one tuft is two or
+       three times the width of the next and no run of them keeps a pitch;
+       and here and there a tuft standing twice the height of the rest) */
+    float tq = (o.x + slt*yL)/max(0.030 + 0.014*fract(bn*0.618 + sB*0.21), 6.0*pxs) + 3.0*fract(bn*0.382);
+    tq += 0.18*sin(tq*2.43 + bn*1.7 + sB) + 0.27*sin(tq*0.97 + bn*2.9);
     float th = mmHash11(floor(tq)*5.17 + bn*11.3 + sB*0.53);
     float tfr = fract(tq)*2.0 - 1.0;
     float tL = smoothstep(0.22, 0.70, th);   // (how lit this tuft's top)
-    bk -= (th - 0.38)*0.66*(1.0 - tfr*tfr)*(1.0 - 2.0*abs(bk0 - bn));
+    bk -= (th - 0.38)*0.66*(0.72 + 0.78*step(0.70, fract(th*5.3)))*(1.0 - tfr*tfr)*(1.0 - 2.0*abs(bk0 - bn));
     bk = mix(bk, bk0, 0.5*mN);
     float bi = floor(bk), bf = fract(bk);
     float mLo = bi > kC + 0.5 ? mU : (bi < kC - 0.5 ? 0.0 : mL);
@@ -37994,7 +38001,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        under the lip a step down with it -- a proud lip's gaps the more
        often, its tufts each its own depth of lit straw. The gaps stepped
        round the golden angle along the lip, so no run goes long) */
-    float gL = smoothstep(0.16 + 0.14*pB, 0.24 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sB*0.13)));
+    float gL = smoothstep(0.21 + 0.14*pB, 0.29 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sB*0.13)));
     /* the stalk's end, lit, at the top of its layer */
     float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk*(0.55 + 0.45*gL);
     /* the stalks in a flake: fine strokes laid along it, dark between two
@@ -38028,8 +38035,15 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float nsm = step(seamL, 0.01)*lodS;
     /* and here and there a stalk's end standing out across the seam onto
        the flake above, lit, a pen line wide along its own lean */
+    /* (repair 150d B -- judge 2 of repair 150c: "stray stalks hanging over
+       the edge". And as many again hanging down out of the flake above, over
+       its turn and the seam onto the lip below, each its own reach; all on
+       the lit colour) */
     float ds = (bk0 - bn)*hF;
-    float brk = mmInkP((fract(sx) - 0.5)*0.0105, pxs, 0.9)*step(fract(hr*29.3), 0.07)*step(-0.010, ds)*step(ds, 0.012 + 0.010*fract(hr*3.1))*lodB*(1.0 - mN);
+    float hsl = fract(hr*29.3);
+    float brk = mmInkP((fract(sx) - 0.5)*0.0105, pxs, 0.9)*lodB*(1.0 - mN)
+              *(step(hsl, 0.07)*step(-0.010, ds)*step(ds, 0.012 + 0.010*fract(hr*3.1))
+                + step(0.07, hsl)*step(hsl, 0.13)*step(-0.010 - 0.016*fract(hr*5.9), ds)*step(ds, 0.004));
     /* (repair 150: a flake is a FORM -- its body near even, its lower edge
        a crisp shaded line where it turns under, its upper lip lit where it
        turns up to the lamps; so every seam is a lit lip over a dark turn,
@@ -38080,7 +38094,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          a lit ridge where the straw turns up out of the bite -- each flake's
          its own, broken at the seams, lit the more toward its lip) */
       float crn = (1.0 - smoothstep(0.0, max(0.0035, 1.4*pxs), abs(tw - gW - 0.009)))*(1.0 - lwS)*(1.0 - und)*smoothstep(0.15, 0.75, bf)*(1.0 - seamL);
-      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und) + 0.60*crn, onX);
+      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und) + 0.60*crn + 0.40*brk, onX);
     } else if (face < 1.5) {
       /* (round 61 repair 150c -- both repair 150b judges: the tops "smooth
          mottled slabs with a fringe only at the front lip", "a soft cloudy
