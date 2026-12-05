@@ -38030,9 +38030,13 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float sh = mmHash11(floor(u)*3.1 + sj*7.7 + biL*13.3 + float(l)*29.0 + sB);
       float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*0.05 + onTp*step(0.84, fract(sh*3.7))*(fract(sh*11.9) - 0.5)*1.6)*uf*CL;
       float hl = 0.26 + 0.20*fract(sh*2.3);
-      float on = mmInkP(dyS, pxs, 1.0 + 1.0*onTp)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
+      /* (round 61 repair 150d C -- judge 1 of repair 150c: the tops "a smoother
+         slab with a few broad pale smears and a glare spot". Over the top each
+         stalk a pen and a half wide, not two -- two lit ones side by side ran
+         into one pale smear -- and each lit one its own brightness) */
+      float on = mmInkP(dyS, pxs, 1.0 + 0.5*onTp)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
       float isD = step(fract(sh*17.1), 0.58 - 0.18*onTp);
-      dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD));
+      dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD)*(1.0 + onTp*(0.60*fract(sh*7.9) - 0.20)));
     }
     float lodS = mmLod(hF/NS, pxs);
     float nsm = step(seamL, 0.01)*lodS;
@@ -38112,7 +38116,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          the rest -- clumped into each flake's top at its own value, the seams
          carried over as shallow breaks, broken where the lips are; lit
          toward the key) */
-      c *= 0.95*(0.86 + 0.24*bh);
+      c *= 0.95*(0.91 + 0.14*bh);   // (150d C: no flake's top a pale slab over the rest)
       /* (its strokes and its arris on the LIT colour, gWgShade, as 45's:
          the top sits on the prop ceiling's knee, where a mark laid in the
          albedo is pressed out) */
@@ -38122,8 +38126,14 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float b0f = fract(bk0);
       tS *= 1.0 - 0.30*mmInkP(min(b0f, 1.0 - b0f)*hF, pxs, 1.4)*gL*mmLod(0.5*LH, pxs);
       /* its near edge, the arris, catching the lamp */
-      tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bulK);
-      tS *= (1.0 + 0.36*bulK)*(1.0 - 0.55*grv);
+      /* (150d C: the glare spot judge 1 saw was here -- the twine's bulge
+         lifting the arris and the top together into one pale blot beside each
+         cord. The bulge over the top lit along its own stalks, a step between
+         them, and the arris over it lifted less: so it reads as straw swelling
+         out of the bite, never a spot of glare) */
+      float bS = bulK*(0.30 + 0.70*ltS*(1.0 - dkS)*nsm);
+      tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bS);
+      tS *= (1.0 + 0.36*bS)*(1.0 - 0.55*grv);
       /* (150d D: the top the lit plane, a clear step over the front -- on the
          lit colour, raised, never the front dimmed to make the step) */
       gWgShade = mix(1.0, tS*1.22, onX);
