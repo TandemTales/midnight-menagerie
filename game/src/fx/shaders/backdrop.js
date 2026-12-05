@@ -35058,7 +35058,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
                       wfSegT(q, vec2(-0.322, 0.54), vec2(-0.290, 0.735), 0.016, 0.004));
     float leek = min(leekS, leekF);
     float veg = min(min(cab, min(on1, on2)), min(car, leek));
-    d = min(min(body, rim), min(hnd, veg));
+    /* (round 61 repair 157b B) its inside, seen over the front rim: the far
+       wall's inner face up to the far rim, behind the produce */
+    float inner = mmBox(q - vec2(0.0, 0.4025), vec2(0.335, 0.0475), 0.020);
+    float farRim = mmBox(q - vec2(0.0, 0.446), vec2(0.340, 0.012), 0.011);
+    d = min(min(min(body, rim), min(hnd, veg)), min(inner, farRim));
     if (!paint) return d*sc;
     vec3 wick = vec3(0.56, 0.40, 0.20)*(0.85 + 0.25*mv);
     /* ROUND 61 REPAIR 157 B, survey 47's weakest-judge A on the two
@@ -35071,6 +35075,24 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        all of it, so the produce sits IN the basket. Each part covers the pen
        lines under it (gkLay, repair 157 A). */
     vec3 L = vec3(0.618*kq, 0.638, 0.515);     // the key -- the fire's side -- from above (unit)
+    /* (round 61 repair 157b A/B, both 157 judges: "a darker basket interior,
+       so the fruit sits down into the basket", "a shadowed underside where it
+       meets the rim". The basket's own inside, laid first: the far wall's
+       inner face in the near wall's shade, deepest down by the front rim and
+       lit toward its own top on the side away from the fire (the fire's
+       light falls in on it), its courses faint in the dark; the far rim a
+       round rod, lit on its top, lashed as the front rim is. The produce's
+       undersides turn dark where they go down into it) */
+    {
+      vec3 inC = wick*(0.18 + 0.26*smoothstep(0.36, 0.44, q.y))*(0.80 + 0.40*smoothstep(-0.9, 0.9, -kq*q.x/0.33))
+               *(0.84 + 0.16*wfRound(2.0*fract(q.y/0.028) - 1.0)*mmLod(0.028, qpx));
+      gkLay(col, ink, inner, inC, qpx, 0.6);
+      float fv = clamp((q.y - 0.446)/0.023, -1.0, 1.0);
+      float fw = mix(0.80, 0.45 + 0.60*wfRound(2.0*fract(q.x/0.030 - fv*0.45) - 1.0), mmLod(0.030, qpx));
+      float fs = (0.42 + 0.58*wfRound(fv))*(0.60 + 0.55*smoothstep(-0.45, 0.85, fv))*mix(0.78, 1.10, smoothstep(-0.85, 0.85, kq*q.x/0.34));
+      gkLay(col, ink, farRim, wick*1.06*fs*fw, qpx, 0.8);
+    }
+    float seat = 0.46 + 0.54*smoothstep(0.365, 0.45, q.y);   // the produce going down into the basket
     /* the melon and the onions, ONE round each pixel (the nearest; they do
        not touch -- the link): lit on its crown toward the fire, a core shade
        at its turn. The melon's rind under netted veins that follow its round
@@ -35093,9 +35115,9 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       mc += vec3(0.95, 0.86, 0.55)*0.30*smoothstep(0.84, 0.98, lam);
       float mer = 0.90 + 0.10*cos(lon*9.0)*mmLod(0.012, qpx);
       vec3 oc = vec3(0.74, 0.47, 0.20)*sh*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
-      gkLay(col, ink, min(cab, onD), isM > 0.5 ? mc : oc, qpx, 0.9);
+      gkLay(col, ink, min(cab, onD), (isM > 0.5 ? mc : oc)*seat, qpx, 0.9);
     }
-    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv), qpx, 0.8);
+    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat, qpx, 0.8);
     /* the handle's own shade on what is under it, cast away from the fire */
     float hSh = abs(length(vec2(q.x + 0.034*kq, (q.y - 0.322)*1.05)) - 0.29) - 0.026;
     col *= 1.0 - 0.34*(1.0 - smoothstep(-0.004, 0.012, hSh))*wfIn(veg, qpx)*step(0.36, q.y);
@@ -35114,7 +35136,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float ls = clamp(dot(q - vec2(-0.26, 0.36), vec2(lax.y, -lax.x))/0.020, -1.0, 1.0);
       vec3 shank = mix(vec3(0.86, 0.85, 0.70), vec3(0.50, 0.62, 0.30), smoothstep(0.46, 0.56, q.y));
       shank *= (0.40 + 0.60*wfRound(ls))*(0.72 + 0.50*smoothstep(-0.6, 0.8, kq*ls));
-      gkLay(col, ink, leekS, shank, qpx, 0.8);
+      gkLay(col, ink, leekS, shank*seat, qpx, 0.8);
       gkLay(col, ink, leekF, vec3(0.14, 0.32, 0.12)*(0.78 + 0.45*smoothstep(0.58, 0.72, q.y)), qpx, 0.8);
     }
     /* THE WALL: over-and-under willow -- upright stakes on a pitch round the
