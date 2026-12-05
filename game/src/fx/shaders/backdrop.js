@@ -49530,9 +49530,10 @@ void main(){
       albedo = mix(albedo, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
       {
         float tnW = max(0.30*bw, 1.4*lw);
-        float tin = tT*inC*step(ax, cw)*max(step(cw - tnW, ax), max(step(cm.y, tnW), step(ch - tnW, cm.y)));
-        albedo = mix(albedo, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*(1.05 + 0.20*brd), tin);
-        albedo *= 1.0 - 0.45*tT*inC*step(ax, cw)*(1.0 - smoothstep(0.0, lw, abs(min(cw - ax, min(cm.y, ch - cm.y)) - tnW)));   // (its inner edge, a line)
+        float tnE = min(cw - ax, min(cm.y, ch - cm.y));      // in from the front's nearest edge
+        float tnF = tT*inC*step(ax, cw);
+        albedo = mix(albedo, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*(1.05 + 0.20*brd), tnF*step(tnE, tnW));
+        albedo *= 1.0 - 0.45*tnF*(1.0 - smoothstep(0.0, lw, abs(tnE - tnW)));   // (its inner edge, a line)
       }
 #endif
       /* what is nailed over the boards stands proud of them: lit down the
@@ -49665,8 +49666,7 @@ void main(){
         vec2  bq  = vec2(abs(sxo), abs(cm.y - 0.47*ch));
         vec2  bh  = vec2(1.40*sW, max(0.07*ch, 2.2*lw));
         float bOut = max(bq.x - bh.x, bq.y - bh.y);
-        float bIn  = max(bq.x - bh.x + max(0.40*sW, 1.1*lw), bq.y - bh.y + max(0.40*sW, 1.1*lw));
-        float onBk = tK*fr*step(bOut, 0.0)*step(0.0, bIn)*step(1.6*lw, sW);
+        float onBk = tK*fr*step(bOut, 0.0)*step(-max(0.40*sW, 1.1*lw), bOut)*step(1.6*lw, sW);   // (its frame, the strap seen through it)
         vec3  brs = vec3(0.78, 0.58, 0.28)*(lum*2.5 + 0.042)*(1.0 + 0.50*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));
         albedo = mix(albedo, brs, onBk);
       }
@@ -49705,9 +49705,9 @@ void main(){
            shaded side" was planked; 160's trunks' a blank slab. A trunk's side
            carries its slats on -- along its two lines and up its back edge --
            a tea chest's its tin up both edges) */
-        float sSl = max(max(step(abs(yn - 0.67*ch), 0.05*ch), step(abs(yn - 0.30*ch), 0.05*ch)), step(0.86, su));
-        sC = mix(sC, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*sLit*(0.95 + 0.10*mmHash11(vSeed + 3.0)), tK*sSl);
-        sC *= 1.0 - 0.55*tK*(1.0 - smoothstep(0.0, lw, min(abs(abs(yn - 0.67*ch) - 0.05*ch), abs(abs(yn - 0.30*ch) - 0.05*ch))));
+        float sDy = min(abs(yn - 0.67*ch), abs(yn - 0.30*ch));   // to the nearer slat
+        sC = mix(sC, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*sLit, tK*max(step(sDy, 0.05*ch), step(0.86, su)));
+        sC *= 1.0 - 0.55*tK*(1.0 - smoothstep(0.0, lw, abs(sDy - 0.05*ch)));
         sC = mix(sC, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*sLit, tT*max(step(0.90, su), step(su, 0.06)));
         albedo = mix(albedo, sC, onS*in0);
         /* the lid: the top of the case, facing the lamps over it -- lit, its
