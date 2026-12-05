@@ -35408,6 +35408,9 @@ float ahRugSD(vec2 m, float seed, out float part){
   gRug130 = clamp(1.0 - tas/0.004, 0.0, 1.0);
   return min(roll, tas);
 }
+/* (round 61 repair 159 A: the lantern's light on a hatbox's lit flank and
+   its top, given off by main() as wgE -- 0 everywhere else) */
+vec3 gHat159 = vec3(0.0);
 vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, out float moon){
   float mir = ahMir(seed);
   vec2 p = vec2(m.x*mir, m.y);
@@ -35415,6 +35418,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
   float part;
   float d = ahHatSD(m, seed, part);
   ink = mmInkP(d, px, 1.3);
+  float ink0 = ink;   // (repair 159 A: the outline alone, for the tops -- the figure is the side's)
   moon = 0.0;
   vec3 col = vec3(0.0);
   float pi = floor(part + 0.5);
@@ -35425,12 +35429,32 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     /* each box its own paper: a faded rose, a sage, an ink blue -- dark
        enough that the attic's darks stay dark round them */
     float pk = mod(pi + floor(seed), 3.0);
-    vec3 pap = pk < 0.5 ? vec3(0.52, 0.28, 0.30) : (pk < 1.5 ? vec3(0.32, 0.40, 0.29) : vec3(0.18, 0.22, 0.38));
+    vec3 pap = pk < 0.5 ? vec3(0.52, 0.28, 0.30) : (pk < 1.5 ? vec3(0.32, 0.40, 0.29) : vec3(0.21, 0.26, 0.45));   // (repair 159 A: the ink blue a step up, 0.18/0.22/0.38 -- its lit flank read as one dark)
     vec3 ivory = vec3(0.80, 0.74, 0.60);
     float u = clamp(q.x/r, -1.0, 1.0);
     float ru = ahRound(u);
+    /* ROUND 61 REPAIR 159 A: BOXES THAT TURN. Survey 48's weakest-judge:
+       "three flat cylinders cut from wallpaper swatches", "the side of each
+       box has the same value as its top", "the patterns are pasted flat and
+       do not bend around the curve", "the lantern ... puts no light on it".
+       Why: the side's only turn was 0.42 + 0.74*ru in the paint -- level
+       across the drum's middle three-quarters and the same on both edges,
+       with no side toward any lamp (wgUp takes the shared finish's turn off
+       this quad); the top was the back HALF of its ellipse, an ivory-mixed
+       card at 1.55 that the chroma cap took to a lilac grey; and the figure
+       ran on q.y, flat across the drum. Now t is the height up the side at
+       this pixel -- the front of the drum is the near half of an ellipse, so
+       a ring of the paper at one height bows down toward the eye -- the
+       figure is drawn on (s, t), the whole near half of the top ellipse is
+       the top, and the drum is turned to the lantern (screen-left, beside
+       the stack: ls is its side in p) on the LIT colour, gWgShade, with the
+       lantern's warm light given off on the lit flank and the top (gHat159,
+       given off by main() as wgE). */
+    float ls = -mir;
+    float t = q.y + 0.30*r*ru;
+    float a = u*ls;   // +1 the flank toward the lantern
     /* the figure, round the drum: s its arc (foreshortened toward the
-       sides, so its pixel grows there), q.y up the side */
+       sides, so its pixel grows there), t up the side */
     float s = asin(u)*r;
     float spx = px/max(ru, 0.08);
     float fig = 0.0;
@@ -35441,7 +35465,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, mmInkP(sp - 0.016, spx, 0.8)*0.45*mmLod(0.055, spx));
     } else if (pk < 1.5) {
       /* a sprig: a small inked leaf pair, row on row, the rows offset */
-      vec2 g = vec2(s, q.y)/vec2(0.060, 0.050);
+      vec2 g = vec2(s, t)/vec2(0.060, 0.050);
       float ro = 0.5*mod(floor(g.y), 2.0);
       vec2 gf = fract(g + vec2(ro, 0.0)) - 0.5;
       float lf = min(length((gf - vec2(-0.14, 0.04))*vec2(1.0, 2.2)), length((gf - vec2(0.14, 0.04))*vec2(1.0, 2.2))) - 0.16;
@@ -35451,36 +35475,45 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, mmInkP(abs(gf.x) - 0.012, lpx, 0.7)*step(abs(gf.y + 0.12), 0.12)*0.40*mmLod(0.050, spx));
     } else {
       /* a lattice: two sets of inked diagonals, a dot at each crossing */
-      float l1 = abs(fract((s + q.y)/0.070) - 0.5)*0.070;
-      float l2 = abs(fract((s - q.y)/0.070) - 0.5)*0.070;
+      float l1 = abs(fract((s + t)/0.070) - 0.5)*0.070;
+      float l2 = abs(fract((s - t)/0.070) - 0.5)*0.070;
       ink = max(ink, max(mmInkP(l1, spx, 0.8), mmInkP(l2, spx, 0.8))*0.55*mmLod(0.070, spx));
       fig = clamp(0.5 + (0.008 - length(vec2(l1, l2)))/spx, 0.0, 1.0);
     }
     vec3 c = mix(pap, mix(pap, ivory, 0.60), fig*mmLod(0.05, spx));
     /* the paper's tooth, at its own scale */
-    c *= 0.90 + 0.14*mmNoise(vec2(s, q.y)*160.0 + seed)*mmLod(0.008, px);
-    c *= 0.42 + 0.74*ru*(0.85 + 0.25*kk*u);
+    c *= 0.90 + 0.14*mmNoise(vec2(s, t)*160.0 + seed)*mmLod(0.008, px);
+    c *= 0.62 + 0.38*ru;
     /* the lid's band at the top of the side, lit along its rim, its shadow
-       on the paper under it */
-    float lidB = w2Band(q.y, h - 0.055, h, px);
-    c = mix(c, pap*0.78*(0.42 + 0.74*ru), lidB);
-    c *= 1.0 + 0.30*lidB*smoothstep(h - 0.012, h, q.y);
-    c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - q.y)*step(q.y, h - 0.055);
-    /* the top's ellipse in the light from above */
+       on the paper under it -- on its ring, bowed as the drum's front is */
+    float lidB = w2Band(t, h - 0.055, h, px);
+    c = mix(c, pap*0.78*(0.62 + 0.38*ru), lidB);
+    c *= 1.0 + 0.30*lidB*smoothstep(h - 0.012, h, t);
+    c *= 1.0 - 0.30*smoothstep(0.022, 0.0, h - 0.055 - t)*step(t, h - 0.055);
+    /* the top: the whole ellipse, the lid's paper lit from above and by
+       the lantern -- the paper's own colour warmed, never an ivory card;
+       a step down toward its far rim, so it keeps its dark */
     float tE = ahEll(q - vec2(0.0, h), vec2(r, r*0.30));
-    float onT = w2In(tE, px)*step(h, q.y);
-    c = mix(c, mix(pap, ivory, 0.40)*1.55*(0.85 + 0.25*smoothstep(-r, r, q.x*kk)), onT);
+    float onT = w2In(tE, px);
+    ink = mix(ink, ink0, onT);
+    c = mix(c, pap*vec3(1.12, 1.00, 0.82)*(0.80 + 0.30*smoothstep(-r, r, q.x*ls)), onT);
     /* the box above sits in its own shadow on this one's lid */
     if (i < 2) c *= 1.0 - 0.45*onT*(1.0 - smoothstep(0.0, 0.05, ahEll(q - vec2(0.0, h) - (ahHatO(i + 1) - ahHatO(i) - vec2(0.0, h)), vec2(ahHatR(i + 1) + 0.02, (ahHatR(i + 1) + 0.02)*0.30))));
     /* the cord round it, twisted */
     float cdx = abs(q.x - 0.24*r);
-    float cord = clamp(0.5 + (0.007 - cdx)/px, 0.0, 1.0)*step(q.y, h);
-    c = mix(c, vec3(0.66, 0.52, 0.28)*(0.75 + 0.35*step(0.5, fract(q.y*45.0))), cord*0.85);
-    ink = max(ink, mmInkP(cdx - 0.007, px, 0.8)*0.6*step(q.y, h)*step(abs(q.x), r));
+    float cord = clamp(0.5 + (0.007 - cdx)/px, 0.0, 1.0)*(1.0 - onT);
+    c = mix(c, vec3(0.66, 0.52, 0.28)*(0.75 + 0.35*step(0.5, fract(t*45.0))), cord*0.85);
+    ink = max(ink, mmInkP(cdx - 0.007, px, 0.8)*0.6*(1.0 - onT)*step(abs(q.x), r));
     col = c;
-    ink = max(ink, mmInkP(q.y - (h - 0.055), px, 1.0)*0.70*step(abs(q.x), r)*step(q.y, h));
-    ink = max(ink, mmInkP(tE, px, 1.1)*0.95*step(h - 0.01, q.y));
-    moon = 0.35*onT;
+    ink = max(ink, mmInkP(t - (h - 0.055), px, 1.0)*0.70*step(abs(q.x), r)*(1.0 - onT));
+    ink = max(ink, mmInkP(tE, px, 1.1)*0.95);
+    moon = 0.20*onT;   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
+    /* (repair 159 A) the turn, on the lit colour: the flank toward the
+       lantern lit, past the middle a clear core going dark on the far
+       side; the top a lit plane a step over the lit flank */
+    float sS = 0.64 + 0.96*smoothstep(-0.60, 0.80, a);
+    gWgShade = mix(sS, 1.46 + 0.34*smoothstep(-r, r, q.x*ls), onT);
+    gHat159 = c*E*vec3(1.00, 0.80, 0.56)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.60, onT)*(1.0 - 0.72*ink);
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
@@ -49894,7 +49927,7 @@ void main(){
     wgOn = 1.0;
     if (vShape < 36.5) albedo = trPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
     else               albedo = dsPaint(m2, vSize, vSeed, px2, Ew2, kx2, wgInk, wgMoon);
-    wgE = gTrBounce + gRugE130;   // (repair 81: a trunk's lower front, lit off the boards; repair 130 B: a rug's tassels)
+    wgE = gTrBounce + gRugE130 + gHat159;   // (repair 81: a trunk's lower front, lit off the boards; repair 130 B: a rug's tassels; repair 159 A: a hatbox in the lantern's light)
   }
 #endif
 #endif
