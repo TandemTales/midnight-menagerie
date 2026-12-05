@@ -333,6 +333,68 @@ function footNear(region, p, feet) {
   return null;
 }
 
+/* ROUND 61 REPAIR 160b C: NO CASE THROUGH THE FURNITURE (160's judge 2: "a
+   crate goes through the side tables and swallows the candle"). A stack of
+   cases dealt just behind a side table (66, seed 40-60) stood up through its
+   top, its upper case where the candle burns. After the layout, before the
+   kinds are dealt: each case whose drawing, seen from the lens, overlaps a
+   side table it stands behind is walked back along its wall, a hand at a
+   time, until it stands clear of the table and of the cases already there;
+   where it cannot be, it is made a little smaller where it stood, never
+   under four-fifths, if that clears it. Layout only: the stream rand()
+   drew is untouched. */
+function caseClear160b(placed, lens) {
+  if (!lens || lens.tanH == null) return;
+  const box = (x, z, y0, y1, hw) => {
+    const out = [];
+    for (const s of [-1, 1]) for (const y of [y0, y1]) {
+      const px = x + s * hw * lens.rx, pz = z + s * hw * lens.rz;
+      const dx = px - lens.ex, dy = y - lens.ey, dz = pz - lens.ez;
+      const d = dx * lens.fx + dy * lens.fy + dz * lens.fz;
+      if (d < 0.3) return null;
+      out.push([(dx * lens.rx + dz * lens.rz) / (d * lens.tanH), (dx * lens.ux + dy * lens.uy + dz * lens.uz) / (d * lens.tanV)]);
+    }
+    const xs = out.map((q) => q[0]), ys = out.map((q) => q[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  /* a case's drawing: 0.40 of its quad either side, up to 0.85 of its height
+     (the upper case); a table's: its legs, 0.47 of its height either side
+     (wfServTable's +-0.49 of 1.25 m), up to the top of its quad -- the
+     candle and the vase on its top are what a case swallowed */
+  const caseBox = (p, s = 1) => box(p.x, p.z, p.y || 0, (p.y || 0) + 0.85 * p.h * s, 0.40 * p.w * s);
+  /* (how much of the smaller of two drawings the other covers, as the lens
+     sees them) */
+  const over = (a, c) => {
+    if (!a || !c) return 0;
+    const w = Math.min(a[2], c[2]) - Math.max(a[0], c[0]), h = Math.min(a[3], c[3]) - Math.max(a[1], c[1]);
+    return w > 0 && h > 0 ? (w * h) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (c[2] - c[0]) * (c[3] - c[1])) : 0;
+  };
+  const tables = placed.filter((p) => p.shape === 66 && !p.hang && p.seed > 40 && p.seed <= 60)
+    .map((t) => ({ t, b: box(t.x, t.z, t.y || 0, (t.y || 0) + t.h, 0.47 * t.h) }));
+  if (!tables.length) return;
+  const cases = placed.filter((p) => p.shape === 8 && !p.hang);
+  const toward = (p) => (p.x - lens.ex) * lens.fx + (p.z - lens.ez) * lens.fz;   // its depth from the lens
+  for (const p of cases) {
+    const blocking = (q, s) => tables.some(({ t, b }) => toward(t) < toward(q) && over(caseBox(q, s), b) > 0.10);   // (a tenth of the smaller drawing: a corner behind a leg is no matter)
+    if (!blocking(p, 1)) continue;
+    const others = cases.filter((o) => o !== p);
+    /* (clear of the table, a case's width from every other case, and not
+       standing in front of or behind one as the lens sees it -- a stack
+       walked back into another read as one tower of three) */
+    const free = (q) => !blocking(q, 1) && others.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.5 * (o.w + q.w)
+      && over(caseBox(q), caseBox(o)) < 0.15);
+    let moved = false;
+    for (let k = 1; k <= 30 && !moved; k++) {
+      const q = { ...p, z: p.z - 0.1 * k };   // (back along its wall, away from the lens)
+      if (free(q)) { p.x = q.x; p.z = q.z; moved = true; }
+    }
+    if (moved) continue;
+    for (let s = 0.95; s >= 0.79; s -= 0.05) {   // (never under four-fifths: a drawn thing is not taken away)
+      if (!blocking(p, s)) { p.w *= s; p.h *= s; break; }
+    }
+  }
+}
+
 /* ROUND 61 REPAIR 160: EACH CASE ITS OWN KIND, NEVER ITS NEIGHBOUR'S (both
    of survey 49's weakest-judges on the Secret Passages: "about a dozen copies
    of one pale crate", "bare X-brace boxes"). PROP_FRAG's pcDeal draws a
@@ -2845,6 +2907,7 @@ export class Backdrop {
     const fixtures = this._fixtures(pal, room);
     const placed = fixtures
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
+    if (pal.regionKey === 'passages') caseClear160b(placed, this.lens);   // (round 61 repair 160b C)
     if (pal.regionKey === 'passages') caseKinds160(placed, pal.lights || [], this.lens);   // (round 61 repair 160)
     this._setPropProgram(placed, pal.regionKey);
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
