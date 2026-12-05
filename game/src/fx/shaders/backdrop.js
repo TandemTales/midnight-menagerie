@@ -34614,14 +34614,19 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
            blue -- see the tied sack) */
         float bw1 = 0.040*sqrt(max(1.0 - u1*u1, 0.0));
         float st1 = max(wfIn(abs(cm.y + bw1 - 0.200) - 0.018, px), wfIn(abs(cm.y + bw1 - 0.140) - 0.010, px));
-        vec3 red = vec3(0.46, 0.10, 0.07)*l1*(0.6 + 0.6*smoothstep(0.0, 0.55, cm.y));
         /* (round 61 repair 85: the two bands PRINTED on the hessian -- a red
            dye taken into the weave at the canvas's own value, its shade and
            its bounce, where they stood as a flat dark red block across the
            sack's foot: "a hard-edged reddish band", 82's judges and survey
            28's) */
         c1 = mix(c1, c1*vec3(1.18, 0.50, 0.40)*(0.85 + 0.25*pn86), st1*0.70*wfIn(s1, px));
-        vec2 bp = cm - vec2(-0.30 + 0.03*kq, 0.40);
+        /* (round 61 repair 157 C, survey 47's weakest judges: the brand "a
+           sticker". Printed INTO the hessian: bowed round the belly as the
+           bands are, shifted by the folds it is printed over, the red taken
+           into the cloth at the cloth's own value -- its folds' lit lips and
+           shade through it -- and given up where the slubs stand proud; the
+           brand's own noise tap is gone, the cloth's weave wears it) */
+        vec2 bp = cm + vec2(0.0, bw1 - 0.040 + 0.010*fo*smoothstep(0.62, 0.15, cm.y)) - vec2(-0.30 + 0.03*kq, 0.40);
         float oval = abs(length(bp/vec2(0.115, 0.080)) - 1.0)*0.080 - 0.0045;
         float sheaf = 1e3;
         for (int i = 0; i < 3; i++){
@@ -34630,8 +34635,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
           sheaf = min(sheaf, wfEll(bp - vec2(sxi*1.15, 0.040), vec2(0.009, 0.020)));
         }
         sheaf = min(sheaf, mmBox(bp - vec2(0.0, -0.022), vec2(0.020, 0.005), 0.002));
-        float brand = wfIn(min(oval, sheaf), px)*(0.65 + 0.35*smoothstep(0.25, 0.5, mmNoise(bp*70.0 + seed)));
-        c1 = mix(c1, red*0.85, brand*0.85*step(0.0, -s1));
+        float brand = wfIn(min(oval, sheaf), px)*(0.62 + 0.38*smoothstep(0.30, 0.70, pn86));
+        c1 = mix(c1, c1*vec3(0.78, 0.24, 0.18), brand*0.95*step(0.0, -s1));
         /* flour dusted down it from the mouth, and on its belly where the
            scoop has dripped */
         float dust = smoothstep(0.42, 0.68, cm.y)*(0.45 + 0.55*mmNoise(cm*vec2(18.0, 10.0) + seed))
@@ -34695,12 +34700,21 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
            '3'") its gallon size brushed on its belly in the same cobalt --
            the two bowls of a 3, reading the right way round */
         cA = mix(cA, vec3(0.16, 0.22, 0.46)*la, step(abs(a.y - 0.070), 0.010)*(1.0 - onBr)*0.85);
-        vec2 n3 = a - vec2(0.0, 0.175);
+        /* (round 61 repair 157 C, survey 47's weakest judges: the "3" "a
+           sticker". Brushed INTO the glaze: drawn round the crock -- closing
+           toward its sides, bowed as a ring round a round is seen from above
+           -- the cobalt a stain on the glaze at the glaze's own value, so the
+           crock's light, its turn and its dip line run on through it; the
+           brush running dry toward the end of each stroke. The 3's own noise
+           tap is gone) */
+        vec2 n3 = vec2(a.x*(1.0 + 0.40*ua*ua), a.y + 0.030*ua*ua) - vec2(0.0, 0.175);
         n3.x *= mir;
-        float three = min(abs(length((n3 - vec2(0.0, 0.026))*vec2(1.0, 1.15)) - 0.026) - 0.0060,
-                          abs(length((n3 + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065);
+        float bru = 0.60 + 0.70*smoothstep(-0.012, 0.022, n3.x);   // a brush's stroke: thin where it starts and lifts, full round the bowls
+        float three = min(abs(length((n3 - vec2(0.0, 0.026))*vec2(1.0, 1.15)) - 0.026) - 0.0060*bru,
+                          abs(length((n3 + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065*bru);
         three = max(three, -(n3.x + 0.010));
-        cA = mix(cA, vec3(0.13, 0.20, 0.48)*la, wfIn(three, px)*(1.0 - onBr)*0.88*(0.75 + 0.25*mmNoise(n3*90.0 + seed)));
+        float dry = 0.62 + 0.38*smoothstep(-0.030, 0.026, n3.y*0.4 - n3.x);   // the brush loaded at the 3's left ends, dry at its right
+        cA = mix(cA, cA*vec3(0.30, 0.42, 1.05), wfIn(three, px)*(1.0 - onBr)*0.92*dry);
         gkLay(col, ink, crockA, cA, px, 0.95);
         gkLay(col, ink, lidA, brown*(0.75 + 0.45*smoothstep(0.46, 0.50, a.y))*(0.8 + 0.3*kq*ua), px, 0.95);
         ink = max(ink, mmInkP(a.y - dipA, px, 0.8)*wfIn(crockA, px)*0.40);
