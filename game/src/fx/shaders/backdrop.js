@@ -34635,7 +34635,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
           sheaf = min(sheaf, wfEll(bp - vec2(sxi*1.15, 0.040), vec2(0.009, 0.020)));
         }
         sheaf = min(sheaf, mmBox(bp - vec2(0.0, -0.022), vec2(0.020, 0.005), 0.002));
-        float brand = wfIn(min(oval, sheaf), px)*(0.62 + 0.38*smoothstep(0.30, 0.70, pn86));
+        /* (round 61 repair 157b C, both 157 judges: the marks "thinning and
+           fading toward the edges where the surface turns away" -- the print
+           full where the belly faces us, thinner and fainter round its turn) */
+        float bt = 1.0 - 1.20*max(u1*u1 - 0.025, 0.0);
+        float brand = wfIn(min(oval, sheaf) + 0.0040*(1.0 - bt), px)*(0.62 + 0.38*smoothstep(0.30, 0.70, pn86))*bt;
         c1 = mix(c1, c1*vec3(0.78, 0.24, 0.18), brand*0.95*step(0.0, -s1));
         /* flour dusted down it from the mouth, and on its belly where the
            scoop has dripped */
@@ -34714,7 +34718,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
                           abs(length((n3 + vec2(0.0, 0.026))*vec2(1.0, 1.05)) - 0.029) - 0.0065*bru);
         three = max(three, -(n3.x + 0.010));
         float dry = 0.62 + 0.38*smoothstep(-0.030, 0.026, n3.y*0.4 - n3.x);   // the brush loaded at the 3's left ends, dry at its right
-        cA = mix(cA, cA*vec3(0.30, 0.42, 1.05), wfIn(three, px)*(1.0 - onBr)*0.92*dry);
+        float tt = 1.0 - 3.0*max(ua*ua - 0.010, 0.0);   // (repair 157b C) thinner and fainter where the crock turns away; full at its middle
+        cA = mix(cA, cA*vec3(0.30, 0.42, 1.05), wfIn(three + 0.0040*(1.0 - tt), px)*(1.0 - onBr)*0.92*dry*tt);
         gkLay(col, ink, crockA, cA, px, 0.95);
         gkLay(col, ink, lidA, brown*(0.75 + 0.45*smoothstep(0.46, 0.50, a.y))*(0.8 + 0.3*kq*ua), px, 0.95);
         ink = max(ink, mmInkP(a.y - dipA, px, 0.8)*wfIn(crockA, px)*0.40);
