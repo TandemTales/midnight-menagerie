@@ -49464,7 +49464,7 @@ void main(){
       float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
       vec3  wdH = tP*1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)))
                 + tT*vec3(0.92, 0.44, 0.21)*(0.92 + 0.16*hW)
-                + tK*1.10*(hW < 0.40 ? vec3(0.96, 0.30, 0.20) : (hW < 0.75 ? vec3(0.80, 0.40, 0.20) : vec3(0.86, 0.42, 0.22)));
+                + tK*(hW < 0.40 ? vec3(0.82, 0.30, 0.16) : (hW < 0.75 ? vec3(0.72, 0.38, 0.17) : vec3(0.80, 0.42, 0.19)));
       /* (round 61 repair 160b, both of 160's judges: its trunks and tea chests
          "pale, pink-beige and milky ... blank faces ... read as cardboard or
          plastic"; the old crates "dark, warm, planked". Every kind now in the
@@ -49500,8 +49500,9 @@ void main(){
       float bat = step(cw - bw, ax)*step(ax, cw);
       float rail = (step(cm.y, ch*rh) + step(ch*rT, cm.y))*step(ax, cw);
 #if MM_WINGS == 4
-      /* (repair 160: a trunk's "brace" is the slat along its lid line, level) */
-      float bs  = cm.x*0.92*(1.0 - tK) - (cm.y - ch*(0.5 + 0.17*tK))*(0.78 + 0.22*tK)*sg;
+      /* (repair 160: a trunk's "brace" is the slat along its lid line, level;
+         repair 160b: and a second across its lower third, the nearer of the two) */
+      float bs  = cm.x*0.92*(1.0 - tK) - (cm.y - ch*(0.5 + tK*mix(-0.20, 0.17, step(0.485*ch, cm.y))))*(0.78 + 0.22*tK)*sg;
 #else
       float bs  = cm.x*0.92 - (cm.y - ch*0.5)*0.78*sg;
 #endif
@@ -49700,6 +49701,14 @@ void main(){
         /* the arris where it turns from the front: a line of light on the lit face */
         sC *= 1.0 + 0.40*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(1.0, sLit);
         sC *= 1.0 - 0.45*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(sLit, 1.0);
+        /* (round 61 repair 160b, both of 160's judges: the old crates' "visible
+           shaded side" was planked; 160's trunks' a blank slab. A trunk's side
+           carries its slats on -- along its two lines and up its back edge --
+           a tea chest's its tin up both edges) */
+        float sSl = max(max(step(abs(yn - 0.67*ch), 0.05*ch), step(abs(yn - 0.30*ch), 0.05*ch)), step(0.86, su));
+        sC = mix(sC, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*sLit*(0.95 + 0.10*mmHash11(vSeed + 3.0)), tK*sSl);
+        sC *= 1.0 - 0.55*tK*(1.0 - smoothstep(0.0, lw, min(abs(abs(yn - 0.67*ch) - 0.05*ch), abs(abs(yn - 0.30*ch) - 0.05*ch))));
+        sC = mix(sC, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*sLit, tT*max(step(0.90, su), step(su, 0.06)));
         albedo = mix(albedo, sC, onS*in0);
         /* the lid: the top of the case, facing the lamps over it -- lit, its
            boards' ends a darker line front to back, its front arris a line of
