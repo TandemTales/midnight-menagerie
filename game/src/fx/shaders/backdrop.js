@@ -35314,6 +35314,10 @@ float ahRound(float v){ return sqrt(max(1.0 - v*v, 0.0)); }
    drum's box (a true distance) the outline's pixel turned a corner, so
    the rim stepped. Divided by its own gradient it is a pixel everywhere) */
 float ahEllX(vec2 p, vec2 r){ float k0 = length(p/r); return k0*(k0 - 1.0)/max(length(p/(r*r)), 1e-5); }
+/* (and outside only -- ahEllS: inside, the outline's field is as it was,
+   since the inside's gradient turns the drawing's normal and its lamp-light;
+   the coverage is read off f/|grad f| there, which is already a pixel) */
+float ahEllS(vec2 p, vec2 r){ float k0 = length(p/r); return (k0 - 1.0)*(k0 > 1.0 ? k0/max(length(p/(r*r)), 1e-5) : min(r.x, r.y)); }
 /* (round 61 repair 159 B: and its lid overhangs the drum by a centimetre --
    the lid's band a ring of its own, the top its ellipse) */
 /* (repair 159b A: the band its own box -- the one box whose width jumped
@@ -35321,7 +35325,7 @@ float ahEllX(vec2 p, vec2 r){ float k0 = length(p/r); return k0*(k0 - 1.0)/max(l
 float ahDrum(vec2 p, float r, float h, float e){
   float rl = r + 0.010;
   float side = min(mmBox(p - vec2(0.0, h*0.5), vec2(r, h*0.5), 0.004), mmBox(p - vec2(0.0, h - 0.0275), vec2(rl, 0.0275), 0.002));
-  return min(min(side, ahEllX(p - vec2(0.0, h), vec2(rl, rl*e))), ahEllX(p, vec2(r, r*e)));
+  return min(min(side, ahEllS(p - vec2(0.0, h), vec2(rl, rl*e))), ahEllS(p, vec2(r, r*e)));
 }
 float ahMir(float seed){ return mmHash11(seed*4.1 + 0.3) < 0.5 ? -1.0 : 1.0; }
 /* (repair 159 B: the stack stood up by the bottom box's own ellipse,
