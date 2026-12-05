@@ -49458,13 +49458,19 @@ void main(){
       float tT  = step(ty, 0.5), tP = step(1.5, ty), tK = 1.0 - tT - tP;
       float hW  = fract(vSeed*0.9213 + upC*0.57);
       float bw  = max(cw*(tP*(0.12 + 0.07*fract(vSeed*3.77 + upC*0.71)) + 0.10*tT + 0.11*tK), 0.035 - 0.011*tT);
-      float pp  = mix(ch, ch*pcPitch(ch0, vSeed, upC)/ch0, tP);
+      float pp  = mix(ch*(1.0 - 0.5*tT), ch*pcPitch(ch0, vSeed, upC)/ch0, tP);   // (repair 160b: a tea chest's two plywood sheets)
       float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
-      float bOn = step(0.50, fract(vSeed*4.47 + upC*0.29))*tP + tK;
+      float bOn = step(0.28, fract(vSeed*4.47 + upC*0.29))*tP + tK;   // (repair 160b: the packing case's brace as TIP's)
       float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
       vec3  wdH = tP*1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)))
-                + tT*vec3(1.22, 0.64, 0.27)*(0.88 + 0.26*hW)
-                + tK*(hW < 0.40 ? vec3(0.76, 0.50, 0.24) : (hW < 0.75 ? vec3(0.84, 0.30, 0.20) : vec3(0.58, 0.32, 0.17)))*(0.95 + 0.30*fract(hW*7.3));
+                + tT*vec3(0.92, 0.44, 0.21)*(0.92 + 0.16*hW)
+                + tK*1.10*(hW < 0.40 ? vec3(0.96, 0.30, 0.20) : (hW < 0.75 ? vec3(0.80, 0.40, 0.20) : vec3(0.86, 0.42, 0.22)));
+      /* (round 61 repair 160b, both of 160's judges: its trunks and tea chests
+         "pale, pink-beige and milky ... blank faces ... read as cardboard or
+         plastic"; the old crates "dark, warm, planked". Every kind now in the
+         old crate's value or under it: a tea chest dark stained plywood, a
+         trunk oxblood or brown leather or a dark stained wood -- no tan
+         canvas, no cream ply) */
 #else
       float bw  = max(cw*0.16, 0.035);
       float pp  = ch/3.0;                                   // three boards, as the relief's
@@ -49517,8 +49523,16 @@ void main(){
       albedo *= 1.0 - 0.45*brdOn*(1.0 - smoothstep(0.0, lw, bj))*step(0.55, brd)*(1.0 - brace)*tP;
       albedo *= 1.0 + 0.32*trim;
 #if MM_WINGS == 4
-      /* (repair 160: a tea chest's strips are tin, a trunk's slats honey oak) */
-      albedo = mix(albedo, (tT*vec3(0.72, 0.70, 0.64) + tK*vec3(1.10, 0.66, 0.32))*(lum*2.5 + 0.042)*(1.30 + 0.25*brd), trim*(1.0 - tP));
+      /* (repair 160: a trunk's slats honey oak. Repair 160b: honey, never
+         cream -- and a tea chest's frame nailed battens of its own wood, as the
+         crate's, its TIN only the narrow strip bent over each outer edge) */
+      albedo = mix(albedo, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
+      {
+        float tnW = max(0.30*bw, 1.4*lw);
+        float tin = tT*inC*step(ax, cw)*max(step(cw - tnW, ax), max(step(cm.y, tnW), step(ch - tnW, cm.y)));
+        albedo = mix(albedo, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*(1.05 + 0.20*brd), tin);
+        albedo *= 1.0 - 0.45*tT*inC*step(ax, cw)*(1.0 - smoothstep(0.0, lw, abs(min(cw - ax, min(cm.y, ch - cm.y)) - tnW)));   // (its inner edge, a line)
+      }
 #endif
       /* what is nailed over the boards stands proud of them: lit down the
          edge toward the key, shaded down the other */
@@ -49573,7 +49587,7 @@ void main(){
         float nDk = (1.0 - smoothstep(nr - lw*0.6, nr + lw*0.6, length(nq)))*nBig;
         albedo *= 1.0 - 0.62*max(nSh*(1.0 - nBig), nDk)*(1.0 - nHd)*nG;
         albedo = mix(albedo, vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), 0.90*nHd*nG);
-        float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp)*tP;   // (repair 160: a trunk's canvas and a chest's plywood sheet carry no board's grain)
+        float gG = brdOn*smoothstep(5.0*lw, 8.0*lw, pp)*(tP + tT);   // (repair 160: a trunk's leather carries no board's grain; repair 160b: a tea chest's plywood its figure)
         /* (round 61 repair 90, both of 89's judges: the lit fronts still "one
            smooth brown tone" -- grain, knots, nail heads. Three lines down
            each board now, each WAVERING gently along its length, a sin of the
@@ -49634,6 +49648,26 @@ void main(){
            follows the face it is painted on) */
         float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
         albedo *= 1.0 - 0.50*onS*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
+        /* (round 61 repair 160b, both of 160's judges: "leather straps, brass
+           corners, a ... banded lid". A trunk's two straps down its front,
+           over its slats, darker leather with a lit edge toward its lamp and a
+           shaded one away; a brass buckle on each under the lid line, its
+           frame lit, the strap seen dark through it) */
+        float sxo = ax - 0.52*cw;
+        float sW  = max(0.075*cw, 1.6*lw);
+        float sIn = sW - abs(sxo);                                       // in from the strap's edge
+        float onT = tK*fr*step(0.0, sIn);
+        float lit = step(0.0, sxo*sign(cm.x)*kx);
+        vec3  lth = vec3(0.50, 0.24, 0.13)*(lum*2.5 + 0.042)*(0.95 + 0.20*brd);
+        lth *= 1.0 + (1.0 - smoothstep(0.4*lw, 1.2*lw, sIn))*mix(-0.40, 0.40, lit);
+        albedo = mix(albedo, lth, onT);
+        vec2  bq  = vec2(abs(sxo), abs(cm.y - 0.47*ch));
+        vec2  bh  = vec2(1.40*sW, max(0.07*ch, 2.2*lw));
+        float bOut = max(bq.x - bh.x, bq.y - bh.y);
+        float bIn  = max(bq.x - bh.x + max(0.40*sW, 1.1*lw), bq.y - bh.y + max(0.40*sW, 1.1*lw));
+        float onBk = tK*fr*step(bOut, 0.0)*step(0.0, bIn)*step(1.6*lw, sW);
+        vec3  brs = vec3(0.78, 0.58, 0.28)*(lum*2.5 + 0.042)*(1.0 + 0.50*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));
+        albedo = mix(albedo, brs, onBk);
       }
       /* (round 61 repair 65: the side and the lid -- see cx0 above) */
       {
@@ -49677,6 +49711,7 @@ void main(){
         vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.75)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
         lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
+        lC *= 1.0 - 0.42*tK*step(abs(abs(cx0) - 0.52*cw0), max(0.075*cw0, 1.6*lw));   // (repair 160b: a trunk's straps over its lid)
         albedo = mix(albedo, lC, onL*in0);
         /* (round 61 repair 89: what of the case faces the boards' bounce --
            the front all of it, the side the lens sees about half, the lid,
