@@ -35671,6 +35671,12 @@ float trSD(vec2 m, vec2 msz, float seed, out float part){
   else r = trSD0(m, msz, seed, part);
   return r;
 }
+/* (round 61 repair 159, the link budget: the swept box and its case as
+   trSD0 finds them, for trPaint0's outline -- shapeField calls trSD with
+   the very m the paint is given (as the rug's, gRugRoll130), and the two
+   computed these from the same q, L and off; so the paint takes them and
+   does not sweep the trunk a second time) */
+float gTrSwept159 = 1e3, gTrSmall159 = 1e3;
 float trSD0(vec2 m, vec2 msz, float seed, out float part){
   float sc = msz.y/1.05;
   vec2 q = m/sc;
@@ -35686,7 +35692,9 @@ float trSD0(vec2 m, vec2 msz, float seed, out float part){
      front, and past the sweep's reach the front less the reach bounds it) */
   /* (round 47: swept exactly -- trHex, trLidS) */
   d = min(trBodyS(qf, L, -off), trLidS(qf, L, -off));
-  if (hasC > 0.5) d = min(d, trCaseS(qf, L, -off));
+  gTrSwept159 = d;
+  gTrSmall159 = 1e3;
+  if (hasC > 0.5) { float cs = trCaseS(qf, L, -off); d = min(d, cs); gTrSmall159 = mix(1e3, cs, hasC); }   // (the paint's own mix, so its value to the bit)
   /* the drop handle at the near end, standing proud of the outline */
   float ax = abs(qf.x);
   float hnd = abs(length(vec2(ax - L - 0.010, (q.y - 0.31)*1.4)) - 0.045) - 0.012;
@@ -35729,9 +35737,9 @@ vec3 trPaint0(vec2 m, vec2 msz, float seed, float px, float E, float kx, out flo
   float smallF = mix(1e3, trCase(q, L), hasSmall);
   /* the whole box swept back, for its outline */
   /* (round 47: swept exactly, as trSD) */
-  float swept = min(trBodyS(q, L, -off), trLidS(q, L, -off));
-  float smallS = trCaseS(q, L, -off);
-  float smallAll = mix(1e3, smallS, hasSmall);
+  /* (repair 159: as trSD0 found them -- gTrSwept159) */
+  float swept = gTrSwept159;
+  float smallAll = gTrSmall159;
   float dAll = min(swept, smallAll);
   /* the canvas: oxblood, bottle green or a dark navy, by the trunk */
   float tk = mmHash11(seed*8.3 + 0.7);
@@ -36058,7 +36066,7 @@ float dsForm(vec2 m, float H, out float torso){
   legs = min(legs, wgSegT0(m, vec2(0.0, 0.17*H), vec2(0.06, 0.03), 0.020));
   return min(min(torso, min(neck, knob)), min(min(pole, collar), legs));
 }
-float dsSD(vec2 m, vec2 msz, float seed){
+float dsSD0(vec2 m, vec2 msz, float seed){
   float k = dsKind(seed);
   float hw = msz.x*0.5 - 0.05;
   float d;
@@ -36102,9 +36110,18 @@ float dsSD(vec2 m, vec2 msz, float seed){
   d -= flare*0.06*(1.0 + 0.6*sin(m.x*17.0 + seed*4.0));
   return d;
 }
+/* (round 61 repair 159, the link budget: the sheet's outline kept as
+   shapeField finds it -- it calls dsSD with the very m dsPaint is given,
+   as the rug's (gRugRoll130) -- so the paint does not find it again) */
+float gDsD159 = 1e3;
+float dsSD(vec2 m, vec2 msz, float seed){
+  float d = dsSD0(m, msz, seed);
+  gDsD159 = d;
+  return d;
+}
 vec3 dsPaint(vec2 m, vec2 msz, float seed, float px, float E, float kx, out float ink, out float moon){
   float k = dsKind(seed);
-  float d = dsSD(m, msz, seed);
+  float d = gDsD159;   // (repair 159: as shapeField found it)
   ink = mmInkP(d, px, 1.4)*0.95;
   moon = 0.0;
   if (k > 2.5) {
