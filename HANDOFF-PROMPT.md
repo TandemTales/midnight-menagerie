@@ -1,6 +1,80 @@
-# Midnight Menagerie handoff · November 18, 2026
+# Midnight Menagerie handoff · December 4, 2026
 
-## START HERE (2026-11-18): read this first if you have never seen this project
+## START HERE (2026-12-04): read this first if you have never seen this project
+
+**What this is.** Midnight Menagerie is a co-op deckbuilder in the style of Slay the Spire. One to four Kids, each with a Companion, walk a haunted house wing by wing and play Tricks (cards) against its creatures. It is a browser game (plain ES modules, WebGL for the rooms) wrapped in Electron for Steam. This folder is the repository. Work happens on branch `dev`; `main` lags behind. The owner is Josh, who decides design. The standing rules are under "Rules that hold everywhere" below. They still hold, with one change: the loop's worktrees now live on **C:/UILOOP/s22/** and its evidence on **D:/UILOOP/s22out/**.
+
+**What the work is.** Josh's standing order is the **UI loop**: keep improving the game's look toward the painted samples in `UI/*.png`, one blind-judged repair at a time, "until perfected". His last instruction (12-04): "continue loop. do not stop to ask questions unless there is absolutely nothing else to work on. save all questions until that point and then ask all at once." **Push only when Josh says** (dev is local after the last push he approved).
+
+### Where it stopped (2026-12-04, evening)
+
+- **Dev's tip is `54e71aa4`,** clean apart from Josh's own untracked art and modified `tests/` captures. Never stage those.
+- **One uncommitted change in `game/src/core/renderer.js`** (also saved as `C:/UILOOP/s22/renderer-setTier-fix.patch`).
+  - It changes `setTier()`: choosing the tier already in use, other than 'auto', now resets the frame-time trim `_scaleAdjust` to 1 and resizes.
+  - **Why:** before this, a loaded machine shrank the render scale during warm-up, and a capture pinned to `--tier medium` kept the shrunk scale. Repair 158's builder found two runs of one build differing by 500k px of the control. The renderer's own comment says a chosen tier keeps its full scale, so this was a bug for players too.
+  - **Not yet tested.** Before committing, run `tests/steam-deck/run.py` and `tests/link-queue/check.py`. Then capture `foyer:parlor` twice with `room_batch` at `--tier medium` and check the two match (0 px > 8). Commit it on its own.
+- **Repair 158 (the dormitory's washstands) is JUDGED AND WON BUT NOT MERGED.**
+  - Branch `ui/r61-repair158` (`9ea7c436`, three commits on `54e71aa4`), worktree `C:/UILOOP/s22/r31`.
+  - Blind pair: 4-0, every room by 2 from both judges (`C:/UILOOP/s22/P158-judge1.md`, `-judge2.md`, key `P158-key.json`, pairs in `D:/UILOOP/s22out/P158`).
+  - **The only open gate is its link time.** The sleeping prop program must link at most +5% over its base and under 12 s.
+    - The builder measured x1.085 on a loaded machine (quartiles 0.93-1.29, so unproven). DXBC slots rose +3.8%.
+    - My 12-round re-time died after round 2 when the session ended (`D:/UILOOP/s22out/ev158/time-mine12.txt`).
+    - **Re-time it on a quiet machine** (Unreal closed, nothing else heavy), from `D:/UILOOP/s22out/ev158`:
+      `python ../ev155/linkab.py time 12 base=D:/UILOOP/s22out/ev158/base.json:sprop new=D:/UILOOP/s22out/ev158/C1.json:sprop ctl=D:/UILOOP/s22out/ev158/base.json:cprop`
+    - It prints `ratio-to-base` per program. `C1.json` is the builder's dump of part C. If you doubt that it matches `9ea7c436`, re-dump with `linkab.py dump PORT OUT.json` against a dev server running that branch.
+    - **x1.05 or under: merge.** Over that: give a builder a brief to win the time back pixel-identically, as repairs 147k, 150b and 155 did, then re-pair if pixels changed.
+  - **To merge,** from the main workspace:
+    1. `git merge --no-ff ui/r61-repair158 -F <message file>`. Write the message like `C:/UILOOP/s22/m147k.txt`.
+    2. `python tools/endings_guard.py --base HEAD`.
+    3. Put the merge hash into `C:/UILOOP/s22/v158.sh`, replacing `TIPHASH`.
+    4. Run it in the background: `bash v158.sh > v158/run.log 2>&1`. It runs link-queue, sleeping-quarters and steam-deck on port 8778 from worktree `C:/UILOOP/s22/base`, then captures `tip-*.png`.
+    5. Diff the `tip-` captures against `D:/UILOOP/s22out/ev158/after-*.png`. They should be 0 px if the renderer fix is in. The judged captures were pinned by `ev158/pinbatch.py`; if the fix is not in, capture through that instead.
+    6. Fill `C:/UILOOP/s22/writeup158.md`'s three placeholders (`RENDERERFIX`, `LINKLINE`, `TIPTESTS`), then `python C:/UILOOP/s22/append_writeup.py C:/UILOOP/s22/writeup158.md`.
+    7. Copy `P158-judge1.md`, `-judge2.md` and `P158-key.json` into `docs/ui-pass/` as `PAIRED-r61-repair158-judge1.md`, `-judge2.md` and `-key.json`, and commit.
+  - Its follow-up `C:/UILOOP/s22/BRIEF-158b.md` is written (`TIP` unset).
+- **No builder or judge is running,** and no process of the loop is left.
+- **Merges since survey 47: four** (134i, 155, 153c, 147k). 158 makes five. **Survey 48 is due after about one more merge.**
+
+### How one repair runs (the loop), with the exact files
+
+Everything is in `C:/UILOOP/s22/`:
+- the builder rules: `COMMON.md` (every brief says to read it)
+- one brief per repair: `BRIEF-<n>.md`
+- the judge prompt: built from `J153c-1.txt`'s head (copy `J147k-1.txt` / `J158-1.txt` and edit the tail)
+- the write-up appender: `append_writeup.py`, into `docs/ui-pass/ROUND-r61-repair-2026-11-06.md`
+- verify scripts: `v<n>.sh`
+- merge messages: `m<n>.txt`
+
+1. **Cut the branch** in the builder worktree: `cd C:/UILOOP/s22/r31 && git checkout -q -b ui/r61-repair<n> <dev tip>`. Set the brief's `TIP` to that hash.
+2. **Start one general-purpose agent** with: "Read `C:/UILOOP/s22/BRIEF-<n>.md` in full and do exactly what it says." It owns port 8733 and writes evidence to `D:/UILOOP/s22out/ev<n>/`. Only one builder runs at a time (one GPU).
+3. **Look at its before/after crops yourself.** The control `foyer:parlor` must differ by 0 px (> 8).
+4. **Build the blind pairs.** Copy after/before into `D:/UILOOP/s22out/P<n>/SURVEY-room-<wing>-<kind>-A/B.png` and write the key JSON. Then run two judge agents on `J<n>-1.txt` and `J<n>-2.txt`: in opposite orders, each opening on a new-is-A pair, and with no GPU.
+5. **Cut only a part BOTH judges reject.** If the parts are entangled, have the builder make a clean build of the rest and pair it again. Never merge a build no judge saw.
+6. **Merge `--no-ff` into dev with `-F`,** verify the tip, write it up, and copy the judges into `docs/ui-pass/`.
+7. **A flaw BOTH judges name in the winner becomes the next brief.** Make it a richer replacement, never a removal or dimming: those have lost every time.
+8. **Survey about every six merges.**
+   - Capture: `bash C:/UILOOP/s22/survey47.sh` with the tip and the folder changed (`S48`). It captures 17 rooms through `docs/ui-pass/survey-2026-11-10.py --rooms`.
+   - Then pair the changed rooms blind against `D:/UILOOP/s22out/S47/rooms`, and ask two "weakest" judges to rank all 17. Copy `prompt-S47-*.txt`.
+   - The write-up is `docs/ui-pass/SURVEY-2026-12-03-s47.md`'s twin.
+   - **Battery:** `bash battery147.sh` with the tip changed. Run it in the background, never beside another GPU job. It runs about 120 gates on port 8777; the known reds are in the ROUND doc.
+
+**Queue (ORDER), after 158:** 157 (kitchen baskets see-through), 156 (kennels stall wall), 149e, 154b, 150d, 134j, 155b, 153d, 147l, 140c, 129c, 148c, 151, 152, then 145b 115b 143b 142b 144b 141b 137d, 146, older. Every brief exists in `C:/UILOOP/s22/`; set its `TIP` when you cut its branch.
+
+**What wins and loses, learned the hard way:**
+- **What wins:** drawn structure, crisp, with a lit edge and a shaded edge, varied by seed.
+- **What loses:**
+  - noise used as texture;
+  - pale or milky washes;
+  - hard black dashes;
+  - any regular group of bright marks, which reads as light or as a stamp;
+  - removing or dimming anything;
+  - contact shadows or floor pools (Josh's standing rule: never add them, even when judges ask).
+- **Link budgets:** +5% per changed program, floors under 4 s, props under 12 s. Time links only as alternated fresh-browser ratios (`linkab.py`); absolute seconds lie when Unreal is open. Win time back pixel-identically first: `#define` what every room of a wing sets alike, and fold arithmetic.
+- **Never wrap `room_batch` in `gpu_slot`** (it deadlocks). Tests go through `python tools/gpu_slot.py -- python tools/on_port.py PORT <test>`.
+
+**The one saved question for Josh** (ask only when nothing else is left): should the bathhouse's tile field keep its current hues? Repair 155 kept them on purpose.
+
+## Earlier START HERE (2026-11-18), superseded by the section above; its rules and history still hold
 
 **What this is.** Midnight Menagerie is a co-op deckbuilder in the style of Slay the Spire. One to four Kids, each with a Companion, walk a haunted house wing by wing and play Tricks (cards) against its creatures. The game is a browser game (plain ES modules, WebGL for the rooms) wrapped in Electron for Steam. The repository is this folder. Work happens on branch `dev`; `main` lags behind. The owner is Josh, who decides design. Everything you need to know about how Josh wants things is below or in the questions file. Do not ask Josh what is already decided.
 
