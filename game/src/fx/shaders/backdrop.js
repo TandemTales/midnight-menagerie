@@ -49627,7 +49627,13 @@ void main(){
         float stD = abs(ax/stA + abs(cm.y - 0.5*ch)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
         float stR = max(abs(cm.y - 0.5*ch), ax - 0.62*stA);              // the bar through it
         float onS = 1.0 - smoothstep(0.4*lw, 1.4*lw, min(stD, stR));
-        albedo *= 1.0 - 0.50*onS*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw);
+        /* (round 61 repair 160 C, survey 49's judge B: "stencilled shipping
+           marks" -- and the house's rule: never a crisp decal. The mark is
+           old paint on the boards: faded, each board taking it at its own
+           strength, and rubbed thin along the grain in a dry stroke, so it
+           follows the face it is painted on) */
+        float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
+        albedo *= 1.0 - 0.50*onS*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
       }
       /* (round 61 repair 65: the side and the lid -- see cx0 above) */
       {
