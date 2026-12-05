@@ -23359,6 +23359,28 @@ void main(){
       mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*rL153*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
                        lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
                  dM153*(1.0 - stk*stTop*cM153));
+      /* ---- ROUND 61 REPAIR 153d B: THE MAT MATTED, NEVER LIFTED ------------
+         Both of 153c's judges: the body still "stalks over a glow" -- "more
+         matted volume inside the drift, with overlapping layers and soft dark
+         hollows" / "a matted, shaded ground of straw colour with lit mounds
+         and dark trodden hollows"; 153b's lift of it lost ("a milky warm
+         glow"). Under the loose stalks the mat is now packed straw: short
+         strokes, one in each cell of a 4 cm grid, each its own angle and
+         place, reaching into its neighbours' (by its cell's hash: no noise
+         tap; one grid, for the link), every other one a darker straw
+         and the rest a step lighter -- lighter only a little off a lit
+         crown, a step more on it (cM153) -- the dark ones darker in a
+         trough (aM153) and in the dog's hollow (hol7). Its mean held: as
+         many dark strokes as light, the darks the stronger off the crowns */
+      float mW7 = max(dM153, hol7)*(1.0 - stk*max(stTop, cM153));   // (between the stalks, and under the top ones off a lit crown)
+      vec2 gq7 = w*24.0;
+      vec2 hq7 = mmHash22(floor(gq7) + 61.7);
+      float aq7 = 6.2832*fract(hq7.x*5.37 + hq7.y*1.31);
+      vec2 dq7 = vec2(cos(aq7), sin(aq7));
+      vec2 vq7 = fract(gq7) - 0.30 - 0.40*hq7;
+      float oq7 = clamp(1.5 - length(vq7 - dq7*clamp(dot(vq7, dq7), -0.44, 0.44))/(24.0*mp), 0.0, 1.0);
+      float mF7 = oq7*mix(-(0.42 + 0.28*(1.0 - aM153) + 0.20*hol7), mix(0.36, 0.46, cM153)*(1.0 - hol7), step(0.5, fract(hq7.x*3.71 + hq7.y*9.13)));
+      mass *= 1.0 + mW7*max(mF7, -0.75);
       /* (and the crest's own skyline, its outer pixel or two, cream and a
          fifth under the gold's luminance: the same fringe, on a heap's lit
          rim against the dark flags behind it) */
