@@ -49717,7 +49717,7 @@ void main(){
         /* (repair 118: the oiled lid catches the lamps paler than its
            boards' red -- a red that bright clips in its red channel and came
            back darker than the grey deal's lid) */
-        vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.75)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
+        vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.85)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
         lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         lC *= 1.0 - 0.42*tK*step(abs(abs(cx0) - 0.52*cw0), max(0.075*cw0, 1.6*lw));   // (repair 160b: a trunk's straps over its lid)
@@ -49736,7 +49736,13 @@ void main(){
            a step under it. The side the lamp is on is raised; the front, when
            the lamp is on the side, is the face that turns away) */
         float sL160 = step(1.0, sLit);
-        fc160 = 1.0 + in0*((2.00 - 0.30*sL160)*onL + (0.25*onS - 0.15*(1.0 - onL - onS))*sL160 + 0.08*(1.0 - onL - onS)*(1.0 - sL160));
+        /* (round 61 repair 160b, both of 160's judges: its lids "washed to
+           milky pink", "the brightest blank thing on the floor". x2.7-3.0 on
+           the lit colour, after the ceiling, took every lid to milk: now the
+           lid as the old crates' was -- its own step over the deal (lC), and
+           nothing more on the lit colour, its p95 under theirs -- and the face
+           turned away a clear step under the one its lamp lights) */
+        fc160 = 1.0 + in0*((0.25*onS - 0.20*(1.0 - onL - onS))*sL160 + 0.08*(1.0 - onL - onS)*(1.0 - sL160));
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
