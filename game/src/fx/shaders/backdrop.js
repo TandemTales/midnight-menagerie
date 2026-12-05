@@ -35449,6 +35449,7 @@ float ahRugSD(vec2 m, float seed, out float part){
 /* (round 61 repair 159 A: the lantern's light on a hatbox's lit flank and
    its top, given off by main() as wgE -- 0 everywhere else) */
 vec3 gHat159 = vec3(0.0);
+float gHatSat159 = 0.0;   // (repair 159b C: on a hatbox's top -- its dyed paper keeps its chroma under the cap)
 vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, out float moon){
   float mir = ahMir(seed);
   vec2 p = vec2(m.x*mir, m.y);
@@ -35541,7 +35542,15 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     float tE = ahEllX(q - vec2(0.0, h), vec2(rl, rl*0.30));   // (repair 159b A: a distance -- ahEllX)
     float onT = w2In(tE, px);
     ink = mix(ink, ink0, onT);
-    c = mix(c, pap*vec3(1.12, 1.00, 0.82)*(0.80 + 0.30*smoothstep(-r, r, q.x*ls)), onT);
+    /* (repair 159b C, 159's judge 1: the pink and blue tops "lean milky and
+       grey", "the blue is a bit grey-lavender". The lantern's orange laid on
+       a blue paper is a grey: the ink blue keeps its own hue (the warmth
+       comes in its light, gHat159), and each top is its dye at full
+       strength, 1.45 from its grey -- and kept so under the cap) */
+    vec3 tc = pap*(pk < 1.5 ? vec3(1.12, 1.00, 0.82) : vec3(1.0));
+    tc = max(mix(vec3(dot(tc, vec3(0.299, 0.587, 0.114))), tc, 1.45), 0.0);
+    c = mix(c, tc*(0.80 + 0.30*smoothstep(-r, r, q.x*ls)), onT);
+    gHatSat159 = onT;
     /* the box above sits in its own shadow on this one's lid */
     if (i < 2) c *= 1.0 - 0.45*onT*(1.0 - smoothstep(0.0, 0.05, ahEll(q - vec2(0.0, h) - (ahHatO(i + 1) - ahHatO(i) - vec2(0.0, h)), vec2(ahHatR(i + 1) + 0.02, (ahHatR(i + 1) + 0.02)*0.30))));
     /* the cord round it, twisted */
@@ -35566,7 +35575,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     /* (repair 159 A) the turn, on the lit colour: the flank toward the
        lantern lit, past the middle a clear core going dark on the far
        side; the top a lit plane a step over the lit flank */
-    float sS = 0.64 + 0.96*smoothstep(-0.60, 0.80, a);
+    float sS = 0.60 + 1.20*smoothstep(-0.60, 0.85, a);   // (repair 159b C: the lit flank up, 1.60 -> 1.80, the far one down a step, 0.64 -> 0.60: judge 1, "the sides still fairly flat")
     /* (repair 159 B) the lid: its band turned as the drum is, on its own
        ring; a lit lip along its front where the top turns down into it,
        brightest toward the lantern; and under its edge, where it stands
@@ -35582,8 +35591,8 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
     float und = (1.0 - smoothstep(0.7, 2.0, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
     sS = mix(sS*(1.0 - 0.82*und), sL, lidB);
-    gWgShade = mix(sS, 1.85 + 0.40*smoothstep(-r, r, q.x*ls), onT);
-    gHat159 = c*E*vec3(1.00, 0.80, 0.56)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);
+    gWgShade = mix(sS, 1.89 + 0.41*smoothstep(-r, r, q.x*ls), onT);   // (repair 159b C: 1.85 -> 1.89, so the richer dye keeps the top's value)
+    gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
@@ -51445,6 +51454,9 @@ void main(){
 #endif
 #if MM_WINGS == 2
   if (vShape > 31.5 && (vShape < 37.5 || vShape > 38.5)) { satK = max(uPropSat, 0.40); satM = max(uPropSatMax, 0.58); }
+#if MM_SH36
+  satK = mix(satK, 0.52, gHatSat159); satM = mix(satM, 0.74, gHatSat159);   // (repair 159b C: a hatbox's top, its dyed paper -- gHatSat159)
+#endif
 #if MM_SH34
   /* (round 45 graft, HOWLITE's: the Lampworks' crates of lamps are deal and
      straw in the forge's light -- their own colour, as the bale's straw is
