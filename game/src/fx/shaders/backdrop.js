@@ -43784,8 +43784,11 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      was 0.030 of the bed's measure, under three pixels at the near beds.
      Wider, held to at least five pixels, and soft: it fades from the sheet's
      edge to nothing, never a line) */
-  float sCo = max(0.060, 8.0*px);
-  float sCast = smoothstep(sCo, 0.0, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
+  /* (round 61 repair 149e A: and twice as wide again, darkest at the
+     sheet's edge and rounding off to nothing, never a band) */
+  float sCo = max(0.120, 16.0*px);
+  float sCt = 1.0 - clamp(max((q.x - xs)*1.6, shY - q.y)/sCo, 0.0, 1.0);
+  float sCast = sCt*sCt*step(0.0, max(q.x - xs, shY - q.y));
   /* (round 61 repair 149c C, both of 149b's judges, on 149's fall: "a
      real lit crest where the quilt turns over the mattress edge" -- the
      roll's light was laid in the paint, wide and pressed flat on the knee.
@@ -43802,10 +43805,16 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      a band of shade about four pixels deep, darkest where the cloth turns
      under the roll, easing back into the fall before the patchwork
      resumes. The folds, their phase and the hem as 149 left them) */
-  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(3.2*px, 0.028, 0.056);
+  /* (round 61 repair 149e A, both of 149d's judges: "narrow enough to risk
+     a line" -- the band held its full depth from a tenth to half its reach
+     and ended in a pixel. Twice the reach in pixels, and a rounded falloff:
+     darkest just under the crest, easing out to nothing with no plateau and
+     no lower edge; its core never deeper than 149d's) */
+  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(6.4*px, 0.056, 0.112);
   float u149 = (ty - 0.006)/tw149, v149 = (0.006 - tw149 - ty)/hs149;
+  float w149 = 1.0 - clamp(v149, 0.0, 1.0);
   float fC149 = (1.0 + 0.85*(0.85 + 0.15*fh)*smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149))
-              *(1.0 - 0.55*smoothstep(-0.10, 0.12, v149)*smoothstep(1.0, 0.50, v149));
+              *(1.0 - 0.62*smoothstep(-0.05, 0.06, v149)*w149*w149);   // (at most 0.55 deep, 149d's core)
   float f149 = mix((1.0 - 0.48*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
