@@ -35060,9 +35060,8 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float veg = min(min(cab, min(on1, on2)), min(car, leek));
     /* (round 61 repair 157b B) its inside, seen over the front rim: the far
        wall's inner face up to the far rim, behind the produce */
-    float inner = mmBox(q - vec2(0.0, 0.4025), vec2(0.335, 0.0475), 0.020);
-    float farRim = mmBox(q - vec2(0.0, 0.446), vec2(0.340, 0.012), 0.011);
-    d = min(min(min(body, rim), min(hnd, veg)), min(inner, farRim));
+    float inner = mmBox(q - vec2(0.0, 0.4065), vec2(0.340, 0.0515), 0.012);
+    d = min(min(min(body, rim), min(hnd, veg)), inner);
     if (!paint) return d*sc;
     vec3 wick = vec3(0.56, 0.40, 0.20)*(0.85 + 0.25*mv);
     /* ROUND 61 REPAIR 157 B, survey 47's weakest-judge A on the two
@@ -35081,16 +35080,13 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        inner face in the near wall's shade, deepest down by the front rim and
        lit toward its own top on the side away from the fire (the fire's
        light falls in on it), its courses faint in the dark; the far rim a
-       round rod, lit on its top, lashed as the front rim is. The produce's
+       round rod along its top, lit on its upper face. The produce's
        undersides turn dark where they go down into it) */
     {
-      vec3 inC = wick*(0.18 + 0.26*smoothstep(0.36, 0.44, q.y))*(0.80 + 0.40*smoothstep(-0.9, 0.9, -kq*q.x/0.33))
-               *(0.84 + 0.16*wfRound(2.0*fract(q.y/0.028) - 1.0)*mmLod(0.028, qpx));
-      gkLay(col, ink, inner, inC, qpx, 0.6);
-      float fv = clamp((q.y - 0.446)/0.023, -1.0, 1.0);
-      float fw = mix(0.80, 0.45 + 0.60*wfRound(2.0*fract(q.x/0.030 - fv*0.45) - 1.0), mmLod(0.030, qpx));
-      float fs = (0.42 + 0.58*wfRound(fv))*(0.60 + 0.55*smoothstep(-0.45, 0.85, fv))*mix(0.78, 1.10, smoothstep(-0.85, 0.85, kq*q.x/0.34));
-      gkLay(col, ink, farRim, wick*1.06*fs*fw, qpx, 0.8);
+      vec3 inC = wick*(0.18 + 0.26*smoothstep(0.36, 0.44, q.y))*(0.80 + 0.40*smoothstep(-0.9, 0.9, -kq*q.x/0.33));
+      float fv = clamp((q.y - 0.446)/0.012, -1.0, 1.0);
+      vec3 frC = wick*1.06*(0.42 + 0.58*wfRound(fv))*(0.60 + 0.55*smoothstep(-0.45, 0.85, fv))*mix(0.78, 1.10, smoothstep(-0.85, 0.85, kq*q.x/0.34));
+      gkLay(col, ink, inner, mix(inC, frC, smoothstep(0.431, 0.437, q.y)), qpx, 0.6);
     }
     float seat = 0.46 + 0.54*smoothstep(0.365, 0.45, q.y);   // the produce going down into the basket
     /* the melon and the onions, ONE round each pixel (the nearest; they do
