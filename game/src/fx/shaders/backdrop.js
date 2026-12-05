@@ -43683,6 +43683,14 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      just read lighter" -- the catchlight line was a grey, which the lamps
      made a paler tan. A candle gold at the same value) */
   vec3 ironL = vec3(0.62, 0.44, 0.17);
+  float pX = q.x < 0.0 ? (q.x < HX + HW*0.5 ? HX : HX + HW) : (q.x > FX - FW*0.5 ? FX : FX - FW);
+  float pW = q.x < 0.0 ? (q.x < HX + HW*0.5 ? 0.046 : 0.036) : (q.x > FX - FW*0.5 ? 0.044 : 0.034);
+  float pu = clamp(kq*(q.x - pX)/pW, -1.0, 1.0);
+  /* (round 61 repair 149e B: on each post one short glint on the specular
+     line, under the collar, where it runs brightest -- a warm white in the
+     paint, lifted on the lit colour below) */
+  float pG149 = smoothstep(0.9*px, 0.3*px, abs(pu - clamp(1.0 - 1.6*px/pW, 0.0, 0.42))*pW)*smoothstep(max(0.012, 1.3*px), 0.0, abs(q.y - (q.x < 0.0 ? 1.14 : 0.86)));
+  ironL = mix(ironL, vec3(1.0, 0.88, 0.66), pG149);
   wfLay(col, ink, headE, mix(iron, ironL, clamp(max(lp, lpH*wfIn(hTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, footE, mix(iron, ironL, clamp(max(lp, lpF*wfIn(fTop, px)), 0.0, 1.0)*0.85), px, 0.95);
   wfLay(col, ink, rail, mix(iron, ironL, smoothstep(0.016, 0.0, abs(q.y - 0.388))*0.8), px, 0.9);
@@ -43708,7 +43716,10 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
   const float XC = FX - 0.12;                  // where the cloth turns round the foot
   float endF = clamp((q.x - XC)/max(px, 1e-5) + 0.5, 0.0, 1.0);
   const float PS = 0.15;
-  vec2 pq = vec2(q.x + 0.032*fs*fd + max(q.x - XC, 0.0)*1.6, 0.40 - ty*vs + 0.016*fh*fd*step(ty, 0.0))/PS;
+  /* (round 61 repair 149e C, 149d's judge 1: "slight sag between posts" --
+     down the fall the rows bow a little lower midway between the posts, the
+     layout and the folds as they were) */
+  vec2 pq = vec2(q.x + 0.032*fs*fd + max(q.x - XC, 0.0)*1.6, 0.40 - ty*vs + 0.016*fh*fd*step(ty, 0.0) - 0.030*drop*(1.0 - (q.x/0.92)*(q.x/0.92)))/PS;
   vec2 pc = floor(pq);
   vec2 pf = fract(pq) - 0.5;
   float ph = mmHash21(pc + floor(seed*7.0));
@@ -43784,8 +43795,11 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      was 0.030 of the bed's measure, under three pixels at the near beds.
      Wider, held to at least five pixels, and soft: it fades from the sheet's
      edge to nothing, never a line) */
-  float sCo = max(0.060, 8.0*px);
-  float sCast = smoothstep(sCo, 0.0, max((q.x - xs)*1.6, shY - q.y))*step(0.0, max(q.x - xs, shY - q.y));
+  /* (round 61 repair 149e A: and twice as wide again, darkest at the
+     sheet's edge and rounding off to nothing, never a band) */
+  float sCo = max(0.120, 16.0*px);
+  float sCt = 1.0 - clamp(max((q.x - xs)*1.6, shY - q.y)/sCo, 0.0, 1.0);
+  float sCast = sCt*sCt*step(0.0, max(q.x - xs, shY - q.y));
   /* (round 61 repair 149c C, both of 149b's judges, on 149's fall: "a
      real lit crest where the quilt turns over the mattress edge" -- the
      roll's light was laid in the paint, wide and pressed flat on the knee.
@@ -43802,11 +43816,29 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      a band of shade about four pixels deep, darkest where the cloth turns
      under the roll, easing back into the fall before the patchwork
      resumes. The folds, their phase and the hem as 149 left them) */
-  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(3.2*px, 0.028, 0.056);
+  /* (round 61 repair 149e A, both of 149d's judges: "narrow enough to risk
+     a line" -- the band held its full depth from a tenth to half its reach
+     and ended in a pixel. Twice the reach in pixels, and a rounded falloff:
+     darkest just under the crest, easing out to nothing with no plateau and
+     no lower edge; its core never deeper than 149d's) */
+  float tw149 = clamp(1.8*px, 0.017, 0.032), hs149 = clamp(6.4*px, 0.056, 0.112);
   float u149 = (ty - 0.006)/tw149, v149 = (0.006 - tw149 - ty)/hs149;
+  float w149 = 1.0 - clamp(v149, 0.0, 1.0);
   float fC149 = (1.0 + 0.85*(0.85 + 0.15*fh)*smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149))
-              *(1.0 - 0.55*smoothstep(-0.10, 0.12, v149)*smoothstep(1.0, 0.50, v149));
+              *(1.0 - 0.62*smoothstep(-0.05, 0.06, v149)*w149*w149);   // (at most 0.55 deep, 149d's core)
   float f149 = mix((1.0 - 0.48*sCast)*fC149, (1.0 - 0.26*smoothstep(sCw, 0.0, abs(sCd)))*(1.0 + 0.14*wfRound(clamp(sxF*2.2 - 1.2, -1.0, 1.0)))*(1.0 - 0.22*smoothstep(0.25, 0.0, sxF)), sheet);
+  /* (round 61 repair 149e C, both of 149d's judges: "the blocks are still
+     flat colour tiles", "the far row ... merge into one striped mass with no
+     fold or drape". Stitched cloth on the LIT colour, where the knee cannot
+     press it flat: each seam a thin darker line with the patch's lit lip
+     beside it, at the paint's own lod; and at each bed's foot the cloth
+     turning round the mattress's end -- the end face a step down when it is
+     turned from the candle, and a soft fold of shade just past the lit
+     arris -- so each bed's quilt ends where the next begins) */
+  float eD149 = q.x - XC;
+  float cr149 = 1.0 - smoothstep(-1.0, 0.15, u149)*smoothstep(1.30, 0.55, u149);   // (149e C: off the crest, which 149d set)
+  f149 *= mix((1.0 - 0.20*seam*lodP*cr149)*(1.0 + 0.26*lip*lodP*(1.0 - bandB)*cr149)
+              *(1.0 - 0.11*endF*(1.0 - kq))*(1.0 - 0.40*smoothstep(0.8*px, 1.8*px, eD149)*smoothstep(6.0*px, 2.5*px, eD149)), 1.0, sheet);
   bC = mix(bC, shC, sheet);
   wfLay(col, ink, blank, bC, px, 0.95);
   ink = max(ink, (mmInkP(q.x - xs, px, 1.0)*step(shY, q.y)*0.7 + mmInkP(q.y - shY, px, 0.9)*step(q.x, xs)*0.5 + mmInkP(q.x - xs + 0.07, px, 0.7)*sheet*0.30)*wfIn(blank, px));
@@ -43853,7 +43885,18 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      the candle itself: a small hard near-white spot, edged in under half a
      pixel at the near beds) */
   float kC = smoothstep(0.26, 0.17, length(kh));
-  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.76, 0.34)*0.70*kS + vec3(1.0, 0.98, 0.94)*2.40*kC, px, 0.95);
+  /* (round 61 repair 149e B, both of 149d's judges: "a small, sharp,
+     candle-warm specular and a reflected rim on the shadow side", "a single
+     specular glint on each brass knob and post, picking out the candle as a
+     point of light". On each knob the candle itself, a warm white spot about
+     two pixels across on the candle's side just above the sheen; round its
+     shadow side a thin warm rim a pixel in from the edge -- in the paint and
+     on the lit colour below) */
+  float kR149 = kH ? (kN ? 0.058 : 0.048) : (kN ? 0.054 : 0.044);
+  float kG149 = smoothstep(1.1*px, 0.35*px, length(kp - vec2(0.36*kq, 0.56))*kR149)*smoothstep(0.4*px, 1.6*px, (1.0 - length(kp))*kR149);   // (never on the silhouette's edge)
+  float kRim149 = smoothstep(1.8*px, 0.5*px, (1.0 - length(kp))*kR149)*smoothstep(-0.10, 0.45, -(0.78*kq*kp.x + 0.62*kp.y));
+  wfLay(col, ink, min(knobs, fknob), brass*(0.16 + 1.10*kl) + vec3(1.0, 0.76, 0.34)*0.70*kS + vec3(1.0, 0.98, 0.94)*2.40*kC
+        + vec3(1.0, 0.90, 0.72)*2.0*kG149 + vec3(1.0, 0.78, 0.52)*0.70*kRim149, px, 0.95);
   /* the pot: white china, a blue band */
   vec3 china = vec3(0.86, 0.86, 0.84)*(0.6 + 0.5*wfRound(clamp((q.x - 0.18)/0.10, -1.0, 1.0)));
   china = mix(china, vec3(0.20, 0.30, 0.62), mmInkP(q.y - 0.10, px, 1.6));
@@ -43883,9 +43926,6 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      colour (gWgShade): the side toward the candle as it was, a dark core
      shadow past the middle, a thin reflected light at the far edge; each
      knob a ball turned from the candle and from above, its catchlight kept) */
-  float pX = q.x < 0.0 ? (q.x < HX + HW*0.5 ? HX : HX + HW) : (q.x > FX - FW*0.5 ? FX : FX - FW);
-  float pW = q.x < 0.0 ? (q.x < HX + HW*0.5 ? 0.046 : 0.036) : (q.x > FX - FW*0.5 ? 0.044 : 0.034);
-  float pu = clamp(kq*(q.x - pX)/pW, -1.0, 1.0);
   float pCore = smoothstep(0.25, -0.25, pu)*(1.0 - 0.70*smoothstep(-0.45, -0.78, pu));
   float pOn = wfIn(min(min(hpN, hpF), min(fpN, fpF)), px)*(1.0 - wfIn(min(min(blank, pil), min(knobs, fknob)), px))*(1.0 - wfIn(min(min(hCol, fCol), rail), px));
   vec3 kn = vec3(kp, sqrt(max(1.0 - dot(kp, kp), 0.0)));
@@ -43902,7 +43942,13 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
      -- the range grown from both ends: the core a step deeper on the far
      side of each post and the lower far side of each knob, the specular
      line a step brighter; nothing lit dimmed) */
-  gWgShade *= (1.0 - 0.72*pCore*pOn)*(1.0 + 0.90*pSp149*pOn)*(1.0 + (0.35*kS + 0.95*kC - 0.84*kCore*(1.0 - kS))*wfIn(min(knobs, fknob), px));
+  /* (round 61 repair 149e B: the knob's glint and rim on the lit colour,
+     the core easing under the rim; on each post one short glint on the
+     specular line, under the collar, where it runs brightest. The cores as
+     149d set them) */
+  kCore *= 1.0 - kRim149;
+  gWgShade *= (1.0 - 0.72*pCore*pOn)*(1.0 + 0.90*pSp149*pOn)*(1.0 + 1.8*pG149*pOn)
+            *(1.0 + (0.35*kS + 0.95*kC - 0.84*kCore*(1.0 - kS) + 3.2*kG149 + 2.0*kRim149)*wfIn(min(knobs, fknob), px));
   gWfCol = col; gWfInk = ink;
   return d;
 }
