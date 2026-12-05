@@ -25208,11 +25208,11 @@ void main(){
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     float k155 = inB7*smoothstep(2.6, 4.6, min(hpx7.x, hpx7.y));
     float xc155 = lp7.x - (hs7.x + 0.5)*0.5*S7;                           // across the half-tile, from its middle
-    float sp155 = (fract(hh7*7.13 + 0.31) - 0.5)*0.012;                    // its two pieces' joint, a little off the middle
+    float sp155 = (fract(hh7*7.13 + 0.31) - 0.5)*0.020;                    // its two pieces' joint, a little off the middle (155b C: up to a centimetre, not 6 mm)
     float pc155 = step(sp155, xc155);                                      // which piece, across the room
     float th155 = fract(hh7*(13.73 + 6.11*pc155) + 0.37*pc155);            // ...each its own
-    vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7) - k155*vec2(0.0035, 0.0045)*fract(th155*vec2(5.31, 11.37));   // the tile's middle joint, each piece set in from it its own
-    eh7.x = min(eh7.x, mix(1.0, abs(xc155 - sp155) - 0.0015 - 0.0030*fract(th155*7.93), k155));                              // ...and the joint between the two
+    vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7) - k155*vec2(0.0060, 0.0070)*fract(th155*vec2(5.31, 11.37));   // the tile's middle joint, each piece set in from it its own (155b C: up to 6-7 mm, so some are off square)
+    eh7.x = min(eh7.x, mix(1.0, abs(xc155 - sp155) - 0.0015 - 0.0045*fract(th155*7.93), k155));                              // ...and the joint between the two
     vec2 lH7 = vec2(mmLod(0.5*S7, mq7.x), mmLod(0.5*S7, mq7.y));
     float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*lH7.x,
                     (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7*(1.0 - k155));   // (127d A: not where the key is a line)
@@ -25278,10 +25278,16 @@ void main(){
     float bC127 = mmLum(tile);   // (127d B: this tile's value before its glaze)
 #if MM_FLOORX == 0
     tile *= 1.0 + (hv7 - 0.5)*(0.32 + 0.20*nr7)*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
-              + (mix(hh7, th155, k155) - 0.5)*mix(0.24, 0.30, k155)*inB7*lodP;   // (127b C: each half-tile of the border its own; 155 A: each near tile's value spread six-tenths again as wide, tile by tile, never a checker -- and each tessera its own)
+              + (mix(hh7, th155, k155) - 0.5)*mix(0.24, 0.40, k155)*inB7*lodP;   // (155b C: the tesserae's values a third again as wide)   // (127b C: each half-tile of the border its own; 155 A: each near tile's value spread six-tenths again as wide, tile by tile, never a checker -- and each tessera its own)
     /* (155 A: a tessera's far edge lit, and the band lifted by what its
        wider joints take, so its mean holds) */
-    tile *= 1.0 + k155*(0.30*clamp(1.0 - (mix(0.5*S7, S7, hs7.y) - lp7.y)/max(0.008, 1.6*mq7.y), 0.0, 1.0) + 0.08);
+    /* (ROUND 61 REPAIR 155b C, repair 155's two judges: "the highlight
+       broken at every joint", "slightly irregular sizes, values and grout".
+       Each tessera's lit far edge its own strength, and stopped short of
+       its side joints, so the light along a run of them breaks at every
+       joint; the band lifted a little more for its wider joints) */
+    tile *= 1.0 + k155*(0.30*(0.25 + 1.30*fract(th155*3.71))*clamp(1.0 - (mix(0.5*S7, S7, hs7.y) - lp7.y)/max(0.008, 1.6*mq7.y), 0.0, 1.0)
+                        *smoothstep(0.0, max(0.005, 1.6*mq7.x), min(eh7.x, min(e7.x, e7.y))) + 0.13);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
@@ -25343,7 +25349,24 @@ void main(){
     /* (127b C: each near tile's far bevel lit only as far as its own tilt
        turns it to the light -- some bright, some dull, at the same mean --
        and the near edge in front of each sunk joint a shade deeper) */
+#if MM_FLOORX == 0
+    /* (ROUND 61 REPAIR 155c C, repair 155's judge 2: "A runs its lit bevel
+       as one unbroken bright line along every tile row (ruled-paper look,
+       strongest in the dark right rows)"; and of 155b's, which lit only
+       some tiles, in short bright runs: "isolated short white dashes on only
+       some tiles, which read as stray streaks". Every near tile keeps a lit
+       lip on its far bevel, its own strength by its own tilt (0.30 to 1.20
+       of the light, where 127b's ran 0.45 to 1.55 -- the brightest held
+       down so none is a white dash), and along it each lip fades to about
+       half its strength over a run of its own -- coming up from a fifth of
+       the way along, falling off toward the far corner -- so the light
+       changes from tile to tile at every joint and never rules a row) */
+    float rb155 = lp7.x/S7;
+    float tb7 = mix(1.0, (0.30 + 0.90*smoothstep(-0.35, 0.95, tl7.y))
+                         *(0.50 + 0.50*smoothstep(0.0, 0.12, rb155 - 0.20*fract(h7*7.31))*(1.0 - smoothstep(0.0, 0.12, rb155 - 0.70 - 0.30*fract(h7*4.53)))), nr7*lodY);
+#else
     float tb7 = mix(1.0, 0.45 + 1.10*smoothstep(-0.6, 0.9, tl7.y), nr7*lodY);
+#endif
     tile *= 1.0 + ((0.90 + 1.80*kC7)*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;   // (127d B: a cobalt tile's far bevel)
 #if MM_FLOORX == 0
     float bv155 = fb7*vis7.w*tb7*lodY*nr7*(1.0 - inB7);   // (155 A: the near field's far bevels, for their cool light -- with the glint, gl127)
