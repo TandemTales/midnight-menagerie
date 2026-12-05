@@ -12819,12 +12819,26 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     float pxl = u - (pi + 0.5)*0.38;
     float pk = mmHash11(pi*2.9 + uSeed);
     float peg = mmCover(-(length(vec2(pxl, q.y - LY + 0.03)) - 0.025));
-    float lead = mmInkP(abs(pxl) - 0.02 - 0.03*(LY - q.y), px, 1.4)*step(LY - 0.30 - 0.15*pk, q.y)*step(q.y, LY)*step(0.35, pk);
-    float collar = mmInkP(length(vec2(pxl, (q.y - (LY - 0.36 - 0.15*pk))*1.3)) - 0.08, px, 2.2)*step(0.35, pk);
+    float lead = mmInkP(abs(pxl) - 0.02 - 0.03*(LY - q.y), px, 1.4)*step(LY - 0.30 - 0.10*pk, q.y)*step(q.y, LY)*step(0.35, pk);
+    /* (156 B -- survey 47: "the red rings are outline circles hanging in the
+       dark". Each lead ends in its tie RING, round iron: a band with body, a
+       lit crescent on its outer edge toward the lantern and up, and its
+       inner edge dark -- brightest in the lantern's cone, a glint outside it;
+       the longest leads a hand shorter, so no ring hangs over a plate) */
+    vec2 rq = vec2(pxl, (q.y - (LY - 0.36 - 0.10*pk))*1.3);
+    float rr0 = length(rq);
+    float rx = (rr0 - 0.08)/0.019;                     // across the iron, -1 inside to +1 outside
+    float collar = KCV(0.019 - abs(rr0 - 0.08))*step(0.35, pk);
+    float cres = smoothstep(0.15, 0.75, dot(rq/max(rr0, 1e-4), vec2(lside*0.55, 0.835)))*smoothstep(-0.35, 0.45, rx);
+    float rCone = clamp(cone*1.6, 0.0, 1.0);
+    vec3 ringC = mix(iron*1.6*(0.55 + 0.45*smoothstep(-1.0, 0.0, rx)), lampC*(0.30 + 0.70*rCone), cres);
     vec3 leather = mix(vec3(0.40, 0.12, 0.06), vec3(0.20, 0.12, 0.08), step(0.7, pk))*(lum*2.0 + 0.010);
-    col = mix(col, leather, clamp(lead + collar, 0.0, 1.0));
+    col = mix(col, leather, lead);
+    col = mix(col, ringC, collar);
+    emitW += collar*cres*(0.04 + 0.22*rCone);
     col = mix(col, brass, peg);
-    gInk = max(gInk, clamp(lead + collar, 0.0, 1.0)*0.25);
+    gInk = max(gInk, lead*0.25);
+    penN(abs(rr0 - 0.08) - 0.019, 1.0, 0.55*step(0.35, pk));
     /* a lantern on its hook between every third pair of stalls */
     float lpI = floor((u + SW*1.5)/(SW*3.0));
     float lpx = u + SW*1.5 - (lpI + 0.5)*SW*3.0;
