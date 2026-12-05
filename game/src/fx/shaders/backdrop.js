@@ -49458,7 +49458,7 @@ void main(){
       float tT  = step(ty, 0.5), tP = step(1.5, ty), tK = 1.0 - tT - tP;
       float hW  = fract(vSeed*0.9213 + upC*0.57);
       float bw  = max(cw*(tP*(0.12 + 0.07*fract(vSeed*3.77 + upC*0.71)) + 0.10*tT + 0.11*tK), 0.035 - 0.011*tT);
-      float pp  = mix(ch*(1.0 - 0.5*tT), ch*pcPitch(ch0, vSeed, upC)/ch0, tP);   // (repair 160b: a tea chest's two plywood sheets)
+      float pp  = mix(ch*(1.0 - 0.5*tT - 0.665*tK), ch*pcPitch(ch0, vSeed, upC)/ch0, tP);   // (repair 160b: a tea chest's two plywood sheets, a trunk's three panels between its slats)
       float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
       float bOn = step(0.28, fract(vSeed*4.47 + upC*0.29))*tP + tK;   // (repair 160b: the packing case's brace as TIP's)
       float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
@@ -49502,7 +49502,7 @@ void main(){
 #if MM_WINGS == 4
       /* (repair 160: a trunk's "brace" is the slat along its lid line, level;
          repair 160b: and a second across its lower third, the nearer of the two) */
-      float bs  = cm.x*0.92*(1.0 - tK) - (cm.y - ch*(0.5 + tK*mix(-0.20, 0.17, step(0.485*ch, cm.y))))*(0.78 + 0.22*tK)*sg;
+      float bs  = cm.x*0.92*(1.0 - tK) - (cm.y - ch*(0.5 + tK*mix(-0.165, 0.17, step(0.5*ch, cm.y))))*(0.78 + 0.22*tK)*sg;
 #else
       float bs  = cm.x*0.92 - (cm.y - ch*0.5)*0.78*sg;
 #endif
@@ -49705,7 +49705,7 @@ void main(){
            shaded side" was planked; 160's trunks' a blank slab. A trunk's side
            carries its slats on -- along its two lines and up its back edge --
            a tea chest's its tin up both edges) */
-        float sDy = min(abs(yn - 0.67*ch), abs(yn - 0.30*ch));   // to the nearer slat
+        float sDy = min(abs(yn - 0.67*ch), abs(yn - 0.335*ch));   // to the nearer slat
         sC = mix(sC, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*sLit, tK*max(step(sDy, 0.05*ch), step(0.86, su)));
         sC *= 1.0 - 0.55*tK*(1.0 - smoothstep(0.0, lw, abs(sDy - 0.05*ch)));
         sC = mix(sC, vec3(0.50, 0.48, 0.45)*(lum*2.5 + 0.042)*sLit, tT*max(step(0.90, su), step(su, 0.06)));
