@@ -52418,19 +52418,28 @@ void main(){
        were ruled lines across the ball, a far one's sprays a little larger
        than the leaf's, as a painter would put them; each row its own shift
        and each spray well off its row, so no row is ruled) */
-    float sz162 = max(0.042, 4.5*px162);
-    vec2 sc162 = (vUv - vec2(0.5, 0.0))*vSize/(sz162*vec2(1.0, 0.76));
+    /* ROUND 61 REPAIR 162c B: SMALL LEAF ON THE FAR CROWNS. Both of 162b's
+       judges: "a crisp small-leaf texture with no horizontal banding, like
+       the hedge walls' clumps" -- the far crowns "still read as soft blobs at
+       1280x800". So a spray is drawn 3.2 px (2-4 px at 1x, never under the
+       leaf's own 3 cm), on every ball and tier however far, and its rows run
+       on a slant of 29 degrees, so no row of rims lies across the form; each
+       spray lit and creased in the screen's own up, as before. */
+    float sz162 = max(0.030, 3.2*px162);
+    vec2 sp162c = (vUv - vec2(0.5, 0.0))*vSize;
+    vec2 sc162 = vec2(sp162c.x*0.875 - sp162c.y*0.485, sp162c.x*0.485 + sp162c.y*0.875)/(sz162*vec2(1.0, 0.76));
     float sr162 = floor(sc162.y);
     sc162.x += 0.5*mod(sr162, 2.0) + 0.37*mmHash11(sr162*1.37 + vSeed);
     float sh162 = mmHash11(floor(sc162.x)*7.71 + sr162*3.13 + vSeed*1.9);
     vec2 sq162 = (fract(sc162) - 0.5 - (vec2(sh162, fract(sh162*9.13)) - 0.5)*vec2(0.30, 0.34))
                / (0.84 + 0.30*fract(sh162*5.37));
+    sq162 = vec2(sq162.x*0.875 + sq162.y*0.485, sq162.y*0.875 - sq162.x*0.485);
     float sdd162 = length(sq162*vec2(1.0, 1.15));
-    float sw162 = 1.3*px162/sz162;
+    float sw162 = 1.0*px162/sz162;   // (162c B: its crease a pixel wide at 3.2 px)
     float scr162 = smoothstep(0.50 - sw162, 0.50, sdd162)*(1.0 - smoothstep(0.50, 0.50 + sw162, sdd162))*smoothstep(0.10, -0.10, sq162.y);
     float ssl162 = mix(clamp(0.5 + 1.2*sq162.y + 0.50*sq162.x*lx162, 0.0, 1.0), 0.78, step(0.50, sdd162));
-    float sf162 = mix(0.86, 1.16, ssl162)*(1.0 - 0.40*scr162)*(0.92 + 0.16*fract(sh162*3.7));
-    float fs162b = smoothstep(2.3, 3.3, 0.042/px162)*rf162;
+    float sf162 = mix(0.78, 1.22, ssl162)*(1.0 - 0.40*scr162)*(0.92 + 0.16*fract(sh162*3.7));
+    float fs162b = smoothstep(0.8, 1.4, 0.042/px162)*rf162;
     col *= mix(1.0, mix(min(sf162, 1.0), sf162, smoothstep(-0.10, 0.35, ty162)), fs162b);
     float wm162 = smoothstep(-0.40, 0.50, clamp(gTopTq.x, -1.0, 1.0)*lx162);
     vec3 mt162b = mix(vec3(0.74, 1.00, 1.30), vec3(1.12, 1.00, 0.68), 0.55*wm162);
@@ -52438,7 +52447,7 @@ void main(){
        -- "milky grey-green" -- held in its green, its value kept: cool
        blue-green, a yellower green on the lamp's side) */
     col *= mix(vec3(1.0), mix(vec3(0.80, 1.07, 0.82), vec3(0.97, 1.05, 0.70), 0.60*wm162), cw162*0.90);
-    col += gTopLf96*vec3(0.80, 1.00, 0.82)*moonP*mt162b*CW162B*cw162*mix(1.0, mix(0.70, 1.25, ssl162*(1.0 - scr162)), fs162b);
+    col += gTopLf96*vec3(0.80, 1.00, 0.82)*moonP*mt162b*CW162B*cw162*mix(1.0, mix(0.78, 1.16, ssl162*(1.0 - scr162)), fs162b);   // (162c B: the spray's lit top a step under the chalky)
     col *= mix(vec3(1.0), vec3(0.40, 0.53, 0.55), 0.92*ub162*rf162);
     /* ROUND 61 REPAIR 162c A: DARK UNDER, GREEN-LIT ON TOP. Both of 162b's
        judges: a lit top or underside "drifts toward a pale, milky
@@ -52461,7 +52470,7 @@ void main(){
     col = mix(col, yl162c*mix(vec3(0.55, 1.18, 0.52), vec3(0.80, 1.14, 0.42), 0.5*wm162), 0.28*rf162);
     float cp162c = smoothstep(0.10, 0.60, ty162)*rf162;
     vec3 cs162c = max(vec3(yl162c) + (col - vec3(yl162c))*1.60, vec3(0.0));
-    col = mix(col, cs162c*mix(0.92, 1.04, wm162)*mix(2.00, 1.84, step(0.55, gTopKind))/(1.0 + mix(0.55, 0.40, step(0.55, gTopKind))*yl162c/ym162c), cp162c);
+    col = mix(col, cs162c*mix(0.92, 1.04, wm162)*mix(2.00, 2.15, step(0.55, gTopKind))/(1.0 + mix(0.55, 0.52, step(0.55, gTopKind))*yl162c/ym162c), cp162c);
 #endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
