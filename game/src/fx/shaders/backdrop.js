@@ -50987,11 +50987,11 @@ void main(){
     float nB = mmNoise(vec2(u*3.0, y*9.0) + vSeed*5.3);
     vec3 c = paint*(1.0 + 0.36*smoothstep(0.35, 0.85, nB));
     c *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.07, cN - 0.020 - y))*step(y, cN - 0.020);
-    /* the capital: each leaf's body, the cleft between two darker; the
-       curl's top lit under the abacus, the bell under it in shade */
-    float lfY = clamp((y - 0.866)/0.066, 0.0, 1.0);
-    float capV = (0.50 + 0.70*abs(sin((vUv.x - 0.5)*48.0 + 0.6)))*(0.84 - 0.36*smoothstep(0.35, 0.66, lfY) + 1.00*smoothstep(0.70, 0.92, lfY));
-    capV = y > 0.930 ? 1.15 : capV;
+    /* the capital: the bell one value under its leaves (repair 154b B: the
+       leaves themselves drawn on the LIT colour, after the lamps -- 154's
+       lobes off a sine here, in albedo, went under the knee and did not
+       read at 1x); the abacus a step lighter */
+    float capV = y > 0.930 ? 1.15 : 0.85;
     /* the base: the torus a roll, lit on its top and shaded under; the
        plinth's face a step down */
     float baseV = y < 0.066 ? 0.80 : 0.55 + 0.75*smoothstep(0.070, 0.112, y);
@@ -51933,9 +51933,68 @@ void main(){
     float sh154 = (y154 > 0.130 && y154 < 0.862) ? 1.0 : 0.0;   // the drum; the capital and the base turn more gently
     float hw154 = mix(0.215, 0.133*(1.0 + 0.085*sin(t154*2.6) - 0.20*t154*t154), sh154);
     float s154 = clamp((vUv.x - 0.5)/hw154, -1.0, 1.0)*k154;   // +1 the edge toward its lamps
-    float rf154 = smoothstep(-1.0, -0.88, s154)*(1.0 - smoothstep(-0.78, -0.56, s154));
-    col *= mix(1.0, 0.34 + 0.80*smoothstep(-0.50, 0.42, s154) - 0.26*smoothstep(0.70, 1.0, s154), 0.40 + 0.60*sh154);
+    /* ROUND 61 REPAIR 154b A: A STEP BRIGHTER, NEVER A PRINT. Both of 154's
+       judges: the columns "a step too dim", the greenhouse view's back pair
+       "murky green", the right one cut by "a hard diagonal shadow". That
+       shadow was the turn itself: k154 is lSide's SIGN, and a column standing
+       between two lamps has lSide cross nought up its drum on a slant -- the
+       lit side and the core swapped across one pixel. Now each of the two
+       turns is weighed by how much of the light comes from its side (m154),
+       so between the lamps the column is lit from both and the swap is a
+       turn. The lit half a step lighter (to 1.42 at its crown, from 1.14),
+       the core where 154 set it, so the range grows; and along the lit side
+       a warm edge in the lamps' own colour on the paint's value, broad (a
+       sixth of the drum), so it is a light on a form and never a stripe. */
+    float m154 = 0.5 + 0.5*clamp(lSide*5.0*k154, -1.0, 1.0);   // the share of the light on the s154 > 0 side
+    float rf154 = mix(smoothstep(0.56, 0.78, s154)*(1.0 - smoothstep(0.88, 1.0, s154)), smoothstep(-1.0, -0.88, s154)*(1.0 - smoothstep(-0.78, -0.56, s154)), m154);
+    col *= mix(1.0, mix(0.34 + 1.08*smoothstep(-0.50, 0.42, -s154) - 0.30*smoothstep(0.70, 1.0, -s154),
+                        0.34 + 1.08*smoothstep(-0.50, 0.42, s154) - 0.30*smoothstep(0.70, 1.0, s154), m154), 0.40 + 0.60*sh154);
     col += mmLum(albedo)*vec3(0.74, 0.86, 0.94)*rf154*(0.50 + 0.65*sh154);
+    col += mmLum(albedo)*diff*1.10*mix(smoothstep(-0.92, -0.70, s154)*(1.0 - smoothstep(-0.58, -0.38, s154)), smoothstep(0.38, 0.58, s154)*(1.0 - smoothstep(0.70, 0.92, s154)), m154);
+    /* (and a column far back in the air a step out of it -- the fog takes
+       its share of it later, and the greenhouse view's back pair were murky
+       green against the panes; where it is lit from both sides, its two
+       edges still turn away, so it stays a cylinder) */
+    col *= (1.0 + 0.40*vFog)*(1.0 - 0.30*(1.0 - abs(2.0*m154 - 1.0))*smoothstep(0.55, 1.0, abs(s154))*sh154);
+    /* ROUND 61 REPAIR 154b B: A CAPITAL OF LEAVES. Both of 154's judges:
+       "neither has a capital of leaves" / "a real carved leaf crown ...
+       instead of a plain moulded block". The bell (shapeField's, 0.866 to
+       0.930) dressed as a crown of cast leaves round it: placed by the
+       ANGLE round the bell (asin across its own radius at that height), so
+       the five across its front are broad and those at its sides crowd and
+       foreshorten, and the crown reads round. An upper row, each leaf narrow
+       at its foot and broad at its curl, its body swelling out (lit down its
+       middle and toward its own lamps, a midrib groove under the curl), its
+       tip turning over as a lit roll -- highest mid-leaf, each leaf its own
+       height (one hash a leaf) -- with a line of shade under the roll and
+       the turned-over tip's underside dark above it; a lower row between,
+       set half a leaf over, shorter, its own lit roll; deep shade in the
+       clefts. Every edge over the pixel's own width. Arithmetic only. */
+    if (y154 > 0.860 && y154 < 0.931) {
+      float lf154 = clamp((y154 - 0.866)/0.064, 0.0, 1.0);
+      float cu154 = asin(clamp((vUv.x - 0.5)/(0.134 + 0.098*lf154*lf154), -0.999, 0.999))*1.5915;   // five leaves across the front
+      float pc154 = max(length(vec2(dFdx(cu154), dFdy(cu154))), 1e-4);   // a pixel, in leaves
+      float pl154 = max(length(vec2(dFdx(lf154), dFdy(lf154))), 1e-4);    // a pixel, up the bell
+      float xu154 = cu154 - floor(cu154 + 0.5);
+      float hu154 = fract(sin(floor(cu154 + 0.5)*12.9898 + vSeed*3.7)*43758.55);
+      float wu154 = 0.22 + 0.27*smoothstep(0.0, 0.75, lf154);
+      float vu154 = abs(xu154)/wu154;
+      float rc154 = 0.66 + 0.08*hu154 + 0.14*(1.0 - min(vu154*vu154, 1.0));   // the roll's crest
+      float dc154 = lf154 - rc154;
+      float up154 = (0.58 + 0.62*(1.0 - min(vu154*vu154, 1.0)) + 0.22*clamp(xu154*k154/wu154, -1.0, 1.0))
+                  * (1.0 - 0.26*(1.0 - smoothstep(0.5*pc154, 1.5*pc154, abs(xu154)))*step(dc154, -0.10))
+                  * (1.0 - 0.45*(1.0 - smoothstep(0.02, 0.07, abs(dc154 + 0.11))));
+      up154 = mix(up154, 1.15 + 0.85*(1.0 - smoothstep(0.0, 0.10, abs(dc154))), 1.0 - smoothstep(0.0, 0.09 + pl154, abs(dc154)));
+      up154 = mix(up154, 0.62, smoothstep(0.06, 0.06 + 1.5*pl154, dc154));
+      float cvU154 = clamp((1.0 - vu154)*wu154/pc154 + 0.5, 0.0, 1.0)*smoothstep(0.10, 0.10 + 1.5*pl154, lf154);
+      float xl154 = cu154 + 0.5 - floor(cu154 + 1.0);
+      float vl154 = abs(xl154)/(0.24 + 0.18*smoothstep(0.0, 0.45, lf154));
+      float dl154 = lf154 - (0.36 + 0.10*(1.0 - min(vl154*vl154, 1.0)));
+      float lo154 = mix(0.52 + 0.36*(1.0 - min(vl154*vl154, 1.0)), 1.00 + 0.55*(1.0 - smoothstep(0.0, 0.08, abs(dl154))), 1.0 - smoothstep(0.0, 0.08 + pl154, abs(dl154)));
+      lo154 = mix(lo154, 0.34, smoothstep(0.05, 0.05 + 1.5*pl154, dl154));
+      float cvL154 = clamp((1.0 - vl154)*(0.24 + 0.18*smoothstep(0.0, 0.45, lf154))/pc154 + 0.5, 0.0, 1.0);
+      col *= mix(mix(0.26, lo154, cvL154), up154, cvU154);
+    }
     float u154 = clamp((vUv.x - 0.5)/0.135, -1.0, 1.0);
     float on154 = smoothstep(0.13, 0.19, y154)*(1.0 - smoothstep(0.80, 0.86, y154));
     float tt154 = asin(clamp(u154, -0.999, 0.999))/1.5708*5.0;
@@ -51943,9 +52002,17 @@ void main(){
     float lod154 = mmLod(1.0, tpx154)*on154;
     float ft154 = fract(tt154);
     float sd154 = ft154 < 0.5 ? ft154 : ft154 - 1.0;
-    float tw154 = smoothstep(-0.30, 0.60, s154);
+    float tw154 = mix(smoothstep(-0.30, 0.60, -s154), smoothstep(-0.30, 0.60, s154), m154);
     float fs154 = k154 > 0.0 ? ft154 : 1.0 - ft154;   // across the channel: 0 its lit wall, 1 its shadowed one
-    col *= 1.0 - lod154*(0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*(0.55 + 0.45*tw154);
+    /* (repair 154b C, judge 2: "the flute edges stair-stepping". The
+       channel's shadowed wall met the next flute's lit wall at fract()'s
+       wrap, dark on one side and lit on the other within one pixel, so a
+       flute's edge on the leaning drum came out in steps. Now that edge is
+       box-filtered over the pixel's own width: the shade held at the wall
+       fades out over the half-pixel on its side and runs on over the
+       half-pixel beyond it, the same at the edge from both sides) */
+    col *= 1.0 - lod154*((0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*clamp((1.0 - fs154)/tpx154 + 0.5, 0.0, 1.0)
+                         + 0.68*clamp(0.5 - fs154/tpx154, 0.0, 1.0))*(0.55 + 0.45*tw154);
     col *= 1.0 + 0.36*lod154*mmInkP(sd154 - k154*1.3*tpx154, tpx154, 2.0)*(0.12 + 0.88*tw154);
   }
 #endif
