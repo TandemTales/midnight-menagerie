@@ -3832,7 +3832,7 @@ export const ROOM_KINDS = {
                         are dried, and the bales for the beds (RUTILE's zinc
                         tub stands for TANZANITE's: one tub forward, not two) */
                      { shape: 40, ahead: 2.6, across: -0.3, tone: 0.97, keep: true, still: true, hand: true, seed: 84.0, hM: 0.95, wM: 1.40 },
-                     { shape: 40, ahead: 3.0, across: 1.75, tone: 0.97, keep: true, still: true, hand: true, seed: 71.0, hM: 0.85, wM: 1.70 },
+                     { shape: 40, ahead: 3.0, across: 1.75, tone: 0.97, keep: true, still: true, hand: true, seed: 71.0, hM: 1.00, wM: 1.70 },   // (round 61 repair 161 A: 0.85 -> 1.00 -- the top bale's back edge and its straw ends were cut square by the quad's top at 0.85 m)
                      /* (round 61 repair 126e: and the trough's spill out on
                         the lit tiles in front of it, its own low quad -- see
                         the range's above) */

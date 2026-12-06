@@ -12691,7 +12691,11 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          partitions' shade -- the hay in the rack was the "smeared gold
          lettering" between them; in the cone it keeps more of its light.
          Laid before the dog, so its head and eyes are drawn whole) */
-      col *= 1.0 - barZ*(0.52 - 0.30*clamp(cone*1.6, 0.0, 1.0));
+      /* (round 61 repair 161 C -- survey 50's pair judge: the bars "pale-
+         white along their length" over "an amber smear". The inside a step
+         darker again, in the cone too, so the rack and its hay are dark
+         shapes in the stall's own shade and the bars stand on dark) */
+      col *= 1.0 - barZ*(0.70 - 0.16*clamp(cone*1.6, 0.0, 1.0));
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
       vec2 hq = vec2(sx - 0.34*(fract(sk*3.7) - 0.5), q.y - (1.36 + 0.10*fract(sk*5.3)));
@@ -12725,10 +12729,13 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          down its middle) */
       const float BR = 0.017;
       float bar = KCV(BR - bp)*barZ*mmLod(0.11, px);
-      float bE = smoothstep(0.05, 0.70, bs*lside/BR);
-      vec3 barC = mix(iron*0.75, lampC*(0.22 + 0.95*clamp(cone*1.6, 0.0, 1.0)), bE);
+      /* (161 C: the bar dark iron, its lit edge only its lamp-side arris --
+         the lit half the old edge took read at 1x as a pale bar down its
+         whole length, and its glare lent the grade's fringe red and cyan) */
+      float bE = smoothstep(0.40, 0.85, bs*lside/BR);
+      vec3 barC = mix(iron*0.50, lampC*(0.18 + 0.62*clamp(cone*1.6, 0.0, 1.0)), bE);
       col = mix(col, barC, bar);
-      emitW += bar*bE*cone*0.26;
+      emitW += bar*bE*cone*0.14;
       gInk = max(gInk, mmInkP(bp - BR, px, 1.0)*barZ*0.5);
       /* the head rail the bars run into, and the door's top rail */
       float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront;
@@ -12772,6 +12779,23 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       gloss = max(gloss, latch*door);
       penN(dD, 1.4, 0.95*(1.0 - open));
       penN(abs(bL)*0.77 - 0.045, 1.0, 0.75*step(0.26, q.y)*step(q.y, DT - 0.14)*door);
+      /* (161 C: and over one shut door in two where no dog stands, a wool
+         blanket thrown over its top rail to air -- its roll over the rail
+         catching the lantern in the cone, its folds hanging down the door
+         to an uneven hem; madder or a dark green) */
+      if ((1.0 - dogOn)*(1.0 - open)*step(0.50, fract(sk*13.7)) > 0.5 && abs(q.y - DT + 0.13) < 0.25) {
+        float bx = sx - (fract(sk*5.9) - 0.5)*0.36;
+        float bD = max(abs(bx) - 0.24 - 0.07*fract(sk*2.3) - 0.012*sin(q.y*31.0 + si), max(DT - 0.31 - 0.05*sin(bx*19.0 + si*2.1) - q.y, q.y - DT - 0.045));
+        float bl = KCV(-bD);
+        float fd = sin(bx*44.0 + 1.1*sin(bx*13.0 + si));
+        float rl = smoothstep(DT - 0.035, DT + 0.025, q.y);
+        vec3 bc = (fract(sk*17.3) < 0.5 ? vec3(0.44, 0.11, 0.08) : vec3(0.15, 0.22, 0.13))*(lum*2.4 + 0.012)
+                * (0.60 + 0.32*fd*(1.0 - rl))*(0.80 + 0.50*rl);
+        col = mix(col, mix(bc, lampC*0.55, 0.40*rl*cL), bl);
+        h = mix(h, 1.18 + 0.05*fd*(1.0 - rl) + 0.06*rl, bl);
+        emitW += bl*rl*cL*0.04;
+        penN(bD, 1.2, 0.85);
+      }
       /* an open door stands back against its post, edge on */
       float edge = KCV(-mmBox(vec2(sx + DW - 0.05, q.y - (0.06 + DT)*0.5), vec2(0.05, (DT - 0.06)*0.5), 0.005))*open;
       col = mix(col, oak*1.30*(1.0 + 0.45*cL), edge);
@@ -12803,7 +12827,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          it laid the "overall brown-grey haze" both survey-5 judges named over
          every door, and the dark of the stalls the dogs' eyes glint in went
          with it) */
-      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + bar + hr + edge*0.5 + 0.10);
+      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + 0.30*bar + hr + edge*0.5 + 0.10);   // (161 C: the bars 0.30 of it -- dark iron)
       /* the water bowl at the door, enamel */
       float bowlD = max(length(vec2(sx - 0.45, (q.y - 0.06)*2.4)) - 0.16, -q.y);
       float bowl = KCV(-bowlD)*(1.0 - open);
@@ -38052,6 +38076,12 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
   return d;
 }
 float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
+vec2 gYdFr = vec2(1.0, 0.0);   // (repair 161 A: the straw end standing out of a bale's edge here -- its tone, how far out along it)
+/* (round 61 repair 161 A: the wash room's bales' quad stands 1.00 m, not
+   0.85, so its top bale's back edge and the straw ends out of it are not cut
+   square by the quad; their field and their end's shade still read against
+   0.85 m, so the faces' inner shade is where 150d set it) */
+float ydNrm(float seed, float h){ return seed > 70.5 && seed < 71.5 ? 0.85 : h; }
 /* (round 61 repair 97, the link budget: shapeField drew these bales a moment
    ago with the same m and seed -- wgField -> wgYardSD -> ydBalesSD -- so the
    paint takes that distance and part back rather than inlining the whole
@@ -38085,6 +38115,81 @@ float ydBalesSD(vec2 m, float seed, out float part){
     float eh = mmHash11(floor(ey)*3.31 + seed*0.61);
     bale += (eh - 0.5)*0.011*(0.35 + 0.65*(1.0 - abs(2.0*fract(ey) - 1.0)))*step(1.5, b1 < b0 ? f1 : f0);
   }
+  /* ---- ROUND 61 REPAIR 161 A: A BALE BREAKS ITS OUTLINE -------------------
+     Survey 50's two weakest-judges, the kennels last in the house with both:
+     "every bale edge is a ruled line", "ruler-straight boxes". A pressed
+     bale's edges are its straw: along the top's back edge and down the two
+     corners you see (the front's open side, the end's outer edge) the
+     outline is pushed out and in by the flakes' own ends a few mm at a time
+     (rgF: clumps of uneven width, warped by a slow wave so no run keeps a
+     pitch), and out of it stand straw ends, tufts and single stalks, each
+     its own length (2-9 px at 1x on the near pair), lean and taper -- one or
+     two to a cell, two staggered runs of cells, a few cells bare. At the
+     foot of a side the stalks splay out and down onto the flags, in the
+     bale's own shade. The edge a pixel is on is the bale's nearer one (the
+     top's back edge, or a side), measured by the bale's own distance, so
+     the faces inside are as 150d set them. Its tone rides out in gYdFr for
+     the paint */
+  vec2 rF = p - (b1 < b0 ? vec2(0.08, 0.44) : vec2(-0.20, 0.0));
+  float LF = b1 < b0 ? 0.42 : 0.46, HF = b1 < b0 ? 0.34 : 0.36, DF = b1 < b0 ? 0.12 : 0.13;
+  float tpF = step(abs(rF.y - HF - DF), min(abs(rF.x + LF), abs(rF.x - LF - 0.9*DF)));   // (the top's back edge nearer than a side)
+  /* (drawn at the near pair's scale in pixels: the back pair stand twice as
+     far, the wash room's a third again -- fqF) */
+  float fqF = seed > 71.5 && seed < 72.5 ? 2.0 : (seed < 71.5 ? 1.35 : 1.0);
+  float sF = (tpF > 0.5 ? rF.x : rF.y)/fqF;   // (along that edge)
+  float rgU = sF/0.030 + 0.55*sin(sF*37.0 + seed*1.3);
+  float rgF = fract(rgU)*2.0 - 1.0;
+  bale -= fqF*(mmHash11(floor(rgU)*3.71 + seed*0.37 + tpF*1.9) - 0.40)*0.020*(1.0 - rgF*rgF)*clamp(1.0 - abs(bale)/(0.04*fqF), 0.0, 1.0);
+  /* (round 61 repair 161b -- both repair 161 judges: on the upper bales' top
+     edges "the stalks stand in an even, comb-like row that reads a little
+     like a fringe pasted on". One run of cells now, each its own kind: a
+     fifth a single long straggler (32-48 mm), about a third bare (many in one
+     stretch, few in the next, two slow waves at no common period), the rest
+     a tuft of 3 to 6 stalks out of one clump (roots 5 mm apart, fanning a
+     different step each, every stalk its own length, 8-28 mm) -- so the edge
+     goes tuft, gap, straggler, gap at no pitch. A straggler takes the upper
+     half of 161's tones and a stalk's width a step up (7 mm at the root, 4 at
+     the end), so a long stalk reads whole and lit on the dark wall. Each
+     pixel looks at its own cell and the nearer neighbour, so a leaning tuft
+     is drawn whole; in a tuft it takes the stalk whose lane it is in, the
+     lanes widening with the fan. The foot's splay, the tones and the pen are
+     161's) */
+  /* (161b: how far out from that edge, for the stalks. Past a few cm the
+     bale's own distance is ydBale's cheap far estimate, which steps where
+     the search gives way to it -- a long stalk crossing that step was cut in
+     two, its end left floating as a dot. Out there the box's own reach is taken
+     (the most of its height over the back edge and its reach past either
+     side), with the bale's ragged edge carried on it, so a stalk runs whole
+     and none stands off in the air past a corner) */
+  float bR = min(b0, b1);
+  float vyF = (max(bR, max(rF.y - HF - DF, max(-LF - rF.x, rF.x - LF - 0.9*DF))) + bale - bR)/fqF + 0.004;
+  float fS = 1e3;
+  float cuF = sF/0.022;
+  for (int l = 0; l < 2; l++){
+    float ci = floor(cuF) + float(l)*(fract(cuF) < 0.5 ? -1.0 : 1.0);
+    vec2 hh = mmHash22(vec2(ci*1.71 + tpF*3.1, seed*0.53));
+    float h3 = fract(hh.x*7.13 + hh.y*3.71);
+    float kd = fract(hh.y*5.3 + hh.x*1.7);   // (the cell's kind: bare, a straggler, a tuft)
+    /* (a straggler below 0.22; then the bare cells, more in one stretch and
+       fewer in the next; a tuft above them) */
+    float tuf = step(0.60 + 0.15*sin(ci*1.13 + seed) + 0.10*sin(ci*0.47 + seed*2.1), kd);
+    float nS = 1.0 + tuf*(2.0 + floor(4.0*fract(h3*21.7)));
+    float ft = (1.0 - tpF)*smoothstep(0.10, 0.03, rF.y);   // (at a side's foot, on the flags)
+    vec2 v = vec2(sF - (ci + 0.15 + 0.70*hh.x)*0.022, vyF);
+    float an = (hh.y - 0.5)*1.5;
+    vec2 d0 = normalize(mix(vec2(sin(an), cos(an)), vec2(-0.86, 0.50), ft));
+    float fn = 0.16 + 0.16*fract(h3*5.3);   // (this tuft's fan, a stalk)
+    float cS = (nS - 1.0)*0.5;
+    float si = clamp(floor((v.x - v.y*d0.x/d0.y)/(0.0050 + max(v.y, 0.0)*fn) + cS + 0.5), 0.0, nS - 1.0) - cS;
+    float hs = fract(h3*9.7 + si*0.618);
+    float ai = an + si*fn*(0.70 + 0.60*hs);
+    vec2 dir = normalize(mix(vec2(sin(ai), cos(ai)), vec2(-0.86, 0.50), ft));
+    float Ls = mix(0.032 + 0.016*h3, 0.008 + 0.020*hs, tuf)*(1.0 + 0.6*ft);
+    float tA;
+    float dA = wgSegT(v - vec2(si*0.0050, 0.0), vec2(0.0), dir*Ls, 0.0072 - 0.0016*tuf, 0.0042 - 0.0010*tuf, tA);
+    float dd = fqF*dA + step(0.22, kd)*(1.0 - tuf);   // (the bare runs)
+    if (dd < fS) { fS = dd; gYdFr = vec2((0.80 - 0.25*tuf + (0.45 + 0.25*tuf)*fract(h3*13.1 + si*0.37))*(1.0 - 0.55*ft)*(0.80 + 0.30*tpF), tA); }
+  }
   /* (round 61 repair 97, survey 30's two judges: "no straw ends, no loose
      wisps". A few loose stalks stand off the top bale's back edge and off
      the corners, each a drawn stroke -- the box stands as it was) */
@@ -38104,17 +38209,10 @@ float ydBalesSD(vec2 m, float seed, out float part){
   /* (round 61 repair 100, both repair 97 judges: "a few stalk ends breaking
      out of the front faces too, not only on top". Out of each front's open
      side, a stalk end every flake or so, each its own lean and length) */
-  float lw;
-  {
-    float lb = step(0.40, p.y);
-    float ly = p.y - 0.44*lb;
-    float lc = floor(ly/0.06);
-    float lh = mmHash11(lc*4.7 + lb*11.0 + seed*0.23);
-    vec2 lq = vec2(p.x - mix(-0.66, -0.34, lb), ly - (lc + 0.5)*0.06 - (lh - 0.5)*0.024);
-    lw = wgSeg(lq, vec2(0.010, 0.0), vec2(-0.012 - 0.026*fract(lh*7.1), (fract(lh*3.3) - 0.5)*0.034), 0.0065)
-         + step(lh, 0.40) + step(4.5, lc) + step(lc, 0.5);
-  }
-  float bale2 = min(min(bale, ws), lw);
+  /* (round 61 repair 161 A: those single stalk ends out of each front's open
+     side are the side's own fringe now, above -- one to a cell, its tufts
+     and its foot) */
+  float bale2 = min(min(bale, ws), fS);
   /* the loose heap at their foot (repair 97: its crown the stalks' own
      ragged ends, each a stalk's width, where it was a wave cut in paper) */
   float x = p.x + 0.05;
@@ -38209,7 +38307,7 @@ float ydBalesSD(vec2 m, float seed, out float part){
   float d = min(oth, skC);
   part = b1 < b0 ? 10.0 + f1 : f0;
   if (ws < bale) part = 40.0;
-  part = mix(part, 41.0, step(lw, min(bale, ws) - 1e-7));
+  part = mix(part, 42.0, step(fS, min(bale, ws) - 1e-7));   // (161 A: a straw end out of the edge)
   if (hp < bale2) part = 20.0;
   if (st < min(bale2, hp)) part = 25.0;
   /* (its upper side rides in its part: 26 +- 0.3; and its light in the top
@@ -38913,7 +39011,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* (the prop's inner shade, main's inner, lies over the whole of so
          narrow a face, deeper the taller the card: the end takes its tone
          back from it, so it reads the same in every room) */
-      float aoE = mix(1.0 - 0.30*uAO, 1.0, smoothstep(0.0, 0.09, -d/max(vSize.y, 1e-3)));
+      float aoE = mix(1.0 - 0.30*uAO, 1.0, smoothstep(0.0, 0.09, -d/ydNrm(seed, max(vSize.y, 1e-3))));
       /* (150d D: the end, the face turned from the lamps, a clear step under
          the front -- its straw only; its cut ends' lit lips and the stalks at
          its edge keep their light) */
@@ -39058,10 +39156,20 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* the loose wisps: lit straw */
     /* (150d D: on the lit colour, past the prop's ceiling) */
     if (part > 39.5) { c = hay*1.45*(0.90 + 0.20*smoothstep(-0.5, 0.5, kk)); gWgShade = mix(1.0, 1.35, onX); }
+    /* (round 61 repair 161 A: a straw end out of the bale's edge -- its own
+       tone, from an umber in the bale's shade to the lit gold where it
+       catches the lantern, its end the lightest; the pen round it keeps it
+       dark against a lit wall behind, its lit core reads against the dark) */
+    if (part > 41.5) {
+      float tF = gYdFr.x*(0.85 + 0.30*gYdFr.y);
+      float lF = clamp(tF - 0.20, 0.0, 1.0);
+      c = hay*mix(vec3(0.36, 0.30, 0.23), vec3(1.40, 1.26, 1.00), lF);
+      gWgShade = mix(1.0, 1.0 + 0.40*lF, onX);
+    }
     /* the fork: an ash shaft, its grain, its ferrule */
     if (part > 29.5 && part < 39.5) c = vec3(0.52, 0.40, 0.26)*E*1.40*(0.70 + 0.40*smoothstep(-0.02, 0.02, kk))*(step(p.y, 0.92) > 0.5 ? 0.55 : 1.0);
     col = mix(col, c, onX);
-    ink = max(ink, mmInkP(d, px, 1.3)*(part > 39.5 ? 0.30 : (part > 24.5 && part < 29.5 ? (part > 25.5 ? 0.0 : 0.20) : 1.0)));
+    ink = max(ink, mmInkP(d, px, 1.3)*(part > 39.5 ? (part > 41.5 ? 0.18 : 0.30) : (part > 24.5 && part < 29.5 ? (part > 25.5 ? 0.0 : 0.20) : 1.0)));
     /* the edges between the faces, inked as the outline is (repair 100: each
        only along its own arris -- the front's top edge ran on across the end
        as a ruled line, the frame judge 1 saw) */
@@ -39659,7 +39767,7 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
   else if (shape < 36.5) d = wgKnSD(q);
 #endif
 #if MM_SH40
-  else if (shape < 37.5) d = seed > 60.0 ? wgYardSD(m, seed)/sc : (seed > 40.0 ? wgFeedSD(m, seed)/sc : wgBkSD(q));   // (round 41: the kennel man's corner; round 47 graft: the yard's near floor, TANZANITE's)
+  else if (shape < 37.5) d = seed > 60.0 ? wgYardSD(m, seed)/sc*(seed > 70.5 && seed < 71.5 ? msz.y/0.85 : 1.0) : (seed > 40.0 ? wgFeedSD(m, seed)/sc : wgBkSD(q));   // (round 41: the kennel man's corner; round 47 graft: the yard's near floor, TANZANITE's)
 #endif
 #if MM_SH41
   else if (shape < 38.5) d = wgGtSD(q);
@@ -50804,6 +50912,13 @@ void main(){
        the bales, the wash corner -- at the prop's light WITHOUT the wing's
        material noise: through E the blotch laid a grey cloud over the
        bales' straw, the "flat-shaded" look. Each paints its own wear) */
+#if MM_SH40
+    /* (round 61 repair 161 A: the wash room's bales' quad 1.00 m tall, its
+       light still read off its height as it stood at 0.85 -- ydNrm) */
+    float vY161 = vSeed > 70.5 && vSeed < 71.5 ? vSize.y/0.85 : 1.0;
+#else
+    const float vY161 = 1.0;
+#endif
 #if MM_SH40 && MM_SH32 == 0
     if (vShape > 39.5 && vShape < 40.5 && (vSeed > 60.0 || vSeed < 40.0))   /* (round 61 repair 113, the link budget: the kennels' program draws only
      22, 23 and 39-42 -- not compiled into it) */
@@ -50813,7 +50928,7 @@ void main(){
     /* (round 61 repair 128: and the dog's basket, < 40 -- through E the
        blotch laid its grey cloud over the weave and the cushion, "one flat
        magenta under grain") */
-      lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
+      lumW = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*vY161*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02);
 #endif
 #if MM_SH40
     /* (round 61 repair 109b: and the grain sack -- the blotch, the grain and
