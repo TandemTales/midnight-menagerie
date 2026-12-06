@@ -25422,6 +25422,11 @@ void main(){
       q155 = (abs(pq155 - vec2(2.5, 2.5)) - vec2(2.5, 0.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // in
       q155 = (abs(pq155 - vec2(4.5, 3.5)) - vec2(0.5, 1.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // up
       q155 = (abs(pq155 - vec2(3.5, 4.5)) - vec2(1.5, 0.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // back
+      /* (ROUND 61 REPAIR 155f B: and a thin gold rule, one tessera, along each
+         long side just inside its dark keyline, a cobalt tessera off the key --
+         turning each corner round its square -- so the band is framed and the
+         key inside it reads as turning) */
+      dM155 = min(dM155, (abs(abs(pq155.y - 3.5) - 5.0) - 0.5)*ip155.y);
       vec2 sq155 = (abs(bQ155/C155 - 5.5) - 3.5)*C155*iq7;    // the corner's square, seven tesserae each way (px)
       float dO155 = max(sq155.x, sq155.y);
       float dK155 = min(max(dM155, -dO155), max(dO155, -max(sq155.x + C155*iq7.x, sq155.y + C155*iq7.y)));   // the key outside it; its ring
