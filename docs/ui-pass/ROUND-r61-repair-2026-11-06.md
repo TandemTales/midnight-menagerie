@@ -3681,3 +3681,39 @@ Named next by both:
 A variant (160g2: the warm stencil on every mark 160f drew, down to the mid crates and the crawlspace's small cases) is building, to test whether the warm colour rather than size cures the smear.
 
 Merged as `e7683776` (auto-merged in backdrop.js with 150j's bale tops). Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace, kitchen) and the windowed run matches the tip.
+## Repair 161g: each kennels stall one thing of its own; the far-left stalls out of the murk (2-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-161g.md`, from 161f's judges. Both asked for "a distinct object per stall (a bowl, a hung collar or lead, a nameplate) so it reads as a ward of different occupants". Judge 1 also wanted the far-left stalls "lifted out of murk"; judge 2 wanted the far-end bays given contents and light.
+
+- What draws them: the kennels wall `kennelWallH` (MM_ROOMS 15).
+- `4852433d` A: one of five objects per stall by its own hash (`oT = mod(3*si + b, 5)`, b in {0,1}), so no two neighbours match and the row has no fixed period.
+  - Hung high on the front, over the rods: a red leather collar ring, a lead in two thick loops, or a plain brass plate with a dark rim and no letters.
+  - On the bedding behind the dog: a chewed bone or a blue ball.
+  - Each is one solid mass, lit toward the lantern and up, dark away from it, with a 1.3 px dark outline (2.7 px rim on the plate).
+  - The buckle, a hook and a lit-arc band were cut for the slot budget, and the shapes were merged into one ring formula and one box formula.
+- `96aefdc4` B: the ends of the row.
+  - The far left: 161d's lamp-reach term never fires there, so a term by distance from the row's centre lays the off-frame lantern's light on the lamp side of the contents only.
+  - The far-right bays: the even glow is cut on each thing's far side (0.035 -> 0.014) and raised on its lamp side (0.11 -> 0.21), so the straw and rug take a dark side.
+  - Both are off in the washroom, whose floor reads this wall's code.
+- Link: kennels wall DXBC slots 2185 -> 2289 (+4.8%; the first version was +8.1%). Link 1.06 -> 1.16 s.
+- Measured (motes off, per stall, TIP -> 161g):
+  - objects 13-25 px across, lit/dark means 39-58 / 9-29;
+  - every interior p10 within TIP +3;
+  - stall means S0 2.8 -> 12.8, S1 4.6 -> 19.2, S9 25 -> 33; the middle stalls moved by under 2;
+  - the largest lit area at least TIP's except S1 (75 -> 73: the collar over the rods counts as a fourth rod and splits the blob) and S8 (179 -> 178);
+  - the hung objects' p95 (about 100-150) sits above the rods' lit thread;
+  - S9's mound and rug have a dark side now, but S9's p95 rose (80 -> 125).
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Washroom and foyer 0 px.
+
+Paired, two blind judges, kennels (new = B), motes off: **2-0 by 1**; objects by 1 and stalls by 1 with both.
+- Judge 1: "B lights the straw bedding into a readable mound and hangs a ring and a small plate on the bars, while A leaves those stalls as near-black murk".
+- Judge 2: "B's straw bedding mounds catch light and read as the floor of a stall while A's are a near-black murk".
+- At 1x both could name only the red collar ring and the blue ball. The brass rings read "more as ring symbols or stamps than as collars or leads", the plates "as pale chips".
+- Both: the lit far-left bedding through the bars "edges toward a barcode of pale and dark stripes"; the far-right end "dim in both".
+
+Named next by both:
+- larger, silhouette-first objects with one identifying shape each: a collar with buckle and tag, a lead coiled on a hook, a bone on the bedding, a nameplate band above each door;
+- the left-end bedding lit with a falloff and a broken straw top edge, so it stops reading as stripes;
+- the far-right end given the same warm spill as the left.
+
+Merged as `bb9696c3` (auto-merged in backdrop.js with 150j and 160g). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. Against 161g's after-captures only the bale tops differ (150j; kennels 227,301-574,602, washroom 919,411-1214,549); against 150j's tip only the stall band (kennels 0,178-1279,229; washroom and foyer 0 px); the windowed run matches the tip.
