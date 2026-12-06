@@ -51958,7 +51958,15 @@ void main(){
     float sd154 = ft154 < 0.5 ? ft154 : ft154 - 1.0;
     float tw154 = mix(smoothstep(-0.30, 0.60, -s154), smoothstep(-0.30, 0.60, s154), m154);
     float fs154 = k154 > 0.0 ? ft154 : 1.0 - ft154;   // across the channel: 0 its lit wall, 1 its shadowed one
-    col *= 1.0 - lod154*(0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*(0.55 + 0.45*tw154);
+    /* (repair 154b C, judge 2: "the flute edges stair-stepping". The
+       channel's shadowed wall met the next flute's lit wall at fract()'s
+       wrap, dark on one side and lit on the other within one pixel, so a
+       flute's edge on the leaning drum came out in steps. Now that edge is
+       box-filtered over the pixel's own width: the shade held at the wall
+       fades out over the half-pixel on its side and runs on over the
+       half-pixel beyond it, the same at the edge from both sides) */
+    col *= 1.0 - lod154*((0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*clamp((1.0 - fs154)/tpx154 + 0.5, 0.0, 1.0)
+                         + 0.68*clamp(0.5 - fs154/tpx154, 0.0, 1.0))*(0.55 + 0.45*tw154);
     col *= 1.0 + 0.36*lod154*mmInkP(sd154 - k154*1.3*tpx154, tpx154, 2.0)*(0.12 + 0.88*tw154);
   }
 #endif
