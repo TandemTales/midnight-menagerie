@@ -2992,7 +2992,13 @@ export class Backdrop {
          lifted 1.1 m a shadow on the floor 1.1 m below it, and it silently
          dropped the shadow of anything standing higher. The shadow now sits at
          the prop's own base, and hanging props do not get one. */
-      if (!p.hang && !p.noShd) {
+      /* (round 61 repair 162 B: a cone or a spiral of the maze stands in its
+         stone planter -- topSD's -- and takes no pool: survey 51's two judges,
+         "a pure-black oval 'shadow' sticker", "a hard black shadow disc".
+         Its planter's own base and foot are drawn; topKind's hash, mirrored) */
+      const top162 = p.shape === 30 && pal.regionKey === 'hedge'
+        && (mmHash11((p.seed || 0) * 7.31 + 0.4) < 0.22 || mmHash11((p.seed || 0) * 7.31 + 0.4) >= 0.78);
+      if (!p.hang && !p.noShd && !top162) {
         const i = shadowN++;
         this._shdCast.array[i * 2] = 0; this._shdCast.array[i * 2 + 1] = 0;
         castOf[i] = p;

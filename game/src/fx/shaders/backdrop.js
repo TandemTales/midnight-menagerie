@@ -32721,6 +32721,11 @@ float yewSD(vec2 m, vec2 msz, float seed){
        groove wound up it. x the leaf's and y the made parts' signed
        distances, metres; gTopPart 1 the stem and box, 2 the plinth. */
 float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
+/* (round 61 repair 162 B: the cone's and the spiral's stone planter, PL162 m
+   tall -- the form and its tufts stand SH162 up on it, the stem going down
+   into it under its lip) */
+#define PL162 0.20
+#define SH162 0.12
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
    its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
@@ -33048,6 +33053,22 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
        two, the spiral's notch and its own numbers by spi -- they were two
        inlined copies of the same form, of its hem and of its stem) */
     float spi = step(0.78, k);
+    /* ROUND 61 REPAIR 162 B: IN A STONE PLANTER. Survey 51, both judges:
+       the near spiral stood on "a pure-black oval 'shadow' sticker" -- the
+       contact pool Backdrop.build laid under it (footOf's, dense to its
+       edge), which a stem straight out of the lawn sat in. Now the stem
+       goes down into a square stone planter, as a clipped yew in a garden
+       stands: a base course on the lawn, a body a little narrower at its
+       foot, and a moulded lip; the form stands SH162 up on it, its stem
+       going down into it, its flare in under the lip. The pool is gone (build()) */
+    {
+      float yb = clamp(m.y/PL162, 0.0, 1.0);
+      stone = max(abs(m.x) - (0.150 + 0.022*yb), abs(m.y - 0.100) - 0.076)*0.98;
+      stone = min(stone, mmBox(m - vec2(0.0, 0.186), vec2(0.188, 0.014), 0.005));
+      stone = min(stone, mmBox(m - vec2(0.0, 0.014), vec2(0.172, 0.014), 0.004));
+    }
+    m.y -= SH162;
+    H -= SH162;
     float hw = min(msz.x*0.44, H*mix(0.27, 0.28, spi));
     float yy = m.y - 0.14;
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
@@ -33085,7 +33106,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground"; repair 104: carried on up into the mass, behind its lowest
        clumps; repair 112: flared, tapering, parting into limbs) */
-    wood = topStem112(m, seed);
+    wood = topStem112(m - vec2(0.0, PL162 - 0.04 - SH162), seed);   // (repair 162 B: its flare in under the planter's lip)
 #else
   if (k < 0.22) {
     /* a CONE clipped from the ground on a hand's breadth of bare stem */
@@ -33262,6 +33283,10 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
   if (k < 0.22 || k >= 0.78) gTopWood = smoothstep(-0.006, 0.006, min(leaf, leaf - made));
 #endif
   gTopPart = stone < wood ? 2.0 : 1.0;
+#if MM_SH30
+  /* (repair 162 B: the planter's lip in front of the stem going into it) */
+  if ((k < 0.22 || k >= 0.78) && stone < 0.0) gTopPart = 2.0;
+#endif
   return vec2(leaf, made);
 }
 
@@ -49524,7 +49549,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          a pixel, on topSD's helix past 0.0057 -- the fountain court's as
          112b drew it, pixel for pixel (between the two, one phase to the
          other). hu112b is the distance to the groove's middle. */
-      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 + m.x*0.62)/0.36,
+      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 - SH162 + m.x*0.62)/0.36,   // (repair 162 B: on its planter)
                                    smoothstep(0.0057, 0.0050, max(mpp.x, mpp.y)))) - 0.5);
       float gro = (1.0 - smoothstep(0.08, 0.16, hu112b))
                 * step(0.78, gTopKind) * onLf;
@@ -49545,10 +49570,15 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gYewTop = max(gYewTop, spi*smoothstep(0.55, 0.95, trn)*(0.5 + 0.5*ylit)*0.35);
       /* the box is PANELLED: a sunk field in each face under its rim, and
          the plinth's top edge catches the light */
+      /* (repair 162 B: the ball-tree's box and plinth only; the planter's
+         lip and base course are its own, below) */
+      float bx162 = step(0.22, gTopKind)*step(gTopKind, 0.78);
       float pan = gTopWood*step(gTopPart, 1.5)*step(0.42, m.y)*step(m.y, 0.80)
-                * (1.0 - smoothstep(0.17, 0.19, abs(m.x)));
+                * (1.0 - smoothstep(0.17, 0.19, abs(m.x)))*bx162;
       h -= pan*0.012;
-      h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood;
+      h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood*bx162;
+      float pt162 = gTopWood*step(1.5, gTopPart)*(1.0 - bx162);
+      h -= pt162*(0.010*pR(m.y - 0.170, 0.008) + 0.006*pR(m.y - 0.029, 0.006));
     }
 #endif
 /* (round 61 repair 101, the link budget: the table's own -- MM_SH29, as its
@@ -49755,6 +49785,12 @@ void main(){
      far cones as they were -- for its outline, below) */
   float tl112 = step(29.5, vShape)*step(vShape, 30.5)*(1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))
               * (1.0 - gTopWood)*smoothstep(0.0075, 0.0055, max(mpp.x, mpp.y));
+  /* (round 61 repair 162 B: nor on the cone's and the spiral's planter -- a
+     square box's field turns a corner along its medial axis, a diagonal
+     mitre of shade across its front; its planes are its paint's, its
+     outline keeps the last four pixels) */
+  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(29.5, vShape)*step(vShape, 30.5)
+             * (1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))*gTopWood*step(1.5, gTopPart));
 #endif
 #if MM_BUST == 1
 #if MM_SH26
@@ -52017,6 +52053,8 @@ void main(){
      Arithmetic and one hash a tuft, no noise tap. MM_SH30 is the maze's. */
   if (vShape > 29.5 && vShape < 30.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) {
     vec2 m96 = (vUv - vec2(0.5, 0.0))*vSize;
+    vec2 mP162 = m96;
+    m96.y -= SH162;   // (repair 162 B: the form stands on its planter)
     float px96 = max(max(mpp.x, mpp.y), 1e-5);
     float spi96 = step(0.78, gTopKind);
     float lf96 = 1.0 - gTopWood;
@@ -52231,7 +52269,25 @@ void main(){
     float hm104 = smoothstep(-0.045, -0.005, gTopLd99)*smoothstep(0.26, 0.15, m96.y)
                 * (1.0 - smoothstep(0.065, 0.15, abs(m96.x)))*lf96;
     c96 *= mix(vec3(1.0), vec3(0.50, 0.62, 0.54), hm104);
-    col = c96;
+    /* ROUND 61 REPAIR 162 B: THE PLANTER (topSD's), stone in its own light:
+       the moulded lip's top a lit line, the moon on it and the lamps on
+       their side; a shade under the lip on the body; the body's front
+       turned from the light, darker, lit on the lamps' side across it; the
+       base course's top catching a thinner line; and its foot where it sits
+       in the turf the lawn's own dark -- the last 2 cm of the stone, held
+       in its hue, never black. No pool on the lawn. */
+    float pt162 = gTopWood*step(1.5, gTopPart);
+    vec3 mn162 = mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62);
+    float yq162 = mP162.y;
+    float lipT162 = smoothstep(0.189, 0.196, yq162)*(1.0 - smoothstep(0.197, 0.201, yq162));
+    float lip162 = smoothstep(0.169, 0.174, yq162);
+    float uLip162 = smoothstep(0.130, 0.170, yq162)*(1.0 - lip162);
+    float bsT162 = smoothstep(0.021, 0.026, yq162)*(1.0 - smoothstep(0.027, 0.031, yq162));
+    float sd162 = smoothstep(-0.9, 0.9, mP162.x*lx96/0.17);
+    vec3 pc162 = (c96 + albedo*mn162*(0.60 + 0.40*sd162))*mix(0.72, 1.12, sd162)*mix(1.0, 1.30, lip162)*(1.0 - 0.40*uLip162)
+               * (1.0 - 0.35*(1.0 - smoothstep(0.002, 0.012, yq162)));
+    pc162 += albedo*mn162*(0.90*lipT162 + 0.45*bsT162)*(0.75 + 0.25*sd162);
+    col = mix(c96, pc162, pt162);
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
