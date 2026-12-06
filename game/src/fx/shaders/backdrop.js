@@ -12785,7 +12785,19 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       /* (156 A: round iron -- a dark core, a lit edge on the side toward
          the lantern, bright in its cone and a glint outside it; no light
          down its middle) */
-      const float BR = 0.017;
+      /* (round 61 repair 161e A -- 161d's judge 2: "A's read as a pale comb
+         of rails (glary streaks at the right end)"; both: "solid dark iron
+         rods with a single lit edge, set in front of the lit bedding instead
+         of reading as pale stripes". At 1x a rod was two pixels and its lit
+         band nine-tenths of one: most of the rod WAS its lit edge, and the
+         dark core under a pixel, so in front of 161d's lit stalls the row read
+         as pale stripes. The rod a little thicker (3.4 -> 4.4 cm, still the
+         stall's contents between every pair), its lit band still under a
+         pixel, on the lamp side only, a step lower (0.06 + 0.30 cone ->
+         0.05 + 0.22, its glow 0.09 -> 0.06), and no lamp glow laid on its
+         body: a pixel and more of near-black iron down every rod, the lit
+         line one thin warm thread on it) */
+      const float BR = 0.022;
       /* (round 61 repair 161c A -- 161b's pair judge 1: the bars "break into
          dashed, streaky glints that smear into the stall behind". A bar is
          1.6 px at 1x and its lit arris a third of a pixel: the arris fell
@@ -12813,9 +12825,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
                 * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
       bE *= 1.0 - fxB;
       col = mix(col, iron*0.36, bar);
-      col = mix(col, lampC*(0.06 + 0.30*clamp(cone*1.6, 0.0, 1.0)), bE);
+      col = mix(col, lampC*(0.05 + 0.22*clamp(cone*1.6, 0.0, 1.0)), bE);
       col = mix(col, iron*0.26, fxB);
-      emitW += bE*cone*0.09;
+      emitW += bE*cone*0.06;
       /* (round 61 repair 161d B -- both 161c judges: "the far-right bays fall
          to near black; carry some lamplight that far" / "where the bars and
          contents vanish and only the red eyes remain". Measured: the room's
@@ -12828,7 +12840,10 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float rch = 0.0;
       for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
       float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
-      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.12 + itm*(0.035 + 0.11*itS)*(1.0 - bar));
+      /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
+         for the grade's lens fringe to split into green and red; the
+         stall's contents keep theirs) */
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + itm*(0.035 + 0.11*itS)*(1.0 - bar));
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
       gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
@@ -12925,7 +12940,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          it laid the "overall brown-grey haze" both survey-5 judges named over
          every door, and the dark of the stalls the dogs' eyes glint in went
          with it) */
-      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + 0.30*bar + hr + edge*0.5 + 0.10);   // (161 C: the bars 0.30 of it -- dark iron)
+      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + hr + edge*0.5 + 0.10*(1.0 - bar));   // (161e A: none on the bars -- dark iron)
       /* the water bowl at the door, enamel */
       float bowlD = max(length(vec2(sx - 0.45, (q.y - 0.06)*2.4)) - 0.16, -q.y);
       float bowl = KCV(-bowlD)*(1.0 - open);
