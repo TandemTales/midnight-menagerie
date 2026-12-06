@@ -53403,10 +53403,17 @@ void main(){
       if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
       if (vShape < 8.5) {
         col *= gPk160e;   // (repair 160e B: the planks' tones, after the bounce's ceiling -- see gPk160e)
-        /* (repair 160f B: the stencil's chalky paint -- greyer than the wood,
-           over it where the boards are strongly lit, under it in shade) */
+        /* (repair 160f B: the stencil's paint -- over the wood where the boards
+           are strongly lit, under it in shade. REPAIR 160g A, both of 160f's
+           judges: "too cool and too light ... chalk or grey-lavender on
+           red-brown wood rather than old paint"; "warm the pale stencil paint
+           from cool grey toward a dirty cream or ochre so it belongs on the
+           lamplit wood". The wood's own hue half way to a faded ochre, its blue
+           over its red never more than the board's own and a little -- so the
+           paint is the same lamplight on the same wood, only paler) */
         float sL6 = mmLum(col);
-        vec3  cP6 = mix(col, vec3(sL6)*vec3(1.06, 0.99, 0.88), 0.62)*mix(0.58, 1.55, smoothstep(0.06*pMx, 0.10*pMx, sL6));
+        vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.18, 1.00, 0.68), 0.55)*mix(0.56, 1.60, smoothstep(0.06*pMx, 0.10*pMx, sL6));
+        cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) + 0.04));
         col = mix(col, cP6, gSt160f);
       }
       /* (repair 160d A: a case's lid held under a soft shoulder just over
