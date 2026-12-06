@@ -52915,7 +52915,7 @@ void main(){
       if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
       /* (repair 160d A: a case's lid held under a soft shoulder just over
          the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
-      float lL = mmLum(col), lM = 1.36*pMx;
+      float lL = mmLum(col), lM = 1.28*pMx;   // (160d A fit: 1.36 -> 1.28, the crawl's far-right lid p95 114)
       col *= mix(1.0, (lL > 0.90*lM ? 0.90*lM + 0.10*lM*(lL - 0.90*lM)/(lL - 0.80*lM) : lL)/max(lL, 1e-4), gLit160);
     }
   }
