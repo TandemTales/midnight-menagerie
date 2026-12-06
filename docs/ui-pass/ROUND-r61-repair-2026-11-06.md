@@ -3770,3 +3770,45 @@ Named next:
 - weathering together with the moulding (both).
 
 Merged as `49f18fb2`. Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding exit 0, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip.
+## Repair 163: the greenhouse floor as worn tile with true dark joints -- won palm and vine, split the conservatory; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-163.md`. It came from survey 52, where both weakest-room judges put the greenhouse among the three weakest rooms and named its floor: "a cold blue-grey checker crossed by ruled shadow bars", "a milky halftone with no middle values".
+
+- What draws it: one floor program (`MM_R25W 3, MM_PAT 2, MM_FLAGK 0`), shared by the conservatory, palm and vine kinds.
+  - Its pattern was a soft 1.8-5.5 cm joint ramp: the smeared joint.
+  - Its albedo greyed every flag to one York-stone value and mixed every joint to a lit green moss.
+  - The lamps' sheen and pool terms are not multiplied by the albedo, so they washed the joints grey (the flat ochre court).
+- `35ad1b94` A: each tile its own stone.
+  - By hash, about 52% terracotta, 22% ochre, 14% slate and 12% buff encaustic inlaid in black (lozenge corners, quarter-rounds or a border). A first centred motif read as stamps.
+  - Each tile within +/-12% of its kind's mean.
+  - The grout drawn in pixels, 1.3-1.6 px everywhere, and inked again on the lit colour so the sheen cannot grey it.
+  - The pattern's noise tap removed. Moss only in the joints at the room's two sides.
+- `9135aa66` B: wear and the bars in the surface.
+  - A 1 px lit and a 1 px shaded arris on each tile, a hashed chip on about 70%, a tapering crack in about 1 in 12, worn crowns along the walk.
+  - The bars' shadow laid at each tile's own height, so it steps at every joint.
+  - The court needed no part C: the tiles run through it (mean 65.4 -> 65.5, local contrast 12.6 -> 26.2).
+- Link: floor DXBC slots 2818 -> 2951 (+4.7%); link 1.31 -> 1.42 s.
+- Measured (conservatory floor, masked, TIP -> 163): p10 2.0 -> 1.7, median 23.3 -> 25.3, saturation .52 -> .60, blue/red .77 -> .36, local contrast 14.0 -> 18.7. Lit tops p95 fell 1-2 levels where the new joints cover lit area; p99 held. Palm and vine moved the same way.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, seeded rooms with motes on (identical above y 280; new = A conservatory and vine, B palm): **5-1**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| palm | new by 2 | new by 2 |
+| vine | new by 2 | new by 2 |
+| conservatory | OLD by 2 | new by 1 |
+
+- Palm and vine, both judges: "large, individually varied pieces separated by crisp DARK joints" against "a grey-olive halftone ground gridded in green moss lines".
+- The conservatory, the main fight room and the one survey 52 named:
+  - judge 1 took the old: "a field of small glowing orange bricks in running bond with a blue-yellow patchwork at the edges"; "the lamp's orange fills the whole middle floor as a garish glow and sits on the cold edges like a second layer";
+  - judge 2 took the new but said it "leans toward brick paving and an orange/blue patchwork".
+
+Named next:
+- the saturation and the patchwork calmed "so the pieces read as one worn material rather than brick paving" (both);
+- the lamp's colour kept in a pool near the lamp (judge 1);
+- the bars' shadows across every near floor (both).
+
+Judge 1: "hue did not decide it ... what won was separation between the pieces and a range from real dark to mid". Both also asked for contact shadows, which are never done.
+
+Not merged, because the room it split is the one the repair was for. It continues as repair 163b on 163's branch: larger square-laid flags instead of small brick in running bond, the terracotta's chroma calmed and the hue spread narrowed, the lamp's warmth confined to its pool.
