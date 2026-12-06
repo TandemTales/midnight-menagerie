@@ -1,0 +1,14 @@
+SURVEY-room-greenhouse-conservatory: B by 2 -- B's floor is large worn flags with wobbling true-dark joints running back to the far rail, where A's is small blue-grey running-bond bricks that read as brick paving.
+SURVEY-room-greenhouse-conservatory / tile: B by 2 -- B's flags each carry their own value with crack-like dark joints; A's small coursed oblongs with green moss joints read as brick paving, a regular stamp.
+SURVEY-room-greenhouse-conservatory / light: B by 1 -- A's pale, cold blue-white tiles have a gold lamp pool lying over them as a second layer; B carries warm lamp to cool moonlit slate across one surface with bar shadows and real darks, though its centre runs a hot orange.
+
+SURVEY-room-greenhouse-palm: A by 2 -- A's near floor is warm laid flags with crisp dark joints and per-stone value, where B's is a grey, milky slab with soft green joints.
+SURVEY-room-greenhouse-palm / tile: A by 2 -- A's flags are each their own piece with true dark hairline joints; B's wide fuzzy green joints over flat grey stone read as a grid drawn on a halftone.
+SURVEY-room-greenhouse-palm / light: A by 2 -- A holds real darks and middle values with the lamp warming the right side; B goes grey and milky, with orange streaks of the bars' shadows sitting on it like a second layer.
+
+SURVEY-room-greenhouse-vine: B by 2 -- B's near floor is laid terracotta tiles with dark joints and per-tile value, where A's is a pale beige halftone gridded in green moss.
+SURVEY-room-greenhouse-vine / tile: B by 2 -- B's tiles are each their own piece with true dark joints, worn edges and a few drain covers (the repeated ring medallions edge toward a stamp); A's are a milky speckled field with soft green joints and faint ghost-grid lines inside each square.
+SURVEY-room-greenhouse-vine / light: B by 1 -- A is pale and milky with no darks under the lamp's reach; B has real darks and middles under the benches and a single surface, but its saturated orange near the foot is close to garish.
+
+### PATTERN
+The better floors are big laid flags whose joints are thin and truly dark, with each stone given its own value and wear, so the floor holds together under the room's light; the worse ones are small coursed bricks, or grey and beige halftones gridded with soft green moss joints, which go milky and let the lamp or bar shadows float on top as a separate layer. Next: (1) pull the saturated terracotta orange down in the lamp's pool (conservatory centre, vine foreground) so warm stone stays a dark-valued earth rather than a glowing orange; (2) let the moonlight and bars' shadows fall as cool, darker bands across the warm flags everywhere, not only at the edges, so the two lights share one surface; (3) vary the wear marks -- the repeated ring medallions and identical crack patterns read as stamps -- with chipped corners, moss in only some joints, and damp patches that darken whole stones.

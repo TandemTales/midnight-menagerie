@@ -3846,3 +3846,40 @@ Named next:
 - the end stalls, far right most, as warm, darker drawn interiors with a visible back wall (both).
 
 Not merged: the stalls group, which B was for, went to the old build with both judges. It continues as repair 161i on 161h's branch: B reverted to 161g's rounded mounds, shaded with a dark underside instead of a stalk-cut top; the lead redrawn as a hanging cord; the far-right end read as an interior rather than a slab.
+## Repair 163b: 163's tiled greenhouse floor as larger square flags, one calmer clay, the lamp's warmth in its pool (6-0, merged with 163)
+
+Brief: `C:/UILOOP/s22/BRIEF-163b.md`. Repair 163 won palm and vine but split the conservatory. Judge 1 kept the old floor there: "a field of small glowing orange bricks in running bond", "the lamp's orange fills the whole middle floor as a garish glow". 163b was built on 163's branch with dev `7ec5eda5` merged in (`f4e76134`, clean), and was judged against dev, which had no 163.
+
+- `72f0b316` A: flags, not bricks. Only in the conservatory, keyed on `uMoon154 > 0` (the only room that sets it). Tiles are 1.60 x 1.24 m, about 1.7x 163's module each way. Every course is unslid, so the joints run as a grid with the usual wander. Chips scale with the flag; 163's pixel-wide joints and arrises are kept. A half-flag cost 28 slots and was left out. Palm and vine keep 163's module (0 px from A).
+- `0a6cb4a1` + `1abbd8d7` + `92672d4f` B: one worn material, in every greenhouse room.
+  - Terracotta and ochre at 0.82 of 163's chroma, each drawn a quarter toward the other's hue (0.75 dropped the floor's saturation to 0.486).
+  - Slate a warm dark grey (it went blue under the moon); the encaustic's buff 0.9 as bright; each tile's warm/cool step 0.06 (was 0.10). Tile values unchanged.
+- `2d91d2db` + `963cc842` + `395cc1f4` C: the lamp's warmth in its pool, conservatory only. A warm lamp keeps its colour inside 0.30 of its reach. From 0.30 to 0.70 its light, sheen and glint go 55% of the way to the moon's cool at the same luminance, with the bars' shadow across it.
+- Slots won back in 163's own drawing: the inlay's anti-alias width from the flag's size instead of `fwidth`, linear wear and moss ramps, the crack's wander back to 163's.
+- Link: floor DXBC slots 2818 -> 2958 (+4.97%; 163 alone was 2951); link median 1.340 -> 1.471 s.
+- Measured (conservatory floor, TIP / 163 / 163b):
+  - saturation .522 / .597 / .516; blue/red .77 / .36 / .45;
+  - tile size 163 / 164 / 248 px; joint p5 0 throughout;
+  - neighbour hue spread (each tile against tiles within 90 px) 39.3 / 37.1 / 33.0; court hue std 65.7 / 26.8 / 5.9; court lit p95 155.5 / 154.7 / 160.0.
+  - The whole-floor hue std rose, 49.7 -> 53.4 (163 -> 163b). The builder traced it to two lights: the warm pool against the moonlit right flank makes the spread bimodal. Banded by brightness, the scattered blue tiles are gone.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, seeded rooms (new = B conservatory and vine, A palm; only the floor differs, below y 300): **6-0**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| conservatory | new by 2 | new by 1 |
+| palm | new by 2 | new by 2 |
+| vine | new by 2 | new by 2 |
+
+- The conservatory: the old is "small blue-grey running-bond bricks that read as brick paving" and "pale, cold blue-white tiles [with] a gold lamp pool lying over them as a second layer". The new "carries warm lamp to cool moonlit slate across one surface with bar shadows and real darks".
+- Palm and vine: the old is "a grey, milky slab with soft green joints" and "a milky beige halftone crossed by a green mortar grid". The new is "laid terracotta slabs, each its own value with true dark joints and hairline cracks".
+- Judge 2 gave the conservatory only 1 "because its joints wobble and the lamp band is a little orange".
+
+Named next:
+- straight, even joints in perspective: the conservatory's wobble, and the over-long far slabs and oversized near row (judge 2);
+- the repeated round and square inset plates and ring medallions varied slab to slab (both);
+- the lamp pool's centre and the vine's foreground a warm stone value rather than hot orange (both);
+- the bars' shadows crisp across the warm flags everywhere, not only at the edges (both).
+
+Merged as `8202ede0`. Verify on the merge: link-queue 104 variants 0 failures, greenhouse 45 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all three greenhouse rooms) and the windowed run matches the tip but for 36 px in the vine (963,359-1102,490).
