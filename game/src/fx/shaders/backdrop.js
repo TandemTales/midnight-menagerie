@@ -12696,6 +12696,41 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          darker again, in the cone too, so the rack and its hay are dark
          shapes in the stall's own shade and the bars stand on dark) */
       col *= 1.0 - barZ*(0.70 - 0.16*clamp(cone*1.6, 0.0, 1.0));
+      /* (round 61 repair 161c B -- 161b's pair judge 1: "paint visible stall
+         contents (bedding, a trough, a back board) behind them"; survey 50:
+         "animals, hay racks or blankets you can name". Behind the bars each
+         stall keeps its dark, and in it, in the lantern's light through the
+         bars, against its boarded back, in one back corner a thing of its
+         own: a heap of bedding straw forked up, a zinc pail on its hook, or a
+         rug hung from a peg to air, its folds falling from the peg -- the
+         corner and the thing each stall's own. None of them emits; the bars
+         stay the brightest thing) */
+      {
+        float cI = clamp(cone*1.6, 0.0, 1.0);
+        float fI = 0.55 + 0.45*cI;
+        float kd = fract(sk*29.3);
+        float ix = sx*(fract(sk*7.9) < 0.5 ? -1.0 : 1.0) - 0.60;
+        float iD;
+        vec3 ic;
+        if (kd < 0.34) {
+          iD = q.y - 1.45 + 1.40*ix*ix - 0.04*stalk;
+          ic = strawC*0.80*(0.30 + 0.95*stalk)*fI;
+        } else if (kd < 0.67) {
+          float py = q.y - 1.12;
+          iD = max(abs(ix) - 0.10 - 0.12*py, max(-py, py - 0.25));
+          ic = vec3(0.40, 0.42, 0.44)*(lum*5.6 + 0.028)*fI*(0.75 + 0.45*clamp(ix*lside*5.0, -1.0, 1.0)*0.5 + 0.7*step(0.215, py));
+          float bail = KCV(0.006 - abs(length(vec2(ix, py - 0.25)) - 0.12))*step(0.25, py);
+          col = mix(col, iron*1.4, bail);
+        } else {
+          float ry = 1.74 - q.y;
+          iD = max(abs(ix) - 0.05 - 0.20*ry, max(-ry, ry - 0.58 + 0.10*abs(ix)));
+          float fd = sin(ix*(30.0 - 34.0*ry) + si);
+          ic = (fract(sk*17.3) < 0.5 ? vec3(0.46, 0.32, 0.12) : vec3(0.16, 0.21, 0.32))*(lum*8.0 + 0.040)*fI*(0.55 + 0.30*fd);
+        }
+        float it = KCV(-iD)*barZ;
+        col = mix(col, ic, it);
+        penN(iD, 1.1, 0.70*barZ);
+      }
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
       vec2 hq = vec2(sx - 0.34*(fract(sk*3.7) - 0.5), q.y - (1.36 + 0.10*fract(sk*5.3)));
