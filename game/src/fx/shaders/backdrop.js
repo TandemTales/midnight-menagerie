@@ -25353,6 +25353,7 @@ void main(){
     float fn155 = 0.0;              // the band inside its keylines, laid in fine tesserae
     float k155 = 0.0;               // (155: how far a tessera is drawn as one)
     vec2 lw155 = vec2(0.0);         // ...where in its tessera, in the world (m)
+    float rl155 = 0.0;              // (155g A: on one of the band's two gold rules, outside the corners' squares)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
@@ -25459,6 +25460,7 @@ void main(){
       cob7 = fn155 - crm7;
       /* each tessera: where in it, in the world (the square's on the square's own grid) */
       float iS155 = step(dO155, 0.0);
+      rl155 = step(abs(abs(pq155.y - 3.5) - 5.0), 0.5)*(1.0 - iS155);
       vec2 lF155 = vec2(mix((fract(bX155) - 0.5)*bK155*bW155, (fract(mix(bQ155.y, bQ155.x, bA155)/C155) - 0.5)*C155*mix(bS155.y, bS155.x, bA155), iS155),
                         (fract(bC155/C155) - 0.5)*C155*mix(bS155.x, bS155.y, bA155));
       lw155 = mix(lF155.yx, lF155, bA155);
@@ -25551,10 +25553,27 @@ void main(){
        in its own millimetre or two, turned its own, its corners taken off;
        and the keylines along both its edges as they were) */
     vec2 sz155 = mix(vec2(C155, bK155), vec2(bK155, C155), bA155);
-    vec2 eF155 = 0.5*sz155 - abs(lw155) - max(vec2(0.0010), 0.32*mq7) - k155*vec2(0.0012, 0.0014)*fract(th155*vec2(5.31, 11.37));
-    eF155 += k155*(fract(th155*4.73) - 0.5)*0.20*vec2(lw155.y, -lw155.x);
-    eF155.x = min(eF155.x, mix(1.0, (0.5*(sz155.x + sz155.y) - 0.0015 - 0.004*step(0.33, fract(th155*6.1))*fract(th155*2.9) - abs(lw155.x) - abs(lw155.y))*0.7071, k155));
-    eF155 = min(eF155, mix(vec2(1.0), vec2(min(bC155, 0.40 - bC155) - max(0.006, 0.90*dot(mq7, ax155))), mix(vec2(1.0, 0.0), vec2(0.0, 1.0), bA155)));
+    /* (ROUND 61 REPAIR 155g A: HAND-LAID, NOT SCREENED (155f's judge 2: the
+       fine grid "tidy but very regular and reads closer to a printed
+       pattern"; both: "per-tessera jitter in value, size and placement ...
+       hand-laid"). Each tessera was its cell less one even joint, so every
+       joint ran ruled. Now each is set off its cell's middle its own way, up
+       to an eighth of a cell each way, and is its own size, 88 to 96 per cent
+       of the cell -- never over its cell's own joint, so the grout between
+       two pieces is as wide as their two set-ins and wanders from joint to
+       joint -- and turned and chipped about its OWN middle. The key's colour
+       stays its path's: only the pieces move, under a pixel near) */
+    vec2 of155 = k155*(fract(th155*vec2(3.17, 7.41) + 0.19) - 0.5)*0.24*sz155;   // its middle off its cell's
+    vec2 lt155 = lw155 - of155;                                                    // where in the tessera itself
+    vec2 eF155 = min(0.5*sz155 - abs(lw155) - max(vec2(0.0010), 0.32*mq7),
+                     0.5*sz155*(1.0 - k155*(0.04 + 0.08*fract(th155*vec2(5.31, 11.37)))) - abs(lt155));
+    eF155 += k155*(fract(th155*4.73) - 0.5)*0.24*vec2(lt155.y, -lt155.x);
+    eF155.x = min(eF155.x, mix(1.0, ((0.5 - 0.04*k155)*(sz155.x + sz155.y) - 0.0015 - 0.004*step(0.33, fract(th155*6.1))*fract(th155*2.9) - abs(lt155.x) - abs(lt155.y))*0.7071, k155));
+    /* (ROUND 61 REPAIR 155g C: the keyline just outside each gold rule a
+       darker, surer grout rule -- 155f's judge 2: "a darker grout rule at the
+       band's inner and outer edges" -- a pixel and three-tenths at least, not
+       nine-tenths, so the band sits framed in the green field) */
+    eF155 = min(eF155, mix(vec2(1.0), vec2(min(bC155, 0.40 - bC155) - max(0.008, 1.30*dot(mq7, ax155))), mix(vec2(1.0, 0.0), vec2(0.0, 1.0), bA155)));
     eh7 = mix(eh7, eF155, fn155);
     lH7 = mix(lH7, smoothstep(vec2(1.8), vec2(3.2), sz155*iq7), fn155);
     float jh7 = max((1.0 - clamp(eh7.x*iq7.x + 0.5, 0.0, 1.0))*lH7.x,
@@ -25604,6 +25623,11 @@ void main(){
        (lm7) as 127d left it) */
     float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
 #if MM_FLOORX == 0
+    /* (155g A: along the walk, one gold piece in forty of the two straight
+       rules lost and a cobalt one set in its place -- never in the key) */
+    float wk155 = step(0.01, uRug.z)*(1.0 - smoothstep(0.8, 1.8, abs(w.x - uRug.x)));   // along the walk
+    float sl155 = crm7*k155*rl155*wk155*step(0.975, fract(th155*23.3 + 0.07));
+    cob7 += sl155; crm7 -= sl155;
     kf127 = (1.0 - nK7)*crm7*inB7;   // (155 A: the far key's light as 127f laid it...)
     const float lnK7 = 0.0;          // (155f A: ...and the key never a path: drawn whole, as a distance, at every size)
 #else
@@ -25614,6 +25638,14 @@ void main(){
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
+#if MM_FLOORX == 0
+    /* (ROUND 61 REPAIR 155g B: the key's gold a GILT at the cream's own value
+       -- 155f's two judges: "a warmer, more saturated gilt ... so it stops
+       reading as tan-ochre", "gilt glass rather than buff or cream". The
+       cream under the warm lamps came out a tan; now the same luminance laid
+       as a deep yellow-gold, its blue taken most of the way out) */
+    gW7 = vec3(0.272, 0.255, 0.097);
+#endif
 #if MM_FLOORX == 0
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.379 + gW7*0.454, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean (155f A: the key's)
 #else
@@ -25645,8 +25677,25 @@ void main(){
        flat block; and some pieces were lit at a quarter. Now each tessera's
        lit top edge is measured from its OWN far edge, every one lit (0.80 to
        1.35 of 155's light, its own), and still stopped at its side joints) */
-    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(mix(eh7.y, e7.w, hs7.y), eh7.y + abs(lw155.y) - lw155.y, fn155)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
+    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(mix(eh7.y, e7.w, hs7.y), eh7.y + abs(lt155.y) - lt155.y, fn155)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
                         *smoothstep(0.0, max(0.005, 1.6*mq7.x), mix(min(eh7.x, min(e7.x, e7.y)), eh7.x, fn155)) + 0.13);
+    /* (155g A: and each tessera set at its own slight tilt, so its face takes
+       the light a shade more toward one corner and less toward the other --
+       a plane, each its own way, never a mottle; and a few worn: one gold
+       piece in thirty dulled, its glaze gone matt -- twice as many along the
+       walk over the band by the duckboard) */
+    vec2 tf155 = fract(th155*vec2(2.39, 6.71) + 0.43)*2.0 - 1.0;
+    tile *= 1.0 + fn155*k155*0.14*dot(tf155, clamp(lt155/(0.5*sz155), -1.0, 1.0));
+    float du155 = fn155*k155*crm7*step(1.0 - 0.034*(1.0 + wk155), fract(th155*17.9 + 0.61));
+    tile = mix(tile, vec3(mmLum(tile))*vec3(1.04, 0.98, 0.88)*0.80, 0.75*du155);
+    /* (155g B: and on each gold piece a small sharp catch of the light -- the
+       gilt glass under its glaze -- just under its lit far lip, at its own
+       place along it, as strong as its own tilt turns it up: on some bright,
+       on some a gleam, a pixel and a half across at least; in the gold's own
+       hue, so it is a gilt glint and never a white one) */
+    vec2 gp155 = vec2((fract(th155*9.13 + 0.27) - 0.5)*0.50, 0.55)*0.5*sz155 - vec2(0.0, 0.0015);
+    float gk155 = smoothstep(-0.30, 0.80, tf155.y*0.75 + tf155.x*0.35*(uKeyF.x > w.x ? 1.0 : -1.0));
+    tile *= 1.0 + fn155*k155*crm7*(1.0 - du155)*(0.25 + 0.95*gk155)*clamp(1.4 - length((lt155 - gp155)*iq7)*0.85, 0.0, 1.0);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
