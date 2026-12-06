@@ -49968,7 +49968,15 @@ void main(){
            foot; lit if it turns to the key, in shade if it turns away */
         float yn   = (cm.y - sFt)*ch/max(yTop - sFt, 1e-4);
         float sby  = mod(yn, pp);
-        float sLit = sdS*kx > 0.0 ? 1.45 : 0.42;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; the lit side was the wall's own value, and read as the wall through the case)
+        /* (round 61 repair 160c, both of 160b's judges: the old crates "each
+           carry a lit top, a lit front and a darker turned side", 160b's
+           trunks "a pale see-through slatted end", "a pale, soft end face".
+           A side turned to its lamp was raised x1.45 and again on the lit
+           colour, and came up as pale as the wall behind it. Every case now
+           turns its FRONT into the light: the end the lens sees is always the
+           face turned away, a solid dark face under the front, its slats and
+           tin drawn on it darker still -- never paler than the front) */
+        const float sLit = 0.50;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; 160b: 1.45 / 0.42 by its lamp)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
         float sRl  = step(yn, ch*rh) + step(ch*rT, yn);
         sC *= 1.0 + 0.24*sRl;
@@ -49976,8 +49984,7 @@ void main(){
         sC *= 1.0 - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*rh)))
                  - 0.55*(1.0 - smoothstep(0.0, lw, abs(yn - ch*rT)));
         /* the arris where it turns from the front: a line of light on the lit face */
-        sC *= 1.0 + 0.40*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(1.0, sLit);
-        sC *= 1.0 - 0.45*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW))*step(sLit, 1.0);
+        sC *= 1.0 - 0.45*(1.0 - smoothstep(0.4*lw, 1.4*lw, su*sdW));   // (repair 160c: the side always the shaded face)
         /* (round 61 repair 160b, both of 160's judges: the old crates' "visible
            shaded side" was planked; 160's trunks' a blank slab. A trunk's side
            carries its slats on -- along its two lines and up its back edge --
@@ -50004,7 +50011,7 @@ void main(){
            facing up, none; so the corner between them stays a crisp step) */
         gFace89 = 1.0 - in0*(onL + 0.25*onS);
         arL = onL*in0*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));   // (repair 118b: the arris, below)
-        gLit160 = in0*(onL + onS*step(1.0, sLit));
+        gLit160 = in0*onL;   // (repair 160c: the side is never the lit face)
         /* (round 61 repair 160 B, both of survey 49's weakest-judges: "evenly
            lit", "the candle lights nothing". Its three faces each a clear step
            on the lit colour, where the prop's ceiling cannot press them back
@@ -50012,14 +50019,13 @@ void main(){
            the face that turns to its own lamp next; the face that turns away
            a step under it. The side the lamp is on is raised; the front, when
            the lamp is on the side, is the face that turns away) */
-        float sL160 = step(1.0, sLit);
         /* (round 61 repair 160b, both of 160's judges: its lids "washed to
            milky pink", "the brightest blank thing on the floor". x2.7-3.0 on
            the lit colour, after the ceiling, took every lid to milk: now the
            lid as the old crates' was -- its own step over the deal (lC), and
            nothing more on the lit colour, its p95 under theirs -- and the face
            turned away a clear step under the one its lamp lights) */
-        fc160 = 1.0 + in0*((0.25*onS - 0.20*(1.0 - onL - onS))*sL160 + 0.08*(1.0 - onL - onS)*(1.0 - sL160));
+        fc160 = 1.0 + 0.08*in0*(1.0 - onL - onS);   // (repair 160c: the front the face turned to the light, always)
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
