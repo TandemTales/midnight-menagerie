@@ -39114,7 +39114,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* (150d D: the end, the face turned from the lamps, a clear step under
          the front -- its straw only; its cut ends' lit lips and the stalks at
          its edge keep their light) */
-      float enS = mix(0.128, 0.150, smoothstep(-0.4, 0.4, kk))*0.88*0.82/aoE;
+      float enS = mix(0.128, 0.150, smoothstep(-0.4, 0.4, kk))*0.88*0.79/aoE;   // (150f: x0.79, was 0.82 -- 150e B's 0.80 and a step more, so every bale's front-to-end step stays at or over TIP's; the rings' lit rims held under the front)
       c = hay*enS*vec3(1.03, 0.92, 0.80);
       /* (round 61 repair 150 -- survey 43's judge B: the ends "ragged
          brushed smears, not cut straw". The flakes' own ends seen end-on:
@@ -39139,8 +39139,19 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          slant), its own depth; the lit crescent on its own side, a long arc on
          one, a short tick on the next, none on a few; and the field thick in
          one patch and thin in the next, a few rows at a time) */
+      /* (round 61 repair 150f, 150e B's ends -- both repair 150d judges: the
+         ends still "rows of short slanted dashes", "a repeated diagonal tick",
+         wanting "real stalk cross-sections, small rings and dots of varied
+         size bunched unevenly". The lit crescent on one side of each hollow
+         was the tick. Each cut stalk now a ring: its rim lit all the way
+         round, brightest toward the lamps above and never gone below, over a
+         dark core; the smallest, too small for a hollow, a dot -- lit, or in
+         shade. Each its own size, 3:1 from least to largest, in rows by
+         course but jittered off them; the field bunched at two scales, thick
+         in one clump and near bare a few cells on. Both 150e judges took
+         these ends over the old in both rooms) */
       const float PC = 0.032;
-      float stR = mmLod(PC, pxs);
+      float stR = mmLod(1.25*PC, pxs);
       float nR = max(1.0, floor(hF/PC + 0.5));
       float ry = bf*nR;
       float rI = floor(ry) + bi*5.0;
@@ -39148,24 +39159,25 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float cxE = (o.x - bL)/PC + 3.0*fract(rI*0.618 + 3.7*bh);
       vec2 hh = mmHash22(vec2(floor(cxE), rI) + seed*0.71);
       vec2 hq = fract(hh.yx*vec2(7.13, 5.31) + vec2(0.29, 0.61));
-      float rP = min(0.0060 + 0.0080*fract(hh.x*3.3), 0.44*rH);
-      vec2 dv = vec2((fract(cxE) - 0.5)*PC - (hh.y - 0.5)*2.0*max(0.0150 - rP, 0.0),
+      float rP = min(0.0045 + 0.0095*fract(hh.x*3.3), 0.46*rH);
+      vec2 dv = vec2((fract(cxE) - 0.5)*PC - (hh.y - 0.5)*2.0*max(0.5*PC - rP, 0.0),
                      (fract(ry) - 0.5)*rH - (hq.x - 0.5)*2.0*max(0.5*rH - rP, 0.0));
       float an = (hq.y - 0.5)*3.0;
       vec2 ea = vec2(cos(an), sin(an));
-      float lD = length(vec2(dot(dv, ea), dot(dv, vec2(-ea.y, ea.x))*(1.0 + 0.5*fract(hh.y*9.7))));
-      float cl = mmHash11(floor(cxE*0.34) + floor(ry*0.5)*7.0 + bi*3.0 + seed);
-      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.06 + 0.42*cl, fract(hh.y*11.7));
-      float ca = (fract(hh.x*9.1) - 0.5)*2.4;
-      float sE = dot(dv, vec2(sin(ca), cos(ca)));
-      float c0 = 0.80*fract(hh.x*13.9) - 0.62;
-      float lpE = clamp(1.3 - abs(lD - rP + 0.8*pxs)/pxs, 0.0, 1.0)*smoothstep(c0*rP, (c0 + 0.55)*rP, sE)*step(0.14, fract(hh.y*5.9));
+      float lD = length(vec2(dot(dv, ea), dot(dv, vec2(-ea.y, ea.x))*(1.0 + 0.35*fract(hh.y*9.7))));
+      float cl = 0.6*mmHash11(floor(cxE*0.34) + floor(ry*0.5)*7.0 + bi*3.0 + seed)
+               + 0.4*mmHash11(floor(cxE*0.15 + 0.5) + floor(ry*0.25)*5.0 + bi*1.7 + seed*1.3);
+      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.04 + 0.80*cl*cl, fract(hh.y*11.7));
+      float sE = dv.y/max(lD, 1e-5);   // (round the ring: +1 toward the lamps above)
+      float rW = max(0.9*pxs, 0.30*rP);
+      float lpE = clamp(1.0 - abs(lD - rP + 0.5*rW)/rW, 0.0, 1.0)*(0.55 + 0.45*smoothstep(-0.8, 0.6, sE));
+      lpE = mix(lpE, step(0.55, fract(hh.x*13.9)), 1.0 - smoothstep(1.1*pxs, 1.8*pxs, rP));   // (a dot)
       /* (150c C -- judge 1 of repair 150b: the pores clearer, less brown
          mottle. Each hollow one dark, its lip turning up sharp out of it,
-         where its value ramped across it as a soft blot; the lit crescent
-         on the lit colour too, below) */
-      float dkE = 0.36 + 0.22*fract(hh.x*5.7);
-      c = mix(c, c*mix(mix(dkE, dkE + 0.22, smoothstep(-0.3*rP, 0.5*rP, sE)), (2.50 + 0.90*hq.x)/0.82, lpE), onD);
+         where its value ramped across it as a soft blot; the lit rim on the
+         lit colour too, below) */
+      float dkE = 0.32 + 0.20*fract(hh.x*5.7);
+      c = mix(c, c*mix(dkE, (1.95 + 0.65*hq.x)/0.79, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
@@ -39188,7 +39200,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float ehR = 1.0 - mmHash11(floor(eyR)*3.31 + seed*0.61);
       float hR = fract(ehR*7.31 + 0.37), hR2 = fract(ehR*13.7 + 0.11);
       float tR = max(-d - 0.9*pxs, 0.0);
-      float LsR = (0.0060 + 0.0160*ehR)*(0.60 + 0.40*hR) + 2.5*pxs;
+      /* (150f, from 150e B: each a stub, a cut stalk's end catching the lamp,
+         no longer than it is a few times wide -- at their old reach they were
+         the rows of slanted dashes both 150d judges saw on the ends) */
+      float LsR = (0.0030 + 0.0060*ehR)*(0.60 + 0.40*hR) + 1.5*pxs;
       float dyR = (fract(eyR) - 0.50 - (hR2 - 0.5)*0.30)*0.014 - (hR - 0.5)*0.45*tR;
       float hwR = (0.0026 + 0.0012*hR2 + 0.30*pxs)*(1.0 - tR*tR/(LsR*LsR)) - 0.25*pxs;
       float onR = smoothstep(0.9*pxs, 1.6*pxs, -d)*clamp(0.5 + (hwR - abs(dyR))/pxs, 0.0, 1.0)
