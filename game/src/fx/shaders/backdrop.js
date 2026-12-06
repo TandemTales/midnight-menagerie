@@ -27081,6 +27081,26 @@ void main(){
     vec2 d = w - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
+    vec3 LC = uLightCol[i];
+#if MM_R25W == 3 && MM_PAT == 2
+    /* ROUND 61 REPAIR 163b C: THE LAMP'S WARMTH IN ITS POOL. 163's judges, of
+       the conservatory: "the lamp's orange fills the whole middle floor as a
+       garish glow and sits on the cold edges like a second layer"; "the
+       lamp's colour kept in a pool near the lamp and not across the whole
+       floor". The warm lamp by the fountain reaches 9 m, and at 5 m it still
+       laid 70% of its orange. In the conservatory's view (uMoon154) a warm
+       lamp keeps its colour within about a third of its reach -- its own pool
+       -- and past that its light on the floor goes over, at the same
+       luminance, to the moon's cool through the glass, with the glazing
+       bars' shadow (r44Bar) across it as across the moon's own. So the warm
+       pool and the cold flanks are one stone lit from two sources. Nothing
+       dimmed in the pool; the light's strength kept everywhere but under a
+       bar. Its sheen and its glint go over with it. */
+    {
+      float pf163 = 0.80*smoothstep(0.30*L.z, 0.70*L.z, dist)*step(0.001, uMoon154)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0)*(1.0 - uIsCeiling);
+      LC = mix(LC, vec3(mmLum(LC))*vec3(0.96, 1.00, 1.04)*(1.0 - 0.45*r44Bar), pf163);
+    }
+#endif
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
     lb95 += uLightCol[i]*(clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0)*L.w/(1.0 + dist*dist/(L.z*L.z*1.5625)));
 #endif
@@ -27117,7 +27137,7 @@ void main(){
     c134 += alb*uLightCol[i]*(att*1.05*step(uLightCol[i].r + 0.05, uLightCol[i].b));   // (repair 134c A: a cold lamp -- the moon at the window -- gathered apart)
     f134 += alb*uLightCol[i]*(att*1.05*step(2.0, L.w));   // (and the range's fire, the one lamp over 2: half its light keeps its orange)
 #endif
-    col += alb * uLightCol[i] * att * 1.05;
+    col += alb * LC * att * 1.05;
     if (uIsCeiling > 0.5) continue;
     /* The wet-floor smear: a vertical mirror of every lamp, pulled toward the
        camera. At the Foyer's gloss of 0.62 it was the loudest thing on the
@@ -27130,7 +27150,7 @@ void main(){
     col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK * (1.0 + puddle*3.0);
 #elif MM_R25W == 3 && MM_PAT == 2
     float streak = exp(-abs(d.x + ripX)*smear*wideK) * exp(-max(d.y, 0.0)*lenK);
-    col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK;
+    col += reflA * LC * att * streak * uGloss * 3.4 * uWet * wetK;
     /* (round 61 repair 121: and in the glasshouse's standing water each lamp
        itself, a tight bright column drawn from its foot toward the eye -- the
        eye's own way across the floor, not the room's axis -- laid on the
@@ -27169,7 +27189,7 @@ void main(){
     float kS = dist / max(L.z, 0.001);
     if (kS > 2.0) continue;
     vec3 ldir = normalize(vec3(-d.x, 3.0, d.y));
-    col += mmSpec(N, ldir, V, uLightCol[i], att, uGloss*0.9, specP) * wetK * specK
+    col += mmSpec(N, ldir, V, LC, att, uGloss*0.9, specP) * wetK * specK
          * (1.0 - smoothstep(1.6, 2.0, kS))
 #if MM_RUND == 1 && MM_PAT == 0
          * mix(1.0, gr140, k140*b140)   // (repair 140 B: the cold sheen along the grain, not a glaze)
