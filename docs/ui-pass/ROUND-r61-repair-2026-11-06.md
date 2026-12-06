@@ -3812,3 +3812,37 @@ Named next:
 Judge 1: "hue did not decide it ... what won was separation between the pieces and a range from real dark to mid". Both also asked for contact shadows, which are never done.
 
 Not merged, because the room it split is the one the repair was for. It continues as repair 163b on 163's branch: larger square-laid flags instead of small brick in running bond, the terracotta's chroma calmed and the hue spread narrowed, the lamp's warmth confined to its pool.
+## Repair 161h: the stalls' things as shapes you can name, the left bedding broken by straw, the far-right end lit -- won objects, lost the stalls; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-161h.md`. It came from 161g's judges. At 1x they could name only the red collar and the blue ball. Everything else read as "ring symbols or stamps" and "pale chips". The lit mounds "border on a stripe barcode", and the far-right end was "a dark fade into the frame edge".
+
+- What draws it: `kennelWallH` (MM_ROOMS 15).
+- `f0a11dea` A: each object about 1.5x its 161g size (24-31 px across at 1x), drawn from one set of shared parts sized per kind.
+  - The collar: a thick red ring with a square brass buckle and a lit round tag hung under it.
+  - The lead: a dark peg, two cord loops falling from it, and a brass clip.
+  - The nameplate: moved onto the head rail over the opening, wider, with a dark sunk band of blocky letter marks.
+  - The bone: two knobs at each end, lying at the foot of the bars and drawn in front of the rods.
+  - The ball: a step larger, with a lit crown.
+  - Each object has a dark side and a 1.3 px outline, and feeds the stall's glow at 0.32x (was 1x). Every lit p95 is under its cap except S10's lead (70 vs 61; it was 113).
+- `111c0414` B: the far-left mound's top broken by stalks (two beating sines), with a falloff from the lantern side. Lit-slice spread rose (std 6.2 -> 11.0). The all-slice spread fell (22.8 -> 15.9), and S0's mean fell 12.8 -> 9.5.
+- `7aac7218` C: 161g's off-frame lantern term mirrored onto the far-right end, on what the stalls hold only (S10 mean 11.0 -> 17.2). Interior p10 is unchanged in every stall.
+- Link: kennels wall DXBC slots 2289 -> 2400 (+4.85%); link median 1.167 -> 1.264 s.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer and washroom 0 px; only y 169-229 changed.
+
+Paired, two blind judges, motes off (new = A): **A by 1 with both**, but split by group:
+
+| Group | Judge 1 | Judge 2 |
+|---|---|---|
+| overall | new by 1 | new by 1 |
+| objects | new by 1 | new by 1 |
+| stalls | OLD by 1 | OLD by 1 |
+
+- Objects, both: the red collar "with its tag hanging" and the bones on the bedding now name at 1x. The lead's "big pale forked-heart glyphs" / "pretzel/lyre shapes" still read as stamps.
+- Stalls, both: part B's far-left bedding is "a jagged white sawtooth of glare that reads as a barcode" / "a row of white teeth". The old bedding was "rounded straw mounds". Both found the far-right end unchanged: "a pale white slab beside a black bay".
+
+Named next:
+- keep the nameable objects and drop the forked-heart lead glyph; no two neighbouring stalls holding the same thing (judge 1);
+- the bedding as shaded mounds with a dark underside, not bright cutout teeth (both);
+- the end stalls, far right most, as warm, darker drawn interiors with a visible back wall (both).
+
+Not merged: the stalls group, which B was for, went to the old build with both judges. It continues as repair 161i on 161h's branch: B reverted to 161g's rounded mounds, shaded with a dark underside instead of a stalk-cut top; the lead redrawn as a hanging cord; the far-right end read as an interior rather than a slab.
