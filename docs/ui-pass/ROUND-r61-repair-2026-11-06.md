@@ -3606,3 +3606,42 @@ Not merged, because the room it lost is the stencil itself failing on small case
 - the paint warmed toward a dirty cream or ochre;
 - a mark only where it can hold a clean shape, with TIP's umber diamond kept on small cases;
 - the letter bands as blocky stencil letters with bridges, only where they resolve.
+## Repair 150j: the kennels bales' tops as separate stalks in tufts and hollows, not an even net (4-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-150j.md`. It came from 150i's judges, who said the stalks "link up into a crackle-glaze net", "like a stamp tiled across the top". They asked for separate stalks of different lengths with a few ends crossing the edge, and for lighter tufts and darker hollows.
+
+- What draws them: `ydBalesPaint` (shape 40, kennels prop).
+- `bd3f2ca9` A: separate stalks.
+  - Each stalk sits anywhere in its cell (jitter 0.20 -> 0.50x0.56 of a cell), so the next cell's stalk no longer starts where this one ends.
+  - Lengths run 0.12-0.60 of a cell, and about one cell in four is bare.
+  - A third run of fewer, longer stalks lies over the rest. Stalks are laid in order, so where two cross the upper one's shade pen breaks the lower.
+  - The long run's row is centred on the arris, and about half its ends hang over the front's fringe.
+  - Lean is up to 45 degrees, one in three steeper.
+- `b1af398e` B: four warped patches per top, tuft and hollow in turn, each read at the stalk's centre.
+  - Tufts: more and longer stalks, with wider and brighter lit pens.
+  - Hollows: fewer, shorter and dimmer stalks, with more gaps.
+  - Each bale's top mean is held within 3.
+  - The spread came out at about +/-6-11, not the brief's +/-12: pushed further, it made white scribbles and dark blots.
+- Link: kennels prop DXBC slots 8883 -> 8977 (+1.1%). Link paired against TIP x1.03; the machine was in its slow state.
+- Measured (motes off, TIP -> 150j):
+  - top coherence down on all six bales;
+  - lit-pen joins down (near top 0.189 -> 0.085 of lit pixels in components over 1.5 stalk lengths; near low 0.116 -> 0);
+  - shade-pen joins down on three bales and up on three, where B's tufts rejoin them (near top 0.178 -> 0.376).
+  - Outside the tops, only the hanging stalk ends changed (kennels 93 px, washroom 28 px). Foyer 0 px.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, steam-deck 6/0. Grounding failed once on study, passages and nursery (not the kennels; TIP passed); a rerun passed.
+
+Paired, two blind judges, kennels (new = B) and washroom (new = A), motes off: **4-0**. Both judges chose the new build in both rooms, by 2 in three of the four verdicts and by 1 in the fourth; straw by 1-2, mass by 1.
+- Judge 1: "B's are covered in separate short straw stalks lying at different angles with dark gaps between them, where A's are an even, connected crazed net of pale lines".
+- Judge 2: the old tops are "curly, joined worm-like squiggles that read as a crackle stamp".
+
+Faults named:
+- both: the brightest stalks bunch into near-white flecks;
+- judge 2: a few dark gap marks read as blots or stains;
+- judge 1: the stalks are still even in length and spacing.
+
+Named next by both:
+- deeper hollows and larger-scale light and shade, so each top reads as a few lumps before the strokes do;
+- stalks hanging loose over the front and side edges to break the outline;
+- the highlights capped at a warm gold and spread out.
+
+Merged as `4434f000`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, kennels, washroom); against 150i's tip only the bale tops (kennels 227,301-574,602; washroom 919,411-1214,549); the windowed run matches the tip.
