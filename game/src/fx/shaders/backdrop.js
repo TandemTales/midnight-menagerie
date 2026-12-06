@@ -27097,7 +27097,7 @@ void main(){
        dimmed in the pool; the light's strength kept everywhere but under a
        bar. Its sheen and its glint go over with it. */
     {
-      float pf163 = 0.80*smoothstep(0.30*L.z, 0.70*L.z, dist)*step(0.001, uMoon154)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0)*(1.0 - uIsCeiling);
+      float pf163 = 0.55*smoothstep(0.30*L.z, 0.70*L.z, dist)*step(0.001, uMoon154)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0)*(1.0 - uIsCeiling);
       LC = mix(LC, vec3(mmLum(LC))*vec3(0.96, 1.00, 1.04)*(1.0 - 0.45*r44Bar), pf163);
     }
 #endif
