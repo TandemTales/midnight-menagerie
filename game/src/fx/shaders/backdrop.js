@@ -12769,6 +12769,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         vec3 fur = dk < 0.35 ? vec3(0.62, 0.42, 0.24) : (dk < 0.65 ? vec3(0.10, 0.08, 0.07) : vec3(0.70, 0.66, 0.58));
         vec3 dogC = fur*(lum*2.4 + 0.012)*(0.35 + 0.80*smoothstep(-0.08, 0.12, hq.y));
         col = mix(col, dogC, dog);
+        itm *= 1.0 - dog;
         vec2 eq = vec2(abs(hq.x) - 0.058, hq.y - 0.010);
         float eye = (1.0 - smoothstep(0.019, 0.019 + px, length(eq)))*dogOn*step(DT, q.y);
         col = mix(col, vec3(0.70, 0.86, 0.40)*(lum*2.0 + 0.03), eye);
@@ -12803,6 +12804,19 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       col = mix(col, iron*0.50, bar);
       col = mix(col, lampC*(0.05 + 0.24*clamp(cone*1.6, 0.0, 1.0)), bE);
       emitW += bE*cone*0.07;
+      /* (round 61 repair 161d B -- both 161c judges: "the far-right bays fall
+         to near black; carry some lamplight that far" / "where the bars and
+         contents vanish and only the red eyes remain". Measured: the room's
+         lamps sum there to under a third of what they give the middle bays,
+         and the grade's toe takes the rest to 0. So the range's next lantern
+         along -- off the frame -- carries its fall to the bays the room's
+         lamps do not reach, by how little they do: on the bars' lit edge and
+         on what the stall holds, its side toward the lantern, and on nothing
+         else -- the stall's own dark and the brick stay as they were) */
+      float rch = 0.0;
+      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
+      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.12 + itm*(0.035 + 0.11*itS)*(1.0 - bar));
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
       gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
