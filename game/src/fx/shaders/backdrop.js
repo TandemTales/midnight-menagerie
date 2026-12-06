@@ -12814,6 +12814,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         pkS = sBk;
       }
       /* the dog, up at the bars in the top of the door */
+      float dogM = 0.0;
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
       vec2 hq = vec2(sx - 0.34*(fract(sk*3.7) - 0.5), q.y - (1.36 + 0.10*fract(sk*5.3)));
       /* (only where a dog is: the head, the ears, the eyes) */
@@ -12829,6 +12830,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         vec3 fur = dk < 0.35 ? vec3(0.62, 0.42, 0.24) : (dk < 0.65 ? vec3(0.10, 0.08, 0.07) : vec3(0.70, 0.66, 0.58));
         vec3 dogC = fur*(lum*2.4 + 0.012)*(0.35 + 0.80*smoothstep(-0.08, 0.12, hq.y));
         col = mix(col, dogC, dog);
+        dogM = dog;
         itm *= 1.0 - dog;
         pkM *= 1.0 - dog;
         vec2 eq = vec2(abs(hq.x) - 0.058, hq.y - 0.010);
@@ -12900,6 +12902,54 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       col = mix(col, lampC*(0.05 + 0.22*clamp(cone*1.6, 0.0, 1.0)), bE);
       col = mix(col, iron*0.26, fxB);
       emitW += bE*cone*0.06;
+      /* (round 61 repair 161g A -- both 161f judges: "a distinct object per
+         stall (a bowl, a hung collar or lead, a nameplate) so it reads as a
+         ward of different occupants, not repeated straw mounds". Each stall,
+         besides its mound and its corner thing, has ONE thing of its occupant's
+         own, by its own hash out of five, and never the same as the stall
+         beside it: hung on the front, high under the head rail, on the
+         side away from its corner thing -- its collar, a thick ring of leather; its lead, coiled in two loops of thick cord; or a
+         plain brass plate with a dark rim -- or set on its bedding behind the
+         bars, a chewed bone or a ball. Each one solid mass, its side toward
+         the lantern and up warm and lit, its far side down, a lit arc along
+         its top edge and a crisp dark outline round it; what hangs on the
+         front stands over the rods, whole) */
+      float obF = 0.0;
+      {
+        float oT = mod(si*3.0 + step(0.5, fract(sk*23.9)), 5.0);
+        float oim = fract(sk*7.9) < 0.5 ? -1.0 : 1.0;
+        float ocI = clamp(cone*1.6, 0.0, 1.0);
+        float hang = step(oT, 2.5);
+        float ox = (hang > 0.5 ? -0.60 : -0.64)*oim;
+        float oy = hang > 0.5 ? 1.71 : (oT > 3.5 ? 1.33 : 1.29);
+        vec2 op = vec2(sx - ox, q.y - oy);
+        /* the collar, the lead's loops and the ball are one ring each: two
+           ellipses, mirrored (they are one but for the lead), a radius and a cord;
+           the plate and the bone one box each, the bone's ends knobbed */
+        float tL = step(0.5, oT)*step(oT, 1.5), tP = step(1.5, oT)*step(oT, 2.5), tB = step(2.5, oT)*step(oT, 3.5);
+        float tC = step(oT, 0.5), tR = step(3.5, oT);
+        vec2 rr = mix(vec2(1.0), vec2(12.5, 9.26), tL);
+        float ra = 0.075*tC + tL;
+        float rt = oT < 0.5 ? 0.027 : (tL > 0.5 ? 0.028 : 0.110);
+        float dR = abs(length(vec2(abs(op.x) - 0.040*tL, op.y)*rr) - ra)*mix(1.0, 0.080, tL) - rt;
+        vec2 bq = vec2(abs(op.x), op.y - 0.12*tB*op.x);
+        float dB = mmBox(bq, vec2(0.13, mix(0.030, 0.076, tP)), 0.0);
+        dB = min(dB, length(vec2(bq.x - 0.14, abs(bq.y) - 0.032)) - 0.040 + 9.0*tP);
+        float oD = tP + tB > 0.5 ? dB : dR;
+        vec3 oc = vec3(0.52, 0.15, 0.08)*tC + vec3(0.50, 0.38, 0.20)*tL + vec3(0.82, 0.59, 0.27)*tP + vec3(0.64, 0.58, 0.46)*tB + vec3(0.24, 0.38, 0.70)*tR;
+        float oM = barZ*(1.0 - isWash)*(hang > 0.5 ? 1.0 : (1.0 - bar)*(1.0 - dogM));
+        float ob = KCV(-oD)*oM;
+        float osh = clamp(dot(op, vec2(5.5*lside, 8.5 + 8.0*(tB + tP))), -1.0, 1.0);
+        float oL = clamp(0.5 + 0.9*osh, 0.0, 1.0);
+        vec3 ocol = oc*(lum*5.0 + 0.026)*(0.55 + 0.45*ocI)*(0.30 + 1.05*oL);
+        col = mix(col, ocol, ob);
+        penN(oD, 1.3 + 1.4*tP, (0.95 - 0.40*(1.0 - hang))*oM);                     // (the plate's rim the wider dark)
+        obF = hang*ob;
+        itm = max(itm, ob);
+        itS = mix(itS, oL, ob);
+        bar *= 1.0 - obF;
+        bE *= 1.0 - obF;
+      }
       /* (round 61 repair 161d B -- both 161c judges: "the far-right bays fall
          to near black; carry some lamplight that far" / "where the bars and
          contents vanish and only the red eyes remain". Measured: the room's
