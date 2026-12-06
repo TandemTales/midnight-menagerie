@@ -20491,6 +20491,21 @@ void main(){
     vec2 id = vec2(ix129*2.0 + rt129, row);
 #else
     vec2 cell = vec2(0.95, 0.70);
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 163b A: FLAGS, NOT BRICKS. Repair 163's paired judges,
+       of the conservatory seen from its gallery: "a field of small glowing
+       orange bricks in running bond"; "they lean toward brick paving". From
+       up there 163's 0.95 x 0.70 m module, every course slid by its own hash,
+       is a brick bond. In that view only -- the one room that sets
+       pal.moon154, uMoon154 -- the tiles are flags 1.60 x 1.24 m, about 1.7
+       of the old module each way, LAID SQUARE: no course slid, the joints run
+       through as a grid (wandering as the floor's joints always did), and in
+       about one flag in seven a half-flag, cut across its length. The palm
+       house, the vine house and the fight's own room keep 163's tiles: their
+       eyes are low and near, where 163's pieces already read large. */
+    float cv163 = step(0.001, uMoon154);
+    cell = mix(cell, vec2(1.60, 1.24), cv163);
+#endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * 0.30;
     float row = floor(ww.y/cell.y);
@@ -20501,8 +20516,20 @@ void main(){
        glasshouse floor -- which, now that the floor is in shot behind the
        fight, read as exactly the pixel stair-stepping this round removes.) */
     float ox  = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cell.x;
+#if MM_R25W == 3
+    ox *= 1.0 - cv163;   // (repair 163b A: the conservatory's flags laid square, no bond)
+#endif
     vec2 g  = vec2(fract((ww.x+ox)/cell.x), fract(ww.y/cell.y));
     vec2 id = vec2(floor((ww.x+ox)/cell.x), row);
+#if MM_R25W == 3
+    {   // (repair 163b A: here and there a half-flag, the flag cut across its length)
+      float hf = step(0.86, mmHash21(id + 11.3))*cv163;
+      float sd = step(0.5, g.x);
+      g.x = mix(g.x, fract(g.x*2.0), hf);
+      cell.x *= 1.0 - 0.5*hf;
+      id = mix(id, vec2(id.x*2.0 + sd + 517.0, id.y), hf);
+    }
+#endif
 #endif
     float slab = mmHash11(id.x*17.3 + id.y*31.7 + uSeed);
     float dx = min(g.x, 1.0-g.x)*cell.x;
@@ -21919,13 +21946,14 @@ void main(){
         r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
         float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
         vec2 c1 = vec2(lp.x - cell.x*(0.20 + 0.60*fract(h3*5.1)), 1.2*mix(lp.y, cell.y - lp.y, cE));
-        float n1 = clamp(0.5 - (length(c1) - 0.050 - 0.040*fract(h1*7.3))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);
+        float sc163 = cell.y/0.70;   // (repair 163b A: a chip scaled with its flag)
+        float n1 = clamp(0.5 - (length(c1) - sc163*(0.050 + 0.040*fract(h1*7.3)))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);
         r163Ar = max(r163Ar, n1*(1.0 - cE));
         r163An = max(r163An, n1*cE);
         vec2 cn = normalize(vec2(1.0, 1.2*(h3 - 0.5)));
         vec2 cd = lp - vec2(0.0, cell.y*(0.25 + 0.50*h2));
         float ct = dot(cd, cn), cLn = cell.x*(0.45 + 0.30*fract(h2*7.7));
-        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sin(ct*23.0 + h2*6.3);
+        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sc163*sin(ct*23.0/sc163 + h2*6.3);
         float hC = 0.75*(1.0 - ct/cLn);
         float crk = clamp(0.5 + hC - abs(cP)/max(length(vec2(-cn.y, cn.x)*mq), 1e-5), 0.0, 1.0)*clamp(hC*2.0, 0.0, 1.0)
                   * step(0.0, ct)*step(0.917, fract(h1*13.7 + h3*2.1));
