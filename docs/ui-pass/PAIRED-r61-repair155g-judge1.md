@@ -1,0 +1,17 @@
+SURVEY-room-bathhouse-steam: A by 2 -- the front mosaic band's Greek key reads as warm gold tesserae on cobalt in A, where B's key is a pale cream-grey that washes toward white in the lit left corner.
+SURVEY-room-bathhouse-steam / laid: A by 1 -- both are still a tidy even grid, but A's pieces swing more from bright to dull gold so a few read as separate tiles; B's cream pieces sit at one value and read screened; neither key line is broken.
+SURVEY-room-bathhouse-steam / gold: A by 2 -- A is a saturated yellow gold with brighter glints in the lamp's pool; B is buff/cream (mean saturation 0.33 vs A's 0.50) and reads as bone or grout, not gilt glass.
+SURVEY-room-bathhouse-steam / frame: A by 1 -- A's gold outer rules stand out as a deliberate line against the green field; B's cream rules go grey-blue and the band's edge softens into the floor at the back.
+
+SURVEY-room-bathhouse-bathhouse: B by 2 -- in the big front band left of the slatted mat, B's key is a warm glinting gold while A's is a flat tan/buff.
+SURVEY-room-bathhouse-bathhouse / laid: B by 1 -- B's tesserae vary piece to piece (some bright, some ochre), which reads as hand-laid glass; A's tan pieces are all one value and read as a printed grid; the key line is clean in both.
+SURVEY-room-bathhouse-bathhouse / gold: B by 2 -- B is warm yellow gold catching the light (saturation 0.61) with point glints; A is tan-beige (0.48), closer to sand than gilt.
+SURVEY-room-bathhouse-bathhouse / frame: B by 1 -- B's gold rules draw a crisp bright line around the cobalt band against the green; A's tan rules are lower contrast and the band's edge reads softer.
+
+SURVEY-room-bathhouse-pipes: B by 2 -- the mosaic band around the mat (top left of frame) is bright gold on cobalt in B and a dull tan/khaki in A.
+SURVEY-room-bathhouse-pipes / laid: B by 1 -- B has per-piece value changes and a few duller odd tiles mixed in, so it reads more hand-laid; A's tan pieces are uniform and read as a screened grid; the key reads clean in both, B a touch busier but not noisy.
+SURVEY-room-bathhouse-pipes / gold: B by 2 -- B is a warm saturated gold with highlights (saturation 0.69) that holds even in the shadowed right run under the stool; A is khaki-tan (0.40) and goes to grey-brown in shadow.
+SURVEY-room-bathhouse-pipes / frame: B by 2 -- B's gold rules outline the band clearly against the green field all the way around the corner; A's tan rules sink into the dark blue and green and the border reads as a faint pattern, not a frame.
+
+### PATTERN
+In all three rooms the better version is the one with the saturated, warm gold. In each pair the other version's gold is tan, buff or cream, which reads as sand or grout and lets the band fade into the floor. The warm gold also carries per-piece value variation and small glints, so it reads more like glass than print, and its rules frame the cobalt band more crisply against the green. What the better versions most need next: (1) real hand-laid irregularity, meaning a slight tilt and offset per tessera and uneven grout, because even the winners still read as a clean screen-space grid; (2) a stronger specular glint on a few gold pieces where the lamp pools fall, so the gilding reads as glass catching candlelight, not flat yellow; (3) a slightly darker grout line or shadow just outside the outer gold rule, so the border sits as a deliberate inlay with a crisp edge at mid and far distance, where it currently softens.
