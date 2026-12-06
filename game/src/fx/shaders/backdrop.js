@@ -53433,11 +53433,12 @@ void main(){
            red-brown wood rather than old paint"; "warm the pale stencil paint
            from cool grey toward a dirty cream or ochre so it belongs on the
            lamplit wood". The wood's own hue half way to a faded ochre, its blue
-           over its red never more than the board's own and a little -- so the
-           paint is the same lamplight on the same wood, only paler) */
+           over its red held a little under the board's own (the grade spreads
+           it on the paler paint) -- so the paint is the same lamplight on the
+           same wood, only paler) */
         float sL6 = mmLum(col);
-        vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.18, 1.00, 0.68), 0.55)*mix(0.56, 1.60, smoothstep(0.06*pMx, 0.10*pMx, sL6));
-        cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) + 0.04));
+        vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.24, 0.98, 0.46), 0.55)*mix(0.56, 1.60, smoothstep(0.06*pMx, 0.10*pMx, sL6));
+        cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) - 0.05));
         col = mix(col, cP6, gSt160f);
       }
       /* (repair 160d A: a case's lid held under a soft shoulder just over
