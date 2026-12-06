@@ -39064,7 +39064,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       /* (150d D: the end, the face turned from the lamps, a clear step under
          the front -- its straw only; its cut ends' lit lips and the stalks at
          its edge keep their light) */
-      float enS = mix(0.128, 0.150, smoothstep(-0.4, 0.4, kk))*0.88*0.80/aoE;   // (150f, from 150e B: x0.80, was 0.82 -- the rings' lit rims held under the front)
+      float enS = mix(0.128, 0.150, smoothstep(-0.4, 0.4, kk))*0.88*0.79/aoE;   // (150f: x0.79, was 0.82 -- 150e B's 0.80 and a step more, so every bale's front-to-end step stays at or over TIP's; the rings' lit rims held under the front)
       c = hay*enS*vec3(1.03, 0.92, 0.80);
       /* (round 61 repair 150 -- survey 43's judge B: the ends "ragged
          brushed smears, not cut straw". The flakes' own ends seen end-on:
@@ -39127,7 +39127,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          where its value ramped across it as a soft blot; the lit rim on the
          lit colour too, below) */
       float dkE = 0.32 + 0.20*fract(hh.x*5.7);
-      c = mix(c, c*mix(dkE, (1.95 + 0.65*hq.x)/0.80, lpE), onD);
+      c = mix(c, c*mix(dkE, (1.95 + 0.65*hq.x)/0.79, lpE), onD);
       c *= 1.0 - 0.60*seamL*stR;
       /* (repair 105 -- repair 100's judge 2: "a thin warm rim or a few lit
          stalk ends" on it. Along its key-side edge, the real edge only (the
