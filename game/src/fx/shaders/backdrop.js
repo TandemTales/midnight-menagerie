@@ -32731,6 +32731,7 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
    0.188 m; topSD's, for the relief and the paint, 1 at that size) */
 #define PS162B 0.62
 float gPs162 = 1.0;
+#define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
    its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
@@ -52090,8 +52091,53 @@ void main(){
        inside, holding its hue) */
     float rf162 = step(29.5, vShape)*step(0.22, gTopKind)*step(gTopKind, 0.78)*(1.0 - gTopWood);
     float ty162 = clamp(gTopTq.y, -1.0, 1.0);
-    col += albedo*moonP*vec3(0.80, 1.00, 1.22)*0.85*smoothstep(0.20, 0.85, ty162)*rf162;
-    col *= mix(vec3(1.0), vec3(0.42, 0.55, 0.57), 0.80*smoothstep(-0.15, -0.80, ty162)*rf162);
+    /* ROUND 61 REPAIR 162b B: THE FAR BALLS AND TIERS LIFTED OFF THE HEDGE.
+       Both of 162's judges: "the far ball-trees lifted out of the hedge
+       behind them with a rim or crown light", "the same fine leaf texture
+       carried onto the far stands and ball-trees, which are still
+       smeared"; judge 1, the gate's tiers "go milky grey-green and lose
+       the dark band under each tier". So:
+       (1) the near spirals' sprays (162 A's: 4.2 x 3.2 cm, one hash a
+           spray, its upper face lit toward the key, a thin dark arc under
+           its rim) on every ball and tier wherever a spray is 3 px or
+           more -- and in the band under a tier only their creases, never
+           their lift, so the band stays dark;
+       (2) the crown takes the moon on the LEAF'S OWN GREEN -- not on the
+           grey of its sheared albedo, which went milky -- cool blue-green,
+           warmer on the side toward the nearest lamp, the most on each
+           spray's lit top;
+       (3) under each ball and tier the deep blue-green of the yew's
+           inside, a step deeper than 162's, holding its hue. */
+    float lx162 = clamp(lSide*2.5, -1.0, 1.0);
+    float cw162 = smoothstep(0.15, 0.85, ty162)*rf162*smoothstep(1.0, 2.4, fpx);   // (its pen line kept)
+    float ub162 = smoothstep(-0.15, -0.80, ty162);
+    float px162 = max(max(mpp.x, mpp.y), 1e-5);
+    /* (a spray drawn no smaller than 4.5 px: at 3 px their rows of rims
+       were ruled lines across the ball, a far one's sprays a little larger
+       than the leaf's, as a painter would put them; each row its own shift
+       and each spray well off its row, so no row is ruled) */
+    float sz162 = max(0.042, 4.5*px162);
+    vec2 sc162 = (vUv - vec2(0.5, 0.0))*vSize/(sz162*vec2(1.0, 0.76));
+    float sr162 = floor(sc162.y);
+    sc162.x += 0.5*mod(sr162, 2.0) + 0.37*mmHash11(sr162*1.37 + vSeed);
+    float sh162 = mmHash11(floor(sc162.x)*7.71 + sr162*3.13 + vSeed*1.9);
+    vec2 sq162 = (fract(sc162) - 0.5 - (vec2(sh162, fract(sh162*9.13)) - 0.5)*vec2(0.30, 0.34))
+               / (0.84 + 0.30*fract(sh162*5.37));
+    float sdd162 = length(sq162*vec2(1.0, 1.15));
+    float sw162 = 1.3*px162/sz162;
+    float scr162 = smoothstep(0.50 - sw162, 0.50, sdd162)*(1.0 - smoothstep(0.50, 0.50 + sw162, sdd162))*smoothstep(0.10, -0.10, sq162.y);
+    float ssl162 = mix(clamp(0.5 + 1.2*sq162.y + 0.50*sq162.x*lx162, 0.0, 1.0), 0.78, step(0.50, sdd162));
+    float sf162 = mix(0.86, 1.16, ssl162)*(1.0 - 0.40*scr162)*(0.92 + 0.16*fract(sh162*3.7));
+    float fs162b = smoothstep(2.3, 3.3, 0.042/px162)*rf162;
+    col *= mix(1.0, mix(min(sf162, 1.0), sf162, smoothstep(-0.10, 0.35, ty162)), fs162b);
+    float wm162 = smoothstep(-0.40, 0.50, clamp(gTopTq.x, -1.0, 1.0)*lx162);
+    vec3 mt162b = mix(vec3(0.74, 1.00, 1.30), vec3(1.12, 1.00, 0.68), 0.55*wm162);
+    /* (and the crown's sheared top, which the sky's light took to a grey
+       -- "milky grey-green" -- held in its green, its value kept: cool
+       blue-green, a yellower green on the lamp's side) */
+    col *= mix(vec3(1.0), mix(vec3(0.80, 1.07, 0.82), vec3(0.97, 1.05, 0.70), 0.60*wm162), cw162*0.90);
+    col += gTopLf96*vec3(0.80, 1.00, 0.82)*moonP*mt162b*CW162B*cw162*mix(1.0, mix(0.70, 1.25, ssl162*(1.0 - scr162)), fs162b);
+    col *= mix(vec3(1.0), vec3(0.40, 0.53, 0.55), 0.92*ub162*rf162);
 #endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
