@@ -27062,6 +27062,10 @@ void main(){
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
   vec3 lb95 = vec3(0.0);   // (round 61 repair 95: the warm lamps at a longer fall-off -- THE BATH HALL'S LEFT FLOOR)
 #endif
+#if MM_R25W == 3 && MM_PAT == 2
+  float cv163L = 0.55*step(0.001, uMoon154)*(1.0 - uIsCeiling);   // (repair 163b C, below: how far past its pool a warm lamp goes over to the moon's cool)
+  vec3 bk163 = vec3(0.96, 1.00, 1.04)*(1.0 - 0.45*r44Bar);         // (and that cool, the glazing bars' shadow across it)
+#endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
 #if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it) */
@@ -27086,8 +27090,8 @@ void main(){
        dimmed in the pool; the light's strength kept everywhere but under a
        bar. Its sheen and its glint go over with it. */
     {
-      float pf163 = 0.55*smoothstep(0.30*L.z, 0.70*L.z, dist)*step(0.001, uMoon154)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0)*(1.0 - uIsCeiling);
-      LC = mix(LC, vec3(mmLum(LC))*vec3(0.96, 1.00, 1.04)*(1.0 - 0.45*r44Bar), pf163);
+      float pf163 = cv163L*clamp(2.5*dist/L.z - 0.75, 0.0, 1.0)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0);   // (0.30 to 0.70 of its reach)
+      LC = mix(LC, vec3(mmLum(LC))*bk163, pf163);
     }
 #endif
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
