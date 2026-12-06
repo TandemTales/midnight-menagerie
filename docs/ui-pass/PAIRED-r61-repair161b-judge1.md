@@ -1,0 +1,10 @@
+SURVEY-room-kennels-kennels: A by 1 -- the big foreground bale's top and end break into loose straw in A and read as bound hay, which outweighs B's crisper stall bars along the back wall.
+SURVEY-room-kennels-kennels / bales: A by 2 -- A's bales have straws standing up off the top edge and a frayed end face, so they read as hay; B's are ruled boxes with three stray sticks. A's right end face is a little jagged and fringe-like at zoom, but it does not read as hair.
+SURVEY-room-kennels-kennels / stalls: B by 1 -- B's bars are distinct, evenly spaced vertical rods before the dark stall interiors; A's break into dashed, streaky glints that smear into the stall behind. B's bars are lit pale rather than dark iron, which is close to glare.
+
+SURVEY-room-kennels-washroom: B by 2 -- the two hay bales stacked by the copper read as bound hay in B, with straw breaking the top and end outlines; in A they are clean-edged boxes.
+SURVEY-room-kennels-washroom / bales: B by 2 -- B's top edge and left end are broken by strands that cut into the silhouette; A is a ruled box with straw only painted on its faces. B's left end-face fringe is slightly jaggy, but it reads as straw, not noise.
+SURVEY-room-kennels-washroom / stalls: = by 0 -- no stalls in this room.
+
+### PATTERN
+The better versions break a hard CG silhouette with something real: straw crossing the bale's outline, or a bar drawn as one clean rod instead of a streak. The worse versions show either the clean box edge or a back wall that dissolves into dashed noise. Next: (1) give the stall bars a dark iron body with only a thin lit edge, so they read as iron rather than glare, and paint visible stall contents (bedding, a trough, a back board) behind them; (2) keep the bale fringe and let it thin toward the bale's shadowed side so the end faces stop looking cut out, and add a few straws on the floor at the bale's foot to tie it down; (3) the bales' face texture is still horizontal smears copied block to block, and it needs strand-level variation to match the samples' painted detail.

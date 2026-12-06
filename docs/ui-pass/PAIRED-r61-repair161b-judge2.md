@@ -1,0 +1,10 @@
+SURVEY-room-kennels-washroom: B by 1 -- the stacked hay bales right of the big tub: B's straw ends break the top and both cut ends, so they read as bound hay rather than A's ruled crates.
+SURVEY-room-kennels-washroom / bales: B by 1 -- A's bales have dead-straight top and end edges, so they read as boxes; B's tufts break the outline on all sides, though the run of spikes along the upper bale's top is evenly spaced enough to read a little like a fringe pasted on.
+SURVEY-room-kennels-washroom / stalls: = by 0 -- no stalls in this room; the back wall is identical in both.
+
+SURVEY-room-kennels-kennels: A by 1 -- the middle hay bale and the stall row behind the doghouses: A's bale has straw breaking its top edge, and A's bars stay dark iron against dim stalls.
+SURVEY-room-kennels-kennels / bales: A by 1 -- the middle and rear bales in A shed tufts over the top edge and the left end, so they read as hay; B's are clean ruled blocks with a few stray stalks, and A's tufts read as straw, not hair or noise.
+SURVEY-room-kennels-kennels / stalls: A by 1 -- B lights many of the bars into pale, evenly spaced rails that read as a comb of glare across the back (stall-row median luminance 15 vs 9); A keeps the bars as dark iron with only a few catching light, and the warm stall boards show through behind them.
+
+### PATTERN
+The better version of each pair is the one where the hay breaks its own outline, so the bale reads as bound straw instead of a box with ruled edges. The worse kennels version also lets its stall bars go pale, and a regular row of lit rails reads as glare. The bales still look like textured crates in both versions. Next they most need: (1) straw breaking the outline at irregular spacing along every edge, with a few heavier clumps and gaps instead of an even row of spikes; (2) a darker, deeper underside and a contact shadow so each bale sits on the straw-strewn floor; (3) stall bars kept as dark iron with only an occasional bar catching the light, plus stalls behind them dark enough to give depth, with straw or a shape inside.
