@@ -3717,3 +3717,98 @@ Named next by both:
 - the far-right end given the same warm spill as the left.
 
 Merged as `bb9696c3` (auto-merged in backdrop.js with 150j and 160g). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. Against 161g's after-captures only the bale tops differ (150j; kennels 227,301-574,602, washroom 919,411-1214,549); against 150j's tip only the stall band (kennels 0,178-1279,229; washroom and foyer 0 px); the windowed run matches the tip.
+## Repair 160g3: the warm stencil on the passage's two larger mid-distance crates (2-0)
+
+160g's judges asked for "legible stencils on the mid-distance crates and tea chests too". 160g's size gate (11 lw, about 30 px on screen) had returned every mid mark to the old dark one.
+
+- The 160g2 test (`ui/r61-repair160g2`, not merged, not judged): with the gate at 2 lw every 160f mark came back in 160g's warm paint. The crawlspace's two small cases still read as a "small warm yellow-ochre patch with no outline" and "a light patch, not a stencil". So it is size, not colour: those cases are 5-6 lw and under 5 lw and cannot hold the shape. The re-measure (a debug capture colouring each mark by half-width) put the passage's mid marks at 5-8 lw, not the 8.5-8.9 first reported.
+- `db7dea76`: the gate 11 lw -> 6.5 lw. The third mid diamond (6.5-7 lw) and the left mid triangle (7-8 lw) take the warm paint. The two smaller mid diamonds and both crawlspace small cases (5-6 and under 5) keep the old dark mark: 0 px > 8 on both crawlspace cases.
+- `3d83f03a`: a warm mark between 6.5 and 11 lw grows toward 11 as far as its face allows (0.62 of the panel's half-width, 0.30 of the face height, 0.25 with a word). That is a few pixels, clear of battens and rails, and adds 142 px.
+- Link: passages prop DXBC slots unchanged (5205); link x0.95 (noise).
+- Diff against `e7683776`: passage 398 px > 8, all in the two marks (px > 15: 135 and 127); library, crawlspace and foyer 0.
+- Tests: link-queue 104/0, secret-passages 74/0, steam-deck 6/0.
+
+Paired, two blind judges, passage only (new = B), motes off: **2-0 by 1**, stencils and wear by 1 with both.
+- Judge 1: B's stencils "turn two generic boxes into particular cases".
+- Judge 2: "B's crates read as travelling cases with a history".
+- Both: at 1x only one of the two reads (each judge saw a different one); the ink "a touch cool" / "slightly green-cold" against the wood.
+
+Named next:
+- larger, bolder silhouettes (an arrow, a number block, a ring with a band) sized to the board;
+- a warmer cream or brick-red ink;
+- more light on the left trunk's lower half, which "sinks into murk".
+
+Merged as `448a88a0`. Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace); against 160g's tip only the two marks (passage 398 px, 306,320-1029,352; library, crawlspace, kitchen, foyer 0); the windowed run matches the tip.
+## Repair 162c: every topiary tier and ball dark under and yew-green on its crown, small leaf on the far crowns, the planters carved (8-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-162c.md`. It came from 162b's judges, who found the crown and tier light a near-wash: lit tops and undersides "drift toward a pale, milky grey-green". Survey 52 added that the near planter is "a plain featureless grey box".
+
+- What draws it: shape 30 in the hedge prop program (`rf162`, `topSD`).
+- `ac5f0251` A: dark under, green-lit on top.
+  - The lower part of each ball and tier goes darker, with red and blue cut more than green (`vec3(0.42, 0.74, 0.40)`), only where it was still lit.
+  - The form's hue is pulled 0.28 toward the leaf's own green.
+  - The crown cap's chroma is x1.6 around its luminance, with a knee: the bright values come down and the dim ones up.
+- `36490efb` B: 162b's sprays at 3.2 px on every form however far (fade 0.8-1.4 px), so the fountain's far ball-tree has them now. The lattice is turned 29 degrees so no row of rims runs straight across, with a 1 px crease. A's tier knee is refitted so every step still rises with the denser leaf.
+- `99d6610d` C: carved planters.
+  - A fillet under 162b's flared lip and a two-step plinth, so the outline steps at lip and foot.
+  - The moulding a step lighter, with lit tops.
+  - A sunk panel on the face, with a lit upper edge and dark lower edge, where its span resolves.
+  - The stains start under the fillet.
+  - The far planters and ball-tree plinths taken to the near planters' weathered value (body 58-67 -> 37-43; near 40).
+  - No contact shadow, pool or foot ring.
+- Link: hedge prop DXBC slots 8314 -> 8503 (+2.3%). Link median ratio 0.95, with both programs under 12 s in the fast state.
+- Measured on all nine forms (motes off): crown-to-underside step up (e.g. walk right ball 51.2 -> 60.2), crown saturation up (.32-.45 -> .51-.59), underside saturation up, crown p95 down, local contrast up, banding down. The gate's underside went from brown (7.0, 6.8, 2.6) to green (5.1, 5.6, 1.8). On the stands' small top balls (about 20 px), the gate's p95 and two bandings rose.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px; nothing outside the topiary moved except the plinth's wider lower step.
+
+Paired, two blind judges, four rooms (new = A hedge and fountain, B walk and gate), motes off: **8-0**. Hedge, fountain and walk went to the new build by 2 with both judges, the gate by 1 with both; form by 1-2, footing by 1-2 where a planter is near (0 where none differs).
+- Judge 1: the old crowns "a grey, milky green with a pale glossy smear across the ball's underside", "A's lower-left ball almost a grey stone".
+- Judge 2: "A's near-left trough reads as carved stone (inset panel, overhanging lip, plinth step); B's is a flat box with vertical streaks", and the old "lower plinth slabs ... pale near-white blocks that light up out of the dusk".
+
+Named next:
+- the walk's plain square plinth boxes moulded like the troughs (judge 2);
+- a deeper core shadow under the crowns, with a crisp rim of leaf against the hedge of nearly the same green (both; judge 1 also asked for a cast shadow, which is never done);
+- weathering together with the moulding (both).
+
+Merged as `49f18fb2`. Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding exit 0, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip.
+## Repair 163: the greenhouse floor as worn tile with true dark joints -- won palm and vine, split the conservatory; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-163.md`. It came from survey 52, where both weakest-room judges put the greenhouse among the three weakest rooms and named its floor: "a cold blue-grey checker crossed by ruled shadow bars", "a milky halftone with no middle values".
+
+- What draws it: one floor program (`MM_R25W 3, MM_PAT 2, MM_FLAGK 0`), shared by the conservatory, palm and vine kinds.
+  - Its pattern was a soft 1.8-5.5 cm joint ramp: the smeared joint.
+  - Its albedo greyed every flag to one York-stone value and mixed every joint to a lit green moss.
+  - The lamps' sheen and pool terms are not multiplied by the albedo, so they washed the joints grey (the flat ochre court).
+- `35ad1b94` A: each tile its own stone.
+  - By hash, about 52% terracotta, 22% ochre, 14% slate and 12% buff encaustic inlaid in black (lozenge corners, quarter-rounds or a border). A first centred motif read as stamps.
+  - Each tile within +/-12% of its kind's mean.
+  - The grout drawn in pixels, 1.3-1.6 px everywhere, and inked again on the lit colour so the sheen cannot grey it.
+  - The pattern's noise tap removed. Moss only in the joints at the room's two sides.
+- `9135aa66` B: wear and the bars in the surface.
+  - A 1 px lit and a 1 px shaded arris on each tile, a hashed chip on about 70%, a tapering crack in about 1 in 12, worn crowns along the walk.
+  - The bars' shadow laid at each tile's own height, so it steps at every joint.
+  - The court needed no part C: the tiles run through it (mean 65.4 -> 65.5, local contrast 12.6 -> 26.2).
+- Link: floor DXBC slots 2818 -> 2951 (+4.7%); link 1.31 -> 1.42 s.
+- Measured (conservatory floor, masked, TIP -> 163): p10 2.0 -> 1.7, median 23.3 -> 25.3, saturation .52 -> .60, blue/red .77 -> .36, local contrast 14.0 -> 18.7. Lit tops p95 fell 1-2 levels where the new joints cover lit area; p99 held. Palm and vine moved the same way.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, seeded rooms with motes on (identical above y 280; new = A conservatory and vine, B palm): **5-1**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| palm | new by 2 | new by 2 |
+| vine | new by 2 | new by 2 |
+| conservatory | OLD by 2 | new by 1 |
+
+- Palm and vine, both judges: "large, individually varied pieces separated by crisp DARK joints" against "a grey-olive halftone ground gridded in green moss lines".
+- The conservatory, the main fight room and the one survey 52 named:
+  - judge 1 took the old: "a field of small glowing orange bricks in running bond with a blue-yellow patchwork at the edges"; "the lamp's orange fills the whole middle floor as a garish glow and sits on the cold edges like a second layer";
+  - judge 2 took the new but said it "leans toward brick paving and an orange/blue patchwork".
+
+Named next:
+- the saturation and the patchwork calmed "so the pieces read as one worn material rather than brick paving" (both);
+- the lamp's colour kept in a pool near the lamp (judge 1);
+- the bars' shadows across every near floor (both).
+
+Judge 1: "hue did not decide it ... what won was separation between the pieces and a range from real dark to mid". Both also asked for contact shadows, which are never done.
+
+Not merged, because the room it split is the one the repair was for. It continues as repair 163b on 163's branch: larger square-laid flags instead of small brick in running bond, the terracotta's chroma calmed and the hue spread narrowed, the lamp's warmth confined to its pool.
