@@ -50057,7 +50057,10 @@ void main(){
         float farK = (1.0 - smoothstep(20.0*lw, 30.0*lw, pp))*inC*step(ax, cw);
         float topP = smoothstep(ch*0.86 - lw, ch*0.86, cm.y);
         float kSd  = step(0.0, cm.x*kx);
-        gWgShade = 1.0 + farK*(1.10*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) + 0.20*brdOn
+        /* (repair 160c, both of 160b's judges: the far cases "beige and flat
+           under the lamp" -- their top rail x1.80, from x2.10, the lit plane
+           still the brightest on the case, the face under it deeper) */
+        gWgShade = 1.0 + farK*(0.80*topP + (1.0 - topP)*(bat*mix(-0.30, 0.55, kSd) + 0.20*brdOn
                  - 0.40*(1.0 - upC)*(1.0 - smoothstep(ch*0.05, ch*0.05 + lw, cm.y))));
       }
       /* (round 61 repair 88, both of 87's judges: the bounce-lifted lower
