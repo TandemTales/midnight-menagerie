@@ -32169,7 +32169,8 @@ float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on 
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
 float gLit160 = 0.0;   // (round 61 repair 160: a passages case's lid and lit side -- no outline's ink there)
-float gPk160e = 1.0;   // (round 61 repair 160e B: a passages case's planks' tones and its stencil, after the bounce's ceiling)
+float gPk160e = 1.0;   // (round 61 repair 160e B: a passages case's planks' tones, after the bounce's ceiling)
+float gSt160f = 0.0;   // (round 61 repair 160f B: a passages case's stencil, its chalky paint laid after the bounce's ceiling)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -50438,41 +50439,58 @@ void main(){
         float ct160d = tK*step(0.0, cm.x*kx)*step(0.5*ch, cm.y);   // (160d B: the corner toward its lamp, at the top)
         irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), mix(irn*0.45, vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d), tK), 0.90*rvS);
         albedo = mix(albedo, irn, onP);
-        /* (ROUND 61 REPAIR 160e B, both of 160d's judges: "keep the stencil
-           marks on the crate fronts crisp -- the better versions lose the
-           triangle stencil to soft grain" / "a readable faded stencil (the
-           library/passage crate marks are almost invisible)". 160d's ring
-           read as an arc and is gone: on those tea chests the mark a
-           TRIANGLE, its base its bar; on the rest the diamond with its bar
-           through it, as it was. On some, by the seed, a word under it -- a
-           bar broken into letters -- and the mark raised to make room. Edges
-           crisp, a pixel's ramp; laid after the bounce's ceiling (gPk160e),
-           which had pressed it into the boards) */
-        float wd6 = step(0.45, fract(vSeed*3.17 + upC*0.29));            // a word under it
-        float yc6 = ch*(0.5 + 0.08*wd6);
-        float stA = 0.55*(cw - bw), stB = ch*(0.30 - 0.07*wd6);
-        float stD = abs(ax/stA + abs(cm.y - yc6)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
-        float stR = max(abs(cm.y - yc6), ax - 0.62*stA);                 // the bar through it
-        float onS = 1.0 - smoothstep(0.3*lw, 1.0*lw, min(stD, stR));
+        /* (ROUND 61 REPAIR 160f B, both of 160e's judges: "a stencil with a
+           heavier, chalky, partly worn-off stroke and a word or number
+           band"; against 160e's: "a thin, full-height triangle ... read as
+           scratches or cracks, not paint", "a round blot that reads as a
+           smudge", "in B those marks are almost gone". The shipper's mark a
+           brushed stencil: the diamond with its bar through it, or on half the
+           tea chests a TRIANGLE -- as wide as it is tall, its base its bar,
+           never more than half the face's height -- in a stroke two pixels at
+           the least and never more than a quarter of the mark, so it never
+           closes into a blot; its edges crisp, a pixel's ramp. On half the
+           cases, by the seed, a WORD under it: three to five blocky letters,
+           each with its own counter or notch, a fainter paint. Its paint is
+           laid after the bounce's ceiling (gSt160f): chalky, greyer than the
+           wood, a little lighter than the boards where they are strongly lit
+           and darker where they are in shade; worn off in a few broken
+           patches, clean-edged, never a speckle) */
+        float iw6 = cw - bw;
+        float wd6 = step(0.50, fract(vSeed*3.17 + upC*0.29));            // a word under it
+        float tr6 = tT*step(fract(vSeed*2.39 + upC*0.83), 0.5);           // a triangle, on half the tea chests
+        float s6  = min(0.56*iw6, ch*(0.26 - 0.05*wd6));                  // the mark's half-width
+        float yc6 = ch*(0.50 + 0.08*wd6);
+        float h6  = min(max(0.10*s6, 1.05*lw), 0.25*s6);                  // its stroke's half-width
+        float dy6 = cm.y - yc6;
+        float sB6 = 0.92*s6;
+        float stD = abs(ax/s6 + abs(dy6)/sB6 - 1.0)*s6*sB6*inversesqrt(s6*s6 + sB6*sB6);
+        float stR = max(abs(dy6), max(ax - 1.30*s6, (1.0 - step(10.0*lw, s6))*(0.80*s6 - ax)));   // the bar through it -- on a small mark only its ends, so it never closes
+        float H6  = min(1.70*s6, 0.48*ch);
+        float yb6 = yc6 - 0.42*H6;
+        float tS6 = (ax*H6 + (cm.y - yb6 - H6)*s6)*inversesqrt(H6*H6 + s6*s6);   // out across its sloped side
+        float tD6 = min(abs(max(yb6 - cm.y, tS6)), max(abs(cm.y - yb6), ax - 1.25*s6));
+        float onS = 1.0 - smoothstep(h6 - 0.5*lw, h6 + 0.4*lw, mix(min(stD, stR), tD6, tr6));
         {
-          float tH6 = 1.65*stB, tW6 = 0.95*stA;
-          float tS6 = (ax*tH6 + (cm.y - yc6 - 0.90*stB)*tW6)*inversesqrt(tH6*tH6 + tW6*tW6);   // out across its sloped side
-          float tD6 = abs(max(yc6 - 0.75*stB - cm.y, tS6));
-          onS = mix(onS, 1.0 - smoothstep(0.3*lw, 1.0*lw, tD6 - 0.5*lw), tT*step(fract(vSeed*2.39 + upC*0.83), 0.5));
-          float wy6 = max(abs(cm.y - ch*0.235) - max(0.032*ch, 0.9*lw), ax - 0.62*stA);
-          float wl6 = step(0.22, fract(cm.x/max(0.14*stA, 2.2*lw) + vSeed*1.7));   // the gaps between its letters
-          onS = max(onS, (1.0 - smoothstep(-0.2*lw, 0.5*lw, wy6))*wl6*wd6);
+          float bot6 = mix(yc6 - sB6, yb6, tr6) - h6 - 1.5*lw;            // under the mark
+          float lh6  = min(max(0.06*ch, 1.5*lw), 0.30*(bot6 - ch*rh));      // the letters' half-height
+          float yw6  = bot6 - lh6 - max(0.25*(bot6 - ch*rh - 2.0*lh6), 0.0);
+          float n6   = 3.0 + floor(2.99*fract(vSeed*7.77 + upC*0.37));    // three to five letters
+          float bH6  = min(0.72*iw6, n6*1.25*lh6);
+          float lx6  = (cm.x + bH6)/(2.0*bH6)*n6;
+          float li6  = floor(lx6), lf6 = fract(lx6) - 0.5, ly6 = (cm.y - yw6)/max(lh6, 1e-4);
+          float lk6  = mmHash11(li6*3.1 + vSeed*5.3 + upC*1.9);
+          float lb6  = step(abs(lf6), 0.36)*step(abs(ly6), 1.0)*step(0.0, li6)*step(li6, n6 - 1.0);
+          float cn6  = lk6 < 0.34 ? step(abs(lf6), 0.12)*step(-0.30, ly6)                       // its counter open at the top
+                     : (lk6 < 0.67 ? step(0.02, lf6)*step(abs(ly6), 0.30)                       // a notch in from its side
+                     : step(abs(lf6), 0.12)*step(abs(ly6), 0.42));                              // a closed counter
+          onS = max(onS, 0.75*lb6*(1.0 - cn6)*wd6*step(1.2*lw, lh6)*step(2.6*lw, 2.0*bH6/n6));
         }
         /* (round 61 repair 160 C, survey 49's judge B: "stencilled shipping
            marks" -- and the house's rule: never a crisp decal. The mark is
-           old paint on the boards: faded, each board taking it at its own
-           strength, and rubbed thin along the grain in a dry stroke, so it
-           follows the face it is painted on) */
-        /* (repair 160e B: at half strength, a darker paint than the wood,
-           each board taking it a little its own way, and worn through to the
-           wood in a few places -- clean-edged patches, never a speckle) */
+           old paint on the boards, each board taking it a little its own way,
+           and worn through to the wood in a few places) */
         float wt6 = (0.5 + 0.5*sin(cm.x/max(cw, 1e-3)*9.7 + vSeed*4.1))*(0.5 + 0.5*sin(cm.y/max(ch, 1e-3)*7.9 + vSeed*2.3 + bi*1.3));
-        gPk160e = 1.0 - 0.52*onS*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.85*clamp(5.0*(wt6 - 0.50), 0.0, 1.0));
+        gSt160f = onS*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
         /* (round 61 repair 160b, both of 160's judges: "leather straps, brass
            corners, a ... banded lid". A trunk's two straps down its front,
            over its slats, darker leather with a lit edge toward its lamp and a
@@ -53315,7 +53333,14 @@ void main(){
       col += bk89*(bn89*wN89*3.20*gFace89);
       /* (and a near case's drawn wear, gWear89, where 88's gives way; not on a held case) */
       if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
-      if (vShape < 8.5) col *= gPk160e;   // (repair 160e B: the planks' tones and the stencil, after the bounce's ceiling -- see gPk160e)
+      if (vShape < 8.5) {
+        col *= gPk160e;   // (repair 160e B: the planks' tones, after the bounce's ceiling -- see gPk160e)
+        /* (repair 160f B: the stencil's chalky paint -- greyer than the wood,
+           over it where the boards are strongly lit, under it in shade) */
+        float sL6 = mmLum(col);
+        vec3  cP6 = mix(col, vec3(sL6)*vec3(1.06, 0.99, 0.88), 0.62)*mix(0.58, 1.55, smoothstep(0.06*pMx, 0.10*pMx, sL6));
+        col = mix(col, cP6, gSt160f);
+      }
       /* (repair 160d A: a case's lid held under a soft shoulder just over
          the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
       float lL = mmLum(col), lM = 1.28*pMx;   // (160d A fit: 1.36 -> 1.28, the crawl's far-right lid p95 114)
