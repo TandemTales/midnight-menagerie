@@ -18300,6 +18300,7 @@ void main(){
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
+  float r134Gc = 0.0;   // (round 61 repair 134j B: how much of a slate flag's light is the walk's polish -- laid cool, below)
   float r134Sl = 1.0;   // (round 61 repair 134j A: the slate flags' own surface, laid on their light after 134i's knee, below)
   float r134Mk = 0.0;   // (round 61 repair 134f B: how far a sooty flag's mark takes its albedo down)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
@@ -21318,6 +21319,26 @@ void main(){
       r134Ln = wp*lnB*lnB*(1.0 - jl)*(1.0 - bz)*(1.0 - dq4*dq4)*(0.70 + 0.30*h1)
              * mix(0.80, 1.0, smoothstep(0.02, 0.06, mp))*(scl134*mix(1.0, 0.75, smoothstep(3.0, 9.5, w.y)) + (1.0 - scl134)*0.35*smoothstep(5.6, 6.6, wc.y));
       r134Lw = scl134*wp;
+      /* ROUND 61 REPAIR 134j B (both of 134i's judges, of the walk's polish:
+         "break the walk's reflection into a few small lit glints along each
+         flag's worn crown, so the polish shows as a play of light and not as
+         a band" / "a faint cool sheen on the slate flags as well as the warm
+         one on the buff"). 134i's band kept as the base; on each walk flag
+         in the kitchen, along its worn crown, two or three small glints --
+         the flag split in three along its depth, about two of the three
+         holding one, each set a little off the crown by its own hash, so
+         they jog flag to flag and stop at every joint -- each raised to the
+         band's own peak on that flag and never over it. On a slate flag the
+         band's light a faint cool grey-blue (the window's), r134Gc, below;
+         on the buff the warm one as it was. The scullery's lane as it was. */
+      {
+        float gC = floor(kg.y*3.0);
+        float gh = fract(gC*0.6180 + kh*7.13 + h2*3.31);
+        vec2 gd = vec2((lnX - 0.28*(fract(gh*9.71) - 0.5))/mq.x, (kg.y - (gC + 0.5 + 0.40*(fract(gh*5.31) - 0.5))/3.0)*kc.y/mq.y);
+        float gl = (1.0 - smoothstep(0.55, 1.15, length(gd/vec2(3.2 + 1.6*fract(gh*3.7), 1.4))))*step(0.32, gh)*(1.0 - dq4*dq4);
+        r134Ln = max(r134Ln, wp*(1.0 - jl)*(1.0 - bz)*mix(0.80, 1.0, smoothstep(0.02, 0.06, mp))*0.55*smoothstep(5.6, 6.6, wc.y)*(1.0 - scl134)*gl*(1.0 - smoothstep(0.55, 0.95, lnB)));
+        r134Gc = (1.0 - smoothstep(0.0, 0.5, fract(kh*3.93 + 0.61)))*(1.0 - scl134)*clamp(r134Ln*3.2, 0.0, 1.0);
+      }
       r134Sf = scl134*sF;
       r134Kh = kh;
       /* ROUND 61 REPAIR 134d C (survey 44, both weakest-judges: the near
@@ -26594,6 +26615,7 @@ void main(){
   float k134 = 0.5*(1.0 - r134So);
   col = r134W(col - c134 - k134*f134) + k134*f134
       + mix(c134, vec3(mmLum(c134))*vec3(0.70, 0.92, 1.36)*(1.0 + 0.6*r134Lt), (1.0 - rugCov)*(1.0 - uIsCeiling));
+  col = mix(col, vec3(mmLum(col))*vec3(0.84, 0.96, 1.22), 0.50*r134Gc*(1.0 - rugCov)*(1.0 - uIsCeiling));   // (134j B: the polish on a slate flag a faint cool grey-blue, its value kept)
 #endif
 #if MM_RUND == 1 && MM_PAT == 0
   /* (repair 140 A: the cold lamps' light, gathered above, laid on the
