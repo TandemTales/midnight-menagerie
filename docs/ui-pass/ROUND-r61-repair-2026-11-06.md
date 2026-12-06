@@ -3717,3 +3717,25 @@ Named next by both:
 - the far-right end given the same warm spill as the left.
 
 Merged as `bb9696c3` (auto-merged in backdrop.js with 150j and 160g). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. Against 161g's after-captures only the bale tops differ (150j; kennels 227,301-574,602, washroom 919,411-1214,549); against 150j's tip only the stall band (kennels 0,178-1279,229; washroom and foyer 0 px); the windowed run matches the tip.
+## Repair 160g3: the warm stencil on the passage's two larger mid-distance crates (2-0)
+
+160g's judges asked for "legible stencils on the mid-distance crates and tea chests too". 160g's size gate (11 lw, about 30 px on screen) had returned every mid mark to the old dark one.
+
+- The 160g2 test (`ui/r61-repair160g2`, not merged, not judged): with the gate at 2 lw every 160f mark came back in 160g's warm paint. The crawlspace's two small cases still read as a "small warm yellow-ochre patch with no outline" and "a light patch, not a stencil". So it is size, not colour: those cases are 5-6 lw and under 5 lw and cannot hold the shape. The re-measure (a debug capture colouring each mark by half-width) put the passage's mid marks at 5-8 lw, not the 8.5-8.9 first reported.
+- `db7dea76`: the gate 11 lw -> 6.5 lw. The third mid diamond (6.5-7 lw) and the left mid triangle (7-8 lw) take the warm paint. The two smaller mid diamonds and both crawlspace small cases (5-6 and under 5) keep the old dark mark: 0 px > 8 on both crawlspace cases.
+- `3d83f03a`: a warm mark between 6.5 and 11 lw grows toward 11 as far as its face allows (0.62 of the panel's half-width, 0.30 of the face height, 0.25 with a word). That is a few pixels, clear of battens and rails, and adds 142 px.
+- Link: passages prop DXBC slots unchanged (5205); link x0.95 (noise).
+- Diff against `e7683776`: passage 398 px > 8, all in the two marks (px > 15: 135 and 127); library, crawlspace and foyer 0.
+- Tests: link-queue 104/0, secret-passages 74/0, steam-deck 6/0.
+
+Paired, two blind judges, passage only (new = B), motes off: **2-0 by 1**, stencils and wear by 1 with both.
+- Judge 1: B's stencils "turn two generic boxes into particular cases".
+- Judge 2: "B's crates read as travelling cases with a history".
+- Both: at 1x only one of the two reads (each judge saw a different one); the ink "a touch cool" / "slightly green-cold" against the wood.
+
+Named next:
+- larger, bolder silhouettes (an arrow, a number block, a ring with a band) sized to the board;
+- a warmer cream or brick-red ink;
+- more light on the left trunk's lower half, which "sinks into murk".
+
+Merged as `448a88a0`. Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace); against 160g's tip only the two marks (passage 398 px, 306,320-1029,352; library, crawlspace, kitchen, foyer 0); the windowed run matches the tip.
