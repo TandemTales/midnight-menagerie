@@ -46379,10 +46379,15 @@ void pcDeal(float seed, out vec4 lo, out vec4 up){
   /* (round 61 repair 160t: the upper of each kind, and whether there is
      one, taken as two sums -- the same values, the kinds being one-hot;
      FXC links the program about 3% sooner than from three gated terms) */
-  vec4 uA = vec4(loA.x + 0.36*(h3 - 0.5), 0.14 + 0.05*h1, 0.20 + 0.08*h3, 0.12*(h3 - 0.5));
-  vec4 uB = vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.14*(h1 - 0.5)*step(0.35, h2));
-  vec4 uC = vec4(loC.x + 0.08*(h1 - 0.5), 0.15 + 0.04*h2, 0.24 + 0.06*h1, 0.10*(h2 - 0.5));
+  /* (round 61 repair 160c, both of 160b's judges: "stop crates jutting out
+     of a stack", "keeps stacks square and upright" -- the crawlspace's near
+     top crate askew. An upper case stands SQUARE on the one under it: no
+     lean, and set to one side of the lid at most flush with its end) */
+  vec4 uA = vec4(loA.x + 0.36*(h3 - 0.5), 0.14 + 0.05*h1, 0.20 + 0.08*h3, 0.0);
+  vec4 uB = vec4(loB.x + sd*(0.05 + 0.06*h3 - 0.05*h2), 0.16 + 0.05*h2, 0.30 + 0.10*h3, 0.0);
+  vec4 uC = vec4(loC.x + 0.08*(h1 - 0.5), 0.15 + 0.04*h2, 0.24 + 0.06*h1, 0.0);
   up = (uA*kA + uB*kB + uC*kC)*(kA*step(0.45, h2) + kB*step(0.30, h3) + kC*step(0.62, h3));
+  up.x = clamp(up.x, lo.x - lo.y + up.y, lo.x + lo.y - up.y);
 }
 /* (round 61 repair 118b, both of 118's judges: the upper "looks like it
    floats off its base", "a slab hanging in the air". A pair's upper case
