@@ -12626,7 +12626,10 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     vec3 lampC = vec3(1.00, 0.70, 0.38)*(lum*2.6 + 0.020);
     /* the stall's own inside: boarded back, deep in shadow */
     float inSt = step(q.y, TOPY + 0.55);
-    float bwd = 0.15;
+    /* (161f B: boards 15 -> 26 cm -- with the rods fewer, a joint every
+       15 cm was a second comb between them; a wider board is a flat back
+       for the stall's things to stand on) */
+    float bwd = 0.26;
     float bj = mmInkP(mmRowX(u, bwd), px, 1.0)*mmLod(bwd, px);
     vec3 boards = oak*0.80*(0.80 + 0.35*mmHash11(floor(u/bwd)*3.3));
     col = mix(col, boards*(1.0 - 0.5*bj)*(0.55 + 0.45*smoothstep(0.0, 1.6, q.y)), inSt);
@@ -12742,54 +12745,68 @@ float kennelWallH(vec2 q, float qpx, out float occ){
           col = mix(pc, col, clamp(rack + hay, 0.0, 1.0));   // the hay rack and its hay stay
         }
         /* the bedding, its top ragged with the stalks */
-        float bdD = q.y - 1.17 - 0.09*fract(sk*3.1) - 0.05*sin(sx*4.0 + si*2.3) - 0.05*stalk;
+        /* (round 61 repair 161f B -- both 161e judges: the bedding "a row of
+           dashes along the bar feet"; "lit warmly and in larger, simpler
+           masses so they survive being cut by rods". A strip a hand deep
+           along the door's top was six to fourteen pixels at 1x, and every
+           rod cut it. Now the stall's bedding is ONE mound forked up against
+           the door, its crown off to one side by the stall's own hash, its
+           top still ragged with the stalks, its slope toward the lantern warm
+           and up and its far slope down, so between any two rods it is a piece
+           of the same broad shape) */
+        float mc = sx + im*(0.15 + 0.25*fract(sk*3.1));
+        float mT = 1.10 + 0.28*exp(-mc*mc*2.6);
+        float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.04*stalk;
         float bd = KCV(-bdD)*barZ;
         float iD;
         vec3 ic;
         if (kd < 0.34) {
-          iD = q.y - 1.62 + 0.94*ix*ix - 0.07*stalk - 0.04*sin(ix*23.0 + si*1.7)*sin(ix*9.0 - si);
-          ic = strawC*0.80*(0.30 + 0.95*stalk)*fI;
+          iD = q.y - 1.66 + 0.80*ix*ix - 0.06*stalk - 0.03*sin(ix*9.0 + si*1.7);
+          ic = strawC*0.80*(0.45 + 0.70*stalk)*fI;
         } else if (kd < 0.67) {
           float py = q.y - 1.10;
-          iD = max(abs(ix) - 0.15 - 0.18*py, max(-py, py - 0.375));
-          ic = vec3(0.40, 0.42, 0.44)*(lum*5.6 + 0.028)*fI*(0.80 + 0.6*step(0.33, py));
-          float bail = KCV(0.009 - abs(length(vec2(ix, py - 0.375)) - 0.18))*step(0.375, py);
+          iD = max(abs(ix) - 0.19 - 0.22*py, max(-py, py - 0.47));
+          ic = vec3(0.44, 0.40, 0.33)*(lum*5.6 + 0.028)*fI*(0.80 + 0.45*step(0.42, py));
+          float bail = KCV(0.011 - abs(length(vec2(ix, py - 0.47)) - 0.23))*step(0.47, py);
           col = mix(col, iron*1.4, bail);
         } else {
           float ry = 1.88 - q.y;
-          iD = max(abs(ix) - 0.075 - 0.30*ry, max(-ry, ry - 0.80 + 0.15*abs(ix)));
-          float fd = sin(ix*(20.0 - 23.0*ry) + si);
-          ic = (fract(sk*17.3) < 0.5 ? vec3(0.46, 0.32, 0.12) : vec3(0.16, 0.21, 0.32))*(lum*8.0 + 0.040)*fI*(0.60 + 0.30*fd);
+          iD = max(abs(ix) - 0.12 - 0.34*ry, max(-ry, ry - 0.84 + 0.12*abs(ix)));
+          float fd = sin(ix*(9.0 - 8.0*ry) + si);
+          ic = (fract(sk*17.3) < 0.5 ? vec3(0.46, 0.32, 0.12) : vec3(0.16, 0.21, 0.32))*(lum*8.0 + 0.040)*fI*(0.66 + 0.20*fd);
         }
         float it = KCV(-iD)*barZ;
         /* lit from the lantern's side: the bedding along the bay toward it,
            the thing across its own width */
         float sB = smoothstep(-0.70, 0.80, sx*lside);
         float sI = smoothstep(-0.20, 0.20, ix*im*lside);
+        /* (161f B: the mound lit across its own crown, the bay's fall kept) */
+        sB = mix(sB, smoothstep(-0.25, 0.25, mc*lside), 0.60);
         itS = mix(sB, sI, it);
         itm = max(bd, it);
-        col = mix(col, strawC*0.80*(0.30 + 0.95*stalk)*fI, bd);
+        col = mix(col, strawC*0.80*(0.45 + 0.70*stalk)*fI, bd);
         col = mix(col, ic, it);
-        col *= 1.0 + itm*(mix(vec3(-0.30, -0.30, -0.22), vec3(0.42, 0.22, 0.02), itS));
+        col *= 1.0 + itm*(mix(vec3(-0.36, -0.36, -0.28), vec3(0.42, 0.22, 0.02), itS));   // (161f B: its far side a step darker)
         penN(iD, 1.1, 0.70*barZ);
         penN(bdD, 1.0, 0.55*barZ*(1.0 - it));
         /* (161e B: the water bowl, enamel, set down in the bedding) */
         float bwB = step(0.40, bk)*step(bk, 0.72)*barZ;
         if (bwB > 0.5) {
           float bwx = sx*im + 0.30;
-          float by = q.y - 1.155 - 0.09*fract(sk*3.1) - 0.05*sin(sx*4.0 + si*2.3);
-          float bodyD = max(abs(bwx) - 0.145 - 0.5*by, max(-by, by - 0.09));
-          float rimD = (length(vec2(bwx/0.19, (by - 0.09)/0.036)) - 1.0)*0.036;
+          float bmc = -0.30*im + im*(0.15 + 0.25*fract(sk*3.1));
+          float by = q.y - 1.075 - 0.28*exp(-bmc*bmc*2.6);
+          float bodyD = max(abs(bwx) - 0.19 - 0.5*by, max(-by, by - 0.115));
+          float rimD = (length(vec2(bwx/0.245, (by - 0.115)/0.045)) - 1.0)*0.045;
           float bw = KCV(-min(bodyD, rimD));
-          float wat = KCV(-(rimD + 0.016));
-          float ring = KCV(-(abs(rimD + 0.008) - 0.008))*bw;
-          float sW = smoothstep(-0.12, 0.12, bwx*im*lside);
+          float wat = KCV(-(rimD + 0.020));
+          float ring = KCV(-(abs(rimD + 0.010) - 0.010))*bw;
+          float sW = smoothstep(-0.15, 0.15, bwx*im*lside);
           /* white enamel with a dark blue rim, as such bowls are */
-          vec3 enam = vec3(0.50, 0.50, 0.47)*(lum*4.4 + 0.022)*fI*(0.55 + 5.0*by)*(0.70 + 0.55*sW);
+          vec3 enam = vec3(0.50, 0.50, 0.47)*(lum*4.4 + 0.022)*fI*(0.55 + 4.0*by)*(0.70 + 0.55*sW);
           col = mix(col, enam, bw);
           col = mix(col, vec3(0.025, 0.035, 0.075)*(lum*2.4 + 0.012), ring);
           col = mix(col, vec3(0.020, 0.026, 0.032)*(lum*2.0 + 0.010), wat);
-          float lip = ring*step(by, 0.09)*sW;
+          float lip = ring*step(by, 0.115)*sW;
           col = mix(col, lampC*0.60*(0.40 + 0.60*cI), lip);
           itm = max(itm, bw);
         }
@@ -12824,7 +12841,18 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         emitW += eye*2.8;
       }
       /* the bars over the half door, round iron catching the lantern */
-      float bs = mod(sx + 0.055, 0.11) - 0.055;        // across the bar, + toward +u
+      /* (round 61 repair 161f A -- both 161e judges: the heavier bars "chop
+         the same bedding into a row of dashes" / "a barcode of stripes, so
+         the rug and pail read as noise"; both: "fewer, more widely spaced
+         bars so each stall's contents read between them as whole shapes".
+         A rod every 11 cm was sixteen to a stall, 2.6 px of iron in every
+         6.5 px at 1x. Now half as many: each stall its own count, seven or
+         eight across the opening, evenly spaced within it (about 22-25 cm,
+         a gap four to five times the rod), and each stall its own phase, so
+         no two stalls set their rods alike and the row never repeats; the end
+         rods a quarter to three-quarters of a gap off the posts) */
+      float bP = 2.0*DW/(7.0 + floor(2.0*fract(sk*53.1)));
+      float bs = mod(sx + DW + bP*(0.25 - 0.50*fract(sk*61.7)), bP) - 0.5*bP;   // across the bar, + toward +u
       float bp = abs(bs);
       /* (156 A: round iron -- a dark core, a lit edge on the side toward
          the lantern, bright in its cone and a glint outside it; no light
@@ -12854,9 +12882,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          silhouette, its cover taken over the pixel's width as the rod's is --
          every row of the rod has its lit pixel, brightest in the lantern's
          cone, fading out of it) */
-      float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(bP, px);
       float bA = min(0.9*px, 1.2*BR), bsl = bs*lside;
-      float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(bP, px);
       /* (round 61 repair 161d C -- 161c's judge 2: "a slightly brighter,
          steadier highlight and a darker core"; judge 1: "a darker, harder
          iron finish ... and a visible top and bottom fixing, so they read as
@@ -12865,7 +12893,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lantern reaches; and where each bar enters the head rail and the
          door's top rail, a collar of darker iron a little wider than the
          rod, the lit edge stopping at it) */
-      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(0.11, px)
+      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(bP, px)
                 * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
       bE *= 1.0 - fxB;
       col = mix(col, iron*0.36, bar);
