@@ -12691,7 +12691,11 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          partitions' shade -- the hay in the rack was the "smeared gold
          lettering" between them; in the cone it keeps more of its light.
          Laid before the dog, so its head and eyes are drawn whole) */
-      col *= 1.0 - barZ*(0.52 - 0.30*clamp(cone*1.6, 0.0, 1.0));
+      /* (round 61 repair 161 C -- survey 50's pair judge: the bars "pale-
+         white along their length" over "an amber smear". The inside a step
+         darker again, in the cone too, so the rack and its hay are dark
+         shapes in the stall's own shade and the bars stand on dark) */
+      col *= 1.0 - barZ*(0.70 - 0.16*clamp(cone*1.6, 0.0, 1.0));
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
       vec2 hq = vec2(sx - 0.34*(fract(sk*3.7) - 0.5), q.y - (1.36 + 0.10*fract(sk*5.3)));
@@ -12725,10 +12729,13 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          down its middle) */
       const float BR = 0.017;
       float bar = KCV(BR - bp)*barZ*mmLod(0.11, px);
-      float bE = smoothstep(0.05, 0.70, bs*lside/BR);
-      vec3 barC = mix(iron*0.75, lampC*(0.22 + 0.95*clamp(cone*1.6, 0.0, 1.0)), bE);
+      /* (161 C: the bar dark iron, its lit edge only its lamp-side arris --
+         the lit half the old edge took read at 1x as a pale bar down its
+         whole length, and its glare lent the grade's fringe red and cyan) */
+      float bE = smoothstep(0.40, 0.85, bs*lside/BR);
+      vec3 barC = mix(iron*0.50, lampC*(0.18 + 0.62*clamp(cone*1.6, 0.0, 1.0)), bE);
       col = mix(col, barC, bar);
-      emitW += bar*bE*cone*0.26;
+      emitW += bar*bE*cone*0.14;
       gInk = max(gInk, mmInkP(bp - BR, px, 1.0)*barZ*0.5);
       /* the head rail the bars run into, and the door's top rail */
       float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront;
@@ -12772,6 +12779,23 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       gloss = max(gloss, latch*door);
       penN(dD, 1.4, 0.95*(1.0 - open));
       penN(abs(bL)*0.77 - 0.045, 1.0, 0.75*step(0.26, q.y)*step(q.y, DT - 0.14)*door);
+      /* (161 C: and over one shut door in two where no dog stands, a wool
+         blanket thrown over its top rail to air -- its roll over the rail
+         catching the lantern in the cone, its folds hanging down the door
+         to an uneven hem; madder or a dark green) */
+      if ((1.0 - dogOn)*(1.0 - open)*step(0.50, fract(sk*13.7)) > 0.5 && abs(q.y - DT + 0.13) < 0.25) {
+        float bx = sx - (fract(sk*5.9) - 0.5)*0.36;
+        float bD = max(abs(bx) - 0.24 - 0.07*fract(sk*2.3) - 0.012*sin(q.y*31.0 + si), max(DT - 0.31 - 0.05*sin(bx*19.0 + si*2.1) - q.y, q.y - DT - 0.045));
+        float bl = KCV(-bD);
+        float fd = sin(bx*44.0 + 1.1*sin(bx*13.0 + si));
+        float rl = smoothstep(DT - 0.035, DT + 0.025, q.y);
+        vec3 bc = (fract(sk*17.3) < 0.5 ? vec3(0.44, 0.11, 0.08) : vec3(0.15, 0.22, 0.13))*(lum*2.4 + 0.012)
+                * (0.60 + 0.32*fd*(1.0 - rl))*(0.80 + 0.50*rl);
+        col = mix(col, mix(bc, lampC*0.55, 0.40*rl*cL), bl);
+        h = mix(h, 1.18 + 0.05*fd*(1.0 - rl) + 0.06*rl, bl);
+        emitW += bl*rl*cL*0.04;
+        penN(bD, 1.2, 0.85);
+      }
       /* an open door stands back against its post, edge on */
       float edge = KCV(-mmBox(vec2(sx + DW - 0.05, q.y - (0.06 + DT)*0.5), vec2(0.05, (DT - 0.06)*0.5), 0.005))*open;
       col = mix(col, oak*1.30*(1.0 + 0.45*cL), edge);
@@ -12803,7 +12827,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          it laid the "overall brown-grey haze" both survey-5 judges named over
          every door, and the dark of the stalls the dogs' eyes glint in went
          with it) */
-      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + bar + hr + edge*0.5 + 0.10);
+      emitW += 0.07*exp(-length(vec2(lpx0*0.55, (q.y - 1.6)*0.80)))*(door*0.8 + 0.30*bar + hr + edge*0.5 + 0.10);   // (161 C: the bars 0.30 of it -- dark iron)
       /* the water bowl at the door, enamel */
       float bowlD = max(length(vec2(sx - 0.45, (q.y - 0.06)*2.4)) - 0.16, -q.y);
       float bowl = KCV(-bowlD)*(1.0 - open);
