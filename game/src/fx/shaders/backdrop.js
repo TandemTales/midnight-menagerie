@@ -33114,6 +33114,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     float s0 = 0.86, s1 = H - 2.0*r + 0.06;
     wood = min(wood, mmBox(m - vec2(0.0, (s0 + s1)*0.5), vec2(0.030, (s1 - s0)*0.5), 0.01));
     leaf = length(m - vec2(0.0, H - r)) - r;
+    gTopTq = (m - vec2(0.0, H - r))/r;   // (repair 162 A: the pixel in its ball, for the moon on its crown)
   } else if (k < 0.78) {
     /* a TIERED STAND: three clipped discs up one stem, and a ball on it */
     /* (round 34 GRAFT, VIVIANITE's, J2: "the topiary as leaf clumps, not
@@ -51960,6 +51961,17 @@ void main(){
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
+#if MM_SH30
+    /* (round 61 repair 162 A: and each ball and each tier of a tiered stand
+       a clipped mass the same way -- by the pixel's place in its own ball or
+       tier, gTopTq: its crown takes the moon, cool blue-green, and its
+       underside over the stem goes down to the deep blue-green of the yew's
+       inside, holding its hue) */
+    float rf162 = step(29.5, vShape)*step(0.22, gTopKind)*step(gTopKind, 0.78)*(1.0 - gTopWood);
+    float ty162 = clamp(gTopTq.y, -1.0, 1.0);
+    col += albedo*moonP*vec3(0.80, 1.00, 1.22)*0.85*smoothstep(0.20, 0.85, ty162)*rf162;
+    col *= mix(vec3(1.0), vec3(0.42, 0.55, 0.57), 0.80*smoothstep(-0.15, -0.80, ty162)*rf162);
+#endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
        of repair 112's judges: the gate's far inner face right of the far
@@ -52141,6 +52153,45 @@ void main(){
     float ks112d = smoothstep(-0.40, 0.50, sx96*lx96);
     c96 *= 1.0 + 0.90*rt112d*ks112d;
     c96 += dg96*2.0*rt112d*(1.0 - 0.6*ks112d);
+    /* ROUND 61 REPAIR 162 A: EACH TURN A CLIPPED MASS IN LEAF. Survey 51,
+       both judges: the near spiral "a smeared green twist ... one mid green
+       with no lit side", "a flat green paper cutout"; asked for "a clipped
+       yew spiral in crisp needle tiers, each turn moonlit on top and nearly
+       black blue-green underneath".
+       (1) THE SPRAYS: the clipped face is the yew's own small sprays, 3.4 cm
+           across in rows along the turns, each its own size and place (one
+           hash a spray), its upper face lit toward the key and a dark crease
+           under its lower rim where the row below tucks in -- a pixel and a
+           little wide, so it is crisp at 1x, never a smear; only where a
+           spray is 4 px or more.
+       (2) THE TURN: on the near spirals each turn's TOP PLANE (the phase
+           0.08-0.45 under the groove over it) takes the moon -- the leaf's
+           own green in the sky's light, cool blue-green, ADDED, the
+           brightest green on the topiary, warmer on the lamps' side; its
+           UNDERSIDE (0.53-0.86, over the groove below) goes down to a
+           near-black blue-green that still holds its hue, and the groove
+           between, one continuous crease along the helix, a step deeper. */
+    vec2 c162 = vec2(m96.x/0.042, (m96.y + 0.62*m96.x*spi96)/0.032);
+    float rw162 = floor(c162.y);
+    c162.x += 0.5*mod(rw162, 2.0);
+    float h162 = mmHash11(floor(c162.x)*7.71 + rw162*3.13 + vSeed*1.9);
+    vec2 q162 = (fract(c162) - 0.5 - (vec2(h162, fract(h162*9.13)) - 0.5)*vec2(0.30, 0.16))
+              / (0.84 + 0.30*fract(h162*5.37));
+    float d162 = length(q162*vec2(1.0, 1.15));
+    float fs162 = smoothstep(4.0, 7.0, 0.042/px96)*lf96;
+    float w162 = 1.3*px96/0.042;
+    /* (a spray's rim a thin arc under it, not a band: past its rim the
+       pixel is the upper face of a spray of the row below, lit) */
+    float cr162 = smoothstep(0.50 - w162, 0.50, d162)*(1.0 - smoothstep(0.50, 0.50 + w162, d162))*smoothstep(0.10, -0.10, q162.y);
+    float sl162 = mix(clamp(0.5 + 1.2*q162.y + 0.50*q162.x*lx96, 0.0, 1.0), 0.78, step(0.50, d162));
+    c96 *= mix(1.0, mix(0.86, 1.16, sl162)*(1.0 - 0.45*cr162), fs162*(1.0 - 0.6*gv104));
+    float ph162 = fract(mix(gHx112b + 0.52, sl112d, nh112d));
+    float tp162 = smoothstep(0.08, 0.26, ph162)*(1.0 - smoothstep(0.38, 0.45, ph162))*nr104*(1.0 - gv104);
+    float un162 = smoothstep(0.53, 0.60, ph162)*(1.0 - smoothstep(0.72, 0.86, ph162))*nr104;
+    vec3 mt162 = mix(vec3(0.74, 1.00, 1.30), vec3(1.12, 1.00, 0.68), 0.55*ks112d);
+    c96 += dg96*mt162*2.3*tp162*mix(0.55, 1.20, sl162*(1.0 - cr162));
+    c96 *= mix(vec3(1.0), vec3(0.30, 0.42, 0.45), max(un162*0.85, gv104*0.45));
+    c96 = max(c96, dg96*vec3(0.45, 0.72, 0.85)*0.16*max(un162, gv104));
     /* (d) the stem's bark, lit on the lamps' side */
     float st96 = gTopWood*step(gTopPart, 1.5);
     /* ROUND 61 REPAIR 99: THE TRUNK GROWN INTO THE TREE. Both of repair 96's
