@@ -12728,21 +12728,36 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          the lantern, bright in its cone and a glint outside it; no light
          down its middle) */
       const float BR = 0.017;
-      float bar = KCV(BR - bp)*barZ*mmLod(0.11, px);
-      /* (161 C: the bar dark iron, its lit edge only its lamp-side arris --
-         the lit half the old edge took read at 1x as a pale bar down its
-         whole length, and its glare lent the grade's fringe red and cyan) */
-      float bE = smoothstep(0.40, 0.85, bs*lside/BR);
-      vec3 barC = mix(iron*0.50, lampC*(0.18 + 0.62*clamp(cone*1.6, 0.0, 1.0)), bE);
-      col = mix(col, barC, bar);
-      emitW += bar*bE*cone*0.14;
-      gInk = max(gInk, mmInkP(bp - BR, px, 1.0)*barZ*0.5);
+      /* (round 61 repair 161c A -- 161b's pair judge 1: the bars "break into
+         dashed, streaky glints that smear into the stall behind". A bar is
+         1.6 px at 1x and its lit arris a third of a pixel: the arris fell
+         between the pixels' centres and back as the range's lens tips the
+         bars off the pixel columns, and the relief's own lit edge, read out of
+         2x2 quads, came back as lit and unlit teeth down each rod. So each
+         bar's cover is its width over the pixel's (exact at any distance), the
+         rod stands in no relief while it is a few pixels wide, and the lit
+         edge is a band nine-tenths of a pixel wide just inside the lamp-side
+         silhouette, its cover taken over the pixel's width as the rod's is --
+         every row of the rod has its lit pixel, brightest in the lantern's
+         cone, fading out of it) */
+      float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      float bA = min(0.9*px, 1.2*BR), bsl = bs*lside;
+      float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      col = mix(col, iron*0.50, bar);
+      col = mix(col, lampC*(0.05 + 0.24*clamp(cone*1.6, 0.0, 1.0)), bE);
+      emitW += bE*cone*0.07;
+      /* (161c A: the ink on the rod's shadow side only -- on the lamp side
+         it took the lit line back out where they met) */
+      gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
       /* the head rail the bars run into, and the door's top rail */
       float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront;
       float hrL = mmBandA(q.y, TOPY + 0.25, TOPY + 0.28, px)*clamp(cone*1.6, 0.0, 1.0);
       col = mix(col, mix(oak*1.25, lampC*0.85, hrL), hr);
       emitW += hr*hrL*0.20;
-      h += bar*0.25 + hr*0.30;
+      /* (161c A: a rod under a few pixels wide stands in no relief -- its
+         edge, read out of 2x2 quads, was the teeth down each bar; drawn, it
+         keeps its round from the pen and the lit line) */
+      h += bar*0.25*smoothstep(3.0*px, 6.0*px, 2.0*BR) + hr*0.30;
       penN(q.y - TOPY - 0.20, 1.1, 0.8*inFront);
       /* THE HALF DOOR: planks, two ledges, the brace, strap hinges and latch */
       float dD = mmBox(vec2(sx, q.y - (0.06 + DT)*0.5), vec2(DW - 0.01, (DT - 0.06)*0.5), 0.005);
