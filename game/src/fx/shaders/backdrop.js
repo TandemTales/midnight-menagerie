@@ -18575,6 +18575,7 @@ void main(){
 #endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
+  float r164H = 0.5, r164F = 0.0, r164C = 0.0, r164L = 0.0;   // (round 61 repair 164 A: each flag's own hue, how much of the pixel is its top; a crack's or a notch's dark and a nick's light, on the lit colour)
 #endif
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
@@ -20730,13 +20731,28 @@ void main(){
       vec2 cc = vec2(cell.x*(0.15 + 0.70*h3), cell.y*step(0.5, h2));
       float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.030 - 0.045*fract(h1*7.3), step(0.50, fract(h3*5.1)));
       float sd = min(min(ex, ey), chip);
-      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(hx/mq.x, 0.6), dy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
+      /* ROUND 61 REPAIR 164 A (survey 52, both weakest-judges: "the slabs
+         are one flat brown with no darker joints, cut by uniform black ink
+         cracks"; "every crack is the same black stroke"). What they read as
+         the cracks were the HEAD joints -- seen across the court a head
+         joint's 1.2-2.4 cm is four or five pixels of black, a bed joint's,
+         seen along it, one. So on a flag a dozen pixels deep or more the bed
+         joint is a dark band two pixels across at least, and the head joint
+         held to a band near it (its width past a pixel and a half grows a
+         third as fast): one joint, one weight, both ways */
+      float fz164 = smoothstep(10.0, 24.0, cell.y/mq.y);
+      float hxP = hx/mq.x;
+      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(mix(hxP, min(hxP, 1.0 + 0.35*hxP), fz164), 0.6),
+                                                     dy/mq.y - max(hy/mq.y, 0.6 + 0.45*fz164)), chip/mp));
       vec2 cl = mix(lp, cell - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
-      float kL = length(vec2(1.0, 1.25)*mq);
-      float kP = (cl.x + 1.25*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
+      /* (164 A: a broken corner's line at its own slant and its own weight,
+         where every one was the same tick at the same angle) */
+      float kA = 0.55 + 1.40*fract(h3*9.7 + h1);
+      float kL = length(vec2(1.0, kA)*mq);
+      float kP = (cl.x + kA*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
       float hasK = step(0.80, fract(h2*5.3 + h1));
       float sunk = (1.0 - smoothstep(-0.6, 0.6, kP))*hasK;
-      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0064/kL, 0.6)))*hasK;
+      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max((0.0035 + 0.0060*fract(h2*7.1))/kL, 0.6)))*hasK;
       /* the chamfer: which edge this pixel is nearest, a pixel along its normal */
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
       float nM = mix(mix(mq.x, mq.y, onY), mp, onC);
@@ -20762,6 +20778,42 @@ void main(){
           - jl*(0.92 - 0.35*grain - moss*(0.74 + 0.26*bead*resF));
       r132Ms = jl*moss;
       r132Bl = farE*bnd;
+      /* (164 A: the moonward arris, the far one, worn: along it here and
+         there a dark NOTCH bitten in the chamfer, and a lit NICK
+         where a flake has come off clean -- each flag's run of them its own,
+         off its hashes) */
+      {
+        float ch164 = sin(lp.x*29.0 + h2*17.0);
+        float bF = farE*(1.0 - jl)*(1.0 - smoothstep(-0.6, 0.6, sd/nM - max(bW/nM, 1.1)));
+        float nk = smoothstep(0.90, 0.97, abs(ch164))*step(0.5, fract(lp.x*3.1 + h1))*bF;
+        float ntc = nk*step(0.0, ch164);
+        r132Bl = max(r132Bl, bF) - ntc + 0.80*(nk - ntc);
+        r164C = 0.70*ntc; r164L = 0.60*(nk - ntc);
+      }
+      /* (164 A: THE CRACK, on one stone in eight that has no broken corner:
+         rooted in its left or its right arris -- so it runs across the
+         stone as the eye sees it -- in on its own slant with a wander of
+         its own along it, 40-80% across the stone; dark and two pixels wide
+         at its root, tapering to a hairline that ends inside the flag. In
+         pixels down the screen, so it is the same crack near and far) */
+      float hC = fract(h1*31.7 + h3*5.3);
+      if (hC > 0.875 && hasK < 0.5) {
+        float sg = step(0.5, fract(hC*13.1))*2.0 - 1.0;
+        float ct = sg*(lp.x - cell.x*(0.5 - 0.5*sg));                    // along it, from its root in the head joint
+        float Lc = (0.40 + 0.40*fract(hC*71.9))*cell.x, cu = clamp(ct/Lc, 0.0, 1.0);
+        float cq = lp.y - (0.20 + 0.60*fract(hC*29.3))*cell.y - (fract(hC*47.3) - 0.5)*0.65*ct
+                 - 0.012*sin(ct*(23.0 + 20.0*fract(hC*83.1)) + hC*40.0);
+        float cL = mq.y;
+        float wP = 0.25 + clamp((0.0035 + 0.0030*fract(hC*17.7))/cL, 0.85, 1.9)*(1.0 - cu);
+        float on = step(0.0, ct)*step(ct, Lc)*(1.0 - jl)*smoothstep(6.0, 12.0, cell.y/mq.y);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cq)/cL - wP))*on;
+        pat -= (0.66 - 0.30*cu)*crk;
+        r164C = max(r164C, (0.90 - 0.45*cu)*crk);
+      }
+      /* (164 A: each flag its own hue, from a warm grey to a buff, off its
+         own hash, for the colour below) */
+      r164H = fract(h1*5.31 + h2*1.9);
+      r132Ms = jl*max(moss, 0.80*step(0.75, fract(h3*3.71 + h1*1.3)));   // (and one flag's joints in four packed with it end to end, a deep green)
       float cov = 0.0;
       if (resF > 0.0) {
         /* the face: pits, a dark hole with its far wall lit (it faces the
@@ -20798,17 +20850,9 @@ void main(){
         float tool = (1.0 - smoothstep(-0.6, 0.6, tq/tM - 0.6))*step(0.66, fract(h3*7.7))
                    * (1.0 - smoothstep(0.06, 0.09, abs(tb + 0.15*(h1 - 0.5))))*smoothstep(0.03, 0.06, sd)*(1.0 - 0.6*wear)
                    * (1.0 - smoothstep(0.008, 0.012, mp));
-        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
-        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
-        float ca = dot(cp, cn);
-        float cL = length(vec2(-cn.y, cn.x)*mq);
-        float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0))/cL;
-        float cW = max(0.0025/cL, 0.5);
-        float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK)*smoothstep(0.02, 0.05, sd);
-        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
-        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
-        r132Lc = lic*(1.0 - jl)*(1.0 - crk);
-        pat += (-0.60*crk + 0.22*cLip)*(1.0 - jl);
+        /* (164 A: the one even crack ruled across one stone in three is
+           gone for repair 164's, above) */
+        r132Lc = lic*(1.0 - jl);
         pat += (-0.62*licP - 0.75*pit + 0.34*pLip - 0.22*tool)*(1.0 - jl)*resF;
         pat = mix(pat, 1.02 + 0.34*licM - 0.40*licI, lic*(1.0 - jl)*resF);
         /* the tuft, in one stone of two, rooted in the joint at its near
@@ -20896,6 +20940,7 @@ void main(){
       cellv = 0.35 + 0.40*slab;
       r44Jl = jl*(1.0 - cov)*(1.0 - moss); r44Ar = 0.55*farE*bnd*(1.0 - cov); r44An = nearE*bnd*(1.0 - cov);
       r132Bl *= 1.0 - cov;
+      r164F = (1.0 - jl)*(1.0 - cov)*(1.0 - r132Lc);   // (164 A: the stone's top, where nothing lies on it)
 #else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
@@ -28393,12 +28438,30 @@ void main(){
        light, the near one a shade -- strongest at your feet, where they had
        gone, and nothing past the middle of the court, where they read) */
     float nearJ = (1.0 - smoothstep(5.0, 13.0, vDepth))*dryPk;
+#if MM_FLAGK == 4 && MM_PAT == 2
+    /* (repair 164 A: and out over the middle court as near -- the joints'
+       dark, the arrises' light, a crack's ink and its lip's light: drawn in
+       the albedo alone the lanterns' light pressed each back to nothing) */
+    float nearJ164 = (1.0 - smoothstep(9.0, 20.0, vDepth))*dryPk;
+    col *= (1.0 - 0.62*max(r44Jl*nearJ164, 1.30*r164C*dryPk)) * (1.0 + 0.55*r44Ar*nearJ164 + 0.90*r164L*dryPk) * (1.0 - 0.28*r44An*nearJ);
+#else
     col *= (1.0 - 0.62*r44Jl*nearJ) * (1.0 + 0.55*r44Ar*nearJ) * (1.0 - 0.28*r44An*nearJ);
+#endif
 #if MM_PAT == 2
     /* (repair 132 A, survey 37's judge A: each flag's far arris "lit with a
        cold moon-blue line" -- the moon over the house on the chamfer that
        faces it) */
-    col += albPk*vec3(0.42, 0.52, 0.72)*2.2*r132Bl*nearJ;
+    /* (repair 164 A: and out across the middle of the court, where the
+       flags were one brown with nothing lit at their edges) */
+    col += albPk*vec3(0.42, 0.52, 0.72)*(2.2 + 1.8*smoothstep(4.0, 9.0, vDepth))*r132Bl*(1.0 - smoothstep(9.0, 20.0, vDepth))*dryPk;
+    /* (repair 164 A: EACH FLAG ITS OWN STONE, on the LIT colour -- laid in
+       the albedo the lanterns' orange took every flag to one ochre. Its own
+       hue, a warm grey to a buff, off its own hash, a tint on the light it
+       has -- the grey one taking the lanterns' orange back toward the
+       stone's own grey -- and its own value a step either side of the
+       floor's mean) */
+    col *= mix(vec3(1.0), mix(vec3(0.76, 1.0, 1.50), vec3(1.02, 1.0, 0.86), r164H)*(0.80 + 0.40*fract(r164H*7.31 + 0.37)),
+               0.80*r164F*(1.0 - verge)*dryPk*smoothstep(2.6, 4.0, vDepth));
 #endif
   }
 #endif
