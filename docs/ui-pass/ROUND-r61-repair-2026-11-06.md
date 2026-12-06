@@ -3739,3 +3739,34 @@ Named next:
 - more light on the left trunk's lower half, which "sinks into murk".
 
 Merged as `448a88a0`. Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace); against 160g's tip only the two marks (passage 398 px, 306,320-1029,352; library, crawlspace, kitchen, foyer 0); the windowed run matches the tip.
+## Repair 162c: every topiary tier and ball dark under and yew-green on its crown, small leaf on the far crowns, the planters carved (8-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-162c.md`. It came from 162b's judges, who found the crown and tier light a near-wash: lit tops and undersides "drift toward a pale, milky grey-green". Survey 52 added that the near planter is "a plain featureless grey box".
+
+- What draws it: shape 30 in the hedge prop program (`rf162`, `topSD`).
+- `ac5f0251` A: dark under, green-lit on top.
+  - The lower part of each ball and tier goes darker, with red and blue cut more than green (`vec3(0.42, 0.74, 0.40)`), only where it was still lit.
+  - The form's hue is pulled 0.28 toward the leaf's own green.
+  - The crown cap's chroma is x1.6 around its luminance, with a knee: the bright values come down and the dim ones up.
+- `36490efb` B: 162b's sprays at 3.2 px on every form however far (fade 0.8-1.4 px), so the fountain's far ball-tree has them now. The lattice is turned 29 degrees so no row of rims runs straight across, with a 1 px crease. A's tier knee is refitted so every step still rises with the denser leaf.
+- `99d6610d` C: carved planters.
+  - A fillet under 162b's flared lip and a two-step plinth, so the outline steps at lip and foot.
+  - The moulding a step lighter, with lit tops.
+  - A sunk panel on the face, with a lit upper edge and dark lower edge, where its span resolves.
+  - The stains start under the fillet.
+  - The far planters and ball-tree plinths taken to the near planters' weathered value (body 58-67 -> 37-43; near 40).
+  - No contact shadow, pool or foot ring.
+- Link: hedge prop DXBC slots 8314 -> 8503 (+2.3%). Link median ratio 0.95, with both programs under 12 s in the fast state.
+- Measured on all nine forms (motes off): crown-to-underside step up (e.g. walk right ball 51.2 -> 60.2), crown saturation up (.32-.45 -> .51-.59), underside saturation up, crown p95 down, local contrast up, banding down. The gate's underside went from brown (7.0, 6.8, 2.6) to green (5.1, 5.6, 1.8). On the stands' small top balls (about 20 px), the gate's p95 and two bandings rose.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px; nothing outside the topiary moved except the plinth's wider lower step.
+
+Paired, two blind judges, four rooms (new = A hedge and fountain, B walk and gate), motes off: **8-0**. Hedge, fountain and walk went to the new build by 2 with both judges, the gate by 1 with both; form by 1-2, footing by 1-2 where a planter is near (0 where none differs).
+- Judge 1: the old crowns "a grey, milky green with a pale glossy smear across the ball's underside", "A's lower-left ball almost a grey stone".
+- Judge 2: "A's near-left trough reads as carved stone (inset panel, overhanging lip, plinth step); B's is a flat box with vertical streaks", and the old "lower plinth slabs ... pale near-white blocks that light up out of the dusk".
+
+Named next:
+- the walk's plain square plinth boxes moulded like the troughs (judge 2);
+- a deeper core shadow under the crowns, with a crisp rim of leaf against the hedge of nearly the same green (both; judge 1 also asked for a cast shadow, which is never done);
+- weathering together with the moulding (both).
+
+Merged as `49f18fb2`. Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding exit 0, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip.
