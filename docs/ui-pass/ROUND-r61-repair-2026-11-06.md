@@ -3532,3 +3532,77 @@ Brief: `C:/UILOOP/s22/BRIEF-160e.md`, from 160d's judges (both, next: the lid/fr
 - Measured (lower case lid over front, TIP -> 160e): all five of 160d's short lids now over +15 (crawlspace x996 +7 -> +15, x816 +9 -> +32, x460 +7 -> +20; library x649 +9 -> +26; passage x554 +11 -> +24) -- by the FRONTS falling (x816 69 -> 45, x649 44 -> 27, x772 74 -> 57); lids and ends unchanged; front local contrast down with the darkening.
 
 Paired, two blind judges, passage (new = A), library (new = B), crawlspace (new = A), motes off: 4-2 on votes. Judge 1 the NEW in all three by 1 -- on the STENCILS alone ("the only visible difference is whether the crates and tea chests carry a faded dark stencil"; lids "=" everywhere; "where they are a thin, full-height triangle they read as scratches or cracks"). Judge 2 the OLD in passage and crawlspace by 1 and the NEW in the library by 1: the old far cases "get a lit top and lighter boards with more tone between them, so they turn as boxes; in A [the new] they are flat brown blocks"; "B's far stack against the back wall (fronts 50 -> 34 luma) is darker and close to murky"; the new library under-table stencil won ("a faded mark that reads"); in the crawlspace the new tea chest's mark "a round blot that reads as a smudge". So the stencils won where seen, and part A (darkening the far fronts) LOST where seen. Not merged. -> 160f: part B alone (planks after the ceiling, stencils), the stencils bolder and chalky (a heavier broken stroke, a word or number band; never a hairline, never a blot), the far fronts NOT darkened; the far lids to rise by their own light, if at all.
+## Repair 161f: the kennels' stall bars fewer and wider spaced; each stall's things one broad lit shape between them (2-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-161f.md`, from 161e's judges (the stalls to the old by 1 with both: "B's heavier bars chop the same bedding into a row of dashes" / "a barcode of stripes"; both next: "fewer, more widely spaced bars so each stall's contents read between them as whole shapes"; contents "in larger, simpler masses").
+
+- What draws them: the kennels wall `kennelWallH` (MM_ROOMS 15).
+- `1ed9c19a` A: 7 or 8 rods per stall by its own hash (was a rod every 11 cm, 16 a stall), evenly spaced across the opening at 22-25 cm (13-16 px gaps against a 2.6 px rod at 1x), each stall its own phase, the end rods 0.25-0.75 of a gap off the posts; 161e's body, thread, collars and filtering unchanged (the LOD takes the stall's own pitch). `ad2b6308` B: the bedding one mound per stall, its crown off to one side by hash and lit across its crown toward the lantern; the bedding's and heap's stalk texture flatter (0.30+0.95 -> 0.45+0.70), the heap's crown broader; the pail a step larger (half-width 0.15 -> 0.19, 0.375 -> 0.47 m) and warm grey; the rug broader with one or two broad folds; the bowl larger, on the mound; each mass's dark side -0.30 -> -0.36; the back boards 15 -> 26 cm (with fewer rods their joints showed as a second comb). 161d's far-bay light, collars, blankets, eyes, rails, half-doors and the bales untouched.
+- Link: kennels wall DXBC slots 2159 -> 2185 (+1.2%; fewer rods save nothing, every pixel does the same work); link x1.002.
+- Measured (motes off, per stall, TIP -> 161f): rods 14-16 -> 6-8 per stall; body against the interior behind +4.5..13.9 -> +6.1..18.9; the largest lit contents area between two rods 59-166 -> 179-487 px (S10 4 -> 50); interior p10 S5 +3.2 and S6 +3.4 (over the brief's +3: larger lit contents, fewer dark joints); S9's rod in front of its pale rug 26.8 (others' max about 21: the grade's bloom spreads the rug across it); contents brighter than their thread in S6/S8 (pail p95 123). Washroom and foyer 0 px.
+
+Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0.
+
+Paired, two blind judges, kennels (new = A), motes off: 2-0 by 2 with both; bars by 2 and stalls by 2 with both ("A's spaced dark rods let you see each lit stall's straw mound, pail and back boards, while B's dense railing turns the whole row into a striped comb that hides them" / "B's dense comb of rails hides the stalls into a striped barcode"; the old far-right bays "pale, colour-fringed streaks (glare, not iron)"). Named next: both, a distinct object per stall (a bowl, a hung collar or lead, a nameplate) so it reads as a ward of different occupants, not repeated straw mounds; judge 1 the far-left stalls lifted out of murk and the far-right bays' pale objects given edges and shading; judge 2 the far-end bays given contents and a little light.
+
+Merged as `b8d2a8be`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0; the tip captures match the builder's after-captures (0 px > 8 in foyer, kennels, washroom) and the windowed run matches the tip (0 px).
+## Repair 150i: the kennels bales' tops lit warm above their fronts and drawn as loose stalks seen from above (4-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-150i.md`, from 150g and 150h, which both split 2-2. In 150h the lit top won with both judges in both rooms ("B's tops are clearly lit above a mid front"). Every version's judges said the tops "read as planed boards with grain" and wanted "tops that are visibly loose stalks".
+
+- What draws them: `ydBalesPaint` (shape 40, kennels prop).
+- `783ddda0` A: only 150h A's top light, ported by hand. The top's lit colour went from x1.22 to x1.45 and its albedo was warmed to (1.04, 1.00, 0.90). None of 150h's cord, crease, roll or front changes came with it. Every top is +15..+19 over the old tip, top p95 is 151-164, and blue stays well under red. Outside the tops the change is 0 px > 8.
+- `f51e47d7` B: the top's stalks were the front's, laid along the bale course by course as parallel lines with each course's seam ruled across. Over the top they are now loose straw seen from above, drawn in their own loop:
+  - one stalk to a cell, in two staggered runs, each bale at its own scale;
+  - each stalk at its own lean up to 35 degrees, one in seven steeper;
+  - a lit pen line over each stalk and its own shade line under it;
+  - each stalk its own length and light;
+  - fewer bare cells by the cords, a dark gap here and there.
+  The courses' value step over the top is halved and their seam break cut from 0.30 to 0.10. It was kept, not removed, because removing it changed FXC's code for the front's shared terms and flipped one front stalk. Per-stalk hashes only, no noise taps.
+- Measured (motes off, per bale against A): top mean within +2.2/-1.9; top coherence down on all six bales (0.699-0.832 -> 0.670-0.773); local contrast up on all six; every top >= +40 over its front.
+
+Paired, two blind judges, kennels (new = A) and washroom (new = B), motes off: **4-0 by 1**. Both judges chose the new build in both rooms; light went to the new build by 1-2 and straw by 1. Judge 1: "A's top is a brighter lit plane with short broken strokes running every way, where B's top is darker and streaked lengthwise like a planed plank". Judge 2: "A's long horizontal streaks read as wood grain or birch bark".
+
+Fault named by both: up close the stalks "link up into a crackle-glaze net" / "branch and join into something close to a crazed net".
+
+Named next:
+- separate stalks of different lengths that end loose, a few crossing the edge;
+- value variation across each top (lighter tufts, darker hollows) so it reads as a bundle, not a lit slab;
+- the top matched to the fronts' shaggy fringe (judge 1);
+- a softer, rounded shoulder at the top-front edge (judge 2).
+
+These became repair 150j.
+
+Merged as `c81a5924` (auto-merged with 161f in backdrop.js). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. The tip against 150i's after-captures: foyer and washroom 0 px > 8, kennels only rows 153-259 (161f's stall wall). The tip against 161f's tip: only the bale tops (kennels 228,301-574,601; washroom 914,412-1214,547). The windowed run matches the tip (0 px).
+## Repair 160f: 160e's plank tones and stencils alone, the stencils bolder -- won two rooms, lost the crawlspace; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-160f.md`. It came from 160e, where darkening the far fronts lost where it was seen and the stencils won. Judges asked for "a heavier, chalky, partly worn-off stroke and a word or number band".
+
+- What draws them: the passages prop program (cases).
+- `112217ab` A: 160e's B, re-typed by hand onto `c51b3f5e`, with none of 160e's A. The plank tones (`gPk160e`) are laid after the ceiling. Two fronts the straight port had pushed out of range are back within +/-3 of TIP: a crate's boards are scaled back to their own mean, and a tea chest's two sheets sit about the mean of TIP's own two tones.
+- `66f35916` B: bolder stencils.
+  - Stroke half-width is max(0.10 of the mark, 1.05 line widths), at least about 2.3 px.
+  - The diamond keeps its bar; a small diamond draws only the bar's two ends.
+  - Half the tea chests get a triangle as wide as it is tall, at most 0.44 of the face.
+  - Half the cases get a band of 3-5 blocky letters.
+  - The paint is chalky (62% toward grey), laid through a new `gSt160f`: x1.55 the board where it is lit, x0.58 in deep shade. Worn off in clean-edged patches.
+- Link: passages prop DXBC slots 4965 -> 5132 (+3.4%); link 4.03 -> 4.02 s.
+- Measured (motes off): fronts within +/-3 of TIP on every case.
+- Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0.
+- Controls: foyer and closet 0 px; the kitchen 2 px in the plain capture (as in 160e), 0 motes off.
+
+Paired, two blind judges, motes off (new = B passage, A library, B crawlspace). By room:
+- Passage: new, by 1 with both.
+- Library: new, by 1 with both.
+- Crawlspace: old by 1 with judge 2, a tie with judge 1.
+
+Where a mark lands large on a near front it won: the triangle and diamonds "read as marked shipping crates where A's are bare brown boxes". On the small crawlspace tea chest and the right stack's lower crate the new marks are "pale cold-grey smears ... chalk or a scuff, not a stencil" / "a whitish smudge", against TIP's "dark umber diamond burnt into its board".
+
+Against 160f everywhere, from both judges:
+- The paint is "too cool and too light ... chalk or grey-lavender on red-brown wood rather than old paint".
+- The passage's letter band "reads as a chalky scribble, not letters".
+
+Not merged, because the room it lost is the stencil itself failing on small cases (as with 160e). It continues as repair 160g, built on 160f's branch:
+- the paint warmed toward a dirty cream or ochre;
+- a mark only where it can hold a clean shape, with TIP's umber diamond kept on small cases;
+- the letter bands as blocky stencil letters with bridges, only where they resolve.
