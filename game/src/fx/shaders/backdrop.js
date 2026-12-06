@@ -25635,6 +25635,14 @@ void main(){
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
 #if MM_FLOORX == 0
+    /* (ROUND 61 REPAIR 155g B: the key's gold a GILT at the cream's own value
+       -- 155f's two judges: "a warmer, more saturated gilt ... so it stops
+       reading as tan-ochre", "gilt glass rather than buff or cream". The
+       cream under the warm lamps came out a tan; now the same luminance laid
+       as a deep yellow-gold, its blue taken most of the way out) */
+    gW7 = vec3(0.272, 0.255, 0.097);
+#endif
+#if MM_FLOORX == 0
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.379 + gW7*0.454, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean (155f A: the key's)
 #else
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
@@ -25676,6 +25684,14 @@ void main(){
     tile *= 1.0 + fn155*k155*0.14*dot(tf155, clamp(lt155/(0.5*sz155), -1.0, 1.0));
     float du155 = fn155*k155*crm7*step(1.0 - 0.034*(1.0 + wk155), fract(th155*17.9 + 0.61));
     tile = mix(tile, vec3(mmLum(tile))*vec3(1.04, 0.98, 0.88)*0.80, 0.75*du155);
+    /* (155g B: and on each gold piece a small sharp catch of the light -- the
+       gilt glass under its glaze -- just under its lit far lip, at its own
+       place along it, as strong as its own tilt turns it up: on some bright,
+       on some a gleam, a pixel and a half across at least; in the gold's own
+       hue, so it is a gilt glint and never a white one) */
+    vec2 gp155 = vec2((fract(th155*9.13 + 0.27) - 0.5)*0.50, 0.55)*0.5*sz155 - vec2(0.0, 0.0015);
+    float gk155 = smoothstep(-0.30, 0.80, tf155.y*0.75 + tf155.x*0.35*(uKeyF.x > w.x ? 1.0 : -1.0));
+    tile *= 1.0 + fn155*k155*crm7*(1.0 - du155)*(0.25 + 0.95*gk155)*clamp(1.4 - length((lt155 - gp155)*iq7)*0.85, 0.0, 1.0);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
