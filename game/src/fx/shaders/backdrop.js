@@ -49985,7 +49985,7 @@ void main(){
         sdW = min(dd*abs(lat)/dep*(0.65 + 1.10*fract(vSeed*1.37 + upC*0.53)), 0.55*cw);
         sdS = lat < 0.0 ? -1.0 : 1.0;
         float topY = vWorld.y - sp.y + upC*fyC + pcC.z*vSize.y;
-        lidT = clamp(dd*(cameraPosition.y - topY)/dep, 0.0, 0.16*ch);   // (repair 160: 0.16 of it, from 0.10 -- a lid two pixels deep at the passage's middle read as no lid at all)
+        lidT = clamp(max(dd*(cameraPosition.y - topY)/dep, 3.4*max(mpp.x, mpp.y)*step(topY, cameraPosition.y)), 0.0, 0.16*ch);   // (repair 160: 0.16 of it, from 0.10 -- a lid two pixels deep at the passage's middle read as no lid at all)
         /* (repair 118b: and how far the lens sees its foot run back up the
            boards -- the side's foot rises toward its back as its top does) */
         ftT = clamp(dd*(cameraPosition.y - topY + ch)/dep, 0.0, 0.22*ch)*(1.0 - upC);
@@ -50287,13 +50287,13 @@ void main(){
            back darker than the grey deal's lid) */
         vec3  lC   = mix(vec3(mmLum(deal)), deal, 0.85)*2.20*(0.92 + 0.12*mmHash11(floor((cx0 + cw0)/(2.0*cw0)*3.0)*7.1 + vSeed));
         lC *= 1.0 - 0.35*(1.0 - smoothstep(0.0, lw, lb - 0.5*lw))*step(2.5*lw, lidT);
-        lC *= 1.0 + 0.35*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
+        lC *= 1.0 + 0.14*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));
         lC *= 1.0 - 0.42*tK*step(abs(abs(cx0) - 0.52*cw0), max(0.075*cw0, 1.6*lw));   // (repair 160b: a trunk's straps over its lid)
         albedo = mix(albedo, lC, onL*in0);
         /* (round 61 repair 89: what of the case faces the boards' bounce --
            the front all of it, the side the lens sees about half, the lid,
            facing up, none; so the corner between them stays a crisp step) */
-        gFace89 = 1.0 - in0*(onL + 0.25*onS);
+        gFace89 = 1.0 - in0*(0.75*onL + 0.25*onS);   // (repair 160d A: the lid a quarter -- see spY)
         arL = onL*in0*(1.0 - smoothstep(0.5*lw, 1.5*lw, cm.y - yTop));   // (repair 118b: the arris, below)
         gLit160 = in0*onL;   // (repair 160c: the side is never the lit face)
         /* (round 61 repair 160 B, both of survey 49's weakest-judges: "evenly
@@ -50311,7 +50311,17 @@ void main(){
            turned away a clear step under the one its lamp lights) */
         /* (repair 160c: the front the face turned to the light, always; the
            lid a step over its old crate's, a lit plane over the front) */
-        fc160 = 1.0 + in0*(0.15*onL + 0.08*(1.0 - onL - onS));
+        /* (ROUND 61 REPAIR 160d A, both of 160c's judges: "a visible lit top
+           plane on each case, lighter than the front -- the tops barely
+           separate from the fronts". The lid x1.40 on the lit colour, from
+           x1.15; its front arris a step (x1.14, from x1.35) so the plane
+           itself carries the light and the line is not its brightest pixel;
+           a lid at least three and a half pixels deep wherever the lens is
+           above it at all, so a far case's lid is a plane and not a hairline;
+           its outline ink all but gone (0.95 off, from 0.75) -- and below, a
+           quarter of the boards' light its front takes, as at its front's
+           middle height, and a soft shoulder so no lid goes milky) */
+        fc160 = 1.0 + in0*(0.40*onL + 0.08*(1.0 - onL - onS));
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -52204,7 +52214,7 @@ void main(){
      cut-outs". A case's lid and the side it turns to its lamp meet the dark
      behind them as a lit arris, not an inked line: the ink stays on its
      shaded edges and its foot) */
-  sil *= 1.0 - 0.75*gLit160;
+  sil *= 1.0 - 0.95*gLit160;
 #endif
   col *= 1.0 - sil * uInk * 0.80;
   float rim = pow(band, 1.5) * (0.04 + 0.96*pow(facing, 1.9)) * mask;
@@ -52797,7 +52807,8 @@ void main(){
   if ((vShape > 7.5 && vShape < 8.5) || (vShape > 65.5 && vShape < 66.5)) {
     float dp87 = length(vWorld.xz - uCamera.xz);
     float fl87 = min(1.0, 6.0/dp87);
-    float bnc87 = (1.0 - smoothstep(0.0, 0.50*vSize.y, sp.y))*smoothstep(4.2, 6.0, dp87)*fl87*fl87;
+    float spY = sp.y*(1.0 - 0.55*gLit160);   // (repair 160d A: a lid takes the boards' light as its front does, about its middle)
+    float bnc87 = (1.0 - smoothstep(0.0, 0.50*vSize.y, spY))*smoothstep(4.2, 6.0, dp87)*fl87*fl87;
     vec3 pc87 = vShape < 8.5 ? albedo : gWfCol;
     /* ROUND 61 REPAIR 88: THE NEAR CASE'S OWN PAINT. The cap's near-row
        ceiling (b) is "the same paint as the near row shows it" -- but it
@@ -52852,10 +52863,14 @@ void main(){
     {
       float wN89 = (1.0 - smoothstep(4.2, 6.0, dp87))*(1.0 - wH89);
       float pl89 = step(60.0, vSeed)*step(65.5, vShape);   // a pile of books: its own lowest books
-      float bn89 = 1.0 - smoothstep(0.0, mix(0.50, 0.30, pl89)*vSize.y, sp.y);
+      float bn89 = 1.0 - smoothstep(0.0, mix(0.50, 0.30, pl89)*vSize.y, spY);
       col += bk89*(bn89*wN89*3.20*gFace89);
       /* (and a near case's drawn wear, gWear89, where 88's gives way; not on a held case) */
       if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
+      /* (repair 160d A: a case's lid held under a soft shoulder just over
+         the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
+      float lL = mmLum(col), lM = 1.36*pMx;
+      col *= mix(1.0, (lL > 0.90*lM ? 0.90*lM + 0.10*lM*(lL - 0.90*lM)/(lL - 0.80*lM) : lL)/max(lL, 1e-4), gLit160);
     }
   }
 #endif
