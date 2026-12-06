@@ -51887,9 +51887,29 @@ void main(){
     float sh154 = (y154 > 0.130 && y154 < 0.862) ? 1.0 : 0.0;   // the drum; the capital and the base turn more gently
     float hw154 = mix(0.215, 0.133*(1.0 + 0.085*sin(t154*2.6) - 0.20*t154*t154), sh154);
     float s154 = clamp((vUv.x - 0.5)/hw154, -1.0, 1.0)*k154;   // +1 the edge toward its lamps
-    float rf154 = smoothstep(-1.0, -0.88, s154)*(1.0 - smoothstep(-0.78, -0.56, s154));
-    col *= mix(1.0, 0.34 + 0.80*smoothstep(-0.50, 0.42, s154) - 0.26*smoothstep(0.70, 1.0, s154), 0.40 + 0.60*sh154);
+    /* ROUND 61 REPAIR 154b A: A STEP BRIGHTER, NEVER A PRINT. Both of 154's
+       judges: the columns "a step too dim", the greenhouse view's back pair
+       "murky green", the right one cut by "a hard diagonal shadow". That
+       shadow was the turn itself: k154 is lSide's SIGN, and a column standing
+       between two lamps has lSide cross nought up its drum on a slant -- the
+       lit side and the core swapped across one pixel. Now each of the two
+       turns is weighed by how much of the light comes from its side (m154),
+       so between the lamps the column is lit from both and the swap is a
+       turn. The lit half a step lighter (to 1.42 at its crown, from 1.14),
+       the core where 154 set it, so the range grows; and along the lit side
+       a warm edge in the lamps' own colour on the paint's value, broad (a
+       sixth of the drum), so it is a light on a form and never a stripe. */
+    float m154 = 0.5 + 0.5*clamp(lSide*5.0*k154, -1.0, 1.0);   // the share of the light on the s154 > 0 side
+    float rf154 = mix(smoothstep(0.56, 0.78, s154)*(1.0 - smoothstep(0.88, 1.0, s154)), smoothstep(-1.0, -0.88, s154)*(1.0 - smoothstep(-0.78, -0.56, s154)), m154);
+    col *= mix(1.0, mix(0.34 + 1.08*smoothstep(-0.50, 0.42, -s154) - 0.30*smoothstep(0.70, 1.0, -s154),
+                        0.34 + 1.08*smoothstep(-0.50, 0.42, s154) - 0.30*smoothstep(0.70, 1.0, s154), m154), 0.40 + 0.60*sh154);
     col += mmLum(albedo)*vec3(0.74, 0.86, 0.94)*rf154*(0.50 + 0.65*sh154);
+    col += mmLum(albedo)*diff*1.10*mix(smoothstep(-0.92, -0.70, s154)*(1.0 - smoothstep(-0.58, -0.38, s154)), smoothstep(0.38, 0.58, s154)*(1.0 - smoothstep(0.70, 0.92, s154)), m154);
+    /* (and a column far back in the air a step out of it -- the fog takes
+       its share of it later, and the greenhouse view's back pair were murky
+       green against the panes; where it is lit from both sides, its two
+       edges still turn away, so it stays a cylinder) */
+    col *= (1.0 + 0.40*vFog)*(1.0 - 0.30*(1.0 - abs(2.0*m154 - 1.0))*smoothstep(0.55, 1.0, abs(s154))*sh154);
     float u154 = clamp((vUv.x - 0.5)/0.135, -1.0, 1.0);
     float on154 = smoothstep(0.13, 0.19, y154)*(1.0 - smoothstep(0.80, 0.86, y154));
     float tt154 = asin(clamp(u154, -0.999, 0.999))/1.5708*5.0;
@@ -51897,7 +51917,7 @@ void main(){
     float lod154 = mmLod(1.0, tpx154)*on154;
     float ft154 = fract(tt154);
     float sd154 = ft154 < 0.5 ? ft154 : ft154 - 1.0;
-    float tw154 = smoothstep(-0.30, 0.60, s154);
+    float tw154 = mix(smoothstep(-0.30, 0.60, -s154), smoothstep(-0.30, 0.60, s154), m154);
     float fs154 = k154 > 0.0 ? ft154 : 1.0 - ft154;   // across the channel: 0 its lit wall, 1 its shadowed one
     col *= 1.0 - lod154*(0.26*smoothstep(0.15, 1.0, fs154) + 0.42*(1.0 - smoothstep(0.5, 2.2, (1.0 - fs154)/tpx154)))*(0.55 + 0.45*tw154);
     col *= 1.0 + 0.36*lod154*mmInkP(sd154 - k154*1.3*tpx154, tpx154, 2.0)*(0.12 + 0.88*tw154);
