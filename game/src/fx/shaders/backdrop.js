@@ -18599,6 +18599,7 @@ void main(){
   vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
   vec3 r163C = vec3(1.0);   // (round 61 repair 163 A: each tile's own colour, its luminance 1 -- laid at the tile's value, below)
   float r163J = 0.0, r163Ms = 0.0;   // (repair 163 A: the joint's grout, crisp in pixels, inked on the lit colour; and the moss in the room's edge joints)
+  float r163Ar = 0.0, r163An = 0.0;   // (repair 163 B: each tile's lit arris and its shaded one, a chip's lit or dark nick in them -- on the lit colour)
 #endif
 #if MM_R25W == 2
   float r120Pet = 0.0;      // (round 61 repair 120: a rose petal over this pixel, for the marble's sheen below)
@@ -21874,11 +21875,11 @@ void main(){
       float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
       float kk = fract(h1*7.31 + slab*3.17);
       float kOc = step(0.52, kk)*step(kk, 0.74), kSl = step(0.74, kk)*step(kk, 0.88), kEn = step(0.88, kk);
-      r163C = mix(vec3(1.399, 0.913, 0.687), vec3(1.200, 0.976, 0.648), kOc);   // terracotta, ochre (each its luminance 1)
-      r163C = mix(r163C, vec3(0.952, 1.007, 1.062), kSl);                        // slate
-      r163C = mix(r163C, vec3(1.142, 0.981, 0.770), kEn);                        // the encaustic's buff
+      r163C = mix(vec3(1.418, 0.918, 0.579), vec3(1.276, 0.967, 0.518), kOc);   // terracotta, ochre (each its luminance 1)
+      r163C = mix(r163C, vec3(1.054, 0.994, 0.895), kSl);                        // slate
+      r163C = mix(r163C, vec3(1.192, 0.984, 0.596), kEn);                        // the encaustic's buff
       r163C *= 1.0 + 0.10*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
-      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.36*kSl)*(1.0 + 0.10*dot(g - 0.5, vec2(sin(h3*29.0), cos(h3*29.0))));
+      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
       /* the encaustic's inlay in black on the buff, laid to the tile's
          edges as such a tile is, each tile its own by its hash: black
          corners outside a lozenge, black quarter-rounds outside a circle,
@@ -21891,11 +21892,45 @@ void main(){
       float rz = 0.90 + 0.12*fract(h2*5.3);
       float inl = (clamp(0.5 + (dz - rz)/fz, 0.0, 1.0)
                  + step(0.45, fract(h1*3.9))*clamp(0.5 + (0.035 - abs(dz - rz + 0.22))/fz, 0.0, 1.0))*kEn;
-      v163 *= 1.0 - 0.78*inl;
+      /* (ROUND 61 REPAIR 163 B: worn where feet went -- along the walk to the
+         fountain, a hashed few of the tiles' crowns a step lighter, the
+         encaustic's black worn thin there) */
+      float crw = (1.0 - smoothstep(0.25, 0.85, length((lp - 0.5*cell)/(0.5*cell))))
+                * (1.0 - smoothstep(1.0, 3.2, abs(w.x)))*step(0.35, fract(h2*3.3 + h1*1.7));
+      v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw);
       /* the joint: a pixel-sized grout line along its own normal */
       vec2 hw = clamp(0.014/mq, 0.65, 0.8);
       vec2 jc = clamp(0.5 + hw - vec2(dx, dy)/mq, 0.0, 1.0);
       r163J = max(jc.x, jc.y);
+      /* ROUND 61 REPAIR 163 B: WEAR AND THE BARS IN THE SURFACE. Each tile's
+         arrises a pixel wide past its grout: the near one and the left one
+         (toward the eye and the key) lit, the far one and the right shaded
+         (r163Ar, r163An, on the lit colour below); here and there a CHIP, a
+         small nick out of an arris -- lit on the lit edge, dark on the shaded
+         one; in about one tile in twelve a hairline CRACK from an edge,
+         dark, tapering to nothing inside the tile, wandering a little. All
+         off the tile's own hashes, no noise. The glazing bars' shadow lies
+         on each tile at that tile's own height (r121Lo), so it steps at
+         every joint, and a lit arris breaks it (below) */
+      {
+        vec2 ab = clamp(1.6 - (vec2(dx, dy)/mq - hw), 0.0, 1.0)*(1.0 - r163J);
+        float nE = step(g.y, 0.5), lE = step(g.x, 0.5);
+        r163Ar = max(ab.y*nE, 0.7*ab.x*lE);
+        r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
+        float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
+        vec2 c1 = vec2(lp.x - cell.x*(0.20 + 0.60*fract(h3*5.1)), 1.2*mix(lp.y, cell.y - lp.y, cE));
+        float n1 = clamp(0.5 - (length(c1) - 0.050 - 0.040*fract(h1*7.3))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);
+        r163Ar = max(r163Ar, n1*(1.0 - cE));
+        r163An = max(r163An, n1*cE);
+        vec2 cn = normalize(vec2(1.0, 1.2*(h3 - 0.5)));
+        vec2 cd = lp - vec2(0.0, cell.y*(0.25 + 0.50*h2));
+        float ct = dot(cd, cn), cLn = cell.x*(0.45 + 0.30*fract(h2*7.7));
+        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sin(ct*23.0 + h2*6.3);
+        float hC = 0.75*(1.0 - ct/cLn);
+        float crk = clamp(0.5 + hC - abs(cP)/max(length(vec2(-cn.y, cn.x)*mq), 1e-5), 0.0, 1.0)*clamp(hC*2.0, 0.0, 1.0)
+                  * step(0.0, ct)*step(0.917, fract(h1*13.7 + h3*2.1));
+        r163J = max(r163J, 0.80*crk);
+      }
       pat = mix((1.225*v163 - 0.55)/0.90, -0.60, r163J);
       cellv = 0.5;   // (the value is v163's: cellv's step is not laid twice)
       /* the moss: only in the joints at the room's two sides, under the staging */
@@ -24598,10 +24633,10 @@ void main(){
   {
     float Lf = mmLum(alb);
     /* (ROUND 61 REPAIR 163 A: each tile in its own colour at the value drawn
-       in pat -- r163C, above; the joint's moss a deep green, at the room's
-       sides only, where it was a lit green line in every joint) */
-    alb = r163C*Lf*1.00;
-    alb = mix(alb, vec3(0.30, 0.62, 0.20)*Lf, r163J*r163Ms*0.85);
+       in pat -- r163C, above; the joint's moss a deep green on its lit
+       colour, below, at the room's sides only, where it was a lit green line
+       in every joint) */
+    alb = r163C*Lf*0.99;
     /* ROUND 44 GRAFT (SPHENE's and EUCLASE's): THE LOWER FLOOR, DRESSED.
        Survey-8 judge 2: "light the lower floor (tiles with moss, a puddle
        catching the moon)". The moss does not stop at the joints in a house
@@ -24656,7 +24691,7 @@ void main(){
       r121Rm = (1.0 - smoothstep(0.5, 2.0, s121))*r121Pd*clamp(-dFdy(s121)*0.7, 0.0, 1.0);
       float Lw121 = mmLum(alb);
       alb = mix(alb, max(mix(vec3(Lw121), alb, 1.60), vec3(0.0))*0.84, max(r121Wt, r121Pd));
-      vec2 rb = vec2(vWorld.x + vWorld.z*0.30, vWorld.z);
+      vec2 rb = vec2(vWorld.x + vWorld.z*0.30 + 2.0*r121Lo, vWorld.z);   // (repair 163 B: on each tile at its own height, r121Lo -- the shadow steps at the joint)
       vec2 rbf = abs(fract(rb/vec2(0.92, 1.40)) - 0.5)*vec2(0.92, 1.40);
       float rib = abs(fract(rb.x/3.68) - 0.5)*3.68;
       r44Bar = max(1.0 - smoothstep(0.030, 0.030 + mp*1.3, min(rbf.x, rbf.y)),
@@ -28614,7 +28649,7 @@ void main(){
     /* (round 44 graft: the bars' shadow is the roof's one lattice, r44Bar,
        EUCLASE's -- the same that crosses the lamps' moon shafts -- not a
        second grid of PYRITE's laid over it) */
-    float barS = r44Bar * mmLod(0.66, pxG);
+    float barS = r44Bar * mmLod(0.66, pxG) * (1.0 - 0.85*r163Ar);   // (repair 163 B: a tile's lit arris, or its lit chip, stands up out of the bar's shadow)
     float pane = 0.45 + 0.55*mmHash21(floor(gp) + 7.0);
     float cloud = 0.70 + 0.30*sin(gq.x*0.21 + 0.7*sin(gq.y*0.17));
     vec3 moonG = vec3(0.30, 0.46, 0.58);
@@ -28673,7 +28708,7 @@ void main(){
     /* (ROUND 61 REPAIR 163 A: the grout inked on the lit colour -- the
        lamps' sheen and the moon's pools laid it grey; at the sides a deep
        moss green, never lit) */
-    col *= 1.0 - r163J*(0.95 - 0.20*r163Ms);
+    col *= (1.0 - r163J*(0.95 - 0.20*r163Ms))*(1.0 + 0.60*r163Ar)*(1.0 - 0.70*r163An);   // (repair 163 B: and the arrises, lit and shaded)
     col = mix(col, vec3(mmLum(col))*vec3(0.50, 1.25, 0.40), r163J*r163Ms*0.80);
     if (r121Pd > 0.0) {
       float e121 = max(uCamera.y - vWorld.y, 0.5);
