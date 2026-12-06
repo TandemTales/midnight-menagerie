@@ -3546,3 +3546,31 @@ Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-de
 Paired, two blind judges, kennels (new = A), motes off: 2-0 by 2 with both; bars by 2 and stalls by 2 with both ("A's spaced dark rods let you see each lit stall's straw mound, pail and back boards, while B's dense railing turns the whole row into a striped comb that hides them" / "B's dense comb of rails hides the stalls into a striped barcode"; the old far-right bays "pale, colour-fringed streaks (glare, not iron)"). Named next: both, a distinct object per stall (a bowl, a hung collar or lead, a nameplate) so it reads as a ward of different occupants, not repeated straw mounds; judge 1 the far-left stalls lifted out of murk and the far-right bays' pale objects given edges and shading; judge 2 the far-end bays given contents and a little light.
 
 Merged as `b8d2a8be`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0; the tip captures match the builder's after-captures (0 px > 8 in foyer, kennels, washroom) and the windowed run matches the tip (0 px).
+## Repair 150i: the kennels bales' tops lit warm above their fronts and drawn as loose stalks seen from above (4-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-150i.md`, from 150g and 150h, which both split 2-2. In 150h the lit top won with both judges in both rooms ("B's tops are clearly lit above a mid front"). Every version's judges said the tops "read as planed boards with grain" and wanted "tops that are visibly loose stalks".
+
+- What draws them: `ydBalesPaint` (shape 40, kennels prop).
+- `783ddda0` A: only 150h A's top light, ported by hand. The top's lit colour went from x1.22 to x1.45 and its albedo was warmed to (1.04, 1.00, 0.90). None of 150h's cord, crease, roll or front changes came with it. Every top is +15..+19 over the old tip, top p95 is 151-164, and blue stays well under red. Outside the tops the change is 0 px > 8.
+- `f51e47d7` B: the top's stalks were the front's, laid along the bale course by course as parallel lines with each course's seam ruled across. Over the top they are now loose straw seen from above, drawn in their own loop:
+  - one stalk to a cell, in two staggered runs, each bale at its own scale;
+  - each stalk at its own lean up to 35 degrees, one in seven steeper;
+  - a lit pen line over each stalk and its own shade line under it;
+  - each stalk its own length and light;
+  - fewer bare cells by the cords, a dark gap here and there.
+  The courses' value step over the top is halved and their seam break cut from 0.30 to 0.10. It was kept, not removed, because removing it changed FXC's code for the front's shared terms and flipped one front stalk. Per-stalk hashes only, no noise taps.
+- Measured (motes off, per bale against A): top mean within +2.2/-1.9; top coherence down on all six bales (0.699-0.832 -> 0.670-0.773); local contrast up on all six; every top >= +40 over its front.
+
+Paired, two blind judges, kennels (new = A) and washroom (new = B), motes off: **4-0 by 1**. Both judges chose the new build in both rooms; light went to the new build by 1-2 and straw by 1. Judge 1: "A's top is a brighter lit plane with short broken strokes running every way, where B's top is darker and streaked lengthwise like a planed plank". Judge 2: "A's long horizontal streaks read as wood grain or birch bark".
+
+Fault named by both: up close the stalks "link up into a crackle-glaze net" / "branch and join into something close to a crazed net".
+
+Named next:
+- separate stalks of different lengths that end loose, a few crossing the edge;
+- value variation across each top (lighter tufts, darker hollows) so it reads as a bundle, not a lit slab;
+- the top matched to the fronts' shaggy fringe (judge 1);
+- a softer, rounded shoulder at the top-front edge (judge 2).
+
+These became repair 150j.
+
+Merged as `c81a5924` (auto-merged with 161f in backdrop.js). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. The tip against 150i's after-captures: foyer and washroom 0 px > 8, kennels only rows 153-259 (161f's stall wall). The tip against 161f's tip: only the bale tops (kennels 228,301-574,601; washroom 914,412-1214,547). The windowed run matches the tip (0 px).
