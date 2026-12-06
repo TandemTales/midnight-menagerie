@@ -12713,13 +12713,34 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          and along the foot of every opening the stall's bedding, forked up
          against the door to its own height and slope, the corner's straw
          heap rising out of it) */
-      float itm = 0.0, itS = 0.0;
+      float itm = 0.0, itS = 0.0, pkM = 0.0, pkS = 0.0, pkJ = 1.0;
       {
         float cI = clamp(cone*1.6, 0.0, 1.0);
         float fI = 0.55 + 0.45*cI;
         float kd = fract(sk*29.3);
         float im = fract(sk*7.9) < 0.5 ? -1.0 : 1.0;
         float ix = sx*im - 0.60;
+        /* (round 61 repair 161e B -- both 161d judges: "more distinct objects
+           per stall (a blanket, a bowl, a back board with planks)". By the
+           stall's own hash, two stalls in five have their back boarded
+           across in planks -- each plank its own tone, the joints between
+           them inked dark, each a little lighter toward its top and toward
+           the lantern -- so the rods stand dark on them; and about one in
+           three has a water bowl set down on the bedding, on the side away
+           from its thing, white enamel, a dark blue rim round its water, a lit lip on
+           the lantern's side. Neither brighter than the bedding.) */
+        float bk = fract(sk*41.7);
+        float sBk = smoothstep(-0.70, 0.80, sx*lside);
+        float pkB = step(bk, 0.40)*barZ;
+        if (pkB > 0.5) {
+          float pyb = (q.y - 1.07)/0.115;
+          float pf = fract(pyb);
+          float tone = 0.58 + 0.62*mmHash11(floor(pyb)*4.7 + si*3.1 + far*1.3);
+          float jd = (0.5 - abs(pf - 0.5))*0.115;
+          pkJ = jd;
+          vec3 pc = oak*0.80*tone*(0.40 + 0.22*cI)*(0.80 + 0.45*sBk)*(0.85 + 0.25*pf);
+          col = mix(pc, col, clamp(rack + hay, 0.0, 1.0));   // the hay rack and its hay stay
+        }
         /* the bedding, its top ragged with the stalks */
         float bdD = q.y - 1.17 - 0.09*fract(sk*3.1) - 0.05*sin(sx*4.0 + si*2.3) - 0.05*stalk;
         float bd = KCV(-bdD)*barZ;
@@ -12752,6 +12773,28 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         col *= 1.0 + itm*(mix(vec3(-0.30, -0.30, -0.22), vec3(0.42, 0.22, 0.02), itS));
         penN(iD, 1.1, 0.70*barZ);
         penN(bdD, 1.0, 0.55*barZ*(1.0 - it));
+        /* (161e B: the water bowl, enamel, set down in the bedding) */
+        float bwB = step(0.40, bk)*step(bk, 0.72)*barZ;
+        if (bwB > 0.5) {
+          float bwx = sx*im + 0.30;
+          float by = q.y - 1.155 - 0.09*fract(sk*3.1) - 0.05*sin(sx*4.0 + si*2.3);
+          float bodyD = max(abs(bwx) - 0.145 - 0.5*by, max(-by, by - 0.09));
+          float rimD = (length(vec2(bwx/0.19, (by - 0.09)/0.036)) - 1.0)*0.036;
+          float bw = KCV(-min(bodyD, rimD));
+          float wat = KCV(-(rimD + 0.016));
+          float ring = KCV(-(abs(rimD + 0.008) - 0.008))*bw;
+          float sW = smoothstep(-0.12, 0.12, bwx*im*lside);
+          /* white enamel with a dark blue rim, as such bowls are */
+          vec3 enam = vec3(0.50, 0.50, 0.47)*(lum*4.4 + 0.022)*fI*(0.55 + 5.0*by)*(0.70 + 0.55*sW);
+          col = mix(col, enam, bw);
+          col = mix(col, vec3(0.025, 0.035, 0.075)*(lum*2.4 + 0.012), ring);
+          col = mix(col, vec3(0.020, 0.026, 0.032)*(lum*2.0 + 0.010), wat);
+          float lip = ring*step(by, 0.09)*sW;
+          col = mix(col, lampC*0.60*(0.40 + 0.60*cI), lip);
+          itm = max(itm, bw);
+        }
+        pkM = pkB*(1.0 - itm)*(1.0 - clamp(rack + hay, 0.0, 1.0));
+        pkS = sBk;
       }
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
@@ -12770,6 +12813,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         vec3 dogC = fur*(lum*2.4 + 0.012)*(0.35 + 0.80*smoothstep(-0.08, 0.12, hq.y));
         col = mix(col, dogC, dog);
         itm *= 1.0 - dog;
+        pkM *= 1.0 - dog;
         vec2 eq = vec2(abs(hq.x) - 0.058, hq.y - 0.010);
         float eye = (1.0 - smoothstep(0.019, 0.019 + px, length(eq)))*dogOn*step(DT, q.y);
         col = mix(col, vec3(0.70, 0.86, 0.40)*(lum*2.0 + 0.03), eye);
@@ -12843,7 +12887,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
-      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + itm*(0.035 + 0.11*itS)*(1.0 - bar));
+      /* (161e B: and the planked back, a third of the contents') */
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035 + 0.11*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
+      penN(pkJ, 1.1, 0.80*pkM*(1.0 - bar));                 // (161e B: its joints, never across a rod)
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
       gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
