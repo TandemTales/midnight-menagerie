@@ -25569,7 +25569,11 @@ void main(){
                      0.5*sz155*(1.0 - k155*(0.04 + 0.08*fract(th155*vec2(5.31, 11.37)))) - abs(lt155));
     eF155 += k155*(fract(th155*4.73) - 0.5)*0.24*vec2(lt155.y, -lt155.x);
     eF155.x = min(eF155.x, mix(1.0, ((0.5 - 0.04*k155)*(sz155.x + sz155.y) - 0.0015 - 0.004*step(0.33, fract(th155*6.1))*fract(th155*2.9) - abs(lt155.x) - abs(lt155.y))*0.7071, k155));
-    eF155 = min(eF155, mix(vec2(1.0), vec2(min(bC155, 0.40 - bC155) - max(0.006, 0.90*dot(mq7, ax155))), mix(vec2(1.0, 0.0), vec2(0.0, 1.0), bA155)));
+    /* (ROUND 61 REPAIR 155g C: the keyline just outside each gold rule a
+       darker, surer grout rule -- 155f's judge 2: "a darker grout rule at the
+       band's inner and outer edges" -- a pixel and three-tenths at least, not
+       nine-tenths, so the band sits framed in the green field) */
+    eF155 = min(eF155, mix(vec2(1.0), vec2(min(bC155, 0.40 - bC155) - max(0.008, 1.30*dot(mq7, ax155))), mix(vec2(1.0, 0.0), vec2(0.0, 1.0), bA155)));
     eh7 = mix(eh7, eF155, fn155);
     lH7 = mix(lH7, smoothstep(vec2(1.8), vec2(3.2), sz155*iq7), fn155);
     float jh7 = max((1.0 - clamp(eh7.x*iq7.x + 0.5, 0.0, 1.0))*lH7.x,
