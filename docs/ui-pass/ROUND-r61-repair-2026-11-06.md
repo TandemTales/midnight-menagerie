@@ -3645,3 +3645,39 @@ Named next by both:
 - the highlights capped at a warm gold and spread out.
 
 Merged as `4434f000`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, kennels, washroom); against 150i's tip only the bale tops (kennels 227,301-574,602; washroom 919,411-1214,549); the windowed run matches the tip.
+## Repair 160g: 160f's stencils in a warm worn paint, and only where a case can hold the shape (won with both; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-160g.md`, from 160f's judges. 160f won the passage and library but lost the crawlspace to "pale cold-grey smears". Both judges called the paint "too cool and too light ... chalk" and the letter band "a chalky scribble". Built on 160f's branch, with dev `8d33bb95` merged in (`660f13b4`, clean).
+
+- What draws them: the passages prop program (cases).
+- `630ae098` A, with `ecac5a9c` A fit: the paint is the wood's own hue taken toward a dull ochre (1.24, 0.98, 0.46), its blue capped at the board's B/R - 0.05 before the grade. It keeps 160f's value rule: x1.60 where lit, x0.56 in shade.
+- `a4ee1ec9` B, with `5cf4be3f` B fit:
+  - The pale stencil is drawn only where the mark is at least 24 px across (11 lw). Smaller cases keep the old tip's dark mark, drawn by the same code with the old proportions (pixel-identical to the first B).
+  - Letter bands are blocky with stencil bridges (O in two halves, E's arms off the stem, H's bar off both stems), only where letters are at least 6.4 px tall. No case in these rooms' seeds carries one.
+  - A fourth letter was dropped for the slot budget.
+- Link: passages prop DXBC slots 4965 -> 5205 (+4.8%; 160f +3.4%, the first B +5.6% before the fit). Link 3.59 -> 4.14 s.
+- Measured (motes off):
+  - Fronts and lid gaps within +/-2 of 160f.
+  - The near triangles: passage mark (83, 50, 25) on board (62, 27, 17), lift +21.4; library mark (68, 40, 19) on (46, 20, 12), lift +19.8. B/R is 0.295 and 0.281 (160f: 0.488).
+  - The crawlspace tea chest is the old tip's pixels (0 px > 8). Its lower crate has 0 px > 15 (160f had 57 and 67).
+  - The cost: the 24 px gate also returned the passage's MID crates (about 19 px marks, the same size as the crawlspace's smeared one) to the old dark mark. Only the near triangle in each room carries the warm stencil.
+- Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Controls (foyer, closet, kitchen) 0 px.
+
+Paired, two blind judges, motes off (new = A passage, B library, A crawlspace): **won with both**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| passage | new by 2 | new by 2 |
+| library | new by 2 | new by 2 |
+| crawlspace | new by 0 | new by 0 (no readable mark in either) |
+
+Judge 1: "a worn ochre shipping stencil sitting in the wood (a touch olive, but warm enough to belong)" against "a near-invisible dark ghost". Judge 2: "a faded olive-gold shipping stencil on the boards, broken where the plank seam crosses it" against "a dark brown blot that reads as dirt or a stain".
+
+Named next by both:
+- legible stencils on the mid-distance crates and tea chests ("today only the one big near chest carries a readable mark");
+- a warmer, less olive ink;
+- each board's tone a visible step on the near shadowed fronts, which "drift toward one dark, even panel".
+
+A variant (160g2: the warm stencil on every mark 160f drew, down to the mid crates and the crawlspace's small cases) is building, to test whether the warm colour rather than size cures the smear.
+
+Merged as `e7683776` (auto-merged in backdrop.js with 150j's bale tops). Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace, kitchen) and the windowed run matches the tip.
