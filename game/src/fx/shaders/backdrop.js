@@ -20499,8 +20499,7 @@ void main(){
        is a brick bond. In that view only -- the one room that sets
        pal.moon154, uMoon154 -- the tiles are flags 1.60 x 1.24 m, about 1.7
        of the old module each way, LAID SQUARE: no course slid, the joints run
-       through as a grid (wandering as the floor's joints always did), and in
-       about one flag in seven a half-flag, cut across its length. The palm
+       through as a grid (wandering as the floor's joints always did). The palm
        house, the vine house and the fight's own room keep 163's tiles: their
        eyes are low and near, where 163's pieces already read large. */
     float cv163 = step(0.001, uMoon154);
@@ -20521,15 +20520,6 @@ void main(){
 #endif
     vec2 g  = vec2(fract((ww.x+ox)/cell.x), fract(ww.y/cell.y));
     vec2 id = vec2(floor((ww.x+ox)/cell.x), row);
-#if MM_R25W == 3
-    {   // (repair 163b A: here and there a half-flag, the flag cut across its length)
-      float hf = step(0.86, mmHash21(id + 11.3))*cv163;
-      float sd = step(0.5, g.x);
-      g.x = mix(g.x, fract(g.x*2.0), hf);
-      cell.x *= 1.0 - 0.5*hf;
-      id = mix(id, vec2(id.x*2.0 + sd + 517.0, id.y), hf);
-    }
-#endif
 #endif
     float slab = mmHash11(id.x*17.3 + id.y*31.7 + uSeed);
     float dx = min(g.x, 1.0-g.x)*cell.x;
@@ -21924,15 +21914,15 @@ void main(){
       vec2 ec = abs(lp - 0.5*cell)/(0.5*cell);
       float mz = fract(h3*7.7);
       float dz = mix(mix(ec.x + ec.y, length(ec)*0.80, step(0.34, mz)), max(ec.x, ec.y)*1.12, step(0.67, mz));
-      float fz = max(fwidth(dz), 1e-4);
+      float fz = max(dot(mq, 2.0/cell), 1e-4);   // (repair 163b, the link: the inlay's pixel from the flag's size, not a derivative)
       float rz = 0.90 + 0.12*fract(h2*5.3);
       float inl = (clamp(0.5 + (dz - rz)/fz, 0.0, 1.0)
                  + step(0.45, fract(h1*3.9))*clamp(0.5 + (0.035 - abs(dz - rz + 0.22))/fz, 0.0, 1.0))*kEn;
       /* (ROUND 61 REPAIR 163 B: worn where feet went -- along the walk to the
          fountain, a hashed few of the tiles' crowns a step lighter, the
          encaustic's black worn thin there) */
-      float crw = (1.0 - smoothstep(0.25, 0.85, length((lp - 0.5*cell)/(0.5*cell))))
-                * (1.0 - smoothstep(1.0, 3.2, abs(w.x)))*step(0.35, fract(h2*3.3 + h1*1.7));
+      float crw = clamp(1.4167 - 1.6667*length((lp - 0.5*cell)/(0.5*cell)), 0.0, 1.0)   // (repair 163b, the link: ramps, not smoothsteps)
+                * clamp(1.4545 - 0.4545*abs(w.x), 0.0, 1.0)*step(0.35, fract(h2*3.3 + h1*1.7));
       v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw);
       /* the joint: a pixel-sized grout line along its own normal */
       vec2 hw = clamp(0.014/mq, 0.65, 0.8);
@@ -21955,14 +21945,13 @@ void main(){
         r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
         float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
         vec2 c1 = vec2(lp.x - cell.x*(0.20 + 0.60*fract(h3*5.1)), 1.2*mix(lp.y, cell.y - lp.y, cE));
-        float sc163 = cell.y/0.70;   // (repair 163b A: a chip scaled with its flag)
-        float n1 = clamp(0.5 - (length(c1) - sc163*(0.050 + 0.040*fract(h1*7.3)))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);
+        float n1 = clamp(0.5 - (length(c1) - cell.y*(0.0714 + 0.0571*fract(h1*7.3)))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);   // (repair 163b A: a chip scaled with its flag -- 5 to 9 cm on 163's)
         r163Ar = max(r163Ar, n1*(1.0 - cE));
         r163An = max(r163An, n1*cE);
         vec2 cn = normalize(vec2(1.0, 1.2*(h3 - 0.5)));
         vec2 cd = lp - vec2(0.0, cell.y*(0.25 + 0.50*h2));
         float ct = dot(cd, cn), cLn = cell.x*(0.45 + 0.30*fract(h2*7.7));
-        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sc163*sin(ct*23.0/sc163 + h2*6.3);
+        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sin(ct*23.0 + h2*6.3);
         float hC = 0.75*(1.0 - ct/cLn);
         float crk = clamp(0.5 + hC - abs(cP)/max(length(vec2(-cn.y, cn.x)*mq), 1e-5), 0.0, 1.0)*clamp(hC*2.0, 0.0, 1.0)
                   * step(0.0, ct)*step(0.917, fract(h1*13.7 + h3*2.1));
@@ -21971,7 +21960,7 @@ void main(){
       pat = mix((1.225*v163 - 0.55)/0.90, -0.60, r163J);
       cellv = 0.5;   // (the value is v163's: cellv's step is not laid twice)
       /* the moss: only in the joints at the room's two sides, under the staging */
-      r163Ms = smoothstep(8.5, 12.5, abs(w.x));
+      r163Ms = clamp(0.25*abs(w.x) - 2.125, 0.0, 1.0);
     }
 #else
     pat = (0.44 + 0.62*slab) - joint*0.95 + (mmNoise(w*1.1 + slab*9.0) - 0.5)*0.08;
