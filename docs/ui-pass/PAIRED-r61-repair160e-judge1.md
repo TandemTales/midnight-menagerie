@@ -1,0 +1,14 @@
+SURVEY-room-passages-passage: A by 1 -- the right-wall crate stack (and the tall crate left of the runner) carries a faded dark diamond/triangle stencil on its boards in A, where B's same crates are bare planks, so A's cases read as marked shipping crates rather than generic boxes.
+SURVEY-room-passages-passage / lids: = by 0 -- the lit tops sit as the same slightly lighter plane above the fronts in both, no lid reads milky, white, pink or pale in either.
+SURVEY-room-passages-passage / wear: A by 1 -- A's stencils (diamond on the lower right-wall crate, triangle on the tall left crate) read as worn painted marks over individually toned planks, though the big triangle on the left crate is thin enough to pass for scratches; B is planks and knots only, and neither front is murky.
+
+SURVEY-room-passages-library: B by 1 -- the crate under the right-hand side table carries a faded triangle stencil across its two boards in B and is bare in A, the only case in the room that differs visibly.
+SURVEY-room-passages-library / lids: = by 0 -- the table crate's lit top and the far cases' lids are the same value in both, a warm plane clearly above the fronts, none pale or milky.
+SURVEY-room-passages-library / wear: B by 1 -- B's triangle reads as a sun-faded stencil over the grained boards; A's same front is just grain and plank joints; the far cases by the doorway are indistinguishable.
+
+SURVEY-room-passages-crawlspace: A by 1 -- the small chest on the near left of the runner wears a faded triangle stencil on both of its boards in A, while B's is a plain front with only a knot.
+SURVEY-room-passages-crawlspace / lids: = by 0 -- lids on the left and right stacks read identically, lit and turned above the fronts, none milky.
+SURVEY-room-passages-crawlspace / wear: A by 1 -- A's stencil gives the near-left chest a specific worn mark; B's plain board is fine but generic; the right-wall crates with the diagonal brace are the same in both, and no front is too dark.
+
+### PATTERN
+In all three pairs the only visible difference is whether the crates and tea chests carry a faded dark stencil (diamond or triangle); the lids, plank tones and straps are pixel-identical to the eye, and the stencilled version wins slightly each time because the case then reads as a particular, used shipping crate rather than a stock box. The stencils work best where they are bold and broken (the passage's diamond); where they are a thin, full-height triangle they read as scratches or cracks, not paint. Next, the cases most need: (1) a stencil with a heavier, chalky, partly worn-off stroke and a word or number band, so it reads as paint at 1280x800 and not as a hairline; (2) a stronger lid/front value step on the far and middle cases, which at distance still merge into one warm block; and (3) more tone difference plank to plank on the far cases, which currently read as one even orange with pale rails.
