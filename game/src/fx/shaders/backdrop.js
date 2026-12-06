@@ -50034,7 +50034,9 @@ void main(){
            lid as the old crates' was -- its own step over the deal (lC), and
            nothing more on the lit colour, its p95 under theirs -- and the face
            turned away a clear step under the one its lamp lights) */
-        fc160 = 1.0 + 0.08*in0*(1.0 - onL - onS);   // (repair 160c: the front the face turned to the light, always)
+        /* (repair 160c: the front the face turned to the light, always; the
+           lid a step over its old crate's, a lit plane over the front) */
+        fc160 = 1.0 + in0*(0.15*onL + 0.08*(1.0 - onL - onS));
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
