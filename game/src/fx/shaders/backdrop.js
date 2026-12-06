@@ -50525,19 +50525,30 @@ void main(){
            patches, clean-edged, never a speckle) */
         float iw6 = cw - bw;
         float wd6 = step(0.50, fract(vSeed*3.17 + upC*0.29));            // a word under it
-        float tr6 = tT*step(fract(vSeed*2.39 + upC*0.83), 0.5);           // a triangle, on half the tea chests
+        float rs6 = tT*step(fract(vSeed*2.39 + upC*0.83), 0.5);           // half the tea chests
         float s6  = min(0.56*iw6, ch*(0.26 - 0.05*wd6));                  // the mark's half-width
-        float yc6 = ch*(0.50 + 0.08*wd6);
-        float h6  = min(max(0.10*s6, 1.05*lw), 0.25*s6);                  // its stroke's half-width
+        /* (REPAIR 160g B, 160f's judges on the crawlspace's small chest and
+           lower crate: "pale cold-grey smears ... that read as chalk or a
+           scuff, not as a stencil", against TIP's "dark umber diamond burnt
+           into its board". The pale stencil only where it holds a shape -- the
+           mark 24 px across, its stroke two; on a smaller case TIP's mark as
+           TIP drew it -- the diamond with its bar, on half the tea chests a
+           ring -- in the dark old paint rubbed thin along the grain, below) */
+        float big6 = step(11.0*lw, s6);
+        float tr6 = rs6*big6;                                              // a triangle, on half the big tea chests
+        s6 = mix(0.55*iw6, s6, big6);
+        float yc6 = ch*(0.50 + 0.08*wd6*big6);
+        float h6  = mix(0.9*lw, min(max(0.10*s6, 1.05*lw), 0.25*s6), big6);   // its stroke's half-width
         float dy6 = cm.y - yc6;
-        float sB6 = 0.92*s6;
+        float sB6 = mix(0.30*ch, 0.92*s6, big6);
         float stD = abs(ax/s6 + abs(dy6)/sB6 - 1.0)*s6*sB6*inversesqrt(s6*s6 + sB6*sB6);
-        float stR = max(abs(dy6), max(ax - 1.30*s6, (1.0 - step(10.0*lw, s6))*(0.80*s6 - ax)));   // the bar through it -- on a small mark only its ends, so it never closes
+        float stR = max(abs(dy6), ax - mix(0.62, 1.30, big6)*s6);         // the bar through it
+        float rg6 = abs(length(vec2(ax, dy6)) - 0.40*min(iw6, 0.5*ch)) - max(0.6*lw, 0.035*cw);   // (TIP's ring)
         float H6  = min(1.70*s6, 0.48*ch);
         float yb6 = yc6 - 0.42*H6;
         float tS6 = (ax*H6 + (cm.y - yb6 - H6)*s6)*inversesqrt(H6*H6 + s6*s6);   // out across its sloped side
         float tD6 = min(abs(max(yb6 - cm.y, tS6)), max(abs(cm.y - yb6), ax - 1.25*s6));
-        float onS = 1.0 - smoothstep(h6 - 0.5*lw, h6 + 0.4*lw, mix(min(stD, stR), tD6, tr6));
+        float onS = 1.0 - smoothstep(h6 - 0.5*lw, h6 + mix(0.5, 0.4, big6)*lw, mix(mix(min(stD, stR), tD6, tr6), rg6, rs6*(1.0 - big6)));
         {
           float bot6 = mix(yc6 - sB6, yb6, tr6) - h6 - 1.5*lw;            // under the mark
           float lh6  = min(max(0.06*ch, 1.5*lw), 0.30*(bot6 - ch*rh));      // the letters' half-height
@@ -50553,35 +50564,19 @@ void main(){
              Each letter a block in its cell, its strokes near half its
              half-width, and the stencil's BRIDGES cut clean across it, a pixel
              at the least: an O in two halves, an E's arms off its stem, an H's
-             bar off both stems, a T's stem off its bar. Only where a letter is
+             bar off both stems. Only where a letter is
              six pixels tall and its cell not pressed narrow; else no band) */
           float cW6  = 2.0*bH6/n6;
           float u6   = lf6/0.36, aU6 = abs(u6), aV6 = abs(ly6);
-          float gU6  = max(0.20, 0.95*lw/max(0.36*cW6, 1e-4)), gV6 = max(0.20, 0.95*lw/max(lh6, 1e-4));
+          float gU6  = max(0.20, 2.64*lw/max(cW6, 1e-4));
           float lb6  = step(aU6, 1.0)*step(aV6, 1.0)*step(0.0, li6)*step(li6, n6 - 1.0);
-          float gl6  = lk6 < 0.25 ? (1.0 - step(aU6, 0.54)*step(aV6, 0.58))*step(0.5*gU6, aU6)                                    // an O, bridged top and bottom
-                     : (lk6 < 0.50 ? max(step(u6, -0.54), step(gU6 - 0.54, u6)*max(step(0.58, aV6), step(aV6, 0.21)*step(u6, 0.55)))   // an E, its arms bridged off its stem
-                     : (lk6 < 0.75 ? max(step(0.54, aU6), step(aV6, 0.21)*step(aU6, 0.54 - gU6))                                     // an H, its bar bridged off both stems
-                     : max(step(0.58, ly6), step(aU6, 0.23)*step(ly6, 0.58 - gV6))));                                                 // a T, its stem bridged off its bar
-          onS = max(onS, 0.75*lb6*gl6*wd6*step(2.9*lw, lh6)*step(2.0*lh6, cW6));
+          float gl6  = lk6 < 0.34 ? (1.0 - step(aU6, 0.54)*step(aV6, 0.58))*step(0.5*gU6, aU6)                                    // an O, bridged top and bottom
+                     : (lk6 < 0.67 ? max(step(u6, -0.54), step(gU6 - 0.54, u6)*max(step(0.58, aV6), step(aV6, 0.21)*step(u6, 0.55)))   // an E, its arms bridged off its stem
+                     : max(step(0.54, aU6), step(aV6, 0.21)*step(aU6, 0.54 - gU6)));                                                 // an H, its bar bridged off both stems
+          onS = max(onS, 0.75*lb6*gl6*wd6*big6*step(2.9*lw, lh6)*step(2.0*lh6, cW6));
         }
-        /* (REPAIR 160g B, 160f's judges on the crawlspace's small chest and
-           lower crate: "pale cold-grey smears ... that read as chalk or a
-           scuff, not as a stencil", against TIP's "dark umber diamond burnt
-           into its board". The pale stencil only where it holds a shape -- the
-           mark 24 px across and its stroke two; on a smaller case TIP's mark
-           as TIP drew it, the dark old paint rubbed thin along the grain) */
-        float big6 = step(11.0*lw, s6);
-        {
-          float stA = 0.55*(cw - bw), stB = 0.30*ch;
-          float stT = abs(ax/stA + abs(cm.y - 0.5*ch)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
-          float stQ = max(abs(cm.y - 0.5*ch), ax - 0.62*stA);              // the bar through it
-          float onT = 1.0 - smoothstep(0.4*lw, 1.4*lw, min(stT, stQ));
-          onT = mix(onT, 1.0 - smoothstep(0.4*lw, 1.4*lw, abs(length(vec2(ax, cm.y - 0.5*ch)) - 0.40*min(cw - bw, 0.5*ch)) - max(0.6*lw, 0.035*cw)),
-                    tT*step(fract(vSeed*2.39 + upC*0.83), 0.5));
-          float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
-          albedo *= 1.0 - 0.50*onT*(1.0 - big6)*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
-        }
+        float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
+        albedo *= 1.0 - 0.50*onS*(1.0 - big6)*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
         /* (round 61 repair 160 C, survey 49's judge B: "stencilled shipping
            marks" -- and the house's rule: never a crisp decal. The mark is
            old paint on the boards, each board taking it a little its own way,
