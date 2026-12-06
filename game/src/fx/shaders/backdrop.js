@@ -25224,6 +25224,7 @@ void main(){
     vec2 p7 = lp7 - 0.5*S7;
     float h7 = mmHash21(vec2(ix7, iy7) + 3.7);
     vec2 mq7 = max(mpp, vec2(1e-5));
+    vec2 iq7 = 1.0/mq7, ipp = 1.0/mpp; float imp = 1.0/mp;   // (round 61 repair 155f part 0, the link: each pixel size's reciprocal once, every edge below a multiply)
     float lodX = mmLod(S7, mq7.x), lodY = mmLod(S7, mq7.y);
     /* the joints: each edge's half-width its own, wandering along it, drawn
        never under 0.6 px a side and as much fainter as it is thinner */
@@ -25269,7 +25270,7 @@ void main(){
     rk7 = max(rk7, vec4(5.0*step(jf7, vec2(1.5)),
                         max(5.0*(step(jb7, vec2(0.5)) + step(abs(jb7 - 7.0), vec2(0.5))), 2.0*step(jb7, vec2(6.5)))));
     vec4 vis7 = clamp(rk7 - lv7.xxyy + 1.0, 0.0, 1.0);
-    vec4 j7 = (1.0 - clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0))*clamp(hj7/hd7, 0.75, 1.0)*vis7;
+    vec4 j7 = (1.0 - clamp(e7*iq7.xxyy + 0.5, 0.0, 1.0))*clamp(hj7/hd7, 0.75, 1.0)*vis7;
     float gro = max(max(j7.x, j7.y), max(j7.z, j7.w));
     vec2 nG7 = exp2(floor(min(lv7, vec2(4.0))));                 // the run of tiles the drawn joints bound
     float hv7 = mmHash21(floor(vec2(ix7, iy7)/nG7)*nG7 + 3.7);   // ...its value: its first tile's (a near tile's own)
@@ -25317,8 +25318,17 @@ void main(){
     float kq7 = 0.0, km7 = 0.0;  // the key's step here, counted from its run's middle; the step beside the corner's square
     vec2 sq7 = vec2(-1.0);       // in a corner's square, where in it (2..4 each way)
     float gp7 = 99.0;            // (127c C: half-tiles out from the nearest band)
-    vec2 hpx7 = 0.5*S7/mq7;      // (127d A: pixels to a half-tile, across the room and along it)
+    vec2 hpx7 = 0.5*S7*iq7;      // (127d A: pixels to a half-tile, across the room and along it)
     float aw7 = 1.0, rz7 = 0.0;  // (127e A: the band runs along x (1) or y (0); the key's half-tile in a riser)
+    /* (ROUND 61 REPAIR 155f A: the band's own straight set-out, for its key --
+       across it from its inner keyline, both ways in a corner, and along it
+       in the key's own cells; MM_FLOORX 0 only, below) */
+    const float C155 = 0.0363636;   // a fine tessera: the band inside its keylines, 40 cm, is eleven of them across
+    vec2 bQ155 = vec2(-1.0), bS155 = vec2(1.0);   // across from the inner keyline each way (m); which way that runs in the world
+    float bC155 = -1.0, bX155 = 0.0, bW155 = 1.0, bA155 = 1.0, bK155 = C155;   // across (m); along (cells); which way along runs; along x (1) or y (0); a cell along (m)
+    float fn155 = 0.0;              // the band inside its keylines, laid in fine tesserae
+    float k155 = 0.0;               // (155: how far a tessera is drawn as one)
+    vec2 lw155 = vec2(0.0);         // ...where in its tessera, in the world (m)
     if (uWall127.x > 0.0) {
       float wm7 = uWall127.x - uWall127.y*(uRug.z > 0.01 ? czF - uRug.y : 0.0);   // the side walls abreast of the mat: the band's one column
       float fw7 = floor(wm7/S7 - 0.5);
@@ -25332,6 +25342,20 @@ void main(){
           else { sB7 = rw7; km7 = step(sw7.y, sw7.x)*(2.0*fw7 - 4.0); kq7 = km7 - (max(sw7.x, sw7.y) - 5.0); aw7 = step(sw7.y, sw7.x); }
         } else if (sw7.x < sw7.y) { sB7 = sw7.x; km7 = 0.0; kq7 = 5.0 - sw7.y; aw7 = 0.0; }    // down a side wall, from the corner
         else { sB7 = sw7.y; km7 = 2.0*fw7 - 4.0; kq7 = 2.0*fw7 + 1.0 - sw7.x; }                // along the end wall, from the room's middle
+#if MM_FLOORX == 0
+        /* (155f A: straight, from the band's first tile column -- in from each
+           wall to its inner keyline; along the end wall from the room's middle,
+           its cells stretched so a whole number of keys meets each corner's
+           square; down a side wall from the square, at the cell's own size) */
+        bQ155 = vec2((fw7 + 1.0)*S7 - abs(wq7.x), (floor(uWall127.z/S7 - 0.5) + 1.0)*S7 - wq7.y) - 0.08;
+        bS155 = vec2(-sign(wq7.x + 1e-6), -1.0);
+        bA155 = step(bQ155.y, bQ155.x);
+        bC155 = min(bQ155.x, bQ155.y);
+        float lW155 = (fw7 + 1.0)*S7 - 0.08 - 9.0*C155;
+        bK155 = mix(C155, lW155/(8.0*max(floor((lW155/C155 + 7.5)*0.125 + 0.5), 1.0) - 7.5), bA155);
+        bX155 = mix(9.0 - bQ155.y/C155, abs(wq7.x)/bK155 + 7.5, bA155);
+        bW155 = mix(1.0, bS155.x*-1.0, bA155);
+#endif
       }
     }
     if (uRug.z > 0.01) {
@@ -25348,10 +25372,76 @@ void main(){
           else { sB7 = rm7; km7 = mix(nm7.y, nm7.x, step(sm7.x, sm7.y)) + 1.0; kq7 = km7 - 1.0 + min(sm7.x, sm7.y); aw7 = step(sm7.x, sm7.y); }
         } else if (sm7.y > sm7.x) { sB7 = sm7.y; km7 = nm7.x + 1.0; kq7 = floor(abs(2.0*(ix7 - mi7.x) + hs7.x - nm7.x + 0.5)); aw7 = 1.0; }
         else { sB7 = sm7.x; km7 = nm7.y + 1.0; kq7 = floor(abs(2.0*(iy7 - mi7.z) + hs7.y - nm7.y + 0.5)); aw7 = 0.0; }
+#if MM_FLOORX == 0
+        /* (155f A: out from the ring's straight edges, the courses' own
+           offsets left out so no line in the key jogs from course to course;
+           along each side from its middle, the key mirrored there, its cells
+           stretched so a whole number of keys meets each corner's square) */
+        vec2 mo155 = wq7 - (mi7.xz + mi7.yw + 1.0)*0.5*S7;
+        bQ155 = abs(mo155) - nm7*0.5*S7 - 0.08;
+        bS155 = sign(mo155 + 1e-6);
+        bA155 = step(bQ155.x, bQ155.y);
+        bC155 = max(bQ155.x, bQ155.y);
+        float lM155 = mix(nm7.y, nm7.x, bA155)*0.5*S7 + 0.08 + 2.0*C155;
+        bK155 = lM155/(8.0*max(floor((lM155/C155 + 7.5)*0.125 + 0.5), 1.0) - 7.5);
+        float uM155 = mix(mo155.y, mo155.x, bA155)/bK155;
+        bX155 = abs(uM155) + 7.5;
+        bW155 = sign(uM155 + 1e-6);
+#endif
       }
     }
     float inB7 = step(-0.5, max(sB7, sq7.x));
     float cob7 = 0.0, crm7 = 0.0;   // cobalt, cream
+#if MM_FLOORX == 0
+    /* ROUND 61 REPAIR 155f A: A TRUE GREEK KEY IN FINE TESSERAE (survey 50,
+       both weakest-judges, of the near border: "a garbled word in gold tiles
+       that stair-steps like pixel text", "stair-stepped pixel lettering";
+       155e's two judges: "a true continuous interlocking meander", "fully
+       closed hooks"). The key was drawn on the band's own half-tiles, five
+       of them across, so each hook was a cell or two and its period went
+       with the run. Now the band inside its keylines is laid on its own
+       grid of fine tesserae, eleven across (3.6 cm, twice the rows), and
+       the key is ONE gold line a tessera wide turning at right angles: a
+       baseline along the outer edge and from it, every eight tesserae, the
+       same hook -- up, back along the top, down, in, up, back: a closed
+       spiral of two turns -- mirrored at the middle of each side and
+       stretched a little so whole keys run into each corner's square, its
+       ring the key's line. Drawn as a distance over the pixel's own size
+       each way, so in perspective the line stays whole and its edges never
+       step; where a tessera packs under a pixel and a half the band takes
+       the key's mean. */
+    k155 = inB7*smoothstep(2.6, 4.6, min(hpx7.x, hpx7.y));
+    fn155 = inB7*step(0.5, max(sB7, sq7.x));
+    {
+      vec2 ip155 = vec2(bK155, C155)/mix(mq7.yx, mq7.xy, bA155);   // pixels to a cell, along and across
+      vec2 pq155 = vec2(mod(bX155 + 0.5, 8.0) - 0.5, 9.0 - bC155/C155);   // in the key's period, up from its baseline (cells)
+      float dM155 = (abs(pq155.y - 0.5) - 0.5)*ip155.y;                                   // the baseline
+      vec2 q155 = (abs(pq155 - vec2(6.5, 3.5)) - vec2(0.5, 3.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));   // up
+      q155 = (abs(pq155 - vec2(3.5, 6.5)) - vec2(3.5, 0.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // back, along the top
+      q155 = (abs(pq155 - vec2(0.5, 4.5)) - vec2(0.5, 2.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // down
+      q155 = (abs(pq155 - vec2(2.5, 2.5)) - vec2(2.5, 0.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // in
+      q155 = (abs(pq155 - vec2(4.5, 3.5)) - vec2(0.5, 1.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // up
+      q155 = (abs(pq155 - vec2(3.5, 4.5)) - vec2(1.5, 0.5))*ip155; dM155 = min(dM155, max(q155.x, q155.y));        // back
+      /* (ROUND 61 REPAIR 155f B: and a thin gold rule, one tessera, along each
+         long side just inside its dark keyline, a cobalt tessera off the key --
+         turning each corner round its square -- so the band is framed and the
+         key inside it reads as turning) */
+      dM155 = min(dM155, (abs(abs(pq155.y - 3.5) - 5.0) - 0.5)*ip155.y);
+      vec2 sq155 = (abs(bQ155/C155 - 5.5) - 3.5)*C155*iq7;    // the corner's square, seven tesserae each way (px)
+      float dO155 = max(sq155.x, sq155.y);
+      float dK155 = min(max(dM155, -dO155), max(dO155, -max(sq155.x + C155*iq7.x, sq155.y + C155*iq7.y)));   // the key outside it; its ring
+      float pm155 = min(ip155.x, ip155.y);
+      crm7 = fn155*mix(0.545, clamp(0.5 - dK155, 0.0, 1.0), smoothstep(0.8, 1.6, pm155));
+      cob7 = fn155 - crm7;
+      /* each tessera: where in it, in the world (the square's on the square's own grid) */
+      float iS155 = step(dO155, 0.0);
+      vec2 lF155 = vec2(mix((fract(bX155) - 0.5)*bK155*bW155, (fract(mix(bQ155.y, bQ155.x, bA155)/C155) - 0.5)*C155*mix(bS155.y, bS155.x, bA155), iS155),
+                        (fract(bC155/C155) - 0.5)*C155*mix(bS155.x, bS155.y, bA155));
+      lw155 = mix(lF155.yx, lF155, bA155);
+      bK155 = mix(bK155, C155, iS155);
+      k155 = mix(k155, fn155*smoothstep(1.8, 3.2, pm155), fn155);   // (the tesserae drawn while one holds two pixels or so)
+    }
+#else
     if (sq7.x > -0.5) {
       crm7 = step(0.5, max(abs(sq7.x - 3.0), abs(sq7.y - 3.0)));     // the corner's square: a cream ring, a cobalt eye
       cob7 = 1.0 - crm7;
@@ -25367,6 +25457,7 @@ void main(){
       }
       cob7 = 1.0 - crm7;
     }
+#endif
     /* ROUND 61 REPAIR 127d A: THE KEY ONE LINE FAR OFF (127c's two judges,
        both: the key's far and shadowed arms "break into loose squares",
        "its hooks do not join into one running pattern, so they read as
@@ -25401,11 +25492,11 @@ void main(){
        what its joints take. Where the half-tiles pack smaller the band is
        127c-127g's to the pixel, and the swimming bath's (MM_FLOORX 2)
        everywhere. */
-    float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
-    float k155 = inB7*smoothstep(2.6, 4.6, min(hpx7.x, hpx7.y));
+    float hh7 = mmHash21(mix(vec2(ix7, iy7)*2.0 + hs7, vec2(floor(mix(bX155, mix(bQ155.y, bQ155.x, bA155)/C155, step(max(bQ155.x, bQ155.y), 9.0*C155)*step(2.0*C155, min(bQ155.x, bQ155.y))))*bW155 + 31.0*bA155,
+                                                         floor(bC155/C155) + dot(bS155, vec2(13.0, 47.0))), fn155) + 5.1);   // (155f A: in the band, each fine tessera its own)
     float xc155 = lp7.x - (hs7.x + 0.5)*0.5*S7;                           // across the half-tile, from its middle
     float sp155 = (fract(hh7*7.13 + 0.31) - 0.5)*0.020;                    // its two pieces' joint, a little off the middle (155b C: up to a centimetre, not 6 mm)
-    float pc155 = step(sp155, xc155);                                      // which piece, across the room
+    float pc155 = step(sp155, xc155)*(1.0 - fn155);                        // which piece, across the room (155f A: in the band one piece, its own)
     float th155 = fract(hh7*(13.73 + 6.11*pc155) + 0.37*pc155);            // ...each its own
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7) - k155*vec2(0.0060, 0.0070)*fract(th155*vec2(5.31, 11.37));   // the tile's middle joint, each piece set in from it its own (155b C: up to 6-7 mm, so some are off square)
     eh7.x = min(eh7.x, mix(1.0, abs(xc155 - sp155) - 0.0015 - 0.0045*fract(th155*7.93), k155));                              // ...and the joint between the two
@@ -25432,13 +25523,23 @@ void main(){
     eh7 -= ax155*kw155*step(sB7, 1.5);
     eh7 = min(eh7, mix(vec2(1.0), vec2(0.5*S7) - abs(lp7 - 0.5*S7) - kw155, ax155*step(4.5, sB7)));
     vec2 lH7 = vec2(mmLod(0.5*S7, mq7.x), mmLod(0.5*S7, mq7.y));
-    float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*lH7.x,
-                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7*(1.0 - k155));   // (127d A: not where the key is a line)
+    /* (155f A: in the band, each fine tessera's own edges: a finer joint, set
+       in its own millimetre or two, turned its own, its corners taken off;
+       and the keylines along both its edges as they were) */
+    vec2 sz155 = mix(vec2(C155, bK155), vec2(bK155, C155), bA155);
+    vec2 eF155 = 0.5*sz155 - abs(lw155) - max(vec2(0.0010), 0.32*mq7) - k155*vec2(0.0012, 0.0014)*fract(th155*vec2(5.31, 11.37));
+    eF155 += k155*(fract(th155*4.73) - 0.5)*0.20*vec2(lw155.y, -lw155.x);
+    eF155.x = min(eF155.x, mix(1.0, (0.5*(sz155.x + sz155.y) - 0.0015 - 0.004*step(0.33, fract(th155*6.1))*fract(th155*2.9) - abs(lw155.x) - abs(lw155.y))*0.7071, k155));
+    eF155 = min(eF155, mix(vec2(1.0), vec2(min(bC155, 0.40 - bC155) - max(0.006, 0.90*dot(mq7, ax155))), mix(vec2(1.0, 0.0), vec2(0.0, 1.0), bA155)));
+    eh7 = mix(eh7, eF155, fn155);
+    lH7 = mix(lH7, smoothstep(vec2(1.8), vec2(3.2), sz155*iq7), fn155);
+    float jh7 = max((1.0 - clamp(eh7.x*iq7.x + 0.5, 0.0, 1.0))*lH7.x,
+                    (1.0 - clamp(eh7.y*iq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*mix(1.0 - lm7*(1.0 - k155), 1.0, fn155);   // (127d A: not where the key is a line)
 #else
     vec2 eh7 = abs(lp7 - 0.5*S7) - max(0.62*hj7.xz, 0.75*mq7);
     vec2 lH7 = vec2(mmLod(0.5*S7, mq7.x), mmLod(0.5*S7, mq7.y));
-    float jh7 = max((1.0 - clamp(eh7.x/mq7.x + 0.5, 0.0, 1.0))*lH7.x,
-                    (1.0 - clamp(eh7.y/mq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7);   // (127d A: not where the key is a line)
+    float jh7 = max((1.0 - clamp(eh7.x*iq7.x + 0.5, 0.0, 1.0))*lH7.x,
+                    (1.0 - clamp(eh7.y*iq7.y + 0.5, 0.0, 1.0))*lH7.y)*inB7*(1.0 - lm7);   // (127d A: not where the key is a line)
 #endif
     float md7 = 0.0;
     float dd7 = length(vec2(tc7.x, czF - tc7.y) - (uRug.xy + vec2(-uRug.z - 1.05, -0.35)));
@@ -25452,6 +25553,7 @@ void main(){
       jh7 = 0.0;
 #if MM_FLOORX == 0
       k155 = 0.0;
+      fn155 = 0.0;
 #endif
     }
     /* ROUND 61 REPAIR 127c C: THE FIELD DESIGNED (127b's two judges: "in
@@ -25470,7 +25572,7 @@ void main(){
       vec2 lq7 = mod(vec2(ix7, iy7) - floor(vec2(uRug.x, czF - uRug.y)/S7), 4.0);
       dt7 = max(step(max(lq7.x, lq7.y), 0.5), step(abs(lq7.x - 2.0) + abs(lq7.y - 2.0), 0.5));
     }
-    gro = max(gro, jh7);
+    gro = max(gro*(1.0 - fn155), jh7);   // (155f A: in the band only the tesserae's own joints)
     /* (127e B: the cream's change from tiles to the path run over a band of
        half-tile sizes, 8 px down to 4.5, not 6 to 4.5 -- the path's joints
        and values below meeting the tiles' on the way, so there is no line
@@ -25479,8 +25581,7 @@ void main(){
     float nK7 = smoothstep(4.5, 8.0, min(hpx7.x, hpx7.y));
 #if MM_FLOORX == 0
     kf127 = (1.0 - nK7)*crm7*inB7;   // (155 A: the far key's light as 127f laid it...)
-    nK7 = max(nK7, k155);            // (...but where the key is laid in tesserae, they are drawn and not the path)
-    float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
+    const float lnK7 = 0.0;          // (155f A: ...and the key never a path: drawn whole, as a distance, at every size)
 #else
     float lnK7 = (1.0 - nK7)*crm7*inB7;   // (127d A: on the key's line)
     kf127 = lnK7;
@@ -25489,8 +25590,16 @@ void main(){
     float lodB7 = mix(lodP, 1.0, lm7*inB7*smoothstep(0.7, 1.2, min(hpx7.x, hpx7.y)));   // (127d A: the band drawn, not its mean, while a half-tile holds a pixel)
     float fr7 = mmLod(5.0*S7, max(mq7.x, mq7.y));
     vec3 gG7 = vec3(0.057, 0.174, 0.166), gC7 = vec3(0.030, 0.045, 0.076), gW7 = vec3(0.245, 0.250, 0.225);   // the green glaze; cobalt; cream
+#if MM_FLOORX == 0
+    vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.379 + gW7*0.454, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean (155f A: the key's)
+#else
     vec3 av7 = mix(gG7, mix(gG7*0.167 + gC7*0.555 + gW7*0.278, mix(gG7, gC7, 0.6), md7), max(inB7, md7)*fr7);   // far off, the band's own mean
+#endif
+#if MM_FLOORX == 0
+    ka127 = (1.0 - lodB7)*kf127;  // (155f A: the far key as its mean, at the far wall's foot)
+#else
     ka127 = (1.0 - lodB7)*lnK7;   // (127g C: how much of the key's path here is drawn as the band's mean -- the far wall's foot)
+#endif
     kc127 = (gW7 - av7)*Lf*4.2;   // (...and what the cream's own albedo has over that mean)
     vec3 tile = mix(av7, mix(mix(mix(gG7, gC7, cob7), gW7, crm7), vec3(0.060, 0.096, 0.150), dt7), lodB7)*(1.0 + 0.055*dz7*(1.0 - dt7)*lodP);
     float bC127 = mmLum(tile);   // (127d B: this tile's value before its glaze)
@@ -25512,8 +25621,8 @@ void main(){
        flat block; and some pieces were lit at a quarter. Now each tessera's
        lit top edge is measured from its OWN far edge, every one lit (0.80 to
        1.35 of 155's light, its own), and still stopped at its side joints) */
-    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(eh7.y, e7.w, hs7.y)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
-                        *smoothstep(0.0, max(0.005, 1.6*mq7.x), min(eh7.x, min(e7.x, e7.y))) + 0.13);
+    tile *= 1.0 + k155*(0.30*(0.80 + 0.55*fract(th155*3.71))*clamp(1.0 - mix(mix(eh7.y, e7.w, hs7.y), eh7.y + abs(lw155.y) - lw155.y, fn155)/max(0.006, 1.6*mq7.y), 0.0, 1.0)
+                        *smoothstep(0.0, max(0.005, 1.6*mq7.x), mix(min(eh7.x, min(e7.x, e7.y)), eh7.x, fn155)) + 0.13);
 #else
     float hh7 = mmHash21(vec2(ix7, iy7)*2.0 + hs7 + 5.1);
     tile *= 1.0 + (hv7 - 0.5)*0.32*lodG + 0.22*(lp7.y/S7 - 0.5)*lodY
@@ -25569,7 +25678,7 @@ void main(){
     tile *= cj7;
     /* the bevels: the far one lit, the near one in shade, the side toward the key lit a little */
     float bw7 = 0.012;
-    vec4 bv7 = clamp(e7/mq7.xxyy + 0.5, 0.0, 1.0)*clamp((max(vec4(bw7), 1.5*mq7.xxyy) - e7)/mq7.xxyy + 0.5, 0.0, 1.0);
+    vec4 bv7 = clamp(e7*iq7.xxyy + 0.5, 0.0, 1.0)*clamp((max(vec4(bw7), 1.5*mq7.xxyy) - e7)*iq7.xxyy + 0.5, 0.0, 1.0);
     float sk7 = uKeyF.x > w.x ? bv7.y*vis7.y : bv7.x*vis7.x;
     float fb7 = bv7.w;
     /* (127b C: each near tile's far bevel lit only as far as its own tilt
@@ -25593,14 +25702,14 @@ void main(){
 #else
     float tb7 = mix(1.0, 0.45 + 1.10*smoothstep(-0.6, 0.9, tl7.y), nr7*lodY);
 #endif
-    tile *= 1.0 + ((0.90 + 1.80*kC7)*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX;   // (127d B: a cobalt tile's far bevel)
+    tile *= 1.0 + (((0.90 + 1.80*kC7)*fb7*vis7.w*tb7 - (0.40 + 0.18*nr7)*bv7.z*vis7.z)*mix(0.45, 1.0, lodY) + 0.25*sk7*lodX)*(1.0 - fn155);   // (127d B: a cobalt tile's far bevel)
 #if MM_FLOORX == 0
     float bv155 = fb7*vis7.w*tb7*lodY*nr7*(1.0 - inB7);   // (155 A: the near field's far bevels, for their cool light -- with the glint, gl127)
     /* (155 A: the near joint's edge soft against the tile -- on the side
        turned from the key, as the near edge already is, the glaze turning
        down into the recess over its bevel's pixel and a half, a quarter
        darker; the joint's core as dark as it was) */
-    tile *= 1.0 - 0.24*nr7*(uKeyF.x > w.x ? bv7.x*vis7.x : bv7.y*vis7.y);
+    tile *= 1.0 - 0.24*nr7*(uKeyF.x > w.x ? bv7.x*vis7.x : bv7.y*vis7.y)*(1.0 - fn155);
 #endif
     /* a corner chipped to the buff body: each corner its own chance, so most
        tiles have none, some one, a few two -- each chip its own size and cut
@@ -25609,7 +25718,7 @@ void main(){
     float ch7 = mmHash21(vec2(ix7, iy7) + cs7*0.37 + 11.3);
     vec2 cv7 = abs(cs7*0.5*S7 - p7)*(0.6 + 0.8*fract(ch7*vec2(5.3, 9.1)));
     float cr7 = (0.012 + 0.034*fract(ch7*7.31))*step(0.87, ch7);
-    float chip7 = clamp((cr7 - cv7.x - cv7.y)/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro);
+    float chip7 = clamp((cr7 - cv7.x - cv7.y)/length(mq7) + 0.5, 0.0, 1.0)*(1.0 - gro)*(1.0 - fn155);
     /* (ROUND 61 REPAIR 127c D: 127b's two judges, both: "stray orange
        specks at tile corners", "repeated ochre corner chips look stamped".
        The chip was the tile's grey plus a buff, and the warm lamps took
@@ -25630,7 +25739,7 @@ void main(){
     float d27 = dot(p7, m7) + 0.030*(fract(h7*4.1) - 0.5);
     float z7 = max(clamp(0.9 - abs(d17)/length(n7*mq7), 0.0, 1.0),
                    clamp(0.9 - abs(d27)/length(m7*mq7), 0.0, 1.0)*step(0.0, d17));
-    tile *= 1.0 - 0.34*z7*step(0.833, fract(h7*5.77 + 0.13))*mmLod(0.05, mq7.y)*(1.0 - gro);
+    tile *= 1.0 - 0.34*z7*step(0.833, fract(h7*5.77 + 0.13))*mmLod(0.05, mq7.y)*(1.0 - gro)*(1.0 - fn155);
     /* (127b) a crack right through, one tile in fourteen: from edge to edge,
        wandering a little, a dark line never under a pixel, its far lip lit
        where the broken glaze stands proud */
@@ -25639,7 +25748,7 @@ void main(){
     float cd7 = (dot(p7, cn7) - 0.35*S7*(fract(h7*17.3) - 0.5) + 0.0025*sin(dot(p7, vec2(-cn7.y, cn7.x))*90.0 + h7*7.0))*(cn7.y < 0.0 ? -1.0 : 1.0);
     float cx7 = max(length(cn7*mq7), 1e-5);
     float hw7 = max(0.0010, 0.5*cx7);
-    float ck7 = step(0.93, fract(h7*13.37 + 0.41))*mmLod(0.05, max(mq7.x, mq7.y))*(1.0 - gro);
+    float ck7 = step(0.93, fract(h7*13.37 + 0.41))*mmLod(0.05, max(mq7.x, mq7.y))*(1.0 - gro)*(1.0 - fn155);
     tile *= 1.0 - 0.70*ck7*clamp(0.5 + (hw7 - abs(cd7))/cx7, 0.0, 1.0)
           + 0.45*ck7*clamp((cd7 - hw7)/cx7 + 0.5, 0.0, 1.0)*clamp((hw7 + 1.3*cx7 - cd7)/cx7 + 0.5, 0.0, 1.0);
     rk127 = vec3(vec2(0.157, bC127)/max(mmLum(tile), 1e-5), max(cob7, dt7)*lodP);   // (127d B: before the joints, so a joint keeps its share)
@@ -25660,6 +25769,7 @@ void main(){
        the tile's edge, as the band's half-courses pair into tiles; in a
        corner's square the joints round its cream ring. The cream between
        the hairlines lifted by their share, so the path's mean holds. */
+#if MM_FLOORX != 0   /* (155f A: the hall's key is never a path) */
     if (lnK7 > 0.0) {   /* (127e, the link: drawn only on the key's cream where it is a path) */
       vec2 fJ7 = smoothstep(1.7, 2.6, hpx7);   // a joint drawn while the next is two pixels off
       vec2 ax7 = vec2(aw7, 1.0 - aw7);         // the band's along axis
@@ -25672,7 +25782,7 @@ void main(){
         wM7 = mix(ax7, (1.0 - ax7)*step(sB7, 3.5), rz7);
         wE7 = mix(ax7, (1.0 - ax7)*step(2.5, sB7), rz7);
       }
-      vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)/mq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)/mq7, 0.0, 1.0))*fJ7;
+      vec2 cJ7 = max(wM7*clamp(1.0 - abs(lp7 - 0.5*S7)*iq7, 0.0, 1.0), wE7*clamp(1.0 - min(lp7, S7 - lp7)*iq7, 0.0, 1.0))*fJ7;
       /* (127e B: toward the near tiles the hairline darkens and the tile's own
          value joins the half-tile's, as each meets what the tiles draw there,
          so the joints and values fade on the half-tile's size in pixels and
@@ -25682,6 +25792,7 @@ void main(){
                 *(1.0 - max(kJ7.x*cJ7.x, kJ7.y*cJ7.y))*(1.0 + dot(kJ7*fJ7*max(wM7, wE7), 1.0/hpx7));
       tile = mix(tile, pth7, lnK7);   // (127d A: the key's line, over the joints it crosses and the tile it lies in)
     }
+#endif
     gj98 = gro*(1.0 - lnK7);
     gv98 = h7;
 #if MM_FLOORX == 0
@@ -25693,7 +25804,7 @@ void main(){
     gl127 = fb7*lodY*smoothstep(0.0, 0.08, u7)*(1.0 - smoothstep(ln7 - 0.08, ln7, u7))*(0.55 + 0.45*fract(h7*6.1));
     /* (127b: only where the tile's own tilt catches the light -- on most
        tiles none; where it does, as strong as it was and a little more) */
-    gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0))*(1.0 - lnK7);
+    gl127 *= 2.0*smoothstep(0.30, 0.85, tl7.y*0.75 + tl7.x*0.40*(uKeyF.x > w.x ? 1.0 : -1.0))*(1.0 - lnK7)*(1.0 - fn155);
     /* (ROUND 61 REPAIR 155 A: and every near tile's far bevel -- the edge it
        turns up to the end wall's windows -- takes their cool light in the
        glint's own moon colour, as much as its own tilt turns it to them
@@ -25753,12 +25864,12 @@ void main(){
       /* the top: the slat under the ray at the slats' height */
       float sT = floor(qt.y/SP8);
       float vT = qt.y - (sT + 0.5)*SP8;                         // across the board, from its middle
-      float topC = clamp((SW8 - abs(vT))/mp + 0.5, 0.0, 1.0)*clamp((uRug.z - abs(qt.x))/mp + 0.5, 0.0, 1.0)
+      float topC = clamp((SW8 - abs(vT))*imp + 0.5, 0.0, 1.0)*clamp((uRug.z - abs(qt.x))*imp + 0.5, 0.0, 1.0)
                  * step(abs(sT + 0.5)*SP8, uRug.w - 0.02);
       /* the front face: the nearest front edge the ray passes on its way down */
       float sF = floor((qt.y - SW8)/SP8 - 0.5);
       float eF = (sF + 0.5)*SP8 + SW8;
-      float frC = clamp((eF - rp.y)/mp + 0.5, 0.0, 1.0)*clamp((uRug.z - abs(rp.x))/mp + 0.5, 0.0, 1.0)
+      float frC = clamp((eF - rp.y)*imp + 0.5, 0.0, 1.0)*clamp((uRug.z - abs(rp.x))*imp + 0.5, 0.0, 1.0)
                 * step(abs(sF + 0.5)*SP8, uRug.w - 0.02)*(1.0 - topC);
       /* the battens, under the boards a sixth of a metre in from each end,
          standing out past the last board at either end (their ends dark) */
@@ -25770,9 +25881,9 @@ void main(){
          its one strength. The battens stand out past the end boards again,
          5 cm, drawn below: each a foot of teak under its end board) */
       float zE8 = uRug.w + 0.020;
-      float bC = clamp((0.032 - abs(qbx))/mp + 0.5, 0.0, 1.0)*clamp((zE8 - rp.y)/mp + 0.5, 0.0, 1.0)
-               * clamp((qby + zE8)/mp + 0.5, 0.0, 1.0)*(1.0 - topC)*(1.0 - frC);
-      float onM = max(clamp((uRug.z - abs(rp.x))/mp + 0.5, 0.0, 1.0)*clamp((uRug.w - abs(rp.y))/mp + 0.5, 0.0, 1.0),
+      float bC = clamp((0.032 - abs(qbx))*imp + 0.5, 0.0, 1.0)*clamp((zE8 - rp.y)*imp + 0.5, 0.0, 1.0)
+               * clamp((qby + zE8)*imp + 0.5, 0.0, 1.0)*(1.0 - topC)*(1.0 - frC);
+      float onM = max(clamp((uRug.z - abs(rp.x))*imp + 0.5, 0.0, 1.0)*clamp((uRug.w - abs(rp.y))*imp + 0.5, 0.0, 1.0),
                       topC + frC + bC);
       /* each board's teak: within a shade of the next, one or two a step off */
       float sid = mix(sF, sT, step(0.5, topC));
@@ -25834,7 +25945,7 @@ void main(){
                       *smoothstep(-0.2, 0.6, sin(qt.x*2.3*(1.0 + h8b) + h8*3.0))*smoothstep(2.0, 3.2, SW8*iy8)),
                  lT8*vec3(1.30, 1.26, 1.18), 0.55*aW8);
       vec2 k8 = normalize(vec2(uKeyF.x - w.x, w.y - uKeyF.y));    // toward the key, in world x and z
-      top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))/mp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
+      top8 *= 1.0 + 0.40*clamp((max(mp*1.3, 0.006) - SW8 + vT*sign(k8.y))*imp + 0.5, 0.0, 1.0)*clamp(abs(k8.y)*1.6, 0.0, 1.0);
       /* ROUND 61 REPAIR 127f B: A MAT OF BOARDS (127e's two judges, both:
          "the boards need end-grain ... so the mat sits on the floor and isn't
          pasted over it", "a mat with wood grain, end-grain and cross-battens
@@ -25851,10 +25962,10 @@ void main(){
       float xE8 = uRug.z - abs(qt.x);                                  // in from the board's end, at its top
       float cw8 = max(0.010, 2.2*mpp.x);                               // the chamfer, across
       float hE8 = fract(h8*6.71 + 0.37*step(0.0, qt.x));               // this end's own hash
-      float eG8 = clamp((cw8 - xE8)/mpp.x + 0.5, 0.0, 1.0);             // on the end grain
-      float eA8 = clamp((xE8 - cw8)/mpp.x + 0.5, 0.0, 1.0)*clamp((cw8 + 1.1*mpp.x - xE8)/mpp.x + 0.5, 0.0, 1.0);   // its top arris
+      float eG8 = clamp((cw8 - xE8)*ipp.x + 0.5, 0.0, 1.0);             // on the end grain
+      float eA8 = clamp((xE8 - cw8)*ipp.x + 0.5, 0.0, 1.0)*clamp((cw8 + 1.1*mpp.x - xE8)*ipp.x + 0.5, 0.0, 1.0);   // its top arris
       float ck8 = clamp(1.0 - abs(vT - SW8*(1.2*fract(hE8*9.1) - 0.6))/max(mpp.y, 1e-5), 0.0, 1.0)
-                * step(fract(hE8*5.3), 0.34)*clamp((0.020 + 0.040*fract(hE8*2.3) - xE8)/mpp.x + 0.5, 0.0, 1.0);
+                * step(fract(hE8*5.3), 0.34)*clamp((0.020 + 0.040*fract(hE8*2.3) - xE8)*ipp.x + 0.5, 0.0, 1.0);
       /* (ROUND 61 REPAIR 127g A, 127f's two judges, both: "board ends lit
          and cut the same way on both ends", "cut ends on both sides at once,
          rather than lit ends on one side and soft ends on the other". Both
@@ -25885,7 +25996,7 @@ void main(){
       /* (127f B: the battens under the gaps their own dark wood, and where a
          gap shows one, its top arris toward the key lit -- a pixel and a
          bit, on the edge it turns to the light; the feet as they were) */
-      float bE8 = clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*smoothstep(0.45, 0.65, ks8)*(1.0 - eF8);
+      float bE8 = clamp((abs(qbx) - 0.032 + 1.2*mp)*imp + 0.5, 0.0, 1.0)*smoothstep(0.45, 0.65, ks8)*(1.0 - eF8);
       /* (ROUND 61 REPAIR 127g B, 127f's two judges, both: "the battens
          beneath showing a little more", "the mat needs visible battens".
          Under the gaps a batten was 0.40 of its dark wood, within a shade of
@@ -25899,7 +26010,7 @@ void main(){
          ends standing on the tiles) */
       bv8 += 0.26*(1.0 - max(step(uRug.w - 0.030, abs(qby))*step(qby, zE8), eF8))
            + 0.30*(1.0 - smoothstep(0.0, 1.5*mp + 0.002, qby + zE8))*(1.0 - eF8);
-      bE8 += 0.5*clamp((abs(qbx) - 0.032 + 1.2*mp)/mp + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.35, 0.55, ks8))*(1.0 - eF8);
+      bE8 += 0.5*clamp((abs(qbx) - 0.032 + 1.2*mp)*imp + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.35, 0.55, ks8))*(1.0 - eF8);
       vec3 mat8 = mix(alb*0.68, mix(vec3(0.29, 0.25, 0.20)*Lm*vec3(1.04, 0.96, 0.88), teak, eF8)*(bv8 + 0.60*bE8), bC);
       mat8 = mix(mat8, teak*(0.40 + 0.06*clamp((eF - rp.y)/max(qt.y - rp.y, 1e-4), 0.0, 1.0)), frC);
       mat8 = mix(mat8, top8, topC);
@@ -25910,7 +26021,7 @@ void main(){
       /* the drain */
       vec2 dp = vWorld.xz - (uRug.xy + vec2(-uRug.z - 1.05, -0.35));
       float dr = length(dp);
-      puddle = max(puddle, mmCover(0.95 + 0.10*sin(atan(dp.y, dp.x)*3.0 + 1.0) - dr)*smoothstep(1.0, 3.0, vDepth));
+      puddle = max(puddle, mmCover(0.95 + 0.10*dot(vec2(dp.y*(3.0*dr*dr - 4.0*dp.y*dp.y), dp.x*(4.0*dp.x*dp.x - 3.0*dr*dr))/max(dr*dr*dr, 1e-9), vec2(0.5403, 0.8415)) - dr)*smoothstep(1.0, 3.0, vDepth));
       /* ROUND 61 REPAIR 108b (repair 108's two judges, of the radial drain:
          "a cartwheel or sunburst with no dark recess to say hole"; of 108's
          parallel bars, cut: "at those low angles the bars fade to a faint
@@ -25932,7 +26043,7 @@ void main(){
          the checker's), the bars lit on the key's side. Arithmetic only, the
          slots' atan gone. */
       float fc8 = dot(dp, k8)/max(dr, 1e-4);                      // +1 on the key's side of the drain
-      float disc = clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0);
+      float disc = clamp((0.207 - dr)*imp + 0.5, 0.0, 1.0);
       /* ROUND 61 REPAIR 127b D: THE DRAIN IN IRON (survey 38, both
          weakest-judges: the drain "a hot-plate", "an orange sticker disc").
          Its brass is gone: the frame and the grate are dark cast IRON, the
@@ -25945,14 +26056,14 @@ void main(){
          and the coarse grate repair 108b drew, and its pool. */
       vec3 brass = vec3(0.150, 0.158, 0.170)*Lm;   // (127b D: iron, the name kept for the drawing below)
       /* the ring of tiles it is set in */
-      float rg127 = clamp((0.305 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - disc);
+      float rg127 = clamp((0.305 - dr)*imp + 0.5, 0.0, 1.0)*(1.0 - disc);
       if (rg127 > 0.0) {
         vec2 qa7 = abs(dp);
         float l30 = dot(qa7, vec2(-0.5, 0.866)), l60 = dot(qa7, vec2(-0.866, 0.5));
         float rj7 = min(min(qa7.x, qa7.y), min(abs(l30), abs(l60)));             // to the nearest radial joint
         float hw7 = mmHash11(step(0.0, l30) + step(0.0, l60) + 3.0*step(dp.x, 0.0) + 6.0*step(dp.y, 0.0) + 1.7);
         float jw7 = max(0.0035, 0.6*mp);
-        float jr7 = max(1.0 - clamp((rj7 - jw7)/mp + 0.5, 0.0, 1.0), 1.0 - clamp((abs(dr - 0.305) - jw7)/mp + 0.5, 0.0, 1.0));
+        float jr7 = max(1.0 - clamp((rj7 - jw7)*imp + 0.5, 0.0, 1.0), 1.0 - clamp((abs(dr - 0.305) - jw7)*imp + 0.5, 0.0, 1.0));
         vec3 wt7 = vec3(0.057, 0.174, 0.166)*(0.86 + 0.30*hw7)*(0.92 + 0.30*smoothstep(0.215, 0.29, dr))*Lf*4.2;
         wt7 = mix(wt7, vec3(0.004, 0.005, 0.007)*Lf*4.2, jr7*0.97);
         alb = mix(alb, wt7, rg127);
@@ -25960,9 +26071,9 @@ void main(){
       }
       /* the rim, its arrises, and the joint where the tile's glaze stops */
       vec3 drn = brass*(0.86 - 0.18*fc8
-                        + 1.10*clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*max(fc8, 0.0)       // (127b D: the iron's arrises, 0.40 -> 1.10: an edge of light on a dark frame)
-                        + 1.10*clamp((0.170 - dr)/mp + 0.5, 0.0, 1.0)*max(-fc8, 0.0))
-               *(1.0 - 0.80*clamp((dr - 0.200)/mp + 0.5, 0.0, 1.0));
+                        + 1.10*clamp((dr - 0.190)*imp + 0.5, 0.0, 1.0)*max(fc8, 0.0)       // (127b D: the iron's arrises, 0.40 -> 1.10: an edge of light on a dark frame)
+                        + 1.10*clamp((0.170 - dr)*imp + 0.5, 0.0, 1.0)*max(-fc8, 0.0))
+               *(1.0 - 0.80*clamp((dr - 0.200)*imp + 0.5, 0.0, 1.0));
       /* the hole: the ray at the grate's depth */
       vec2 qg = dp - toE*0.035;
       float rg = length(qg);
@@ -25970,36 +26081,36 @@ void main(){
       float sx8 = (fract(qg.x/0.075 + 0.5) - 0.5)*0.075;          // across a bar along the room, from its middle
       float sz8 = (fract(qg.y/0.105) - 0.5)*0.105;                // across a bar across the room
       float lx8 = mmLod(0.075, mpp.x), lz8 = mmLod(0.105, mpp.y);
-      float bx8 = clamp((0.011 - abs(sx8))/mpp.x + 0.5, 0.0, 1.0);
-      float bz8 = clamp((0.017 - abs(sz8))/mpp.y + 0.5, 0.0, 1.0);
+      float bx8 = clamp((0.011 - abs(sx8))*ipp.x + 0.5, 0.0, 1.0);
+      float bz8 = clamp((0.017 - abs(sz8))*ipp.y + 0.5, 0.0, 1.0);
       float bar8 = max(1.0 - (1.0 - mix(0.293, bx8, lx8))*(1.0 - mix(0.324, bz8, lz8)),
-                       clamp((rg - 0.128)/mp + 0.5, 0.0, 1.0));
-      float hl8 = max(clamp((sx8*sign(k8.x) - 0.002)/mpp.x + 0.5, 0.0, 1.0)*abs(k8.x)*bx8*lx8,
-                      clamp((sz8*sign(k8.y) - 0.004)/mpp.y + 0.5, 0.0, 1.0)*abs(k8.y)*bz8*lz8);
+                       clamp((rg - 0.128)*imp + 0.5, 0.0, 1.0));
+      float hl8 = max(clamp((sx8*sign(k8.x) - 0.002)*ipp.x + 0.5, 0.0, 1.0)*abs(k8.x)*bx8*lx8,
+                      clamp((sz8*sign(k8.y) - 0.004)*ipp.y + 0.5, 0.0, 1.0)*abs(k8.y)*bz8*lz8);
       vec3 gap8 = vec3(0.010, 0.011, 0.012);
-      vec3 hol8 = mix(gap8, brass*(0.56 + 2.60*hl8), bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0));   // (127b D: the iron's lit tops, a stronger step off its dark)
+      vec3 hol8 = mix(gap8, brass*(0.56 + 2.60*hl8), bar8*clamp((0.148 - rg)*imp + 0.5, 0.0, 1.0));   // (127b D: the iron's lit tops, a stronger step off its dark)
       /* ...and the hole's wall where the ray meets it before the grate */
       float fW8 = clamp((0.160 - dr)/max(rg - dr, 1e-4), 0.0, 1.0);   // how far down it meets the wall
-      hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
-      drn = mix(drn, hol8, clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
+      hol8 = mix(hol8, brass*mix(0.30 + 0.25*max(-fc8, 0.0), 0.03, fW8), clamp((rg - 0.160)*imp + 0.5, 0.0, 1.0));
+      drn = mix(drn, hol8, clamp((0.160 - dr)*imp + 0.5, 0.0, 1.0));
       alb = mix(alb, drn, disc);
       /* (round 61 repair 111: where the hole is open -- not a bar, not its
          wall -- and where the rim is, for after the light: dh111, dr111) */
-      dh111 = disc*clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0)*(1.0 - bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0))
-            *(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
-      dr111 = disc*(1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0));
+      dh111 = disc*clamp((0.160 - dr)*imp + 0.5, 0.0, 1.0)*(1.0 - bar8*clamp((0.148 - rg)*imp + 0.5, 0.0, 1.0))
+            *(1.0 - clamp((rg - 0.160)*imp + 0.5, 0.0, 1.0));
+      dr111 = disc*(1.0 - clamp((0.160 - dr)*imp + 0.5, 0.0, 1.0));
       /* (127b D: all of the drain that is iron, and the glint: a small
          cool fleck on the water in a slot on the far side, toward the
          light, its size never under a pixel and a half) */
-      di127 = disc*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0) - dh111;
+      di127 = disc*clamp((0.207 - dr)*imp + 0.5, 0.0, 1.0) - dh111;
       /* (127c B: of that iron, the rim's outer arris all round and its lip
          where it turns down, the flat of the frame, and the tops of the
          grate's bars -- not the hole's wall, which goes down into the dark) */
-      float rm127 = 1.0 - clamp((0.160 - dr)/mp + 0.5, 0.0, 1.0);
-      float ar127 = min(clamp((dr - 0.190)/mp + 0.5, 0.0, 1.0)*clamp((0.207 - dr)/mp + 0.5, 0.0, 1.0)
-                      + clamp((dr - 0.160)/mp + 0.5, 0.0, 1.0)*clamp((0.172 - dr)/mp + 0.5, 0.0, 1.0), 1.0);
+      float rm127 = 1.0 - clamp((0.160 - dr)*imp + 0.5, 0.0, 1.0);
+      float ar127 = min(clamp((dr - 0.190)*imp + 0.5, 0.0, 1.0)*clamp((0.207 - dr)*imp + 0.5, 0.0, 1.0)
+                      + clamp((dr - 0.160)*imp + 0.5, 0.0, 1.0)*clamp((0.172 - dr)*imp + 0.5, 0.0, 1.0), 1.0);
       fl127 = rm127*max(1.25, 2.40*ar127)
-            + (1.0 - rm127)*1.90*bar8*clamp((0.148 - rg)/mp + 0.5, 0.0, 1.0)*(1.0 - clamp((rg - 0.160)/mp + 0.5, 0.0, 1.0));
+            + (1.0 - rm127)*1.90*bar8*clamp((0.148 - rg)*imp + 0.5, 0.0, 1.0)*(1.0 - clamp((rg - 0.160)*imp + 0.5, 0.0, 1.0));
       lt127 = mmLum(vec3(0.057, 0.174, 0.166))*Lf*4.2;
       vec2 gq127 = (qg - vec2(0.0375*sign(k8.x), -0.105))/max(vec2(0.016, 0.010), 1.5*mpp);   // (the middle of a slot on the far side)
       dg127 = dh111*clamp(1.5 - 1.5*dot(gq127, gq127), 0.0, 1.0);
@@ -26043,6 +26154,7 @@ void main(){
       vec2 S = vec2(vWorld.z + rd.z*tS + wob, vWorld.y + rd.y*tS);
       float rpx = clamp(length(fwidth(R)), 0.004, 0.5);
       float spx = clamp(length(fwidth(S)), 0.004, 0.5);
+      float irp = 1.0/rpx, isp = 1.0/spx;   // (155f part 0)
       float k = fres*film;
       float pane = 0.0, moonR = 0.0, globes = 0.0, hiR = 0.0;
       /* (the frame budget: where the film holds next to nothing -- the near
@@ -26057,14 +26169,20 @@ void main(){
           float wx = R.x - wi*sp;
           float r = length(vec2(wx, R.y - spr));
           float dW = max(R.y > spr ? r - HW : abs(wx) - HW, SILL - R.y);
-          float inW = clamp(0.5 - dW/rpx, 0.0, 1.0);
+          float inW = clamp(0.5 - dW*irp, 0.0, 1.0);
           float head = step(spr, R.y);
+          /* (round 61 repair 155f part 0, the link: the fan's spokes every 22.5 degrees found by folding the head
+             into one 22.5-degree wedge -- about its middle upright, its 45-degree spoke and its 22.5 one --
+             and taken as the distance off the nearer spoke of that wedge: no atan) */
+          vec2 fq = vec2(abs(wx), max(R.y - spr, 0.0));
+          fq = fq.y > fq.x ? fq.yx : fq;
+          fq -= 2.0*max(dot(fq, vec2(-0.38268, 0.92388)), 0.0)*vec2(-0.38268, 0.92388);
           float ir = 0.026;
-          float iron = max(clamp(0.5 + (ir - abs(dW + 0.035))/rpx, 0.0, 1.0),
-                       max(clamp(0.5 + (ir*0.8 - abs(abs(wx) - HW/3.0))/rpx, 0.0, 1.0)*(1.0 - head),
-                       max(clamp(0.5 + (ir*0.6 - abs((abs(fract((R.y - SILL)*2.0 + 0.5) - 0.5)*0.50)))/rpx, 0.0, 1.0)*(1.0 - head),
-                       max(clamp(0.5 + (ir - abs(R.y - spr))/rpx, 0.0, 1.0),
-                           clamp(0.5 + (ir*0.7 - abs(fract(atan(R.y - spr, wx)/0.3927 + 0.5) - 0.5)*0.3927*r)/rpx, 0.0, 1.0)*head*step(0.22, r)))));
+          float iron = max(clamp(0.5 + (ir - abs(dW + 0.035))*irp, 0.0, 1.0),
+                       max(clamp(0.5 + (ir*0.8 - abs(abs(wx) - HW/3.0))*irp, 0.0, 1.0)*(1.0 - head),
+                       max(clamp(0.5 + (ir*0.6 - abs((abs(fract((R.y - SILL)*2.0 + 0.5) - 0.5)*0.50)))*irp, 0.0, 1.0)*(1.0 - head),
+                       max(clamp(0.5 + (ir - abs(R.y - spr))*irp, 0.0, 1.0),
+                           clamp(0.5 + (ir*0.7 - min(fq.y, -dot(fq, vec2(-0.38268, 0.92388))))*irp, 0.0, 1.0)*head*step(0.22, r)))));
           pane = inW*(1.0 - 0.90*iron)*(0.62 + 0.38*smoothstep(SILL, spr + HW, R.y));
           /* (round 43: the end wall's three a step fainter in the film --
              seen only by their round heads, both survey-8 judges took them
@@ -26074,12 +26192,12 @@ void main(){
           hiR = inW;
           /* the moon behind the middle one, where the wall hangs it */
           float mr = length(vec2(R.x + 0.55, (R.y - spr - HW*0.20)*0.9));
-          moonR = (clamp(0.5 + (0.19 - mr)/rpx, 0.0, 1.0) + 0.40*exp(-mr*2.8))*inW*step(abs(wi), 0.5)*0.55;
+          moonR = (clamp(0.5 + (0.19 - mr)*irp, 0.0, 1.0) + 0.40*exp(-mr*2.8))*inW*step(abs(wi), 0.5)*0.55;
         }
         /* the gas globes on the piers between, each a lit ball */
         float pX = (floor(R.x/sp) + 0.5)*sp;
         float gd = length(vec2(R.x - pX - sign(pX + 1e-3)*0.32, R.y - 3.02));
-        globes = (clamp(0.5 + (0.105 - gd)/rpx, 0.0, 1.0) + 0.30*exp(-gd*7.0))*step(abs(pX), sp*0.9);
+        globes = (clamp(0.5 + (0.105 - gd)*irp, 0.0, 1.0) + 0.30*exp(-gd*7.0))*step(abs(pX), sp*0.9);
         /* the side walls: a window in every 4.2 m bay (bathWallH's sides),
            the image going out in the tiles' unevenness as the ray runs long */
         if (tS > 0.0 && tS < 16.0 && abs(rd.x) > 0.05) {
@@ -26089,13 +26207,13 @@ void main(){
           float ps = min(4.90, uMirror.z - 0.69 - HS);
           float rs = length(vec2(bx, S.y - ps));
           float dS = max(S.y > ps ? rs - HS : abs(bx) - HS, SS - S.y);
-          float inS = clamp(0.5 - dS/spx, 0.0, 1.0)*step(0.0, u)*step(u, uMirror2.y - uMirror2.z);
+          float inS = clamp(0.5 - dS*isp, 0.0, 1.0)*step(0.0, u)*step(u, uMirror2.y - uMirror2.z);
           float headS = step(ps, S.y);
           float ir = 0.024;
-          float ironS = max(clamp(0.5 + (ir - abs(dS + 0.035))/spx, 0.0, 1.0),
-                        max(clamp(0.5 + (ir*0.8 - abs(abs(bx) - HS/3.0))/spx, 0.0, 1.0)*(1.0 - headS),
-                        max(clamp(0.5 + (ir*0.6 - abs((abs(fract((S.y - SS)*2.0 + 0.5) - 0.5)*0.50)))/spx, 0.0, 1.0)*(1.0 - headS),
-                            clamp(0.5 + (ir - abs(S.y - ps))/spx, 0.0, 1.0))));
+          float ironS = max(clamp(0.5 + (ir - abs(dS + 0.035))*isp, 0.0, 1.0),
+                        max(clamp(0.5 + (ir*0.8 - abs(abs(bx) - HS/3.0))*isp, 0.0, 1.0)*(1.0 - headS),
+                        max(clamp(0.5 + (ir*0.6 - abs((abs(fract((S.y - SS)*2.0 + 0.5) - 0.5)*0.50)))*isp, 0.0, 1.0)*(1.0 - headS),
+                            clamp(0.5 + (ir - abs(S.y - ps))*isp, 0.0, 1.0))));
           pane += inS*(1.0 - 0.90*ironS)*0.70*mix(0.45, 1.0, puddle)*(1.0 - smoothstep(7.0, 16.0, tS));
         }
       }
