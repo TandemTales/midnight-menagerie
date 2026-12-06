@@ -33219,7 +33219,13 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
       float yb = clamp(mq.y/PL162, 0.0, 1.0);
       stone = max(abs(mq.x) - (0.150 + 0.022*yb), abs(mq.y - 0.100) - 0.076)*0.98;
       stone = min(stone, mmBox(mq - vec2(0.0, 0.186), vec2(0.188, 0.014), 0.005));
-      stone = min(stone, mmBox(mq - vec2(0.0, 0.014), vec2(0.172, 0.014), 0.004))*ps;
+      /* (ROUND 61 REPAIR 162c C: survey 52, the near planter "a plain
+         featureless grey box": carved -- under the flared lip a fillet a
+         step in, and at the foot a plinth in two steps, the lower the
+         wider, so its outline steps at the lip and at the foot) */
+      stone = min(stone, mmBox(mq - vec2(0.0, 0.165), vec2(0.176, 0.008), 0.003));
+      stone = min(stone, mmBox(mq - vec2(0.0, 0.031), vec2(0.168, 0.010), 0.003));
+      stone = min(stone, mmBox(mq - vec2(0.0, 0.011), vec2(0.186, 0.011), 0.004))*ps;
     }
     m.y -= SH162*ps;
     H -= SH162*ps;
@@ -49834,7 +49840,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       h -= pan*0.012;
       h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood*bx162;
       float pt162 = gTopWood*step(1.5, gTopPart)*(1.0 - bx162);
-      h -= pt162*(0.010*pR(m.y - 0.170*gPs162, 0.008) + 0.006*pR(m.y - 0.029*gPs162, 0.006));
+      h -= pt162*(0.010*pR(m.y - 0.157*gPs162, 0.008) + 0.006*pR(m.y - 0.041*gPs162, 0.006));   // (162c C: under its fillet, on its plinth)
     }
 #endif
 /* (round 61 repair 101, the link budget: the table's own -- MM_SH29, as its
@@ -51430,6 +51436,9 @@ void main(){
     if (gTopKind < 0.22 || gTopKind >= 0.78)
       boxC = vec3(0.48, 0.31, 0.20)*(lum*1.10 + 0.022)*0.99*(0.86 + 0.28*grain);   // (repair 99: its furrows drawn after the light, below; 0.99 their old mean)
     vec3 stnC = vec3(0.72, 0.70, 0.64)*(lum*1.25 + 0.030)*(0.84 + 0.30*blotch);
+    /* (round 61 repair 162c C: and a ball-tree's plinth the planters'
+       weathered stone, not a pale slab glowing at distance) */
+    stnC *= mix(1.0, 0.64, step(0.22, gTopKind)*step(gTopKind, 0.78));
     albedo = mix(yew, mix(boxC, stnC, step(1.5, gTopPart)), gTopWood);
     }
 #endif
@@ -52746,11 +52755,20 @@ void main(){
     float yq162 = q162b.y;
     float lipT162 = smoothstep(0.189, 0.196, yq162)*(1.0 - smoothstep(0.197, 0.201, yq162));
     float lip162 = smoothstep(0.169, 0.174, yq162);
-    float uLip162 = smoothstep(0.130, 0.170, yq162)*(1.0 - lip162);
-    float bsT162 = smoothstep(0.021, 0.026, yq162)*(1.0 - smoothstep(0.027, 0.031, yq162));
+    /* (repair 162c C: the fillet under the lip, the shade under the fillet,
+       and the plinth's two steps, each step's top a lit line) */
+    float fil162c = smoothstep(0.155, 0.159, yq162);
+    float pl162c = 1.0 - smoothstep(0.038, 0.042, yq162);
+    float uLip162 = smoothstep(0.118, 0.156, yq162)*(1.0 - fil162c);
+    float bsT162 = smoothstep(0.034, 0.038, yq162)*(1.0 - smoothstep(0.039, 0.042, yq162))
+                 + smoothstep(0.016, 0.020, yq162)*(1.0 - smoothstep(0.021, 0.024, yq162))*smoothstep(0.164, 0.170, abs(q162b.x));
     float sd162 = smoothstep(-0.9, 0.9, q162b.x*lx96/0.17);
-    vec3 pc162 = (c96 + albedo*mn162*(0.60 + 0.40*sd162))*mix(0.72, 1.12, sd162)*mix(1.0, 1.30, lip162)*(1.0 - 0.40*uLip162)
-               * (1.0 - 0.35*(1.0 - smoothstep(0.002, 0.012, yq162)));
+    /* (162c C: and a far planter the near ones' weathered stone -- a lamp
+       beside it took the small far ones to a pale glow at distance: out
+       there the lamps' light on it the most taken down, the sky's less) */
+    float fp162c = smoothstep(0.0050, 0.0090, px96/gPs162);
+    vec3 pc162 = (c96*mix(1.0, 0.14, fp162c) + albedo*mn162*(0.60 + 0.40*sd162)*mix(1.0, 0.64, fp162c))*mix(0.72, 1.12, sd162)*mix(1.0, 1.30, lip162)*(1.0 - 0.40*uLip162)
+               * (1.0 - 0.35*(1.0 - smoothstep(0.002, 0.008, yq162)));   // (162c C: its last 8 mm, under the plinth's lower step)
     /* ROUND 61 REPAIR 162b A: STONE WITH WEIGHT. Both of 162's judges: the
        planter "too pale and flat", "a touch pale and flat-grey"; asked for
        "a darker stone or lead value, a lip and rim highlight". The body
@@ -52765,17 +52783,31 @@ void main(){
     float rc162 = q162b.x/0.030 + vSeed*0.71;
     float rh162 = mmHash11(floor(rc162)*3.71 + vSeed*1.3);
     float rn162 = step(0.30, rh162)*(1.0 - smoothstep(0.16, 0.40, abs(fract(rc162) - 0.5)*(1.4 - 0.6*fract(rh162*7.3))))
-                * smoothstep(0.166 - 0.03 - 0.11*fract(rh162*3.9), 0.166, yq162)*(1.0 - lip162)*step(0.031, yq162)*fr162;
+                * smoothstep(0.155 - 0.03 - 0.11*fract(rh162*3.9), 0.155, yq162)*(1.0 - fil162c)*step(0.042, yq162)*fr162;
     vec2 lc162 = q162b/vec2(0.044, 0.038) + vSeed*0.37;
     float lh162 = mmHash11(dot(floor(lc162), vec2(1.0, 17.0)) + vSeed*2.9);
     vec2 lq162 = (fract(lc162) - 0.5 - (fract(lh162*vec2(5.1, 9.7)) - 0.5)*0.36)*vec2(0.80, 1.25);
     float lr162 = 0.12 + 0.22*fract(lh162*13.3);
     float lk162 = step(mix(0.86, 0.68, smoothstep(0.12, 0.03, yq162)), lh162)
                 * (1.0 - smoothstep(lr162 - 0.07, lr162, length(lq162) + 0.06*sin(atan(lq162.y, lq162.x)*3.0 + lh162*20.0)))*fr162;
-    pc162 *= vec3(0.90, 0.97, 1.0)*mix(0.56, 0.86, lip162);
+    pc162 *= vec3(0.90, 0.97, 1.0)*mix(mix(0.56, 0.72, max(0.80*fil162c, pl162c)), 0.86, lip162);
+    /* ROUND 61 REPAIR 162c C: A CARVED PANEL. On the body's face, under the
+       fillet's shade and over the plinth, a sunk panel: its field a step
+       darker, its upper edge a lit line, its lower edge and its sides a dark
+       one -- a pixel and a little wide; only where its 3 cm are 2-4 px or
+       more (fr162), so a far planter is its lip, body and plinth. */
+    float we162c = 1.2*px96/gPs162;
+    float ax162c = abs(q162b.x);
+    float pxm162c = 1.0 - smoothstep(0.112 - we162c, 0.112, ax162c);
+    float pf162c = pxm162c*smoothstep(0.064, 0.064 + we162c, yq162)*(1.0 - smoothstep(0.130 - we162c, 0.130, yq162));
+    float pu162c = pxm162c*smoothstep(0.130 - 0.3*we162c, 0.130 + 0.5*we162c, yq162)*(1.0 - smoothstep(0.130 + 1.0*we162c, 0.130 + 1.8*we162c, yq162));
+    float pd162c = pxm162c*smoothstep(0.064 - 1.8*we162c, 0.064 - 1.0*we162c, yq162)*(1.0 - smoothstep(0.064 - 0.5*we162c, 0.064 + 0.3*we162c, yq162));
+    float ps162c = smoothstep(0.112 - 0.2*we162c, 0.112 + 0.6*we162c, ax162c)*(1.0 - smoothstep(0.112 + 1.2*we162c, 0.112 + 2.0*we162c, ax162c))
+                 * smoothstep(0.064 - 1.0*we162c, 0.064, yq162)*(1.0 - smoothstep(0.130, 0.130 + 1.0*we162c, yq162));
+    pc162 *= mix(1.0, 0.85, pf162c*fr162)*mix(1.0, 0.45, max(pd162c, ps162c*0.75)*fr162);
     pc162 *= mix(vec3(1.0), vec3(0.50, 0.55, 0.50), rn162);
     pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
-    pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162)*(0.70 + 0.30*sd162);
+    pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
   }
 #endif
