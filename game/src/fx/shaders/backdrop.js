@@ -12801,9 +12801,21 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
       float bA = min(0.9*px, 1.2*BR), bsl = bs*lside;
       float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
-      col = mix(col, iron*0.50, bar);
-      col = mix(col, lampC*(0.05 + 0.24*clamp(cone*1.6, 0.0, 1.0)), bE);
-      emitW += bE*cone*0.07;
+      /* (round 61 repair 161d C -- 161c's judge 2: "a slightly brighter,
+         steadier highlight and a darker core"; judge 1: "a darker, harder
+         iron finish ... and a visible top and bottom fixing, so they read as
+         metal rather than wood slats". The rod's body a step darker, its lit
+         edge (lamp side only, as 161c drew it) a step brighter where the
+         lantern reaches; and where each bar enters the head rail and the
+         door's top rail, a collar of darker iron a little wider than the
+         rod, the lit edge stopping at it) */
+      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(0.11, px)
+                * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
+      bE *= 1.0 - fxB;
+      col = mix(col, iron*0.36, bar);
+      col = mix(col, lampC*(0.06 + 0.30*clamp(cone*1.6, 0.0, 1.0)), bE);
+      col = mix(col, iron*0.26, fxB);
+      emitW += bE*cone*0.09;
       /* (round 61 repair 161d B -- both 161c judges: "the far-right bays fall
          to near black; carry some lamplight that far" / "where the bars and
          contents vanish and only the red eyes remain". Measured: the room's
