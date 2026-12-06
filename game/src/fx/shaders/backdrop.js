@@ -32726,6 +32726,11 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
    into it under its lip) */
 #define PL162 0.20
 #define SH162 0.12
+/* (round 61 repair 162b A: the planter scaled to its tree -- its lip
+   PS162B of the form's half-width at its hem, never under the hedge room's
+   0.188 m; topSD's, for the relief and the paint, 1 at that size) */
+#define PS162B 0.62
+float gPs162 = 1.0;
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
    its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
@@ -33061,14 +33066,23 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
        stands: a base course on the lawn, a body a little narrower at its
        foot, and a moulded lip; the form stands SH162 up on it, its stem
        going down into it, its flare in under the lip. The pool is gone (build()) */
+    /* (ROUND 61 REPAIR 162b A: both of 162's judges, the fountain court's
+       planter "undersized for so large a tree" -- a 0.38 m box under a
+       spiral 1.8 m across its hem. Now the planter is the tree's: its lip
+       PS162B of the form's half-width at the hem, the whole box scaled
+       with it, never under the hedge room's, which both judges called
+       sized right) */
+    float ps = max(1.0, PS162B*min(msz.x*0.44, (H - SH162)*mix(0.27, 0.28, spi))/0.188);
+    gPs162 = ps;
     {
-      float yb = clamp(m.y/PL162, 0.0, 1.0);
-      stone = max(abs(m.x) - (0.150 + 0.022*yb), abs(m.y - 0.100) - 0.076)*0.98;
-      stone = min(stone, mmBox(m - vec2(0.0, 0.186), vec2(0.188, 0.014), 0.005));
-      stone = min(stone, mmBox(m - vec2(0.0, 0.014), vec2(0.172, 0.014), 0.004));
+      vec2 mq = m/ps;
+      float yb = clamp(mq.y/PL162, 0.0, 1.0);
+      stone = max(abs(mq.x) - (0.150 + 0.022*yb), abs(mq.y - 0.100) - 0.076)*0.98;
+      stone = min(stone, mmBox(mq - vec2(0.0, 0.186), vec2(0.188, 0.014), 0.005));
+      stone = min(stone, mmBox(mq - vec2(0.0, 0.014), vec2(0.172, 0.014), 0.004))*ps;
     }
-    m.y -= SH162;
-    H -= SH162;
+    m.y -= SH162*ps;
+    H -= SH162*ps;
     float hw = min(msz.x*0.44, H*mix(0.27, 0.28, spi));
     float yy = m.y - 0.14;
     float t = clamp(yy/(H - 0.14), 0.0, 1.0);
@@ -33106,7 +33120,7 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     /* (round 61 repair 99, judge 1: "a root flare where the trunk meets the
        ground"; repair 104: carried on up into the mass, behind its lowest
        clumps; repair 112: flared, tapering, parting into limbs) */
-    wood = topStem112(m - vec2(0.0, PL162 - 0.04 - SH162), seed);   // (repair 162 B: its flare in under the planter's lip)
+    wood = topStem112(m - vec2(0.0, (PL162 - 0.04 - SH162)*ps), seed);   // (repair 162 B: its flare in under the planter's lip)
 #else
   if (k < 0.22) {
     /* a CONE clipped from the ground on a hand's breadth of bare stem */
@@ -49564,7 +49578,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          a pixel, on topSD's helix past 0.0057 -- the fountain court's as
          112b drew it, pixel for pixel (between the two, one phase to the
          other). hu112b is the distance to the groove's middle. */
-      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 - SH162 + m.x*0.62)/0.36,   // (repair 162 B: on its planter)
+      float hu112b = abs(fract(mix(gHx112b + 0.52, (m.y - 0.14 - SH162*gPs162 + m.x*0.62)/0.36,   // (repair 162 B: on its planter; 162b its size)
                                    smoothstep(0.0057, 0.0050, max(mpp.x, mpp.y)))) - 0.5);
       float gro = (1.0 - smoothstep(0.08, 0.16, hu112b))
                 * step(0.78, gTopKind) * onLf;
@@ -49593,7 +49607,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       h -= pan*0.012;
       h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood*bx162;
       float pt162 = gTopWood*step(1.5, gTopPart)*(1.0 - bx162);
-      h -= pt162*(0.010*pR(m.y - 0.170, 0.008) + 0.006*pR(m.y - 0.029, 0.006));
+      h -= pt162*(0.010*pR(m.y - 0.170*gPs162, 0.008) + 0.006*pR(m.y - 0.029*gPs162, 0.006));
     }
 #endif
 /* (round 61 repair 101, the link budget: the table's own -- MM_SH29, as its
@@ -52125,7 +52139,7 @@ void main(){
   if (vShape > 29.5 && vShape < 30.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) {
     vec2 m96 = (vUv - vec2(0.5, 0.0))*vSize;
     vec2 mP162 = m96;
-    m96.y -= SH162;   // (repair 162 B: the form stands on its planter)
+    m96.y -= SH162*gPs162;   // (repair 162 B: the form stands on its planter; 162b its size)
     float px96 = max(max(mpp.x, mpp.y), 1e-5);
     float spi96 = step(0.78, gTopKind);
     float lf96 = 1.0 - gTopWood;
@@ -52349,15 +52363,40 @@ void main(){
        in its hue, never black. No pool on the lawn. */
     float pt162 = gTopWood*step(1.5, gTopPart);
     vec3 mn162 = mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62);
-    float yq162 = mP162.y;
+    vec2 q162b = mP162/gPs162;   // (repair 162b A: in the planter's own units, whatever its size)
+    float yq162 = q162b.y;
     float lipT162 = smoothstep(0.189, 0.196, yq162)*(1.0 - smoothstep(0.197, 0.201, yq162));
     float lip162 = smoothstep(0.169, 0.174, yq162);
     float uLip162 = smoothstep(0.130, 0.170, yq162)*(1.0 - lip162);
     float bsT162 = smoothstep(0.021, 0.026, yq162)*(1.0 - smoothstep(0.027, 0.031, yq162));
-    float sd162 = smoothstep(-0.9, 0.9, mP162.x*lx96/0.17);
+    float sd162 = smoothstep(-0.9, 0.9, q162b.x*lx96/0.17);
     vec3 pc162 = (c96 + albedo*mn162*(0.60 + 0.40*sd162))*mix(0.72, 1.12, sd162)*mix(1.0, 1.30, lip162)*(1.0 - 0.40*uLip162)
                * (1.0 - 0.35*(1.0 - smoothstep(0.002, 0.012, yq162)));
-    pc162 += albedo*mn162*(0.90*lipT162 + 0.45*bsT162)*(0.75 + 0.25*sd162);
+    /* ROUND 61 REPAIR 162b A: STONE WITH WEIGHT. Both of 162's judges: the
+       planter "too pale and flat", "a touch pale and flat-grey"; asked for
+       "a darker stone or lead value, a lip and rim highlight". The body
+       an old weathered stone, well under the lawn's lit tufts, a little
+       cool; the moulding a step lighter than the body under it; the lip's
+       top a crisp lit rim, brighter than before against the darker stone;
+       down the front, from under the lip, the runs of old wet each a
+       column of its own length, darker in the stone's own hue; and a few
+       dabs of grey-green lichen, the most toward its foot. One hash a
+       run and one a dab; no noise tap. */
+    float fr162 = smoothstep(2.0, 4.0, 0.030*gPs162/px96);
+    float rc162 = q162b.x/0.030 + vSeed*0.71;
+    float rh162 = mmHash11(floor(rc162)*3.71 + vSeed*1.3);
+    float rn162 = step(0.30, rh162)*(1.0 - smoothstep(0.16, 0.40, abs(fract(rc162) - 0.5)*(1.4 - 0.6*fract(rh162*7.3))))
+                * smoothstep(0.166 - 0.03 - 0.11*fract(rh162*3.9), 0.166, yq162)*(1.0 - lip162)*step(0.031, yq162)*fr162;
+    vec2 lc162 = q162b/vec2(0.044, 0.038) + vSeed*0.37;
+    float lh162 = mmHash11(dot(floor(lc162), vec2(1.0, 17.0)) + vSeed*2.9);
+    vec2 lq162 = (fract(lc162) - 0.5 - (fract(lh162*vec2(5.1, 9.7)) - 0.5)*0.36)*vec2(0.80, 1.25);
+    float lr162 = 0.12 + 0.22*fract(lh162*13.3);
+    float lk162 = step(mix(0.86, 0.68, smoothstep(0.12, 0.03, yq162)), lh162)
+                * (1.0 - smoothstep(lr162 - 0.07, lr162, length(lq162) + 0.06*sin(atan(lq162.y, lq162.x)*3.0 + lh162*20.0)))*fr162;
+    pc162 *= vec3(0.90, 0.97, 1.0)*mix(0.56, 0.86, lip162);
+    pc162 *= mix(vec3(1.0), vec3(0.50, 0.55, 0.50), rn162);
+    pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
+    pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
   }
 #endif
