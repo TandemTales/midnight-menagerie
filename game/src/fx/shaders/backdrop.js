@@ -50941,11 +50941,11 @@ void main(){
     float nB = mmNoise(vec2(u*3.0, y*9.0) + vSeed*5.3);
     vec3 c = paint*(1.0 + 0.36*smoothstep(0.35, 0.85, nB));
     c *= 1.0 - 0.22*(1.0 - smoothstep(0.0, 0.07, cN - 0.020 - y))*step(y, cN - 0.020);
-    /* the capital: each leaf's body, the cleft between two darker; the
-       curl's top lit under the abacus, the bell under it in shade */
-    float lfY = clamp((y - 0.866)/0.066, 0.0, 1.0);
-    float capV = (0.50 + 0.70*abs(sin((vUv.x - 0.5)*48.0 + 0.6)))*(0.84 - 0.36*smoothstep(0.35, 0.66, lfY) + 1.00*smoothstep(0.70, 0.92, lfY));
-    capV = y > 0.930 ? 1.15 : capV;
+    /* the capital: the bell one value under its leaves (repair 154b B: the
+       leaves themselves drawn on the LIT colour, after the lamps -- 154's
+       lobes off a sine here, in albedo, went under the knee and did not
+       read at 1x); the abacus a step lighter */
+    float capV = y > 0.930 ? 1.15 : 0.85;
     /* the base: the torus a roll, lit on its top and shaded under; the
        plinth's face a step down */
     float baseV = y < 0.066 ? 0.80 : 0.55 + 0.75*smoothstep(0.070, 0.112, y);
@@ -51910,6 +51910,45 @@ void main(){
        green against the panes; where it is lit from both sides, its two
        edges still turn away, so it stays a cylinder) */
     col *= (1.0 + 0.40*vFog)*(1.0 - 0.30*(1.0 - abs(2.0*m154 - 1.0))*smoothstep(0.55, 1.0, abs(s154))*sh154);
+    /* ROUND 61 REPAIR 154b B: A CAPITAL OF LEAVES. Both of 154's judges:
+       "neither has a capital of leaves" / "a real carved leaf crown ...
+       instead of a plain moulded block". The bell (shapeField's, 0.866 to
+       0.930) dressed as a crown of cast leaves round it: placed by the
+       ANGLE round the bell (asin across its own radius at that height), so
+       the five across its front are broad and those at its sides crowd and
+       foreshorten, and the crown reads round. An upper row, each leaf narrow
+       at its foot and broad at its curl, its body swelling out (lit down its
+       middle and toward its own lamps, a midrib groove under the curl), its
+       tip turning over as a lit roll -- highest mid-leaf, each leaf its own
+       height (one hash a leaf) -- with a line of shade under the roll and
+       the turned-over tip's underside dark above it; a lower row between,
+       set half a leaf over, shorter, its own lit roll; deep shade in the
+       clefts. Every edge over the pixel's own width. Arithmetic only. */
+    if (y154 > 0.860 && y154 < 0.931) {
+      float lf154 = clamp((y154 - 0.866)/0.064, 0.0, 1.0);
+      float cu154 = asin(clamp((vUv.x - 0.5)/(0.134 + 0.098*lf154*lf154), -0.999, 0.999))*1.5915;   // five leaves across the front
+      float pc154 = max(length(vec2(dFdx(cu154), dFdy(cu154))), 1e-4);   // a pixel, in leaves
+      float pl154 = max(length(vec2(dFdx(lf154), dFdy(lf154))), 1e-4);    // a pixel, up the bell
+      float xu154 = cu154 - floor(cu154 + 0.5);
+      float hu154 = fract(sin(floor(cu154 + 0.5)*12.9898 + vSeed*3.7)*43758.55);
+      float wu154 = 0.22 + 0.27*smoothstep(0.0, 0.75, lf154);
+      float vu154 = abs(xu154)/wu154;
+      float rc154 = 0.66 + 0.08*hu154 + 0.14*(1.0 - min(vu154*vu154, 1.0));   // the roll's crest
+      float dc154 = lf154 - rc154;
+      float up154 = (0.58 + 0.62*(1.0 - min(vu154*vu154, 1.0)) + 0.22*clamp(xu154*k154/wu154, -1.0, 1.0))
+                  * (1.0 - 0.26*(1.0 - smoothstep(0.5*pc154, 1.5*pc154, abs(xu154)))*step(dc154, -0.10))
+                  * (1.0 - 0.45*(1.0 - smoothstep(0.02, 0.07, abs(dc154 + 0.11))));
+      up154 = mix(up154, 1.15 + 0.85*(1.0 - smoothstep(0.0, 0.10, abs(dc154))), 1.0 - smoothstep(0.0, 0.09 + pl154, abs(dc154)));
+      up154 = mix(up154, 0.62, smoothstep(0.06, 0.06 + 1.5*pl154, dc154));
+      float cvU154 = clamp((1.0 - vu154)*wu154/pc154 + 0.5, 0.0, 1.0)*smoothstep(0.10, 0.10 + 1.5*pl154, lf154);
+      float xl154 = cu154 + 0.5 - floor(cu154 + 1.0);
+      float vl154 = abs(xl154)/(0.24 + 0.18*smoothstep(0.0, 0.45, lf154));
+      float dl154 = lf154 - (0.36 + 0.10*(1.0 - min(vl154*vl154, 1.0)));
+      float lo154 = mix(0.52 + 0.36*(1.0 - min(vl154*vl154, 1.0)), 1.00 + 0.55*(1.0 - smoothstep(0.0, 0.08, abs(dl154))), 1.0 - smoothstep(0.0, 0.08 + pl154, abs(dl154)));
+      lo154 = mix(lo154, 0.34, smoothstep(0.05, 0.05 + 1.5*pl154, dl154));
+      float cvL154 = clamp((1.0 - vl154)*(0.24 + 0.18*smoothstep(0.0, 0.45, lf154))/pc154 + 0.5, 0.0, 1.0);
+      col *= mix(mix(0.26, lo154, cvL154), up154, cvU154);
+    }
     float u154 = clamp((vUv.x - 0.5)/0.135, -1.0, 1.0);
     float on154 = smoothstep(0.13, 0.19, y154)*(1.0 - smoothstep(0.80, 0.86, y154));
     float tt154 = asin(clamp(u154, -0.999, 0.999))/1.5708*5.0;
