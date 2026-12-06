@@ -39216,6 +39216,52 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float lwS = face > 0.5 && face < 1.5 ? step(0.0, sign(tx0)*sd0) : step(0.0, -kk*sign(tx0)*sd0);
     float bul = smoothstep(0.6*gW, gW + 0.003, tw)*(1.0 - smoothstep(gW + 0.006, gW + 0.032, tw));
     float bulK = bul*(1.0 - 0.55*lwS);
+    /* (round 61 repair 150j A -- both repair 150i judges: up close the top's
+       stalks "link up into a crackle-glaze net", "like a stamp tiled across
+       the top". Each cell's stalk ran near the width of its cell, set in it
+       a hair off centre, so the next cell's took up where it ended: end to
+       end, a net. Now each stalk its own: set anywhere in its cell, its own
+       length from a third to near the whole of it, and about one cell in
+       four bare, so the gaps between them are uneven; and a third run of
+       fewer, longer stalks, in cells twice as wide, lying over the rest. Each
+       laid over those before it, so where two cross the upper one's shade
+       line breaks the lower. A few of the long ones at the top's edge reach
+       over the arris and end over the front's or the end's fringe) */
+    float fqP = seed > 71.5 && seed < 72.5 ? 2.0 : (seed < 71.5 ? 1.35 : 1.0);
+    vec2 csT = vec2(0.070, 0.025)*fqP;
+    float thT = 0.20 + 0.20*smoothstep(0.02, 0.11, twx);
+    float dkT = 0.0, ltT = 0.0, xcT = 0.0;
+    for (int l = 0; l < 3; l++){
+      float fl = float(l), lg = step(1.5, fl);
+      vec2 csL = csT*vec2(1.0 + 1.2*lg, 1.0 + 0.6*lg);
+      vec2 ofT = vec2(0.5*fl, 0.5*fl + 0.5*lg - bH*lg/csL.y);   // (the long run's rows centred on the arris)
+      vec2 qT = o/csL + ofT;
+      vec2 gT = floor(qT);
+      float sT = mmHash21(gT + vec2(17.0*fl, sB));
+      /* (in the long run's row on the arris, about half of them lie across
+         it, centred on it and leaning down over it) */
+      float xr = lg*step(abs(gT.y - 1.0), 0.5)*step(0.50, fract(sT*13.3));
+      vec2 jT = (vec2(fract(sT*3.7), fract(sT*5.9)) - 0.5)*vec2(0.50, 0.56*(1.0 - xr));
+      vec2 cT = gT + 0.5 + jT;
+      vec2 cO = (cT - ofT)*csL;   // (its centre: off the top, only the long ones over the arris)
+      vec2 vT = o - cO;
+      float kS = 2.0*fract(sT*5.3) - 1.0;
+      kS = mix(kS, sign(kS)*(0.60 + 0.40*abs(kS)), xr);
+      vec2 dT = normalize(vec2(1.0, 1.0*kS*(1.0 + 0.75*step(0.70, fract(sT*11.9)))));
+      float fL = fract(sT*7.3);
+      float LsT = min((0.12 + 0.30*fL + lg*(0.30 - 0.12*fL))*csT.x,
+                      min((0.5 - abs(jT.x))*0.96*csL.x/dT.x, (0.5 - abs(jT.y))*0.96*csL.y/max(abs(dT.y), 0.05)));
+      float dyT = dot(vT, vec2(-dT.y, dT.x));
+      float thL = thT + 0.40*lg*(1.0 - xr);
+      float gp = step(sT, thL + 0.06)*(1.0 - lg);   // (a gap: the straw parted, all in shade)
+      float onS = mmInkP(dyT, pxs, 2.0 + gp)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thL, sT)
+                * mix(lg*max(xr, step(bH + 0.004, cO.y))*step(cO.x - (cO.y - bH)*0.9, bL - 0.004), 1.0, onTp);
+      float dS = max(step(dyT, 0.0), gp);   // (its upper pen lit, its lower its shade)
+      dkT = mix(dkT, dS, onS); ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9)), onS);
+      xcT = max(xcT, onS);
+    }
+    float nsT = mmLod(2.0*csT.y, pxs);
+    float xcL = xcT*(1.0 - onTp)*step(part, 19.0)*nsT;
     if (face < 0.5) {
       /* the long face: lit toward the key, a stop down away from it */
       /* (round 61 repair 150d D -- survey 48, both weakest-judges: "the
@@ -39272,27 +39318,9 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          up) and its own light; fewer bare cells by the cords, more between;
          and here and there a dark gap where the straw parts. Its own loop:
          the front's strokes stay as they were) */
-      float fqP = seed > 71.5 && seed < 72.5 ? 2.0 : (seed < 71.5 ? 1.35 : 1.0);
-      vec2 csT = vec2(0.070, 0.025)*fqP;
-      float thT = 0.05 + 0.30*smoothstep(0.02, 0.11, twx);
-      float dkT = 0.0, ltT = 0.0;
-      for (int l = 0; l < 2; l++){
-        vec2 qT = o/csT + float(l)*vec2(0.5, 0.5);
-        vec2 gT = floor(qT);
-        float sT = mmHash21(gT + vec2(17.0*float(l), sB));
-        vec2 jT = (vec2(fract(sT*3.7), fract(sT*5.9)) - 0.5)*0.20;
-        vec2 vT = (qT - gT - 0.5 - jT)*csT;
-        float kS = 2.0*fract(sT*5.3) - 1.0;
-        vec2 dT = normalize(vec2(1.0, 0.70*kS*(1.0 + 0.75*step(0.86, fract(sT*11.9)))));
-        float LsT = min((0.26 + 0.20*fract(sT*7.3))*csT.x, (0.5 - abs(jT.y))*0.96*csT.y/max(abs(dT.y), 0.05));
-        float dyT = dot(vT, vec2(-dT.y, dT.x));
-        float gp = step(sT, thT + 0.06);   // (a gap: the straw parted, all in shade)
-        float onS = mmInkP(dyT, pxs, 2.0 + gp)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thT, sT);
-        float dS = max(step(dyT, 0.0), gp);   // (its upper pen lit, its lower its shade)
-        dkT = max(dkT, onS*dS); ltT = max(ltT, onS*(1.0 - dS)*(0.80 + 0.60*fract(sT*7.9)));
-      }
-      float nsT = mmLod(2.0*csT.y, pxs);
-      tS *= 0.985*(1.0 - 0.24*dkT*nsT)*(1.0 + 0.55*ltT*(1.0 - dkT)*nsT);
+      /* (150j A: its stalks drawn above, before the faces part -- a few long
+         ones reach out over the arris) */
+      tS *= 0.985*1.01*(1.0 - 0.44*dkT*nsT)*(1.0 + 0.65*ltT*(1.0 - dkT)*nsT);
       /* its near edge, the arris, catching the lamp */
       /* (150d C: the glare spot judge 1 saw was here -- the twine's bulge
          lifting the arris and the top together into one pale blot beside each
@@ -39432,6 +39460,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          old rim to one value -- so each end is its own brightness) */
       gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + (0.26 + 0.44*fract(hh.y*3.7))*lpE*onD, onX);
     }
+    /* (150j A: a long stalk off the top lying out over the front's or the
+       end's fringe -- lit as the top's are, on the lit colour, its shade pen
+       its own shadow on the face under it) */
+    float xLt = xcL*ltT*(1.0 - dkT);
+    c = mix(c, hay*0.95*vec3(1.06, 0.98, 0.83), xLt)*(1.0 - 0.40*xcL*dkT);
+    gWgShade = mix(gWgShade, mix(1.0, 1.45*0.985*(1.0 + 0.55*ltT), onX), xLt);
     /* the top bale's shadow on the bottom one's top, and the bottom one's
        front darker where the top one overhangs it */
     if (!top && face > 0.5 && face < 1.5) c *= 0.45 + 0.55*smoothstep(-0.40, -0.05, p.x - 0.08 + 1.2*(p.y - 0.36));
@@ -39507,7 +39541,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        as a ruled line, the frame judge 1 saw) */
     float b1 = gYdB1;
     float eF = min(abs(o.y - bH) + step(bL, o.x), abs(o.x - bL) + step(bH, o.y));
-    ink = max(ink, mmInkP(eF, px, 1.0)*0.60*onX*step(part, 19.0)*step(o.y, bH + 0.14));
+    ink = max(ink, mmInkP(eF, px, 1.0)*0.60*onX*step(part, 19.0)*step(o.y, bH + 0.14)*(1.0 - xLt));
     ink = max(ink, mmInkP(b1, px, 1.2)*0.85*step(part, 19.0));
     ink = max(ink, seamL*0.22*lodB*onX*step(face, 0.5)*step(part, 19.0));
     col *= 1.0 - 0.30*smoothstep(0.06, 0.0, p.y)*(part > 24.5 && part < 29.5 ? 0.35 : 1.0);
