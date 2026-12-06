@@ -1,0 +1,12 @@
+SURVEY-room-kennels-kennels: B by 1 -- the two foreground hay bales: B's tops are clearly lit above a mid front, where A's fronts and tops sit close in value and its pale twine stripes read painted on.
+SURVEY-room-kennels-kennels / straw: B by 1 -- both fronts are the same repeated ragged horizontal flake stamp (slightly scribbled), but B's front adds finer stalk streaks and slightly thinner ink lines, so it reads a little more like packed straw and less like banded planks.
+SURVEY-room-kennels-kennels / light: B by 1 -- B's tops are brighter (big bale top about 165/121/65 vs A's 143/102/53, the fronts identical), so top-over-front-over-dark-end reads; no face goes milky in either.
+SURVEY-room-kennels-kennels / twine: B by 1 -- A's cords carry a pale raised highlight and read as painted stripes laid on the face; B's are darker and thinner and sink into the straw more.
+
+SURVEY-room-kennels-washroom: A by 1 -- the hay bale stack at right: A's tops are lit clearly above the fronts and its cords are dark and inset, where B's tops sit dimmer and its lower bale's cords show a pale stripe.
+SURVEY-room-kennels-washroom / straw: = by 0 -- both fronts are the same repeated ragged flake stamp and both tops show the same plank-like streak grain; neither reads more like packed straw.
+SURVEY-room-kennels-washroom / light: A by 1 -- A's upper top is about 161/116/61 over an 83/54/25 front against B's 139/98/50 over the same front, so A shows the lit top / mid front / dark end and B's top falls toward one flat value.
+SURVEY-room-kennels-washroom / twine: A by 1 -- B's lower bale cords carry a pale highlight stripe that reads painted; A's are darker and thinner and bite into the face.
+
+### PATTERN
+The better version in each pair is the one whose bale tops catch the lamp clearly above a mid-value front, and whose cords are dark, thin and sunk into the straw rather than carrying a pale highlight stripe. The difference is small in both rooms because the straw itself is identical: the fronts are one ragged horizontal flake stamp repeated in every band, and it reads as a pattern, nearly like planks. Next, the bales most need (1) fronts broken into irregular flakes of different depth with loose stalks crossing the flake edges, instead of one repeated stamp; (2) tops that read as cut stalk ends and loose straw, not the streaky wood-grain they show now; (3) twine that pinches the bale, with a slight bulge of straw on either side of each cord and a small shadow under it.
