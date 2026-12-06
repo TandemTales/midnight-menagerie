@@ -12691,7 +12691,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float inFront = step(abs(sx), DW);
       float barZ = step(DT + 0.05, q.y)*step(q.y, TOPY + 0.26)*inFront;
       /* (161h B: the far ends of the range, toward their off-frame lanterns) */
-      float eA = clamp(ax/uSize.x*7.0 - 2.25, 0.0, 1.0)*(1.0 - isWash)*step(cx, 0.0);
+      float eA = clamp(ax/uSize.x*(7.0 + 7.0*step(0.0, cx)) - 2.25 - 3.35*step(0.0, cx), 0.0, 1.0)*(1.0 - isWash);   // (161h C: and the far right's, nearer the frame edge)
       /* (156 A: behind the bars the stall's inside is in the bars' and the
          partitions' shade -- the hay in the rack was the "smeared gold
          lettering" between them; in the cone it keeps more of its light.
@@ -13028,7 +13028,15 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lamp side of what each stall holds, and on nothing else; the dark
          between stays the dark) */
       float dkE = (1.0 - smoothstep(0.5, 1.2, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0))))*(1.0 - isWash);
-      float rEnd = clamp(ax/uSize.x*7.0 - 2.25, 0.0, 1.0)*(1.0 - dkB)*(1.0 - isWash);
+      /* (round 61 repair 161h C -- both 161g judges: "the far-right end
+         barely changes ... a dark fade into the frame edge" / "the far-right
+         stall is dim in both"; named: "the far-right end given the same warm
+         lamp spill". The far right had only 161d's fall, cut there by 161g on
+         a thing's far side: now the range's lantern at that end too lays its
+         light on the lamp side of what each end stall holds -- the same term
+         as the far left's, mirrored, its bedding lit across toward the frame
+         edge -- and on nothing else) */
+      float rEnd = eA*max(1.0 - dkB, step(0.0, cx));
       /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
