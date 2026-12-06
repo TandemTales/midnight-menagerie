@@ -39241,7 +39241,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       tS *= (1.0 + 0.36*bS)*(1.0 - 0.55*grv);
       /* (150d D: the top the lit plane, a clear step over the front -- on the
          lit colour, raised, never the front dimmed to make the step) */
-      gWgShade = mix(1.0, tS*1.22, onX);
+      /* (round 61 repair 150i A, from 150h A -- both 150h judges in both
+         rooms took its tops "clearly lit above a mid front", "the lift stays
+         warm straw, not pale or milky". The top the lamp's plane, warm gold,
+         well over its front: the lit colour x1.45, was 1.22, its albedo warmed) */
+      gWgShade = mix(1.0, tS*1.45, onX);
+      c *= vec3(1.04, 1.00, 0.90);
     } else {
       /* the cut end: in its own shade (lit only when the key is round that
          side), warm -- its layers' seams, and the stalks' cut ends a
