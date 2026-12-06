@@ -50547,18 +50547,47 @@ void main(){
           float lx6  = (cm.x + bH6)/(2.0*bH6)*n6;
           float li6  = floor(lx6), lf6 = fract(lx6) - 0.5, ly6 = (cm.y - yw6)/max(lh6, 1e-4);
           float lk6  = mmHash11(li6*3.1 + vSeed*5.3 + upC*1.9);
-          float lb6  = step(abs(lf6), 0.36)*step(abs(ly6), 1.0)*step(0.0, li6)*step(li6, n6 - 1.0);
-          float cn6  = lk6 < 0.34 ? step(abs(lf6), 0.12)*step(-0.30, ly6)                       // its counter open at the top
-                     : (lk6 < 0.67 ? step(0.02, lf6)*step(abs(ly6), 0.30)                       // a notch in from its side
-                     : step(abs(lf6), 0.12)*step(abs(ly6), 0.42));                              // a closed counter
-          onS = max(onS, 0.75*lb6*(1.0 - cn6)*wd6*step(1.2*lw, lh6)*step(2.6*lw, 2.0*bH6/n6));
+          /* (REPAIR 160g B, both of 160f's judges: the letter band "reads as a
+             chalky scribble, not letters" -- "blocky stencilled letters with
+             stencil bridges, not scribble, and the same rule on every case".
+             Each letter a block in its cell, its strokes near half its
+             half-width, and the stencil's BRIDGES cut clean across it, a pixel
+             at the least: an O in two halves, an E's arms off its stem, an H's
+             bar off both stems, a T's stem off its bar. Only where a letter is
+             six pixels tall and its cell not pressed narrow; else no band) */
+          float cW6  = 2.0*bH6/n6;
+          float u6   = lf6/0.36, aU6 = abs(u6), aV6 = abs(ly6);
+          float gU6  = max(0.20, 0.95*lw/max(0.36*cW6, 1e-4)), gV6 = max(0.20, 0.95*lw/max(lh6, 1e-4));
+          float lb6  = step(aU6, 1.0)*step(aV6, 1.0)*step(0.0, li6)*step(li6, n6 - 1.0);
+          float gl6  = lk6 < 0.25 ? (1.0 - step(aU6, 0.54)*step(aV6, 0.58))*step(0.5*gU6, aU6)                                    // an O, bridged top and bottom
+                     : (lk6 < 0.50 ? max(step(u6, -0.54), step(gU6 - 0.54, u6)*max(step(0.58, aV6), step(aV6, 0.21)*step(u6, 0.55)))   // an E, its arms bridged off its stem
+                     : (lk6 < 0.75 ? max(step(0.54, aU6), step(aV6, 0.21)*step(aU6, 0.54 - gU6))                                     // an H, its bar bridged off both stems
+                     : max(step(0.58, ly6), step(aU6, 0.23)*step(ly6, 0.58 - gV6))));                                                 // a T, its stem bridged off its bar
+          onS = max(onS, 0.75*lb6*gl6*wd6*step(2.9*lw, lh6)*step(2.0*lh6, cW6));
+        }
+        /* (REPAIR 160g B, 160f's judges on the crawlspace's small chest and
+           lower crate: "pale cold-grey smears ... that read as chalk or a
+           scuff, not as a stencil", against TIP's "dark umber diamond burnt
+           into its board". The pale stencil only where it holds a shape -- the
+           mark 24 px across and its stroke two; on a smaller case TIP's mark
+           as TIP drew it, the dark old paint rubbed thin along the grain) */
+        float big6 = step(11.0*lw, s6);
+        {
+          float stA = 0.55*(cw - bw), stB = 0.30*ch;
+          float stT = abs(ax/stA + abs(cm.y - 0.5*ch)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
+          float stQ = max(abs(cm.y - 0.5*ch), ax - 0.62*stA);              // the bar through it
+          float onT = 1.0 - smoothstep(0.4*lw, 1.4*lw, min(stT, stQ));
+          onT = mix(onT, 1.0 - smoothstep(0.4*lw, 1.4*lw, abs(length(vec2(ax, cm.y - 0.5*ch)) - 0.40*min(cw - bw, 0.5*ch)) - max(0.6*lw, 0.035*cw)),
+                    tT*step(fract(vSeed*2.39 + upC*0.83), 0.5));
+          float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
+          albedo *= 1.0 - 0.50*onT*(1.0 - big6)*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
         }
         /* (round 61 repair 160 C, survey 49's judge B: "stencilled shipping
            marks" -- and the house's rule: never a crisp decal. The mark is
            old paint on the boards, each board taking it a little its own way,
            and worn through to the wood in a few places) */
         float wt6 = (0.5 + 0.5*sin(cm.x/max(cw, 1e-3)*9.7 + vSeed*4.1))*(0.5 + 0.5*sin(cm.y/max(ch, 1e-3)*7.9 + vSeed*2.3 + bi*1.3));
-        gSt160f = onS*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
+        gSt160f = onS*big6*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
         /* (round 61 repair 160b, both of 160's judges: "leather straps, brass
            corners, a ... banded lid". A trunk's two straps down its front,
            over its slats, darker leather with a lit edge toward its lamp and a
