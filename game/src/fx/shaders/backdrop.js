@@ -18300,6 +18300,7 @@ void main(){
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
+  float r134Sl = 1.0;   // (round 61 repair 134j A: the slate flags' own surface, laid on their light after 134i's knee, below)
   float r134Mk = 0.0;   // (round 61 repair 134f B: how far a sooty flag's mark takes its albedo down)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
@@ -21495,6 +21496,48 @@ void main(){
         float sTv = 0.5 + 0.5*sin(lp.x*37.0 + lp.y*17.0 + h2*6.3)*sin(lp.y*13.0 - lp.x*7.0 + h1*6.3);
         pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012
               - sIn*(0.30*(0.86 + 0.14*sin(lp.x*11.0 + h3*6.3)*sin(lp.y*9.0 + h2*6.3)) + 0.12*sTv*smoothstep(0.40, 0.50, sD)))*(1.0 - jl);
+      }
+      /* ROUND 61 REPAIR 134j A (both of 134i's judges, of the slate flags in
+         the fire pool and down the walk: still "tinted tiles" -- "give the
+         slate flags some texture of their own (pitting, a darker edge where
+         each flag dips at its joint)" / "each grey flag its own value and
+         some surface detail (pitting, a chipped arris, wear at the edges) so
+         it reads as one painted stone rather than a flat tile"). On a cool
+         flag in the hearth rows (past the rug, where 134i's knee holds them a
+         slate under the buff) and in the kitchen only, the slate its own
+         stone, drawn in PIXELS, for the hearth rows are past every one of the
+         near floor's pixel-sized terms:
+         - its own value in the family, a step of about +-8 levels by its own
+           hash, so no two slate neighbours sit equal;
+         - a few shallow pits -- the flag split in six cells, about half of
+           them holding one -- each a dark fleck 2 to 4 px across with its
+           lower lip, the wall facing the fire, lit;
+         - its edge falling to the joint: a soft darker dip a few px in from
+           each side (never on a lip already lit, never a black line);
+         - one or two arrises chipped at its far edge: a bite 5 to 8 px long,
+           its broken floor a step down and its rim on the fire's side lit.
+         All off the flag's own hashes: no noise tap. The buff flags, the
+         near floor and the scullery as they were. */
+      {
+        float slQ = (1.0 - smoothstep(0.0, 0.5, fract(kh*3.93 + 0.61)))*(1.0 - scl134)*smoothstep(4.0, 5.0, w.y)*(1.0 - jl)*(1.0 - bz);
+        vec2 kP134 = kc/mq;                                   // the flag's size in pixels
+        vec2 pg = kg*vec2(3.0, 2.0), pcl = floor(pg);
+        float ph = fract(dot(pcl, vec2(0.7548, 0.5698)) + kh*5.31 + h2*2.17);
+        vec2 pd = (kg - (pcl + 0.25 + 0.5*vec2(fract(ph*7.31), fract(ph*3.17)))/vec2(3.0, 2.0))*kP134;
+        float pr = 1.7 + 1.0*fract(ph*5.71);
+        float pD = (1.0 - smoothstep(0.70, 1.05, length(pd/vec2(1.4*pr, 0.75*pr))))*step(0.45, ph);
+        float pL = (1.0 - smoothstep(0.60, 1.05, length((pd + vec2(0.0, 0.75*pr + 0.9))/vec2(1.2*pr, 0.9))))*step(0.45, ph)*(1.0 - pD);
+        float eD = 1.0 - smoothstep(0.15, 1.0, min(kdx/(6.0*mq.x), kdy/(3.0*mq.y)));
+        float cx = mix(0.12 + 0.26*fract(h1*13.7 + kh), 0.58 + 0.28*fract(h2*11.3 + h3), step(0.5, kg.x));
+        float cOn = mix(step(0.35, fract(h3*9.13 + kh*4.7)), step(0.60, fract(h1*7.91 + h3*3.3)), step(0.5, kg.x));
+        vec2 cq = (kg - vec2(cx, 1.0))*kP134;
+        float cR = length(cq/vec2(4.0 + 3.0*fract(h1*5.3 + cx*3.1), 2.4 + 0.8*fract(h2*3.7)));
+        float cIn = (1.0 - smoothstep(0.80, 1.05, cR))*cOn;
+        float cRim = smoothstep(0.85, 1.05, cR)*(1.0 - smoothstep(1.15, 1.55, cR))*clamp(-0.6*cq.y, 0.0, 1.0)*cOn;
+        r134Sl = 1.0 + slQ*(0.18*(fract(h2*5.71 + kh*2.31) - 0.5)
+                     - 0.40*pD + 0.40*pL
+                     - 0.16*eD*(1.0 - litR*bnd)*(1.0 - cIn)
+                     - 0.30*cIn + 0.50*cRim*(1.0 - cIn));
       }
     }
 #endif
@@ -28155,6 +28198,7 @@ void main(){
     l134 *= l134;
     float f134c = 1.0 - q134s*smoothstep(0.06, 0.35, mmLum(f134)/max(mmLum(alb), 1e-4))*smoothstep(4.0, 5.0, w.y)*0.60*l134/(1.0 + l134);
     col *= f134c*vec3(1.0 - 0.20*(1.0 - f134c), 1.0, 1.0);
+    col *= mix(r134Sl, 1.0, rugCov);   // (134j A: the slate's own surface, on its whole light -- under the knee it was flattened)
   }
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
