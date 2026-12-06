@@ -18597,6 +18597,9 @@ void main(){
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
   float r121Lo = 0.0, r121Pd = 0.0, r121Wt = 0.0, r121Rm = 0.0, r121S = 0.0;   // (round 61 repair 121: each flag's own fall, the standing water, the wet round it, its meniscus, px in from its edge)
   vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
+  vec3 r163C = vec3(1.0);   // (round 61 repair 163 A: each tile's own colour, its luminance 1 -- laid at the tile's value, below)
+  float r163J = 0.0, r163Ms = 0.0;   // (repair 163 A: the joint's grout, crisp in pixels, inked on the lit colour; and the moss in the room's edge joints)
+  float r163Ar = 0.0, r163An = 0.0;   // (repair 163 B: each tile's lit arris and its shaded one, a chip's lit or dark nick in them -- on the lit colour)
 #endif
 #if MM_R25W == 2
   float r120Pet = 0.0;      // (round 61 repair 120: a rose petal over this pixel, for the marble's sheen below)
@@ -20488,6 +20491,20 @@ void main(){
     vec2 id = vec2(ix129*2.0 + rt129, row);
 #else
     vec2 cell = vec2(0.95, 0.70);
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 163b A: FLAGS, NOT BRICKS. Repair 163's paired judges,
+       of the conservatory seen from its gallery: "a field of small glowing
+       orange bricks in running bond"; "they lean toward brick paving". From
+       up there 163's 0.95 x 0.70 m module, every course slid by its own hash,
+       is a brick bond. In that view only -- the one room that sets
+       pal.moon154, uMoon154 -- the tiles are flags 1.60 x 1.24 m, about 1.7
+       of the old module each way, LAID SQUARE: no course slid, the joints run
+       through as a grid (wandering as the floor's joints always did). The palm
+       house, the vine house and the fight's own room keep 163's tiles: their
+       eyes are low and near, where 163's pieces already read large. */
+    float cv163 = step(0.001, uMoon154);
+    cell = mix(cell, vec2(1.60, 1.24), cv163);
+#endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * 0.30;
     float row = floor(ww.y/cell.y);
@@ -20498,6 +20515,9 @@ void main(){
        glasshouse floor -- which, now that the floor is in shot behind the
        fight, read as exactly the pixel stair-stepping this round removes.) */
     float ox  = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cell.x;
+#if MM_R25W == 3
+    ox *= 1.0 - cv163;   // (repair 163b A: the conservatory's flags laid square, no bond)
+#endif
     vec2 g  = vec2(fract((ww.x+ox)/cell.x), fract(ww.y/cell.y));
     vec2 id = vec2(floor((ww.x+ox)/cell.x), row);
 #endif
@@ -21847,7 +21867,104 @@ void main(){
 #if MM_R25W == 1 || MM_R25W == 3
     /* (round 25: each flag one stone, its own value, no cloud on it -- and
        its joint kept for the moss that grows in it) */
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 163 A: EACH TILE ITS OWN STONE, THE JOINTS TRULY DARK.
+       Survey 52, both weakest-judges: the glasshouse floor "a cold blue-grey
+       checker", "the dark is pale and milky ... no black grout", "every tile
+       top carries the same pale blue-grey highlight ... a milky halftone with
+       no middle values", "soft smeared tile joints"; asked for "worn
+       encaustic tile, terracotta and ochre". Each flag is a tile of its own
+       kind, by its own hash: most a warm terracotta or a dull ochre, a few a
+       slate, a few a buff tile inlaid in black (a lozenge band and a centre
+       dot, worn) -- never a checker -- each at its own value within its kind
+       (about +-12% of its mean, by a second hash) with a slight fall across
+       it, so the middle values come back. The joint a near-black grout drawn
+       in PIXELS along its own normal: 1 to 1.5 px wide wherever it is,
+       crisp, a far joint under a pixel drawn one pixel wide and fainter
+       (thinner by its cover, never a haze). Its cover (r163J) is inked again
+       on the lit colour below, where the lamps' sheen and the moon's pools
+       washed it grey. The tile's colour is laid in the albedo at the value
+       drawn here (r163C); r25Joint, the old joint, kept for the water's
+       fingers and 154's flanks. The Greenhouse's floor program only. */
+    {
+      vec2 mq = max(mpp, vec2(1e-5));
+      vec2 lp = g*cell;
+      float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
+      float kk = fract(h1*7.31 + slab*3.17);
+      float kOc = step(0.52, kk)*step(kk, 0.74), kSl = step(0.74, kk)*step(kk, 0.88), kEn = step(0.88, kk);
+      /* ROUND 61 REPAIR 163b B: ONE WORN MATERIAL, CALMER. 163's judges: "an
+         orange/blue patchwork"; "calm the saturation and the patchwork ... so
+         the pieces read as one worn material rather than brick paving". The
+         terracotta and the ochre a worn, dusty fired clay -- each kind's
+         chroma about four-fifths of 163's, and the two drawn a quarter of
+         the way toward each other's hue -- the slate a warm dark grey, the
+         encaustic's buff a step less bright; each tile's own warmer-or-cooler
+         step 0.06 where it was 0.10. The kinds' values as they were: one
+         material in several tones, no tile popping orange or blue */
+      r163C = mix(vec3(1.328, 0.938, 0.649), vec3(1.241, 0.968, 0.611), kOc);   // terracotta, ochre (each its luminance 1)
+      r163C = mix(r163C, vec3(1.150, 0.985, 0.800), kSl);                        // slate, a warm dark grey
+      r163C = mix(r163C, vec3(1.041, 0.888, 0.602), kEn);                        // the encaustic's buff (0.9 of its luminance: a step less bright)
+      r163C *= 1.0 + 0.06*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
+      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
+      /* the encaustic's inlay in black on the buff, laid to the tile's
+         edges as such a tile is, each tile its own by its hash: black
+         corners outside a lozenge, black quarter-rounds outside a circle,
+         or a black border round a square -- and in some a thin black line
+         inside it, at its own size. Never a small centred stamp */
+      vec2 ec = abs(lp - 0.5*cell)/(0.5*cell);
+      float mz = fract(h3*7.7);
+      float dz = mix(mix(ec.x + ec.y, length(ec)*0.80, step(0.34, mz)), max(ec.x, ec.y)*1.12, step(0.67, mz));
+      float fz = max(dot(mq, 2.0/cell), 1e-4);   // (repair 163b, the link: the inlay's pixel from the flag's size, not a derivative)
+      float rz = 0.90 + 0.12*fract(h2*5.3);
+      float inl = (clamp(0.5 + (dz - rz)/fz, 0.0, 1.0)
+                 + step(0.45, fract(h1*3.9))*clamp(0.5 + (0.035 - abs(dz - rz + 0.22))/fz, 0.0, 1.0))*kEn;
+      /* (ROUND 61 REPAIR 163 B: worn where feet went -- along the walk to the
+         fountain, a hashed few of the tiles' crowns a step lighter, the
+         encaustic's black worn thin there) */
+      float crw = clamp(1.4167 - 1.6667*length((lp - 0.5*cell)/(0.5*cell)), 0.0, 1.0)   // (repair 163b, the link: ramps, not smoothsteps)
+                * clamp(1.4545 - 0.4545*abs(w.x), 0.0, 1.0)*step(0.35, fract(h2*3.3 + h1*1.7));
+      v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw);
+      /* the joint: a pixel-sized grout line along its own normal */
+      vec2 hw = clamp(0.014/mq, 0.65, 0.8);
+      vec2 jc = clamp(0.5 + hw - vec2(dx, dy)/mq, 0.0, 1.0);
+      r163J = max(jc.x, jc.y);
+      /* ROUND 61 REPAIR 163 B: WEAR AND THE BARS IN THE SURFACE. Each tile's
+         arrises a pixel wide past its grout: the near one and the left one
+         (toward the eye and the key) lit, the far one and the right shaded
+         (r163Ar, r163An, on the lit colour below); here and there a CHIP, a
+         small nick out of an arris -- lit on the lit edge, dark on the shaded
+         one; in about one tile in twelve a hairline CRACK from an edge,
+         dark, tapering to nothing inside the tile, wandering a little. All
+         off the tile's own hashes, no noise. The glazing bars' shadow lies
+         on each tile at that tile's own height (r121Lo), so it steps at
+         every joint, and a lit arris breaks it (below) */
+      {
+        vec2 ab = clamp(1.6 - (vec2(dx, dy)/mq - hw), 0.0, 1.0)*(1.0 - r163J);
+        float nE = step(g.y, 0.5), lE = step(g.x, 0.5);
+        r163Ar = max(ab.y*nE, 0.7*ab.x*lE);
+        r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
+        float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
+        vec2 c1 = vec2(lp.x - cell.x*(0.20 + 0.60*fract(h3*5.1)), 1.2*mix(lp.y, cell.y - lp.y, cE));
+        float n1 = clamp(0.5 - (length(c1) - cell.y*(0.0714 + 0.0571*fract(h1*7.3)))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);   // (repair 163b A: a chip scaled with its flag -- 5 to 9 cm on 163's)
+        r163Ar = max(r163Ar, n1*(1.0 - cE));
+        r163An = max(r163An, n1*cE);
+        vec2 cn = normalize(vec2(1.0, 1.2*(h3 - 0.5)));
+        vec2 cd = lp - vec2(0.0, cell.y*(0.25 + 0.50*h2));
+        float ct = dot(cd, cn), cLn = cell.x*(0.45 + 0.30*fract(h2*7.7));
+        float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sin(ct*23.0 + h2*6.3);
+        float hC = 0.75*(1.0 - ct/cLn);
+        float crk = clamp(0.5 + hC - abs(cP)/max(length(vec2(-cn.y, cn.x)*mq), 1e-5), 0.0, 1.0)*clamp(hC*2.0, 0.0, 1.0)
+                  * step(0.0, ct)*step(0.917, fract(h1*13.7 + h3*2.1));
+        r163J = max(r163J, 0.80*crk);
+      }
+      pat = mix((1.225*v163 - 0.55)/0.90, -0.60, r163J);
+      cellv = 0.5;   // (the value is v163's: cellv's step is not laid twice)
+      /* the moss: only in the joints at the room's two sides, under the staging */
+      r163Ms = clamp(0.25*abs(w.x) - 2.125, 0.0, 1.0);
+    }
+#else
     pat = (0.44 + 0.62*slab) - joint*0.95 + (mmNoise(w*1.1 + slab*9.0) - 0.5)*0.08;
+#endif
     r25Joint = joint;
 #if MM_R25W == 3
     /* (round 61 repair 121: each flag laid a little out of true -- its own
@@ -24541,8 +24658,11 @@ void main(){
      colours go toward a deep moss as well (atmosphere.js). */
   {
     float Lf = mmLum(alb);
-    alb = mix(vec3(Lf)*vec3(1.04, 1.0, 0.92), alb, 0.30);
-    alb = mix(alb, vec3(0.55, 0.95, 0.40)*Lf*1.10, clamp(r25Joint, 0.0, 1.0)*0.85);
+    /* (ROUND 61 REPAIR 163 A: each tile in its own colour at the value drawn
+       in pat -- r163C, above; the joint's moss a deep green on its lit
+       colour, below, at the room's sides only, where it was a lit green line
+       in every joint) */
+    alb = r163C*Lf*0.99;
     /* ROUND 44 GRAFT (SPHENE's and EUCLASE's): THE LOWER FLOOR, DRESSED.
        Survey-8 judge 2: "light the lower floor (tiles with moss, a puddle
        catching the moon)". The moss does not stop at the joints in a house
@@ -24561,7 +24681,7 @@ void main(){
          noise tap -- the Greenhouse's fight was over the line on PYRITE's
          build, and these floors are most of its frame) */
       float cush = mC*smoothstep(0.35, 0.70, 0.5 + 0.25*sin(w.x*7.3 + 2.0*sin(w.y*5.1)) + 0.25*sin(w.y*6.7 + 1.7*sin(w.x*4.3)));
-      alb = mix(alb, vec3(0.30, 0.62, 0.22)*Lf*1.05, clamp(cush, 0.0, 1.0)*0.65);
+      alb = mix(alb, vec3(0.30, 0.62, 0.22)*Lf*1.05, clamp(cush, 0.0, 1.0)*0.65*r163Ms);   // (repair 163 A: the moss at the room's sides, in its dark corners -- not over the court's tiles)
       vec2 deP = vWorld.xz - uCamera.xz;
       float aP = dot(deP, uNearFwd);
       float cP = deP.x*(-uNearFwd.y) + deP.y*uNearFwd.x;
@@ -24597,7 +24717,7 @@ void main(){
       r121Rm = (1.0 - smoothstep(0.5, 2.0, s121))*r121Pd*clamp(-dFdy(s121)*0.7, 0.0, 1.0);
       float Lw121 = mmLum(alb);
       alb = mix(alb, max(mix(vec3(Lw121), alb, 1.60), vec3(0.0))*0.84, max(r121Wt, r121Pd));
-      vec2 rb = vec2(vWorld.x + vWorld.z*0.30, vWorld.z);
+      vec2 rb = vec2(vWorld.x + vWorld.z*0.30 + 2.0*r121Lo, vWorld.z);   // (repair 163 B: on each tile at its own height, r121Lo -- the shadow steps at the joint)
       vec2 rbf = abs(fract(rb/vec2(0.92, 1.40)) - 0.5)*vec2(0.92, 1.40);
       float rib = abs(fract(rb.x/3.68) - 0.5)*3.68;
       r44Bar = max(1.0 - smoothstep(0.030, 0.030 + mp*1.3, min(rbf.x, rbf.y)),
@@ -26942,6 +27062,10 @@ void main(){
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
   vec3 lb95 = vec3(0.0);   // (round 61 repair 95: the warm lamps at a longer fall-off -- THE BATH HALL'S LEFT FLOOR)
 #endif
+#if MM_R25W == 3 && MM_PAT == 2
+  float cv163L = 0.55*step(0.001, uMoon154)*(1.0 - uIsCeiling);   // (repair 163b C, below: how far past its pool a warm lamp goes over to the moon's cool)
+  vec3 bk163 = vec3(0.96, 1.00, 1.04)*(1.0 - 0.45*r44Bar);         // (and that cool, the glazing bars' shadow across it)
+#endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
 #if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it) */
@@ -26950,6 +27074,26 @@ void main(){
     vec2 d = w - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
+    vec3 LC = uLightCol[i];
+#if MM_R25W == 3 && MM_PAT == 2
+    /* ROUND 61 REPAIR 163b C: THE LAMP'S WARMTH IN ITS POOL. 163's judges, of
+       the conservatory: "the lamp's orange fills the whole middle floor as a
+       garish glow and sits on the cold edges like a second layer"; "the
+       lamp's colour kept in a pool near the lamp and not across the whole
+       floor". The warm lamp by the fountain reaches 9 m, and at 5 m it still
+       laid 70% of its orange. In the conservatory's view (uMoon154) a warm
+       lamp keeps its colour within about a third of its reach -- its own pool
+       -- and past that its light on the floor goes over, at the same
+       luminance, to the moon's cool through the glass, with the glazing
+       bars' shadow (r44Bar) across it as across the moon's own. So the warm
+       pool and the cold flanks are one stone lit from two sources. Nothing
+       dimmed in the pool; the light's strength kept everywhere but under a
+       bar. Its sheen and its glint go over with it. */
+    {
+      float pf163 = cv163L*clamp(2.5*dist/L.z - 0.75, 0.0, 1.0)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0);   // (0.30 to 0.70 of its reach)
+      LC = mix(LC, vec3(mmLum(LC))*bk163, pf163);
+    }
+#endif
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
     lb95 += uLightCol[i]*(clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0)*L.w/(1.0 + dist*dist/(L.z*L.z*1.5625)));
 #endif
@@ -26986,7 +27130,7 @@ void main(){
     c134 += alb*uLightCol[i]*(att*1.05*step(uLightCol[i].r + 0.05, uLightCol[i].b));   // (repair 134c A: a cold lamp -- the moon at the window -- gathered apart)
     f134 += alb*uLightCol[i]*(att*1.05*step(2.0, L.w));   // (and the range's fire, the one lamp over 2: half its light keeps its orange)
 #endif
-    col += alb * uLightCol[i] * att * 1.05;
+    col += alb * LC * att * 1.05;
     if (uIsCeiling > 0.5) continue;
     /* The wet-floor smear: a vertical mirror of every lamp, pulled toward the
        camera. At the Foyer's gloss of 0.62 it was the loudest thing on the
@@ -26999,7 +27143,7 @@ void main(){
     col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK * (1.0 + puddle*3.0);
 #elif MM_R25W == 3 && MM_PAT == 2
     float streak = exp(-abs(d.x + ripX)*smear*wideK) * exp(-max(d.y, 0.0)*lenK);
-    col += reflA * uLightCol[i] * att * streak * uGloss * 3.4 * uWet * wetK;
+    col += reflA * LC * att * streak * uGloss * 3.4 * uWet * wetK;
     /* (round 61 repair 121: and in the glasshouse's standing water each lamp
        itself, a tight bright column drawn from its foot toward the eye -- the
        eye's own way across the floor, not the room's axis -- laid on the
@@ -27038,7 +27182,7 @@ void main(){
     float kS = dist / max(L.z, 0.001);
     if (kS > 2.0) continue;
     vec3 ldir = normalize(vec3(-d.x, 3.0, d.y));
-    col += mmSpec(N, ldir, V, uLightCol[i], att, uGloss*0.9, specP) * wetK * specK
+    col += mmSpec(N, ldir, V, LC, att, uGloss*0.9, specP) * wetK * specK
          * (1.0 - smoothstep(1.6, 2.0, kS))
 #if MM_RUND == 1 && MM_PAT == 0
          * mix(1.0, gr140, k140*b140)   // (repair 140 B: the cold sheen along the grain, not a glaze)
@@ -27624,6 +27768,12 @@ void main(){
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   drawn *= 1.0 - gGrvCov;            // (round 43: the flags' joints do not run on over a grave's kerb or mouth)
   drawn.x *= 1.0 - r129Lit;          // (round 61 repair 129b A: a cut's ink on its shaded wall only, never across its lit one)
+#endif
+#if MM_R25W == 3 && MM_PAT == 2
+  /* (round 61 repair 163 A: the glasshouse's grout is inked per pixel on
+     the lit colour, r163J -- this ink from the quads' derivative laid a
+     second, soft line a pixel off it on its near side; its lit lip kept) */
+  drawn.x = 0.0;
 #endif
   col *= 1.0 - drawn.x * uInk * 0.40;
   col += col * drawn.y * uLip * 0.40;
@@ -28549,7 +28699,7 @@ void main(){
     /* (round 44 graft: the bars' shadow is the roof's one lattice, r44Bar,
        EUCLASE's -- the same that crosses the lamps' moon shafts -- not a
        second grid of PYRITE's laid over it) */
-    float barS = r44Bar * mmLod(0.66, pxG);
+    float barS = r44Bar * mmLod(0.66, pxG) * (1.0 - 0.85*r163Ar);   // (repair 163 B: a tile's lit arris, or its lit chip, stands up out of the bar's shadow)
     float pane = 0.45 + 0.55*mmHash21(floor(gp) + 7.0);
     float cloud = 0.70 + 0.30*sin(gq.x*0.21 + 0.7*sin(gq.y*0.17));
     vec3 moonG = vec3(0.30, 0.46, 0.58);
@@ -28605,6 +28755,11 @@ void main(){
        the lamp loop); the lip on its far side a thin lit edge; and here and
        there a fallen leaf afloat. In place of round 44's dark fill and the
        pool's own copy of the roof (the same roof, now one drawing) */
+    /* (ROUND 61 REPAIR 163 A: the grout inked on the lit colour -- the
+       lamps' sheen and the moon's pools laid it grey; at the sides a deep
+       moss green, never lit) */
+    col *= (1.0 - r163J*(0.95 - 0.20*r163Ms))*(1.0 + 0.60*r163Ar)*(1.0 - 0.70*r163An);   // (repair 163 B: and the arrises, lit and shaded)
+    col = mix(col, vec3(mmLum(col))*vec3(0.50, 1.25, 0.40), r163J*r163Ms*0.80);
     if (r121Pd > 0.0) {
       float e121 = max(uCamera.y - vWorld.y, 0.5);
       float cv = e121/max(length(vWorld - uCamera), 0.5);   // (the sine of the eye's angle down onto the water)
