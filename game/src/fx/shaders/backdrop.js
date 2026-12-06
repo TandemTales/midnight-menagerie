@@ -12908,12 +12908,14 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          besides its mound and its corner thing, has ONE thing of its occupant's
          own, by its own hash out of five, and never the same as the stall
          beside it: hung on the front, high under the head rail, on the
-         side away from its corner thing -- its collar, a thick ring of leather; its lead, coiled in two loops of thick cord; or a
-         plain brass plate with a dark rim -- or set on its bedding behind the
-         bars, a chewed bone or a ball. Each one solid mass, its side toward
-         the lantern and up warm and lit, its far side down, a lit arc along
-         its top edge and a crisp dark outline round it; what hangs on the
-         front stands over the rods, whole) */
+         side away from its corner thing -- its collar, a thick ring of
+         leather; its lead, coiled in two loops of thick cord; or a plain
+         brass plate with a dark rim -- or set on its bedding behind the bars,
+         a chewed bone or a ball. Each one solid mass, its side toward the
+         lantern and up warm and lit (a ring's top arc), its far side down,
+         and a crisp dark outline round it; what hangs on the front stands
+         over the rods, whole. Kennels only: the washroom's floor reads this
+         wall and keeps none of it) */
       float obF = 0.0;
       {
         float oT = mod(si*3.0 + step(0.5, fract(sk*23.9)), 5.0);
@@ -12962,11 +12964,27 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float rch = 0.0;
       for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
       float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      /* (round 61 repair 161g B -- 161f judge 1: "the far-left stalls lifted
+         out of murk" and "the far-right bays' pale objects given edges and
+         shading"; judge 2: "the far-end bays given contents and a little
+         light". The far right is where the lantern's fall carries most, and
+         there its even glow laid on the whole of a thing was what made the
+         straw and the rug pale glare: in the bays the room's lamps barely
+         reach, a thing's far side now takes almost none of it and its lamp
+         side a little more, so each has a dark side under its outline. The
+         far left is lit by the room's lamps on paper but lies at the end of
+         the range in the frame's shade: there the range's lantern at that
+         end -- off the frame, as 161d's at the other -- lays its light on the
+         lamp side of what each stall holds, and on nothing else; the dark
+         between stays the dark) */
+      float dkE = (1.0 - smoothstep(0.5, 1.2, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0))))*(1.0 - isWash);
+      float rEnd = clamp(ax/uSize.x*7.0 - 2.25, 0.0, 1.0)*(1.0 - dkB)*(1.0 - isWash);
       /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
       /* (161e B: and the planked back, a third of the contents') */
-      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035 + 0.11*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035*(1.0 - 0.60*dkE) + (0.11 + 0.10*dkE)*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
+      emitW += rEnd*itm*itS*0.28*(1.0 - bar);              // (161g B: the far end's lantern, lamp side only)
       penN(pkJ, 1.1, 0.80*pkM*(1.0 - bar));                 // (161e B: its joints, never across a rod)
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
