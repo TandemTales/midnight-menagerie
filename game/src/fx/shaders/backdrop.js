@@ -49804,7 +49804,11 @@ void main(){
       /* (repair 160: a trunk's slats honey oak. Repair 160b: honey, never
          cream -- and a tea chest's frame nailed battens of its own wood, as the
          crate's, its TIN only the narrow strip bent over each outer edge) */
-      albedo = mix(albedo, vec3(0.96, 0.56, 0.26)*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
+      /* (round 61 repair 160c, both of 160b's judges: the near trunks' slats
+         "pale and beige across its top and front", the far cases "beige and
+         flat under the lamp". The slats a darker oak, nearer the leather they
+         frame -- the nearer the case, the nearer its leather's value) */
+      albedo = mix(albedo, mix(vec3(0.84, 0.47, 0.22), vec3(0.72, 0.37, 0.18), smoothstep(12.0*lw, 30.0*lw, cw))*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
       {
         float tnW = max(0.30*bw, 1.4*lw);
         float tnE = min(cw - ax, min(cm.y, ch - cm.y));      // in from the front's nearest edge
