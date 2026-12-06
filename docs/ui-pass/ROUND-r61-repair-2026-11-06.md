@@ -3574,3 +3574,35 @@ Named next:
 These became repair 150j.
 
 Merged as `c81a5924` (auto-merged with 161f in backdrop.js). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, steam-deck exit 0. The tip against 150i's after-captures: foyer and washroom 0 px > 8, kennels only rows 153-259 (161f's stall wall). The tip against 161f's tip: only the bale tops (kennels 228,301-574,601; washroom 914,412-1214,547). The windowed run matches the tip (0 px).
+## Repair 160f: 160e's plank tones and stencils alone, the stencils bolder -- won two rooms, lost the crawlspace; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-160f.md`. It came from 160e, where darkening the far fronts lost where it was seen and the stencils won. Judges asked for "a heavier, chalky, partly worn-off stroke and a word or number band".
+
+- What draws them: the passages prop program (cases).
+- `112217ab` A: 160e's B, re-typed by hand onto `c51b3f5e`, with none of 160e's A. The plank tones (`gPk160e`) are laid after the ceiling. Two fronts the straight port had pushed out of range are back within +/-3 of TIP: a crate's boards are scaled back to their own mean, and a tea chest's two sheets sit about the mean of TIP's own two tones.
+- `66f35916` B: bolder stencils.
+  - Stroke half-width is max(0.10 of the mark, 1.05 line widths), at least about 2.3 px.
+  - The diamond keeps its bar; a small diamond draws only the bar's two ends.
+  - Half the tea chests get a triangle as wide as it is tall, at most 0.44 of the face.
+  - Half the cases get a band of 3-5 blocky letters.
+  - The paint is chalky (62% toward grey), laid through a new `gSt160f`: x1.55 the board where it is lit, x0.58 in deep shade. Worn off in clean-edged patches.
+- Link: passages prop DXBC slots 4965 -> 5132 (+3.4%); link 4.03 -> 4.02 s.
+- Measured (motes off): fronts within +/-3 of TIP on every case.
+- Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0.
+- Controls: foyer and closet 0 px; the kitchen 2 px in the plain capture (as in 160e), 0 motes off.
+
+Paired, two blind judges, motes off (new = B passage, A library, B crawlspace). By room:
+- Passage: new, by 1 with both.
+- Library: new, by 1 with both.
+- Crawlspace: old by 1 with judge 2, a tie with judge 1.
+
+Where a mark lands large on a near front it won: the triangle and diamonds "read as marked shipping crates where A's are bare brown boxes". On the small crawlspace tea chest and the right stack's lower crate the new marks are "pale cold-grey smears ... chalk or a scuff, not a stencil" / "a whitish smudge", against TIP's "dark umber diamond burnt into its board".
+
+Against 160f everywhere, from both judges:
+- The paint is "too cool and too light ... chalk or grey-lavender on red-brown wood rather than old paint".
+- The passage's letter band "reads as a chalky scribble, not letters".
+
+Not merged, because the room it lost is the stencil itself failing on small cases (as with 160e). It continues as repair 160g, built on 160f's branch:
+- the paint warmed toward a dirty cream or ochre;
+- a mark only where it can hold a clean shape, with TIP's umber diamond kept on small cases;
+- the letter bands as blocky stencil letters with bridges, only where they resolve.
