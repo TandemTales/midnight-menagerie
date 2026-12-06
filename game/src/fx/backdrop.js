@@ -407,21 +407,71 @@ function caseClear160b(placed, lens) {
    and strength over its distance, as PROP_FRAG's mmAtten weighs them -- on
    the lens's right (a half on the seed's fraction) or its left, so each
    case's lit side and lit edges turn to its own lamp.) */
+function caseLamp160(p, lights, lens) {
+  let best = null, bw = -1;
+  for (const L of lights) {
+    const r = L.radius || 4, d2 = (L.x - p.x) ** 2 + (L.z - p.z) ** 2;
+    const wt = (L.intensity ?? 1) / (1 + d2 / (r * r));
+    if (wt > bw) { bw = wt; best = L; }
+  }
+  return best && ((best.x - p.x) * lens.rx + (best.z - p.z) * lens.rz) > 0 ? 0.5 : 0;
+}
 function caseKinds160(placed, lights = [], lens = { rx: 1, rz: 0 }) {
   const cases = placed.filter((p) => p.shape === 8 && !p.hang);
   for (const side of [-1, 1]) {
     const row = cases.filter((p) => (p.x < 0 ? -1 : 1) === side).sort((a, b) => b.z - a.z);
     row.forEach((p, i) => {
       const f = p.seed - Math.floor(p.seed);
-      let best = null, bw = -1;
-      for (const L of lights) {
-        const r = L.radius || 4, d2 = (L.x - p.x) ** 2 + (L.z - p.z) ** 2;
-        const wt = (L.intensity ?? 1) / (1 + d2 / (r * r));
-        if (wt > bw) { bw = wt; best = L; }
-      }
-      const right = best && ((best.x - p.x) * lens.rx + (best.z - p.z) * lens.rz) > 0 ? 0.5 : 0;
+      const right = caseLamp160(p, lights, lens);
       p.seed = (i + (side > 0 ? 1 : 0)) % 3 + 3 * Math.min(2, Math.floor(p.seed / 3.34)) + right + 0.49 * f;
     });
+  }
+}
+
+/* ROUND 61 REPAIR 160c D: A CASE PUT AWAY UNDER EACH SIDE TABLE (both of
+   survey 50's judges on the passage: "the space under the left table is now
+   empty ... the space under the right table is empty as well", "a black
+   void" -- 160b C walked the cases out from behind the tables, and the
+   corner under each went bare). After the kinds are dealt: under each of the
+   passage's side tables (66, seed 40-60) the lens sees, a low case seated
+   fully under it -- a steamer trunk, or a tea chest where the case nearest
+   it down its wall is a trunk -- its front clear of the legs (inside 0.36 of
+   the table's height either side; wfServTable's legs at +-0.49 of 1.25 m)
+   and under the apron (its foot 0.655 of 1.25 m), set a hand behind the
+   table so the table draws over it, nothing above it (pcDeal's upper
+   switched off by the seed), no contact shadow of its own (the table's is
+   there). Layout only: rand() is not drawn. */
+function caseUnder160c(placed, lights = [], lens) {
+  if (!lens || lens.fx == null) return;
+  const h3 = (s) => { const v = s * 2.2361 + 0.083; return v - Math.floor(v); };
+  const h2 = (s) => { const v = s * 1.6180 + 0.519; return v - Math.floor(v); };
+  const tables = placed.filter((p) => p.shape === 66 && !p.hang && p.seed > 40 && p.seed <= 60);
+  for (const t of tables) {
+    if (placed.length >= MAX_PROPS) return;
+    const ty = t.y || 0;
+    if ((t.x - lens.ex) * lens.fx + (ty - lens.ey) * lens.fy + (t.z - lens.ez) * lens.fz < 0.5) continue;   // (behind the lens)
+    const side = t.x < 0 ? -1 : 1;
+    const near = placed.filter((p) => p.shape === 8 && !p.hang && (p.x < 0 ? -1 : 1) === side)
+      .sort((a, b) => Math.abs(a.z - t.z) - Math.abs(b.z - t.z))[0];
+    const kind = near && Math.floor(near.seed) % 3 === 1 ? 0 : 1;   // (1 a trunk, long and low; 0 a tea chest)
+    /* pcDeal: a trunk's lower case 0.39-0.46 of its quad either side and
+       0.29-0.38 of it high, no upper where h2 < 0.45; a tea chest's 0.24-0.30
+       and 0.50-0.64, none where h3 < 0.62 -- the seed's fraction found to
+       clear those with room to spare */
+    const right = caseLamp160(t, lights, lens);
+    let seed = kind + right;
+    for (let f = 0; f < 0.49; f += 0.003) {
+      const s = kind + right + f;
+      if (kind === 1 ? h2(s) < 0.38 : h3(s) < 0.55) { seed = s; break; }
+    }
+    const loY = kind === 1 ? 0.39 + 0.07 * h2(seed) : 0.24 + 0.06 * h2(seed);
+    const loZ = kind === 1 ? 0.29 + 0.09 * h3(seed) : 0.50 + 0.14 * h3(seed);
+    const T = t.h / 1.25;                            // (metres per nominal metre of the table)
+    const half = (kind === 1 ? 0.36 : 0.30) * T;     // its front's half-length
+    const high = (kind === 1 ? 0.44 : 0.50) * T;     // and its height, under the apron's 0.655
+    const w = half / loY, h = high / loZ;
+    const slack = Math.max(0.44 * T - half, 0);      // (inside the legs, toward the room)
+    placed.push({ shape: 8, x: t.x - side * 0.6 * slack, y: ty, z: t.z - 0.15, w, h, seed, tone: t.tone ?? 0.94, noShd: 1 });
   }
 }
 
@@ -2909,6 +2959,7 @@ export class Backdrop {
       .concat(this._layoutProps(pal, room, rand, fixtures)).slice(0, MAX_PROPS);
     if (pal.regionKey === 'passages') caseClear160b(placed, this.lens);   // (round 61 repair 160b C)
     if (pal.regionKey === 'passages') caseKinds160(placed, pal.lights || [], this.lens);   // (round 61 repair 160)
+    if (pal.regionKey === 'passages') caseUnder160c(placed, pal.lights || [], this.lens);   // (round 61 repair 160c D)
     this._setPropProgram(placed, pal.regionKey);
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,
