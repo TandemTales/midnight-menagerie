@@ -38022,25 +38022,55 @@ float ydBalesSD(vec2 m, float seed, out float part){
   float rgU = sF/0.030 + 0.55*sin(sF*37.0 + seed*1.3);
   float rgF = fract(rgU)*2.0 - 1.0;
   bale -= fqF*(mmHash11(floor(rgU)*3.71 + seed*0.37 + tpF*1.9) - 0.40)*0.020*(1.0 - rgF*rgF)*clamp(1.0 - abs(bale)/(0.04*fqF), 0.0, 1.0);
+  /* (round 61 repair 161b -- both repair 161 judges: on the upper bales' top
+     edges "the stalks stand in an even, comb-like row that reads a little
+     like a fringe pasted on". One run of cells now, each its own kind: a
+     fifth a single long straggler (32-48 mm), about a third bare (many in one
+     stretch, few in the next, two slow waves at no common period), the rest
+     a tuft of 3 to 6 stalks out of one clump (roots 5 mm apart, fanning a
+     different step each, every stalk its own length, 8-28 mm) -- so the edge
+     goes tuft, gap, straggler, gap at no pitch. A straggler takes the upper
+     half of 161's tones and a stalk's width a step up (7 mm at the root, 4 at
+     the end), so a long stalk reads whole and lit on the dark wall. Each
+     pixel looks at its own cell and the nearer neighbour, so a leaning tuft
+     is drawn whole; in a tuft it takes the stalk whose lane it is in, the
+     lanes widening with the fan. The foot's splay, the tones and the pen are
+     161's) */
+  /* (161b: how far out from that edge, for the stalks. Past a few cm the
+     bale's own distance is ydBale's cheap far estimate, which steps where
+     the search gives way to it -- a long stalk crossing that step was cut in
+     two, its end left floating as a dot. Out there the box's own reach is taken
+     (the most of its height over the back edge and its reach past either
+     side), with the bale's ragged edge carried on it, so a stalk runs whole
+     and none stands off in the air past a corner) */
+  float bR = min(b0, b1);
+  float vyF = (max(bR, max(rF.y - HF - DF, max(-LF - rF.x, rF.x - LF - 0.9*DF))) + bale - bR)/fqF + 0.004;
   float fS = 1e3;
+  float cuF = sF/0.022;
   for (int l = 0; l < 2; l++){
-    float cu = sF/0.024 + float(l)*0.5;
-    float ci = floor(cu);
-    vec2 hh = mmHash22(vec2(ci*1.71 + float(l)*7.3 + tpF*3.1, seed*0.53));
+    float ci = floor(cuF) + float(l)*(fract(cuF) < 0.5 ? -1.0 : 1.0);
+    vec2 hh = mmHash22(vec2(ci*1.71 + tpF*3.1, seed*0.53));
     float h3 = fract(hh.x*7.13 + hh.y*3.71);
+    float kd = fract(hh.y*5.3 + hh.x*1.7);   // (the cell's kind: bare, a straggler, a tuft)
+    /* (a straggler below 0.22; then the bare cells, more in one stretch and
+       fewer in the next; a tuft above them) */
+    float tuf = step(0.60 + 0.15*sin(ci*1.13 + seed) + 0.10*sin(ci*0.47 + seed*2.1), kd);
+    float nS = 1.0 + tuf*(2.0 + floor(4.0*fract(h3*21.7)));
     float ft = (1.0 - tpF)*smoothstep(0.10, 0.03, rF.y);   // (at a side's foot, on the flags)
-    vec2 v = vec2(sF - (ci + 0.15 + 0.70*hh.x - float(l)*0.5)*0.024, bale/fqF + 0.004);
+    vec2 v = vec2(sF - (ci + 0.15 + 0.70*hh.x)*0.022, vyF);
     float an = (hh.y - 0.5)*1.5;
-    vec2 dir = normalize(mix(vec2(sin(an), cos(an)), vec2(-0.86, 0.50), ft));
-    float Ls = (0.010 + 0.028*h3)*(1.0 + 0.6*ft);
-    float tA, tB;
-    float dA = wgSegT(v, vec2(0.0), dir*Ls, 0.0062, 0.0034, tA);
-    /* (a tuft: one cell in two a second stalk out of the same root, its own lean, shorter) */
-    float a2 = an + (0.45 + 0.50*fract(h3*5.3))*sign(hh.x - 0.5);
-    float dB = wgSegT(v, vec2(0.0), vec2(sin(a2), cos(a2))*Ls*(0.55 + 0.40*fract(h3*9.7)), 0.0056, 0.0032, tB)
-             + step(fract(h3*3.3), 0.50) + ft*1e3;
-    float dd = fqF*min(dA, dB) + step(fract(hh.y*5.3 + hh.x*1.7), 0.20);   // (a few cells bare)
-    if (dd < fS) { fS = dd; gYdFr = vec2((0.55 + 0.70*fract(h3*13.1))*(1.0 - 0.55*ft)*(0.80 + 0.30*tpF), dA < dB ? tA : tB); }
+    vec2 d0 = normalize(mix(vec2(sin(an), cos(an)), vec2(-0.86, 0.50), ft));
+    float fn = 0.16 + 0.16*fract(h3*5.3);   // (this tuft's fan, a stalk)
+    float cS = (nS - 1.0)*0.5;
+    float si = clamp(floor((v.x - v.y*d0.x/d0.y)/(0.0050 + max(v.y, 0.0)*fn) + cS + 0.5), 0.0, nS - 1.0) - cS;
+    float hs = fract(h3*9.7 + si*0.618);
+    float ai = an + si*fn*(0.70 + 0.60*hs);
+    vec2 dir = normalize(mix(vec2(sin(ai), cos(ai)), vec2(-0.86, 0.50), ft));
+    float Ls = mix(0.032 + 0.016*h3, 0.008 + 0.020*hs, tuf)*(1.0 + 0.6*ft);
+    float tA;
+    float dA = wgSegT(v - vec2(si*0.0050, 0.0), vec2(0.0), dir*Ls, 0.0072 - 0.0016*tuf, 0.0042 - 0.0010*tuf, tA);
+    float dd = fqF*dA + step(0.22, kd)*(1.0 - tuf);   // (the bare runs)
+    if (dd < fS) { fS = dd; gYdFr = vec2((0.80 - 0.25*tuf + (0.45 + 0.25*tuf)*fract(h3*13.1 + si*0.37))*(1.0 - 0.55*ft)*(0.80 + 0.30*tpF), tA); }
   }
   /* (round 61 repair 97, survey 30's two judges: "no straw ends, no loose
      wisps". A few loose stalks stand off the top bale's back edge and off
