@@ -21903,9 +21903,9 @@ void main(){
          material in several tones, no tile popping orange or blue */
       r163C = mix(vec3(1.328, 0.938, 0.649), vec3(1.241, 0.968, 0.611), kOc);   // terracotta, ochre (each its luminance 1)
       r163C = mix(r163C, vec3(1.150, 0.985, 0.800), kSl);                        // slate, a warm dark grey
-      r163C = mix(r163C, vec3(1.157, 0.987, 0.669), kEn);                        // the encaustic's buff
+      r163C = mix(r163C, vec3(1.041, 0.888, 0.602), kEn);                        // the encaustic's buff (0.9 of its luminance: a step less bright)
       r163C *= 1.0 + 0.06*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
-      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl - 0.10*kEn)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
+      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
       /* the encaustic's inlay in black on the buff, laid to the tile's
          edges as such a tile is, each tile its own by its hash: black
          corners outside a lozenge, black quarter-rounds outside a circle,
