@@ -52440,6 +52440,28 @@ void main(){
     col *= mix(vec3(1.0), mix(vec3(0.80, 1.07, 0.82), vec3(0.97, 1.05, 0.70), 0.60*wm162), cw162*0.90);
     col += gTopLf96*vec3(0.80, 1.00, 0.82)*moonP*mt162b*CW162B*cw162*mix(1.0, mix(0.70, 1.25, ssl162*(1.0 - scr162)), fs162b);
     col *= mix(vec3(1.0), vec3(0.40, 0.53, 0.55), 0.92*ub162*rf162);
+    /* ROUND 61 REPAIR 162c A: DARK UNDER, GREEN-LIT ON TOP. Both of 162b's
+       judges: a lit top or underside "drifts toward a pale, milky
+       grey-green" -- "keep the undersides of the tiers and balls near-black
+       while brightening only the crowns", "stop crown tops from going grey
+       or chalky white, so every far ball and tier reads as yew rather than
+       stone". So, by the pixel's place in its own ball or tier:
+       (1) the lower part, from a little under the middle down, a step
+           deeper into the yew's dark inside, the green held (the blue and
+           red taken down more than the green, never toward grey);
+       (2) the crown cap (the upper third and the turn into it) a
+           saturated mid yew-green: its chroma raised about its own
+           luminance, a third of the way to the yew's own leaf green, and
+           its brightest taken down a little -- the sky's grey off it, its
+           light kept on the lamp's side, where it is the most. */
+    float ym162c = mmLum(gTopLf96*vec3(0.80, 1.00, 0.82)*moonP)*CW162B + 1e-4;
+    float lo162c = smoothstep(-0.05, -0.50, ty162)*rf162*smoothstep(0.045, 0.085, mmLum(col)/ym162c);
+    col *= mix(vec3(1.0), vec3(0.42, 0.74, 0.40), lo162c);
+    float yl162c = mmLum(col);
+    col = mix(col, yl162c*mix(vec3(0.55, 1.18, 0.52), vec3(0.80, 1.14, 0.42), 0.5*wm162), 0.28*rf162);
+    float cp162c = smoothstep(0.10, 0.60, ty162)*rf162;
+    vec3 cs162c = max(vec3(yl162c) + (col - vec3(yl162c))*1.60, vec3(0.0));
+    col = mix(col, cs162c*mix(0.92, 1.04, wm162)*mix(2.00, 1.84, step(0.55, gTopKind))/(1.0 + mix(0.55, 0.40, step(0.55, gTopKind))*yl162c/ym162c), cp162c);
 #endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
