@@ -12824,7 +12824,18 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         emitW += eye*2.8;
       }
       /* the bars over the half door, round iron catching the lantern */
-      float bs = mod(sx + 0.055, 0.11) - 0.055;        // across the bar, + toward +u
+      /* (round 61 repair 161f A -- both 161e judges: the heavier bars "chop
+         the same bedding into a row of dashes" / "a barcode of stripes, so
+         the rug and pail read as noise"; both: "fewer, more widely spaced
+         bars so each stall's contents read between them as whole shapes".
+         A rod every 11 cm was sixteen to a stall, 2.6 px of iron in every
+         6.5 px at 1x. Now half as many: each stall its own count, seven or
+         eight across the opening, evenly spaced within it (about 22-25 cm,
+         a gap four to five times the rod), and each stall its own phase, so
+         no two stalls set their rods alike and the row never repeats; the end
+         rods a quarter to three-quarters of a gap off the posts) */
+      float bP = 2.0*DW/(7.0 + floor(2.0*fract(sk*53.1)));
+      float bs = mod(sx + DW + bP*(0.25 - 0.50*fract(sk*61.7)), bP) - 0.5*bP;   // across the bar, + toward +u
       float bp = abs(bs);
       /* (156 A: round iron -- a dark core, a lit edge on the side toward
          the lantern, bright in its cone and a glint outside it; no light
@@ -12854,9 +12865,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          silhouette, its cover taken over the pixel's width as the rod's is --
          every row of the rod has its lit pixel, brightest in the lantern's
          cone, fading out of it) */
-      float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(bP, px);
       float bA = min(0.9*px, 1.2*BR), bsl = bs*lside;
-      float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
+      float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(bP, px);
       /* (round 61 repair 161d C -- 161c's judge 2: "a slightly brighter,
          steadier highlight and a darker core"; judge 1: "a darker, harder
          iron finish ... and a visible top and bottom fixing, so they read as
@@ -12865,7 +12876,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lantern reaches; and where each bar enters the head rail and the
          door's top rail, a collar of darker iron a little wider than the
          rod, the lit edge stopping at it) */
-      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(0.11, px)
+      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(bP, px)
                 * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
       bE *= 1.0 - fxB;
       col = mix(col, iron*0.36, bar);
