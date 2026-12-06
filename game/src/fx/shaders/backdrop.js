@@ -21902,11 +21902,20 @@ void main(){
       float h1 = mmHash21(id + 3.1), h2 = mmHash21(id + 7.7), h3 = mmHash21(id + 1.3);
       float kk = fract(h1*7.31 + slab*3.17);
       float kOc = step(0.52, kk)*step(kk, 0.74), kSl = step(0.74, kk)*step(kk, 0.88), kEn = step(0.88, kk);
-      r163C = mix(vec3(1.418, 0.918, 0.579), vec3(1.276, 0.967, 0.518), kOc);   // terracotta, ochre (each its luminance 1)
-      r163C = mix(r163C, vec3(1.054, 0.994, 0.895), kSl);                        // slate
-      r163C = mix(r163C, vec3(1.192, 0.984, 0.596), kEn);                        // the encaustic's buff
-      r163C *= 1.0 + 0.10*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
-      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
+      /* ROUND 61 REPAIR 163b B: ONE WORN MATERIAL, CALMER. 163's judges: "an
+         orange/blue patchwork"; "calm the saturation and the patchwork ... so
+         the pieces read as one worn material rather than brick paving". The
+         terracotta and the ochre a worn, dusty fired clay -- each kind's
+         chroma about three-quarters of 163's, and the two drawn a quarter of
+         the way toward each other's hue -- the slate a warm dark grey, the
+         encaustic's buff a step less bright; each tile's own warmer-or-cooler
+         step 0.06 where it was 0.10. The kinds' values as they were: one
+         material in several tones, no tile popping orange or blue */
+      r163C = mix(vec3(1.300, 0.943, 0.678), vec3(1.220, 0.970, 0.644), kOc);   // terracotta, ochre (each its luminance 1)
+      r163C = mix(r163C, vec3(1.150, 0.985, 0.800), kSl);                        // slate, a warm dark grey
+      r163C = mix(r163C, vec3(1.144, 0.988, 0.697), kEn);                        // the encaustic's buff
+      r163C *= 1.0 + 0.06*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
+      float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl - 0.10*kEn)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
       /* the encaustic's inlay in black on the buff, laid to the tile's
          edges as such a tile is, each tile its own by its hash: black
          corners outside a lozenge, black quarter-rounds outside a circle,
