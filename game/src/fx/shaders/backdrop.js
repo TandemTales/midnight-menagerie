@@ -12705,31 +12705,53 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          rug hung from a peg to air, its folds falling from the peg -- the
          corner and the thing each stall's own. None of them emits; the bars
          stay the brightest thing) */
+      /* (round 61 repair 161d A -- both 161c judges: "the props in the stalls
+         are still very dim and few; give each bay one warm-lit, readable
+         thing"; "straw bedding on the stall floor ... so each bay is its own
+         place". Each stall's thing half as big again, and lit as a thing:
+         its side toward the lantern warm and up, its far side down and cool;
+         and along the foot of every opening the stall's bedding, forked up
+         against the door to its own height and slope, the corner's straw
+         heap rising out of it) */
+      float itm = 0.0, itS = 0.0;
       {
         float cI = clamp(cone*1.6, 0.0, 1.0);
         float fI = 0.55 + 0.45*cI;
         float kd = fract(sk*29.3);
-        float ix = sx*(fract(sk*7.9) < 0.5 ? -1.0 : 1.0) - 0.60;
+        float im = fract(sk*7.9) < 0.5 ? -1.0 : 1.0;
+        float ix = sx*im - 0.60;
+        /* the bedding, its top ragged with the stalks */
+        float bdD = q.y - 1.17 - 0.09*fract(sk*3.1) - 0.05*sin(sx*4.0 + si*2.3) - 0.05*stalk;
+        float bd = KCV(-bdD)*barZ;
         float iD;
         vec3 ic;
         if (kd < 0.34) {
-          iD = q.y - 1.45 + 1.40*ix*ix - 0.04*stalk;
+          iD = q.y - 1.62 + 0.94*ix*ix - 0.07*stalk - 0.04*sin(ix*23.0 + si*1.7)*sin(ix*9.0 - si);
           ic = strawC*0.80*(0.30 + 0.95*stalk)*fI;
         } else if (kd < 0.67) {
-          float py = q.y - 1.12;
-          iD = max(abs(ix) - 0.10 - 0.12*py, max(-py, py - 0.25));
-          ic = vec3(0.40, 0.42, 0.44)*(lum*5.6 + 0.028)*fI*(0.75 + 0.45*clamp(ix*lside*5.0, -1.0, 1.0)*0.5 + 0.7*step(0.215, py));
-          float bail = KCV(0.006 - abs(length(vec2(ix, py - 0.25)) - 0.12))*step(0.25, py);
+          float py = q.y - 1.10;
+          iD = max(abs(ix) - 0.15 - 0.18*py, max(-py, py - 0.375));
+          ic = vec3(0.40, 0.42, 0.44)*(lum*5.6 + 0.028)*fI*(0.80 + 0.6*step(0.33, py));
+          float bail = KCV(0.009 - abs(length(vec2(ix, py - 0.375)) - 0.18))*step(0.375, py);
           col = mix(col, iron*1.4, bail);
         } else {
-          float ry = 1.74 - q.y;
-          iD = max(abs(ix) - 0.05 - 0.20*ry, max(-ry, ry - 0.58 + 0.10*abs(ix)));
-          float fd = sin(ix*(30.0 - 34.0*ry) + si);
-          ic = (fract(sk*17.3) < 0.5 ? vec3(0.46, 0.32, 0.12) : vec3(0.16, 0.21, 0.32))*(lum*8.0 + 0.040)*fI*(0.55 + 0.30*fd);
+          float ry = 1.88 - q.y;
+          iD = max(abs(ix) - 0.075 - 0.30*ry, max(-ry, ry - 0.80 + 0.15*abs(ix)));
+          float fd = sin(ix*(20.0 - 23.0*ry) + si);
+          ic = (fract(sk*17.3) < 0.5 ? vec3(0.46, 0.32, 0.12) : vec3(0.16, 0.21, 0.32))*(lum*8.0 + 0.040)*fI*(0.60 + 0.30*fd);
         }
         float it = KCV(-iD)*barZ;
+        /* lit from the lantern's side: the bedding along the bay toward it,
+           the thing across its own width */
+        float sB = smoothstep(-0.70, 0.80, sx*lside);
+        float sI = smoothstep(-0.20, 0.20, ix*im*lside);
+        itS = mix(sB, sI, it);
+        itm = max(bd, it);
+        col = mix(col, strawC*0.80*(0.30 + 0.95*stalk)*fI, bd);
         col = mix(col, ic, it);
+        col *= 1.0 + itm*(mix(vec3(-0.30, -0.30, -0.22), vec3(0.42, 0.22, 0.02), itS));
         penN(iD, 1.1, 0.70*barZ);
+        penN(bdD, 1.0, 0.55*barZ*(1.0 - it));
       }
       /* the dog, up at the bars in the top of the door */
       float dogOn = step(0.58, fract(sk*7.31))*(1.0 - open)*inFront;
@@ -12747,6 +12769,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         vec3 fur = dk < 0.35 ? vec3(0.62, 0.42, 0.24) : (dk < 0.65 ? vec3(0.10, 0.08, 0.07) : vec3(0.70, 0.66, 0.58));
         vec3 dogC = fur*(lum*2.4 + 0.012)*(0.35 + 0.80*smoothstep(-0.08, 0.12, hq.y));
         col = mix(col, dogC, dog);
+        itm *= 1.0 - dog;
         vec2 eq = vec2(abs(hq.x) - 0.058, hq.y - 0.010);
         float eye = (1.0 - smoothstep(0.019, 0.019 + px, length(eq)))*dogOn*step(DT, q.y);
         col = mix(col, vec3(0.70, 0.86, 0.40)*(lum*2.0 + 0.03), eye);
@@ -12778,9 +12801,34 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float bar = clamp((min(bs + 0.5*px, BR) - max(bs - 0.5*px, -BR))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
       float bA = min(0.9*px, 1.2*BR), bsl = bs*lside;
       float bE = clamp((min(bsl + 0.5*px, BR) - max(bsl - 0.5*px, BR - bA))/px, 0.0, 1.0)*barZ*mmLod(0.11, px);
-      col = mix(col, iron*0.50, bar);
-      col = mix(col, lampC*(0.05 + 0.24*clamp(cone*1.6, 0.0, 1.0)), bE);
-      emitW += bE*cone*0.07;
+      /* (round 61 repair 161d C -- 161c's judge 2: "a slightly brighter,
+         steadier highlight and a darker core"; judge 1: "a darker, harder
+         iron finish ... and a visible top and bottom fixing, so they read as
+         metal rather than wood slats". The rod's body a step darker, its lit
+         edge (lamp side only, as 161c drew it) a step brighter where the
+         lantern reaches; and where each bar enters the head rail and the
+         door's top rail, a collar of darker iron a little wider than the
+         rod, the lit edge stopping at it) */
+      float fxB = clamp((min(bs + 0.5*px, 1.9*BR) - max(bs - 0.5*px, -1.9*BR))/px, 0.0, 1.0)*inFront*mmLod(0.11, px)
+                * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
+      bE *= 1.0 - fxB;
+      col = mix(col, iron*0.36, bar);
+      col = mix(col, lampC*(0.06 + 0.30*clamp(cone*1.6, 0.0, 1.0)), bE);
+      col = mix(col, iron*0.26, fxB);
+      emitW += bE*cone*0.09;
+      /* (round 61 repair 161d B -- both 161c judges: "the far-right bays fall
+         to near black; carry some lamplight that far" / "where the bars and
+         contents vanish and only the red eyes remain". Measured: the room's
+         lamps sum there to under a third of what they give the middle bays,
+         and the grade's toe takes the rest to 0. So the range's next lantern
+         along -- off the frame -- carries its fall to the bays the room's
+         lamps do not reach, by how little they do: on the bars' lit edge and
+         on what the stall holds, its side toward the lantern, and on nothing
+         else -- the stall's own dark and the brick stay as they were) */
+      float rch = 0.0;
+      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
+      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.12 + itm*(0.035 + 0.11*itS)*(1.0 - bar));
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
       gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
