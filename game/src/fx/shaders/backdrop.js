@@ -18300,6 +18300,8 @@ void main(){
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
   float r134Jl = 0.0, r134Kh = 0.5;   // (round 61 repair 134b C: the near joints' ink, and each flag's own hash -- its sheen, below)
+  float r134Gc = 0.0;   // (round 61 repair 134j B: how much of a slate flag's light is the walk's polish -- laid cool, below)
+  vec3 r134Sl = vec3(1.0);   // (round 61 repair 134j A: the slate flags' own surface, laid on their light after 134i's knee, below; B: and the polish on them cool)
   float r134Mk = 0.0;   // (round 61 repair 134f B: how far a sooty flag's mark takes its albedo down)
   float r134Lt = 0.0;   // (round 61 repair 134c A: how much of this pixel is an edge or face turned to the range's fire -- the fire's orange kept there)
   float r134Pol = 0.0;   // (repair 134c B: the walk's polish -- the lamps' sheen, below)
@@ -21317,6 +21319,29 @@ void main(){
       r134Ln = wp*lnB*lnB*(1.0 - jl)*(1.0 - bz)*(1.0 - dq4*dq4)*(0.70 + 0.30*h1)
              * mix(0.80, 1.0, smoothstep(0.02, 0.06, mp))*(scl134*mix(1.0, 0.75, smoothstep(3.0, 9.5, w.y)) + (1.0 - scl134)*0.35*smoothstep(5.6, 6.6, wc.y));
       r134Lw = scl134*wp;
+      /* ROUND 61 REPAIR 134j B (both of 134i's judges, of the walk's polish:
+         "break the walk's reflection into a few small lit glints along each
+         flag's worn crown, so the polish shows as a play of light and not as
+         a band" / "a faint cool sheen on the slate flags as well as the warm
+         one on the buff"). 134i's band kept as the base; on each walk flag
+         in the kitchen, along its worn crown, two or three small glints --
+         the flag split in three along its depth, about two of the three
+         holding one, each a small lit spot 7 to 11 px across and 3 up, set
+         off the crown line by its own hash (up to 14 cm), so they jog flag
+         to flag and stop at every joint -- each the band at a little over
+         half the scullery's strength, faded out where the band's own line
+         is brightest (lnB), so the hot crown is never lifted past what it
+         was. On a slate flag the band's light a faint cool grey-blue (the
+         window's; r134Gc, laid with the slate's surface after the knee); on
+         the buff the warm one as it was. The scullery's lane as it was. */
+      {
+        float gG = wp*(1.0 - scl134)*smoothstep(5.6, 6.6, wc.y);   // (the kitchen's walk past the rug)
+        float gC = floor(kg.y*3.0);
+        float gh = fract(gC*0.6180 + kh*7.13 + h2*3.31);
+        vec2 gd = clamp(1.0 - abs(vec2((lnX - 0.28*(fract(gh*9.71) - 0.5))/mq.x, (kg.y - (gC + 0.5 + 0.40*(fract(gh*5.31) - 0.5))/3.0)*kc.y/mq.y))/vec2(3.6 + 1.8*gh, 1.6), 0.0, 1.0);
+        r134Ln = max(r134Ln, gG*(1.0 - jl)*(1.0 - bz)*0.55*min(1.6*gd.x*gd.y, 1.0)*step(0.32, gh)*clamp(2.4 - 2.5*lnB, 0.0, 1.0));
+        r134Gc = (1.0 - scl134)*clamp(r134Ln*3.2, 0.0, 1.0);   // (how cool a stone it is is slQ's, below)
+      }
       r134Sf = scl134*sF;
       r134Kh = kh;
       /* ROUND 61 REPAIR 134d C (survey 44, both weakest-judges: the near
@@ -21495,6 +21520,48 @@ void main(){
         float sTv = 0.5 + 0.5*sin(lp.x*37.0 + lp.y*17.0 + h2*6.3)*sin(lp.y*13.0 - lp.x*7.0 + h1*6.3);
         pat += (0.26*(fract(h1*3.71 + 0.23) - 0.5) + 0.012
               - sIn*(0.30*(0.86 + 0.14*sin(lp.x*11.0 + h3*6.3)*sin(lp.y*9.0 + h2*6.3)) + 0.12*sTv*smoothstep(0.40, 0.50, sD)))*(1.0 - jl);
+      }
+      /* ROUND 61 REPAIR 134j A (both of 134i's judges, of the slate flags in
+         the fire pool and down the walk: still "tinted tiles" -- "give the
+         slate flags some texture of their own (pitting, a darker edge where
+         each flag dips at its joint)" / "each grey flag its own value and
+         some surface detail (pitting, a chipped arris, wear at the edges) so
+         it reads as one painted stone rather than a flat tile"). On a cool
+         flag in the hearth rows (past the rug, where 134i's knee holds them a
+         slate under the buff) and in the kitchen only, the slate its own
+         stone, drawn in PIXELS, for the hearth rows are past every one of the
+         near floor's pixel-sized terms:
+         - its own value in the family, a step of about +-8 levels by its own
+           hash, so no two slate neighbours sit equal;
+         - a few shallow pits -- the flag split in six cells, about half of
+           them holding one -- each a dark fleck 5 to 8 px across and 3 to 4
+           up, with its lower lip, the wall facing the fire, lit;
+         - in about one far cell in three the pit is a CHIP out of the far
+           arris instead: set on the flag's far edge and twice the size, its
+           broken floor a step down and its rim on the fire's side lit (the
+           same drawing as a pit's, so it costs the link nothing more);
+         - its edge falling to the joint: a soft darker dip a few px in from
+           each side (never on a lip already lit, never a black line).
+         All off the flag's own hashes: no noise tap. Laid on the stone's
+         whole light after 134i's knee (r134Sl): in pat, under the knee, the
+         same marks came out at 2 or 3 levels. The buff flags, the near floor
+         and the scullery as they were. */
+      float slQ = (1.0 - smoothstep(0.0, 0.5, fract(kh*3.93 + 0.61)))*(1.0 - scl134)*smoothstep(4.0, 5.0, w.y)*(1.0 - jl)*(1.0 - bz);
+      if (slQ > 0.0) {   // (only there: a branch of its own, for the link)
+        vec2 kP134 = kc/mq;                                   // the flag's size in pixels
+        vec2 pcl = floor(kg*vec2(3.0, 2.0));
+        float ph = fract(dot(pcl, vec2(0.7548, 0.5698)) + kh*5.31 + h2*2.17);
+        float pr = 1.7 + 1.0*fract(ph*7.31);
+        float cE = pcl.y*step(0.62, fract(ph*3.17));                          // (in the far cells, about one in three: a chip out of the far arris)
+        vec2 pd = (kg - vec2((pcl.x + 0.25 + 0.5*fract(ph*7.31))/3.0, mix(0.125 + 0.5*pcl.y + 0.25*fract(ph*3.17), 1.0, cE)))*kP134/(pr*mix(vec2(1.4, 0.75), vec2(2.6, 1.3), cE));
+        float pR = length(pd);
+        float pOn = step(0.45, ph);
+        float pD = clamp((1.05 - pR)*2.9, 0.0, 1.0)*pOn;                          // the pit, or the chip's broken floor, a step down
+        float pL = clamp(1.0 - abs(pR - 1.45 + 0.25*cE)*2.6, 0.0, 1.0)*clamp(-1.4*pd.y, 0.0, 1.0)*pOn;   // its lower lip, the wall facing the fire, lit
+        float eD = clamp(1.18 - 1.18*min(kdx/(6.0*mq.x), kdy/(3.0*mq.y)), 0.0, 1.0);
+        r134Sl = mix(vec3(1.0), vec3(0.82, 1.02, 1.30), 0.50*r134Gc*slQ)*(1.0 + slQ*(0.18*(fract(h2*5.71 + kh*2.31) - 0.5)
+                     - (0.40 - 0.08*cE)*pD + (0.40 + 0.10*cE)*pL
+                     - 0.16*eD*(1.0 - litR*bnd)*(1.0 - pD)));   // (134j B: the walk's polish on a slate flag a faint cool grey-blue, its value kept)
       }
     }
 #endif
@@ -28155,6 +28222,7 @@ void main(){
     l134 *= l134;
     float f134c = 1.0 - q134s*smoothstep(0.06, 0.35, mmLum(f134)/max(mmLum(alb), 1e-4))*smoothstep(4.0, 5.0, w.y)*0.60*l134/(1.0 + l134);
     col *= f134c*vec3(1.0 - 0.20*(1.0 - f134c), 1.0, 1.0);
+    col *= mix(r134Sl, vec3(1.0), rugCov);   // (134j A: the slate's own surface, on its whole light -- under the knee it was flattened)
   }
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
