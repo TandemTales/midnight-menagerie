@@ -23119,24 +23119,6 @@ void main(){
       /* (109d B: and the same for the top's own ends at a near drift's
          side, where its top stands over the end) */
       pB9 = max(pB9, (1.0 - top9)*eSt9*step(dTt9, 0.32)*smoothstep(0.55, 0.85, abs(dmT9.x)/max(length(dmT9), 1e-6))*(1.0 - nrK9));   // (147 A: not on the near drift, where it came and went pixel by pixel and drew its stalks a heap's height off beside themselves -- zigzags)
-      /* ---- ROUND 61 REPAIR 161 B: THE BED IN DRIFTS, THE STONE BETWEEN -------
-         Survey 50's two weakest-judges, the kennels last in the house with
-         both: the floor straw "has no shadow under it", "scattered orange
-         strokes that look like a decal sheet ... the brightest thing in the
-         bottom third". The near bed is gathered into drifts and clumps: 153's
-         own mounds (hM153, the mat's three slow waves, taken here before the
-         stalks) are its drifts, and where a trough runs between two -- off
-         the bed's deep middle (dp161) -- the straw parts to the worn flags,
-         joints and all (gp161): each stalk there kept only if its own middle
-         lies on a mound (its own depth, so the parting is ragged, stalk by
-         stalk, never cut on a line), the gaps between the kept ones the
-         flags. The dog's hollow and its rim as they were */
-      float sA3 = 5.30*w.x + 1.13*w.y + 4.75, sB3 = 12.01*w.y - 0.55*w.x + 0.13, sC3 = 11.36*w.x + 3.71*w.y + 0.71;
-      vec3 cs3 = cos(vec3(sA3, sB3, sC3)), sn3 = sin(vec3(sA3, sB3, sC3));
-      float hM153 = clamp(1.6*(0.257 + 0.391*sn3.x*sn3.y + 0.175*sn3.z + 0.15*(kA9 - 0.5)), 0.0, 1.0);
-      vec2 gL3 = 0.16*step(hM153, 0.999)*step(0.001, hM153)*(0.391*(cs3.x*sn3.y*vec2(5.30, 1.13) + sn3.x*cs3.y*vec2(-0.55, 12.01)) + 0.175*cs3.z*vec2(11.36, 3.71));
-      float dp161 = 0.55*smoothstep(0.66, 0.92, mU9 + frz);
-      float gp161 = nrK9*(1.0 - max(hol7, rng7))*(1.0 - smoothstep(0.06, 0.24, hM153 + dp161));
       {   // (147c part 0, the link: no branch on sRes -- where it is under 0.001 every stalk is multiplied by it, below)
         /* (147 A: the near drift's stalks where they lie on the boards: its
            top, taken a heap's height lower down the screen off one 2x2
@@ -23240,7 +23222,7 @@ void main(){
              edge, in metres -- a stalk deeper in the field reaching further:
              most near the edge, thinning out over several stalk lengths) */
           float dM9 = mix(dT9, dTt9, max(top9, lT*pB9)) + dot(gT9, v)/gTl9;
-          inH = max(inH, (1.0 - l2)*step(0.001, eSt9)*step(dM9, 0.12*eSt9*(1.0 - sqrt(clamp((th9 - 0.42)/0.14, 0.0, 1.0)))));   // (161 B: out to 12 cm past the edge, not 22: a few strays at a drift's edge)   // (133b: not layer 2, which lies well inside the edge)
+          inH = max(inH, (1.0 - l2)*step(0.001, eSt9)*step(dM9, 0.22*eSt9*(1.0 - sqrt(clamp((th9 - 0.42)/0.14, 0.0, 1.0)))));   // (133b: not layer 2, which lies well inside the edge)
           /* (133b A: a third-layer stalk lies on the pile where the drift
              under its middle is deep -- the uncapped field, mU9, carried to
              its middle by its own slope -- each at its own depth) */
@@ -23254,10 +23236,6 @@ void main(){
              sooner; over the crown every one, the hollow's ring kept) */
           float crM7 = max(smoothstep(0.02, 0.30, -dM9), smoothstep(0.56, 0.90, fM9));
           inH *= 1.0 - nrK9*(1.0 - l2)*(1.0 - hq7)*(1.0 - bf7)*step(mix(0.70, 0.45, lT) + 3.0*crM7, fract(hh.x*7.91 + hh.y*4.37));
-          /* (161 B: in a trough between two drifts a stalk kept only if its
-             own middle lies up on a mound -- 153's mounds carried to it by
-             their own slope -- each at its own height) */
-          inH *= 1.0 - nrK9*(1.0 - hq7)*(1.0 - max(hol7, rng7))*step(hM153 - 10.0*dot(gL3, v) + dp161, 0.08 + 0.16*fract(hh.y*3.17 + hh.x*7.43));
           /* (ROUND 61 REPAIR 109e A -- both of 109d's judges: the strays "all
              the same short dash ... sprinkles", "rounded lozenges, not tapered
              stalks"; judge 1: the bits on the floor right of the trough "pale,
@@ -23459,7 +23437,10 @@ void main(){
          a lit crown -- in a trough, on a mound's camera side, or out of the
          reach -- in that side's own shade, an umber, at the mat's light, its
          lit edge kept; on a lit crown as it was */
-      /* (153's mounds and troughs, hM153 and its slope gL3: taken above, before the stalks -- repair 161 B) */
+      float sA3 = 5.30*w.x + 1.13*w.y + 4.75, sB3 = 12.01*w.y - 0.55*w.x + 0.13, sC3 = 11.36*w.x + 3.71*w.y + 0.71;
+      vec3 cs3 = cos(vec3(sA3, sB3, sC3)), sn3 = sin(vec3(sA3, sB3, sC3));
+      float hM153 = clamp(1.6*(0.257 + 0.391*sn3.x*sn3.y + 0.175*sn3.z + 0.15*(kA9 - 0.5)), 0.0, 1.0);
+      vec2 gL3 = 0.16*step(hM153, 0.999)*step(0.001, hM153)*(0.391*(cs3.x*sn3.y*vec2(5.30, 1.13) + sn3.x*cs3.y*vec2(-0.55, 12.01)) + 0.175*cs3.z*vec2(11.36, 3.71));
       float dM153 = nrK9*smoothstep(0.52, 0.64, mU9 + frz)*(1.0 - max(hol7, rng7));
       float sM153 = clamp(1.0 - dM153*dot(gL3, vec2(0.325, 0.753)), 0.2, 1.6);
       float aM153 = mix(1.0, 0.36 + 0.64*smoothstep(0.0, 0.20, hM153), dM153);
@@ -23467,7 +23448,7 @@ void main(){
       float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153)*rM153;
       float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
       mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*rL153*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
-                       lE153*mix(1.10*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.05*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
+                       lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
                  dM153*(1.0 - stk*stTop*cM153));
       /* ---- ROUND 61 REPAIR 153d B: THE MAT MATTED, NEVER LIFTED ------------
          Both of 153c's judges: the body still "stalks over a glow" -- "more
@@ -23511,7 +23492,7 @@ void main(){
          its stalks, thinning there already by their own depth (147b's
          crM7), lie on the stone) */
       float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mEo))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
-      eTh9 = max(eTh9, max(thN7, gp161));   // (161 B: and in a trough between two drifts, the flags)
+      eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
       alb *= 1.0 - 0.40*rim*(1.0 - stk*0.6);
@@ -23558,7 +23539,7 @@ void main(){
       alb = mix(alb, hay*(0.46 + 0.22*fract(cHs9*3.17))*(0.90 + 0.25*stp9*lam9), hgO9*0.85);
       sU9 = max(sU9, hgO9);
       /* (repair 97: the flags' joint and its pair lie under the straw) */
-      float uS97 = 1.0 - clamp(body*(1.0 - max(thN7, gp161)*(1.0 - stk)) + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);   // (147e B: the flags seen between the thinning stalks the flags, joints and all)
+      float uS97 = 1.0 - clamp(body*(1.0 - thN7*(1.0 - stk)) + rim*0.6 + stk*(1.0 - body) + sU9, 0.0, 1.0);   // (147e B: the flags seen between the thinning stalks the flags, joints and all)
       g147C = max(1.0 - uS97, max(hol7, rng7));   // (and the dog's hollow, its pressed straw)
       g147K = stk;
       /* (147c B: THE STRAW LIT BY WHERE IT LIES. Survey 43's weakest-judge B:
@@ -23588,19 +23569,6 @@ void main(){
          the bed (fo7), its side away from the lamps a darker line on the
          flag (shT9, above, taken for it too); finer (wd, above). Inside the bed only a lit
          crown's stalks keep their white edge; the rest a lit gold */
-      /* (161 B: each drift a mound in its own light -- its straw lit only
-         over its crown, high on the mound (hM153, the bed's deep middle
-         with it), and on the side that faces the lantern (sM153 over 1), in
-         the lantern's reach; off them the drift's body and its stalks an
-         umber, under the flags' own mid value, each stalk still a step over
-         the straw round it. A drift's own shaded body, not a shadow laid on
-         the floor) */
-      float lt161 = clamp(max(smoothstep(0.40, 0.88, hM153 + dp161), 1.6*(sM153 - 1.08)), 0.0, 1.0)*(0.30 + 0.70*rM153);
-      float nT161 = nr9*(1.0 - k9d)*(1.0 - uS97);   // (the near bed and the near-left tuft)
-      alb = mix(alb, mix(alb*vec3(0.48, 0.41, 0.33), hay*vec3(0.22, 0.18, 0.14), 0.50), nT161*(1.0 - lt161));
-      /* (and its lit crown's straw never over the bales' lit tops -- nor the
-         lamp: a far heap's neither) */
-      alb *= mix(1.0, min(1.0, mix(0.80, 1.40 - 0.15*k9d, stk)*mmLum(hay)/max(mmLum(alb), 1e-4))*(1.0 - 0.22*lt161*(1.0 - stk)*nr9), (1.0 - uS97)*max(nr9*(1.0 - k9d), k9d));   // (the matted straw between its lit stalks a step under them, so each reads)
       float sQ7 = stk*max(nr9*(1.0 - k9d)*(1.0 - body), bnd7);
       float wQ7 = stk*nrK9*body*(1.0 - bnd7)*clamp(1.75 - 2.5*cM153, 0.0, 1.0);
       float lA7 = max(mmLum(alb), 1e-4), hL7 = mmLum(hay);
@@ -23618,8 +23586,8 @@ void main(){
          (round 28's), each a short pale stroke turned its own way, lying in
          DRIFTS where the dogs drag it (the slow field's crests, and round
          each heap), thinner across the open flags but never swept bare */
-      float drift = 0.012 + 0.036*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
-                  + 0.55*smoothstep(0.36, 0.50, mEo);   // (161 B: a stray on the open flags rare -- 0.04-0.16 of the cells -> 0.012-0.048 -- and round a heap fewer, 0.90 -> 0.55: the straw is in its drifts)
+      float drift = 0.04 + 0.12*smoothstep(0.40, 0.70, mmNoise(w*0.42 + 3.7))
+                  + 0.90*smoothstep(0.36, 0.50, mEo);
       /* (ROUND 61 REPAIR 147d B -- 147c's judge 1: "some loose stalks lying
          on the flags around the bed so it sits in the light and is not a
          pasted patch". Round the near bed, out to 30 cm past its steep
