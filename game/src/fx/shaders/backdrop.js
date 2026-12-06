@@ -32169,6 +32169,7 @@ float gWear88 = 1.0;   // (round 61 repair 88: a passages case's drawn wear, on 
 float gFace89 = 1.0;   // (round 61 repair 89: a passages case's face to the boards -- 1 its front, less its side, 0 its lid)
 float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on the near row, never darker)
 float gLit160 = 0.0;   // (round 61 repair 160: a passages case's lid and lit side -- no outline's ink there)
+float gPk160e = 1.0;   // (round 61 repair 160e B: a passages case's planks' tones and its stencil, after the bounce's ceiling)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -50437,23 +50438,41 @@ void main(){
         float ct160d = tK*step(0.0, cm.x*kx)*step(0.5*ch, cm.y);   // (160d B: the corner toward its lamp, at the top)
         irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), mix(irn*0.45, vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d), tK), 0.90*rvS);
         albedo = mix(albedo, irn, onP);
-        float stA = 0.55*(cw - bw), stB = 0.30*ch;
-        float stD = abs(ax/stA + abs(cm.y - 0.5*ch)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
-        float stR = max(abs(cm.y - 0.5*ch), ax - 0.62*stA);              // the bar through it
-        float onS = 1.0 - smoothstep(0.4*lw, 1.4*lw, min(stD, stR));
-        /* (round 61 repair 160d B, judge 2 on 160c: "a label or stencil". On
-           half the tea chests, by the seed, the shipper's mark a RING in place
-           of the diamond -- the same old paint, the same dry stroke -- so the
-           chests down a wall do not all carry the one mark) */
-        onS = mix(onS, 1.0 - smoothstep(0.4*lw, 1.4*lw, abs(length(vec2(ax, cm.y - 0.5*ch)) - 0.40*min(cw - bw, 0.5*ch)) - max(0.6*lw, 0.035*cw)),
-                  tT*step(fract(vSeed*2.39 + upC*0.83), 0.5));
+        /* (ROUND 61 REPAIR 160e B, both of 160d's judges: "keep the stencil
+           marks on the crate fronts crisp -- the better versions lose the
+           triangle stencil to soft grain" / "a readable faded stencil (the
+           library/passage crate marks are almost invisible)". 160d's ring
+           read as an arc and is gone: on those tea chests the mark a
+           TRIANGLE, its base its bar; on the rest the diamond with its bar
+           through it, as it was. On some, by the seed, a word under it -- a
+           bar broken into letters -- and the mark raised to make room. Edges
+           crisp, a pixel's ramp; laid after the bounce's ceiling (gPk160e),
+           which had pressed it into the boards) */
+        float wd6 = step(0.45, fract(vSeed*3.17 + upC*0.29));            // a word under it
+        float yc6 = ch*(0.5 + 0.08*wd6);
+        float stA = 0.55*(cw - bw), stB = ch*(0.30 - 0.07*wd6);
+        float stD = abs(ax/stA + abs(cm.y - yc6)/stB - 1.0)*stA*stB*inversesqrt(stA*stA + stB*stB);
+        float stR = max(abs(cm.y - yc6), ax - 0.62*stA);                 // the bar through it
+        float onS = 1.0 - smoothstep(0.3*lw, 1.0*lw, min(stD, stR));
+        {
+          float tH6 = 1.65*stB, tW6 = 0.95*stA;
+          float tS6 = (ax*tH6 + (cm.y - yc6 - 0.90*stB)*tW6)*inversesqrt(tH6*tH6 + tW6*tW6);   // out across its sloped side
+          float tD6 = abs(max(yc6 - 0.75*stB - cm.y, tS6));
+          onS = mix(onS, 1.0 - smoothstep(0.3*lw, 1.0*lw, tD6 - 0.5*lw), tT*step(fract(vSeed*2.39 + upC*0.83), 0.5));
+          float wy6 = max(abs(cm.y - ch*0.235) - max(0.032*ch, 0.9*lw), ax - 0.62*stA);
+          float wl6 = step(0.22, fract(cm.x/max(0.14*stA, 2.2*lw) + vSeed*1.7));   // the gaps between its letters
+          onS = max(onS, (1.0 - smoothstep(-0.2*lw, 0.5*lw, wy6))*wl6*wd6);
+        }
         /* (round 61 repair 160 C, survey 49's judge B: "stencilled shipping
            marks" -- and the house's rule: never a crisp decal. The mark is
            old paint on the boards: faded, each board taking it at its own
            strength, and rubbed thin along the grain in a dry stroke, so it
            follows the face it is painted on) */
-        float dry = 0.55 + 0.45*sin(cm.x/max(cw, 1e-3)*7.3 + bi*2.1 + vSeed*3.0);
-        albedo *= 1.0 - 0.50*onS*(1.0 - bOn)*mid*brdOn*smoothstep(10.0*lw, 16.0*lw, cw)*(0.55 + 0.45*brd)*dry;
+        /* (repair 160e B: at half strength, a darker paint than the wood,
+           each board taking it a little its own way, and worn through to the
+           wood in a few places -- clean-edged patches, never a speckle) */
+        float wt6 = (0.5 + 0.5*sin(cm.x/max(cw, 1e-3)*9.7 + vSeed*4.1))*(0.5 + 0.5*sin(cm.y/max(ch, 1e-3)*7.9 + vSeed*2.3 + bi*1.3));
+        gPk160e = 1.0 - 0.52*onS*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.85*clamp(5.0*(wt6 - 0.50), 0.0, 1.0));
         /* (round 61 repair 160b, both of 160's judges: "leather straps, brass
            corners, a ... banded lid". A trunk's two straps down its front,
            over its slats, darker leather with a lit edge toward its lamp and a
@@ -50486,10 +50505,27 @@ void main(){
            own place and slant; the brass's one catch a touch brighter) */
         {
           float fr0 = fr*(1.0 - onP)*(1.0 - onBk);
-          float hb6 = mmHash11(bi*5.9 + upC*2.3 + vSeed*3.7);
-          float rp6 = step(abs(bi - pB160d), 0.1)*tP;
-          float tn6 = mix(1.0 + 0.20*(hb6 - 0.5) - 0.22*tP*step(0.68, hb6), 1.26, rp6);
-          fw160d = mix(1.0, tn6, (tP + tT)*brdOn*fr0);
+          /* (ROUND 61 REPAIR 160e B, both of 160d's judges: "give each plank
+             of the slatted crates its own tone" / "the far crates are still
+             one even salmon colour". Each board its own tone by its own hash
+             (+/-12%, each a step off the next, a few a fifth darker, 160d's
+             replaced one paler) -- laid after the bounce's ceiling
+             (gPk160e), which had pressed the far fronts' boards back into one
+             value; and where a far case's boards are under two pixels, taken
+             together so each band of tone is two pixels at least) */
+          float mT6 = max(1.0, ceil(1.9*lw/pp));
+          float bT6 = floor(bi/mT6);
+          float hb6 = mmHash11(bT6*5.9 + upC*2.3 + vSeed*3.7);
+          float rp6 = step(abs(bT6 - floor(pB160d/mT6)), 0.1)*tP;
+          float tn6 = mix(1.0 + (mod(bT6, 2.0) < 0.5 ? 0.12 : -0.12)*(0.35 + 0.65*hb6) - 0.22*tP*step(0.76, fract(hb6*7.31)), 1.26, rp6);   // (its neighbours a step either way, so no two boards side by side sit level)
+          tn6 /= mix(1.0, 0.947 + 0.26/max(nB160d/mT6, 1.0), tP*(1.0 - rp6));   // (160f A: a crate's boards about its own mean -- the darker few and the paler one taken back out, so its front holds TIP's value)
+          /* (160f A: a tea chest's two sheets about TIP's own two tones' mean,
+             held a step apart -- so the chest keeps its value) */
+          float hA6 = mmHash11(upC*2.3 + vSeed*3.7), hB6 = mmHash11(5.9 + upC*2.3 + vSeed*3.7);
+          float dT6 = 0.10*(hA6 - hB6);
+          dT6 = (dT6 < 0.0 ? -1.0 : 1.0)*max(abs(dT6), 0.10);
+          tn6 = mix(tn6, 1.0 + 0.10*(hA6 + hB6 - 1.0) + (bT6 < 0.5 ? dT6 : -dT6), tT);
+          gPk160e *= mix(1.0, tn6, (tP + tT)*brdOn*fr0);
           albedo *= mix(vec3(1.0), vec3(0.90, 1.04, 1.14), rp6*brdOn*fr0);
           float lp6 = tK*brdOn*fr0*(1.0 - onT)*smoothstep(8.0*lw, 14.0*lw, cw);
           float eP6 = min(min(cw - bw - ax, bd - 0.55*bw), min(cm.y - ch*rh, ch*rT - cm.y))/lw;   // in from its panel's edge, px
@@ -53279,6 +53315,7 @@ void main(){
       col += bk89*(bn89*wN89*3.20*gFace89);
       /* (and a near case's drawn wear, gWear89, where 88's gives way; not on a held case) */
       if (vShape < 8.5) col *= mix(1.0, gWear89, wN89);
+      if (vShape < 8.5) col *= gPk160e;   // (repair 160e B: the planks' tones and the stencil, after the bounce's ceiling -- see gPk160e)
       /* (repair 160d A: a case's lid held under a soft shoulder just over
          the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
       float lL = mmLum(col), lM = 1.28*pMx;   // (160d A fit: 1.36 -> 1.28, the crawl's far-right lid p95 114)
