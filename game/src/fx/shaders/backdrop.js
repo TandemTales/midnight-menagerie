@@ -21191,11 +21191,25 @@ void main(){
          own draws, off slab and its place, no new tap; the rest of 147h A's
          marks below) */
       float m1 = fract(slab*43.19 + dot(id, vec2(0.6180, 0.3819)) + 0.83), m2 = fract(slab*67.41 + 0.27), m3 = fract(slab*29.83 + m1*0.5 + 0.59);
+      /* (ROUND 61 REPAIR 147l C -- both of 147k's judges: "a few chips
+         across the open faces of flags, not only on the joints, plus one or
+         two larger broken corners" / "the middle flags to vary more in value
+         and surface (cracks, small spalls)". A few middle-row flags, never
+         two neighbours and never in a line (sP7: every other course -- so no
+         flag above or below -- every third flag along it from a start of the
+         course's own, and of those about two in three), take one mark of
+         their own: half a SPALL on the open face (below, after the bites'
+         depth), half a LARGER BROKEN CORNER -- this corner chip, on the far
+         arris, about 1.8 times as long and deep, always drawn. Each with the
+         bites' profile: their lighter floor, their shaded wall, their lit
+         lip) */
+      float sP7 = mS7*(1.0 - nrE7)*(1.0 - mod(id.y, 2.0))*step(mod(id.x + floor(fract(id.y*0.618 + 0.3)*3.0), 3.0), 0.5)*step(0.35, fract(slab*71.3 + 0.17));
+      float bg7 = sP7*step(0.5, fract(slab*53.9 + 0.41));
       {
         float kX7 = mix(lp.x, cell.x - lp.x, step(0.5, fract(m2*13.7)));
-        float kL7 = max(0.08 + 0.08*fract(m2*17.3), 10.0*mq.x);
-        bE7 = max(bE7, max(0.05 + 0.05*fract(m3*11.9), (7.0 + 5.0*fract(m3*11.9))*mq.y)*max(1.0 - kX7/kL7 - 0.15*abs(fract(kX7*29.0 + m1*5.0) - 0.5), 0.0)
-                       *step(mix(0.64, 0.42, nrD), fract(m3*3.71 + m1))*rC*(1.0 - abs(up7 - step(0.25, fract(m3*9.1)))));
+        float kL7 = max(0.08 + 0.08*fract(m2*17.3), 10.0*mq.x)*(1.0 + 0.8*bg7);
+        bE7 = max(bE7, max(0.05 + 0.05*fract(m3*11.9), (7.0 + 5.0*fract(m3*11.9))*mq.y)*(1.0 + 0.8*bg7)*max(1.0 - kX7/kL7 - 0.15*abs(fract(kX7*29.0 + m1*5.0) - 0.5), 0.0)
+                       *max(step(mix(0.64, 0.42, nrD), fract(m3*3.71 + m1))*rC, bg7)*(1.0 - abs(up7 - max(step(0.25, fract(m3*9.1)), bg7))));
       }
       float e7 = (dE7 - bE7)/mq.y;
       float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
@@ -21256,6 +21270,29 @@ void main(){
            linear ramps, no smoothstep; the ends' walls by the rim's slope
            (a dFdx of it) cut, the program 7% over its budget with them) */
         r44Jl = clamp(r44Jl + mS7*in7*(0.42*max(rb7, jb7) - 0.16*mix(j07, r07, up7)), 0.0, 0.98);
+        /* (ROUND 61 REPAIR 147l C: on a middle-row flag with no far chip of
+           147d's (k4), its far arris -- the one toward the lamps -- WORN:
+           a lighter, rounded edge, rising off the joint's ink and rolling
+           over into the top, two to six pixels wide by a slow run of its
+           own along the arris; never in a bite or on its lip) */
+        float aW7 = 2.0 + 8.0*abs(fract(lp.x*1.70 + k6*3.7) - 0.5);
+        float wP7 = pJ7/aW7;
+        r44Ar = max(r44Ar, 0.80*mS7*up7*(1.0 - step(0.30, k4))*(1.0 - in7)*(1.0 - lip7)*clamp(2.86*wP7, 0.0, 1.0)*clamp(1.54 - 1.54*wP7, 0.0, 1.0));
+        /* (and the SPALL, sP7's other half, above: a hollow flaked off the
+           open face, 7-11 cm across and 4-6 pixels deep on the screen,
+           ragged as a bite; its floor the bites' lighter ink,
+           its wall on the far side -- away from the lamps, facing you --
+           shaded under a lit far lip, unevenly bright, its near wall a
+           little lighter) */
+        vec2 sR7 = vec2(max(0.07 + 0.04*k2, 4.5*mq.x), max(0.06, (4.0 + 2.0*k6)*mq.y));
+        vec2 q7 = (lp - cell*vec2(0.28 + 0.44*k6, 0.38 + 0.30*k2))/sR7;
+        float eS7 = (length(q7) + 0.18*abs(fract(q7.x*1.7 + q7.y*2.3 + k3*3.1) - 0.5) - 1.09)*sR7.y/mq.y;   // (px from its rim down the screen, inside negative)
+        float dS7 = dot(q7, vec2(0.40, 0.92));   // (toward the lamps)
+        float sS7 = sP7*(1.0 - bg7);
+        float iS7 = clamp(0.5 - 0.83*eS7, 0.0, 1.0)*sS7;
+        float wS7 = clamp(1.6 + 0.67*eS7, 0.0, 1.0)*clamp(1.6*dS7, -0.35, 1.0);   // (the far wall shaded, the near one a little lighter)
+        r44Jl = max(r44Jl, iS7*min(0.46 + 0.20*fract(slab*19.1) + 0.42*wS7, 0.98));
+        r44Ar = max(r44Ar, 0.85*sS7*(clamp(0.5 + 0.83*eS7, 0.0, 1.0) - clamp(0.83*eS7 - 0.75, 0.0, 1.0))*clamp(2.0*dS7 - 0.2, 0.0, 1.0)*(1.0 + 0.9*abs(fract(lp.x/mq.x*0.13 + k3*3.7) - 0.5)));
       }
       /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
          and a little edge wear along the lit near flags' joints, so the lamp
