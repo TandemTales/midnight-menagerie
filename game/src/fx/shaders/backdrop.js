@@ -36357,11 +36357,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float cab = length(q - vec2(-0.10, 0.42)) - 0.125;
     float on1 = length(q - vec2(0.13, 0.405)) - 0.058;
     float on2 = length(q - vec2(0.22, 0.392)) - 0.050;
-    float car = 1e3;
+    float car = 1e3, cs = 0.0;
     for (int i = 0; i < 3; i++){
       float fi = float(i);
       vec2 a = vec2(0.02 + fi*0.055, 0.35), b = vec2(0.06 + fi*0.09, 0.52 + 0.04*fi);
-      car = min(car, wfSegT(q, a, b, 0.022, 0.006));
+      float di = wfSegT(q, a, b, 0.022, 0.006);
+      /* (157c C) across the nearest carrot: -1 one flank, +1 the other */
+      vec2 ab = b - a;
+      float ct = clamp(dot(q - a, ab)/dot(ab, ab), 0.0, 1.0);
+      vec2 cp = q - a - ab*ct;
+      if (di < car) cs = (cp.x*ab.y - cp.y*ab.x)*inversesqrt(dot(ab, ab))/mix(0.022, 0.006, ct);
+      car = min(car, di);
     }
     float leekS = wfSeg(q, vec2(-0.26, 0.36), vec2(-0.33, 0.56), 0.020);
     float leekF = min(wfSegT(q, vec2(-0.325, 0.54), vec2(-0.415, 0.70), 0.017, 0.004),
@@ -36412,6 +36418,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float mz = wfRound(clamp(length(mn), 0.0, 1.0));
       float lam = dot(vec3(mn, mz), L);
       float sh = mix(0.24, 0.36, isM) + mix(0.92, 0.80, isM)*smoothstep(-0.12, 0.85, lam) + 0.16*isM*smoothstep(-0.50, -0.95, lam);
+      sh += (1.0 - isM)*0.42*smoothstep(0.25, 0.90, lam);   // (157c C: the onions' lit shoulder raised, their shade as it was)
       float lon = mn.x*(1.0 + 0.40*mn.x*mn.x), lat = mn.y*(1.0 + 0.40*mn.y*mn.y);   // (an arcsine's shape, in arithmetic: the link)
       float a1 = (lon + lat*0.85)*3.6 + 0.30*sin(lat*7.0 + seed);
       float a2 = (lon - lat*0.85)*3.6 + 0.30*sin(lon*6.0 + seed*1.7);
@@ -36423,7 +36430,16 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       vec3 oc = vec3(0.74, 0.47, 0.20)*sh*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
       gkLay(col, ink, min(cab, onD), (isM > 0.5 ? mc : oc)*seat, qpx, 0.9);
     }
-    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat, qpx, 0.8);
+    /* (round 61 repair 157c C, survey 49's pair judge 1: "the produce on top
+       of the front basket (carrots, bread) is dim and hard to read". Each
+       carrot a round root: its flank toward the fire lit, brightest a little
+       in from its edge, the far flank left at the value it had -- the step
+       made by raising the light, never by darkening the shade) */
+    {
+      float cr = clamp(cs, -1.0, 1.0);
+      float cl = 1.0 + 0.95*smoothstep(-0.30, 0.75, kq*cr)*(0.45 + 0.55*wfRound(cr));
+      gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat*cl, qpx, 0.8);
+    }
     /* the handle's own shade on what is under it, cast away from the fire */
     float hSh = abs(length(vec2(q.x + 0.034*kq, (q.y - 0.322)*1.05)) - 0.29) - 0.026;
     col *= 1.0 - 0.34*(1.0 - smoothstep(-0.004, 0.012, hSh))*wfIn(veg, qpx)*step(0.36, q.y);
