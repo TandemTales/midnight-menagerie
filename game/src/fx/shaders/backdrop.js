@@ -33181,6 +33181,7 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
    0.188 m; topSD's, for the relief and the paint, 1 at that size) */
 #define PS162B 0.62
 float gPs162 = 1.0;
+#define RM165 0.34   /* (repair 165 C: a topiary's rim, how much lighter) */
 #define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
@@ -53240,6 +53241,20 @@ void main(){
     pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
     pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
+  }
+#endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 165 C: THE CROWN OFF THE HEDGE BY VALUE. 162c's judges:
+     "a crisp rim of leaf against the hedge of nearly the same green". Every
+     topiary's leaf, a narrow band just inside its own outline (1.2-3 px in,
+     by the leaf's distance, gTopLd99 -- so it follows the ragged clumps of
+     the silhouette), a touch lighter: the crown's edge a step over the hedge
+     behind it, by value only -- nothing drawn on the wall, no line, no halo
+     outside it. Its upper side the most, where the sky's light finds it. */
+  if (vShape > 29.5 && vShape < 30.5) {
+    float px165 = max(max(mpp.x, mpp.y), 1e-5);
+    float rm165 = smoothstep(-3.0*px165, -1.2*px165, gTopLd99)*(1.0 - gTopWood);
+    col *= 1.0 + RM165*rm165*(0.30 + 0.70*smoothstep(-0.40, 0.60, clamp(gTopTq.y, -1.0, 1.0)));
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
