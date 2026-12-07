@@ -4113,3 +4113,64 @@ Named next:
 - the plain pumpkins' bodies and stems more varied (squat, tall, a lean, a scar, bent stems) so they stop reading as one model at several sizes (both).
 
 Merged as `f2c2109d` (auto-merged in backdrop.js with 160h). Verify on the merge: link-queue 104 variants 0 failures, pumpkin-grounds 70 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, gate, patch and pond; the courtyard 12 px in 968,360-973,361) and the windowed run matches the tip; the passage matches 160h's tip (0 px).
+## Repair 165: the hedge's back runs as clipped yew -- a lit top plane over a fine small-leaf face with darker ends; the topiary's crowns a touch lighter inside their outline (6-0 with a tie)
+
+Brief: `C:/UILOOP/s22/BRIEF-165.md`. In survey 52, the weakest-room judge named the hedge's back wall the worst room in the house: "a green slab covered in identical round bumps, like bubble-wrap or cauliflower". Survey 51 had said the same.
+
+What draws it:
+- The back walls are shape 28, a clipped-yew run in the hedge PROP program, not the wall program. Their face texture is `yewFaceP`, in its run branch (`gYewClK` 0).
+- The bumps had two sources. One was repair 101's leaf clusters, `yLobes(cp/vec2(0.15,0.10))`, 9-13 px at the back wall, each shaded by a lit upper-left lip over a darker core. The other was the 9.5 cm sprays beneath them, each lit at its top and seamed dark all round, which made a second layer of the same round cell.
+- Along the top, `yewRagP`'s 21 cm domes made a row of round bumps about 4 px tall.
+
+The commits:
+- `17265f21` A, a sheared block:
+  - a run's crown takes the moon as one flat top plane, 0.36 m deep (`PD165`), with a crisp clipped lower edge broken by a pixel or so of leaf tone; it is never darker than the old ramp at that pixel;
+  - each end is an end-face band (`gYewEnd165`, set in `reliefH`);
+  - the domes are at 0.42 of their height, and the dips are half as deep;
+  - the top plane's lift is held green.
+- `4b4f7a48` B, small leaf:
+  - the clusters are 0.30 of their size, never under 3.4 px, and lit over their whole upper side, with a wider per-cluster value spread;
+  - the sprays are 21 x 16 cm patches, each its own value, with no lit top and a soft seam;
+  - repair 102's deep hollows are a step darker.
+- `4274d97e` C: every topiary is up to 0.34 lighter in a band 1.2-3 px inside its own outline (`gTopLd99`), most at the crown. It changes value only; nothing is drawn on the wall.
+- `c0606a13` A, follow-up: measured, the end face sat within a few levels of its neighbouring face. It went to x0.38-0.46, and 112b's dark lift keeps 0.4 of itself there.
+- B tried in the wall program turned the near side walls into small dots and dimmed them (p90 37.6 -> 32.6). It was reverted before committing, so the wall program is byte-identical to TIP and the side walls still carry 101's large clusters.
+
+Measured per run (motes off, TIP -> 165):
+
+| Run | Top | Face | End | Bump band | Leaf-scale contrast | Banding |
+|---|---|---|---|---|---|---|
+| hedge back | 60.2 -> 83.2 | 23.3 -> 24.7 | 22.5 -> 10.5 | 5.81 -> 4.34 | 4.01 -> 5.51 | 1.99 -> 1.33 |
+| walk back | 46.3 -> 68.5 | 16.5 -> 18.3 | 15.4 -> 6.9 | 4.62 -> 4.41 | 3.67 -> 5.15 | 1.05 -> 1.28 |
+| gate back right | 45.4 -> 63.5 | 18.2 -> 19.3 | -- | 8.31 -> 7.15 | 3.57 -> 5.16 | 2.10 -> 1.44 |
+
+- Top > face > end holds on the hedge and walk back runs.
+- The hedge room's dark right run still has its end above its neighbouring face (17.7 against 13.1; it was 23.8).
+- Banding rose on the walk's back run, where the small clusters sit in faint rows.
+- The fountain court has no shape-28 runs: only 463 px changed there, all topiary rims.
+
+Budget and tests:
+- Slots: hedge prop DXBC 8503 -> 8577 (+0.87%); the wall program is untouched at 3602.
+- Link, 6 rounds alternated with the machine in its slow state: paired ratio 1.025 (medians 11.33 -> 12.10 s, round 0 an outlier). In the quiet round: 8.60 -> 8.49 s.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = B hedge, B fountain, A walk, A gate): **6-0 with one tie.**
+
+| Room | Judge 1 | Judge 2 | Hedge (J1 / J2) | Topiary (J1 / J2) |
+|---|---|---|---|---|
+| hedge | new by 2 | new by 2 | new by 2 / new by 2 | new by 1 / new by 1 |
+| walk | new by 1 | new by 2 | new by 2 / new by 2 | new by 1 / new by 1 |
+| gate | new by 2 | new by 2 | new by 2 / new by 2 | = / new by 1 |
+| fountain (rims only) | = | new by 0 | = / = | = / new by 1 |
+
+- Judge 1: the old is "a wall of identical lit cauliflower bumps". The new is "a distinct lighter top plane, a darker face of small leaf with darker hollows and a dark left end".
+- Judge 2: the old is "the same rounded bump repeated edge to edge like bubble-wrap, with no top plane at all".
+- The topiary rim band "stays inside the silhouette and does not read as a halo" (judge 2). Judge 1 found it barely registers, and put most of the crowns' separation down to the darker, finer hedge behind them.
+
+Named next:
+- more value on the face, where the shaded runs sink toward a flat dark card (the walk's left half, the gate), so the leaf and hollows stay visible at 1x (both);
+- the faint horizontal shingle rows in the lamp-lit face (the hedge room's lower left) broken up, with varied clusters, a few deep holes and lit sprigs catching the lamp (both);
+- a clearly lit top plane in every room, where the walk and gate show only a thin lip (judge 1), and a crisper lit arris where top turns to face, with clearly darker ends (both);
+- the side walls, in the wall program, still carry 101's large clusters (the builder).
+
+Merged as `31723517` (auto-merged in backdrop.js with 164b). Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms); the windowed run matches the tip but for 13 scattered sky pixels in hedge:hedge (22,61-1229,114); the courtyard matches 164b's tip (0 px).

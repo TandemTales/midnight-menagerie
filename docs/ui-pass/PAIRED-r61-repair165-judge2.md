@@ -1,0 +1,18 @@
+SURVEY-room-hedge-gate: A by 2 -- the back hedge runs behind the gate arch read as sheared yew in A (fine small leaf, a lit top edge over a darker face), where B's are a slab of uniform round cauliflower bumps.
+SURVEY-room-hedge-gate / hedge: A by 2 -- A's two runs are a dense fine leaf with soft darker hollows and a lighter top lip; B's are the same rounded bump repeated edge to edge like bubble-wrap, with no top plane at all.
+SURVEY-room-hedge-gate / topiary: A by 1 -- the tiered stand left of the statue has a slightly lighter band inside each tier's edge in A, so the tiers lift off the dark hedge behind; no halo or drawn line, while B's tier edges sink a touch more into the hedge.
+
+SURVEY-room-hedge-walk: A by 2 -- the long back hedge reads in A as a clipped block with a flat, lit top band and a fine-leaf face with irregular darker hollows; in B it is a lumpy wall of identical round puffs with a bumpy top line.
+SURVEY-room-hedge-walk / hedge: A by 2 -- A has the sheared top plane brighter than the face, a dark right end, and small irregular leaf; B is cauliflower bumps everywhere, its top a row of rounded lumps.
+SURVEY-room-hedge-walk / topiary: A by 1 -- the ball-trees and the spiral at left and the big ball-tree at right keep a faintly lighter rim inside the crown in A that separates them from the same-green hedge; it stays inside the silhouette and does not read as a halo.
+
+SURVEY-room-hedge-fountain: B by 0 -- only the topiary rims differ and at 1x the two are hard to tell apart; zoomed, B's spiral and ball-tree crown edges sit slightly lighter against the hedge.
+SURVEY-room-hedge-fountain / hedge: = by 0 -- the hedge runs do not differ.
+SURVEY-room-hedge-fountain / topiary: B by 1 -- at 3x the spiral on the left and the tiered stand by the right urn show a lighter band just inside the outline in B, where A has a darker, almost contour-like edge that merges into the hedge; neither is a halo.
+
+SURVEY-room-hedge-hedge: B by 2 -- the back hedge is a sheared yew block in B (a lit top plane over a darker fine-leaf face with darker ends), where A is a heap of identical round cauliflower bumps with a lumpy top.
+SURVEY-room-hedge-hedge / hedge: B by 2 -- B has the clipped top plane, a darker face with darker shadowed patches, and a dark end at the right run; A is bubble-wrap; but B's lamp-lit lower left shows small leaf falling into faint even horizontal rows, close to a shingle pattern.
+SURVEY-room-hedge-hedge / topiary: B by 1 -- the ball-tree at the right and the spiral in the front left have a slightly lighter rim inside the crown in B that lifts them off the hedge and lawn; A's edge is darker and a little more outline-like; no halo either way.
+
+### PATTERN
+The better versions all share one hedge treatment: a clipped yew block with a lit top plane, a darker face, darker ends, and fine small leaf broken by irregular darker hollows. The worse versions are a wall of identical round puffs, which reads as cauliflower or bubble-wrap and hides that the hedge was clipped. The topiary change is small but consistent: the better version holds a faint lighter band just inside each crown so it separates from a hedge of the same green, without turning into a halo. What the better hedges need next: (1) more value on the face, which now sinks toward a flat dark card in the shaded runs (gate, walk right half), so the leaf texture and hollows stay visible at 1x; (2) breaking up the faint horizontal shingle rows that show where lamplight hits the face (hedge room lower left), with more varied leaf clusters and a few deep holes; (3) a crisper top arris, a cleaner lit line where the top plane turns into the face, plus clearly darker side ends so each run reads as a solid block at a glance.
