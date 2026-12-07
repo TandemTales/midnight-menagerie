@@ -45210,8 +45210,17 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
      in the cup again) */
   float stick = min(mmBox(c - vec2(0.0, 0.012), vec2(0.060, 0.012), 0.006), mmBox(c - vec2(0.0, 0.07), vec2(0.016, 0.06), 0.004));
   stick = min(stick, mmBox(c - vec2(0.0, 0.135), vec2(0.035, 0.008), 0.003));
-  float hwC = 0.016;
-  float candle = mmBox(c - vec2(0.0, 0.21), vec2(0.016, 0.07), 0.004);
+  /* (repair 158c B: a short taper standing in the cup -- no taller than
+     the wax was, narrowing a little toward the wick; its top not quite
+     level under the flame, a little hollow round the wick and lower on one
+     side; one drip run down its lit side to a bead) */
+  float tC158 = clamp((c.y - 0.141)/0.137, 0.0, 1.0);
+  float hwC = 0.0170 - 0.0035*tC158;
+  float xr158 = c.x/0.0140;
+  float topC158 = 0.2790 + 0.0010*xr158*xr158 - 0.0007*xr158*kq + 0.0003*sin(xr158*4.0 + seed*2.3);
+  float candle = max(abs(c.x) - hwC, max(0.141 - c.y, c.y - topC158));
+  float drip = min(wfSeg(c, vec2(kq*0.0122, 0.272), vec2(kq*0.0160, 0.205), 0.0036), length(c - vec2(kq*0.0163, 0.2015)) - 0.0050);
+  candle = min(candle, drip);
   /* the towel on its rail */
   float trail = mmBox(q - vec2(0.47, TOP - 0.15), vec2(0.012, 0.012), 0.004);
   float towel = max(mmBox(q - vec2(0.47, TOP - 0.40), vec2(0.045 + 0.01*sin(q.y*30.0), 0.26), 0.01), -(q.y - TOP + 0.66 + 0.02*sin(q.x*80.0)));
@@ -45269,8 +45278,19 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink, mmInkP(pnl158, px, 1.0)*wfIn(apron, px)*0.6);
   /* the splashback: a band of blue-and-white tiles under a marble cap */
   vec2 sp = q - vec2(-0.02, TOP + 0.13);
-  float tg = max(mmInkP(abs(fract(sp.x/0.075) - 0.5) - 0.5, px/0.075, 1.0), mmInkP(abs(fract((sp.y + 0.1)/0.075) - 0.5) - 0.5, px/0.075, 1.0));
-  vec3 tile = mix(vec3(0.80, 0.82, 0.84), vec3(0.22, 0.34, 0.62), smoothstep(0.022, 0.0, length(fract(sp/0.075) - 0.5) - 0.012));
+  /* (repair 158c B: what let the splashback through 158b's taper was not
+     its paint -- painted flat red it held -- but the pixels at its edges: a
+     stick four pixels wide stood its whole height in front of the tiles, and
+     the edge's anti-aliasing, the 0.8 render scale's resampling and the
+     grade's chromatic aberration (strongest at the frame's edge) each mixed
+     a pixel of tile into it, grout and all, so two of its four columns
+     carried the grout's lines. Now the grout and the tiles' dots stop just
+     short of the candlestick's outline -- under it, where only those shared
+     pixels see them -- and the wax and the stem take plain tile at their
+     edges) */
+  float gCl158 = smoothstep(0.5*px, 2.5*px, min(stick, candle));
+  float tg = gCl158*max(mmInkP(abs(fract(sp.x/0.075) - 0.5) - 0.5, px/0.075, 1.0), mmInkP(abs(fract((sp.y + 0.1)/0.075) - 0.5) - 0.5, px/0.075, 1.0));
+  vec3 tile = mix(vec3(0.80, 0.82, 0.84), vec3(0.22, 0.34, 0.62), gCl158*smoothstep(0.022, 0.0, length(fract(sp/0.075) - 0.5) - 0.012));
   tile = mix(tile, marble, step(0.07, sp.y));
   wfLay(col, ink, splash, tile*(1.0 - 0.4*tg*mmLod(0.075, px))*0.75, px, 0.9);
   float tY = q.y - TOP - 0.015;                       // across the slab, -0.022 its foot
@@ -45338,8 +45358,14 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
      foot; the flame a drop narrowing to its tip, gold at its edge round a
      hot white core low in it. On the paint and the emission, arithmetic. */
   float cr = clamp(c.x/hwC, -1.0, 1.0);
-  wfLay(col, ink, candle, vec3(0.94, 0.90, 0.78)*(0.62 + 0.42*wfRound(cr) + 0.08*cr*kq), px, 0.7);
-  float wick = wfIn(mmBox(c - vec2(0.0, 0.287), vec2(max(0.0025, 0.45*px), 0.009), 0.001), px);
+  /* (repair 158c B: the wax a solid round turned to the key -- its lit side
+     the brightest of it, its far side a full step down -- and the drips
+     proud of it, the paler wax; the wick standing out of the hollow) */
+  float wL158 = max(0.70*cr*kq + 0.72*wfRound(cr), 0.0);
+  wfLay(col, ink, candle, vec3(0.94, 0.90, 0.78)*(0.40 + 0.90*wL158), px, 0.7);
+  float dr2 = min(wfSeg(c, vec2(kq*0.0050, 0.273), vec2(kq*0.0060, 0.247), 0.0026), length(c - vec2(kq*0.0061, 0.2455)) - 0.0036);
+  col = mix(col, vec3(0.97, 0.94, 0.84)*1.12, max(wfIn(drip, px), 0.85*wfIn(dr2, px)));
+  float wick = wfIn(mmBox(c - vec2(0.0, 0.2870), vec2(max(0.0025, 0.45*px), 0.0090), 0.001), px);
   col = mix(col, vec3(0.05, 0.04, 0.03), wick);
   /* (repair 158b B: the flame a teardrop -- a round foot drawing up to a
      point, an orange rim a pixel wide round a gold body and the white-hot
@@ -45351,7 +45377,7 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   float fRim = clamp(1.0 + fD/max(0.003, 0.8*px), 0.0, 1.0);
   float fCore = wfIn(wfEll(c - vec2(0.0, 0.299), vec2(max(0.0065, 0.6*px), max(0.014, 1.0*px))), px)*flame;
   gWfEmit = mix(mix(vec3(1.00, 0.80, 0.42)*1.85, vec3(1.00, 0.50, 0.16)*1.90, fRim), vec3(1.00, 0.96, 0.86)*2.6, fCore)*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame)*(1.0 - wick);
-  gWfEmit += vec3(1.0, 0.70, 0.36)*0.40*wfIn(candle, px)*smoothstep(0.16, 0.28, c.y)*(0.55 + 0.45*wfRound(cr));
+  gWfEmit += vec3(1.0, 0.70, 0.36)*(0.40*smoothstep(0.16, 0.28, c.y) + 0.85*smoothstep(topC158 - 0.032, topC158 - 0.002, c.y))*wfIn(candle, px)*(0.55 + 0.45*wfRound(cr));   // (158c B: and the rim under the flame)
   gWfEmit += vec3(1.0, 0.90, 0.70)*0.90*eA;   // (repair 158 A: the jug's glint, the water's)
   /* (repair 158 B: the candle's light on what it reaches -- lc, how much of
      it each face takes: the splashback stood behind it, the top's upper
