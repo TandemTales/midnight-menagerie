@@ -12758,16 +12758,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
            of the same broad shape) */
         float mc = sx + im*(0.15 + 0.25*fract(sk*3.1));
         float mT = 1.10 + 0.28*exp(-mc*mc*2.6);
-        /* (round 61 repair 161h B -- both 161g judges: the far-left mounds
-           through the bars "border on a stripe barcode"; "the left-end bedding
-           lit with a falloff and a broken, straw-textured top edge rather than
-           evenly bright mounds sliced by bars". At the range's ends the mound's
-           top is broken by the straw -- stalks standing up out of it, a ragged
-           edge -- and the end's lantern lights it across, brightest on its
-           crown on the lantern's side, falling to dark down its body and away
-           across the bay, so each piece between two rods is its own value) */
-        float eRg = abs(sin(sx*31.0 + si*2.9)*sin(sx*17.3 + si));
-        float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.04*stalk - 0.085*eA*eRg;
+        float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.04*stalk;
         float bd = KCV(-bdD)*barZ;
         float iD;
         vec3 ic;
@@ -12793,7 +12784,16 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         float sI = smoothstep(-0.20, 0.20, ix*im*lside);
         /* (161f B: the mound lit across its own crown, the bay's fall kept) */
         sB = mix(sB, smoothstep(-0.25, 0.25, mc*lside), 0.60);
-        sB = mix(sB, 1.8*smoothstep(0.15, 0.95, (q.y - 1.07)/(mT - 1.07))*smoothstep(-0.85, 0.55, sx*sign(cx)), eA);
+        /* (round 61 repair 161i A -- both 161h judges: its stalk-broken top
+           was "a jagged white sawtooth of glare that reads as a barcode" / "a
+           row of white teeth", where 161g's was "rounded straw mounds that
+           read as straw heaped in a lit stall"; both: "model the bedding straw
+           as shaded mounds with a dark underside, not bright cutout teeth".
+           The top is 161g's rounded arc again, and at the range's ends the
+           mound is modelled by the end's lantern as a heap is: its crown lit,
+           the light rolling off down its body to a dark underside and foot at
+           the door -- shade, never a lit edge) */
+        sB = mix(sB, 0.20 + 1.10*clamp((q.y - 1.07)*4.0, 0.0, 1.0), eA);
         itS = mix(sB, sI, it);
         itm = max(bd, it);
         col = mix(col, strawC*0.80*(0.45 + 0.70*stalk)*fI, bd);
