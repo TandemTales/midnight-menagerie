@@ -4255,3 +4255,43 @@ Named next (both):
 - the spall less regular.
 
 Merged as `e119b159` (auto-merged in backdrop.js with 158b's write-up tip). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and kennels) and the windowed run matches the tip; the foyer and the hedge match 165's tip (0 px).
+## Repair 158c: 158b's candle pool and marble over wood kept, the candle back in its brass chamberstick as a short opaque taper, the ware glazed (4-0, every group 4-0; merged with 158b)
+
+Brief: `C:/UILOOP/s22/BRIEF-158c.md`. 158b won the rooms, the ware and the stand 4-0 but its candle lost 0-4 by 2: "one long flat stick from tray to flame with the splashback's grout lines showing through it". 158c was built on 158b's branch with dev `daa97929` merged in (`e39a15da`, clean) and judged against dev, which had no 158b.
+
+- `43441d6c` A, the brass chamberstick: TIP's foot, stem, drip pan and cup restored exactly, lit as brass on the key's side. Kept from 158b's `6a994402`: the teardrop flame with its orange rim and white core. Dropped: the dish, the tall taper and its drips, and the taper's glow down to the dish. 158b's pool (`66cf9f2d`) and marble over wood (`069d9cb8`) are untouched.
+- `8e88f25d` B, the short taper:
+  - the wax runs from the cup to TIP's height, narrowing 0.0170 -> 0.0135 toward the wick, its top slightly uneven and lower on the lit side;
+  - one drip runs down the lit side to a bead, with a shorter one beside it;
+  - modelled as a round turned to the key (lit side 1.29, centre 1.05, far side 0.40-0.54), a warm glow at the rim under the flame;
+  - the wick's foot reaches into the wax.
+- `0de57fb3` C, the glazed ware: the jug a core shadow on the belly where it turns from the flame, before the reflected rim, and a crisp hot centre on its glint; the basin a core shadow a band in from its far side and a small upright glint under the rim on the flame side. Outlines untouched.
+
+What let the splashback through in 158b: not the wax paint (painted flat red, its core column changed by 0 with the grout moved). A stick 4-5 px wide stood its whole height in front of tiles of nearly its own value, and three things each mixed a pixel of tile into its edges: the 1 px anti-aliasing, the 0.8 render scale's resample, and the grade's chromatic aberration, weighted toward the frame edge (about 0.7 px at the near-left stand). 2-3 of the 5 wax columns carried grout. Now the wax stands mostly above the tiles, and the grout and tile dots fade out within 0.5-2.5 px under the candlestick's outline.
+
+Measured:
+- Opacity (grout moved half a tile, diff over each candle's core): 158c max 1, 0 px > 2 on all seven candles; TIP's stem 21-45 px changed (max 5); 158b's wax 13 px > 2 (max 9).
+- Brass p95, TIP -> 158c: above TIP on every candlestick (e.g. dorm LN 88.3 -> 157.4, bed near L 135.9 -> 194.6).
+- Wax lit/dark step: above TIP on five of seven; below on dorm RN (33.3 -> 20.2) and bed near L (13.5 -> 11.5), where the rim glow lifts the dark side.
+- The stand tops' profiles match 158b within about 2 levels (LN top 32.1 -> 101.5 -> 106.1); basin p95 rises with the glint (LF 152.6 -> 174.3).
+
+Budget and tests:
+- Slots: sleeping prop DXBC TIP 7913, 158b 8051, 158c 8109 (+2.48% over TIP).
+- Link, 6 alternated rounds: median 10.86 (TIP) / 11.17 (158b) / 11.27 s (158c), ratio 1.034; one 158c round at 12.16 s. The sleeping prop is now at its 12 s line: the next paint there must buy time back first.
+- Tests: link-queue 104/0, room-mood 340/0, sleeping-quarters 62/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges (new = A in both rooms): **rooms 4-0 by 1; ware 4-0 (by 2 in three); stand 4-0 by 2; candle 4-0 by 1.**
+
+- The candle, which lost 0-4 in 158b, now wins with both: "A's brass chamberstick (drip pan and stem) catches the flame warmly and reads as lit metal, where B's is a dull brown" (judge 2); the flames and tapers "much the same in both".
+- The stand: the old is "one dim slab" (judge 2); the new top "bright by the candle and falls off clearly away from it" (judge 1, about 103 near vs 36 far against the old 62 vs 33).
+- The ware: the old jugs "dim grey shapes", "the right-hand jug close to a milky grey" (judge 1); "flatter, muddier pale shapes" (judge 2).
+
+Named next:
+- the candle's warm light on the wall and panelling behind it, identical and dark in both today, so the candle reads as a light source (both);
+- a livelier flame: a brighter core, a warm outer tongue, a short soft halo instead of a small pale bead (judge 2);
+- a wider drip pan with a brass rim highlight, so the holder reads (judge 1);
+- a visible lip and inner shadow on the basin (judge 1);
+- the marble top's front edge lit over a darker, grained wooden body (judge 2).
+- Judge 1 also asked for the jug's cast shadow on the basin and top: not done, by the standing rule.
+
+Merged as `cae00d6e` (auto-merged in backdrop.js with 147l). Verify on the merge: link-queue 104 variants 0 failures, sleeping-quarters 62 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, dormitory and bedchamber) and the windowed run matches the tip; the foyer and the kennels match 147l's tip (0 px).
