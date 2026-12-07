@@ -27199,7 +27199,7 @@ void main(){
 #endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
-#if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it) */
+#if MM_FLAGK != 1 && MM_RUGK != 6   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it; ROUND 61 REPAIR 147l part 0: nor the kennel range's, whose 95 rooms all light all five, 1.06-2.23) */
     if (L.w <= 0.001) continue;
 #endif
     vec2 d = w - L.xy;
