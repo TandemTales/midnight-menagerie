@@ -53216,6 +53216,13 @@ void main(){
   }
 #endif
 #if MM_SH30
+  /* (round 61 repair 162d B: the weather on a planter's or a plinth's
+     moulding, laid once below for whichever is drawn -- wS162d its stone,
+     wC162d the line its runs fall from under the cap (metres up), wP162d the
+     line its panel's runs fall from and wX162d the panel's half-width,
+     wF162d the courses' top where a run stops, wK162d its scale, wR162d its
+     recesses, wM162d its lit lines and wT162d its cap's lit arris) */
+  float wS162d = 0.0, wC162d = -9.0, wP162d = -9.0, wX162d = 0.0, wF162d = 0.0, wK162d = 1.0, wR162d = 0.0, wM162d = 0.0, wT162d = 0.0;
   /* ROUND 61 REPAIR 96: THE NEAR TOPIARY A CLIPPED YEW IN LEAF. Both of
      survey 30's judges: the near-left spiral is "a single flat dark-green
      silhouette shaped like crumpled paper ... no leaf clumps, no lit side,
@@ -53518,6 +53525,11 @@ void main(){
     pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
     pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
+    /* (162d B: its weather, below -- the runs from under its fillet are 162b's; its own from under the panel's head, down the field) */
+    wS162d = pt162; wP162d = 0.130*gPs162; wX162d = 0.112*gPs162; wF162d = 0.042*gPs162; wK162d = gPs162;
+    wR162d = fil162c*(1.0 - lip162)*fr162;
+    wM162d = clamp(lipT162 + bsT162 + pu162c*fr162, 0.0, 1.0);
+    wT162d = 0.5*clamp(lipT162, 0.0, 1.0);   // (the lip's arris, already the brightest line on it)
   }
   /* ROUND 61 REPAIR 162d A: THE BALL-TREE'S PLINTH AND BOX CARVED, on
      topSD's courses, as the planters are: the plinth's base course and the
@@ -53566,6 +53578,43 @@ void main(){
     vec3 lab = albedo*mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*lnb*(0.70 + 0.30*sdb);
     col = mix(col, col*shb + lab, onb);
     gLn162d = clamp(lnb, 0.0, 1.0)*onb;
+    wS162d = onb*stb; wC162d = 0.294; wP162d = 0.125; wX162d = 0.245; wF162d = 0.083;
+    wR162d = fil*stb;
+    wM162d = clamp(lnb, 0.0, 1.0);
+    wT162d = tpb;
+  }
+  /* ROUND 61 REPAIR 162d B: THE WEATHER FOLLOWS THE FORM. Both of 162c's
+     judges: "weathering together with the moulding" -- "a planter shows
+     either moulding or streaks but never both". On every planter and
+     plinth, by its own courses:
+     (1) runs of old wet, darker in the stone's own grey, down from under
+         the cap and from the panel (a plinth's from its foot, a planter's
+         from under its head, down its field) -- one column every 2.2 px (or
+         1.6 cm) and in six of ten, each its own start and length, each
+         gathering a little under the line it falls from and fading down its
+         length, stopping on the courses;
+     (2) damp in the recess under the cap, the fillet where the wet
+         lies longest -- darker and barely green, in a dab a column or two
+         wide here and there, never a band;
+     (3) the cap's lit arris chipped: its line broken a pixel or two in
+         one place in fourteen, the rest of it a touch brighter.
+     None of the runs or the damp over a lit line.
+     One hash a column, its run, its dabs and its chips with it; no noise
+     tap; nothing on the lawn. */
+  if (wS162d > 0.0) {
+    vec2 mw = (vUv - vec2(0.5, 0.0))*vSize;
+    float pw = max(max(mpp.x, mpp.y), 1e-5);
+    float rc = mw.x/max(0.016*wK162d, 2.2*pw) + vSeed*0.53;
+    float rh = mmHash11(floor(rc)*5.17 + vSeed*2.3);
+    float pnl = step(mw.y, wP162d)*step(abs(mw.x), wX162d);   // (under the panel's line and within it: a run from that line, else from the cap)
+    float f1 = fract(rh*3.9);
+    float tr = (mix(wC162d, wP162d, pnl) - (0.003 + 0.060*fract(rh*5.3))*wK162d - mw.y)/(mix(0.05 + 0.16*f1, 0.03 + 0.07*f1, pnl)*wK162d);   // (each its own start and length)
+    float sk = step(0.38, rh)*step(wF162d, mw.y)*clamp(2.5 - 10.0*abs(fract(rc) - 0.5), 0.0, 1.0)
+             * clamp(1.6*tr, 0.0, 1.0)*clamp(2.5 - 2.5*tr, 0.0, 1.0);
+    float dp = wR162d*step(0.68, fract(rh*13.7));   // (a dab a run's column wide, or two or three side by side)
+    float ch = step(fract(rh*31.3 + floor(mw.y*45.0/wK162d)*0.618), 0.07);
+    col *= (vec3(1.0) - ((1.0 - wM162d)*wS162d)*(sk*vec3(0.40, 0.36, 0.38) + dp*vec3(0.50, 0.44, 0.51)))
+         * (1.0 + (0.36 - 0.71*ch)*wT162d*wS162d);
   }
 #endif
 #if MM_SH30
