@@ -37028,11 +37028,25 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        by the second -- the lid's own overhang, nothing cast) */
     float lip = (1.0 - smoothstep(0.9, 2.4, (h - tl)/tpx))*lidB;
     float sL = sS*(1.10 + 1.45*lip*(0.40 + 0.60*smoothstep(-0.70, 0.60, a)));
+    /* (round 61 repair 159c A, both of 159b's judges: "a deeper core shadow
+       on each side's far half ... so the cylinders turn fully to dark", "a
+       stronger terminator on each side". The lit flank is as it was (tC is
+       1 from just past the middle toward the lantern); where the light leaves
+       the drum, a little past the middle, it falls to its core, 0.45 on the
+       lit colour (the far side was 0.60); the far quarter in its own
+       reflected dark a breath over the core, 0.50, the paper's figure still
+       in it; and at the very edge a faint warm bounce off the boards
+       (gHat159 below). The lid's band turns with its drum, a step less, and
+       its lit lip keeps its light) */
+    float tC = smoothstep(-0.32, 0.08, a);
+    sS = mix(0.45 + 0.05*smoothstep(-0.55, -0.85, a), sS, tC);
+    sL *= mix(0.80 + 0.20*tC, 1.0, lip);
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
     float und = (1.0 - smoothstep(0.7, 2.0, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
     sS = mix(sS*(1.0 - 0.82*und), sL, lidB);
     gWgShade = mix(sS, 1.89 + 0.41*smoothstep(-r, r, q.x*ls), onT);   // (repair 159b C: 1.85 -> 1.89, so the richer dye keeps the top's value)
     gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
+    gHat159 += c*E*vec3(1.00, 0.62, 0.36)*0.75*smoothstep(-0.80, -0.97, a)*(1.0 - onT)*(1.0 - lidB)*(1.0 - ink);   // (repair 159c A: the far edge's warm bounce)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
