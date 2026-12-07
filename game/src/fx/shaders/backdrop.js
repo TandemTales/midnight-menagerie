@@ -21231,7 +21231,7 @@ void main(){
       r44Jl = max(r44Jl, mix(0.8625 + 0.30*nrE7, (0.42 + 0.28*fract(hE7*41.3)), mS7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
       float fc7 = max(pE7, pA7);   // (147k A: how square to the lamps the rim lies here -- the bottom of a bite's curve, not its sides)
       r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + mdE7*(0.25 + 0.10*zE7)*max(up7, step(bE7, dT7 + 1e-5)))*lip7*mix(1.0, smoothstep(0.55, 0.95, fc7), mS7)
-                         *(1.0 + mS7*(0.40 + 0.90*abs(fract(lp.x/mq.x*0.13 + hE7*3.7) - 0.5) + 0.40*abs(fract(lp.x/mq.x*0.23 + zE7*2.9) - 0.5))));   // (147i B: on the near row the bite's lip catches the lamps a step brighter; 147l A: a middle row's lip unevenly bright along its length, never dimmer)
+                         *(1.0 + mS7*(0.40 + 1.10*abs(fract(lp.x/mq.x*0.17 + hE7*3.7) - 0.5))));   // (147i B: on the near row the bite's lip catches the lamps a step brighter; 147l A: a middle row's lip unevenly bright along its length, never dimmer)
       /* (ROUND 61 REPAIR 147l A -- both of 147k's judges, in the winner: the
          middle rows' chips want DEPTH at 1x, "a thin lit lip on the far side
          of each chip, so the bites read as depth at Deck size and not just
@@ -21242,22 +21242,20 @@ void main(){
          wall, which faces you with the lamps behind it, a band two pixels in
          from the rim under its lit lip; on the far arris the far wall, the
          next stone's broken arris, a band two pixels past the joint's ink
-         (wS7's), kept off the lit lip at the rim; and on either, the end of
-         the bite whose wall turns away from the lamps (sx7, the rim's slope
-         along the arris, taken off the screen). Its lit lip, above, a step
+         (wS7's), kept off the lit lip at the rim. Its lit lip, above, a step
          brighter and uneven along its length. Each bite's size, place and
          outline as 147k drew them; nothing outside a bite touched) */
       {
-        float sx7 = clamp(dFdx(bE7)/max(dFdx(lp.x), 0.3*mq.x), -6.0, 6.0);
-        float fL7 = (0.40*sx7 + 0.92*(2.0*up7 - 1.0))*inversesqrt(1.0 + sx7*sx7);
         float pJ7 = (dE7 - 0.013)/mq.y - 1.8*mdE7;   // (px past the joint's ink)
-        float rb7 = smoothstep(2.6, 0.9, -e7)*clamp(-1.6*fL7, 0.0, 1.0);
-        float jb7 = up7*smoothstep(2.8, 1.2, pJ7)*smoothstep(0.6, 1.8, -e7);
+        float r07 = clamp(1.53 + 0.59*e7, 0.0, 1.0), j07 = clamp(1.75 - 0.625*pJ7, 0.0, 1.0)*clamp(-0.5 - 0.83*e7, 0.0, 1.0);   // (the band under the rim; the band past the joint, off the rim's lip)
+        float rb7 = r07*(1.0 - up7);
+        float jb7 = up7*j07;
         /* (and the wall toward the lamps, across the bite from the shaded
            one, a little lighter: the bite's floor stepping from its shade to
-           its lit side, not one flat ink) */
-        float lb7 = mix(smoothstep(2.6, 1.2, pJ7)*smoothstep(0.6, 1.8, -e7), smoothstep(2.4, 0.9, -e7)*smoothstep(1.5, 2.8, pJ7), up7);
-        r44Jl = clamp(r44Jl + mS7*in7*(0.42*max(rb7, jb7) - 0.16*lb7), 0.0, 0.98);
+           its lit side, not one flat ink. 147l part 0b, the link: the bands
+           linear ramps, no smoothstep; the ends' walls by the rim's slope
+           (a dFdx of it) cut, the program 7% over its budget with them) */
+        r44Jl = clamp(r44Jl + mS7*in7*(0.42*max(rb7, jb7) - 0.16*mix(j07, r07, up7)), 0.0, 0.98);
       }
       /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
          and a little edge wear along the lit near flags' joints, so the lamp
@@ -21348,7 +21346,8 @@ void main(){
         float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
         float sL7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7));   // (147k B: the lobes' own distance, kept for the core below)
         float se7 = sL7 + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
-        float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
+        float sF7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7;   // (147l B: the stain's field, its joints too)
+        float sIn7 = sF7*inF;
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
         /* (ROUND 61 REPAIR 147k B -- both of 147j's judges: the stains
            "darker in value than the dry stone but soft at the edges, with
@@ -21387,14 +21386,14 @@ void main(){
            darkening laid over it all, so it stays darker than the dry stone.
            And where the damp runs into a joint (the stain's field without
            inF, which held it off the joints), the joint a little darker) */
-        float sW7 = sIn7*smoothstep(0.05, 0.60, sK7);
+        float sW7 = sIn7*clamp(1.8*sK7 - 0.09, 0.0, 1.0);
         vec2 gP7 = lp/(4.0*mq);
         float gH7 = mmHash21(floor(gP7) + m2*37.1);
         vec2 gO7 = (fract(gP7) - 0.25 - 0.5*fract(gH7*vec2(7.13, 3.71)))*4.0;
-        float gG7 = sW7*step(0.83, gH7)*clamp(1.4 - length(gO7), 0.0, 1.0)*smoothstep(0.25, 0.60, sK7);
+        float gG7 = sW7*step(0.83, gH7)*clamp(1.4 - 0.72*dot(gO7, gO7), 0.0, 1.0)*clamp(2.86*sK7 - 0.71, 0.0, 1.0);
         r147lW = 0.50*sW7 + 6.0*gG7;
         r147dC *= 1.0 + 1.3*gG7;   // (the glint on the lit colour too, so a stain lit by a lamp whose sheen does not reach it -- the left bale's -- still takes it)
-        r147dC *= 1.0 - 0.22*clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*(rC - inF);
+        r147dC *= 1.0 - 0.22*sF7*(rC - inF);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
