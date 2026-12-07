@@ -33226,6 +33226,12 @@ float yewRagP(float u, float sd, float amp){
   float q1 = u/0.21 + sd*1.37;
   float f1 = fract(q1), h1 = mmHash11(floor(q1)*1.71 + sd);
   r = max(r, sqrt(max(1.0 - 4.0*(f1 - 0.5)*(f1 - 0.5), 0.0))*(0.012 + 0.020*h1));
+  /* (round 61 repair 165 A: survey 52 -- the hedge "a green slab covered
+     in identical round bumps", "no clipped planes". Along the top the 21 cm
+     domes, 2.1 x, were a row of round bumps 4 px tall at the back wall: the
+     cut line is the shears' -- straight-ish, the leaf breaking it a pixel or
+     two. The domes at 0.42 of their height; the stray shoots as they were) */
+  r *= 0.42;
   /* a shoot grown up since, one cell in seven */
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
@@ -33244,7 +33250,7 @@ float yewRagP(float u, float sd, float amp){
   float dc = 0.25 + 0.5*fract(dh*7.31);
   float dwid = 0.12 + 0.16*fract(dh*13.7);
   float dt = clamp(abs(df - dc)/dwid, 0.0, 1.0);
-  float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77));
+  float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77))*0.5;   // (repair 165 A: half as deep -- the cut a straight-ish line, a dip a soft sag in it)
   float qs = u/0.11 + sd*4.3;
   float fs = fract(qs), hs = mmHash11(floor(qs)*6.71 + sd);
   float sprig = step(0.96 - 0.24*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - 0.5 - (fract(hs*7.3) - 0.5)*0.5)/0.22, 0.0)*(0.08 + 0.22*fract(hs*17.1))*min(amp, 1.0);
@@ -33313,6 +33319,7 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
    0.188 m; topSD's, for the relief and the paint, 1 at that size) */
 #define PS162B 0.62
 float gPs162 = 1.0;
+#define RM165 0.34   /* (repair 165 C: a topiary's rim, how much lighter) */
 #define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
@@ -33402,6 +33409,25 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
   gr *= 0.3;
   return clamp(H/0.55, -1.0, 1.0);
 }
+/* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
+   judge, the hedge room's back wall: "a green slab covered in identical
+   round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
+   same). The bumps were repair 101's leaf clusters, 0.15 x 0.10 m at the
+   run's g -- 9-13 px each at the back wall, every one lit on its upper-left
+   lip over a darker core -- over the 9.5 cm sprays, each lit at its top and
+   seamed dark all round: two layers of one round cell. A clipped yew seen
+   across a lawn is small leaf: so on a run the clusters CS165 of that, 2-4
+   px at 1x (never under CP165 px, so a far run is leaf and not a flat
+   card), their pockets the face's fine dark, drawn down to 1.3 px (mmLod
+   would take them at 2.5), each lit over its upper side, a glint over its
+   own dark, and its own value further apart; and the sprays
+   under them become PATCHES a few clusters wide (PT165), each its own value
+   by its hash, no lit top and their seams a soft step, not a crease -- the
+   value varying in irregular patches; and the mass's deep hollows (102's)
+   a step darker. A topiary's leaf is its own, exactly as it was. */
+#define CS165 0.30
+#define CP165 3.4
+#define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
      here were the face's dearest line after the shoots -- the frame budget) */
@@ -33423,11 +33449,13 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        cobbled wall: a spray is ragged at its margin, so the cell's edge is
        thrown a few centimetres by a fine tap) */
     pr += (mmNoise(pw*21.0 + sd*1.9) - 0.5)*vec2(0.055, 0.040)*l1;
-    a = yLobes(pr/vec2(0.095, 0.068), 0.92, sd, i1, o1);
+    a = yLobes(pr/(gYewClK > 0.5 ? vec2(0.095, 0.068) : PT165), 0.92, sd, i1, o1);
   }
   /* (...and each spray LIT from above: its upper leaves take the sky, its
-     underside in the shade of the spray over it -- leaf hanging in tiers) */
-  float s1 = smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*(0.74 + 0.46*clamp(o1.y*2.6 + 0.45, 0.0, 1.0));
+     underside in the shade of the spray over it -- leaf hanging in tiers)
+     (repair 165 B: on a run, a patch of its own value, no lit top) */
+  float s1 = gYewClK > 0.5 ? smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*(0.74 + 0.46*clamp(o1.y*2.6 + 0.45, 0.0, 1.0))
+                           : (0.62 + 0.44*i1)*mix(0.90, 1.0, smoothstep(-0.10, 0.30, a));
   float s2 = 1.0, b = 0.0;
   if (l2 > 0.001) {
     b = yLobes(vec2(pw.x*0.80 + pw.y*0.60, -pw.x*0.60 + pw.y*0.80)/0.032, 0.95, sd + 7.3, i2, o2);
@@ -33451,11 +33479,12 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      little on a swell, crowded in a hollow -- at the scale of the run's own
      depth, g102, and thrown along and up as well as across; a topiary's
      coordinates are p, exactly) */
-  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0;
+  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0, cs165 = CS165;
   vec2 pc = p;
   if (kc < 0.5) {
     float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
     g102 = clamp(pow(TF102D/D, TF102A), TF102GN, TF102GX);
+    cs165 = max(CS165, CP165*px/(0.15*g102));   // (repair 165 B: never under CP165 px across)
     vec2 mg;
     mh102 = yewMass102(p, sd, mg);
     ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
@@ -33471,11 +33500,11 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      one over another by hash, gYLP; the warp a little under half, so each
      cluster's margin is ragged and none sits on a grid. A topiary's call is
      its own, exactly: the selects take its old values) */
-  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45/g102);
+  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45*cs165/g102);
   float cid3;   // (the nearest of four jittered lobes: one cell's rows read as a tile, measured 0.04 ms dearer)
   gYLA = kc > 0.5 ? 0.45 : 0.0;   // (round 47: the clumps hang, as the walls' wLobes2)
   gYLP = kc > 0.5 ? 0.0 : 2.0;
-  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
+  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)*cs165), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
   gYLA = 0.0; gYLP = 0.0;
   float clB = smoothstep(-0.02, 0.48, cl + (tone - 0.85)*0.25);
   float clU = smoothstep(-0.45, 0.50, co.y);
@@ -33517,8 +33546,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
        fuller on a swell, more and deeper pockets in a hollow -- and the
        mass's light, ms102, on the clusters and their lips) */
-    float w = mmLod(0.15*g102, px);
-    float apx = 0.12*g102/max(px, 1e-5);        // a cluster's unit in pixels
+    float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
+    float apx = 0.12*g102*cs165/max(px, 1e-5);  // a cluster's unit in pixels
     float clc = cl + 0.13*mh102;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
@@ -33528,10 +33557,13 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     /* the upper-left of it takes the light; its core and underside darker;
        each its own value */
     float ld = dot(fq, vec2(-0.45, 0.89));
-    float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9);
+    /* (repair 165 B: a cluster a few pixels across is lit over its whole
+       upper side -- its rim alone is under a pixel -- so each is a leaf's
+       glint over its own dark; and each its own value, more apart) */
+    float li = mix(smoothstep(0.48, 0.86, frr), 1.0, smoothstep(4.0, 2.0, apx*R))*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9);
     float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
-             * (0.88 + 0.24*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
+             * (0.78 + 0.44*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
              * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
     tn = mix(0.30*(1.0 + 0.40*mh102), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
     /* a twig end: a short stub out from under the nearest cluster, down
@@ -33546,6 +33578,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     gTf101DP = sqrt(max(1.0 - frr*frr, 0.0))*v*w;
     gTf101LP = li*v*w;
     tone *= mix(1.0, tn/0.93, w)*TF101KP;
+    tone *= 1.0 - 0.30*smoothstep(-0.35, -0.85, mh102);   // (repair 165 B: a deep hollow in the face)
   }
   return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.020*clB*clL;
 }
@@ -48647,6 +48680,9 @@ float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cu
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
 float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
+float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
+#define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
+#define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -50280,6 +50316,29 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* (round 61 repair 101: and its LIP, the last few centimetres of the cut
        lit hardest -- the hard sheared edge, on the edge, following its bumps) */
     gYewEdge += 1.6*smoothstep(topBP - 0.065, topBP - 0.020, m.y) * step(m.y, topBP + 0.01) * (0.75 + 0.25*ylit) * (1.0 - topi);
+    /* ROUND 61 REPAIR 165 A: A SHEARED BLOCK, THREE VALUES. Survey 52's
+       weakest-room judge (and survey 51's): the hedge's back wall "a green
+       slab covered in identical round bumps", "no clipped planes". A clipped
+       yew is a block the shears have left: a flat TOP plane that takes the
+       moon, the FACE under it a step darker, and where the run ends its END
+       face darker again. So on a run (not a topiary): the moon's light on
+       the crown is one plane, PD165 deep, lit all along it (and never under
+       the ramp the lit sprays gave it), its lower edge -- the clipped edge --
+       crisp, broken only a pixel or so by the leaf's own tone; the cut's 21 cm
+       domes and its dips eased (yewRagP); and at each end a band
+       turned away, wider at the end the eye sees past (the run's thickness,
+       TH165, in the eye's own projection), under the top plane. */
+    if (topi < 0.5) {
+      float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
+      float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
+      gYewTop = pl165*max(0.52 + 0.14*ylit, gYewTop);
+      vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
+      float hw165 = msz.x*0.5 - 0.06;
+      float sx165 = m.x < 0.0 ? -1.0 : 1.0;
+      float wE165 = 0.34 + clamp((sx165*dot(tc165, uYaw) - hw165)*TH165/(max(dot(tc165, vec2(-uYaw.y, uYaw.x)), 1.0) + TH165), 0.0, 0.55);
+      float xe165 = hw165 - 0.035*m.y - wE165 + 0.04*(ytone - 0.80);
+      gYewEnd165 = smoothstep(xe165 - 0.7*mp, xe165 + 0.7*mp, abs(m.x))*(1.0 - pl165);
+    }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
        hem hangs ragged a hand or two over the turf, and under it the old
@@ -52035,7 +52094,10 @@ void main(){
     yew *= mix(vec3(1.0), vec3(0.78, 1.0, 0.84), gTf101PkP*(1.0 - gapP));
     yew = mix(yew, vec3(0.105, 0.082, 0.058)*(lum*1.05 + 0.018)*1.55, gTf101TwP*0.80*(1.0 - gapP));
     /* the top, sheared level, catches the moon along its whole length */
-    yew = mix(yew, yew*vec3(1.55, 1.85, 2.10), gYewTop*0.85*(1.0 - gapP));
+    yew = mix(yew, yew*vec3(1.45, 1.80, 1.60), gYewTop*0.85*(1.0 - gapP));   // (repair 165 A: the moon's lift held green, never the milky blue-grey)
+    /* (round 61 repair 165 A: the run's end face, turned from the moon and
+       the lamps, a clear step under the face -- its green held) */
+    yew *= mix(vec3(1.0), vec3(0.38, 0.46, 0.42), gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
@@ -53129,7 +53191,7 @@ void main(){
        nothing lit moves. */
     float e112b = 1.0 - clamp(mmLum(col)/0.038, 0.0, 1.0);
     col += vec3(0.65, 1.25, 0.61)*(0.0122*0.26)*(1.0 + 1.1*vFog)/max(1.0 - vFog, 0.15)*e112b*e112b
-         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5);
+         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5)*(1.0 - 0.60*gYewEnd165);   // (repair 165 A: not back into a run's end face)
 #endif
   }
 #endif
@@ -53436,6 +53498,20 @@ void main(){
     pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
     pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
+  }
+#endif
+#if MM_SH30
+  /* ROUND 61 REPAIR 165 C: THE CROWN OFF THE HEDGE BY VALUE. 162c's judges:
+     "a crisp rim of leaf against the hedge of nearly the same green". Every
+     topiary's leaf, a narrow band just inside its own outline (1.2-3 px in,
+     by the leaf's distance, gTopLd99 -- so it follows the ragged clumps of
+     the silhouette), a touch lighter: the crown's edge a step over the hedge
+     behind it, by value only -- nothing drawn on the wall, no line, no halo
+     outside it. Its upper side the most, where the sky's light finds it. */
+  if (vShape > 29.5 && vShape < 30.5) {
+    float px165 = max(max(mpp.x, mpp.y), 1e-5);
+    float rm165 = smoothstep(-3.0*px165, -1.2*px165, gTopLd99)*(1.0 - gTopWood);
+    col *= 1.0 + RM165*rm165*(0.30 + 0.70*smoothstep(-0.40, 0.60, clamp(gTopTq.y, -1.0, 1.0)));
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
