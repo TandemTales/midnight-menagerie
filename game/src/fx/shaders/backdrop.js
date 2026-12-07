@@ -33320,6 +33320,8 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
 #define PS162B 0.62
 float gPs162 = 1.0;
 #define RM165 0.34   /* (repair 165 C: a topiary's rim, how much lighter) */
+#define KB162D vec2(0.514, 0.654)   /* (repair 162d A: the ball-tree's box and plinth, the light on their faces taken most of the way to this -- box, plinth) */
+float gLn162d = 0.0;   /* (repair 162d A: a lit line of the ball-tree's box or plinth, at this pixel -- no ink over it) */
 #define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
@@ -33763,9 +33765,22 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
     float r = min(msz.x*0.40, 0.50);
-    stone = mmBox(m - vec2(0.0, 0.16), vec2(0.34, 0.16), 0.010);
-    stone = min(stone, mmBox(m - vec2(0.0, 0.335), vec2(0.38, 0.025), 0.006));
+    /* ROUND 61 REPAIR 162d A: THE PLINTH IN COURSES. 162c's judge 2: the
+       walk's "plain square plinth boxes" -- this plinth and the box on it --
+       want the carved planters' moulding, "a panel, a cap, a plinth step, so
+       they stop reading as cubes". The plinth now stands on a base course
+       and a step over it, each narrower than the one under it, its body in
+       from them; under a wider cap a fillet a step in; the box on a skirting
+       a step out from its sides, under its rim -- so the outline steps at
+       every course, 1.5-4.5 px at the walk's distance */
+    stone = mmBox(m - vec2(0.0, 0.19), vec2(0.335, 0.13), 0.006);
+    float ax = abs(m.x);   // (the courses square-edged: each a slab's distance, no rounding)
+    stone = min(stone, max(ax - 0.400, abs(m.y - 0.026) - 0.026));
+    stone = min(stone, max(ax - 0.368, abs(m.y - 0.067) - 0.016));
+    stone = min(stone, max(ax - 0.358, abs(m.y - 0.306) - 0.012));
+    stone = min(stone, max(ax - 0.395, abs(m.y - 0.339) - 0.023));
     wood = mmBox(m - vec2(0.0, 0.60), vec2(0.27, 0.24), 0.012);
+    wood = min(wood, max(ax - 0.292, abs(m.y - 0.382) - 0.020));
     wood = min(wood, mmBox(m - vec2(0.0, 0.855), vec2(0.31, 0.022), 0.008));
     wood = min(wood, length(vec2(abs(m.x) - 0.27, m.y - 0.91)) - 0.045);
     float s0 = 0.86, s1 = H - 2.0*r + 0.06;
@@ -50423,7 +50438,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (repair 162 B: the ball-tree's box and plinth only; the planter's
          lip and base course are its own, below) */
       float bx162 = step(0.22, gTopKind)*step(gTopKind, 0.78);
-      float pan = gTopWood*step(gTopPart, 1.5)*step(0.42, m.y)*step(m.y, 0.80)
+      float pan = gTopWood*step(gTopPart, 1.5)*step(0.46, m.y)*step(m.y, 0.78)   // (162d A: inside its skirting and its rim's shade)
                 * (1.0 - smoothstep(0.17, 0.19, abs(m.x)))*bx162;
       h -= pan*0.012;
       h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood*bx162;
@@ -50649,8 +50664,13 @@ void main(){
      square box's field turns a corner along its medial axis, a diagonal
      mitre of shade across its front; its planes are its paint's, its
      outline keeps the last four pixels) */
-  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(29.5, vShape)*step(vShape, 30.5)
-             * (1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))*gTopWood*step(1.5, gTopPart));
+  /* (ROUND 61 REPAIR 162d A: nor on the ball-tree's plinth and box -- the
+     same mitre was their "plain square" pillow, each face lit across from
+     its corners in; they are flat faces carved in their paint, below. The
+     stem and the finials as they were) */
+  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(29.5, vShape)*step(vShape, 30.5)*gTopWood
+             * max((1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))*step(1.5, gTopPart),
+                   step(0.22, gTopKind)*step(gTopKind, 0.55)*step(sp.y, 0.877)));
 #endif
 #if MM_BUST == 1
 #if MM_SH26
@@ -53499,6 +53519,54 @@ void main(){
     pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
   }
+  /* ROUND 61 REPAIR 162d A: THE BALL-TREE'S PLINTH AND BOX CARVED, on
+     topSD's courses, as the planters are: the plinth's base course and the
+     step over it each a step lighter with a lit top and a crease where the
+     body meets them; a sunk panel in the body's face, its field a step
+     darker, its upper edge a lit line, its lower edge in shade;
+     the shade under the fillet, the fillet dark; the cap a step lighter, its
+     top the brightest line. The box the same on its own: a skirting, a sunk
+     field, the shade under its rim and the rim lit along its top. Each line
+     a pixel and a little, crisp at 1x; a panel only where it spans 4-7 px.
+     The plinth's body held at the planters' weathered stone (KB162D: the light
+     on it taken most of the way to one value, so no plinth by a lamp glows and none
+     in the shade sinks), never a pale slab; the box its own dark lead paint. */
+  if (vShape > 29.5 && vShape < 30.5 && gTopKind >= 0.22 && gTopKind < 0.55 && gTopWood > 0.0) {
+    vec2 mb = (vUv - vec2(0.5, 0.0))*vSize;
+    float pxb = max(max(mpp.x, mpp.y), 1e-5);
+    float web = 1.2*pxb;
+    float stb = step(1.5, gTopPart);
+    float onb = gTopWood*max(step(mb.y, 0.877), stb);   // (not the stem nor the finials)
+    float yT = mix(0.877, 0.362, stb);    // the cap's (the rim's) top
+    float yC = mix(0.833, 0.316, stb);    // its underside
+    float yF = mix(0.833, 0.294, stb);    // the fillet's (the box has none)
+    float yS = mix(0.402, 0.083, stb);    // the top of the courses at the foot
+    float yB = mix(-1.0, 0.052, stb);     // the base course's
+    vec3 pn = mix(vec3(0.180, 0.460, 0.780), vec3(0.245, 0.125, 0.250), stb);   // the panel: half-width, foot, head
+    float y = mb.y, ax = abs(mb.x);
+    float iw = 1.0/web;   // (each line below a straight ramp a pixel and a little wide, in these units)
+    float dy = y*iw, dS = dy - yS*iw, dPy = dy - pn.y*iw, dPz = dy - pn.z*iw, dPx = (ax - pn.x)*iw;
+    float sdb = clamp(0.5 + 1.63*mb.x*clamp(lSide*2.5, -1.0, 1.0), 0.0, 1.0);
+    float cap = clamp(dy - yC*iw, 0.0, 1.0);
+    float fil = clamp(dy - yF*iw, 0.0, 1.0)*(1.0 - cap);
+    float cr2 = clamp(1.5 - 2.0*abs(dS - 0.65), 0.0, 1.0);
+    float frb = clamp(((pn.z - pn.y)/pxb - 4.0)*0.333, 0.0, 1.0);
+    float pin = clamp(-dPx, 0.0, 1.0);
+    float pf = pin*clamp(dPy, 0.0, 1.0)*clamp(-dPz, 0.0, 1.0);
+    float pu = pin*clamp(1.31 - 1.25*abs(dPz - 0.75), 0.0, 1.0);
+    float pd = pin*clamp(1.31 - 1.25*abs(dPy + 0.75), 0.0, 1.0);
+    float tpb = clamp(1.67*(dy - yT*iw) + 1.67, 0.0, 1.0);   // (the cap's top)
+    float lnb = 2.0*tpb
+              + 0.8*(clamp(1.1 - 1.6*abs(dy - yB*iw + 0.35), 0.0, 1.0) + clamp(1.1 - 1.6*abs(dS + 0.35), 0.0, 1.0))
+              + 0.9*pu*frb;
+    float shb = (1.0 - 0.45*cr2)*(1.0 - 0.38*clamp(25.0*(y - yF) + 1.0, 0.0, 1.0)*(1.0 - fil - cap))
+              * (1.0 - 0.42*fil)*(1.0 + 0.22*cap)*(1.0 - 0.16*pf*frb)*(1.0 - 0.55*pd*frb)
+              * (0.80 + 0.30*sdb)*pow(mix(KB162D.x, KB162D.y, stb)*max(mmLum(albedo), 1e-5)/max(mmLum(col), 1e-6), 0.80)   // (its light, not its grain)
+              * (1.0 + 0.40*clamp(250.0*pxb - 3.75, 0.0, 1.0));   // (a far one out of the air's grey)
+    vec3 lab = albedo*mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*lnb*(0.70 + 0.30*sdb);
+    col = mix(col, col*shb + lab, onb);
+    gLn162d = clamp(lnb, 0.0, 1.0)*onb;
+  }
 #endif
 #if MM_SH30
   /* ROUND 61 REPAIR 165 C: THE CROWN OFF THE HEDGE BY VALUE. 162c's judges:
@@ -53566,6 +53634,7 @@ void main(){
      pixel-stepped outline", both of repair 104's judges. Its near leaf takes
      neither this nor the pen's stroke below) */
   sil *= 1.0 - tl112;
+  sil *= 1.0 - 0.85*gLn162d;   // (repair 162d A: the box's and the plinth's lit tops are their edge, not an inked line)
 #endif
 #if MM_SH86
   sil *= 1.0 - 0.6*gBl119F;   // (repair 119: the bale's stalk ends, not an inked cut-out)
