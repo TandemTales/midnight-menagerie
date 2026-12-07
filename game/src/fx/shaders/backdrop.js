@@ -33405,7 +33405,11 @@ float gTopWood = 0.0, gTopPart = 0.0, gTopKind = 0.0;
 #define PS162B 0.62
 float gPs162 = 1.0;
 #define RM165 0.34   /* (repair 165 C: a topiary's rim, how much lighter) */
+#define KB162D vec2(0.514, 0.654)   /* (repair 162d A: the ball-tree's box and plinth, the light on their faces taken most of the way to this -- box, plinth) */
+float gLn162d = 0.0;   /* (repair 162d A: a lit line of the ball-tree's box or plinth, at this pixel -- no ink over it) */
 #define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
+#define SP162D 1.00   /* (repair 162d C: a crown's sprig tip, how much lighter) */
+#define CO162D vec3(0.50, 0.68, 0.48)   /* (repair 162d C: the core shadow under a crown, green held) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
    its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
@@ -33413,6 +33417,7 @@ vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep g
    shapeField; gTopLd99 the leaf's distance, the stem's shade under the mass) */
 vec2 gTq99 = vec2(0.0);
 float gTh99 = 0.5, gTr99 = 9.0, gTopPx99 = 0.01, gTopLd99 = 9.0;
+float gSp162d = 0.0;   /* (round 61 repair 162d C: how far out a sprig of a crown's rim stands at this pixel, 0-1) */
 /* THE YEW'S LEAF, the wall program's own (VANDYKE's two scales of lobed
    sprays, graft), so a run across the way, a topiary and the walls either
    side are one hedge: tone 0..1 the crease dark and the upper face light,
@@ -33848,9 +33853,22 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
     /* a BALL ON A CLEAR STEM in a Versailles box, its ball finials at the
        corners, standing on a stone plinth */
     float r = min(msz.x*0.40, 0.50);
-    stone = mmBox(m - vec2(0.0, 0.16), vec2(0.34, 0.16), 0.010);
-    stone = min(stone, mmBox(m - vec2(0.0, 0.335), vec2(0.38, 0.025), 0.006));
+    /* ROUND 61 REPAIR 162d A: THE PLINTH IN COURSES. 162c's judge 2: the
+       walk's "plain square plinth boxes" -- this plinth and the box on it --
+       want the carved planters' moulding, "a panel, a cap, a plinth step, so
+       they stop reading as cubes". The plinth now stands on a base course
+       and a step over it, each narrower than the one under it, its body in
+       from them; under a wider cap a fillet a step in; the box on a skirting
+       a step out from its sides, under its rim -- so the outline steps at
+       every course, 1.5-4.5 px at the walk's distance */
+    stone = mmBox(m - vec2(0.0, 0.19), vec2(0.335, 0.13), 0.006);
+    float ax = abs(m.x);   // (the courses square-edged: each a slab's distance, no rounding)
+    stone = min(stone, max(ax - 0.400, abs(m.y - 0.026) - 0.026));
+    stone = min(stone, max(ax - 0.368, abs(m.y - 0.067) - 0.016));
+    stone = min(stone, max(ax - 0.358, abs(m.y - 0.306) - 0.012));
+    stone = min(stone, max(ax - 0.395, abs(m.y - 0.339) - 0.023));
     wood = mmBox(m - vec2(0.0, 0.60), vec2(0.27, 0.24), 0.012);
+    wood = min(wood, max(ax - 0.292, abs(m.y - 0.382) - 0.020));
     wood = min(wood, mmBox(m - vec2(0.0, 0.855), vec2(0.31, 0.022), 0.008));
     wood = min(wood, length(vec2(abs(m.x) - 0.27, m.y - 0.91)) - 0.045);
     float s0 = 0.86, s1 = H - 2.0*r + 0.06;
@@ -33993,6 +34011,25 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
      form between shearings, so its silhouette is LEAF against the hedge) */
   leaf += (mmNoise(m*4.2 + seed*5.0) - 0.5)*0.075;
 #if MM_SH30
+  /* ROUND 61 REPAIR 162d C: THE CROWN'S RIM IN SPRIGS. Both of 162c's
+     judges: "a crisp rim of leaf against the hedge of nearly the same
+     green"; 165's band inside the outline "barely registers". On a ball and
+     a tier, round the upper side of its outline, sprigs' tips on a lattice
+     3.4 px square in the form's own plane, so whatever way the line runs
+     it crosses a tip every 3-5 px, each standing out up to 1.4 px past the
+     line (the notch between two a quarter-pixel in), each its own length --
+     the crown's edge small leaf breaking the silhouette by a pixel or so, in
+     pixels at every distance; within 4 px of the edge only. gSp162d carries
+     it to the paint, where the tips take the light. */
+  if (k >= 0.22 && k < 0.78) {
+    float ipx = 1.0/gTopPx99;
+    vec2 sc = m*(ipx/3.4) + seed*vec2(3.7, 1.9);
+    vec2 sf = fract(sc) - 0.5;
+    float tip = clamp(1.25 - 2.5*dot(sf, sf), 0.0, 1.0);   // (each its own length where the line crosses its tip near or far)
+    float up = clamp(1.82*gTopTq.y + 0.55, 0.0, 1.0)*clamp(1.8 - 0.4*abs(leaf)*ipx, 0.0, 1.0);
+    gSp162d = tip*up;
+    leaf -= gTopPx99*(1.4*tip - 0.25)*up;
+  }
   gTopLd99 = leaf;
 #endif
   float made = min(wood, stone);
@@ -35747,9 +35784,20 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float hh2 = clamp(0.5 + 0.5*(u2b - b2)/0.07, 0.0, 1.0);
       float aS2 = atan(cm.y - 0.25, cm.x - 0.21);
       float s2 = max(mix(u2b, b2, hh2) - 0.07*hh2*(1.0 - hh2) + 0.007*sin(aS2*6.0 + seed*1.7) + 0.004*sin(aS2*13.0 + seed), -cm.y);
-      float neck = mmBox(cm - vec2(0.165, 0.555), vec2(0.045 + 0.02*smoothstep(0.52, 0.62, cm.y), 0.060), 0.02);
+      /* (round 61 repair 157c B, 157b's judge 2: "the right basket's rim
+         shows through the sack's tied neck". Not a layering trap: the neck
+         ended flat at 0.615 where the two tufts' round undersides only
+         touched it, so a slit a pixel or two high ran across the neck under
+         the tufts and a wedge at each side -- and the right basket's lit rim
+         lies at exactly that height behind it. The neck now runs up under
+         the tufts, so the gathered cloth is solid from the tie to the ears) */
+      float neck = mmBox(cm - vec2(0.165, 0.5675), vec2(0.045 + 0.02*smoothstep(0.52, 0.62, cm.y), 0.0725), 0.02);
       /* its ears: the cloth above the tie flared in two tufts */
-      float tuft = min(wfEll(cm - vec2(0.125, 0.645), vec2(0.055, 0.030)), wfEll(cm - vec2(0.205, 0.652), vec2(0.050, 0.034)));
+      /* (157c B: and the cloth gathered between the two ears, so the V
+         between them is shallow and the rim behind does not run on through
+         it at the tufts' height) */
+      float tuft = min(min(wfEll(cm - vec2(0.125, 0.645), vec2(0.055, 0.030)), wfEll(cm - vec2(0.205, 0.652), vec2(0.050, 0.034))),
+                       wfEll(cm - vec2(0.166, 0.650), vec2(0.042, 0.026)));
       float tie = mmBox(cm - vec2(0.165, 0.545), vec2(0.060, 0.012), 0.006);
       float tieEnd = wfSeg(cm, vec2(0.215, 0.540), vec2(0.250, 0.470), 0.006);
       /* the CROCK, beside them on the flags: its body, shoulder and lip,
@@ -36346,11 +36394,17 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float cab = length(q - vec2(-0.10, 0.42)) - 0.125;
     float on1 = length(q - vec2(0.13, 0.405)) - 0.058;
     float on2 = length(q - vec2(0.22, 0.392)) - 0.050;
-    float car = 1e3;
+    float car = 1e3, cs = 0.0;
     for (int i = 0; i < 3; i++){
       float fi = float(i);
       vec2 a = vec2(0.02 + fi*0.055, 0.35), b = vec2(0.06 + fi*0.09, 0.52 + 0.04*fi);
-      car = min(car, wfSegT(q, a, b, 0.022, 0.006));
+      float di = wfSegT(q, a, b, 0.022, 0.006);
+      /* (157c C) across the nearest carrot: -1 one flank, +1 the other */
+      vec2 ab = b - a;
+      float ct = clamp(dot(q - a, ab)/dot(ab, ab), 0.0, 1.0);
+      vec2 cp = q - a - ab*ct;
+      if (di < car) cs = (cp.x*ab.y - cp.y*ab.x)*inversesqrt(dot(ab, ab))/mix(0.022, 0.006, ct);
+      car = min(car, di);
     }
     float leekS = wfSeg(q, vec2(-0.26, 0.36), vec2(-0.33, 0.56), 0.020);
     float leekF = min(wfSegT(q, vec2(-0.325, 0.54), vec2(-0.415, 0.70), 0.017, 0.004),
@@ -36401,6 +36455,7 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float mz = wfRound(clamp(length(mn), 0.0, 1.0));
       float lam = dot(vec3(mn, mz), L);
       float sh = mix(0.24, 0.36, isM) + mix(0.92, 0.80, isM)*smoothstep(-0.12, 0.85, lam) + 0.16*isM*smoothstep(-0.50, -0.95, lam);
+      sh += (1.0 - isM)*0.42*smoothstep(0.25, 0.90, lam);   // (157c C: the onions' lit shoulder raised, their shade as it was)
       float lon = mn.x*(1.0 + 0.40*mn.x*mn.x), lat = mn.y*(1.0 + 0.40*mn.y*mn.y);   // (an arcsine's shape, in arithmetic: the link)
       float a1 = (lon + lat*0.85)*3.6 + 0.30*sin(lat*7.0 + seed);
       float a2 = (lon - lat*0.85)*3.6 + 0.30*sin(lon*6.0 + seed*1.7);
@@ -36412,7 +36467,16 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       vec3 oc = vec3(0.74, 0.47, 0.20)*sh*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
       gkLay(col, ink, min(cab, onD), (isM > 0.5 ? mc : oc)*seat, qpx, 0.9);
     }
-    gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat, qpx, 0.8);
+    /* (round 61 repair 157c C, survey 49's pair judge 1: "the produce on top
+       of the front basket (carrots, bread) is dim and hard to read". Each
+       carrot a round root: its flank toward the fire lit, brightest a little
+       in from its edge, the far flank left at the value it had -- the step
+       made by raising the light, never by darkening the shade) */
+    {
+      float cr = clamp(cs, -1.0, 1.0);
+      float cl = 1.0 + 0.95*smoothstep(-0.30, 0.75, kq*cr)*(0.45 + 0.55*wfRound(cr));
+      gkLay(col, ink, car, vec3(0.80, 0.38, 0.10)*(0.75 + 0.35*mv)*seat*cl, qpx, 0.8);
+    }
     /* the handle's own shade on what is under it, cast away from the fire */
     float hSh = abs(length(vec2(q.x + 0.034*kq, (q.y - 0.322)*1.05)) - 0.29) - 0.026;
     col *= 1.0 - 0.34*(1.0 - smoothstep(-0.004, 0.012, hSh))*wfIn(veg, qpx)*step(0.36, q.y);
@@ -36448,13 +36512,37 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float bkey = kq*bu;
     vec3 turn = (0.42 + 0.58*wfRound(bu))*mix(0.66, 1.26, smoothstep(-0.85, 0.85, bkey))
               *mix(vec3(1.0), vec3(1.10, 1.0, 0.84), smoothstep(0.15, 0.90, bkey));
-    float crs = floor(q.y/0.040);
-    float cy = fract(q.y/0.040);
-    float sp = arc/0.064;
+    /* (round 61 repair 157c A, both of 157b's judges and survey 49's pair
+       judge 1: the weave "regular enough to read as a repeated stamp", "vary
+       rod length, thickness and slight wobble so each row is not a copy of
+       the last", "more a tiled pattern than handmade wicker", "turn the rows
+       with the basket's curve". WOVEN BY HAND. Each course a ring round the
+       basket seen from a little above, so it bows, lowest at the front's
+       middle and rising toward the sides; each stake leaning its own little
+       way (a slow wave along the round, so no two stand parallel and none
+       bends); each course laid with rods 5-10 stakes long, every rod its own
+       thickness (+-20%) and value (+-10%), thicker at its butt than its tip,
+       its run wandering a little off the course's line, and where one ends
+       the next begins under it: for a stake or so the old rod's tip rides
+       up and runs out over the new rod's start. The over-and-under drifts a
+       little off the stake grid. Every variation a rod's own constant (a
+       golden-ratio step, not a hash: the link) or a smooth function along
+       it: no noise) */
+    float yb = q.y - 0.046*(1.0 - sqrt(max(1.0 - bu*bu, 0.0)));        // the course's height round its ring
+    float crs = floor(yb/0.040);
+    float cy = fract(yb/0.040);
+    float sp0 = arc/0.064;
+    float sp = sp0 + (q.y - 0.15)*(0.70*sin(sp0*2.31 + seed*1.9) + 0.45*sin(sp0*3.67 + seed*0.7));   // each stake its own lean
     float sj = floor(sp + 0.5);
     float su = sp - sj;                            // -0.5..0.5 across a stake's pitch
     float under = mod(sj + crs, 2.0);              // 1: this course's weaver goes under this stake
-    float vr = 0.90 + 0.20*fract(sj*0.6180 + crs*0.4142 + seed*0.37);   // (each rod its own value; a golden-ratio step, not a hash: the link)
+    float hc = fract(crs*0.7549 + seed*0.53);      // the course's own constant
+    float Lr = 5.0 + 5.0*fract(crs*0.5698 + seed*0.29 + 0.31);         // its rods' length, in stakes
+    float rp = sp/Lr + hc*3.7;
+    float ri = floor(rp), rf = fract(rp);          // this rod, and how far along it
+    float hN = fract(ri*0.6180 + crs*0.4142 + seed*0.37), gN = fract(ri*0.3820 + crs*0.7071 + seed*0.11);
+    float hO = fract(hN + 0.3820), gO = fract(gN + 0.6180);            // the rod before it
+    float tj = min(rf*Lr/1.3, 1.0);                // through the overlap where one rod ends and the next begins
     /* (round 61 repair 157b A, both 157 judges: 157's wall "a stamped grid of
        flat bricks", "still a stair-stepped brick-like grid"; the old wall's
        "staggered, dimpled rows hint at rods passing over and under". Each
@@ -36465,20 +36553,29 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        its upper edge lit, a dark crease along its underside. Between the
        courses the wall's dark shows, and through it the stakes run up as
        thin ribs. Each course its own thickness, each run its own value) */
-    float wz = 0.5 + 0.5*cos(3.14159*(sp + crs));                      // 1: riding over a stake; 0: behind the next
-    float hw = (0.31 + 0.19*wz)*(0.90 + 0.16*fract(crs*0.7549 + seed*0.53));
-    hw = min(hw, 0.49);                            // half its course, swelling where it rides forward
-    float rv = (cy - 0.5)/hw;                      // across the rod: -1 its underside, +1 its top
+    float wz = 0.5 + 0.5*cos(3.14159*(sp + crs + 0.12*sin(sp*0.83 + crs*1.9 + seed)));   // 1: riding over a stake; 0: behind the next
+    float hwB = (0.31 + 0.19*wz)*(0.90 + 0.16*hc);
+    float cN = 0.075*sin(6.2832*(rf*(0.6 + 0.9*gN) + hN)) - 0.20*(1.0 - tj);
+    float cO = 0.075*sin(6.2832*((1.0 + rf)*(0.6 + 0.9*gO) + hO)) + 0.20*tj;
+    float hwN = hwB*(0.88 + 0.40*hN)*mix(1.08, 0.90, gN > 0.5 ? rf : 1.0 - rf)*min(tj*1.4, 1.0);
+    float hwO = hwB*(0.88 + 0.40*hO)*(gO > 0.5 ? 0.90 : 1.08)*(1.0 - tj);
+    hwN = clamp(hwN, 0.02, 0.49 - abs(cN));
+    hwO = clamp(hwO, 0.02, 0.49 - abs(cO));
+    float useO = step(abs(cy - 0.5 - cO)/hwO, abs(cy - 0.5 - cN)/hwN)*step(tj, 0.999);
+    float hw = mix(hwN, hwO, useO);                // half its course, swelling where it rides forward
+    float cc = mix(cN, cO, useO);                  // its run's line in the course
+    float vr = 0.93 + 0.20*fract(mix(hN, hO, useO)*7.13);                // the rod's own value
+    float rv = (cy - 0.5 - cc)/hw;                 // across the rod: -1 its underside, +1 its top
     float inRod = 1.0 - smoothstep(1.0 - qpx/(0.040*hw), 1.0, abs(rv));
     float rr = clamp(rv, -1.0, 1.0);
     float wvr = (0.30 + 0.70*wfRound(rr))*(0.58 + 0.70*smoothstep(-0.55, 0.85, rr))*(0.82 + 0.56*wz);
     float sw = 0.15 + 0.03*fract(sj*0.3820 + seed*0.71);                // a stake's half-width, in its pitch
     float onStk = (1.0 - smoothstep(sw - 0.04, sw, abs(su)))*max(under*(1.0 - wz), 1.0 - inRod);
     float stk = (0.38 + 0.62*wfRound(clamp(su/sw, -1.0, 1.0)))*(0.70 + 0.55*smoothstep(-0.8, 0.8, kq*su/sw))*mix(0.78, 1.0, under);
-    float wk = mix(mix(0.32, wvr, inRod), stk, onStk)*vr;
+    float wk = mix(mix(0.32, wvr*vr, inRod), stk*(0.90 + 0.20*fract(sj*0.6180 + seed*0.37)), onStk);
     wk = mix(0.78, wk, mmLod(0.040, qpx));
     gkLay(col, ink, body, wick*turn*wk*1.18, qpx, 0.95);
-    ink = max(ink, mmInkP((abs(cy - 0.5) - hw)*0.040, qpx, 0.8)*wfIn(body, qpx)*0.40*(1.0 - onStk)*mmLod(0.040, qpx));
+    ink = max(ink, mmInkP((abs(cy - 0.5 - cc) - hw)*0.040, qpx, 0.8)*wfIn(body, qpx)*0.40*(1.0 - onStk)*mmLod(0.040, qpx));
     /* the rim: a thick rod lashed round with a split of willow, each wrap a
        round band at a slant, notched dark between; lit along its top */
     {
@@ -50626,7 +50723,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (repair 162 B: the ball-tree's box and plinth only; the planter's
          lip and base course are its own, below) */
       float bx162 = step(0.22, gTopKind)*step(gTopKind, 0.78);
-      float pan = gTopWood*step(gTopPart, 1.5)*step(0.42, m.y)*step(m.y, 0.80)
+      float pan = gTopWood*step(gTopPart, 1.5)*step(0.46, m.y)*step(m.y, 0.78)   // (162d A: inside its skirting and its rim's shade)
                 * (1.0 - smoothstep(0.17, 0.19, abs(m.x)))*bx162;
       h -= pan*0.012;
       h -= 0.010*pR(m.y - 0.36, 0.012)*gTopWood*bx162;
@@ -50852,8 +50949,13 @@ void main(){
      square box's field turns a corner along its medial axis, a diagonal
      mitre of shade across its front; its planes are its paint's, its
      outline keeps the last four pixels) */
-  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(29.5, vShape)*step(vShape, 30.5)
-             * (1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))*gTopWood*step(1.5, gTopPart));
+  /* (ROUND 61 REPAIR 162d A: nor on the ball-tree's plinth and box -- the
+     same mitre was their "plain square" pillow, each face lit across from
+     its corners in; they are flat faces carved in their paint, below. The
+     stem and the finials as they were) */
+  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(29.5, vShape)*step(vShape, 30.5)*gTopWood
+             * max((1.0 - step(0.22, gTopKind)*step(gTopKind, 0.78))*step(1.5, gTopPart),
+                   step(0.22, gTopKind)*step(gTopKind, 0.55)*step(sp.y, 0.877)));
 #endif
 #if MM_BUST == 1
 #if MM_SH26
@@ -53372,6 +53474,18 @@ void main(){
     float cp162c = smoothstep(0.10, 0.60, ty162)*rf162;
     vec3 cs162c = max(vec3(yl162c) + (col - vec3(yl162c))*1.60, vec3(0.0));
     col = mix(col, cs162c*mix(0.92, 1.04, wm162)*mix(2.00, 2.15, step(0.55, gTopKind))/(1.0 + mix(0.55, 0.52, step(0.55, gTopKind))*yl162c/ym162c), cp162c);
+    /* ROUND 61 REPAIR 162d C: THE CORE SHADOW. Both of 162c's judges: "a
+       deeper core shadow under the crowns". Each ball and tier is a round
+       mass, and the darkest of it is the band where it turns from the light
+       -- just under the lit crown, round toward the side away from the lamp,
+       its underside below lit a little again by the lawn: that band a step
+       deeper, by the pixel's place on its own ball (the sphere's normal from
+       gTopTq, against the moon from above and the lamp's side), the green
+       held -- red and blue taken down more than green, never grey, never
+       black-blue. Not on the crown (the upper third): its light is kept. */
+    float dl162d = dot(vec3(gTopTq, sqrt(max(1.0 - dot(gTopTq, gTopTq), 0.0))), vec3(0.57*lx162, 0.83, 0.47));   // (the moon and the lamp's side, near enough a unit)
+    float co162d = clamp(1.25 - 3.125*abs(dl162d), 0.0, 1.0)*clamp(1.83 - 5.56*ty162, 0.0, 1.0)*rf162;
+    col *= mix(vec3(1.0), CO162D, co162d);
 #endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
@@ -53399,6 +53513,13 @@ void main(){
   }
 #endif
 #if MM_SH30
+  /* (round 61 repair 162d B: the weather on a planter's or a plinth's
+     moulding, laid once below for whichever is drawn -- wS162d its stone,
+     wC162d the line its runs fall from under the cap (metres up), wP162d the
+     line its panel's runs fall from and wX162d the panel's half-width,
+     wF162d the courses' top where a run stops, wK162d its scale, wR162d its
+     recesses, wM162d its lit lines and wT162d its cap's lit arris) */
+  float wS162d = 0.0, wC162d = -9.0, wP162d = -9.0, wX162d = 0.0, wF162d = 0.0, wK162d = 1.0, wR162d = 0.0, wM162d = 0.0, wT162d = 0.0;
   /* ROUND 61 REPAIR 96: THE NEAR TOPIARY A CLIPPED YEW IN LEAF. Both of
      survey 30's judges: the near-left spiral is "a single flat dark-green
      silhouette shaped like crumpled paper ... no leaf clumps, no lit side,
@@ -53701,6 +53822,96 @@ void main(){
     pc162 = mix(pc162, pc162*vec3(1.35, 1.52, 1.02), lk162*0.85);
     pc162 += albedo*mn162*(2.10*lipT162 + 0.55*bsT162 + 0.80*pu162c*fr162)*(0.70 + 0.30*sd162);
     col = mix(c96, pc162, pt162);
+    /* (162d B: its weather, below -- the runs from under its fillet are 162b's; its own from under the panel's head, down the field) */
+    wS162d = pt162; wP162d = 0.130*gPs162; wX162d = 0.112*gPs162; wF162d = 0.042*gPs162; wK162d = gPs162;
+    wR162d = fil162c*(1.0 - lip162)*fr162;
+    wM162d = clamp(lipT162 + bsT162 + pu162c*fr162, 0.0, 1.0);
+    wT162d = 0.5*clamp(lipT162, 0.0, 1.0);   // (the lip's arris, already the brightest line on it)
+  }
+  /* ROUND 61 REPAIR 162d A: THE BALL-TREE'S PLINTH AND BOX CARVED, on
+     topSD's courses, as the planters are: the plinth's base course and the
+     step over it each a step lighter with a lit top and a crease where the
+     body meets them; a sunk panel in the body's face, its field a step
+     darker, its upper edge a lit line, its lower edge in shade;
+     the shade under the fillet, the fillet dark; the cap a step lighter, its
+     top the brightest line. The box the same on its own: a skirting, a sunk
+     field, the shade under its rim and the rim lit along its top. Each line
+     a pixel and a little, crisp at 1x; a panel only where it spans 4-7 px.
+     The plinth's body held at the planters' weathered stone (KB162D: the light
+     on it taken most of the way to one value, so no plinth by a lamp glows and none
+     in the shade sinks), never a pale slab; the box its own dark lead paint. */
+  if (vShape > 29.5 && vShape < 30.5 && gTopKind >= 0.22 && gTopKind < 0.55 && gTopWood > 0.0) {
+    vec2 mb = (vUv - vec2(0.5, 0.0))*vSize;
+    float pxb = max(max(mpp.x, mpp.y), 1e-5);
+    float web = 1.2*pxb;
+    float stb = step(1.5, gTopPart);
+    float onb = gTopWood*max(step(mb.y, 0.877), stb);   // (not the stem nor the finials)
+    float yT = mix(0.877, 0.362, stb);    // the cap's (the rim's) top
+    float yC = mix(0.833, 0.316, stb);    // its underside
+    float yF = mix(0.833, 0.294, stb);    // the fillet's (the box has none)
+    float yS = mix(0.402, 0.083, stb);    // the top of the courses at the foot
+    float yB = mix(-1.0, 0.052, stb);     // the base course's
+    vec3 pn = mix(vec3(0.180, 0.460, 0.780), vec3(0.245, 0.125, 0.250), stb);   // the panel: half-width, foot, head
+    float y = mb.y, ax = abs(mb.x);
+    float iw = 1.0/web;   // (each line below a straight ramp a pixel and a little wide, in these units)
+    float dy = y*iw, dS = dy - yS*iw, dPy = dy - pn.y*iw, dPz = dy - pn.z*iw, dPx = (ax - pn.x)*iw;
+    float sdb = clamp(0.5 + 1.63*mb.x*clamp(lSide*2.5, -1.0, 1.0), 0.0, 1.0);
+    float cap = clamp(dy - yC*iw, 0.0, 1.0);
+    float fil = clamp(dy - yF*iw, 0.0, 1.0)*(1.0 - cap);
+    float cr2 = clamp(1.5 - 2.0*abs(dS - 0.65), 0.0, 1.0);
+    float frb = clamp(((pn.z - pn.y)/pxb - 4.0)*0.333, 0.0, 1.0);
+    float pin = clamp(-dPx, 0.0, 1.0);
+    float pf = pin*clamp(dPy, 0.0, 1.0)*clamp(-dPz, 0.0, 1.0);
+    float pu = pin*clamp(1.31 - 1.25*abs(dPz - 0.75), 0.0, 1.0);
+    float pd = pin*clamp(1.31 - 1.25*abs(dPy + 0.75), 0.0, 1.0);
+    float tpb = clamp(1.67*(dy - yT*iw) + 1.67, 0.0, 1.0);   // (the cap's top)
+    float lnb = 2.0*tpb
+              + 0.8*(clamp(1.1 - 1.6*abs(dy - yB*iw + 0.35), 0.0, 1.0) + clamp(1.1 - 1.6*abs(dS + 0.35), 0.0, 1.0))
+              + 0.9*pu*frb;
+    float shb = (1.0 - 0.45*cr2)*(1.0 - 0.38*clamp(25.0*(y - yF) + 1.0, 0.0, 1.0)*(1.0 - fil - cap))
+              * (1.0 - 0.42*fil)*(1.0 + 0.22*cap)*(1.0 - 0.16*pf*frb)*(1.0 - 0.55*pd*frb)
+              * (0.80 + 0.30*sdb)*pow(mix(KB162D.x, KB162D.y, stb)*max(mmLum(albedo), 1e-5)/max(mmLum(col), 1e-6), 0.80)   // (its light, not its grain)
+              * (1.0 + 0.40*clamp(250.0*pxb - 3.75, 0.0, 1.0));   // (a far one out of the air's grey)
+    vec3 lab = albedo*mix(uAccent, vec3(0.74, 0.82, 1.00), 0.62)*lnb*(0.70 + 0.30*sdb);
+    col = mix(col, col*shb + lab, onb);
+    gLn162d = clamp(lnb, 0.0, 1.0)*onb;
+    wS162d = onb*stb; wC162d = 0.294; wP162d = 0.125; wX162d = 0.245; wF162d = 0.083;
+    wR162d = fil*stb;
+    wM162d = clamp(lnb, 0.0, 1.0);
+    wT162d = tpb;
+  }
+  /* ROUND 61 REPAIR 162d B: THE WEATHER FOLLOWS THE FORM. Both of 162c's
+     judges: "weathering together with the moulding" -- "a planter shows
+     either moulding or streaks but never both". On every planter and
+     plinth, by its own courses:
+     (1) runs of old wet, darker in the stone's own grey, down from under
+         the cap and from the panel (a plinth's from its foot, a planter's
+         from under its head, down its field) -- one column every 2.2 px (or
+         1.6 cm) and in six of ten, each its own start and length, each
+         gathering a little under the line it falls from and fading down its
+         length, stopping on the courses;
+     (2) damp in the recess under the cap, the fillet where the wet
+         lies longest -- darker and barely green, in a dab a column or two
+         wide here and there, never a band;
+     (3) the cap's lit arris chipped: its line broken a pixel or two in
+         one place in fourteen, the rest of it a touch brighter.
+     None of the runs or the damp over a lit line.
+     One hash a column, its run, its dabs and its chips with it; no noise
+     tap; nothing on the lawn. */
+  if (wS162d > 0.0) {
+    vec2 mw = (vUv - vec2(0.5, 0.0))*vSize;
+    float pw = max(max(mpp.x, mpp.y), 1e-5);
+    float rc = mw.x/max(0.016*wK162d, 2.2*pw) + vSeed*0.53;
+    float rh = mmHash11(floor(rc)*5.17 + vSeed*2.3);
+    float pnl = step(mw.y, wP162d)*step(abs(mw.x), wX162d);   // (under the panel's line and within it: a run from that line, else from the cap)
+    float f1 = fract(rh*3.9);
+    float tr = (mix(wC162d, wP162d, pnl) - (0.003 + 0.060*fract(rh*5.3))*wK162d - mw.y)/(mix(0.05 + 0.16*f1, 0.03 + 0.07*f1, pnl)*wK162d);   // (each its own start and length)
+    float sk = step(0.38, rh)*step(wF162d, mw.y)*clamp(2.5 - 10.0*abs(fract(rc) - 0.5), 0.0, 1.0)
+             * clamp(1.6*tr, 0.0, 1.0)*clamp(2.5 - 2.5*tr, 0.0, 1.0);
+    float dp = wR162d*step(0.68, fract(rh*13.7));   // (a dab a run's column wide, or two or three side by side)
+    float ch = step(fract(rh*31.3 + floor(mw.y*45.0/wK162d)*0.618), 0.07);
+    col *= (vec3(1.0) - ((1.0 - wM162d)*wS162d)*(sk*vec3(0.40, 0.36, 0.38) + dp*vec3(0.50, 0.44, 0.51)))
+         * (1.0 + (0.36 - 0.71*ch)*wT162d*wS162d);
   }
 #endif
 #if MM_SH30
@@ -53715,6 +53926,11 @@ void main(){
     float px165 = max(max(mpp.x, mpp.y), 1e-5);
     float rm165 = smoothstep(-3.0*px165, -1.2*px165, gTopLd99)*(1.0 - gTopWood);
     col *= 1.0 + RM165*rm165*(0.30 + 0.70*smoothstep(-0.40, 0.60, clamp(gTopTq.y, -1.0, 1.0)));
+    /* (ROUND 61 REPAIR 162d C: and on a ball's and a tier's crown each
+       sprig's tip (topSD's) in the 3 px inside its outline catches the
+       light -- by value, on its own green; the notches between as they were) */
+    float sp162d = SP162D*gSp162d*clamp(0.385*gTopLd99/px165 + 1.23, 0.0, 1.0)*(1.0 - gTopWood);   // (gSp162d is a ball's or a tier's only)
+    col *= vec3(1.0) + sp162d*vec3(0.40, 1.12, 0.30);   // (its green, never a pale fringe)
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
@@ -53769,6 +53985,7 @@ void main(){
      pixel-stepped outline", both of repair 104's judges. Its near leaf takes
      neither this nor the pen's stroke below) */
   sil *= 1.0 - tl112;
+  sil *= 1.0 - 0.85*gLn162d;   // (repair 162d A: the box's and the plinth's lit tops are their edge, not an inked line)
 #endif
 #if MM_SH86
   sil *= 1.0 - 0.6*gBl119F;   // (repair 119: the bale's stalk ends, not an inked cut-out)

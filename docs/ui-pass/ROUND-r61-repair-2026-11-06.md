@@ -4295,3 +4295,93 @@ Named next:
 - Judge 1 also asked for the jug's cast shadow on the basin and top: not done, by the standing rule.
 
 Merged as `cae00d6e` (auto-merged in backdrop.js with 147l). Verify on the merge: link-queue 104 variants 0 failures, sleeping-quarters 62 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, dormitory and bedchamber) and the windowed run matches the tip; the foyer and the kennels match 147l's tip (0 px).
+## Repair 157c: the kitchen baskets' weave woven by hand, no two rods alike, the rows following the basket's round; the sack's neck solid; the carrots and onions lit toward the fire (2-0, every group new with both)
+
+Brief: `C:/UILOOP/s22/BRIEF-157c.md`. 157b won 2-0 by 2, but both its judges and survey 49's pair judge named the weave's repeat: "more a tiled pattern than handmade wicker". 157b's judge 2 saw "the right basket's rim shows through the sack's tied neck". Everything is in the kitchens prop program (`MM_WINGS 1`, `MM_SH82`), `gkDraw` shape 82: the walls are `seed < 40`, the tied sack `seed 40-50` (`neck`, `tuft`, `tie`), the produce `car` and the melon/onion block.
+
+- `af507bda` A, woven by hand:
+  - each course is a ring seen from a little above, lowest at the middle of the front and rising toward the sides (`yb = q.y - 0.046*(1 - sqrt(1 - bu^2))`);
+  - each stake has its own lean, from a slow wave of two sines along the round;
+  - each course is laid in rods 5 to 10 stakes long, each with its own thickness (x0.88-1.28), value (0.93-1.13), butt-to-tip taper and wobble (+-0.075 of a course);
+  - where one rod ends, the next begins under it, and for about 1.3 stakes the old rod's tip rises and runs out over the new one;
+  - the crossings drift +-0.12 of a stake off the grid;
+  - golden-ratio steps and smooth functions only, no noise taps. 157b's over/under depth, lit top, crease, stagger, turn to the fire and dark interior are kept.
+- `909be4ef` B, the sack's neck: it was never see-through. Forcing every prop opaque against the haze changed 0 px, and painting the right basket magenta showed it nowhere inside the neck. The neck box ended flat at the tufts' round undersides, leaving a 1-2 px slit, a wedge at each side and a V between the tufts, at exactly the height of the right basket's lit rim, so its line ran on through the gaps. Now the neck runs up under the tufts and a third small ellipse gathers the cloth between them (173 px changed).
+- `a60bcb92` C, the produce: each carrot shaded as a round root, its flank toward the fire raised up to x1.95 and its far flank kept; the onions' lit shoulder +0.42. The basket holds no bread; the builder took survey 49's "bread" to be the dim onions.
+
+Measured (motes off, TIP -> 157c):
+
+| Wall | Local contrast | Over/under diagonal autocorr. | Two-course autocorr. |
+|---|---|---|---|
+| Front | 15.13 -> 15.20 | 0.73 -> 0.40 | 0.90 -> 0.76 |
+| Back | 15.89 -> 16.17 | 0.47 -> 0.23 | 0.71 -> 0.59 |
+| Right | 11.39 -> 11.45 | 0.44 -> 0.26 | 0.61 -> 0.49 |
+
+- The walls' means hold (front 35.3 -> 35.3); lit and crease shares are unchanged.
+- The plain one-stake horizontal lag rose (front 0.18 -> 0.30). The builder puts this down to the measure removing each row's mean while the rows now bow.
+- Produce: mean 29.2 -> 45.1, p10 12.4 -> 20.4, p90 44.9 -> 72.2; no dark dimmed. Interior, melon, brand and jar identical to TIP.
+
+Budget and tests:
+- Link, two runs of 6 alternated rounds, fast state: A 1.033, A+B 1.026, A+B+C 1.016 against TIP (median 9.38 -> 9.64 s). Nursery control about 7.4 s in both.
+- Tests: link-queue 104/0, room-mood 340/0, kitchens 20/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = A): **2-0 (judge 1 by 1, judge 2 by 2); weave new by 2 with both; produce, sack and solid new with both.**
+
+- The weave: the old "repeats one identical lozenge bead in a strict grid, which reads as a stamp or brickwork, not willow" (judge 1); "a row of studs" (judge 2). The new: rods that "vary in length, thickness and value from row to row and pass over and under the upright stakes in wandering rows that follow the curve" (judge 2). Judge 1: "a few stray rod ends at the right edge come close to notches".
+- The produce: the old carrots "dark flat wedges"; the new "rounded cones lit down one side". The melons and onions read the same in both to both judges.
+- The sack: both saw the old neck split into two lobes, with "a bright horizontal band" lining up with the basket's weave across its foot, "as if the cloth were partly see-through" (judge 1).
+
+Named next:
+- deeper shadow between the rods and under the rim, so the weave reads as woven in depth (judge 2);
+- the rows darkening toward the basket's turned edges, so it reads as a cylinder, not a flat panel (judge 1);
+- the melons and onions brighter and glossier, with a rim light and a highlight like the carrots (both);
+- a firmer edge and a visible tie cord where the sack's neck meets the right basket (judge 2).
+- Judge 1 also asked for a contact shadow under each basket: not done, by the standing rule.
+
+Merged as `f6286b5c` (auto-merged in backdrop.js with 158c). Verify on the merge: link-queue 104 variants 0 failures, kitchens 20 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and kitchen) and the windowed run matches the tip; the foyer and the dormitory match 158c's tip (0 px).
+## Repair 162d: the ball-trees' square boxes and plinths carved, not pillows; weathering on the moulding; each crown a deeper green core under a lit leaf rim (8-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-162d.md`. 162c's judges named the walk's "plain square plinth boxes", a deeper core shadow under the crowns with a crisp leaf rim, and weathering. Everything is shape 30 in the hedge prop program.
+
+What the plinths are: the walk's square boxes are the ball-tree kind (`topKind` 0.22-0.55), which also stands in hedge:hedge and hedge:fountain. Each is a Versailles box (wood, `gTopPart` 1) on a stone plinth (`gTopPart` 2). At TIP the box looked like a pillow because the coverage slab's mitre normal lit each face from the corners inward.
+
+- `9ad82715` A, carved:
+  - the mitre normal is taken off the box and plinth;
+  - the plinth has a base course and a step under its body, a fillet and a wider cap; the box a skirting under the rim;
+  - a sunk panel, its upper edge lit and its lower edge in shade; a lighter cap with the brightest top line; lit course tops;
+  - the body light taken most of the way to one value (`KB162D` 0.514 box, 0.654 stone); no ink over the lit tops.
+- `f6e2be0b` B, weather: darker runs, one column every 2.2 px with its own start and length, falling from under a plinth's cap and its panel foot and down a planter's panel field; low-saturation damp in the fillet; the cap's or lip's lit edge chipped in 1 place in 14, the rest a touch brighter. One hash per column.
+- `e1db852a` C, crowns: a darker green core band (`CO162D`) where each ball and tier turns from the light; sprig tips on a 3.4 px lattice along the upper outline, up to 1.4 px out, lit through 165's rim band (`SP162D`).
+
+Measured (motes off, TIP -> 162d):
+- Plinth bodies: hedge 50.0 -> 38.9, fountain 41.8 -> 35.0, walk back 51.2 -> 44.7, walk right 38.2 -> 35.3. Against the near planters: hedge +3%, fountain -2%. The walk has no planters; against the planters elsewhere its front and back plinths are +14% and +16% (the brief asked for within 10%) because the spread comes after the shader (fog, alpha, lamps).
+- Silhouettes: every base widens (walk right 54.5 -> 64.5 px) and every cap is wider than its body.
+- Weather (A -> AB): local contrast up on all 9 stones; lit-edge p95 never falls (5 up, 4 held); banding up slightly on 5 of 9 (+0.06 to +0.28, walk back most), from the combination of effects.
+- Crowns: crown brightness up and saturation never down; the core darker everywhere and still green (e.g. 17.3 -> 14.3, rgb 7/17/7); crown-to-core step up everywhere (61.7 -> 66.8); rim contrast up everywhere (+27.9 -> +36.8). Outside every topiary (6 px margin): 0 px changed in all four rooms.
+
+Budget and tests:
+- Slots: hedge prop DXBC 8581 -> 8822 (+2.81%); the first build was +6.9% and was cut back to straight ramps, square-edged courses, lattice sprigs and one hash per column. The wall program is untouched at 3602.
+- Link, 6 rounds alternated: 8.37 -> 8.88 s (1.063), well under 12 s. Foyer control 6.97 -> 6.91 s.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = A hedge, A fountain, B walk, B gate): **8-0** (walk by 2 with both, hedge by 1 and 2, fountain and gate by 1).
+
+| Room | Judge 1 | Judge 2 | Plinths (J1 / J2) | Crowns | Rim |
+|---|---|---|---|---|---|
+| hedge | new by 1 | new by 2 | 1 / 2 | 1 / 1 | 1 / 1 |
+| fountain | new by 1 | new by 1 | 1 / 2 | 1 / 1 | 1 / 1 |
+| walk | new by 2 | new by 2 | 2 / 2 | 1 / 1 | 1 / 1 |
+| gate | new by 1 | new by 1 | = / = (no box in view) | 1 / 1 | 1 / 1 |
+
+- The boxes: the old are "glossy bevelled cushions with diagonal highlights on plain slab bases" (judge 1), "pillow-shaded blocks" (judge 2). The new "read as panelled painted wood on stepped stone".
+- The crowns: the old go "olive and brown-grey in the middle" (judge 2); the new "lit green turning into near-black cores".
+- The rim: the new tops "break into small irregular leaf tufts catching the light" (judge 1); judge 2 found "the teeth are a little regular".
+
+Named next:
+- weathering that reads at 1x: both judges found the boxes and plinths still clean, with no streaks or chipped corners at 1280x800;
+- the lower half of each ball out of an almost-black blob, with a band of reflected deep-green leaf just above its bottom edge (judge 1);
+- the thin pale or dark line that still traces part of each crown's silhouette broken into individual lit leaves (both);
+- visible leaf clusters with their own small shadows on the lit tops, and the ball-trees' top sprigs less regular so they never read as teeth (judge 2).
+- Judge 1 also asked for a darker grime line at the foot: not done, by the standing rule (nothing on the ground at the foot).
+
+Merged as `2922ac0b` (auto-merged in backdrop.js with 157c). Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip; the foyer and the kitchen match 157c's tip (0 px).
