@@ -3739,3 +3739,222 @@ Named next:
 - more light on the left trunk's lower half, which "sinks into murk".
 
 Merged as `448a88a0`. Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library, crawlspace); against 160g's tip only the two marks (passage 398 px, 306,320-1029,352; library, crawlspace, kitchen, foyer 0); the windowed run matches the tip.
+## Repair 162c: every topiary tier and ball dark under and yew-green on its crown, small leaf on the far crowns, the planters carved (8-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-162c.md`. It came from 162b's judges, who found the crown and tier light a near-wash: lit tops and undersides "drift toward a pale, milky grey-green". Survey 52 added that the near planter is "a plain featureless grey box".
+
+- What draws it: shape 30 in the hedge prop program (`rf162`, `topSD`).
+- `ac5f0251` A: dark under, green-lit on top.
+  - The lower part of each ball and tier goes darker, with red and blue cut more than green (`vec3(0.42, 0.74, 0.40)`), only where it was still lit.
+  - The form's hue is pulled 0.28 toward the leaf's own green.
+  - The crown cap's chroma is x1.6 around its luminance, with a knee: the bright values come down and the dim ones up.
+- `36490efb` B: 162b's sprays at 3.2 px on every form however far (fade 0.8-1.4 px), so the fountain's far ball-tree has them now. The lattice is turned 29 degrees so no row of rims runs straight across, with a 1 px crease. A's tier knee is refitted so every step still rises with the denser leaf.
+- `99d6610d` C: carved planters.
+  - A fillet under 162b's flared lip and a two-step plinth, so the outline steps at lip and foot.
+  - The moulding a step lighter, with lit tops.
+  - A sunk panel on the face, with a lit upper edge and dark lower edge, where its span resolves.
+  - The stains start under the fillet.
+  - The far planters and ball-tree plinths taken to the near planters' weathered value (body 58-67 -> 37-43; near 40).
+  - No contact shadow, pool or foot ring.
+- Link: hedge prop DXBC slots 8314 -> 8503 (+2.3%). Link median ratio 0.95, with both programs under 12 s in the fast state.
+- Measured on all nine forms (motes off): crown-to-underside step up (e.g. walk right ball 51.2 -> 60.2), crown saturation up (.32-.45 -> .51-.59), underside saturation up, crown p95 down, local contrast up, banding down. The gate's underside went from brown (7.0, 6.8, 2.6) to green (5.1, 5.6, 1.8). On the stands' small top balls (about 20 px), the gate's p95 and two bandings rose.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px; nothing outside the topiary moved except the plinth's wider lower step.
+
+Paired, two blind judges, four rooms (new = A hedge and fountain, B walk and gate), motes off: **8-0**. Hedge, fountain and walk went to the new build by 2 with both judges, the gate by 1 with both; form by 1-2, footing by 1-2 where a planter is near (0 where none differs).
+- Judge 1: the old crowns "a grey, milky green with a pale glossy smear across the ball's underside", "A's lower-left ball almost a grey stone".
+- Judge 2: "A's near-left trough reads as carved stone (inset panel, overhanging lip, plinth step); B's is a flat box with vertical streaks", and the old "lower plinth slabs ... pale near-white blocks that light up out of the dusk".
+
+Named next:
+- the walk's plain square plinth boxes moulded like the troughs (judge 2);
+- a deeper core shadow under the crowns, with a crisp rim of leaf against the hedge of nearly the same green (both; judge 1 also asked for a cast shadow, which is never done);
+- weathering together with the moulding (both).
+
+Merged as `49f18fb2`. Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding exit 0, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip.
+## Repair 163: the greenhouse floor as worn tile with true dark joints -- won palm and vine, split the conservatory; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-163.md`. It came from survey 52, where both weakest-room judges put the greenhouse among the three weakest rooms and named its floor: "a cold blue-grey checker crossed by ruled shadow bars", "a milky halftone with no middle values".
+
+- What draws it: one floor program (`MM_R25W 3, MM_PAT 2, MM_FLAGK 0`), shared by the conservatory, palm and vine kinds.
+  - Its pattern was a soft 1.8-5.5 cm joint ramp: the smeared joint.
+  - Its albedo greyed every flag to one York-stone value and mixed every joint to a lit green moss.
+  - The lamps' sheen and pool terms are not multiplied by the albedo, so they washed the joints grey (the flat ochre court).
+- `35ad1b94` A: each tile its own stone.
+  - By hash, about 52% terracotta, 22% ochre, 14% slate and 12% buff encaustic inlaid in black (lozenge corners, quarter-rounds or a border). A first centred motif read as stamps.
+  - Each tile within +/-12% of its kind's mean.
+  - The grout drawn in pixels, 1.3-1.6 px everywhere, and inked again on the lit colour so the sheen cannot grey it.
+  - The pattern's noise tap removed. Moss only in the joints at the room's two sides.
+- `9135aa66` B: wear and the bars in the surface.
+  - A 1 px lit and a 1 px shaded arris on each tile, a hashed chip on about 70%, a tapering crack in about 1 in 12, worn crowns along the walk.
+  - The bars' shadow laid at each tile's own height, so it steps at every joint.
+  - The court needed no part C: the tiles run through it (mean 65.4 -> 65.5, local contrast 12.6 -> 26.2).
+- Link: floor DXBC slots 2818 -> 2951 (+4.7%); link 1.31 -> 1.42 s.
+- Measured (conservatory floor, masked, TIP -> 163): p10 2.0 -> 1.7, median 23.3 -> 25.3, saturation .52 -> .60, blue/red .77 -> .36, local contrast 14.0 -> 18.7. Lit tops p95 fell 1-2 levels where the new joints cover lit area; p99 held. Palm and vine moved the same way.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, seeded rooms with motes on (identical above y 280; new = A conservatory and vine, B palm): **5-1**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| palm | new by 2 | new by 2 |
+| vine | new by 2 | new by 2 |
+| conservatory | OLD by 2 | new by 1 |
+
+- Palm and vine, both judges: "large, individually varied pieces separated by crisp DARK joints" against "a grey-olive halftone ground gridded in green moss lines".
+- The conservatory, the main fight room and the one survey 52 named:
+  - judge 1 took the old: "a field of small glowing orange bricks in running bond with a blue-yellow patchwork at the edges"; "the lamp's orange fills the whole middle floor as a garish glow and sits on the cold edges like a second layer";
+  - judge 2 took the new but said it "leans toward brick paving and an orange/blue patchwork".
+
+Named next:
+- the saturation and the patchwork calmed "so the pieces read as one worn material rather than brick paving" (both);
+- the lamp's colour kept in a pool near the lamp (judge 1);
+- the bars' shadows across every near floor (both).
+
+Judge 1: "hue did not decide it ... what won was separation between the pieces and a range from real dark to mid". Both also asked for contact shadows, which are never done.
+
+Not merged, because the room it split is the one the repair was for. It continues as repair 163b on 163's branch: larger square-laid flags instead of small brick in running bond, the terracotta's chroma calmed and the hue spread narrowed, the lamp's warmth confined to its pool.
+## Repair 161h: the stalls' things as shapes you can name, the left bedding broken by straw, the far-right end lit -- won objects, lost the stalls; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-161h.md`. It came from 161g's judges. At 1x they could name only the red collar and the blue ball. Everything else read as "ring symbols or stamps" and "pale chips". The lit mounds "border on a stripe barcode", and the far-right end was "a dark fade into the frame edge".
+
+- What draws it: `kennelWallH` (MM_ROOMS 15).
+- `f0a11dea` A: each object about 1.5x its 161g size (24-31 px across at 1x), drawn from one set of shared parts sized per kind.
+  - The collar: a thick red ring with a square brass buckle and a lit round tag hung under it.
+  - The lead: a dark peg, two cord loops falling from it, and a brass clip.
+  - The nameplate: moved onto the head rail over the opening, wider, with a dark sunk band of blocky letter marks.
+  - The bone: two knobs at each end, lying at the foot of the bars and drawn in front of the rods.
+  - The ball: a step larger, with a lit crown.
+  - Each object has a dark side and a 1.3 px outline, and feeds the stall's glow at 0.32x (was 1x). Every lit p95 is under its cap except S10's lead (70 vs 61; it was 113).
+- `111c0414` B: the far-left mound's top broken by stalks (two beating sines), with a falloff from the lantern side. Lit-slice spread rose (std 6.2 -> 11.0). The all-slice spread fell (22.8 -> 15.9), and S0's mean fell 12.8 -> 9.5.
+- `7aac7218` C: 161g's off-frame lantern term mirrored onto the far-right end, on what the stalls hold only (S10 mean 11.0 -> 17.2). Interior p10 is unchanged in every stall.
+- Link: kennels wall DXBC slots 2289 -> 2400 (+4.85%); link median 1.167 -> 1.264 s.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer and washroom 0 px; only y 169-229 changed.
+
+Paired, two blind judges, motes off (new = A): **A by 1 with both**, but split by group:
+
+| Group | Judge 1 | Judge 2 |
+|---|---|---|
+| overall | new by 1 | new by 1 |
+| objects | new by 1 | new by 1 |
+| stalls | OLD by 1 | OLD by 1 |
+
+- Objects, both: the red collar "with its tag hanging" and the bones on the bedding now name at 1x. The lead's "big pale forked-heart glyphs" / "pretzel/lyre shapes" still read as stamps.
+- Stalls, both: part B's far-left bedding is "a jagged white sawtooth of glare that reads as a barcode" / "a row of white teeth". The old bedding was "rounded straw mounds". Both found the far-right end unchanged: "a pale white slab beside a black bay".
+
+Named next:
+- keep the nameable objects and drop the forked-heart lead glyph; no two neighbouring stalls holding the same thing (judge 1);
+- the bedding as shaded mounds with a dark underside, not bright cutout teeth (both);
+- the end stalls, far right most, as warm, darker drawn interiors with a visible back wall (both).
+
+Not merged: the stalls group, which B was for, went to the old build with both judges. It continues as repair 161i on 161h's branch: B reverted to 161g's rounded mounds, shaded with a dark underside instead of a stalk-cut top; the lead redrawn as a hanging cord; the far-right end read as an interior rather than a slab.
+## Repair 163b: 163's tiled greenhouse floor as larger square flags, one calmer clay, the lamp's warmth in its pool (6-0, merged with 163)
+
+Brief: `C:/UILOOP/s22/BRIEF-163b.md`. Repair 163 won palm and vine but split the conservatory. Judge 1 kept the old floor there: "a field of small glowing orange bricks in running bond", "the lamp's orange fills the whole middle floor as a garish glow". 163b was built on 163's branch with dev `7ec5eda5` merged in (`f4e76134`, clean), and was judged against dev, which had no 163.
+
+- `72f0b316` A: flags, not bricks. Only in the conservatory, keyed on `uMoon154 > 0` (the only room that sets it). Tiles are 1.60 x 1.24 m, about 1.7x 163's module each way. Every course is unslid, so the joints run as a grid with the usual wander. Chips scale with the flag; 163's pixel-wide joints and arrises are kept. A half-flag cost 28 slots and was left out. Palm and vine keep 163's module (0 px from A).
+- `0a6cb4a1` + `1abbd8d7` + `92672d4f` B: one worn material, in every greenhouse room.
+  - Terracotta and ochre at 0.82 of 163's chroma, each drawn a quarter toward the other's hue (0.75 dropped the floor's saturation to 0.486).
+  - Slate a warm dark grey (it went blue under the moon); the encaustic's buff 0.9 as bright; each tile's warm/cool step 0.06 (was 0.10). Tile values unchanged.
+- `2d91d2db` + `963cc842` + `395cc1f4` C: the lamp's warmth in its pool, conservatory only. A warm lamp keeps its colour inside 0.30 of its reach. From 0.30 to 0.70 its light, sheen and glint go 55% of the way to the moon's cool at the same luminance, with the bars' shadow across it.
+- Slots won back in 163's own drawing: the inlay's anti-alias width from the flag's size instead of `fwidth`, linear wear and moss ramps, the crack's wander back to 163's.
+- Link: floor DXBC slots 2818 -> 2958 (+4.97%; 163 alone was 2951); link median 1.340 -> 1.471 s.
+- Measured (conservatory floor, TIP / 163 / 163b):
+  - saturation .522 / .597 / .516; blue/red .77 / .36 / .45;
+  - tile size 163 / 164 / 248 px; joint p5 0 throughout;
+  - neighbour hue spread (each tile against tiles within 90 px) 39.3 / 37.1 / 33.0; court hue std 65.7 / 26.8 / 5.9; court lit p95 155.5 / 154.7 / 160.0.
+  - The whole-floor hue std rose, 49.7 -> 53.4 (163 -> 163b). The builder traced it to two lights: the warm pool against the moonlit right flank makes the spread bimodal. Banded by brightness, the scattered blue tiles are gone.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, seeded rooms (new = B conservatory and vine, A palm; only the floor differs, below y 300): **6-0**.
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| conservatory | new by 2 | new by 1 |
+| palm | new by 2 | new by 2 |
+| vine | new by 2 | new by 2 |
+
+- The conservatory: the old is "small blue-grey running-bond bricks that read as brick paving" and "pale, cold blue-white tiles [with] a gold lamp pool lying over them as a second layer". The new "carries warm lamp to cool moonlit slate across one surface with bar shadows and real darks".
+- Palm and vine: the old is "a grey, milky slab with soft green joints" and "a milky beige halftone crossed by a green mortar grid". The new is "laid terracotta slabs, each its own value with true dark joints and hairline cracks".
+- Judge 2 gave the conservatory only 1 "because its joints wobble and the lamp band is a little orange".
+
+Named next:
+- straight, even joints in perspective: the conservatory's wobble, and the over-long far slabs and oversized near row (judge 2);
+- the repeated round and square inset plates and ring medallions varied slab to slab (both);
+- the lamp pool's centre and the vine's foreground a warm stone value rather than hot orange (both);
+- the bars' shadows crisp across the warm flags everywhere, not only at the edges (both).
+
+Merged as `8202ede0`. Verify on the merge: link-queue 104 variants 0 failures, greenhouse 45 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all three greenhouse rooms) and the windowed run matches the tip but for 36 px in the vine (963,359-1102,490).
+## Repair 164: no two pumpkins alike, the court's flags each a worn stone -- 5-3, lost the pond and the paving; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-164.md`. It came from survey 52, which named the pumpkin grounds' repeated jack-o'-lantern stamp and its flat, ruled paving.
+
+- What draws it: shape 27 in the pumpkin prop program (`shapeField` -> `pkBody`/`pkStem`/`pkLeaf`, `reliefH` -> `pkFace`, the paint in `main()`, `pkEmit`), and the floor's `MM_FLAGK == 4` calm-flags branch with the ROUND 44 lit stage.
+- `665b85ff` A: each flag a worn stone.
+  - Its own value (about +/-20%) and hue from a cool warm-grey to a buff (`r164H`), on the lit colour, fading out on the nearest flags so the lamp pools keep theirs.
+  - Joints wider at depth, one in four deep moss green; a dark far arris at least 1.1 px, a cool lit moonward arris with nicks.
+  - 163's uniform crack (one flag in three) replaced by about one in eight, each rooted in a head joint with its own slant and length.
+  - Paving (pumpkins masked) p10 5.5 -> 4.9, median 28.1 -> 28.2, local contrast 5.44 -> 5.61.
+- `1a2d3712` B: no two pumpkins alike.
+  - Each pumpkin's seed salted with its place (a new varying `vPkS` from `aOffset` in PROP_VERT), so two pumpkins placed with one seed still differ. The nearest same-design pair is now 1.96 m apart (was 1.12 m).
+  - Six faces: scowl triangles, round eyes with a jagged grin, crescent eyes with one tooth, sad triangles, round eyes with an O, crescent eyes with a jagged grin.
+  - The rind's thickness in each cut (lower face lit flesh, upper face dark); the candle deep orange-red at the cut's edge and hottest in the middle.
+  - Bodies squat, tall or lopsided with their own lobes, seated with a dark underside; warts on one in three, a scar or a dried crack on one in six.
+- Slots: courtyard floor 2368 -> 2455 (+3.7%), gate and pond 3218 -> 3317 (+3.1%), pumpkin prop 3410 -> 3433 (+0.7%).
+- Link: over the brief's budget. Courtyard floor +8.5% (0.796 -> 0.860 s), gate and pond +5.4%, the pumpkin prop +11% (2.065 -> 2.302 s). That cost is spread across all of B. All are far under the 4 s and 12 s ceilings.
+- Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, motes and actors off (new = A courtyard and pond, B gate and patch): **5-3**.
+
+| Room | Judge 1 | Judge 2 | pumpkins (1 / 2) | paving (1 / 2) |
+|---|---|---|---|---|
+| courtyard | new by 1 | OLD by 1 | new / OLD | OLD / OLD |
+| gate | new by 1 | new by 1 | new / new | new / new |
+| patch | new by 1 | new by 1 | new / new | = / = |
+| pond | OLD by 1 | OLD by 2 | new / OLD | OLD / OLD |
+
+- The faces won wherever they read as carved. They lost where the near faces were the cute kinds: "a round 'O O o' ghost face and two '^^' crescent smiles" (judge 2, courtyard); "repeats one cute round-eyed smile on every lantern" (judge 2, pond, where the salt happened to give several lanterns round eyes). Judge 1, even where the new build won: "several are closed-eye '^ ^' grins that read too cute for a moonlit painting".
+- The paving lost in the courtyard and pond with both judges. The old near joints are "wider, wavering, broken dark joints that read as worn laid stone"; the new are "thin straight ruled lines". The gate's paving won with both on stone-to-stone tone ("some flags turn a cool slate grey among the tan").
+- Judge 2 measured the new far, moonlit pond paving about 11% softer.
+- Judge 1: "the cut is still a flat pale-yellow shape with no visible rind thickness, no inner wall catching the light and no hot core fading to a cooler edge".
+
+Named next:
+- keep the variety but drop the cute face types: every face knife-cut, crooked, asymmetric and slightly sinister, with ragged teeth, and no round or crescent emoji eyes (both);
+- each cut with real depth: a lit inner wall on the far side, a dark rind band on the near side, the glow hottest at the centre (both);
+- the old wide, broken near joints kept together with the new per-stone tone, and the far paving as crisp as the near (both).
+
+Not merged: the pond went to the old build with both judges, and the paving, half of the repair, lost in two of its three rooms with both. It continues as repair 164b on 164's branch: the round and crescent faces replaced by knife-cut ones, the cut given depth, the near joints back to the old width with the per-stone tone kept, and the link cost brought down.
+## Repair 150k: the bale tops calm warm straw with no blots, broad lumps under the stalks, loose stalks over the front edge (4-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-150k.md`. It came from 150j's judges and survey 52. The tops still carried white flecks and pale glare at the twines, dark blots between stalks, and lumps too small to read; they ended on a clean slab edge.
+
+- What draws them: `ydBalesPaint` (shape 40) in the kennels prop program.
+- `a3522c7e` A: warm caps, no blots.
+  - 150j's gap cells no longer draw their 3 px dark mark, so the top's base shows between the stalks.
+  - A short stalk's shade pen is lighter (0.55 at the shortest).
+  - Each lit pen's lift is capped (ltT <= 1.30), and the top's lit multiplier goes through a knee: past 1.45 it climbs at a fifth of the rate. Lit stalks are warmer (blue -7.5%).
+- `bf070def` B: lumps before strokes.
+  - The top's base value follows 150j's own tuft and hollow patches, read at the pixel instead of at each stalk's centre: 2-3 lumps per bale, +/-18% on the lit colour, with the flank facing the key lit and the far flank falling off.
+  - Each bale's patch mean is subtracted analytically (+1% for the tone curve). No noise tap.
+- `0085be5c` C: loose over the edge.
+  - One extra stalk evaluation along the front and side arrises: a stalk per 0.4 of 150j's cell, one cell in eight bare (pitch 9-14 px at 1x).
+  - Each leans 50-70 degrees off the arris, most of its length out over the edge. They are lit like the top's stalks.
+- Slots: kennels prop DXBC 8977 -> 9122 (+1.6%). Link in the fast state +0.8% (12.20 -> 12.30 s minimum; the machine was bimodal).
+- Measured per bale (motes off, TIP -> 150k):
+  - near-white stalk pixels (B > 0.55 R) 21-215 -> 0-53, and 0-1 on five of six;
+  - pixels over the cap (TIP p95 + 5) fell but did not reach 0 (41-148): warm gold in the lamp's hot spot, where the bare base already sits at or above the cap;
+  - top means within +/-3 of TIP; every top still at least +40 over its front;
+  - fine local contrast fell 10-17% on every bale. The builder flagged that the strokes read quieter and softer at 1x.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer 0 px; only the bales' region changed.
+
+Paired, two blind judges, motes off (new = A kennels, B washroom): **4-0**, every room and every group (mass, straw) by 1 with both.
+
+- Judge 2: the old tops "are spattered with pale white dashes and, on the far upper bale, a whitish blotch"; the new stalks "vary in length and angle and the ones at the front edge droop over it as loose ends tying top to side".
+- Judge 1: the old tops "carry a few dark brown blots" and "a pale, near-white cluster of strokes beside the right-hand twine that reads as a glare patch"; the new "ends hang loose over the edge in varied lengths, which sells 'loose straw seen from above'".
+- Judge 1 also: "The brighter top strokes are actually closer to separate stalks, so the ideal is the loser's top with the winner's edge."
+
+Named next:
+- real value structure on the top: clumped lighter tufts with dark gaps between, darker hollows as soft shadows rather than spots (both);
+- the top stalks drawn as clearly as before, with more varied lengths and more crossing (judge 1);
+- loose ends over the side and back edges and the corners too, a few stray stalks at the bale's foot (both);
+- the top's straw continuing the side's layered straw at the arris, so top and side read as one bale and not a lid on a box (judge 2).
+
+Merged as `665c8067`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, kennels and washroom) and the windowed run matches the tip.
