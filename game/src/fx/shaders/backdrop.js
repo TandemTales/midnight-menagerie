@@ -18575,7 +18575,7 @@ void main(){
 #endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
-  float r164H = 0.5, r164F = 0.0, r164C = 0.0, r164L = 0.0;   // (round 61 repair 164 A: each flag's own hue, how much of the pixel is its top; a crack's or a notch's dark and a nick's light, on the lit colour)
+  float r164H = 0.5, r164F = 0.0, r164C = 0.0;   // (round 61 repair 164 A: each flag's own hue, how much of the pixel is its top; a crack's dark, on the lit colour)
 #endif
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
@@ -20789,18 +20789,9 @@ void main(){
           - jl*(0.92 - 0.35*grain - moss*(0.74 + 0.26*bead*resF));
       r132Ms = jl*moss;
       r132Bl = farE*bnd;
-      /* (164 A: the moonward arris, the far one, worn: along it here and
-         there a dark NOTCH bitten in the chamfer, and a lit NICK
-         where a flake has come off clean -- each flag's run of them its own,
-         off its hashes) */
-      {
-        float ch164 = sin(lp.x*29.0 + h2*17.0);
-        float bF = farE*(1.0 - jl)*(1.0 - smoothstep(-0.6, 0.6, sd/nM - max(bW/nM, 1.1)));
-        float nk = smoothstep(0.90, 0.97, abs(ch164))*step(0.5, fract(lp.x*3.1 + h1))*bF;
-        float ntc = nk*step(0.0, ch164);
-        r132Bl = max(r132Bl, bF) - ntc + 0.80*(nk - ntc);
-        r164C = 0.70*ntc; r164L = 0.60*(nk - ntc);
-      }
+      /* (164 A: the moonward arris, the far one, at least a pixel wide;
+         164b D: its notches and nicks gone for the link) */
+      r132Bl = max(r132Bl, farE*(1.0 - jl)*(1.0 - smoothstep(-0.6, 0.6, sd/nM - max(bW/nM, 1.1))));
       /* (164 A: THE CRACK, on one stone in eight that has no broken corner:
          rooted in its left or its right arris -- so it runs across the
          stone as the eye sees it -- in on its own slant with a wander of
@@ -28595,7 +28586,7 @@ void main(){
        dark, the arrises' light, a crack's ink and its lip's light: drawn in
        the albedo alone the lanterns' light pressed each back to nothing) */
     float nearJ164 = (1.0 - smoothstep(9.0, 20.0, vDepth))*dryPk;
-    col *= (1.0 - 0.62*max(r44Jl*nearJ164, 1.30*r164C*dryPk)) * (1.0 + 0.55*r44Ar*nearJ164 + 0.90*r164L*dryPk) * (1.0 - 0.28*r44An*nearJ);
+    col *= (1.0 - 0.62*max(r44Jl*nearJ164, 1.30*r164C*dryPk)) * (1.0 + 0.55*r44Ar*nearJ164) * (1.0 - 0.28*r44An*nearJ);
 #else
     col *= (1.0 - 0.62*r44Jl*nearJ) * (1.0 + 0.55*r44Ar*nearJ) * (1.0 - 0.28*r44An*nearJ);
 #endif
@@ -33021,6 +33012,7 @@ float pkTri(vec2 p, float w, float h){
    and a brow-down eye over the scowl. One eye evaluated (this pixel's side)
    and one mouth, the design's numbers taken by weights -- no branch per
    design */
+float gPkFv = 0.0;   // (164b B: the cut's own up and down at this pixel, set by pkFace)
 float pkEye(vec2 p, float w, float h, float hb, float ax, float bx){
   vec2 n1 = normalize(vec2(-h, ax + w)), n2 = normalize(vec2(h, w - ax));
   vec2 n3 = normalize(vec2(hb, bx - w)), n4 = normalize(vec2(-hb, -w - bx));
@@ -33044,8 +33036,9 @@ float pkFace(vec2 m, vec3 F, float seed){
                 f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
   e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
   e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5);
-  float d = pkEye(e, w, dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz,
-                  dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
+  float eh = dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, ehb = dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz;
+  float d = pkEye(e, w, eh, ehb, dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
+  float fv = (2.0*e.y - eh + ehb)/(eh + ehb);
   /* the mouth: a wide grin (q.x), a scowl (q.y), a crooked grin (q.z) */
   vec3 q = vec3(step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5),
                 step(abs(k - 1.0), 0.5) + step(abs(k - 5.0), 0.5),
@@ -33068,8 +33061,14 @@ float pkFace(vec2 m, vec3 F, float seed){
   float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3));
   float dM = max(max(f.y - (yc + oo - 0.95*oo*tT), (yc - oo + 0.80*oo*tB) - f.y)*0.60, abs(gx) - mw);
   /* a nose on four of the six, a small triangle set a little off true */
-  d = min(d, min(dM, pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5))));
-  return d*s;
+  float dN = pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5));
+  /* (164b B: and where in its cut this pixel is, up and down -- +1 its
+     top, -1 its bottom -- for the far wall and the near band, read off the
+     cut itself and not off a screen derivative, the link's) */
+  fv = dM < d ? (f.y - yc)/max(oo, 1e-3) : fv;
+  d = min(d, dM);
+  gPkFv = dN < d ? (f.y + 0.07)/0.07 - 1.0 : fv;
+  return min(d, dN)*s;
 }
 
 /* A CLIPPED YEW (28), the wall a maze is made of: a flat-faced, battered
@@ -50115,19 +50114,17 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (REPAIR 164b B, 164's judge 1: "a flat pale-yellow shape with no
          visible rind thickness, no inner wall catching the light and no hot
          core fading to a cooler edge". Measured in PIXELS in from the cut's
-         edge, by the cut's own field over its own screen gradient (the
-         faces' fields are sheared and scaled, so metres were a different
-         width on every edge): the FAR wall, the cut's lower edge, a band of
+         edge (the cut's field over the pixel's size), which edge by where
+         in the cut it is (gPkFv): the FAR wall, the cut's lower edge, a band of
          lit flesh 1.2% of the pumpkin's height and never under a pixel; the
          NEAR one, its upper edge, the rind's dark band 0.8%; and the depth inside the cut past the
          wall, for the candle's heat) */
-      float gl164 = max(length(vec2(dFdx(fd), dFdy(fd))), 1e-7);
-      float dIn = -fd/gl164, ny = -dFdy(fd)/gl164;
+      float dIn = -fd/max(mpp.x, 1e-5), ny = -gPkFv;
       float pxH = H/ew;
       float wL = max(0.012*pxH, 1.0), wD = max(0.008*pxH, 0.8);
-      gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.15, 0.55, ny)
-                 - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.15, 0.55, -ny));
-      gPkCz = smoothstep(0.3*wD, wL + 0.022*pxH, dIn);
+      gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.0, 0.45, ny)
+                 - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.0, 0.45, -ny));
+      gPkCz = smoothstep(0.3*wD, wL + 0.015*pxH, dIn);
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -51489,31 +51486,8 @@ void main(){
       float rr = clamp(dot(mb, mb), 0.0, 1.0);
       skin *= (0.48 + 0.62*sqrt(1.0 - rr)) * (0.86 + 0.24*clamp(mb.y, -1.0, 1.0));
       pkCore = max(1.0 - 1.38*dot(mb, mb), 0.0);
-      /* ROUND 61 REPAIR 164 B: EACH ITS OWN MARKS, by its own seed (gPkS) --
-         on one in three a few WARTS, each lit on its top and dark under; on
-         one in six a pale healed SCAR down a front lobe, and on one in six
-         a dried CRACK down one, dark with its lip lit; each widest at its
-         middle and tapering out to nothing at both ends, and wandering */
-      float mk164 = mmHash11(gPkS*4.71 + 0.3);
-      float pxq = max(mpp.x, 1e-4);
-      vec2 wq = (sp - vec2(vSize.x*0.5, 0.0))/(0.075*vSize.y), wc = floor(wq);
-      float wh = mmHash11(dot(wc, vec2(1.0, 57.0)) + gPkS);
-      vec2 wv = (fract(wq) - 0.5 - 0.5*(vec2(wh, fract(wh*7.3)) - 0.5))*0.075*vSize.y;
-      float wr = (0.008 + 0.006*fract(wh*13.1))*vSize.y;
-      float wart = clamp(0.5 - (length(wv) - wr)/pxq, 0.0, 1.0)*step(0.72, wh)*step(mk164, 0.33)*gPkOn*(1.0 - gPkNear)*step(4.0*pxq, wr);
-      float wLt = wart*clamp(wv.y/wr + 0.5, 0.0, 1.0);
-      skin *= 1.0 + 0.55*wLt - 0.50*(wart - wLt);
-      float lY = mb.y - 0.10;
-      float lT = clamp(1.25 - 1.6*abs(lY), 0.0, 1.0);
-      float lE = abs(gPkEx - 0.50*(fract(mk164*17.3) - 0.5) - 0.07*sin(lY*9.0 + gPkS*3.0))*0.36*Fb.x/pxq;
-      float lV = lT*step(abs(gPkIx - 2.0 - step(0.5, fract(mk164*7.7))), 0.5)*gPkOn*(1.0 - gPkCut)*step(0.33, mk164)*step(mk164, 0.667);
-      float lW = 0.5 + 0.9*lT;
-      float ln = clamp(lW + 0.5 - lE, 0.0, 1.0)*lV;
-      float isK = step(0.5, mk164);
-      float lLip = clamp(1.0 - abs(lE - lW - 1.0), 0.0, 1.0)*lV*isK*(1.0 - ln);
-      float scar = ln*(1.0 - isK);
-      skin = mix(skin, vec3(0.98, 0.86, 0.60)*mmLum(skin)*1.55, 0.80*scar);
-      skin *= (1.0 - 0.78*ln*isK)*(1.0 + 0.55*lLip);
+      /* (164b D: 164's warts, scar and dried crack gone for the link --
+         a pixel or two at the court's distance, a tenth of the program) */
     }
     /* (repair 119f, the link: the blotch's finest octave held at its mean -- mmFbm2k, one noise tap fewer) */
     skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm2k(sp*6.0 + vSeed*2.0));
@@ -51793,7 +51767,7 @@ void main(){
          toward the body's middle where the flame is; the lit far wall a warm
          flesh, the near band the dark rind) */
       float rLo = max(gPkRm, 0.0), rHi = max(-gPkRm, 0.0);
-      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, vec3(1.00, 0.53, 0.14)*(1.65 + 0.25*pkCore), gPkCz)*gPkCut*(1.0 - rLo - rHi)
+      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, vec3(1.00, 0.53, 0.14)*(1.75 + 0.25*pkCore), gPkCz)*gPkCut*(1.0 - rLo - rHi)
              + vec3(0.95, 0.50, 0.20)*0.80*rLo*gPkCut
              + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
     }
