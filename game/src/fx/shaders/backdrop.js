@@ -51840,7 +51840,7 @@ void main(){
     yew = mix(yew, yew*vec3(1.45, 1.80, 1.60), gYewTop*0.85*(1.0 - gapP));   // (repair 165 A: the moon's lift held green, never the milky blue-grey)
     /* (round 61 repair 165 A: the run's end face, turned from the moon and
        the lamps, a clear step under the face -- its green held) */
-    yew *= mix(vec3(1.0), vec3(0.56, 0.64, 0.60), gYewEnd165);
+    yew *= mix(vec3(1.0), vec3(0.38, 0.46, 0.42), gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
@@ -52934,7 +52934,7 @@ void main(){
        nothing lit moves. */
     float e112b = 1.0 - clamp(mmLum(col)/0.038, 0.0, 1.0);
     col += vec3(0.65, 1.25, 0.61)*(0.0122*0.26)*(1.0 + 1.1*vFog)/max(1.0 - vFog, 0.15)*e112b*e112b
-         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5);
+         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5)*(1.0 - 0.60*gYewEnd165);   // (repair 165 A: not back into a run's end face)
 #endif
   }
 #endif
