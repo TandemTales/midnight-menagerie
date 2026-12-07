@@ -3997,3 +3997,48 @@ Named next:
 - the hung objects larger and higher in contrast against their stall's back (both). Judge 1 also asked for a different object per stall and readable nameplates; judge 2 asked for a cast shadow on the boards, which is never done.
 
 Merged as `f16a9f89` (auto-merged in backdrop.js with 150k). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0. Against 161i's after-captures only the bale tops differ (150k; kennels 229,301-574,603, washroom 914,411-1214,553); against 150k's tip only the stall band (kennels 7617 px in 2,169-1279,229, the builder's own count; washroom and foyer 0 px); the windowed run matches the tip.
+## Repair 160h: the passages cases as drawn boxes, their brass lit again, bolder warmer shipping marks (6-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-160h.md`. 160g3's judges and survey 52 found the passages cases soft at their edges, melting into the floor, with brass that had dimmed since `f0daa313` and stencils too faint to read.
+
+- What draws it: the passages prop program (MM_WINGS==4, shape 8 cases, MM_PEN 1), the last shape-8 block after the bounce ceiling. The edges come from case-local coordinates (`fpx`, the pixel distance to the silhouette), the brass from `onP` (plates), `rvS` (rivets) and `onBk` (buckles), and the stencils from `gSt160f`.
+- `ea3e2b51` A: each case a drawn box.
+  - For passages cases only, the coverage ramp tightens to 0.85 px.
+  - A dark ink line runs on the outermost whole pixel of the silhouette: 1-1.5 px depending on the case's width, a hairline over brass, and skipping the rivets and the lid's back edge (160's lit arris stays).
+  - Ink also runs down the interior arrises: the front/side corner, under the lid (only on faces of 3.5 px or more), the upper case's foot and the side's foot. A lit line runs above the lid's front arris.
+  - Each front is lifted by the area its ink takes off.
+- `732c7539` B: the brass lit again.
+  - The trunk plates are pushed toward brass, with a stronger lit arris on the corner caps and warm rivets.
+  - Each buckle has a lit face, a dark side and a dark outline pixel.
+  - Every corner cap is at or above `f0daa313` at its eroded core. Four buckles end below `f0daa313`'s raw p95, and one (crawl 467,260) is also below TIP's (112.7 -> 107.6).
+- `0a833757` C: the marks and a lift.
+  - A per-case hash picks the mark from a set that now includes a ring with a band and, where the face is tall enough, an arrow. Tea chests keep their triangles.
+  - The stroke is 1.37x heavier.
+  - The paint moves to cream-ochre: G/R falls 0.047-0.066, and B/R sits within 0.005 of the board on two marks where TIP's was 0.03-0.06 over.
+  - A stacked case's lower front is lifted from its lamp's side (the left mid trunk's lower half 20.3 -> about 25.2).
+- Missed against the brief:
+  - Four fronts end up past +/-3: crawl 816 +5.7, passage 999 +4.5, crawl 280 +4.4, passage 880 +4.2. All four were within +/-3 after A alone; C's lift and B's brass caused them.
+  - Edge contrast fell slightly on four cases (G -0.2 to -0.9; Gs -1.0 and -0.4) where it rose on the rest.
+- Slots: passages prop DXBC 5205 -> 5361 (+3.0%). Link, alternated over 4 rounds: median 4.28 -> 4.08 s. The kitchens control program's DXBC is identical.
+- Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Foyer, closet and kitchens 0 px (kitchens motes-off 2 px, noise).
+
+Paired, two blind judges, motes off (new = B passage, A library, A crawlspace): **6-0**, every room by 1 with both.
+
+| Group | Judge 1 | Judge 2 |
+|---|---|---|
+| cases | new by 1 in all three | new by 1 in all three |
+| brass | new by 2 / 1 / 2 (passage / library / crawlspace) | new by 1 in all three |
+| stencils | new by 1 (passage, library), = in crawlspace | old by 1 (passage), new by 1 (library), = in crawlspace |
+
+- Cases: "a fine dark edge that separates front, side and lid ... it reads as a drawn edge, not a crude black outline, and there is no halo" (judge 1). Both judges saw a cold blue-grey rim on the old library's under-table chest.
+- Brass: the old buckles are "dull small olive rings that barely separate from the wood" (judge 1). In the old, "the top-left cap is nearly gone and the buckles are flat dim yellow rectangles" (judge 2).
+- Stencils: judge 2 found the old passage triangle "a touch bolder", with "a broken stroke that reads as worn paint". Neither judge could find a stencil in the crawlspace in either build.
+
+Named next:
+- a clearer lid > front > side value split, so each case stands off the floor in the dark bays and not only under a lamp (both);
+- brass with a real glint and a dark underside, sized up so it reads on the far cases (judge 2);
+- stencils with more contrast and variety (numbers, an arrow, a bar), worn at the edges but bold enough to read at 1x; today only the nearest triangles read (both).
+
+Judge 1 also asked for a contact shadow under every case, which is never done.
+
+Merged as `e97aae4b`. Verify on the merge: link-queue 104 variants 0 failures, secret-passages 74 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, passage, library and crawlspace), the windowed run matches the tip, and kennels matches 161i's tip (0 px).
