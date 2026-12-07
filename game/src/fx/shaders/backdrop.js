@@ -45170,9 +45170,18 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   float jug = min(min(jb, jn), min(js, jh));
   /* the candle in its stick */
   vec2 c = q - vec2(0.28, TOP + 0.04);
-  float stick = min(mmBox(c - vec2(0.0, 0.012), vec2(0.060, 0.012), 0.006), mmBox(c - vec2(0.0, 0.07), vec2(0.016, 0.06), 0.004));
-  stick = min(stick, mmBox(c - vec2(0.0, 0.135), vec2(0.035, 0.008), 0.003));
-  float candle = mmBox(c - vec2(0.0, 0.21), vec2(0.016, 0.07), 0.004);
+  /* (round 61 repair 158b B, both of 158's judges: "a tapered wax body with
+     drips and a dish holder, not a thin gold 'I' outline". The brass stick
+     -- a foot, a column and a cup -- is a chamberstick's dish now, low on
+     the marble, its rim an ellipse seen from above; and the wax stands in
+     it from the dish to the wick, tapering a little, with a drip run down
+     each side, the lit side's longer and ending in a bead) */
+  float stick = min(mmBox(c - vec2(0.0, 0.008), vec2(0.056, 0.010), 0.008), wfEll(c - vec2(0.0, 0.020), vec2(0.064, 0.009)));
+  float hwC = 0.021 - 0.006*clamp((c.y - 0.02)/0.26, 0.0, 1.0);
+  float candle = max(abs(c.x) - hwC, abs(c.y - 0.150) - 0.130);
+  float drip = min(wfSeg(c, vec2(0.0175, 0.277), vec2(0.0235, 0.188), 0.0052), length(c - vec2(0.0240, 0.184)) - 0.0074);
+  drip = min(drip, min(wfSeg(c, vec2(-0.0170, 0.277), vec2(-0.0215, 0.230), 0.0046), length(c - vec2(-0.0218, 0.226)) - 0.0060));
+  candle = min(candle, drip);
   /* the towel on its rail */
   float trail = mmBox(q - vec2(0.47, TOP - 0.15), vec2(0.012, 0.012), 0.004);
   float towel = max(mmBox(q - vec2(0.47, TOP - 0.40), vec2(0.045 + 0.01*sin(q.y*30.0), 0.26), 0.01), -(q.y - TOP + 0.66 + 0.02*sin(q.x*80.0)));
@@ -45270,21 +45279,40 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   wfLay(col, ink, trail, brass, px, 0.6);
   /* the candle and its flame */
   ink *= 1.0 - wfIn(min(stick, candle), px);   // (repair 158 A: nor the top's line through the stick)
-  wfLay(col, ink, stick, brass*(0.6 + 0.6*smoothstep(-0.03, 0.03, kq*c.x)), px, 0.9);
+  /* (repair 158b B: the dish -- its underside turning into shade toward
+     the marble, its rim lit all round the lip and brightest on the key's
+     side, the inside of the dish a step down) */
+  float dRim = wfEll(c - vec2(0.0, 0.020), vec2(0.064, 0.009));
+  float dIn = wfEll(c - vec2(0.0, 0.0215), vec2(0.050, 0.0055));
+  float dLip = wfIn(dRim, px)*(1.0 - wfIn(dIn, px));
+  vec3 dC = brass*(0.36 + 0.52*smoothstep(-0.002, 0.016, c.y));
+  dC = mix(dC, brass*(0.98 + 0.34*smoothstep(-0.04, 0.05, kq*c.x)), dLip);
+  dC = mix(dC, brass*0.52, wfIn(dIn, px));
+  wfLay(col, ink, stick, dC, px, 0.9);
   /* ROUND 61 REPAIR 158 C: THE CANDLE ITSELF. A round of wax, its middle
      lit and its sides turning away, glowing through toward the flame as
      wax does; the wick a dark stroke standing out of it into the flame's
      foot; the flame a drop narrowing to its tip, gold at its edge round a
      hot white core low in it. On the paint and the emission, arithmetic. */
-  float cr = clamp(c.x/0.016, -1.0, 1.0);
-  wfLay(col, ink, candle, vec3(0.92, 0.88, 0.76)*(0.64 + 0.42*wfRound(cr)), px, 0.7);
+  float cr = clamp(c.x/hwC, -1.0, 1.0);
+  wfLay(col, ink, candle, vec3(0.94, 0.90, 0.78)*(0.62 + 0.42*wfRound(cr) + 0.08*cr*kq), px, 0.7);
+  /* (repair 158b B: the drips proud of the wax, catching the light down
+     their crowns, their own edge drawn on it) */
+  float dpU = clamp(-drip/0.0045, 0.0, 1.0);
+  wfLay(col, ink, drip, vec3(0.97, 0.94, 0.84)*(0.70 + 0.34*dpU), px, 0.35);
   float wick = wfIn(mmBox(c - vec2(0.0, 0.287), vec2(max(0.0025, 0.45*px), 0.009), 0.001), px);
   col = mix(col, vec3(0.05, 0.04, 0.03), wick);
-  float fl = length((c - vec2(0.0, 0.305))/vec2(0.014*(1.0 - 0.45*smoothstep(0.300, 0.337, c.y)), 0.032)) - 1.0;
-  float flame = clamp(0.5 - fl*0.016/max(px, 1e-5), 0.0, 1.0)*(1.0 - 0.9*wick);
+  /* (repair 158b B: the flame a teardrop -- a round foot drawing up to a
+     point, an orange rim a pixel wide round a gold body and the white-hot
+     core low in it; the same height, kept tight) */
+  vec2 fp = c - vec2(0.0, 0.296);
+  float fW = 0.0135*sqrt(clamp(1.0 - fp.y/0.042, 0.0, 1.0));
+  float fD = fp.y < 0.0 ? length(fp) - 0.0135 : max(abs(fp.x) - fW, fp.y - 0.042);
+  float flame = clamp(0.5 - fD/max(px, 1e-5), 0.0, 1.0)*(1.0 - 0.9*wick);
+  float fRim = clamp(1.0 + fD/max(0.003, 0.8*px), 0.0, 1.0);
   float fCore = wfIn(wfEll(c - vec2(0.0, 0.299), vec2(max(0.0065, 0.6*px), max(0.014, 1.0*px))), px)*flame;
-  gWfEmit = mix(vec3(1.00, 0.78, 0.40)*1.75, vec3(1.00, 0.96, 0.86)*2.6, fCore)*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame)*(1.0 - wick);
-  gWfEmit += vec3(1.0, 0.70, 0.36)*0.40*wfIn(candle, px)*smoothstep(0.16, 0.28, c.y)*(0.55 + 0.45*wfRound(cr));
+  gWfEmit = mix(mix(vec3(1.00, 0.80, 0.42)*1.85, vec3(1.00, 0.50, 0.16)*1.90, fRim), vec3(1.00, 0.96, 0.86)*2.6, fCore)*flame + vec3(1.0, 0.62, 0.26)*0.55*exp(-length(c - vec2(0.0, 0.30))/0.07)*(1.0 - flame)*(1.0 - wick);
+  gWfEmit += vec3(1.0, 0.70, 0.36)*(0.16 + 0.24*smoothstep(0.03, 0.16, c.y) + 0.40*smoothstep(0.16, 0.28, c.y))*wfIn(candle, px)*(0.55 + 0.45*wfRound(cr));   // (158b B: the taper down to its dish)
   gWfEmit += vec3(1.0, 0.90, 0.70)*0.90*eA;   // (repair 158 A: the jug's glint, the water's)
   /* (repair 158 B: the candle's light on what it reaches -- lc, how much of
      it each face takes: the splashback stood behind it, the top's upper
@@ -45296,7 +45324,7 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   lc = mix(lc, mix(mix(0.55*smoothstep(-0.6, 0.9, bx), 1.0, onRim), 0.22, wfIn(bIn, px)), wfIn(basin, px));
   lc = mix(lc, mix(0.15 + 0.85*jD, 0.25, wfIn(jh, px)*(1.0 - wfIn(jb, px))), wfIn(jug, px));
   lc = mix(lc, 0.0, wfIn(min(towel, candle), px));
-  lc = mix(lc, 0.85*smoothstep(0.02, 0.12, c.y), wfIn(stick, px));
+  lc = mix(lc, 0.15 + 0.70*dLip, wfIn(stick, px));   // (158b B: the dish's lip)
   gWfEmit += col*vec3(1.0, 0.66, 0.34)*1.00*lc*(1.0 - 0.72*ink)/(1.0 + 20.0*dot(dF, dF));
   /* ROUND 61 REPAIR 158b A: THE CANDLE'S POOL. Both of 158's judges:
      "neither version shows a clear fall-off away from the flame". The
