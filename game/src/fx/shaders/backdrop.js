@@ -37011,7 +37011,16 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     float own = i == 0 ? bo.x : (i == 1 ? bo.y : bo.z);
     float occ = i == 0 ? min(bo.y, min(bo.z, bo.w)) : (i == 1 ? min(bo.z, bo.w) : bo.w);
     ink = max(ink, max(mmInkP(own, px, 1.1), mmInkP(occ, px, 1.1))*0.90);
-    moon = 0.20*onT;   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
+    /* (round 61 repair 159c C, 159b's judge 1: "A's blue top has a slightly
+       bright, cool highlight at its left for lantern light". The ink-blue
+       top's lit end, toward the lantern, took the moon's blue-white and the
+       pale warm that keeps the dye from going grey: a cool sheen where the
+       lamp is -- and a lamp's light laid on blue paper as a multiply is
+       still blue. There (wT) the paper takes a sheen in the lamp's own
+       colour, at the paper's value, and the moon's share a little less;
+       the top's far end and its dye as they were) */
+    float wT = step(1.5, pk)*onT*smoothstep(0.0, 0.85, q.x*ls/r);
+    moon = 0.20*onT*(1.0 - 0.60*wT);   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
     /* (repair 159 A) the turn, on the lit colour: the flank toward the
        lantern lit, past the middle a clear core going dark on the far
        side; the top a lit plane a step over the lit flank */
@@ -37057,6 +37066,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
     gHat159 += c*E*vec3(1.00, 0.62, 0.36)*0.75*smoothstep(-0.80, -0.97, a)*(1.0 - onT)*(1.0 - lidB)*(1.0 - ink);   // (repair 159c A: the far edge's warm bounce)
     gHat159 *= 1.0 - 0.96*und;   // (repair 159c B: no lantern light in the seam)
+    gHat159 += E*vec3(1.00, 0.80, 0.56)*dot(c, vec3(0.299, 0.587, 0.114))*1.50*wT*(1.0 - 0.72*ink);   // (repair 159c C: the lamp's own colour on the blue top's lit end)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
