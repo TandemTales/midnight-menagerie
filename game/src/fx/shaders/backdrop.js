@@ -32422,6 +32422,7 @@ float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on t
 float gLit160 = 0.0;   // (round 61 repair 160: a passages case's lid and lit side -- no outline's ink there)
 float gPk160e = 1.0;   // (round 61 repair 160e B: a passages case's planks' tones, after the bounce's ceiling)
 float gSt160f = 0.0;   // (round 61 repair 160f B: a passages case's stencil, its chalky paint laid after the bounce's ceiling)
+float gInk160h = 0.0, gArl160h = 0.0, gCmp160h = 1.0;   // (round 61 repair 160h A: a passages case's drawn outline and its lid's lit arris, on the lit colour)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -50182,6 +50183,9 @@ void main(){
   w23m = max(w23m, step(30.5, vShape)*step(vShape, 31.5));     // (round 29: the carved statue)
 #endif
 #endif
+#if MM_SH8 && MM_WINGS == 4
+  w23m = max(w23m, step(7.5, vShape)*step(vShape, 8.5));   // (repair 160h A: a passages case's edge a drawn box's, never foliage's 1.45 px)
+#endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
   if (mask < 0.004) discard;
 
@@ -51016,6 +51020,38 @@ void main(){
            quarter of the boards' light its front takes, as at its front's
            middle height, and a soft shoulder so no lid goes milky) */
         fc160 = 1.0 + in0*(0.40*onL + 0.08*(1.0 - onL - onS));
+        /* (ROUND 61 REPAIR 160h A, survey 52's judges on the passages: "the
+           crates are still soft-edged overall, with no dark outline separating
+           them from the dark floor behind", "plain boxes"; the old build's
+           "crisper plank edges". Each case a DRAWN box: a dark ink line round
+           its silhouette (the coverage's own distance, fpx) and down its
+           front's arrises -- the corner where it turns to its side, the edge
+           under its lid, the foot of an upper case on the lower's lid and of a
+           side on the boards -- a pixel and a half on a near case, thinning to
+           most of one far off, its edge a pixel's ramp, never softer; its
+           coverage's own ramp 0.85 px, a made thing's, from foliage's 1.45. The
+           lid's back edge keeps the lit arris 160 gave it. Laid on the lit
+           colour (gInk160h), after the boards' ceiling; and the lid's front
+           arris a pixel of light above the ink (gArl160h)) */
+        {
+          float px8 = lw*0.9091;                                           // a pixel, in metres
+          float wI8 = mix(0.85, 1.45, smoothstep(12.0*lw, 40.0*lw, cw0));  // the line, px
+          float sF8 = step(3.5*px8, sdW)*step(cm.y, yTop)*step(0.0, cm.y);   // (an arris only where its face is 3.5 px or more: nearer the silhouette it would close the edge's own step)
+          float iS8 = clamp(wI8 + 0.6 - fpx, 0.0, 1.0)*(1.0 - onL*in0);   // the silhouette, its outermost whole pixel and a part of the next -- the lit arrises just inside it kept; not the lid's back edge, which stays the lit arris 160 made it
+          float dI8 = 1e3 + sF8*((cw0 - sdW - cx0*sdS)/px8 - 1e3)*step(cx0*sdS, cw0 - sdW);   // the front's corner, on the front
+          dI8 = min(dI8, 1e3 + in0*step(3.5*px8, lidT)*step(cm.y, yTop)*((yTop - cm.y)/px8 - 1e3));      // under the lid
+          dI8 = min(dI8, 1e3 + in0*upC*(cm.y/px8 - 1e3));                                              // an upper case's foot
+          dI8 = min(dI8, 1e3 + in0*onS*step(sFt, cm.y)*step(0.5*lw, sFt)*((cm.y - sFt)/px8 - 1e3));   // a side's foot on the boards
+          gInk160h = max(iS8, clamp(wI8 + 0.5 - dI8, 0.0, 1.0));
+          /* (the front's own boards a step up by as much as its four inked
+             edges take off it, so the front holds its value: the line drawn
+             round it, the face not dimmed) */
+          float nV8 = 2.0 - step(1.5*lw, sdW)*(1.0 - step(3.5*px8, sdW));                   // its sides: silhouette, or the corner where drawn
+          float nH8 = 1.0 + 1.0 - step(0.8*lw, lidT)*(1.0 - step(3.5*px8, lidT));          // its foot, and its top unless a lid too thin to draw under
+          float fr8 = clamp((wI8 + 0.3)*px8*(0.5*nV8/max(cw, 1e-4) + nH8/max(ch, 1e-4)), 0.0, 0.10);   // (a small far front, whose edges are most of it, held at a mid one's step)
+          gCmp160h = 1.0 + in0*(1.0 - onL - onS)*(1.0 - gInk160h)*(0.47*fr8/(1.0 - 0.78*fr8));
+          gArl160h = onL*in0*clamp(1.6 - (cm.y - yTop)/px8, 0.0, 1.0)*step(0.0, cm.y - yTop)*step(1.5*lw, lidT);
+        }
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -53773,6 +53809,9 @@ void main(){
         vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.24, 0.98, 0.46), 0.55)*mix(0.56, 1.60, smoothstep(0.06*pMx, 0.10*pMx, sL6));
         cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) - 0.05));
         col = mix(col, cP6, gSt160f);
+#if MM_WINGS == 4
+        col *= (1.0 - 0.78*gInk160h)*(1.0 + 0.24*gArl160h)*gCmp160h;   // (repair 160h A: its outline and its lid's arris -- see gInk160h)
+#endif
       }
       /* (repair 160d A: a case's lid held under a soft shoulder just over
          the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
