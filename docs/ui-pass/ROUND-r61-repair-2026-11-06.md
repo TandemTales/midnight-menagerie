@@ -4206,3 +4206,52 @@ Named next, beyond the candle:
 - the jug and basin given a crisp glaze glint and a darker core shadow on the side away from the flame (both);
 - the wooden body given grain and a lit top edge, so it does not fall to black under a bright top (judge 1);
 - a clearer split between the pale marble and the dark body, with a lit front edge on the top (judge 2).
+## Repair 147l: the kennel floor's middle-row chips with depth, its damp stains wet, wear across the flags' faces (2-0, every group new by 1)
+
+Brief: `C:/UILOOP/s22/BRIEF-147l.md`. Branch `ui/r61-repair147l`, built on `e08b82c4`. Everything is in the kennel floor program (`MM_RUGK 6`, `FLOOR_FRAG`): the bites are 147j/147k's `bE7`/`in7`/`lip7`, the stains 147h/147k's damp patch (`se7`, `sIn7`, `sK7`), and the corner chips 147h's `m1`-`m3`.
+
+- `88a8dad4` A, chips with depth:
+  - each middle-row bite has a shaded wall band on the side away from the lamps, about 2 px under the rim on the near arris and about 2 px past the joint's ink on the far one, kept off the lip;
+  - the wall across from it is a little lighter, and the lit lip is a step brighter and uneven along its length;
+  - the bites' size, place and outline are unchanged.
+- `8ef53122` B, the stains wet:
+  - on a stain's core the lamps' sheen is lifted a step (a new `r147lW` on the per-lamp `streak` term);
+  - a few broken glints sit on the core: one cell in six of a 4 px lattice, from a hash with no new noise tap;
+  - each glint also goes on the lit colour, so the left bale stain, which takes little sheen, still gets it;
+  - where a stain runs into a joint, the joint is darkened 22%.
+- `aebccc91` Part 0, the link (pixel-identical): the kennel floor no longer skips unlit lamps, as 134e did for the kitchens. All 95 kennels rooms light all five lamps.
+- `de9d818f` A and B, the link: the bands are linear ramps instead of smoothsteps, the lip's unevenness is one run instead of two, the dFdx shading of a bite's end walls is cut, and the stain field is computed once.
+- `3b1e0b65` C, wear across the faces:
+  - on middle-row flags with no far chip, the far (lamp-side) arris is a lighter rounded edge, 2-6 px wide, varying along its length;
+  - a few middle-row flags, never neighbours and never in a line, each get one mark: half a spall on the open face, half a broken corner 1.8x the usual size on the far arris, both on the bite's profile (lighter floor, shaded far wall, lit far lip).
+
+Measured (TIP -> 147l):
+
+| Object | Change |
+|---|---|
+| Middle rows | mean 34.4 -> 34.8; local contrast 9.75 -> 10.02; p95 92.7 -> 93.9 |
+| Joint-edge band | mean 42.3 -> 42.7; local contrast 11.80 -> 12.13; p95 101.0 -> 102.6 |
+| Spall flag | local contrast 8.12 -> 10.95; p95 79.3 -> 88.7 |
+| Trestle stain (ratio to dry stone) | core 0.36 -> 0.51, edge 0.69 -> 0.71; local contrast 6.30 -> 8.24 |
+| Whole floor | mean 36.2 -> 36.3; local contrast 10.06 -> 10.10 |
+
+Budget and tests:
+- Slots: kennel floor DXBC 3209 -> 3354.
+- Link, 24 rounds alternated: median ratio 1.049 (1.698 -> 1.778 s), trimmed 1.046, just inside +5%. Before the trims it ran 1.073-1.108.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+- Separately, linkprof on dev `2fa9e8ef` in a loaded state put the kennels PROP program at 11.8/13.8 s, the one wing at the 12 s line. Re-measure it in the fast state before more kennel prop paint.
+
+Paired, two blind judges (new = B): **2-0 by 1; chips, stains and wear new by 1 with both.**
+
+- Chips: judge 2 found the old "flat dark smudges", "soft dark notches painted on the face", and the new "half-round bites with a pale lit rim and a dark inner wall". Judge 1 found the old flags "cleaner, flatter slabs".
+- Stains: the old are "dry dull blots". The new glints read "faintly wet", but both judges found them "so few and so separate that they come close to reading as specks".
+- Wear: the spall with its lit far rim reads older; judge 1 found it "a fairly regular ellipse, close to a hard ring".
+- At 1x the gap is small: the middle band sits in deep shadow behind the bales and trough.
+
+Named next (both):
+- chips of varied size, shape and spacing, some angular, some at corners, with gaps and a visible floor, instead of matching half-rounds spaced along each joint like a stamp;
+- the wet as a soft, low-contrast sheen across a darker, glossy core, following the lamp, instead of three or four white specks;
+- each flag its own rounded, lit far arris and the odd broken corner, so each flag wears differently;
+- the spall less regular.
+
+Merged as `e119b159` (auto-merged in backdrop.js with 158b's write-up tip). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and kennels) and the windowed run matches the tip; the foyer and the hedge match 165's tip (0 px).
