@@ -32999,48 +32999,74 @@ float gPkUf = 0.0;   // (119g: pkLeafF, taken once where the normal is turned, f
 float pkTri(vec2 p, float w, float h){
   return max(-p.y, (abs(p.x)/w + p.y/h - 1.0)*(w*h/sqrt(w*w + h*h)));
 }
-/* THE CARVED FACE, < 0 inside a cut, in metres: two triangle eyes, a nose,
-   and a wide grin with its teeth left in -- the face on the Companion
-   select's Pipkin, cut on the lobe that faces the room. */
-/* ROUND 61 REPAIR 164 B (survey 52, both weakest-judges: "every
-   jack-o'-lantern carries the same three-triangle grin stamp"; "carve each
-   face differently"). Each carved pumpkin cut by its own hand, one of six
-   faces by its own seed (gPkS, its seed and its place): 0 slanted
-   triangles over the grin with two teeth down and one up; 1 round eyes over
-   a jagged grin of many teeth; 2 crescent eyes over a grin with one tooth
-   left in; 3 level triangles, sad, over the one-tooth grin; 4 round eyes
-   and a surprised O; 5 crescent eyes over the jagged grin. The nose on
-   three of them. In the face's own frame, one evaluation of each part with
-   the design's numbers -- no branch per design */
+/* THE CARVED FACE, < 0 inside a cut, in metres: two eyes, a nose on some,
+   and a mouth with its teeth left in, cut on the lobe that faces the room. */
+/* ROUND 61 REPAIR 164b A (164's judges: "a round 'O O o' ghost face and
+   two '^^' crescent smiles"; "closed-eye '^ ^' grins that read too cute
+   for a moonlit painting"). Every face KNIFE-CUT, crooked and a little
+   sinister -- no round eye, no crescent, no O. Each eye one angular cut, a
+   quad L(-w,0) T(ax,h) R(w,0) B(bx,-hb) about its own point and sheared:
+   0 a brow-down eye, its flat top sloping in and down to the nose, its
+   point below; 1 a slanted triangle, point up; 2 a lopsided diamond; 3 a
+   jagged slit. A face's two eyes may be two kinds, and each is its own
+   size, slant and height off the seed. The mouth one of three -- a wide
+   grin, a scowl with its corners down, a crooked grin tipped to one side --
+   each with RAGGED teeth, every tooth its own height and lean and some
+   broken off. Six designs, picked by the seed as 164 picked them (so its
+   neighbour search holds): 0 brow-down eyes over the wide grin; 1 slanted
+   triangles over the scowl; 2 diamonds over the crooked grin; 3 slits over
+   the wide grin; 4 a triangle and a slit over the crooked grin; 5 a diamond
+   and a brow-down eye over the scowl. One eye evaluated (this pixel's side)
+   and one mouth, the design's numbers taken by weights -- no branch per
+   design */
+float pkEye(vec2 p, float w, float h, float hb, float ax, float bx){
+  vec2 n1 = normalize(vec2(-h, ax + w)), n2 = normalize(vec2(h, w - ax));
+  vec2 n3 = normalize(vec2(hb, bx - w)), n4 = normalize(vec2(-hb, -w - bx));
+  vec2 pl = p + vec2(w, 0.0), pr = p - vec2(w, 0.0);
+  return max(max(dot(pl, n1), dot(pr, n2)), max(dot(pr, n3), dot(pl, n4)));
+}
 float pkFace(vec2 m, vec3 F, float seed){
   float s = F.x*0.62;
   vec2 f = (m - vec2(0.0, F.z + 0.04*F.y))/s;
   float k = floor(mmHash11(seed*9.7 + 0.4)*6.0);
-  float eT = step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5);
-  float eR = step(abs(k - 1.0), 0.5) + step(abs(k - 4.0), 0.5);
-  float ax = abs(f.x);
-  vec2 e = vec2(ax - 0.34, f.y - 0.14);
-  /* the triangles slant in (a scowl) or out (sad) */
-  e.y += (k < 0.5 ? 0.18 : -0.14)*(ax - 0.34);
-  float dT = pkTri(e, 0.17, 0.30);
-  vec2 eo = vec2(ax - 0.33, f.y - 0.25);
-  float isC = 1.0 - eT - eR;
-  float dRC = max(length(eo + vec2(0.0, 0.03*isC)) - 0.13 - 0.04*isC, 0.15 - length(eo + vec2(0.0, 0.16 + 9.0*eR)));
-  float d = eT > 0.5 ? dT : dRC;
-  d = min(d, pkTri(f - vec2(0.0, -0.04), 0.085, 0.15) + 9.0*step(1.5, k)*step(k, 2.5) + 9.0*step(3.5, k));
-  /* the mouth: two curves and the teeth left between them */
-  float jg = step(abs(k - 1.0), 0.5) + step(abs(k - 5.0), 0.5);
-  float o1 = step(abs(k - 2.0), 0.5) + step(abs(k - 3.0), 0.5);
-  float x2 = f.x*f.x;
-  float up = -0.14 + 0.52*x2, lo = -0.47 + 1.05*x2;
-  float zz = abs(fract(f.x*4.4 + 0.25) - 0.5);
-  float tx = (fract(seed*3.71) - 0.5)*0.36;
-  float c0 = step(k, 0.5);
-  up -= c0*0.11*step(abs(ax - 0.22), 0.055) + jg*0.14*(0.5 - zz) + o1*0.14*step(abs(f.x - tx), 0.065);
-  lo += c0*0.10*step(ax, 0.060) + jg*(0.14*zz - 0.07);
-  float dM = max(max(f.y - up, lo - f.y)*0.60, ax - (o1 > 0.5 ? 0.55 : 0.64));
-  float dO = (length((f - vec2(0.0, -0.30))/vec2(0.16, 0.20)) - 1.0)*0.16;
-  d = min(d, k > 3.5 && k < 4.5 ? dO : dM);
+  /* this pixel's eye: its side, and that side's kind */
+  float sd = step(0.0, f.x);
+  float kA = k < 3.5 ? k : 1.0 + step(4.5, k);
+  float kB = k < 3.5 ? k : 3.0 - 3.0*step(4.5, k);
+  float ke = mix(kA, kB, abs(sd - step(0.5, fract(seed*5.13))));
+  vec4 o = step(abs(vec4(ke) - vec4(0.0, 1.0, 2.0, 3.0)), vec4(0.5));
+  float hs = mmHash11(seed*3.9 + sd*1.7 + 0.2), hs2 = fract(hs*7.31);
+  float w = dot(o, vec4(0.20, 0.18, 0.17, 0.23))*(0.88 + 0.24*hs);
+  float sz = 1.00 + 0.28*hs2;
+  vec2 e = vec2(abs(f.x) - 0.34 - 0.04*(fract(hs*13.7) - 0.5),
+                f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
+  e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
+  e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5);
+  float d = pkEye(e, w, dot(o, vec4(0.0, 0.31, 0.22, 0.05))*sz, dot(o, vec4(0.27, 0.0, 0.12, 0.06))*sz,
+                  dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
+  /* the mouth: a wide grin (q.x), a scowl (q.y), a crooked grin (q.z) */
+  vec3 q = vec3(step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5),
+                step(abs(k - 1.0), 0.5) + step(abs(k - 5.0), 0.5),
+                step(abs(k - 2.0), 0.5) + step(abs(k - 4.0), 0.5));
+  float hm = mmHash11(seed*7.7 + 0.9);
+  float sg = step(0.5, hm)*2.0 - 1.0;
+  float mw = dot(q, vec3(0.64, 0.56, 0.60));
+  float op = dot(q, vec3(0.20, 0.17, 0.18));
+  float gx = f.x - (fract(hm*9.1) - 0.5)*0.08 - q.z*sg*0.05;
+  float xn = gx/mw;
+  float yc = dot(q, vec3(-0.31, -0.26, -0.29)) + dot(q, vec3(0.55, -0.32, 0.40))*gx*gx
+           + sg*dot(q, vec3(0.05, 0.06, 0.20))*(0.8 + 0.4*fract(hm*3.3))*gx;
+  float oo = op*max(1.0 - 0.62*xn*xn, 0.0)*(1.0 + 0.25*sg*xn);
+  /* its teeth, top and bottom half a tooth apart: each its own height and
+     lean off its own hash, about one in three on top and one in two below
+     broken off */
+  float tu = gx*dot(q, vec3(4.6, 3.6, 3.4)) + fract(hm*5.7);
+  float ht = mmHash11(floor(tu) + seed*1.37), hb = mmHash11(floor(tu + 0.5) + seed*2.11 + 5.3);
+  float tT = clamp(1.5 - 3.0*abs(fract(tu) - 0.5 + 0.2*(ht - 0.5)), 0.0, 1.0)*step(0.30, ht)*(0.5 + 0.5*fract(ht*7.7));
+  float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3));
+  float dM = max(max(f.y - (yc + oo - 0.95*oo*tT), (yc - oo + 0.80*oo*tB) - f.y)*0.60, abs(gx) - mw);
+  /* a nose on four of the six, a small triangle set a little off true */
+  d = min(d, min(dM, pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5))));
   return d*s;
 }
 
