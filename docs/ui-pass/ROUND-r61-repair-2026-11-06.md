@@ -4339,3 +4339,49 @@ Named next:
 - Judge 1 also asked for a contact shadow under each basket: not done, by the standing rule.
 
 Merged as `f6286b5c` (auto-merged in backdrop.js with 158c). Verify on the merge: link-queue 104 variants 0 failures, kitchens 20 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and kitchen) and the windowed run matches the tip; the foyer and the dormitory match 158c's tip (0 px).
+## Repair 162d: the ball-trees' square boxes and plinths carved, not pillows; weathering on the moulding; each crown a deeper green core under a lit leaf rim (8-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-162d.md`. 162c's judges named the walk's "plain square plinth boxes", a deeper core shadow under the crowns with a crisp leaf rim, and weathering. Everything is shape 30 in the hedge prop program.
+
+What the plinths are: the walk's square boxes are the ball-tree kind (`topKind` 0.22-0.55), which also stands in hedge:hedge and hedge:fountain. Each is a Versailles box (wood, `gTopPart` 1) on a stone plinth (`gTopPart` 2). At TIP the box looked like a pillow because the coverage slab's mitre normal lit each face from the corners inward.
+
+- `9ad82715` A, carved:
+  - the mitre normal is taken off the box and plinth;
+  - the plinth has a base course and a step under its body, a fillet and a wider cap; the box a skirting under the rim;
+  - a sunk panel, its upper edge lit and its lower edge in shade; a lighter cap with the brightest top line; lit course tops;
+  - the body light taken most of the way to one value (`KB162D` 0.514 box, 0.654 stone); no ink over the lit tops.
+- `f6e2be0b` B, weather: darker runs, one column every 2.2 px with its own start and length, falling from under a plinth's cap and its panel foot and down a planter's panel field; low-saturation damp in the fillet; the cap's or lip's lit edge chipped in 1 place in 14, the rest a touch brighter. One hash per column.
+- `e1db852a` C, crowns: a darker green core band (`CO162D`) where each ball and tier turns from the light; sprig tips on a 3.4 px lattice along the upper outline, up to 1.4 px out, lit through 165's rim band (`SP162D`).
+
+Measured (motes off, TIP -> 162d):
+- Plinth bodies: hedge 50.0 -> 38.9, fountain 41.8 -> 35.0, walk back 51.2 -> 44.7, walk right 38.2 -> 35.3. Against the near planters: hedge +3%, fountain -2%. The walk has no planters; against the planters elsewhere its front and back plinths are +14% and +16% (the brief asked for within 10%) because the spread comes after the shader (fog, alpha, lamps).
+- Silhouettes: every base widens (walk right 54.5 -> 64.5 px) and every cap is wider than its body.
+- Weather (A -> AB): local contrast up on all 9 stones; lit-edge p95 never falls (5 up, 4 held); banding up slightly on 5 of 9 (+0.06 to +0.28, walk back most), from the combination of effects.
+- Crowns: crown brightness up and saturation never down; the core darker everywhere and still green (e.g. 17.3 -> 14.3, rgb 7/17/7); crown-to-core step up everywhere (61.7 -> 66.8); rim contrast up everywhere (+27.9 -> +36.8). Outside every topiary (6 px margin): 0 px changed in all four rooms.
+
+Budget and tests:
+- Slots: hedge prop DXBC 8581 -> 8822 (+2.81%); the first build was +6.9% and was cut back to straight ramps, square-edged courses, lattice sprigs and one hash per column. The wall program is untouched at 3602.
+- Link, 6 rounds alternated: 8.37 -> 8.88 s (1.063), well under 12 s. Foyer control 6.97 -> 6.91 s.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = A hedge, A fountain, B walk, B gate): **8-0** (walk by 2 with both, hedge by 1 and 2, fountain and gate by 1).
+
+| Room | Judge 1 | Judge 2 | Plinths (J1 / J2) | Crowns | Rim |
+|---|---|---|---|---|---|
+| hedge | new by 1 | new by 2 | 1 / 2 | 1 / 1 | 1 / 1 |
+| fountain | new by 1 | new by 1 | 1 / 2 | 1 / 1 | 1 / 1 |
+| walk | new by 2 | new by 2 | 2 / 2 | 1 / 1 | 1 / 1 |
+| gate | new by 1 | new by 1 | = / = (no box in view) | 1 / 1 | 1 / 1 |
+
+- The boxes: the old are "glossy bevelled cushions with diagonal highlights on plain slab bases" (judge 1), "pillow-shaded blocks" (judge 2). The new "read as panelled painted wood on stepped stone".
+- The crowns: the old go "olive and brown-grey in the middle" (judge 2); the new "lit green turning into near-black cores".
+- The rim: the new tops "break into small irregular leaf tufts catching the light" (judge 1); judge 2 found "the teeth are a little regular".
+
+Named next:
+- weathering that reads at 1x: both judges found the boxes and plinths still clean, with no streaks or chipped corners at 1280x800;
+- the lower half of each ball out of an almost-black blob, with a band of reflected deep-green leaf just above its bottom edge (judge 1);
+- the thin pale or dark line that still traces part of each crown's silhouette broken into individual lit leaves (both);
+- visible leaf clusters with their own small shadows on the lit tops, and the ball-trees' top sprigs less regular so they never read as teeth (judge 2).
+- Judge 1 also asked for a darker grime line at the foot: not done, by the standing rule (nothing on the ground at the foot).
+
+Merged as `2922ac0b` (auto-merged in backdrop.js with 157c). Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip; the foyer and the kitchen match 157c's tip (0 px).
