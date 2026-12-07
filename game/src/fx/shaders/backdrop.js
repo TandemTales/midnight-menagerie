@@ -45323,6 +45323,10 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   float bW = wfEll(q - vec2(-0.08, TOP + 0.093), vec2(0.150, 0.009));    // the water in it
   float onRim = wfIn(bRim, px);
   vec3 bC = china*(0.34 + 0.46*smoothstep(TOP + 0.03, TOP + 0.095, q.y))*(0.84 + 0.30*smoothstep(-0.7, 0.8, bx));
+  /* (repair 158c C, both of 158b's judges: the china glazed -- the bowl's
+     core shadow a band in from its far side, the last of the edge given a
+     little back by the room, as a glazed round turns) */
+  bC *= 1.0 - 0.34*(1.0 - smoothstep(-0.55, -0.15, bx))*smoothstep(-0.97, -0.80, bx);
   bC = mix(bC, china*(0.96 + 0.12*smoothstep(-0.6, 0.8, bx)), onRim);
   bC = mix(bC, china*0.34, wfIn(bIn, px));
   bC = mix(bC, vec3(0.15, 0.18, 0.22), wfIn(bW, px));
@@ -45330,6 +45334,9 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink, mmInkP(bIn, px, 1.0)*0.45*onRim);
   ink = max(ink, mmInkP(bRim, px, 1.0)*0.45*step(q.y, TOP + 0.095)*wfIn(basin, px));
   float eA = 0.55*wfIn(wfEll(q - vec2(0.02, TOP + 0.093), vec2(max(0.014, 1.5*px), max(0.005, 0.7*px))), px)*wfIn(bW, px);
+  /* (158c C: and the flame caught on the bowl's glaze, a small crisp
+     upright glint on its flame side under the rim) */
+  eA += 0.85*wfIn(wfEll(q - vec2(0.07, TOP + 0.060), vec2(max(0.006, 0.9*px), max(0.011, 1.5*px))), px)*wfIn(basin, px)*(1.0 - onRim);
   /* the jug */
   ink *= 1.0 - wfIn(jug, px);
   float hwJ = max(0.105*wfRound((j.y - 0.14)/0.12), 0.060 + 0.02*smoothstep(0.24, 0.32, j.y));
@@ -45339,11 +45346,13 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   jN.z = sqrt(max(1.0 - dot(jN.xy, jN.xy), 0.0));
   float jD = max(dot(jN, vec3(0.80, 0.45, 0.40)), 0.0);
   vec3 jC = china*(0.20 + 0.85*jD + 0.12*smoothstep(0.55, 0.95, -jr));
+  jC *= 1.0 - 0.32*(1.0 - smoothstep(0.0, 0.22, jD))*(1.0 - smoothstep(0.55, 0.90, -jr))*wfIn(jb, px);   // (158c C: the belly's core shadow)
   float hT = wfEll(j - vec2(-0.105, 0.19), vec2(0.045, 0.075))/0.012;
   jC = mix(jC, china*(0.26 + 0.46*wfRound(clamp(hT, -1.0, 1.0))*smoothstep(-0.10, 0.06, j.y - 0.19)), wfIn(jh, px)*(1.0 - wfIn(jb, px)));
   jC = mix(jC, vec3(0.22, 0.32, 0.64)*(0.45 + 0.70*jD), clamp(mmInkP(j.y - 0.17, px, 2.2) + mmInkP(j.y - 0.26, px, 1.2), 0.0, 1.0));
   wfLay(col, ink, jug, jC, px, 0.9);
-  eA += 0.80*smoothstep(0.986, 0.996, dot(jN, vec3(0.478, 0.269, 0.836)))*(1.0 - smoothstep(0.20, 0.23, j.y))*wfIn(jb, px);
+  float jG158 = dot(jN, vec3(0.478, 0.269, 0.836));
+  eA += (0.80*smoothstep(0.986, 0.996, jG158) + 0.90*smoothstep(0.9960, 0.9985, jG158))*(1.0 - smoothstep(0.20, 0.23, j.y))*wfIn(jb, px);   // (158c C: its hot centre, crisp)
   /* the towel */
   float tf = 0.5 + 0.5*cos((q.x - 0.47)*120.0);
   wfLay(col, ink, towel, vec3(0.88, 0.86, 0.80)*(0.55 + 0.40*tf), px, 0.8);
