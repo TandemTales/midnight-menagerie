@@ -12691,7 +12691,15 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float inFront = step(abs(sx), DW);
       float barZ = step(DT + 0.05, q.y)*step(q.y, TOPY + 0.26)*inFront;
       /* (161h B: the far ends of the range, toward their off-frame lanterns) */
-      float eA = clamp(ax/uSize.x*(7.0 + 7.0*step(0.0, cx)) - 2.25 - 3.35*step(0.0, cx), 0.0, 1.0)*(1.0 - isWash);   // (161h C: and the far right's, nearer the frame edge)
+      float eAr = ax/uSize.x*(7.0 + 7.0*step(0.0, cx)) - 2.25 - 3.35*step(0.0, cx);
+      float eA = clamp(eAr, 0.0, 1.0)*(1.0 - isWash);   // (161h C: and the far right's, nearer the frame edge)
+      /* (161d B's measure of how little the room's lamps reach, taken here:
+         161i C's far-right end is where they do not -- a run whose right end
+         stands at the frame's left edge is in their light and keeps its own) */
+      float rch = 0.0;
+      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
+      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      float eR = step(0.0, cx)*dkB;
       /* (156 A: behind the bars the stall's inside is in the bars' and the
          partitions' shade -- the hay in the rack was the "smeared gold
          lettering" between them; in the cone it keeps more of its light.
@@ -12781,7 +12789,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         /* lit from the lantern's side: the bedding along the bay toward it,
            the thing across its own width */
         float sB = smoothstep(-0.70, 0.80, sx*lside);
-        float sI = smoothstep(-0.20, 0.20, ix*im*lside);
+        float sI = smoothstep(-0.20, 0.20, ix*im*lside)*(1.0 - 0.40*clamp(eAr + 0.70, 0.0, 1.0)*eR);   // (161i C: the far right's rug off its glare)
         /* (161f B: the mound lit across its own crown, the bay's fall kept) */
         sB = mix(sB, smoothstep(-0.25, 0.25, mc*lside), 0.60);
         /* (round 61 repair 161i A -- both 161h judges: its stalk-broken top
@@ -12793,7 +12801,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
            mound is modelled by the end's lantern as a heap is: its crown lit,
            the light rolling off down its body to a dark underside and foot at
            the door -- shade, never a lit edge) */
-        sB = mix(sB, 0.20 + 1.10*clamp((q.y - 1.07)*4.0, 0.0, 1.0), eA);
+        sB = mix(sB, (0.20 + 1.10*clamp((q.y - 1.07)*4.0, 0.0, 1.0))*(1.0 - 0.66*eR), eA);   // (161i C: the far right's a warm heap, not a pale one)
         itS = mix(sB, sI, it);
         itm = max(bd, it);
         col = mix(col, strawC*0.80*(0.45 + 0.70*stalk)*fI, bd);
@@ -13016,9 +13024,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lamps do not reach, by how little they do: on the bars' lit edge and
          on what the stall holds, its side toward the lantern, and on nothing
          else -- the stall's own dark and the brick stay as they were) */
-      float rch = 0.0;
-      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
-      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      /* (its rch and dkB are taken above, with the range's ends) */
       /* (round 61 repair 161g B -- 161f judge 1: "the far-left stalls lifted
          out of murk" and "the far-right bays' pale objects given edges and
          shading"; judge 2: "the far-end bays given contents and a little
@@ -13042,12 +13048,25 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          as the far left's, mirrored, its bedding lit across toward the frame
          edge -- and on nothing else) */
       float rEnd = eA*max(1.0 - dkB, step(0.0, cx));
+      /* (round 61 repair 161i C -- both 161h judges: the far-right end is
+         "a pale white slab beside a black bay" / "pale, glaring, half-murky
+         bays"; both: "the far-left and far-right stalls taken down from pale
+         glare to a warm, darker lamp-lit value with a visible back wall and
+         floor, so each reads as a room". The slab is the rug hung in the
+         next-to-last stall, the far bays' light over the whole of its face:
+         at the far-right end its lit side takes less of that light, so it is
+         a cloth with a lit side and a dark side and not the brightest thing
+         there, and the end stall's bedding is a warm heap, not a pale one.
+         And the end lantern, off the frame, lays its light on the end
+         stall's back wall between its things -- strongest toward the frame
+         edge, falling away across the bay to the stall's own dark -- so the
+         back wall stands lit behind the dark rods and the bay is a room) */
       /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
       /* (161e B: and the planked back, a third of the contents') */
       emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035*(1.0 - 0.60*dkE) + (0.11 + 0.10*dkE)*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
-      emitW += rEnd*itm*itS*0.28*(1.0 - bar);              // (161g B: the far end's lantern, lamp side only)
+      emitW += rEnd*(itm*itS*0.28 + eR*barZ*(1.0 - max(itm, obF))*0.30*clamp(0.5 + 0.35*sx, 0.0, 1.0))*(1.0 - bar);   // (161g B: the far end's lantern, lamp side only; 161i C: and the end bay's back wall)
       penN(pkJ, 1.1, 0.80*pkM*(1.0 - bar));                 // (161e B: its joints, never across a rod)
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
