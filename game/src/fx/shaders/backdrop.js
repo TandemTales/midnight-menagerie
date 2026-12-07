@@ -50550,6 +50550,7 @@ void main(){
       float arL = 0.0;                                     // (repair 118b: the lid's lit front arris)
       float fc160 = 1.0;                                   // (repair 160: its face's step, on the lit colour)
       float fw160d = 1.0;                                  // (repair 160d B: its front's wear, on the lit colour)
+      float rv160h = 0.0, br160h = 0.0;                    // (repair 160h B: a rivet's head, which the outline's ink leaves lit; a brass plate, which it draws round in a hairline, so the plate's lit arris stays its light)
       float sdW = 0.0, sdS = 1.0, lidT = 0.0, ftT = 0.0;
       {
         vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
@@ -50779,13 +50780,25 @@ void main(){
            catches": a trunk's corners old brass gone brown, their arris dull,
            and of its four rivets only the one at the top corner toward its
            lamp catching it, warm; the others dark heads) */
-        vec3  irn = mix(vec3(0.42, 0.38, 0.35), vec3(0.54, 0.39, 0.18), tK)*(lum*2.5 + 0.042);   // (repair 160: a trunk's corners brass)
-        irn *= 1.0 + (0.90 - 0.55*tK)*(1.0 - smoothstep(0.6*lw, 1.4*lw, min(cq.x, cq.y)));   // its arris, lit
+        /* (ROUND 61 REPAIR 160h B, survey 52's judges, both: "the buckles dim
+           and the faces go slightly softer", "B's buckles are dimmer and nearly
+           lost"; judge 1: "brighter brass corner fittings" in the old build.
+           160d's "darkened brass" took a trunk's corners from f0daa313's brass
+           (0.78, 0.58, 0.28) to (0.54, 0.39, 0.18) and their arris from x1.90
+           to x1.35 -- p95 down by up to half. The brass and its lit arris as
+           f0daa313 had them, the arris a band 2.4 px deep so the case's ink
+           (gInk160h) is the plate's outline and its light sits inside it; its
+           inner edge inked, its dark side; its rivets heads of light again, as
+           f0daa313's, 160d's warm catch at the top corner toward its lamp kept,
+           and the outline's ink never across one) */
+        vec3  irn = mix(vec3(0.42, 0.38, 0.35), vec3(0.78, 0.58, 0.28), tK)*(lum*2.5 + 0.042);   // (repair 160: a trunk's corners brass)
+        irn *= 1.0 + 0.90*(1.0 - smoothstep(mix(0.6, 1.8, tK)*lw, mix(1.4, 2.6, tK)*lw, min(cq.x, cq.y)));   // its arris, lit
         irn *= 1.0 - 0.55*(1.0 - smoothstep(0.3*lw, 1.0*lw, -dP));               // its inner edge, inked
         float rv  = length(cq - vec2(0.5*ct));
         float rvS = 1.0 - smoothstep(0.35*ct - 0.5*lw, 0.35*ct + 0.5*lw, rv);
         float ct160d = tK*step(0.0, cm.x*kx)*step(0.5*ch, cm.y);   // (160d B: the corner toward its lamp, at the top)
-        irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), mix(irn*0.45, vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d), tK), 0.90*rvS);
+        irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d*tK), 0.90*rvS);   // (160h B: every rivet a head of light again, as f0daa313's; 160d's warm catch at the top corner toward its lamp)
+        rv160h = onP*rvS; br160h = onP*tK;
         albedo = mix(albedo, irn, onP);
         /* (ROUND 61 REPAIR 160f B, both of 160e's judges: "a stencil with a
            heavier, chalky, partly worn-off stroke and a word or number
@@ -50880,8 +50893,9 @@ void main(){
         vec2  bh  = vec2(1.40*sW, max(0.07*ch, 2.2*lw));
         float bOut = max(bq.x - bh.x, bq.y - bh.y);
         float onBk = tK*fr*step(bOut, 0.0)*step(-max(0.40*sW, 1.1*lw), bOut)*step(1.6*lw, sW);   // (its frame, the strap seen through it)
-        vec3  brs = vec3(0.64, 0.47, 0.22)*(lum*2.5 + 0.042)*(1.0 + (0.15 + 0.55*lit)*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));   // (160d B: darkened, its frame lit toward the lamp)
+        vec3  brs = vec3(0.78, 0.58, 0.28)*(lum*2.5 + 0.042)*(0.90 + 0.10*lit)*(1.0 + (0.45 + 0.55*lit)*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));   // (160h B: f0daa313's brass, its frame lit toward the lamp, its far side a step down)
         albedo = mix(albedo, brs, onBk);
+        albedo *= 1.0 - 0.50*tK*fr*step(0.0, bOut)*(1.0 - smoothstep(0.5*lw, 1.1*lw, bOut))*step(1.6*lw, sW);   // (160h B: and its outline, a dark pixel round the frame)
         /* ROUND 61 REPAIR 160d B: WORN FRONTS. Both of 160c's judges: "richer
            worn surface on the case fronts (scuffed leather, darkened brass,
            varied plank tone)", "scuffed edges ... varied plank tones ...
@@ -51035,9 +51049,9 @@ void main(){
            arris a pixel of light above the ink (gArl160h)) */
         {
           float px8 = lw*0.9091;                                           // a pixel, in metres
-          float wI8 = mix(0.85, 1.45, smoothstep(12.0*lw, 40.0*lw, cw0));  // the line, px
+          float wI8 = mix(0.85, 1.45, smoothstep(12.0*lw, 40.0*lw, cw0))*(1.0 - 0.65*br160h);  // the line, px (160h B: over a brass plate a third of it)
           float sF8 = step(3.5*px8, sdW)*step(cm.y, yTop)*step(0.0, cm.y);   // (an arris only where its face is 3.5 px or more: nearer the silhouette it would close the edge's own step)
-          float iS8 = clamp(wI8 + 0.6 - fpx, 0.0, 1.0)*(1.0 - onL*in0);   // the silhouette, its outermost whole pixel and a part of the next -- the lit arrises just inside it kept; not the lid's back edge, which stays the lit arris 160 made it
+          float iS8 = clamp(wI8 + 0.6 - fpx, 0.0, 1.0)*(1.0 - onL*in0)*(1.0 - rv160h);   // the silhouette, its outermost whole pixel and a part of the next -- the lit arrises just inside it kept; not the lid's back edge, which stays the lit arris 160 made it
           float dI8 = 1e3 + sF8*((cw0 - sdW - cx0*sdS)/px8 - 1e3)*step(cx0*sdS, cw0 - sdW);   // the front's corner, on the front
           dI8 = min(dI8, 1e3 + in0*step(3.5*px8, lidT)*step(cm.y, yTop)*((yTop - cm.y)/px8 - 1e3));      // under the lid
           dI8 = min(dI8, 1e3 + in0*upC*(cm.y/px8 - 1e3));                                              // an upper case's foot
