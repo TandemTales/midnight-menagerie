@@ -39497,13 +39497,22 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
                       min((0.5 - abs(jT.x))*0.96*csL.x/dT.x, (0.5 - abs(jT.y))*0.96*csL.y/max(abs(dT.y), 0.05)));
       float dyT = dot(vT, vec2(-dT.y, dT.x));
       float thL = thT - 0.30*vP + 0.40*lg*(1.0 - xr)*(1.0 - 0.7*max(vP, 0.0));
-      float gp = step(sT, thL + 0.06*(1.0 - max(vP, 0.0)) + 0.08*max(-vP, 0.0))*(1.0 - lg);   // (a gap: the straw parted, all in shade)
-      float onS = mmInkP(dyT, pxs, 2.0 + gp + 1.0*max(vP, 0.0))*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thL, sT)
+      /* (round 61 repair 150k A -- both repair 150j judges: "small dark blots
+         ... read slightly as stains". A gap where the straw parts is no mark
+         of its own now: its cell bare, the top's own darker base between the
+         stalks round it) */
+      float gp = step(sT, thL + 0.06*(1.0 - max(vP, 0.0)) + 0.08*max(-vP, 0.0))*(1.0 - lg);
+      float onS = mmInkP(dyT, pxs, 2.0 + 1.0*max(vP, 0.0))*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thL, sT)*(1.0 - gp)
                 * mix(lg*max(xr, step(bH + 0.004, cO.y))*step(cO.x - (cO.y - bH)*0.9, bL - 0.004), 1.0, onTp);
-      float dS = max(step(dyT, 0.0), gp);   // (its upper pen lit, its lower its shade)
-      dkT = mix(dkT, dS*(1.0 + 0.2*max(-vP, 0.0) - 1.0*max(vP, 0.0)), onS); ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9))*(1.0 + 0.5*vP), onS);
+      float dS = step(dyT, 0.0);   // (its upper pen lit, its lower its shade)
+      dkT = mix(dkT, dS*(1.0 - 1.0*max(vP, 0.0))*(0.55 + 0.45*smoothstep(0.15, 0.35, LsT/csT.x)), onS);   // (150k A: a short stalk's shade lighter, never a dot)
+      ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9))*(1.0 + 0.5*vP), onS);
       xcT = max(xcT, onS);
     }
+    /* (150k A -- both 150j judges: "the brightest stalks bunch into pale white
+       flecks near the cords". Every stalk's lit pen held at a warm gold, under
+       the knee where the lit colour goes to white) */
+    ltT = min(ltT, 1.30);
     float nsT = mmLod(2.0*csT.y, pxs);
     float xcL = xcT*(1.0 - onTp)*step(part, 19.0)*nsT;
     if (face < 0.5) {
@@ -39580,8 +39589,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          rooms took its tops "clearly lit above a mid front", "the lift stays
          warm straw, not pale or milky". The top the lamp's plane, warm gold,
          well over its front: the lit colour x1.45, was 1.22, its albedo warmed) */
+      /* (150k A: and nothing over the top past a warm gold -- what would go
+         past it pressed back to a fifth, so the lamp's side of the top lifts
+         no lit stalk to a white fleck) */
+      tS -= 0.80*max(tS - 1.45, 0.0);
       gWgShade = mix(1.0, tS*1.45, onX);
-      c *= vec3(1.04, 1.00, 0.90);
+      c *= vec3(1.04, 1.00, 0.90) - vec3(0.0, 0.025, 0.075)*ltT*(1.0 - dkT)*nsT;   // (its lit stalks the warmer gold)
     } else {
       /* the cut end: in its own shade (lit only when the key is round that
          side), warm -- its layers' seams, and the stalks' cut ends a
