@@ -18657,6 +18657,7 @@ void main(){
 #endif
 #if MM_FLAGK == 4
   float r132Ms = 0.0, r132Tf = 0.0, r132Lc = 0.0, r132Ob = 0.0, r132Bl = 0.0; vec3 r132ObC = vec3(1.0);   // (round 61 repair 132 A: the court's moss, tufts, lichen, what lies on it, and the moon on its arrises)
+  float r164H = 0.5, r164F = 0.0, r164C = 0.0;   // (round 61 repair 164 A: each flag's own hue, how much of the pixel is its top; a crack's dark, on the lit colour)
 #endif
 #if MM_FLAGK == 1
   float r39Flour = 0.0;
@@ -20832,13 +20833,19 @@ void main(){
       vec2 cc = vec2(cell.x*(0.15 + 0.70*h3), cell.y*step(0.5, h2));
       float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.030 - 0.045*fract(h1*7.3), step(0.50, fract(h3*5.1)));
       float sd = min(min(ex, ey), chip);
+      /* (REPAIR 164b C: the joints back to their own width at the near
+         court -- 164 held a near head joint to a ruled line and both its
+         judges took the old "wider, wavering, broken dark joints") */
       float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(hx/mq.x, 0.6), dy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
       vec2 cl = mix(lp, cell - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
-      float kL = length(vec2(1.0, 1.25)*mq);
-      float kP = (cl.x + 1.25*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
+      /* (164 A: a broken corner's line at its own slant and its own weight,
+         where every one was the same tick at the same angle) */
+      float kA = 0.55 + 1.40*fract(h3*9.7 + h1);
+      float kL = length(vec2(1.0, kA)*mq);
+      float kP = (cl.x + kA*cl.y - 0.14 - 0.12*fract(h1*3.7))/kL;
       float hasK = step(0.80, fract(h2*5.3 + h1));
       float sunk = (1.0 - smoothstep(-0.6, 0.6, kP))*hasK;
-      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max(0.0064/kL, 0.6)))*hasK;
+      float kLn = (1.0 - smoothstep(-0.6, 0.6, abs(kP) - max((0.0035 + 0.0060*fract(h2*7.1))/kL, 0.6)))*hasK;
       /* the chamfer: which edge this pixel is nearest, a pixel along its normal */
       float onC = step(chip, min(ex, ey)), onY = step(ey, ex)*(1.0 - onC);
       float nM = mix(mix(mq.x, mq.y, onY), mp, onC);
@@ -20864,6 +20871,34 @@ void main(){
           - jl*(0.92 - 0.35*grain - moss*(0.74 + 0.26*bead*resF));
       r132Ms = jl*moss;
       r132Bl = farE*bnd;
+      /* (164 A: the moonward arris, the far one, at least a pixel wide;
+         164b D: its notches and nicks gone for the link) */
+      r132Bl = max(r132Bl, farE*(1.0 - jl)*(1.0 - smoothstep(-0.6, 0.6, sd/nM - max(bW/nM, 1.1))));
+      /* (164 A: THE CRACK, on one stone in eight that has no broken corner:
+         rooted in its left or its right arris -- so it runs across the
+         stone as the eye sees it -- in on its own slant with a wander of
+         its own along it, 40-80% across the stone; dark and two pixels wide
+         at its root, tapering to a hairline that ends inside the flag. In
+         pixels down the screen, so it is the same crack near and far) */
+      float hC = fract(h1*31.7 + h3*5.3);
+      float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK);   // (164b C: the old wandering crack's stones, below -- this one goes on the others)
+      if (hC > 0.875 && hasK < 0.5 && hasC < 0.5) {
+        float sg = step(0.5, fract(hC*13.1))*2.0 - 1.0;
+        float ct = sg*(lp.x - cell.x*(0.5 - 0.5*sg));                    // along it, from its root in the head joint
+        float Lc = (0.40 + 0.40*fract(hC*71.9))*cell.x, cu = clamp(ct/Lc, 0.0, 1.0);
+        float cq = lp.y - (0.20 + 0.60*fract(hC*29.3))*cell.y - (fract(hC*47.3) - 0.5)*0.65*ct
+                 - 0.012*sin(ct*(23.0 + 20.0*fract(hC*83.1)) + hC*40.0);
+        float cL = mq.y;
+        float wP = 0.25 + clamp((0.0035 + 0.0030*fract(hC*17.7))/cL, 0.85, 1.9)*(1.0 - cu);
+        float on = step(0.0, ct)*step(ct, Lc)*(1.0 - jl)*smoothstep(6.0, 12.0, cell.y/mq.y);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cq)/cL - wP))*on;
+        pat -= (0.66 - 0.30*cu)*crk;
+        r164C = max(r164C, (0.90 - 0.45*cu)*crk);
+      }
+      /* (164 A: each flag its own hue, from a warm grey to a buff, off its
+         own hash, for the colour below) */
+      r164H = fract(h1*5.31 + h2*1.9);
+      r132Ms = jl*max(moss, 0.80*step(0.75, fract(h3*3.71 + h1*1.3)));   // (and one flag's joints in four packed with it end to end, a deep green)
       float cov = 0.0;
       if (resF > 0.0) {
         /* the face: pits, a dark hole with its far wall lit (it faces the
@@ -20900,15 +20935,17 @@ void main(){
         float tool = (1.0 - smoothstep(-0.6, 0.6, tq/tM - 0.6))*step(0.66, fract(h3*7.7))
                    * (1.0 - smoothstep(0.06, 0.09, abs(tb + 0.15*(h1 - 0.5))))*smoothstep(0.03, 0.06, sd)*(1.0 - 0.6*wear)
                    * (1.0 - smoothstep(0.008, 0.012, mp));
+        /* (164b C: and the old crack back, across one stone in three, its
+           wander and its lit lip -- 164's judges read it with the joints
+           as the worn, broken laid stone) */
         vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
         vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
         float ca = dot(cp, cn);
         float cL = length(vec2(-cn.y, cn.x)*mq);
         float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0))/cL;
         float cW = max(0.0025/cL, 0.5);
-        float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK)*smoothstep(0.02, 0.05, sd);
-        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC;
-        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*(1.0 - crk);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC*smoothstep(0.02, 0.05, sd);
+        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*smoothstep(0.02, 0.05, sd)*(1.0 - crk);
         r132Lc = lic*(1.0 - jl)*(1.0 - crk);
         pat += (-0.60*crk + 0.22*cLip)*(1.0 - jl);
         pat += (-0.62*licP - 0.75*pit + 0.34*pLip - 0.22*tool)*(1.0 - jl)*resF;
@@ -20998,6 +21035,7 @@ void main(){
       cellv = 0.35 + 0.40*slab;
       r44Jl = jl*(1.0 - cov)*(1.0 - moss); r44Ar = 0.55*farE*bnd*(1.0 - cov); r44An = nearE*bnd*(1.0 - cov);
       r132Bl *= 1.0 - cov;
+      r164F = (1.0 - jl)*(1.0 - cov)*(1.0 - r132Lc);   // (164 A: the stone's top, where nothing lies on it)
 #else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
@@ -28625,12 +28663,30 @@ void main(){
        light, the near one a shade -- strongest at your feet, where they had
        gone, and nothing past the middle of the court, where they read) */
     float nearJ = (1.0 - smoothstep(5.0, 13.0, vDepth))*dryPk;
+#if MM_FLAGK == 4 && MM_PAT == 2
+    /* (repair 164 A: and out over the middle court as near -- the joints'
+       dark, the arrises' light, a crack's ink and its lip's light: drawn in
+       the albedo alone the lanterns' light pressed each back to nothing) */
+    float nearJ164 = (1.0 - smoothstep(9.0, 20.0, vDepth))*dryPk;
+    col *= (1.0 - 0.62*max(r44Jl*nearJ164, 1.30*r164C*dryPk)) * (1.0 + 0.55*r44Ar*nearJ164) * (1.0 - 0.28*r44An*nearJ);
+#else
     col *= (1.0 - 0.62*r44Jl*nearJ) * (1.0 + 0.55*r44Ar*nearJ) * (1.0 - 0.28*r44An*nearJ);
+#endif
 #if MM_PAT == 2
     /* (repair 132 A, survey 37's judge A: each flag's far arris "lit with a
        cold moon-blue line" -- the moon over the house on the chamfer that
        faces it) */
-    col += albPk*vec3(0.42, 0.52, 0.72)*2.2*r132Bl*nearJ;
+    /* (repair 164 A: and out across the middle of the court, where the
+       flags were one brown with nothing lit at their edges) */
+    col += albPk*vec3(0.42, 0.52, 0.72)*(2.2 + 1.8*smoothstep(4.0, 9.0, vDepth))*r132Bl*(1.0 - smoothstep(9.0, 20.0, vDepth))*dryPk;
+    /* (repair 164 A: EACH FLAG ITS OWN STONE, on the LIT colour -- laid in
+       the albedo the lanterns' orange took every flag to one ochre. Its own
+       hue, a warm grey to a buff, off its own hash, a tint on the light it
+       has -- the grey one taking the lanterns' orange back toward the
+       stone's own grey -- and its own value a step either side of the
+       floor's mean) */
+    col *= mix(vec3(1.0), mix(vec3(0.76, 1.0, 1.50), vec3(1.02, 1.0, 0.86), r164H)*(0.80 + 0.40*fract(r164H*7.31 + 0.37)),
+               0.80*r164F*(1.0 - verge)*dryPk*smoothstep(2.6, 4.0, vDepth));
 #endif
   }
 #endif
@@ -29006,6 +29062,7 @@ varying vec2  vUv;
 varying vec3  vWorld;
 varying vec2  vSize;
 varying float vShape, vSeed, vTone, vFog;
+varying float vPkS;   // (round 61 repair 164 B: a pumpkin's own seed, salted with its place -- see gPkS)
 uniform float uFogNear, uFogFar, uSway, uTime;
 /* The lens's right vector in XZ (round 14, MADDER's). A prop is a flat drawn
    front-on, so it turns to face the way the camera faces; (1, 0) is the square
@@ -29013,6 +29070,7 @@ uniform float uFogNear, uFogFar, uSway, uTime;
 uniform vec2 uYaw;
 void main(){
   vUv = uv; vShape = aShape; vSeed = aSeed; vTone = aTone;
+  vPkS = aSeed + 8.67*fract(dot(floor(aOffset.xz*4.0 + 0.5), vec2(0.405, 0.4172)));
   /* The prop's size in METRES. Grain, joints and speckle are authored per metre
      from this, so a 0.6 m stool and a 3 m wardrobe carry the same physical
      texel density instead of the same number of stripes. */
@@ -32465,6 +32523,7 @@ varying vec2  vUv;
 varying vec3  vWorld;
 varying vec2  vSize;
 varying float vShape, vSeed, vTone, vFog;
+varying float vPkS;   // (round 61 repair 164 B: the vertex shader's, a pumpkin's own seed salted with its place)
 /* (round 45: a drawing's form, laid on its LIT colour after the
    prop's luminance ceiling -- a bath's belly turning into its core shadow
    was compressed flat under the knee, "flat colour fills" both survey-9
@@ -32765,6 +32824,12 @@ float gPkBd, gPkZ1, gPkZ2, gPkLb, gPkSt, gPkLf;
    other, and which lobe it is -- for the lit crown and the shaded flank
    main() paints on each) */
 float gPkEx = 0.0, gPkIx = 0.0;
+/* (round 61 repair 164 B: the pumpkin's own seed salted with its place in
+   the court, so two set down with one seed are still two pumpkins -- its
+   face, its lobes, its stem, its vine and its marks; what it is and how big
+   is still the seed's own, and its shadow with them -- and its kind, 0
+   orange, 1 pale, 2 blue-grey, for its lobes) */
+float gPkS = 0.0, gPkKc = 0.0;
 /* A PUMPKIN (27). Seven LOBES round the stem, each a vertical ellipse
    foreshortened by its turn away from the eye -- the union of them is the
    scalloped silhouette, and where two lobes' surfaces meet is a RIB, which
@@ -32791,14 +32856,27 @@ float pkBody(vec2 m, vec3 F, float seed, out float z1, out float z2, out float l
   /* (six lobes, not seven: the pair at the back edge were a pixel of
      silhouette each, and this loop runs twice for every pumpkin pixel --
      the Pumpkin Grounds' fight is the house's heaviest frame) */
+  /* (ROUND 61 REPAIR 164 B, survey 52's judge B: "the blue ones ... are
+     one model at three sizes". Each body its own: a blue-grey one four broad
+     lobes across its face and a pale one five, where an orange has six; tall
+     or squat by its seed; each lobe its own width and height; LOPSIDED, the
+     lobes on one side fuller than the other's; and SEATED -- its lower
+     lobes run on down to the ground and are flattened on it, so it sits in
+     the paving and does not hover over it) */
+  float sp164 = 0.50 + 0.07*gPkKc;
+  float tl164 = mix(0.92 + 0.14*mmHash11(seed*8.3 + 0.1), 1.04 - 0.10*step(1.5, gPkKc), step(0.5, gPkKc));
+  float lop164 = (mmHash11(seed*6.7 + 0.2) - 0.5)*0.36;
+  float bl164 = m.y < F.z ? 1.10 : 1.0;
+  float aK = F.x*(1.0 + 0.10*gPkKc), bK = F.y*tl164*bl164;
   for (int i = 0; i < 6; i++){
-    float ph = (float(i) - 2.5)*0.50 + (mmHash11(seed*3.3 + float(i)) - 0.5)*0.07;
+    float hi = mmHash11(seed*3.3 + float(i));
+    float ph = (float(i) - 2.5)*sp164 + (hi - 0.5)*0.07;
     float c = cos(ph);
-    float a = F.x*(0.21 + 0.19*c);
+    float a = aK*(0.21 + 0.19*c)*(0.88 + 0.24*fract(hi*7.13))*(1.0 + lop164*sin(ph));
     /* a lobe seen on the turn is shorter -- the body is ROUND, so its
        outline falls away toward the sides -- and the front one is a touch
        lower than its neighbours, so the top dips to the stem */
-    float b = F.y*(0.34 + 0.66*pow(c, 0.70))*(1.0 - 0.05*step(abs(ph), 0.2));
+    float b = bK*(0.34 + 0.66*pow(max(c, 0.0), 0.70))*(1.0 - 0.05*step(abs(ph), 0.2))*(0.95 + 0.10*fract(hi*13.3));
     vec2 e = vec2((m.x - F.x*0.80*sin(ph))/a, (m.y - F.z)/b);
     float r2 = dot(e, e);
     /* smoothly joined, so the crown is a scalloped curve and not a row of
@@ -32809,7 +32887,7 @@ float pkBody(vec2 m, vec3 F, float seed, out float z1, out float z2, out float l
     if (z > z1) { z2 = z1; z1 = z; lb = dm; gPkEx = e.x; gPkIx = float(i); }
     else if (z > z2) { z2 = z; }
   }
-  return d;
+  return max(d, -m.y);
 }
 /* the stem, curving off the vertical, on a flared foot */
 float pkStem(vec2 m, vec3 F, float H, float seed){
@@ -32997,24 +33075,83 @@ float gPkUf = 0.0;   // (119g: pkLeafF, taken once where the normal is turned, f
 float pkTri(vec2 p, float w, float h){
   return max(-p.y, (abs(p.x)/w + p.y/h - 1.0)*(w*h/sqrt(w*w + h*h)));
 }
-/* THE CARVED FACE, < 0 inside a cut, in metres: two triangle eyes, a nose,
-   and a wide grin with its teeth left in -- the face on the Companion
-   select's Pipkin, cut on the lobe that faces the room. */
+/* THE CARVED FACE, < 0 inside a cut, in metres: two eyes, a nose on some,
+   and a mouth with its teeth left in, cut on the lobe that faces the room. */
+/* ROUND 61 REPAIR 164b A (164's judges: "a round 'O O o' ghost face and
+   two '^^' crescent smiles"; "closed-eye '^ ^' grins that read too cute
+   for a moonlit painting"). Every face KNIFE-CUT, crooked and a little
+   sinister -- no round eye, no crescent, no O. Each eye one angular cut, a
+   quad L(-w,0) T(ax,h) R(w,0) B(bx,-hb) about its own point and sheared:
+   0 a brow-down eye, its flat top sloping in and down to the nose, its
+   point below; 1 a slanted triangle, point up; 2 a lopsided diamond; 3 a
+   jagged slit. A face's two eyes may be two kinds, and each is its own
+   size, slant and height off the seed. The mouth one of three -- a wide
+   grin, a scowl with its corners down, a crooked grin tipped to one side --
+   each with RAGGED teeth, every tooth its own height and lean and some
+   broken off. Six designs, picked by the seed as 164 picked them (so its
+   neighbour search holds): 0 brow-down eyes over the wide grin; 1 slanted
+   triangles over the scowl; 2 diamonds over the crooked grin; 3 slits over
+   the wide grin; 4 a triangle and a slit over the crooked grin; 5 a diamond
+   and a brow-down eye over the scowl. One eye evaluated (this pixel's side)
+   and one mouth, the design's numbers taken by weights -- no branch per
+   design */
+float gPkFv = 0.0;   // (164b B: the cut's own up and down at this pixel, set by pkFace)
+float pkEye(vec2 p, float w, float h, float hb, float ax, float bx){
+  vec2 n1 = normalize(vec2(-h, ax + w)), n2 = normalize(vec2(h, w - ax));
+  vec2 n3 = normalize(vec2(hb, bx - w)), n4 = normalize(vec2(-hb, -w - bx));
+  vec2 pl = p + vec2(w, 0.0), pr = p - vec2(w, 0.0);
+  return max(max(dot(pl, n1), dot(pr, n2)), max(dot(pr, n3), dot(pl, n4)));
+}
 float pkFace(vec2 m, vec3 F, float seed){
   float s = F.x*0.62;
   vec2 f = (m - vec2(0.0, F.z + 0.04*F.y))/s;
-  float ang = mmHash11(seed*9.7 + 0.4);
-  vec2 e = vec2(abs(f.x) - 0.34, f.y - 0.14);
-  /* the eyes slant in (a scowl) on some and sit level on the rest */
-  e.y += (ang < 0.5 ? 0.18 : 0.0)*(abs(f.x) - 0.34);
-  float d = pkTri(e, 0.17, 0.30);
-  d = min(d, pkTri(f - vec2(0.0, -0.04), 0.085, 0.15));
-  float up = -0.14 + 0.52*f.x*f.x;
-  float lo = -0.47 + 1.05*f.x*f.x;
-  up -= 0.11*step(abs(abs(f.x) - 0.22), 0.055);          // two teeth down
-  lo += 0.10*step(abs(f.x), 0.060);                       // and one up
-  d = min(d, max(max(f.y - up, lo - f.y)*0.60, abs(f.x) - 0.64));
-  return d*s;
+  float k = floor(mmHash11(seed*9.7 + 0.4)*6.0);
+  /* this pixel's eye: its side, and that side's kind */
+  float sd = step(0.0, f.x);
+  float kA = k < 3.5 ? k : 1.0 + step(4.5, k);
+  float kB = k < 3.5 ? k : 3.0 - 3.0*step(4.5, k);
+  float ke = mix(kA, kB, abs(sd - step(0.5, fract(seed*5.13))));
+  vec4 o = step(abs(vec4(ke) - vec4(0.0, 1.0, 2.0, 3.0)), vec4(0.5));
+  float hs = mmHash11(seed*3.9 + sd*1.7 + 0.2), hs2 = fract(hs*7.31);
+  float w = dot(o, vec4(0.20, 0.20, 0.17, 0.23))*(0.88 + 0.24*hs);
+  float sz = 1.00 + 0.28*hs2;
+  vec2 e = vec2(abs(f.x) - 0.34 - 0.04*(fract(hs*13.7) - 0.5),
+                f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
+  e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
+  e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5);
+  float eh = dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, ehb = dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz;
+  float d = pkEye(e, w, eh, ehb, dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
+  float fv = (2.0*e.y - eh + ehb)/(eh + ehb);
+  /* the mouth: a wide grin (q.x), a scowl (q.y), a crooked grin (q.z) */
+  vec3 q = vec3(step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5),
+                step(abs(k - 1.0), 0.5) + step(abs(k - 5.0), 0.5),
+                step(abs(k - 2.0), 0.5) + step(abs(k - 4.0), 0.5));
+  float hm = mmHash11(seed*7.7 + 0.9);
+  float sg = step(0.5, hm)*2.0 - 1.0;
+  float mw = dot(q, vec3(0.64, 0.56, 0.60));
+  float op = dot(q, vec3(0.20, 0.21, 0.19));
+  float gx = f.x - (fract(hm*9.1) - 0.5)*0.08 - q.z*sg*0.05;
+  float xn = gx/mw;
+  float yc = dot(q, vec3(-0.31, -0.26, -0.29)) + dot(q, vec3(0.55, -0.32, 0.40))*gx*gx
+           + sg*dot(q, vec3(0.05, 0.06, 0.20))*(0.8 + 0.4*fract(hm*3.3))*gx;
+  float oo = op*max(1.0 - 0.62*xn*xn, 0.0)*(1.0 + 0.25*sg*xn);
+  /* its teeth, top and bottom half a tooth apart: each its own height and
+     lean off its own hash, about one in three on top and one in two below
+     broken off */
+  float tu = gx*dot(q, vec3(4.6, 3.6, 3.4)) + fract(hm*5.7);
+  float ht = mmHash11(floor(tu) + seed*1.37), hb = mmHash11(floor(tu + 0.5) + seed*2.11 + 5.3);
+  float tT = clamp(1.5 - 3.0*abs(fract(tu) - 0.5 + 0.2*(ht - 0.5)), 0.0, 1.0)*step(0.30, ht)*(0.5 + 0.5*fract(ht*7.7));
+  float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3));
+  float dM = max(max(f.y - (yc + oo - 0.95*oo*tT), (yc - oo + 0.80*oo*tB) - f.y)*0.60, abs(gx) - mw);
+  /* a nose on four of the six, a small triangle set a little off true */
+  float dN = pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5));
+  /* (164b B: and where in its cut this pixel is, up and down -- +1 its
+     top, -1 its bottom -- for the far wall and the near band, read off the
+     cut itself and not off a screen derivative, the link's) */
+  fv = dM < d ? (f.y - yc)/max(oo, 1e-3) : fv;
+  d = min(d, dM);
+  gPkFv = dN < d ? (f.y + 0.07)/0.07 - 1.0 : fv;
+  return min(d, dN)*s;
 }
 
 /* A CLIPPED YEW (28), the wall a maze is made of: a flat-faced, battered
@@ -48313,10 +48450,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
        ellipse's distance and skips the six lobes -- it is past the outline's
        ink and rim either way) */
     float bnd = (length(vec2(m.x/(F.x*1.06), (m.y - F.z)/(F.y*1.12))) - 1.0)*min(F.x, F.y);
-    float pd = bnd > 0.10*msz.y ? bnd : pkBody(m, F, seed, z1, z2, lb);
+    float pd = bnd > 0.10*msz.y ? bnd : pkBody(m, F, gPkS, z1, z2, lb);
     gPkBd = pd; gPkZ1 = z1; gPkZ2 = z2; gPkLb = lb;
-    gPkSt = m.y > F.z ? pkStem(m, F, msz.y, seed) : 1e3;
-    gPkLf = m.y < 0.20*msz.y ? pkLeaf(m, F, msz, seed) : 1e3;
+    gPkSt = m.y > F.z ? pkStem(m, F, msz.y, gPkS) : 1e3;
+    gPkLf = m.y < 0.20*msz.y ? pkLeaf(m, F, msz, gPkS) : 1e3;
     d = min(pd, min(gPkSt, gPkLf)) / msz.y;
 #endif
 #if MM_SH28
@@ -48505,6 +48642,8 @@ float gBedLeaf;
    carved cut and how near a cut this pixel is; the yew's moonlit top, its
    dark foot, and the reveal of its arch */
 float gPkOn, gPkLobe, gPkRib, gPkStem, gPkLeaf, gPkCut, gPkNear;
+float gPkRm;   // (round 61 repair 164 B: the rind's cut face in a carved cut -- > 0 its lower edge, lit by the candle; < 0 its upper, in shade)
+float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cut's edge, 1 at its heart -- the candle's hot core)
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
 float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
@@ -48538,7 +48677,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   if (shape > 24.5 && shape < 25.5) { gBedLeaf = 0.0; return 0.0; }   // (repair 136: gfDraw paints it)
 #endif
   gBedLeaf = 0.0;
-  gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0;
+  gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0; gPkRm = 0.0; gPkCz = 0.0;
   gYewTop = 0.0; gYewFoot = 0.0; gYewRev = 0.0; gYewDead = 0.0; gYewCl = 0.5; gTbOk = 0.0;
   gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
 #if MM_WINGS == 1
@@ -50046,10 +50185,29 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* (a leaf's veins: drawn now, in main() -- repair 119) */
     float cut = 0.0, near = 0.0;
     if (pkCarved(seed) > 0.5) {
-      float fd = pkFace(m, F, seed);
+      float fd = pkFace(m, F, gPkS);
       cut = smoothstep(ew, -ew, fd) * onB * (1.0 - onS);
       near = exp(-max(fd, 0.0)/(0.045*H)) * onB * (1.0 - onS);
       h -= cut * 0.030*H;
+      /* (repair 164 B: the RIND'S THICKNESS seen in each cut -- a band of
+         it in from the cut's edge, at least a pixel and a half: on the cut's
+         lower edge its face turned up to the eye and lit by the candle, on
+         its upper edge turned down and in shade. Which edge, by the cut's
+         own field turned up the screen) */
+      /* (REPAIR 164b B, 164's judge 1: "a flat pale-yellow shape with no
+         visible rind thickness, no inner wall catching the light and no hot
+         core fading to a cooler edge". Measured in PIXELS in from the cut's
+         edge (the cut's field over the pixel's size), which edge by where
+         in the cut it is (gPkFv): the FAR wall, the cut's lower edge, a band of
+         lit flesh 1.2% of the pumpkin's height and never under a pixel; the
+         NEAR one, its upper edge, the rind's dark band 0.8%; and the depth inside the cut past the
+         wall, for the candle's heat) */
+      float dIn = -fd/max(mpp.x, 1e-5), ny = -gPkFv;
+      float pxH = H/ew;
+      float wL = max(0.012*pxH, 1.0), wD = max(0.008*pxH, 0.8);
+      gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.0, 0.45, ny)
+                 - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.0, 0.45, -ny));
+      gPkCz = smoothstep(0.3*wD, wL + 0.015*pxH, dIn);
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -50290,6 +50448,13 @@ vec3 mmCap87(vec3 c, vec3 add, float ceilL, float w){
 
 void main(){
   mmQuadInit();
+#if MM_SH27
+  {
+    gPkS = vPkS;
+    float kc164 = mmHash11(vSeed*12.3 + 0.7);
+    gPkKc = step(0.72, kc164) + step(0.91, kc164);
+  }
+#endif
   float gYpxV = max(fwidth(vUv.y), 1e-5);   // (fix/r44-frame: the glasshouse collars' pen, taken in the flow every pixel shares)
   float f = shapeField(vUv, vSize, vShape, vSeed);
   /* The coverage field's own screen gradient turns it into a DISTANCE IN
@@ -51456,6 +51621,7 @@ void main(){
 #if MM_WINGS == 1
 #if MM_SH27
   if (vShape > 26.5 && vShape < 27.5) {
+    float pkCore = 0.0;   // (repair 164 B: the candle's reach, 1 at the body's middle -- for pkEmit)
     float lum = max(mmLum(albedo), 0.02);
     float kc = mmHash11(vSeed*12.3 + 0.7);
     /* (graft: "pale-white ones among them", two judges -- one in five a
@@ -51471,6 +51637,9 @@ void main(){
       vec2 mb = (sp - vec2(vSize.x*0.5, 0.0) - vec2(0.0, Fb.z)) / Fb.xy;
       float rr = clamp(dot(mb, mb), 0.0, 1.0);
       skin *= (0.48 + 0.62*sqrt(1.0 - rr)) * (0.86 + 0.24*clamp(mb.y, -1.0, 1.0));
+      pkCore = max(1.0 - 1.38*dot(mb, mb), 0.0);
+      /* (164b D: 164's warts, scar and dried crack gone for the link --
+         a pixel or two at the court's distance, a tenth of the program) */
     }
     /* (repair 119f, the link: the blotch's finest octave held at its mean -- mmFbm2k, one noise tap fewer) */
     skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, mmFbm2k(sp*6.0 + vSeed*2.0));
@@ -51499,7 +51668,7 @@ void main(){
       float lu = clamp(gPkEx, -1.0, 1.0)*kx;
       float turn = smoothstep(-0.95, -0.25, lu);
       float crown = smoothstep(0.06, 0.18, lu)*(1.0 - smoothstep(0.44, 0.58, lu))*smoothstep(0.25, 0.55, gPkLobe);
-      float lobeV = 0.90 + 0.20*mmHash11(vSeed*5.1 + gPkIx*1.7);
+      float lobeV = 0.90 + 0.20*mmHash11(gPkS*5.1 + gPkIx*1.7);
       float shd = (0.72 + 0.32*turn + 0.44*crown)*lobeV;
       shd *= 1.0 - 0.46*gPkRib*(1.0 - 0.65*gPkNear);   // (lighter through the face: a groove is not a scar down its nose)
       float bx = clamp(mP.x/Fb.x, -1.0, 1.0)*kx;
@@ -51507,12 +51676,15 @@ void main(){
       shd = mix(1.0, shd, lodL);
       float foot = smoothstep(-3.0*pxm, -1.2*pxm, gPkBd)*smoothstep(Fb.z - 0.45*Fb.y, Fb.z - 0.80*Fb.y, mP.y);
       shd *= 1.0 - 0.70*foot;
+      /* (repair 164 B: and where it sits on the ground, its own underside
+         a crisp core of form shadow on the rind, so it sits in the paving) */
+      shd *= 1.0 - 0.45*(1.0 - smoothstep(0.0, 0.06*Hp, mP.y))*gPkOn;
       skin *= mix(vec3(1.0), vec3(1.04, 0.74, 0.54), lodL*(1.0 - turn)*0.8);
       skin *= mix(vec3(1.0), vec3(1.04, 0.64, 0.40), gPkRib*0.85);
       skin *= mix(vec3(1.0), vec3(1.10, 1.02, 0.80), lodL*crown);
       gWgShade = mix(1.0, shd, gPkOn*(1.0 - gPkCut));
       /* the stem */
-      float lean = (mmHash11(vSeed*5.9) - 0.5)*2.0;
+      float lean = (mmHash11(gPkS*5.9) - 0.5)*2.0;
       float ty = (mP.y - Fb.z - Fb.y*0.80)/Hp;
       float cxS = lean*Hp*(ty < 0.095 ? 0.030*ty/0.095 : 0.030 + 0.050*(ty - 0.095)/0.055);
       float su = clamp((mP.x - cxS)/(0.027*Hp), -1.0, 1.0);
@@ -51735,7 +51907,22 @@ void main(){
     albedo = mix(albedo, leaf, gPkLeaf);
     albedo = mix(albedo, albedo*vec3(1.50, 1.10, 0.66), gPkNear*0.60);
     albedo *= 1.0 - gPkCut*0.85;
-    pkEmit = vec3(1.00, 0.60, 0.18)*gPkCut + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
+    /* (ROUND 61 REPAIR 164 B, survey 52's judge A: "the grins are flat
+       pale yellow"; "a hot core glowing inside". The candle's light in the
+       cut a deep orange-red at the cut's far reach and hot toward the
+       pumpkin's middle, where the flame is -- brightest there, as bright as
+       it was at the cuts' mean; the rind's lit lower face a pale flesh, its
+       upper face dark. Inside the pumpkin only) */
+    {
+      /* (164b B: and the heat by the depth in each cut -- a deep
+         orange-red at every edge, hot yellow at the cut's heart, hotter yet
+         toward the body's middle where the flame is; the lit far wall a warm
+         flesh, the near band the dark rind) */
+      float rLo = max(gPkRm, 0.0), rHi = max(-gPkRm, 0.0);
+      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, vec3(1.00, 0.53, 0.14)*(1.75 + 0.25*pkCore), gPkCz)*gPkCut*(1.0 - rLo - rHi)
+             + vec3(0.95, 0.50, 0.20)*0.80*rLo*gPkCut
+             + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
+    }
   }
 #endif
 #if MM_SH29
