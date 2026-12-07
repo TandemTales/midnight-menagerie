@@ -18651,6 +18651,7 @@ void main(){
 #if MM_RUGK == 6
   float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
   float r147fJ = 0.0, r147fT = 1.0;   // (round 61 repair 147f A: the middle floor's joints, and how much of the pixel is a flag's top, which holds the lamps' sheen)
+  float r147lW = 0.0;   // (round 61 repair 147l B: how wet a damp stain lies here -- its core's sheen and its broken glints, taken at the lamps' sheen below)
 #if MM_RUGK == 6
   float fbA153 = 0.0, fbS153 = 0.0;   // (round 61 repair 153 part 0: the floor's cloud and its wet smear, taken with the flags' grain below)
 #endif
@@ -21374,6 +21375,26 @@ void main(){
         float sA7 = 1.0 - smoothstep(0.094, 0.106, fb97);
         float sK7 = clamp(-se7/max(sL7 - se7, 0.05), 0.0, 1.0);
         r147dC *= 1.0 - sIn7*((0.33 - 0.17*clamp(-se7, 0.0, 1.0)*(1.0 - sA7) + 1.0*(fb97 - 0.106) + 0.24*sTd7*(1.0 - 0.75*sA7))*mix(1.0, 0.75*smoothstep(0.0, 0.8, sK7), sA7) + 0.30*sA7*sK7*(2.0 - sK7));
+        /* (ROUND 61 REPAIR 147l B -- both of 147k's judges, in the winner:
+           the stains "pick up a faint wet sheen from the lamp and soak into
+           the joint lines" / "a faint cool sheen where the lamp light falls
+           on them, so they read as wet and not only dark". Where a stain's
+           core lies (sK7, its dome) the lamps' own sheen is taken up a step
+           -- a soft lift of the lamp's colour, only where a lamp reaches,
+           since it rides the sheen -- and broken through it a few glints, a
+           pixel or so each, one cell in six of a four-pixel lattice laid off
+           the stone's own place (no new tap), never a disc; the stain's own
+           darkening laid over it all, so it stays darker than the dry stone.
+           And where the damp runs into a joint (the stain's field without
+           inF, which held it off the joints), the joint a little darker) */
+        float sW7 = sIn7*smoothstep(0.05, 0.60, sK7);
+        vec2 gP7 = lp/(4.0*mq);
+        float gH7 = mmHash21(floor(gP7) + m2*37.1);
+        vec2 gO7 = (fract(gP7) - 0.25 - 0.5*fract(gH7*vec2(7.13, 3.71)))*4.0;
+        float gG7 = sW7*step(0.83, gH7)*clamp(1.4 - length(gO7), 0.0, 1.0)*smoothstep(0.25, 0.60, sK7);
+        r147lW = 0.50*sW7 + 6.0*gG7;
+        r147dC *= 1.0 + 1.3*gG7;   // (the glint on the lit colour too, so a stain lit by a lamp whose sheen does not reach it -- the left bale's -- still takes it)
+        r147dC *= 1.0 - 0.22*clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*(rC - inF);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
@@ -27105,7 +27126,7 @@ void main(){
      half on a shaded arris, a little more on a lit one; the straw keeps
      its own) */
   r147fT = (1.0 - min(r44Jl, 1.0))*(1.0 - r147fJ)*(1.0 - 0.5*r44An);
-  wetK *= mix(r147fT*(1.0 + 0.3*r44Ar), 1.0, g147C);
+  wetK *= mix(r147fT*(1.0 + 0.3*r44Ar + r147lW), 1.0, g147C);   // (147l B: and a damp stain's core and glints wet)
 #endif
 #if MM_FLAGK == 1
   wetK *= (1.0 + (0.45*r134Pol*(1.0 - 0.40*r134Lw) + 7.0*r134Ln)*(1.0 - rugCov))*(1.0 - 0.15*r134Lw*(1.0 - rugCov));   // (134h B: the scullery's lane its sheen in one band along it, its stone off the band less)   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
