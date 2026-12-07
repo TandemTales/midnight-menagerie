@@ -12964,24 +12964,29 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         vec2 oq = vec2(op.x*oim, op.y - 0.12*tB*op.x*oim);
         /* the ring: the collar; the ball, filled */
         float dR = abs(length(oq) - 0.112*tC - 0.068*tR) + dot(T, vec4(-0.038, 9.0, 9.0, 9.0)) - 0.068*tR;
-        /* the lead's two loops, mirrored, fanned out from the hook */
-        vec2 se = vec2(abs(oq.x) - 0.30*(0.16 - oq.y), oq.y - 0.01)/vec2(0.09, 0.15);
-        float s0 = length(se);
-        float dS = abs(s0 - 1.0)*0.10 - 0.038 + 9.0*(1.0 - tL);
-        /* the box: the buckle, the lead's peg and the tail it hangs down to its clip, the plate, the bone's shaft */
-        float dB1 = mmBox(oq - vec2(0.112*tC, 0.020*tL + 9.0*tR), vec2(dot(T, vec4(0.050, 0.022, 0.215, 0.170)), dot(T, vec4(0.056, 0.240, 0.078, 0.034))), 0.010*tP);
+        /* (round 61 repair 161i B -- both 161h judges: the lead's two loops,
+           mirrored about its tail, were "big pale forked-heart glyphs" /
+           "pretzel/lyre shapes on the bars ... still symbols". The lead hangs
+           as a lead does: from a short dark peg its cord drops straight, and
+           low down it is gathered into one coil lying off to one side, the
+           brass clip hanging out of the coil's far side -- nothing mirrored,
+           dark leather and a dull clip, darker than the bars' lit thread) */
+        /* the lead's coil */
+        float dS = abs(length((oq - vec2(0.040, -0.130))/vec2(0.100, 0.070)) - 1.0)*0.075 - 0.032 + 9.0*(1.0 - tL);
+        /* the box: the buckle, the lead's peg and the cord's drop, the plate, the bone's shaft */
+        float dB1 = mmBox(oq - vec2(0.112*tC, 0.080*tL + 9.0*tR), vec2(dot(T, vec4(0.050, 0.034, 0.215, 0.170)), dot(T, vec4(0.056, 0.165, 0.078, 0.034))), 0.010*tP);
         /* the disc: the tag, the clip, the bone's four knobs */
-        vec2 oc2 = mix(oq, abs(oq), tB) - vec2(0.180*tB, dot(T, vec4(-0.190, -0.255, 9.0, 0.040)) + 9.0*tR);
-        float dC = length(oc2) - dot(T, vec4(0.048, 0.034, 0.0, 0.052));
+        vec2 oc2 = mix(oq, abs(oq), tB) - vec2(0.180*tB + 0.150*tL, dot(T, vec4(-0.190, -0.235, 9.0, 0.040)) + 9.0*tR);
+        float dC = length(oc2) - dot(T, vec4(0.048, 0.030, 0.0, 0.052));
         float oD = min(min(dR, dS), min(dB1, dC));
         /* inside: the buckle's hole, the plate's sunk band */
         vec2 o3 = abs(oq - vec2(0.112*tC, -0.004*tP + 9.0*(tL + tB + tR))) - vec2(0.020*tC + 0.172*tP, 0.030*tC + 0.027*tP);
         float dB3 = max(o3.x, o3.y);
         float oRc = KCV(-dB3);
         float oMt = clamp(KCV(-dB1)*tC + KCV(-dC)*(tC + tL) + tP, 0.0, 1.0);
-        vec3 oc = mat4x3(vec3(0.52, 0.15, 0.08), vec3(0.36, 0.23, 0.12), vec3(0.0), vec3(0.64, 0.58, 0.46))*T + vec3(0.24, 0.38, 0.70)*tR;
-        oc = mix(oc, vec3(0.82, 0.59, 0.27)*(1.0 - 0.40*tP), oMt);
-        oc = mix(oc, vec3(0.10), KCV(-dB1)*tL*step(0.15, oq.y));
+        vec3 oc = mat4x3(vec3(0.52, 0.15, 0.08), vec3(0.27, 0.17, 0.09), vec3(0.0), vec3(0.64, 0.58, 0.46))*T + vec3(0.24, 0.38, 0.70)*tR;
+        oc = mix(oc, vec3(0.82, 0.59, 0.27)*(1.0 - 0.40*tP - 0.25*tL), oMt);   // (161i B: the lead's clip a dull brass)
+        oc = mix(oc, vec3(0.10), KCV(-dB1)*tL*step(0.19, oq.y));
         float oM = inFront*(1.0 - isWash)*(hang > 0.5 ? 1.0 - tB*dogM : barZ*(1.0 - bar)*(1.0 - dogM));
         float ob = KCV(-oD)*oM;
         float osh = clamp(dot(op, vec2(3.8*lside, 6.0 + 5.0*(tB + tP))), -1.0, 1.0);
