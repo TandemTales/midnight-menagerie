@@ -32504,6 +32504,7 @@ float gWear89 = 1.0;   // (round 61 repair 89: a passages case's drawn wear on t
 float gLit160 = 0.0;   // (round 61 repair 160: a passages case's lid and lit side -- no outline's ink there)
 float gPk160e = 1.0;   // (round 61 repair 160e B: a passages case's planks' tones, after the bounce's ceiling)
 float gSt160f = 0.0;   // (round 61 repair 160f B: a passages case's stencil, its chalky paint laid after the bounce's ceiling)
+float gInk160h = 0.0, gArl160h = 0.0, gCmp160h = 1.0, gLow160h = 0.0;   // (round 61 repair 160h A: a passages case's drawn outline and its lid's lit arris, on the lit colour; C: a stacked case's lower front's lift)
 #if MM_SH30 || MM_SH51 || MM_SH87
 /* (round 61 repair 84: a base member's planes, written by the drawing that
    has one -- x its top face, y its front arris, z its front face, graded
@@ -50329,6 +50330,9 @@ void main(){
   w23m = max(w23m, step(30.5, vShape)*step(vShape, 31.5));     // (round 29: the carved statue)
 #endif
 #endif
+#if MM_SH8 && MM_WINGS == 4
+  w23m = max(w23m, step(7.5, vShape)*step(vShape, 8.5));   // (repair 160h A: a passages case's edge a drawn box's, never foliage's 1.45 px)
+#endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
   if (mask < 0.004) discard;
 
@@ -50693,6 +50697,7 @@ void main(){
       float arL = 0.0;                                     // (repair 118b: the lid's lit front arris)
       float fc160 = 1.0;                                   // (repair 160: its face's step, on the lit colour)
       float fw160d = 1.0;                                  // (repair 160d B: its front's wear, on the lit colour)
+      float rv160h = 0.0, br160h = 0.0;                    // (repair 160h B: a rivet's head, which the outline's ink leaves lit; a brass plate, which it draws round in a hairline, so the plate's lit arris stays its light)
       float sdW = 0.0, sdS = 1.0, lidT = 0.0, ftT = 0.0;
       {
         vec2  ctr = vWorld.xz + (vSize.x*0.5 - sp.x + pcC.x*vSize.x)*uYaw;
@@ -50922,13 +50927,25 @@ void main(){
            catches": a trunk's corners old brass gone brown, their arris dull,
            and of its four rivets only the one at the top corner toward its
            lamp catching it, warm; the others dark heads) */
-        vec3  irn = mix(vec3(0.42, 0.38, 0.35), vec3(0.54, 0.39, 0.18), tK)*(lum*2.5 + 0.042);   // (repair 160: a trunk's corners brass)
-        irn *= 1.0 + (0.90 - 0.55*tK)*(1.0 - smoothstep(0.6*lw, 1.4*lw, min(cq.x, cq.y)));   // its arris, lit
+        /* (ROUND 61 REPAIR 160h B, survey 52's judges, both: "the buckles dim
+           and the faces go slightly softer", "B's buckles are dimmer and nearly
+           lost"; judge 1: "brighter brass corner fittings" in the old build.
+           160d's "darkened brass" took a trunk's corners from f0daa313's brass
+           (0.78, 0.58, 0.28) to (0.54, 0.39, 0.18) and their arris from x1.90
+           to x1.35 -- p95 down by up to half. The brass and its lit arris as
+           f0daa313 had them, the arris a band 2.4 px deep so the case's ink
+           (gInk160h) is the plate's outline and its light sits inside it; its
+           inner edge inked, its dark side; its rivets heads of light again, as
+           f0daa313's, 160d's warm catch at the top corner toward its lamp kept,
+           and the outline's ink never across one) */
+        vec3  irn = mix(vec3(0.42, 0.38, 0.35), vec3(0.78, 0.58, 0.28), tK)*(lum*2.5 + 0.042);   // (repair 160: a trunk's corners brass)
+        irn *= 1.0 + 0.90*(1.0 - smoothstep(mix(0.6, 1.8, tK)*lw, mix(1.4, 2.6, tK)*lw, min(cq.x, cq.y)));   // its arris, lit
         irn *= 1.0 - 0.55*(1.0 - smoothstep(0.3*lw, 1.0*lw, -dP));               // its inner edge, inked
         float rv  = length(cq - vec2(0.5*ct));
         float rvS = 1.0 - smoothstep(0.35*ct - 0.5*lw, 0.35*ct + 0.5*lw, rv);
         float ct160d = tK*step(0.0, cm.x*kx)*step(0.5*ch, cm.y);   // (160d B: the corner toward its lamp, at the top)
-        irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), mix(irn*0.45, vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d), tK), 0.90*rvS);
+        irn = mix(irn, mix(vec3(0.85, 0.74, 0.56)*(lum*4.0 + 0.22), vec3(1.00, 0.76, 0.38)*(lum*4.0 + 0.22), ct160d*tK), 0.90*rvS);   // (160h B: every rivet a head of light again, as f0daa313's; 160d's warm catch at the top corner toward its lamp)
+        rv160h = onP*rvS; br160h = onP*tK;
         albedo = mix(albedo, irn, onP);
         /* (ROUND 61 REPAIR 160f B, both of 160e's judges: "a stencil with a
            heavier, chalky, partly worn-off stroke and a word or number
@@ -50959,9 +50976,20 @@ void main(){
            ring -- in the dark old paint rubbed thin along the grain, below) */
         float big6 = step(6.5*lw, s6);   // (REPAIR 160g3, both of 160g's judges: "legible marks on the mid-distance crates too" -- 160g2 showed it is size, not colour: the crawlspace's cases at 5-6 lw and under 5 smear warm as they did cold. The gate at 6.5 lw: the passage's third mid diamond (6.5-7) and left triangle (7-8) warm, every smaller mark TIP's)
         float tr6 = rs6*big6;                                              // a triangle, on half the big tea chests
+        /* (ROUND 61 REPAIR 160h C, both of 160g3's judges: "larger, bolder
+           silhouettes (a bold arrow, a ring with a band, a number block) sized
+           to the board it sits on, so the stencil reads as shipping paint at a
+           glance". On a warm mark (big6) that is not a tea chest's triangle
+           (a ring across a tea chest's two sheets lost its lower half to the
+           seam), by the case's own hash: half a RING WITH A BAND through it, a
+           quarter, where the face is as tall as it is wide, an ARROW (this way
+           up: a shaft and an open head), the rest 160f's diamond; its
+           stroke a step heavier, x1.3, its holes still open) */
+        float kd6 = fract(vSeed*3.91 + upC*0.29 + 0.37);
+        float rb6 = big6*(1.0 - tr6)*step(kd6, 0.50), ar6 = big6*(1.0 - tr6)*step(0.75, kd6)*step(0.5*iw6, 0.30*ch);   // (the arrow only on a face as tall as it is wide: on a squat one it shrank to a smudge)
         s6 = mix(0.55*iw6, max(s6, min(11.0*lw, min(0.62*iw6, ch*(0.30 - 0.05*wd6)))), big6);   // (160g3 B: a warm mark under 24 px grown toward it, as far as its face holds)
         float yc6 = ch*(0.50 + 0.08*wd6*big6);
-        float h6  = mix(0.9*lw, min(max(0.10*s6, 1.05*lw), 0.25*s6), big6);   // its stroke's half-width
+        float h6  = mix(0.9*lw, min(max(0.13*s6, 1.37*lw), 0.25*s6), big6);   // its stroke's half-width (160h C: x1.3)
         float dy6 = cm.y - yc6;
         float sB6 = mix(0.30*ch, 0.92*s6, big6);
         float stD = abs(ax/s6 + abs(dy6)/sB6 - 1.0)*s6*sB6*inversesqrt(s6*s6 + sB6*sB6);
@@ -50971,7 +50999,9 @@ void main(){
         float yb6 = yc6 - 0.42*H6;
         float tS6 = (ax*H6 + (cm.y - yb6 - H6)*s6)*inversesqrt(H6*H6 + s6*s6);   // out across its sloped side
         float tD6 = min(abs(max(yb6 - cm.y, tS6)), max(abs(cm.y - yb6), ax - 1.25*s6));
-        float onS = 1.0 - smoothstep(h6 - 0.5*lw, h6 + mix(0.5, 0.4, big6)*lw, mix(mix(min(stD, stR), tD6, tr6), rg6, rs6*(1.0 - big6)));
+        float dM6 = mix(min(stD, stR), min(abs(length(vec2(ax, dy6)) - 0.80*s6), stR), rb6);                 // (160h C: the diamond, or the ring and its band)
+        dM6 = mix(dM6, min(max(ax, abs(dy6 + 0.15*s6) - 0.75*s6), max(abs(0.7071*(ax + dy6 - 0.90*s6)), max(ax - 0.66*s6, 0.24*s6 - dy6))), ar6);   // (160h C: or the arrow, its shaft and its head)
+        float onS = 1.0 - smoothstep(h6 - 0.5*lw, h6 + mix(0.5, 0.4, big6)*lw, mix(mix(dM6, tD6, tr6), rg6, rs6*(1.0 - big6)));
         {
           float bot6 = mix(yc6 - sB6, yb6, tr6) - h6 - 1.5*lw;            // under the mark
           float lh6  = min(max(0.06*ch, 1.5*lw), 0.30*(bot6 - ch*rh));      // the letters' half-height
@@ -51006,6 +51036,13 @@ void main(){
            and worn through to the wood in a few places) */
         float wt6 = (0.5 + 0.5*sin(cm.x/max(cw, 1e-3)*9.7 + vSeed*4.1))*(0.5 + 0.5*sin(cm.y/max(ch, 1e-3)*7.9 + vSeed*2.3 + bi*1.3));
         gSt160f = onS*big6*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
+        /* (160h C, 160g3's judge: the left trunk's lower half "sinks into
+           murk". The lower front of a case with another stood on it, which
+           takes the boards' light under the upper's weight of shade, a step up
+           from its lamp's side and less across it -- the light it has, never a
+           wash; not a case put away under a table, which has nothing on it and
+           stays in the table's dark) */
+        gLow160h = fr*(1.0 - onP)*(1.0 - smoothstep(0.30*ch, 0.55*ch, cm.y))*smoothstep(-0.6*cw, 0.8*cw, cm.x*kx)*(1.0 - upC)*step(0.001, pUp.z);
         /* (round 61 repair 160b, both of 160's judges: "leather straps, brass
            corners, a ... banded lid". A trunk's two straps down its front,
            over its slats, darker leather with a lit edge toward its lamp and a
@@ -51023,8 +51060,9 @@ void main(){
         vec2  bh  = vec2(1.40*sW, max(0.07*ch, 2.2*lw));
         float bOut = max(bq.x - bh.x, bq.y - bh.y);
         float onBk = tK*fr*step(bOut, 0.0)*step(-max(0.40*sW, 1.1*lw), bOut)*step(1.6*lw, sW);   // (its frame, the strap seen through it)
-        vec3  brs = vec3(0.64, 0.47, 0.22)*(lum*2.5 + 0.042)*(1.0 + (0.15 + 0.55*lit)*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));   // (160d B: darkened, its frame lit toward the lamp)
+        vec3  brs = vec3(0.78, 0.58, 0.28)*(lum*2.5 + 0.042)*(0.90 + 0.10*lit)*(1.0 + (0.45 + 0.55*lit)*(1.0 - smoothstep(0.3*lw, 1.0*lw, -bOut)));   // (160h B: f0daa313's brass, its frame lit toward the lamp, its far side a step down)
         albedo = mix(albedo, brs, onBk);
+        albedo *= 1.0 - 0.50*tK*fr*step(0.0, bOut)*(1.0 - smoothstep(0.5*lw, 1.1*lw, bOut))*step(1.6*lw, sW);   // (160h B: and its outline, a dark pixel round the frame)
         /* ROUND 61 REPAIR 160d B: WORN FRONTS. Both of 160c's judges: "richer
            worn surface on the case fronts (scuffed leather, darkened brass,
            varied plank tone)", "scuffed edges ... varied plank tones ...
@@ -51163,6 +51201,38 @@ void main(){
            quarter of the boards' light its front takes, as at its front's
            middle height, and a soft shoulder so no lid goes milky) */
         fc160 = 1.0 + in0*(0.40*onL + 0.08*(1.0 - onL - onS));
+        /* (ROUND 61 REPAIR 160h A, survey 52's judges on the passages: "the
+           crates are still soft-edged overall, with no dark outline separating
+           them from the dark floor behind", "plain boxes"; the old build's
+           "crisper plank edges". Each case a DRAWN box: a dark ink line round
+           its silhouette (the coverage's own distance, fpx) and down its
+           front's arrises -- the corner where it turns to its side, the edge
+           under its lid, the foot of an upper case on the lower's lid and of a
+           side on the boards -- a pixel and a half on a near case, thinning to
+           most of one far off, its edge a pixel's ramp, never softer; its
+           coverage's own ramp 0.85 px, a made thing's, from foliage's 1.45. The
+           lid's back edge keeps the lit arris 160 gave it. Laid on the lit
+           colour (gInk160h), after the boards' ceiling; and the lid's front
+           arris a pixel of light above the ink (gArl160h)) */
+        {
+          float px8 = lw*0.9091;                                           // a pixel, in metres
+          float wI8 = mix(0.85, 1.45, smoothstep(12.0*lw, 40.0*lw, cw0))*(1.0 - 0.65*br160h);  // the line, px (160h B: over a brass plate a third of it)
+          float sF8 = step(3.5*px8, sdW)*step(cm.y, yTop)*step(0.0, cm.y);   // (an arris only where its face is 3.5 px or more: nearer the silhouette it would close the edge's own step)
+          float iS8 = clamp(wI8 + 0.6 - fpx, 0.0, 1.0)*(1.0 - onL*in0)*(1.0 - rv160h);   // the silhouette, its outermost whole pixel and a part of the next -- the lit arrises just inside it kept; not the lid's back edge, which stays the lit arris 160 made it
+          float dI8 = 1e3 + sF8*((cw0 - sdW - cx0*sdS)/px8 - 1e3)*step(cx0*sdS, cw0 - sdW);   // the front's corner, on the front
+          dI8 = min(dI8, 1e3 + in0*step(3.5*px8, lidT)*step(cm.y, yTop)*((yTop - cm.y)/px8 - 1e3));      // under the lid
+          dI8 = min(dI8, 1e3 + in0*upC*(cm.y/px8 - 1e3));                                              // an upper case's foot
+          dI8 = min(dI8, 1e3 + in0*onS*step(sFt, cm.y)*step(0.5*lw, sFt)*((cm.y - sFt)/px8 - 1e3));   // a side's foot on the boards
+          gInk160h = max(iS8, clamp(wI8 + 0.5 - dI8, 0.0, 1.0));
+          /* (the front's own boards a step up by as much as its four inked
+             edges take off it, so the front holds its value: the line drawn
+             round it, the face not dimmed) */
+          float nV8 = 2.0 - step(1.5*lw, sdW)*(1.0 - step(3.5*px8, sdW));                   // its sides: silhouette, or the corner where drawn
+          float nH8 = 1.0 + 1.0 - step(0.8*lw, lidT)*(1.0 - step(3.5*px8, lidT));          // its foot, and its top unless a lid too thin to draw under
+          float fr8 = clamp((wI8 + 0.3)*px8*(0.5*nV8/max(cw, 1e-4) + nH8/max(ch, 1e-4)), 0.0, 0.10);   // (a small far front, whose edges are most of it, held at a mid one's step)
+          gCmp160h = 1.0 + in0*(1.0 - onL - onS)*(1.0 - gInk160h)*(0.47*fr8/(1.0 - 0.78*fr8));
+          gArl160h = onL*in0*clamp(1.6 - (cm.y - yTop)/px8, 0.0, 1.0)*step(0.0, cm.y - yTop)*step(1.5*lw, lidT);
+        }
       }
       /* (round 61 repair 52, repair 48's and 50's judges: the passages' far
          floor "one red-brown mass", its "far crates ... need lit edges and
@@ -53916,10 +53986,16 @@ void main(){
            over its red held a little under the board's own (the grade spreads
            it on the paler paint) -- so the paint is the same lamplight on the
            same wood, only paler) */
+#if MM_WINGS == 4
+        col *= 1.0 + 0.75*gLow160h;   // (160h C: a stacked case's lower front lifted from its lamp's side -- see gLow160h)
+#endif
         float sL6 = mmLum(col);
-        vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.24, 0.98, 0.46), 0.55)*mix(0.56, 1.60, smoothstep(0.06*pMx, 0.10*pMx, sL6));
-        cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) - 0.05));
+        vec3  cP6 = vec3(sL6)*mix(col/max(sL6, 1e-4), vec3(1.40, 0.78, 0.42), 0.55)*mix(0.56, 1.66, smoothstep(0.06*pMx, 0.10*pMx, sL6));   // (160h C, both of 160g3's judges: "a warmer, lighter cream-ochre paint ... instead of leaning olive" -- its green over its red down a step, its red up, its lit value a touch over)
+        cP6.b = min(cP6.b, cP6.r*(col.b/max(col.r, 1e-4) - 0.10));   // (160h C: 0.10 under, from 0.05 -- the grade had lifted the paint's blue over its board's)
         col = mix(col, cP6, gSt160f);
+#if MM_WINGS == 4
+        col *= (1.0 - 0.78*gInk160h)*(1.0 + 0.24*gArl160h)*gCmp160h;   // (repair 160h A: its outline and its lid's arris -- see gInk160h)
+#endif
       }
       /* (repair 160d A: a case's lid held under a soft shoulder just over
          the prop's ceiling -- lit, never milky: its p95 at TIP's highest) */
