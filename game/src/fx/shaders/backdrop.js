@@ -33270,6 +33270,25 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
   gr *= 0.3;
   return clamp(H/0.55, -1.0, 1.0);
 }
+/* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
+   judge, the hedge room's back wall: "a green slab covered in identical
+   round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
+   same). The bumps were repair 101's leaf clusters, 0.15 x 0.10 m at the
+   run's g -- 9-13 px each at the back wall, every one lit on its upper-left
+   lip over a darker core -- over the 9.5 cm sprays, each lit at its top and
+   seamed dark all round: two layers of one round cell. A clipped yew seen
+   across a lawn is small leaf: so on a run the clusters CS165 of that, 2-4
+   px at 1x (never under CP165 px, so a far run is leaf and not a flat
+   card), their pockets the face's fine dark, drawn down to 1.3 px (mmLod
+   would take them at 2.5), each lit over its upper side, a glint over its
+   own dark, and its own value further apart; and the sprays
+   under them become PATCHES a few clusters wide (PT165), each its own value
+   by its hash, no lit top and their seams a soft step, not a crease -- the
+   value varying in irregular patches; and the mass's deep hollows (102's)
+   a step darker. A topiary's leaf is its own, exactly as it was. */
+#define CS165 0.30
+#define CP165 3.4
+#define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
      here were the face's dearest line after the shoots -- the frame budget) */
@@ -33291,11 +33310,13 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        cobbled wall: a spray is ragged at its margin, so the cell's edge is
        thrown a few centimetres by a fine tap) */
     pr += (mmNoise(pw*21.0 + sd*1.9) - 0.5)*vec2(0.055, 0.040)*l1;
-    a = yLobes(pr/vec2(0.095, 0.068), 0.92, sd, i1, o1);
+    a = yLobes(pr/(gYewClK > 0.5 ? vec2(0.095, 0.068) : PT165), 0.92, sd, i1, o1);
   }
   /* (...and each spray LIT from above: its upper leaves take the sky, its
-     underside in the shade of the spray over it -- leaf hanging in tiers) */
-  float s1 = smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*(0.74 + 0.46*clamp(o1.y*2.6 + 0.45, 0.0, 1.0));
+     underside in the shade of the spray over it -- leaf hanging in tiers)
+     (repair 165 B: on a run, a patch of its own value, no lit top) */
+  float s1 = gYewClK > 0.5 ? smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*(0.74 + 0.46*clamp(o1.y*2.6 + 0.45, 0.0, 1.0))
+                           : (0.62 + 0.44*i1)*mix(0.90, 1.0, smoothstep(-0.10, 0.30, a));
   float s2 = 1.0, b = 0.0;
   if (l2 > 0.001) {
     b = yLobes(vec2(pw.x*0.80 + pw.y*0.60, -pw.x*0.60 + pw.y*0.80)/0.032, 0.95, sd + 7.3, i2, o2);
@@ -33319,11 +33340,12 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      little on a swell, crowded in a hollow -- at the scale of the run's own
      depth, g102, and thrown along and up as well as across; a topiary's
      coordinates are p, exactly) */
-  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0;
+  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0, cs165 = CS165;
   vec2 pc = p;
   if (kc < 0.5) {
     float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
     g102 = clamp(pow(TF102D/D, TF102A), TF102GN, TF102GX);
+    cs165 = max(CS165, CP165*px/(0.15*g102));   // (repair 165 B: never under CP165 px across)
     vec2 mg;
     mh102 = yewMass102(p, sd, mg);
     ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
@@ -33339,11 +33361,11 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      one over another by hash, gYLP; the warp a little under half, so each
      cluster's margin is ragged and none sits on a grid. A topiary's call is
      its own, exactly: the selects take its old values) */
-  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45/g102);
+  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : 0.45*cs165/g102);
   float cid3;   // (the nearest of four jittered lobes: one cell's rows read as a tile, measured 0.04 ms dearer)
   gYLA = kc > 0.5 ? 0.45 : 0.0;   // (round 47: the clumps hang, as the walls' wLobes2)
   gYLP = kc > 0.5 ? 0.0 : 2.0;
-  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
+  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)*cs165), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
   gYLA = 0.0; gYLP = 0.0;
   float clB = smoothstep(-0.02, 0.48, cl + (tone - 0.85)*0.25);
   float clU = smoothstep(-0.45, 0.50, co.y);
@@ -33385,8 +33407,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
        fuller on a swell, more and deeper pockets in a hollow -- and the
        mass's light, ms102, on the clusters and their lips) */
-    float w = mmLod(0.15*g102, px);
-    float apx = 0.12*g102/max(px, 1e-5);        // a cluster's unit in pixels
+    float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
+    float apx = 0.12*g102*cs165/max(px, 1e-5);  // a cluster's unit in pixels
     float clc = cl + 0.13*mh102;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
@@ -33396,10 +33418,13 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     /* the upper-left of it takes the light; its core and underside darker;
        each its own value */
     float ld = dot(fq, vec2(-0.45, 0.89));
-    float li = smoothstep(0.48, 0.86, frr)*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9);
+    /* (repair 165 B: a cluster a few pixels across is lit over its whole
+       upper side -- its rim alone is under a pixel -- so each is a leaf's
+       glint over its own dark; and each its own value, more apart) */
+    float li = mix(smoothstep(0.48, 0.86, frr), 1.0, smoothstep(4.0, 2.0, apx*R))*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9);
     float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
-             * (0.88 + 0.24*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
+             * (0.78 + 0.44*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
              * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
     tn = mix(0.30*(1.0 + 0.40*mh102), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
     /* a twig end: a short stub out from under the nearest cluster, down
@@ -33414,6 +33439,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     gTf101DP = sqrt(max(1.0 - frr*frr, 0.0))*v*w;
     gTf101LP = li*v*w;
     tone *= mix(1.0, tn/0.93, w)*TF101KP;
+    tone *= 1.0 - 0.30*smoothstep(-0.35, -0.85, mh102);   // (repair 165 B: a deep hollow in the face)
   }
   return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.020*clB*clL;
 }
