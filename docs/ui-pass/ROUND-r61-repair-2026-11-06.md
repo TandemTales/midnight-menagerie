@@ -4385,3 +4385,34 @@ Named next:
 - Judge 1 also asked for a darker grime line at the foot: not done, by the standing rule (nothing on the ground at the foot).
 
 Merged as `2922ac0b` (auto-merged in backdrop.js with 157c). Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms) and the windowed run matches the tip; the foyer and the kitchen match 157c's tip (0 px).
+## Repair 159c: the attic hatboxes turned fully into shadow on their far side; each lid's seam decisive (0-4 by 1; the seams won 4-0, the dark side lost 4-0; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-159c.md`. Branch `ui/r61-repair159c`, built on `c5569d40`. Everything is drawn by `ahHatPaint` in the attic prop program (MM_WINGS 2), shape 36, seeds 45 and 47. Both 159b judges had asked for "a deeper core shadow on each side's far half" and "a darker, more decisive seam shadow under each lid lip".
+
+- `6887543d` A, the terminator: the lit flank unchanged (`tC = smoothstep(-0.32, 0.08, a)` is 1 there); a little past the middle the side falls to a core of 0.45 on the lit colour; the far quarter at 0.50 (it was 0.60); a faint warm bounce in the paper's own colour at the very edge; the lid band turning with its drum a step less (0.80 at its far side). A first try at 0.38 crushed the far side to L 0 and lost the drawn figure, so the floor was raised.
+- `7b1c61dc` B, the seam: 0.96 off the lit colour, full for the first pixel under the band and gone by the second; the lantern's light (`gHat159`) taken off the seam, so it no longer breaks where the cord crosses.
+- `090cf969` C, the blue top: on its lantern end only, a sheen in the lamp's own colour, and the moon's share cut by 0.60 (archive brightest tenth R/B 0.87 -> 0.92).
+
+Measured (motes off, TIP -> 159c), attic stack pink / green / blue:
+- lit flank unchanged on all six boxes;
+- core 11.8 / 13.9 / 12.1 -> 4.7 / 4.9 / 4.3;
+- far quarter 5.8 / 6.8 / 3.0 -> 3.9 / 4.4 / 1.7;
+- seam 13.8 / 17.8 / 11.5 -> 7.5 / 9.0 / 6.0, now darker than the side under it in every column.
+
+Budget and tests:
+- Link, alternated: within noise; at most 1.045 with r31's builder holding the GPU, 0.998 in a quieter run.
+- Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, motes off (new = A in both rooms): **0-4 by 1; lids new 4-0 by 1; turn old 4-0 by 1; tops = 4-0.**
+
+- The seams won: the new "near-black line (luminance 1-10 against B's 15-45), so the green and red lids snap off their sides at 1x" (judge 1).
+- The dark side lost: in the new build "the right third of the blue, green and red boxes drops to a pattern-less black (luminance 2-7 against B's 10-25)" (judge 1); "a black void ... read as a cut-off silhouette" (judge 2). The old "keeps the pattern running round the cylinder" while still dark, not milky.
+- The tops read the same in both.
+
+Not merged: the larger area, the shadow side, lost every time, and it outweighed the seams in every room. -> 159d, built on this branch: keep B's seams and C, and lift the shadow side so the terminator still reads but the stripes, quilting and sprigs never vanish (at least TIP's 10-25 on the far side, a narrow darker core band, a reflected warm edge).
+
+Named next:
+- A's crisp seam and brighter lit lip kept together with a patterned shadow side, rather than one or the other (both);
+- a clear terminator a little past the middle, a darker core, then faint reflected light at the far edge, so the cylinder turns hard but its pattern never vanishes (judge 2);
+- the red and blue tops calmer in value and saturation, as lantern-lit card (judge 1).
+- Judge 2 also asked for a contact shadow where each box sits on the one below: not done, by the standing rule.
