@@ -12690,6 +12690,16 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float DT = 1.02;
       float inFront = step(abs(sx), DW);
       float barZ = step(DT + 0.05, q.y)*step(q.y, TOPY + 0.26)*inFront;
+      /* (161h B: the far ends of the range, toward their off-frame lanterns) */
+      float eAr = ax/uSize.x*(7.0 + 7.0*step(0.0, cx)) - 2.25 - 3.35*step(0.0, cx);
+      float eA = clamp(eAr, 0.0, 1.0)*(1.0 - isWash);   // (161h C: and the far right's, nearer the frame edge)
+      /* (161d B's measure of how little the room's lamps reach, taken here:
+         161i C's far-right end is where they do not -- a run whose right end
+         stands at the frame's left edge is in their light and keeps its own) */
+      float rch = 0.0;
+      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
+      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      float eR = step(0.0, cx)*dkB;
       /* (156 A: behind the bars the stall's inside is in the bars' and the
          partitions' shade -- the hay in the rack was the "smeared gold
          lettering" between them; in the cone it keeps more of its light.
@@ -12779,9 +12789,19 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         /* lit from the lantern's side: the bedding along the bay toward it,
            the thing across its own width */
         float sB = smoothstep(-0.70, 0.80, sx*lside);
-        float sI = smoothstep(-0.20, 0.20, ix*im*lside);
+        float sI = smoothstep(-0.20, 0.20, ix*im*lside)*(1.0 - 0.40*clamp(eAr + 0.70, 0.0, 1.0)*eR);   // (161i C: the far right's rug off its glare)
         /* (161f B: the mound lit across its own crown, the bay's fall kept) */
         sB = mix(sB, smoothstep(-0.25, 0.25, mc*lside), 0.60);
+        /* (round 61 repair 161i A -- both 161h judges: its stalk-broken top
+           was "a jagged white sawtooth of glare that reads as a barcode" / "a
+           row of white teeth", where 161g's was "rounded straw mounds that
+           read as straw heaped in a lit stall"; both: "model the bedding straw
+           as shaded mounds with a dark underside, not bright cutout teeth".
+           The top is 161g's rounded arc again, and at the range's ends the
+           mound is modelled by the end's lantern as a heap is: its crown lit,
+           the light rolling off down its body to a dark underside and foot at
+           the door -- shade, never a lit edge) */
+        sB = mix(sB, (0.20 + 1.10*clamp((q.y - 1.07)*4.0, 0.0, 1.0))*(1.0 - 0.66*eR), eA);   // (161i C: the far right's a warm heap, not a pale one)
         itS = mix(sB, sI, it);
         itm = max(bd, it);
         col = mix(col, strawC*0.80*(0.45 + 0.70*stalk)*fI, bd);
@@ -12918,36 +12938,79 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          wall and keeps none of it) */
       float obF = 0.0;
       {
+        /* (round 61 repair 161h A -- both 161g judges: at 1x only the red
+           ring and the blue ball were nameable, "the brass rings read more as
+           ring symbols or stamps than as collars or leads", "the plates as
+           pale chips"; both: "larger, silhouette-first objects with one clear
+           identifying shape each (a lead coiled on a hook, a bone on the
+           bedding, a nameplate with a dark lettered band above each door)" /
+           "a collar with buckle and tag". Each thing half as big again, drawn
+           by its outline first, each with the one shape that names it: the
+           collar a thick ring with a square buckle on its side and a round
+           tag hung under it; the lead hung from a dark peg, two loops of
+           thick cord fanning down from the hook and its tail falling between
+           them to a clip; the plate moved up on to the head rail over the
+           opening, wider, a dark recessed band of blocky letters across it,
+           its top edge lit; the bone two knobs at each end, lying on the
+           bedding at the foot of the bars and whole in front of them, as the
+           hung things are (cut by the rods it was pale pieces); the ball a
+           step larger, its crown lit. Each lit toward the lantern and up, a
+           dark side, a dark outline, and each gives back a third of the
+           stall's light its contents do, so no lit face is a pale chip. All
+           of them the same few parts, sized by kind: a ring, the lead's
+           loops (one, mirrored), a box, a disc) */
         float oT = mod(si*3.0 + step(0.5, fract(sk*23.9)), 5.0);
         float oim = fract(sk*7.9) < 0.5 ? -1.0 : 1.0;
         float ocI = clamp(cone*1.6, 0.0, 1.0);
-        float hang = step(oT, 2.5);
-        float ox = (hang > 0.5 ? -0.60 : -0.64)*oim;
-        float oy = hang > 0.5 ? 1.71 : (oT > 3.5 ? 1.33 : 1.29);
+        /* its kind: the collar, the lead, the plate, the bone (T), else the ball */
+        vec4 T = vec4(equal(vec4(oT), vec4(0.0, 1.0, 2.0, 3.0)));
+        float tC = T.x, tL = T.y, tP = T.z, tB = T.w, tR = 1.0 - dot(T, vec4(1.0));
+        float hang = tC + tL + tP + tB;
+        float ox = -oim*dot(T, vec4(0.60, 0.60, 0.0, 0.64)) - oim*0.64*tR;
+        float oy = dot(T, vec4(1.66, 1.66, TOPY + 0.24, 1.30)) + 1.33*tR;
         vec2 op = vec2(sx - ox, q.y - oy);
-        /* the collar, the lead's loops and the ball are one ring each: two
-           ellipses, mirrored (they are one but for the lead), a radius and a cord;
-           the plate and the bone one box each, the bone's ends knobbed */
-        float tL = step(0.5, oT)*step(oT, 1.5), tP = step(1.5, oT)*step(oT, 2.5), tB = step(2.5, oT)*step(oT, 3.5);
-        float tC = step(oT, 0.5), tR = step(3.5, oT);
-        vec2 rr = mix(vec2(1.0), vec2(12.5, 9.26), tL);
-        float ra = 0.075*tC + tL;
-        float rt = oT < 0.5 ? 0.027 : (tL > 0.5 ? 0.028 : 0.110);
-        float dR = abs(length(vec2(abs(op.x) - 0.040*tL, op.y)*rr) - ra)*mix(1.0, 0.080, tL) - rt;
-        vec2 bq = vec2(abs(op.x), op.y - 0.12*tB*op.x);
-        float dB = mmBox(bq, vec2(0.13, mix(0.030, 0.076, tP)), 0.0);
-        dB = min(dB, length(vec2(bq.x - 0.14, abs(bq.y) - 0.032)) - 0.040 + 9.0*tP);
-        float oD = tP + tB > 0.5 ? dB : dR;
-        vec3 oc = vec3(0.52, 0.15, 0.08)*tC + vec3(0.50, 0.38, 0.20)*tL + vec3(0.82, 0.59, 0.27)*tP + vec3(0.64, 0.58, 0.46)*tB + vec3(0.24, 0.38, 0.70)*tR;
-        float oM = barZ*(1.0 - isWash)*(hang > 0.5 ? 1.0 : (1.0 - bar)*(1.0 - dogM));
+        vec2 oq = vec2(op.x*oim, op.y - 0.12*tB*op.x*oim);
+        /* the ring: the collar; the ball, filled */
+        float dR = abs(length(oq) - 0.112*tC - 0.068*tR) + dot(T, vec4(-0.038, 9.0, 9.0, 9.0)) - 0.068*tR;
+        /* (round 61 repair 161i B -- both 161h judges: the lead's two loops,
+           mirrored about its tail, were "big pale forked-heart glyphs" /
+           "pretzel/lyre shapes on the bars ... still symbols". The lead hangs
+           as a lead does: from a short dark peg its cord drops straight, and
+           low down it is gathered into one coil lying off to one side, the
+           brass clip hanging out of the coil's far side -- nothing mirrored,
+           dark leather and a dull clip, darker than the bars' lit thread) */
+        /* the lead's coil */
+        float dS = abs(length((oq - vec2(0.040, -0.130))/vec2(0.100, 0.070)) - 1.0)*0.075 - 0.032 + 9.0*(1.0 - tL);
+        /* the box: the buckle, the lead's peg and the cord's drop, the plate, the bone's shaft */
+        float dB1 = mmBox(oq - vec2(0.112*tC, 0.080*tL + 9.0*tR), vec2(dot(T, vec4(0.050, 0.034, 0.215, 0.170)), dot(T, vec4(0.056, 0.165, 0.078, 0.034))), 0.010*tP);
+        /* the disc: the tag, the clip, the bone's four knobs */
+        vec2 oc2 = mix(oq, abs(oq), tB) - vec2(0.180*tB + 0.150*tL, dot(T, vec4(-0.190, -0.235, 9.0, 0.040)) + 9.0*tR);
+        float dC = length(oc2) - dot(T, vec4(0.048, 0.030, 0.0, 0.052));
+        float oD = min(min(dR, dS), min(dB1, dC));
+        /* inside: the buckle's hole, the plate's sunk band */
+        vec2 o3 = abs(oq - vec2(0.112*tC, -0.004*tP + 9.0*(tL + tB + tR))) - vec2(0.020*tC + 0.172*tP, 0.030*tC + 0.027*tP);
+        float dB3 = max(o3.x, o3.y);
+        float oRc = KCV(-dB3);
+        float oMt = clamp(KCV(-dB1)*tC + KCV(-dC)*(tC + tL) + tP, 0.0, 1.0);
+        vec3 oc = mat4x3(vec3(0.52, 0.15, 0.08), vec3(0.27, 0.17, 0.09), vec3(0.0), vec3(0.64, 0.58, 0.46))*T + vec3(0.24, 0.38, 0.70)*tR;
+        oc = mix(oc, vec3(0.82, 0.59, 0.27)*(1.0 - 0.40*tP - 0.25*tL), oMt);   // (161i B: the lead's clip a dull brass)
+        oc = mix(oc, vec3(0.10), KCV(-dB1)*tL*step(0.19, oq.y));
+        float oM = inFront*(1.0 - isWash)*(hang > 0.5 ? 1.0 - tB*dogM : barZ*(1.0 - bar)*(1.0 - dogM));
         float ob = KCV(-oD)*oM;
-        float osh = clamp(dot(op, vec2(5.5*lside, 8.5 + 8.0*(tB + tP))), -1.0, 1.0);
-        float oL = clamp(0.5 + 0.9*osh, 0.0, 1.0);
-        vec3 ocol = oc*(lum*5.0 + 0.026)*(0.55 + 0.45*ocI)*(0.30 + 1.05*oL);
+        float osh = clamp(dot(op, vec2(3.8*lside, 6.0 + 5.0*(tB + tP))), -1.0, 1.0);
+        float oL = clamp(0.62 + 0.75*osh, 0.12, 1.0);
+        /* the plate's top edge, the ball's crown, the collar's tag and buckle catch the lantern */
+        float oCr = KCV(op.y - 0.054)*tP + KCV(0.040 - length(op - vec2(0.035*lside, 0.070)))*tR + (KCV(-dC) + 0.7*KCV(-dB1))*tC;
+        oL = max(oL, oCr);
+        vec3 ocol = oc*(lum*5.0 + 0.026)*(0.55 + 0.45*ocI)*(0.25 + 0.70*oL);
+        ocol *= 1.0 - 0.55*oRc;
+        float ltr = oRc*tP*step(0.016, mod(oq.x + 0.172, 0.069))*step(abs(oq.y + 0.004), 0.017);
+        ocol = mix(ocol, vec3(0.012, 0.009, 0.006), ltr);
         col = mix(col, ocol, ob);
-        penN(oD, 1.3 + 1.4*tP, (0.95 - 0.40*(1.0 - hang))*oM);                     // (the plate's rim the wider dark)
+        penN(oD, 1.3, (0.95 - 0.40*(1.0 - hang))*oM);
+        penN(dB3, 1.0, 0.70*oM*(tC + tP));
         obF = hang*ob;
-        itm = max(itm, ob);
+        itm = max(itm, 0.32*ob*(1.0 - oRc));
         itS = mix(itS, oL, ob);
         bar *= 1.0 - obF;
         bE *= 1.0 - obF;
@@ -12961,9 +13024,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lamps do not reach, by how little they do: on the bars' lit edge and
          on what the stall holds, its side toward the lantern, and on nothing
          else -- the stall's own dark and the brick stay as they were) */
-      float rch = 0.0;
-      for (int i = 0; i < 5; i++) rch += mmAtten(length(q - uLights[i].xy), uLights[i].z, max(uLights[i].w, 0.0));
-      float dkB = 1.0 - smoothstep(1.2, 2.0, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0)));
+      /* (its rch and dkB are taken above, with the range's ends) */
       /* (round 61 repair 161g B -- 161f judge 1: "the far-left stalls lifted
          out of murk" and "the far-right bays' pale objects given edges and
          shading"; judge 2: "the far-end bays given contents and a little
@@ -12978,19 +13039,40 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          lamp side of what each stall holds, and on nothing else; the dark
          between stays the dark) */
       float dkE = (1.0 - smoothstep(0.5, 1.2, rch*(0.6 + 0.8*clamp(cone*1.6, 0.0, 1.0))))*(1.0 - isWash);
-      float rEnd = clamp(ax/uSize.x*7.0 - 2.25, 0.0, 1.0)*(1.0 - dkB)*(1.0 - isWash);
+      /* (round 61 repair 161h C -- both 161g judges: "the far-right end
+         barely changes ... a dark fade into the frame edge" / "the far-right
+         stall is dim in both"; named: "the far-right end given the same warm
+         lamp spill". The far right had only 161d's fall, cut there by 161g on
+         a thing's far side: now the range's lantern at that end too lays its
+         light on the lamp side of what each end stall holds -- the same term
+         as the far left's, mirrored, its bedding lit across toward the frame
+         edge -- and on nothing else) */
+      float rEnd = eA*max(1.0 - dkB, step(0.0, cx));
+      /* (round 61 repair 161i C -- both 161h judges: the far-right end is
+         "a pale white slab beside a black bay" / "pale, glaring, half-murky
+         bays"; both: "the far-left and far-right stalls taken down from pale
+         glare to a warm, darker lamp-lit value with a visible back wall and
+         floor, so each reads as a room". The slab is the rug hung in the
+         next-to-last stall, the far bays' light over the whole of its face:
+         at the far-right end its lit side takes less of that light, so it is
+         a cloth with a lit side and a dark side and not the brightest thing
+         there, and the end stall's bedding is a warm heap, not a pale one.
+         And the end lantern, off the frame, lays its light on the end
+         stall's back wall between its things -- strongest toward the frame
+         edge, falling away across the bay to the stall's own dark -- so the
+         back wall stands lit behind the dark rods and the bay is a room) */
       /* (161e A: on the bars' edge 0.12 -> 0.06 -- a thread, not a streak
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
       /* (161e B: and the planked back, a third of the contents') */
       emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035*(1.0 - 0.60*dkE) + (0.11 + 0.10*dkE)*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
-      emitW += rEnd*itm*itS*0.28*(1.0 - bar);              // (161g B: the far end's lantern, lamp side only)
+      emitW += rEnd*(itm*itS*0.28 + eR*barZ*(1.0 - max(itm, obF))*0.30*clamp(0.5 + 0.35*sx, 0.0, 1.0))*(1.0 - bar);   // (161g B: the far end's lantern, lamp side only; 161i C: and the end bay's back wall)
       penN(pkJ, 1.1, 0.80*pkM*(1.0 - bar));                 // (161e B: its joints, never across a rod)
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
-      gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5);
+      gInk = max(gInk, mmInkP(bs*lside + BR, px, 1.0)*barZ*0.5*(1.0 - obF));
       /* the head rail the bars run into, and the door's top rail */
-      float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront;
+      float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront*(1.0 - obF);   // (161h A: the plate stands on it)
       float hrL = mmBandA(q.y, TOPY + 0.25, TOPY + 0.28, px)*clamp(cone*1.6, 0.0, 1.0);
       col = mix(col, mix(oak*1.25, lampC*0.85, hrL), hr);
       emitW += hr*hrL*0.20;
@@ -12998,7 +13080,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          edge, read out of 2x2 quads, was the teeth down each bar; drawn, it
          keeps its round from the pen and the lit line) */
       h += bar*0.25*smoothstep(3.0*px, 6.0*px, 2.0*BR) + hr*0.30;
-      penN(q.y - TOPY - 0.20, 1.1, 0.8*inFront);
+      penN(q.y - TOPY - 0.20, 1.1, 0.8*inFront*(1.0 - obF));
       /* THE HALF DOOR: planks, two ledges, the brace, strap hinges and latch */
       float dD = mmBox(vec2(sx, q.y - (0.06 + DT)*0.5), vec2(DW - 0.01, (DT - 0.06)*0.5), 0.005);
       float door = KCV(-dD)*(1.0 - open);
