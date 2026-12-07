@@ -33088,6 +33088,12 @@ float yewRagP(float u, float sd, float amp){
   float q1 = u/0.21 + sd*1.37;
   float f1 = fract(q1), h1 = mmHash11(floor(q1)*1.71 + sd);
   r = max(r, sqrt(max(1.0 - 4.0*(f1 - 0.5)*(f1 - 0.5), 0.0))*(0.012 + 0.020*h1));
+  /* (round 61 repair 165 A: survey 52 -- the hedge "a green slab covered
+     in identical round bumps", "no clipped planes". Along the top the 21 cm
+     domes, 2.1 x, were a row of round bumps 4 px tall at the back wall: the
+     cut line is the shears' -- straight-ish, the leaf breaking it a pixel or
+     two. The domes at 0.42 of their height; the stray shoots as they were) */
+  r *= 0.42;
   /* a shoot grown up since, one cell in seven */
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
@@ -33106,7 +33112,7 @@ float yewRagP(float u, float sd, float amp){
   float dc = 0.25 + 0.5*fract(dh*7.31);
   float dwid = 0.12 + 0.16*fract(dh*13.7);
   float dt = clamp(abs(df - dc)/dwid, 0.0, 1.0);
-  float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77));
+  float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77))*0.5;   // (repair 165 A: half as deep -- the cut a straight-ish line, a dip a soft sag in it)
   float qs = u/0.11 + sd*4.3;
   float fs = fract(qs), hs = mmHash11(floor(qs)*6.71 + sd);
   float sprig = step(0.96 - 0.24*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - 0.5 - (fract(hs*7.3) - 0.5)*0.5)/0.22, 0.0)*(0.08 + 0.22*fract(hs*17.1))*min(amp, 1.0);
@@ -48507,6 +48513,9 @@ float gPkOn, gPkLobe, gPkRib, gPkStem, gPkLeaf, gPkCut, gPkNear;
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
 float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
+float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
+#define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
+#define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -50121,6 +50130,29 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* (round 61 repair 101: and its LIP, the last few centimetres of the cut
        lit hardest -- the hard sheared edge, on the edge, following its bumps) */
     gYewEdge += 1.6*smoothstep(topBP - 0.065, topBP - 0.020, m.y) * step(m.y, topBP + 0.01) * (0.75 + 0.25*ylit) * (1.0 - topi);
+    /* ROUND 61 REPAIR 165 A: A SHEARED BLOCK, THREE VALUES. Survey 52's
+       weakest-room judge (and survey 51's): the hedge's back wall "a green
+       slab covered in identical round bumps", "no clipped planes". A clipped
+       yew is a block the shears have left: a flat TOP plane that takes the
+       moon, the FACE under it a step darker, and where the run ends its END
+       face darker again. So on a run (not a topiary): the moon's light on
+       the crown is one plane, PD165 deep, lit all along it (and never under
+       the ramp the lit sprays gave it), its lower edge -- the clipped edge --
+       crisp, broken only a pixel or so by the leaf's own tone; the cut's 21 cm
+       domes and its dips eased (yewRagP); and at each end a band
+       turned away, wider at the end the eye sees past (the run's thickness,
+       TH165, in the eye's own projection), under the top plane. */
+    if (topi < 0.5) {
+      float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
+      float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
+      gYewTop = pl165*max(0.52 + 0.14*ylit, gYewTop);
+      vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
+      float hw165 = msz.x*0.5 - 0.06;
+      float sx165 = m.x < 0.0 ? -1.0 : 1.0;
+      float wE165 = 0.34 + clamp((sx165*dot(tc165, uYaw) - hw165)*TH165/(max(dot(tc165, vec2(-uYaw.y, uYaw.x)), 1.0) + TH165), 0.0, 0.55);
+      float xe165 = hw165 - 0.035*m.y - wE165 + 0.04*(ytone - 0.80);
+      gYewEnd165 = smoothstep(xe165 - 0.7*mp, xe165 + 0.7*mp, abs(m.x))*(1.0 - pl165);
+    }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
        hem hangs ragged a hand or two over the turf, and under it the old
@@ -51778,7 +51810,10 @@ void main(){
     yew *= mix(vec3(1.0), vec3(0.78, 1.0, 0.84), gTf101PkP*(1.0 - gapP));
     yew = mix(yew, vec3(0.105, 0.082, 0.058)*(lum*1.05 + 0.018)*1.55, gTf101TwP*0.80*(1.0 - gapP));
     /* the top, sheared level, catches the moon along its whole length */
-    yew = mix(yew, yew*vec3(1.55, 1.85, 2.10), gYewTop*0.85*(1.0 - gapP));
+    yew = mix(yew, yew*vec3(1.45, 1.80, 1.60), gYewTop*0.85*(1.0 - gapP));   // (repair 165 A: the moon's lift held green, never the milky blue-grey)
+    /* (round 61 repair 165 A: the run's end face, turned from the moon and
+       the lamps, a clear step under the face -- its green held) */
+    yew *= mix(vec3(1.0), vec3(0.56, 0.64, 0.60), gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
