@@ -3958,3 +3958,42 @@ Named next:
 - the top's straw continuing the side's layered straw at the arris, so top and side read as one bale and not a lid on a box (judge 2).
 
 Merged as `665c8067`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, kennels and washroom) and the windowed run matches the tip.
+## Repair 161i: 161h's nameable stall objects kept, the far-left bedding a rounded mound shaded dark underneath, the lead a hanging cord, the far-right end an interior (2-0, merged with 161h)
+
+Brief: `C:/UILOOP/s22/BRIEF-161i.md`. Repair 161h won its objects with both judges but lost the stalls with both: its stalk-cut far-left mound read as "a jagged white sawtooth of glare", its lead as "forked-heart glyphs", and its far-right end as "a pale white slab beside a black bay". 161i was built on 161h's branch with dev `58f6a648` merged in (`893d0bc4`, clean, docs only), and judged against dev, which had no 161h.
+
+- What draws it: `kennelWallH` (MM_ROOMS 15).
+- `2f15a296` A: a rounded mound again.
+  - 161h's two beating sines on the mound top are gone; the top is 161g's rounded arc.
+  - At the range's ends the mound is shaded by height only: a lit crown, the light rolling down to a dark underside and foot at the door. No lit edge, no tooth.
+  - S0's slices between rods 46 61 55 14 4 (TIP) -> 36 57 78 69 48; S0's mean 12.8 -> 29.0.
+- `90fd401f` B: the lead a hanging cord.
+  - A short dark peg, a straight drop gathered into one coil off to one side, a dull brass clip out of the coil's far side. Nothing mirrored.
+  - Every lead's lit p95 is under its stall's rod-thread p95 + 20 (S10's 70.1 -> 55.8, cap 61.0).
+  - 161g's choice of kind already rules out matching neighbours (`oT = si*3 + (0|1) mod 5`), so no stall changed kind.
+- `97f3e563` C: the far-right end an interior.
+  - Measured first: the "pale white slab" is S9's rug hung from a peg (p95 122 at TIP, 157 in 161h). The "black bay" is S10 (median 0.0, its back wall no brighter than its rods).
+  - The rug comes down to p95 108, under TIP's and above the mid-row's 86. S10's mound is a heap.
+  - The mirrored end lantern lights S10's back wall, strongest toward the frame edge, and only where the room's lamps do not reach (161d's `dkB`): back minus rod body -0.1 -> +3.8, the bay's median 0 -> 22.
+  - Without that limit, a wall run ending at the frame's left edge took the light as a new pale slab; that was fixed before committing.
+- Interior p10 within TIP +3 everywhere (S10 0.0 -> 2.4). S1's mean fell 19.2 -> 17.4 (its crown slice unchanged, 54 -> 54).
+- Link: kennels wall DXBC slots 2289 -> 2398 (+4.76%; reverting 161h's B won back 18); link median 1.153 -> 1.263 s.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer and washroom 0 px; only y 169-229 changed.
+
+Paired, two blind judges, motes off (new = B): **2-0 by 1**.
+
+| Group | Judge 1 | Judge 2 |
+|---|---|---|
+| overall | new by 1 | new by 1 |
+| objects | new by 1 | new by 2 |
+| stalls | new by 1 | new by 1 |
+
+- Objects, both: the old are "fat horseshoe rings and loose pale chips" / "a crescent, a '00' double ring, pale apple-shaped rings and white chips that name nothing". The new name themselves: "a collar with buckle and tag", "a bone lying behind the pitchfork tines", "a small nameplate over the far-right opening".
+- Stalls: the far-right end "loses A's pale glowing ring and gains a dim nameplate and a darker hung collar, so it reads more as a lit place than a glare spot" (judge 2). Both still see the bedding behind the bars as a cream "barcode" in both builds.
+
+Named next:
+- the bedding behind the bars a warmer, darker body value with its own straw texture, so the bars cross a lit surface and stop cutting black-and-cream stripes (both);
+- the end stalls lit as warm, dim interiors with a floor and back wall (both);
+- the hung objects larger and higher in contrast against their stall's back (both). Judge 1 also asked for a different object per stall and readable nameplates; judge 2 asked for a cast shadow on the boards, which is never done.
+
+Merged as `f16a9f89` (auto-merged in backdrop.js with 150k). Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0. Against 161i's after-captures only the bale tops differ (150k; kennels 229,301-574,603, washroom 914,411-1214,553); against 150k's tip only the stall band (kennels 7617 px in 2,169-1279,229, the builder's own count; washroom and foyer 0 px); the windowed run matches the tip.
