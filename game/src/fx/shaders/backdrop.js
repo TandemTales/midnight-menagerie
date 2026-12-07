@@ -18651,6 +18651,7 @@ void main(){
 #if MM_RUGK == 6
   float r147dC = 1.0;   // (round 61 repair 147d A: each flag's own value and its worn centre, laid on the lit colour as repair 97's joints are)
   float r147fJ = 0.0, r147fT = 1.0;   // (round 61 repair 147f A: the middle floor's joints, and how much of the pixel is a flag's top, which holds the lamps' sheen)
+  float r147lW = 0.0;   // (round 61 repair 147l B: how wet a damp stain lies here -- its core's sheen and its broken glints, taken at the lamps' sheen below)
 #if MM_RUGK == 6
   float fbA153 = 0.0, fbS153 = 0.0;   // (round 61 repair 153 part 0: the floor's cloud and its wet smear, taken with the flags' grain below)
 #endif
@@ -21228,11 +21229,25 @@ void main(){
          own draws, off slab and its place, no new tap; the rest of 147h A's
          marks below) */
       float m1 = fract(slab*43.19 + dot(id, vec2(0.6180, 0.3819)) + 0.83), m2 = fract(slab*67.41 + 0.27), m3 = fract(slab*29.83 + m1*0.5 + 0.59);
+      /* (ROUND 61 REPAIR 147l C -- both of 147k's judges: "a few chips
+         across the open faces of flags, not only on the joints, plus one or
+         two larger broken corners" / "the middle flags to vary more in value
+         and surface (cracks, small spalls)". A few middle-row flags, never
+         two neighbours and never in a line (sP7: every other course -- so no
+         flag above or below -- every third flag along it from a start of the
+         course's own, and of those about two in three), take one mark of
+         their own: half a SPALL on the open face (below, after the bites'
+         depth), half a LARGER BROKEN CORNER -- this corner chip, on the far
+         arris, about 1.8 times as long and deep, always drawn. Each with the
+         bites' profile: their lighter floor, their shaded wall, their lit
+         lip) */
+      float sP7 = mS7*(1.0 - nrE7)*(1.0 - mod(id.y, 2.0))*step(mod(id.x + floor(fract(id.y*0.618 + 0.3)*3.0), 3.0), 0.5)*step(0.35, fract(slab*71.3 + 0.17));
+      float bg7 = sP7*step(0.5, fract(slab*53.9 + 0.41));
       {
         float kX7 = mix(lp.x, cell.x - lp.x, step(0.5, fract(m2*13.7)));
-        float kL7 = max(0.08 + 0.08*fract(m2*17.3), 10.0*mq.x);
-        bE7 = max(bE7, max(0.05 + 0.05*fract(m3*11.9), (7.0 + 5.0*fract(m3*11.9))*mq.y)*max(1.0 - kX7/kL7 - 0.15*abs(fract(kX7*29.0 + m1*5.0) - 0.5), 0.0)
-                       *step(mix(0.64, 0.42, nrD), fract(m3*3.71 + m1))*rC*(1.0 - abs(up7 - step(0.25, fract(m3*9.1)))));
+        float kL7 = max(0.08 + 0.08*fract(m2*17.3), 10.0*mq.x)*(1.0 + 0.8*bg7);
+        bE7 = max(bE7, max(0.05 + 0.05*fract(m3*11.9), (7.0 + 5.0*fract(m3*11.9))*mq.y)*(1.0 + 0.8*bg7)*max(1.0 - kX7/kL7 - 0.15*abs(fract(kX7*29.0 + m1*5.0) - 0.5), 0.0)
+                       *max(step(mix(0.64, 0.42, nrD), fract(m3*3.71 + m1))*rC, bg7)*(1.0 - abs(up7 - max(step(0.25, fract(m3*9.1)), bg7))));
       }
       float e7 = (dE7 - bE7)/mq.y;
       float in7 = (1.0 - smoothstep(-0.6, 0.6, e7))*step(0.001, bE7);
@@ -21267,7 +21282,56 @@ void main(){
          a little wider. The near rows as they were) */
       r44Jl = max(r44Jl, mix(0.8625 + 0.30*nrE7, (0.42 + 0.28*fract(hE7*41.3)), mS7)*in7);   // (147e C: in the joints' new ink, 0.40, the middle floor's chip as dark as it was)
       float fc7 = max(pE7, pA7);   // (147k A: how square to the lamps the rim lies here -- the bottom of a bite's curve, not its sides)
-      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + mdE7*(0.25 + 0.10*zE7)*max(up7, step(bE7, dT7 + 1e-5)))*lip7*mix(1.0, smoothstep(0.55, 0.95, fc7), mS7));   // (147i B: on the near row the bite's lip catches the lamps a step brighter)
+      r44Ar = max(r44Ar, (0.43 + 0.17*nrE7 + 0.25*nrD + mdE7*(0.25 + 0.10*zE7)*max(up7, step(bE7, dT7 + 1e-5)))*lip7*mix(1.0, smoothstep(0.55, 0.95, fc7), mS7)
+                         *(1.0 + mS7*(0.40 + 1.10*abs(fract(lp.x/mq.x*0.17 + hE7*3.7) - 0.5))));   // (147i B: on the near row the bite's lip catches the lamps a step brighter; 147l A: a middle row's lip unevenly bright along its length, never dimmer)
+      /* (ROUND 61 REPAIR 147l A -- both of 147k's judges, in the winner: the
+         middle rows' chips want DEPTH at 1x, "a thin lit lip on the far side
+         of each chip, so the bites read as depth at Deck size and not just
+         dark specks" / "a small dark shadow into the joint below each lip".
+         Each middle-row bite a hollow lit from the lamps, upper right and
+         back (L147's 0.40, 0.92): its wall that faces away from them shaded
+         a step, inside the bite only -- on the arris toward you the rim's own
+         wall, which faces you with the lamps behind it, a band two pixels in
+         from the rim under its lit lip; on the far arris the far wall, the
+         next stone's broken arris, a band two pixels past the joint's ink
+         (wS7's), kept off the lit lip at the rim. Its lit lip, above, a step
+         brighter and uneven along its length. Each bite's size, place and
+         outline as 147k drew them; nothing outside a bite touched) */
+      {
+        float pJ7 = (dE7 - 0.013)/mq.y - 1.8*mdE7;   // (px past the joint's ink)
+        float r07 = clamp(1.53 + 0.59*e7, 0.0, 1.0), j07 = clamp(1.75 - 0.625*pJ7, 0.0, 1.0)*clamp(-0.5 - 0.83*e7, 0.0, 1.0);   // (the band under the rim; the band past the joint, off the rim's lip)
+        float rb7 = r07*(1.0 - up7);
+        float jb7 = up7*j07;
+        /* (and the wall toward the lamps, across the bite from the shaded
+           one, a little lighter: the bite's floor stepping from its shade to
+           its lit side, not one flat ink. 147l part 0b, the link: the bands
+           linear ramps, no smoothstep; the ends' walls by the rim's slope
+           (a dFdx of it) cut, the program 7% over its budget with them) */
+        r44Jl = clamp(r44Jl + mS7*in7*(0.42*max(rb7, jb7) - 0.16*mix(j07, r07, up7)), 0.0, 0.98);
+        /* (ROUND 61 REPAIR 147l C: on a middle-row flag with no far chip of
+           147d's (k4), its far arris -- the one toward the lamps -- WORN:
+           a lighter, rounded edge, rising off the joint's ink and rolling
+           over into the top, two to six pixels wide by a slow run of its
+           own along the arris; never in a bite or on its lip) */
+        float aW7 = 2.0 + 8.0*abs(fract(lp.x*1.70 + k6*3.7) - 0.5);
+        float wP7 = pJ7/aW7;
+        r44Ar = max(r44Ar, 0.80*mS7*up7*(1.0 - step(0.30, k4))*(1.0 - in7)*(1.0 - lip7)*clamp(2.86*wP7, 0.0, 1.0)*clamp(1.54 - 1.54*wP7, 0.0, 1.0));
+        /* (and the SPALL, sP7's other half, above: a hollow flaked off the
+           open face, 7-11 cm across and 4-6 pixels deep on the screen,
+           ragged as a bite; its floor the bites' lighter ink,
+           its wall on the far side -- away from the lamps, facing you --
+           shaded under a lit far lip, unevenly bright, its near wall a
+           little lighter) */
+        vec2 sR7 = vec2(max(0.07 + 0.04*k2, 4.5*mq.x), max(0.06, (4.0 + 2.0*k6)*mq.y));
+        vec2 q7 = (lp - cell*vec2(0.28 + 0.44*k6, 0.38 + 0.30*k2))/sR7;
+        float eS7 = (length(q7) + 0.18*abs(fract(q7.x*1.7 + q7.y*2.3 + k3*3.1) - 0.5) - 1.09)*sR7.y/mq.y;   // (px from its rim down the screen, inside negative)
+        float dS7 = dot(q7, vec2(0.40, 0.92));   // (toward the lamps)
+        float sS7 = sP7*(1.0 - bg7);
+        float iS7 = clamp(0.5 - 0.83*eS7, 0.0, 1.0)*sS7;
+        float wS7 = clamp(1.6 + 0.67*eS7, 0.0, 1.0)*clamp(1.6*dS7, -0.35, 1.0);   // (the far wall shaded, the near one a little lighter)
+        r44Jl = max(r44Jl, iS7*min(0.46 + 0.20*fract(slab*19.1) + 0.42*wS7, 0.98));
+        r44Ar = max(r44Ar, 0.85*sS7*(clamp(0.5 + 0.83*eS7, 0.0, 1.0) - clamp(0.83*eS7 - 0.75, 0.0, 1.0))*clamp(2.0*dS7 - 0.2, 0.0, 1.0)*(1.0 + 0.9*abs(fract(lp.x/mq.x*0.13 + k3*3.7) - 0.5)));
+      }
       /* (ROUND 61 REPAIR 147i B -- both of 147h's judges: "chipped corners
          and a little edge wear along the lit near flags' joints, so the lamp
          catches stone relief rather than only surface marks" / "the near row
@@ -21357,7 +21421,8 @@ void main(){
         float sv7 = abs(fract(sp7.x*0.83 + sp7.y*1.27 + m2*3.7) - 0.5) + 0.6*abs(fract(sp7.y*1.9 - sp7.x*1.1 + m3*2.3) - 0.5);
         float sL7 = min(dot(sp7, sp7), 2.2*dot(sq7, sq7));   // (147k B: the lobes' own distance, kept for the core below)
         float se7 = sL7 + (0.8*m3 - 0.4)*sp7.x*sp7.y + 6.0*(fb97 - 0.106) + 0.55*sv7 - 1.20;
-        float sIn7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7*inF;
+        float sF7 = clamp(0.5 - se7/max(0.28, 3.2*dot(mq, 1.0/sR7)), 0.0, 1.0)*dS7;   // (147l B: the stain's field, its joints too)
+        float sIn7 = sF7*inF;
         float sTd7 = clamp(1.0 - abs(se7 + 0.17)/max(0.13, 2.0*dot(mq, 1.0/sR7)), 0.0, 1.0)*smoothstep(0.06, 0.30, abs(fract(sp7.y*0.77 - sp7.x*0.45 + m3*2.9) - 0.5));
         /* (ROUND 61 REPAIR 147k B -- both of 147j's judges: the stains
            "darker in value than the dry stone but soft at the edges, with
@@ -21384,6 +21449,26 @@ void main(){
         float sA7 = 1.0 - smoothstep(0.094, 0.106, fb97);
         float sK7 = clamp(-se7/max(sL7 - se7, 0.05), 0.0, 1.0);
         r147dC *= 1.0 - sIn7*((0.33 - 0.17*clamp(-se7, 0.0, 1.0)*(1.0 - sA7) + 1.0*(fb97 - 0.106) + 0.24*sTd7*(1.0 - 0.75*sA7))*mix(1.0, 0.75*smoothstep(0.0, 0.8, sK7), sA7) + 0.30*sA7*sK7*(2.0 - sK7));
+        /* (ROUND 61 REPAIR 147l B -- both of 147k's judges, in the winner:
+           the stains "pick up a faint wet sheen from the lamp and soak into
+           the joint lines" / "a faint cool sheen where the lamp light falls
+           on them, so they read as wet and not only dark". Where a stain's
+           core lies (sK7, its dome) the lamps' own sheen is taken up a step
+           -- a soft lift of the lamp's colour, only where a lamp reaches,
+           since it rides the sheen -- and broken through it a few glints, a
+           pixel or so each, one cell in six of a four-pixel lattice laid off
+           the stone's own place (no new tap), never a disc; the stain's own
+           darkening laid over it all, so it stays darker than the dry stone.
+           And where the damp runs into a joint (the stain's field without
+           inF, which held it off the joints), the joint a little darker) */
+        float sW7 = sIn7*clamp(1.8*sK7 - 0.09, 0.0, 1.0);
+        vec2 gP7 = lp/(4.0*mq);
+        float gH7 = mmHash21(floor(gP7) + m2*37.1);
+        vec2 gO7 = (fract(gP7) - 0.25 - 0.5*fract(gH7*vec2(7.13, 3.71)))*4.0;
+        float gG7 = sW7*step(0.83, gH7)*clamp(1.4 - 0.72*dot(gO7, gO7), 0.0, 1.0)*clamp(2.86*sK7 - 0.71, 0.0, 1.0);
+        r147lW = 0.50*sW7 + 6.0*gG7;
+        r147dC *= 1.0 + 1.3*gG7;   // (the glint on the lit colour too, so a stain lit by a lamp whose sheen does not reach it -- the left bale's -- still takes it)
+        r147dC *= 1.0 - 0.22*sF7*(rC - inF);
         r44Jl = max(r44Jl, (0.8625 + 0.30*nrD)*crk7);
         r44Ar = max(r44Ar, (0.55 + 0.20*nrD)*cLp7);
       }
@@ -27115,7 +27200,7 @@ void main(){
      half on a shaded arris, a little more on a lit one; the straw keeps
      its own) */
   r147fT = (1.0 - min(r44Jl, 1.0))*(1.0 - r147fJ)*(1.0 - 0.5*r44An);
-  wetK *= mix(r147fT*(1.0 + 0.3*r44Ar), 1.0, g147C);
+  wetK *= mix(r147fT*(1.0 + 0.3*r44Ar + r147lW), 1.0, g147C);   // (147l B: and a damp stain's core and glints wet)
 #endif
 #if MM_FLAGK == 1
   wetK *= (1.0 + (0.45*r134Pol*(1.0 - 0.40*r134Lw) + 7.0*r134Ln)*(1.0 - rugCov))*(1.0 - 0.15*r134Lw*(1.0 - rugCov));   // (134h B: the scullery's lane its sheen in one band along it, its stone off the band less)   // (134g C: and the scullery's lane its sheen along it)   // (round 61 repair 134c B: the walk's polish takes the lamps' sheen, the fire's most -- its own light, no wash; 134d B: x1.45)
@@ -27188,7 +27273,7 @@ void main(){
 #endif
   for (int i = 0; i < 5; i++){
     vec4 L = uLights[i];
-#if MM_FLAGK != 1   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it) */
+#if MM_FLAGK != 1 && MM_RUGK != 6   /* (ROUND 61 REPAIR 134e part 0, the link: an unlit lamp gives exactly nothing below -- its att is 0 -- and every kitchens room lights all five, so the Kitchens' floor program does not skip it; ROUND 61 REPAIR 147l part 0: nor the kennel range's, whose 95 rooms all light all five, 1.06-2.23) */
     if (L.w <= 0.001) continue;
 #endif
     vec2 d = w - L.xy;
