@@ -39509,6 +39509,38 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9))*(1.0 + 0.5*vP), onS);
       xcT = max(xcT, onS);
     }
+    /* (round 61 repair 150k C -- both repair 150j judges, named next: "stalks
+       hanging loose over the top's front and side edges so the top's outline
+       is broken". Along the top's front arris and its side arris over the
+       end, a stalk every 0.4 of 150j's cell (about ten pixels at each bale's
+       own scale), each set a little onto the top and leaning down out over
+       the edge, its own lean (50 to 70 degrees off the arris, either way) and
+       length, most of it out over the edge, its end on the front's or the
+       end's fringe; one in eight
+       missing. Drawn as the top's long ones are: its upper pen lit, its lower
+       its shade, laid over the stalks under it) */
+    {
+      vec2 aA = o - vec2(bL, bH);
+      float tSd = dot(aA, vec2(0.669, 0.743));   // (up the side arris, from the near corner)
+      float sdA = step(0.0, tSd);
+      float tA = mix(aA.x, tSd, sdA);
+      float nA = mix(-aA.y, dot(aA, vec2(0.743, -0.669)), sdA);   // (out over the edge: down the front, out over the end)
+      float PA = 0.40*csT.x;
+      float gA = floor(tA/PA);
+      float hA = mmHash11(gA*7.37 + sB*1.91 + sdA*31.0);
+      float jA = (fract(hA*5.3) - 0.5)*0.30;
+      float anA = 0.85 + 0.40*fract(hA*3.1);
+      float sgA = 2.0*step(0.5, fract(hA*9.7)) - 1.0;
+      vec2 dA = vec2(sgA*cos(anA), sin(anA));
+      float LsA = min((0.32 + 0.22*fract(hA*13.1))*csT.x, (0.5 - abs(jA))*0.96*PA/abs(dA.x));
+      vec2 vA = vec2(tA - (gA + 0.5 + jA)*PA, nA - (0.05 + 0.30*fract(hA*17.3))*LsA*dA.y);
+      float dyA = dot(vA, vec2(-dA.y, dA.x));
+      float onA = mmInkP(dyA, pxs, 2.0)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vA, dA))/LsA))*step(0.125, fract(hA*23.9))
+                * step(tSd, (top ? 0.12 : 0.13)*1.345)*step(PA - 2.0*bL, aA.x);
+      float dSA = step(0.0, dyA*sgA);
+      dkT = mix(dkT, dSA*0.60, onA); ltT = mix(ltT, (1.0 - dSA)*(0.80 + 0.50*fract(hA*7.9))*(1.0 - 0.60*onTp), onA);   // (where it still lies on the top, no brighter than the top's own)
+      xcT = max(xcT, onA);
+    }
     /* (150k A -- both 150j judges: "the brightest stalks bunch into pale white
        flecks near the cords". Every stalk's lit pen held at a warm gold, under
        the knee where the lit colour goes to white) */
