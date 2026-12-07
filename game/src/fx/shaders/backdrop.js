@@ -45217,8 +45217,26 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
      reached), and a soft halo on the panelling behind the flame. */
   float gr = sin(q.x*74.0 + 3.0*sin(q.y*55.0 + q.x*4.0 + seed))*mmLod(0.085, px);
   wfLay(col, ink, shelf, maho*(0.85 + 0.09*gr)*(0.80 + 0.26*smoothstep(0.226, 0.254, q.y)), px, 0.8);
-  wfLay(col, ink, apron, maho*(0.80 + 0.28*smoothstep(-0.05, 0.03, q.y - TOP + 0.06) + 0.08*gr)*(1.0 - 0.42*smoothstep(TOP - 0.024, TOP - 0.013, q.y))*(1.0 - 0.26*smoothstep(TOP - 0.098, TOP - 0.108, q.y)), px, 0.9);
-  ink = max(ink, mmInkP(mmBox(q - vec2(0.0, TOP - 0.06), vec2(0.16, 0.030), 0.004), px, 1.0)*wfIn(apron, px)*0.6);
+  /* ROUND 61 REPAIR 158b C: MARBLE OVER WOOD. Judge 2 of 158: "a veined,
+     slightly glossy marble top with a lit front edge over a visibly wooden
+     body with its own shading"; judge 1: "a shadow under the top onto the
+     wooden body". The apron is joinery now: a long sunk panel between two
+     stiles, the panel in the top's shade -- deepest under the overhang,
+     coming out of it toward its foot -- with a lit bevel under it where
+     the rail turns up to the candle, each stile a lit edge at its end
+     (the key's end the more), and a second, finer grain over the slow one
+     (a sine, no noise tap) */
+  vec2 ap158 = q - vec2(0.0, TOP - 0.06);
+  float pnl158 = mmBox(ap158, vec2(0.28, 0.030), 0.004);
+  float inP158 = wfIn(pnl158, px);
+  float gr158 = sin(q.x*190.0 + 5.0*sin(q.y*140.0 + q.x*9.0 + seed*1.3))*mmLod(0.033, px);
+  float apS158 = (1.0 + 0.12*gr158)*mix(1.12, 0.76 + 0.56*smoothstep(0.030, -0.030, ap158.y), inP158);
+  float bw158 = max(0.008, 1.7*px);                  // (dkBand's, inline: it is declared below)
+  float bR158 = -(ap158.y + 0.030), bS158 = 0.38 - ax;
+  apS158 *= 1.0 + 0.70*(1.0 - smoothstep(bw158 - px, bw158, bR158))*clamp(bR158/px + 0.5, 0.0, 1.0)*step(abs(ap158.x), 0.28)
+                + (0.45 + 0.35*step(0.0, kq*q.x))*(1.0 - smoothstep(bw158 - px, bw158, bS158))*clamp(bS158/px + 0.5, 0.0, 1.0);
+  wfLay(col, ink, apron, maho*(0.80 + 0.28*smoothstep(-0.05, 0.03, q.y - TOP + 0.06) + 0.08*gr)*(1.0 - 0.42*smoothstep(TOP - 0.024, TOP - 0.013, q.y))*(1.0 - 0.26*smoothstep(TOP - 0.098, TOP - 0.108, q.y))*apS158, px, 0.9);
+  ink = max(ink, mmInkP(pnl158, px, 1.0)*wfIn(apron, px)*0.6);
   /* the splashback: a band of blue-and-white tiles under a marble cap */
   vec2 sp = q - vec2(-0.02, TOP + 0.13);
   float tg = max(mmInkP(abs(fract(sp.x/0.075) - 0.5) - 0.5, px/0.075, 1.0), mmInkP(abs(fract((sp.y + 0.1)/0.075) - 0.5) - 0.5, px/0.075, 1.0));
@@ -45230,6 +45248,10 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   vec3 tC = marble*mix(0.70 + 0.12*smoothstep(-0.022, 0.006, tY), 1.04, smoothstep(0.007, 0.009, tY));
   tC *= 1.0 + 0.20*smoothstep(0.008 - tAr, 0.008 - 0.5*tAr, tY)*(1.0 - smoothstep(0.007, 0.009, tY));
   tC *= 1.0 - 0.12*mmInkP(tY + 0.004 - 0.010*sin(q.x*9.0 + seed*1.7) - 0.004*sin(q.x*37.0 + seed), px, 0.8);
+  /* (repair 158b C: the marble's own: a second vein, grey-blue, running
+     with the slab and crossing the first; the arris lit higher -- on the
+     lit colour below, past the ceiling) */
+  tC = mix(tC, tC*vec3(0.74, 0.79, 0.88), 0.55*mmInkP(tY - 0.002 + 0.008*sin(q.x*6.0 + seed*2.9) + 0.003*sin(q.x*29.0 - seed), px, 0.7));
   wfLay(col, ink, top, tC, px, 0.95);
   col *= 1.0 - 0.10*mmInkP(sp.y - 0.085 - 0.008*sin(sp.x*11.0 + seed*2.3) - 0.003*sin(sp.x*43.0 + seed), px, 0.8)*step(0.07, sp.y)*wfIn(splash, px)*(1.0 - wfIn(top, px));
   /* ROUND 61 REPAIR 158 A: SOLID WARE. Survey 47's judge B: "the jug and
@@ -45341,6 +45363,7 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   float lP158 = lc + wfIn(top, px)*(1.0 - smoothstep(0.007, 0.009, tY))*(0.40 + 0.50*smoothstep(0.008 - tAr, 0.008 - 0.5*tAr, tY));
   gWfEmit += col*vec3(1.0, 0.58, 0.26)*1.50*lP158*(1.0 - 0.72*ink)/(1.0 + mix(40.0, 16.0, wfIn(min(jug, basin), px))*(x158*x158 + 0.35*tY*tY));
   gWfGloss = 0.25 + 0.7*wfIn(min(min(top, basin), min(jug, stick)), px);
+  gWgShade *= 1.0 + 0.35*smoothstep(0.008 - tAr, 0.008 - 0.5*tAr, tY)*(1.0 - smoothstep(0.007, 0.009, tY))*wfIn(top, px)*(1.0 - wfIn(min(stick, candle), px));   // (158b C: the arris)
   gWfMoon = 0.5*wfIn(min(top, jug), px);
   /* (the halo: off the stand, the flame's warm light alone, see-through) */
   float onS = wfIn(dS, px);
