@@ -33323,6 +33323,8 @@ float gPs162 = 1.0;
 #define KB162D vec2(0.514, 0.654)   /* (repair 162d A: the ball-tree's box and plinth, the light on their faces taken most of the way to this -- box, plinth) */
 float gLn162d = 0.0;   /* (repair 162d A: a lit line of the ball-tree's box or plinth, at this pixel -- no ink over it) */
 #define CW162B 1.40   /* (repair 162b B: the moon on a ball's or a tier's crown, on its leaf's own green) */
+#define SP162D 1.00   /* (repair 162d C: a crown's sprig tip, how much lighter) */
+#define CO162D vec3(0.50, 0.68, 0.48)   /* (repair 162d C: the core shadow under a crown, green held) */
 vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep green of its pockets)
 /* (round 61 repair 99: the cone's and the spiral's tufts, laid once in topSD for
    its outline and read again by the paint -- gTq99 the pixel in its tuft, gTh99
@@ -33330,6 +33332,7 @@ vec3 gTopLf96 = vec3(0.0);   // (repair 96: the leaf's own green, for the deep g
    shapeField; gTopLd99 the leaf's distance, the stem's shade under the mass) */
 vec2 gTq99 = vec2(0.0);
 float gTh99 = 0.5, gTr99 = 9.0, gTopPx99 = 0.01, gTopLd99 = 9.0;
+float gSp162d = 0.0;   /* (round 61 repair 162d C: how far out a sprig of a crown's rim stands at this pixel, 0-1) */
 /* THE YEW'S LEAF, the wall program's own (VANDYKE's two scales of lobed
    sprays, graft), so a run across the way, a topiary and the walls either
    side are one hedge: tone 0..1 the crease dark and the upper face light,
@@ -33923,6 +33926,25 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
      form between shearings, so its silhouette is LEAF against the hedge) */
   leaf += (mmNoise(m*4.2 + seed*5.0) - 0.5)*0.075;
 #if MM_SH30
+  /* ROUND 61 REPAIR 162d C: THE CROWN'S RIM IN SPRIGS. Both of 162c's
+     judges: "a crisp rim of leaf against the hedge of nearly the same
+     green"; 165's band inside the outline "barely registers". On a ball and
+     a tier, round the upper side of its outline, sprigs' tips on a lattice
+     3.4 px square in the form's own plane, so whatever way the line runs
+     it crosses a tip every 3-5 px, each standing out up to 1.4 px past the
+     line (the notch between two a quarter-pixel in), each its own length --
+     the crown's edge small leaf breaking the silhouette by a pixel or so, in
+     pixels at every distance; within 4 px of the edge only. gSp162d carries
+     it to the paint, where the tips take the light. */
+  if (k >= 0.22 && k < 0.78) {
+    float ipx = 1.0/gTopPx99;
+    vec2 sc = m*(ipx/3.4) + seed*vec2(3.7, 1.9);
+    vec2 sf = fract(sc) - 0.5;
+    float tip = clamp(1.25 - 2.5*dot(sf, sf), 0.0, 1.0);   // (each its own length where the line crosses its tip near or far)
+    float up = clamp(1.82*gTopTq.y + 0.55, 0.0, 1.0)*clamp(1.8 - 0.4*abs(leaf)*ipx, 0.0, 1.0);
+    gSp162d = tip*up;
+    leaf -= gTopPx99*(1.4*tip - 0.25)*up;
+  }
   gTopLd99 = leaf;
 #endif
   float made = min(wood, stone);
@@ -53189,6 +53211,18 @@ void main(){
     float cp162c = smoothstep(0.10, 0.60, ty162)*rf162;
     vec3 cs162c = max(vec3(yl162c) + (col - vec3(yl162c))*1.60, vec3(0.0));
     col = mix(col, cs162c*mix(0.92, 1.04, wm162)*mix(2.00, 2.15, step(0.55, gTopKind))/(1.0 + mix(0.55, 0.52, step(0.55, gTopKind))*yl162c/ym162c), cp162c);
+    /* ROUND 61 REPAIR 162d C: THE CORE SHADOW. Both of 162c's judges: "a
+       deeper core shadow under the crowns". Each ball and tier is a round
+       mass, and the darkest of it is the band where it turns from the light
+       -- just under the lit crown, round toward the side away from the lamp,
+       its underside below lit a little again by the lawn: that band a step
+       deeper, by the pixel's place on its own ball (the sphere's normal from
+       gTopTq, against the moon from above and the lamp's side), the green
+       held -- red and blue taken down more than green, never grey, never
+       black-blue. Not on the crown (the upper third): its light is kept. */
+    float dl162d = dot(vec3(gTopTq, sqrt(max(1.0 - dot(gTopTq, gTopTq), 0.0))), vec3(0.57*lx162, 0.83, 0.47));   // (the moon and the lamp's side, near enough a unit)
+    float co162d = clamp(1.25 - 3.125*abs(dl162d), 0.0, 1.0)*clamp(1.83 - 5.56*ty162, 0.0, 1.0)*rf162;
+    col *= mix(vec3(1.0), CO162D, co162d);
 #endif
 #if MM_SH28
     /* ROUND 61 REPAIR 112b: A RUN'S UNLIT FACE IN CLUSTERS TO ITS FOOT. Both
@@ -53629,6 +53663,11 @@ void main(){
     float px165 = max(max(mpp.x, mpp.y), 1e-5);
     float rm165 = smoothstep(-3.0*px165, -1.2*px165, gTopLd99)*(1.0 - gTopWood);
     col *= 1.0 + RM165*rm165*(0.30 + 0.70*smoothstep(-0.40, 0.60, clamp(gTopTq.y, -1.0, 1.0)));
+    /* (ROUND 61 REPAIR 162d C: and on a ball's and a tier's crown each
+       sprig's tip (topSD's) in the 3 px inside its outline catches the
+       light -- by value, on its own green; the notches between as they were) */
+    float sp162d = SP162D*gSp162d*clamp(0.385*gTopLd99/px165 + 1.23, 0.0, 1.0)*(1.0 - gTopWood);   // (gSp162d is a ball's or a tier's only)
+    col *= vec3(1.0) + sp162d*vec3(0.40, 1.12, 0.30);   // (its green, never a pale fringe)
   }
 #endif
   /* ...and on a pumpkin, lying out under the same sky: the tops of its
