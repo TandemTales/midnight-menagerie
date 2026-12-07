@@ -37042,11 +37042,21 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     sS = mix(0.45 + 0.05*smoothstep(-0.55, -0.85, a), sS, tC);
     sL *= mix(0.80 + 0.20*tC, 1.0, lip);
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
-    float und = (1.0 - smoothstep(0.7, 2.0, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
-    sS = mix(sS*(1.0 - 0.82*und), sL, lidB);
+    /* (round 61 repair 159c B, both of 159b's judges: "a darker, more
+       decisive seam shadow under each lid lip, so lids separate from sides
+       at Deck size". The seam was 0.82 off the lit colour over 0.7-2.0 px,
+       and the lantern's light (gHat159) still lay on it and on the cord
+       across it, so toward the lantern it read as a dim line broken by the
+       cord. Now the darkest value on the box: 0.96 off, full for the first
+       pixel under the band's foot and gone by the second, the lantern's
+       light off it too -- unbroken along the lid's front, crisp; the lip
+       above it as lit as it was) */
+    float und = (1.0 - smoothstep(1.1, 2.1, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
+    sS = mix(sS*(1.0 - 0.96*und), sL, lidB);
     gWgShade = mix(sS, 1.89 + 0.41*smoothstep(-r, r, q.x*ls), onT);   // (repair 159b C: 1.85 -> 1.89, so the richer dye keeps the top's value)
     gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
     gHat159 += c*E*vec3(1.00, 0.62, 0.36)*0.75*smoothstep(-0.80, -0.97, a)*(1.0 - onT)*(1.0 - lidB)*(1.0 - ink);   // (repair 159c A: the far edge's warm bounce)
+    gHat159 *= 1.0 - 0.96*und;   // (repair 159c B: no lantern light in the seam)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
