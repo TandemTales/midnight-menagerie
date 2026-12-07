@@ -4174,3 +4174,35 @@ Named next:
 - the side walls, in the wall program, still carry 101's large clusters (the builder).
 
 Merged as `31723517` (auto-merged in backdrop.js with 164b). Verify on the merge: link-queue 104 variants 0 failures, hedge-maze 42 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all four hedge rooms); the windowed run matches the tip but for 13 scattered sky pixels in hedge:hedge (22,61-1229,114); the courtyard matches 164b's tip (0 px).
+## Repair 158b: the washstands' candle pool falling off across the marble, the candle a taper in a dish, marble over wood (4-0 rooms, but the candle lost 0-4; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-158b.md`. Branch `ui/r61-repair158b`, built on `f2c2109d`. Everything is drawn by `wfWashstand` (shape 52, the sleeping prop program, WINGS=3, MM_SH52).
+
+- `66cf9f2d` A, the candle pool:
+  - A second emission term, added on top so nothing dims, falls off along the stand from the stick as 1/(1+40x^2) (16x^2 on the jug and basin).
+  - The top's upper face takes all of it, its front face +0.40 and its arris +0.90.
+  - The colour is warmer.
+  - Top luma, candle end to far end: LN 32..51 -> 102..65, RN 56..24 -> 125..33. The far ends hold at or above where they were.
+- `6a994402` B, the candle:
+  - The brass stick is replaced by a chamberstick dish (a lit lip, a shaded underside).
+  - The wax tapers 0.021 -> 0.015 m, with a drip on each side.
+  - The flame is a teardrop with a pixel-wide orange rim.
+- `069d9cb8` C, marble over wood:
+  - The apron is a long sunk panel between two stiles, shaded under the overhang, with a lit bevel.
+  - The stiles have a lit end and sine grain.
+  - The marble has a second grey-blue vein and a +35% arris.
+- Slots: sleeping prop DXBC 7913 -> 8051 (+1.7%).
+- Link, 6 alternated rounds: median 14.03 -> 14.13 s. TIP is itself over the 12 s budget in this measurement; see the link check below.
+- Tests: link-queue 104/0, room-mood 340/0, sleeping-quarters 62/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges (new = A in both rooms): **rooms 4-0 by 1; ware 4-0 by 1; stand 4-0 by 1-2; candle 0-4 by 2.**
+
+- The light won. In the old build, "B's top is flatter and darker (about 57 to 117) and reads more as one slab" (judge 2). The china turns "from a lit side to a shaded side about 2:1" in the new build against about 1.5:1 in the old (judge 1).
+- The candle lost with both, by 2 in both rooms. The old is "a brass chamberstick with a drip pan and a turned stem" (judge 1). The new is "one long flat stick from tray to flame with the splashback's grout lines showing through it" (judge 2), "semi-transparent against the splashback".
+
+Not merged: the candle, one of the brief's three parts, lost every time. -> 158c, built on this branch: keep A and C, restore the brass chamberstick, and make the wax a short, opaque taper.
+
+Named next, beyond the candle:
+- the jug and basin given a crisp glaze glint and a darker core shadow on the side away from the flame (both);
+- the wooden body given grain and a lit top edge, so it does not fall to black under a bright top (judge 1);
+- a clearer split between the pale marble and the dark body, with a lit front edge on the top (judge 2).
