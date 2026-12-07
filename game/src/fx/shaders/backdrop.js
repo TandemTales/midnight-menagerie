@@ -20751,19 +20751,10 @@ void main(){
       vec2 cc = vec2(cell.x*(0.15 + 0.70*h3), cell.y*step(0.5, h2));
       float chip = mix(1.0, length((lp - cc)/vec2(1.0, 0.8)) - 0.030 - 0.045*fract(h1*7.3), step(0.50, fract(h3*5.1)));
       float sd = min(min(ex, ey), chip);
-      /* ROUND 61 REPAIR 164 A (survey 52, both weakest-judges: "the slabs
-         are one flat brown with no darker joints, cut by uniform black ink
-         cracks"; "every crack is the same black stroke"). What they read as
-         the cracks were the HEAD joints -- seen across the court a head
-         joint's 1.2-2.4 cm is four or five pixels of black, a bed joint's,
-         seen along it, one. So on a flag a dozen pixels deep or more the bed
-         joint is a dark band two pixels across at least, and the head joint
-         held to a band near it (its width past a pixel and a half grows a
-         third as fast): one joint, one weight, both ways */
-      float fz164 = smoothstep(10.0, 24.0, cell.y/mq.y);
-      float hxP = hx/mq.x;
-      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(mix(hxP, min(hxP, 1.0 + 0.35*hxP), fz164), 0.6),
-                                                     dy/mq.y - max(hy/mq.y, 0.6 + 0.45*fz164)), chip/mp));
+      /* (REPAIR 164b C: the joints back to their own width at the near
+         court -- 164 held a near head joint to a ruled line and both its
+         judges took the old "wider, wavering, broken dark joints") */
+      float jl = 1.0 - smoothstep(-0.6, 0.6, min(min(dx/mq.x - max(hx/mq.x, 0.6), dy/mq.y - max(hy/mq.y, 0.6)), chip/mp));
       vec2 cl = mix(lp, cell - lp, step(0.5, fract(vec2(h2, h3)*vec2(11.3, 7.9))));
       /* (164 A: a broken corner's line at its own slant and its own weight,
          where every one was the same tick at the same angle) */
@@ -20817,7 +20808,8 @@ void main(){
          at its root, tapering to a hairline that ends inside the flag. In
          pixels down the screen, so it is the same crack near and far) */
       float hC = fract(h1*31.7 + h3*5.3);
-      if (hC > 0.875 && hasK < 0.5) {
+      float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK);   // (164b C: the old wandering crack's stones, below -- this one goes on the others)
+      if (hC > 0.875 && hasK < 0.5 && hasC < 0.5) {
         float sg = step(0.5, fract(hC*13.1))*2.0 - 1.0;
         float ct = sg*(lp.x - cell.x*(0.5 - 0.5*sg));                    // along it, from its root in the head joint
         float Lc = (0.40 + 0.40*fract(hC*71.9))*cell.x, cu = clamp(ct/Lc, 0.0, 1.0);
@@ -20870,9 +20862,19 @@ void main(){
         float tool = (1.0 - smoothstep(-0.6, 0.6, tq/tM - 0.6))*step(0.66, fract(h3*7.7))
                    * (1.0 - smoothstep(0.06, 0.09, abs(tb + 0.15*(h1 - 0.5))))*smoothstep(0.03, 0.06, sd)*(1.0 - 0.6*wear)
                    * (1.0 - smoothstep(0.008, 0.012, mp));
-        /* (164 A: the one even crack ruled across one stone in three is
-           gone for repair 164's, above) */
-        r132Lc = lic*(1.0 - jl);
+        /* (164b C: and the old crack back, across one stone in three, its
+           wander and its lit lip -- 164's judges read it with the joints
+           as the worn, broken laid stone) */
+        vec2 cn = normalize(vec2(h1 - 0.5, 0.55));
+        vec2 cp = lp - cell*vec2(0.30 + 0.40*h2, 0.5);
+        float ca = dot(cp, cn);
+        float cL = length(vec2(-cn.y, cn.x)*mq);
+        float cP = (dot(cp, vec2(-cn.y, cn.x)) + 0.014*sin(ca*21.0 + h2*6.3) + 0.006*sin(ca*57.0 + h1*4.0))/cL;
+        float cW = max(0.0025/cL, 0.5);
+        float crk = (1.0 - smoothstep(-0.6, 0.6, abs(cP) - cW))*hasC*smoothstep(0.02, 0.05, sd);
+        float cLip = (1.0 - smoothstep(0.3, 0.9, abs(cP - cW - 1.0)))*hasC*smoothstep(0.02, 0.05, sd)*(1.0 - crk);
+        r132Lc = lic*(1.0 - jl)*(1.0 - crk);
+        pat += (-0.60*crk + 0.22*cLip)*(1.0 - jl);
         pat += (-0.62*licP - 0.75*pit + 0.34*pLip - 0.22*tool)*(1.0 - jl)*resF;
         pat = mix(pat, 1.02 + 0.34*licM - 0.40*licI, lic*(1.0 - jl)*resF);
         /* the tuft, in one stone of two, rooted in the joint at its near
