@@ -3883,3 +3883,42 @@ Named next:
 - the bars' shadows crisp across the warm flags everywhere, not only at the edges (both).
 
 Merged as `8202ede0`. Verify on the merge: link-queue 104 variants 0 failures, greenhouse 45 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer and all three greenhouse rooms) and the windowed run matches the tip but for 36 px in the vine (963,359-1102,490).
+## Repair 164: no two pumpkins alike, the court's flags each a worn stone -- 5-3, lost the pond and the paving; not merged
+
+Brief: `C:/UILOOP/s22/BRIEF-164.md`. It came from survey 52, which named the pumpkin grounds' repeated jack-o'-lantern stamp and its flat, ruled paving.
+
+- What draws it: shape 27 in the pumpkin prop program (`shapeField` -> `pkBody`/`pkStem`/`pkLeaf`, `reliefH` -> `pkFace`, the paint in `main()`, `pkEmit`), and the floor's `MM_FLAGK == 4` calm-flags branch with the ROUND 44 lit stage.
+- `665b85ff` A: each flag a worn stone.
+  - Its own value (about +/-20%) and hue from a cool warm-grey to a buff (`r164H`), on the lit colour, fading out on the nearest flags so the lamp pools keep theirs.
+  - Joints wider at depth, one in four deep moss green; a dark far arris at least 1.1 px, a cool lit moonward arris with nicks.
+  - 163's uniform crack (one flag in three) replaced by about one in eight, each rooted in a head joint with its own slant and length.
+  - Paving (pumpkins masked) p10 5.5 -> 4.9, median 28.1 -> 28.2, local contrast 5.44 -> 5.61.
+- `1a2d3712` B: no two pumpkins alike.
+  - Each pumpkin's seed salted with its place (a new varying `vPkS` from `aOffset` in PROP_VERT), so two pumpkins placed with one seed still differ. The nearest same-design pair is now 1.96 m apart (was 1.12 m).
+  - Six faces: scowl triangles, round eyes with a jagged grin, crescent eyes with one tooth, sad triangles, round eyes with an O, crescent eyes with a jagged grin.
+  - The rind's thickness in each cut (lower face lit flesh, upper face dark); the candle deep orange-red at the cut's edge and hottest in the middle.
+  - Bodies squat, tall or lopsided with their own lobes, seated with a dark underside; warts on one in three, a scar or a dried crack on one in six.
+- Slots: courtyard floor 2368 -> 2455 (+3.7%), gate and pond 3218 -> 3317 (+3.1%), pumpkin prop 3410 -> 3433 (+0.7%).
+- Link: over the brief's budget. Courtyard floor +8.5% (0.796 -> 0.860 s), gate and pond +5.4%, the pumpkin prop +11% (2.065 -> 2.302 s). That cost is spread across all of B. All are far under the 4 s and 12 s ceilings.
+- Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges, motes and actors off (new = A courtyard and pond, B gate and patch): **5-3**.
+
+| Room | Judge 1 | Judge 2 | pumpkins (1 / 2) | paving (1 / 2) |
+|---|---|---|---|---|
+| courtyard | new by 1 | OLD by 1 | new / OLD | OLD / OLD |
+| gate | new by 1 | new by 1 | new / new | new / new |
+| patch | new by 1 | new by 1 | new / new | = / = |
+| pond | OLD by 1 | OLD by 2 | new / OLD | OLD / OLD |
+
+- The faces won wherever they read as carved. They lost where the near faces were the cute kinds: "a round 'O O o' ghost face and two '^^' crescent smiles" (judge 2, courtyard); "repeats one cute round-eyed smile on every lantern" (judge 2, pond, where the salt happened to give several lanterns round eyes). Judge 1, even where the new build won: "several are closed-eye '^ ^' grins that read too cute for a moonlit painting".
+- The paving lost in the courtyard and pond with both judges. The old near joints are "wider, wavering, broken dark joints that read as worn laid stone"; the new are "thin straight ruled lines". The gate's paving won with both on stone-to-stone tone ("some flags turn a cool slate grey among the tan").
+- Judge 2 measured the new far, moonlit pond paving about 11% softer.
+- Judge 1: "the cut is still a flat pale-yellow shape with no visible rind thickness, no inner wall catching the light and no hot core fading to a cooler edge".
+
+Named next:
+- keep the variety but drop the cute face types: every face knife-cut, crooked, asymmetric and slightly sinister, with ragged teeth, and no round or crescent emoji eyes (both);
+- each cut with real depth: a lit inner wall on the far side, a dark rind band on the near side, the glow hottest at the centre (both);
+- the old wide, broken near joints kept together with the new per-stone tone, and the far paving as crisp as the near (both).
+
+Not merged: the pond went to the old build with both judges, and the paving, half of the repair, lost in two of its three rooms with both. It continues as repair 164b on 164's branch: the round and crescent faces replaced by knife-cut ones, the cut given depth, the near joints back to the old width with the per-stone tone kept, and the link cost brought down.
