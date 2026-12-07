@@ -33036,13 +33036,13 @@ float pkFace(vec2 m, vec3 F, float seed){
   float ke = mix(kA, kB, abs(sd - step(0.5, fract(seed*5.13))));
   vec4 o = step(abs(vec4(ke) - vec4(0.0, 1.0, 2.0, 3.0)), vec4(0.5));
   float hs = mmHash11(seed*3.9 + sd*1.7 + 0.2), hs2 = fract(hs*7.31);
-  float w = dot(o, vec4(0.20, 0.18, 0.17, 0.23))*(0.88 + 0.24*hs);
+  float w = dot(o, vec4(0.20, 0.20, 0.17, 0.23))*(0.88 + 0.24*hs);
   float sz = 1.00 + 0.28*hs2;
   vec2 e = vec2(abs(f.x) - 0.34 - 0.04*(fract(hs*13.7) - 0.5),
                 f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
   e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
   e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5);
-  float d = pkEye(e, w, dot(o, vec4(0.0, 0.31, 0.22, 0.05))*sz, dot(o, vec4(0.27, 0.0, 0.12, 0.06))*sz,
+  float d = pkEye(e, w, dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz,
                   dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
   /* the mouth: a wide grin (q.x), a scowl (q.y), a crooked grin (q.z) */
   vec3 q = vec3(step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5),
@@ -33051,7 +33051,7 @@ float pkFace(vec2 m, vec3 F, float seed){
   float hm = mmHash11(seed*7.7 + 0.9);
   float sg = step(0.5, hm)*2.0 - 1.0;
   float mw = dot(q, vec3(0.64, 0.56, 0.60));
-  float op = dot(q, vec3(0.20, 0.17, 0.18));
+  float op = dot(q, vec3(0.20, 0.21, 0.19));
   float gx = f.x - (fract(hm*9.1) - 0.5)*0.08 - q.z*sg*0.05;
   float xn = gx/mw;
   float yc = dot(q, vec3(-0.31, -0.26, -0.29)) + dot(q, vec3(0.55, -0.32, 0.40))*gx*gx
@@ -48559,6 +48559,7 @@ float gBedLeaf;
    dark foot, and the reveal of its arch */
 float gPkOn, gPkLobe, gPkRib, gPkStem, gPkLeaf, gPkCut, gPkNear;
 float gPkRm;   // (round 61 repair 164 B: the rind's cut face in a carved cut -- > 0 its lower edge, lit by the candle; < 0 its upper, in shade)
+float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cut's edge, 1 at its heart -- the candle's hot core)
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
 float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
@@ -48592,7 +48593,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   if (shape > 24.5 && shape < 25.5) { gBedLeaf = 0.0; return 0.0; }   // (repair 136: gfDraw paints it)
 #endif
   gBedLeaf = 0.0;
-  gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0; gPkRm = 0.0;
+  gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0; gPkRm = 0.0; gPkCz = 0.0;
   gYewTop = 0.0; gYewFoot = 0.0; gYewRev = 0.0; gYewDead = 0.0; gYewCl = 0.5; gTbOk = 0.0;
   gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
 #if MM_WINGS == 1
@@ -50109,8 +50110,22 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          lower edge its face turned up to the eye and lit by the candle, on
          its upper edge turned down and in shade. Which edge, by the cut's
          own field turned up the screen) */
-      float rw164 = max(0.008*H, 1.2*ew);
-      gPkRm = cut*(1.0 - smoothstep(0.5*rw164, rw164, -fd))*clamp(-2.0*dFdy(fd)/max(mpp.x, 1e-5), -1.0, 1.0);
+      /* (REPAIR 164b B, 164's judge 1: "a flat pale-yellow shape with no
+         visible rind thickness, no inner wall catching the light and no hot
+         core fading to a cooler edge". Measured in PIXELS in from the cut's
+         edge, by the cut's own field over its own screen gradient (the
+         faces' fields are sheared and scaled, so metres were a different
+         width on every edge): the FAR wall, the cut's lower edge, a band of
+         lit flesh 1.2% of the pumpkin's height and never under a pixel; the
+         NEAR one, its upper edge, the rind's dark band 0.8%; and the depth inside the cut past the
+         wall, for the candle's heat) */
+      float gl164 = max(length(vec2(dFdx(fd), dFdy(fd))), 1e-7);
+      float dIn = -fd/gl164, ny = -dFdy(fd)/gl164;
+      float pxH = H/ew;
+      float wL = max(0.012*pxH, 1.0), wD = max(0.008*pxH, 0.8);
+      gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.15, 0.55, ny)
+                 - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.15, 0.55, -ny));
+      gPkCz = smoothstep(0.3*wD, wL + 0.022*pxH, dIn);
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -51771,10 +51786,13 @@ void main(){
        it was at the cuts' mean; the rind's lit lower face a pale flesh, its
        upper face dark. Inside the pumpkin only) */
     {
-      float core = pkCore;
+      /* (164b B: and the heat by the depth in each cut -- a deep
+         orange-red at every edge, hot yellow at the cut's heart, hotter yet
+         toward the body's middle where the flame is; the lit far wall a warm
+         flesh, the near band the dark rind) */
       float rLo = max(gPkRm, 0.0), rHi = max(-gPkRm, 0.0);
-      pkEmit = mix(vec3(0.92, 0.20, 0.03), vec3(1.00, 0.49, 0.11)*1.45, core)*gPkCut*(1.0 - rLo - rHi)
-             + vec3(1.00, 0.62, 0.28)*0.90*rLo*gPkCut
+      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, vec3(1.00, 0.53, 0.14)*(1.65 + 0.25*pkCore), gPkCz)*gPkCut*(1.0 - rLo - rHi)
+             + vec3(0.95, 0.50, 0.20)*0.80*rLo*gPkCut
              + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
     }
   }
