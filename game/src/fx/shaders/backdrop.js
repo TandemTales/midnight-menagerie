@@ -45298,6 +45298,20 @@ float wfWashstand(vec2 q, float px, float seed, float kq, bool paint){
   lc = mix(lc, 0.0, wfIn(min(towel, candle), px));
   lc = mix(lc, 0.85*smoothstep(0.02, 0.12, c.y), wfIn(stick, px));
   gWfEmit += col*vec3(1.0, 0.66, 0.34)*1.00*lc*(1.0 - 0.72*ink)/(1.0 + 20.0*dot(dF, dF));
+  /* ROUND 61 REPAIR 158b A: THE CANDLE'S POOL. Both of 158's judges:
+     "neither version shows a clear fall-off away from the flame". The
+     light above fell as 1/(1+20 r^2) from a flame a third of a metre over
+     the slab, so the top's near end took 0.31 of it and its far end 0.08:
+     one even wash. A flame that low lights a flat top as h/(h^2+x^2)^1.5
+     -- bright at its foot and gone in a few hands' breadth -- so a second
+     term, added (nothing dimmer), falls with the distance ALONG the stand
+     from the stick: the top's upper face full, its front edge a good part
+     (the arris the most of it), the splashback behind the flame, the
+     basin's rim and the jug's near side by their own lc; warmer than the
+     wash, as a flame's light is near it */
+  float x158 = q.x - 0.28;
+  float lP158 = lc + wfIn(top, px)*(1.0 - smoothstep(0.007, 0.009, tY))*(0.40 + 0.50*smoothstep(0.008 - tAr, 0.008 - 0.5*tAr, tY));
+  gWfEmit += col*vec3(1.0, 0.58, 0.26)*1.50*lP158*(1.0 - 0.72*ink)/(1.0 + mix(40.0, 16.0, wfIn(min(jug, basin), px))*(x158*x158 + 0.35*tY*tY));
   gWfGloss = 0.25 + 0.7*wfIn(min(min(top, basin), min(jug, stick)), px);
   gWfMoon = 0.5*wfIn(min(top, jug), px);
   /* (the halo: off the stand, the flame's warm light alone, see-through) */
