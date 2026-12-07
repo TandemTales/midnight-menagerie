@@ -39553,6 +39553,26 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          the top sits on the prop ceiling's knee, where a mark laid in the
          albedo is pressed out) */
       float tS = (0.88 + 0.24*smoothstep(-1.0, 1.0, kk*o.x/bL))*(1.0 - 0.04*lodS);
+      /* (round 61 repair 150k B -- both repair 150j judges, named next:
+         "larger-scale light and shade across each top (a raised tuft lit, a
+         sunken hollow darker) so the mass reads before the strokes do". The
+         top's own value, under its stalks, shaped into 150j's patches as
+         lumps: 150j's tuft-to-hollow profile read at this pixel, not at a
+         stalk's centre -- each tuft a broad lump, its crown up, the hollow
+         between two a clear step down, and each lump's flank toward the lamp
+         lit, its far flank falling off. Soft only by its own shape: no noise,
+         and its stalks already denser and longer over the crowns) */
+      float uX = (o.x + bL - 0.5*(o.y - bH))/(0.5*bL);
+      uX += 0.22*sin(uX*2.1 + sB);
+      float iX = floor(uX), tX = clamp((fract(uX) - 0.20)/0.60, 0.0, 1.0);
+      float sX = (2.0*mod(iX, 2.0) - 1.0)*(2.0*step(0.5, fract(sB*0.46)) - 1.0);
+      float aX = 0.55 + 0.45*fract(iX*0.618 + sB*0.29), bX = 0.55 + 0.45*fract(iX*0.618 + 0.618 + sB*0.29);
+      /* (the four patches' mean taken off, so each top's mean holds: each
+         boundary's height c(k), the patches between them by turns -- and a
+         point over, what the lit colour's knee takes back off the crowns) */
+      float c0X = fract(sB*0.29), mX = (2.0*step(0.5, fract(sB*0.46)) - 1.0)*0.45*(-c0X + 2.0*fract(c0X + 0.618) - 2.0*fract(c0X + 1.236)
+                + 2.0*fract(c0X + 1.854) - fract(c0X + 2.472))/8.0;
+      tS *= 1.01 + 0.18*(sX*mix(aX, -bX, tX*tX*(3.0 - 2.0*tX)) - mX) + 0.20*clamp(kk, -1.0, 1.0)*sX*(aX + bX)*tX*(1.0 - tX);
       /* (the seams over it shallow: no tufts, a soft break, gapped -- 150i B:
          a third as deep, so the courses no longer rule the top in boards) */
       float b0f = fract(bk0);
