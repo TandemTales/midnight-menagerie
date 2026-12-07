@@ -35747,9 +35747,20 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float hh2 = clamp(0.5 + 0.5*(u2b - b2)/0.07, 0.0, 1.0);
       float aS2 = atan(cm.y - 0.25, cm.x - 0.21);
       float s2 = max(mix(u2b, b2, hh2) - 0.07*hh2*(1.0 - hh2) + 0.007*sin(aS2*6.0 + seed*1.7) + 0.004*sin(aS2*13.0 + seed), -cm.y);
-      float neck = mmBox(cm - vec2(0.165, 0.555), vec2(0.045 + 0.02*smoothstep(0.52, 0.62, cm.y), 0.060), 0.02);
+      /* (round 61 repair 157c B, 157b's judge 2: "the right basket's rim
+         shows through the sack's tied neck". Not a layering trap: the neck
+         ended flat at 0.615 where the two tufts' round undersides only
+         touched it, so a slit a pixel or two high ran across the neck under
+         the tufts and a wedge at each side -- and the right basket's lit rim
+         lies at exactly that height behind it. The neck now runs up under
+         the tufts, so the gathered cloth is solid from the tie to the ears) */
+      float neck = mmBox(cm - vec2(0.165, 0.5675), vec2(0.045 + 0.02*smoothstep(0.52, 0.62, cm.y), 0.0725), 0.02);
       /* its ears: the cloth above the tie flared in two tufts */
-      float tuft = min(wfEll(cm - vec2(0.125, 0.645), vec2(0.055, 0.030)), wfEll(cm - vec2(0.205, 0.652), vec2(0.050, 0.034)));
+      /* (157c B: and the cloth gathered between the two ears, so the V
+         between them is shallow and the rim behind does not run on through
+         it at the tufts' height) */
+      float tuft = min(min(wfEll(cm - vec2(0.125, 0.645), vec2(0.055, 0.030)), wfEll(cm - vec2(0.205, 0.652), vec2(0.050, 0.034))),
+                       wfEll(cm - vec2(0.166, 0.650), vec2(0.042, 0.026)));
       float tie = mmBox(cm - vec2(0.165, 0.545), vec2(0.060, 0.012), 0.006);
       float tieEnd = wfSeg(cm, vec2(0.215, 0.540), vec2(0.250, 0.470), 0.006);
       /* the CROCK, beside them on the flags: its body, shoulder and lip,
