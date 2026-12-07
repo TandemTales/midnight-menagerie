@@ -3922,3 +3922,39 @@ Named next:
 - the old wide, broken near joints kept together with the new per-stone tone, and the far paving as crisp as the near (both).
 
 Not merged: the pond went to the old build with both judges, and the paving, half of the repair, lost in two of its three rooms with both. It continues as repair 164b on 164's branch: the round and crescent faces replaced by knife-cut ones, the cut given depth, the near joints back to the old width with the per-stone tone kept, and the link cost brought down.
+## Repair 150k: the bale tops calm warm straw with no blots, broad lumps under the stalks, loose stalks over the front edge (4-0)
+
+Brief: `C:/UILOOP/s22/BRIEF-150k.md`. It came from 150j's judges and survey 52. The tops still carried white flecks and pale glare at the twines, dark blots between stalks, and lumps too small to read; they ended on a clean slab edge.
+
+- What draws them: `ydBalesPaint` (shape 40) in the kennels prop program.
+- `a3522c7e` A: warm caps, no blots.
+  - 150j's gap cells no longer draw their 3 px dark mark, so the top's base shows between the stalks.
+  - A short stalk's shade pen is lighter (0.55 at the shortest).
+  - Each lit pen's lift is capped (ltT <= 1.30), and the top's lit multiplier goes through a knee: past 1.45 it climbs at a fifth of the rate. Lit stalks are warmer (blue -7.5%).
+- `bf070def` B: lumps before strokes.
+  - The top's base value follows 150j's own tuft and hollow patches, read at the pixel instead of at each stalk's centre: 2-3 lumps per bale, +/-18% on the lit colour, with the flank facing the key lit and the far flank falling off.
+  - Each bale's patch mean is subtracted analytically (+1% for the tone curve). No noise tap.
+- `0085be5c` C: loose over the edge.
+  - One extra stalk evaluation along the front and side arrises: a stalk per 0.4 of 150j's cell, one cell in eight bare (pitch 9-14 px at 1x).
+  - Each leans 50-70 degrees off the arris, most of its length out over the edge. They are lit like the top's stalks.
+- Slots: kennels prop DXBC 8977 -> 9122 (+1.6%). Link in the fast state +0.8% (12.20 -> 12.30 s minimum; the machine was bimodal).
+- Measured per bale (motes off, TIP -> 150k):
+  - near-white stalk pixels (B > 0.55 R) 21-215 -> 0-53, and 0-1 on five of six;
+  - pixels over the cap (TIP p95 + 5) fell but did not reach 0 (41-148): warm gold in the lamp's hot spot, where the bare base already sits at or above the cap;
+  - top means within +/-3 of TIP; every top still at least +40 over its front;
+  - fine local contrast fell 10-17% on every bale. The builder flagged that the strokes read quieter and softer at 1x.
+- Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. Foyer 0 px; only the bales' region changed.
+
+Paired, two blind judges, motes off (new = A kennels, B washroom): **4-0**, every room and every group (mass, straw) by 1 with both.
+
+- Judge 2: the old tops "are spattered with pale white dashes and, on the far upper bale, a whitish blotch"; the new stalks "vary in length and angle and the ones at the front edge droop over it as loose ends tying top to side".
+- Judge 1: the old tops "carry a few dark brown blots" and "a pale, near-white cluster of strokes beside the right-hand twine that reads as a glare patch"; the new "ends hang loose over the edge in varied lengths, which sells 'loose straw seen from above'".
+- Judge 1 also: "The brighter top strokes are actually closer to separate stalks, so the ideal is the loser's top with the winner's edge."
+
+Named next:
+- real value structure on the top: clumped lighter tufts with dark gaps between, darker hollows as soft shadows rather than spots (both);
+- the top stalks drawn as clearly as before, with more varied lengths and more crossing (judge 1);
+- loose ends over the side and back edges and the corners too, a few stray stalks at the bale's foot (both);
+- the top's straw continuing the side's layered straw at the arris, so top and side read as one bale and not a lid on a box (judge 2).
+
+Merged as `665c8067`. Verify on the merge: link-queue 104 variants 0 failures, kennels 69 passed, grounding PASS, steam-deck exit 0; the tip matches the builder's after-captures (0 px > 8 in foyer, kennels and washroom) and the windowed run matches the tip.
