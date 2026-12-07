@@ -33208,6 +33208,12 @@ float pkTri(vec2 p, float w, float h){
    and one mouth, the design's numbers taken by weights -- no branch per
    design */
 float gPkFv = 0.0;   // (164b B: the cut's own up and down at this pixel, set by pkFace)
+/* (ROUND 61 REPAIR 164c A, 164b's judge 2: "the glow smears a far face
+   into a bright smudge". How much of a face's fine cutting its size on the
+   screen carries, set by reliefH before pkFace: 1 a near face as it was, 0
+   a far one -- its teeth and its nose left out, its eyes and its mouth cut
+   a little larger, so a far face is a few bold cuts and not a speckle) */
+float gPkLd = 1.0;
 float pkEye(vec2 p, float w, float h, float hb, float ax, float bx){
   vec2 n1 = normalize(vec2(-h, ax + w)), n2 = normalize(vec2(h, w - ax));
   vec2 n3 = normalize(vec2(hb, bx - w)), n4 = normalize(vec2(-hb, -w - bx));
@@ -33225,12 +33231,12 @@ float pkFace(vec2 m, vec3 F, float seed){
   float ke = mix(kA, kB, abs(sd - step(0.5, fract(seed*5.13))));
   vec4 o = step(abs(vec4(ke) - vec4(0.0, 1.0, 2.0, 3.0)), vec4(0.5));
   float hs = mmHash11(seed*3.9 + sd*1.7 + 0.2), hs2 = fract(hs*7.31);
-  float w = dot(o, vec4(0.20, 0.20, 0.17, 0.23))*(0.88 + 0.24*hs);
-  float sz = 1.00 + 0.28*hs2;
+  float w = dot(o, vec4(0.20, 0.20, 0.17, 0.23))*(0.88 + 0.24*hs)*mix(1.08, 1.0, gPkLd);
+  float sz = (1.00 + 0.28*hs2)*mix(1.08, 1.0, gPkLd);
   vec2 e = vec2(abs(f.x) - 0.34 - 0.04*(fract(hs*13.7) - 0.5),
                 f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
   e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
-  e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5);
+  e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5)*gPkLd;
   float eh = dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, ehb = dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz;
   float d = pkEye(e, w, eh, ehb, dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
   float fv = (2.0*e.y - eh + ehb)/(eh + ehb);
@@ -33241,7 +33247,7 @@ float pkFace(vec2 m, vec3 F, float seed){
   float hm = mmHash11(seed*7.7 + 0.9);
   float sg = step(0.5, hm)*2.0 - 1.0;
   float mw = dot(q, vec3(0.64, 0.56, 0.60));
-  float op = dot(q, vec3(0.20, 0.21, 0.19));
+  float op = dot(q, vec3(0.20, 0.21, 0.19))*mix(0.90, 1.0, gPkLd);   // (a far mouth with its teeth gone: as much open cut as before, in one bold shape)
   float gx = f.x - (fract(hm*9.1) - 0.5)*0.08 - q.z*sg*0.05;
   float xn = gx/mw;
   float yc = dot(q, vec3(-0.31, -0.26, -0.29)) + dot(q, vec3(0.55, -0.32, 0.40))*gx*gx
@@ -33252,11 +33258,11 @@ float pkFace(vec2 m, vec3 F, float seed){
      broken off */
   float tu = gx*dot(q, vec3(4.6, 3.6, 3.4)) + fract(hm*5.7);
   float ht = mmHash11(floor(tu) + seed*1.37), hb = mmHash11(floor(tu + 0.5) + seed*2.11 + 5.3);
-  float tT = clamp(1.5 - 3.0*abs(fract(tu) - 0.5 + 0.2*(ht - 0.5)), 0.0, 1.0)*step(0.30, ht)*(0.5 + 0.5*fract(ht*7.7));
-  float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3));
+  float tT = clamp(1.5 - 3.0*abs(fract(tu) - 0.5 + 0.2*(ht - 0.5)), 0.0, 1.0)*step(0.30, ht)*(0.5 + 0.5*fract(ht*7.7))*gPkLd;
+  float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3))*gPkLd;
   float dM = max(max(f.y - (yc + oo - 0.95*oo*tT), (yc - oo + 0.80*oo*tB) - f.y)*0.60, abs(gx) - mw);
   /* a nose on four of the six, a small triangle set a little off true */
-  float dN = pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5));
+  float dN = pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5) + step(gPkLd, 0.5));
   /* (164b B: and where in its cut this pixel is, up and down -- +1 its
      top, -1 its bottom -- for the far wall and the near band, read off the
      cut itself and not off a screen derivative, the link's) */
@@ -50477,9 +50483,17 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* (a leaf's veins: drawn now, in main() -- repair 119) */
     float cut = 0.0, near = 0.0;
     if (pkCarved(seed) > 0.5) {
+      /* (ROUND 61 REPAIR 164c A, 164b's judges: "the glow smears a far face
+         into a bright smudge"; "a thicker rind wall with the glow brightest
+         deep inside". The cut's outline a HARD edge, a pixel across and not
+         two; a far face cut simpler (gPkLd); and the candle's light through
+         the rind held off the cut's own edge -- the 3 px of rind round each
+         cut take a third of it, so the glow stays in the cut and the rind
+         reads as a wall round it) */
+      gPkLd = smoothstep(34.0, 80.0, H/ew);
       float fd = pkFace(m, F, gPkS);
-      cut = smoothstep(ew, -ew, fd) * onB * (1.0 - onS);
-      near = exp(-max(fd, 0.0)/(0.045*H)) * onB * (1.0 - onS);
+      cut = smoothstep(0.55*ew, -0.55*ew, fd) * onB * (1.0 - onS);
+      near = exp(-max(fd, 0.0)/(0.045*H)) * mix(0.30, 1.0, smoothstep(1.0, 3.2, max(fd, 0.0)/ew)) * mix(0.20, 1.0, gPkLd) * onB * (1.0 - onS);
       h -= cut * 0.030*H;
       /* (repair 164 B: the RIND'S THICKNESS seen in each cut -- a band of
          it in from the cut's edge, at least a pixel and a half: on the cut's
@@ -50496,10 +50510,13 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          wall, for the candle's heat) */
       float dIn = -fd/max(mpp.x, 1e-5), ny = -gPkFv;
       float pxH = H/ew;
-      float wL = max(0.012*pxH, 1.0), wD = max(0.008*pxH, 0.8);
+      /* (164c A: the lit far wall 1.7% of the pumpkin's height, where it was
+         1.2%; on a far face a pixel's wall at most, so the cut keeps its
+         shape) */
+      float wL = max(0.017*pxH, mix(0.7, 1.0, gPkLd)), wD = max(0.008*pxH, mix(0.5, 0.8, gPkLd));
       gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.0, 0.45, ny)
                  - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.0, 0.45, -ny));
-      gPkCz = smoothstep(0.3*wD, wL + 0.015*pxH, dIn);
+      gPkCz = smoothstep(0.3*wD, wL + 0.010*pxH, dIn);   // (164c A: the heat from past the wall in, the heart the hottest)
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -52306,7 +52323,8 @@ void main(){
          toward the body's middle where the flame is; the lit far wall a warm
          flesh, the near band the dark rind) */
       float rLo = max(gPkRm, 0.0), rHi = max(-gPkRm, 0.0);
-      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, vec3(1.00, 0.53, 0.14)*(1.75 + 0.25*pkCore), gPkCz)*gPkCut*(1.0 - rLo - rHi)
+      /* (164c A: and a near face's heart a step hotter, the brightest of the cut deep inside it; a far one's as it was, so its bolder cut does not bloom wider) */
+      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, mix(vec3(1.00, 0.53, 0.14)*(1.75 + 0.25*pkCore), vec3(1.00, 0.55, 0.15)*(1.95 + 0.30*pkCore), gPkLd), gPkCz)*gPkCut*(1.0 - rLo - rHi)
              + vec3(0.95, 0.50, 0.20)*0.80*rLo*gPkCut
              + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
     }
