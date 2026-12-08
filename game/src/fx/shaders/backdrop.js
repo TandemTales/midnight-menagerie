@@ -16090,43 +16090,10 @@ void main(){
     float sill = smoothstep(0.62, 0.10, q.y);         // and its near edge
     vec3 beyond = uDeep * 0.16 * uGain
                 + uOpenGlow * uGain * uOpen * (far*far*0.34 + sill*0.30);
-#if MM_P168
-    /* ROUND 61 REPAIR 168 C: EACH SIDE DOOR A DIM CORRIDOR IN DEPTH. "Flat
-       cyan-gradient arches", "a light source with no cause". What a door in
-       the parlour's back wall opens on is a passage: 2 m wide, running 5 m
-       back, the pixel's own ray through the opening (vWorld from uCamera)
-       run to whichever of its floor, the side wall it heads for or its end
-       it meets first -- so the floor and the one side wall the eye can see
-       recede to the room's own vanishing point, and its vault is lost in
-       the dark over the arch. The passage is the same cool as before, the
-       floor and the wall falling off as they go -- the reveal, the wall's
-       first 0.30 m, the brightest of it, beside the arch -- and its end,
-       where the cool comes from, a faint even light of its own. */
-    if (uFar > 0.5) {
-      vec3 rd = vWorld - uCamera;
-      float sx = rd.x > 0.0 ? 1.0 : -1.0;
-      float xc = q.x > uSize.x*0.5 + uSubjX ? uDoorX + uSubjX : uSubjX - uDoorX;
-      float tW = (xc + sx - vWorld.x)/rd.x;
-      tW = tW < 0.0 ? 1e4 : tW;
-      float tE = -5.0/rd.z;
-      float tF = (0.10 - vWorld.y)/min(rd.y, -1e-5);
-      float tm = min(min(tE, tW), tF);
-      float sD = 5.0*tm/tE;
-      float onF = step(tF, tm), onW = step(tW, tm)*(1.0 - onF);
-      float fall = 1.0/(1.0 + 0.45*sD);
-      beyond = uOpenGlow*uGain*uOpen*(0.045 + onF*(0.40*fall*fall + 0.005) + onW*(0.12*fall - 0.020))
-             + uDeep*0.10*uGain;
-      col = mix(col, beyond, inside);
-    } else {
-      col = mix(col, beyond, inside);
-      col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
-    }
-#else
     col = mix(col, beyond, inside);
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
     col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
-#endif
     col += uOpenGlow * uGain * uOpen * 0.11
          * smoothstep(1.30, 0.0, abs(a)) * (1.0 - inside)
          * (0.35 + 0.65*smoothstep(3.2, 0.2, q.y));
