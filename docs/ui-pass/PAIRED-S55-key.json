@@ -1,0 +1,8 @@
+{
+ "source": "S55 (f17e62db) vs S54 (b82387f8), survey captures (motes on, actor off)",
+ "SURVEY-room-foyer-parlor": "new=A",
+ "SURVEY-room-greenhouse-conservatory": "new=A",
+ "SURVEY-room-hedge-hedge": "new=B",
+ "SURVEY-room-pumpkin-courtyard": "new=B",
+ "note": "bathhouse differed 9060 px only where S54 had a one-frame white blotch on the floor (x 223-325, y 692-795); no merge touched it; not paired"
+}

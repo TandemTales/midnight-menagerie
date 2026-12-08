@@ -1,0 +1,32 @@
+SURVEY-room-foyer-parlor: A by 2 -- the back wall's oak panelling runs into both corners and flanks the fireplace in A, so the whole far wall reads as a lit room, where B lets both corners fall to a near-black papered mottle with only a dim clock and candelabra in it.
+SURVEY-room-greenhouse-conservatory: A by 2 -- A's glass walls show a night garden behind them (palm and round-tree silhouettes, a horizon line and slanted moon shafts across the panes), so the side and far walls have depth, where B's panes are a flat dark blue-green sheet with rain streaks.
+SURVEY-room-hedge-hedge: A by 1 -- on the long far hedge A's face is rounder staggered clumps lit on their upper rims, with the crown hanging over the face in clumps, where B's face clumps are sheared sideways into flat scale-like smears and its crown sits more as a pale separate band.
+SURVEY-room-pumpkin-courtyard: B by 2 -- B's near floor at the foot of the frame stays lit, readable brown slabs (A's centre foot goes to black under the hay bale's shadow), and B's jack-o'-lanterns have cut faces with a lit orange inner rim and noses, where A's are flat stencilled holes.
+
+### PATTERN
+The better versions fill a region that the worse version left as a dark or flat void (parlour corners, greenhouse glass, the courtyard's near floor) with drawn, lit structure: panels, a garden seen through glass, slabs. They also give objects a modelled edge, such as the pumpkins' cut rims and the hedge's rim-lit clumps, where the losers have a flat cutout or a smear. Next, to get closer to the samples: (1) clean up the drawn edges. The parlour's corner panel gilt rules are wavy and broken, the hedge clumps stair-step, and the pumpkin cut rims alias. (2) Add a low fill light, so that the far ends of walls (the hedge faces away from the lamps, the parlour's lower dado) keep legible darks instead of near-black. (3) Give the backdrops more drawn detail. The greenhouse's garden silhouettes are soft flat blobs and the hedge crown is still a paler band lit apart from the face; both should read as painted objects with edges.
+
+## Per-region notes
+
+### SURVEY-room-foyer-parlor (winner A)
+- Left back wall and corner (x 85-300, y 60-330): A is better. Tall oak panels with lit mouldings run to the corner, and the clock and candelabra stand against panelling. In B this is a dark, papered, near-black region. What's wrong with A: the panels' gilt edges wobble and break up like aliased lines instead of straight rules, and the panels' lower halves are still quite dark.
+- Right back wall and corner (x 1000-1230, y 60-330): A is better, for the same reason. Two-and-a-half oak panels run to the corner behind the vitrine, where B fades to a dark mauve paper. What's wrong with A: the same wavy gilt rules, and the rightmost panel is cut by the frame edge at x ~1215.
+- Panels flanking the fireplace (x 420-560 and 780-900): A is better on balance. Its oak tone is warm and consistent with the corners. B's panels have a deeper dark shadow line at the bolection, which reads as more relief, but B's ground there is a pinkish, slightly milky paper. What's wrong with A: the shadow line is shallower than B's, so the panels read as flatter.
+- No differences on the floor, carpet, chairs or ceiling.
+
+### SURVEY-room-greenhouse-conservatory (winner A)
+- Far wall glass (x 260-1020, y 20-300): A is better. Dark shrub, palm and vine silhouettes stand behind the glass with a horizon line, and moon shafts light some panes. B's glass is flat and empty. What's wrong with A: the silhouettes are soft, featureless blobs with no edge or leaf detail. The moonlit panes go a little grey and pale around the hanging pots, and that edges toward milky.
+- Right side wall glass (x 1020-1280, y 0-320): A is better. Palm fronds and tree shapes are seen through the curved glass. What's wrong with A: the same softness, and the shapes darken toward the column with little separation from the ironwork.
+- Left side wall glass (x 0-260, y 0-360): A is better, though only slightly. Faint tree silhouettes stand behind the column. What's wrong with A: this region is nearly black at its foot, and the silhouettes barely register.
+- Floor, planters, fountain and railing: no real difference. B's whole frame is slightly darker (mean 35.6 vs 39.8), almost entirely from the glass.
+
+### SURVEY-room-hedge-hedge (winner A)
+- Long far hedge face (x 270-790, y 140-340): A is better. The clumps are rounder, vary in size and are lit along their upper rims, with dark pockets between them, so they read as foliage. B's clumps are stretched sideways into flatter, scale-like shapes that streak across the face. What's wrong with A: the face's right half falls to near-black away from the lamp, and the clump edges stair-step at 1280x800.
+- Crown of the long hedge (x 270-790, y 125-175): A is better, though only slightly. Its crown spills into the face in hanging clumps along most of its length. B's crown has a pale flat top band with a harder lower edge in places. What's wrong with A: the crown is still a paler, more mint band lit separately from the face.
+- Far hedge behind the statue and the right block end (x 790-925, y 150-340): this is close; A is better, though only slightly. Its crown clumps hang over the face and the block's end is rounded. What's wrong with A: the face behind the statue is a flat dark mass with little clump structure.
+- No differences on the path, lawn, urns, bench or sky.
+
+### SURVEY-room-pumpkin-courtyard (winner B)
+- Near floor at the frame foot (x 300-960, y 700-800): B is better. Its slabs stay lit, warm brown with legible joints (region mean 34 vs 22). In A the centre goes nearly black under the hay bale's shadow, so the floor falls away at the frame foot. What's wrong with B: one slab has a dark blotch (x ~650, y ~780) that reads as a stain rather than as a shadow of anything.
+- Jack-o'-lantern carvings (every lit pumpkin, e.g. x 55-345 y 440-600; x 985-1215 y 580-700; x 330-450 y 300-380): B is better. Each cut has a thin lit orange inner rim, which gives the shell thickness, and several faces gain a nose and fuller teeth. A's cuts are flat, uniformly glowing stencils. What's wrong with B: the rims are a one-pixel even line that stair-steps on the diagonal eyes, so the cuts look outlined rather than bevelled, and the glow inside is flat.
+- Mid floor, wall, manor and sky: no visible difference; small luminance shifts (B about +1 overall) only.
