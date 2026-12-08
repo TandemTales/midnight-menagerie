@@ -20414,6 +20414,23 @@ void main(){
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
     pat = 0.55 - pat;
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
+#if MM_RUGK == 3
+    /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
+       judge 1: "the ceiling beams converge sharply above, and the floor
+       below them does not" -- past ten metres the boards were given up for
+       polished timber (resP, on the larger of the pixel's two runs, which up
+       the view is a board's length), though ACROSS the view a board is still
+       six pixels wide at the end wall. So where resP lets them go, the long
+       joints go on, drawn over the pixel's run across them, and each board
+       keeps a little of its own tone, so the boards beside the runner
+       converge with the beams over it. The near floor, where resP is 1, is
+       exactly as it was. */
+    {
+      float res166 = (1.0 - resP)*(1.0 - smoothstep(bw*0.18, bw*0.40, mpp.x));
+      pat -= (1.0 - smoothstep(0.004, max(0.012, mpp.x*1.3), jx)) * (0.44 + 0.18*uCrisp) * res166;
+      cellv = mix(cellv, mmHash11(bi*13.1 + uSeed), 0.55*res166);
+    }
+#endif
     /* the ends of a board darken where feet have crossed the joint */
     pat -= (1.0 - smoothstep(0.0, 0.40, jy)) * 0.10 * resP;
     /* ...and past that the boards are gone and the floor is polished timber
@@ -22843,6 +22860,9 @@ void main(){
   float rBord = 0.0, rGuard = 0.0, rMed = 0.0, rFr = 0.0;
   float rLine = 0.0, rLoz = 0.0;     // (round 31: the medallions' outlines and their lozenge, uRugDye)
   float rLzB = 0.0, rLzO = 0.0;      // (round 31 graft: the border's lozenge chain and its gold outline, uRugDye)
+#if MM_RUGK == 3
+  float rRod166 = 0.0, rTop166 = 0.0;   // (round 61 repair 166 B: the passage runner's stair-rod, and its lit top)
+#endif
   /* (the turf draws its own walk from the same two numbers: a carpet laid
      over grass would be a runner on a lawn) */
   /* (round 61 repair 108, the link budget: no room of the Bathhouse lays a
@@ -22876,7 +22896,19 @@ void main(){
     float aaY = max(mpp.y*1.2, 0.010);
     float rx  = abs(w.x - uRunX);
     float nearEnd = -uSpan.y*0.5 + 0.5;
+#if MM_RUGK == 3
+    /* ROUND 61 REPAIR 166 B: THE PASSAGE'S RUNNER RUNS TO THE DOOR. Survey
+       53's judge 1: "the red runner simply stops at a dark band" 3.2 m short
+       of the end wall, where the whole corridor points the eye. It is laid
+       to the far door's threshold now: the carpet, a brass stair-rod across
+       it (lit along its top), and the warp's ends past it as a short fringe
+       -- each at least a pixel up the view, which at the end wall is forty
+       centimetres -- and a hand's breadth of bare boards at the threshold */
+    float lF166 = max(0.10, 1.0*mpp.y);
+    float farEnd  =  uSpan.y*0.5 - 0.05 - lF166;
+#else
     float farEnd  =  uSpan.y*0.5 - 3.2;        // it stops short of the stair
+#endif
     /* (round 61 repair 137: in the three programs that lay a runner of their
        own, MM_RUND, the Turkey runner's chain of medallions, its guards and
        its border go into the floor's value no longer -- that chain of
@@ -22977,8 +23009,25 @@ void main(){
     rpat = mix(rpat, 1.34, guard);
     /* THE FRINGE at the far end: the mark that says this is woven and not
        painted on the boards. */
+#if MM_RUGK == 3
+    /* (repair 166 B: the fringe past the carpet's end, to the threshold --
+       its strands every 8 cm, over the pixel's own run up the view -- and
+       the rod across the carpet just short of it, its ends a little past
+       the selvedge, the upper half of its round the lit one) */
+    float tE166 = w.y - farEnd;
+    float fr = clamp((min(tE166 + 0.5*mpp.y, lF166) - max(tE166 - 0.5*mpp.y, 0.0))/max(mpp.y, 1e-4), 0.0, 1.0)
+             * (1.0 - smoothstep(uRunner - 0.02 - aaX, uRunner - 0.02 + aaX, rx))
+             * (0.30 + 0.70*step(0.45, fract(w.x*12.0)));
+    float hR166 = max(0.022, 0.5*mpp.y);
+    float yR166 = farEnd - hR166 - 0.02;
+    rRod166 = clamp((min(w.y + 0.5*mpp.y, yR166 + hR166) - max(w.y - 0.5*mpp.y, yR166 - hR166))/max(mpp.y, 1e-4), 0.0, 1.0)
+            * (1.0 - smoothstep(uRunner + 0.04 - aaX, uRunner + 0.04 + aaX, rx));
+    rTop166 = clamp((min(w.y + 0.5*mpp.y, yR166 + hR166) - max(w.y - 0.5*mpp.y, yR166))/max(mpp.y, 1e-4), 0.0, 1.0);
+    runner = max(max(runner, fr), rRod166);
+#else
     float fr = (1.0 - smoothstep(0.0, max(aaY*1.6, 0.20), abs(w.y - farEnd + 0.13)))
              * (0.30 + 0.70*step(0.45, fract(w.x*12.0)));
+#endif
 #if MM_RUGK != 0 && MM_RUGK != 5 && MM_RUGK != 1 && MM_RUGK != 3
     fr = 0.0;   // (round 41: the drugget and the matting are bound, not fringed; REPAIR r41: the passage's carpet is fringed)
 #endif
@@ -25108,7 +25157,10 @@ void main(){
       float p1 = 0.5*(rxP/Lx + w.y/Ly), p2 = 0.5*(rxP/Lx - w.y/Ly);
       float nI = 2.0/length(vec2(1.0/Lx, 1.0/Ly));       // p-units to metres, across a lattice line
       float dl = min(abs(fract(p1 + 0.5) - 0.5), abs(fract(p2 + 0.5) - 0.5))*nI;
-      float latD = mmLod(0.6, mpp.y);                      // the lattice resolved up the view
+      /* (round 61 repair 166 B: the trellis drawn on up the runner until a
+         lozenge is two pixels long -- its pattern compressing with the
+         distance, not given up for its mean at two and a half) */
+      float latD = smoothstep(2.0*mpp.y, 4.5*mpp.y, 0.6);  // the lattice resolved up the view
       /* a lozenge's own fill: the strip's centre ones the field's madder,
          the margins' halves a deeper oxblood */
       vec2 lc = vec2(fract(p1) - 0.5, fract(p2) - 0.5);
@@ -25197,6 +25249,10 @@ void main(){
     alb = mix(alb, rug*Lf*5.2*(0.80 + 0.30*cellv), runner*0.94);
 #else
     alb = mix(alb, rug*Lf*5.2*(0.90 + 0.20*cellv), runner*0.94*(1.0 - rkHole));
+#if MM_RUGK == 3
+    /* (repair 166 B: the stair-rod's brass, its upper half the lit one) */
+    alb = mix(alb, vec3(0.86, 0.62, 0.30)*Lf*(5.8 + 4.2*rTop166/max(rRod166, 1e-3)), rRod166);
+#endif
 #endif
     /* (round 25 graft, both judges on fight-foyer: "darken or interrupt the
        red runner where it passes under the enemy's HP bar, so the bar stays
