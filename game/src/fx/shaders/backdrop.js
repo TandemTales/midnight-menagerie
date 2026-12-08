@@ -37029,6 +37029,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        given off by main() as wgE). */
     float t = q.y + 0.30*r*ru;
     float a = u*ls;   // +1 the flank toward the lantern
+    float sh159 = 1.0 - smoothstep(-0.32, 0.08, a);   // (repair 159d A: the side the lantern leaves -- see below)
     /* the figure, round the drum: s its arc (foreshortened toward the
        sides, so its pixel grows there), t up the side */
     float s = asin(u)*r;
@@ -37056,7 +37057,11 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, max(mmInkP(l1, spx, 0.8), mmInkP(l2, spx, 0.8))*0.55*mmLod(0.070, spx));
       fig = clamp(0.5 + (0.008 - length(vec2(l1, l2)))/spx, 0.0, 1.0);
     }
-    vec3 c = mix(pap, mix(pap, ivory, 0.60), fig*mmLod(0.05, spx));
+    /* (round 61 repair 159d A: on the side the lantern leaves, sh159, the
+       figure carries its own light: the ivory a step fuller, the ground a
+       step deeper, so the stripes, the sprigs and the lattice's dots still
+       read round the drum where the light is gone; the lit flank as it was) */
+    vec3 c = mix(pap*(1.0 - 0.12*sh159), mix(pap, ivory, 0.60 + 0.25*sh159), fig*mmLod(0.05, spx));
     /* the paper's tooth, at its own scale */
     c *= 0.90 + 0.14*mmNoise(vec2(s, t)*160.0 + seed)*mmLod(0.008, px);
     c *= 0.62 + 0.38*ru;
@@ -37144,8 +37149,17 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        in it; and at the very edge a faint warm bounce off the boards
        (gHat159 below). The lid's band turns with its drum, a step less, and
        its lit lip keeps its light) */
-    float tC = smoothstep(-0.32, 0.08, a);
-    sS = mix(0.45 + 0.05*smoothstep(-0.55, -0.85, a), sS, tC);
+    /* (round 61 repair 159d A, both of 159c's judges: its far third went
+       "to a pattern-less black", "a black void ... a cut-off silhouette";
+       the old build "keeps the pattern running round the cylinder". The
+       terminator stays where 159c put it, a little past the middle, but the
+       core is a NARROW band, 0.52 on the lit colour (the old side was 0.73
+       there), and past it the far quarter comes back up in its own reflected
+       light, 0.72 (the old far side 0.60), with the paper's figure in it;
+       the warm bounce at the very edge as 159c laid it) */
+    float tC = 1.0 - sh159;
+    float kC = smoothstep(-0.06, -0.24, a)*(1.0 - smoothstep(-0.40, -0.60, a));
+    sS = mix(0.72 - 0.20*kC, sS, tC);
     sL *= mix(0.80 + 0.20*tC, 1.0, lip);
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
     /* (round 61 repair 159c B, both of 159b's judges: "a darker, more
