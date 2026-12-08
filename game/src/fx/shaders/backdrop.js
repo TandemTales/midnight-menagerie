@@ -1371,8 +1371,33 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   s += dent*0.80;
   float dped = q.y - 3.28 - (1.42 - adx)*0.34;
   float inPed = step(adx, 1.42)*step(3.27, q.y);
+#if MM_P168
+  /* ROUND 61 REPAIR 168 D: THE PEDIMENTS' RAKES DRAWN WITH THE PEN. "The
+     pediments stair-step": the raking cornice was a ridge a pixel or two
+     across, read back out of the 2x2 quads as a row of lit and unlit teeth.
+     Its relief is now ramped over two pixels at any angle (as mmRamp, seen
+     by every quad), the cornice is the doorcase's dressed stone (stoneM),
+     and its upper and lower arrises are pen lines (as mmPen), which stand
+     the relief's own stepped line down round them; the opening's arch and
+     the archivolt round it are inked the same way. Each field's pixel size
+     is taken once for all its lines (a distance's gradient is the same at
+     every offset of it). Nothing blurred: each line is one pixel. */
+  float gd168 = max(length(vec2(dFdx(dped), dFdy(dped))), 1e-6);
+  float pedR = inPed*clamp(0.5 + 0.5*(0.060 - abs(dped + 0.03))/gd168, 0.0, 1.0);
+  float tymp = inPed*clamp(0.5 - 0.5*dped/gd168, 0.0, 1.0);
+  s += tymp*0.40;
+  s += pedR*0.50;
+  float aq168 = gA168;
+  float ga168 = max(length(vec2(dFdx(aq168), dFdy(aq168))), 1e-6);
+  float arcR = clamp(0.5 + 0.5*(0.065 - abs(aq168 - 0.065))/ga168, 0.0, 1.0);   // the archivolt, 0.13 m of stone round the opening
+  vec4 pa168 = abs(vec4(dped - 0.030, dped + 0.090, aq168, aq168 - 0.130))/vec4(gd168, gd168, ga168, ga168);
+  vec4 pk168 = clamp(vec4(1.0, 1.0, 1.1, 1.0) - pa168, 0.0, 1.0)*vec4(0.55*inPed, 0.40*inPed*step(adx, 1.30), 0.50, 0.40);
+  gInk = max(gInk, max(max(pk168.x, pk168.y), max(pk168.z, pk168.w)));
+  gPen = max(gPen, clamp(2.0 - min(min(pa168.x, pa168.y) + 9.0*(1.0 - inPed), min(pa168.z, pa168.w))/1.5, 0.0, 1.0));
+#else
   s += inPed*(1.0 - smoothstep(-0.015, 0.015, dped))*0.40;
   s += inPed*(1.0 - smoothstep(0.035, 0.085, abs(dped + 0.03)))*0.50;
+#endif
   vec2 dp = vec2(dx, q.y - 5.05);
   s += sFrame(dp, vec2(0.64, 0.80), 0.11);
   float dcan = mmSolid(mmBox(dp, vec2(0.53, 0.69), 0.01));
@@ -1381,6 +1406,9 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
      the frames a little lighter than the wall, the canvases and the firebox
      dark */
   float stoneM = max(max(max(jamb, fz), max(shelf, terms)), max(max(ent, ped), max(dpil, dent)));
+#if MM_P168
+  stoneM = max(max(stoneM, pedR), max(tymp*0.55, arcR*0.85));   // (repair 168 D: the raking cornice, the tympanum and the archivolt, the doorcase's own stone)
+#endif
   float canv = can + dcan;
   gTint = stoneM*0.95 + cart*0.5 - canv*0.55 - fire*1.0;
   /* AND WHO IS IN THEM (round 16 item 5). Three canvases in this subject and
