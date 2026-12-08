@@ -49304,6 +49304,7 @@ float gBedLeaf;
 float gPkOn, gPkLobe, gPkRib, gPkStem, gPkLeaf, gPkCut, gPkNear;
 float gPkRm;   // (round 61 repair 164 B: the rind's cut face in a carved cut -- > 0 its lower edge, lit by the candle; < 0 its upper, in shade)
 float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cut's edge, 1 at its heart -- the candle's hot core)
+float gPkWz = 0.0;   // (repair 164e B: how far across the rind's lit wall this pixel is, 0 at the skin, 1 at its lip)
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
 float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
@@ -50857,7 +50858,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          reads as a wall round it) */
       gPkLd = smoothstep(34.0, 80.0, H/ew);
       float fd = pkFace(m, F, gPkS);
-      cut = smoothstep(0.55*ew, -0.55*ew, fd) * onB * (1.0 - onS);
+      cut = smoothstep(0.45*ew, -0.45*ew, fd) * onB * (1.0 - onS);   // (164e B: a hair harder, so the redder rim's outermost pixel is still the cut's)
       /* (164d A: and a grin's teeth and the rind between its cuts held to a tenth of it over 1-5 px, not a third over 1-3) */
       near = exp(-max(fd, 0.0)/(0.045*H)) * mix(0.10, 1.0, smoothstep(1.0, 5.0, max(fd, 0.0)/ew)) * mix(0.20, 1.0, gPkLd) * onB * (1.0 - onS);
       h -= cut * 0.030*H;
@@ -50879,10 +50880,16 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       /* (164c A: the lit far wall 1.7% of the pumpkin's height, where it was
          1.2%; on a far face a pixel's wall at most, so the cut keeps its
          shape) */
-      float wL = max(0.017*pxH, mix(0.7, 1.0, gPkLd)), wD = max(0.008*pxH, mix(0.5, 0.8, gPkLd));
+      /* (ROUND 61 REPAIR 164e B, 164d's judges: "a lit inner wall on each
+         cut, a visible rind thickness"; "a stronger cut wall/bevel so each
+         mouth looks carved into a thick rind". The lit far wall 3% of a
+         near pumpkin's height, where it was 1.7% -- three to six pixels at
+         1x -- and the shaded near band a step wider; a far face's as it was) */
+      float wL = max(mix(0.017, 0.030, gPkLd)*pxH, mix(0.7, 1.0, gPkLd)), wD = max(mix(0.008, 0.011, gPkLd)*pxH, mix(0.5, 0.8, gPkLd));
       gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.0, 0.45, ny)
                  - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.0, 0.45, -ny));
-      gPkCz = smoothstep(0.3*wD, wL + 0.032*pxH, dIn);   // (164c A: the heat from past the wall in, the heart the hottest; 164d A: over 3.2% of the pumpkin's height, not 1% -- the grins' wider cuts were hot to the wall, and bloomed past their edge)
+      gPkWz = clamp(dIn/wL, 0.0, 1.0);
+      gPkCz = smoothstep(0.3*wD, wL + mix(0.032, 0.045, gPkLd)*pxH, dIn);   // (164e B: a near face's heat over 4.5% of its height, so the fall from the rim reads)   // (164c A: the heat from past the wall in, the heart the hottest; 164d A: over 3.2% of the pumpkin's height, not 1% -- the grins' wider cuts were hot to the wall, and bloomed past their edge)
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -52709,8 +52716,17 @@ void main(){
          flesh, the near band the dark rind) */
       float rLo = max(gPkRm, 0.0), rHi = max(-gPkRm, 0.0);
       /* (164c A: and a near face's heart a step hotter, the brightest of the cut deep inside it; a far one's as it was, so its bolder cut does not bloom wider) */
-      pkEmit = mix(vec3(1.00, 0.30, 0.05)*0.95, mix(vec3(1.00, 0.53, 0.14)*(1.75 + 0.25*pkCore), vec3(1.00, 0.55, 0.15)*(1.95 + 0.30*pkCore), gPkLd), gPkCz)*gPkCut*(1.0 - rLo - rHi)
-             + vec3(0.95, 0.50, 0.20)*0.80*rLo*gPkCut
+      /* (ROUND 61 REPAIR 164e B, 164d's judge 2: "a hot-orange core fading
+         to the rim instead of a flat cream fill". The heart a hot YELLOW-
+         orange -- its blue out of it, so the frame's curve keeps it yellow
+         and not cream, and no dimmer -- and the cut's rim a deep orange-red,
+         its green and blue a third of the old rim's, so the fall from one to
+         the other is a fall in hue as well as in heat; a far face's rim an
+         orange a step brighter, so its few bold cuts keep their edge. The rind's lit wall a
+         candle-lit flesh, darker at the skin and lighter at its lip, under
+         the core and over the skin) */
+      pkEmit = mix(mix(vec3(1.00, 0.30, 0.04)*1.50, vec3(1.00, 0.17, 0.01)*2.45, gPkLd), mix(vec3(1.00, 0.52, 0.0)*(1.60 + 0.20*pkCore), vec3(1.00, 0.54, 0.0)*(1.75 + 0.25*pkCore), gPkLd)*(1.0 + 0.55*gPkCz*gPkCz*gPkCz), gPkCz)*gPkCut*(1.0 - rLo - rHi)
+             + mix(vec3(0.80, 0.36, 0.12)*0.85, vec3(1.00, 0.56, 0.24)*1.05, gPkWz)*rLo*gPkCut
              + vec3(1.00, 0.46, 0.12)*gPkNear*(1.0 - gPkCut)*0.16;
     }
   }
