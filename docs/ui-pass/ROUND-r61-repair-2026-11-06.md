@@ -4528,3 +4528,43 @@ Named next:
 - a few stray sprigs where the wall's foot meets the lawn (judge 1);
 - the statue at the head of the path reads as a primitive "capsule" (judge 2): a richer statue.
 - Judge 1 also asked for a contact shadow at the wall's foot: not done, by the standing rule.
+## Repair 157d: the kitchen baskets woven in depth and turning as cylinders; the melons and onions round, lit and glossy; the sack tied with a cord (2-0 by 1, every group new)
+
+Brief: `C:/UILOOP/s22/BRIEF-157d.md`. Branch `ui/r61-repair157d`, built on `f1f6da75`. Everything is in `gkDraw` shape 82, the kitchens prop program (`MM_WINGS 1`, `MM_SH82`). 157c's judges had asked for "deeper shadow between the rods and under the rim, so the weave reads as woven in depth", "the weave rows ... darkening toward its turned edges, so the basket reads as a cylinder", the melons and onions lit like the carrots, and "a visible tie cord" on the sack.
+
+- `5f728233` A, the walls:
+  - each rod's underside creased deeper, each rod its own crease depth, wandering along its run;
+  - a crease beside each stake where a rod dives under it, each crossing its own depth;
+  - a band of shade under the lashed rim, 0.55 at the rim's edge and gone 0.034 below it;
+  - the wall darker toward each turned edge, a smooth function round the front, less on the fire's side; the stakes keep their fire-facing faces;
+  - the lit tops never dimmed (the upper half of each rod protected; on the fire's side lifted a tenth);
+  - the courses a little uneven in height: the deeper creases had raised 157c's course autocorrelations by 0.01-0.04, and this brought every one back to or below TIP's.
+- `cf5821b1` B, the produce: the flank toward the fire raised (up to x1.65 on a melon, x1.55 on an onion), the far flank untouched; a small highlight on the lit shoulder; a faint cooler rim light on the edge turned from the fire; the melon's netting over all of it.
+- `29f8766a` C, the sack: a cord wound twice round the neck, each turn lit on its upper edge and dark on its lower with a crease between them, bowing round the neck and darker at its sides, a round knot where the end hangs; the neck's cloth darkening to 0.46-0.48 over about 2 px at its outline against the basket rim.
+
+Measured (motes off, TIP -> 157d):
+- Walls, step p90-p10: front 67.0 -> 69.4, back 56.5 -> 59.1, right 46.1 -> 49.2; local contrast 15.2 -> 16.7 / 16.2 -> 17.6 / 11.5 -> 12.1; lit tops (p90) held within 0.4, the top 12% up 0-3.
+- Fifths across the front basket: 16.0 / 24.1 / 39.3 / 52.8 / 40.2 -> 14.3 / 21.7 / 38.2 / 50.7 / 36.4; the lit fifth's p90 95.5 -> 101.7.
+- The 157c autocorrelations, none risen (front .30 / .40 / .59 / .76 -> .29 / .37 / .55 / .73).
+- Produce, lit/dark step: melons 62.8 / 54.8 / 45.4 -> 81.6 / 83.4 / 63.4; onions 47.5 / 66.7 / 87.5 -> 78.2 / 84.1 / 105.2. No pixel of the produce darker by more than 2.
+- The sack: the cord two lit tops (97, 88) over a crease of 41 (TIP one band at 80); the outline's step against the rim 32.5 -> 40.3.
+
+Budget and tests:
+- Link, alternated: kitchens prop 1.041 in a medium state (11.92 -> 12.15 s, the control 8.38 s); 1.012 in a loaded state. The builder got no fast-state run (157c's fast TIP was 9.64 s).
+- Tests: link-queue 104/0, room-mood 340/0, kitchens 20/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes and actors off (new = B): **2-0 by 1; weave 2-0, produce 2-0, sack 2-0 (by 2 with judge 1), solid = 2-0.**
+
+- The weave: "B's rods sit a little prouder, with deeper shade under each rod and under the rim, and the big front basket's wall darkens more toward its left edge so it turns round the cylinder" (judge 1); "the wall reads as woven in depth and turns more clearly from the lit right side to the dim left edge; A's rods are flatter and more continuous, closer to a printed panel" (judge 2). Judge 1: "B's far-left third goes close to murky but stays legible".
+- The produce: "a soft lit highlight high on the lit side, so they read as round, glossy fruit; A's are evenly lit, netted discs".
+- The sack: "a cord with a lit top edge, a dark underside and a visible wrap where it crosses, and the flared neck has a firmer dark outline against the basket rim" (judge 1); judge 2 found the neck's edge "equally firm in both".
+
+Named next:
+- the melon's gloss a small tight spot, with the netting crisp through it (judge 1);
+- a little bounce light on the walls' darkest third, so it keeps its weave (judge 1);
+- the far-edge rods darker and narrower, so the turn reads at 1x and not only on zoom (judge 2);
+- the onions and carrots lit like the melons (judge 1);
+- the sack's folds firmer under the tie, the knot's loose ends drawn as cord (judge 2).
+- Both asked for a cast or contact shadow where the produce sits in the basket: not done, by the standing rule.
+
+Merged as `b6ac7f0f`. Verified on the base worktree: link-queue 104/0, kitchens 20/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer and the kitchen, plain and with the GPU warm, and 2 px motes off; the foyer 0 px against 164c's tip. Link re-timed there in a faster state (6 rounds alternated): kitchens prop TIP median 9.62 s -> 10.39 s, under 12 s; the per-round ratio's median 1.038, but the medians themselves are 1.08 apart, so the kitchens prop has about 1.6 s left under the ceiling.
