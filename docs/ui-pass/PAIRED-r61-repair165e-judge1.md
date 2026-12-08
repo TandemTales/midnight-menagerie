@@ -1,0 +1,23 @@
+SURVEY-room-hedge-hedge: A by 1 -- the lamp-lit back hedge wall reads as crisp, irregular leaf clumps with clear light-to-shadow steps in A, where B's same wall turns to small, evenly rounded, slightly softer "bubble" puffs with less local contrast (10.7 vs 9.3).
+SURVEY-room-hedge-walk: A by 1 -- the back hedge wall at the end of the path keeps larger, varied leaf clumps and a ragged crown overhanging the face in A, while B's face is darker (mean 25 -> 22.5, p90 65 -> 57), more uniform pebble-texture, and meets its crown along a hard straight ledge.
+SURVEY-room-hedge-gate: B by 1 -- the two back hedge walls behind the iron arch are brighter and more legible in B (centre wall mean 13.7 -> 16.3, p90 29 -> 37, local contrast 5.8 -> 7.1), each clump lit along its upper rim, where A's centre wall sinks into a near-black, soft mass of round blobs.
+
+### PATTERN
+In all three rooms the only thing that changes is the back hedge wall's face (the crowns, side hedges, floor, path and props are pixel-identical). The better version each time has the crisper, higher-contrast face: irregular leaf clumps lit on their upper rims, distinct from their neighbours, with the darks kept as shadow between clumps instead of covering the wall. The worse version gives smaller, evenly rounded puffs that read as bubble-wrap or pebbles and lets the wall go darker and softer. What the better versions most need next: (1) the seam where the pale-green crown meets the darker face is a hard horizontal shelf in every room; the crown's leaves should spill down over the face so the hedge reads as one clipped mass; (2) the back walls are still noticeably darker and flatter than the side hedges, which carry big lit clumps; give the far face the same size variation and some lamp-warm or moon-cool highlights so it holds up against the side hedges; (3) the cut ends of the back hedges (left end in the gate room) break into isolated brown blobs or a thin ragged strip; they should turn the corner as a lit, leafy side with a contact shadow on the grass.
+
+## Per-region notes
+
+**SURVEY-room-hedge-hedge** (changed region: x 266-924, y 129-344, the back hedge wall only)
+- Back hedge face (lamp-lit left half): A better. Its clumps are irregular, leaf-shaped and cleanly edged; B's are rounder, smaller, softer, all close to one size. What is wrong with A: the clumps are flat-filled, like cut paper, with little modelling inside each one, and the warm lamp pool covers too wide an area.
+- Back hedge face (shadowed right half, toward the statue): A slightly better; there is more separation between clumps (std 33.6 vs 32.1). What is wrong with A: it still sinks toward black at the base along the grass line.
+- Crown/face seam: about the same in both, a hard step from bright crown to dark face. A's is a little more ragged, so slightly better. Still wrong: it reads as two stacked layers.
+
+**SURVEY-room-hedge-walk** (changed region: x 474-1008, y 28-214, the back hedge wall only)
+- Back hedge face: A better. It is brighter (mean 25.0 vs 22.5) with more local contrast (8.7 vs 7.4), and its clumps vary in size; B's face is a darker, even pebble texture. What is wrong with A: the left two-thirds of the face are still a near-uniform dark green with no light source picking it out, and from the bench's distance it reads as texture, not leaves.
+- Crown/face seam: A better. A's crown hangs over the face irregularly; B's meets the face along a straight lit ledge that looks like a stone coping. What is wrong with A: the crown is still a paler, separately lit band.
+
+**SURVEY-room-hedge-gate** (changed region: x 368-1013, y 17-274, the hedges seen through the arch)
+- Centre back hedge (left of the gap): B better. It is brighter (mean 16.3 vs 13.7, p90 37 vs 29) and each clump has a lit upper rim, so the mass reads. A's is a near-black soft field of round blobs. What is wrong with B: it is still the darkest surface in the room, and its rounded clumps are close to uniform in size.
+- Right back hedge (with the wisp light): B better. Its clumps are more irregular and leaf-like and its lit edges are stronger (local contrast 7.5 vs 6.6); A's are soft round puffs. What is wrong with B: its top meets the crown in a hard line just under the arch.
+- Left back hedge behind the lamp post: roughly even, A marginally better. A's cut end is one continuous lamp-lit edge; B breaks it into a few isolated brown blobs that read as foreign objects stuck to the hedge. What is wrong with B here: those blobs at the hedge end.
+- Side hedge beyond the lamp (x ~370-480): B's clumps are smaller and slightly busier, A's larger and flatter. Not a deciding difference.

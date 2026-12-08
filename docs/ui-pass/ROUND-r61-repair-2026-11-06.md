@@ -5001,3 +5001,55 @@ Named next:
 - the pediments' stair-steps, with a pen that costs about 2% less link than D's.
 
 Merged as `28882094` (a conflict with 167's MM_DROP167 defines beside MM_P168's resolved by keeping both), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, greenhouse 45, grounding and steam-deck pass. Actors and motes off: passages:passage, foyer:gallery and foyer:stair 0 px against TIP; the parlour's A and B (143,973 px) exactly the branch's judged after, and of the 16,220 px where C had drawn the doorways, all but 220 (max 38, along the openings' edges) back to TIP's; 6 px elsewhere. 167's conservatory 0 px against its own verified tip. The parlour captured twice, 0 px between.
+## Repair 165e: the hedge's far walls keep dev's round clumps and lit crown, with the crown's shade broken clump by clump, the rows bent out of line and the block ends rounded (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165e.md`, from 165d's 6-6 tie, whose four judges split on taste but named the same two faults: 165d's "regular diagonal rows ... fish scales or roof shingles" and dev's crown shadow "an almost continuous dark band, close to a ruled line across the whole width". So 165e builds from dev and takes each camp's fix. Branch `ui/r61-repair165e`, built on `c8d6e045`.
+
+- `d424e40c` A, the crown's shade broken clump by clump (reliefH and the shape-28 paint):
+  - the crown keeps its plane and lit arris; its lower clumps hang over the face, from two hashed rows of cells (0.38 m and 0.61 m), with none in about half of them;
+  - each clump hangs down up to 0.15 m (at least 5 px) with a rounded lower edge, lit as the plane, the arris running round its lip;
+  - the shade under the crown keeps dev's depth and darkness under the deepest clumps; where the crown sits back it is half as deep and 0.35 as dark, and the face's top clusters there take 0.60 more moon on their lit parts only;
+  - the crown body x(1.04, 1.0, 0.84), weighted down on lit tops: value held, chroma up, less mint.
+- `47814b4d` B, no rows (yewFaceP, runs only; topiary unchanged): the lattice coordinate passed to yLobes is sheared by two sines (0.17 of a cell, 2.3 and 1.9 rad per cell), so each row bends across itself and the clumps stay round; the lower half of each face its clusters' lit lips x1.40, pockets untouched. A second, larger lattice was too costly and was not added.
+- `2bbd8f01` C, the ends (yewEnd165e, one hash): a clump every 0.5 m up each run end, the outline rounding over each and going in up to 0.20 m between; the gate's way-through head hanging into the opening in 24 cm clumps, mostly behind the iron bar.
+
+Measured (actors and motes off, TIP -> 165e; 165d in brackets):
+
+| Run | crown step spread | edge wobble (px) | face local contrast | face mean |
+|---|---|---|---|---|
+| hedge | 25.0 -> 27.1 (29.1) | 2.54 -> 3.78 | 4.53 -> 5.54 | 24.6 -> 26.1 |
+| walk | 21.2 -> 17.6 | 1.73 -> 3.71 | 3.94 -> 4.98 | 18.1 -> 19.9 |
+| gate right | 14.9 -> 25.2 | 0 -> 2.91 | 2.92 -> 3.35 | 16.8 -> 17.7 |
+| gate left | 23.2 -> 24.9 | 4.00 -> 5.22 | 2.76 -> 3.66 | 13.7 -> 15.2 |
+
+- Rows: chains of 4 evenly spaced clump centres 0.070 -> 0.056, 0.108 -> 0.071, 0.064 -> 0.047, 0.121 -> 0.059, below both dev's and 165d's (0.068, 0.128, 0.163, 0.083) in every run.
+- Crown body B/G 0.68 -> 0.63 (less mint), body mean held. Every fifth's face mean rose; p10 held.
+- Short of the brief: the walk's step spread fell (its face under the crown is so dark that the lifted clusters barely move the step, though its edge wobble doubled), and the crown's lit-top p90 fell 0.2-2.3 levels, likely B's warp reshuffling the crown's leaf texture.
+- Outside the hedges' silhouettes 0 px; the fountain 0 px, so not paired.
+
+Budget and tests:
+- Slots: hedge prop 8951 -> 9126 (+2.0%).
+- Link, 7 alternated rounds with the control steady: x1.029 paired, x1.045 ratio of medians; 9.4 s.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`c8d6e045`; new = A in the hedge and walk, B in the gate), four judges from the start because 165d had split on taste: **12-0, every room by 1.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| hedge | new by 1 | new by 1 | new by 1 | new by 1 |
+| walk | new by 1 | new by 1 | new by 1 | new by 1 |
+| gate | new by 1 | new by 1 | new by 1 | new by 1 |
+
+- The crown decided the walk for all four: "the crown's leaves overhang the face raggedly"; dev's "crown sits on the face like a straight shelf" (judge 3); "B's crown meets the face along a ruler-straight line that shows the geometry is a box" (judge 2).
+- The face: "irregular leaf clumps lit on their upper rims, distinct from their neighbours, with the darks kept as shadow between clumps instead of covering the wall"; dev's "smaller, evenly rounded puffs that read as bubble-wrap or pebbles" (judge 1).
+- The ends: judges 2 and 3 counted the gate's ragged left end for 165e; judge 1 saw it as "a few isolated brown blobs that read as foreign objects stuck to the hedge".
+
+Named next:
+- the crown still "a paler, separately lit band" that does not shade into the face (all four);
+- the clumps' sideways shear reading as scales or shingles in places, and one size across the wall (judges 2, 4);
+- the faces' left and lower parts near-black away from the lamps: a low moon fill that keeps the form without going milky (judges 1, 3, 4);
+- the gate's left end as a lit, leafy return, not isolated blobs (judge 1);
+- the clump edges stair-step at 1280x800 (judges 3, 4);
+- a contact shadow and rooting at the foot (judges 1, 2, 4): not done, by the standing rule.
+
+Merged as `661d2e55`, verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the hedge, walk, gate and fountain rooms; the foyer's 144,087 px are 168's panelling, merged before it (the same count as 168's own verify). The hedge room captured twice, 0 px between.
