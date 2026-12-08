@@ -55893,6 +55893,34 @@ void main(){
     float on88 = (1.0 - step(0.755, qy88))*(1.0 - step(0.9, length(uCand88.xy - vWorld.xz)));
     col += albedo*gR37Sh*vec3(1.00, 0.72, 0.44)*mix(uCand88.z, uCand88.w, step(0.668, qy88))*on88*uGain;
   }
+  /* ROUND 61 REPAIR 169 A: THREE OBJECTS, THREE MATERIALS, THREE VALUES.
+     Survey 54's judge 1 on the Heart's back-right cluster: "a grey heap. A
+     grey cabinet, a grey veiled statue, two grey wire-mesh chairs and a
+     lamp post all overlap at the same value and hue ... one milky blue-grey
+     band", nothing separating from the panelling. Each of them took the
+     wing's one stone albedo and the hall's light at one value. Now each is
+     its own stuff, on the light it already has: the statues pale marble,
+     the lightest of the three; the chairs the house's deep wine velvet,
+     mid-dark and saturated; the cabinets dark mahogany, the darkest and
+     warm. The light keeps its pattern -- each is the lit colour's own
+     luminance, through a curve about the object's own middle value that
+     takes its darks down and keeps its lit planes, in the material's hue.
+     The marble is lifted; the velvet and the mahogany are never brighter
+     than the stone they replace, and in a lamp's full light each keeps
+     under a shoulder of its own (0.85 and 0.55 of the prop's ceiling),
+     with a little less of the hue, so a lit cabinet is lit mahogany and
+     not a white or a salmon box.
+     Every cabinet, settle and statue the Heart's program draws. */
+  if (vShape < 0.5 || (vShape > 4.5 && vShape < 5.5) || (vShape > 30.5 && vShape < 31.5)) {
+    float ch169 = step(vShape, 0.5), cb169 = step(4.5, vShape)*step(vShape, 5.5), st169 = 1.0 - ch169 - cb169;
+    float L169 = max(mmLum(col), 1e-5);
+    float Ln169 = L169*min((ch169*0.80 + cb169*0.55 + st169*1.90)
+                * pow(L169/(uPropMax*(ch169*0.22 + cb169*0.20 + st169*0.40)), ch169*0.30 + cb169*0.40 + st169*0.25), 1.0 + 2.0*st169);
+    float cK169 = pMx*(ch169*0.85 + cb169*0.55 + st169*1.00), kn169 = min(pKn, 0.55*cK169);
+    if (Ln169 > kn169) Ln169 = kn169 + (cK169 - kn169)*(Ln169 - kn169)/(Ln169 - kn169 + max(cK169 - kn169, 1e-3));
+    col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
+                    (ch169*0.62 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*(1.0 - st169)*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));
+  }
 #endif
 #if MM_PEN > 0
   /* ROUND 41 GRAFT: THE PEN -- LABRADORITE's, lightly (J1, J3). Survey 7's
