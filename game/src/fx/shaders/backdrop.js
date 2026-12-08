@@ -257,6 +257,16 @@ precision highp float;
 #ifndef MM_DROP167
 #define MM_DROP167 1
 #endif
+/* ROUND 61 REPAIR 167b C: the garden kept clear of the vinery's festoons,
+   in the vinery's program alone (subject 23: see wallH). No new variant. */
+#if defined(MM_SUBJ)
+#if MM_SUBJ == 23
+#define MM_FEST167 1
+#endif
+#endif
+#ifndef MM_FEST167
+#define MM_FEST167 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -14115,6 +14125,7 @@ float wallH(vec2 q, out float occ){
        edges -- the frieze's and the roundel band's transom -- each a band
        two pixels deep in it. The glass between stays the night's dark.) */
     float r73Bk = 0.0, r73Ink = 0.0, r75Sh = 0.0;
+    float r167Bk = 0.0;   // (repair 167b C: how near this pixel is to a hung basket -- see the garden)
     vec3  r73C = vec3(0.0), r73Rcv = vec3(0.0);
     /* (not in the vinery: its own rods are festooned up there already) */
     float r73On = 1.0 - step(abs(uSubject - 23.0), 0.5);
@@ -14153,6 +14164,7 @@ float wallH(vec2 q, out float occ){
       float kPx = ghPx/S;
       vec2  bpU = vec2(bxr - off, q.y - yR);
       vec2  bp = bpU/S;
+      r167Bk = hasB*(1.0 - smoothstep(0.60, 1.60, length((bp - vec2(0.0, 0.20))/vec2(0.80, 0.75))));
       float yHk = (yH - 0.100 - yR)/S;                      // the hook's eye, in the basket's own measure
       if (hasB > 0.5 && abs(bp.x) < BR*1.6 && bpU.y < yH - yR + 0.07 && bp.y > -0.45 - 1.40*iK) {
         /* (repair 75, survey 26, both judges on 73's: "a printed border
@@ -14438,6 +14450,19 @@ float wallH(vec2 q, out float occ){
         float gpx = max(max(gAAx, gAAy), 1e-4);
         float pcx = abs(gx - (floor(gx/5.6) + 0.5)*5.6);
         float dS = gy - 2.75 - 0.40*step(pcx, 0.24) - 0.06*step(pcx, 0.30);
+        /* (round 61 repair 167b C, both 167 judges: a silhouette "sits right
+           behind a hanging basket, so the basket partly merges with it", and
+           in the vinery "crowds behind the hanging vine garland". Where a
+           basket hangs (r167Bk, by its own placement) or, in the vinery, at
+           the two festoons' heights (5.15 and 5.95 m, their leaves hanging
+           just under them), the trees' crowns and the palms' fronds THIN --
+           drawn the less, their edges still a pixel wide -- so what hangs in
+           the house reads against the sky. The trunks are not thinned.) */
+#if MM_FEST167
+        float kz = 0.45*max(1.0 - smoothstep(0.20, 0.55, abs(gy - 5.05)), 1.0 - smoothstep(0.20, 0.55, abs(gy - 5.85)));
+#else
+        float kz = 0.55*r167Bk;
+#endif
         /* (each crown, its lobes and its jitter, reaches under 1.8 m from
            its 3.6 m cell's middle: the pixel's own cell is the only one that
            can cover it) */
@@ -14499,7 +14524,7 @@ float wallH(vec2 q, out float occ){
           d = max(d, rH - length((hq - (vec2(fract(hh*13.1), fract(hh*5.7)) - 0.5)*0.12)*vec2(1.0, 1.7)));
           /* its trunk, from behind the wall up into the crown */
           float yT = mix(mix(yc - 0.3*ry, 3.1, tC), yt, tF);
-          d = min(d, max(abs(u - 0.05*sg*(gy - 2.6)) - (0.10 - 0.012*(gy - 2.6))*(1.0 - 0.30*tF), gy - yT));
+          d = min(d + kz, max(abs(u - 0.05*sg*(gy - 2.6)) - (0.10 - 0.012*(gy - 2.6))*(1.0 - 0.30*tF), gy - yT));
           dS = min(dS, d + 1e3*step(th, 0.18));
         }
         float pc = floor(gx/7.7);
@@ -14513,7 +14538,7 @@ float wallH(vec2 q, out float occ){
         float pr = length(pv);
         float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
         float LF = 1.7 + 0.5*fract(hp*7.9);
-        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF));
+        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz);
         dS = min(dS, dP + 1e3*step(hp, 0.35));
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
         /* the sky lights the glass a little, most toward the top; where the
