@@ -33766,7 +33766,14 @@ float yewTop(vec2 msz, float seed){
 }
 float yewArch(vec2 m, float seed){
   if (seed < 19.5) return 1e3;
-  return mmArch(m - vec2(0.0, 0.0), 0.62, 1.52);
+  /* (ROUND 61 REPAIR 165e C: and the way through's head not a ruled box --
+     repair 165d's judge 3, "the gap's dark box": the leaf over it hangs into
+     the opening in clumps, one in each 24 cm or so, each its own depth, its
+     lower edge round) */
+  float qa = m.x/0.24 + seed*0.61;
+  float ha = mmHash11(floor(qa)*3.71 + seed);
+  float ta = (fract(qa) - 0.5)/(0.42 + 0.10*ha);
+  return mmArch(m - vec2(0.0, 0.0), 0.62, 1.52) + (0.05 + 0.09*ha)*sqrt(max(1.0 - ta*ta, 0.0))*smoothstep(1.25, 1.75, m.y);
 }
 /* ROUND 34: THE CROWN GROWN OUT (both survey-5 judges: "flat noise-
    textured slabs with straight cardboard edges -- give the hedges ragged
@@ -33879,8 +33886,24 @@ float yewAmp(vec2 msz, float seed){ return min(1.30, (msz.y - yewTop(msz, seed))
    metres, none at the foot or the top) and its top corner rounds over RC165B
    -- a run's (28) only; topiary has its own outline */
 #define BE165B 0.075
+#define EC165E 0.50   /* (repair 165e C: a run's end, the height of each of its last clumps, metres...) */
+#define EN165E 0.20   /* (...and how far its outline goes in between two) */
 #define RC165B 0.34
 float yewBelly(float y, float top){ float t = clamp(y/top, 0.0, 1.0); return 4.0*BE165B*t*(1.0 - t); }
+/* ROUND 61 REPAIR 165e C: THE END ROUNDED OVER ITS LAST CLUMPS. Repair 165d's
+   judges 3 and 4: a far block stops "with a ruled vertical edge". Up a run's
+   end its last clumps, one in each EC165E m or so, each its own height and
+   place: the outline rounds over each and goes in between them by up to
+   EN165E m -- the end thinner, scalloped with leaf, never past the run's own
+   outline -- and the face's last clumps round over the end face the same way,
+   so the turn from face to end is leaf and not a ruled line. 0 at a clump's
+   middle, up to 1 between two (yewSD's and reliefH's) */
+float yewEnd165e(float y, float sd, float sg){
+  float qe = y/EC165E + sd*1.73 + sg*0.37;
+  float he = mmHash11(floor(qe)*5.17 + sd);
+  float te = (fract(qe) - 0.5 - (he - 0.5)*0.30)/(0.40 + 0.12*fract(he*7.3));
+  return (0.55 + 0.45*fract(he*3.7))*(1.0 - sqrt(max(1.0 - te*te, 0.0)));
+}
 float yewSD(vec2 m, vec2 msz, float seed){
   float hw = msz.x*0.5 - 0.06;
   float k = yewKind(seed);
@@ -33911,8 +33934,10 @@ float yewSD(vec2 m, vec2 msz, float seed){
   float ct = m.y - top;
   float endW = smoothstep(hw - 0.05, hw - 0.50, abs(m.x));
   if (ct > -1.10) d -= yewRagP(m.x + seed*2.3, seed, yewAmp(msz, seed)) * smoothstep(-1.10, -0.40, ct) * endW;   // (graft: only where it is)
-  if (abs(m.x) > hw - 0.45 && m.y > 0.30)   // (graft, the frame budget: only at the two ends)
+  if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
+    d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
     d -= (mmNoise(vec2(m.y*3.2, seed*5.0 + sign(m.x)*3.0)) - 0.5)*0.11 * smoothstep(hw - 0.45, hw - 0.05, abs(m.x));
+  }
   return d;
 }
 
@@ -51388,7 +51413,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
       float wE165 = 0.34 + clamp((sx165*dot(tc165, uYaw) - hw165)*TH165/(max(dot(tc165, vec2(-uYaw.y, uYaw.x)), 1.0) + TH165), 0.0, 0.55);
-      float xe165 = hw165 - 0.035*m.y + yewBelly(m.y, top) - wE165 + 0.04*(ytone - 0.80);
+      float xe165 = hw165 - 0.035*m.y + yewBelly(m.y, top) - wE165 + 0.04*(ytone - 0.80) + EN165E*(0.50 - yewEnd165e(m.y, seed, sx165));   // (165e C: the face's last clumps round over the end)
       /* (repair 165b A: the end face follows the belly, and the face ROLLS
          into it over 16 cm -- the leaf wrapping the corner -- not a ruled
          step) */
