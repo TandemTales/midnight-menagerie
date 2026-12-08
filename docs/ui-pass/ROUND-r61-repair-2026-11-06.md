@@ -4454,3 +4454,33 @@ Named next:
 - Judge 2 also asked for a contact shadow between stacked boxes: not done, by the standing rule.
 
 Merged as `f1f6da75`. Verified on the base worktree: link-queue 104/0, attic-observatory 53/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer, the attic and the archive, plain and with the GPU warm; the foyer 0 px against 162d's tip, hedge:walk 17 px in a 20x29 corner at the frame's top (motes).
+## Repair 164c: the pumpkin cuts crisp at 1x with a thick rind wall; the middle and far paving out of the black as moonlit stones; every plain pumpkin its own (8-0 against dev; 6-2 unprimed against the pumpkins before 164, the patch's faces to the old)
+
+Brief: `C:/UILOOP/s22/BRIEF-164c.md`. Branch `ui/r61-repair164c`, built on `cb33abb6`.
+
+- `109c817c` C, the plain pumpkins: every uncarved pumpkin one of five bodies (squat, tall, round, lopsided, leaning), three rib depths, four stems (bent, broken, curled, short), and on about 40% a scar, a pale patch or a soft spot.
+- `07931a82` A, the cut: far faces simplified by distance (`gPkLd`: no teeth, nose or jag, eyes 8% larger); the cut edge hard (smoothstep +-0.55*ew); the candle light held off the rind within 1-3 px of the cut (x0.30, far halo x0.20), so the glow stays inside; the lit far wall 1.2% -> 1.7% of the pumpkin's height, the heat ramping inward.
+- `a05a8a61` B, the paving (the calm-flags floor, `MM_FLAGK 4`): moonlight on each stone's albedo in the middle and far court (5.5-8.5 m depth, 16-23 m from the wall), each stone its own value step from `r164H`, on the stone tops only so the joints read darker against it; the near flags untouched; 164b's crack on 1 stone in 5 past the near flags.
+
+Budget: pumpkin prop DXBC +3.73%, floors +0.6%; link, alternated, prop 1.016, floors +0.8% and +2.6%.
+
+Paired against dev (`cb33abb6`), two blind judges, motes off: **8-0**; the gate by 3 with judge 1 ("a near-black band" against "laid moonlit blue-grey flags"); faces, plain pumpkins and paving each with the new in every room but one tie.
+- The cut: "A's cuts ... stay crisp with a thin dark-red rind edge, while B's glow spreads as a soft orange halo onto the rind"; "B's far faces behind the pond ... are unreadable smudges while A's still show grins".
+- The plain pumpkins: "lean and differ (one tilted, one with a small pale scar that reads as a healed blemish, not a sticker)", against "the same upright model scaled".
+- Its fault (judge 2): "B's oval blemish on the big one reads slightly flat, like a stain stuck on."
+
+That pair's prompt named the old faces' defect in its group lines, as 164b's had, and survey 53's neutral judges had just reversed 164b on the faces. So 164c was also judged UNPRIMED, with the survey's room prompt, against the pumpkins before 164 (`e0bd70e4`; `PAIRED-r61-repair164c-unprimed-*`): **6-2**.
+- Wherever the floor differs, the floor decided it, for the new with both: the gate's middle "falls almost to black in A (mean 12.5, detail 4.1)" against "moonlit, readable flagstone (mean 31, detail 8.8)"; the courtyard and the pond "crisp and moonlit" against "a dimmer brown smear".
+- The patch, where only the pumpkins differ, went to the old with both: "the giant blue pumpkin is clean and evenly ribbed in B, where A's carries a dark grey smudge across its lit face" / "a flat oval dark blotch that reads as a pasted-on stain"; and the old grins "read as clean bright grins at a glance".
+- Both named the trade: "the smiling set reads faster and is closer to the samples' friendly Pipkin face, and the scowling set has more carved detail".
+
+Merged: the floor, which wins every room it is in, and the cut and the plain pumpkins, which beat dev. -> 164d: the faces friendly again.
+
+Named next:
+- legible, friendly grins with this build's crisp cut edge, inner glow and variety: no scowls, no one face repeated (both unprimed judges; survey 53);
+- marks that sit in the skin, following the ribs, in place of flat ovals and squiggles;
+- the moonlit flags warmer and less patchy blue, with a softer join to the warm near stones (judge 1, both pairs);
+- the near floor out of the dark at the frame's foot (unprimed judge 2).
+- Both asked for contact shadows under the pumpkins: not done, by the standing rule.
+
+Merged as `908786ae`. Verified on the base worktree: link-queue 104/0, pumpkin-grounds 70/0, grounding PASS, steam-deck exit 0; motes and actors off, the merge's captures against the builder's `m0after-`: 0 px in the foyer, the gate, the patch and the pond, 10 px in a 6x2 spot in the courtyard; the foyer and the attic 0 px against 159d's tip.
