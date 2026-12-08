@@ -18714,6 +18714,9 @@ void main(){
      floor read as a floor is that no two flags are the same value, and five of
      the nine patterns here had no such number at all. */
   float cellv = 0.5;
+#if MM_RUGK == 3
+  float g166b = 0.0;   // (round 61 repair 166b B: a far board's own polish and its lit arrises, for the end's sheen after the lamps)
+#endif
   /* How much of this pixel is GLASS rather than glazing bar. Only the
      glasshouse roof sets it; everywhere else it stays 0 and every term below
      that reads it switches itself off. */
@@ -20495,6 +20498,27 @@ void main(){
       float res166 = (1.0 - resP)*(1.0 - smoothstep(bw*0.18, bw*0.40, mpp.x));
       pat -= (1.0 - smoothstep(0.004, max(0.012, mpp.x*1.3), jx)) * (0.44 + 0.18*uCrisp) * res166;
       cellv = mix(cellv, mmHash11(bi*13.1 + uSeed), 0.55*res166);
+    }
+    /* ROUND 61 REPAIR 166b B: EACH FAR BOARD ITS OWN, AND ITS EDGES. Both of
+       166's judges: between the column and the door the floor "falls into a
+       flat blue-black band ... the middle ground loses its floorboards".
+       Past the near lamps' pools the boards were drawn -- joints, ends, a
+       value each -- but in a light so low that a joint's ink and a board's
+       step of value were each under a level. What reads there is the WAXED
+       TOP of a board giving back the light at the passage's end: so each
+       board's top takes the end's faint sheen at its own polish (a third to
+       the whole, from its own value -- the boards' tones), none in a joint,
+       and a little more on the two arrises a light down the passage finds:
+       the long edge turned to the passage's middle and the end turned to the
+       door. Drawn here as a mask, laid after the lamps (g166b). */
+    {
+      float jwX = max(0.012, mpp.x*1.3), jwY = max(0.030, mp*1.5);
+      float sX = fract(w.x/bw + 0.5 + wob) - 0.5;   // across from the nearest long joint, in boards
+      float sY = fract((w.y + off)/bl + 0.5) - 0.5; // along from the nearest end, in lengths
+      float inJ = max(1.0 - smoothstep(0.004, jwX, jx), 1.0 - smoothstep(0.010, jwY, jy));
+      float arX = (1.0 - smoothstep(jwX, jwX + max(0.010, 1.2*mpp.x), jx))*step(0.0, sX*sign(w.x));
+      float arY = (1.0 - smoothstep(jwY, jwY + max(0.020, 1.2*mpp.y), jy))*step(0.0, -sY);
+      g166b = (0.35 + 0.65*fract(cellv*7.31 + 0.2) + 0.9*max(arX, arY))*(1.0 - inJ);
     }
 #endif
     /* the ends of a board darken where feet have crossed the joint */
@@ -27804,6 +27828,20 @@ void main(){
   }
 
 #endif
+#if MM_RUGK == 3
+  /* (ROUND 61 REPAIR 166b B: the boards past the near pools -- from five
+     metres down the passage to its end -- take the end's faint candle sheen
+     on their tops and their lit arrises, g166b above: a little more toward
+     the end and toward the walls' sconces, never on the runner, and fading
+     out where the moon's cold light is what lies on them, so its pool keeps
+     its place and its colour. Lines and boards, not a pool: no board is lit
+     past its own polish, and a joint takes none) */
+  {
+    float F166b = smoothstep(1.5, 4.5, w.y)*(0.80 + 0.30*smoothstep(8.0, 15.0, w.y))*(0.85 + 0.35*smoothstep(0.8, 3.0, abs(w.x)));
+    float wm166b = 1.0 - smoothstep(0.45, 0.85, col.b/max(col.r, 1e-5));
+    col += vec3(1.00, 0.64, 0.32)*(0.014*uGain)*g166b*F166b*wm166b*(1.0 - runner)*(1.0 - uIsCeiling);
+  }
+#endif
   /* THE MOON ON THE FLAGS (graft; uMoonF is black everywhere but the
      Pumpkin Grounds): a cold, even light from the open sky over the whole
      court, so its paving and the joints in it read to the bottom of the
@@ -29463,6 +29501,22 @@ void main(){
   col *= 1.0 + 0.6*step(0.001, uMoon154)*(1.0 - uIsCeiling)*(1.0 - clamp(r163J, 0.0, 1.0))*(1.0 - 0.6*clamp(r44Bar, 0.0, 1.0))
        * clamp(1.375 - 2.5*(uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0), 0.0, 1.0)
        * clamp((-w.x/(0.5*uSpan.x) - 0.30)*3.0, 0.0, 1.0);
+#endif
+#if MM_RUGK == 3
+  /* ROUND 61 REPAIR 166b B: THE FAR BOARDS IN THE PASSAGE'S OWN AIR.
+     Both of 166's judges: the far floor "falls into a flat blue-black band
+     behind the runner, so the middle ground loses its floorboards and the
+     crates and lamps there stand in a void". The band was the FOG, repair
+     92's finding again: the floor's is smoothstep(16, 34) of its depth, so
+     from twelve metres down the passage the boards went toward the fog
+     colour -- a blue-black -- 0.40 of it at the end wall, while the
+     panelling standing on them takes the wing's wallFog, 0.12, at its
+     foot. The same air: the boards take no more of it than the walls. Their
+     own light, joints and tones (166 B's long joints carried to the end
+     wall) come through; the lamps' light as it was, nothing added, no pool;
+     the dark between the lamps stays dark -- darker, not milky, with the
+     fog colour's lift off it. */
+  cFog = min(cFog, 0.12);
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
