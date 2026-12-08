@@ -33207,24 +33207,32 @@ float pkTri(vec2 p, float w, float h){
 }
 /* THE CARVED FACE, < 0 inside a cut, in metres: two eyes, a nose on some,
    and a mouth with its teeth left in, cut on the lobe that faces the room. */
-/* ROUND 61 REPAIR 164b A (164's judges: "a round 'O O o' ghost face and
-   two '^^' crescent smiles"; "closed-eye '^ ^' grins that read too cute
-   for a moonlit painting"). Every face KNIFE-CUT, crooked and a little
-   sinister -- no round eye, no crescent, no O. Each eye one angular cut, a
-   quad L(-w,0) T(ax,h) R(w,0) B(bx,-hb) about its own point and sheared:
-   0 a brow-down eye, its flat top sloping in and down to the nose, its
-   point below; 1 a slanted triangle, point up; 2 a lopsided diamond; 3 a
-   jagged slit. A face's two eyes may be two kinds, and each is its own
-   size, slant and height off the seed. The mouth one of three -- a wide
-   grin, a scowl with its corners down, a crooked grin tipped to one side --
-   each with RAGGED teeth, every tooth its own height and lean and some
-   broken off. Six designs, picked by the seed as 164 picked them (so its
-   neighbour search holds): 0 brow-down eyes over the wide grin; 1 slanted
-   triangles over the scowl; 2 diamonds over the crooked grin; 3 slits over
-   the wide grin; 4 a triangle and a slit over the crooked grin; 5 a diamond
-   and a brow-down eye over the scowl. One eye evaluated (this pixel's side)
-   and one mouth, the design's numbers taken by weights -- no branch per
-   design */
+/* ROUND 61 REPAIR 164d A (survey 53's neutral judges and 164c's unprimed
+   pair, both with both: the old "large, clean triangle-eye grins glow
+   brightly and read at every depth", 164b's "thin jagged slits are dim and
+   read as garbled scratches", "narrow scowls"; and the old's own fault,
+   "every face is the same smile, so it repeats"). Every face a classic
+   carved GRIN again -- the Companion select's Pipkin, warm, a little
+   crooked and mischievous, never menacing -- and each its own. Big simple
+   eyes, each one cut (pkEye), a quad L(-w,0) T(ax,h) R(w,0) B(bx,-hb) about
+   its own point: 0 a triangle, point up; 1 a slanted triangle, its base
+   tipped up toward the nose; 2 a diamond; 3 a lopsided triangle, its point
+   over toward the nose. One eye a little larger and higher than the other,
+   which by the seed. The mouth a wide upturned grin, one of four: 0 the
+   old toothed grin; 1 gap-toothed, fewer teeth; 2 a crooked half-grin, one
+   corner curled up and the other flat; 3 one big square tooth. Its teeth
+   SQUARE and clean, on slots a third of the face apart, each slot's tooth
+   there or not by its own hash -- so the count and the gaps are the
+   pumpkin's own -- and the whole face its own size and a little tilt. No
+   scowl, no brow-down, no slit, no ragged tooth, and no round eye,
+   crescent or O. Six designs, picked by the seed as 164 picked them (so
+   its neighbour search holds): 0 triangles over the toothed grin; 1
+   slanted triangles, gap-toothed; 2 diamonds, the half-grin; 3 lopsided
+   triangles over the square tooth; 4 a triangle and a diamond, the toothed
+   grin; 5 a lopsided and a slanted triangle, the half-grin. A nose on four
+   of the six. One eye evaluated (this pixel's side) and one mouth, the
+   design's numbers taken by weights -- no branch per design. Cut larger
+   than the old faces, so each reads as bright at a distance */
 float gPkFv = 0.0;   // (164b B: the cut's own up and down at this pixel, set by pkFace)
 /* (ROUND 61 REPAIR 164c A, 164b's judge 2: "the glow smears a far face
    into a bright smudge". How much of a face's fine cutting its size on the
@@ -33239,54 +33247,64 @@ float pkEye(vec2 p, float w, float h, float hb, float ax, float bx){
   return max(max(dot(pl, n1), dot(pr, n2)), max(dot(pr, n3), dot(pl, n4)));
 }
 float pkFace(vec2 m, vec3 F, float seed){
-  float s = F.x*0.62;
-  vec2 f = (m - vec2(0.0, F.z + 0.04*F.y))/s;
   float k = floor(mmHash11(seed*9.7 + 0.4)*6.0);
+  float hf = mmHash11(seed*3.9 + 0.2);
+  float s = F.x*0.68*(0.95 + 0.10*fract(hf*5.3));
+  vec2 f = (m - vec2(0.0, F.z + 0.01*F.y))/s;
+  float ta = (fract(hf*11.7) - 0.5)*0.14;    // the face's own tilt
+  f = vec2(f.x + ta*f.y, f.y - ta*f.x);
   /* this pixel's eye: its side, and that side's kind */
   float sd = step(0.0, f.x);
-  float kA = k < 3.5 ? k : 1.0 + step(4.5, k);
-  float kB = k < 3.5 ? k : 3.0 - 3.0*step(4.5, k);
+  float kA = k < 3.5 ? k : 3.0*step(4.5, k);
+  float kB = k < 3.5 ? k : 2.0 - step(4.5, k);
   float ke = mix(kA, kB, abs(sd - step(0.5, fract(seed*5.13))));
   vec4 o = step(abs(vec4(ke) - vec4(0.0, 1.0, 2.0, 3.0)), vec4(0.5));
-  float hs = mmHash11(seed*3.9 + sd*1.7 + 0.2), hs2 = fract(hs*7.31);
-  float w = dot(o, vec4(0.20, 0.20, 0.17, 0.23))*(0.88 + 0.24*hs)*mix(1.08, 1.0, gPkLd);
-  float sz = (1.00 + 0.28*hs2)*mix(1.08, 1.0, gPkLd);
-  vec2 e = vec2(abs(f.x) - 0.34 - 0.04*(fract(hs*13.7) - 0.5),
-                f.y - dot(o, vec4(0.30, 0.10, 0.17, 0.20)) - 0.06*(hs - 0.5));
-  e.y += (dot(o, vec4(-0.38, -0.20, -0.28, -0.55)) + 0.16*(hs2 - 0.5))*e.x;
-  e.y += o.w*0.03*abs(fract(e.x*11.0 + hs) - 0.5)*gPkLd;
-  float eh = dot(o, vec4(0.0, 0.31, 0.22, 0.07))*sz, ehb = dot(o, vec4(0.27, 0.0, 0.12, 0.08))*sz;
-  float d = pkEye(e, w, eh, ehb, dot(o, vec4(0.0, 0.07, 0.11, 0.06)), dot(o, vec4(-0.05, 0.0, -0.09, -0.07)));
+  float big = abs(sd - step(0.5, fract(hf*7.31)));
+  float sz = (1.0 + (0.17*big - 0.03)*(0.5 + 0.5*fract(hf*13.7)))*mix(1.16, 1.0, gPkLd);
+  float w = dot(o, vec4(0.205, 0.205, 0.185, 0.215))*sz;
+  float eh = dot(o, vec4(0.35, 0.34, 0.22, 0.36))*sz, ehb = o.z*0.19*sz;
+  vec2 e = vec2(abs(f.x) - 0.34 - 0.03*(fract(hf*17.3) - 0.5),
+                f.y - 0.10 - 0.11*o.z - 0.04*big);
+  e.y += dot(o, vec4(0.0, 0.24, 0.0, 0.06))*e.x;
+  float d = pkEye(e, w, eh, ehb, dot(o, vec4(0.0, 0.05, 0.0, -0.13))*sz, 0.0);
   float fv = (2.0*e.y - eh + ehb)/(eh + ehb);
-  /* the mouth: a wide grin (q.x), a scowl (q.y), a crooked grin (q.z) */
-  vec3 q = vec3(step(abs(k - 0.0), 0.5) + step(abs(k - 3.0), 0.5),
-                step(abs(k - 1.0), 0.5) + step(abs(k - 5.0), 0.5),
-                step(abs(k - 2.0), 0.5) + step(abs(k - 4.0), 0.5));
+  /* the mouth: the toothed grin (q.x), gap-toothed (q.y), the half-grin
+     (q.z), the square tooth (q.w) -- every one turned UP at its corners */
+  vec4 q = vec4(step(abs(k - 0.0), 0.5) + step(abs(k - 4.0), 0.5), step(abs(k - 1.0), 0.5),
+                step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5), step(abs(k - 3.0), 0.5));
   float hm = mmHash11(seed*7.7 + 0.9);
   float sg = step(0.5, hm)*2.0 - 1.0;
-  float mw = dot(q, vec3(0.64, 0.56, 0.60));
-  float op = dot(q, vec3(0.20, 0.21, 0.19))*mix(0.90, 1.0, gPkLd);   // (a far mouth with its teeth gone: as much open cut as before, in one bold shape)
-  float gx = f.x - (fract(hm*9.1) - 0.5)*0.08 - q.z*sg*0.05;
-  float xn = gx/mw;
-  float yc = dot(q, vec3(-0.31, -0.26, -0.29)) + dot(q, vec3(0.55, -0.32, 0.40))*gx*gx
-           + sg*dot(q, vec3(0.05, 0.06, 0.20))*(0.8 + 0.4*fract(hm*3.3))*gx;
-  float oo = op*max(1.0 - 0.62*xn*xn, 0.0)*(1.0 + 0.25*sg*xn);
-  /* its teeth, top and bottom half a tooth apart: each its own height and
-     lean off its own hash, about one in three on top and one in two below
-     broken off */
-  float tu = gx*dot(q, vec3(4.6, 3.6, 3.4)) + fract(hm*5.7);
-  float ht = mmHash11(floor(tu) + seed*1.37), hb = mmHash11(floor(tu + 0.5) + seed*2.11 + 5.3);
-  float tT = clamp(1.5 - 3.0*abs(fract(tu) - 0.5 + 0.2*(ht - 0.5)), 0.0, 1.0)*step(0.30, ht)*(0.5 + 0.5*fract(ht*7.7))*gPkLd;
-  float tB = clamp(1.5 - 3.0*abs(fract(tu + 0.5) - 0.5 + 0.2*(hb - 0.5)), 0.0, 1.0)*step(0.45, hb)*(0.5 + 0.5*fract(hb*5.3))*gPkLd;
-  float dM = max(max(f.y - (yc + oo - 0.95*oo*tT), (yc - oo + 0.80*oo*tB) - f.y)*0.60, abs(gx) - mw);
+  float mw = dot(q, vec4(0.72, 0.68, 0.68, 0.68))*(0.96 + 0.08*fract(hm*9.1));
+  float gx = f.x - q.z*sg*0.05;
+  float cu = q.z*sg*clamp(gx/mw, -1.0, 1.0);   // the half-grin: one corner curled up, the other flat
+  float up = dot(q, vec4(-0.10, -0.11, -0.11, -0.09)) + dot(q, vec4(0.42, 0.40, 0.38, 0.40))*(1.0 + 0.40*cu)*gx*gx;
+  float lo = dot(q, vec4(-0.54, -0.52, -0.50, -0.53)) + dot(q, vec4(1.24, 1.18, 1.06, 1.22))*(1.0 + 0.20*cu)*gx*gx;
+  /* its teeth: square, on slots, top and bottom half a slot apart, each
+     slot's tooth there or not by its own hash; a far face none */
+  float ph = fract(hm*5.7), tu = gx*2.9 + ph;
+  float nT = floor(tu), nB = floor(tu + 0.5);
+  float ht = mmHash11(nT + seed*1.37), hb = mmHash11(nB + seed*2.11 + 5.3);
+  float xT = (nT + 0.5 - ph)/2.9, xB = (nB - ph)/2.9;
+  float pT = step(ht, dot(q, vec4(0.62, 0.46, 0.55, 0.0)))*step(abs(xT), 0.56*mw);
+  float pB = step(hb, dot(q, vec4(0.45, 0.25, 0.32, 0.30)))*step(abs(xB), 0.40*mw);
+  float tdT = mix(-0.5, (0.10 + 0.04*fract(ht*3.1))*gPkLd, pT);
+  float tdB = mix(-0.5, (0.08 + 0.03*fract(hb*3.7))*gPkLd, pB);
+  float tdS = mix(-0.5, 0.17*gPkLd, q.w);
+  float tw = 0.060 + 0.016*fract(ht*7.7), bw = 0.055 + 0.016*fract(hb*5.3);
+  float inT = step(abs(gx - xT), tw), inS = step(abs(gx - sg*0.06), 0.10);
+  float dM = max(max(f.y - up, lo - f.y)*0.60, abs(gx) - mw);
+  dM = max(dM, -max(abs(gx - xT) - tw, (up - tdT) - f.y));
+  dM = max(dM, -max(abs(gx - xB) - bw, f.y - (lo + tdB)));
+  dM = max(dM, -max(abs(gx - sg*0.06) - 0.10, (up - tdS) - f.y));
   /* a nose on four of the six, a small triangle set a little off true */
-  float dN = pkTri(f - vec2(0.02*sg, -0.07), 0.075, 0.14) + 9.0*(step(abs(k - 2.0), 0.5) + step(abs(k - 5.0), 0.5) + step(gPkLd, 0.5));
+  float dN = pkTri(f - vec2(0.02*sg, -0.005), 0.085, 0.13) + 9.0*(q.z + step(gPkLd, 0.5));
   /* (164b B: and where in its cut this pixel is, up and down -- +1 its
      top, -1 its bottom -- for the far wall and the near band, read off the
-     cut itself and not off a screen derivative, the link's) */
-  fv = dM < d ? (f.y - yc)/max(oo, 1e-3) : fv;
+     cut itself, its teeth in it, and not off a screen derivative) */
+  float U = up - max(max(tdT, 0.0)*inT, max(tdS, 0.0)*inS), L = lo + max(tdB, 0.0)*step(abs(gx - xB), bw);
+  fv = dM < d ? (f.y - 0.5*(U + L))/max(0.5*(U - L), 1e-3) : fv;
   d = min(d, dM);
-  gPkFv = dN < d ? (f.y + 0.07)/0.07 - 1.0 : fv;
+  gPkFv = dN < d ? (f.y + 0.005)/0.065 - 1.0 : fv;
   return min(d, dN)*s;
 }
 
@@ -50681,7 +50699,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gPkLd = smoothstep(34.0, 80.0, H/ew);
       float fd = pkFace(m, F, gPkS);
       cut = smoothstep(0.55*ew, -0.55*ew, fd) * onB * (1.0 - onS);
-      near = exp(-max(fd, 0.0)/(0.045*H)) * mix(0.30, 1.0, smoothstep(1.0, 3.2, max(fd, 0.0)/ew)) * mix(0.20, 1.0, gPkLd) * onB * (1.0 - onS);
+      /* (164d A: and a grin's teeth and the rind between its cuts held to a tenth of it over 1-5 px, not a third over 1-3) */
+      near = exp(-max(fd, 0.0)/(0.045*H)) * mix(0.10, 1.0, smoothstep(1.0, 5.0, max(fd, 0.0)/ew)) * mix(0.20, 1.0, gPkLd) * onB * (1.0 - onS);
       h -= cut * 0.030*H;
       /* (repair 164 B: the RIND'S THICKNESS seen in each cut -- a band of
          it in from the cut's edge, at least a pixel and a half: on the cut's
@@ -50704,7 +50723,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float wL = max(0.017*pxH, mix(0.7, 1.0, gPkLd)), wD = max(0.008*pxH, mix(0.5, 0.8, gPkLd));
       gPkRm = cut*((1.0 - smoothstep(wL - 0.5, wL + 0.5, dIn))*smoothstep(0.0, 0.45, ny)
                  - (1.0 - smoothstep(wD - 0.5, wD + 0.5, dIn))*smoothstep(0.0, 0.45, -ny));
-      gPkCz = smoothstep(0.3*wD, wL + 0.010*pxH, dIn);   // (164c A: the heat from past the wall in, the heart the hottest)
+      gPkCz = smoothstep(0.3*wD, wL + 0.032*pxH, dIn);   // (164c A: the heat from past the wall in, the heart the hottest; 164d A: over 3.2% of the pumpkin's height, not 1% -- the grins' wider cuts were hot to the wall, and bloomed past their edge)
       /* and its lid, cut round the stem to put the candle in */
       float lid = abs(length(vec2(m.x, (m.y - F.z - F.y*0.80)*2.6)) - 0.15*H);
       tint -= 0.70 * (1.0 - smoothstep(ew*0.8, ew*1.8, lid)) * onB * (1.0 - onS);
@@ -52190,44 +52209,58 @@ void main(){
     float blo164c = mmFbm2k(sp*6.0 + vSeed*2.0);
     skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, blo164c);
     /* (ROUND 61 REPAIR 164c C: a plain one's MARK, on two in five, its own
-       place on the face, in the body's own metres and edged in pixels: a
-       HEALED SCAR, a ragged corky seam on its own slant, pale tan with a dark
-       line either side; a PALE PATCH where it lay, cream gone yellow, its
-       edge ragged with the skin's own blotch; a SOFT SPOT, sunk and dark,
-       olive-brown, its upper rim catching the light. No noise tap: the blotch
-       is the one above) */
+       place on the face: a HEALED SCAR, a PALE PATCH where it lay, a SOFT
+       SPOT. No noise tap: the blotch is the one above) */
+    /* (ROUND 61 REPAIR 164d B, 164c's unprimed judges: the giant blue
+       pumpkin's "flat dark oval blotch on its lit face" that "reads as a
+       pasted-on stain", the small blue ones' "dark spot and a squiggle scar
+       that read as stickers". Each mark now SET INTO THE SKIN: laid out in
+       the body's own round -- its longitude and latitude, so a mark narrows
+       and bends as the body turns away and runs as the ribs run -- and lit
+       as the skin is, its value off the skin's own at that pixel. A SCAR a
+       healed corky ridge, no wobble, running ALONG a rib (a meridian, the
+       ribs' own line) or ACROSS them (a latitude, bowed as the body's
+       round), its side up to the light lit and its far side in shade with a
+       pixel of shadow beyond; the rib's groove still crossing it. A PALE
+       PATCH where it lay in the sun: the skin BLEACHED -- its own hue,
+       half its colour drained and a step lighter -- strongest at its middle
+       and fading out ragged with the blotch, never a flat colour. A SOFT
+       SPOT a slight DENT: a little sunk and browner in its middle, its upper
+       edge lit and its lower edge darker) */
     if (gPkMk > 0.5) {
       vec3 Fm = pkFrame(vSize, vSeed);
       vec2 mm = sp - vec2(vSize.x*0.5, Fm.z);
       mm.x -= gPkPl.y*Fm.x*mm.y/Fm.y;
-      vec2 mq = mm/Fm.x - vec2((fract(gPkS*3.71) - 0.5)*1.0, (-0.25 + 0.55*fract(gPkS*5.13))*Fm.y/Fm.x);
-      float pB = max(mpp.x, 1e-4)/Fm.x;      // a pixel, in the body's half-widths
+      vec2 mb2 = vec2(mm.x/Fm.x, mm.y/(Fm.y*(mm.y > 0.0 ? gPkPl.x : 1.0)));
+      float cy = sqrt(max(1.0 - mb2.y*mb2.y, 0.05));
+      float xr = clamp(mb2.x/cy, -0.97, 0.97);
+      vec2 dA = vec2(asin(xr), asin(clamp(mb2.y, -0.97, 0.97)))
+              - vec2((fract(gPkS*3.71) - 0.5)*1.1, -0.25 + 0.65*fract(gPkS*5.13));
+      float pA = max(mpp.x, 1e-4)/(Fm.x*cy*sqrt(1.0 - xr*xr));   // a pixel, in those angles
       if (gPkMk < 1.5) {
-        float sa = (fract(gPkS*7.7) - 0.5)*1.4;
-        vec2 sd = vec2(cos(sa), sin(sa));
-        float su = dot(mq, sd), sv = dot(mq, vec2(-sd.y, sd.x)) - 0.035*sin(su*17.0 + gPkS*3.0);
-        float L = 0.24 + 0.12*fract(gPkS*9.1);
-        float wv = max(0.030*(1.0 - su*su/(L*L)), 0.0) + 0.6*pB;
+        float alg = step(0.5, fract(gPkS*7.7));    // 1 along a rib, 0 across them
+        float su = mix(dA.x, dA.y, alg), sv = mix(dA.y, dA.x, alg) - (1.0 - alg)*(fract(gPkS*9.1) - 0.5)*0.35*dA.x;
+        float L = mix(0.34 + 0.20*fract(gPkS*9.1), 0.26 + 0.14*fract(gPkS*9.1), alg);
         float inS = step(abs(su), L);
-        float on = (1.0 - smoothstep(-0.6, 0.6, (abs(sv) - wv)/pB))*inS;
-        float sm = mmInkP(abs(sv) - wv - 0.8*pB, pB, 1.0)*inS*(1.0 - on);
-        skin = mix(skin, mmLum(skin)*vec3(1.30, 1.02, 0.66)*(1.05 + 0.25*step(0.0, sv)), on);
-        skin *= 1.0 - 0.50*sm;
+        float r = (abs(sv) - 0.050*max(1.0 - su*su/(L*L), 0.0) - 0.5*pA)/pA;
+        float on = (1.0 - smoothstep(-0.6, 0.6, r))*inS;
+        float lit = step(0.0, sv*mix(1.0, uKeyDir.x >= 0.0 ? 1.0 : -1.0, alg));
+        float sh = mmInkP(r - 1.0, 1.0, 1.2)*inS*(1.0 - lit);
+        skin = mix(skin, mmLum(skin)*mix(vec3(1.32, 1.00, 0.60), vec3(1.10, 1.04, 0.88), step(0.5, gPkKc))*mix(0.78, 1.56, lit), on);
+        skin *= 1.0 - 0.48*sh;
       } else {
-        vec2 er = gPkMk < 2.5 ? vec2(0.30 + 0.12*fract(gPkS*2.9), 0.19 + 0.07*fract(gPkS*6.1))
-                              : vec2(0.15 + 0.06*fract(gPkS*2.9), 0.11 + 0.04*fract(gPkS*6.1));
-        float q = length(mq/er) - 1.0 + mix(0.22, 0.40, step(gPkMk, 2.5))*(blo164c - 0.5);
-        float qp = q*min(er.x, er.y)/pB;       // in pixels
-        float on = 1.0 - smoothstep(-0.7, 0.7, qp);
+        vec2 er = gPkMk < 2.5 ? vec2(0.42 + 0.16*fract(gPkS*2.9), 0.24 + 0.08*fract(gPkS*6.1))
+                              : vec2(0.20 + 0.08*fract(gPkS*2.9), 0.15 + 0.05*fract(gPkS*6.1));
+        vec2 qe = dA/er;
+        float q = length(qe) - 1.0 + mix(0.22, 0.40, step(gPkMk, 2.5))*(blo164c - 0.5);
         if (gPkMk < 2.5) {
-          /* (the pale patch a warm yellow-cream blush, the rind's own orange
-             still in it, fading in over a few pixels, ragged with the blotch) */
-          float onP = 1.0 - smoothstep(-3.0, 0.8, qp);
-          skin *= mix(vec3(1.0), mix(vec3(1.85, 1.95, 1.55), vec3(1.38, 1.36, 1.22), step(0.5, gPkKc)), onP*(0.72 + 0.20*smoothstep(0.62, 0.30, blo164c)));
+          float onP = (1.0 - smoothstep(-0.70, 0.04, q))*(0.80 + 0.20*smoothstep(0.62, 0.30, blo164c));
+          skin = mix(skin, mix(skin, vec3(mmLum(skin)), 0.45)*mix(vec3(1.54, 1.48, 1.30), vec3(1.40, 1.38, 1.28), step(0.5, gPkKc)), 0.85*onP);
         } else {
-          float rim = mmInkP(qp + 0.8, 1.0, 1.6);
-          skin = mix(skin, mmLum(skin)*vec3(0.95, 0.78, 0.48)*0.50, on*(0.80 - 0.25*smoothstep(-0.4, 0.4, q + 0.5)));
-          skin *= 1.0 + 0.35*rim*step(0.0, mq.y);
+          float in3 = 1.0 - smoothstep(-0.6, 0.6, q*min(er.x, er.y)/pA);
+          float ring = smoothstep(-0.70, -0.05, q)*in3;
+          skin = mix(skin, mmLum(skin)*vec3(1.16, 0.90, 0.58), 0.24*in3*(1.0 - ring));
+          skin *= (1.0 - 0.12*in3)*(1.0 + 0.58*ring*smoothstep(0.10, 0.80, qe.y) - 0.46*ring*smoothstep(-0.10, -0.80, qe.y));
         }
       }
     }
