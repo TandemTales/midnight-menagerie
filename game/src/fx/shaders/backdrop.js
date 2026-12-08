@@ -16147,7 +16147,22 @@ void main(){
     float rI = (0.12 + 1.15*max(-0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
     col *= 1.0 + gW168*(aO*(rO - 1.0) + aI*(rI - 1.0));
     col *= 1.0 + gW168*(1.2*max(lit, 0.0) - 0.50*max(-lit, 0.0));
-    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22 + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+    /* ROUND 61 REPAIR 168b B: THE SHADOW LINE KEPT. Judges 1 and 4 of 168
+       preferred dev's panels beside the fireplace for "a crisp dark shadow
+       line beside the lit edge, so they read as carved relief"; 168 lifted
+       the turned-away faces there (the flanking panels' darkest 3% rose
+       21 -> 39). Where a lamp reaches (rch), the arris turned from it -- a
+       stile's outer arris when its lamps lie across the panel, its inner
+       one when they lie beyond it; the bottom rail's underside; the
+       field's edge under the top rail -- is a dark line at its coverage,
+       however near the lamp stands in front (k168 a tenth is enough to say
+       which side), and takes none of the candle floor below. Where no lamp
+       reaches, 168's lift as it was. */
+    float rch = smoothstep(0.25, 0.60, E168);
+    float aw168 = aO*smoothstep(0.0, 0.15, -k168) + aI*smoothstep(0.0, 0.15, k168);   // (the arris turned from the lamps)
+    float sh168 = gW168*rch*aw168;
+    col *= 1.0 - 0.85*sh168;
+    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*(1.0 - sh168) + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
   }
 #endif
 #if MM_HEART63
