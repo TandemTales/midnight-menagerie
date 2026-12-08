@@ -788,6 +788,7 @@ float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is somethi
 float gW168 = 0.0, gWF168 = 0.0, gWI168 = 0.0, gWD168 = 9.0;
 vec2 gWN168 = vec2(0.0);
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
+float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -1354,8 +1355,9 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
      lights against the lamps (gWD168, gWN168): a lit top and a lit edge
      toward the nearest light, a dark underside and far edge, the field in
      the moulding's shadow under its top and its lit side. */
-  s += (1.0 - smoothstep(0.0675 - cpx, 0.0675 + cpx, abs(tpO + 0.0325)))*0.55;   // the bolection, proud
-  s -= mmSolid(tpO + 0.100)*0.22;                                                 // the field, sunk
+  gMh168 = (1.0 - smoothstep(0.0675 - cpx, 0.0675 + cpx, abs(tpO + 0.0325)))*0.55   // the bolection, proud
+         - mmSolid(tpO + 0.100)*0.22;                                                // the field, sunk
+  s += gMh168;
   {
     vec2 e168 = abs(tpq) - vec2(0.70, 2.30);
     gWN168 = e168.x > e168.y ? vec2(tpq.x*cx > 0.0 ? 1.0 : -1.0, 0.0) : vec2(0.0, tpq.y > 0.0 ? 1.0 : -1.0);
@@ -15805,6 +15807,25 @@ void main(){
   gA168 = archSD(q);
 #endif
   float h  = wallH(q, sOcc);
+#if MM_P168
+  /* ROUND 61 REPAIR 168b A: THE RULES CLEAN. All four of 168's judges saw
+     the corner panels' gilt edges "wavy and broken, as though aliased, not
+     clean rules". Measured (the sd of a lit edge's x down a stile, about
+     the line the camera's lean gives it), the cause was the relief's own
+     normal: the bolection's two steps, a pixel or two wide, leaning a
+     pixel every sixteen rows, came back from mmGrad's quad reconstruction
+     as a lit edge that jogged and flickered along its length (0.5-1.1 px
+     sd, its brightness down it varying by 15-30 levels). A coverage fix of
+     the faces' hard step() alone moved neither. So the moulding leaves the
+     normal (below) and its faces and arrises are lit by the share of the
+     pixel each covers, measured in the distance's own pixels (plain
+     derivatives: a distance is smooth across a quad, so a coarse
+     difference of it is exact); and the grain stops at the moulding.
+     Taken here, in uniform control flow. */
+  float pw168 = max(length(vec2(dFdx(gWD168), dFdy(gWD168))), 1e-4);
+  float cO168 = clamp((0.035 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+  float cI168 = clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+#endif
 #if MM_ROOMS == 8
   /* the sky over a side hedge is the far wall's: nothing of this wall is
      drawn there, so it is dropped before it is lit (every quad up here is
@@ -15823,7 +15844,17 @@ void main(){
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
 #endif
   vec2  dq = vec2(max(abs(dFdx(q.x)), 1e-4), max(abs(dFdy(q.y)), 1e-4));
+#if MM_P168
+  /* (repair 168b A: the panels' bolection and sunk field leave the normal:
+     a step a pixel or two wide, leaning a pixel every sixteen rows, came
+     back from mmGrad's quad reconstruction as a lit edge that jogged and
+     flickered along its length -- "the stiles look bent". The moulding's
+     faces and arrises are lit below by their coverage instead; its height
+     still darkens the field and lifts the crest through the occlusion.) */
+  vec2  gh = mmGrad(h - gMh168) / dq * (1.0 - gPen);
+#else
   vec2  gh = mmGrad(h) / dq * (1.0 - gPen);
+#endif
   vec3  nrm = normalize(vec3(-gh * 0.05, 0.42));
 
   // ---- albedo ---------------------------------------------------------------
@@ -15863,7 +15894,7 @@ void main(){
      a few values under the stiles. */
   {
     float gr = sin(q.x*52.0 + motif*19.0 + gWI168*31.0);
-    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr)*(1.0 - 0.20*gWF168);
+    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr*(1.0 - cO168 - cI168))*(1.0 - 0.20*gWF168);   // (168b A: no grain across the moulding)
     alb = mix(alb, oak + uAlbLift*0.5, gW168);
   }
 #endif
@@ -15968,6 +15999,7 @@ void main(){
   float wGl = 1.0;
 #if MM_P168
   float l168 = 0.0;   // (repair 168: all the lamps' light that reaches here; its gradient along the wall points to them)
+  float v168 = 0.0;   // (repair 168b A: and the way it comes along the wall, each lamp's own direction weighted by what it lays here)
 #endif
 #if MM_ROOMS >= 8
   /* (round 22: brick, oak and leaf have almost no sheen -- a region's
@@ -16010,6 +16042,7 @@ void main(){
     float ndl = mmWrapNdL(nrm, ldir, 0.35);
 #if MM_P168
     l168 += att;
+    v168 += att*ldir.x;
 #endif
 #if MM_ROOMS == 8
     /* (graft: a lamp on a clipped yew lights its sprays, not a smooth disc
@@ -16088,16 +16121,31 @@ void main(){
      as a share of the light (smooth, so a quad's difference of it is exact) */
   vec2 gl168 = vec2(dFdx(l168), dFdy(l168))/(dq*max(l168, 1e-4));
   if (gW168 > 0.001) {
-    vec2 ld = clamp(gl168*2.5, -0.8, 0.8) + vec2(0.0, 0.60);
+    /* (168b A: across the wall, the lamps' own direction, as the relief's
+       normals saw it -- the light's gradient was a third of it beside a
+       chandelier, where the faces most need it; up the wall, from above
+       as 168 had it) */
+    vec2 ld = vec2(v168/max(l168, 1e-4), clamp(gl168.y*2.5, -0.8, 0.8) + 0.60);
     float kL = dot(gWN168, ld);
-    float pm = max(max(dq.x, dq.y), 1e-4);
-    float dW = gWD168;
     /* the moulding's two faces: the outer (on the stile) along its normal,
        the inner (down to the field) against it and a little less, the
-       crest between them a crisp arris */
-    float mF = clamp(min(0.035 - dW, dW + 0.100)/pm + 0.5, 0.0, 1.0);
-    float lit = mF*kL*(dW > -0.015 ? 1.0 : -0.75);
+       crest between them a crisp arris -- each face by its coverage (168b A) */
+    float lit = kL*(cO168 - 0.75*cI168);
     float E168 = 0.45*l168;          // (the light here, as a multiple of the albedo, near enough)
+    /* (168b A: and the two arrises the relief's normals used to draw -- the
+       outer, where the bolection rises off the stile, turned out; the inner,
+       where it drops to the field, turned in -- each a band of 0.045 m at
+       its own coverage, lit as a face tilted 53 degrees to the wall is lit
+       against the flat: the one turned from the lamps a dark line, the one
+       turned to them lit, and both a little darker under a lamp straight in
+       front, as the normals had them) */
+    float aO = clamp((0.035 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.010 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+    float aI = clamp((-0.055 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+    float k168 = clamp(kL, -1.0, 1.0), z168 = sqrt(max(1.0 - k168*k168, 0.0));
+    float lf168 = 1.0/(0.12 + 1.15*(z168 + 0.35)/1.35);
+    float rO = (0.12 + 1.15*max(0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
+    float rI = (0.12 + 1.15*max(-0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
+    col *= 1.0 + gW168*(aO*(rO - 1.0) + aI*(rI - 1.0));
     col *= 1.0 + gW168*(1.2*max(lit, 0.0) - 0.50*max(-lit, 0.0));
     col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22 + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
   }
