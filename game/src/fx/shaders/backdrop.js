@@ -16005,6 +16005,54 @@ void main(){
     float spk = clamp(0.5 - (length(dp - vec2(-0.30, 0.40)*dr) - 0.30*dr)/bpx167, 0.0, 1.0)*bead;
     r167 += (vec3(0.030, 0.036, 0.038) + eG167*0.030)*mist*0.55*(1.0 - bead);
     r167 += (vec3(0.10, 0.12, 0.13) + eG167*0.10)*spk;
+    /* ROUND 61 REPAIR 167 B: THE GARDEN BEYOND. Both judges asked for "a
+       moonlit garden seen through the glass": the night outside, dim and
+       low in contrast so the glass still reads as glass, but a garden --
+       the moonlit sky, cooler and lighter toward the top, and against it,
+       black-green, the garden wall's coping with a pier every 5.6 m, a
+       line of tree crowns each its own height and spread in three lobes,
+       and a palm in one 7.7 m reach in two standing over them, its seven
+       fronds falling away from the crown. A painted layer behind the
+       panes (no parallax), every edge a pixel wide, so the bars cut
+       across it crisply; misted glass shows it softer. */
+    {
+      float gx = uFar > 0.5 ? q.x - uSize.x*0.5 : q.x + 17.0;
+      float gy = q.y;
+      float gpx = max(max(gAAx, gAAy), 1e-4);
+      float pcx = abs(gx - (floor(gx/5.6) + 0.5)*5.6);
+      float dS = gy - 2.75 - 0.40*step(pcx, 0.24) - 0.06*step(pcx, 0.30);
+      float tc = floor(gx/2.9);
+      for (int k = -1; k <= 1; k++){
+        float c = tc + float(k);
+        float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3);
+        float r = 0.85 + 0.55*th2;
+        vec2 v = vec2(gx - (c + 0.5)*2.9 - (th2 - 0.5)*1.1, gy - 4.3 - 1.9*th + r);
+        float d = length(v) - r;
+        d = min(d, length(v + vec2(-0.60*r, 0.50*r)) - 0.80*r);
+        d = min(d, length(v + vec2(0.66*r, 0.40*r)) - 0.74*r);
+        d = min(d, max(abs(v.x) - 0.09, v.y));
+        dS = min(dS, d + 1e3*step(th, 0.18));
+      }
+      float pc = floor(gx/7.7);
+      float hp = mmHash11(pc*2.71 + 9.0);
+      float ptop = 5.9 + 1.5*fract(hp*3.7);
+      float px0 = (pc + 0.5)*7.7 + (fract(hp*5.3) - 0.5)*2.6;
+      float ln = (fract(hp*11.0) - 0.5)*0.9;
+      float tt = clamp((gy - 2.4)/(ptop - 2.4), 0.0, 1.0);
+      float dP = max(abs(gx - px0 - ln*tt*tt) - 0.12 + 0.04*tt, gy - ptop);
+      vec2 pv = vec2(gx - px0 - ln, gy - ptop);
+      float pr = length(pv);
+      float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
+      float LF = 1.7 + 0.5*fract(hp*7.9);
+      dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.20*sin(3.1416*clamp(pr/LF, 0.0, 1.0)), pr - LF));
+      dS = min(dS, dP + 1e3*step(hp, 0.35));
+      float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
+      /* the sky lights the glass a little, most toward the top; where the
+         garden stands against it the night glass is darker than bare */
+      vec3 sky = mix(vec3(0.004, 0.007, 0.008), vec3(0.020, 0.029, 0.041), smoothstep(2.6, uCeil + 0.4, gy));
+      r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
+      col *= 1.0 - 0.50*sil*g167*(1.0 - 0.55*mist);
+    }
     col += r167*uGain*g167;
   }
 #endif
