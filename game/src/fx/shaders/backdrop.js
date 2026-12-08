@@ -50069,6 +50069,25 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* THE BACK, buttoned on a staggered diamond: each button a dimple, with a
        raised ring of gathered cloth round it. */
     float back = pB(uv.y, 0.330, 0.720) * (1.0 - smoothstep(0.215, 0.258, abs(uv.x - 0.5)));
+#if MM_SH85
+    /* ROUND 61 REPAIR 169 B: THE HEART'S CHAIRS TUFTED, NOT MESHED. Survey
+       54's judge 1: "the chair backs carry a fine regular grid that aliases
+       into a mesh pattern at 1280x800", "the chairs read as metal cages" --
+       the 13.5 cm lattice of dimples and rings, eight pixels a button across
+       the hall. A deep-buttoned back is a FEW buttons, three to a row 24 cm
+       apart, the rows 11 cm, staggered, and the cloth between each four of
+       them a pad domed up between its buttons and drawn down into each,
+       so the folds run from button to button; each button dark in its
+       pad. Laid only where a row is four pixels or more (pRes), so
+       it never comes back a grid; under that the back is one padded
+       surface. The Heart's program only. */
+    vec2  s169 = vec2(m.x/0.12, (m.y - 0.52*msz.y)/0.11);
+    vec2  fr169 = fract(0.5*vec2(s169.x + s169.y, s169.x - s169.y)) - 0.5;
+    float bres = pRes(0.11, max(mpp.x, mpp.y))*back;
+    vec2  bc = vec2(length(0.5 - abs(fr169)));   // (to the nearest button, in pads)
+    float bt169 = 1.0 - smoothstep(0.06, 0.17, bc.x);
+    h += (0.032*(1.0 - 2.0*dot(fr169, fr169)) - 0.028*bt169)*bres;
+#else
     float bp = 0.135;                                        // metres between buttons
     float brow = floor(m.y/bp);
     vec2  bc = vec2(mod(m.x + 0.5*bp*mod(brow, 2.0), bp) - bp*0.5,
@@ -50076,6 +50095,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float bres = pRes(bp, max(mpp.x, mpp.y));
     h -= 0.040 * (1.0 - smoothstep(0.004, 0.022, length(bc))) * back * bres;
     h += 0.016 * pR(length(bc) - 0.038, 0.016) * back * bres;
+#endif
     // the arms: rolled, so a roll along the top and a channel against the seat
     float arm = min(mmBox(p - vec2(-0.300, 0.315), vec2(0.070, 0.145), 0.050),
                     mmBox(p - vec2( 0.300, 0.315), vec2(0.070, 0.145), 0.050));
@@ -50087,7 +50107,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h += 0.016 * pB(uv.y, 0.128, 0.150);
     h -= 0.020 * pR(uv.y - 0.126, 0.005);
     tint -= 0.40 * smoothstep(0.135, 0.02, uv.y);
+#if MM_SH85
+    tint -= 0.45 * bt169 * bres;   // (repair 169 B: the button's dark in its pad)
+#else
     tint -= 0.22 * back * (1.0 - smoothstep(0.0, 0.055, length(bc)));
+#endif
 
 #endif
 #if MM_SH1
@@ -55920,6 +55944,15 @@ void main(){
     if (Ln169 > kn169) Ln169 = kn169 + (cK169 - kn169)*(Ln169 - kn169)/(Ln169 - kn169 + max(cK169 - kn169, 1e-3));
     col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
                     (ch169*0.62 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*(1.0 - st169)*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));
+    /* ROUND 61 REPAIR 169 B: ...and the velvet in a CARVED DARK-WOOD
+       FRAME. Judge 1: "tufted velvet chairs ... with carved dark-wood
+       frames, so they read as upholstery and not wire". The turned legs and
+       the seat rail, and round the buttoned back -- above the arms -- a
+       show-wood frame 8-10 cm across (|u| over 0.200 of the quad, the crest
+       over 0.700): the darker wood under the same light, its crest's upper
+       bead catching it in the pixel or two under the outline. */
+    float w169 = ch169*max(step(vUv.y, 0.150), step(0.46, vUv.y)*max(step(0.200, abs(vUv.x - 0.5)), step(0.700, vUv.y)));
+    col = mix(col, Ln169*vec3(0.80, 0.36, 0.19)*(1.0 + 0.90*(1.0 - smoothstep(1.0, 2.6, fpx))*step(0.70, vUv.y)), w169);
   }
 #endif
 #if MM_PEN > 0
