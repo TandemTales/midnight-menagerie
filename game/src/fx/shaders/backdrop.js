@@ -35798,8 +35798,13 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
          it at the tufts' height) */
       float tuft = min(min(wfEll(cm - vec2(0.125, 0.645), vec2(0.055, 0.030)), wfEll(cm - vec2(0.205, 0.652), vec2(0.050, 0.034))),
                        wfEll(cm - vec2(0.166, 0.650), vec2(0.042, 0.026)));
-      float tie = mmBox(cm - vec2(0.165, 0.545), vec2(0.060, 0.012), 0.006);
-      float tieEnd = wfSeg(cm, vec2(0.215, 0.540), vec2(0.250, 0.470), 0.006);
+      /* (round 61 repair 157d C, 157c's judge 2: "a visible tie cord". The
+         cord wound twice round the gathered neck: two turns, each a round
+         twine, rounded where it goes round the neck's sides, and its knot
+         on the side the end hangs from) */
+      float knot = wfEll(cm - vec2(0.214, 0.541), vec2(0.017, 0.015));
+      float tie = min(mmBox(cm - vec2(0.165, 0.545), vec2(0.060, 0.019), 0.014), knot);
+      float tieEnd = wfSeg(cm, vec2(0.215, 0.536), vec2(0.250, 0.466), 0.0065);
       /* the CROCK, beside them on the flags: its body, shoulder and lip,
          its wooden lid and the lid's knob */
       vec2 kc = cm - vec2(0.68, 0.0);
@@ -35927,15 +35932,35 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
         float npl = (cm.x - 0.165)/(0.016 + 0.62*abs(cm.y - 0.545));
         float pleat = 0.5 + 0.5*sin(npl*7.0);
         float pLt = 0.5 + 0.5*cos(npl*7.0)*kq;
-        gkLay(col, ink, neck, nb*0.62*(0.8 + 0.4*smoothstep(-0.05, 0.05, kq*(cm.x - 0.165)))*(0.74 + 0.30*pleat + 0.26*pLt), px, 0.9);
+        /* (round 61 repair 157d C, 157c's judge 2: "a firmer edge where the
+           sack's gathered neck meets the right basket's rim". The cloth of
+           the neck and its ears turning away at its outline, so its edge is a
+           crisp step down against the lit rim behind it, not a blend) */
+        float nE = mix(0.46, 1.0, smoothstep(0.3*px, 2.2*px, -neck));
+        float tE = mix(0.48, 1.0, smoothstep(0.3*px, 2.2*px, -tuft));
+        gkLay(col, ink, neck, nb*0.62*(0.8 + 0.4*smoothstep(-0.05, 0.05, kq*(cm.x - 0.165)))*(0.74 + 0.30*pleat + 0.26*pLt)*nE, px, 0.9);
         ink = max(ink, (1.0 - smoothstep(0.0, 0.22, pleat))*wfIn(neck, px)*0.35*mmLod(0.010, px));
         float fray = 0.5 + 0.5*sin(cm.x*260.0 + seed);
-        gkLay(col, ink, tuft, nb*(0.80 + 0.40*smoothstep(0.62, 0.68, cm.y))*(0.85 + 0.25*fray*mmLod(0.024, px)), px, 0.9);
+        gkLay(col, ink, tuft, nb*(0.80 + 0.40*smoothstep(0.62, 0.68, cm.y))*(0.85 + 0.25*fray*mmLod(0.024, px))*tE, px, 1.0);
         /* the tie: a twine cord wound twice round the neck, its knot and end */
+        /* (157d C: each turn a round cord, lit along its upper edge and dark
+           along its lower, a dark crease between the two turns; the turns
+           bowed round the neck seen from a little above, rising a little
+           across it as a winding does, darker where they go round its
+           sides; the knot a round twist lit on its upper fire side) */
         vec3 twine = vec3(0.66, 0.54, 0.32);
-        gkLay(col, ink, tie, twine*(0.75 + 0.45*smoothstep(0.535, 0.552, cm.y)), px, 0.9);
+        float tu = clamp((cm.x - 0.165)/0.060, -1.0, 1.0);
+        float tyl = cm.y - 0.545 + 0.006*(1.0 - tu*tu) - 0.10*(cm.x - 0.165);
+        float tv = clamp(tyl/0.019, -1.0, 0.999) + 1.0;
+        float tf = 2.0*fract(tv) - 1.0;                       // across a turn: -1 its underside, +1 its top
+        float tw = (0.48 + 0.52*wfRound(tf))*(0.55 + 0.75*smoothstep(-0.55, 0.85, tf));
+        tw *= (0.84 + 0.30*smoothstep(-0.8, 0.8, kq*tu))*(0.62 + 0.38*wfRound(tu*0.94));
+        vec2 kn = (cm - vec2(0.214, 0.541))/vec2(0.017, 0.015);
+        float kwn = (0.40 + 0.60*wfRound(clamp(length(kn), 0.0, 1.0)))*(0.66 + 0.62*smoothstep(-0.6, 0.8, dot(kn, vec2(0.6*kq, 0.8))));
+        float onK = wfIn(knot, px);
+        gkLay(col, ink, tie, twine*mix(tw, kwn, onK)*1.26, px, 0.95);
         gkLay(col, ink, tieEnd, twine*0.80, px, 0.7);
-        ink = max(ink, mmInkP(cm.y - 0.545, px, 0.8)*wfIn(tie, px)*0.6);
+        ink = max(ink, mmInkP(tyl, px, 0.9)*wfIn(tie, px)*0.70*(1.0 - onK));
         /* (repair 139: a little flour sifted out at the tied sack's foot, a
            low drift against its seam, lit on its crown) */
         float fl139 = wfEll(cm - vec2(0.07, 0.002), vec2(0.110, 0.046)) + 0.003*sin(cm.x*110.0 + seed) + 0.002*sin(cm.x*230.0);
