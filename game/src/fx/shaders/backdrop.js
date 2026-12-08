@@ -49061,6 +49061,9 @@ float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plan
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
+float gGp165b = 0.0, gRv165b = 0.0;   // (repair 165b C: the way through where the walk meets a run, and its returns in shade)
+#define GW165B 0.66   /* (repair 165b C: the way through's half-width, metres) */
+#define GC165B 0.66   /* (...and its arch's crown, metres under the cut) */
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -50762,6 +50765,27 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        run takes a share of the moon, falling off toward the dark foot -- lit
        domes over shadowed undercuts) */
     gYewTop += 0.24*(gYewDomeP + lip101)*smoothstep(0.6, top - 0.4, m.y)*(1.0 - gYewFoot)*(1.0 - topi)*(0.6 + 0.4*ylit);
+    /* ROUND 61 REPAIR 165b C: A WAY THROUGH. Both of survey 53's judges
+       asked for "a dark arched opening or gap into the maze" where the walk
+       meets the hedge, "the flagstone path running into it and swallowed by
+       near-black". Where the walk's axis (world x 0) meets a run of yew --
+       not a gate section, which has its own arch, and only where the way
+       stands clear of the run's ends -- an arch cut in the yew under its
+       top plane, GW165B wide each side and its crown GC165B under the cut:
+       its edge the leaf's (thrown by the clusters' tone), its returns in deep
+       shade a hand in from it, and inside the dark of the maze going on. The
+       run stays one length; the arch is painted, so the top plane runs over
+       it whole. */
+    if (topi < 0.5 && seed < 19.5 && abs(uYaw.x) > 0.5) {
+      float mx165 = (m.x*uYaw.x - vWorld.x)/uYaw.x;
+      float gd165 = mmArch(vec2(m.x - mx165, m.y), GW165B, top - GC165B - GW165B)
+                  + 0.045*(ytone - 0.80) + 0.010*sin(m.y*37.0 + seed);
+      gGp165b = step(abs(mx165), msz.x*0.5 - 1.10)*smoothstep(0.6*mp, -0.6*mp, gd165);
+      gRv165b = gGp165b*(1.0 - smoothstep(0.09, 0.17, -gd165));
+      float k165 = 1.0 - gGp165b;
+      gYewTop *= k165; gYewEdge *= k165; gYewFoot *= k165; gYewHem *= k165; gYewStem *= k165; gRt165b *= k165;
+      h *= 1.0 - 0.85*gGp165b*(1.0 - gRv165b);   // (the dark beyond takes no leaf's relief)
+    }
     float ad = yewArch(m, seed);
     gYewRev = (1.0 - smoothstep(0.02, 0.20, ad)) * step(ad, 0.20) * (1.0 - topi);
     /* (round 43 graft: the withered crown -- yewRagP's dip, notch and
@@ -52516,6 +52540,11 @@ void main(){
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
     yew = mix(yew, vec3(0.110, 0.092, 0.074)*(lum*1.05 + 0.018)*1.9, clamp(gYewDead - 1.0, 0.0, 1.0));
+    /* (round 61 repair 165b C: the way through -- inside, the maze's dark
+       going on, the far hedge's leaf only just there (the walk's flags going
+       in under it are laid on the lit colour, below); its returns the leaf in
+       deep shade) */
+    yew = mix(yew, mix(vec3(0.0035, 0.0048, 0.0034)*(0.55 + 0.90*gYewCl), yew*vec3(0.16, 0.21, 0.16), gRv165b), gGp165b);
     albedo = yew * (1.0 - gYewRev*0.85);
     }
 #endif
@@ -53487,7 +53516,7 @@ void main(){
      reaches this pixel -- so the clusters by the lantern burn amber and the
      light falls off with the lamp's own reach, into the green-black of the
      face beyond it. Added, never taken away. */
-  col += vec3(mmLum(albedo))*vec3(1.00, 0.70, 0.26)*AL165B*wd165b*gTf101LP*pfTurn;
+  col += vec3(mmLum(albedo))*vec3(1.00, 0.70, 0.26)*AL165B*wd165b*gTf101LP*pfTurn*(1.0 - gGp165b);
 #else
   vec3 col = albedo * (uAmbient + uAccent * 0.13 + diff * pfTurn) + spec * 0.85;
 #endif
@@ -53625,7 +53654,12 @@ void main(){
        nothing lit moves. */
     float e112b = 1.0 - clamp(mmLum(col)/0.038, 0.0, 1.0);
     col += vec3(0.65, 1.25, 0.61)*(0.0122*0.26)*(1.0 + 1.1*vFog)/max(1.0 - vFog, 0.15)*e112b*e112b
-         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5)*(1.0 - 0.60*gYewEnd165);   // (repair 165 A: not back into a run's end face)
+         * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5)*(1.0 - 0.60*gYewEnd165)*(1.0 - gGp165b + gRv165b);   // (repair 165 A: not back into a run's end face)
+    /* (round 61 repair 165b C: and in the way through, the walk's flags
+       going in under the arch, at the threshold the dark of the hedge's own
+       shadow on the walk and gone into the black a third of a metre in) */
+    float fl165 = smoothstep(0.34, 0.0, vUv.y*vSize.y);
+    col += vec3(0.0085, 0.0074, 0.0060)*fl165*fl165*gGp165b*(1.0 - gRv165b);
 #endif
   }
 #endif
