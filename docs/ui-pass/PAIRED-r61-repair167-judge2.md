@@ -1,0 +1,22 @@
+SURVEY-room-greenhouse-vine: B by 1 -- the glass above the brick wall is lit moonlight with palm silhouettes beyond it in B, so the fanlights and ironwork stand out as a glasshouse, where A's glass is a near-black slab.
+SURVEY-room-greenhouse-palm: A by 2 -- the upper glass wall behind the gallery is lit in A, with palm silhouettes behind the panes, so the arched fanlights, the ring frieze and the hanging baskets read against it; B's same wall sinks to a dark green-black mass.
+SURVEY-room-greenhouse-conservatory: A by 2 -- A's whole glass back wall glows with light shafts and the shadows of palms and broad-leaf plants beyond, so the ironwork and the hanging baskets have something to stand against, and A also has a planter on the empty far floor behind the lamp post that B lacks.
+
+### PATTERN
+In every pair the better version is the one whose glass walls carry moonlight and a garden's silhouettes beyond them. That gives a cold backdrop against the warm lamp-lit floor, and the black ironwork, fanlights and baskets read in front of it. The worse versions leave the glass a dark, nearly flat field, so the top third of the frame is a void with lines in it. The lit glass stays dark (mean about 40/255, with the iron still black), so it is not a milky dark. What the better versions need next: (1) the silhouettes beyond the glass drawn as plants with crisp leaf edges, since the conservatory's round-leaf shapes read as soft, featureless blobs; (2) the planters, urns and plant stands given contact shadows and warm lamp spill on the flags so they stand on the floor, not over it; (3) the cut-off foreground objects moved inside the frame or given more of their shape, such as the fern at the vine room's right edge, the urn and spiky plant at the conservatory's left edge, and the big leaf at the palm room's right edge.
+
+## Per-region notes
+
+**greenhouse-vine** (the diff covers only y 0-160, the glass above the brick wall)
+- Glass wall and roof, left and right: B is better. Its panes are lit blue-grey with palm and fern silhouettes behind them, and the iron arches and ring frieze read clearly. Wrong with B: the silhouettes are soft shadow shapes with no leaf detail, and the right-hand palm crowds behind the hanging vine garland, which muddies it. The gain is small because the glass band is thin above the tall brick wall. Nothing else in the room differs.
+
+**greenhouse-palm** (the diff covers y 0-300: the upper glass and the lower panes behind the gallery)
+- Upper glass and fanlights: A is better. It is lit, with two large palm silhouettes and a third at the left, and the fanlight spokes and ring frieze stand out crisply. In B the fanlights barely separate from the glass. Wrong with A: the palm silhouettes are soft-edged and one sits right behind a hanging basket, so the basket partly merges with it. The right-hand return wall is still darker and less legible than the centre.
+- Lower panes behind the gallery and the spiral stair (y 180-300): A is slightly better. The panes are a little lighter and the mullion grid shows. It is still very dark in both versions, and the spiral stair reads only as a faint green coil.
+- Floor, planters and props: identical.
+
+**greenhouse-conservatory** (the diff covers the glass at y 0-300 and the side returns, plus one far planter)
+- Back glass wall: A is clearly better. The light shafts and the shadows of palms and broad-leaf plants make it read as a glasshouse at night with a garden outside, and the hanging baskets and gold posts stand out against it. B is a dark blue grid with rain streaks: crisper, but empty, and the top third falls toward void. Wrong with A: the round-leaf silhouettes along the bottom of the glass are amorphous dark blobs (some read as mushrooms or clouds), and their edges are soft.
+- Side glass returns, left and right of the columns: A is better. The silhouettes continue there and the columns are framed against lighter glass. Wrong with A: the far right return still drops into a dark mass behind the right column.
+- Far-floor planter behind the lamp post (about x 485-645, y 355-410): A is better because it has one, a grass-filled trough that fills the empty far floor. B's floor there is bare. Wrong with A: the planter is low-contrast and has no shadow under it, so it reads almost as a pattern on the tiles; the lamp post also runs straight through its middle.
+- Everything else is identical: the floor, the fountain, the near planters and the railing.

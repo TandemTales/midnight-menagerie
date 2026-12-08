@@ -4908,3 +4908,53 @@ Named next, which both camps would take (165e):
 - the block ends rounded and thinned where they now stop "with a ruled vertical edge" (judges 3 and 4), and the gate gap's dark box given a leafy, irregular top (judge 3);
 - the far faces lifted in their lower halves where they fall to "near-black mush" (judges 1 and 3), darks kept deep;
 - a contact shadow or dark foot on the lawn (judges 3 and 4): not done, by the standing rule.
+## Repair 167: the greenhouse's glass back wall a lit glasshouse with a moonlit garden beyond, the iron lit and lightening with distance; a raised bed on the empty terrace (6-0 unprimed; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167.md`, from survey 54's weakest-room judges, who both named the greenhouse's glass back wall second-weakest in the house: "a thin, even grid drawn over flat dark teal fog, in front of an empty brick plaza" (judge 1); "a dark flat grid (mean L 18, top value 34)" (judge 2). Branch `ui/r61-repair167`, built on `3688ee04`.
+
+What draws it: the glass walls are WALL_FRAG built only with MM_R25W 3 / MM_ARCH 1, in three variants: gw4 (MM_ROOMS 0, subject 4, the conservatory), gw22 (MM_ROOMS 3, subject 22, the palm house) and gw23 (subject 23, the vinery). The roof glazing is the ceiling program (MM_PAT 9 and 12), not changed. The columns are prop shape 6, whose "seams" are its drum joints; left alone as the brief asked.
+
+- `fc2fe397` part 0, the buy-back: the damask (wallpaper) block compiled out of the three glasshouse programs, whose wallpaper value is always 0. 0 px alone in all four rooms; about -17% link.
+- `ce9319ce` A, the panes take light:
+  - the pane index was half a light off the bars; aligned;
+  - each pane its own value: about 1 in 3 gives back the lamps as a soft streak (warm near the lantern, cold where only the moon reaches), 1 upper pane in 2 a cool moon sheen, the rest a faint warm interior;
+  - 1 pane in 4 misted at a lower corner, with crisp drops.
+- `d4c7be79` B, the garden: through the panes, the night sky lighter and cooler toward the top and, against it in black-green, a garden wall with piers, tree crowns and palms; every edge a pixel wide so the bars cut it; softer through misted glass.
+- `230bbfce` C, the iron: each bar's and rib's face toward the lamps a thin warm edge, toward the moon and on top a cool one, dark between; bars under 2 px not split into faces; the ink lightening with distance, 0.92 near to 0.80 far, never a hairline.
+- `6be84534` the budget trim: A and B run inside the wall's height function; the lamp side read from dFdx of the lamps' light; tree crowns one 3.6 m cell each; the fronds' swell a parabola; two drops per misted pane; drops compiled out of the palm house (MM_DROP167, a define, not a variant).
+- `51c78eff` D, the terrace's centre (atmosphere.js placement only): a raised brick planting bed (shape 75, x1.3) on the far flags behind the fountain, placed after the deal so the random stream, the baskets and the fountain are unchanged; no contact shadow. A fern in an urn behind it was too dark to read and was removed.
+
+Measured (greenhouse:conservatory, actors and motes off, TIP -> 167):
+- the glass region (x 260-1020, y 0-430): mean 22.1 -> 32.0, p10 1.3 -> 2.0, p50 18.0 -> 28.0, p90 48.0 -> 67.3, local contrast 10.8 -> 13.0; pane-to-pane spread 10.5 -> 21.3 (p90-p10 of pane means 20.4 -> 53.0);
+- palm house mean 27.7 -> 34.8 (p10 0.7 -> 1.0); vinery 40.1 -> 45.9 (p10 0.7 -> 1.0);
+- the bars' lit-edge step (the same bar pixels): near 4.0 -> 16.0, far 7.7 -> 24.3;
+- the garden: sky lifted 16.7-19.6, the shapes darkened 11.6-12.9, sky-to-shape contrast 31.5 / 35.7 / 28.0 (conservatory, palm, vinery);
+- the floor (y > 430): plain conservatory 0 px; motes-off 19 px at leaf and pot edges over the changed glass; palm 0 px; vinery 33 px at a prop edge.
+
+Budget and tests:
+- Slots: gw4 3231 -> 3242 (+0.3%), gw22 2655 -> 2629 (-1.0%), gw23 2790 -> 2795 (+0.2%).
+- Link, pooled alternated rounds (ratio of medians / paired): gw4 x1.023 / x1.043 (38 rounds), gw22 x1.025 / x1.018 (26), gw23 x1.026 / x1.038 (38). Run to run the noise is about +-3%; one run in the machine's slow state read up to x1.08 paired. All three link under 3 s.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, actors and motes off, against dev (`3688ee04`; new = A in the conservatory and palm house, B in the vinery): **6-0.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| conservatory | new by 2 | new by 2 |
+| palm house | new by 2 | new by 2 |
+| vinery | new by 1 | new by 1 |
+
+- "The light shafts and the shadows of palms and broad-leaf plants make it read as a glasshouse at night with a garden outside, and the hanging baskets and gold posts stand out against it"; the old wall "a dark blue grid with rain streaks: crisper, but empty" (judge 2, conservatory). The lit glass stays dark ("mean about 40/255, with the iron still black"), "not a milky dark".
+- The lit glass "backlights the cast-iron tracery so the ironwork, the strongest ornament in these rooms, reads as crisp dark line" (judge 1).
+- The vinery won only by 1: its glass band is thin above the tall brick wall.
+- The bed: "a grass-filled trough that fills the empty far floor" (judge 2); judge 1 did not notice it.
+
+Named next:
+- the round tree silhouettes "soft, featureless blobs (some read as mushrooms or clouds)": give them leaf edges and fronds like the palms, or make them palms (both);
+- the lit glass "a little rain or reflection detail of its own, so its cloudy mid-blue does not read as a flat grey-blue wash" (judge 1);
+- a silhouette crowding behind a hanging basket or a vine garland, and the right return still a dark mass (both);
+- the bed low in contrast, with the lamp post through its middle (judge 2);
+- the near objects cut by the frame's edges (judge 2);
+- light shafts landing on the floor, contact shadows and warm spill (both): not done, by the standing rule.
+
+Merged as `1985ca5f`, verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; greenhouse 45 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch: 0 px in the foyer and the palm house; the conservatory 0 px against the builder's two captures of the final code (`dP1`, `dQ1`) and 875 px (max 50) against its last capture (`m0after`), scattered floor glints and one column edge that are the same at 3x; the vinery 36 px (max 22) at one prop edge. The conservatory captured twice at the tip, 0 px between.
