@@ -5014,6 +5014,9 @@ vec3 gGhGlassC = vec3(0.0);
    0-1 across and up) */
 float gGhGl = 0.0;
 vec4 gGhPn = vec4(0.0);
+/* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
+   the edge that looks +x, -x, up, down) */
+vec4 gGhEd = vec4(0.0);
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -14388,7 +14391,36 @@ float wallH(vec2 q, out float occ){
                    * clear * (1.0 - fanIn) * step(0.01, uGable) * (1.0 - r75Occ));   // iron under glass only
     /* ...and the iron IS the ink: laid directly (gInk), at the bar's own
        coverage, so every bar is the same dark stroke */
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 167 C: THE IRON, ROUND AND RECEDING. Both survey-54
+       judges: the bars "thin, even and crisp from the nearest bay to the
+       farthest", "a grid drawn over fog". A glazing bar is a round iron
+       rod: the face turned to a light takes a thin lit edge -- the pixel
+       just inside its edge -- and the face turned away stays dark. Here
+       each bar's four faces (and each rib's two) are marked for main(),
+       which lights the face toward the lamps warm and the face toward the
+       moon, above and across from them, cool. And the iron recedes: where
+       a metre of wall is fewer pixels the bar's ink is lighter in weight
+       (0.92 near, 0.80 at the back wall's distance), never under it, so
+       it is never a hairline and never gone. */
+    float kD167 = 1.0 - 0.13*smoothstep(0.012, 0.034, max(bpx, bpy));
+    gInk = max(gInk, barM * step(0.01, uGable) * 0.92 * kD167);
+    {
+      float kS = clear*(1.0 - fanIn)*(1.0 - r75Occ)*step(0.01, uGable);
+      float sX = (fract(q.x/1.05 + 0.5) - 0.5)*1.05;
+      float sY = (fract((q.y - 0.9)/1.35 + 0.5) - 0.5)*1.35;
+      /* (a bar under two pixels wide is too fine to be lit on one face and
+         dark on the other: its faces take the light as it widens to three) */
+      float eX = clamp(1.0 - (bhx - abs(sX))/bpx, 0.0, 1.0)*bX*(1.0 - bY)*kS*smoothstep(1.5, 3.5, 2.0*bhx/bpx);
+      float eY = clamp(1.0 - (bhy - abs(sY))/bpy, 0.0, 1.0)*bY*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
+      /* a rib's two faces: the pixel inside its inked edge */
+      float eR = clamp(1.0 - abs(ghRibD - 2.2*ghPx)/(1.2*ghPx), 0.0, 1.0)*ghRib*(1.0 - r73Bk);
+      gGhEd = vec4(eX*step(0.0, sX) + eR*step(ghBx, 0.0), eX*step(sX, 0.0) + eR*step(0.0, ghBx),
+                   eY*step(0.0, sY), eY*step(sY, 0.0));
+    }
+#else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
+#endif
     gInk = max(gInk*(1.0 - r75Occ), r75Ink);   // (repair 75: only the basket's own ink over it)
     h += (1.0 - smoothstep(0.05, 0.16, abs(q.y - 0.90))) * 0.9 * clear;      // sill
 #if MM_R25W == 3
@@ -17023,6 +17055,19 @@ void main(){
 #endif
   col *= 1.0 - max(drawn.x, gInk * wDraw) * uInk;
   col += col * drawn.y * uLip;
+#if MM_R25W == 3
+  /* (round 61 repair 167 C, see wallH: the iron's lit faces -- the face of
+     each bar and rib turned to the lamps takes their light, warm by the
+     lantern, and the face turned to the moon, across from them and on the
+     bars' tops, its cool; the face between stays the iron's dark) */
+  {
+    float sL = step(0.0, dG167);
+    vec4 e = gGhEd;
+    float eLamp = mix(e.y, e.x, sL), eMoon = mix(e.x, e.y, sL);
+    vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
+    col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
+  }
+#endif
 
 #if MM_ROOMS == 20 || MM_R25W == 2 || MM_R25W == 3
   /* ROUND 61 REPAIR 92: THE FAR WALL'S FOOT, a skirting (the wing's own: the
