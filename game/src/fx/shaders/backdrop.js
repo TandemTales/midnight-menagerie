@@ -16162,7 +16162,24 @@ void main(){
     float aw168 = aO*smoothstep(0.0, 0.15, -k168) + aI*smoothstep(0.0, 0.15, k168);   // (the arris turned from the lamps)
     float sh168 = gW168*rch*aw168;
     col *= 1.0 - 0.85*sh168;
-    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*(1.0 - sh168) + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+    /* ROUND 61 REPAIR 168b C: A CANDLE FALLOFF. The candle floor was
+       strongest where the lamps were weakest (1.17 - 0.83E), so the
+       panelled wall came out near-evenly exposed from the chandeliers to
+       the corners (judges 1 and 4: "a gentle falloff toward the corners
+       that still leaves the panelling legible"). Over the chair rail its
+       flat part now gives way where the lamps' light thins (E 0.17-0.55,
+       to 0.30 of it at about 0.28), so the wall falls off from the
+       chandeliers into the corners with the lamps' own curve instead of
+       being held level against it. What a corner reads by keeps its
+       share: the lit faces' (0.8 lit), so the mouldings' lit edges still
+       draw in the corners' mid-dark; and the sunk fields' and the
+       turned-away arrises', the darkest things there, for which it is all
+       the light they have -- and it comes back in the last two metres, so
+       the corner's darks are held, its stiles, frieze and crests come down
+       toward them, and nothing goes to TIP's black. */
+    float fall168 = 1.0 - (1.0 - 0.30)*smoothstep(0.17, 0.27, E168)*(1.0 - smoothstep(0.30, 0.55, E168))
+                        *(1.0 - max(max(aw168, gWF168), smoothstep(1.00, 0.90, q.y)));
+    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*fall168*(1.0 - sh168) + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
   }
 #endif
 #if MM_HEART63
