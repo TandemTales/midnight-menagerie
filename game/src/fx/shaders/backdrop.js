@@ -304,6 +304,14 @@ uniform float uSubject;
    by Backdrop._applyPalette, which also lays the wedge of light its slit
    throws across the floor (FLOOR_FRAG's uWedge). -99 where there is none. */
 uniform vec2 uAjar;
+#if MM_ROOMS == 10
+/* (round 61 repair 166 C, D: the passage's moonlit window -- the side it is
+   on (the sign of world x), its centre's world z, its half-width along the
+   wall, 1 when there is one -- and its two lamp-posts' lamps, world x, y, z
+   and 1 when there is one. Backdrop._placeAjar. 0 in every other room) */
+uniform vec4 uWin166;
+uniform vec4 uPost166[2];
+#endif
 /* the Heart's wall under its portrait row, carved as wainscot panelling
    (round 22 graft) where the hearth's other rooms keep their shelves */
 uniform float uWains;
@@ -6828,6 +6836,31 @@ float passWallH(vec2 q, float qpx, out float occ){
       p28Pool(vec2(sp2.x, q.y - 1.85), vec2(1.45, 1.30), 3.2, scWarm);
       p28Pool(vec2(sp2.x, q.y - 1.92), vec2(0.45, 0.42), 2.4, scWarm);
     }
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 166 C: THE BLUE LIGHT GIVEN ITS SOURCE. Survey 53's
+       judge 1: the far floor's blue-violet light "reads as a puddle of
+       coloured light with no source". It is the moon's, through a narrow
+       WINDOW high in the side wall by it, between two sconces (Backdrop
+       places it by the passage's cold lamp, uWin166): an arched light cut
+       through the head rail and the frieze; seen down the passage most of
+       it is its far jamb's REVEAL, facing you and lit by the moon, the cold
+       light sharpest at the edge where the reveal meets the glass; the
+       glass beyond it night-blue. The light on the floor where it was, in
+       its own colour. */
+    {
+      float u6 = zl - uWin166.y;
+      float y6 = q.y - 1.95;
+      float wD6 = max(length(vec2(u6, max(y6 - 0.47, 0.0))) - 0.40, -y6);
+      float on6 = step(0.5, uWin166.w)*step(0.0, vWorld.x*uWin166.x);
+      float inW6 = P28CV(-wD6)*on6;
+      float gs6 = step(0.016, u6);
+      gInk *= 1.0 - inW6; gPen *= 1.0 - inW6;
+      oak = mix(oak, mix(vec3(0.30, 0.27, 0.40)*(lum*2.4 + 0.02), vec3(0.03, 0.03, 0.06), gs6), inW6);
+      gWEmit = mix(gWEmit, mix(0.37 + 0.525*u6, 0.24, gs6) + mmInkP(u6 - 0.016, px, 1.4)*0.45, inW6);
+      gWEmitC = mix(gWEmitC, vec3(0.56, 0.48, 0.94), inW6);
+      gInk = max(gInk, mmInkP(wD6, px, 1.2)*0.9*on6);
+    }
+#endif
   } else {
     /* the end wall: a sconce either side of its door, and the door's own
        light thrown on the panels round its frame */

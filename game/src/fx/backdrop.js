@@ -1272,6 +1272,10 @@ export class Backdrop {
         uSubject: { value: 0 }, uFar: { value: 1 },
         /* the passages' one open door on this wall (round 22 graft) */
         uAjar: { value: new THREE.Vector2(-99, 0) },
+        /* (round 61 repair 166 C, D: the passage's moonlit window and its
+           lamp-posts' lamps -- _placeAjar) */
+        uWin166: { value: new THREE.Vector4(0, 0, 0, 0) },
+        uPost166: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
         /* the Heart's wall under its portraits, carved as wainscot (graft) */
         uWains: { value: 0 },
         /* Where the doorway is (0 on the axis, >0 a pair that far out, <0
@@ -1587,6 +1591,8 @@ export class Backdrop {
            cabinet, not a cabinet seen from the side. (1, 0) is the square rig
            every region was authored against, and there it is the old quad. */
         uYaw: { value: new THREE.Vector2(1, 0) },
+        /* (round 61 repair 166 D: the passage's lamp-posts' lamps -- _placeAjar) */
+        uPost166: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
       },
       /* the grounds' carved stone, and the gallery's bust: _setPropProgram */
       defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 0, MM_SHM0: 0, MM_SHM1: 0, MM_SHM2: 0, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 },
@@ -3453,6 +3459,7 @@ export class Backdrop {
   _placeAjar(pal, room, rand) {
     const fu = this.floorMat.uniforms;
     fu.uWedgeK.value.set(0, 0, 0);
+    this._place166(pal, room);
     /* (round 23: a wing may lay its floor crisp as well -- the cloud of
        drift under its pools read as "a mottled cloud texture") */
     fu.uCrisp.value = pal.crispFloor ? 1 : 0;
@@ -3495,6 +3502,41 @@ export class Backdrop {
       k[2] = 9.0;
     }
     fu.uWedgeK.value.set(k[0], k[1], k[2]);
+  }
+
+  /** THE PASSAGE'S MOONLIT WINDOW AND ITS LAMP-POSTS (round 61 repair 166 C,
+   *  D). The wall program draws the window by the passage's cold lamp -- on
+   *  the side wall that lamp stands nearer, between the sconce over it and
+   *  the next toward you -- and lays each lamp-post's light on the panelling
+   *  beside it; the prop program lights the cases beside each post. The
+   *  posts are `_fixtures`' standards, each at its own lamp. Every other room
+   *  is zeroed, and nothing here draws a rand. */
+  _place166(pal, room) {
+    const mats = [this.wallMat, ...this.sides.map((m) => m.material)];
+    const win = this.wallMat.uniforms.uWin166.value;
+    const posts = [this.wallMat.uniforms.uPost166.value, this.propMat.uniforms.uPost166.value];
+    win.set(0, 0, 0, 0);
+    for (const arr of posts) for (const v of arr) v.set(0, 0, 0, 0);
+    if (pal.ajarDoors) {
+      const lights = pal.lights || [];
+      const stand = this._fixtures(pal, room).filter((f) => f.shape === SHAPE_STANDARD);
+      for (let i = 0; i < Math.min(stand.length, 2); i++) {
+        const L = lights[stand[i].light];
+        for (const arr of posts) arr[i].set(L.x, L.y, L.z, 1);
+      }
+      const cold = lights.find((L) => L.kind === 'cold' && L.z < -0.5);
+      if (cold) {
+        const pitch = pal.sconces ? pal.sconces.pitch : 2.9;
+        win.set(cold.x < 0 ? -1 : 1, cold.z + pitch * 0.5, 0.40, 1);
+      }
+    }
+    for (const m of mats) {
+      const u = m.uniforms;
+      if (u.uWin166 && u.uWin166.value !== win) u.uWin166.value.copy(win);
+      if (u.uPost166 && u.uPost166.value !== posts[0]) {
+        for (let i = 0; i < 2; i++) u.uPost166.value[i].copy(posts[0][i]);
+      }
+    }
   }
 
   /**
