@@ -4831,3 +4831,48 @@ Named next:
 - contact shadows under the crates and posts (both): not done, by the standing rule.
 
 Merged as `ad699a7f`, verified on the base worktree: link-queue 104 variants, 0 failures; secret-passages 74 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the foyer, passage, library, closet and crawlspace.
+## Repair 164e: the jack-o'-lanterns' grins each its own by salt, each cut a hot core falling to a red rim in a thick carved rind; the near floor's foot out of the dark (8-0 unprimed; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-164e.md`, from 164d's judges: the six designs still "stamped from one template", "a hot-orange core fading to the rim instead of a flat cream fill", "a visible rind thickness", and the near floor "drops toward black at the foot of the frame". 164d's warmer flags had lost, so the flags' hue was not to be touched. Branch `ui/r61-repair164e`, built on `08e45930`.
+
+- `145aac20` A, the grins varied (`pkFace`, pumpkin prop, shape 27): each part of a face picked by its own salt in place of six fixed designs:
+  - eyes: each a triangle, slanted, diamond or lopsided; about 4 in 10 faces a mixed pair; close or wide, never touching, one larger;
+  - a wink on 1 in 5: one eye a short, thick, lit slash at the eye's middle, thicker on far faces;
+  - the mouth a wide crescent or an open grin flat on top and deep below (new), about a third lopsided;
+  - teeth: a row, gap-toothed, two or three big ones, or one big square tooth; bottom teeth only where the lower lip runs level, so no tooth steps up the curve (TIP's staircase);
+  - a nose on about half; size +-6%; tilt up to +-0.11;
+  - far faces simplified, eyes x1.22, mouth deeper; nothing scowling, round-eyed or O-mouthed.
+- `0497fe60` B, the hot core in a thick rind: the heart a hot yellow-orange with no blue, 1.55x at its centre; the rim deep orange-red ((1, .17, .01) x2.45, TIP (1, .30, .05) x0.95), far faces a brighter orange rim; the heat ramp reaching 4.5% of a near pumpkin's height (3.2%); the lit lower wall 3% (1.7%), candle-lit flesh darker at the skin, lighter at its lip; the shaded top band a step wider; the cut's edge harder (AA +-0.45 px, was +-0.55); no glow outside the cut.
+- `b61af589` C, the foot (MM_FLAGK 4, MM_PAT 2 floor): below NDC y -0.55, where no lamp reaches, stone tops multiplied by up to x2.6, grey, so no hue moves; joints, cracks and arris shadows left out.
+
+Measured (actors and motes off, TIP -> 164e):
+- distinct faces per room 30/31, 17/17, 21/21, 22/24; nearest identical face 13.05 m (courtyard), none (gate, patch), 7.44 m (pond); 164d's were 3.4-6.2 m;
+- the cuts (24 faces): area 21469 -> 24097, core mean 181 -> 195, core-to-rim fall 49 -> 67, rim G/R 0.65 -> 0.58, lit wall 126 -> 132 over 2.4 px, edge step 81.9 -> 78.3 (A alone took it to 72.2 on the open grins; B brought it back). The heart's B/R held at 0.44-0.45: ACES and the grade push any bright heart toward pale yellow, and making it more orange would mean dimming it;
+- the foot (y 740-800): courtyard mean 33.7 -> 41.4 with p10 held at 1.1; gate 44.3 -> 46.5, p10 1.2 -> 2.3; pond 44.6 -> 44.8; hue unchanged; the middle and far bands 0 px; the patch unchanged.
+
+Budget and tests:
+- Slots: pumpkin prop 3664 -> 3686 (+0.6%), floors +0.5% and +0.3%.
+- Link, 6 alternated rounds, paired: pumpkin prop x0.997, floors x1.037 and x1.012.
+- Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, actors and motes off, against dev (`08e45930`, 164d's faces; new = B in the courtyard, gate and patch, A in the pond): **8-0.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| courtyard | new by 1 | new by 2 |
+| gate | new by 1 | new by 1 |
+| patch | new by 1 | new by 1 |
+| pond | new by 1 | new by 1 |
+
+- The rind decided every pair: "a thin lit inner rind along the cut ... makes each face read as a hole carved through a thick shell lit from inside, not a glowing shape pasted onto the skin" (judge 2); "that turns a glowing sticker into a carved object" (judge 1).
+- The foot: "the near floor strip along the foot holds in B as warm lit flagstone ... where A lets it sink toward black" (judge 2, courtyard, mean 28 -> 46); slightly better in the gate. Judge 1 saw it as "slightly better ... still dim".
+- The one face that lost: the gate's mid-far jack-o'-lantern, whose "slot eyes run into the mouth and the face reads mangled at that size" (judge 2).
+
+Named next:
+- the carved edges and the pumpkins' silhouettes still stair-step into white or orange jaggies at 1280x800, the mouths' lower lips most (judge 2);
+- on the smallest faces the rim is about 1 px and reads as a red outline, not depth (both);
+- the winking slash kept clear of the mouth on far faces (judge 2, gate);
+- the foot band lifted in the pond and patch as in the courtyard, darks kept deep (judge 2);
+- contact shadows and a warm spill from each face onto the flags (both): not done, by the standing rule.
+
+Merged as `13748d72`, verified on the base worktree: link-queue 104 variants, 0 failures; pumpkin-grounds 70 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the foyer and all four pumpkin rooms; the courtyard captured twice, 0 px between.
