@@ -4876,3 +4876,35 @@ Named next:
 - contact shadows and a warm spill from each face onto the flags (both): not done, by the standing rule.
 
 Merged as `13748d72`, verified on the base worktree: link-queue 104 variants, 0 failures; pumpkin-grounds 70 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the foyer and all four pumpkin rooms; the courtyard captured twice, 0 px between.
+## Repair 165d: the hedge's crown drawn as the face's own clumps, the clumps finer with distance and varied (tied 6-6 over four blind judges; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165d.md`, from 165c's judges: the crown "a paler, flatter green band whose lower edge is a hard horizontal line, so it looks like a ledge"; the clumps "all about one size"; the gate gap's inner faces still fine-woven. Branch `ui/r61-repair165d`, built on `0eb17dd2`.
+
+- `6038c37c` A: the run's top drawn as the same bush's clusters seen from above, its body value pulled toward the face's mid-green, the dark seam under the arris replaced by each crown clump's own shade.
+- `03ea3aa5` B: the clusters smaller with distance and up the face, a few large masses among them, a broken lit rim nearest the lamp, a few deep holes.
+- `3be6378d` C: the gate gap's inner faces in the same clusters.
+
+The fountain room's back changed 0 px, so it was not paired.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`0eb17dd2`; new = A in the hedge, B in the walk and gate). Judges 1 and 2 tied 3-3, every room by 1, so two more fresh judges were run. The tiebreak split the same way: **6-6.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| hedge | old by 1 | new by 1 | old by 1 | new by 2 |
+| walk | old by 1 | new by 1 | old by 1 | new by 1 |
+| gate | old by 1 | new by 1 | old by 1 | new by 1 |
+
+Every judge voted the same way in all three rooms, so this is a split of taste, not noise. Both camps name the same two faults, one on each side:
+- **For dev** (judges 1 and 3): its "rounded leaf clumps separated by dark gaps", "a crown that overhangs the face with its own shadow line, so the hedge reads as a clipped solid"; 165d's face "flat, horizontally stretched shingles ... fish-skin", "flat angular scales with horizontal or diagonal streaks ... a stamped texture", its crown dissolving into the face.
+- **For 165d** (judges 2 and 4): "the finer leaf: smaller, sharper clumps (local contrast about 20% higher) and a ragged crown that spills onto the face"; dev's "crown cut off from the face by a straight line, so the wall reads as a box with a lid".
+- Named against dev by its own winners: the crown's shadow "an almost continuous dark band, close to a ruled line across the whole width" (judges 1 and 3).
+- Named against 165d by its own winners: "the regular diagonal rows the small leaves fall into ... fish scales or roof shingles" and the crown "still a paler, mintier green than the face" (judge 4).
+
+A tie does not beat dev, so 165d is not merged; the branch is kept.
+
+Named next, which both camps would take (165e):
+- dev's rounded clumps and their dark occlusion kept, with 165d's finer scale only where it does not fall into rows: clump positions jittered off any diagonal or horizontal lattice, a few large masses among them;
+- the crown kept as its own lit plane with shade under it, but the shade broken: it dips and catches behind each overhanging crown clump instead of running as one ruled line, and the crown's body hue drawn toward the face's green;
+- the block ends rounded and thinned where they now stop "with a ruled vertical edge" (judges 3 and 4), and the gate gap's dark box given a leafy, irregular top (judge 3);
+- the far faces lifted in their lower halves where they fall to "near-black mush" (judges 1 and 3), darks kept deep;
+- a contact shadow or dark foot on the lawn (judges 3 and 4): not done, by the standing rule.
