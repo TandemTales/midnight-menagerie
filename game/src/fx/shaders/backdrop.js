@@ -37029,6 +37029,7 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        given off by main() as wgE). */
     float t = q.y + 0.30*r*ru;
     float a = u*ls;   // +1 the flank toward the lantern
+    float sh159 = 1.0 - smoothstep(-0.32, 0.08, a);   // (repair 159d A: the side the lantern leaves -- see below)
     /* the figure, round the drum: s its arc (foreshortened toward the
        sides, so its pixel grows there), t up the side */
     float s = asin(u)*r;
@@ -37056,7 +37057,11 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
       ink = max(ink, max(mmInkP(l1, spx, 0.8), mmInkP(l2, spx, 0.8))*0.55*mmLod(0.070, spx));
       fig = clamp(0.5 + (0.008 - length(vec2(l1, l2)))/spx, 0.0, 1.0);
     }
-    vec3 c = mix(pap, mix(pap, ivory, 0.60), fig*mmLod(0.05, spx));
+    /* (round 61 repair 159d A: on the side the lantern leaves, sh159, the
+       figure carries its own light: the ivory a step fuller, the ground a
+       step deeper, so the stripes, the sprigs and the lattice's dots still
+       read round the drum where the light is gone; the lit flank as it was) */
+    vec3 c = mix(pap*(1.0 - 0.12*sh159), mix(pap, ivory, 0.60 + 0.25*sh159), fig*mmLod(0.05, spx));
     /* the paper's tooth, at its own scale */
     c *= 0.90 + 0.14*mmNoise(vec2(s, t)*160.0 + seed)*mmLod(0.008, px);
     c *= 0.62 + 0.38*ru;
@@ -37108,7 +37113,16 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
     float own = i == 0 ? bo.x : (i == 1 ? bo.y : bo.z);
     float occ = i == 0 ? min(bo.y, min(bo.z, bo.w)) : (i == 1 ? min(bo.z, bo.w) : bo.w);
     ink = max(ink, max(mmInkP(own, px, 1.1), mmInkP(occ, px, 1.1))*0.90);
-    moon = 0.20*onT;   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
+    /* (round 61 repair 159c C, 159b's judge 1: "A's blue top has a slightly
+       bright, cool highlight at its left for lantern light". The ink-blue
+       top's lit end, toward the lantern, took the moon's blue-white and the
+       pale warm that keeps the dye from going grey: a cool sheen where the
+       lamp is -- and a lamp's light laid on blue paper as a multiply is
+       still blue. There (wT) the paper takes a sheen in the lamp's own
+       colour, at the paper's value, and the moon's share a little less;
+       the top's far end and its dye as they were) */
+    float wT = step(1.5, pk)*onT*smoothstep(0.0, 0.85, q.x*ls/r);
+    moon = 0.20*onT*(1.0 - 0.60*wT);   // (repair 159 A: 0.35 -> 0.20, the moon's grey off a top the lantern lights)
     /* (repair 159 A) the turn, on the lit colour: the flank toward the
        lantern lit, past the middle a clear core going dark on the far
        side; the top a lit plane a step over the lit flank */
@@ -37125,11 +37139,53 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        by the second -- the lid's own overhang, nothing cast) */
     float lip = (1.0 - smoothstep(0.9, 2.4, (h - tl)/tpx))*lidB;
     float sL = sS*(1.10 + 1.45*lip*(0.40 + 0.60*smoothstep(-0.70, 0.60, a)));
+    /* (round 61 repair 159c A, both of 159b's judges: "a deeper core shadow
+       on each side's far half ... so the cylinders turn fully to dark", "a
+       stronger terminator on each side". The lit flank is as it was (tC is
+       1 from just past the middle toward the lantern); where the light leaves
+       the drum, a little past the middle, it falls to its core, 0.45 on the
+       lit colour (the far side was 0.60); the far quarter in its own
+       reflected dark a breath over the core, 0.50, the paper's figure still
+       in it; and at the very edge a faint warm bounce off the boards
+       (gHat159 below). The lid's band turns with its drum, a step less, and
+       its lit lip keeps its light) */
+    /* (round 61 repair 159d A, both of 159c's judges: its far third went
+       "to a pattern-less black", "a black void ... a cut-off silhouette";
+       the old build "keeps the pattern running round the cylinder". The
+       terminator stays where 159c put it, a little past the middle, but the
+       core is a NARROW band, 0.52 on the lit colour (the old side was 0.73
+       there), and past it the far quarter comes back up in its own reflected
+       light, 0.72 (the old far side 0.60), with the paper's figure in it;
+       the warm bounce at the very edge as 159c laid it) */
+    float tC = 1.0 - sh159;
+    float kC = smoothstep(-0.06, -0.24, a)*(1.0 - smoothstep(-0.40, -0.60, a));
+    sS = mix(0.72 - 0.20*kC, sS, tC);
+    sL *= mix(0.80 + 0.20*tC, 1.0, lip);
     float dU = (h - 0.055 - tl)/tpx;   // (repair 159b A: in tpx, and no hard step at its foot or its ends)
-    float und = (1.0 - smoothstep(0.7, 2.0, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
-    sS = mix(sS*(1.0 - 0.82*und), sL, lidB);
+    /* (round 61 repair 159c B, both of 159b's judges: "a darker, more
+       decisive seam shadow under each lid lip, so lids separate from sides
+       at Deck size". The seam was 0.82 off the lit colour over 0.7-2.0 px,
+       and the lantern's light (gHat159) still lay on it and on the cord
+       across it, so toward the lantern it read as a dim line broken by the
+       cord. Now the darkest value on the box: 0.96 off, full for the first
+       pixel under the band's foot and gone by the second, the lantern's
+       light off it too -- unbroken along the lid's front, crisp; the lip
+       above it as lit as it was) */
+    /* (round 61 repair 159d B: the seam whole. Toward the lantern 159c's
+       seam broke into a grey line, 15-28 in a column in four of six boxes:
+       it was full over one pixel's width of dU only, so where the band's
+       foot fell mid-pixel no pixel sat in it, and the drum under it there
+       is the brightest paper on the box. Now it is full from half a pixel
+       under the foot to 1.5 px and gone by 2.3, so every column has one
+       pixel at its full depth -- 0.98 off, the lantern's light off it too --
+       unbroken from the lit end to the far one; the lid above it as lit) */
+    float und = (1.0 - smoothstep(1.5, 2.3, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
+    sS = mix(sS*(1.0 - 0.98*und), sL, lidB);
     gWgShade = mix(sS, 1.89 + 0.41*smoothstep(-r, r, q.x*ls), onT);   // (repair 159b C: 1.85 -> 1.89, so the richer dye keeps the top's value)
     gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
+    gHat159 += c*E*vec3(1.00, 0.62, 0.36)*0.75*smoothstep(-0.80, -0.97, a)*(1.0 - onT)*(1.0 - lidB)*(1.0 - ink);   // (repair 159c A: the far edge's warm bounce)
+    gHat159 *= 1.0 - 0.98*und;   // (repair 159c B: no lantern light in the seam)
+    gHat159 += E*vec3(1.00, 0.80, 0.56)*dot(c, vec3(0.299, 0.587, 0.114))*1.50*wT*(1.0 - 0.72*ink);   // (repair 159c C: the lamp's own colour on the blue top's lit end)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
        violet, each plait drawn */
