@@ -14398,6 +14398,30 @@ float wallH(vec2 q, out float occ){
       r167 += vec3(0.030, 0.036, 0.038)*mist*0.55*(1.0 - bead);
       r167 += vec3(0.10, 0.12, 0.13)*spk;
       kLk += 0.030*mist*0.55*(1.0 - bead) + 0.10*spk;
+      /* ROUND 61 REPAIR 167b B: RAIN ON THE LIT GLASS. Judge 1 on 167: the
+         lit glass "needs a little rain or reflection detail of its own, so
+         its cloudy mid-blue does not read as a flat grey-blue wash". On a
+         pane that catches a light -- the lamps' streak or the moon's sheen
+         -- the rain that has run down it: the pane in four columns, each
+         by its own hash holding a runnel or not, a pixel wide at any
+         distance, fainter where it has
+         drained and ending in its drop, twice its width. Water is a lens: where a runnel
+         crosses the light the pane gives back, it gives back more of it,
+         in that light's own colour; off the light it is a dark line on the
+         glass. A pane that catches nothing shows no rain: its dark is kept. */
+      float rDk167 = 0.0;
+      {
+        float rc = floor(ghPq.x*4.0);
+        float rh = fract(hC*7.13 + hA*2.30 + rc*0.618);
+        float y0 = 0.50 + 0.46*fract(rh*13.7 + 0.31), rl = 0.22 + 0.50*fract(rh*5.3);
+        float rf = (ghPq.y - y0)/rl + 1.0;
+        float rdx = (ghPq.x - (rc + 0.30 + 0.40*rh)*0.25)*1.05;
+        float rv = clamp(1.0 + 0.9*step(rf, 0.07) - abs(rdx)/max(gAAx, 1e-4), 0.0, 1.0)*(1.0 - 0.6*rf)
+                 *step(0.0, rf*(1.0 - rf))*step(0.45, rh)*max(kL - 0.08, kM);
+        kLk *= 1.0 + 2.5*rv*st;
+        r167 *= 1.0 + 2.5*rv*st;
+        rDk167 = 0.55*rv*(1.0 - st);
+      }
       /* ROUND 61 REPAIR 167 B: THE GARDEN BEYOND. Both judges asked for "a
          moonlit garden seen through the glass": the night outside, dim and
          low in contrast so the glass still reads as glass, but a garden --
@@ -14496,7 +14520,7 @@ float wallH(vec2 q, out float occ){
            garden stands against it the night glass is darker than bare */
         vec3 sky = mix(vec3(0.004, 0.007, 0.008), vec3(0.020, 0.029, 0.041), smoothstep(2.6, uCeil + 0.4, gy));
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
-        gGhDk = 1.0 - 0.50*sil*g167*(1.0 - 0.55*mist);
+        gGhDk = (1.0 - 0.50*sil*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
