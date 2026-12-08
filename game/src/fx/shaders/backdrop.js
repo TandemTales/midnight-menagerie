@@ -37171,12 +37171,20 @@ vec3 ahHatPaint(vec2 m, float seed, float px, float E, float kx, out float ink, 
        pixel under the band's foot and gone by the second, the lantern's
        light off it too -- unbroken along the lid's front, crisp; the lip
        above it as lit as it was) */
-    float und = (1.0 - smoothstep(1.1, 2.1, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
-    sS = mix(sS*(1.0 - 0.96*und), sL, lidB);
+    /* (round 61 repair 159d B: the seam whole. Toward the lantern 159c's
+       seam broke into a grey line, 15-28 in a column in four of six boxes:
+       it was full over one pixel's width of dU only, so where the band's
+       foot fell mid-pixel no pixel sat in it, and the drum under it there
+       is the brightest paper on the box. Now it is full from half a pixel
+       under the foot to 1.5 px and gone by 2.3, so every column has one
+       pixel at its full depth -- 0.98 off, the lantern's light off it too --
+       unbroken from the lit end to the far one; the lid above it as lit) */
+    float und = (1.0 - smoothstep(1.5, 2.3, dU))*clamp(dU + 0.5, 0.0, 1.0)*w2In(abs(q.x) - r, px);
+    sS = mix(sS*(1.0 - 0.98*und), sL, lidB);
     gWgShade = mix(sS, 1.89 + 0.41*smoothstep(-r, r, q.x*ls), onT);   // (repair 159b C: 1.85 -> 1.89, so the richer dye keeps the top's value)
     gHat159 = c*E*mix(vec3(1.00, 0.80, 0.56), vec3(0.96, 0.90, 0.84), step(1.5, pk)*onT)*mix(1.10*smoothstep(-0.10, 0.90, a), 0.85, onT)*(1.0 - 0.72*ink);   // (repair 159b C: on the blue top the lantern's light a paler warm, not a grey)
     gHat159 += c*E*vec3(1.00, 0.62, 0.36)*0.75*smoothstep(-0.80, -0.97, a)*(1.0 - onT)*(1.0 - lidB)*(1.0 - ink);   // (repair 159c A: the far edge's warm bounce)
-    gHat159 *= 1.0 - 0.96*und;   // (repair 159c B: no lantern light in the seam)
+    gHat159 *= 1.0 - 0.98*und;   // (repair 159c B: no lantern light in the seam)
     gHat159 += E*vec3(1.00, 0.80, 0.56)*dot(c, vec3(0.299, 0.587, 0.114))*1.50*wT*(1.0 - 0.72*ink);   // (repair 159c C: the lamp's own colour on the blue top's lit end)
   } else {
     /* the summer hat: plaited straw in rings, its crown's ribbon a faded
