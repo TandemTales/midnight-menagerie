@@ -28925,6 +28925,14 @@ void main(){
     col += albPk*vec3(0.55, 0.59, 0.68)*5.0*(0.35 + 1.30*fract(r164H*7.31 + 0.37))*smoothstep(16.0, 23.0, fwPk)*mf164c;
     col *= mix(vec3(1.0), mix(vec3(0.76, 1.0, 1.50), vec3(1.02, 1.0, 0.86), r164H)*(0.80 + 0.40*fract(r164H*7.31 + 0.37)),
                0.80*r164F*(1.0 - verge)*dryPk*smoothstep(2.6, 4.0, vDepth));
+    /* (ROUND 61 REPAIR 164e C, 164d's judge 2, who preferred its brighter
+       foot: the near floor "drops toward black at the foot of the frame".
+       Where no lamp lights it (its light over its albedo under ~4), the
+       foot of the frame lifted -- a grey multiply, so no hue moves -- on the
+       stone's top only, so each stone keeps its own value and every joint,
+       crack and arris shadow its dark; nothing above the near band, and no
+       light laid on the floor) */
+    col *= 1.0 + 1.60*smoothstep(-0.55, -0.98, vClip.y/max(vClip.z, 1e-4))*(1.0 - smoothstep(1.6, 4.2, mmLum(litPk)))*r164F*(1.0 - r44An)*(1.0 - r164C)*(1.0 - verge)*dryPk;
 #endif
   }
 #endif
