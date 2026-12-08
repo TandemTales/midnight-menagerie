@@ -273,6 +273,31 @@ precision highp float;
 #ifndef MM_P168
 #define MM_P168 0
 #endif
+/* ROUND 61 REPAIR 167b C: the garden kept clear of the vinery's festoons,
+   in the vinery's program alone (subject 23: see wallH). No new variant. */
+#if defined(MM_SUBJ)
+#if MM_SUBJ == 23
+#define MM_FEST167 1
+#endif
+#endif
+#ifndef MM_FEST167
+#define MM_FEST167 0
+#endif
+/* ROUND 61 REPAIR 167b, THE LINK BUDGET: the greenhouse's three programs
+   (MM_R25W 3, subjects 4, 22 and 23) hang no picture -- no ptAsk is in any
+   of them -- so gPtAmt stays 0 and main()'s portrait branch never runs; and
+   each of its two room programs draws its own room's subject alone. Both
+   are compiled out of them, pixel for pixel the same. */
+#if defined(MM_SUBJ)
+#if MM_R25W == 3
+#if MM_SUBJ == 4 || MM_SUBJ == 22 || MM_SUBJ == 23
+#define MM_GH167 MM_SUBJ
+#endif
+#endif
+#endif
+#ifndef MM_GH167
+#define MM_GH167 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -3676,8 +3701,14 @@ float subjectH(vec2 q, float far, out float occ){
     if (sid < 20.5) s = subjMusic(q, cx, ax, dqm, occ);
     else            s = subjDais(q, cx, ax, occ);
 #elif MM_ROOMS == 3
+#if MM_GH167 == 22
+    s = subjPalm(q, cx, far, dqm, occ);
+#elif MM_GH167 == 23
+    s = subjVine(q, dqm, occ);
+#else
     if (sid < 22.5) s = subjPalm(q, cx, far, dqm, occ);
     else            s = subjVine(q, dqm, occ);
+#endif
 #elif MM_ROOMS == 5
     if (sid < 26.5) s = subjTomb(q, cx, ax, dqm, occ);
     else            s = subjOssuary(q, cx, far, occ);
@@ -14186,6 +14217,7 @@ float wallH(vec2 q, out float occ){
        edges -- the frieze's and the roundel band's transom -- each a band
        two pixels deep in it. The glass between stays the night's dark.) */
     float r73Bk = 0.0, r73Ink = 0.0, r75Sh = 0.0;
+    float r167Bk = 0.0;   // (repair 167b C: how near this pixel is to a hung basket -- see the garden)
     vec3  r73C = vec3(0.0), r73Rcv = vec3(0.0);
     /* (not in the vinery: its own rods are festooned up there already) */
     float r73On = 1.0 - step(abs(uSubject - 23.0), 0.5);
@@ -14224,6 +14256,7 @@ float wallH(vec2 q, out float occ){
       float kPx = ghPx/S;
       vec2  bpU = vec2(bxr - off, q.y - yR);
       vec2  bp = bpU/S;
+      r167Bk = hasB*(1.0 - smoothstep(0.60, 1.60, length((bp - vec2(0.0, 0.20))/vec2(0.80, 0.75))));
       float yHk = (yH - 0.100 - yR)/S;                      // the hook's eye, in the basket's own measure
       if (hasB > 0.5 && abs(bp.x) < BR*1.6 && bpU.y < yH - yR + 0.07 && bp.y > -0.45 - 1.40*iK) {
         /* (repair 75, survey 26, both judges on 73's: "a printed border
@@ -14469,6 +14502,30 @@ float wallH(vec2 q, out float occ){
       r167 += vec3(0.030, 0.036, 0.038)*mist*0.55*(1.0 - bead);
       r167 += vec3(0.10, 0.12, 0.13)*spk;
       kLk += 0.030*mist*0.55*(1.0 - bead) + 0.10*spk;
+      /* ROUND 61 REPAIR 167b B: RAIN ON THE LIT GLASS. Judge 1 on 167: the
+         lit glass "needs a little rain or reflection detail of its own, so
+         its cloudy mid-blue does not read as a flat grey-blue wash". On a
+         pane that catches a light -- the lamps' streak or the moon's sheen
+         -- the rain that has run down it: the pane in four columns, each
+         by its own hash holding a runnel or not, a pixel wide at any
+         distance, fainter where it has
+         drained and ending in its drop, twice its width. Water is a lens: where a runnel
+         crosses the light the pane gives back, it gives back more of it,
+         in that light's own colour; off the light it is a dark line on the
+         glass. A pane that catches nothing shows no rain: its dark is kept. */
+      float rDk167 = 0.0;
+      {
+        float rc = floor(ghPq.x*4.0);
+        float rh = fract(hC*7.13 + hA*2.30 + rc*0.618);
+        float y0 = 0.50 + 0.46*fract(rh*13.7 + 0.31), rl = 0.22 + 0.50*fract(rh*5.3);
+        float rf = (ghPq.y - y0)/rl + 1.0;
+        float rdx = (ghPq.x - (rc + 0.30 + 0.40*rh)*0.25)*1.05;
+        float rv = clamp(1.0 + 0.9*step(rf, 0.07) - abs(rdx)/max(gAAx, 1e-4), 0.0, 1.0)*(1.0 - 0.6*rf)
+                 *step(0.0, rf*(1.0 - rf))*step(0.45, rh)*max(kL - 0.08, kM);
+        kLk *= 1.0 + 2.5*rv*st;
+        r167 *= 1.0 + 2.5*rv*st;
+        rDk167 = 0.55*rv*(1.0 - st);
+      }
       /* ROUND 61 REPAIR 167 B: THE GARDEN BEYOND. Both judges asked for "a
          moonlit garden seen through the glass": the night outside, dim and
          low in contrast so the glass still reads as glass, but a garden --
@@ -14485,18 +14542,61 @@ float wallH(vec2 q, out float occ){
         float gpx = max(max(gAAx, gAAy), 1e-4);
         float pcx = abs(gx - (floor(gx/5.6) + 0.5)*5.6);
         float dS = gy - 2.75 - 0.40*step(pcx, 0.24) - 0.06*step(pcx, 0.30);
+        /* (round 61 repair 167b C, both 167 judges: a silhouette "sits right
+           behind a hanging basket, so the basket partly merges with it", and
+           in the vinery "crowds behind the hanging vine garland". Where a
+           basket hangs (r167Bk, by its own placement) or, in the vinery, at
+           the two festoons' heights (5.15 and 5.95 m, their leaves hanging
+           just under them), the trees' crowns and the palms' fronds THIN --
+           drawn the less, their edges still a pixel wide -- so what hangs in
+           the house reads against the sky. The trunks are not thinned.) */
+#if MM_FEST167
+        float kz = 0.45*max(1.0 - smoothstep(0.20, 0.55, abs(gy - 5.05)), 1.0 - smoothstep(0.20, 0.55, abs(gy - 5.85)));
+#else
+        float kz = 0.55*r167Bk;
+#endif
         /* (each crown, its lobes and its jitter, reaches under 1.8 m from
            its 3.6 m cell's middle: the pixel's own cell is the only one that
            can cover it) */
+        /* (round 61 repair 167b A, both 167 judges: the round crowns read
+           as "soft, featureless blobs ... mushrooms or clouds". Each cell's
+           tree is now a plant of its own kind, by its own hash: a spreading
+           BROADLEAF, wider than tall with a lesser crown shouldered on one
+           side; or a tall CYPRESS from behind the wall, narrowing to its
+           point (the fronded kind is the palms', below). Both edges are
+           LEAFY at two scales, by the angle round the crown: its foliage
+           masses, each its own width and its own reach, the notches between
+           them deep enough here and there to let the sky in, and on them
+           the leaves' own points. Under each, its trunk. Every edge a
+           distance, so it stays a pixel wide. A tree fern was drawn too and
+           went over the link budget: the palms carry that kind.) */
         {
           float c = floor(gx/3.6);
-          float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3);
-          float r = 0.80 + 0.25*th2;
-          vec2 v = vec2(gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6, gy - 4.3 - 1.9*th + r);
-          float d = length(v) - r;
-          d = min(d, length(v + vec2(-0.60*r, 0.50*r)) - 0.80*r);
-          d = min(d, length(v + vec2(0.66*r, 0.40*r)) - 0.74*r);
-          d = min(d, max(abs(v.x) - 0.09, v.y));
+          float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
+          float tC = step(th3, 0.34);
+          float sg = step(0.5, th2)*2.0 - 1.0;
+          float u = gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6;
+          /* the crown: the broadleaf's, or the cypress's, tall and narrowing */
+          vec2 rr = mix(vec2(1.02 + 0.28*th2, 0.68 + 0.20*th), vec2(0.40 + 0.12*th2, 1.25 + 0.55*th), tC);
+          float yc = mix(3.95 + 1.10*th, 4.25 + 0.55*th, tC);
+          vec2 v = vec2(u, gy - yc);
+          v.x *= 1.0 + 0.6*tC*max(v.y, 0.0);
+          float d = (length(v/rr) - 1.0)*min(rr.x, rr.y);
+          d = min(d, length(v - vec2(sg*0.50*rr.x, 0.32*rr.y)) - 0.60*rr.y + 9.0*tC);
+          /* the angle round it: a diamond angle, a quarter turn to each
+             unit of it -- one divide where an atan is a long series; every
+             count round it whole, so it closes without a seam */
+          vec2 fv = vec2(u, gy - yc);
+          float fq = fv.y/(abs(fv.x) + abs(fv.y) + 1e-5);
+          float fa = (fq + step(fv.x, 0.0)*(2.0 - 2.0*fq))*1.5708;
+          /* its foliage masses and its leaves (a cypress's twice as many, finer) */
+          float f1 = fa*(1.4324 + 1.4324*tC) + th*5.0;
+          float l1 = fract(f1)*2.0 - 1.0;
+          float f2 = fract(fa*(6.37 + 3.18*tC) + th*3.0);
+          d -= (0.07 + 0.13*fract(floor(f1)*0.618 + th*7.0))*(1.0 - 0.55*tC)*sqrt(max(1.0 - l1*l1, 0.0))
+             + (0.05 - 0.02*tC)*(1.0 - abs(2.0*f2 - 1.0)) - 0.125;
+          /* its trunk, from behind the wall up into the crown */
+          d = min(d + kz, max(abs(u - 0.05*sg*(gy - 2.6)) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y));
           dS = min(dS, d + 1e3*step(th, 0.18));
         }
         float pc = floor(gx/7.7);
@@ -14510,14 +14610,14 @@ float wallH(vec2 q, out float occ){
         float pr = length(pv);
         float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
         float LF = 1.7 + 0.5*fract(hp*7.9);
-        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF));
+        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz);
         dS = min(dS, dP + 1e3*step(hp, 0.35));
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
         vec3 sky = mix(vec3(0.004, 0.007, 0.008), vec3(0.020, 0.029, 0.041), smoothstep(2.6, uCeil + 0.4, gy));
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
-        gGhDk = 1.0 - 0.50*sil*g167*(1.0 - 0.55*mist);
+        gGhDk = (1.0 - 0.50*sil*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
@@ -15818,7 +15918,7 @@ void main(){
      ran there and sPortrait, the largest function in the house, is compiled
      out of it, pixel for pixel the same, paid toward the stalls' lamps and
      nameplates) */
-#if MM_ROOMS != 15
+#if MM_ROOMS != 15 && MM_GH167 == 0
   if (gPtAmt > 0.002)
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
 #endif
@@ -17061,6 +17161,12 @@ void main(){
      so everything above the hedge was unlit plane. Same solidity mask the
      exterior mode uses, and a lower horizon because there is no roofline to
      stand the sky above -- the hedge itself is the skyline. */
+  /* (round 61 repair 167b, the link budget: not in the greenhouse's three
+     programs -- MM_R25W 3 is built only for the greenhouse, whose every
+     room has its roof (room.h 10.5 m, and a kind may only scale it), so
+     uOpenSky is 0 whenever they draw: pixel for pixel the same, paid
+     toward the garden's trees, the rain and the baskets' clear sky) */
+#if MM_R25W != 3
   if (uOpenSky > 0.5 && uArch < 4.5) {
 #if MM_ROOMS == 0
     float solidO = smoothstep(0.25, 0.85, h);
@@ -17083,6 +17189,7 @@ void main(){
     col = mix(col, skyW * (0.24 + 0.12*motif), gWood*0.94);
 #endif
   }
+#endif
 
   // ---- ceiling falls away into darkness -------------------------------------
   // NOT where there is no ceiling: this multiplier is 0.10 above uCeil, and a
