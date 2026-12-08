@@ -5053,3 +5053,60 @@ Named next:
 - a contact shadow and rooting at the foot (judges 1, 2, 4): not done, by the standing rule.
 
 Merged as `661d2e55`, verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the hedge, walk, gate and fountain rooms; the foyer's 144,087 px are 168's panelling, merged before it (the same count as 168's own verify). The hedge room captured twice, 0 px between.
+## Repair 167b: the greenhouse garden's round crowns drawn as trees, rain on the lit glass, the baskets kept clear and the bed set beside the lamp (5-0 with one tie over two judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167b.md`, from 167's named-next: both its judges saw the garden's round tree silhouettes as "soft, featureless blobs ... mushrooms or clouds"; judge 1 asked the lit glass for a little rain; judge 2 saw the new bed low-contrast with the lamp post through its middle. Branch `ui/r61-repair167b`, built on `69668bb6`.
+
+What draws it: WALL_FRAG with MM_R25W 3 (MM_ARCH 1), in three programs: gw4 (the conservatory), gw22 (the palm house) and gw23 (the vinery). The bed is atmosphere.js placement only.
+
+- `6fe916d9` A, trees in place of round crowns: each 3.6 m cell picks its kind by hash, a broadleaf wider than tall with a lesser crown to one side, or a cypress, a tall ellipse narrowing to its point with twice as many finer masses. The edge is leafy at two scales, both driven by the angle round the crown (foliage masses and the leaves' points); deeper notches let slits of sky through near the rim. Each tree has a tapering trunk; every edge is a distance field a pixel wide. The palms are unchanged. (A third kind, a tree fern, was taken out by the budget commit.)
+- `3a936c3e` B, rain on lit panes only: each pane in four columns, each holding a runnel or not by hash, a pixel wide, fading as it drains, ending in a drop twice its width. Across the moon sheen or the lamp streak it multiplies that light in its own colour; off the light it is a dark line. A pane that catches no light shows no rain; no mist wash.
+- `a4a0a985` C, the crowns and fronds thinned behind each hanging basket (by the basket's own placement), and in the vinery at its two festoon heights (5.15 m and 5.95 m) through `MM_FEST167`, a define, not a variant. Trunks are not thinned.
+- `390190e5` A-C budget: A made cheaper (a shared crown, a diamond angle for atan, steps for ternaries, the tree fern out; the runnels straight); and compiled out of the three greenhouse programs only, under `MM_GH167`: the open-sky block (these programs draw only roofed rooms, so `uOpenSky` is 0), main()'s portrait branch (no `ptAsk` in any of them, so `gPtAmt` stays 0, as in repair 156) and, in gw22 and gw23, the other room's subject. The buy-back alone, applied to TIP: 0 px > 8 in all four rooms, plain and m0.
+- `68a25233` D, the bed set clear of the lamp post: its left end at 0.52 of the frame (was its right end at 0.50, the post through its middle); seed 4.8 -> 1.35 (aloe, palm, fern, the tall palm in the middle); tone 0.92 -> 1.0. No contact shadow.
+
+Measured (greenhouse:conservatory, actors and motes off, TIP -> 167b):
+
+| Region | TIP | 167b |
+|---|---|---|
+| glass: mean / p10 / p90 | 32.0 / 2.0 / 67.3 | 32.2 / 2.0 / 67.7 |
+| glass: local contrast / pane spread | 13.0 / 21.3 | 13.0 / 21.9 |
+| garden: sky mean / shape mean / contrast | 42.5 / 13.5 / 29.0 | 42.1 / 13.4 / 28.7 |
+| garden: edge px per shape px / shape area | 0.143 / 19.3% | 0.152 / 17.9% |
+| lit panes: local contrast | 10.99 | 11.21 |
+| dark panes: p10 / mean | 5.0 / 22.3 | 5.0 / 24.6 |
+
+The floor below y 430 0 px changed in all three rooms (the bed sits in y 320-400). Control (foyer:parlor) 0 px. The conservatory captured twice from the committed tip, 0 px between.
+
+Budget (DXBC slots; link alternated against TIP, paired by round):
+
+| Program | slots | link ratio of medians | paired median |
+|---|---|---|---|
+| gw4 (conservatory) | 3242 -> 2798 (-13.7%) | x0.832 | x0.838 |
+| gw22 (palm house) | 2629 -> 2719 (+3.4%) | x1.049 pooled over 28 rounds (x1.063 and x1.036 by run) | x1.045 |
+| gw23 (vinery) | 2795 -> 2894 (+3.5%) | x1.016 | x1.026 |
+
+The palm house's link sits on the +5% limit (pooled +4.9%); trimming the rain further moved nothing measurable. All three link in 1.5 s or less. Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`69668bb6`; new = B in the conservatory and vinery, A in the palm house): **5-0 with one tie.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| conservatory | new by 2 | new by 2 |
+| vinery | new by 1 | new by 1 |
+| palm house | even | new by 1 |
+
+- The conservatory's trees decided it for both: "leafy canopies on trunks", against "soft, bulbous mushroom-shaped blots, like mushrooms or ink stains" (judge 2); and the bed "stands clear of the lamp post, with greener, legible ferns" (judge 2), "reads as a whole box" (judge 1).
+- The vinery: the "black dome-shaped humps" over the wall's top edge gone, the panes clearer with frond lines (judge 1); "crisper rain glints" (judge 2).
+- The palm house: judge 2 chose the new version's "broken, leafy top" against a "smooth black semicircle"; judge 1 found its trunk and a remaining mound about even.
+
+Named next:
+- the trees one stamp, at one height and size, bay by bay (both);
+- the rain warm amber ticks that "can read as sparks or scratches": cool, with a lit bead and a short wet trail, varied in length (judge 2);
+- the palm house's remaining smooth half-dome (both);
+- the lower glazing and side walls near-black behind the planters (judge 2); the upper glass band grainy, the vine wires lost against it (judge 1);
+- the near floor in the palm house and vinery flat at the frame's foot (judge 1);
+- the bed now crowding the fountain's cherub, the floor it left bare (judge 2);
+- contact shadows under the planters and stands (judge 1): not done, by the standing rule.
+
+Merged as `a2f169dd` (a conflict with 168's MM_P168 define beside 167b's MM_FEST167 and MM_GH167 resolved by keeping all three), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; greenhouse 45 passed; foyer 66 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the conservatory, palm house and vinery; the foyer's 144,087 px against the branch's TIP are 168's panelling, merged before it, and the parlour is 0 px against 168's own verified tip. The conservatory captured twice, 0 px between.
