@@ -35224,6 +35224,11 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      they were: the hem breaks out over the plinth, the cloth pooling, and
      the robe's outline is cut by its folds -- not a tube) */
   hw += 0.040*smoothstep(0.26, 0.0, y) + 0.010*sin(y*17.0 + seed*2.0)*smoothstep(0.95, 0.20, y);
+  /* (round 61 repair 169 C, survey 54's judge 1: "the statue's outline is
+     soft and unbroken, with no carved undercuts" -- where a fold of the
+     robe reaches the edge it breaks it, a notch cut in and out again, each
+     side at its own place) */
+  hw -= 0.018*smoothstep(0.55, 1.0, sin(y*11.0 + seed*3.1 + 1.7*sign(q.x)))*smoothstep(0.92, 0.30, y);
 #endif
   float hemY = 0.025 + 0.014*sin(qx*42.0 + seed);
   float robe = max(abs(qx) - hw, max(hemY - y, y - 0.92));
@@ -35282,10 +35287,10 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      in it -- one carved mass round the stick arms and the boxed shoulders */
   {
     float vt = clamp((1.60 - y)/0.62, 0.0, 1.0);
-    float vHW = mix(0.100, 0.262, smoothstep(0.0, 0.42, vt)) + 0.012*sin(y*28.0 + seed);
+    float vHW = mix(0.100, 0.262, smoothstep(0.0, 0.42, vt)) + 0.012*sin(y*28.0 + seed) + 0.022*abs(fract(y*4.6 + seed*0.37 + 0.31*sign(qx)) - 0.5)*smoothstep(1.40, 1.20, y);   // (repair 169 C: the mantle's edge broken where its folds fall)
     float vHem = 0.98 + 0.05*cos(qx*22.0 + seed) - 0.06*smoothstep(0.10, 0.26, abs(qx));
     veil = max(abs(qx - 0.008) - vHW, max(y - 1.585, vHem - y));
-    veil = min(veil, stEll(vec2(qx - 0.004, y - 1.498), vec2(0.108, 0.118)));
+    veil = min(veil, stEll(vec2(qx - 0.004, y - 1.506), vec2(0.110, 0.128)));   // (repair 169 C: the hood drawn up a little over the crown)
   }
 #endif
   float fig = min(min(min(robe, foot), min(torso, neck)), min(min(head, bun), min(arms, min(gath, gar))));
@@ -35354,7 +35359,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   stLay(col, ink, robe, rc, px, 0.95);
   ink *= 1.0 - stIn(torso + 0.002, px)*step(y, 0.95);
 #if MM_SH85
-  ink = max(ink, smoothstep(0.20, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.50);   // (repair 47: 0.85 -- with the facet's own line, a black cord)
+  ink = max(ink, smoothstep(0.20, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.66);   // (repair 47: 0.85 -- with the facet's own line, a black cord; repair 169 C: 0.50 -> 0.66, the undercut)
 #else
   ink = max(ink, smoothstep(0.12, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.55);
 #endif
@@ -35449,8 +35454,25 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     stLay(col, ink, veil, vc, px, 0.95);
     ink = max(ink, smoothstep(0.16, 0.0, vf)*stIn(veil, px)*smoothstep(1.50, 1.30, y)*0.55);
     float faceO = stEll(hc*vec2(1.0, 0.92) - vec2(0.004, -0.006), vec2(0.064, 0.090));
-    col *= 1.0 - 0.55*stIn(faceO - 0.030, px)*(1.0 - stIn(faceO, px));
-    stLay(col, ink, faceO, fc*1.22*(1.0 - 0.25*smoothstep(-0.02, 0.0, faceO + 0.012)), px, 0.80);
+    /* ROUND 61 REPAIR 169 C: A HOODED MOURNER, HER HANDS FOLDED. Survey
+       54's judge 1: the statues are "a smooth draped lump with no head,
+       hands or face ... a sack on a plinth". The hood's front edge rolled
+       and lit round the opening, inside it the hood's own deep shade; the
+       face under it in shadow to the nose, only the lower face taking a
+       little light; and the two hands folded at the front over the robe,
+       come out from under the mantle -- each forearm and hand a lit
+       rounded form, the one over the other, with the deep shade they
+       throw on the robe under them and a cut between them. */
+    float hR169 = stIn(faceO - 0.036, px)*(1.0 - stIn(faceO - 0.018, px));
+    col *= (1.0 + 0.45*hR169*smoothstep(-0.06, 0.02, hc.y))*(1.0 - 0.72*stIn(faceO - 0.018, px)*(1.0 - stIn(faceO, px)));
+    stLay(col, ink, faceO, fc*1.22*(1.0 - 0.25*smoothstep(-0.02, 0.0, faceO + 0.012))*(1.0 - 0.80*smoothstep(-0.085, 0.0, hc.y)), px, 0.30);
+    float hU169 = stEll(qy - vec2(0.020, 1.028), vec2(0.046, 0.036));
+    float hd169 = min(min(stEll(qy - vec2(-0.014, 1.044), vec2(0.050, 0.040)), hU169),
+                      min(mmSeg2(qy, vec2(-0.120, 1.150), vec2(-0.030, 1.050), 0.030), mmSeg2(qy, vec2(0.130, 1.140), vec2(0.035, 1.030), 0.028)));
+    float hS169 = stIn(min(stEll(qy - vec2(-0.014, 1.008), vec2(0.054, 0.044)), stEll(qy - vec2(0.020, 0.990), vec2(0.050, 0.040))), px)*(1.0 - stIn(hd169, px));
+    col *= 1.0 - 0.62*hS169;
+    stLay(col, ink, hd169, mar*(0.55 + 0.60*smoothstep(1.00, 1.08, y))*(1.0 + 0.30*kq*clamp(qx/0.10, -1.0, 1.0)), px, 0.25);
+    col *= 1.0 - 0.45*(1.0 - smoothstep(0.0, 1.2*px, abs(hU169)))*stIn(hd169, px)*step(1.028, y);
     vOn = stIn(veil, px)*(1.0 - stIn(faceO - 0.030, px))*smoothstep(1.47, 1.36, y);
   }
 #endif
@@ -35476,7 +35498,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     float sh = 1.0 - 0.58*core*inFig;
     sh *= 1.0 - 0.30*exp(-pow((sideF + 0.12)/0.09, 2.0))*inFig;
     float inRobe = stIn(robe, px)*(1.0 - stIn(min(torso, arms), px));
-    sh *= mix(1.0, 0.58 + 0.62*crest, inRobe*smoothstep(0.92, 0.55, y));
+    sh *= mix(1.0, 0.40 + 0.84*crest, inRobe*smoothstep(0.92, 0.55, y));   // (repair 169 C: 0.58 + 0.62 -- the folds' undercuts deep, their ridges lit)
     float rec = exp(-pow((y - 1.10)/0.05, 2.0))*smoothstep(0.10, 0.16, abs(qx))
               + exp(-pow((y - 0.05)/0.05, 2.0))
               + exp(-pow((q.y - 0.625)/0.025, 2.0))*stIn(pDie, px);
@@ -35497,7 +35519,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
        shadow of its own upper and key-side edges and a lit line along the
        two that face the light; the base's top edge lit; a dark line where
        it stands on the boards) */
-    sh *= mix(1.0, 0.66 + 0.56*vfK, vOn);
+    sh *= mix(1.0, 0.48 + 0.78*vfK, vOn);   // (repair 169 C: 0.66 + 0.56)
     {
       float onPl = stIn(plinth, px)*(1.0 - inFig);
       float pl = 1.22;
