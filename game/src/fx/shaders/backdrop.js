@@ -33317,11 +33317,23 @@ float yewRagP(float u, float sd, float amp){
      cut line is the shears' -- straight-ish, the leaf breaking it a pixel or
      two. The domes at 0.42 of their height; the stray shoots as they were) */
   r *= 0.42;
-  /* a shoot grown up since, one cell in seven */
+  /* ROUND 61 REPAIR 165b A: THE SKYLINE BROKEN. Survey 53's two judges: "a
+     wobbly top line that nothing breaks", "a ruler-straight box". A clipped
+     run's line is broken by what the shears missed: small clumps of leaf
+     standing a few pixels proud, one in a cell of 46 cm or so but each its
+     own width, height and place in the cell, and none in four cells of ten,
+     so they never fall in a row of teeth; and a shoot more often than one
+     cell in twenty. */
+  float qc = u/0.46 + sd*2.91;
+  float fc = fract(qc), hc = mmHash11(floor(qc)*3.37 + sd);
+  float cw = 0.16 + 0.18*fract(hc*5.31);
+  float cd = clamp(1.0 - abs(fc - 0.5 - (fract(hc*9.17) - 0.5)*(0.9 - 2.0*cw))/cw, 0.0, 1.0);
+  r = max(r, step(0.40, hc)*sqrt(cd*(2.0 - cd))*(0.022 + 0.036*fract(hc*17.3)));
+  /* a shoot grown up since, one cell in eight (repair 165b A: from one in twenty) */
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  r = max(r, step(0.95, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
+  r = max(r, step(0.88, h3)*sqrt(tip)*(0.025 + 0.050*fract(h3*13.7)));
   /* (round 43 GRAFT: and a run across the way withers with the walls --
      all three survey-8 judges on CUPRITE's sheet: "the back wall still
      ruler-straight". BENITOITE's undulating leafy line, at a run's own
@@ -33353,11 +33365,22 @@ float yewRagP(float u, float sd, float amp){
 /* (round 34 graft: the crown's scale, 1.3 as the far wall's, held so its
    tallest leader -- 0.40 m of r at 1.0 -- stays inside the quad) */
 float yewAmp(vec2 msz, float seed){ return min(1.30, (msz.y - yewTop(msz, seed))/0.36); }
+/* ROUND 61 REPAIR 165b A: THE ENDS ROUNDED. Survey 53's judges: "sheer
+   vertical cut ends", "a dead-straight left cut". Where a run ends the leaf
+   wraps the corner: the end BELLIES out a little at its middle height (BE165B
+   metres, none at the foot or the top) and its top corner rounds over RC165B
+   -- a run's (28) only; topiary has its own outline */
+#define BE165B 0.075
+#define RC165B 0.34
+float yewBelly(float y, float top){ float t = clamp(y/top, 0.0, 1.0); return 4.0*BE165B*t*(1.0 - t); }
 float yewSD(vec2 m, vec2 msz, float seed){
   float hw = msz.x*0.5 - 0.06;
   float k = yewKind(seed);
   float top = yewTop(msz, seed);
-  float d = mmBox(vec2(m.x, m.y - top*0.5), vec2(hw - 0.035*m.y, top*0.5), 0.18);
+  float hwE = hw - 0.035*m.y + yewBelly(m.y, top);
+  float d = mmBox(vec2(m.x, m.y - top*0.5), vec2(hwE, top*0.5), 0.18);
+  vec2 cq165 = vec2(abs(m.x) - hwE + RC165B, m.y - top + RC165B);
+  if (cq165.x > 0.0 && cq165.y > 0.0) d = max(d, length(cq165) - RC165B);
   if (k >= 0.52) {
     float sd = mmHash11(seed*2.9) < 0.5 ? -1.0 : 1.0;
     float xf = sd*(hw - 0.66);
@@ -49005,6 +49028,8 @@ float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a
 float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
 #define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
 #define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
+float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
+float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -50653,13 +50678,24 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     if (topi < 0.5) {
       float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
       float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
-      gYewTop = pl165*max(0.52 + 0.14*ylit, gYewTop);
+      /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
+         with 165's plane in: "no lit top plane", "the top a slightly brighter
+         strip". The plane lit a step more all along it (0.70 from 0.52 at
+         its least), and where it turns to the face its ARRIS: the plane's
+         last pixel and a half lit hardest, and under it a crease two pixels
+         and a half deep where the face goes in under the cut */
+      gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
+      gAr165b = pl165*(1.0 - smoothstep(0.8*mp, 1.8*mp, m.y - pe165))
+              - (1.0 - pl165)*(1.0 - smoothstep(0.6*mp, 2.6*mp, pe165 - m.y));
       vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
       float wE165 = 0.34 + clamp((sx165*dot(tc165, uYaw) - hw165)*TH165/(max(dot(tc165, vec2(-uYaw.y, uYaw.x)), 1.0) + TH165), 0.0, 0.55);
-      float xe165 = hw165 - 0.035*m.y - wE165 + 0.04*(ytone - 0.80);
-      gYewEnd165 = smoothstep(xe165 - 0.7*mp, xe165 + 0.7*mp, abs(m.x))*(1.0 - pl165);
+      float xe165 = hw165 - 0.035*m.y + yewBelly(m.y, top) - wE165 + 0.04*(ytone - 0.80);
+      /* (repair 165b A: the end face follows the belly, and the face ROLLS
+         into it over 16 cm -- the leaf wrapping the corner -- not a ruled
+         step) */
+      gYewEnd165 = smoothstep(xe165 - 0.12, xe165 + 0.04 + 0.7*mp, abs(m.x))*(1.0 - pl165);
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
@@ -50677,8 +50713,17 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
                 + 0.04*mmNoise(vec2(m.x*2.6 + seed*3.0, 0.5)) + 0.018*sin(m.x*9.0 - seed) + 0.012*sin(m.x*23.0 + seed);
       gYewFoot = smoothstep(hem + 0.55, hem + 0.02, m.y);
       gYewHem = smoothstep(hem + 0.5*mp, hem - 0.5*mp, m.y);
-      float stx = m.x/0.23 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
-      gYewStem = gYewHem * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.23, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.45, mmHash11(floor(stx) + seed));
+      /* ROUND 61 REPAIR 165b A: THE ROOT BAND. Survey 53's judges: "no dark
+         at the root", "a near-black under-skirt where the roots meet the
+         lawn". Over the hem a band a hand or two deep, its upper edge ragged:
+         the old wood of the hedge -- its stems, more of them and carried up
+         into the band -- and the dead leaf a yew drops onto its own lower
+         branches, rust among the dark green. All inside the run's own
+         outline; nothing on the lawn */
+      float rb165 = hem + 0.17 + 0.05*sin(m.x*5.3 + seed*2.1) + 0.03*sin(m.x*13.1 - seed);
+      gRt165b = smoothstep(rb165 + mp, rb165 - mp, m.y)*(1.0 - gYewHem);
+      float stx = m.x/0.15 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
+      gYewStem = (gYewHem + 0.85*gRt165b*smoothstep(rb165, hem, m.y)) * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.15, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.40, mmHash11(floor(stx) + seed));
     }
     h -= 0.040*gYewFoot + 0.10*gYewHem*(1.0 - gYewStem);
     /* (round 34 graft, VIVIANITE's: the upper face of every clump down the
@@ -52428,6 +52473,13 @@ void main(){
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
+    /* (round 61 repair 165b A: the root band -- each cluster in it a dead
+       one, rust, or the dark of the old wood behind, and the stems' bark
+       through it; and the top plane's arris lit, the crease under it) */
+    yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
+                       step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
+    yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
+    yew *= 1.0 + 0.60*max(gAr165b, 0.0) - 0.55*max(-gAr165b, 0.0);
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
