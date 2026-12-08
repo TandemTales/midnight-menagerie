@@ -52132,44 +52132,58 @@ void main(){
     float blo164c = mmFbm2k(sp*6.0 + vSeed*2.0);
     skin *= 1.0 - 0.16*smoothstep(0.62, 0.95, blo164c);
     /* (ROUND 61 REPAIR 164c C: a plain one's MARK, on two in five, its own
-       place on the face, in the body's own metres and edged in pixels: a
-       HEALED SCAR, a ragged corky seam on its own slant, pale tan with a dark
-       line either side; a PALE PATCH where it lay, cream gone yellow, its
-       edge ragged with the skin's own blotch; a SOFT SPOT, sunk and dark,
-       olive-brown, its upper rim catching the light. No noise tap: the blotch
-       is the one above) */
+       place on the face: a HEALED SCAR, a PALE PATCH where it lay, a SOFT
+       SPOT. No noise tap: the blotch is the one above) */
+    /* (ROUND 61 REPAIR 164d B, 164c's unprimed judges: the giant blue
+       pumpkin's "flat dark oval blotch on its lit face" that "reads as a
+       pasted-on stain", the small blue ones' "dark spot and a squiggle scar
+       that read as stickers". Each mark now SET INTO THE SKIN: laid out in
+       the body's own round -- its longitude and latitude, so a mark narrows
+       and bends as the body turns away and runs as the ribs run -- and lit
+       as the skin is, its value off the skin's own at that pixel. A SCAR a
+       healed corky ridge, no wobble, running ALONG a rib (a meridian, the
+       ribs' own line) or ACROSS them (a latitude, bowed as the body's
+       round), its side up to the light lit and its far side in shade with a
+       pixel of shadow beyond; the rib's groove still crossing it. A PALE
+       PATCH where it lay in the sun: the skin BLEACHED -- its own hue,
+       half its colour drained and a step lighter -- strongest at its middle
+       and fading out ragged with the blotch, never a flat colour. A SOFT
+       SPOT a slight DENT: a little sunk and browner in its middle, its upper
+       edge lit and its lower edge darker) */
     if (gPkMk > 0.5) {
       vec3 Fm = pkFrame(vSize, vSeed);
       vec2 mm = sp - vec2(vSize.x*0.5, Fm.z);
       mm.x -= gPkPl.y*Fm.x*mm.y/Fm.y;
-      vec2 mq = mm/Fm.x - vec2((fract(gPkS*3.71) - 0.5)*1.0, (-0.25 + 0.55*fract(gPkS*5.13))*Fm.y/Fm.x);
-      float pB = max(mpp.x, 1e-4)/Fm.x;      // a pixel, in the body's half-widths
+      vec2 mb2 = vec2(mm.x/Fm.x, mm.y/(Fm.y*(mm.y > 0.0 ? gPkPl.x : 1.0)));
+      float cy = sqrt(max(1.0 - mb2.y*mb2.y, 0.05));
+      float xr = clamp(mb2.x/cy, -0.97, 0.97);
+      vec2 dA = vec2(asin(xr), asin(clamp(mb2.y, -0.97, 0.97)))
+              - vec2((fract(gPkS*3.71) - 0.5)*1.1, -0.25 + 0.65*fract(gPkS*5.13));
+      float pA = max(mpp.x, 1e-4)/(Fm.x*cy*sqrt(1.0 - xr*xr));   // a pixel, in those angles
       if (gPkMk < 1.5) {
-        float sa = (fract(gPkS*7.7) - 0.5)*1.4;
-        vec2 sd = vec2(cos(sa), sin(sa));
-        float su = dot(mq, sd), sv = dot(mq, vec2(-sd.y, sd.x)) - 0.035*sin(su*17.0 + gPkS*3.0);
-        float L = 0.24 + 0.12*fract(gPkS*9.1);
-        float wv = max(0.030*(1.0 - su*su/(L*L)), 0.0) + 0.6*pB;
+        float alg = step(0.5, fract(gPkS*7.7));    // 1 along a rib, 0 across them
+        float su = mix(dA.x, dA.y, alg), sv = mix(dA.y, dA.x, alg) - (1.0 - alg)*(fract(gPkS*9.1) - 0.5)*0.35*dA.x;
+        float L = mix(0.34 + 0.20*fract(gPkS*9.1), 0.26 + 0.14*fract(gPkS*9.1), alg);
         float inS = step(abs(su), L);
-        float on = (1.0 - smoothstep(-0.6, 0.6, (abs(sv) - wv)/pB))*inS;
-        float sm = mmInkP(abs(sv) - wv - 0.8*pB, pB, 1.0)*inS*(1.0 - on);
-        skin = mix(skin, mmLum(skin)*vec3(1.30, 1.02, 0.66)*(1.05 + 0.25*step(0.0, sv)), on);
-        skin *= 1.0 - 0.50*sm;
+        float r = (abs(sv) - 0.050*max(1.0 - su*su/(L*L), 0.0) - 0.5*pA)/pA;
+        float on = (1.0 - smoothstep(-0.6, 0.6, r))*inS;
+        float lit = step(0.0, sv*mix(1.0, uKeyDir.x >= 0.0 ? 1.0 : -1.0, alg));
+        float sh = mmInkP(r - 1.0, 1.0, 1.2)*inS*(1.0 - lit);
+        skin = mix(skin, mmLum(skin)*mix(vec3(1.32, 1.00, 0.60), vec3(1.10, 1.04, 0.88), step(0.5, gPkKc))*mix(0.78, 1.56, lit), on);
+        skin *= 1.0 - 0.48*sh;
       } else {
-        vec2 er = gPkMk < 2.5 ? vec2(0.30 + 0.12*fract(gPkS*2.9), 0.19 + 0.07*fract(gPkS*6.1))
-                              : vec2(0.15 + 0.06*fract(gPkS*2.9), 0.11 + 0.04*fract(gPkS*6.1));
-        float q = length(mq/er) - 1.0 + mix(0.22, 0.40, step(gPkMk, 2.5))*(blo164c - 0.5);
-        float qp = q*min(er.x, er.y)/pB;       // in pixels
-        float on = 1.0 - smoothstep(-0.7, 0.7, qp);
+        vec2 er = gPkMk < 2.5 ? vec2(0.42 + 0.16*fract(gPkS*2.9), 0.24 + 0.08*fract(gPkS*6.1))
+                              : vec2(0.20 + 0.08*fract(gPkS*2.9), 0.15 + 0.05*fract(gPkS*6.1));
+        vec2 qe = dA/er;
+        float q = length(qe) - 1.0 + mix(0.22, 0.40, step(gPkMk, 2.5))*(blo164c - 0.5);
         if (gPkMk < 2.5) {
-          /* (the pale patch a warm yellow-cream blush, the rind's own orange
-             still in it, fading in over a few pixels, ragged with the blotch) */
-          float onP = 1.0 - smoothstep(-3.0, 0.8, qp);
-          skin *= mix(vec3(1.0), mix(vec3(1.85, 1.95, 1.55), vec3(1.38, 1.36, 1.22), step(0.5, gPkKc)), onP*(0.72 + 0.20*smoothstep(0.62, 0.30, blo164c)));
+          float onP = (1.0 - smoothstep(-0.70, 0.04, q))*(0.80 + 0.20*smoothstep(0.62, 0.30, blo164c));
+          skin = mix(skin, mix(skin, vec3(mmLum(skin)), 0.45)*mix(vec3(1.54, 1.48, 1.30), vec3(1.40, 1.38, 1.28), step(0.5, gPkKc)), 0.85*onP);
         } else {
-          float rim = mmInkP(qp + 0.8, 1.0, 1.6);
-          skin = mix(skin, mmLum(skin)*vec3(0.95, 0.78, 0.48)*0.50, on*(0.80 - 0.25*smoothstep(-0.4, 0.4, q + 0.5)));
-          skin *= 1.0 + 0.35*rim*step(0.0, mq.y);
+          float in3 = 1.0 - smoothstep(-0.6, 0.6, q*min(er.x, er.y)/pA);
+          float ring = smoothstep(-0.70, -0.05, q)*in3;
+          skin = mix(skin, mmLum(skin)*vec3(1.16, 0.90, 0.58), 0.24*in3*(1.0 - ring));
+          skin *= (1.0 - 0.12*in3)*(1.0 + 0.58*ring*smoothstep(0.10, 0.80, qe.y) - 0.46*ring*smoothstep(-0.10, -0.80, qe.y));
         }
       }
     }
