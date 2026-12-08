@@ -33609,6 +33609,9 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    without the squeeze about 1.05 -- the dearest of 165b's terms after the
    root band, and the one no judge named.) */
 #define CL165B 1.00
+#define OF165C 0.03   /* (repair 165c C: each cluster's reach a little more, so the face holds its value) */
+#define MH165C 0.34   /* (repair 165c C: how far the mass gathers the clusters) */
+#define HU165C 1.40   /* (repair 165c C: how far a cluster's green moves, yellower or bluer) */
 #define RT165B vec2(0.891, 0.454)
 #define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
@@ -33736,7 +33739,10 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        mass's light, ms102, on the clusters and their lips) */
     float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
     float apx = 0.12*g102*cs165/max(px, 1e-5);  // a cluster's unit in pixels
-    float clc = cl + 0.13*mh102;
+    /* (repair 165c C: the clusters GATHER -- on a swell of the mass they
+       stand big and close, in a hollow small and apart with the green
+       between: MH165C of the mass on each one's reach, from 0.13) */
+    float clc = cl + MH165C*mh102 + OF165C;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
     vec2 fq = co/R;
@@ -50796,7 +50802,13 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        here and there -- not round 47's plates and their inked cracks) */
     float lip101 = gTf101LP;
     if (topi < 0.5) {
-      gYewClWP = 0.55*smoothstep(0.88, 0.95, fract(gTf101HP*7.31 + 0.13))*(1.0 - gTf101PkP);
+      /* (round 61 repair 165c C: and each cluster's green its own, by its
+         hash -- some yellower, some bluer under the moon -- carried in the
+         dead clump's own weight: over 0 toward its warm (1.40, 0.88, 0.50),
+         under 0 away from it, HU165C of it either way, its value held to a
+         percent or two. Made here, so the paint reads no cluster hash: the
+         link budget) */
+      gYewClWP = (0.55*smoothstep(0.88, 0.95, fract(gTf101HP*7.31 + 0.13)) + HU165C*(fract(gTf101HP*7.13) - 0.5))*(1.0 - gTf101PkP);
       h += 0.006*gTf101DP;
     }
     gYewCl = mix(0.5, ytone, onLf);
