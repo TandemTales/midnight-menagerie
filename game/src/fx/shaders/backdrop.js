@@ -247,6 +247,21 @@ precision highp float;
 #ifndef MM_FOOT93
 #define MM_FOOT93 0
 #endif
+/* ROUND 61 REPAIR 168: THE PARLOUR'S OWN WALL -- the Foyer's hall with a
+   fire (program 1, MM_R25W 1, the chimneypiece, subject 18), the first room
+   every player sees. What repair 168 draws on its back wall -- the panelling
+   carried into the corners, the panels raised and lit, the side doors'
+   corridors and the pediments' pen -- is guarded by this and is the
+   parlour's and nothing else: not the gallery (19), which shares the
+   program's source, nor the Heart's gallery (MM_R25W 0). No new variant. */
+#if defined(MM_SUBJ)
+#if MM_ROOMS == 1 && MM_R25W == 1 && MM_SUBJ == 18
+#define MM_P168 1
+#endif
+#endif
+#ifndef MM_P168
+#define MM_P168 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -752,6 +767,12 @@ float gHt63 = 0.0;      // (round 61 repair 63: the Heart's upper wall -- how mu
 #endif
 #if MM_FOOT93
 float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is something standing against the far wall, in front of its skirting)
+#endif
+#if MM_P168
+/* (round 61 repair 168: the parlour's panelled oak -- how much of the pixel
+   is the oak) */
+float gW168 = 0.0;
+float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -1293,7 +1314,20 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
      house now has: a bolection with a bead, a hollow behind it, and a
      FIELDED centre with its chamfer. Square corners, because a panel
      moulding is mitred. */
+#if MM_P168
+  /* ROUND 61 REPAIR 168 A: THE PANELLING CARRIED INTO THE CORNERS. Survey
+     54's judge 2: "the left corner is a black void (L 6.6) with a clock and
+     candelabrum floating in it" -- past the doorcases (ax 7.8) the wall drew
+     nothing at all over the picture rail. The same tall panels now run on
+     to the room's ends at the bay the doorcases leave (1.85 m: a 1.40 m
+     panel on a 0.45 m stile), so the clock and the candelabra stand against
+     panelling, and the hall has one order from corner to corner. */
+  float pnI = ax < 6.4 ? 0.0 : clamp(floor((ax - 9.10)/1.85 + 0.5), 0.0, 3.0) + 1.0;
+  float pnX = ax < 6.4 ? 3.87 : 9.10 + (pnI - 1.0)*1.85;
+  vec2 tpq = vec2(ax - pnX, q.y - 4.70);
+#else
   vec2 tpq = vec2(ax - 3.87, q.y - 4.70);
+#endif
   float tpO = mmBox(tpq, vec2(0.70, 2.30), 0.03);
   s += (1.0 - smoothstep(0.024, 0.024 + cpx*1.6, abs(tpO)))*0.60;      // the bolection crest
   s -= (1.0 - smoothstep(0.020, 0.020 + cpx*1.4, abs(tpO + 0.085)))*0.30;  // its quirk
@@ -1358,6 +1392,13 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   gBare = max(gBare, canv);
   occ = clamp(br + mmSolid(mmBox(vec2(dx, q.y - 2.0), vec2(1.44, 2.0), 0.0))
             + mmSolid(mmBox(dp, vec2(0.66, 0.82), 0.0)), 0.0, 1.0);
+#if MM_P168
+  /* (repair 168 A, B: the panelled oak is everything of the back wall the
+     breast, the doorcases and the hung frames leave -- the wainscot, the
+     frieze, the stiles and the fields; main() gives it its colour, grain
+     and light) */
+  gW168 = (1.0 - br)*(1.0 - clamp(stoneM + mmSolid(mmBox(dp, vec2(0.64, 0.80), 0.02)), 0.0, 1.0));
+#endif
   return s;
 }
 
@@ -13892,7 +13933,11 @@ float wallH(vec2 q, out float occ){
     gCol = mix(gCol, vec3(0.42, 0.305, 0.115), clamp(gild, 0.0, 1.0));
     gColAmt = clamp(gColAmt + gild*0.66 + canvW*0.92, 0.0, 1.0);
     gBare = max(gBare, canvW);
+#if MM_P168
+    float a = gA168;
+#else
     float a = archSD(q);
+#endif
     h += (1.0 - smoothstep(0.0, 0.14, abs(a))) * 1.40;                       // arch moulding
     h -= smoothstep(0.02, -0.02, a) * 4.0;                                   // the opening
 
@@ -15571,6 +15616,9 @@ void main(){
   /* metres per pixel, taken here in uniform control flow: a sitter's marks
      are drawn a pixel wide, and sPortrait is only called under a branch */
   float ptPx = max(abs(dFdx(q.x)), abs(dFdy(q.y)));
+#if MM_P168
+  gA168 = archSD(q);
+#endif
   float h  = wallH(q, sOcc);
 #if MM_ROOMS == 8
   /* the sky over a side hedge is the far wall's: nothing of this wall is
@@ -15620,6 +15668,13 @@ void main(){
   alb = mix(alb, mix(uHi, vec3(mmLum(uHi)), 0.55)*1.85 + uAlbLift, clamp(gTint, 0.0, 1.0)*0.62);
   alb *= 1.0 - clamp(-gTint, 0.0, 1.0)*0.50;
   alb = mix(alb, gCol * (0.80 + 0.40*motif), clamp(gColAmt, 0.0, 1.0));
+#if MM_P168
+  /* ROUND 61 REPAIR 168 A: THE PANELLING IS OAK. Where the parlour's wall
+     is panelled (gW168) it is the palette's own warm highlight taken to a
+     walnut brown, not the paper's ground, so the panels carried into the
+     corners read as the same joinery as the rest. */
+  alb = mix(alb, uHi*vec3(0.47, 0.60, 0.60)*0.99 + uAlbLift*0.5, gW168);
+#endif
 
   /* ---- the wallpaper -----------------------------------------------------
      Drawn, not lit: it modulates albedo and hue and never enters wallH, because
@@ -15648,6 +15703,9 @@ void main(){
        BEHIND it: printing the fleur over the balusters and up the spandrel is
        what made the first staircase look like a decal on the wallpaper. */
     float amt = uDamask * (0.45 + 0.55*wear) * (1.0 - sOcc*0.94) * (1.0 - gBare*0.94);
+#if MM_P168
+    amt *= 1.0 - gW168;            // (repair 168: panelled oak is not papered)
+#endif
     /* where a picture hung, the paper is unworn and unfaded: the full print,
        a step lighter, with the dust line along its top edge */
     amt = mix(amt, uDamask*1.10, gPatch);
@@ -15943,7 +16001,11 @@ void main(){
   // ---- the doorway breathes cold light from the next room -------------------
   if (uArch < 0.5) {
 #if MM_ROOMS == 0 || MM_ROOMS == 1 || MM_ROOMS == 2
+#if MM_P168
+    float a = gA168;
+#else
     float a = archSD(q);
+#endif
     float inside = smoothstep(0.02, -0.06, a);
     /* A DOORWAY IS A HOLE. The old fill painted uOpenGlow over the whole
        opening at uGain*1.15, which put a flat slab of saturated cyan in the
