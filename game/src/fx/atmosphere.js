@@ -2850,7 +2850,7 @@ export const ROOM_KINDS = {
              build's rand() stream -- the baskets, the fountain, every other
              piece -- is what it was; its jitter its own (still), never
              yielding to the lamp (keep), and no contact shadow (noShd). */
-          { shape: 75, edge: 0.50, z: -15.0, tone: 0.92, keep: 1, still: true, noShd: 1, seed: 4.8, scale: 1.3 },
+          { shape: 75, edge: 0.52, z: -15.0, tone: 1.0, keep: 1, still: true, noShd: 1, seed: 1.35, scale: 1.3 },
         ],
         /* (round 34: 1.0 of the wing's 36 -- the 0.82 of 44 it was judged with) */
         /* (round 34 graft, GLAUCONITE's: from the gallery's near end and not
