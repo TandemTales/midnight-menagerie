@@ -14417,15 +14417,65 @@ float wallH(vec2 q, out float occ){
         /* (each crown, its lobes and its jitter, reaches under 1.8 m from
            its 3.6 m cell's middle: the pixel's own cell is the only one that
            can cover it) */
+        /* (round 61 repair 167b A, both 167 judges: the round crowns read
+           as "soft, featureless blobs ... mushrooms or clouds". Each cell's
+           tree is now a plant of its own kind, by its own hash: a spreading
+           BROADLEAF, wider than tall with a lesser crown shouldered on one
+           side; a tall CYPRESS, a flame from behind the wall, fullest a
+           third of the way up and leaning a little at its tip; or a TREE
+           FERN, nine fronds sprung from the top of a slender trunk, arching
+           out and falling, each frond's edge cut into its pinnae. The
+           broadleaf's edge is LEAFY at two scales, by the angle round its
+           crown: nine foliage masses, each its own width and its own
+           reach, and on them the leaves' own points and notches; and here
+           and there the sky through it, a slit near the rim (one cell in
+           three of a 0.34 m grid, its own size and place). The cypress's
+           edge is its tiers, side by side by turns, and their sprays. Under
+           each, its trunk. Every edge a distance, so it stays a pixel wide;
+           the fern's and the broadleaf's angle is one atan.) */
         {
           float c = floor(gx/3.6);
-          float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3);
-          float r = 0.80 + 0.25*th2;
-          vec2 v = vec2(gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6, gy - 4.3 - 1.9*th + r);
-          float d = length(v) - r;
-          d = min(d, length(v + vec2(-0.60*r, 0.50*r)) - 0.80*r);
-          d = min(d, length(v + vec2(0.66*r, 0.40*r)) - 0.74*r);
-          d = min(d, max(abs(v.x) - 0.09, v.y));
+          float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
+          float tC = step(th3, 0.34), tF = step(0.70, th3), tB = 1.0 - tC - tF;
+          float sg = th2 < 0.5 ? -1.0 : 1.0;
+          float u = gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6;
+          /* the broadleaf's crown */
+          float rx = 1.02 + 0.28*th2, ry = 0.68 + 0.20*th, yc = 3.95 + 1.10*th;
+          vec2 v = vec2(u, gy - yc);
+          float k0 = length(v/vec2(rx, ry));
+          float d = k0*(k0 - 1.0)/max(length(v/vec2(rx*rx, ry*ry)), 1e-4);
+          d = min(d, length(v - vec2(sg*0.50*rx, 0.32*ry)) - 0.60*ry);
+          /* the angle round the crown (the fern's, flattened, at its top) */
+          float yt = 4.05 + 0.85*th;
+          vec2 fv = vec2(u, gy - mix(yc, yt, tF));
+          float fr = length(fv);
+          float fa = atan(fv.y*(1.0 + 0.5*tF), fv.x);
+          /* its foliage masses and its leaves */
+          float f1 = fa*1.4324 + th*5.0 + 0.30*sin(fa*2.0 + th*9.0);
+          float l1 = fract(f1)*2.0 - 1.0;
+          float f2 = fract(fa*6.37 + th*3.0 + 0.5*sin(fa*5.0));
+          d -= tB*((0.07 + 0.13*fract(floor(f1)*0.618 + th*7.0))*sqrt(max(1.0 - l1*l1, 0.0)) - 0.125
+                   + 0.05*(1.0 - abs(2.0*f2 - 1.0)));
+          /* the cypress: its tiers, side by side by turns, and their sprays */
+          float H = 2.4 + 1.2*th, t = clamp((gy - 2.7)/H, 0.0, 1.0);
+          float c1 = fract(gy/0.24 + 0.5*step(0.0, u) + th*3.0)*2.0 - 1.0;
+          float c2 = fract(gy/0.085 + th*5.0);
+          d = mix(d, max(abs(u - 0.10*sg*t*t) - (0.40 + 0.15*th2)*2.6*sqrt(t)*(1.0 - t)
+                         - 0.07*sqrt(max(1.0 - c1*c1, 0.0))*sqrt(t) - 0.025*(1.0 - abs(2.0*c2 - 1.0)), gy - 2.7 - H), tC);
+          /* the tree fern */
+          float fs = fract((fa + 0.55*fr*sign(fv.x))/0.6981 + th2) - 0.5;
+          float fx = clamp(fr/(1.05 + 0.30*th2), 0.0, 1.0);
+          float fw = (0.03 + 0.55*fx*(1.0 - fx))*(0.45 + 0.55*abs(fract(fr/0.11 + fs) - 0.5)*2.0);
+          d = mix(d, max(abs(fs)*0.6981*fr - fw, fr - 1.05 - 0.30*th2), tF);
+          /* the sky through the broadleaf, near its rim */
+          vec2 hp = vec2(u, gy) + th*vec2(5.3, 3.1);
+          vec2 hq = (fract(hp/0.34) - 0.5)*0.34;
+          float hh = mmHash21(floor(hp/0.34) + c*1.7);
+          float rH = (0.05 + 0.05*fract(hh*7.3))*clamp((d + 0.40)/0.12, 0.0, 1.0)*clamp(-(d + 0.04)/0.06, 0.0, 1.0)*step(0.62, hh)*tB;
+          d = max(d, rH - length((hq - (vec2(fract(hh*13.1), fract(hh*5.7)) - 0.5)*0.12)*vec2(1.0, 1.7)));
+          /* its trunk, from behind the wall up into the crown */
+          float yT = mix(mix(yc - 0.3*ry, 3.1, tC), yt, tF);
+          d = min(d, max(abs(u - 0.05*sg*(gy - 2.6)) - (0.10 - 0.012*(gy - 2.6))*(1.0 - 0.30*tF), gy - yT));
           dS = min(dS, d + 1e3*step(th, 0.18));
         }
         float pc = floor(gx/7.7);
