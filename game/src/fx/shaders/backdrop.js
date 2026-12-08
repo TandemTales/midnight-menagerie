@@ -33719,11 +33719,23 @@ float yewRagP(float u, float sd, float amp){
      cut line is the shears' -- straight-ish, the leaf breaking it a pixel or
      two. The domes at 0.42 of their height; the stray shoots as they were) */
   r *= 0.42;
-  /* a shoot grown up since, one cell in seven */
+  /* ROUND 61 REPAIR 165b A: THE SKYLINE BROKEN. Survey 53's two judges: "a
+     wobbly top line that nothing breaks", "a ruler-straight box". A clipped
+     run's line is broken by what the shears missed: small clumps of leaf
+     standing a few pixels proud, one in a cell of 46 cm or so but each its
+     own width, height and place in the cell, and none in four cells of ten,
+     so they never fall in a row of teeth; and a shoot more often than one
+     cell in twenty. */
+  float qc = u/0.46 + sd*2.91;
+  float fc = fract(qc), hc = mmHash11(floor(qc)*3.37 + sd);
+  float cw = 0.16 + 0.18*fract(hc*5.31);
+  float cd = clamp(1.0 - abs(fc - 0.5 - (fract(hc*9.17) - 0.5)*(0.9 - 2.0*cw))/cw, 0.0, 1.0);
+  r = max(r, step(0.40, hc)*sqrt(cd*(2.0 - cd))*(0.022 + 0.036*fract(hc*17.3)));
+  /* a shoot grown up since, one cell in eight (repair 165b A: from one in twenty) */
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  r = max(r, step(0.95, h3)*sqrt(tip)*(0.035 + 0.050*fract(h3*13.7)));
+  r = max(r, step(0.88, h3)*sqrt(tip)*(0.025 + 0.050*fract(h3*13.7)));
   /* (round 43 GRAFT: and a run across the way withers with the walls --
      all three survey-8 judges on CUPRITE's sheet: "the back wall still
      ruler-straight". BENITOITE's undulating leafy line, at a run's own
@@ -33755,11 +33767,22 @@ float yewRagP(float u, float sd, float amp){
 /* (round 34 graft: the crown's scale, 1.3 as the far wall's, held so its
    tallest leader -- 0.40 m of r at 1.0 -- stays inside the quad) */
 float yewAmp(vec2 msz, float seed){ return min(1.30, (msz.y - yewTop(msz, seed))/0.36); }
+/* ROUND 61 REPAIR 165b A: THE ENDS ROUNDED. Survey 53's judges: "sheer
+   vertical cut ends", "a dead-straight left cut". Where a run ends the leaf
+   wraps the corner: the end BELLIES out a little at its middle height (BE165B
+   metres, none at the foot or the top) and its top corner rounds over RC165B
+   -- a run's (28) only; topiary has its own outline */
+#define BE165B 0.075
+#define RC165B 0.34
+float yewBelly(float y, float top){ float t = clamp(y/top, 0.0, 1.0); return 4.0*BE165B*t*(1.0 - t); }
 float yewSD(vec2 m, vec2 msz, float seed){
   float hw = msz.x*0.5 - 0.06;
   float k = yewKind(seed);
   float top = yewTop(msz, seed);
-  float d = mmBox(vec2(m.x, m.y - top*0.5), vec2(hw - 0.035*m.y, top*0.5), 0.18);
+  float hwE = hw - 0.035*m.y + yewBelly(m.y, top);
+  float d = mmBox(vec2(m.x, m.y - top*0.5), vec2(hwE, top*0.5), 0.18);
+  vec2 cq165 = vec2(abs(m.x) - hwE + RC165B, m.y - top + RC165B);
+  if (cq165.x > 0.0 && cq165.y > 0.0) d = max(d, length(cq165) - RC165B);
   if (k >= 0.52) {
     float sd = mmHash11(seed*2.9) < 0.5 ? -1.0 : 1.0;
     float xf = sd*(hw - 0.66);
@@ -33846,7 +33869,9 @@ float yLobes(vec2 c, float jit, float sd, out float id, out vec2 off){
     /* (round 61 repair 102: a run's leaf cluster -- gYLP 2 -- one of three
        sizes by its own hash, as the walls'; at 0, every other caller's, as
        it was) */
-    float hh = 0.72 + 0.22*hs.x + gYLP*(0.055*floor(hs.x*2.5) - 0.055) - length(dv) - gYLA*dv.y;
+    /* (repair 165b B: a run's three sizes further apart, 0.085 from 0.055 --
+       never one size of bubble) */
+    float hh = 0.72 + 0.22*hs.x + gYLP*(0.085*floor(hs.x*2.5) - 0.085) - length(dv) - gYLA*dv.y;
     float sc = hh + gYLP*hs.y*step(TF101T, hh);
     if (sc > bs){ h2 = h; y2 = y1; h = hh; bs = sc; id = hs.y; off = dv; y1 = dv.y; }
     else if (hh > h2){ h2 = hh; y2 = dv.y; }
@@ -33919,6 +33944,26 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    a step darker. A topiary's leaf is its own, exactly as it was. */
 #define CS165 0.30
 #define CP165 3.4
+/* ROUND 61 REPAIR 165b B: LARGE CLUMPS AGAIN, VARIED. Survey 53 (with 165's
+   small leaf in) against survey 52 (without), both judges preferred the OLD
+   back wall at room scale: "built from large lit leaf clumps with a lumpy
+   top, so it has volume and matches the flanking hedges"; 165's "a flat
+   fine-grained slab that reads as a painted board" -- and judge 2 warned the
+   old clumps were "fairly uniform bubbles". So a run's clusters go back to
+   the walls' size, CL165B of repair 101's (CS165 was 0.30), with their rim
+   lit over a darker core as the side hedges'; and never one bubble repeated:
+   three sizes further apart (yLobes), their lattice laid on a slant of
+   RT165B radians so no row of them runs level (the shingle rows). 165's
+   patches and its deep hollows kept. (Repair 165c B, the link budget: 165b
+   also squeezed the lattice smaller toward the top and the far end of a run;
+   with the arch gone the hedge prop still linked about 1.06 x TIP, and
+   without the squeeze about 1.05 -- the dearest of 165b's terms after the
+   root band, and the one no judge named.) */
+#define CL165B 1.00
+#define OF165C 0.03   /* (repair 165c C: each cluster's reach a little more, so the face holds its value) */
+#define MH165C 0.34   /* (repair 165c C: how far the mass gathers the clusters) */
+#define HU165C 1.40   /* (repair 165c C: how far a cluster's green moves, yellower or bluer) */
+#define RT165B vec2(0.891, 0.454)
 #define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -33976,7 +34021,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   if (kc < 0.5) {
     float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
     g102 = clamp(pow(TF102D/D, TF102A), TF102GN, TF102GX);
-    cs165 = max(CS165, CP165*px/(0.15*g102));   // (repair 165 B: never under CP165 px across)
+    cs165 = max(CL165B, CP165*px/(0.15*g102));   // (repair 165 B: never under CP165 px across; 165b B: the walls' size)
     vec2 mg;
     mh102 = yewMass102(p, sd, mg);
     ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
@@ -33996,7 +34041,12 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   float cid3;   // (the nearest of four jittered lobes: one cell's rows read as a tile, measured 0.04 ms dearer)
   gYLA = kc > 0.5 ? 0.45 : 0.0;   // (round 47: the clumps hang, as the walls' wLobes2)
   gYLP = kc > 0.5 ? 0.0 : 2.0;
-  float cl = yLobes(cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)*cs165), kc > 0.5 ? 0.95 : 0.88, sd*5.1 + 3.0, cid3, co);
+  /* (repair 165b B: a run's lattice on its slant -- the disc round in the
+     cluster's own units, so the cluster stays wide and level; co turned back) */
+  vec2 cq165b = cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)*cs165);
+  vec2 rt165b = kc > 0.5 ? vec2(1.0, 0.0) : RT165B;
+  float cl = yLobes(vec2(cq165b.x*rt165b.x - cq165b.y*rt165b.y, cq165b.x*rt165b.y + cq165b.y*rt165b.x), kc > 0.5 ? 0.95 : 0.94, sd*5.1 + 3.0, cid3, co);
+  co = vec2(co.x*rt165b.x + co.y*rt165b.y, co.y*rt165b.x - co.x*rt165b.y);
   gYLA = 0.0; gYLP = 0.0;
   float clB = smoothstep(-0.02, 0.48, cl + (tone - 0.85)*0.25);
   float clU = smoothstep(-0.45, 0.50, co.y);
@@ -34040,7 +34090,10 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        mass's light, ms102, on the clusters and their lips) */
     float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
     float apx = 0.12*g102*cs165/max(px, 1e-5);  // a cluster's unit in pixels
-    float clc = cl + 0.13*mh102;
+    /* (repair 165c C: the clusters GATHER -- on a swell of the mass they
+       stand big and close, in a hollow small and apart with the green
+       between: MH165C of the mass on each one's reach, from 0.13) */
+    float clc = cl + MH165C*mh102 + OF165C;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
     vec2 fq = co/R;
@@ -49484,6 +49537,9 @@ float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a
 float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
 #define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
 #define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
+#define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
+float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
+float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -51098,7 +51154,13 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        here and there -- not round 47's plates and their inked cracks) */
     float lip101 = gTf101LP;
     if (topi < 0.5) {
-      gYewClWP = 0.55*smoothstep(0.88, 0.95, fract(gTf101HP*7.31 + 0.13))*(1.0 - gTf101PkP);
+      /* (round 61 repair 165c C: and each cluster's green its own, by its
+         hash -- some yellower, some bluer under the moon -- carried in the
+         dead clump's own weight: over 0 toward its warm (1.40, 0.88, 0.50),
+         under 0 away from it, HU165C of it either way, its value held to a
+         percent or two. Made here, so the paint reads no cluster hash: the
+         link budget) */
+      gYewClWP = (0.55*smoothstep(0.88, 0.95, fract(gTf101HP*7.31 + 0.13)) + HU165C*(fract(gTf101HP*7.13) - 0.5))*(1.0 - gTf101PkP);
       h += 0.006*gTf101DP;
     }
     gYewCl = mix(0.5, ytone, onLf);
@@ -51144,13 +51206,25 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     if (topi < 0.5) {
       float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
       float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
-      gYewTop = pl165*max(0.52 + 0.14*ylit, gYewTop);
+      /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
+         with 165's plane in: "no lit top plane", "the top a slightly brighter
+         strip". The plane lit a step more all along it (0.70 from 0.52 at
+         its least), and where it turns to the face its ARRIS: the plane's
+         last pixel and a half lit hardest, and under it a crease two pixels
+         and a half deep where the face goes in under the cut (repair 165c B,
+         the link budget: both ramps linear, a pixel or two wide either way) */
+      gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
+      gAr165b = pl165*clamp((1.8*mp - m.y + pe165)/mp, 0.0, 1.0)
+              - (1.0 - pl165)*clamp((2.6*mp - pe165 + m.y)/(2.0*mp), 0.0, 1.0);
       vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
       float wE165 = 0.34 + clamp((sx165*dot(tc165, uYaw) - hw165)*TH165/(max(dot(tc165, vec2(-uYaw.y, uYaw.x)), 1.0) + TH165), 0.0, 0.55);
-      float xe165 = hw165 - 0.035*m.y - wE165 + 0.04*(ytone - 0.80);
-      gYewEnd165 = smoothstep(xe165 - 0.7*mp, xe165 + 0.7*mp, abs(m.x))*(1.0 - pl165);
+      float xe165 = hw165 - 0.035*m.y + yewBelly(m.y, top) - wE165 + 0.04*(ytone - 0.80);
+      /* (repair 165b A: the end face follows the belly, and the face ROLLS
+         into it over 16 cm -- the leaf wrapping the corner -- not a ruled
+         step) */
+      gYewEnd165 = smoothstep(xe165 - 0.12, xe165 + 0.04 + 0.7*mp, abs(m.x))*(1.0 - pl165);
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
@@ -51168,8 +51242,17 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
                 + 0.04*mmNoise(vec2(m.x*2.6 + seed*3.0, 0.5)) + 0.018*sin(m.x*9.0 - seed) + 0.012*sin(m.x*23.0 + seed);
       gYewFoot = smoothstep(hem + 0.55, hem + 0.02, m.y);
       gYewHem = smoothstep(hem + 0.5*mp, hem - 0.5*mp, m.y);
-      float stx = m.x/0.23 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
-      gYewStem = gYewHem * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.23, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.45, mmHash11(floor(stx) + seed));
+      /* ROUND 61 REPAIR 165b A: THE ROOT BAND. Survey 53's judges: "no dark
+         at the root", "a near-black under-skirt where the roots meet the
+         lawn". Over the hem a band a hand or two deep, its upper edge ragged:
+         the old wood of the hedge -- its stems, more of them and carried up
+         into the band -- and the dead leaf a yew drops onto its own lower
+         branches, rust among the dark green. All inside the run's own
+         outline; nothing on the lawn */
+      float rb165 = hem + 0.17 + 0.05*sin(m.x*5.3 + seed*2.1) + 0.03*sin(m.x*13.1 - seed);
+      gRt165b = smoothstep(rb165 + mp, rb165 - mp, m.y)*(1.0 - gYewHem);
+      float stx = m.x/0.15 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
+      gYewStem = (gYewHem + 0.85*gRt165b*smoothstep(rb165, hem, m.y)) * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.15, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.40, mmHash11(floor(stx) + seed));
     }
     h -= 0.040*gYewFoot + 0.10*gYewHem*(1.0 - gYewStem);
     /* (round 34 graft, VIVIANITE's: the upper face of every clump down the
@@ -53006,6 +53089,13 @@ void main(){
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
+    /* (round 61 repair 165b A: the root band -- each cluster in it a dead
+       one, rust, or the dark of the old wood behind, and the stems' bark
+       through it; and the top plane's arris lit, the crease under it) */
+    yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
+                       step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
+    yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
+    yew *= 1.0 + 0.60*max(gAr165b, 0.0) - 0.55*max(-gAr165b, 0.0);
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
@@ -53926,7 +54016,13 @@ void main(){
   /* (round 61 repair 101: see yl101 -- the lamps' sum taken to the leaf's
      green-gold here, once, rather than in each of the five lamps' copies of
      the loop: the change is linear in the light, so the sum's is theirs) */
-  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101);
+  /* (round 61 repair 165b B: the warm lamps' share of it, before it goes
+     to green-gold -- the lantern's light on a run's clusters, below; repair
+     165c B, the link budget: added to the lamps' sum here, divided by the
+     leaf's green-gold (0.68, 1.18, 0.42) x YL101B, so the col below carries
+     it exactly as 165b's own line did -- one live value and one vec3 add
+     fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*max(diff.r - diff.b, 0.0)*gTf101LP);
 #endif
 
   /* Round 2 shipped "diff * 1.45" on top of a 2.6x authored gain — a lift no
@@ -53987,6 +54083,14 @@ void main(){
      light on green leaf is green-gold, never tan) */
   vec3 col = albedo * (uAmbient + uAccent * 0.13) + spec * 0.85
            + mix(albedo, vec3(mmLum(albedo))*vec3(0.68, 1.18, 0.42)*YL101B, YL101A*yl101) * diff * pfTurn;
+  /* ROUND 61 REPAIR 165b B: THE FACE TURNS TO THE LANTERN. Survey 53's
+     judges: "the lantern ... puts no warm light on the leaves beside it",
+     "nothing on the face turns toward or away from it". Each cluster's lit
+     lip (gTf101LP) takes the warm lamps' light as AMBER, by how much of it
+     reaches this pixel -- so the clusters by the lantern burn amber and the
+     light falls off with the lamp's own reach, into the green-black of the
+     face beyond it. Added, never taken away. (Repair 165c B: carried in
+     diff above, the same light, the link budget.) */
 #else
   vec3 col = albedo * (uAmbient + uAccent * 0.13 + diff * pfTurn) + spec * 0.85;
 #endif
