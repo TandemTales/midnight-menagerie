@@ -15926,7 +15926,13 @@ void main(){
 #if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
+#if MM_P168
+    /* (repair 168b D: in a panel's sunk field the figure is that panel's
+       own -- set off by its hash, so no two fields carry it at one phase) */
+    vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71)*uDamCell, uDamCell, qpx, uDamKind);
+#else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
+#endif
     float wear = smoothstep(0.10, 0.62, mmFbm3(q*0.21 + uSeed*5.0));
     /* ...and it stops at the room's subject. A paper hung behind a staircase is
        BEHIND it: printing the fleur over the balusters and up the spandrel is
@@ -15946,6 +15952,21 @@ void main(){
     vec3 dcol = uDamHue * (0.05 + 3.30*mmLum(alb));
     alb = mix(alb, dcol, dm.x * amt);
     alb *= 1.0 - dm.y * amt * 0.62;
+#if MM_P168
+    /* ROUND 61 REPAIR 168b D: A GROUND IN THE PANELS. Judge 2 of 168: "a
+       painted surface inside the panels (damask, grain or gilt, as in the
+       samples' purple scrollwork grounds)"; judge 3: "the purple damask B
+       hints at, given real contrast and placed INSIDE A's panels, not
+       instead of them". Inside each panel's sunk field only, the paper's
+       own figure (this same tap, no new noise) as a faint wine-warm
+       figure a few values over the oak, its brush edge a little under it;
+       each panel its own strength and phase by its hash, worn as the
+       paper is, so it is never one stamp repeated. The stiles, the
+       mouldings and the frieze stay plain oak; the paper never crosses. */
+    float gd168 = gW168*gWF168*(0.60 + 0.40*gWI168)*(0.55 + 0.45*wear);
+    alb = mix(alb, alb*vec3(1.60, 1.14, 1.10), dm.x*gd168);
+    alb *= 1.0 - dm.y*gd168*0.10;
+#endif
   }
 #endif
 
