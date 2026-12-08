@@ -267,6 +267,21 @@ precision highp float;
 #ifndef MM_FEST167
 #define MM_FEST167 0
 #endif
+/* ROUND 61 REPAIR 167b, THE LINK BUDGET: the greenhouse's three programs
+   (MM_R25W 3, subjects 4, 22 and 23) hang no picture -- no ptAsk is in any
+   of them -- so gPtAmt stays 0 and main()'s portrait branch never runs; and
+   each of its two room programs draws its own room's subject alone. Both
+   are compiled out of them, pixel for pixel the same. */
+#if defined(MM_SUBJ)
+#if MM_R25W == 3
+#if MM_SUBJ == 4 || MM_SUBJ == 22 || MM_SUBJ == 23
+#define MM_GH167 MM_SUBJ
+#endif
+#endif
+#endif
+#ifndef MM_GH167
+#define MM_GH167 0
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -3619,8 +3634,14 @@ float subjectH(vec2 q, float far, out float occ){
     if (sid < 20.5) s = subjMusic(q, cx, ax, dqm, occ);
     else            s = subjDais(q, cx, ax, occ);
 #elif MM_ROOMS == 3
+#if MM_GH167 == 22
+    s = subjPalm(q, cx, far, dqm, occ);
+#elif MM_GH167 == 23
+    s = subjVine(q, dqm, occ);
+#else
     if (sid < 22.5) s = subjPalm(q, cx, far, dqm, occ);
     else            s = subjVine(q, dqm, occ);
+#endif
 #elif MM_ROOMS == 5
     if (sid < 26.5) s = subjTomb(q, cx, ax, dqm, occ);
     else            s = subjOssuary(q, cx, far, occ);
@@ -14470,61 +14491,41 @@ float wallH(vec2 q, out float occ){
            as "soft, featureless blobs ... mushrooms or clouds". Each cell's
            tree is now a plant of its own kind, by its own hash: a spreading
            BROADLEAF, wider than tall with a lesser crown shouldered on one
-           side; a tall CYPRESS, a flame from behind the wall, fullest a
-           third of the way up and leaning a little at its tip; or a TREE
-           FERN, nine fronds sprung from the top of a slender trunk, arching
-           out and falling, each frond's edge cut into its pinnae. The
-           broadleaf's edge is LEAFY at two scales, by the angle round its
-           crown: nine foliage masses, each its own width and its own
-           reach, and on them the leaves' own points and notches; and here
-           and there the sky through it, a slit near the rim (one cell in
-           three of a 0.34 m grid, its own size and place). The cypress's
-           edge is its tiers, side by side by turns, and their sprays. Under
-           each, its trunk. Every edge a distance, so it stays a pixel wide;
-           the fern's and the broadleaf's angle is one atan.) */
+           side; or a tall CYPRESS from behind the wall, narrowing to its
+           point (the fronded kind is the palms', below). Both edges are
+           LEAFY at two scales, by the angle round the crown: its foliage
+           masses, each its own width and its own reach, the notches between
+           them deep enough here and there to let the sky in, and on them
+           the leaves' own points. Under each, its trunk. Every edge a
+           distance, so it stays a pixel wide. A tree fern was drawn too and
+           went over the link budget: the palms carry that kind.) */
         {
           float c = floor(gx/3.6);
           float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
-          float tC = step(th3, 0.34), tF = step(0.70, th3), tB = 1.0 - tC - tF;
-          float sg = th2 < 0.5 ? -1.0 : 1.0;
+          float tC = step(th3, 0.34);
+          float sg = step(0.5, th2)*2.0 - 1.0;
           float u = gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6;
-          /* the broadleaf's crown */
-          float rx = 1.02 + 0.28*th2, ry = 0.68 + 0.20*th, yc = 3.95 + 1.10*th;
+          /* the crown: the broadleaf's, or the cypress's, tall and narrowing */
+          vec2 rr = mix(vec2(1.02 + 0.28*th2, 0.68 + 0.20*th), vec2(0.40 + 0.12*th2, 1.25 + 0.55*th), tC);
+          float yc = mix(3.95 + 1.10*th, 4.25 + 0.55*th, tC);
           vec2 v = vec2(u, gy - yc);
-          float k0 = length(v/vec2(rx, ry));
-          float d = k0*(k0 - 1.0)/max(length(v/vec2(rx*rx, ry*ry)), 1e-4);
-          d = min(d, length(v - vec2(sg*0.50*rx, 0.32*ry)) - 0.60*ry);
-          /* the angle round the crown (the fern's, flattened, at its top) */
-          float yt = 4.05 + 0.85*th;
-          vec2 fv = vec2(u, gy - mix(yc, yt, tF));
-          float fr = length(fv);
-          float fa = atan(fv.y*(1.0 + 0.5*tF), fv.x);
-          /* its foliage masses and its leaves */
-          float f1 = fa*1.4324 + th*5.0 + 0.30*sin(fa*2.0 + th*9.0);
+          v.x *= 1.0 + 0.6*tC*max(v.y, 0.0);
+          float d = (length(v/rr) - 1.0)*min(rr.x, rr.y);
+          d = min(d, length(v - vec2(sg*0.50*rr.x, 0.32*rr.y)) - 0.60*rr.y + 9.0*tC);
+          /* the angle round it: a diamond angle, a quarter turn to each
+             unit of it -- one divide where an atan is a long series; every
+             count round it whole, so it closes without a seam */
+          vec2 fv = vec2(u, gy - yc);
+          float fq = fv.y/(abs(fv.x) + abs(fv.y) + 1e-5);
+          float fa = (fq + step(fv.x, 0.0)*(2.0 - 2.0*fq))*1.5708;
+          /* its foliage masses and its leaves (a cypress's twice as many, finer) */
+          float f1 = fa*(1.4324 + 1.4324*tC) + th*5.0;
           float l1 = fract(f1)*2.0 - 1.0;
-          float f2 = fract(fa*6.37 + th*3.0 + 0.5*sin(fa*5.0));
-          d -= tB*((0.07 + 0.13*fract(floor(f1)*0.618 + th*7.0))*sqrt(max(1.0 - l1*l1, 0.0)) - 0.125
-                   + 0.05*(1.0 - abs(2.0*f2 - 1.0)));
-          /* the cypress: its tiers, side by side by turns, and their sprays */
-          float H = 2.4 + 1.2*th, t = clamp((gy - 2.7)/H, 0.0, 1.0);
-          float c1 = fract(gy/0.24 + 0.5*step(0.0, u) + th*3.0)*2.0 - 1.0;
-          float c2 = fract(gy/0.085 + th*5.0);
-          d = mix(d, max(abs(u - 0.10*sg*t*t) - (0.40 + 0.15*th2)*2.6*sqrt(t)*(1.0 - t)
-                         - 0.07*sqrt(max(1.0 - c1*c1, 0.0))*sqrt(t) - 0.025*(1.0 - abs(2.0*c2 - 1.0)), gy - 2.7 - H), tC);
-          /* the tree fern */
-          float fs = fract((fa + 0.55*fr*sign(fv.x))/0.6981 + th2) - 0.5;
-          float fx = clamp(fr/(1.05 + 0.30*th2), 0.0, 1.0);
-          float fw = (0.03 + 0.55*fx*(1.0 - fx))*(0.45 + 0.55*abs(fract(fr/0.11 + fs) - 0.5)*2.0);
-          d = mix(d, max(abs(fs)*0.6981*fr - fw, fr - 1.05 - 0.30*th2), tF);
-          /* the sky through the broadleaf, near its rim */
-          vec2 hp = vec2(u, gy) + th*vec2(5.3, 3.1);
-          vec2 hq = (fract(hp/0.34) - 0.5)*0.34;
-          float hh = mmHash21(floor(hp/0.34) + c*1.7);
-          float rH = (0.05 + 0.05*fract(hh*7.3))*clamp((d + 0.40)/0.12, 0.0, 1.0)*clamp(-(d + 0.04)/0.06, 0.0, 1.0)*step(0.62, hh)*tB;
-          d = max(d, rH - length((hq - (vec2(fract(hh*13.1), fract(hh*5.7)) - 0.5)*0.12)*vec2(1.0, 1.7)));
+          float f2 = fract(fa*(6.37 + 3.18*tC) + th*3.0);
+          d -= (0.07 + 0.13*fract(floor(f1)*0.618 + th*7.0))*(1.0 - 0.55*tC)*sqrt(max(1.0 - l1*l1, 0.0))
+             + (0.05 - 0.02*tC)*(1.0 - abs(2.0*f2 - 1.0)) - 0.125;
           /* its trunk, from behind the wall up into the crown */
-          float yT = mix(mix(yc - 0.3*ry, 3.1, tC), yt, tF);
-          d = min(d + kz, max(abs(u - 0.05*sg*(gy - 2.6)) - (0.10 - 0.012*(gy - 2.6))*(1.0 - 0.30*tF), gy - yT));
+          d = min(d + kz, max(abs(u - 0.05*sg*(gy - 2.6)) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y));
           dS = min(dS, d + 1e3*step(th, 0.18));
         }
         float pc = floor(gx/7.7);
@@ -15843,7 +15844,7 @@ void main(){
      ran there and sPortrait, the largest function in the house, is compiled
      out of it, pixel for pixel the same, paid toward the stalls' lamps and
      nameplates) */
-#if MM_ROOMS != 15
+#if MM_ROOMS != 15 && MM_GH167 == 0
   if (gPtAmt > 0.002)
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
 #endif
@@ -17024,6 +17025,12 @@ void main(){
      so everything above the hedge was unlit plane. Same solidity mask the
      exterior mode uses, and a lower horizon because there is no roofline to
      stand the sky above -- the hedge itself is the skyline. */
+  /* (round 61 repair 167b, the link budget: not in the greenhouse's three
+     programs -- MM_R25W 3 is built only for the greenhouse, whose every
+     room has its roof (room.h 10.5 m, and a kind may only scale it), so
+     uOpenSky is 0 whenever they draw: pixel for pixel the same, paid
+     toward the garden's trees, the rain and the baskets' clear sky) */
+#if MM_R25W != 3
   if (uOpenSky > 0.5 && uArch < 4.5) {
 #if MM_ROOMS == 0
     float solidO = smoothstep(0.25, 0.85, h);
@@ -17046,6 +17053,7 @@ void main(){
     col = mix(col, skyW * (0.24 + 0.12*motif), gWood*0.94);
 #endif
   }
+#endif
 
   // ---- ceiling falls away into darkness -------------------------------------
   // NOT where there is no ceiling: this multiplier is 0.10 above uCeil, and a
