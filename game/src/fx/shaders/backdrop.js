@@ -770,8 +770,12 @@ float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is somethi
 #endif
 #if MM_P168
 /* (round 61 repair 168: the parlour's panelled oak -- how much of the pixel
-   is the oak) */
-float gW168 = 0.0;
+   is the oak, how much of that a panel's sunk field, the panel's own tone
+   (0-1, a hash); and the nearest bolection's distance (metres, 0 at its outer
+   arris, below 0 inside) and its outward normal, in the wall's own x and y,
+   which main() lights against the lamps) */
+float gW168 = 0.0, gWF168 = 0.0, gWI168 = 0.0, gWD168 = 9.0;
+vec2 gWN168 = vec2(0.0);
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
@@ -1329,10 +1333,31 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   vec2 tpq = vec2(ax - 3.87, q.y - 4.70);
 #endif
   float tpO = mmBox(tpq, vec2(0.70, 2.30), 0.03);
+#if MM_P168
+  /* ROUND 61 REPAIR 168 B: THE PANELS RAISED, THEIR FIELDS SUNK. "Empty
+     outlined panels" -- the bolection was a crest a pixel wide on a field
+     raised back up to the stiles' own height, so the panel was its outline
+     and nothing else. Now the moulding stands proud across its whole width
+     (0.135 m: its outer arris on the stile, its crest, its inner arris on
+     the field) and the field lies a step BELOW the stiles, which main()
+     lights against the lamps (gWD168, gWN168): a lit top and a lit edge
+     toward the nearest light, a dark underside and far edge, the field in
+     the moulding's shadow under its top and its lit side. */
+  s += (1.0 - smoothstep(0.0675 - cpx, 0.0675 + cpx, abs(tpO + 0.0325)))*0.55;   // the bolection, proud
+  s -= mmSolid(tpO + 0.100)*0.22;                                                 // the field, sunk
+  {
+    vec2 e168 = abs(tpq) - vec2(0.70, 2.30);
+    gWN168 = e168.x > e168.y ? vec2(tpq.x*cx > 0.0 ? 1.0 : -1.0, 0.0) : vec2(0.0, tpq.y > 0.0 ? 1.0 : -1.0);
+    gWD168 = tpO;
+    gWF168 = mmSolid(tpO + 0.100);
+    gWI168 = mmHash11(pnI*7.31 + (cx > 0.0 ? 4.2 : -3.2));   // (each bay, each side, its own)
+  }
+#else
   s += (1.0 - smoothstep(0.024, 0.024 + cpx*1.6, abs(tpO)))*0.60;      // the bolection crest
   s -= (1.0 - smoothstep(0.020, 0.020 + cpx*1.4, abs(tpO + 0.085)))*0.30;  // its quirk
   s += mmSolid(tpO + 0.155)*0.30;                                      // the field, raised
   s += (1.0 - smoothstep(0.018, 0.018 + cpx*1.4, abs(tpO + 0.155)))*0.34;  // its chamfer
+#endif
   /* and a small paterae at the head of each, so the two are not blank above
      the eye: the one drawn thing a tall panel of this date carries */
   s += (1.0 - smoothstep(0.014, 0.034,
@@ -15669,11 +15694,18 @@ void main(){
   alb *= 1.0 - clamp(-gTint, 0.0, 1.0)*0.50;
   alb = mix(alb, gCol * (0.80 + 0.40*motif), clamp(gColAmt, 0.0, 1.0));
 #if MM_P168
-  /* ROUND 61 REPAIR 168 A: THE PANELLING IS OAK. Where the parlour's wall
-     is panelled (gW168) it is the palette's own warm highlight taken to a
-     walnut brown, not the paper's ground, so the panels carried into the
-     corners read as the same joinery as the rest. */
-  alb = mix(alb, uHi*vec3(0.47, 0.60, 0.60)*0.99 + uAlbLift*0.5, gW168);
+  /* ROUND 61 REPAIR 168 B: THE OAK, IN PLACE OF THE SMEAR. "A blotchy brown
+     smear" -- the paper's metre-scale drift was the loudest thing on the
+     wall. Where the parlour's wall is panelled (gW168) it is oak: the
+     palette's own warm highlight taken to a walnut brown, each panel and
+     bay its own tone (gWI168), its grain a sine running up the boards,
+     wandering by the drift's own value -- no new noise; and the field sunk
+     a few values under the stiles. */
+  {
+    float gr = sin(q.x*52.0 + motif*19.0 + gWI168*31.0);
+    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr)*(1.0 - 0.20*gWF168);
+    alb = mix(alb, oak + uAlbLift*0.5, gW168);
+  }
 #endif
 
   /* ---- the wallpaper -----------------------------------------------------
@@ -15758,12 +15790,19 @@ void main(){
   float corner = smoothstep(1.6, 0.0, q.y)*0.7
                + smoothstep(uSize.x*0.34, 0.0, q.x)
                + smoothstep(uSize.x*0.66, uSize.x, q.x);
+#if MM_P168
+  alb *= mix(1.0, clamp(0.54 + 0.58*grime - 0.26*corner, 0.0, 1.4), uGrime*(1.0 - 0.6*gW168));   // (repair 168 B: the oak's own grain in place of the cloud)
+#else
   alb *= mix(1.0, clamp(0.54 + 0.58*grime - 0.26*corner, 0.0, 1.4), uGrime);
+#endif
 
   // ---- lighting -------------------------------------------------------------
   vec3 V = normalize(uCamera - vWorld);
   vec3 col = alb * (uAmbient + uAccent * uCool * 0.11 * (0.30 + 0.70*max(nrm.y, 0.0)));
   float wGl = 1.0;
+#if MM_P168
+  float l168 = 0.0;   // (repair 168: all the lamps' light that reaches here; its gradient along the wall points to them)
+#endif
 #if MM_ROOMS >= 8
   /* (round 22: brick, oak and leaf have almost no sheen -- a region's
      gloss laid over a whole brick wall is what the judges called "a pale
@@ -15794,6 +15833,9 @@ void main(){
     float att = mmAtten(dist, L.z, L.w);
     vec3 ldir = normalize(vec3(-d, 3.0));         // toward the light, out of the wall
     float ndl = mmWrapNdL(nrm, ldir, 0.35);
+#if MM_P168
+    l168 += att;
+#endif
 #if MM_ROOMS == 8
     /* (graft: a lamp on a clipped yew lights its sprays, not a smooth disc
        of the hedge -- CASSEL's orange-and-purple blotch on the back hedge
@@ -15854,6 +15896,37 @@ void main(){
     col += alb * vec3(1.00, 0.80, 0.56) * clamp(gPtAmt, 0.0, 1.0) * prof
          * (0.12 + 2.20*(1.0 - smoothstep(0.30, 1.80, E)));
   }
+#if MM_P168
+  /* ROUND 61 REPAIR 168 B: THE MOULDINGS LIT BY THE LAMPS. "The chandeliers
+     light nothing around them" and "the panel outlines are 1-2 px dark
+     lines with no raised bevel". Each bolection's two faces turn to the
+     light or from it: the light's way along the wall here (l168, the lamps
+     summed by what reaches this pixel) and from above, against the face's
+     own normal (gWN168 outward, its inner face the other way). A face
+     turned to it takes up to 2.2x of what it has, one turned away half
+     of it -- so round each chandelier the mouldings' lit edges are
+     brightest, and fall off with the light. And a lit face HOLDS a little
+     light (A): where no lamp reaches, the corners, its edge keeps a floor
+     of the candles' colour, as a canvas does, a line of candle-gold on the
+     dark. Faces a pixel's coverage at each arris; nothing on the floor. */
+  /* the lamps' way along the wall: the light's own gradient, per metre and
+     as a share of the light (smooth, so a quad's difference of it is exact) */
+  vec2 gl168 = vec2(dFdx(l168), dFdy(l168))/(dq*max(l168, 1e-4));
+  if (gW168 > 0.001) {
+    vec2 ld = clamp(gl168*2.5, -0.8, 0.8) + vec2(0.0, 0.60);
+    float kL = dot(gWN168, ld);
+    float pm = max(max(dq.x, dq.y), 1e-4);
+    float dW = gWD168;
+    /* the moulding's two faces: the outer (on the stile) along its normal,
+       the inner (down to the field) against it and a little less, the
+       crest between them a crisp arris */
+    float mF = clamp(min(0.035 - dW, dW + 0.100)/pm + 0.5, 0.0, 1.0);
+    float lit = mF*kL*(dW > -0.015 ? 1.0 : -0.75);
+    float E168 = 0.45*l168;          // (the light here, as a multiple of the albedo, near enough)
+    col *= 1.0 + gW168*(1.2*max(lit, 0.0) - 0.50*max(-lit, 0.0));
+    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22 + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+  }
+#endif
 #if MM_HEART63
   /* (round 61 repair 63: THE GILT HOLDS THE LIGHT, as a canvas does above --
      the bead, the fillets and the rings of the Heart's upper register are
