@@ -6443,6 +6443,43 @@ float passWallH(vec2 q, float qpx, out float occ){
     float stain = dmp*smoothstep(0.16, 0.02, dmx)*smoothstep(CO0 - 2.2 - 0.6*mmHash11(bi*4.1), CO0, q.y);
     oak *= 1.0 - 0.45*stain;
     oak = mix(oak, oak*1.45, dmp*(1.0 - smoothstep(0.0, 0.012, abs(dmx - 0.15)))*smoothstep(CO0 - 2.2, CO0, q.y)*0.6);
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 166 D: THE WALLS A RHYTHM OF LIT PLANES INTO DEPTH,
+       AND A LAMP-POST'S LIGHT ON THE PANELS BESIDE IT. Survey 53's judge 1:
+       "push the wall panels' mouldings to pick up a lit top edge every few
+       metres, so the corridor reads as a rhythm of lit planes into depth";
+       and the two lamp-posts "each have a glowing head, but they throw no
+       light onto ... the walls". So the fields' crests and the rails' top
+       arrises below are lit the brighter round each pair of sconces down
+       the passage (every 2.9 m, the sconces' own set-out, past seven
+       metres; the near walls as they were) and round each lamp-post's head
+       -- and on the end wall the door's bay, its panels' and its overdoor's
+       tops, by the gap's light (A) -- in the oak's own colour stepped up,
+       so only where a light lies on them; and each lamp's own pool on the
+       panelling nearest it, round its head's height, falling off along the
+       wall and with the lamp's distance from it, added to the sconces'
+       (g28Pool: the oak lit in it, on the wall only). */
+    float lt6;
+    if (far > 0.5) lt6 = 0.8*step(abs(cx), BW*0.5);
+    else {
+      float zW6 = vWorld.z;
+      float zk6 = -(2.4 + floor((-zW6 - 2.4)/2.9 + 0.5)*2.9);
+      lt6 = exp(-((zW6 - zk6)*(zW6 - zk6))/1.21)*clamp(-1.8 - 0.4*zW6, 0.0, 1.0);
+      g28PoolC = vec3(1.00, 0.64, 0.32)*1.4;   // (the pools' first: g28Pool is 0 here)
+      for (int j = 0; j < 2; j++) {
+        vec4 P6 = uPost166[j];
+        float dW6 = vWorld.x - P6.x;
+        float zP6 = zW6 - P6.z;
+        float nP6 = P6.w/(1.0 + dW6*dW6/2.25);
+        vec2 e6 = vec2(zP6/1.15, (q.y - P6.y)/1.05);
+        float wP6 = nP6*exp(-dot(e6, e6));
+        lt6 = max(lt6, wP6);
+        g28Pool += 2.6*wP6;
+      }
+    }
+#else
+    const float lt6 = 0.0;
+#endif
     /* ROUND 31 GRAFT: THE WAINSCOT CRISP, ITS EDGES LIT -- MANGANESE's
        moulding (judge 2: "the crisp lit panel moulding on both walls ... the
        cleanest wall drawing of the four"). At a grazing view down the
@@ -6474,13 +6511,13 @@ float passWallH(vec2 q, float qpx, out float occ){
       float sidF = inBev * step(eY, eX);
       oak *= 1.0 + 1.10*topF + 0.30*sidF - 0.48*botF;
       float crest = mmInkP(tD, px, 1.0) * step(0.0, pcen.y + fh.y*0.4) * onRow;
-      oak = mix(oak, oak*2.10 + vec3(0.010, 0.006, 0.003), crest*0.70);
+      oak = mix(oak, oak*(2.10 + 1.5*lt6) + vec3(0.010, 0.006, 0.003), crest*(0.70 + 0.30*lt6));
       mmPen(oD, 1.1, 0.90*onRow);
       mmPen(fD, 1.0, 0.55*onRow);
       mmPen(tD, 1.0, 0.30*onRow);
       float arr = max(max(mmInkP(q.y - DR1, px, 1.3), mmInkP(q.y - HR1, px, 1.2)),
                       max(mmInkP(q.y - SK, px, 1.2), mmInkP(q.y - FR1 - 0.10, px, 1.1)));
-      oak = mix(oak, oak*2.6 + vec3(0.016, 0.010, 0.005), arr*0.85);
+      oak = mix(oak, oak*(2.6 + 1.2*lt6) + vec3(0.016, 0.010, 0.005), arr*(0.85 + 0.15*lt6));
       float under = max(max(mmBandA(q.y, DR0 - 0.05, DR0, px), mmBandA(q.y, HR0 - 0.04, HR0, px)),
                         mmBandA(q.y, FR1 - 0.04, FR1, px));
       oak *= 1.0 - 0.45*under;
@@ -32728,6 +32765,9 @@ uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
 uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
 uniform vec4  uLights[5];      // xyz world, w radius
+#if MM_SH8 && MM_WINGS == 4
+uniform vec4  uPost166[2];     // (round 61 repair 166 D: the passage's lamp-posts' lamps, world x, y, z and 1 -- Backdrop._placeAjar)
+#endif
 uniform vec3  uLightCol[5];
 uniform float uLightInt[5];    // ALREADY scaled: cinematic key/fill are damped
                                // here, because a key light lights the SUBJECT,
@@ -53701,6 +53741,22 @@ void main(){
      terminator a quarter in from the far edge. Only the LAMPS' share of the
      light, so the ambient floor of every dark stays where it was; and the lit
      top takes what of that light comes from above. */
+#if MM_SH8 && MM_WINGS == 4
+  /* ROUND 61 REPAIR 166 D: A LAMP-POST LIGHTS THE CASES BESIDE IT. Survey
+     53's judge 1: the two lamp-posts "throw no light onto ... the crates
+     around them". Each post's lamp at arm's length: its warmth on the lid
+     and the faces of a case turned to it, falling off to nothing by 2.6 m --
+     the case's own wood in its light, nothing on the boards. */
+  if (vShape > 7.5 && vShape < 8.5) {
+    for (int j = 0; j < 2; j++) {
+      vec4 P6 = uPost166[j];
+      vec3 Lv6 = P6.xyz - vWorld;
+      float d6 = length(Lv6);
+      float n6 = 1.0 - smoothstep(0.4, 2.6, d6);
+      diff += vec3(1.00, 0.70, 0.40)*0.90*P6.w*n6*n6*mmWrapNdL(N, Lv6/max(d6, 0.001), 0.20);
+    }
+  }
+#endif
 #if MM_SH8 && MM_WINGS == 4
   /* (round 61 repair 118b, both of 118's judges: "a far crate in the library
      ... is tinted pink-magenta". Not its wood -- the redder of the three --
