@@ -56007,13 +56007,14 @@ void main(){
        flames a thin warm rim inside the outline. On the objects only:
        nothing here reaches the floor. */
     float u169 = st169 > 0.5 ? gSt169U : (vUv.x - 0.5)*2.0;
-    vec2  vd169 = normalize(vWorld.xz - uCamera.xz);
+    /* (the flames' side across the line of sight taken on the lens's own
+       right vector, uYaw, and in metres, not over the distance: the link
+       budget -- a per-pixel normalize and two lengths cost 2 per cent) */
     float wA169 = 0.0, wF169 = 0.0, wS169 = 0.0;
     for (int j = 0; j < 2; j++) {
       vec3  Lv = uCand169[j].xyz - vWorld;
-      float dL = max(length(Lv), 0.3);
-      float aL = uCand169[j].w/(1.0 + dL*dL*0.05);
-      float sL = clamp(dot(Lv.xz, vec2(-vd169.y, vd169.x))*4.0/dL, -1.0, 1.0);
+      float aL = uCand169[j].w/(1.0 + dot(Lv, Lv)*0.05);
+      float sL = clamp(dot(Lv.xz, uYaw)*0.8, -1.0, 1.0);
       wA169 += aL; wF169 += aL*clamp(0.5 + 0.5*u169*sL, 0.0, 1.0); wS169 += aL*sL;
     }
     float f169 = wF169/max(wA169, 1e-4);
