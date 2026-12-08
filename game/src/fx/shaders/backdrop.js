@@ -20588,9 +20588,20 @@ void main(){
        eyes are low and near, where 163's pieces already read large. */
     float cv163 = step(0.001, uMoon154);
     cell = mix(cell, vec2(1.60, 1.24), cv163);
+    /* ROUND 61 REPAIR 163c A: THE COURSES STRAIGHT IN THE FLOOR'S PERSPECTIVE.
+       Survey 53's weakest-judge: "the tile seams are wobbly hand-drawn black
+       lines"; 163b's judge: "its joints wobble"; the paired judges: "heavy and
+       wander like crazy paving". The joints' wander was 0.30 m of noise --
+       up to 15 cm, a tenth of a flag -- and the conservatory's flags, laid
+       square, run their joints right across the floor, so every course
+       snaked. There the wander is 1.5 cm of the same noise, under half a
+       joint's width: a hand-laid floor, its courses straight to the eye. */
+    float wa163 = 0.30 - 0.285*cv163;
+#else
+    const float wa163 = 0.30;
 #endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
-                       mmNoise(w*0.62 + 13.1) - 0.5) * 0.30;
+                       mmNoise(w*0.62 + 13.1) - 0.5) * wa163;
     float row = floor(ww.y/cell.y);
     /* (round 21: the stagger is dealt by a 2D hash. mmHash11 of CONSECUTIVE
        rows is a smooth quadratic in the row number over long runs, so the
@@ -22135,10 +22146,22 @@ void main(){
       float crw = clamp(1.4167 - 1.6667*length((lp - 0.5*cell)/(0.5*cell)), 0.0, 1.0)   // (repair 163b, the link: ramps, not smoothsteps)
                 * clamp(1.4545 - 0.4545*abs(w.x), 0.0, 1.0)*step(0.35, fract(h2*3.3 + h1*1.7));
       v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw);
-      /* the joint: a pixel-sized grout line along its own normal */
-      vec2 hw = clamp(0.014/mq, 0.65, 0.8);
+      /* the joint: a pixel-sized grout line along its own normal.
+         ROUND 61 REPAIR 163c A: IN THE CONSERVATORY A JOINT'S WEIGHT FOLLOWS
+         ITS DISTANCE. Survey 53's weakest-judge: "every seam is the same
+         weight and the same darkness from near to far. The far seams should
+         thin and merge. The near ones should show a chamfer, a lit lip and a
+         grout groove." 163's grout was 1.3 to 1.6 px at every depth. Here,
+         by the metres a pixel spans (mp): the near flags' joint a groove 2.6
+         px wide; the middle ones a clean dark line of 1.4 px; the far ones
+         thinner (0.8 px) and less dark (to 0.45 of its ink), so toward the
+         back rail they go into the flags' own tone. Never one ruled weight */
+      float fr163 = clamp((mp - 0.065)*25.0, 0.0, 1.0);    // (0 the near flags, mp 0.065 m a pixel; 1 the middle, 0.105)
+      float ff163 = clamp((mp - 0.110)*16.7, 0.0, 1.0);    // (0 the middle; 1 the far band at the back rail, 0.17)
+      vec2 hw = mix(clamp(0.014/mq, 0.65, 0.8), vec2(1.30 - 0.60*fr163 - 0.30*ff163), cv163);
       vec2 jc = clamp(0.5 + hw - vec2(dx, dy)/mq, 0.0, 1.0);
-      r163J = max(jc.x, jc.y);
+      float dk163 = 1.0 - 0.55*ff163*cv163;
+      r163J = max(jc.x, jc.y)*dk163;
       /* ROUND 61 REPAIR 163 B: WEAR AND THE BARS IN THE SURFACE. Each tile's
          arrises a pixel wide past its grout: the near one and the left one
          (toward the eye and the key) lit, the far one and the right shaded
@@ -22150,8 +22173,16 @@ void main(){
          on each tile at that tile's own height (r121Lo), so it steps at
          every joint, and a lit arris breaks it (below) */
       {
-        vec2 ab = clamp(1.6 - (vec2(dx, dy)/mq - hw), 0.0, 1.0)*(1.0 - r163J);
-        float nE = step(g.y, 0.5), lE = step(g.x, 0.5);
+        /* (ROUND 61 REPAIR 163c A: in the conservatory the arrises go with
+           the joint's weight -- near, past the groove, a lit LIP 2 px on
+           the flag's moonward edge (its far edge, under the moonlit glass
+           at the back) and a shaded CHAMFER on the other, each falling off
+           across its width; the middle ones as 163 drew them; the far ones
+           narrower and fading with their joint) */
+        float aw163 = mix(1.6, 2.6 - 1.0*fr163 - 0.4*ff163, cv163);
+        vec2 ab = clamp(aw163 - (vec2(dx, dy)/mq - hw), 0.0, 1.0)*(1.0 - r163J)*dk163
+                * (1.0 - 0.5*cv163*(1.0 - fr163)*clamp((vec2(dx, dy)/mq - hw)/aw163, 0.0, 1.0));
+        float nE = abs(step(g.y, 0.5) - cv163), lE = step(g.x, 0.5);
         r163Ar = max(ab.y*nE, 0.7*ab.x*lE);
         r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
         float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
