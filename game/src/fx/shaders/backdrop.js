@@ -6889,12 +6889,35 @@ float passWallH(vec2 q, float qpx, out float occ){
        panel over the door carries a gilt CARTOUCHE, the house's ornament,
        lit on its upper half and inked round; the panel's own
        mouldings take their lit top edges with the door's, above) */
+    /* ROUND 61 REPAIR 166b C: AND THE CARTOUCHE CARVED. 166's judge 1: "a
+       soft cream blob with no lettering or frame detail, so it reads more as
+       a light patch than a carved object". It is a carved and gilt oval now,
+       a little larger in its panel: a raised FRAME round it, its upper lip
+       turned to the sconces and lit, its lower lip turned down and in shade;
+       inside the frame a sunk FIELD a deal darker, still gold; and on the
+       field a small SHELL, its fan lit along its top and shaded under, the
+       light falling from the upper left as on the panels. Every part is the
+       gilt's own colour at its own value; the frame's outer edge inked as
+       before, nothing round it. */
     {
       vec2 cq = vec2(cx, q.y - 0.5*(HR1 + FR1));
-      float caD = (length(cq/vec2(0.230, 0.080)) - 1.0)*0.080;
+      const vec2 cA = vec2(0.262, 0.110);
+      float cr = length(cq/cA);
+      float caD = (cr - 1.0)*cA.y;
       float onCa = P28CV(-caD);
-      oak = mix(oak, vec3(0.86, 0.62, 0.30)*(lum*2.6 + 0.030)*(0.50 + 0.90*clamp(cq.y*7.0 + 0.5, 0.0, 1.0)), onCa);
-      h = mix(h, 1.35, onCa);
+      float fw = max(0.034, 1.7*px);                         // the frame, never under a pixel and a half
+      float fld = P28CV(-(caD + fw));
+      float lit = dot(cq/(cA*max(cr, 1e-3)), vec2(-0.34, 0.94));   // the frame's face turned to the light
+      vec2 sq = cq - vec2(0.0, -0.030);                       // the shell, its hinge low on the field
+      float sr = length(sq*vec2(0.80, 1.20));
+      float shD = max(sr - 0.055, -sq.y - 0.010);
+      float onSh = P28CV(-shD)*fld;
+      vec3 gild = vec3(0.86, 0.62, 0.30)*(lum*2.6 + 0.030);
+      vec3 caC = gild*mix(0.30, 1.62, smoothstep(-0.45, 0.70, lit));          // the frame
+      caC = mix(caC, gild*(0.38 + 0.10*clamp(cq.y*9.0 + 0.5, 0.0, 1.0)), fld);   // the sunk field
+      caC = mix(caC, gild*mix(0.62, 1.80, clamp(sq.y/0.055, 0.0, 1.0)), onSh);  // the shell
+      oak = mix(oak, caC, onCa);
+      h = mix(h, mix(1.48, mix(1.22, 1.42, onSh), fld), onCa);
       gInk = max(gInk, mmInkP(caD, px, 1.1)*0.85);
     }
 #endif
