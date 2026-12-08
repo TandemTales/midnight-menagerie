@@ -16374,39 +16374,6 @@ void main(){
     float sill = smoothstep(0.62, 0.10, q.y);         // and its near edge
     vec3 beyond = uDeep * 0.16 * uGain
                 + uOpenGlow * uGain * uOpen * (far*far*0.34 + sill*0.30);
-#if MM_P168
-    /* ROUND 61 REPAIR 168b E: THE ROOM BEYOND, DRAWN A LITTLE. 168's
-       judges kept dev's fill -- "dark at the top to a lit blue glow at the
-       floor ... suggests a space beyond" -- over 168's corridor, and judge
-       4 named what it lacked: "a smooth gradient with no drawn edge or
-       doorway beyond it". So the gradient is kept as it is and two things
-       are drawn in it, in its own cool light and nowhere else: the lit
-       floor's far edge, where the next room's floor meets its wall (the
-       floor a step lighter than the wall up to it, and its lip a pixel
-       high, by coverage); and in that wall, off the axis toward the
-       hall's middle, a far doorway's jambs and head, lit from the floor
-       below them and gone into the dark by their top, the door they frame
-       a little darker than its wall. Not 168's corridor: no reveal, no
-       end wall, nothing lit but what the floor's own glow reaches. */
-    {
-      float dxE = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;     // across the opening, 0 on its axis, + outward
-      float pyE = max(dq.y, 1e-4), pxE = max(dq.x, 1e-4);
-      float yF = 0.58;                                         // the far floor's back edge
-      float fEdge = (clamp((yF + 0.022 - q.y)/pyE + 0.5, 0.0, 1.0) - clamp((yF - 0.022 - q.y)/pyE + 0.5, 0.0, 1.0))
-                  * clamp((0.93 - abs(dxE))/pxE + 0.5, 0.0, 1.0);
-      /* the far door: 0.54 m wide, 1.30 m high, its middle 0.26 m inward */
-      float fdx = dxE + 0.26, fdy = q.y - yF;
-      float inD = clamp((0.27 - abs(fdx))/pxE + 0.5, 0.0, 1.0) * clamp((1.30 - fdy)/pyE + 0.5, 0.0, 1.0)
-                * step(0.0, fdy);
-      float frm = clamp((0.31 - abs(fdx))/pxE + 0.5, 0.0, 1.0) * clamp((1.34 - fdy)/pyE + 0.5, 0.0, 1.0)
-                * step(0.0, fdy) - inD;                        // the frame, 4 cm round it
-      float up = smoothstep(1.40, 0.0, fdy);                   // lit from the floor, gone by the head
-      vec3 cool = uOpenGlow * uGain * uOpen;
-      float onF = clamp((yF - q.y)/pyE + 0.5, 0.0, 1.0)*clamp((0.93 - abs(dxE))/pxE + 0.5, 0.0, 1.0);   // the lit floor itself, up to its edge
-      beyond += cool * (0.05*onF + 0.13*fEdge + 0.10*frm*up*up);
-      beyond *= 1.0 - 0.30*inD*up;                             // the far door's own dark
-    }
-#endif
     col = mix(col, beyond, inside);
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
