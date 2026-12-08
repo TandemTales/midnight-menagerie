@@ -1,0 +1,20 @@
+SURVEY-room-passages-crawlspace: A by 1 -- the mid-to-far plank floor on both sides of the runner holds as lit, readable boards in A, where in B it sinks toward black around the crates and lamp post (changed pixels under value 6: left 14% A vs 39% B).
+SURVEY-room-passages-passage: B by 1 -- the mid-to-far plank floor on both sides of the runner keeps visible boards and lit plank tops in B, where in A it falls toward black behind the crates and the lamp post (changed pixels under value 6: left 15% B vs 35% A).
+
+### PATTERN
+In both pairs the better version is the same change: the middle and far wood floor beside the runner is lifted in value and local contrast (about +6 to +7 levels, high-pass energy up 25-55%) while it stays a warm brown, never milky. The boards, their seams and the lit plank tops carry back toward the far wall, so the crates and lamp posts stand on a floor rather than float in a dark band. The better version also models the small plaque above the far door as a raised boss with a highlight, where the worse one draws a flat oval. What the better versions most need next: (1) the floor still drops to near-black in a band at the runner's far end and in front of the back wall, where the runner's pattern vanishes; carry the floor's value all the way back. (2) Give the crates and the grey lamp posts contact shadows and feet; they still sit on the boards with no shadow under them, and the lamp posts read as flat grey placeholder sticks. (3) The blue-violet moonlight pool at the back reads as a flat smear with no board texture under it; texture it like the rest of the floor.
+
+## Per-region notes
+
+### SURVEY-room-passages-crawlspace (winner A)
+- Left mid/far plank floor (x 240-620, y 280-400, around the stacked crates): A better. Its boards read as rows of lit plank tops with seams (mean 15.7 vs 9.6, high-pass 3.56 vs 2.24); B goes muddy and black between the crates. Wrong with A: the floor still darkens to black just left of the runner's far end, and the crates have no contact shadow.
+- Right mid/far plank floor (x 700-1060, y 280-410, around the lamp post and the right crates): A better, but by less (mean 27.6 vs 21.3, high-pass 4.52 vs 3.70); the plank streaks and seams are a little crisper and the floor around the lamp-post base is less murky. Wrong with A: the lamp post is a flat grey stick with a stepped base and no shadow, and the light streaks across the planks look like stripes rather than candlelight falling off.
+- Plaque above the far door (x 640-700, y 165-195): A slightly better. It reads as a raised, domed boss with a highlight and a ring; B is a flat pale oval. Wrong with A: at 1x it is only a few pixels, so this barely counts.
+- Unchanged in both: walls, ceiling, runner, near floor, all props. Both still show the band of black at the runner's far end and the flat blue moonlight smear under the far trunks.
+
+### SURVEY-room-passages-passage (winner B)
+- Left mid/far plank floor (x 400-620, y 270-330, behind the left crates and toward the far lamp): B better. Boards and their seams stay readable (mean 19.8 vs 13.0, high-pass 4.82 vs 3.09); A is mostly black there. Wrong with B: the strip just behind the crates is still very dark, and the crates' feet have no shadow.
+- Right mid/far plank floor (x 690-900, y 270-330, around the right lamp post): B better (mean 24.6 vs 17.5, p10 11 vs 5); the plank lines around the lamp-post base come through. Wrong with B: the lamp post is a grey placeholder pole with no shadow; the floor behind it still sinks to near-black against the right wall.
+- Plaque above the far door (x 620-680, y 165-195): B slightly better, a domed boss with a highlight against A's flat oval. Wrong with B: too small at 1x to matter much.
+- Far floor at the back wall (x 540-760, y 230-290): practically identical (mean 32.5 vs 31.9); the runner's far end still disappears into black and the blue moonlight pools are flat in both.
+- Unchanged in both: walls, ceiling, runner pattern, the book stacks and tables on the near floor, the vases.

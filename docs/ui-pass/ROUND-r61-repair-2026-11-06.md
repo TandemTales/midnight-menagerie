@@ -4788,3 +4788,46 @@ Named next:
 - a contact shadow or dark base band at the wall's foot (both): the shadow not done, by the standing rule; 165b's root band is inside the silhouette.
 
 Merged as `fc2f1e4f`, verified on the base worktree: link-queue 104 variants, 0 failures; hedge-maze 42 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes off, the merged tip against the branch's after: 0 px in the foyer, walk, gate and fountain, 13 px in hedge:hedge (a speck, under the 0.01% a capture varies by); the fountain's 1713 px against the before are its own back runs (x 29-1272, y 94-284), changed by 165b and 165c like the others' but in no pair: neither 165b's nor 165c's judges saw the fountain room.
+## Repair 166b: the passages' far floor read by its boards, each its own tone and sheen; the cartouche over the far door framed (4-0 unprimed; the "column" was the capture harness's stand-in and is not built)
+
+Brief: `C:/UILOOP/s22/BRIEF-166b.md`, from 166's judges, who both named a "featureless brown capsule" at left-centre, the far floor "a flat blue-black band", and the cartouche "a soft cream blob". Branch `ui/r61-repair166b`, built on `d6a1ead3`.
+
+- A, the column: not built. The builder found it is no shader program or prop: it is the showcase harness's stand-in figure (`game/src/fx/showcase.js` 37-50, a `CapsuleGeometry` body, a sphere head and a cylinder plinth, with its own contact shadow), marking where a Kid stands. `tools/room_batch.py` defaults to `--flags actor=0`; passing `--flags motes=0` replaces that default, so every motes-off capture 166's (and 165c's) judges saw had it in frame. Both sides of those pairs carried it, so their verdicts stand; every judged capture now passes `actor=0&motes=0` (COMMON.md), and this pair was judged that way.
+- `3983d884` B, the far boards (FLOOR_FRAG, MM_RUGK 3, the passage and crawlspace floor only). The far floor was not fogged: between the near lamp and the z -10 lamp, with the sconces' pools stopping about 1 m from the walls, a joint's ink and a board's own tone were each under one grey level. Now each board's waxed top takes a faint candle sheen from the passage's end, at its own polish (0.35-1.0 from its own value), a little more on the long edge facing the middle and the end facing the door; none on the joints or the runner; ramping in from about 5 m down, rising toward the end and the walls, fading where the moon's cold light rules (by the pixel's blue/red), so the moon pool keeps its place and colour. A mask laid after the lamps: no pool, no wedge, no noise tap. The floor's fog capped at the walls' 0.12 (373 px at the end wall's foot).
+- `36ec7c7c` C, the cartouche (passWallH, MM_SUBJ 9, the end wall): 166's ellipse a raised frame, its upper lip facing the light and lit (0.30 -> 1.62 of the gilt), its lower in shade; a sunk field at 0.38-0.48 of the gilt, still gold; a small shell on it lit along its top; 0.52 x 0.22 m (was 0.46 x 0.16).
+
+Measured (actors and motes off, TIP -> 166b):
+
+| Region | mean | p90 | local contrast | joint step |
+|---|---|---|---|---|
+| passage far (x 460-840, y 250-332) | 14.0 -> 15.4 | 36.6 -> 40.3 | 2.59 -> 2.92 | 2.71 -> 2.98 |
+| passage far right | 14.0 -> 16.8 | 29.6 -> 36.6 | 2.44 -> 3.01 | 2.25 -> 2.76 |
+| passage back band | 13.5 -> 15.2 | | 2.85 -> 3.32 | 2.29 -> 2.53 |
+| crawlspace far | 17.2 -> 18.9 | | 2.60 -> 3.02 | 2.37 -> 2.79 |
+| crawlspace back band | 16.6 -> 18.4 | | 3.18 -> 3.71 | 2.01 -> 2.55 |
+
+The passage's dark band by rows: y 300-315 mean 8.6 -> 11.1, y 315-335 5.3 -> 6.3. Moon pools' blue/red: 1.12 -> 1.11, 1.26 -> 1.21, 0.51 -> 0.52. The cartouche's p90 98.8 -> 114.1 (passage); at 1x a framed gilt oval with a bright upper rim, the field and shell at 3x.
+
+Budget and tests:
+- Slots: passage wall 2819 -> 2852 (+1.2%), passage floor 2414 -> 2474 (+2.5%), passages prop identical.
+- Link, 8 alternated rounds: wall x1.026 (paired x1.017), floor x1.049 (paired x1.026), prop x1.003.
+- Tests: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. Foyer, library and closet 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, actors and motes off (new = B in the passage, A in the crawlspace): **4-0, every pair by 1.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| passage | new by 1 | new by 1 |
+| crawlspace | new by 1 | new by 1 |
+
+- "The boards read as boards up to the far wall instead of a dark gap, and the door plate reads as a cast object"; blacks held at 0, local contrast up (judge 1).
+- "The middle and far wood floor beside the runner is lifted in value and local contrast ... while it stays a warm brown, never milky ... so the crates and lamp posts stand on a floor rather than float in a dark band" (judge 2).
+
+Named next:
+- the strip under the moon pool and the runner's far end still fall to near-black (both);
+- the moon pool "a flat violet wash with no boards visible through it" (both);
+- the lamp posts "flat grey placeholder sticks" with stepped bases (judge 2);
+- the frame's edges cut the side tables and vases, the crawlspace's left jamb and right sconce (judge 1);
+- contact shadows under the crates and posts (both): not done, by the standing rule.
+
+Merged as `ad699a7f`, verified on the base worktree: link-queue 104 variants, 0 failures; secret-passages 74 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the foyer, passage, library, closet and crawlspace.
