@@ -35182,6 +35182,8 @@ float gStInk = 0.0, gStMoon = 0.0;
 #if MM_SH85
 float gR37Sh = 1.0;
 float gSt169U = 0.0;   // (round 61 repair 169 D: across the statue, screen left -1 to right 1 -- stDrawG)
+float gCb169B = 0.0;   // (round 61 repair 169 E: the cabinet's glazing bars, stiles out -- the shape-5 albedo block)
+float gCb169G = 0.0;   // (and a glint of a thing behind a pane, 0-1)
 /* (round 61 repair 47: a fold of carved cloth as a FACET, not a cosine --
    "soft cut-outs", surveys 21 and 22. ph counts folds (a whole number in
    each trough), pxp is the pixel in folds. The trough a dark line a pixel
@@ -53941,6 +53943,18 @@ void main(){
        Foyer's cabinet -- 180 px, in the dark end of a dim room -- crushed the
        whole carcass to black. Measured by cropping it at 2x and looking: the
        joinery was correct and invisible. */
+#if MM_SH85
+    /* (round 61 repair 169 E: the Heart hands its glazing bars on, and one
+       pane in three a glint of something on the shelf behind it -- a round
+       highlight off the pane's middle, its place in the pane by hash) */
+    gCb169B = clamp(bars, 0.0, 1.0)*(1.0 - clamp(stile, 0.0, 1.0));
+    {
+      vec2  c169 = floor(vec2(vUv.x*4.0, vUv.y*5.0));
+      float h169 = mmHash11(c169.x*7.13 + c169.y*3.71 + vSeed*1.7);
+      vec2  g169 = (vec2(fract(vUv.x*4.0), fract(vUv.y*5.0)) - vec2(0.30 + 0.40*fract(h169*13.0), 0.38))*vec2(vSize.x/4.0, vSize.y/5.0);
+      gCb169G = step(0.66, h169)*(1.0 - smoothstep(0.016, 0.016 + 1.2*max(mpp.x, mpp.y), length(g169)))*step(0.11, vUv.y)*step(vUv.y, 0.92);
+    }
+#endif
     albedo *= 1.0 - bars * 0.44;
     albedo *= 1.0 - clamp(stile, 0.0, 1.0) * 0.38;
     albedo *= 1.0 - (1.0 - smoothstep(0.0, 0.015, abs(vUv.y - 0.095))) * 0.46;
@@ -56008,9 +56022,17 @@ void main(){
     col += mix(ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93), vec3(1.39, 0.62, 0.33), w169)
          *vec3(1.00, 0.64, 0.32)*rf169*pMx*(3.2*wF169*f169
          + 1.6*wA169*(1.0 - smoothstep(0.8, 2.2, fpx))*smoothstep(0.35, 0.95, u169*sign(wS169)));
-    /* (and the shoulder A sets each stuff, over the candles' light too) */
+    /* ROUND 61 REPAIR 169 E: GILT GLAZING. The cabinet's glazing bars were
+       dark wood on dark wood, so its doors read as a panel; in the Heart
+       they are gilt, a warm gold above the mahogany, brightest where the
+       candles reach -- and behind one pane in three a glint off something
+       on the shelf. On the cabinet only, inside its doors. Laid after the
+       mahogany's shoulder, which would hold gold down to the wood's value. */
+    /* (the shoulder A sets each stuff, over the candles' light too) */
     float L2169 = mmLum(col);
     if (L2169 > kn169) col *= (kn169 + (cK169 - kn169)*(L2169 - kn169)/(L2169 - kn169 + max(cK169 - kn169, 1e-3)))/L2169;
+    col = mix(col, pMx*vec3(1.42, 0.92, 0.40)*(0.55 + 0.45*f169*min(1.0, wA169*2.5)), cb169*gCb169B*0.80);
+    col += cb169*gCb169G*pMx*vec3(1.00, 0.84, 0.58)*1.60;
   }
 #endif
 #if MM_PEN > 0
