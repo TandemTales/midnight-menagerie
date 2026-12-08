@@ -4645,3 +4645,50 @@ Named next:
 - Judge 2 also asked for spill light from the lanterns on the floor: not done, by the standing rule.
 
 Merged as `51db99da` (A and B; C left out), verified on the base worktree: link-queue 104 variants, 0 failures; pumpkin-grounds 70 passed; grounding and steam-deck pass. Motes and actors off, the merged tip against the branch: foyer control 0 px; the patch (no flags in frame) matches the branch's after exactly (0 px); in the courtyard, gate and pond the tip differs from the before only inside the branch's own change (16, 7 and 99 px outside it), and from the after where C's flags were left out. Courtyard plain against motes-off: 0.
+## Repair 166: the passages' far end given a focal point -- the door's gap candle-gold under a gilt cartouche, the runner run to the threshold, the panels' mouldings a rhythm of lit edges, the lamp-posts warming the wall beside them (4-0 unprimed; the moonlit window lost where it was seen and is taken out)
+
+Brief: `C:/UILOOP/s22/BRIEF-166.md`. In survey 53 the passages' far end read as murky: a flickering cream strip for a door, a runner stopping short in the dark, the panelling a smear, and the far floor's blue light "a puddle of coloured light with no source". Branch `ui/r61-repair166`, built on `132ae0cc`.
+
+- `497ab45a` A, the far door (passWallH, MM_SUBJ 9, the end wall only):
+  - the gap a hot candle-gold slice, gold at its edges, near-cream in its middle, brighter low down, the wall rails' ink kept off it (TIP's was a mottled, flickering cream strip);
+  - the leaf's edge and the latch jamb's reveal taking that light, in gold;
+  - a gilt cartouche in the frieze panel over the door, an oval lit on its upper half and inked round;
+  - nothing thrown on the floor.
+- `cb7f404a` B, the runner (FLOOR_FRAG, MM_RUGK 3 only): run to a hand's breadth of the end wall (TIP stopped it 3.2 m short), ended in a brass stair-rod lit along its upper half and a short fringe, both box-filtered to hold a pixel; the trellis drawn until a lozenge is 2 px long, so it compresses with distance; the far boards' long joints and a little of each board's tone carried on where they had dissolved into plain timber, so they converge with the ceiling beams.
+- `3cca1c02` C, a moonlit window: an arched window high in the side wall by the cold lamp, cut through the head rail and frieze, seen mostly as its far jamb's moonlit reveal against night-blue glass, inked round; `Backdrop._place166` places it (uWin166) and the lamp-posts' lamps (uPost166, for D), passages only, every other room zeroed, no rand drawn.
+- `e8239305` D, the lamp-posts and the lit-edge rhythm: the field crests and rail tops lit round each sconce pair past 7 m (every 2.9 m), round each lamp-post head and in the door's bay; each lamp-post's own warmth on the panelling beside it; in the prop program (shape 8), each lamp warming the lid and faces of the cases turned toward it, gone by 2.6 m. No floor pool, no cast shadow.
+- `15824a20` E (after the pair): C's window taken out of passWallH, its uniform and its placement removed; the lamp-posts' uniform (D) kept.
+
+The builder's first full design was +30% on the wall program; it cut a separately drawn door leaf with its knob, the lintel's scrolls and cornice block, and the window's frame and mullion to reach +4.8%.
+
+Measured (motes off, TIP -> 166, same server session):
+- the door's gap L 138.7 -> 157.4 (passage), 142.2 -> 159.5 (crawlspace); the leaf's max 134.7 -> 166.3;
+- the passage's right wall mean 25.0 -> 29.1, p90 63.6 -> 73.3, p10 1.7 -> 1.9, local contrast 3.90 -> 4.65; lit-edge pixels 341 -> 485 (right), 226 -> 323 (left); the crawlspace's left lamp-post's wall p90 77.5 -> 91.6;
+- changed pixels: passage 15244 (x 341-986, y 79-332), crawlspace 30786 (x 240-1203, y 0-324, its near right wall round its lamp-post too), 0 below y 332, 0 in the library, closet and foyer.
+
+Budget and tests:
+- Slots: passage wall 2735 -> 2866 (+4.8%) with C, 2819 (+3.1%) after E; passage floor +2.8%; passages prop +0.6%; every other wall, floor, ceiling and prop program identical DXBC.
+- Link, 6 alternated rounds: with C, the wall x1.089 (1.68 -> 1.81 s, over the +5%), floor x0.98, prop x1.05 (6.15 -> 6.45 s); after E the wall x0.94 (1.67 -> 1.64 s).
+- Tests: link-queue 104/0, room-mood, secret-passages, grounding PASS, steam-deck. Foyer 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes off (new = A in the passage, B in the crawlspace): **4-0, every pair by 1.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| passage | new by 1 | new by 1 |
+| crawlspace | new by 1 | new by 1 |
+
+- The far door decided every pair, with both: "a focal object that is drawn, with a brass plate over the door, a crisp lit gap and light spilling onto the floor" (judge 2; the "spill" is the door's own lit sill, nothing is drawn on the floor); the old door "a dull blank panel that floats on the dark floor", its transom "a dead dark box" (judge 1).
+- The mouldings, with both: "raises the highlights on the side-wall mouldings (95th percentile +11 to +13) without lifting the darks ... so the panelling reads carved rather than murky" (judge 2).
+- The window (C) lost where it was seen: judge 2 preferred the old wall there, "a pale lavender, pointed, vertically streaked glow floating in front of the dark pilaster, with no frame, sill or source ... it reads as a stray glowing shard"; judge 1 called it mixed, "the samples' warm-candle-against-cold-moonlight note" but "at 1x it can read as a floating shard or a rendering glitch". In the passage it fell behind the placeholder actor and was not seen.
+
+E takes the window out (`15824a20`), rather than leaving out C's commit, because C also carries D's lamp-post placement. Against the judged after (motes off), E changes 578 px in the crawlspace (x 467-481, y 149-199, the window) and nothing in any other room; it also brings the wall's link back to x0.94.
+
+Named next:
+- the big two-lobed column at left-centre, "a featureless brown capsule with no carving, rim light or base detail ... the largest object in the room" (both);
+- the far floor between the column and the door, "a flat blue-black band" where the crates and lamps "stand in a void" (both) -- to be read by the boards, not by a pool of light (the standing rule: no floor pool);
+- the cartouche "a soft cream blob": a frame, a lettered or carved face;
+- a moon window, if ever again, with a dark frame, sill and mullions, its light on the panelling below;
+- the props sparse, small and repeated (identical crates and book stacks), the lamp posts "plain grey poles" (judge 1).
+
+Merged as `f1778b9a` (A, B, D and E), verified on the base worktree: link-queue 104 variants, 0 failures; secret-passages 74 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes off, the merged tip against the branch's E captures: 0 px in the foyer, passage, library, closet and crawlspace.
