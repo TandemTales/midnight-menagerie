@@ -22878,7 +22878,12 @@ void main(){
   /* (round 61 repair 115 part 0, the link: nor the catacomb's and the
      chapel's, MM_FLAGK 2 -- neither the crypt wing nor those kinds sets a
      runner or a rug, uRunner and uRug.z 0 in both) */
-#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2
+  /* (round 61 repair 163d part 0, the link: nor the Greenhouse's, MM_R25W
+     3 -- neither the wing nor any of its kinds (the conservatory and the
+     fight's own room, the palm house, the vinery) sets a runner, so uRunner
+     is 0 in every room that program draws; 163d A's hand-laid flags are
+     paid for here) */
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
