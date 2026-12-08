@@ -304,6 +304,11 @@ uniform float uSubject;
    by Backdrop._applyPalette, which also lays the wedge of light its slit
    throws across the floor (FLOOR_FRAG's uWedge). -99 where there is none. */
 uniform vec2 uAjar;
+#if MM_ROOMS == 10
+/* (round 61 repair 166 D: the passage's two lamp-posts' lamps, world x, y,
+   z and 1 when there is one. Backdrop._placeAjar. 0 in every other room) */
+uniform vec4 uPost166[2];
+#endif
 /* the Heart's wall under its portrait row, carved as wainscot panelling
    (round 22 graft) where the hearth's other rooms keep their shelves */
 uniform float uWains;
@@ -6435,6 +6440,43 @@ float passWallH(vec2 q, float qpx, out float occ){
     float stain = dmp*smoothstep(0.16, 0.02, dmx)*smoothstep(CO0 - 2.2 - 0.6*mmHash11(bi*4.1), CO0, q.y);
     oak *= 1.0 - 0.45*stain;
     oak = mix(oak, oak*1.45, dmp*(1.0 - smoothstep(0.0, 0.012, abs(dmx - 0.15)))*smoothstep(CO0 - 2.2, CO0, q.y)*0.6);
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 166 D: THE WALLS A RHYTHM OF LIT PLANES INTO DEPTH,
+       AND A LAMP-POST'S LIGHT ON THE PANELS BESIDE IT. Survey 53's judge 1:
+       "push the wall panels' mouldings to pick up a lit top edge every few
+       metres, so the corridor reads as a rhythm of lit planes into depth";
+       and the two lamp-posts "each have a glowing head, but they throw no
+       light onto ... the walls". So the fields' crests and the rails' top
+       arrises below are lit the brighter round each pair of sconces down
+       the passage (every 2.9 m, the sconces' own set-out, past seven
+       metres; the near walls as they were) and round each lamp-post's head
+       -- and on the end wall the door's bay, its panels' and its overdoor's
+       tops, by the gap's light (A) -- in the oak's own colour stepped up,
+       so only where a light lies on them; and each lamp's own pool on the
+       panelling nearest it, round its head's height, falling off along the
+       wall and with the lamp's distance from it, added to the sconces'
+       (g28Pool: the oak lit in it, on the wall only). */
+    float lt6;
+    if (far > 0.5) lt6 = 0.8*step(abs(cx), BW*0.5);
+    else {
+      float zW6 = vWorld.z;
+      float zk6 = -(2.4 + floor((-zW6 - 2.4)/2.9 + 0.5)*2.9);
+      lt6 = exp(-((zW6 - zk6)*(zW6 - zk6))/1.21)*clamp(-1.8 - 0.4*zW6, 0.0, 1.0);
+      g28PoolC = vec3(1.00, 0.64, 0.32)*1.4;   // (the pools' first: g28Pool is 0 here)
+      for (int j = 0; j < 2; j++) {
+        vec4 P6 = uPost166[j];
+        float dW6 = vWorld.x - P6.x;
+        float zP6 = zW6 - P6.z;
+        float nP6 = P6.w/(1.0 + dW6*dW6/2.25);
+        vec2 e6 = vec2(zP6/1.15, (q.y - P6.y)/1.05);
+        float wP6 = nP6*exp(-dot(e6, e6));
+        lt6 = max(lt6, wP6);
+        g28Pool += 2.6*wP6;
+      }
+    }
+#else
+    const float lt6 = 0.0;
+#endif
     /* ROUND 31 GRAFT: THE WAINSCOT CRISP, ITS EDGES LIT -- MANGANESE's
        moulding (judge 2: "the crisp lit panel moulding on both walls ... the
        cleanest wall drawing of the four"). At a grazing view down the
@@ -6466,13 +6508,13 @@ float passWallH(vec2 q, float qpx, out float occ){
       float sidF = inBev * step(eY, eX);
       oak *= 1.0 + 1.10*topF + 0.30*sidF - 0.48*botF;
       float crest = mmInkP(tD, px, 1.0) * step(0.0, pcen.y + fh.y*0.4) * onRow;
-      oak = mix(oak, oak*2.10 + vec3(0.010, 0.006, 0.003), crest*0.70);
+      oak = mix(oak, oak*(2.10 + 1.5*lt6) + vec3(0.010, 0.006, 0.003), crest*(0.70 + 0.30*lt6));
       mmPen(oD, 1.1, 0.90*onRow);
       mmPen(fD, 1.0, 0.55*onRow);
       mmPen(tD, 1.0, 0.30*onRow);
       float arr = max(max(mmInkP(q.y - DR1, px, 1.3), mmInkP(q.y - HR1, px, 1.2)),
                       max(mmInkP(q.y - SK, px, 1.2), mmInkP(q.y - FR1 - 0.10, px, 1.1)));
-      oak = mix(oak, oak*2.6 + vec3(0.016, 0.010, 0.005), arr*0.85);
+      oak = mix(oak, oak*(2.6 + 1.2*lt6) + vec3(0.016, 0.010, 0.005), arr*(0.85 + 0.15*lt6));
       float under = max(max(mmBandA(q.y, DR0 - 0.05, DR0, px), mmBandA(q.y, HR0 - 0.04, HR0, px)),
                         mmBandA(q.y, FR1 - 0.04, FR1, px));
       oak *= 1.0 - 0.45*under;
@@ -6632,6 +6674,29 @@ float passWallH(vec2 q, float qpx, out float occ){
     gInk = max(gInk, seam*(1.0 - ajD));
     gWEmitC = vec3(1.00, 0.60, 0.26) * 0.85;
     oak = mix(oak, vec3(0.62, 0.48, 0.22)*(lum*1.8 + 0.02), esc);
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 166 A: THE FAR DOOR IS THE PASSAGE'S PAYOFF. Survey
+       53's judge 1, on the vanishing point the whole corridor points at: "a
+       plain flat door ... no glow from behind it, no lit edge", and down its
+       gap a pale cream strip mottled by a flicker, the wall's rails inked
+       straight across it. So the gap is a HOT CANDLE-GOLD SLICE of the room
+       beyond, hottest down its middle and low where that room's lamp is,
+       clear of the rails' pens; the leaf's own edge and the frame's inner
+       edge catch it -- the latch jamb's reveal and the head over the gap.
+       (The leaf's panels take their lit top edges with the walls', above.)
+       The light stays on the door, its gap and its frame: nothing here
+       reaches the floor. The passage's program only (MM_SUBJ 9), its end wall only;
+       the side walls' jib doors as they were. */
+    {
+      float gc6 = (dx - (gx0 + gx1)*0.5)/0.10;
+      float core6 = exp(-gc6*gc6);
+      float fall6 = (0.36 + 0.64*fallB)*far;
+      float sl6 = slit*far;
+      gInk *= 1.0 - sl6; gPen *= 1.0 - sl6;
+      gWEmit = mix(gWEmit, (0.12 + 0.30*core6*core6)*fall6, sl6) + (edge*0.06 + rev*0.08)*fall6;
+      gWEmitC = mix(gWEmitC, mix(vec3(1.00, 0.36, 0.06), vec3(1.00, 0.54, 0.16), core6*slit), inO*far);
+    }
+#endif
     if (clo > 0.5 && far < 0.5) {
       /* THE CLOSET'S PEGS, and what hangs on them: a coat or a cloak on
          two pegs in three, its shoulders on the peg and its skirts to the
@@ -6819,6 +6884,20 @@ float passWallH(vec2 q, float qpx, out float occ){
     oak = mix(oak, oak*1.55 + vec3(0.020, 0.012, 0.006), arch);
     h += arch*0.30;
     mmPen(max(abs(cx) - BW*0.5 - 0.12, q.y - HR1 - 0.12), 1.2, 0.9);
+#if MM_SUBJ == 9
+    /* (round 61 repair 166 A: and over it the CARVED OVERDOOR -- the frieze
+       panel over the door carries a gilt CARTOUCHE, the house's ornament,
+       lit on its upper half and inked round; the panel's own
+       mouldings take their lit top edges with the door's, above) */
+    {
+      vec2 cq = vec2(cx, q.y - 0.5*(HR1 + FR1));
+      float caD = (length(cq/vec2(0.230, 0.080)) - 1.0)*0.080;
+      float onCa = P28CV(-caD);
+      oak = mix(oak, vec3(0.86, 0.62, 0.30)*(lum*2.6 + 0.030)*(0.50 + 0.90*clamp(cq.y*7.0 + 0.5, 0.0, 1.0)), onCa);
+      h = mix(h, 1.35, onCa);
+      gInk = max(gInk, mmInkP(caD, px, 1.1)*0.85);
+    }
+#endif
   }
   gWEmit += scE;
   gCol = oak;
@@ -20377,6 +20456,23 @@ void main(){
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
     pat = 0.55 - pat;
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
+#if MM_RUGK == 3
+    /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
+       judge 1: "the ceiling beams converge sharply above, and the floor
+       below them does not" -- past ten metres the boards were given up for
+       polished timber (resP, on the larger of the pixel's two runs, which up
+       the view is a board's length), though ACROSS the view a board is still
+       six pixels wide at the end wall. So where resP lets them go, the long
+       joints go on, drawn over the pixel's run across them, and each board
+       keeps a little of its own tone, so the boards beside the runner
+       converge with the beams over it. The near floor, where resP is 1, is
+       exactly as it was. */
+    {
+      float res166 = (1.0 - resP)*(1.0 - smoothstep(bw*0.18, bw*0.40, mpp.x));
+      pat -= (1.0 - smoothstep(0.004, max(0.012, mpp.x*1.3), jx)) * (0.44 + 0.18*uCrisp) * res166;
+      cellv = mix(cellv, mmHash11(bi*13.1 + uSeed), 0.55*res166);
+    }
+#endif
     /* the ends of a board darken where feet have crossed the joint */
     pat -= (1.0 - smoothstep(0.0, 0.40, jy)) * 0.10 * resP;
     /* ...and past that the boards are gone and the floor is polished timber
@@ -22806,6 +22902,9 @@ void main(){
   float rBord = 0.0, rGuard = 0.0, rMed = 0.0, rFr = 0.0;
   float rLine = 0.0, rLoz = 0.0;     // (round 31: the medallions' outlines and their lozenge, uRugDye)
   float rLzB = 0.0, rLzO = 0.0;      // (round 31 graft: the border's lozenge chain and its gold outline, uRugDye)
+#if MM_RUGK == 3
+  float rRod166 = 0.0, rTop166 = 0.0;   // (round 61 repair 166 B: the passage runner's stair-rod, and its lit top)
+#endif
   /* (the turf draws its own walk from the same two numbers: a carpet laid
      over grass would be a runner on a lawn) */
   /* (round 61 repair 108, the link budget: no room of the Bathhouse lays a
@@ -22839,7 +22938,19 @@ void main(){
     float aaY = max(mpp.y*1.2, 0.010);
     float rx  = abs(w.x - uRunX);
     float nearEnd = -uSpan.y*0.5 + 0.5;
+#if MM_RUGK == 3
+    /* ROUND 61 REPAIR 166 B: THE PASSAGE'S RUNNER RUNS TO THE DOOR. Survey
+       53's judge 1: "the red runner simply stops at a dark band" 3.2 m short
+       of the end wall, where the whole corridor points the eye. It is laid
+       to the far door's threshold now: the carpet, a brass stair-rod across
+       it (lit along its top), and the warp's ends past it as a short fringe
+       -- each at least a pixel up the view, which at the end wall is forty
+       centimetres -- and a hand's breadth of bare boards at the threshold */
+    float lF166 = max(0.10, 1.0*mpp.y);
+    float farEnd  =  uSpan.y*0.5 - 0.05 - lF166;
+#else
     float farEnd  =  uSpan.y*0.5 - 3.2;        // it stops short of the stair
+#endif
     /* (round 61 repair 137: in the three programs that lay a runner of their
        own, MM_RUND, the Turkey runner's chain of medallions, its guards and
        its border go into the floor's value no longer -- that chain of
@@ -22940,8 +23051,25 @@ void main(){
     rpat = mix(rpat, 1.34, guard);
     /* THE FRINGE at the far end: the mark that says this is woven and not
        painted on the boards. */
+#if MM_RUGK == 3
+    /* (repair 166 B: the fringe past the carpet's end, to the threshold --
+       its strands every 8 cm, over the pixel's own run up the view -- and
+       the rod across the carpet just short of it, its ends a little past
+       the selvedge, the upper half of its round the lit one) */
+    float tE166 = w.y - farEnd;
+    float fr = clamp((min(tE166 + 0.5*mpp.y, lF166) - max(tE166 - 0.5*mpp.y, 0.0))/max(mpp.y, 1e-4), 0.0, 1.0)
+             * (1.0 - smoothstep(uRunner - 0.02 - aaX, uRunner - 0.02 + aaX, rx))
+             * (0.30 + 0.70*step(0.45, fract(w.x*12.0)));
+    float hR166 = max(0.022, 0.5*mpp.y);
+    float yR166 = farEnd - hR166 - 0.02;
+    rRod166 = clamp((min(w.y + 0.5*mpp.y, yR166 + hR166) - max(w.y - 0.5*mpp.y, yR166 - hR166))/max(mpp.y, 1e-4), 0.0, 1.0)
+            * (1.0 - smoothstep(uRunner + 0.04 - aaX, uRunner + 0.04 + aaX, rx));
+    rTop166 = clamp((min(w.y + 0.5*mpp.y, yR166 + hR166) - max(w.y - 0.5*mpp.y, yR166))/max(mpp.y, 1e-4), 0.0, 1.0);
+    runner = max(max(runner, fr), rRod166);
+#else
     float fr = (1.0 - smoothstep(0.0, max(aaY*1.6, 0.20), abs(w.y - farEnd + 0.13)))
              * (0.30 + 0.70*step(0.45, fract(w.x*12.0)));
+#endif
 #if MM_RUGK != 0 && MM_RUGK != 5 && MM_RUGK != 1 && MM_RUGK != 3
     fr = 0.0;   // (round 41: the drugget and the matting are bound, not fringed; REPAIR r41: the passage's carpet is fringed)
 #endif
@@ -25071,7 +25199,10 @@ void main(){
       float p1 = 0.5*(rxP/Lx + w.y/Ly), p2 = 0.5*(rxP/Lx - w.y/Ly);
       float nI = 2.0/length(vec2(1.0/Lx, 1.0/Ly));       // p-units to metres, across a lattice line
       float dl = min(abs(fract(p1 + 0.5) - 0.5), abs(fract(p2 + 0.5) - 0.5))*nI;
-      float latD = mmLod(0.6, mpp.y);                      // the lattice resolved up the view
+      /* (round 61 repair 166 B: the trellis drawn on up the runner until a
+         lozenge is two pixels long -- its pattern compressing with the
+         distance, not given up for its mean at two and a half) */
+      float latD = smoothstep(2.0*mpp.y, 4.5*mpp.y, 0.6);  // the lattice resolved up the view
       /* a lozenge's own fill: the strip's centre ones the field's madder,
          the margins' halves a deeper oxblood */
       vec2 lc = vec2(fract(p1) - 0.5, fract(p2) - 0.5);
@@ -25160,6 +25291,10 @@ void main(){
     alb = mix(alb, rug*Lf*5.2*(0.80 + 0.30*cellv), runner*0.94);
 #else
     alb = mix(alb, rug*Lf*5.2*(0.90 + 0.20*cellv), runner*0.94*(1.0 - rkHole));
+#if MM_RUGK == 3
+    /* (repair 166 B: the stair-rod's brass, its upper half the lit one) */
+    alb = mix(alb, vec3(0.86, 0.62, 0.30)*Lf*(5.8 + 4.2*rTop166/max(rRod166, 1e-3)), rRod166);
+#endif
 #endif
     /* (round 25 graft, both judges on fight-foyer: "darken or interrupt the
        red runner where it passes under the enemy's HP bar, so the bar stays
@@ -32602,6 +32737,9 @@ uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
 uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
 uniform vec4  uLights[5];      // xyz world, w radius
+#if MM_SH8 && MM_WINGS == 4
+uniform vec4  uPost166[2];     // (round 61 repair 166 D: the passage's lamp-posts' lamps, world x, y, z and 1 -- Backdrop._placeAjar)
+#endif
 uniform vec3  uLightCol[5];
 uniform float uLightInt[5];    // ALREADY scaled: cinematic key/fill are damped
                                // here, because a key light lights the SUBJECT,
@@ -53608,6 +53746,22 @@ void main(){
      terminator a quarter in from the far edge. Only the LAMPS' share of the
      light, so the ambient floor of every dark stays where it was; and the lit
      top takes what of that light comes from above. */
+#if MM_SH8 && MM_WINGS == 4
+  /* ROUND 61 REPAIR 166 D: A LAMP-POST LIGHTS THE CASES BESIDE IT. Survey
+     53's judge 1: the two lamp-posts "throw no light onto ... the crates
+     around them". Each post's lamp at arm's length: its warmth on the lid
+     and the faces of a case turned to it, falling off to nothing by 2.6 m --
+     the case's own wood in its light, nothing on the boards. */
+  if (vShape > 7.5 && vShape < 8.5) {
+    for (int j = 0; j < 2; j++) {
+      vec4 P6 = uPost166[j];
+      vec3 Lv6 = P6.xyz - vWorld;
+      float d6 = length(Lv6);
+      float n6 = 1.0 - smoothstep(0.4, 2.6, d6);
+      diff += vec3(1.00, 0.70, 0.40)*0.90*P6.w*n6*n6*mmWrapNdL(N, Lv6/max(d6, 0.001), 0.20);
+    }
+  }
+#endif
 #if MM_SH8 && MM_WINGS == 4
   /* (round 61 repair 118b, both of 118's judges: "a far crate in the library
      ... is tinted pink-magenta". Not its wood -- the redder of the three --
