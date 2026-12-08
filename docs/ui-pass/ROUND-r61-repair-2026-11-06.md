@@ -5110,3 +5110,58 @@ Named next:
 - contact shadows under the planters and stands (judge 1): not done, by the standing rule.
 
 Merged as `a2f169dd` (a conflict with 168's MM_P168 define beside 167b's MM_FEST167 and MM_GH167 resolved by keeping all three), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; greenhouse 45 passed; foyer 66 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the conservatory, palm house and vinery; the foyer's 144,087 px against the branch's TIP are 168's panelling, merged before it, and the parlour is 0 px against 168's own verified tip. The conservatory captured twice, 0 px between.
+## Repair 169: the Heart's grey cluster sorted into three materials -- the veiled statues carved in pale marble, the chairs tufted wine velvet, the cabinets mahogany with gilt bars -- each lit from the candelabra beside it (8-0 over two judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169.md`, from survey 54's judge 1, who put the Heart third-weakest: its back-right cluster "a grey heap. A grey cabinet, a grey veiled statue, two grey wire-mesh chairs and a lamp post all overlap at the same value and hue"; "the chairs read as metal cages", their backs "a fine regular grid that aliases into a mesh"; the left statue "a smooth draped lump with no head, hands or face"; the candelabra lighting nothing beside it. Branch `ui/r61-repair169`, built on `28882094`.
+
+What draws it: the Heart's one prop program, shared by all four Heart kinds (MM_WINGS 1, MM_SHM0 12583025, MM_SHM1 2, MM_SHM2 44040192). The cabinet is shape 5 (shapeField, reliefH 5 and the shape-5 albedo block); the chairs shape 0 (the armchair branch of reliefH, its button lattice); the statues shape 31 (stDraw calling stDrawG, the veiled mourner, under MM_SH85). The lamp post (shape 23) and the candelabrum (shape 85, gkDraw) are not touched; the candelabrum is not one of the room's five lamps (uLights), which is why its flames lit nothing. Everything 169 adds is under MM_SH85, so only the Heart sees it.
+
+- `2b978e3a` A, the values sorted: a per-material curve and hue on lit colour for shapes 0, 5 and 31, the statues lifted to pale marble, the chairs wine velvet (gain at most 1), the cabinets dark mahogany, each with its own shoulder (0.85 of the prop ceiling for the chairs, 0.55 for the cabinets).
+- `c4364dc5` B, the chairs upholstered: the 13.5 cm button lattice replaced by a staggered tufted back, buttons 24 x 11 cm apart, domed pads between, dark buttons, gated by pRes (the old lattice kept in the `#else`); a darker carved frame on the seat rail, arms and crest, its top edge lit.
+- `d113dd27` C, the statues carved (arithmetic on stDrawG, both statues): the hood drawn over the crown, a lit rolled edge round the face opening, the face shaded down to the nose; folded forearms and hands at the front with a cut between them and their shade on the robe; folds undercut 0.40, ridges up to 1.24; the outline notched by the folds, the mantle's edge broken.
+- `aafcf8bc` D, the candelabra light: a new uniform `uCand169[2]`, the Heart's first two standing candelabra flames, set in `Backdrop.build` and zero elsewhere. Warm light falling off over about 4.5 m on the faces turned toward the flames, in each material's hue; the far sides cool (x0.82, 0.98, 1.34); a thin warm rim inside the outline on the flame side; the shoulder reapplied after. Nothing reaches the floor.
+- `f0e75fb1` E, the cabinet's gilt glazing bars and a round glint behind one pane in three, by hash, laid after the mahogany's shoulder.
+- `3f29ffe7` D's budget: the flames' side as `dot(L.xz, uYaw)` in metres and the falloff on squared distance (a normalize and two lengths fewer).
+- `71f92143` the buy-back: the Heart's mourner has had `gar = 1e3` since round 37, so the wreath's atan, sine and stLay drew nothing there; they are compiled out under `MM_SH85 == 0`. Alone on TIP: 0 px in foyer:parlor and every Heart kind (heart:stair's first capture showed 563 px in two blobs on the wall; a recapture of the same build matched TIP exactly).
+
+Measured (actors and motes off, TIP -> 169; mean / p10 / p90; warmth = 100 (R-B)/(R+G+B)):
+
+| Object | mean | p10 | p90 | hue / chroma | step to the wall | warmth away / toward |
+|---|---|---|---|---|---|---|
+| cabinet | 38.2 -> 30.1 | 12.2 -> 10.2 | 64.2 -> 47.9 | 16/14 -> 16/35 | 23.1 -> 15.0 | 13.7/16.6 -> 41.3/43.4 |
+| chair L | 37.0 -> 41.9 | 11.9 -> 16.7 | 83.6 -> 83.2 | 17/14 -> 1/78 | 3.2 -> 5.2 | 12.7/20.6 -> 58.4/50.1 |
+| chair R | 21.8 -> 18.9 | 5.6 -> 6.0 | 49.5 -> 39.2 | 9/13 -> 357/58 | 7.9 -> 2.9 | 19.8/35.2 -> 68.1/75.0 |
+| statue R | 44.0 -> 85.1 | 4.3 -> 21.2 | 99.9 -> 144.1 | 21/15 -> 24/31 | 38.4 -> 77.9 | 33.8/12.5 -> 26.1/2.4 |
+| statue back | 70.4 -> 83.2 | 11.2 -> 19.3 | 166.7 -> 166.4 | | 50.6 -> 63.5 | |
+| statue L | 67.4 -> 98.6 | 7.3 -> 16.7 | 140.4 -> 172.0 | | 35.2 -> 66.4 | |
+
+- Neighbour steps: cabinet to chair L -1.2 -> 11.8; cabinet to statue R 5.8 -> 55.0; chair L to statue R 7.0 -> 43.2; chair R to statue R 22.2 -> 66.2.
+- The chair backs' high-frequency energy: L 29.6 -> 18.0 (its share 0.230 -> 0.100), R 21.1 -> 10.6.
+- The statues' edge sharpness (gradient p95): R 34.9 -> 52.6, L 39.8 -> 49.0, the back one 65.3 -> 57.4. Their std/mean fell (R 0.87 -> 0.52) because the mean doubled.
+- The statues' near-side warmth reads below their far side in this metric, their near halves lit white by the room lamp; by eye the statue behind the candelabrum is warm on its right and cool blue-grey on its left.
+- The floor band (y >= 420) 0 px. Outside the two boxes 5,807 px, all other instances of the same three shapes (the left plinth, the far cabinet, chair and statues); no wall, floor or rug pixel.
+- Changed px > 8 per kind: heart 42,280, gallery 17,896, stair 41,210, memory 48,340.
+
+Budget: the Heart's prop program 6655 -> 6877 slots (+3.3%; A-E alone were +4.1%); link 5.623 -> 5.882 s over 12 alternated rounds, x1.046 ratio of medians, x1.047 paired (A-E before the buy-backs ran x1.062-1.087 over seven runs); the nursery control steady at 6584 slots. Tests: link-queue 104/0, room-mood 340/0, heart 44/0, grounding PASS, steam-deck 6/0. Control (foyer:parlor) 0 px; heart:heart captured twice from the committed tip, 0 px between.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`28882094`; new = A in the heart and memory rooms, B in the gallery and stair): **8-0, seven by 2.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| heart | new by 2 | new by 2 |
+| gallery | new by 1 | new by 2 |
+| stair | new by 2 | new by 2 |
+| memory | new by 2 | new by 2 |
+
+- Both judges named the same three things in every room: "red tufted armchairs and warm wood cabinet with gold glazing bars read as real upholstered and joined pieces, where B's chairs and cabinets are pale grey, streaky boxes that wash out the dark" (judge 2); the old chairs "a perforated back that reads as a metal grille", the cabinet "a grey slatted box like a radiator or cage" (judge 1).
+- The statues: "pale and lit against the arcade", where dev's was "a dark figure with almost no modelling" (judge 1, the gallery).
+- The stair's cabinet, which the builder feared read salmon, won there with both: dev's "a near-white, milky box ... that glares out of the dim hall" (judge 2).
+
+Named next:
+- the cabinets see-through: "an empty gold trellis", the gilt bars floating off the dark bars beneath (a doubled grid on the stair), wanting glass over shelves and a solid back (both);
+- the chairs blocky with no legs, the far ones a muddy mauve or hot pink at an edge, half hidden behind the urn's foliage and the candelabra (both);
+- the statues' drapery soft-edged, the fold cores wanting dark (both); one pose repeated (judge 2);
+- the stair cabinet's wood a flat salmon-brown, the brass overshooting its sides (both); a stray thin dark line on the stair wainscot at x 598-616 (judge 2);
+- contact and cast shadows under the chairs, cabinets and plinths (both): not done, by the standing rule.
+
+Merged as `8f8663a5` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; heart 44 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in heart:heart, gallery, stair and memory, and foyer:parlor 0 px against TIP. heart:heart captured twice, 0 px between.

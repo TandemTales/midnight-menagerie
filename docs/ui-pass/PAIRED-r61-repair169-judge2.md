@@ -1,0 +1,31 @@
+SURVEY-room-heart-memory: A by 2 -- the back-wall furniture: A's red tufted armchairs and warm wood cabinet with gold glazing bars read as real upholstered and joined pieces, where B's chairs and cabinets are pale grey, streaky boxes that wash out the dark.
+SURVEY-room-heart-stair: B by 2 -- the tall cabinet under the lantern at centre: B's is warm wood with gold glazing bars and two knobs, where A's is a near-white, milky box with thin dark lines that glares out of the dim hall.
+SURVEY-room-heart-gallery: B by 2 -- the draped statue on its plinth at centre: B's is lit stone with readable folds, where A's sinks into the dark column behind it; B's red armchairs and gold-barred cabinet also read where A's charcoal chairs and dark streaked cabinet vanish.
+SURVEY-room-heart-heart: A by 2 -- the pair of armchairs flanking the far urn: A's are red tufted upholstery, where B's are grey dotted openwork that reads as noisy grey grilles, with a grey streaked cabinet behind the lamp.
+
+### PATTERN
+Every pair changes the same three things: a set of armchairs (red tufted vs grey openwork/charcoal), a tall cabinet (warm wood with gold glazing bars vs grey streaked planks, or in one case a near-white box), and the light on the draped statues (lit warm stone vs dim cool stone). In every pair the better version is the one with the warm, material-specific pieces (red upholstery, wood and gold, lit stone), because those read as distinct objects against the dark, while the grey versions are milky, streaky and noisy, the defect the owner has ruled against. What the better versions most need next: (1) the gold-barred cabinets are see-through and their gold bars float off the dark bars beneath (stair: a doubled grid; gallery: an empty trellis; memory: the middle one is a ghost the shelves show through), so they need a solid glazed back that reads as glass over shelves; (2) the red armchairs are small blocky silhouettes with no legs or contact shadow, and the far ones go muddy mauve, so they need a defined frame, legs and a dark shadow on the floor; (3) the statues, even lit, are flat grey cut-outs with no shadow on their plinths and the same pose repeated in every room, so they need a cast shadow and more than one figure.
+
+## Per-region notes
+
+### SURVEY-room-heart-memory (winner A)
+- Left glazed cabinet (x 313-477, y 150-390): A better. Warm wood with gold glazing bars and knob highlights reads as a bookcase door. B is a grey box of vertical streaks. Problem with A: the bars are a flat overlay, with no glass reflection or shelf depth behind them.
+- Middle cabinet behind the left statue (x 511-589, y 226-341): A slightly better, but both are weak. A's is semi-transparent, so the bookshelves show through the wood and it reads as a ghost. B's is a solid but pale, streaky grey.
+- Armchair behind the centre statue (x 669-774, y 207-411): A better. It is red tufted and pops off the dark floor. B's grey openwork chair reads as a pale grille. Problem with A: it is a blocky silhouette, partly hidden behind the statue, with no legs or shadow showing.
+- Right statue, armchair and far cabinet (x 969-1139, y 199-441): A better. The statue is warmer and lit, the armchair red and tufted, and behind it is a dark studded wood door. B has a darker statue, a pale grey dotted chair and a grey streaked wardrobe. Problem with A: the chair's tufting is a coarse diagonal hatch, it has no contact shadow, and the statue's plinth has no shadow.
+
+### SURVEY-room-heart-stair (winner B)
+- Centre cabinet under the lantern (x 761-864, y 205-388): B clearly better. It is warm wood with gold glazing bars and two knob highlights. A's is a near-white, milky panel, the brightest object in the hall after the column. Problem with B: the gold bars are offset from the dark bars under them, so the grid looks doubled, and the wood is a flat salmon-brown with no glass sheen.
+- Statue and cabinet behind the candelabrum (x 1042-1230, y 132-430): B slightly better. B's statue is lit, its folds read, and it holds its own beside the column. A's is darker and cooler, but A's grey cabinet behind the candelabrum is solid. Problems with B: the cabinet there is a faint see-through gold lattice, and the statue is close to milky on its lit side.
+- Wainscot by the stair door (x 598-616, y 212-256): B has a stray thin dark vertical line on the panelling that A does not. A is better here, but the area is tiny.
+
+### SURVEY-room-heart-gallery (winner B)
+- Centre statue (x 715-787, y 234-428): B clearly better. It is lit stone with readable drapery and plinth. A's is a dark silhouette lost against the column. Problem with B: it is a flat cut-out with no shadow cast forward onto the floor.
+- Right cabinet and chairs (x 918-1118, y 257-387): B better. Its red armchairs separate from the dark, and the cabinet has gold bars with knob highlights. A's charcoal chairs and dark streaked cabinet disappear. Problems with B: the cabinet reads as an empty gold trellis with the wall showing through, and the near red chair has a hot pink-red edge on its arm.
+- Left armchairs behind the candelabrum and by the lamp post (x 128-500, y 302-381): B better. Its red tufted chairs read as seats, where A's are black. Problem with B: the chair behind the candelabrum is a muddy mauve smear, with the candle glow bleeding into it.
+
+### SURVEY-room-heart-heart (winner A)
+- Left statues by the column (x 159-285, y 116-406): A better. The front statue is lit warm and its folds and plinth read. B's is dimmer and greyer. Problem with A: the second statue behind it is the same pose, a repeated stamp.
+- Right armchairs flanking the urn (x 915-1185, y 179-381): A clearly better. Its red tufted armchairs give the far end of the runner a warm pair of seats. B's are grey dotted grilles that read as noise. Problems with A: the left chair is half hidden behind the urn's foliage, and both are blocky with no legs visible.
+- Cabinet behind the lamp post (x 915-1051, y 179-375): A better. It is a dark wood door with studs that sits back into the wall. B's is a grey streaked wardrobe that lifts out of the dark as a pale slab. Problem with A: it is almost too dark to read as furniture at all.
+- Small spots at x 292-312, y 222-338 (edge of the column's lamp): negligible.
