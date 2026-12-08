@@ -6632,6 +6632,29 @@ float passWallH(vec2 q, float qpx, out float occ){
     gInk = max(gInk, seam*(1.0 - ajD));
     gWEmitC = vec3(1.00, 0.60, 0.26) * 0.85;
     oak = mix(oak, vec3(0.62, 0.48, 0.22)*(lum*1.8 + 0.02), esc);
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 166 A: THE FAR DOOR IS THE PASSAGE'S PAYOFF. Survey
+       53's judge 1, on the vanishing point the whole corridor points at: "a
+       plain flat door ... no glow from behind it, no lit edge", and down its
+       gap a pale cream strip mottled by a flicker, the wall's rails inked
+       straight across it. So the gap is a HOT CANDLE-GOLD SLICE of the room
+       beyond, hottest down its middle and low where that room's lamp is,
+       clear of the rails' pens; the leaf's own edge and the frame's inner
+       edge catch it -- the latch jamb's reveal and the head over the gap.
+       (The leaf's panels take their lit top edges with the walls', above.)
+       The light stays on the door, its gap and its frame: nothing here
+       reaches the floor. The passage's program only (MM_SUBJ 9), its end wall only;
+       the side walls' jib doors as they were. */
+    {
+      float gc6 = (dx - (gx0 + gx1)*0.5)/0.10;
+      float core6 = exp(-gc6*gc6);
+      float fall6 = (0.36 + 0.64*fallB)*far;
+      float sl6 = slit*far;
+      gInk *= 1.0 - sl6; gPen *= 1.0 - sl6;
+      gWEmit = mix(gWEmit, (0.12 + 0.30*core6*core6)*fall6, sl6) + (edge*0.06 + rev*0.08)*fall6;
+      gWEmitC = mix(gWEmitC, mix(vec3(1.00, 0.36, 0.06), vec3(1.00, 0.54, 0.16), core6*slit), inO*far);
+    }
+#endif
     if (clo > 0.5 && far < 0.5) {
       /* THE CLOSET'S PEGS, and what hangs on them: a coat or a cloak on
          two pegs in three, its shoulders on the peg and its skirts to the
@@ -6819,6 +6842,20 @@ float passWallH(vec2 q, float qpx, out float occ){
     oak = mix(oak, oak*1.55 + vec3(0.020, 0.012, 0.006), arch);
     h += arch*0.30;
     mmPen(max(abs(cx) - BW*0.5 - 0.12, q.y - HR1 - 0.12), 1.2, 0.9);
+#if MM_SUBJ == 9
+    /* (round 61 repair 166 A: and over it the CARVED OVERDOOR -- the frieze
+       panel over the door carries a gilt CARTOUCHE, the house's ornament,
+       lit on its upper half and inked round; the panel's own
+       mouldings take their lit top edges with the door's, above) */
+    {
+      vec2 cq = vec2(cx, q.y - 0.5*(HR1 + FR1));
+      float caD = (length(cq/vec2(0.230, 0.080)) - 1.0)*0.080;
+      float onCa = P28CV(-caD);
+      oak = mix(oak, vec3(0.86, 0.62, 0.30)*(lum*2.6 + 0.030)*(0.50 + 0.90*clamp(cq.y*7.0 + 0.5, 0.0, 1.0)), onCa);
+      h = mix(h, 1.35, onCa);
+      gInk = max(gInk, mmInkP(caD, px, 1.1)*0.85);
+    }
+#endif
   }
   gWEmit += scE;
   gCol = oak;
