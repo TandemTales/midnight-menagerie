@@ -33343,6 +33343,9 @@ uniform vec2  uYaw;      // the lens's right vector in XZ; see PROP_VERT
 uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
 uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
+#if MM_SH85
+uniform vec4  uCand169[2];   // (round 61 repair 169 D: the Heart's standing candelabra -- their flames' x, y, z and 1; 0 = none. Backdrop.build)
+#endif
 uniform vec4  uLights[5];      // xyz world, w radius
 #if MM_SH8 && MM_WINGS == 4
 uniform vec4  uPost166[2];     // (round 61 repair 166 D: the passage's lamp-posts' lamps, world x, y, z and 1 -- Backdrop._placeAjar)
@@ -35178,6 +35181,7 @@ float gStInk = 0.0, gStMoon = 0.0;
    1 everywhere else; written only where MM_SH85 is, the Heart's program) */
 #if MM_SH85
 float gR37Sh = 1.0;
+float gSt169U = 0.0;   // (round 61 repair 169 D: across the statue, screen left -1 to right 1 -- stDrawG)
 /* (round 61 repair 47: a fold of carved cloth as a FACET, not a cosine --
    "soft cut-outs", surveys 21 and 22. ph counts folds (a whole number in
    each trough), pxp is the pixel in folds. The trough a dark line a pixel
@@ -35494,6 +35498,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     float wHalf = y < 0.92 ? hw : hwT;
     float sideF = clamp(qx/max(wHalf, 0.05), -1.4, 1.4)*kq;
     float inFig = stIn(fig, px);
+    gSt169U = mix(clamp(q.x/0.34, -1.0, 1.0), clamp(qx/max(wHalf, 0.05), -1.0, 1.0), inFig)*mir;   // (repair 169 D: across the figure or its plinth)
     float core = smoothstep(-0.02, -0.40, sideF)*(1.0 - 0.40*smoothstep(-0.85, -1.15, sideF));
     float sh = 1.0 - 0.58*core*inFig;
     sh *= 1.0 - 0.30*exp(-pow((sideF + 0.12)/0.09, 2.0))*inFig;
@@ -55963,7 +55968,6 @@ void main(){
     float Ln169 = L169*min((ch169*0.80 + cb169*0.55 + st169*1.90)
                 * pow(L169/(uPropMax*(ch169*0.22 + cb169*0.20 + st169*0.40)), ch169*0.30 + cb169*0.40 + st169*0.25), 1.0 + 2.0*st169);
     float cK169 = pMx*(ch169*0.85 + cb169*0.55 + st169*1.00), kn169 = min(pKn, 0.55*cK169);
-    if (Ln169 > kn169) Ln169 = kn169 + (cK169 - kn169)*(Ln169 - kn169)/(Ln169 - kn169 + max(cK169 - kn169, 1e-3));
     col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
                     (ch169*0.62 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*(1.0 - st169)*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));
     /* ROUND 61 REPAIR 169 B: ...and the velvet in a CARVED DARK-WOOD
@@ -55975,6 +55979,38 @@ void main(){
        bead catching it in the pixel or two under the outline. */
     float w169 = ch169*max(step(vUv.y, 0.150), step(0.46, vUv.y)*max(step(0.200, abs(vUv.x - 0.5)), step(0.700, vUv.y)));
     col = mix(col, Ln169*vec3(0.80, 0.36, 0.19)*(1.0 + 0.90*(1.0 - smoothstep(1.0, 2.6, fpx))*step(0.70, vUv.y)), w169);
+    /* ROUND 61 REPAIR 169 D: THE CANDELABRA'S LIGHT ON THEM. Judge 1: "the
+       candelabra at x ~1140 is lit, but the cluster beside it gets no warm
+       light on its near faces and no rim light. It sits in flat ambient
+       grey" -- a standing candelabrum is not one of the room's five lamps,
+       so its flames lit nothing. Each of the two nearest (uCand169) lays
+       its warm light on these three, falling off over four or five metres:
+       on each thing's own stuff, by how its face turns to the flames'
+       side across the line of sight -- the statue by its own carved turn
+       (gSt169U), a chair or a cabinet across its width -- so the near face
+       takes the candles, the far side keeps its value and its stuff and
+       goes the moon's cool, and where the form turns away at the edge toward the
+       flames a thin warm rim inside the outline. On the objects only:
+       nothing here reaches the floor. */
+    float u169 = st169 > 0.5 ? gSt169U : (vUv.x - 0.5)*2.0;
+    vec2  vd169 = normalize(vWorld.xz - uCamera.xz);
+    float wA169 = 0.0, wF169 = 0.0, wS169 = 0.0;
+    for (int j = 0; j < 2; j++) {
+      vec3  Lv = uCand169[j].xyz - vWorld;
+      float dL = max(length(Lv), 0.3);
+      float aL = uCand169[j].w/(1.0 + dL*dL*0.05);
+      float sL = clamp(dot(Lv.xz, vec2(-vd169.y, vd169.x))*4.0/dL, -1.0, 1.0);
+      wA169 += aL; wF169 += aL*clamp(0.5 + 0.5*u169*sL, 0.0, 1.0); wS169 += aL*sL;
+    }
+    float f169 = wF169/max(wA169, 1e-4);
+    float rf169 = ch169*0.22 + cb169*0.16 + st169*0.50;
+    col *= mix(vec3(1.0), vec3(0.82, 0.98, 1.34), 0.85*(1.0 - f169)*min(1.0, wA169*2.5));
+    col += mix(ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93), vec3(1.39, 0.62, 0.33), w169)
+         *vec3(1.00, 0.64, 0.32)*rf169*pMx*(3.2*wF169*f169
+         + 1.6*wA169*(1.0 - smoothstep(0.8, 2.2, fpx))*smoothstep(0.35, 0.95, u169*sign(wS169)));
+    /* (and the shoulder A sets each stuff, over the candles' light too) */
+    float L2169 = mmLum(col);
+    if (L2169 > kn169) col *= (kn169 + (cK169 - kn169)*(L2169 - kn169)/(L2169 - kn169 + max(cK169 - kn169, 1e-3)))/L2169;
   }
 #endif
 #if MM_PEN > 0

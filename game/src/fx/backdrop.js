@@ -1582,6 +1582,7 @@ export class Backdrop {
         uFitK: { value: 1 },               // (round 37: pal.fitGain -- a fitting's glass and burner)
         uNear88: { value: new THREE.Vector4(0, 0, 0, 9) },   // (round 61 repair 88: see syncCamera)
         uCand88: { value: new THREE.Vector4(0, 0, 0, 0) },   // (round 61 repair 88: pal.candleStone's candelabrum -- syncCamera)
+        uCand169: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },   // (round 61 repair 169 D: the Heart's standing candelabra -- build)
         /* WHICH WAY THE LENS FACES, as its right vector in XZ (MADDER, round
            11). A prop is a drawn flat and it is drawn FRONT-ON, so when a
            vantage turns the camera the flats turn with it -- a cabinet drawn
@@ -2968,6 +2969,15 @@ export class Backdrop {
     this._cases88 = placed.filter((p) => p.shape === 8 && !p.hang);   // (round 61 repair 88: syncCamera's near case)
     this._cands88 = placed.filter((p) => p.shape === 85 && !p.hang && p.h > 1.2);   // (and its standing candelabra,
     this._statues88 = placed.filter((p) => p.shape === 31 && !p.hang);              //  and the statues they may stand by)
+    /* (round 61 repair 169 D: in the Heart, the first two of those standing
+       candelabra, at their flames' height, for the warm light PROP_FRAG
+       lays on the cabinets, settles and statues near them; none elsewhere.
+       Reads no rand.) */
+    {
+      const c169 = this.propMat.uniforms.uCand169.value;
+      for (const v of c169) v.set(0, 0, 0, 0);
+      if (pal.regionKey === 'heart') this._cands88.slice(0, 2).forEach((p, i) => c169[i].set(p.x, (p.y || 0) + 0.92 * p.h, p.z, 1));
+    }
     /* (round 61 repair 127b C: the Bathhouse's COPPER baths on their feet --
        shape 32 under seed 20, of the copper kind as PROP_FRAG's wgBtKind
        deals it -- for the wet tiles to mirror, syncCamera) */
