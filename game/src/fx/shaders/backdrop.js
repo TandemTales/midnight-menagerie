@@ -247,6 +247,16 @@ precision highp float;
 #ifndef MM_FOOT93
 #define MM_FOOT93 0
 #endif
+/* ROUND 61 REPAIR 167 A: the glass's beaded drops, in every glasshouse
+   program but the palm house's (subject 22: see wallH). No new variant. */
+#if defined(MM_SUBJ)
+#if MM_SUBJ == 22
+#define MM_DROP167 0
+#endif
+#endif
+#ifndef MM_DROP167
+#define MM_DROP167 1
+#endif
 /* ROUND 28: THE ONE MANSION -- the house behind the Pumpkin Grounds (11)
    and the Graveyard (R25W 4), rebuilt once for both at UI/mainMenu.png's
    level. The title's house (program 0, R25W 0) compiles as it did. */
@@ -5009,6 +5019,16 @@ vec3 gGhEmit = vec3(0.0);
    is not lit by the room's lamps as plaster is (the "teal haze") */
 float gGhPane = 0.0;
 vec3 gGhGlassC = vec3(0.0);
+/* (round 61 repair 167 A, B: what this pixel's pane gives back of the
+   lamps' light (its own catch, on bare glass only), what it gives of its
+   own (the moon, the mist, the night sky), and how much the garden's dark
+   shapes behind it darken it) */
+float gGhLk = 0.0;
+vec3 gGhR = vec3(0.0);
+float gGhDk = 1.0;
+/* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
+   the edge that looks +x, -x, up, down) */
+vec4 gGhEd = vec4(0.0);
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -14062,11 +14082,17 @@ float wallH(vec2 q, out float occ){
     /* the rectangular lights stop under the springing: the head has its fan */
     fanIn = max(fanIn, max(ghHeadZ, ghBandZ));
     /* NIGHT GLASS, each pane its own */
-    vec2 ghPi = vec2(floor(q.x/1.05 + 0.5), floor((q.y - 0.9)/1.35 + 0.5));
+    /* (round 61 repair 167 A: between the bars. The glazing bars stand at
+       whole multiples of the 1.05 x 1.35 m light (mx, my), and the pane was
+       counted from half a light along -- so each "pane" changed its glass
+       across the middle of the drawn one, four quarter-panes to a light,
+       and its streak and its crack ran through the bar. Counted from the
+       bars now, each light is one pane, and its own value a wider step) */
+    vec2 ghPi = vec2(floor(q.x/1.05), floor((q.y - 0.9)/1.35));
     if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + floor(ghAng/0.5236), 91.0 + step(ghR*0.36, ghRr));
     float ghH1 = mmHash21(ghPi + uSeed*3.3), ghH2 = mmHash21(ghPi*1.7 + 4.1 + uSeed);
-    vec2 ghPq = vec2(fract(q.x/1.05 + 0.5), fract((q.y - 0.9)/1.35 + 0.5));
-    vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.86 + 0.28*ghH1);
+    vec2 ghPq = vec2(fract(q.x/1.05), fract((q.y - 0.9)/1.35));
+    vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
     ghGlass *= 0.80 + 0.40*smoothstep(1.0, uCeil, q.y);
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
@@ -14321,6 +14347,110 @@ float wallH(vec2 q, out float occ){
     float ghPane = clear*ghTop*(1.0 - ghRib)*(1.0 - ghHeadIron)*(1.0 - ghScroll)*(1.0 - r73Bk);
     vec3 ghIron = vec3(0.030, 0.034, 0.034);
     float ghIronM = clamp(ghRib + ghHeadIron + ghScroll, 0.0, 1.0);
+    /* ROUND 61 REPAIR 167 A: THE PANES TAKE LIGHT. Both survey-54 judges on
+       the glass back wall: "every pane is the same value", "no light comes
+       through the glass". Old glass is not one flat sheet: each pane is set
+       at its own slight angle, so each gives back its own share of what is
+       in front of it. By the pane's own hashes, never a stamp and
+       never noise: one pane in three takes the lamps' light (main()'s eG167,
+       the light they lay on the glass, so it is warm by the lantern and cold
+       where only the moon's key reaches) as a broad soft streak across it,
+       the rest only a breath of it; one in two of the upper panes a cool
+       sheen of the moon falling from its top; the dark ones the room's warm
+       interior faint and low in them. And one pane in four is MISTED at a
+       lower corner -- condensation, a softer, lighter patch with a few crisp
+       drops beaded in it, each a clear dark bead with its point of light.
+       The dark panes keep their dark: everything here is added to the glass
+       by the pane's catch, nothing lifts a pane that catches nothing. */
+    {
+      float g167 = ghPane*(1.0 - ghCrack*0.5);
+      float hA = fract(ghH1*5.31 + ghH2*2.17);
+      float hB = fract(ghH2*7.30 + ghH1*1.70);
+      float hC = fract(ghH1*3.70 + ghH2*1.30 + 0.5);
+      float st = 0.22 + 0.78*smoothstep(0.36, 0.04, abs(ghPq.x*(0.55 + 0.50*hB) - ghPq.y*0.60 + 0.40*hA - 0.22));
+      float kL = 0.08 + 0.92*smoothstep(0.62, 0.90, hA);
+      float kM = smoothstep(0.48, 0.78, hB)*smoothstep(2.6, uCeil - 0.6, q.y)*(0.45 + 0.55*ghPq.y);
+      float kLk = kL*st*0.040;
+      vec3 r167 = vec3(0.30, 0.40, 0.50)*0.034*kM*st
+                + vec3(1.00, 0.66, 0.38)*0.0055*(1.0 - kL)*(1.0 - 0.6*ghPq.y)*(0.4 + hB);
+      /* the mist: a lower corner of the pane, its edge a soft wave */
+      float sd = step(0.5, fract(hC*3.1));
+      vec2 cm = vec2(mix(ghPq.x, 1.0 - ghPq.x, sd)*1.05, ghPq.y*1.35);
+      float rM = 0.26 + 0.20*fract(hC*7.7);
+      float dM = length(cm*vec2(1.0, 1.30)) + 0.03*sin(cm.x*17.0 + cm.y*11.0 + hC*6.0);
+      float mist = step(0.74, hC)*(1.0 - smoothstep(rM - 0.14, rM + 0.03, dM))
+                 *step(q.y, max(uCeil - 2.25, 3.0) - 0.80);
+      /* its beads: two crisp drops in it, each pane's own (by its hash),
+         a clear dark bead with the point of light at its top. (Not in the
+         palm house, subject 22: its lower panes stand dark behind the
+         gallery, where a drop is not seen, and its program pays for its link
+         budget so) */
+      float bead = 0.0, spk = 0.0;
+#if MM_DROP167
+      vec2 dp1 = cm - vec2(0.10 + 0.30*fract(hC*11.3), 0.07 + 0.16*fract(hC*17.9));
+      vec2 dp2 = cm - vec2(0.18 + 0.16*fract(hC*23.7), 0.20 + 0.12*fract(hC*29.3));
+      float dr = 0.032, aa = max(gAAx, 1e-4);
+      float b1 = clamp(0.5 - (length(dp1) - dr)/aa, 0.0, 1.0), b2 = clamp(0.5 - (length(dp2) - dr*0.8)/aa, 0.0, 1.0);
+      bead = max(b1, b2)*step(0.74, hC)*(1.0 - smoothstep(rM - 0.02, rM + 0.10, dM));
+      vec2 dp = b1 > b2 ? dp1 : dp2;
+      spk = clamp((dp.y - 0.5*dp.x)/dr*1.6 - 0.55, 0.0, 1.0)*bead;
+#endif
+      r167 += vec3(0.030, 0.036, 0.038)*mist*0.55*(1.0 - bead);
+      r167 += vec3(0.10, 0.12, 0.13)*spk;
+      kLk += 0.030*mist*0.55*(1.0 - bead) + 0.10*spk;
+      /* ROUND 61 REPAIR 167 B: THE GARDEN BEYOND. Both judges asked for "a
+         moonlit garden seen through the glass": the night outside, dim and
+         low in contrast so the glass still reads as glass, but a garden --
+         the moonlit sky, cooler and lighter toward the top, and against it,
+         black-green, the garden wall's coping with a pier every 5.6 m, a
+         line of tree crowns each its own height and spread in three lobes,
+         and a palm in one 7.7 m reach in two standing over them, its seven
+         fronds falling away from the crown. A painted layer behind the
+         panes (no parallax), every edge a pixel wide, so the bars cut
+         across it crisply; misted glass shows it softer. */
+      {
+        float gx = uFar > 0.5 ? q.x - uSize.x*0.5 : q.x + 17.0;
+        float gy = q.y;
+        float gpx = max(max(gAAx, gAAy), 1e-4);
+        float pcx = abs(gx - (floor(gx/5.6) + 0.5)*5.6);
+        float dS = gy - 2.75 - 0.40*step(pcx, 0.24) - 0.06*step(pcx, 0.30);
+        /* (each crown, its lobes and its jitter, reaches under 1.8 m from
+           its 3.6 m cell's middle: the pixel's own cell is the only one that
+           can cover it) */
+        {
+          float c = floor(gx/3.6);
+          float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3);
+          float r = 0.80 + 0.25*th2;
+          vec2 v = vec2(gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6, gy - 4.3 - 1.9*th + r);
+          float d = length(v) - r;
+          d = min(d, length(v + vec2(-0.60*r, 0.50*r)) - 0.80*r);
+          d = min(d, length(v + vec2(0.66*r, 0.40*r)) - 0.74*r);
+          d = min(d, max(abs(v.x) - 0.09, v.y));
+          dS = min(dS, d + 1e3*step(th, 0.18));
+        }
+        float pc = floor(gx/7.7);
+        float hp = mmHash11(pc*2.71 + 9.0);
+        float ptop = 5.9 + 1.5*fract(hp*3.7);
+        float px0 = (pc + 0.5)*7.7 + (fract(hp*5.3) - 0.5)*2.6;
+        float ln = (fract(hp*11.0) - 0.5)*0.9;
+        float tt = clamp((gy - 2.4)/(ptop - 2.4), 0.0, 1.0);
+        float dP = max(abs(gx - px0 - ln*tt*tt) - 0.12 + 0.04*tt, gy - ptop);
+        vec2 pv = vec2(gx - px0 - ln, gy - ptop);
+        float pr = length(pv);
+        float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
+        float LF = 1.7 + 0.5*fract(hp*7.9);
+        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF));
+        dS = min(dS, dP + 1e3*step(hp, 0.35));
+        float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
+        /* the sky lights the glass a little, most toward the top; where the
+           garden stands against it the night glass is darker than bare */
+        vec3 sky = mix(vec3(0.004, 0.007, 0.008), vec3(0.020, 0.029, 0.041), smoothstep(2.6, uCeil + 0.4, gy));
+        r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
+        gGhDk = 1.0 - 0.50*sil*g167*(1.0 - 0.55*mist);
+      }
+      gGhR = r167*g167;
+      gGhLk = kLk*g167;
+    }
     gCol = mix(gCol, ghGlass, ghPane);
     gCol = mix(gCol, ghIron*(1.0 - 0.45*r75Sh)*(1.0 + 0.9*(1.0 - smoothstep(0.0, 0.03, abs(ghRibD + 0.02)))*ghRib), ghIronM);
     gColAmt = max(gColAmt, max(ghPane*0.92, ghIronM));
@@ -14375,7 +14505,36 @@ float wallH(vec2 q, out float occ){
                    * clear * (1.0 - fanIn) * step(0.01, uGable) * (1.0 - r75Occ));   // iron under glass only
     /* ...and the iron IS the ink: laid directly (gInk), at the bar's own
        coverage, so every bar is the same dark stroke */
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 167 C: THE IRON, ROUND AND RECEDING. Both survey-54
+       judges: the bars "thin, even and crisp from the nearest bay to the
+       farthest", "a grid drawn over fog". A glazing bar is a round iron
+       rod: the face turned to a light takes a thin lit edge -- the pixel
+       just inside its edge -- and the face turned away stays dark. Here
+       each bar's four faces (and each rib's two) are marked for main(),
+       which lights the face toward the lamps warm and the face toward the
+       moon, above and across from them, cool. And the iron recedes: where
+       a metre of wall is fewer pixels the bar's ink is lighter in weight
+       (0.92 near, 0.80 at the back wall's distance), never under it, so
+       it is never a hairline and never gone. */
+    float kD167 = 1.0 - 0.13*smoothstep(0.012, 0.034, max(bpx, bpy));
+    gInk = max(gInk, barM * step(0.01, uGable) * 0.92 * kD167);
+    {
+      float kS = clear*(1.0 - fanIn)*(1.0 - r75Occ)*step(0.01, uGable);
+      float sX = (fract(q.x/1.05 + 0.5) - 0.5)*1.05;
+      float sY = (fract((q.y - 0.9)/1.35 + 0.5) - 0.5)*1.35;
+      /* (a bar under two pixels wide is too fine to be lit on one face and
+         dark on the other: its faces take the light as it widens to three) */
+      float eX = clamp(1.0 - (bhx - abs(sX))/bpx, 0.0, 1.0)*bX*(1.0 - bY)*kS*smoothstep(1.5, 3.5, 2.0*bhx/bpx);
+      float eY = clamp(1.0 - (bhy - abs(sY))/bpy, 0.0, 1.0)*bY*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
+      /* a rib's two faces: the pixel inside its inked edge */
+      float eR = clamp(1.0 - abs(ghRibD - 2.2*ghPx)/(1.2*ghPx), 0.0, 1.0)*ghRib*(1.0 - r73Bk);
+      gGhEd = vec4(eX*step(0.0, sX) + eR*step(ghBx, 0.0), eX*step(sX, 0.0) + eR*step(0.0, ghBx),
+                   eY*step(0.0, sY), eY*step(sY, 0.0));
+    }
+#else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
+#endif
     gInk = max(gInk*(1.0 - r75Occ), r75Ink);   // (repair 75: only the basket's own ink over it)
     h += (1.0 - smoothstep(0.05, 0.16, abs(q.y - 0.90))) * 0.9 * clear;      // sill
 #if MM_R25W == 3
@@ -15639,7 +15798,13 @@ void main(){
      program 15 is the Kennels' alone (subject 'kennel'), whose palette hangs
      no paper, damask 0, so uDamask is 0 whenever it draws: pixel for pixel
      the same, paid toward the stalls' lamps and nameplates) */
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15
+  /* (round 61 repair 167 part 0, the link budget: and out of the
+     greenhouse's three -- MM_R25W 3 is built only with MM_ARCH 1, glass,
+     whose paper damaskFor sets to 0 in the same applyPalette that picks the
+     program, whatever the palette asks, so uDamask is 0 whenever they draw:
+     pixel for pixel the same, paid toward the glass wall's panes, the
+     garden through them and the iron's lit edges) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
@@ -15725,6 +15890,12 @@ void main(){
   float solidL = smoothstep(0.25, 0.85, h);
   if (uArch < 4.5 || solidL > 0.0)
 #endif
+#if MM_R25W == 3
+  /* (round 61 repair 167: the light the lamps lay at this pixel, summed for
+     the glass to give back, and which way the nearer of them lies along
+     the wall -- the side of a glazing bar it lights, read off its rise) */
+  vec3 eG167 = vec3(0.0);
+#endif
 #if MM_ROOMS == 8
   if (litW)
 #endif
@@ -15734,6 +15905,9 @@ void main(){
     vec2 d = q - L.xy;
     float dist = length(d);
     float att = mmAtten(dist, L.z, L.w);
+#if MM_R25W == 3
+    eG167 += uLightCol[i]*att;
+#endif
     vec3 ldir = normalize(vec3(-d, 3.0));         // toward the light, out of the wall
     float ndl = mmWrapNdL(nrm, ldir, 0.35);
 #if MM_ROOMS == 8
@@ -15929,6 +16103,10 @@ void main(){
      it, so it keeps its own dark and gives back only the moon) */
   col = mix(col, gGhGlassC * uGain * 1.4, clamp(gGhPane, 0.0, 1.0) * 0.93 * (1.0 - clamp(sOcc, 0.0, 1.0)));
   col += gGhEmit * uGain;          // (round 29: the moon in the glasshouse's glass)
+  /* (round 61 repair 167 A, B, see wallH: the garden's shapes darken the
+     glass behind it, and each pane gives back its own light and the light
+     the lamps lay on it, by its own catch) */
+  col = col*gGhDk + (gGhR + eG167*gGhLk)*uGain;
 #endif
 #if MM_ROOMS == 12
   /* the hot room's steam, in wisps and in the plume off the stones: a veil
@@ -16897,6 +17075,19 @@ void main(){
 #endif
   col *= 1.0 - max(drawn.x, gInk * wDraw) * uInk;
   col += col * drawn.y * uLip;
+#if MM_R25W == 3
+  /* (round 61 repair 167 C, see wallH: the iron's lit faces -- the face of
+     each bar and rib turned to the lamps takes their light, warm by the
+     lantern, and the face turned to the moon, across from them and on the
+     bars' tops, its cool; the face between stays the iron's dark) */
+  {
+    float sL = step(0.0, dFdx(mmLum(eG167))*dFdx(q.x));     // (the lamps' light rises toward them)
+    vec4 e = gGhEd;
+    float eLamp = mix(e.y, e.x, sL), eMoon = mix(e.x, e.y, sL);
+    vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
+    col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
+  }
+#endif
 
 #if MM_ROOMS == 20 || MM_R25W == 2 || MM_R25W == 3
   /* ROUND 61 REPAIR 92: THE FAR WALL'S FOOT, a skirting (the wing's own: the
