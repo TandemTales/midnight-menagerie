@@ -33450,6 +33450,9 @@ uniform vec2  uYaw;      // the lens's right vector in XZ; see PROP_VERT
 uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
 uniform vec4  uCand88;   // (round 61 repair 88: a kind's candlelit statue -- its xz, its die's and its top's share of the flames; 0 = none)
+#if MM_SH85
+uniform vec4  uCand169[2];   // (round 61 repair 169 D: the Heart's standing candelabra -- their flames' x, y, z and 1; 0 = none. Backdrop.build)
+#endif
 uniform vec4  uLights[5];      // xyz world, w radius
 #if MM_SH8 && MM_WINGS == 4
 uniform vec4  uPost166[2];     // (round 61 repair 166 D: the passage's lamp-posts' lamps, world x, y, z and 1 -- Backdrop._placeAjar)
@@ -35325,6 +35328,9 @@ float gStInk = 0.0, gStMoon = 0.0;
    1 everywhere else; written only where MM_SH85 is, the Heart's program) */
 #if MM_SH85
 float gR37Sh = 1.0;
+float gSt169U = 0.0;   // (round 61 repair 169 D: across the statue, screen left -1 to right 1 -- stDrawG)
+float gCb169B = 0.0;   // (round 61 repair 169 E: the cabinet's glazing bars, stiles out -- the shape-5 albedo block)
+float gCb169G = 0.0;   // (and a glint of a thing behind a pane, 0-1)
 /* (round 61 repair 47: a fold of carved cloth as a FACET, not a cosine --
    "soft cut-outs", surveys 21 and 22. ph counts folds (a whole number in
    each trough), pxp is the pixel in folds. The trough a dark line a pixel
@@ -35371,6 +35377,11 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      they were: the hem breaks out over the plinth, the cloth pooling, and
      the robe's outline is cut by its folds -- not a tube) */
   hw += 0.040*smoothstep(0.26, 0.0, y) + 0.010*sin(y*17.0 + seed*2.0)*smoothstep(0.95, 0.20, y);
+  /* (round 61 repair 169 C, survey 54's judge 1: "the statue's outline is
+     soft and unbroken, with no carved undercuts" -- where a fold of the
+     robe reaches the edge it breaks it, a notch cut in and out again, each
+     side at its own place) */
+  hw -= 0.018*smoothstep(0.55, 1.0, sin(y*11.0 + seed*3.1 + 1.7*sign(q.x)))*smoothstep(0.92, 0.30, y);
 #endif
   float hemY = 0.025 + 0.014*sin(qx*42.0 + seed);
   float robe = max(abs(qx) - hw, max(hemY - y, y - 0.92));
@@ -35429,10 +35440,10 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
      in it -- one carved mass round the stick arms and the boxed shoulders */
   {
     float vt = clamp((1.60 - y)/0.62, 0.0, 1.0);
-    float vHW = mix(0.100, 0.262, smoothstep(0.0, 0.42, vt)) + 0.012*sin(y*28.0 + seed);
+    float vHW = mix(0.100, 0.262, smoothstep(0.0, 0.42, vt)) + 0.012*sin(y*28.0 + seed) + 0.022*abs(fract(y*4.6 + seed*0.37 + 0.31*sign(qx)) - 0.5)*smoothstep(1.40, 1.20, y);   // (repair 169 C: the mantle's edge broken where its folds fall)
     float vHem = 0.98 + 0.05*cos(qx*22.0 + seed) - 0.06*smoothstep(0.10, 0.26, abs(qx));
     veil = max(abs(qx - 0.008) - vHW, max(y - 1.585, vHem - y));
-    veil = min(veil, stEll(vec2(qx - 0.004, y - 1.498), vec2(0.108, 0.118)));
+    veil = min(veil, stEll(vec2(qx - 0.004, y - 1.506), vec2(0.110, 0.128)));   // (repair 169 C: the hood drawn up a little over the crown)
   }
 #endif
   float fig = min(min(min(robe, foot), min(torso, neck)), min(min(head, bun), min(arms, min(gath, gar))));
@@ -35501,7 +35512,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   stLay(col, ink, robe, rc, px, 0.95);
   ink *= 1.0 - stIn(torso + 0.002, px)*step(y, 0.95);
 #if MM_SH85
-  ink = max(ink, smoothstep(0.20, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.50);   // (repair 47: 0.85 -- with the facet's own line, a black cord)
+  ink = max(ink, smoothstep(0.20, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.66);   // (repair 47: 0.85 -- with the facet's own line, a black cord; repair 169 C: 0.50 -> 0.66, the undercut)
 #else
   ink = max(ink, smoothstep(0.12, 0.0, crest)*smoothstep(0.92, 0.70, y)*stIn(robe, px)*0.55);
 #endif
@@ -35596,17 +35607,36 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     stLay(col, ink, veil, vc, px, 0.95);
     ink = max(ink, smoothstep(0.16, 0.0, vf)*stIn(veil, px)*smoothstep(1.50, 1.30, y)*0.55);
     float faceO = stEll(hc*vec2(1.0, 0.92) - vec2(0.004, -0.006), vec2(0.064, 0.090));
-    col *= 1.0 - 0.55*stIn(faceO - 0.030, px)*(1.0 - stIn(faceO, px));
-    stLay(col, ink, faceO, fc*1.22*(1.0 - 0.25*smoothstep(-0.02, 0.0, faceO + 0.012)), px, 0.80);
+    /* ROUND 61 REPAIR 169 C: A HOODED MOURNER, HER HANDS FOLDED. Survey
+       54's judge 1: the statues are "a smooth draped lump with no head,
+       hands or face ... a sack on a plinth". The hood's front edge rolled
+       and lit round the opening, inside it the hood's own deep shade; the
+       face under it in shadow to the nose, only the lower face taking a
+       little light; and the two hands folded at the front over the robe,
+       come out from under the mantle -- each forearm and hand a lit
+       rounded form, the one over the other, with the deep shade they
+       throw on the robe under them and a cut between them. */
+    float hR169 = stIn(faceO - 0.036, px)*(1.0 - stIn(faceO - 0.018, px));
+    col *= (1.0 + 0.45*hR169*smoothstep(-0.06, 0.02, hc.y))*(1.0 - 0.72*stIn(faceO - 0.018, px)*(1.0 - stIn(faceO, px)));
+    stLay(col, ink, faceO, fc*1.22*(1.0 - 0.25*smoothstep(-0.02, 0.0, faceO + 0.012))*(1.0 - 0.80*smoothstep(-0.085, 0.0, hc.y)), px, 0.30);
+    float hU169 = stEll(qy - vec2(0.020, 1.028), vec2(0.046, 0.036));
+    float hd169 = min(min(stEll(qy - vec2(-0.014, 1.044), vec2(0.050, 0.040)), hU169),
+                      min(mmSeg2(qy, vec2(-0.120, 1.150), vec2(-0.030, 1.050), 0.030), mmSeg2(qy, vec2(0.130, 1.140), vec2(0.035, 1.030), 0.028)));
+    float hS169 = stIn(min(stEll(qy - vec2(-0.014, 1.008), vec2(0.054, 0.044)), stEll(qy - vec2(0.020, 0.990), vec2(0.050, 0.040))), px)*(1.0 - stIn(hd169, px));
+    col *= 1.0 - 0.62*hS169;
+    stLay(col, ink, hd169, mar*(0.55 + 0.60*smoothstep(1.00, 1.08, y))*(1.0 + 0.30*kq*clamp(qx/0.10, -1.0, 1.0)), px, 0.25);
+    col *= 1.0 - 0.45*(1.0 - smoothstep(0.0, 1.2*px, abs(hU169)))*stIn(hd169, px)*step(1.028, y);
     vOn = stIn(veil, px)*(1.0 - stIn(faceO - 0.030, px))*smoothstep(1.47, 1.36, y);
   }
 #endif
   /* the fingers of the hand at her breast, three cuts */
   ink = max(ink, smoothstep(0.35, 0.0, abs(fract((qx - haL.x)*55.0) - 0.5))*stIn(handL, px)*step(qy.y, haL.y + 0.012)*0.45);
   /* the wreath: its leaves in two rows round the ring, lit on top */
+#if MM_SH85 == 0   /* (round 61 repair 169, the link budget: the Heart's mourner has no wreath -- gar is 1e3 there, so this laid exactly nothing -- and its atan and sine are not compiled into the Heart's program) */
   float wa = atan(wc.y, wc.x);
   vec3 wreath = mar*(0.55 + 0.35*smoothstep(-0.08, 0.08, wc.y))*(0.75 + 0.35*abs(sin(wa*9.0 + (wr0 - 1.0)*20.0)));
   stLay(col, ink, gar, wreath*1.15, px, 0.45);
+#endif
 #if MM_SH85
   {
     /* (round 37 graft, CARNELIAN's) CARVED, not cut out: the half turned
@@ -35619,11 +35649,12 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     float wHalf = y < 0.92 ? hw : hwT;
     float sideF = clamp(qx/max(wHalf, 0.05), -1.4, 1.4)*kq;
     float inFig = stIn(fig, px);
+    gSt169U = mix(clamp(q.x/0.34, -1.0, 1.0), clamp(qx/max(wHalf, 0.05), -1.0, 1.0), inFig)*mir;   // (repair 169 D: across the figure or its plinth)
     float core = smoothstep(-0.02, -0.40, sideF)*(1.0 - 0.40*smoothstep(-0.85, -1.15, sideF));
     float sh = 1.0 - 0.58*core*inFig;
     sh *= 1.0 - 0.30*exp(-pow((sideF + 0.12)/0.09, 2.0))*inFig;
     float inRobe = stIn(robe, px)*(1.0 - stIn(min(torso, arms), px));
-    sh *= mix(1.0, 0.58 + 0.62*crest, inRobe*smoothstep(0.92, 0.55, y));
+    sh *= mix(1.0, 0.40 + 0.84*crest, inRobe*smoothstep(0.92, 0.55, y));   // (repair 169 C: 0.58 + 0.62 -- the folds' undercuts deep, their ridges lit)
     float rec = exp(-pow((y - 1.10)/0.05, 2.0))*smoothstep(0.10, 0.16, abs(qx))
               + exp(-pow((y - 0.05)/0.05, 2.0))
               + exp(-pow((q.y - 0.625)/0.025, 2.0))*stIn(pDie, px);
@@ -35644,7 +35675,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
        shadow of its own upper and key-side edges and a lit line along the
        two that face the light; the base's top edge lit; a dark line where
        it stands on the boards) */
-    sh *= mix(1.0, 0.66 + 0.56*vfK, vOn);
+    sh *= mix(1.0, 0.48 + 0.78*vfK, vOn);   // (repair 169 C: 0.66 + 0.56)
     {
       float onPl = stIn(plinth, px)*(1.0 - inFig);
       float pl = 1.22;
@@ -50221,6 +50252,25 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     /* THE BACK, buttoned on a staggered diamond: each button a dimple, with a
        raised ring of gathered cloth round it. */
     float back = pB(uv.y, 0.330, 0.720) * (1.0 - smoothstep(0.215, 0.258, abs(uv.x - 0.5)));
+#if MM_SH85
+    /* ROUND 61 REPAIR 169 B: THE HEART'S CHAIRS TUFTED, NOT MESHED. Survey
+       54's judge 1: "the chair backs carry a fine regular grid that aliases
+       into a mesh pattern at 1280x800", "the chairs read as metal cages" --
+       the 13.5 cm lattice of dimples and rings, eight pixels a button across
+       the hall. A deep-buttoned back is a FEW buttons, three to a row 24 cm
+       apart, the rows 11 cm, staggered, and the cloth between each four of
+       them a pad domed up between its buttons and drawn down into each,
+       so the folds run from button to button; each button dark in its
+       pad. Laid only where a row is four pixels or more (pRes), so
+       it never comes back a grid; under that the back is one padded
+       surface. The Heart's program only. */
+    vec2  s169 = vec2(m.x/0.12, (m.y - 0.52*msz.y)/0.11);
+    vec2  fr169 = fract(0.5*vec2(s169.x + s169.y, s169.x - s169.y)) - 0.5;
+    float bres = pRes(0.11, max(mpp.x, mpp.y))*back;
+    vec2  bc = vec2(length(0.5 - abs(fr169)));   // (to the nearest button, in pads)
+    float bt169 = 1.0 - smoothstep(0.06, 0.17, bc.x);
+    h += (0.032*(1.0 - 2.0*dot(fr169, fr169)) - 0.028*bt169)*bres;
+#else
     float bp = 0.135;                                        // metres between buttons
     float brow = floor(m.y/bp);
     vec2  bc = vec2(mod(m.x + 0.5*bp*mod(brow, 2.0), bp) - bp*0.5,
@@ -50228,6 +50278,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float bres = pRes(bp, max(mpp.x, mpp.y));
     h -= 0.040 * (1.0 - smoothstep(0.004, 0.022, length(bc))) * back * bres;
     h += 0.016 * pR(length(bc) - 0.038, 0.016) * back * bres;
+#endif
     // the arms: rolled, so a roll along the top and a channel against the seat
     float arm = min(mmBox(p - vec2(-0.300, 0.315), vec2(0.070, 0.145), 0.050),
                     mmBox(p - vec2( 0.300, 0.315), vec2(0.070, 0.145), 0.050));
@@ -50239,7 +50290,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h += 0.016 * pB(uv.y, 0.128, 0.150);
     h -= 0.020 * pR(uv.y - 0.126, 0.005);
     tint -= 0.40 * smoothstep(0.135, 0.02, uv.y);
+#if MM_SH85
+    tint -= 0.45 * bt169 * bres;   // (repair 169 B: the button's dark in its pad)
+#else
     tint -= 0.22 * back * (1.0 - smoothstep(0.0, 0.055, length(bc)));
+#endif
 
 #endif
 #if MM_SH1
@@ -54083,6 +54138,18 @@ void main(){
        Foyer's cabinet -- 180 px, in the dark end of a dim room -- crushed the
        whole carcass to black. Measured by cropping it at 2x and looking: the
        joinery was correct and invisible. */
+#if MM_SH85
+    /* (round 61 repair 169 E: the Heart hands its glazing bars on, and one
+       pane in three a glint of something on the shelf behind it -- a round
+       highlight off the pane's middle, its place in the pane by hash) */
+    gCb169B = clamp(bars, 0.0, 1.0)*(1.0 - clamp(stile, 0.0, 1.0));
+    {
+      vec2  c169 = floor(vec2(vUv.x*4.0, vUv.y*5.0));
+      float h169 = mmHash11(c169.x*7.13 + c169.y*3.71 + vSeed*1.7);
+      vec2  g169 = (vec2(fract(vUv.x*4.0), fract(vUv.y*5.0)) - vec2(0.30 + 0.40*fract(h169*13.0), 0.38))*vec2(vSize.x/4.0, vSize.y/5.0);
+      gCb169G = step(0.66, h169)*(1.0 - smoothstep(0.016, 0.016 + 1.2*max(mpp.x, mpp.y), length(g169)))*step(0.11, vUv.y)*step(vUv.y, 0.92);
+    }
+#endif
     albedo *= 1.0 - bars * 0.44;
     albedo *= 1.0 - clamp(stile, 0.0, 1.0) * 0.38;
     albedo *= 1.0 - (1.0 - smoothstep(0.0, 0.015, abs(vUv.y - 0.095))) * 0.46;
@@ -56085,6 +56152,83 @@ void main(){
     float qy88 = sp.y*2.44/max(vSize.y, 1e-3);                 // stDrawG's q.y
     float on88 = (1.0 - step(0.755, qy88))*(1.0 - step(0.9, length(uCand88.xy - vWorld.xz)));
     col += albedo*gR37Sh*vec3(1.00, 0.72, 0.44)*mix(uCand88.z, uCand88.w, step(0.668, qy88))*on88*uGain;
+  }
+  /* ROUND 61 REPAIR 169 A: THREE OBJECTS, THREE MATERIALS, THREE VALUES.
+     Survey 54's judge 1 on the Heart's back-right cluster: "a grey heap. A
+     grey cabinet, a grey veiled statue, two grey wire-mesh chairs and a
+     lamp post all overlap at the same value and hue ... one milky blue-grey
+     band", nothing separating from the panelling. Each of them took the
+     wing's one stone albedo and the hall's light at one value. Now each is
+     its own stuff, on the light it already has: the statues pale marble,
+     the lightest of the three; the chairs the house's deep wine velvet,
+     mid-dark and saturated; the cabinets dark mahogany, the darkest and
+     warm. The light keeps its pattern -- each is the lit colour's own
+     luminance, through a curve about the object's own middle value that
+     takes its darks down and keeps its lit planes, in the material's hue.
+     The marble is lifted; the velvet and the mahogany are never brighter
+     than the stone they replace, and in a lamp's full light each keeps
+     under a shoulder of its own (0.85 and 0.55 of the prop's ceiling),
+     with a little less of the hue, so a lit cabinet is lit mahogany and
+     not a white or a salmon box.
+     Every cabinet, settle and statue the Heart's program draws. */
+  if (vShape < 0.5 || (vShape > 4.5 && vShape < 5.5) || (vShape > 30.5 && vShape < 31.5)) {
+    float ch169 = step(vShape, 0.5), cb169 = step(4.5, vShape)*step(vShape, 5.5), st169 = 1.0 - ch169 - cb169;
+    float L169 = max(mmLum(col), 1e-5);
+    float Ln169 = L169*min((ch169*0.80 + cb169*0.55 + st169*1.90)
+                * pow(L169/(uPropMax*(ch169*0.22 + cb169*0.20 + st169*0.40)), ch169*0.30 + cb169*0.40 + st169*0.25), 1.0 + 2.0*st169);
+    float cK169 = pMx*(ch169*0.85 + cb169*0.55 + st169*1.00), kn169 = min(pKn, 0.55*cK169);
+    col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
+                    (ch169*0.62 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*(1.0 - st169)*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));
+    /* ROUND 61 REPAIR 169 B: ...and the velvet in a CARVED DARK-WOOD
+       FRAME. Judge 1: "tufted velvet chairs ... with carved dark-wood
+       frames, so they read as upholstery and not wire". The turned legs and
+       the seat rail, and round the buttoned back -- above the arms -- a
+       show-wood frame 8-10 cm across (|u| over 0.200 of the quad, the crest
+       over 0.700): the darker wood under the same light, its crest's upper
+       bead catching it in the pixel or two under the outline. */
+    float w169 = ch169*max(step(vUv.y, 0.150), step(0.46, vUv.y)*max(step(0.200, abs(vUv.x - 0.5)), step(0.700, vUv.y)));
+    col = mix(col, Ln169*vec3(0.80, 0.36, 0.19)*(1.0 + 0.90*(1.0 - smoothstep(1.0, 2.6, fpx))*step(0.70, vUv.y)), w169);
+    /* ROUND 61 REPAIR 169 D: THE CANDELABRA'S LIGHT ON THEM. Judge 1: "the
+       candelabra at x ~1140 is lit, but the cluster beside it gets no warm
+       light on its near faces and no rim light. It sits in flat ambient
+       grey" -- a standing candelabrum is not one of the room's five lamps,
+       so its flames lit nothing. Each of the two nearest (uCand169) lays
+       its warm light on these three, falling off over four or five metres:
+       on each thing's own stuff, by how its face turns to the flames'
+       side across the line of sight -- the statue by its own carved turn
+       (gSt169U), a chair or a cabinet across its width -- so the near face
+       takes the candles, the far side keeps its value and its stuff and
+       goes the moon's cool, and where the form turns away at the edge toward the
+       flames a thin warm rim inside the outline. On the objects only:
+       nothing here reaches the floor. */
+    float u169 = st169 > 0.5 ? gSt169U : (vUv.x - 0.5)*2.0;
+    /* (the flames' side across the line of sight taken on the lens's own
+       right vector, uYaw, and in metres, not over the distance: the link
+       budget -- a per-pixel normalize and two lengths cost 2 per cent) */
+    float wA169 = 0.0, wF169 = 0.0, wS169 = 0.0;
+    for (int j = 0; j < 2; j++) {
+      vec3  Lv = uCand169[j].xyz - vWorld;
+      float aL = uCand169[j].w/(1.0 + dot(Lv, Lv)*0.05);
+      float sL = clamp(dot(Lv.xz, uYaw)*0.8, -1.0, 1.0);
+      wA169 += aL; wF169 += aL*clamp(0.5 + 0.5*u169*sL, 0.0, 1.0); wS169 += aL*sL;
+    }
+    float f169 = wF169/max(wA169, 1e-4);
+    float rf169 = ch169*0.22 + cb169*0.16 + st169*0.50;
+    col *= mix(vec3(1.0), vec3(0.82, 0.98, 1.34), 0.85*(1.0 - f169)*min(1.0, wA169*2.5));
+    col += mix(ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93), vec3(1.39, 0.62, 0.33), w169)
+         *vec3(1.00, 0.64, 0.32)*rf169*pMx*(3.2*wF169*f169
+         + 1.6*wA169*(1.0 - smoothstep(0.8, 2.2, fpx))*smoothstep(0.35, 0.95, u169*sign(wS169)));
+    /* ROUND 61 REPAIR 169 E: GILT GLAZING. The cabinet's glazing bars were
+       dark wood on dark wood, so its doors read as a panel; in the Heart
+       they are gilt, a warm gold above the mahogany, brightest where the
+       candles reach -- and behind one pane in three a glint off something
+       on the shelf. On the cabinet only, inside its doors. Laid after the
+       mahogany's shoulder, which would hold gold down to the wood's value. */
+    /* (the shoulder A sets each stuff, over the candles' light too) */
+    float L2169 = mmLum(col);
+    if (L2169 > kn169) col *= (kn169 + (cK169 - kn169)*(L2169 - kn169)/(L2169 - kn169 + max(cK169 - kn169, 1e-3)))/L2169;
+    col = mix(col, pMx*vec3(1.42, 0.92, 0.40)*(0.55 + 0.45*f169*min(1.0, wA169*2.5)), cb169*gCb169B*0.80);
+    col += cb169*gCb169G*pMx*vec3(1.00, 0.84, 0.58)*1.60;
   }
 #endif
 #if MM_PEN > 0
