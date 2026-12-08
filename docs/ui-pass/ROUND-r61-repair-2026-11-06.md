@@ -4416,3 +4416,155 @@ Named next:
 - a clear terminator a little past the middle, a darker core, then faint reflected light at the far edge, so the cylinder turns hard but its pattern never vanishes (judge 2);
 - the red and blue tops calmer in value and saturation, as lantern-lit card (judge 1).
 - Judge 2 also asked for a contact shadow where each box sits on the one below: not done, by the standing rule.
+## Repair 159d: 159c's lid seams kept and made whole; the hatboxes' shadow side dark but patterned, a narrow core and a lift at the far rim (4-0, lids by 2; merged with 159c)
+
+Brief: `C:/UILOOP/s22/BRIEF-159d.md`. 159c lost 0-4 by 1: its seams won 4-0, but its far sides, "a pattern-less black", lost 4-0. 159d was built on 159c's branch with dev `d95dc039` merged in (`5b561154`, clean) and judged against dev, which had no 159c.
+
+- `b3c68e0c` A, the shadow side:
+  - the lit flank untouched;
+  - the core a narrow band (a -0.24 to -0.40) at 0.52 of the lit colour (TIP 0.73, 159c 0.45);
+  - past it, the far quarter back up to 0.72 (TIP 0.60, 159c 0.50), with 159c's warm bounce at the very edge;
+  - on the side the lantern leaves, the paper's figure carries more light (ivory share 0.60 -> 0.85, the ground 0.12 deeper), so the stripes, sprigs and dots stay legible.
+- `b3420900` B, the seam whole: 159c's seam was full depth over only one pixel's width of `dU`, so where the band's foot fell mid-pixel no pixel reached it, leaving a grey line of 15-28 on the lit left over the brightest paper. Now it is full from 0.5 to 1.5 px and gone by 2.3, at 0.98 off both the lit colour and the lantern's light.
+- `090cf969` C (159c's), the blue top's lamp sheen, kept untouched.
+
+Measured (motes off, TIP / 159c / 159d, all recaptured in one server session):
+- Far quarter at or above TIP on every box, with local contrast at or above TIP's (attic pink 6.6 (2.0) / 4.6 (1.5) / 10.7 (3.5)).
+- Core darker than TIP on every box (attic pink 12.8 / 5.4 / 8.4).
+- Edge 2.6-9.6 levels over the core.
+- Seam, darkest pixel per column: 8.5 / 2.5 / 1.1 (attic pink), 12.2 / 4.4 / 1.6 (archive pink); columns over 8: 59 / 11 / 2. The few left are where the gold cord crosses.
+- Lit lip identical to 159c's, about 0.5-1 below TIP's because of 159c's band turn.
+- Risk named by the builder: at 4x the far-side ivory stripes read a touch pale (saturation 0.81 -> 0.76 on the attic pink box). Neither judge saw it.
+
+Budget and tests:
+- Link, 6 rounds alternated: attic prop 9.42 -> 9.65 s (1.033), under 12 s.
+- Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = B in both rooms): **4-0 by 1; lids 4-0 by 2; turn 4-0 (by 2 in the attic with judge 2); tops = 4-0.**
+
+- The lids: the old "banded tubes", "lids melt into their sides"; the new seam "about 0-5 vs 13-27" (judge 2).
+- The turn: the new "lift a little at the far rim so the pink stripes and blue diamond pattern survive" (judge 2); the old is "the darker, flatter, more void-like of the two". Judge 1: the new far sides "darker than A's but the red stripes and green stitch marks still show faintly, not crushed to a void".
+- The archive's big blue box goes very dark (1-5) in the new build, but "its trellis and dots still read faintly at zoom" (judge 1).
+
+Named next:
+- a lit lip with a little overhang on each lid, so it reads as a thickness and not only a line (both);
+- the big blue archive box's far side kept off near-black, with warm reflected light at its far edge (judge 1);
+- wear: scuffed lid edges, a dented rim, paper lifting at the vertical seam strip (both);
+- the brightest tops (the archive's blue lid) warmer and a little darker, as lantern-lit card (judge 2).
+- Judge 2 also asked for a contact shadow between stacked boxes: not done, by the standing rule.
+
+Merged as `f1f6da75`. Verified on the base worktree: link-queue 104/0, attic-observatory 53/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer, the attic and the archive, plain and with the GPU warm; the foyer 0 px against 162d's tip, hedge:walk 17 px in a 20x29 corner at the frame's top (motes).
+## Repair 164c: the pumpkin cuts crisp at 1x with a thick rind wall; the middle and far paving out of the black as moonlit stones; every plain pumpkin its own (8-0 against dev; 6-2 unprimed against the pumpkins before 164, the patch's faces to the old)
+
+Brief: `C:/UILOOP/s22/BRIEF-164c.md`. Branch `ui/r61-repair164c`, built on `cb33abb6`.
+
+- `109c817c` C, the plain pumpkins: every uncarved pumpkin one of five bodies (squat, tall, round, lopsided, leaning), three rib depths, four stems (bent, broken, curled, short), and on about 40% a scar, a pale patch or a soft spot.
+- `07931a82` A, the cut: far faces simplified by distance (`gPkLd`: no teeth, nose or jag, eyes 8% larger); the cut edge hard (smoothstep +-0.55*ew); the candle light held off the rind within 1-3 px of the cut (x0.30, far halo x0.20), so the glow stays inside; the lit far wall 1.2% -> 1.7% of the pumpkin's height, the heat ramping inward.
+- `a05a8a61` B, the paving (the calm-flags floor, `MM_FLAGK 4`): moonlight on each stone's albedo in the middle and far court (5.5-8.5 m depth, 16-23 m from the wall), each stone its own value step from `r164H`, on the stone tops only so the joints read darker against it; the near flags untouched; 164b's crack on 1 stone in 5 past the near flags.
+
+Budget: pumpkin prop DXBC +3.73%, floors +0.6%; link, alternated, prop 1.016, floors +0.8% and +2.6%.
+
+Paired against dev (`cb33abb6`), two blind judges, motes off: **8-0**; the gate by 3 with judge 1 ("a near-black band" against "laid moonlit blue-grey flags"); faces, plain pumpkins and paving each with the new in every room but one tie.
+- The cut: "A's cuts ... stay crisp with a thin dark-red rind edge, while B's glow spreads as a soft orange halo onto the rind"; "B's far faces behind the pond ... are unreadable smudges while A's still show grins".
+- The plain pumpkins: "lean and differ (one tilted, one with a small pale scar that reads as a healed blemish, not a sticker)", against "the same upright model scaled".
+- Its fault (judge 2): "B's oval blemish on the big one reads slightly flat, like a stain stuck on."
+
+That pair's prompt named the old faces' defect in its group lines, as 164b's had, and survey 53's neutral judges had just reversed 164b on the faces. So 164c was also judged UNPRIMED, with the survey's room prompt, against the pumpkins before 164 (`e0bd70e4`; `PAIRED-r61-repair164c-unprimed-*`): **6-2**.
+- Wherever the floor differs, the floor decided it, for the new with both: the gate's middle "falls almost to black in A (mean 12.5, detail 4.1)" against "moonlit, readable flagstone (mean 31, detail 8.8)"; the courtyard and the pond "crisp and moonlit" against "a dimmer brown smear".
+- The patch, where only the pumpkins differ, went to the old with both: "the giant blue pumpkin is clean and evenly ribbed in B, where A's carries a dark grey smudge across its lit face" / "a flat oval dark blotch that reads as a pasted-on stain"; and the old grins "read as clean bright grins at a glance".
+- Both named the trade: "the smiling set reads faster and is closer to the samples' friendly Pipkin face, and the scowling set has more carved detail".
+
+Merged: the floor, which wins every room it is in, and the cut and the plain pumpkins, which beat dev. -> 164d: the faces friendly again.
+
+Named next:
+- legible, friendly grins with this build's crisp cut edge, inner glow and variety: no scowls, no one face repeated (both unprimed judges; survey 53);
+- marks that sit in the skin, following the ribs, in place of flat ovals and squiggles;
+- the moonlit flags warmer and less patchy blue, with a softer join to the warm near stones (judge 1, both pairs);
+- the near floor out of the dark at the frame's foot (unprimed judge 2).
+- Both asked for contact shadows under the pumpkins: not done, by the standing rule.
+
+Merged as `908786ae`. Verified on the base worktree: link-queue 104/0, pumpkin-grounds 70/0, grounding PASS, steam-deck exit 0; motes and actors off, the merge's captures against the builder's `m0after-`: 0 px in the foyer, the gate, the patch and the pond, 10 px in a 6x2 spot in the courtyard; the foyer and the attic 0 px against 159d's tip.
+## Repair 165b: the hedge's back yew run as large lit clumps with a lit top, rounded ends and a root band, and a painted way through (5-1 unprimed; the clumps won every room, the way through lost; over its link budget; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165b.md`, from survey 53, where both weakest-room judges named the back run of hedge:hedge the worst region in the house ("a green-carpeted shipping container", "a green felt billboard"), and both paired judges preferred survey 52's big lit clumps to 165's fine leaf. Part B was redirected while building: large, varied lit clumps matching the side hedges, measured against survey 52's wall. Branch `ui/r61-repair165b`, built on `f1f6da75`; all in shape 28 of the hedge prop.
+
+- `e6978192` A, the silhouette:
+  - clumps breaking the top line in `yewRagP` (each its own place, width 0.16-0.34 of the cell, height 0.022-0.058 m, on about 60% of cells), and shoots above it more often;
+  - the ends bellied (`yewBelly`, up to 0.075 m at mid-height) and their top corners rounded (0.34 m), the end faces wider and steeper (`gYewEnd165`);
+  - the top plane deeper (`gYewTop` 0.70-0.84, was 0.52) with a lit arris (`gAr165b`, x1.6 over 0.8-1.8 px) and a dark crease under it;
+  - a root band of rust dead leaf and bark stems inside the silhouette (`gRt165b`, 0.17 m, a wavy upper edge). Nothing on the lawn.
+- `374cfa5b` B, the face: clump sizes spread wider, the clump grid tilted (`RT165B`) so no rows line up, smaller and denser toward the top and the far end by an integral squeeze (`KT165B`/`KX165B`), the lantern's amber on the clumps near it (`wd165b`, `AL165B` 1.6), falling with its own falloff into green-black.
+- `57327ee7` C, a way through: an arch painted into the face where the walk's x 0 meets a back run (`mmArch`, half-width 0.66 m, crown 0.66 m under the top), near-black inside (albedo 0.0035), a dimmed-leaf reveal along its edges, a faint floor tone at its foot. No change to `build()`.
+
+Measured (motes off, hedge:hedge back run, TIP -> 165b):
+- top plane mean 78.3 -> 86.2; arris step +36.6 -> +61.7; face mean 26.6 -> 27.4;
+- lit-top spacing 7.5-8.0 -> 9.5-10.0 px (survey 52's wall 8.8-8.9, the side hedges 11.2-12.0);
+- local contrast 6.93 -> 5.38 (larger clumps, less fine detail); row banding 1.26 -> 2.60, which the brief said must fall (the builder: fewer clumps per row, no shingle rows visible at 1x or 3x);
+- the gap 15.8 -> 2.2 mean.
+- Walk and gate alike: arris +31.7 -> +56.2 and +18 -> +39/+40, lit-top spacing up to 10.2-10.6 px.
+
+Budget and tests:
+- Slots (fxc, hedge prop) 8822 -> 9076, +2.88%.
+- Link, alternated, paired by round: **1.12** in the cleaner session (TIP 11.0 -> 12.37 s, the control at 1.00); 1.04 in a loaded session. Over the brief's +5%.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px; nothing outside the silhouettes but edge anti-aliasing.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes and actors off (new = A in hedge and walk, B in the gate): **5-1.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| hedge | new by 1 | new by 2 |
+| walk | OLD by 1 | new by 1 |
+| gate | new by 2 | new by 1 |
+
+- The clumps won with both, in every room: "rounded, individually lit leaf clumps under a lumpy lit crown, matching the side hedges, where B's is a fine brick-like weave" (judge 1); "reads as a solid, clipped hedge of lit clumps with a leafy crown ... B's fine leaves lie in rows that read like knitting or brickwork" (judge 2).
+- The way through lost with both. Judge 1: "a hard-edged near-black vertical slab ... (column mean ~3 against ~16 around it) that reads as a hole in the hedge", strong enough in the walk to give that room to the old build; in the hedge "a slot in the hedge more than as shadow". Judge 2: "a dark vertical slab runs through the wall's right third and reads as a seam rather than shade"; "a broad, near-black vertical shadow covers its right half". Through the gate the opening "reads as a plain dark slot".
+
+Not merged: C lost where it was seen, and the link is over budget. -> 165c: A and B kept, C taken out (it is also the builder's first trim for the link), and trimmed back within +5%.
+
+Named next:
+- the clumps varied in size and clustered, never even blobs ("at 2x the even blobs look like bubble wrap", judge 2) and a little smaller on a far wall than on the near side hedges (judge 1);
+- a ragged silhouette where the far hedge meets the sky and at its cut ends (judge 2);
+- the clumps' hue varied a little, some yellower and some bluer under the moon (judge 1);
+- a few stray sprigs where the wall's foot meets the lawn (judge 1);
+- the statue at the head of the path reads as a primitive "capsule" (judge 2): a richer statue.
+- Judge 1 also asked for a contact shadow at the wall's foot: not done, by the standing rule.
+## Repair 157d: the kitchen baskets woven in depth and turning as cylinders; the melons and onions round, lit and glossy; the sack tied with a cord (2-0 by 1, every group new)
+
+Brief: `C:/UILOOP/s22/BRIEF-157d.md`. Branch `ui/r61-repair157d`, built on `f1f6da75`. Everything is in `gkDraw` shape 82, the kitchens prop program (`MM_WINGS 1`, `MM_SH82`). 157c's judges had asked for "deeper shadow between the rods and under the rim, so the weave reads as woven in depth", "the weave rows ... darkening toward its turned edges, so the basket reads as a cylinder", the melons and onions lit like the carrots, and "a visible tie cord" on the sack.
+
+- `5f728233` A, the walls:
+  - each rod's underside creased deeper, each rod its own crease depth, wandering along its run;
+  - a crease beside each stake where a rod dives under it, each crossing its own depth;
+  - a band of shade under the lashed rim, 0.55 at the rim's edge and gone 0.034 below it;
+  - the wall darker toward each turned edge, a smooth function round the front, less on the fire's side; the stakes keep their fire-facing faces;
+  - the lit tops never dimmed (the upper half of each rod protected; on the fire's side lifted a tenth);
+  - the courses a little uneven in height: the deeper creases had raised 157c's course autocorrelations by 0.01-0.04, and this brought every one back to or below TIP's.
+- `cf5821b1` B, the produce: the flank toward the fire raised (up to x1.65 on a melon, x1.55 on an onion), the far flank untouched; a small highlight on the lit shoulder; a faint cooler rim light on the edge turned from the fire; the melon's netting over all of it.
+- `29f8766a` C, the sack: a cord wound twice round the neck, each turn lit on its upper edge and dark on its lower with a crease between them, bowing round the neck and darker at its sides, a round knot where the end hangs; the neck's cloth darkening to 0.46-0.48 over about 2 px at its outline against the basket rim.
+
+Measured (motes off, TIP -> 157d):
+- Walls, step p90-p10: front 67.0 -> 69.4, back 56.5 -> 59.1, right 46.1 -> 49.2; local contrast 15.2 -> 16.7 / 16.2 -> 17.6 / 11.5 -> 12.1; lit tops (p90) held within 0.4, the top 12% up 0-3.
+- Fifths across the front basket: 16.0 / 24.1 / 39.3 / 52.8 / 40.2 -> 14.3 / 21.7 / 38.2 / 50.7 / 36.4; the lit fifth's p90 95.5 -> 101.7.
+- The 157c autocorrelations, none risen (front .30 / .40 / .59 / .76 -> .29 / .37 / .55 / .73).
+- Produce, lit/dark step: melons 62.8 / 54.8 / 45.4 -> 81.6 / 83.4 / 63.4; onions 47.5 / 66.7 / 87.5 -> 78.2 / 84.1 / 105.2. No pixel of the produce darker by more than 2.
+- The sack: the cord two lit tops (97, 88) over a crease of 41 (TIP one band at 80); the outline's step against the rim 32.5 -> 40.3.
+
+Budget and tests:
+- Link, alternated: kitchens prop 1.041 in a medium state (11.92 -> 12.15 s, the control 8.38 s); 1.012 in a loaded state. The builder got no fast-state run (157c's fast TIP was 9.64 s).
+- Tests: link-queue 104/0, room-mood 340/0, kitchens 20/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes and actors off (new = B): **2-0 by 1; weave 2-0, produce 2-0, sack 2-0 (by 2 with judge 1), solid = 2-0.**
+
+- The weave: "B's rods sit a little prouder, with deeper shade under each rod and under the rim, and the big front basket's wall darkens more toward its left edge so it turns round the cylinder" (judge 1); "the wall reads as woven in depth and turns more clearly from the lit right side to the dim left edge; A's rods are flatter and more continuous, closer to a printed panel" (judge 2). Judge 1: "B's far-left third goes close to murky but stays legible".
+- The produce: "a soft lit highlight high on the lit side, so they read as round, glossy fruit; A's are evenly lit, netted discs".
+- The sack: "a cord with a lit top edge, a dark underside and a visible wrap where it crosses, and the flared neck has a firmer dark outline against the basket rim" (judge 1); judge 2 found the neck's edge "equally firm in both".
+
+Named next:
+- the melon's gloss a small tight spot, with the netting crisp through it (judge 1);
+- a little bounce light on the walls' darkest third, so it keeps its weave (judge 1);
+- the far-edge rods darker and narrower, so the turn reads at 1x and not only on zoom (judge 2);
+- the onions and carrots lit like the melons (judge 1);
+- the sack's folds firmer under the tie, the knot's loose ends drawn as cord (judge 2).
+- Both asked for a cast or contact shadow where the produce sits in the basket: not done, by the standing rule.
+
+Merged as `b6ac7f0f`. Verified on the base worktree: link-queue 104/0, kitchens 20/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer and the kitchen, plain and with the GPU warm, and 2 px motes off; the foyer 0 px against 164c's tip. Link re-timed there in a faster state (6 rounds alternated): kitchens prop TIP median 9.62 s -> 10.39 s, under 12 s; the per-round ratio's median 1.038, but the medians themselves are 1.08 apart, so the kitchens prop has about 1.6 s left under the ceiling.
