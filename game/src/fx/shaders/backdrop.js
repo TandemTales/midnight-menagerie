@@ -29074,7 +29074,7 @@ void main(){
        panes before it reads the bars. Light added in the panes only; the
        bars and their shadow as they were. The clay keeps its hue under it.
        After 154's flanks, which give way where a flag is already lit */
-    col += alb*vec3(0.62, 0.68, 0.76)*1.70*cvM*clamp(2.2*min(r44Pn.x, r44Pn.y) - 0.15, 0.0, 1.0)*pane*cloud*reach;
+    col += alb*vec3(0.67, 0.68, 0.71)*1.70*cvM*clamp(2.2*min(r44Pn.x, r44Pn.y) - 0.15, 0.0, 1.0)*pane*cloud*reach;
     /* ROUND 61 REPAIR 121: WHAT THE WATER HOLDS (its outline, r121Pd, and
        the wet flags round it are drawn on the albedo, above). Standing water
        is a mirror lying on the stone: through it the wet flags a little
