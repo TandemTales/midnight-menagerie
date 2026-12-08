@@ -16199,8 +16199,12 @@ void main(){
        the corner's darks are held, its stiles, frieze and crests come down
        toward them, and nothing goes to TIP's black. */
     float fall168 = 1.0 - (1.0 - 0.30)*smoothstep(0.17, 0.27, E168)*(1.0 - smoothstep(0.30, 0.55, E168))
-                        *(1.0 - max(max(aw168, gWF168), smoothstep(1.00, 0.90, q.y)));
-    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*fall168*(1.0 - sh168) + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+                        *(1.0 - max(max(aw168, gWF168), max(smoothstep(1.00, 0.90, q.y), clamp(4.0*lit, 0.0, 1.0))));
+    /* (and so no lit edge is dimmer than 168's aliased streaks were --
+       whose peaks a clean rule does not reach -- a lit face holds a little
+       more of the candles: 1.10 lit, from 0.8, most where the lamps are
+       weak, and beside the chandeliers half of that, by the same term) */
+    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*fall168*(1.0 - sh168) + 1.10*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
   }
 #endif
 #if MM_HEART63
