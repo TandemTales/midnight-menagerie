@@ -18679,6 +18679,7 @@ void main(){
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
+  vec2 r44Pn = vec2(0.0), r44Id = vec2(0.0);   // (round 61 repair 163c D: how far in from its bars a pane's light lies, 0 to 1; and which pane)
   float r121Lo = 0.0, r121Pd = 0.0, r121Wt = 0.0, r121Rm = 0.0, r121S = 0.0;   // (round 61 repair 121: each flag's own fall, the standing water, the wet round it, its meniscus, px in from its edge)
   vec3 r121L = vec3(0.0);   // (round 61 repair 121: the lamps held in the water)
   vec3 r163C = vec3(1.0);   // (round 61 repair 163 A: each tile's own colour, its luminance 1 -- laid at the tile's value, below)
@@ -24980,11 +24981,25 @@ void main(){
       r121Rm = (1.0 - smoothstep(0.5, 2.0, s121))*r121Pd*clamp(-dFdy(s121)*0.7, 0.0, 1.0);
       float Lw121 = mmLum(alb);
       alb = mix(alb, max(mix(vec3(Lw121), alb, 1.60), vec3(0.0))*0.84, max(r121Wt, r121Pd));
-      vec2 rb = vec2(vWorld.x + vWorld.z*0.30 + 2.0*r121Lo, vWorld.z);   // (repair 163 B: on each tile at its own height, r121Lo -- the shadow steps at the joint)
-      vec2 rbf = abs(fract(rb/vec2(0.92, 1.40)) - 0.5)*vec2(0.92, 1.40);
-      float rib = abs(fract(rb.x/3.68) - 0.5)*3.68;
+      /* ROUND 61 REPAIR 163c D: THE BARS OFF THE JOINTS' PITCH. Survey 53's
+         weakest-judge: "two grids on top of each other ... the glazing-bar
+         shadows cross them at another pitch and angle" -- "graph paper". The
+         bars' cross members lay parallel to the flags' bed joints, 1.40 m
+         against 1.24, so the two beat into one ruled sheet. In the
+         conservatory (uMoon154) the panes are long -- 1.12 by 2.15 m -- the
+         glazing bars raked a little more (0.46) and the cross members turned
+         off the courses (0.20), so no bar runs with a joint; the ribs every
+         four panes as before. What the pane light needs (r44Pn, r44Id) is
+         kept for the moon, below. Palm and vine as they were */
+      float cvB = step(0.001, uMoon154);
+      vec2 pP = mix(vec2(0.92, 1.40), vec2(1.12, 2.15), cvB);
+      vec2 rb = vec2(vWorld.x + vWorld.z*mix(0.30, 0.46, cvB) + 2.0*r121Lo, vWorld.z - 0.20*cvB*vWorld.x);   // (repair 163 B: on each tile at its own height, r121Lo -- the shadow steps at the joint)
+      vec2 rbf = abs(fract(rb/pP) - 0.5)*pP;
+      float rib = abs(fract(rb.x/(4.0*pP.x)) - 0.5)*4.0*pP.x;
       r44Bar = max(1.0 - smoothstep(0.030, 0.030 + mp*1.3, min(rbf.x, rbf.y)),
                    1.0 - smoothstep(0.075, 0.075 + mp*1.3, rib));
+      r44Pn = 2.0*rbf/pP;
+      r44Id = floor(rb/pP);
     }
   }
 #endif
@@ -29007,7 +29022,7 @@ void main(){
        own brightness in a narrow range (0.80 to 1.0, was 0.45 to 1.0), so
        they no longer lay the floor in square blocks of light and dark */
     float cvM = step(0.001, uMoon154);
-    float pane = mix(0.45, 0.80, cvM) + mix(0.55, 0.20, cvM)*mmHash21(floor(gp) + 7.0);
+    float pane = mix(0.45, 0.80, cvM) + mix(0.55, 0.20, cvM)*mmHash21(mix(floor(gp), r44Id, cvM) + 7.0);   // (repair 163c D: in the conservatory each pane the bars' own)
     float cloud = 0.70 + 0.30*sin(gq.x*0.21 + 0.7*sin(gq.y*0.17));
     vec3 moonG = mix(vec3(0.30, 0.46, 0.58), vec3(0.36, 0.46, 0.54), cvM);
     /* (round 44 graft, judge 2: "a dark band below the planter rail" -- the
@@ -29049,6 +29064,17 @@ void main(){
          *(1.0 - 0.60*drawn.x*uInk)*(1.0 - 0.70*clamp(r25Joint, 0.0, 1.0))
          *(1.0 - smoothstep(0.030, 0.120, mmLum(col)))
          *smoothstep(0.06, 0.40, (uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0));   // (not on the back floor repair 92 lights from the lamps, below)
+    /* ROUND 61 REPAIR 163c D: THE PANE LIGHT AS LIGHT. Survey 53's
+       weakest-judge: "the moon through the glass should be the main event:
+       long cool lozenges of window light laid across the floor in
+       perspective. Instead it reads as a black net." In the conservatory each
+       pane's own moonlight lies on the flags as a long lozenge between its
+       bars: brightest over its middle, rising from each bar over the first
+       fifth of the way in, each pane its own (pane), so the eye reads lit
+       panes before it reads the bars. Light added in the panes only; the
+       bars and their shadow as they were. The clay keeps its hue under it.
+       After 154's flanks, which give way where a flag is already lit */
+    col += alb*vec3(0.62, 0.68, 0.76)*1.70*cvM*clamp(2.2*min(r44Pn.x, r44Pn.y) - 0.15, 0.0, 1.0)*pane*cloud*reach;
     /* ROUND 61 REPAIR 121: WHAT THE WATER HOLDS (its outline, r121Pd, and
        the wet flags round it are drawn on the albedo, above). Standing water
        is a mirror lying on the stone: through it the wet flags a little
