@@ -22123,10 +22123,18 @@ void main(){
          encaustic's buff a step less bright; each tile's own warmer-or-cooler
          step 0.06 where it was 0.10. The kinds' values as they were: one
          material in several tones, no tile popping orange or blue */
-      r163C = mix(vec3(1.328, 0.938, 0.649), vec3(1.241, 0.968, 0.611), kOc);   // terracotta, ochre (each its luminance 1)
-      r163C = mix(r163C, vec3(1.150, 0.985, 0.800), kSl);                        // slate, a warm dark grey
+      /* ROUND 61 REPAIR 163c B: IN THE CONSERVATORY EACH FLAG ITS OWN CLAY.
+         Survey 53's weakest-judge: "a patchwork of rust-orange and slate-blue
+         that changes in square blocks, like a texture-atlas map, not like
+         weathered terracotta". There the slate is a dark burnt clay (its
+         value kept, a step darker than the rest), the ochre half way to the
+         terracotta, and each flag's own warmer-or-cooler step a half again
+         (0.09): every flag its own, in small steps, inside one clay; the warm
+         and the cool across the floor are the two lights' (below) */
+      r163C = mix(vec3(1.328, 0.938, 0.649), vec3(1.241, 0.968, 0.611), kOc*(1.0 - 0.5*cv163));   // terracotta, ochre (each its luminance 1)
+      r163C = mix(r163C, mix(vec3(1.150, 0.985, 0.800), vec3(1.260, 0.955, 0.700), cv163), kSl);  // slate, a warm dark grey (the conservatory's a burnt clay)
       r163C = mix(r163C, vec3(1.041, 0.888, 0.602), kEn);                        // the encaustic's buff (0.9 of its luminance: a step less bright)
-      r163C *= 1.0 + 0.06*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);                       // each its own a little warmer or cooler
+      r163C *= 1.0 + (0.06 + 0.03*cv163)*(h3 - 0.5)*vec3(1.0, 0.0, -1.0);        // each its own a little warmer or cooler
       float v163 = (1.0 + 0.24*(h2 - 0.5))*(1.04 - 0.48*kSl)*(1.0 + 0.20*dot(g - 0.5, vec2(h3, fract(h3*7.0)) - 0.5));
       /* the encaustic's inlay in black on the buff, laid to the tile's
          edges as such a tile is, each tile its own by its hash: black
@@ -27330,10 +27338,17 @@ void main(){
        bars' shadow (r44Bar) across it as across the moon's own. So the warm
        pool and the cold flanks are one stone lit from two sources. Nothing
        dimmed in the pool; the light's strength kept everywhere but under a
-       bar. Its sheen and its glint go over with it. */
+       bar. Its sheen and its glint go over with it.
+       ROUND 61 REPAIR 163c B: AND THE POOL'S CENTRE A WARM STONE. 163b's
+       judges: "the lamp pool's centre ... a warm stone value rather than hot
+       orange". Inside its pool the warm lamp's colour goes 0.60 of the way to
+       a warm stone white at its own luminance -- the light as bright, its
+       orange calmed, the clay lit in its own colour -- and past the pool on
+       to the moon's cool as before. */
     {
-      float pf163 = cv163L*clamp(2.5*dist/L.z - 0.75, 0.0, 1.0)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0);   // (0.30 to 0.70 of its reach)
-      LC = mix(LC, vec3(mmLum(LC))*bk163, pf163);
+      float pr163 = clamp(2.5*dist/L.z - 0.75, 0.0, 1.0);   // (0.30 to 0.70 of its reach)
+      float pf163 = cv163L*(1.09 - 0.09*pr163)*clamp((LC.r - LC.b)*2.0, 0.0, 1.0);
+      LC = mix(LC, vec3(mmLum(LC))*mix(vec3(1.10, 0.99, 0.86), bk163, pr163), pf163);
     }
 #endif
 #if MM_CEIL == 0 && MM_PAT == 1 && MM_R25W == 0 && MM_FLOORX == 0
@@ -28972,9 +28987,16 @@ void main(){
        EUCLASE's -- the same that crosses the lamps' moon shafts -- not a
        second grid of PYRITE's laid over it) */
     float barS = r44Bar * mmLod(0.66, pxG) * (1.0 - 0.85*r163Ar);   // (repair 163 B: a tile's lit arris, or its lit chip, stands up out of the bar's shadow)
-    float pane = 0.45 + 0.55*mmHash21(floor(gp) + 7.0);
+    /* ROUND 61 REPAIR 163c B: in the conservatory (uMoon154) the moon through
+       the glass a cool that leaves the clay its own hue -- its blue drawn in
+       and its red lifted, at its luminance or a hair over, so the cool flank's
+       flags are moonlit terracotta, never slate-blue or grey -- and the panes'
+       own brightness in a narrow range (0.80 to 1.0, was 0.45 to 1.0), so
+       they no longer lay the floor in square blocks of light and dark */
+    float cvM = step(0.001, uMoon154);
+    float pane = mix(0.45, 0.80, cvM) + mix(0.55, 0.20, cvM)*mmHash21(floor(gp) + 7.0);
     float cloud = 0.70 + 0.30*sin(gq.x*0.21 + 0.7*sin(gq.y*0.17));
-    vec3 moonG = vec3(0.30, 0.46, 0.58);
+    vec3 moonG = mix(vec3(0.30, 0.46, 0.58), vec3(0.36, 0.46, 0.54), cvM);
     /* (round 44 graft, judge 2: "a dark band below the planter rail" -- the
        moon through the glass reached the flags only past 2.5-7 m, and under
        the gallery's rail they were the darkest band in the room: it falls to
@@ -28993,7 +29015,7 @@ void main(){
       vec2 qm = vec2((alongE - 12.0)/3.0, (acrossE - 0.6)/7.5);
       vec2 qm2 = vec2((alongE - 6.5)/2.6, (acrossE + 1.0)/4.5);
       float m1 = 1.0/(1.0 + 1.3*dot(qm, qm)), m2 = 1.0/(1.0 + 1.3*dot(qm2, qm2));
-      col += alb*vec3(0.50, 0.70, 0.95)*(m1*m1 + 0.60*m2*m2)*(1.0 - 0.72*barS)*2.2*(0.70 + 0.30*smear);
+      col += alb*mix(vec3(0.50, 0.70, 0.95), vec3(0.58, 0.70, 0.82), cvM)*(m1*m1 + 0.60*m2*m2)*(1.0 - 0.72*barS)*2.2*(0.70 + 0.30*smear);
     }
     /* ROUND 61 REPAIR 154 B: THE COURT'S FLANKS UNDER THE GLASS. Survey 46's
        weakest-judge B: the floor either side of the conservatory's fountain
@@ -29010,7 +29032,7 @@ void main(){
        nothing lit is touched -- nor the back floor, which repair 92 lights
        from the lamps after this. Before the standing water, which takes it
        as it takes the floor. 0 in every other room. */
-    col += alb*vec3(0.52, 0.64, 0.80)*uMoon154*(0.62 + 0.38*pane)*(0.80 + 0.20*cloud)*(1.0 - 0.66*barS)
+    col += alb*vec3(0.60, 0.64, 0.70)*uMoon154*(0.62 + 0.38*pane)*(0.80 + 0.20*cloud)*(1.0 - 0.66*barS)
          *(1.0 - 0.60*drawn.x*uInk)*(1.0 - 0.70*clamp(r25Joint, 0.0, 1.0))
          *(1.0 - smoothstep(0.030, 0.120, mmLum(col)))
          *smoothstep(0.06, 0.40, (uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0));   // (not on the back floor repair 92 lights from the lamps, below)
