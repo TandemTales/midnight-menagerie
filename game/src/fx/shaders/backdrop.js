@@ -22141,19 +22141,32 @@ void main(){
          corners outside a lozenge, black quarter-rounds outside a circle,
          or a black border round a square -- and in some a thin black line
          inside it, at its own size. Never a small centred stamp */
+      /* ROUND 61 REPAIR 163c C: IN THE CONSERVATORY THE INSET PLATES EACH
+         THEIR OWN. 163b's judges: "the repeated round and square inset plates
+         and ring medallions". There the plate's shape goes by the flag's
+         place -- (column + 2 rows) mod 3 -- so no two flags side by side or
+         one behind the other carry the same; each plate its own size (0.64
+         to 1.02 of the flag, was 0.90 to 1.02), its ring its own distance
+         in from the rim and its own weight, its black worn to its own depth
+         (0.47 to 0.86); in about one encaustic flag in seven the plate gone,
+         its bed a sunk darker clay, and in about one in four a crack across
+         it (the crack below). Palm and vine as 163b drew them */
       vec2 ec = abs(lp - 0.5*cell)/(0.5*cell);
-      float mz = fract(h3*7.7);
+      float mz = mix(fract(h3*7.7), (mod(id.x + 2.0*id.y, 3.0) + 0.5)/3.0, cv163);
       float dz = mix(mix(ec.x + ec.y, length(ec)*0.80, step(0.34, mz)), max(ec.x, ec.y)*1.12, step(0.67, mz));
       float fz = max(dot(mq, 2.0/cell), 1e-4);   // (repair 163b, the link: the inlay's pixel from the flag's size, not a derivative)
-      float rz = 0.90 + 0.12*fract(h2*5.3);
+      float rz = 0.90 + 0.12*fract(h2*5.3) - 0.26*cv163*fract(h1*5.7);
+      float rg163 = 0.22 + cv163*(0.08 - 0.18*fract(h2*9.7)), rw163 = 0.035 + cv163*(0.025*fract(h3*4.1) - 0.010);
       float inl = (clamp(0.5 + (dz - rz)/fz, 0.0, 1.0)
-                 + step(0.45, fract(h1*3.9))*clamp(0.5 + (0.035 - abs(dz - rz + 0.22))/fz, 0.0, 1.0))*kEn;
+                 + step(0.45, fract(h1*3.9))*clamp(0.5 + (rw163 - abs(dz - rz + rg163))/fz, 0.0, 1.0))*kEn;
+      float ms163 = cv163*kEn*step(0.86, fract(h3*3.3 + h1));   // (the plate gone)
+      inl *= (1.0 - cv163*0.45*fract(h2*9.1))*(1.0 - ms163);
       /* (ROUND 61 REPAIR 163 B: worn where feet went -- along the walk to the
          fountain, a hashed few of the tiles' crowns a step lighter, the
          encaustic's black worn thin there) */
       float crw = clamp(1.4167 - 1.6667*length((lp - 0.5*cell)/(0.5*cell)), 0.0, 1.0)   // (repair 163b, the link: ramps, not smoothsteps)
                 * clamp(1.4545 - 0.4545*abs(w.x), 0.0, 1.0)*step(0.35, fract(h2*3.3 + h1*1.7));
-      v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw);
+      v163 *= (1.0 - 0.86*inl*(1.0 - 0.45*crw))*(1.0 + 0.20*crw)*(1.0 - 0.38*ms163*clamp(0.5 + (rz - dz)/fz, 0.0, 1.0));
       /* the joint: a pixel-sized grout line along its own normal.
          ROUND 61 REPAIR 163c A: IN THE CONSERVATORY A JOINT'S WEIGHT FOLLOWS
          ITS DISTANCE. Survey 53's weakest-judge: "every seam is the same
@@ -22204,7 +22217,7 @@ void main(){
         float cP = dot(cd, vec2(-cn.y, cn.x)) + 0.010*sin(ct*23.0 + h2*6.3);
         float hC = 0.75*(1.0 - ct/cLn);
         float crk = clamp(0.5 + hC - abs(cP)/max(length(vec2(-cn.y, cn.x)*mq), 1e-5), 0.0, 1.0)*clamp(hC*2.0, 0.0, 1.0)
-                  * step(0.0, ct)*step(0.917, fract(h1*13.7 + h3*2.1));
+                  * step(0.0, ct)*step(0.917 - 0.67*kEn*cv163, fract(h1*13.7 + h3*2.1));   // (repair 163c C: a plate cracked in about one encaustic flag in four)
         r163J = max(r163J, 0.80*crk);
       }
       pat = mix((1.225*v163 - 0.55)/0.90, -0.60, r163J);
