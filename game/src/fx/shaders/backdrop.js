@@ -18581,6 +18581,29 @@ vec4 r145Cand(vec4 P, float k, vec3 pc, vec2 w, vec2 p5, float H5){
   return vec4(pc*(st*fl*0.60), (1.0 - smoothstep(0.35, 0.75, rw))*step(0.10, rw)*k);
 }
 #endif
+#if MM_R25W == 3
+/* ROUND 61 REPAIR 163d A: ONE COURSE OF THE CONSERVATORY'S FLAGS, at wx (the
+   floor's metres across) and yf (-1 the course's foot, 1 its head): the
+   course slid by its own hash (ox); its head joints each at its own place
+   along it -- joint n at n + 0.15 to 0.80 of the module (cx) -- each leaning
+   its own way and bowed its own way across the course's depth; cv 0 lays the
+   module grid exactly as it was. Returns the stone's index, its two head
+   joints (in modules) and wx in modules; hh, the hashes of its left and
+   right joints, which set the corners of the bed joint at its foot. */
+vec4 cv163Lay(float row, float wx, float yf, float cx, float cv, out vec2 hh){
+  float ox = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cx;
+  float u = (wx + ox)/cx;
+  float n = floor(u), f = u - n;
+  float hn = mmHash11(n*7.13 + ox*57.3);
+  float jn = cv*(0.15 + 0.65*hn + (0.064*fract(hn*7.31) - 0.032)*yf + (0.026*fract(hn*3.71) - 0.013)*(1.0 - yf*yf));
+  float lt = 1.0 - step(jn, f);
+  float m = n + 1.0 - 2.0*lt;
+  float hm = mmHash11(m*7.13 + ox*57.3);
+  float jm = cv*(0.15 + 0.65*hm + (0.064*fract(hm*7.31) - 0.032)*yf + (0.026*fract(hm*3.71) - 0.013)*(1.0 - yf*yf));
+  hh = mix(vec2(hn, hm), vec2(hm, hn), lt);
+  return vec4(n - lt, mix(vec2(n + jn, m + jm), vec2(m + jm, n + jn), lt), u);
+}
+#endif
 void main(){
   mmQuadInit();
   vec2 w = (vUv - 0.5) * uSpan;
@@ -20589,20 +20612,54 @@ void main(){
        eyes are low and near, where 163's pieces already read large. */
     float cv163 = step(0.001, uMoon154);
     cell = mix(cell, vec2(1.60, 1.24), cv163);
-    /* ROUND 61 REPAIR 163c A: THE COURSES STRAIGHT IN THE FLOOR'S PERSPECTIVE.
-       Survey 53's weakest-judge: "the tile seams are wobbly hand-drawn black
-       lines"; 163b's judge: "its joints wobble"; the paired judges: "heavy and
-       wander like crazy paving". The joints' wander was 0.30 m of noise --
-       up to 15 cm, a tenth of a flag -- and the conservatory's flags, laid
-       square, run their joints right across the floor, so every course
-       snaked. There the wander is 1.5 cm of the same noise, under half a
-       joint's width: a hand-laid floor, its courses straight to the eye. */
-    float wa163 = 0.30 - 0.285*cv163;
+    /* ROUND 61 REPAIR 163d A: HAND-LAID, EACH STONE ITS OWN. 163c ran the
+       courses straight and lost with both its judges: "a ruled, uniform
+       grid", "a CG tile texture", against TIP's "each stone its own width
+       with joints that wander ... hand-laid". And of TIP's wander: "every
+       joint wobbles with the same amplitude and the horizontal courses are
+       still dead straight, so it reads as a distorted grid". So the shape
+       is the stones' own, not a wave laid over a grid (below); the noise's
+       wobble is kept at 0.12 m, a hand's unevenness along each edge */
+    float wa163 = 0.30 - 0.18*cv163;
 #else
     const float wa163 = 0.30;
 #endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * wa163;
+#if MM_R25W == 3
+    /* ROUND 61 REPAIR 163d A (the courses). In the conservatory (cv163),
+       each stone its own (cv163Lay, above main):
+       - each course STAGGERED by its own hash (163b laid them square), so the
+         laying carries to the back rail;
+       - each HEAD JOINT at its own place in the course (n + 0.15 to 0.80, so
+         a stone is 0.35 to 1.65 of a flag wide, never one module), leaning
+         its own way (+-5 cm) and bowed its own way (+-2 cm);
+       - each COURSE its own depth (+-22 cm, off its stagger's hash), so the
+         courses are not one ruled band after another;
+       - each BED JOINT stepping stone by stone: at every head joint of the
+         course above it a corner at its own height (+-12 cm), a straight
+         edge between, so each stone's foot runs at its own slope and no
+         course is ruled across the floor -- found for the bed joint nearest
+         (kB163), so the pixel knows which course it is in.
+       No stone square, no two the same. Arithmetic only; the palm and the
+       vine house (cv163 0) lay 163's tiles exactly. */
+    float yk163 = ww.y/cell.y;
+    float kB163 = floor(yk163 + 0.5);
+    vec2 hB163, hA163;
+    vec4 LB163 = cv163Lay(kB163, ww.x, clamp(yk163 - kB163, 0.0, 1.0)*2.0 - 1.0, cell.x, cv163, hB163);
+    vec2 hv163 = fract(hB163*13.7);
+    float bA163 = cv163*(0.24*(mix(hv163.x, hv163.y, (LB163.w - LB163.y)/(LB163.z - LB163.y)) - 0.5)
+                       + 0.44*(fract((LB163.w - ww.x/cell.x)*7.13) - 0.5));   // (the corners' heights, and the course's own depth off its stagger)
+    float up163 = step(kB163*cell.y + bA163, ww.y);
+    float row = floor(kB163 + up163 - 0.5);   // (kB163 - 1 + up163, through a floor so the compiler hashes the same integer the palm and the vine house always hashed)
+    vec4 LA163 = cv163Lay(kB163 - 1.0, ww.x, clamp(yk163 - kB163 + 1.0, 0.0, 1.0)*2.0 - 1.0, cell.x, cv163, hA163);
+    vec4 L163 = mix(LA163, LB163, up163);
+    vec2 g  = vec2((L163.w - L163.y)/(L163.z - L163.y), yk163 - row);
+    vec2 id = vec2(floor(L163.x + 0.5), row);
+    vec2 ey163 = vec2(ww.y - row*cell.y - bA163*up163, (row + 1.0)*cell.y + bA163*(1.0 - up163) - ww.y);   // (to the bed joint below, and above)
+    float dy163 = min(ey163.x, ey163.y);
+    cell.x *= L163.z - L163.y;
+#else
     float row = floor(ww.y/cell.y);
     /* (round 21: the stagger is dealt by a 2D hash. mmHash11 of CONSECUTIVE
        rows is a smooth quadratic in the row number over long runs, so the
@@ -20611,15 +20668,17 @@ void main(){
        glasshouse floor -- which, now that the floor is in shot behind the
        fight, read as exactly the pixel stair-stepping this round removes.) */
     float ox  = mmHash21(vec2(row*1.37, uSeed*0.61 + 4.1))*cell.x;
-#if MM_R25W == 3
-    ox *= 1.0 - cv163;   // (repair 163b A: the conservatory's flags laid square, no bond)
-#endif
     vec2 g  = vec2(fract((ww.x+ox)/cell.x), fract(ww.y/cell.y));
     vec2 id = vec2(floor((ww.x+ox)/cell.x), row);
 #endif
+#endif
     float slab = mmHash11(id.x*17.3 + id.y*31.7 + uSeed);
     float dx = min(g.x, 1.0-g.x)*cell.x;
+#if MM_R25W == 3 && MM_FLAGK != 2 && MM_FLAGK != 3 && MM_FLAGK != 4
+    float dy = dy163;   // (repair 163d A: to the bed joint's own line)
+#else
     float dy = min(g.y, 1.0-g.y)*cell.y;
+#endif
     float joint = 1.0 - smoothstep(0.018, max(0.055, jw*1.2), min(dx, dy));
     /* (round 61 repair 97, the link budget: the kennel range's near floor is
        calm 0.5 -- never over it -- so its program, MM_RUGK 6, never takes
@@ -22180,10 +22239,33 @@ void main(){
          back rail they go into the flags' own tone. Never one ruled weight */
       float fr163 = clamp((mp - 0.065)*25.0, 0.0, 1.0);    // (0 the near flags, mp 0.065 m a pixel; 1 the middle, 0.105)
       float ff163 = clamp((mp - 0.110)*16.7, 0.0, 1.0);    // (0 the middle; 1 the far band at the back rail, 0.17)
-      vec2 hw = mix(clamp(0.014/mq, 0.65, 0.8), vec2(1.30 - 0.60*fr163 - 0.30*ff163), cv163);
-      vec2 jc = clamp(0.5 + hw - vec2(dx, dy)/mq, 0.0, 1.0);
-      float dk163 = 1.0 - 0.55*ff163*cv163;
-      r163J = max(jc.x, jc.y)*dk163;
+      /* ROUND 61 REPAIR 163d A: AND NEVER A HAIRLINE. 163c's far joints
+         went to 0.8 px at 0.45 of their ink; the paired judges: "some of
+         its joints thin to hairline, broken strokes that read as cracks".
+         A joint stays a whole dark line of its distance's weight: near, the
+         groove (2.6 px) with its lit lip; the middle a clean line (1.5 px);
+         far, 1.25 px at 0.85 of its ink -- never under the pixel a line
+         needs to stay whole.
+         And SOME STONES WORN: on about one stone in three, one arris worn
+         back along a part of its length (to 4 cm), the joint opening wider
+         there, its lip following; on about one in three, by another hash, a
+         CORNER CHIPPED off -- a cut across it 6 to 15 cm in, at its own
+         angle, the joint's dark in the break and the cut's own lit lip. Each
+         stone its own, off its own hashes: never in a row */
+      vec2 hw = mix(clamp(0.014/mq, 0.65, 0.8), vec2(1.30 - 0.55*fr163 - 0.13*ff163), cv163);
+      float ws163 = step(0.5, fract(h2*13.1));                    // (the worn arris on a head-joint side, 1, or a bed-joint side)
+      float wt163 = mix(g.x, g.y, ws163);                          // (along it)
+      float wr163 = cv163*step(0.67, fract(h1*11.3 + h3*3.7))*(1.0 - abs(step(0.5, mix(g.y, g.x, ws163)) - step(0.5, fract(h3*17.9))))
+                  * 0.04*clamp(1.0 - abs(wt163 - 0.25 - 0.5*fract(h2*7.9))*2.6, 0.0, 1.0);
+      vec2 dq163 = vec2(dx, dy) - wr163*vec2(ws163, 1.0 - ws163);
+      vec2 cs163 = vec2(step(0.5, fract(h1*17.3)), step(0.5, fract(h2*19.1)));   // (which corner)
+      vec2 cq163 = vec2(mix(lp.x, cell.x - lp.x, cs163.x), mix(ey163.x, ey163.y, cs163.y));
+      float ca163 = 0.5 + 0.9*fract(h3*29.3);
+      float dC163 = (cq163.x + ca163*cq163.y)*inversesqrt(1.0 + ca163*ca163) - 0.06 - 0.09*fract(h3*23.7);
+      float kc163 = cv163*step(0.67, fract(h2*31.7 + h1*5.1));
+      vec2 jc = clamp(0.5 + hw - dq163/mq, 0.0, 1.0);
+      float dk163 = 1.0 - 0.15*ff163*cv163;
+      r163J = max(max(jc.x, jc.y), kc163*clamp(0.5 + hw.x - dC163/mp, 0.0, 1.0))*dk163;
       /* ROUND 61 REPAIR 163 B: WEAR AND THE BARS IN THE SURFACE. Each tile's
          arrises a pixel wide past its grout: the near one and the left one
          (toward the eye and the key) lit, the far one and the right shaded
@@ -22202,11 +22284,12 @@ void main(){
            across its width; the middle ones as 163 drew them; the far ones
            narrower and fading with their joint) */
         float aw163 = mix(1.6, 2.6 - 1.0*fr163 - 0.4*ff163, cv163);
-        vec2 ab = clamp(aw163 - (vec2(dx, dy)/mq - hw), 0.0, 1.0)*(1.0 - r163J)*dk163
-                * (1.0 - 0.5*cv163*(1.0 - fr163)*clamp((vec2(dx, dy)/mq - hw)/aw163, 0.0, 1.0));
+        vec2 ab = clamp(aw163 - (dq163/mq - hw), 0.0, 1.0)*(1.0 - r163J)*dk163
+                * (1.0 - 0.5*cv163*(1.0 - fr163)*clamp((dq163/mq - hw)/aw163, 0.0, 1.0));
         float nE = abs(step(g.y, 0.5) - cv163), lE = step(g.x, 0.5);
-        r163Ar = max(ab.y*nE, 0.7*ab.x*lE);
-        r163An = max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE));
+        float aC163 = kc163*clamp(aw163 - (dC163/mp - hw.x), 0.0, 1.0)*(1.0 - r163J);   // (repair 163d A: the chip's cut, lit on a far corner, shaded on a near one)
+        r163Ar = max(max(ab.y*nE, 0.7*ab.x*lE), aC163*cs163.y);
+        r163An = max(max(ab.y*(1.0 - nE), 0.7*ab.x*(1.0 - lE)), aC163*(1.0 - cs163.y));
         float cE = step(0.5, fract(h2*4.3 + h1));   // (the chip on the lit edge, or on the shaded one)
         vec2 c1 = vec2(lp.x - cell.x*(0.20 + 0.60*fract(h3*5.1)), 1.2*mix(lp.y, cell.y - lp.y, cE));
         float n1 = clamp(0.5 - (length(c1) - cell.y*(0.0714 + 0.0571*fract(h1*7.3)))/mp, 0.0, 1.0)*step(0.30, fract(h3*5.1 + h2))*(1.0 - r163J);   // (repair 163b A: a chip scaled with its flag -- 5 to 9 cm on 163's)
