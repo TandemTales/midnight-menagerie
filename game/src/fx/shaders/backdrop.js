@@ -35485,9 +35485,11 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   /* the fingers of the hand at her breast, three cuts */
   ink = max(ink, smoothstep(0.35, 0.0, abs(fract((qx - haL.x)*55.0) - 0.5))*stIn(handL, px)*step(qy.y, haL.y + 0.012)*0.45);
   /* the wreath: its leaves in two rows round the ring, lit on top */
+#if MM_SH85 == 0   /* (round 61 repair 169, the link budget: the Heart's mourner has no wreath -- gar is 1e3 there, so this laid exactly nothing -- and its atan and sine are not compiled into the Heart's program) */
   float wa = atan(wc.y, wc.x);
   vec3 wreath = mar*(0.55 + 0.35*smoothstep(-0.08, 0.08, wc.y))*(0.75 + 0.35*abs(sin(wa*9.0 + (wr0 - 1.0)*20.0)));
   stLay(col, ink, gar, wreath*1.15, px, 0.45);
+#endif
 #if MM_SH85
   {
     /* (round 37 graft, CARNELIAN's) CARVED, not cut out: the half turned
