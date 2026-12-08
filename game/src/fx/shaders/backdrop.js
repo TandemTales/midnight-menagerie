@@ -29314,6 +29314,21 @@ void main(){
      key's path only, the far fog taken at half) */
   cFog *= 1.0 - 0.5*kf127*tk95;
 #endif
+#if MM_R25W == 3 && MM_PAT == 2
+  /* (ROUND 61 REPAIR 163d E: the far left corner, behind the left planter,
+     out of the black a little, as 163c's second paired judge asked. In
+     the conservatory only, on the flags and not on
+     their joints, the floor's own colour raised (its value, never its hue:
+     a multiply), rising toward the back wall over the last few metres and
+     toward the left wall from 0.3 of the half width; nothing thrown, no
+     pool, the joint darks left where they were; and the roof bars' shadow
+     raised less than the moonlit panes between them, so the panes' light
+     keeps its contrast there -- a lift taken evenly reads flatter on
+     screen, the grade's toe opening the darks most) */
+  col *= 1.0 + 0.6*step(0.001, uMoon154)*(1.0 - uIsCeiling)*(1.0 - clamp(r163J, 0.0, 1.0))*(1.0 - 0.6*clamp(r44Bar, 0.0, 1.0))
+       * clamp(1.375 - 2.5*(uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0), 0.0, 1.0)
+       * clamp((-w.x/(0.5*uSpan.x) - 0.30)*3.0, 0.0, 1.0);
+#endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
      FOLIUM's pitched palmhouse lost its whole centre bay to a starry black
