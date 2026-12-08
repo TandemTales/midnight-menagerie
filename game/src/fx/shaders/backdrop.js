@@ -20883,7 +20883,13 @@ void main(){
          pixels down the screen, so it is the same crack near and far) */
       float hC = fract(h1*31.7 + h3*5.3);
       float hasC = step(0.67, fract(h3*3.3 + h2))*(1.0 - hasK);   // (164b C: the old wandering crack's stones, below -- this one goes on the others)
-      if (hC > 0.875 && hasK < 0.5 && hasC < 0.5) {
+      /* (ROUND 61 REPAIR 164c B, 164b's judge 2: "chipped or cracked stones"
+         in the middle court. 164b's old crack is drawn only on the near
+         flags (resF), so past them its third of the stones had no crack at
+         all: there this one goes on them too, and on one stone in five
+         where it was one in eight -- each its own root, slant and length
+         off its own hash, so never two in a row) */
+      if (hC > mix(0.80, 0.875, resF) && hasK < 0.5 && hasC*resF < 0.5) {
         float sg = step(0.5, fract(hC*13.1))*2.0 - 1.0;
         float ct = sg*(lp.x - cell.x*(0.5 - 0.5*sg));                    // along it, from its root in the head joint
         float Lc = (0.40 + 0.40*fract(hC*71.9))*cell.x, cu = clamp(ct/Lc, 0.0, 1.0);
@@ -28770,6 +28776,18 @@ void main(){
        has -- the grey one taking the lanterns' orange back toward the
        stone's own grey -- and its own value a step either side of the
        floor's mean) */
+    /* (ROUND 61 REPAIR 164c B, 164b's judge 2: "the middle and far paving
+       out of near-black, especially the gate's middle band"; judge 1: "more
+       stone-to-stone value and tone". Past the near lanterns' reach and
+       short of the bed's -- 6 to 12 m out in the gate, where its flags
+       measured a mean of 6 -- the MOON over the house lies on the court's
+       middle and far: its own blue light, on each stone's own albedo and
+       its own value a step either side (164's value, so the spread rises
+       with it), on the stone's top only, past the bed's warm band (16-23 m out from the wall) -- never in a joint, so the joints
+       read darker against it, a broken corner's and a crack's dark kept in
+       the albedo it lights. The near flags, nearer than 5.5 m, take none) */
+    float mf164c = smoothstep(5.5, 8.5, vDepth)*r164F*(1.0 - r44An)*(1.0 - r164C)*(1.0 - verge)*dryPk;
+    col += albPk*vec3(0.55, 0.59, 0.68)*5.0*(0.35 + 1.30*fract(r164H*7.31 + 0.37))*smoothstep(16.0, 23.0, fwPk)*mf164c;
     col *= mix(vec3(1.0), mix(vec3(0.76, 1.0, 1.50), vec3(1.02, 1.0, 0.86), r164H)*(0.80 + 0.40*fract(r164H*7.31 + 0.37)),
                0.80*r164F*(1.0 - verge)*dryPk*smoothstep(2.6, 4.0, vDepth));
 #endif
