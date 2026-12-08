@@ -15639,7 +15639,13 @@ void main(){
      program 15 is the Kennels' alone (subject 'kennel'), whose palette hangs
      no paper, damask 0, so uDamask is 0 whenever it draws: pixel for pixel
      the same, paid toward the stalls' lamps and nameplates) */
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15
+  /* (round 61 repair 167 part 0, the link budget: and out of the
+     greenhouse's three -- MM_R25W 3 is built only with MM_ARCH 1, glass,
+     whose paper damaskFor sets to 0 in the same applyPalette that picks the
+     program, whatever the palette asks, so uDamask is 0 whenever they draw:
+     pixel for pixel the same, paid toward the glass wall's panes, the
+     garden through them and the iron's lit edges) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
