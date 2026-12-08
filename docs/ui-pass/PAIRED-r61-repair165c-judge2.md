@@ -1,0 +1,22 @@
+SURVEY-room-hedge-gate: B by 1 -- the far hedge wall behind the gate arch is built from lit, rounded leaf clumps of the same plant as the near hedges, still smaller with depth, where A's is a fine flat shingle weave that reads as a different, textile-like surface.
+SURVEY-room-hedge-walk: B by 1 -- the far hedge wall behind the statue reads as a block, a moonlit top plane over a darker modelled clump face, where A's is an even fine weave with a vague dark wave under its top and little volume.
+SURVEY-room-hedge-hedge: B by 2 -- the wide far hedge wall: B's clumps catch the left lamp's warm light and turn with the surface, so it reads as foliage in light, while A's fine weave, crisp as it is, reads as a dense green tapestry hung across the room.
+
+### PATTERN
+The only change in all three rooms is the far hedge wall (the main back wall and the short return to its right); floor, props, near hedges and sky are pixel-identical. The better versions give that wall the near hedges' own clump language, scaled down, with lit tops and shaded undersides and a distinct moonlit top plane, so the maze reads as one plant and the far wall as a solid clipped block. The worse versions are crisper by measure (Laplacian 12-18 vs 8-13) but their fine, regular texture reads as a flat woven surface with no form. What the better versions most need next: (1) the top cap is a pale, mint-to-yellow band of flat flake shapes, slightly milky, separated from the face by a ragged dark cut line; it needs the same clump modelling as the face and a darker body value; (2) the clumps are soft and pillowy, all about one size, with no leaf-edge detail or dark gaps between masses, so the face needs some crisp leaf edges and a few deep holes to break it up; (3) the wall stands on the lawn with no contact shadow or darker base band, and in the gate room the inside faces of the gap stay fine-woven beside the new clumpy face, so the two textures meet at the opening.
+
+## Per-region notes
+
+SURVEY-room-hedge-gate (diff confined to x 358-1024, y 9-284, about 3% of the frame)
+- Far hedge wall face, seen through and below the gate arch: B better. B's leaf clumps have volume and light and match the near side hedges; A's tiny shingle-like leaves read flat, more like a fine patterned fabric than a hedge. Wrong with B: the clumps are soft-edged blobs of near-uniform size; the lower part of the left wall section is lit brighter than its top for no clear reason.
+- Far wall top / crown silhouette (between the arch scrolls): B slightly better for the lumpy lit crown, which gives a top plane. Wrong with B: the crown clumps are pale, flat mint-green and read a little milky against the night sky.
+- The gap in the far wall (the corridor behind): unchanged in both, but in B its fine-woven inner faces now clash with the clumpy face beside them. A is consistent here, though too fine everywhere.
+
+SURVEY-room-hedge-walk (diff confined to x 465-1019, y 18-223, about 2.7%)
+- Main far hedge wall behind the statue: B better. B reads as a solid block with a lit top plane and a modelled face; A is an even fine weave, with a dark scalloped wave under the top edge that reads as a stain rather than a form. Wrong with B: the top band is a strip of pale yellow-mint flakes cut off from the face by a hard, ragged dark line, like a separate cap laid on top.
+- Short far return wall to the right (behind the right-hand topiary and statue): B slightly better, with clumps in place of weave; both are very dark and hard to read. Wrong with B: two large dark blotches show at this scale.
+
+SURVEY-room-hedge-hedge (diff confined to x 258-933, y 114-354, about 4.8%; the rest is grain-level only, under 12 levels)
+- Wide far hedge wall behind the plinth: B clearly better. The left lamp's warm light falls across B's clumps and shows the surface turning, while A's fine weave takes the light as a flat gradient and reads busy and tapestry-like at 1x. Wrong with B: the clumps are pillowy and of one size, the shadowed right half drops to a fairly uniform dark green, and the crown is again a pale mint flake band with a hard cut line under it.
+- Far return wall behind the statue on the right: B slightly better, with clumps; it is still dim in both. Wrong with B: very low contrast, so it nearly merges with the statue's backdrop.
+- Crown silhouette against the sky: B gives a lumpier, more natural hedge top than A's soft wavy band. Wrong with B: the pale, slightly milky crown.

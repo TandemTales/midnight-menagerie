@@ -4745,3 +4745,46 @@ Named next:
 - contact shadows under the planters, tables and basin (both): not done, by the standing rule.
 
 Merged as `d6a1ead3`, verified on the base worktree: link-queue 104 variants, 0 failures; greenhouse 45 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes and actors off, the merged tip against the branch's after: 0 px in the foyer, conservatory, palm and vine.
+## Repair 165c: the hedge's back yew runs as large lit clumps, gathered by the mass under them and each its own green -- 165b with its painted way through taken out and its link trimmed (6-0 unprimed; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165c.md`. 165b had won its clumps in every room 5-1, but its painted way through read as "a hole" and lost, and its hedge prop linked x1.127. 165c drops the way through, trims the link back under +5%, and answers 165b's judges' "more variety in the clumps". Branch `ui/r61-repair165c`: `ui/r61-repair165b` with dev `8b4e45fa` merged in (`a8639cae`); all in shape 28 of the hedge prop.
+
+- `362d42ef` A, 165b's part C (`57327ee7`) taken out entirely: the arch in `reliefH`, the paint for inside the way through, the `gGp165b`/`gRv165b` globals and `GW165B`/`GC165B` defines, the two factors it put on the amber and the dark-lift, and the `fl165` floor tone. -95 slots; link ratio 1.12 -> 1.09.
+- `80e39390` B, the link: the lattice squeeze out (-23 slots; the rows no longer compress toward the top, not visible at 1x); the amber folded into the lamp's diffuse light (-4; the amber a little weaker on the far side of a run, the walk's right end, at 3x); the arris ramps linear (-6; held on hedge, walk and gate-left, given back on gate-right, 40.3 -> 25.4 against TIP's 17.8). The rotation is kept: taking it out saved 7 slots and linked no faster; a cheaper skew linked slower.
+- `ab467def` C, the clusters gathered and varied: each cluster's reach takes 0.34 of the mass under it (MH165C, was 0.13) plus 0.03 on every cluster so the face holds its value (OF165C); each cluster's green shifts by its hash (HU165C 1.40, carried in `gYewClWP`, made in `reliefH`): some yellower, some bluer. A wider spread of the three sizes darkened the face (25.5 -> 24.2) and read as gaps, so it was dropped. Arithmetic only.
+
+Measured (motes off; TIP / 165b / 165c):
+
+| Run | Top plane mean | Arris step | Face mean | Local contrast |
+|---|---|---|---|---|
+| hedge | 78.3 / 86.2 / 86.7 | +36.6 / +61.2 / +62.4 | 26.6 / 27.5 / 25.2 | 6.93 / 5.39 / 4.72 |
+| walk | 65.9 / 74.1 / 74.7 | +31.7 / +56.2 / +62.5 | 19.5 / 18.9 / 18.7 | 5.15 / 4.04 / 3.94 |
+| gate-right | 62.4 / 69.8 / 67.6 | +17.8 / +40.3 / +25.4 | 18.5 / 16.9 / 16.8 | 5.12 / 3.31 / 2.92 |
+| gate-left | 54.2 / 61.3 / 61.6 | +18.1 / +38.0 / +38.8 | 16.2 / 14.2 / 14.2 | 4.50 / 3.06 / 2.98 |
+
+The arch's former place against the face 10-20 px round it: hedge 13.4 against 14.8 (165b 2.2), walk 17.0 against 17.0 (165b 3.6). C against B: cluster tile-count CV 0.37 -> 0.42, cluster hue sd 0.121 -> 0.128, face held. Local contrast is below TIP's on every run, most of it from 165b's larger clusters (the fine weave measured crisper and lost).
+
+Budget and tests:
+- Slots: hedge prop 8822 (TIP) -> 8951 (+1.46%); 165b was 9076.
+- Link, 8 alternated rounds in one fresh browser per program: 165c x1.038 by median (x1.049 by minima; about 8.5 -> 8.85 s), 165b x1.127; the foyer prop control 0.79 on both builds, identical DXBC.
+- Tests: link-queue 104/0, room-mood, hedge-maze, grounding, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes off, against dev (`8b4e45fa`; new = B in all three): **6-0.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| hedge | new by 2 | new by 2 |
+| walk | new by 1 | new by 1 |
+| gate | new by 1 | new by 1 |
+
+- "The better version is the one whose far hedge wall is drawn as distinct leaf clumps, each with a lit top and a shadowed underside, so the wall reads as a living object and matches the clumped side hedges nearer the camera"; dev's "a fine, uniform, brick-like hatch ... a texture laid on a box" (judge 1).
+- "The maze reads as one plant and the far wall as a solid clipped block. The worse versions are crisper by measure (Laplacian 12-18 vs 8-13) but their fine, regular texture reads as a flat woven surface with no form" -- "a dense green tapestry hung across the room" (judge 2).
+
+Named next:
+- the crown: "a pale, mint-to-yellow band of flat flake shapes, slightly milky, separated from the face by a ragged dark cut line", "like a ledge sitting on the wall" -- model it with the face's own clumps and a darker body value (both);
+- the clumps one size and pillowy, no leaf-edge detail or deep holes, and as big far as near, so the wall reads closer than it is (both);
+- in the gate, the gap's inner faces still the fine weave beside the clumpy face (judge 2);
+- the stone pawn on its disc, "smooth untextured ... reads as a placeholder in every room" (judge 1);
+- a contact shadow or dark base band at the wall's foot (both): the shadow not done, by the standing rule; 165b's root band is inside the silhouette.
+
+Merged as `fc2f1e4f`, verified on the base worktree: link-queue 104 variants, 0 failures; hedge-maze 42 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes off, the merged tip against the branch's after: 0 px in the foyer, walk, gate and fountain, 13 px in hedge:hedge (a speck, under the 0.01% a capture varies by); the fountain's 1713 px against the before are 165b's, judged with the walk's back run in its first pair.
