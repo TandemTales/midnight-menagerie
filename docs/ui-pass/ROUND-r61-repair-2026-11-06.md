@@ -4484,3 +4484,47 @@ Named next:
 - Both asked for contact shadows under the pumpkins: not done, by the standing rule.
 
 Merged as `908786ae`. Verified on the base worktree: link-queue 104/0, pumpkin-grounds 70/0, grounding PASS, steam-deck exit 0; motes and actors off, the merge's captures against the builder's `m0after-`: 0 px in the foyer, the gate, the patch and the pond, 10 px in a 6x2 spot in the courtyard; the foyer and the attic 0 px against 159d's tip.
+## Repair 165b: the hedge's back yew run as large lit clumps with a lit top, rounded ends and a root band, and a painted way through (5-1 unprimed; the clumps won every room, the way through lost; over its link budget; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165b.md`, from survey 53, where both weakest-room judges named the back run of hedge:hedge the worst region in the house ("a green-carpeted shipping container", "a green felt billboard"), and both paired judges preferred survey 52's big lit clumps to 165's fine leaf. Part B was redirected while building: large, varied lit clumps matching the side hedges, measured against survey 52's wall. Branch `ui/r61-repair165b`, built on `f1f6da75`; all in shape 28 of the hedge prop.
+
+- `e6978192` A, the silhouette:
+  - clumps breaking the top line in `yewRagP` (each its own place, width 0.16-0.34 of the cell, height 0.022-0.058 m, on about 60% of cells), and shoots above it more often;
+  - the ends bellied (`yewBelly`, up to 0.075 m at mid-height) and their top corners rounded (0.34 m), the end faces wider and steeper (`gYewEnd165`);
+  - the top plane deeper (`gYewTop` 0.70-0.84, was 0.52) with a lit arris (`gAr165b`, x1.6 over 0.8-1.8 px) and a dark crease under it;
+  - a root band of rust dead leaf and bark stems inside the silhouette (`gRt165b`, 0.17 m, a wavy upper edge). Nothing on the lawn.
+- `374cfa5b` B, the face: clump sizes spread wider, the clump grid tilted (`RT165B`) so no rows line up, smaller and denser toward the top and the far end by an integral squeeze (`KT165B`/`KX165B`), the lantern's amber on the clumps near it (`wd165b`, `AL165B` 1.6), falling with its own falloff into green-black.
+- `57327ee7` C, a way through: an arch painted into the face where the walk's x 0 meets a back run (`mmArch`, half-width 0.66 m, crown 0.66 m under the top), near-black inside (albedo 0.0035), a dimmed-leaf reveal along its edges, a faint floor tone at its foot. No change to `build()`.
+
+Measured (motes off, hedge:hedge back run, TIP -> 165b):
+- top plane mean 78.3 -> 86.2; arris step +36.6 -> +61.7; face mean 26.6 -> 27.4;
+- lit-top spacing 7.5-8.0 -> 9.5-10.0 px (survey 52's wall 8.8-8.9, the side hedges 11.2-12.0);
+- local contrast 6.93 -> 5.38 (larger clumps, less fine detail); row banding 1.26 -> 2.60, which the brief said must fall (the builder: fewer clumps per row, no shingle rows visible at 1x or 3x);
+- the gap 15.8 -> 2.2 mean.
+- Walk and gate alike: arris +31.7 -> +56.2 and +18 -> +39/+40, lit-top spacing up to 10.2-10.6 px.
+
+Budget and tests:
+- Slots (fxc, hedge prop) 8822 -> 9076, +2.88%.
+- Link, alternated, paired by round: **1.12** in the cleaner session (TIP 11.0 -> 12.37 s, the control at 1.00); 1.04 in a loaded session. Over the brief's +5%.
+- Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. Foyer 0 px; nothing outside the silhouettes but edge anti-aliasing.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes and actors off (new = A in hedge and walk, B in the gate): **5-1.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| hedge | new by 1 | new by 2 |
+| walk | OLD by 1 | new by 1 |
+| gate | new by 2 | new by 1 |
+
+- The clumps won with both, in every room: "rounded, individually lit leaf clumps under a lumpy lit crown, matching the side hedges, where B's is a fine brick-like weave" (judge 1); "reads as a solid, clipped hedge of lit clumps with a leafy crown ... B's fine leaves lie in rows that read like knitting or brickwork" (judge 2).
+- The way through lost with both. Judge 1: "a hard-edged near-black vertical slab ... (column mean ~3 against ~16 around it) that reads as a hole in the hedge", strong enough in the walk to give that room to the old build; in the hedge "a slot in the hedge more than as shadow". Judge 2: "a dark vertical slab runs through the wall's right third and reads as a seam rather than shade"; "a broad, near-black vertical shadow covers its right half". Through the gate the opening "reads as a plain dark slot".
+
+Not merged: C lost where it was seen, and the link is over budget. -> 165c: A and B kept, C taken out (it is also the builder's first trim for the link), and trimmed back within +5%.
+
+Named next:
+- the clumps varied in size and clustered, never even blobs ("at 2x the even blobs look like bubble wrap", judge 2) and a little smaller on a far wall than on the near side hedges (judge 1);
+- a ragged silhouette where the far hedge meets the sky and at its cut ends (judge 2);
+- the clumps' hue varied a little, some yellower and some bluer under the moon (judge 1);
+- a few stray sprigs where the wall's foot meets the lawn (judge 1);
+- the statue at the head of the path reads as a primitive "capsule" (judge 2): a richer statue.
+- Judge 1 also asked for a contact shadow at the wall's foot: not done, by the standing rule.
