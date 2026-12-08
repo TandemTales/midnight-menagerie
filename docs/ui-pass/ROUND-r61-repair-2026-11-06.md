@@ -4600,3 +4600,48 @@ Named next:
 - the far courses staggered more, so the hand laying carries to the back wall (judge 2);
 - the far left corner behind the left planter lifted a little out of the black (judge 2).
 - Judge 1 asked for contact shadows and damp rings at the planters' feet and a painted lamp pool: not done, by the standing rule.
+## Repair 164d: the jack-o'-lanterns' faces friendly carved grins again, each its own; the marks set into the skin; the moonlit flags warmer (8-0 unprimed on the faces; merged without C, whose warmer flags lost where they were seen)
+
+Brief: `C:/UILOOP/s22/BRIEF-164d.md`. Survey 53's neutral judges had preferred the pre-164 triangle grins to 164b's scowls with both, and 164c's unprimed pair lost the patch, where only the pumpkins differ, to the old faces ("clean, bright, smiling carved grins read at a distance") and to the giant blue pumpkin's "flat oval dark blotch that reads as a pasted-on stain". Branch `ui/r61-repair164d`, built on `9967d263`.
+
+- `f07ba34c` A, the faces (pumpkin prop, shape 27):
+  - `pkFace` rewritten as six salted designs: two triangles with a toothed grin and a nose; slanted triangles with a gap-toothed grin; diamonds with a crooked half-grin; lopsided triangles with one big square tooth; a triangle and a diamond with a toothed grin; a lopsided and a slanted triangle with a crooked half-grin;
+  - by salt, which eye is larger (up to +17%), each tooth's presence and length, the face's size (+-5%), tilt (+-0.07) and eye spacing; wide upturned mouths with pointed corners; nothing round, crescent-eyed or O-mouthed;
+  - far faces simplified by distance (no teeth or nose, eyes 16% larger);
+  - 164c's cut kept, with two values moved so the edge holds against bloom on the larger cuts: the heat ramp's outer reach 0.010 -> 0.032 pxH, the rind glow within 1-5 px of the cut 0.30 -> 0.10.
+- `f3c18a5e` B, the marks, laid in the body's longitude and latitude so they wrap with the turn: a scar along or across a rib, tapered, with a lit lip and a shaded crease; a soft spot a shallow dent, a lit upper rim and a dark lower arc; a pale patch bleached skin. The giant blue's flat dark oval and the squiggle scars replaced.
+- `2fe96b6c` C, the flags: the moon tint's cool end warmer ((0.76, 1.0, 1.50) -> (0.86, 1.04, 1.26)); the moon fill's colour graded stone by stone with depth from warm to neutral; the frame's foot lifted up to x1.65 on stone tops, fading out on stones already lit.
+
+Measured (motes and actors off, TIP -> 164d, pre-164 in brackets):
+- cut area, all four rooms, 14336 -> 21477 px (20589); every front face lit (the gate's dark front-right now a lit crooked grin); near-face edge step 43-90 -> 74-100 in the courtyard and pond, five of 24 faces a little under TIP's;
+- nearest identical face 3.4 m (courtyard), 4.4 m (patch), 6.2 m (pond), none in the gate;
+- marks: the giant blue's oval step -31.9 -> -10.9, a dent; the small blue's squiggle a seam along a rib;
+- flags: the gate's middle B/R 1.47 -> 0.97, every band's value held or up, the courtyard foot 33.7 -> 36.7.
+
+Budget and tests:
+- Slots: pumpkin prop +0.5%, floors +0.6-0.9%. Link, alternated: pumpkin prop x1.025 (2.96 -> 3.03 s), floors x0.92 and x0.96.
+- Tests: link-queue 104/0, room-mood 340/0, pumpkin-grounds 70/0, grounding PASS, steam-deck 6/0. Foyer 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes and actors off (new = B in the courtyard, A elsewhere): **8-0.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| courtyard | new by 1 | new by 2 |
+| gate | new by 1 | new by 1 |
+| patch | new by 2 | new by 1 |
+| pond | new by 1 | new by 2 |
+
+- The faces decided every pair with both: "big, clean, friendly grins (triangle or diamond eyes, a wide toothy smile) that glow strongly and read at 1x, much like the samples' Pipkin", against "narrow, jagged scowls that look hand-carved up close but turn into ragged, smeary slits at Steam Deck scale" (judge 1); "the classic wide grin ... a visible lit cut wall. It reads at 1x and matches the sample's Pipkin" (judge 2).
+- The marks: judge 2 preferred the new, "subtler" ones (the old giant's oval "reads as a stain", the old small blue's scar "could read as a worm"); judge 1 found the new giant's mark "fainter but still visible as a pale rounded patch".
+- The flags (C) lost wherever they were seen, with both judges: the old build's "cooler, bluer moonlit stone ... gives the warm-candle-against-cold-moonlight contrast the samples have", where the new is "a flatter grey-green" (judge 1, courtyard, gate, pond); "more stones carry a cool moonlit blue tint, so the paving reads less like one uniform grey sheet" (judge 2, gate). Judge 2 preferred C's brighter near foot (mean 36 against 29).
+
+Merged A and B only (`f3c18a5e`), C left out: the faces and marks won and are independent of the floor; C's hue lost where it was seen. That reverses what survey 53's and P164u's judges had asked of 164c's flags ("warmer and less patchy blue"): the blue is the moon's against the candles, and two unprimed judges wanted it kept.
+
+Named next:
+- the grins more varied, so they stop reading as one template (both): different tooth counts, a lopsided grin, kept as bold, clean cuts;
+- a hot-orange core fading to the rim in place of a flat cream fill, and a thicker carved wall (both);
+- the far lanterns' shapes at 1x, which are "small bright smudges" (judge 2);
+- the near floor's foot out of the dark, the foot lift alone, without touching the flags' blue (judge 2).
+- Judge 2 also asked for spill light from the lanterns on the floor: not done, by the standing rule.
+
+Merged as `51db99da` (A and B; C left out), verified on the base worktree: link-queue 104 variants, 0 failures; pumpkin-grounds 70 passed; grounding and steam-deck pass. Motes and actors off, the merged tip against the branch: foyer control 0 px; the patch (no flags in frame) matches the branch's after exactly (0 px); in the courtyard, gate and pond the tip differs from the before only inside the branch's own change (16, 7 and 99 px outside it), and from the after where C's flags were left out. Courtyard plain against motes-off: 0.
