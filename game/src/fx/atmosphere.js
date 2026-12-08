@@ -2840,6 +2840,17 @@ export const ROOM_KINDS = {
              dealt bed lost off the end of the deal.) */
           { shape: 84, edge: 0.43, z: -5.6, tone: 0.94, centre: 1, still: true, seed: 2.1 },
           { shape: 76, edge: 0.63, z: -5.2, tone: 0.92, centre: 1, still: true, seed: 5.7 },
+          /* ROUND 61 REPAIR 167 D (both survey-54 judges: "an empty brick
+             plaza" behind the fountain, "nothing standing on it from x 450 to
+             x 820" -- "a raised round bed of overgrown tropical plants" or a
+             potting table): the terrace's middle given its own raised bed, a
+             brick planting bed and its planting (75), set down by the frame
+             on the far flags between the two tall ferns. Not a centrepiece:
+             set AFTER the deal (the near set), so no dealt bed is lost and the
+             build's rand() stream -- the baskets, the fountain, every other
+             piece -- is what it was; its jitter its own (still), never
+             yielding to the lamp (keep), and no contact shadow (noShd). */
+          { shape: 75, edge: 0.50, z: -15.0, tone: 0.92, keep: 1, still: true, noShd: 1, seed: 4.8, scale: 1.3 },
         ],
         /* (round 34: 1.0 of the wing's 36 -- the 0.82 of 44 it was judged with) */
         /* (round 34 graft, GLAUCONITE's: from the gallery's near end and not
