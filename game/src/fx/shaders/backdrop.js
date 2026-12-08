@@ -36529,6 +36529,10 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
        golden-ratio step, not a hash: the link) or a smooth function along
        it: no noise) */
     float yb = q.y - 0.046*(1.0 - sqrt(max(1.0 - bu*bu, 0.0)));        // the course's height round its ring
+    /* (157d A: the courses not all one height -- a slow swell and pinch up
+       the wall, out of step across it, so the deeper creases between them
+       do not rule the wall into even bands) */
+    yb += 0.0024*sin(yb*60.0 + bu*1.7 + seed*0.9);
     float crs = floor(yb/0.040);
     float cy = fract(yb/0.040);
     float sp0 = arc/0.064;
@@ -36573,6 +36577,37 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     float onStk = (1.0 - smoothstep(sw - 0.04, sw, abs(su)))*max(under*(1.0 - wz), 1.0 - inRod);
     float stk = (0.38 + 0.62*wfRound(clamp(su/sw, -1.0, 1.0)))*(0.70 + 0.55*smoothstep(-0.8, 0.8, kq*su/sw))*mix(0.78, 1.0, under);
     float wk = mix(mix(0.32, wvr*vr, inRod), stk*(0.90 + 0.20*fract(sj*0.6180 + seed*0.37)), onStk);
+    /* (round 61 repair 157d A, 157c's judges: "deeper shadow between the rods
+       and under the rim, so the weave reads as woven in depth rather than
+       painted on", "the weave rows ... darkening toward its turned edges, so
+       the basket reads as a cylinder and not a flat panel". WOVEN IN DEPTH,
+       TURNING. Each rod's underside creased deeper, the wall's dark between
+       the courses deeper, deepest beside a stake where the rod dives behind
+       it; a band of the lashed rim's shade over the first course; and the
+       wall falling darker toward each turned edge of the round (a smooth
+       function of the place round it, as the bow is), less on the fire's
+       side. No rod's lit top is dimmed (on the fire's side they are lifted
+       a tenth, so that side holds its light): the depth is made in the
+       shade. The courses swell and pinch a little in height, so the deeper
+       creases do not rule the wall into even bands) */
+    {
+      float topM = inRod*(1.0 - onStk)*smoothstep(-0.25, 0.25, rr);      // a rod's lit top
+      float stL = onStk*smoothstep(-0.30, 0.40, kq*su/sw);                // a stake's face to the fire
+      /* the crease's depth each rod's own, and wandering along its run (a
+         smooth function of how far along it, at no pitch of the weave's) */
+      float rk = fract(mix(hN, hO, useO)*5.31 + crs*0.6180);
+      rk = clamp(rk*(0.50 + 0.60*sin(6.2832*(rf*(0.7 + 0.8*gN) + hN*2.3))), 0.0, 1.0);
+      float nearS = 1.0 - smoothstep(sw, sw + 0.13, abs(su));             // beside a stake
+      float S = 1.0 - inRod*(1.0 - onStk)*(0.06 + 0.56*rk)*smoothstep(0.0, -0.85, rr);
+      S *= 1.0 - (1.0 - inRod)*(1.0 - onStk)*(0.08 + 0.46*rk);
+      /* where the rod dives under a stake, the crease beside the stake: each
+         crossing its own depth */
+      S *= 1.0 - (1.0 - onStk)*nearS*under*(1.0 - wz)*0.40*fract(sj*0.7549 + crs*0.3820 + seed*0.13);
+      S *= 1.0 - 0.55*(1.0 - smoothstep(0.0, 0.034, 0.319 - q.y));       // the rim's overhang
+      float edg = 0.42*smoothstep(0.30, 0.97, abs(bu))*(1.0 - 0.55*smoothstep(0.0, 0.8, bkey));
+      S *= 1.0 - edg*(1.0 - stL);
+      wk = mix(wk*S, wk*(1.0 + 0.10*smoothstep(-0.2, 0.6, bkey)*(1.0 - smoothstep(0.75, 1.0, abs(bu)))), topM);
+    }
     wk = mix(0.78, wk, mmLod(0.040, qpx));
     gkLay(col, ink, body, wick*turn*wk*1.18, qpx, 0.95);
     ink = max(ink, mmInkP((abs(cy - 0.5 - cc) - hw)*0.040, qpx, 0.8)*wfIn(body, qpx)*0.40*(1.0 - onStk)*mmLod(0.040, qpx));
