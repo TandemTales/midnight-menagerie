@@ -49644,7 +49644,12 @@ float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a
 float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
 #define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
 #define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
+#define OV165E 0.15   /* (repair 165e A: how far a crown's lower clump hangs over the face, metres at most...) */
+#define CH165E vec3(1.04, 1.0, 0.84)   /* (repair 165e A: the crown's body toward the face's green) */
+#define OP165E 5.0    /* (...and never under this many pixels) */
+#define SB165E 0.60   /* (repair 165e A: the face's top clusters where the crown sits back, the moon on them) */
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
+float gCb165e = 0.0;   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
@@ -51318,6 +51323,30 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        TH165, in the eye's own projection), under the top plane. */
     if (topi < 0.5) {
       float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
+      /* ROUND 61 REPAIR 165e A: THE CROWN'S SHADE BROKEN CLUMP BY CLUMP. Repair
+         165d's judges, both camps: dev's crown "overhangs the face with its own
+         shadow line, so the hedge reads as a clipped solid", but that shadow is
+         "an almost continuous dark band, close to a ruled line across the whole
+         width", "a box with a lid". The crown keeps its plane and its lit arris
+         (as it was), and along it its LOWER CLUMPS hang over the face,
+         one in each of two runs of cells along the run (0.38 and 0.61 m, so
+         they never fall in step), each its own width and place in its cell, and
+         none in about half the cells, where the crown sits back. A clump
+         comes down over the face by up to OV165E m (never under OP165E px), its
+         lower edge round, lit from above as the plane, the arris running round
+         its lip; and the shade under the crown hangs under each clump's lip --
+         dev's depth and darkness under the deepest -- and where the crown sits
+         back it is shallower and lighter, and lighter again over a face
+         cluster's lit lip, and the face's own top clusters there take more of
+         the moon: leaves over leaves, ragged along its length. */
+      float u165e = m.x + seed*2.3;
+      float q1e = u165e/0.38 + seed*1.31, q2e = u165e/0.61 + seed*0.77;
+      float h1e = mmHash11(floor(q1e)*4.13 + seed), h2e = mmHash11(floor(q2e)*2.71 + seed);
+      float t1e = (fract(q1e) - 0.5 - (fract(h1e*7.7) - 0.5)*0.24)/(0.30 + 0.18*fract(h1e*3.9));
+      float t2e = (fract(q2e) - 0.5 - (fract(h2e*7.7) - 0.5)*0.24)/(0.30 + 0.18*fract(h2e*3.9));
+      float ov165e = max(step(0.52, h1e)*(0.45 + 0.55*fract(h1e*13.1))*sqrt(max(1.0 - t1e*t1e, 0.0)),
+                         step(0.58, h2e)*(0.45 + 0.55*fract(h2e*13.1))*sqrt(max(1.0 - t2e*t2e, 0.0)));
+      pe165 -= ov165e*max(OV165E, OP165E*mp);
       float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
       /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
          with 165's plane in: "no lit top plane", "the top a slightly brighter
@@ -51327,8 +51356,15 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          and a half deep where the face goes in under the cut (repair 165c B,
          the link budget: both ramps linear, a pixel or two wide either way) */
       gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
+      float sh165e = min(1.5*ov165e, 1.0);
+      gCb165e = pl165;
+      float kd165e = mix(0.50, 1.0, sh165e)*mp;
       gAr165b = pl165*clamp((1.8*mp - m.y + pe165)/mp, 0.0, 1.0)
-              - (1.0 - pl165)*clamp((2.6*mp - pe165 + m.y)/(2.0*mp), 0.0, 1.0);
+              - (1.0 - pl165)*clamp((2.6*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(0.35, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
+      /* (and where the crown sits back, nothing overhangs the face's own top
+         clusters: their lit domes and lips take the moon SB165E more, the
+         pockets between them as dark as they were) */
+      gYewTop += (1.0 - pl165)*(1.0 - sh165e)*SB165E*(gYewDomeP + gTf101LP)*clamp((m.y - pe165 + 7.0*mp)/(3.0*mp), 0.0, 1.0);
       vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
@@ -53205,6 +53241,12 @@ void main(){
     yew = mix(yew, vec3(0.105, 0.082, 0.058)*(lum*1.05 + 0.018)*1.55, gTf101TwP*0.80*(1.0 - gapP));
     /* the top, sheared level, catches the moon along its whole length */
     yew = mix(yew, yew*vec3(1.45, 1.80, 1.60), gYewTop*0.85*(1.0 - gapP));   // (repair 165 A: the moon's lift held green, never the milky blue-grey)
+    /* (round 61 repair 165e A: the crown's body, between its lit tops, a step
+       toward the face's own green -- repair 165d's judges: "a paler, mintier
+       green than the face". Its blue down a sixth and its red up a hair, so
+       its value holds and its colour deepens, never milkier; its lit tops
+       (the leaf's own high tone) keep most of their light as it was) */
+    yew *= mix(vec3(1.0), CH165E, gCb165e*(1.0 - 0.6*smoothstep(0.6, 1.1, gYewCl)));
     /* (round 61 repair 165 A: the run's end face, turned from the moon and
        the lamps, a clear step under the face -- its green held) */
     yew *= mix(vec3(1.0), vec3(0.38, 0.46, 0.42), gYewEnd165);
