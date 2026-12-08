@@ -4568,3 +4568,35 @@ Named next:
 - Both asked for a cast or contact shadow where the produce sits in the basket: not done, by the standing rule.
 
 Merged as `b6ac7f0f`. Verified on the base worktree: link-queue 104/0, kitchens 20/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer and the kitchen, plain and with the GPU warm, and 2 px motes off; the foyer 0 px against 164c's tip. Link re-timed there in a faster state (6 rounds alternated): kitchens prop TIP median 9.62 s -> 10.39 s, under 12 s; the per-round ratio's median 1.038, but the medians themselves are 1.08 apart, so the kitchens prop has about 1.6 s left under the ceiling.
+## Repair 163c: the conservatory floor laid in perspective -- straight courses, joints thinning with distance, each flag its own clay, the plates each their own, the pane light as light (0-2 by 1, unprimed; the straight courses lost; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-163c.md`, from survey 53's weakest-room judge 1, who named the conservatory floor the second-weakest in the house: "graph paper, or a wireframe ... two grids on top of each other", "a patchwork of rust-orange and slate-blue that changes in square blocks", "every seam the same weight ... from near to far", and the moon "a black net". Branch `ui/r61-repair163c`, built on `b6ac7f0f`; all in the greenhouse floor (`MM_R25W 3`, `MM_PAT 2`), gated to the conservatory (`cv163` / `uMoon154`). Palm and vine 0 px.
+
+- `8788539f` A, the joints:
+  - the joints' wander (`wa163`) cut from 0.30 m to 0.015 m, so the courses run straight;
+  - grout width by metres per pixel: near joints a 2.6 px groove, middle ones a 1.4 px line, far ones 0.8 px fading to 0.45 dark (`dk163`);
+  - near the eye, a 2 px lit lip on each flag's moonward edge and a shaded chamfer on its near edge.
+- `e5c766c6` B, the clay: the slate a dark burnt clay, the ochre halfway to terracotta, each flag's warm/cool step 0.09 (was 0.06); the three moon terms cooled in a way that keeps the clay's hue; the panes' range 0.80-1.0 (was 0.45-1.0); the warm lamp 0.60 of the way to a warm stone white inside its pool.
+- `182745fe` C, the plates: each plate's shape set by `(id.x + 2*id.y) mod 3`, so no two neighbours match; each its own size, ring and wear; about 1 in 7 missing, 1 in 4 cracked.
+- `ee0cafed` + `3990fd21` D, the pane light: the roof bars' lattice re-pitched (0.92 x 1.40 -> 1.12 x 2.15 m), raked 0.46 and turned 0.20 off the courses (they had run parallel to the bed joints, the graph paper); a cool lozenge of light inside each pane (`r44Pn`), adding light only.
+
+Measured (motes off, TIP -> 163c):
+- joints: near darkest 9.0 -> 0.7; far darkest 5.7 -> 10.3 (they merge into the flags); head-joint wander 0.52 -> 0.32 px std;
+- neighbour hue RMS 33.7 -> 18.3 degrees; block hue RMS 12.5 -> 9.9; the pool centre's saturation .773 -> .635; the flanks' saturation .295 -> .432 (right), .361 -> .520 (left);
+- lit pane against the bar 20.5 -> 22.4 levels (ratio 1.85 -> 1.82, held, the weakest of the four parts); local contrast 11.3 -> 13.0; milky share 0.7% -> 0.2%.
+- Budget: floor slots 2958 -> 3039 (+2.74%); link, alternated, quiet state 1.605 -> 1.625 s, the per-round ratio's median 1.045.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer, palm and vine 0 px.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes off (new = A): **0-2 by 1.**
+- Both preferred the old floor's wandering joints: "B's flagstones are laid irregularly, each stone its own width with joints that wander, so the floor reads as hand-laid painted stone like the samples' cobbled path, where A's is a ruled, uniform grid" (judge 2); "B's flagstones meet along wandering, hand-cut joints that read as an old laid stone floor ... A's straight ruler grid reads as a CG tile texture" (judge 1).
+- Neither judge named the clay, the plates or the pane light; both found the glass-light streaks "the same in both".
+- The old floor's faults, as the judges found them: "every joint wobbles with the same amplitude and the horizontal courses are still dead straight, so it reads as a distorted grid more than as cut stone"; "a few joints wander far enough to read as cracks rather than seams"; "no stone has its own shape or edge wear" (judge 1); "some of its joints thin to hairline, broken strokes that read as cracks" (judge 2).
+
+Not merged: A, the larger change, lost with both, and the other parts were not seen. The survey judge's "graph paper" was the two grids beating against each other and the patchwork, not the joints' wander. -> 163d, on this branch: the wander back, richer, each stone its own width with its own shape and wear, joints never thinning to a crack; B, C and D kept.
+
+Named next:
+- each stone its own width, its own chipped corners and a value step from its neighbours; the bed joints stepping between courses as well as the head joints (both);
+- the joints a consistent, slightly wider dark line with a lit lip, never a hairline that reads as a crack (judge 2);
+- the far courses staggered more, so the hand laying carries to the back wall (judge 2);
+- the far left corner behind the left planter lifted a little out of the black (judge 2).
+- Judge 1 asked for contact shadows and damp rings at the planters' feet and a painted lamp pool: not done, by the standing rule.

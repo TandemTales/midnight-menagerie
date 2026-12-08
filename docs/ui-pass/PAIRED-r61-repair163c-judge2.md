@@ -1,0 +1,13 @@
+SURVEY-room-greenhouse-conservatory: B by 1 -- the floor: B's flagstones are laid irregularly, each stone its own width with joints that wander, so the floor reads as hand-laid painted stone like the samples' cobbled path, where A's is a ruled, uniform grid.
+
+### PATTERN
+The two versions are identical everywhere except the floor between the far fence and the near planters (roughly y 300-640); the near rail, planters, columns, glass walls and ceiling match pixel for pixel. The better version breaks the mechanical grid into stones of uneven size and wandering joints, which reads painted rather than tiled, and it holds the warm pool round the fountain lighter (fewer near-black pixels under the lamp: 8% against 15%). What it most needs next: the far left floor behind the left planter falls further toward black than A's (half its pixels under 25 against 37%), so it needs a little lift so the back of the room does not sink; some of its joints thin to hairline, broken strokes that read as cracks, not grout, so the joints want a consistent, slightly wider dark line with a lit lip on the stone's near edge; and the far rows still show as long horizontal bands, so stagger the far courses more so the irregular laying carries all the way to the back wall.
+
+## Per-region notes
+
+SURVEY-room-greenhouse-conservatory
+- Mid floor round the fountain and lamp post (x 250-1000, y 400-560): B better. Irregular flagstones with wandering joints read hand-laid and painted; A's straight rectangular grid looks ruled. The lit pool under the fountain holds its value better in B. Wrong with B: a few joints thin out into broken hairline strokes (left of the fountain, right of the lamp post) that read as cracks rather than grout.
+- Far floor near the back fence (y 300-400): B slightly better in pattern, slightly worse in value. B's stones vary in size and the joints step between courses; A's is an even grid. Wrong with B: the far left corner behind the left fern planter is darker (mean 28.7 against 34.9, 50% of pixels near black against 37%), so the floor there sinks toward black more than in A; the far courses still read as long horizontal stripes.
+- Right floor under the right column and the blue-lit stones (x 860-1280, y 330-620): about even, B by a hair. The irregular laying carries through; the cool blue cast and shadow bars from the glazing are the same in both. Wrong with B: joints in the darkest band beside the column are faint, so the stone edge is hard to find there.
+- Left floor beside the left column (x 0-420, y 330-620): about even. The shadow bars from the glass roof read the same; B's stones are less uniform. Nothing new wrong.
+- Near planters, rail, columns, walls, ceiling, hanging baskets: no difference.
