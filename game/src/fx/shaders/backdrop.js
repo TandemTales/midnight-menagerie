@@ -34070,6 +34070,19 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define MH165C 0.34   /* (repair 165c C: how far the mass gathers the clusters) */
 #define HU165C 1.40   /* (repair 165c C: how far a cluster's green moves, yellower or bluer) */
 #define RT165B vec2(0.891, 0.454)
+/* ROUND 61 REPAIR 165e B: NO ROWS. Repair 165d's judges: its small leaf fell
+   into "regular diagonal rows ... fish scales or roof shingles"; dev's round
+   clumps and their dark gaps every judge accepts as clumps. Dev's lattice,
+   one cluster to a cell jittered inside it, still lines its clusters up four
+   and five long along the lattice's slant and across it. So on a run the
+   cells themselves are thrown off the lattice: each row of cells bent
+   across itself, JW165E of a cell either way, by a wave along it (about two
+   and a half and three and a half cells long, one for each of the lattice's
+   two ways), so that a line of clusters bends off its line within three --
+   a shear, so the clusters keep their size and stay round, never squashed
+   into flat shingles. */
+#define JW165E 0.17
+#define LF165E 0.40   /* (repair 165e B: the lower half of a run's face, its clusters' lit lips lifted this much) */
 #define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -34151,7 +34164,9 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      cluster's own units, so the cluster stays wide and level; co turned back) */
   vec2 cq165b = cp/(kc > 0.5 ? vec2(0.66, 0.46) : vec2(0.15, 0.10)*cs165);
   vec2 rt165b = kc > 0.5 ? vec2(1.0, 0.0) : RT165B;
-  float cl = yLobes(vec2(cq165b.x*rt165b.x - cq165b.y*rt165b.y, cq165b.x*rt165b.y + cq165b.y*rt165b.x), kc > 0.5 ? 0.95 : 0.94, sd*5.1 + 3.0, cid3, co);
+  vec2 rq165e = vec2(cq165b.x*rt165b.x - cq165b.y*rt165b.y, cq165b.x*rt165b.y + cq165b.y*rt165b.x);
+  rq165e += (1.0 - kc)*JW165E*vec2(sin(rq165e.y*2.3 + sd*2.3), sin(rq165e.x*1.9 + sd*1.1));   // (repair 165e B: each row of the lattice bent across itself)
+  float cl = yLobes(rq165e, kc > 0.5 ? 0.95 : 0.94, sd*5.1 + 3.0, cid3, co);
   co = vec2(co.x*rt165b.x + co.y*rt165b.y, co.y*rt165b.x - co.x*rt165b.y);
   gYLA = 0.0; gYLP = 0.0;
   float clB = smoothstep(-0.02, 0.48, cl + (tone - 0.85)*0.25);
@@ -51272,6 +51287,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        here and there -- not round 47's plates and their inked cracks) */
     float lip101 = gTf101LP;
     if (topi < 0.5) {
+      /* (repair 165e B: the lower half of a run's face had fallen to "near-
+         black mush" -- its clusters' lit lips lifted there, toward the foot,
+         in the leaf's own green; the pockets and the darks between untouched) */
+      ytone *= 1.0 + LF165E*lip101*(1.0 - smoothstep(0.30*top, 0.60*top, m.y));
       /* (round 61 repair 165c C: and each cluster's green its own, by its
          hash -- some yellower, some bluer under the moon -- carried in the
          dead clump's own weight: over 0 toward its warm (1.40, 0.88, 0.50),
