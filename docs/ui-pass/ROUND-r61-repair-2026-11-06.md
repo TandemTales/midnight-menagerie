@@ -4416,3 +4416,41 @@ Named next:
 - a clear terminator a little past the middle, a darker core, then faint reflected light at the far edge, so the cylinder turns hard but its pattern never vanishes (judge 2);
 - the red and blue tops calmer in value and saturation, as lantern-lit card (judge 1).
 - Judge 2 also asked for a contact shadow where each box sits on the one below: not done, by the standing rule.
+## Repair 159d: 159c's lid seams kept and made whole; the hatboxes' shadow side dark but patterned, a narrow core and a lift at the far rim (4-0, lids by 2; merged with 159c)
+
+Brief: `C:/UILOOP/s22/BRIEF-159d.md`. 159c lost 0-4 by 1: its seams won 4-0, but its far sides, "a pattern-less black", lost 4-0. 159d was built on 159c's branch with dev `d95dc039` merged in (`5b561154`, clean) and judged against dev, which had no 159c.
+
+- `b3c68e0c` A, the shadow side:
+  - the lit flank untouched;
+  - the core a narrow band (a -0.24 to -0.40) at 0.52 of the lit colour (TIP 0.73, 159c 0.45);
+  - past it, the far quarter back up to 0.72 (TIP 0.60, 159c 0.50), with 159c's warm bounce at the very edge;
+  - on the side the lantern leaves, the paper's figure carries more light (ivory share 0.60 -> 0.85, the ground 0.12 deeper), so the stripes, sprigs and dots stay legible.
+- `b3420900` B, the seam whole: 159c's seam was full depth over only one pixel's width of `dU`, so where the band's foot fell mid-pixel no pixel reached it, leaving a grey line of 15-28 on the lit left over the brightest paper. Now it is full from 0.5 to 1.5 px and gone by 2.3, at 0.98 off both the lit colour and the lantern's light.
+- `090cf969` C (159c's), the blue top's lamp sheen, kept untouched.
+
+Measured (motes off, TIP / 159c / 159d, all recaptured in one server session):
+- Far quarter at or above TIP on every box, with local contrast at or above TIP's (attic pink 6.6 (2.0) / 4.6 (1.5) / 10.7 (3.5)).
+- Core darker than TIP on every box (attic pink 12.8 / 5.4 / 8.4).
+- Edge 2.6-9.6 levels over the core.
+- Seam, darkest pixel per column: 8.5 / 2.5 / 1.1 (attic pink), 12.2 / 4.4 / 1.6 (archive pink); columns over 8: 59 / 11 / 2. The few left are where the gold cord crosses.
+- Lit lip identical to 159c's, about 0.5-1 below TIP's because of 159c's band turn.
+- Risk named by the builder: at 4x the far-side ivory stripes read a touch pale (saturation 0.81 -> 0.76 on the attic pink box). Neither judge saw it.
+
+Budget and tests:
+- Link, 6 rounds alternated: attic prop 9.42 -> 9.65 s (1.033), under 12 s.
+- Tests: link-queue 104/0, room-mood 340/0, attic-observatory 53/0, grounding PASS, steam-deck 6/0. Foyer 0 px, plain and motes off.
+
+Paired, two blind judges, motes off (new = B in both rooms): **4-0 by 1; lids 4-0 by 2; turn 4-0 (by 2 in the attic with judge 2); tops = 4-0.**
+
+- The lids: the old "banded tubes", "lids melt into their sides"; the new seam "about 0-5 vs 13-27" (judge 2).
+- The turn: the new "lift a little at the far rim so the pink stripes and blue diamond pattern survive" (judge 2); the old is "the darker, flatter, more void-like of the two". Judge 1: the new far sides "darker than A's but the red stripes and green stitch marks still show faintly, not crushed to a void".
+- The archive's big blue box goes very dark (1-5) in the new build, but "its trellis and dots still read faintly at zoom" (judge 1).
+
+Named next:
+- a lit lip with a little overhang on each lid, so it reads as a thickness and not only a line (both);
+- the big blue archive box's far side kept off near-black, with warm reflected light at its far edge (judge 1);
+- wear: scuffed lid edges, a dented rim, paper lifting at the vertical seam strip (both);
+- the brightest tops (the archive's blue lid) warmer and a little darker, as lantern-lit card (judge 2).
+- Judge 2 also asked for a contact shadow between stacked boxes: not done, by the standing rule.
+
+Merged as `f1f6da75`. Verified on the base worktree: link-queue 104/0, attic-observatory 53/0, grounding PASS, steam-deck exit 0; the merge's captures 0 px against the builder's after-captures in the foyer, the attic and the archive, plain and with the GPU warm; the foyer 0 px against 162d's tip, hedge:walk 17 px in a 20x29 corner at the frame's top (motes).
