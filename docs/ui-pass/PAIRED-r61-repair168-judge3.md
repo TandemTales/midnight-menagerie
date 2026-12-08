@@ -1,0 +1,13 @@
+SURVEY-room-foyer-parlor: A by 1 -- the far wall's outer bays: A carries the raised wood panelling and wainscot right out to both side corners, while B lets those bays sink into a near-black, faintly damasked murk (left bay mean 16 -> 6, p10 4 -> 0) so the hall loses its sides.
+
+### PATTERN
+The two frames are identical from the floor line down (runner, boards, chairs, candelabra, cabinet and all shadows match pixel for pixel); the only differences are in the far-wall band, y 63-315. The better version keeps the whole back wall a legible, drawn surface edge to edge: panels, mouldings and dado all read. The worse one trades that for a soft, dark falloff, and per the standing rulings murk and haze lose to drawn detail. What the better version most needs next: (1) the outer panels' moulding highlights drawn straight and even (in A they wobble and break up like warped strokes); (2) the purple damask B hints at, given real contrast and placed INSIDE A's panels, not instead of them; (3) the two arched doorways given depth, e.g. B's lit-from-below teal gradient or a glimpse of a room beyond, rather than A's flat dark teal fill.
+
+## Per-region notes
+
+SURVEY-room-foyer-parlor (diff confined to the far wall, x 82-1228, y 63-315; floor, props and frame unchanged):
+- Left outer bay of the far wall (x ~90-300, behind the grandfather clock and candelabra): A better. A shows two tall raised panels with a wainscot rail; B is almost black (mean 5.6, gradient 2.4 vs 4.8), and the panelling and dado vanish. Wrong with A: the panel edges' gold highlights waver, so the stiles look bent.
+- Right outer bay (x ~1030-1225, above the china cabinet): A better. A has three raised panels; B has a dim reddish-brown wall with a barely visible damask (gradient 4.2 vs 6.5), soft and smeared. Wrong with A: the same wobbly highlight streaks down the moulding edges, worst on the second and third panels, plus a slight red/cyan fringe along them.
+- Inner wall bays beside the arches and the central fireplace wall: near-equal, A slightly better. Both keep the panels by the fireplace. B is a few levels darker (centre mean 93 vs 100), its wainscot panels fade sooner, and a faint damask shows through the plaster. Nothing wrong with A here beyond the general warm haze over the plaster.
+- The two arched doorways: B better. B's teal brightens toward the floor, as if lit from beyond, which gives the openings some depth; A's are a flat, slightly noisy dark teal fill. Wrong with B: the gradient is soft and foggy rather than showing anything beyond.
+- Floor, runner, chairs, candelabra, clock, cabinet, ceiling beam and frame: no difference.

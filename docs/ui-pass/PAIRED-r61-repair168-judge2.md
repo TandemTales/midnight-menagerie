@@ -1,0 +1,12 @@
+SURVEY-room-foyer-parlor: A by 2 -- the outer bays of the back wall: in A they are tall lit wainscot panels with dado and skirting that build the room out to both corners, while in B the same bays are a plain, faintly patterned wall that sinks to near-black at the left corner (p10 luminance 0 there).
+
+### PATTERN
+The two versions are pixel-identical below y~315 (floor, runner, chairs, candelabra, cabinet, door frame), so only the back wall's outer bays decide it: the better version keeps the far wall built and lit as architecture all the way to the corners, and the worse one lets the corners go to an empty dark wash that reads as unfinished, not as candle-lit gloom. The three things the better version most needs next: (1) the outer panel mouldings drawn true and straight -- their vertical highlights wobble and bulge like warped strips, and the panels run up under the cornice with no top rail; (2) the far-left bay is still dim enough that its panels barely read, so it needs a little candle or sconce light of its own rather than the hall's general darkening; (3) a painted surface inside the panels (damask, grain or gilt, as in the samples' purple scrollwork grounds) so the wall carries pattern, not only a mottled brown.
+
+## Per-region notes
+
+SURVEY-room-foyer-parlor (diff confined to y 63-315, the back wall; floor, props and frame identical):
+- Back wall, left outer bay (x ~85-290, behind the tall clock and candelabra): A better. A has two tall moulded panels with lit edges, a dado rail and lower wainscot; B is a plain wall falling to black (mean luminance 15.8 in A vs 6.9 in B). Wrong with A: the moulding highlights are jagged and wavy rather than straight, and the bay is still dark enough that the panels read faintly.
+- Back wall, right outer bay (x ~1010-1230, above the china cabinet and green chairs): A better. A has three moulded panels to the corner; B shows a dim plum wall with a barely visible damask, going black toward the right corner (36.2 vs 27.3). Wrong with A: the same wobbly vertical mouldings, and the rightmost panel is cut by the frame edge so it reads as a sliver.
+- Back wall, inner bays beside the archways (x ~420-560 and ~780-860): nearly the same; A is slightly warmer and lighter (83.4 vs 78.7 over the centre), and B tints the inner panels a little pinker. A is marginally better; nothing wrong with it there beyond the shared mottled, slightly hazy surface.
+- Archway interiors (blue doorways): essentially the same; B's arch tops are a touch darker. No real difference.

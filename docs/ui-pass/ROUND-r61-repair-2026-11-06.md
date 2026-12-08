@@ -4958,3 +4958,46 @@ Named next:
 - light shafts landing on the floor, contact shadows and warm spill (both): not done, by the standing rule.
 
 Merged as `1985ca5f`, verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; greenhouse 45 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch: 0 px in the foyer and the palm house; the conservatory 0 px against the builder's two captures of the final code (`dP1`, `dQ1`) and 875 px (max 50) against its last capture (`m0after`), scattered floor glints and one column edge that are the same at 3x; the vinery 36 px (max 22) at one prop edge. The conservatory captured twice at the tip, 0 px between.
+## Repair 168: the foyer parlour's back wall panelled in oak into both corners, the panels raised and lit by the chandeliers (4-0 over four judges; the side doors' corridors lost where seen and are taken out; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168.md`, from survey 54's judge 2, who put the foyer third-weakest: "the left corner is a black void (L 6.6) with a clock and candelabrum floating in it"; "a blotchy brown smear with empty outlined panels and flat cyan-gradient arches"; "the pediments stair-step"; "the chandeliers light nothing around them". Branch `ui/r61-repair168`, built on `8d09ae5c`.
+
+What draws it: passWallH's subjChimney in program 1 (MM_R25W 1, subject 18, the parlour). Everything 168 adds sits under a new guard, MM_P168, true only there: not the gallery (19), which shares the source, nor the Heart's gallery. No new variant. foyer:gallery, foyer:stair and the unseeded foyer changed 0 px, so only the parlour was paired.
+
+- `f0b1325d` A, the panelling into the corners: past the doorcases subjChimney drew nothing above the rail; its tall panels now carry on to the room's ends at a 1.85 m bay, and all the back wall the chimney breast, the doorcase stone and the hung frames leave is walnut-toned oak from uHi, not papered. The corner itself sits off screen (q.x 0 at screen x -13), and the side wall shows only behind the doorcase frame, so the brief's corner turn has nothing to draw on.
+- `dd0852a6` B, the panels raised and lit: the bolection proud across its width, the field sunk below the stiles; each panel its own tone by hash, a grain sine up the boards wandered by the existing motif, the grime damped on the oak; main() sums the lamps' light at the pixel and its gradient gives their direction, so a moulding face turned toward it or upward takes up to 2.2x, one turned away keeps half, with a floor of candle colour where no lamp reaches.
+- `9321223d` C, each side door a ray-traced corridor 2 m wide and 5 m deep, the reveal brightest, the end a faint even cool light. Lost where seen; taken out by E.
+- `839bb0f0` D, the pediments' rakes and the arches drawn with the pen: it took the steps out at 3x but cost 2-3% of link on its own (x1.066 with it); a version without the pen did not remove the steps, which come from the relief's own quad normals. Taken out on the branch by `a34240f2`; the stair-steps are as they were.
+- `3f9fa98b` E, made after the pair: the file back to B's state, the doorways TIP's again.
+
+Measured (actors and motes off, TIP -> 168 with C):
+
+| Region | mean | p10 | p90 | local contrast |
+|---|---|---|---|---|
+| corner (x 85-200) | 6.6 -> 14.2 | 0.0 -> 2.1 | 18.0 -> 36.4 | 2.02 -> 3.14 |
+| wall, corner to fireplace | 53.9 -> 60.9 | 2.6 -> 7.0 | 143.2 -> 146.0 | 4.82 -> 5.16 |
+| upper wall | 72.9 -> 79.6 | 5.0 -> 10.0 | 158.4 -> 160.7 | 5.60 -> 5.67 |
+
+The moulding's lit/dark step (p97-p3): the corner panel 14.7 -> 53.6; by the left chandelier 140.6 -> 142.9 (lit p97 151 -> 165); by the right 129.8 -> 115.8 (its dark p3 rose 21 -> 39). Everything below y 322 and outside the back wall 0 px.
+
+Budget and tests (with C): the parlour's wall 3566 -> 3702 slots (+3.8%), less without C; link x1.008 paired over 16 rounds of the final program, x1.041 pooled over 116; about 2.2 s. The other foyer walls' HLSL byte-identical. Tests: link-queue 104/0, room-mood 340/0, foyer 66/0, foyer-presentation 6/0, grounding PASS, steam-deck 6/0. Control (passages:passage) 0 px.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`8d09ae5c`; new = A), four judges because only one room changed: **4-0.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| parlour | new by 2 | new by 2 | new by 1 | new by 1 |
+
+- The corners decided it for all four: "A carries the tall moulded panels out to both corners so the whole back wall reads as a room, while B ... lets the left corner ... and right corner fall to a near-black mottle"; dev "buys mood by darkening and stripping the corners, which reads as wall missing, not shadow" (judge 1).
+- The doorways went the other way: dev's "shades each opening from dark at the top to a lit blue low down, which suggests a space beyond", 168's "a flat, uniform dark teal fill that reads as a painted-on shape" (judge 1); the same with judges 3 and 4; judge 2 saw no difference. So C is taken out (E).
+- Judges 1 and 4 preferred dev's panels flanking the fireplace slightly, for "a crisp dark shadow line beside the lit edge".
+
+Named next:
+- the corner panels' gilt edges "wavy and broken, as though aliased, not clean rules" (all four);
+- the deeper shadow line beside the lit edge on the panels flanking the fireplace, as dev had it (judges 1, 4);
+- a gentle candle falloff toward the corners that keeps the panels legible (judges 1, 4), or a light of the corner's own (judge 2);
+- a damask or grain ground inside the panels, as the samples' (judges 2, 3);
+- the doorways' depth from dev's lit-from-below gradient, drawn further (judges 1, 3, 4);
+- the pediments' stair-steps, with a pen that costs about 2% less link than D's.
+
+Merged as `28882094` (a conflict with 167's MM_DROP167 defines beside MM_P168's resolved by keeping both), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, greenhouse 45, grounding and steam-deck pass. Actors and motes off: passages:passage, foyer:gallery and foyer:stair 0 px against TIP; the parlour's A and B (143,973 px) exactly the branch's judged after, and of the 16,220 px where C had drawn the doorways, all but 220 (max 38, along the openings' edges) back to TIP's; 6 px elsewhere. 167's conservatory 0 px against its own verified tip. The parlour captured twice, 0 px between.
