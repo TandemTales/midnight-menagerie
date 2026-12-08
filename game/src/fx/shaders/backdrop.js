@@ -36461,10 +36461,27 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
       float a2 = (lon - lat*0.85)*3.6 + 0.30*sin(lon*6.0 + seed*1.7);
       float g = min(0.5 - abs(fract(a1) - 0.5), 0.5 - abs(fract(a2) - 0.5));
       float net = (1.0 - smoothstep(0.04, 0.12, g))*mmLod(0.030, qpx)*smoothstep(0.05, 0.35, mz);
-      vec3 mc = mix(vec3(0.25, 0.39, 0.13), vec3(0.60, 0.62, 0.38), net*0.80)*sh;
+      /* (round 61 repair 157d B, 157c's judges: "the melons and onions are
+         still dim olive discs and could take a rim light and a highlight
+         like the carrots", "a glossier onion". Each shaded round toward the
+         fire as the carrots are: its lit flank raised, the far flank left at
+         the value it had (the step made in the light, never by darkening the
+         shade); a small crisp highlight on the lit shoulder, where the
+         fire's light comes off its skin to the eye; and a faint rim of the
+         room's cooler light round the edge turned from the fire. The
+         melon's net rides on all of it, so it runs over the turn) */
+      float fl = dot(mn, vec2(0.85*kq, 0.53));                          // across it, toward the fire and up
+      float lf = 1.0 + mix(0.55, 0.65, isM)*smoothstep(-0.15, 0.70, fl)*(0.40 + 0.60*mz);
+      float hv = dot(vec3(mn, mz), vec3(0.3492*kq, 0.3605, 0.8561));   // toward the half-way of the fire and the eye
+      float spk = smoothstep(0.984, 0.992, hv);
+      float glo = smoothstep(0.93, 0.99, hv);
+      float rl = smoothstep(0.58, 0.14, mz)*smoothstep(0.05, 0.60, -kq*mn.x)*smoothstep(-0.70, 0.10, mn.y);
+      vec3 mc = mix(vec3(0.25, 0.39, 0.13), vec3(0.60, 0.62, 0.38), net*0.80)*sh*lf;
       mc += vec3(0.95, 0.86, 0.55)*0.30*smoothstep(0.84, 0.98, lam);
+      mc += vec3(1.0, 0.94, 0.78)*(0.08*glo + 0.85*spk) + vec3(0.52, 0.56, 0.60)*0.28*rl;
       float mer = 0.90 + 0.10*cos(lon*9.0)*mmLod(0.012, qpx);
-      vec3 oc = vec3(0.74, 0.47, 0.20)*sh*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
+      vec3 oc = vec3(0.74, 0.47, 0.20)*sh*lf*mer + vec3(1.0, 0.80, 0.50)*0.22*smoothstep(0.84, 0.98, lam);
+      oc += vec3(1.0, 0.92, 0.74)*(0.14*glo + 0.85*spk) + vec3(0.52, 0.56, 0.60)*0.26*rl;
       gkLay(col, ink, min(cab, onD), (isM > 0.5 ? mc : oc)*seat, qpx, 0.9);
     }
     /* (round 61 repair 157c C, survey 49's pair judge 1: "the produce on top
