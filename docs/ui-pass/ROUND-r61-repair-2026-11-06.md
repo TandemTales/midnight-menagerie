@@ -4692,3 +4692,56 @@ Named next:
 - the props sparse, small and repeated (identical crates and book stacks), the lamp posts "plain grey poles" (judge 1).
 
 Merged as `f1778b9a` (A, B, D and E), verified on the base worktree: link-queue 104 variants, 0 failures; secret-passages 74 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes off, the merged tip against the branch's E captures: 0 px in the foyer, passage, library, closet and crawlspace.
+## Repair 163d: the greenhouse conservatory's floor laid by hand -- staggered courses, each stone its own width and out of square, beds stepping, whole joints, chipped corners; the far left corner out of the dark (2-0 unprimed against dev; merged with 163c)
+
+Brief: `C:/UILOOP/s22/BRIEF-163d.md`. 163c's straight, regular courses had lost 0-2 by 1 to dev's hand-laid wander (163b), whose judges still found the joints thinning to cracks and the far left corner black. 163d keeps 163c's pane light, clay and joint lip, and lays the flags by hand again, so that no line wobbles over a grid. Branch `ui/r61-repair163d`: `ui/r61-repair163c` (`3990fd21`) with dev `61360c11` merged in.
+
+- `6715535a` 0, the link: the runner block left out of the greenhouse floor program (`&& MM_R25W != 3` on its `#if`). No greenhouse room sets a runner, so it drew nothing there; captured alone, 0 px in the foyer, conservatory, palm and vine. Slots 3039 (163c) -> 2773.
+- `f9fdf7fd` A, hand-laid (`cv163Lay`, FLOOR_FRAG, the conservatory):
+  - each course staggered by its own hash and its own depth (+-22 cm);
+  - each head joint at its own place (n + 0.15-0.80 of the 1.60 m module), leaning (+-5 cm) and bowed (+-2 cm);
+  - each bed joint turning a corner at its own height (+-12 cm) at every head joint above it, straight between, so it is not one wave over a grid; the noise warp cut 0.30 -> 0.12 m;
+  - joints never a hairline: near a 2.6 px groove with 163c's lit lip, mid 1.5 px, far 1.25 px at 0.85 ink;
+  - about one stone in three a worn arris, and one in three (another hash) a chipped corner with its own lit lip;
+  - `row`/`id` taken through `floor()`, which put the palm and vine back to 0 px after a first try drifted whole stones.
+- `bb18cd04` E, the far left corner: a value-only multiply on the flags, never the joints, ramping toward the back and left walls, in the conservatory only; the roof bars' shadow takes 0.4 of the panes' lift, so the corner's pane contrast holds (an even lift had taken local pane/bar 1.716 -> 1.619).
+
+Measured (conservatory, motes and actors off; TIP / 163c / 163d):
+
+| Measure | TIP | 163c | 163d |
+|---|---|---|---|
+| stone width spread along a course (std/mean, by the layout) | 0 | 0 | 0.28 |
+| broken joints, all | 10.0% | 9.3% | 7.0% |
+| broken joints, far / mid / near | 13.4 / 6.8 / 9.5% | 20.4 / 5.8 / 6.2% | 9.5 / 4.7 / 4.1% |
+| bed-joint wander std | 1.37 px | 1.54 px | 2.69 px |
+| neighbour value RMS | 0.378 | 0.379 | 0.382 |
+| neighbour hue RMS | 33.7 | 18.3 | 14.8 |
+| far-left corner mean / p10 / hue | 8.5 / 0.0 / 37.9 | 11.8 / 0.7 / 39.2 | 17.7 / 0.7 / 37.1 |
+
+163c's clay held (pool centre L 63.3 -> 62.4, chroma 41.2 -> 41.1); flanks pane-bar 22.4 -> 22.3. Stone widths 1.00 / 1.59 / 2.19 m at p10/50/90; head joints lean 5.3 cm median, 9.2 cm p90.
+
+Budget and tests:
+- Slots: greenhouse floor 2964 (TIP) -> 2982 (+0.6%); A without part 0 was 3227 (+8.9%).
+- Link, alternated: x1.069, x1.034, x1.044 in three runs (6, 6, 8 rounds); pooled over 20, x1.046 by median and x1.033 by minimum (about 1.49 s). 163c measured x1.078 and x1.115.
+- Tests: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer 0 px; palm and vine 0 px against TIP and 163c.
+
+Paired, two blind judges with the survey's own room prompt, unprimed, motes and actors off, against dev (`61360c11`, 163b's floor; new = B): **2-0.**
+
+| Room | Judge 1 | Judge 2 |
+|---|---|---|
+| conservatory | new by 1 | new by 2 |
+
+- "The better version draws the floor as separate objects: stones with staggered joints, bevels that catch the lamp, and a scale that shrinks properly into depth. The worse one draws one surface scored with lines" -- dev's "long, wobbly, continuous joint lines that read as a net or crazing laid over the tiles" (judge 2).
+- "Courses that run true and shrink with distance, so the room's depth comes from the floor itself, and joints that cannot be confused with the mullion shadows"; dev's joints "bow and drift, which looks like a distortion more than like old stone, and its square grid doubles the shadow lattice" (judge 1).
+
+So the wander that beat 163c's straight courses lost here to stones laid by hand: the judges reward a stone's own edges and its stagger, not a wobble along the line.
+
+Named next:
+- the glazing-bar shadows cross the joints at full strength and "the two grids fight" (judge 2);
+- the far courses become "a fine brick-like hatch" at the back (both);
+- the warm stones "all one orange"; "rounded, pillow-like corners and joints of the same width everywhere, so they look moulded rather than worn stone" -- chipped arrises, joint widths varied, moss or soil in some joints (judge 1);
+- the far flanks still fall to near-black toward the side walls, p10 about 0 (both);
+- a stray cool sheen under the front-right fern planter, the blue-grey stones a little milky (both, minor);
+- contact shadows under the planters, tables and basin (both): not done, by the standing rule.
+
+Merged as `d6a1ead3`, verified on the base worktree: link-queue 104 variants, 0 failures; greenhouse 45 passed; room-mood 340 rooms, 0 failures; grounding and steam-deck pass. Motes and actors off, the merged tip against the branch's after: 0 px in the foyer, conservatory, palm and vine.
