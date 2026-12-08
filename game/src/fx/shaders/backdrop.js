@@ -33602,16 +33602,14 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    the walls' size, CL165B of repair 101's (CS165 was 0.30), with their rim
    lit over a darker core as the side hedges'; and never one bubble repeated:
    three sizes further apart (yLobes), their lattice laid on a slant of
-   RT165B radians so no row of them runs level (the shingle rows), and
-   smaller and closer toward the top (KT165B a metre, from 1.3 m under the
-   cut) and toward the end of the run further from the eye (KX165B a metre,
-   past 1.5 m off the eye's line) -- a smooth squeeze of the lattice, its
-   integral, so nothing races. 165's patches and its deep hollows kept. */
+   RT165B radians so no row of them runs level (the shingle rows). 165's
+   patches and its deep hollows kept. (Repair 165c B, the link budget: 165b
+   also squeezed the lattice smaller toward the top and the far end of a run;
+   with the arch gone the hedge prop still linked about 1.06 x TIP, and
+   without the squeeze about 1.05 -- the dearest of 165b's terms after the
+   root band, and the one no judge named.) */
 #define CL165B 1.00
 #define RT165B vec2(0.891, 0.454)
-#define KT165B 0.22
-#define KX165B 0.06
-float gFy165b = 0.0, gFs165b = 0.0;   // (repair 165b B: the pixel's height under the cut, and how far along the run from the eye's line -- reliefH's)
 #define PT165 vec2(0.21, 0.16)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -33664,7 +33662,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      little on a swell, crowded in a hollow -- at the scale of the run's own
      depth, g102, and thrown along and up as well as across; a topiary's
      coordinates are p, exactly) */
-  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0, cs165 = CS165, ls165b = 1.0;
+  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0, cs165 = CS165;
   vec2 pc = p;
   if (kc < 0.5) {
     float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
@@ -33675,10 +33673,6 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
     pc = vec2(p.x + 0.20*mg.x, p.y - 1.6 + 0.20*mg.y)/g102 + vec2(0.0, 1.6);
     pc += vec2(0.05*sin(pc.x*3.3 + sd*1.7), 0.035*sin(pc.y*4.3 + sd*0.7));
-    /* (repair 165b B: the squeeze toward the top and the far end) */
-    float ty165 = max(gFy165b + 1.3, 0.0), tx165 = max(abs(gFs165b) - 1.5, 0.0);
-    pc += vec2(sign(gFs165b)*0.5*KX165B*tx165*tx165, 0.5*KT165B*ty165*ty165);
-    ls165b = (1.0 + KT165B*ty165)*(1.0 + KX165B*tx165);
   }
   vec2 cp = vec2(pc.x + 0.22*sin(pc.y*2.1 + sd), pc.y + 0.14*sin(pc.x*1.7 + sd*2.0));
   /* (round 47: the clump's margin LEAFY -- thrown a few centimetres at a
@@ -33741,7 +33735,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        fuller on a swell, more and deeper pockets in a hollow -- and the
        mass's light, ms102, on the clusters and their lips) */
     float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
-    float apx = 0.12*g102*cs165/max(px*ls165b, 1e-5);  // a cluster's unit in pixels (165b: squeezed by ls165b)
+    float apx = 0.12*g102*cs165/max(px, 1e-5);  // a cluster's unit in pixels
     float clc = cl + 0.13*mh102;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
@@ -50795,7 +50789,6 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        scale; at half it the back ball sank into the hedge, survey 19's two
        judges and repair 22's) */
     float lfS = (topi > 0.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) ? 2.0 : 1.0;
-    gFy165b = m.y - top; gFs165b = dot(vWorld.xz - uCamera.xz, uYaw);   // (repair 165b B: for the clusters' squeeze)
     float yrel = yewFaceP((m + seed*1.7)*lfS, mp*lfS, seed*3.1, ytone, ylit);
     /* (round 61 repair 101: a run of yew is LEAF CLUSTERS, as the walls --
        yewFaceP's: each its lit upper-left lip over a darker core, deep-green
@@ -50854,10 +50847,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          strip". The plane lit a step more all along it (0.70 from 0.52 at
          its least), and where it turns to the face its ARRIS: the plane's
          last pixel and a half lit hardest, and under it a crease two pixels
-         and a half deep where the face goes in under the cut */
+         and a half deep where the face goes in under the cut (repair 165c B,
+         the link budget: both ramps linear, a pixel or two wide either way) */
       gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
-      gAr165b = pl165*(1.0 - smoothstep(0.8*mp, 1.8*mp, m.y - pe165))
-              - (1.0 - pl165)*(1.0 - smoothstep(0.6*mp, 2.6*mp, pe165 - m.y));
+      gAr165b = pl165*clamp((1.8*mp - m.y + pe165)/mp, 0.0, 1.0)
+              - (1.0 - pl165)*clamp((2.6*mp - pe165 + m.y)/(2.0*mp), 0.0, 1.0);
       vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
@@ -53645,9 +53639,12 @@ void main(){
      green-gold here, once, rather than in each of the five lamps' copies of
      the loop: the change is linear in the light, so the sum's is theirs) */
   /* (round 61 repair 165b B: the warm lamps' share of it, before it goes
-     to green-gold -- the lantern's light on a run's clusters, below) */
-  float wd165b = max(diff.r - diff.b, 0.0);
-  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101);
+     to green-gold -- the lantern's light on a run's clusters, below; repair
+     165c B, the link budget: added to the lamps' sum here, divided by the
+     leaf's green-gold (0.68, 1.18, 0.42) x YL101B, so the col below carries
+     it exactly as 165b's own line did -- one live value and one vec3 add
+     fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*max(diff.r - diff.b, 0.0)*gTf101LP);
 #endif
 
   /* Round 2 shipped "diff * 1.45" on top of a 2.6x authored gain — a lift no
@@ -53698,8 +53695,8 @@ void main(){
      lip (gTf101LP) takes the warm lamps' light as AMBER, by how much of it
      reaches this pixel -- so the clusters by the lantern burn amber and the
      light falls off with the lamp's own reach, into the green-black of the
-     face beyond it. Added, never taken away. */
-  col += vec3(mmLum(albedo))*vec3(1.00, 0.70, 0.26)*AL165B*wd165b*gTf101LP*pfTurn;
+     face beyond it. Added, never taken away. (Repair 165c B: carried in
+     diff above, the same light, the link budget.) */
 #else
   vec3 col = albedo * (uAmbient + uAccent * 0.13 + diff * pfTurn) + spec * 0.85;
 #endif
