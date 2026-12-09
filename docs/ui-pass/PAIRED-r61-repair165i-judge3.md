@@ -1,0 +1,22 @@
+SURVEY-room-hedge-hedge: B by 1 -- on the back hedge wall B's gaps between the clumps are a deep green instead of dead black (face p10 4 -> 9, p90 held at 65), and its crown lip breaks into brighter and dimmer stretches instead of one traced line, so the wall reads as massed foliage under a ledge.
+SURVEY-room-hedge-walk: B by 1 -- the far hedge wall's face in B holds a coloured dark between the clumps (p10 4 -> 7) and the crown lip is broken into scallops, where A's lip is a continuous bright green contour over black holes.
+SURVEY-room-hedge-gate: B by 1 -- the two hedge panels seen through the gate are deep green foliage in B rather than black with green blobs on it (p10 2 -> 6), and the lip under the arch varies along its length instead of drawing one even line.
+
+### PATTERN
+All three pairs differ in exactly the same two places on the hedge walls (the rest of each room is identical to the pixel), and B wins all three for the same reason. Its dead gaps between the clumps are lifted about 5 levels into a saturated green (RGB about 3,6,2 -> 5,13,5, so not grey or milky), and the even crown lip is broken up. The lift costs only about 0.6 of local contrast and leaves the lit clumps' p90 unchanged, so the face holds together as foliage instead of reading as near-black with bright stamps on it. The margin is only 1 because both changes are small at 1x and the ledge stays readable in both versions. The better versions most need next: (1) the clumps on the face are still one repeated stamp at one size, so the face needs variety: bigger and smaller masses, sprigs, and a few deeper hollows that are coloured rather than black; (2) the crown's top plane is still soft and blurry, and its clumps need drawn edges like the face's; (3) the lip's bright stretches need a reason, brightest toward the moon and lamps and falling off away from them, because at present the bright and dim stretches look scattered at random.
+
+## Per-region notes
+
+**SURVEY-room-hedge-hedge** (changes only at x 260-930, y 61-336, plus a few specks on the side hedges' tops)
+- Back hedge wall face (x 270-790, y 175-335): B is better. The gaps go from about 5 to about 10 luminance in green, so the clumps sit in foliage instead of holes. Problems with the winner: the face is still very dark overall (mean about 11 under the crown), still one stamp everywhere, and the lamp-lit lower left is the only part with any form.
+- Crown lip and step (y 140-175 along the whole wall, and the right-hand rear wall at x 790-930, y 145-160): B is better, slightly. A's lip is a near-continuous lit green line. B's alternates brighter and dimmer segments (some lip pixels drop by up to 56 levels, others rise by up to 107), so it reads less like an outline. Problems with the winner: in a few stretches the dimmer lip loses some of the crisp crown/face edge, and the variation doesn't track the moon or the lamp.
+- Side hedge tops (x about 20-50 and 1230, y 61-125): the same small dark lift. Effectively no visible difference.
+
+**SURVEY-room-hedge-walk** (changes only at x 477-1007, y 46-208)
+- Far hedge wall face (x 480-1000, y 70-208): B is better. p10 goes from 4 to 7 and the darks turn green. A's face reads as black with clumps pasted on. Problems with the winner: it is still the darkest mass in the room, and the right-hand section behind the statue (x 880-1000) stays near-black with soft, smeary clumps.
+- Crown lip (y 46-70): B is better, slightly. A's lip is a bright, unbroken contour across the left half. In B, most of that stretch is dimmed and a few short bright pieces remain. Problems with the winner: on the left half (x 480-620) B's lip is dim enough that the crown edge softens, and the crown's top plane above it is still blurry.
+
+**SURVEY-room-hedge-gate** (changes only at x 392-1013, y 82-265)
+- Hedge panels behind the gate (left x 490-710 and right x 820-1010, y 130-265): B is better. p10 goes from 2 to 6 and the gaps turn green. The right panel especially reads as foliage in B, where A shows a black field with highlights. Problems with the winner: the panels are still very dark (mean about 9), the stamp repeats are obvious, and the white lamp fleck on the right panel floats with no glow around it (it is the same in both).
+- Crown lip under the arch (y 82-130): B is better, slightly. Its segments vary and A's line is even. Problems with the winner: where the lip dims, the crown next to the black iron arch gets harder to separate from it.
+- The gate, pillars, path, lawn, bench, urns and statue are identical in both.

@@ -1,0 +1,26 @@
+SURVEY-room-hedge-gate: A by 1 -- the far hedge walls under the gate arch: A's crown keeps a crisper lit lip over the dark step (edge step median 32 vs 28 levels), so the clipped tops read as ledges, and its face clumps stand apart against dark gaps where B's green-lifted gaps flatten them slightly.
+SURVEY-room-hedge-walk: A by 1 -- the long back hedge: A's crown underside is a firmer lit edge (lip mean 63 vs 53, edge step 31 vs 23) so the crown reads as an overhang, while B's dimmer lip lets the crown soften into the face.
+SURVEY-room-hedge-hedge: A by 1 -- the lamp-lit back hedge: A's crown edge is the sharper ledge (edge step 37 vs 30) and its face clumps have more separation, where B's lift turns the near-black gaps into dark green (p5 about 1 -> 5) at a small cost in clump definition.
+
+### PATTERN
+All three pairs differ in exactly the same two places, on the far hedge walls only: the crown's lit lip and dark step (stronger in A, about 10-20% weaker in B), and the deepest gaps in the hedge faces (near-black in A, lifted to a dark green in B, mean +2 to +3 levels, local contrast about 3% lower). B's lift is coloured, not milky, so it is not a defect in itself. But it buys back very little readability: the clumps were already readable, and the lift lowers their separation. Meanwhile B's weaker lip makes the crown/face join softer, and a soft room loses to a crisp one. A wins narrowly every time, and at 1x the pairs are close to indistinguishable. What the better versions need next: (1) a lip that varies along its length, thicker and brighter toward the moon and the lamps and broken by sprigs and gaps, instead of one even traced contour (dimming it evenly, as B does, is not the fix); (2) faces with more than one clump stamp at one size: larger masses and hollows, so the dark reads as depth rather than as gaps between identical blobs; (3) a crown top plane with its own leaf texture and a lit-to-shade turn, so it is not a pale even band.
+
+## Per-region notes
+
+**SURVEY-room-hedge-gate** (changes only in x 372-1022, y 74-274: the two far hedge walls seen through the arch, and a sliver of the left hedge by the statue)
+- Crown lip/step along the top of both far walls (y about 95-135): A is better, with a brighter, crisper lit edge under the crown and a firmer dark step. What is wrong with A: the lip is one even bright line along each scallop, reading like a traced outline in places (strongest on the right wall's diagonal near x 990-1020).
+- Hedge faces of both far walls (y about 135-270): mixed, A slightly better. B lifts the darkest gaps from near-black (p10 2-3) to dark green (p10 7), with no grey cast, but the clumps lose a little separation. What is wrong with A: the gaps are dead black and every clump is the same stamp at the same size, so the face reads as a pattern rather than a mass of foliage.
+- Small sliver of the left hedge near the statue (x 372-482, y 75-233): a few hundred pixels, same lip/lift trade, no deciding effect.
+- Nothing else differs: path, lawn, urns, bench, gate ironwork and posts are identical.
+
+**SURVEY-room-hedge-walk** (changes only in x 469-1016, y 38-217: the long back hedge and the right-hand back hedge)
+- Crown lip along the back hedge top (y about 40-70): A is better. Its lip is clearly brighter on the scallop undersides, so the crown reads as an overhanging ledge, while B's dimmer lip lets the crown blur into the face. What is wrong with A: the lip is an even, continuous bright contour with roughly equal width along its whole length, brightest on the U-shaped scallops at the right (x 880-1000), where it starts to look like a neon trace.
+- Back hedge face (y about 70-215): mixed, A slightly better on clump definition, B with fewer dead blacks (green lift, not milky). What is wrong with A: there are near-black pockets between clumps, and the warm lamp patch on the right of the face is the only variation in the stamped clump field.
+- Right-hand back hedge behind the statue (x 830-1016): lip changed only faintly, and the face is barely touched; no deciding effect.
+- Nothing else differs.
+
+**SURVEY-room-hedge-hedge** (changes in x 259-933, y 138-347: the lamp-lit back hedge and the hedge behind the statue, plus a few stray pixels at the far left and right edges)
+- Crown lip along the back hedge top (y about 140-185): A is better. It has the sharper lit edge and darker step under the crown (the V near x 300-360 and the scallops at x 600-700 are clearest), and B's version is softer. What is wrong with A: the lip is even along its length and the crown's top plane above it is a pale, soft, even green band without leaf texture. The thin dark stems poking above the crown read as scratches in both versions.
+- Back hedge face (y about 185-345): mixed, A slightly better. A's clumps under the lamp and in the dark right half separate more crisply, and B's gaps are dark green rather than black (p5 1 -> 5). What is wrong with A: the right half of the face is one field of identical dark blobs, with no larger masses or hollows.
+- Hedge behind the statue (x 783-933, y 173-317): lip only, A slightly brighter. The face is effectively unchanged, and the statue and lantern are identical.
+- Nothing else differs: path, urns, bench, cone tree, moon and sky are identical.

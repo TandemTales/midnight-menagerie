@@ -5567,3 +5567,115 @@ Merged as `4e65b35c` (clean), verified on the base worktree:
 - **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, grounding and steam-deck pass.
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in foyer:parlor, gallery and stair, and in passages:passage. Against the branch's TIP, the parlour's 27,425 px are all the branch's own change.
 - **Capture noise:** the parlour captured twice, 0 px between.
+
+## Repair 165i: the crown's lip lit by its light and broken, the far faces' gaps a deep green (8-4 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165i.md`. It answers 165h's judges: the lip was one even traced contour, and the faces below were near-black blobs. Branch `ui/r61-repair165i`, two commits on `8aa84fc5`, both in the hedge prop (shape 28 runs) in `game/src/fx/shaders/backdrop.js`. No new variant and no new taps.
+
+- **A, `71bd048a`.** The lip now multiplies the lit colour by `LK165G` x its shape x `mix(facing, 1, warm-lamp reach)`.
+  - A clump flank turned toward the moon (which sits 7 m right of the back wall) takes the full lip; one turned away takes 0.30. Where a warm lamp reaches, the lip is 165h's.
+  - The width swells and thins 1.6-3.5 px along each 0.38 m cell. About one overhanging clump in four has no lip. A few leaf tips hang below the edge and a few lit flecks sit above it.
+  - The shoots above the crown now hand their height to `reliefH`, so the edge and its lip no longer climb them (165h's "scratches").
+  - The dark step is unchanged.
+- **B, `8e96b2f8`.** Wherever a face's lit colour is under `GT165I` 0.0090 (about value 16 on screen), it is taken 0.80 of the way up to a deep green that follows the leaf's tone and relief. The median gap colour is about rgb 3, 11, 4. The crown, step, end face, root band and hem are excluded.
+
+**Measured, TIP -> 165i (actors and motes off).**
+
+| Run | Lip mean | Lip sd along x | No-lip share |
+|---|---|---|---|
+| Hedge back run | 111.4 -> 101.9 | 19.0 -> 25.6 | 0.08 -> 0.27 |
+| Walk | 98.7 -> 87.2 | 17.3 -> 21.4 | 0.06 -> 0.24 |
+| Gate left | 93.3 -> 83.0 | | 0.03 -> 0.23 |
+
+| Face | Under 8 | Gap median | Local contrast |
+|---|---|---|---|
+| Hedge | 0.219 -> 0.081 | 4.0 -> 9.0 | 5.92 -> 5.67 |
+| Walk | 0.245 -> 0.110 | 4.6 -> 8.1 | 5.82 -> 5.57 |
+| Gate right | 0.316 -> 0.134 | | 4.68 -> 4.42 |
+| Gate left | 0.364 -> 0.143 | | 5.01 -> 4.65 |
+
+The brief's local-contrast limit (0.2) was missed by 0.05-0.16. The builder's sweep showed it trades directly against the gap lift. 0 px changed outside the hedge silhouettes in all five rooms; the foyer control is 0 px.
+
+**Budget.** Slots 9227 -> 9331 (+1.1%). Link x1.020 paired over 14 alternated rounds (9.93 -> 10.12 s), under 12 s.
+
+**Tests.** link-queue (104 variants), room-mood (340 rooms), hedge-maze 42, grounding and steam-deck all pass.
+
+**Judging.** Four judges, blind and unprimed, on hedge, walk and gate (`docs/ui-pass/PAIRED-r61-repair165i-judge1.md` to `-judge4.md`). 165i won 8-4, every vote by 1: hedge 3-1, gate 3-1, walk 2-2. Judges 3 and 4 chose it in all three rooms, judge 1 in two (not the walk), judge 2 in none.
+- For B everywhere it was seen: the face "reads as packed foliage rather than clumps floating on ink" (judge 4); the lifted gaps are "a coloured dark green ..., not grey" (judge 1). Even judge 2, who voted against, called the lift "coloured, not milky".
+- For A where it broke the line: "its crown lip breaks into brighter and dimmer stretches instead of one traced line" (judge 3).
+- Against A: the lip was dimmed rather than broken, so the ledge softens in its dim stretches. This is worst on the walk's left half (judges 1, 2, 4), and the walk is where judge 1 voted against. The dim stretches fall at random, not by the moon and the lamps (judges 3, 4). Judge 2's three votes against were all on the lip ("dimming it evenly ... is not the fix").
+
+**Named next.**
+- Keep B's face darks and bring the lip's brightness back, breaking it with brighter sprigs and gaps rather than by dimming stretches (judge 1). The bright stretches should go moonward and lampward visibly, and the lip should never vanish (judges 2, 3, 4).
+- By all four judges: the face clumps are one stamp at one size; the faces want larger masses, hollows and sprig silhouettes.
+- By all four judges: the crown's top plane is soft and milky, with no leaf clusters and a blurred edge against the sky.
+- The lip is briefed as 165j.
+
+Merged as `d34b494d` (clean), verified on the base worktree at `edf3b255`, with 169b:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; heart 44 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in walk, gate and fountain, and 13 px in hedge:hedge. 13 px is the capture noise the builder measured there. Against the branch's TIP, every changed pixel is the branch's own change: 4,357, 1,208 and 2,904 px, and 0 in the fountain.
+- **Control:** foyer:parlor 0 px against 168c's verified tip.
+- **Capture noise:** hedge:hedge captured twice, 0 px between.
+
+## Repair 169b: the Heart's cabinets a glazed case, its chairs on legs in one wine, the mourners bowed, the stair cabinet mahogany (16-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169b.md`. It answers 169's judges: the cabinets read as an empty see-through trellis, the far chairs went mauve, the chairs had no legs, and the stair cabinet was salmon. Branch `ui/r61-repair169b`, five commits on `6a7ea345`, all in the Heart prop program under `MM_SH85` in `game/src/fx/shaders/backdrop.js`. No new variant and no new taps.
+
+- **A, `41a1d32a` (fit `097025a3`), the cabinet (shape 5).**
+  - What drew the trellis: the shape-5 albedo's books section, relief bars and grooves whose dark flank doubled the gilt grid, and 169 E's gilt bars and glint over the door. In the Heart all three go; they are the buy-back.
+  - Why it was see-through: the final alpha, `mask*(1 - fFog*0.30)`.
+  - What is new, inside the door interior only:
+    - a dark mahogany back;
+    - three shelves drawn as lit board edges;
+    - hashed objects as dark masses with lit tops;
+    - a faint cool glass sheen, with one streak per pane;
+    - one gilt grid, aligned with the case's bars.
+  - Alpha is 1. The fit commit has a Heart cabinet take 0.45 of the haze, as the passages' packing case does, because with the full haze the far gallery cabinet was a black slab.
+- **B, `194cef0e`, the chair (shape 0).**
+  - Legs: four turned legs with knees, the floor showing between them; dark wood with a lit edge toward the key light.
+  - Pink: 169 A had paled lit velvet 25% toward the light. The velvet now takes 0.80 of its wine and is not paled.
+  - Mauve far chairs: 169 D's far-side cool multiply plus the hall's blue-grey haze. The far side is now (0.82, 0.86, 0.88), and the haze over velvet is its own wine, darkened with distance.
+- **C, `5c2ae0bd`, the veiled mourner.**
+  - Robe folds 0.12 + 1.28·crest (was 0.40 + 0.84); veil folds 0.20 + 1.08 (was 0.48 + 0.78).
+  - Above the shoulders the figure shears by hash, so each head bows left, right or upright.
+- **D, `0c5cf0d4`, the stair cabinet.** The mahogany is not paled, hue mix 0.85 (was 0.75), shoulder ceiling 0.38 of pMx (was 0.55). Mean colour (97, 57, 38) -> (68, 33, 19).
+
+**Measured, TIP -> 169b (actors and motes off).**
+
+| Cabinet | Mean | p10 | Local contrast |
+|---|---|---|---|
+| Heart R | 30.9 -> 40.6 | 4.9 -> 9.6 | 3.9 -> 5.1 |
+| Gallery far R | 11.3 -> 25.6 | 1.3 -> 6.4 | 2.8 -> 4.2 |
+| Gallery far (21 m) | 2.9 -> 26.3 | 0.9 -> 10.8 | 1.1 -> 4.1 |
+| Stair L (salmon) | 77.2 -> 46.5 | 10.4 -> 8.3 | 5.0 -> 4.4 |
+| Memory R1 | 16.9 -> 31.9 | 8.3 -> 12.3 | 2.2 -> 4.1 |
+| Memory R2 | 6.1 -> 19.3 | 1.1 -> 5.3 | 1.1 -> 2.9 |
+
+- **Chairs:** the pink-or-mauve share is at or under TIP's in every box. Chroma went 47 -> 70 on the far gallery chair and 34 -> 45 on the memory room's middle chair.
+- **Statues:** edge sharpness (gradient p95) rose in every box. Fold contrast held within about 1, except where the lit p90 fell 5-8 as the fold cores deepened.
+- **Elsewhere:** 0 px changed outside the props; foyer control 0 px; the repeat capture 0 px.
+
+**Budget.** Slots 6877 -> 6941 (+0.93%). Link x1.021 paired over 12 alternated rounds (5.83 -> 5.88 s).
+
+**Tests.** link-queue (104 variants), room-mood (340 rooms), heart 44, grounding and steam-deck 6 all pass.
+
+**Judging.** Four judges, blind and unprimed, on heart, gallery, stair and memory (`docs/ui-pass/PAIRED-r61-repair169b-judge1.md` to `-judge4.md`). 169b won 16-0. Every judge gave it the heart by 1 and the other three rooms by 2.
+- The cabinets: "a glazed vitrine with a wooden frame, dark panes and gold glazing bars", where dev's is "a flat pinkish slab with gold bars laid over it like a crate" (judge 1, stair) and "a see-through ghost of gold bars" (judge 1, memory). "B's pair of vitrines behind the right statue are missing from A altogether" (judge 1).
+- The chairs: "a saturated crimson", where dev's "fade to a dull, milky mauve" (all four).
+- Against it, marginal: the statues' hoods a shade paler, with a shallower face recess (judges 1 and 3). The deepened folds read at 3x but barely at 1x.
+
+**Named next.**
+- By all four judges: the cabinets' contents are scattered flecks and squiggles. They should be objects you can name (book spines, jars, a curio) with a glint on the glass toward the lamps.
+- By all four judges: the cabinets have no plinth or feet and float against the wall. A plinth and feet can be drawn; the contact shadow they also ask for is not done, by the standing rule.
+- The cabinets overlap the statues and the candelabrum, on the stair and on the memory room's right wall (judges 2, 3, 4).
+- The cabinets' wood is one flat rust with no candle-side edge light (judges 1, 3).
+- The far props' dark bodies are near-black; lift them with a warm colour (judges 1, 4).
+- The statues' hood recess (judges 1, 3).
+- Not this program's: the stray dark line on the stair wainscot (x 607-609, y 215-252) belongs to the wall pass. It appeared between `28882094` and 169's tip; the cause is not found.
+- Briefed as 169c.
+
+Merged as `edf3b255` (clean, on top of 165i's merge), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; heart 44 passed; hedge-maze 42 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in all four Heart kinds. Against the branch's TIP, every changed pixel is the branch's own change: 17,630, 13,836, 21,187 and 28,885 px.
+- **Control:** foyer:parlor 0 px.
+- **Capture noise:** heart:heart captured twice, 0 px between.

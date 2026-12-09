@@ -1,0 +1,25 @@
+SURVEY-room-hedge-gate: B by 1 -- the two hedge faces seen through the gate arch: in B the black holes between clumps become a deep green, so the face reads as packed foliage rather than clumps floating on ink, and the crown's lit lip breaks and varies instead of running as one traced line.
+SURVEY-room-hedge-walk: B by 1 -- the far hedge wall's crown edge: in B the bright lip along the overhang brightens and fades in stretches rather than one even neon contour, and the face under it keeps its clump modelling while its dead-black pockets lift to dark green.
+SURVEY-room-hedge-hedge: B by 1 -- the big moonlit back hedge: B's crown lip thickens and thins along the overhang and its face's gaps read as shadowed leaves rather than holes, without going milky.
+
+### PATTERN
+Everything outside the hedge walls is pixel-identical in all three rooms (paths, urns, benches, grass, gate, sky). The only differences are on the hedge walls: the face and the crown edge. The better version (B every time) does two things. Its face's near-black gaps are now a deep green: pixels under 4 levels drop from 28% to 9% (gate), 14% to 2% (walk) and 15% to 7% (hedge), while the lit tops of the clumps (p90) stay the same, so the dark stays rich. And its crown lip varies along its length: the lip's spread over 9-px stretches is 13 -> 18 on the hedge room and 10 -> 14 on the walk, with a lower p10 and the same p90, so it no longer reads as a drawn outline. What B most needs next:
+(1) The lip needs to vary with something. Right now it dims at random; it should stay bright facing the moon and the lamps and break where there are sprigs and gaps.
+(2) The face clumps are still one stamp, repeated at one size. They need more varied sizes and some sprig silhouettes so the wall reads as yew rather than pebbles.
+(3) The crown's top plane is still a soft, smeared green blanket. It needs crisp leaf clusters and sharper silhouettes against the sky.
+
+## Per-region notes
+
+**SURVEY-room-hedge-gate** (changes in x 384-1026, y 70-278, about 19.5k px; the rest of the frame is identical)
+- Hedge faces left and right of the far opening, framed by the gate arch. B is better. The gaps between clumps go from black (rgb ~2,5,2) to deep green (~3,9,3), the face mean goes 12.7 -> 13.9 and p10 1.3 -> 4.0, and local contrast drops only 5.4 -> 5.1. What is wrong with B: the face is still mostly dark blobs of one size, and the lift makes the clump edges a touch softer.
+- Crown lip on the left face (x 500-700). Mixed, leaning B. B breaks the line up (more dimmed segments), but its brightest stretch is also lower (lip p90 107 -> 97), so in places the overhang reads weaker than in A. The step under the lip is about 2 levels lighter in B, which is still clearly dark. What is wrong with B: in its dim stretches the ledge goes soft and nearly vanishes.
+- Crown lip on the right face (x 840-1000), mostly behind the arch's iron scroll. B is slightly better: the lip varies more (sd 15 -> 18) at the same peak. What is wrong with B: hardly visible behind the ironwork, so it hardly matters.
+- A 95-px speck near the top of the arch (x 623-688, y 71-104) is the hedge seen through the scroll. It makes no difference.
+
+**SURVEY-room-hedge-walk** (changes in x 465-1020, y 34-221, about 12k px; the rest of the frame is identical)
+- Far hedge wall's crown lip. B is better. In A it is an even, bright, continuous contour along the whole overhang, most visible on the right half. In B it is brighter at some bends and dimmer at others (p10 68 -> 52, p90 108 -> 106). What is wrong with B: the variation looks random, not tied to the lamp on the right or to the moon, and in a few dim stretches the overhang's front edge is hard to find.
+- Far hedge face. B is better. Pixels under 4 levels drop from 14% to 2% and p10 goes 3.0 -> 5.7, with the same p90. The clumps keep their rims and the dark stays deep green, not grey. What is wrong with B: the clumps are still uniform in size and spacing, a pebble texture rather than foliage.
+
+**SURVEY-room-hedge-hedge** (changes in x 255-937, y 134-349, about 19.6k px; plus 91 px in the twigs at the top left, x 9-66, which makes no difference)
+- Back hedge's crown lip. B is better. A's lip is a bright, even line across the overhang, reading as a neon outline at the left end. B's thickens, thins and dims in stretches (sd 18 -> 23; 9-px-smoothed sd 13 -> 18), so the overhang reads more like leaves catching light. What is wrong with B: at the far left (x 270-330) the lip almost disappears, so the crown merges into the face. The bright stretch should be the moonward right end, and it is not consistently brighter there.
+- Back hedge face, lamp-lit, left half. B is better. The black pockets between the warm-lit clumps become dark olive (pixels under 4 levels 15% -> 7%), the face no longer has ink holes punched in it, and local contrast drops only 8.8 -> 8.5. What is wrong with B: it is still one stamp everywhere, and the warm lamp glow on the clumps reads as an even gradient rather than light falling off around sprigs.
