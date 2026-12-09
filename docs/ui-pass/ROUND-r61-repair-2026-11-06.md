@@ -5679,3 +5679,63 @@ Merged as `edf3b255` (clean, on top of 165i's merge), verified on the base workt
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in all four Heart kinds. Against the branch's TIP, every changed pixel is the branch's own change: 17,630, 13,836, 21,187 and 28,885 px.
 - **Control:** foyer:parlor 0 px.
 - **Capture noise:** heart:heart captured twice, 0 px between.
+
+## Repair 171b: the churchyard's turf a mossy olive between the tufts, the ways tapered, the tufts varied, the floor's link paid back (11-1 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171b.md`. It answers 171's judges: near-black gaps under the tufts, the ways ending in hard rectangles, one tuft stamp, and dim leaves. It also carries 171's debt, a floor link of x1.066 accepted only on condition that this repair paid it back to at most x0.97 of TIP. Branch `ui/r61-repair171b`, five commits on `dfdf240c`, all in the graveyard floor (`FLOOR_FRAG`, `MM_R25W 4`, in `game/src/fx/shaders/backdrop.js`). No new variant and no new taps.
+
+- **E, `d0be366e`: the payback.** It removes round 25's older layer of tufts under the lawn (PAYNE's graft), which alone was about 9% of the floor's link.
+  - Link: x0.962 paired against TIP over 16 alternated rounds (1.375 -> 1.336 s), against the x0.97 target. The ratio of medians is x0.971.
+  - Slots: 2696 -> 2642 (-2.0%).
+  - E alone is not 0 px (1,367, 1,871 and 1,214 px on the lawns), because the old layer's dark strokes go. At 4x the frames look almost identical.
+- **A, `66851a32`: the turf between tufts.**
+  - The turf goes from 0.38 to 0.85 of the light, tinted (1.00, 1.06, 0.84). A scar sits 0.10 under it, x0.80 toward the back.
+  - Blade root 0.40 -> 0.32, lit tip 2.20 -> 2.60. Mid-distance tufts are x0.86 as tall.
+  - The far seam is spread over more depth.
+  - Where the lawn's light is under 0.05 it is lifted up to x2.5, never on the walk, its verge or the leaves.
+- **B, `d350f9cf`: the ways.** Both paths taper to nothing over their last 2 m, and the soil goes 0.40 -> 0.52, tinted warm (1.14, 0.98, 0.80).
+- **C, `fdc2d557`: the tufts varied, graveyard only.**
+  - Three forms by hash: a low clump, a leaning sheaf and a ragged fan.
+  - Size x0.6-1.4. Hue olive, cold blue-green or dry straw tips.
+  - The nearest tufts are 0.70 of 171's height.
+- **D, `132c4e3d`: the leaves.** Density 0.32 -> 0.46, one leaf in ten under the tufts (was two), value 0.95-1.75 (was 0.35-1.45).
+
+**Measured, TIP -> 171b (actors and motes off).**
+
+| Box | Floor under 8 | Gaps' median | Moon shadow step vs 0554cd62 |
+|---|---|---|---|
+| yard | 21.6 -> 5.3% | 13.6 -> 32.4 | 85% |
+| gate | 30.5 -> 11.5% (L), 30.6 -> 12.7% (R) | 12.3 -> 22.8 (L), 16.5 -> 23.7 (R) | 98% |
+| plots | 52.8 -> 16.6% | 3.8 -> 25.9 | 86% |
+
+- **What is left under 8:** most of it on the plots and the gate lies inside the stones' moon shadows. Outside them every box is under 8%.
+- **Gaps' hue:** cold green-brown (B/G 0.47-1.05), never grey.
+- **Ways:** the step from turf to way is +1.1 to +2.6, and the ways are warmer than the turf (R/G 1.87 against 0.83 in the yard).
+- **Leaves' mean:** +7 to +11.
+- **Changed pixels:** on the floor only. Foyer control 0 px; the repeat capture 10 px.
+
+**Budget.** Paid back, as above. No other program changed.
+
+**Tests.** link-queue (104 variants), room-mood (340 rooms), graveyard 35, grounding and steam-deck 6 all pass.
+
+**The miss.** The gate's soil patch behind the far cross is still there and still reads as pasted. B's taper only shortened the near piece in front of it. The builder could not find which term draws it.
+
+**Judging.** Four judges, blind and unprimed, on gate, yard and plots (`docs/ui-pass/PAIRED-r61-repair171b-judge1.md` to `-judge4.md`). 171b won 11-1: gate 4-0, plots 4-0, yard 3-1.
+- For it: the lifted turf "lets the headstones' contact shadows, the root shadows and the scattered leaves read, so the stones stand on the ground", where TIP's clumps "float on ink" (judge 1). "The denser version wins nothing on volume, because the black between its clumps is exactly the 'floor falls to black' defect" (judge 4).
+- Against it: judge 2 gave TIP the yard for its "thick, overgrown turf that the headstones are planted in", against 171b's "smaller tufts ... sparse decals on a flat green carpet".
+
+**Named next.**
+- By all four judges: TIP's bigger, sculpted clumps at the lifted turf's density and value, varied in size, kind and lean. Judge 2 adds seed heads or a flower now and then, as in the main-menu painting.
+- By all four judges: texture in the turf between the tufts (moss, worn patches, earth at the stones' feet).
+- The root and furrow bands drawn with edges, not soft reddish-brown smears (judges 1, 2, 4).
+- The path's sawtooth scallop and its striped teal verge (judges 1, 3).
+- The leaves resting on top of the clumps (judge 2).
+- The gate's pasted soil patch.
+- A contact shadow under each stone (judge 1): not done, by the standing rule.
+- Briefed as 171c.
+
+Merged as `19a2118d` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; graveyard 35 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in all three graveyard kinds. Against the branch's TIP, every changed pixel is the branch's own change: 135,387, 173,162 and 163,742 px.
+- **Control:** foyer:parlor 0 px against 169b's verified tip. Its 27,423 px against the branch's TIP are 168c's, merged after `dfdf240c`.
+- **Capture noise:** graveyard:yard captured twice, 0 px between.

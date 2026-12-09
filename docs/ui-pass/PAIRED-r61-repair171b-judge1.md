@@ -1,0 +1,26 @@
+SURVEY-room-graveyard-gate: B by 2 -- the lawn either side of the path, which in B is a dark green turf with tufts, leaves and the tree's root shadow reading on it, where A's near-left corner and the far bands sink to black ink between the tufts (floor pixels under 12: A 0.26, B 0.13).
+SURVEY-room-graveyard-yard: A by 2 -- the lawn around the front headstones, which in A is an olive turf where each stone casts a readable shadow and the fallen leaves sit on grass, where B packs big tufts onto a black void that swallows the stones' shadows (floor under 12: A 0.17, B 0.28).
+SURVEY-room-graveyard-plots: A by 2 -- the open lawn in the lower middle, a mossy green ground with sparse tufts and leaves in A, versus B's oversized grass stamps on solid black so the floor between the graves falls away (floor under 12: A 0.21, B 0.37).
+
+### PATTERN
+In all three rooms the only thing that changes is the grass floor (everything above y~360 is identical, 9-14% of pixels differ), and the better version is always the one whose turf has a lit, mossy-green body between the tufts rather than black gaps: the gate's B and the yard's and plots' A. That body lets the headstones' contact shadows, the root shadows and the scattered leaves read, so the stones stand ON the ground; the black-gap versions have bigger, more sculpted tufts, but they float on ink and the floor stops holding together in the near third. Neither version is milky: the lifted lawns stay dark olive (mean about 26-47 per channel), so this is lift-the-dead, not a greyed dark. What the better versions most need next: (1) the tufts at the lifted version's density but with the black-gap version's size and sculpting, varied in size and stamp so the lawn is not one repeated tuft; (2) a darker contact shadow under each headstone, tomb and cross where it meets the turf (the gate's right headstone and the plots' far stones still sit on a flat band); (3) the path's verge fixed: the sawtooth scallop along both edges of the gate's flagstone path and the striped teal strip between path and grass read as a texture seam, not a kerb of turf.
+
+## Per-region notes
+
+**graveyard-gate** (differences only in the lawns, y 363-800; sky, mansion, fence, path, props identical)
+- Near-left lawn (x 0-450, y 520-800): B better. A's tufts sit on black and the lower-left corner is near-solid ink; B lifts the ground to a dark green so the tree's long root/shadow and the leaves read. Wrong with B: still very dark in the extreme bottom-left corner; tufts small and uniform.
+- Left mid-lawn behind the near headstone (x 0-600, y 430-560): B better, slightly; same lift, the shadow band behind the headstone reads as a shadow rather than a hole. Wrong with B: the long dark root shape crossing it is a soft blur with no edge.
+- Right lawn (x 850-1280, y 420-800): B better. More leaves, the turf holds, the headstone (x~1110) has ground around it. Wrong with B: the reddish-brown smear (bare earth?) at the far right edge is muddy and shapeless; the headstone still has no contact shadow at its foot.
+- Common to both, not a difference: the sawtooth scallop on both path edges and the striped teal verge strip.
+
+**graveyard-yard** (differences only in the lawn, x 300-1280, y 360-800; the chapel, mansion, path, tombs and stones identical)
+- Front lawn around the four rounded headstones (x 430-1150, y 530-800): A better. A's olive turf carries each stone's cast shadow and the orange leaves; B's dense large tufts on black lose the shadows and make the stones look pasted on. Wrong with A: tufts small, sparse and all one stamp; leaves a little uniformly bright orange on the right.
+- Mid lawn behind the row of small stones and the Celtic cross (x 450-900, y 420-530): A better; the turf reads to the back fence, where B goes to a black band behind the stones. Wrong with A: the ground goes flat and featureless just before the fence.
+- Right lawn by the raised tomb (x 850-1280, y 440-800): A better, slightly; the dark reddish earth streaks read as earth on grass in A, as smears in a void in B. Wrong with A: those streaks are soft, edgeless smudges.
+- Lawn strip left of the near tomb's foot (x 300-420, y 600-800): A better, slightly.
+
+**graveyard-plots** (differences only in the lawn, y 386-800; mansion, mausoleums, every stone and tomb identical)
+- Central open lawn (x 380-1000, y 560-800): A better, clearly. A is a mossy green ground with tufts and leaves; B is tall grass stamps on solid black, the strongest fall-to-black of the three rooms. Wrong with A: tufts too small for the near floor (no scale growth toward the camera), the floor a touch flat in value, and the dark patch top-left of this area (x 400-560, y 560-600) still reads as a hole.
+- Lawn between the near-left stones (x 150-450, y 440-560): A better; the stones' bases sit on turf. Wrong with A: the moss strip at each stone's base is a hard bright-green band with no shadow under it.
+- Bottom-left corner (x 0-300, y 700-800): A better, slightly; B's black there makes the near headstone's base vanish.
+- Right foreground in front of the Celtic tomb (x 1000-1280, y 620-800): A better, slightly; leaves and turf read, B is tufts on black. Wrong with A: the bright green moss line along the tomb's plinth is a flat neon stripe.
