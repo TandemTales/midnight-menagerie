@@ -5134,6 +5134,8 @@ float gGhDk = 1.0;
 /* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
    the edge that looks +x, -x, up, down) */
 vec4 gGhEd = vec4(0.0);
+/* (repair 167c D: the iron's moonward bevel -- see wallH) */
+float gGhBv = 0.0;
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -14171,10 +14173,16 @@ float wallH(vec2 q, out float occ){
        atans and seven lengths a pixel. Each is taken only in its own band
        now; outside it each was exactly 0, so the drawing is the same.) */
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
+    float ghBev = 0.0;   // (repair 167c D: the head's arch, its moonward bevel)
     if (q.y >= ghSP) {
       /* the arch head: rib, the fan from its ring, the roundel in the spandrel */
       ghArc = 1.0 - smoothstep(0.065, 0.065 + ghPx, abs(ghRr - ghR));
       ghRing = 1.0 - smoothstep(0.035, 0.035 + ghPx, abs(ghRr - ghR*0.36));
+      /* (repair 167c D: the arch's edge turned to the moon, high to the
+         left, the pixel inside it -- the outer edge where the arch's
+         outside faces the moon, the inner where its inside does) */
+      float sA = ghRr - ghR;
+      ghBev = clamp(1.0 - abs(abs(sA) - 0.065 + 0.5*ghPx)/ghPx, 0.0, 1.0)*smoothstep(0.10, 0.60, dot(ghA, vec2(-0.55, 0.835))*sign(sA)/max(ghRr, 1e-4));
       ghAng = atan(ghA.y, ghA.x);
       float ghInHead = step(ghRr, ghR);
       ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, abs(fract(ghAng/0.5236 + 0.5) - 0.5)*0.5236*ghRr))
@@ -14822,6 +14830,17 @@ float wallH(vec2 q, out float occ){
       float eR = clamp(1.0 - abs(ghRibD - 2.2*ghPx)/(1.2*ghPx), 0.0, 1.0)*ghRib*(1.0 - r73Bk);
       gGhEd = vec4(eX*step(0.0, sX) + eR*step(ghBx, 0.0), eX*step(sX, 0.0) + eR*step(0.0, ghBx),
                    eY*step(0.0, sY), eY*step(sY, 0.0));
+      /* ROUND 61 REPAIR 167c D: THE MULLIONS IRON. Judge 2 of survey 56:
+         "the iron mullions are thin, all one width, and unlit, so the grid
+         reads as wire on a grey card"; "no mullion has a lit bevel". On
+         the night glass now dark, each bar's face turned to the moon --
+         high to the left, as the garden's: a bar's left face and its top --
+         takes a lit gilt-green bevel, the one pixel inside its edge, on any
+         bar wide enough to have faces (the ribs' and the heads' arches
+         too), so the iron is black with its bevel caught. Its strength runs
+         with the moon's band pane by pane, so no bar is one ruled line, and
+         a transom's top takes half a mullion's. */
+      gGhBv = (min(1.7*max(gGhEd.y, 0.5*gGhEd.z), 1.0) + ghBev*ghHeadZ*(1.0 - r73Bk))*(0.55 + 0.45*ghBandM);
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
@@ -17622,6 +17641,7 @@ void main(){
     float eLamp = mix(e.y, e.x, sL), eMoon = mix(e.x, e.y, sL);
     vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
     col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
+    col += vec3(0.62, 0.66, 0.36)*0.24*gGhBv*uGain*wDraw;   // (repair 167c D: the moonward bevel, gilt-green)
   }
 #endif
 
