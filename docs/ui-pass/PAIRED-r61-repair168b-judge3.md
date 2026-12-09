@@ -1,0 +1,15 @@
+SURVEY-room-foyer-parlor: A by 1 -- the tall raised panels on the upper wall: A's mouldings are straight, crisp joinery with a clean dark shadow line, where B's side-wall stiles wobble and carry blobby, broken highlights that look like melting wood.
+
+### PATTERN
+The two versions match everywhere except the upper wall panels between the cornice and the dado (y about 60-250). The better version keeps those panels as clean, straight, evenly lit mouldings that read as carpentry. The worse one adds detail, an inner bead and brighter lit edges, but draws it unevenly, so the edges wobble and the highlights come and go. To get closer to the samples, the room most needs: (1) contact shadows under the chairs, candelabra and cabinet, so they sit on the floor; (2) a darker, richer ground near the frame edges, because the near floor and the left and right walls are a flat mid-brown; (3) panel mouldings with a crisp lit top edge and a dark undercut, keeping B's inner bead but drawn as straight as A's.
+
+## Per-region notes
+
+SURVEY-room-foyer-parlor (diffed with PIL: about 17.9k pixels differ by more than 10 levels, all of them inside x 83-1226, y 63-271; the floor, rug, props, fireplace, doors and paintings are identical):
+
+- Left-wall upper panels (x about 100-290): A is better. A's two panels have straight stiles with a thin lit edge. In B the stiles waver along their length and the highlight is a broken, beaded streak. Even A's panels are very dark, and their lit edge is faint at 1x.
+- Far-wall panel left of the fireplace (x about 430-500): about equal, leaning B. B adds an inner bead, a second frame inside the first, which gives the panel more joinery. But B's lit left stile is a short bright smear that fades out partway down. A's single frame with a hard dark shadow on its right edge is cleaner but plainer.
+- Far-wall panel right of the fireplace (x about 795-865): about equal, leaning A. B again has the inner bead, but its highlight is patchy (a bright blob near the top left, then gone). A is a clean single frame with a consistent shadow line.
+- Right-wall upper panels (x about 1030-1230): A is clearly better, and this region decides it. B's four stiles are visibly wavy, with bright blobs along them that read as warped or melting wood even at 1x. A's stiles are straight with an even, thin highlight. A's weakness is that its panels are dark and low-contrast, so the joinery reads only faintly.
+- Panel fields (inside every differing panel): no visible difference. A faint damask of rings and fleurs-de-lis differs between the two by only 1-6 levels, which cannot be seen at 1x. It neither helps nor hurts.
+- Everywhere else (ceiling beam, cornice, doors, mantel, paintings, chandeliers, chairs, cabinet, candelabra, rug, floorboards, side frame): identical. Faults shared by both and not decided by this pair: no contact shadows under the chairs, standing candelabra and cabinet; the left and right chairs at the frame edge are cut by the proscenium; the near floor at the left and right is a flat, slightly hazy mid-brown.

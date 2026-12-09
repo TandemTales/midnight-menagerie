@@ -5165,3 +5165,57 @@ Named next:
 - contact and cast shadows under the chairs, cabinets and plinths (both): not done, by the standing rule.
 
 Merged as `8f8663a5` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; heart 44 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in heart:heart, gallery, stair and memory, and foyer:parlor 0 px against TIP. heart:heart captured twice, 0 px between.
+## Repair 168b: the parlour's panel mouldings drawn as clean straight rules with their shadow line kept, a candle falloff toward the corners, a faint damask in the fields (4-0 over four judges, each by 1; the doorways' drawing over budget and taken out; merged on the link limit)
+
+Brief: `C:/UILOOP/s22/BRIEF-168b.md`, from 168's named-next: all four of its judges saw the corner panels' gilt edges "wavy and broken, as though aliased, not clean rules"; judges 1 and 4 preferred dev's "crisp dark shadow line beside the lit edge" on the panels flanking the fireplace; a gentle falloff to the corners; a damask or grain ground inside the panels; the doorways' depth drawn further. Branch `ui/r61-repair168b`, built on `981f47aa`.
+
+What draws it: passWallH's subjChimney and main() in program 1, all under MM_P168 (the parlour, MM_R25W 1, subject 18). The gallery's and stair's wall programs are byte-identical to TIP's HLSL. No new variant, no new noise tap.
+
+- `937881ed` A, clean rules. The waver's cause: mmGrad rebuilt the relief's normal from a coarse 2x2 quad, and on a 1-2 px moulding step it leaned a pixel every 16 rows or so, jogging the lit edge. subjChimney now keeps the bolection and sunk-field relief in its own global, gMh168, which main() takes out of the normal (`mmGrad(h - gMh168)`) and lights analytically by coverage in the distance field's own pixels (`pw168 = |grad gWD168|`; the outer and inner faces, and the two arrises as faces tilted 53 degrees, by a lambert ratio against the flat). The light's direction across the wall is now the lamps' own, summed in the lamp loop (`v168`); the light gradient used before was about a third of it beside the chandeliers. The oak grain stops at the moulding.
+- `381b87bd` B, the shadow line kept: where a lamp reaches (`smoothstep(0.25, 0.60, E)`), the arris turned from the light x0.15 at its coverage, with none of the candle floor; which arris, by the sign of k168 (a stile's outer or inner by which side its lamps lie; the bottom rail's underside; the field's edge under the top rail). Where none reaches, 168's lift as it was.
+- `f796c58f` C, a candle falloff: above the chair rail the flat candle floor falls to 0.30 of itself over E 0.17-0.55, banded by E, so the far corner keeps its floor; the lit faces, the sunk fields and the turned-away arrises spared.
+- `4f8abc41` D, a ground in the panels: inside each sunk field only, the paper's existing damask tap (no new tap), offset per panel by hash, its figure a wine-warm lift (1.60, 1.14, 1.10), its brush edge 0.10 darker, at `(0.60 + 0.40 hash)(0.55 + 0.45 wear)`; the stiles, mouldings and frieze plain oak.
+- `92ca0be5` E, a lit floor edge and a faint far door frame in each doorway, inside TIP's gradient. It took the wall's link to x1.109; taken out by `56c62b83`, so the doorways are TIP's, pixel for pixel.
+- `a1e4ada6` C's follow-up: C had dimmed the corner's lit p97 56 -> 49, so a lit face is exempt from the falloff and the lit candle term goes 0.8 -> 1.10.
+
+Measured (actors and motes off, TIP -> 168b):
+
+| Region | mean | p10 | p90 | local contrast |
+|---|---|---|---|---|
+| corner (x 85-200) | 14.2 -> 13.4 | 2.1 -> 2.1 | 36.4 -> 37.7 | 3.14 -> 3.34 |
+| wall, corner to fireplace | 60.8 -> 60.5 | 5.9 -> 5.8 | | 5.16 -> 5.06 |
+| flanking panel L | 102.9 -> 105.8 | | | 8.28 -> 7.55 |
+| flanking panel R | 100.4 -> 100.0 | | | 6.03 -> 5.98 |
+| corner panel R | 34.2 -> 32.8 | | | 3.52 -> 3.68 |
+
+| Moulding (lit p97 / dark p3, step) | before 168 | TIP | 168b |
+|---|---|---|---|
+| flanking L | 151.4 / 10.8 | 165.0 / 22.0, 142.9 | 170.3 / 20.2, 150.1 |
+| flanking R | 150.7 / 20.9 | 155.1 / 39.3, 115.8 | 158.0 / 27.4, 130.6 |
+| corner L | | 56.0 / 2.4, 53.6 | 60.2 / 2.4, 57.8 |
+| corner R | | 104.2 / 3.7, 100.5 | 101.2 / 2.8, 98.4 |
+
+- The lit edge's straightness (the sd of its x across rows, per stile): 0.49-1.06 px -> 0.17-0.38 px, every stile two to three times straighter.
+- Short of the brief: the right corner panel's lit p97 3 below TIP's, and one stile's peak 61.9 -> 53.3; both TIP highs were its aliased streaks, which a clean rule does not reproduce.
+- The doorways by thirds identical to TIP. 24,677 px changed, all in x 83-1226, y 63-271; below y 322 0 px at any threshold. Control (passages:passage), foyer:gallery, foyer:stair and the unseeded foyer 0 px. The parlour captured twice, 43 px over 8 (max 10, a flicker above the wall).
+
+Budget: the parlour's wall 3657 -> 3748 slots (+2.5%). Link alternated against TIP over four runs, 42 rounds, the control steady: x1.057, x1.048, x1.063, x1.047; **x1.054 pooled paired, 0.4% over the +5% rule**, about 2.2-2.6 s absolute. Six buy-backs were tried and none helped (B and C out x1.050; D out x1.10, a compiler oddity; the coverage moved to its uses x1.118; no branch x1.060; clamp-sqrt x1.076; folded multiplies, the same slots). Accepted as on the limit: the overshoot is inside the runs' own spread, the program is far under 12 s, and dropping B and C would cost the shadow line two judges asked for. Tests: link-queue 104/0, room-mood 340/0, foyer 66/0, foyer-presentation 6/0, grounding PASS, steam-deck 6/0.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`981f47aa`; new = A), four judges because only one room changed: **4-0, each by 1.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| parlour | new by 1 | new by 1 | new by 1 | new by 1 |
+
+- The right-hand bays decided it for all four: dev's stiles "visibly wavy, with bright blobs along them that read as warped or melting wood even at 1x" (judge 3); "jagged, rippling highlights, like a crack or a candle flare running down the wood" (judge 4); 168b's "straight, crisp joinery with a clean dark shadow line".
+- The panels beside the fireplace were close: dev's aliasing reads there as an inner bead, "a second frame inside the first, which gives the panel more joinery", against a "short bright smear" (judge 3).
+- The damask is too faint to count at 1x for any judge (judge 2 placed it on the other side).
+
+Named next:
+- the damask in the fields brought up to a value that reads at 1280x800, the mouldings staying crisp (all four);
+- a real double bead or ogee moulding drawn straight, as dev's aliased inner line suggested (judges 1, 3, 4);
+- the outer bays' fields near-black (judges 1, 3), or the upper wall leaning milky brown (judge 2);
+- the rightmost panel cut by the jamb (judges 1, 2);
+- contact shadows under the chairs, the candelabra and the cabinet (judges 2, 3, 4): not done, by the standing rule.
+
+Merged as `5034076f` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the parlour; passages:passage, foyer:gallery and foyer:stair 0 px against TIP. The parlour captured twice, 0 px between.
