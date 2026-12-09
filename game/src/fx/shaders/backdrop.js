@@ -18703,6 +18703,20 @@ float r9Letter(vec2 g, float li){
    share of that reach, not all to the one height (that cap was what made
    the far lawn an even comb). flatK lays a withered patch's tufts over,
    lower, wider and leaning hard one way. */
+#if MM_R25W == 4
+float g171Hu = 0.0;   // (repair 171b C: the drawn tuft's own hue, by its hash -- for the albedo)
+#endif
+/* (ROUND 61 REPAIR 171b C -- 171's judges: "identical rosettes stamped in a
+   grid", "one repeated agave sprig stamp", "the nearest row of clumps is
+   oversized and repeats one sprite". In the churchyard each tuft is one of
+   THREE FORMS by its own hash: four in ten a LOW CLUMP -- short, wide, five
+   to seven blades standing nearly upright; three in ten a TALLER SHEAF --
+   narrow, three or four blades leaning hard one way together; three in ten
+   a SHORT FAN -- four or five blades of ragged lengths. Each its size x0.6
+   to 1.4 (linear, not most of them small), and its hue by another hash, for
+   the albedo (g171Hu). And the nearest, where a pixel is under 4 mm, 0.70
+   of 171's height rising to it by 10 mm (1.0 there in 171), so the
+   plots' near row is grass, not a sprite. The maze's turf as it was) */
 vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, float flatK){
   const vec2 TC = vec2(0.10, 0.14);
   vec2 dv = p - cam;
@@ -18711,6 +18725,9 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
   float kv = camH/rp;                 // ground metres beyond a root -> height on the tuft
   float hCap = 3.0*TC.y*kv;           // a tuft reaches back no further than three squares
   float cov = 0.0, val = 0.0, tip = 0.0;
+#if MM_R25W == 4
+  g171Hu = 0.0;
+#endif
   for (int k = 0; k < 4; k++) {       // the farther roots first, the nearer drawn over them
     vec2 g = (p - er*(float(k)*TC.y))/TC;
     float rs = fract(floor(g.y)*0.618 + 0.13);   // (repair 110 A: each row slid along by its own amount)
@@ -18723,7 +18740,13 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float hz = fract(h.x*17.31 + h.y*5.13);    // a third number, and more below
       float hs = fract(h.x*7.77 + h.y*29.3);     // (repair 110 A: its size)
       float hb = fract(h.y*13.1 + hz*3.7);       // (its blades and spread)
+#if MM_R25W == 4
+      float fm = fract(hz*5.37 + hb*2.11 + h.x*0.73);   // its form
+      vec4 fF = fm < 0.40 ? vec4(0.66, 1.40, 0.35, 5.0) : (fm < 0.70 ? vec4(1.30, 0.52, 1.0, 3.0) : vec4(0.86, 1.10, 1.0, 4.0));   // height, spread, lean, fewest blades
+      float sz = (0.60 + 0.80*hs)*fF.x;
+#else
       float sz = 0.55 + 1.25*hs*hs;
+#endif
       vec2 dc = p - (cj + 0.10 + 0.80*h - vec2(rs, 0.0))*TC;
       float v = dot(dc, er)*kv;                   // the height on the tuft this pixel sees
       float u = er.x*dc.y - er.y*dc.x;            // across the ray, + to the right
@@ -18731,11 +18754,24 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float vp = max(v, 0.0) + 0.35*H;
       float W = 0.38 + 0.26*hb + 0.30*flatK;      // the fan's spread
       float lean = (fract(hb*7.3) - 0.5)*1.0 + flatK*(fract(h.y*3.3) < 0.5 ? -1.1 : 1.1);
+#if MM_R25W == 4
+      W *= fF.y;
+      lean = fF.z > 0.5 && fF.w < 3.5 ? (fract(hb*7.3) < 0.5 ? -1.0 : 1.0)*(0.75 + 0.55*fract(hb*3.1)) : lean*fF.z;   // (a sheaf leans hard, one way)
+#endif
       float fa = (u - lean*v*v/H)/(vp*W);         // across the fan, -1..1, its tips laid over
+#if MM_R25W == 4
+      float nb = fF.w + floor(hb*(fF.w > 4.5 ? 2.99 : 1.99));
+#else
       float nb = 3.0 + floor(hb*4.99);            // three to seven blades
+#endif
       float bc = (fa + 1.0)*0.5*nb;
       float bf = fract(bc) - 0.5;
+#if MM_R25W == 4
+      float fR = fF.w > 3.5 && fF.w < 4.5 ? 0.62 : 0.40;   // (a fan's blades ragged, the others' nearer one length)
+      float Hb = H*((1.0 - fR) + fR*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
+#else
       float Hb = H*(0.55 + 0.45*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
+#endif
       float t = clamp(v/Hb, 0.0, 1.0);
       float wf = 0.52*(1.0 - t*t*t);
       float pxB = pxW*0.5*nb/(vp*W);
@@ -18748,6 +18784,9 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float tp = smoothstep(0.70, 0.96, t)*(0.55 + 0.45*max(-fa, 0.0));
       val = mix(val, sv, on);
       tip = mix(tip, tp, on);
+#if MM_R25W == 4
+      g171Hu = mix(g171Hu, fract(h.x*11.3 + hz*2.9), on);
+#endif
       cov += on*(1.0 - cov);
     }
   }
@@ -19374,6 +19413,7 @@ void main(){
   float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
   float r171Cv = 0.0, r171Rs = 0.0;
   vec3 r171Tv = vec3(0.0);   // (repair 171b A: in its hue, the sward between the tufts green-brown)
+  float r171Hc = 0.0, r171Hh = 0.0;   // (repair 171b C: a tuft's cover here and its hue's hash)
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
   vec3 r171Tr = vec3(1.0); float r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
 #endif
@@ -19578,11 +19618,12 @@ void main(){
       {
         float tRes = smoothstep(0.050, 0.012, mpp.x);
         if (tRes > 0.0) {
-          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, mix(1.0, 1.6, smoothstep(0.004, 0.010, mpp.x))*mix(1.0, 0.86, smoothstep(0.016, 0.030, mpp.x)), mix(0.97, 0.45, r122BrI), 0.0);   // (repair 171 A: the tufts longer and closer, 1.0 -> 1.6 past a pixel of 4 mm (the nearest kept at 1.0, never a stamp a hand high) and 0.86 -> 0.97, a bare scar thinned to 0.45 not 0.10 -- a lawn of them, with the dark between)
+          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, mix(0.70, 1.6, smoothstep(0.004, 0.010, mpp.x))*mix(1.0, 0.86, smoothstep(0.016, 0.030, mpp.x)), mix(0.97, 0.45, r122BrI), 0.0);   // (repair 171 A: the tufts longer and closer, 1.0 -> 1.6 past a pixel of 4 mm (the nearest kept at 1.0, never a stamp a hand high) and 0.86 -> 0.97, a bare scar thinned to 0.45 not 0.10 -- a lawn of them, with the dark between)
           float tv = mix(0.16, tf.y, tf.x);
           pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
           r122Tip = tf.z*tRes;
           r171Cv = tf.x*tRes*smoothstep(0.40, 0.60, tf.y);
+          r171Hc = tf.x*tRes; r171Hh = g171Hu;
           /* (ROUND 61 REPAIR 171b A -- all four of 171's judges: "tufts
              floating on black rather than turf", "lit blades over a void",
              "half pure black with large pale spiky clumps floating on it".
@@ -24135,7 +24176,12 @@ void main(){
      survey 44's neutral body read milky. The tufts' drawn light, below,
      makes its lights) */
   alb = mix(alb, alb*vec3(0.80, 0.92, 1.06), turf*(1.0 - r25Walk)*smoothstep(0.040, 0.018, mpp.x));
-  alb = mix(alb, vec3(mmLum(alb))*vec3(0.84, 1.08, 1.10)*1.45, r122Tip*turf*0.60*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them)
+  /* (ROUND 61 REPAIR 171b C: each tuft its own green by its hash -- two in
+     ten toward olive, two in ten toward a cold blue-green, the rest the
+     turf's own -- and one in seven dry at its tips, a straw where the moon
+     catches it, not its cold) */
+  alb *= mix(vec3(1.0), r171Hh < 0.20 ? vec3(1.16, 1.04, 0.70) : (r171Hh < 0.40 ? vec3(0.80, 0.98, 1.20) : vec3(1.0)), r171Hc*turf*(1.0 - r25Walk));
+  alb = mix(alb, vec3(mmLum(alb))*mix(vec3(0.84, 1.08, 1.10), vec3(1.34, 1.12, 0.62), step(0.86, r171Hh))*1.45, r122Tip*turf*0.60*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them)
   /* (round 61 repair 122 A: each fallen leaf its own colour of the withered
      palette -- repair 110's five: a red russet, the dun, an old gold, a
      dark brown and a withered olive-yellow -- a curled one's underside
