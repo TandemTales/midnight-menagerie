@@ -14258,7 +14258,7 @@ float wallH(vec2 q, out float occ){
 #else
     const float kSkT167 = 0.55;
 #endif
-    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ)*kSkT167;
+    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167;   // (the roundel band's lights, as the heads', keep their ground)
     ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167);
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
@@ -14737,7 +14737,7 @@ float wallH(vec2 q, out float occ){
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
-        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ)*kSkT167);
+        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), kSk167);
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
         gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
         /* (167c C: the moon's rim, the pixel or two inside the outline --
