@@ -35000,6 +35000,21 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define BJ165J 0.5
 #define MG165J 2.0
 #define TW165J 1.0
+/* ROUND 61 REPAIR 165k B: THE LIP FRAYED. 165j's four judges: the lip "still a
+   thin uniform green line", "a saturated mint line of almost even width ...
+   close to piping"; "it should vary in thickness and pick up a few
+   overhanging sprigs". Under each of the crown's clumps that hangs over the
+   face its width swells further, to 1 + LW165K px at the clump's middle
+   (165i's width kept everywhere as its least: thinned to a pixel between,
+   the lip fell under 165j's value at the same x in a third of its columns,
+   the brightest of its leaf taken from fewer rows); and in a cell of SW165K
+   m, one in about SP165K, a SPRIG -- a leaf tip 3-6 px long, its own place, width and
+   lean -- hangs down over the lit lip at the lip's own value, so its edge
+   breaks into leaves catching the light. Never in a gap; the lip's light
+   (165j's, and its thin stretches' brightening) as it was */
+#define LW165K 3.0
+#define SW165K 0.24
+#define SP165K 0.50
 /* ROUND 61 REPAIR 165i B: A FAR FACE'S GAPS A DEEP COLD GREEN -- under GT165I
    of lit value the dark between a face's clusters taken GK165I of the way up
    to it, in GC165I (a unit of luminance: the clusters' green, a little
@@ -52548,7 +52563,19 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          pixels, mmCover -- a smoothstep over the vertical metre gave a raked
          or rounded stretch of it less than a pixel, and it stair-stepped at
          1280x800, repair 165e's judges 3 and 4) */
-      float pl165 = mmCover(m.y - pe165)*step(m.y, topBP + 0.10);
+      float k165j = floor(q1e), g165j = floor(k165j*0.25);
+      float gp165j = step(abs(k165j - 4.0*g165j - 1.0 - step(0.5, fract(g165j*0.6180340 + seed*0.37))), 0.5)*step(0.52, h1e)
+                   *clamp((1.0 - abs(t1e))*w1e*0.38/mp, 0.0, 1.0);   // (165j A: this clump's whole width, a pixel's edge at each end)
+      /* (ROUND 61 REPAIR 165k B: a sprig hanging over the lip -- in the crown's
+         plane, so the lip's light takes it whole) */
+      float qk165k = u165e/SW165K + seed*2.17;
+      float hk165k = mmHash11(floor(qk165k)*3.71 + seed);
+      float lk165k = (3.0 + 3.0*fract(hk165k*7.3))*mp;
+      float yk165k = clamp((pe165 - m.y)/lk165k, 0.0, 1.0);
+      float xk165k = (fract(qk165k) - 0.5 - (fract(hk165k*3.1) - 0.5)*0.5)*SW165K - (fract(hk165k*11.7) - 0.5)*1.2*lk165k*yk165k;
+      float sp165k = step(1.0 - SP165K, hk165k)*clamp(((0.9 + 0.8*fract(hk165k*5.9))*mp*(1.0 - yk165k) - abs(xk165k))/mp + 0.5, 0.0, 1.0)
+                   *clamp((lk165k - pe165 + m.y)/mp + 0.5, 0.0, 1.0)*(1.0 - gp165j);
+      float pl165 = max(mmCover(m.y - pe165), sp165k)*step(m.y, topBP + 0.10);
       /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
          with 165's plane in: "no lit top plane", "the top a slightly brighter
          strip". The plane lit a step more all along it (0.70 from 0.52 at
@@ -52596,11 +52623,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          quarter of the run), no lip at all for that clump's width, a
          pixel's edge at each end; the dark step under it as it was) */
       float f165i = fract(q1e);
-      float lw165i = 1.0 + LV165I*mix(0.45, 1.0, fract(h1e*5.37 + 0.31))*(0.55 + 1.8*f165i*(1.0 - f165i));
+      float lw165i = max(1.0 + LV165I*mix(0.45, 1.0, fract(h1e*5.37 + 0.31))*(0.55 + 1.8*f165i*(1.0 - f165i)), 1.0 + LW165K*mix(0.55, 1.0, fract(h1e*5.37 + 0.31))*smoothstep(0.05, 0.80, ov165e));   // (165k B: and under its clump's overhang to 4 px)
       gLf165i = max(gLf165i, TW165J*clamp(LW165G - lw165i, 0.0, 1.0));   // (165j A: where it is thinner than 165h's, no dimmer at 1x)
-      float k165j = floor(q1e), g165j = floor(k165j*0.25);
-      float gp165j = step(abs(k165j - 4.0*g165j - 1.0 - step(0.5, fract(g165j*0.6180340 + seed*0.37))), 0.5)*step(0.52, h1e)
-                   *clamp((1.0 - abs(t1e))*w1e*0.38/mp, 0.0, 1.0);   // (165j A: this clump's whole width, a pixel's edge at each end)
       float sk165i = clamp(1.0 - abs(f165i - 0.2 - 0.6*fract(h1e*43.9))*0.38/(0.75*mp + 0.003), 0.0, 1.0)*step(0.70, fract(h1e*29.3))
                    *clamp(1.0 - abs(m.y - pe165 - (lw165i + 2.0 + 1.5*fract(h1e*61.7))*mp)/(0.9*mp), 0.0, 1.0);
       gAr165b = pl165*max(clamp((lw165i*mp - m.y + pe165)/mp, 0.0, 1.0)*(1.0 - gp165j), sk165i)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))
