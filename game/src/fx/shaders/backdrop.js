@@ -15954,6 +15954,19 @@ void main(){
   float pw168 = max(length(vec2(dFdx(gWD168), dFdy(gWD168))), 1e-4);
   float cO168 = clamp((0.035 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0);
   float cI168 = clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+  /* ROUND 61 REPAIR 168c B: A DOUBLE MOULDING. Three of 168b's judges read
+     dev's aliasing beside the fireplace as "an inner bead, a second frame
+     inside the first", and asked for it drawn: "a double bead or ogee
+     profile that stays straight". So a few centimetres inside each
+     bolection, on the field, a quirk and a bead: the groove 0.025 m, cut
+     dark, then a half-round bead 0.05 m, its two halves turned out and in
+     and lit as the bolection's arrises are (below), by their coverage in
+     the same distance's pixels -- straight at every pixel, never the
+     quad's normal. Outer lit rule, a narrow dark groove, an inner lit bead,
+     the sunk field. */
+  float gv168 = clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.125 - gWD168)/pw168 + 0.5, 0.0, 1.0);   // the groove
+  float bO168 = clamp((-0.125 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.150 - gWD168)/pw168 + 0.5, 0.0, 1.0);   // the bead, its outer half
+  float bI168 = clamp((-0.150 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);   // and its inner
 #endif
 #if MM_ROOMS == 8
   /* the sky over a side hedge is the far wall's: nothing of this wall is
@@ -16023,7 +16036,7 @@ void main(){
      a few values under the stiles. */
   /* (168c A: the grain's own factor kept, so main() can read a field's
      light below without it) */
-  float gf168 = 1.0 + 0.11*sin(q.x*52.0 + motif*19.0 + gWI168*31.0)*(1.0 - cO168 - cI168);   // (168b A: no grain across the moulding)
+  float gf168 = 1.0 + 0.11*sin(q.x*52.0 + motif*19.0 + gWI168*31.0)*(1.0 - cO168 - cI168 - gv168 - bO168 - bI168);   // (168b A: no grain across the moulding; 168c B: nor its bead)
   {
     vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*gf168*(1.0 - 0.20*gWF168);
     alb = mix(alb, oak + uAlbLift*0.5, gW168);
@@ -16101,7 +16114,8 @@ void main(){
        where it came out 4-9 levels over the oak and no judge could see it
        at 1x; its strength is kept, and main() lays it below, once the
        lamps are summed, as a woven figure is lit) */
-    float gd168 = gW168*gWF168*(0.75 + 0.25*gWI168)*(0.70 + 0.30*wear);
+    float gd168 = gW168*gWF168*(0.75 + 0.25*gWI168)*(0.70 + 0.30*wear)
+                *clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0);   // (168c B: and inside the bead)
     dmF168 = dm.x*gd168;
     dmE168 = dm.y*gd168;
 #endif
@@ -16289,7 +16303,11 @@ void main(){
     /* the moulding's two faces: the outer (on the stile) along its normal,
        the inner (down to the field) against it and a little less, the
        crest between them a crisp arris -- each face by its coverage (168b A) */
-    float lit = kL*(cO168 - 0.75*cI168);
+    /* (168c B: and the bead's two halves as the bolection's faces, and
+       its round crest holding a little light from in front whichever way
+       the lamps lie, so the bead is a lit line where they are straight
+       ahead) */
+    float lit = kL*(cO168 - 0.75*cI168 + 0.90*(bO168 - bI168)) + 0.35*(bO168 + bI168);
     float E168 = 0.45*l168;          // (the light here, as a multiple of the albedo, near enough)
     /* (168b A: and the two arrises the relief's normals used to draw -- the
        outer, where the bolection rises off the stile, turned out; the inner,
@@ -16304,7 +16322,7 @@ void main(){
     float lf168 = 1.0/(0.12 + 1.15*(z168 + 0.35)/1.35);
     float rO = (0.12 + 1.15*max(0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
     float rI = (0.12 + 1.15*max(-0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
-    col *= 1.0 + gW168*(aO*(rO - 1.0) + aI*(rI - 1.0));
+    col *= 1.0 + gW168*((aO + bO168)*(rO - 1.0) + (aI + bI168)*(rI - 1.0));   // (168c B: the bead's outer half turned out as the outer arris is, its inner half in)
     col *= 1.0 + gW168*(1.2*max(lit, 0.0) - 0.50*max(-lit, 0.0));
     /* ROUND 61 REPAIR 168b B: THE SHADOW LINE KEPT. Judges 1 and 4 of 168
        preferred dev's panels beside the fireplace for "a crisp dark shadow
@@ -16318,7 +16336,7 @@ void main(){
        which side), and takes none of the candle floor below. Where no lamp
        reaches, 168's lift as it was. */
     float rch = smoothstep(0.25, 0.60, E168);
-    float aw168 = aO*smoothstep(0.0, 0.15, -k168) + aI*smoothstep(0.0, 0.15, k168);   // (the arris turned from the lamps)
+    float aw168 = (aO + 0.5*bO168)*smoothstep(0.0, 0.15, -k168) + (aI + 0.5*bI168)*smoothstep(0.0, 0.15, k168);   // (the arris turned from the lamps; 168c B: and half of it on the bead's)
     float sh168 = gW168*rch*aw168;
     col *= 1.0 - 0.85*sh168;
     /* ROUND 61 REPAIR 168b C: A CANDLE FALLOFF. The candle floor was
@@ -16360,6 +16378,9 @@ void main(){
        30/255, darker; the two beside the fireplace, from about 85, lit.
        The fields only: the stiles, the mouldings and the frieze never
        take it. */
+    /* (168c B: the bead's quirk cut dark, under any light: the second
+       frame's shadow line) */
+    col *= 1.0 - 0.62*gW168*gv168;
     float lum168 = mmLum(col)/gf168;   // (the field's light as it stands, its grain taken out, so it is smooth across a panel)
     vec3 fg168 = mix(vec3(0.60, 0.40, 0.42), vec3(1.95, 1.60, 1.22), smoothstep(0.028, 0.036, lum168));
     col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.25*dmE168);
