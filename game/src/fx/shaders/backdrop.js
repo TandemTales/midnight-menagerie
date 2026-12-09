@@ -187,11 +187,21 @@ float mmInkP(float d, float px, float wpx){
 export const WALL_VERT = /* glsl */`
 varying vec2 vUv;
 varying vec3 vWorld;
+#ifdef MM_R25W
+#if MM_R25W == 3
+varying vec3 vClip167;   // (round 61 repair 167d B: where on the frame -- see the glazing's bevel)
+#endif
+#endif
 void main(){
   vUv = uv;
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
+#ifdef MM_R25W
+#if MM_R25W == 3
+  vClip167 = gl_Position.xyw;
+#endif
+#endif
 }`;
 
 export const WALL_FRAG = /* glsl */`
@@ -2095,6 +2105,33 @@ float subjDais(vec2 q, float cx, float ax, out float occ){
 }
 
 #endif
+#if MM_R25W == 3
+/* (round 61 repair 167d B: a line drawn by its COVERAGE -- the share of
+   the pixel at u (pixels, along the line's cross axis) that the band from a
+   to b covers -- so a line of any width, at any sub-pixel place, puts the
+   same light into each row: never a 1 px peak that falls between pixels
+   and breaks into dashes) */
+float mmCov167(float u, float a, float b){
+  return clamp(min(b, u + 0.5) - max(a, u - 0.5), 0.0, 1.0);
+}
+/* (and the grade's lens aberration -- grade.js, uAberration 0.0013, edge
+   weighted -- reads each pixel's red from a point up to a pixel outward of
+   it and its blue as far inward: a gilt line one or two pixels wide at the
+   frame's sides came out a green pixel beside a red one, the "red/green
+   fringe". So the line's red is drawn where the lens will read it, a shift
+   along the line's own cross axis of the lens's offset at this pixel
+   (gCa167, render pixels, from main()), and its blue the other way: what
+   reaches the screen is one hue across the line's width. du is the cross
+   coordinate's change per render pixel, x and y) */
+varying vec3 vClip167;
+vec2 gCa167 = vec2(0.0);
+vec4 gDq167 = vec4(0.0);
+vec3 mmCov3(float u, vec2 du, float a, float b){
+  float sh = dot(du, gCa167);
+  return vec3(mmCov167(u - sh, a, b), mmCov167(u, a, b), mmCov167(u + sh, a, b));
+}
+vec3 gRailBv167 = vec3(0.0);   // (repair 167d B: the gallery rail's gilt top edge -- see the glazing's bevel)
+#endif
 #if MM_ROOMS == 3
 /* 22  PALM HOUSE -- the Greenhouse as a Palm House, a Winter Garden, the Great
    Conservatory: a gallery walk carried round the glass at 4.3 m on slender
@@ -2122,6 +2159,15 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   s -= bal*0.30;
   float rails = mmBandA(q.y, FL + 0.94, FL + 1.04, aa) + mmBandA(q.y, FL, FL + 0.07, aa)*0.55;
   s += rails;
+  /* (round 61 repair 167d B, judge 4 of 167c: "carry the gold rim light all
+     the way through ... the gallery rail". The handrail's top and the
+     bottom rail's, turned up to the moon as the glazing bars' tops are,
+     take the iron's gilt bevel, a line of coverage under each top edge) */
+#if MM_R25W == 3
+  float pxR = max(dqm, 1e-4);
+  gRailBv167 = mmCov3((FL + 1.04 - q.y)/pxR, -gDq167.zw/pxR, 0.0, min(1.4, 0.10/pxR - 0.8))
+             + 0.75*mmCov3((FL + 0.07 - q.y)/pxR, -gDq167.zw/pxR, 0.0, min(1.4, 0.07/pxR - 0.8));
+#endif
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
@@ -2149,6 +2195,9 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
         *step(0.90, q.y)*step(q.y, FL + 0.96)*0.90;
     s += st;
   }
+#if MM_R25W == 3
+  gRailBv167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167d B: the stair passes in front of the rail)
+#endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
   gTint = clamp(col + mmBand(q.y, FL - 0.20, FL) + rails + ring + upr + st, 0.0, 1.0)*0.55;
@@ -5134,8 +5183,9 @@ float gGhDk = 1.0;
 /* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
    the edge that looks +x, -x, up, down) */
 vec4 gGhEd = vec4(0.0);
-/* (repair 167c D: the iron's moonward bevel -- see wallH) */
-float gGhBv = 0.0;
+/* (repair 167c D: the iron's moonward bevel -- see wallH; 167d B: its red,
+   green and blue each where the lens will read it) */
+vec3 gGhBv = vec3(0.0);
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -13805,6 +13855,9 @@ float wallH(vec2 q, out float occ){
   return kennelWallH(q, qpx, occ);
 #endif
 #endif
+#if MM_R25W == 3
+  gRailBv167 = vec3(0.0);
+#endif
   float sub = subjectH(q, uFar, occ);
   float clear = 1.0 - occ;
 
@@ -14173,7 +14226,7 @@ float wallH(vec2 q, out float occ){
        atans and seven lengths a pixel. Each is taken only in its own band
        now; outside it each was exactly 0, so the drawing is the same.) */
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
-    float ghBev = 0.0;   // (repair 167c D: the head's arch, its moonward bevel)
+    vec3 ghBev = vec3(0.0);   // (repair 167c D: the head's arch, its moonward bevel)
     if (q.y >= ghSP) {
       /* the arch head: rib, the fan from its ring, the roundel in the spandrel */
       ghArc = 1.0 - smoothstep(0.065, 0.065 + ghPx, abs(ghRr - ghR));
@@ -14182,7 +14235,15 @@ float wallH(vec2 q, out float occ){
          left, the pixel inside it -- the outer edge where the arch's
          outside faces the moon, the inner where its inside does) */
       float sA = ghRr - ghR;
-      ghBev = clamp(1.0 - abs(abs(sA) - 0.065 + 0.5*ghPx)/ghPx, 0.0, 1.0)*smoothstep(0.10, 0.60, dot(ghA, vec2(-0.55, 0.835))*sign(sA)/max(ghRr, 1e-4));
+      /* (repair 167d B, judge 4 of 167c: "the gold rim catches only the
+         left side of each arch". The arch's outer edge is lit the whole way
+         over now, full where it faces the moon and 0.65 of it on the far
+         shoulder, and the inner edge where it faces the moon as before:
+         each a line of coverage 1.4 px inside the iron's edge) */
+      float fA = dot(ghA, vec2(-0.55, 0.835))/max(ghRr, 1e-4);
+      vec2 dsA = (ghA.x*gDq167.xy + ghA.y*gDq167.zw)/max(ghRr, 1e-4)/ghPx;
+      ghBev = mmCov3((0.065 - sA)/ghPx, -dsA, 0.0, 1.4)*(0.65 + 0.35*smoothstep(-0.20, 0.60, fA))
+            + mmCov3((0.065 + sA)/ghPx, dsA, 0.0, 1.4)*smoothstep(0.10, 0.60, -fA);
       ghAng = atan(ghA.y, ghA.x);
       float ghInHead = step(ghRr, ghR);
       ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, abs(fract(ghAng/0.5236 + 0.5) - 0.5)*0.5236*ghRr))
@@ -14203,6 +14264,7 @@ float wallH(vec2 q, out float occ){
        transoms, across every bay: the glazing is NOT one grid to the roof */
     float ghBy = ghSP - 0.50;
     float ghBandZ = 0.0, ghBandI = 0.0;
+    vec3 ghBevB = vec3(0.0);
     if (abs(q.y - ghBy) < 0.252 + max(0.016, 0.95*gAAy)) {
       ghBandZ = mmBand(q.y, ghBy - 0.24, ghBy + 0.24)*ghTop*clear*(1.0 - ghHeadZ);
       vec2 ghRq = vec2(mod(ghU + 0.175, 0.35) - 0.175, q.y - ghBy);
@@ -14211,6 +14273,13 @@ float wallH(vec2 q, out float occ){
               + (1.0 - smoothstep(0.020, 0.020 + ghPx, abs(ghRqL - 0.125)))
               + (1.0 - smoothstep(0.016, 0.016 + ghPx, abs(ghRq.x) - 0.0))*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
+         way through the cast-iron frieze". Its two transoms' tops and each
+         roundel's edge where it faces the moon take the arches' bevel) */
+      float yT = q.y - ghBy;
+      ghBevB = (mmCov3((0.024 + 0.22*sign(yT) - yT)/ghPx, -gDq167.zw/ghPx, 0.0, min(1.4, 0.048/ghPx - 0.8))
+             + mmCov3((0.145 - ghRqL)/ghPx, -(ghRq.x*gDq167.xy + ghRq.y*gDq167.zw)/max(ghRqL, 1e-4)/ghPx, 0.0, min(1.2, 0.040/ghPx - 0.6))*smoothstep(0.10, 0.60, dot(ghRq, vec2(-0.55, 0.835))/max(ghRqL, 1e-4))*step(abs(yT), 0.20))
+             *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
     /* the RIB between bays, the full height, and its scrolled bracket */
@@ -14854,7 +14923,27 @@ float wallH(vec2 q, out float occ){
          too), so the iron is black with its bevel caught. Its strength runs
          with the moon's band pane by pane, so no bar is one ruled line, and
          a transom's top takes half a mullion's. */
-      gGhBv = (clamp(1.7*max(gGhEd.y, 0.5*gGhEd.z), 0.0, 1.0) + ghBev*ghHeadZ*(1.0 - r73Bk))*(0.55 + 0.45*ghBandM);   // (never below 0: it only adds light)
+      /* ROUND 61 REPAIR 167d B: THE BEVEL CLEAN. Judges of 167c: "a red/green
+         colour fringe at zoom", "breaks into dashes on the receding left
+         wall (aliasing on a 1 px line)". It was a ONE-pixel line drawn as a
+         product of two ramps: where the edge fell between two pixel centres
+         it lit neither (the dashes, a row in two on a slanted line), and a
+         lone 1 px peak is what the grade's lens aberration at the frame's
+         sides splits -- its red a pixel outward, its blue inward -- into a
+         green pixel beside a red one. Now each bevel is drawn by COVERAGE: a
+         band from the iron's moonward edge inward, 1 px on the back wall and
+         2 px where the wall recedes (a metre of it narrower across than
+         up), so every row of it carries the same light wherever it falls
+         and its core is held whole; never wider than the bar leaves a pixel
+         of iron beside it, and on the bars too fine to have faces, none, as
+         before. The value is the old line's. The rib's from the pixel
+         inside its ink. */
+      float wB167 = 1.0 + 1.0*smoothstep(1.3, 2.5, bpx/bpy);
+      vec3 bvX = mmCov3((sX + bhx)/bpx, gDq167.xy/bpx, 0.0, clamp(2.0*bhx/bpx - 1.0, 0.0, wB167))*(1.0 - bY)*kS*smoothstep(1.5, 3.5, 2.0*bhx/bpx);
+      vec3 bvY = mmCov3((bhy - sY)/bpy, -gDq167.zw/bpy, 0.0, clamp(2.0*bhy/bpy - 1.0, 0.0, wB167))*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
+      vec3 bvR = mmCov3((ghBx - sign(ghBx)*ghBW*0.5 + ghRibW)/bpx, gDq167.xy/bpx, 0.8, min(0.8 + wB167, 2.0*ghRibW/bpx - 0.8))*ghTop*clear*(1.0 - r73Bk);
+      gGhBv = (max(max(bvX, bvR), 0.5*bvY) + ghBev*ghHeadZ*(1.0 - r73Bk) + 0.8*ghBevB)*(0.55 + 0.45*ghBandM)
+            + 0.8*gRailBv167*(1.0 - r73Bk);   // (never below 0: it only adds light)
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
@@ -16051,6 +16140,15 @@ void main(){
   gInk = 0.0; gPen = 0.0;
   gAAx = length(vec2(dFdx(q.x), dFdy(q.x)));
   gAAy = length(vec2(dFdx(q.y), dFdy(q.y)));
+#if MM_R25W == 3
+  {
+    /* (repair 167d B: the grade's uv about its middle, its aberration there
+       -- grade.js's own sum -- and that in render pixels) */
+    vec2 c167 = vClip167.xy/vClip167.z*0.5;
+    gCa167 = c167*0.0013*(0.30 + 2.6*dot(c167, c167))/max(vec2(dFdx(c167.x), dFdy(c167.y)), vec2(1e-6));
+    gDq167 = vec4(dFdx(q.x), dFdy(q.x), dFdx(q.y), dFdy(q.y));
+  }
+#endif
   /* metres per pixel, taken here in uniform control flow: a sitter's marks
      are drawn a pixel wide, and sPortrait is only called under a branch */
   float ptPx = max(abs(dFdx(q.x)), abs(dFdy(q.y)));
