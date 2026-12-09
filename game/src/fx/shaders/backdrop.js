@@ -35659,6 +35659,13 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   /* ---- the figure, swaying on its standing leg ---- */
   float y = q.y - F0;
   float qx = q.x - 0.030*sin(y*2.3 + 0.4);
+#if MM_SH85
+  /* (round 61 repair 169b C, judge 2 on the Heart: "the same pose repeated
+     in every room", "a repeated stamp". Each mourner's head and hood bowed
+     to one side or the other, or held upright, by her own hash -- the
+     figure from the shoulders up leaning on its neck, the body as it was) */
+  qx -= (mmHash11(seed*5.17 + 1.3) - 0.5)*0.90*max(y - 1.22, 0.0);
+#endif
   /* the robe from the hem to the hips, its hem scalloped by its folds */
   float hw = mix(0.235, 0.165, smoothstep(0.0, 0.86, y)) + 0.012*smoothstep(0.30, 0.0, y);
 #if MM_SH85
@@ -35944,7 +35951,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
     float sh = 1.0 - 0.58*core*inFig;
     sh *= 1.0 - 0.30*exp(-pow((sideF + 0.12)/0.09, 2.0))*inFig;
     float inRobe = stIn(robe, px)*(1.0 - stIn(min(torso, arms), px));
-    sh *= mix(1.0, 0.40 + 0.84*crest, inRobe*smoothstep(0.92, 0.55, y));   // (repair 169 C: 0.58 + 0.62 -- the folds' undercuts deep, their ridges lit)
+    sh *= mix(1.0, 0.12 + 1.28*crest, inRobe*smoothstep(0.92, 0.55, y));   // (repair 169 C: 0.58 + 0.62 -- the folds' undercuts deep, their ridges lit; 169b C: 0.40 + 0.84 -> 0.12 + 1.28, both judges: "the drapery edges are soft, with no dark in the fold cores" -- each fold's core a stop darker, its ridge lit, in the marble's own shading)
     float rec = exp(-pow((y - 1.10)/0.05, 2.0))*smoothstep(0.10, 0.16, abs(qx))
               + exp(-pow((y - 0.05)/0.05, 2.0))
               + exp(-pow((q.y - 0.625)/0.025, 2.0))*stIn(pDie, px);
@@ -35965,7 +35972,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
        shadow of its own upper and key-side edges and a lit line along the
        two that face the light; the base's top edge lit; a dark line where
        it stands on the boards) */
-    sh *= mix(1.0, 0.48 + 0.78*vfK, vOn);   // (repair 169 C: 0.66 + 0.56)
+    sh *= mix(1.0, 0.20 + 1.08*vfK, vOn);   // (repair 169 C: 0.66 + 0.56; 169b C: 0.48 + 0.78 -> 0.20 + 1.08, the veil's folds cut as the robe's)
     {
       float onPl = stIn(plinth, px)*(1.0 - inFig);
       float pl = 1.22;
