@@ -14636,19 +14636,40 @@ float wallH(vec2 q, out float occ){
            the leaves' own points. Under each, its trunk. Every edge a
            distance, so it stays a pixel wide. A tree fern was drawn too and
            went over the link budget: the palms carry that kind.) */
+        /* ROUND 61 REPAIR 167c C: THE CROWNS MODELLED. Both survey-56
+           weakest-room judges: "five identical round-crowned 'lollipop'
+           trees", "each silhouette is one flat dark value with no internal
+           modelling", "the moon does nothing here". 167b's crowns keep their
+           shapes and edges; now the kind goes by the golden sequence along
+           the wall, so no two neighbours are one kind -- the broadleaf (a
+           second, lower mass on its other shoulder now), the cypress, or a
+           WEEPING tree, a dome whose skirt hangs in strands to the wall --
+           each at its own size; every crown, trunk and frond takes the moon
+           on its moonward edge as a cool rim a pixel or two wide inside its
+           outline, never beyond it (no halo); and the crown's outer leaf
+           masses each sit a step lighter or darker than the next by their
+           own hash. The moon stands high to the left (mD167). */
+        vec2 mD167 = vec2(-0.55, 0.835);
+        float fS = 0.0, vS = 0.0;   // (the nearest part's facing to the moon, and its leaf mass's own step)
         {
           float c = floor(gx/3.6);
           float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
-          float tC = step(th3, 0.34);
+          float kd = floor(3.0*fract(c*0.618034 + 0.30));
+          float tC = step(abs(kd - 1.0), 0.5), tW = step(1.5, kd);
           float sg = step(0.5, th2)*2.0 - 1.0;
           float u = gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6;
-          /* the crown: the broadleaf's, or the cypress's, tall and narrowing */
-          vec2 rr = mix(vec2(1.02 + 0.28*th2, 0.68 + 0.20*th), vec2(0.40 + 0.12*th2, 1.25 + 0.55*th), tC);
-          float yc = mix(3.95 + 1.10*th, 4.25 + 0.55*th, tC);
+          /* the crown: the broadleaf's, the cypress's, tall and narrowing, or the weeping dome's */
+          vec2 rr = mix(mix(vec2(1.02 + 0.28*th2, 0.68 + 0.20*th), vec2(0.40 + 0.12*th2, 1.25 + 0.55*th), tC),
+                        vec2(1.10 + 0.25*th2, 0.85 + 0.20*th), tW)*(0.80 + 0.45*th3);
+          float yc = mix(mix(3.85 + 1.20*th, 4.25 + 0.55*th, tC), 3.55 + 0.40*th, tW);
           vec2 v = vec2(u, gy - yc);
           v.x *= 1.0 + 0.6*tC*max(v.y, 0.0);
-          float d = (length(v/rr) - 1.0)*min(rr.x, rr.y);
-          d = min(d, length(v - vec2(sg*0.50*rr.x, 0.32*rr.y)) - 0.60*rr.y + 9.0*tC);
+          v.y *= 1.0 - 0.30*tW*step(v.y, 0.0);
+          float lv = length(v/rr);
+          float d = (lv - 1.0)*min(rr.x, rr.y);
+          float tB = 9.0*(tC + tW);
+          d = min(d, length(v - vec2(sg*0.50*rr.x, 0.32*rr.y)) - 0.60*rr.y + tB);
+          d = min(d, length(v - vec2(-sg*0.62*rr.x, -0.12*rr.y)) - 0.44*rr.y + tB);
           /* the angle round it: a diamond angle, a quarter turn to each
              unit of it -- one divide where an atan is a long series; every
              count round it whole, so it closes without a seam */
@@ -14659,11 +14680,21 @@ float wallH(vec2 q, out float occ){
           float f1 = fa*(1.4324 + 1.4324*tC) + th*5.0;
           float l1 = fract(f1)*2.0 - 1.0;
           float f2 = fract(fa*(6.37 + 3.18*tC) + th*3.0);
-          d -= (0.07 + 0.13*fract(floor(f1)*0.618 + th*7.0))*(1.0 - 0.55*tC)*sqrt(max(1.0 - l1*l1, 0.0))
-             + (0.05 - 0.02*tC)*(1.0 - abs(2.0*f2 - 1.0)) - 0.125;
+          float hL = fract(floor(f1)*0.618 + th*7.0);
+          d -= (0.07 + 0.13*hL)*(1.0 - 0.55*tC)*sqrt(max(1.0 - l1*l1, 0.0))
+             + (0.05 - 0.02*tC)*(1.0 - abs(2.0*f2 - 1.0)) - 0.125
+             + tW*0.12*step(v.y, 0.0)*(1.0 - abs(2.0*fract(u*3.4 + th*3.0) - 1.0));   // (the weeping skirt's strands)
           /* its trunk, from behind the wall up into the crown */
-          d = min(d + kz, max(abs(u - 0.05*sg*(gy - 2.6)) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y));
-          dS = min(dS, d + 1e3*step(th, 0.18));
+          float xt = u - 0.05*sg*(gy - 2.6);
+          float dT = max(abs(xt) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y);
+          d += kz;
+          float pT = step(dT, d);
+          float fT = mix(dot(v/(rr*max(lv, 1e-3)), mD167), sign(xt)*mD167.x, pT);
+          d = min(d, dT) + 1e3*step(th, 0.18);
+          float pk = step(d, dS);
+          fS = mix(fS, fT, pk);
+          vS = mix(vS, hL*step(0.62, lv)*(1.0 - pT), pk);
+          dS = min(dS, d);
         }
         float pc = floor(gx/7.7);
         float hp = mmHash11(pc*2.71 + 9.0);
@@ -14671,21 +14702,30 @@ float wallH(vec2 q, out float occ){
         float px0 = (pc + 0.5)*7.7 + (fract(hp*5.3) - 0.5)*2.6;
         float ln = (fract(hp*11.0) - 0.5)*0.9;
         float tt = clamp((gy - 2.4)/(ptop - 2.4), 0.0, 1.0);
-        float dP = max(abs(gx - px0 - ln*tt*tt) - 0.12 + 0.04*tt, gy - ptop);
+        float xp = gx - px0 - ln*tt*tt;
+        float dP = max(abs(xp) - 0.12 + 0.04*tt, gy - ptop);
         vec2 pv = vec2(gx - px0 - ln, gy - ptop);
         float pr = length(pv);
         float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
         float LF = 1.7 + 0.5*fract(hp*7.9);
-        dP = min(dP, max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz);
-        dS = min(dS, dP + 1e3*step(hp, 0.35));
+        float dF = max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz;
+        /* (167c C: a frond's edge faces round the crown, its trunk's across) */
+        float fP = mix(sign(xp)*mD167.x, dot(vec2(-pv.y, pv.x), mD167)*sign(fs)/max(pr, 1e-3), step(dF, dP));
+        dP = min(dP, dF) + 1e3*step(hp, 0.35);
+        float pkP = step(dP, dS);
+        fS = mix(fS, fP, pkP);
+        vS *= 1.0 - pkP;
+        dS = min(dS, dP);
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
+        /* (167c C: the moon's rim, the pixel or two inside the moonward edge) */
+        float rim = sil*clamp((dS + 2.0*gpx)/gpx, 0.0, 1.0)*smoothstep(0.35, 0.85, fS)*(1.0 - 0.55*mist);
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
         vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ));
-        r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
-        gGhDk = (1.0 - 0.50*sil*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
+        r167 += sky*((1.0 - sil)*(1.0 - 0.55*mist) + 1.6*rim) + vec3(0.012, 0.016, 0.022)*rim;   // (the rim: the sky's own light, more of it)
+        gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*(1.0 - 0.8*rim)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
