@@ -50123,7 +50123,10 @@ float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plan
 #define OP165E 5.0    /* (...and never under this many pixels) */
 #define SB165E 0.60   /* (repair 165e A: the face's top clusters where the crown sits back, the moon on them) */
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
-float gCb165e = 0.0;   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
+float gCb165e = 0.0;
+#define CD165F 0.30   /* (repair 165f A: the crown's body, how far up from its lower edge it steps down, metres...) */
+#define CB165F vec3(0.74, 0.80, 0.66)   /* (...and to what at that edge: a step down, toward the face's green) */
+float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pixel is, 0 at its lit tops' height, 1 at its lower edge)   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
@@ -51836,6 +51839,14 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
       float sh165e = min(1.5*ov165e, 1.0);
       gCb165e = pl165;
+      /* (ROUND 61 REPAIR 165f A: THE CROWN SHADED INTO THE FACE. Repair 165e's
+         four judges: the crown still "a paler, separately lit band" that does
+         not shade into the face under it. Its body steps down toward its
+         lower edge, over the CD165F m above it -- the overhanging clumps the
+         most -- in value and toward the face's green, so the crown's lower
+         clumps meet the face's upper clusters as leaves of one hedge in two
+         lights; its lit tops and its arris as they were, in the paint) */
+      gCr165f = pl165*smoothstep(pe165 + CD165F, pe165, m.y)*mix(0.25, 1.0, fract(h1e*5.31 + h2e*2.93));   // (each clump its own depth of it)
       float kd165e = mix(0.50, 1.0, sh165e)*mp;
       gAr165b = pl165*clamp((1.8*mp - m.y + pe165)/mp, 0.0, 1.0)
               - (1.0 - pl165)*clamp((2.6*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(0.35, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
@@ -53725,6 +53736,10 @@ void main(){
        its value holds and its colour deepens, never milkier; its lit tops
        (the leaf's own high tone) keep most of their light as it was) */
     yew *= mix(vec3(1.0), CH165E, gCb165e*(1.0 - 0.6*smoothstep(0.6, 1.1, gYewCl)));
+    /* (round 61 repair 165f A: and the body below the lit tops a step down
+       toward the lower edge, in the face's green -- never a lit top, by the
+       leaf's own high tone, and never the arris, gAr165b) */
+    yew *= mix(vec3(1.0), CB165F, gCr165f*(1.0 - smoothstep(0.62, 1.0, gYewCl))*(1.0 - clamp(1.5*gAr165b, 0.0, 1.0)));
     /* (round 61 repair 165 A: the run's end face, turned from the moon and
        the lamps, a clear step under the face -- its green held) */
     yew *= mix(vec3(1.0), vec3(0.38, 0.46, 0.42), gYewEnd165);
