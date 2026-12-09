@@ -34812,6 +34812,16 @@ float yewEnd165e(float y, float sd, float sg){
   float te = (fract(qe) - 0.5 - (he - 0.5)*0.30)/(0.40 + 0.12*fract(he*7.3));
   return (0.55 + 0.45*fract(he*3.7))*(1.0 - sqrt(max(1.0 - te*te, 0.0)));
 }
+/* ROUND 61 REPAIR 165k C: THE CROWN'S SKY EDGE BROKEN. 165j's judge 4: the
+   crown's top edge against the sky "still a hard stair-stepped cut-out". Along
+   it, in cells of SK165K m, a leaf's SPRIG standing 1-3 px proud (one cell in
+   about three) or a NOTCH 1-2 px into it where the shears took a little more
+   (one in five), each its own place, two to five pixels across: the
+   cut's own leaf at the pixel's scale. Only on the outline -- nothing past
+   4 px inside it moves, so the top plane is as it was -- and never at a run's
+   two ends. gPx165k is shapeField's metres per pixel */
+#define SK165K 0.10
+float gPx165k = 0.01;
 float yewSD(vec2 m, vec2 msz, float seed){
   float hw = msz.x*0.5 - 0.06;
   float k = yewKind(seed);
@@ -34841,7 +34851,14 @@ float yewSD(vec2 m, vec2 msz, float seed){
      ends of a run left ragged with it, never a ruled corner) */
   float ct = m.y - top;
   float endW = smoothstep(hw - 0.05, hw - 0.50, abs(m.x));
-  if (ct > -1.10) d -= yewRagP(m.x + seed*2.3, seed, yewAmp(msz, seed)) * smoothstep(-1.10, -0.40, ct) * endW;   // (graft: only where it is)
+  if (ct > -1.10) {
+    d -= yewRagP(m.x + seed*2.3, seed, yewAmp(msz, seed)) * smoothstep(-1.10, -0.40, ct) * endW;   // (graft: only where it is)
+    float qn165k = (m.x + seed*2.3)/SK165K + seed*1.9;
+    float hn165k = mmHash11(floor(qn165k)*7.13 + seed);
+    float tn165k = abs(fract(qn165k) - 0.5 - (fract(hn165k*3.7) - 0.5)*0.40)/(0.28 + 0.17*fract(hn165k*9.1));
+    float an165k = (step(0.66, hn165k) - 0.8*step(hn165k, 0.20))*(1.5 + 1.5*fract(hn165k*5.3))*gPx165k;
+    d -= an165k*max(1.0 - tn165k, 0.0)*clamp(1.0 + d/(4.0*gPx165k), 0.0, 1.0)*endW;   // (165k C)
+  }
   if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
     d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
     d -= (mmNoise(vec2(m.y*3.2, seed*5.0 + sign(m.x)*3.0)) - 0.5)*0.11 * smoothstep(hw - 0.45, hw - 0.05, abs(m.x));
@@ -50591,6 +50608,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #endif
 #if MM_SH28
   } else if (shape < 28.5) {              // 28 -- a clipped yew (round 22)
+    gPx165k = max(wfPx, 1e-5);   // (repair 165k C)
     d = yewSD(p*msz, msz, seed) / msz.y;
 #endif
 #if MM_SH29
