@@ -5880,3 +5880,56 @@ Merged as `c8d80a82` (clean), verified on the base worktree:
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in the conservatory, palm house and vinery. Against the branch's TIP, every changed pixel is the branch's own change, but for 1 px in the conservatory.
 - **Control:** foyer:parlor 0 px, also against 165j's verified tip.
 - **Capture noise:** the conservatory captured twice, 0 px between.
+
+## Repair 169c: the Heart's cabinets stocked, on a plinth, their light-facing edges lit (16-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169c.md`, from 169b's judges. The cabinets' panes held "broken orange dashes that read as noise or damage", the cases stood straight on the floor, and the far props sank to black. Branch `ui/r61-repair169c`, seven commits on `5f238486`, in the Heart prop program, `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, `97710b37`, `ecca4596`: one named thing per pane.** Each pane holds a run of 3-5 book spines (a short run has a leaning book, some spines a gilt band), a jar or bottle (body, neck, flared lip, one glint), a box with its lid line, a vase, a skull, or nothing.
+  - Each body is a warm dark colour (oxblood, umber, ochre, olive, amber, terracotta or bone), its top lit and its edge on the light's side lit.
+  - The glass sheen is x(1 + 0.6 tw) toward the light.
+  - No two neighbouring panes hold one kind, and every two shelves hold a book run and a jar or bottle: 0 violations over 20,000 seeds.
+- **B, `be2eb525`: a plinth.** A top moulding with a lit top edge, a darker kick face, and two bracket feet cut in `shapeField` with the floor between them. No shadow.
+- **C, `79b26e70`: the light-facing edges lit.** A warm edge, 1-2 px, on the cornice top, the stiles beside the panes and the plinth's side. The gilt bars brighten along their length toward the light, lifted only.
+- **D, `cc5aaef9`, `225b6032`: the hood recess.** Inside the veiled statues' hoods the shade goes 0.72 -> 0.86, answering 169b's "a shade paler and flatter". The far-prop lift was withdrawn for the budget and saved in the builder's `D-lift-block.txt`.
+- **The budget cuts, `50a0dd7c`.** The jar, bottle, box, vase and skull are drawn by one profile, not five branches. The shell and the box's brass clasp are cut; the glint and the spines' gilt band are plain spots.
+
+**Measured, TIP -> 169c (actors and motes off).**
+
+| cabinet | mean | p90 | local contrast |
+|---|---|---|---|
+| heart R | 40.5 -> 48.9 | 81.8 -> 99.9 | 5.1 -> 6.4 |
+| gallery R near | 19.4 -> 26.6 | 56.1 -> 71.7 | 3.6 -> 4.5 |
+| gallery far | 26.4 -> 35.5 | 46.3 -> 63.7 | 4.1 -> 5.8 |
+| stair L | 46.5 -> 59.9 | 97.8 -> 123.2 | 4.4 -> 6.5 |
+| stair R | 75.5 -> 83.3 | 159.0 -> 162.5 | 7.6 -> 8.4 |
+| memory L | 23.0 -> 32.6 | 66.2 -> 83.3 | 3.3 -> 4.5 |
+| memory mid | 29.1 -> 39.6 | 61.5 -> 82.2 | 4.5 -> 5.9 |
+
+- **The plinth (row means):** stair L's moulding is lit to 39 against TIP's kick band at 10-12. The floor shows between the feet on 57-84% of the bottom rows (TIP 1-3%).
+- **What reads at 1x:** stair L's book runs (red and green spines) and jars are clear. In heart R and gallery near (45-75 px wide) the book runs read as coloured verticals; their jars read only at 3x.
+- **The hood recess, darkest fifth (pre-169b / TIP / 169c):** heart 39.7 / 35.4 / 33.9; memory 14.7 / 12.1 / 11.8.
+- **Elsewhere:** chairs and statues measure as TIP; 0 px outside the props; foyer control 0 px plain (8 px motes off); heart:heart captured twice, 0 px between.
+- **Tests:** link-queue 104/0, room-mood 340/0, heart 44/0, grounding and steam-deck pass.
+
+**Budget, over the brief's +5% and accepted.** Slots 6941 -> 7262 (+4.6%; 7434 as first built). Link x1.079 paired over 14 alternated rounds (7.51 -> 7.87 s, the control 1.18x in the same run), under other builders' load. The cost is the contents themselves: with all contents off the program measured 1.03-1.07. Moving the candelabra loop, folding the per-type parameters and flattening the branches bought nothing back. Accepted, as 167c's and 168's were: it links under 8 s, under Josh's 12 s.
+
+**Judging.** Four judges, blind and unprimed, on heart, gallery, stair and memory (`docs/ui-pass/PAIRED-r61-repair169c-judge1.md` to `-judge4.md`). 16-0: the stair and memory by 2 with every judge, the heart and gallery by 1.
+- "A fills it with legible book spines and vases on lit shelves while B's glass reads as near-empty dark shelving" (judge 4, stair).
+- "The filled cabinets make the middle ground read as a furnished house, not set dressing" (judge 2).
+- "A cabinet should look like it holds something, and the empty grid reads as a flat placeholder" (judge 3).
+
+**Named next.**
+- **Contents that survive distance:** bigger shapes and clearer value against the case's dark interior, since at gallery depth they smear into 2-3 px blobs (judges 1, 2, 3).
+- **Glass:** a sheen or one cool reflection streak so the panes read glazed, not open shelving (judges 1, 4: "the even, flat interior light makes it read as open shelving").
+- **Shelf depth:** a darker back and a lit front lip, with some falloff top to bottom (judge 4).
+- **The lamps atop the cabinets:** blown white blocks (judges 2, 3).
+- **Far-wall foot:** the near-black band where the far wall meets the floor, y 320-420, lifted (judges 3, 4); this is D's withdrawn far lift, which needs room in the program first.
+- **More variety** in the contents: a clock, a stuffed bird (judge 1).
+- A floor shadow at each cabinet's foot (judges 2, 3, 4): not done, by the standing rule.
+
+Merged as `90dcac1e` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; heart 44 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in heart, gallery and stair, and 2 px in memory. Against the branch's TIP, every changed pixel is the branch's own change: 4,801, 5,841, 10,699 and 13,155 px.
+- **Control:** foyer:parlor 0 px against TIP and against 167c's verified tip. The 8 px against the branch's own after are that capture's noise, which the builder reported.
+- **Capture noise:** heart:heart captured twice, 0 px between.
