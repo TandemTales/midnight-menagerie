@@ -40652,15 +40652,18 @@ float ydBaleBg(float x, float L){
   float sw = ax < tc ? cos(1.5708*ax/tc) : sin(3.1416*clamp((ax - tc)/(L - tc), 0.0, 1.0));
   return 0.015*sw - 0.020*(1.0 - smoothstep(0.0, 0.045, abs(ax - tc)));
 }
-float ydBaleF(vec2 r, float L, float H){
-  float h = H + ydBaleBg(r.x, L);
-  float yn = clamp(r.y/H, 0.0, 1.0);
-  return mmBox(r - vec2(0.0, h*0.5), vec2(L + 0.010*4.0*yn*(1.0 - yn)*step(r.x, 0.0), h*0.5), 0.028);
-}
+float ydBaleF(vec2 r, float L, float H){ return mmBox(r - vec2(0.0, H*0.5), vec2(L, H*0.5), 0.028); }
 float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
   vec2 r = p - o;
   vec2 off = vec2(D*0.9, D);
-  float fr = ydBaleF(r, L, H);
+  /* (170c A, the link: the top's line and the far end's swell read once, at
+     the pixel's own place on the front -- swept back along the depth as the
+     paint's arris and the twine are -- and the box searched at that height
+     and length, where each of the search's looks took it again) */
+  float yn = clamp(r.y/H, 0.0, 1.0);
+  float hB = H + ydBaleBg(r.x - 0.9*max(r.y - H, 0.0), L);
+  float lB = L + 0.040*yn*(1.0 - yn)*step(r.x, 0.0);
+  float fr = ydBaleF(r, lB, hB);
   float d = fr;
   /* (round 61 repair 100, judge 1: "a lighter flat frame around a darker
      inset front face reads slightly like a crate panel". Inside the front,
@@ -40674,18 +40677,18 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
        step, not two; the search ends where it did to a few microns) */
     float a = 0.0, b = 1.0;
     float m1 = 0.382, m2 = 0.618;
-    float f1 = ydBaleF(r - off*m1, L, H), f2 = ydBaleF(r - off*m2, L, H);
+    float f1 = ydBaleF(r - off*m1, lB, hB), f2 = ydBaleF(r - off*m2, lB, hB);
     for (int i = 0; i < 2; i++){
       bool lt = f1 < f2;
       if (lt) b = m2; else a = m1;
       float nm = lt ? a + (b - a)*0.382 : a + (b - a)*0.618;
-      float fn = ydBaleF(r - off*nm, L, H);
+      float fn = ydBaleF(r - off*nm, lB, hB);
       float om1 = m1, of1 = f1;
       m1 = lt ? nm : m2; f1 = lt ? fn : f2;
       m2 = lt ? om1 : nm; f2 = lt ? of1 : fn;
     }
     if (f1 < f2) b = m2; else a = m1;
-    d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), L, H)), ydBaleF(r - off, L, H));
+    d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), lB, hB)), ydBaleF(r - off, lB, hB));
   } else if (fr > 0.0) d = fr - length(off);
   /* which face: the front, the top (over it), or the end (beside it) */
   face = fr < 0.0 ? 0.0 : ((r.y - H) > (r.x - L)*(D/(D*0.9)) - 0.02 ? 1.0 : 2.0);
