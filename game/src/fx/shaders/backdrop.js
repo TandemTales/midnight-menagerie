@@ -56566,9 +56566,9 @@ void main(){
     float L169 = max(mmLum(col), 1e-5);
     float Ln169 = L169*min((ch169*0.80 + cb169*0.55 + st169*1.90)
                 * pow(L169/(uPropMax*(ch169*0.22 + cb169*0.20 + st169*0.40)), ch169*0.30 + cb169*0.40 + st169*0.25), 1.0 + 2.0*st169);
-    float cK169 = pMx*(ch169*0.85 + cb169*0.55 + st169*1.00), kn169 = min(pKn, 0.55*cK169);
+    float cK169 = pMx*(ch169*0.85 + cb169*0.38 + st169*1.00), kn169 = min(pKn, 0.55*cK169);   // (169b D: the mahogany's ceiling 0.55 -> 0.38 -- a lamp-lit cabinet lit dark wood, as the others)
     col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
-                    (ch169*0.80 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*cb169*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));   // (169b B: the velvet 0.62 -> 0.80 of its wine, and not paled in the light)
+                    ch169*0.80 + cb169*0.85 + st169*0.70);   // (169b B: the velvet 0.62 -> 0.80 of its wine, and not paled in the light; 169b D: nor the mahogany, and 0.75 -> 0.85 of it -- paled in a lamp's light it was the stair's "flat salmon-brown")
 #if MM_SH5
     /* ROUND 61 REPAIR 169b A: A GLAZED CASE, NOT A TRELLIS. Both of repair
        169's judges: the cabinet "an empty gold trellis" with "the wall
