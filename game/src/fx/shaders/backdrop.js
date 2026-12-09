@@ -35710,6 +35710,7 @@ float gStInk = 0.0, gStMoon = 0.0;
 float gR37Sh = 1.0;
 float gSt169U = 0.0;   // (round 61 repair 169 D: across the statue, screen left -1 to right 1 -- stDrawG)
 float gCb169A = 1.0;   // (round 61 repair 169b A: the cabinet's own albedo, before its doors are drawn on it -- the shape-5 albedo block)
+#define LT169 0.044    // (round 61 repair 169c D: the frame's value 17 or so, in a prop's lit colour -- measured with a ramp on the stair's cabinet)
 /* (round 61 repair 47: a fold of carved cloth as a FACET, not a cosine --
    "soft cut-outs", surveys 21 and 22. ph counts folds (a whole number in
    each trough), pxp is the pixel in folds. The trough a dark line a pixel
@@ -36003,7 +36004,7 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
        rounded form, the one over the other, with the deep shade they
        throw on the robe under them and a cut between them. */
     float hR169 = stIn(faceO - 0.036, px)*(1.0 - stIn(faceO - 0.018, px));
-    col *= (1.0 + 0.45*hR169*smoothstep(-0.06, 0.02, hc.y))*(1.0 - 0.72*stIn(faceO - 0.018, px)*(1.0 - stIn(faceO, px)));
+    col *= (1.0 + 0.45*hR169*smoothstep(-0.06, 0.02, hc.y))*(1.0 - 0.86*stIn(faceO - 0.018, px)*(1.0 - stIn(faceO, px)));   // (169c D, judges 1 and 3 on 169b: the recess "a shade paler and flatter" -- 0.72 -> 0.86, its pre-169b dark or darker)
     stLay(col, ink, faceO, fc*1.22*(1.0 - 0.25*smoothstep(-0.02, 0.0, faceO + 0.012))*(1.0 - 0.80*smoothstep(-0.085, 0.0, hc.y)), px, 0.30);
     float hU169 = stEll(qy - vec2(0.020, 1.028), vec2(0.046, 0.036));
     float hd169 = min(min(stEll(qy - vec2(-0.014, 1.044), vec2(0.050, 0.040)), hU169),
@@ -57103,6 +57104,31 @@ void main(){
      the same wine, a little darker with distance: the haze's value, in the
      velvet's hue, a little under half) */
   col = mix(col, vShape < 0.5 ? mmLum(uFog)*vec3(2.00, 0.46, 0.46)*0.42 : uFog, fFog);
+  /* ROUND 61 REPAIR 169c D: THE FAR THINGS' DARKS IN THEIR OWN STUFF.
+     Judges 4 and 1 on 169b: the far props -- chairs, cabinets, the second
+     statues -- "sit in near-black with only their tops lit. Lift their
+     dark bodies with a warm colour instead of leaving them as
+     silhouettes". In the hall's far half (from 21.5 to 23.5 m from the
+     lens, past the near cabinets), where a chair's, a cabinet's or a
+     statue's colour, haze and all, is under its stuff's threshold (LT169,
+     about value 17 in the frame; the velvet's 0.90 of it, its red reads
+     brighter), it is lifted in its own stuff's dark -- the velvet a deep
+     wine, the mahogany a deep red-brown, the marble a cool grey-violet --
+     by 0.75 of the threshold at black and by the square of how far under
+     it it is above that, so the lift dies out before the threshold.
+     Nothing at or above it moves: the lit marks are as they were. Not
+     where the haze has thinned a statue (its cover under 0.88): there the
+     lit arcade behind shows through it, so a dark of its own is no dark
+     in the frame, and a lift would land on value 30 or 40 (the gallery's
+     far mourner). A cabinet is solid at any distance (169b A), and a
+     chair stands against the dark of the floor and the wainscot. */
+  if (vShape < 0.5 || (vShape > 4.5 && vShape < 5.5) || (vShape > 30.5 && vShape < 31.5)) {
+    float lt169 = vShape < 0.5 ? 0.90*LT169 : LT169;
+    float q169 = max(1.0 - mmLum(col)/lt169, 0.0);
+    col += (vShape < 0.5 ? vec3(3.00, 0.42, 0.52) : (vShape < 5.5 ? vec3(2.10, 0.72, 0.40) : vec3(0.95, 0.98, 1.30)))
+         * lt169*0.75*q169*q169*smoothstep(21.5, 23.5, length(vWorld - uCamera))
+         * (vShape > 30.5 ? smoothstep(0.76, 0.88, 1.0 - 0.30*fFog) : 1.0);
+  }
 #else
   col = mix(col, uFog, fFog);
 #endif
