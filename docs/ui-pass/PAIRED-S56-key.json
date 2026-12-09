@@ -1,0 +1,10 @@
+{
+ "source": "S56 (94204cdf) vs S55 (f17e62db), survey captures (motes on, actor off)",
+ "SURVEY-room-foyer-parlor": "new=B",
+ "SURVEY-room-graveyard-yard": "new=B",
+ "SURVEY-room-greenhouse-conservatory": "new=A",
+ "SURVEY-room-heart-heart": "new=B",
+ "SURVEY-room-hedge-hedge": "new=B",
+ "SURVEY-room-kennels-kennels": "new=A",
+ "note": "kitchens differed 2 px (noise); the other ten rooms 0 px; not paired"
+}
