@@ -14258,8 +14258,22 @@ float wallH(vec2 q, out float occ){
 #else
     const float kSkT167 = 0.55;
 #endif
-    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167;   // (the roundel band's lights, as the heads', keep their ground)
-    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167);
+    /* ROUND 61 REPAIR 167d A: THE FANLIGHTS LIT. All four 167c judges: the
+       lunettes "went almost as dark as the iron", "the tracery reads as
+       mush" -- the sky's depth had reached the one band whose lit glass
+       carried the room's finest drawing (the conservatory's top 60 rows
+       37% -> 68% near-black). From the roundel band's lower transom up --
+       the roundel lights, the strip over them and the heads' fans -- the
+       glass is LIT again, a step over what it was before 167c, in the
+       moonlit blue low over the garden wall (bluer than it was, never the
+       old grey-teal): the night takes none of it, the sky seen through it
+       is that blue a step up, and every fan pane keeps the moon's band
+       whole, so the black iron reads as lace against lit glass. The cut
+       lies under the transom's own iron. Below it 167c's night is as it
+       was. */
+    float kFz167 = step(ghBy - 0.22, q.y)*ghTop*clear;
+    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167*(1.0 - kFz167);   // (the roundel band's lights, as the heads', keep their ground)
+    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167)*(1.0 + kFz167*vec3(0.40, 0.45, 0.75));
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
        three lit at random: that read as a checkerboard) */
@@ -14278,7 +14292,7 @@ float wallH(vec2 q, out float occ){
     float ghBandM = smoothstep(1.1, 0.0, abs(fract((ghUc*0.42 + ghYc*0.55)/7.0 + uSeed*0.37) - 0.5)*7.0);
     float ghMP = step(0.86 - 0.42*ghBandM, ghH1);
     float ghSl = abs(fract(ghPq.x*0.85 + ghPq.y*0.55 + ghH2) - 0.5)/max(0.81*gAAx + 0.41*gAAy, 1e-4);
-    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*ghMP)
+    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
                   + 2.4*ghMP*clamp(1.7 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);
     float ghCrack = 0.0;
@@ -14737,7 +14751,7 @@ float wallH(vec2 q, out float occ){
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
-        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), kSk167);
+        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), kSk167)*(1.0 + kFz167*vec3(0.30, 0.35, 0.55));   // (167d A: the fanlights' sky the moonlit blue, a step up)
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
         gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
         /* (167c C: the moon's rim, the pixel or two inside the outline --
