@@ -5271,3 +5271,52 @@ Named next:
 - a contact line at the foot (judges 1, 2, 3): not done, by the standing rule.
 
 Merged as `ba351bb2` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the hedge, walk and gate rooms, and the fountain 0 px against TIP; the foyer's 24,700 px against the branch's TIP are 168b's mouldings, merged before it, and the parlour is 0 px against 168b's own verified tip. The hedge room captured twice, 0 px between.
+## Repair 170: the kennels' back stall row drawn as lit bays, each lamp lighting its own stall, and the near straw bedded in dull gold (4-0 over four judges, each by 1; the bales not done; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170.md`, from survey 55, whose two weakest-room judges both put the kennels worst in the house: the back stall row (x 300-1000, y 150-300) "a striped brown smear. Thin, even, hard bars sit over soft pale humps", "no real dark inside a stall and no bright line on a bar", "one flat ochre wash. The hanging lamps don't light their stalls" (judge 1); the near floor's straw "hot orange straw strokes ... sparks or embers, not bedding" (judge 2). Branch `ui/r61-repair170`, built on `3c7bbcf8`.
+
+What draws it: the stall row is the kennels wall program (MM_ROOMS 15, SUBJ 42, `kennelWallH`); the floor's straw and flags the floor program MM_RUGK 6 (the near bed, 153's mat, the strays, the lamp-hue lay `g134H`/`g134S`); the bales the kennels prop program (shape 40), not touched. The washroom's wall (MM_ROOMS 16) and floor (MM_RUGK 7) HLSL byte-identical TIP to final. No new variant, no new noise taps.
+
+- `ef814c2f` A, the stalls as bays: the stall's back behind the bars near-black (x0.12 outside the lantern's cone, 0.32 inside), the planked back too; the straw drawn at 0.55x the frequency so its stalks read at 1x; the bedding mound and the corner heap with a quiet middle body falling dark to the foot and stalks lit along the crown, their glow following the same shading, their outline kept; each rod a lit stripe on its lamp side (0.05 + 0.22 cI -> 0.10 + 0.62 cI), its body dark iron; the post faces toward their lanterns lit wider; the head rail and gate tops 0.40 (were 0.18-0.20).
+- `8821b49c` B, the lamps light their own stalls: what each stall holds lit by its own lantern (`fI` 0.55 + 0.45 cI -> 0.55 + 0.75 cI), and the stall back inside the cone taking its light, falling off with the cone. Nothing on the floor. A wider cone tail was tried and dropped: it lit every post, an even wash again.
+- `2eb9acbe` C, the straw bedded: the lamps' light on the straw laid in a dull straw gold (`g134H` mixed 0.60 toward (1.22, 1.00, 0.50) by straw cover), a little weaker (`g134S` on straw 0.62/0.58 -> 0.45/0.50); the 153 mat between the stalks a warm mid value (0.55 -> 0.62, duller); the bed's edge thinning to the flags 0.85 -> 0.30, so its last gaps are umber straw, not black. A flag lift moved nothing (the top-left near-black is darkened after the floor program) and was taken out.
+- `8c6d5c60` A's buy-back: the heap glow takes the shading factor directly instead of dividing two luminances; 0 px alone.
+- D, the bales as packed straw: not done.
+
+Measured (actors and motes off, TIP -> 170):
+
+| Stall row (x 300-1000, y 150-300) | mean | p10 | p90 | p97 | local contrast |
+|---|---|---|---|---|---|
+| TIP | 32.6 | 5.6 | 64.4 | 101.5 | 17.70 |
+| 170 | 33.1 | 4.7 | 67.3 | 119.3 | 21.31 |
+
+| Bay (back p5 / straw / bar stripe p99) | TIP | 170 |
+|---|---|---|
+| 1 | 1.0 / 41.2 / 75.3 | 0.4 / 33.6 / 75.3 |
+| 2 (the eyes) | 4.7 / 59.1 / 99.4 | 3.1 / 35.2 / 93.0 |
+| 3 | 2.6 / 31.8 / 61.0 | 2.2 / 28.4 / 108.1 |
+
+- The straw is no longer the lightest thing in a bay. Toward the lamps (y 160-200) 51.2 -> 65.2 and 44.0 -> 58.3; away 20.1 -> 17.7 and 38.4 -> 32.6.
+- The floor (x 0-780, y 600-745): mean 33.2 -> 34.7, p5 0.2 held, median 26.2 -> 27.7, the straw's hue 28.6 -> 30.8 and chroma 66.0 -> 61.1. The 38 isolated bright strokes are mostly bale and prop edges, unchanged.
+- 60,052 px changed, all in the row (y 151-295) and the floor (y 479-799). The control 0 px; the washroom plain 0 px (20 px with motes off at three joint edges, both its programs byte-identical: capture noise). kennels:kennels captured twice, 0 px between.
+
+Budget: w15 (the stall wall) 2398 -> 2440 slots (+1.8%), f6 (the straw floor) 3354 -> 3358 (+0.1%), the others unchanged. Link: w15 before the buy-back x1.058-1.069 (over the rule), after it 1.786 -> 1.804 s over 16 rounds, x1.010 ratio of medians, x1.024 paired; f6 x0.985 over 10. Tests: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`3c7bbcf8`; new = B), four judges because only one room changed: **4-0, each by 1.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| kennels | new by 1 | new by 1 | new by 1 | new by 1 |
+
+- The stall row decided it for all four: "B's iron bars catch the lamplight as crisp lit verticals and the hay inside the stalls breaks into lumpy clumps, so the far wall reads as a row of barred pens, while A's bars are dark lines over smooth, blurry hay mounds" (judge 4); "the far wall reads as a row of occupied cages rather than a printed backdrop" (judge 3).
+- The straw: "pale hay with value contrast between lit tips and shadow; A's read orange and ember-like" (judge 1). Judge 2 gave the near pile to dev: its gaps "lift toward a grey-brown (mean 35.9 -> 38.3, p10 8.7 -> 9.7), so the pile reads a touch hazier at 3x".
+
+Named next:
+- the bars lit by one lamp-driven rule, each rod with a shadow side: now some pens have three or four bright rods beside dead ones, and a few read as near-white lines or scratches (all four);
+- the near heap's crest going milky beige; the paler straw kept, its gaps dark all the way up (judges 2, 4);
+- the floor's side edges and top left still near-black (judges 1, 2, 3); the far-right bays a near-black mass, and the stalls' creatures only eyes, wanting ears or a muzzle (judges 1, 3);
+- the doghouses cut by the frame's edges (judges 1, 2); the right drift's stair-stepped lower edge (judges 1, 4);
+- the bales as packed straw (D, not built);
+- a lamp pool on the floor and contact shadows under the props (judges 1, 3, 4): not done, by the standing rule.
+
+Merged as `ddb31053` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; kennels 69 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in kennels:kennels and the washroom; the foyer's 24,700 px against the branch's TIP are 168b's mouldings, merged before it, and the parlour is 0 px against 168b's own verified tip. kennels:kennels captured twice, 0 px between.
