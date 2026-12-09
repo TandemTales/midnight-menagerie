@@ -50160,6 +50160,9 @@ float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plan
 #define SB165E 0.60   /* (repair 165e A: the face's top clusters where the crown sits back, the moon on them) */
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
 float gCb165e = 0.0;
+#define MK165F 1.6   /* (repair 165f C: the low moon on a far face's clusters' lit sides, how much...) */
+#define MT165F 0.040  /* (...under what lit value it reaches, falling to nothing there...) */
+#define MC165F vec3(0.52, 0.72, 0.48)   /* (...and its colour: the moon's own cool grey-green, in the leaf's green) */
 #define CD165F 0.30   /* (repair 165f A: the crown's body, how far up from its lower edge it steps down, metres...) */
 #define CB165F vec3(0.74, 0.80, 0.66)   /* (...and to what at that edge: a step down, toward the face's green) */
 float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pixel is, 0 at its lit tops' height, 1 at its lower edge)   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
@@ -54922,6 +54925,17 @@ void main(){
     float e112b = 1.0 - clamp(mmLum(col)/0.038, 0.0, 1.0);
     col += vec3(0.65, 1.25, 0.61)*(0.0122*0.26)*(1.0 + 1.1*vFog)/max(1.0 - vFog, 0.15)*e112b*e112b
          * (0.45 + 2.2*smoothstep(0.30, 0.85, gYewCl))*(1.0 - gYewHem)*step(vShape, 28.5)*(1.0 - 0.60*gYewEnd165);   // (repair 165 A: not back into a run's end face)
+    /* ROUND 61 REPAIR 165f C: A LOW MOON ON THE FAR FACES. Repair 165e's
+       judges 1, 3 and 4: a face's left and lower parts, away from the lamps,
+       near-black -- "a low moon fill that keeps the form". Where the lit
+       colour is under MT165F, the moon's cool grey-green reaches each
+       cluster's upper, lit side (gTf101LP: nothing in a pocket, nothing in
+       the dark between), a small lift on the leaf's own colour falling to
+       nothing as the lamps take over -- so the clusters read as forms in
+       moonlight and the darks between them stay as deep as they were. Not
+       the hem, not the end face, not the crown's plane. */
+    float mk165f = 1.0 - clamp(mmLum(col)/MT165F, 0.0, 1.0);
+    col += albedo*MC165F*(MK165F*mk165f*gTf101LP*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*step(vShape, 28.5));
 #endif
   }
 #endif
