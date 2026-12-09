@@ -19375,7 +19375,7 @@ void main(){
   float r171Cv = 0.0, r171Rs = 0.0;
   vec3 r171Tv = vec3(0.0);   // (repair 171b A: in its hue, the sward between the tufts green-brown)
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
-  float r171Tr = 1.0, r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
+  vec3 r171Tr = vec3(1.0); float r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -19650,6 +19650,12 @@ void main(){
            the lawn that both survey-11 judges could not name) */
         float onP1 = step(12.0, aY)*step(aY, 24.0);
         float onP2 = step(9.0, aY)*step(aY, 26.0);
+        /* (ROUND 61 REPAIR 171b B: each path tapering to nothing over its last
+           two metres, both ends -- cut square at 12 m it was the "rectangular
+           brown dirt patch under the far cross" that "looks pasted", 171's
+           judge 3 at the gate) */
+        float hw1 = 0.34*min(clamp((aY - 12.0)*0.5, 0.0, 1.0), clamp((24.0 - aY)*0.5, 0.0, 1.0));
+        float hw2 = 0.28*min(clamp((aY - 9.0)*0.5, 0.0, 1.0), clamp((26.0 - aY)*0.5, 0.0, 1.0));
         /* ROUND 61 REPAIR 171 B: PATHS WITH EDGES. Survey 55's weakest-
            judges: the yard's two tracks "smeared ... as soft brown lines"
            with no edges, "like ribbons laid on top" -- and the lines they
@@ -19666,8 +19672,8 @@ void main(){
            too, two faint ruts, a small flat stone here and there, and along its
            NEAR edge the turf in front standing up over it, each clump a
            point of grass of its own height. Arithmetic, in its own metres. */
-        float i171 = step(abs(s2) - 0.28 + 9.0*(1.0 - onP2), abs(s1) - 0.34 + 9.0*(1.0 - onP1));   // (1: the second path is the nearer)
-        float sP = mix(s1, s2, i171), hwP = mix(0.34, 0.28, i171), onP = max(onP1*(1.0 - i171), onP2*i171), uP = aY;
+        float i171 = step(abs(s2) - hw2 + 9.0*(1.0 - onP2), abs(s1) - hw1 + 9.0*(1.0 - onP1));   // (1: the second path is the nearer)
+        float sP = mix(s1, s2, i171), hwP = max(mix(hw1, hw2, i171), 1e-3), onP = max(onP1*(1.0 - i171), onP2*i171), uP = aY;
         float wkP = smoothstep(uRunner + 0.22, uRunner + 0.52, abs(w.x - uRunX));   // (a path or a root's way alike: neither on the walk nor its kerbs)
         float grit = (mmHash21(floor(w*30.0) + 3.1) - 0.5)*smoothstep(0.04, 0.012, mp);
         /* the roots: two old yews off the lawn's sides, four roots each --
@@ -19726,7 +19732,14 @@ void main(){
         trod *= 1.0 - ov;
         r171Ru *= trod*(1.0 - r171St);
         r171St *= trod;
-        r171Tr = (1.0 - 0.60*trod*(1.0 - r171St))*(1.0 - 0.30*r171Ru)*(1.0 + step(0.0005, r171Ov)*(0.40*r171Ov - 0.35));   // (buy-back: its whole factor on the light carried as one, below)
+        /* (ROUND 61 REPAIR 171b B -- 171's judges: the worn ways "dark muddy
+           bands that are hard to see", "muddy dark-brown smears". The bare
+           soil umber, at 0.52 of the light (0.40 in 171) and warmer than the
+           turf, so against the turf's green-brown body (171b A) it reads a
+           clear step darker and browner -- a way, never the pale tan streaks
+           dev's judges took for a slab and a leg-shaped root; its ruts a step
+           under it, its stones and the tufts over its near edge as they were) */
+        r171Tr = mix(vec3(1.0), 0.52*vec3(1.14, 0.98, 0.80), trod*(1.0 - r171St))*(1.0 - 0.30*r171Ru)*(1.0 + step(0.0005, r171Ov)*(0.40*r171Ov - 0.35));   // (buy-back: its whole factor on the light carried as one, below)
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
