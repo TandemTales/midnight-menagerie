@@ -5219,3 +5219,55 @@ Named next:
 - contact shadows under the chairs, the candelabra and the cabinet (judges 2, 3, 4): not done, by the standing rule.
 
 Merged as `5034076f` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the parlour; passages:passage, foyer:gallery and foyer:stair 0 px against TIP. The parlour captured twice, 0 px between.
+## Repair 165f: the hedge's far walls with round clumps, not scales, the crown shaded into the face, a low moon on the far faces, the gate's left end green (9-3 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165f.md`, from 165e's named-next and survey 55, whose paired hedge split 1-1: its judge 1 chose survey 54's hedge because 165e's "clumps are sheared sideways into flat scale-like smears", and its judge 2, who chose 165e's, saw the same "stretched horizontal lozenges". 165e's own judges named the crown still "a paler, separately lit band", the far faces near-black away from the lamps, the gate's left end "isolated brown blobs", and stair-stepped edges. Branch `ui/r61-repair165f`, built on `db3a258b`.
+
+What draws it: the hedge prop's shape-28 runs (reliefH, yLobes and yewFaceP, the run's paint and lighting). The topiary and yLobes' other callers are unchanged. No new variant, no new noise taps.
+
+- `ac7c44fa` A, the crown shaded into the face: reliefH sets `gCr165f`, and over the 0.30 m above the crown's lower edge the paint steps the crown body toward `CB165F (0.74, 0.80, 0.66)`, its value falling, blue more than green; each clump takes 0.25-1.0 of the step by 165e's own row hashes; lit tops (gYewCl > 0.62) and the arris (gAr165b) exempt.
+- `c1b71550` B, clusters round, not scales: 165e's pixel shear now moves whole lattice cells (`gYLS`/`gYLQ`), so no cluster's shape is sheared; the cluster cell 0.13 x 0.115 m (`CU165F`); dev's long wave a third as steep on runs; a coarse-cell lens, a gaussian kept inside its own coarse cell, makes about 30% masses at 1.6x and 30% knots at 0.8x; the hashed size step 0.085 -> 0.11, the margin warp 0.45 -> 0.65, each lit lip its own strength 0.55-1.45. Clumps shrink with distance by perspective only.
+- `b14f5e8b` C, a low moon: after 112b's knee, where the lit colour is under 0.040, the moon's grey-green `MC165F (0.52, 0.72, 0.48)` x1.6 on the leaf albedo, on upper lit sides only (gTf101LP); not in the pockets, the hem, the end face or the crown plane.
+- `32683815` D, the gate's left end: on the run's end face (gYewEnd165) the lamp's spec goes green-gold, without 165b's amber or the dead-clump rust (`CE165F (0.35, 0.48, 0.36)`).
+- `da419bf8` E, the edges: the crown's lower edge by `mmCover(m.y - pe165)`, one screen pixel at any angle (it was a smoothstep over the vertical metre); where a cluster's edge overlaps the one behind, its last pixel half its own tone and half the face mean. No blur.
+
+Measured (actors and motes off, TIP -> 165f; hedge / walk / gate right / gate left):
+
+| Measure | hedge | walk | gate right | gate left |
+|---|---|---|---|---|
+| crown body mean | 73.4 -> 69.7 | 61.2 -> 59.3 | 51.7 -> 52.6 | 45.9 -> 43.3 |
+| crown B/G | .625 -> .614 | .678 -> .668 | .623 -> .618 | .595 -> .583 |
+| lit tops p90 | 134.2 -> 133.3 | 116.1 -> 116.3 | 124.9 -> 121.1 | 117.1 -> 116.8 |
+| crown step mean | 56.1 -> 52.3 | 53.5 -> 46.2 | 25.4 -> 24.2 | 39.0 -> 43.9 |
+| crown step spread | 27.1 -> 27.5 | 17.6 -> 22.3 | 25.2 -> 21.3 | 24.9 -> 23.0 |
+| face mean | 26.1 -> 27.2 | 19.9 -> 22.2 | 17.7 -> 19.4 | 15.2 -> 17.9 |
+| face local contrast | 5.54 -> 6.26 | 4.98 -> 6.15 | 3.35 -> 4.49 | 3.66 -> 5.31 |
+
+- B: the lattice's aspect median 1.78 -> 1.18 (p90 2.60 -> 1.30); clusters over 1.3:1 0.90 -> 0.09. The visible clusters' aspect median 2.03 -> 1.66, 1.92 -> 1.70, 2.09 -> 1.86, 1.99 -> 1.75.
+- C: p10 by fifths held within 0.5 levels; local contrast by fifths up everywhere but the hedge's second fifth; face B/G held.
+- D: the gate's left end, lit R/G 0.941 -> 0.676, brown share 0.608 -> 0.331 (what is left is the root band at the foot); the hedge's right end 0.214 -> 0.
+- Short of the brief: the crown step's spread fell on both gate runs (the brief said it must not); the gate right's lit-top p90 fell 3.8, from E's coverage. The 4-in-a-row chain measure rose on two runs, though a simulation showed randomly packed round blobs with no rows score about 0.12 on it (it tracks packing); the image-autocorrelation row measure fell on three runs.
+- Outside the silhouettes 0 px in every room; the fountain and the foyer control 0 px; all five rooms captured twice from the committed tip, 0 px between.
+
+Budget: the hedge prop 9126 -> 9221 slots (+1.0%), the control steady. Link over 7 alternated rounds, paired x0.981 (mean x0.974, ratio of minima x1.018) against TIP; both were measured while the other builder loaded the machine (TIP's median 15.8 s, against its 9.4 s in 165e's quiet measurement), so the absolute figure is not this program's own. Tests: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0.
+
+Paired, blind, with the survey's own room prompt, unprimed, actors and motes off, against dev (`db3a258b`; new = B in the hedge and walk, A in the gate), four judges because the hedge has split on taste before: **9-3, every vote by 1.**
+
+| Room | Judge 1 | Judge 2 | Judge 3 | Judge 4 |
+|---|---|---|---|---|
+| hedge | new by 1 | new by 1 | new by 1 | dev by 1 |
+| walk | new by 1 | new by 1 | new by 1 | dev by 1 |
+| gate | new by 1 | new by 1 | new by 1 | dev by 1 |
+
+- Judges 1-3 chose 165f in every room for the clumps: dev's "stretched sideways into flat streaks that look sheared or smeared" (judge 1), "flat, sideways-smeared flakes that read like stacked scales" (judge 3), "horizontally stretched pads that read like stacked flat stones" (judge 2); and the gate's "tan/ochre blobs" gone.
+- Judge 4 chose dev in every room for the same shear's by-product: it "gather[s] their leaf clumps into larger lobed masses (a bulging crown ... a lit upper mass falling to shade)", where 165f's "even scatter of same-size round blobs ... read like a pebbled wall"; up close they agreed dev's clumps are "flat, lens-shaped ovals stacked in horizontal tiers".
+- So the split names the next step: judges 2 and 3 ask for exactly what judge 4 missed, round clumps grouped into larger masses with hollows.
+
+Named next:
+- the round clumps grouped into larger masses, bulges and bays with real shadow hollows between them, so the wall stops reading as pebbles or cobbles (judges 2, 3, 4);
+- a crisp clipped crown edge against the shaded face; the walk's crown runs into the face (judges 3, 4);
+- a small pale grey-green patch at the hedge room's right corner (x 740-790; judges 1, 2, 4; in both builds, a little paler in 165f);
+- the far faces' lower halves still near-black (judge 4); stair-stepped highlights at 3x (judge 4);
+- a contact line at the foot (judges 1, 2, 3): not done, by the standing rule.
+
+Merged as `ba351bb2` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in the hedge, walk and gate rooms, and the fountain 0 px against TIP; the foyer's 24,700 px against the branch's TIP are 168b's mouldings, merged before it, and the parlour is 0 px against 168b's own verified tip. The hedge room captured twice, 0 px between.
