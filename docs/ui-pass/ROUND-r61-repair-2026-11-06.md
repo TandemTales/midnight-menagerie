@@ -5933,3 +5933,35 @@ Merged as `90dcac1e` (clean), verified on the base worktree:
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in heart, gallery and stair, and 2 px in memory. Against the branch's TIP, every changed pixel is the branch's own change: 4,801, 5,841, 10,699 and 13,155 px.
 - **Control:** foyer:parlor 0 px against TIP and against 167c's verified tip. The 8 px against the branch's own after are that capture's noise, which the builder reported.
 - **Capture noise:** heart:heart captured twice, 0 px between.
+
+## Repair 165k: the hedge faces' clumps at three sizes, the crown's lip frayed, the crown's sky edge broken (12-0 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165k.md`. It answers what all four of 165j's judges named next: the lip one thin even stroke, the faces one stamp of near-black pebbling, the crown's top edge a hard stair-stepped cut-out. Branch `ui/r61-repair165k`, three commits on `c8d80a82`, in the hedge prop (`yewFaceP`, `reliefH`, `yewSD`) in `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps: A and B add hash lattices on existing cell coordinates, C one hash per cell.
+
+- **A, the faces (`0beb6dcf`).** Two new clump sizes in the dark between the existing clusters.
+  - Masses 1.3 lattice units across (about twice a cluster), in a 3.6-unit coarse cell, filling 55% of those cells: lit upper half, darker lower half, lit rim toward the light.
+  - Sprays 0.30 units (about 0.6 of a cluster) on an offset 0.85 lattice, lit on their upper side.
+  - They only lift a pocket: the tone is max(new, pocket), only where cluster coverage is under 1, only below the crown's dark step; end faces and the top plane excluded. No factor touches the existing clumps.
+- **B, the lip (`f4168891`).** It swells to 1+3 px under a clump that overhangs (165i's width its least, so never under 165j), and one 0.24 m cell in two hangs a 3-6 px sprig at the lip's own value, never in a 165j gap.
+- **C, the sky edge (`6078b010`).** One 10 cm cell in three a 1.5-3 px sprig, one in five a notch, each 2-5 px across, only within 4 px of the outline, held off at a run's two ends.
+
+Measured, TIP -> 165k (actors and motes off):
+- **Faces.** Share under 8: back run .080 -> .072, walk .110 -> .087, behind the statue .172 -> .108, gate left .143 -> .114, gate right .133 -> .120. Local contrast up on every face (back run 5.66 -> 6.10). p10 by fifths rises or holds on every face. No pixel darker on the back run or the walk.
+- **Lip.** Mean back run 118.8 -> 120.7, walk 103.8 -> 105.2, gate right 79.0 -> 85.2, gate left 99.8 -> 103.5; width 2.36 -> 2.71 px; gap share holds (165j's gaps kept). Sprigs hanging 2+ px below TIP's lip: 39 columns on the back run, 37 on the walk, 24 and 10 at the gate.
+- **Sky edge.** Stair steps back run 24 -> 20, walk 23 -> 19, gate left 8 -> 1; flats of 4+ px 43 -> 35 and 36 -> 23.
+- **Elsewhere.** Foyer control 0 px, fountain 0 px, outside the hedge silhouettes 0 px on the hedge and walk; at the gate 25 px outside TIP's silhouette are C's own sprigs beside an iron spike.
+- **Budget.** Slots 9338 -> 9559 (+2.37%); link x1.047 pooled over 38 alternated rounds (three runs: 1.051, 1.042, 1.042), about 10.8 s, under 12 s. A 0-px rewrite of A saved 12 slots but no link time; cutting the mass's lit rim bought about 0.7% for changed pixels, so neither was committed. Accepted on the line, as 168/167c/169c were.
+- **Tests:** link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0.
+
+Paired as P165k (ev165k m0after / m0before, actors and motes off; new = A in all three rooms by the seeded draw). Won 12-0 unprimed over four judges, every vote by 1, and every judge found the change confined to the far hedge walls with the darks unchanged: "A lifts the lit tops of the leaf clumps ... while keeping the darks unchanged (p5 identical), so A's walls model better without going milky" (judge 4); "its clumps keep a lit rim and a mid-value body" (judge 3). All four called the win real but small at full frame.
+
+Named next:
+- **The faces still one stamp.** "a uniform field of same-sized clumps" needing "larger massed shapes, with a few deep pockets and a few bright crowns, so the wall reads at Deck distance and not only when zoomed" (judge 4); "a stamped field of identical bubbles" (judge 2); rim highlights "repeat in a regular stamp" (judge 2). The masses did not read as a size at 1x -- the builder said so too. Next: the masses far bigger and fewer, as the wall's own forms.
+- **Dead hedges.** The far-right hedge behind the statue and the walk's right hedge "still a near-black mat" (judges 1, 3, 4): lift them with a coloured cool moonlit green, and the deep hollows a coloured dark green, not black (judge 3).
+- **The foot.** A lit base or a dark root band where the hedge meets the lawn (judges 1, 3, 4).
+- **The crown.** "a flat pale-green band with a hard, stair-stepped lip" (judge 2) -- C's sprigs too small to read at 1x.
+- **The side hedges** at the frame edges, the flattest surfaces in the room (judge 1).
+- **Other.** Small white wisp lights floating with no fixture (judges 1, 2); pieces cut by the frame edge (judges 2, 3); the lawn's banded stripes (judge 2).
+- Cast shadows at the hedges' feet and contact shadows under the far props (judges 1, 3, 4): not done, by the standing rule.
+
+Merged as `a2435902` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's captures match the branch's after exactly in all five rooms (0 px changed by the merge beyond the branch's own); foyer 0 px against 169c's merged tip; fountain 0 px. A repeat hedge capture differs from the first by 13 px (capture noise). Pairs: `docs/ui-pass/PAIRED-r61-repair165k-judge1..4.md` and `-key.json`.
