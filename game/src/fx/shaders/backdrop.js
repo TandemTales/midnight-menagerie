@@ -19344,7 +19344,8 @@ void main(){
   float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;
   float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;
   float r171Cv = 0.0, r171Tv = 0.0, r171Rs = 0.0;   // (round 61 repair 171 A: the tufts' cover over this pixel, their drawn value, and how far they are drawn here -- for the light, below)
-  float r171Tr = 0.0, r171Ov = 0.0, r171St = 0.0, r171Ru = 0.0;   // (round 61 repair 171 B: a worn path's bare soil, the grass over its near edge -- 0 at its root, 1 at its tip -- a flat stone in it, a rut)   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
+  float r171Tr = 0.0, r171Ov = 0.0, r171St = 0.0, r171Ru = 0.0;
+  float r171Lv = 1.0;   // (round 61 repair 171 C: each fallen leaf's own value -- the darker the duller, below)   // (round 61 repair 171 B: a worn path's bare soil, the grass over its near edge -- 0 at its root, 1 at its tip -- a flat stone in it, a rut)   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -20903,7 +20904,18 @@ void main(){
         float drS = smoothstep(0.64, 0.86, r44Sw + 0.14*sin(w.x*0.61 + 1.3*sin(w.y*0.47)) + 0.08*sin(w.x*2.3 + w.y*1.7));
         vec2 dq = w/1.7;
         vec2 dqh = mmHash22(floor(dq) + 23.9);
-        float clp = (1.0 - smoothstep(0.16, 0.44, length(fract(dq) - 0.30 - 0.40*dqh)))*step(0.40, fract(dqh.x*11.7 + dqh.y*3.1));
+        float clpD = length(fract(dq) - 0.30 - 0.40*dqh);
+        float clp = (1.0 - smoothstep(0.16, 0.44, clpD))*step(0.40, fract(dqh.x*11.7 + dqh.y*3.1));
+        /* (ROUND 61 REPAIR 171 C: LEAVES DRIFTED. Survey 55's weakest-
+           judges: "red and orange leaf decals scattered evenly", "red
+           confetti leaves all the same size and value", "crisp, all at one
+           size ... which is why they read as stamps". The open turf's loose
+           leaves half as many; in each clump's heart a HEAP, the
+           drift's two packed layers, five to a dozen leaves over one
+           another; each leaf's length from a wider spread; each its own
+           value, a dark one duller; three in ten half under the tufts; and
+           in the long grass's shade they take its shade, below) */
+        float hp171 = (1.0 - smoothstep(0.08, 0.20 + 0.09*dqh.y, clpD))*step(0.40, fract(dqh.x*11.7 + dqh.y*3.1));
         /* against the walk's edging, a hand onto its first flags and half a
            metre out onto the turf, thick in some strides and thin in others */
         float dK = onW*max((1.0 - smoothstep(0.0, 0.46, pxdW - uRunner - 0.15))*step(uRunner + 0.12, pxdW),
@@ -20940,8 +20952,8 @@ void main(){
         mat2 lwI = mat2(lwY.y, -lwX.y, -lwY.x, lwX.x)*(pxU/lwD);      // that ground into the picture's axes, area kept
         mat2 lwN = mat2(lwX, lwY*0.74)/pxU;                           // ...and back, for a leaf's reach on the ground
         float lRes = smoothstep(0.050, 0.016, mpL);
-        float dens = clamp(0.44 + 0.40*clp + 0.50*drS, 0.0, 0.94)*lawnK;
-        float dens1 = max(max(dK, dS), max(drS - 0.15, 0.0)*1.15*lawnK);
+        float dens = clamp(0.32 + 0.45*clp + 0.50*drS, 0.0, 0.94)*lawnK;
+        float dens1 = max(max(dK, dS), max(max(drS - 0.15, 0.0)*1.15, hp171)*lawnK);
         /* the open turf's leaves one to a square, each whole in it; a
            drift's two layers each looked for in the four squares nearest,
            so their leaves lie anywhere and over one another, packed */
@@ -20950,7 +20962,7 @@ void main(){
           float fL = float(L);
           float dL = L == 0 ? dens : dens1;
           if (lRes*dL <= 0.001) continue;
-          float LC = L == 0 ? 0.30 : (L == 1 ? 0.15 : 0.13);
+          float LC = L == 0 ? 0.30 : (L == 1 ? 0.22 : 0.19);   // (repair 171 C: a drift's squares a little larger, 0.15 and 0.13 -> 0.22 and 0.19, so its leaves can be as large as a loose one -- at the yard's distances a drift's small leaves were let go, and no heap was ever seen)
           float lOf = 0.37*fL;
           float jit = L == 0 ? 0.20 : 0.50;
           vec2 lc0 = floor(lw/LC + lOf - (L == 0 ? 0.0 : 0.5));
@@ -20959,12 +20971,13 @@ void main(){
           vec2 lci = lc0 + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
           vec2 lh = mmHash22(lci + 41.7 + 19.3*fL);
           vec2 lh2 = mmHash22(lci + 9.1 + 7.9*fL);
-          float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(fS)*smoothstep(2.0 + 2.0*step(0.5, fL), 6.0 + 6.0*step(0.5, fL), LC/mpL));
+          float sH = step(0.5, fL)*(1.0 - hp171);   // (repair 171 C: a heap's packed leaves drawn as far off as a loose one is)
+          float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(fS)*smoothstep(2.0 + 2.0*sH, 6.0 + 6.0*sH, LC/mpL));
           vec2 lp = lwI*(lw - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(2.0*jit*LC));
           lp.y /= 0.74;                                                 // (lying on the turf)
           float la = lh2.y*6.2832;
           float ca = cos(la), sa = sin(la);
-          float Ls = (0.044 + 0.048*lh2.x*lh2.x)*(1.0 - 0.10*step(0.5, fL));   // half-length, 9-18 cm long: most small, a few large
+          float Ls = (0.036 + 0.085*lh2.x*lh2.x)*(1.0 - 0.10*step(0.5, fL));   // half-length, 7-24 cm long: most small, a few large (repair 171 C: from 9-18)
           /* ...and whole in its square: where the ground runs off on a
              slant a leaf lying along the slant is drawn smaller */
           vec2 rA = abs(lwN*vec2(ca, sa)), rB = abs(lwN*vec2(-sa, ca));
@@ -20981,8 +20994,9 @@ void main(){
           float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn)*(1.0 - lob);
           float dE = abs(yc) - hw;
           float mpN = pxU;
-          has *= step(fract(lh2.x*41.3 + lh.y*3.1), smoothstep(1.6, 3.6, Ls/pxU));   // (a leaf under three or four pixels long is let go, most of them: never a speckle)
-          float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
+          has *= step(fract(lh2.x*41.3 + lh.y*3.1), smoothstep(1.6 - 0.5*hp171, 3.6 - 1.0*hp171, Ls/pxU));   // (a leaf under three or four pixels long is let go, most of them: never a speckle)   // (repair 171 C: in a heap a little smaller, packed -- never a speckle)
+          float un171 = 1.0 - step(0.80, fract(lh2.x*29.1 + lh.y*1.7))*r171Cv*r171Rs*smoothstep(0.40, 0.60, r171Tv);   // (repair 171 C: two in ten under the tufts' upper blades)
+          float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes*un171;
           /* the side of the leaf toward the key, in the floor's own axes:
              its outward normal against the key */
           float face = dot(vec2(-sa, ca)*sign(yc), vec2(-0.60, 0.80));   // (the key upper left in the picture)
@@ -21007,7 +21021,8 @@ void main(){
           r122Dr = max(r122Dr*(1.0 - leaf), leaf*step(0.5, fL));
           r122H = mix(r122H, fract(lh2.y*31.7 + lh.x*5.0), sel);
           r122U = mix(r122U, curlK*litH*leaf, sel);
-          r122Ink = max(r122Ink*(1.0 - leaf), mmInkP(dE, mpN, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*(1.0 - step(0.25, face))*0.85);
+          r122Ink = max(r122Ink*(1.0 - leaf), mmInkP(dE, mpN, 1.0)*step(abs(lr.x), Ls*0.96)*has*lRes*(1.0 - step(0.25, face))*0.85*un171);
+          r171Lv = mix(r171Lv, 0.35 + 1.10*fract(lh.x*23.7 + lh2.y*3.3), sel);
           earth *= 1.0 - leaf;   // (its own colour, not the earth's warm cast over it)
           turf = min(turf, 1.0 - leaf*0.90);
           r25Walk *= 1.0 - leaf;
@@ -24102,6 +24117,7 @@ void main(){
     vec3 lfC = r122H < 0.24 ? vec3(1.85, 0.68, 0.24) : (r122H < 0.46 ? vec3(1.40, 1.00, 0.50) : (r122H < 0.66 ? vec3(1.75, 1.34, 0.26)
              : (r122H < 0.84 ? vec3(1.30, 0.72, 0.40)*0.62 : vec3(1.30, 1.30, 0.36)*0.90)));
     lfC = mix(lfC, vec3(1.40, 1.10, 0.62)*1.05, r122U);
+    lfC = mix(vec3(mmLum(lfC)), lfC, 0.30 + 0.70*clamp(r171Lv, 0.0, 1.0))*r171Lv;   // (round 61 repair 171 C: each its own value, a dark one duller)
     alb = mix(alb, vec3(mmLum(alb))*lfC*(1.10 + 0.25*r122Dr), r122Lf*0.90);
     alb *= 1.0 - 0.45*r122Ink;
   }
@@ -29879,7 +29895,7 @@ void main(){
        with nothing standing over it to throw it) */
     vec2 deR = vWorld.xz - uCamera.xz;
     float cR = abs(deR.x*(-uNearFwd.y) + deR.y*uNearFwd.x);
-    float rank = clamp((rkF - 0.57)/rkPx + 0.5, 0.0, 1.0)*onLawn*smoothstep(4.0, 6.5, cR);
+    float rank = clamp((rkF - 0.57)/rkPx + 0.5, 0.0, 1.0)*max(onLawn, r122Lf*(1.0 - r25Walk))*smoothstep(4.0, 6.5, cR);   // (repair 171 C: the leaves in it take its shade too)
     col *= 1.0 - rank*0.48;
     col = mix(col, col*vec3(0.80, 0.92, 1.12), rank*0.6);
     /* the ground mist, far off over the turf, in the hollows */
