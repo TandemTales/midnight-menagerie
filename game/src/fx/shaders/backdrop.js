@@ -25083,7 +25083,7 @@ void main(){
       float rM153 = smoothstep(-0.45, 0.15, dot(w, L147)), rL153 = 0.72 + 0.28*rM153;
       float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153)*rM153;
       float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
-      mass = mix(mass, vec3(mmLum(hay))*vec3(1.24, 0.98, 0.62)*rL153*mix(0.62*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),   /* (170 C: the mat between the stalks a warm middle value, a duller gold) */
+      mass = mix(mass, vec3(mmLum(hay))*vec3(1.34, 0.93, 0.50)*rL153*mix(0.46*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),   /* (170 C: the mat between the stalks a warm middle value, a duller gold -- 170c B: a deep warm umber, see below) */
                        lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
                  dM153*(1.0 - stk*stTop*cM153));
       /* ---- ROUND 61 REPAIR 153d B: THE MAT MATTED, NEVER LIFTED ------------
@@ -28143,8 +28143,20 @@ void main(){
      a little over half the way, the matted straw between them as the
      flags are -- so a stalk in the lantern's light is old gold, not an
      ember) */
-  g134H = mix(min(alb/max(mmLum(alb), 1e-5), vec3(3.0)), vec3(1.22, 1.00, 0.50), 0.60*g147C)*1.05;
-  g134S = 0.72*(1.0 - g147C) + g147C*(0.45*(1.0 - g147K) + 0.50*g147K);
+  /* (ROUND 61 REPAIR 170c B -- survey 56's paired judges: survey 55's near
+     straw "warm separate strands with dark gaps between them", 170's "a
+     pale, milky yellow mat"; "warmer, denser and more orange". 170 C laid
+     the lamps on the stalks half in a dull old gold (0.50 of them, the gold
+     0.60 of the hue): a stalk now takes 0.15 of them in its own hue, pulled
+     a quarter toward a warmer gold (1.28, 0.96, 0.44), and the rest as the
+     lamps' own amber, so it is an orange-gold strand again, a twelfth over
+     its old value (below, at the 147f light) so its lit tip holds; between
+     the stalks the mat a deep warm umber (the 153 mat above, 0.62 -> 0.46 of
+     the hay, (1.24, 0.98, 0.62) -> (1.34, 0.93, 0.50)), so each strand
+     stands separate on a warm dark -- survey 55's, never black, never
+     beige) */
+  g134H = mix(min(alb/max(mmLum(alb), 1e-5), vec3(3.0)), vec3(1.28, 0.96, 0.44), 0.25*g147C)*1.05;
+  g134S = 0.72*(1.0 - g147C) + g147C*(0.45*(1.0 - g147K) + 0.15*g147K);
 #endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
@@ -29957,6 +29969,7 @@ void main(){
     g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.36*f147)), 0.95);
     g134H = mix(g134H, vec3(1.12, 1.04, 0.94), 0.45*c147);
     col *= 1.0 + 0.17*k147*f147 - 0.28*c147;
+    col *= 1.0 + 0.08*g147C*g147K;   // (170c B: a stalk in the lamps' own amber a little over its old value, so its lit tip holds)
   }
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
