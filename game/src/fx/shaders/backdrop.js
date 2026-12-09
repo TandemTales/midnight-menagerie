@@ -24808,7 +24808,7 @@ void main(){
       float rM153 = smoothstep(-0.45, 0.15, dot(w, L147)), rL153 = 0.72 + 0.28*rM153;
       float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153)*rM153;
       float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
-      mass = mix(mass, vec3(mmLum(hay))*vec3(1.30, 0.95, 0.58)*rL153*mix(0.55*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),
+      mass = mix(mass, vec3(mmLum(hay))*vec3(1.24, 0.98, 0.62)*rL153*mix(0.62*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),   /* (170 C: the mat between the stalks a warm middle value, a duller gold) */
                        lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
                  dM153*(1.0 - stk*stTop*cM153));
       /* ---- ROUND 61 REPAIR 153d B: THE MAT MATTED, NEVER LIFTED ------------
@@ -24852,7 +24852,10 @@ void main(){
          between its stalks give way to the flags, more toward the outline;
          its stalks, thinning there already by their own depth (147b's
          crM7), lie on the stone) */
-      float thN7 = 0.85*nrK9*(1.0 - smoothstep(0.545, 0.640, mEo))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
+      /* (170 C: the bed's edge its own dark undercut of straw where it meets
+         the stone -- the gaps between its last stalks a deep umber straw,
+         not the flags -- so no stalk at its edge lies alone on the dark) */
+      float thN7 = 0.30*nrK9*(1.0 - smoothstep(0.545, 0.640, mEo))*(1.0 - dM153);   // (153 A: inside the bed the mat between its stalks, not the flags)
       eTh9 = max(eTh9, thN7);
       alb = mix(alb, mass, body*0.96*(1.0 - eTh9*(1.0 - stk)));
       /* the rim: loose stalks lying out from it on the stone, and its shade */
@@ -27858,8 +27861,15 @@ void main(){
      light (the lamps, the pools, the key, the lamp behind you), after the
      last of them: the moon's lamps take the slate's hue at their own value
      too, which is the slate's cool. */
-  g134H = min(alb/max(mmLum(alb), 1e-5), vec3(3.0))*1.05;
-  g134S = 0.72*(1.0 - g147C) + 0.45*g147C*(1.0 - g147K);
+  /* (ROUND 61 REPAIR 170 C -- survey 55's judge 2: the near straw "hot
+     orange straw strokes ... sparks or embers, not bedding". It was the
+     lamps' amber on the stalks, laid on them raw. Now the straw too takes
+     the lamps in a straw's own dull gold, at their own value -- its stalks
+     a little over half the way, the matted straw between them as the
+     flags are -- so a stalk in the lantern's light is old gold, not an
+     ember) */
+  g134H = mix(min(alb/max(mmLum(alb), 1e-5), vec3(3.0)), vec3(1.22, 1.00, 0.50), 0.60*g147C)*1.05;
+  g134S = 0.72*(1.0 - g147C) + g147C*(0.45*(1.0 - g147K) + 0.50*g147K);
 #endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
