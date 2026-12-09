@@ -49383,8 +49383,18 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
        chair seat 0.45) on four turned legs, and the back tops out at 0.89 m
        (table: 0.85-1.00 overall). Every landmark here is repeated in reliefH,
        so move one and you move both. */
+#if MM_SH85
+    /* (round 61 repair 169b B, both of repair 169's judges: the Heart's
+       chairs "blocky with no legs", "no legs visible" -- the seat's skirt
+       came down to 0.125 of the chair, the legs a few dark pixels on the
+       dark boards. The seat rail lifted to 0.165, the legs under it that
+       much longer, so the floor shows between them) */
+    d = min(mmBox(p - vec2(0.0,0.275), vec2(0.285,0.110), 0.045),
+            mmBox(p - vec2(0.0,0.520), vec2(0.260,0.225), 0.090));
+#else
     d = min(mmBox(p - vec2(0.0,0.255), vec2(0.285,0.130), 0.045),
             mmBox(p - vec2(0.0,0.520), vec2(0.260,0.225), 0.090));
+#endif
     d = min(d, mmBox(p - vec2(-0.300,0.315), vec2(0.070,0.145), 0.050));
     d = min(d, mmBox(p - vec2( 0.300,0.315), vec2(0.070,0.145), 0.050));
     /* Four legs: the front pair square-on, the back pair inboard and shorter
@@ -49392,9 +49402,18 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
        Turned, so they are fatter at the knee than at the foot. */
     for (int i = 0; i < 2; i++){
       float s2 = float(i)*2.0 - 1.0;
+#if MM_SH85
+      /* (169b B: turned -- a knee under the rail, the leg tapering to a
+         narrower foot -- and long enough to stand the seat clear) */
+      float lt = clamp(p.y/0.150, 0.0, 1.0);
+      d = min(d, mmBox(p - vec2(s2*0.240, 0.083), vec2(0.020 + 0.012*lt, 0.083), 0.008));
+      d = min(d, mmBox(p - vec2(s2*0.150, 0.072), vec2(0.016 + 0.009*lt, 0.072), 0.006));
+      d = min(d, mmBox(p - vec2(s2*0.240, 0.152), vec2(0.036, 0.018), 0.006));
+#else
       d = min(d, mmBox(p - vec2(s2*0.240, 0.066), vec2(0.030, 0.066), 0.010));
       d = min(d, mmBox(p - vec2(s2*0.150, 0.056), vec2(0.024, 0.056), 0.008));
       d = min(d, mmBox(p - vec2(s2*0.240, 0.122), vec2(0.038, 0.020), 0.006));
+#endif
     }
 #endif
 #if MM_SH1
@@ -50541,11 +50560,19 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        cushion domed with a piped edge, a BUTTONED back, rolled arms, a skirt
        with a welt -- and the line where the cushion meets each arm, which is
        the form-in-front case that fix 5 says we have never inked. */
+#if MM_SH85
+    float seatB = mmBox(p - vec2(0.0, 0.275), vec2(0.285, 0.110), 0.045);   // (169b B: the seat lifted, as in shapeField)
+#else
     float seatB = mmBox(p - vec2(0.0, 0.255), vec2(0.285, 0.130), 0.045);
+#endif
     float onSeat = smoothstep(0.006, -0.010, seatB);
     h += 0.060 * onSeat * (1.0 - smoothstep(0.0, 0.11, abs(seatB + 0.055)));
     h += 0.018 * pR(seatB + 0.018, 0.014) * onSeat;         // the piping
+#if MM_SH85
+    h -= 0.034 * pR(uv.y - 0.164, 0.010);                   // under the cushion
+#else
     h -= 0.034 * pR(uv.y - 0.124, 0.010);                   // under the cushion
+#endif
     /* THE BACK, buttoned on a staggered diamond: each button a dimple, with a
        raised ring of gathered cloth round it. */
     float back = pB(uv.y, 0.330, 0.720) * (1.0 - smoothstep(0.215, 0.258, abs(uv.x - 0.5)));
@@ -50584,9 +50611,14 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     h -= 0.032 * pR(arm - 0.014, 0.014) * (1.0 - onArm);
     h += 0.020 * onArm * pR(uv.y - 0.448, 0.022);
     // the seat rail and its welt, and the dark under the chair
+#if MM_SH85
+    h += 0.016 * pB(uv.y, 0.168, 0.190);   // (169b B: the rail where the seat now stands)
+    h -= 0.020 * pR(uv.y - 0.166, 0.005);
+#else
     h += 0.016 * pB(uv.y, 0.128, 0.150);
     h -= 0.020 * pR(uv.y - 0.126, 0.005);
     tint -= 0.40 * smoothstep(0.135, 0.02, uv.y);
+#endif
 #if MM_SH85
     tint -= 0.45 * bt169 * bres;   // (repair 169 B: the button's dark in its pad)
 #else
@@ -56529,7 +56561,7 @@ void main(){
                 * pow(L169/(uPropMax*(ch169*0.22 + cb169*0.20 + st169*0.40)), ch169*0.30 + cb169*0.40 + st169*0.25), 1.0 + 2.0*st169);
     float cK169 = pMx*(ch169*0.85 + cb169*0.55 + st169*1.00), kn169 = min(pKn, 0.55*cK169);
     col = Ln169*mix(col/L169, ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93),
-                    (ch169*0.62 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*(1.0 - st169)*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));
+                    (ch169*0.80 + cb169*0.75 + st169*0.70)*(1.0 - 0.25*cb169*smoothstep(0.15*pMx, 0.60*pMx, Ln169)));   // (169b B: the velvet 0.62 -> 0.80 of its wine, and not paled in the light)
 #if MM_SH5
     /* ROUND 61 REPAIR 169b A: A GLAZED CASE, NOT A TRELLIS. Both of repair
        169's judges: the cabinet "an empty gold trellis" with "the wall
@@ -56597,8 +56629,14 @@ void main(){
        show-wood frame 8-10 cm across (|u| over 0.200 of the quad, the crest
        over 0.700): the darker wood under the same light, its crest's upper
        bead catching it in the pixel or two under the outline. */
-    float w169 = ch169*max(step(vUv.y, 0.150), step(0.46, vUv.y)*max(step(0.200, abs(vUv.x - 0.5)), step(0.700, vUv.y)));
-    col = mix(col, Ln169*vec3(0.80, 0.36, 0.19)*(1.0 + 0.90*(1.0 - smoothstep(1.0, 2.6, fpx))*step(0.70, vUv.y)), w169);
+    float w169 = ch169*max(step(vUv.y, 0.190), step(0.46, vUv.y)*max(step(0.200, abs(vUv.x - 0.5)), step(0.700, vUv.y)));
+    /* (ROUND 61 REPAIR 169b B: the legs under the lifted rail turned wood a
+       step lighter than the frame -- they were the dark of the boards they
+       stand on -- each with a lit edge, a pixel or two, on the side toward
+       the key, the floor between them clear. No shadow under them.) */
+    float lg169 = ch169*(1.0 - step(0.165, vUv.y));
+    col = mix(col, Ln169*vec3(0.80, 0.36, 0.19)*(1.0 + 0.90*(1.0 - smoothstep(1.0, 2.6, fpx))*step(0.70, vUv.y))
+                   *(1.0 + lg169*(1.40 + 2.60*(1.0 - smoothstep(0.8, 2.2, fpx))*step(0.0, -gr.x*uKeyDir.x))), w169);
     /* ROUND 61 REPAIR 169 D: THE CANDELABRA'S LIGHT ON THEM. Judge 1: "the
        candelabra at x ~1140 is lit, but the cluster beside it gets no warm
        light on its near faces and no rim light. It sits in flat ambient
@@ -56625,7 +56663,7 @@ void main(){
     }
     float f169 = wF169/max(wA169, 1e-4);
     float rf169 = ch169*0.22 + cb169*0.16 + st169*0.50;
-    col *= mix(vec3(1.0), vec3(0.82, 0.98, 1.34), 0.85*(1.0 - f169)*min(1.0, wA169*2.5));
+    col *= mix(vec3(1.0), ch169 > 0.5 ? vec3(0.82, 0.86, 0.88) : vec3(0.82, 0.98, 1.34), 0.85*(1.0 - f169)*min(1.0, wA169*2.5));   // (169b B: on the velvet the far side darker, not mauve)
     col += mix(ch169*vec3(3.30, 0.40, 0.50) + cb169*vec3(1.95, 0.80, 0.36) + st169*vec3(1.03, 1.00, 0.93), vec3(1.39, 0.62, 0.33), w169)
          *vec3(1.00, 0.64, 0.32)*rf169*pMx*(3.2*wF169*f169
          + 1.6*wA169*(1.0 - smoothstep(0.8, 2.2, fpx))*smoothstep(0.35, 0.95, u169*sign(wS169)));
@@ -56747,7 +56785,15 @@ void main(){
      its shelves gone into it) */
   if (vShape > 4.5 && vShape < 5.5) fFog *= 0.45;
 #endif
+#if MM_SH85
+  /* (round 61 repair 169b B: the Heart's far chairs went "a muddy mauve" --
+     the hall's blue-grey haze laid over wine. Seen through it the velvet is
+     the same wine, a little darker with distance: the haze's value, in the
+     velvet's hue, a little under half) */
+  col = mix(col, vShape < 0.5 ? mmLum(uFog)*vec3(2.00, 0.46, 0.46)*0.42 : uFog, fFog);
+#else
   col = mix(col, uFog, fFog);
+#endif
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
 #if MM_SH86
   gWgAlpha *= gBl119A;   // (repair 119: the bale's loose stalks, in a see-through carrier)
