@@ -5831,3 +5831,52 @@ Merged as `0e924e03` (clean), verified on the base worktree:
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in hedge:hedge, walk, gate and fountain. Against the branch's TIP, every changed pixel is the branch's own change: 1,729, 1,302 and 1,248 px, and 0 in the fountain.
 - **Control:** foyer:parlor 0 px, also against 169b's verified tip.
 - **Capture noise:** hedge:hedge captured twice, 0 px between.
+
+## Repair 167c: the greenhouse's back glass a night garden through old panes (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167c.md`, from 167b's judges and survey 56: the back glass a flat grey-teal screen, every pane the same, the garden beyond one stamp of tree, the bars dead black. Branch `ui/r61-repair167c`, eight commits on `6637e42c`, in the glasshouse wall block (`wallH`, `MM_R25W 3`) and `main()`, `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, `62303642`, `6953c964`, `37c87248`: the sky's range.** The glass is multiplied toward an indigo, vec3(0.20, 0.17, 0.40), by `kSk167`, which rises with height. The lift is 0.25 over the heads and 0.45 over the roundel band, so their tracery keeps its ground. The garden's sky takes the same depth. The palm house and the vinery take 0.55 of it (`MM_GH167`, a define), so their palms and festoons keep their ground.
+- **B, `78cb8fa2`: each pane its own.** The moon band is read per pane. About one pane in five catches the moon whole, as a cool sheen with one bright antialiased streak. The lowest panes near the lamps give back a soft warm oval (the lamps' light squared). Rain runs down the misted panes.
+- **C, `f798b7e3`, `5ce86e16`: the crowns modelled.** Golden-ratio kinds mean no two neighbours are one species: broadleaf, cypress and a new weeping dome, each scaled by hash. The leaf masses sit a lobe step apart. A cool moon rim sits inside every moonward edge, read in `main()` from the derivatives of the garden's distance, with no halo. `5ce86e16` also cheapens B's lamp gate (a clamp for a smoothstep).
+- **D, `390d9da8`, `ec8a1fac`: the bars iron.** A one-pixel gilt-green bevel on each bar's moonward face: the left face, the top at half, the ribs, and the head arches' edge. Its strength is 0.55-1.0 with the moon band, pane by pane, clamped at 0 (it had darkened 33 px of the vinery's wall foot).
+- The optional far wing with a warm window was not built (no budget).
+
+**Measured, back glass x 160-1140, y 60-250, TIP -> 167c (actors and motes off).**
+
+| measure | conservatory | palm house | vinery |
+|---|---|---|---|
+| mean | 30.1 -> 31.0 | 28.8 -> 26.8 | 55.2 -> 54.5 |
+| p50 | 25.7 -> 22.0 | 19.3 -> 18.3 | 38.0 -> 33.3 |
+| p95 | 73.0 -> 91.7 | 83.0 -> 86.0 | 172 -> 172 |
+| p99 | 100.3 -> 129.3 | 125.7 -> 134.3 | 203 -> 203 |
+| local contrast | 10.76 -> 13.84 | 14.69 -> 15.65 | 17.90 -> 18.41 |
+| pane spread | 17.89 -> 25.08 | 21.88 -> 20.88 | 41.85 -> 43.32 |
+| lit-bevel share of bars | 3.7% -> 10.8% | 6.8% -> 9.9% | 4.1% -> 6.3% |
+
+- **The sky by height (conservatory pane p50):** top 37-63 -> 10-16; horizon 34 -> 57.
+- **The rim:** moonward crown edge over the crown's interior +7.3 -> +14.6 (conservatory), +6.5 -> +13.8 (palm house).
+- **Repeats** among neighbouring crowns: 1 -> 0.
+- **The builder's misses:** the conservatory's dark-pane p10 rose 3.3 -> 4.3 (asked held); the palm house's pane spread fell slightly; the vinery's p99 held.
+- **Elsewhere:** floor 0 px in all three rooms; foyer control 0 px; the conservatory captured twice, 0 px between.
+- **Tests:** link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding and steam-deck pass.
+
+**Budget, over the brief's +5% and accepted.** Slots +4.1% to +4.6% on the three greenhouse wall programs (gw4 2798 -> 2925, gw22 2719 -> 2845, gw23 2894 -> 3013). Link paired x1.05 to x1.10 over four runs (gw4 1.69 -> 1.84 s, gw22 1.53 -> 1.70 s, gw23 1.89 -> 1.99 s, the control steady). The cost is spread across A, B and C: no single cut moved it, and cutting D, the lamp reflection and the weeping kind together still measured x1.05. Accepted, as 168's x1.054 was: every program links under 2.0 s, far under the 4 s wall ceiling and Josh's 12 s.
+
+**Judging.** Four judges, blind and unprimed, on the conservatory, the palm house and the vinery (`docs/ui-pass/PAIRED-r61-repair167c-judge1.md` to `-judge4.md`). 12-0, every vote by 1.
+- "B's dark night glass with sharp moonlit diagonal glints, gold-lit glazing bars and a warm-lit tree behind the panes reads as real glass, where A's is an even grey-teal sheet" (judge 4, conservatory).
+- "A's gold-rimmed fan arches and gilded mullions read as finer ironwork, and its lower panes behind the potting benches stay lit with rain and garden, where B's lower band goes near-black behind the plants" (judge 2, palm house).
+- The old glass "drifts toward milky" (judge 1); "a soft, even, slightly grey teal wash that reads as haze, not glass" (judge 3).
+
+**Named next, briefed as 167d.**
+- **The fanlights (all four):** the lunettes at the top went nearly black and their tracery lost the lit glass behind it. The conservatory's top 60 rows went from 37% to 72% near-black (judge 2). This is "lower the lit" again: 167c's depth reached the one band whose light carried the room's finest drawing.
+- **The rain streaks:** bold uniform white slashes at full size (judge 2).
+- **The bevel:** one-sided on the arches, fringed red/green at zoom (judges 3, 4); carry the gold through the frieze and the gallery rail (judge 4); a steady 2 px so it stops breaking into dashes on the receding side walls (judge 1).
+- **The garden beyond:** still soft blobs; give it edges, a little leaf and trunk detail, and nearer and farther layers (judges 1, 2, 4). The warm glow at the round tree's base has no source (judges 1, 3).
+- Contact shadows under the fountain and planters (judge 3): not done, by the standing rule.
+
+Merged as `c8d80a82` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; greenhouse 45 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in the conservatory, palm house and vinery. Against the branch's TIP, every changed pixel is the branch's own change, but for 1 px in the conservatory.
+- **Control:** foyer:parlor 0 px, also against 165j's verified tip.
+- **Capture noise:** the conservatory captured twice, 0 px between.

@@ -1,0 +1,23 @@
+SURVEY-room-greenhouse-conservatory: B by 1 -- the far glass wall behind the fountain: B's panes carry sharp diagonal moon streaks and rim-lit tree silhouettes (a round tree and a cypress that read as objects outside the glass), with thin lit threads on the iron mullions, where A's is a soft, even teal wash with flat dark tree blots.
+SURVEY-room-greenhouse-palm: A by 1 -- the upper gallery glass and fanlights: A's iron carries thin gold-lit threads and its panes vary from deep blue to crisp moonlit streaks, where B's glass flattens to a greyer, hazier teal with dark-only mullions.
+SURVEY-room-greenhouse-vine: B by 1 -- the glass band above the brick wall: B's panes are a deeper blue with crisp moon streaks and gold-lit mullion threads, where A's is a uniform hazy teal.
+
+### PATTERN
+In all three rooms the only thing that changes is the glass envelope (walls, clerestory, what shows through), and the better version each time is the one where the glass is a deeper, varied blue cut by crisp diagonal moon streaks and the iron mullions carry a thin lit thread; the worse version is a soft, even, slightly grey teal wash that reads as haze rather than glass. The lit-thread version also gives the silhouettes behind the glass more presence (the conservatory's rim-lit tree). What the better versions most need next: (1) keep the ceiling fanlight tracery readable while the glass darkens -- the conservatory's winner loses some of its top arches to near-black; (2) the lit threads on the mullions show a red/green colour fringe at zoom and should be one clean warm line; (3) the plants and furniture on the floor still have weak contact shadows (the fountain, planters and urns sit on the tiles rather than in them), and the front rail in the conservatory still cuts a band of planters at the frame foot.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-conservatory (differing pixels: rows 0-408 only -- ceiling, side walls, far glass wall; floor, props, pillars identical)
+- Far glass wall (x 260-1020, y 40-300): B better. B has crisp diagonal moon streaks, lit edges on the tree silhouettes outside, lit mullion threads; A is an even teal wash with flat, dark tree shapes and soft light shafts. Wrong with B: the big round tree is nearly centred behind the hanging basket and fountain axis, so it stacks with the cherub at the focal point; a faint warm smear at the tree's base reads slightly muddy.
+- Left side wall behind the left pillar (x 0-300): B better, slightly. B's panes are darker with streaks and lit mullion threads giving the wall depth; A is uniform teal haze. Wrong with B: the threads have a red/green fringe; the wall goes nearly black low down beside the pillar.
+- Right side wall (x 900-1280): roughly even, B marginally. A keeps a readable palm silhouette and fanlights; B has sharper streaks and lit mullions but its palm is lost and the band behind the pillar capital goes very dark.
+- Ceiling fanlights (y 0-40): A better. A's radial tracery reads cleanly against lighter glass; B's is darker and partly sinks to black. This is B's main cost.
+
+### SURVEY-room-greenhouse-palm (differing pixels: rows 0-321 -- upper gallery glass, fanlights, lower glass behind the gallery columns; floor and props identical)
+- Upper gallery glass and fanlights (y 0-230): A better. A's mullions and arch rims carry gold-lit threads, and its panes range from deep blue to crisp moon streaks; B's panes are flatter, lighter and greyer teal (changed-pixel mean 41 vs 32), close to the milky-dark defect. Wrong with A: the lit threads fringe red/green at zoom; the palm silhouettes behind the glass are a little faint.
+- Lower glass behind the gallery colonnade (y 200-320): A better, slightly. A has varied panes with soft round lights and a few streaks; B is a dull even grey-blue. Wrong with A: the round light blobs there read slightly blurry.
+- Left side wall (x 0-360): A better, slightly. Deeper blue with streaks and lit threads, against B's darker, flatter wall (B's fanlights read a touch bolder as black iron, its one point).
+
+### SURVEY-room-greenhouse-vine (differing pixels: rows 0-141 only -- the glass band above the brick wall)
+- Glass band, left and centre (x 0-640): B better. B's panes are deeper blue with crisp streaks and gold-lit mullion threads; A's is uniform hazy teal. Wrong with B: the lit mullions fringe red/green; the leftmost panes go very dark.
+- Glass band, right (x 640-1280): B better, slightly. Same difference; the hanging vine garlands are identical in both and read well against B's darker glass. Wrong with B: the palm silhouette behind the glass is faint in both.
