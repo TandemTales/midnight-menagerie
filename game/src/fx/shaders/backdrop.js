@@ -19343,8 +19343,8 @@ void main(){
   float r44Sw = 0.5;        // (round 44 graft: the lawn's swathe, for its leaf drifts below)
   float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;
   float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
-  float r171Cv = 0.0, r171Tv = 0.0, r171Rs = 0.0;   // (round 61 repair 171 A: the tufts' cover over this pixel, their drawn value, and how far they are drawn here -- for the light, below)
-  float r171Tr = 0.0, r171Ov = 0.0, r171St = 0.0, r171Ru = 0.0;   // (round 61 repair 171 B: a worn path's bare soil, the grass over its near edge -- 0 at its root, 1 at its tip -- a flat stone in it, a rut)
+  float r171Cv = 0.0, r171Tv = 0.0, r171Rs = 0.0;   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
+  float r171Tr = 1.0, r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -19579,7 +19579,9 @@ void main(){
           float tv = mix(0.16, tf.y, tf.x);
           pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
           r122Tip = tf.z*tRes;
-          r171Cv = tf.x; r171Tv = tf.y; r171Rs = tRes;
+          r171Cv = tf.x*tRes*smoothstep(0.40, 0.60, tf.y);
+          r171Tv = mix(0.38 - 0.10*r122Br, 0.40 + (0.80 + 2.20*tf.y)*tf.y, tf.x);   // (the sward between the tufts near-black, a scar's earth a step under it; each blade dark at its root and over at its lit tip)
+          r171Rs = tRes*smoothstep(0.040, 0.018, mpp.x);   // (buy-back: carried as the three values the light and the leaves use, not the tufts' own)
         }
       }
       /* ROUND 31: THE LAWN HAS TONE AND EDGES (both survey-4 judges: "give
@@ -19693,22 +19695,22 @@ void main(){
         float hgt = (0.10 + 0.26*hC)*(1.0 - abs(2.0*fract(uC) - 1.0)*(0.75 + 0.25*hC));
         float ovD = fN - hgt;
         float ov = clamp(0.5 - ovD/(fwP*0.5/hwP + mp*2.2), 0.0, 1.0)*trod;
-        r171Ov = ov*(0.001 + clamp(fN/max(hgt, 0.02), 0.0, 1.0));
+        float r171Ov = ov*(0.001 + clamp(fN/max(hgt, 0.02), 0.0, 1.0));
         /* two ruts, a little in from either edge */
         float rD = abs(abs(sP) - 0.48*hwP) - 0.022;
-        r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6;
+        float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6;
         /* a flat stone showing through, one stride in three */
         float cS = floor(uP/0.62);
         vec2 hS = fract(mmHash11(cS*1.31 + i171*7.7)*vec2(1.0, 7.13) + vec2(0.0, 0.29));
         float sS = sP - (hS.y - 0.5)*0.9*hwP;
         vec2 eS = vec2((uP - (cS + 0.5 + 0.30*(hS.x - 0.5))*0.62)/(0.07 + 0.05*hS.y), sS/(0.045 + 0.03*hS.x));
-        float dS = length(eS) - 1.0;
+        float dS = 0.5*(dot(eS, eS) - 1.0);   // (buy-back: its edge off the squared distance, the same at the rim)
         r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.70, fract(hS.x*7.3 + hS.y*3.1));
         float trodW = trod;
         trod *= 1.0 - ov;
         r171Ru *= trod*(1.0 - r171St);
         r171St *= trod;
-        r171Tr = trod;
+        r171Tr = (1.0 - 0.60*trod*(1.0 - r171St))*(1.0 - 0.30*r171Ru)*(1.0 + step(0.0005, r171Ov)*(0.40*r171Ov - 0.35));   // (buy-back: its whole factor on the light carried as one, below)
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
@@ -20955,6 +20957,7 @@ void main(){
            drift's two layers each looked for in the four squares nearest,
            so their leaves lie anywhere and over one another, packed */
         float lCov = 0.0;
+        float mpH = mpL*(2.0 - hp171), pxH = pxU/(1.0 + 0.45*hp171);   // (repair 171 C: a drift's pixel, and a heap's -- its packed leaves drawn as far off as a loose one is, and a little smaller)
         for (int L = 0; L < 3; L++) {
           float fL = float(L);
           float dL = L == 0 ? dens : dens1;
@@ -20968,7 +20971,7 @@ void main(){
           vec2 lci = lc0 + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
           vec2 lh = mmHash22(lci + 41.7 + 19.3*fL);
           vec2 lh2 = mmHash22(lci + 9.1 + 7.9*fL);
-          float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(fS)*smoothstep(2.0, 6.0, LC/(mpL*(1.0 + step(0.5, fL)*(1.0 - hp171)))));   // (repair 171 C: a heap's packed leaves drawn as far off as a loose one is)
+          float has = step(fract(lh.x*13.3 + lh2.y*7.7), dL*sqrt(fS)*smoothstep(2.0, 6.0, LC/(L == 0 ? mpL : mpH)));
           vec2 lp = lwI*(lw - (lci + 0.5 - lOf)*LC - (lh - 0.5)*(2.0*jit*LC));
           lp.y /= 0.74;                                                 // (lying on the turf)
           float la = lh2.y*6.2832;
@@ -20990,8 +20993,8 @@ void main(){
           float hw = Wd*(1.0 - xn*xn)*(1.0 + 0.22*xn)*(1.0 - lob);
           float dE = abs(yc) - hw;
           float mpN = pxU;
-          has *= step(fract(lh2.x*41.3 + lh.y*3.1), smoothstep(1.6, 3.6, Ls/pxU*(1.0 + 0.45*hp171)));   // (a leaf under three or four pixels long is let go, most of them: never a speckle)   // (repair 171 C: in a heap a little smaller, packed -- never a speckle)
-          float un171 = 1.0 - step(0.80, fract(lh2.x*29.1 + lh.y*1.7))*r171Cv*r171Rs*smoothstep(0.40, 0.60, r171Tv);   // (repair 171 C: two in ten under the tufts' upper blades)
+          has *= step(fract(lh2.x*41.3 + lh.y*3.1), smoothstep(1.6, 3.6, Ls/pxH));   // (a leaf under three or four pixels long is let go, most of them: never a speckle)   // (repair 171 C: in a heap a little smaller, packed -- never a speckle)
+          float un171 = 1.0 - step(fract(lh.y*29.0), 0.20)*r171Cv;   // (repair 171 C: two in ten under the tufts' upper blades)
           has *= un171;
           float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
           /* the side of the leaf toward the key, in the floor's own axes:
@@ -29856,16 +29859,15 @@ void main(){
        and fading out past a pixel of 2 to 4 cm, where the tufts are under
        a pixel and the distance's own felt is left as it was */
     {
-      float k171 = r171Rs*smoothstep(0.040, 0.018, mpp.x)*(1.0 - clamp(2.0*r35Edge, 0.0, 1.0))*(1.0 - r122Lf)*smoothstep(0.50, 0.95, max(onLawn, r122Br*(1.0 - r25Walk)));   // (a bare scar too: its earth under the same thin sward)
-      col *= mix(1.0, mix(0.38 - 0.10*r122Br, 0.40 + (0.80 + 2.20*r171Tv)*r171Tv, r171Cv), k171);
+      float k171 = r171Rs*(1.0 - clamp(2.0*r35Edge, 0.0, 1.0))*(1.0 - r122Lf)*smoothstep(0.50, 0.95, max(onLawn, r122Br*(1.0 - r25Walk)));   // (a bare scar too: its earth under the same thin sward)
+      col *= mix(1.0, r171Tv, k171);
     }
     /* (ROUND 61 REPAIR 171 B: a path's bare soil a few values under the
        turf round it, its ruts a step under that, a flat stone in it pale
        and cold; the grass over its near edge dark at its root and lit at
        its tip, as the tufts are) */
-    col *= (1.0 - 0.60*r171Tr*(1.0 - r171St))*(1.0 - 0.30*r171Ru);
+    col *= r171Tr;
     col = mix(col, vec3(mmLum(col))*vec3(0.90, 0.98, 1.10), 0.6*r171St);
-    col *= 1.0 + step(0.0005, r171Ov)*(0.40*r171Ov - 0.35);
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
        the walk among the graves, drawn with its roots in the lawn's own
        pattern, above -- where PYRITE's two straight lines ran away from the
