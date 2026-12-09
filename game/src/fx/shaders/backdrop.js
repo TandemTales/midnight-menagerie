@@ -19558,43 +19558,15 @@ void main(){
         float resG = smoothstep(0.045, 0.014, mp);
         pat = 0.50 + (bl*(0.16 + 0.22*tip) - 0.05)*resG*(1.0 - earth) + tuft*0.10*(1.0 - earth) - earth*0.14;
       }
-      /* ROUND 25 GRAFT (PAYNE's): LOW TUFTS IN THE LAWN. Both judges asked
-         for them: grass in mainMenu.png is CLUMPS -- a dark root and a fan of
-         blades whose tips catch the moon, on darker ground between them. One
-         clump in each 0.42 m cell (four in five cells), three blades fanning
-         up the plane, each a tapering stroke a pixel and more wide, its tip
-         lit and its root in its own shade. Drawn while a blade is a pixel
-         across and a few up the picture (per axis); past that, the lawn. */
-      {
-        float gRes = smoothstep(0.045, 0.018, mpp.x) * smoothstep(0.26, 0.10, mpp.y);
-        if (gRes > 0.001) {
-          const float GC = 0.42;
-          float bladeC = 0.0, tipC = 0.0, rootC = 0.0;
-          vec2 gci = floor(w/GC);
-          vec2 gh2 = mmHash22(gci + 17.3);
-          vec2 base = (gci + vec2(0.25 + gh2.x*0.50, 0.08 + gh2.y*0.20))*GC;
-          float has = step(0.18, mmHash21(gci + 2.9)) * (1.0 - earth);
-          float gL = GC*(0.55 + 0.30*gh2.y);
-          rootC = (1.0 - smoothstep(0.0, 0.16, length((w - base)*vec2(1.0, 0.7))))*has;
-          for (int k = 0; k < 2; k++){
-            if (has < 0.5) break;                 // (a bare cell draws nothing)
-            float fk = float(k)*2.0;              // (two blades a clump, splayed: the frame budget)
-            float ang = (fk - 1.0)*0.42 + (gh2.x - 0.5)*0.30 + (fract(gh2.y*7.3 + fk*0.37) - 0.5)*0.22;
-            vec2 dir = vec2(sin(ang), cos(ang));
-            float L = gL*(0.65 + 0.35*fract(gh2.x*13.1 + fk*0.61))*(1.0 - 0.25*abs(fk - 1.0));
-            vec2 v = w - base;
-            float t = clamp(dot(v, dir)/L, 0.0, 1.0);
-            vec2 axis = dir*t*L + vec2(dir.y, -dir.x)*sign(ang + 1e-3)*0.06*L*t*t;
-            float wd = mix(0.020, 0.0, t*t) + mpp.x*0.45;
-            float dd = length(v - axis);
-            float on = (1.0 - smoothstep(wd, wd + mpp.x*1.1, dd)) * step(-0.01, dot(v, dir)) * has;
-            bladeC = max(bladeC, on);
-            tipC = max(tipC, on*smoothstep(0.45, 0.95, t));
-          }
-          pat += ((bladeC*0.22 + tipC*0.30) - rootC*0.16 - (1.0 - bladeC)*0.06) * gRes;
-          cellv = mix(cellv, 0.42 + 0.30*tipC, gRes*bladeC*0.6);
-        }
-      }
+      /* (round 25's graft, PAYNE's low tufts -- a two-blade clump in each
+         0.42 m cell, drawn into the floor's pattern -- are drawn by repair
+         122 B's tufts now, r107Turf below, every tuft a fan of three to seven
+         blades from its own root in the picture's plane; repair 171 laid
+         those on the light, over these. ROUND 61 REPAIR 171b E, the link:
+         this second, older layer under them -- its loop of two blades and
+         its root shade, only ever seen between the tufts as a faint fleck in
+         the pattern -- is gone, and with it a tenth of the floor program's
+         link (171 took it to x1.07 of what it was)) */
       /* ROUND 61 REPAIR 122 B: THE TURF TUFT BY TUFT (repair 107's r107Turf,
          the maze's): each tuft a fan of blades up from a dark root, standing
          in the picture's plane, its tips catching the moon cold; the sward
