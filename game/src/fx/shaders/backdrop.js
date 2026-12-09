@@ -12863,12 +12863,12 @@ float kennelWallH(vec2 q, float qpx, out float occ){
        crown take the light, and the rail its top arris) */
     {
       float pxs = (abs(sx) - SW*0.5)*sign(sx);         // across the post, + toward +u
-      float pLit = smoothstep(-0.01, 0.045, pxs*lside)*post
+      float pLit = smoothstep(-0.03, 0.03, pxs*lside)*post
                  + smoothstep(0.0, 0.08, dot(vec2(abs(sx) - SW*0.5, q.y - TOPY - 0.48), vec2(lside*sign(sx)*0.6, 0.8)))*knob
                  + mmBandA(q.y, TOPY + 0.365, TOPY + 0.40, px)*topRail;
       float pL = clamp(pLit, 0.0, 1.0)*clamp(cone*1.6, 0.0, 1.0);
-      col = mix(col, lampC*0.85, pL);
-      emitW += pL*0.20;
+      col = mix(col, lampC*1.00, pL);
+      emitW += pL*0.45;   // (170 A: the post's face toward its lantern lit)
     }
     h += post*0.40 + knob*0.45 + topRail*0.30;
     mmPen(abs(abs(sx) - SW*0.5) - 0.075, 1.2, 0.9*step(q.y, TOPY + 0.42));
@@ -12878,21 +12878,26 @@ float kennelWallH(vec2 q, float qpx, out float occ){
     float bedD = max(abs(sx) - SW*0.5 + 0.12, max(0.18 - q.y, q.y - bedTop));
     float bed = mmCover(-bedD);
     float sdk;
-    float stalk = knStraw(q + vec2(si*1.3, 0.0), px, sdk);
-    vec3 straw = strawC*(0.45 + 0.85*stalk)*(0.70 + 0.30*smoothstep(0.18, bedTop, q.y));
+    /* (round 61 repair 170 A -- survey 55's judge 1: "soft pale humps" in
+       the stalls. The straw's stalks drawn at half the frequency, so at 1x
+       they are stalks -- a pixel and more, lit, with the dark between them
+       -- where at the old size their LOD left one flat straw value) */
+    float stalk = knStraw((q + vec2(si*1.3, 0.0))*0.55, px*0.55, sdk);
+    float stalkS = 0.30 + 0.33*stalk;   // (170 A: the stall's other straw -- its bench bed, the spill, the rack's hay -- as quiet as it was, a little grain)
+    vec3 straw = strawC*(0.45 + 0.85*stalkS)*(0.70 + 0.30*smoothstep(0.18, bedTop, q.y));
     col = mix(col, straw, bed);
-    h = mix(h, 1.05 + 0.12*stalk, bed);
+    h = mix(h, 1.05 + 0.12*stalkS, bed);
     float plank = mmCover(-max(abs(sx) - SW*0.5 + 0.12, max(0.04 - q.y, q.y - 0.18)));
     col = mix(col, oak*0.8, plank);
     /* straw spilled across the floor of the stall */
     float spill = mmCover(-(q.y - 0.10 - 0.06*mmNoise(vec2(u*4.0, si))));
-    col = mix(col, strawC*(0.40 + 0.70*stalk), spill*(1.0 - bed)*(1.0 - post));
+    col = mix(col, strawC*(0.40 + 0.70*stalkS), spill*(1.0 - bed)*(1.0 - post));
     /* the hay rack high in the back of the stall */
     float rack = step(abs(sx), 0.50)*mmBandA(q.y, TOPY + 0.05, TOPY + 0.10, px)
                + step(abs(sx), 0.50)*step(TOPY - 0.30, q.y)*step(q.y, TOPY + 0.08)*mmInkP(mmRowX(sx, 0.10), px, 1.3);
     col = mix(col, oak*1.1, clamp(rack, 0.0, 1.0));
     float hay = step(abs(sx), 0.46)*step(TOPY - 0.26, q.y)*step(q.y, TOPY + 0.05 + 0.08*mmNoise(vec2(sx*9.0, si)))*(1.0 - clamp(rack, 0.0, 1.0));
-    col = mix(col, strawC*(0.5 + 0.6*stalk), hay);
+    col = mix(col, strawC*(0.5 + 0.6*stalkS), hay);
     /* THE STALL'S FRONT (graft, MADDERLAKE's -- all three judges: "the run
        of timber stalls with Z-braced Dutch doors, a brass nameplate over
        each, and pairs of eyes glinting in the dark stalls"; and judge 3 on
@@ -12928,7 +12933,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          white along their length" over "an amber smear". The inside a step
          darker again, in the cone too, so the rack and its hay are dark
          shapes in the stall's own shade and the bars stand on dark) */
-      col *= 1.0 - barZ*(0.70 - 0.16*clamp(cone*1.6, 0.0, 1.0));
+      /* (round 61 repair 170 A: and darker again -- the stall's back the
+         darkest thing in the row, a step up only in the lantern's cone) */
+      col *= 1.0 - barZ*(0.88 - 0.20*clamp(cone*1.6, 0.0, 1.0));
       /* (round 61 repair 161c B -- 161b's pair judge 1: "paint visible stall
          contents (bedding, a trough, a back board) behind them"; survey 50:
          "animals, hay racks or blankets you can name". Behind the bars each
@@ -12946,7 +12953,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          and along the foot of every opening the stall's bedding, forked up
          against the door to its own height and slope, the corner's straw
          heap rising out of it) */
-      float itm = 0.0, itS = 0.0, pkM = 0.0, pkS = 0.0, pkJ = 1.0;
+      float itm = 0.0, itS = 0.0, pkM = 0.0, pkS = 0.0, pkJ = 1.0, stE = 1.0;
       {
         float cI = clamp(cone*1.6, 0.0, 1.0);
         float fI = 0.55 + 0.45*cI;
@@ -12971,7 +12978,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
           float tone = 0.58 + 0.62*mmHash11(floor(pyb)*4.7 + si*3.1 + far*1.3);
           float jd = (0.5 - abs(pf - 0.5))*0.115;
           pkJ = jd;
-          vec3 pc = oak*0.80*tone*(0.40 + 0.22*cI)*(0.80 + 0.45*sBk)*(0.85 + 0.25*pf);
+          vec3 pc = oak*0.80*tone*(0.20 + 0.24*cI)*(0.80 + 0.45*sBk)*(0.85 + 0.25*pf);   // (170 A: the planked back near-black, a step up in the cone)
           col = mix(pc, col, clamp(rack + hay, 0.0, 1.0));   // the hay rack and its hay stay
         }
         /* the bedding, its top ragged with the stalks */
@@ -12986,13 +12993,16 @@ float kennelWallH(vec2 q, float qpx, out float occ){
            of the same broad shape) */
         float mc = sx + im*(0.15 + 0.25*fract(sk*3.1));
         float mT = 1.10 + 0.28*exp(-mc*mc*2.6);
-        float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.04*stalk;
+        float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.018;   // (170 A: its outline as it was -- the stalks' mean, not each stalk: a stalk-broken top was the "white teeth")
         float bd = KCV(-bdD)*barZ;
         float iD;
         vec3 ic;
         if (kd < 0.34) {
-          iD = q.y - 1.66 + 0.80*ix*ix - 0.06*stalk - 0.03*sin(ix*9.0 + si*1.7);
-          ic = strawC*0.80*(0.45 + 0.70*stalk)*fI;
+          iD = q.y - 1.66 + 0.80*ix*ix - 0.027 - 0.03*sin(ix*9.0 + si*1.7);
+          /* (170 A: as the bedding, below -- its body a quiet middle value
+             falling dark to its foot, its stalks lit along its crown) */
+          float tpH = smoothstep(-0.14, -0.02, iD);
+          ic = strawC*0.80*fI*max(0.38 + 0.44*tpH + (stalk - 0.40)*(0.16 + 0.74*tpH), 0.08)*(1.0 + 0.40*tpH*stalk);
         } else if (kd < 0.67) {
           float py = q.y - 1.10;
           iD = max(abs(ix) - 0.19 - 0.22*py, max(-py, py - 0.47));
@@ -13024,7 +13034,14 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         sB = mix(sB, (0.20 + 1.10*clamp((q.y - 1.07)*4.0, 0.0, 1.0))*(1.0 - 0.66*eR), eA);   // (161i C: the far right's a warm heap, not a pale one)
         itS = mix(sB, sI, it);
         itm = max(bd, it);
-        col = mix(col, strawC*0.80*(0.45 + 0.70*stalk)*fI, bd);
+        /* (round 61 repair 170 A: the bedding its stalks -- lit, with the dark
+           between them, and lit most along its top, where the lantern catches
+           the stalk ends; no longer one soft pale value) */
+        float tp170 = smoothstep(-0.14, -0.02, bdD);
+        float v170 = clamp((q.y - 1.07)/max(mT - 1.07, 0.05), 0.0, 1.0);   // (its foot at the door 0, its crown 1)
+        float sm170 = max(0.34 + 0.50*v170 + (stalk - 0.40)*(0.16 + 0.74*tp170), 0.08)*(1.0 + 0.40*tp170*stalk);
+        col = mix(col, strawC*0.80*sm170*fI, bd);
+        stE = mix(mix(1.0, 1.30*sm170, bd), 1.30*mmLum(ic)/max(mmLum(strawC*0.80*fI), 1e-5), it*step(kd, 0.34));
         col = mix(col, ic, it);
         col *= 1.0 + itm*(mix(vec3(-0.36, -0.36, -0.28), vec3(0.42, 0.22, 0.02), itS));   // (161f B: its far side a step darker)
         penN(iD, 1.1, 0.70*barZ);
@@ -13139,9 +13156,12 @@ float kennelWallH(vec2 q, float qpx, out float occ){
                 * (mmBandA(q.y, TOPY + 0.15, TOPY + 0.20, px) + mmBandA(q.y, DT + 0.05, DT + 0.10, px));
       bE *= 1.0 - fxB;
       col = mix(col, iron*0.36, bar);
-      col = mix(col, lampC*(0.05 + 0.22*clamp(cone*1.6, 0.0, 1.0)), bE);
+      /* (round 61 repair 170 A/B: the lit stripe down the rod's lamp side a
+         real light where its lantern reaches, fading out of it; its body and
+         its shadow side the dark iron they were) */
+      col = mix(col, lampC*(0.10 + 0.62*clamp(cone*1.6, 0.0, 1.0)), bE);
       col = mix(col, iron*0.26, fxB);
-      emitW += bE*cone*0.06;
+      emitW += bE*clamp(cone*1.6, 0.0, 1.0)*0.22;
       /* (round 61 repair 161g A -- both 161f judges: "a distinct object per
          stall (a bowl, a hung collar or lead, a nameplate) so it reads as a
          ward of different occupants, not repeated straw mounds". Each stall,
@@ -13285,8 +13305,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          for the grade's lens fringe to split into green and red; the
          stall's contents keep theirs) */
       /* (161e B: and the planked back, a third of the contents') */
-      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*(0.035*(1.0 - 0.60*dkE) + (0.11 + 0.10*dkE)*itS) + pkM*(0.012 + 0.030*pkS))*(1.0 - bar));
-      emitW += rEnd*(itm*itS*0.28 + eR*barZ*(1.0 - max(itm, obF))*0.30*clamp(0.5 + 0.35*sx, 0.0, 1.0))*(1.0 - bar);   // (161g B: the far end's lantern, lamp side only; 161i C: and the end bay's back wall)
+      emitW += dkB*(bE*step(q.y, TOPY + 0.20)*0.06 + (itm*stE*(0.035*(1.0 - 0.60*dkE) + (0.11 + 0.10*dkE)*itS) + pkM*(0.004 + 0.024*pkS*clamp(cone*1.6, 0.0, 1.0)))*(1.0 - bar));   // (170 A: the straw's glow on its stalks; the planked back's in the cone only)
+      emitW += rEnd*(itm*stE*itS*0.28 + eR*barZ*(1.0 - max(itm, obF))*0.30*clamp(0.5 + 0.35*sx, 0.0, 1.0))*(1.0 - bar);   // (161g B: the far end's lantern, lamp side only; 161i C: and the end bay's back wall)
+      /* (170 A: the end bays' heaps lit by their straw's own shading, stE) */
       penN(pkJ, 1.1, 0.80*pkM*(1.0 - bar));                 // (161e B: its joints, never across a rod)
       /* (161c A: the ink on the rod's shadow side only -- on the lamp side
          it took the lit line back out where they met) */
@@ -13295,7 +13316,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float hr = mmBandA(q.y, TOPY + 0.20, TOPY + 0.28, px)*inFront*(1.0 - obF);   // (161h A: the plate stands on it)
       float hrL = mmBandA(q.y, TOPY + 0.25, TOPY + 0.28, px)*clamp(cone*1.6, 0.0, 1.0);
       col = mix(col, mix(oak*1.25, lampC*0.85, hrL), hr);
-      emitW += hr*hrL*0.20;
+      emitW += hr*hrL*0.40;   // (170 A)
       /* (161c A: a rod under a few pixels wide stands in no relief -- its
          edge, read out of 2x2 quads, was the teeth down each bar; drawn, it
          keeps its round from the pen and the lit line) */
@@ -13331,7 +13352,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       dc = mix(dc, iron*1.2, hinge);
       dc = mix(dc, brass*1.1, latch);
       col = mix(col, dc, door);
-      emitW += door*(cone*0.06 + dL*0.18*(1.0 - hinge)*(1.0 - latch));
+      emitW += door*(cone*0.06 + dL*0.40*(1.0 - hinge)*(1.0 - latch));   // (170 A: the gate's top edges lit)
       h = mix(h, 1.12 + 0.10*clamp(ledge + brace, 0.0, 1.0) - 0.04*pj, door);
       gloss = max(gloss, latch*door);
       penN(dD, 1.4, 0.95*(1.0 - open));
