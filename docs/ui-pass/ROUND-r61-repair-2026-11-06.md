@@ -5320,3 +5320,91 @@ Named next:
 - a lamp pool on the floor and contact shadows under the props (judges 1, 3, 4): not done, by the standing rule.
 
 Merged as `ddb31053` (clean), verified on the base worktree: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; kennels 69 passed; grounding and steam-deck pass. Actors and motes off, the merged tip against the branch's after: 0 px in kennels:kennels and the washroom; the foyer's 24,700 px against the branch's TIP are 168b's mouldings, merged before it, and the parlour is 0 px against 168b's own verified tip. kennels:kennels captured twice, 0 px between.
+## Repair 171: the churchyard's lawn drawn as tufts instead of felt, the worn ways with edges, the leaves drifted, each stone's moss its own (11-1 over four judges; the floor's link over budget, accepted and owed by 171b; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171.md`, from survey 55, where both weakest-room judges put the graveyard second-weakest in the house and both named its lawn: "a grey-green felt with red and orange leaf decals scattered evenly over it", "the grass has no tufts and no outline anywhere. It is a soft noise" (judge 1); "a flat olive felt (median 40) with red confetti leaves all the same size and value", the moss strip at every stone's foot "a repeated stamp" (judge 2). Branch `ui/r61-repair171`, built on `0554cd62`.
+
+What draws it: the lawn, the ways and the leaves are all the graveyard floor program (FLOOR_FRAG, `MM_R25W 4`, `MM_PAT 11`). Gate, yard and plots share it, so all three rooms change. The moss strips are the graveyard prop program (`gySward`, shapes 69 and 70). The judges' "two tracks" (yard x 880-1280, y 520-600) were SPHENE round 44's yew ROOTS from yews off the frame, not the trodden paths. No new variant, no new noise taps.
+
+- `0e092cb4` A, turf, not felt: repair 122 B's `r107Turf` tufts, which were drawn but blended into the pattern, made the turf's own value on the light. Tufts are longer and closer: hMul 1.0 -> 1.6 where a pixel is coarser than 4 mm, with the nearest ground kept at 1.0. Density 0.86 -> 0.97. A bare scar 0.10 -> 0.45, so it reads as thin sward. The sward between tufts is x0.38 (a scar x0.28). Each blade takes 0.40 + (0.80 + 2.20v)v of its light, dark at the root and lit at the tip. The walk's lit verge and the leaves are exempt, and the effect fades out where a pixel covers 2-4 cm. The body is x(0.80, 0.92, 1.06), colder and deeper with its hue.
+- `f55fb5b6` B, ways with edges: the trodden paths and the root-ways are one drawing, nearest wins, and a root-way tapers to its ends. The edge is crisp across one pixel. Tufts hang over the near edge every 0.13 m, two faint ruts run along it, and flat cold-grey stones sit in 3 of 10 cells of 0.62 m. Soil is x0.40, ruts x0.70. The roots' lit/shaded line is gone.
+- `0e94e770` C, leaves drifted: base density 0.44 -> 0.32, with heaps of 5-12. Cells are 0.15/0.13 -> 0.22/0.19, lengths 7-24 cm. Each leaf is x0.35-1.45 in value and duller when darker. Two in ten lie under the tufts' upper blades.
+- `80d7f752` D, the moss its own per stone: each stone's seed sets the strip's thickest point, its reach and its gaps, and `gGyTint` takes a per-stone step toward the turf's green.
+- `9f3a479c` and `edf8ae87`, buy-backs: one derivative for the way's edges, `dFdy` for its near side, the walk gate computed once, the heap terms out of the leaf loop, fewer values carried. The second changed about 1,879 px, because a different set of leaves now hides under the tufts; it is the same picture statistically.
+
+Yard lawn box (560,440-1280,740), TIP -> 171: mean 42.0 -> 30.2, p10 23.0 -> 4.7, median 41.7 -> 25.6, p90 61.3 -> 60.7, local contrast 8.0 -> 16.3, lit tips 9.4% -> 15.9%, edge energy 4.9 -> 9.3; front third local contrast 8.0 -> 20.5, p90 67.1 -> 76.7. Path step (turf minus path) -11.6 -> +11.1: dev's paths were lighter than its turf, 171's are darker. Leaves: size cv 1.00 -> 1.22, value sd 19.1 -> 20.5, mean value 47.0 -> 33.9. Outside the lawn, the ways and the feet: 453 px > 8, all of them D's moss strips at stone feet.
+
+Budget:
+
+| Program | DXBC slots | Link time |
+|---|---|---|
+| Graveyard floor | 2576 -> 2696 (+4.7%) | x1.066 paired, x1.100 on the ratio of medians over 16 rounds alternated (1.59 -> 1.75 s, max 2.17 s), **over the +5% rule** |
+| Graveyard prop | 6860 -> 6923 (+0.9%) | x1.004 paired, max 11.50 s |
+
+The floor's link was accepted because the excess is 0.16 s absolute, far under the 4 s ceiling, and only on the promise that 171b pays it back (171b E: link at most x0.97 of 171's tip).
+
+Tests on the branch: link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; graveyard 35 passed; grounding 24 of 24; steam-deck 6 passed. Control: foyer:parlor 0 px. graveyard:yard captured twice at the tip: 10 px between.
+
+Judged blind, unprimed, by four judges on gate, yard and plots (`docs/ui-pass/PAIRED-r61-repair171-judge1.md` to `-judge4.md`, key `-key.json`). 171 won 11-1:
+- **Gate 4-0:** judge 4 by 2, the others by 1.
+- **Yard 4-0:** every vote by 1.
+- **Plots 3-1:** judge 1 by 2, judges 2 and 4 by 1; judge 3 voted for dev by 1.
+
+Judge 4 on the gate: "crisp grass tufts with lit tips and dark roots, where A's are a smooth, smeared green carpet with a pale blade-like streak on the left and a beige leg-shaped root on the right that read as artifacts". Judge 3's plots vote for dev: 171's foreground "half pure black with large pale spiky clumps floating on it, so the foreground falls to black".
+
+Named next, by all four judges:
+- **The gaps:** a dark green-brown turf body between the tufts instead of black. 29-67% of the changed floor is under luminance 8-10, against 0-9% in dev. The brief's "near-black in the gaps (p10 toward 4-8)" asked for it.
+- **Shadows and ways:** the headstones' existing moon shadows, and the yard's ways, readable again through the grass.
+- **The stamp:** tufts varied in form, size, lean and hue, and smaller in the near foreground, not one rosette.
+
+Named by fewer judges:
+- the scalloped, striped verge beside the walk, in both versions (judges 1, 3, 4);
+- the leaves dimmer and fewer (judges 2, 4);
+- seams where the tuft field stops (judges 1, 4);
+- the yard's middle distance a noisy mush (judges 2, 3);
+- contact darks and shadows under the stones (judges 1, 4): not done, by the standing rule.
+
+All of these except the verge and the contact darks are briefed as 171b, with the link payback as its mandatory part E.
+
+Merged as `dfdf240c` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; graveyard 35 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in graveyard (the gate), graveyard:yard and graveyard:plots. Against the branch's TIP, every changed pixel but one is the branch's own change.
+- **Control:** foyer:parlor is 0 px, both against the branch's before and against 168b's verified tip.
+- **Capture noise:** graveyard:yard captured twice, 10 px between, as on the branch.
+## Repair 165g: the hedge's far faces laid in lobed masses with hollows, and the crown's clipped edge (0-12 over four judges, every vote by 1 or 0; the masses lost everywhere, the crown edge was liked where seen; not merged -- B goes on alone as 165h)
+
+Brief: `C:/UILOOP/s22/BRIEF-165g.md`, from 165f's judges: "the round clumps grouped into larger masses, bulges and bays with real shadow hollows between them, so the wall stops reading as pebbles or cobbles" (judges 2, 3, 4), and "a crisp clipped crown edge against the shaded face" (judges 3, 4). Branch `ui/r61-repair165g`, built on `7ce3fe11`. The work is in the hedge prop program only (shape 28 runs); topiary and yLobes' other callers are unchanged. No new variant, no new noise taps.
+
+- `d5a90057` A, the far faces laid in masses: `yewMass165g`, a lattice of 0.80 m cells bent by a slow sine, each dome thrown off its place and sized 0.6-1.2 m by `mmHash22`, the size classes on a checkerboard, the highest dome winning. It is laid on top of 102's swells; 165f's round clusters are kept. Clusters gather 0.2 fuller on a mass and 0.2 smaller in a hollow. On the lit colour above `FL165G` = 0.012, a mass's upper side takes up to 2x light, its lower side down to 0.75 (`SK165G`) and its hollows down to 0.55 (`HD165G`), as FL + (l - FL) x the factor, so no dark goes deeper.
+- `cdf71077` B, the crown's clipped edge: the lit lip is the plane's last 2.6 px (was 1.8), each clump its own strength 0.75-1.15, 0.95 on the paint (was 0.60). The dark step is 3.0 of its depth (was 2.6), and a sat-back stretch gets 0.80 of an overhung one (was 0.50/0.35). 165e's moon on the face's top clusters now starts 3 px under the edge.
+- C, the pale patch at the hedge room's right corner: the cause is a 102 swell's light laid over whole clusters, with the 112b dark lift and 165f's moon contributing less. A broad fix dimmed cluster cores at the walk's foot, so C was not committed.
+
+Measured TIP -> 165g:
+- **Lit lip p90:** 117.5 -> 132.7 (hedge), 103.3 -> 117.3 (walk), 79.1 -> 93.8 and 108.8 -> 119.5 (gate).
+- **Step mean:** +52.3 -> +67.9 and +46.2 -> +60.8.
+- **Face local contrast:** fell on every run, 6.26 -> 5.65, 6.15 -> 5.35, 4.49 -> 4.09 and 5.31 -> 4.75.
+- **Mass sd along x:** fell on three runs. The brief asked for it to rise.
+- **Budget:** slots 9221 -> 9313 (+1.0%); link x1.049 paired, measured under the other builders' load. The 12 s limit was not shown quietly.
+- **Tests:** link-queue, room-mood, hedge-maze 42, grounding and steam-deck all pass.
+- **Control and noise:** the control is 0 px, and 0 px outside the silhouettes.
+
+Judged blind, unprimed, by four judges on hedge, walk and gate (`docs/ui-pass/PAIRED-r61-repair165g-judge1.md` to `-judge4.md`). Dev won all twelve votes, every one by 1 except judge 2's gate (by 0).
+
+The masses lost in every room. Their shading "lays a soft pale smear across the clumps just right of the lamp, where they lose their outlines" (judge 4), and "a smooth, flat-lit band across the leaf clumps that reads as a smear" (judge 3, hedge, local contrast in the pool 14.3 vs 12.1). On the gate the faces went "a touch dimmer and softer". On the walk 165g's face had a near-void pocket left of centre, "a dark smeared blotch" (judge 2), where dev's clumps keep their lit rims across the width (all four).
+
+B's crown was preferred where the judges looked at it on its own:
+- "B's trimmed crown has the cleaner lit lip" (judge 4, hedge);
+- "Its scalloped lit lip is brighter and a little crisper" (judge 4, gate);
+- the walk's "scalloped lip has a firmer dark shadow beneath it, so the cap stands off the face" (judge 3);
+- the hedge crown "B slightly better. Its rim is a little crisper" (judge 1).
+
+Judge 4's next: "the crisp, lit crown lip from the other build ... (keep the face detail)".
+
+Lesson: shading a leaf face by a large-scale light factor reads as a smear over the clumps, not as masses. A mass has to be drawn by the clumps' own placement, size and lit rims, never by light laid over them. This joins 165e/f: drawing on the clumps wins, light over them loses.
+
+Named next by all four judges, for any later hedge round:
+- a dark green body under the clumps instead of black (20-40% of each far face under value 8);
+- clumps varied in size and shape, smaller with distance, not one round stamp;
+- judges 2 and 3 asked for a darker under-shadow or a cast shadow under the cap: the step is the hedge's own form, but a cast shadow is not done, by the standing rule.
+
+B goes on alone as 165h (A removed as a new commit), judged again.
