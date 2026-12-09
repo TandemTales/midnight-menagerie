@@ -40433,7 +40433,23 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
             a three-legged stool stacked with folded towels.
    Dealt by hand only. Metres from the foot of its axis; m is not mirrored
    (the quad's own mirror is applied here, by seed). */
+#if MM_SH40
+/* (trim 170c, the link: in the kennels' program the drawing's scale and its
+   mirror are read once a pixel. wgField takes wgNom and wgMirror and keeps
+   them here; wgPaint reads the same two numbers back rather than inlining
+   both again, and the yard's own mirror, ydMir, IS wgMirror's for the yard
+   (the same hash of the same seed, and the yard is the only drawing that
+   asks for it), so its five readings in the field and the paint are this
+   one. Every pixel that reads them is a drawing's, and shapeField drew it
+   first. Not where the bath hall's stool, 32, is compiled in too: that
+   draws the wash corner under its own mirror) */
+float gWgNom = 1.0, gWgMir = 1.0;
+#endif
+#if MM_SH40 && MM_SH32 == 0
+float ydMir(float seed){ return gWgMir; }
+#else
 float ydMir(float seed){ return mmHash11(seed*4.1 + 0.3) < 0.5 ? -1.0 : 1.0; }
+#endif
 /* the trough: its front, its top (the far rim drawn over it), its ends */
 float ydTroughF(vec2 t){ return wgQuad(t, vec2(-0.70, 0.30), vec2(0.70, 0.30), vec2(0.76, 0.50), vec2(-0.76, 0.50)); }
 float ydTroughT(vec2 t){ return wgQuad(t, vec2(-0.76, 0.50), vec2(0.76, 0.50), vec2(0.70, 0.60), vec2(-0.70, 0.60)); }
@@ -42560,9 +42576,16 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
 #if MM_SH38
   if (shape > 34.5 && shape < 35.5) return wgTrussSD(m, msz, seed, gWgMem);
 #endif
+#if MM_SH40
+  gWgNom = wgNom(shape); gWgMir = wgMirror(shape, seed);   // (trim 170c: kept for wgPaint and ydMir)
+  float sc = msz.y/gWgNom;
+  vec2 q = m/sc;
+  q.x *= gWgMir;
+#else
   float sc = msz.y/wgNom(shape);
   vec2 q = m/sc;
   q.x *= wgMirror(shape, seed);
+#endif
   /* (round 45: the side of a crate the lens sees -- lcCrate) */
 #if MM_SH40 == 0
   /* (round 61 repair 113, the link budget: the kennels' program draws only
@@ -42729,9 +42752,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   }
 #endif
 
+#if MM_SH40
+  float sc = msz.y/gWgNom;   // (trim 170c: as wgField read them, a moment ago, for this pixel)
+  vec2 q = m/sc;
+  float mir = gWgMir;
+#else
   float sc = msz.y/wgNom(shape);
   vec2 q = m/sc;
   float mir = wgMirror(shape, seed);
+#endif
   q.x *= mir;
   float qpx = px/sc;
   float kq = kx*mir;                                   // the key's side, in q
@@ -45208,6 +45237,9 @@ float wgU(float s){
   if (s < 43.5) return 41.0;
   return 42.0;
 }
+#if MM_SH40
+float gWgU = 0.0;
+#endif
 float gW2Part = 0.0;
 #if MM_SH40
 /* (round 61 repair 113, the link budget: the gasolier's six arms are measured
@@ -50506,7 +50538,12 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #endif
 #if MM_SH32 || MM_SH33 || MM_SH34 || MM_SH35 || MM_SH36 || MM_SH37 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41 || MM_SH42 || MM_SH43 || MM_SH44
   } else if (shape > 31.5) {              // 32-35, 38-42 -- ULTRAMARINE's drawings (graft)
+#if MM_SH40
+    gWgU = wgU(shape);   // (trim 170c: main reads it back, for this pixel)
+    d = wgField(p*msz, msz, gWgU, seed) / msz.y;
+#else
     d = wgField(p*msz, msz, wgU(shape), seed) / msz.y;
+#endif
 #endif
 #endif
 #if MM_WINGS >= 3
@@ -52697,6 +52734,19 @@ vec3 mmCap87(vec3 c, vec3 add, float ceilL, float w){
   float got = min(a, kn) + sp*ov/(ov + sp + 1e-6);
   return c + add*mix(1.0, got/max(a, 1e-6), w);
 }
+#if MM_SH40
+/* (trim 170c, the link: mmDrawn on the relief's slope main has already
+   taken -- mmGrad(rh), for the normal -- rather than taking it again from
+   the same relief at the same point: the kennels' prop program) */
+vec2 mmDrawnG(vec2 gs, float lo, float hi){
+  float hp = length(gs);
+  float stepAmt = smoothstep(lo, hi, hp);
+  float rise = -gs.y / max(hp, 1e-6);
+  float ink = stepAmt * (0.34 + 0.66 * clamp(-rise, 0.0, 1.0));
+  float lip = stepAmt * clamp(rise, 0.0, 1.0);
+  return vec2(ink, lip);
+}
+#endif
 
 void main(){
   mmQuadInit();
@@ -54458,7 +54508,13 @@ void main(){
   vec3 wgE = vec3(0.0);
   float wgInk = 0.0, wgMoon = 0.0, wgOn = 0.0;
 #if MM_WINGS == 2
+#if MM_SH40
+  /* (trim 170c, the link: as shapeField took it a moment ago for this pixel;
+     0 for a shape it does not draw, as wgU's own) */
+  float wgS = gWgU;
+#else
   float wgS = wgU(vShape);
+#endif
 #if MM_SH32 || MM_SH33 || MM_SH34 || MM_SH35 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41 || MM_SH42 || MM_SH43 || MM_SH44 || MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76 || MM_SH77 || MM_SH78 || MM_SH79 || MM_SH80 || MM_SH81 || MM_SH82 || MM_SH83 || MM_SH84
   if (wgS > 0.5) {
     wgOn = 1.0;
@@ -55233,7 +55289,11 @@ void main(){
      resolvability the same way, so a prop at the back of the room is not
      covered in bands. */
   float pDraw = smoothstep(0.34, 0.06, max(mpp.x, mpp.y)) * (1.0 - 0.75*stSmall);
+#if MM_SH40
+  vec2  rdr = mmDrawnG(rg, 0.006, 0.075) * pDraw;   // (trim 170c: rg is mmGrad(rh), above)
+#else
   vec2  rdr = mmDrawn(rh, 0.006, 0.075) * pDraw;
+#endif
   albedo *= 1.0 - rdr.x * uInk * 0.52;
   albedo *= 1.0 + rdr.y * 0.30;
 
