@@ -13002,14 +13002,15 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         float mT = 1.10 + 0.28*exp(-mc*mc*2.6);
         float bdD = q.y - mT - 0.03*sin(sx*4.0 + si*2.3) - 0.018;   // (170 A: its outline as it was -- the stalks' mean, not each stalk: a stalk-broken top was the "white teeth")
         float bd = KCV(-bdD)*barZ;
-        float iD;
+        float iD, hM = 1.0;
         vec3 ic;
         if (kd < 0.34) {
           iD = q.y - 1.66 + 0.80*ix*ix - 0.027 - 0.03*sin(ix*9.0 + si*1.7);
           /* (170 A: as the bedding, below -- its body a quiet middle value
              falling dark to its foot, its stalks lit along its crown) */
           float tpH = smoothstep(-0.14, -0.02, iD);
-          ic = strawC*0.80*fI*max(0.38 + 0.44*tpH + (stalk - 0.40)*(0.16 + 0.74*tpH), 0.08)*(1.0 + 0.40*tpH*stalk);
+          hM = max(0.38 + 0.44*tpH + (stalk - 0.40)*(0.16 + 0.74*tpH), 0.08)*(1.0 + 0.40*tpH*stalk);
+          ic = strawC*0.80*fI*hM;
         } else if (kd < 0.67) {
           float py = q.y - 1.10;
           iD = max(abs(ix) - 0.19 - 0.22*py, max(-py, py - 0.47));
@@ -13048,7 +13049,7 @@ float kennelWallH(vec2 q, float qpx, out float occ){
         float v170 = clamp((q.y - 1.07)/max(mT - 1.07, 0.05), 0.0, 1.0);   // (its foot at the door 0, its crown 1)
         float sm170 = max(0.34 + 0.50*v170 + (stalk - 0.40)*(0.16 + 0.74*tp170), 0.08)*(1.0 + 0.40*tp170*stalk);
         col = mix(col, strawC*0.80*sm170*fI, bd);
-        stE = mix(mix(1.0, 1.30*sm170, bd), 1.30*mmLum(ic)/max(mmLum(strawC*0.80*fI), 1e-5), it*step(kd, 0.34));
+        stE = mix(mix(1.0, 1.30*sm170, bd), 1.30*hM, it*step(kd, 0.34));   // (the heap's glow its own shading, hM)
         col = mix(col, ic, it);
         col *= 1.0 + itm*(mix(vec3(-0.36, -0.36, -0.28), vec3(0.42, 0.22, 0.02), itS));   // (161f B: its far side a step darker)
         penN(iD, 1.1, 0.70*barZ);
