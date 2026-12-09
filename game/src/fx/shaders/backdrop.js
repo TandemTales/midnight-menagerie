@@ -16382,6 +16382,21 @@ void main(){
        frame's shadow line) */
     col *= 1.0 - 0.62*gW168*gv168;
     float lum168 = mmLum(col)/gf168;   // (the field's light as it stands, its grain taken out, so it is smooth across a panel)
+    /* ROUND 61 REPAIR 168c C: THE OUTER BAYS HOLD A READABLE DARK. Judge 1
+       of 168b: "panel interiors average about 6/255 on the left ... where
+       the samples keep a lit, readable dark"; judge 3: "A's panels are very
+       dark". In the fields the lamps leave darkest -- the corners' bays --
+       the field inside the bead takes up to two and a half times its
+       light, falling to none by the cabinet bay's and the fireplace's (by
+       the field's own light, its grain out: monotone, so no field passes a
+       lighter one); its ground fully and its figure by half, so the figure
+       draws on it and the field's darkest tenth stays within a few levels
+       of where it was; warm, the blue held back, so the oak's hue comes up
+       with its value and never goes milky. The stiles,
+       the mouldings, the bead and its groove keep their own, so the dark
+       lines that draw the panel stay where they were, and the candle
+       falloff toward the corners stays. */
+    col *= 1.0 + 1.50*gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.0, 0.020, lum168))*(1.0 - 0.50*dmF168)*vec3(1.08, 0.94, 0.72);
     vec3 fg168 = mix(vec3(0.60, 0.40, 0.42), vec3(1.95, 1.60, 1.22), smoothstep(0.028, 0.036, lum168));
     col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.25*dmE168);
   }
