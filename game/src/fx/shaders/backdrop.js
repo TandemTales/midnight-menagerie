@@ -14241,7 +14241,16 @@ float wallH(vec2 q, out float occ){
        indigo as it darkens (a neutral dark reads milky), so the band has
        its darkest dark, and the horizon keeps its value. Each pane's own
        value (its hashes, and what it catches) rides on it. */
-    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ);
+    /* (the palm house's and the vinery's glass is all high -- over the
+       gallery, over the brick wall -- and their palms and festoons are read
+       against it: there the night deepens half as far, so they keep their
+       ground. A define: the same programs.) */
+#if MM_GH167 == 4
+    const float kSkT167 = 1.0;
+#else
+    const float kSkT167 = 0.55;
+#endif
+    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ)*kSkT167;
     ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167);
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
@@ -14720,7 +14729,7 @@ float wallH(vec2 q, out float occ){
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
-        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ));
+        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ)*kSkT167);
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
         gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
         /* (167c C: the moon's rim, the pixel or two inside the outline --
