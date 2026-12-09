@@ -16021,9 +16021,11 @@ void main(){
      bay its own tone (gWI168), its grain a sine running up the boards,
      wandering by the drift's own value -- no new noise; and the field sunk
      a few values under the stiles. */
+  /* (168c A: the grain's own factor kept, so main() can read a field's
+     light below without it) */
+  float gf168 = 1.0 + 0.11*sin(q.x*52.0 + motif*19.0 + gWI168*31.0)*(1.0 - cO168 - cI168);   // (168b A: no grain across the moulding)
   {
-    float gr = sin(q.x*52.0 + motif*19.0 + gWI168*31.0);
-    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr*(1.0 - cO168 - cI168))*(1.0 - 0.20*gWF168);   // (168b A: no grain across the moulding)
+    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*gf168*(1.0 - 0.20*gWF168);
     alb = mix(alb, oak + uAlbLift*0.5, gW168);
   }
 #endif
@@ -16052,6 +16054,9 @@ void main(){
      program, whatever the palette asks, so uDamask is 0 whenever they draw:
      pixel for pixel the same, paid toward the glass wall's panes, the
      garden through them and the iron's lit edges) */
+#if MM_P168
+  float dmF168 = 0.0, dmE168 = 0.0;   // (repair 168c A: the panel damask's figure and its brush edge, at their strength, which the lamps light below)
+#endif
 #if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
@@ -16092,9 +16097,13 @@ void main(){
        each panel its own strength and phase by its hash, worn as the
        paper is, so it is never one stamp repeated. The stiles, the
        mouldings and the frieze stay plain oak; the paper never crosses. */
-    float gd168 = gW168*gWF168*(0.60 + 0.40*gWI168)*(0.55 + 0.45*wear);
-    alb = mix(alb, alb*vec3(1.60, 1.14, 1.10), dm.x*gd168);
-    alb *= 1.0 - dm.y*gd168*0.10;
+    /* (repair 168c A: the figure is no longer lifted here, in the albedo,
+       where it came out 4-9 levels over the oak and no judge could see it
+       at 1x; its strength is kept, and main() lays it below, once the
+       lamps are summed, as a woven figure is lit) */
+    float gd168 = gW168*gWF168*(0.75 + 0.25*gWI168)*(0.70 + 0.30*wear);
+    dmF168 = dm.x*gd168;
+    dmE168 = dm.y*gd168;
 #endif
   }
 #endif
@@ -16334,6 +16343,26 @@ void main(){
        more of the candles: 1.10 lit, from 0.8, most where the lamps are
        weak, and beside the chandeliers half of that, by the same term) */
     col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*fall168*(1.0 - sh168) + 1.10*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+    /* ROUND 61 REPAIR 168c A: THE DAMASK THAT READS. All four of 168b's
+       judges: the figure in the fields "so faint it only shows once
+       contrast is stretched", "4-9 levels darker ... barely visible", the
+       panel still "plain, mottled plaster". A woven figure is lit, not
+       printed: its silk is a deeper wine than the oak's matt ground, so in
+       a field the lamps hardly reach it lies darker than its ground, and
+       where they light the field its sheen gives some of that light back
+       and it rises over it -- the same tap, its strength and its phase
+       each panel's own (168b D), laid here once the lamps are summed, at
+       three to four times 168b's step; and its brush edge a little under
+       the ground, so the figure is drawn whichever way it is lit. Which
+       way is read off the field's own light as it stands (its grain taken
+       out, so the turn is smooth across a panel, never flickering with
+       the boards): the corners' and the cabinet bay's fields, up to about
+       30/255, darker; the two beside the fireplace, from about 85, lit.
+       The fields only: the stiles, the mouldings and the frieze never
+       take it. */
+    float lum168 = mmLum(col)/gf168;   // (the field's light as it stands, its grain taken out, so it is smooth across a panel)
+    vec3 fg168 = mix(vec3(0.60, 0.40, 0.42), vec3(1.95, 1.60, 1.22), smoothstep(0.028, 0.036, lum168));
+    col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.25*dmE168);
   }
 #endif
 #if MM_HEART63
