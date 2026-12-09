@@ -56740,6 +56740,13 @@ void main(){
 #if MM_SH40 == 0 && MM_SH8   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 7.5 && vShape < 8.5) fFog *= 0.45;
 #endif
+#if MM_SH85 && MM_SH5
+  /* (round 61 repair 169b A: and a Heart cabinet, as that case, at a
+     little under half the haze -- made solid in the full haze, the far one
+     in the gallery was a black slab against the lit panelling, its gilt and
+     its shelves gone into it) */
+  if (vShape > 4.5 && vShape < 5.5) fFog *= 0.45;
+#endif
   col = mix(col, uFog, fFog);
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
 #if MM_SH86
