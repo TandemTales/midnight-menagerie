@@ -34467,6 +34467,7 @@ float gRagDipP = 0.0, gRagGkP = 0.0, gRagSprP = 0.0;   // (round 43 graft: as th
    reliefH reads it rather than inlining yewRagP a second time: the second
    copy took the maze's prop program from 8.8 to 13.3 s under linkprof) */
 float gRagValP = 0.0;
+float gRagShP = 0.0;   // (repair 165i A: how far a SHOOT stands over the cut here, metres as gRagValP carries it -- the crown's lower edge does not follow it)
 float yewRagP(float u, float sd, float amp){
   /* ROUND 41 (AMETHYST): THE CROWN CLIPPED. Both survey-7 judges: "the
      hedge walls are lumpy smeared blobs with no clipped top line"; "paint
@@ -34523,7 +34524,9 @@ float yewRagP(float u, float sd, float amp){
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  r = max(r, step(0.88, h3)*sqrt(tip)*(0.025 + 0.050*fract(h3*13.7)));
+  float sh165i = step(0.88, h3)*sqrt(tip)*(0.025 + 0.050*fract(h3*13.7));
+  gRagShP = max(sh165i - r, 0.0)*2.1*mix(1.0, amp, 0.6);   // (repair 165i A: the shoot's own height, for reliefH)
+  r = max(r, sh165i);
   /* (round 43 GRAFT: and a run across the way withers with the walls --
      all three survey-8 judges on CUPRITE's sheet: "the back wall still
      ruler-straight". BENITOITE's undulating leafy line, at a run's own
@@ -34753,6 +34756,18 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define SS165G 0.60
 #define SM165G 0.80
 #define SG165G 3.0
+/* ROUND 61 REPAIR 165i A: THE LIP LIT BY ITS LIGHT, AND BROKEN -- its width
+   1 px at a cell's ends swelling to 1 + LV165I x its hash px between; a
+   flank turned to the moon MF165I + MG165I of its normal, never under MA165I
+   (one turned away), never over 1; KL165I how far the warm lamps' light
+   (diff's red over its blue) takes it back to its whole; GP165I the share
+   of overhanging clumps with no lip at all */
+#define LV165I 2.5
+#define MF165I 1.00
+#define MG165I 1.20
+#define MA165I 0.30
+#define KL165I 25.0
+#define GP165I 0.25
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
    judge, the hedge room's back wall: "a green slab covered in identical
    round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
@@ -50453,6 +50468,7 @@ float gCb165e = 0.0;
 #define CD165F 0.30   /* (repair 165f A: the crown's body, how far up from its lower edge it steps down, metres...) */
 #define CB165F vec3(0.74, 0.80, 0.66)   /* (...and to what at that edge: a step down, toward the face's green) */
 float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pixel is, 0 at its lit tops' height, 1 at its lower edge)   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
+float gLf165i = 1.0;   // (repair 165i A: how far the crown's lip here faces the moon -- MA165I to 1, for the light)
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
@@ -52131,7 +52147,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        drew it a moment ago with the same arguments, and its dip and sprig
        are still in gRagDipP / gRagSprP; this window is inside yewSD's) */
     if (topi < 0.5 && m.y > top - 0.95) top += gRagValP * endP;   // (graft: only in the crown's metre)
-    else { gRagDipP = 0.0; gRagSprP = 0.0; }
+    else { gRagDipP = 0.0; gRagSprP = 0.0; gRagShP = 0.0; }
     /* (round 43 graft: the light along the cut follows the line under the
        sprigs, BENITOITE's, not the sprigs) */
     float topBP = top - gRagSprP*endP;
@@ -52153,7 +52169,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        turned away, wider at the end the eye sees past (the run's thickness,
        TH165, in the eye's own projection), under the top plane. */
     if (topi < 0.5) {
-      float pe165 = topBP - PD165 + 0.05*(ytone - 0.80);
+      float pe165 = topBP - PD165 + 0.05*(ytone - 0.80) - gRagShP*endP;   // (165i A: never up a shoot -- the stems glinted like scratches)
       /* ROUND 61 REPAIR 165e A: THE CROWN'S SHADE BROKEN CLUMP BY CLUMP. Repair
          165d's judges, both camps: dev's crown "overhangs the face with its own
          shadow line, so the hedge reads as a clipped solid", but that shadow is
@@ -52173,11 +52189,29 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float u165e = m.x + seed*2.3;
       float q1e = u165e/0.38 + seed*1.31, q2e = u165e/0.61 + seed*0.77;
       float h1e = mmHash11(floor(q1e)*4.13 + seed), h2e = mmHash11(floor(q2e)*2.71 + seed);
-      float t1e = (fract(q1e) - 0.5 - (fract(h1e*7.7) - 0.5)*0.24)/(0.30 + 0.18*fract(h1e*3.9));
-      float t2e = (fract(q2e) - 0.5 - (fract(h2e*7.7) - 0.5)*0.24)/(0.30 + 0.18*fract(h2e*3.9));
-      float ov165e = max(step(0.52, h1e)*(0.45 + 0.55*fract(h1e*13.1))*sqrt(max(1.0 - t1e*t1e, 0.0)),
-                         step(0.58, h2e)*(0.45 + 0.55*fract(h2e*13.1))*sqrt(max(1.0 - t2e*t2e, 0.0)));
-      pe165 -= ov165e*max(OV165E, OP165E*mp);
+      float w1e = 0.30 + 0.18*fract(h1e*3.9), w2e = 0.30 + 0.18*fract(h2e*3.9);
+      float t1e = (fract(q1e) - 0.5 - (fract(h1e*7.7) - 0.5)*0.24)/w1e;
+      float t2e = (fract(q2e) - 0.5 - (fract(h2e*7.7) - 0.5)*0.24)/w2e;
+      float s1e = sqrt(max(1.0 - t1e*t1e, 0.0)), s2e = sqrt(max(1.0 - t2e*t2e, 0.0));
+      float a1e = step(0.52, h1e)*(0.45 + 0.55*fract(h1e*13.1)), a2e = step(0.58, h2e)*(0.45 + 0.55*fract(h2e*13.1));
+      float ov165e = max(a1e*s1e, a2e*s2e);
+      float dv165i = max(OV165E, OP165E*mp);
+      pe165 -= ov165e*dv165i;
+      /* (ROUND 61 REPAIR 165i A: the lip by its light. Repair 165h's four
+         judges: the lip one width and one value along the whole crown,
+         "a continuous neon-green contour", as bright away from the moon
+         as toward it. The moon stands right of every view into the maze
+         (the sky's, 7 m right of the back wall's centre), so the flank of
+         each hanging clump turned right takes it and the flank turned
+         left falls to under a third of that: the crown edge's slope here,
+         the clump that hangs lowest -- d(pe165)/du, by hand, no derivative
+         -- its normal's x; the lamps give it back in the lighting) */
+      float sl165i = dv165i*(a1e*s1e >= a2e*s2e ? a1e*t1e/(max(s1e, 0.08)*0.38*w1e) : a2e*t2e/(max(s2e, 0.08)*0.61*w2e));
+      gLf165i = clamp(MF165I + MG165I*sl165i*inversesqrt(1.0 + sl165i*sl165i), MA165I, 1.0);
+      /* (and a few leaf tips hang a pixel or three under the edge, one in a
+         0.61 m cell of three or four, each its own place, width and length,
+         the lip carried round them) */
+      pe165 -= step(0.72, fract(h2e*37.1))*clamp(1.0 - abs(fract(q2e) - 0.15 - 0.70*fract(h2e*19.3))*0.61/(0.7*mp + 0.004), 0.0, 1.0)*(1.5 + 2.0*fract(h2e*53.1))*mp;
       /* (round 61 repair 165f E: the crown's lower edge covered in SCREEN
          pixels, mmCover -- a smoothstep over the vertical metre gave a raked
          or rounded stretch of it less than a pixel, and it stair-stepped at
@@ -52215,7 +52249,19 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          clusters take their moon from under the step down, SG165G px under
          the edge, never on it) */
       float kd165e = mix(SM165G, 1.0, sh165e)*mp;
-      gAr165b = pl165*clamp((LW165G*mp - m.y + pe165)/mp, 0.0, 1.0)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))
+      /* (165i A: and along its length the lip swells and thins -- 1 px at
+         each 0.38 m cell's ends, 1 + LV165I x its hash px between, so it
+         never steps -- and under about one hanging clump in five it is not
+         there at all, the clump's own shade; over it here and there a
+         sprig's tip catches the light a pixel or two above the line; a
+         leaf's own lit top takes less of it, so it is never over 165h's
+         brightest) */
+      float f165i = fract(q1e);
+      float lw165i = 1.0 + LV165I*mix(0.45, 1.0, fract(h1e*5.37 + 0.31))*(0.55 + 1.8*f165i*(1.0 - f165i));
+      float gh165i = a1e*s1e >= a2e*s2e ? fract(h1e*21.7) : fract(h2e*21.7);
+      float sk165i = clamp(1.0 - abs(f165i - 0.2 - 0.6*fract(h1e*43.9))*0.38/(0.75*mp + 0.003), 0.0, 1.0)*step(0.70, fract(h1e*29.3))
+                   *clamp(1.0 - abs(m.y - pe165 - (lw165i + 2.0 + 1.5*fract(h1e*61.7))*mp)/(0.9*mp), 0.0, 1.0);
+      gAr165b = pl165*max(clamp((lw165i*mp - m.y + pe165)/mp, 0.0, 1.0)*(1.0 - step(gh165i, GP165I)*smoothstep(0.10, 0.45, ov165e)), sk165i)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))*(1.0 - 0.45*smoothstep(0.62, 1.0, gYewCl))
               - (1.0 - pl165)*clamp((SD165G*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
       /* (and where the crown sits back, nothing overhangs the face's own top
          clusters: their lit domes and lips take the moon SB165E more, the
@@ -54122,7 +54168,7 @@ void main(){
     yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
     yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
-    yew *= 1.0 + LK165G*max(gAr165b, 0.0) - SS165G*max(-gAr165b, 0.0);   // (165g B: the lip and the step, from 0.60 and 0.55)
+    yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
@@ -55061,7 +55107,8 @@ void main(){
      leaf's green-gold (0.68, 1.18, 0.42) x YL101B, so the col below carries
      it exactly as 165b's own line did -- one live value and one vec3 add
      fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
-  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*max(diff.r - diff.b, 0.0)*gTf101LP*(1.0 - gYewEnd165));   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs)
+  float wl165i = max(diff.r - diff.b, 0.0);   // (repair 165i A: the warm lamps' share, for the crown's lip below)
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*wl165i*gTf101LP*(1.0 - gYewEnd165));   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs)
   /* (round 61 repair 165f D: and the lamps' gloss on a run's END the same
      green-gold, not the lamp's own warm white -- on the end beside the gate
      it was the tan of the "isolated brown blobs") */
@@ -55150,6 +55197,13 @@ void main(){
     /* (graft: a topiary out in the alley is lit by nothing else, and at
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
+#if MM_SH28
+    /* (ROUND 61 REPAIR 165i A: the crown's lit lip LIT -- by the light that
+       reaches it: its flank's turn to the moon (gLf165i), and wherever the
+       warm lamps reach, their light giving it back to the whole of 165h's;
+       never over it) */
+    col *= 1.0 + LK165G*max(gAr165b, 0.0)*mix(gLf165i, 1.0, clamp(KL165I*wl165i, 0.0, 1.0));
+#endif
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
 #if MM_SH30
     /* (round 61 repair 162 A: and each ball and each tier of a tiered stand
