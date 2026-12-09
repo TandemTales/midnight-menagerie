@@ -14840,7 +14840,7 @@ float wallH(vec2 q, out float occ){
          too), so the iron is black with its bevel caught. Its strength runs
          with the moon's band pane by pane, so no bar is one ruled line, and
          a transom's top takes half a mullion's. */
-      gGhBv = (min(1.7*max(gGhEd.y, 0.5*gGhEd.z), 1.0) + ghBev*ghHeadZ*(1.0 - r73Bk))*(0.55 + 0.45*ghBandM);
+      gGhBv = (clamp(1.7*max(gGhEd.y, 0.5*gGhEd.z), 0.0, 1.0) + ghBev*ghHeadZ*(1.0 - r73Bk))*(0.55 + 0.45*ghBandM);   // (never below 0: it only adds light)
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
