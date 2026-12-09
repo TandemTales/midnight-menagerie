@@ -5781,3 +5781,53 @@ Brief: `C:/UILOOP/s22/BRIEF-168d.md`. It answers 168c's judges: the lit panels w
 - Centre the motifs in their rings, never sliced at a panel's side edge (judges 2, 4).
 - Draw something in the two blue-black arch openings: a lit hall beyond, a door leaf (judges 1, 2, 4).
 - Contact shadows under the near chairs and the candelabrum (judges 3, 4): not done, by the standing rule.
+
+## Repair 165j: the hedge crown's lip as bright as 165h's where it is lit, broken by gaps, never dimmed (12-0 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165j.md`. It answers 165i's four lost votes. 165i had broken the lip by dimming it: its mean fell from 111 to 102 on the hedge and from 99 to 87 on the walk, and its dim stretches fell at random. Branch `ui/r61-repair165j`, one commit, `4c443a3e`, on `d34b494d`. It is in the hedge prop's shape-28 runs (`reliefH`'s crown branch and the `MM_SH28` lit-colour line) in `game/src/fx/shaders/backdrop.js`. Part B (the faces) needed no change and has no commit. No new variant and no new taps.
+
+- **The light.** The lit colour now takes `(1 + LK165G*lip) * (1 + BJ165J*min(lip,1)*max(facing, lamp reach, thinness))`.
+  - The first factor is 165h's lip. With `BJ165J` 0 the build matches 165h, with a per-class ratio of 0.99-1.02.
+  - The second factor can only raise it; `BJ165J` is 0.5.
+  - Facing runs from 0 on a flank turned away from the moon (165h's value) through 0.5 level to 1 turned to it. The warm lamps' reach takes it to 1.
+  - Where the lip is thinner than 165h's 2.6 px, it is raised 1.0 for each pixel lost.
+- **165i's three dimmers are gone:** the 0.30 floor on flanks turned away, the 0.45 cut over a leaf's lit top, and the smoothstep that dimmed a clump's flanks.
+- **The gaps.** In each group of four 0.38 m cells, the second or third loses its lip for its overhanging clump's whole width. Two gaps are never side by side, and a run is never more than about 24% gap.
+- **Kept:** the dark step, the hanging leaf tips and lit flecks, the 1.6-3.5 px width swell, 165i's stems fix, and 165i's face gaps (0 px below the crown).
+
+**Measured, 165h -> 165i -> 165j (actors and motes off).**
+
+| Run | Lip mean | No-lip share |
+|---|---|---|
+| Hedge back run | 111.4 -> 101.9 -> 118.8 | 0.076 -> 0.273 -> 0.111 |
+| Walk | 98.7 -> 87.2 -> 103.8 | 0.064 -> 0.238 -> 0.099 |
+| Gate left | 93.3 -> 83.0 -> 99.8 | |
+| Gate right | 66.5 -> 65.3 -> 79.0 | |
+| Behind the statue | 76.9 -> 66.9 -> 78.7 | |
+
+- **Against 165h on the same columns:** moonward 1.13-1.16x, lamp-reached 1.08-1.16x, turned away 1.05x. The brightest lip pixel is 164.
+- **Never dimmed:** no column is under the no-boost build. Against 165h, a column more than 4 levels under is a gap in all but 14 columns across the four runs; TIP had 28 and 49 on the hedge and walk alone.
+- **Overshoot:** 3-7% of columns are boosted more than +25%, up to +46%, all of them dim lips where the tone curve amplifies the boost. The brief asked for at most +25%.
+- **Elsewhere:** every changed pixel is inside the lip region. Foyer control 0 px; the fountain 0 px; the repeat capture 0 px.
+
+**Budget.** Slots 9331 -> 9338 (+0.08%). Link x0.989 paired over 14 alternated rounds (10.26 -> 10.18 s), under 12 s.
+
+**Tests.** link-queue (104 variants), room-mood (340 rooms), hedge-maze 42, grounding and steam-deck 6 all pass.
+
+**Judging.** Four judges, blind and unprimed, on hedge, walk and gate (`docs/ui-pass/PAIRED-r61-repair165j-judge1.md` to `-judge4.md`). 165j won 12-0, every vote by 1. Every judge found the only difference in the lip band.
+- "a solid clipped shelf rather than fading into the face" (judge 1).
+- "the far walls get a top plane and a front plane, and the dark face below reads as shade under a ledge, not a void" (judge 4).
+- "A's rim is a dull line (91 dark columns vs 33)" (judge 2, hedge).
+- The lip's peak is higher in 92-94% of columns (judge 3).
+
+**Named next.**
+- By all four judges: the lip is still one thin, even stroke, near "a drawn outline" or "piping" on the deep dips. It should vary in thickness and fray with overhanging sprigs.
+- By all four judges: the faces under it are still near-black pebbling of one stamp, and want lit clumps and coloured depth.
+- The crown's top edge against the sky is a hard, stair-stepped cut-out (judge 4).
+- Not done, by the standing rule: contact shadows under the urns and the hedge bases (judges 2 and 3), and a lantern pool in the far gaps (judge 1).
+
+Merged as `0e924e03` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in hedge:hedge, walk, gate and fountain. Against the branch's TIP, every changed pixel is the branch's own change: 1,729, 1,302 and 1,248 px, and 0 in the fountain.
+- **Control:** foyer:parlor 0 px, also against 169b's verified tip.
+- **Capture noise:** hedge:hedge captured twice, 0 px between.
