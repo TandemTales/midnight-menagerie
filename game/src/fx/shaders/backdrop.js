@@ -5124,6 +5124,7 @@ vec3 gGhGlassC = vec3(0.0);
    own (the moon, the mist, the night sky), and how much the garden's dark
    shapes behind it darken it) */
 float gGhLk = 0.0;
+float gGhLr = 0.0;   // (repair 167c B: a pane's reflection of the lamp itself, by the square of their light)
 vec3 gGhR = vec3(0.0);
 float gGhDk = 1.0;
 /* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
@@ -14241,9 +14242,24 @@ float wallH(vec2 q, out float occ){
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
        three lit at random: that read as a checkerboard) */
-    float ghBandM = smoothstep(1.1, 0.0, abs(fract((ghU*0.42 + q.y*0.55)/7.0 + uSeed*0.37) - 0.5)*7.0);
-    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)
-                  + 0.8*smoothstep(0.06, 0.0, abs(fract(ghPq.x*0.85 + ghPq.y*0.55 + ghH2) - 0.5) - 0.02)*step(0.80, ghH1);
+    /* ROUND 61 REPAIR 167c B: EACH PANE ITS OWN. Judge 2 of survey 56 on the
+       band: "faint diagonal grey streaks ... smears, not rain or moonbeams";
+       judge 1: "every pane is the same blur". The band is taken at each
+       pane's own middle now (in the heads, at the pixel: their panes are
+       not the grid's), so a pane catches it whole or not at all; and about
+       one pane in five CATCHES THE MOON -- most along the band, where the
+       moon stands to the glass, a few off it by their own hash -- as a cool
+       sheen falling from its moonward top corner, with one bright streak
+       across it, a pixel or two wide, the brightest marks in the glass.
+       The band's light is gathered into them: the rest keep a breath of it
+       and are clear dark glass. */
+    float ghUc = mix(ghU - (ghPq.x - 0.5)*1.05, ghU, ghHeadZ), ghYc = mix(q.y - (ghPq.y - 0.5)*1.35, q.y, ghHeadZ);
+    float ghBandM = smoothstep(1.1, 0.0, abs(fract((ghUc*0.42 + ghYc*0.55)/7.0 + uSeed*0.37) - 0.5)*7.0);
+    float ghMP = step(0.86 - 0.42*ghBandM, ghH1);
+    float ghSl = abs(fract(ghPq.x*0.85 + ghPq.y*0.55 + ghH2) - 0.5)/max(0.81*gAAx + 0.41*gAAy, 1e-4);
+    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*ghMP)
+                  + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
+                  + 2.4*ghMP*clamp(1.7 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
@@ -14515,8 +14531,16 @@ float wallH(vec2 q, out float occ){
       float hC = fract(ghH1*3.70 + ghH2*1.30 + 0.5);
       float st = 0.22 + 0.78*smoothstep(0.36, 0.04, abs(ghPq.x*(0.55 + 0.50*hB) - ghPq.y*0.60 + 0.40*hA - 0.22));
       float kL = 0.08 + 0.92*smoothstep(0.62, 0.90, hA);
-      float kM = smoothstep(0.48, 0.78, hB)*smoothstep(2.6, uCeil - 0.6, q.y)*(0.45 + 0.55*ghPq.y);
+      float kM = smoothstep(0.48, 0.78, hB)*smoothstep(2.6, uCeil - 0.6, q.y)*(0.45 + 0.55*ghPq.y)
+               *(0.30 + 0.70*ghMP);   // (repair 167c B: the moon's sheen on the panes that catch it)
       float kLk = kL*st*0.040;
+      /* (repair 167c B: and a few of the low panes that take the lamps give
+         back the lamp itself, a soft warm oval where its flame stands in the
+         glass, each pane's at its own place: the lamps stand below the glass,
+         so only in its lowest lights, and by the square of the lamps' light
+         there (main()), so only by the lantern) */
+      vec2 lr167 = (ghPq - vec2(0.28 + 0.44*hB, 0.30 + 0.40*hC))*vec2(4.2, 3.4);
+      float kR167 = step(0.55, hB)*kL*max(1.0 - dot(lr167, lr167), 0.0)*(1.0 - smoothstep(3.7, 4.5, q.y))*(1.0 - ghHeadZ);
       vec3 r167 = vec3(0.30, 0.40, 0.50)*0.034*kM*st
                 + vec3(1.00, 0.66, 0.38)*0.0055*(1.0 - kL)*(1.0 - 0.6*ghPq.y)*(0.4 + hB);
       /* the mist: a lower corner of the pane, its edge a soft wave */
@@ -14563,7 +14587,7 @@ float wallH(vec2 q, out float occ){
         float rf = (ghPq.y - y0)/rl + 1.0;
         float rdx = (ghPq.x - (rc + 0.30 + 0.40*rh)*0.25)*1.05;
         float rv = clamp(1.0 + 0.9*step(rf, 0.07) - abs(rdx)/max(gAAx, 1e-4), 0.0, 1.0)*(1.0 - 0.6*rf)
-                 *step(0.0, rf*(1.0 - rf))*step(0.45, rh)*max(kL - 0.08, kM);
+                 *step(0.0, rf*(1.0 - rf))*step(0.45, rh)*max(max(kL - 0.08, kM), 0.55*step(0.74, hC));   // (167c B: and down the misted panes)
         kLk *= 1.0 + 2.5*rv*st;
         r167 *= 1.0 + 2.5*rv*st;
         rDk167 = 0.55*rv*(1.0 - st);
@@ -14665,6 +14689,7 @@ float wallH(vec2 q, out float occ){
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
+      gGhLr = 0.10*kR167*g167;
     }
     gCol = mix(gCol, ghGlass, ghPane);
     gCol = mix(gCol, ghIron*(1.0 - 0.45*r75Sh)*(1.0 + 0.9*(1.0 - smoothstep(0.0, 0.03, abs(ghRibD + 0.02)))*ghRib), ghIronM);
@@ -16550,7 +16575,7 @@ void main(){
   /* (round 61 repair 167 A, B, see wallH: the garden's shapes darken the
      glass behind it, and each pane gives back its own light and the light
      the lamps lay on it, by its own catch) */
-  col = col*gGhDk + (gGhR + eG167*gGhLk)*uGain;
+  col = col*gGhDk + (gGhR + eG167*(gGhLk + gGhLr*mmLum(eG167)))*uGain;
 #endif
 #if MM_ROOMS == 12
   /* the hot room's steam, in wisps and in the plume off the stones: a veil
