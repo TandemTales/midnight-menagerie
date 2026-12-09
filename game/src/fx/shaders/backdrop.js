@@ -19342,7 +19342,8 @@ void main(){
 #if MM_R25W == 4
   float r44Sw = 0.5;        // (round 44 graft: the lawn's swathe, for its leaf drifts below)
   float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;
-  float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
+  float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;
+  float r171Cv = 0.0, r171Tv = 0.0, r171Rs = 0.0;   // (round 61 repair 171 A: the tufts' cover over this pixel, their drawn value, and how far they are drawn here -- for the light, below)   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -19573,10 +19574,11 @@ void main(){
       {
         float tRes = smoothstep(0.050, 0.012, mpp.x);
         if (tRes > 0.0) {
-          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, 1.0, mix(0.86, 0.10, r122BrI), 0.0);
+          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, mix(1.0, 1.6, smoothstep(0.004, 0.010, mpp.x)), mix(0.97, 0.45, r122BrI), 0.0);   // (repair 171 A: the tufts longer and closer, 1.0 -> 1.6 past a pixel of 4 mm (the nearest kept at 1.0, never a stamp a hand high) and 0.86 -> 0.97, a bare scar thinned to 0.45 not 0.10 -- a lawn of them, with the dark between)
           float tv = mix(0.16, tf.y, tf.x);
           pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
           r122Tip = tf.z*tRes;
+          r171Cv = tf.x; r171Tv = tf.y; r171Rs = tRes;
         }
       }
       /* ROUND 31: THE LAWN HAS TONE AND EDGES (both survey-4 judges: "give
@@ -24050,6 +24052,11 @@ void main(){
      most of the way to a deep moss, so a lamp on it reads green-gold and
      the moon green-blue; 0.55 -> 0.70 of the way, a little darker) */
   alb = mix(alb, vec3(mmLum(alb))*vec3(0.56, 1.12, 0.62)*0.90, 0.70*turf*(1.0 - r25Walk));
+  /* (ROUND 61 REPAIR 171 A: and a step colder and deeper -- the body's
+     value lowered WITH its hue, toward a blue-green, never toward a grey:
+     survey 44's neutral body read milky. The tufts' drawn light, below,
+     makes its lights) */
+  alb = mix(alb, alb*vec3(0.80, 0.92, 1.06), turf*(1.0 - r25Walk)*smoothstep(0.040, 0.018, mpp.x));
   alb = mix(alb, vec3(mmLum(alb))*vec3(0.84, 1.08, 1.10)*1.45, r122Tip*turf*0.60*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them)
   /* (round 61 repair 122 A: each fallen leaf its own colour of the withered
      palette -- repair 110's five: a red russet, the dun, an old gold, a
@@ -29785,6 +29792,25 @@ void main(){
     float pxY = max(mp, 1e-4);
     float onLawn = clamp(turf, 0.0, 1.0)*(1.0 - r25Walk);
     vec3 albY = alb;
+    /* ROUND 61 REPAIR 171 A: TURF, NOT FELT. Survey 55, both weakest-
+       judges, the lawn second-weakest in the house: "a grey-green felt",
+       "a flat olive felt (median 40)", "the grass has no tufts and no
+       outline anywhere. It is a soft noise" -- its darkest tenth 13.7, "so
+       the grass reads as fog". The tufts were drawn (repair 122 B's, from
+       r107Turf), but laid into the floor's pattern among the blades and
+       the swathes, where under the moon they came back a level or two
+       either side of the felt. Here a tuft's own drawn value goes on the
+       LIGHT this pixel has: the sward between the tufts near-black, each
+       blade dark at its root and at the light it had and over at its lit
+       tip -- the darks deepen, the tips do not dim -- wherever a tuft is
+       drawn, on the open turf and a bare scar's thin sward; never on the
+       walk's lit verge nor under a leaf, which keep the light they had;
+       and fading out past a pixel of 2 to 4 cm, where the tufts are under
+       a pixel and the distance's own felt is left as it was */
+    {
+      float k171 = r171Rs*smoothstep(0.040, 0.018, mpp.x)*(1.0 - clamp(2.0*r35Edge, 0.0, 1.0))*(1.0 - r122Lf)*smoothstep(0.50, 0.95, max(onLawn, r122Br*(1.0 - r25Walk)));   // (a bare scar too: its earth under the same thin sward)
+      col *= mix(1.0, mix(0.38 - 0.10*r122Br, 0.40 + (0.80 + 2.20*r171Tv)*r171Tv, r171Cv), k171);
+    }
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
        the walk among the graves, drawn with its roots in the lawn's own
        pattern, above -- where PYRITE's two straight lines ran away from the
