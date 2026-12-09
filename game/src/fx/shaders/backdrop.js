@@ -5125,6 +5125,10 @@ vec3 gGhGlassC = vec3(0.0);
    shapes behind it darken it) */
 float gGhLk = 0.0;
 float gGhLr = 0.0;   // (repair 167c B: a pane's reflection of the lamp itself, by the square of their light)
+/* (repair 167c C: the garden's distance (metres, outward), and its moon rim's
+   band and colour before its facing, which main() reads off that distance) */
+float gGhDS = 1e3, gGhRimB = 0.0;
+vec3 gGhRimC = vec3(0.0);
 vec3 gGhR = vec3(0.0);
 float gGhDk = 1.0;
 /* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
@@ -14540,7 +14544,7 @@ float wallH(vec2 q, out float occ){
          so only in its lowest lights, and by the square of the lamps' light
          there (main()), so only by the lantern) */
       vec2 lr167 = (ghPq - vec2(0.28 + 0.44*hB, 0.30 + 0.40*hC))*vec2(4.2, 3.4);
-      float kR167 = step(0.55, hB)*kL*max(1.0 - dot(lr167, lr167), 0.0)*(1.0 - smoothstep(3.7, 4.5, q.y))*(1.0 - ghHeadZ);
+      float kR167 = step(0.55, hB)*kL*max(1.0 - dot(lr167, lr167), 0.0)*clamp(5.6 - 1.25*q.y, 0.0, 1.0);
       vec3 r167 = vec3(0.30, 0.40, 0.50)*0.034*kM*st
                 + vec3(1.00, 0.66, 0.38)*0.0055*(1.0 - kL)*(1.0 - 0.6*ghPq.y)*(0.4 + hB);
       /* the mist: a lower corner of the pane, its edge a soft wave */
@@ -14608,6 +14612,7 @@ float wallH(vec2 q, out float occ){
         float gpx = max(max(gAAx, gAAy), 1e-4);
         float pcx = abs(gx - (floor(gx/5.6) + 0.5)*5.6);
         float dS = gy - 2.75 - 0.40*step(pcx, 0.24) - 0.06*step(pcx, 0.30);
+        float dW167 = dS;
         /* (round 61 repair 167b C, both 167 judges: a silhouette "sits right
            behind a hanging basket, so the basket partly merges with it", and
            in the vinery "crowds behind the hanging vine garland". Where a
@@ -14648,9 +14653,10 @@ float wallH(vec2 q, out float occ){
            on its moonward edge as a cool rim a pixel or two wide inside its
            outline, never beyond it (no halo); and the crown's outer leaf
            masses each sit a step lighter or darker than the next by their
-           own hash. The moon stands high to the left (mD167). */
-        vec2 mD167 = vec2(-0.55, 0.835);
-        float fS = 0.0, vS = 0.0;   // (the nearest part's facing to the moon, and its leaf mass's own step)
+           own hash. The moon stands high to the left; the facing is read
+           in main() off the distance's own derivatives, in uniform control
+           flow (a distance is smooth across a quad). */
+        float vS = 0.0;   // (the nearest crown's leaf mass's own step)
         {
           float c = floor(gx/3.6);
           float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
@@ -14689,11 +14695,8 @@ float wallH(vec2 q, out float occ){
           float dT = max(abs(xt) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y);
           d += kz;
           float pT = step(dT, d);
-          float fT = mix(dot(v/(rr*max(lv, 1e-3)), mD167), sign(xt)*mD167.x, pT);
           d = min(d, dT) + 1e3*step(th, 0.18);
-          float pk = step(d, dS);
-          fS = mix(fS, fT, pk);
-          vS = mix(vS, hL*step(0.62, lv)*(1.0 - pT), pk);
+          vS = hL*step(0.62, lv)*(1.0 - pT)*step(d, dS);
           dS = min(dS, d);
         }
         float pc = floor(gx/7.7);
@@ -14709,23 +14712,22 @@ float wallH(vec2 q, out float occ){
         float fs = fract((atan(pv.y, pv.x) + 0.42*pr*sign(pv.x))/0.8976 + hp) - 0.5;
         float LF = 1.7 + 0.5*fract(hp*7.9);
         float dF = max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz;
-        /* (167c C: a frond's edge faces round the crown, its trunk's across) */
-        float fP = mix(sign(xp)*mD167.x, dot(vec2(-pv.y, pv.x), mD167)*sign(fs)/max(pr, 1e-3), step(dF, dP));
         dP = min(dP, dF) + 1e3*step(hp, 0.35);
-        float pkP = step(dP, dS);
-        fS = mix(fS, fP, pkP);
-        vS *= 1.0 - pkP;
+        vS *= step(dS, dP);
         dS = min(dS, dP);
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
-        /* (167c C: the moon's rim, the pixel or two inside the moonward edge) */
-        float rim = sil*clamp((dS + 2.0*gpx)/gpx, 0.0, 1.0)*smoothstep(0.35, 0.85, fS)*(1.0 - 0.55*mist);
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
         vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ));
-        r167 += sky*((1.0 - sil)*(1.0 - 0.55*mist) + 1.6*rim) + vec3(0.012, 0.016, 0.022)*rim;   // (the rim: the sky's own light, more of it)
-        gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*(1.0 - 0.8*rim)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
+        r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
+        gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
+        /* (167c C: the moon's rim, the pixel or two inside the outline --
+           its band here, its facing in main(); its light the sky's own, more) */
+        gGhDS = dS;
+        gGhRimB = sil*clamp((dS + 2.0*gpx)/gpx, 0.0, 1.0)*(1.0 - 0.55*mist)*g167*step(dS, dW167 - 1e-4);   // (not the wall's coping: no ruled line)
+        gGhRimC = sky*1.6 + vec3(0.012, 0.016, 0.022);
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
@@ -16615,7 +16617,12 @@ void main(){
   /* (round 61 repair 167 A, B, see wallH: the garden's shapes darken the
      glass behind it, and each pane gives back its own light and the light
      the lamps lay on it, by its own catch) */
-  col = col*gGhDk + (gGhR + eG167*(gGhLk + gGhLr*mmLum(eG167)))*uGain;
+  /* (round 61 repair 167c C, see wallH: the garden's moon rim on the edge
+     whose outward normal -- the distance's own gradient -- looks to the
+     moon, high to the left; it takes back most of the silhouette's dark) */
+  vec2 gd167 = vec2(dFdx(gGhDS), dFdy(gGhDS));
+  float rim167 = gGhRimB*smoothstep(0.35, 0.85, dot(gd167, vec2(-0.55, 0.835))/max(max(gAAx, gAAy), 1e-6));   // (|gd| is the wall's pixel)
+  col = col*mix(gGhDk, 1.0, 0.8*rim167) + (gGhR + eG167*(gGhLk + gGhLr*mmLum(eG167)) + gGhRimC*rim167)*uGain;
 #endif
 #if MM_ROOMS == 12
   /* the hot room's steam, in wisps and in the plume off the stones: a veil
