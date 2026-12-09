@@ -5505,3 +5505,65 @@ The heap lost 1-3:
 - The animals in the stalls as readable shapes with lit fur, not eyes only (judges 1, 4).
 - The far-left and far-right floor and wall edges, which still fall to near-black (judges 2, 3).
 - Contact shadows under the bales (judge 4): not done, by the standing rule.
+## Repair 168c: the foyer parlour's damask drawn so it reads, a double moulding inside each bolection, and the outer bays a readable dark (4-0 over four judges, by 2, 2, 2 and 1; merged)
+
+**Brief.** `C:/UILOOP/s22/BRIEF-168c.md`, from 168b's judges: the damask "barely visible", 4-9 levels off its ground; a double moulding; the outer bays near-black slots. Branch `ui/r61-repair168c`, built on `1222d1f6`.
+
+**What draws it.** The parlour wall's `main()` in program 1, under MM_P168. The gallery and stair wall programs compile to byte-identical HLSL. No new variant, no new noise taps.
+
+**What changed**
+- `c29a1148` A, the damask that reads:
+  - 168b's albedo lift is gone.
+  - The same tap's figure (`dmF168`) and brush edge (`dmE168`) are kept per panel, at strength (0.75 + 0.25 hash)(0.70 + 0.30 wear).
+  - The figure is laid after the lamps are summed. In a field whose own light is low it is a deeper wine than the ground (x0.60, 0.40, 0.42). In a lit field it catches the lamps (x1.95, 1.60, 1.22).
+  - Which way the figure goes is read from the field's own light, with the grain divided out (`gf168`). It turns over smoothstep(0.028, 0.036), and no panel's field sits in that turn.
+  - Fields only; the stiles, mouldings and frieze never take it.
+- `8c7047ea` B, a double moulding. Inside each bolection:
+  - a groove at -0.100 to -0.125 m, x0.38 under any light;
+  - a half-round bead at -0.125 to -0.175 m. Its halves take the outer and inner arrises' light against `v168`, and its crest adds +0.35, all by coverage.
+  - The grain stops at the bead, and the damask stays inside it.
+- `b288a6bd` C, the outer bays a readable dark: inside the bead, in the darkest fields, light is multiplied by 1 + 1.50 (1 - smoothstep(0, 0.020, lum))(1 - 0.5 dmF)(1.08, 0.94, 0.72). It is monotone, lifts the ground fully and the figure by half, and keeps the oak warm.
+
+**Measured, TIP -> 168c**
+
+| Panel | Figure step (figure minus ground) | Field mean |
+|---|---|---|
+| Flanking left | +4.9 -> +23.2 | — |
+| Flanking right | -1.7 -> +16.5 | — |
+| Left outer bay | — | 5.9 -> 11.8 |
+| Left inner bay | — | 9.3 -> 16.9 |
+| Right outer bay | — | 9.7 -> 15.5 |
+
+168b's judges had measured the figure step at 4-9 levels.
+- The outer bays' p10 rose 0.8-2.5 levels.
+- The mouldings' lit p97 and dark p3 held within 1.3 levels.
+- The stiles' lit edges held within 0.3 levels and stayed as straight (sd 0.17-0.36 px).
+- 27,425 px changed, all in y 63-201. passages:passage and the other foyer kinds changed 0 px.
+
+**Budget, tests and noise**
+- Slots 3748 -> 3790 (+1.1%).
+- Link x1.018 paired over 12 alternated rounds (2.35 -> 2.40 s).
+- Tests: link-queue 104/0, room-mood 340/0, foyer 66, foyer-presentation 6, grounding and steam-deck all pass.
+- The parlour captured twice at the tip: 0 px between.
+
+**Judging.** Four judges, blind and unprimed (`docs/ui-pass/PAIRED-r61-repair168c-judge1.md` to `-judge4.md`), all voted for 168c:
+- judge 1, by 2: "the tall upper wall panels on the far and side walls carry a drawn damask (fleur-de-lis in a lattice of circles, with an inner bead moulding) in B, where A's are empty, mottled brown boards";
+- judge 2, by 2: the dark outer panels lifted "off near-black (mean luminance about 10 -> 15, p10 3.7 -> 5.7) without going milky";
+- judge 3, by 2: the panel "reads as a framed silk inset";
+- judge 4, by 1: the lit panels' local contrast 4.6 -> 8.2 and 4.7 -> 7.6.
+
+**Named next**
+- **The lit panels' damask** is one flat, even-valued stencil, a little lighter than the wall. It wants sheen toward the candles and chandeliers, wear, and a darker ground (all four).
+- **The dark side panels' pattern** barely reads. It is drawn dark-on-dark where the lit panels are light-on-dark, "so the two sides do not read as the same fabric" (judge 3). It wants a faint gilt line or sheen (all four).
+- **The fleurs** are soft blobs at 1x, one stamp in every cell, and every panel cuts the top fleur at its rail. They should vary in phase and scale per panel (judges 1-4).
+- **Also named:**
+  - the frieze and the lower wainscot boxes are still bare boards (judge 1);
+  - the pediment edges above the arches are stair-stepped (judge 4);
+  - the far wall's plaster is hazy (judge 4).
+
+These are briefed as 168d.
+
+Merged as `4e65b35c` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; foyer 66 passed; foyer-presentation, grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in foyer:parlor, gallery and stair, and in passages:passage. Against the branch's TIP, the parlour's 27,425 px are all the branch's own change.
+- **Capture noise:** the parlour captured twice, 0 px between.
