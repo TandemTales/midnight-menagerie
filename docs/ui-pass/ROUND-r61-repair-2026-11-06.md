@@ -5739,3 +5739,45 @@ Merged as `19a2118d` (clean), verified on the base worktree:
 - **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in all three graveyard kinds. Against the branch's TIP, every changed pixel is the branch's own change: 135,387, 173,162 and 163,742 px.
 - **Control:** foyer:parlor 0 px against 169b's verified tip. Its 27,423 px against the branch's TIP are 168c's, merged after `dfdf240c`.
 - **Capture noise:** graveyard:yard captured twice, 0 px between.
+
+## Repair 168d: the parlour's damask one fabric with a sheen, crisper fleurs, each panel its own cut (tied 2-2 over four judges; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168d.md`. It answers 168c's judges: the lit panels were one flat stencil, the dark panels' pattern was dark-on-dark, the fleurs were soft, and every panel was cut the same. Branch `ui/r61-repair168d`, three commits on `94204cdf`, in the parlour wall's `main()` (program 1, under `MM_P168`), with one line each in `subjChimney` and `mmDamask`. The gallery, stair and control wall programs compile to byte-identical HLSL. No new variant and no new taps.
+
+- **A, `597a540e`: one fabric.** 168c's two-way figure and its turn are gone. Every panel takes `col *= mix(ground, figure, dmF168)`.
+  - The figure is a gold thread over its ground everywhere, rising with the field's own light.
+  - The ground inside the bead is a deep wine-oak, x(0.92, 0.85, 0.87).
+  - 168c C's darkest-field lift now lifts the figure with the ground, at 1.30 (was 1.50).
+- **B, `827b1765`: crisper and cut per panel.** `mmDamask` exports its distance, and inside the panels the figure is drawn by pixel coverage, as the bead is. Each panel takes its own phase from the field's top and its own scale, 0.92-1.08.
+- **C, `1d97d8ec`: wear.** Toward the lower corners, and down one side chosen by hash, the stroke thins and weakens. The two panels beside the fireplace wear on their outer side.
+
+**Measured, TIP -> 168d (actors and motes off).**
+
+| Panels | Step (figure minus ground) | Field mean |
+|---|---|---|
+| The four dark bays | -7.7 to -10.3 -> +5.9 to +8.4 (the figure now lit over its ground) | within +1.3 of TIP's |
+| Lit panels beside the fireplace | +24.7 -> +22.9 and +18.3 -> +28.4 | 112.9 -> 103.4 and 112.6 -> 104.2 (ground 108.1 -> 98.1 and 110.6 -> 97.8) |
+
+- **Edges:** sharper in the dark bays (0.50-0.76 -> 0.95-1.25 per level of step); on the lit panels one rose and one fell.
+- **Cut phase:** spread from 0.04 apart to six different phases.
+- **Elsewhere:** 16,712 px changed, all in y 63-197. Gallery, stair and control 0 px.
+- **Budget:** slots 3790 -> 3846 (+1.5%); link x1.025 paired over 12 alternated rounds (2.34 -> 2.41 s), under 4 s.
+- **Tests:** link-queue, room-mood, foyer 66, foyer-presentation, grounding and steam-deck all pass.
+- **The builder named its own shortfalls:** the dark bays' thread is still faint at 1x, and the lit ground fell 10-13 levels, more than "a little".
+
+**Judging.** Four judges, blind and unprimed, on the parlour (`docs/ui-pass/PAIRED-r61-repair168d-judge1.md` to `-judge4.md`). It tied 2-2, every vote by 1, and is not merged. The judges split on which panels they weighed.
+- **For 168d** (judges 1 and 2), the dark panels: 168d draws "a crisp lit ogee trellis with fleurs-de-lis inside, where A leaves soft, smeared dark discs" (judge 2). 168c's dark-panel damask reads as "soft, blotchy dark roundels that read as smudge" (judge 1).
+- **For TIP** (judges 3 and 4), the lit panels and the scale: TIP's "bold fleurs-de-lis read as a pattern at game size", where 168d's "finer, thinner pattern goes nearly blank on the dark panels and a little dimmer and fussier on the lit ones" (judge 3). 168d's lit panels are "dimmed about 8 levels with smaller motifs" (judge 4).
+- **Every judge** found 168d's dark-panel thread too faint to read at 1x. Even its supporters said "at 1x the lines are so faint that the panels read nearly plain" (judge 2).
+- **The lit panel left of the fireplace** went to TIP with every judge who split it out: bolder, larger, brighter. 168d's half-motifs are sliced at both side edges.
+
+**What it says.** The two halves pull against each other.
+- What lost: 168d's change to the lit panels, a darker ground and a smaller motif. It is "lower the lit" again, and a finer motif than reads at game size.
+- What was liked: 168d's change to the dark panels, a lit thread in place of dark discs. It is too faint to carry.
+
+**Named next, briefed as 168e.**
+- Keep 168c's lit panels exactly, with their bold size, brightness and ground.
+- In the dark panels only, draw the lit gilt thread at 168c's bold motif size, a step stronger, coloured rather than brightened (judges 1-4).
+- Centre the motifs in their rings, never sliced at a panel's side edge (judges 2, 4).
+- Draw something in the two blue-black arch openings: a lit hall beyond, a door leaf (judges 1, 2, 4).
+- Contact shadows under the near chairs and the candelabrum (judges 3, 4): not done, by the standing rule.
