@@ -14226,7 +14226,18 @@ float wallH(vec2 q, out float occ){
     float ghH1 = mmHash21(ghPi + uSeed*3.3), ghH2 = mmHash21(ghPi*1.7 + 4.1 + uSeed);
     vec2 ghPq = vec2(fract(q.x/1.05), fract((q.y - 0.9)/1.35));
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
-    ghGlass *= 0.80 + 0.40*smoothstep(1.0, uCeil, q.y);
+    /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
+       judges on the back glass: "one band of grey-teal ... nothing at the
+       top or bottom of the range", "a pale, milky dark", lightest at the
+       top. The night beyond the glass deepens now from the moonlit
+       blue-grey low over the garden wall to a near-black indigo at the top
+       of the glass and in the heads: the glass's own night colour and the
+       sky seen through it both take the height, the hue turning toward
+       indigo as it darkens (a neutral dark reads milky), so the band has
+       its darkest dark, and the horizon keeps its value. Each pane's own
+       value (its hashes, and what it catches) rides on it. */
+    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ);
+    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167);
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
        three lit at random: that read as a checkerboard) */
@@ -14646,7 +14657,9 @@ float wallH(vec2 q, out float occ){
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
-        vec3 sky = mix(vec3(0.004, 0.007, 0.008), vec3(0.020, 0.029, 0.041), smoothstep(2.6, uCeil + 0.4, gy));
+        /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
+           upward to the indigo of kSk167, see the glass above) */
+        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), smoothstep(2.8, ghSP - 1.2, gy)*(1.0 - 0.25*ghHeadZ));
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
         gGhDk = (1.0 - 0.50*sil*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
       }
@@ -14669,7 +14682,7 @@ float wallH(vec2 q, out float occ){
     gGhPane = max(gGhPane, r73Bk);
     /* the moon in the old glass */
     gGhEmit += vec3(0.42, 0.52, 0.60)*0.040*ghSheen*ghPane*(1.0 - ghCrack)
-             + vec3(0.30, 0.40, 0.46)*0.010*ghPane*smoothstep(1.5, uCeil, q.y);
+             + vec3(0.30, 0.40, 0.46)*0.006*ghPane*(1.0 - kSk167);   // (repair 167c A: the night's glow low, not high)
     /* (round 61 repair 73) the basket over the iron and the glass, and the
        light the lanterns below lay on it and on the iron's lower edges */
     gCol = mix(gCol, r73C, r73Bk);
