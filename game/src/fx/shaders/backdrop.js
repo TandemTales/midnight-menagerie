@@ -50160,6 +50160,7 @@ float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plan
 #define SB165E 0.60   /* (repair 165e A: the face's top clusters where the crown sits back, the moon on them) */
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
 float gCb165e = 0.0;
+#define CE165F vec3(0.35, 0.48, 0.36)   /* (repair 165f D: a run's end face, from (0.38, 0.46, 0.42): its value, in the face's green) */
 #define MK165F 1.6   /* (repair 165f C: the low moon on a far face's clusters' lit sides, how much...) */
 #define MT165F 0.040  /* (...under what lit value it reaches, falling to nothing there...) */
 #define MC165F vec3(0.52, 0.72, 0.48)   /* (...and its colour: the moon's own cool grey-green, in the leaf's green) */
@@ -53762,7 +53763,7 @@ void main(){
     vec3 yew = hzC*(lum*1.05 + 0.018)*1.55;
     yew *= mix(0.84 + 0.30*blotch, 1.0, gapP);
     yew *= mix(0.45 + 1.10*gYewCl, 1.0, gapP);
-    yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), gYewClWP*0.80);   // (round 47: a dead clump)
+    yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), gYewClWP*0.80*(1.0 - gYewEnd165));   // (round 47: a dead clump; repair 165f D: none on a run's end, where the lamp burned it brown)
     /* (round 61 repair 101: a pocket between the clusters holds its GREEN,
        never black; a twig end in it, old wood a little lighter than its dark) */
     yew *= mix(vec3(1.0), vec3(0.78, 1.0, 0.84), gTf101PkP*(1.0 - gapP));
@@ -53781,7 +53782,10 @@ void main(){
     yew *= mix(vec3(1.0), CB165F, gCr165f*(1.0 - smoothstep(0.62, 1.0, gYewCl))*(1.0 - clamp(1.5*gAr165b, 0.0, 1.0)));
     /* (round 61 repair 165 A: the run's end face, turned from the moon and
        the lamps, a clear step under the face -- its green held) */
-    yew *= mix(vec3(1.0), vec3(0.38, 0.46, 0.42), gYewEnd165);
+    /* (round 61 repair 165f D: in the face's own green -- the grey-blue of it
+       read, under the lamp beside the gate, as brown blobs stuck to the
+       hedge, repair 165e's judge 1) */
+    yew *= mix(vec3(1.0), CE165F, gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
     yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
@@ -54718,7 +54722,11 @@ void main(){
      leaf's green-gold (0.68, 1.18, 0.42) x YL101B, so the col below carries
      it exactly as 165b's own line did -- one live value and one vec3 add
      fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
-  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*max(diff.r - diff.b, 0.0)*gTf101LP);
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*max(diff.r - diff.b, 0.0)*gTf101LP*(1.0 - gYewEnd165));   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs)
+  /* (round 61 repair 165f D: and the lamps' gloss on a run's END the same
+     green-gold, not the lamp's own warm white -- on the end beside the gate
+     it was the tan of the "isolated brown blobs") */
+  spec = mix(spec, vec3(mmLum(spec))*vec3(0.84, 1.06, 0.46), YL101K*yl101*gYewEnd165);
 #endif
 
   /* Round 2 shipped "diff * 1.45" on top of a 2.6x authored gain — a lift no
