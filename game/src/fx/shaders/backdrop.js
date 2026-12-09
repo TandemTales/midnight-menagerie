@@ -34726,6 +34726,12 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
              * (0.78 + 0.44*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
              * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
+    /* (round 61 repair 165f E: where a cluster ends over the one behind it
+       -- its disc's edge, TF101T, with no pocket between -- the last pixel of
+       it is shared: half its own tone and half the face's mean, so the edge
+       is covered across that pixel and does not stair-step; a pixel and no
+       more, and none where the pocket already draws it) */
+    tn = mix(tn, 0.93, 0.5*(1.0 - clamp((cl - TF101T)*apx, 0.0, 1.0))*smoothstep(0.6, 1.0, v));
     tn = mix(0.30*(1.0 + 0.40*mh102), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
     /* a twig end: a short stub out from under the nearest cluster, down
        and out from its lower margin, one in three -- only a pocket shows it */
@@ -51868,7 +51874,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float ov165e = max(step(0.52, h1e)*(0.45 + 0.55*fract(h1e*13.1))*sqrt(max(1.0 - t1e*t1e, 0.0)),
                          step(0.58, h2e)*(0.45 + 0.55*fract(h2e*13.1))*sqrt(max(1.0 - t2e*t2e, 0.0)));
       pe165 -= ov165e*max(OV165E, OP165E*mp);
-      float pl165 = smoothstep(pe165 - 0.7*mp, pe165 + 0.7*mp, m.y)*step(m.y, topBP + 0.10);
+      /* (round 61 repair 165f E: the crown's lower edge covered in SCREEN
+         pixels, mmCover -- a smoothstep over the vertical metre gave a raked
+         or rounded stretch of it less than a pixel, and it stair-stepped at
+         1280x800, repair 165e's judges 3 and 4) */
+      float pl165 = mmCover(m.y - pe165)*step(m.y, topBP + 0.10);
       /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
          with 165's plane in: "no lit top plane", "the top a slightly brighter
          strip". The plane lit a step more all along it (0.70 from 0.52 at
