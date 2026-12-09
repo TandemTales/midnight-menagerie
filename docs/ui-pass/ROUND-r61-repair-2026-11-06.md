@@ -5408,3 +5408,100 @@ Named next by all four judges, for any later hedge round:
 - judges 2 and 3 asked for a darker under-shadow or a cast shadow under the cap: the step is the hedge's own form, but a cast shadow is not done, by the standing rule.
 
 B goes on alone as 165h (A removed as a new commit), judged again.
+## Repair 165h: the hedge's crown edge alone, a lit lip over a firmer dark step (12-0 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165h.md`. 165g lost 0-12 on its masses, but three of the four judges preferred its crown edge (B) where they looked at it on its own. Judge 4 asked for "the crisp, lit crown lip from the other build ... (keep the face detail)". Branch `ui/r61-repair165h`, on 165g's tip `cdf71077`, which is built on `7ce3fe11`.
+
+- `0ba011a6` takes 165g A out as its own commit, without rewriting history. Everything `d5a90057` added is gone: `yewMass165g` and its defines, `gSh165g`, the gathering through `mh102`, and the mass factor on the lit colour. B used none of it. `git diff 7ce3fe11` is exactly B's 29 added and 5 removed lines.
+- B as built in 165g (`cdf71077`):
+  - The lit lip is the crown plane's last 2.6 px (was 1.8), each clump its own strength 0.75-1.15, 0.95 on the paint (was 0.60).
+  - The dark step is 3.0 of its depth (was 2.6), with a sat-back stretch at 0.80 of an overhung one (was 0.50/0.35).
+  - 165e's moon on the top clusters now starts 3 px under the edge.
+
+**Measured, TIP -> 165h.** Below the step band, the faces are TIP's pixels: 0 px on hedge, walk and fountain, and 71 of 86,411 on the gate, all within B's reach. Face mean, p10 by fifths and local contrast all equal TIP's within 0.1.
+
+| Run | Lit lip p90 | Step mean |
+|---|---|---|
+| Hedge | 117.5 -> 130.8 | +52.3 -> +66.4 |
+| Walk | 103.3 -> 115.0 | +46.2 -> +58.1 |
+| Gate right | 79.1 -> 93.4 | +24.2 -> +37.4 |
+| Gate left | 108.8 -> 116.0 | +43.9 -> +54.8 |
+
+**Budget.** Slots 9221 -> 9227 (+0.07%). Link x0.997 median over 14 alternated rounds. On a quiet machine 165h took 9.95 s against TIP's 10.20 s, under 12 s, which settles 165g's open item.
+
+**Tests.** link-queue, room-mood, hedge-maze 42, grounding and steam-deck all pass. Control 0 px. Captures repeat exactly.
+
+**Judging.** Four judges, blind and unprimed, on hedge, walk and gate (`docs/ui-pass/PAIRED-r61-repair165h-judge1.md` to `-judge4.md`). 165h won all twelve votes, each by 1. Every judge found the same single difference, a band 2-5 px tall along the crown's lower edge:
+- the crown "reads as an overhanging ledge with a lit edge rather than a soft blur into the shadow" (judge 4);
+- "the clipped top reads as a ledge with a front and an underside" (judge 1);
+- the measured vertical step across the edge was 16.4 vs 12.5, 14.9 vs 12.1 and 16.7 vs 14.0 (judge 2).
+
+**Named next.**
+- By all four judges: the lip is one even width and value along its whole length, so it reads in places as a traced outline. Judge 2 called it "a continuous neon-green contour" on the hedge room's right wall. It should break, thicken and thin, and be brighter toward the moon and the lamps (judges 1, 3, 4).
+- By all four judges: the faces below are still near-black blobs of one stamp.
+- By fewer judges:
+  - the stems above the crown glint like scratches (judge 4);
+  - the crown's top plane is soft and milky (judges 2, 3);
+  - a cast shadow under the cap (judge 2): not done, by the standing rule.
+- The lip and the faces' gaps are briefed as 165i.
+
+Merged as `8aa84fc5` (clean), verified on the base worktree:
+- **Suites:** link-queue 104 variants, 0 failures; room-mood 340 rooms, 0 failures; hedge-maze 42 passed; grounding and steam-deck pass.
+- **Captures, actors and motes off:** the merged tip against the branch's after is 0 px in hedge:hedge, walk, gate and fountain. Against the branch's TIP, every changed pixel is the branch's own change: 2,198, 1,814 and 1,647 px, and 0 in the fountain.
+- **Control:** foyer:parlor 0 px, also against 168b's verified tip.
+- **Capture noise:** hedge:hedge captured twice, 0 px between.
+## Repair 170b: the kennels' bars lit by one lamp rule with a dark side on every rod, and the near heap's crest gaps dark again (0-4 over four judges, every vote by 1; both parts lost; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170b.md`, from 170's judges:
+- "the bars lit by one lamp-driven rule with a shadow side on each rod, not bright pens beside dead ones or near-white lines" (all four);
+- "the near heap's crest going milky beige, its gaps to stay dark" (judges 2, 4).
+
+Branch `ui/r61-repair170b`, built on `dfdf240c`.
+
+**What was built**
+
+- `f08d01b9` A, the bars by one light, in the kennels wall program (MM_ROOMS 15, `kennelWallH`). The light is `lR = 1.4/(1.4 + 1.6 lpx0^2 + 0.3 ldy^2)` from the nearest lantern: 0.8 beside it, about 0.1 between two lanterns, never 0.
+  - The rod stripe went from `lampC*(0.10+0.62cI)` to `lampC*(0.05+0.85lR)`.
+  - The ink on each rod's shadow side went from 0.5 to 0.85.
+  - The posts' lit faces now follow `lR` too.
+  - **Effect on the rods:** they now fall with distance in every bin, from 107 near a lantern to 27 far from one; on TIP they read 147, 133, 29, 22, 33 and 15. Rods between lanterns rose 8.8 -> 26.8, 29.9 -> 44.0 and 13.5 -> 22.2.
+  - **Effect on the brightest:** they fell. The rod max went 192 -> 148, the light toward the lamps 65.2 -> 56.8 and 58.3 -> 49.6, the stall row's p97 119.3 -> 109.0, and its local contrast 21.3 -> 19.5. The builder flagged this as a dimming risk.
+- `9137133f` B, the heap's crest gaps dark, in the straw floor (MM_RUGK 6). The gaps in 170 C's thinning band take `mass *= 1 - 0.62 band`. The crest's median went 40.5 -> 25.8, close to the 27.0 it had before 170.
+- C, the bales: tried and reverted. It changed only 1,600-2,100 px, and nothing read differently at 1x except a darker end face.
+- D, the far bays: no separate part, because A's rule already reached them.
+
+**Budget, tests and control**
+
+- Slots: w15 +0.45% and f6 +0.09%.
+- Link: x0.984 paired on w15 and x1.017 on f6.
+- Tests: link-queue, room-mood, kennels 69, grounding and steam-deck all pass.
+- Control: 0 px.
+
+**Judging**
+
+Four judges, blind and unprimed (`docs/ui-pass/PAIRED-r61-repair170b-judge1.md` to `-judge4.md`), all voted for dev, each by 1.
+
+The bars lost with every judge. Dev's cone, bright pools under each lamp, read as lamplight on metal rods:
+- dev's bars "catch the lamps as separate lit round rods in pools under each lamp and drop to dark between them, where A's are dimmer and blend into the stalls" (judge 1);
+- 170b's rods were "flat, dull brown strokes that sink into the pen behind" (judge 3);
+- "each rod catches the lamps as a lit round metal bar against a darker stall behind it (changed-pixel p90 93 -> 120)" (judge 4).
+
+Judge 2 measured the cost between the lamps in dev: its rods under luminance 10 rise from 8.6% to 15.1% there. They still preferred dev.
+
+The heap lost 1-3:
+- Judges 1, 2 and 4 preferred dev's warm fill: dev's heap "reads as one mound with a lit crest. A's rim is scattered strands over black holes" (judge 2, changed pixels under 10: 13.1% -> 1.8%).
+- Judge 3 preferred 170b's darker gaps there, "nearly even", but still gave the room to dev on the bars.
+- All four still find dev's fill "a little soft and smudgy, like a glow rather than drawn straw" (judge 1).
+
+**Lessons**
+
+1. Never dim the brightest of a repeated lit object to even it out. The bright pools are what read as lamps. The fault was the dead rods between them, and they should be lifted without lowering the pools.
+2. As with 171's lawn, darkening the gaps under lit marks to black loses. A fill that reads too soft should be answered with drawn strands over it, not by taking the fill away.
+
+**Named next, for any later kennels round**
+
+- The stall bars' highlights: brighter toward the lamps and broken where a bar is in shadow or crosses an animal, and the bars between the pools lifted off black. Dev's pools must keep their brightness (judges 1, 2, 3).
+- The straw stalks varied in length, width and value and set down into the heap. Its gaps should be deep brown, not black and not a glow (judges 1, 3, 4).
+- The animals in the stalls as readable shapes with lit fur, not eyes only (judges 1, 4).
+- The far-left and far-right floor and wall edges, which still fall to near-black (judges 2, 3).
+- Contact shadows under the bales (judge 4): not done, by the standing rule.
