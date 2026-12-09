@@ -12934,8 +12934,9 @@ float kennelWallH(vec2 q, float qpx, out float occ){
          darker again, in the cone too, so the rack and its hay are dark
          shapes in the stall's own shade and the bars stand on dark) */
       /* (round 61 repair 170 A: and darker again -- the stall's back the
-         darkest thing in the row, a step up only in the lantern's cone) */
-      col *= 1.0 - barZ*(0.88 - 0.20*clamp(cone*1.6, 0.0, 1.0));
+         darkest thing in the row, a step up only in the lantern's cone;
+         170 B: there its lantern's light on it, falling off with the cone) */
+      col *= 1.0 - barZ*(0.88 - 0.30*clamp(cone*1.6, 0.0, 1.0));
       /* (round 61 repair 161c B -- 161b's pair judge 1: "paint visible stall
          contents (bedding, a trough, a back board) behind them"; survey 50:
          "animals, hay racks or blankets you can name". Behind the bars each
@@ -12956,7 +12957,13 @@ float kennelWallH(vec2 q, float qpx, out float occ){
       float itm = 0.0, itS = 0.0, pkM = 0.0, pkS = 0.0, pkJ = 1.0, stE = 1.0;
       {
         float cI = clamp(cone*1.6, 0.0, 1.0);
-        float fI = 0.55 + 0.45*cI;
+        /* (ROUND 61 REPAIR 170 B -- survey 55's judge 1: "one flat ochre wash.
+           The hanging lamps don't light their stalls." What each stall holds
+           lit by ITS lantern: under the lantern's cone a clear step up, so the
+           two stalls either side of each lantern stand lit and the stall
+           between two lanterns keeps the light it had -- the row lit by the
+           lamps you can see, not one even light along it) */
+        float fI = 0.55 + 0.75*cI;
         float kd = fract(sk*29.3);
         float im = fract(sk*7.9) < 0.5 ? -1.0 : 1.0;
         float ix = sx*im - 0.60;
