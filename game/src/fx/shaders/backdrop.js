@@ -31959,9 +31959,20 @@ vec3 gyWeather(vec3 c, vec2 q, float px, float seed, float foot){
    over; and the grass is at the ground's value and colour at its roots --
    gyTuftLit, and the tint beside it -- and lighter and greener only toward
    its tips.) */
+/* (ROUND 61 REPAIR 171 D, survey 55's weakest-judge 2: each headstone
+   "ending in a pasted bright-green moss strip", "a repeated stamp" along
+   every base and slab. Each stone grows its own run of it now, off its
+   seed: where along the foot it is thickest -- its middle off the stone's
+   -- how far it reaches, from under half the foot to all of it, and the
+   gaps in it, a hand or so of bare foot between one stretch and the next,
+   many on one stone and none on another; past its reach and in a gap only
+   a finger of it, so the turf's own tufts still break the foot) */
 float gySward(vec2 q, float hw, float seed, float px){
+  float g1 = mmHash11(seed*5.37 + 0.9), g2 = mmHash11(seed*2.71 + 3.3), g3 = mmHash11(seed*9.13 + 1.7);
+  float gOn = step(g3*0.60, mmHash11(floor(q.x/0.075 + seed*3.0)*1.31 + seed));
+  float gEx = (1.0 - smoothstep(0.30 + 0.62*g2, 0.58 + 0.62*g2, abs(q.x - (g1 - 0.5)*0.70*hw)/hw))*gOn;
   float pt = 1.0 - abs(sin(q.x*61.0 + seed*7.0 + 1.3*sin(q.x*17.0 + seed)));
-  float h = 0.050 + (0.020 + 0.060*(0.5 + 0.5*sin(q.x*9.0 + seed*5.0)))*pt*(0.35 + 0.65*abs(sin(q.x*23.0 + seed*3.0)))*(1.0 - smoothstep(0.72, 1.0, abs(q.x)/hw));
+  float h = 0.014 + 0.036*gEx + (0.020 + 0.060*(0.5 + 0.5*sin(q.x*9.0 + seed*5.0)))*pt*(0.35 + 0.65*abs(sin(q.x*23.0 + seed*3.0)))*(1.0 - smoothstep(0.72, 1.0, abs(q.x)/hw))*gEx;
   return max(q.y + 0.012 - (1.0 - smoothstep(0.009, 0.014, px))*h, -q.y);
 }
 float gyTuftLit(vec2 q, float hw, float kq, float px){
@@ -32298,7 +32309,7 @@ float wfHeadstone(vec2 q, float px, float seed, float kq, bool paint){
   /* (the blades at their own light, dark at the roots) */
   gWgShade = mix(shd, gyTuftLit(q, W*1.30, kq, px), gr);   // (repair 53: the blades' tips in the moon; repair 57: gyTuftLit)
   gGyGrass = gr;
-  gGyTint = mix(tnt, mix(vec3(1.15, 0.78, 0.62), vec3(1.40, 1.11, 0.85), smoothstep(0.0, 0.12, q.y)), gr);   // (repair 58: the ground's own olive at the roots)
+  gGyTint = mix(tnt, mix(vec3(1.15, 0.78, 0.62), vec3(1.40, 1.11, 0.85), smoothstep(0.0, 0.12, q.y))*mix(vec3(1.0), vec3(0.78, 0.94, 1.20), mmHash11(seed*4.43 + 2.1)), gr);   // (repair 58: the ground's own olive at the roots; repair 171 D: each stone's a step of its own toward the turf's cold green)
   gWfGloss = 0.10;
   gWfMoon = 2.2*(0.55*wfIn(d, px)*smoothstep(H*0.4, H, p.y) + 0.20*wfIn(d, px));
   gWfCol = col; gWfInk = ink;
@@ -32520,7 +32531,7 @@ float wfTomb(vec2 q, float px, float seed, float kq, bool paint){
   col = mix(col, gC, gr);
   gWgShade = mix(shd, gyTuftLit(q, L, kq, px), gr);   // (repair 53: the blades' tips in the moon; repair 57: gyTuftLit)
   gGyGrass = gr;
-  gGyTint = mix(tnt, mix(vec3(1.15, 0.78, 0.62), vec3(1.40, 1.11, 0.85), smoothstep(0.0, 0.12, q.y)), gr);   // (repair 58: the ground's own olive at the roots)
+  gGyTint = mix(tnt, mix(vec3(1.15, 0.78, 0.62), vec3(1.40, 1.11, 0.85), smoothstep(0.0, 0.12, q.y))*mix(vec3(1.0), vec3(0.78, 0.94, 1.20), mmHash11(seed*4.43 + 2.1)), gr);   // (repair 58: the ground's own olive at the roots; repair 171 D: each stone's a step of its own toward the turf's cold green)
   gWfGloss = 0.10;
   gWfMoon = 2.2*(0.45*wfIn(min(ledger, urn), px)*(1.0 - kerbed) + 0.35*kerbed*wfIn(kHead, px) + 0.15);
   gWfCol = col; gWfInk = ink;
