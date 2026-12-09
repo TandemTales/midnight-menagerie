@@ -40031,6 +40031,20 @@ float wgTrussSD(vec2 m, vec2 msz, float yT, out float mem){
 float wgKnSide(float seed){ return mmHash11(seed*2.71 + 0.3) < 0.5 ? -1.0 : 1.0; }
 /* a convex quad a-b-c-d, counter-clockwise: the signed distance to its
    edges (exact on an edge, which is all a coverage ramp reads) */
+#if MM_SH40
+/* (trim 170c, the link: in the kennels' program its four edges taken in one
+   loop, so an edge is compiled once in each of its callers, not four times;
+   each edge's distance the same sum as before, and the least of the four) */
+float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
+  float s = 1e30;
+  for (int i = 0; i < 4; i++){
+    vec2 v0 = i == 0 ? a : (i == 1 ? b : (i == 2 ? c : d));
+    vec2 e = (i == 0 ? b : (i == 1 ? c : (i == 2 ? d : a))) - v0;
+    s = min(s, (e.x*(p.y - v0.y) - e.y*(p.x - v0.x))/length(e));
+  }
+  return -s;
+}
+#else
 float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
   vec2 e0 = b - a, e1 = c - b, e2 = d - c, e3 = a - d;
   float s0 = (e0.x*(p.y - a.y) - e0.y*(p.x - a.x))/length(e0);
@@ -40039,6 +40053,7 @@ float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
   float s3 = (e3.x*(p.y - d.y) - e3.y*(p.x - d.x))/length(e3);
   return -min(min(s0, s1), min(s2, s3));
 }
+#endif
 /* (round 28: a kennel is a BOX, and seen a little from the side it shows
    one: its side wall receding, and the far slope of its roof over it --
    "the doghouses are flat-coloured boxes", both judges) */
@@ -40354,12 +40369,21 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   /* the creases: three from the tie, fanning down over the shoulders, and
      one where it has slumped and folded over on the flags */
   vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
-  float fold9 = 1.0 + fdCrease(-0.500*r9.x + 0.866*r9.y, -0.866*r9.x - 0.500*r9.y, 0.15, px)
-                    + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
-                    + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
-  fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* (trim 170c, the link: the five creases taken in one loop, each with its
+     own line and length, so fdCrease is compiled once, not five times; they
+     are summed and multiplied as before, in the same order) */
+  float fc0 = 0.0, fc1 = 0.0, fc2 = 0.0, fc3 = 0.0, fc4 = 0.0;
+  for (int i = 0; i < 5; i++){
+    vec4 cf = i == 0 ? vec4(-0.500, 0.866, -0.866, -0.500) : (i == 1 ? vec4(-0.993, 0.122, -0.122, -0.993) : vec4(0.790, 0.613, 0.613, -0.790));
+    float cc = i < 3 ? cf.x*r9.x + cf.y*r9.y : (i == 3 ? t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)) : t9 - cY9);
+    float ca = i < 3 ? cf.z*r9.x + cf.w*r9.y : (i == 3 ? 0.5 - abs(u9 - 0.45)*1.9 : 0.5 - 0.5*abs(u9));
+    float fk = fdCrease(cc, ca, i == 0 ? 0.15 : (i == 1 ? 0.19 : (i == 2 ? 0.14 : 1.0)), px);
+    if (i == 0) fc0 = fk; else if (i == 1) fc1 = fk; else if (i == 2) fc2 = fk; else if (i == 3) fc3 = fk; else fc4 = fk;
+  }
+  float fold9 = 1.0 + fc0 + fc1 + fc2;
+  fold9 *= 1.0 + fc3;
   /* (109b) and the belly's fold over its pooled foot */
-  fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
+  fold9 *= 1.0 + fc4;
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
   /* (ROUND 61 REPAIR 109c C -- both of survey 34's pair judges, in the
@@ -40747,9 +40771,14 @@ vec2 ydCrsB(float i, float xn, float sg, float sgI, float sB){
 }
 float ydBalesSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
-  float f0, f1;
-  float b0 = ydBale(p, vec2(-0.20, 0.0), 0.46, 0.36, 0.13, f0);
-  float b1 = ydBale(p, vec2(0.08, 0.44), 0.42, 0.34, 0.12, f1);
+  /* (trim 170c, the link: the two bales' forms taken in one loop, each
+     with its own place and size, so the form is compiled once, not twice) */
+  float f0, f1, b0, b1;
+  for (int k = 0; k < 2; k++){
+    float fk;
+    float bk = ydBale(p, k == 0 ? vec2(-0.20, 0.0) : vec2(0.08, 0.44), k == 0 ? 0.46 : 0.42, k == 0 ? 0.36 : 0.34, k == 0 ? 0.13 : 0.12, fk);
+    if (k == 0) { b0 = bk; f0 = fk; } else { b1 = bk; f1 = fk; }
+  }
   gYdB1 = b1; gYdB0 = b0;
   /* the stalks standing out of every edge, a stalk's scale, not a tear */
   float fz = (mmNoise(p*vec2(160.0, 70.0) + seed) - 0.5)*0.010 + (mmNoise(p*24.0 + seed) - 0.5)*0.006;
