@@ -21021,7 +21021,7 @@ void main(){
         mat2 lwI = mat2(lwY.y, -lwX.y, -lwY.x, lwX.x)*(pxU/lwD);      // that ground into the picture's axes, area kept
         mat2 lwN = mat2(lwX, lwY*0.74)/pxU;                           // ...and back, for a leaf's reach on the ground
         float lRes = smoothstep(0.050, 0.016, mpL);
-        float dens = clamp(0.32 + 0.45*clp + 0.50*drS, 0.0, 0.94)*lawnK;
+        float dens = clamp(0.46 + 0.45*clp + 0.50*drS, 0.0, 0.94)*lawnK;   // (repair 171b D: the open turf's loose leaves 0.32 -> 0.46, back to dev's count at least)
         float dens1 = max(max(dK, dS), max(max(drS - 0.15, 0.0)*1.15, hp171)*lawnK);
         /* the open turf's leaves one to a square, each whole in it; a
            drift's two layers each looked for in the four squares nearest,
@@ -21064,7 +21064,7 @@ void main(){
           float dE = abs(yc) - hw;
           float mpN = pxU;
           has *= step(fract(lh2.x*41.3 + lh.y*3.1), smoothstep(1.6, 3.6, Ls/pxH));   // (a leaf under three or four pixels long is let go, most of them: never a speckle)   // (repair 171 C: in a heap a little smaller, packed -- never a speckle)
-          float un171 = 1.0 - step(fract(lh.y*29.0), 0.20)*r171Cv;   // (repair 171 C: two in ten under the tufts' upper blades)
+          float un171 = 1.0 - step(fract(lh.y*29.0), 0.10)*r171Cv;   // (repair 171 C: two in ten under the tufts' upper blades; 171b D: one in ten)
           has *= un171;
           float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
           /* the side of the leaf toward the key, in the floor's own axes:
@@ -24191,7 +24191,7 @@ void main(){
     vec3 lfC = r122H < 0.24 ? vec3(1.85, 0.68, 0.24) : (r122H < 0.46 ? vec3(1.40, 1.00, 0.50) : (r122H < 0.66 ? vec3(1.75, 1.34, 0.26)
              : (r122H < 0.84 ? vec3(1.30, 0.72, 0.40)*0.62 : vec3(1.30, 1.30, 0.36)*0.90)));
     lfC = mix(lfC, vec3(1.40, 1.10, 0.62)*1.05, r122U);
-    float r171Lv = 0.35 + 1.10*fract(r122H*7.13);   // (round 61 repair 171 C: each its own value, off the hash its colour was picked by -- a dark one duller)
+    float r171Lv = 0.95 + 0.80*fract(r122H*7.13);   // (round 61 repair 171 C: each its own value, off the hash its colour was picked by -- a dark one duller; 171b D: 0.35-1.45 -> 0.95-1.75, the leaves' mean back over dev's -- 171's judges 2 and 4, "dimmer and fewer")
     lfC = mix(vec3(mmLum(lfC)), lfC, 0.30 + 0.70*clamp(r171Lv, 0.0, 1.0))*r171Lv;
     alb = mix(alb, vec3(mmLum(alb))*lfC*(1.10 + 0.25*r122Dr), r122Lf*0.90);
     alb *= 1.0 - 0.45*r122Ink;
