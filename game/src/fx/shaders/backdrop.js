@@ -42040,7 +42040,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   vec3 c = vec3(0.3)*E;
   vec2 b = p - vec2(-0.42, 0.0);
   vec2 s = p - vec2(0.28, 0.0);
-#if MM_SH32
+#if MM_SH32 || MM_SH40
   /* (round 61 repair 111, the link budget: in the bath hall's program the
      pail's spangle and the stool's grain from ONE noise tap, each at its own
      scale -- the same values as their two taps gave) */
@@ -42050,7 +42050,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     /* galvanised: a cool grey drum, its spangle, its hoops, the rim lit */
     float rnd = wgRound(clamp(b.x/0.16, -1.0, 1.0));
     c = vec3(0.56, 0.58, 0.60)*E*1.45*(0.45 + 0.70*rnd)*(1.0 + 0.30*kk*clamp(b.x/0.16, -1.0, 1.0));
-#if MM_SH32
+#if MM_SH32 || MM_SH40   /* (trim 170c, the link: the kennels' program too) */
     c *= 0.90 + 0.18*nz111;
 #else
     c *= 0.90 + 0.18*mmNoise(b*60.0);
@@ -42093,7 +42093,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   }
   if (part > 1.5 && part < 2.5) c = vec3(0.50, 0.32, 0.16)*E*1.35*(0.8 + 0.3*step(b.y, 0.36));
   if (part > 2.5 && part < 3.5) {
-#if MM_SH32
+#if MM_SH32 || MM_SH40
     float gr = nz111;
 #else
     float gr = mmNoise(vec2(s.x*4.0, s.y*50.0) + seed);
@@ -43669,6 +43669,19 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   }
 #endif
 
+#if MM_SH39 && MM_SH41 && MM_SH42
+  /* (trim 170c, the link, as repair 125's: the kennel, the grooming table
+     and the tub are never the same pixel, so the table's grain and the
+     tub's spangle and suds are taken from the kennel's own two taps, each at
+     its own scale -- the same values their three taps gave. Not the yard's
+     pixels, which take neither) */
+  float nz170A = 0.0, nz170B = 0.0;
+  if (shape < 36.5 || shape > 37.5) {
+    vec2 k0 = q - vec2(-0.16, 0.0);
+    nz170A = mmNoise(shape < 36.5 ? vec2(k0.x*9.0, k0.y*2.2) + seed*7.0 : (shape < 38.5 ? vec2(q.x*2.0, q.y*24.0) + seed : q*40.0 + seed));
+    nz170B = mmNoise(shape < 36.5 ? vec2(k0.x*20.0, k0.y*3.0) + seed : q*vec2(26.0, 60.0) + seed*3.0);
+  }
+#endif
 #if MM_SH39
   if (shape < 36.5) {
     /* ---- THE KENNEL ---- */
@@ -43702,14 +43715,22 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     vec3 paint = pk < 0.36 ? vec3(0.50, 0.13, 0.09) : (pk < 0.68 ? vec3(0.12, 0.33, 0.17)
                : vec3(0.13, 0.25, 0.44));
     vec3 trim  = vec3(0.74, 0.70, 0.60);
+#if MM_SH41 && MM_SH42
+    float wear = nz170A;
+#else
     float wear = mmNoise(vec2(k.x*9.0, k.y*2.2) + seed*7.0);
+#endif
     float chalk = smoothstep(0.40, 0.85, wear)*smoothstep(0.15, 0.70, k.y);   // (the frame budget: the weather's own tap)
     paint = mix(paint, vec3(mmLum(paint))*1.55 + paint*0.25, chalk*0.34);
     vec3 board = paint*E*1.35*(0.80 + 0.30*wear);
     /* the GRAIN of the deal under the paint: fine dark streaks up each
        board, wandering, and a knot here and there showing through */
     {
+#if MM_SH41 && MM_SH42
+      float gx = k.x*110.0 + 3.0*sin(k.y*7.0 + seed) + 1.5*nz170B;
+#else
       float gx = k.x*110.0 + 3.0*sin(k.y*7.0 + seed) + 1.5*mmNoise(vec2(k.x*20.0, k.y*3.0) + seed);
+#endif
       float gl = smoothstep(0.30, 0.0, abs(fract(gx) - 0.5))*mmLod(1.0/110.0, qpx);
       board *= 1.0 - 0.16*gl;
       vec2 kn = vec2(fract((k.x + 0.6)/0.108) - 0.5, fract(k.y*2.7 + mmHash11(floor((k.x + 0.6)/0.108) + seed)*3.0) - 0.5);
@@ -44248,7 +44269,11 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   if (shape < 38.5) {
     /* ---- THE GROOMING TABLE ---- */
     vec3 wood = vec3(0.46, 0.33, 0.20)*E*1.2;
+#if MM_SH39 && MM_SH42
+    col = wood*(0.72 + 0.3*nz170A);   // (trim 170c: the kennel's tap, at the table's scale)
+#else
     col = wood*(0.72 + 0.3*mmNoise(vec2(q.x*2.0, q.y*24.0) + seed));
+#endif
     /* (trim 170c, the link: each part's distance as wgGtSD took it) */
     float mat = gGtMat;
     col = mix(col, vec3(0.14, 0.24, 0.16)*E*1.3, step(mat, 0.0));
@@ -45216,11 +45241,19 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   /* the pressed ribs round it, and the spangle of the galvanising */
   float rib = 1.0 - smoothstep(0.010, 0.010 + qpx, abs(fract((q.y - 0.52)/0.11) - 0.5)*0.11);
   col *= 1.0 + 0.25*rib*step(body, 0.0);
+#if MM_SH39 && MM_SH41
+  col *= 0.88 + 0.22*nz170A;   // (trim 170c: the kennel's taps, at the tub's scales)
+#else
   col *= 0.88 + 0.22*mmNoise(q*40.0 + seed);
+#endif
   float rim = gZtRim;
   float suds = wgEll(q - vec2(0.0, 0.875), vec2(0.62, 0.060));
   col = mix(col, zinc*E*1.5, step(rim, 0.0));
+#if MM_SH39 && MM_SH41
+  float bub = step(0.45, nz170B);
+#else
   float bub = step(0.45, mmNoise(q*vec2(26.0, 60.0) + seed*3.0));
+#endif
   col = mix(col, mix(vec3(0.10, 0.18, 0.20)*E, vec3(0.86, 0.88, 0.88)*E*1.5, bub), step(suds, 0.0));
   float wood = min(wgSeg(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.58, 0.02), 0.03),
                    min(wgSeg(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028), gZtBar));
