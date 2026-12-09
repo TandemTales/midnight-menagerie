@@ -34766,6 +34766,15 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define MF165I 1.00
 #define MG165I 1.20
 #define MA165I 0.30
+/* ROUND 61 REPAIR 165i B: A FAR FACE'S GAPS A DEEP COLD GREEN -- under GT165I
+   of lit value the dark between a face's clusters taken GK165I of the way up
+   to it, in GC165I (a unit of luminance: the clusters' green, a little
+   colder); over GT165I nothing moves */
+#define GT165I 0.0090
+#define GK165I 0.80
+#define GL165I 0.87
+#define GN165I 0.72
+#define GC165I vec3(0.50, 1.20, 0.62)
 #define KL165I 25.0
 #define GP165I 0.25
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
@@ -55337,6 +55346,21 @@ void main(){
        the hem, not the end face, not the crown's plane. */
     float mk165f = 1.0 - clamp(mmLum(col)/MT165F, 0.0, 1.0);
     col += albedo*MC165F*(MK165F*mk165f*gTf101LP*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*step(vShape, 28.5));
+    /* ROUND 61 REPAIR 165i B: THE GAPS A DEEP GREEN, NOT BLACK. Over 165f,
+       165g and 165h every judge: the far faces "near-black blobs", a
+       fifth to two-fifths of each face under value 8 -- "a dark green body
+       under the clumps instead of black". 165g's light laid over the
+       clumps lost as a smear, so here only the DARK moves: where a face's
+       lit colour is under GT165I it is taken GK165I of the way up to it, in
+       a deep cold green, the darker the more -- so the order of the darks
+       is kept and the gap holds its drawing; every clump, rim and lit top
+       over GT165I exactly as it was. Not the crown, its dark step, the
+       end face, the root band or the hem's dark inside. And the deep
+       green follows the leaf's own tone (gYewCl): a pocket's floor GL165I
+       of a cluster's -- and its relief: a gap under a cluster's lip,
+       turned down (N.y), GN165I of one over a cluster's top -- so the gap
+       keeps the clusters' drawing in it */
+    col += GC165I*(GK165I*max(GT165I*mix(GL165I, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(col), 0.0)*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
 #endif
   }
 #endif
