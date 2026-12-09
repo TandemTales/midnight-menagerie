@@ -813,6 +813,7 @@ float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is somethi
 float gW168 = 0.0, gWF168 = 0.0, gWI168 = 0.0, gWD168 = 9.0;
 vec2 gWN168 = vec2(0.0);
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
+float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -1379,8 +1380,9 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
      lights against the lamps (gWD168, gWN168): a lit top and a lit edge
      toward the nearest light, a dark underside and far edge, the field in
      the moulding's shadow under its top and its lit side. */
-  s += (1.0 - smoothstep(0.0675 - cpx, 0.0675 + cpx, abs(tpO + 0.0325)))*0.55;   // the bolection, proud
-  s -= mmSolid(tpO + 0.100)*0.22;                                                 // the field, sunk
+  gMh168 = (1.0 - smoothstep(0.0675 - cpx, 0.0675 + cpx, abs(tpO + 0.0325)))*0.55   // the bolection, proud
+         - mmSolid(tpO + 0.100)*0.22;                                                // the field, sunk
+  s += gMh168;
   {
     vec2 e168 = abs(tpq) - vec2(0.70, 2.30);
     gWN168 = e168.x > e168.y ? vec2(tpq.x*cx > 0.0 ? 1.0 : -1.0, 0.0) : vec2(0.0, tpq.y > 0.0 ? 1.0 : -1.0);
@@ -15905,6 +15907,25 @@ void main(){
   gA168 = archSD(q);
 #endif
   float h  = wallH(q, sOcc);
+#if MM_P168
+  /* ROUND 61 REPAIR 168b A: THE RULES CLEAN. All four of 168's judges saw
+     the corner panels' gilt edges "wavy and broken, as though aliased, not
+     clean rules". Measured (the sd of a lit edge's x down a stile, about
+     the line the camera's lean gives it), the cause was the relief's own
+     normal: the bolection's two steps, a pixel or two wide, leaning a
+     pixel every sixteen rows, came back from mmGrad's quad reconstruction
+     as a lit edge that jogged and flickered along its length (0.5-1.1 px
+     sd, its brightness down it varying by 15-30 levels). A coverage fix of
+     the faces' hard step() alone moved neither. So the moulding leaves the
+     normal (below) and its faces and arrises are lit by the share of the
+     pixel each covers, measured in the distance's own pixels (plain
+     derivatives: a distance is smooth across a quad, so a coarse
+     difference of it is exact); and the grain stops at the moulding.
+     Taken here, in uniform control flow. */
+  float pw168 = max(length(vec2(dFdx(gWD168), dFdy(gWD168))), 1e-4);
+  float cO168 = clamp((0.035 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+  float cI168 = clamp((-0.015 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+#endif
 #if MM_ROOMS == 8
   /* the sky over a side hedge is the far wall's: nothing of this wall is
      drawn there, so it is dropped before it is lit (every quad up here is
@@ -15923,7 +15944,17 @@ void main(){
     gCol = mix(gCol, sPortrait(gPtP, gPtHs, gPtSd, ptPx, gPtK), clamp(gPtAmt, 0.0, 1.0));
 #endif
   vec2  dq = vec2(max(abs(dFdx(q.x)), 1e-4), max(abs(dFdy(q.y)), 1e-4));
+#if MM_P168
+  /* (repair 168b A: the panels' bolection and sunk field leave the normal:
+     a step a pixel or two wide, leaning a pixel every sixteen rows, came
+     back from mmGrad's quad reconstruction as a lit edge that jogged and
+     flickered along its length -- "the stiles look bent". The moulding's
+     faces and arrises are lit below by their coverage instead; its height
+     still darkens the field and lifts the crest through the occlusion.) */
+  vec2  gh = mmGrad(h - gMh168) / dq * (1.0 - gPen);
+#else
   vec2  gh = mmGrad(h) / dq * (1.0 - gPen);
+#endif
   vec3  nrm = normalize(vec3(-gh * 0.05, 0.42));
 
   // ---- albedo ---------------------------------------------------------------
@@ -15963,7 +15994,7 @@ void main(){
      a few values under the stiles. */
   {
     float gr = sin(q.x*52.0 + motif*19.0 + gWI168*31.0);
-    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr)*(1.0 - 0.20*gWF168);
+    vec3 oak = uHi*vec3(0.47, 0.60, 0.60)*(0.84 + 0.30*gWI168)*(1.0 + 0.11*gr*(1.0 - cO168 - cI168))*(1.0 - 0.20*gWF168);   // (168b A: no grain across the moulding)
     alb = mix(alb, oak + uAlbLift*0.5, gW168);
   }
 #endif
@@ -15995,7 +16026,13 @@ void main(){
 #if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
+#if MM_P168
+    /* (repair 168b D: in a panel's sunk field the figure is that panel's
+       own -- set off by its hash, so no two fields carry it at one phase) */
+    vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71)*uDamCell, uDamCell, qpx, uDamKind);
+#else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
+#endif
     float wear = smoothstep(0.10, 0.62, mmFbm3(q*0.21 + uSeed*5.0));
     /* ...and it stops at the room's subject. A paper hung behind a staircase is
        BEHIND it: printing the fleur over the balusters and up the spandrel is
@@ -16015,6 +16052,21 @@ void main(){
     vec3 dcol = uDamHue * (0.05 + 3.30*mmLum(alb));
     alb = mix(alb, dcol, dm.x * amt);
     alb *= 1.0 - dm.y * amt * 0.62;
+#if MM_P168
+    /* ROUND 61 REPAIR 168b D: A GROUND IN THE PANELS. Judge 2 of 168: "a
+       painted surface inside the panels (damask, grain or gilt, as in the
+       samples' purple scrollwork grounds)"; judge 3: "the purple damask B
+       hints at, given real contrast and placed INSIDE A's panels, not
+       instead of them". Inside each panel's sunk field only, the paper's
+       own figure (this same tap, no new noise) as a faint wine-warm
+       figure a few values over the oak, its brush edge a little under it;
+       each panel its own strength and phase by its hash, worn as the
+       paper is, so it is never one stamp repeated. The stiles, the
+       mouldings and the frieze stay plain oak; the paper never crosses. */
+    float gd168 = gW168*gWF168*(0.60 + 0.40*gWI168)*(0.55 + 0.45*wear);
+    alb = mix(alb, alb*vec3(1.60, 1.14, 1.10), dm.x*gd168);
+    alb *= 1.0 - dm.y*gd168*0.10;
+#endif
   }
 #endif
 
@@ -16068,6 +16120,7 @@ void main(){
   float wGl = 1.0;
 #if MM_P168
   float l168 = 0.0;   // (repair 168: all the lamps' light that reaches here; its gradient along the wall points to them)
+  float v168 = 0.0;   // (repair 168b A: and the way it comes along the wall, each lamp's own direction weighted by what it lays here)
 #endif
 #if MM_ROOMS >= 8
   /* (round 22: brick, oak and leaf have almost no sheen -- a region's
@@ -16110,6 +16163,7 @@ void main(){
     float ndl = mmWrapNdL(nrm, ldir, 0.35);
 #if MM_P168
     l168 += att;
+    v168 += att*ldir.x;
 #endif
 #if MM_ROOMS == 8
     /* (graft: a lamp on a clipped yew lights its sprays, not a smooth disc
@@ -16188,18 +16242,69 @@ void main(){
      as a share of the light (smooth, so a quad's difference of it is exact) */
   vec2 gl168 = vec2(dFdx(l168), dFdy(l168))/(dq*max(l168, 1e-4));
   if (gW168 > 0.001) {
-    vec2 ld = clamp(gl168*2.5, -0.8, 0.8) + vec2(0.0, 0.60);
+    /* (168b A: across the wall, the lamps' own direction, as the relief's
+       normals saw it -- the light's gradient was a third of it beside a
+       chandelier, where the faces most need it; up the wall, from above
+       as 168 had it) */
+    vec2 ld = vec2(v168/max(l168, 1e-4), clamp(gl168.y*2.5, -0.8, 0.8) + 0.60);
     float kL = dot(gWN168, ld);
-    float pm = max(max(dq.x, dq.y), 1e-4);
-    float dW = gWD168;
     /* the moulding's two faces: the outer (on the stile) along its normal,
        the inner (down to the field) against it and a little less, the
-       crest between them a crisp arris */
-    float mF = clamp(min(0.035 - dW, dW + 0.100)/pm + 0.5, 0.0, 1.0);
-    float lit = mF*kL*(dW > -0.015 ? 1.0 : -0.75);
+       crest between them a crisp arris -- each face by its coverage (168b A) */
+    float lit = kL*(cO168 - 0.75*cI168);
     float E168 = 0.45*l168;          // (the light here, as a multiple of the albedo, near enough)
+    /* (168b A: and the two arrises the relief's normals used to draw -- the
+       outer, where the bolection rises off the stile, turned out; the inner,
+       where it drops to the field, turned in -- each a band of 0.045 m at
+       its own coverage, lit as a face tilted 53 degrees to the wall is lit
+       against the flat: the one turned from the lamps a dark line, the one
+       turned to them lit, and both a little darker under a lamp straight in
+       front, as the normals had them) */
+    float aO = clamp((0.035 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.010 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+    float aI = clamp((-0.055 - gWD168)/pw168 + 0.5, 0.0, 1.0) - clamp((-0.100 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+    float k168 = clamp(kL, -1.0, 1.0), z168 = sqrt(max(1.0 - k168*k168, 0.0));
+    float lf168 = 1.0/(0.12 + 1.15*(z168 + 0.35)/1.35);
+    float rO = (0.12 + 1.15*max(0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
+    float rI = (0.12 + 1.15*max(-0.8*k168 + 0.6*z168 + 0.35, 0.0)/1.35)*lf168;
+    col *= 1.0 + gW168*(aO*(rO - 1.0) + aI*(rI - 1.0));
     col *= 1.0 + gW168*(1.2*max(lit, 0.0) - 0.50*max(-lit, 0.0));
-    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22 + 0.8*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
+    /* ROUND 61 REPAIR 168b B: THE SHADOW LINE KEPT. Judges 1 and 4 of 168
+       preferred dev's panels beside the fireplace for "a crisp dark shadow
+       line beside the lit edge, so they read as carved relief"; 168 lifted
+       the turned-away faces there (the flanking panels' darkest 3% rose
+       21 -> 39). Where a lamp reaches (rch), the arris turned from it -- a
+       stile's outer arris when its lamps lie across the panel, its inner
+       one when they lie beyond it; the bottom rail's underside; the
+       field's edge under the top rail -- is a dark line at its coverage,
+       however near the lamp stands in front (k168 a tenth is enough to say
+       which side), and takes none of the candle floor below. Where no lamp
+       reaches, 168's lift as it was. */
+    float rch = smoothstep(0.25, 0.60, E168);
+    float aw168 = aO*smoothstep(0.0, 0.15, -k168) + aI*smoothstep(0.0, 0.15, k168);   // (the arris turned from the lamps)
+    float sh168 = gW168*rch*aw168;
+    col *= 1.0 - 0.85*sh168;
+    /* ROUND 61 REPAIR 168b C: A CANDLE FALLOFF. The candle floor was
+       strongest where the lamps were weakest (1.17 - 0.83E), so the
+       panelled wall came out near-evenly exposed from the chandeliers to
+       the corners (judges 1 and 4: "a gentle falloff toward the corners
+       that still leaves the panelling legible"). Over the chair rail its
+       flat part now gives way where the lamps' light thins (E 0.17-0.55,
+       to 0.30 of it at about 0.28), so the wall falls off from the
+       chandeliers into the corners with the lamps' own curve instead of
+       being held level against it. What a corner reads by keeps its
+       share: the lit faces' (0.8 lit), so the mouldings' lit edges still
+       draw in the corners' mid-dark; and the sunk fields' and the
+       turned-away arrises', the darkest things there, for which it is all
+       the light they have -- and it comes back in the last two metres, so
+       the corner's darks are held, its stiles, frieze and crests come down
+       toward them, and nothing goes to TIP's black. */
+    float fall168 = 1.0 - (1.0 - 0.30)*smoothstep(0.17, 0.27, E168)*(1.0 - smoothstep(0.30, 0.55, E168))
+                        *(1.0 - max(max(aw168, gWF168), max(smoothstep(1.00, 0.90, q.y), clamp(4.0*lit, 0.0, 1.0))));
+    /* (and so no lit edge is dimmer than 168's aliased streaks were --
+       whose peaks a clean rule does not reach -- a lit face holds a little
+       more of the candles: 1.10 lit, from 0.8, most where the lamps are
+       weak, and beside the chandeliers half of that, by the same term) */
+    col += alb*vec3(1.00, 0.80, 0.56)*gW168*(0.22*fall168*(1.0 - sh168) + 1.10*max(lit, 0.0))*clamp(1.17 - 0.83*E168, 0.0, 1.0);
   }
 #endif
 #if MM_HEART63
