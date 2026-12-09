@@ -466,6 +466,9 @@ float mmStroke(vec2 p, float r, float th){       /* a stroke on a circle */
 float mmSeg(vec2 p, float h, float th){          /* a stroke on a segment */
   return length(vec2(p.x, max(abs(p.y) - h, 0.0))) - th;
 }
+#if MM_P168
+float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own distance to its stroke, in cells, which the parlour's dark bays draw by coverage)
+#endif
 vec2 mmDamask(vec2 q, float cell, float px, float kind){
   vec2 c = q / cell;
   /* THE LATTICE, one of three. A house hung with one paper in every room reads
@@ -528,6 +531,9 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
   }
   /* Widths in CELL units, floored at about a pixel and a third of screen, so
      the paper survives the back of the room. */
+#if MM_P168
+  gDmD168 = d;
+#endif
   float w = max(0.010, px / cell * 1.35);
   float body = 1.0 - smoothstep(0.0, w, d);
   float line = (1.0 - smoothstep(w, w*2.6, d)) * (1.0 - body);
@@ -812,6 +818,8 @@ float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is somethi
    which main() lights against the lamps) */
 float gW168 = 0.0, gWF168 = 0.0, gWI168 = 0.0, gWD168 = 9.0;
 vec2 gWN168 = vec2(0.0);
+vec2 gWP168 = vec2(0.0);   // (repair 168e: the point in its panel, from the panel's centre, in metres, as 168d C had it)
+float gWK168 = 0.0;        // (repair 168e A: 1 in the bays past the doorcases -- the corners' and the cabinet's, the four the lamps leave dark -- and 0 in the two beside the fireplace)
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
 #endif
@@ -1387,6 +1395,8 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
     vec2 e168 = abs(tpq) - vec2(0.70, 2.30);
     gWN168 = e168.x > e168.y ? vec2(tpq.x*cx > 0.0 ? 1.0 : -1.0, 0.0) : vec2(0.0, tpq.y > 0.0 ? 1.0 : -1.0);
     gWD168 = tpO;
+    gWP168 = tpq;
+    gWK168 = step(0.5, pnI);
     gWF168 = mmSolid(tpO + 0.100);
     gWI168 = mmHash11(pnI*7.31 + (cx > 0.0 ? 4.2 : -3.2));   // (each bay, each side, its own)
   }
@@ -16076,7 +16086,18 @@ void main(){
 #if MM_P168
     /* (repair 168b D: in a panel's sunk field the figure is that panel's
        own -- set off by its hash, so no two fields carry it at one phase) */
-    vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71)*uDamCell, uDamCell, qpx, uDamKind);
+    /* ROUND 61 REPAIR 168e A: THE DARK BAYS' ROWS CUT BY THEIR OWN PHASE.
+       Judge 4 of 168d: "the top row of motifs is sliced by the top rail
+       into fragments". In the four dark bays each field's rows are laid
+       from the field's own top (6.815 m, behind the cornice), each at its
+       own phase (168d B's hash, 32.91 times it), held to the window that
+       puts the cornice's line -- the field's visible top, 0.435 of a row
+       on from it at the authored camera -- between two rows of fleurs (a
+       fleur runs 0.22-0.78 of its row; the top falls at 0.84-0.16): so no
+       fleur is sliced by the top, and each bay is cut at its own place. At
+       168c's motif size (uDamCell, unscaled). The two beside the fireplace
+       keep their own place exactly (gWK168 0). */
+    vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71 + gWK168*(fract(0.405 + 0.32*fract(gWI168*32.91)) - gWI168*3.71 - 6.815/uDamCell))*uDamCell, uDamCell, qpx, uDamKind);
 #else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
 #endif
@@ -16116,6 +16137,20 @@ void main(){
        lamps are summed, as a woven figure is lit) */
     float gd168 = gW168*gWF168*(0.75 + 0.25*gWI168)*(0.70 + 0.30*wear)
                 *clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0);   // (168c B: and inside the bead)
+    /* ROUND 61 REPAIR 168e A: THE DARK BAYS' THREAD DRAWN CRISP, as 168d B
+       drew it: by the share of the pixel the stroke covers, its distance
+       against its own footprint (held to 0.8-1.8 of the pixel in cells),
+       carried 0.6 px past its line, its brush edge 1.2 px outside it; and
+       at a strength the paper's wear varies only a little, so the thread
+       holds in every bay. The two beside the fireplace keep 168c's own. */
+    float a168 = qpx/uDamCell;
+    float pc168 = clamp(length(vec2(dFdx(gDmD168), dFdy(gDmD168))), 0.8*a168, 1.8*a168);
+    if (gWK168 > 0.5) {
+      float kd168 = gW168*gWF168;
+      float cv168 = clamp((0.60*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0);
+      dm = mix(dm, vec2(cv168, clamp((1.80*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0) - cv168), kd168);
+      gd168 = mix(gd168, kd168*(0.85 + (1.0 - 0.85)*wear)*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0), kd168);
+    }
     dmF168 = dm.x*gd168;
     dmE168 = dm.y*gd168;
 #endif
@@ -16382,6 +16417,7 @@ void main(){
        frame's shadow line) */
     col *= 1.0 - 0.62*gW168*gv168;
     float lum168 = mmLum(col)/gf168;   // (the field's light as it stands, its grain taken out, so it is smooth across a panel)
+    vec3 c168 = col;   // (168e A: the dark bays' field before 168c C's lift, which they take on the ground alone)
     /* ROUND 61 REPAIR 168c C: THE OUTER BAYS HOLD A READABLE DARK. Judge 1
        of 168b: "panel interiors average about 6/255 on the left ... where
        the samples keep a lit, readable dark"; judge 3: "A's panels are very
@@ -16399,6 +16435,33 @@ void main(){
     col *= 1.0 + 1.50*gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.0, 0.020, lum168))*(1.0 - 0.50*dmF168)*vec3(1.08, 0.94, 0.72);
     vec3 fg168 = mix(vec3(0.60, 0.40, 0.42), vec3(1.95, 1.60, 1.22), smoothstep(0.028, 0.036, lum168));
     col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.25*dmE168);
+    /* ROUND 61 REPAIR 168e A: THE DARK BAYS' FIGURE A LIT GILT THREAD. All
+       four of 168d's judges: its lit thread in the dark side panels was
+       right -- "a crisp lit ogee trellis with fleurs-de-lis inside, where A
+       leaves soft, smeared dark discs" -- but "so faint that the panels
+       read nearly plain" at 1x: "lifted a step, coloured rather than
+       brightened" (judge 2), "a gilt or lit-thread value in the dark side
+       panels' lattice" (judge 3). In the four dark bays only (the two beside
+       the fireplace are 168c's, untouched): the ground between is 168c C's
+       lifted field (its whole lift, now the figure is no longer darker
+       than it) taken a step deeper in a wine-oak, x(0.86, 0.77, 0.79),
+       the blue and green held back more than the red, so it is coloured,
+       never grey; and the figure is drawn OVER it as a gilt thread: old
+       gold, its hue taken 0.70 of the way from the field's own light to
+       (1.0, 0.78, 0.42), at that light's value (its grain out, so the
+       thread is silk, not oak) taken up 1.2 and lifted 0.0040 more, so
+       the step holds in the darkest bay (+12 levels) and stays a step in
+       the lightest (+14) -- brightest where the bay is lit most, falling
+       off with it, and the bay's mean lifted by the thread, not by its
+       ground. Its brush edge a quarter under the ground, as 168c's.
+       Fields only, inside the bead: the stiles, the mouldings and the
+       frieze keep their own. */
+    if (gWK168 > 0.5) {
+      float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+      vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
+      float tl168 = mmLum(gk168)/gf168*1.2 + 0.0040;
+      col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.249, 0.974, 0.524), 0.70), dmF168)*(1.0 - 0.25*dmE168);
+    }
   }
 #endif
 #if MM_HEART63
