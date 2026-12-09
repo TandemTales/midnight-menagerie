@@ -16096,8 +16096,23 @@ void main(){
        fleur runs 0.22-0.78 of its row; the top falls at 0.84-0.16): so no
        fleur is sliced by the top, and each bay is cut at its own place. At
        168c's motif size (uDamCell, unscaled). The two beside the fireplace
-       keep their own place exactly (gWK168 0). */
-    vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71 + gWK168*(fract(0.405 + 0.32*fract(gWI168*32.91)) - gWI168*3.71 - 6.815/uDamCell))*uDamCell, uDamCell, qpx, uDamKind);
+       keep their own rows exactly (gWK168 0). */
+    /* ROUND 61 REPAIR 168e C: THE MOTIFS CENTRED. Judges 2 and 4 of 168d:
+       half-motifs "sliced at both side edges", the repeat ignoring "the
+       panel's frame (motifs do not centre in the panel)". A field is about
+       1.1 cells wide and the rows are staggered by half a cell, so no phase
+       puts a motif on the axis in every row without slicing the next row's
+       two at the sides; set a quarter of a cell off the axis, each row's one
+       motif is whole and the next row's is whole on the other side -- one
+       column of whole motifs, zig-zagging evenly about the panel's centre,
+       and every other copy falls outside the bead. In all six fields,
+       from the panel's own centre (gWP168), which side the zig-zag starts
+       by its hash; the phase only: the size, the drawing and the value
+       are the paper's own. (And the dark bays' thread lifted 0.0045 from
+       A's 0.0040: with the motifs moved, the darkest bay's step had fallen
+       to +11.7, under the +12 it must hold.) */
+    vec2 dq168 = q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71 + gWK168*(fract(0.405 + 0.32*fract(gWI168*32.91)) - gWI168*3.71 - 6.815/uDamCell))*uDamCell;
+    vec2 dm = mmDamask(vec2(mix(dq168.x, gWP168.x + (fract(gWI168*5.37) < 0.5 ? 0.25 : 0.75)*uDamCell, gW168*gWF168), dq168.y), uDamCell, qpx, uDamKind);
 #else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
 #endif
@@ -16449,7 +16464,7 @@ void main(){
        never grey; and the figure is drawn OVER it as a gilt thread: old
        gold, its hue taken 0.70 of the way from the field's own light to
        (1.0, 0.78, 0.42), at that light's value (its grain out, so the
-       thread is silk, not oak) taken up 1.2 and lifted 0.0040 more, so
+       thread is silk, not oak) taken up 1.2 and lifted 0.0045 more, so
        the step holds in the darkest bay (+12 levels) and stays a step in
        the lightest (+14) -- brightest where the bay is lit most, falling
        off with it, and the bay's mean lifted by the thread, not by its
@@ -16459,7 +16474,7 @@ void main(){
     if (gWK168 > 0.5) {
       float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
       vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
-      float tl168 = mmLum(gk168)/gf168*1.2 + 0.0040;
+      float tl168 = mmLum(gk168)/gf168*1.2 + 0.0045;
       col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.249, 0.974, 0.524), 0.70), dmF168)*(1.0 - 0.25*dmE168);
     }
   }
