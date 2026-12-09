@@ -56771,8 +56771,10 @@ void main(){
          with its lid's line and a brass clasp; a vase on its foot with a
          flared lip; a skull or a shell; or an empty pane. Which one by the
          case's and the shelf's hash, each shelf's run stepping through the
-         six by 1, 2, 4 or 5, so no two panes side by side hold the same
-         kind and no shelf the kind under it; its size, place, colour and
+         six by 1 or 5 and each shelf's start 2, 3 or 4 on from the one
+         under it, so no two panes side by side, above each other or
+         corner to corner hold the same kind, and every two shelves hold a
+         run of books and a jar or a bottle; its size, place, colour and
          mirror by the pane's own. Every body a dark warm stuff -- oxblood,
          umber, ochre, olive, amber glass, terracotta, bone -- lighter than
          the case's back, its top lit and, after the shoulder below, its
@@ -56781,12 +56783,11 @@ void main(){
       float iS = 1.5 + sg*(0.5 + sP);                         // the pane, 0-3 from the left
       float hw = max(0.049*vSize.x - 0.014, 0.030);           // half the pane, to the middle of its bars, metres
       float hC = mmHash11(vSeed*3.91 + 0.27);
-      float stp = 1.0 + floor(hC*4.0);
-      stp += step(2.5, stp);                                  // 1, 2, 4 or 5
-      float ty = mod(floor(fract(hC*7.31)*6.0) + rw + iS*stp
-                     + floor(mmHash11(vSeed*1.7 + 1.1)*5.0)*step(0.5, rw)
-                     + floor(mmHash11(vSeed*1.7 + 2.3)*5.0)*step(1.5, rw)
-                     + floor(mmHash11(vSeed*1.7 + 3.7)*5.0)*step(2.5, rw), 6.0);
+      float stp = hC < 0.5 ? 1.0 : 5.0;                        // (169c A fit: 1 or 5 -- with 2 or 4 a case could hold only even kinds, no jar)
+      float ty = mod(floor(fract(hC*7.31)*6.0) + 2.0*rw + iS*stp
+                     + floor(mmHash11(vSeed*1.7 + 1.1)*3.0)*step(0.5, rw)
+                     + floor(mmHash11(vSeed*1.7 + 2.3)*3.0)*step(1.5, rw)
+                     + floor(mmHash11(vSeed*1.7 + 3.7)*3.0)*step(2.5, rw), 6.0);
       float hs = mmHash11(iS*5.31 + rw*7.73 + vSeed*2.37);
       float h2 = fract(hs*17.3), h3 = fract(hs*41.9), h4 = fract(hs*5.71), h5 = fract(hs*3.3);
       float mx = h2 < 0.5 ? -1.0 : 1.0;                       // half of them mirrored
