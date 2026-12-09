@@ -34821,16 +34821,20 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define SS165G 0.60
 #define SM165G 0.80
 #define SG165G 3.0
-/* ROUND 61 REPAIR 165i A: THE LIP LIT BY ITS LIGHT, AND BROKEN -- its width
-   1 px at a cell's ends swelling to 1 + LV165I x its hash px between; a
-   flank turned to the moon MF165I + MG165I of its normal, never under MA165I
-   (one turned away), never over 1; KL165I how far the warm lamps' light
-   (diff's red over its blue) takes it back to its whole; GP165I the share
-   of overhanging clumps with no lip at all */
+/* ROUND 61 REPAIR 165i A: THE LIP'S WIDTH -- 1 px at a cell's ends swelling
+   to 1 + LV165I x its hash px between; KL165I how far the warm lamps' light
+   (diff's red over its blue) reaches it.
+   ROUND 61 REPAIR 165j A: THE LIP NEVER DIMMED -- 165h's value wherever it
+   is drawn, and up to BJ165J over it on a flank turned to the moon (half
+   of that on a level stretch, MG165J of its normal's turn) or where a lamp
+   reaches; broken only by GAPS, the whole width of one overhanging clump
+   in a group of four 0.38 m cells, never two side by side; and where it
+   thins under 165h's LW165G px, TW165J of that brightening for each pixel
+   it lost, so a thin stretch is no dimmer at 1x */
 #define LV165I 2.5
-#define MF165I 1.00
-#define MG165I 1.20
-#define MA165I 0.30
+#define BJ165J 0.5
+#define MG165J 2.0
+#define TW165J 1.0
 /* ROUND 61 REPAIR 165i B: A FAR FACE'S GAPS A DEEP COLD GREEN -- under GT165I
    of lit value the dark between a face's clusters taken GK165I of the way up
    to it, in GC165I (a unit of luminance: the clusters' green, a little
@@ -34841,7 +34845,6 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define GN165I 0.72
 #define GC165I vec3(0.50, 1.20, 0.62)
 #define KL165I 25.0
-#define GP165I 0.25
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
    judge, the hedge room's back wall: "a green slab covered in identical
    round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
@@ -50542,7 +50545,7 @@ float gCb165e = 0.0;
 #define CD165F 0.30   /* (repair 165f A: the crown's body, how far up from its lower edge it steps down, metres...) */
 #define CB165F vec3(0.74, 0.80, 0.66)   /* (...and to what at that edge: a step down, toward the face's green) */
 float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pixel is, 0 at its lit tops' height, 1 at its lower edge)   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
-float gLf165i = 1.0;   // (repair 165i A: how far the crown's lip here faces the moon -- MA165I to 1, for the light)
+float gLf165i = 0.5;   // (repair 165j A: how far the crown's lip here faces the moon -- 0 turned away, 0.5 level, 1 turned to it, for the light)
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 float gTbOk;       // which of the table's things this pixel is (29)
@@ -52276,12 +52279,12 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          "a continuous neon-green contour", as bright away from the moon
          as toward it. The moon stands right of every view into the maze
          (the sky's, 7 m right of the back wall's centre), so the flank of
-         each hanging clump turned right takes it and the flank turned
-         left falls to under a third of that: the crown edge's slope here,
+         each hanging clump turned right takes it (165j A: and the flank
+         turned left keeps 165h's lip, never less): the crown edge's slope here,
          the clump that hangs lowest -- d(pe165)/du, by hand, no derivative
          -- its normal's x; the lamps give it back in the lighting) */
       float sl165i = dv165i*(a1e*s1e >= a2e*s2e ? a1e*t1e/(max(s1e, 0.08)*0.38*w1e) : a2e*t2e/(max(s2e, 0.08)*0.61*w2e));
-      gLf165i = clamp(MF165I + MG165I*sl165i*inversesqrt(1.0 + sl165i*sl165i), MA165I, 1.0);
+      gLf165i = clamp(0.5 + MG165J*sl165i*inversesqrt(1.0 + sl165i*sl165i), 0.0, 1.0);   // (165j A: how far it is turned to the moon -- it only ever brightens)
       /* (and a few leaf tips hang a pixel or three under the edge, one in a
          0.61 m cell of three or four, each its own place, width and length,
          the lip carried round them) */
@@ -52325,17 +52328,27 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float kd165e = mix(SM165G, 1.0, sh165e)*mp;
       /* (165i A: and along its length the lip swells and thins -- 1 px at
          each 0.38 m cell's ends, 1 + LV165I x its hash px between, so it
-         never steps -- and under about one hanging clump in five it is not
-         there at all, the clump's own shade; over it here and there a
-         sprig's tip catches the light a pixel or two above the line; a
-         leaf's own lit top takes less of it, so it is never over 165h's
-         brightest) */
+         never steps -- and over it here and there a sprig's tip catches
+         the light a pixel or two above the line.
+         ROUND 61 REPAIR 165j A: BROKEN, NEVER DIMMED. 165i's four judges:
+         its lip was dimmed in stretches -- under about one clump in four,
+         over a leaf's lit top, and on every flank turned from the moon --
+         and "in its dim stretches the ledge goes soft and nearly
+         vanishes". Now where it is drawn it is drawn whole, and it breaks
+         only in a GAP: under one overhanging clump at most in each group
+         of four 0.38 m cells (its second or third, by the group's own
+         golden-ratio step, so never two side by side and never over a
+         quarter of the run), no lip at all for that clump's width, a
+         pixel's edge at each end; the dark step under it as it was) */
       float f165i = fract(q1e);
       float lw165i = 1.0 + LV165I*mix(0.45, 1.0, fract(h1e*5.37 + 0.31))*(0.55 + 1.8*f165i*(1.0 - f165i));
-      float gh165i = a1e*s1e >= a2e*s2e ? fract(h1e*21.7) : fract(h2e*21.7);
+      gLf165i = max(gLf165i, TW165J*clamp(LW165G - lw165i, 0.0, 1.0));   // (165j A: where it is thinner than 165h's, no dimmer at 1x)
+      float k165j = floor(q1e), g165j = floor(k165j*0.25);
+      float gp165j = step(abs(k165j - 4.0*g165j - 1.0 - step(0.5, fract(g165j*0.6180340 + seed*0.37))), 0.5)*step(0.52, h1e)
+                   *clamp((1.0 - abs(t1e))*w1e*0.38/mp, 0.0, 1.0);   // (165j A: this clump's whole width, a pixel's edge at each end)
       float sk165i = clamp(1.0 - abs(f165i - 0.2 - 0.6*fract(h1e*43.9))*0.38/(0.75*mp + 0.003), 0.0, 1.0)*step(0.70, fract(h1e*29.3))
                    *clamp(1.0 - abs(m.y - pe165 - (lw165i + 2.0 + 1.5*fract(h1e*61.7))*mp)/(0.9*mp), 0.0, 1.0);
-      gAr165b = pl165*max(clamp((lw165i*mp - m.y + pe165)/mp, 0.0, 1.0)*(1.0 - step(gh165i, GP165I)*smoothstep(0.10, 0.45, ov165e)), sk165i)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))*(1.0 - 0.45*smoothstep(0.62, 1.0, gYewCl))
+      gAr165b = pl165*max(clamp((lw165i*mp - m.y + pe165)/mp, 0.0, 1.0)*(1.0 - gp165j), sk165i)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))
               - (1.0 - pl165)*clamp((SD165G*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
       /* (and where the crown sits back, nothing overhangs the face's own top
          clusters: their lit domes and lips take the moon SB165E more, the
@@ -55272,11 +55285,14 @@ void main(){
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
 #if MM_SH28
-    /* (ROUND 61 REPAIR 165i A: the crown's lit lip LIT -- by the light that
-       reaches it: its flank's turn to the moon (gLf165i), and wherever the
-       warm lamps reach, their light giving it back to the whole of 165h's;
-       never over it) */
-    col *= 1.0 + LK165G*max(gAr165b, 0.0)*mix(gLf165i, 1.0, clamp(KL165I*wl165i, 0.0, 1.0));
+    /* (ROUND 61 REPAIR 165i A: the crown's lit lip LIT, in the light that
+       reaches it. 165j A: 165h's lip whole wherever it is drawn, and over
+       it up to BJ165J more by that light -- its flank's turn to the moon
+       (gLf165i, half on a level stretch), or wherever the warm lamps
+       reach -- so its variation is only ever up from 165h's, its hue the
+       lit leaf's) */
+    float lp165j = max(gAr165b, 0.0);
+    col *= (1.0 + LK165G*lp165j)*(1.0 + BJ165J*min(lp165j, 1.0)*max(gLf165i, clamp(KL165I*wl165i, 0.0, 1.0)));
 #endif
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
 #if MM_SH30
