@@ -56984,8 +56984,30 @@ void main(){
       col += pin169*pMx*vec3(0.40, 0.48, 0.60)*(0.018 + 0.110*(0.45 + 0.55*fract(hP*13.0))*exp(-sk*sk)*(1.0 + 0.60*tw169));   // (169c A: the reflection a touch stronger toward the light)
       float hwu = max(0.020/max(vSize.x, 0.01), 0.55*pxu169), hwv = max(0.020/max(vSize.y, 0.01), 0.55*pxv169);
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
-      float gm = max(clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0))*pin169;
-      col = mix(col, pMx*vec3(1.42, 0.92, 0.40)*(0.55 + 0.45*f169*min(1.0, wA169*2.5)), gm*0.80);
+      float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
+      float gm = max(gmV, gmH)*pin169;
+      /* (169c C, judge 3 on 169b: "the bars sit at one even gilt value".
+         Along its length each bar brightens toward the light: an upright
+         toward the lamps above it, a cross bar toward the side the light
+         comes from -- never darker than 169b's gilt, only lifted) */
+      float rm169 = gmV > gmH ? clamp((vUv.y - 0.172)/0.684, 0.0, 1.0)*clamp(lUp*2.0, 0.0, 1.0) : tw169;
+      col = mix(col, pMx*vec3(1.42, 0.92, 0.40)*(0.55 + 0.45*f169*min(1.0, wA169*2.5))*(1.0 + 0.50*rm169), gm*0.80);
+    }
+    /* ROUND 61 REPAIR 169c C: THE WOOD LIT AT THE CANDLE SIDE. Judge 1 on
+       169b: the cabinets' wood "a flat rust-orange with no edge light, so
+       their tops and stiles need a candle-side highlight". The frame's
+       edges that face the light -- the cornice's top, the case's side and
+       each stile's edge toward the light where it meets a pane, the
+       plinth's and the feet's light side -- take a warm lit edge a pixel
+       or two wide, as the chairs' legs do; the frame's far edges and its
+       faces as they were. Never an outline: only the side toward the light
+       and the tops. */
+    if (cb169 > 0.5) {
+      float ux169 = abs(vUv.x + sd169*1.6*pxu169 - 0.5);
+      float pS169 = clamp((ux169 - 0.040)/pxu169 + 0.5, 0.0, 1.0)*clamp((0.236 - ux169)/pxu169 + 0.5, 0.0, 1.0)
+                  * step(0.172, vUv.y)*step(vUv.y, 0.856);
+      float we169 = (1.0 - pin169)*max(pS169, (1.0 - smoothstep(0.8, 2.2, fpx))*clamp((max(-gr.x*sd169, -gr.y)/glen - 0.25)*2.0, 0.0, 1.0));
+      col = mix(col, max(col*vec3(2.00, 1.75, 1.45), pMx*vec3(0.30, 0.17, 0.08)*(0.55 + 0.45*f169*min(1.0, wA169*2.5))), 0.85*we169);
     }
 #endif
   }
