@@ -34647,6 +34647,17 @@ float yewMass165g(vec2 q, float sd, out float ld, out float fh){
   fh = f1;
   return f1 - f2;
 }
+/* ROUND 61 REPAIR 165g B: THE CLIPPED EDGE -- the crown's lower clumps a lit
+   lip LW165G px deep, LK165G on the paint; under them a dark step SD165G of
+   the overhang's depth, SS165G on the paint, a sat-back stretch SM165G of an
+   overhung one; the face's top clusters take their moon from SG165G px
+   under the edge (in yewP, at the crown) */
+#define LW165G 2.6
+#define LK165G 0.95
+#define SD165G 3.0
+#define SS165G 0.60
+#define SM165G 0.80
+#define SG165G 3.0
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
    judge, the hedge room's back wall: "a green slab covered in identical
    round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
@@ -52115,13 +52126,26 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          clumps meet the face's upper clusters as leaves of one hedge in two
          lights; its lit tops and its arris as they were, in the paint) */
       gCr165f = pl165*smoothstep(pe165 + CD165F, pe165, m.y)*mix(0.25, 1.0, fract(h1e*5.31 + h2e*2.93));   // (each clump its own depth of it)
-      float kd165e = mix(0.50, 1.0, sh165e)*mp;
-      gAr165b = pl165*clamp((1.8*mp - m.y + pe165)/mp, 0.0, 1.0)
-              - (1.0 - pl165)*clamp((2.6*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(0.35, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
+      /* (ROUND 61 REPAIR 165g B: THE CLIPPED EDGE. Repair 165f's judges 3 and
+         4: a crisp clipped crown edge against the shaded face -- in the walk
+         the crown "runs into the face". Where the crown sat back, 165e's step
+         under it was half its depth and a third its darkness, and the moon
+         165e laid on the face's top clusters there began right under the
+         edge, so the two met in one value. So the crown's lower clumps keep a
+         LIT LIP all along -- the plane's last LW165G px (from 1.8), each
+         clump its own strength -- and under it a DARK STEP SD165G of its
+         depth (from 2.6) in every run, a sat-back stretch SM165G of an
+         overhung one in depth and in darkness (from 0.50 and 0.35), still
+         lighter over a face cluster's lit lip; and the face's own top
+         clusters take their moon from under the step down, SG165G px under
+         the edge, never on it) */
+      float kd165e = mix(SM165G, 1.0, sh165e)*mp;
+      gAr165b = pl165*clamp((LW165G*mp - m.y + pe165)/mp, 0.0, 1.0)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1))
+              - (1.0 - pl165)*clamp((SD165G*kd165e - pe165 + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*gTf101LP);
       /* (and where the crown sits back, nothing overhangs the face's own top
          clusters: their lit domes and lips take the moon SB165E more, the
          pockets between them as dark as they were) */
-      gYewTop += (1.0 - pl165)*(1.0 - sh165e)*SB165E*(gYewDomeP + gTf101LP)*clamp((m.y - pe165 + 7.0*mp)/(3.0*mp), 0.0, 1.0);
+      gYewTop += (1.0 - pl165)*(1.0 - sh165e)*SB165E*(gYewDomeP + gTf101LP)*clamp((m.y - pe165 + (7.0 + SG165G)*mp)/(3.0*mp), 0.0, 1.0)*clamp((pe165 - m.y - SG165G*mp)/(1.5*mp), 0.0, 1.0);   // (165g B: under the step, never on it)
       vec2 tc165 = uCamera.xz - (vWorld.xz - m.x*uYaw);
       float hw165 = msz.x*0.5 - 0.06;
       float sx165 = m.x < 0.0 ? -1.0 : 1.0;
@@ -54023,7 +54047,7 @@ void main(){
     yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
     yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
-    yew *= 1.0 + 0.60*max(gAr165b, 0.0) - 0.55*max(-gAr165b, 0.0);
+    yew *= 1.0 + LK165G*max(gAr165b, 0.0) - SS165G*max(-gAr165b, 0.0);   // (165g B: the lip and the step, from 0.60 and 0.55)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
