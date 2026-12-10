@@ -1,0 +1,23 @@
+SURVEY-room-greenhouse-conservatory: A by 1 -- the ironwork frieze under the roof arches is a linked cast-iron chain with gold catching on each link in A, where B's is a row of separate black O-rings with no gold, and B's side-wall glass under it sinks to near-black.
+SURVEY-room-greenhouse-palm: B by 2 -- the upper gallery's railing is a row of turned balusters with lit edges on a lit gold handrail and plinth in B, where A's is a fizzy green lattice that reads as noise, and B's roof frieze is the gold-linked chain as well.
+SURVEY-room-greenhouse-vine: B by 1 -- the roof frieze above the brick wall is the gold-linked iron chain in B against A's plain black rings, everything below the glass band identical.
+
+### PATTERN
+The only things that changed are the ironwork high in the glasshouse: the frieze under the arched lights (chain or rings) and, in the palm house, the gallery railing (balusters or lattice). The better versions draw iron as recognisable cast objects: links that interlock and catch gold light, balusters with a turned silhouette and a lit edge. The worse versions use a bare repeat (rings) or a texture that turns to noise at 1280 (the lattice). All three rooms still need: (1) the frieze and railing read from the full frame and not only when zoomed in, so a fatter gold highlight and a darker iron body against the glass; (2) the high side-wall glass kept a readable blue with its panes showing, never sinking to black, while staying a clean dark and not grey; (3) the chromatic red/green fringing on the fine gold lines cleaned up so the ironwork is crisp.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-conservatory (winner A)
+- Roof frieze band under the arched lights, full width (y ~ 45-70 on the back wall, sloping down the side walls): A is better. A's frieze is an interlinked chain with gold glints at the joins, which reads as wrought iron. B's is a row of separate heavy black rings on blue, cruder and more like a stamped pattern. What's wrong with A: at full frame the gold is a hair-thin thread and the chain mostly reads as a dotted band; on the side walls the links smear into a darker, fizzier strip with red/green fringing.
+- Side-wall and back-wall glass just under the frieze (y ~ 50-105, strongest on the left and right walls): A is better, narrowly. A keeps the panes navy blue with visible pane-to-pane variation. B drops them toward a purple-black (row mean 24 vs 31), so the pane grid there is harder to read. B's dark is clean, not milky; it is just less drawn. What's wrong with A: the panes are still fairly flat and dull, with little moonlight variation.
+- Nothing else differs: floor, columns, fountain, planters and foreground rail are pixel-identical.
+
+### SURVEY-room-greenhouse-palm (winner B)
+- Upper gallery railing running round the room (y ~ 90-190, back wall and both returns): B is clearly better. B's railing is a balustrade of turned balusters, each with a lit edge, under a gold-lit handrail and over a lit gold plinth. It reads as a solid architectural object standing on the gallery. A's railing is a thin green lattice that breaks into speckled noise at 1280 and, on the left return, is barely separable from the dark glass behind it. What's wrong with B: the balusters are blue-grey on blue-grey glass with low contrast and their curves stair-step; the spiral stair's green rail cuts diagonally in front of them and muddles that stretch; the balusters' shadow side could be darker to give them body.
+- Roof frieze band under the arches (y ~ 70-90): B is better (gold-linked chain against A's plain rings), for the same reasons as in the conservatory. What's wrong with B: the gold glints are tiny and the chain reads as texture from the full frame.
+- Upper side-wall glass at the far left and right (y ~ 100-150 at x < 250 and x > 1100): this is the same glass; it changes only where the railing sits over it. No separate preference.
+- Floor, planters, cloches, lamps and puddles are identical.
+
+### SURVEY-room-greenhouse-vine (winner B)
+- Roof frieze band under the arched lights (y ~ 20-90, back wall and the slanting side walls): B is better. B has the interlinked chain with gold catches at each link; A has plain black rings. What's wrong with B: on the left side wall the gold links show red/green colour fringing; the high side glass there is a touch lighter in B (row mean 47 vs 41) and edges toward grey, which is the wrong direction for a dark; the frieze is still too fine to register strongly from the full frame.
+- Nothing else differs: the brick wall, vine trellises, planters, ladder stand and tiled floor are identical.
