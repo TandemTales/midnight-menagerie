@@ -1,0 +1,12 @@
+SURVEY-room-foyer-parlor: B by 1 -- the dark wall panels flanking the two doorways (two left, three right, under the cornice) carry a drawn ogee-and-fleur-de-lis damask in B, the same wallpaper as the lit panels, where in A they are smeared dark roundels that read as blank mud.
+
+### PATTERN
+The two versions are pixel-identical below y~200; the only change is the upper wall's dark panels, and the better version is the one whose darks are DRAWN (a readable motif on a deep red-brown body) rather than smeared, with no lift in value (panel means 15.6 vs 16.6 and 28.5 vs 27.9, so nothing has gone milky or pale). That ties the dark panels and the lit panels into one wallpaper, which is the coherence the samples' damask grounds have. Next, the better version most needs: (1) the far wall's middle band (the wainscot and dado under the doorways, and the dark area beside the right china cabinet) to get the same treatment, since it is still a soft brown smear; (2) the near floor's planks at the frame's lower corners to keep their lines into the corners instead of melting into a haze of glare streaks; (3) crisper edges on the far furniture (the green chairs and the candelabra by the left wall are soft silhouettes next to the sharp carpet).
+
+## Per-region notes
+
+SURVEY-room-foyer-parlor (diff A vs B: every changed pixel lies in y 63-197, x 72-1226; the rest of the frame is identical)
+- Left dark wall panels (two panels, x~105-260, between the left frame and the red-coat portrait): B better. A shows faint, blurred circular shapes that read as an empty dark panel; B shows a clear ogee lattice with fleur-de-lis in each cell on a red-brown ground. Wrong with B: the lattice lines are thin and olive-grey, so at 1280x800 the motif is only just legible; the fleur-de-lis go dim toward the panel bottoms.
+- Right dark wall panels (three panels, x~1040-1226, right of the right doorway; the third cut by the frame edge in both): B better, for the same reason as the left. Wrong with B: the rightmost panel is still a sliver cut by the frame (unchanged from A), and the motif there is barely visible.
+- Lit panel right of the fireplace (x~800-860): differs only in the phase of the same damask (the motifs sit in different cells); neither is better. The lit panel left of the fireplace (x~430-500) is identical in both.
+- Everything else (ceiling cornice, portraits, fireplace, doorways, chandeliers, chairs, candelabra, cabinet, floorboards, runner carpet, frame): identical.
