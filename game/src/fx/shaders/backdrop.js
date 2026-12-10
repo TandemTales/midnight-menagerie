@@ -478,11 +478,79 @@ float mmSeg(vec2 p, float h, float th){          /* a stroke on a segment */
 }
 #if MM_P168
 float gDmO168 = 0.0;   // (round 61 repair 168g A: 1 in the parlour's six panel fields, which carry one damask -- a staggered ogee, a fleur at each ogee's centre; 168f B's gDmS168 is gone with it)
-float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own distance to its stroke, in cells, which the parlour's dark bays draw by coverage)
+float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own distance to its stroke, in cells, which the parlour's dark bays draw by coverage; 168h A: in true cells, and the six fields all draw it so)
+/* ROUND 61 REPAIR 168h A: THE PANELS' DAMASK, A FUNCTION OF ITS OWN -- 168g
+   A's staggered ogee and 168g B's fleur-de-lis, as they were drawn, its
+   distance in TRUE cells (the lattice's 1.32 taken out: the same line in the
+   same place), so main() can read it a pixel toward the room's light as
+   well as at the pixel (the lit edge and the keyline are a stroke's two
+   sides), and the six fields draw it by the share of the pixel it covers
+   against the pixel's own size -- a quad's difference of a min() of two
+   strokes was wrong at every crossing and every tip: the lumps where the
+   lozenges cross and the fleurs' soft points. 168g A: the lattice is
+   staggered itself -- two families of waves, x = i +- 0.5 sin(pi y), so
+   every cell is one ogee, a cell wide and 0.91 of one tall, the cells in a
+   half-drop, centres at (i, j + 0.5) and (i + 0.5, j) in the ogee's own
+   units, a fleur at each one's centre; laid from the panel's axis (x 0) and
+   from the bottom tip of the field's lowest whole ogee (y 0), only the
+   three ogees on the axis drawn whole, 0 to 3 ogees up (2.73 cells), a
+   margin of plain ground under the rail and over the foot, a fleur only in
+   a cell on the axis (those at the sides would be sliced by the bead). */
+/* (168h buy-back: the ogee a pixel's fleur lies in, found once -- the read a
+   pixel toward the light (main()) takes the same cell, moved by the same
+   step, and a pixel and its neighbour toward the light lie in one ogee
+   wherever a fleur is near, so not one pixel changes) */
+vec2 gDmG168 = vec2(0.0);
+vec2 mmDmG168(vec2 c){
+  float yo168 = c.y*1.0989;
+  vec2 ga168 = vec2(c.x - floor(c.x + 0.5), (fract(yo168) - 0.5)*0.91);
+  vec2 gb168 = vec2(fract(c.x) - 0.5, (yo168 - floor(yo168 + 0.5))*0.91);
+  vec2 g = abs(ga168.x) + abs(ga168.y)*1.0989 < abs(gb168.x) + abs(gb168.y)*1.0989 ? ga168 : gb168;
+  g.y += 9.0*max(step(0.25, abs(c.x - g.x)), step(1.5, abs(yo168 - g.y*1.0989 - 1.5)));
+  return g;
+}
+float mmDm168(vec2 c, vec2 g){
+  float yo168 = c.y*1.0989;                // (the ogee 0.91 of a cell tall, a cell wide)
+  float ks168 = 1.7262*cos(3.14159*yo168);
+  float ss168 = 0.5*sin(3.14159*yo168);
+  float d = min(abs(fract(c.x - ss168 + 0.5) - 0.5), abs(fract(c.x + ss168 + 0.5) - 0.5))*inversesqrt(1.0 + ks168*ks168) - 0.00909;
+  /* (168h A: the column's two ends, where its two lines cross at the axis,
+     cut on the lines' own outer edges -- a wedge at their slope, 0.579
+     -- so each end is a sharp point, not a flat cap as wide as the
+     crossing, which a lit edge would draw as a dash) */
+  d = max(d, (max(-c.y, c.y - 2.73) + 0.579*abs(c.x - floor(c.x + 0.5)))*0.866 - 0.00909);
+  /* ROUND 61 REPAIR 168g B: A TRUE FLEUR-DE-LIS. 168f's judges: the fleur
+     "a crude stamped blob that reads as a crown or glyph" (judge 2),
+     "little tridents" (judge 1). Drawn solid now, as a woven figure is, in
+     its three parts: a tall centre petal (a pointed vesica, its tip 0.27 of
+     a cell up); two side petals, each a crescent rising off the band and
+     curling out and over, its tip turned down; a band across them, a gap
+     above and below it so it reads; and a short foot under the band, the
+     centre petal's point and the side petals' ends flicked out. Held 0.023
+     of a cell down, so its weight is centred in its ogee. About 20 px tall
+     in the dark bays at 1x. */
+  vec2 p = g + vec2(0.0, 0.023);
+  float ax = abs(p.x);
+  float fd = length(vec2(ax + 0.336, p.y - 0.090)) - 0.386;                                  // the centre petal (a vesica 0.05 wide, 0.19 high)
+  fd = min(fd, max(length(vec2(ax - 0.160, p.y - 0.050)) - 0.088,
+                   0.074 - length(vec2(ax - 0.196, p.y - 0.012))));                         // the side petals
+  fd = max(fd, -0.008 - p.y);                                                               // stopped over the band
+  vec2 bq = abs(p - vec2(0.0, -0.066)) - vec2(0.127, 0.009);
+  fd = min(fd, length(max(bq, 0.0)) + min(max(bq.x, bq.y), 0.0) - 0.008);                   // the band
+  float ft = length(vec2(ax + 0.0267, p.y + 0.165)) - 0.0567;                               // the foot: the centre's point (a vesica 0.03 wide, 0.05 high)
+  vec2 fq = vec2(0.6967*(ax - 0.080) + 0.7174*(p.y + 0.142), -0.7174*(ax - 0.080) + 0.6967*(p.y + 0.142));
+  ft = min(ft, length(vec2(abs(fq.x) + 0.030, fq.y)) - 0.050);                           // and the side ends flicked out (0.02 wide, 0.04 long)
+  return min(d, min(fd, max(ft, p.y + 0.122)));
+}
 #endif
 vec2 mmDamask(vec2 q, float cell, float px, float kind){
   vec2 c = q / cell;
 #if MM_P168
+  if (gDmO168 > 0.5) {
+    gDmG168 = mmDmG168(c);
+    gDmD168 = mmDm168(c, gDmG168);   // (168h A: the six fields read the distance alone, and draw it by coverage)
+    return vec2(0.0);
+  }
   /* (round 61 repair 168g buy-back: the parlour is the Foyer's, and the
      Foyer's paper is the ogee -- its label hashes to kind 0 and no palette
      names another, and r25w 1 is the Foyer's alone -- so the trellis and
@@ -508,73 +576,10 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
     d = abs(fract(c.x) - 0.5) * 0.52 - 0.011;
     d = min(d, abs(abs(sin(3.14159*c.x)) + abs(sin(3.14159*c.y*0.5)) - 1.0) * 0.60 - 0.010);
   }
-#if MM_P168
-  /* ROUND 61 REPAIR 168g A: ONE DAMASK IN THE PARLOUR'S SIX PANELS. 168f's
-     judges: "this one room has two wallpapers" -- the dark bays a column of
-     rings, the two beside the fireplace 168c's half-drop, whose fleurs every
-     other row stood on a crossing, because the ogee above lays its rings
-     on a square grid and only the fleurs were staggered. Here the lattice
-     is staggered itself: two families of waves, x = i +- 0.5 sin(pi y), so
-     every cell is one ogee, a cell wide and 0.91 of one tall, and the cells
-     lie in a half-drop -- centres at (i, j + 0.5) and (i + 0.5, j) in the
-     ogee's own units -- with a
-     fleur at each one's centre, so the half-drop and the registration hold
-     together. The caller lays it from the panel's axis (x 0) and from the
-     bottom tip of the field's lowest whole ogee (y 0); only the three
-     ogees on the axis are drawn whole, 0 to 3 ogees up (2.73 cells), so
-     a margin of plain ground lies under the rail and over the foot and no
-     ring is cut there (at a full cell's height the three filled the field
-     to within 3 px: the ogee is 0.91 of a cell tall for that, the cell's
-     width, the fleur and the stroke the paper's own); a fleur is drawn only in a cell on the axis -- those at the
-     sides would be sliced by the bead. The stroke at the paper's own
-     weight (its distance in the ogee's units, 1.32 of a true distance, as
-     the lattice above), the cell the paper's own size. */
-  vec2 go168 = vec2(0.0);
-  if (gDmO168 > 0.5) {
-    float yo168 = c.y*1.0989;                // (the ogee 0.91 of a cell tall, a cell wide)
-    float ks168 = 1.7262*cos(3.14159*yo168);
-    float ss168 = 0.5*sin(3.14159*yo168);
-    d = min(abs(fract(c.x - ss168 + 0.5) - 0.5), abs(fract(c.x + ss168 + 0.5) - 0.5))*1.32*inversesqrt(1.0 + ks168*ks168) - 0.012;
-    d = max(d, max(-yo168, yo168 - 3.0)*0.91);
-    vec2 ga168 = vec2(c.x - floor(c.x + 0.5), (fract(yo168) - 0.5)*0.91);
-    vec2 gb168 = vec2(fract(c.x) - 0.5, (yo168 - floor(yo168 + 0.5))*0.91);
-    go168 = abs(ga168.x) + abs(ga168.y)*1.0989 < abs(gb168.x) + abs(gb168.y)*1.0989 ? ga168 : gb168;
-    go168.y += 9.0*max(step(0.25, abs(c.x - go168.x)), step(1.5, abs(yo168 - go168.y*1.0989 - 1.5)));
-  }
-#endif
   /* the motif, one per cell, rows offset by half a cell */
   vec2 g = vec2(fract(c.x + mod(floor(c.y), 2.0)*0.5), fract(c.y)) - 0.5;
-#if MM_P168
-  g = gDmO168 > 0.5 ? go168 : g;
-#endif
   vec2 a = vec2(abs(g.x), g.y);
   if (kind < 0.5) {
-#if MM_P168
-    if (gDmO168 > 0.5) {
-      /* ROUND 61 REPAIR 168g B: A TRUE FLEUR-DE-LIS. 168f's judges: the
-         fleur "a crude stamped blob that reads as a crown or glyph" (judge
-         2), "little tridents" (judge 1). Drawn solid now, as a woven figure
-         is, in its three parts: a tall centre petal (a pointed vesica, its
-         tip 0.27 of a cell up); two side petals, each a crescent rising off
-         the band and curling out and over, its tip turned down; a band
-         across them, a gap above and below it so it reads; and a short foot
-         under the band, the centre petal's point and the side petals' ends
-         flicked out. Held 0.023 of a cell down, so its weight is centred in
-         its ogee. About 20 px tall in the dark bays at 1x. */
-      vec2 p = g + vec2(0.0, 0.023);
-      float ax = abs(p.x);
-      float fd = length(vec2(ax + 0.336, p.y - 0.090)) - 0.386;                                  // the centre petal (a vesica 0.05 wide, 0.19 high)
-      fd = min(fd, max(length(vec2(ax - 0.160, p.y - 0.050)) - 0.088,
-                       0.074 - length(vec2(ax - 0.196, p.y - 0.012))));                         // the side petals
-      fd = max(fd, -0.008 - p.y);                                                               // stopped over the band
-      vec2 bq = abs(p - vec2(0.0, -0.066)) - vec2(0.127, 0.009);
-      fd = min(fd, length(max(bq, 0.0)) + min(max(bq.x, bq.y), 0.0) - 0.008);                   // the band
-      float ft = length(vec2(ax + 0.0267, p.y + 0.165)) - 0.0567;                               // the foot: the centre's point (a vesica 0.03 wide, 0.05 high)
-      vec2 fq = vec2(0.6967*(ax - 0.080) + 0.7174*(p.y + 0.142), -0.7174*(ax - 0.080) + 0.6967*(p.y + 0.142));
-      ft = min(ft, length(vec2(abs(fq.x) + 0.030, fq.y)) - 0.050);                           // and the side ends flicked out (0.02 wide, 0.04 long)
-      d = min(d, min(fd, max(ft, p.y + 0.122)));
-    } else {
-#endif
     // a FLEUR: a bud on a stem, two leaves curling out, a ring below
     d = min(d, mmStroke(g - vec2(0.0, 0.02), 0.058, 0.014));
     d = min(d, mmSeg(g - vec2(0.0, 0.16), 0.085, 0.012));
@@ -585,9 +590,6 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
     d = min(d, min(l1, l2));
     d = min(d, length(g - vec2(0.0, 0.255)) - 0.024);
     d = min(d, mmStroke(g + vec2(0.0, 0.235), 0.034, 0.011));
-#if MM_P168
-    }
-#endif
   } else if (kind < 1.5) {
     // a QUATREFOIL with a star in it, which is what a trellis carries
     for (int i = 0; i < 4; i++){
@@ -903,6 +905,7 @@ float gFoot93 = 0.0;    // (round 61 repair 93: how much of the pixel is somethi
 float gW168 = 0.0, gWF168 = 0.0, gWI168 = 0.0, gWD168 = 9.0;
 vec2 gWN168 = vec2(0.0);
 vec2 gWP168 = vec2(0.0);   // (repair 168e: the point in its panel, from the panel's centre, in metres, as 168d C had it)
+float gWS168 = 1.0;        // (repair 168h A: the side of the room the panel is on, +1 right, -1 left -- gWP168.x runs outward on both, so a way along the wall is turned into the panel's own by it)
 float gWK168 = 0.0;        // (repair 168e A: 1 in the bays past the doorcases -- the corners' and the cabinet's, the four the lamps leave dark -- and 0 in the two beside the fireplace)
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
@@ -1481,6 +1484,7 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
     gWD168 = tpO;
     gWP168 = tpq;
     gWK168 = step(0.5, pnI);
+    gWS168 = cx > 0.0 ? 1.0 : -1.0;
     gWF168 = mmSolid(tpO + 0.100);
     gWI168 = mmHash11(pnI*7.31 + (cx > 0.0 ? 4.2 : -3.2));   // (each bay, each side, its own)
   }
@@ -16652,6 +16656,7 @@ void main(){
      garden through them and the iron's lit edges) */
 #if MM_P168
   float dmF168 = 0.0, dmE168 = 0.0;   // (repair 168c A: the panel damask's figure and its brush edge, at their strength, which the lamps light below)
+  float dmG168 = 0.0;                 // (repair 168h A: and that strength alone, which the thread's lit edge and keyline take)
 #endif
 #if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
   if (uDamask > 0.001) {
@@ -16754,16 +16759,25 @@ void main(){
        carried 0.6 px past its line (168f A: 0.72), its brush edge 1.2 px outside it; and
        at a strength the paper's wear varies only a little, so the thread
        holds in every bay. The two beside the fireplace keep 168c's own. */
+    /* ROUND 61 REPAIR 168h A: EVERY FIELD'S THREAD DRAWN CRISP. 168g's
+       judges: the lit panels' fleurs "flat, slightly soft filled shapes",
+       "fuzzy at their tips"; the lattice "a little thick and lumpy where
+       the lozenges cross". All six fields now draw the thread as the dark
+       bays did -- by the share of the pixel it covers, 0.72 px past its
+       line, its brush edge out to 1.8 px -- and against the pixel's own
+       size in cells (a168), the distance being a true one now (mmDm168),
+       not against a quad's difference of it, which a crossing or a tip
+       throws off. The two beside the fireplace keep their own strength. */
     float a168 = qpx/uDamCell;
-    float pc168 = clamp(length(vec2(dFdx(gDmD168), dFdy(gDmD168))), 0.8*a168, 1.8*a168);
+    float kd168 = gW168*gWF168;
+    float cv168 = clamp(1.22 - gDmD168/a168, 0.0, 1.0);
+    dm = mix(dm, vec2(cv168, clamp(2.30 - gDmD168/a168, 0.0, 1.0) - cv168), kd168);
     if (gWK168 > 0.5) {
-      float kd168 = gW168*gWF168;
-      float cv168 = clamp((0.72*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0);
-      dm = mix(dm, vec2(cv168, clamp((1.80*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0) - cv168), kd168);
       gd168 = mix(gd168, kd168*(0.85 + (1.0 - 0.85)*wear)*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0), kd168);
     }
     dmF168 = dm.x*gd168;
     dmE168 = dm.y*gd168;
+    dmG168 = gd168;
 #endif
   }
 #endif
@@ -17048,7 +17062,39 @@ void main(){
     /* (repair 168g A: its brush edge 0.20 under the ground, from 0.25 -- the
        one damask lays a quarter more line in the two lit fields than 168c's
        paper did, so its edge's whole darkening is held to what it was) */
+    vec3 gr168 = col;   // (168h A: the field's ground, under the figure)
     col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.20*dmE168);
+    /* ROUND 61 REPAIR 168h A: THE GILT MODELLED. All four of 168g's judges:
+       the gilt "a flat print", the fleurs "flat ... with no inner line or
+       highlight"; "a gilt highlight and a dark keyline on the fleurs and
+       lattice lines, so the hangings catch the candlelight", "a raised gold
+       line with a lit edge". Each thread -- the lattice and every fleur, in
+       all six fields -- is a raised gold cord lit from where the room's
+       light comes along the wall here: the lamps' own way, as the mouldings
+       read it (ld, from the chandeliers and the fire), turned into the
+       panel's x (gWS168). Read the damask one pixel toward that light: a
+       pixel inside the thread whose neighbour toward the light is not is
+       the thread's lit edge (le168) -- a warm pale gold over the thread's
+       own value; a pixel outside it whose neighbour toward the light is in
+       it lies on its shadow side, one pixel, its keyline (kl168) -- a deep
+       brown-maroon a step under the ground. Both by coverage, so each is a
+       one-pixel ramp on the distance, never a hard step; the thread's core
+       is as it was, and no edge goes round a shape (the light side has no
+       keyline, the shadow side no lit edge). At the field's own strength. */
+    float le168 = 0.0, kl168 = 0.0;
+    if (dmF168 + dmE168 > 0.001) {
+      vec2 lp168 = normalize(vec2(ld.x*gWS168, ld.y));
+      float ap168 = max(dq.x, dq.y)/uDamCell;
+      float i1 = clamp(1.22 - gDmD168/ap168, 0.0, 1.0);
+      float d2168 = mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168, gDmG168 + lp168*ap168);
+      float i2 = clamp(1.22 - d2168/ap168, 0.0, 1.0);
+      /* (168h B: in the two lit fields the lit edge is read a pixel and a
+         half toward the light -- the distance's own step carried on half a
+         pixel more -- so the gilt line there is a pixel and a half of light
+         over the keyline's one of ink) */
+      le168 = i1*(1.0 - clamp(1.22 - (gDmD168 + mix(1.5, 1.0, gWK168)*(d2168 - gDmD168))/ap168, 0.0, 1.0))*dmG168;
+      kl168 = (1.0 - i1)*i2*dmG168;
+    }
     /* ROUND 61 REPAIR 168e A: THE DARK BAYS' FIGURE A LIT GILT THREAD. All
        four of 168d's judges: its lit thread in the dark side panels was
        right -- "a crisp lit ogee trellis with fleurs-de-lis inside, where A
@@ -17089,6 +17135,7 @@ void main(){
        to 0.30 more over the outer 0.15-0.45 m of each field, gWP168.x being
        outward from the room's centre on both sides: so where the bay falls
        away from the lamps the thread is lifted, and nowhere dimmed.) */
+    vec3 tg168 = vec3(0.0), te168 = vec3(0.0);   // (168h D: the field's thread gold and its lit edge's, which the rod at its head takes)
     if (gWK168 > 0.5) {
       float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
       vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
@@ -17106,7 +17153,70 @@ void main(){
          not touched. */
       float lt168 = clamp(0.6*(1.0 - smoothstep(-0.40, 0.05, gWP168.x)) + 0.6*smoothstep(-1.00, 0.50, gWP168.y), 0.0, 1.0);
       tl168 *= (1.0 + 0.25*lt168)*(1.0 - 0.20*smoothstep(0.95, 0.98, mmHash11(dot(floor(gWP168*14.0), vec2(1.0, 37.0)) + gWI168*91.7)));
-      col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72), dmF168)*(1.0 - 0.25*dmE168);
+      vec3 gg168 = gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168);
+      vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72);
+      col = mix(gg168, th168, dmF168)*(1.0 - 0.25*dmE168);
+      /* (168h A: the dark bays' lit edge the thread's gold taken up and a
+         little paler, its keyline the wine-oak ground a step down, deeper
+         in its red than its blue, so it is maroon, never black) */
+      /* ROUND 61 REPAIR 168h C: THE DARK BAYS' GOLD UP. Judges 1 and 4 of
+         168g: "the gold sits low against the maroon (p95 luminance about
+         55-67), so the pattern is faint at distance", "a dull tan fill
+         barely above the panel ground". The thread's lit edge carries it:
+         2.1 times the thread's own light (from A's 1.6-1.75), the same old
+         gold, its green and blue taken up a little less than its red so it
+         stays gold and never goes yellow-white, at 1.25 times the field's
+         strength (held to 1). The thread's core, its keyline and the
+         ground are A's; nothing is dimmed. */
+      col = mix(col, th168*vec3(2.15, 2.10, 2.00), clamp(1.25*le168, 0.0, 1.0));
+      tg168 = th168; te168 = th168*vec3(2.15, 2.10, 2.00);
+      col = mix(col, gg168*vec3(0.45, 0.36, 0.38), kl168);
+    } else {
+      /* (168h A: the lit fields' lit edge their thread's own gold taken up
+         and paler; the keyline their ground a step down, brown-maroon) */
+      /* ROUND 61 REPAIR 168h B: INK ON THE LIT PANELS. All four of 168g's
+         judges: on the two panels beside the fireplace "the lattice and
+         fleurs are pale tan on tan and nearly vanish; the pattern needs a
+         darker ink line where the panel is lit". There the thread reads as
+         a gilt line with a dark inlay: its keyline a deep brown-maroon well
+         under the ground (0.30 of it in the red, less in the green and
+         blue -- in output the ground less 30 levels and more), and its lit
+         edge a bright pale gold, about 2.5 times the thread's own light
+         (its blue taken up least, so it stays warm), at 1.8 times the
+         field's strength and the keyline at 1.5 (each held to 1), so a
+         worn stretch of the thread still carries both. The ground, the thread's core and
+         the panel's light as they were: the contrast comes from the line,
+         never from lowering the panel. */
+      col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
+      col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
+      tg168 = gr168*fg168; te168 = gr168*fg168*vec3(2.75, 2.45, 1.95);
+    }
+    /* ROUND 61 REPAIR 168h D: A GILT ROD AT THE HEAD. Judges 1 and 2 of
+       168g: the hangings want "a rod, tassels or a gold rule, so they read
+       as hung objects and not printed rectangles". Along the top of each
+       field as the room's camera sees it, just under the rail (0.625 m
+       over the panel's centre: the rail hides the field above), in the
+       plain ground over the lattice's top point: a gilt rod 0.05 m (about
+       2.5 px) high across the field, a knob 0.10 m round at each end just
+       inside the bead, standing proud of the rod. Its body the field's own
+       gold, half way to its lit edge's; along its top a pixel of the
+       thread's lit edge's gold and along its underside a pixel of dark
+       brown-gold -- each the rod's own edge, its last pixel inside it, the
+       way its face turns (up, or down; round the knob, the knob's own
+       normal), so it is lit from above and turned under, with nothing
+       drawn outside it: no shadow under it. */
+    {
+      float pm168 = max(dq.x, dq.y);
+      vec2 rp168 = vec2(abs(gWP168.x), gWP168.y - 0.625);
+      vec2 rk168 = rp168 - vec2(0.44, 0.0);
+      float rb168 = mmBox(rp168, vec2(0.44, 0.025), 0.0), rn168 = length(rk168) - 0.050;
+      float rs168 = min(rb168, rn168);
+      float ry168 = rn168 < rb168 ? rk168.y/max(length(rk168), 1e-4) : sign(rp168.y);   // (the way the rod's face turns, up or down)
+      float rc168 = clamp(0.5 - rs168/pm168, 0.0, 1.0)*gW168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+      float re168 = rc168*clamp(1.5 + rs168/pm168, 0.0, 1.0);   // (its last pixel inside its edge)
+      col = mix(col, mix(tg168, te168, 0.5), rc168);
+      col = mix(col, te168, re168*smoothstep(0.15, 0.55, ry168));
+      col = mix(col, tg168*vec3(0.42, 0.34, 0.30), re168*smoothstep(0.15, 0.55, -ry168));
     }
   }
 #endif
