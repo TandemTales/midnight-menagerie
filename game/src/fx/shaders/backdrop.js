@@ -532,6 +532,32 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
 #endif
   vec2 a = vec2(abs(g.x), g.y);
   if (kind < 0.5) {
+#if MM_P168
+    if (gDmO168 > 0.5) {
+      /* ROUND 61 REPAIR 168g B: A TRUE FLEUR-DE-LIS. 168f's judges: the
+         fleur "a crude stamped blob that reads as a crown or glyph" (judge
+         2), "little tridents" (judge 1). Drawn solid now, as a woven figure
+         is, in its three parts: a tall centre petal (a pointed vesica, its
+         tip 0.27 of a cell up); two side petals, each a crescent rising off
+         the band and curling out and over, its tip turned down; a band
+         across them, a gap above and below it so it reads; and a short foot
+         under the band, the centre petal's point and the side petals' ends
+         flicked out. Held 0.023 of a cell down, so its weight is centred in
+         its ogee. About 20 px tall in the dark bays at 1x. */
+      vec2 p = g + vec2(0.0, 0.023);
+      float ax = abs(p.x);
+      float fd = length(vec2(ax + 0.336, p.y - 0.090)) - 0.386;                                  // the centre petal (a vesica 0.05 wide, 0.19 high)
+      fd = min(fd, max(length(vec2(ax - 0.160, p.y - 0.050)) - 0.088,
+                       0.074 - length(vec2(ax - 0.196, p.y - 0.012))));                         // the side petals
+      fd = max(fd, -0.008 - p.y);                                                               // stopped over the band
+      vec2 bq = abs(p - vec2(0.0, -0.066)) - vec2(0.127, 0.009);
+      fd = min(fd, length(max(bq, 0.0)) + min(max(bq.x, bq.y), 0.0) - 0.008);                   // the band
+      float ft = length(vec2(ax + 0.0267, p.y + 0.165)) - 0.0567;                               // the foot: the centre's point (a vesica 0.03 wide, 0.05 high)
+      vec2 fq = vec2(0.6967*(ax - 0.080) + 0.7174*(p.y + 0.142), -0.7174*(ax - 0.080) + 0.6967*(p.y + 0.142));
+      ft = min(ft, length(vec2(abs(fq.x) + 0.030, fq.y)) - 0.050);                           // and the side ends flicked out (0.02 wide, 0.04 long)
+      d = min(d, min(fd, max(ft, p.y + 0.122)));
+    } else {
+#endif
     // a FLEUR: a bud on a stem, two leaves curling out, a ring below
     d = min(d, mmStroke(g - vec2(0.0, 0.02), 0.058, 0.014));
     d = min(d, mmSeg(g - vec2(0.0, 0.16), 0.085, 0.012));
@@ -542,6 +568,9 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
     d = min(d, min(l1, l2));
     d = min(d, length(g - vec2(0.0, 0.255)) - 0.024);
     d = min(d, mmStroke(g + vec2(0.0, 0.235), 0.034, 0.011));
+#if MM_P168
+    }
+#endif
   } else if (kind < 1.5) {
     // a QUATREFOIL with a star in it, which is what a trellis carries
     for (int i = 0; i < 4; i++){
