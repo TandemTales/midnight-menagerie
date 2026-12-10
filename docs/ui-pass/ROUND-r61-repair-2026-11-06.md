@@ -6186,3 +6186,40 @@ Brief: `C:/UILOOP/s22/BRIEF-168g.md`, from 168f's judges: the lit panels and the
 - Contact shadows under the chairs (judge 4): not done, by the standing rule.
 
 Merged as `0bfc447b` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px (17 px of the before's two-state wall noise fall outside the branch's change); passages, gallery and stair 0 px against both; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168g-judge1..4.md` and `-key.json`.
+## Repair 167e: the greenhouse's tracery a clean line, the fan glass varied, the gilt modelled, the palm gallery an open railing (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167e.md`, from 167d's judges: the fanlight tracery stair-stepped, the lit glass one flat value, the gilt a hairline, and the palm gallery an outline round a void. Branch `ui/r61-repair167e`, five commits on `4ef22e23`, in the greenhouse wall programs (gw4, gw22, gw23), `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, `875adacb`: the tracery a clean line.** Each head line (arch, ring, spokes, spandrel roundels, frieze cresting, the roundel band's transoms, rings and uprights) was a smoothstep over `ghPx`, a ramp under a pixel wide, so raking lines stair-stepped. Now each is drawn by coverage, a 1.25 px linear ramp across the line (its normal against `gAAx`/`gAAy`), centred on the old half-way point, so the line keeps its weight and iron core. The teeth at 3x were the relief: `mmDrawn`/`mmGrad` quad derivatives laid a row of dark teeth beside every spoke; the relief stands down over the head and roundel band.
+- **B, `1a62f87a`: the lit glass varied.** Each fan pane its own value (+-8%) and a +-4% warm/cool drift by a golden-ratio walk over its count and bay; a soft brighter crescent on each fan's moonward side. The hub and spandrels one pane each (the rays had split them into wedges along lines no iron covered, TIP's pale "angular block" in each hub). In the head a pane's position is measured along its own bay, not off the grid, whose seams had cut the sheen and rain into blocks.
+- **C, `99b1ecd6`: the gilt modelled.** The arch hoops, the frieze's transom rails and the palm gallery's rails: a warmer, brighter lit pixel at the edge facing the light and a deeper-ochre pixel inside it (2 px on the gallery rail); a brighter catch where the frieze rails meet each rib and the gallery rails each column. 167d's bevel unchanged.
+- **D, `41f13223`: the palm gallery band.** The balustrade no longer covers the wall between the bottom rail and the handrail: the glass shows through, lifted to a faint moonlit blue-green, the rings and uprights dark against it. The side glass below the gallery lifted as a blue-green body.
+- **Budget, `907046b9`.** The gilt's coverages as vector clamps, the two palm lifts as one line; 0 px in the walls.
+
+**Measured, TIP -> 167e (actors and motes off).**
+
+| | conservatory | palm | vinery |
+|---|---|---|---|
+| tracery stair-steps | 130 -> 96 | 114 -> 54 | 147 -> 130 |
+| top band mean | 42.4 -> 46.4 | 43.5 -> 48.0 | 39.0 -> 40.8 |
+| gilt across-line range | 24.1 -> 24.1 | 25.5 -> 32.4 | 25.2 -> 23.1 |
+
+- **The conservatory's worst lunettes:** stair-steps [5, 4, 13, 51, 31, 15, 3] -> [5, 6, 3, 41, 21, 5, 4].
+- **The gilt** warmer everywhere (R/B 1.64 -> 1.89, 1.24 -> 1.49); the palm handrail's lit row 126 -> 137, the row under it (26, 19, 13) -> (54, 37, 19) ochre.
+- **The palm gallery:** band 23.6 -> 36.8, its left run 11.3 -> 22.0, the left wall below 12.0 -> 25.9, rgb (17, 32, 28). A few already-lit sky panes on the left wall around y 200-215 came up to about (157, 208, 213), pale blue; the judges called the lifted glass "close to the limit" but not milky.
+- **Lit pixels darker:** about 4k in the conservatory and 9k in the palm house (median -16), the iron's edge redistributed and the relief's crest light given up under `gPen`, each beside a lit row that rose (the frieze's lower rail lit row (73, 65, 26) -> (84, 77, 30)).
+- **Not fixed:** the conservatory's top-corner "cornice blocks". A debug capture showed they are not aliasing: the strip panes swing 25-120 per pane, each lit one a corner-to-corner sheen, which on a raking wall makes a sawtooth; lifting every strip pane still read as blocks, so it was reverted.
+- **Elsewhere:** floor 0 px in all three rooms; foyer control 0 px; a repeat conservatory capture 0 px.
+- **Budget:** slots gw4 2958 -> 3000 (+1.4%), gw22 2888 -> 2947 (+2.0%), gw23 3033 -> 3064 (+1.0%); link paired over 24 alternated rounds with the foyer control +3.5%, +5.8%, +5.1%, absolute about 2.1-2.4 s with the machine loaded (TIP 1.9-2.3 s that day). gw22 over the brief's +5% by about a point; under it would have meant cutting D or C's catches. Accepted, as 167c's and 167d's were, under 4 s and far under 12 s.
+
+**Paired blind, unprimed, four judges: 12-0 for 167e, the palm house by 2 from all four.** "B gives the railing gold top and bottom rails with readable balusters and turns the side glazing into moonlit panes" (judge 3); A's spokes "serrated with saw-tooth notches that read as rendering grit" (judge 1); "a railing that reads as a railing because the glass shows through it" (judge 2).
+
+**Named next:**
+- the balusters still a small stair-stepped checker, wanting a profile and a lit edge (all four);
+- the frieze rings plain O's, wanting a bead or rosette at each joint, drawn crisply (judges 1, 2, 4);
+- the lifted side glass flat teal-grey, wanting mullion shading, streaks or foliage silhouettes and a darker base, never paler (all four);
+- the bars unlit black (judge 1); the gilt carried down the columns and brackets (judge 2);
+- the conservatory's and vinery's dark band below the frieze lifted to coloured glass with foliage (judge 2); the near floor's black corners (judge 1).
+- Contact shadows for the near props (judge 3): not done, by the standing rule.
+
+Merged as `2027408a` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0 (the budget commit `907046b9`, untested by the builder, is covered here). The merged build's captures match the branch's after exactly in all three greenhouse rooms (0 px changed by the merge beyond the branch's own); the foyer differs from the branch's before only by 168g's parlour pixels and is 0 px against 168g's merged tip. A repeat conservatory capture differed by 380 px, 361 of them in the top-left capital (x 0-160, y 118-160), invisible side by side; the first capture matches the branch's after at 0 px and the builder's two afters agree at 0 px, so the repeat was a one-off capture fault. Pairs: `docs/ui-pass/PAIRED-r61-repair167e-judge1..4.md` and `-key.json`.
