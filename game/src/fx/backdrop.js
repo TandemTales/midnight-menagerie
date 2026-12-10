@@ -3145,6 +3145,15 @@ export class Backdrop {
            the strength, which is always under 10 here; SHADOW_FRAG unpacks
            it) */
         if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
+        /* (ROUND 61 REPAIR 171d C -- 171c's judges, all four: the dead
+           corners, "the tomb stands on a dark void with no visible ground",
+           the plots' bottom right "drops nearly to black". Those corners are
+           the stones' own pools and moon throws, laid over one another past
+           black. Every churchyard stone's is capped as the kennels' trough's
+           is (147 B): its outline, its reach and its dark at the foot kept,
+           but its deepest lets go short of black, so the turf it lies on is
+           drawn inside it, shadowed) */
+        else if (pal.regionKey === 'graveyard' && st2[i] < 9.5) st2[i] = 20 + 34 + st2[i] / 10;
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
