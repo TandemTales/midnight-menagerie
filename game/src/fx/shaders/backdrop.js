@@ -16935,8 +16935,13 @@ void main(){
       vec2 lp168 = normalize(vec2(ld.x*gWS168, ld.y));
       float ap168 = max(dq.x, dq.y)/uDamCell;
       float i1 = clamp(1.22 - gDmD168/ap168, 0.0, 1.0);
-      float i2 = clamp(1.22 - mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168)/ap168, 0.0, 1.0);
-      le168 = i1*(1.0 - i2)*dmG168;
+      float d2168 = mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168);
+      float i2 = clamp(1.22 - d2168/ap168, 0.0, 1.0);
+      /* (168h B: in the two lit fields the lit edge is read a pixel and a
+         half toward the light -- the distance's own step carried on half a
+         pixel more -- so the gilt line there is a pixel and a half of light
+         over the keyline's one of ink) */
+      le168 = i1*(1.0 - clamp(1.22 - (gDmD168 + mix(1.5, 1.0, gWK168)*(d2168 - gDmD168))/ap168, 0.0, 1.0))*dmG168;
       kl168 = (1.0 - i1)*i2*dmG168;
     }
     /* ROUND 61 REPAIR 168e A: THE DARK BAYS' FIGURE A LIT GILT THREAD. All
@@ -17007,8 +17012,21 @@ void main(){
     } else {
       /* (168h A: the lit fields' lit edge their thread's own gold taken up
          and paler; the keyline their ground a step down, brown-maroon) */
-      col = mix(col, gr168*fg168*vec3(1.45, 1.52, 1.55), le168);
-      col = mix(col, gr168*vec3(0.62, 0.50, 0.48), kl168);
+      /* ROUND 61 REPAIR 168h B: INK ON THE LIT PANELS. All four of 168g's
+         judges: on the two panels beside the fireplace "the lattice and
+         fleurs are pale tan on tan and nearly vanish; the pattern needs a
+         darker ink line where the panel is lit". There the thread reads as
+         a gilt line with a dark inlay: its keyline a deep brown-maroon well
+         under the ground (0.30 of it in the red, less in the green and
+         blue -- in output the ground less 30 levels and more), and its lit
+         edge a bright pale gold, about 2.5 times the thread's own light
+         (its blue taken up least, so it stays warm), at 1.8 times the
+         field's strength and the keyline at 1.5 (each held to 1), so a
+         worn stretch of the thread still carries both. The ground, the thread's core and
+         the panel's light as they were: the contrast comes from the line,
+         never from lowering the panel. */
+      col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
+      col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
   }
 #endif
