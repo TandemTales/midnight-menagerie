@@ -34245,6 +34245,19 @@ ${LIGHT_LIB}
 ${MM_SH_BITS}
 uniform vec3  uAlbedo, uAlbedoHi, uFog, uRim, uAccent, uAmbient, uCamera;
 uniform float uRimAmt, uDread, uGain, uGloss, uInk;
+#if MM_SH28
+/* (ROUND 61 REPAIR 165m 0, the link budget: in the hedge's prop program its
+   three-octave noise is this one -- mmFbm3's octaves, but their count read
+   off uGain (over zero, so always three), which the compiler cannot unroll,
+   as 147i's mmFbm3K in the kennels' floor: its nine calls each one octave's
+   code, not three. The same pixels) */
+float mmFbm3P(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uGain, 0.0)); i++){ s += a*mmNoise(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3P
+#endif
 uniform vec2  uYaw;      // the lens's right vector in XZ; see PROP_VERT
 uniform vec2  uKeyDir;   // screen-space direction toward the key light
 uniform vec4  uNear88;   // (round 61 repair 88: the near row's darkest case -- x, z, half-width, paint; w 9 = none. Backdrop.syncCamera)
@@ -35507,9 +35520,20 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
      here were the face's dearest line after the shoots -- the frame budget) */
   vec2 pw = p + (mmNoise(p*0.9 + sd) - 0.5)*vec2(0.20, -0.15);
-  float n0 = mmNoise(pw*1.6 + sd);
+  /* (ROUND 61 REPAIR 165m 0, the link budget: the face's six other noise
+     taps -- its swell and its rise, a spray's ragged margin, a cluster's
+     two and a clump's break -- read in one loop through one copy of
+     mmNoise, its count off uGain as mmFbm3P's so it stays a loop, not six
+     inlined copies; each tap where it was, its value the same) */
+  float n0 = 0.0, nr0 = 0.0, npr = 0.0, ncx = 0.0, ncy = 0.0, nbk = 0.0;
+  for (int j = 0; j < 6 + int(min(uGain, 0.0)); j++){
+    vec2 q = j == 0 ? pw*1.6 + sd : (j == 1 ? (pw + vec2(0.0, 0.10))*1.6 + sd : (j == 2 ? pw*21.0 + sd*1.9
+           : (j == 3 ? p*8.5 + sd*1.3 : (j == 4 ? p*8.5 + sd*2.7 + 4.1 : p*vec2(2.3, 3.1) + sd*1.3))));
+    float nq = mmNoise(q);
+    if (j == 0) n0 = nq; else if (j == 1) nr0 = nq; else if (j == 2) npr = nq; else if (j == 3) ncx = nq; else if (j == 4) ncy = nq; else nbk = nq;
+  }
   float m0 = n0;     // (the frame budget: its finer octave lay under the shoots)
-  float rise0 = 0.66*(n0 - mmNoise((pw + vec2(0.0, 0.10))*1.6 + sd));
+  float rise0 = 0.66*(n0 - nr0);
   /* (round 31 graft: the swell a little gentler -- at 1.5 a long fall of
      the noise read as a dark blotch on the lit back wall, judges 1 and 2) */
   float massT = clamp(0.92 + 1.0*rise0 + 0.16*(m0 - 0.45), 0.76, 1.18);
@@ -35523,7 +35547,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        blobs". The sprays were one even cell with a dark seam all round, a
        cobbled wall: a spray is ragged at its margin, so the cell's edge is
        thrown a few centimetres by a fine tap) */
-    pr += (mmNoise(pw*21.0 + sd*1.9) - 0.5)*vec2(0.055, 0.040)*l1;
+    pr += (npr - 0.5)*vec2(0.055, 0.040)*l1;
     a = yLobes(pr/(gYewClK > 0.5 ? vec2(0.095, 0.068) : PT165), 0.92, sd, i1, o1);
   }
   /* (...and each spray LIT from above: its upper leaves take the sky, its
@@ -35578,7 +35602,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      one over another by hash, gYLP; the warp a little under half, so each
      cluster's margin is ragged and none sits on a grid. A topiary's call is
      its own, exactly: the selects take its old values) */
-  cp += (vec2(mmNoise(p*8.5 + sd*1.3), mmNoise(p*8.5 + sd*2.7 + 4.1)) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : RG165F*cs165/g102);   // (repair 165f B: a run's cluster margin a little more ragged, RG165F from 0.45 -- leaf, not a pebble)
+  cp += (vec2(ncx, ncy) - 0.5)*vec2(0.10, 0.08)*mmLod(0.12, px)*(kc > 0.5 ? 1.0 : RG165F*cs165/g102);   // (repair 165f B: a run's cluster margin a little more ragged, RG165F from 0.45 -- leaf, not a pebble)
   float cid3;   // (the nearest of four jittered lobes: one cell's rows read as a tile, measured 0.04 ms dearer)
   gYLA = kc > 0.5 ? 0.45 : 0.0;   // (round 47: the clumps hang, as the walls' wLobes2)
   gYLP = kc > 0.5 ? 0.0 : 2.0;
@@ -35619,7 +35643,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float clD = mmLod(0.40, px);
     float under = smoothstep(0.30, 0.70, gYLDy);
     float crease = clamp(1.8 - gYLGap/max(px/0.50, 1e-4), 0.0, 1.0);
-    float brk = smoothstep(0.30, 0.55, mmNoise(p*vec2(2.3, 3.1) + sd*1.3));
+    float brk = smoothstep(0.30, 0.55, nbk);
     float shadeU = (1.0 - smoothstep(0.0, 0.16, gYLGap))*smoothstep(0.0, 0.40, -co.y);
     /* (the prop program has no gInk: the pen line laid in the leaf's own
        tone, which gYewCl carries to the albedo) */
