@@ -14244,16 +14244,24 @@ float wallH(vec2 q, out float occ){
       vec2 dsA = (ghA.x*gDq167.xy + ghA.y*gDq167.zw)/max(ghRr, 1e-4)/ghPx;
       ghBev = mmCov3((0.065 - sA)/ghPx, -dsA, 0.0, 1.4)*(0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0))
             + mmCov3((0.065 + sA)/ghPx, dsA, 0.0, 1.4)*clamp(-2.0*fA - 0.2, 0.0, 1.0);   // (ramps, not smoothsteps: the link budget)
-      ghAng = atan(ghA.y, ghA.x);
+      /* (round 61 repair 167d, the link budget: the fan's twelve-to-a-turn
+         bars and its panes are read off the five rays' own lines, not off
+         the angle -- an atan is a long series. The head stands over its
+         springing (ghA.y >= 0), so the pane is the count of rays the pixel
+         has passed, and the bar's distance the nearest line's: the same
+         panes, and the same bars to a thousandth of a pixel) */
+      vec4 ghCr = vec4(0.86603, 0.5, -0.5, -0.86603)*ghA.y - vec4(0.5, 0.86603, 0.86603, 0.5)*ghA.x;   // (30, 60, 120, 150 deg)
+      ghAng = dot(step(0.0, ghCr), vec4(1.0)) + step(0.0, -ghA.x);
+      vec4 ghCa = abs(ghCr);
       float ghInHead = step(ghRr, ghR);
-      ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, abs(fract(ghAng/0.5236 + 0.5) - 0.5)*0.5236*ghRr))
+      ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, min(min(min(ghCa.x, ghCa.y), min(ghCa.z, ghCa.w)), min(abs(ghA.x), abs(ghA.y)))))
             * step(ghR*0.36, ghRr)*ghInHead;
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
         ghRound = (1.0 - smoothstep(0.035, 0.035 + ghPx, abs(ghSr - 0.30)))
                 + (1.0 - smoothstep(0.025, 0.025 + ghPx, abs(ghSr - 0.13)))
-                + (1.0 - smoothstep(0.018, 0.018 + ghPx, abs(fract(atan(ghS.y, ghS.x)/0.7854 + 0.5) - 0.5)*0.7854*ghSr))*step(0.13, ghSr)*step(ghSr, 0.30);
+                + (1.0 - smoothstep(0.018, 0.018 + ghPx, min(min(abs(ghS.x), abs(ghS.y)), abs(abs(ghS.x) - abs(ghS.y))*0.70711)))*step(0.13, ghSr)*step(ghSr, 0.30);
       }
       /* the iron frieze under the eaves, and its cresting of fleurs */
       ghFr = mmBand(q.y, uCeil - 0.30, uCeil - 0.04);
@@ -14305,7 +14313,7 @@ float wallH(vec2 q, out float occ){
        and its streak and its crack ran through the bar. Counted from the
        bars now, each light is one pane, and its own value a wider step) */
     vec2 ghPi = vec2(floor(q.x/1.05), floor((q.y - 0.9)/1.35));
-    if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + floor(ghAng/0.5236), 91.0 + step(ghR*0.36, ghRr));
+    if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + ghAng, 91.0 + step(ghR*0.36, ghRr));   // (167d: ghAng the fan pane's count, see the head)
     float ghH1 = mmHash21(ghPi + uSeed*3.3), ghH2 = mmHash21(ghPi*1.7 + 4.1 + uSeed);
     vec2 ghPq = vec2(fract(q.x/1.05), fract((q.y - 0.9)/1.35));
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
