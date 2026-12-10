@@ -19727,7 +19727,25 @@ void main(){
              tip, 2.60 from 2.20; and in the middle distance, past a
              pixel of 1.6-3 cm, the tufts x0.86 as tall -- fine tufts, tips lit,
              where they ran together into a dark mush, 171's judges 2 and 3) */
-          r171Tv = mix(vec3(0.85 - 0.10*r122Br)*mix(1.0, 0.80, smoothstep(0.010, 0.030, mpp.x))*vec3(1.00, 1.06, 0.84), vec3(0.32 + (0.80 + 2.60*tf.y)*tf.y), tf.x);
+          /* (ROUND 61 REPAIR 171c C -- 171b's judges, all four: the turf
+             between the tufts "a broken, painted texture (worn patches, moss,
+             earth at the stone feet) so it stops reading as a smooth mown
+             green". In each 0.8 m square a patch by its own hash, its edge
+             ragged at a hand's scale and crisp: four in ten MOSS -- a cooler,
+             deeper green, a fine stipple of lit points on it where a point is
+             a pixel or more; three in ten WORN -- warmer and browner, a value
+             step under the turf; the rest the turf as it was. On the ground
+             between the blades only, and dealt after the tufts, so nothing
+             of it is carried through their loop) */
+          vec2 sbq = vWorld.xz/0.8;
+          float sk = mmHash21(floor(sbq) + 41.7);
+          vec2 sbc = (fract(sbq) - 0.5 - (vec2(sk, fract(sk*5.7)) - 0.5)*0.30)/vec2(0.30 + 0.10*sk, 0.24 + 0.08*fract(sk*3.3));
+          float pM = clamp((1.0 - length(sbc) - 0.10*sin(vWorld.x*17.0 + vWorld.z*11.0 + sk*30.0))/max(mpp.x*4.0, 0.02) + 0.5, 0.0, 1.0)*(1.0 - r122Br);
+          vec2 stq = vWorld.xz/0.035;
+          float sth = mmHash21(floor(stq) + 5.1);
+          float stp = clamp((0.0042 - length(fract(stq) - 0.5 - (fract(sth*vec2(7.13, 3.71)) - 0.5)*0.6)*0.035)/mpp.x + 0.5, 0.0, 1.0)*step(0.70, sth)*smoothstep(0.011, 0.006, mpp.x);
+          vec3 gT = mix(mix(vec3(1.0), vec3(0.80, 1.00, 0.92)*1.04*(1.0 + 0.90*stp), pM*step(sk, 0.40)), vec3(1.12, 0.94, 0.70)*0.90, pM*step(0.70, sk));
+          r171Tv = mix(vec3(0.91 - 0.10*r122Br)*mix(1.0, 0.80, smoothstep(0.010, 0.030, mpp.x))*vec3(1.00, 1.06, 0.84)*gT, vec3(0.32 + (0.80 + 2.60*tf.y)*tf.y), tf.x);   // (171c C: in its patch's colour; and 0.85 -> 0.91, so the taller tufts' dark roots (171c A) never take the floor back toward black)
           r171Rs = tRes*smoothstep(0.050, 0.022, mpp.x);   // (171b A: drawn a little further back, from 0.040 and 0.018, so the middle distance has its tufts' light; the buy-back kept: carried as the three values the light and the leaves use, not the tufts' own)
         }
       }
@@ -19785,7 +19803,7 @@ void main(){
            two metres, both ends -- cut square at 12 m it was the "rectangular
            brown dirt patch under the far cross" that "looks pasted", 171's
            judge 3 at the gate) */
-        float hw1 = 0.34*min(clamp((aY - 12.0)*0.5, 0.0, 1.0), clamp((24.0 - aY)*0.5, 0.0, 1.0));
+        float hw1 = 0.34*min(clamp((aY - 12.0)*0.17, 0.0, 1.0), clamp((24.0 - aY)*0.5, 0.0, 1.0));   // (repair 171c C: its near end over six metres, not two -- at the gate, 13 m out, two metres of taper were a few rows of pixels, and that end was the soil patch behind the far cross, "pasted", that 171b B missed)
         float hw2 = 0.28*min(clamp((aY - 9.0)*0.5, 0.0, 1.0), clamp((26.0 - aY)*0.5, 0.0, 1.0));
         /* ROUND 61 REPAIR 171 B: PATHS WITH EDGES. Survey 55's weakest-
            judges: the yard's two tracks "smeared ... as soft brown lines"
@@ -19830,7 +19848,7 @@ void main(){
           vec2 nrm = vec2(-dir.y, dir.x);
           float wig = 0.22*sin(a*1.7 + fk*2.1) + 0.10*sin(a*4.3 + fk);
           float off = dot(v, nrm) - wig*smoothstep(0.0, 1.0, a);
-          float wd = 0.42*(0.85 + 0.30*fract(fk*0.618 + float(t)*0.37))*(1.0 - (a/L)*(a/L));
+          float wd = 0.42*(0.85 + 0.30*fract(fk*0.618 + float(t)*0.37))*(1.0 - (a/L)*(a/L))*clamp(a/1.6, 0.0, 1.0);   // (repair 171c C: and to nothing at its base too, over 1.6 m -- the four ways met there cut square)
           if (al > 0.0 && al < L && abs(off) - wd < abs(sP) - hwP + 9.0*(1.0 - onP)) {
             sP = off; hwP = wd; onP = 1.0; uP = al + 7.0*fk + 31.0*float(t);
           }
@@ -19871,6 +19889,13 @@ void main(){
            dev's judges took for a slab and a leg-shaped root; its ruts a step
            under it, its stones and the tufts over its near edge as they were) */
         r171Tr = mix(vec3(1.0), 0.52*vec3(1.14, 0.98, 0.80), trod*(1.0 - r171St))*(1.0 - 0.30*r171Ru)*(1.0 + step(0.0005, r171Ov)*(0.40*r171Ov - 0.35));   // (buy-back: its whole factor on the light carried as one, below)
+        /* (ROUND 61 REPAIR 171c C -- 171b's judges: "the dark root and furrow
+           bands drawn as edged shapes, not soft reddish-brown smears", the
+           gate's far-right one "a stain". A way is worn INTO the turf: its
+           far bank's face turned to the eye and the moon, its near bank's lip
+           shading the soil under it -- so along its far edge, the first two
+           pixels in, a lit lip, and along its near edge a dark one) */
+        r171Tr *= 1.0 + trod*(1.0 - r171St)*clamp(2.5 + pP/fwP, 0.0, 1.0)*(0.80*step(0.5, fN) - 0.38);
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
@@ -21091,6 +21116,7 @@ void main(){
           float reach = (0.34 + 0.12*sin(q.x*6.3 + K.x*3.1) + 0.07*sin(q.x*15.0 + K.y*2.0))*(1.0 + 0.30*step(q.y, -0.02));   // (171c B: a little further up the far side)
           dS = max(dS, (1.0 - smoothstep(0.35*reach, reach, length(e)))*(0.85 + 0.15*step(-0.02, q.y)));   // (repair 171c B: banked a little against the stone's upslope, far side too, 0.55 -> 0.85 -- the wind lays them there as against its front)
         }
+        r171Tv *= mix(vec3(1.0), vec3(1.16, 0.98, 0.72)*1.10, smoothstep(0.80, 0.97, dS)*(1.0 - r171Hc));   // (171c C: round a near stone's foot a hand of bare earth between the blades -- the heart of its leaves' bank, its edge as ragged; warm, at the turf's value or a little over, never a dark ring)
         float D = max(uEye122.y - vWorld.z, 0.0);
         float fS = pow(max(D/2.5, 1.0), 0.85);
         float Yl = D < 2.5 ? D : 2.5 + pow(2.5, 0.85)/0.15*(pow(D, 0.15) - pow(2.5, 0.15));
