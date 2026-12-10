@@ -14144,16 +14144,22 @@ float wallH(vec2 q, out float occ){
         /* THE ROSE */
         vec2 rq = vec2(fq.x, q.y - uCeil - uGable*0.44);
         float rr = length(rq), rR = uGable*0.34;
-        float ra = atan(rq.x, rq.y);
+        /* (round 61 repair 167d, the link budget: no atan. A spoke's
+           distance is the nearest of its six lines', and a cusp is drawn in
+           the first sector after folding the pixel into it -- the rose is
+           its twelve sectors' mirror images, so the same rims) */
+        vec4 rL = abs(vec4(0.86603, 0.5, 0.5, 0.86603)*rq.x + vec4(-0.5, -0.86603, 0.86603, 0.5)*rq.y);
+        vec2 rf = abs(rq);
+        rf = mix(rf, rf.yx, step(rf.y, rf.x));
+        rf = mix(rf, 2.0*dot(rf, vec2(0.5, 0.86603))*vec2(0.5, 0.86603) - rf, step(0.0, 0.86603*rf.x - 0.5*rf.y));
         fanIn = 1.0 - smoothstep(rR - 0.05, rR + 0.05, rr);
         float ring = (1.0 - smoothstep(0.07, 0.07 + fpx*1.5, abs(rr - rR)))
                    + (1.0 - smoothstep(0.05, 0.05 + fpx*1.5, abs(rr - rR*0.30)))*0.9;
         float spoke = (1.0 - smoothstep(0.035, 0.035 + fpx*1.5,
-                       abs(fract(ra/0.5236 + 0.5) - 0.5)*0.5236*rr))*step(rR*0.30, rr);
+                       min(min(min(rL.x, rL.y), min(rL.z, rL.w)), min(abs(rq.x), abs(rq.y)))))*step(rR*0.30, rr);
         /* a cusped light between each pair of spokes: a small circle whose
            rim is a bar, at two-thirds out */
-        float ca = (fract(ra/0.5236) - 0.5)*0.5236;
-        vec2 cq = vec2(sin(ca), cos(ca))*rr - vec2(0.0, rR*0.66);
+        vec2 cq = vec2(0.96593*rf.x - 0.25882*rf.y, 0.96593*rf.y + 0.25882*rf.x) - vec2(0.0, rR*0.66);
         float cusp = (1.0 - smoothstep(0.035, 0.035 + fpx*1.5, abs(length(cq) - rR*0.17)));
         h += (clamp(ring, 0.0, 1.0)*1.15 + max(spoke, cusp)*fanIn*0.85);
         h += (1.0 - smoothstep(0.10, 0.10 + fpx*1.5, abs(rr - rR - 0.10)))*0.60;   // its moulded ring
@@ -14162,12 +14168,13 @@ float wallH(vec2 q, out float occ){
            ticks (the quarters longer), and two hands at ten to twelve */
         vec2 cq = vec2(fq.x, q.y - uCeil - uGable*0.42);
         float cr = length(cq), cR = uGable*0.29;
-        float ca = atan(cq.x, cq.y);
+        vec4 cL = abs(vec4(0.86603, 0.5, 0.5, 0.86603)*cq.x + vec4(-0.5, -0.86603, 0.86603, 0.5)*cq.y);   // (167d, the link budget: the hours' six lines, no atan)
         dial = 1.0 - smoothstep(cR - fpx, cR + fpx, cr);
         fanIn = 1.0 - smoothstep(cR + 0.10, cR + 0.20, cr);
         float bez = 1.0 - smoothstep(0.10, 0.10 + fpx*1.5, abs(cr - cR - 0.05));
-        float hr = abs(fract(ca/0.5236 + 0.5) - 0.5)*0.5236*cr;
-        float qtr = step(abs(fract(ca/1.5708 + 0.5) - 0.5)*1.5708*cr, 0.08);
+        float qd = min(abs(cq.x), abs(cq.y));
+        float hr = min(min(min(cL.x, cL.y), min(cL.z, cL.w)), qd);
+        float qtr = step(qd, 0.08);
         float tick = (1.0 - smoothstep(0.035, 0.035 + fpx*1.3, hr))
                    * step(cR*mix(0.80, 0.70, qtr), cr)*step(cr, cR*0.93);
         vec2 hH = vec2(sin(-0.18), cos(-0.18)), hM = vec2(sin(-1.05), cos(-1.05));
@@ -14184,13 +14191,17 @@ float wallH(vec2 q, out float occ){
         /* THE FANLIGHT (WELD's) */
         float fr = length(fq);
         float fR = uGable*0.86;
-        float fa = atan(fq.x, max(fq.y, 1e-3));
+        /* (167d, the link budget: the spokes' distance the nearest of their
+           twelve lines', every fifteen degrees, not off an atan) */
+        vec4 wc1 = vec4(1.0, 0.96593, 0.86603, 0.70711)*fq.x, ws1 = vec4(0.0, 0.25882, 0.5, 0.70711)*fq.y;
+        vec4 wc2 = vec4(1.0, 0.96593, 0.86603, 0.70711)*fq.y, ws2 = vec4(0.0, 0.25882, 0.5, 0.70711)*fq.x;
+        vec4 fL = min(min(abs(wc1 - ws1), abs(wc1 + ws1)), min(abs(ws2 - wc2), abs(ws2 + wc2)));
         fanIn = (1.0 - smoothstep(fR - 0.05, fR + 0.05, fr))*step(0.0, fq.y);
         float ring = (1.0 - smoothstep(0.06, 0.06 + fpx*1.5, abs(fr - fR)))
                    + (1.0 - smoothstep(0.04, 0.04 + fpx*1.5, abs(fr - fR*0.36)))*0.9
                    + (1.0 - smoothstep(0.03, 0.03 + fpx*1.5, abs(fr - fR*0.70)))*0.6;
         float spoke = (1.0 - smoothstep(0.030, 0.030 + fpx*1.5,
-                       abs(fract(fa/0.2618 + 0.5) - 0.5)*0.2618*fr))*step(fR*0.36, fr);
+                       min(min(fL.x, fL.y), min(fL.z, fL.w))))*step(fR*0.36, fr);
         h += (clamp(ring, 0.0, 1.0)*1.10 + spoke*fanIn*0.80) * step(0.0, fq.y);
         h += (1.0 - smoothstep(0.04, 0.04 + fpx*1.5, abs(fq.y)))*step(abs(fq.x), fR + 0.2)*1.0; // its sill
       }
