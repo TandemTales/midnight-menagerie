@@ -6113,3 +6113,39 @@ Brief: `C:/UILOOP/s22/BRIEF-171d.md`, from 171c's judges: the path's edge a rule
 - Cast or contact shadows under the stones and tombs (all four) and a lit pool by each lantern (judge 2): not done, by the standing rule.
 
 Merged as `f60ce33a` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's captures match the branch's after in all three graveyard rooms (2 px off the branch's change in the gate, 0 in the yard and plots); the foyer differs from the branch's before only by 168f's parlour pixels and is 0 px against 169d's merged tip; a repeat yard capture 10 px, as the builder's own repeat. Pairs: `docs/ui-pass/PAIRED-r61-repair171d-judge1..4.md` and `-key.json`.
+## Repair 169d: the Heart's cabinets read at distance, the glass glazed, a lit shelf lip, the lanterns amber (16-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169d.md`, from 169c's judges. The contents were too small to survive distance, the panes read as open shelving rather than glass, the shelves had no front, and the lanterns atop the cabinets were blown white. Branch `ui/r61-repair169d`, three commits on `360f00cb`, all in the Heart prop program (`MM_SH85`), `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, `f3431a73`: the contents at distance.** Each thing is 60-75% of its pane's height (a quarter to two fifths before), the skull on a block. The half toward the light is lit, a0 x (0.90 + 0.90 ls), a0 raised. Where a spine would be under 2 px (the far cases) a run of books takes one binding. Half the boxes are a bracket clock (flat sides, an arched top, a pale dial) and half the skulls a bird on a perch, as variants inside the existing kinds, so the no-neighbour rule holds.
+- **B, `4cc16891`: the glass.** In about 45% of panes one narrow cool streak, at one angle per case, kept off a thing's lit side; a faint sheen inside each pane's bar on the light's side. Both are added only: 0 px darker by more than 3 levels in any pane.
+- **C, `fbb4beec`: the shelf lip and the lanterns.** A warm line 1-2 px above each shelf's gilt bar, brighter toward the light and up the case, taken as a max. The light standards' lantern heads (shape 23, placed over the cabinets by `_fixtures`) are drawn on the lit colour after the prop's value and chroma ceilings, which had flattened them white: the glass amber from the flame's almond to its rim at the same luminance, the almond's heart white, the bars and uprights brass, the cap, dome and plate lit brass.
+
+**Measured, TIP -> 169d (actors and motes off; object masks from a debug shader, never committed).**
+
+| cabinet | height share | area share | lit step | body step |
+|---|---|---|---|---|
+| heart R | 0.35 -> 0.64 | 0.14 -> 0.29 | 78 -> 82 | 22 -> 27 |
+| gallery R near | 0.52 -> 0.65 | 0.15 -> 0.20 | 64 -> 62 | 29 -> 37 |
+| stair L | 0.60 -> 0.63 | 0.21 -> 0.33 | 105 -> 115 | 16 -> 42 |
+| memory mid | 0.62 -> 0.65 | 0.15 -> 0.25 | 77 -> 94 | 39 -> 48 |
+| gallery far | 0.21 -> 0.43 | 0.11 -> 0.11 | 69 -> 78 | 45 -> 50 |
+| memory R1 (far) | 0.36 -> 0.58 | 0.12 -> 0.22 | 79 -> 85 | 37 -> 47 |
+| stair R (far) | 0.43 -> 0.65 | 0.12 -> 0.30 | 83 -> 85 | 26 -> 20 |
+
+- **The lip:** its row's luminance heart R 74.6 -> 90.7, gallery near 56.0 -> 73.5, stair L 89.7 -> 113.7, memory mid 62.3 -> 86.1; warmth (R-B) +16 to +36.
+- **The lanterns:** chroma 37-53 -> 65-74; mean up 3-5 levels; white-clip share held or lower (stair 3.6 -> 2.9%); the peak 255 held on four of five, the gallery R lamp's 252.0 -> 251.9 (one glass pixel's blue under the amber; two fits did not recover it and were not committed).
+- **Elsewhere:** 0 px on the walls, floor, chairs and statues; foyer control 0 px; a repeat heart capture 0 px.
+- **Budget:** slots 7262 -> 7490 (+3.1%); link median x1.020 of TIP over 14 alternated paired rounds, 11.49 -> 11.72 s with the machine slow and loaded (control 12.47 s); about 8 s at 169c's speed.
+- **At 1x:** the near cases read as stocked collections (stair L's red clock with its pale dial, bottles and books); the far cases are still colour patches, their things 3-5 px wide; the bird reads as a grey hook.
+
+**Paired blind, unprimed, four judges: 16-0 for 169d.** Every judge picked it in every room. "Every pane holds an object ... where A's panes show a few pale washed-out shapes" (judge 1, heart); the better version "lifts a dark rectangle into an object that reads" (judge 3); "A fills all sixteen panes ... B leaves several panes empty and its lantern reads cold white" (judge 4, stair).
+
+**Named next:**
+- the contents crisper at game size, cleaner silhouettes each with a highlight (all four);
+- the glass streak one crisp reflection line rather than a cool smear, and the glass between things held dark, never a grey veil (judges 1, 2, 4);
+- the lantern heads keep a dark metal cap and frame bars against the gold walls, and a flame shape inside the white core (judges 1, 3, 4);
+- the near-black band of far floor between the props and the far wall lifted with coloured light (judges 2, 3, 4).
+- A candle-warm pool and a cast shadow under each lantern and cabinet (judge 1): not done, by the standing rule.
+
+Merged as `ebc56aab` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 44/0, grounding PASS, steam-deck exit 0. The merged build's heart, gallery and memory captures match the branch's after exactly; the foyer is 0 px against 167d's merged tip; a repeat heart capture 0 px. The verify's stair capture differed from the after by 564 px, about 6 levels darker inside the oval portrait and a stair panel (x 553-610). A bisect captured the stair at `360f00cb`, `8f4be220` and `721f8da2`: each is 0 px against 169d's before, and the builder's eleven stair captures agree in that strip. Two fresh captures of `ebc56aab` both match the branch's after at 0 px, so the verify's capture was a one-off fault, not the merge. Pairs: `docs/ui-pass/PAIRED-r61-repair169d-judge1..4.md` and `-key.json`.
