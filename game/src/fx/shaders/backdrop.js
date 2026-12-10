@@ -57415,6 +57415,20 @@ void main(){
       kI169.rgb = mix(mix(vec3(1.0), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);
       kH169 = on;
       kL169 = on*ls;
+      /* ROUND 61 REPAIR 169d C: THE SHELF'S FRONT. Judge 4 on 169c: the
+         contents "sit flat against the glass with no shelf depth" -- "a lit
+         front lip, with some falloff top to bottom". Along each shelf,
+         just over its gilt bar, the board's front edge a warm lit line a
+         pixel or two high, across the whole pane and in front of a thing's
+         foot, brighter toward the side the light comes from and from the
+         bottom shelf to the top; never under what was there (a max), so
+         nothing behind it is darkened. */
+      float lb = max(0.020, 0.55*mpp.y);
+      float lp = step(lb, yS)*step(yS, lb + max(0.008, 1.3*mpp.y));
+      float lA = (1.70 + 0.40*clamp(0.5 + 0.5*sd169*(vUv.x - 0.5)/0.30, 0.0, 1.0))*(0.82 + 0.08*rw);
+      kI169 = mix(kI169, vec4(vec3(1.12, 1.00, 0.80), max(kI169.a, lA)), lp);
+      kF169 = mix(kF169, max(kF169, 0.32*lA), lp);
+      kH169 *= 1.0 - lp;
      } else {
       /* ROUND 61 REPAIR 169c B: A PLINTH WITH FEET. Judges 2 and 4 on 169b:
          the cabinets "have no base", "seat them with a plinth". Under the
@@ -57541,6 +57555,31 @@ void main(){
       col = mix(col, max(col*vec3(2.00, 1.75, 1.45), pMx*vec3(0.30, 0.17, 0.08)*(0.55 + 0.45*f169)), 0.85*we169);
     }
 #endif
+  }
+  /* ROUND 61 REPAIR 169d C: THE HEART'S LAMPS GIVEN FORM. Judges 2 and 3
+     on 169c: the lamps over the cabinets "a blown white blob", "a
+     bright, featureless white block". Their glass's warmth and their
+     bars went into the prop's two ceilings, the value's and the
+     chroma's, and came out one white. So on the lit colour, after both:
+     the glass warms to amber from the flame's almond out to its rim, at
+     the same luminance (the almond's heart keeps its white); the cross
+     bars and the frame's two uprights drawn a pixel wide in the flame's
+     brass; and the shade's top and foot, where the glass meets the cap
+     and the plate, a lit brass line, never under what was there. The
+     cap, the dome and the plate a lit brass, a step up. */
+  if (vShape > 22.5 && vShape < 23.5) {
+    vec2  sm = (vUv - vec2(0.5, 0.0))*vSize;
+    float yg = sm.y - (vSize.y - 0.46), lpx = max(max(mpp.x, mpp.y), 1e-4);
+    float inL = step(abs(yg), 0.168)*step(abs(sm.x), 0.126);
+    float fl = length(vec2(sm.x/0.060, (yg + 0.020)/0.105));
+    float bxL = min(abs(sm.x), abs(abs(sm.x) - 0.106));
+    float rb = inL*max(1.0 - smoothstep(0.5*lpx, 1.1*lpx, bxL), 1.0 - smoothstep(0.5*lpx, 1.1*lpx, abs(yg)))*smoothstep(0.45, 0.80, fl);
+    float edL = (1.0 - smoothstep(0.5*lpx, 1.5*lpx, abs(abs(yg) - 0.170)))*step(abs(sm.x), 0.150);
+    float hd = step(-0.232, yg)*(1.0 - inL);
+    col *= mix(vec3(1.0), vec3(1.30, 0.96, 0.50), 0.85*inL*smoothstep(0.25, 1.05, fl)*(1.0 - rb));
+    col *= mix(vec3(1.0), vec3(0.92, 0.66, 0.36), 0.85*rb);
+    col *= mix(vec3(1.0), vec3(1.30, 1.00, 0.62)*1.12, hd*(1.0 - edL));
+    col = mix(col, max(col, pMx*vec3(1.40, 1.04, 0.62)), edL);
   }
 #endif
 #if MM_PEN > 0
