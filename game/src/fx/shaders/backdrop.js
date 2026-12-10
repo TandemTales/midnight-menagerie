@@ -2127,8 +2127,8 @@ varying vec3 vClip167;
 vec2 gCa167 = vec2(0.0);
 vec4 gDq167 = vec4(0.0);
 vec3 mmCov3(float u, vec2 du, float a, float b){
-  float sh = dot(du, gCa167);
-  return vec3(mmCov167(u - sh, a, b), mmCov167(u, a, b), mmCov167(u + sh, a, b));
+  vec3 uu = u + vec3(-1.0, 0.0, 1.0)*dot(du, gCa167);   // (one vector line, not three: the link budget)
+  return clamp(min(vec3(b), uu + 0.5) - max(vec3(a), uu - 0.5), 0.0, 1.0);
 }
 vec3 gRailBv167 = vec3(0.0);   // (repair 167d B: the gallery rail's gilt top edge -- see the glazing's bevel)
 #endif
