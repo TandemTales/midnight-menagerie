@@ -14394,6 +14394,7 @@ float wallH(vec2 q, out float occ){
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
     float ghBev = 0.0, ghBevO = 0.0;   // (repair 167c D: the head's arch, its moonward bevel; 167e C: its lit and shadow sides)
     float ghVr167 = 0.0, ghWm167 = 0.0, ghCs167 = 0.0;   // (repair 167e B: a fan pane's own value and hue, and the moon's crescent)
+    float ghFeD167 = 0.0, ghFeU167 = 0.0;   // (repair 167f D: a fan bar's lit edges, the lamps' side and the moon's)
     /* ROUND 61 REPAIR 167e A: THE TRACERY A CLEAN LINE. All four 167d
        judges: "the tracery stair-steps", "flat, angular light blocks with
        stair-stepped edges". Each line of the head was a smoothstep from its
@@ -14468,6 +14469,22 @@ float wallH(vec2 q, out float occ){
       vec2 ghCu = clamp((0.022 + ghHw - abs(ghA))/ghAA + 0.5, 0.0, 1.0);
       ghFan = max(max(max(ghCf.x, ghCf.y), max(ghCf.z, ghCf.w)), max(ghCu.x, ghCu.y))
             * step(ghR*0.36, ghRr)*ghInHead;
+      /* ROUND 61 REPAIR 167f D: THE BARS LIT. Judge 1 of 167e: "the bars
+         are a flat even black with no lit edge, so the tracery is crisp but
+         lifeless". Each raked bar of the fan takes a line of light, under a
+         pixel, just inside its iron: on its under side, turned down to the lamps, warm;
+         on its upper side, turned to the moon, the glazing's cool gilt-green
+         bevel. The core between stays the iron's black. Not in the palm
+         house's program: its budget went to its balusters and its side
+         glass (167f A and C). */
+#if MM_GH167 != 22
+      vec4 ghUp = (0.022 + ghHw - ghCr)*1.25/ghPf, ghUn = (0.022 + ghHw + ghCr)*1.25/ghPf;
+      vec4 ghEp = clamp(min(vec4(0.80), ghUp + 0.5) - max(vec4(0.10), ghUp - 0.5), 0.0, 1.0);
+      vec4 ghEn = clamp(min(vec4(0.80), ghUn + 0.5) - max(vec4(0.10), ghUn - 0.5), 0.0, 1.0);
+      float ghFm = step(ghR*0.36 + 0.06, ghRr)*ghInHead*(1.0 - ghArc);
+      ghFeD167 = max(max(ghEn.x, ghEn.y), max(ghEp.z, ghEp.w))*ghFm;
+      ghFeU167 = max(max(ghEp.x, ghEp.y), max(ghEn.z, ghEn.w))*ghFm;
+#endif
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
@@ -14608,6 +14625,24 @@ float wallH(vec2 q, out float occ){
     }
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
+#if MM_GH167 == 4 || MM_GH167 == 23
+    /* ROUND 61 REPAIR 167f D: THE BAND UNDER THE FRIEZE. Judge 2 of 167e:
+       "the conservatory's and vine house's dark mid-band between roof and
+       floor (the black glass below the frieze) lifted to dark coloured glass
+       with silhouetted foliage, so the far wall doesn't sit in a void". The
+       lights' top row under the roundel band's lower transom had gone to the
+       night's near-black; its glass is lifted now to a deep blue-green, as
+       167e lifted the palm house's side glass -- the glass's own body, not
+       the sky and the glints it gives back, so the garden's trees stand
+       dark in it and nothing lit goes pale -- fading out down the row, so
+       167c's night still deepens over the rest; the vinery's, never black,
+       the less. Its edge lies under the transom's iron. */
+#if MM_GH167 == 4
+    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(1.20, 1.70, 1.60);
+#else
+    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(0.70, 1.00, 0.95);
+#endif
+#endif
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
        top or bottom of the range", "a pale, milky dark", lightest at the
@@ -15270,7 +15305,8 @@ float wallH(vec2 q, out float occ){
       float kP = 1.0 + 0.9*(1.0 - smoothstep(0.0, 0.22, -ghRibD));
       gGhBv = max(max(bvX, bvR), 0.5*bvY)*(0.55 + 0.45*ghBandM)
             + vec3(1.30, 1.10, 0.85)*((ghBev*ghHeadZ + 0.8*ghBevB*kP)*kG + 0.8*gRailBv167*(1.0 - r73Bk))
-            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk));   // (never below 0: it only adds light)
+            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk))   // (never below 0: it only adds light)
+            + (vec3(1.30, 0.80, 0.70)*0.35*ghFeD167 + 0.30*(0.55 + 0.45*ghBandM)*ghFeU167)*ghHeadZ*(1.0 - r73Bk);   // (167f D: the fan bars' edges)
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
