@@ -14383,20 +14383,13 @@ float wallH(vec2 q, out float occ){
     /* ROUND 61 REPAIR 167d C: THE STREAKS FINE. Judge 2 of 167c: "bold,
        uniform white bars that read as overlay graphics". The moon's streak
        on a pane that catches it was 2.4 px of full light corner to corner.
-       It is a line of coverage 1.4 px wide now, and broken along its length
-       into GLINTS -- the streak's run cut into 0.3 m cells, two in three of
-       them lit, each its own length (0.4 to 0.95 of its cell, by its own
-       hash) -- so a pane carries a few short catches of light of unequal
-       length along the one line, never a ruled slash. Its peak is the old
+       It is a line of coverage 1.4 px wide now. Its peak is the old
        streak's: a finer line shows its peak in its one core pixel, so it
-       is drawn 3.1 where the wider one was 2.4. */
-    float ghGc = (1.207*ghPq.y - 0.470*ghPq.x)/0.30 + ghH1*7.0 + floor(ghPq.x*0.85 + ghPq.y*0.55 + ghH2 + 0.5)*0.37;
-    float ghGh = fract(floor(ghGc)*0.618034 + ghH2*5.3);
-    float ghGf = fract(ghGc), ghGL = 0.40 + 0.55*fract(ghGh*7.31);
-    float ghGl167 = step(0.35, ghGh)*clamp(min(ghGf, ghGL - ghGf)*0.30/max(gAAy, 1e-4), 0.0, 1.0);
+       is drawn 3.1 where the wider one was 2.4. (Broken along its length
+       into glints too, it went over the link budget: 09c6f338 has them.) */
     float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
-                  + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*ghGl167*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
+                  + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
