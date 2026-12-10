@@ -57438,6 +57438,7 @@ void main(){
     vec2  kE169 = vec2(0.0);   // (169c A: a thing's lit edge on the light's side, and its glint)
     float kH169 = 0.0;         // (169c A: 1 on a thing -- its own stuff's hue, not the case's)
     float pl169 = 0.0;         // (169c B: the plinth and its feet, under the doors)
+    float kL169 = 0.0;         // (169d B: a thing's lit side, which the glass's streak keeps off)
     float pxu169 = max(mpp.x/max(vSize.x, 0.01), 1e-5), pxv169 = max(mpp.y/max(vSize.y, 0.01), 1e-5);
     if (cb169 > 0.5) {
       pin169 = clamp((sxI - 0.040)/pxu169 + 0.5, 0.0, 1.0)*clamp((0.236 - sxI)/pxu169 + 0.5, 0.0, 1.0)
@@ -57488,25 +57489,40 @@ void main(){
       float h2 = fract(hs*17.3), h3 = fract(hs*41.9), h4 = fract(hs*5.71), h5 = fract(hs*3.3);
       float mx = h2 < 0.5 ? -1.0 : 1.0;                       // half of them mirrored
       float xm = (vUv.x - 0.5 - sg*(0.089 + 0.098*sP))*vSize.x*mx;   // metres from the pane's middle
-      float w = 0.0, xc = 0.0, H = 0.0, a0 = 0.9, dk = 0.0, gs = 0.0, gx = 0.0, gy = 0.0, gk = 0.0;
+      float w = 0.0, xc = 0.0, H = 0.0, a0 = 0.9, dk = 0.0, gs = 0.0, gx = 0.0, gy = 0.0, gk = 0.0, bH = 0.0, sb = 0.0, dl = 0.0, br = 0.0;
       vec3  oc = vec3(1.0);
+      /* ROUND 61 REPAIR 169d A: THINGS THAT READ ACROSS THE ROOM. Three of
+         169c's four judges: at gallery depth the contents "smear into 2-3 px
+         blobs"; wanted, "bigger shapes and clearer value against the case's
+         dark interior". Each thing now stands 60-75% of its pane's height
+         (the jar, the bottle, the box and the skull were a quarter to two
+         fifths of it), the skull on a block; its half toward the light a
+         clear step over the case's back (ls, below); and where a spine is
+         under two pixels across -- the far cases -- a run of books takes one
+         binding, so it is one shape with one lit side, never a row of
+         one-pixel flecks. Judge 1's variety: half the boxes are a bracket
+         clock, flat-sided under an arched top with a pale dial, and half the
+         skulls a bird on its perch, a dark body and head over a turned foot,
+         its breast lit on the light's side. The kinds, and so the
+         no-neighbour rule and the book-run and jar rule, as 169c's. */
       if (ty < 0.5) {
         /* books: a run of spines, the third of a short run leaning */
         float n = 3.0 + floor(h3*3.0), ln = step(n, 3.5), nu = n - ln;
         float sw = min(0.036, (2.0*hw - 0.008 - 0.040*ln)/n);
         float x0 = -hw + 0.004 + max(2.0*hw - 0.008 - 0.040*ln - n*sw, 0.0)*h4;
         float k = floor((xm - x0)/sw);
-        float hk = mmHash11(k*3.17 + hs*11.0 + rw);
-        float HL = cH*(0.48 + 0.10*h5);
+        float fd = 1.0 - smoothstep(1.2, 2.2, sw/mpp.x);            // (169d A: 1 where a spine is under two pixels)
+        float hk = mix(mmHash11(k*3.17 + hs*11.0 + rw), h5, fd);
+        float HL = cH*(0.62 + 0.06*h5);                       // (169d A: 0.48 + 0.10 -> 0.62 + 0.06 of the shelf)
         float xl = xm - x0 - nu*sw - (HL - yS)*0.30;          // across the leaning one
         float onL = ln*step(0.0, xl)*step(xl, sw)*step(yS, HL);
         xc = onL > 0.5 ? xm - xl + 0.5*sw : x0 + (k + 0.5)*sw;
         w = 0.5*sw*max(step(0.0, k)*step(k, nu - 1.0), onL);
-        hk = onL > 0.5 ? fract(hs*29.1) : hk;
-        H = onL > 0.5 ? HL : cH*(0.54 + 0.32*hk);
+        hk = onL > 0.5 ? mix(fract(hs*29.1), h5, fd) : hk;
+        H = onL > 0.5 ? HL : cH*(0.64 + 0.14*hk);              // (169d A: 0.54 + 0.32 -> 0.64 + 0.14 of the shelf)
         float hc = fract(hk*7.1);
         oc = hc < 0.25 ? vec3(2.70, 0.45, 0.40) : (hc < 0.50 ? vec3(1.75, 0.82, 0.42) : (hc < 0.75 ? vec3(1.45, 0.95, 0.35) : vec3(1.05, 1.08, 0.40)));
-        a0 = 0.55 + 0.45*fract(hk*13.7);
+        a0 = 0.90 + 0.30*fract(hk*13.7);                       // (169d A: 0.55 + 0.45 -> 0.90 + 0.30)
         gs = step(abs(yS - 0.80*H), 0.8*mpp.y)*step(0.45, fract(hk*5.3));
       } else if (ty < 4.5) {
         /* (169c A, the link budget: the jar, the bottle, the box, the vase
@@ -57516,48 +57532,82 @@ void main(){
            neck at its foot; the box's lid line, the skull's sockets on
            it) */
         float bt = step(0.5, h3), bx = step(1.5, ty)*step(ty, 2.5), vs = step(2.5, ty)*step(ty, 3.5), sk = step(3.5, ty);
+        float cl = bx*step(0.5, fract(hs*7.7));                // (169d A: a bracket clock in half the boxes' panes)
+        br = sk*bt;                                            // (169d A: a bird on its perch in half the skulls')
         float sc = min(1.25, (hw - 0.002)/0.048);
-        float R = ty < 1.5 ? min(mix(0.046 + 0.014*h4, 0.028 + 0.008*h4, bt), hw - 0.004)
-                : (bx > 0.5 ? min(0.040 + 0.016*h4, hw - 0.004) : (0.044 + 0.010*h4*vs)*sc);
-        H = ty < 1.5 ? min(mix(0.140 + 0.050*h4, 0.200 + 0.050*h4, bt), cH*0.80)
-          : (bx > 0.5 ? min(0.060 + 0.050*h3, cH*0.55) : (vs > 0.5 ? cH*(0.62 + 0.20*h3) : 0.094*sc));
+        H = ty < 1.5 ? cH*mix(0.64 + 0.08*h4, 0.70 + 0.06*h4, bt)
+          : (bx > 0.5 ? cH*(0.62 + 0.06*h3 + 0.06*cl) : (vs > 0.5 ? cH*(0.66 + 0.08*h3) : (br > 0.5 ? cH*(0.66 + 0.08*h4) : 0.094*sc)));
+        float R = ty < 1.5 ? min(H*mix(0.30 + 0.06*h4, 0.13 + 0.03*h4, bt), hw - 0.004)
+                : (bx > 0.5 ? min(H*mix(0.70, 0.42, cl), hw - 0.004) : (br > 0.5 ? min(0.30*H, hw - 0.004) : (0.044 + 0.010*h4*vs)*sc));
+        bH = (sk - br)*clamp(cH*0.68 - H, 0.0, 0.24*cH);       // (169d A: the skull on a block)
+        sb = (sk - br)*step(yS, bH);
         float t0 = ty < 1.5 ? mix(0.36, 0.30, bt) : (vs > 0.5 ? 0.36 : 0.55);
         float hb = ty < 1.5 ? mix(0.38, 0.32, bt) : (vs > 0.5 ? 0.36 : 0.47);
-        float tt = yS/max(H, 1e-3), bq = max(1.0 - (tt - t0)*(tt - t0)/(hb*hb), 0.0);
+        float tt = (yS - bH)/max(H, 1e-3), bq = max(1.0 - (tt - t0)*(tt - t0)/(hb*hb), 0.0);
         float nk = ty < 1.5 ? mix(0.60, 0.36, bt) : 0.34*vs + 0.62*sk;
         float n0 = ty < 1.5 ? mix(0.70, 0.62, bt) : (vs > 0.5 ? 0.70 : -1.0);
         float n1 = sk > 0.5 ? 0.45 : 2.0;
         float inN = step(n0, tt)*step(tt, n1) + sk*step(tt, n1);
         w = R*max(max(mix(sqrt(bq), bq*bq, vs)*(1.0 - 0.45*vs) + 0.30*vs*step(tt, 1.0) + 0.40*vs*smoothstep(0.86, 0.98, tt), bx),
                   nk*min(inN, 1.0)*(1.0 + 0.40*(1.0 - sk)*step(1.0 - max(0.010, 1.2*mpp.y)/max(H, 1e-3), tt)))*step(tt, 1.0);
+        /* (169d A: the clock flat-sided under an arched top; the bird a
+           turned foot, its perch at least a pixel and a half, a round body
+           and a smaller head; the skull's block) */
+        float aT = max(tt - 0.80, 0.0), bB = (tt - 0.53)/0.24, hH = (tt - 0.85)/0.11;
+        w = mix(w, R*sqrt(max(1.0 - aT*aT*25.0, 0.0))*step(tt, 1.0), cl);
+        w = mix(w, max(R*max(sqrt(max(1.0 - bB*bB, 0.0)), 0.50*sqrt(max(1.0 - hH*hH, 0.0))),
+                       max(0.75*R*step(tt, 0.05), max(0.14*R, 0.75*mpp.x)*step(tt, 0.32)))*step(tt, 0.96), br);
+        w = mix(w, 0.82*R, sb);
         xc = ty < 2.5 ? (h4 - 0.5)*max(hw - R - 0.004, 0.0) : 0.0;
-        dk = sk*step(length(vec2(abs(xm) - 0.017*sc, yS - 0.047*sc)/vec2(0.012, 0.010)), sc)
-           + bx*(1.0 - smoothstep(0.4*mpp.y, 1.1*mpp.y, abs(yS - 0.74*H)));
-        oc = sk > 0.5 ? vec3(1.45, 0.98, 0.40)
+        dk = (sk - br)*(1.0 - sb)*step(length(vec2(abs(xm) - 0.017*sc, yS - bH - 0.047*sc)/vec2(0.012, 0.010)), sc)
+           + (bx - cl)*(1.0 - smoothstep(0.4*mpp.y, 1.1*mpp.y, abs(yS - 0.74*H)));
+        oc = sk > 0.5 ? (br > 0.5 ? vec3(1.70, 0.92, 0.55) : mix(vec3(1.45, 0.98, 0.40), vec3(1.90, 0.80, 0.44), sb))
            : (vs > 0.5 ? (h5 < 0.34 ? vec3(1.90, 0.80, 0.44) : (h5 < 0.67 ? vec3(1.45, 0.98, 0.40) : vec3(2.40, 0.58, 0.44)))
            : (bx > 0.5 ? (h5 < 0.5 ? vec3(2.30, 0.62, 0.40) : vec3(1.55, 0.92, 0.45))
            : (bt > 0.5 ? (h5 < 0.5 ? vec3(1.60, 0.98, 0.22) : vec3(0.95, 1.14, 0.42)) : (h5 < 0.5 ? vec3(1.90, 0.80, 0.44) : vec3(1.55, 0.95, 0.50)))));
-        a0 = sk > 0.5 ? 0.88 : 0.70 - 0.05*bx + 0.25*fract(hs*9.1);
-        gx = 0.45*R; gy = t0*H; gk = 1.0 - sk - bx;
+        a0 = sk > 0.5 ? mix(mix(1.05, 0.60, br), 0.78, sb) : 0.92 - 0.05*bx + 0.22*fract(hs*9.1);   // (169d A: 0.70 + 0.25 -> 0.92 + 0.22; the skull 0.88 -> 1.05)
+        gx = mix(0.45*R, min(0.66*R, 0.20*H), cl); gy = mix(t0, 0.54, cl)*H; gk = 1.0 - sk - bx;
+        dl = cl;
       }
-      float dxo = xm - xc;
-      float on = clamp((w - abs(dxo))/mpp.x + 0.5, 0.0, 1.0)*step(1e-4, w)*clamp((H - yS)/mpp.y + 0.5, 0.0, 1.0)*step(0.0, yS);
-      float top = on*smoothstep(H - tp - mpp.y, H - tp, yS);
+      float dxo = xm - xc, yO = yS - bH;
+      float on = clamp((w - abs(dxo))/mpp.x + 0.5, 0.0, 1.0)*step(1e-4, w)*clamp((H - yO)/mpp.y + 0.5, 0.0, 1.0)*step(0.0, yS);
+      float top = on*smoothstep(H - tp - mpp.y, H - tp, yO);
       float sdm = sd169*mx;                                   // (the light's side, in the mirrored frame)
       kE169 = vec2(on*(1.0 - top)*(1.0 - smoothstep(0.4*mpp.x, 1.3*mpp.x, w - abs(dxo)))*step(0.0, dxo*sdm),
-                   gk*on*step(abs(dxo - sdm*gx), max(0.005, 0.7*mpp.x))*step(abs(yS - gy), max(0.010, 1.2*mpp.y)));
+                   gk*on*step(abs(dxo - sdm*gx), max(0.005, 0.7*mpp.x))*step(abs(yO - gy), max(0.010, 1.2*mpp.y)));
+      /* (169d A: the half toward the light lit, the far half a little under
+         the body's own value -- one lit side at any distance; the clock's
+         dial a pale disc, the bird's breast lit on that side) */
+      float ls = smoothstep(-0.15, 0.55, dxo*sdm/max(w, 1e-4));
+      dl *= step(length(vec2(dxo, yO - gy)), gx);
+      br *= step(0.10*w, dxo*sdm)*step(0.36*H, yO)*step(yO, 0.74*H);
       /* (each value a share of the case's light at that pixel, or -- in a
          cabinet the lamps leave dark -- at least a floor tied to the gilt's
          own light, so a dark case is a dark back with lit things in it,
          never one black slab under its gilt) */
-      float aO = mix(mix(a0, 0.30, dk), 1.60, gs);
+      float aO = mix(mix(mix(a0*(0.90 + 0.90*ls), 0.30, dk), 1.60, gs), 1.85, max(dl, br));
       float brd = (1.0 - on)*step(max(0.020, 0.55*mpp.y), yS)   // (169b's lit board top, over its gilt bar)
                 *step(yS, max(0.020, 0.55*mpp.y) + tp)*step(0.5, rw);
       kI169.a = mix(mix(mix(0.46, aO, on), 1.85, top), 1.45, brd);
-      kF169 = mix(mix(mix(0.100, mix(0.28, 0.09, dk), on), 0.58, top), 0.42, brd);
-      vec3  oh = mix(mix(oc, vec3(1.42, 0.92, 0.40), gs), vec3(1.25, 0.98, 0.72), 0.25*top);
+      kF169 = mix(mix(mix(0.100, mix(mix(0.32 + 0.30*ls, 0.09, dk), 0.55, max(dl, br)), on), 0.58, top), 0.42, brd);
+      vec3  oh = mix(mix(mix(oc, vec3(1.42, 0.92, 0.40), gs), vec3(1.22, 1.02, 0.78), max(dl, br)), vec3(1.25, 0.98, 0.72), 0.25*top);
       kI169.rgb = mix(mix(vec3(1.0), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);
       kH169 = on;
+      kL169 = on*ls;
+      /* ROUND 61 REPAIR 169d C: THE SHELF'S FRONT. Judge 4 on 169c: the
+         contents "sit flat against the glass with no shelf depth" -- "a lit
+         front lip, with some falloff top to bottom". Along each shelf,
+         just over its gilt bar, the board's front edge a warm lit line a
+         pixel or two high, across the whole pane and in front of a thing's
+         foot, brighter toward the side the light comes from and from the
+         bottom shelf to the top; never under what was there (a max), so
+         nothing behind it is darkened. */
+      float lb = max(0.020, 0.55*mpp.y);
+      float lp = step(lb, yS)*step(yS, lb + max(0.008, 1.3*mpp.y));
+      float lA = (1.70 + 0.40*clamp(0.5 + 0.5*sd169*(vUv.x - 0.5)/0.30, 0.0, 1.0))*(0.82 + 0.08*rw);
+      kI169 = mix(kI169, vec4(vec3(1.12, 1.00, 0.80), max(kI169.a, lA)), lp);
+      kF169 = mix(kF169, max(kF169, 0.32*lA), lp);
+      kH169 *= 1.0 - lp;
      } else {
       /* ROUND 61 REPAIR 169c B: A PLINTH WITH FEET. Judges 2 and 4 on 169b:
          the cabinets "have no base", "seat them with a plinth". Under the
@@ -57643,6 +57693,21 @@ void main(){
       float sk = (gP.x + 0.55*gP.y - (hP - 0.5)*0.16)/(0.060 + 0.040*fract(hP*7.0));
       col += pin169*pMx*vec3(0.40, 0.48, 0.60)*(0.018 + 0.110*(0.45 + 0.55*fract(hP*13.0))*exp(-sk*sk)*(1.0 + 0.60*tw169));   // (169c A: the reflection a touch stronger toward the light)
       float hwu = max(0.020/max(vSize.x, 0.01), 0.55*pxu169), hwv = max(0.020/max(vSize.y, 0.01), 0.55*pxv169);
+      /* ROUND 61 REPAIR 169d B: THE PANES GLAZED. Judges 1 and 4 on 169c:
+         "the even, flat interior light makes it read as open shelving";
+         wanted, a sheen or one cool reflection streak. In about one pane
+         in two a narrow streak of lifted, slightly blue value crosses the
+         glass on a diagonal, at the one angle every pane of a case shares
+         (kS, by the case), its place in the pane by the pane's hash, kept
+         off a thing's lit side (kL169); and along each pane's edge toward
+         the light, just inside its bar, a faint sheen two or three pixels
+         wide. Both a lift only, added: nothing under them darker, and
+         never round the pane -- one edge, the light's. */
+      float kS = 0.55 + 0.35*fract(vSeed*0.731);
+      float dS = (gP.x + kS*gP.y - (fract(hP*5.9) - 0.5)*0.049*vSize.x)*inversesqrt(1.0 + kS*kS)/max(0.010, 1.1*mpp.x);
+      float dE = (0.049 - hwu - sd169*(vUv.x - 0.5 - sign(vUv.x - 0.5)*(0.089 + 0.098*sP)))/pxu169;
+      col += pin169*pMx*vec3(0.30, 0.40, 0.58)*(0.32*step(0.5, fract(hP*3.7))*exp(-dS*dS)*(1.0 - kL169)
+           + 0.09*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE))*(0.70 + 0.30*tw169);
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
@@ -57669,6 +57734,31 @@ void main(){
       col = mix(col, max(col*vec3(2.00, 1.75, 1.45), pMx*vec3(0.30, 0.17, 0.08)*(0.55 + 0.45*f169)), 0.85*we169);
     }
 #endif
+  }
+  /* ROUND 61 REPAIR 169d C: THE HEART'S LAMPS GIVEN FORM. Judges 2 and 3
+     on 169c: the lamps over the cabinets "a blown white blob", "a
+     bright, featureless white block". Their glass's warmth and their
+     bars went into the prop's two ceilings, the value's and the
+     chroma's, and came out one white. So on the lit colour, after both:
+     the glass warms to amber from the flame's almond out to its rim, at
+     the same luminance (the almond's heart keeps its white); the cross
+     bars and the frame's two uprights drawn a pixel wide in the flame's
+     brass; and the shade's top and foot, where the glass meets the cap
+     and the plate, a lit brass line, never under what was there. The
+     cap, the dome and the plate a lit brass, a step up. */
+  if (vShape > 22.5 && vShape < 23.5) {
+    vec2  sm = (vUv - vec2(0.5, 0.0))*vSize;
+    float yg = sm.y - (vSize.y - 0.46), lpx = max(max(mpp.x, mpp.y), 1e-4);
+    float inL = step(abs(yg), 0.168)*step(abs(sm.x), 0.126);
+    float fl = length(vec2(sm.x/0.060, (yg + 0.020)/0.105));
+    float bxL = min(abs(sm.x), abs(abs(sm.x) - 0.106));
+    float rb = inL*max(1.0 - smoothstep(0.5*lpx, 1.1*lpx, bxL), 1.0 - smoothstep(0.5*lpx, 1.1*lpx, abs(yg)))*smoothstep(0.45, 0.80, fl);
+    float edL = (1.0 - smoothstep(0.5*lpx, 1.5*lpx, abs(abs(yg) - 0.170)))*step(abs(sm.x), 0.150);
+    float hd = step(-0.232, yg)*(1.0 - inL);
+    col *= mix(vec3(1.0), vec3(1.30, 0.96, 0.50), 0.85*inL*smoothstep(0.25, 1.05, fl)*(1.0 - rb));
+    col *= mix(vec3(1.0), vec3(0.92, 0.66, 0.36), 0.85*rb);
+    col *= mix(vec3(1.0), vec3(1.30, 1.00, 0.62)*1.12, hd*(1.0 - edL));
+    col = mix(col, max(col, pMx*vec3(1.40, 1.04, 0.62)), edL);
   }
 #endif
 #if MM_PEN > 0
