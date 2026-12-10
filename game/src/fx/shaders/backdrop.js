@@ -472,6 +472,13 @@ float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own d
 #endif
 vec2 mmDamask(vec2 q, float cell, float px, float kind){
   vec2 c = q / cell;
+#if MM_P168
+  /* (round 61 repair 168g buy-back: the parlour is the Foyer's, and the
+     Foyer's paper is the ogee -- its label hashes to kind 0 and no palette
+     names another, and r25w 1 is the Foyer's alone -- so the trellis and
+     the stripe, their quatrefoil and their sprig, are not compiled here) */
+  kind = 0.0;
+#endif
   /* THE LATTICE, one of three. A house hung with one paper in every room reads
      as a texture applied twice, and no two of the samples' ornaments share a
      vocabulary. All three are continuous functions of position, which is the
