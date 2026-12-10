@@ -1,0 +1,13 @@
+SURVEY-room-foyer-parlor: B by 1 -- the six tall damask wall panels: B's ogee lattice with a true fleur-de-lis in each cell reads at once as a hung damask, while A's circles hold a lumpy three-lobed sprig with a dot under it that reads as a bug or a blot rather than an ornament.
+
+### PATTERN
+This pair differs only in the motif printed on the wall panels; floor, rug, props, fireplace, portraits, lighting and framing are pixel-identical, and the panels' contrast and edge energy measure within 1-3% of each other. The better version wins on recognisability: a motif the eye names instantly (fleur-de-lis in an ogee lattice) belongs with the samples' filigree language, and a motif it cannot name looks like noise. What the room most needs next to get closer to the samples: (1) the far wall's damask panels need gilt that catches the candle and chandelier light, a raised gold line with a lit edge instead of a flat tan print, so they read as the samples' gold scrollwork; (2) the wall portraits are soft and smeared (the central lady's face and hands are blobs), so they need painted detail at the size they hang; (3) the near floor corners and the far side walls fall into a brown haze with no darks, so the boards need a real near-black between planks and the green chairs need contact shadows under their feet.
+
+## Per-region notes
+
+SURVEY-room-foyer-parlor (diff confined to y 57-204, the panel band; nothing below the dado or on the floor changed):
+- Left pair of damask panels (x 106-260, in shadow): B is better. B's fleurs and ogee lattice stay legible even in the dark; A's circles survive but the sprig inside each one is an unreadable lump. Wrong with B: the fleurs are a dull tan fill barely above the panel ground, soft-edged, with no gilt highlight.
+- Panel left of the mantel (x 437-500, lit): B is better. B's lattice shows three clean fleurs; A's motif is smeared into faint blots against the bright wall. Wrong with B: in the lit pool the print washes out to low contrast, and the fleurs are fuzzy at their tips.
+- Panel right of the mantel (x 799-862, lit): B is better, for the same reason. A's sprigs look like stains. Wrong with B: the lowest fleur almost disappears into the wall tone, and the lattice line is thin and pale.
+- Right pair of damask panels (x 1041-1198, half-lit): B is better. B's ogee cells sit evenly in the panel; A's circles crowd the panel edges with cusped half-arcs that look cut off. Wrong with B: the same flat, ungilded print.
+- Edge slivers (x 50-71 left, x 1216-1235 right, partly behind the door jamb): the same motif change on panels the frame cuts. No real difference; both read as fragments behind the jamb.

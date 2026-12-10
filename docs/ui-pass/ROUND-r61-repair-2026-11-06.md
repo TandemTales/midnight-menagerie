@@ -6149,3 +6149,40 @@ Brief: `C:/UILOOP/s22/BRIEF-169d.md`, from 169c's judges. The contents were too 
 - A candle-warm pool and a cast shadow under each lantern and cabinet (judge 1): not done, by the standing rule.
 
 Merged as `ebc56aab` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 44/0, grounding PASS, steam-deck exit 0. The merged build's heart, gallery and memory captures match the branch's after exactly; the foyer is 0 px against 167d's merged tip; a repeat heart capture 0 px. The verify's stair capture differed from the after by 564 px, about 6 levels darker inside the oval portrait and a stair panel (x 553-610). A bisect captured the stair at `360f00cb`, `8f4be220` and `721f8da2`: each is 0 px against 169d's before, and the builder's eleven stair captures agree in that strip. Two fresh captures of `ebc56aab` both match the branch's after at 0 px, so the verify's capture was a one-off fault, not the merge. Pairs: `docs/ui-pass/PAIRED-r61-repair169d-judge1..4.md` and `-key.json`.
+## Repair 168g: one damask across all six parlour panels, a true fleur-de-lis, the dark bays' gilt catching the light (4-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168g.md`, from 168f's judges: the lit panels and the dark bays carried two different papers, the lit panels' roundels off-register and cut at the panel's edges, and the fleur a spindly sprig. Branch `ui/r61-repair168g`, four commits on `8f4be220`, in the Foyer wall program (program 1, `MM_P168`), `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, `065ef90a`: one damask.** Inside the six panel fields (`gDmO168`), `mmDamask` draws a staggered sine ogee, x = i +- 0.5 sin(pi y/H), H = 0.91 of a cell, at 168c's cell size, in a half-drop; each fleur's cell is the ogee it sits in. Only the three axial ogees are whole and only they carry fleurs. main() lays the pattern from each panel's own centre, leaving 5-6 px of plain ground under the rail and over the foot. 168e C's zig-zag, the per-bay phase and 168f's `gDmS168` are gone.
+- **B, `64d29152`: a true fleur-de-lis.** Drawn solid from signed distances: a tall vesica centre petal, two crescent side petals curling out and down, a band with a gap above and below, a short foot. 22-24 px tall at 1x in every panel. The paper outside the fields keeps its old fleur.
+- **C, `d9548efe`: the dark bays' gilt.** The thread lifted toward each bay's inner edge and upper half, up to +25% where both meet; hash wear along it in 7 cm steps, about one step in 25 down to 0.8 at most. The lit panels: 0 px over 8.
+- **Buy-back, `140a9ebe`.** The Foyer hashes to damask kind 0 and no palette names another, so under `MM_P168` the trellis and stripe lattices, the quatrefoil and the sprig are dead code; no longer compiled. The parlour byte-identical to C's tip.
+
+**Measured, TIP -> 168g (actors and motes off).**
+
+| panel | fleurs centred (within 2 px) | fleurs sliced | thread step |
+|---|---|---|---|
+| dark L1 | 3/3 -> 3/3 | 0 -> 0 | +29.5 -> +32.6 |
+| dark L2 | 3/3 -> 3/3 | 0 -> 0 | +34.7 -> +39.5 |
+| lit L | 1/3 -> 3/3 | 1 -> 0 | -- |
+| lit R | 1/3 -> 3/3 | 1 -> 0 | -- |
+| dark R1 | 3/3 -> 3/3 | 0 -> 0 | +36.2 -> +39.7 |
+| dark R2 | 3/3 -> 3/3 | 0 -> 0 | +30.2 -> +32.1 |
+
+- **Lit panels' fleurs** 13-35 px off their ring centres -> 0.1-1.1 px. No pixel G > R.
+- **Lit-panel field** mean 111.1 -> 112.4 (left), 112.1 -> 114.6 (right); the right panel's max 221.2 -> 211.4, one lattice pixel in the lamp-lit corner that is now plain ground (with 168f's masks 209.7 -> 208.4); nothing dimmed.
+- **Elsewhere:** 20,968 px over 8, all inside the six fields; nothing below y 340; passages, gallery and stair 0 px over 8. The parlour captures in one of two states, differing by up to 6 levels on about 12.7k px of the upper wall (below the threshold), as two captures of one tip show.
+- **Budget:** slots 3851 -> 3851; link paired x0.999 over 16 alternated rounds (median 2.86 -> 2.98 s; A+B+C alone was x1.12 before the buy-back); the gallery's, stair's, cwall's and swall's HLSL byte-identical.
+- **At 1x:** each dark bay a centred column of three gold ogees with a fleur in each; the lit panels the same damask, their fleurs a soft trefoil-on-a-band at 1x and clearly a fleur at 3x. The room reads as one paper.
+
+**Paired blind, unprimed, four judges: 4-0 for 168g.** "B's bold ogee-and-fleur reads cleanly as damask from across the room" (judge 2); A's motif "reads as a bug or squiggle rather than an ornament" (judge 1); A's lit centre panels "off-register ... like a misplaced texture tile" (judge 3).
+
+**Named next:**
+- the gilt modelled: a lit edge and a dark keyline on the fleurs and the lattice, so the hangings catch the candlelight like the samples' engraved gold (all four);
+- the motif's contrast on the two lit panels beside the fireplace, where it washes to tan on tan -- a darker ink line there (all four);
+- the dark bays' gold still low against the maroon (judges 1, 4);
+- a rod, tassels or a gold rule so the hangings read as hung objects (judges 1, 2);
+- the room's other faults, unchanged by this repair: the far arches' teal voids, soft portraits, hazy floor corners (judges 2, 3, 4).
+- Contact shadows under the chairs (judge 4): not done, by the standing rule.
+
+Merged as `0bfc447b` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px (17 px of the before's two-state wall noise fall outside the branch's change); passages, gallery and stair 0 px against both; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168g-judge1..4.md` and `-key.json`.
