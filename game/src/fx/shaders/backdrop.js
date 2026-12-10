@@ -16263,14 +16263,14 @@ void main(){
     /* ROUND 61 REPAIR 168e A: THE DARK BAYS' THREAD DRAWN CRISP, as 168d B
        drew it: by the share of the pixel the stroke covers, its distance
        against its own footprint (held to 0.8-1.8 of the pixel in cells),
-       carried 0.6 px past its line, its brush edge 1.2 px outside it; and
+       carried 0.6 px past its line (168f A: 0.72), its brush edge 1.2 px outside it; and
        at a strength the paper's wear varies only a little, so the thread
        holds in every bay. The two beside the fireplace keep 168c's own. */
     float a168 = qpx/uDamCell;
     float pc168 = clamp(length(vec2(dFdx(gDmD168), dFdy(gDmD168))), 0.8*a168, 1.8*a168);
     if (gWK168 > 0.5) {
       float kd168 = gW168*gWF168;
-      float cv168 = clamp((0.60*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0);
+      float cv168 = clamp((0.72*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0);
       dm = mix(dm, vec2(cv168, clamp((1.80*pc168 - gDmD168)/pc168 + 0.5, 0.0, 1.0) - cv168), kd168);
       gd168 = mix(gd168, kd168*(0.85 + (1.0 - 0.85)*wear)*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0), kd168);
     }
@@ -16579,11 +16579,25 @@ void main(){
        ground. Its brush edge a quarter under the ground, as 168c's.
        Fields only, inside the bead: the stiles, the mouldings and the
        frieze keep their own. */
+    /* ROUND 61 REPAIR 168f A: THE THREAD A WARM ANTIQUE GOLD. All four of
+       168e's judges: at game size its lines read "thin and olive-grey", "a
+       dull olive-gold, a little greenish against the oxblood ground"; "a
+       warmer, slightly brighter antique gold", "another step in value".
+       In output the thread was already a gold by its ratios (G/R 0.59-0.61,
+       B/R 0.24-0.30) but dark: a dark yellow is what an eye calls olive. So
+       its value is taken up 1.9 from 1.2 and lifted 0.007 from 0.0045 (its
+       step over the ground +12-15 -> +28-33 in the four bays), and its hue
+       moved 0.72 of the way to a redder, less blue gold, (1.55, 0.91, 0.29)
+       at unit light, from (1.249, 0.974, 0.524): in output G/R 0.59-0.60,
+       B/R 0.21-0.26, no pixel greener than it is red. The ground under it
+       is 168e's to the level; the lit panels are not touched. And it is
+       drawn a little broader (above: 0.72 of a pixel past its line, from
+       0.60), so the lattice holds at 1x. */
     if (gWK168 > 0.5) {
       float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
       vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
-      float tl168 = mmLum(gk168)/gf168*1.2 + 0.0045;
-      col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.249, 0.974, 0.524), 0.70), dmF168)*(1.0 - 0.25*dmE168);
+      float tl168 = mmLum(gk168)/gf168*1.9 + 0.007;
+      col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72), dmF168)*(1.0 - 0.25*dmE168);
     }
   }
 #endif
