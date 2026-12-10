@@ -57259,6 +57259,7 @@ void main(){
     vec2  kE169 = vec2(0.0);   // (169c A: a thing's lit edge on the light's side, and its glint)
     float kH169 = 0.0;         // (169c A: 1 on a thing -- its own stuff's hue, not the case's)
     float pl169 = 0.0;         // (169c B: the plinth and its feet, under the doors)
+    float kL169 = 0.0;         // (169d B: a thing's lit side, which the glass's streak keeps off)
     float pxu169 = max(mpp.x/max(vSize.x, 0.01), 1e-5), pxv169 = max(mpp.y/max(vSize.y, 0.01), 1e-5);
     if (cb169 > 0.5) {
       pin169 = clamp((sxI - 0.040)/pxu169 + 0.5, 0.0, 1.0)*clamp((0.236 - sxI)/pxu169 + 0.5, 0.0, 1.0)
@@ -57413,6 +57414,7 @@ void main(){
       vec3  oh = mix(mix(mix(oc, vec3(1.42, 0.92, 0.40), gs), vec3(1.22, 1.02, 0.78), max(dl, br)), vec3(1.25, 0.98, 0.72), 0.25*top);
       kI169.rgb = mix(mix(vec3(1.0), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);
       kH169 = on;
+      kL169 = on*ls;
      } else {
       /* ROUND 61 REPAIR 169c B: A PLINTH WITH FEET. Judges 2 and 4 on 169b:
          the cabinets "have no base", "seat them with a plinth". Under the
@@ -57498,6 +57500,21 @@ void main(){
       float sk = (gP.x + 0.55*gP.y - (hP - 0.5)*0.16)/(0.060 + 0.040*fract(hP*7.0));
       col += pin169*pMx*vec3(0.40, 0.48, 0.60)*(0.018 + 0.110*(0.45 + 0.55*fract(hP*13.0))*exp(-sk*sk)*(1.0 + 0.60*tw169));   // (169c A: the reflection a touch stronger toward the light)
       float hwu = max(0.020/max(vSize.x, 0.01), 0.55*pxu169), hwv = max(0.020/max(vSize.y, 0.01), 0.55*pxv169);
+      /* ROUND 61 REPAIR 169d B: THE PANES GLAZED. Judges 1 and 4 on 169c:
+         "the even, flat interior light makes it read as open shelving";
+         wanted, a sheen or one cool reflection streak. In about one pane
+         in two a narrow streak of lifted, slightly blue value crosses the
+         glass on a diagonal, at the one angle every pane of a case shares
+         (kS, by the case), its place in the pane by the pane's hash, kept
+         off a thing's lit side (kL169); and along each pane's edge toward
+         the light, just inside its bar, a faint sheen two or three pixels
+         wide. Both a lift only, added: nothing under them darker, and
+         never round the pane -- one edge, the light's. */
+      float kS = 0.55 + 0.35*fract(vSeed*0.731);
+      float dS = (gP.x + kS*gP.y - (fract(hP*5.9) - 0.5)*0.049*vSize.x)*inversesqrt(1.0 + kS*kS)/max(0.010, 1.1*mpp.x);
+      float dE = (0.049 - hwu - sd169*(vUv.x - 0.5 - sign(vUv.x - 0.5)*(0.089 + 0.098*sP)))/pxu169;
+      col += pin169*pMx*vec3(0.30, 0.40, 0.58)*(0.32*step(0.5, fract(hP*3.7))*exp(-dS*dS)*(1.0 - kL169)
+           + 0.09*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE))*(0.70 + 0.30*tw169);
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
