@@ -19001,6 +19001,7 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
   float cov = 0.0, val = 0.0, tip = 0.0;
 #if MM_R25W == 4
   g171Hu = 0.0;
+  float kNear171 = smoothstep(0.012, 0.006, pxW);   // (171d B: a big clump only where a pixel is under a centimetre -- one value a pixel, out of the loop)
 #endif
   for (int k = 0; k < 4; k++) {       // the farther roots first, the nearer drawn over them
     vec2 g = (p - er*(float(k)*TC.y))/TC;
@@ -19031,7 +19032,7 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
          tussock of finer blades and not a bigger agave -- one in three a
          SMALL LOW TUFT at half the height, and the rest as they were) */
       float hq = fract(hs*13.7 + hb*5.3);
-      float kB = step(0.80, hq)*smoothstep(0.012, 0.006, pxW), kL = step(hq, 0.33);
+      float kB = step(0.80, hq)*kNear171, kL = step(hq, 0.33);
       sz *= 1.0 + 0.90*kB - 0.50*kL;
 #else
       float sz = 0.55 + 1.25*hs*hs;
@@ -20080,7 +20081,7 @@ void main(){
         float r171Ov = ov*(0.001 + clamp(fN/max(hgt, 0.02), 0.0, 1.0));
         /* two ruts, a little in from either edge */
         float rD = abs(abs(sP) - 0.48*hwP) - 0.022;
-        float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6*(1.0 - rt171);   // (171d C: no ruts in a root)
+        float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6;
         /* a flat stone showing through, one stride in three */
         float cS = floor(uP/0.62);
         vec2 hS = fract(mmHash11(cS*1.31 + i171*7.7)*vec2(1.0, 7.13) + vec2(0.0, 0.29));
@@ -20106,7 +20107,7 @@ void main(){
            far bank's face turned to the eye and the moon, its near bank's lip
            shading the soil under it -- so along its far edge, the first two
            pixels in, a lit lip, and along its near edge a dark one) */
-        r171Tr *= 1.0 + trod*(1.0 - r171St)*clamp(2.5 + pP/fwP, 0.0, 1.0)*(0.80*step(0.5, fN) - 0.38)*(1.0 - rt171);
+        r171Tr *= 1.0 + trod*(1.0 - r171St)*clamp(2.5 + pP/fwP, 0.0, 1.0)*(0.80*step(0.5, fN) - 0.38);
         /* (ROUND 61 REPAIR 171d C: a root stands UP out of the turf, round:
            its upper side -- the far one, toward the moon -- lit, a band of
            bark a step over the turf's light; its body a darker grey-brown
