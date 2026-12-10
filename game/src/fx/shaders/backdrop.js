@@ -187,11 +187,21 @@ float mmInkP(float d, float px, float wpx){
 export const WALL_VERT = /* glsl */`
 varying vec2 vUv;
 varying vec3 vWorld;
+#ifdef MM_R25W
+#if MM_R25W == 3
+varying vec3 vClip167;   // (round 61 repair 167d B: where on the frame -- see the glazing's bevel)
+#endif
+#endif
 void main(){
   vUv = uv;
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
+#ifdef MM_R25W
+#if MM_R25W == 3
+  vClip167 = gl_Position.xyw;
+#endif
+#endif
 }`;
 
 export const WALL_FRAG = /* glsl */`
@@ -2110,6 +2120,34 @@ float subjDais(vec2 q, float cx, float ax, out float occ){
 }
 
 #endif
+#if MM_R25W == 3
+/* (round 61 repair 167d B: a line drawn by its COVERAGE -- the share of
+   the pixel at u (pixels, along the line's cross axis) that the band from a
+   to b covers -- so a line of any width, at any sub-pixel place, puts the
+   same light into each row: never a 1 px peak that falls between pixels
+   and breaks into dashes) */
+float mmCov167(float u, float a, float b){
+  return clamp(min(b, u + 0.5) - max(a, u - 0.5), 0.0, 1.0);
+}
+/* (and the grade's lens aberration -- grade.js, uAberration 0.0013, edge
+   weighted -- reads each pixel's red from a point up to a pixel outward of
+   it and its blue as far inward: a gilt line one or two pixels wide at the
+   frame's sides came out a green pixel beside a red one, the "red/green
+   fringe". So the line's red is drawn where the lens will read it, a shift
+   along the line's own cross axis of the lens's offset at this pixel
+   (from main()), and its blue the other way: what reaches the screen is
+   one hue across the line's width. sh is that offset in the line's own
+   cross coordinate; only the upright lines take it, so main() keeps one
+   number, gSh167: the lens's offset along x in metres of the wall (one
+   float carried through the wall, not six: the link budget) */
+varying vec3 vClip167;
+float gSh167 = 0.0;
+vec3 mmCov3(float u, float sh, float a, float b){
+  vec3 uu = u + vec3(-1.0, 0.0, 1.0)*sh;   // (one vector line, not three: the link budget)
+  return clamp(min(vec3(b), uu + 0.5) - max(vec3(a), uu - 0.5), 0.0, 1.0);
+}
+float gRailBv167 = 0.0;   // (repair 167d B: the gallery rail's gilt top edge -- see the glazing's bevel)
+#endif
 #if MM_ROOMS == 3
 /* 22  PALM HOUSE -- the Greenhouse as a Palm House, a Winter Garden, the Great
    Conservatory: a gallery walk carried round the glass at 4.3 m on slender
@@ -2137,6 +2175,15 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   s -= bal*0.30;
   float rails = mmBandA(q.y, FL + 0.94, FL + 1.04, aa) + mmBandA(q.y, FL, FL + 0.07, aa)*0.55;
   s += rails;
+  /* (round 61 repair 167d B, judge 4 of 167c: "carry the gold rim light all
+     the way through ... the gallery rail". The handrail's top and the
+     bottom rail's, turned up to the moon as the glazing bars' tops are,
+     take the iron's gilt bevel, a line of coverage under each top edge) */
+#if MM_R25W == 3
+  float pxR = max(dqm, 1e-4);
+  gRailBv167 = (mmCov167((FL + 1.04 - q.y)/pxR, 0.0, min(1.4, 0.10/pxR - 0.8))
+             + 0.75*mmCov167((FL + 0.07 - q.y)/pxR, 0.0, min(1.4, 0.07/pxR - 0.8)));   // (level, mid-frame: the lens barely moves it)
+#endif
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
@@ -2164,6 +2211,9 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
         *step(0.90, q.y)*step(q.y, FL + 0.96)*0.90;
     s += st;
   }
+#if MM_R25W == 3
+  gRailBv167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167d B: the stair passes in front of the rail)
+#endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
   gTint = clamp(col + mmBand(q.y, FL - 0.20, FL) + rails + ring + upr + st, 0.0, 1.0)*0.55;
@@ -5149,8 +5199,9 @@ float gGhDk = 1.0;
 /* (repair 167 C: a glazing bar's or a rib's faces -- the pixel just inside
    the edge that looks +x, -x, up, down) */
 vec4 gGhEd = vec4(0.0);
-/* (repair 167c D: the iron's moonward bevel -- see wallH) */
-float gGhBv = 0.0;
+/* (repair 167c D: the iron's moonward bevel -- see wallH; 167d B: its red,
+   green and blue each where the lens will read it) */
+vec3 gGhBv = vec3(0.0);
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -13820,6 +13871,9 @@ float wallH(vec2 q, out float occ){
   return kennelWallH(q, qpx, occ);
 #endif
 #endif
+#if MM_R25W == 3
+  gRailBv167 = 0.0;
+#endif
   float sub = subjectH(q, uFar, occ);
   float clear = 1.0 - occ;
 
@@ -14106,16 +14160,22 @@ float wallH(vec2 q, out float occ){
         /* THE ROSE */
         vec2 rq = vec2(fq.x, q.y - uCeil - uGable*0.44);
         float rr = length(rq), rR = uGable*0.34;
-        float ra = atan(rq.x, rq.y);
+        /* (round 61 repair 167d, the link budget: no atan. A spoke's
+           distance is the nearest of its six lines', and a cusp is drawn in
+           the first sector after folding the pixel into it -- the rose is
+           its twelve sectors' mirror images, so the same rims) */
+        vec4 rL = abs(vec4(0.86603, 0.5, 0.5, 0.86603)*rq.x + vec4(-0.5, -0.86603, 0.86603, 0.5)*rq.y);
+        vec2 rf = abs(rq);
+        rf = mix(rf, rf.yx, step(rf.y, rf.x));
+        rf = mix(rf, 2.0*dot(rf, vec2(0.5, 0.86603))*vec2(0.5, 0.86603) - rf, step(0.0, 0.86603*rf.x - 0.5*rf.y));
         fanIn = 1.0 - smoothstep(rR - 0.05, rR + 0.05, rr);
         float ring = (1.0 - smoothstep(0.07, 0.07 + fpx*1.5, abs(rr - rR)))
                    + (1.0 - smoothstep(0.05, 0.05 + fpx*1.5, abs(rr - rR*0.30)))*0.9;
         float spoke = (1.0 - smoothstep(0.035, 0.035 + fpx*1.5,
-                       abs(fract(ra/0.5236 + 0.5) - 0.5)*0.5236*rr))*step(rR*0.30, rr);
+                       min(min(min(rL.x, rL.y), min(rL.z, rL.w)), min(abs(rq.x), abs(rq.y)))))*step(rR*0.30, rr);
         /* a cusped light between each pair of spokes: a small circle whose
            rim is a bar, at two-thirds out */
-        float ca = (fract(ra/0.5236) - 0.5)*0.5236;
-        vec2 cq = vec2(sin(ca), cos(ca))*rr - vec2(0.0, rR*0.66);
+        vec2 cq = vec2(0.96593*rf.x - 0.25882*rf.y, 0.96593*rf.y + 0.25882*rf.x) - vec2(0.0, rR*0.66);
         float cusp = (1.0 - smoothstep(0.035, 0.035 + fpx*1.5, abs(length(cq) - rR*0.17)));
         h += (clamp(ring, 0.0, 1.0)*1.15 + max(spoke, cusp)*fanIn*0.85);
         h += (1.0 - smoothstep(0.10, 0.10 + fpx*1.5, abs(rr - rR - 0.10)))*0.60;   // its moulded ring
@@ -14124,12 +14184,13 @@ float wallH(vec2 q, out float occ){
            ticks (the quarters longer), and two hands at ten to twelve */
         vec2 cq = vec2(fq.x, q.y - uCeil - uGable*0.42);
         float cr = length(cq), cR = uGable*0.29;
-        float ca = atan(cq.x, cq.y);
+        vec4 cL = abs(vec4(0.86603, 0.5, 0.5, 0.86603)*cq.x + vec4(-0.5, -0.86603, 0.86603, 0.5)*cq.y);   // (167d, the link budget: the hours' six lines, no atan)
         dial = 1.0 - smoothstep(cR - fpx, cR + fpx, cr);
         fanIn = 1.0 - smoothstep(cR + 0.10, cR + 0.20, cr);
         float bez = 1.0 - smoothstep(0.10, 0.10 + fpx*1.5, abs(cr - cR - 0.05));
-        float hr = abs(fract(ca/0.5236 + 0.5) - 0.5)*0.5236*cr;
-        float qtr = step(abs(fract(ca/1.5708 + 0.5) - 0.5)*1.5708*cr, 0.08);
+        float qd = min(abs(cq.x), abs(cq.y));
+        float hr = min(min(min(cL.x, cL.y), min(cL.z, cL.w)), qd);
+        float qtr = step(qd, 0.08);
         float tick = (1.0 - smoothstep(0.035, 0.035 + fpx*1.3, hr))
                    * step(cR*mix(0.80, 0.70, qtr), cr)*step(cr, cR*0.93);
         vec2 hH = vec2(sin(-0.18), cos(-0.18)), hM = vec2(sin(-1.05), cos(-1.05));
@@ -14146,13 +14207,17 @@ float wallH(vec2 q, out float occ){
         /* THE FANLIGHT (WELD's) */
         float fr = length(fq);
         float fR = uGable*0.86;
-        float fa = atan(fq.x, max(fq.y, 1e-3));
+        /* (167d, the link budget: the spokes' distance the nearest of their
+           twelve lines', every fifteen degrees, not off an atan) */
+        vec4 wc1 = vec4(1.0, 0.96593, 0.86603, 0.70711)*fq.x, ws1 = vec4(0.0, 0.25882, 0.5, 0.70711)*fq.y;
+        vec4 wc2 = vec4(1.0, 0.96593, 0.86603, 0.70711)*fq.y, ws2 = vec4(0.0, 0.25882, 0.5, 0.70711)*fq.x;
+        vec4 fL = min(min(abs(wc1 - ws1), abs(wc1 + ws1)), min(abs(ws2 - wc2), abs(ws2 + wc2)));
         fanIn = (1.0 - smoothstep(fR - 0.05, fR + 0.05, fr))*step(0.0, fq.y);
         float ring = (1.0 - smoothstep(0.06, 0.06 + fpx*1.5, abs(fr - fR)))
                    + (1.0 - smoothstep(0.04, 0.04 + fpx*1.5, abs(fr - fR*0.36)))*0.9
                    + (1.0 - smoothstep(0.03, 0.03 + fpx*1.5, abs(fr - fR*0.70)))*0.6;
         float spoke = (1.0 - smoothstep(0.030, 0.030 + fpx*1.5,
-                       abs(fract(fa/0.2618 + 0.5) - 0.5)*0.2618*fr))*step(fR*0.36, fr);
+                       min(min(fL.x, fL.y), min(fL.z, fL.w))))*step(fR*0.36, fr);
         h += (clamp(ring, 0.0, 1.0)*1.10 + spoke*fanIn*0.80) * step(0.0, fq.y);
         h += (1.0 - smoothstep(0.04, 0.04 + fpx*1.5, abs(fq.y)))*step(abs(fq.x), fR + 0.2)*1.0; // its sill
       }
@@ -14197,17 +14262,32 @@ float wallH(vec2 q, out float occ){
          left, the pixel inside it -- the outer edge where the arch's
          outside faces the moon, the inner where its inside does) */
       float sA = ghRr - ghR;
-      ghBev = clamp(1.0 - abs(abs(sA) - 0.065 + 0.5*ghPx)/ghPx, 0.0, 1.0)*smoothstep(0.10, 0.60, dot(ghA, vec2(-0.55, 0.835))*sign(sA)/max(ghRr, 1e-4));
-      ghAng = atan(ghA.y, ghA.x);
+      /* (repair 167d B, judge 4 of 167c: "the gold rim catches only the
+         left side of each arch". The arch's outer edge is lit the whole way
+         over now, full where it faces the moon and 0.65 of it on the far
+         shoulder, and the inner edge where it faces the moon as before:
+         each a line of coverage 1.4 px inside the iron's edge) */
+      float fA = dot(ghA, vec2(-0.55, 0.835))/max(ghRr, 1e-4);
+      ghBev = (mmCov167((0.065 - sA)/ghPx, 0.0, 1.4)*(0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0))
+            + mmCov167((0.065 + sA)/ghPx, 0.0, 1.4)*clamp(-2.0*fA - 0.2, 0.0, 1.0));   // (ramps, not smoothsteps; and plain coverage, see the bars: the link budget)
+      /* (round 61 repair 167d, the link budget: the fan's twelve-to-a-turn
+         bars and its panes are read off the five rays' own lines, not off
+         the angle -- an atan is a long series. The head stands over its
+         springing (ghA.y >= 0), so the pane is the count of rays the pixel
+         has passed, and the bar's distance the nearest line's: the same
+         panes, and the same bars to a thousandth of a pixel) */
+      vec4 ghCr = vec4(0.86603, 0.5, -0.5, -0.86603)*ghA.y - vec4(0.5, 0.86603, 0.86603, 0.5)*ghA.x;   // (30, 60, 120, 150 deg)
+      ghAng = dot(step(0.0, ghCr), vec4(1.0)) + step(0.0, -ghA.x);
+      vec4 ghCa = abs(ghCr);
       float ghInHead = step(ghRr, ghR);
-      ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, abs(fract(ghAng/0.5236 + 0.5) - 0.5)*0.5236*ghRr))
+      ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, min(min(min(ghCa.x, ghCa.y), min(ghCa.z, ghCa.w)), min(abs(ghA.x), abs(ghA.y)))))
             * step(ghR*0.36, ghRr)*ghInHead;
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
         ghRound = (1.0 - smoothstep(0.035, 0.035 + ghPx, abs(ghSr - 0.30)))
                 + (1.0 - smoothstep(0.025, 0.025 + ghPx, abs(ghSr - 0.13)))
-                + (1.0 - smoothstep(0.018, 0.018 + ghPx, abs(fract(atan(ghS.y, ghS.x)/0.7854 + 0.5) - 0.5)*0.7854*ghSr))*step(0.13, ghSr)*step(ghSr, 0.30);
+                + (1.0 - smoothstep(0.018, 0.018 + ghPx, min(min(abs(ghS.x), abs(ghS.y)), abs(abs(ghS.x) - abs(ghS.y))*0.70711)))*step(0.13, ghSr)*step(ghSr, 0.30);
       }
       /* the iron frieze under the eaves, and its cresting of fleurs */
       ghFr = mmBand(q.y, uCeil - 0.30, uCeil - 0.04);
@@ -14218,6 +14298,7 @@ float wallH(vec2 q, out float occ){
        transoms, across every bay: the glazing is NOT one grid to the roof */
     float ghBy = ghSP - 0.50;
     float ghBandZ = 0.0, ghBandI = 0.0;
+    float ghBevB = 0.0;
     if (abs(q.y - ghBy) < 0.252 + max(0.016, 0.95*gAAy)) {
       ghBandZ = mmBand(q.y, ghBy - 0.24, ghBy + 0.24)*ghTop*clear*(1.0 - ghHeadZ);
       vec2 ghRq = vec2(mod(ghU + 0.175, 0.35) - 0.175, q.y - ghBy);
@@ -14226,6 +14307,13 @@ float wallH(vec2 q, out float occ){
               + (1.0 - smoothstep(0.020, 0.020 + ghPx, abs(ghRqL - 0.125)))
               + (1.0 - smoothstep(0.016, 0.016 + ghPx, abs(ghRq.x) - 0.0))*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
+         way through the cast-iron frieze". Its two transoms' tops take the
+         arches' bevel -- the roundels' own edges cost the link budget more
+         than they gave and are left) */
+      float yT = q.y - ghBy;
+      ghBevB = (mmCov167((0.024 + 0.22*sign(yT) - yT)/ghPx, 0.0, min(1.4, 0.048/ghPx - 0.8)))
+             *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
     /* the RIB between bays, the full height, and its scrolled bracket */
@@ -14250,7 +14338,7 @@ float wallH(vec2 q, out float occ){
        and its streak and its crack ran through the bar. Counted from the
        bars now, each light is one pane, and its own value a wider step) */
     vec2 ghPi = vec2(floor(q.x/1.05), floor((q.y - 0.9)/1.35));
-    if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + floor(ghAng/0.5236), 91.0 + step(ghR*0.36, ghRr));
+    if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + ghAng, 91.0 + step(ghR*0.36, ghRr));   // (167d: ghAng the fan pane's count, see the head)
     float ghH1 = mmHash21(ghPi + uSeed*3.3), ghH2 = mmHash21(ghPi*1.7 + 4.1 + uSeed);
     vec2 ghPq = vec2(fract(q.x/1.05), fract((q.y - 0.9)/1.35));
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
@@ -14273,8 +14361,22 @@ float wallH(vec2 q, out float occ){
 #else
     const float kSkT167 = 0.55;
 #endif
-    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167;   // (the roundel band's lights, as the heads', keep their ground)
-    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167);
+    /* ROUND 61 REPAIR 167d A: THE FANLIGHTS LIT. All four 167c judges: the
+       lunettes "went almost as dark as the iron", "the tracery reads as
+       mush" -- the sky's depth had reached the one band whose lit glass
+       carried the room's finest drawing (the conservatory's top 60 rows
+       37% -> 68% near-black). From the roundel band's lower transom up --
+       the roundel lights, the strip over them and the heads' fans -- the
+       glass is LIT again, a step over what it was before 167c, in the
+       moonlit blue low over the garden wall (bluer than it was, never the
+       old grey-teal): the night takes none of it, the sky seen through it
+       is that blue a step up, and every fan pane keeps the moon's band
+       whole, so the black iron reads as lace against lit glass. The cut
+       lies under the transom's own iron. Below it 167c's night is as it
+       was. */
+    float kFz167 = step(ghBy - 0.22, q.y)*ghTop*clear;
+    float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167*(1.0 - kFz167);   // (the roundel band's lights, as the heads', keep their ground)
+    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167)*(1.0 + kFz167*vec3(0.40, 0.45, 0.75));
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
        three lit at random: that read as a checkerboard) */
@@ -14293,9 +14395,16 @@ float wallH(vec2 q, out float occ){
     float ghBandM = smoothstep(1.1, 0.0, abs(fract((ghUc*0.42 + ghYc*0.55)/7.0 + uSeed*0.37) - 0.5)*7.0);
     float ghMP = step(0.86 - 0.42*ghBandM, ghH1);
     float ghSl = abs(fract(ghPq.x*0.85 + ghPq.y*0.55 + ghH2) - 0.5)/max(0.81*gAAx + 0.41*gAAy, 1e-4);
-    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*ghMP)
+    /* ROUND 61 REPAIR 167d C: THE STREAKS FINE. Judge 2 of 167c: "bold,
+       uniform white bars that read as overlay graphics". The moon's streak
+       on a pane that catches it was 2.4 px of full light corner to corner.
+       It is a line of coverage 1.4 px wide now. Its peak is the old
+       streak's: a finer line shows its peak in its one core pixel, so it
+       is drawn 3.1 where the wider one was 2.4. (Broken along its length
+       into glints too, it went over the link budget: 09c6f338 has them.) */
+    float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
-                  + 2.4*ghMP*clamp(1.7 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);
+                  + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
@@ -14752,7 +14861,7 @@ float wallH(vec2 q, out float occ){
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
            upward to the indigo of kSk167, see the glass above) */
-        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), kSk167);
+        vec3 sky = mix(vec3(0.016, 0.022, 0.034), vec3(0.003, 0.003, 0.009), kSk167)*(1.0 + kFz167*vec3(0.30, 0.35, 0.55));   // (167d A: the fanlights' sky the moonlit blue, a step up)
         r167 += sky*(1.0 - sil)*(1.0 - 0.55*mist);
         gGhDk = (1.0 - 0.50*sil*(1.0 - 0.30*vS)*g167*(1.0 - 0.55*mist))*(1.0 - rDk167*g167);
         /* (167c C: the moon's rim, the pixel or two inside the outline --
@@ -14855,7 +14964,31 @@ float wallH(vec2 q, out float occ){
          too), so the iron is black with its bevel caught. Its strength runs
          with the moon's band pane by pane, so no bar is one ruled line, and
          a transom's top takes half a mullion's. */
-      gGhBv = (clamp(1.7*max(gGhEd.y, 0.5*gGhEd.z), 0.0, 1.0) + ghBev*ghHeadZ*(1.0 - r73Bk))*(0.55 + 0.45*ghBandM);   // (never below 0: it only adds light)
+      /* ROUND 61 REPAIR 167d B: THE BEVEL CLEAN. Judges of 167c: "a red/green
+         colour fringe at zoom", "breaks into dashes on the receding left
+         wall (aliasing on a 1 px line)". It was a ONE-pixel line drawn as a
+         product of two ramps: where the edge fell between two pixel centres
+         it lit neither (the dashes, a row in two on a slanted line), and a
+         lone 1 px peak is what the grade's lens aberration at the frame's
+         sides splits -- its red a pixel outward, its blue inward -- into a
+         green pixel beside a red one. Now each bevel is drawn by COVERAGE: a
+         band from the iron's moonward edge inward, 1 px on the back wall and
+         2 px where the wall recedes (a metre of it narrower across than
+         up), so every row of it carries the same light wherever it falls
+         and its core is held whole; never wider than the bar leaves a pixel
+         of iron beside it, and on the bars too fine to have faces, none, as
+         before. The value is the old line's. The rib's from the pixel
+         inside its ink. */
+      /* (the link budget: only the upright lines -- the mullions' and ribs'
+         faces, which the lens splits sideways at the frame's sides -- are
+         drawn per channel against it; the transoms, the arches and the
+         frieze take one coverage) */
+      float wB167 = 1.0 + 1.0*smoothstep(1.3, 2.5, bpx/bpy);
+      vec3 bvX = mmCov3((sX + bhx)/bpx, gSh167/bpx, 0.0, clamp(2.0*bhx/bpx - 1.0, 0.0, wB167))*(1.0 - bY)*kS*smoothstep(1.5, 3.5, 2.0*bhx/bpx);
+      float bvY = (mmCov167((bhy - sY)/bpy, 0.0, clamp(2.0*bhy/bpy - 1.0, 0.0, wB167)))*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
+      vec3 bvR = mmCov3((ghBx - sign(ghBx)*ghBW*0.5 + ghRibW)/bpx, gSh167/bpx, 0.8, min(0.8 + wB167, 2.0*ghRibW/bpx - 0.8))*ghTop*clear*(1.0 - r73Bk);
+      gGhBv = (max(max(bvX, bvR), 0.5*bvY) + ghBev*ghHeadZ*(1.0 - r73Bk) + 0.8*ghBevB)*(0.55 + 0.45*ghBandM)
+            + 0.8*gRailBv167*(1.0 - r73Bk);   // (never below 0: it only adds light)
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
@@ -16052,6 +16185,15 @@ void main(){
   gInk = 0.0; gPen = 0.0;
   gAAx = length(vec2(dFdx(q.x), dFdy(q.x)));
   gAAy = length(vec2(dFdx(q.y), dFdy(q.y)));
+#if MM_R25W == 3
+  {
+    /* (repair 167d B: the grade's uv about its middle, its aberration there
+       -- grade.js's own sum -- and that in render pixels) */
+    vec2 c167 = vClip167.xy/vClip167.z*0.5;
+    vec2 ca167 = c167*0.0013*(0.30 + 2.6*dot(c167, c167))/max(vec2(dFdx(c167.x), dFdy(c167.y)), vec2(1e-6));
+    gSh167 = dot(vec2(dFdx(q.x), dFdy(q.x)), ca167);
+  }
+#endif
   /* metres per pixel, taken here in uniform control flow: a sitter's marks
      are drawn a pixel wide, and sPortrait is only called under a branch */
   float ptPx = max(abs(dFdx(q.x)), abs(dFdy(q.y)));
