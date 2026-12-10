@@ -35562,6 +35562,19 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define SW165M 20.0
 #define LQ165M 0.85
 #define WV165M 3.2   /* (...the stretches' run bent along it, so no two are one width) */
+/* ROUND 61 REPAIR 165m C: A MASS'S EDGE CRISP AND LEAFY. 165l's judges: its
+   masses' borders "soft, cloud-like ... like a noise mask laid over the
+   leaves", "lighter patches painted onto it", wanting "crisper rims" and a
+   shadowed underside. So a mass's outline is its own: round it, a run of
+   leaf lobes each about LL165M clusters across and LD165M deep, each its own
+   depth by its hash, drawn by the pixel's own place -- a pixel's coverage,
+   so the edge is a pixel or two wide and the face's pockets are dark right
+   up to it -- and under each mass, inside it, a band of its body a step
+   down (KB165M), never under 165i's deep green: its own shade, not a shadow
+   cast on anything */
+#define LL165M 1.70
+#define LD165M 0.75
+#define KB165M 0.24
 #define FT165M 0.30   /* (...the face's top, metres under the cut: the crown's plane and its step) */
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
@@ -35772,8 +35785,15 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float ry165m = mix(min(rx165m*(0.85 + 0.25*hm165m.y), 0.5*bh165m - 0.3), min(rx165m*(0.80 + 0.20*hm165m.y), 0.47*hq165m), lg165m);
     float cx165m = j165m*SW165M + (ci165m + 0.5)*cw165m + (hm165m.y - 0.5)*max(cw165m - 2.0*rx165m - 1.4, 0.0);
     float cy165m = bi165m*bs165m + ry165m + 0.1 + mix((0.1 + 0.8*fract(hm165m.x*5.3))*max(bh165m - 2.0*ry165m - 0.4, 0.0), 1.6*hm165m.y, lg165m);
-    vec2 d165m = (vec2(xq165m - cx165m, cy165m - dq165m) - co)/vec2(rx165m, ry165m);
-    float in165m = max(lg165m, step(0.12, fract(hm165m.x*3.1 + hm165m.y)))*step(dot(d165m, d165m), 1.0);
+    /* (165m C: by the pixel's own place, its edge a run of lobes) */
+    vec2 d165m = vec2(xq165m - cx165m, cy165m - dq165m)/vec2(rx165m, ry165m);
+    float rb165m = sqrt(rx165m*ry165m);
+    float nl165m = 2.0*max(floor(3.1416*rb165m/LL165M), 3.0);
+    float t165m = (atan(d165m.y, d165m.x + 1e-6)*0.15915 + 0.5)*nl165m;
+    float fl165m = 2.0*fract(t165m) - 1.0;
+    float re165m = 1.0 - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
+    float in165m = max(lg165m, step(0.12, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0);
+    d165m /= re165m;
     float rm165m = smoothstep(0.62, 0.95, length(d165m))*smoothstep(0.05, 0.60, dot(d165m, vec2(0.36, 0.93))/max(length(d165m), 1e-4));
     float tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
     gMi165m = in165m*w; gMd165m = d165m; gMh165m = hm165m.x;
@@ -56251,7 +56271,10 @@ void main(){
     float ca165m = fract(gMh165m*7.7);
     vec3 tc165m = mix(mix(CC165M, CW165M, lw165m), ca165m > 0.88 ? CO165M : CL165M, 0.60*step(0.76, ca165m));
     float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
-    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*clamp(0.50 + 0.80*dot(gMd165m, ld165m), 0.0, 1.0)*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m - KU165L*gMi165m*smoothstep(-0.30, -0.85, gMd165m.y)*min(gTf101LP, 1.0))*min(MX165L*kg165m/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*clamp(0.50 + 0.80*dot(gMd165m, ld165m), 0.0, 1.0)*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
+       down, over 165i's deep green only) */
+    col *= 1.0 - KB165M*gMi165m*smoothstep(-0.45, -0.80, gMd165m.y)*smoothstep(GT165I, 3.0*GT165I, mmLum(col))*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
 #endif
   }
 #endif
