@@ -57904,10 +57904,23 @@ void main(){
          wide. Both a lift only, added: nothing under them darker, and
          never round the pane -- one edge, the light's. */
       float kS = 0.55 + 0.35*fract(vSeed*0.731);
-      float dS = (gP.x + kS*gP.y - (fract(hP*5.9) - 0.5)*0.049*vSize.x)*inversesqrt(1.0 + kS*kS)/max(0.010, 1.1*mpp.x);
+      /* ROUND 61 REPAIR 169e B: ONE CRISP REFLECTION. Judges 1, 2 and 4 on
+         169d: its streak "thin blue-lavender streaks ... a cold smear rather
+         than a reflection", and the glass between the things "a shade
+         greyer ... a faint veil", "a slightly greyish, milky dark". In each
+         streaked pane the streak is now one line a pixel wide, drawn by its
+         coverage at the case's one angle, in the candles' warm white and a
+         step over the brightest thing in the pane (a max: nothing under it
+         darker), kept off a thing's lit side as before; and 169d's own sheen
+         inside the light's bar lowered to a third, so the glass between the
+         things is the case's dark back again, not a grey veil. In a far
+         case, where a pane is under seven pixels across, the line fades out:
+         there it would be half the pane, a hatching over the things. */
+      float dS = (gP.x + kS*gP.y - (fract(hP*5.9) - 0.5)*0.049*vSize.x)*inversesqrt(1.0 + kS*kS)/mpp.x;   // (pixels across the line)
       float dE = (0.049 - hwu - sd169*(vUv.x - 0.5 - sign(vUv.x - 0.5)*(0.089 + 0.098*sP)))/pxu169;
-      col += pin169*pMx*vec3(0.30, 0.40, 0.58)*(0.32*step(0.5, fract(hP*3.7))*exp(-dS*dS)*(1.0 - kL169)
-           + 0.09*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE))*(0.70 + 0.30*tw169);
+      col += pin169*pMx*vec3(0.30, 0.40, 0.58)*0.030*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE)*(0.70 + 0.30*tw169);   // (169e B: 0.09 -> 0.03)
+      col = mix(col, max(col, vec3(1.20, 1.02, 0.80)*max(2.2*Li169, 0.70*pMx*lf169)),
+                pin169*step(0.5, fract(hP*3.7))*clamp(1.0 - abs(dS), 0.0, 1.0)*(1.0 - kL169)*smoothstep(4.5, 7.0, 0.098/pxu169));   // (not in a far case's panes, under seven pixels: there a line is half the pane)
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
