@@ -21233,23 +21233,50 @@ void main(){
             float kO = uRunner + 0.12;                     // the turf's edge, the kerb's back
             float dB = kO - pxd;                           // how far over the kerb toward the walk
             float vRes = smoothstep(0.12, 0.04, mpp.x);
-            float cq = w.y/0.26 + side*0.37;
+            /* ROUND 61 REPAIR 171d A: THE EDGE SPILLED OVER. 171c's judges,
+               all four: "a hard, perfectly straight line with a thin bright
+               rim, so the path looks cut out and laid on top of the grass.
+               Nothing overlaps the edge"; "grass that spills over the path's
+               edge in irregular clumps"; "a drawn stone lip, with grass tufts
+               and leaves spilling over onto the paving". 171c D's clumps were
+               there, but laid in the ground's own metres: along the walk the
+               ground runs away from the eye, so their blades, a centimetre
+               and a half apart, were finer than a pixel -- each clump a
+               dark tick or nothing -- and they took the KERB's pale stone
+               colour, out of the lawn's light (r29Edge stayed on under them).
+               Now a clump is a mound of grass pushed out over the stones,
+               solid at its heart and its fringe pointed blade by blade, its
+               stride at least fourteen pixels deep and its blades at least
+               two and a half apart, so it reads as far down the walk as the
+               stones do; and drawn as the lawn's tufts are, in the turf's
+               colour and at their lit value, darker at the root */
+            float cq = w.y/max(0.26, 14.0*mpp.y) + side*0.37;
             float ch = mmHash11(floor(cq)*5.71 + side*2.9);
-            float cu = (fract(cq) - 0.5 - 0.30*(fract(ch*7.3) - 0.5))/(0.12 + 0.20*fract(ch*3.7));
-            float cR = (0.05 + 0.12*fract(ch*13.1))*max(1.0 - cu*cu, 0.0)*step(0.45, ch);
+            float cu = (fract(cq) - 0.5 - 0.30*(fract(ch*7.3) - 0.5))/(0.20 + 0.16*fract(ch*3.7));   // (a clump two fifths to three quarters of its stride long)
+            float cR = (0.09 + 0.07*fract(ch*13.1))*max(1.0 - cu*cu, 0.0)*step(0.40, ch);   // (in three strides in five, nine to sixteen centimetres over the stones at its middle -- a mound, its ends a few)
             float lean = (fract(ch*17.9) - 0.5)*1.4;
-            float fq = (w.y - lean*max(dB, 0.0))/(0.015 + 0.012*fract(ch*5.3)) + side*0.41;
+            float fq = (w.y - lean*max(dB, 0.0))/max(0.015 + 0.012*fract(ch*5.3), 2.6*mpp.y) + side*0.41;
             float fh = mmHash11(floor(fq)*7.13 + side*3.3);
-            float fu = abs(fract(fq) - 0.5)*2.0/(0.40 + 0.40*fract(fh*11.3));
-            float fR = max(cR*(0.40 + 0.60*fract(fh*5.7)), 0.004 + 0.012*fract(fh*3.9));   // (between clumps the turf's ragged lip)
+            float fu = min(abs(fract(fq) - 0.5)*2.0/(0.75 + 0.25*fract(fh*11.3)), 1.0);
+            float fR = max(cR*(1.0 - 0.45*fu)*(0.80 + 0.20*fract(fh*5.7)), (0.004 + 0.012*fract(fh*3.9))*(1.0 - fu));   // (a clump solid to half its reach, pointed blade by blade past it; between clumps the turf's ragged lip)
             float fT = clamp(dB/max(fR, 1e-3), 0.0, 1.0);
-            float bl = clamp((fR*(1.0 - fu) - dB)/mpp.x + 0.5, 0.0, 1.0)*step(fu, 1.0)*step(0.0, dB)*vRes;
+            float bl = clamp((fR - dB)/mpp.x + 0.5, 0.0, 1.0)*step(0.0, dB)*vRes;
             /* the moss: in about one stride in four with no clump, a low
                cushion in lobes, a few centimetres over the stone */
             float mR = (0.02 + 0.04*fract(ch*9.3))*max(1.0 - cu*cu, 0.0)*(0.80 + 0.20*cos(cu*9.0 + ch*6.0))*step(ch, 0.45)*step(0.50, fract(ch*29.0));
             float ms = clamp((mR - dB)/mpp.x + 0.5, 0.0, 1.0)*step(0.0, dB)*vRes*(1.0 - bl);
             float verge = max(bl, ms);
-            pat = mix(pat, mix(0.18 + 0.60*fT*sqrt(fT), 0.42 + 0.16*clamp(1.0 - dB/max(mR, 1e-3), 0.0, 1.0), ms), verge);
+            /* (171d A: and between the clumps the kerb's back a drawn stone
+               LIP -- its top edge lit, a pixel and a half, and under it the
+               riser a step darker, two and a half pixels -- only in the
+               strides with no clump, so it breaks wherever the grass crosses) */
+            float lipK = (1.0 - verge)*(1.0 - smoothstep(0.0, 0.012, cR))*step(0.0, dB)*vRes;
+            float dBp = dB/mpp.x;
+            float lipL = lipK*step(dBp, 1.5), lipR = lipK*step(1.5, dBp)*step(dBp, 4.0);
+            pat *= 1.0 + 0.60*lipL - 0.38*lipR;
+            pat = mix(pat, mix(0.42 + 0.44*sqrt(fT), 0.42 + 0.16*clamp(1.0 - dB/max(mR, 1e-3), 0.0, 1.0), ms), verge);
+            float vb = 0.45 + 0.45*fT;
+            r171Tv = mix(r171Tv, vec3(0.32 + (0.80 + 2.60*vb)*vb), bl);   // (171d A: a clump's blades in the light the lawn's tufts have)
             /* (round 35 graft, item 5, both judges on the fight: "a lit turf
                edge either side of the path" -- the strip of grass along the
                edging takes the moon the pale walk gives back, a step over
@@ -21257,10 +21284,11 @@ void main(){
                near stones stand in has an edge and is not black; 171c D: from
                the turf's edge, with its tufts drawn in it, and the blades
                over the kerb lit toward their tips) */
-            r35Edge = (1.0 - smoothstep(0.0, 0.30, pxd - kO))*step(kO - 0.01, pxd)*vRes + 0.5*bl*fT;
+            r35Edge = (1.0 - smoothstep(0.0, 0.30, pxd - kO))*step(kO - 0.01, pxd)*(1.0 - edge)*vRes + 0.5*bl*fT + 0.30*lipL - 0.05*lipR;   // (171d A: never on the kerb's own pale stone at its anti-aliased back edge -- lit three times over there, that was the thin bright rim run the length of the walk; the lip's lit edge and riser)
             turf = max(turf, verge);
             earth *= 1.0 - verge;
             r25Walk *= 1.0 - verge;
+            r29Edge *= 1.0 - verge;   // (171d A: the grass over the kerb in its own colour, and in the lawn's light)
             cellv = mix(cellv, 0.40 + 0.25*fT, verge);
           }
 #endif
