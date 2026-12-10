@@ -14375,10 +14375,10 @@ float wallH(vec2 q, out float occ){
     float ghGc = (1.207*ghPq.y - 0.470*ghPq.x)/0.30 + ghH1*7.0 + floor(ghPq.x*0.85 + ghPq.y*0.55 + ghH2 + 0.5)*0.37;
     float ghGh = fract(floor(ghGc)*0.618034 + ghH2*5.3);
     float ghGf = fract(ghGc), ghGL = 0.40 + 0.55*fract(ghGh*7.31);
-    float ghGl167 = step(0.35, ghGh)*clamp(ghGf*0.30/max(gAAy, 1e-4), 0.0, 1.0)*clamp((ghGL - ghGf)*0.30/max(gAAy, 1e-4), 0.0, 1.0);
+    float ghGl167 = step(0.35, ghGh)*clamp(min(ghGf, ghGL - ghGf)*0.30/max(gAAy, 1e-4), 0.0, 1.0);
     float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
-                  + 3.1*ghMP*mmCov167(ghSl, -0.7, 0.7)*ghGl167*(1.0 - ghHeadZ);
+                  + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*ghGl167*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
