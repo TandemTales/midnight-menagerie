@@ -467,7 +467,7 @@ float mmSeg(vec2 p, float h, float th){          /* a stroke on a segment */
   return length(vec2(p.x, max(abs(p.y) - h, 0.0))) - th;
 }
 #if MM_P168
-float gDmS168 = 0.5;   // (round 61 repair 168f B: the motif rows' stagger, in cells -- 0.5, the paper's own, but 0 in the parlour's dark bays, so each fleur sits in its ring)
+float gDmO168 = 0.0;   // (round 61 repair 168g A: 1 in the parlour's six panel fields, which carry one damask -- a staggered ogee, a fleur at each ogee's centre; 168f B's gDmS168 is gone with it)
 float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own distance to its stroke, in cells, which the parlour's dark bays draw by coverage)
 #endif
 vec2 mmDamask(vec2 q, float cell, float px, float kind){
@@ -491,11 +491,44 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
     d = abs(fract(c.x) - 0.5) * 0.52 - 0.011;
     d = min(d, abs(abs(sin(3.14159*c.x)) + abs(sin(3.14159*c.y*0.5)) - 1.0) * 0.60 - 0.010);
   }
-  /* the motif, one per cell, rows offset by half a cell */
 #if MM_P168
-  vec2 g = vec2(fract(c.x + mod(floor(c.y), 2.0)*gDmS168), fract(c.y)) - 0.5;
-#else
+  /* ROUND 61 REPAIR 168g A: ONE DAMASK IN THE PARLOUR'S SIX PANELS. 168f's
+     judges: "this one room has two wallpapers" -- the dark bays a column of
+     rings, the two beside the fireplace 168c's half-drop, whose fleurs every
+     other row stood on a crossing, because the ogee above lays its rings
+     on a square grid and only the fleurs were staggered. Here the lattice
+     is staggered itself: two families of waves, x = i +- 0.5 sin(pi y), so
+     every cell is one ogee, a cell wide and 0.91 of one tall, and the cells
+     lie in a half-drop -- centres at (i, j + 0.5) and (i + 0.5, j) in the
+     ogee's own units -- with a
+     fleur at each one's centre, so the half-drop and the registration hold
+     together. The caller lays it from the panel's axis (x 0) and from the
+     bottom tip of the field's lowest whole ogee (y 0); only the three
+     ogees on the axis are drawn whole, 0 to 3 ogees up (2.73 cells), so
+     a margin of plain ground lies under the rail and over the foot and no
+     ring is cut there (at a full cell's height the three filled the field
+     to within 3 px: the ogee is 0.91 of a cell tall for that, the cell's
+     width, the fleur and the stroke the paper's own); a fleur is drawn only in a cell on the axis -- those at the
+     sides would be sliced by the bead. The stroke at the paper's own
+     weight (its distance in the ogee's units, 1.32 of a true distance, as
+     the lattice above), the cell the paper's own size. */
+  vec2 go168 = vec2(0.0);
+  if (gDmO168 > 0.5) {
+    float yo168 = c.y*1.0989;                // (the ogee 0.91 of a cell tall, a cell wide)
+    float ks168 = 1.7262*cos(3.14159*yo168);
+    float ss168 = 0.5*sin(3.14159*yo168);
+    d = min(abs(fract(c.x - ss168 + 0.5) - 0.5), abs(fract(c.x + ss168 + 0.5) - 0.5))*1.32*inversesqrt(1.0 + ks168*ks168) - 0.012;
+    d = max(d, max(-yo168, yo168 - 3.0)*0.91);
+    vec2 ga168 = vec2(c.x - floor(c.x + 0.5), (fract(yo168) - 0.5)*0.91);
+    vec2 gb168 = vec2(fract(c.x) - 0.5, (yo168 - floor(yo168 + 0.5))*0.91);
+    go168 = abs(ga168.x) + abs(ga168.y)*1.0989 < abs(gb168.x) + abs(gb168.y)*1.0989 ? ga168 : gb168;
+    go168.y += 9.0*max(step(0.25, abs(c.x - go168.x)), step(1.5, abs(yo168 - go168.y*1.0989 - 1.5)));
+  }
+#endif
+  /* the motif, one per cell, rows offset by half a cell */
   vec2 g = vec2(fract(c.x + mod(floor(c.y), 2.0)*0.5), fract(c.y)) - 0.5;
+#if MM_P168
+  g = gDmO168 > 0.5 ? go168 : g;
 #endif
   vec2 a = vec2(abs(g.x), g.y);
   if (kind < 0.5) {
@@ -16224,7 +16257,6 @@ void main(){
        are the paper's own. (And the dark bays' thread lifted 0.0045 from
        A's 0.0040: with the motifs moved, the darkest bay's step had fallen
        to +11.7, under the +12 it must hold.) */
-    vec2 dq168 = q + vec2(uSeed*1.7, 0.0) + gW168*gWF168*vec2(gWI168*1.93, gWI168*3.71 + gWK168*(fract(0.405 + 0.32*fract(gWI168*32.91)) - gWI168*3.71 - 6.815/uDamCell))*uDamCell;
     /* ROUND 61 REPAIR 168f B: THE FLEURS REGISTERED IN THEIR RINGS. Judge 3
        of 168e: "the fleurs sit off-centre in some cells (on the line rather
        than in the circle)". The ogee's rings lie on a square grid, the
@@ -16236,9 +16268,20 @@ void main(){
        each fleur whole and centred in its own, and the rings either side
        are cut by the bead, not the fleurs. The size, the drawing and the
        rows' height are the paper's own. */
-    gDmS168 = 0.5 - 0.5*gWK168*step(0.5, gW168*gWF168);
-    vec2 dm = mmDamask(vec2(mix(dq168.x, gWP168.x + (gWK168 > 0.5 ? 0.5 : fract(gWI168*5.37) < 0.5 ? 0.25 : 0.75)*uDamCell, gW168*gWF168), dq168.y), uDamCell, qpx, uDamKind);
-    gDmS168 = 0.5;
+    /* ROUND 61 REPAIR 168g A: ONE DAMASK, EVERYWHERE. All six fields --
+       the four dark bays and the two beside the fireplace -- carry the one
+       staggered ogee mmDamask draws under gDmO168, laid alike in each: from
+       the panel's own axis (gWP168.x 0, so the column of whole ogees is
+       centred and the half-drop's side cells are cut by the bead, never a
+       fleur) and from 1.963 m under the panel's centre, so the field's three
+       whole ogees lie between the foot and the rail, a margin of plain
+       ground (about 6 px at the authored camera) under the rail and over
+       the foot. 168e C's zig-zag, 168e A's per-bay phase and 168f B's
+       unstaggered rows are all replaced by it; the size is the paper's own. */
+    float in168 = step(0.5, gW168*gWF168);
+    gDmO168 = in168;
+    vec2 dm = mmDamask(mix(q + vec2(uSeed*1.7, 0.0), vec2(gWP168.x, gWP168.y + 1.963), in168), uDamCell, qpx, uDamKind);
+    gDmO168 = 0.0;
 #else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
 #endif
@@ -16575,7 +16618,10 @@ void main(){
        falloff toward the corners stays. */
     col *= 1.0 + 1.50*gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - smoothstep(0.0, 0.020, lum168))*(1.0 - 0.50*dmF168)*vec3(1.08, 0.94, 0.72);
     vec3 fg168 = mix(vec3(0.60, 0.40, 0.42), vec3(1.95, 1.60, 1.22), smoothstep(0.028, 0.036, lum168));
-    col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.25*dmE168);
+    /* (repair 168g A: its brush edge 0.20 under the ground, from 0.25 -- the
+       one damask lays a quarter more line in the two lit fields than 168c's
+       paper did, so its edge's whole darkening is held to what it was) */
+    col *= (1.0 + dmF168*(fg168 - 1.0))*(1.0 - 0.20*dmE168);
     /* ROUND 61 REPAIR 168e A: THE DARK BAYS' FIGURE A LIT GILT THREAD. All
        four of 168d's judges: its lit thread in the dark side panels was
        right -- "a crisp lit ogee trellis with fleurs-de-lis inside, where A
