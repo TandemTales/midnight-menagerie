@@ -21088,8 +21088,8 @@ void main(){
           if (K.w < 0.5) continue;
           vec2 q = vWorld.xz - K.xy;
           vec2 e = max(abs(q - vec2(0.0, -0.10)) - vec2(K.z, 0.10), 0.0);
-          float reach = 0.34 + 0.12*sin(q.x*6.3 + K.x*3.1) + 0.07*sin(q.x*15.0 + K.y*2.0);
-          dS = max(dS, (1.0 - smoothstep(0.35*reach, reach, length(e)))*(0.55 + 0.45*step(-0.02, q.y)));
+          float reach = (0.34 + 0.12*sin(q.x*6.3 + K.x*3.1) + 0.07*sin(q.x*15.0 + K.y*2.0))*(1.0 + 0.30*step(q.y, -0.02));   // (171c B: a little further up the far side)
+          dS = max(dS, (1.0 - smoothstep(0.35*reach, reach, length(e)))*(0.85 + 0.15*step(-0.02, q.y)));   // (repair 171c B: banked a little against the stone's upslope, far side too, 0.55 -> 0.85 -- the wind lays them there as against its front)
         }
         float D = max(uEye122.y - vWorld.z, 0.0);
         float fS = pow(max(D/2.5, 1.0), 0.85);
