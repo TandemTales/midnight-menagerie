@@ -19181,6 +19181,7 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
 #if MM_R25W == 4
   g171Hu = 0.0;
   float kNear171 = smoothstep(0.012, 0.006, pxW);   // (171d B: a big clump only where a pixel is under a centimetre -- one value a pixel, out of the loop)
+  float pxR171 = pxW/rp;   // (171e B: a pixel's width a metre nearer -- the pixel at a tuft's root)
 #endif
   for (int k = 0; k < 4; k++) {       // the farther roots first, the nearer drawn over them
     vec2 g = (p - er*(float(k)*TC.y))/TC;
@@ -19195,9 +19196,25 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float hs = fract(h.x*7.77 + h.y*29.3);     // (repair 110 A: its size)
       float hb = fract(h.y*13.1 + hz*3.7);       // (its blades and spread)
 #if MM_R25W == 4
+      /* (ROUND 61 REPAIR 171e B -- 171d's judges: "the same tuft stamp
+         repeated in rows, so the foreground looks tiled"; "the near tufts
+         are large and repeat the same stamp"; "a few large foreground weeds
+         or flowers". Each tuft's root anywhere in its square, half a square
+         either way of its middle, so no row of them lines up; and a tuft in
+         the NEAR band -- read at its own root, where a pixel is under about
+         7 mm, so it is one thing from its root to its tip -- takes its
+         own lean and its own height (its blades' number and spread are its
+         own hash's already), and one in about twelve of those is a LARGE
+         PLANT: half of them a broad dock rosette, half a clump of pale wild
+         flowers on thin stems) */
+      vec2 dc = p - (cj + h - vec2(rs, 0.0))*TC;
+      float kN = step(pxW - dot(dc, er)*pxR171, 0.0068);
+      float hP = fract(hz*31.7 + hs*3.1);
+      float kP = step(hP, 0.083)*kN, kPF = step(0.5, fract(hP*12.0))*kP;
       float fm = fract(fract(cj.y*0.7548 + 0.31) + 0.382*cj.x + 0.03*(h.x - 0.5));   // its kind (171c A: never its neighbour's along the row)
       vec4 fF = mix(mix(mix(vec4(0.80, 1.40, 0.35, 5.0), vec4(1.30, 0.52, 1.0, 3.0), step(0.28, fm)), vec4(0.86, 1.10, 1.0, 4.0), step(0.48, fm)),
                     mix(vec4(0.56, 1.80, 0.40, 3.0), vec4(1.90, 0.30, 0.45, 1.0), step(0.86, fm)), step(0.70, fm));   // height, spread, lean, fewest blades (171c A: and dealt by steps, not by choices -- each choice here a branch in the compiled loop)
+      fF = mix(fF, mix(vec4(1.0, 2.3, 0.40, 5.0), vec4(1.0, 1.05, 0.55, 8.0), step(0.5, fract(hP*12.0))), kP);   // (171e B: a rosette five to seven broad leaves fanned wide; the flowers eight to ten stems)
       float sz = (0.60 + 0.80*hs)*fF.x;
       /* (ROUND 61 REPAIR 171d B -- 171c's judges: "every tuft is the same
          spiky, pale-tipped rosette at nearly the same size", "one repeated
@@ -19212,15 +19229,17 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
          SMALL LOW TUFT at half the height, and the rest as they were) */
       float hq = fract(hs*13.7 + hb*5.3);
       float kB = step(0.80, hq)*kNear171, kL = step(hq, 0.33);
-      sz *= 1.0 + 0.90*kB - 0.50*kL;
+      sz *= 1.0 + 0.90*kB - 0.50*kL + 1.50*kP;
+      float kNv = kN*(1.0 - kP);   // (171e B: a near tuft's own variation, not a large plant's)
 #else
       float sz = 0.55 + 1.25*hs*hs;
-#endif
       vec2 dc = p - (cj + 0.10 + 0.80*h - vec2(rs, 0.0))*TC;
+#endif
       float v = dot(dc, er)*kv;                   // the height on the tuft this pixel sees
       float u = er.x*dc.y - er.y*dc.x;            // across the ray, + to the right
 #if MM_R25W == 4
-      float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK), hCap*mix(0.40 + 0.60*fract(hs*5.3 + hz), 1.0, kB)*(1.0 - 0.45*kL));   // (171d B: a big clump the whole reach, a small tuft under half)
+      float fH = 1.0 + kNv*(0.80*fract(hs*7.1 + hb*2.3) - 0.40);   // (171e B: a near tuft 0.6 to 1.4 of its height)
+      float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK)*fH, hCap*mix(0.40 + 0.60*fract(hs*5.3 + hz), 1.0, max(kB, kP))*(1.0 - 0.45*kL)*min(fH, 1.0));   // (171d B: a big clump the whole reach, a small tuft under half; 171e B: a large plant the whole reach)
 #else
       float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK), hCap*(0.40 + 0.60*fract(hs*5.3 + hz)));
 #endif
@@ -19230,6 +19249,7 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
 #if MM_R25W == 4
       W *= fF.y*(1.0 + 0.25*kB);   // (171d B: a big clump a quarter as wide again)
       lean = mix(lean*fF.z, (2.0*step(0.5, fract(hb*7.3)) - 1.0)*(0.75 + 0.55*fract(hb*3.1)), step(0.5, fF.z)*step(2.5, fF.w)*step(fF.w, 3.5));   // (a sheaf leans hard, one way)
+      lean = mix(lean, (fract(hb*5.9 + hz*1.7) - 0.5)*0.93, kNv);   // (171e B: a near tuft's lean its own, 25 degrees either way at most)
 #endif
       float fa = (u - lean*v*v/H)/(vp*W);         // across the fan, -1..1, its tips laid over
 #if MM_R25W == 4
@@ -19250,6 +19270,7 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
 #if MM_R25W == 4
       float kD = step(1.5, fF.y), kS = step(fF.w, 1.5);   // (171c A: a dock rosette, the widest; a tall seed stem, the fewest blades -- read off its form here, not carried through the loop)
       wf = mix(mix(wf, 0.14 + 0.22*sqrt(max(1.0 - (t - 0.90)*(t - 0.90)*69.4, 0.0)), kS), 0.50*min(1.0, 0.15 + 5.0*t)*(1.0 - t*t), kD);   // (171c A: a dock leaf broad low on a short stalk, drawn to a point; a seed stem's stalk thin, its head a narrow oval)
+      wf = mix(wf, 0.07 + 0.16*max(1.0 - (t - 0.955)*(t - 0.955)*1100.0, 0.0), kPF);   // (171e B: a wild flower's stem thin, its head a small round at its top)
 #endif
       float pxB = pxW*0.5*nb/(vp*W);
       float on = clamp((wf - abs(bf))/pxB + 0.5, 0.0, 1.0);
@@ -19260,10 +19281,11 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
                * (1.0 - 0.18*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6));   // each blade's lit edge, its fold dark
       float tp = smoothstep(0.70, 0.96, t)*(0.55 + 0.45*max(-fa, 0.0));
 #if MM_R25W == 4
-      sv = mix(sv*(1.0 - 0.25*kS), (0.24 + 0.30*t)*(1.0 - 0.40*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6)), kD);   // (171c A: a dock leaf a deep green, lit along one half, its other half and the fold at its rib shaded; a seed head a step under a blade's tip)
+      sv = mix(sv*(1.0 - 0.25*kS), (0.24 + 0.30*t + 0.16*kP)*(1.0 - 0.40*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6)), kD);   // (171c A: a dock leaf a deep green, lit along one half, its other half and the fold at its rib shaded; a seed head a step under a blade's tip)
       tp *= 1.0 - 0.80*kD - 0.45*kS;
+      tp = mix(tp, clamp(t*50.0 - 45.75, 0.0, 1.0), kPF);   // (171e B: only a wild flower's head catches)
       float hu171 = fract(h.x*11.3 + hz*2.9);
-      g171Hu = mix(g171Hu, mix(hu171, 0.87 + 0.12*hu171, kS), on);   // (a seed head straw; in the top band of its hue, over 0.968, one in about six a flower)
+      g171Hu = mix(g171Hu, mix(mix(hu171, 0.87 + 0.12*hu171, kS), 0.985, kPF), on);   // (a seed head straw; in the top band of its hue, over 0.968, one in about six a flower; 171e B: a wild flower's head pale)
 #endif
       val = mix(val, sv, on);
       tip = mix(tip, tp, on);
