@@ -21021,33 +21021,55 @@ void main(){
              and the first flags, its tips lit, and a dark line of shade
              along its foot where it meets the walk) */
           {
-            /* tufts, one in each 0.17 m along the edge, each a pointed
-               clump of its own reach leaning over the stone -- a scalloped,
-               leafy edge, drawn over its own pixel */
+            /* ROUND 61 REPAIR 171c D: THE VERGE PLANTED. 171b's judges: "the
+               sawtooth scallop along both edges and the striped teal strip
+               between path and grass read as a texture seam, not a grass
+               edge", "a mechanical band, not a planted edge". Round 35's
+               verge was a pointed tuft in every 0.17 m, one triangle after
+               another (the sawtooth), and a strip of its own pattern banded
+               a tuft at a time (the stripes). Now the lawn itself runs on to
+               the kerb, its own tufts and patches in it, and over the kerb's
+               back the grass grows in CLUMPS at irregular intervals -- in
+               about half the 0.26 m strides, each its own length along the
+               stone and its own reach over it (five to seventeen centimetres,
+               longest at its middle), its blades one and a half to three centimetres apart, each
+               its own reach and lean toward the walk, dark at the kerb and lit
+               to the tip, crisp; between them the turf's own ragged lip, under
+               two centimetres, so the kerb shows; and here and there a
+               low cushion of MOSS creeping over it, rounded, in its lobes */
             float side = sign(w.x - uRunX);
-            float tv = w.y/0.17 + side*0.37;
-            float tI = floor(tv), tF = fract(tv) - 0.5;
-            float tR = 0.05 + 0.17*mmHash11(tI*3.7 + side*11.0)*(0.6 + 0.4*mmNoise(vec2(w.y*0.8, side)));
-            float lean = (mmHash11(tI*5.3 + side*7.0) - 0.5)*0.5;
-            float tf2 = clamp(1.0 - abs(tF - lean*(1.0 - 0.0))*2.0, 0.0, 1.0);
-            float vn = tf2;
-            float reachV = uRunner + 0.13 - tR*pow(tf2, 1.4)*mmLod(0.17, mpp.y);
-            float aaV = max(mpp.x*1.2, 0.004);
-            float verge = smoothstep(reachV - aaV, reachV + aaV, pxd)*step(uRunner - 0.30, pxd)*smoothstep(0.12, 0.04, mpp.x);
-            float vFoot = (1.0 - smoothstep(0.0, 0.030 + mpp.x, abs(pxd - reachV)))*step(pxd, reachV + 0.02)*smoothstep(0.12, 0.04, mpp.x);
-            pat = mix(pat, 0.46 + 0.18*vn + 0.10*mmNoise(w*vec2(40.0, 9.0)), verge);
-            pat -= vFoot*0.22;
+            float kO = uRunner + 0.12;                     // the turf's edge, the kerb's back
+            float dB = kO - pxd;                           // how far over the kerb toward the walk
+            float vRes = smoothstep(0.12, 0.04, mpp.x);
+            float cq = w.y/0.26 + side*0.37;
+            float ch = mmHash11(floor(cq)*5.71 + side*2.9);
+            float cu = (fract(cq) - 0.5 - 0.30*(fract(ch*7.3) - 0.5))/(0.12 + 0.20*fract(ch*3.7));
+            float cR = (0.05 + 0.12*fract(ch*13.1))*max(1.0 - cu*cu, 0.0)*step(0.45, ch);
+            float lean = (fract(ch*17.9) - 0.5)*1.4;
+            float fq = (w.y - lean*max(dB, 0.0))/(0.015 + 0.012*fract(ch*5.3)) + side*0.41;
+            float fh = mmHash11(floor(fq)*7.13 + side*3.3);
+            float fu = abs(fract(fq) - 0.5)*2.0/(0.40 + 0.40*fract(fh*11.3));
+            float fR = max(cR*(0.40 + 0.60*fract(fh*5.7)), 0.004 + 0.012*fract(fh*3.9));   // (between clumps the turf's ragged lip)
+            float fT = clamp(dB/max(fR, 1e-3), 0.0, 1.0);
+            float bl = clamp((fR*(1.0 - fu) - dB)/mpp.x + 0.5, 0.0, 1.0)*step(fu, 1.0)*step(0.0, dB)*vRes;
+            /* the moss: in about one stride in four with no clump, a low
+               cushion in lobes, a few centimetres over the stone */
+            float mR = (0.02 + 0.04*fract(ch*9.3))*max(1.0 - cu*cu, 0.0)*(0.80 + 0.20*cos(cu*9.0 + ch*6.0))*step(ch, 0.45)*step(0.50, fract(ch*29.0));
+            float ms = clamp((mR - dB)/mpp.x + 0.5, 0.0, 1.0)*step(0.0, dB)*vRes*(1.0 - bl);
+            float verge = max(bl, ms);
+            pat = mix(pat, mix(0.18 + 0.60*fT*sqrt(fT), 0.42 + 0.16*clamp(1.0 - dB/max(mR, 1e-3), 0.0, 1.0), ms), verge);
             /* (round 35 graft, item 5, both judges on the fight: "a lit turf
                edge either side of the path" -- the strip of grass along the
                edging takes the moon the pale walk gives back, a step over
                the lawn, falling off a hand's breadth out, so the turf the
-               near stones stand in has an edge and is not black) */
-            r35Edge = (1.0 - smoothstep(0.0, 0.30, pxd - reachV))*step(reachV - 0.02, pxd)*(1.0 - 0.5*verge) + 0.5*verge*vn;
-            pat += 0.10*verge*vn;
+               near stones stand in has an edge and is not black; 171c D: from
+               the turf's edge, with its tufts drawn in it, and the blades
+               over the kerb lit toward their tips) */
+            r35Edge = (1.0 - smoothstep(0.0, 0.30, pxd - kO))*step(kO - 0.01, pxd)*vRes + 0.5*bl*fT;
             turf = max(turf, verge);
             earth *= 1.0 - verge;
             r25Walk *= 1.0 - verge;
-            cellv = mix(cellv, 0.40 + 0.25*vn, verge);
+            cellv = mix(cellv, 0.40 + 0.25*fT, verge);
           }
 #endif
           /* (round 35 graft's leaves where the path meets the turf -- the same
@@ -29375,7 +29397,7 @@ void main(){
   /* (round 35 graft, item 5: the turf along the walk's edging lit -- the
      moon the pale stone gives back, cold, on the strip of grass beside it,
      so the near stones stand on lit ground either side of the path) */
-  col += alb * vec3(0.62, 0.74, 0.92) * r35Edge * 3.0;
+  col += alb * vec3(0.70, 0.78, 0.82) * r35Edge * 3.0;   // (171c D: the moon's, not a teal)
 #elif MM_R25W == 1
   /* (round 25 graft, both judges on the parlour and the gallery: "carry the
      lit boards and flagstones into the near-black near floor" -- the hall's
@@ -30061,13 +30083,13 @@ void main(){
        and fading out past a pixel of 2 to 4 cm, where the tufts are under
        a pixel and the distance's own felt is left as it was */
     {
-      float k171 = r171Rs*(1.0 - clamp(2.0*r35Edge, 0.0, 1.0))*(1.0 - r122Lf)*smoothstep(0.50, 0.95, max(onLawn, r122Br*(1.0 - r25Walk)));   // (a bare scar too: its earth under the same thin sward)
+      float k171 = r171Rs*(1.0 - r29Edge)*(1.0 - r122Lf)*smoothstep(0.50, 0.95, max(onLawn, r122Br*(1.0 - r25Walk)));   // (a bare scar too: its earth under the same thin sward)
       /* (171b A: and where the lawn's light is all but gone -- far off
          between the lamps, in the plots' corners -- the turf and its worn
          ways lifted toward their own value, up to 1.50 more, so the floor
          there is shadowed grass and never a black under lit blades; the
          stones' moon shadows are laid after this, as dark as they were) */
-      col *= mix(vec3(1.0), r171Tv, k171)*(1.0 + 1.50*r171Rs*(1.0 - r122Lf)*(1.0 - r25Walk)*(1.0 - clamp(2.0*r35Edge, 0.0, 1.0))*(1.0 - smoothstep(0.0, 0.050, mmLum(col))));
+      col *= mix(vec3(1.0), r171Tv, k171)*(1.0 + 1.50*r171Rs*(1.0 - r122Lf)*(1.0 - r25Walk)*(1.0 - smoothstep(0.0, 0.050, mmLum(col))));   // (171c D: the verge's strip lit and tufted like the rest of the lawn)
     }
     /* (ROUND 61 REPAIR 171 B: a path's bare soil a few values under the
        turf round it, its ruts a step under that, a flat stone in it pale
