@@ -1,0 +1,23 @@
+SURVEY-room-graveyard-gate: B by 2 -- along both edges of the central flagstone path, A lays a pale teal, horizontally striped verge with a sawtooth outer edge, which reads as a rendering fault; B runs the grass tufts right up to the stones.
+SURVEY-room-graveyard-yard: B by 2 -- the same striped, sawtooth teal verge runs down the right side of A's path (past the angel and the near headstones) and across the foot under the big tomb; in B the tufted grass meets the path cleanly.
+SURVEY-room-graveyard-plots: A by 2 -- A's near floor is a dense bed of tall, lit grass tufts that holds the whole foreground together; B thins it to small, sparse tufts on bare dark ground, and its bottom right falls nearly to black.
+
+### PATTERN
+Every difference here is on the floor, and the better version in each pair is the one whose grass reads as a continuous painted ground: tufts right to the path edge, dense and lit in the near field. The losing versions either add a synthetic-looking band (striped, sawtoothed verge) or thin the near grass until the floor sinks toward black. What the better versions most need next: (1) a real border where path meets grass: overhanging tufts, a broken kerb, stray stones or moss, not a ruler-straight cut with a thin bright rim; (2) more variety in the grass, since every tuft is the same fan stamp at the same pale grey-green, with no size, shape or hue change from near to far; (3) lift the dead corners of the near floor (gate bottom-left, plots bottom-right, yard's foot under the tomb) with coloured dark ground rather than near-black.
+
+## Per-region notes
+
+**graveyard-gate** (the sky, mansion, fence and every headstone, lamp and cross match pixel for pixel; only the grass differs)
+- Path verge, left and right of the flagstone path, from the fence down to the frame foot: **B better.** A has a 20-60 px teal band of horizontal stripes with no tufts in it, and a sawtooth edge where it meets the stones. B has grass tufts right up to the path. What's wrong with B: the path edge is a hard, perfectly straight line with a thin bright rim, so the path looks cut out and laid on top of the grass. Nothing overlaps the edge.
+- Near grass, bottom-left and bottom-right: **B slightly better.** The tufts are in the same places, but B's are a little brighter and more contrasted (bottom-left p95 75 vs 63). What's wrong with B: the bottom-left corner still falls near-black under the dark root shape, and the tufts are one repeated stamp.
+
+**graveyard-yard** (all structures and props identical; only the grass differs)
+- Path verge, right of the flagstone path, roughly x 330-420 and y 450-640: **B better.** A has the striped teal verge, with no tufts, between the path and the near headstones. In B, tufted grass reaches the stones. What's wrong with B: the same hard, straight, rimmed path edge.
+- Foot of the frame under the big tomb, bottom-left: **B better.** A shows a sawtooth teal wedge where the path meets the grass. B's edge is clean, with tufts against it. What's wrong with B: this strip is still almost black, so the tomb stands on a dark void with no visible ground.
+- Mid and right grass among the near headstones: **B very slightly better.** B is marginally brighter (mid mean 45.6 vs 43.6) and the tufts are a touch crisper. Otherwise the two are practically identical, so this region does not decide the pair.
+
+**graveyard-plots** (sky, mansion, mausoleums and all headstones identical; only the grass differs)
+- Near floor, the centre-bottom band behind the room-name caption (x 370-900, y 600-800): **A clearly better.** A has dense, tall, lit tufts at a larger scale in the near field, so the floor reads as overgrown ground coming toward the viewer. B has small, sparse tufts with large gaps of bare dark moss (mean 34.7 vs 43.6, p95 72 vs 106). What's wrong with A: every tuft is the same pale fan shape at the same value, so the foreground looks stamped. The tufts are also brighter than anything else on the floor, which competes slightly with the headstones.
+- Bottom-right, below the twin-cross plot: **A better.** A keeps lit tufts in the shadow of the plot. B's tufts thin out and the corner drops nearly to black (mean 8.7 vs 12.7). What's wrong with A: it is still very dark here, a dead corner under the stone kerb.
+- Bottom-left, beside the near headstone: **A better.** A's tufts are larger and denser, and B's are thin, scattered blades. What's wrong with A: the far-left corner is near-black.
+- Mid grass between the headstones, behind the central stone: **A slightly better.** A's tufts are denser and its grass reads slightly greener. B's is a little dimmer and sparser (mean 38.7 vs 42.5).
