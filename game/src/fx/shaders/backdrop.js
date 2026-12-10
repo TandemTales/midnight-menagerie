@@ -20041,6 +20041,7 @@ void main(){
            third of a radian apart, so a pixel is near at most one of them --
            that one is found by its angle and drawn, not all eight looped
            over: the loop was half a millisecond of the Graveyard's fight) */
+        float rt171 = 0.0;   // (171d C: 1 where a yew's root is the nearest)
         for (int t = 0; t < 2; t++){
           float sd = t == 0 ? -1.0 : 1.0;
           vec2 an = vec2(sd*6.4, 6.0 + 2.0*float(t));        // (eye metres: across, ahead)
@@ -20058,9 +20059,9 @@ void main(){
           vec2 nrm = vec2(-dir.y, dir.x);
           float wig = 0.22*sin(a*1.7 + fk*2.1) + 0.10*sin(a*4.3 + fk);
           float off = dot(v, nrm) - wig*smoothstep(0.0, 1.0, a);
-          float wd = 0.42*(0.85 + 0.30*fract(fk*0.618 + float(t)*0.37))*(1.0 - (a/L)*(a/L))*clamp(a/1.6, 0.0, 1.0);   // (repair 171c C: and to nothing at its base too, over 1.6 m -- the four ways met there cut square)
+          float wd = 0.21*(0.85 + 0.30*fract(fk*0.618 + float(t)*0.37))*(1.0 - a/L)*clamp(0.30 + a/1.2, 0.0, 1.0);   // (ROUND 61 REPAIR 171d C: a ROOT again, not a way -- 171c's judges: "blurred rust stains, not drawn roots", "thick, blobby red roots ... need drawn, tapered root shapes". A forearm thick a metre out from its yew, tapering straight to a point at its end; 171's 0.42-wide way, rounded at its end, was the smear)   // (repair 171c C: and to nothing at its base too, over 1.6 m -- the four ways met there cut square)
           if (al > 0.0 && al < L && abs(off) - wd < abs(sP) - hwP + 9.0*(1.0 - onP)) {
-            sP = off; hwP = wd; onP = 1.0; uP = al + 7.0*fk + 31.0*float(t);
+            sP = off; hwP = wd; onP = 1.0; uP = al + 7.0*fk + 31.0*float(t); rt171 = 1.0;
           }
         }
         float pP = abs(sP) - hwP;
@@ -20079,14 +20080,14 @@ void main(){
         float r171Ov = ov*(0.001 + clamp(fN/max(hgt, 0.02), 0.0, 1.0));
         /* two ruts, a little in from either edge */
         float rD = abs(abs(sP) - 0.48*hwP) - 0.022;
-        float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6;
+        float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6*(1.0 - rt171);   // (171d C: no ruts in a root)
         /* a flat stone showing through, one stride in three */
         float cS = floor(uP/0.62);
         vec2 hS = fract(mmHash11(cS*1.31 + i171*7.7)*vec2(1.0, 7.13) + vec2(0.0, 0.29));
         float sS = sP - (hS.y - 0.5)*0.9*hwP;
         vec2 eS = vec2((uP - (cS + 0.5 + 0.30*(hS.x - 0.5))*0.62)/(0.07 + 0.05*hS.y), sS/(0.045 + 0.03*hS.x));
         float dS = 0.5*(dot(eS, eS) - 1.0);   // (buy-back: its edge off the squared distance, the same at the rim)
-        r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.70, fract(hS.x*7.3 + hS.y*3.1));
+        r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.70, fract(hS.x*7.3 + hS.y*3.1))*(1.0 - rt171);   // (171d C: nor a stone)
         float trodW = trod;
         trod *= 1.0 - ov;
         r171Ru *= trod*(1.0 - r171St);
@@ -20105,7 +20106,13 @@ void main(){
            far bank's face turned to the eye and the moon, its near bank's lip
            shading the soil under it -- so along its far edge, the first two
            pixels in, a lit lip, and along its near edge a dark one) */
-        r171Tr *= 1.0 + trod*(1.0 - r171St)*clamp(2.5 + pP/fwP, 0.0, 1.0)*(0.80*step(0.5, fN) - 0.38);
+        r171Tr *= 1.0 + trod*(1.0 - r171St)*clamp(2.5 + pP/fwP, 0.0, 1.0)*(0.80*step(0.5, fN) - 0.38)*(1.0 - rt171);
+        /* (ROUND 61 REPAIR 171d C: a root stands UP out of the turf, round:
+           its upper side -- the far one, toward the moon -- lit, a band of
+           bark a step over the turf's light; its body a darker grey-brown
+           bark under it, never the way's rust; its near edge a dark line
+           where it goes down into the grass, which stands over it there) */
+        r171Tr = mix(r171Tr, mix(vec3(1.0), 0.46*vec3(0.92, 0.94, 0.92)*(1.10 + 1.50*smoothstep(0.52, 0.90, fN))*(1.0 - 0.45*clamp(2.0 + pP/fwP, 0.0, 1.0)*step(fN, 0.5)), trod), rt171);
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
@@ -30336,6 +30343,15 @@ void main(){
          there is shadowed grass and never a black under lit blades; the
          stones' moon shadows are laid after this, as dark as they were) */
       col *= mix(vec3(1.0), r171Tv, k171)*(1.0 + 1.50*r171Rs*(1.0 - r122Lf)*(1.0 - r25Walk)*(1.0 - smoothstep(0.0, 0.050, mmLum(col))));   // (171c D: the verge's strip lit and tufted like the rest of the lawn)
+      /* (ROUND 61 REPAIR 171d C -- 171c's judges, all four: the dead
+         corners, the gate's bottom-left, the plots' bottom-right and far
+         left, the yard's foot, "near-black", "lift the dead corners of the
+         near floor ... with coloured dark ground rather than near-black".
+         Where the lawn is all but black, a deep MOSS laid under it, in the
+         turf's own drawing -- its tufts' lit and dark, its patches -- so it
+         is shadowed grass and never a void; added, so nothing goes darker,
+         and gone by the time the lawn has light of its own) */
+      col += vec3(0.0200, 0.0272, 0.0120)*(0.40 + 0.80*mmLum(r171Tv))*k171*(1.0 - smoothstep(0.0, 0.200, mmLum(col)));
     }
     /* (ROUND 61 REPAIR 171 B: a path's bare soil a few values under the
        turf round it, its ruts a step under that, a flat stone in it pale
