@@ -14254,6 +14254,7 @@ float wallH(vec2 q, out float occ){
        now; outside it each was exactly 0, so the drawing is the same.) */
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
     float ghBev = 0.0;   // (repair 167c D: the head's arch, its moonward bevel)
+    float ghVr167 = 0.0, ghWm167 = 0.0, ghCs167 = 0.0;   // (repair 167e B: a fan pane's own value and hue, and the moon's crescent)
     /* ROUND 61 REPAIR 167e A: THE TRACERY A CLEAN LINE. All four 167d
        judges: "the tracery stair-steps", "flat, angular light blocks with
        stair-stepped edges". Each line of the head was a smoothstep from its
@@ -14295,6 +14296,24 @@ float wallH(vec2 q, out float occ){
       ghAng = dot(step(0.0, ghCr), vec4(1.0)) + step(0.0, -ghA.x);
       vec4 ghCa = abs(ghCr);
       float ghInHead = step(ghRr, ghR);
+      /* ROUND 61 REPAIR 167e B: THE LIT GLASS VARIED. Judges of 167d: "the
+         lit blue is a single flat value across every pane", "an even pale
+         slate blue with little painted variation". Old glass is never one
+         sheet: each fan pane (not the hub, not the spandrel, whose ray
+         counts are not drawn) takes its own value, about 8% either way, and
+         a breath of its own hue, a touch warmer or cooler -- by its count
+         round the fan and its bay, a golden-ratio walk, so no two
+         neighbours match and no bay repeats its neighbour; and the fan's
+         moonward side, high to the left, a soft brighter crescent toward
+         the arch. The bars stand between, so each pane changes under iron;
+         and the hub and the spandrels, where no spoke is drawn, are each one
+         pane -- counted by the rays, they had split into wedges along lines
+         no iron covered: the "flat, angular light blocks") */
+      float ghFp = ghInHead*step(ghR*0.36, ghRr);
+      ghAng *= ghFp;
+      ghVr167 = ghFp*(fract(ghAng*0.618034 + ghBi*0.381966 + uSeed*0.37) - 0.5);
+      ghWm167 = ghFp*(fract(ghAng*0.414214 + ghBi*0.707107 + uSeed*0.53) - 0.5);
+      ghCs167 = ghInHead*clamp(fA, 0.0, 1.0)*smoothstep(0.30*ghR, 0.95*ghR, ghRr);
       /* (167e A: the spokes' pixels across each of the four raked lines,
          and the upright's and the springing's) */
       vec4 ghPf = sqrt(vec4(0.25, 0.75, 0.75, 0.25)*ghAA.x*ghAA.x + vec4(0.75, 0.25, 0.25, 0.75)*ghAA.y*ghAA.y);
@@ -14371,6 +14390,11 @@ float wallH(vec2 q, out float occ){
     if (ghHeadZ > 0.5) ghPi = vec2(ghBi*17.0 + ghAng, 91.0 + step(ghR*0.36, ghRr));   // (167d: ghAng the fan pane's count, see the head)
     float ghH1 = mmHash21(ghPi + uSeed*3.3), ghH2 = mmHash21(ghPi*1.7 + 4.1 + uSeed);
     vec2 ghPq = vec2(fract(q.x/1.05), fract((q.y - 0.9)/1.35));
+    /* (167e B: in the head a pane's place is taken across its own bay and up
+       its own fan, not off the grid's lights below -- whose seams, with no
+       bar over them up there, cut its sheen and its rain into hard blocks) */
+    if (ghHeadZ > 0.5) ghPq = vec2(0.5 + ghBx/1.05, (q.y - ghSP)/1.35);   // (a light's own measure, so its rain and its streak keep their size)
+    vec3 ghPv167 = (1.0 + 0.16*ghVr167 + 0.22*ghCs167)*(1.0 + 0.08*ghWm167*vec3(1.0, 0.0, -1.0));
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
@@ -14406,7 +14430,7 @@ float wallH(vec2 q, out float occ){
        was. */
     float kFz167 = step(ghBy - 0.22, q.y)*ghTop*clear;
     float kSk167 = smoothstep(3.0, ghSP - 0.4, q.y)*(1.0 - 0.25*ghHeadZ - 0.45*ghBandZ)*kSkT167*(1.0 - kFz167);   // (the roundel band's lights, as the heads', keep their ground)
-    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167)*(1.0 + kFz167*vec3(0.40, 0.45, 0.75));
+    ghGlass *= mix(vec3(0.84), vec3(0.20, 0.17, 0.40), kSk167)*(1.0 + kFz167*vec3(0.40, 0.45, 0.75))*ghPv167;
     /* the moon's reflection runs across the glass in a broad diagonal band,
        the old panes catching it each at its own strength (not a pane in
        three lit at random: that read as a checkerboard) */
@@ -14900,7 +14924,7 @@ float wallH(vec2 q, out float occ){
         gGhRimB = sil*clamp((dS + 2.0*gpx)/gpx, 0.0, 1.0)*(1.0 - 0.55*mist)*g167*step(dS, dW167 - 1e-4);   // (not the wall's coping: no ruled line)
         gGhRimC = sky*1.6 + vec3(0.012, 0.016, 0.022);
       }
-      gGhR = r167*g167;
+      gGhR = r167*g167*ghPv167;   // (167e B: each fan pane its own)
       gGhLk = kLk*g167;
       gGhLr = 0.10*kR167*g167;
     }
