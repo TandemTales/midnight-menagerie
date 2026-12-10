@@ -17007,7 +17007,16 @@ void main(){
       /* (168h A: the dark bays' lit edge the thread's gold taken up and a
          little paler, its keyline the wine-oak ground a step down, deeper
          in its red than its blue, so it is maroon, never black) */
-      col = mix(col, th168*vec3(1.60, 1.70, 1.75), le168);
+      /* ROUND 61 REPAIR 168h C: THE DARK BAYS' GOLD UP. Judges 1 and 4 of
+         168g: "the gold sits low against the maroon (p95 luminance about
+         55-67), so the pattern is faint at distance", "a dull tan fill
+         barely above the panel ground". The thread's lit edge carries it:
+         2.1 times the thread's own light (from A's 1.6-1.75), the same old
+         gold, its green and blue taken up a little less than its red so it
+         stays gold and never goes yellow-white, at 1.25 times the field's
+         strength (held to 1). The thread's core, its keyline and the
+         ground are A's; nothing is dimmed. */
+      col = mix(col, th168*vec3(2.15, 2.10, 2.00), clamp(1.25*le168, 0.0, 1.0));
       col = mix(col, gg168*vec3(0.45, 0.36, 0.38), kl168);
     } else {
       /* (168h A: the lit fields' lit edge their thread's own gold taken up
