@@ -19019,23 +19019,41 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       vec4 fF = mix(mix(mix(vec4(0.80, 1.40, 0.35, 5.0), vec4(1.30, 0.52, 1.0, 3.0), step(0.28, fm)), vec4(0.86, 1.10, 1.0, 4.0), step(0.48, fm)),
                     mix(vec4(0.56, 1.80, 0.40, 3.0), vec4(1.90, 0.30, 0.45, 1.0), step(0.86, fm)), step(0.70, fm));   // height, spread, lean, fewest blades (171c A: and dealt by steps, not by choices -- each choice here a branch in the compiled loop)
       float sz = (0.60 + 0.80*hs)*fF.x;
+      /* (ROUND 61 REPAIR 171d B -- 171c's judges: "every tuft is the same
+         spiky, pale-tipped rosette at nearly the same size", "one repeated
+         clump shape in rows", "no size, shape or hue change from near to
+         far". 171c's five kinds measured as varied but were all cut to the
+         one height the three squares searched allow, so near the eye they
+         stood alike. Now each tuft by its own hash is one of three SIZES
+         that read at game size: one in five, where a pixel is under a
+         centimetre, a BIG CLUMP -- the whole reach the search allows, a
+         quarter as wide again and three blades more, so it is a fuller
+         tussock of finer blades and not a bigger agave -- one in three a
+         SMALL LOW TUFT at half the height, and the rest as they were) */
+      float hq = fract(hs*13.7 + hb*5.3);
+      float kB = step(0.80, hq)*smoothstep(0.012, 0.006, pxW), kL = step(hq, 0.33);
+      sz *= 1.0 + 0.90*kB - 0.50*kL;
 #else
       float sz = 0.55 + 1.25*hs*hs;
 #endif
       vec2 dc = p - (cj + 0.10 + 0.80*h - vec2(rs, 0.0))*TC;
       float v = dot(dc, er)*kv;                   // the height on the tuft this pixel sees
       float u = er.x*dc.y - er.y*dc.x;            // across the ray, + to the right
+#if MM_R25W == 4
+      float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK), hCap*mix(0.40 + 0.60*fract(hs*5.3 + hz), 1.0, kB)*(1.0 - 0.45*kL));   // (171d B: a big clump the whole reach, a small tuft under half)
+#else
       float H = min(hMul*(0.050 + 0.100*hz)*sz*(1.0 - 0.40*flatK), hCap*(0.40 + 0.60*fract(hs*5.3 + hz)));
+#endif
       float vp = max(v, 0.0) + 0.35*H;
       float W = 0.38 + 0.26*hb + 0.30*flatK;      // the fan's spread
       float lean = (fract(hb*7.3) - 0.5)*1.0 + flatK*(fract(h.y*3.3) < 0.5 ? -1.1 : 1.1);
 #if MM_R25W == 4
-      W *= fF.y;
+      W *= fF.y*(1.0 + 0.25*kB);   // (171d B: a big clump a quarter as wide again)
       lean = mix(lean*fF.z, (2.0*step(0.5, fract(hb*7.3)) - 1.0)*(0.75 + 0.55*fract(hb*3.1)), step(0.5, fF.z)*step(2.5, fF.w)*step(fF.w, 3.5));   // (a sheaf leans hard, one way)
 #endif
       float fa = (u - lean*v*v/H)/(vp*W);         // across the fan, -1..1, its tips laid over
 #if MM_R25W == 4
-      float nb = fF.w + floor(hb*mix(1.99, 2.99, step(4.5, fF.w)));   // (a dock three or four leaves, a seed stem one or two)
+      float nb = fF.w + floor(hb*mix(1.99, 2.99, step(4.5, fF.w))) + 3.0*kB;   // (a dock three or four leaves, a seed stem one or two; 171d B: a big clump three more)
 #else
       float nb = 3.0 + floor(hb*4.99);            // three to seven blades
 #endif
@@ -24538,9 +24556,17 @@ void main(){
      ten toward olive, two in ten toward a cold blue-green, the rest the
      turf's own -- and one in seven dry at its tips, a straw where the moon
      catches it, not its cold) */
-  alb *= mix(vec3(1.0), r171Hh < 0.20 ? vec3(1.16, 1.04, 0.70) : (r171Hh < 0.40 ? vec3(0.80, 0.98, 1.20) : vec3(1.0)), r171Hc*turf*(1.0 - r25Walk));
+  /* (ROUND 61 REPAIR 171d B -- 171c's judges: "the same fan stamp at the
+     same pale grey-green". Three hues, a third of the lawn each, at the
+     one value: a warmer OLIVE, the turf's grey-green, and a cooler, deeper
+     GREEN; a seed stem's straw as it was) */
+  alb *= mix(vec3(1.0), r171Hh < 0.30 ? vec3(1.34, 1.02, 0.42) : (r171Hh < 0.62 ? vec3(0.58, 1.10, 0.92) : vec3(1.0)), r171Hc*turf*(1.0 - r25Walk));
   float r171Fl = step(0.9684, r171Hh)*smoothstep(0.12, 0.25, r122Tip);   // (repair 171c A: a seed stem in flower, at its head -- the top band of its hue, the top of its blade)
-  alb = mix(alb, vec3(mmLum(alb))*mix(mix(vec3(0.84, 1.08, 1.10), vec3(1.34, 1.12, 0.62), step(0.86, r171Hh))*1.45, mix(vec3(1.92, 0.99, 2.40), vec3(2.08, 1.98, 1.73), step(0.98, r171Hh)), r171Fl), max(r122Tip*0.60, r171Fl)*turf*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them; 171c A: a flower's head, purple or pale)
+  /* (171d B: the moon's pale on one tuft's tips in three and a seed
+     stem's straw; every other tip lit to the same value in its own green,
+     so the lawn is no longer a bed of pale-tipped agave) */
+  float pT171 = max(step(fract(r171Hh*5.3), 0.34), step(0.86, r171Hh));
+  alb = mix(alb, mix(mix(alb*1.50, vec3(mmLum(alb))*mix(vec3(0.84, 1.08, 1.10), vec3(1.34, 1.12, 0.62), step(0.86, r171Hh))*1.45, pT171), vec3(mmLum(alb))*mix(vec3(1.92, 0.99, 2.40), vec3(2.08, 1.98, 1.73), step(0.98, r171Hh)), r171Fl), max(r122Tip*(0.60 + 0.30*pT171), r171Fl)*turf*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them; 171c A: a flower's head, purple or pale)
   /* (round 61 repair 122 A: each fallen leaf its own colour of the withered
      palette -- repair 110's five: a red russet, the dun, an old gold, a
      dark brown and a withered olive-yellow -- a curled one's underside
