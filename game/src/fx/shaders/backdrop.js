@@ -2217,6 +2217,12 @@ vec3 mmCov3(float u, float sh, float a, float b){
 }
 float gRailBv167 = 0.0;   // (repair 167d B: the gallery rail's gilt top edge -- see the glazing's bevel)
 float gRailBo167 = 0.0;   // (repair 167e C: and its ochre side, the pixel under the lit one)
+#if MM_GH167 == 22
+float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its iron)
+vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
+vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
+float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
+#endif
 #endif
 #if MM_ROOMS == 3
 /* 22  PALM HOUSE -- the Greenhouse as a Palm House, a Winter Garden, the Great
@@ -2267,10 +2273,47 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   gRailBv167 = (cRB.x + 0.75*cRB.z)*kC;   // (level, mid-frame: the lens barely moves it)
   gRailBo167 = cRB.y + 0.75*cRB.w;
 #endif
+#if MM_GH167 == 22
+  /* ROUND 61 REPAIR 167f A: THE BALUSTERS TURNED. All four 167e judges:
+     the rings and uprights between the rails were "a blocky, stair-stepped
+     checker row", "busy and small-scale at this distance", "thin and dark
+     against dark glass ... The balusters need a lit edge". They were relief
+     (read out of 2x2 quads: the steps) on a 0.32 m pitch, a ring and an
+     upright to each. Now each is a TURNED cast-iron baluster -- a square
+     foot, a vase-shaped belly swelling low, a slim neck and a square cap
+     under the handrail -- eight to a 3.6 m bay (0.45 m on centres,
+     none on a column), drawn by its coverage across the pixel, as 167e drew
+     the tracery, its profile's steps by their coverage up the pixel; and
+     painted in main(): its dark iron core over the glass, and one pixel of
+     lit edge on the side toward the lamps, warm where they reach it and the
+     moon's cool elsewhere. They are not relief: the recess between the
+     rails keeps its own. */
+  float ring = 0.0, upr = 0.0;
+  {
+    float px = max(gAAx, 1e-4), pv = max(gAAy, 1e-4)/0.87;
+    float sx = mod(cx, 0.45) - 0.225, bxp = abs(sx);
+    float v = (q.y - FL - 0.07)/0.87;
+    float tb = clamp((v - 0.13)/0.53, 0.0, 1.0);
+    tb *= 1.6 - 0.6*tb;   // (the belly's swell low on it)
+    vec2 u = (vec2(0.026 + 0.330*tb*(1.0 - tb), 0.068 - 0.020*step(0.5, v)) - bxp)/px;   // (the turned body; the square foot, or the cap: pixels inside each one's side)
+    vec4 f = clamp(vec4(v, 1.0 - v, 0.11 - v, v - 0.86)/pv + 0.5, 0.0, 1.0);
+    float fIn = f.x*f.y;
+    vec2 c = clamp(u + 0.5, 0.0, 1.0)*vec2(1.0, f.z + f.w);
+    gBalC167 = max(c.x, c.y)*fIn;
+    gBalE167 = clamp(min(1.0, u.x + 0.5) - max(0.0, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
+             *vec2(step(0.0, sx), step(sx, 0.0));   // (the turned body's edge; the foot and the cap are square)
+    /* (the fascia under the bottom rail, the walk's edge beam, and the lip
+       along its top: see main()) */
+    float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
+    gFas167 = vec2(clamp(uF + 0.5, 0.0, 1.0)*clamp((q.y - FL + 0.20)/py + 0.5, 0.0, 1.0),
+                   clamp(min(1.0, uF + 0.5) - max(0.0, uF - 0.5), 0.0, 1.0));
+  }
+#else
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
   s += ring*0.62 + upr*0.50;
+#endif
   float st = 0.0;
   float nwl93 = 0.0;   // (round 61 repair 93: the stair's newel, its coverage)
   if (far > 0.5) {
@@ -2297,6 +2340,11 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
 #if MM_R25W == 3
   gRailBv167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167d B: the stair passes in front of the rail)
   gRailBo167 *= 1.0 - clamp(st, 0.0, 1.0);
+#endif
+#if MM_GH167 == 22
+  gBalC167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167f A: and in front of the balusters and the fascia)
+  gBalE167 *= 1.0 - clamp(st, 0.0, 1.0);
+  gFas167 *= 1.0 - clamp(st, 0.0, 1.0);
 #endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
@@ -14346,6 +14394,7 @@ float wallH(vec2 q, out float occ){
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
     float ghBev = 0.0, ghBevO = 0.0;   // (repair 167c D: the head's arch, its moonward bevel; 167e C: its lit and shadow sides)
     float ghVr167 = 0.0, ghWm167 = 0.0, ghCs167 = 0.0;   // (repair 167e B: a fan pane's own value and hue, and the moon's crescent)
+    float ghFeD167 = 0.0, ghFeU167 = 0.0;   // (repair 167f D: a fan bar's lit edges, the lamps' side and the moon's)
     /* ROUND 61 REPAIR 167e A: THE TRACERY A CLEAN LINE. All four 167d
        judges: "the tracery stair-steps", "flat, angular light blocks with
        stair-stepped edges". Each line of the head was a smoothstep from its
@@ -14420,6 +14469,22 @@ float wallH(vec2 q, out float occ){
       vec2 ghCu = clamp((0.022 + ghHw - abs(ghA))/ghAA + 0.5, 0.0, 1.0);
       ghFan = max(max(max(ghCf.x, ghCf.y), max(ghCf.z, ghCf.w)), max(ghCu.x, ghCu.y))
             * step(ghR*0.36, ghRr)*ghInHead;
+      /* ROUND 61 REPAIR 167f D: THE BARS LIT. Judge 1 of 167e: "the bars
+         are a flat even black with no lit edge, so the tracery is crisp but
+         lifeless". Each raked bar of the fan takes a line of light, under a
+         pixel, just inside its iron: on its under side, turned down to the lamps, warm;
+         on its upper side, turned to the moon, the glazing's cool gilt-green
+         bevel. The core between stays the iron's black. Not in the palm
+         house's program: its budget went to its balusters and its side
+         glass (167f A and C). */
+#if MM_GH167 != 22
+      vec4 ghUp = (0.022 + ghHw - ghCr)*1.25/ghPf, ghUn = (0.022 + ghHw + ghCr)*1.25/ghPf;
+      vec4 ghEp = clamp(min(vec4(0.80), ghUp + 0.5) - max(vec4(0.10), ghUp - 0.5), 0.0, 1.0);
+      vec4 ghEn = clamp(min(vec4(0.80), ghUn + 0.5) - max(vec4(0.10), ghUn - 0.5), 0.0, 1.0);
+      float ghFm = step(ghR*0.36 + 0.06, ghRr)*ghInHead*(1.0 - ghArc);
+      ghFeD167 = max(max(ghEn.x, ghEn.y), max(ghEp.z, ghEp.w))*ghFm;
+      ghFeU167 = max(max(ghEp.x, ghEp.y), max(ghEn.z, ghEn.w))*ghFm;
+#endif
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
@@ -14445,10 +14510,37 @@ float wallH(vec2 q, out float occ){
       float ghRqL = length(ghRq);
       /* (167e A, C: the rings and the transoms and uprights between them by
          their coverage, as the head's) */
-      ghBandI = clamp((0.024 + ghHw - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
-              + clamp((0.020 + ghHw - abs(ghRqL - 0.125))/(length(ghRq*ghAA)/max(ghRqL, 1e-4)) + 0.5, 0.0, 1.0)
-              + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
+      /* ROUND 61 REPAIR 167f B: THE RINGS JEWELLED. Judges of 167e: "a
+         plain repeated O with no cast ornament, and on the far side returns
+         it goes dark", "A lost quatrefoil or bead between the rings, drawn
+         crisply", "heavy black outlines with no gilding". At each joint
+         between two rings a gilt BEAD, cast on the iron, drawn by its
+         coverage as the rings are, lit gold on its top-left where it faces
+         the moon and the deeper ochre below; and each ring a thin gilt line
+         just inside its iron on the side whose inner face looks to the moon,
+         so the ring is cast iron with its gold. And the weight held: the
+         rings and the transoms took half of the wall's LARGER pixel as their
+         added width, which on a receding return is the width across the wall
+         -- so there each ring was a fat dark disc, the transoms thick, and
+         the frieze went dark. Each takes half of the pixel ACROSS itself now
+         (on the back wall the same number). */
+      vec2 ghAAt = vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
+      float ghPrT = length(ghRq*ghAAt)/max(ghRqL, 1e-4);   // (a ring's true pixel, across it)
+      vec2 ghHw2 = 0.5*max(0.85*vec2(ghPrT, ghAAt.y), 0.010);
+      vec2 ghJq = vec2(ghRq.x - sign(ghRq.x)*0.175, ghRq.y);   // (from the joint between two rings)
+      float ghJl = length(ghJq);
+      float ghCj = clamp((0.056 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);
+      ghBandI = clamp((0.024 + ghHw2.y - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
+              + clamp((0.020 + ghHw2.x - abs(ghRqL - 0.125))/(1.25*ghPrT) + 0.5, 0.0, 1.0)
+              + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21)
+              + ghCj;
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      /* (the bead's lit half and its ochre; the ring's inner line, a pixel
+         inside its iron where its inner face looks to the moon) */
+      float ghBl = ghCj*clamp(0.5 + 30.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);
+      float ghUi = (ghRqL - 0.105 + ghHw2.x)/ghPrT;
+      float ghRi = 0.55*clamp(min(1.05, ghUi + 0.5) - max(0.25, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
+                 *clamp(-0.15 - 15.5*dot(ghRq, vec2(-0.55, 0.835)), 0.0, 1.0);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
          way through the cast-iron frieze". Its two transoms' tops take the
          arches' bevel -- the roundels' own edges cost the link budget more
@@ -14456,8 +14548,8 @@ float wallH(vec2 q, out float occ){
       float yT = q.y - ghBy;
       float uT = (0.024 + 0.22*sign(yT) - yT)/ghPx;
       vec2 cT = clamp(min(vec2(min(1.0, 0.048/ghPx - 0.8), min(2.0, 0.048/ghPx + 0.3)), uT + 0.5) - max(vec2(0.0, 1.0), uT - 0.5), 0.0, 1.0);   // (167e C: lit, and the transom's shadow side; one vector line)
-      ghBevBO = cT.y*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
-      ghBevB = (cT.x)
+      ghBevBO = (cT.y + ghCj - ghBl)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      ghBevB = (cT.x + 1.3*ghBl + ghRi)
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
@@ -14507,10 +14599,50 @@ float wallH(vec2 q, out float occ){
        reaches it behind the walk -- so the rings and uprights stand dark
        against it: a balcony, not a void. Its edges lie under the two rails.
        The two never meet: one line, the link budget) */
-    ghPv167 *= 1.0 + (1.0 - uFar)*step(q.y, 3.10)*vec3(1.60, 2.30, 2.10)
-                   + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+    /* ROUND 61 REPAIR 167f C: THE SIDE GLASS GIVEN BODY. All four 167e
+       judges: the lifted side glass "a fairly even teal-grey" that "edges
+       toward flat", wanting "a darker base and a highlight edge rather than
+       go lighter", "mullion shading, rain streaks or foliage silhouettes".
+       Each pane of it now: its bottom third deepening toward the sill; a
+       lit edge a pixel or two along its top, under the transom, and down
+       its moonward side (high to the left, on the screen); two or three
+       faint diagonal streaks across it, as on the glass above. Darker at
+       its foot, brighter at its edges: never paler, never milky, and its
+       foot deepened only where it is dark (main()), so nothing lit dims.
+       (A dark frond seen through some panes was drawn and taken out: the
+       palm house's program could not pay for it inside its budget.) */
+    float kSd167 = (1.0 - uFar)*step(q.y, 3.10), kB167;   // (kB167: the pane's own glass, not what it gives back)
+    float sdL = step(0.0, dFdx(q.x));   // (which way the screen's left lies along the wall)
+    {
+      float gy = max(gAAy, 1e-4), gx = max(gAAx, 1e-4);
+      float hT = clamp(2.0 - ((1.0 - ghPq.y)*1.35 - 0.040)/gy, 0.0, 1.0);
+      float hS = clamp(2.0 - (abs(1.0 - sdL - ghPq.x)*1.05 - 0.046)/gx, 0.0, 1.0);
+      float stk = clamp(1.0 - abs(fract(ghPq.x*2.4 + ghPq.y*1.5 + ghH1) - 0.5)/(1.2*gx + 0.6*gy), 0.0, 1.0);
+      kB167 = 1.0 + 0.20*stk*kSd167;
+      gGlD167 = kSd167*0.85*(1.0 - clamp(ghPq.y*2.0, 0.0, 1.0));
+      ghPv167 *= 1.0 + kSd167*(vec3(1.60, 2.30, 2.10) + vec3(1.7, 2.0, 1.9)*max(hT, 0.6*hS))
+                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+    }
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
+#if MM_GH167 == 4 || MM_GH167 == 23
+    /* ROUND 61 REPAIR 167f D: THE BAND UNDER THE FRIEZE. Judge 2 of 167e:
+       "the conservatory's and vine house's dark mid-band between roof and
+       floor (the black glass below the frieze) lifted to dark coloured glass
+       with silhouetted foliage, so the far wall doesn't sit in a void". The
+       lights' top row under the roundel band's lower transom had gone to the
+       night's near-black; its glass is lifted now to a deep blue-green, as
+       167e lifted the palm house's side glass -- the glass's own body, not
+       the sky and the glints it gives back, so the garden's trees stand
+       dark in it and nothing lit goes pale -- fading out down the row, so
+       167c's night still deepens over the rest; the vinery's, never black,
+       the less. Its edge lies under the transom's iron. */
+#if MM_GH167 == 4
+    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(1.20, 1.70, 1.60);
+#else
+    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(0.70, 1.00, 0.95);
+#endif
+#endif
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
        top or bottom of the range", "a pale, milky dark", lightest at the
@@ -14864,6 +14996,14 @@ float wallH(vec2 q, out float occ){
       float dM = length(cm*vec2(1.0, 1.30)) + 0.03*sin(cm.x*17.0 + cm.y*11.0 + hC*6.0);
       float mist = step(0.74, hC)*(1.0 - smoothstep(rM - 0.14, rM + 0.03, dM))
                  *step(q.y, max(uCeil - 2.25, 3.0) - 0.80);
+#if MM_GH167 == 22
+      /* (167f C: the side glass's own body -- its foot and its streaks --
+         on the panes that give back nothing: a pane that catches the moon
+         or the lamps, and a misted corner, keep all their light) */
+      float kC167 = clamp(mist + ghMP + 1.5*(kL - 0.08), 0.0, 1.0);
+      ghGlass *= mix(kB167, 1.0, kC167);
+      gGlD167 *= (1.0 - kC167)*g167;
+#endif
       /* its beads: two crisp drops in it, each pane's own (by its hash),
          a clear dark bead with the point of light at its top. (Not in the
          palm house, subject 22: its lower panes stand dark behind the
@@ -15165,7 +15305,8 @@ float wallH(vec2 q, out float occ){
       float kP = 1.0 + 0.9*(1.0 - smoothstep(0.0, 0.22, -ghRibD));
       gGhBv = max(max(bvX, bvR), 0.5*bvY)*(0.55 + 0.45*ghBandM)
             + vec3(1.30, 1.10, 0.85)*((ghBev*ghHeadZ + 0.8*ghBevB*kP)*kG + 0.8*gRailBv167*(1.0 - r73Bk))
-            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk));   // (never below 0: it only adds light)
+            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk))   // (never below 0: it only adds light)
+            + (vec3(1.30, 0.80, 0.70)*0.35*ghFeD167 + 0.30*(0.55 + 0.45*ghBandM)*ghFeU167)*ghHeadZ*(1.0 - r73Bk);   // (167f D: the fan bars' edges)
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
@@ -18102,6 +18243,23 @@ void main(){
     vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
     col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
     col += vec3(0.62, 0.66, 0.36)*0.24*gGhBv*uGain*wDraw;   // (repair 167c D: the moonward bevel, gilt-green)
+#if MM_GH167 == 22
+    /* (round 61 repair 167f C, see wallH: the side glass's foot deepened
+       where it is dark and the lamps' light falls short -- nothing lit dims) */
+    col *= 1.0 - gGlD167*(1.0 - smoothstep(0.05, 0.17, mmLum(col + 0.08*eG167)));
+    /* (round 61 repair 167f A, see subjPalm: each baluster's iron, a dark
+       core over the glass, and its one lit edge on the side the lamps' light
+       rises toward: the moon's cool, and warm as far as the lamps reach it.
+       The fascia under the walk a coloured dark, a deep green-bronze, lifted
+       where it fell under it and never lowered, and a lit lip along its top) */
+    float eB167 = mix(gBalE167.y, gBalE167.x, sL);
+    col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
+    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    /* (the side walls' run stands at the frame's edges, where the grade's
+       vignette takes most of a value: its floor is the higher) */
+    col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
+    col += vec3(0.075, 0.072, 0.046)*mix(1.0, 0.50, uFar)*gFas167.y*uGain*wDraw;
+#endif
   }
 #endif
 
