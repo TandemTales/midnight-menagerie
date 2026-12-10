@@ -18782,6 +18782,23 @@ float g171Hu = 0.0;   // (repair 171b C: the drawn tuft's own hue, by its hash -
    the albedo (g171Hu). And the nearest, where a pixel is under 4 mm, 0.70
    of 171's height rising to it by 10 mm (1.0 there in 171), so the
    plots' near row is grass, not a sprite. The maze's turf as it was) */
+/* (ROUND 61 REPAIR 171c A -- 171b's judges, all four: "keep the dense
+   clumps but put them on the lit mossy ground", "the black-gap version's
+   size and sculpting, varied in size and stamp", "the tufts vary in size,
+   kind and lean (some clumps, dock leaves, a few tall stems)", "a few seed
+   heads, a purple flower now and then". The nearest tufts as tall as the
+   middle distance's, x1.6 (171b's 0.70 and 171's 1.0 gone) -- 171's size
+   and more, as the three squares a tuft may reach back allow -- on 171b's
+   lifted ground. FIVE KINDS now: 171b's low
+   clump, leaning sheaf and ragged fan, and a DOCK ROSETTE -- three or four
+   broad flat leaves on short stalks, fanned wide and low, each lit down one
+   half and shaded down the other -- and a TALL SEED STEM, one or two thin
+   stalks twice a clump's height, each with an oval head catching the moon,
+   straw-coloured; one tuft in about forty a stem in flower, its head a
+   purple or a pale point (its hue's top band, read by the albedo). The kind is dealt along
+   each row of squares by a step of 0.382 from the row's own start, so no
+   tuft is the same kind as its neighbour in the row, and none of the kinds
+   takes a third of the lawn) */
 vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, float flatK){
   const vec2 TC = vec2(0.10, 0.14);
   vec2 dv = p - cam;
@@ -18806,8 +18823,9 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float hs = fract(h.x*7.77 + h.y*29.3);     // (repair 110 A: its size)
       float hb = fract(h.y*13.1 + hz*3.7);       // (its blades and spread)
 #if MM_R25W == 4
-      float fm = fract(hz*5.37 + hb*2.11 + h.x*0.73);   // its form
-      vec4 fF = fm < 0.40 ? vec4(0.66, 1.40, 0.35, 5.0) : (fm < 0.70 ? vec4(1.30, 0.52, 1.0, 3.0) : vec4(0.86, 1.10, 1.0, 4.0));   // height, spread, lean, fewest blades
+      float fm = fract(fract(cj.y*0.7548 + 0.31) + 0.382*cj.x + 0.03*(h.x - 0.5));   // its kind (171c A: never its neighbour's along the row)
+      vec4 fF = mix(mix(mix(vec4(0.80, 1.40, 0.35, 5.0), vec4(1.30, 0.52, 1.0, 3.0), step(0.28, fm)), vec4(0.86, 1.10, 1.0, 4.0), step(0.48, fm)),
+                    mix(vec4(0.56, 1.80, 0.40, 3.0), vec4(1.90, 0.30, 0.45, 1.0), step(0.86, fm)), step(0.70, fm));   // height, spread, lean, fewest blades (171c A: and dealt by steps, not by choices -- each choice here a branch in the compiled loop)
       float sz = (0.60 + 0.80*hs)*fF.x;
 #else
       float sz = 0.55 + 1.25*hs*hs;
@@ -18821,24 +18839,28 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float lean = (fract(hb*7.3) - 0.5)*1.0 + flatK*(fract(h.y*3.3) < 0.5 ? -1.1 : 1.1);
 #if MM_R25W == 4
       W *= fF.y;
-      lean = fF.z > 0.5 && fF.w < 3.5 ? (fract(hb*7.3) < 0.5 ? -1.0 : 1.0)*(0.75 + 0.55*fract(hb*3.1)) : lean*fF.z;   // (a sheaf leans hard, one way)
+      lean = mix(lean*fF.z, (2.0*step(0.5, fract(hb*7.3)) - 1.0)*(0.75 + 0.55*fract(hb*3.1)), step(0.5, fF.z)*step(2.5, fF.w)*step(fF.w, 3.5));   // (a sheaf leans hard, one way)
 #endif
       float fa = (u - lean*v*v/H)/(vp*W);         // across the fan, -1..1, its tips laid over
 #if MM_R25W == 4
-      float nb = fF.w + floor(hb*(fF.w > 4.5 ? 2.99 : 1.99));
+      float nb = fF.w + floor(hb*mix(1.99, 2.99, step(4.5, fF.w)));   // (a dock three or four leaves, a seed stem one or two)
 #else
       float nb = 3.0 + floor(hb*4.99);            // three to seven blades
 #endif
       float bc = (fa + 1.0)*0.5*nb;
       float bf = fract(bc) - 0.5;
 #if MM_R25W == 4
-      float fR = fF.w > 3.5 && fF.w < 4.5 ? 0.62 : 0.40;   // (a fan's blades ragged, the others' nearer one length)
+      float fR = mix(0.40, 0.62, step(3.5, fF.w)*step(fF.w, 4.5));   // (a fan's blades ragged, the others' nearer one length)
       float Hb = H*((1.0 - fR) + fR*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
 #else
       float Hb = H*(0.55 + 0.45*fract(floor(bc)*0.618 + h.y*7.0))*(1.0 - 0.30*fa*fa);
 #endif
       float t = clamp(v/Hb, 0.0, 1.0);
       float wf = 0.52*(1.0 - t*t*t);
+#if MM_R25W == 4
+      float kD = step(1.5, fF.y), kS = step(fF.w, 1.5);   // (171c A: a dock rosette, the widest; a tall seed stem, the fewest blades -- read off its form here, not carried through the loop)
+      wf = mix(mix(wf, 0.14 + 0.22*sqrt(max(1.0 - (t - 0.90)*(t - 0.90)*69.4, 0.0)), kS), 0.50*min(1.0, 0.15 + 5.0*t)*(1.0 - t*t), kD);   // (171c A: a dock leaf broad low on a short stalk, drawn to a point; a seed stem's stalk thin, its head a narrow oval)
+#endif
       float pxB = pxW*0.5*nb/(vp*W);
       float on = clamp((wf - abs(bf))/pxB + 0.5, 0.0, 1.0);
       on = mix(on, min(2.0*wf, 1.0), clamp(pxB - 0.4, 0.0, 1.0));   // blades under a pixel: their cover
@@ -18847,11 +18869,14 @@ vec3 r107Turf(vec2 p, vec2 cam, float camH, float pxW, float hMul, float dens, f
       float sv = (0.22 + 0.78*t*t)*(0.99 - 0.15*fa)                 // the side toward the key lit
                * (1.0 - 0.18*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6));   // each blade's lit edge, its fold dark
       float tp = smoothstep(0.70, 0.96, t)*(0.55 + 0.45*max(-fa, 0.0));
+#if MM_R25W == 4
+      sv = mix(sv*(1.0 - 0.25*kS), (0.24 + 0.30*t)*(1.0 - 0.40*clamp(bf/max(wf, 0.05), -1.0, 1.0)*step(pxB, 0.6)), kD);   // (171c A: a dock leaf a deep green, lit along one half, its other half and the fold at its rib shaded; a seed head a step under a blade's tip)
+      tp *= 1.0 - 0.80*kD - 0.45*kS;
+      float hu171 = fract(h.x*11.3 + hz*2.9);
+      g171Hu = mix(g171Hu, mix(hu171, 0.87 + 0.12*hu171, kS), on);   // (a seed head straw; in the top band of its hue, over 0.968, one in about six a flower)
+#endif
       val = mix(val, sv, on);
       tip = mix(tip, tp, on);
-#if MM_R25W == 4
-      g171Hu = mix(g171Hu, fract(h.x*11.3 + hz*2.9), on);
-#endif
       cov += on*(1.0 - cov);
     }
   }
@@ -19683,7 +19708,7 @@ void main(){
       {
         float tRes = smoothstep(0.050, 0.012, mpp.x);
         if (tRes > 0.0) {
-          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, mix(0.70, 1.6, smoothstep(0.004, 0.010, mpp.x))*mix(1.0, 0.86, smoothstep(0.016, 0.030, mpp.x)), mix(0.97, 0.45, r122BrI), 0.0);   // (repair 171 A: the tufts longer and closer, 1.0 -> 1.6 past a pixel of 4 mm (the nearest kept at 1.0, never a stamp a hand high) and 0.86 -> 0.97, a bare scar thinned to 0.45 not 0.10 -- a lawn of them, with the dark between)
+          vec3 tf = r107Turf(vWorld.xz, uCamera.xz, max(uCamera.y - vWorld.y, 0.6), mpp.x, 1.6*mix(1.0, 0.86, smoothstep(0.016, 0.030, mpp.x)), mix(0.97, 0.45, r122BrI), 0.0);   // (repair 171c A: the nearest at 1.6 too now, see r107Turf; repair 171 A: the tufts longer and closer, 1.0 -> 1.6 past a pixel of 4 mm (the nearest kept at 1.0, never a stamp a hand high) and 0.86 -> 0.97, a bare scar thinned to 0.45 not 0.10 -- a lawn of them, with the dark between)
           float tv = mix(0.16, tf.y, tf.x);
           pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
           r122Tip = tf.z*tRes;
@@ -24246,7 +24271,8 @@ void main(){
      turf's own -- and one in seven dry at its tips, a straw where the moon
      catches it, not its cold) */
   alb *= mix(vec3(1.0), r171Hh < 0.20 ? vec3(1.16, 1.04, 0.70) : (r171Hh < 0.40 ? vec3(0.80, 0.98, 1.20) : vec3(1.0)), r171Hc*turf*(1.0 - r25Walk));
-  alb = mix(alb, vec3(mmLum(alb))*mix(vec3(0.84, 1.08, 1.10), vec3(1.34, 1.12, 0.62), step(0.86, r171Hh))*1.45, r122Tip*turf*0.60*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them)
+  float r171Fl = step(0.9684, r171Hh)*smoothstep(0.12, 0.25, r122Tip);   // (repair 171c A: a seed stem in flower, at its head -- the top band of its hue, the top of its blade)
+  alb = mix(alb, vec3(mmLum(alb))*mix(mix(vec3(0.84, 1.08, 1.10), vec3(1.34, 1.12, 0.62), step(0.86, r171Hh))*1.45, mix(vec3(1.92, 0.99, 2.40), vec3(2.08, 1.98, 1.73), step(0.98, r171Hh)), r171Fl), max(r122Tip*0.60, r171Fl)*turf*(1.0 - r25Walk));   // (round 61 repair 122 B: the tufts' tips, the moon cold on them; 171c A: a flower's head, purple or pale)
   /* (round 61 repair 122 A: each fallen leaf its own colour of the withered
      palette -- repair 110's five: a red russet, the dun, an old gold, a
      dark brown and a withered olive-yellow -- a curled one's underside
