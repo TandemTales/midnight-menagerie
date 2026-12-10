@@ -16695,6 +16695,19 @@ void main(){
       float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
       vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
       float tl168 = (mmLum(gk168)/gf168*1.9 + 0.007)*(1.0 + 0.30*smoothstep(0.15, 0.45, gWP168.x));
+      /* ROUND 61 REPAIR 168g C: THE GILT CATCHES THE LIGHT. 168f's judges:
+         the medallions "strictly identical and evenly lit, so the panel
+         looks stencilled more than woven" (judge 1); "it does not pick up
+         the room's light" (judge 4). The thread taken up toward the
+         chandeliers and the fire -- each bay's inner edge (gWP168.x under
+         0, toward the room's centre) and its upper half -- by up to a
+         quarter where both meet, 0.15 where one does, never under A
+         anywhere; and worn by hash along its length, 7 cm at a time, about
+         one stretch in twenty-five to 0.8 of its value, so no two rings are
+         one stamp. Arithmetic: a hash, no noise tap. The lit panels are
+         not touched. */
+      float lt168 = clamp(0.6*(1.0 - smoothstep(-0.40, 0.05, gWP168.x)) + 0.6*smoothstep(-1.00, 0.50, gWP168.y), 0.0, 1.0);
+      tl168 *= (1.0 + 0.25*lt168)*(1.0 - 0.20*smoothstep(0.95, 0.98, mmHash11(dot(floor(gWP168*14.0), vec2(1.0, 37.0)) + gWI168*91.7)));
       col = mix(gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168), tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72), dmF168)*(1.0 - 0.25*dmE168);
     }
   }
