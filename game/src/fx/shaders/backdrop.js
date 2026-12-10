@@ -14254,10 +14254,25 @@ float wallH(vec2 q, out float occ){
        now; outside it each was exactly 0, so the drawing is the same.) */
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
     float ghBev = 0.0;   // (repair 167c D: the head's arch, its moonward bevel)
+    /* ROUND 61 REPAIR 167e A: THE TRACERY A CLEAN LINE. All four 167d
+       judges: "the tracery stair-steps", "flat, angular light blocks with
+       stair-stepped edges". Each line of the head was a smoothstep from its
+       edge over ghPx, the larger of the wall's two pixel sizes times 0.85
+       -- under a pixel across, so a raking spoke came back as a staircase,
+       and on the receding walls, where a pixel spans far more of the wall
+       across than up, the rings stepped in blocks. Each line is drawn by its
+       coverage now: a 1.25 px linear ramp, measured in the pixel ACROSS
+       that line (its normal against the wall's two pixel sizes), centred
+       where the old ramp was half-way -- the same weight, the same iron
+       core, only the edge changed. (And the relief stands down over the
+       head: see the pen, below.) */
+    vec2 ghAA = vec2(max(gAAx, 1e-4), max(gAAy, 1e-4))*1.25;
+    float ghHw = 0.5*ghPx;
     if (q.y >= ghSP) {
       /* the arch head: rib, the fan from its ring, the roundel in the spandrel */
-      ghArc = 1.0 - smoothstep(0.065, 0.065 + ghPx, abs(ghRr - ghR));
-      ghRing = 1.0 - smoothstep(0.035, 0.035 + ghPx, abs(ghRr - ghR*0.36));
+      float ghPr = length(ghA*ghAA)/max(ghRr, 1e-4);   // (a ring's pixel, across it)
+      ghArc = clamp((0.065 + ghHw - abs(ghRr - ghR))/ghPr + 0.5, 0.0, 1.0);
+      ghRing = clamp((0.035 + ghHw - abs(ghRr - ghR*0.36))/ghPr + 0.5, 0.0, 1.0);
       /* (repair 167c D: the arch's edge turned to the moon, high to the
          left, the pixel inside it -- the outer edge where the arch's
          outside faces the moon, the inner where its inside does) */
@@ -14280,18 +14295,25 @@ float wallH(vec2 q, out float occ){
       ghAng = dot(step(0.0, ghCr), vec4(1.0)) + step(0.0, -ghA.x);
       vec4 ghCa = abs(ghCr);
       float ghInHead = step(ghRr, ghR);
-      ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, min(min(min(ghCa.x, ghCa.y), min(ghCa.z, ghCa.w)), min(abs(ghA.x), abs(ghA.y)))))
+      /* (167e A: the spokes' pixels across each of the four raked lines,
+         and the upright's and the springing's) */
+      vec4 ghPf = sqrt(vec4(0.25, 0.75, 0.75, 0.25)*ghAA.x*ghAA.x + vec4(0.75, 0.25, 0.25, 0.75)*ghAA.y*ghAA.y);
+      vec4 ghCf = clamp((0.022 + ghHw - ghCa)/ghPf + 0.5, 0.0, 1.0);
+      vec2 ghCu = clamp((0.022 + ghHw - abs(ghA))/ghAA + 0.5, 0.0, 1.0);
+      ghFan = max(max(max(ghCf.x, ghCf.y), max(ghCf.z, ghCf.w)), max(ghCu.x, ghCu.y))
             * step(ghR*0.36, ghRr)*ghInHead;
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
-        ghRound = (1.0 - smoothstep(0.035, 0.035 + ghPx, abs(ghSr - 0.30)))
-                + (1.0 - smoothstep(0.025, 0.025 + ghPx, abs(ghSr - 0.13)))
-                + (1.0 - smoothstep(0.018, 0.018 + ghPx, min(min(abs(ghS.x), abs(ghS.y)), abs(abs(ghS.x) - abs(ghS.y))*0.70711)))*step(0.13, ghSr)*step(ghSr, 0.30);
+        float ghPs = length(ghS*ghAA)/max(ghSr, 1e-4);
+        vec3 ghCs = clamp((vec3(0.035, 0.025, 0.018) + ghHw - vec3(abs(ghSr - 0.30), abs(ghSr - 0.13), abs(abs(ghS.x) - abs(ghS.y))*0.70711))
+                          /vec3(ghPs, ghPs, 0.70711*length(ghAA)) + 0.5, 0.0, 1.0);
+        vec2 ghCx = clamp((0.018 + ghHw - abs(ghS))/ghAA + 0.5, 0.0, 1.0);
+        ghRound = ghCs.x + ghCs.y + max(max(ghCx.x, ghCx.y), ghCs.z)*step(0.13, ghSr)*step(ghSr, 0.30);
       }
       /* the iron frieze under the eaves, and its cresting of fleurs */
       ghFr = mmBand(q.y, uCeil - 0.30, uCeil - 0.04);
-      ghFrQ = (1.0 - smoothstep(0.018, 0.018 + ghPx, abs(fract(ghU/0.35) - 0.5)*0.35 - 0.0))*mmBand(q.y, uCeil - 0.26, uCeil - 0.08);
+      ghFrQ = clamp((0.018 + ghHw - abs(fract(ghU/0.35) - 0.5)*0.35)/ghAA.x + 0.5, 0.0, 1.0)*mmBand(q.y, uCeil - 0.26, uCeil - 0.08);
     }
     float ghHeadIron = clamp(ghArc + ghRing + ghFan + ghRound + ghFr, 0.0, 1.0)*ghHeadZ;
     /* ...and under the springing a band of small roundel lights between two
@@ -14303,9 +14325,11 @@ float wallH(vec2 q, out float occ){
       ghBandZ = mmBand(q.y, ghBy - 0.24, ghBy + 0.24)*ghTop*clear*(1.0 - ghHeadZ);
       vec2 ghRq = vec2(mod(ghU + 0.175, 0.35) - 0.175, q.y - ghBy);
       float ghRqL = length(ghRq);
-      ghBandI = (1.0 - smoothstep(0.024, 0.024 + ghPx, abs(abs(q.y - ghBy) - 0.22)))
-              + (1.0 - smoothstep(0.020, 0.020 + ghPx, abs(ghRqL - 0.125)))
-              + (1.0 - smoothstep(0.016, 0.016 + ghPx, abs(ghRq.x) - 0.0))*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
+      /* (167e A, C: the rings and the transoms and uprights between them by
+         their coverage, as the head's) */
+      ghBandI = clamp((0.024 + ghHw - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
+              + clamp((0.020 + ghHw - abs(ghRqL - 0.125))/(length(ghRq*ghAA)/max(ghRqL, 1e-4)) + 0.5, 0.0, 1.0)
+              + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
          way through the cast-iron frieze". Its two transoms' tops take the
@@ -14316,6 +14340,12 @@ float wallH(vec2 q, out float occ){
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
+    /* (167e A: and over the head and the roundel band the relief stands
+       down, as the pen does along every bar: read out of 2x2 quads, the
+       iron's step came back beside each raking spoke and ring as a row of
+       dark teeth a pixel out from its ink -- the stair-steps at 3x. The
+       iron is drawn by its ink; the glass there is flat) */
+    gPen = max(gPen, step(ghBy - 0.30, q.y)*ghTop*clear);
     /* the RIB between bays, the full height, and its scrolled bracket */
     float ghRibW = 0.085;
     float ghRibD = abs(ghBx) - (ghBW*0.5 - ghRibW);
