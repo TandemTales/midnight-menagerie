@@ -496,7 +496,20 @@ float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own d
    three ogees on the axis drawn whole, 0 to 3 ogees up (2.73 cells), a
    margin of plain ground under the rail and over the foot, a fleur only in
    a cell on the axis (those at the sides would be sliced by the bead). */
-float mmDm168(vec2 c){
+/* (168h buy-back: the ogee a pixel's fleur lies in, found once -- the read a
+   pixel toward the light (main()) takes the same cell, moved by the same
+   step, and a pixel and its neighbour toward the light lie in one ogee
+   wherever a fleur is near, so not one pixel changes) */
+vec2 gDmG168 = vec2(0.0);
+vec2 mmDmG168(vec2 c){
+  float yo168 = c.y*1.0989;
+  vec2 ga168 = vec2(c.x - floor(c.x + 0.5), (fract(yo168) - 0.5)*0.91);
+  vec2 gb168 = vec2(fract(c.x) - 0.5, (yo168 - floor(yo168 + 0.5))*0.91);
+  vec2 g = abs(ga168.x) + abs(ga168.y)*1.0989 < abs(gb168.x) + abs(gb168.y)*1.0989 ? ga168 : gb168;
+  g.y += 9.0*max(step(0.25, abs(c.x - g.x)), step(1.5, abs(yo168 - g.y*1.0989 - 1.5)));
+  return g;
+}
+float mmDm168(vec2 c, vec2 g){
   float yo168 = c.y*1.0989;                // (the ogee 0.91 of a cell tall, a cell wide)
   float ks168 = 1.7262*cos(3.14159*yo168);
   float ss168 = 0.5*sin(3.14159*yo168);
@@ -506,10 +519,6 @@ float mmDm168(vec2 c){
      -- so each end is a sharp point, not a flat cap as wide as the
      crossing, which a lit edge would draw as a dash) */
   d = max(d, (max(-c.y, c.y - 2.73) + 0.579*abs(c.x - floor(c.x + 0.5)))*0.866 - 0.00909);
-  vec2 ga168 = vec2(c.x - floor(c.x + 0.5), (fract(yo168) - 0.5)*0.91);
-  vec2 gb168 = vec2(fract(c.x) - 0.5, (yo168 - floor(yo168 + 0.5))*0.91);
-  vec2 g = abs(ga168.x) + abs(ga168.y)*1.0989 < abs(gb168.x) + abs(gb168.y)*1.0989 ? ga168 : gb168;
-  g.y += 9.0*max(step(0.25, abs(c.x - g.x)), step(1.5, abs(yo168 - g.y*1.0989 - 1.5)));
   /* ROUND 61 REPAIR 168g B: A TRUE FLEUR-DE-LIS. 168f's judges: the fleur
      "a crude stamped blob that reads as a crown or glyph" (judge 2),
      "little tridents" (judge 1). Drawn solid now, as a woven figure is, in
@@ -538,7 +547,8 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
   vec2 c = q / cell;
 #if MM_P168
   if (gDmO168 > 0.5) {
-    gDmD168 = mmDm168(c);   // (168h A: the six fields read the distance alone, and draw it by coverage)
+    gDmG168 = mmDmG168(c);
+    gDmD168 = mmDm168(c, gDmG168);   // (168h A: the six fields read the distance alone, and draw it by coverage)
     return vec2(0.0);
   }
   /* (round 61 repair 168g buy-back: the parlour is the Foyer's, and the
@@ -16935,7 +16945,7 @@ void main(){
       vec2 lp168 = normalize(vec2(ld.x*gWS168, ld.y));
       float ap168 = max(dq.x, dq.y)/uDamCell;
       float i1 = clamp(1.22 - gDmD168/ap168, 0.0, 1.0);
-      float d2168 = mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168);
+      float d2168 = mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168, gDmG168 + lp168*ap168);
       float i2 = clamp(1.22 - d2168/ap168, 0.0, 1.0);
       /* (168h B: in the two lit fields the lit edge is read a pixel and a
          half toward the light -- the distance's own step carried on half a
