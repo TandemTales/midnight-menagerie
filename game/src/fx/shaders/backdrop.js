@@ -14492,10 +14492,37 @@ float wallH(vec2 q, out float occ){
       float ghRqL = length(ghRq);
       /* (167e A, C: the rings and the transoms and uprights between them by
          their coverage, as the head's) */
-      ghBandI = clamp((0.024 + ghHw - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
-              + clamp((0.020 + ghHw - abs(ghRqL - 0.125))/(length(ghRq*ghAA)/max(ghRqL, 1e-4)) + 0.5, 0.0, 1.0)
-              + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
+      /* ROUND 61 REPAIR 167f B: THE RINGS JEWELLED. Judges of 167e: "a
+         plain repeated O with no cast ornament, and on the far side returns
+         it goes dark", "A lost quatrefoil or bead between the rings, drawn
+         crisply", "heavy black outlines with no gilding". At each joint
+         between two rings a gilt BEAD, cast on the iron, drawn by its
+         coverage as the rings are, lit gold on its top-left where it faces
+         the moon and the deeper ochre below; and each ring a thin gilt line
+         just inside its iron on the side whose inner face looks to the moon,
+         so the ring is cast iron with its gold. And the weight held: the
+         rings and the transoms took half of the wall's LARGER pixel as their
+         added width, which on a receding return is the width across the wall
+         -- so there each ring was a fat dark disc, the transoms thick, and
+         the frieze went dark. Each takes half of the pixel ACROSS itself now
+         (on the back wall the same number). */
+      vec2 ghAAt = vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
+      float ghPrT = length(ghRq*ghAAt)/max(ghRqL, 1e-4);   // (a ring's true pixel, across it)
+      vec2 ghHw2 = 0.5*max(0.85*vec2(ghPrT, ghAAt.y), 0.010);
+      vec2 ghJq = vec2(ghRq.x - sign(ghRq.x)*0.175, ghRq.y);   // (from the joint between two rings)
+      float ghJl = length(ghJq);
+      float ghCj = clamp((0.056 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);
+      ghBandI = clamp((0.024 + ghHw2.y - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
+              + clamp((0.020 + ghHw2.x - abs(ghRqL - 0.125))/(1.25*ghPrT) + 0.5, 0.0, 1.0)
+              + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21)
+              + ghCj;
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      /* (the bead's lit half and its ochre; the ring's inner line, a pixel
+         inside its iron where its inner face looks to the moon) */
+      float ghBl = ghCj*clamp(0.5 + 30.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);
+      float ghUi = (ghRqL - 0.105 + ghHw2.x)/ghPrT;
+      float ghRi = 0.55*clamp(min(1.05, ghUi + 0.5) - max(0.25, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
+                 *clamp(-0.15 - 15.5*dot(ghRq, vec2(-0.55, 0.835)), 0.0, 1.0);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
          way through the cast-iron frieze". Its two transoms' tops take the
          arches' bevel -- the roundels' own edges cost the link budget more
@@ -14503,8 +14530,8 @@ float wallH(vec2 q, out float occ){
       float yT = q.y - ghBy;
       float uT = (0.024 + 0.22*sign(yT) - yT)/ghPx;
       vec2 cT = clamp(min(vec2(min(1.0, 0.048/ghPx - 0.8), min(2.0, 0.048/ghPx + 0.3)), uT + 0.5) - max(vec2(0.0, 1.0), uT - 0.5), 0.0, 1.0);   // (167e C: lit, and the transom's shadow side; one vector line)
-      ghBevBO = cT.y*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
-      ghBevB = (cT.x)
+      ghBevBO = (cT.y + ghCj - ghBl)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      ghBevB = (cT.x + 1.3*ghBl + ghRi)
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
