@@ -35414,6 +35414,32 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define MA165L 3.5
 #define KU165L 0.15
 #define MX165L 0.120
+/* ROUND 61 REPAIR 165m B: A MASS LIT FROM WHAT LIGHTS IT. 165l's judges: its
+   lit masses "evenly scattered, so they don't follow the moon or the lamps";
+   warm by the lamp and a cool moonlit green away from it; "an olive or lime
+   cast on some". So a mass's crown is turned toward the light that reaches
+   it -- toward the lamps' side as far as the lamps reach the pixel (lw,
+   their light over LA165M rising to LB165M), and elsewhere up toward the
+   moon, which stands right of every view into the maze (MO165M) -- and it
+   takes 165l's gain and more: KW165M more where a lamp reaches it and
+   KM165M more where only the moon does (the dark faces' crowns lifted),
+   its ceiling raised as much so the crowns are brighter and never burnt,
+   KT165M more toward the face's top, where the two lights meet the cut;
+   its colour a step toward yellow-green (CW165M) in a lamp's reach and a cool
+   moonlit green (CC165M) out of it, green held over blue so it is never mint;
+   and about one mass in four olive (CO165M) or lime (CL165M) by its hash.
+   Together a factor over one on 165l's crown light (each colour's own
+   lightness about one), so no crown is lower */
+#define LA165M 0.05
+#define LB165M 0.30
+#define MO165M 0.40
+#define KW165M 0.45
+#define KT165M 0.35
+#define KM165M 0.20
+#define CW165M vec3(1.14, 1.04, 0.60)
+#define CC165M vec3(0.84, 1.03, 0.96)
+#define CO165M vec3(1.12, 0.99, 0.58)
+#define CL165M vec3(1.04, 1.08, 0.52)
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
    judge, the hedge room's back wall: "a green slab covered in identical
    round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
@@ -56217,7 +56243,15 @@ void main(){
     /* (ROUND 61 REPAIR 165l A: the big masses' crowns and undersides, on their
        clusters -- the rims the most -- after every lift, so a mass in a face
        the lamps leave dark carries the same form at its lower key) */
-    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*clamp(0.50 + 0.80*dot(gMd165m, vec2(-0.36, 0.93)), 0.0, 1.0)*(0.30 + 0.70*min(gTf101LP, 1.5)) - KU165L*gMi165m*smoothstep(-0.30, -0.85, gMd165m.y)*min(gTf101LP, 1.0))*min(MX165L/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    /* (ROUND 61 REPAIR 165m B: the crown toward the lamps where they reach,
+       toward the moon elsewhere; warmer and brighter in a lamp's reach and
+       toward the face's top, cool green away, a few olive or lime) */
+    float lw165m = smoothstep(LA165M, LB165M, mmLum(diff)/max(leafK, 0.1));
+    vec2 ld165m = normalize(vec2(mix(MO165M, 0.80*clamp(2.5*lSide, -1.0, 1.0), lw165m), 0.92));
+    float ca165m = fract(gMh165m*7.7);
+    vec3 tc165m = mix(mix(CC165M, CW165M, lw165m), ca165m > 0.88 ? CO165M : CL165M, 0.60*step(0.76, ca165m));
+    float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
+    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*clamp(0.50 + 0.80*dot(gMd165m, ld165m), 0.0, 1.0)*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m - KU165L*gMi165m*smoothstep(-0.30, -0.85, gMd165m.y)*min(gTf101LP, 1.0))*min(MX165L*kg165m/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
 #endif
   }
 #endif
