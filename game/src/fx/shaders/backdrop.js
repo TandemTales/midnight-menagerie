@@ -2165,8 +2165,8 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
      take the iron's gilt bevel, a line of coverage under each top edge) */
 #if MM_R25W == 3
   float pxR = max(dqm, 1e-4);
-  gRailBv167 = mmCov3((FL + 1.04 - q.y)/pxR, -gDq167.zw/pxR, 0.0, min(1.4, 0.10/pxR - 0.8))
-             + 0.75*mmCov3((FL + 0.07 - q.y)/pxR, -gDq167.zw/pxR, 0.0, min(1.4, 0.07/pxR - 0.8));
+  gRailBv167 = vec3(mmCov167((FL + 1.04 - q.y)/pxR, 0.0, min(1.4, 0.10/pxR - 0.8))
+             + 0.75*mmCov167((FL + 0.07 - q.y)/pxR, 0.0, min(1.4, 0.07/pxR - 0.8)));   // (level, mid-frame: the lens barely moves it)
 #endif
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
@@ -14242,8 +14242,8 @@ float wallH(vec2 q, out float occ){
          each a line of coverage 1.4 px inside the iron's edge) */
       float fA = dot(ghA, vec2(-0.55, 0.835))/max(ghRr, 1e-4);
       vec2 dsA = (ghA.x*gDq167.xy + ghA.y*gDq167.zw)/max(ghRr, 1e-4)/ghPx;
-      ghBev = mmCov3((0.065 - sA)/ghPx, -dsA, 0.0, 1.4)*(0.65 + 0.35*smoothstep(-0.20, 0.60, fA))
-            + mmCov3((0.065 + sA)/ghPx, dsA, 0.0, 1.4)*smoothstep(0.10, 0.60, -fA);
+      ghBev = mmCov3((0.065 - sA)/ghPx, -dsA, 0.0, 1.4)*(0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0))
+            + mmCov3((0.065 + sA)/ghPx, dsA, 0.0, 1.4)*clamp(-2.0*fA - 0.2, 0.0, 1.0);   // (ramps, not smoothsteps: the link budget)
       ghAng = atan(ghA.y, ghA.x);
       float ghInHead = step(ghRr, ghR);
       ghFan = (1.0 - smoothstep(0.022, 0.022 + ghPx, abs(fract(ghAng/0.5236 + 0.5) - 0.5)*0.5236*ghRr))
@@ -14274,11 +14274,12 @@ float wallH(vec2 q, out float occ){
               + (1.0 - smoothstep(0.016, 0.016 + ghPx, abs(ghRq.x) - 0.0))*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21);
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
-         way through the cast-iron frieze". Its two transoms' tops and each
-         roundel's edge where it faces the moon take the arches' bevel) */
+         way through the cast-iron frieze". Its two transoms' tops take the
+         arches' bevel -- the roundels' own edges cost the link budget more
+         than they gave and are left) */
       float yT = q.y - ghBy;
       ghBevB = (mmCov3((0.024 + 0.22*sign(yT) - yT)/ghPx, -gDq167.zw/ghPx, 0.0, min(1.4, 0.048/ghPx - 0.8))
-             + mmCov3((0.145 - ghRqL)/ghPx, -(ghRq.x*gDq167.xy + ghRq.y*gDq167.zw)/max(ghRqL, 1e-4)/ghPx, 0.0, min(1.2, 0.040/ghPx - 0.6))*smoothstep(0.10, 0.60, dot(ghRq, vec2(-0.55, 0.835))/max(ghRqL, 1e-4))*step(abs(yT), 0.20))
+             )
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
