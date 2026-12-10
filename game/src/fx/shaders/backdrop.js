@@ -57611,12 +57611,17 @@ void main(){
              * clamp((vUv.y - 0.172)/pxv169 + 0.5, 0.0, 1.0)*clamp((0.856 - vUv.y)/pxv169 + 0.5, 0.0, 1.0);
       pl169 = clamp((0.126 - vUv.y)/pxv169 + 0.5, 0.0, 1.0);
     }
+    /* (round 61 repair 169e, the link budget: the pane's shelf and column and
+       the light's side across the case found once, here, for the contents,
+       the lip and the glass below -- each was found again in each of them) */
+    float rP169 = min(floor((vUv.y - 0.172)/0.171), 3.0), sP169 = step(0.138, sxI);
+    float tw169 = clamp(0.5 + 0.5*sd169*(vUv.x - 0.5)/0.30, 0.0, 1.0);   // (169c A: 0 on the case's far side, 1 on its side toward the light)
     if (pin169 + pl169 > 0.0) {
       float Lc = L169*clamp(gCb169A/max(mmLum(albedo), 1e-4), 0.5, 4.0);
       Lc *= min(0.55*pow(Lc/(uPropMax*0.20), 0.40), 1.0);
       vec3  hu = col/max(Ln169, 1e-5);
      if (pin169 > 0.0) {
-      float rw = min(floor((vUv.y - 0.172)/0.171), 3.0);      // the shelf it stands on, 0-3
+      float rw = rP169;                                       // the shelf it stands on, 0-3
       float cH = 0.171*vSize.y;                               // metres, shelf to shelf
       float yS = (vUv.y - 0.172)*vSize.y - rw*cH;             // metres above its shelf
       float tp = max(1.8*mpp.y, 0.014);                       // a lit top, two pixels or more
@@ -57642,7 +57647,7 @@ void main(){
          umber, ochre, olive, amber glass, terracotta, bone -- lighter than
          the case's back, its top lit and, after the shoulder below, its
          edge on the side the light comes from (kE169). */
-      float sP = step(0.138, sxI), sg = vUv.x < 0.5 ? -1.0 : 1.0;
+      float sP = sP169, sg = vUv.x < 0.5 ? -1.0 : 1.0;
       float iS = 1.5 + sg*(0.5 + sP);                         // the pane, 0-3 from the left
       float hw = max(0.049*vSize.x - 0.014, 0.030);           // half the pane, to the middle of its bars, metres
       float hC = mmHash11(vSeed*3.91 + 0.27);
@@ -57770,7 +57775,7 @@ void main(){
          nothing behind it is darkened. */
       float lb = max(0.020, 0.55*mpp.y);
       float lp = step(lb, yS)*step(yS, lb + max(0.008, 1.3*mpp.y));
-      float lA = (1.70 + 0.40*clamp(0.5 + 0.5*sd169*(vUv.x - 0.5)/0.30, 0.0, 1.0))*(0.82 + 0.08*rw);
+      float lA = (1.70 + 0.40*tw169)*(0.82 + 0.08*rw);
       kI169 = mix(kI169, vec4(vec3(1.12, 1.00, 0.80), max(kI169.a, lA)), lp);
       kF169 = mix(kF169, max(kF169, 0.32*lA), lp);
       kH169 *= 1.0 - lp;
@@ -57846,14 +57851,13 @@ void main(){
        one grid, where the case's own bars stand (reliefH): one down each
        door's middle and one across at each shelf, inside the doors --
        never out over the stiles and the sides. */
-    float tw169 = clamp(0.5 + 0.5*sd169*(vUv.x - 0.5)/0.30, 0.0, 1.0);   // (169c A: 0 on the case's far side, 1 on its side toward the light)
     if (pin169 + pl169 > 0.0) {
       float lf169 = 0.55 + 0.45*f169*min(1.0, wA169*2.5);
       float Li169 = max(mmLum(col), 1e-5);
       float eO = kE169.x, gO = kE169.y;
       vec3  hK = mix(mix(col/Li169*kI169.rgb, kI169.rgb, kH169), vec3(1.25, 0.98, 0.72), 0.35*eO + 0.55*gO);
       col = mix(col, hK*max(mix(mix(kI169.a, 1.85, eO), 3.0, gO)*Li169, mix(mix(kF169, 0.60, eO), 0.95, gO)*pMx*lf169), pin169 + pl169);
-      float rP = min(floor((vUv.y - 0.172)/0.171), 3.0), sP = step(0.138, sxI);
+      float rP = rP169, sP = sP169;
       float hP = mmHash11(rP*5.3 + sP*1.7 + step(0.5, vUv.x)*3.1 + vSeed*4.1);
       vec2  gP = (vec2(vUv.x - 0.5, vUv.y)*vSize - vec2(sign(vUv.x - 0.5)*(0.089 + 0.098*sP)*vSize.x, (0.257 + 0.171*rP)*vSize.y));
       float sk = (gP.x + 0.55*gP.y - (hP - 0.5)*0.16)/(0.060 + 0.040*fract(hP*7.0));
