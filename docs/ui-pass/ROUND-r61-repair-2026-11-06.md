@@ -6077,3 +6077,39 @@ Named next:
 - **Held back:** C's glints and D's crown lobes (`09c6f338`), when a buy-back makes room.
 
 Merged as `721f8da2` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's captures match the branch's after exactly in all three greenhouse rooms (0 px changed by the merge beyond the branch's own); the foyer differs from the branch's before only by 168e's and 168f's parlour pixels and is 0 px against 168f's merged tip; a repeat conservatory capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair167d-judge1..4.md` and `-key.json`.
+## Repair 171d: the churchyard's dead corners lifted, the roots drawn, the path's edge spilled over, the tufts varied (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171d.md`, from 171c's judges: the path's edge a ruled line with a thin bright rim, the tufts one stamp, the roots soft brown smears, the dead corners black. Branch `ui/r61-repair171d`, four commits on `a9e19a9a`, in the graveyard floor program (`game/src/fx/shaders/backdrop.js`) and the graveyard props' moon-shadow cap (`game/src/fx/backdrop.js`). No new variant and no new noise taps; the hedge floor's HLSL is byte-identical to TIP.
+
+- **A, `e07531a8`: the path's edge.** 171c's clump blades were laid in ground metres along the walk, so they went sub-pixel and showed as dark ticks in the kerb's pale colour; its "thin bright rim" was r35Edge lighting the kerb's anti-aliased back edge. Now one clump per 0.26 m stride (at least 14 px), in about 3 strides in 5, reaching 9-16 cm over the stone; blades at least 2.6 px apart, leaning, lit at the lawn's tuft value, the kerb colour cleared under them. Between clumps a drawn stone lip: a lit top 1.5 px, a darker riser to 4 px, broken where a clump crosses.
+- **B, `36122b95`: the tufts (graveyard only).** One in five a big clump where a pixel is under about 1 cm (x1.9, 25% wider, 3 more blades); one in three small and low (x0.5, 0.55 height). Three albedo greens (warm olive, grey-green, the lawn's own); the pale tip on one in three plus the seed-stem straw.
+- **C, `79e79c6d`: roots and dead corners.** The yews' roots thinner and tapered, a lit far edge, a darker grey-brown body, no ruts, stones or lip under them; the gate's lower-right smear a curved root. A deep-moss add (0.020, 0.027, 0.012) on the dark lawn, gated on the lawn's own darkness. The graveyard props without their own moon-shadow cap capped at 0.34.
+- **Buy-back, `92e7f03b`.** Two (1 - rt171) factors that never reach a pixel dropped; the big clump's pxW gate hoisted out of the unrolled loop. 0 px over 8 in all four rooms; link unchanged.
+
+**Measured, TIP -> 171d (actors and motes off).**
+
+| room | floor mean | share under 8 | gap median | local contrast |
+|---|---|---|---|---|
+| gate L | 29.6 -> 34.4 | 10.8 -> 4.2% | 22.3 -> 28.0 | 8.7 -> 8.5 |
+| gate R | 26.1 -> 30.9 | 11.9 -> 4.3% | 21.8 -> 27.5 | 9.0 -> 8.6 |
+| yard | 38.7 -> 43.7 | 5.1 -> 1.1% | 33.6 -> 38.2 | 14.7 -> 13.3 |
+| plots | 32.9 -> 39.0 | 14.4 -> 5.9% | 27.1 -> 33.3 | 16.0 -> 15.4 |
+
+- **Dead corners (share under 8):** gate bottom-left 15.3 -> 3.7%, plots bottom-right 54.9 -> 22.4%, plots far-left 76.3 -> 35.4%, yard foot 65.7 -> 28.9%; nothing darker.
+- **The edge:** grass crossing it 9-25% -> 30-40% of its length; reach p90 2-3 -> 3-12 px. The brief's 2x straightness target was missed (residual sd x1.08-1.59).
+- **Tufts:** count up in every room (gate 753 -> 898); size spread up in gate and plots.
+- **The moon-shadow step** held or grew: gate 16.5 -> 17.9, yard 12.6 -> 14.9, plots 13.7 -> 16.1.
+- **Elsewhere:** 0 px off the floor in gate and yard, 58 px of near-black lawn under the plots' ledge; foyer control 0 px; a repeat yard capture 10 px.
+- **Budget:** slots 2750 -> 2843 (+3.4%); link paired x1.057 over 48 alternated rounds (1.54-1.72 -> 1.64-1.81 s), over the brief's +5%; accepted, as 171c's x1.113 was, at under 2 s.
+- **Risk the builder named:** at gate R a few blades lie nearly flat on the stone and show as thin pale-teal streaks at 3x. No judge named them.
+
+**Paired blind, unprimed, four judges: 12-0 for 171d, eight votes by 2.** "A smears it with broad soft dark and rust-brown blotches, while B draws crisp, thin roots with a lit edge over grass that holds its value right to the frame" (judge 4, gate); "lifts the dead black pools out of the lawn ... The lit side stays where it was" (judge 3); B "lifts the black pools ... to grass you can read without going milky" (judge 2).
+
+**Named next:**
+- the roots with body: a thick base at a tree, stone or mound, a taper, a fork, knuckles, a lit top (all four: "they read as cables"), and none starting from the frame edge as a fragment (judges 2, 3);
+- the near-floor tufts varied in stamp, size and tilt so the bottom band stops tiling (judges 2, 3, 4), with a few large foreground weeds or flowers (judge 3);
+- the path's edge still a hard diagonal between the tufts (judge 3);
+- the pale headstone's moss base a flat pasted strip (judge 4).
+- Cast or contact shadows under the stones and tombs (all four) and a lit pool by each lantern (judge 2): not done, by the standing rule.
+
+Merged as `f60ce33a` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's captures match the branch's after in all three graveyard rooms (2 px off the branch's change in the gate, 0 in the yard and plots); the foyer differs from the branch's before only by 168f's parlour pixels and is 0 px against 169d's merged tip; a repeat yard capture 10 px, as the builder's own repeat. Pairs: `docs/ui-pass/PAIRED-r61-repair171d-judge1..4.md` and `-key.json`.
