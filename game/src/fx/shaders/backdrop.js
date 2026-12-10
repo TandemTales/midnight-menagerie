@@ -14780,26 +14780,16 @@ float wallH(vec2 q, out float occ){
            in main() off the distance's own derivatives, in uniform control
            flow (a distance is smooth across a quad). */
         float vS = 0.0;   // (the nearest crown's leaf mass's own step)
-        float nr167 = 0.0;   // (repair 167d D: the pixel's crown is one of the nearer)
         {
           float c = floor(gx/3.6);
           float th = mmHash11(c*1.37 + 3.1), th2 = fract(th*7.13 + 0.3), th3 = fract(th*3.91 + 0.21);
-          /* ROUND 61 REPAIR 167d D: THE GARDEN'S EDGES. Judges 1, 2 and 4 of
-             167c: "still a flat stencil behind the glass"; "edges, a little
-             moonlit leaf ... depth with nearer and farther layers". One crown
-             in three (by its own hash, the smaller ones) stands a step
-             nearer: a fifth larger, its moon rim brighter (main()); and
-             every crown's outer edge is broken by its LEAVES, a lobe every
-             few centimetres round it, each its own depth, 1-3 px -- the
-             edge a distance still, so it stays crisp and has no halo. */
-          float nr = step(th3, 0.55)*step(0.40, fract(th*4.70 + 0.13));
           float kd = floor(3.0*fract(c*0.618034 + 0.30));
           float tC = step(abs(kd - 1.0), 0.5), tW = step(1.5, kd);
           float sg = step(0.5, th2)*2.0 - 1.0;
           float u = gx - (c + 0.5)*3.6 - (th2 - 0.5)*0.6;
           /* the crown: the broadleaf's, the cypress's, tall and narrowing, or the weeping dome's */
           vec2 rr = mix(mix(vec2(1.02 + 0.28*th2, 0.68 + 0.20*th), vec2(0.40 + 0.12*th2, 1.25 + 0.55*th), tC),
-                        vec2(1.10 + 0.25*th2, 0.85 + 0.20*th), tW)*(0.80 + 0.45*th3 + 0.20*nr);
+                        vec2(1.10 + 0.25*th2, 0.85 + 0.20*th), tW)*(0.80 + 0.45*th3);
           float yc = mix(mix(3.85 + 1.20*th, 4.25 + 0.55*th, tC), 3.55 + 0.40*th, tW);
           vec2 v = vec2(u, gy - yc);
           v.x *= 1.0 + 0.6*tC*max(v.y, 0.0);
@@ -14822,8 +14812,7 @@ float wallH(vec2 q, out float occ){
           float hL = fract(floor(f1)*0.618 + th*7.0);
           d -= (0.07 + 0.13*hL)*(1.0 - 0.55*tC)*sqrt(max(1.0 - l1*l1, 0.0))
              + (0.05 - 0.02*tC)*(1.0 - abs(2.0*f2 - 1.0)) - 0.125
-             + tW*0.12*step(v.y, 0.0)*(1.0 - abs(2.0*fract(u*3.4 + th*3.0) - 1.0))   // (the weeping skirt's strands)
-             + (0.016 + 0.030*fract(floor(fa*(16.0 + 9.0*tC))*0.618 + th*3.0))*(1.0 - abs(2.0*fract(fa*(16.0 + 9.0*tC) + th*11.0) - 1.0));   // (167d D: its leaves)
+             + tW*0.12*step(v.y, 0.0)*(1.0 - abs(2.0*fract(u*3.4 + th*3.0) - 1.0));   // (the weeping skirt's strands)
           /* its trunk, from behind the wall up into the crown */
           float xt = u - 0.05*sg*(gy - 2.6);
           float dT = max(abs(xt) - 0.10 + 0.012*(gy - 2.6), gy - yc + 0.3*rr.y);
@@ -14831,7 +14820,6 @@ float wallH(vec2 q, out float occ){
           float pT = step(dT, d);
           d = min(d, dT) + 1e3*step(th, 0.18);
           vS = hL*step(0.62, lv)*(1.0 - pT)*step(d, dS);
-          nr167 = nr*step(d, dS);
           dS = min(dS, d);
         }
         float pc = floor(gx/7.7);
@@ -14849,7 +14837,6 @@ float wallH(vec2 q, out float occ){
         float dF = max(abs(fs)*0.8976*pr - 0.04 - 0.80*clamp(pr/LF, 0.0, 1.0)*(1.0 - clamp(pr/LF, 0.0, 1.0)), pr - LF) + kz;
         dP = min(dP, dF) + 1e3*step(hp, 0.35);
         vS *= step(dS, dP);
-        nr167 *= step(dS, dP);
         dS = min(dS, dP);
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
         /* the sky lights the glass a little, most toward the top; where the
@@ -14863,7 +14850,7 @@ float wallH(vec2 q, out float occ){
            its band here, its facing in main(); its light the sky's own, more) */
         gGhDS = dS;
         gGhRimB = sil*clamp((dS + 2.0*gpx)/gpx, 0.0, 1.0)*(1.0 - 0.55*mist)*g167*step(dS, dW167 - 1e-4);   // (not the wall's coping: no ruled line)
-        gGhRimC = (sky*1.6 + vec3(0.012, 0.016, 0.022))*(1.0 + 0.70*nr167);   // (167d D: a nearer crown's rim the brighter)
+        gGhRimC = sky*1.6 + vec3(0.012, 0.016, 0.022);
       }
       gGhR = r167*g167;
       gGhLk = kLk*g167;
