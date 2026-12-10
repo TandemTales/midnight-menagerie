@@ -19896,6 +19896,7 @@ void main(){
   float r171Hc = 0.0, r171Hh = 0.0;   // (repair 171b C: a tuft's cover here and its hue's hash)
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
   vec3 r171Tr = vec3(1.0); float r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
+  vec3 r171eH = vec3(1.0); float r171eA = 0.0;   // (repair 171e A: a root's bark, shaded, as a colour under the light; and how much of the pixel is root)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -20221,27 +20222,75 @@ void main(){
            third of a radian apart, so a pixel is near at most one of them --
            that one is found by its angle and drawn, not all eight looped
            over: the loop was half a millisecond of the Graveyard's fight) */
+        /* (ROUND 61 REPAIR 171e A -- 171d's judges, all four: the roots "read
+           as cables", "uniform-width black strokes ... with no taper or lit
+           top", "start and stop in the grass with no source", "run edge to
+           edge in parallel lines", and the gate's left ones "enter from the
+           frame's left edge as fragments". Each old yew is felled now and its
+           STUMP is in the lawn, sawn flush, and its five roots grow FROM it,
+           no two of them alike in heading, each its own length: thick at the
+           stump and tapering to a quarter of that before it dives under the
+           turf, two
+           knuckles swelling it, a slow meander, and ONE fork, a branch off
+           its side at 23 degrees. Across each, a round thing lit from the
+           moon's side: its body umber bark, moss on its top in places, a
+           lit pixel along the edge that faces the moon and its underside a
+           step darker -- drawn on the root alone, nothing laid on the grass) */
         float rt171 = 0.0;   // (171d C: 1 where a yew's root is the nearest)
-        for (int t = 0; t < 2; t++){
-          float sd = t == 0 ? -1.0 : 1.0;
-          vec2 an = vec2(sd*6.4, 6.0 + 2.0*float(t));        // (eye metres: across, ahead)
-          vec2 v = vec2(cY, aY) - an;
-          if (dot(v, v) > 30.0) continue;
-          float base0 = (t == 0 ? 0.0 : 3.14159);
-          float av = atan(v.y, v.x) - base0;
-          av = av - 6.28318*floor((av + 3.14159)/6.28318);  // into -pi..pi
-          float fk = clamp(floor(av/0.34 + 1.5 + 0.5), 0.0, 3.0);
-          float ang = (fk - 1.5)*0.34 + base0 + 0.10*sin(fk*2.3 + float(t));
-          vec2 dir = vec2(cos(ang), sin(ang));
-          float L = 3.6 + 1.6*mmHash11(fk*3.7 + float(t)*5.1);
+        vec3 r171eX = vec3(0.0);   // (171e A: across the nearest root or crown -- x from one edge -1 to the other 1, y how far its x = 1 side faces the moon, z 1 on a crown)
+        {
+          float t = step(0.35, cY);   // (the yew on this pixel's side: a root of the other never reaches past the walk)
+          float mr = 1.0 - 2.0*t;                     // (the right yew's fan the left's, mirrored)
+          vec2 v = vec2(cY, aY) - mix(vec2(-2.9, 6.3), vec2(3.6, 6.6), t);   // (eye metres: across, ahead -- from its crown)
+          float rv2 = dot(v, v);
+          if (rv2 < 20.0) {
+          /* (its five roots' headings, laid for the picture: two of them
+             steep toward the eye, where a heading turns fastest on the
+             screen, so no two run alike there -- the nearest root by its
+             heading is found by four half-planes, past -1.28, -0.95, -0.57
+             and 0.455 radians, not a loop and no arc tangent) */
+          vec2 vm = vec2(mr*v.x, v.y);
+          float s1 = step(0.0, dot(vm, vec2(0.9580, 0.2867))), s2 = step(0.0, dot(vm, vec2(0.8134, 0.5817)));
+          float s3 = step(0.0, dot(vm, vec2(0.5396, 0.8419))), s4 = step(0.0, dot(vm, vec2(-0.4395, 0.8982)));
+          float fk = s1 + s2 + s3 + s4;
+          float hk = mmHash11(fk*3.7 + t*5.1);
+          float ang = -1.48 + 0.40*s1 + 0.26*s2 + 0.50*s3 + 1.55*s4 + 0.06*(hk - 0.5);
+          vec2 dir = vec2(mr*cos(ang), sin(ang));
+          vec2 nrm = vec2(-dir.y, dir.x);
+          float L = 2.0 + 1.6*fract(hk*7.3);
           float al = dot(v, dir);
           float a = clamp(al, 0.0, L);
-          vec2 nrm = vec2(-dir.y, dir.x);
-          float wig = 0.22*sin(a*1.7 + fk*2.1) + 0.10*sin(a*4.3 + fk);
-          float off = dot(v, nrm) - wig*smoothstep(0.0, 1.0, a);
-          float wd = 0.21*(0.85 + 0.30*fract(fk*0.618 + float(t)*0.37))*(1.0 - a/L)*clamp(0.30 + a/1.2, 0.0, 1.0);   // (ROUND 61 REPAIR 171d C: a ROOT again, not a way -- 171c's judges: "blurred rust stains, not drawn roots", "thick, blobby red roots ... need drawn, tapered root shapes". A forearm thick a metre out from its yew, tapering straight to a point at its end; 171's 0.42-wide way, rounded at its end, was the smear)   // (repair 171c C: and to nothing at its base too, over 1.6 m -- the four ways met there cut square)
-          if (al > 0.0 && al < L && abs(off) - wd < abs(sP) - hwP + 9.0*(1.0 - onP)) {
-            sP = off; hwP = wd; onP = 1.0; uP = al + 7.0*fk + 31.0*float(t); rt171 = 1.0;
+          float ph = fk*2.1 + t;
+          float wg = 0.17*sin(a*1.3 + ph)*clamp(a*1.54 - 0.23, 0.0, 1.0);   // (its meander, none at the crown)
+          float off = dot(v, nrm) - wg;
+          float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
+          float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
+          float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0));   // (four times as thick at the crown as at its end)
+          wd = max(wd, 0.8*mp)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
+          float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
+          /* its fork: a branch 23 degrees off it (the outermost root's away
+             from its neighbour, toward open lawn), from the fork on, measured
+             across and along the root it leaves, so it meanders with it */
+          float af = L*(0.42 + 0.12*fract(hk*11.0));
+          float sg = mr*mix(-0.389, sign(fract(hk*13.0) - 0.5)*0.389, s1);
+          float LB = (L - af)*0.80;
+          float alB = 0.921*(al - af) + sg*off;
+          float aB = clamp(alB, 0.0, LB);
+          float offB = 0.921*off - sg*(al - af);
+          float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp)*clamp((LB - aB)/0.12, 0.0, 1.0);
+          float dB = length(vec2(alB - aB, offB)) - wdB;
+          float uB = step(dB, dR);
+          dR = min(dR, dB);
+          off = mix(off, offB, uB); wd = mix(wd, wdB, uB); a = mix(a, af + aB, uB);
+          float ny = mix(nrm.y, 0.921*nrm.y - sg*dir.y, uB);   // (its across, turned with the branch)
+          /* the stump it grows from */
+          float rv = sqrt(rv2);
+          const float Rc = 0.27;
+          float uC = max(step(rv, Rc), step(rv - Rc, dR));   // (inside its rim the stump, the roots from its rim)
+          if (min(dR, rv - Rc) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
+            sP = mix(off, rv, uC); hwP = mix(wd, Rc, uC); onP = 1.0; uP = a + 7.0*fk + 31.0*t; rt171 = 1.0;
+            r171eX = vec3(sP/max(hwP, 1e-4), mix(ny, v.y*3.7, uC), uC);
+          }
           }
         }
         float pP = abs(sP) - hwP;
@@ -20250,7 +20299,7 @@ void main(){
         float brk = sin(w.x*3.1 + 1.0)*sin(w.y*2.3 + 0.4) + 0.35*sin(w.x*7.3 + w.y*5.1) + 0.55;
         float fwP = max((abs(dFdx(sP)) + abs(dyS))*0.75, 1e-4);   // (repair 171 buy-back: the way's one derivative -- its overhang, ruts and stones take their pixel from it)
         float trod = clamp(0.5 - pP/fwP, 0.0, 1.0)*onP*wkP
-                   * clamp(0.5 + brk/max(mp*4.0, 1e-4), 0.0, 1.0);   // broken where the grass comes back, an edge there too (its pixel from its own sines' slope)
+                   * clamp(0.5 + max(brk, 2.0*rt171)/max(mp*4.0, 1e-4), 0.0, 1.0);   // broken where the grass comes back, an edge there too (its pixel from its own sines' slope; 171e A: never a root -- it runs whole from its crown)
         float fN = (hwP - nS*sP)/(2.0*hwP);                       // 0 at the near edge, 1 at the far
         float uC = uP/0.13;                                       // a clump of grass every 13 cm along it
         float hC = mmHash11(floor(uC)*1.73 + i171*5.1);
@@ -20292,7 +20341,19 @@ void main(){
            bark a step over the turf's light; its body a darker grey-brown
            bark under it, never the way's rust; its near edge a dark line
            where it goes down into the grass, which stands over it there) */
-        r171Tr = mix(r171Tr, mix(vec3(1.0), 0.46*vec3(0.92, 0.94, 0.92)*(1.10 + 1.50*smoothstep(0.52, 0.90, fN))*(1.0 - 0.45*clamp(2.0 + pP/fwP, 0.0, 1.0)*step(fN, 0.5)), trod), rt171);
+        /* (171e A: across it a round thing in the moon, which stands ahead and
+           above the eye at about 39 degrees: its lit pixel where it turns most
+           to the moon, the side that faces it at body value, the side turned
+           away a step under -- never near-black; umber bark, moss on its top
+           in runs along it and on a crown's top, the lit pixel a warm grey-brown) */
+        float sR = clamp(r171eX.x, -1.0, 1.0);
+        float lamR = sR*0.78*r171eX.y + 0.62*(1.0 - sR*sR);
+        float fcR = r171eX.z*clamp((0.80 - sR)*hwP/fwP + 0.5, 0.0, 1.0);   // (a crown's sawn face)
+        float hiR = clamp(1.6 - 1.6*abs(sR - 0.80*r171eX.y)*hwP/fwP, 0.0, 1.0);
+        float msR = clamp(lamR*6.0 - 3.8, 0.0, 1.0)*clamp(5.0*abs(fract(uP*0.46) - 0.5) - 0.9, 0.0, 1.0);
+        r171eH = mix(mix(mix(vec3(0.030, 0.023, 0.016), vec3(0.019, 0.025, 0.012), msR)*(0.65 + 0.35*clamp(lamR, 0.0, 1.0)), vec3(0.045, 0.038, 0.030), hiR),
+                     vec3(0.038, 0.035, 0.030)*(1.25 - 0.50*clamp(1.0 - abs(fract(sR*2.8) - 0.5)*hwP/(2.8*fwP), 0.0, 1.0)), fcR);   // (a crown's face weathered grey wood, its rings each a dark pixel)
+        r171eA = trod*rt171;
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
@@ -30539,6 +30600,7 @@ void main(){
        its tip, as the tufts are) */
     col *= r171Tr;
     col = mix(col, vec3(mmLum(col))*vec3(0.90, 0.98, 1.10), 0.6*r171St);
+    col = mix(col, vec3(mmLum(litY))*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too)
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
        the walk among the graves, drawn with its roots in the lawn's own
        pattern, above -- where PYRITE's two straight lines ran away from the
