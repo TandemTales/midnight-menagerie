@@ -2191,8 +2191,12 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
      posts) */
   float uR = (FL + 1.04 - q.y)/pxR, uB = (FL + 0.07 - q.y)/pxR;
   float kC = 1.0 + 0.9*(1.0 - smoothstep(0.07, 0.34, colx));
-  gRailBv167 = (mmCov167(uR, 0.0, 1.0) + 0.75*mmCov167(uB, 0.0, 1.0))*kC;   // (level, mid-frame: the lens barely moves it)
-  gRailBo167 = mmCov167(uR, 1.0, min(2.0, 0.10/pxR - 0.5)) + 0.75*mmCov167(uB, 1.0, min(2.0, 0.07/pxR - 0.5));
+  /* (the link budget: the four coverages, lit and shadow of each rail, as
+     one vector line) */
+  vec4 uRB = vec4(uR, uR, uB, uB);
+  vec4 cRB = clamp(min(vec4(1.0, min(2.0, 0.10/pxR - 0.5), 1.0, min(2.0, 0.07/pxR - 0.5)), uRB + 0.5) - max(vec4(0.0, 1.0, 0.0, 1.0), uRB - 0.5), 0.0, 1.0);
+  gRailBv167 = (cRB.x + 0.75*cRB.z)*kC;   // (level, mid-frame: the lens barely moves it)
+  gRailBo167 = cRB.y + 0.75*cRB.w;
 #endif
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
@@ -14308,8 +14312,10 @@ float wallH(vec2 q, out float occ){
          the pixel inside it the gilt turned away, a deeper ochre) */
       float uO = (0.065 - sA)/ghPx, uI = (0.065 + sA)/ghPx;
       float kO = 0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0), kI = clamp(-2.0*fA - 0.2, 0.0, 1.0);
-      ghBev = mmCov167(uO, 0.0, 1.0)*kO + mmCov167(uI, 0.0, 1.0)*kI;   // (ramps, not smoothsteps; and plain coverage, see the bars: the link budget)
-      ghBevO = mmCov167(uO, 1.0, 2.0)*kO + mmCov167(uI, 1.0, 2.0)*kI;
+      vec4 uOI = vec4(uO, uO, uI, uI);   // (the link budget: the four coverages as one vector line)
+      vec4 cOI = clamp(min(vec4(1.0, 2.0, 1.0, 2.0), uOI + 0.5) - max(vec4(0.0, 1.0, 0.0, 1.0), uOI - 0.5), 0.0, 1.0);
+      ghBev = cOI.x*kO + cOI.z*kI;   // (ramps, not smoothsteps; and plain coverage, see the bars: the link budget)
+      ghBevO = cOI.y*kO + cOI.w*kI;
       /* (round 61 repair 167d, the link budget: the fan's twelve-to-a-turn
          bars and its panes are read off the five rays' own lines, not off
          the angle -- an atan is a long series. The head stands over its
@@ -14380,8 +14386,9 @@ float wallH(vec2 q, out float occ){
          than they gave and are left) */
       float yT = q.y - ghBy;
       float uT = (0.024 + 0.22*sign(yT) - yT)/ghPx;
-      ghBevBO = mmCov167(uT, 1.0, min(2.0, 0.048/ghPx + 0.3))*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);   // (167e C: the transom's shadow side)
-      ghBevB = (mmCov167(uT, 0.0, min(1.0, 0.048/ghPx - 0.8)))
+      vec2 cT = clamp(min(vec2(min(1.0, 0.048/ghPx - 0.8), min(2.0, 0.048/ghPx + 0.3)), uT + 0.5) - max(vec2(0.0, 1.0), uT - 0.5), 0.0, 1.0);   // (167e C: lit, and the transom's shadow side; one vector line)
+      ghBevBO = cT.y*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
+      ghBevB = (cT.x)
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
@@ -14426,13 +14433,13 @@ float wallH(vec2 q, out float occ){
        gallery is still almost black (mean about 11)". The palm house's side
        glass under its gallery lifted toward the back wall's, a deep
        blue-green night -- its own panes, its own glints, all of it raised
-       together, nothing laid over them) */
-    ghPv167 *= 1.0 + (1.0 - uFar)*step(q.y, 3.10)*vec3(1.60, 2.30, 2.10);
-    /* (and the glass seen through the gallery's balustrade, between its
-       rails, lit as faintly as the moon reaches it behind the walk -- so
-       the rings and uprights stand dark against it: a balcony, not a void.
-       Its edges lie under the two rails) */
-    ghPv167 *= 1.0 + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+       together, nothing laid over them; and the glass seen through the
+       gallery's balustrade, between its rails, lit as faintly as the moon
+       reaches it behind the walk -- so the rings and uprights stand dark
+       against it: a balcony, not a void. Its edges lie under the two rails.
+       The two never meet: one line, the link budget) */
+    ghPv167 *= 1.0 + (1.0 - uFar)*step(q.y, 3.10)*vec3(1.60, 2.30, 2.10)
+                   + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
