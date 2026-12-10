@@ -2221,6 +2221,7 @@ float gRailBo167 = 0.0;   // (repair 167e C: and its ochre side, the pixel under
 float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its iron)
 vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
 vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
+float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -14581,8 +14582,30 @@ float wallH(vec2 q, out float occ){
        reaches it behind the walk -- so the rings and uprights stand dark
        against it: a balcony, not a void. Its edges lie under the two rails.
        The two never meet: one line, the link budget) */
-    ghPv167 *= 1.0 + (1.0 - uFar)*step(q.y, 3.10)*vec3(1.60, 2.30, 2.10)
-                   + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+    /* ROUND 61 REPAIR 167f C: THE SIDE GLASS GIVEN BODY. All four 167e
+       judges: the lifted side glass "a fairly even teal-grey" that "edges
+       toward flat", wanting "a darker base and a highlight edge rather than
+       go lighter", "mullion shading, rain streaks or foliage silhouettes".
+       Each pane of it now: its bottom third deepening toward the sill; a
+       lit edge a pixel or two along its top, under the transom, and down
+       its moonward side (high to the left, on the screen); two or three
+       faint diagonal streaks across it, as on the glass above. Darker at
+       its foot, brighter at its edges: never paler, never milky, and its
+       foot deepened only where it is dark (main()), so nothing lit dims.
+       (A dark frond seen through some panes was drawn and taken out: the
+       palm house's program could not pay for it inside its budget.) */
+    float kSd167 = (1.0 - uFar)*step(q.y, 3.10), kB167;   // (kB167: the pane's own glass, not what it gives back)
+    float sdL = step(0.0, dFdx(q.x));   // (which way the screen's left lies along the wall)
+    {
+      float gy = max(gAAy, 1e-4), gx = max(gAAx, 1e-4);
+      float hT = clamp(2.0 - ((1.0 - ghPq.y)*1.35 - 0.040)/gy, 0.0, 1.0);
+      float hS = clamp(2.0 - (abs(1.0 - sdL - ghPq.x)*1.05 - 0.046)/gx, 0.0, 1.0);
+      float stk = clamp(1.0 - abs(fract(ghPq.x*2.4 + ghPq.y*1.5 + ghH1) - 0.5)/(1.2*gx + 0.6*gy), 0.0, 1.0);
+      kB167 = 1.0 + 0.20*stk*kSd167;
+      gGlD167 = kSd167*0.85*(1.0 - clamp(ghPq.y*2.0, 0.0, 1.0));
+      ghPv167 *= 1.0 + kSd167*(vec3(1.60, 2.30, 2.10) + vec3(1.7, 2.0, 1.9)*max(hT, 0.6*hS))
+                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+    }
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
@@ -14938,6 +14961,14 @@ float wallH(vec2 q, out float occ){
       float dM = length(cm*vec2(1.0, 1.30)) + 0.03*sin(cm.x*17.0 + cm.y*11.0 + hC*6.0);
       float mist = step(0.74, hC)*(1.0 - smoothstep(rM - 0.14, rM + 0.03, dM))
                  *step(q.y, max(uCeil - 2.25, 3.0) - 0.80);
+#if MM_GH167 == 22
+      /* (167f C: the side glass's own body -- its foot and its streaks --
+         on the panes that give back nothing: a pane that catches the moon
+         or the lamps, and a misted corner, keep all their light) */
+      float kC167 = clamp(mist + ghMP + 1.5*(kL - 0.08), 0.0, 1.0);
+      ghGlass *= mix(kB167, 1.0, kC167);
+      gGlD167 *= (1.0 - kC167)*g167;
+#endif
       /* its beads: two crisp drops in it, each pane's own (by its hash),
          a clear dark bead with the point of light at its top. (Not in the
          palm house, subject 22: its lower panes stand dark behind the
@@ -18177,6 +18208,9 @@ void main(){
     col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
     col += vec3(0.62, 0.66, 0.36)*0.24*gGhBv*uGain*wDraw;   // (repair 167c D: the moonward bevel, gilt-green)
 #if MM_GH167 == 22
+    /* (round 61 repair 167f C, see wallH: the side glass's foot deepened
+       where it is dark and the lamps' light falls short -- nothing lit dims) */
+    col *= 1.0 - gGlD167*(1.0 - smoothstep(0.05, 0.17, mmLum(col + 0.08*eG167)));
     /* (round 61 repair 167f A, see subjPalm: each baluster's iron, a dark
        core over the glass, and its one lit edge on the side the lamps' light
        rises toward: the moon's cool, and warm as far as the lamps reach it.
