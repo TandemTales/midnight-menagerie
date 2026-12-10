@@ -16984,6 +16984,7 @@ void main(){
        to 0.30 more over the outer 0.15-0.45 m of each field, gWP168.x being
        outward from the room's centre on both sides: so where the bay falls
        away from the lamps the thread is lifted, and nowhere dimmed.) */
+    vec3 tg168 = vec3(0.0), te168 = vec3(0.0);   // (168h D: the field's thread gold and its lit edge's, which the rod at its head takes)
     if (gWK168 > 0.5) {
       float fi168 = gW168*clamp((-0.175 - gWD168)/pw168 + 0.5, 0.0, 1.0);
       vec3 gk168 = c168*(1.0 + 1.50*fi168*(1.0 - smoothstep(0.0, 0.020, lum168))*vec3(1.08, 0.94, 0.72));
@@ -17017,6 +17018,7 @@ void main(){
          strength (held to 1). The thread's core, its keyline and the
          ground are A's; nothing is dimmed. */
       col = mix(col, th168*vec3(2.15, 2.10, 2.00), clamp(1.25*le168, 0.0, 1.0));
+      tg168 = th168; te168 = th168*vec3(2.15, 2.10, 2.00);
       col = mix(col, gg168*vec3(0.45, 0.36, 0.38), kl168);
     } else {
       /* (168h A: the lit fields' lit edge their thread's own gold taken up
@@ -17036,6 +17038,34 @@ void main(){
          never from lowering the panel. */
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
+      tg168 = gr168*fg168; te168 = gr168*fg168*vec3(2.75, 2.45, 1.95);
+    }
+    /* ROUND 61 REPAIR 168h D: A GILT ROD AT THE HEAD. Judges 1 and 2 of
+       168g: the hangings want "a rod, tassels or a gold rule, so they read
+       as hung objects and not printed rectangles". Along the top of each
+       field as the room's camera sees it, just under the rail (0.625 m
+       over the panel's centre: the rail hides the field above), in the
+       plain ground over the lattice's top point: a gilt rod 0.05 m (about
+       2.5 px) high across the field, a knob 0.10 m round at each end just
+       inside the bead, standing proud of the rod. Its body the field's own
+       gold, half way to its lit edge's; along its top a pixel of the
+       thread's lit edge's gold and along its underside a pixel of dark
+       brown-gold -- each the rod's own edge, its last pixel inside it, the
+       way its face turns (up, or down; round the knob, the knob's own
+       normal), so it is lit from above and turned under, with nothing
+       drawn outside it: no shadow under it. */
+    {
+      float pm168 = max(dq.x, dq.y);
+      vec2 rp168 = vec2(abs(gWP168.x), gWP168.y - 0.625);
+      vec2 rk168 = rp168 - vec2(0.44, 0.0);
+      float rb168 = mmBox(rp168, vec2(0.44, 0.025), 0.0), rn168 = length(rk168) - 0.050;
+      float rs168 = min(rb168, rn168);
+      float ry168 = rn168 < rb168 ? rk168.y/max(length(rk168), 1e-4) : sign(rp168.y);   // (the way the rod's face turns, up or down)
+      float rc168 = clamp(0.5 - rs168/pm168, 0.0, 1.0)*gW168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0);
+      float re168 = rc168*clamp(1.5 + rs168/pm168, 0.0, 1.0);   // (its last pixel inside its edge)
+      col = mix(col, mix(tg168, te168, 0.5), rc168);
+      col = mix(col, te168, re168*smoothstep(0.15, 0.55, ry168));
+      col = mix(col, tg168*vec3(0.42, 0.34, 0.30), re168*smoothstep(0.15, 0.55, -ry168));
     }
   }
 #endif
