@@ -2217,6 +2217,11 @@ vec3 mmCov3(float u, float sh, float a, float b){
 }
 float gRailBv167 = 0.0;   // (repair 167d B: the gallery rail's gilt top edge -- see the glazing's bevel)
 float gRailBo167 = 0.0;   // (repair 167e C: and its ochre side, the pixel under the lit one)
+#if MM_GH167 == 22
+float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its iron)
+vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
+vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
+#endif
 #endif
 #if MM_ROOMS == 3
 /* 22  PALM HOUSE -- the Greenhouse as a Palm House, a Winter Garden, the Great
@@ -2267,10 +2272,47 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   gRailBv167 = (cRB.x + 0.75*cRB.z)*kC;   // (level, mid-frame: the lens barely moves it)
   gRailBo167 = cRB.y + 0.75*cRB.w;
 #endif
+#if MM_GH167 == 22
+  /* ROUND 61 REPAIR 167f A: THE BALUSTERS TURNED. All four 167e judges:
+     the rings and uprights between the rails were "a blocky, stair-stepped
+     checker row", "busy and small-scale at this distance", "thin and dark
+     against dark glass ... The balusters need a lit edge". They were relief
+     (read out of 2x2 quads: the steps) on a 0.32 m pitch, a ring and an
+     upright to each. Now each is a TURNED cast-iron baluster -- a square
+     foot, a vase-shaped belly swelling low, a slim neck and a square cap
+     under the handrail -- eight to a 3.6 m bay (0.45 m on centres,
+     none on a column), drawn by its coverage across the pixel, as 167e drew
+     the tracery, its profile's steps by their coverage up the pixel; and
+     painted in main(): its dark iron core over the glass, and one pixel of
+     lit edge on the side toward the lamps, warm where they reach it and the
+     moon's cool elsewhere. They are not relief: the recess between the
+     rails keeps its own. */
+  float ring = 0.0, upr = 0.0;
+  {
+    float px = max(gAAx, 1e-4), pv = max(gAAy, 1e-4)/0.87;
+    float sx = mod(cx, 0.45) - 0.225, bxp = abs(sx);
+    float v = (q.y - FL - 0.07)/0.87;
+    float tb = clamp((v - 0.13)/0.53, 0.0, 1.0);
+    tb *= 1.6 - 0.6*tb;   // (the belly's swell low on it)
+    vec2 u = (vec2(0.026 + 0.330*tb*(1.0 - tb), 0.068 - 0.020*step(0.5, v)) - bxp)/px;   // (the turned body; the square foot, or the cap: pixels inside each one's side)
+    vec4 f = clamp(vec4(v, 1.0 - v, 0.11 - v, v - 0.86)/pv + 0.5, 0.0, 1.0);
+    float fIn = f.x*f.y;
+    vec2 c = clamp(u + 0.5, 0.0, 1.0)*vec2(1.0, f.z + f.w);
+    gBalC167 = max(c.x, c.y)*fIn;
+    gBalE167 = clamp(min(1.0, u.x + 0.5) - max(0.0, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
+             *vec2(step(0.0, sx), step(sx, 0.0));   // (the turned body's edge; the foot and the cap are square)
+    /* (the fascia under the bottom rail, the walk's edge beam, and the lip
+       along its top: see main()) */
+    float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
+    gFas167 = vec2(clamp(uF + 0.5, 0.0, 1.0)*clamp((q.y - FL + 0.20)/py + 0.5, 0.0, 1.0),
+                   clamp(min(1.0, uF + 0.5) - max(0.0, uF - 0.5), 0.0, 1.0));
+  }
+#else
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
   float ring = bal*(1.0 - smoothstep(0.012, 0.012 + aa, abs(length(ip) - 0.12)));
   float upr = bal*(1.0 - smoothstep(0.010, 0.010 + aa, abs(abs(ip.x) - 0.16)));
   s += ring*0.62 + upr*0.50;
+#endif
   float st = 0.0;
   float nwl93 = 0.0;   // (round 61 repair 93: the stair's newel, its coverage)
   if (far > 0.5) {
@@ -2297,6 +2339,11 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
 #if MM_R25W == 3
   gRailBv167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167d B: the stair passes in front of the rail)
   gRailBo167 *= 1.0 - clamp(st, 0.0, 1.0);
+#endif
+#if MM_GH167 == 22
+  gBalC167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167f A: and in front of the balusters and the fascia)
+  gBalE167 *= 1.0 - clamp(st, 0.0, 1.0);
+  gFas167 *= 1.0 - clamp(st, 0.0, 1.0);
 #endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
@@ -18102,6 +18149,20 @@ void main(){
     vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
     col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
     col += vec3(0.62, 0.66, 0.36)*0.24*gGhBv*uGain*wDraw;   // (repair 167c D: the moonward bevel, gilt-green)
+#if MM_GH167 == 22
+    /* (round 61 repair 167f A, see subjPalm: each baluster's iron, a dark
+       core over the glass, and its one lit edge on the side the lamps' light
+       rises toward: the moon's cool, and warm as far as the lamps reach it.
+       The fascia under the walk a coloured dark, a deep green-bronze, lifted
+       where it fell under it and never lowered, and a lit lip along its top) */
+    float eB167 = mix(gBalE167.y, gBalE167.x, sL);
+    col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
+    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    /* (the side walls' run stands at the frame's edges, where the grade's
+       vignette takes most of a value: its floor is the higher) */
+    col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
+    col += vec3(0.075, 0.072, 0.046)*mix(1.0, 0.50, uFar)*gFas167.y*uGain*wDraw;
+#endif
   }
 #endif
 
