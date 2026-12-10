@@ -35042,6 +35042,23 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define GN165I 0.72
 #define GC165I vec3(0.50, 1.20, 0.62)
 #define KL165I 25.0
+/* ROUND 61 REPAIR 165l B: THE DEAD HEDGES IN MOONLIGHT. 165k's judges 1, 3
+   and 4: the hedge behind the statue and the walk's right-hand hedge "still
+   a near-black mat" -- "lift the dead walls ... with a coloured cool
+   moonlit green instead of near-black". They are the runs further back,
+   which the air takes (vFog), and the gate's panel the lamps miss: so
+   where a face's value AFTER the air is under BT165L, the moon's cool
+   blue-green BC165L is laid on its albedo, BK165L of it at the most, the
+   darker the more -- on the albedo and the leaf's own tone, so a cluster's
+   lit side takes the most and a pocket the least (the darks keep their
+   order and their drawing, never milky), turned up to the sky the more,
+   and what the air will take of it given back. A lift only, and none in
+   a lamp's pool (its light over LP165L): the lamp-lit faces as they were */
+#define BT165L 0.020
+#define BK165L 1.50
+#define LP165L 0.20
+#define BC165L vec3(0.20, 1.00, 1.05)
+#define BF165L 0.25   /* (...a near face, the air not on it, BF165L of that) */
 /* ROUND 61 REPAIR 165l A: a big mass's crown in the paint -- its clusters'
    lit rims up to 1 + MA165L, their bodies and the pockets between them
    under a third of that, so the brightest of the face gathers on the crowns
@@ -55801,6 +55818,12 @@ void main(){
        turned down (N.y), GN165I of one over a cluster's top -- so the gap
        keeps the clusters' drawing in it */
     col += GC165I*(GK165I*max(GT165I*mix(GL165I, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(col), 0.0)*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+    /* (ROUND 61 REPAIR 165l B: the moon on a face the air or the lamps leave
+       dark -- not the crown's plane or its dark step, the end face, the root
+       band or the hem's dark inside) */
+    float dk165l = 1.0 - clamp(mmLum(mix(col, uFog, vFog))/BT165L, 0.0, 1.0);
+    col += albedo*BC165L*(BK165L*dk165l*mix(BF165L, 1.0, smoothstep(0.15, 0.45, vFog))*(0.30 + 0.70*smoothstep(0.30, 0.90, gYewCl))*(0.65 + 0.35*smoothstep(-0.30, 0.40, N.y))/max(1.0 - vFog, 0.15)
+         *(1.0 - smoothstep(LP165L, 1.6*LP165L, mmLum(diff)/max(leafK, 0.1)))*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
     /* (ROUND 61 REPAIR 165l A: the big masses' crowns and undersides, on their
        clusters -- the rims the most -- after every lift, so a mass in a face
        the lamps leave dark carries the same form at its lower key) */
