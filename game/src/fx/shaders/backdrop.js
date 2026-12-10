@@ -35042,6 +35042,17 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define GN165I 0.72
 #define GC165I vec3(0.50, 1.20, 0.62)
 #define KL165I 25.0
+/* ROUND 61 REPAIR 165l A: a big mass's crown in the paint -- its clusters'
+   lit rims up to 1 + MA165L, their bodies and the pockets between them
+   under a third of that, so the brightest of the face gathers on the crowns
+   and each cluster keeps its own drawing; on its underside its lit rims
+   down KU165L at most, its pockets as 165i left them; the gain the full MA165L only where the lit colour is under
+   MX165L, so a lamp's pool gathers its crowns and never burns them out;
+   and a crown on a run the air takes more by as much, so its masses still
+   read there */
+#define MA165L 3.5
+#define KU165L 0.15
+#define MX165L 0.120
 /* ROUND 61 REPAIR 165 B: SMALL LEAF, NOT BUBBLE-WRAP. Survey 52's weakest-room
    judge, the hedge room's back wall: "a green slab covered in identical
    round bumps, like bubble-wrap or cauliflower" (survey 51's judge A the
@@ -35123,6 +35134,26 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define MQ165K 0.55
 #define SQ165K 0.85
 #define SR165K 0.30
+/* ROUND 61 REPAIR 165l A: THE FACE BUILT FROM A FEW BIG MASSES. 165k's four
+   judges: still "a uniform field of same-sized clumps", needing "larger
+   massed shapes, with a few deep pockets and a few bright crowns, so the
+   wall reads at Deck distance and not only when zoomed"; 165k's masses did
+   not read as a size at 1x. So the face is laid in a few big masses, each
+   about five to seven clusters across (MR165L lattice units in radius,
+   0.85-1.15 of that by hash), one in a coarse cell of MZ165L in about
+   MQ165L, thrown anywhere in its cell so no two lie evenly -- two to four
+   across a run's width. A cluster belongs to a mass by its own CENTRE, so a
+   mass's edge is its clusters' ragged edge, never an arc ruled through
+   them; and on it every cluster stays drawn as it was, taking the light by
+   where it sits on the bulge -- gMc165l its crown, toward the light (the
+   brightest rims of the face gather there), half of it on the bulge's
+   middle; gMu165l its underside -- in the paint (MA165L, KU165L, below).
+   Between the masses the face as it was, its pockets 165i's deep green;
+   165k's fills and sprays untouched, the leaf on them all */
+#define MZ165L 13.5
+#define MR165L 4.40
+#define MQ165L 0.90
+float gMc165l = 0.0, gMu165l = 0.0;
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -35262,7 +35293,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      small pockets between them, a twig end in the deepest. The front cluster
      is the call above's: cl how far inside its disc, co the offset from its
      centre, cid3 its hash. */
-  gTf101PkP = 0.0; gTf101TwP = 0.0; gTf101HP = 0.5; gTf101DP = 0.0; gTf101LP = 0.0;
+  gTf101PkP = 0.0; gTf101TwP = 0.0; gTf101HP = 0.5; gTf101DP = 0.0; gTf101LP = 0.0; gMc165l = 0.0; gMu165l = 0.0;
   if (kc < 0.5) {
     /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
        fuller on a swell, more and deeper pockets in a hollow -- and the
@@ -35307,6 +35338,16 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     vec2 mu165k = vec2(md165k.x*rt165b.x + md165k.y*rt165b.y, md165k.y*rt165b.x - md165k.x*rt165b.y)/mr165k;
     float rm165k = smoothstep(0.55, 0.95, lm165k/mr165k)*smoothstep(0.05, 0.60, dot(mu165k, vec2(-0.45, 0.89))*mr165k/max(lm165k, 1e-4));
     float tm165k = (0.36 + 0.55*smoothstep(-0.30, 0.70, mu165k.y))*(0.90 + 0.20*fract(mh165k.x*3.1))*(1.0 + 0.80*rm165k);
+    /* (165l A: the big mass in its coarse cell, a cluster clear of the cell's
+       edge; the cluster's own centre on it, turned to the face's up) */
+    vec2 mz165l = floor(rq165e/MZ165L);
+    vec2 mh165l = mmHash22(mz165l + sd*0.61 + 33.0);
+    float mr165l = MR165L*(0.85 + 0.30*fract(mh165l.x*5.3));
+    vec2 ml165l = rq165e - (mz165l + 0.5)*MZ165L - (mh165l - 0.5)*(MZ165L - 2.0*mr165l - 2.8);
+    vec2 mc165l = (vec2(ml165l.x*rt165b.x + ml165l.y*rt165b.y, ml165l.y*rt165b.x - ml165l.x*rt165b.y) - co)/mr165l;
+    float in165l = step(1.0 - MQ165L, mh165l.y)*step(dot(mc165l, mc165l), 1.0)*w;
+    gMc165l = in165l*clamp(0.50 + 0.80*dot(mc165l, vec2(-0.36, 0.93)), 0.0, 1.0);
+    gMu165l = in165l*smoothstep(-0.30, -0.85, mc165l.y);
     vec2 sq165k = rq165e/SQ165K + vec2(0.37, 0.61);
     vec2 sh165k = mmHash22(floor(sq165k) + sd*0.29 + 5.0);
     vec2 sv165k = (fract(sq165k) - 0.5 - (sh165k - 0.5)*0.15)*SQ165K;
@@ -52678,6 +52719,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gTf101PkP *= 1.0 - gFp165k*gt165k;
       gTf101TwP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
+      gMc165l *= gt165k; gMu165l *= gt165k;   // (165l A: the big masses, as 165k's fills, only under the step)
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
@@ -55759,6 +55801,10 @@ void main(){
        turned down (N.y), GN165I of one over a cluster's top -- so the gap
        keeps the clusters' drawing in it */
     col += GC165I*(GK165I*max(GT165I*mix(GL165I, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(col), 0.0)*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+    /* (ROUND 61 REPAIR 165l A: the big masses' crowns and undersides, on their
+       clusters -- the rims the most -- after every lift, so a mass in a face
+       the lamps leave dark carries the same form at its lower key) */
+    col *= 1.0 + (MA165L*(1.0 + vFog)*gMc165l*(0.30 + 0.70*min(gTf101LP, 1.5)) - KU165L*gMu165l*min(gTf101LP, 1.0))*min(MX165L/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
 #endif
   }
 #endif
