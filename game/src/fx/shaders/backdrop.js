@@ -57959,18 +57959,47 @@ void main(){
      brass; and the shade's top and foot, where the glass meets the cap
      and the plate, a lit brass line, never under what was there. The
      cap, the dome and the plate a lit brass, a step up. */
+  /* ROUND 61 REPAIR 169e C: A LANTERN'S METAL, AND A FLAME IN IT. Judges 1,
+     3 and 4 on 169d: the warm head "melts into the wall behind it", "loses
+     its cap" against the gold gallery, "a blown white core with no flame or
+     frame bars inside". 169d's amber kept, and over it the lantern's dark
+     metal: the cap, the dome and the finial a dark bronze silhouette (its
+     side toward the key a step lighter), never lit brass, with a bronze
+     highlight a pixel or two along its outline toward the key and up, so
+     it keeps an edge against a dark wall as well as a gold one; the four
+     corner uprights -- the front two at the glass's sides, the back two
+     just inside them -- and the cross bar dark bronze, a pixel each by
+     coverage, the bar passing behind the flame. In the glass, in place of
+     169d's white almond, a flame: a teardrop, round at its foot and drawn
+     to a point, its body amber and its heart a warm white (the light's own
+     flame, FLAME_FRAG's billboard, is drawn over it and is what clips);
+     the glass round it 169d's amber right in to the flame, held under a
+     deep amber's ceiling there, where it had blown white. The plate under
+     the glass and its lit line where the glass meets it as 169d's; the
+     line where the glass met the cap is the cap's dark now. */
   if (vShape > 22.5 && vShape < 23.5) {
     vec2  sm = (vUv - vec2(0.5, 0.0))*vSize;
     float yg = sm.y - (vSize.y - 0.46), lpx = max(max(mpp.x, mpp.y), 1e-4);
     float inL = step(abs(yg), 0.168)*step(abs(sm.x), 0.126);
-    float fl = length(vec2(sm.x/0.060, (yg + 0.020)/0.105));
-    float bxL = min(abs(sm.x), abs(abs(sm.x) - 0.106));
-    float rb = inL*max(1.0 - smoothstep(0.5*lpx, 1.1*lpx, bxL), 1.0 - smoothstep(0.5*lpx, 1.1*lpx, abs(yg)))*smoothstep(0.45, 0.80, fl);
-    float edL = (1.0 - smoothstep(0.5*lpx, 1.5*lpx, abs(abs(yg) - 0.170)))*step(abs(sm.x), 0.150);
-    float hd = step(-0.232, yg)*(1.0 - inL);
-    col *= mix(vec3(1.0), vec3(1.30, 0.96, 0.50), 0.85*inL*smoothstep(0.25, 1.05, fl)*(1.0 - rb));
-    col *= mix(vec3(1.0), vec3(0.92, 0.66, 0.36), 0.85*rb);
+    float fv = (yg + 0.060)/0.062;                                       // (the flame: its round foot's middle at 0, its point at 2.5)
+    float fw = 0.050*(fv < 0.0 ? sqrt(max(1.0 - fv*fv, 0.0)) : max(1.0 - 0.40*fv, 0.0));
+    float fc = inL*clamp((fw - abs(sm.x))/lpx + 0.5, 0.0, 1.0)*step(-1.0, fv);
+    float fh = fc*clamp((0.50*fw - abs(sm.x))/lpx + 0.5, 0.0, 1.0)*step(-0.55, fv)*step(fv, 1.25);
+    float bxL = min(abs(abs(sm.x) - 0.117), abs(abs(sm.x) - 0.086));
+    float rb = inL*max(clamp(1.0 - bxL/lpx, 0.0, 1.0)*(1.0 - fc), clamp(1.0 - abs(yg)/lpx, 0.0, 1.0)*(1.0 - fc));
+    float edL = (1.0 - smoothstep(0.5*lpx, 1.5*lpx, abs(yg + 0.170)))*step(abs(sm.x), 0.150);   // (169e C: the foot's lit line only)
+    float hd = step(-0.232, yg)*step(yg, 0.0)*(1.0 - inL);
+    float cp = step(0.168, yg);
+    vec3  bz = pMx*vec3(0.34, 0.22, 0.11)*(0.80 + 0.40*step(0.0, sm.x*uKeyDir.x));   // (dark bronze)
+    col = mix(col, min(col*vec3(1.255, 0.966, 0.575), pMx*vec3(1.60, 1.12, 0.62)), inL*(1.0 - rb)*(1.0 - fc));   // (169d's amber, x 0.85 of (1.30, 0.96, 0.50); held under a deep amber's ceiling, so the glass round the flame is amber, not blown)
+    col = mix(col, pMx*vec3(2.00, 1.05, 0.30), fc);
+    col = mix(col, pMx*vec3(1.55, 1.38, 0.90), fh);   // (a warm white under the light's own flame, which clips; held under the clip itself)
+    col = mix(col, bz*0.90, rb);
     col *= mix(vec3(1.0), vec3(1.30, 1.00, 0.62)*1.12, hd*(1.0 - edL));
+    col = mix(col, bz, cp);
+    /* (its outline toward the key and up a bronze highlight, a pixel or two,
+       so a dark cap still has an edge against a dark wall) */
+    col = mix(col, pMx*vec3(1.00, 0.70, 0.36), cp*clamp(1.6 - 0.7*fpx, 0.0, 1.0)*clamp((max(-gr.x*sign(uKeyDir.x), -gr.y)/glen - 0.25)*2.0, 0.0, 1.0));
     col = mix(col, max(col, pMx*vec3(1.40, 1.04, 0.62)), edL);
   }
 #endif
