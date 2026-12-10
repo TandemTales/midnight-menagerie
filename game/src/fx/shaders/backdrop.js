@@ -14252,9 +14252,8 @@ float wallH(vec2 q, out float occ){
          shoulder, and the inner edge where it faces the moon as before:
          each a line of coverage 1.4 px inside the iron's edge) */
       float fA = dot(ghA, vec2(-0.55, 0.835))/max(ghRr, 1e-4);
-      vec2 dsA = (ghA.x*gDq167.xy + ghA.y*gDq167.zw)/max(ghRr, 1e-4)/ghPx;
-      ghBev = mmCov3((0.065 - sA)/ghPx, -dsA, 0.0, 1.4)*(0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0))
-            + mmCov3((0.065 + sA)/ghPx, dsA, 0.0, 1.4)*clamp(-2.0*fA - 0.2, 0.0, 1.0);   // (ramps, not smoothsteps: the link budget)
+      ghBev = vec3(mmCov167((0.065 - sA)/ghPx, 0.0, 1.4)*(0.65 + 0.35*clamp(1.25*fA + 0.25, 0.0, 1.0))
+            + mmCov167((0.065 + sA)/ghPx, 0.0, 1.4)*clamp(-2.0*fA - 0.2, 0.0, 1.0));   // (ramps, not smoothsteps; and plain coverage, see the bars: the link budget)
       /* (round 61 repair 167d, the link budget: the fan's twelve-to-a-turn
          bars and its panes are read off the five rays' own lines, not off
          the angle -- an atan is a long series. The head stands over its
@@ -14297,8 +14296,7 @@ float wallH(vec2 q, out float occ){
          arches' bevel -- the roundels' own edges cost the link budget more
          than they gave and are left) */
       float yT = q.y - ghBy;
-      ghBevB = (mmCov3((0.024 + 0.22*sign(yT) - yT)/ghPx, -gDq167.zw/ghPx, 0.0, min(1.4, 0.048/ghPx - 0.8))
-             )
+      ghBevB = vec3(mmCov167((0.024 + 0.22*sign(yT) - yT)/ghPx, 0.0, min(1.4, 0.048/ghPx - 0.8)))
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
@@ -14972,9 +14970,13 @@ float wallH(vec2 q, out float occ){
          of iron beside it, and on the bars too fine to have faces, none, as
          before. The value is the old line's. The rib's from the pixel
          inside its ink. */
+      /* (the link budget: only the upright lines -- the mullions' and ribs'
+         faces, which the lens splits sideways at the frame's sides -- are
+         drawn per channel against it; the transoms, the arches and the
+         frieze take one coverage) */
       float wB167 = 1.0 + 1.0*smoothstep(1.3, 2.5, bpx/bpy);
       vec3 bvX = mmCov3((sX + bhx)/bpx, gDq167.xy/bpx, 0.0, clamp(2.0*bhx/bpx - 1.0, 0.0, wB167))*(1.0 - bY)*kS*smoothstep(1.5, 3.5, 2.0*bhx/bpx);
-      vec3 bvY = mmCov3((bhy - sY)/bpy, -gDq167.zw/bpy, 0.0, clamp(2.0*bhy/bpy - 1.0, 0.0, wB167))*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
+      vec3 bvY = vec3(mmCov167((bhy - sY)/bpy, 0.0, clamp(2.0*bhy/bpy - 1.0, 0.0, wB167)))*(1.0 - bX)*kS*smoothstep(1.5, 3.5, 2.0*bhy/bpy);
       vec3 bvR = mmCov3((ghBx - sign(ghBx)*ghBW*0.5 + ghRibW)/bpx, gDq167.xy/bpx, 0.8, min(0.8 + wB167, 2.0*ghRibW/bpx - 0.8))*ghTop*clear*(1.0 - r73Bk);
       gGhBv = (max(max(bvX, bvR), 0.5*bvY) + ghBev*ghHeadZ*(1.0 - r73Bk) + 0.8*ghBevB)*(0.55 + 0.45*ghBandM)
             + 0.8*gRailBv167*(1.0 - r73Bk);   // (never below 0: it only adds light)
