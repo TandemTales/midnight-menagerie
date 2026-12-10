@@ -2228,7 +2228,14 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
   gTint = clamp(col + mmBand(q.y, FL - 0.20, FL) + rails + ring + upr + st, 0.0, 1.0)*0.55;
-  occ = clamp(col + mmBand(q.y, FL - 1.2, FL + 1.04) + step(0.01, st), 0.0, 1.0);
+  /* (round 61 repair 167e D, judges 1, 2, 4 of 167d: "the band between the
+     two lines is still black with no balusters showing", "an outline round
+     a void". A balustrade is open: between its handrail and its bottom rail
+     the glass beyond shows through it, faintly lit (see the glazing), and
+     the rings and uprights stand dark against it. So the gallery
+     covers the wall only under its bottom rail, at its handrail and where
+     its iron is) */
+  occ = clamp(col + mmBand(q.y, FL - 1.2, FL + 0.07) + mmBand(q.y, FL + 0.94, FL + 1.04) + bal*clamp(ring + upr, 0.0, 1.0) + step(0.01, st), 0.0, 1.0);
 #if MM_FOOT93
   /* (round 61 repair 93, both judges of 92: the dwarf wall's coping line
      crossed the iron columns a hand above their feet, and they ran on below
@@ -14414,6 +14421,19 @@ float wallH(vec2 q, out float occ){
        bar over them up there, cut its sheen and its rain into hard blocks) */
     if (ghHeadZ > 0.5) ghPq = vec2(0.5 + ghBx/1.05, (q.y - ghSP)/1.35);   // (a light's own measure, so its rain and its streak keep their size)
     vec3 ghPv167 = (1.0 + 0.16*ghVr167 + 0.22*ghCs167)*(1.0 + 0.08*ghWm167*vec3(1.0, 0.0, -1.0));
+#if MM_GH167 == 22
+    /* (round 61 repair 167e D, judge 4 of 167d: "the left wall below the
+       gallery is still almost black (mean about 11)". The palm house's side
+       glass under its gallery lifted toward the back wall's, a deep
+       blue-green night -- its own panes, its own glints, all of it raised
+       together, nothing laid over them) */
+    ghPv167 *= 1.0 + (1.0 - uFar)*step(q.y, 3.10)*vec3(1.60, 2.30, 2.10);
+    /* (and the glass seen through the gallery's balustrade, between its
+       rails, lit as faintly as the moon reaches it behind the walk -- so
+       the rings and uprights stand dark against it: a balcony, not a void.
+       Its edges lie under the two rails) */
+    ghPv167 *= 1.0 + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+#endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
