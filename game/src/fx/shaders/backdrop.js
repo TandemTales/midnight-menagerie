@@ -14673,11 +14673,25 @@ float wallH(vec2 q, out float occ){
        dark in it and nothing lit goes pale -- fading out down the row, so
        167c's night still deepens over the rest; the vinery's, never black,
        the less. Its edge lies under the transom's iron. */
+    /* ROUND 61 REPAIR 167g D: THE BAND'S PANES. Judges of 167f: the
+       vinery's glass under the frieze "edges toward grey, which is the
+       wrong direction for a dark" (judge 3), "should not go any lighter"
+       (judge 1); the conservatory's lifted band "close to a flat dark strip
+       with little variation between panes" (judge 4). The vinery's lift
+       turned from grey-teal to a deep blue-green -- its red lifted less,
+       its blue more, its value held or a step deeper; and in both, each
+       pane of the band its own value, about 8% either way, and a breath of
+       its own hue, a touch warmer or cooler, by its own hashes, about the
+       band's mean: the dead panes lifted, none of the lit lowered past it.
+       In the conservatory the panes on the moon's band take its sheen
+       falling from their moonward top corner (see the sheen). */
+    float ghLz167 = smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20);
 #if MM_GH167 == 4
-    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(1.20, 1.70, 1.60);
+    ghGlass *= 1.0 + ghLz167*vec3(1.20, 1.70, 1.60);
 #else
-    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(0.70, 1.00, 0.95);
+    ghGlass *= 1.0 + ghLz167*vec3(0.40, 0.85, 1.05);
 #endif
+    ghGlass *= 1.0 + ghLz167*(0.16*(fract(ghH1*7.13 + ghH2*3.71) - 0.5) + 0.08*(fract(ghH1*5.31 + ghH2*9.17) - 0.5)*vec3(1.0, 0.0, -1.0));
 #endif
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
@@ -14742,6 +14756,9 @@ float wallH(vec2 q, out float occ){
     float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
                   + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
+#if MM_GH167 == 4
+    ghSheen += 1.5*ghLz167*ghBandM*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0);   // (167g D: the band's moon-side panes, their sheen)
+#endif
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
