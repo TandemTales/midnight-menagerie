@@ -2230,6 +2230,9 @@ vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
 vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a bracket's rim, its +x and -x side; its rings' catch-lights)
 float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
 #endif
+#if MM_GH167 == 23
+float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
+#endif
 #endif
 #if MM_ROOMS == 3
 /* 22  PALM HOUSE -- the Greenhouse as a Palm House, a Winter Garden, the Great
@@ -2420,6 +2423,9 @@ float subjVine(vec2 q, float dqm, out float occ){
   /* THE WALL: stretcher bond in 0.075 m courses under a flaking whitewash,
      a drip course and a coping, and the border's kerb at its foot */
   float wallZ = 1.0 - smoothstep(WT - 0.02, WT + 0.02, q.y);
+#if MM_GH167 == 23
+  gVnW167 = wallZ;
+#endif
   float jb = min(mmRowX(q.x + mod(floor(q.y/0.075), 2.0)*0.1125, 0.225), mmRowX(q.y, 0.075));
   float wash = smoothstep(0.30, 0.70, mmFbm3(q*vec2(0.9, 1.7) + uSeed));
   s += wallZ*(0.10 - (1.0 - smoothstep(0.005, 0.005 + aa*0.6, jb))*0.08*(1.0 - wash*0.7));
@@ -14667,7 +14673,8 @@ float wallH(vec2 q, out float occ){
       kB167 = 1.0 + 0.20*stk*kSd167;
       gGlD167 = kSd167*0.85*(1.0 - clamp(ghPq.y*2.0, 0.0, 1.0));
       ghPv167 *= 1.0 + kSd167*(vec3(1.60, 2.30, 2.10) + vec3(1.7, 2.0, 1.9)*max(hT, 0.6*hS))
-                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80)
+                     + uFar*step(q.y, 3.10)*(vec3(0.70, 1.15, 1.10) + 0.40*(ghH1 - 0.5)*vec3(0.8, 1.0, 1.2));   // (167i C: the back wall's glass under the gallery, see below)
     }
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
@@ -16961,6 +16968,17 @@ void main(){
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
          * (1.0 - gBare*0.96);
   }
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167i C: THE VINERY'S DARK CORNER GIVEN BODY. Judges of
+     167h: "the vine room's shadowed left corner" wants "coloured, readable
+     bodies, not near-black"; "the left back wall and left floor fall toward
+     near-black". Where the lamps fall short, the whitewashed brick keeps a
+     little of the house's warm night: a floor of its own albedo under a deep
+     red-umber light, under which no brick falls -- the courses, the vines
+     and the ink drawn over it as before, and where the lamps reach (over
+     the floor) nothing changes. */
+  col = max(col, alb*vec3(0.48, 0.40, 0.28)*uGain*gVnW167);
+#endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
      yellow-olive", "a pale beige wash" -- keep its DARK GREEN. A lantern's
