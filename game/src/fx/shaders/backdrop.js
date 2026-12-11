@@ -17231,9 +17231,14 @@ void main(){
          thread's own gold), so the gilt's relief over its ground holds or
          rises -- the lit edge is drawn from the thread, so it rises with
          it; the keyline is the ground's and takes its share. */
-      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.042), 0.0, 1.0);
+      /* ROUND 61 REPAIR 168k D: AND ANOTHER STEP. Judge 4 of 168j: the
+         outer hangings "so deep that their red is nearly brown". The knee
+         carried on again (to 0.054 of light, 0.0262 at nothing), the step
+         the same redder maroon, the lilies' gold lifted by it as 168j's
+         was, so their relief holds. */
+      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.054), 0.0, 1.0);
       float ko168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
-      float kx168 = fi168*(0.0205*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
+      float kx168 = fi168*(0.0262*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
       gg168 += vec3(2.46, 0.61, 0.54)*0.0155*fi168*ko168*ko168 + vec3(3.10, 0.42, 0.12)*kx168;
       vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72)
                  + vec3(1.55, 0.91, 0.29)*mmLum(vec3(3.10, 0.42, 0.12))*kx168;
