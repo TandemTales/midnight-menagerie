@@ -1,0 +1,21 @@
+SURVEY-room-greenhouse-conservatory: A by 1 -- the gilt bead chain under the fanlight band catches light along both receding side walls in A, and the fanlight spokes carry a firmer gold lit edge, where B's chain and spokes sit a shade duller.
+SURVEY-room-greenhouse-palm: A by 1 -- on the upper gallery balustrade A gives each turned baluster a pale lit edge so the row reads as balusters, where B's balusters sink into the dark band, and A's bead chain on the left receding wall is brighter gold.
+SURVEY-room-greenhouse-vine: B by 1 -- B's bead chain along the left receding wall shows distinct lit gold beads between the rings, where A's beads are dim and the chain reads as a dark band.
+
+### PATTERN
+All three pairs differ only in the top 70-190 px: the glass-roof fanlights, the gilt bead chain under them, and in the palm room the gallery balustrade. Floors, props, pillars and lamps are pixel-identical. The better version is always the one where that metalwork catches light: beads lit gold, balusters given a pale edge, spokes with one firm gilt edge. That is a real but slight gain because it all sits at the frame's top edge. What these rooms most need next to get closer to the samples: (1) the dark middle walls behind the planters (the palm room's lower glazing band and the vine room's shadowed left corner) need coloured, readable bodies, not near-black; (2) the near-floor props cut by the bottom and side frame edges (the conservatory's right-hand planters and urn, the vine room's right-edge fern, the palm room's left-hand trestle table) should be pulled inside the frame or completed; (3) the fanlight band itself needs a stronger warm candle-against-moonlight contrast so it reads as gilt ornament at Deck size, not as a busy blue strip.
+
+## Per-region notes
+
+**SURVEY-room-greenhouse-conservatory** (everything differing is in y 0-75)
+- Fanlight spokes across the roof arches (x 80-1190, y 0-45): A is slightly better. Its spokes carry a firmer single gold lit edge, and B's edges are thinner and pinker. The change is mostly a sub-pixel shift in where the lit edge falls. At native size it is barely visible. Wrong with A: the spokes still read as flat black bars with a hairline, not modelled gilt mullions.
+- Gilt bead chain under the fanlights (y 30-73, full width): A is better on both receding side walls, where its beads are brighter gold. B is marginally brighter on the centre back-wall stretch (x ~560-1000). Net A, because the side-wall chain is where the band otherwise goes dark. Wrong with A: the centre run's beads are a touch dimmer than B's, and on the side walls the chain still smears into chromatic fringing at the steep angle.
+
+**SURVEY-room-greenhouse-palm** (everything differing is in y 0-185)
+- Fanlight spokes (x 140-1240, y 0-70): about even. Lit edges move between spokes, but neither version is clearly richer. Wrong with both: the bars are dark and flat.
+- Gilt bead chain (left receding wall x 0-250, the back wall, right receding wall x 1150-1280; y 20-95): A is better on the left and right receding walls and the left half of the back wall. B is slightly brighter only in the centre. Wrong with A: the side-wall chain still has colour fringing and no shadow beneath it.
+- Gallery balustrade (x 240-530 and x 1020-1160, y 145-185): A is clearly better here. Each baluster has a pale lit edge on its curve, so the row reads as turned balusters. In B those stretches are a dark band with the balusters barely visible. Wrong with A: the balusters are still lit on one hairline edge only, and their bodies stay near-black against the dark glazing.
+
+**SURVEY-room-greenhouse-vine** (everything differing is in y 0-68)
+- Gilt bead chain on the left receding wall and left back wall (x 35-665, y 0-68): B is better. Its beads are distinct lit gold points between the rings, and A's are dim, so the chain reads as a dark rope. A is very slightly brighter on the short right-hand run (x ~760-1000), which does not change the call. Wrong with B: the chain is the only lit metal in this strip, and the mullions below it stay thin, dark lines.
+- Fanlight spokes (x 280-700, y 0-40): about even. Lit edges shift between spokes. Wrong with both: the roof is cut by the top frame edge, so the arches read as fragments.

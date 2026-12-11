@@ -1,0 +1,21 @@
+SURVEY-room-greenhouse-conservatory: A by 1 -- the gilt chain frieze under the roof fanlights has lit gold bosses at every link knot in A, so it reads as cast metalwork, where B's chain is a dull, even ring band.
+SURVEY-room-greenhouse-palm: A by 1 -- same lit bosses on the roof frieze, plus the gallery balustrade's balusters carry a moonlit rim in A that turns them into round posts, where B's sink into the dark rail.
+SURVEY-room-greenhouse-vine: B by 1 -- the roof's gilt chain frieze has lit bosses at the link knots in B and reads as metalwork, where A's is a flat dull band.
+
+### PATTERN
+Every pair is the same room down to the pixel below the roof line (palm also differs in the gallery rail); the only change is in the gilt roof ironwork: the frieze chain's knot bosses, the lit edges of the fanlight spokes, and in palm the gallery balusters. The better version gives that ironwork small catch-lights: lit bosses and lit baluster rims. That puts a lit rhythm into a high band that is otherwise dark blue and olive, and lifts dead darks without lowering anything lit. All three differences are small at 1280x800 (about 0.3% of pixels), so none of the margins is more than 1. Next, the better versions most need: (1) the same catch-light treatment carried down onto the green iron columns and the gallery's cast brackets, which still read as flat olive tubes; (2) crisper roof ironwork. The fanlight cames have red/blue colour fringing and soft doubled edges, so make them a single dark line with one lit side; (3) more value range in the near floor and planters (palm's foreground flags and vine's lower-left corner run to an even brown-black) so the near floor holds together as painted stone.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-conservatory (all differences are in y 0-65, the roof fanlights and frieze)
+- Gilt chain frieze under the fanlights (full width, both receding side walls and the far wall): **A better.** A's link knots carry bright gold bosses, so the chain reads as cast gilt work with a rhythm. B's knots are dull and the band reads as a flat ring pattern. Wrong with A: on the receding left wall the links crowd together and the bosses turn into a busy dotted line. One boss sitting where the frieze crosses a mullion (around x 300, y 60) blooms into a hot blob larger than the rest.
+- Fanlight spokes (the radiating glazing bars in each half-round): **roughly even.** The pale lit edge sits on different sides of the left-hand spokes in A and B. In A the lit edges all face up and inward, which is a little more consistent with light from the roof, and B's are not wrong either. Wrong with A: every spoke and arch still shows red/blue colour fringing and a soft doubled edge at 4x zoom.
+
+### SURVEY-room-greenhouse-palm (roof band y 0-95, plus the gallery balustrade y 140-180)
+- Gilt chain frieze over the arcade of fanlights: **A better**, for the same reason as in the conservatory: lit bosses at the link knots against B's dull chain. Wrong with A: the far-left receding run becomes a dense row of bright points that reads as speckle rather than links.
+- Gallery balustrade balusters (left run and right receding run): **A better.** Each baluster in A has a thin cool lit rim, so the rail reads as turned posts standing in front of the dark glass. In B the posts mostly vanish into the rail's shadow. Wrong with A: the rim is the same thin cold line on every post with no warm side. On the right-hand run the rims fade out and leave a dark gap.
+- Fanlight spokes: **roughly even**, with the lit edge on a different side, as in the conservatory. A's lit edges face the centre, which reads slightly tidier. Both still fringe.
+
+### SURVEY-room-greenhouse-vine (all differences are in y 0-60, the roof fanlights and frieze over the brick wall)
+- Gilt chain frieze: **B better.** B has the lit gold bosses at the knots, both on the long receding left run and on the far wall. A's chain is dull and flat. Wrong with B: the same crowding into a dotted speckle on the steep left run. It is also a very small, high band in a room whose roof is mostly cropped, so it barely changes the read at Deck size.
+- Fanlight spokes (the partial fanlights at the top centre): **roughly even**, with the lit edge on a different side. B's is the slightly more consistent top-light read. Both are soft and fringed.

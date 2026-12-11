@@ -6494,3 +6494,26 @@ Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-
 - a contact shadow under the stump (all four): not done, by the standing rule.
 
 Merged as `e1586611` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's three graveyard rooms match the branch's after at 0 px and differ from its before only inside the branch's change; the foyer 0 px against 168i's merged tip (its 32,926 px against this branch's before are 168i's hangings); a repeat yard capture 48 px. Pairs: `docs/ui-pass/PAIRED-r61-repair171f-judge1..4.md` and `-key.json`.
+## Repair 167h: the greenhouse gilt lit by its source -- the spokes' gilt by the lamps' direction, the beads and balusters fading away from the lamps (LOST 0-12 over four judges; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167h.md`. 167g's judges named its gilt a uniform pinstripe, the beads a dotted rule, the balusters' S-highlight the same on every post, and asked for the gilt to vary with the light, "brighter nearest the lamp or moon and fading away". Branch `ui/r61-repair167h`, three commits on `f55b0eee`, in the three greenhouse wall programs in `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, the spokes' gilt by its source (`e604ab71`):** the edge on whichever side of the bar faces the summed lamp direction (the moon where the lamps fall short), x1.30 of 167g's on the nearest spoke falling to x0.42 on the farthest; raked runs' coverage x1.67 capped at a pixel.
+- **B, the beads by their source (`a359b556`):** each bead's lit dome x1.1 near the lamps to x0.5 beyond, radius 0.85-1.15 by count, every other bead 0.55 on receding returns.
+- **C, the balusters varied (`b5d04ad1`, palm only):** the S-curve's width 0.6-1.4 px by baluster, x1.0 near the lamps to x0.6 beyond on the back run; the returns never dimmed.
+
+Measured, TIP -> 167h: far/near gilt per back lunette 0.63-0.82 -> 0.25-0.59 (conservatory); bead peaks near the lamps +1 to +6, the far band 97 -> 82 and 98 -> 81 (palm's far beads fell under the detector: 18 -> 2); the vine's left return gilt columns 55 -> 41%, its longest gold run 24 -> 16 px; the palm balusters' middle band p90 94.4 -> 84.4 and far 61.7 -> 56.0. Floors and foyer 0 px. Budget +2.2 to +2.7% slots; link x1.028-1.053 (the palm program just over +5%), all about 2 s.
+
+**Paired blind, unprimed, four judges: 0-12 for 167h** (judge 4's three by 0, the rest by 1): every judge took TIP in every room. "The version with more lit gold on the metalwork wins narrowly each time" (judge 4); "B's chain is a dull, even ring band", "B's sink into the dark rail" (judge 1, of 167h); "A's beads are dim and the chain reads as a dark band" (judge 2, of 167h in the vine). The source-led falloff read as gold lost, not as light: TIP's even catch-lights on the bosses and the balusters' rims won everywhere.
+
+**The lesson, again:** "lift the dead, never lower the lit". A falloff that takes the far gilt, beads and baluster rims DOWN (to x0.42-0.6) loses, even when the near ones rise; vary the gilt only by adding light near the source, never by taking it away from the far side.
+
+**Named next (all asked of TIP's winning version):**
+- the same catch-lights carried down onto the green iron columns and the gallery's cast brackets, still "flat olive tubes" (judges 1, 3);
+- the balusters' rims a thin cold hairline on a near-black body, wanting body and a warm side (judges 1, 2, 3);
+- the palm's lower glazing band and the vine's left corner near-black, wanting coloured, readable bodies (judges 2, 3);
+- the receding left frieze runs crowding into a dotted speckle, one boss blooming where the frieze crosses a mullion (judge 1);
+- the fanlight cames' red/blue fringing (judges 1, 2): the grade's aberration, another program;
+- frame-cut props, the roof cut by the top edge, the floor's flat puddle slabs (judges 2, 3, 4); a contact shadow under the props (judge 3): not done, by the standing rule.
+
+Not merged. Pairs: `docs/ui-pass/PAIRED-r61-repair167h-judge1..4.md` and `-key.json`.
