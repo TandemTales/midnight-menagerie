@@ -3412,7 +3412,8 @@ export class Backdrop {
       const turn = [1, 0, 1, 0];
       for (let i = 0; i < 2; i++) {
         const s = st.find((q) => q.t === i);
-        if (s) { su[i].set(s.x, s.z, s.size, s.roots * s.mirror); turn[2 * i] = Math.cos(s.rot); turn[2 * i + 1] = Math.sin(s.rot); } else su[i].set(0, 0, 0, 0);
+        /* (171g B: its roots' length in w's fraction, 0.8 of what the frame cut off them -- the floor reads it back) */
+        if (s) { su[i].set(s.x, s.z, s.size, (s.roots + 0.8 * (1 - (s.lam ?? 1))) * s.mirror); turn[2 * i] = Math.cos(s.rot); turn[2 * i + 1] = Math.sin(s.rot); } else su[i].set(0, 0, 0, 0);
       }
       su[2].set(...turn);
     }

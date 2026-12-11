@@ -20756,6 +20756,7 @@ void main(){
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
   vec3 r171Tr = vec3(1.0); float r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
   vec3 r171eH = vec3(1.0); float r171eA = 0.0;   // (repair 171e A: a root's bark, shaded, as a colour under the light; and how much of the pixel is root)
+  bool r171gS = false;   // (171g D: and whether it is a stump's, which goes under the light's own colour)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -21113,59 +21114,72 @@ void main(){
           vec2 dA = uStump171[0].xy - uCamera.xz, dB = uStump171[1].xy - uCamera.xz;
           vec2 vA = vec2(cY, aY) - vec2(dot(dA, eXs), dot(dA, uNearFwd)), vB = vec2(cY, aY) - vec2(dot(dB, eXs), dot(dB, uNearFwd));
           float t = step(dot(vB, vB)*uStump171[0].z*uStump171[0].z, dot(vA, vA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it)
-          vec4 sU = mix(uStump171[0], uStump171[1], t);
+          bool tB = t > 0.5;   // (171g E0, the budget: each of these a choice, not a mix -- t is 0 or 1)
+          vec4 sU = tB ? uStump171[1] : uStump171[0];
           float sz = max(sU.z, 1e-3);
           float mr = sign(sU.w);                       // (which way its fan is turned)
-          vec2 v = mix(vA, vB, t)/sz;                  // (its own metres: across, ahead -- from its heart)
-          vec2 cs = mix(uStump171[2].xy, uStump171[2].zw, t);
+          vec2 v = (tB ? vB : vA)/sz;                  // (its own metres: across, ahead -- from its heart)
+          vec2 cs = tB ? uStump171[2].zw : uStump171[2].xy;
           vec2 vr = vec2(cs.x*v.x + cs.y*v.y, cs.x*v.y - cs.y*v.x);   // (...in its fan's own frame, turned where it was stood)
-          vec2 sE = vec2(cY, aY)/sz - v;
           float rv2 = dot(v, v);
           if (rv2 < 20.0*step(1e-6, sU.z)) {   // (no stump: sU.z 0, never)
-          /* (its five roots' headings, laid for the picture: two of them
-             steep toward the eye, where a heading turns fastest on the
-             screen, so no two run alike there -- the nearest root by its
-             heading is found by four half-planes, past -1.28, -0.95, -0.57
-             and 0.455 radians, not a loop and no arc tangent) */
+          /* (ROUND 61 REPAIR 171g A -- 171f's judges, all four: the stump
+             "perches on its roots", which "splay downward under the body like
+             tripod legs", "a stool on legs", "a stilt". No root runs toward
+             the eye now: its five leave the foot OUT across the lawn, at 0,
+             50, 78, 130 and 180 degrees round from its right (in its mirrored
+             frame), the outer two level, the rest behind
+             -- so none runs under the foot on the screen within a stump's
+             width of it. The nearest by its heading is found by its place
+             round from the eye, 0 to 4 -- no arc tangent, no loop -- past
+             four marks; a stump of four roots has no third, the 78) */
           vec2 vm = vec2(mr*vr.x, vr.y);
-          float s1 = step(0.0, dot(vm, vec2(0.9580, 0.2867))), s2 = step(0.0, dot(vm, vec2(0.8134, 0.5817)));
-          float s3 = step(0.0, dot(vm, vec2(0.5396, 0.8419))), s4 = step(0.0, dot(vm, vec2(-0.4395, 0.8982)));
-          s4 *= step(4.5, abs(sU.w));   // (171f B: a stump of four roots has no fifth)
+          float yn = vm.y/(abs(vm.x) + abs(vm.y) + 1e-6);
+          float dia = vm.x < 0.0 ? 3.0 - yn : 1.0 + yn;
+          float f5 = step(4.5, abs(sU.w));
+          float s1 = step(1.3180, dia), s2 = step(2.0 - 0.3278*f5, dia), s3 = step(2.0 + 0.1996*f5, dia), s4 = step(2.6820, dia);
           float fk = s1 + s2 + s3 + s4;
           float hk = mmHash11(fk*3.7 + t*5.1);
-          float ang = -1.48 + 0.40*s1 + 0.26*s2 + 0.50*s3 + 1.55*s4 + 0.06*(hk - 0.5);
-          vec2 dir = vec2(mr*cos(ang), sin(ang));
+          float ang = 0.8727*s1 + 0.4887*s2 + 0.9076*s3 + 0.8727*s4 + 0.06*(hk - 0.5);
+          vec2 dir = vec2(cos(ang), sin(ang));   // (in its mirrored frame)
           vec2 nrm = vec2(-dir.y, dir.x);
-          /* (171f C: a root run toward the eye the shorter, to 0.55 -- at
-             full length those hung under the stump on the screen as legs) */
-          float L = (2.0 + 1.6*fract(hk*7.3))*(1.0 - clamp(-1.125*(cs.y*dir.x + cs.x*dir.y) - 0.619, 0.0, 0.45));   // (171f E, the budget: eased linearly)
-          float al = dot(vr, dir);
+          /* (ROUND 61 REPAIR 171g B -- 171f's judges: the roots "long, thin
+             and straight", "a uniform-width line laid on the grass", running
+             "off the frame edge" and "under the caption line". Each one a
+             metre to 1.7 at a size-1 stump, times how long Backdrop found the
+             frame takes them (uStump171 w's fraction, 0.8 of what it cuts off),
+             and BOWED, a curve of its own by its hash -- the outer two's
+             toward the eye, out where they are clear of the foot) */
+          float L = (1.0 + 0.7*fract(hk*7.3))*(1.0 - 1.25*fract(abs(sU.w)));
+          float iL = 1.0/L;
+          float al = dot(vm, dir);
           float a = clamp(al, 0.0, L);
-          float ph = fk*2.1 + t;
-          float wg = 0.17*sin(a*1.3 + ph)*clamp(a*1.54 - 0.23, 0.0, 1.0);   // (its meander, none at the crown)
-          float off = dot(vr, nrm) - wg;
+          float bwH = fract(hk*5.9);
+          float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL;
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
-          float fl = max(1.0 - (a - 0.27)/0.30, 0.0);   // (171f C: flared where it leaves the stump's foot, so the stump stands on its roots and not on legs)
-          float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.6*fl*fl);   // (four times as thick at the crown as at its end)
-          wd = max(wd, 0.8*mp/sz)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
+          float fl = max(1.0 - (a - 0.30)/0.35, 0.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
+          float wd = wb*(1.0 - 0.80*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (five times as thick at the crown as at its end)
+          wd = max(wd, 0.8*mp/sz)*clamp((L - a)*4.0*iL, 0.0, 1.0);   // (never under about a pixel and a half across -- a hairline read as a wire -- till its last quarter, which runs to a point as it dives under the turf)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
              from its neighbour, toward open lawn), from the fork on, measured
-             across and along the root it leaves, so it meanders with it */
+             across and along the root it leaves, so it meanders with it --
+             171g A: the outer two's toward the eye, away from their
+             neighbours, out where they are clear of the foot) */
           float af = L*(0.42 + 0.12*fract(hk*11.0));
-          float sg = mr*mix(-0.389, sign(fract(hk*13.0) - 0.5)*0.389, s1);
+          float sg = mix(mix(-0.389, sign(fract(hk*13.0) - 0.5)*0.389, s1), 0.389, s4);
           float LB = (L - af)*0.80;
           float alB = 0.921*(al - af) + sg*off;
           float aB = clamp(alB, 0.0, LB);
           float offB = 0.921*off - sg*(al - af);
-          float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp/sz)*clamp((LB - aB)/0.12, 0.0, 1.0);
+          float wdB = max(wb*(1.0 - 0.80*af*iL)*0.72*(1.0 - 1.44*aB*iL), 0.8*mp/sz)*clamp((LB - aB)*9.6*iL, 0.0, 1.0);   // (171g B: to a point too)
           float dB = length(vec2(alB - aB, offB)) - wdB;
-          float uB = step(dB, dR);
+          bool uB = dB <= dR;   // (171g E0: on its fork -- a choice, not a mix)
           dR = min(dR, dB);
-          off = mix(off, offB, uB); wd = mix(wd, wdB, uB); a = mix(a, af + aB, uB);
-          vec2 nF = mix(nrm, 0.921*nrm - sg*dir, uB);
-          float ny = cs.y*nF.x + cs.x*nF.y;   // (its across, turned with the branch and its fan, in the eye's frame)
+          off = uB ? offB : off; wd = uB ? wdB : wd; a = uB ? af + aB : a;
+          vec2 nF = uB ? 0.921*nrm - sg*dir : nrm;
+          nF.x *= mr;   // (171g A: its across, turned with the branch, out of its mirrored frame)
           /* the stump it grows from -- (ROUND 61 REPAIR 171f A, 171e's
              judges, all four: "a flat grey ringed disc ... a drain cover",
              "no trunk side, no bark ring", "give the stump real height, with
@@ -21176,22 +21190,29 @@ void main(){
              strikes it, and its edge on the screen is the pixel where dS
              crosses 0, so it is drawn by coverage as a way's edge is) */
           const float Rc = 0.27, Hs = 0.95*Rc;
-          vec2 dv = -(sE + v)*sz/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs)
+          vec2 dv = -vec2(cY, aY)/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs -- 171g E0: off this pixel's own lawn point, as it was over sz and back)
           vec2 qT = v + Hs*dv;                                     // (where it crosses the cut's height)
           vec2 gS = v - qT;
-          float dS = length(qT + clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0)*gS) - Rc;
+          /* (171g A: its foot FLARED, a quarter of its radius wider at the
+             lawn over its lowest fifth, so it grows out of the ground and its
+             roots out of it -- where the ray passes nearest its heart, how far
+             down it is, 1 at the lawn) */
+          float pS = clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0);
+          float fS = max(5.0*pS - 4.0, 0.0);
+          float dS = length(qT + pS*gS) - Rc*(1.0 + 0.25*fS*fS);
           float uC = max(step(dS, dR), step(dS, 0.0));   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
-            sP = mix(off, dS + Rc, uC)*sz; hwP = mix(wd, Rc, uC)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
+            bool bC = uC > 0.5;
+            sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
             r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
-            r171fK = clamp(1.0 + a - mix(L, af + LB, uB), 0.0, 1.0)*(1.0 - uC);   // (171f E, the budget: over its last metre, no division)
+            r171fK = bC ? 0.0 : clamp(1.0 + 2.857*iL*(a - (uB ? af + LB : L)), 0.0, 1.0);   // (171g B: over its last third)
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
             float qq = length(qT);
-            r171fS = vec4(uC, mix(3.0, qq/Rc, step(qq, Rc)), (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
+            r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
           }
           }
@@ -21226,6 +21247,15 @@ void main(){
            its last metre (about its last third) a root goes under: its bark and its soil eased into
            the lawn's own, the tufts standing over it there) */
         trod *= 1.0 - 0.80*r171fK;
+        /* (ROUND 61 REPAIR 171g A: the stump's foot INTO the lawn -- its
+           bark's last three pixels eased into the turf's own colour, and the
+           grass standing over its foot at a few points round it, a blade's
+           height or two; the turf as it is there, never darker) */
+        {
+          float pxI = -0.75*pP/fwP;   // (pixels in from its edge)
+          float ftH = 7.0*max(sin(r171fS.z*17.0 + 1.3)*sin(r171fS.z*7.3 + 0.4) - 0.25, 0.0);   // (a tuft's height there, pixels)
+          trod *= 1.0 - r171fS.x*clamp(1.0 - 4.0*r171fS.w, 0.0, 1.0)*max(clamp(ftH - pxI + 0.5, 0.0, 1.0), 0.65*clamp(1.0 - pxI/3.0, 0.0, 1.0));
+        }
         float trodW = trod;
         trod *= 1.0 - ov;
         r171Ru *= trod*(1.0 - r171St);
@@ -21271,16 +21301,25 @@ void main(){
         {
           float qL = length(r171fQ);
           float fwQ = max(fwidth(qL), 1e-4);   // (metres a pixel, out across the cut)
-          float onT = step(r171fS.y, 1.5);
+          bool bT = r171fS.y <= 1.5;   // (171g E0: on its cut top -- a choice, not a mix)
           float rr = min(r171fS.y, 1.0);
           float nx = clamp(r171fS.z, -1.0, 1.0);
-          vec2 dn = mix(vec2(nx, -sqrt(1.0 - nx*nx)), r171fQ/max(qL, 1e-4), onT);   // (which way out from its heart)
-          float ka = 4.0*mix(3.0 + dn.x, 1.0 - dn.x, step(0.0, dn.y));   // (round it, 0 to 16, no arc tangent)
+          vec2 dn = bT ? r171fQ/max(qL, 1e-4) : vec2(nx, -sqrt(1.0 - nx*nx));   // (which way out from its heart)
+          float ka = 4.0*(dn.y >= 0.0 ? 1.0 - dn.x : 3.0 + dn.x);   // (round it, 0 to 16, no arc tangent)
           float hL = mmHash11(floor(ka)*1.37 + 3.3);   // (171f E, the budget: one hash a sixteenth round it, its steps the lip's raggedness)
-          float dPx = mix((1.0 - r171fS.w)/max(fwidth(r171fS.w), 1e-4), (0.27 - qL)/fwQ, onT);   // (pixels in from the lip)
+          float fwW = max(fwidth(r171fS.w), 1e-4);
+          float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW;   // (pixels in from the lip)
           float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           float rg = rr + 0.025*sin(ka*2.3);
-          vec3 topC = mix(vec3(0.028, 0.019, 0.011), vec3(0.046, 0.038, 0.028), smoothstep(0.10, 0.95, rr))
+          /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
+             "warm, evenly lit tan reads as pasted on", "take the same cold
+             moonlight ... as the headstones beside it", "lit noticeably
+             brighter and warmer than anything else in the dark left lawn".
+             Its wood's every colour moved in HUE toward the headstones' --
+             a cool grey-brown, each at the luminance it had, never dimmed:
+             the heart keeps a little more of its umber, the lit rim and the
+             lip a cool-warm grey, not ochre) */
+          vec3 topC = mix(vec3(0.0244, 0.0197, 0.0149), vec3(0.0418, 0.0387, 0.0338), smoothstep(0.10, 0.95, rr))
                     *(1.0 - 0.36*clamp(1.0 - abs(fract(rg*3.6) - 0.5)*0.27/(3.6*fwQ), 0.0, 1.0));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
@@ -21288,12 +21327,26 @@ void main(){
           float fu = (nx + 0.25*nx*nx*nx)*6.0 + 0.45*sin(nx*13.0 + 1.7 + r171fS.w*1.3);   // (171f E: one sine, its furrows leaning a little up the trunk)
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9);
           float fur = clamp((0.05 + 0.10*hf - (0.5 - abs(fract(fu) - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0);
-          float pv = 0.78 + 0.44*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash)
-          float msS = clamp(nx*2.5 - 0.1, 0.0, 1.0)*step(0.55, fract(hf*13.7))*clamp(1.6 - 1.6*r171fS.w, 0.0, 1.0);   // (moss low on a few strips on its moon side)
-          vec3 sideC = mix(vec3(0.031, 0.022, 0.013), vec3(0.017, 0.022, 0.011), msS)*pv*(1.0 - 0.55*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it)
-                     *(1.0 + 0.40*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon)
-          vec3 stC = mix(mix(sideC, topC, onT), vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
-          r171eH = mix(r171eH, stC, r171fS.x);
+          float pv = 0.84 + 0.38*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash -- 171g D: the darkest a step up)
+          /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
+             dark-green vertical band runs down the right half of the stump's
+             side, so the shading looks pasted on", "a green-tinted wash and a
+             dark vertical seam", "muddy dark green on the right half". Its
+             moss now in broken TONGUES up from the foot on its moon side: in
+             two strips in three, each its own height by its hash, narrowing
+             as it climbs to a point, its edges ragged -- by coverage, so
+             never a straight edge, and never a strip's whole width up it) */
+          float mh = fract(hf*13.7);
+          float mH = clamp(nx*1.6 + 0.2, 0.0, 1.0)*step(0.35, mh)*(0.06 + 0.70*(mh - 0.35));   // (how high this strip's moss climbs, of its side)
+          float msS = clamp((mH*(1.0 - 1.6*abs(fract(fu) - 0.5)) - r171fS.w + 0.035*sin(r171fS.w*41.0 + fi*2.3))/fwW + 0.5, 0.0, 1.0);
+          vec3 sideC = mix(vec3(0.0275, 0.0226, 0.0172), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - 0.40*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it; 171g D: its hue toward the headstones', a grey-brown, its furrows a step less deep)
+                     *(1.15 + vec3(0.30, 0.40, 0.62)*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon -- 171g D: a cool moon-lifted grey-brown, the headstones' lit side; and its shadow side lifted a step, which sat under the turf's darkest at the gate)
+          vec3 stC = mix(bT ? topC : sideC, vec3(0.0507, 0.0468, 0.0407)*(0.88 + 0.12*dn.y), lip);
+          /* (171g D: and the headstones' ink -- a keyline one pixel wide down
+             its bark side's SHADOW edge, the left, away from the moon; one
+             side only and never at its foot, which goes into the turf) */
+          stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*(bT ? 0.0 : 1.0));
+          if (r171fS.x > 0.5) { r171eH = stC; r171gS = true; }
         }
         r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
         earth = max(earth, trod*0.92*(1.0 - r171St));
@@ -31547,7 +31600,7 @@ void main(){
        its tip, as the tufts are) */
     col *= r171Tr;
     col = mix(col, vec3(mmLum(col))*vec3(0.90, 0.98, 1.10), 0.6*r171St);
-    col = mix(col, vec3(mmLum(litY))*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too)
+    col = mix(col, (r171gS && litY.b > litY.r ? litY : vec3(mmLum(litY)))*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too; 171g D: a stump under the MOON takes its light's own colour, as the headstones do, its luminance held -- under a lantern, its light's value as before; its roots keep their umber)
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
        the walk among the graves, drawn with its roots in the lawn's own
        pattern, above -- where PYRITE's two straight lines ran away from the
