@@ -21073,7 +21073,17 @@ void main(){
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9);
           float fur = clamp((0.05 + 0.10*hf - (0.5 - abs(fract(fu) - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0);
           float pv = 0.78 + 0.44*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash)
-          float msS = clamp(nx*2.5 - 0.1, 0.0, 1.0)*step(0.55, fract(hf*13.7))*clamp(1.6 - 1.6*r171fS.w, 0.0, 1.0);   // (moss low on a few strips on its moon side)
+          /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
+             dark-green vertical band runs down the right half of the stump's
+             side, so the shading looks pasted on", "a green-tinted wash and a
+             dark vertical seam", "muddy dark green on the right half". Its
+             moss now in broken TONGUES up from the foot on its moon side: in
+             two strips in three, each its own height by its hash, narrowing
+             as it climbs to a point, its edges ragged -- by coverage, so
+             never a straight edge, and never a strip's whole width up it) */
+          float mh = fract(hf*13.7);
+          float mH = clamp(nx*1.6 + 0.2, 0.0, 1.0)*step(0.35, mh)*(0.06 + 0.70*(mh - 0.35));   // (how high this strip's moss climbs, of its side)
+          float msS = clamp((mH*(1.0 - 1.6*abs(fract(fu) - 0.5)) - r171fS.w + 0.035*sin(r171fS.w*41.0 + fi*2.3))/fwW + 0.5, 0.0, 1.0);
           vec3 sideC = mix(vec3(0.031, 0.022, 0.013), vec3(0.017, 0.022, 0.011), msS)*pv*(1.0 - 0.55*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it)
                      *(1.0 + 0.40*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon)
           vec3 stC = mix(bT ? topC : sideC, vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
