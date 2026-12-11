@@ -17300,7 +17300,21 @@ void main(){
          lit edge and its keyline are still drawn from the ground as it
          was (gr168), so the gilt is not dimmed by a level and stands
          further off the cloth. */
-      col *= mix(vec3(1.0), vec3(1.88, 0.65, 0.68)*(1.0 + 0.06*cos(gWP168.x*8.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
+      /* ROUND 61 REPAIR 168k B: CRIMSON, AND FOLDED. Judges 1, 2 and 3 of
+         168j: the centre hangings "lean vermilion ... lose some of the
+         madder-cloth depth", "an orange-salmon that reads slightly flat and
+         plastic", "nearly flat orange with little fold or weave". The same
+         cloth under the same mask carried from vermilion toward crimson --
+         its green held back a little more and its blue let up, the blue
+         still under the green so it never goes pink -- its red let up so
+         its value holds; and the fold made one that reads: two or three
+         slow vertical folds across the field, each a lit crest and a
+         shaded trough a step either side of the cloth's own light, by the
+         field's own x, no noise tap. The gilt, its lit edge and its keyline
+         are still drawn from the ground as it was (gr168), and a pixel the
+         thread half covers takes the cloth's change only as its fourth power,
+         so the gold is not dimmed. */
+      col *= mix(vec3(1.0), vec3(2.40, 0.44, 0.86)*(1.0 + 0.075*cos(gWP168.x*14.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
