@@ -6329,3 +6329,51 @@ Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104 variants
 - Cast shadows under the chairs and candelabra (judges 2, 3): not done, by the standing rule.
 
 Merged as `4271c52b` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px; passages, gallery and stair 0 px against both; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168h-judge1..4.md` and `-key.json`.
+## Repair 171e: the churchyard's yews felled stumps whose roots fork and taper into the lawn, the near tufts leaning and varied with rosettes and wild flowers, the stones' moss foot in uneven clumps (9-3 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171e.md`. 171d won 12-0, but its judges named the roots as thin cables running in from the frame's edge. They also found the near tufts in rows of one size, and asked for larger plants. Branch `ui/r61-repair171e`, three commits on `7ddde87d`, in the graveyard floor program and the graveyard props in `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, the roots (`3add553a`).** The old roots were four per side, entering from outside the frame, with headings within 1-3 degrees of each other on screen. They had no fork and read as cables. Now each yew is a sawn stump in the lawn (a weathered grey face with rings), and five roots grow from it.
+  - **Shape:** headings are spaced so no two fall within 15 degrees on screen in any room. Each root has its own length, two knuckles, a meander and one fork 23 degrees off. It tapers from 4x at the stump and never goes under about 1.5 px before its end.
+  - **Colour:** across the root, a warm grey-brown lit pixel on the moon side, then umber bark with moss on top in runs, and the far side a step under. The bark is laid under the pixel's own light, so it stays umber by the walk and under a lantern. It is lighter by the gate's lantern-lit left (about (100, 80, 55)) than on the right (50, 38, 25).
+  - **Buy-back:** the arc tangent became four half-plane tests, the fork and ends are capsule distances, and the second meander sine and the flare are gone.
+- **B, the near tufts and large plants (`5c7d01ea`).** Each tuft's root can sit anywhere in its square, so no row lines up. In the near band, each tuft takes its own lean (+-25 degrees) and height (0.6-1.4x) from its hash. About 1 in 12 near-band tufts is a broad dock rosette or a clump of pale wild flowers, in the lawn's palette and light. Extra blade-count, spread and bunching variation were cut for link time.
+- **C, the kerb, the lip and the moss foot (`91bc7e84`).** The gate path's kerb and the stone lip's lit top and riser are now drawn with coverage. The moss along a stone's foot (`gyMound`) was a row of equal scallops; it is now clumps of uneven height and width, with the lighter crown following each clump's top.
+
+Measured, TIP -> 171e (actors and motes off):
+- **Roots:** closest headings 1-2 degrees -> 23/25 (gate), 25/19 (yard), 18/16 (plots); 0 -> 9 forks at the gate. Base widths 6-30 px, typically 1.5-5x down to the 85% point.
+- **Near band:** the tiling autocorrelation stayed low but did not drop (gate 0.041/0.054 -> 0.048/0.077, likely roots crossing the band). Lean spread was unchanged (sd about 25 degrees). Height cv fell slightly (0.75 -> 0.68 at the gate).
+- **Large plants:** 16 at the gate, 16 in the yard and 33 in the plots.
+- **Floor mean and share under 8:**
+
+  | Room | Mean | Share under 8 |
+  |---|---|---|
+  | Gate | 34.4 -> 36.8 | 4.2% -> 3.4% |
+  | Yard | 43.7 -> 44.1 | 1.1% -> 0.5% |
+  | Plots | 39.0 -> 39.3 | 5.9% -> 6.1% |
+
+  The plots' small rise is the tuft gaps reshuffling.
+- **Kerb steps per 100 rows:** 59.4 -> 56.9 (right), 44.8 -> 46.6 (left). The kerb change barely shows.
+- **Off the floor:** 0 px from A and B. C's moss changed 651, 1,044 and 4,437 px at the stones' feet. Foyer control 0 px; two yard captures 48 px apart.
+
+Budget:
+- **Graveyard floor:** slots 2843 -> 2957 (+4.0%). Link x1.059 over 20 alternated rounds against the hedge-floor control (2.17 -> 2.30 s, max 2.51 s); five runs of near-final builds gave +6% to +9%, B costing most of it inside the tuft loop. That is over the brief's +5% by about a point, accepted as 171c's and 171d's were: far under 4 s.
+- **Graveyard props:** slots +1.3%, link +2.0% (8.10 -> 8.23 s), under 12 s. The hedge floor's HLSL is byte-identical.
+
+Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck 6/0.
+
+**Paired blind, unprimed, four judges: 9-3 for 171e, every margin 1.**
+- **The gate, 4-0:** the near lawns, empty before, now hold "a readable object where A has only faint dark crack-like root lines" (judge 1).
+- **The plots, 3-1:** judge 1 took the plots for TIP. There the stump is hidden behind the near-left headstone, so its long lit roots cross the lawn "as unattached sticks".
+- **The yard, 2-2:** judges 1 and 3 took it for TIP. The stump there is "a flat grey ringed disc, half behind the near headstone, that reads as a drain cover with cables" (judge 1).
+
+All four named the same weakness in the winner: "the sawn disc lies on the lawn like a decal, with no trunk side, no bark ring" (judge 4).
+
+**Named next:**
+- the stump given height: a dark bark side wall under a ragged lit lip, coloured as wood and not stone-grey (all four);
+- stumps placed on open near lawn, clear of headstones, the whole stump in frame, and not mirrored across the gate's path (all four; judge 2 on the mirror);
+- the roots a step darker and warmer, toward the bark value, with only a thin lit edge, so they run into the turf instead of lying on it as pale cables; the gate's near-white left roots the worst (judges 1, 2, 3);
+- roots that run into a headstone's base or under the path's edge, tying the props into the ground (judge 2); the plinth moss still one unbroken band (judge 4).
+- Contact shadows under the stumps and the headstones (all four): not done, by the standing rule.
+
+Merged as `59366ade` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's three graveyard rooms match the branch's after at 0 px; the foyer differs from the branch's before only by 168g's and 168h's parlour pixels (merged since the branch was cut) and is 0 px against 168h's merged tip. A repeat yard capture differed by 48 px, the same 48 px the builder's own two yard captures disagreed on: capture noise. Pairs: `docs/ui-pass/PAIRED-r61-repair171e-judge1..4.md` and `-key.json`.
