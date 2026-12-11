@@ -5345,6 +5345,7 @@ vec4 gGhEd = vec4(0.0);
 /* (repair 167c D: the iron's moonward bevel -- see wallH; 167d B: its red,
    green and blue each where the lens will read it) */
 vec3 gGhBv = vec3(0.0);
+vec3 gFe167 = vec3(0.0);   // (repair 167g A: a fan bar's gilt edge on its lamps' side; the upright's +x and -x)
 #endif
 /* ═══════════ ROUND 22: FOUR WINGS THAT WERE NOT YET THEIR NAME ════════════
    Program 8 carries the Hedge Maze, the Kitchens, the Secret Passages and
@@ -14398,7 +14399,8 @@ float wallH(vec2 q, out float occ){
     float ghArc = 0.0, ghRing = 0.0, ghFan = 0.0, ghRound = 0.0, ghAng = 0.0, ghFr = 0.0, ghFrQ = 0.0;
     float ghBev = 0.0, ghBevO = 0.0;   // (repair 167c D: the head's arch, its moonward bevel; 167e C: its lit and shadow sides)
     float ghVr167 = 0.0, ghWm167 = 0.0, ghCs167 = 0.0;   // (repair 167e B: a fan pane's own value and hue, and the moon's crescent)
-    float ghFeD167 = 0.0, ghFeU167 = 0.0;   // (repair 167f D: a fan bar's lit edges, the lamps' side and the moon's)
+    float ghFeD167 = 0.0;   // (repair 167g A: a fan bar's gilt edge, on its lamps' side, outside its iron)
+    vec2 ghFeV167 = vec2(0.0);   // (...and the upright's, on its +x side and its -x: main() takes the lamps')
     /* ROUND 61 REPAIR 167e A: THE TRACERY A CLEAN LINE. All four 167d
        judges: "the tracery stair-steps", "flat, angular light blocks with
        stair-stepped edges". Each line of the head was a smoothstep from its
@@ -14473,22 +14475,28 @@ float wallH(vec2 q, out float occ){
       vec2 ghCu = clamp((0.022 + ghHw - abs(ghA))/ghAA + 0.5, 0.0, 1.0);
       ghFan = max(max(max(ghCf.x, ghCf.y), max(ghCf.z, ghCf.w)), max(ghCu.x, ghCu.y))
             * step(ghR*0.36, ghRr)*ghInHead;
-      /* ROUND 61 REPAIR 167f D: THE BARS LIT. Judge 1 of 167e: "the bars
-         are a flat even black with no lit edge, so the tracery is crisp but
-         lifeless". Each raked bar of the fan takes a line of light, under a
-         pixel, just inside its iron: on its under side, turned down to the lamps, warm;
-         on its upper side, turned to the moon, the glazing's cool gilt-green
-         bevel. The core between stays the iron's black. Not in the palm
-         house's program: its budget went to its balusters and its side
-         glass (167f A and C). */
-#if MM_GH167 != 22
-      vec4 ghUp = (0.022 + ghHw - ghCr)*1.25/ghPf, ghUn = (0.022 + ghHw + ghCr)*1.25/ghPf;
-      vec4 ghEp = clamp(min(vec4(0.80), ghUp + 0.5) - max(vec4(0.10), ghUp - 0.5), 0.0, 1.0);
-      vec4 ghEn = clamp(min(vec4(0.80), ghUn + 0.5) - max(vec4(0.10), ghUn - 0.5), 0.0, 1.0);
-      float ghFm = step(ghR*0.36 + 0.06, ghRr)*ghInHead*(1.0 - ghArc);
-      ghFeD167 = max(max(ghEn.x, ghEn.y), max(ghEp.z, ghEp.w))*ghFm;
-      ghFeU167 = max(max(ghEp.x, ghEp.y), max(ghEn.z, ghEn.w))*ghFm;
-#endif
+      /* ROUND 61 REPAIR 167g A: THE SPOKES BOLD. 167f D laid a line of
+         light down the inside of each fan bar, and the bars went soft: "A's
+         thin bronze spokes blur into a blue fan at game scale" (judge 4 of
+         167f), "the bronze spokes are close in value to the blue glass and
+         soften at 1:1" (judge 2). The iron is 167e's again, its full black
+         weight and width; the gilt is an EDGE on it -- one pixel, by its
+         coverage, just OUTSIDE the iron on the face turned down to the
+         lamps (each raked bar's under side, and the hub ring's inner face),
+         lying on the glass and never on the iron, so every bar is a black
+         core with a crisp gold line along its lamp side; the upright's on
+         the side the lamps' light rises toward (main()). Warm gold where the
+         lamps reach it, a dim moonlit gilt beyond them (main()). All three
+         programs. */
+      vec4 ghUl = (0.022 + ghHw + ghCr*vec4(1.0, 1.0, -1.0, -1.0))*1.25/ghPf;   // (pixels into the bar from its under side)
+      vec4 ghEl = clamp(min(vec4(0.0), ghUl + 0.5) - max(vec4(-1.0), ghUl - 0.5), 0.0, 1.0);
+      float ghUh = (ghRr - ghR*0.36 + 0.035 + ghHw)*1.25/ghPr;   // (pixels into the hub ring from its inner face)
+      ghFeD167 = (max(max(ghEl.x, ghEl.y), max(ghEl.z, ghEl.w))*step(ghR*0.36, ghRr)
+               + clamp(min(0.0, ghUh + 0.5) - max(-1.0, ghUh - 0.5), 0.0, 1.0))
+               *ghInHead*(1.0 - ghArc)*(1.0 - ghFan)*(1.0 - ghRing);
+      vec2 ghUv = (0.022 + ghHw - vec2(ghA.x, -ghA.x))*1.25/ghAA.x;   // (pixels into the upright from its +x side, and its -x)
+      ghFeV167 = clamp(min(vec2(0.0), ghUv + 0.5) - max(vec2(-1.0), ghUv - 0.5), 0.0, 1.0)
+               *step(ghR*0.36, ghRr)*ghInHead*(1.0 - ghArc)*(1.0 - ghFan);
       if (ghInHead < 0.5) {
         vec2 ghS = vec2(abs(ghBx) - ghBW*0.5, q.y - ghSP - ghR*0.80);
         float ghSr = length(ghS);
@@ -14533,7 +14541,19 @@ float wallH(vec2 q, out float occ){
       vec2 ghHw2 = 0.5*max(0.85*vec2(ghPrT, ghAAt.y), 0.010);
       vec2 ghJq = vec2(ghRq.x - sign(ghRq.x)*0.175, ghRq.y);   // (from the joint between two rings)
       float ghJl = length(ghJq);
-      float ghCj = clamp((0.056 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);
+      /* ROUND 61 REPAIR 167g B: THE GILT A SIZE UP. Judges of 167f: "the
+         studs are only a pixel or two, so they read as a glint along the
+         band more than as distinct beads" (judge 1), "the gold thread is
+         one pixel wide and fades almost to nothing on the receding side
+         walls" (judge 2), "a fatter gold highlight" (judge 3). Each bead
+         about twice its area, three or four pixels across on the back
+         wall, and a DOME: its light ramped across it from its moonward top
+         to the ochre of its underside, never a lit half and a dark half;
+         the ring's inner gilt line about 1.8 pixels across its true
+         pixel, half of it on the glass inside the ring, so the iron keeps
+         its dark. One gold with its value ramp, as the rails': no channel
+         drawn apart from another. */
+      float ghCj = clamp((0.064 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);   // (167g B: the bead about twice 167f's area)
       ghBandI = clamp((0.024 + ghHw2.y - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
               + clamp((0.020 + ghHw2.x - abs(ghRqL - 0.125))/(1.25*ghPrT) + 0.5, 0.0, 1.0)
               + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21)
@@ -14541,9 +14561,9 @@ float wallH(vec2 q, out float occ){
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
       /* (the bead's lit half and its ochre; the ring's inner line, a pixel
          inside its iron where its inner face looks to the moon) */
-      float ghBl = ghCj*clamp(0.5 + 30.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);
+      float ghBl = ghCj*clamp(0.80 + 8.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);   // (167g B: a dome, its light ramped across it)
       float ghUi = (ghRqL - 0.105 + ghHw2.x)/ghPrT;
-      float ghRi = 0.55*clamp(min(1.05, ghUi + 0.5) - max(0.25, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
+      float ghRi = 0.65*clamp(min(0.9, ghUi + 0.5) - max(-0.9, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
                  *clamp(-0.15 - 15.5*dot(ghRq, vec2(-0.55, 0.835)), 0.0, 1.0);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
          way through the cast-iron frieze". Its two transoms' tops take the
@@ -14553,7 +14573,7 @@ float wallH(vec2 q, out float occ){
       float uT = (0.024 + 0.22*sign(yT) - yT)/ghPx;
       vec2 cT = clamp(min(vec2(min(1.0, 0.048/ghPx - 0.8), min(2.0, 0.048/ghPx + 0.3)), uT + 0.5) - max(vec2(0.0, 1.0), uT - 0.5), 0.0, 1.0);   // (167e C: lit, and the transom's shadow side; one vector line)
       ghBevBO = (cT.y + ghCj - ghBl)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
-      ghBevB = (cT.x + 1.3*ghBl + ghRi)
+      ghBevB = (cT.x + 1.6*ghBl + ghRi)
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
@@ -14641,11 +14661,25 @@ float wallH(vec2 q, out float occ){
        dark in it and nothing lit goes pale -- fading out down the row, so
        167c's night still deepens over the rest; the vinery's, never black,
        the less. Its edge lies under the transom's iron. */
+    /* ROUND 61 REPAIR 167g D: THE BAND'S PANES. Judges of 167f: the
+       vinery's glass under the frieze "edges toward grey, which is the
+       wrong direction for a dark" (judge 3), "should not go any lighter"
+       (judge 1); the conservatory's lifted band "close to a flat dark strip
+       with little variation between panes" (judge 4). The vinery's lift
+       turned from grey-teal to a deep blue-green -- its red lifted less,
+       its blue more, its value held or a step deeper; and in both, each
+       pane of the band its own value, about 8% either way, and a breath of
+       its own hue, a touch warmer or cooler, by its own hashes, about the
+       band's mean: the dead panes lifted, none of the lit lowered past it.
+       In the conservatory the panes on the moon's band take its sheen
+       falling from their moonward top corner (see the sheen). */
+    float ghLz167 = smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20);
 #if MM_GH167 == 4
-    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(1.20, 1.70, 1.60);
+    ghGlass *= 1.0 + ghLz167*vec3(1.20, 1.70, 1.60);
 #else
-    ghGlass *= 1.0 + smoothstep(ghBy - 1.70, ghBy - 0.80, q.y)*step(q.y, ghBy - 0.20)*vec3(0.70, 1.00, 0.95);
+    ghGlass *= 1.0 + ghLz167*vec3(0.40, 0.85, 1.05);
 #endif
+    ghGlass *= 1.0 + ghLz167*(0.16*(fract(ghH1*7.13 + ghH2*3.71) - 0.5) + 0.08*(fract(ghH1*5.31 + ghH2*9.17) - 0.5)*vec3(1.0, 0.0, -1.0));
 #endif
     /* ROUND 61 REPAIR 167c A: THE SKY'S RANGE. Both survey-56 weakest-room
        judges on the back glass: "one band of grey-teal ... nothing at the
@@ -14710,6 +14744,9 @@ float wallH(vec2 q, out float occ){
     float ghSheen = ghBandM*(0.55 + 0.45*ghH1)*(0.30 + 0.70*max(ghMP, kFz167))   // (167d A: the fans keep the band whole)
                   + ghMP*(0.60 + 1.10*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0))*(0.70 + 0.30*ghH2)
                   + 3.1*ghMP*clamp(1.2 - ghSl, 0.0, 1.0)*(1.0 - ghHeadZ);   // (a 1.4 px band's coverage, ghSl >= 0)
+#if MM_GH167 == 4
+    ghSheen += 1.5*ghLz167*ghBandM*clamp(ghPq.y*0.9 + (1.0 - ghPq.x)*0.35 - 0.25, 0.0, 1.0);   // (167g D: the band's moon-side panes, their sheen)
+#endif
     float ghCrack = 0.0;
     if (ghH2 >= 0.92)
       ghCrack = 1.0 - smoothstep(0.006, 0.006 + ghPx, abs((ghPq.x - 0.5)*0.7 - (ghPq.y - 0.5)*0.35 + 0.08*sin(ghPq.y*9.0 + ghH2*6.0)));
@@ -15309,8 +15346,8 @@ float wallH(vec2 q, out float occ){
       float kP = 1.0 + 0.9*(1.0 - smoothstep(0.0, 0.22, -ghRibD));
       gGhBv = max(max(bvX, bvR), 0.5*bvY)*(0.55 + 0.45*ghBandM)
             + vec3(1.30, 1.10, 0.85)*((ghBev*ghHeadZ + 0.8*ghBevB*kP)*kG + 0.8*gRailBv167*(1.0 - r73Bk))
-            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk))   // (never below 0: it only adds light)
-            + (vec3(1.30, 0.80, 0.70)*0.35*ghFeD167 + 0.30*(0.55 + 0.45*ghBandM)*ghFeU167)*ghHeadZ*(1.0 - r73Bk);   // (167f D: the fan bars' edges)
+            + vec3(0.62, 0.40, 0.22)*((ghBevO*ghHeadZ + 0.8*ghBevBO)*kG + 0.8*gRailBo167*(1.0 - r73Bk));   // (never below 0: it only adds light)
+      gFe167 = vec3(ghFeD167, ghFeV167)*ghHeadZ*(1.0 - r73Bk);   // (167g A: the fan bars' gilt edge, see main())
     }
 #else
     gInk = max(gInk, barM * step(0.01, uGable) * 0.92);
@@ -18353,6 +18390,11 @@ void main(){
     vec3 moonC = vec3(0.30, 0.40, 0.50)*0.050*(0.50 + 0.50*smoothstep(1.5, uCeil, q.y));
     col += (eG167*0.032*(eLamp + 0.8*e.w) + moonC*(0.8*eMoon + e.z))*uGain*wDraw;
     col += vec3(0.62, 0.66, 0.36)*0.24*gGhBv*uGain*wDraw;   // (repair 167c D: the moonward bevel, gilt-green)
+    /* (round 61 repair 167g A, see wallH: each fan bar's gilt edge on its
+       lamps' side -- one gold, its value ramped by the lamps' light: warm
+       and bright where they reach it, a dim moonlit gilt beyond) */
+    float kFe167 = clamp(mmLum(eG167)*4.0, 0.0, 1.0);
+    col = mix(col, mix(vec3(1.00, 0.78, 0.36)*2.6, vec3(1.00, 0.64, 0.24)*3.0, kFe167)*(mmLum(col) + 0.003*uGain), (gFe167.x + mix(gFe167.z, gFe167.y, sL))*wDraw);
 #if MM_GH167 == 22
     /* (round 61 repair 167f C, see wallH: the side glass's foot deepened
        where it is dark and the lamps' light falls short -- nothing lit dims) */
