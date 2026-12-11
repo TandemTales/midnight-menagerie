@@ -20867,13 +20867,13 @@ void main(){
           vec2 dA = uStump171[0].xy - uCamera.xz, dB = uStump171[1].xy - uCamera.xz;
           vec2 vA = vec2(cY, aY) - vec2(dot(dA, eXs), dot(dA, uNearFwd)), vB = vec2(cY, aY) - vec2(dot(dB, eXs), dot(dB, uNearFwd));
           float t = step(dot(vB, vB)*uStump171[0].z*uStump171[0].z, dot(vA, vA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it)
-          vec4 sU = mix(uStump171[0], uStump171[1], t);
+          bool tB = t > 0.5;   // (171g E0, the budget: each of these a choice, not a mix -- t is 0 or 1)
+          vec4 sU = tB ? uStump171[1] : uStump171[0];
           float sz = max(sU.z, 1e-3);
           float mr = sign(sU.w);                       // (which way its fan is turned)
-          vec2 v = mix(vA, vB, t)/sz;                  // (its own metres: across, ahead -- from its heart)
-          vec2 cs = mix(uStump171[2].xy, uStump171[2].zw, t);
+          vec2 v = (tB ? vB : vA)/sz;                  // (its own metres: across, ahead -- from its heart)
+          vec2 cs = tB ? uStump171[2].zw : uStump171[2].xy;
           vec2 vr = vec2(cs.x*v.x + cs.y*v.y, cs.x*v.y - cs.y*v.x);   // (...in its fan's own frame, turned where it was stood)
-          vec2 sE = vec2(cY, aY)/sz - v;
           float rv2 = dot(v, v);
           if (rv2 < 20.0*step(1e-6, sU.z)) {   // (no stump: sU.z 0, never)
           /* (its five roots' headings, laid for the picture: two of them
@@ -20915,10 +20915,10 @@ void main(){
           float offB = 0.921*off - sg*(al - af);
           float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp/sz)*clamp((LB - aB)/0.12, 0.0, 1.0);
           float dB = length(vec2(alB - aB, offB)) - wdB;
-          float uB = step(dB, dR);
+          bool uB = dB <= dR;   // (171g E0: on its fork -- a choice, not a mix)
           dR = min(dR, dB);
-          off = mix(off, offB, uB); wd = mix(wd, wdB, uB); a = mix(a, af + aB, uB);
-          vec2 nF = mix(nrm, 0.921*nrm - sg*dir, uB);
+          off = uB ? offB : off; wd = uB ? wdB : wd; a = uB ? af + aB : a;
+          vec2 nF = uB ? 0.921*nrm - sg*dir : nrm;
           float ny = cs.y*nF.x + cs.x*nF.y;   // (its across, turned with the branch and its fan, in the eye's frame)
           /* the stump it grows from -- (ROUND 61 REPAIR 171f A, 171e's
              judges, all four: "a flat grey ringed disc ... a drain cover",
@@ -20930,22 +20930,23 @@ void main(){
              strikes it, and its edge on the screen is the pixel where dS
              crosses 0, so it is drawn by coverage as a way's edge is) */
           const float Rc = 0.27, Hs = 0.95*Rc;
-          vec2 dv = -(sE + v)*sz/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs)
+          vec2 dv = -vec2(cY, aY)/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs -- 171g E0: off this pixel's own lawn point, as it was over sz and back)
           vec2 qT = v + Hs*dv;                                     // (where it crosses the cut's height)
           vec2 gS = v - qT;
           float dS = length(qT + clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0)*gS) - Rc;
           float uC = max(step(dS, dR), step(dS, 0.0));   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
-            sP = mix(off, dS + Rc, uC)*sz; hwP = mix(wd, Rc, uC)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
+            bool bC = uC > 0.5;
+            sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
             r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
-            r171fK = clamp(1.0 + a - mix(L, af + LB, uB), 0.0, 1.0)*(1.0 - uC);   // (171f E, the budget: over its last metre, no division)
+            r171fK = bC ? 0.0 : clamp(1.0 + a - (uB ? af + LB : L), 0.0, 1.0);   // (171f E, the budget: over its last metre, no division)
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
             float qq = length(qT);
-            r171fS = vec4(uC, mix(3.0, qq/Rc, step(qq, Rc)), (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
+            r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
           }
           }
@@ -21025,13 +21026,14 @@ void main(){
         {
           float qL = length(r171fQ);
           float fwQ = max(fwidth(qL), 1e-4);   // (metres a pixel, out across the cut)
-          float onT = step(r171fS.y, 1.5);
+          bool bT = r171fS.y <= 1.5;   // (171g E0: on its cut top -- a choice, not a mix)
           float rr = min(r171fS.y, 1.0);
           float nx = clamp(r171fS.z, -1.0, 1.0);
-          vec2 dn = mix(vec2(nx, -sqrt(1.0 - nx*nx)), r171fQ/max(qL, 1e-4), onT);   // (which way out from its heart)
-          float ka = 4.0*mix(3.0 + dn.x, 1.0 - dn.x, step(0.0, dn.y));   // (round it, 0 to 16, no arc tangent)
+          vec2 dn = bT ? r171fQ/max(qL, 1e-4) : vec2(nx, -sqrt(1.0 - nx*nx));   // (which way out from its heart)
+          float ka = 4.0*(dn.y >= 0.0 ? 1.0 - dn.x : 3.0 + dn.x);   // (round it, 0 to 16, no arc tangent)
           float hL = mmHash11(floor(ka)*1.37 + 3.3);   // (171f E, the budget: one hash a sixteenth round it, its steps the lip's raggedness)
-          float dPx = mix((1.0 - r171fS.w)/max(fwidth(r171fS.w), 1e-4), (0.27 - qL)/fwQ, onT);   // (pixels in from the lip)
+          float fwW = max(fwidth(r171fS.w), 1e-4);
+          float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW;   // (pixels in from the lip)
           float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           float rg = rr + 0.025*sin(ka*2.3);
           vec3 topC = mix(vec3(0.028, 0.019, 0.011), vec3(0.046, 0.038, 0.028), smoothstep(0.10, 0.95, rr))
@@ -21046,8 +21048,8 @@ void main(){
           float msS = clamp(nx*2.5 - 0.1, 0.0, 1.0)*step(0.55, fract(hf*13.7))*clamp(1.6 - 1.6*r171fS.w, 0.0, 1.0);   // (moss low on a few strips on its moon side)
           vec3 sideC = mix(vec3(0.031, 0.022, 0.013), vec3(0.017, 0.022, 0.011), msS)*pv*(1.0 - 0.55*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it)
                      *(1.0 + 0.40*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon)
-          vec3 stC = mix(mix(sideC, topC, onT), vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
-          r171eH = mix(r171eH, stC, r171fS.x);
+          vec3 stC = mix(bT ? topC : sideC, vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
+          if (r171fS.x > 0.5) r171eH = stC;
         }
         r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
         earth = max(earth, trod*0.92*(1.0 - r171St));
