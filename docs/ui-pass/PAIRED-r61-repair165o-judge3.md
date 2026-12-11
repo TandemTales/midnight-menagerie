@@ -1,0 +1,24 @@
+SURVEY-room-hedge-hedge: B by 1 -- the far hedge wall behind the path: B's leaf clumps are even, rounded and modelled across the wall, where A breaks it into blotchy lit squares and black holes like camouflage, and B's top hem is one clean lit lip instead of A's doubled ledge.
+SURVEY-room-hedge-walk: B by 1 -- the far hedge wall's top hem: A shows two stacked jagged ledges (a striped terrace) along its left half, B a single lit rim over one dark crease, and B's centre carries an extra lit clump so the face reads less flat.
+SURVEY-room-hedge-gate: B by 1 -- the far hedge seen under the iron arch: B lifts the dead-black pockets (most visibly in the gap where the far hedge shows through, which gains a second lit clump), while A's hedge face sits darker and flatter there.
+
+### PATTERN
+The two versions differ only in the far hedge walls (every other object, floor, prop and sky is pixel-identical); the better version (B in all three) lifts the dead-black pockets between leaf clumps a little (near-black share of the wall down about 2-3 points) and resolves the top of each hedge into one lit rim instead of a stacked, stair-stepped double ledge, without going hazy (contrast is equal or slightly higher). Next, to get closer to the samples: (1) the far hedge faces still read as a dense field of near-identical green blobs at one scale; they need a few big masses with a clear lit side, a shadow side and recessed holes, the way the mainMenu painting models its ivy and shrubs; (2) the hedge tops still carry stair-stepped, cut-paper edges with hard dark creases; they want a soft, irregular leafy silhouette against the sky; (3) the near grass and flagstone path are crisp and well drawn, but the middle lawn between path and hedges is a flat dark striped band with no objects or shadows, so the middle floor needs dressing (leaf drifts, a low border, an urn's cast shadow) to tie the far wall to the near floor.
+
+## Per-region notes
+
+### SURVEY-room-hedge-hedge
+- Far hedge wall face (about x 270-930, y 150-340): B better. A's face is patchy, with large blocky lit patches next to black voids; B spreads its clumps more evenly and models them more roundly, and fewer of its pixels fall to black. Wrong with B: it is still a uniform blob texture at one scale with no large-form modelling, and the right end still fades into a near-black band against the side hedge.
+- Far hedge top hem (y 140-190): B better. A has a doubled, terraced jagged edge; B has a single lit lip with a clean V dip. Wrong with B: the hem is still a hard, stair-stepped cut edge with a dark crease under it, and thin dark vertical spikes (background spires) still poke through it.
+- Small regions around x 615-810, y 220-335 (clump highlights inside the face): B slightly better, since its lit clumps sit where the light falls rather than as isolated bright squares. Nothing else differs (urns, bench, cypress, lamp, statue, path and lawn are identical).
+
+### SURVEY-room-hedge-walk
+- Far hedge top hem, left half (about x 480-760, y 45-100): B better. A shows two stacked jagged ledges, a striped terrace; B shows one lit rim with a dark band under it. Wrong with B: the rim is still a stair-stepped, cut-paper edge, and the dark band under it is close to dead black.
+- Far hedge face (about x 480-1010, y 100-205): B slightly better. It adds a lit clump in the centre (around x 680-815, y 115-185) and lifts some black pockets, so the face reads less flat. Wrong with B: the left third of the face is still a dark, low-detail mass, and the clumps are all one size.
+- Small spots around x 500-540 and x 645-690, y 155-210 (low on the face): B marginally better for the same reason. Nothing else differs (topiaries, bench and its shadow, urn, lamp, path and grass are identical).
+
+### SURVEY-room-hedge-gate
+- Far hedge seen through the arch (about x 470-1020, y 105-255): B slightly better. It has fewer near-black pockets, and the far hedge visible in the gap at the path's end (about x 700-790) gains a second lit clump, so it reads as foliage rather than a void. Wrong with B: the gap is still very dark (about half its pixels near black), and the face is a one-scale blob texture.
+- Centre hedge top hem behind the arch's lower bar (about x 500-800, y 100-150): close to even. A's rim is a smoother scallop; B's has a deeper V notch with a hard dark crease under it. I give this one slightly to A, but it is outweighed by the face and gap.
+- Left hedge behind the arch scrolls (about x 360-505, y 80-165): B marginally better, with a lighter, more varied mass behind the ironwork. Wrong with B: it is still muddy and low-contrast against the dark arch.
+- Upper spires and sky behind the arch (about x 505-570, y 15-115): only tiny pixel differences, with no visible winner. Nothing else differs (brick gate piers, urns, bench, statue, lamp, path and grass are identical).

@@ -6592,3 +6592,38 @@ Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-
 - a cast shadow from the door leaf (judge 2) and contact shadows under the near chairs (judge 3): not done, by the standing rule.
 
 Merged as `819bf7c6` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px and differs from its before only inside the branch's change (45,030 px); passage, gallery and stair 0 px; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168j-judge1..4.md` and `-key.json`.
+## Repair 165o: the hedge crown one lit edge-and-lip band over a single undercut, the face masses varied with a bay in about a third of the small stretches, the domes' lens and light smoothed (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165o.md`. 165n won 12-0. All four of its judges named the crown's underside drawn twice, a second parallel dark sawtooth under the crown. Three named the masses as a regular row of same-size ovals. Branch `ui/r61-repair165o`, three commits on `517c04f6`, in the hedge prop program (shape 28):
+- **A, one crown underside (`452eb935`).** 165n's darkening band under the lip is gone. The lip hangs from the crown's lit edge, its light 0.55 -> 0.90, with 165h's step hung under it at the same depth and darkness. The face's masses and fills reach into the lip, and the top 10 px under the step are lifted.
+- **B, the masses varied (`4df98088`).** In about 30% of small stretches one bay mass replaces the small ones. Small masses move vertically by up to half their half-height. Masses left out 12% -> 2%.
+- **C, smooth domes (`4ebb9135`):** the lens a straight ramp (max squeeze 1.335 -> 1.29), the dome light easing in and rising past 1.3 with no hard clamp, never lower than before. No measurable effect on screen.
+
+Measured, TIP -> 165o (actors and motes off):
+- **Dark minima per column, in the 30 px under the crown:** 2.07-2.65 -> 1.72-2.33. On the back run, the profile is lit band, one trough, face, where TIP read lit, step, lip, a second dark band, face.
+- **The lip's fall under its outline** rose on every run (back 62.7 -> 89.3, statue 27.1 -> 59.2), and its peak held or rose.
+- **The lip's L** fell outside 82-108 on two runs: gate right 86.6 -> 79.5 (a 3 px lip) and back 107.6 -> 111.1.
+- **Mass area cv** rose on the back, statue and walk runs.
+- **Face means** held or rose everywhere except lamp-left, which went 51.9 -> 51.6.
+- **Changed pixels:** foyer and fountain 0 px; repeat captures 0 px in every room.
+
+Budget: slots 9181 -> 9209; the hedge prop's link median 10.57 -> 10.76 s (under 11.5 s and the 12 s rule), ratio to the control 1.597 -> 1.616. link-queue 104 variants, no new noise taps.
+
+Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104/0, room-mood 340/0, hedge-maze 42 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 12-0, every room by 1.**
+- "B's crown joins the face with a thin shadow instead of A's heavy black zig-zag gap, and its centre lights as one broad bulging swell instead of A's scattered bright polka-dot clumps" (judge 4).
+- "a continuous dark eave shadow under its lit crown so the hedge reads as a clipped box" (judge 2).
+- "B's top hem is one clean lit lip instead of A's doubled ledge" (judge 3).
+- "fewer near-black pixels in the wall ... The darks stay deep green, not milky" (judge 1).
+
+**Named next:**
+- **the face still one-scale blobs:** "a uniform field of scalloped chips" (judge 4); "a few big masses with a clear lit side, a shadow side and recessed holes" (judge 3); "cut real dark recesses" (judge 2); "stacked flat blobs/scales with stair-stepped edges" (judge 1). All four judges.
+- **the crest still an even-width stair-stepped zigzag:** it wants to taper and break, a soft irregular leafy silhouette against the sky (all four).
+- **the black between clumps:** should be a coloured dark, a deep blue-green interior (judge 1); the gate's gap passage still a murky near-black slot (judges 1, 3, 4).
+- **dead ends:** hedge-hedge's right end fades into a black band (judges 1, 3); the walk's left end is a dead dark patch beside the topiaries, where TIP had a lit clump (judge 4); the walk's right golden masses were bolder in TIP (judge 1); TIP's hedge-hedge centre masses more distinct (judge 2).
+- **a near-rectangular lit block** at x 620-650 on hedge-hedge (judge 4).
+- **elsewhere:** the middle lawn a flat dark striped band, wanting dressing (judge 3); the urns and benches clean grey CG, wanting wear, moss and a warm/cold split (judge 2).
+- **a dark root band at the hedge's foot** (judge 2) and an urn's cast shadow (judge 3): not done, by the standing rule.
+
+Merged as `ca78c822` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's hedge, walk and gate match the branch's after at 0 px and differ from its before only inside the branch's change; a repeat hedge capture 0 px; the foyer matches v168j's tip at 0 px (the parlour differs from 165o's before by 168j's own change). The verify's one fountain capture differed from before by 2,519 px in the side hedges' brown clumps (red -9). Recaptured, the fountain at every merge since 165o's TIP (f55b0eee, 14524930, e1586611, 819bf7c6), at the 165o tip and twice at `ca78c822` matches before at 0 px, so it was a one-capture fault, not the merge: a new two-state in the fountain's side hedges to watch. Pairs: `docs/ui-pass/PAIRED-r61-repair165o-judge1..4.md` and `-key.json`.
