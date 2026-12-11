@@ -22,6 +22,10 @@
 export const STUMP_R = 0.27;
 export const STUMP_H = 0.95;
 const TURNS = [0, -0.2, 0.2, -0.4, 0.4];
+/** The roots' headings round from the stump's right, in its mirrored frame
+ *  (171g A: -8, 50, 78, 130 and 188 degrees -- none toward the eye, where
+ *  171f's hung under the stump as legs; a stump of four has no third). */
+export const HEADS = [-0.1396, 0.8727, 1.3614, 2.2689, 3.2812];
 
 const fract = (x) => x - Math.floor(x);
 function h11(p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
@@ -33,18 +37,14 @@ function h11(p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return frac
  *  the eye's left). */
 export function rootFan(t, mr, n, rot = 0) {
   const cr = Math.cos(rot), sr = Math.sin(rot);
-  const turn = (p) => [cr * p[0] - sr * p[1], sr * p[0] + cr * p[1]];
+  const turn = (p) => [cr * mr * p[0] - sr * p[1], sr * mr * p[0] + cr * p[1]];   // (out of its mirrored frame, then turned)
   const out = [];
-  for (let fk = 0; fk < n; fk++) {
-    const s = [1, 2, 3, 4].map((k) => (fk >= k ? 1 : 0));
+  for (const fk of (n < 5 ? [0, 1, 3, 4] : [0, 1, 2, 3, 4])) {
     const hk = h11(fk * 3.7 + t * 5.1);
-    const ang = -1.48 + 0.40 * s[0] + 0.26 * s[1] + 0.50 * s[2] + 1.55 * s[3] + 0.06 * (hk - 0.5);
-    const dx = mr * Math.cos(ang), dy = Math.sin(ang);
+    const ang = HEADS[fk] + 0.06 * (hk - 0.5);
+    const dx = Math.cos(ang), dy = Math.sin(ang);
     const nx = -dy, ny = dx;
-    /* (171f C: a root run toward the eye the shorter, to 0.55 -- at full
-       length those hung under the stump on the screen as legs) */
-    const ye = sr * dx + cr * dy;
-    const L = (2.0 + 1.6 * fract(hk * 7.3)) * (1 - Math.min(Math.max(-1.125 * ye - 0.619, 0), 0.45));
+    const L = 2.0 + 1.6 * fract(hk * 7.3);
     const ph = fk * 2.1 + t;
     const at = (a) => {
       const wg = 0.17 * Math.sin(a * 1.3 + ph) * Math.min(Math.max(a * 1.54 - 0.23, 0), 1);
@@ -54,13 +54,13 @@ export function rootFan(t, mr, n, rot = 0) {
     for (let i = 0; i <= 12; i++) pts.push(turn(at(STUMP_R + (L - STUMP_R) * i / 12)));
     /* the fork, a branch 23 degrees off it from 0.42-0.54 of its length */
     const af = L * (0.42 + 0.12 * fract(hk * 11.0));
-    const sg = mr * (s[0] < 0.5 ? -0.389 : Math.sign(fract(hk * 13.0) - 0.5) * 0.389);
+    const sg = fk === 0 ? -0.389 : (fk === 4 ? 0.389 : Math.sign(fract(hk * 13.0) - 0.5) * 0.389);   // (171g A: the outer two's toward the eye)
     const bx = 0.921 * dx + sg * nx, by = 0.921 * dy + sg * ny;
     const LB = (L - af) * 0.80;
     const p0 = at(af);
     const fork = [];
     for (let i = 0; i <= 6; i++) fork.push(turn([p0[0] + bx * LB * i / 6, p0[1] + by * LB * i / 6]));
-    out.push({ pts, L, fork });
+    out.push({ pts, L, fork, fk });
   }
   return out;
 }
@@ -131,15 +131,28 @@ export function placeStumps(placed, lens, walk = { x: 0, hw: 0 }, aspect = 1.6, 
       if (b && b[0] < x1 + mx && b[2] > x0 - mx && b[1] < y1 + my && b[3] > y0 - my) return null;
     }
     const s0 = scr(x, 0, z);
-    return { x, z, c, a, size, clear, sx: s0[0], sy: s0[1], sw: x1 - x0, dw: walk.hw > 0 ? Math.abs(x - walk.x) : Math.abs(c) };
+    const sf = scr(x - 1.25 * R * fx, 0, z - 1.25 * R * fz);   // (171g A: its flared foot's nearest point)
+    return { x, z, c, a, size, clear, sx: s0[0], sy: s0[1], sw: x1 - x0, foot: sf[1], dw: walk.hw > 0 ? Math.abs(x - walk.x) : Math.abs(c) };
   };
-  /* ...and its fan, turned `mr`: null unless each root's first two-thirds is
-     in the frame (and so its fork); how many are tied, running at their far
+  /* ...and its fan, turned `mr`: null if a root runs under its foot, or
+     unless each root's first two-thirds is in the frame (and so its fork); how many are tied, running at their far
      end to a stone's foot or under the walk's kerb; and its score -- near or
      middle lawn -- the larger in the near lawn, the smaller the nearer
      still -- toward the frame's middle, in the open, tied */
   const fan = (st, t, mr, n, rot) => {
     const rs = fanOf(t, mr, n, rot);
+    /* (171g A: no root -- its near edge, a root's width toward the eye --
+       below the stump's foot within one stump width of its centre) */
+    for (const r of rs) {
+      for (const p of r.pts) {
+        const [wx, wz] = world(st.c + p[0] * st.size, st.a + p[1] * st.size);
+        const s0 = scr(wx, 0, wz);
+        if (!s0 || Math.abs(s0[0] - st.sx) >= st.sw) continue;
+        const [ex, ez] = world(st.c + p[0] * st.size, st.a + (p[1] - 0.13) * st.size);
+        const s1 = scr(ex, 0, ez);
+        if (s1 && s1[1] > st.foot) return null;
+      }
+    }
     for (const r of rs) {
       const k = Math.ceil(r.pts.length * 2 / 3);
       for (let i = 0; i < k; i += 2) {
