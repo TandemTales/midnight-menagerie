@@ -36358,6 +36358,18 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define BW165O 0.20
 #define JY165O 1.00
 #define PR165O 0.02
+/* ROUND 61 REPAIR 165o C: SMOOTH DOMES. 165n's judges: "the lit clump rims
+   show terraced contour bands", "posterise into hard steps", leaves "under
+   the cap smear into stretched shapes". 165n's lens drew its clusters
+   larger at a mass's middle on a smoothstep, whose steepest stretch
+   squeezed them 1.34 : 1 across the mass, so they lay in rings round it,
+   a contour; it is a straight ramp now, the same middle and rim, its
+   squeeze at most 1.29 : 1 and only at the rim. And the dome's light
+   (165n's LO165N + LK165N of it) met 0 and its ceiling of 1.3 at corners:
+   it eases in over DE165O and runs on over 1.3 toward 1.3 + DT165O, never
+   under what it was */
+#define DE165O 0.15
+#define DT165O 0.15
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
@@ -36477,7 +36489,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
     gMd165m = d165m; gMh165m = hm165m.x;
     gMt165m = 1.0 - smoothstep(0.0, 0.45*hq165m, dq165m);
-    lz165n = mix(1.0, mix(LC165N, LR165N, smoothstep(0.10, 0.95, length(d165m))), in165m);   // (165n B: larger at its middle, smaller at its rim)
+    lz165n = mix(1.0, mix(LC165N, LR165N, min(length(d165m), 1.0)), in165m);   // (165n B: larger at its middle, smaller at its rim; 165o C: on a straight ramp)
   }
   /* (repair 165f B: on a run the same wave a third as steep -- three times
      as long, the same reach -- so it bends the lattice's lines far off and
@@ -57114,7 +57126,12 @@ void main(){
     vec3 tc165m = mix(mix(CC165M, CW165M, lw165m), ca165m > 0.88 ? CO165M : CL165M, 0.60*step(0.76, ca165m));
     float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
     float dr165n = dot(gMd165m, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(gMd165m, gMd165m), 0.0));   // (165n B: the dome's own light, its shoulder the most)
-    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*clamp(LO165N + LK165N*dr165n, 0.0, 1.30)*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    /* (165o C: the dome's light one smooth ramp -- no corner where it
+       met 0 or its 1.3: under DE165O over 0 it eases in, over 1.3 it
+       keeps rising, slower; never under 165n's) */
+    float dx165o = LO165N + LK165N*dr165n, de165o = max(dx165o - 1.30, 0.0);
+    dx165o = (dx165o < DE165O ? max(dx165o + DE165O, 0.0)*max(dx165o + DE165O, 0.0)/(4.0*DE165O) : dx165o) - de165o*de165o/(de165o + DT165O);
+    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*dx165o*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
     /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
        down, over 165i's deep green only) */
     col *= 1.0 - KB165M*gMi165m*smoothstep(-0.45, -0.80, gMd165m.y)*smoothstep(GT165I, 3.0*GT165I, mmLum(col))*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
