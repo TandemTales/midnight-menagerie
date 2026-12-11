@@ -35850,6 +35850,32 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define LD165M 0.75
 #define KB165M 0.24
 #define FT165M 0.30   /* (...the face's top, metres under the cut: the crown's plane and its step) */
+/* ROUND 61 REPAIR 165n A: THE FACE'S TOP A CLIPPED EDGE. 165m's judges: "the
+   hedge tops still end in a thin wavy flat strip, and a real clipped edge
+   with its own lit lip and shadow under it would help"; "a hard scalloped
+   stair-step". The crown, its lip and its dark step stay; under the step the
+   FACE's own top is drawn as a clipped hedge's edge: its top leaves a lit
+   lip (each leaf lobe LA165N m across, bent so no two match, its own depth
+   by hash, one in about five left out), from just under the step down to
+   a line that keeps LB165N of the crown's overhang, so the face's top is
+   its own leafy line and not an echo of the crown's hanging clumps: at
+   least LM165N px deep, up to LP165N px more where a lobe hangs, its upper
+   edge dipping LU165N px between lobes, all by the pixel's own coverage so
+   it never stair-steps. Its leaves whole (no pocket in it), lit as a
+   cluster's lit side and catching the moon (gYewTop, in the face's green;
+   warm in a lamp's reach by the light itself); and just under it a band
+   of the face's own body KU165N darker, fading over UB165N px -- the
+   lip's underside inside the face, never a cast shadow */
+#define LA165N 0.085
+#define LU165N 1.2
+#define LP165N 4.0
+#define LM165N 1.5
+#define LB165N 0.45
+#define LT165N 0.55
+#define LE165N 0.95
+#define KU165N 0.30
+#define UB165N 6.0
+float gUb165n = 0.0;
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
@@ -53311,6 +53337,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        domes and its dips eased (yewRagP); and at each end a band
        turned away, wider at the end the eye sees past (the run's thickness,
        TH165, in the eye's own projection), under the top plane. */
+    gUb165n = 0.0;
     if (topi < 0.5) {
       float pe165 = topBP - PD165 + 0.05*(ytone - 0.80) - gRagShP*endP;   // (165i A: never up a shoot -- the stems glinted like scratches)
       /* ROUND 61 REPAIR 165e A: THE CROWN'S SHADE BROKEN CLUMP BY CLUMP. Repair
@@ -53447,6 +53474,21 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gTf101TwP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
       gMi165m *= gt165k;   // (165l A, 165m A: the big masses, as 165k's fills, only under the step)
+      /* (165n A: the face's top leaves a lit lip under the step, its lobes
+         each their own rise and depth, and under it its body a step down) */
+      float qa165n = u165e/LA165N + 0.35*sin(u165e*7.1 + seed*3.0) + seed*1.73;
+      float ha165n = mmHash11(floor(qa165n)*5.31 + seed*0.7);
+      float fa165n = 2.0*fract(qa165n) - 1.0;
+      float bu165n = sqrt(max(1.0 - fa165n*fa165n, 0.0));
+      float yt165n = pe165 - (SD165G + 1.0)*kd165e - (0.3 + LU165N*(1.0 - bu165n)*fract(ha165n*7.3))*mp;
+      float yb165n = min(yt165n - LM165N*mp, topBP - PD165 - LB165N*dv165i - (SD165G + 1.0)*kd165e - LP165N*(0.30 + 0.70*fract(ha165n*3.9))*(0.20 + 0.80*bu165n)*mp);
+      float lf165n = (1.0 - gYewEnd165)*(1.0 - pl165);
+      float lc165n = step(0.20, ha165n)*clamp((yt165n - m.y)/mp + 0.5, 0.0, 1.0)*clamp((m.y - yb165n)/mp + 0.5, 0.0, 1.0)*lf165n;
+      gYewTop = max(gYewTop, LT165N*(0.85 + 0.30*fract(ha165n*13.7))*lc165n);
+      gYewCl = mix(gYewCl, max(gYewCl, LE165N), lc165n);   // (its leaves whole and lit: no pocket in it)
+      gTf101PkP *= 1.0 - lc165n; gTf101TwP *= 1.0 - lc165n;
+      gTf101LP = max(gTf101LP, 0.80*lc165n);
+      gUb165n = clamp((yb165n - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (yb165n - m.y)/(UB165N*mp), 0.0, 1.0)*lf165n;
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
@@ -55340,6 +55382,7 @@ void main(){
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
     yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
     yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
+    yew *= 1.0 - KU165N*gUb165n;   // (165n A: under the face's lip, its body a step down)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
