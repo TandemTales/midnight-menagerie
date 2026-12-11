@@ -58622,6 +58622,17 @@ void main(){
        so a dark cap still has an edge against a dark wall) */
     col = mix(col, pMx*vec3(1.00, 0.70, 0.36), cp*clamp(1.6 - 0.7*fpx, 0.0, 1.0)*clamp((max(-gr.x*sign(uKeyDir.x), -gr.y)/glen - 0.25)*2.0, 0.0, 1.0));
     col = mix(col, max(col, pMx*vec3(1.40, 1.04, 0.62)), edL);
+    /* ROUND 61 REPAIR 169g B: THE EAVE'S LIT RIM (169f's B, carried over).
+       Three of 169f's judges took its lantern top over 169e's -- "the
+       bright cap rim and the bail loop", "a darker, crisper cap ledge
+       against the lit arcade". A pixel of warm light, the flame's from
+       below, along the eave's lower edge out to its ends, and up the cap's
+       and the dome's side toward the key to the finial, whose top takes it
+       too; a step over the gold gallery wall, so the cap keeps its outline
+       there and on a dark one. The cap's body 169e's dark bronze under
+       it; a max, so nothing under it is darker. */
+    float rmE = cp*max(step(yg, 0.172 + lpx), clamp(1.5 - fpx, 0.0, 1.0)*clamp((max(-gr.x*sign(uKeyDir.x), -gr.y*step(0.300, yg))/glen - 0.25)*2.0, 0.0, 1.0));
+    col = mix(col, max(col, pMx*vec3(1.50, 1.08, 0.60)), rmE);
   }
 #endif
 #if MM_PEN > 0
