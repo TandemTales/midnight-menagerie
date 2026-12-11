@@ -20879,9 +20879,9 @@ void main(){
           /* (ROUND 61 REPAIR 171g A -- 171f's judges, all four: the stump
              "perches on its roots", which "splay downward under the body like
              tripod legs", "a stool on legs", "a stilt". No root runs toward
-             the eye now: its five leave the foot OUT across the lawn, at -8,
-             50, 78, 130 and 188 degrees round from its right (in its mirrored
-             frame), the outer two a little under the level, the rest behind
+             the eye now: its five leave the foot OUT across the lawn, at 0,
+             50, 78, 130 and 180 degrees round from its right (in its mirrored
+             frame), the outer two level, the rest behind
              -- so none runs under the foot on the screen within a stump's
              width of it. The nearest by its heading is found by its place
              round from the eye, 0 to 4 -- no arc tangent, no loop -- past
@@ -20890,23 +20890,30 @@ void main(){
           float yn = vm.y/(abs(vm.x) + abs(vm.y) + 1e-6);
           float dia = vm.x < 0.0 ? 3.0 - yn : 1.0 + yn;
           float f5 = step(4.5, abs(sU.w));
-          float s1 = step(1.2774, dia), s2 = step(2.0 - 0.3278*f5, dia), s3 = step(2.0 + 0.1996*f5, dia), s4 = step(2.7226, dia);
+          float s1 = step(1.3180, dia), s2 = step(2.0 - 0.3278*f5, dia), s3 = step(2.0 + 0.1996*f5, dia), s4 = step(2.6820, dia);
           float fk = s1 + s2 + s3 + s4;
           float hk = mmHash11(fk*3.7 + t*5.1);
-          float ang = -0.1396 + 1.0123*s1 + 0.4887*s2 + 0.9076*s3 + 1.0123*s4 + 0.06*(hk - 0.5);
+          float ang = 0.8727*s1 + 0.4887*s2 + 0.9076*s3 + 0.8727*s4 + 0.06*(hk - 0.5);
           vec2 dir = vec2(cos(ang), sin(ang));   // (in its mirrored frame)
           vec2 nrm = vec2(-dir.y, dir.x);
-          float L = 2.0 + 1.6*fract(hk*7.3);
+          /* (ROUND 61 REPAIR 171g B -- 171f's judges: the roots "long, thin
+             and straight", "a uniform-width line laid on the grass", running
+             "off the frame edge" and "under the caption line". Each one a
+             metre to 1.7 at a size-1 stump, times how long Backdrop found the
+             frame takes them (uStump171 w's fraction, 0.8 of what it cuts off),
+             and BOWED, a curve of its own by its hash -- the outer two's
+             toward the eye, out where they are clear of the foot) */
+          float L = (1.0 + 0.7*fract(hk*7.3))*(1.0 - 1.25*fract(abs(sU.w)));
+          float iL = 1.0/L;
           float al = dot(vm, dir);
           float a = clamp(al, 0.0, L);
-          float ph = fk*2.1 + t;
-          float wg = 0.17*sin(a*1.3 + ph)*clamp(a*1.54 - 0.23, 0.0, 1.0);   // (its meander, none at the crown)
-          float off = dot(vm, nrm) - wg;
+          float bwH = fract(hk*5.9);
+          float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL;
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
           float fl = max(1.0 - (a - 0.30)/0.35, 0.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
-          float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (four times as thick at the crown as at its end)
-          wd = max(wd, 0.8*mp/sz)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
+          float wd = wb*(1.0 - 0.80*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (five times as thick at the crown as at its end)
+          wd = max(wd, 0.8*mp/sz)*clamp((L - a)*4.0*iL, 0.0, 1.0);   // (never under about a pixel and a half across -- a hairline read as a wire -- till its last quarter, which runs to a point as it dives under the turf)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
              from its neighbour, toward open lawn), from the fork on, measured
@@ -20919,7 +20926,7 @@ void main(){
           float alB = 0.921*(al - af) + sg*off;
           float aB = clamp(alB, 0.0, LB);
           float offB = 0.921*off - sg*(al - af);
-          float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp/sz)*clamp((LB - aB)/0.12, 0.0, 1.0);
+          float wdB = max(wb*(1.0 - 0.80*af*iL)*0.72*(1.0 - 1.44*aB*iL), 0.8*mp/sz)*clamp((LB - aB)*9.6*iL, 0.0, 1.0);   // (171g B: to a point too)
           float dB = length(vec2(alB - aB, offB)) - wdB;
           bool uB = dB <= dR;   // (171g E0: on its fork -- a choice, not a mix)
           dR = min(dR, dB);
@@ -20953,7 +20960,7 @@ void main(){
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
             r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
-            r171fK = bC ? 0.0 : clamp(1.0 + a - (uB ? af + LB : L), 0.0, 1.0);   // (171f E, the budget: over its last metre, no division)
+            r171fK = bC ? 0.0 : clamp(1.0 + 2.857*iL*(a - (uB ? af + LB : L)), 0.0, 1.0);   // (171g B: over its last third)
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
