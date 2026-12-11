@@ -2227,7 +2227,11 @@ float gRailBo167 = 0.0;   // (repair 167e C: and its ochre side, the pixel under
 float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its iron)
 vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
 vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
+vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a bracket's rim, its +x and -x side; its rings' catch-lights)
 float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
+#endif
+#if MM_GH167 == 23
+float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -2313,6 +2317,24 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
     gFas167 = vec2(clamp(uF + 0.5, 0.0, 1.0)*clamp((q.y - FL + 0.20)/py + 0.5, 0.0, 1.0),
                    clamp(min(1.0, uF + 0.5) - max(0.0, uF - 0.5), 0.0, 1.0));
+    /* ROUND 61 REPAIR 167i A: THE COLUMNS AND BRACKETS CAUGHT. Judges of
+       167h, of the gilt that won: "the same catch-light treatment carried
+       down onto the green iron columns and the gallery's cast brackets,
+       which still read as flat olive tubes". Each column a lit edge down
+       the side its lamps lie on, a pixel and a half inside the shaft's own
+       edge from the base ring to the capital; on its capital ring and its
+       base ring a catch-light, a small round boss on that side's shoulder,
+       as the frieze's beads; and each bracket a lit rim, a pixel just
+       outside the iron along its curve's upper edge, toward the corner it
+       carries. Coverage here; main() lays the lamps' gilt on them, ADDED,
+       so nothing on a column or a bracket goes darker. */
+    float sxc = mod(cx + CP*0.5, CP) - CP*0.5;
+    vec3 uC = (vec3(0.07 + 0.5*aa, 0.042, 0.042) - vec3(colx, length(vec2(colx - 0.095, q.y - FL + 0.27)), length(vec2(colx - 0.085, q.y - 0.22))))/px;
+    float rB = (length(vec2(colx - 1.00, q.y - (FL - 1.20))) - 1.028 - aa*0.7)/px;
+    vec2 sdC = vec2(step(0.0, sxc), step(sxc, 0.0));
+    gCol167 = vec4(clamp(min(1.0, uC.x + 0.5) - max(0.0, uC.x - 0.5), 0.0, 1.0)*step(0.28, q.y)*step(q.y, FL - 0.36)*sdC
+                 + clamp(min(1.0, rB + 0.5) - max(0.0, rB - 0.5), 0.0, 1.0)*step(FL - 1.16, q.y)*step(q.y, FL - 0.22)*step(colx, 0.96),
+                   (clamp(uC.y + 0.5, 0.0, 1.0) + clamp(uC.z + 0.5, 0.0, 1.0))*sdC);
   }
 #else
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
@@ -2351,6 +2373,7 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   gBalC167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167f A: and in front of the balusters and the fascia)
   gBalE167 *= 1.0 - clamp(st, 0.0, 1.0);
   gFas167 *= 1.0 - clamp(st, 0.0, 1.0);
+  gCol167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167i A: and in front of the columns)
 #endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
@@ -2400,6 +2423,9 @@ float subjVine(vec2 q, float dqm, out float occ){
   /* THE WALL: stretcher bond in 0.075 m courses under a flaking whitewash,
      a drip course and a coping, and the border's kerb at its foot */
   float wallZ = 1.0 - smoothstep(WT - 0.02, WT + 0.02, q.y);
+#if MM_GH167 == 23
+  gVnW167 = wallZ;
+#endif
   float jb = min(mmRowX(q.x + mod(floor(q.y/0.075), 2.0)*0.1125, 0.225), mmRowX(q.y, 0.075));
   float wash = smoothstep(0.30, 0.70, mmFbm3(q*vec2(0.9, 1.7) + uSeed));
   s += wallZ*(0.10 - (1.0 - smoothstep(0.005, 0.005 + aa*0.6, jb))*0.08*(1.0 - wash*0.7));
@@ -14647,7 +14673,8 @@ float wallH(vec2 q, out float occ){
       kB167 = 1.0 + 0.20*stk*kSd167;
       gGlD167 = kSd167*0.85*(1.0 - clamp(ghPq.y*2.0, 0.0, 1.0));
       ghPv167 *= 1.0 + kSd167*(vec3(1.60, 2.30, 2.10) + vec3(1.7, 2.0, 1.9)*max(hT, 0.6*hS))
-                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80);
+                     + step(4.37, q.y)*step(q.y, 5.24)*vec3(0.55, 0.85, 0.80)
+                     + uFar*step(q.y, 3.10)*(vec3(0.70, 1.15, 1.10) + 0.40*(ghH1 - 0.5)*vec3(0.8, 1.0, 1.2));   // (167i C: the back wall's glass under the gallery, see below)
     }
 #endif
     vec3 ghGlass = mix(vec3(0.010, 0.020, 0.024), vec3(0.014, 0.024, 0.020), ghH2)*(0.78 + 0.50*ghH1);
@@ -16941,6 +16968,17 @@ void main(){
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
          * (1.0 - gBare*0.96);
   }
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167i C: THE VINERY'S DARK CORNER GIVEN BODY. Judges of
+     167h: "the vine room's shadowed left corner" wants "coloured, readable
+     bodies, not near-black"; "the left back wall and left floor fall toward
+     near-black". Where the lamps fall short, the whitewashed brick keeps a
+     little of the house's warm night: a floor of its own albedo under a deep
+     red-umber light, under which no brick falls -- the courses, the vines
+     and the ink drawn over it as before, and where the lamps reach (over
+     the floor) nothing changes. */
+  col = max(col, alb*vec3(0.48, 0.40, 0.28)*uGain*gVnW167);
+#endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
      yellow-olive", "a pale beige wash" -- keep its DARK GREEN. A lantern's
@@ -18578,10 +18616,28 @@ void main(){
     float eB167 = mix(gBalE167.y, gBalE167.x, sL);
     col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
     col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    /* ROUND 61 REPAIR 167i B: THE BALUSTERS GIVEN BODY. Judges of 167h, of
+       the rims that won: "the same thin cold line on every post with no warm
+       side", "their bodies stay near-black against the dark glazing". The
+       cool rim as it was; the body under it a coloured dark iron, the
+       columns' deep green-bronze, a floor and never a dimming; and on the
+       side across from the rim a pixel of the lamps' warm, so each post is a
+       turned solid lit from two sides. The vase's profile is the same. */
+    float eW167 = mix(gBalE167.x, gBalE167.y, sL);
+    col = max(col, vec3(0.013, 0.021, 0.005)*uGain*clamp(gBalC167 - eB167, 0.0, 1.0));
+    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw;
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
     col += vec3(0.075, 0.072, 0.046)*mix(1.0, 0.50, uFar)*gFas167.y*uGain*wDraw;
+    /* (round 61 repair 167i A, see subjPalm: each column's lit edge on its
+       lamps' side and each bracket's rim, the fan bars' gilt -- warm and
+       bright where the lamps reach, a moonlit gilt beyond -- and the rings'
+       catch-lights a step over it; laid as a lift, never under the iron) */
+    vec3 gG167 = mix(vec3(1.00, 0.78, 0.36)*2.6, vec3(1.00, 0.64, 0.24)*3.0, kFe167)*(mmLum(col) + 0.003*uGain);
+    vec2 kC167 = vec2(mix(gCol167.y, gCol167.x, sL), mix(gCol167.w, gCol167.z, sL))*wDraw;
+    col = max(col, mix(col, gG167, 0.85*kC167.x));
+    col = max(col, mix(col, gG167*1.6, min(kC167.y, 1.0)));
 #endif
   }
 #endif
