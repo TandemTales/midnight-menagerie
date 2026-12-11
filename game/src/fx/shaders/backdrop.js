@@ -35876,6 +35876,16 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define KU165N 0.30
 #define UB165N 6.0
 float gUb165n = 0.0;
+/* ROUND 61 REPAIR 165n D: THE END A TURNED EDGE. 165m's judges: "the wall's
+   right end dissolves into a black seam with no corner modelling". The
+   moon stands right of every view, so where a run's face rolls into its
+   right-hand end the leaves on that turn catch it: a vertical rim RW165N px
+   wide at most, just on the face's side of the roll, its edge a column of
+   leaf lobes (each RL165N m tall, its own depth by hash, one in five left
+   out), lit as the crown's lip is; the end face beyond as dark as it was */
+#define RW165N 4.0
+#define RL165N 0.095
+#define RT165N 0.85
 /* ROUND 61 REPAIR 165n B: EACH MASS A FORM. 165m's judges: its lit masses
    "soft-edged blotches of light laid over a uniform clump texture ... give
    each mound its own silhouette and top-light", "the clumps inside the lit
@@ -53500,6 +53510,18 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          into it over 16 cm -- the leaf wrapping the corner -- not a ruled
          step) */
       gYewEnd165 = smoothstep(xe165 - 0.12, xe165 + 0.04 + 0.7*mp, abs(m.x))*(1.0 - pl165);
+      /* (165n D: on the moon's side, the turn's leaves lit) */
+      float qr165n = m.y/RL165N + seed*2.9;
+      float hr165n = mmHash11(floor(qr165n)*6.17 + seed);
+      float fr165n = 2.0*fract(qr165n) - 1.0;
+      float wr165n = RW165N*(0.45 + 0.55*fract(hr165n*5.1))*sqrt(max(1.0 - fr165n*fr165n, 0.0))*mp;
+      float xr165n = abs(m.x) - xe165 + 0.09;
+      float rr165n = step(0.0, m.x)*step(0.20, hr165n)*clamp(xr165n/mp + 0.5, 0.0, 1.0)*clamp((wr165n - xr165n)/mp + 0.5, 0.0, 1.0)*(1.0 - pl165);
+      gYewEnd165 *= 1.0 - rr165n;
+      gYewTop = max(gYewTop, RT165N*rr165n);
+      gYewCl = mix(gYewCl, max(gYewCl, LE165N), rr165n);
+      gTf101PkP *= 1.0 - rr165n; gTf101TwP *= 1.0 - rr165n;
+      gTf101LP = max(gTf101LP, 0.80*rr165n);
       /* (ROUND 61 REPAIR 165k A: the face's masses and sprays, yewFaceP's,
          only under the crown's dark step -- never on the crown, its lip, the
          step or the end face; they only ever lift a pocket) */
