@@ -1,0 +1,22 @@
+SURVEY-room-graveyard-gate: B by 2 -- the two foreground tree stumps: in B they sit on the lawn with their roots spread flat along the ground, while in A each stump is raised on a tripod of roots hanging below it like legs, and the left one has a green smear down its side.
+SURVEY-room-graveyard-yard: B by 1 -- the centre-foreground stump: B's sits squat on the lawn with short roots spreading at its foot, while A's throws long stick-like roots across the whole near floor to the frame foot and behind the left headstone.
+SURVEY-room-graveyard-plots: A by 2 -- the near-centre stump: A's sits on the lawn with short roots at its base, while B's is perched on roots hanging down like legs and trails long sticks down to the frame foot, with a green stripe on its bark.
+
+### PATTERN
+In all three rooms the only thing that changes is the foreground tree stump. Each pair has one stump that is pale, squat and grounded, and one that is warmer and better ringed but lifted on hanging roots, with long straight roots that read as sticks or spider legs. The grounded stump wins every time because it stands on the floor; the other one floats, and that stands out more than its nicer wood. What the winners need next: (1) the wood colour and ring detail of the losing stump, because the winning stump's bark is a flat, slightly milky grey-beige and its sides lack the losing stump's grain; (2) a contact shadow and a little grass or leaf litter over its base, so it sits in the lawn instead of on it; (3) roots that taper and dip into the ground within about one stump-width, instead of straight brown lines.
+
+## Per-region notes
+
+**SURVEY-room-graveyard-gate** (everything else, including the sky, mansion, fence, path, headstones and lamps, is pixel-identical)
+- Left-foreground stump (about x 72-363, y 544-777): B is better. B's stump is small and set back, with roots lying flat on the lawn. A's is larger with good top rings, but it stands on a pedestal of roots that splay downward like legs, and a green patch covers half its side. Wrong with B: the stump is small, grey and a little soft. Its bark is a washed-out grey-mauve with no grain at this size, and it has almost no contact shadow.
+- Right-foreground stump (about x 940-1212, y 571-800): B is better. B's stump rests on the lawn with roots running out sideways along the ground. A's is lifted on three long roots that reach down like a tripod. Wrong with B: the bark is pale and slightly milky against the dark lawn, the right-hand root runs out as one long straight line, and there is no shadow under the stump.
+- Root tips (x 910-982, y 597-640; x 67-114, y 687-720; bottom-right corner x 1217-1250, y 780-800): these only follow the two stumps above, and the corner tip is A's root touching the frame edge.
+
+**SURVEY-room-graveyard-yard** (everything else is identical)
+- Centre-foreground stump and its roots (about x 529-966, y 572-800): B is better. B's stump is squat with short roots that stay close to its base. A's stump has warmer wood and better rings, but its roots run as long straight brown lines diagonally across the near lawn down to the room-name strip and the frame foot, which reads as sticks or cracks rather than roots. Wrong with B: the stump is pale grey-beige, flatter and softer than the headstones around it. Its roots are thin and short, with no shadow where it meets the grass.
+- Root behind the left near headstone (about x 315-448, y 665-703): B is better here because it has no root at all. In A, a root runs behind the headstone's base and comes out the far side, so the headstone looks pinned to a stick.
+- Small region at x 922-999, y 699-724: this is a tip of A's long roots. It is the same issue.
+
+**SURVEY-room-graveyard-plots** (everything else is identical)
+- Near-centre stump and its roots (about x 475-878, y 605-800): A is better. A's stump sits on the lawn and its short roots fan out at ground level. B's stump has a warm brown side with good grain, but it is raised on roots that hang down beneath it like legs, a green stripe runs down its bark, and two long straight roots trail right to the frame foot through the room-name strip. Wrong with A: the bark is a pale, slightly milky grey-beige with weak grain, there is no contact shadow, and the stump is small for the nearest floor plane. It reads a little pasted-on beside the heavily modelled headstones.
+- Root tips (x 836-892, y 751-774; x 611-639, y 767-795): these are only the ends of B's long roots.

@@ -6700,3 +6700,39 @@ Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-
 - contact shadows under the chairs (judge 3) and cast shadows from the hangings (judge 4): not done, by the standing rule.
 
 Merged as `4b346805` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px and differs from its before only inside the branch's change (38,202 px); passage, gallery and stair 0 px; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168k-judge1..4.md` and `-key.json`.
+## Repair 171g: the graveyard stumps grown out of the ground -- a flared foot eased into the turf, short bowed tapering roots placed clear of the stones and the name strip, moss tongues on the moon side, the wood a moonlit grey-brown (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171g.md`. 171f won, but its judges named stumps that stood on their roots like stools, roots that ran on as long straight rods (behind stones, under the caption), straight-edged moss strips and warm wood that sat apart from the moonlit stones. Branch `ui/r61-repair171g`, five commits on `82c29981`, in the graveyard floor program in `game/src/fx/shaders/backdrop.js`, plus `game/src/fx/graveStumps.js` and `game/src/fx/backdrop.js`. No new variant and no new noise taps.
+
+- **E0, buy-back (`81917adb`):** selects in place of mixes in the stump and root code; 0 px on the floor (13 and 231 px of sky-cloud noise at y <= 319).
+- **A, grown out of the ground (`516e6e8b`):** the trunk flares to 1.25R over its bottom fifth into the roots, no root runs toward the eye, the bark's last pixels ease into the turf with tufts over the foot.
+- **B, roots shaped (`c3912638`):** 1-1.7 m at size 1 (was 2-3.6 m), bowed by hash, tapering to a point over the last quarter, the forks too; the outer two level. `graveStumps.js` places each stump so every root and fork point is in frame (2% margin), above the name strip (y 750), clear of every stone's box, no two roots within 22 degrees on screen.
+- **C, moss (`7ca65c30`):** tongues climbing from the foot on the moon side, each its own height by hash, narrowing to a point with a ragged edge.
+- **D, moonlight (`97278ae1`):** top, bark, moss and lip moved toward grey-brown; the moon side a cool lift; a moonlit stump takes the moon's colour; roots keep their umber; a one-pixel ink keyline on the bark's shadow edge; the darkest furrows up a step and the shadow side lifted 15%.
+
+Measured, TIP -> 171g (actors and motes off; the stumps stand in new places, so rows pair by position):
+- **Roots under the foot within one width:** 3699 / 2676 / 1196 / 1833 px -> 0 at every stump.
+- **Roots wholly in frame above the strip:** gate 0/4 and 3/5 -> 4/4 and 5/5; yard 3/5 (one behind stones) -> 4/4; plots 2/4 (one behind a stone) -> 4/4.
+- **Smallest angle between roots:** 14-23 degrees -> 22-39 degrees. Root tips now 0 px wide (TIP's stayed about 1.5 px to the end).
+- **Longest straight vertical moss edge:** 14-24 px -> 8-14 px.
+- **Warmth (R-B) / L:** yard 41.1 / 72.4 -> 26.2 / 83.7 and plots 33.6 / 53.1 -> 28.1 / 92.5, inside their stones' range; the gate (0.0 / 37.3 and 16.7 / 41.0) cannot reach its cool stones (-16 to -18) without turning blue-grey. D raised L 10-20% over C (the 1.15 shadow-side lift); the builder names that constant to pull back.
+- **Floor mean / under-8 share:** gate 39.82 -> 39.75 / 5.68% -> 5.59%; yard 46.70 -> 47.02 / 5.53% -> 5.45%; plots 56.06 -> 56.37 / 3.86% held.
+- **Changed pixels:** y 408-799 only; parlour control 0 px; a repeat yard capture 48 px of noise.
+
+Budget: graveyard floor 3180 -> 3197 slots (+17, +0.53%), link 1.98 -> 2.11 s median, +4.2% paired (12 alternated rounds, hedge floor control byte-identical at 1.53 s), max 2.51 s.
+
+Tests on the branch (via `on_port 8734`): link-queue 104/0, room-mood 340/0, graveyard 35/0, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 12-0 for 171g** -- gate by 2 from all four, yard by 1 from all four, plots by 2 from three and by 1 from one.
+- "in A both stumps are hoisted on splayed root 'legs' like stools, floating above the floor with no footing" (judge 3).
+- "The grounded stump wins every time because it stands on the floor; the other one floats, and that stands out more than its nicer wood" (judge 1).
+- "The losing stump is the warmer, better-detailed object ... so the drawing is not what loses it" (judge 4).
+
+**Named next:**
+- the grounded stump's bark a pale, flat, slightly milky grey-beige against the dark lawn; carry the old stump's warm brown wood and crisp ring top onto the grounded shape (all four) -- D's 15% shadow-side lift is the first suspect;
+- roots still thin straight lines in places, one long root on each gate stump; want them to taper, curve and dip into the turf within about one stump-width (all four);
+- the gate's left stump small and dim, nearly lost in the dark lawn (judges 1, 2, 4); the stumps small for the nearest floor plane (judges 3, 4);
+- a dark blotch on the plots stump's side reads as a stain (judge 3); grass or leaf litter over the base (judges 1, 3);
+- a contact shadow at the stump's base (all four): not done, by the standing rule.
+
+Merged as `40942a91` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's gate and yard match the branch's after at 0 px; the plots differ from it by 231 px, the same sky-cloud noise E0 left (it is the branch's own m0after vs its parts capture). The parlour matches v168k's tip at 0 px (it differs from 171g's before only by 168j and 168k, merged since); a repeat yard capture 48 px, the known yard two-state. Pairs: `docs/ui-pass/PAIRED-r61-repair171g-judge1..4.md` and `-key.json`.

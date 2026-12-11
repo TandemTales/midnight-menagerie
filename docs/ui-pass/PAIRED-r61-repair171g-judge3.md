@@ -1,0 +1,21 @@
+SURVEY-room-graveyard-gate: B by 2 -- the two foreground tree stumps sit on the grass with their roots running flat along it in B, whereas in A both stumps are hoisted on splayed root "legs" like stools, floating above the floor with no footing.
+SURVEY-room-graveyard-yard: B by 1 -- the foreground stump between the gravestones is low and grounded with short roots in B, whereas A's stump trails long straight root rods across the whole foreground, one running behind the arched stone like a rail.
+SURVEY-room-graveyard-plots: A by 2 -- the stump in the near grass sits on the ground in A, whereas B lifts it on root legs and drags long straight root rods diagonally through the lower-right foreground and under the room caption.
+
+### PATTERN
+The three pairs differ only in the foreground tree stump. Every room is otherwise pixel-identical: sky, mansion, fence, gravestones, path and grass all match. The better version always has a stump that stands on the floor: a low drum whose base meets the grass, with short roots that lie on the ground and stay close to it. The worse version raises the stump on a cage of roots so it floats, or runs long straight root rods across the near floor that read as sticks or rails rather than roots. What the better versions most need next: (1) a dark contact shadow and some grass overlap at the stump's base so it sits IN the turf, not just on it; (2) a richer stump, since the grounded one is a pale, low-contrast grey drum (lift its darks toward warm brown bark and give the cut face crisper rings), while the losing version's warm wood and ring detail are worth carrying over onto the grounded shape; (3) roots that taper and curve into the soil within about one stump-width, so they read as roots and not lumber.
+
+## Per-region notes
+
+**SURVEY-room-graveyard-gate**
+- Left foreground stump (about x 70-360, y 545-775): B is better. B's stump sits on the grass, and its roots run flat behind it. A's is a big warm-wood drum raised on three or four root legs that reach down to the floor, so it reads as a stool or a creature, not a stump. What's wrong with B: the stump is small, grey-beige and low-contrast with no visible contact shadow. It reads as a little box more than a cut trunk, and one root rod still runs straight and long across the grass to the left.
+- Right foreground stump (about x 940-1210, y 570-800): B is better, for the same reason. B's stump is grounded, while A's stands on splayed root legs that run off past the frame's bottom edge. What's wrong with B: again a pale, flat grey drum with only a faint base shadow, and one straight root rod runs off to the right like a stick.
+- Nothing else differs. The remaining diff pixels (about x 910-980, y 600-640, and x 67-114, y 687-720) are root ends belonging to the same two stumps.
+
+**SURVEY-room-graveyard-yard**
+- Foreground stump between the arched stones (about x 530-965, y 570-800): B is better. B's stump is a low drum standing on the grass with short roots that stay near it. A's stump is warmer, with better-drawn wood, but it sits on a cross of long straight root rods. One rod runs horizontally behind the left arched stone and on toward the right-hand stones, and another runs diagonally down to the frame's foot. They read as fence rails or fallen poles, not roots. What's wrong with B: the stump is pale and greyish, flat in value, with almost no contact shadow, so it looks slightly pasted on. Its cut top also lacks the crisp ring detail A's has.
+- A small diff patch at about x 315-450, y 665-705 is the left end of A's horizontal root rod. B is better there, because the rod is gone.
+
+**SURVEY-room-graveyard-plots**
+- Near-floor stump (about x 475-880, y 605-800): A is better. A's stump sits on the grass with short roots. B raises its stump on root legs, and long straight root rods sweep diagonally from it to the right edge and through the room caption at the foot of the frame. What's wrong with A: the same pale, low-contrast grey drum, with a darker blotch on its side that reads as a stain more than a knot. It has weak grounding (no dark contact shadow) and is rather small for the nearest object in the room.
+- A small diff patch at about x 836-892, y 751-774 is the tip of B's diagonal root rod. A is better there, because the rod is absent.
