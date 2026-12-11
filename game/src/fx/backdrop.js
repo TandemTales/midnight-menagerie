@@ -31,6 +31,7 @@ import {
   PROP_VERT, PROP_FRAG, SHAFT_VERT, SHAFT_FRAG, FRAME_VERT, FRAME_FRAG,
   SHADOW_VERT, SHADOW_FRAG, FLAME_VERT, FLAME_FRAG,
 } from './shaders/backdrop.js';
+import { placeStumps } from './graveStumps.js';
 
 /* 52 WAS BEING SPENT BEFORE THE ROOM WAS FURNISHED. The terrace layout pushes
  * a run of masonry planting beds per tier AS WELL AS its props, and the whole
@@ -1432,6 +1433,11 @@ export class Backdrop {
          z of the quad's foot, the plinth's half-length, 1 -- for the leaves
          banked against them, MM_R25W 4) */
       uKnFoot: { value: v4arr(6) },
+      /* (round 61 repair 171f B: the churchyard's felled yews' stumps --
+         world x and z, size, roots signed by which way the fan is turned
+         (size 0, none); and [2] how far each fan is turned, cos and sin;
+         graveStumps.js, read by MM_R25W 4 only) */
+      uStump171: { value: zeroV4(3) },
       /* (round 61 repair 147c A: the kennel range's near bale stack -- the
          trough's bales -- its foot on the flags, floor-local x and y, its
          half-width, 1 where it is: the near straw's stalks lying across it;
@@ -3394,6 +3400,21 @@ export class Backdrop {
         if (!p) { kf[i].set(0, 0, 0, 0); continue; }
         kf[i].set(p.x, -(p.z - this._floorCz), p.w * 0.33, 1);
       }
+    }
+    /* (ROUND 61 REPAIR 171f B: the churchyard's felled yews, stood on open
+       lawn clear of the stones, in the frame, one either side of the walk
+       where there is room -- graveStumps.js; FLOOR_FRAG, MM_R25W 4) */
+    {
+      const su = this.floorMat.uniforms.uStump171.value;
+      const st = (pal.r25w === 4 && this.placed)
+        ? placeStumps(this.placed, this.lens, { x: pal.runX ?? (pal.subjX ?? 0), hw: pal.runner ?? 0 }) : [];
+      this._stumps171 = st;
+      const turn = [1, 0, 1, 0];
+      for (let i = 0; i < 2; i++) {
+        const s = st.find((q) => q.t === i);
+        if (s) { su[i].set(s.x, s.z, s.size, s.roots * s.mirror); turn[2 * i] = Math.cos(s.rot); turn[2 * i + 1] = Math.sin(s.rot); } else su[i].set(0, 0, 0, 0);
+      }
+      su[2].set(...turn);
     }
     /* (round 61 repair 147c A: the near bale stack's foot -- the bales by
        the trough, the tall one with a capped pool -- for the near straw's

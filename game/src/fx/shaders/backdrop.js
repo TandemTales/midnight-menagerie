@@ -18707,6 +18707,7 @@ uniform vec4  uBale147;        // (round 61 repair 147c A: the near bale stack's
 #endif
 #if MM_R25W == 4
 uniform vec2  uEye122;         // (round 61 repair 122: the churchyard's eye, world x and z, without the stage's breathing -- the leaves' ground is measured from it)
+uniform vec4  uStump171[3];    // (round 61 repair 171f B: the felled yews' stumps where Backdrop stood them, graveStumps.js -- [0] and [1] world x, z, size, roots signed by their mirror (size 0, none); [2] how each one's fan is turned, cos and sin)
 #endif
 /* THE PASSAGES' OPEN DOORS (round 22 graft): each slit's world xz and the
    unit direction into the room (uWedge), how strong its wedge of lamplight
@@ -20735,35 +20736,51 @@ void main(){
         vec2 r171fQ = vec2(0.0);   // (171f A: where the eye's ray crosses the height of the cut, metres from the stump's heart -- the cut's rings and lip take their pixel from it)
         float r171fR = 1.0;        // (171f A: the stump's radius, metres)
         {
-          float t = step(0.35, cY);   // (the yew on this pixel's side: a root of the other never reaches past the walk)
-          float mr = 1.0 - 2.0*t;                     // (the right yew's fan the left's, mirrored)
-          vec2 sE = mix(vec2(-2.9, 6.3), vec2(3.6, 6.6), t);   // (its heart, eye metres: across, ahead)
-          vec2 v = vec2(cY, aY) - sE;   // (eye metres: across, ahead -- from its crown)
+          /* (ROUND 61 REPAIR 171f B -- 171e's judges: a stump "half behind
+             the near headstone", another "almost entirely hidden behind the
+             left headstone", roots run "off the bottom edge of the frame",
+             and the gate's two "mirror-image ... look placed". Each stands
+             where Backdrop found it open lawn, uStump171: its heart in the
+             eye's frame, the nearer of the two by its size; and all of it --
+             stump and roots -- drawn in its own metres, a size-1 stump's,
+             so a smaller one is the same tree felled younger) */
+          vec2 eXs = vec2(-uNearFwd.y, uNearFwd.x);
+          vec2 dA = uStump171[0].xy - uCamera.xz, dB = uStump171[1].xy - uCamera.xz;
+          vec2 vA = vec2(cY, aY) - vec2(dot(dA, eXs), dot(dA, uNearFwd)), vB = vec2(cY, aY) - vec2(dot(dB, eXs), dot(dB, uNearFwd));
+          float t = step(dot(vB, vB)/max(uStump171[1].z*uStump171[1].z, 1e-6), dot(vA, vA)/max(uStump171[0].z*uStump171[0].z, 1e-6));   // (the nearer, by its size)
+          vec4 sU = mix(uStump171[0], uStump171[1], t);
+          float sz = max(sU.z, 1e-3);
+          float mr = sign(sU.w);                       // (which way its fan is turned)
+          vec2 v = mix(vA, vB, t)/sz;                  // (its own metres: across, ahead -- from its heart)
+          vec2 cs = mix(uStump171[2].xy, uStump171[2].zw, t);
+          vec2 vr = vec2(cs.x*v.x + cs.y*v.y, cs.x*v.y - cs.y*v.x);   // (...in its fan's own frame, turned where it was stood)
+          vec2 sE = vec2(cY, aY)/sz - v;
           float rv2 = dot(v, v);
-          if (rv2 < 20.0) {
+          if (rv2 < 20.0 && sU.z > 0.0) {
           /* (its five roots' headings, laid for the picture: two of them
              steep toward the eye, where a heading turns fastest on the
              screen, so no two run alike there -- the nearest root by its
              heading is found by four half-planes, past -1.28, -0.95, -0.57
              and 0.455 radians, not a loop and no arc tangent) */
-          vec2 vm = vec2(mr*v.x, v.y);
+          vec2 vm = vec2(mr*vr.x, vr.y);
           float s1 = step(0.0, dot(vm, vec2(0.9580, 0.2867))), s2 = step(0.0, dot(vm, vec2(0.8134, 0.5817)));
           float s3 = step(0.0, dot(vm, vec2(0.5396, 0.8419))), s4 = step(0.0, dot(vm, vec2(-0.4395, 0.8982)));
+          s4 *= step(4.5, abs(sU.w));   // (171f B: a stump of four roots has no fifth)
           float fk = s1 + s2 + s3 + s4;
           float hk = mmHash11(fk*3.7 + t*5.1);
           float ang = -1.48 + 0.40*s1 + 0.26*s2 + 0.50*s3 + 1.55*s4 + 0.06*(hk - 0.5);
           vec2 dir = vec2(mr*cos(ang), sin(ang));
           vec2 nrm = vec2(-dir.y, dir.x);
           float L = 2.0 + 1.6*fract(hk*7.3);
-          float al = dot(v, dir);
+          float al = dot(vr, dir);
           float a = clamp(al, 0.0, L);
           float ph = fk*2.1 + t;
           float wg = 0.17*sin(a*1.3 + ph)*clamp(a*1.54 - 0.23, 0.0, 1.0);   // (its meander, none at the crown)
-          float off = dot(v, nrm) - wg;
+          float off = dot(vr, nrm) - wg;
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
           float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0));   // (four times as thick at the crown as at its end)
-          wd = max(wd, 0.8*mp)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
+          wd = max(wd, 0.8*mp/sz)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
              from its neighbour, toward open lawn), from the fork on, measured
@@ -20774,12 +20791,13 @@ void main(){
           float alB = 0.921*(al - af) + sg*off;
           float aB = clamp(alB, 0.0, LB);
           float offB = 0.921*off - sg*(al - af);
-          float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp)*clamp((LB - aB)/0.12, 0.0, 1.0);
+          float wdB = max(wb*(1.0 - 0.75*af/L)*0.72*(1.0 - 0.60*aB/LB), 0.8*mp/sz)*clamp((LB - aB)/0.12, 0.0, 1.0);
           float dB = length(vec2(alB - aB, offB)) - wdB;
           float uB = step(dB, dR);
           dR = min(dR, dB);
           off = mix(off, offB, uB); wd = mix(wd, wdB, uB); a = mix(a, af + aB, uB);
-          float ny = mix(nrm.y, 0.921*nrm.y - sg*dir.y, uB);   // (its across, turned with the branch)
+          vec2 nF = mix(nrm, 0.921*nrm - sg*dir, uB);
+          float ny = cs.y*nF.x + cs.x*nF.y;   // (its across, turned with the branch and its fan, in the eye's frame)
           /* the stump it grows from -- (ROUND 61 REPAIR 171f A, 171e's
              judges, all four: "a flat grey ringed disc ... a drain cover",
              "no trunk side, no bark ring", "give the stump real height, with
@@ -20790,13 +20808,13 @@ void main(){
              strikes it, and its edge on the screen is the pixel where dS
              crosses 0, so it is drawn by coverage as a way's edge is) */
           const float Rc = 0.27, Hs = 0.95*Rc;
-          vec2 dv = -(sE + v)/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs)
+          vec2 dv = -(sE + v)*sz/max(uCamera.y - vWorld.y, 0.3);   // (the ray, across the lawn per metre it climbs)
           vec2 qT = v + Hs*dv;                                     // (where it crosses the cut's height)
           vec2 gS = v - qT;
           float dS = length(qT + clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0)*gS) - Rc;
           float uC = step(dS, dR);   // (the stump over its roots)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
-            sP = mix(off, dS + Rc, uC); hwP = mix(wd, Rc, uC); onP = 1.0; uP = a + 7.0*fk + 31.0*t; rt171 = 1.0;
+            sP = mix(off, dS + Rc, uC)*sz; hwP = mix(wd, Rc, uC)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             r171eX = vec3(sP/max(hwP, 1e-4), ny, uC);
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
