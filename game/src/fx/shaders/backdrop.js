@@ -17223,6 +17223,20 @@ void main(){
          worn stretch of the thread still carries both. The ground, the thread's core and
          the panel's light as they were: the contrast comes from the line,
          never from lowering the panel. */
+      /* ROUND 61 REPAIR 168i B: THE LIT PANELS' GROUND A DEEPER COLOUR.
+         Judge 2 of 168h: under the chandeliers "the gilt and the panel
+         ground are the same hot orange, so the lilies separate by value
+         alone and read a little blown. A slightly darker coloured panel
+         ground (not a dimmer gilt) would sharpen them." The ground between
+         the threads -- inside the bead, where the thread does not cover
+         the pixel -- taken deeper and redder, a rose-umber: its red up,
+         its green and blue down, so it is more saturated and its hue
+         moves away from the gilt's (which is yellower), its value held to
+         within a few levels of what it was. The thread's core, its lit
+         edge and its keyline are drawn from the ground as it was (gr168),
+         so the gilt is not dimmed by a level; the stiles, the mouldings and
+         the bead keep theirs. */
+      col *= mix(vec3(1.0), vec3(1.38, 0.82, 1.06), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
