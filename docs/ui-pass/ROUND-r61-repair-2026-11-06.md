@@ -6551,3 +6551,44 @@ No judge saw C or D: every judge said the glints were the only difference. The b
 The lesson: a highlight drawn in the frame's own hue and value reads as more frame. Light on glass has to be paler and cooler than the gilt it sits beside.
 
 Not merged. Pairs: `docs/ui-pass/PAIRED-r61-repair169h-judge1..4.md` and `-key.json`.
+## Repair 168j: the parlour's arched doorways opened onto a lit space beyond, the lit hangings a deeper madder, the dark hangings' maroon lifted, the hem's red underside turned gilt (4-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168j.md`. 168i won, but all four of its judges named the two arched doorways as flat teal voids with nothing beyond them. Three named the lit hangings' salmon red, two the near-brown dark hangings, and two a hot red line along the top hem. Branch `ui/r61-repair168j`, four commits on `1d636d1a`, all inside MM_P168 in program 1 (pwall) in `game/src/fx/shaders/backdrop.js`.
+
+- **A, the doorways (`4faa7f33`):** a second arris, 0.18 m in toward the room, drawn toward a 2.2 m eye. The strip it leaves is the jamb's lit face and tread; the soffit is dark, with a 1.5 px lit arris on the reveal only. Beyond: a night blue-violet far wall, lighter toward its foot, over the old floor glow with a pixel of lit skirting. A door stands ajar, its leaf a darker warmer violet with one amber line down its open edge. At every pixel the space is held at or above the old void's value.
+- **B, the lit hangings (`2f6b78c4`):** the madder multiplier (1.38, 0.82, 1.06) -> (1.88, 0.65, 0.68), with a slow fold by position. The gilt is still drawn from the old ground.
+- **C, the dark hangings (`a4667a29`):** the maroon knee 0.0155 at T 0.032 -> 0.0205 at T 0.042, the extra step a redder maroon; the thread's gold lifted by the same step.
+- **D, the top hem (`5d11f514`):** the lip's underside and body are the lit edge's colour taken down more in R than in G and B, which the grade returns as gilt; the lit edge and its peak untouched.
+
+Measured, TIP -> 168j (actors and motes off):
+- **Arches:** mean 17.1 -> 26.3 (left) and 18.9 -> 31.5 (right); p10 2.85 -> 13.0 and 1.14 -> 12.9; value steps across the opening 0-8 -> 3-13.
+- **Lit hangings:** hue 16.8 -> 12.9 and 11.8 -> 10.3, saturation .715 -> .780 and .623 -> .724, cloth mean -1.7 and -2.4, gilt held. The fold does not show in a measure.
+- **Dark hangings:** p10 +4.3 to +5.3, R share up, lilies and relief up.
+- **Hem:** the row under the gilt edge G/R .46 -> .61 and .40 -> .59; one row on the right lit panel is still red at the 0.8 render scale.
+- **Changed pixels:** other foyer rooms and the passage 0 px. Parlour 45,030 px, 0 outside the openings and panels grown by 3 px.
+
+Budget: program 1 4056 -> 4135 slots (+1.95%), temps 42 -> 43. Link, 12 alternated rounds: 2.518 -> 2.596 s median (fast state), paired ratio x1.032. The first build measured x1.053, so A was made cheaper before commit.
+
+Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-mood 340/0, foyer 66/0, foyer-presentation 6 PASS, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 4-0 for 168j**, every margin 2.
+- "A's openings are flat voids ... B shows a navy night-blue space beyond, a darker purple door leaf standing ajar with a thin gilt edge" (judge 2).
+- "a dark opening that holds something (a lit reveal, a far wall, a door) reads as architecture" (judge 1).
+- "lifts the doorway darks from pure black (p5 about 2) to a coloured navy (p5 about 12) that still reads as dark rather than milky" (judge 4).
+- The hangings were judged slightly or marginally better by all four.
+
+**Named next:**
+- the floor beyond each arch a flat teal band with a hard top edge, wanting a lit floor that recedes, with boards or a threshold (all four judges);
+- the space beyond a featureless navy field, wanting a drawn thing in it: a lamp, a banister foot, a window, a hall table, a picture frame (judges 1, 3, 4; judge 2 names a moulding);
+- the door leaf a flat translucent rectangle, wanting panels, a frame or a handle (all four); the left leaf meets the cabinet awkwardly (judges 2, 4);
+- the right arch's thin gold door edge reads as a stray stick, rod or wire (judges 1, 3, 4);
+- the centre hangings orange / vermilion under the lamps, losing madder depth (judges 1, 2, 3);
+- no fold, sag or hem on the cloth (judges 1, 2, 3);
+- the gilt on the hangings and mantel wants crisp catch-lights so it reads as metal (judges 3, 4);
+- the outer hangings still near brown in the dark corners (judges 3, 4);
+- the room's crispness, side walls and boards soft (judge 1);
+- candlelit dressing near the chairs (judge 2);
+- the frame-cut chairs and hanging (judges 3, 4);
+- a cast shadow from the door leaf (judge 2) and contact shadows under the near chairs (judge 3): not done, by the standing rule.
+
+Merged as `819bf7c6` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px and differs from its before only inside the branch's change (45,030 px); passage, gallery and stair 0 px; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168j-judge1..4.md` and `-key.json`.
