@@ -479,6 +479,7 @@ float mmSeg(vec2 p, float h, float th){          /* a stroke on a segment */
 #if MM_P168
 float gDmO168 = 0.0;   // (round 61 repair 168g A: 1 in the parlour's six panel fields, which carry one damask -- a staggered ogee, a fleur at each ogee's centre; 168f B's gDmS168 is gone with it)
 float gDmD168 = 9.0;   // (round 61 repair 168e A, as 168d B: the damask's own distance to its stroke, in cells, which the parlour's dark bays draw by coverage; 168h A: in true cells, and the six fields all draw it so)
+float gDmP168 = 9.0;   // (round 61 repair 168i D: the fleur's three petals' own distance, stopped over the band, without the band, the foot or the lattice)
 /* ROUND 61 REPAIR 168h A: THE PANELS' DAMASK, A FUNCTION OF ITS OWN -- 168g
    A's staggered ogee and 168g B's fleur-de-lis, as they were drawn, its
    distance in TRUE cells (the lattice's 1.32 taken out: the same line in the
@@ -535,6 +536,7 @@ float mmDm168(vec2 c, vec2 g){
   fd = min(fd, max(length(vec2(ax - 0.160, p.y - 0.050)) - 0.088,
                    0.074 - length(vec2(ax - 0.196, p.y - 0.012))));                         // the side petals
   fd = max(fd, -0.008 - p.y);                                                               // stopped over the band
+  gDmP168 = fd;   // (168i D: the petals alone, for their keyline over the band)
   vec2 bq = abs(p - vec2(0.0, -0.066)) - vec2(0.127, 0.009);
   fd = min(fd, length(max(bq, 0.0)) + min(max(bq.x, bq.y), 0.0) - 0.008);                   // the band
   float ft = length(vec2(ax + 0.0267, p.y + 0.165)) - 0.0567;                               // the foot: the centre's point (a vesica 0.03 wide, 0.05 high)
@@ -17124,6 +17126,7 @@ void main(){
       vec2 lp168 = normalize(vec2(ld.x*gWS168, ld.y));
       float ap168 = max(dq.x, dq.y)/uDamCell;
       float i1 = clamp(1.22 - gDmD168/ap168, 0.0, 1.0);
+      float p1168 = gDmP168;   // (168i D: the petals' own read here, before the second read sets it again)
       float d2168 = mmDm168(vec2(gWP168.x, gWP168.y + 1.963)/uDamCell + lp168*ap168, gDmG168 + lp168*ap168);
       float i2 = clamp(1.22 - d2168/ap168, 0.0, 1.0);
       /* (168h B: in the two lit fields the lit edge is read a pixel and a
@@ -17132,6 +17135,18 @@ void main(){
          over the keyline's one of ink) */
       le168 = i1*(1.0 - clamp(1.22 - (gDmD168 + mix(1.5, 1.0, gWK168)*(d2168 - gDmD168))/ap168, 0.0, 1.0))*dmG168;
       kl168 = (1.0 - i1)*i2*dmG168;
+      /* ROUND 61 REPAIR 168i D: THE PETALS PARTED FROM THE BAND. Judges 1
+         and 2 of 168h: the crests "still a little blobby at 1x (their
+         lower petals merge into the base bar)". The petals stop a pixel
+         and a half over the band, and each stroke's coverage carries past
+         its line, so the gap filled. The petals' own keyline -- a pixel
+         outside them whose neighbour toward the light is in them -- is
+         drawn there whatever else covers it, so where they hang over the
+         band its top pixel is their keyline: one pixel on their shadow
+         side, never round them. (The lattice's diagonals were redrawn
+         across the true pixel too and measured no cleaner -- the step is
+         the medium tier's upscale -- so they are left as they were.) */
+      kl168 = max(kl168, (1.0 - clamp(1.22 - p1168/ap168, 0.0, 1.0))*clamp(1.22 - gDmP168/ap168, 0.0, 1.0)*dmG168);
     }
     /* ROUND 61 REPAIR 168e A: THE DARK BAYS' FIGURE A LIT GILT THREAD. All
        four of 168d's judges: its lit thread in the dark side panels was
