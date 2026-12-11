@@ -6517,3 +6517,37 @@ Measured, TIP -> 167h: far/near gilt per back lunette 0.63-0.82 -> 0.25-0.59 (co
 - frame-cut props, the roof cut by the top edge, the floor's flat puddle slabs (judges 2, 3, 4); a contact shadow under the props (judge 3): not done, by the standing rule.
 
 Not merged. Pairs: `docs/ui-pass/PAIRED-r61-repair167h-judge1..4.md` and `-key.json`.
+## Repair 169h: one crisp amber glint per pane from the nearest lamp, the cabinets' back a deeper mahogany, a lit edge on the jars and books (LOST 0-16 over four judges; not merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169h.md`. 169g won 10-6. Its fourth judge called the glint "doubled" and the back a veil. Branch `ui/r61-repair169h`, four commits on `71df4f59`, in the Heart prop program's MM_SH85 cabinets:
+- **A (`572931be`):** in each door row, the pane nearer the lamp takes a long stroke and its neighbour a short one. Each stroke is a full-value 1 px core with a 1 px soft side toward the lamp, in amber white (1.40, 1.00, 0.50).
+- **B (`5cb1e4a6`):** the lamp side is taken from the nearest standing warm lamp on screen; lSide had named the wrong side in 4 of 7 cases.
+- **C (`33ea92e7`):** the back's lift is deeper and more saturated: hue (1.06, 0.99, 0.84) -> (1.18, 0.93, 0.60), value x1.26-1.50 -> x1.12-1.32.
+- **D (`06425502`):** a lit outer pixel on the lamp side of jars, bottles and bell jars, and on each book's top. Lift only.
+
+Measured (TIP -> 169h, actors and motes off):
+- **Glints:** peaks rose on every near cabinet (gallery near 20-64 -> 83-138, memory L 37-78 -> 85-160); rows with two ridges 0 everywhere.
+- **Lamp side:** the lamp-side lift is now above the far side's on six of seven cabinets. Heart R is the exception, its lamp post in front.
+- **Back and things:** saturation up, mean down 2-6 levels, things over back up.
+- **Changed pixels:** foyer 0 px; heart 546, gallery 401, stair 1561, memory 1543.
+
+Budget: slots 7656 -> 7766 (+1.4%), link x1.011-1.026, 7.03 s. Tests on the branch: link-queue 104/0, room-mood 340/0, heart 44/0, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 0-16 against 169h**, every room by 1. The stair pair was taken from captures in the same two-state (`m0before` / `m0after`, 0 px apart in the x 553-610 strip).
+- "A strong glint is the same gold and value as the muntins, so it looks like more wood (crossed slats, forks, twigs) rather than light on glass" (judge 2).
+- "B's diagonals branch into Y shapes at the top of each door, so they look like twigs laid over the books" (judge 1).
+- "at 1280x800 it reads as a second set of gold bars, so the cabinets look busier and their contents less legible" (judge 3).
+- "these cabinets are big enough here to see it at 1x" (judge 4, memory).
+
+No judge saw C or D: every judge said the glints were the only difference. The brighter glint (A) lost every room, and on the stair, where TIP's own 169g glint is bold, the judges preferred TIP's.
+
+**Named next:**
+- **glass that reads as glass through value, not line:** "a soft, pale, cool sheen across part of the pane, lighter and less saturated than the gold frame, and it should not cross the muntins" (judge 1); "a soft white-lavender wash brightest in one corner and fading across the pane, not a hard stripe" (judge 3); "a cool, soft sheen across the whole pane, or a single bright glint in one corner, kept off the gold value of the frame" (judge 4); "cooler and paler than the gold woodwork, broken up and not repeated identically in every pane" (judge 2). All four.
+- **TIP's glass is barely there:** "the doors read as open shelving" (judges 2, 3, 4).
+- **the far floor band:** a near-black strip between the back props and the near boards in heart, stair and memory, wanting a coloured dark with board detail (judges 1, 2, 3); the far wall's dark band under the gallery, wanting wainscot and doors (judge 4).
+- **the cabinet contents:** more value contrast and a candle rim (judge 3); the mid-floor props a painted edge-light (judge 4); the muntins a bevel or lit edge (judge 3).
+- **contact shadows** under the far props (judges 1, 2, 4): not done, by the standing rule.
+
+The lesson: a highlight drawn in the frame's own hue and value reads as more frame. Light on glass has to be paler and cooler than the gilt it sits beside.
+
+Not merged. Pairs: `docs/ui-pass/PAIRED-r61-repair169h-judge1..4.md` and `-key.json`.
