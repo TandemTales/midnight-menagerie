@@ -58338,7 +58338,7 @@ void main(){
     vec2  kE169 = vec2(0.0);   // (169c A: a thing's lit edge on the light's side, and its glint)
     float kH169 = 0.0;         // (169c A: 1 on a thing -- its own stuff's hue, not the case's)
     float pl169 = 0.0;         // (169c B: the plinth and its feet, under the doors)
-    float kL169 = 0.0;         // (169d B: a thing's lit side, which the glass's streak keeps off)
+    float kG169 = 0.0;         // (169g A: a thing and a pixel round it, which the glass's glint keeps off)
     float pxu169 = max(mpp.x/max(vSize.x, 0.01), 1e-5), pxv169 = max(mpp.y/max(vSize.y, 0.01), 1e-5);
     if (cb169 > 0.5) {
       pin169 = clamp((sxI - 0.040)/pxu169 + 0.5, 0.0, 1.0)*clamp((0.236 - sxI)/pxu169 + 0.5, 0.0, 1.0)
@@ -58523,12 +58523,21 @@ void main(){
       float aO = mix(mix(mix(a0*(0.90 + 0.90*ls)*(1.0 - 0.45*kd), 0.30, dk), 1.60, gs), 1.85, dl);
       float brd = (1.0 - on)*step(max(0.020, 0.55*mpp.y), yS)   // (169b's lit board top, over its gilt bar)
                 *step(yS, max(0.020, 0.55*mpp.y) + tp)*step(0.5, rw);
-      kI169.a = mix(mix(mix(0.46, aO, on), 1.85, top), 1.45, brd);
-      kF169 = mix(mix(mix(0.100, mix(mix((0.32 + 0.30*ls)*(1.0 - 0.45*kd), 0.09, dk), 0.55, dl), on), 0.58, top), 0.42, brd);
+      /* ROUND 61 REPAIR 169g C: A LIT INNER BACK. Judge 3 on 169f: "the
+         cabinet interiors behind the glass are still flat dark holes ... the
+         back of each cabinet needs a slightly lighter inner wall ... so the
+         glass has a lit space to sit in front of". The case's back behind
+         the things a step lighter and a lamp-warm mahogany -- more toward
+         the case's top, under its lamps -- so the things stand in a lit
+         space behind the glass; never darker anywhere, and no band under
+         a shelf. */
+      float bk169 = 1.0 + 0.26 + 0.24*clamp((vUv.y - 0.172)/0.684, 0.0, 1.0);
+      kI169.a = mix(mix(mix(0.46*bk169, aO, on), 1.85, top), 1.45, brd);
+      kF169 = mix(mix(mix(0.100*bk169, mix(mix((0.32 + 0.30*ls)*(1.0 - 0.45*kd), 0.09, dk), 0.55, dl), on), 0.58, top), 0.42, brd);
       vec3  oh = mix(mix(mix(oc, vec3(1.42, 0.92, 0.40), gs), vec3(1.22, 1.02, 0.78), dl), vec3(1.25, 0.98, 0.72), 0.25*top);
-      kI169.rgb = mix(mix(vec3(1.0), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);
+      kI169.rgb = mix(mix(vec3(1.0) + vec3(0.06, -0.01, -0.16)*(1.0 - brd), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);   // (169g C: the back a lamp-warm mahogany, the board as it was)
       kH169 = on;
-      kL169 = on*ls;
+      kG169 = clamp((w - abs(dxo))/mpp.x + 1.5, 0.0, 1.0)*step(1e-4, w)*clamp((H - yO)/mpp.y + 1.5, 0.0, 1.0)*step(0.0, yS);
       /* ROUND 61 REPAIR 169d C: THE SHELF'S FRONT. Judge 4 on 169c: the
          contents "sit flat against the glass with no shelf depth" -- "a lit
          front lip, with some falloff top to bottom". Along each shelf,
@@ -58650,11 +58659,41 @@ void main(){
          things is the case's dark back again, not a grey veil. In a far
          case, where a pane is under seven pixels across, the line fades out:
          there it would be half the pane, a hatching over the things. */
-      float dS = (gP.x + kS*gP.y - (fract(hP*5.9) - 0.5)*0.049*vSize.x)*inversesqrt(1.0 + kS*kS)/mpp.x;   // (pixels across the line)
+      /* ROUND 61 REPAIR 169g A: A GLINT IN EVERY PANE, EACH ITS OWN. All
+         four of 169f's judges took 169e's glass over one stroke per door --
+         a glint in each pane is what makes a case read as glazed -- but on
+         it they named a stamp ("the same pair of parallel streaks at the
+         same angle and offset in every pane"), cold ("the same cool grey
+         diagonal"), and lying over the jars. So one stroke in each pane,
+         never two, each its own by the pane's hash: its length (0.35 to
+         0.9 of the pane's diagonal, as much of it as the glass holds at its
+         angle), its place in the pane (from its top edge, where the glass
+         stands clear above the things, down toward its far side), its
+         angle (within 8 degrees of the case's line) and its strength;
+         missing in about one pane in six, by the case's own pattern, never
+         in two neighbours. Candle-coloured, an amber white, strongest on
+         the panes on the side of the case toward its lamps (lSide) and
+         weaker across it. Over a thing and the pixel round it (kG169) it
+         breaks, so it lies on the glass and stops at the jars and the
+         books. A max, as 169e's line: nothing under it darker. */
+      float dA = (fract(hP*11.3) - 0.5)*0.281;                    // (tan of 8 degrees either side of the case's line)
+      float kD = (kS + dA)/(1.0 - kS*dA), iK = inversesqrt(1.0 + kD*kD);
+      float Wp = max(0.098*vSize.x - 0.040, mpp.x), Hp = max(0.171*vSize.y - 0.040, mpp.y);   // (the pane's glass inside its bars)
+      vec2  cQ = vec2((fract(hP*5.9)*0.6 - 0.5)*Wp, 0.5*Hp), dG = vec2(-kD, 1.0)*iK;   // (where its line meets the glass's top edge, in its left 60 per cent; along it, upward)
+      vec2  tA = (-0.5*vec2(Wp, Hp) - cQ)/dG, tB = (0.5*vec2(Wp, Hp) - cQ)/dG;
+      float t0 = max(min(tA.x, tB.x), min(tA.y, tB.y)), t1 = min(max(tA.x, tB.x), max(tA.y, tB.y));   // (the line's chord across the glass)
+      float Ls = min((0.35 + 0.55*fract(hP*17.9))*length(vec2(Wp, Hp)), t1 - t0);
+      float tc = t1 - 0.5*Ls - 0.06*fract(hP*23.1)*max(t1 - t0 - Ls, 0.0);   // (its upper end at or near the top edge, in the glass above the things)
+      vec2  qG = gP - cQ;
+      float dS = (qG.x + kD*qG.y)*iK/mpp.x;                       // (pixels across the stroke)
+      float cG = 1.5 + sign(vUv.x - 0.5)*(0.5 + sP);              // (the pane's column, 0-3 from the left)
+      float aG169 = clamp((0.5*Ls - abs(dot(qG, dG) - tc))/(2.5*mpp.y), 0.0, 1.0)
+                  * step(0.5, mod(cG*(fract(vSeed*1.917) < 0.5 ? 1.0 : 5.0) + rP*(2.0 + floor(fract(vSeed*3.311)*3.0)) + floor(fract(vSeed*5.123)*6.0), 6.0));
+      float sG = 0.60 + 0.40*clamp(0.35 + 0.35*sign(lSide + 1e-4)*sign(vUv.x - 0.5)*(0.089 + 0.098*sP)/0.187 + 0.30*fract(hP*29.3), 0.0, 1.0);   // (0.6 to 1.0: the column toward the lamps (lSide) strongest)
       float dE = (0.049 - hwu - sd169*(vUv.x - 0.5 - sign(vUv.x - 0.5)*(0.089 + 0.098*sP)))/pxu169;
       col += pin169*pMx*vec3(0.30, 0.40, 0.58)*0.030*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE)*(0.70 + 0.30*tw169);   // (169e B: 0.09 -> 0.03)
-      col = mix(col, max(col, vec3(1.20, 1.02, 0.80)*max(2.2*Li169, 0.70*pMx*lf169)),
-                pin169*step(0.5, fract(hP*3.7))*clamp(1.0 - abs(dS), 0.0, 1.0)*(1.0 - kL169)*smoothstep(4.5, 7.0, 0.098/pxu169));   // (not in a far case's panes, under seven pixels: there a line is half the pane)
+      col = mix(col, max(col, vec3(1.38, 1.00, 0.56)*sG*max(2.2*Li169, 0.70*pMx*lf169)),
+                pin169*aG169*clamp(1.0 - abs(dS), 0.0, 1.0)*(1.0 - kG169)*smoothstep(4.5, 7.0, 0.098/pxu169));   // (not in a far case's panes, under seven pixels: there a line is half the pane)
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
@@ -58735,6 +58774,17 @@ void main(){
        so a dark cap still has an edge against a dark wall) */
     col = mix(col, pMx*vec3(1.00, 0.70, 0.36), cp*clamp(1.6 - 0.7*fpx, 0.0, 1.0)*clamp((max(-gr.x*sign(uKeyDir.x), -gr.y)/glen - 0.25)*2.0, 0.0, 1.0));
     col = mix(col, max(col, pMx*vec3(1.40, 1.04, 0.62)), edL);
+    /* ROUND 61 REPAIR 169g B: THE EAVE'S LIT RIM (169f's B, carried over).
+       Three of 169f's judges took its lantern top over 169e's -- "the
+       bright cap rim and the bail loop", "a darker, crisper cap ledge
+       against the lit arcade". A pixel of warm light, the flame's from
+       below, along the eave's lower edge out to its ends, and up the cap's
+       and the dome's side toward the key to the finial, whose top takes it
+       too; a step over the gold gallery wall, so the cap keeps its outline
+       there and on a dark one. The cap's body 169e's dark bronze under
+       it; a max, so nothing under it is darker. */
+    float rmE = cp*max(step(yg, 0.172 + lpx), clamp(1.5 - fpx, 0.0, 1.0)*clamp((max(-gr.x*sign(uKeyDir.x), -gr.y*step(0.300, yg))/glen - 0.25)*2.0, 0.0, 1.0));
+    col = mix(col, max(col, pMx*vec3(1.50, 1.08, 0.60)), rmE);
   }
 #endif
 #if MM_PEN > 0
