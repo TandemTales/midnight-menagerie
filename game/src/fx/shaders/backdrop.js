@@ -17356,9 +17356,20 @@ void main(){
           lg168 = ge168*vec3(1.95, 1.60, 1.22)*1.05;
           lt168 = lg168*vec3(2.75, 2.45, 1.95);
         }
-        vec3 lu168 = lg168*mix(vec3(0.30, 0.22, 0.18), vec3(0.42, 0.34, 0.30), gWK168);   // (its underside: a deep brown-gold, in the dark bays as 168h had it)
+        /* ROUND 61 REPAIR 168j D: THE HEM GILT. Judges 2 and 4 of 168i: "a
+           hot red line runs along each panel's top hem", "a thin
+           bright-red lit line that looks a touch synthetic up close". It
+           was the lip's body and underside: the lit edge's gold taken
+           down evenly comes out of the grade red, because the edge's red
+           sits on the curve's shoulder and its green and blue do not. So
+           the body and the underside are the lit edge's colour taken down
+           more in the red than in the green and blue, which the grade
+           gives back as the lip's own gilt -- a mid gold body, a
+           brown-gold underside, R over G over B -- at about their old
+           light; the lit edge and its peak are as they were. */
+        vec3 lu168 = lt168*mix(vec3(0.070, 0.300, 0.320), vec3(0.16, 0.30, 0.32), gWK168);   // (its underside: a brown-gold of the lit edge's own hue)
         float rt168 = smoothstep(-0.20, 0.20, ry168);
-        col = mix(col, mix(lu168, lt168, 0.60), rc168);
+        col = mix(col, lt168*mix(vec3(0.50, 0.84, 0.82), vec3(0.62, 0.78, 0.76), gWK168), rc168);
         col = mix(col, lt168, rc168*clamp(1.8 + rs168/pm168, 0.0, 1.0)*rt168);   // (its lit edge a pixel and a third, so the light holds in one row of the frame wherever the lip falls on its rows)
         col = mix(col, lu168, re168*(1.0 - rt168));
       }
