@@ -6441,3 +6441,30 @@ Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104 variants
 - a contact shadow under every cabinet (judge 1): not done, by the standing rule.
 
 Merged as `f55b0eee` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 44/0, grounding PASS, steam-deck exit 0. The merged build's four Heart rooms match the branch's after at 0 px and differ from its before only inside the branch's change; the foyer 0 px against the branch's before and against 165n's merged tip; a repeat heart-room capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair169g-judge1..4.md` and `-key.json`.
+## Repair 168i: the parlour damask's rod a full-width lit moulding lip, the lit panels' ground a madder red under the gilt, the dark bays a coloured maroon with brighter gilt rims, the fleur's petals keylined off the band (4-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168i.md`. 168h won, but its judges named a short hot rod floating over each panel, gilt tone-on-tone on an orange ground in the lit panels, near-black dark bays, and a stair-stepped lattice. Branch `ui/r61-repair168i`, four commits on `2f98efcd`, all arithmetic inside MM_P168 in `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, the rod a moulding lip (`2e56eb6f`).** 168h's knobbed rod (about two thirds of the panel) is now a 0.06 m lip of the panel's own moulding, stile to stile: a 1.3 px lit gilt top edge, a darker coloured underside pixel, the body between; the dark bays' from the 168f thread colour, the lit panels' from 168h's gilt; brightest under the chandelier.
+- **B, the lit panels' ground (`7ad3a6aa`):** only the ground inside the bead, x(1.38, 0.82, 1.06) weighted off the threads' coverage; the thread core, lit edge and keyline still drawn from the old ground value.
+- **C, the dark bays (`b2f89753`):** the ground lifted by a knee on its own light toward maroon, order of values kept; the dark-bay lit edge colour roughly doubled at the same width and hue.
+- **D, the fleur (`c17db205`):** the petals' own distance stored, and the pixel just below them takes their one-sided keyline. The lattice-coverage fix was built and measured no cleaner (the step is the MEDIUM tier's 0.8 upscale), so it is not in; judge 2's colour fringe is the grade's chromatic aberration (`uAberration`), not this program.
+
+Measured, TIP -> 168i (actors and motes off): the rod 65-67% -> 99-100% of stile to stile, peak held or up (lit 181 -> 201, 189 -> 200), nothing clipped, every lit-edge pixel R>G>B. Lit panels: ground mean -1.2 / -1.3, hue 27.8 -> 16.8 / 23.8 -> 11.8, gilt-over-ground hue difference 2.7 -> 13.0 / 4.3 -> 15.5 degrees, gilt lit edge held. Dark bays: p10 7.9-14.3 -> 14.6-20.2, maroon with R leading; relief +70-87 -> +111-127; p50 rose about 8 too (the whole range sits under the knee). Lattice residual unchanged. Other foyer rooms 0 px; parlour 32,926 px, 1 outside the panels grown by 3 px.
+
+Budget: program 1 4010 -> 4056 slots (+1.15%), temps held; link 12 alternated rounds 3.673 -> 3.802 s median, paired ratio x1.036, under 4 s.
+
+Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-mood 340/0, foyer 66 passed, foyer-presentation PASS, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 4-0 for 168i**, every margin 1. "B's red cloth ground sets the gold lattice and lilies apart where A's lit hangings are gold on olive-brown, tone on tone" (judge 1); "so it reads as a separate textile panel hung on the wall" (judge 2); "the darks are unchanged ... so nothing goes milky" (judges 2, 3, 4).
+
+**Named next:**
+- the two arched doorways flat teal voids with nothing beyond (all four judges);
+- the lit hangings' red salmon / coral under the lamp, wanting a deeper madder (judges 1, 3, 4);
+- the dark hangings still near oxblood-brown, the red barely legible at Deck size (judges 2, 4);
+- a hot red line along each hanging's top hem (judges 2, 4);
+- a fold, sag or rod so the cloth reads as hung (judge 3); the upper wall a grunge wash (judges 1, 3); the frame-cut chair and hanging slivers (judges 1, 2, 3, 4);
+- a red/green fringe on the gold (judge 2): the grade's aberration, another program;
+- near objects with contact shadows (judge 3): not done, by the standing rule.
+
+Merged as `14524930` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px and differs from its before only inside the branch's change; passages, gallery and stair 0 px; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168i-judge1..4.md` and `-key.json`.
