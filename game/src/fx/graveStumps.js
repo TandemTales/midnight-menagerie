@@ -41,7 +41,11 @@ export function rootFan(t, mr, n, rot = 0) {
     const ang = -1.48 + 0.40 * s[0] + 0.26 * s[1] + 0.50 * s[2] + 1.55 * s[3] + 0.06 * (hk - 0.5);
     const dx = mr * Math.cos(ang), dy = Math.sin(ang);
     const nx = -dy, ny = dx;
-    const L = 2.0 + 1.6 * fract(hk * 7.3);
+    /* (171f C: a root run toward the eye the shorter, to 0.55 -- at full
+       length those hung under the stump on the screen as legs) */
+    const ye = sr * dx + cr * dy;
+    const sm = Math.min(Math.max((-ye - 0.55) / 0.40, 0), 1);
+    const L = (2.0 + 1.6 * fract(hk * 7.3)) * (1 - 0.45 * sm * sm * (3 - 2 * sm));
     const ph = fk * 2.1 + t;
     const at = (a) => {
       const wg = 0.17 * Math.sin(a * 1.3 + ph) * Math.min(Math.max(a * 1.54 - 0.23, 0), 1);
@@ -133,8 +137,8 @@ export function placeStumps(placed, lens, walk = { x: 0, hw: 0 }, aspect = 1.6, 
   /* ...and its fan, turned `mr`: null unless each root's first two-thirds is
      in the frame (and so its fork); how many are tied, running at their far
      end to a stone's foot or under the walk's kerb; and its score -- near or
-     middle lawn, the larger a little further back than the smaller, toward
-     the frame's middle, in the open, tied */
+     middle lawn -- the larger in the near lawn, the smaller the nearer
+     still -- toward the frame's middle, in the open, tied */
   const fan = (st, t, mr, n, rot) => {
     const rs = fanOf(t, mr, n, rot);
     for (const r of rs) {
@@ -156,7 +160,7 @@ export function placeStumps(placed, lens, walk = { x: 0, hw: 0 }, aspect = 1.6, 
       }
       if (tie) tied++;
     }
-    const score = -6.0 * Math.abs(st.sy - (n < 5 ? 0.78 : 0.72)) - 2.0 * Math.max(Math.abs(st.sx - 0.5) - 0.32, 0) + 8.0 * st.sw
+    const score = -6.0 * Math.abs(st.sy - (n < 5 ? 0.86 : 0.80)) - 2.0 * Math.max(Math.abs(st.sx - 0.5) - 0.32, 0) + 8.0 * st.sw
                 + (tied ? 1.0 : 0) + 0.5 * Math.min(st.clear, 1.5) - 0.6 * Math.abs(rot);
     return Object.assign({}, st, { roots: n, mirror: mr, rot, t, tied, score });
   };
@@ -200,7 +204,9 @@ export function placeStumps(placed, lens, walk = { x: 0, hw: 0 }, aspect = 1.6, 
   for (const s1 of [-1, 1]) {
     const As = best(s1, [1.0, 0.85], 0, 5);
     if (!As.length) continue;
-    const Bs = best(-s1, [0.7, 0.55], 1, 4);
+    /* (0.7 of the larger wherever the lawn takes it; 0.55 only where not) */
+    let Bs = best(-s1, [0.7], 1, 4);
+    if (!Bs.some((b) => Math.abs(b.sy - As[0].sy) >= 0.06)) Bs = best(-s1, [0.55], 1, 4);
     for (const A of As.slice(0, 60)) {
       let sc = A.score, B = null;
       for (const b of Bs) {

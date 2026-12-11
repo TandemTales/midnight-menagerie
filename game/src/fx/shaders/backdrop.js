@@ -20735,6 +20735,7 @@ void main(){
         vec4 r171fS = vec4(0.0);   // (171f A: on a stump -- x 1 there; y how far out its cut top this ray strikes, 0 at its heart, 1 at its rim (3 on its side); z across its side, -1 to 1; w up its side, 0 at the lawn to 1 at the lip)
         vec2 r171fQ = vec2(0.0);   // (171f A: where the eye's ray crosses the height of the cut, metres from the stump's heart -- the cut's rings and lip take their pixel from it)
         float r171fR = 1.0;        // (171f A: the stump's radius, metres)
+        float r171fK = 0.0;        // (171f C: how far into its last third a root has gone under the turf, 0 to 1)
         {
           /* (ROUND 61 REPAIR 171f B -- 171e's judges: a stump "half behind
              the near headstone", another "almost entirely hidden behind the
@@ -20771,7 +20772,9 @@ void main(){
           float ang = -1.48 + 0.40*s1 + 0.26*s2 + 0.50*s3 + 1.55*s4 + 0.06*(hk - 0.5);
           vec2 dir = vec2(mr*cos(ang), sin(ang));
           vec2 nrm = vec2(-dir.y, dir.x);
-          float L = 2.0 + 1.6*fract(hk*7.3);
+          /* (171f C: a root run toward the eye the shorter, to 0.55 -- at
+             full length those hung under the stump on the screen as legs) */
+          float L = (2.0 + 1.6*fract(hk*7.3))*(1.0 - 0.45*smoothstep(0.55, 0.95, -(cs.y*dir.x + cs.x*dir.y)));
           float al = dot(vr, dir);
           float a = clamp(al, 0.0, L);
           float ph = fk*2.1 + t;
@@ -20779,7 +20782,8 @@ void main(){
           float off = dot(vr, nrm) - wg;
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
-          float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0));   // (four times as thick at the crown as at its end)
+          float fl = max(1.0 - (a - 0.27)/0.30, 0.0);   // (171f C: flared where it leaves the stump's foot, so the stump stands on its roots and not on legs)
+          float wd = wb*(1.0 - 0.75*a/L)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.6*fl*fl);   // (four times as thick at the crown as at its end)
           wd = max(wd, 0.8*mp/sz)*clamp((L - a)/0.15, 0.0, 1.0);   // (never under about a pixel and a half across before its end, where it dives under the turf: a hairline read as a wire)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
@@ -20812,10 +20816,13 @@ void main(){
           vec2 qT = v + Hs*dv;                                     // (where it crosses the cut's height)
           vec2 gS = v - qT;
           float dS = length(qT + clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0)*gS) - Rc;
-          float uC = step(dS, dR);   // (the stump over its roots)
+          float uC = max(step(dS, dR), step(dS, 0.0));   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
             sP = mix(off, dS + Rc, uC)*sz; hwP = mix(wd, Rc, uC)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
-            r171eX = vec3(sP/max(hwP, 1e-4), ny, uC);
+            /* (171f C: which way its x = 1 side faces the moon, ahead and a
+               little right of the eye: its lit edge on that side alone) */
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
+            r171fK = smoothstep(0.62, 1.0, a/mix(L, af + LB, uB))*(1.0 - uC);
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
@@ -20849,6 +20856,12 @@ void main(){
         vec2 eS = vec2((uP - (cS + 0.5 + 0.30*(hS.x - 0.5))*0.62)/(0.07 + 0.05*hS.y), sS/(0.045 + 0.03*hS.x));
         float dS = 0.5*(dot(eS, eS) - 1.0);   // (buy-back: its edge off the squared distance, the same at the rim)
         r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.70, fract(hS.x*7.3 + hS.y*3.1))*(1.0 - rt171);   // (171d C: nor a stone)
+        /* (ROUND 61 REPAIR 171f C -- 171e's judges: the roots "pale cables
+           on top of" the turf, "closer to bandages than wood"; "keep only a
+           thin lit edge, so they read as roots running into the turf". Over
+           its last third a root goes under: its bark and its soil eased into
+           the lawn's own, the tufts standing over it there) */
+        trod *= 1.0 - 0.80*r171fK;
         float trodW = trod;
         trod *= 1.0 - ov;
         r171Ru *= trod*(1.0 - r171St);
@@ -20880,9 +20893,9 @@ void main(){
            in runs along it and on a crown's top, the lit pixel a warm grey-brown) */
         float sR = clamp(r171eX.x, -1.0, 1.0);
         float lamR = sR*0.78*r171eX.y + 0.62*(1.0 - sR*sR);
-        float hiR = clamp(1.6 - 1.6*abs(sR - 0.80*r171eX.y)*hwP/fwP, 0.0, 1.0);
+        float hiR = clamp(1.25 - (1.0 - sR*sign(r171eX.y))*hwP/fwP, 0.0, 1.0)*smoothstep(0.04, 0.28, abs(r171eX.y));   // (171f C: one pixel along the edge that faces the moon, none down its middle)
         float msR = clamp(lamR*6.0 - 3.8, 0.0, 1.0)*clamp(5.0*abs(fract(uP*0.46) - 0.5) - 0.9, 0.0, 1.0);
-        r171eH = mix(mix(vec3(0.030, 0.023, 0.016), vec3(0.019, 0.025, 0.012), msR)*(0.65 + 0.35*clamp(lamR, 0.0, 1.0)), vec3(0.045, 0.038, 0.030), hiR);
+        r171eH = mix(mix(vec3(0.0225, 0.0173, 0.0120), vec3(0.017, 0.022, 0.010), msR)*(0.65 + 0.35*clamp(lamR, 0.0, 1.0)), vec3(0.040, 0.032, 0.022), hiR);   // (171f C: its body a step toward the bark, 0.75 of 171e's -- with the lit band gone from its top, about 0.6 of its old value on the screen)
         /* (ROUND 61 REPAIR 171f A: THE STUMP IN WOOD. Its cut top an
            ellipse of wood, never stone-grey: warm pale grey-brown out at its
            lit edge, umber toward its heart, its rings each a dark pixel; under
@@ -20915,12 +20928,12 @@ void main(){
           float pv = 0.78 + 0.44*mmHash11(fi*3.1 + pj*7.7);
           float lamS = 0.30*nx + 0.95*dn.y;
           float msS = smoothstep(0.05, 0.45, nx)*step(0.55, mmHash11(fi*5.3 + pj*2.1 + 0.7))*(1.0 - fur)*smoothstep(0.95, 0.35, r171fS.w);
-          vec3 sideC = mix(mix(vec3(0.019, 0.013, 0.008)*pv*(1.0 - 0.55*fur), vec3(0.012, 0.016, 0.008), msS),
+          vec3 sideC = mix(mix(vec3(0.031, 0.022, 0.013)*pv*(1.0 - 0.55*fur), vec3(0.017, 0.022, 0.011), msS),   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it)
                            vec3(0.040, 0.030, 0.020)*pv*(1.0 - 0.40*fur), smoothstep(0.02, 0.28, lamS));
           vec3 stC = mix(mix(sideC, topC, onT), vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
           r171eH = mix(r171eH, stC, r171fS.x);
         }
-        r171eA = trod*rt171;
+        r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
