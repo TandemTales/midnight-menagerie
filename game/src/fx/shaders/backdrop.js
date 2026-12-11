@@ -17218,9 +17218,25 @@ void main(){
          green, so it is coloured, never grey or mauve. Inside the bead
          only (fi168); the thread, its keyline and the bay's mouldings are
          drawn as they were. */
-      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
-      gg168 += vec3(2.46, 0.61, 0.54)*(0.0155)*fi168*kn168*kn168;
-      vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72);
+      /* ROUND 61 REPAIR 168j C: THE DARK BAYS' RED A STEP UP. Judges 2
+         and 4 of 168i: the outer hangings "almost oxblood-brown, so the
+         colour change barely registers at full frame", "the red is only
+         just legible at Deck size". The same knee carried further (to
+         0.042 of light, from 0.032) and deeper (0.0205 at nothing, from
+         0.0155), the step a redder maroon (its green and blue held
+         well under its red), so the ground's darkest and its
+         middle both rise a step in coloured red, the red leading, and the
+         order of its values is kept. And the lilies' gold lifted by the
+         very step the ground under them took (that step's light, in the
+         thread's own gold), so the gilt's relief over its ground holds or
+         rises -- the lit edge is drawn from the thread, so it rises with
+         it; the keyline is the ground's and takes its share. */
+      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.042), 0.0, 1.0);
+      float ko168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
+      float kx168 = fi168*(0.0205*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
+      gg168 += vec3(2.46, 0.61, 0.54)*0.0155*fi168*ko168*ko168 + vec3(3.10, 0.42, 0.12)*kx168;
+      vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72)
+                 + vec3(1.55, 0.91, 0.29)*mmLum(vec3(3.10, 0.42, 0.12))*kx168;
       col = mix(gg168, th168, dmF168)*(1.0 - 0.25*dmE168);
       /* (168h A: the dark bays' lit edge the thread's gold taken up and a
          little paler, its keyline the wine-oak ground a step down, deeper
