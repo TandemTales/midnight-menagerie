@@ -20510,6 +20510,7 @@ void main(){
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
   vec3 r171Tr = vec3(1.0); float r171St = 0.0;   // (round 61 repair 171 B: a worn way's factor on the light -- its bare soil, ruts and the grass over its near edge; a flat stone in it)
   vec3 r171eH = vec3(1.0); float r171eA = 0.0;   // (repair 171e A: a root's bark, shaded, as a colour under the light; and how much of the pixel is root)
+  bool r171gS = false;   // (171g D: and whether it is a stump's, which goes under the light's own colour)
 #endif
 #if MM_R25W == 3
   float r44Bar = 0.0;   // (round 44 graft: the roof's bars in the moon)
@@ -21064,7 +21065,15 @@ void main(){
           float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW;   // (pixels in from the lip)
           float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           float rg = rr + 0.025*sin(ka*2.3);
-          vec3 topC = mix(vec3(0.028, 0.019, 0.011), vec3(0.046, 0.038, 0.028), smoothstep(0.10, 0.95, rr))
+          /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
+             "warm, evenly lit tan reads as pasted on", "take the same cold
+             moonlight ... as the headstones beside it", "lit noticeably
+             brighter and warmer than anything else in the dark left lawn".
+             Its wood's every colour moved in HUE toward the headstones' --
+             a cool grey-brown, each at the luminance it had, never dimmed:
+             the heart keeps a little more of its umber, the lit rim and the
+             lip a cool-warm grey, not ochre) */
+          vec3 topC = mix(vec3(0.0244, 0.0197, 0.0149), vec3(0.0418, 0.0387, 0.0338), smoothstep(0.10, 0.95, rr))
                     *(1.0 - 0.36*clamp(1.0 - abs(fract(rg*3.6) - 0.5)*0.27/(3.6*fwQ), 0.0, 1.0));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
@@ -21072,7 +21081,7 @@ void main(){
           float fu = (nx + 0.25*nx*nx*nx)*6.0 + 0.45*sin(nx*13.0 + 1.7 + r171fS.w*1.3);   // (171f E: one sine, its furrows leaning a little up the trunk)
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9);
           float fur = clamp((0.05 + 0.10*hf - (0.5 - abs(fract(fu) - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0);
-          float pv = 0.78 + 0.44*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash)
+          float pv = 0.84 + 0.38*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash -- 171g D: the darkest a step up)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
@@ -21084,10 +21093,14 @@ void main(){
           float mh = fract(hf*13.7);
           float mH = clamp(nx*1.6 + 0.2, 0.0, 1.0)*step(0.35, mh)*(0.06 + 0.70*(mh - 0.35));   // (how high this strip's moss climbs, of its side)
           float msS = clamp((mH*(1.0 - 1.6*abs(fract(fu) - 0.5)) - r171fS.w + 0.035*sin(r171fS.w*41.0 + fi*2.3))/fwW + 0.5, 0.0, 1.0);
-          vec3 sideC = mix(vec3(0.031, 0.022, 0.013), vec3(0.017, 0.022, 0.011), msS)*pv*(1.0 - 0.55*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it)
-                     *(1.0 + 0.40*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon)
-          vec3 stC = mix(bT ? topC : sideC, vec3(0.056, 0.046, 0.033)*(0.88 + 0.12*dn.y), lip);
-          if (r171fS.x > 0.5) r171eH = stC;
+          vec3 sideC = mix(vec3(0.0275, 0.0226, 0.0172), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - 0.40*fur)   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it; 171g D: its hue toward the headstones', a grey-brown, its furrows a step less deep)
+                     *(1.15 + vec3(0.30, 0.40, 0.62)*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon -- 171g D: a cool moon-lifted grey-brown, the headstones' lit side; and its shadow side lifted a step, which sat under the turf's darkest at the gate)
+          vec3 stC = mix(bT ? topC : sideC, vec3(0.0507, 0.0468, 0.0407)*(0.88 + 0.12*dn.y), lip);
+          /* (171g D: and the headstones' ink -- a keyline one pixel wide down
+             its bark side's SHADOW edge, the left, away from the moon; one
+             side only and never at its foot, which goes into the turf) */
+          stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*(bT ? 0.0 : 1.0));
+          if (r171fS.x > 0.5) { r171eH = stC; r171gS = true; }
         }
         r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
         earth = max(earth, trod*0.92*(1.0 - r171St));
@@ -31341,7 +31354,7 @@ void main(){
        its tip, as the tufts are) */
     col *= r171Tr;
     col = mix(col, vec3(mmLum(col))*vec3(0.90, 0.98, 1.10), 0.6*r171St);
-    col = mix(col, vec3(mmLum(litY))*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too)
+    col = mix(col, (r171gS && litY.b > litY.r ? litY : vec3(mmLum(litY)))*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too; 171g D: a stump under the MOON takes its light's own colour, as the headstones do, its luminance held -- under a lantern, its light's value as before; its roots keep their umber)
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
        the walk among the graves, drawn with its roots in the lawn's own
        pattern, above -- where PYRITE's two straight lines ran away from the
