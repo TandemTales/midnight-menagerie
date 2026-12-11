@@ -2297,15 +2297,27 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     float px = max(gAAx, 1e-4), pv = max(gAAy, 1e-4)/0.87;
     float sx = mod(cx, 0.45) - 0.225, bxp = abs(sx);
     float v = (q.y - FL - 0.07)/0.87;
-    float tb = clamp((v - 0.13)/0.53, 0.0, 1.0);
-    tb *= 1.6 - 0.6*tb;   // (the belly's swell low on it)
-    vec2 u = (vec2(0.026 + 0.330*tb*(1.0 - tb), 0.068 - 0.020*step(0.5, v)) - bxp)/px;   // (the turned body; the square foot, or the cap: pixels inside each one's side)
+    float t0 = clamp((v - 0.13)/0.53, 0.0, 1.0);
+    float tb = t0*(1.6 - 0.6*t0);   // (the belly's swell low on it)
+    /* (repair 167g C, judge 3 of 167f: "their curves stair-step". The
+       turned body's side by its coverage across the TRUE pixel: where it
+       swells or necks its side leans, and the pixel across it is the
+       wall's pixel along it AND up it, by the side's slope) */
+    float sl = 0.330*(1.0 - 2.0*tb)*(1.6 - 1.2*t0)*step(0.13, v)*step(v, 0.66)*(1.0/(0.53*0.87));
+    float py0 = max(gAAy, 1e-4);
+    vec2 u = (vec2(0.026 + 0.330*tb*(1.0 - tb), 0.068 - 0.020*step(0.5, v)) - bxp)/vec2(sqrt(px*px + sl*sl*py0*py0), px);   // (the turned body; the square foot, or the cap: pixels inside each one's side)
     vec4 f = clamp(vec4(v, 1.0 - v, 0.11 - v, v - 0.86)/pv + 0.5, 0.0, 1.0);
     float fIn = f.x*f.y;
     vec2 c = clamp(u + 0.5, 0.0, 1.0)*vec2(1.0, f.z + f.w);
     gBalC167 = max(c.x, c.y)*fIn;
-    gBalE167 = clamp(min(1.0, u.x + 0.5) - max(0.0, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
-             *vec2(step(0.0, sx), step(sx, 0.0));   // (the turned body's edge; the foot and the cap are square)
+    /* (167g C: the edge a pixel in from the side, so the body keeps its
+       dark outline on the glass; on its +x side none where the body is
+       under four pixels across, on its -x, the moon's, under two -- two
+       edges filled a slim neck, and it read pale) */
+    float wP = (0.026 + 0.330*tb*(1.0 - tb))/px;   // (the body's half-width in pixels)
+    float eI = clamp(wP - 1.5, 0.0, 1.0);
+    gBalE167 = clamp(min(eI + 1.0, u.x + 0.5) - max(eI, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
+             *vec2(step(0.0, sx), step(sx, 0.0))*clamp(wP - vec2(1.5, 0.5), 0.0, 1.0);   // (the turned body's edge; the foot and the cap are square)
     /* (the fascia under the bottom rail, the walk's edge beam, and the lip
        along its top: see main()) */
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
@@ -18387,9 +18399,16 @@ void main(){
        rises toward: the moon's cool, and warm as far as the lamps reach it.
        The fascia under the walk a coloured dark, a deep green-bronze, lifted
        where it fell under it and never lowered, and a lit lip along its top) */
+    /* (round 61 repair 167g C: the iron CAST IRON, not stone. Judge 4 of
+       167f: "a pale teal-grey that reads as stone, not cast iron ... They
+       want darker metal with a moonlit edge". The body a deep blue-black
+       bronze, well under the glass behind it, so it reads by value on the
+       lit glass; ONE moonlit edge on its moon side, high to the left, a
+       cool silver; and a warm edge on the side the lamps' light rises
+       toward, only as far as the lamps reach it) */
     float eB167 = mix(gBalE167.y, gBalE167.x, sL);
-    col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
-    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    col *= 1.0 - 0.92*clamp(gBalC167, 0.0, 1.0)*vec3(1.0, 0.97, 0.92);
+    col += (vec3(0.080, 0.100, 0.120)*gBalE167.y + eG167*0.06*eB167)*uGain*wDraw;
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
