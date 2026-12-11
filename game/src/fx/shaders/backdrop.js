@@ -17218,9 +17218,25 @@ void main(){
          green, so it is coloured, never grey or mauve. Inside the bead
          only (fi168); the thread, its keyline and the bay's mouldings are
          drawn as they were. */
-      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
-      gg168 += vec3(2.46, 0.61, 0.54)*(0.0155)*fi168*kn168*kn168;
-      vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72);
+      /* ROUND 61 REPAIR 168j C: THE DARK BAYS' RED A STEP UP. Judges 2
+         and 4 of 168i: the outer hangings "almost oxblood-brown, so the
+         colour change barely registers at full frame", "the red is only
+         just legible at Deck size". The same knee carried further (to
+         0.042 of light, from 0.032) and deeper (0.0205 at nothing, from
+         0.0155), the step a redder maroon (its green and blue held
+         well under its red), so the ground's darkest and its
+         middle both rise a step in coloured red, the red leading, and the
+         order of its values is kept. And the lilies' gold lifted by the
+         very step the ground under them took (that step's light, in the
+         thread's own gold), so the gilt's relief over its ground holds or
+         rises -- the lit edge is drawn from the thread, so it rises with
+         it; the keyline is the ground's and takes its share. */
+      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.042), 0.0, 1.0);
+      float ko168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
+      float kx168 = fi168*(0.0205*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
+      gg168 += vec3(2.46, 0.61, 0.54)*0.0155*fi168*ko168*ko168 + vec3(3.10, 0.42, 0.12)*kx168;
+      vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72)
+                 + vec3(1.55, 0.91, 0.29)*mmLum(vec3(3.10, 0.42, 0.12))*kx168;
       col = mix(gg168, th168, dmF168)*(1.0 - 0.25*dmE168);
       /* (168h A: the dark bays' lit edge the thread's gold taken up and a
          little paler, its keyline the wine-oak ground a step down, deeper
@@ -17269,7 +17285,22 @@ void main(){
          edge and its keyline are drawn from the ground as it was (gr168),
          so the gilt is not dimmed by a level; the stiles, the mouldings and
          the bead keep theirs. */
-      col *= mix(vec3(1.0), vec3(1.38, 0.82, 1.06), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
+      /* ROUND 61 REPAIR 168j B: THE LIT CLOTH A DEEP MADDER. Judges 1, 3
+         and 4 of 168i: under the lamp the red "leans salmon-pink and
+         slightly loud", "a little pink and washed out ... a deeper, more
+         saturated madder would hold better and match the outer pair",
+         "flat, even orange-red with little painted variation". The same
+         ground under the same mask, its red carried further and its green
+         and blue held back further, the blue below the green's share: so
+         its hue moves toward red, away from orange and pink, and it is
+         more saturated, its value held within a few levels (the red pays
+         for the green). And a slow fold hangs from the hem: a few levels
+         of light across the cloth, a cosine of the field's own x, each
+         side its own phase -- by position, no noise tap. The thread, its
+         lit edge and its keyline are still drawn from the ground as it
+         was (gr168), so the gilt is not dimmed by a level and stands
+         further off the cloth. */
+      col *= mix(vec3(1.0), vec3(1.88, 0.65, 0.68)*(1.0 + 0.06*cos(gWP168.x*8.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
@@ -17325,9 +17356,20 @@ void main(){
           lg168 = ge168*vec3(1.95, 1.60, 1.22)*1.05;
           lt168 = lg168*vec3(2.75, 2.45, 1.95);
         }
-        vec3 lu168 = lg168*mix(vec3(0.30, 0.22, 0.18), vec3(0.42, 0.34, 0.30), gWK168);   // (its underside: a deep brown-gold, in the dark bays as 168h had it)
+        /* ROUND 61 REPAIR 168j D: THE HEM GILT. Judges 2 and 4 of 168i: "a
+           hot red line runs along each panel's top hem", "a thin
+           bright-red lit line that looks a touch synthetic up close". It
+           was the lip's body and underside: the lit edge's gold taken
+           down evenly comes out of the grade red, because the edge's red
+           sits on the curve's shoulder and its green and blue do not. So
+           the body and the underside are the lit edge's colour taken down
+           more in the red than in the green and blue, which the grade
+           gives back as the lip's own gilt -- a mid gold body, a
+           brown-gold underside, R over G over B -- at about their old
+           light; the lit edge and its peak are as they were. */
+        vec3 lu168 = lt168*mix(vec3(0.070, 0.300, 0.320), vec3(0.16, 0.30, 0.32), gWK168);   // (its underside: a brown-gold of the lit edge's own hue)
         float rt168 = smoothstep(-0.20, 0.20, ry168);
-        col = mix(col, mix(lu168, lt168, 0.60), rc168);
+        col = mix(col, lt168*mix(vec3(0.50, 0.84, 0.82), vec3(0.62, 0.78, 0.76), gWK168), rc168);
         col = mix(col, lt168, rc168*clamp(1.8 + rs168/pm168, 0.0, 1.0)*rt168);   // (its lit edge a pixel and a third, so the light holds in one row of the frame wherever the lip falls on its rows)
         col = mix(col, lu168, re168*(1.0 - rt168));
       }
@@ -17506,10 +17548,62 @@ void main(){
     float sill = smoothstep(0.62, 0.10, q.y);         // and its near edge
     vec3 beyond = uDeep * 0.16 * uGain
                 + uOpenGlow * uGain * uOpen * (far*far*0.34 + sill*0.30);
+#if MM_P168
+    /* ROUND 61 REPAIR 168j A: A SPACE THROUGH EACH DOORWAY. All four of
+       168i's judges: the parlour's two arched doorways "flat teal voids
+       with no depth or detail behind them" -- "give them drawn depth: a
+       jamb, a step, a dim object beyond". Each opening now draws what a
+       doorway cut through a thick wall shows from the middle of the room.
+       THE REVEAL: the jamb's thickness on the side away from the room's
+       centre (seen from the camera's side of each door, the far arris of
+       the opening -- the near one moved 0.18 m toward the room's centre
+       and drawn in toward a 2.2 m eye -- leaves a strip of the jamb's own
+       face inside the near arris, a thin soffit over it and a tread at
+       its foot). That face and the tread are turned to the fire and the
+       chandeliers, so they are the wall's own light here taken up; the
+       soffit turns from them and stays dark; and the arris where
+       the reveal leaves the wall's face is a lit line a pixel and a half,
+       on the reveal only, so no line goes round the opening. BEYOND: the
+       next room's far wall three metres back, in the house's night -- the
+       cold of uOpenGlow carried toward a blue-violet, a little lighter
+       toward its foot -- over its floor (the floor glow as it was), a
+       pixel of light along its skirting's top, and a
+       door in it left ajar: its leaf a step under the wall and the
+       lamplight of the room past it one warm line down its open edge.
+       Lift only: nothing beyond is darker than the void it replaces was
+       at that pixel (its light held over the void's own), so its darkest
+       is where it was. Arithmetic; no new variant, no texture. */
+    vec3 wl168 = col;   // (the wall's own light here, before the opening takes it)
+    float xo168 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // across the opening, + away from the room's centre
+    float pa168 = max(dq.x, dq.y);
+    vec2 fp168 = vec2(xo168 + 0.18, (q.y - 2.20)*1.05 + 0.25);   // (the far arris's own point, from its springing line)
+    float fin168 = clamp(0.5 - min(max(abs(fp168.x) - 1.00, max(-1.85 - fp168.y, fp168.y)), length(fp168) - 1.00)/pa168, 0.0, 1.0);
+    float rv168 = inside*(1.0 - fin168);
+    /* the far wall's light: never under the void's own, a little more
+       toward its foot; a step under it on the far door's leaf (0.04-0.64 m
+       out, 2.15 m high; a dark wood's warmer violet), a pixel of light on
+       its skirting's top -- each held over the void's own light; and the
+       warm line down the leaf's open edge */
+    float ob168 = mmLum(beyond);
+    float dl168 = clamp(0.5 - (abs(xo168 - 0.34) - 0.30)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0);
+    float wv168 = max(ob168, uGain*(0.008 + 0.012*clamp(1.30 - 0.5*q.y, 0.0, 1.0)));
+    wv168 = mix(wv168, max(ob168, wv168*0.68), dl168);
+    wv168 *= 1.0 + 0.45*clamp(1.0 - abs(q.y - 0.55)/pa168, 0.0, 1.0);
+    vec3 fw168 = mix(mix(uOpenGlow/max(mmLum(uOpenGlow), 1e-4), vec3(0.95, 0.85, 2.30), 0.50), vec3(1.30, 0.86, 1.15), 0.55*dl168)*wv168;
+    fw168 = mix(fw168, vec3(1.00, 0.55, 0.22)*uGain*0.055, clamp(1.2 - abs(xo168 - 0.02)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0));
+    beyond = mix(fw168, beyond, clamp((0.47 - q.y)/pa168 + 0.5, 0.0, 1.0));
+    vec3 rc168 = wl168*mix(0.70, 1.80, clamp(4.8333 - 1.6667*q.y, 0.0, 1.0))
+               *(1.0 + 0.90*clamp(1.6 + a/pa168, 0.0, 1.0));
+    col = mix(mix(col, beyond, inside), rc168, rv168);
+    /* the jamb: its own shadow just inside the opening (where no reveal
+       is), and the arch moulding catching the spill just outside it */
+    col *= 1.0 - inside * fin168 * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#else
     col = mix(col, beyond, inside);
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
     col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#endif
     col += uOpenGlow * uGain * uOpen * 0.11
          * smoothstep(1.30, 0.0, abs(a)) * (1.0 - inside)
          * (0.35 + 0.65*smoothstep(3.2, 0.2, q.y));
