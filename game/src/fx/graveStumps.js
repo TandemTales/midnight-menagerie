@@ -44,8 +44,7 @@ export function rootFan(t, mr, n, rot = 0) {
     /* (171f C: a root run toward the eye the shorter, to 0.55 -- at full
        length those hung under the stump on the screen as legs) */
     const ye = sr * dx + cr * dy;
-    const sm = Math.min(Math.max((-ye - 0.55) / 0.40, 0), 1);
-    const L = (2.0 + 1.6 * fract(hk * 7.3)) * (1 - 0.45 * sm * sm * (3 - 2 * sm));
+    const L = (2.0 + 1.6 * fract(hk * 7.3)) * (1 - Math.min(Math.max(-1.125 * ye - 0.619, 0), 0.45));
     const ph = fk * 2.1 + t;
     const at = (a) => {
       const wg = 0.17 * Math.sin(a * 1.3 + ph) * Math.min(Math.max(a * 1.54 - 0.23, 0), 1);
