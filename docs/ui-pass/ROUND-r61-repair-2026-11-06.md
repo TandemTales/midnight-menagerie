@@ -6627,3 +6627,40 @@ Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104/0, room-
 - **a dark root band at the hedge's foot** (judge 2) and an urn's cast shadow (judge 3): not done, by the standing rule.
 
 Merged as `ca78c822` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's hedge, walk and gate match the branch's after at 0 px and differ from its before only inside the branch's change; a repeat hedge capture 0 px; the foyer matches v168j's tip at 0 px (the parlour differs from 165o's before by 168j's own change). The verify's one fountain capture differed from before by 2,519 px in the side hedges' brown clumps (red -9). Recaptured, the fountain at every merge since 165o's TIP (f55b0eee, 14524930, e1586611, 819bf7c6), at the 165o tip and twice at `ca78c822` matches before at 0 px, so it was a one-capture fault, not the merge: a new two-state in the fountain's side hedges to watch. Pairs: `docs/ui-pass/PAIRED-r61-repair165o-judge1..4.md` and `-key.json`.
+## Repair 167i: catch-lights on the palm house's columns and brackets, the palm balusters a coloured iron body with a warm lit side, the palm's lower glazing and the vinery's dead corner given coloured bodies (8-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167i.md`. 167h lost 0-12: it faded the gilt away from the lamps, which judges read as gold lost. This brief added light only. Branch `ui/r61-repair167i`, three commits on `819bf7c6`, in the palm (gw22) and vinery (gw23) wall programs in `game/src/fx/shaders/backdrop.js`, every change applied with `max(col, ...)`:
+- **A, the palm columns and brackets (`09640a8f`):** in `subjPalm`, a 1 px gilt edge inside each shaft on the lamp side, a round catch-light on that side's shoulder of each capital and base ring, and a 1 px lit rim along each bracket's upper curve. All take 167g A's fan gilt and its lamp ramp. The conservatory's columns (a prop program) and the vinery's standards are untouched.
+- **B, the palm balusters (`1a8f850c`):** TIP's cool rim is kept; the body gets a floor of deep green-bronze iron, with one pixel of lamp warm on the side across from the rim.
+- **C, the dark bands (`b34c785b`):** the palm's back glass under the gallery lifted to a deep blue-green varied pane by pane, and the vinery's unlit whitewashed brick given a floor of red-umber. Not done: the vinery floor's far edge. A vinery-only floor lift changed 0 px even at 3x strength, because something later in the floor shader keeps it black, and a lift big enough to clear it would wash the whole back floor.
+
+Measured, TIP -> 167i (actors and motes off):
+- **Palm columns:** edge peaks 108-174 -> 148-198; capital peaks 91-196 -> 129-230; bracket peaks 102-205 -> 169-230. 0 px darker on any of them.
+- **TIP's gilt:** every spoke edge and bead identical; the baluster rim p90 held or up per band.
+- **Baluster body mean:** 4.5-6.1 -> 11.4-21.8, green-led.
+- **Palm lower glazing:** p10 2.3 -> 9.3, p50 15.0 -> 29.7.
+- **Vinery dark corner:** p10 0 -> 7.0, p50 4.0 -> 24.3, R leading; the lit brick unchanged (p50 125.7).
+- **Changed pixels:** floors 0 px in all three rooms; foyer control 0 px; conservatory 0 px like with like (its top-left capital's two-state aside).
+
+Budget: gw22 3128 -> 3202 slots (+2.4%), link x1.019 (1.88 -> 1.94 s); gw23 3180 -> 3189 (+0.3%), x0.992; gw4 unchanged. No new variant, no noise taps.
+
+Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104/0, room-mood 340/0, greenhouse 45 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges, palm and vinery only (the conservatory's program is unchanged): 8-0 for 167i.** Every palm by 1, every vinery by 2.
+- "B's columns are modelled with a warm brass edge, its balusters are open wrought-iron loops with lit rims, and its far glass reads as lit panes with sky beyond" (judge 3).
+- "A keeps the whole wall lit and every trellis readable" (judge 2, vinery, where A was 167i).
+- "the lighting also works when it comes as a warm lit edge on the metal rather than a general fog, so the darks stay deep without going milky" (judge 4).
+- "darkening to add depth only helps when it does not swallow drawn objects" (judge 1).
+
+**Named next:**
+- **the palm balusters** read as hollow loops or hanging hooks, wanting a shadowed side so they read as solid turned forms (judges 2, 3, 4); one size and spacing repeated (judge 3).
+- **the columns' lit edge** a hairline the whole way down, reading as wire, wanting body width (judges 3, 4); the bracket scrolls still mostly silhouette (judge 3).
+- **the glass's pale top band** one flat stripe of a single value right across the room (judges 3, 4).
+- **the lower panes** still flat dark teal, wanting drawn plants or mullions behind them (judges 2, 3); both ends still very dark (judge 4).
+- **the gallery soffit** a coloured, modelled dark (judges 2, 3).
+- **the vinery wall:** the brick corner barely reads as a fold (judge 3); the lit patch right of the corner a little hazy and pale (judge 4); the amber espalier reads as dead brown leaves (judges 3, 4); the brick drawn as long bands like planking (judge 2); the wall evenly lit and flat (judges 1, 2).
+- **the near floor** an empty tile field with flat puddle decals (all four).
+- **frame-cut props** (judge 3): the palm leaf at the right edge, the vinery's fern.
+- the vinery floor's far edge: still not done, its blocker not found.
+
+Merged as `1cbbed9e` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm matches the branch's after at 0 px (roof and frieze 0 px from TIP); the vinery matches it but for 36 px, scattered and small; conservatory and foyer 0 px (the foyer matches v165o's tip); a repeat conservatory capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair167i-judge1..4.md` and `-key.json`.

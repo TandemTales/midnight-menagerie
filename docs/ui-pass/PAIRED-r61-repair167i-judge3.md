@@ -1,0 +1,18 @@
+SURVEY-room-greenhouse-palm: B by 1 -- under the gallery, B's columns are modelled with a warm brass edge, its balusters are open wrought-iron loops with lit rims, and its far glass reads as lit panes with sky beyond, where A's flat verdigris poles and solid balusters stand in front of near-black glass.
+SURVEY-room-greenhouse-vine: A by 2 -- A keeps the back-left corner of the brick wall lit, so both espalier trellises (amber leaves and purple grapes) and the small trained trees read, while B drops that corner into a near-black hole that swallows the amber espalier and a tree entirely.
+
+### PATTERN
+The better version keeps the middle-distance architecture and the objects on it lit and legible: it adds lit edges and detail (brass column edges, lit glass) and does not darken a region to suggest depth. The worse version either flattens the far structure into dull dark silhouettes (palm A) or buries props in shadow (vine B). What the better versions need next: (1) modelling where planes meet, such as the brick corner in vine and the gallery soffit in palm, using coloured shading that keeps the props on the wall readable; (2) a near floor with standing objects and grounded shadows, because the foreground in both rooms is a broad empty tile field with flat, cut-out-looking puddle shapes; (3) fewer props cut by the frame (the big palm leaf at palm's right edge and the fern at vine's right edge read as fragments).
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-palm
+- **Gallery balusters (upper balcony rail, full width, y about 100-180):** A has solid turned vase balusters against the panel, B has open teardrop wrought-iron loops with a thin lit rim. **B is better:** they read as iron and let the glass behind show through. Wrong with B: the loops repeat mechanically at one size and spacing, and at full frame they read a little like hanging hooks.
+- **Ground-floor columns and brackets (under the gallery, x 50-1260, y 180-320):** A's are broad, flat verdigris-green poles. B's are narrower and darker, with a warm brass highlight down one edge and on the bracket scrolls, so they read as round. **B is better.** Wrong with B: the brass edge is a hairline, only a pixel or two wide, and the bracket scrolls are still mostly silhouette.
+- **Far glass wall under the gallery (x 250-1150, y 210-290):** in A the panes are mostly near-black with a few grey blobs. In B they are lighter and cooler, there is a pale sky band along the top of the glass, and the panes vary in value. **B is better:** the room gains depth. Wrong with B: the glass behind the panes is still blurry grey blobs, not drawn plants or sky, and the pale top band is evenly bright, so it flattens slightly.
+- Everything else is identical in both: floor, planters, lamps, foreground puddles, ceiling fans.
+
+### SURVEY-room-greenhouse-vine
+- **Back-left brick wall corner and its espaliers (x 260-760, y 120-290):** A lights this stretch evenly, and the amber espalier, the purple-grape espalier, two small trained trees and a stake all read. B puts the whole stretch in deep shadow (mean luminance about 13 against A's 36): the amber espalier and one tree disappear, and the grape espalier survives only as a faint purple ghost. **A is better.** Wrong with A: the corner where the two brick walls meet barely reads as a fold, because the lighting runs across it evenly with no occlusion or change of plane. The amber espalier's leaves also read as dull dead brown rather than foliage.
+- **Left wall run (x 0-260, y 120-280):** only a slight difference. B is a touch darker, and in B the left espalier's purple grapes fade. A is marginally better.
+- Everything else is identical in both: floor, planters, lamps, ladder shelf, upper glass and hanging vine garlands.
