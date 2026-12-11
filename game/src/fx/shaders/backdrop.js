@@ -14541,7 +14541,19 @@ float wallH(vec2 q, out float occ){
       vec2 ghHw2 = 0.5*max(0.85*vec2(ghPrT, ghAAt.y), 0.010);
       vec2 ghJq = vec2(ghRq.x - sign(ghRq.x)*0.175, ghRq.y);   // (from the joint between two rings)
       float ghJl = length(ghJq);
-      float ghCj = clamp((0.056 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);
+      /* ROUND 61 REPAIR 167g B: THE GILT A SIZE UP. Judges of 167f: "the
+         studs are only a pixel or two, so they read as a glint along the
+         band more than as distinct beads" (judge 1), "the gold thread is
+         one pixel wide and fades almost to nothing on the receding side
+         walls" (judge 2), "a fatter gold highlight" (judge 3). Each bead
+         about twice its area, three or four pixels across on the back
+         wall, and a DOME: its light ramped across it from its moonward top
+         to the ochre of its underside, never a lit half and a dark half;
+         the ring's inner gilt line about 1.8 pixels across its true
+         pixel, half of it on the glass inside the ring, so the iron keeps
+         its dark. One gold with its value ramp, as the rails': no channel
+         drawn apart from another. */
+      float ghCj = clamp((0.064 - ghJl)/(1.25*ghPrT) + 0.5, 0.0, 1.0);   // (167g B: the bead about twice 167f's area)
       ghBandI = clamp((0.024 + ghHw2.y - abs(abs(q.y - ghBy) - 0.22))/ghAA.y + 0.5, 0.0, 1.0)
               + clamp((0.020 + ghHw2.x - abs(ghRqL - 0.125))/(1.25*ghPrT) + 0.5, 0.0, 1.0)
               + clamp((0.016 + ghHw - abs(ghRq.x))/ghAA.x + 0.5, 0.0, 1.0)*step(0.125, ghRqL)*step(abs(ghRq.y), 0.21)
@@ -14549,9 +14561,9 @@ float wallH(vec2 q, out float occ){
       ghBandI = clamp(ghBandI, 0.0, 1.0)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
       /* (the bead's lit half and its ochre; the ring's inner line, a pixel
          inside its iron where its inner face looks to the moon) */
-      float ghBl = ghCj*clamp(0.5 + 30.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);
+      float ghBl = ghCj*clamp(0.80 + 8.0*dot(ghJq, vec2(-0.55, 0.835)), 0.0, 1.0);   // (167g B: a dome, its light ramped across it)
       float ghUi = (ghRqL - 0.105 + ghHw2.x)/ghPrT;
-      float ghRi = 0.55*clamp(min(1.05, ghUi + 0.5) - max(0.25, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
+      float ghRi = 0.65*clamp(min(0.9, ghUi + 0.5) - max(-0.9, ghUi - 0.5), 0.0, 1.0)*(1.0 - ghCj)
                  *clamp(-0.15 - 15.5*dot(ghRq, vec2(-0.55, 0.835)), 0.0, 1.0);
       /* (repair 167d B, judge 4 of 167c: "carry the gold rim light all the
          way through the cast-iron frieze". Its two transoms' tops take the
@@ -14561,7 +14573,7 @@ float wallH(vec2 q, out float occ){
       float uT = (0.024 + 0.22*sign(yT) - yT)/ghPx;
       vec2 cT = clamp(min(vec2(min(1.0, 0.048/ghPx - 0.8), min(2.0, 0.048/ghPx + 0.3)), uT + 0.5) - max(vec2(0.0, 1.0), uT - 0.5), 0.0, 1.0);   // (167e C: lit, and the transom's shadow side; one vector line)
       ghBevBO = (cT.y + ghCj - ghBl)*mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
-      ghBevB = (cT.x + 1.3*ghBl + ghRi)
+      ghBevB = (cT.x + 1.6*ghBl + ghRi)
              *mmBand(q.y, ghBy - 0.25, ghBy + 0.25)*ghTop*clear*(1.0 - ghHeadZ);
     }
     ghHeadIron = max(ghHeadIron, ghBandI);
