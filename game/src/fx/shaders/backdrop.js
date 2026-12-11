@@ -18598,6 +18598,16 @@ void main(){
     float eB167 = mix(gBalE167.y, gBalE167.x, sL);
     col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
     col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    /* ROUND 61 REPAIR 167i B: THE BALUSTERS GIVEN BODY. Judges of 167h, of
+       the rims that won: "the same thin cold line on every post with no warm
+       side", "their bodies stay near-black against the dark glazing". The
+       cool rim as it was; the body under it a coloured dark iron, the
+       columns' deep green-bronze, a floor and never a dimming; and on the
+       side across from the rim a pixel of the lamps' warm, so each post is a
+       turned solid lit from two sides. The vase's profile is the same. */
+    float eW167 = mix(gBalE167.x, gBalE167.y, sL);
+    col = max(col, vec3(0.013, 0.021, 0.005)*uGain*clamp(gBalC167 - eB167, 0.0, 1.0));
+    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw;
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
