@@ -17506,10 +17506,62 @@ void main(){
     float sill = smoothstep(0.62, 0.10, q.y);         // and its near edge
     vec3 beyond = uDeep * 0.16 * uGain
                 + uOpenGlow * uGain * uOpen * (far*far*0.34 + sill*0.30);
+#if MM_P168
+    /* ROUND 61 REPAIR 168j A: A SPACE THROUGH EACH DOORWAY. All four of
+       168i's judges: the parlour's two arched doorways "flat teal voids
+       with no depth or detail behind them" -- "give them drawn depth: a
+       jamb, a step, a dim object beyond". Each opening now draws what a
+       doorway cut through a thick wall shows from the middle of the room.
+       THE REVEAL: the jamb's thickness on the side away from the room's
+       centre (seen from the camera's side of each door, the far arris of
+       the opening -- the near one moved 0.18 m toward the room's centre
+       and drawn in toward a 2.2 m eye -- leaves a strip of the jamb's own
+       face inside the near arris, a thin soffit over it and a tread at
+       its foot). That face and the tread are turned to the fire and the
+       chandeliers, so they are the wall's own light here taken up; the
+       soffit turns from them and stays dark; and the arris where
+       the reveal leaves the wall's face is a lit line a pixel and a half,
+       on the reveal only, so no line goes round the opening. BEYOND: the
+       next room's far wall three metres back, in the house's night -- the
+       cold of uOpenGlow carried toward a blue-violet, a little lighter
+       toward its foot -- over its floor (the floor glow as it was), a
+       pixel of light along its skirting's top, and a
+       door in it left ajar: its leaf a step under the wall and the
+       lamplight of the room past it one warm line down its open edge.
+       Lift only: nothing beyond is darker than the void it replaces was
+       at that pixel (its light held over the void's own), so its darkest
+       is where it was. Arithmetic; no new variant, no texture. */
+    vec3 wl168 = col;   // (the wall's own light here, before the opening takes it)
+    float xo168 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // across the opening, + away from the room's centre
+    float pa168 = max(dq.x, dq.y);
+    vec2 fp168 = vec2(xo168 + 0.18, (q.y - 2.20)*1.05 + 0.25);   // (the far arris's own point, from its springing line)
+    float fin168 = clamp(0.5 - min(max(abs(fp168.x) - 1.00, max(-1.85 - fp168.y, fp168.y)), length(fp168) - 1.00)/pa168, 0.0, 1.0);
+    float rv168 = inside*(1.0 - fin168);
+    /* the far wall's light: never under the void's own, a little more
+       toward its foot; a step under it on the far door's leaf (0.04-0.64 m
+       out, 2.15 m high; a dark wood's warmer violet), a pixel of light on
+       its skirting's top -- each held over the void's own light; and the
+       warm line down the leaf's open edge */
+    float ob168 = mmLum(beyond);
+    float dl168 = clamp(0.5 - (abs(xo168 - 0.34) - 0.30)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0);
+    float wv168 = max(ob168, uGain*(0.008 + 0.012*clamp(1.30 - 0.5*q.y, 0.0, 1.0)));
+    wv168 = mix(wv168, max(ob168, wv168*0.68), dl168);
+    wv168 *= 1.0 + 0.45*clamp(1.0 - abs(q.y - 0.55)/pa168, 0.0, 1.0);
+    vec3 fw168 = mix(mix(uOpenGlow/max(mmLum(uOpenGlow), 1e-4), vec3(0.95, 0.85, 2.30), 0.50), vec3(1.30, 0.86, 1.15), 0.55*dl168)*wv168;
+    fw168 = mix(fw168, vec3(1.00, 0.55, 0.22)*uGain*0.055, clamp(1.2 - abs(xo168 - 0.02)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0));
+    beyond = mix(fw168, beyond, clamp((0.47 - q.y)/pa168 + 0.5, 0.0, 1.0));
+    vec3 rc168 = wl168*mix(0.70, 1.80, clamp(4.8333 - 1.6667*q.y, 0.0, 1.0))
+               *(1.0 + 0.90*clamp(1.6 + a/pa168, 0.0, 1.0));
+    col = mix(mix(col, beyond, inside), rc168, rv168);
+    /* the jamb: its own shadow just inside the opening (where no reveal
+       is), and the arch moulding catching the spill just outside it */
+    col *= 1.0 - inside * fin168 * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#else
     col = mix(col, beyond, inside);
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
     col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#endif
     col += uOpenGlow * uGain * uOpen * 0.11
          * smoothstep(1.30, 0.0, abs(a)) * (1.0 - inside)
          * (0.35 + 0.65*smoothstep(3.2, 0.2, q.y));
