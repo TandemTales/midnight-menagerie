@@ -17269,7 +17269,22 @@ void main(){
          edge and its keyline are drawn from the ground as it was (gr168),
          so the gilt is not dimmed by a level; the stiles, the mouldings and
          the bead keep theirs. */
-      col *= mix(vec3(1.0), vec3(1.38, 0.82, 1.06), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
+      /* ROUND 61 REPAIR 168j B: THE LIT CLOTH A DEEP MADDER. Judges 1, 3
+         and 4 of 168i: under the lamp the red "leans salmon-pink and
+         slightly loud", "a little pink and washed out ... a deeper, more
+         saturated madder would hold better and match the outer pair",
+         "flat, even orange-red with little painted variation". The same
+         ground under the same mask, its red carried further and its green
+         and blue held back further, the blue below the green's share: so
+         its hue moves toward red, away from orange and pink, and it is
+         more saturated, its value held within a few levels (the red pays
+         for the green). And a slow fold hangs from the hem: a few levels
+         of light across the cloth, a cosine of the field's own x, each
+         side its own phase -- by position, no noise tap. The thread, its
+         lit edge and its keyline are still drawn from the ground as it
+         was (gr168), so the gilt is not dimmed by a level and stands
+         further off the cloth. */
+      col *= mix(vec3(1.0), vec3(1.88, 0.65, 0.68)*(1.0 + 0.06*cos(gWP168.x*8.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
