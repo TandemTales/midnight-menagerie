@@ -17269,9 +17269,14 @@ void main(){
          thread's own gold), so the gilt's relief over its ground holds or
          rises -- the lit edge is drawn from the thread, so it rises with
          it; the keyline is the ground's and takes its share. */
-      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.042), 0.0, 1.0);
+      /* ROUND 61 REPAIR 168k D: AND ANOTHER STEP. Judge 4 of 168j: the
+         outer hangings "so deep that their red is nearly brown". The knee
+         carried on again (to 0.054 of light, 0.0262 at nothing), the step
+         the same redder maroon, the lilies' gold lifted by it as 168j's
+         was, so their relief holds. */
+      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.054), 0.0, 1.0);
       float ko168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
-      float kx168 = fi168*(0.0205*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
+      float kx168 = fi168*(0.0262*kn168*kn168 - 0.0155*ko168*ko168);   // (the step over 168i's knee)
       gg168 += vec3(2.46, 0.61, 0.54)*0.0155*fi168*ko168*ko168 + vec3(3.10, 0.42, 0.12)*kx168;
       vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72)
                  + vec3(1.55, 0.91, 0.29)*mmLum(vec3(3.10, 0.42, 0.12))*kx168;
@@ -17338,7 +17343,21 @@ void main(){
          lit edge and its keyline are still drawn from the ground as it
          was (gr168), so the gilt is not dimmed by a level and stands
          further off the cloth. */
-      col *= mix(vec3(1.0), vec3(1.88, 0.65, 0.68)*(1.0 + 0.06*cos(gWP168.x*8.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
+      /* ROUND 61 REPAIR 168k B: CRIMSON, AND FOLDED. Judges 1, 2 and 3 of
+         168j: the centre hangings "lean vermilion ... lose some of the
+         madder-cloth depth", "an orange-salmon that reads slightly flat and
+         plastic", "nearly flat orange with little fold or weave". The same
+         cloth under the same mask carried from vermilion toward crimson --
+         its green held back a little more and its blue let up, the blue
+         still under the green so it never goes pink -- its red let up so
+         its value holds; and the fold made one that reads: two or three
+         slow vertical folds across the field, each a lit crest and a
+         shaded trough a step either side of the cloth's own light, by the
+         field's own x, no noise tap. The gilt, its lit edge and its keyline
+         are still drawn from the ground as it was (gr168), and a pixel the
+         thread half covers takes the cloth's change only as its fourth power,
+         so the gold is not dimmed. */
+      col *= mix(vec3(1.0), vec3(2.40, 0.44, 0.86)*(1.0 + 0.075*cos(gWP168.x*14.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
@@ -17623,15 +17642,92 @@ void main(){
        its skirting's top -- each held over the void's own light; and the
        warm line down the leaf's open edge */
     float ob168 = mmLum(beyond);
-    float dl168 = clamp(0.5 - (abs(xo168 - 0.34) - 0.30)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0);
-    float wv168 = max(ob168, uGain*(0.008 + 0.012*clamp(1.30 - 0.5*q.y, 0.0, 1.0)));
-    wv168 = mix(wv168, max(ob168, wv168*0.68), dl168);
-    wv168 *= 1.0 + 0.45*clamp(1.0 - abs(q.y - 0.55)/pa168, 0.0, 1.0);
-    vec3 fw168 = mix(mix(uOpenGlow/max(mmLum(uOpenGlow), 1e-4), vec3(0.95, 0.85, 2.30), 0.50), vec3(1.30, 0.86, 1.15), 0.55*dl168)*wv168;
-    fw168 = mix(fw168, vec3(1.00, 0.55, 0.22)*uGain*0.055, clamp(1.2 - abs(xo168 - 0.02)/pa168, 0.0, 1.0)*clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0));
-    beyond = mix(fw168, beyond, clamp((0.47 - q.y)/pa168 + 0.5, 0.0, 1.0));
     vec3 rc168 = wl168*mix(0.70, 1.80, clamp(4.8333 - 1.6667*q.y, 0.0, 1.0))
                *(1.0 + 0.90*clamp(1.6 + a/pa168, 0.0, 1.0));
+    if (inside > 0.0) {   // (168k: all of it is inside the opening; outside, inside is 0 and none of it is taken)
+      /* ROUND 61 REPAIR 168k A: WHAT THE SPACE HOLDS. All four of 168j's
+         judges: the floor beyond "a single flat teal band" with "a hard top
+         edge"; the space past it "a uniform mottled navy with no drawn
+         feature"; the leaf "a flat rectangle with no panelling", and the
+         amber line down its edge "a stray stick or wire" with "nothing at
+         its top or foot"; on the left the leaf "meets the glass cabinet
+         awkwardly". So:
+         THE FLOOR: boards running away from the eye, their joints drawn
+         toward the 2.2 m eye (a board's line across the floor is the
+         opening's x pushed out by its depth, X = (x + uDoorX)/(1 - y/2.2),
+         so the joints converge as the room's own boards do), the lift
+         greatest at the threshold and falling toward the far wall's
+         skirting: a warm oak where the parlour's light
+         lies on it, a deeper red-brown at its far end; a joint keeps the old
+         floor's value. The reveal's tread a lit oak threshold, its far edge
+         lit where it meets the boards.
+         THE FAR WALL: through the right-hand door a tall sash window, six
+         over six, its panes a moonlit blue-grey over the wall, lighter
+         toward the top sash, its bars the wall's own value, its casing a
+         step over the wall and its foot the lit sill; through the left-hand one, above the cabinet, a gilt picture
+         frame lit on the lamps' side over a dark canvas. Nothing falls from
+         either: no shaft, no pool, no glow.
+         THE LEAF: a door -- stiles and rails at the wall's own value, two
+         sunk panels at 168j's leaf value, the step on each panel's far side
+         (the face the lamps reach) lit, and a brass knob
+         on the lock stile. Its open edge is a face of the door's thickness:
+         a few pixels of lamplit wood with its arris lit, square at the
+         leaf's head and foot and joined to a lit arris along its head --
+         the door's edge, never a line on its own. On the left the leaf
+         runs on behind the cabinet, so nothing is left between them.
+         Every part held over the far wall's or 168j's leaf value at its
+         pixel. Arithmetic only: no hash, no noise tap. All of it is drawn
+         inside the branch on the opening (the link's budget: the same
+         pixels, a quicker link). */
+      float sd168 = step(0.0, q.x - uSize.x*0.5 - uSubjX);    // 1 through the right-hand door, 0 the left (the cabinet's)
+      float lh168 = mix(0.38, 0.30, sd168);                    // the leaf's half width: its hinge at 0.64, the left one's open edge behind the cabinet
+      float lx168 = xo168 - 0.64 + lh168;                      // across the leaf, from its centre
+      float ly168 = clamp((2.15 - q.y)/pa168 + 0.5, 0.0, 1.0); // under its head
+      float dl168 = clamp(0.5 - (abs(lx168) - lh168)/pa168, 0.0, 1.0)*ly168;
+      float wv168 = max(ob168, uGain*(0.008 + 0.012*clamp(1.30 - 0.5*q.y, 0.0, 1.0)));
+      vec3 hn168 = mix(uOpenGlow/max(mmLum(uOpenGlow), 1e-4), vec3(0.95, 0.85, 2.30), 0.50);   // the night's blue-violet
+      vec3 hl168 = mix(hn168, vec3(1.30, 0.86, 1.15), 0.55);                                    // the leaf's warmer violet
+      /* the leaf: two sunk panels, the lit step on each, the frame round them */
+      float pd168 = max(abs(lx168) - lh168 + 0.085, min(abs(q.y - 0.90) - 0.28, abs(q.y - 1.665) - 0.365));
+      float pn168 = clamp(0.5 - pd168/pa168, 0.0, 1.0);
+      float pe168 = pn168*clamp(1.6 - (lh168 - 0.085 - lx168)/pa168, 0.0, 1.0);
+      float lv168 = max(ob168, wv168*0.68);
+      lv168 = mix(max(wv168*1.25, lv168*1.30), lv168*(1.0 + 1.30*pe168), pn168);
+      vec3 fw168 = mix(hn168*wv168*(1.0 + 0.45*clamp(1.0 - abs(q.y - 0.55)/pa168, 0.0, 1.0)), hl168*lv168, dl168);
+      fw168 = mix(fw168, vec3(1.00, 0.70, 0.34)*uGain*0.046,
+                  dl168*clamp(0.5 - (length(vec2(lx168 + lh168 - 0.0425, q.y - 1.24)) - 0.030)/pa168, 0.0, 1.0));   // the knob
+      if (sd168 > 0.5) {   // (the window through the right-hand door, the picture through the left; a branch, for the link)
+        /* the window (right): its casing, its glass and bars, its sill */
+        vec2 wu168 = vec2(xo168 + 0.51, q.y - 1.69);
+        float wd168 = max(abs(wu168.x) - 0.23, abs(wu168.y) - 0.63);
+        float wr168 = abs(abs(wu168.y) - 0.315);   // (folded: the bars at 0, 0.21, 0.42 m from the meeting rail come to 0.315 and 0.105)
+        fw168 = mix(fw168, hn168*wv168*mix(1.25, 2.70, step(wu168.y, -0.63)),
+                    clamp(0.5 - (wd168 - 0.045)/pa168, 0.0, 1.0));   // the casing, its foot the lit sill
+        fw168 = mix(fw168, mix(vec3(0.80, 0.95, 1.32)*uGain*0.036*(0.90 + 0.11*wu168.y),
+                               hn168*wv168, clamp(0.5 - (min(abs(wu168.x), min(abs(wr168 - 0.105), 0.315 - wr168)) - 0.013)/pa168, 0.0, 1.0)),
+                    clamp(0.5 - wd168/pa168, 0.0, 1.0));   // the glass and its bars
+      } else {
+        /* the picture (left, over the cabinet): a gilt frame lit on the lamps' side, a dark canvas */
+        vec2 gu168 = vec2(xo168 + 0.58, q.y - 2.02);
+        float gp168 = max(abs(gu168.x) - 0.24, abs(gu168.y) - 0.32);
+        fw168 = mix(fw168, vec3(1.00, 0.74, 0.38)*uGain*0.048*(1.0 + 0.8*step(gu168.x, -0.20)), clamp(0.5 - gp168/pa168, 0.0, 1.0));
+        fw168 = mix(fw168, vec3(1.35, 0.88, 0.72)*wv168*1.05, clamp(0.5 - (gp168 + 0.05)/pa168, 0.0, 1.0));
+      }
+      /* the leaf's open edge: the door's thickness, lamplit, its arris lit, joined to a lit arris along the head */
+      float ef168 = clamp(0.5 - (abs(lx168 + lh168 + 0.04) - 0.04)/pa168, 0.0, 1.0)*ly168;
+      fw168 = mix(fw168, vec3(1.00, 0.62, 0.34)*uGain*0.060*(0.80 + 0.60*clamp(-(lx168 + lh168)/0.08, 0.0, 1.0)), ef168);
+      fw168 = mix(fw168, vec3(1.00, 0.60, 0.30)*uGain*0.030, clamp(1.3 - (2.15 - q.y)/pa168, 0.0, 1.0)*max(dl168, ef168));
+      /* the floor: boards toward the eye */
+      float t168 = 1.0 - q.y/2.20;   // (the depth's shrink at this height of the floor)
+      float bj168 = (xo168 + uDoorX)/(0.42*t168);
+      float jn168 = clamp(1.0 - (0.5 - abs(fract(bj168) - 0.5))*0.924*t168*t168/((xo168 + uDoorX)*pa168), 0.0, 1.0);   // (across the joint: its run toward the eye is steep, 2.2/X)
+      float ft168 = clamp((q.y - 0.20)/0.27, 0.0, 1.0);
+      vec3 fc168 = mix(vec3(1.55, 0.90, 0.45), vec3(1.75, 0.80, 0.55), ft168)
+                 *ob168*(1.02 + (1.0 - jn168)*(0.14 + 0.45*(1.0 - ft168)*(1.0 - ft168)));
+      beyond = mix(fw168, fc168, clamp((0.47 - q.y)/pa168 + 0.5, 0.0, 1.0));
+      rc168 = max(rc168, vec3(1.00, 0.66, 0.36)*uGain*0.030*(1.0 + 0.7*clamp(1.6 - (0.20 - q.y)/pa168, 0.0, 1.0))
+                         *clamp((0.20 - q.y)/pa168 + 0.5, 0.0, 1.0));   // the threshold
+    }
     col = mix(mix(col, beyond, inside), rc168, rv168);
     /* the jamb: its own shadow just inside the opening (where no reveal
        is), and the arch moulding catching the spill just outside it */
