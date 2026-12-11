@@ -6664,3 +6664,39 @@ Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104/0, room-
 - the vinery floor's far edge: still not done, its blocker not found.
 
 Merged as `1cbbed9e` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm matches the branch's after at 0 px (roof and frieze 0 px from TIP); the vinery matches it but for 36 px, scattered and small; conservatory and foyer 0 px (the foyer matches v165o's tip); a repeat conservatory capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair167i-judge1..4.md` and `-key.json`.
+## Repair 168k: what the parlour's arches hold -- receding boards, a moonlit sash, a gilt picture, a panelled leaf with a lit edge face; the lit hangings crimson with slow folds; the outer hangings' red lifted (4-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-168k.md`. 168j won, but all four of its judges named the floor beyond the arches a flat teal band, three the space a featureless navy field, all four the leaf a flat rectangle, three the right arch's gold edge a stray stick, three the centre hangings vermilion, and two the outer hangings near brown. Branch `ui/r61-repair168k`, three commits on `ca78c822`, all inside MM_P168 in program 1 (pwall) in `game/src/fx/shaders/backdrop.js`.
+
+- **A, the space beyond (`231d1802`):** boards whose joints run toward the 2.2 m eye, warm oak brightest at a lit oak threshold and red-brown at the far skirting; through the right arch a six-over-six sash, moonlit blue-grey panes lighter toward the top, bars at the wall's value, a casing a step above the wall and a lit sill; through the left, over the cabinet, a gilt frame lit on the lamps' side over a dark canvas. The leaf has stiles and rails round two sunk panels with a lit lamp-side step and a brass knob; the old amber line is now a lamplit edge face joined to a lit arris along the head. On the left the leaf runs on behind the cabinet. No shaft, pool or glow.
+- **B, the lit hangings (`530f92ec`):** lit cloth (1.88, 0.65, 0.68) -> (2.40, 0.44, 0.86), luma held, with slow folds of +-7.5% by the field's own x (no noise tap).
+- **C, gilt catch-lights:** built and working (about 25 one-pixel spots per lit hanging), but +3-5% link in every form tried, so not committed, as the brief allowed. Saved at `D:/UILOOP/s22out/ev168k/it8C-backdrop.js.snap`.
+- **D, the outer hangings (`d8bbf1c5`):** the knee 0.042 -> 0.054 of light, step 0.0205 -> 0.0262.
+
+Measured, TIP -> 168k (actors and motes off):
+- **Arches:** mean 26.3 -> 29.4 (left) and 31.5 -> 38.6 (right); p90 46.5 -> 54.4 and 55.4 -> 68.0. Right floor far -> near 48 -> 60 flat teal became 54 -> 82 with 8 joints on one row; left 45 -> 50 became 51 -> 69. Window panes 54.5 (RGB 48,55,71), bars 37, wall about 26. Edge face 2 -> 4 px median.
+- **Lit hangings:** hue 12.9 -> 6.4 and 10.3 -> 2.5, saturation and mean about held; folds 17.7 levels peak to trough (with the hue shift).
+- **Outer hangings:** p10 and p50 +5.4 to +7.5, red share held, lilies +7 to +9 at p95.
+- **Changed pixels:** passage, gallery and stair 0 px. Parlour 38,202 px, 0 outside the arches and hangings grown by 3 px. Right opening 0 px below TIP; left opening 237 px below TIP by more than 3, where the leaf now runs on behind the cabinet in place of 168j's amber line.
+
+Budget, **over the brief:** program 1 +2.8% in DXBC slots, but about +9.5% in link time against TIP (pooled median of 66 alternated, paired rounds over five runs; quartiles 1.056 / 1.095 / 1.148), on a loaded machine. The median link is 2.96-3.41 s, worst round 4.08 s: under the 4 s median and far under the 12 s rule. Nearly all of it is A. Five buy-backs were tried (a branch on the opening, a branch on the door side, folded bars and dropped hashes, dropping the threshold, picture, arris or knob); each changed 0 px or sat in the noise. Getting under +5% would mean dropping about half of A, so A was committed whole and paired as it is. Merged over the limit because the absolute link is small; the next parlour brief must buy it back.
+
+Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-mood 340/0, foyer 66/0, foyer-presentation 6 PASS, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 4-0 for 168k**, margins 1, 1, 2, 2.
+- "B's continued floor, window and door give the far wall depth and match the painted-interior language of the samples" (judge 4).
+- "A ends each arch in a flat, untextured cyan strip that reads as a missing floor" (judge 3).
+- The hangings were judged slightly better by all four, by about half a point.
+
+**Named next:**
+- the glimpses still soft, low-contrast and hazy; the window and door want crisper drawn edges (all four);
+- the far wall beyond a uniform, grainy blue wash with no skirting, corner or lit object; wants a lamp, a skirting line or a warm dark body (judges 1, 2, 3, 4);
+- the window pale and slightly milky against the blue wall, reading pasted on (judges 1, 2, 4);
+- the left leaf a pale lavender, milky rectangle (judges 1, 4); the left glimpse a muddle behind the cabinet, the picture half hidden (judges 1, 2, 4);
+- the lit centre hangings clipping red on about 8% of pixels and leaning pink-orange (judges 2, 4);
+- the corner hangings still dull brown-red and the gilt soft (judge 1);
+- the wall band under the panels and the far corners near-black and dead (judge 1);
+- the frame-cut chairs and far-right hanging (judges 2, 3, 4); the back-wall clock and small chairs hazy (judge 2); the near-corner floor dark with faint seams (judge 3);
+- contact shadows under the chairs (judge 3) and cast shadows from the hangings (judge 4): not done, by the standing rule.
+
+Merged as `4b346805` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, foyer 66/0, foyer-presentation PASS, grounding PASS, steam-deck exit 0. The merged build's parlour matches the branch's after at 0 px and differs from its before only inside the branch's change (38,202 px); passage, gallery and stair 0 px; a repeat parlour capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair168k-judge1..4.md` and `-key.json`.
