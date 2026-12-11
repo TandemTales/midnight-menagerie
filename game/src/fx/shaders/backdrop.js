@@ -17191,6 +17191,20 @@ void main(){
       float lt168 = clamp(0.6*(1.0 - smoothstep(-0.40, 0.05, gWP168.x)) + 0.6*smoothstep(-1.00, 0.50, gWP168.y), 0.0, 1.0);
       tl168 *= (1.0 + 0.25*lt168)*(1.0 - 0.20*smoothstep(0.95, 0.98, mmHash11(dot(floor(gWP168*14.0), vec2(1.0, 37.0)) + gWI168*91.7)));
       vec3 gg168 = gk168*mix(vec3(1.0), vec3(0.86, 0.77, 0.79), fi168);
+      /* ROUND 61 REPAIR 168i C: THE DARK BAYS A COLOURED DARK BODY. Judges
+         1 and 3 of 168h: "the panel ground is still a near-black maroon
+         (p10 about 7)", "give them a coloured dark body and a lit rim".
+         The ground carried up toward a deep maroon on what it already is,
+         by a knee: the most added at nothing, falling as (1 - x/T)^2 to
+         none at T (x the ground's own light), so the darkest pixel is
+         still the darkest and the slope is never under zero -- its grain
+         and the bay's falloff keep their order, and its darkest rise most.
+         Its hue a deep maroon, the red leading and the blue under the
+         green, so it is coloured, never grey or mauve. Inside the bead
+         only (fi168); the thread, its keyline and the bay's mouldings are
+         drawn as they were. */
+      float kn168 = 1.0 - clamp(mmLum(gg168)/(0.032), 0.0, 1.0);
+      gg168 += vec3(2.46, 0.61, 0.54)*(0.0155)*fi168*kn168*kn168;
       vec3 th168 = tl168*mix(gk168/max(mmLum(gk168), 1e-5), vec3(1.55, 0.91, 0.29), 0.72);
       col = mix(gg168, th168, dmF168)*(1.0 - 0.25*dmE168);
       /* (168h A: the dark bays' lit edge the thread's gold taken up and a
@@ -17205,7 +17219,11 @@ void main(){
          stays gold and never goes yellow-white, at 1.25 times the field's
          strength (held to 1). The thread's core, its keyline and the
          ground are A's; nothing is dimmed. */
-      col = mix(col, th168*vec3(2.15, 2.10, 2.00), clamp(1.25*le168, 0.0, 1.0));
+      /* (168i C: and the bays' gilt relief -- the lit edge over its
+         keyline -- brought up to the centre panels': the lit edge's own
+         colour carried higher, the same width, the same hue; the thread's
+         core and its keyline as they were) */
+      col = mix(col, th168*vec3(4.20, 4.10, 3.85), clamp(1.25*le168, 0.0, 1.0));
       col = mix(col, gg168*vec3(0.45, 0.36, 0.38), kl168);
     } else {
       /* (168h A: the lit fields' lit edge their thread's own gold taken up
