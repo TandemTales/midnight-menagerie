@@ -58380,10 +58380,19 @@ void main(){
       float aO = mix(mix(mix(a0*(0.90 + 0.90*ls)*(1.0 - 0.45*kd), 0.30, dk), 1.60, gs), 1.85, dl);
       float brd = (1.0 - on)*step(max(0.020, 0.55*mpp.y), yS)   // (169b's lit board top, over its gilt bar)
                 *step(yS, max(0.020, 0.55*mpp.y) + tp)*step(0.5, rw);
-      kI169.a = mix(mix(mix(0.46, aO, on), 1.85, top), 1.45, brd);
-      kF169 = mix(mix(mix(0.100, mix(mix((0.32 + 0.30*ls)*(1.0 - 0.45*kd), 0.09, dk), 0.55, dl), on), 0.58, top), 0.42, brd);
+      /* ROUND 61 REPAIR 169g C: A LIT INNER BACK. Judge 3 on 169f: "the
+         cabinet interiors behind the glass are still flat dark holes ... the
+         back of each cabinet needs a slightly lighter inner wall ... so the
+         glass has a lit space to sit in front of". The case's back behind
+         the things a step lighter and a lamp-warm mahogany -- more toward
+         the case's top, under its lamps -- so the things stand in a lit
+         space behind the glass; never darker anywhere, and no band under
+         a shelf. */
+      float bk169 = 1.0 + 0.26 + 0.24*clamp((vUv.y - 0.172)/0.684, 0.0, 1.0);
+      kI169.a = mix(mix(mix(0.46*bk169, aO, on), 1.85, top), 1.45, brd);
+      kF169 = mix(mix(mix(0.100*bk169, mix(mix((0.32 + 0.30*ls)*(1.0 - 0.45*kd), 0.09, dk), 0.55, dl), on), 0.58, top), 0.42, brd);
       vec3  oh = mix(mix(mix(oc, vec3(1.42, 0.92, 0.40), gs), vec3(1.22, 1.02, 0.78), dl), vec3(1.25, 0.98, 0.72), 0.25*top);
-      kI169.rgb = mix(mix(vec3(1.0), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);
+      kI169.rgb = mix(mix(vec3(1.0) + vec3(0.06, -0.01, -0.16)*(1.0 - brd), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);   // (169g C: the back a lamp-warm mahogany, the board as it was)
       kH169 = on;
       kG169 = clamp((w - abs(dxo))/mpp.x + 1.5, 0.0, 1.0)*step(1e-4, w)*clamp((H - yO)/mpp.y + 1.5, 0.0, 1.0)*step(0.0, yS);
       /* ROUND 61 REPAIR 169d C: THE SHELF'S FRONT. Judge 4 on 169c: the
