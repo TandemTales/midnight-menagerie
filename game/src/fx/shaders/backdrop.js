@@ -36337,6 +36337,27 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define LO165N 0.25
 #define LK165N 1.20
 #define LS165N 0.20
+/* ROUND 61 REPAIR 165o B: THE MASSES VARIED. 165n's judges: "the lit clumps
+   across the centre form a fairly regular row of oval highlights", "all the
+   same round blob size, set in two rows", wanting "a few big lit bays and
+   deep shadowed hollows". Between 165m's large masses its stretches held
+   small ones only, in two or three columns, two stacked in most, each
+   0.74-1 of what its place allowed: one size, two rows. So in about
+   BY165O of the small stretches the stretch is one BAY: a single mass
+   BX165O of the stretch or BH165O of the face's height in half-width,
+   whichever is less -- well over the small ones, under 165m's large; each
+   small mass moves up or down by up to JY165O/2 of its half-height by its
+   own hash, never out of its band (the split between a column's two at
+   0.5 +- BW165O of the face, as it was); and PR165O of them are left out
+   (from 0.12), so a face holds no less of its masses than it did. The
+   large masses as 165m drew them; the hollows are where no mass is, never
+   darkened */
+#define BY165O 0.30
+#define BX165O 0.46
+#define BH165O 0.60
+#define BW165O 0.20
+#define JY165O 1.00
+#define PR165O 0.02
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
@@ -36426,17 +36447,20 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     vec2 hj165m = mmHash22(vec2(j165m, sd*0.37) + 41.0);
     vec2 ht165m = mmHash22(vec2(floor(j165m/3.0), sd*0.37) + 73.0);
     float lg165m = step(ht165m.x, LQ165M)*step(abs(j165m - 3.0*floor(j165m/3.0) - floor(2.0*ht165m.y)), 0.5);
-    float cw165m = SW165M/mix(2.0 + step(0.70, fract(hj165m.x*7.3)), 1.0, lg165m);
+    float by165o = (1.0 - lg165m)*step(fract(hj165m.x*5.1), BY165O);   // (165o B: a bay, one middling mass across the stretch)
+    float cw165m = SW165M/mix(2.0 + step(0.70, fract(hj165m.x*7.3)), 1.0, max(lg165m, by165o));
     float ci165m = floor((xq165m - j165m*SW165M)/cw165m);
-    float sp165m = (1.0 - lg165m)*step(fract(hj165m.y*3.7 + ci165m*0.61), 0.85);
-    float bs165m = hq165m*(0.30 + 0.40*fract(hj165m.y*5.7 + ci165m*0.37));
+    float sp165m = (1.0 - lg165m)*(1.0 - by165o)*step(fract(hj165m.y*3.7 + ci165m*0.61), 0.85);
+    float bs165m = hq165m*(0.5 - BW165O + 2.0*BW165O*fract(hj165m.y*5.7 + ci165m*0.37));
     float bi165m = sp165m*step(bs165m, dq165m);
     hm165m = mmHash22(vec2(j165m*3.0 + ci165m, bi165m + sd*0.53) + 57.0);
     float bh165m = mix(hq165m, mix(bs165m, hq165m - bs165m, bi165m), sp165m);
-    float rx165m = mix(min(0.48*cw165m, 0.48*bh165m)*(0.74 + 0.26*hm165m.x), (0.32 + 0.14*hm165m.x)*SW165M, lg165m);
+    float rx165m = mix(min(mix(0.48, BX165O, by165o)*cw165m, mix(0.48, BH165O, by165o)*bh165m)*(0.74 + 0.26*hm165m.x), (0.32 + 0.14*hm165m.x)*SW165M, lg165m);
     float ry165m = mix(min(rx165m*(0.85 + 0.25*hm165m.y), 0.5*bh165m - 0.3), min(rx165m*(0.80 + 0.20*hm165m.y), 0.47*hq165m), lg165m);
     float cx165m = j165m*SW165M + (ci165m + 0.5)*cw165m + (hm165m.y - 0.5)*max(cw165m - 2.0*rx165m - 1.4, 0.0);
     float cy165m = bi165m*bs165m + ry165m + 0.1 + mix((0.1 + 0.8*fract(hm165m.x*5.3))*max(bh165m - 2.0*ry165m - 0.4, 0.0), 1.6*hm165m.y, lg165m);
+    /* (165o B: a small one moved up or down by its own hash, inside its band) */
+    cy165m = mix(clamp(cy165m + JY165O*(fract(hm165m.y*13.7) - 0.5)*ry165m, bi165m*bs165m + ry165m + 0.1, max(bi165m*bs165m + bh165m - ry165m - 0.3, bi165m*bs165m + ry165m + 0.1)), cy165m, lg165m);
     /* (165m C: by the pixel's own place, its edge a run of lobes) */
     dl165n = vec2(xq165m - cx165m, cy165m - dq165m);
     d165m = dl165n/vec2(rx165m, ry165m);
@@ -36447,7 +36471,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float th165n = atan(d165m.y, d165m.x + 1e-6);   // (165n B: and its radius bent, two and three bulges round it by its hash)
     float re165m = (1.0 + IA165N*sin(2.0*th165n + 6.283*hm165m.y) + IB165N*sin(3.0*th165n + 6.283*fract(hm165m.x*3.7)))
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
-    in165m = max(lg165m, step(0.12, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0);
+    in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0);
     d165m /= re165m;
     rm165m = smoothstep(0.62, 0.95, length(d165m))*smoothstep(0.05, 0.60, dot(d165m, vec2(0.36, 0.93))/max(length(d165m), 1e-4));
     tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
