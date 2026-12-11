@@ -6416,3 +6416,28 @@ Measured (TIP -> 165n, actors and motes off): every face's mean up 4-7 levels (h
 Pairs: `docs/ui-pass/PAIRED-r61-repair165n-judge1..4.md` and `-key.json`.
 
 Merged as `68d99d87` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's hedge, walk and gate match the branch's after at 0 px; foyer 0 px against v167g's tip (its 16,542 px against the branch's TIP are 168h's merged damask, the same count 168h measured). The fountain's first capture on the merged build was 2,519 px off (thin slivers on the topiary balls' edges and one lamp-lit clump, a hedge-program region no other merge touches); a recapture of the merged build matched both the branch's TIP and its after at 0 px, so it was a capture state. Two other recaptures in that check were whole-frame faults (120k and 495k px off every capture) and were not used. A repeat hedge capture differed by 1,605 scattered px, the same kind of one-off.
+## Repair 169g: the Heart's glass a varied warm glint in every pane, kept on the clear glass above the contents; 169f's lit eave rim; a lit inner back (10-6 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169g.md`. 169f cut 169e's per-pane line to one stroke per door and lost 0-15 and a tie, but its judges named 169e's glints a cold stamp lying over the jars, and liked 169f's lit lantern cap. Branch `ui/r61-repair169g`, three commits on `9f9f1e62`, in the Heart prop program (`MM_SH85`) in `game/src/fx/shaders/backdrop.js`. No new variant and no new noise taps.
+
+- **A, a varied warm glint in every pane (`09b1985d`).** One stroke per pane, set by the pane's hash: 0.35-0.9 of the diagonal (clipped to the glass's chord), within +/-8 degrees of the case's line, 0.6-1.0 strength (stronger on the `lSide` columns), missing in about 1 pane in 6 and never in two neighbours; amber white at 169e's luminance; broken over a thing plus one pixel (169f's dilated `kG169`). It took four tries: things fill about 70% of each pane, so a stroke through the pane's middle was almost all broken; it now enters at the glass's top edge, in its left 60%, where the glass is clear.
+- **B, 169f's lit eave rim (`a76bfe79`),** made again by hand from `930d2541`; the bail loop kept.
+- **C, a lit inner back (`48317586`):** x1.26 at the bottom shelf rising to x1.50 at the top, on the back's share of the case's light and its floor, in a lamp-warm mahogany.
+
+Measured, TIP -> 169g (actors and motes off): panes with a glint 35 -> 71% (gallery near), 38 -> 67% (stair L), 44 -> 88% (memory L), 47 -> 74% (memory mid), 44 -> 81% (memory R1), 55% and 28% held (heart R, stair R); stroke pixels over a thing 21-119 per cabinet -> 0 everywhere; peak R-B median 41-85, but gallery near's weakest 19 and stair R's -27; the lamp side stronger in three cabinets and weaker in four, where `lSide` disagrees with the nearest lamp head. The inner back's mean +4 to +16, and with it the thing-against-glass contrast fell (46.7 -> 28.8 heart R, 68.7 -> 46.6 stair L, 60.2 -> 44.6 memory mid). Lantern rim minus wall +19 to +133; white-clip pixels per lamp unchanged. Changed pixels 1,816 / 1,200 / 4,388 / 4,596 (heart / gallery / stair / memory), outside the cabinet and lamp masks 3 px (heart) and 0 elsewhere; foyer control 0 px.
+
+Budget: 7575 -> 7656 slots (+1.07%); link over 14 alternated rounds 9.104 -> 9.245 s median, ratio x1.006, under 12 s.
+
+Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 44 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 10-6 for 169g**, every margin 1. Judges 1 and 2 took it in all four rooms ("A's faint amber double glints leave the red spines clear through the glass, while B lays grey-white slashes over every pane that read as X-marks", judge 1; "lit back, green bottle and red tins in colour, lantern cage lit", judge 2); judge 3 took it in the heart and gallery and TIP in the stair and memory ("B lifts every pane with a pale veil that dulls them"); judge 4 took TIP in every room ("one bright, sharp glint against dark panes ... doubled pale streaks start to haze what is behind them").
+
+**Named next:**
+- the glint reads as a PAIR in each pane ("paired amber glints", judge 1; "doubled, softer streaks", judge 4) though one stroke is drawn: one crisp line, as bright as TIP's (judges 3, 4);
+- the inner back a veil over the contents in the stair and memory ("a muted pinkish brown that comes close to milky", judge 2; judge 3; pane p10 30 vs 24, judge 1): keep the lift on the back wall, off the things;
+- the glint set from the lamp that is actually there (judge 1);
+- more contrast in the contents: lit tops on the jars, a lit edge per jar, fewer bigger objects (judges 1, 2, 3);
+- the far wall-floor band falling to black (judges 2, 4), the floor program's; statue drapery stair-stepping (judge 4);
+- a contact shadow under every cabinet (judge 1): not done, by the standing rule.
+
+Merged as `f55b0eee` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 44/0, grounding PASS, steam-deck exit 0. The merged build's four Heart rooms match the branch's after at 0 px and differ from its before only inside the branch's change; the foyer 0 px against the branch's before and against 165n's merged tip; a repeat heart-room capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair169g-judge1..4.md` and `-key.json`.
