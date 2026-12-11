@@ -6736,3 +6736,32 @@ Tests on the branch (via `on_port 8734`): link-queue 104/0, room-mood 340/0, gra
 - a contact shadow at the stump's base (all four): not done, by the standing rule.
 
 Merged as `40942a91` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's gate and yard match the branch's after at 0 px; the plots differ from it by 231 px, the same sky-cloud noise E0 left (it is the branch's own m0after vs its parts capture). The parlour matches v168k's tip at 0 px (it differs from 171g's before only by 168j and 168k, merged since); a repeat yard capture 48 px, the known yard two-state. Pairs: `docs/ui-pass/PAIRED-r61-repair171g-judge1..4.md` and `-key.json`.
+## Repair 165p: the hedge faces' dead blacks coloured, a lit mass at each dead end, the crest's undercut broken into lobes (3-9 over four judges; NOT merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165p.md`. 165o won 12-0, but its judges named the dead-black pockets in the hedge faces, the hedge runs ending in a hard black cut, a squeezed lit rectangle on the back hedge, and an even undercut band under the crest. Branch `ui/r61-repair165p`, four commits on `a81c5bbf` in `game/src/fx/shaders/backdrop.js` (the hedge prop program): A and B kept, C built and then withdrawn in a fourth commit, so the final tree is A+B.
+
+- **A (`816f0c8f`):** in paint, a floor (BT165P 0.013, BK165P 0.75) lifting only pixels under it toward a deep blue-green, fog-corrected, masked off the hem, end face, crown step and older bands; in reliefH and yewFaceP, a small mass cut by a run's end drawn whole inside what is left of the run (EQ165P 1.8) and up to the end (EH165P 1.15), lit clumps on the end face; a squeezed small mass drawn wider (RY165P 1.10).
+- **B (`f94259c6`):** lobes on the lip's lower edge per UW165P stretch, the undercut's width following them (thick under a bulge, a hairline between, broken in UB165P of the stretches with a leafy lobe dropping), extra sprigs on the crown's sky edge.
+- **C (`15e5c828`, withdrawn by `923d43b5`):** extra gain and one or two holes in the largest masses: hedge prop link +10.2% against a +5% budget.
+
+Measured, TIP -> 165p (motes off): the share of each face under 16 fell by about half (e.g. hedge back .247 -> .095, walk back .263 -> .091), p5 up 1-7 levels, the darkest tenth still very dark (RGB about 3,8,4 to 6,14,14) and turned bluer; the dead-end boxes' under-16 share .36-.38 -> .10-.16; the lit block's .208 -> .028; the undercut's width sd up on every run but the gate's left; the 165o minima per column fell on four runs and rose on two (gate right +0.16, behind statue +0.05). Changed pixels: hedge 24,053, walk 17,821, gate 27,821, all on hedge faces; parlour and fountain 0 px.
+
+Budget: hedge prop 9209 -> 9394 slots (+2.0%), link x1.032 paired (14 alternated rounds) -- measured in a slow machine state (TIP 16.3 s; 165o's quiet TIP was 10.57 s, so about 10.9 s estimated, not measured).
+
+Tests on the branch (via `on_port 8735`): link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 3-9 against 165p.**
+- **Gate, 0-4 (margins 1-2):** every judge named a hard vertical seam on the far left hedge block at about x=635, "where the lit clump texture stops dead against a darker rectangle, splitting the hedge in two" (judge 3). Measured after: the before's largest column jump in that band is 2.5 levels; part A alone makes it 28.8 at x=635 (57 -> 30). It is A's dead-end mass, drawn whole up to a run end that falls mid-face behind the arch, cut by the run's straight edge.
+- **Hedge, 1-3:** the right end's new lobes "pale mint and dark ghost-like rounded lumps ... no keyline, look half-transparent and smear into the hedge behind" (judge 2); "pale, smooth and faintly translucent, with none of the face's leaf texture or rim light" (judge 1, who still preferred them to the black cut).
+- **Walk, 2-2:** judges 1 and 3 preferred the rounded right end to "a notched dead-black strip"; judges 2 and 4 found the added clumps "faded and ghosted" and the face's billows flatter (local std about 33 -> 28).
+- **The dark lift itself split:** judge 1 counted it the gain in every room ("lifts the dead black between clumps into coloured dark green without lowering the lit clumps"); judges 2, 3 and 4 found the face a step greyer and its clump edges softer where the frame of dark round each clump went to a mid-dark.
+
+**Lessons:**
+- a mass drawn up to a run's end must END there as a rounded, keylined form -- never be clipped by the run's straight edge, and a run end that falls mid-face (behind the arch, at the gate) needs its own check for a column seam;
+- a new lobe or end clump must carry the face's own clump texture, rim light and keyline; a smooth, lighter, rim-less lobe reads as a translucent smear (all four judges);
+- the floor under the face's darks: a lift alone, uniform across the face, softened the frame of dark that each lit clump reads against; next time keep the pockets right next to a lit rim dark (a coloured blue-green, but a step down from the floor elsewhere), so the lift reads as body, not haze;
+- B's broken undercut drew no verdict either way ("no meaningful difference" on every crest).
+
+**Named next (for 165q):** ends of the far hedges built from the face's own keylined clumps, opaque, never a smooth blob or a black strip (all four); no vertical seam in any far block (all four); the deep shadow a coloured green-black that keeps each clump's dark frame (judges 1, 3); larger leaf shapes and an ink edge on the lit side so the face reads painted, not tiled (judges 2, 4); a dark ink line under the crown lip (judge 3); the lower faces a dark band with little form (judges 2, 4); a dark base line or contact shadow where the hedge meets the lawn (judge 2): not done, by the standing rule.
+
+Not merged; dev keeps 165o's hedge. Pairs: `docs/ui-pass/PAIRED-r61-repair165p-judge1..4.md` and `-key.json`.
