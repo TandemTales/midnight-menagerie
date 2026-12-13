@@ -2228,7 +2228,9 @@ float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its
 vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
 vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
 vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a bracket's rim, its +x and -x side; its rings' catch-lights)
-float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
+vec2 gBalP167 = vec2(0.0);         // (repair 167j A: a baluster's pixels in from its nearer side, signed by the side; its own level)
+vec3 gSof167 = vec3(0.0);          // (...and the gallery's soffit, its cover and its joists; 167j B: and each bracket's eye)
+float gGlD167 = 0.0;              // (repair 167f C: how far the side glass's foot deepens, see main())
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
@@ -2252,9 +2254,19 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   s += (1.0 - smoothstep(0.13, 0.13 + aa, colx))*mmBand(q.y, 0.0, 0.28)*0.55;
   s += (1.0 - smoothstep(0.15, 0.15 + aa, colx))*mmBand(q.y, FL - 0.36, FL - 0.22)*0.60;
   float brk = abs(length(vec2(colx - 1.00, q.y - (FL - 1.20))) - 1.00);
+#if MM_GH167 == 22
+  /* (repair 167j A: the bracket's and its eye's iron, kept for the soffit
+     behind them -- the same sums) */
+  float brkC = step(FL - 1.20, q.y)*step(q.y, FL - 0.16)*step(colx, 1.00)
+             *(1.0 - smoothstep(0.028, 0.028 + aa*1.4, brk));
+  float eyeC = 1.0 - smoothstep(0.018, 0.018 + aa, abs(length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.15));
+  s += brkC*0.62;
+  s += eyeC*0.50;
+#else
   s += step(FL - 1.20, q.y)*step(q.y, FL - 0.16)*step(colx, 1.00)
      *(1.0 - smoothstep(0.028, 0.028 + aa*1.4, brk))*0.62;
   s += (1.0 - smoothstep(0.018, 0.018 + aa, abs(length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.15)))*0.50;
+#endif
   /* the walkway's edge beam and the balustrade on it */
   s += mmBand(q.y, FL - 0.20, FL)*0.95;
   float bal = mmBand(q.y, FL + 0.06, FL + 0.94);
@@ -2312,6 +2324,24 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     gBalC167 = max(c.x, c.y)*fIn;
     gBalE167 = clamp(min(1.0, u.x + 0.5) - max(0.0, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
              *vec2(step(0.0, sx), step(sx, 0.0));   // (the turned body's edge; the foot and the cap are square)
+    /* ROUND 61 REPAIR 167j A: THE BALUSTERS SOLID. Judges of 167i: they
+       "read a little like hollow loops or hooks instead of solid turned
+       forms, so they need a shadowed side", "faintly as hanging drips",
+       "the loops repeat mechanically at one size and spacing". Across its
+       turned body each baluster is now modelled: the lamps' warm pixel on
+       one side, then a lit green-bronze body a pixel or two in from it,
+       then 167i's deep green-bronze as the shadow core, then TIP's cool rim
+       -- in main(), every tone a lift. For that, how many pixels in from
+       its nearer side this one is, signed by the side; and each baluster's
+       own level, one of four, for the strength of its rim and its lit side. */
+    gBalP167 = vec2(u.x*(2.0*step(0.0, sx) - 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0),
+                    floor(fract(floor(cx/0.45)*0.618034 + uSeed*0.37)*3.999)/3.0);
+    /* (...and the soffit under the walk, between the column and the
+       bracket's iron: its cover, and its joists every 0.45 m under the
+       balusters they carry) */
+    gSof167 = vec3(mmBand(q.y, FL - 1.20, FL - 0.20)*(1.0 - clamp(col + brkC + eyeC, 0.0, 1.0))
+                 *vec2(1.0, 1.0 - smoothstep(0.030, 0.030 + px, abs(sx))),
+                   clamp(0.5 - (length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.132)/px, 0.0, 1.0));   // (167j B: inside the eye's ring)
     /* (the fascia under the bottom rail, the walk's edge beam, and the lip
        along its top: see main()) */
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
@@ -2335,6 +2365,22 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     gCol167 = vec4(clamp(min(1.0, uC.x + 0.5) - max(0.0, uC.x - 0.5), 0.0, 1.0)*step(0.28, q.y)*step(q.y, FL - 0.36)*sdC
                  + clamp(min(1.0, rB + 0.5) - max(0.0, rB - 0.5), 0.0, 1.0)*step(FL - 1.16, q.y)*step(q.y, FL - 0.22)*step(colx, 0.96),
                    (clamp(uC.y + 0.5, 0.0, 1.0) + clamp(uC.z + 0.5, 0.0, 1.0))*sdC);
+    /* ROUND 61 REPAIR 167j B: THE COLUMNS ROUND. Judges of 167i: "the lit
+       edge is thin and bright the whole way down, so the posts read as
+       wire, and they need body width"; "the brass edge is a hairline ...
+       and the bracket scrolls are still mostly silhouette". 167i's hairline
+       grows into a round shaft's lit side: a band about three pixels deep
+       on each side's half (main() takes the lamps' side), brightest a pixel
+       in from the edge and falling to the shaft's own body, its strength
+       rising toward each ring and softer between them; 167i's edge pixel
+       and its catch-lights are kept under it (the larger of the two). And
+       each bracket's scroll lit across its upper face along its curve, two
+       pixels of its iron, not only the rim outside it. */
+    float kY167 = 0.62 + 0.38*clamp(max((q.y - FL + 1.70)/1.30, (1.40 - q.y)/1.10), 0.0, 1.0);
+    float fB167 = -rB - 0.2;   // (pixels into the scroll's iron from its upper edge)
+    gCol167.xy = max(gCol167.xy, 1.15*kY167*clamp(1.0 - abs(uC.x - 1.40)/2.0, 0.0, 1.0)*step(0.28, q.y)*step(q.y, FL - 0.36)*sdC
+                               + clamp(min(2.0, fB167 + 0.5) - max(0.0, fB167 - 0.5), 0.0, 1.0)*(1.0 - 0.3*clamp(fB167 - 1.0, 0.0, 1.0))
+                                 *step(FL - 1.16, q.y)*step(q.y, FL - 0.22)*step(colx, 0.96));
   }
 #else
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
@@ -2374,6 +2420,7 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   gBalE167 *= 1.0 - clamp(st, 0.0, 1.0);
   gFas167 *= 1.0 - clamp(st, 0.0, 1.0);
   gCol167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167i A: and in front of the columns)
+  gSof167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167j A: and the soffit)
 #endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
@@ -2566,6 +2613,9 @@ float subjVine(vec2 q, float dqm, out float occ){
      from the cordon, and a bunch of its own length with a lobed shoulder
      and its berries in staggered rows of their own sizes. */
   float leaf = 0.0, rib = 0.0, lval = 0.0, lk = 0.0, spur = 0.0;
+#if MM_GH167 == 23
+  float lE167 = 0.0;   // (repair 167j D: a leaf's lamp-side edge)
+#endif
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
   float ciN = floor(bx/vPit + 0.5);
   for (int n = 0; n < 3; n++){
@@ -2615,6 +2665,11 @@ float subjVine(vec2 q, float dqm, out float occ){
       float mid = (1.0 - smoothstep(0.005, 0.005 + aa*0.8, mr))*step(0.0, dot(lc, vec2(cos(a), sin(a))))*lf;
       float vn = (1.0 - smoothstep(0.004, 0.004 + aa*0.8, abs(fract(ang/1.2566 + 0.5) - 0.5)*1.2566*length(lc)))*lf;
       float lit = 0.55 + 0.45*clamp(0.5 + lc.y/r*0.8, 0.0, 1.0);
+#if MM_GH167 == 23
+      /* (repair 167j D: on the amber plant, the edge of each leaf that the
+         lamps below reach, a pixel or two inside its outline, lit) */
+      lE167 = max(lE167, lf*smoothstep(r - 2.6*aa, r - 1.0*aa, dl)*clamp(-1.6*lc.y/r - 0.15, 0.0, 1.0));
+#endif
       leaf = max(leaf, lf);
       rib = mix(rib, max(mid, vn*0.6), lf);
       lval = mix(lval, lit - over*(1.0 - smoothstep(r*0.70, r, dl))*0.35, lf);
@@ -2722,14 +2777,27 @@ float subjVine(vec2 q, float dqm, out float occ){
      "flatter and brighter than the rest of the wing", judge 1 -- the
      withering plant's leaf brown and rust, and the festoons under the roof
      a stop down: "darken the milky overhead garlands", judge 2) */
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167j D: THE AMBER ESPALIER LIVE. Judges of 167i: "the
+     amber trellis vine reads as dry brown leaves" (judges 3, 4). The
+     withering plant's leaf a live green-gold now -- a vine turning in its
+     season, not dead -- at the brown's value and a little over it, and its
+     edge toward the lamps lit (lval, above) */
+  leafC = mix(leafC*0.66, mix(vec3(0.138, 0.134, 0.034), vec3(0.106, 0.140, 0.040), lk)*0.86, vBrown);
+#else
   leafC = mix(leafC*0.66, mix(vec3(0.150, 0.090, 0.040), vec3(0.120, 0.105, 0.045), lk)*0.80, vBrown);
+#endif
   leafC *= 1.0 - 0.52*upV;
 #endif
   /* (round 29 graft: a dead plant's wood silvers on the wall; the festoon
      under the roof is a neighbour's living rod, brown -- silvered, it was a
      white scratch across the glass) */
   float vDeadW = vDead*(1.0 - upV);
+#if MM_GH167 == 23
+  gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
+#else
   gCol = leaf*leafC*(0.62 + 0.55*lval)*(1.0 - rib*0.35)
+#endif
        + wood*mix(vec3(0.115, 0.078, 0.048), vec3(0.105, 0.100, 0.092), vDeadW)   // dead wood silvers
        + sawn*vec3(0.20, 0.15, 0.09)
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
@@ -5364,6 +5432,9 @@ float gGhLr = 0.0;   // (repair 167c B: a pane's reflection of the lamp itself, 
 /* (repair 167c C: the garden's distance (metres, outward), and its moon rim's
    band and colour before its facing, which main() reads off that distance) */
 float gGhDS = 1e3, gGhRimB = 0.0;
+#if MM_GH167 == 22
+float gGl167j = 0.0, gFr167 = 0.0;   // (repair 167j C: the palm house's lower glass, its lift; the fronds seen through it)
+#endif
 vec3 gGhRimC = vec3(0.0);
 vec3 gGhR = vec3(0.0);
 float gGhDk = 1.0;
@@ -15236,6 +15307,39 @@ float wallH(vec2 q, out float occ){
         vS *= step(dS, dP);
         dS = min(dS, dP);
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
+#if MM_GH167 == 22
+        /* ROUND 61 REPAIR 167j C: THE PALM HOUSE'S LOWER GLASS. Judges of
+           167i: "that pale top strip is one flat horizontal band of the same
+           value right across the room, so it reads a little like a stripe,
+           not like sky"; "the lower half of the panes is still a flat dark
+           teal with little drawn behind it"; "the panes below it are still
+           very dark at the left and right ends". Every one a lift:
+           - the strip of sky over the garden wall's coping, pane by pane:
+             each pane lifted by its own level, the clearest the most, and
+             one in four carrying a low cloud bank left at the strip's old
+             value under a lifted sky, so it reads as the darker thing; the lifts
+             falling across the back wall away from the moon (high to the
+             left), so the brightest pane is over the old and none is under;
+           - behind the panes, under the coping, a fan palm's fronds in
+             about three bays in five, each its own place and reach, a
+             coloured silhouette a step lighter than the glass, a pixel's
+             edge, the bars over them;
+           - the glass's two ends lifted toward the middle's value (the
+             grade's vignette takes them), the side walls' the most. */
+        {
+          float hP = floor(fract(ghH1*7.70 + ghH2*1.90)*3.999)/3.0;
+          float nx = gx/(0.5*uSize.x);   // (across the back wall, -1 to 1)
+          float cld = clamp((2.89 + 0.08*fract(ghH2*5.3) - gy)/gpx + 0.5, 0.0, 1.0);   // (a low cloud bank, its top edge a pixel)
+          gGl167j = (step(abs(gy - 2.925), 0.175)*(1.0 - sil)*mix(0.10 + 0.32*hP, 0.38*(1.0 - cld), step(hP, 0.1))*mix(0.75, 0.70 - 0.30*nx, uFar)
+                   + step(gy, 3.10)*mix(0.45, 0.85*clamp(2.0*abs(nx) - 0.9, 0.0, 1.0), uFar))*g167;
+          float fc = floor(gx/2.3), fh = fract(fc*0.618034 + 0.31);
+          vec2 fv = vec2(gx - (fc + 0.5)*2.3 - (fh - 0.5)*0.9, gy - 1.15);
+          float fr = length(fv), LFr = 1.00 + 0.40*fract(fh*7.3);
+          float fb = abs(fract(fv.x/(abs(fv.x) + abs(fv.y) + 1e-5)*(1.0 - 0.22*fr)*3.2 + fh*0.7) - 0.5)*0.49*fr;
+          float wF = 0.055*(1.0 - fr/LFr);   // (a fan palm's blade, tapering to its point)
+          gFr167 = clamp(0.5 - max(fb - wF, fr - LFr)/gpx, 0.0, 1.0)*step(fh, 0.62)*step(0.0, fv.y)*step(gy, 2.72)*g167;
+        }
+#endif
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
@@ -16925,6 +17029,9 @@ void main(){
      the wall -- the side of a glazing bar it lights, read off its rise) */
   vec3 eG167 = vec3(0.0);
 #endif
+#if MM_GH167 == 23
+  float sS167j = 0.0;
+#endif
 #if MM_ROOMS == 8
   if (litW)
 #endif
@@ -16965,8 +17072,14 @@ void main(){
        the set of pixels that are a painted field, so it damps the sheen there
        and nowhere else: old varnish has a sheen, but it is a sheen on a dark
        picture and not a pane of glass. */
+#if MM_GH167 == 23
+    vec3 sp167j = mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)*(1.0 - gBare*0.96);
+    col += sp167j;
+    sS167j += mmLum(sp167j)*step(uLightCol[i].r + 0.05, uLightCol[i].b);   // (repair 167j D: the brick's sheen in a cold light, summed)
+#else
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
          * (1.0 - gBare*0.96);
+#endif
   }
 #if MM_GH167 == 23
   /* ROUND 61 REPAIR 167i C: THE VINERY'S DARK CORNER GIVEN BODY. Judges of
@@ -16977,7 +17090,24 @@ void main(){
      red-umber light, under which no brick falls -- the courses, the vines
      and the ink drawn over it as before, and where the lamps reach (over
      the floor) nothing changes. */
-  col = max(col, alb*vec3(0.48, 0.40, 0.28)*uGain*gVnW167);
+  /* ROUND 61 REPAIR 167j D: THE CORNER A FOLD. Judge 3 of 167i: "the corner
+     where the two brick walls meet barely reads as a fold". The two planes
+     take 167i's floor apart: the facing plane, the back wall, a step warmer
+     and over it; the return, the side wall, a step cooler (its blue lifted,
+     its red and green held); and where they meet, the back wall's last
+     pixel at either end, a lit arris. All of it a floor, never under 167i */
+  col = max(col, alb*mix(vec3(0.48, 0.40, 0.34), vec3(0.58, 0.45, 0.28), uFar)*uGain*gVnW167);
+  float aR167 = clamp(1.5 - min(q.x, uSize.x - q.x)/max(gAAx, 1e-4), 0.0, 1.0)*uFar;
+  col = max(col, alb*vec3(1.30, 0.98, 0.62)*uGain*gVnW167*aR167);
+  /* (repair 167j D: the hazy patch right of the corner, judge 4 of 167i:
+     "goes a little hazy and pale". It is not 167i's floor (unchanged there):
+     it is the sheen of the room's cool light along the brick, a grey laid
+     flat over brick and mortar alike. Under it each brick now takes that
+     light into its own colour, by its albedo -- the fired red lifts, the
+     mortar much less -- so the sheen reads as lit brick with its joints, not
+     as a milky film. Only the cold light's sheen: the lamps' own, warm on
+     the lit brick, is left as it is. Nothing is taken away) */
+  col += alb*vec3(9.0, 6.0, 4.0)*sS167j*gVnW167;
 #endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
@@ -17575,6 +17705,11 @@ void main(){
   vec2 gd167 = vec2(dFdx(gGhDS), dFdy(gGhDS));
   float rim167 = gGhRimB*smoothstep(0.35, 0.85, dot(gd167, vec2(-0.55, 0.835))/max(max(gAAx, gAAy), 1e-6));   // (|gd| is the wall's pixel)
   col = col*mix(gGhDk, 1.0, 0.8*rim167) + (gGhR + eG167*(gGhLk + gGhLr*mmLum(eG167)) + gGhRimC*rim167)*uGain;
+#if MM_GH167 == 22
+  /* (repair 167j C, see the garden: the lower glass's lifts, and the fronds
+     behind it a moonlit green a step over the glass) */
+  col = col*(1.0 + gGl167j) + vec3(0.015, 0.025, 0.013)*gFr167*uGain;
+#endif
 #endif
 #if MM_ROOMS == 12
   /* the hot room's steam, in wisps and in the plume off the stones: a veil
@@ -18711,7 +18846,7 @@ void main(){
        where it fell under it and never lowered, and a lit lip along its top) */
     float eB167 = mix(gBalE167.y, gBalE167.x, sL);
     col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
-    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw*(1.0 + 0.45*gBalP167.y);   // (167j A: its rim by its own level, never under TIP's)
     /* ROUND 61 REPAIR 167i B: THE BALUSTERS GIVEN BODY. Judges of 167h, of
        the rims that won: "the same thin cold line on every post with no warm
        side", "their bodies stay near-black against the dark glazing". The
@@ -18721,7 +18856,21 @@ void main(){
        turned solid lit from two sides. The vase's profile is the same. */
     float eW167 = mix(gBalE167.x, gBalE167.y, sL);
     col = max(col, vec3(0.013, 0.021, 0.005)*uGain*clamp(gBalC167 - eB167, 0.0, 1.0));
-    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw;
+    /* (repair 167j A, see subjPalm: the body lit a pixel or two in from the
+       warm side -- a green-bronze turned toward the lamps, over 167i's
+       deep one, which stays as the core a pixel or two in from the rim;
+       and the warm
+       pixel by the baluster's own level. Lifts only) */
+    float pW167 = -gBalP167.x*(2.0*sL - 1.0);   // (pixels in from the warm side; under 0 on the rim's half)
+    col = max(col, vec3(0.044, 0.052, 0.016)*(0.80 + 0.40*gBalP167.y)*uGain
+                   *max(clamp(pW167 - 0.5, 0.0, 1.0), clamp(-pW167 - 2.2, 0.0, 1.0))*clamp(gBalC167 - eB167 - eW167, 0.0, 1.0));
+    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw*(1.0 + 0.60*gBalP167.y);
+    /* (repair 167j A: the soffit under the walk a coloured deep green-umber,
+       its joists a step over it; a floor, lift only) */
+    col = max(col, vec3(0.021, 0.020, 0.009)*(1.0 + 0.55*gSof167.y)*mix(1.8, 1.0, uFar)*uGain*gSof167.x);
+    /* (repair 167j B: the bracket scroll's eye a coloured iron, a bronze a
+       step under its lit face; a floor) */
+    col = max(col, vec3(0.040, 0.028, 0.012)*mix(1.8, 1.0, uFar)*uGain*gSof167.z);
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
