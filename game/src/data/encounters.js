@@ -1491,121 +1491,118 @@ const SL = [
 const HEART = [
   // ── Early (§12) ───────────────────────────────────────────────────────────
   {
-    id: 'ht-1', region: 'heart', tier: 'early', name: 'House Pulse + Memory Animal',
-    members: [m('house-pulse'), m('memory-animal')],
+    id: 'ht-1', region: 'heart', tier: 'early', name: 'Forever Rocker + Possessed Portrait',
+    members: [m('forever-rocker'), m('possessed-portrait')],
     teaches: 'The house itself is in the fight, and it is watching what you open with.',
   },
   {
-    id: 'ht-2', region: 'heart', tier: 'early', name: 'Sanctuary Warden + Namekeeper',
-    members: [m('sanctuary-warden'), m('namekeeper')],
+    id: 'ht-2', region: 'heart', tier: 'early', name: 'Sanctuary Door + Homing Compass',
+    members: [m('sanctuary-door'), m('homing-compass')],
     teaches: 'Protection that helps its target, and a Trick of yours held hostage behind it.',
   },
   {
-    id: 'ht-3', region: 'heart', tier: 'early', name: 'Quiet Room',
-    members: [m('quiet-room')],
+    id: 'ht-3', region: 'heart', tier: 'early', name: 'Constant Embrace',
+    members: [m('constant-embrace')],
     teaches: 'You may play as many Tricks as you like. The room responds.',
   },
   {
-    id: 'ht-4', region: 'heart', tier: 'early', name: 'Old Welcome + Housekeeper',
-    members: [m('old-welcome'), m('housekeeper')],
+    id: 'ht-4', region: 'heart', tier: 'early', name: 'Welcoming Chair + Return Chute',
+    members: [m('welcoming-chair'), m('return-chute')],
     teaches: 'Two enemies being genuinely helpful, and what that costs.',
   },
 
   // ── Standard (§13) ────────────────────────────────────────────────────────
   {
-    id: 'ht-5', region: 'heart', tier: 'standard', name: 'Perfect Keeper',
-    members: [m('perfect-keeper')],
-    teaches: 'Assessment, alone, so you can watch the intent change under your hands.',
+    /* Final roster (2026-12-12): one adaptive regular left the roster, and the
+       Possessed Portrait (the nearest kit, also adaptive) takes each of its places. */
+    id: 'ht-5', region: 'heart', tier: 'standard', name: 'Possessed Portrait',
+    members: [m('possessed-portrait')],
+    teaches: 'Its face answers what you did last turn. Alone, so you can watch it change.',
   },
   {
-    id: 'ht-6', region: 'heart', tier: 'standard', name: 'House Pulse + Sanctuary Warden',
-    members: [m('house-pulse'), m('sanctuary-warden')],
+    id: 'ht-6', region: 'heart', tier: 'standard', name: 'Forever Rocker + Sanctuary Door',
+    members: [m('forever-rocker'), m('sanctuary-door')],
     teaches: 'The Pulse amplifies whoever the Warden is keeping alive.',
   },
   {
-    id: 'ht-7', region: 'heart', tier: 'standard', name: 'Namekeeper + Quiet Room',
-    members: [m('namekeeper'), m('quiet-room')],
+    id: 'ht-7', region: 'heart', tier: 'standard', name: 'Homing Compass + Constant Embrace',
+    members: [m('homing-compass'), m('constant-embrace')],
     teaches: 'Is playing the Named Trick worth another potentially noisy action?',
   },
   {
-    id: 'ht-8', region: 'heart', tier: 'standard', name: 'Old Welcome + Memory Animal',
-    members: [m('old-welcome'), m('memory-animal')],
-    teaches: 'Extra draw and Nerve change what the Memory Animal sees you do first.',
+    id: 'ht-8', region: 'heart', tier: 'standard', name: 'Welcoming Chair + Possessed Portrait',
+    members: [m('welcoming-chair'), m('possessed-portrait')],
+    teaches: 'Extra draw and Nerve change what the Possessed Portrait sees you do first.',
   },
   {
-    id: 'ht-9', region: 'heart', tier: 'standard', name: 'Housekeeper + Perfect Keeper',
-    members: [m('housekeeper'), m('perfect-keeper')],
-    teaches: 'One rearranges your deck while the other judges the turn that comes out of it.',
+    id: 'ht-9', region: 'heart', tier: 'standard', name: 'Return Chute + Possessed Portrait',
+    members: [m('return-chute'), m('possessed-portrait')],
+    teaches: 'One rearranges your deck while the other reads the turn that comes out of it.',
   },
   {
-    id: 'ht-10', region: 'heart', tier: 'standard', name: 'Sanctuary Warden + Old Welcome',
-    members: [m('sanctuary-warden'), m('old-welcome')],
+    id: 'ht-10', region: 'heart', tier: 'standard', name: 'Sanctuary Door + Welcoming Chair',
+    members: [m('sanctuary-door'), m('welcoming-chair')],
     teaches: 'Tempting tempo in front of layered defence.',
   },
 
   // ── Advanced (§14) ────────────────────────────────────────────────────────
   {
-    id: 'ht-11', region: 'heart', tier: 'advanced', name: 'Quiet Room + House Pulse',
-    members: [m('quiet-room'), m('house-pulse')],
+    id: 'ht-11', region: 'heart', tier: 'advanced', name: 'Constant Embrace + Forever Rocker',
+    members: [m('constant-embrace'), m('forever-rocker')],
     teaches: 'You want a long turn to kill the Pulse. The long turn is what feeds the Room.',
   },
   {
-    id: 'ht-12', region: 'heart', tier: 'advanced', name: 'Perfect Keeper + Memory Animal',
-    members: [m('perfect-keeper'), m('memory-animal')],
-    teaches: 'Two enemies interpreting the same turn in two different ways.',
+    id: 'ht-12', region: 'heart', tier: 'advanced', name: 'Homing Compass + Possessed Portrait',
+    members: [m('homing-compass'), m('possessed-portrait')],
+    teaches: 'One picks out the Trick you might play; the other answers the one you did.',
   },
   {
     id: 'ht-13', region: 'heart', tier: 'advanced',
-    name: 'Housekeeper + Namekeeper + Sanctuary Warden',
-    members: [m('housekeeper'), m('namekeeper'), m('sanctuary-warden')],
+    name: 'Return Chute + Homing Compass + Sanctuary Door',
+    members: [m('return-chute'), m('homing-compass'), m('sanctuary-door')],
     teaches: 'A highly controlled formation. Everything you hold is being managed.',
   },
   {
     id: 'ht-14', region: 'heart', tier: 'advanced',
-    name: 'Old Welcome + Quiet Room + House Pulse',
-    members: [m('old-welcome'), m('quiet-room'), m('house-pulse')],
+    name: 'Welcoming Chair + Constant Embrace + Forever Rocker',
+    members: [m('welcoming-chair'), m('constant-embrace'), m('forever-rocker')],
     teaches: 'The Welcome hands you exactly the resources that make the Room angry.',
   },
   {
     id: 'ht-15', region: 'heart', tier: 'advanced',
-    name: 'Perfect Keeper + House Pulse + Sanctuary Warden',
-    members: [m('perfect-keeper'), m('house-pulse'), m('sanctuary-warden')],
+    name: 'Possessed Portrait + Forever Rocker + Sanctuary Door',
+    members: [m('possessed-portrait'), m('forever-rocker'), m('sanctuary-door')],
     teaches: 'A final region pressure formation.',
   },
   {
     id: 'ht-16', region: 'heart', tier: 'advanced',
-    name: 'Housekeeper + Memory Animal + Namekeeper + Perfect Keeper',
-    members: [m('housekeeper'), m('memory-animal'), m('namekeeper'), m('perfect-keeper')],
-    teaches: 'It remembers what you did, names what you might do, moves your Tricks between zones, and interprets all of it. One of the hardest ordinary Scuffles in the game.',
+    name: 'Return Chute + Possessed Portrait + Homing Compass + Constant Embrace',
+    members: [m('return-chute'), m('possessed-portrait'), m('homing-compass'), m('constant-embrace')],
+    teaches: 'It remembers what you did, names what you might do, moves your Tricks between zones, and hushes the turn that does all of it. One of the hardest ordinary Scuffles in the game.',
     advancedOnly: true, minScuffle: 1,
   },
 
   // ── Big Scares (§16-§29) ──────────────────────────────────────────────────
   {
-    id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Hall of Names',
-    members: [m('kid-stone'), m('companion-stone'), m('missing-pet-stone'), m('unknown-stone')],
-    teaches: 'Four schedules on four clocks. Erasing one simplifies the timeline and strengthens what is left.',
+    id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Memory Gallery',
+    members: [m('memory-gallery-kid'), m('memory-gallery-companion'), m('memory-gallery-pet'), m('memory-gallery-blank')],
+    teaches: 'Four portraits on four clocks. Breaking one simplifies the timeline, and its figure walks into the others.',
   },
   {
-    id: 'ht-scare-remembers', region: 'heart', tier: 'elite', name: 'House Remembers',
-    members: [m('house-remembers')],
-    teaches: 'One familiar mechanic at a time, in a visible order you are allowed to edit.',
+    id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'The Hearth Guardian',
+    members: [m('hearth-guardian')],
+    teaches: 'Two of its three comforts are helping you. Which ones are hurting THIS deck?',
   },
   {
-    id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'Perfect Sanctuary',
-    members: [m('perfect-sanctuary')],
-    teaches: 'Two of its three Systems are helping you. Which ones are hurting THIS deck?',
-  },
-  {
-    id: 'ht-scare-door', region: 'heart', tier: 'elite', name: 'The Door That Says Stay',
-    members: [m('door-that-says-stay')],
+    id: 'ht-scare-door', region: 'heart', tier: 'elite', name: 'Welcome Plaque',
+    members: [m('welcome-plaque')],
     teaches: 'Accept and get stronger. Refuse and it gets easier to open. Both paths work.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'ht-boss', region: 'heart', tier: 'boss', name: 'The Keeper',
-    members: [m('keeper')],
+    id: 'ht-boss', region: 'heart', tier: 'boss', name: 'The Heart',
+    members: [m('the-heart')],
     teaches: 'Break the Locks when you want the aggression. Reject the Arguments with whatever your deck is actually good at.',
   },
 ];
@@ -1781,12 +1778,10 @@ export const REGION_RULES = {
      formations, and because three separate enemies here modify what a Trick
      costs — §15's last clause is a cap on how many of those may meet. */
   heart: {
-    bannedFirstScuffle: ['perfect-keeper'],
-    minScuffle: { 'perfect-keeper': 1 },
-    /** Two Perfect Keepers compound; two Quiet Rooms double every Noise. */
-    noDuplicates: ['perfect-keeper', 'quiet-room'],
-    /** "House Pulse cannot appear alone" — it amplifies a formation it has not got. */
-    neverAlone: ['house-pulse'],
+    /** Two Constant Embraces double every Noise. */
+    noDuplicates: ['constant-embrace'],
+    /** "Forever Rocker cannot appear alone" — it amplifies a formation it has not got. */
+    neverAlone: ['forever-rocker'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/04-kitchens-cellars.md §11. Every clause below is one

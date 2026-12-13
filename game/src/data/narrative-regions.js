@@ -567,32 +567,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest Effigy', 'That is not in my almanac.')], 'The Effigy’s plans have met an exception.')],
   }),
 
-  heart: region('heart', 'The Heart of the House', 'The Keeper', {
+  heart: region('heart', 'The Heart of the House', 'The Heart', {
     arrival: scene('NR-heart-arrival', [
       'The Heart is warm and quiet. Bowls are clean. Blankets are folded.',
       'A small window lets light fall across an empty resting place.',
     ], 'The Heart provides real comfort.'),
     before: scene('NR-heart-before', [
-      'The Keeper reaches toward the lock. The whole wall draws tight.',
-      say('The Keeper', 'One open door. That is all it would take.'),
+      'The Heart reaches toward the lock. The whole wall draws tight.',
+      say('The Heart', 'One open door. That is all it would take.'),
       'Your Companion stands with you. The pets remain safely away from the Scuffle.',
-    ], 'The House gave real care, knew some animals had homes, and refused departure. The Keeper embodies its protective instinct. Pets stay outside the Scuffle.'),
+    ], 'The House gave real care, knew some animals had homes, and refused departure. The Heart embodies its protective instinct. Pets stay outside the Scuffle.'),
     after: scene('NR-heart-after', [
-      'The Keeper’s hands stop reaching for the locks. The House grows quiet.',
+      'The Heart’s hands stop reaching for the locks. The House grows quiet.',
       'A way onward opens. Nothing is pushed through it.',
-      say('The Keeper', 'I must let them answer.'),
-    ], 'The Keeper lowers its hands. The way onward opens, and nobody is pushed through.'),
+      say('The Heart', 'I must let them answer.'),
+    ], 'The Heart lowers its hands. The way onward opens, and nobody is pushed through.'),
     repeatBefore: scene('NR-heart-before-repeat', [
-      say('The Keeper', 'The same fear. The same rule. I still do not know how to let go.'),
-      'The walls tighten with the Keeper’s hands. The pets remain safely away from the Scuffle.',
-    ], 'The Keeper still enforces the House’s rule. Pets do not fight.'),
-    repeatAfter: scene('NR-heart-after-repeat', ['The Keeper lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
+      say('The Heart', 'The same fear. The same rule. I still do not know how to let go.'),
+      'The walls tighten with the Heart’s hands. The pets remain safely away from the Scuffle.',
+    ], 'The Heart still enforces the House’s rule. Pets do not fight.'),
+    repeatAfter: scene('NR-heart-after-repeat', ['The Heart lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
     clues: [
       clue('NR-heart-clue-1', 'The old gate', ['Newer bricks cover an old gate. Two words remain visible: GOING HOME.'], ['The gate has a handle on each side. The bricks were added after the handles.'], 'The House once provided a usable departure gate, then blocked it.', undefined, true),
       clue('NR-heart-clue-2', 'A name that stayed', ['A clean name tile remains beneath the words WENT HOME.'], ['It is polished as carefully as the names marked STILL HERE.', say('lena', 'The name stayed.')], 'The House can remember an animal after it leaves.'),
       clue('NR-heart-clue-3', 'Two photographs', ['Two pictures share a name. The later animal glows; the earlier one does not.'], ['Both tilt their heads beside the same crooked bowl.'], 'An animal can change while familiar habits remain.'),
     ],
-    barks: [scene('NR-heart-bark', [say('The Keeper', 'Please don’t go.')], 'The Keeper is afraid to let go.')],
+    barks: [scene('NR-heart-bark', [say('The Heart', 'Please don’t go.')], 'The Heart is afraid to let go.')],
   }),
 });
 

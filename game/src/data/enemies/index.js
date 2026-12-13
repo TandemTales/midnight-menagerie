@@ -52,7 +52,7 @@ import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
 import { GRAND_BATH_BOSSES } from '../bosses/grand-bath.js';
 import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/restraint-frame.js';
 import { EFFIGY_BOSSES } from '../bosses/harvest-effigy.js';
-import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/keeper.js';
+import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/the-heart.js';
 import { ENEMY_STATUSES as CORE_STATUSES, STATUS_TRICK_DEFS as CORE_TRICKS } from './_lib.js';
 import { INVITATION_TRICKS, PASSAGE_OFFER_TRICKS, ECHO_TRICKS, STORM_OFFER_TRICKS,
   PUMPKIN_OFFER_TRICKS } from '../invitations.js';
@@ -66,7 +66,7 @@ import { INVITATION_TRICKS, PASSAGE_OFFER_TRICKS, ECHO_TRICKS, STORM_OFFER_TRICK
  * nothing else in the codebase has to learn that a fourth region exists.
  * `_lib.js` stays the shared library; it is not a registry.
  */
-/* KEEPER_STATUSES lives in bosses/keeper.js rather than with the rest of the
+/* KEEPER_STATUSES lives in bosses/the-heart.js rather than with the rest of the
    Heart's, because it is the four things the Sanctuary Locks GIVE the player
    and they belong beside the Locks that hand them over. It is merged here for
    the same reason everything else is: this module is the one registry, and

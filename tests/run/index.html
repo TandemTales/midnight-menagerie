@@ -217,7 +217,7 @@ function leastValuable(run, cards) {
    `budgetTurns` is 120, not the balance harness's 60. This one has to resolve
    EVERY fight the run layer can produce and an unresolved fight is reported as
    a failure rather than hidden as a timeout — so the budget has to clear the
-   longest legitimate fight in the game, which is now the Keeper.
+   longest legitimate fight in the game, which is now the Heart.
 
    It was 80, then 120, and neither fitted. Measured against a competent bot
    with a drafted deck at a 170 Courage pool:
@@ -225,7 +225,7 @@ function leastValuable(run, cards) {
      the Butler            100% win   11 turns median   (authored band 8-12)
      the Confectioner       83%       26
      the Groundskeeper      25%       34   (one fight in twelve past 120)
-     the Keeper              8%       36
+     the Heart              8%       36
 
    That length is not a bug in the harness and it has NOT been tuned away. Both
    of those bosses carry the design's own Courage for the end of a SEVENTEEN-wing
@@ -1057,7 +1057,7 @@ async function main() {
            so it walked the whole ladder on the ten-card starter deck. That was
            survivable while the run ended at the Confectioner — 2000 Courage
            grinds 305 down eventually — and stopped being survivable the moment
-           the Heart was added: 120 turns against the Keeper left it at 281 of
+           the Heart was added: 120 turns against the Heart left it at 281 of
            621 and the fight simply could not end. A structural test of
            boss -> reward -> completeRegion -> victory cannot reach the last
            boss on a tutorial deck. */

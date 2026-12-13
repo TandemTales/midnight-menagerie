@@ -7,7 +7,7 @@
  *
  * §16 calls that "a direct expression of the mansion's central flaw", and it is
  * the sharpest version of it in the game: the Butler wants you to behave, the
- * Archivist wants you catalogued, the Keeper wants you safe — this one wants you
+ * Archivist wants you catalogued, the Heart wants you safe — this one wants you
  * to have a lovely time, and means it.
  *
  * ── THE PLAYER PACES THIS FIGHT ─────────────────────────────────────────────

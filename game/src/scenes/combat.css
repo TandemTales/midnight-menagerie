@@ -218,7 +218,7 @@
   --bp-h: 40px;               /* the regalia plate, sized to its column (round 4) */
   --reading-size: 12.5px; font-size: max(var(--reading-floor), var(--reading-size), calc(var(--reading-size) * var(--reading-ratio) + var(--reading-lift))); letter-spacing: .12em;
 }
-/* FIVE BODIES — the Keeper plus its four Sanctuary Locks, the widest board in
+/* FIVE BODIES — the Heart plus its four Sanctuary Locks, the widest board in
    the game. The row is centred and carries up to 132px of left padding to stay
    clear of the Kid, so a fifth body pushed the FIRST one off the left edge: a
    screenshot of the final boss fight had every Lock on screen and no boss.
@@ -229,7 +229,7 @@
 .cb-enemies[data-n="5"] {
   gap: clamp(4px, 0.9vw, 16px);
   /* Some of the left pad has to stay. Dropping it entirely fitted all five
-     bodies and put the Keeper behind the Kid's own portrait — the second
+     bodies and put the Heart behind the Kid's own portrait — the second
      screenshot of the same fight. Reduced, not removed. */
   padding-left: clamp(0px, 4vw, 72px);
 }

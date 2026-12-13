@@ -111,7 +111,7 @@ class MockCombat {
      *
      * They were one three-card draw pile for the Kitchens' Pantry Mimic, which
      * takes the top Trick and gives it back. The Heart reads three more of
-     * them: the Namekeeper Names a Trick in HAND, the Housekeeper puts the most
+     * them: the Homing Compass Names a Trick in HAND, the Return Chute puts the most
      * recent DISCARD on the bottom of the draw pile, and several enemies make
      * the player draw. An empty hand would let all of them pass this suite
      * while running nothing, so each pile is seeded with card-shaped objects
@@ -248,7 +248,7 @@ class MockCombat {
       /**
        * The general form of the pile seam, mirrored from engine.js.
        *
-       * The Heart's Namekeeper reads HAND, its Housekeeper reads DISCARD, and
+       * The Heart's Homing Compass reads HAND, its Return Chute reads DISCARD, and
        * the Door moves the top of DRAW to the bottom. A shim that answered
        * `[]` to all three would let every one of those enemies pass this suite
        * while never running its mechanic — CONTRACTS trap 5, and exactly what

@@ -385,26 +385,26 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   heart: care('AFTER-heart', 'Room at the threshold', [
-    'The Keeper’s hands hover near the locks. A loose fold of curtain lies across the way onward.',
+    'The Heart’s hands hover near the locks. A loose fold of curtain lies across the way onward.',
     'No animal is being moved toward the passage. The House waits.',
-  ], 'The Keeper is hesitating at the locks. The way onward is still closed, and everyone has room to wait.', [
+  ], 'The Heart is hesitating at the locks. The way onward is still closed, and everyone has room to wait.', [
     choice('AFTER-heart-clear', 'Move the loose curtain away from the threshold.', [
       'You draw the loose fold aside, leaving a clear space at the threshold.',
-      'The Keeper lowers its hands. The locks relax, and the way onward opens.',
-      say('The Keeper', 'I must let them answer.'),
+      'The Heart lowers its hands. The locks relax, and the way onward opens.',
+      say('The Heart', 'I must let them answer.'),
       'Nothing is pushed through the opening.',
-    ], 'You cleared the threshold. The Keeper stopped holding the locks, and the passage opened without moving anyone through it.'),
-    choice('AFTER-heart-wait', 'Tell the Keeper, “We can wait here.”', [
-      'You offer to wait. The Keeper looks at the space before the door.',
+    ], 'You cleared the threshold. The Heart stopped holding the locks, and the passage opened without moving anyone through it.'),
+    choice('AFTER-heart-wait', 'Tell the Heart, “We can wait here.”', [
+      'You offer to wait. The Heart looks at the space before the door.',
       'Its hands lower. The locks relax, and the passage opens.',
-      say('The Keeper', 'I must let them answer.'),
+      say('The Heart', 'I must let them answer.'),
       'Nobody is hurried through the opening.',
-    ], 'You offered to wait. The Keeper opened the passage and left everyone room to decide what comes next.'),
+    ], 'You offered to wait. The Heart opened the passage and left everyone room to decide what comes next.'),
     choice('AFTER-heart-room', 'Step back and leave the threshold clear.', [
-      'You leave space before the door. The Keeper lowers its hands from the locks.',
+      'You leave space before the door. The Heart lowers its hands from the locks.',
       'The House grows quiet. A way onward opens without pulling anyone through.',
-      say('The Keeper', 'I must let them answer.'),
-    ], 'You left space at the threshold. The Keeper stopped holding the passage shut, without pushing anyone through.'),
+      say('The Heart', 'I must let them answer.'),
+    ], 'You left space at the threshold. The Heart stopped holding the passage shut, without pushing anyone through.'),
   ]),
 });
 

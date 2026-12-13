@@ -95,6 +95,7 @@ async () => {
     roster: roster.length,
     ordinary: roster.filter(d => d.tier === 'normal' && !d.summonOnly).length,
     scares: HT.filter(f => f.tier === 'elite').length,
+    dropped: ['ht-scare-remembers'].filter(id => enc.ENCOUNTERS[id]),
     leaked: en.SUMMON_ONLY.filter(id => placed.has(id)),
     unreachable: roster.filter(d => !d.summonOnly && !placed.has(d.id)).map(d => d.id),
     implemented: en.IMPLEMENTED_REGIONS,
@@ -109,7 +110,7 @@ async () => {
 # ── the three pile seams, tested directly rather than through an enemy ───────
 SEAMS = r"""
 async () => {
-  const e = make(['housekeeper']);
+  const e = make(['return-chute']);
   await e.startCombat();
   const c = e.enemyCtx(e.enemies[0], null);
 
@@ -138,7 +139,7 @@ async () => {
 # ── damageTakenMul, with the control that proves the multiplier is read ──────
 DAMAGE_MUL = r"""
 async ([refusal]) => {
-  const e = make(['door-that-says-stay'], { seed: 11 });
+  const e = make(['welcome-plaque'], { seed: 11 });
   await e.startCombat();
   const door = e.enemies[0];
   door.counters.refusal = refusal;
@@ -181,9 +182,9 @@ async ([breakDoors]) => {
 # ── costRule, and that it DIES with the Lock that installed it ───────────────
 COST_RULE = r"""
 async ([breakLock]) => {
-  const e = make(['keeper'], { seed: 9, hp: 900, energy: 99 });
+  const e = make(['the-heart'], { seed: 9, hp: 900, energy: 99 });
   await e.startCombat();
-  const keeper = e.enemies.find(x => x.defId === 'keeper');
+  const keeper = e.enemies.find(x => x.defId === 'the-heart');
   const locks = e.enemies.filter(x => x.def && x.def.lock);
   const routine = e.enemies.find(x => x.defId === 'routine-lock');
   if (breakLock && routine) e.loseHp(routine, routine.hp + 5, 'test');
@@ -242,10 +243,10 @@ async ([encId, seed, turns, hp]) => {
 }
 """
 
-# ── the Namekeeper really files an unplayed Named Trick back on top ──────────
+# ── the Homing Compass really files an unplayed Named Trick back on top ──────────
 NAMEKEEPER = r"""
 async ([playIt]) => {
-  const e = make(['namekeeper'], { seed: 21, hp: 400, energy: 9 });
+  const e = make(['homing-compass'], { seed: 21, hp: 400, energy: 9 });
   await e.startCombat();
   const nk = e.enemies[0];
   await e.endTurn();                       // Call Your Name telegraphs
@@ -261,7 +262,7 @@ async ([playIt]) => {
   const moves = [];
   e.on('card:move', (ev) => moves.push({ uid: ev.cardUid, to: ev.to, at: ev.position, why: ev.reason }));
   /* Damage SWUNG, not Courage lost. Playing the Named Trick is playing a card,
-     and the Trick the Namekeeper picked may well be a Guard card — the first
+     and the Trick the Homing Compass picked may well be a Guard card — the first
      version of this check measured hp loss and reported that being Recognized
      made the player SAFER, because Curl Up had been named and its 5 Guard ate
      more than Recognized added. `hpLoss + blocked` is the number the enemy
@@ -284,7 +285,7 @@ async ([playIt]) => {
 
   /* THE BOOST IS ON THE FOLLOWING TURN, on purpose. Recognized is applied at
      `onPlayerReady` rather than where it is earned, so that it is inside the
-     intent the player reads — see the Namekeeper. Measuring the phase it was
+     intent the player reads — see the Homing Compass. Measuring the phase it was
      earned in would therefore measure nothing, which is what the first version
      of this check did. */
   swung = 0;
@@ -295,16 +296,16 @@ async ([playIt]) => {
 
 # ── Belonging: a rule the final boss prints and could not enforce ────────────
 #
-# "End the turn holding 2 or more and the Keeper gains 8 Guard."  It read
+# "End the turn holding 2 or more and the Heart gains 8 Guard."  It read
 # `c.cardsIn('hand')` from `onPlayerTurnEnd`, which is step 3 of `_endTurn`,
 # and `_closeSeatHand` empties the hand at step 1 — so the count was 0 for
 # every seat on every turn and the rule had never fired once. The engine now
 # latches what the seat was holding when the button was pressed.
 BELONGING = r"""
 async ([spendHand]) => {
-  const e = make(['keeper'], { seed: 31, hp: 5000, energy: 99 });
+  const e = make(['the-heart'], { seed: 31, hp: 5000, energy: 99 });
   await e.startCombat();
-  const k = e.enemies.find(x => x.defId === 'keeper');
+  const k = e.enemies.find(x => x.defId === 'the-heart');
   // Into phase two, where the Arguments live, and onto Belonging.
   k.hp = Math.round(350 * (k.maxHp / 540)); k.block = 0;
   e.refreshIntents('test');
@@ -335,12 +336,12 @@ async ([spendHand]) => {
 }
 """
 
-# ── the Keeper's three phases, walked ────────────────────────────────────────
+# ── the Heart's three phases, walked ────────────────────────────────────────
 KEEPER = r"""
 async () => {
-  const e = make(['keeper'], { seed: 31, hp: 5000, energy: 9 });
+  const e = make(['the-heart'], { seed: 31, hp: 5000, energy: 9 });
   await e.startCombat();
-  const k = e.enemies.find(x => x.defId === 'keeper');
+  const k = e.enemies.find(x => x.defId === 'the-heart');
   const locksAtStart = e.enemies.filter(x => x.def && x.def.lock).length;
 
   // Straight to the first threshold, then let it take its turn.
@@ -370,13 +371,13 @@ async () => {
 }
 """
 
-# ── House Pulse: the buff must be on the intent, not applied after it ────────
+# ── Forever Rocker: the buff must be on the intent, not applied after it ────────
 PULSE = r"""
 async () => {
-  const e = make(['house-pulse', 'memory-animal'], { seed: 41, hp: 400 });
+  const e = make(['forever-rocker', 'possessed-portrait'], { seed: 41, hp: 400 });
   await e.startCombat();
-  const pulse = e.enemies.find(x => x.defId === 'house-pulse');
-  const animal = e.enemies.find(x => x.defId === 'memory-animal');
+  const pulse = e.enemies.find(x => x.defId === 'forever-rocker');
+  const animal = e.enemies.find(x => x.defId === 'possessed-portrait');
   // Force Systole and let the phase end publish it.
   pulse.counters.systole = 1;
   await e.endTurn();
@@ -418,13 +419,13 @@ async def main(a):
 
         # ══ the shape of the region ═════════════════════════════════════════
         s = await page.evaluate(STATIC)
-        check(s["formations"] >= 21,
-              "the region ships its full formation list",
+        check(s["formations"] >= 20,
+              "the region ships its full formation list (21 less the dropped Big Scare)",
               f"{s['formations']} formations, tiers {s['tiers']}")
-        check(s["ordinary"] == 8,
-              "eight ordinary enemies, because it is the final region (§2)",
+        check(s["ordinary"] == 7,
+              "seven ordinary enemies (final roster)",
               f"{s['ordinary']} ordinary of {s['roster']} defs")
-        check(s["scares"] == 4, "four Big Scares (§3)", f"{s['scares']}")
+        check(s["scares"] == 3, "three Big Scares (final roster)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
         check("heart" in s["implemented"], "the region is registered as implemented",
@@ -480,7 +481,7 @@ async def main(a):
         # ══ costRule, and that it dies with its Lock ════════════════════════
         c_on = await page.evaluate(COST_RULE, [False])
         c_off = await page.evaluate(COST_RULE, [True])
-        check(c_on["locks"] == 4, "the Keeper opens with four Sanctuary Locks",
+        check(c_on["locks"] == 4, "the Heart opens with four Sanctuary Locks",
               f"{c_on['locks']} locks")
         check(c_on["played"] == 3 and c_on["cost"] is not None,
               "three Tricks played, and a fourth in hand to price", json.dumps(c_on))
@@ -492,18 +493,18 @@ async def main(a):
               "an ad-hoc hook dies with the enemy that installed it",
               f"base {c_off['base']} -> {c_off['cost']}, lock alive {c_off['lockAlive']}")
         check(c_off["panic"] >= 1,
-              "breaking a Lock frightens the Keeper", f"panic {c_off['panic']}")
+              "breaking a Lock frightens the Heart", f"panic {c_off['panic']}")
 
         # ══ roster-mutating mechanics on a real board ═══════════════════════
         for enc_id, seed, turns, hp, want, label in [
             ("ht-scare-names", 3, 40, 800, ["memory-echo"],
-             "the Unknown Stone really summons a Memory Echo"),
+             "the Blank Portrait really summons a Faded Figure"),
             ("ht-scare-sanctuary", 4, 30, 800,
              ["safety-system", "comfort-system", "routine-system"],
-             "Perfect Sanctuary really puts its three Systems on the board"),
+             "Hearth Guardian really puts its three Systems on the board"),
             ("ht-boss", 5, 40, 2000,
              ["shelter-lock", "routine-lock", "observation-lock", "return-lock"],
-             "the Keeper really puts its four Locks on the board"),
+             "the Heart really puts its four Locks on the board"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             missing = [w for w in want if w not in r["appeared"]]
@@ -512,28 +513,29 @@ async def main(a):
             check(not r["warns"], f"{enc_id}: the engine logged no warnings",
                   "; ".join(r["warns"][:2]) or "clean")
 
-        r = await page.evaluate(FIGHT, ["ht-scare-remembers", 6, 40, 800])
-        check(any(x.startswith("memories:") for x in r["rules"]),
-              "House Remembers publishes its Memory Cycle on the rules strip",
-              str(r["rules"][:3]))
+        # The final roster (2026-12-12) dropped the Big Scare this used to fight
+        # (and its Memory Cycle with it), so what is checked now is the drop.
+        check(not s["dropped"],
+              "the dropped Big Scare's encounter is gone from the region",
+              ", ".join(s["dropped"]) or "gone")
 
-        # ══ the Namekeeper's Named Trick ════════════════════════════════════
+        # ══ the Homing Compass's Named Trick ════════════════════════════════════
         n_left = await page.evaluate(NAMEKEEPER, [False])
         n_played = await page.evaluate(NAMEKEEPER, [True])
-        check(n_left.get("name"), "the Namekeeper names a Trick in hand",
+        check(n_left.get("name"), "the Homing Compass names a Trick in hand",
               str(n_left.get("name")))
         check(n_left.get("filed") is True,
               "an unplayed Named Trick is filed back on TOP of the draw pile",
               json.dumps({k: n_left.get(k) for k in ("name", "filed")}))
         check(n_played.get("filed") is False and n_played.get("lostCourage", 0) >= 4,
               "CONTROL: play the Named Trick instead and it is NOT filed — it "
-              "costs the Namekeeper 4 Courage",
+              "costs the Homing Compass 4 Courage",
               json.dumps({k: n_played.get(k) for k in ("filed", "lostCourage")}))
         check(n_played.get("swung", 0) > n_left.get("swung", 0),
-              "and Recognized is paid for: the Namekeeper's next attack swings harder",
+              "and Recognized is paid for: the Homing Compass's next attack swings harder",
               f"left it {n_left.get('swung')} -> played it {n_played.get('swung')}")
 
-        # ══ the Keeper, all three phases ════════════════════════════════════
+        # ══ the Heart, all three phases ════════════════════════════════════
         k = await page.evaluate(KEEPER)
         check(k["locksAtStart"] == 4, "phase one opens with four Locks", json.dumps(k)[:120])
         check(k["phaseTwo"] == 2, "at 350 Courage it turns to phase two", f"phase {k['phaseTwo']}")
@@ -547,10 +549,10 @@ async def main(a):
               "and Open Heart really is 15% more damage taken",
               f"20 dealt -> {k['dealtUnderOpenHeart']} taken")
 
-        # ══ House Pulse arms its buff BEFORE the intent is drawn ════════════
+        # ══ Forever Rocker arms its buff BEFORE the intent is drawn ════════════
         r = await page.evaluate(PULSE)
         check(r["beating"] is True,
-              "the House Pulse's Heartbeat reaches the rest of the formation",
+              "the Forever Rocker's Heartbeat reaches the rest of the formation",
               json.dumps(r))
 
         # ══ Belonging, the rule that could not fire ════════════════════════
@@ -565,7 +567,7 @@ async def main(a):
               "the two boards really do differ in what the seat was holding",
               f"holding {holding['held']}, empty {empty['held']}")
         check(holding["guardAfter"] - empty["guardAfter"] == 8,
-              "ending the turn holding 2 or more really does hand the Keeper "
+              "ending the turn holding 2 or more really does hand the Heart "
               "exactly 8 more Guard than ending it empty-handed",
               f"{holding['guardAfter']} vs {empty['guardAfter']}")
 

@@ -253,11 +253,11 @@ const MOTIF = {
      never wrong and is never specific either — a filing cabinet that drifts
      reads as a ghost rather than as furniture. These are the motifs the
      chapter's own descriptions ask for: the house's things move like things. */
-  housekeeper: 'stoop', warden: 'stoop', 'keeper-small': 'stoop', keeper: 'stoop',
-  'memory-animal': 'pounce', system: 'pounce',
+  'return-chute': 'stoop', warden: 'stoop', 'the-heart': 'stoop',
+  'possessed-portrait': 'pounce', system: 'pounce',
   cabinet: 'lunge',
-  'quiet-room': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
-  'house-remembers': 'ripple', sprout: 'ripple',
+  'constant-embrace': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
+  sprout: 'ripple',
   pulse: 'drift', welcome: 'drift',
   /* The Grand Study and Library, for the same reason the Heart's are here: the
      body archetype is never wrong and never specific, and half this region's

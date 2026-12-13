@@ -29,7 +29,7 @@ their ids are arguments, so the string `id:` never appears beside them. Half the
 bug was invisible to the check written to find it.
 
 Comparing `a.id` to a VARIABLE is fine and common — that is how an enemy
-remembers one specific instance, which the Sanctuary Warden does on purpose — so
+remembers one specific instance, which the Sanctuary Door does on purpose — so
 only literals are reported.
 
 Exit 0 only when the count is zero.

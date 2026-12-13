@@ -65,7 +65,7 @@ export const GREENHOUSE_STATUSES = [
      * §5, on the HOST. The Ivy's half — taking 50% of what the host takes —
      * cannot live here, because a status hook cannot reach another actor. The
      * Ivy books it in its own `onPlayerTurnEnd`, the way Blanket Blob settles
-     * Cover and the Sanctuary Warden settles its redirect.
+     * Cover and the Sanctuary Door settles its redirect.
      */
     id: 'entwined', name: 'Entwined', kind: 'buff', icon: 'vine',
     desc: 'Wrapped in Creeping Ivy: 5 Guard at the start of its turn, and 2 more attack damage.',

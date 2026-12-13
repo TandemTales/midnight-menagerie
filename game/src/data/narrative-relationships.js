@@ -81,23 +81,23 @@ export const COMPANION_STORIES = {
 export const GATE_ENDING = {
  id:'END-GATE', title:'Both ways',
  lines:[
-  {speaker:'The Keeper',text:'If I leave it open… something could happen.'},
+  {speaker:'The Heart',text:'If I leave it open… something could happen.'},
   'Outside, wind bends the grass. Inside, the little beds are warm. A water bowl waits beside the gate.',
-  {speaker:'The Keeper',text:'I can keep the beds. I can keep the light on.'},
- ], recap:'The Keeper is ready to open the gate. The warm beds and water will remain for visitors.',
+  {speaker:'The Heart',text:'I can keep the beds. I can keep the light on.'},
+ ], recap:'The Heart is ready to open the gate. The warm beds and water will remain for visitors.',
  choices:[
   {id:'END-GATE-hold',label:'Hold the gate steady.',lines:[
-    'The Keeper lifts the latch. You hold the gate while a small animal goes out. Another stays on a cushion.',
+    'The Heart lifts the latch. You hold the gate while a small animal goes out. Another stays on a cushion.',
     'You let go. The first animal returns, pushes the gate open from outside, and drinks. The latch stays up.',
-    {speaker:'The Keeper',text:'No more reaching into other homes. This one will be here if they want it.'}],recap:'You steadied the gate. One animal stayed; another left and opened it from outside to return. The Keeper will welcome visitors, not collect them.'},
+    {speaker:'The Heart',text:'No more reaching into other homes. This one will be here if they want it.'}],recap:'You steadied the gate. One animal stayed; another left and opened it from outside to return. The Heart will welcome visitors, not collect them.'},
   {id:'END-GATE-water',label:'Set the bowl beside the path.',lines:[
-    'You move the bowl clear of the doorway. The Keeper lifts the latch, and a small animal goes outside.',
+    'You move the bowl clear of the doorway. The Heart lifts the latch, and a small animal goes outside.',
     'Another stays curled on a cushion. The first returns, pushes the gate open from outside, and finds the bowl.',
-    {speaker:'The Keeper',text:'No more reaching into other homes. There can be water without a lock.'}],recap:'You moved the water bowl. One animal stayed; another left and opened the gate from outside to return. The Keeper will offer care without collecting animals.'},
+    {speaker:'The Heart',text:'No more reaching into other homes. There can be water without a lock.'}],recap:'You moved the water bowl. One animal stayed; another left and opened the gate from outside to return. The Heart will offer care without collecting animals.'},
   {id:'END-GATE-space',label:'Leave room for the animals.',lines:[
-    'You step aside. The Keeper lifts the latch. One animal goes out; another stays on a cushion.',
+    'You step aside. The Heart lifts the latch. One animal goes out; another stays on a cushion.',
     'The first returns and pushes the gate open from outside. It drinks, then settles where it chooses.',
-    {speaker:'The Keeper',text:'No more reaching into other homes. I can wait here.'}],recap:'You left room. One animal stayed; another left and opened the gate from outside to return. The Keeper will wait for visitors.'},
+    {speaker:'The Heart',text:'No more reaching into other homes. I can wait here.'}],recap:'You left room. One animal stayed; another left and opened the gate from outside to return. The Heart will wait for visitors.'},
  ],
 };
 

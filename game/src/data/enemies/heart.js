@@ -8,8 +8,8 @@
  * §1 is explicit that the Heart SYNTHESISES ideas the player has already
  * learned rather than introducing another standalone subsystem, so almost
  * nothing here is a new verb. What is new is that half of these enemies are
- * genuinely trying to help. The Housekeeper's Put That Back sometimes improves
- * your hand. Old Welcome really does give you a Nerve and a card. The Sanctuary
+ * genuinely trying to help. The Return Chute's Put That Back sometimes improves
+ * your hand. Welcoming Chair really does give you a Nerve and a card. The Sanctuary
  * Warden reduces violence in both directions. None of that is a trick — it is
  * the argument the region is making, and the player is meant to keep noticing
  * that accepting it is what makes the fight longer.
@@ -72,7 +72,7 @@ export const HEART_STATUSES = [
      * be able to clear the protection for the whole table.
      */
     id: 'sanctuary', name: 'Sanctuary', kind: 'buff', icon: 'sanctuary',
-    desc: 'Gains 6 Guard at the start of its turn. The first {n} Attack damage from each Kid each turn is taken by its Warden instead, and Calms it.',
+    desc: 'Gains 6 Guard at the start of its turn. The first {n} Attack damage from each Kid each turn is taken by its Sanctuary Door instead, and Calms it.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       onTurnStart: (ctx) => ctx.block(ctx.actor, 6),
@@ -101,18 +101,18 @@ export const HEART_STATUSES = [
   },
   {
     /**
-     * A MARKER, deliberately hookless. The bonus is read by the Namekeeper's
+     * A MARKER, deliberately hookless. The bonus is read by the Homing Compass's
      * own `damageFn`, which is what makes the intent tell the truth about it —
      * a `modifyDamageTaken` hook here would also fire for every OTHER enemy on
      * the board, and "Recognized" is one filing cabinet knowing your name.
      */
-    id: 'recognized', name: 'Recognized', kind: 'debuff', icon: 'nameplate',
-    desc: "The Namekeeper's next damaging attack deals {n} more damage. Then Recognized ends.",
+    id: 'recognized', name: 'Bearing Taken', kind: 'debuff', icon: 'nameplate',
+    desc: "The Homing Compass's next damaging attack deals {n} more damage. Then Bearing Taken ends.",
     decay: 'never', stacks: false, max: 1,
   },
   {
     /**
-     * Old Welcome's bill, arriving one turn after the hospitality. Both halves
+     * Welcoming Chair's bill, arriving one turn after the hospitality. Both halves
      * are real: 6 Guard is worth having and the third Trick costing more is
      * worth planning around, which is the whole enemy in one status.
      */
@@ -127,7 +127,7 @@ export const HEART_STATUSES = [
   },
   {
     /**
-     * Perfect Sanctuary's Comfort System, which recovers 2 Courage for you and
+     * Hearth Guardian's Comfort System, which recovers 2 Courage for you and
      * takes 3 off your first Attack. `frightened` is the same SHAPE (next
      * Attack is weaker, then it goes) but the wrong number — 25% rather than a
      * flat 3 — and using it would have quietly re-costed the whole encounter.
@@ -142,8 +142,8 @@ export const HEART_STATUSES = [
   },
   {
     /**
-     * The Safety Argument's other half (§43). Softened's twin at the Keeper's
-     * number rather than Perfect Sanctuary's — a shared status at one value
+     * The Safety Argument's other half (§43). Softened's twin at the Heart's
+     * number rather than Hearth Guardian's — a shared status at one value
      * would have quietly re-costed one of the two encounters, and which one
      * would depend on which file was edited last.
      */
@@ -157,7 +157,8 @@ export const HEART_STATUSES = [
   },
   {
     /**
-     * House Remembers' Weather Memory. The mirror image of `seam-pinch`, and
+     * A Weather Memory (its enemy left the final roster; the status is still
+     * registered). The mirror image of `seam-pinch`, and
      * the spend rides in `modifyBlockGain` for the same reason it does there:
      * previews resolve against `engine.clone()`, so consuming it here cannot
      * spend the real one on a hover.
@@ -169,19 +170,19 @@ export const HEART_STATUSES = [
   },
   {
     id: 'systole', name: 'Systole', kind: 'buff', icon: 'pulse-up',
-    desc: 'The House Pulse is contracting. This enemy deals {n} more attack damage.',
+    desc: 'The Forever Rocker is contracting. This enemy deals {n} more attack damage.',
     decay: 'never', stacks: true, max: 1,
     hooks: { modifyDamageDealt: (amt, ctx) => amt + (ctx.stacks || 2) },
   },
   {
     id: 'diastole', name: 'Diastole', kind: 'buff', icon: 'pulse-down',
-    desc: 'The House Pulse is filling. This enemy gains 5 Guard at the start of its turn.',
+    desc: 'The Forever Rocker is filling. This enemy gains 5 Guard at the start of its turn.',
     decay: 'never', stacks: false, max: 1,
     hooks: { onTurnStart: (ctx) => ctx.block(ctx.actor, 5) },
   },
   {
     id: 'resonance', name: 'Resonance', kind: 'buff', icon: 'resonance',
-    desc: 'A Name Stone has been destroyed. Scheduled damage +{n}, scheduled Guard +{m}.',
+    desc: 'A Memory Gallery portrait has been broken, and its figure walked into this one. Scheduled damage +{n}, scheduled Guard +{m}.',
     decay: 'never', stacks: true,
   },
   {
@@ -203,9 +204,9 @@ export const HEART_STATUSES = [
 /**
  * "The Nth Trick each turn costs 1 more (or less) Nerve."
  *
- * The Heart's single most repeated sentence: the Perfect Keeper, the Missing
- * Pet Stone, Perfect Sanctuary's Routine System, the Routine Lock and two of
- * the Keeper's House Arguments all print a version of it. One implementation,
+ * The Heart's single most repeated sentence: the Missing
+ * Pet’s Portrait, Hearth Guardian's Mantel Clock, the Routine Lock and two of
+ * the Heart's House Arguments all print a version of it. One implementation,
  * so all of them behave identically and there is one place to be wrong.
  *
  * THREE THINGS THIS HAS TO GET RIGHT.
@@ -259,36 +260,36 @@ function lastDiscard(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Housekeeper — restoration support (§4)
+// 1. Return Chute — restoration support (§4)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * It attacks disorder itself, and disorder includes the player's discard pile.
  *
  * ORDER IS A COUNTER WITH A HOOK, which is unusual here and deliberate. The
- * design says "Each Order grants 2 Guard WHENEVER Housekeeper gains Guard", not
- * "whenever it Guards itself" — House Pulse's Diastole and a Warden's Sanctuary
+ * design says "Each Order grants 2 Guard WHENEVER Return Chute gains Guard", not
+ * "whenever it Guards itself" — Forever Rocker's Diastole and a Warden's Sanctuary
  * both feed it. So the counter is the display and a `modifyBlockGain` hook
  * installed at spawn is the rule. It is filtered by actor id, because
  * `actorHooks` hands every extra hook to every actor.
  *
  * TIDY UP IS USUALLY THE 8 GUARD BRANCH, and that is the design's own fallback
  * ("If nothing exists: Gain 8 Guard"). Heart formations field few objects for
- * it to clear — it has real work in the Hall of Names and beside House
+ * it to clear — it has real work in the Memory Gallery and beside House
  * Remembers' Sprout, and in a plain Scuffle it mostly stands there tidying
  * nothing, which is exactly what §4 describes.
  */
-export const housekeeper = {
-  id: 'housekeeper',
-  name: 'Housekeeper',
+export const returnChute = {
+  id: 'return-chute',
+  name: 'Return Chute',
   region: REGION,
   tier: 'normal',
   role: 'support',
   hp: [42, 42],
-  silhouette: 'housekeeper',
+  silhouette: 'return-chute',
   palette: ['#efeae0', '#b9ae9a', '#5c5346'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.1,
-  lore: 'Folded sheets and dusting cloths around a set of polished wooden hands. It has been putting things back for a very long time.',
+  lore: 'A small wooden return cabinet with a brass flap. Toys and belongings come out of it, travel a little way, and get pulled back through the flap by something nobody can see. It has been putting things back for a very long time.',
 
   onSpawn(c) {
     const selfId = c.self.id;
@@ -300,8 +301,8 @@ export const housekeeper = {
 
   moves: {
     'tidy-up': {
-      id: 'tidy-up', name: 'Tidy Up', intent: Intent.DEFEND, blockFn: (c) => (remnant(c) ? 0 : 8),
-      tell: 'It looks around for something that is out of place.',
+      id: 'tidy-up', name: 'Pull It Back', intent: Intent.DEFEND, blockFn: (c) => (remnant(c) ? 0 : 8),
+      tell: 'Its flap lifts, looking for something that is out of place.',
       effect(c) {
         const junk = remnant(c);
         if (junk) {
@@ -315,7 +316,7 @@ export const housekeeper = {
     },
     'put-that-back': {
       id: 'put-that-back', name: 'Put That Back', intent: Intent.DEBUFF,
-      tell: 'It picks the last thing you dropped up off the floor.',
+      tell: 'The last thing you dropped slides across the floor toward its flap.',
       /**
        * "This is intentionally not always harmful" (§4). It costs you the
        * choice of when that Trick comes back and hands you a fresh one, and
@@ -332,14 +333,14 @@ export const housekeeper = {
       },
     },
     'feather-duster': {
-      id: 'feather-duster', name: 'Feather Duster', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'One wooden hand comes round in a wide, unhurried arc.',
+      id: 'feather-duster', name: 'Flap Snap', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'The brass flap snaps open and shut, hard.',
       effect(c) { hitPlayer(c, 8); },
     },
     'everything-in-its-place': {
       id: 'everything-in-its-place', name: 'Everything in Its Place',
       intent: Intent.DEFEND, blockFn: (c) => 9 + 2 * cnt(c, 'order'),
-      tell: 'It squares up the whole room, itself included.',
+      tell: 'Everything that wandered off is pulled back through the flap, itself included.',
       effect(c) {
         c.block(c.self, 9 + 2 * cnt(c, 'order'));
         const friend = allies(c)[0];
@@ -362,13 +363,13 @@ export const housekeeper = {
   },
 };
 
-/** A summoned board object this Housekeeper would tidy away. */
+/** A summoned board object this Return Chute would tidy away. */
 function remnant(c) {
   return allies(c).find(a => isAlive(a) && a.def && a.def.remnant) || null;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Memory Animal — behavioural echo (§5)
+// 2. Possessed Portrait — behavioural echo (§5)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * It is not a trapped animal. It is a memory of one, and defeating it harms
@@ -382,18 +383,18 @@ function remnant(c) {
  * in `onPlayerTurnEnd` and only READ in `nextMove`, which is what keeps
  * `nextMove` pure.
  */
-export const memoryAnimal = {
-  id: 'memory-animal',
-  name: 'Memory Animal',
+export const possessedPortrait = {
+  id: 'possessed-portrait',
+  name: 'Possessed Portrait',
   region: REGION,
   tier: 'normal',
   role: 'adaptive',
   hp: [38, 38],
-  silhouette: 'memory-animal',
+  silhouette: 'possessed-portrait',
   palette: ['#bcd8e8', '#7fa8c4', '#3d5c73'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 0.9,
-  lore: 'The outline of an animal, running the same circuit it has always run. Nothing is inside it.',
+  lore: 'A framed portrait whose painted face keeps changing expression, always to answer whatever you did last.',
 
   onPlayerTurnEnd(c) {
     const first = played(c)[0];
@@ -402,34 +403,34 @@ export const memoryAnimal = {
 
   moves: {
     'remembered-pounce': {
-      id: 'remembered-pounce', name: 'Remembered Pounce', intent: Intent.ATTACK, damage: 11, hits: 1,
-      tell: 'It remembers being fast.',
+      id: 'remembered-pounce', name: 'A Fierce Look', intent: Intent.ATTACK, damage: 11, hits: 1,
+      tell: 'The painted face turns fierce.',
       effect(c) { hitPlayer(c, 11); },
     },
     'remembered-shelter': {
-      id: 'remembered-shelter', name: 'Remembered Shelter', intent: Intent.ATTACK_DEFEND,
+      id: 'remembered-shelter', name: 'A Guarded Look', intent: Intent.ATTACK_DEFEND,
       damage: 4, hits: 1, block: 12,
-      tell: 'It remembers somewhere safe, and puts its back to it.',
+      tell: 'The painted face turns guarded, and the frame sets itself square.',
       effect(c) { c.block(c.self, 12); hitPlayer(c, 4); },
     },
     'remembered-habit': {
-      id: 'remembered-habit', name: 'Remembered Habit', intent: Intent.ATTACK_BUFF,
+      id: 'remembered-habit', name: 'A Knowing Look', intent: Intent.ATTACK_BUFF,
       damage: 5, hits: 1,
       damageFn: (c) => 5 + 2 * Math.min(cnt(c, 'memory') + 1, memoryCap(c)),
-      tell: 'It remembers doing this before. It is getting better at it.',
+      tell: 'The painted face looks as if it knows what you will do. It is getting better at it.',
       effect(c) {
         addCnt(c, 'memory', 1, memoryCap(c));
         hitPlayer(c, 5 + 2 * cnt(c, 'memory'));
       },
     },
     'waiting-memory': {
-      id: 'waiting-memory', name: 'Waiting Memory', intent: Intent.DEFEND, block: 8,
-      tell: 'It waits by the door, the way it always did.',
+      id: 'waiting-memory', name: 'A Patient Look', intent: Intent.DEFEND, block: 8,
+      tell: 'The painted face waits, patiently, the way it always did.',
       effect(c) { c.block(c.self, 8); },
     },
     'familiar-sound': {
-      id: 'familiar-sound', name: 'Familiar Sound', intent: Intent.ATTACK, damage: 7, hits: 1,
-      tell: 'Something in the walls makes a noise it knows.',
+      id: 'familiar-sound', name: 'A Familiar Face', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'For a moment the painted face is one you know.',
       effect(c) { hitPlayer(c, 7); mem(c).memory = null; },
     },
   },
@@ -458,7 +459,7 @@ export const memoryAnimal = {
 function memoryCap(c) { return flag(c, 'memoryCap', 3); }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 3. Sanctuary Warden — protective control (§6)
+// 3. Sanctuary Door — protective control (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The protection is genuinely useful to the protected target. It also makes
@@ -471,9 +472,9 @@ function memoryCap(c) { return flag(c, 'memoryCap', 3); }
  * protected enemy, the Warden's Courage drops instead, and the enemy they were
  * hitting comes out of it Calmed.
  */
-export const sanctuaryWarden = {
-  id: 'sanctuary-warden',
-  name: 'Sanctuary Warden',
+export const sanctuaryDoor = {
+  id: 'sanctuary-door',
+  name: 'Sanctuary Door',
   region: REGION,
   tier: 'normal',
   role: 'protector',
@@ -482,7 +483,7 @@ export const sanctuaryWarden = {
   palette: ['#f6f4ef', '#cfc7b6', '#6f7f86'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
   scale: 1.15,
-  lore: 'A white wooden figure with padded arms and a small gate built into its chest. The gate opens inward.',
+  lore: 'A tall locked door whose bolts, chains and locks work by themselves. It opens only inward.',
 
   onPlayerTurnEnd(c) {
     // 1. Break Sanctuary if the player hit the Warden hard enough this turn.
@@ -508,8 +509,8 @@ export const sanctuaryWarden = {
 
   moves: {
     'provide-shelter': {
-      id: 'provide-shelter', name: 'Provide Shelter', intent: Intent.DEFEND_BUFF, block: 6,
-      tell: 'The gate in its chest opens, and it looks for someone to put behind it.',
+      id: 'provide-shelter', name: 'Open to Shelter', intent: Intent.DEFEND_BUFF, block: 6,
+      tell: 'It swings open, and looks for someone to put behind it.',
       applies: [{ id: 'sanctuary', stacks: 1, to: 'enemy' }],
       effect(c) {
         c.block(c.self, 6);
@@ -524,13 +525,13 @@ export const sanctuaryWarden = {
       },
     },
     'gentle-push': {
-      id: 'gentle-push', name: 'Gentle Push', intent: Intent.ATTACK, damage: 9, hits: 1,
-      tell: 'A padded arm moves you back towards where it thinks you should be.',
+      id: 'gentle-push', name: 'Door Nudge', intent: Intent.ATTACK, damage: 9, hits: 1,
+      tell: 'It nudges you back towards where it thinks you should be.',
       effect(c) { hitPlayer(c, 9); },
     },
     'remain-here': {
-      id: 'remain-here', name: 'Remain Here', intent: Intent.DEFEND, block: 12,
-      tell: 'It settles its weight and does not intend to move again.',
+      id: 'remain-here', name: 'Bolts and Chains', intent: Intent.DEFEND, block: 12,
+      tell: 'Every bolt and chain on it slides home at once.',
       effect(c) {
         c.block(c.self, 12);
         const ward = wardOf(c);
@@ -563,25 +564,25 @@ function wardOf(c) {
   return allies(c).find(a => isAlive(a) && a.id === id) || null;
 }
 /**
- * "Sanctuary Warden cannot protect House Pulse during the first round of
+ * "Sanctuary Door cannot protect Forever Rocker during the first round of
  * combat" (§15). The Pulse buffs the whole formation, so sheltering it on turn
  * one makes the opening unreadable.
  */
 function pickWard(c) {
   const pool = allies(c).filter(a => isAlive(a) && !a.hasStatus?.('sanctuary'));
-  const legal = pool.filter(a => !(c.turn <= 1 && a.defId === 'house-pulse'));
-  const use = legal.length ? legal : pool.filter(a => a.defId !== 'house-pulse');
+  const legal = pool.filter(a => !(c.turn <= 1 && a.defId === 'forever-rocker'));
+  const use = legal.length ? legal : pool.filter(a => a.defId !== 'forever-rocker');
   if (!use.length) return null;
   // The one it can actually keep alive: highest current Courage.
   return use.reduce((best, a) => (!best || a.hp > best.hp ? a : best), null);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Namekeeper — Trick identity pressure (§7)
+// 4. Homing Compass — Trick identity pressure (§7)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Playing the Named Trick hurts Namekeeper but creates future danger. Refusing
- * the challenge gives Namekeeper defense but preserves safety." (§7.)
+ * "Playing the Named Trick hurts Homing Compass but creates future danger. Refusing
+ * the challenge gives Homing Compass defense but preserves safety." (§7.)
  *
  * ONE RECOGNIZED BONUS, NOT TWO. §7 prints both "Recognized: the next damaging
  * attack deals 4 additional damage" AND "I Know You: if Recognized deal 12,
@@ -592,9 +593,9 @@ function pickWard(c) {
  * and it reads that bonus like every other attack, which produces exactly the
  * 12 and the 8 the chapter prints for it.
  */
-export const namekeeper = {
-  id: 'namekeeper',
-  name: 'Namekeeper',
+export const homingCompass = {
+  id: 'homing-compass',
+  name: 'The Homing Compass',
   region: REGION,
   tier: 'normal',
   role: 'controller',
@@ -603,12 +604,12 @@ export const namekeeper = {
   palette: ['#7a5c3a', '#c8a465', '#efe3c8'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 1.05,
-  lore: 'A floating filing cabinet under a hundred engraved nameplates. Two of the drawers have your names on them.',
+  lore: 'A huge antique brass compass in an ornate wooden frame. Its needle will not point north: it keeps turning back toward a tiny engraving of the mansion. It opens like a book.',
 
   /**
    * THE NAME IS CHOSEN AT THE START OF YOUR TURN, NOT DURING THE ENEMY PHASE.
    *
-   * §7 says "Namekeeper chooses one Trick in the player's hand", and Call Your
+   * §7 says "Homing Compass chooses one Trick in the player's hand", and Call Your
    * Name resolves on the enemy turn — by which point the hand has been
    * discarded and there is nothing to choose. Driven against the real engine
    * the move took its empty-hand fallback every single time and no Trick was
@@ -647,8 +648,8 @@ export const namekeeper = {
     mem(c).named = pick;
     c.announceRule({
       id: `named:${c.self.id}`,
-      name: `Named: ${pick.name}`,
-      text: 'Play it and the Namekeeper loses 4 Courage, but it will know you. Leave it and it goes back on top of your draw pile and the Namekeeper gains 7 Guard.',
+      name: `Bearing: ${pick.name}`,
+      text: 'Play it and the Homing Compass loses 4 Courage, but it will have your bearing. Leave it and it homes back to the top of your draw pile and the Homing Compass gains 7 Guard.',
     });
   },
 
@@ -659,11 +660,11 @@ export const namekeeper = {
     if (wasPlayed) {
       c.loseHp(c.self, 4);
       mem(c).recognizeNext = true;          // applied at `onPlayerReady` — see above
-      c.say(`It writes your name down. ${named.name} was yours.`, 'warn');
+      c.say(`The needle settles. ${named.name} was yours.`, 'warn');
     } else {
       c.moveCardTo(named.uid, 'draw', { top: true });
       c.block(c.self, 7);
-      c.say(`${named.name} is filed back on top.`, 'warn');
+      c.say(`${named.name} homes back to the top.`, 'warn');
     }
     mem(c).named = null;
     c.clearRules(`named:${c.self.id}`);
@@ -671,8 +672,8 @@ export const namekeeper = {
 
   moves: {
     'call-your-name': {
-      id: 'call-your-name', name: 'Call Your Name', intent: Intent.DEFEND_DEBUFF, block: 4,
-      tell: 'A drawer slides open. Whatever is in it has your handwriting on it.',
+      id: 'call-your-name', name: 'Take a Bearing', intent: Intent.DEFEND_DEBUFF, block: 4,
+      tell: 'The lid opens, and the needle swings round to one of your Tricks.',
       effect(c) {
         // The Name lands at the start of your turn — see `onPlayerTurnStart`.
         mem(c).naming = true;
@@ -680,20 +681,20 @@ export const namekeeper = {
       },
     },
     'registry-slam': {
-      id: 'registry-slam', name: 'Registry Slam', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'registry-slam', name: 'Needle Swing', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + recognizedBonus(c),
-      tell: 'Every drawer shuts at once.',
+      tell: 'The needle swings round, hard.',
       effect(c) { hitPlayer(c, 8 + recognizedBonus(c)); spendRecognized(c); },
     },
     'i-know-you': {
-      id: 'i-know-you', name: 'I Know You', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'i-know-you', name: 'True Heading', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => 12 + recognizedBonus(c),
-      tell: 'It says the name again, and this time it is sure.',
+      tell: 'The needle stops dead, and this time it is sure.',
       effect(c) { hitPlayer(c, 12 + recognizedBonus(c)); spendRecognized(c); },
     },
     'file-away': {
-      id: 'file-away', name: 'File Away', intent: Intent.DEFEND, block: 10,
-      tell: 'It closes itself around its own paperwork.',
+      id: 'file-away', name: 'Close the Lid', intent: Intent.DEFEND, block: 10,
+      tell: 'It shuts its lid over its own face.',
       effect(c) { c.block(c.self, 10); },
     },
   },
@@ -706,7 +707,7 @@ export const namekeeper = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 6) {
       h.flags.recognized = 6;
-      h.notes.push("Haunt 6: Recognized adds 6 damage instead of 4.");
+      h.notes.push("Haunt 6: Bearing Taken adds 6 damage instead of 4.");
     }
     return h;
   },
@@ -719,10 +720,10 @@ function spendRecognized(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Quiet Room — rule pressure (§8)
+// 5. Constant Embrace — rule pressure (§8)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "The Quiet Room does not say: you cannot play more Tricks. It says: you can,
+ * "The Constant Embrace does not say: you cannot play more Tricks. It says: you can,
  * but the room responds." (§8.) That distinction is the region's rule-design
  * contract and it is why Noise is a consequence rather than a restriction —
  * nothing here ever refuses a card.
@@ -730,18 +731,18 @@ function spendRecognized(c) {
  * The thresholds are the 4th and the 6th Trick of the turn, counted across the
  * whole table, and Haunt 7 moves the second one to the 5th.
  */
-export const quietRoom = {
-  id: 'quiet-room',
-  name: 'Quiet Room',
+export const constantEmbrace = {
+  id: 'constant-embrace',
+  name: 'Constant Embrace',
   region: REGION,
   tier: 'normal',
   role: 'rule',
   hp: [50, 50],
-  silhouette: 'quiet-room',
+  silhouette: 'constant-embrace',
   palette: ['#d9d2c4', '#a39782', '#4a4238'],
   shape: { body: 'squat', limbs: 0, eyes: 1 },
   scale: 1.3,
-  lore: 'The door shuts, padding grows across the walls, and a face appears somewhere underneath the wallpaper.',
+  lore: 'An empty knitted cardigan floating upright. Its sleeves reach out into an enormous hug, then stay wrapped tight around nothing.',
 
   onCombatStart(c) { announceQuiet(c); },
   onSpawn(c) { announceQuiet(c); },
@@ -753,24 +754,24 @@ export const quietRoom = {
     if (cnt(c, 'noise') >= 2) return;
     addCnt(c, 'noise', 1, 2);
     c.block(c.self, 6);
-    c.say('The room does not like that.', 'warn');
+    c.say('The sleeves tighten. It does not like that.', 'warn');
   },
 
   onPlayerTurnStart(c) { setCnt(c, 'noise', 0); },
 
   moves: {
     'soft-walls': {
-      id: 'soft-walls', name: 'Soft Walls', intent: Intent.DEFEND, block: 12,
-      tell: 'The padding thickens.',
+      id: 'soft-walls', name: 'Wrap Up', intent: Intent.DEFEND, block: 12,
+      tell: 'It wraps its sleeves round itself, twice.',
       effect(c) { c.block(c.self, 12); },
     },
     'please-settle-down': {
       id: 'please-settle-down', name: 'Please Settle Down', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'The walls lean in a little.',
+      tell: 'The sleeves lean in a little.',
       effect(c) { hitPlayer(c, 8); },
     },
     'too-much': {
-      id: 'too-much', name: 'Too Much', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'too-much', name: 'Squeeze', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + 3 * cnt(c, 'noise'),
       tell: 'It has been counting.',
       effect(c) { hitPlayer(c, 7 + 3 * cnt(c, 'noise')); setCnt(c, 'noise', 0); },
@@ -793,14 +794,14 @@ function announceQuiet(c) {
   const second = flag(c, 'secondNoise', 6);
   c.announceRule({
     id: `quiet:${c.self.id}`,
-    name: 'Quiet Please',
-    text: `Play as many Tricks as you like. The ${ordinal(4)} and ${ordinal(second)} each turn make Noise: the room gains 6 Guard, and its next damaging move gains 3 damage per Noise.`,
+    name: 'Hush Now',
+    text: `Play as many Tricks as you like. The ${ordinal(4)} and ${ordinal(second)} each turn make Noise: the embrace gains 6 Guard, and its next damaging move gains 3 damage per Noise.`,
   });
 }
 const ordinal = (n) => ['0th', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][n] || `${n}th`;
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. House Pulse — formation amplifier (§9)
+// 6. Forever Rocker — formation amplifier (§9)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "This is the house itself participating in ordinary combat." (§9.)
@@ -813,9 +814,9 @@ const ordinal = (n) => ['0th', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', 
  * thing this game's intents may never do (see the Rising Batter's note in the
  * Kitchens for the time that happened).
  */
-export const housePulse = {
-  id: 'house-pulse',
-  name: 'House Pulse',
+export const foreverRocker = {
+  id: 'forever-rocker',
+  name: 'The Forever Rocker',
   region: REGION,
   tier: 'normal',
   role: 'amplifier',
@@ -824,7 +825,7 @@ export const housePulse = {
   palette: ['#5c8fb0', '#8fd0e8', '#23364a'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.85,
-  lore: 'Wood, plumbing, wallpaper, roots and wire knotted around a blue light, contracting on a slow and even beat.',
+  lore: 'An enormous upholstered rocking chair that never stops rocking. Each swing back shows the dent of somebody sitting in it; each swing forward drops a smaller rocking chair beneath it that folds back in before the next.',
 
   onSpawn(c) { setCnt(c, 'systole', 1); announcePulse(c); },
 
@@ -839,18 +840,18 @@ export const housePulse = {
 
   moves: {
     beat: {
-      id: 'beat', name: 'Beat', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'beat', name: 'Rock Forward', intent: Intent.ATTACK, damage: 5, hits: 1,
       // Beat FLIPS the Heartbeat, so what the intent must promise is the state
       // the formation will be in afterwards, not the one it is in now.
       appliesFn: (c) => (allies(c).length
         ? [{ id: cnt(c, 'systole') ? 'diastole' : 'systole', stacks: 1, to: 'allies' }] : []),
-      tell: 'It contracts once, and the floorboards answer.',
+      tell: 'It rocks forward once, and the floorboards answer.',
       effect(c) { hitPlayer(c, 5); flip(c); },
     },
     quickening: {
-      id: 'quickening', name: 'Quickening', intent: Intent.BUFF,
+      id: 'quickening', name: 'Rock Faster', intent: Intent.BUFF,
       appliesFn: (c) => (allies(c).length ? [{ id: 'systole', stacks: 1, to: 'allies' }] : []),
-      tell: 'The beat speeds up and everything around it stands taller.',
+      tell: 'It rocks faster, and everything around it stands taller.',
       effect(c) {
         setCnt(c, 'systole', 1);
         for (const a of allies(c)) c.block(a, 4);
@@ -858,9 +859,9 @@ export const housePulse = {
       },
     },
     slowing: {
-      id: 'slowing', name: 'Slowing', intent: Intent.DEFEND, block: 10,
+      id: 'slowing', name: 'Rock Back', intent: Intent.DEFEND, block: 10,
       appliesFn: (c) => (allies(c).length ? [{ id: 'diastole', stacks: 1, to: 'allies' }] : []),
-      tell: 'The beat lengthens and the room fills up.',
+      tell: 'It rocks back, slowly, and the room fills up.',
       effect(c) { setCnt(c, 'systole', 0); c.block(c.self, 10); applyPulse(c); },
     },
   },
@@ -918,7 +919,7 @@ function announcePulse(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 7. Old Welcome — temptation and staying (§10)
+// 7. Welcoming Chair — temptation and staying (§10)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The Heart still gives the player real benefits. It simply keeps making
@@ -935,11 +936,11 @@ function announcePulse(c) {
  * That is a deviation from §10's literal Accept/Decline button and it is
  * deliberate: the same benefits, the same Stayed, the same escalation, made of
  * a decision the player takes rather than a dialog they dismiss. §15 asks that
- * "Old Welcome offers always display their full cost", which the rule does.
+ * "Welcoming Chair offers always display their full cost", which the rule does.
  */
-export const oldWelcome = {
-  id: 'old-welcome',
-  name: 'Old Welcome',
+export const welcomingChair = {
+  id: 'welcoming-chair',
+  name: 'Welcoming Chair',
   region: REGION,
   tier: 'normal',
   role: 'tempter',
@@ -948,7 +949,7 @@ export const oldWelcome = {
   palette: ['#b08e4e', '#e6d3a8', '#4a3a2a'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 1.0,
-  lore: 'An old brass welcome sign floating beside a comfortable armchair. The chair has been following you for some time.',
+  lore: 'A comfortable-looking armchair with a pet pillow on it. It has been following you for some time.',
 
   onPlayerTurnEnd(c) {
     if (!mem(c).offered) return;
@@ -976,14 +977,14 @@ export const oldWelcome = {
         c.announceRule({
           id: `sit:${c.self.id}`,
           name: 'Sit Down?',
-          text: 'End your turn with Nerve to spare and you sit: draw 1 Trick and gain 1 Stayed. Each Stayed gives Old Welcome 2 attack damage. At 3, you become Comfortable.',
+          text: 'End your turn with Nerve to spare and you sit: draw 1 Trick and gain 1 Stayed. Each Stayed gives Welcoming Chair 2 attack damage. At 3, you become Comfortable.',
         });
       },
     },
     'warm-welcome': {
-      id: 'warm-welcome', name: 'Warm Welcome', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'warm-welcome', name: 'Arm Bump', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + 2 * cnt(c, 'stayed'),
-      tell: 'The sign turns to face you, which is somehow the worst part.',
+      tell: 'A padded arm bumps you, kindly, which is somehow the worst part.',
       effect(c) { hitPlayer(c, 7 + 2 * cnt(c, 'stayed')); },
     },
     'fluff-the-cushion': {
@@ -1004,141 +1005,29 @@ export const oldWelcome = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 8. Perfect Keeper — advanced adaptive (§11)
-// ═════════════════════════════════════════════════════════════════════════════
-/**
- * "A compact preview of the Heart's final philosophy. Every action is
- * interpreted as evidence that the system knows what the player needs." (§11.)
- *
- * THE ASSESSMENT IS LIVE, AND THAT IS THE MECHANIC. §11: "the intended response
- * is determined by the first qualifying threshold reached DURING the turn. The
- * intent updates immediately when that happens. The player can therefore
- * manipulate it." So `nextMove` reads the turn in progress and stays pure —
- * `refreshIntents` re-runs it as the player plays, and the silhouette on screen
- * changes under their hands. That is the enemy.
- */
-export const perfectKeeper = {
-  id: 'perfect-keeper',
-  name: 'Perfect Keeper',
-  region: REGION,
-  tier: 'normal',
-  role: 'adaptive',
-  hp: [54, 54],
-  silhouette: 'keeper-small',
-  palette: ['#c9b79a', '#8a7355', '#efe9dd'],
-  shape: { body: 'tall-thin', limbs: 4, eyes: 2 },
-  scale: 1.2,
-  lore: 'Doors, blankets, food bowls, keys and polished wood assembled into something that means to look after you.',
-
-  onPlayerTurnStart(c) {
-    mem(c).guardGained = 0;
-    mem(c).damageDone = 0;
-  },
-
-  /**
-   * Guard the player raised this turn, which nothing else records.
-   *
-   * `onBoardEvent(c, ev)` — the event arrives as the SECOND argument and also
-   * on `c.boardEvent`; it is not `c.event`, and a strict ctx throws on a field
-   * no dispatch carries rather than quietly handing back undefined, which is
-   * how that gets caught.
-   */
-  onBoardEvent(c, ev) {
-    const e = ev || c.boardEvent || {};
-    if (e.type === 'block' && e.actor && e.actor.side === 'player') {
-      mem(c).guardGained = (mem(c).guardGained || 0) + (e.amount || 0);
-    }
-  },
-
-  moves: {
-    'you-need-shelter': {
-      id: 'you-need-shelter', name: 'You Need Shelter', intent: Intent.DEFEND, block: 15,
-      tell: 'It decides you have been out in it too long.',
-      effect(c) { c.block(c.self, 15); },
-    },
-    'you-need-encouragement': {
-      id: 'you-need-encouragement', name: 'You Need Encouragement', intent: Intent.ATTACK, damage: 13, hits: 1,
-      tell: 'It decides you have been hiding.',
-      effect(c) { hitPlayer(c, 13); },
-    },
-    'you-need-rest': {
-      id: 'you-need-rest', name: 'You Need Rest', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
-      tell: 'It decides you have been doing too much.',
-      effect(c) {
-        hitPlayer(c, 7);
-        costRule(c, {
-          id: 'rest', name: 'You Need Rest',
-          text: 'Your fourth Trick next turn costs 1 additional Nerve.',
-          steps: [[4, 1]],
-        });
-        mem(c).restUntil = (c.turn || 0) + 1;
-      },
-    },
-    'you-need-something': {
-      id: 'you-need-something', name: 'You Need Something', intent: Intent.ATTACK_DEFEND,
-      damage: 7, hits: 1, block: 8,
-      tell: 'It cannot tell what you need, so it offers a little of everything.',
-      effect(c) { c.block(c.self, 8); hitPlayer(c, 7); },
-    },
-    'check-again': {
-      id: 'check-again', name: 'Check Again', intent: Intent.DEFEND, block: 7,
-      tell: 'It starts the assessment over.',
-      effect(c) {
-        c.block(c.self, 7);
-        mem(c).guardGained = 0;
-        mem(c).damageDone = 0;
-        clearCostRule(c, 'rest');
-      },
-    },
-  },
-
-  /**
-   * Assess Need, resolve the response, Check Again, repeat (§11 Pattern).
-   * The assessment reads the turn IN PROGRESS, so the intent moves while the
-   * player is still playing — §11's "the player can therefore manipulate it".
-   */
-  nextMove: (c) => {
-    if ((c.history || []).length % 2 === 1) return 'check-again';
-    const dealt = c.self.damageTakenThisTurn || 0;
-    const guarded = mem(c).guardGained || 0;
-    const tricks = played(c).length;
-    if (dealt >= 18) return 'you-need-shelter';
-    if (guarded >= 15) return 'you-need-encouragement';
-    if (tricks >= 5) return 'you-need-rest';
-    return 'you-need-something';
-  },
-
-  hauntScaling(level) {
-    const h = hauntBase(level, 'normal');
-    if (level >= 1) h.notes.push('Courage +8%.');
-    return h;
-  },
-};
-
-// ═════════════════════════════════════════════════════════════════════════════
 // Summoned objects
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * The Unknown Stone's "Someone Else Stayed" (§20) and the Keeper's phase two
- * both put one of these on the board. `remnant: true` is what the Housekeeper's
+ * The Blank Portrait's "Someone Else Stayed" (§20) and the Heart's phase two
+ * both put one of these on the board. `remnant: true` is what the Return Chute's
  * Tidy Up looks for; `summonOnly: true` keeps it out of hand-written formations
  * and is checked by tests/heart/check.py, the same way the Kitchens gates
  * Doughlings.
  */
-export const memoryEcho = {
+export const fadedFigure = {
   id: 'memory-echo',
-  name: 'Memory Echo',
+  name: 'Faded Figure',
   region: REGION,
   tier: 'normal',
   role: 'spawn',
   hp: [20, 20],
-  silhouette: 'memory-animal',
+  silhouette: 'possessed-portrait',
   palette: ['#cfe4f0', '#93b6cd', '#4a6479'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 0.6,
   summonOnly: true,
   remnant: true,
-  lore: 'A fainter outline than the Memory Animal, running a shorter circuit. Somebody else stayed here once.',
+  lore: 'A faded figure stepped out of a blank portrait, running a short circuit. Somebody else stayed here once.',
 
   moves: {
     'echo-pounce': {
@@ -1158,9 +1047,9 @@ export const memoryEcho = {
 };
 
 export const HEART_ENEMIES = [
-  housekeeper, memoryAnimal, sanctuaryWarden, namekeeper,
-  quietRoom, housePulse, oldWelcome, perfectKeeper,
-  memoryEcho,
+  returnChute, possessedPortrait, sanctuaryDoor, homingCompass,
+  constantEmbrace, foreverRocker, welcomingChair,
+  fadedFigure,
 ];
 
 export { costRule, clearCostRule, lastDiscard, ordinal };

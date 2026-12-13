@@ -6,7 +6,7 @@
  * PART OF THE COLLECTION. That distinction means everything to The Archivist
  * and nothing to Crinkle." (§17.)
  *
- * The Keeper's argument again, ten wings early, with the word "safe" swapped
+ * The Heart's argument again, ten wings early, with the word "safe" swapped
  * for the word "catalogued" — and §58's closing line is the whole region:
  * "The Archivist knows almost everything about Crinkle. It still does not
  * understand what Crinkle wants."

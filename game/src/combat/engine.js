@@ -1142,7 +1142,7 @@ export class CombatEngine {
    *
    * onPlayerTurnStart fires BEFORE the hand is dealt; onPlayerReady fires
    * AFTER it and before intents are drawn. An enemy that reads the player's
-   * hand wants the second one — see the Namekeeper.
+   * hand wants the second one — see the Homing Compass.
    */
   _enemyLifecycle(name, extra = {}, list = null) {
     for (const en of (list || [...this.enemies, ...this.allies])) {
@@ -2279,9 +2279,9 @@ export class CombatEngine {
       },
       /* ── the aimed seat's piles, in general ──────────────────────────────
        * `takeFromDraw` above was added for one enemy and answers exactly one
-       * question. The Heart asks a general one in five places — the Namekeeper
-       * Names a Trick in HAND, the Housekeeper puts the most recent DISCARD
-       * back, the Door sends the top of the DRAW pile to the bottom, the Keeper
+       * question. The Heart asks a general one in five places — the Homing Compass
+       * Names a Trick in HAND, the Return Chute puts the most recent DISCARD
+       * back, the Door sends the top of the DRAW pile to the bottom, the Heart
        * pulls a discard to the top — so these are the general form rather than
        * five more one-offs, each with its own mock shim to drift from.
        *
@@ -3060,7 +3060,7 @@ export class CombatEngine {
      *
      * `onPlayerTurnStart` fires at step 4, BEFORE the hand is dealt, so an
      * enemy that has to look at the opening hand sees an empty one. The
-     * Namekeeper is exactly that enemy: §7 of the Heart chapter says it
+     * Homing Compass is exactly that enemy: §7 of the Heart chapter says it
      * "chooses one Trick in the player's hand", and driven against the real
      * engine from `onPlayerTurnStart` it named nothing, ever, because there was
      * nothing there yet. From the enemy phase it is worse — the hand has been
@@ -3717,7 +3717,7 @@ export class CombatEngine {
      * is `[]` for every seat — the same ordering trap the `onHeldTurnEnd`
      * comment below documents for cards.
      *
-     * The Keeper's Belonging is printed "End the turn holding 2 or more and the
+     * The Heart's Belonging is printed "End the turn holding 2 or more and the
      * Keeper gains 8 Guard", it reads `c.cardsIn('hand')` from
      * `onPlayerTurnEnd`, and it has therefore never once fired — a rule the
      * FINAL BOSS states on screen and cannot enforce. It is not alone in kind:
