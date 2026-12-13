@@ -688,77 +688,77 @@ const GY = [
 // ─────────────────────────────────────────────────────────────────────────────
 // The Withered Hedge Maze - docs/design/regions/12-hedge-maze.md §9-§12
 //
-// The ladder is two opposite retaliators. The Mildew Puff banks what you do to
-// it and the Briar Lump runs out of thorns; the Thorn Topiary gets its own solo
+// The ladder is two opposite retaliators. The Garden Bell banks what you do to
+// it and the Dead Rose Trellis runs out of thorns; the Hedge Gate gets its own solo
 // Scuffle before anything else meets it, because it is the one that punishes
 // exactly the answer the first two taught.
 // ─────────────────────────────────────────────────────────────────────────────
 const HM = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'hm-1', region: 'hedge-maze', tier: 'early', name: 'Mildew Puff',
-    members: [m('mildew-puff')],
+  { id: 'hm-1', region: 'hedge-maze', tier: 'early', name: 'Garden Bell',
+    members: [m('garden-bell')],
     teaches: 'It banks every Attack you land and spends the lot at once.' },
-  { id: 'hm-2', region: 'hedge-maze', tier: 'early', name: 'Rotcap',
-    members: [m('rotcap')],
-    teaches: 'Under 8 damage in a turn and it takes it all back.' },
-  { id: 'hm-3', region: 'hedge-maze', tier: 'early', name: 'Briar Lump',
-    members: [m('briar-lump')],
+  { id: 'hm-2', region: 'hedge-maze', tier: 'early', name: 'Garden Lantern',
+    members: [m('garden-lantern')],
+    teaches: 'Nothing here hits back. A plain glare on a fixed beat, so you can learn the rows before the rest of the garden bills you.' },
+  { id: 'hm-3', region: 'hedge-maze', tier: 'early', name: 'Dead Rose Trellis',
+    members: [m('dead-rose-trellis')],
     teaches: 'Finite retaliation. Strip the thorns and there is a window behind them.' },
-  { id: 'hm-4', region: 'hedge-maze', tier: 'early', name: 'Wilted Scarecrow',
-    members: [m('wilted-scarecrow')],
+  { id: 'hm-4', region: 'hedge-maze', tier: 'early', name: 'Rake Poltergeist',
+    members: [m('rake-poltergeist')],
     teaches: 'It gets more dangerous the closer it is to falling over.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'hm-5', region: 'hedge-maze', tier: 'standard', name: 'Rotcap + Mildew Puff',
-    members: [m('rotcap'), m('mildew-puff')],
-    teaches: 'One wants steady pressure and the other punishes exactly that.' },
-  { id: 'hm-6', region: 'hedge-maze', tier: 'standard', name: 'Briar Lump + Compost Crawler',
-    members: [m('briar-lump'), m('compost-crawler')],
-    teaches: 'Wounding the Lump gives the Crawler something to eat.' },
-  { id: 'hm-7', region: 'hedge-maze', tier: 'standard', name: 'Wilted Scarecrow + Rotcap',
-    members: [m('wilted-scarecrow'), m('rotcap')],
+  { id: 'hm-5', region: 'hedge-maze', tier: 'standard', name: 'Garden Lantern + Garden Bell',
+    members: [m('garden-lantern'), m('garden-bell')],
+    teaches: 'The Lantern is safe to hit and the Bell banks every hit. Choose where the small swings go.' },
+  { id: 'hm-6', region: 'hedge-maze', tier: 'standard', name: 'Dead Rose Trellis + Leaf Swarm',
+    members: [m('dead-rose-trellis'), m('leaf-swarm')],
+    teaches: 'Wounding the Trellis gives the Swarm something to eat.' },
+  { id: 'hm-7', region: 'hedge-maze', tier: 'standard', name: 'Rake Poltergeist + Birdbath Spirit',
+    members: [m('rake-poltergeist'), m('birdbath-spirit')],
     teaches: 'Both of them behave differently depending on how hard you swing.' },
-  { id: 'hm-8', region: 'hedge-maze', tier: 'standard', name: 'Thorn Topiary',
-    members: [m('thorn-topiary')],
+  { id: 'hm-8', region: 'hedge-maze', tier: 'standard', name: 'Hedge Gate',
+    members: [m('hedge-gate')],
     teaches: 'Retaliation that GROWS BACK. Small attacks get worse; big ones prune it.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'hm-9', region: 'hedge-maze', tier: 'advanced', name: 'Thorn Topiary + Rotcap',
-    members: [m('thorn-topiary'), m('rotcap')],
+  { id: 'hm-9', region: 'hedge-maze', tier: 'advanced', name: 'Hedge Gate + Birdbath Spirit',
+    members: [m('hedge-gate'), m('birdbath-spirit')],
     teaches: 'One wants one big swing. The other wants a big swing every single turn.' },
-  { id: 'hm-10', region: 'hedge-maze', tier: 'advanced', name: 'Compost Crawler + Wilted Scarecrow',
-    members: [m('compost-crawler'), m('wilted-scarecrow')],
-    teaches: 'The Scarecrow hurts itself, and the Crawler is waiting for exactly that.' },
-  { id: 'hm-11', region: 'hedge-maze', tier: 'advanced', name: 'Briar Lump + Mildew Puff',
-    members: [m('briar-lump'), m('mildew-puff')],
+  { id: 'hm-10', region: 'hedge-maze', tier: 'advanced', name: 'Leaf Swarm + Rake Poltergeist',
+    members: [m('leaf-swarm'), m('rake-poltergeist')],
+    teaches: 'The Poltergeist hurts itself, and the Swarm is waiting for exactly that.' },
+  { id: 'hm-11', region: 'hedge-maze', tier: 'advanced', name: 'Dead Rose Trellis + Garden Bell',
+    members: [m('dead-rose-trellis'), m('garden-bell')],
     teaches: 'Two different bills for the same swing.' },
   { id: 'hm-12', region: 'hedge-maze', tier: 'advanced',
-    name: 'Thorn Topiary + Compost Crawler + Mildew Puff',
-    members: [m('thorn-topiary'), m('compost-crawler'), m('mildew-puff')],
+    name: 'Hedge Gate + Leaf Swarm + Garden Bell',
+    members: [m('hedge-gate'), m('leaf-swarm'), m('garden-bell')],
     teaches: 'Everything on this board charges you for attacking it, in three different currencies.' },
-  { id: 'hm-13', region: 'hedge-maze', tier: 'advanced', name: 'Rotcap + Briar Lump',
-    members: [m('rotcap'), m('briar-lump')],
+  { id: 'hm-13', region: 'hedge-maze', tier: 'advanced', name: 'Birdbath Spirit + Dead Rose Trellis',
+    members: [m('birdbath-spirit'), m('dead-rose-trellis')],
     teaches: 'Commit to one and the other takes everything back.' },
   { id: 'hm-14', region: 'hedge-maze', tier: 'advanced',
-    name: 'Thorn Topiary + Wilted Scarecrow + Rotcap',
-    members: [m('thorn-topiary'), m('wilted-scarecrow'), m('rotcap')],
+    name: 'Hedge Gate + Rake Poltergeist + Birdbath Spirit',
+    members: [m('hedge-gate'), m('rake-poltergeist'), m('birdbath-spirit')],
     teaches: 'Prune, suppress, and finish — and you cannot do all three in one turn.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'hm-scare-minotaur', region: 'hedge-maze', tier: 'elite', name: 'The Mold Minotaur',
-    members: [m('mold-minotaur')],
+  { id: 'hm-scare-minotaur', region: 'hedge-maze', tier: 'elite', name: 'The Gardener of Rot',
+    members: [m('gardener-of-rot')],
     teaches: 'Interrupt the Charge or suppress the regrowth. Probably not both.' },
   { id: 'hm-scare-idol', region: 'hedge-maze', tier: 'elite', name: 'The Briar Idol',
     members: [m('briar-idol'), m('briar-ring-1'), m('briar-ring-2'), m('briar-ring-3')],
     teaches: 'Three rings of retaliation, and breaking one makes it angrier for good.' },
-  { id: 'hm-scare-carrion', region: 'hedge-maze', tier: 'elite', name: 'The Carrion Hedge',
-    members: [m('carrion-hedge'), m('hedge-crown'), m('hedge-middle'), m('hedge-roots')],
-    teaches: 'Three sections that grow back — until the body is under half.' },
+  { id: 'hm-scare-carrion', region: 'hedge-maze', tier: 'elite', name: 'The Fountain Spirit',
+    members: [m('fountain-spirit'), m('fountain-spirit-cherub'), m('fountain-spirit-guardian'), m('fountain-spirit-water-bearer')],
+    teaches: 'Three statues that turn back — until the Spirit is under half.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'hm-boss', region: 'hedge-maze', tier: 'boss', name: 'The Gardener of Rot',
-    members: [m('gardener-of-rot')],
+  { id: 'hm-boss', region: 'hedge-maze', tier: 'boss', name: 'The Dead Fountain',
+    members: [m('dead-fountain')],
     teaches: 'You drive its Decay Cycle as well as its Courage, and they pull against each other.' },
 ];
 
@@ -1651,15 +1651,15 @@ export const REGION_RULES = {
     noDuplicates: ['key-snatcher', 'crawlspace-thing', 'false-door', 'peephole'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/12-hedge-maze.md §12. The Topiary gets a solo
+  /* docs/design/regions/12-hedge-maze.md §12. The Topiary [Hedge Gate] gets a solo
      STANDARD Scuffle of its own (§10, Scuffle 8) before it appears with
      anything, because it is the one enemy that punishes the answer the
      first four teach, and it should get to make that point alone. */
   'hedge-maze': {
     /** Two of anything that retaliates is two bills for one swing. */
-    noDuplicates: ['thorn-topiary', 'briar-lump', 'compost-crawler'],
-    /** The Crawler needs somebody to eat. */
-    neverAlone: ['compost-crawler'],
+    noDuplicates: ['hedge-gate', 'dead-rose-trellis', 'leaf-swarm'],
+    /** The Swarm needs somebody to eat. */
+    neverAlone: ['leaf-swarm'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/11-crypt.md §12. "Loose Tibia [Ossuary Hand] should appear before

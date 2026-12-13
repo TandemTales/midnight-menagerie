@@ -80,7 +80,7 @@ const KILLERS = {
   'lampworks': 'the Lamplighter',
   'ballroom': 'the Ballroom Gramophone',
   'crypt': 'the Coffin Bearers',
-  'hedge-maze': 'the Gardener of Rot',
+  'hedge-maze': 'the Dead Fountain',
   'secret-passages': 'the Whisper Warden',
   'bathhouse': 'the Drowned Matron',
   'kennels': 'the Kennelmaster',

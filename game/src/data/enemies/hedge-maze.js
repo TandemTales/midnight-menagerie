@@ -15,14 +15,14 @@
  *
  * What it does need is to be READABLE BEFORE THE SWING, which is why every
  * retaliation number in this file is a displayed counter with a House Rule
- * beside it rather than a surprise after the fact. The Briar Lump's four
- * Briars, the Thorn Topiary's growing Crown and the Mildew Puff's banked
+ * beside it rather than a surprise after the fact. The Dead Rose Trellis's four
+ * Briars, the Hedge Gate's growing Crown and the Garden Bell's banked
  * Disturbed are all things the player can count.
  *
  * ── AND THE TWO RETALIATORS ARE DELIBERATE OPPOSITES ────────────────────────
  *
- * §8 says so outright: "Briar Lump has FINITE retaliation that gets stripped.
- * Thorn Topiary continually REGROWS retaliation unless actively pruned." One
+ * §8 says so outright: "Dead Rose Trellis has FINITE retaliation that gets stripped.
+ * Hedge Gate continually REGROWS retaliation unless actively pruned." One
  * rewards committing; the other punishes chipping. A deck that only knows one
  * answer will meet the other.
  */
@@ -46,7 +46,7 @@ export const MAZE_STATUSES = [
      * suppressed archetype. The spend flag lives on the actor because
      * `modifyBlockGain` is a reducer that must not write anywhere else.
      */
-    id: 'mildewed', name: 'Mildewed', kind: 'debuff', icon: 'mildewed',
+    id: 'mildewed', name: 'Ringing Ears', kind: 'debuff', icon: 'mildewed',
     desc: 'The next Guard you gain is 3 less. Then it wears off.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
@@ -105,23 +105,23 @@ function pile(id, name, hp, lore, tell) {
   };
 }
 
-export const strawPile = pile(
-  'straw-pile', 'Straw Pile', 6,
-  'A heap of old straw that came out of something.',
-  'Break it before the Scarecrow\'s next turn or it stuffs itself back up.',
+export const droppedTools = pile(
+  'rake-poltergeist-tools', 'Dropped Tools', 6,
+  'A rake head, a bent hoe and a shovel, dropped in a heap.',
+  'Break it before the Poltergeist\'s next turn or it picks them all back up.',
 );
-export const rotPile = pile(
-  'rot-pile', 'Rot Pile', 12,
-  'A wet heap of the garden, going quietly back to soil.',
-  'The Gardener can eat this to heal. Breaking it is a choice, not an obligation.',
+export const fountainSilt = pile(
+  'dead-fountain-silt', 'Silt Heap', 12,
+  'A wet heap of silt and dead leaves from the bottom of the basin.',
+  'The Fountain can draw this back to heal. Breaking it is a choice, not an obligation.',
 );
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Mildew Puff — several small hits bank more than one big one (§3)
+// 1. Garden Bell — several small hits bank more than one big one (§3)
 // ═════════════════════════════════════════════════════════════════════════════
-export const mildewPuff = {
-  id: 'mildew-puff',
-  name: 'Mildew Puff',
+export const gardenBell = {
+  id: 'garden-bell',
+  name: 'Garden Bell',
   region: REGION,
   tier: 'normal',
   role: 'retaliator',
@@ -130,11 +130,11 @@ export const mildewPuff = {
   palette: ['#c7d6b4', '#8fa178', '#22291b'],
   shape: { body: 'squat', limbs: 0, eyes: 2 },
   scale: 0.5,
-  lore: 'A ball of pale green mould rolling through the hedges, deeply offended by everything.',
+  lore: 'A small iron bell on a crooked post, hopping along the hedge rows and ringing by itself, deeply offended by everything.',
 
   onSpawn(c) { setCnt(c, 'disturbed', 0); announcePuff(c); },
 
-  /** §3: "Whenever Mildew Puff takes Attack damage, gain 1 Disturbed." */
+  /** §3: "Whenever Garden Bell takes Attack damage, gain 1 Disturbed." */
   onAttacked(c) {
     const info = c.info || {};
     if (info.card?.type !== 'attack') return;
@@ -144,9 +144,9 @@ export const mildewPuff = {
 
   moves: {
     puff: {
-      id: 'puff', name: 'Puff', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'puff', name: 'Ring', intent: Intent.ATTACK, damage: 5, hits: 1,
       damageFn: (c) => 5 + 2 * cnt(c, 'disturbed'),
-      tell: 'It has been storing that up.',
+      tell: 'It has been storing every knock up.',
       effect(c) {
         const d = 5 + 2 * cnt(c, 'disturbed');
         setCnt(c, 'disturbed', 0);
@@ -155,9 +155,9 @@ export const mildewPuff = {
       },
     },
     'mildew-cloud': {
-      id: 'mildew-cloud', name: 'Mildew Cloud', intent: Intent.DEFEND_DEBUFF, block: 5,
+      id: 'mildew-cloud', name: 'Dull Toll', intent: Intent.DEFEND_DEBUFF, block: 5,
       applies: [{ id: 'mildewed', stacks: 1, to: 'player' }],
-      tell: 'A small damp cloud of it.',
+      tell: 'One low, dull note that gets into your ears.',
       effect(c) {
         c.block(c.self, 5);
         c.player._mildewSpent = false;
@@ -165,8 +165,8 @@ export const mildewPuff = {
       },
     },
     'soft-roll': {
-      id: 'soft-roll', name: 'Soft Roll', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It rolls into you without much conviction.',
+      id: 'soft-roll', name: 'Hop', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'It hops into you on its post without much conviction.',
       effect(c) { hitPlayer(c, 6); },
     },
   },
@@ -189,17 +189,17 @@ function announcePuff(c) {
   c.announceRule({
     id: `puff:${c.self.id}`,
     name: `Disturbed ${n} / ${flag(c, 'maxDisturbed', 3)}`,
-    text: `Every Attack Trick that hits it banks one, and Puff spends the lot — ${5 + 2 * n} right now. `
+    text: `Every Attack Trick that hits it banks one, and Ring spends the lot — ${5 + 2 * n} right now. `
       + 'Attacking is still right. Several small ones bank more than one decisive swing.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Briar Lump — finite retaliation, and a window behind it (§4)
+// 2. Dead Rose Trellis — finite retaliation, and a window behind it (§4)
 // ═════════════════════════════════════════════════════════════════════════════
-export const briarLump = {
-  id: 'briar-lump',
-  name: 'Briar Lump',
+export const deadRoseTrellis = {
+  id: 'dead-rose-trellis',
+  name: 'Dead Rose Trellis',
   region: REGION,
   tier: 'normal',
   role: 'retaliator',
@@ -208,7 +208,7 @@ export const briarLump = {
   palette: ['#4c4030', '#7d6a4c', '#1a150e'],
   shape: { body: 'squat', limbs: 0, eyes: 2 },
   scale: 0.6,
-  lore: 'A hopping mass of thorny clippings with the temperament of a hedgehog that has been stepped on.',
+  lore: 'An upright trellis covered in dried roses and twisting canes, gliding slowly along the rows with the temperament of a hedgehog that has been stepped on.',
 
   onSpawn(c) { setCnt(c, 'briars', flag(c, 'openBriars', 4)); mem(c).bare = 0; announceBriar(c); },
 
@@ -229,15 +229,15 @@ export const briarLump = {
 
   moves: {
     'briar-bump': {
-      id: 'briar-bump', name: 'Briar Bump', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'briar-bump', name: 'Thorn Lean', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + (cnt(c, 'briars') <= 0 ? 2 : 0),
-      tell: 'It hops into you thorns-first, or what is left of them.',
+      tell: 'It leans into you thorns-first, or what is left of them.',
       effect(c) { hitPlayer(c, 8 + (cnt(c, 'briars') <= 0 ? 2 : 0)); },
     },
     'rolling-thorns': {
-      id: 'rolling-thorns', name: 'Rolling Thorns', intent: Intent.ATTACK, damage: 4, hits: 2,
+      id: 'rolling-thorns', name: 'Lashing Canes', intent: Intent.ATTACK, damage: 4, hits: 2,
       damageFn: (c) => 4 + (cnt(c, 'briars') <= 0 ? 2 : 0),
-      tell: 'It rolls over you and then back again.',
+      tell: 'Two dry canes lash across you and then back again.',
       effect(c) { hitPlayer(c, 4 + (cnt(c, 'briars') <= 0 ? 2 : 0), 2); },
     },
     'bristle-up': {
@@ -285,11 +285,11 @@ function announceBriar(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 3. Rotcap — it heals unless you commit (§5)
+// 3. Birdbath Spirit — it heals unless you commit (§5)
 // ═════════════════════════════════════════════════════════════════════════════
-export const rotcap = {
-  id: 'rotcap',
-  name: 'Rotcap',
+export const birdbathSpirit = {
+  id: 'birdbath-spirit',
+  name: 'Birdbath Spirit',
   region: REGION,
   tier: 'normal',
   role: 'regenerator',
@@ -298,38 +298,38 @@ export const rotcap = {
   palette: ['#8a5a52', '#c99b86', '#241612'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 0.85,
-  lore: 'A mushroom the size of a person walking on a bundle of roots. The cap tears and grows back while you watch.',
+  lore: 'A small stone birdbath floating just above the ground, spectral water rising out of its basin. Empty it and it fills back up while you watch.',
 
-  onSpawn(c) { announceRotcap(c); },
+  onSpawn(c) { announceBirdbath(c); },
 
   /**
-   * §5: "If Rotcap lost FEWER than 8 Courage during the previous player turn,
+   * §5: "If Birdbath Spirit lost FEWER than 8 Courage during the previous player turn,
    * recover 6." At the end of its own turn, reading the damage the player did —
    * `damageTakenThisTurn` survives into the enemy turn precisely for this.
    */
   onTurnEnd(c) {
     const gate = flag(c, 'suppressAt', 8);
-    if (dmgTaken(c) >= gate) { announceRotcap(c); return; }
+    if (dmgTaken(c) >= gate) { announceBirdbath(c); return; }
     c.heal(c.self, 6 + (mem(c).fed ? 4 : 0));
     mem(c).fed = false;
-    announceRotcap(c);
+    announceBirdbath(c);
   },
 
   moves: {
     'cap-slam': {
-      id: 'cap-slam', name: 'Cap Slam', intent: Intent.ATTACK, damage: 9, hits: 1,
-      tell: 'It brings the whole cap down.',
+      id: 'cap-slam', name: 'Basin Slam', intent: Intent.ATTACK, damage: 9, hits: 1,
+      tell: 'It brings the whole stone basin down.',
       effect(c) { hitPlayer(c, 9); },
     },
     'spore-shake': {
-      id: 'spore-shake', name: 'Spore Shake', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 7,
-      tell: 'It shakes itself and the air goes thick.',
+      id: 'spore-shake', name: 'Splash', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 7,
+      tell: 'It tips, and cold water goes everywhere.',
       effect(c) { c.block(c.self, 7); hitPlayer(c, 5); },
     },
     'rot-in-place': {
-      id: 'rot-in-place', name: 'Rot In Place', intent: Intent.BUFF,
-      tell: 'It lets a bit more of itself go.',
-      effect(c) { c.loseHp(c.self, 4); mem(c).fed = true; announceRotcap(c); },
+      id: 'rot-in-place', name: 'Refill the Basin', intent: Intent.BUFF,
+      tell: 'It lets a bit of itself spill, so it can fill up bigger.',
+      effect(c) { c.loseHp(c.self, 4); mem(c).fed = true; announceBirdbath(c); },
     },
   },
 
@@ -347,17 +347,17 @@ export const rotcap = {
   },
 };
 
-function announceRotcap(c) {
+function announceBirdbath(c) {
   c.announceRule({
     id: `rot:${c.self.id}`,
-    name: mem(c).fed ? 'Rotting — next regrowth 10' : 'Regrowing 6 a turn',
+    name: mem(c).fed ? 'Spilled — next refill 10' : 'Refilling 6 a turn',
     text: `Deal it ${flag(c, 'suppressAt', 8)} or more in a turn and it recovers NOTHING. `
       + 'Under that and it takes it all back. It will damage itself to make the next one bigger.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Wilted Scarecrow — worse as it dies, and dying of it (§6)
+// 4. Rake Poltergeist — worse as it dies, and dying of it (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 const STATES = ['Stitched', 'Ragged', 'Barely Together'];
 function scareState(c) {
@@ -367,9 +367,9 @@ function scareState(c) {
   return 0;
 }
 
-export const wiltedScarecrow = {
-  id: 'wilted-scarecrow',
-  name: 'Wilted Scarecrow',
+export const rakePoltergeist = {
+  id: 'rake-poltergeist',
+  name: 'Rake Poltergeist',
   region: REGION,
   tier: 'normal',
   role: 'deteriorator',
@@ -378,7 +378,7 @@ export const wiltedScarecrow = {
   palette: ['#b8975a', '#e0c98d', '#2b2113'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.0,
-  lore: 'A scarecrow dragging itself along the hedge rows, losing pieces and getting worse about it.',
+  lore: 'An old rake, a hoe and a shovel moving together as if an invisible gardener were swinging them, dropping tools as it goes and getting worse about it.',
 
   onSpawn(c) { mem(c).lowSeen = false; announceScarecrow(c); },
 
@@ -386,20 +386,20 @@ export const wiltedScarecrow = {
   onTurnStart(c) { if (scareState(c) === 0) c.block(c.self, 4); },
   onTurnEnd(c) {
     if (scareState(c) === 2) c.loseHp(c.self, 2);
-    /* §6: "If Straw Pile survives until the Scarecrow's NEXT turn, the
-       Scarecrow recovers 5 Courage. Destroying the Straw Pile prevents this." */
-    const straw = allies(c).find(a => a.defId === 'straw-pile' && isAlive(a));
+    /* §6: "If Dropped Tools survives until the Poltergeist's NEXT turn, the
+       Poltergeist recovers 5 Courage. Destroying the Dropped Tools prevents this." */
+    const straw = allies(c).find(a => a.defId === 'rake-poltergeist-tools' && isAlive(a));
     if (straw && mem(c).strawArmed) { c.heal(c.self, 5); c.despawn(straw); }
     mem(c).strawArmed = !!straw;
     announceScarecrow(c);
   },
 
-  /** §6: entering Barely Together the first time drops a Straw Pile. */
+  /** §6: entering Barely Together the first time drops a Dropped Tools. */
   onDamaged(c) {
     if (mem(c).lowSeen || scareState(c) !== 2) return;
     mem(c).lowSeen = true;
     mem(c).strawArmed = false;
-    c.summon('straw-pile');
+    c.summon('rake-poltergeist-tools');
     announceScarecrow(c);
   },
 
@@ -407,18 +407,18 @@ export const wiltedScarecrow = {
     'rake-swing': {
       id: 'rake-swing', name: 'Rake Swing', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + [0, 2, 5][scareState(c)],
-      tell: 'It swings the rake in a long flat arc.',
+      tell: 'The rake swings in a long flat arc.',
       effect(c) { hitPlayer(c, 8 + [0, 2, 5][scareState(c)]); },
     },
     'stuffing-brace': {
-      id: 'stuffing-brace', name: 'Stuffing Brace', intent: Intent.DEFEND, block: 10,
-      tell: 'It packs itself back in.',
+      id: 'stuffing-brace', name: 'Hoe Brace', intent: Intent.DEFEND, block: 10,
+      tell: 'The hoe digs in and braces.',
       effect(c) { c.block(c.self, 10); },
     },
     'loose-arm': {
-      id: 'loose-arm', name: 'Loose Arm', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'loose-arm', name: 'Shovel and Hoe', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => 5 + [0, 2, 5][scareState(c)],
-      tell: 'One arm is barely attached and it uses that.',
+      tell: 'The shovel, then the hoe, and neither of them is held by anything.',
       effect(c) { hitPlayer(c, 5 + [0, 2, 5][scareState(c)], 2); },
     },
   },
@@ -455,18 +455,18 @@ function announceScarecrow(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Compost Crawler — a wounded ally is an ingredient (§7)
+// 5. Leaf Swarm — a wounded ally is an ingredient (§7)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The player may INTENTIONALLY LEAVE a low priority enemy wounded so the
- * Crawler spends turns feeding instead of attacking." (§7.)
+ * Swarm spends turns feeding instead of attacking." (§7.)
  */
-const wounded = (c) => allies(c).filter(a => isAlive(a) && a.defId !== 'compost-crawler'
+const wounded = (c) => allies(c).filter(a => isAlive(a) && a.defId !== 'leaf-swarm'
   && a.maxHp - a.hp >= 10 && a.hp > 1);
 
-export const compostCrawler = {
-  id: 'compost-crawler',
-  name: 'Compost Crawler',
+export const leafSwarm = {
+  id: 'leaf-swarm',
+  name: 'Leaf Swarm',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -475,7 +475,7 @@ export const compostCrawler = {
   palette: ['#5c4a2e', '#8f7a4c', '#1d160c'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 0.75,
-  lore: 'Mulch, dead leaves, apple cores and twigs in roughly the shape of an animal. It looks at hurt things the way you look at lunch.',
+  lore: 'A dense spiral of dead leaves that pulls itself into the outline of a person and then falls apart again. It looks at hurt things the way you look at lunch.',
 
   onSpawn(c) { setCnt(c, 'compost', 0); mem(c).plan = null; announceCrawler(c); },
 
@@ -499,9 +499,9 @@ export const compostCrawler = {
       },
     },
     'mulch-slap': {
-      id: 'mulch-slap', name: 'Mulch Slap', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'mulch-slap', name: 'Leaf Lash', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + (cnt(c, 'compost') >= flag(c, 'burstAt', 3) ? 4 : 0),
-      tell: 'A wet armful of the garden.',
+      tell: 'A wet armful of dead leaves.',
       effect(c) {
         const big = cnt(c, 'compost') >= flag(c, 'burstAt', 3);
         const d = 7 + (big ? 4 : 0);
@@ -513,7 +513,7 @@ export const compostCrawler = {
     'pile-up': {
       id: 'pile-up', name: 'Pile Up', intent: Intent.DEFEND, block: 8,
       blockFn: (c) => 8 + 2 * cnt(c, 'compost'),
-      tell: 'It gathers more of the garden onto itself.',
+      tell: 'It gathers more dead leaves onto itself.',
       effect(c) { c.block(c.self, 8 + 2 * cnt(c, 'compost')); },
     },
   },
@@ -539,17 +539,17 @@ function announceCrawler(c) {
     id: `crawler:${c.self.id}`,
     name: `Compost ${cnt(c, 'compost')} / ${flag(c, 'maxCompost', 3)}`,
     text: 'It eats any ally missing 10 Courage — 5 off them, 8 onto itself, and it cannot finish them. '
-      + 'Each Compost is 2 more Guard on Pile Up, and at 3 its next Mulch Slap gains 4. '
+      + 'Each Compost is 2 more Guard on Pile Up, and at 3 its next Leaf Lash gains 4. '
       + 'Leaving something wounded is a real way to waste its turns.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Thorn Topiary — the Briar Lump inverted (§8)
+// 6. Hedge Gate — the Dead Rose Trellis inverted (§8)
 // ═════════════════════════════════════════════════════════════════════════════
-export const thornTopiary = {
-  id: 'thorn-topiary',
-  name: 'Thorn Topiary',
+export const hedgeGate = {
+  id: 'hedge-gate',
+  name: 'Hedge Gate',
   region: REGION,
   tier: 'normal',
   role: 'retaliator',
@@ -558,7 +558,7 @@ export const thornTopiary = {
   palette: ['#1f2a1c', '#4a5c3f', '#0c110a'],
   shape: { body: 'sprawling', limbs: 4, eyes: 0 },
   scale: 1.1,
-  lore: 'It was an animal-shaped hedge once. Now it is a dense black mass of thorns and you can only just tell which end was the head.',
+  lore: 'An ornate iron garden gate with black thorned vines moving round its bars. Cut them back and they tangle straight up again.',
 
   onSpawn(c) { setCnt(c, 'crown', flag(c, 'openCrown', 1)); announceTopiary(c); },
 
@@ -568,7 +568,7 @@ export const thornTopiary = {
     if (!n || !retaliate(c, n)) return;
     /* §8's Prune: "if ONE Attack Trick deals at least 12 damage, remove 2 Thorn
        Crown after the attack resolves." A committed swing is the answer here,
-       which is the exact inverse of the Briar Lump. */
+       which is the exact inverse of the Dead Rose Trellis. */
     const info = c.info || {};
     const dealt = (info.amount ?? ((info.hpLoss || 0) + (info.blocked || 0)));
     if (dealt >= 12) addCnt(c, 'crown', -2, 4, 0);
@@ -580,19 +580,19 @@ export const thornTopiary = {
 
   moves: {
     'branch-swipe': {
-      id: 'branch-swipe', name: 'Branch Swipe', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'One long black branch.',
+      id: 'branch-swipe', name: 'Swing Open', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It swings open into you, vines and all.',
       effect(c) { hitPlayer(c, 8); },
     },
     tangle: {
       id: 'tangle', name: 'Tangle', intent: Intent.DEFEND_BUFF, block: 9,
-      tell: 'It knits itself tighter.',
+      tell: 'The vines knit tighter round the bars.',
       effect(c) { c.block(c.self, 9); addCnt(c, 'crown', 1, 4); announceTopiary(c); },
     },
     'overgrown-charge': {
-      id: 'overgrown-charge', name: 'Overgrown Charge', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'overgrown-charge', name: 'Slam Shut', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + 3 * cnt(c, 'crown'),
-      tell: 'The whole hedge comes at you at once.',
+      tell: 'The whole gate slams shut on you at once.',
       effect(c) {
         const d = 6 + 3 * cnt(c, 'crown');
         addCnt(c, 'crown', -1, 4, 0);
@@ -627,8 +627,59 @@ function announceTopiary(c) {
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Garden Lantern — a plain glare that does not hit back (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * The final roster's seventh regular. Every other kit in the wing was already
+ * placed on a roster entry, so this one is built from the wing's existing move
+ * shapes, with their numbers: Green Glare is Leaf Lash's 7, Moth Shadows is
+ * Lashing Canes' 4 x2, Dim is Pile Up's 8 Guard. No hooks and NO retaliation,
+ * so the region's retaliators stay the thing a formation is about.
+ */
+export const gardenLantern = {
+  id: 'garden-lantern',
+  name: 'Garden Lantern',
+  region: REGION,
+  tier: 'normal',
+  role: 'basic',
+  hp: [30, 30],
+  silhouette: 'garden-lantern',
+  palette: ['#3d4430', '#b8d48a', '#14170e'],
+  shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
+  scale: 0.85,
+  lore: 'A crooked outdoor lantern floating at shoulder height, its weak greenish light throwing moth shadows with no moths to make them.',
+
+  moves: {
+    'green-glare': {
+      id: 'green-glare', name: 'Green Glare', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'Its weak green light swings round and settles on you.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'moth-shadows': {
+      id: 'moth-shadows', name: 'Moth Shadows', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'Two moth shadows flutter off it, and there are no moths.',
+      effect(c) { hitPlayer(c, 4, 2); },
+    },
+    dim: {
+      id: 'dim', name: 'Dim', intent: Intent.DEFEND, block: 8,
+      tell: 'Its light sinks to almost nothing.',
+      effect(c) { c.block(c.self, 8); },
+    },
+  },
+
+  /** Green Glare -> Moth Shadows -> Dim, forever. */
+  nextMove: (c) => cyc(['green-glare', 'moth-shadows', 'dim'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const MAZE_ENEMIES = [
-  mildewPuff, briarLump, rotcap, wiltedScarecrow, compostCrawler, thornTopiary,
-  strawPile, rotPile,
+  gardenBell, deadRoseTrellis, birdbathSpirit, rakePoltergeist, leafSwarm, hedgeGate, gardenLantern,
+  droppedTools, fountainSilt,
 ];
 export const MAZE_REGION = REGION;

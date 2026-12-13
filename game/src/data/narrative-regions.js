@@ -429,7 +429,7 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-crypt-bark', [say('The Coffin Bearers', 'That foot is marching without me.')], 'The Bearers struggle to keep their own procession together.')],
   }),
 
-  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Gardener of Rot', {
+  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Dead Fountain', {
     arrival: scene('NR-hedge-maze-arrival', [
       'A sign says REST BENCH. Below it: CURRENTLY A MUSHROOM. SMALL BREAKS ONLY.',
       'A tiny cushion rests on the mushroom.',
@@ -451,7 +451,7 @@ export const NARRATIVE_REGIONS = Object.freeze({
     repeatAfter: scene('NR-hedge-maze-after-repeat', ['The Gardener repairs its glove before reaching for the compost.'], 'The glove stays a glove.'),
     clues: [
       clue('NR-hedge-maze-clue-1', 'The clear bowl', ['Mushrooms surround a little bowl, but its rim has been pushed clear.'], ['Fine quill marks lead to the rim. Several bent mushrooms have begun growing upright again.'], 'A visitor has repeatedly cleared the way to this bowl.'),
-      clue('NR-hedge-maze-clue-2', 'An old button', ['A Wilted Scarecrow’s coat has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'The scarecrow keeps repairing something it values.'),
+      clue('NR-hedge-maze-clue-2', 'An old button', ['An old gardening coat, hung on the Rake Poltergeist’s tool hook, has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'Whoever wears that coat keeps repairing something it values.'),
       clue('NR-hedge-maze-clue-3', 'A path under the growth', ['New roots cross an old stepping stone. A little trail curves around them.'], ['The trail still ends at the same small resting hollow. The resident has changed its route, not its destination.'], 'New growth has not erased an old preference.'),
     ],
     barks: [scene('NR-hedge-maze-bark', [say('The Gardener of Rot', 'Old leaves. New growth. Nothing wasted!')], 'The Gardener finds another use for old leaves.')],

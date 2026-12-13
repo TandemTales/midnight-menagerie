@@ -305,10 +305,10 @@ const MOTIF = {
   /* The Withered Hedge Maze. Hedges ripple, mushrooms stoop, and the two
      things that charge you pounce. */
   puff: 'ripple', briar: 'ripple', 'topiary-thorn': 'ripple',
-  carrion: 'ripple', 'hedge-crown': 'ripple', 'hedge-middle': 'ripple',
-  'hedge-roots': 'ripple', 'the-bramble': 'ripple',
+  carrion: 'ripple', 'fountain-spirit-cherub': 'ripple', 'fountain-spirit-guardian': 'ripple',
+  'fountain-spirit-water-bearer': 'ripple', 'dead-fountain-thorned-statue': 'ripple',
   rotcap: 'stoop', scarecrow: 'stoop', 'gardener-rot': 'stoop', idol: 'stoop',
-  'the-fungus': 'stoop', 'the-husk': 'stoop',
+  'dead-fountain-mossed-statue': 'stoop', 'dead-fountain-broken-statue': 'stoop',
   compost: 'pounce', minotaur: 'pounce',
   /* The Secret Passages. Things in the walls drift; the two that come out
      of them pounce; the architecture itself just stoops. */
@@ -350,7 +350,7 @@ const MOTIF = {
   'scarecrow-sprout': 'stoop', 'moon-scarecrow': 'stoop', 'gourd-knight': 'stoop',
   'harvest-king': 'stoop',
   'great-root': 'ripple',
-  'straw-pile': 'drift', 'rot-pile': 'drift', 'briar-ring': 'drift',
+  'rake-poltergeist-tools': 'drift', 'dead-fountain-silt': 'drift', 'briar-ring': 'drift',
 };
 const BODY_MOTIF = { squat: 'pounce', 'tall-thin': 'stoop', sprawling: 'ripple', floating: 'drift' };
 
