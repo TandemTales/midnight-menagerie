@@ -803,7 +803,7 @@ export async function run() {
   };
 
   /**
-   * The Rocking Horse's Gallop had the TARGETING half of nursery §31 and not
+   * The Building-Block Message's Gallop had the TARGETING half of nursery §31 and not
    * the DAMAGE half: it cited the chapter, hit every Kid at 2+ Excitement, and
    * handed each of them the full solo number. The chapter buys coverage with
    * per-head damage — "5 plus 3 per Excitement to each player" against solo's
@@ -817,7 +817,7 @@ export async function run() {
   const HORSE_EXCITEMENT = 3;
   async function gallopDamage(size) {
     const { getEnemy } = await import('../../game/src/data/enemies/index.js');
-    const horse = getEnemy('rocking-horse');
+    const horse = getEnemy('building-block-message');
     const e = await startDummyParty(new RNG(451), size, {
       enemies: [{ def: horse, hp: 400, id: 'e0' }], maxHp: 300,
     });

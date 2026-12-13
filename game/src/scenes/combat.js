@@ -4288,7 +4288,7 @@ const COUNTER_META = {
   resonance: { label: 'Resonance', max: 4, note: 'At 4 the MIDNIGHT TOLL pre-empts everything.' },
   flustered: { label: 'Flustered' },
   'wound-up': { label: 'Wound Up', note: 'POP! gets bigger the longer it winds.' },
-  excitement: { label: 'Excitement' },
+  excitement: { label: 'Letters' },   // the Building-Block Message's
   layers: { label: 'Layers' },
   scare: { label: 'Scare' },
   contents: { label: 'Contents' },

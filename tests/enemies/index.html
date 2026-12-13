@@ -884,7 +884,7 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m === ['tea-cup-tap', 'perfect-posture', 'sharp-little-hands'][i % 3])],
   ['blanket-blob', 'solo, it never wastes a turn on Tuck In with nobody to cover',
     t => !t.includes('tuck-in')],
-  ['rocking-horse', 'Gallop only fires at 2+ Excitement (never twice running at 0)',
+  ['building-block-message', 'Gallop only fires at 2+ Excitement (never twice running at 0)',
     t => t.every((m, i) => !(m === 'gallop' && t[i - 1] === 'gallop'))],
   ['button-baby', 'solo, it cycles Button Toss / Gather Thread / Button Toss',
     t => t.every((m, i) => m === ['button-toss', 'gather-thread', 'button-toss'][i % 3])],
@@ -1010,16 +1010,16 @@ for (const [key, desc, fn] of FORM_CHECKS) {
 // Nursery interaction spot-checks with real cross-enemy state.
 head('3e. Nursery cross-enemy mechanics');
 {
-  // Rocking Horse gains Excitement when the Soldier repairs SOMEONE ELSE.
+  // Building-Block Message gains Excitement when the Soldier repairs SOMEONE ELSE.
   // (Healing the Horse itself must NOT excite it — the doc says "another enemy".)
   const sim = new MockCombat(
-    [getEnemy('rocking-horse'), getEnemy('patchwork-soldier'), getEnemy('button-baby')], 'excite');
+    [getEnemy('building-block-message'), getEnemy('patchwork-soldier'), getEnemy('button-baby')], 'excite');
   const horse = sim.actors[0], soldier = sim.actors[1], baby = sim.actors[2];
   baby.hp = baby.maxHp - 20;                                // 20 missing → Patch Up targets it
   const before = horse.counters.excitement || 0;
   soldier.def.moves['patch-up'].effect(sim.ctx(soldier));
   const after = horse.counters.excitement || 0;
-  (after === before + 1 ? pass : fail)(`Rocking Horse gains Excitement when the Soldier repairs an ally (${before} → ${after})`);
+  (after === before + 1 ? pass : fail)(`Building-Block Message gains Excitement when the Soldier repairs an ally (${before} → ${after})`);
   // ...and the Soldier paid for it out of its own stuffing.
   (soldier.hp < soldier.maxHp ? pass : fail)(`Patch Up costs the Soldier its own Courage (${soldier.hp}/${soldier.maxHp})`);
 
@@ -1370,7 +1370,7 @@ const SPOT = [
     a.maxHp = 36; a.hp = 20;
     return show('tea-cup-tap').damage === 10;
   })],
-  ['Rocking Horse: Gallop peaks at 19 (3 Excitement)', () => intentAfter('rocking-horse', (sim, a, d, show) => {
+  ['Building-Block Message: Gallop peaks at 19 (3 Excitement)', () => intentAfter('building-block-message', (sim, a, d, show) => {
     a.counters.excitement = 3;
     return show('gallop').damage === 19;
   })],

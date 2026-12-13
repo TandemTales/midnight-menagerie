@@ -232,9 +232,12 @@ const NURSERY = [
     teaches: 'Enemies that change at Courage thresholds. Hurting it makes it worse.',
   },
   {
-    id: 'nursery-4', region: 'nursery', tier: 'early', name: 'Patchwork Soldier',
-    members: [m('patchwork-soldier')],
-    teaches: 'Its baseline pattern, alone, before you ever see it repair anything.',
+    /* FINAL ROSTER 2026-12-12: the solo Patchwork Soldier (38) became the new Crib
+       Curtains (34), so the new regular has an early formation. The Soldier is still
+       met in the standard pool, nursery-6. */
+    id: 'nursery-4', region: 'nursery', tier: 'early', name: 'Crib Curtains',
+    members: [m('crib-curtains')],
+    teaches: 'A plain cycle, alone: Guard, a wrap that Smothers, a snap. Read it before the room gets busy.',
   },
 
   // ── Standard ──────────────────────────────────────────────────────────────
@@ -244,9 +247,12 @@ const NURSERY = [
     teaches: 'A Button can dramatically change POP!',
   },
   {
-    id: 'nursery-6', region: 'nursery', tier: 'standard', name: 'Patchwork Soldier + Porcelain Doll',
-    members: [m('patchwork-soldier'), m('porcelain-doll')],
-    teaches: 'Repairing the Doll moves it backward between Crack states — which can help you or hurt you.',
+    /* FINAL ROSTER 2026-12-12: the Porcelain Doll (36) handed this slot to the Crib
+       Curtains (34), so the new regular has a standard formation. The Doll still opens
+       in nursery-3 and fights in nursery-10 and nursery-12. */
+    id: 'nursery-6', region: 'nursery', tier: 'standard', name: 'Patchwork Soldier + Crib Curtains',
+    members: [m('patchwork-soldier'), m('crib-curtains')],
+    teaches: 'The Soldier patches up whatever you tore through, while the Curtains wrap you.',
   },
   {
     id: 'nursery-7', region: 'nursery', tier: 'standard', name: 'Blanket Blob + Button Baby',
@@ -254,17 +260,17 @@ const NURSERY = [
     teaches: 'The Blob protects the support enemy while the support enemy improves the Blob.',
   },
   {
-    id: 'nursery-8', region: 'nursery', tier: 'standard', name: 'Rocking Horse + Button Baby',
-    members: [m('rocking-horse'), m('button-baby')],
-    teaches: 'Every Button generates Excitement. Enemy mechanics visibly feeding each other.',
+    id: 'nursery-8', region: 'nursery', tier: 'standard', name: 'Building-Block Message + Button Baby',
+    members: [m('building-block-message'), m('button-baby')],
+    teaches: 'Every Button adds a Letter. Enemy mechanics visibly feeding each other.',
     minScuffle: 2,
   },
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'nursery-9', region: 'nursery', tier: 'advanced', name: 'Rocking Horse + Patchwork Soldier',
-    members: [m('rocking-horse'), m('patchwork-soldier')],
-    teaches: 'Every repair generates Excitement. This gets dangerous surprisingly quickly.',
+    id: 'nursery-9', region: 'nursery', tier: 'advanced', name: 'Building-Block Message + Patchwork Soldier',
+    members: [m('building-block-message'), m('patchwork-soldier')],
+    teaches: 'Every repair adds a Letter. This gets dangerous surprisingly quickly.',
     minScuffle: 2,
   },
   {
@@ -284,15 +290,15 @@ const NURSERY = [
     advancedOnly: true, requiresSeen: ['jack-in-the-box', 'porcelain-doll'],
   },
   {
-    id: 'nursery-13', region: 'nursery', tier: 'advanced', name: 'Rocking Horse + Blanket Blob',
-    members: [m('rocking-horse'), m('blanket-blob')],
-    teaches: 'Cover grants Excitement the moment it lands. The Horse escalates from there.',
+    id: 'nursery-13', region: 'nursery', tier: 'advanced', name: 'Building-Block Message + Blanket Blob',
+    members: [m('building-block-message'), m('blanket-blob')],
+    teaches: 'Cover adds a Letter the moment it lands. The Message escalates from there.',
     minScuffle: 2,
   },
   {
-    id: 'nursery-14', region: 'nursery', tier: 'advanced', name: 'Patchwork Soldier + Rocking Horse + Button Baby',
-    members: [m('patchwork-soldier'), m('rocking-horse'), m('button-baby')],
-    teaches: 'One of the Nursery\'s hardest ordinary encounters. Every Button and every repair accelerates the Horse.',
+    id: 'nursery-14', region: 'nursery', tier: 'advanced', name: 'Patchwork Soldier + Building-Block Message + Button Baby',
+    members: [m('patchwork-soldier'), m('building-block-message'), m('button-baby')],
+    teaches: 'One of the Nursery\'s hardest ordinary encounters. Every Button and every repair accelerates the Message.',
     advancedOnly: true, requiresSeen: ['jack-in-the-box', 'porcelain-doll'],
   },
 
@@ -308,7 +314,7 @@ const NURSERY = [
     teaches: 'Progressive transformation. It loses options and gains damage as you dismantle it.',
   },
   {
-    id: 'nursery-scare-twins', region: 'nursery', tier: 'elite', name: 'The Porcelain Twins',
+    id: 'nursery-scare-twins', region: 'nursery', tier: 'elite', name: 'Prim and Proper',
     members: [m('porcelain-twin-prim'), m('porcelain-twin-proper')],
     teaches: 'Effect transfer. Split them, or push both into Shattered at the same time.',
   },
@@ -1798,8 +1804,8 @@ export const REGION_RULES = {
     maxConsecutiveLead: 2,
   },
   nursery: {
-    bannedFirstScuffle: ['blanket-blob', 'rocking-horse'],
-    minScuffle: { 'rocking-horse': 2, 'blanket-blob': 1 },
+    bannedFirstScuffle: ['blanket-blob', 'building-block-message'],
+    minScuffle: { 'building-block-message': 2, 'blanket-blob': 1 },
     /** Button Baby appears unescorted only in the earliest pool. */
     aloneOnlyEarly: ['button-baby'],
     /** No formation may field two of these. */

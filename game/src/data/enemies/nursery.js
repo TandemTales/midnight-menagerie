@@ -37,8 +37,8 @@ export const CRACK_DAMAGE = { pristine: 0, cracked: 3, shattered: 6 };
 // 1. Button Baby — support
 // ─────────────────────────────────────────────────────────────────────────────
 /**
- * Lesson: support enemies alter how another enemy should be evaluated. A weak Rocking
- * Horse with a Spring Button is suddenly the most dangerous thing in the room.
+ * Lesson: support enemies alter how another enemy should be evaluated. A weak
+ * Building-Block Message with a Spring Button is suddenly the most dangerous thing in the room.
  */
 export const BUTTONS = ['button-brass', 'button-pillow', 'button-spring'];
 
@@ -329,16 +329,18 @@ export const patchworkSoldier = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. Rocking Horse — interaction bruiser
+// 4. Building-Block Message — interaction bruiser
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * It feeds on the rest of the nursery being helpful. Every Button sewn, every wound
- * patched, every blanket tucked in makes the Horse's Gallop bigger. This is where the
- * player stops reading enemies one at a time.
+ * patched, every blanket tucked in slides another alphabet block into its stern word,
+ * and the word tumbles forward all the harder. This is where the player stops reading
+ * enemies one at a time. (The final roster's Building-Block Message carries the old
+ * Rocking Horse's kit unchanged; the counter's key stays `excitement`, shown as Letters.)
  */
-export const rockingHorse = {
-  id: 'rocking-horse',
-  name: 'Rocking Horse',
+export const buildingBlockMessage = {
+  id: 'building-block-message',
+  name: 'Building-Block Message',
   region: REGION,
   tier: 'normal',
   role: 'pressure',
@@ -347,14 +349,14 @@ export const rockingHorse = {
   palette: ['#a8763f', '#e6d3ad', '#4a3018'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 1.25,
-  lore: 'Its eyes glow whenever the rest of the room gets lively. It has been waiting all century for the room to get lively.',
+  lore: 'Five alphabet blocks that spell out what the nursery thinks of you. They only ever spell it when the rest of the room gets lively.',
 
   maxExcitement(c) { return flag(c, 'maxExcitement', 3); },
 
   /**
    * Engine hook. Any of: an ally gaining Guard from another enemy, an ally recovering
    * Courage, an ally receiving a Button, an ally becoming Covered.
-   * The Horse's own Happy Clatter never double-counts — its +1 is already in the move.
+   * The Message's own Spell It Out never double-counts — its +1 is already in the move.
    */
   onBoardEvent(c, ev) {
     if (!ev || ev.actor === c.self) return;
@@ -362,21 +364,21 @@ export const rockingHorse = {
     const excites = (ev.type === 'block' && ev.source && ev.source !== ev.actor)
       || ev.type === 'heal'
       || (ev.type === 'status' && (String(ev.id || '').startsWith('button-') || ev.id === 'covered'));
-    if (excites) addCnt(c, 'excitement', 1, rockingHorse.maxExcitement(c));
+    if (excites) addCnt(c, 'excitement', 1, buildingBlockMessage.maxExcitement(c));
   },
 
   moves: {
     rock: {
-      id: 'rock', name: 'Rock', intent: Intent.ATTACK_DEFEND, damage: 6, hits: 1, block: 5,
-      tell: 'It tips forward on its rockers and comes down hard.',
+      id: 'rock', name: 'Block Shove', intent: Intent.ATTACK_DEFEND, damage: 6, hits: 1, block: 5,
+      tell: 'The blocks shuffle into a wall and shove forward, hard.',
       effect(c) { hitPlayer(c, 6); c.block(c.self, 5); },
     },
     gallop: {
-      id: 'gallop', name: 'Gallop', intent: Intent.ATTACK_BIG, damage: 7, hits: 1,
+      id: 'gallop', name: 'Tumble Forward', intent: Intent.ATTACK_BIG, damage: 7, hits: 1,
       // MULTIPLAYER: one Kid at 0-1 Excitement, EVERY Kid at 2+ — "This turns
       // enemy support actions into a shared threat." (nursery §31)
       partyTarget: (en) => ((en.counters?.excitement | 0) >= 2 ? 'all' : null),
-      tell: 'It is not rocking any more. It is running.',
+      tell: 'The word is finished. Every block tumbles forward at once.',
       /**
        * "Multiplayer damage becomes: 5 plus 3 per Excitement to each player.
        * Maximum: 14 to each player." (nursery §31.)
@@ -403,14 +405,14 @@ export const rockingHorse = {
       },
     },
     'happy-clatter': {
-      id: 'happy-clatter', name: 'Happy Clatter', intent: Intent.BUFF,
-      tell: 'It clatters delightedly. Something else in the room stands up straighter.',
+      id: 'happy-clatter', name: 'Spell It Out', intent: Intent.BUFF,
+      tell: 'Another block clacks into place. Something else in the room stands up straighter.',
       effect(c) {
-        addCnt(c, 'excitement', 1, rockingHorse.maxExcitement(c));
+        addCnt(c, 'excitement', 1, buildingBlockMessage.maxExcitement(c));
         const other = allies(c)[0];
         // `noExcite` used to ride along here and was read by nothing. It is also
         // redundant: `onBoardEvent` already returns early on `ev.source === c.self`,
-        // so the Horse cannot excite itself off its own Clatter.
+        // so the Message cannot excite itself off its own Spell It Out.
         if (other) c.block(other, 4, { source: c.self });
       },
     },
@@ -426,8 +428,58 @@ export const rockingHorse = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 7) {
       h.flags.maxExcitement = 4;
-      h.notes.push('Haunt 7: can hold 4 Excitement. Gallop still gains 4 per stack, so its maximum becomes 23.');
+      h.notes.push('Haunt 7: can hold 4 Letters. Tumble Forward still gains 4 per Letter, so its maximum becomes 23.');
     }
+    return h;
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4b. Crib Curtains — interaction (final roster, 2026-12-12)
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Long nursery curtains that billow, wrap and part. No Nursery kit was left over,
+ * so every number is copied: Billow is the Button Baby's Gather Thread (7 Guard),
+ * Wrap is the Blanket Blob's Smother (7 and 1 Smothered), and Part and Snap is the
+ * Blob's Blanket Snap (8).
+ */
+export const cribCurtains = {
+  id: 'crib-curtains',
+  name: 'Crib Curtains',
+  region: REGION,
+  tier: 'normal',
+  role: 'interaction',
+  hp: [34, 34],
+  silhouette: 'blanket-pile',
+  palette: ['#9a7fb0', '#dccbe8', '#4a3a5a'],
+  shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
+  scale: 1.15,
+  lore: 'The curtains round an old crib. Nobody has drawn them in a hundred years, and they still draw themselves shut at bedtime.',
+
+  moves: {
+    billow: {
+      id: 'billow', name: 'Billow', intent: Intent.DEFEND, block: 7,
+      tell: 'The curtains swell as if a window had opened somewhere behind them.',
+      effect(c) { c.block(c.self, 7); },
+    },
+    wrap: {
+      id: 'wrap', name: 'Wrap', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
+      tell: 'A curtain wraps itself round you, soft and far too tight.',
+      applies: [{ id: 'smothered', stacks: 1, to: 'player' }],
+      effect(c) { hitPlayer(c, 7); c.applyStatus(c.player, 'smothered', 1); },
+    },
+    'part-and-snap': {
+      id: 'part-and-snap', name: 'Part and Snap', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'The curtains part with a crack, like a sheet shaken out.',
+      effect(c) { hitPlayer(c, 8); },
+    },
+  },
+
+  nextMove: (c) => cyc(['billow', 'wrap', 'part-and-snap'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
     return h;
   },
 };
@@ -1229,6 +1281,6 @@ export const porcelainTwinProper = Object.assign(twinCommon('porcelain-twin-prop
 });
 
 export const NURSERY_ENEMIES = [
-  buttonBaby, jackInTheBox, patchworkSoldier, rockingHorse, blanketBlob, porcelainDoll,
+  buttonBaby, jackInTheBox, patchworkSoldier, buildingBlockMessage, cribCurtains, blanketBlob, porcelainDoll,
   toyChest, patchworkGiant, porcelainTwinPrim, porcelainTwinProper,
 ];
