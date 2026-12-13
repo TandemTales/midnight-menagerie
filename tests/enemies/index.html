@@ -898,7 +898,7 @@ const CONSTRAINTS = [
     t => t.every(m => m === 'sit-still')],
 
   // ── Sleeping Quarters ──
-  ['pillow-puff', 'Feather Cloud → Puff → Pillow Bonk',
+  ['sleepwalking-ghost', 'Feather Cloud → Puff → Pillow Bonk',
     t => t.every((m, i) => m === ['feather-cloud', 'puff', 'pillow-bonk'][i % 3])],
   ['slipper-skitter', 'Toe Stomp → Heel Kick → Hide Under the Bed',
     t => t.every((m, i) => m === ['toe-stomp', 'heel-kick', 'hide-under-the-bed'][i % 3])],
@@ -906,13 +906,13 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m === ['long-fingers', 'back-inside', 'rustle', 'peek-out'][i % 4])],
   ['wardrobe-guest', 'only ever Rustles while it is actually Hidden',
     t => t.every((m, i) => m !== 'rustle' || t[i - 1] === 'back-inside')],
-  ['nightlight-snuffer', 'Snuff → Hot Wick → Flicker Out → Hot Wick',
+  ['bedsheet-apparition', 'Snuff → Hot Wick → Flicker Out → Hot Wick',
     t => t.every((m, i) => m === ['snuff', 'hot-wick', 'flicker-out', 'hot-wick'][i % 4])],
-  ['thing-beneath', 'Scratch → Grab an Ankle → Scratch → UNDER THE BED',
+  ['alarm-clock', 'Scratch → Grab an Ankle → Scratch → UNDER THE BED',
     t => t.every((m, i) => m === ['scratch-scratch', 'grab-an-ankle', 'scratch-scratch', 'under-the-bed'][i % 4])],
   ['blanket-creeper', 'only ever uses its two authored cycles',
     t => t.every(m => ['wrap-up', 'blanket-lash', 'smother'].includes(m))],
-  ['night-terror', 'Watching You → Long Shadow → Bedroom Corner → Sudden Face',
+  ['bedside-vigil', 'Watching You → Long Shadow → Bedroom Corner → Sudden Face',
     t => t.every((m, i) => m === ['watching-you', 'long-shadow', 'bedroom-corner', 'sudden-face'][i % 4])],
   ['blanket-hydra', 'Blanket Crush → Tangle → Roll Over',
     t => t.every((m, i) => m === ['blanket-crush', 'tangle', 'roll-over'][i % 3])],
@@ -1059,7 +1059,7 @@ const BOSSES = [
   { enc: 'nursery-boss', id: 'governess', transition: 'look-what-youve-done', at: 150,
     p1: ['inspect-the-nursery', 'sharp-correction', 'mind-your-seams', 'mend-my-darling'],
     p2: ['needle-point', 'tighten-the-stitch', 'snip-snip', 'emergency-repair'], opens: 'inspect-the-nursery' },
-  { enc: 'sq-boss', id: 'bedframe-beast', transition: 'no-more-hiding', at: 160,
+  { enc: 'sq-boss', id: 'thing-beneath', transition: 'no-more-hiding', at: 160,
     p1: ['bedpost-swipe', 'rattle-the-frame', 'spring-snap', 'pull-the-covers-up', 'retreat-underneath',
       'scratching-below', 'footsteps-around-the-bed', 'boo'],
     p2: ['splinter-swipe', 'shake-the-room', 'mattress-maw', 'dive-under',
@@ -1102,10 +1102,10 @@ for (const b of BOSSES) {
   log(`    ${label}: ${seq.length} actions, transition at action ${ti + 1}/${seq.length}.`, 'dim');
 }
 
-// Bedframe Beast: the Bed Position puzzle must actually be steerable.
-head('3g. Bedframe Beast — Bed Positions');
+// Thing Beneath: the Bed Position puzzle must actually be steerable.
+head('3g. Thing Beneath — Bed Positions');
 {
-  const def = getEnemy('bedframe-beast');
+  const def = getEnemy('thing-beneath');
   const sim = new MockCombat([def], 'beds');
   const a = sim.actors[0];
   a.mem.phase = 2; a.mem.state = 'underneath';
@@ -1396,11 +1396,11 @@ const SPOT = [
   })],
 
   // ── Sleeping Quarters ──
-  ['Thing Beneath: UNDER THE BED peaks at 26 (3 Scare)', () => intentAfter('thing-beneath', (sim, a, d, show) => {
+  ['Alarm Clock: UNDER THE BED peaks at 26 (3 Scare)', () => intentAfter('alarm-clock', (sim, a, d, show) => {
     a.counters.scare = 3;
     return show('under-the-bed').damage === 26;
   })],
-  ['…and drops to 20 the moment you land 15 damage in a turn', () => intentAfter('thing-beneath', (sim, a, d, show) => {
+  ['…and drops to 20 the moment you land 15 damage in a turn', () => intentAfter('alarm-clock', (sim, a, d, show) => {
     a.counters.scare = 3; a.damageTakenThisTurn = 15;
     return show('under-the-bed').damage === 20;
   })],
@@ -1410,26 +1410,26 @@ const SPOT = [
     a.counters.layers = 0;
     return covered === 8 && show('blanket-lash').damage === 10;
   })],
-  ['Night Terror: Watching You shows BOTH branches until you commit', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['Bedside Vigil: Watching You shows BOTH branches until you commit', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [];
     const alts = d.moves['watching-you'].alternatives(sim.ctx(a));
     return alts.length === 2 && show('watching-you').intent === Intent.UNKNOWN;
   })],
-  ['…opening with an Attack collapses it to Recoil (0 damage, 14 Guard)', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['…opening with an Attack collapses it to Recoil (0 damage, 14 Guard)', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [{ id: 'x', type: 'attack' }];
     const s = show('watching-you');
     return s.damage === 0 && s.block === 14 && d.moves['watching-you'].alternatives(sim.ctx(a)).length === 1;
   })],
-  ['…opening with a Skill collapses it to Lunge (14 damage)', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['…opening with a Skill collapses it to Lunge (14 damage)', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [{ id: 'x', type: 'skill' }];
     const s = show('watching-you');
     return s.damage === 14 && s.intent === Intent.ATTACK_BIG;
   })],
-  ['Bedframe Beast: BOO peaks at 30 (3 Scare)', () => intentAfter('bedframe-beast', (sim, a, d, show) => {
+  ['Thing Beneath: BOO peaks at 30 (3 Scare)', () => intentAfter('thing-beneath', (sim, a, d, show) => {
     a.counters.scare = 3;
     return show('boo').damage === 30;
   })],
-  ['Bedframe Beast: Centre Bed Giant Scare is 13 + 5 per Scare', () => intentAfter('bedframe-beast', (sim, a, d, show) => {
+  ['Thing Beneath: Centre Bed Giant Scare is 13 + 5 per Scare', () => intentAfter('thing-beneath', (sim, a, d, show) => {
     a.counters.scare = 0;
     const base = show('giant-scare').damage;
     a.counters.scare = 3;
@@ -1692,11 +1692,11 @@ head('5g. Each Haunt upgrade actually changes something observable');
   check('H2 Patchwork Soldier repairs on consecutive turns', consecutivePatch(2), true);
   check('  ...and the one-turn lockout still holds at Haunt 0', consecutivePatch(0), false);
 
-  // H4 Thing Beneath: the delayed scare exists at 4 and never at 0.
+  // H4 Alarm Clock: the delayed scare exists at 4 and never at 0.
   const canLoom = (lvl) => {
     let seen = false;
     for (let seed = 0; seed < 12 && !seen; seed++) {
-      const sim = new MockCombat([getEnemy('thing-beneath')], `loom:${lvl}:${seed}`, { haunt: lvl });
+      const sim = new MockCombat([getEnemy('alarm-clock')], `loom:${lvl}:${seed}`, { haunt: lvl });
       const a = sim.actors[0]; a.hp = a.maxHp = 100000;
       for (let t = 0; t < 20; t++) {
         sim.playerTurn({ cards: 2, dmg: 0 });
@@ -1708,7 +1708,7 @@ head('5g. Each Haunt upgrade actually changes something observable');
     }
     return seen;
   };
-  check('H4 Thing Beneath can hold UNDER THE BED back a turn', canLoom(4), true);
+  check('H4 Alarm Clock can hold UNDER THE BED back a turn', canLoom(4), true);
   check('  ...and never does so at Haunt 0', canLoom(0), false);
 
   // H6 Porcelain Doll cracks itself out of Pristine.
@@ -1728,13 +1728,13 @@ head('5g. Each Haunt upgrade actually changes something observable');
   check('H6 Porcelain Doll cracks itself while Pristine', selfCracks(6), true);
   check('  ...and holds Perfect Posture at Haunt 0', selfCracks(0), false);
 
-  // H7 Nightlight Snuffer puts out a real player buff.
+  // H7 Bedsheet Apparition puts out a real player buff.
   const snuffs = (lvl) => {
-    const sim = new MockCombat([getEnemy('nightlight-snuffer'), getEnemy('thing-beneath')],
+    const sim = new MockCombat([getEnemy('bedsheet-apparition'), getEnemy('alarm-clock')],
       `snuff:${lvl}`, { haunt: lvl });
     const a = sim.actors[0];
     sim.player.statuses.strength = 3;
-    getEnemy('nightlight-snuffer').moves.snuff.effect(sim.ctx(a));
+    getEnemy('bedsheet-apparition').moves.snuff.effect(sim.ctx(a));
     return sim.player.statuses.strength;
   };
   check('H7 Snuff extinguishes a stack of Strength', snuffs(7), 2);

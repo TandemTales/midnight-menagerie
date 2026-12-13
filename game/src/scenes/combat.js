@@ -3042,7 +3042,9 @@ export class CombatScene extends Scene {
     for (const k in en.counters || {}) {
       const val = en.counters[k];
       if (typeof val !== 'number') continue;
-      const m = COUNTER_META[k] || {};
+      // An EnemyDef may relabel a shared counter key for itself (`counterMeta`): the
+      // Alarm Clock's `scare` reads as Wind-Up while the Thing Beneath's stays Scare.
+      const m = { ...(COUNTER_META[k] || {}), ...((en.def && en.def.counterMeta && en.def.counterMeta[k]) || {}) };
       if (m.hidden) continue;
       // A gauge (`max`) reads as 0/4 and that is information. A bare counter at
       // zero is not: the region boss shipped with a permanent `FLUSTERED 0`.

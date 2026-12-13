@@ -333,8 +333,8 @@ const NURSERY = [
 const SQ = [
   // ── Early ─────────────────────────────────────────────────────────────────
   {
-    id: 'sq-1', region: 'sleeping-quarters', tier: 'early', name: 'Pillow Puff',
-    members: [m('pillow-puff')],
+    id: 'sq-1', region: 'sleeping-quarters', tier: 'early', name: 'Sleepwalking Ghost',
+    members: [m('sleepwalking-ghost')],
     teaches: 'Introduces Drowsy — a status Trick that is inefficient rather than dead.',
   },
   {
@@ -343,9 +343,12 @@ const SQ = [
     teaches: 'Introduces temporary target inefficiency. Do not lead with your biggest Attack.',
   },
   {
-    id: 'sq-3', region: 'sleeping-quarters', tier: 'early', name: 'Blanket Creeper',
-    members: [m('blanket-creeper')],
-    teaches: 'Introduces Layers, and an enemy that gets angrier as you strip them.',
+    /* FINAL ROSTER 2026-12-12: the solo Blanket Creeper (39) became the new Rocking
+       Chair (30), so the new regular has an early formation. The Creeper still meets
+       the player in the standard pool, sq-7. */
+    id: 'sq-3', region: 'sleeping-quarters', tier: 'early', name: 'Rocking Chair',
+    members: [m('rocking-chair')],
+    teaches: 'A plain rocking rhythm: Guard, a hard rock forward, two quick creaks. Learn to read a cycle.',
   },
   {
     id: 'sq-4', region: 'sleeping-quarters', tier: 'early', name: 'Wardrobe Guest',
@@ -355,38 +358,41 @@ const SQ = [
 
   // ── Standard ──────────────────────────────────────────────────────────────
   {
-    id: 'sq-5', region: 'sleeping-quarters', tier: 'standard', name: 'Pillow Puff + Slipper Skitter',
-    members: [m('pillow-puff'), m('slipper-skitter')],
+    id: 'sq-5', region: 'sleeping-quarters', tier: 'standard', name: 'Sleepwalking Ghost + Slipper Skitter',
+    members: [m('sleepwalking-ghost'), m('slipper-skitter')],
     teaches: 'Deck interference while an evasive enemy harasses you.',
   },
   {
-    id: 'sq-6', region: 'sleeping-quarters', tier: 'standard', name: 'Wardrobe Guest + Pillow Puff',
-    members: [m('wardrobe-guest'), m('pillow-puff')],
-    teaches: 'The Guest disappearing creates natural windows to deal with the Puff.',
+    /* FINAL ROSTER 2026-12-12: the Wardrobe Guest (36) handed this slot to the Rocking
+       Chair (30), so the new regular has a standard formation. The Guest still opens in
+       sq-4 and fights in sq-10 and sq-13. */
+    id: 'sq-6', region: 'sleeping-quarters', tier: 'standard', name: 'Rocking Chair + Sleepwalking Ghost',
+    members: [m('rocking-chair'), m('sleepwalking-ghost')],
+    teaches: 'Drowsy clogs your hand on exactly the turns the Chair comes rocking forward.',
   },
   {
-    id: 'sq-7', region: 'sleeping-quarters', tier: 'standard', name: 'Blanket Creeper + Nightlight Snuffer',
-    members: [m('blanket-creeper'), m('nightlight-snuffer')],
-    teaches: 'Darkness makes the Creeper worse while its Layers make killing the Snuffer inconvenient.',
+    id: 'sq-7', region: 'sleeping-quarters', tier: 'standard', name: 'Blanket Creeper + Bedsheet Apparition',
+    members: [m('blanket-creeper'), m('bedsheet-apparition')],
+    teaches: 'Darkness makes the Creeper worse while its Layers make killing the Apparition inconvenient.',
     minScuffle: 1,
   },
   {
-    id: 'sq-8', region: 'sleeping-quarters', tier: 'standard', name: 'Thing Beneath',
-    members: [m('thing-beneath')],
-    teaches: 'The complete Scare cycle with no distractions. Watch a 26 assemble itself.',
+    id: 'sq-8', region: 'sleeping-quarters', tier: 'standard', name: 'Alarm Clock',
+    members: [m('alarm-clock')],
+    teaches: 'The complete Wind-Up cycle with no distractions. Watch a 26 assemble itself.',
     minScuffle: 1,
   },
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'sq-9', region: 'sleeping-quarters', tier: 'advanced', name: 'Thing Beneath + Pillow Puff',
-    members: [m('thing-beneath'), m('pillow-puff')],
-    teaches: 'Drowsy interferes with exactly the turn you wanted to answer UNDER THE BED.',
+    id: 'sq-9', region: 'sleeping-quarters', tier: 'advanced', name: 'Alarm Clock + Sleepwalking Ghost',
+    members: [m('alarm-clock'), m('sleepwalking-ghost')],
+    teaches: 'Drowsy interferes with exactly the turn you wanted to answer RING!',
     minScuffle: 1,
   },
   {
-    id: 'sq-10', region: 'sleeping-quarters', tier: 'advanced', name: 'Wardrobe Guest + Nightlight Snuffer',
-    members: [m('wardrobe-guest'), m('nightlight-snuffer')],
+    id: 'sq-10', region: 'sleeping-quarters', tier: 'advanced', name: 'Wardrobe Guest + Bedsheet Apparition',
+    members: [m('wardrobe-guest'), m('bedsheet-apparition')],
     teaches: 'Darkness improves the Guest\'s hiding cycle.',
     requiresSeen: ['wardrobe-guest'],
   },
@@ -396,9 +402,9 @@ const SQ = [
     teaches: 'One resists sustained pressure, the other resists careless opening attacks.',
   },
   {
-    id: 'sq-12', region: 'sleeping-quarters', tier: 'advanced', name: 'Thing Beneath + Nightlight Snuffer',
-    members: [m('thing-beneath'), m('nightlight-snuffer')],
-    teaches: 'The Snuffer amplifies the major scare while Thing Beneath forces urgent target decisions.',
+    id: 'sq-12', region: 'sleeping-quarters', tier: 'advanced', name: 'Alarm Clock + Bedsheet Apparition',
+    members: [m('alarm-clock'), m('bedsheet-apparition')],
+    teaches: 'The Apparition amplifies the major scare while the Alarm Clock forces urgent target decisions.',
     minScuffle: 1,
   },
   {
@@ -407,37 +413,37 @@ const SQ = [
     teaches: 'A slower tactical fight where targeting windows matter.',
   },
   {
-    id: 'sq-14', region: 'sleeping-quarters', tier: 'advanced', name: 'Slipper Skitter + Nightlight Snuffer + Thing Beneath',
-    // Snuffer placed LAST: Darkness expires at the start of its turn, so from any earlier
+    id: 'sq-14', region: 'sleeping-quarters', tier: 'advanced', name: 'Slipper Skitter + Bedsheet Apparition + Alarm Clock',
+    // Apparition placed LAST: Darkness expires at the start of its turn, so from any earlier
     // slot it would strip the +2 out of an ally's already-telegraphed attack.
-    members: [m('slipper-skitter'), m('thing-beneath'), m('nightlight-snuffer')],
-    teaches: 'One of the region\'s hardest. The Skitter distracts, the Snuffer amplifies, and Thing Beneath looms.',
+    members: [m('slipper-skitter'), m('alarm-clock'), m('bedsheet-apparition')],
+    teaches: 'One of the region\'s hardest. The Skitter distracts, the Apparition amplifies, and the Alarm Clock looms.',
     advancedOnly: true, minScuffle: 1,
   },
 
   // ── Big Scares ────────────────────────────────────────────────────────────
   {
-    id: 'sq-scare-terror', region: 'sleeping-quarters', tier: 'elite', name: 'The Night Terror',
-    members: [m('night-terror')],
+    id: 'sq-scare-terror', region: 'sleeping-quarters', tier: 'elite', name: 'The Bedside Vigil',
+    members: [m('bedside-vigil')],
     teaches: 'Intent uncertainty with full agency — your first Trick picks the branch.',
   },
   {
-    id: 'sq-scare-hydra', region: 'sleeping-quarters', tier: 'elite', name: 'The Blanket Hydra',
+    id: 'sq-scare-hydra', region: 'sleeping-quarters', tier: 'elite', name: 'Blanket Hydra',
     members: [
       m('blanket-hydra'), m('hydra-head-snoring'), m('hydra-head-biting'), m('hydra-head-crying'),
     ],
     teaches: 'Heads or body? Push the body below half Courage and the Heads stop coming back.',
   },
   {
-    id: 'sq-scare-wardrobe', region: 'sleeping-quarters', tier: 'elite', name: 'The Wardrobe',
+    id: 'sq-scare-wardrobe', region: 'sleeping-quarters', tier: 'elite', name: 'The Grand Wardrobe',
     members: [m('the-wardrobe'), m('wardrobe-door-left'), m('wardrobe-door-right')],
     teaches: 'Break a Door to reach the body. Break both and it takes 20% more for the rest of the fight.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'sq-boss', region: 'sleeping-quarters', tier: 'boss', name: 'The Bedframe Beast',
-    members: [m('bedframe-beast')],
+    id: 'sq-boss', region: 'sleeping-quarters', tier: 'boss', name: 'The Thing Beneath',
+    members: [m('thing-beneath')],
     teaches: 'Standing, Covered, Underneath. Decide when to attack and when to prepare for BOO.',
   },
 ];
@@ -1795,12 +1801,12 @@ export const REGION_RULES = {
     maxConsecutiveLead: 2,
   },
   'sleeping-quarters': {
-    bannedFirstScuffle: ['nightlight-snuffer', 'thing-beneath'],
-    minScuffle: { 'thing-beneath': 1, 'nightlight-snuffer': 1 },
+    bannedFirstScuffle: ['bedsheet-apparition', 'alarm-clock'],
+    minScuffle: { 'alarm-clock': 1, 'bedsheet-apparition': 1 },
     /** Two of these may never share a formation at baseline difficulty. */
-    noDuplicates: ['thing-beneath', 'nightlight-snuffer'],
-    /** Pillow Puff thins out as the region's real threats come online. */
-    fadesLate: ['pillow-puff'],
+    noDuplicates: ['alarm-clock', 'bedsheet-apparition'],
+    /** The Sleepwalking Ghost thins out as the region's real threats come online. */
+    fadesLate: ['sleepwalking-ghost'],
     maxConsecutiveLead: 2,
   },
   nursery: {

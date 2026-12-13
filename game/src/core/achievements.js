@@ -69,7 +69,7 @@ export const BUILT_REGIONS = [
   'pumpkin-grounds', 'heart',
 ];
 export const BUILT_BOSSES = [
-  'butler', 'governess', 'bedframe-beast', 'confectioner', 'carnivorous-conservatory',
+  'butler', 'governess', 'thing-beneath', 'confectioner', 'carnivorous-conservatory',
   'groundskeeper', 'the-archivist', 'the-watcher', 'the-lamplighter',
   'master-of-revels', 'bone-curator', 'gardener-of-rot', 'whisper-warden',
   'drowned-matron', 'kennelmaster', 'harvest-king', 'keeper',
@@ -161,8 +161,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'beat-bedframe', name: 'Under the Bed', tier: TIER.silver,
-    desc: 'Defeat the Bedframe Beast.',
-    on: 'run:combatEnd', when: (p, api) => p.victory && api.bossWas('bedframe-beast'),
+    desc: 'Defeat the Thing Beneath.',
+    on: 'run:combatEnd', when: (p, api) => p.victory && api.bossWas('thing-beneath'),
   },
   {
     id: 'reach-heart', name: 'The Heart of the House', tier: TIER.gold,

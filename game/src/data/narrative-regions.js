@@ -105,33 +105,33 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-nursery-bark', [say('The Governess', 'Hold still, please. Not you. The thread.')], 'The Governess fusses over her thread.')],
   }),
 
-  'sleeping-quarters': region('sleeping-quarters', 'The Sleeping Quarters', 'The Bedframe Beast', {
+  'sleeping-quarters': region('sleeping-quarters', 'The Sleeping Quarters', 'The Thing Beneath', {
     arrival: scene('NR-sleeping-quarters-arrival', [
       'A bed pulls its curtains shut. Four enormous feet remain in view.',
       'One foot attempts to hide behind another. The bed wobbles.',
       say('jordan', 'We can give you a minute.'),
-      say('The Bedframe Beast', 'Nobody needs a minute. Nobody is here.'),
+      say('The Thing Beneath', 'Nobody needs a minute. Nobody is here.'),
     ], 'An enormous bed is trying very hard to hide.'),
     before: scene('NR-sleeping-quarters-before', [
-      say('The Bedframe Beast', 'Everything beneath me is safe. Everything beneath me stays.'),
+      say('The Thing Beneath', 'Everything beneath me is safe. Everything beneath me stays.'),
       'Its feet slide across the gaps around its curtains.',
       say('mateo', 'Do the feet know we can see them?'),
-      say('The Bedframe Beast', 'The feet are a separate matter.'),
-    ], 'The Bedframe Beast blocks the gaps around its hiding place.'),
+      say('The Thing Beneath', 'The feet are a separate matter.'),
+    ], 'The Thing Beneath blocks the gaps around its hiding place.'),
     after: scene('NR-sleeping-quarters-after', [
       'The bed settles. A small paw pulls at the curtain from underneath.',
       'The Beast moves a foot aside and lowers the cord where the paw can reach it.',
       'The curtain opens a little, then closes again.',
-      say('The Bedframe Beast', 'An excellent hiding place. It works both ways.'),
+      say('The Thing Beneath', 'An excellent hiding place. It works both ways.'),
     ], 'The occupant can now open and close its own hiding place.'),
-    repeatBefore: scene('NR-sleeping-quarters-before-repeat', [say('The Bedframe Beast', 'The inside cord is still there. You may not inspect my feet.')], 'The curtain’s inside cord remains reachable.'),
+    repeatBefore: scene('NR-sleeping-quarters-before-repeat', [say('The Thing Beneath', 'The inside cord is still there. You may not inspect my feet.')], 'The curtain’s inside cord remains reachable.'),
     repeatAfter: scene('NR-sleeping-quarters-after-repeat', ['A paw draws the curtain closed. The Beast keeps its feet clear.'], 'The occupant controls its curtain.'),
     clues: [
       clue('NR-sleeping-quarters-clue-1', 'Cushions and wheels', ['Cushions beneath a smaller bed have worn sleeping hollows. Wheel tracks cross the gaps between them.'], ['The tracks end where the bed blocks the only way out.', say('maya', 'Nice cushions. Look where the wheels stop.')], 'The bed offered comfortable hiding, then blocked the route out.', undefined, true),
       clue('NR-sleeping-quarters-clue-2', 'The waking bell', ['A bedside bell has been wrapped in three soft socks.'], ['A little pawprint marks the bell’s handle. The socks muffle every ring.', say('samir', 'That is a very well-rested alarm.')], 'Someone could reach the bell, but its sound was muffled.'),
       clue('NR-sleeping-quarters-clue-3', 'The familiar hollow', ['A little sleeping hollow sits beside a much larger empty one.'], ['A toy is worn on the side facing the empty space. A fringe of blanket has been tucked around both hollows.', say('lena', 'Someone had a favourite side.')], 'Two sleeping hollows share one blanket. The toy faces the larger space.'),
     ],
-    barks: [scene('NR-sleeping-quarters-bark', [say('The Bedframe Beast', 'Boo. With feeling.')], 'The bed attempts a grand scare.')],
+    barks: [scene('NR-sleeping-quarters-bark', [say('The Thing Beneath', 'Boo. With feeling.')], 'The bed attempts a grand scare.')],
   }),
 
   'kitchens-cellars': region('kitchens-cellars', 'The Kitchens and Cellars', 'The Confectioner', {

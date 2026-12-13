@@ -116,11 +116,11 @@ const ENEMY_WARM = ['attack', 'hurt', 'defeat', 'cast'];
    the image), so the nameplate, the HP bar and every lunge stay where they
    were. Chosen BY EYE over all 51 enemies' stills and idle frames, 2026-09-23
    (Josh: "make sure enemy sprites are facing toward the heros"):
-     bedframe-beast      its toothed mouth is the foot of the bed, at the right
+     thing-beneath       its toothed mouth is the foot of the bed, at the right
      blanket-hydra       both dinosaur heads look right (the rabbit and the
                          teddy face out, and read the same either way)
-     night-terror        crawls rightward, its glowing face at the right
-     nightlight-snuffer  looks and walks toward its lamp, at the right
+     bedside-vigil       crawls rightward, its glowing face at the right
+     bedsheet-apparition looks and walks toward its lamp, at the right
      slipper-skitter     the toes, where its eyes are, point right
    A creature that faces the viewer -- most of them -- is left as drawn; so is
    the carpet runner, which has no face. The clips were checked beside the
@@ -129,7 +129,7 @@ const ENEMY_WARM = ['attack', 'hurt', 'defeat', 'cast'];
    tail. */
 // Dust Bunny: mirror its rightward muzzle and attack toward the heroes (2026-10-27).
 const DRAWN_FACING_RIGHT = new Set([
-  'bedframe-beast', 'blanket-hydra', 'dust-bunny', 'night-terror', 'nightlight-snuffer', 'slipper-skitter',
+  'thing-beneath', 'blanket-hydra', 'dust-bunny', 'bedside-vigil', 'bedsheet-apparition', 'slipper-skitter',
 ]);
 
 const NS = 'http://www.w3.org/2000/svg';

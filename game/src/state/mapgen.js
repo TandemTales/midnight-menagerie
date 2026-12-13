@@ -186,7 +186,7 @@ const ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII',
 export const REGIONS = Object.fromEntries([
   M('foyer','The Forgotten Foyer','The Butler','marmalade',1,6,13,'Formal entrance block · symmetrical about a central axis'),
   M('nursery','The Forgotten Nursery','The Governess','mopsy',2,6,13,'Compact suite around two communal play spaces'),
-  M('sleeping-quarters','The Sleeping Quarters','The Bedframe Beast','boggle',3,5,14,'Long residential corridor · bedrooms both sides'),
+  M('sleeping-quarters','The Sleeping Quarters','The Thing Beneath','boggle',3,5,14,'Long residential corridor · bedrooms both sides'),
   M('kitchens-cellars','The Kitchens and Cellars','The Confectioner','taffy',4,6,14,'Service complex above · older cellars below'),
   M('greenhouse','The Impossible Greenhouse','The Carnivorous Conservatory','brambleboo',5,6,13,'Branching glass complex beyond the exterior wall'),
   M('graveyard','The Mansion Graveyard','The Groundskeeper of Names','pudding',6,6,14,'Irregular ring of burial paths'),

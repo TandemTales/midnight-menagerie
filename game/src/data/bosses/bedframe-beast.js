@@ -1,5 +1,8 @@
 /**
- * The Bedframe Beast — Sleeping Quarters region boss. OWNER: enemies.
+ * The Thing Beneath — Sleeping Quarters region boss. OWNER: enemies.
+ * (Final roster 2026-12-12: the design chapter's Bedframe Beast. The id `thing-beneath`
+ * passed here from the old normal, whose kit is the Alarm Clock now; this file and its
+ * `bedframeBeast` export keep their names so the import paths do not move.)
  * Source of truth: docs/design/regions/03-sleeping-quarters.md §16–§33.
  *
  * The boss room looks like an enormous antique bedroom with no creature in it. Then the
@@ -36,8 +39,8 @@ export const BED_POSITIONS = ['left', 'center', 'right'];
 export const BED_AMBUSH = { left: 'claw-ambush', center: 'giant-scare', right: 'grab-and-drag' };
 
 export const bedframeBeast = {
-  id: 'bedframe-beast',
-  name: 'The Bedframe Beast',
+  id: 'thing-beneath',
+  name: 'The Thing Beneath',
   region: 'sleeping-quarters',
   tier: 'boss',
   role: 'boss',
@@ -46,7 +49,7 @@ export const bedframeBeast = {
   palette: ['#2a1d16', '#6b4a33', '#c3b6a0'],
   shape: { body: 'sprawling', limbs: 8, eyes: 6 },
   scale: 2.0,
-  lore: 'The whole bed is the monster. It has been keeping something underneath itself, and it does not intend to give it back.',
+  lore: 'A huge old bed with something very angry living in it. It has been keeping something underneath itself, and it does not intend to give it back.',
 
   /**
    * DECLARED, and read by nothing — documentation, not a mechanic. See the

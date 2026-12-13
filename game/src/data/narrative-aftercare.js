@@ -65,12 +65,12 @@ export const AFTERCARE = Object.freeze({
     choice('AFTER-sleeping-quarters-cord', 'Lower the loose end of the cord.', [
       'You lower the loose end. The Beast shifts its foot aside, and the paw takes the cord.',
       'The curtain opens a little, then closes again.',
-      say('The Bedframe Beast', 'An excellent hiding place. It works both ways.'),
+      say('The Thing Beneath', 'An excellent hiding place. It works both ways.'),
       'The cord stays within reach on the inside.',
     ], 'You lowered the cord. The Beast cleared the gap, and the occupant can now open or close its own curtain.'),
     choice('AFTER-sleeping-quarters-foot', 'Show the Beast where its foot is.', [
       'You point to the blocked gap. The Beast looks down.',
-      say('The Bedframe Beast', 'That foot again. Always somewhere.'),
+      say('The Thing Beneath', 'That foot again. Always somewhere.'),
       'It moves the foot and lowers the cord. The paw opens the curtain a little, then closes it.',
       'The Beast keeps the gap clear and the cord within reach.',
     ], 'You showed the blocked gap. The Beast moved its foot and gave the occupant control of the curtain.'),
@@ -78,7 +78,7 @@ export const AFTERCARE = Object.freeze({
       'You wait clear of the curtain. The paw reaches again.',
       'The Beast notices, shifts its foot, and lowers the cord into the paw’s reach.',
       'The curtain opens a little, then closes.',
-      say('The Bedframe Beast', 'A very good place to choose to hide.'),
+      say('The Thing Beneath', 'A very good place to choose to hide.'),
     ], 'You gave the occupant room. The Beast cleared the gap and left the cord where the paw could reach it.'),
   ]),
 

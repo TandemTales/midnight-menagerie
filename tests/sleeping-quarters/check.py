@@ -32,7 +32,7 @@ the claim is about a board one turn from now:
     really survives one full enemy phase, and really dies with its caster;
   * 15 damage in one turn really removes a Scare, so UNDER THE BED really reads
     6 lower — and really lands what it showed;
-  * the Night Terror really shows BOTH branches until the first Trick, and the
+  * the Bedside Vigil really shows BOTH branches until the first Trick, and the
     player's own card really picks which one;
   * killing a Hydra Head really costs the body 10 and really regrows — until the
     body is under half, where it really does not;
@@ -211,13 +211,13 @@ async ([turns]) => {
 # ── 2. Hidden is not invulnerability ────────────────────────────────────────
 HIDDEN = r"""
 async ([hide]) => {
-  const e = make(['wardrobe-guest', 'pillow-puff'], { hp: 900 });
+  const e = make(['wardrobe-guest', 'sleepwalking-ghost'], { hp: 900 });
   await e.startCombat();
   const g = body(e, 'wardrobe-guest');
   if (hide) { g.history.length = 1; e.refreshIntents('probe'); await e.endTurn(); }
   const hidden = g.hasStatus('hidden');
   const aimable = canAim(e, g);
-  const other = body(e, 'pillow-puff');
+  const other = body(e, 'sleepwalking-ghost');
   return { hidden, aimable, otherAimable: canAim(e, other),
            moved: g.lastMove };
 }
@@ -253,10 +253,10 @@ async ([layers]) => {
 # ── 4. Darkness ─────────────────────────────────────────────────────────────
 DARK = r"""
 async () => {
-  const e = make(['nightlight-snuffer', 'pillow-puff'], { hp: 900 });
+  const e = make(['bedsheet-apparition', 'sleepwalking-ghost'], { hp: 900 });
   await e.startCombat();
-  const snuff = body(e, 'nightlight-snuffer');
-  const puff = body(e, 'pillow-puff');
+  const snuff = body(e, 'bedsheet-apparition');
+  const puff = body(e, 'sleepwalking-ghost');
   /* Pin the SAME move on both sides of the Snuff. The Puff's cycle opens on
      Feather Cloud, which deals nothing, so an unpinned before/after compares
      two different moves and reads a 0 -> 7 that has nothing to do with
@@ -281,10 +281,10 @@ async () => {
 
 DARK_DEATH = r"""
 async () => {
-  const e = make(['nightlight-snuffer', 'pillow-puff'], { hp: 900 });
+  const e = make(['bedsheet-apparition', 'sleepwalking-ghost'], { hp: 900 });
   await e.startCombat();
-  const snuff = body(e, 'nightlight-snuffer');
-  const puff = body(e, 'pillow-puff');
+  const snuff = body(e, 'bedsheet-apparition');
+  const puff = body(e, 'sleepwalking-ghost');
   e.player.block = 0;
   await e.endTurn();
   const before = puff.status('darkness');
@@ -293,10 +293,10 @@ async () => {
 }
 """
 
-# ── 5. Thing Beneath: the interrupt is worth exactly one Scare ───────────────
+# ── 5. Alarm Clock: the interrupt is worth exactly one Scare ───────────────
 BENEATH = r"""
 async ([interrupt]) => {
-  const e = make(['thing-beneath'], { hp: 900 });
+  const e = make(['alarm-clock'], { hp: 900 });
   await e.startCombat();
   const a = e.enemies[0];
   for (let t = 0; t < 3; t++) { e.player.block = 0; await e.endTurn(); }
@@ -313,10 +313,10 @@ async ([interrupt]) => {
 }
 """
 
-# ── 6. the Night Terror shows both branches until you commit ────────────────
+# ── 6. the Bedside Vigil shows both branches until you commit ────────────────
 TERROR = r"""
 async ([lead]) => {
-  const e = make(['night-terror'], { hp: 900, energy: 99 });
+  const e = make(['bedside-vigil'], { hp: 900, energy: 99 });
   await e.startCombat();
   const a = e.enemies[0];
   const undecided = intentOf(a);
@@ -548,7 +548,7 @@ async def main(a):
               "killing the Snuffer puts the light back on immediately",
               json.dumps(dd))
 
-        # ══ 5. Thing Beneath ═══════════════════════════════════════════════
+        # ══ 5. Alarm Clock ═══════════════════════════════════════════════
         left = await page.evaluate(BENEATH, [0])
         hit = await page.evaluate(BENEATH, [15])
         soft = await page.evaluate(BENEATH, [14])
@@ -565,7 +565,7 @@ async def main(a):
               "and each lands the number it showed",
               f"{left['landed']} / {hit['landed']}")
 
-        # ══ 6. the Night Terror's branch ═══════════════════════════════════
+        # ══ 6. the Bedside Vigil's branch ═══════════════════════════════════
         blank = await page.evaluate(TERROR, [None])
         att = await page.evaluate(TERROR, ["attack"])
         skill = await page.evaluate(TERROR, ["skill"])

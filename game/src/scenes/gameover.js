@@ -71,7 +71,7 @@ const CSS_CARD = new URL('../ui/card.css', import.meta.url).href;
 const KILLERS = {
   'foyer': 'the Butler',
   'nursery': 'the Governess',
-  'sleeping-quarters': 'the Bedframe Beast',
+  'sleeping-quarters': 'the Thing Beneath',
   'kitchens-cellars': 'the Confectioner',
   'greenhouse': 'the Carnivorous Conservatory',
   'graveyard': 'the Groundskeeper of Names',

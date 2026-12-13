@@ -1416,7 +1416,7 @@ export async function run() {
        'both Kids can still act this round, so the window is the ordinary one');
   });
 
-  // ── the Bedframe Beast with two Kids (sleeping quarters §46) ──────────────
+  // ── the Thing Beneath (once the Bedframe Beast) with two Kids (sleeping quarters §46) ──────────────
   // "Instead of one giant hit to everyone, the Beast selects one player as The
   // One Looking Under the Bed. That player receives the full BOO. All other
   // players receive 4 plus 3 per Scare damage. The targeted player is shown one
