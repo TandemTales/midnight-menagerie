@@ -1271,8 +1271,8 @@ const BR = [
     members: [m('grand-masque')],
     teaches: 'Four faces, four different dangers, and Favor survives all of them.' },
   { id: 'br-scare-dance', region: 'ballroom', tier: 'elite', name: 'The Drapery Waltz',
-    members: [m('drapery-waltz'), m('drapery-waltz-follow')],
-    teaches: 'Two great curtains on one three-beat clock. Break the rhythm, or break a partner.' },
+    members: [m('drapery-waltz')],
+    teaches: 'Two great curtains dancing as one, on a three-beat clock. Break the rhythm for a turn, or tear one curtain away for good.' },
   { id: 'br-scare-host', region: 'ballroom', tier: 'elite', name: 'The Ballroom Chandelier',
     members: [m('ballroom-chandelier')],
     teaches: 'Five candles, each brighter and each costing more. Taking two and stopping is a plan.' },
@@ -1622,8 +1622,8 @@ const HEART = [
   // ── Big Scares (§16-§29) ──────────────────────────────────────────────────
   {
     id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Memory Gallery',
-    members: [m('memory-gallery-kid'), m('memory-gallery-companion'), m('memory-gallery-pet'), m('memory-gallery-blank')],
-    teaches: 'Four portraits on four clocks. Breaking one simplifies the timeline, and its figure walks into the others.',
+    members: [m('memory-gallery')],
+    teaches: 'One wall of portraits, acting one portrait a turn. Push it past a line and the portrait about to act fades for good, and the rest grow stronger: you choose the order by choosing when.',
   },
   {
     id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'The Hearth Guardian',

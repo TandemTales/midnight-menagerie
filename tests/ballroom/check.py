@@ -212,7 +212,8 @@ async ([persona]) => {
 """
 
 DANCE = r"""
-async ([breakIt]) => {
+async ([mode]) => {
+  // ONE body since 2026-12-13: both curtains in one Drapery Waltz.
   const { C, enc, en, cards, RNG } = window.__Y;
   const members = enc.buildEncounter('br-scare-dance', new RNG(31), 0);
   const e = new C.CombatEngine({ rng: new RNG(31),
@@ -222,15 +223,15 @@ async ([breakIt]) => {
   e.registerCards(en.STATUS_TRICK_DEFS);
   e.registerEnemies(en.ENEMY_LIST);
   await e.startCombat();
-  const lead = e.enemies.find(x => x.defId === 'drapery-waltz');
-  const follow = e.enemies.find(x => x.defId === 'drapery-waltz-follow');
+  const w = e.enemies.find(x => x.defId === 'drapery-waltz');
   await e.endTurn();                     // beat 1 resolves, beat becomes 2
-  if (breakIt) hit(e, lead, 20);
+  if (mode === 'break') hit(e, w, 20);
+  if (mode === 'tear') hit(e, w, 80);
   e.refreshIntents('test');
-  return { breakIt,
-           leadNext: lead.pendingMove ? lead.pendingMove.id : null,
-           followNext: follow.pendingMove ? follow.pendingMove.id : null,
-           mirrorDmg: follow.intent ? follow.intent.damage : null,
+  return { mode, bodies: e.enemies.length, hp: w.hp,
+           next: w.pendingMove ? w.pendingMove.id : null,
+           dmg: w.intent ? w.intent.damage : null,
+           hits: w.intent ? w.intent.hits : null,
            broken: !!e.field.danceBroken };
 }
 """
@@ -484,13 +485,17 @@ async def main(a):
               f"Guest {guest['took']} vs Host {host['took']}")
 
         # ══ the Drapery Waltz ══════════════════════════════════════════════
-        whole = await page.evaluate(DANCE, [False])
-        broke = await page.evaluate(DANCE, [True])
-        check(whole["leadNext"] == "turn" and whole["followNext"] == "mirror",
-              "both dancers really share one beat", json.dumps(whole))
-        check(broke["broken"] is True and broke["mirrorDmg"] == 0,
-              "CONTROL: 18 damage to EITHER dancer really stops the support half",
+        whole = await page.evaluate(DANCE, ["whole"])
+        broke = await page.evaluate(DANCE, ["break"])
+        tore = await page.evaluate(DANCE, ["tear"])
+        check(whole["bodies"] == 1 and whole["next"] == "turn" and whole["hits"] == 3,
+              "ONE Drapery Waltz on one beat: Beat 2 is Swirl and Mirror, three hits", json.dumps(whole))
+        check(broke["broken"] is True and broke["hits"] == 2 and broke["dmg"] == 5,
+              "CONTROL: 18 damage in a turn really stops the support half (no Mirror)",
               json.dumps(broke))
+        check(tore["hp"] <= 74 and tore["broken"] is False and tore["hits"] == 2 and tore["dmg"] == 8,
+              "below half Courage one curtain tears away: no support, Solo +3",
+              json.dumps(tore))
 
         # ══ the Ballroom Chandelier ════════════════════════════════════════════════
         offering = await page.evaluate(HOST, [1])

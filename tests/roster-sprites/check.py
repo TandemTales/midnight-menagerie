@@ -1,6 +1,6 @@
 """Every wing's boss and one of its Big Scares stand in their final-roster art.  OWNER: frontend.
 
-    python tests/roster-sprites/check.py [--shots DIR] [--only foyer,heart]
+    python tests/roster-sprites/check.py [--shots DIR] [--only foyer,heart] [--elite br-scare-dance]
 
 Needs the dev server on :8777 (python tools/devserver.py 8777).
 
@@ -147,7 +147,8 @@ async def main(a):
                 ws = [m for m in e["members"] if m in wearers]
                 group = any(home_of(m) != m for m in ws)     # a group wearer drawing its home's atlases
                 return (group, sum(origin_of(m) == F.ORIGIN for m in ws), len(ws))
-            elite = max(elites, key=score) if elites else None
+            forced = [e for e in elites if e["id"] in (a.elite or "").split(",")]
+            elite = forced[0] if forced else (max(elites, key=score) if elites else None)
             plan.append((region, [b for b in (boss, elite) if b]))
             check(boss is not None and elite is not None, "%s has a boss fight and a Big Scare" % region)
 
@@ -223,4 +224,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", default="", help="save each board here")
     ap.add_argument("--only", default="", help="comma-separated region ids")
+    ap.add_argument("--elite", default="", help="comma-separated Big Scare encounter ids to stand up instead of the default pick")
     sys.exit(asyncio.run(main(ap.parse_args())))

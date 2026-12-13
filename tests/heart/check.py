@@ -165,6 +165,22 @@ async ([layer]) => {
 }
 """
 
+# ── the Memory Gallery: ONE body; past a line, the portrait about to act fades ──
+GALLERY = r"""
+async ([push]) => {
+  const e = make(['memory-gallery'], { seed: 9, hp: 500 });
+  await e.startCombat();
+  const g = e.enemies[0];
+  const first = g.pendingMove ? g.pendingMove.id : null;
+  if (push) { g.block = 0; e.dealDamage({ attacker: e.player, defender: g, amount: 50, kind: 'attack' }); }
+  const kidHp = e.player.hp;
+  await e.endTurn();
+  return { push, first, hp: g.hp, guard: g.block, hung: (g.mem && g.mem.hung || []).length,
+           resonance: (g.counters || {}).resonance || 0, kidLost: kidHp - e.player.hp,
+           last: (g.history || []).slice(-1)[0] || null };
+}
+"""
+
 # ── isTargetable: the Wardrobe's body is shut until a Door breaks ────────────
 TARGETABLE = r"""
 async ([breakDoors]) => {
@@ -464,6 +480,18 @@ async def main(a):
               "the Sugar Golem's crystal layer really is softer — its third "
               "layer had never been a layer",
               f"shell {g_full['dealt']} -> crystal {g_crystal['dealt']}")
+
+        # ══ the Memory Gallery ══════════════════════════════════════════════
+        g_whole = await page.evaluate(GALLERY, [False])
+        g_push = await page.evaluate(GALLERY, [True])
+        check(g_whole["first"] == "already-safe" and g_whole["hung"] == 4 and g_whole["guard"] >= 9,
+              "CONTROL: the whole Gallery opens with the Companion's Already Safe (9 Guard)",
+              json.dumps(g_whole))
+        check(g_push["hung"] == 3 and g_push["resonance"] == 1 and g_push["guard"] < 9
+              and g_push["kidLost"] == 11,
+              "knocked past 126, the portrait about to act fades before it can: no Already "
+              "Safe, the Kid's portrait acts instead with Resonance (10 + 1)",
+              json.dumps(g_push))
 
         # ══ isTargetable ════════════════════════════════════════════════════
         t_shut = await page.evaluate(TARGETABLE, [False])
