@@ -2228,7 +2228,9 @@ float gBalC167 = 0.0;              // (repair 167f A: a baluster's coverage, its
 vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x side)
 vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
 vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a bracket's rim, its +x and -x side; its rings' catch-lights)
-float gGlD167 = 0.0;               // (repair 167f C: how far the side glass's foot deepens, see main())
+vec2 gBalP167 = vec2(0.0);         // (repair 167j A: a baluster's pixels in from its nearer side, signed by the side; its own level)
+vec2 gSof167 = vec2(0.0);          // (...and the gallery's soffit, its cover and its joists)
+float gGlD167 = 0.0;              // (repair 167f C: how far the side glass's foot deepens, see main())
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
@@ -2252,9 +2254,19 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   s += (1.0 - smoothstep(0.13, 0.13 + aa, colx))*mmBand(q.y, 0.0, 0.28)*0.55;
   s += (1.0 - smoothstep(0.15, 0.15 + aa, colx))*mmBand(q.y, FL - 0.36, FL - 0.22)*0.60;
   float brk = abs(length(vec2(colx - 1.00, q.y - (FL - 1.20))) - 1.00);
+#if MM_GH167 == 22
+  /* (repair 167j A: the bracket's and its eye's iron, kept for the soffit
+     behind them -- the same sums) */
+  float brkC = step(FL - 1.20, q.y)*step(q.y, FL - 0.16)*step(colx, 1.00)
+             *(1.0 - smoothstep(0.028, 0.028 + aa*1.4, brk));
+  float eyeC = 1.0 - smoothstep(0.018, 0.018 + aa, abs(length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.15));
+  s += brkC*0.62;
+  s += eyeC*0.50;
+#else
   s += step(FL - 1.20, q.y)*step(q.y, FL - 0.16)*step(colx, 1.00)
      *(1.0 - smoothstep(0.028, 0.028 + aa*1.4, brk))*0.62;
   s += (1.0 - smoothstep(0.018, 0.018 + aa, abs(length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.15)))*0.50;
+#endif
   /* the walkway's edge beam and the balustrade on it */
   s += mmBand(q.y, FL - 0.20, FL)*0.95;
   float bal = mmBand(q.y, FL + 0.06, FL + 0.94);
@@ -2312,6 +2324,23 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     gBalC167 = max(c.x, c.y)*fIn;
     gBalE167 = clamp(min(1.0, u.x + 0.5) - max(0.0, u.x - 0.5), 0.0, 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0)*fIn
              *vec2(step(0.0, sx), step(sx, 0.0));   // (the turned body's edge; the foot and the cap are square)
+    /* ROUND 61 REPAIR 167j A: THE BALUSTERS SOLID. Judges of 167i: they
+       "read a little like hollow loops or hooks instead of solid turned
+       forms, so they need a shadowed side", "faintly as hanging drips",
+       "the loops repeat mechanically at one size and spacing". Across its
+       turned body each baluster is now modelled: the lamps' warm pixel on
+       one side, then a lit green-bronze body a pixel or two in from it,
+       then 167i's deep green-bronze as the shadow core, then TIP's cool rim
+       -- in main(), every tone a lift. For that, how many pixels in from
+       its nearer side this one is, signed by the side; and each baluster's
+       own level, one of four, for the strength of its rim and its lit side. */
+    gBalP167 = vec2(u.x*(2.0*step(0.0, sx) - 1.0)*clamp(1.0 - 2.0*c.y, 0.0, 1.0),
+                    floor(fract(floor(cx/0.45)*0.618034 + uSeed*0.37)*3.999)/3.0);
+    /* (...and the soffit under the walk, between the column and the
+       bracket's iron: its cover, and its joists every 0.45 m under the
+       balusters they carry) */
+    gSof167 = mmBand(q.y, FL - 1.20, FL - 0.20)*(1.0 - clamp(col + brkC + eyeC, 0.0, 1.0))
+            *vec2(1.0, 1.0 - smoothstep(0.030, 0.030 + px, abs(sx)));
     /* (the fascia under the bottom rail, the walk's edge beam, and the lip
        along its top: see main()) */
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
@@ -2374,6 +2403,7 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
   gBalE167 *= 1.0 - clamp(st, 0.0, 1.0);
   gFas167 *= 1.0 - clamp(st, 0.0, 1.0);
   gCol167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167i A: and in front of the columns)
+  gSof167 *= 1.0 - clamp(st, 0.0, 1.0);   // (167j A: and the soffit)
 #endif
   /* the ironwork is PAINTED, pale, as a palm house's always was: it is the
      white lattice against the dark glass that says cast iron and not timber */
@@ -18711,7 +18741,7 @@ void main(){
        where it fell under it and never lowered, and a lit lip along its top) */
     float eB167 = mix(gBalE167.y, gBalE167.x, sL);
     col *= 1.0 - 0.80*clamp(gBalC167 - eB167, 0.0, 1.0);
-    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw;
+    col += (vec3(0.030, 0.042, 0.050) + eG167*0.035)*eB167*uGain*wDraw*(1.0 + 0.45*gBalP167.y);   // (167j A: its rim by its own level, never under TIP's)
     /* ROUND 61 REPAIR 167i B: THE BALUSTERS GIVEN BODY. Judges of 167h, of
        the rims that won: "the same thin cold line on every post with no warm
        side", "their bodies stay near-black against the dark glazing". The
@@ -18721,7 +18751,18 @@ void main(){
        turned solid lit from two sides. The vase's profile is the same. */
     float eW167 = mix(gBalE167.x, gBalE167.y, sL);
     col = max(col, vec3(0.013, 0.021, 0.005)*uGain*clamp(gBalC167 - eB167, 0.0, 1.0));
-    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw;
+    /* (repair 167j A, see subjPalm: the body lit a pixel or two in from the
+       warm side -- a green-bronze turned toward the lamps, over 167i's
+       deep one, which stays as the core a pixel or two in from the rim;
+       and the warm
+       pixel by the baluster's own level. Lifts only) */
+    float pW167 = -gBalP167.x*(2.0*sL - 1.0);   // (pixels in from the warm side; under 0 on the rim's half)
+    col = max(col, vec3(0.044, 0.052, 0.016)*(0.80 + 0.40*gBalP167.y)*uGain
+                   *max(clamp(pW167 - 0.5, 0.0, 1.0), clamp(-pW167 - 2.2, 0.0, 1.0))*clamp(gBalC167 - eB167 - eW167, 0.0, 1.0));
+    col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw*(1.0 + 0.60*gBalP167.y);
+    /* (repair 167j A: the soffit under the walk a coloured deep green-umber,
+       its joists a step over it; a floor, lift only) */
+    col = max(col, vec3(0.021, 0.020, 0.009)*(1.0 + 0.55*gSof167.y)*mix(1.8, 1.0, uFar)*uGain*gSof167.x);
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
