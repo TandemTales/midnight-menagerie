@@ -224,25 +224,25 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   ballroom: care('AFTER-ballroom', 'One goodbye', [
-    'A Party Phantom lowers its empty plate and reaches toward its coat.',
-    'The Master raises a baton. A serving tray starts drifting after the guest.',
-  ], 'A guest is ready to leave for another hall. The Master is preparing more music and food.', [
+    'A ghostly guest lowers its empty plate and reaches toward its coat.',
+    'The Gramophone lowers its needle. A serving tray starts drifting after the guest.',
+  ], 'A guest is ready to leave for another hall. The Gramophone is preparing more music and food.', [
     choice('AFTER-ballroom-coat', 'Hold the coat where the guest can reach it.', [
       'You hold the coat within reach. The phantom takes it and waves once.',
-      'The Master catches the following tray. Its baton dips before an encore can begin.',
-      'The guest walks into another hall of the House. The Master answers with one small wave.',
-    ], 'You offered the coat. The guest left for another hall, and the Master ended the music and service for that visit.'),
+      'The Gramophone\'s horn turns and stops the following tray. Its needle lifts before an encore can begin.',
+      'The guest walks into another hall of the House. The Gramophone answers with one small turn of its horn.',
+    ], 'You offered the coat. The guest left for another hall, and the Gramophone ended the music and service for that visit.'),
     choice('AFTER-ballroom-wave', 'Wave goodbye to the guest.', [
       'You give one goodbye wave. The phantom answers, takes its coat, and starts toward the next hall.',
-      'The Master looks at its baton, then sets it down and waves too.',
+      'The Gramophone looks at its needle, then lifts it and turns its horn to wave too.',
       'It stops the serving tray from following. The guest leaves the Ballroom.',
-    ], 'You waved goodbye. The Master joined the farewell and let the guest leave for another hall.'),
+    ], 'You waved goodbye. The Gramophone joined the farewell and let the guest leave for another hall.'),
     choice('AFTER-ballroom-watch', 'Leave the guest a clear way out.', [
       'You leave space by the doorway. The phantom takes its coat and waves once.',
-      'The Master catches the serving tray before it can follow.',
-      say('The Master of Revels', 'A tiny farewell flourish?'),
-      'It chooses one wave, puts down the baton, and lets the guest enter the next hall.',
-    ], 'You kept the way clear. The Master stopped the encore and let the guest leave for another hall.'),
+      'The Gramophone\'s horn turns and stops the serving tray before it can follow.',
+      say('The Ballroom Gramophone', 'A tiny farewell flourish?'),
+      'It chooses one wave, lifts the needle, and lets the guest enter the next hall.',
+    ], 'You kept the way clear. The Gramophone stopped the encore and let the guest leave for another hall.'),
   ]),
 
   crypt: care('AFTER-crypt', 'Room for the curl', [

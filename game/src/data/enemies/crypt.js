@@ -46,7 +46,7 @@ export const CRYPT_STATUSES = [
      * would take EACH PLAYER TURN is redirected to Ribcage Guard. Any remaining
      * damage hits the original target normally."
      *
-     * Two hooks, split the way the Velvet Curtain's is and for the same reason:
+     * Two hooks, split the way the Top Hat Shade's is and for the same reason:
      * `modifyDamageTaken` runs inside the damage pipeline, so dealing the
      * redirected hit from there is re-entrant damage inside a reduce and does
      * nothing at all. The reduction happens there and banks what it took;

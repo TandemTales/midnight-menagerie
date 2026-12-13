@@ -357,7 +357,7 @@ export const KENNEL_STATUSES = [
     hooks: {
       /* Bank in the reducer, pay in `onAttacked` — dealing damage from inside
          the damage pipeline is re-entrant and silently does nothing. The
-         Ballroom's Velvet Curtain is the same split. */
+         Ballroom's Top Hat Shade is the same split. */
       modifyDamageTaken: (amt, h) => {
         if (amt <= 0) return amt;
         const spent = (h.owner && h.owner._tuckedSpent) || 0;

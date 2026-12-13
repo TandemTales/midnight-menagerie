@@ -2424,8 +2424,8 @@ export class CombatEngine {
          `tests/seams/check.py` caught it by name — "addCard({ nums: … }) —
          the implementation never reads `nums`" — which is the whole reason
          that check exists. The Ballroom hands the same Invitation card
-         different terms depending on who is offering it (the Admirer makes
-         every Banquet offer better; the Goblet Geist's Haunt 7 Sip costs 5
+         different terms depending on who is offering it (the Strings make
+         every Banquet offer better; the White Glove Pair's Haunt 7 Sip costs 5
          rather than 4), and without this every one of them quietly used the
          printed number instead. */
       if (opts.nums) card.nums = { ...card.nums, ...opts.nums };

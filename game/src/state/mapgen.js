@@ -109,7 +109,7 @@ export const ROOMS = {
     R('Moon Terrace','cn'), R('Mask Room','sc'), R('Powder Room','se'),
     R("Gentlemen's Room",'cu'), R("Ladies' Retiring Room",'cu'), R('Guest Suite','sc'),
     R('Velvet Bedroom','cl'), R('Balcony Corridor','cn'), R('Mirror Ballroom','bs'),
-    R('Midnight Supper Room','sc'), R("Master of Revels' Hall",'bo'),
+    R('Midnight Supper Room','sc'), R('Gramophone Hall','bo'),
   ],
   'crypt': [
     R('Crypt Vestibule','sc'), R('Family Crypt','cl'), R('Pet Crypt','cl'), R('Ossuary Hall','sc'),
@@ -193,7 +193,7 @@ export const REGIONS = Object.fromEntries([
   M('study-library','The Grand Study and Library',"The Librarian's Desk",'crinkle',7,6,14,'Asymmetrical library wing · several expansions'),
   M('attic-observatory','The Moonlit Attic and Observatory','The Watcher in the Rafters','wink',8,6,14,'Attic chambers climbing to a tower'),
   M('lampworks','The Lampworks','The Lamplighter','wisp',9,5,15,'Narrow vertical shaft · maintenance floors'),
-  M('ballroom','The Ballroom and Velvet Suites','The Master of Revels','crumbula',10,6,14,'Formal entertainment wing · strict symmetry'),
+  M('ballroom','The Ballroom and Velvet Suites','The Ballroom Gramophone','crumbula',10,6,14,'Formal entertainment wing · strict symmetry'),
   M('crypt','The Crypt and Ossuary','The Bone Curator','bones',11,6,14,'Subterranean radial complex'),
   M('hedge-maze','The Withered Hedge Maze','The Gardener of Rot','truffle',12,6,15,'Exterior maze · the paths are the rooms'),
   M('secret-passages','The Secret Passages','The Whisper Warden','hush',13,5,15,'Thin circulation network inside the walls'),

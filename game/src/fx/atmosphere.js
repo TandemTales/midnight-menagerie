@@ -2739,7 +2739,7 @@ export const ROOM_KINDS = {
     ],
     names: [
       [/mirror/i, 0],
-      [/suite|velvet|lounge|bedroom|mask|revels|drawing/i, 2],
+      [/suite|velvet|lounge|bedroom|mask|gramophone|drawing/i, 2],
       [/ballroom|musician|balcony|gallery|supper/i, 1],
       [/salon|powder|dance|retiring|terrace|ladies|gentlem/i, 0],
     ],

@@ -1152,60 +1152,60 @@ const CR = [
 // ─────────────────────────────────────────────────────────────────────────────
 // The Ballroom and Velvet Suites - docs/design/regions/10-ballroom.md §9-§12
 //
-// The ladder is one temptation at a time. The Party Phantom opens alone because
+// The ladder is one temptation at a time. The Invitation Card opens alone because
 // an Invitation has to be understood before it can be weighed against anything
 // else, and the Masquerade Mask never appears alone because it has nothing of
 // its own to do.
 // ─────────────────────────────────────────────────────────────────────────────
 const BR = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'br-1', region: 'ballroom', tier: 'early', name: 'Dancing Shoe',
-    members: [m('dancing-shoe')],
+  { id: 'br-1', region: 'ballroom', tier: 'early', name: 'Waltzing Shoes',
+    members: [m('waltzing-shoes')],
     teaches: 'Tempo. A little pressure every turn stops it snowballing.' },
-  { id: 'br-2', region: 'ballroom', tier: 'early', name: 'Party Phantom',
-    members: [m('party-phantom')],
+  { id: 'br-2', region: 'ballroom', tier: 'early', name: 'Invitation Card',
+    members: [m('invitation-card')],
     teaches: 'Invitations. The offer is a card in your hand and the whole cost is printed on it.' },
-  { id: 'br-3', region: 'ballroom', tier: 'early', name: 'Goblet Geist',
-    members: [m('goblet-geist')],
-    teaches: 'Courage straight into damage — and refusing is not free here.' },
-  { id: 'br-4', region: 'ballroom', tier: 'early', name: 'Velvet Curtain',
-    members: [m('velvet-curtain')],
+  { id: 'br-3', region: 'ballroom', tier: 'early', name: 'Candelabra',
+    members: [m('candelabra')],
+    teaches: 'A plain candelabra on a fixed beat, and no bargain. Learn the floor before anything offers you anything.' },
+  { id: 'br-4', region: 'ballroom', tier: 'early', name: 'Top Hat Shade',
+    members: [m('top-hat-shade')],
     teaches: 'You are not forbidden from hitting the protected one. You are choosing where it lands.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'br-5', region: 'ballroom', tier: 'standard', name: 'Party Phantom + Dancing Shoe',
-    members: [m('party-phantom'), m('dancing-shoe')],
-    teaches: 'Taking the offer may cost you the attack that was keeping Tempo down.' },
-  { id: 'br-6', region: 'ballroom', tier: 'standard', name: 'Masquerade Mask + Velvet Curtain',
-    members: [m('masquerade-mask'), m('velvet-curtain')],
-    teaches: 'The Curtain gains Guard constantly, and the Mask copies half of all of it.' },
-  { id: 'br-7', region: 'ballroom', tier: 'standard', name: 'Goblet Geist + Dancing Shoe',
-    members: [m('goblet-geist'), m('dancing-shoe')],
-    teaches: 'Spend Courage for the burst that keeps the Shoe from running away.' },
-  { id: 'br-8', region: 'ballroom', tier: 'standard', name: 'Waltzing Armor + Party Phantom',
-    members: [m('waltzing-armor'), m('party-phantom')],
+  { id: 'br-5', region: 'ballroom', tier: 'standard', name: 'Candelabra + Waltzing Shoes',
+    members: [m('candelabra'), m('waltzing-shoes')],
+    teaches: 'Keep a little pressure on the Shoes while the Candelabra flares and twirls on its plain beat.' },
+  { id: 'br-6', region: 'ballroom', tier: 'standard', name: 'Masquerade Mask + Top Hat Shade',
+    members: [m('masquerade-mask'), m('top-hat-shade')],
+    teaches: 'The Shade gains Guard constantly, and the Mask copies half of all of it.' },
+  { id: 'br-7', region: 'ballroom', tier: 'standard', name: 'White Glove Pair + Waltzing Shoes',
+    members: [m('white-glove-pair'), m('waltzing-shoes')],
+    teaches: 'Spend Courage for the burst that keeps the Shoes from running away.' },
+  { id: 'br-8', region: 'ballroom', tier: 'standard', name: 'Musical Instruments + Invitation Card',
+    members: [m('musical-instruments'), m('invitation-card')],
     teaches: 'One tempts you while the other quietly makes somebody else dangerous.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'br-9', region: 'ballroom', tier: 'advanced', name: 'Masquerade Mask + Party Phantom',
-    members: [m('masquerade-mask'), m('party-phantom')],
+  { id: 'br-9', region: 'ballroom', tier: 'advanced', name: 'Masquerade Mask + Invitation Card',
+    members: [m('masquerade-mask'), m('invitation-card')],
     teaches: 'Every bargain you take feeds one of them and gives the other something to copy.' },
-  { id: 'br-10', region: 'ballroom', tier: 'advanced', name: 'Velvet Curtain + Goblet Geist',
-    members: [m('velvet-curtain'), m('goblet-geist')],
-    teaches: 'You buy burst with Courage and the Curtain decides where half of it goes.' },
-  { id: 'br-11', region: 'ballroom', tier: 'advanced', name: 'Waltzing Armor + Dancing Shoe',
-    members: [m('waltzing-armor'), m('dancing-shoe')],
-    teaches: 'The Armor can Encore a Shoe that is already at full Tempo.' },
+  { id: 'br-10', region: 'ballroom', tier: 'advanced', name: 'Top Hat Shade + White Glove Pair',
+    members: [m('top-hat-shade'), m('white-glove-pair')],
+    teaches: 'You buy burst with Courage and the Shade decides where half of it goes.' },
+  { id: 'br-11', region: 'ballroom', tier: 'advanced', name: 'Musical Instruments + Waltzing Shoes',
+    members: [m('musical-instruments'), m('waltzing-shoes')],
+    teaches: 'The Instruments can Encore Shoes that are already at full Tempo.' },
   { id: 'br-12', region: 'ballroom', tier: 'advanced',
-    name: 'Party Phantom + Masquerade Mask + Velvet Curtain',
-    members: [m('party-phantom'), m('masquerade-mask'), m('velvet-curtain')],
+    name: 'Invitation Card + Masquerade Mask + Top Hat Shade',
+    members: [m('invitation-card'), m('masquerade-mask'), m('top-hat-shade')],
     teaches: 'A layered support formation: one grows on your bargains, one copies, one protects.' },
-  { id: 'br-13', region: 'ballroom', tier: 'advanced', name: 'Goblet Geist + Waltzing Armor',
-    members: [m('goblet-geist'), m('waltzing-armor')],
-    teaches: 'Trade Courage for burst while the Armor keeps changing which enemy matters.' },
+  { id: 'br-13', region: 'ballroom', tier: 'advanced', name: 'White Glove Pair + Musical Instruments',
+    members: [m('white-glove-pair'), m('musical-instruments')],
+    teaches: 'Trade Courage for burst while the Instruments keep changing which enemy matters.' },
   { id: 'br-14', region: 'ballroom', tier: 'advanced',
-    name: 'Dancing Shoe + Party Phantom + Waltzing Armor',
-    members: [m('dancing-shoe'), m('party-phantom'), m('waltzing-armor')],
+    name: 'Waltzing Shoes + Invitation Card + Musical Instruments',
+    members: [m('waltzing-shoes'), m('invitation-card'), m('musical-instruments')],
     teaches: 'One escalates when ignored, one makes attractive offers, one amplifies the future. '
       + 'How much danger will you take for value now?',
     advancedOnly: true, minScuffle: 2 },
@@ -1214,16 +1214,16 @@ const BR = [
   { id: 'br-scare-masque', region: 'ballroom', tier: 'elite', name: 'The Grand Masque',
     members: [m('grand-masque')],
     teaches: 'Four faces, four different dangers, and Favor survives all of them.' },
-  { id: 'br-scare-dance', region: 'ballroom', tier: 'elite', name: 'The Eternal Dance',
-    members: [m('the-lead'), m('the-follow')],
-    teaches: 'Two dancers on one three-beat clock. Break the rhythm, or break a dancer.' },
-  { id: 'br-scare-host', region: 'ballroom', tier: 'elite', name: 'The Velvet Host',
-    members: [m('velvet-host')],
-    teaches: 'Five offers, each better and each costing more. Taking two and stopping is a plan.' },
+  { id: 'br-scare-dance', region: 'ballroom', tier: 'elite', name: 'The Drapery Waltz',
+    members: [m('drapery-waltz'), m('drapery-waltz-follow')],
+    teaches: 'Two great curtains on one three-beat clock. Break the rhythm, or break a partner.' },
+  { id: 'br-scare-host', region: 'ballroom', tier: 'elite', name: 'The Ballroom Chandelier',
+    members: [m('ballroom-chandelier')],
+    teaches: 'Five candles, each brighter and each costing more. Taking two and stopping is a plan.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'br-boss', region: 'ballroom', tier: 'boss', name: 'The Master of Revels',
-    members: [m('master-of-revels')],
+  { id: 'br-boss', region: 'ballroom', tier: 'boss', name: 'The Ballroom Gramophone',
+    members: [m('ballroom-gramophone')],
     teaches: 'You set your own Revelry curve — and 25 damage in a turn takes one back off it.' },
 ];
 
@@ -1675,18 +1675,18 @@ export const REGION_RULES = {
     noDuplicates: ['crypt-fetcher', 'bone-heap', 'ribcage-guard'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/10-ballroom.md §12. "Party Phantom should appear
-     alone before being paired with Waltzing Armor" is the tier ladder: the
-     Phantom alone is Scuffle 2 in EARLY, the pair is Scuffle 8 in STANDARD.
-     "Two Velvet Curtains cannot protect each other" and "Waltzing Armor
-     cannot Encore another Waltzing Armor" are enforced in the defs, where
+  /* docs/design/regions/10-ballroom.md §12. "Party Phantom [Invitation Card] should appear
+     alone before being paired with Waltzing Armor [Musical Instruments]" is the tier ladder: the
+     Card alone is Scuffle 2 in EARLY, the pair is Scuffle 8 in STANDARD.
+     "Two Velvet Curtains [Top Hat Shades] cannot protect each other" and "Waltzing Armor
+     cannot Encore another Waltzing Armor" [Musical Instruments] are enforced in the defs, where
      the target is actually chosen. */
   ballroom: {
     /** "Masquerade Mask cannot appear alone in normal Scuffles." It has no
         fight of its own — everything it does is copied from somebody. */
     neverAlone: ['masquerade-mask'],
-    /** Two Phantoms at Haunt 0 is two Invitations a turn, which is §12. */
-    noDuplicates: ['party-phantom', 'velvet-curtain', 'waltzing-armor'],
+    /** Two Invitation Cards at Haunt 0 is two Invitations a turn, which is §12. */
+    noDuplicates: ['invitation-card', 'top-hat-shade', 'musical-instruments'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/09-lampworks.md §12. "Spark Sprite [Fuse Box] should appear

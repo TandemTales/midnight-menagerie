@@ -372,32 +372,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-lampworks-bark', [say('The Lamplighter', 'One light. Mine to hold.')], 'The Lamplighter clings to its light.')],
   }),
 
-  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Master of Revels', {
+  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Ballroom Gramophone', {
     arrival: scene('NR-ballroom-arrival', [
-      'A Party Phantom practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
+      'A ghostly guest practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
       'The phantom tries waving around the curtain.',
       say('samir', 'Try waving underneath. The curtain’s bad at underneath.'),
     ], 'The party has elaborate curtains and difficulty ending.'),
     before: scene('NR-ballroom-before', [
-      say('The Master of Revels', 'Your chairs have been expecting you.'),
+      say('The Ballroom Gramophone', 'Your chairs have been expecting you.'),
       'The chairs bow. One bows too far and needs help from a footstool.',
-      say('The Master of Revels', 'After our farewell banquet: the after-farewell banquet!'),
+      say('The Ballroom Gramophone', 'After our farewell banquet: the after-farewell banquet!'),
       say('samir', 'I see why the chairs are tired.'),
-    ], 'The Master plans another party whenever guests might leave.'),
+    ], 'The Gramophone plans another party whenever guests might leave.'),
     after: scene('NR-ballroom-after', [
-      'A Party Phantom lowers its empty plate. The Master catches the serving tray before it follows.',
-      say('The Master of Revels', 'A tiny farewell flourish?'),
+      'A ghostly guest lowers its empty plate. The Gramophone\'s horn turns and stops the serving tray before it follows.',
+      say('The Ballroom Gramophone', 'A tiny farewell flourish?'),
       'The guest waves once and takes its coat into another hall of the House.',
-      'The Master waves once. It puts down the baton before an encore can begin.',
-    ], 'A guest leaves the Ballroom for another hall. The Master lets that visit end.'),
-    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Master of Revels', 'The after-after-farewell banquet. I am working on the name.')], 'The Master has prepared another banquet.'),
-    repeatAfter: scene('NR-ballroom-after-repeat', ['The Master stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
+      'The Gramophone turns its horn once, as a wave. It lifts the needle before an encore can begin.',
+    ], 'A guest leaves the Ballroom for another hall. The Gramophone lets that visit end.'),
+    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Ballroom Gramophone', 'The after-after-farewell banquet. I am working on the name.')], 'The Gramophone has prepared another banquet.'),
+    repeatAfter: scene('NR-ballroom-after-repeat', ['The Gramophone stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
     clues: [
       clue('NR-ballroom-clue-1', 'A coat ticket', ['A ticket says COAT RECEIVED. There is more writing on the back.'], ['The back says GUEST WILL REMAIN. The ticket records no answer from the guest.', say('samir', 'That is asking a lot of a coat.')], 'The ticket tries to turn a small service into permanent residence.'),
       clue('NR-ballroom-clue-2', 'One short dance', ['A score called ONE SHORT DANCE spills from its stand into a basket.'], ['Forty-seven extra endings have been attached. Each says AGAIN.', say('priya', 'The first version had a better schedule.')], 'The short dance was extended whenever it could have ended.'),
       clue('NR-ballroom-clue-3', 'A quiet corner', ['Two dancing shoes rest neatly beneath a chair. The music continues elsewhere.'], ['Their toes point toward a comfortable empty space. The shoes have stopped moving.'], 'A resident can enjoy the party and still need a break.'),
     ],
-    barks: [scene('NR-ballroom-bark', [say('The Master of Revels', 'Endings are so undercatered.')], 'The Master would like the party to continue.')],
+    barks: [scene('NR-ballroom-bark', [say('The Ballroom Gramophone', 'Endings are so undercatered.')], 'The Gramophone would like the party to continue.')],
   }),
 
   crypt: region('crypt', 'The Crypt and Ossuary', 'The Bone Curator', {

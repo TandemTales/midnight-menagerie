@@ -78,7 +78,7 @@ const KILLERS = {
   'study-library': "the Librarian's Desk",
   'attic-observatory': 'the Watcher in the Rafters',
   'lampworks': 'the Lamplighter',
-  'ballroom': 'the Master of Revels',
+  'ballroom': 'the Ballroom Gramophone',
   'crypt': 'the Bone Curator',
   'hedge-maze': 'the Gardener of Rot',
   'secret-passages': 'the Whisper Warden',
