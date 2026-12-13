@@ -191,20 +191,28 @@ function announceMasque(c) {
 
 /* ══ Big Scare 2 — The Drapery Waltz (§14) ═══════════════════════════════════
  *
- * "Focus one dancer? Alternate burst damage to keep Rhythm Broken? Spread damage
- * and finish both near the same time?" (§14.)
+ * ONE enemy since 2026-12-13 (Josh): the painting is both curtains dancing
+ * together, so the Leading and Following Drapes that each wore a copy of it
+ * became one body. Its Courage is the pair's 2 x 74.
  *
- * The Rhythm is a SHARED three-beat clock, so it lives in `field` — the
- * per-combat scratch both dancers can see — rather than on either of them,
- * where killing that one would take the beat with it.
+ * What §14 asked survives in one bar:
+ *   - THE RHYTHM. One three-beat clock; each beat is both halves of the dance
+ *     at once -- the lead's step and the follow's support in the same move.
+ *   - BREAK THE RHYTHM. Deal it 18 in one turn and, for its next turn, the
+ *     support half does not work: no Mirror, no Guard.
+ *   - BREAK A PARTNER. Below half Courage one curtain tears loose and falls
+ *     away for good: no more support, but the one left dances Solo, 3 harder.
  */
+const WALTZ_HP = 148;
+const TORN_AT = 74;
+
 function beat(c) { return ((field(c).danceBeat || 0) % 3) + 1; }
+function torn(c) { return c.self.hp <= TORN_AT; }
+/** The follow's half of the move works: the pair is whole and in rhythm. */
+function supported(c) { return !torn(c) && !field(c).danceBroken; }
+const solo = (c) => (torn(c) ? 3 : 0);
 
-function partner(c, defId) {
-  return allies(c).find(a => a.defId === defId && isAlive(a)) || null;
-}
-
-/** §14: "if EITHER dancer loses at least 18 Courage during one player turn, the
+/** §14: "if a dancer loses at least 18 Courage during one player turn, the
     Rhythm becomes Broken for one enemy turn." */
 function breakRhythm(c) {
   if (field(c).danceBroken) return;
@@ -212,64 +220,74 @@ function breakRhythm(c) {
   c.announceRule({
     id: 'dance:rhythm',
     name: 'Rhythm BROKEN',
-    text: 'For one enemy turn the support half does not work: no Mirror, no Catch, no Guard.',
+    text: 'For its next turn the support half does not work: no Mirror, no Guard.',
   });
 }
 
-function danceBeatOn(c) {
-  /* One dancer advances the shared beat, and it must be exactly one. The Leading Drape
-     owns the clock while it lives; if it is gone the Following Drape keeps time alone. */
-  const lead = partner(c, 'drapery-waltz');
-  if (c.self.defId === 'drapery-waltz' || !lead) {
-    field(c).danceBeat = (field(c).danceBeat || 0) + 1;
-    field(c).danceBroken = false;
-    c.clearRules('dance:rhythm');
-  }
-  announceDance(c);
-}
-
-const solo = (c) => (partner(c, c.self.defId === 'drapery-waltz' ? 'drapery-waltz-follow' : 'drapery-waltz') ? 0 : 3);
-
 export const draperyWaltz = {
   id: 'drapery-waltz',
-  name: 'The Leading Drape',
+  name: 'The Drapery Waltz',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
-  hp: [74, 74],
+  hp: [WALTZ_HP, WALTZ_HP],
   silhouette: 'dancer-lead',
   palette: ['#241a2c', '#c7b3d8', '#0f0a14'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
-  scale: 1.1,
-  lore: 'A huge velvet curtain moving like the leading partner in a waltz: upright, sweeping, and absolutely certain where the next step goes.',
+  scale: 1.3,
+  lore: 'Two huge velvet curtains dancing a waltz together: one upright, sweeping and certain where the next step goes, the other lighter and always exactly where its partner is about to need it.',
 
   onSpawn(c) { field(c).danceBeat = flag(c, 'openBeat', 0); announceDance(c); },
-  onPlayerTurnStart(c) { mem(c).broke = false; },
+  onPlayerTurnStart(c) {
+    mem(c).broke = false;
+    if (torn(c) && !mem(c).tornSaid) {
+      mem(c).tornSaid = true;
+      c.say('One curtain tears loose and falls away. The other dances on alone.', 'good');
+      announceDance(c);
+    }
+  },
   onDamaged(c) {
-    if (mem(c).broke || dmgTaken(c) < 18) return;
+    if (mem(c).broke || torn(c) || dmgTaken(c) < 18) return;
     mem(c).broke = true;
     breakRhythm(c);
   },
-  onTurnEnd(c) { danceBeatOn(c); },
+  onTurnEnd(c) {
+    field(c).danceBeat = (field(c).danceBeat || 0) + 1;
+    field(c).danceBroken = false;
+    c.clearRules('dance:rhythm');
+    announceDance(c);
+  },
 
   moves: {
     'opening-step': {
-      id: 'opening-step', name: 'Opening Sweep', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'opening-step', name: 'Sweep and Billow', intent: Intent.ATTACK_DEFEND, damage: 8, hits: 1, block: 7,
+      intentFn: (c) => (supported(c) ? Intent.ATTACK_DEFEND : Intent.ATTACK),
       damageFn: (c) => 8 + solo(c),
-      tell: 'It sweeps a fold out to the room and begins.',
-      effect(c) { hitPlayer(c, 8 + solo(c)); },
+      blockFn: (c) => (supported(c) ? 7 : 0),
+      tell: 'One curtain sweeps a fold out to the room while the other billows up behind it.',
+      effect(c) {
+        const guard = supported(c);
+        hitPlayer(c, 8 + solo(c));
+        if (guard) c.block(c.self, 7);
+      },
     },
     turn: {
-      id: 'turn', name: 'Swirl', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'turn', name: 'Swirl and Mirror', intent: Intent.ATTACK, damage: 5, hits: 3,
       damageFn: (c) => 5 + solo(c),
-      tell: 'It swirls twice, and the hem cracks both times.',
-      effect(c) { hitPlayer(c, 5 + solo(c), 2); },
+      hitsFn: (c) => (supported(c) ? 3 : 2),
+      tell: 'Both swirl, the second a half-beat behind, and every hem cracks.',
+      effect(c) { hitPlayer(c, 5 + solo(c), supported(c) ? 3 : 2); },
     },
     finale: {
-      id: 'finale', name: 'Finale', intent: Intent.ATTACK_BIG, damage: 14, hits: 1,
+      id: 'finale', name: 'Finale and Catch', intent: Intent.ATTACK_BIG, damage: 14, hits: 1, block: 10,
       damageFn: (c) => 14 + solo(c),
-      tell: 'The music gathers itself up.',
-      effect(c) { hitPlayer(c, 14 + solo(c)); },
+      blockFn: (c) => (supported(c) ? 10 : 0),
+      tell: 'The music gathers itself up, and the second curtain billows out under a fall that has not happened yet.',
+      effect(c) {
+        const guard = supported(c);
+        hitPlayer(c, 14 + solo(c));
+        if (guard) c.block(c.self, 10);
+      },
     },
   },
   nextMove: (c) => ['opening-step', 'turn', 'finale'][beat(c) - 1],
@@ -282,89 +300,15 @@ export const draperyWaltz = {
   },
 };
 
-export const draperyWaltzFollow = {
-  id: 'drapery-waltz-follow',
-  name: 'The Following Drape',
-  region: REGION,
-  tier: 'elite',
-  role: 'bigscare',
-  hp: [74, 74],
-  silhouette: 'dancer-follow',
-  palette: ['#2c1a24', '#d8b3c2', '#140a0f'],
-  shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
-  scale: 1.1,
-  lore: 'The second great velvet curtain. Lighter, and always exactly where the Leading Drape is about to need it to be.',
-
-  onPlayerTurnStart(c) { mem(c).broke = false; },
-  onDamaged(c) {
-    if (mem(c).broke || dmgTaken(c) < 18) return;
-    mem(c).broke = true;
-    breakRhythm(c);
-  },
-  onTurnEnd(c) { danceBeatOn(c); },
-
-  moves: {
-    support: {
-      id: 'support', name: 'Billow', intent: Intent.DEFEND,
-      blockFn: (c) => (partner(c, 'drapery-waltz') && !field(c).danceBroken ? 0 : 7),
-      tell: 'It steadies the other one.',
-      effect(c) {
-        const lead = partner(c, 'drapery-waltz');
-        if (lead && !field(c).danceBroken) { c.block(lead, 7); return; }
-        c.block(c.self, 7);
-      },
-    },
-    mirror: {
-      id: 'mirror', name: 'Mirror', intent: Intent.ATTACK, damage: 5, hits: 1,
-      /* §14: "repeat HALF the damage of the Leading Drape's current action, rounded down."
-         The Leading Drape is on Beat 2 (Turn, 5x2 = 10) whenever the Following Drape is, so the
-         number is knowable — and it is 0 while the Rhythm is Broken, which the
-         intent shows rather than discovering at resolve time. */
-      damageFn: (c) => {
-        if (field(c).danceBroken) return 0;
-        const lead = partner(c, 'drapery-waltz');
-        if (!lead) return 5 + solo(c);
-        return Math.floor((5 + solo(c)) * 2 / 2);
-      },
-      hitsFn: (c) => (field(c).danceBroken ? 0 : 1),
-      tell: 'It does what the other one is doing, a half-beat behind.',
-      effect(c) {
-        if (field(c).danceBroken) return;
-        const lead = partner(c, 'drapery-waltz');
-        hitPlayer(c, lead ? Math.floor((5 + solo(c)) * 2 / 2) : 5 + solo(c));
-      },
-    },
-    catch: {
-      id: 'catch', name: 'Catch', intent: Intent.DEFEND,
-      intentFn: (c) => (partner(c, 'drapery-waltz') ? Intent.DEFEND : Intent.ATTACK),
-      blockFn: (c) => (partner(c, 'drapery-waltz') && !field(c).danceBroken ? 10 : 0),
-      damageFn: (c) => (partner(c, 'drapery-waltz') ? 0 : 10 + solo(c)),
-      hitsFn: (c) => (partner(c, 'drapery-waltz') ? 0 : 1),
-      tell: 'It billows out under a fall that has not happened yet.',
-      effect(c) {
-        const lead = partner(c, 'drapery-waltz');
-        if (!lead) { hitPlayer(c, 10 + solo(c)); return; }
-        if (field(c).danceBroken) return;
-        c.block(lead, 10);
-      },
-    },
-  },
-  nextMove: (c) => ['support', 'mirror', 'catch'][beat(c) - 1],
-
-  hauntScaling(level) {
-    const h = hauntBase(level, 'elite');
-    if (level >= 1) h.notes.push('Courage +6%.');
-    return h;
-  },
-};
-
 function announceDance(c) {
   c.announceRule({
     id: 'dance:beat',
-    name: `Beat ${beat(c)} of 3`,
-    text: 'Beat 1 opens and supports. Beat 2 turns and mirrors. Beat 3 finishes and catches. '
-      + 'Deal EITHER dancer 18 in one turn and the Rhythm breaks for a turn — no Mirror, no Catch, no Guard. '
-      + 'Kill one and the survivor goes Solo: 3 more damage, and nothing to lean on.',
+    name: torn(c) ? `Solo · Beat ${beat(c)} of 3` : `Beat ${beat(c)} of 3`,
+    text: torn(c)
+      ? 'One curtain is gone. The other dances Solo: 3 more damage on every step, and no support.'
+      : 'Beat 1 sweeps and billows. Beat 2 swirls and mirrors. Beat 3 finishes and catches. '
+        + 'Deal it 18 in one turn and the Rhythm breaks for a turn: no Mirror, no Guard. '
+        + `Below ${TORN_AT} Courage one curtain tears away for good: no support, but 3 more damage.`,
   });
 }
 
@@ -471,4 +415,4 @@ function announceHost(c) {
   });
 }
 
-export const BALLROOM_SCARES = [grandMasque, draperyWaltz, draperyWaltzFollow, ballroomChandelier];
+export const BALLROOM_SCARES = [grandMasque, draperyWaltz, ballroomChandelier];

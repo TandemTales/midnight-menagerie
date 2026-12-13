@@ -54,8 +54,8 @@ groups (C:/UILOOP/s22/ROSTER-DECISIONS.md and the per-wing maps); MULTI says who
                       mouth is one: all four wear it (the w13-17 map: "one tube per member").
   The Memory Gallery  ONE enemy, `memory-gallery`, since 2026-12-13 (Josh): the painting is the
                       whole wall of frames, so the four portraits that each wore it became one.
-  The Drapery Waltz   `drapery-waltz` IS the clipID and a def (The Leading Drape); its partner
-                      `drapery-waltz-follow` is the other half of the same entry and wears it too.
+  The Drapery Waltz   ONE enemy, `drapery-waltz`, since 2026-12-13 (Josh): the painting is both
+                      curtains dancing, so the Leading and Following Drapes became one.
 
 A group's atlases are built ONCE, in its first wearer's folder; every other wearer gets an
 index.json whose clip `file` is `../<first>/<clip>.webp`, and a manifest still entry naming the
@@ -104,9 +104,8 @@ MULTI = {
     "cemetary-gate": ("cemetery-gate", ["cemetery-gate-arch"]),
     "listening-tube": ("listening-tube", ["listening-tube-threatening", "listening-tube-nervous",
                                           "listening-tube-hungry", "listening-tube-lost"]),
-    # The Drapery Waltz's painting is BOTH drapes, so worn by both bodies the
-    # board showed four. Josh 2026-12-13: one body wears it, as the Gate's arch
-    # does; the other keeps its drawn rig. The Memory Gallery is one enemy now.
+    # The Memory Gallery and the Drapery Waltz are each ONE enemy since
+    # 2026-12-13 (Josh): their paintings are the whole group.
     "memory-gallery": ("memory-gallery", ["memory-gallery"]),
     "drapery-waltz": ("drapery-waltz", ["drapery-waltz"]),
 }
