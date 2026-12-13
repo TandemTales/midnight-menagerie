@@ -31,6 +31,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import prep_sprites as P  # noqa: E402
+import prep_final_enemies as F  # noqa: E402  (the final roster: its id map and delivery)
 
 OUT = os.path.join(ROOT, "docs", "art", "enemy-stills-checklist.md")
 
@@ -85,14 +86,31 @@ def main():
     painted = set((manifest.get("enemies") or {}).keys())
     # A borrowed still (tools/prep_borrowed_stills.py) is on the board but is not this
     # enemy's own painting, so it stays wanted until a different file is under its name.
+    # The record is kept by the tools that replace one (prep_borrowed_stills, prep_final_enemies);
+    # a source under its name with ANOTHER hash is a real painting delivered and not yet built.
+    # The earlier folder is found in the main checkout from a worktree (it is untracked).
     borrowed = set()
+    art = F.roster_art()
+    olddir = art[1] if art else os.path.join(ROOT, P.SRC_ENEMY_STILLS)
     record = os.path.join(ROOT, "docs", "art", "borrowed-stills.json")
     if os.path.exists(record):
         for eid, digest in json.load(open(record)).items():
-            src = os.path.join(ROOT, P.SRC_ENEMY_STILLS, suggested(eid))
-            if os.path.exists(src) and hashlib.sha256(open(src, "rb").read()).hexdigest() == digest:
+            src = os.path.join(olddir, suggested(eid))
+            if not os.path.exists(src) or hashlib.sha256(open(src, "rb").read()).hexdigest() == digest:
                 borrowed.add(eid)
     painted -= borrowed
+    # THE FINAL ROSTER (2026-12-12): every entry's wearers stand as its painting and move in its
+    # clips. `--check` fails on an entry that resolves to no single EnemyDef (F.id_map raises)
+    # or a wearer missing either.
+    unrostered = []
+    if art:
+        clips = manifest.get("enemyClips") or {}
+        for e in art[2]:
+            for w in e["wearers"]:
+                if w not in painted or sorted(clips.get(w) or []) != sorted(e["entry"]["clips"]):
+                    unrostered.append("%s (%s): still %s, clips %s" % (
+                        w, e["title"], w in painted, clips.get(w)))
+    roster_ids = {w for e in art[2] for w in e["wearers"]} if art else set()
     by_region = {}
     for d in reg["defs"]:
         by_region.setdefault(d["region"], []).append(d)
@@ -113,9 +131,13 @@ def main():
             print("  %-26s %-34s %-30s resolves to %s" % (id_, name, fn, got))
         for fn, x, y in clashes:
             print("  %s is the suggested name of both %s and %s" % (fn, x, y))
-        print("RESULT: %d enemies, %d painted, %d names need an alias, %d clashes"
-              % (len(reg["defs"]), len(painted), len(wrong), len(clashes)))
-        return 1 if (wrong or clashes) else 0
+        for line in unrostered:
+            print("  roster entry without its art: " + line)
+        if not art:
+            print("  (no art/final-enemies here or in the main checkout: roster check skipped)")
+        print("RESULT: %d enemies, %d painted, %d names need an alias, %d clashes, %d roster wearers, %d without their art"
+              % (len(reg["defs"]), len(painted), len(wrong), len(clashes), len(roster_ids), len(unrostered)))
+        return 1 if (wrong or clashes or unrostered) else 0
 
     total = len(reg["defs"])
     lines = [
@@ -126,9 +148,12 @@ def main():
         "",
         "**%d of %d enemies are painted.**" % (len(painted & {d['id'] for d in reg['defs']}), total),
         "",
-        "Drop a painting in `animations/sprites/enemies/` under the filename in its",
-        "row, then `python tools/prep_sprites.py --enemies`. Every filename below is",
-        "checked against the build's own resolver, so it lands on its enemy.",
+        "Every enemy on the final roster (`art/final-enemies/roster.json`, 2026-12-12) is",
+        "painted and animated from that delivery by `python tools/prep_final_enemies.py`.",
+        "The rows below are the parts and summons beside them. Drop a painting in",
+        "`animations/sprites/enemies/` under the filename in its row, then run",
+        "`python tools/prep_final_enemies.py`. Every filename below is checked against",
+        "the build's own resolver, so it lands on its enemy.",
         "",
         "Sizes are what the art so far was delivered at: 256 for Scuffle creatures,",
         "512 for Big Scares and every part or summon of one, 1024 for bosses. A part",

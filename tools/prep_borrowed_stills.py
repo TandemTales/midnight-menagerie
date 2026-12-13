@@ -129,7 +129,16 @@ def cut(poly):
 def make(eid, spec):
     if "cut" in spec:
         return cut(spec["cut"])
-    im = Image.open(os.path.join(BUILT, spec["from"] + ".webp")).convert("RGBA")
+    # The relative's built still; failing that its delivered source. The final roster
+    # (2026-12-12) retired glassvine and pantry-poltergeist, so their builds are gone.
+    built = os.path.join(BUILT, spec["from"] + ".webp")
+    src = os.path.join(SRC, camel(spec["from"]))
+    if os.path.exists(built):
+        im = Image.open(built).convert("RGBA")
+    elif os.path.exists(src):
+        im = Image.open(src).convert("RGBA")
+    else:
+        return None
     if "squash" in spec:
         im = im.resize((im.width, int(im.height * spec["squash"])), Image.LANCZOS)
     return grade(im, spec.get("hue", 0), spec.get("sat", 1.0), spec.get("val", 1.0))
@@ -145,10 +154,14 @@ def main():
     index = json.load(open(INDEX, encoding="utf-8"))
     enemies = index["enemies"]
     # Two stills whose delivered sources are gone: restored from the build, so the source
-    # directory stays complete and a set rebuild cannot delete them.
+    # directory stays complete and a set rebuild cannot delete them. ONLY the borrowed ones:
+    # since the final roster (tools/prep_final_enemies.py) most stills are built from
+    # art/final-enemies/stills, and restoring those here would plant 117 copies in this folder.
     for eid, meta in enemies.items():
+        if eid not in TABLE:
+            continue
         p = os.path.join(SRC, meta["source"])
-        if not os.path.exists(p):
+        if not os.path.exists(p) and os.path.exists(os.path.join(BUILT, meta["file"])):
             Image.open(os.path.join(BUILT, meta["file"])).convert("RGBA").save(p)
             print("restored source from the build:", meta["source"])
     for eid, spec in TABLE.items():
@@ -160,7 +173,12 @@ def main():
             print("%-22s a real painting has arrived: left alone" % eid)
             record.pop(eid, None)
             continue
-        make(eid, spec).save(p)
+        img = make(eid, spec)
+        if img is None:
+            print("%-22s its relative %s is no longer built (no longer an enemy): left as built"
+                  % (eid, spec.get("from")))
+            continue
+        img.save(p)
         record[eid] = sha(p)
         meta = P.build_enemy_still(p, os.path.join(BUILT, eid))
         enemies[eid] = meta

@@ -31,6 +31,11 @@ So this checks all four, in three layers:
   STATIC       built files against the manifest, and -- where the sources are on
                this machine, which they are wherever art is delivered -- every
                source against the still built from it, by name AND by content.
+               Since 2026-12-12 the final roster is the authority: every roster
+               entry's wearers stand as the painting `art/final-enemies/roster.json`
+               names (tools/prep_final_enemies.py), found in the main checkout
+               from a worktree; a still outside the roster is a part's or a
+               summon's, borrowed (docs/art/borrowed-stills.json) or its own.
   CONSTRUCT    a painted EnemyView hides its rig and takes its shape in its
                CONSTRUCTOR, before it can paint a frame; an unpainted one makes no
                request at all.
@@ -47,7 +52,9 @@ import argparse
 import asyncio
 import json
 import os
+import posixpath
 import sys
+from urllib.parse import urlsplit
 
 import numpy as np
 from PIL import Image
@@ -60,11 +67,12 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import prep_sprites as P  # noqa: E402  (the build's own name resolution, not a copy of it)
+import prep_final_enemies as F  # noqa: E402  (the final roster's id map and delivery)
 
 BASE = "http://localhost:8777/game/index.html"
 SPRITES = os.path.join(ROOT, "game", "assets", "sprites")
 OUTDIR = os.path.join(SPRITES, "enemies")
-SRC = os.path.join(ROOT, P.SRC_ENEMY_STILLS)
+RECORD = os.path.join(ROOT, "docs", "art", "borrowed-stills.json")
 SCENE = "(window.MM && window.MM.ctx.scenes.current)"
 # The painting's silhouette must match its source this closely to count as built from it.
 SAME_ART_IOU = 0.98
@@ -88,33 +96,66 @@ def static_checks(manifest, check):
     strays = sorted(f for f in (os.listdir(OUTDIR) if os.path.isdir(OUTDIR) else []) if f not in named)
     check(not strays, "no built still the manifest does not name", ", ".join(strays))
 
-    if not os.path.isdir(SRC):
-        print("  (no %s on this machine: source checks skipped)" % P.SRC_ENEMY_STILLS, flush=True)
+    # ── against the delivery: the final roster, and the parts' and summons' own art ─────
+    art = F.roster_art()
+    if not art:
+        print("  (no art/final-enemies here or in the main checkout: source checks skipped)", flush=True)
         return
-    files = sorted(f for f in os.listdir(SRC) if f.endswith(".png"))
+    delivery, olddir, idmap = art
+    record = json.load(open(RECORD)) if os.path.exists(RECORD) else {}
+    wearers = {w: e for e in idmap for w in e["wearers"]}
+
+    unpainted, wrong = [], []
+    for e in idmap:
+        src = F.still_source(delivery, e["entry"])
+        for w in e["wearers"]:
+            meta = enemies.get(w)
+            if not meta:
+                unpainted.append("%s (%s)" % (w, e["title"]))
+            elif meta.get("source") != os.path.basename(src):
+                wrong.append("%s built from %s, roster says %s" % (w, meta.get("source"), os.path.basename(src)))
+            elif w != e["home"] and meta.get("file") != enemies.get(e["home"], {}).get("file"):
+                wrong.append("%s does not stand as its group's painting %s" % (w, e["home"]))
+    check(not unpainted, "every roster entry's wearers have a still", ", ".join(unpainted))
+    check(not wrong, "every roster still is built from the painting the roster names", "; ".join(wrong))
+    used = {os.path.basename(e["entry"]["art"]) for e in idmap if e["entry"]["art"].startswith("stills/")}
+    new_files = sorted(f for f in os.listdir(os.path.join(delivery, "stills")) if f.endswith(".png"))
+    check(not [f for f in new_files if f not in used], "every new painting in the delivery stands on a roster entry",
+          ", ".join(f for f in new_files if f not in used))
+
+    # A still outside the roster is a part's or a summon's: borrowed (the record is its
+    # provenance, and its written source need not be on this machine) or its own painting.
+    old_files = sorted(f for f in os.listdir(olddir) if f.endswith(".png")) if os.path.isdir(olddir) else []
     by_id = {}
-    for fn in files:
+    for fn in old_files:
         by_id.setdefault(P.enemy_id_of_still(fn), []).append(fn)
-    clash = {k: v for k, v in by_id.items() if len(v) > 1}
+    clash = {k: v for k, v in by_id.items() if len(v) > 1 and k not in wearers}
     check(not clash, "no two source files resolve to one enemy",
           "; ".join("%s <- %s" % (k, ", ".join(v)) for k, v in sorted(clash.items())))
-
-    unbuilt = sorted(fn for eid, fns in by_id.items() for fn in fns if eid not in enemies)
-    check(not unbuilt, "every delivered source is built",
-          "run `python tools/prep_sprites.py --enemies`: " + ", ".join(unbuilt))
-    orphans = sorted(eid for eid, m in enemies.items() if m.get("source") not in files)
+    orphans = sorted(eid for eid, m in enemies.items()
+                     if eid not in wearers and eid not in record and m.get("source") not in old_files)
     check(not orphans, "every built still has a delivered source",
           "built from files no longer delivered: " + ", ".join(orphans))
+    ids = {d["id"] for d in F.registry()}
+    unbuilt = sorted(fns[0] for eid, fns in by_id.items() if eid in ids and eid not in enemies)
+    check(not unbuilt, "every delivered painting of an enemy is built",
+          "run `python tools/prep_final_enemies.py`: " + ", ".join(unbuilt))
+    roster_old = {os.path.basename(e["entry"]["art"]) for e in idmap if not e["entry"]["art"].startswith("stills/")}
+    retired = sorted(f for f in old_files if P.enemy_id_of_still(f) not in ids and f not in roster_old)
+    if retired:
+        print("  earlier paintings on no enemy, left unbuilt: %s" % ", ".join(retired), flush=True)
 
     # BY CONTENT, NOT BY NAME. A redelivered file keeps its name, so the only way
     # to know the still was built from THIS art is to compare the silhouettes.
+    pairs = [(e["home"], F.still_source(delivery, e["entry"])) for e in idmap]
+    pairs += [(eid, os.path.join(olddir, enemies[eid]["source"])) for eid in sorted(enemies)
+              if eid not in wearers and os.path.exists(os.path.join(olddir, enemies[eid].get("source", "")))]
     stale = []
-    for eid, (fn,) in sorted((k, v) for k, v in by_id.items() if len(v) == 1 and k in enemies):
-        meta = enemies[eid]
-        if meta.get("source") != fn:
-            stale.append("%s (built from %s)" % (eid, meta.get("source")))
+    for eid, path in pairs:
+        meta = enemies.get(eid)
+        if not meta or not os.path.exists(path):
             continue
-        arr = np.array(Image.open(os.path.join(SRC, fn)).convert("RGBA"))
+        arr = np.array(Image.open(path).convert("RGBA"))
         a = P.clean_alpha(arr[:, :, 3].astype(np.float64) / 255.0)
         box = P.bbox(a)
         built = np.array(Image.open(os.path.join(OUTDIR, meta["file"])).convert("RGBA"))[:, :, 3] / 255.0
@@ -132,7 +173,7 @@ def static_checks(manifest, check):
         if iou < SAME_ART_IOU:
             stale.append("%s (IoU %.3f)" % (eid, iou))
     check(not stale, "every built still was built from the art delivered today",
-          "rebuild with `python tools/prep_sprites.py --enemies`: " + ", ".join(stale))
+          "rebuild with `python tools/prep_final_enemies.py`: " + ", ".join(stale))
 
 
 # A new combat scene whose creatures have all arrived and stopped moving: the
@@ -178,7 +219,13 @@ def board_checks(eid, meta, st, check):
     check(st["up"] and st["shown"], "board: %s stands as its painting" % eid,
           "stillUp=%s shown=%s" % (st["up"], st["shown"]), quiet=True)
     # A creature with clips draws its own atlases instead (tests/enemy-clips).
-    own = ("/enemy-clips/%s/" % eid) in st["href"] if st["clip"] else st["href"].endswith("/enemies/" + meta["file"])
+    # A group's other wearers draw its home's atlases (`enemy-clips/<id>/../<home>/`).
+    if st["clip"]:
+        idx = os.path.join(SPRITES, P.ENEMY_CLIPS_DIR, eid, "index.json")
+        home = (json.load(open(idx)).get("artOf") or eid) if os.path.exists(idx) else eid
+        own = ("/enemy-clips/%s/" % home) in posixpath.normpath(urlsplit(st["href"]).path)
+    else:
+        own = st["href"].endswith("/enemies/" + meta["file"])
     check(own, "board: %s draws its own file" % eid, st["href"], quiet=True)
     check(st["rigHidden"], "board: %s has no drawn rig showing through" % eid, quiet=True)
     sl, stp, sw, sh, sb = st["stage"]

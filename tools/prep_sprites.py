@@ -1581,6 +1581,15 @@ def main():
     # from the manifest on disk and builds no Companion, no Kid and no still.
     # `--enemy-clips` is one too, and its `--only` names enemies, not Companions.
     partial = bool(only) or args.enemies or args.enemy_clips
+    # THE FINAL ROSTER OWNS THE ENEMY ART (2026-12-12). `tools/prep_final_enemies.py` builds
+    # every roster entry's still and clips from art/final-enemies, and both enemy builds here
+    # rebuild their section as a SET from this file's own folders -- which would prune the 117
+    # new paintings and 160 new sets as stale. So they no longer run as a set: rebuild one
+    # Josh-sheet enemy with `--enemy-clips --only <id>`, everything else with that tool.
+    if args.enemies or (args.enemy_clips and not only):
+        print("  the enemy stills and clips are built by tools/prep_final_enemies.py; a set rebuild here"
+              " would delete the final roster's art. (`--enemy-clips --only <id>` still rebuilds one.)")
+        return 1
     enemy_sheet_ids = {}
     if args.enemy_clips:
         enemy_sheet_ids, clash = enemy_sheets()
@@ -1597,6 +1606,9 @@ def main():
     # stills as built. Rebuilding "everything" there would otherwise rebuild the
     # section to nothing and every enemy would go back to a silhouette.
     enemies_wanted = (not only and not args.enemy_clips) or args.enemies
+    if enemies_wanted:
+        print("  the enemy stills stay as built: tools/prep_final_enemies.py owns them")
+        enemies_wanted = False
     if enemies_wanted and not os.path.isdir(SRC_ENEMY_STILLS):
         print("  no %s here: the enemy stills stay as built" % SRC_ENEMY_STILLS)
         enemies_wanted = False

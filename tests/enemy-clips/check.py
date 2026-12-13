@@ -9,7 +9,14 @@ WHY THIS EXISTS
 Josh's enemy sheets (`animations/sprites/enemies/animations/SS_<name>_<clip>.png`,
 from 2026-09-13) build through `python tools/prep_sprites.py --enemy-clips` into
 `game/assets/sprites/enemy-clips/<id>/`, and `EnemyView` plays them where they
-exist. Each way this goes wrong looks like something that is not wrong:
+exist. Since 2026-12-12 the final roster's 160 delivered sets
+(`art/final-enemies/animations/<file>/`) build there through
+`python tools/prep_final_enemies.py`, kept as delivered: the static layer holds
+each against the delivery (cell, frames, anchor, unit, loop, hold, fps, and the
+sheet's sha1), every roster entry's wearers against its clips, and a group's
+other wearers against the home folder whose atlases they draw. The delivery is
+untracked; from a worktree it is found in the main checkout. Each way this goes
+wrong looks like something that is not wrong:
 
   the name      `SS_rug_idle.png` is the Red Carpet Runner. A sheet built under
                 the wrong key is an enemy that never moves, which is what an
@@ -40,7 +47,9 @@ and k == 0.
 import asyncio
 import json
 import os
+import posixpath
 import sys
+from urllib.parse import urlsplit
 
 from PIL import Image
 
@@ -52,17 +61,31 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import prep_sprites as P  # noqa: E402  (the build's own name resolution, not a copy of it)
+import prep_final_enemies as F  # noqa: E402  (the final roster's id map and delivery)
 
 BASE = "http://localhost:8777/game/index.html"
 SPRITES = os.path.join(ROOT, "game", "assets", "sprites")
 CLIPDIR = os.path.join(SPRITES, P.ENEMY_CLIPS_DIR)
 SRC = os.path.join(ROOT, P.SRC_ENEMY_SHEETS)
 REQUIRED = ("idle", "attack", "hurt", "defeat")
+# The final roster's atlases are kept as delivered (cells up to 520px, eight across): held to a
+# texture's side instead of prep_sprites' 400px cell cap. Every GPU the game targets takes 8192.
+ATLAS_MAX_SIDE = 8192
+
+
+def idle_file(eid):
+    return json.load(open(os.path.join(CLIPDIR, eid, "index.json")))["clips"]["idle"]["file"]
+
+
+def clip_path(eid, c):
+    """Where a clip's atlas is: its own folder, or (a group's other wearers) `../<home>/`."""
+    return os.path.normpath(os.path.join(CLIPDIR, eid, c.get("file", "")))
 
 
 def static_checks(manifest, check):
     section = manifest.get("enemyClips") or {}
     check(len(section) > 0, "the manifest carries enemy clips", "%d enemies" % len(section))
+    largest = (0, "")
 
     for eid, names in sorted(section.items()):
         idx_path = os.path.join(CLIPDIR, eid, "index.json")
@@ -71,28 +94,41 @@ def static_checks(manifest, check):
             continue
         idx = json.load(open(idx_path))
         clips = idx.get("clips") or {}
+        final = idx.get("origin") == F.ORIGIN
         check(sorted(clips) == sorted(names), "built: %s's index lists what the manifest says" % eid,
               "index %s, manifest %s" % (sorted(clips), sorted(names)), quiet=True)
         missing = [n for n in REQUIRED if n not in clips]
         check(not missing, "built: %s has idle, attack, hurt and defeat" % eid, "missing " + ", ".join(missing))
         check((idx.get("unit") or 0) > 0, "built: %s publishes its unit" % eid, str(idx.get("unit")), quiet=True)
+        local = set()
         for name, c in sorted(clips.items()):
             what = "%s/%s" % (eid, name)
-            p = os.path.join(CLIPDIR, eid, c.get("file", ""))
+            p = clip_path(eid, c)
+            inside = os.path.dirname(os.path.dirname(p)) == os.path.normpath(CLIPDIR)
+            check(inside, "built: %s's atlas is an enemy's folder" % what, c.get("file"), quiet=True)
+            if os.path.dirname(p) == os.path.normpath(os.path.join(CLIPDIR, eid)):
+                local.add(os.path.basename(p))
             if not os.path.exists(p):
                 check(False, "built: %s is on disk" % what, c.get("file"))
                 continue
             w, h = Image.open(p).size
             check((w, h) == (c["cols"] * c["fw"], c["rows"] * c["fh"]), "built: %s's atlas is its grid" % what,
                   "%dx%d on disk, grid %dx%d" % (w, h, c["cols"] * c["fw"], c["rows"] * c["fh"]), quiet=True)
+            largest = max(largest, (max(w, h), "%s %dx%d" % (what, w, h)))
             check(1 < c["frames"] <= c["cols"] * c["rows"], "built: %s has its frames" % what,
                   "%d frames in %dx%d" % (c["frames"], c["cols"], c["rows"]), quiet=True)
             ax, ay = c.get("anchor") or (-1, -1)
             check(0 <= ax <= c["fw"] and 0 <= ay <= c["fh"], "built: %s's feet are inside its frame" % what,
                   "anchor %s in %dx%d" % (c.get("anchor"), c["fw"], c["fh"]), quiet=True)
             check("fade" not in c, "built: %s never fades (a lunge's blur is not a dissolve)" % what, quiet=True)
-            check(max(c["fw"], c["fh"]) <= P.ENEMY_CLIP_MAX_SIDE + 2, "built: %s's frame is inside the cap" % what,
-                  "%dx%d over %d" % (c["fw"], c["fh"], P.ENEMY_CLIP_MAX_SIDE), quiet=True)
+            # The final roster's sheets are kept as delivered (their cells are checked against
+            # the delivery below); the cap they are held to is the atlas's, a texture's side.
+            if final:
+                check(max(w, h) <= ATLAS_MAX_SIDE, "built: %s's atlas is inside a texture's side" % what,
+                      "%dx%d over %d" % (w, h, ATLAS_MAX_SIDE), quiet=True)
+            else:
+                check(max(c["fw"], c["fh"]) <= P.ENEMY_CLIP_MAX_SIDE + 2, "built: %s's frame is inside the cap" % what,
+                      "%dx%d over %d" % (c["fw"], c["fh"], P.ENEMY_CLIP_MAX_SIDE), quiet=True)
         # Every clip draws the creature at one size: each clip's unit over its own
         # scale is the same source figure (prep_sprites, THE CAP IS PER CLIP).
         figures = sorted(c["unit"] / c["scale"] for c in clips.values() if c.get("unit") and c.get("scale"))
@@ -104,35 +140,96 @@ def static_checks(manifest, check):
         if "defeat" in clips:
             d = clips["defeat"]
             check(d["hold"] and not d["loop"], "built: %s's defeat holds its last frame" % eid, quiet=True)
-            # ASKS `defeatCut`, NOT THE FRAME COUNT. Since every clip is reduced to
-            # prep_sprites.TARGET_FRAMES, `frames < sourceFrames` is true of every
-            # clip built, cut or not, and would pass this check on a defeat that
-            # still stands back up. `defeatCut` is the source frame the fall was
-            # truncated at and says the recovery specifically was dropped.
-            cut = d.get("defeatCut")
-            check(cut is not None and cut + 1 < d.get("sourceFrames", 0),
-                  "built: %s's defeat is cut before the creature gets back up" % eid,
-                  "held at %s of %s source frames" % (cut, d.get("sourceFrames")))
+            if not final:
+                # ASKS `defeatCut`, NOT THE FRAME COUNT. Since every clip is reduced to
+                # prep_sprites.TARGET_FRAMES, `frames < sourceFrames` is true of every
+                # clip built, cut or not, and would pass this check on a defeat that
+                # still stands back up. `defeatCut` is the source frame the fall was
+                # truncated at and says the recovery specifically was dropped.
+                # (The final roster's defeats were rendered to stay down: 36 frames that
+                # end on the fallen pose, checked against the delivery below.)
+                cut = d.get("defeatCut")
+                check(cut is not None and cut + 1 < d.get("sourceFrames", 0),
+                      "built: %s's defeat is cut before the creature gets back up" % eid,
+                      "held at %s of %s source frames" % (cut, d.get("sourceFrames")))
         on_disk = set(os.listdir(os.path.join(CLIPDIR, eid)))
-        strays = sorted(on_disk - {c["file"] for c in clips.values()} - {"index.json"})
+        strays = sorted(on_disk - local - {"index.json"})
         check(not strays, "built: %s's folder holds only its clips" % eid, ", ".join(strays))
 
     folders = sorted(os.listdir(CLIPDIR)) if os.path.isdir(CLIPDIR) else []
     check(not [f for f in folders if f not in section], "no built enemy the manifest does not name",
           ", ".join(f for f in folders if f not in section))
+    print("  largest atlas: %s" % largest[1], flush=True)
 
-    if not os.path.isdir(SRC):
-        print("  (no %s on this machine: source checks skipped)" % P.SRC_ENEMY_SHEETS, flush=True)
+    # ── against the delivery: the final roster (art/final-enemies) ───────────────
+    art = F.roster_art()
+    if not art:
+        print("  (no art/final-enemies here or in the main checkout: source checks skipped)", flush=True)
         return
+    delivery, olddir, idmap = art
+    wearers = {w: e for e in idmap for w in e["wearers"]}
+    check(not [i for i in section if i not in wearers], "every enemy with clips wears a roster entry",
+          ", ".join(i for i in section if i not in wearers))
+    lacking, wrong, stale, alias = [], [], [], []
+    for e in idmap:
+        r = e["entry"]
+        want = sorted(r["clips"])
+        for w in e["wearers"]:
+            if sorted(section.get(w) or []) != want:
+                lacking.append("%s (%s: has %s, delivered %s)" % (w, e["title"], section.get(w), want))
+        if r["animated"]:
+            continue                          # Josh's sheets: checked against them below
+        sidx = F.set_index(delivery, r)
+        for w in e["wearers"]:
+            p = os.path.join(CLIPDIR, w, "index.json")
+            if not os.path.exists(p):
+                continue
+            idx = json.load(open(p))
+            if idx.get("origin") != F.ORIGIN:
+                wrong.append("%s is not built from the delivery" % w)
+                continue
+            for name, c in sorted((idx.get("clips") or {}).items()):
+                d = sidx["clips"].get(name)
+                if not d:
+                    wrong.append("%s/%s was not delivered" % (w, name))
+                    continue
+                diff = [k for k in F.CLIP_KEYS if c.get(k) != d.get(k)]
+                if diff:
+                    wrong.append("%s/%s: %s differ from the delivery" % (w, name, ", ".join(diff)))
+                if c.get("source") != d["file"]:
+                    wrong.append("%s/%s: built from %s, delivered %s" % (w, name, c.get("source"), d["file"]))
+                elif w == e["home"]:
+                    if P.file_sha1(os.path.join(delivery, "animations", r["file"], d["file"])) != c.get("sha1"):
+                        stale.append("%s/%s" % (w, name))
+                else:
+                    home = json.load(open(os.path.join(CLIPDIR, e["home"], "index.json")))["clips"].get(name, {})
+                    if clip_path(w, c) != clip_path(e["home"], home) or c.get("sha1") != home.get("sha1"):
+                        alias.append("%s/%s" % (w, name))
+    check(not lacking, "every roster entry's wearers have its clips", "; ".join(lacking[:12]))
+    check(not wrong, "every new atlas is the delivered clip: cell, frames, anchor, unit, loop, hold, fps",
+          "; ".join(wrong[:12]))
+    check(not stale, "every new atlas was built from the sheet delivered today (sha1)",
+          "run `python tools/prep_final_enemies.py`: " + ", ".join(stale[:20]))
+    check(not alias, "a group's other wearers draw its home's atlases", ", ".join(alias))
+
+    # Josh's sheets (2026-09-13 on): the 28 roster entries built from them before the delivery.
+    P.SRC_ENEMY_SHEETS = os.path.join(olddir, "animations")
+    if not os.path.isdir(P.SRC_ENEMY_SHEETS):
+        print("  (no %s: Josh's-sheet checks skipped)" % P.SRC_ENEMY_SHEETS, flush=True)
+        return
+    kept = {e["home"] for e in idmap if e["entry"]["animated"]}
     by_id, clash = P.enemy_sheets()
     check(not clash, "no two sheet names resolve to one enemy",
           "; ".join("%s <- %s" % (k, ", ".join(v)) for k, v in sorted(clash.items())))
-    unbuilt = sorted("%s/%s" % (eid, n) for eid, cl in by_id.items() for n in cl
+    retired = sorted(k for k in by_id if k not in kept)
+    if retired:
+        print("  sheets on no roster entry, left unbuilt: %s" % ", ".join(retired), flush=True)
+    unbuilt = sorted("%s/%s" % (eid, n) for eid, cl in by_id.items() if eid in kept for n in cl
                      if n not in (section.get(eid) or []))
-    check(not unbuilt, "every delivered sheet is built",
-          "run `python tools/prep_sprites.py --enemy-clips`: " + ", ".join(unbuilt))
+    check(not unbuilt, "every delivered sheet of a roster enemy is built",
+          "run `python tools/prep_sprites.py --enemy-clips --only <id>`: " + ", ".join(unbuilt))
     stale, orphans = [], []
-    for eid in sorted(section):
+    for eid in sorted(kept):
         idx_path = os.path.join(CLIPDIR, eid, "index.json")
         if not os.path.exists(idx_path):
             continue
@@ -319,8 +416,11 @@ async def main():
                 m, s = res[eid]["moving"], res[eid]["still"]
                 check(m["loaded"] is True and m["clipUp"] and m["art"] == "still" and m["rigHidden"],
                       "construct: %s stands in its clips" % eid, json.dumps(m))
-                check(("/enemy-clips/%s/idle" % eid) in m["href"], "construct: %s draws its own idle" % eid,
-                      m["href"], quiet=True)
+                # its own idle, or its group's home's: `enemy-clips/<id>/../<home>/idle.webp`
+                href = posixpath.normpath(urlsplit(m["href"]).path)
+                home = os.path.basename(os.path.dirname(clip_path(eid, {"file": idle_file(eid)})))
+                check(href.endswith("/enemy-clips/%s/%s" % (home, os.path.basename(idle_file(eid)))),
+                      "construct: %s draws its own idle" % eid, m["href"], quiet=True)
                 check(m["clip"] == "idle" and m["i1"] != m["i0"], "construct: %s's idle moves" % eid,
                       "clip %s, frame %s -> %s" % (m["clip"], m["i0"], m["i1"]), quiet=True)
                 check(s["clipUp"] and s["i1"] == s["i0"] == 0,
@@ -330,7 +430,11 @@ async def main():
             print("  constructed " + ", ".join(batch), flush=True)
 
         # ── the beats, on creatures standing in real fights ───────────────────────
-        plan = [("foyer-14", "door-greeter", False), ("foyer-14", "dust-bunny", False), ("foyer-boss", "butler", True)]
+        # Josh's sheets (door greeter, dust bunny, the Butler's cast), and the final roster's:
+        # a new elite, a group wearer drawing its home's atlases, and The Heart's cast.
+        plan = [("foyer-14", "door-greeter", False), ("foyer-14", "dust-bunny", False), ("foyer-boss", "butler", True),
+                ("sq-scare-terror", "bedside-vigil", False), ("sp-scare-choir", "listening-tube-lost", False),
+                ("ht-boss", "the-heart", True)]
         for encounter, eid, casts in plan:
             if eid not in section:
                 check(False, "beats: %s has clips to act with" % eid)
