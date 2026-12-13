@@ -164,7 +164,7 @@ const ROOM_MOOD = [
  * the reasoning that a boss deserves a room no Scuffle in its region shares —
  * right instinct, wrong lever. It routed eight of the seventeen bosses into the
  * crypt, so The Butler, The Confectioner, The Lamplighter, The Ballroom Gramophone,
- * The Bone Curator, The Whisper Warden, The Drowned Matron and the Groundskeeper
+ * the Coffin Bearers, The Whisper Warden, The Drowned Matron and the Groundskeeper
  * of Names all fought in one identical stone room, and none of them fought in
  * the wing the player had just spent a chapter walking through. The boss beat is
  * carried by `dread` instead (see `_o`), which desaturates, cools and crushes

@@ -400,33 +400,33 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-ballroom-bark', [say('The Ballroom Gramophone', 'Endings are so undercatered.')], 'The Gramophone would like the party to continue.')],
   }),
 
-  crypt: region('crypt', 'The Crypt and Ossuary', 'The Bone Curator', {
+  crypt: region('crypt', 'The Crypt and Ossuary', 'The Coffin Bearers', {
     arrival: scene('NR-crypt-arrival', [
-      'A sign says PLEASE DO NOT MOVE THE EXHIBITS. A loose bone hops past carrying the sign.',
+      'A sign says PLEASE DO NOT MOVE THE COFFINS. A loose hand scuttles past carrying the sign.',
       say('jordan', 'That one is in charge of not moving.'),
       'The sign is keeping up as best it can.',
-    ], 'The exhibits do not always follow their own instructions.'),
+    ], 'The crypt does not always follow its own instructions.'),
     before: scene('NR-crypt-before', [
-      'The Curator reaches for its knee. Its elbow lifts instead.',
-      say('The Bone Curator', 'Ah. Connected the enthusiastic one.'),
+      'The front bearer steps left. The back bearer steps right instead.',
+      say('The Coffin Bearers', 'Ah. Out of step again.'),
       say('jordan', 'Can you do that again?'),
-      say('The Bone Curator', 'No demonstrations. Everyone hold their proper pose.'),
-      'It spreads its arms across the way onward. One bends upward, but the other holds firm.',
-    ], 'The Curator blocks the way and insists on proper poses, despite its own mixed-up joints.'),
+      say('The Coffin Bearers', 'No demonstrations. Everyone keep in step.'),
+      'They swing the coffin across the way onward. One end dips, but the other holds firm.',
+    ], 'The Bearers block the way and insist on keeping step, despite their own mixed-up feet.'),
     after: scene('NR-crypt-after', [
-      'A curved spring keeps bouncing out of a straight groove between two display bones.',
-      'The Curator reaches to stretch it, then notices how neatly the curl fits beneath its own arched ribs.',
-      say('The Bone Curator', 'Ah. Room at the ribs. Keep the bend.'),
-      'It moves the display bones into an arch. The spring settles beneath them, still curled.',
-    ], 'The Curator changes the display to fit the spring’s curl, instead of forcing the spring straight.'),
-    repeatBefore: scene('NR-crypt-before-repeat', [say('The Bone Curator', 'Ribs ready. Knees forward. Elbow... do your best.')], 'The Curator prepares its own arrangement without changing the curled spring.'),
-    repeatAfter: scene('NR-crypt-after-repeat', ['The Curator checks the space beneath the display bones. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
+      'A curved spring keeps bouncing out of a straight groove along the side of the coffin.',
+      'The Bearers reach to stretch it, then notice how neatly the curl fits beneath the coffin’s arched lid.',
+      say('The Coffin Bearers', 'Ah. Room under the lid. Keep the bend.'),
+      'They tilt the lid into an arch. The spring settles beneath it, still curled.',
+    ], 'The Bearers make room for the spring’s curl, instead of forcing the spring straight.'),
+    repeatBefore: scene('NR-crypt-before-repeat', [say('The Coffin Bearers', 'Handles ready. Front foot forward. Back foot... do your best.')], 'The Bearers prepare their own procession without changing the curled spring.'),
+    repeatAfter: scene('NR-crypt-after-repeat', ['The Bearers check the space beneath the coffin lid. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
     clues: [
-      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Curator tends every drawer, including the names of animals who went home.'),
+      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Bearers tend every drawer, including the names of animals who went home.'),
       clue('NR-crypt-clue-2', 'Room for a curl', ['A straight tail diagram hangs over a little curved resting hollow.'], ['The hollow is worn smooth along its curl. A straight tail would not fit it.'], 'The real resting place does not match the preferred diagram.'),
       clue('NR-crypt-clue-3', 'A careful brush', ['A soft brush clears dust from a worn nameplate.'], ['It follows the crooked letters instead of painting new ones over them.', say('amina', 'Careful work.')], 'The brush preserves the original name rather than replacing it.'),
     ],
-    barks: [scene('NR-crypt-bark', [say('The Bone Curator', 'That knee is dancing without me.')], 'The Curator struggles to keep its own arrangement together.')],
+    barks: [scene('NR-crypt-bark', [say('The Coffin Bearers', 'That foot is marching without me.')], 'The Bearers struggle to keep their own procession together.')],
   }),
 
   'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Gardener of Rot', {

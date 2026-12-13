@@ -6,20 +6,20 @@
 the fight ends before those pieces matter?" That only exists if Remains are real
 objects with real Integrity and a real clock. Every claim has a CONTROL:
 
-  * a defeated Loose Tibia really leaves Remains, and Remains really crumble on
+  * a defeated Ossuary Hand really leaves Remains, and Remains really crumble on
     their own after two enemy turns;
-  * the Skull Roller really cannot be targeted while it is Misplaced;
-  * the Urn Spirit really keeps something from whatever died FIRST;
-  * the Ribcage Guard really takes the first 10 Attack damage aimed at the
+  * the Memorial Bust really cannot be targeted while it is Turned Away;
+  * the Funeral Urn really keeps something from whatever died FIRST;
+  * the Floating Coffin really takes the first 10 Attack damage aimed at the
     enemy it caged, and 15 damage in a turn really breaks the cage;
-  * the Bone Heap really collapses into a Pile instead of dying, and breaking
-    the Pile really kills it for good;
-  * the Crypt Fetcher really eats Remains and really brings a dead enemy back;
-  * the Ribcage Knight's Components really are separately targetable and really
+  * the Bone Chimes really collapses into Fallen Chimes instead of dying, and breaking
+    the Fallen Chimes really kills it for good;
+  * the Grave Cloth really eats Remains and really brings a dead enemy back;
+  * the Funeral Organ's Components really are separately targetable and really
     take their effects with them;
-  * the Walking Ossuary really counts every Remains created, even one destroyed
+  * the Memorial Arch really counts every Remains created, even one destroyed
     the same turn;
-  * a destroyed Bone Piece really becomes a Loose Exhibit the Curator can pick
+  * a destroyed Mourner really becomes a Loose Exhibit the Bearers can pick
     back up.
 
 Prints `RESULT: n passed, m failed`. Exit 0 only when m == 0.
@@ -112,7 +112,7 @@ async () => {
 
 REMAINS = r"""
 async ([wait]) => {
-  const e = make(['loose-tibia', 'skull-roller'], { seed: 11, hp: 600, energy: 99 });
+  const e = make(['ossuary-hand', 'memorial-bust'], { seed: 11, hp: 600, energy: 99 });
   await e.startCombat();
   const tibia = e.enemies[0];
   e.loseHp(tibia, tibia.hp + 5, 'test');
@@ -125,7 +125,7 @@ async ([wait]) => {
 
 MISPLACED = r"""
 async () => {
-  const e = make(['skull-roller'], { seed: 13, hp: 600, energy: 99 });
+  const e = make(['memorial-bust'], { seed: 13, hp: 600, energy: 99 });
   await e.startCombat();
   const s = e.enemies[0];
   const before = e.isTargetable(s, null);
@@ -140,7 +140,7 @@ async () => {
 
 URN = r"""
 async ([killWhich]) => {
-  const e = make(['urn-spirit', 'loose-tibia', 'ribcage-guard'], { seed: 17, hp: 900, energy: 99 });
+  const e = make(['funeral-urn', 'ossuary-hand', 'floating-coffin'], { seed: 17, hp: 900, energy: 99 });
   await e.startCombat();
   const urn = e.enemies[0];
   const victim = e.enemies.find(x => x.defId === killWhich);
@@ -151,11 +151,11 @@ async ([killWhich]) => {
 
 CAGE = r"""
 async ([damage]) => {
-  const e = make(['ribcage-guard', 'loose-tibia'], { seed: 19, hp: 900, energy: 99 });
+  const e = make(['floating-coffin', 'ossuary-hand'], { seed: 19, hp: 900, energy: 99 });
   await e.startCombat();
   const guard = e.enemies[0];
   const tibia = e.enemies[1];
-  await e.endTurn();                    // Cage Up
+  await e.endTurn();                    // Raise the Lid
   const caged = tibia.status ? tibia.status('caged') : 0;
   guard.block = 0;
   const guardBefore = guard.hp;
@@ -169,29 +169,29 @@ async ([damage]) => {
 
 HEAP = r"""
 async ([breakPile]) => {
-  const e = make(['bone-heap'], { seed: 23, hp: 900, energy: 99 });
+  const e = make(['bone-chimes'], { seed: 23, hp: 900, energy: 99 });
   await e.startCombat();
   const heap = e.enemies[0];
   e.loseHp(heap, heap.hp + 5, 'test');
-  const piles = bodies(e, 'bone-pile').length;
+  const piles = bodies(e, 'bone-chimes-pile').length;
   const out = { breakPile, piles, heapAlive: heap.alive };
   if (breakPile) {
-    const p = bodies(e, 'bone-pile')[0];
+    const p = bodies(e, 'bone-chimes-pile')[0];
     if (p) e.loseHp(p, p.hp + 5, 'test');
   }
   await e.endTurn(); await e.endTurn(); await e.endTurn();
-  out.heapsBack = bodies(e, 'bone-heap').length;
+  out.heapsBack = bodies(e, 'bone-chimes').length;
   return out;
 }
 """
 
 FETCHER = r"""
 async ([mode]) => {
-  const e = make(['crypt-fetcher', 'loose-tibia'], { seed: 29, hp: 900, energy: 99 });
+  const e = make(['grave-cloth', 'ossuary-hand'], { seed: 29, hp: 900, energy: 99 });
   await e.startCombat();
   const dog = e.enemies[0];
   const tibia = e.enemies[1];
-  /* The Fetcher settles what it will do at PLAYER-TURN START, on purpose — see
+  /* The Cloth settles what it will do at PLAYER-TURN START, on purpose — see
      `replan` in crypt.js, and the audit lie that put it there. So a probe that
      changes the board mid-turn and refreshes intents is asking the wrong
      question: it has to let a turn boundary pass so the plan is re-taken. */
@@ -206,14 +206,14 @@ async ([mode]) => {
   if (mode === 'bring-back') {
     e.loseHp(tibia, tibia.hp + 5, 'test');
     dog.counters.bones = 2;
-    dog.mem.fallen = ['loose-tibia'];
+    dog.mem.fallen = ['ossuary-hand'];
     await e.endTurn();
     dog.counters.bones = 2;                          // it may have spent one fetching
-    dog.mem.fallen = ['loose-tibia'];
+    dog.mem.fallen = ['ossuary-hand'];
     await e.endTurn();
     const plan = dog.mem.plan;
     await e.endTurn();
-    return { mode, plan, tibias: bodies(e, 'loose-tibia').length, bones: dog.counters.bones || 0 };
+    return { mode, plan, tibias: bodies(e, 'ossuary-hand').length, bones: dog.counters.bones || 0 };
   }
   return { mode };
 }
@@ -223,9 +223,9 @@ KNIGHT = r"""
 async ([strip]) => {
   const e = buildEnc('cr-scare-knight', 31, 900);
   await e.startCombat();
-  const knight = e.enemies.find(x => x.defId === 'ribcage-knight');
-  const blade = e.enemies.find(x => x.defId === 'femur-blade');
-  const out = { parts: e.enemies.filter(x => x.defId !== 'ribcage-knight').length };
+  const knight = e.enemies.find(x => x.defId === 'funeral-organ');
+  const blade = e.enemies.find(x => x.defId === 'funeral-organ-pipes');
+  const out = { parts: e.enemies.filter(x => x.defId !== 'funeral-organ').length };
   const knightBefore = knight.hp;
   hit(e, blade, 5);
   out.knightUnhurt = knight.hp === knightBefore;
@@ -242,7 +242,7 @@ async ([strip]) => {
 
 OSSUARY = r"""
 async ([destroy]) => {
-  const e = make(['walking-ossuary', 'loose-tibia'], { seed: 37, hp: 900, energy: 99 });
+  const e = make(['memorial-arch', 'ossuary-hand'], { seed: 37, hp: 900, energy: 99 });
   await e.startCombat();
   const oss = e.enemies[0];
   const tibia = e.enemies[1];
@@ -259,21 +259,21 @@ async ([destroy]) => {
 
 CURATOR = r"""
 async ([mode]) => {
-  const e = make(['bone-curator'], { seed: 41, hp: 1200, energy: 99 });
+  const e = make(['coffin-bearers'], { seed: 41, hp: 1200, energy: 99 });
   await e.startCombat();
   const b = e.enemies[0];
   if (mode === 'display') {
-    await e.endTurn();                  // Catalogue Remains
-    const on = bodies(e, 'bone-piece');
+    await e.endTurn();                  // Call the Mourners
+    const on = bodies(e, 'coffin-bearers-mourner');
     return { mode, pieces: on.length, kinds: on.map(p => (p.mem || {}).kind) };
   }
   if (mode === 'loose') {
     await e.endTurn();
-    const p = bodies(e, 'bone-piece')[0];
+    const p = bodies(e, 'coffin-bearers-mourner')[0];
     if (!p) return { mode, made: false };
     e.loseHp(p, p.hp + 5, 'test');
     return { mode, made: true, loose: (b.mem.loose || []).slice(),
-             pieces: bodies(e, 'bone-piece').length };
+             pieces: bodies(e, 'coffin-bearers-mourner').length };
   }
   if (mode === 'transition') {
     await e.endTurn();
@@ -282,7 +282,7 @@ async ([mode]) => {
     const next = b.pendingMove ? b.pendingMove.id : null;
     await e.endTurn();
     return { mode, next, phase: b.mem.phase, attached: (b.mem.attached || []).slice(),
-             stands: bodies(e, 'bone-piece').length };
+             stands: bodies(e, 'coffin-bearers-mourner').length };
   }
   return { mode };
 }
@@ -340,11 +340,11 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
-        check(not s["leaked"], "Remains and Bone Piles are never placed by hand",
+        check(not s["leaked"], "Remains and Fallen Chimes are never placed by hand",
               ", ".join(s["leaked"]) or "none")
         check(not s["unreachable"], "every enemy appears in some formation",
               ", ".join(s["unreachable"]) or "all reachable")
@@ -357,90 +357,90 @@ async def main(a):
         # ══ Remains ═════════════════════════════════════════════════════════
         left = await page.evaluate(REMAINS, [0])
         gone = await page.evaluate(REMAINS, [3])
-        check(left["made"] == 1, "a defeated Loose Tibia really leaves Remains", json.dumps(left))
+        check(left["made"] == 1, "a defeated Ossuary Hand really leaves Remains", json.dumps(left))
         check(gone["after"] == 0,
               "CONTROL: unattended Remains really crumble on their own (§2)", json.dumps(gone))
 
-        # ══ the Skull Roller ════════════════════════════════════════════════
+        # ══ the Memorial Bust ════════════════════════════════════════════════
         roll = await page.evaluate(MISPLACED)
         check(roll["before"] is True and roll["gone"] is False,
-              "Misplaced really makes it untargetable (§4)", json.dumps(roll))
+              "Turned Away really makes it untargetable (§4)", json.dumps(roll))
         check(roll["back"] is True and roll["guard"] >= 5,
               "and it really comes back, with Guard", json.dumps(roll))
 
-        # ══ the Urn Spirit ══════════════════════════════════════════════════
-        t = await page.evaluate(URN, ["loose-tibia"])
-        g = await page.evaluate(URN, ["ribcage-guard"])
-        check(t["held"] == ["loose-tibia"], "the Urn keeps what died", json.dumps(t))
-        check(g["held"] == ["ribcage-guard"],
+        # ══ the Funeral Urn ══════════════════════════════════════════════════
+        t = await page.evaluate(URN, ["ossuary-hand"])
+        g = await page.evaluate(URN, ["floating-coffin"])
+        check(t["held"] == ["ossuary-hand"], "the Urn keeps what died", json.dumps(t))
+        check(g["held"] == ["floating-coffin"],
               "CONTROL: kill a different one and it keeps a different thing (§5)", json.dumps(g))
 
-        # ══ the Ribcage Guard ═══════════════════════════════════════════════
+        # ══ the Floating Coffin ═══════════════════════════════════════════════
         held = await page.evaluate(CAGE, [0])
         broke = await page.evaluate(CAGE, [16])
         check(held["caged"] >= 1 and held["toTibia"] <= 4 and held["toGuard"] >= 10,
-              "the Cage really takes the first 10 and passes the rest on (§6)",
+              "the Lid really takes the first 10 and passes the rest on (§6)",
               json.dumps(held))
         check(broke["stillCaged"] == 0,
-              "CONTROL: 15 damage in one turn really breaks the Cage", json.dumps(broke))
+              "CONTROL: 15 damage in one turn really knocks the Lid aside", json.dumps(broke))
 
-        # ══ the Bone Heap ═══════════════════════════════════════════════════
+        # ══ the Bone Chimes ═══════════════════════════════════════════════════
         kept = await page.evaluate(HEAP, [False])
         smashed = await page.evaluate(HEAP, [True])
         check(kept["piles"] == 1 and kept["heapsBack"] >= 1,
-              "it collapses into a Pile and comes back (§7)", json.dumps(kept))
+              "it collapses into Fallen Chimes and comes back (§7)", json.dumps(kept))
         check(smashed["heapsBack"] == 0,
-              "CONTROL: break the Pile and it stays dead", json.dumps(smashed))
+              "CONTROL: break the Fallen Chimes and it stays dead", json.dumps(smashed))
 
-        # ══ the Crypt Fetcher ═══════════════════════════════════════════════
+        # ══ the Grave Cloth ═══════════════════════════════════════════════
         fet = await page.evaluate(FETCHER, ["fetch"])
         back = await page.evaluate(FETCHER, ["bring-back"])
         check(fet["plan"] == "fetch" and fet["after"] < fet["before"] and fet["bones"] == 1,
-              "it really eats a Remains for a Fetched Bone", json.dumps(fet))
+              "it really eats a Remains for a Gathered Bone", json.dumps(fet))
         check(back["tibias"] >= 1,
               "and really brings a defeated enemy back (§8)", json.dumps(back))
 
-        # ══ the Ribcage Knight ══════════════════════════════════════════════
+        # ══ the Funeral Organ ══════════════════════════════════════════════
         kn = await page.evaluate(KNIGHT, [True])
-        check(kn["parts"] == 3, "the Knight arrives wearing three Components",
+        check(kn["parts"] == 3, "the Organ arrives wearing three Components",
               json.dumps(kn)[:140])
         check(kn["knightUnhurt"] is True,
-              "hitting a Component does NOT damage the Knight", json.dumps(kn)[:160])
+              "hitting a Component does NOT damage the Organ", json.dumps(kn)[:160])
         check(kn["withBlade"] > kn["without"],
-              "and breaking the Femur Blade really takes its 4 damage with it",
+              "and breaking the Pipes really takes its 4 damage with it",
               f"{kn['withBlade']} -> {kn['without']}")
-        check(kn["loose"] == ["femur-blade"],
+        check(kn["loose"] == ["funeral-organ-pipes"],
               "a broken Component becomes something it can pick back up", json.dumps(kn["loose"]))
 
-        # ══ the Walking Ossuary ═════════════════════════════════════════════
+        # ══ the Memorial Arch ═════════════════════════════════════════════
         kept2 = await page.evaluate(OSSUARY, [False])
         razed = await page.evaluate(OSSUARY, [True])
         check(kept2["afterCreate"] > kept2["before"],
-              "every Remains created really feeds the Ossuary", json.dumps(kept2))
+              "every Remains created really feeds the Arch", json.dumps(kept2))
         check(razed["afterDestroy"] >= razed["afterCreate"] - 1,
               "CONTROL: and destroying it does not take the Collection back (§14)",
               json.dumps(razed))
 
-        # ══ the Bone Curator ════════════════════════════════════════════════
+        # ══ the Coffin Bearers ════════════════════════════════════════════════
         disp = await page.evaluate(CURATOR, ["display"])
         loose = await page.evaluate(CURATOR, ["loose"])
         trans = await page.evaluate(CURATOR, ["transition"])
         check(disp["pieces"] == 1 and disp["kinds"][0],
-              "Catalogue Remains really puts a Piece on a stand", json.dumps(disp))
+              "Call the Mourners really brings a Mourner into the procession", json.dumps(disp))
         check(loose["loose"] and loose["pieces"] == 0,
-              "§20: a destroyed Piece becomes a LOOSE EXHIBIT, not nothing",
+              "§20: a broken Mourner falls out of step (a LOOSE EXHIBIT), not nothing",
               json.dumps(loose))
         check(trans["phase"] == 2 and len(trans["attached"]) == 3 and trans["stands"] == 0,
-              "the transition attaches three Pieces and clears the stands (§24)",
+              "the transition puts three Mourners on the handles and clears the procession (§24)",
               json.dumps(trans))
 
         # ══ whole fights ════════════════════════════════════════════════════
         for enc_id, seed, turns, hp, label in [
             ("cr-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
-            ("cr-scare-knight", 3, 40, 800, "the Ribcage Knight resolves a whole fight"),
-            ("cr-scare-ossuary", 4, 40, 900, "the Walking Ossuary resolves a whole fight"),
-            ("cr-scare-coffins", 5, 40, 800, "the Coffin Collector resolves a whole fight"),
-            ("cr-boss", 6, 60, 900, "the Bone Curator resolves a whole fight"),
+            ("cr-scare-knight", 3, 40, 800, "the Funeral Organ resolves a whole fight"),
+            ("cr-scare-ossuary", 4, 40, 900, "the Memorial Arch resolves a whole fight"),
+            ("cr-scare-coffins", 5, 40, 800, "the Weeping Shade resolves a whole fight"),
+            ("cr-boss", 6, 60, 900, "the Coffin Bearers resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

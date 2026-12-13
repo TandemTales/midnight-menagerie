@@ -1075,78 +1075,78 @@ const PK = [
 // ─────────────────────────────────────────────────────────────────────────────
 // The Crypt and Ossuary - docs/design/regions/11-crypt.md §9-§12
 //
-// The ladder is what gets left behind. The Tibia leaves one Remains and has no
-// use for it; the Fetcher arrives later and turns the whole floor into a
+// The ladder is what gets left behind. The Hand leaves one Remains and has no
+// use for it; the Grave Cloth arrives later and turns the whole floor into a
 // resource. §12 keeps them in that order because the second enemy is only
 // frightening once the first has taught you what it is eating.
 // ─────────────────────────────────────────────────────────────────────────────
 const CR = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'cr-1', region: 'crypt', tier: 'early', name: 'Loose Tibia',
-    members: [m('loose-tibia')],
+  { id: 'cr-1', region: 'crypt', tier: 'early', name: 'Ossuary Hand',
+    members: [m('ossuary-hand')],
     teaches: 'Remains. Killing it leaves something on the floor, and nothing wants it yet.' },
-  { id: 'cr-2', region: 'crypt', tier: 'early', name: 'Skull Roller',
-    members: [m('skull-roller')],
-    teaches: 'It does not resurrect. It leaves, and comes back, and you cannot hit it in between.' },
-  { id: 'cr-3', region: 'crypt', tier: 'early', name: 'Bone Heap',
-    members: [m('bone-heap')],
-    teaches: 'Kill it and it collapses into a Pile. Break the Pile and it stays dead.' },
-  { id: 'cr-4', region: 'crypt', tier: 'early', name: 'Ribcage Guard',
-    members: [m('ribcage-guard')],
+  { id: 'cr-2', region: 'crypt', tier: 'early', name: 'Crypt Candle Stand',
+    members: [m('crypt-candle-stand')],
+    teaches: 'Not everything down here leaves something behind. A plain flame on a fixed beat, and a clean floor.' },
+  { id: 'cr-3', region: 'crypt', tier: 'early', name: 'Bone Chimes',
+    members: [m('bone-chimes')],
+    teaches: 'Kill it and it falls in a tangle. Break the Fallen Chimes and it stays down.' },
+  { id: 'cr-4', region: 'crypt', tier: 'early', name: 'Floating Coffin',
+    members: [m('floating-coffin')],
     teaches: 'It takes the first 10 damage aimed at somebody else, and it leaves two Remains.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'cr-5', region: 'crypt', tier: 'standard', name: 'Loose Tibia + Crypt Fetcher',
-    members: [m('loose-tibia'), m('crypt-fetcher')],
+  { id: 'cr-5', region: 'crypt', tier: 'standard', name: 'Ossuary Hand + Grave Cloth',
+    members: [m('ossuary-hand'), m('grave-cloth')],
     teaches: 'Now you see what the bones on the floor were for.' },
-  { id: 'cr-6', region: 'crypt', tier: 'standard', name: 'Ribcage Guard + Loose Tibia',
-    members: [m('ribcage-guard'), m('loose-tibia')],
-    teaches: 'The Guard protects the small one and pays for it in Remains when it dies.' },
-  { id: 'cr-7', region: 'crypt', tier: 'standard', name: 'Urn Spirit + Skull Roller',
-    members: [m('urn-spirit'), m('skull-roller')],
-    teaches: 'Whatever dies first is what the Urn gets to keep.' },
-  { id: 'cr-8', region: 'crypt', tier: 'standard', name: 'Bone Heap + Loose Tibia',
-    members: [m('bone-heap'), m('loose-tibia')],
-    teaches: 'A Bone Pile and ordinary Remains at once, and only one of them matters.' },
+  { id: 'cr-6', region: 'crypt', tier: 'standard', name: 'Crypt Candle Stand + Ossuary Hand',
+    members: [m('crypt-candle-stand'), m('ossuary-hand')],
+    teaches: 'One of them leaves bones on the floor and one does not. Watch which pile you are making.' },
+  { id: 'cr-7', region: 'crypt', tier: 'standard', name: 'Funeral Urn + Memorial Bust',
+    members: [m('funeral-urn'), m('memorial-bust')],
+    teaches: 'Whatever falls first is what the Urn gets to keep.' },
+  { id: 'cr-8', region: 'crypt', tier: 'standard', name: 'Bone Chimes + Ossuary Hand',
+    members: [m('bone-chimes'), m('ossuary-hand')],
+    teaches: 'Fallen Chimes and ordinary Remains at once, and only one of them matters.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'cr-9', region: 'crypt', tier: 'advanced', name: 'Ribcage Guard + Crypt Fetcher',
-    members: [m('ribcage-guard'), m('crypt-fetcher')],
-    teaches: 'The Guard makes exactly the thing the Fetcher wants, and makes two of them.' },
-  { id: 'cr-10', region: 'crypt', tier: 'advanced', name: 'Bone Heap + Crypt Fetcher',
-    members: [m('bone-heap'), m('crypt-fetcher')],
-    teaches: 'Ignore the Pile or the Remains and something you already killed comes back.' },
-  { id: 'cr-11', region: 'crypt', tier: 'advanced', name: 'Urn Spirit + Ribcage Guard',
-    members: [m('urn-spirit'), m('ribcage-guard')],
-    teaches: 'Kill the Guard and the Urn gets the best defensive memory in the region.' },
+  { id: 'cr-9', region: 'crypt', tier: 'advanced', name: 'Floating Coffin + Grave Cloth',
+    members: [m('floating-coffin'), m('grave-cloth')],
+    teaches: 'The Coffin makes exactly the thing the Cloth wants, and makes two of them.' },
+  { id: 'cr-10', region: 'crypt', tier: 'advanced', name: 'Bone Chimes + Grave Cloth',
+    members: [m('bone-chimes'), m('grave-cloth')],
+    teaches: 'Ignore the Fallen Chimes or the Remains and something you already killed comes back.' },
+  { id: 'cr-11', region: 'crypt', tier: 'advanced', name: 'Funeral Urn + Floating Coffin',
+    members: [m('funeral-urn'), m('floating-coffin')],
+    teaches: 'Break the Coffin and the Urn gets the best defensive memory in the region.' },
   { id: 'cr-12', region: 'crypt', tier: 'advanced',
-    name: 'Loose Tibia + Ribcage Guard + Crypt Fetcher',
-    members: [m('loose-tibia'), m('ribcage-guard'), m('crypt-fetcher')],
+    name: 'Ossuary Hand + Floating Coffin + Grave Cloth',
+    members: [m('ossuary-hand'), m('floating-coffin'), m('grave-cloth')],
     teaches: 'Killing the first two feeds the third almost everything it needs.' },
-  { id: 'cr-13', region: 'crypt', tier: 'advanced', name: 'Bone Heap + Urn Spirit',
-    members: [m('bone-heap'), m('urn-spirit')],
-    teaches: 'Manage the reassembly while deciding whether to hand the Urn a heal.' },
+  { id: 'cr-13', region: 'crypt', tier: 'advanced', name: 'Bone Chimes + Funeral Urn',
+    members: [m('bone-chimes'), m('funeral-urn')],
+    teaches: 'Manage the rehanging while deciding whether to hand the Urn a heal.' },
   { id: 'cr-14', region: 'crypt', tier: 'advanced',
-    name: 'Bone Heap + Ribcage Guard + Crypt Fetcher',
-    members: [m('bone-heap'), m('ribcage-guard'), m('crypt-fetcher')],
+    name: 'Bone Chimes + Floating Coffin + Grave Cloth',
+    members: [m('bone-chimes'), m('floating-coffin'), m('grave-cloth')],
     teaches: 'One redirects, one rebuilds, one turns everything you killed into more of it.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'cr-scare-knight', region: 'crypt', tier: 'elite', name: 'The Ribcage Knight',
-    members: [m('ribcage-knight'), m('rib-shield'), m('femur-blade'), m('skull-helm')],
-    teaches: 'Three pieces of equipment you can take off it — and twice, it can put one back.' },
-  { id: 'cr-scare-ossuary', region: 'crypt', tier: 'elite', name: 'The Walking Ossuary',
-    members: [m('walking-ossuary')],
+  { id: 'cr-scare-knight', region: 'crypt', tier: 'elite', name: 'The Funeral Organ',
+    members: [m('funeral-organ'), m('funeral-organ-bellows'), m('funeral-organ-pipes'), m('funeral-organ-stops')],
+    teaches: 'Three parts you can take off it — bellows, pipes and stops — and twice, it can refit one.' },
+  { id: 'cr-scare-ossuary', region: 'crypt', tier: 'elite', name: 'The Memorial Arch',
+    members: [m('memorial-arch')],
     teaches: 'Every Remains anybody makes feeds it, including the ones it makes itself.' },
-  { id: 'cr-scare-coffins', region: 'crypt', tier: 'elite', name: 'The Coffin Collector',
-    members: [m('coffin-collector')],
-    teaches: 'It buries your best Trick and gives it back if you hit hard enough.' },
+  { id: 'cr-scare-coffins', region: 'crypt', tier: 'elite', name: 'Weeping Shade',
+    members: [m('weeping-shade')],
+    teaches: 'It takes your best Trick to grieve over and gives it back if you hit hard enough.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'cr-boss', region: 'crypt', tier: 'boss', name: 'The Bone Curator',
-    members: [m('bone-curator')],
-    teaches: 'Breaking its Exhibit does not destroy the pieces. It leaves them where it can reach them.' },
+  { id: 'cr-boss', region: 'crypt', tier: 'boss', name: 'Coffin Bearers',
+    members: [m('coffin-bearers')],
+    teaches: 'Breaking a Mourner does not lose it. It falls out of step where the Bearers can gather it back in.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1662,17 +1662,17 @@ export const REGION_RULES = {
     neverAlone: ['compost-crawler'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/11-crypt.md §12. "Loose Tibia should appear before
-     Crypt Fetcher" and "Bone Heap should appear alone before appearing with
-     Crypt Fetcher" are the tier ladder: both are EARLY solo, both Fetcher
-     pairings are STANDARD or ADVANCED. "Ribcage Guard cannot Cage another
+  /* docs/design/regions/11-crypt.md §12. "Loose Tibia [Ossuary Hand] should appear before
+     Crypt Fetcher [Grave Cloth]" and "Bone Heap [Bone Chimes] should appear alone before appearing with
+     Crypt Fetcher" are the tier ladder: both are EARLY solo, both Cloth
+     pairings are STANDARD or ADVANCED. "Ribcage Guard [Floating Coffin] cannot Cage another
      Ribcage Guard" and "Crypt Fetcher cannot restore the same enemy twice"
      are enforced in the defs, where the target is actually chosen. */
   crypt: {
-    /** The Fetcher wants a floor with something on it. */
-    minScuffle: { 'crypt-fetcher': 2 },
-    /** Two Fetchers or two Heaps at Haunt 0 are §12 outright. */
-    noDuplicates: ['crypt-fetcher', 'bone-heap', 'ribcage-guard'],
+    /** The Grave Cloth wants a floor with something on it. */
+    minScuffle: { 'grave-cloth': 2 },
+    /** Two Cloths or two Chimes at Haunt 0 are §12 outright. */
+    noDuplicates: ['grave-cloth', 'bone-chimes', 'floating-coffin'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/10-ballroom.md §12. "Party Phantom [Invitation Card] should appear

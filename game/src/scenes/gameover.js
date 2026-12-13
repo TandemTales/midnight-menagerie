@@ -79,7 +79,7 @@ const KILLERS = {
   'attic-observatory': 'the Watcher in the Rafters',
   'lampworks': 'the Lamplighter',
   'ballroom': 'the Ballroom Gramophone',
-  'crypt': 'the Bone Curator',
+  'crypt': 'the Coffin Bearers',
   'hedge-maze': 'the Gardener of Rot',
   'secret-passages': 'the Whisper Warden',
   'bathhouse': 'the Drowned Matron',

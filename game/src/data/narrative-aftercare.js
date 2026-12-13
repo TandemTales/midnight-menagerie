@@ -246,26 +246,26 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   crypt: care('AFTER-crypt', 'Room for the curl', [
-    'A curved spring bounces out of a straight groove between two display bones.',
-    'The Curator reaches to stretch it. Its own ribs make a roomy arch above the curl.',
-  ], 'The spring does not fit the straight display. The Curator is considering stretching it.', [
-    choice('AFTER-crypt-arch', 'Point from the curl to the Curator’s arched ribs.', [
-      'You point to the curl, then the arch. The Curator looks down at its own ribs.',
-      say('The Bone Curator', 'Ah. Room at the ribs. Keep the bend.'),
-      'It moves the display bones into an arch. The spring settles beneath them, still curled.',
-    ], 'You showed the matching arch. The Curator changed the display so the spring could keep its curl.'),
-    choice('AFTER-crypt-gap', 'Slide one loose display bone a little farther out.', [
+    'A curved spring bounces out of a straight groove along the side of the coffin.',
+    'The Bearers reach to stretch it. The coffin\'s own curved lid makes a roomy arch above the curl.',
+  ], 'The spring does not fit the straight groove. The Bearers are considering stretching it.', [
+    choice('AFTER-crypt-arch', 'Point from the curl to the coffin’s arched lid.', [
+      'You point to the curl, then the arch. The Bearers look up at the lid on their shoulders.',
+      say('The Coffin Bearers', 'Ah. Room under the lid. Keep the bend.'),
+      'They tilt the lid into an arch. The spring settles beneath it, still curled.',
+    ], 'You showed the matching arch. The Bearers changed how they carry the coffin so the spring could keep its curl.'),
+    choice('AFTER-crypt-gap', 'Slide one loose coffin handle a little farther out.', [
       'You widen the gap. The spring curls comfortably into the extra room.',
-      'The Curator moves the other display bone to make an arch above it.',
-      say('The Bone Curator', 'More space. Fewer arguments with springs.'),
-      'It leaves the spring curled in the new display.',
-    ], 'You widened the gap. The Curator completed an arched display around the spring’s unchanged curl.'),
+      'The Bearers move the other handle to make an arch above it.',
+      say('The Coffin Bearers', 'More space. Fewer arguments with springs.'),
+      'They leave the spring curled in the new space.',
+    ], 'You widened the gap. The Bearers made an arch around the spring’s unchanged curl.'),
     choice('AFTER-crypt-watch', 'Watch how the spring settles.', [
-      'You wait. The spring bounces beneath the Curator’s arched ribs and settles into its curl.',
-      'The Curator looks from its ribs to the straight groove.',
-      say('The Bone Curator', 'Ah. Keep the bend.'),
-      'It makes the display into an arch, leaving room for the curled spring.',
-    ], 'You watched. The Curator learned from its own ribs and changed the display to fit the spring.'),
+      'You wait. The spring bounces beneath the coffin’s arched lid and settles into its curl.',
+      'The Bearers look from the lid to the straight groove.',
+      say('The Coffin Bearers', 'Ah. Keep the bend.'),
+      'They tilt the lid into an arch, leaving room for the curled spring.',
+    ], 'You watched. The Bearers learned from their own coffin lid and made room for the spring.'),
   ]),
 
   'hedge-maze': care('AFTER-hedge-maze', 'Two useful things', [

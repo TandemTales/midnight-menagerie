@@ -298,8 +298,8 @@ const MOTIF = {
   tibia: 'pounce', skull: 'pounce', fetcher: 'pounce',
   urn: 'drift', 'bone-piece': 'drift',
   ribcage: 'ripple', boneheap: 'ripple', remains: 'ripple', bonepile: 'ripple',
-  'knight-bone': 'lunge', 'rib-shield': 'lunge', 'femur-blade': 'lunge',
-  'skull-helm': 'lunge',
+  'knight-bone': 'lunge', 'funeral-organ-bellows': 'lunge', 'funeral-organ-pipes': 'lunge',
+  'funeral-organ-stops': 'lunge',
   ossuary: 'slam', coffins: 'slam',
   curator: 'stoop',
   /* The Withered Hedge Maze. Hedges ripple, mushrooms stoop, and the two

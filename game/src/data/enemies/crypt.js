@@ -25,8 +25,8 @@
  * ── AND NOT EVERY ENEMY LEAVES THEM ─────────────────────────────────────────
  *
  * §2, last line: "Not every Crypt enemy leaves Remains. That keeps the mechanic
- * from becoming tedious." The Tibia leaves one, the Ribcage Guard leaves two,
- * the Bone Heap throws them; the Skull Roller, the Urn Spirit and the Fetcher
+ * from becoming tedious." The Hand leaves one, the Floating Coffin leaves two,
+ * the Bone Chimes throws them; the Memorial Bust, the Funeral Urn and the Cloth
  * leave nothing at all.
  */
 
@@ -42,18 +42,18 @@ const REGION = 'crypt';
 export const CRYPT_STATUSES = [
   {
     /**
-     * §6. The Ribcage Guard's Cage: "the first 10 Attack damage that enemy
-     * would take EACH PLAYER TURN is redirected to Ribcage Guard. Any remaining
+     * §6. The Floating Coffin's Cage: "the first 10 Attack damage that enemy
+     * would take EACH PLAYER TURN is redirected to Floating Coffin. Any remaining
      * damage hits the original target normally."
      *
      * Two hooks, split the way the Top Hat Shade's is and for the same reason:
      * `modifyDamageTaken` runs inside the damage pipeline, so dealing the
      * redirected hit from there is re-entrant damage inside a reduce and does
      * nothing at all. The reduction happens there and banks what it took;
-     * `onAttacked` fires after the hit resolves and is where the Guard pays.
+     * `onAttacked` fires after the hit resolves and is where the Coffin pays.
      */
-    id: 'caged', name: 'Caged', kind: 'buff', icon: 'caged',
-    desc: 'The first {n} Attack damage aimed at it each turn goes to the Ribcage Guard instead.',
+    id: 'caged', name: 'Shielded', kind: 'buff', icon: 'caged',
+    desc: 'The first {n} Attack damage aimed at it each turn goes to the Floating Coffin instead.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyDamageTaken: (amt, h) => {
@@ -73,7 +73,7 @@ export const CRYPT_STATUSES = [
         o._cageOwed = 0;
         const guard = o._cager && o._cager.alive
           ? o._cager
-          : (h.e && h.e.enemies ? h.e.enemies.find(x => x.defId === 'ribcage-guard' && x.alive) : null);
+          : (h.e && h.e.enemies ? h.e.enemies.find(x => x.defId === 'floating-coffin' && x.alive) : null);
         if (guard && h.e && h.e.dealDamage) {
           h.e.dealDamage({ attacker: null, defender: guard, amount: owed, kind: 'hazard', cause: 'cage' });
         }
@@ -82,16 +82,16 @@ export const CRYPT_STATUSES = [
   },
   {
     /**
-     * §4. The Skull Roller rolls somewhere inconvenient. "While Misplaced it
+     * §4. The Memorial Bust rolls somewhere inconvenient. "While Misplaced it
      * CANNOT BE TARGETED and it does not act during its next turn."
      *
-     * The untargetability is the Roller's own `isTargetable(c)` — the EnemyDef
+     * The untargetability is the Bust's own `isTargetable(c)` — the EnemyDef
      * seam that was dead until the Heart needed it — because §4 means all
      * targeting, not just Attack Tricks, and `untargetableBy` is per card type.
      * This status exists so the player can see the word and read the rule.
      */
-    id: 'misplaced', name: 'Misplaced', kind: 'buff', icon: 'misplaced',
-    desc: 'It has rolled somewhere you cannot reach. It cannot be targeted, and it misses a turn getting back.',
+    id: 'misplaced', name: 'Turned Away', kind: 'buff', icon: 'misplaced',
+    desc: 'It has turned to face the wall. It cannot be targeted, and it misses a turn turning back.',
     decay: 'never', stacks: false, max: 1,
   },
 ];
@@ -162,12 +162,12 @@ export function leaveRemains(c, n = 1) {
     if (r) made.push(r);
   }
   if (made.length) {
-    /* §14: "Whenever any Remains object is created, the Walking Ossuary gains 1
+    /* §14: "Whenever any Remains object is created, the Memorial Arch gains 1
        Collection. THIS HAPPENS EVEN IF THE REMAINS IS IMMEDIATELY DESTROYED
        AFTERWARD." So the count is announced on creation, from here, where every
        creation in the region goes through. */
     for (const a of board(c)) {
-      if (a.defId === 'walking-ossuary' && isAlive(a)) {
+      if (a.defId === 'memorial-arch' && isAlive(a)) {
         a.counters = a.counters || {};
         a.counters.collection = Math.min(8, (a.counters.collection || 0) + made.length);
       }
@@ -177,11 +177,11 @@ export function leaveRemains(c, n = 1) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Loose Tibia — a defeated thing leaves something behind (§3)
+// 1. Ossuary Hand — a defeated thing leaves something behind (§3)
 // ═════════════════════════════════════════════════════════════════════════════
-export const looseTibia = {
-  id: 'loose-tibia',
-  name: 'Loose Tibia',
+export const ossuaryHand = {
+  id: 'ossuary-hand',
+  name: 'Ossuary Hand',
   region: REGION,
   tier: 'normal',
   role: 'opener',
@@ -190,26 +190,26 @@ export const looseTibia = {
   palette: ['#e4ddca', '#a89c7e', '#2b2620'],
   shape: { body: 'tall-thin', limbs: 1, eyes: 0 },
   scale: 0.45,
-  lore: 'One leg bone, hopping at you with a determination nothing that shape should have.',
+  lore: 'A skeletal hand and forearm scuttling across the floor on its fingertips, with a determination nothing that shape should have.',
 
-  /** §3: "When Loose Tibia is defeated, leave 1 Remains." */
+  /** §3: "When Ossuary Hand is defeated, leave 1 Remains." */
   onDeath(c) { leaveRemains(c, 1); },
 
   moves: {
     'shin-kick': {
-      id: 'shin-kick', name: 'Shin Kick', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'shin-kick', name: 'Finger Flick', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + cnt(c, 'runup'),
-      tell: 'It gets you in exactly the worst place.',
+      tell: 'It flicks you in exactly the worst place.',
       effect(c) { const d = 6 + cnt(c, 'runup'); setCnt(c, 'runup', 0); hitPlayer(c, d); },
     },
     'hop-back': {
-      id: 'hop-back', name: 'Hop Back', intent: Intent.DEFEND, block: 7,
-      tell: 'It hops out of reach, which for a tibia is quite far.',
+      id: 'hop-back', name: 'Scuttle Back', intent: Intent.DEFEND, block: 7,
+      tell: 'It scuttles out of reach, which for a hand is quite far.',
       effect(c) { c.block(c.self, 7); },
     },
     'running-start': {
-      id: 'running-start', name: 'Running Start', intent: Intent.DEFEND_BUFF, block: 4,
-      tell: 'It backs up a long way to get a run at you.',
+      id: 'running-start', name: 'Crack the Knuckles', intent: Intent.DEFEND_BUFF, block: 4,
+      tell: 'It cracks every knuckle, one at a time, and gets ready.',
       effect(c) { c.block(c.self, 4); setCnt(c, 'runup', 5); },
     },
   },
@@ -226,11 +226,11 @@ export const looseTibia = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Skull Roller — it does not resurrect, it leaves and comes back (§4)
+// 2. Memorial Bust — it does not resurrect, it leaves and comes back (§4)
 // ═════════════════════════════════════════════════════════════════════════════
-export const skullRoller = {
-  id: 'skull-roller',
-  name: 'Skull Roller',
+export const memorialBust = {
+  id: 'memorial-bust',
+  name: 'Memorial Bust',
   region: REGION,
   tier: 'normal',
   role: 'harasser',
@@ -239,7 +239,7 @@ export const skullRoller = {
   palette: ['#eae2cc', '#9d9276', '#26221b'],
   shape: { body: 'squat', limbs: 0, eyes: 2 },
   scale: 0.5,
-  lore: 'A skull that bites ankles and then rolls somewhere annoying to think about it.',
+  lore: 'A stone bust on a pedestal that turns to face the wall, and then, between one glance and the next, is facing you again.',
 
   onSpawn(c) { mem(c).gone = 0; },
 
@@ -253,10 +253,10 @@ export const skullRoller = {
 
   moves: {
     'chomp-and-roll': {
-      id: 'chomp-and-roll', name: 'Chomp and Roll', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'chomp-and-roll', name: 'Stone Bite', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + cnt(c, 'rattled'),
       applies: [{ id: 'misplaced', stacks: 1, to: 'self' }],
-      tell: 'It bites, and then it is somewhere else.',
+      tell: 'It bites, and then it has turned to the wall.',
       effect(c) {
         const d = 8 + cnt(c, 'rattled');
         setCnt(c, 'rattled', 0);
@@ -266,8 +266,8 @@ export const skullRoller = {
       },
     },
     misplaced: {
-      id: 'misplaced', name: 'Somewhere Else', intent: Intent.SLEEP,
-      tell: 'It is under something. It will be back.',
+      id: 'misplaced', name: 'Face the Wall', intent: Intent.SLEEP,
+      tell: 'It is facing the wall. It will turn back.',
       effect(c) {
         const m = mem(c);
         m.gone = Math.max(0, (m.gone || 0) - 1);
@@ -278,12 +278,12 @@ export const skullRoller = {
     },
     headbutt: {
       id: 'headbutt', name: 'Headbutt', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It has no neck and does it anyway.',
+      tell: 'It has no neck and leans off its pedestal anyway.',
       effect(c) { hitPlayer(c, 6); },
     },
     rattle: {
-      id: 'rattle', name: 'Rattle', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'Something inside it is loose.',
+      id: 'rattle', name: 'Grind on the Pedestal', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'It grinds round on its pedestal, stone on stone.',
       effect(c) { c.block(c.self, 8); setCnt(c, 'rattled', 3); },
     },
   },
@@ -306,26 +306,26 @@ export const skullRoller = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 3. Urn Spirit — kill order decides what it gets (§5)
+// 3. Funeral Urn — kill order decides what it gets (§5)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Kill order changes what tools the Urn Spirit receives." (§5.)
+ * "Kill order changes what tools the Funeral Urn receives." (§5.)
  *
  * The Remembrance is stored as the dead enemy's DEF ID — a string — because
  * `mem` is JSON round-tripped for autosave and resume, so anything richer than
  * plain data would not survive a mid-fight save.
  */
 const REMEMBRANCE = {
-  'loose-tibia': 'its next attack deals 4 more',
-  'skull-roller': 'it gains 7 Guard after its next attack',
-  'ribcage-guard': 'it gains 10 Guard',
-  'bone-heap': 'it recovers 6 Courage',
-  'crypt-fetcher': 'it eats a Remains for 8 Guard',
+  'ossuary-hand': 'its next attack deals 4 more',
+  'memorial-bust': 'it gains 7 Guard after its next attack',
+  'floating-coffin': 'it gains 10 Guard',
+  'bone-chimes': 'it recovers 6 Courage',
+  'grave-cloth': 'it eats a Remains for 8 Guard',
 };
 
-export const urnSpirit = {
-  id: 'urn-spirit',
-  name: 'Urn Spirit',
+export const funeralUrn = {
+  id: 'funeral-urn',
+  name: 'Funeral Urn',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -334,7 +334,7 @@ export const urnSpirit = {
   palette: ['#b9c6c2', '#e7efe9', '#232c2a'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.7,
-  lore: 'A cracked funerary urn with something patient inside it. Small shapes move in the ceramic like remembered things.',
+  lore: 'A large funeral urn floating just above the floor, with pale vapour rising from its mouth. Small shapes move in the vapour like remembered things.',
 
   onSpawn(c) { mem(c).held = []; announceUrn(c); },
 
@@ -359,11 +359,11 @@ export const urnSpirit = {
         const held = mem(c).held || [];
         const id = held.shift();
         if (!id) { c.block(c.self, 6); return; }
-        if (id === 'loose-tibia') setCnt(c, 'remembered', 4);
-        else if (id === 'skull-roller') mem(c).guardAfter = 7;
-        else if (id === 'ribcage-guard') c.block(c.self, 10);
-        else if (id === 'bone-heap') c.heal(c.self, 6);
-        else if (id === 'crypt-fetcher') {
+        if (id === 'ossuary-hand') setCnt(c, 'remembered', 4);
+        else if (id === 'memorial-bust') mem(c).guardAfter = 7;
+        else if (id === 'floating-coffin') c.block(c.self, 10);
+        else if (id === 'bone-chimes') c.heal(c.self, 6);
+        else if (id === 'grave-cloth') {
           const r = remainsOn(c)[0];
           if (r) { c.despawn(r); c.block(c.self, 8); } else c.block(c.self, 4);
         }
@@ -416,11 +416,11 @@ function announceUrn(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Ribcage Guard — killing it solves defence and creates material (§6)
+// 4. Floating Coffin — killing it solves defence and creates material (§6)
 // ═════════════════════════════════════════════════════════════════════════════
-export const ribcageGuard = {
-  id: 'ribcage-guard',
-  name: 'Ribcage Guard',
+export const floatingCoffin = {
+  id: 'floating-coffin',
+  name: 'Floating Coffin',
   region: REGION,
   tier: 'normal',
   role: 'protector',
@@ -429,7 +429,7 @@ export const ribcageGuard = {
   palette: ['#ded6c0', '#9b9078', '#282219'],
   shape: { body: 'sprawling', limbs: 8, eyes: 0 },
   scale: 1.0,
-  lore: 'A rib cage getting around on its own ribs, looking for something to be around.',
+  lore: 'A heavy carved coffin lid sliding upright through the air like a shield, looking for somebody to stand in front of.',
 
   onSpawn(c) { mem(c).caging = null; },
 
@@ -438,7 +438,7 @@ export const ribcageGuard = {
     for (const a of allies(c)) { a._cageUsed = 0; a._cageAllow = flag(c, 'cage', 10); }
   },
 
-  /** §6: "If Ribcage Guard loses at least 15 Courage during one player turn, the
+  /** §6: "If Floating Coffin loses at least 15 Courage during one player turn, the
       Cage breaks immediately." Resolved as the threshold is crossed. */
   onDamaged(c) {
     if (mem(c).broke || dmgTaken(c) < 15) return;
@@ -446,20 +446,20 @@ export const ribcageGuard = {
     uncage(c);
   },
 
-  /** §6: "On defeat, Ribcage Guard leaves 2 Remains rather than 1." */
+  /** §6: "On defeat, Floating Coffin leaves 2 Remains rather than 1." */
   onDeath(c) { uncage(c); leaveRemains(c, 2); },
 
   moves: {
     'cage-up': {
-      id: 'cage-up', name: 'Cage Up', intent: Intent.DEFEND_BUFF, block: 5,
+      id: 'cage-up', name: 'Raise the Lid', intent: Intent.DEFEND_BUFF, block: 5,
       applies: [{ id: 'caged', stacks: 1, to: 'allies' }],
-      tell: 'It walks itself around somebody.',
+      tell: 'It slides itself upright in front of somebody.',
       effect(c) {
         c.block(c.self, 5);
         uncage(c);
-        /* §12: "Ribcage Guard cannot Cage another Ribcage Guard." Two of them
+        /* §12: "Floating Coffin cannot Cage another Floating Coffin." Two of them
            trading redirects is a loop, not a defence. */
-        const pool = allies(c).filter(a => isAlive(a) && a.defId !== 'ribcage-guard' && a.defId !== 'remains');
+        const pool = allies(c).filter(a => isAlive(a) && a.defId !== 'floating-coffin' && a.defId !== 'remains');
         if (!pool.length) { c.block(c.self, 6); return; }
         const pick = pool[c.rng.int(pool.length)];
         pick._cager = c.self;
@@ -469,20 +469,20 @@ export const ribcageGuard = {
         mem(c).caging = pick.defId;
         c.announceRule({
           id: `cage:${c.self.id}`,
-          name: `Caged: ${pick.name}`,
-          text: `The first ${flag(c, 'cage', 10)} Attack damage aimed at it each turn goes to the Guard instead. `
-            + 'Anything past that still lands. Deal the Guard 15 in one turn and the cage comes apart.',
+          name: `Shielded: ${pick.name}`,
+          text: `The first ${flag(c, 'cage', 10)} Attack damage aimed at it each turn goes to the Coffin instead. `
+            + 'Anything past that still lands. Deal the Coffin 15 in one turn and the lid is knocked aside.',
         });
       },
     },
     'rib-bash': {
-      id: 'rib-bash', name: 'Rib Bash', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It leans its whole cage into you.',
+      id: 'rib-bash', name: 'Lid Bash', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It swings the whole lid into you.',
       effect(c) { hitPlayer(c, 8); },
     },
     tighten: {
-      id: 'tighten', name: 'Tighten', intent: Intent.DEFEND, block: 11,
-      tell: 'The ribs draw in.',
+      id: 'tighten', name: 'Close the Lid', intent: Intent.DEFEND, block: 11,
+      tell: 'The lid draws shut.',
       effect(c) {
         c.block(c.self, 11);
         const kept = allies(c).find(a => isAlive(a) && a._cager === c.self);
@@ -498,7 +498,7 @@ export const ribcageGuard = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 6) {
       h.flags.cage = 12;
-      h.notes.push('Haunt 6: the Cage redirects 12 Attack damage instead of 10.');
+      h.notes.push('Haunt 6: the Lid redirects 12 Attack damage instead of 10.');
     }
     return h;
   },
@@ -516,18 +516,18 @@ function uncage(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Bone Heap — kill the pile, or kill it twice (§7)
+// 5. Bone Chimes — kill the pile, or kill it twice (§7)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Burst Bone Heap twice? Destroy the Bone Pile while it is helpless? Or ignore
- * the Pile and try to finish the entire encounter before it reassembles?" (§7.)
+ * "Burst Bone Chimes twice? Destroy the Fallen Chimes while it is helpless? Or ignore
+ * the Fallen Chimes and try to finish the entire encounter before it reassembles?" (§7.)
  *
- * The Bone Pile is a real body with 14 Integrity, so all three plans are things
+ * The Fallen Chimes is a real body with 14 Integrity, so all three plans are things
  * the player can actually do with damage.
  */
-export const bonePile = {
-  id: 'bone-pile',
-  name: 'Bone Pile',
+export const boneChimesPile = {
+  id: 'bone-chimes-pile',
+  name: 'Fallen Chimes',
   region: REGION,
   tier: 'normal',
   role: 'object',
@@ -537,25 +537,25 @@ export const bonePile = {
   palette: ['#d2c9b2', '#8f866e', '#231f18'],
   shape: { body: 'squat', limbs: 0, eyes: 0 },
   scale: 0.55,
-  lore: 'Everything the Bone Heap was, in a heap. It is still deciding.',
+  lore: 'Everything the Bone Chimes were, in a tangle of cord and bone on the floor. It is still deciding.',
 
   onSpawn(c) { setCnt(c, 'rebuild', 2); },
 
   onTurnEnd(c) {
     addCnt(c, 'rebuild', -1, 9, 0);
     if (cnt(c, 'rebuild') > 0) return;
-    /* §7: "If the Bone Pile still exists, Bone Heap returns with 20 Courage.
-       Then destroy the Bone Pile." The Pile getting there first is the player's
+    /* §7: "If the Fallen Chimes still exists, Bone Chimes returns with 20 Courage.
+       Then destroy the Fallen Chimes." The Fallen Chimes getting there first is the player's
        whole window. */
-    const back = c.summon('bone-heap', { hp: flag(c, 'rebuildHp', 20) });
+    const back = c.summon('bone-chimes', { hp: flag(c, 'rebuildHp', 20) });
     if (back) (back.mem ||= {}).returned = true;
     c.despawn(c.self);
   },
 
   moves: {
     settle: {
-      id: 'settle', name: 'Reassembling', intent: Intent.SLEEP,
-      tell: 'It is putting itself back together. Break it now and it stays broken.',
+      id: 'settle', name: 'Restringing', intent: Intent.SLEEP,
+      tell: 'It is restringing itself. Break it now and it stays broken.',
       effect() {},
     },
   },
@@ -567,9 +567,9 @@ export const bonePile = {
   },
 };
 
-export const boneHeap = {
-  id: 'bone-heap',
-  name: 'Bone Heap',
+export const boneChimes = {
+  id: 'bone-chimes',
+  name: 'Bone Chimes',
   region: REGION,
   tier: 'normal',
   role: 'rebuilder',
@@ -578,23 +578,23 @@ export const boneHeap = {
   palette: ['#dfd6bd', '#968b70', '#241f17'],
   shape: { body: 'sprawling', limbs: 4, eyes: 0 },
   scale: 1.0,
-  lore: 'A pile of bones pulling itself into a slightly different animal every few seconds. None of them are right.',
+  lore: 'Carved bones hung on cords from nothing at all, swinging together like wind chimes. The tune is never quite the same twice.',
 
   /**
-   * §7's Collapse. "The FIRST time Bone Heap reaches 0 Courage, it becomes
+   * §7's Collapse. "The FIRST time Bone Chimes reaches 0 Courage, it becomes
    * Collapsed instead of being defeated." A Heap that has already come back
    * once dies properly.
    */
   onDeath(c) {
     if (mem(c).returned) return;
-    c.summon('bone-pile');
+    c.summon('bone-chimes-pile');
   },
 
   moves: {
     'bone-swing': {
       id: 'bone-swing', name: 'Bone Swing', intent: Intent.ATTACK, damage: 9, hits: 1,
       damageFn: (c) => 9 + cnt(c, 'rearranged'),
-      tell: 'It swings whichever limb is currently longest.',
+      tell: 'A whole string of bones swings round at you.',
       effect(c) {
         const d = 9 + cnt(c, 'rearranged');
         setCnt(c, 'rearranged', 0);
@@ -602,13 +602,13 @@ export const boneHeap = {
       },
     },
     rearrange: {
-      id: 'rearrange', name: 'Rearrange', intent: Intent.DEFEND_BUFF, block: 10,
-      tell: 'It tries being a different shape.',
+      id: 'rearrange', name: 'Rehang', intent: Intent.DEFEND_BUFF, block: 10,
+      tell: 'It rehangs itself in a different order.',
       effect(c) { c.block(c.self, 10); setCnt(c, 'rearranged', 4); },
     },
     'throw-a-piece': {
       id: 'throw-a-piece', name: 'Throw a Piece', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It takes something off itself and throws it.',
+      tell: 'It unhooks a bone and throws it.',
       effect(c) {
         hitPlayer(c, 6);
         leaveRemains(c, 1);
@@ -623,19 +623,19 @@ export const boneHeap = {
   hauntScaling(level) {
     const h = hauntBase(level, 'normal');
     if (level >= 1) h.notes.push('Courage +8%.');
-    if (level >= 7) h.notes.push('Haunt 7: it reassembles at 24 Courage instead of 20.');
+    if (level >= 7) h.notes.push('Haunt 7: it rehangs itself at 24 Courage instead of 20.');
     return h;
   },
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Crypt Fetcher — it thinks this is an excellent game (§8)
+// 6. Grave Cloth — it thinks this is an excellent game (§8)
 // ═════════════════════════════════════════════════════════════════════════════
-const RESTORABLE = new Set(['loose-tibia', 'skull-roller', 'urn-spirit', 'ribcage-guard', 'bone-heap']);
+const RESTORABLE = new Set(['ossuary-hand', 'memorial-bust', 'funeral-urn', 'floating-coffin', 'bone-chimes']);
 
-export const cryptFetcher = {
-  id: 'crypt-fetcher',
-  name: 'Crypt Fetcher',
+export const graveCloth = {
+  id: 'grave-cloth',
+  name: 'Grave Cloth',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -644,20 +644,20 @@ export const cryptFetcher = {
   palette: ['#cfc5ab', '#8d8368', '#211d16'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 0.75,
-  lore: 'Something dog-shaped with too many jaws, bringing bones back to people who did not ask.',
+  lore: 'A long burial shroud floating upright as if wrapped round somebody who is not there, gathering up the bones on the floor and wrapping them back into use.',
 
   onSpawn(c) { setCnt(c, 'bones', 0); mem(c).restored = []; replan(c); announceFetcher(c); },
 
   /**
    * §8's behaviour is CONDITIONAL — "if Remains exist and fewer than 2 Fetched
    * Bones, Fetch" — and the conditions are things the player changes mid-turn.
-   * Sampled live, that made the intent a lie: killing a Ribcage Guard with the
+   * Sampled live, that made the intent a lie: killing a Floating Coffin with the
    * last card of a turn drops two Remains, re-derives the plan AFTER the intent
    * was committed, and turned a promised 10-damage Gnaw into a Fetch that dealt
    * nothing. The audit caught it once in 12,489 turns.
    *
    * So the choice is settled HERE, at player-turn start, before the intent is
-   * drawn — and cleaning up the floor pays off on the Fetcher's NEXT turn
+   * drawn — and cleaning up the floor pays off on the Cloth's NEXT turn
    * instead of retroactively editing this one. Which is also what §2 is about.
    */
   onPlayerTurnStart(c) { replan(c); },
@@ -674,7 +674,7 @@ export const cryptFetcher = {
 
   moves: {
     fetch: {
-      id: 'fetch', name: 'Fetch!', intent: Intent.BUFF,
+      id: 'fetch', name: 'Gather Up', intent: Intent.BUFF,
       tell: 'It has spotted something on the floor.',
       effect(c) {
         const r = remainsOn(c)[0];
@@ -685,18 +685,18 @@ export const cryptFetcher = {
       },
     },
     gnaw: {
-      id: 'gnaw', name: 'Gnaw', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'gnaw', name: 'Smother', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + 2 * cnt(c, 'bones'),
-      tell: 'It is chewing on something and looking at you.',
+      tell: 'It wraps itself round you, heavy with everything it has gathered.',
       effect(c) { hitPlayer(c, 6 + 2 * cnt(c, 'bones')); },
     },
     'bring-it-back': {
-      id: 'bring-it-back', name: 'Bring It Back', intent: Intent.SUMMON,
-      tell: 'It is very pleased with itself.',
+      id: 'bring-it-back', name: 'Wrap the Bones', intent: Intent.SUMMON,
+      tell: 'It wraps what it has gathered into a shape you recognise.',
       effect(c) {
         const fallen = mem(c).fallen || [];
         const done = mem(c).restored || (mem(c).restored = []);
-        /* §12: "Crypt Fetcher cannot restore the same enemy more than once per
+        /* §12: "Grave Cloth cannot restore the same enemy more than once per
            combat at baseline difficulty." */
         const idx = fallen.findIndex(id => !done.includes(id));
         if (idx < 0) { c.block(c.self, 7); return; }
@@ -714,8 +714,8 @@ export const cryptFetcher = {
       },
     },
     'good-dog': {
-      id: 'good-dog', name: 'Good Dog', intent: Intent.DEFEND, block: 7,
-      tell: 'It digs, briefly, in the floor of a crypt.',
+      id: 'good-dog', name: 'Settle', intent: Intent.DEFEND, block: 7,
+      tell: 'It settles over the floor of the crypt, and lifts something with it.',
       effect(c) {
         c.block(c.self, 7);
         if (!remainsOn(c).length) leaveRemains(c, 1);
@@ -735,13 +735,13 @@ export const cryptFetcher = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 8) {
       h.flags.cheapFetch = true;
-      h.notes.push('Haunt 8: Bring It Back costs 1 Fetched Bone plus a Remains, and eats both.');
+      h.notes.push('Haunt 8: Wrap the Bones costs 1 Gathered Bone plus a Remains, and eats both.');
     }
     return h;
   },
 };
 
-/** Settle what the Fetcher will do, once, at the start of the player's turn. */
+/** Settle what the Cloth will do, once, at the start of the player's turn. */
 function replan(c) {
   const cost = flag(c, 'cheapFetch', false) ? 1 : 2;
   const fallen = mem(c).fallen || [];
@@ -757,15 +757,67 @@ function replan(c) {
 function announceFetcher(c) {
   c.announceRule({
     id: `fetch:${c.self.id}`,
-    name: `Fetched Bones ${cnt(c, 'bones')} / 3`,
-    text: 'Each one is 2 Guard at the start of its turn and 2 more on Gnaw. '
+    name: `Gathered Bones ${cnt(c, 'bones')} / 3`,
+    text: 'Each one is 2 Guard at the start of its turn and 2 more on Smother. '
       + 'At 2 it can bring a defeated friend back at a third of their Courage. '
       + 'The Remains on the floor are what it is spending — clear them, or do not.',
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Crypt Candle Stand — a plain flame that leaves nothing behind (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * The final roster's seventh regular. Every other kit in the wing was already
+ * placed on a roster entry, so this one is built from the wing's existing move
+ * shapes, with their numbers: Pale Flame is Lid Bash / Stone Bite's 8, Flicker
+ * is Smother / Headbutt's 6, Gutter Low is Seal the Lid's 9 Guard. No hooks and
+ * NO Remains — §2: "not every Crypt enemy leaves Remains" — so a formation with
+ * one in it has a floor the Cloth and the Arch cannot eat from.
+ */
+export const cryptCandleStand = {
+  id: 'crypt-candle-stand',
+  name: 'Crypt Candle Stand',
+  region: REGION,
+  tier: 'normal',
+  role: 'basic',
+  hp: [30, 30],
+  silhouette: 'crypt-candle-stand',
+  palette: ['#3a3631', '#d9e2e6', '#141210'],
+  shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
+  scale: 0.9,
+  lore: 'A tall iron candle stand gliding along the floor of the crypt, several pale flames burning above it and none of them giving off any warmth.',
+
+  moves: {
+    'pale-flame': {
+      id: 'pale-flame', name: 'Pale Flame', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'Every pale flame on it leans toward you at once.',
+      effect(c) { hitPlayer(c, 8); },
+    },
+    flicker: {
+      id: 'flicker', name: 'Flicker', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'The flames gutter, and it is somehow closer.',
+      effect(c) { hitPlayer(c, 6); },
+    },
+    'gutter-low': {
+      id: 'gutter-low', name: 'Gutter Low', intent: Intent.DEFEND, block: 9,
+      tell: 'Its flames sink down to almost nothing.',
+      effect(c) { c.block(c.self, 9); },
+    },
+  },
+
+  /** Pale Flame -> Flicker -> Gutter Low, forever. */
+  nextMove: (c) => cyc(['pale-flame', 'flicker', 'gutter-low'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const CRYPT_ENEMIES = [
-  looseTibia, skullRoller, urnSpirit, ribcageGuard, boneHeap, cryptFetcher,
-  remains, bonePile,
+  ossuaryHand, memorialBust, funeralUrn, floatingCoffin, boneChimes, graveCloth, cryptCandleStand,
+  remains, boneChimesPile,
 ];
 export const CRYPT_REGION = REGION;
