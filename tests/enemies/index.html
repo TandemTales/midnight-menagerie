@@ -65,8 +65,8 @@ function makeActor(def, hp, slot = 0) {
     statuses: {}, damageTakenThisTurn: 0, side: 'enemy', slot, def,
     /* A real four-slot plan, because `planOf`/`swapIntents` promise one. The
        mock fills it from `nextMove` each turn (see `planFor` below), so an
-       enemy that rearranges a NEIGHBOUR's forecast — the Orrery Imp, the Star
-       Chart, the Watcher — has something to rearrange here instead of a
+       enemy that rearranges a NEIGHBOUR's forecast — the Astrolabe, the Spectral
+       Assistant, the Watcher — has something to rearrange here instead of a
        silently empty array. */
     plan: [], planLocked: 0, previewDepth: 0,
   };
@@ -306,7 +306,7 @@ class MockCombat {
       reveal: (n = 1) => { actor.previewDepth = Math.max(actor.previewDepth || 0, n | 0); },
       /* The plan, mirrored from engine.js. Every actor here carries a real four
          slot `plan` array of move ids, and the swap really swaps — a shim that
-         answered `[]` would let the Orrery Imp, the Star Chart and the whole
+         answered `[]` would let the Astrolabe, the Spectral Assistant and the whole
          Watcher fight pass this suite while rearranging nothing, which is
          CONTRACTS trap 5 and exactly what the pile seams were added for. */
       planOf: (en) => (((en || actor).plan) || []).slice(0, 4),
@@ -619,8 +619,8 @@ class MockCombat {
    * Fill an actor's four-slot plan the way `rebuildPlan` does: position k is
    * `nextMove` asked as if the k moves before it had already resolved.
    *
-   * Locked positions are left alone, which is what makes a swap by the Orrery
-   * Imp or the Watcher survive to the next rebuild instead of being derived
+   * Locked positions are left alone, which is what makes a swap by the
+   * Astrolabe or the Watcher survive to the next rebuild instead of being derived
    * straight back. Without this the plan is an empty array and every enemy in
    * the Attic that rearranges a forecast passes while doing nothing.
    */

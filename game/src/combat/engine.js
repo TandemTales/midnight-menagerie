@@ -2378,8 +2378,8 @@ export class CombatEngine {
        * `swapIntents`/`postponeIntent` have existed since Wink and were reachable
        * only from the CARD ctx, because until now the only thing that rearranged
        * a plan was a player. The Attic and Observatory is the region whose whole
-       * identity is the forecast — its Orrery Imp "does not increase damage
-       * directly, it attacks the player's timeline" (§8), its Star Chart marks an
+       * identity is the forecast — its Astrolabe "does not increase damage
+       * directly, it attacks the player's timeline" (§8), its Spectral Assistant marks an
        * ALLY's future attack, and the Watcher's Future Line is the boss — so the
        * same three calls are wanted here, aimed at another enemy.
        *

@@ -67,7 +67,7 @@ export const BALLROOM_STATUSES = [
      * §8. Waltzing Armor's Encore, handed to an ALLY.
      *
      * `enemyTurnEnd` rather than consumed on the first hit, for the reason the
-     * Star Chart's Auspicious carries in full: `damage x hits` is the whole
+     * Spectral Assistant's Auspicious carries in full: `damage x hits` is the whole
      * intent vocabulary, so a bonus removed after hit one shows (base+4) x hits
      * and delivers base+4, base — the exact lie the audit exists to catch.
      * The Armor prefers a single-hit ally (see `followStep`), so the common

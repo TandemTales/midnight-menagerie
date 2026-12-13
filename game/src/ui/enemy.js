@@ -273,7 +273,7 @@ const MOTIF = {
   /* The Moonlit Attic and Observatory. Four of its bodies are `floating`,
      which defaults them all to `drift` — right for a moth and a lens and
      wrong for a walking telescope. */
-  peeker: 'pounce', 'orrery-imp': 'pounce', echo: 'drift',
+  peeker: 'pounce', astrolabe: 'pounce', echo: 'drift',
   chart: 'drift', moonmoth: 'drift', lens: 'drift',
   telescope: 'stoop', seer: 'stoop', watcher: 'stoop',
   cobweb: 'ripple',
