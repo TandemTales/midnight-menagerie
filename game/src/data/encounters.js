@@ -572,13 +572,16 @@ const GH = [
   { id: 'gh-1', region: 'greenhouse', tier: 'early', name: 'Potling',
     members: [m('potling')],
     teaches: 'Seedlings. The thing on the floor is harmless now and will not stay harmless.' },
-  { id: 'gh-2', region: 'greenhouse', tier: 'early', name: 'Snapping Blossom',
-    members: [m('snapping-blossom')],
-    teaches: 'Bloom. The big number is three turns away and you can see all three.' },
+  /* FINAL ROSTER 2026-12-12: the solo Snapping Blossom (37) became the new Garden
+     Statue (34), so the new regular has an early formation. The Blossom still meets
+     the player in the standard pool, gh-6. */
+  { id: 'gh-2', region: 'greenhouse', tier: 'early', name: 'Garden Statue',
+    members: [m('garden-statue')],
+    teaches: 'A plain stone cycle: it holds still behind Guard, shoves, then moves when you blink.' },
   { id: 'gh-3', region: 'greenhouse', tier: 'early', name: 'Spore Puff',
     members: [m('spore-puff')],
     teaches: 'Delayed damage that outlives the thing that scheduled it.' },
-  { id: 'gh-4', region: 'greenhouse', tier: 'early', name: 'Topiary Beast',
+  { id: 'gh-4', region: 'greenhouse', tier: 'early', name: 'Topiary Hare',
     members: [m('topiary-beast')],
     teaches: 'An enemy that reshapes itself around how you played last turn.' },
 
@@ -589,28 +592,31 @@ const GH = [
   { id: 'gh-6', region: 'greenhouse', tier: 'standard', name: 'Snapping Blossom + Spore Puff',
     members: [m('snapping-blossom'), m('spore-puff')],
     teaches: 'Immediate Bloom pressure against damage already scheduled.' },
-  { id: 'gh-7', region: 'greenhouse', tier: 'standard', name: 'Glassvine + Potling',
-    members: [m('glassvine'), m('potling')],
-    teaches: 'Repeated attacks into the Glassvine compete with pruning Seedlings.' },
-  { id: 'gh-8', region: 'greenhouse', tier: 'standard', name: 'Topiary Beast + Creeping Ivy',
-    members: [m('topiary-beast'), m('creeping-ivy')],
-    teaches: 'Ivy changes what each Topiary form is worth.' },
+  { id: 'gh-7', region: 'greenhouse', tier: 'standard', name: 'Topiary Hound + Potling',
+    members: [m('topiary-hound'), m('potling')],
+    teaches: 'Repeated attacks into the Topiary Hound compete with pruning Seedlings.' },
+  /* FINAL ROSTER 2026-12-12: the Topiary Hare (43) handed this slot to the Garden
+     Statue (34), so the new regular has a standard formation. The Hare still opens in
+     gh-4 and fights in gh-11 and gh-13. */
+  { id: 'gh-8', region: 'greenhouse', tier: 'standard', name: 'Garden Statue + Creeping Ivy',
+    members: [m('garden-statue'), m('creeping-ivy')],
+    teaches: 'The Ivy holds on to a Statue that is already holding still behind its Guard.' },
 
   // ── Advanced (§11) ────────────────────────────────────────────────────────
   { id: 'gh-9', region: 'greenhouse', tier: 'advanced', name: 'Spore Puff + Potling',
     members: [m('spore-puff'), m('potling')],
     teaches: 'The floor fills up with future problems.' },
-  { id: 'gh-10', region: 'greenhouse', tier: 'advanced', name: 'Snapping Blossom + Glassvine',
-    members: [m('snapping-blossom'), m('glassvine')],
-    teaches: 'The Blossom wants burst; the Glassvine punishes it.' },
-  { id: 'gh-11', region: 'greenhouse', tier: 'advanced', name: 'Topiary Beast + Spore Puff',
+  { id: 'gh-10', region: 'greenhouse', tier: 'advanced', name: 'Snapping Blossom + Topiary Hound',
+    members: [m('snapping-blossom'), m('topiary-hound')],
+    teaches: 'The Blossom wants burst; the Topiary Hound punishes it.' },
+  { id: 'gh-11', region: 'greenhouse', tier: 'advanced', name: 'Topiary Hare + Spore Puff',
     members: [m('topiary-beast'), m('spore-puff')],
     teaches: 'React to a changing form while planning around a landing Cloud.' },
   { id: 'gh-12', region: 'greenhouse', tier: 'advanced',
-    name: 'Creeping Ivy + Glassvine + Potling',
-    members: [m('creeping-ivy'), m('glassvine'), m('potling')],
+    name: 'Creeping Ivy + Topiary Hound + Potling',
+    members: [m('creeping-ivy'), m('topiary-hound'), m('potling')],
     teaches: 'A target puzzle: Entwine, retaliation and Seeds all want different answers.' },
-  { id: 'gh-13', region: 'greenhouse', tier: 'advanced', name: 'Topiary Beast + Snapping Blossom',
+  { id: 'gh-13', region: 'greenhouse', tier: 'advanced', name: 'Topiary Hare + Snapping Blossom',
     members: [m('topiary-beast'), m('snapping-blossom')],
     teaches: 'Two enemies changing state on two different schedules.' },
   { id: 'gh-14', region: 'greenhouse', tier: 'advanced',
@@ -633,7 +639,7 @@ const GH = [
     teaches: 'Four forms, and your first Trick each turn picks which one arrives.' },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
-  { id: 'gh-boss', region: 'greenhouse', tier: 'boss', name: 'The Carnivorous Conservatory',
+  { id: 'gh-boss', region: 'greenhouse', tier: 'boss', name: 'The Living Conservatory',
     members: [m('carnivorous-conservatory')],
     teaches: 'A pressure gauge: ignore the room and the room becomes the fight. At half, it stops waiting to be told.' },
 ];
@@ -1774,8 +1780,8 @@ export const REGION_RULES = {
   },
   /* docs/design/regions/05-greenhouse.md §12. */
   greenhouse: {
-    bannedFirstScuffle: ['glassvine'],
-    minScuffle: { glassvine: 1 },
+    bannedFirstScuffle: ['topiary-hound'],
+    minScuffle: { 'topiary-hound': 1 },
     /** "Creeping Ivy cannot appear alone." It has no fight without a host. */
     neverAlone: ['creeping-ivy'],
     /** Two Ivies compound; two Potlings are a Haunt-level thing (§12). */

@@ -162,7 +162,7 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-kitchens-cellars-bark', [say('The Oven Maw', 'A triumph. Bring a bigger plate.')], 'The Oven Maw admires its own work.')],
   }),
 
-  greenhouse: region('greenhouse', 'The Impossible Greenhouse', 'The Carnivorous Conservatory', {
+  greenhouse: region('greenhouse', 'The Impossible Greenhouse', 'The Living Conservatory', {
     arrival: scene('NR-greenhouse-arrival', [
       'A watering can leans toward a dry pot. A vine gently turns the pot away.',
       'The can goes around the other side. The pot turns again.',

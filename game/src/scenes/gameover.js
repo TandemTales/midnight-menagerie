@@ -73,7 +73,7 @@ const KILLERS = {
   'nursery': 'the Governess',
   'sleeping-quarters': 'the Thing Beneath',
   'kitchens-cellars': 'the Oven Maw',
-  'greenhouse': 'the Carnivorous Conservatory',
+  'greenhouse': 'the Living Conservatory',
   'graveyard': 'the Groundskeeper of Names',
   'study-library': 'the Archivist',
   'attic-observatory': 'the Watcher in the Rafters',

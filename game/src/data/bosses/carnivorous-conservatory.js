@@ -1,5 +1,6 @@
 /**
- * The Carnivorous Conservatory — the Impossible Greenhouse boss. OWNER: enemies.
+ * The Living Conservatory — the Impossible Greenhouse boss. OWNER: enemies.
+ * (Final roster 2026-12-12: the chapter's Carnivorous Conservatory; the id is kept.)
  * Source of truth: docs/design/regions/05-greenhouse.md §14 and §14a.
  *
  * "This Big Scare is not one plant. It is an entire greenhouse room that has
@@ -98,7 +99,7 @@ export const growthPatch = {
 
 export const carnivorousConservatory = {
   id: 'carnivorous-conservatory',
-  name: 'The Carnivorous Conservatory',
+  name: 'The Living Conservatory',
   region: REGION,
   tier: 'boss',
   role: 'boss',
