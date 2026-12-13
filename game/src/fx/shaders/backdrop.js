@@ -5411,6 +5411,9 @@ float gGhLr = 0.0;   // (repair 167c B: a pane's reflection of the lamp itself, 
 /* (repair 167c C: the garden's distance (metres, outward), and its moon rim's
    band and colour before its facing, which main() reads off that distance) */
 float gGhDS = 1e3, gGhRimB = 0.0;
+#if MM_GH167 == 22
+float gGl167j = 0.0, gFr167 = 0.0;   // (repair 167j C: the palm house's lower glass, its lift; the fronds seen through it)
+#endif
 vec3 gGhRimC = vec3(0.0);
 vec3 gGhR = vec3(0.0);
 float gGhDk = 1.0;
@@ -15283,6 +15286,39 @@ float wallH(vec2 q, out float occ){
         vS *= step(dS, dP);
         dS = min(dS, dP);
         float sil = clamp(0.5 - dS/gpx, 0.0, 1.0);
+#if MM_GH167 == 22
+        /* ROUND 61 REPAIR 167j C: THE PALM HOUSE'S LOWER GLASS. Judges of
+           167i: "that pale top strip is one flat horizontal band of the same
+           value right across the room, so it reads a little like a stripe,
+           not like sky"; "the lower half of the panes is still a flat dark
+           teal with little drawn behind it"; "the panes below it are still
+           very dark at the left and right ends". Every one a lift:
+           - the strip of sky over the garden wall's coping, pane by pane:
+             each pane lifted by its own level, the clearest the most, and
+             one in four carrying a low cloud bank left at the strip's old
+             value under a lifted sky, so it reads as the darker thing; the lifts
+             falling across the back wall away from the moon (high to the
+             left), so the brightest pane is over the old and none is under;
+           - behind the panes, under the coping, a fan palm's fronds in
+             about three bays in five, each its own place and reach, a
+             coloured silhouette a step lighter than the glass, a pixel's
+             edge, the bars over them;
+           - the glass's two ends lifted toward the middle's value (the
+             grade's vignette takes them), the side walls' the most. */
+        {
+          float hP = floor(fract(ghH1*7.70 + ghH2*1.90)*3.999)/3.0;
+          float nx = gx/(0.5*uSize.x);   // (across the back wall, -1 to 1)
+          float cld = clamp((2.89 + 0.08*fract(ghH2*5.3) - gy)/gpx + 0.5, 0.0, 1.0);   // (a low cloud bank, its top edge a pixel)
+          gGl167j = (step(abs(gy - 2.925), 0.175)*(1.0 - sil)*mix(0.10 + 0.32*hP, 0.38*(1.0 - cld), step(hP, 0.1))*mix(0.75, 0.70 - 0.30*nx, uFar)
+                   + step(gy, 3.10)*mix(0.45, 0.85*clamp(2.0*abs(nx) - 0.9, 0.0, 1.0), uFar))*g167;
+          float fc = floor(gx/2.3), fh = fract(fc*0.618034 + 0.31);
+          vec2 fv = vec2(gx - (fc + 0.5)*2.3 - (fh - 0.5)*0.9, gy - 1.15);
+          float fr = length(fv), LFr = 1.00 + 0.40*fract(fh*7.3);
+          float fb = abs(fract(fv.x/(abs(fv.x) + abs(fv.y) + 1e-5)*(1.0 - 0.22*fr)*3.2 + fh*0.7) - 0.5)*0.49*fr;
+          float wF = 0.055*(1.0 - fr/LFr);   // (a fan palm's blade, tapering to its point)
+          gFr167 = clamp(0.5 - max(fb - wF, fr - LFr)/gpx, 0.0, 1.0)*step(fh, 0.62)*step(0.0, fv.y)*step(gy, 2.72)*g167;
+        }
+#endif
         /* the sky lights the glass a little, most toward the top; where the
            garden stands against it the night glass is darker than bare */
         /* (repair 167c A: the moonlit blue-grey low over the wall, deepening
@@ -17622,6 +17658,11 @@ void main(){
   vec2 gd167 = vec2(dFdx(gGhDS), dFdy(gGhDS));
   float rim167 = gGhRimB*smoothstep(0.35, 0.85, dot(gd167, vec2(-0.55, 0.835))/max(max(gAAx, gAAy), 1e-6));   // (|gd| is the wall's pixel)
   col = col*mix(gGhDk, 1.0, 0.8*rim167) + (gGhR + eG167*(gGhLk + gGhLr*mmLum(eG167)) + gGhRimC*rim167)*uGain;
+#if MM_GH167 == 22
+  /* (repair 167j C, see the garden: the lower glass's lifts, and the fronds
+     behind it a moonlit green a step over the glass) */
+  col = col*(1.0 + gGl167j) + vec3(0.015, 0.025, 0.013)*gFr167*uGain;
+#endif
 #endif
 #if MM_ROOMS == 12
   /* the hot room's steam, in wisps and in the plume off the stones: a veil
