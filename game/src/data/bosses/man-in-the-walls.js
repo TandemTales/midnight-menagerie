@@ -1,5 +1,5 @@
 /**
- * The Whisper Warden — Secret Passages boss. OWNER: enemies.
+ * The Man in the Walls — Secret Passages boss. OWNER: enemies.
  * Source of truth: docs/design/regions/13-secret-passages.md §17–§35, §48–§50.
  *
  * "Its philosophy is: nothing hidden can be taken away. That makes it a
@@ -15,13 +15,13 @@
  * route, and each route's Ambush is a different shape of threat:
  *
  *   WALL PASSAGE        18 in one hit, and it comes back Guarded
- *   FLOOR HATCH         6 three times
+ *   UNDERFLOOR         6 three times
  *   CEILING SHAFT       11, and a Nerve off your next turn
  *   MIRROR PASSAGE      9, and an Echo of your own last Trick in your discard
  *   DUMBWAITER SHAFT    7, and your deck order comes apart
  *
  * §23: "A Companion strong against one large hit may prefer Wall Passage. A
- * deck vulnerable to repeated hits may avoid Floor Hatch." The player is not
+ * deck vulnerable to repeated hits may avoid Underfloor." The player is not
  * being asked to prevent the Ambush. They are being asked which one they want.
  *
  * ── WHY THE AMBUSH NUMBER IS A `damageFn` AND NOT A COMMITTED CONSTANT ──────
@@ -50,7 +50,7 @@ import { Intent } from '../schema.js';
 /** The pool the phase thresholds below were authored against. They were
     compared against raw `hp`, so ANY multiplier on the pool moved the share
     of the fight each phase covers — and `partyHpScale` is x5.7 at four Kids,
-    which would have put phase two out of reach entirely. The Drowned Matron
+    which would have put phase two out of reach entirely. The Grand Bath
     proved it in solo on 2026-09-02: a x1.4 correction left her at 595/595,
     full health after 200 turns, twice. `phaseAt` is the shared helper. */
 const BASE_HP = 415;
@@ -66,8 +66,8 @@ const ROUTES = {
     id: 'wall-passage', name: 'Wall Passage', latch: 'latch-wall', phase: 1,
     move: 'through-the-wallpaper',
   },
-  'floor-hatch': {
-    id: 'floor-hatch', name: 'Floor Hatch', latch: 'latch-floor', phase: 1,
+  'floor-passage': {
+    id: 'floor-passage', name: 'Underfloor', latch: 'latch-floor', phase: 1,
     move: 'under-your-feet',
   },
   'ceiling-shaft': {
@@ -85,8 +85,8 @@ const ROUTES = {
 };
 
 /** §19 and §31. Two explicit orders, because phase two is not phase one plus two. */
-const CLOCKWISE_1 = ['wall-passage', 'floor-hatch', 'ceiling-shaft'];
-const CLOCKWISE_2 = ['wall-passage', 'mirror-passage', 'ceiling-shaft', 'dumbwaiter-shaft', 'floor-hatch'];
+const CLOCKWISE_1 = ['wall-passage', 'floor-passage', 'ceiling-shaft'];
+const CLOCKWISE_2 = ['wall-passage', 'mirror-passage', 'ceiling-shaft', 'dumbwaiter-shaft', 'floor-passage'];
 
 const ringOf = (c) => (phaseOf(c) >= 2 ? CLOCKWISE_2 : CLOCKWISE_1);
 const phaseOf = (c) => (mem(c).phase || 1);
@@ -118,7 +118,7 @@ function latch(id, routeId, lore) {
     lore,
 
     onDeath(c) {
-      const warden = allies(c).find(a => a.defId === 'whisper-warden' && isAlive(a));
+      const warden = allies(c).find(a => a.defId === 'man-in-the-walls' && isAlive(a));
       if (!warden) return;
       const m = (warden.mem ||= {});
       m.sealed = [...new Set([...(m.sealed || []), routeId])];
@@ -129,14 +129,14 @@ function latch(id, routeId, lore) {
          paying for the network, not the player landing a hit. */
       if ((m.phase || 1) >= 3) {
         c.loseHp(warden, 4);
-        c.say('Another route gone. It costs the Warden to lose one now.', 'good');
+        c.say('Another route gone. It costs the Man in the Walls to lose one now.', 'good');
       }
     },
 
     moves: {
       hold: {
         id: 'hold', name: 'Latched', intent: Intent.SLEEP,
-        tell: 'Break it and the Warden has to use the next route round.',
+        tell: 'Break it and the Man in the Walls has to use the next route round.',
         effect() {},
       },
     },
@@ -147,8 +147,8 @@ function latch(id, routeId, lore) {
 
 export const latchWall = latch('latch-wall', 'wall-passage',
   'A strip of wallpaper over a seam, held down by one small brass catch.');
-export const latchFloor = latch('latch-floor', 'floor-hatch',
-  'A hatch in the boards with a ring pull worn smooth.');
+export const latchFloor = latch('latch-floor', 'floor-passage',
+  'A loose run of boards with a ring pull worn smooth.');
 export const latchCeiling = latch('latch-ceiling', 'ceiling-shaft',
   'A hooked bar across a shaft nobody has looked up in a long time.');
 export const latchMirror = latch('latch-mirror', 'mirror-passage',
@@ -158,17 +158,17 @@ export const latchDumbwaiter = latch('latch-dumbwaiter', 'dumbwaiter-shaft',
 
 /* ══ the Warden ══════════════════════════════════════════════════════════════ */
 export const whisperWarden = {
-  id: 'whisper-warden',
-  name: 'The Whisper Warden',
+  id: 'man-in-the-walls',
+  name: 'The Man in the Walls',
   region: REGION,
   tier: 'boss',
   role: 'boss',
   hp: [415, 415],
-  silhouette: 'whisper-warden',
+  silhouette: 'man-in-the-walls',
   palette: ['#20202a', '#6f6a80', '#08080c'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 1.65,
-  lore: 'A tall, narrow figure wrapped in an old servant\'s coat made from strips of wallpaper. Its face is a smooth black mask with a tiny keyhole where the mouth should be. Dozens of keys hang silently inside the coat.',
+  lore: 'A tall black silhouette that is never all the way in the room. It flattens itself into the wallpaper, stretches through doorframes, and comes halfway out of vents to see who is listening.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -247,8 +247,8 @@ export const whisperWarden = {
   moves: {
     /* ── phase one, Exposed (§24) ────────────────────────────────────────── */
     'quiet-knife': {
-      id: 'quiet-knife', name: 'Quiet Knife', intent: Intent.ATTACK, damage: 12, hits: 1,
-      tell: 'One of the hands comes out of the coat.',
+      id: 'quiet-knife', name: 'Cold Hand', intent: Intent.ATTACK, damage: 12, hits: 1,
+      tell: 'A cold hand comes out of the wall beside you.',
       // A static `damage` cannot carry the Haunt rider, so both halves are
       // written out. See `ambush` for why every Warden attack needs it.
       damageFn: (c) => 12 + bossDmg(c),
@@ -259,26 +259,26 @@ export const whisperWarden = {
       /* §24's Seen rider, read from the settled fact and not the live status —
          see the header of `enemies/secret-passages.js` for why. */
       blockFn: (c) => 11 + (field(c).sawSeen ? 6 : 0),
-      tell: 'It puts the mask flat against the plaster and stops moving.',
+      tell: 'It lays itself flat against the plaster and stops moving.',
       effect(c) { c.block(c.self, 11 + (field(c).sawSeen ? 6 : 0)); },
     },
     'pocket-something': {
       id: 'pocket-something', name: 'Pocket Something', intent: Intent.DEBUFF,
-      tell: 'It takes one Trick off you and puts it inside the coat until your next turn.',
+      tell: 'It takes one Trick off you and keeps it inside the wall until your next turn.',
       /* Armed here, TAKEN at `onPlayerReady`. See `pocket()`. */
-      effect(c) { mem(c).pocketing = 1; c.say('It reaches into the coat and waits.', 'warn'); },
+      effect(c) { mem(c).pocketing = 1; c.say('It reaches out of the wall and waits.', 'warn'); },
     },
     vanish: {
-      id: 'vanish', name: 'Vanish', intent: Intent.ESCAPE,
+      id: 'vanish', name: 'Flatten Into the Wall', intent: Intent.ESCAPE,
       applies: [{ id: 'passage', stacks: 1, to: 'self' }],
-      tell: 'It goes into the wall, and the route it chose is on the board.',
+      tell: 'It flattens into the wall, and the route it chose is on the board.',
       effect(c) { vanish(c); },
     },
 
     /* ── phase two, Exposed (§33) ────────────────────────────────────────── */
     'whisper-blade': {
-      id: 'whisper-blade', name: 'Whisper Blade', intent: Intent.ATTACK, damage: 15, hits: 1,
-      tell: 'Its shadow arrives before it does.',
+      id: 'whisper-blade', name: 'Reach Through the Paper', intent: Intent.ATTACK, damage: 15, hits: 1,
+      tell: 'It reaches through the wallpaper before you see it move.',
       damageFn: (c) => 15 + bossDmg(c),
       effect(c) { hitPlayer(c, 15 + bossDmg(c)); },
     },
@@ -316,8 +316,8 @@ export const whisperWarden = {
 
     /* ── the final phase (§35) ───────────────────────────────────────────── */
     shadowstep: {
-      id: 'shadowstep', name: 'Shadowstep', intent: Intent.DEFEND, block: 12,
-      tell: 'It steps most of the way into the wall and stops there, still in reach.',
+      id: 'shadowstep', name: 'Stretch Through the Doorframe', intent: Intent.DEFEND, block: 12,
+      tell: 'It stretches most of the way through the doorframe and stops there, still in reach.',
       effect(c) {
         c.block(c.self, 12);
         mem(c).inPassage = 0;
@@ -526,12 +526,12 @@ function pickRoute(c) {
   if (phaseOf(c) >= 2) {
     if ((last.tricks || 0) >= 6) pick = 'dumbwaiter-shaft';
     else if (last.lastType === 'attack') pick = 'wall-passage';
-    else if (last.lastType === 'skill') pick = 'floor-hatch';
+    else if (last.lastType === 'skill') pick = 'floor-passage';
     else if (last.lastType === 'power') pick = 'ceiling-shaft';
     else pick = 'mirror-passage';
   } else if ((last.tricks || 0) >= 5) pick = 'ceiling-shaft';
   else if ((last.guard || 0) >= 15) pick = 'wall-passage';
-  else pick = 'floor-hatch';
+  else pick = 'floor-passage';
   if (!ring.includes(pick)) pick = ring[0];
   mem(c).route = pick;
   return pick;
@@ -633,7 +633,7 @@ function pocket(c) {
   const pick = hand.slice().sort((a, b) => (a.cost ?? 9) - (b.cost ?? 9))[0];
   c.moveCardTo(pick, 'limbo');
   mem(c).stashed = [...(mem(c).stashed || []), pick.uid];
-  c.say(`${pick.name} goes into the coat. You get it back next turn.`, 'warn');
+  c.say(`${pick.name} goes into the wall. You get it back next turn.`, 'warn');
 }
 
 /** §24: "Remove it until the beginning of the player's next turn. Then return it." */
@@ -668,13 +668,13 @@ function announceWarden(c) {
   const ring = ringOf(c);
   const marks = (m.marked || []).length;
   const rule = m.phase >= 2
-    ? 'Its next route follows your LAST Trick: Attack sends it to the Wall Passage, Skill to the Floor Hatch, Power to the Ceiling Shaft, nothing to the Mirror. Six or more Tricks and the Dumbwaiter overrides all of it.'
-    : 'Its next route follows what you just did: 5 or more Tricks sends it to the Ceiling Shaft, 15 or more Guard to the Wall Passage, otherwise the Floor Hatch.';
+    ? 'Its next route follows your LAST Trick: Attack sends it to the Wall Passage, Skill to the Underfloor, Power to the Ceiling Shaft, nothing to the Mirror. Six or more Tricks and the Dumbwaiter overrides all of it.'
+    : 'Its next route follows what you just did: 5 or more Tricks sends it to the Ceiling Shaft, 15 or more Guard to the Wall Passage, otherwise the Underfloor.';
   const state = m.inPassage
     ? (m.route ? `IN THE ${ROUTES[m.route].name.toUpperCase()}` : 'TRAPPED BETWEEN WALLS')
     : m.phase >= 3 ? 'NOWHERE LEFT TO HIDE' : `EXPOSED · ${ring.length} routes`;
   const body = m.inPassage
-    ? `Nothing reaches the Warden. Break that route's Latch and it reroutes CLOCKWISE to the next open one — the Ambush changes in front of you. `
+    ? `Nothing reaches the Man in the Walls. Break that route's Latch and it reroutes CLOCKWISE to the next open one — the Ambush changes in front of you. `
       + `Sealing every route leaves it with nothing at all.`
     : `${rule} `;
   c.announceRule({

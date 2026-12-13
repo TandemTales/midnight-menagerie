@@ -95,8 +95,8 @@ export function endingUnits(kids) {
   if (!storyState().seen['HEART-WARD']) out.push({id:'HEART-WARD',title:'Behind the heartbeat',
     lines:['The quiet animal rooms have clean water and warm beds. Their little doors had handles only on the outside.',
       'Old pictures beside the beds show the animals before their shapes changed. Their favorite toys are still beside them.',
-      'The Keeper is made from the walls themselves. “I am the part of this House that keeps them safe,” it says. Its hands are still holding the latch.'],
-    recap:'The House cares for animals but has kept them from leaving. Changed animals are still themselves. The Keeper is the House’s protective instinct, given a body.'});
+      'The Heart is made from the walls themselves. “I am the part of this House that keeps them safe,” it says. Its hands are still holding the latch.'],
+    recap:'The House cares for animals but has kept them from leaving. Changed animals are still themselves. The Heart is the House’s protective instinct, given a body.'});
   if (!storyState().sanctuary) out.push(unit(GATE_ENDING, {change:s=>{s.sanctuary=true;}}));
   for (const kid of kids) out.push(...reunionUnits(kid,true));
   out.push({id:'END-ONWARD',title:'A light in the window',
@@ -157,10 +157,10 @@ export function narrativeRoute(ctx, name, params = {}) {
         'Warm beds. Clean water. A tiny door with a handle on only one side.',
         'An old picture shows a striped cat with a bent ear. Below it, the cat sleeps with that striped tail over its nose. You can see the cushion through the cat.',
         'A knock sounds from inside one little door. The House adds a cushion instead of opening it.',
-        'The Keeper rises from the walls. “I keep them safe,” it says. “That is what I am for.”'],
-        recap:'The House cares for animals but will not let them leave. Changed animals are still themselves. The Keeper is the House’s wish to protect, given a body.'});
+        'The Heart rises from the walls. “I keep them safe,” it says. “That is what I am for.”'],
+        recap:'The House cares for animals but will not let them leave. Changed animals are still themselves. The Heart is the House’s wish to protect, given a body.'});
       for (const kid of kids) units.push(...reunionUnits(kid));
-      units.push({id:'HEART-SAFE',title:'Before the Scuffle',lines:['The animals settle in the quiet room behind you. The next Scuffle is with the Keeper. The animals will stay here, safe, whatever happens.'],recap:'Pets are safe outside the battle. A lost expedition cannot take a reunion away.'});
+      units.push({id:'HEART-SAFE',title:'Before the Scuffle',lines:['The animals settle in the quiet room behind you. The next Scuffle is with the Heart. The animals will stay here, safe, whatever happens.'],recap:'Pets are safe outside the battle. A lost expedition cannot take a reunion away.'});
     }
     const investigated=r.beforeIfInvestigated && r.clues.some(c=>c.investigation && s.investigations[c.investigation.id] && s.investigations[c.investigation.id].compared);
     units.push(unit(s.bosses[run.region] && !memory ? r.repeatBefore : investigated ? r.beforeIfInvestigated : r.before,{title:r.boss,runDone:`before:${run.region}`}));

@@ -9,7 +9,7 @@
  * is the only way something truly survives. Its tragedy is that it has confused
  * REMEMBERING SOMEONE with REFUSING TO LET THEM LEAVE."
  *
- * Mossbit's opposite number, and the Keeper's argument eleven wings early with
+ * Mossbit's opposite number, and the Heart's argument eleven wings early with
  * the word "safe" swapped for the word "remembered".
  *
  * ── THE LEDGER IS THE FIGHT ─────────────────────────────────────────────────
@@ -82,7 +82,7 @@ const PHASE_TWO_AT = 190;      // §24, as a share of AUTHORED_MAX -> 95 of 165
  * at exactly 232 of 402 Courage for eighty consecutive turns while the player
  * sat at full Courage, and `tests/run/run.py` reported a fight that could not
  * resolve in two hundred turns. Every other boss in this game escalates: the
- * Butler's Discomposed, the Confectioner's Offended, the Keeper's Panic.
+ * Butler's Discomposed, the Confectioner's Offended, the Heart's Panic.
  *
  * `names` is that, and it is the boss's own stated belief rather than a knob:
  * "being remembered is the only way something truly survives." Each Entry that

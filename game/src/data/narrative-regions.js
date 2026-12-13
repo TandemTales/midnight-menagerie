@@ -457,69 +457,69 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-hedge-maze-bark', [say('The Gardener of Rot', 'Old leaves. New growth. Nothing wasted!')], 'The Gardener finds another use for old leaves.')],
   }),
 
-  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Whisper Warden', {
+  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Man in the Walls', {
     arrival: scene('NR-secret-passages-arrival', [
       'A plaque says SECRET PASSAGE. A second says PLEASE DO NOT READ THE FIRST PLAQUE.',
       'A tiny curtain tries to cover both plaques. It is too short.',
       say('mateo', 'An unusually well-advertised secret.'),
     ], 'The secret passage has conspicuous signs.'),
     before: scene('NR-secret-passages-before', [
-      say('The Whisper Warden', 'You did not find this room.'),
-      'The speaking tubes repeat “room, room, ROOM.” The Warden spreads its coat across the loudest one.',
-      say('The Whisper Warden', 'Inside voices! All of you!'),
+      say('The Man in the Walls', 'You did not find this room.'),
+      'The speaking tubes repeat “room, room, ROOM.” The Man in the Walls flattens itself across the loudest one.',
+      say('The Man in the Walls', 'Inside voices! All of you!'),
       say('mateo', 'Would it help if I whispered it?'),
-    ], 'The Warden tries to conceal a room while its tubes broadcast every word.'),
+    ], 'The Man in the Walls tries to conceal a room while its tubes broadcast every word.'),
     after: scene('NR-secret-passages-after', [
       'A small resident taps a speaking tube. Three taps clatter from every tube in the wall. The resident covers its ears.',
-      'The Warden lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
+      'The Man in the Walls lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
       'Only the nook answers: three soft taps. The other tubes stay quiet.',
-      say('The Whisper Warden', 'I could repeat that for—oh. You heard.'),
-    ], 'The resident chooses which tube receives its call. The Warden stops sending every sound everywhere.'),
-    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Whisper Warden', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Warden prepares without changing the resident’s route switch.'),
-    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Warden begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
+      say('The Man in the Walls', 'I could repeat that for—oh. You heard.'),
+    ], 'The resident chooses which tube receives its call. The Man in the Walls stops sending every sound everywhere.'),
+    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Man in the Walls', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Man in the Walls prepares without changing the resident’s route switch.'),
+    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Man in the Walls begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
     clues: [
       clue('NR-secret-passages-clue-1', 'Only one handle', ['A screen marked PRIVACY has a handle facing the corridor.'], ['Its inner face is smooth. Whoever waits behind it cannot choose when to open it.'], 'The screen gives the watcher control rather than the hidden occupant.'),
       clue('NR-secret-passages-clue-2', 'A repeating call', ['A speaking tube says “Come here!” Then exactly the same “Come here!” again.'], ['Its small plate reads RECORDED CALL. A wheel turns with each repetition.', say('mateo', 'The voice travelled. We still need to find the speaker.')], 'A recording does not prove the original speaker is nearby.'),
       clue('NR-secret-passages-clue-3', 'A key offered badly', ['A Key Snatcher raises a key toward you.'], ['It uses the key to scratch its nose, then tucks it away.', say('samir', 'I nearly thanked your face.')], 'The Key Snatcher has not offered a key.'),
     ],
-    barks: [scene('NR-secret-passages-bark', [say('The Whisper Warden', 'A secret exit for my secret exit.')], 'The Warden is preoccupied with hidden ways.')],
+    barks: [scene('NR-secret-passages-bark', [say('The Man in the Walls', 'A secret exit for my secret exit.')], 'The Man in the Walls is preoccupied with hidden ways.')],
   }),
 
-  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Drowned Matron', {
+  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Grand Bath', {
     arrival: scene('NR-bathhouse-arrival', [
       'A tiny puddle slips into a bath slipper. The slipper squeaks. Its empty partner squeaks back.',
       say('amina', 'They have started without any feet.'),
       'It appears to be a very small conversation.',
     ], 'The slippers discuss a small puddle.'),
     before: scene('NR-bathhouse-before', [
-      say('The Drowned Matron', 'A warm towel. You may leave when you are calm enough.'),
-      'She lays the towel beside the closed way onward.',
+      say('The Grand Bath', 'A warm towel. You may leave when you are calm enough.'),
+      'A towel lifts off its rail and lays itself beside the closed way onward.',
       say('amina', 'I can be worried and still know where I want to go.'),
-      say('The Drowned Matron', 'Then perhaps a second towel.'),
-    ], 'The Matron makes calmness a condition for leaving.'),
+      say('The Grand Bath', 'Then perhaps a second towel.'),
+    ], 'The Grand Bath makes calmness a condition for leaving.'),
     after: scene('NR-bathhouse-after', [
-      'The Matron sets a towel within a little Puddle Spirit’s reach. The spirit rests beside it, not on it.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'She leaves the towel there. Her hand stays out of the spirit’s way.',
-    ], 'The Matron lets the spirit rest beside the offered towel.'),
-    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Drowned Matron', 'One towel. I am listening before choosing the second.')], 'The Matron waits before prescribing more comfort.'),
-    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Matron puts one towel within reach, then waits.'], 'The towel remains an offer.'),
+      'The Grand Bath sets a towel within a little Drain Shade’s reach. The spirit rests beside it, not on it.',
+      say('The Grand Bath', 'Beside is also an option.'),
+      'It leaves the towel there. The hand in the water stays out of the spirit’s way.',
+    ], 'The Grand Bath lets the spirit rest beside the offered towel.'),
+    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Grand Bath', 'One towel. I am listening before choosing the second.')], 'The Grand Bath waits before prescribing more comfort.'),
+    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Grand Bath puts one towel within reach, then waits.'], 'The towel remains an offer.'),
     clues: [
       clue('NR-bathhouse-clue-1', 'The moving line', ['A practice chart says READY TO LEAVE. Its line has been moved higher three times.'], ['Each old line is marked ALMOST. Nothing says who may stop moving the line.'], 'The leaving standard has changed whenever someone approached it.'),
       clue('NR-bathhouse-clue-2', 'A dry nook', ['A dry nook beside the rain holds a folded towel. Its opening is wide.'], ['A little trail goes in, rests on the towel, then continues out.', say('priya', 'Dry towel, open door. Two good details.')], 'The nook has sheltered a visitor without blocking departure.'),
-      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Soap Sprite polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Soap Sprite’s inspection has become its own task.'),
+      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Towel Caddy polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Towel Caddy’s inspection has become its own task.'),
     ],
-    barks: [scene('NR-bathhouse-bark', ['The Matron gathers her towels closer.'], 'The Matron keeps her supplies close.')],
+    barks: [scene('NR-bathhouse-bark', ['The Grand Bath gathers its towels closer.'], 'The Grand Bath keeps its supplies close.')],
   }),
 
-  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Kennelmaster', {
+  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Restraint Frame', {
     arrival: scene('NR-kennels-arrival', [
       'A care tray presents a soft ball, a squeaky mouse and a velvet fish. A ward animal chooses their cardboard divider.',
       'The tray turns the fish around, hoping the other side might help.',
       say('priya', 'The divider wins. Don’t improve it.'),
     ], 'The resident prefers a simple object to the elaborate toys.'),
     before: scene('NR-kennels-before', [
-      'The Kennelmaster adjusts a blanket corner before lifting its keys.',
+      'The Kennelmaster tucks a blanket corner into the Restraint Frame before lifting its keys.',
       say('The Kennelmaster', 'Tell me nothing bad can happen outside. Then I can let them go.'),
       say('priya', 'Nobody can promise that.'),
       'The keys remain on the Kennelmaster’s side of the gate.',
@@ -539,60 +539,60 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-kennels-bark', [say('The Kennelmaster', 'I have everything ready. Why is that not enough?')], 'The Kennelmaster struggles with an answer care cannot supply alone.')],
   }),
 
-  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest King', {
+  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest Effigy', {
     arrival: scene('NR-pumpkin-grounds-arrival', [
       'A little crown sits on a prize pumpkin. A frog sits inside the crown. A smaller crown waits beside the frog.',
       say('maya', 'We are going to run out of crowns.'),
       'The frog ignores its promotion.',
     ], 'The frog has found a use for the royal display that nobody planned.'),
     before: scene('NR-pumpkin-grounds-before', [
-      say('The Harvest King', 'You arrive precisely when expected.'),
+      say('The Harvest Effigy', 'You arrive precisely when expected.'),
       'It turns a calendar around. Every square says VISITORS.',
       say('maya', 'Accurate. Not useful.'),
-      say('The Harvest King', 'Everything has a proper moment. I decide it.'),
-    ], 'The Harvest King wants to decide when every living thing is ready.'),
+      say('The Harvest Effigy', 'Everything has a proper moment. I decide it.'),
+    ], 'The Harvest Effigy wants to decide when every living thing is ready.'),
     after: scene('NR-pumpkin-grounds-after', [
-      'The King kneels by a planting marker. A frog slips into the pond.',
-      say('The Harvest King', 'Frog? Pumpkin-frog? I cannot finish the label.'),
+      'The Effigy kneels by a planting marker. A frog slips into the pond.',
+      say('The Harvest Effigy', 'Frog? Pumpkin-frog? I cannot finish the label.'),
       'It crosses out HARVEST DATE and writes POND THIS WAY. The frog is already there.',
-      say('The Harvest King', 'An early success.'),
-    ], 'The King replaces an animal’s harvest label with a useful direction.'),
-    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest King', 'Visitors. Precisely as the calendar foretold.')], 'The King’s calendar still predicts visitors every day.'),
-    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The King points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'The Effigy replaces an animal’s harvest label with a useful direction.'),
+    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest Effigy', 'Visitors. Precisely as the calendar foretold.')], 'The Effigy’s calendar still predicts visitors every day.'),
+    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The Effigy points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
     clues: [
       clue('NR-pumpkin-grounds-clue-1', 'Frog ready', ['A calendar says FROG READY. Small damp footprints cross the page.'], ['The footprints continue beyond the calendar toward the pond.', say('maya', 'Try putting the calendar in the pond. Then you’ll agree.')], 'The frog followed its own route rather than the calendar.'),
       clue('NR-pumpkin-grounds-clue-2', 'Three good stages', ['A seed, a sprout and a ripe pumpkin share a garden bed.'], ['Each is labelled GROWING WELL. No stage has been crossed out.', say('amina', 'Room for all three.')], 'Different growth stages can all be healthy.'),
       clue('NR-pumpkin-grounds-clue-3', 'The smallest harvest', ['A garden mouse sorts seeds beside a huge prize pumpkin. One pile is much smaller than the others.'], ['The mouse eats from the small pile, then pushes the giant pumpkin seed away with both paws.', say('jordan', 'I could move that for—never mind. You’ve got it.')], 'The mouse chooses small seeds and moves an unwanted large one aside.'),
     ],
-    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest King', 'That is not in my almanac.')], 'The King’s plans have met an exception.')],
+    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest Effigy', 'That is not in my almanac.')], 'The Effigy’s plans have met an exception.')],
   }),
 
-  heart: region('heart', 'The Heart of the House', 'The Keeper', {
+  heart: region('heart', 'The Heart of the House', 'The Heart', {
     arrival: scene('NR-heart-arrival', [
       'The Heart is warm and quiet. Bowls are clean. Blankets are folded.',
       'A small window lets light fall across an empty resting place.',
     ], 'The Heart provides real comfort.'),
     before: scene('NR-heart-before', [
-      'The Keeper reaches toward the lock. The whole wall draws tight.',
-      say('The Keeper', 'One open door. That is all it would take.'),
+      'The Heart reaches toward the lock. The whole wall draws tight.',
+      say('The Heart', 'One open door. That is all it would take.'),
       'Your Companion stands with you. The pets remain safely away from the Scuffle.',
-    ], 'The House gave real care, knew some animals had homes, and refused departure. The Keeper embodies its protective instinct. Pets stay outside the Scuffle.'),
+    ], 'The House gave real care, knew some animals had homes, and refused departure. The Heart embodies its protective instinct. Pets stay outside the Scuffle.'),
     after: scene('NR-heart-after', [
-      'The Keeper’s hands stop reaching for the locks. The House grows quiet.',
+      'The Heart’s hands stop reaching for the locks. The House grows quiet.',
       'A way onward opens. Nothing is pushed through it.',
-      say('The Keeper', 'I must let them answer.'),
-    ], 'The Keeper lowers its hands. The way onward opens, and nobody is pushed through.'),
+      say('The Heart', 'I must let them answer.'),
+    ], 'The Heart lowers its hands. The way onward opens, and nobody is pushed through.'),
     repeatBefore: scene('NR-heart-before-repeat', [
-      say('The Keeper', 'The same fear. The same rule. I still do not know how to let go.'),
-      'The walls tighten with the Keeper’s hands. The pets remain safely away from the Scuffle.',
-    ], 'The Keeper still enforces the House’s rule. Pets do not fight.'),
-    repeatAfter: scene('NR-heart-after-repeat', ['The Keeper lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
+      say('The Heart', 'The same fear. The same rule. I still do not know how to let go.'),
+      'The walls tighten with the Heart’s hands. The pets remain safely away from the Scuffle.',
+    ], 'The Heart still enforces the House’s rule. Pets do not fight.'),
+    repeatAfter: scene('NR-heart-after-repeat', ['The Heart lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
     clues: [
       clue('NR-heart-clue-1', 'The old gate', ['Newer bricks cover an old gate. Two words remain visible: GOING HOME.'], ['The gate has a handle on each side. The bricks were added after the handles.'], 'The House once provided a usable departure gate, then blocked it.', undefined, true),
       clue('NR-heart-clue-2', 'A name that stayed', ['A clean name tile remains beneath the words WENT HOME.'], ['It is polished as carefully as the names marked STILL HERE.', say('lena', 'The name stayed.')], 'The House can remember an animal after it leaves.'),
       clue('NR-heart-clue-3', 'Two photographs', ['Two pictures share a name. The later animal glows; the earlier one does not.'], ['Both tilt their heads beside the same crooked bowl.'], 'An animal can change while familiar habits remain.'),
     ],
-    barks: [scene('NR-heart-bark', [say('The Keeper', 'Please don’t go.')], 'The Keeper is afraid to let go.')],
+    barks: [scene('NR-heart-bark', [say('The Heart', 'Please don’t go.')], 'The Heart is afraid to let go.')],
   }),
 });
 

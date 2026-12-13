@@ -158,7 +158,7 @@ export const ROOMS = {
     R('Stone Bridge','cn'), R('Firefly Lawn','bf'), R('Harvest Arcade','sc'),
     R('Scarecrow Walk','bs'), R('Wheelbarrow Shed','mk'), R('Apple Court','cu'),
     R('Corn Maze','sc'), R('Moon Dial Garden','cl'), R('Glass Pumpkin House','tr'),
-    R('Rain Barrel Row','sc'), R('Harvest Pavilion','bf'), R("Harvest King's Court",'bo'),
+    R('Rain Barrel Row','sc'), R('Harvest Pavilion','bf'), R("Harvest Effigy's Court",'bo'),
   ],
   'heart': [
     R('Threshold Hall','sc'), R('Inner Stair','cn'), R('Menagerie Hall','cl'),
@@ -196,10 +196,10 @@ export const REGIONS = Object.fromEntries([
   M('ballroom','The Ballroom and Velvet Suites','The Master of Revels','crumbula',10,6,14,'Formal entertainment wing · strict symmetry'),
   M('crypt','The Crypt and Ossuary','The Bone Curator','bones',11,6,14,'Subterranean radial complex'),
   M('hedge-maze','The Withered Hedge Maze','The Gardener of Rot','truffle',12,6,15,'Exterior maze · the paths are the rooms'),
-  M('secret-passages','The Secret Passages','The Whisper Warden','hush',13,5,15,'Thin circulation network inside the walls'),
-  M('bathhouse','The Bathhouse and Rain Wing','The Drowned Matron','drizzle',14,5,14,'Crescent wing around an indoor pool'),
-  M('kennels','The Kennels and Animal Ward','The Kennelmaster','mossbit',15,6,14,'Animal care wing around an exercise yard'),
-  M('pumpkin-grounds','The Moon Courtyard and Pumpkin Grounds','The Harvest King','pipkin',16,6,15,'Enclosed grounds · ponds, patches and paths'),
+  M('secret-passages','The Secret Passages','The Man in the Walls','hush',13,5,15,'Thin circulation network inside the walls'),
+  M('bathhouse','The Bathhouse and Rain Wing','The Grand Bath','drizzle',14,5,14,'Crescent wing around an indoor pool'),
+  M('kennels','The Kennels and Animal Ward','The Restraint Frame','mossbit',15,6,14,'Animal care wing around an exercise yard'),
+  M('pumpkin-grounds','The Moon Courtyard and Pumpkin Grounds','The Harvest Effigy','pipkin',16,6,15,'Enclosed grounds · ponds, patches and paths'),
   M('heart','The Heart of the House','The Heart','',17,6,15,'Impossible interior · a plan folded into an organ'),
 ].map(m => [m.slug, m]));
 

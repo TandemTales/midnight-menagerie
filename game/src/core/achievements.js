@@ -71,8 +71,8 @@ export const BUILT_REGIONS = [
 export const BUILT_BOSSES = [
   'butler', 'governess', 'thing-beneath', 'oven-maw', 'carnivorous-conservatory',
   'weeping-monument', 'the-archivist', 'the-watcher', 'the-lamplighter',
-  'master-of-revels', 'bone-curator', 'gardener-of-rot', 'whisper-warden',
-  'drowned-matron', 'kennelmaster', 'harvest-king', 'keeper',
+  'master-of-revels', 'bone-curator', 'gardener-of-rot', 'man-in-the-walls',
+  'grand-bath', 'restraint-frame', 'harvest-effigy', 'the-heart',
 ];
 
 const TIER = { bronze: 'bronze', silver: 'silver', gold: 'gold' };

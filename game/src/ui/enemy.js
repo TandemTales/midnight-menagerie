@@ -253,11 +253,11 @@ const MOTIF = {
      never wrong and is never specific either — a filing cabinet that drifts
      reads as a ghost rather than as furniture. These are the motifs the
      chapter's own descriptions ask for: the house's things move like things. */
-  housekeeper: 'stoop', warden: 'stoop', 'keeper-small': 'stoop', keeper: 'stoop',
-  'memory-animal': 'pounce', system: 'pounce',
+  'return-chute': 'stoop', warden: 'stoop', 'the-heart': 'stoop',
+  'possessed-portrait': 'pounce', system: 'pounce',
   cabinet: 'lunge',
-  'quiet-room': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
-  'house-remembers': 'ripple', sprout: 'ripple',
+  'constant-embrace': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
+  sprout: 'ripple',
   pulse: 'drift', welcome: 'drift',
   /* The Grand Study and Library, for the same reason the Heart's are here: the
      body archetype is never wrong and never specific, and half this region's
@@ -312,18 +312,19 @@ const MOTIF = {
   compost: 'pounce', minotaur: 'pounce',
   /* The Secret Passages. Things in the walls drift; the two that come out
      of them pounce; the architecture itself just stoops. */
-  peephole: 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
-  'threatening-whisper': 'drift', 'nervous-whisper': 'drift',
-  'hungry-whisper': 'drift', 'lost-whisper': 'drift',
+  'peephole-watcher': 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
+  'listening-tube-threatening': 'drift', 'listening-tube-nervous': 'drift',
+  'listening-tube-hungry': 'drift', 'listening-tube-lost': 'drift',
   'latch-wall': 'drift', 'latch-floor': 'drift', 'latch-ceiling': 'drift',
   'latch-mirror': 'drift', 'latch-dumbwaiter': 'drift',
-  crawlspace: 'pounce', snatcher: 'pounce',
-  'false-door': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
-  'moving-wall': 'stoop', 'whisper-warden': 'stoop',
+  crawlspace: 'pounce', snatcher: 'pounce', 'servant-bell': 'swing',
+  'key-cabinet': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
+  'wall-shade': 'stoop', 'man-in-the-walls': 'stoop',
   /* The Bathhouse and Rain Wing. Water ripples, steam drifts, and the two
      iron things in here move like iron things. */
-  puddle: 'ripple', tub: 'ripple', 'storm-bath': 'ripple', mirror: 'ripple',
-  'soap-sprite': 'drift', 'steam-ghost': 'drift', umbrella: 'drift',
+  puddle: 'ripple', tub: 'ripple', 'steam-attendant': 'ripple', mirror: 'ripple',
+  'towel-caddy': 'drift', 'bathrobe-shade': 'drift', umbrella: 'drift',
+  'wet-footsteps': 'drift',
   'bath-drain': 'drift', 'drain-valve': 'drift', 'intake-valve': 'drift',
   pipes: 'slam', boiler: 'slam',
   matron: 'stoop',
@@ -337,19 +338,21 @@ const MOTIF = {
   'pen-lock': 'drift', 'kennel-gate': 'drift', 'collar-dock': 'drift',
   'lead-post': 'drift', 'ward-pen-1': 'drift', 'ward-pen-2': 'drift',
   'ward-pen-3': 'drift',
-  'walking-cage': 'slam', 'rolling-ward': 'slam', cart: 'slam',
-  orderly: 'stoop', 'collar-rack': 'stoop', 'perfect-pen': 'stoop',
-  kennelmaster: 'stoop',
+  'walking-kennel': 'slam', 'treatment-station': 'slam', cart: 'slam',
+  'water-bowl-poltergeist': 'slam',
+  orderly: 'stoop', 'collar-rack': 'stoop', 'kennelmaster': 'stoop',
+  'restraint-frame': 'stoop',
   /* The Moon Courtyard and Pumpkin Grounds. Frogs and gourds hop, the things
      that grew out of the soil stand up slowly, and the crops just sit there. */
-  'pumpkin-pip': 'pounce', 'harvest-hopper': 'pounce', 'gourd-guard': 'pounce',
-  moonseed: 'drift', 'vine-lantern': 'drift',
+  'pumpkin-lantern': 'pounce', 'garden-gnome-statue': 'pounce', 'garden-gate': 'pounce',
+  'spectral-harvester': 'stoop',
+  'moonflower-trellis': 'drift', 'field-lantern': 'drift',
   'shield-gourd': 'drift', 'spark-pumpkin': 'drift', 'moon-melon': 'drift',
   'guard-gourd': 'drift', 'king-spark': 'drift', 'moon-squash': 'drift',
   'jumping-gourd': 'drift',
-  'scarecrow-sprout': 'stoop', 'moon-scarecrow': 'stoop', 'gourd-knight': 'stoop',
-  'harvest-king': 'stoop',
-  'great-root': 'ripple',
+  'hay-bale-poltergeist': 'stoop', 'moon-scarecrow': 'stoop', 'great-pumpkin-cart': 'stoop',
+  'harvest-effigy': 'stoop',
+  'rotting-gazebo': 'ripple',
   'straw-pile': 'drift', 'rot-pile': 'drift', 'briar-ring': 'drift',
 };
 const BODY_MOTIF = { squat: 'pounce', 'tall-thin': 'stoop', sprawling: 'ripple', floating: 'drift' };

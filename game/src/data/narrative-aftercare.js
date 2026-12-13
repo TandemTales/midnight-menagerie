@@ -296,45 +296,45 @@ export const AFTERCARE = Object.freeze({
     'A route switch sits above the resident’s reach.',
   ], 'A resident’s call is being sent everywhere. The switch that selects a destination is too high.', [
     choice('AFTER-secret-passages-switch', 'Point out the unreachable switch.', [
-      'You point to the switch. The Warden lowers it within the resident’s reach.',
+      'You point to the switch. The Man in the Walls lowers it within the resident’s reach.',
       'The resident aims it toward the quiet nook and taps again. Only the nook answers: three soft taps.',
-      say('The Whisper Warden', 'I could repeat that for—oh. You heard.'),
+      say('The Man in the Walls', 'I could repeat that for—oh. You heard.'),
       'The switch stays within reach. The other tubes remain quiet.',
     ], 'You showed the unreachable switch. The resident can now choose a destination, and its call goes only there.'),
-    choice('AFTER-secret-passages-listen', 'Ask the Warden to listen without repeating.', [
-      'You ask the Warden to listen. In the pause, it notices the resident reaching toward the route switch.',
+    choice('AFTER-secret-passages-listen', 'Ask the Man in the Walls to listen without repeating.', [
+      'You ask the Man in the Walls to listen. In the pause, it notices the resident reaching toward the route switch.',
       'It lowers the switch. The resident selects the quiet nook and taps three times.',
-      'Three soft taps answer from that nook alone. The Warden keeps its echo to itself.',
-    ], 'You asked for a quiet listener. The Warden lowered the switch, and the resident chose the only destination for its call.'),
+      'Three soft taps answer from that nook alone. The Man in the Walls keeps its echo to itself.',
+    ], 'You asked for a quiet listener. The Man in the Walls lowered the switch, and the resident chose the only destination for its call.'),
     choice('AFTER-secret-passages-watch', 'Wait quietly for the resident.', [
       'You stay quiet. The resident points at the high switch, then reaches again.',
-      'The Warden lowers it. The resident chooses the quiet nook and taps.',
-      'Only that nook answers. The Warden starts to echo, catches itself, and waits.',
+      'The Man in the Walls lowers it. The resident chooses the quiet nook and taps.',
+      'Only that nook answers. The Man in the Walls starts to echo, catches itself, and waits.',
     ], 'You waited for the resident. It gained control of the route switch, and its call reached only the chosen nook.'),
   ]),
 
   bathhouse: care('AFTER-bathhouse', 'Beside the towel', [
-    'A little Puddle Spirit rests near a dry nook. The Matron holds a warm towel just above it.',
+    'A little Drain Shade rests near a dry nook. The Grand Bath holds a warm towel just above it.',
     'The spirit edges sideways, toward the space beside the towel.',
-  ], 'The Puddle Spirit is making space beside the offered towel. The Matron has not put it down yet.', [
+  ], 'The Drain Shade is making space beside the offered towel. The Grand Bath has not put it down yet.', [
     choice('AFTER-bathhouse-space', 'Point to the empty space beside the spirit.', [
-      'You point to the space. The Matron sets the towel there, within reach.',
+      'You point to the space. The Grand Bath sets the towel there, within reach.',
       'The spirit rests beside it and stays there.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'Her hand moves away. The towel stays available.',
-    ], 'You showed the empty space. The spirit chose to rest beside the towel, and the Matron left it undisturbed.'),
+      say('The Grand Bath', 'Beside is also an option.'),
+      'The hand in the water moves away. The towel stays available.',
+    ], 'You showed the empty space. The spirit chose to rest beside the towel, and the Grand Bath left it undisturbed.'),
     choice('AFTER-bathhouse-offer', 'Ask, “Could we leave it within reach?”', [
-      'The Matron lowers the towel into the nook instead of onto the spirit.',
+      'The Grand Bath lowers the towel into the nook instead of onto the spirit.',
       'The spirit settles beside the towel, close enough to reach it.',
-      say('The Drowned Matron', 'Beside. Yes. I can leave beside alone.'),
-      'She draws her hand back.',
-    ], 'You asked for an offer within reach. The Matron left the towel beside the spirit and let it rest there.'),
+      say('The Grand Bath', 'Beside. Yes. I can leave beside alone.'),
+      'It draws its hand back under the water.',
+    ], 'You asked for an offer within reach. The Grand Bath left the towel beside the spirit and let it rest there.'),
     choice('AFTER-bathhouse-watch', 'Give the spirit a little space.', [
-      'You wait clear of the nook. The spirit edges beside the Matron’s hovering towel again.',
-      'She notices and puts the towel down in the space it left.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'She keeps her hand out of the spirit’s way.',
-    ], 'You gave the spirit space. The Matron put the towel within reach and let the spirit rest beside it.'),
+      'You wait clear of the nook. The spirit edges beside the Grand Bath’s hovering towel again.',
+      'It notices and puts the towel down in the space the spirit left.',
+      say('The Grand Bath', 'Beside is also an option.'),
+      'It keeps its hand out of the spirit’s way.',
+    ], 'You gave the spirit space. The Grand Bath put the towel within reach and let the spirit rest beside it.'),
   ]),
 
   kennels: care('AFTER-kennels', 'An empty bed', [
@@ -361,50 +361,50 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   'pumpkin-grounds': care('AFTER-pumpkin-grounds', 'The pond is ready', [
-    'The King kneels by a marker marked HARVEST DATE. A frog turns toward the pond.',
-    'The King dips its brush, trying to decide what to write about the frog.',
-  ], 'The frog is heading toward the pond while the King tries to fit it into a harvest plan.', [
+    'The Effigy kneels by a marker marked HARVEST DATE. A frog turns toward the pond.',
+    'The Effigy dips its brush, trying to decide what to write about the frog.',
+  ], 'The frog is heading toward the pond while the Effigy tries to fit it into a harvest plan.', [
     choice('AFTER-pumpkin-grounds-direction', 'Point the loose marker toward the pond.', [
-      'You turn the loose marker toward the water. The King looks along it.',
+      'You turn the loose marker toward the water. The Effigy looks along it.',
       'It crosses out HARVEST DATE and writes POND THIS WAY.',
       'The frog slips into the pond before the paint is dry.',
-      say('The Harvest King', 'An early success.'),
-    ], 'You pointed toward the pond. The King replaced the harvest plan with a direction; the frog reached the water on its own.'),
-    choice('AFTER-pumpkin-grounds-tell', 'Tell the King where the frog is going.', [
-      'You tell the King the frog is heading for the pond. It looks up just as the frog reaches the water.',
-      say('The Harvest King', 'Already? I had not finished the—'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'You pointed toward the pond. The Effigy replaced the harvest plan with a direction; the frog reached the water on its own.'),
+    choice('AFTER-pumpkin-grounds-tell', 'Tell the Effigy where the frog is going.', [
+      'You tell the Effigy the frog is heading for the pond. It looks up just as the frog reaches the water.',
+      say('The Harvest Effigy', 'Already? I had not finished the—'),
       'It crosses out HARVEST DATE and writes POND THIS WAY, pointing the marker toward the pond.',
       'The frog is comfortably ahead of the sign.',
-    ], 'You drew attention to the frog’s route. The King replaced its harvest plan with a pond sign after the frog arrived.'),
+    ], 'You drew attention to the frog’s route. The Effigy replaced its harvest plan with a pond sign after the frog arrived.'),
     choice('AFTER-pumpkin-grounds-watch', 'Let the frog go at its own pace.', [
-      'You wait. The frog slips into the pond while the King studies its brush.',
-      say('The Harvest King', 'Frog? Pumpkin-frog? I cannot finish the label.'),
+      'You wait. The frog slips into the pond while the Effigy studies its brush.',
+      say('The Harvest Effigy', 'Frog? Pumpkin-frog? I cannot finish the label.'),
       'It crosses out HARVEST DATE and writes POND THIS WAY.',
-      say('The Harvest King', 'An early success.'),
-    ], 'You let the frog continue. The King replaced its harvest plan with a direction to the pond.'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'You let the frog continue. The Effigy replaced its harvest plan with a direction to the pond.'),
   ]),
 
   heart: care('AFTER-heart', 'Room at the threshold', [
-    'The Keeper’s hands hover near the locks. A loose fold of curtain lies across the way onward.',
+    'The Heart’s hands hover near the locks. A loose fold of curtain lies across the way onward.',
     'No animal is being moved toward the passage. The House waits.',
-  ], 'The Keeper is hesitating at the locks. The way onward is still closed, and everyone has room to wait.', [
+  ], 'The Heart is hesitating at the locks. The way onward is still closed, and everyone has room to wait.', [
     choice('AFTER-heart-clear', 'Move the loose curtain away from the threshold.', [
       'You draw the loose fold aside, leaving a clear space at the threshold.',
-      'The Keeper lowers its hands. The locks relax, and the way onward opens.',
-      say('The Keeper', 'I must let them answer.'),
+      'The Heart lowers its hands. The locks relax, and the way onward opens.',
+      say('The Heart', 'I must let them answer.'),
       'Nothing is pushed through the opening.',
-    ], 'You cleared the threshold. The Keeper stopped holding the locks, and the passage opened without moving anyone through it.'),
-    choice('AFTER-heart-wait', 'Tell the Keeper, “We can wait here.”', [
-      'You offer to wait. The Keeper looks at the space before the door.',
+    ], 'You cleared the threshold. The Heart stopped holding the locks, and the passage opened without moving anyone through it.'),
+    choice('AFTER-heart-wait', 'Tell the Heart, “We can wait here.”', [
+      'You offer to wait. The Heart looks at the space before the door.',
       'Its hands lower. The locks relax, and the passage opens.',
-      say('The Keeper', 'I must let them answer.'),
+      say('The Heart', 'I must let them answer.'),
       'Nobody is hurried through the opening.',
-    ], 'You offered to wait. The Keeper opened the passage and left everyone room to decide what comes next.'),
+    ], 'You offered to wait. The Heart opened the passage and left everyone room to decide what comes next.'),
     choice('AFTER-heart-room', 'Step back and leave the threshold clear.', [
-      'You leave space before the door. The Keeper lowers its hands from the locks.',
+      'You leave space before the door. The Heart lowers its hands from the locks.',
       'The House grows quiet. A way onward opens without pulling anyone through.',
-      say('The Keeper', 'I must let them answer.'),
-    ], 'You left space at the threshold. The Keeper stopped holding the passage shut, without pushing anyone through.'),
+      say('The Heart', 'I must let them answer.'),
+    ], 'You left space at the threshold. The Heart stopped holding the passage shut, without pushing anyone through.'),
   ]),
 });
 

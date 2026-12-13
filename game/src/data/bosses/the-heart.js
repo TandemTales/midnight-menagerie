@@ -1,8 +1,8 @@
 /**
- * The Keeper — the Heart of the House, and the end of the game. OWNER: enemies.
+ * The Heart — the Heart of the House, and the end of the game. OWNER: enemies.
  * Source of truth: docs/design/regions/17-heart.md §30–§57.
  *
- * "The Keeper is not a separate villain secretly controlling the house. The
+ * "The Heart is not a separate villain secretly controlling the house. The
  * Keeper is the house trying to speak in a shape the Kids can understand."
  *
  * Its belief is the culmination of every region: outside, things get lost, so
@@ -28,7 +28,7 @@
  *
  * ── WHAT MAKES THIS FIGHT DIFFERENT TO WRITE ────────────────────────────────
  *
- * Half of the Keeper's moves are kind. Let Me Help really does improve the
+ * Half of the Heart's moves are kind. Let Me Help really does improve the
  * Argument's gift. I Can Fix This heals it and the offer is genuine. If any of
  * that reads as a trap the fight has failed, because the player is supposed to
  * be able to see exactly why staying would be easier.
@@ -54,12 +54,12 @@ function punch(c) { return cnt(c, 'panic') + bossDmg(c); }
 /* ══ phase one — the four Sanctuary Locks (§32–§38) ══════════════════════════
  *
  * Real bodies rather than counters, because §32's whole premise is that the
- * player may attack EITHER the Keeper or a Lock, and that is not a choice if a
+ * player may attack EITHER the Heart or a Lock, and that is not a choice if a
  * Lock is a number on the boss. 24 Integrity each, no attacks of their own:
- * a Lock is a rule with Courage, exactly like Perfect Sanctuary's Systems.
+ * a Lock is a rule with Courage, exactly like Hearth Guardian's Systems.
  *
  * `onDeath` is where the trade happens — the player's benefit, and the Panic.
- * Both halves are on the LOCK rather than on the Keeper so that a Lock which
+ * Both halves are on the LOCK rather than on the Heart so that a Lock which
  * broke on its own at the phase transition can withhold the benefit, which is
  * §38's rule: "The player does not receive the Lock breaking benefit for Locks
  * they did not personally destroy."
@@ -85,12 +85,12 @@ function lock({ id, name, palette, lore, rule, benefit, install, onBreak }) {
        Keeper's, put FIVE House Rule cards down the left of the screen and
        buried the Companion portrait under them — found in a screenshot, not by
        any suite, because nothing measures how much of the screen a rule strip
-       eats. The Keeper prints ONE card listing whichever Locks are standing;
+       eats. The Heart prints ONE card listing whichever Locks are standing;
        the Lock's own name and Courage bar are on the Lock itself. */
     onSpawn(c) { if (install) install(c); },
 
     onDeath(c) {
-      const boss = allies(c).find(a => isAlive(a) && a.defId === 'keeper');
+      const boss = allies(c).find(a => isAlive(a) && a.defId === 'the-heart');
       if (boss) {
         const before = boss.counters?.panic || 0;
         if (boss.counters) boss.counters.panic = Math.min(4, before + 1);
@@ -122,8 +122,8 @@ function lock({ id, name, palette, lore, rule, benefit, install, onBreak }) {
 export const shelterLock = lock({
   id: 'shelter-lock', name: 'Shelter Lock',
   palette: ['#b9c4cc', '#7c8a94', '#374149'],
-  lore: 'A brass bolt the size of a child, driven through a door frame that is part of the Keeper.',
-  rule: 'While it holds, the Keeper gains 7 Guard at the start of its turn.',
+  lore: 'A brass bolt the size of a child, driven through a door frame that is part of the Heart.',
+  rule: 'While it holds, the Heart gains 7 Guard at the start of its turn.',
   benefit: 'gain 8 Guard now and 4 more at the start of your next turn.',
   onBreak(c) {
     c.block(c.player, 8);
@@ -135,12 +135,12 @@ export const shelterLock = lock({
 export const routineLock = lock({
   id: 'routine-lock', name: 'Routine Lock',
   palette: ['#c6bcd2', '#8a7fa0', '#3f3750'],
-  lore: 'A clock face with the hands welded in place, set into the Keeper’s shoulder.',
+  lore: 'A clock face with the hands welded in place, turning in the Heart’s orbit.',
   rule: "While it holds, your fourth Trick each turn costs 1 additional Nerve.",
   benefit: 'your next two Tricks this turn cost 1 less.',
   install(c) {
     // No `text`: `costRule` only announces when it is given one, and this rule
-    // is already printed on the Keeper's single Sanctuary Locks card. A second
+    // is already printed on the Heart's single Sanctuary Locks card. A second
     // card repeating the same sentence is the strip-clutter problem again.
     costRule(c, { id: 'routine-lock', name: 'Routine Lock', steps: [[4, 1]] });
   },
@@ -153,8 +153,8 @@ export const routineLock = lock({
 export const observationLock = lock({
   id: 'observation-lock', name: 'Observation Lock',
   palette: ['#cbd8c4', '#8ba081', '#3f4a39'],
-  lore: 'A window with no curtain, and nothing on the other side of it but more of the Keeper.',
-  rule: 'While it holds, playing 3 Tricks of one type in a turn gives the Keeper 7 Guard. Once each turn.',
+  lore: 'A window with no curtain, and nothing on the other side of it but more of the Heart.',
+  rule: 'While it holds, playing 3 Tricks of one type in a turn gives the Heart 7 Guard. Once each turn.',
   benefit: 'draw 2 Tricks.',
   onBreak(c) { c.playerDraw(2); c.say("You don't know everything.", 'good'); },
 });
@@ -163,7 +163,7 @@ export const returnLock = lock({
   id: 'return-lock', name: 'Return Lock',
   palette: ['#d8ccb4', '#a3906c', '#4b4132'],
   lore: 'A doormat, nailed down. Every route in this house eventually crosses it.',
-  rule: 'While it holds, ending your turn with unspent Nerve gives the Keeper 5 Guard.',
+  rule: 'While it holds, ending your turn with unspent Nerve gives the Heart 5 Guard.',
   benefit: 'gain 1 Nerve next turn.',
   onBreak(c) { c.applyStatus(c.player, 'i-know-where-im-going', 1); c.say("I know where I'm going.", 'good'); },
 });
@@ -243,7 +243,7 @@ const ARGUMENTS = [
   {
     id: 'belonging', name: 'Belonging',
     line: 'Everything you need is already here.',
-    text: 'Draw {g} additional Trick at the start of your turn. End the turn holding 2 or more and the Keeper gains 8 Guard.',
+    text: 'Draw {g} additional Trick at the start of your turn. End the turn holding 2 or more and the Heart gains 8 Guard.',
     gift(c, boosted) { c.playerDraw(boosted ? 2 : 1); },
     guard: [1, 2],
     /**
@@ -257,7 +257,7 @@ const ARGUMENTS = [
      */
     endTurn(c) {
       const held = c.handAtTurnEnd ? c.handAtTurnEnd() : 0;
-      // ARMED here, PAID at the Keeper's own turn start. Guard granted from
+      // ARMED here, PAID at the Heart's own turn start. Guard granted from
       // `onPlayerTurnEnd` is wiped a moment later by the enemy's own Guard wipe
       // (engine step 2 of the enemy turn), so this rule was dead a SECOND time
       // over: it read an emptied hand, and the 8 it would have granted could
@@ -288,14 +288,14 @@ function currentArgument(c) {
   return live[(mem(c).argAt || 0) % live.length];
 }
 
-function announceKeeper(c) {
+function announceHeart(c) {
   const m = mem(c);
   if (m.phase === 1) {
     const standing = locks(c).map(l => `${l.name} — ${LOCK_RULES[l.defId] || ''}`);
     c.announceRule({
-      id: `keeper:${c.self.id}`, name: `Sanctuary Locks · Panic ${cnt(c, 'panic')}`,
+      id: `the-heart:${c.self.id}`, name: `Sanctuary Locks · Panic ${cnt(c, 'panic')}`,
       text: `${standing.join('. ')}${standing.length ? '. ' : ''}`
-        + 'Break one and it hands you something and frightens the Keeper: each Panic is 1 more attack damage. At 350 Courage the rest snap on their own, with no benefit to you.',
+        + 'Break one and it hands you something and frightens the Heart: each Panic is 1 more attack damage. At 350 Courage the rest snap on their own, with no benefit to you.',
     });
     return;
   }
@@ -304,34 +304,34 @@ function announceKeeper(c) {
     const cur = currentArgument(c);
     const names = live.map(a => `${cur && a.id === cur.id ? '▸ ' : ''}${a.name}`).join(' · ');
     c.announceRule({
-      id: `keeper:${c.self.id}`, name: `House Arguments · Panic ${cnt(c, 'panic')}`,
+      id: `the-heart:${c.self.id}`, name: `House Arguments · Panic ${cnt(c, 'panic')}`,
       text: names
-        ? `${names}. ${cur ? cur.line + ' ' : ''}Satisfy two of Act (4 Tricks), Stand (12 Guard), Push (18 damage to the Keeper) or Choose (spend all Nerve) in one turn to reject the live Argument for good.`
+        ? `${names}. ${cur ? cur.line + ' ' : ''}Satisfy two of Act (4 Tricks), Stand (12 Guard), Push (18 damage to the Heart) or Choose (spend all Nerve) in one turn to reject the live Argument for good.`
         : 'Every Argument has been rejected.',
     });
     return;
   }
   c.announceRule({
-    id: `keeper:${c.self.id}`, name: 'Open Heart',
+    id: `the-heart:${c.self.id}`, name: 'Open Heart',
     text: 'It takes 15% more damage and can no longer recover Courage. Deal 25 damage in a turn and the Heart cracks for 5 more.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// The Keeper
+// The Heart
 // ═════════════════════════════════════════════════════════════════════════════
-export const keeper = {
-  id: 'keeper',
-  name: 'The Keeper',
+export const theHeart = {
+  id: 'the-heart',
+  name: 'The Heart',
   region: REGION,
   tier: 'boss',
   role: 'boss',
   hp: [SOLO_MAX, SOLO_MAX],
-  silhouette: 'keeper',
+  silhouette: 'the-heart',
   palette: ['#e8dcc8', '#9c7f56', '#2f3a4a'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 1.9,
-  lore: 'Warm wooden doors, blankets, brass keys and window glass in the shape of a very large animal. Its face is almost friendly. Small doors in its body open onto rooms you have already walked through.',
+  lore: 'Hardly a body at all: blue light, wooden beams, doors, blankets, windows, keys, pipes, wallpaper, portrait fragments, pet tags and threads of shadow, all orbiting one bright pulse. It is strangely comforting. Small doors in it open onto rooms you have already walked through.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -343,7 +343,7 @@ export const keeper = {
     for (const id of ['shelter-lock', 'routine-lock', 'observation-lock', 'return-lock']) {
       c.summon(id, {});
     }
-    announceKeeper(c);
+    announceHeart(c);
   },
 
   onTurnStart(c) {
@@ -368,11 +368,11 @@ export const keeper = {
     if (!arg) return;
     arg.gift(c, m.boosted === arg.id);
     m.boosted = null;
-    announceKeeper(c);
+    announceHeart(c);
   },
 
   /** A Lock broke: rewrite the one rule card so it lists what is left. */
-  onAllyDeath(c) { if (mem(c).phase === 1) announceKeeper(c); },
+  onAllyDeath(c) { if (mem(c).phase === 1) announceHeart(c); },
 
   /** Guard the player raised, for Stand — nothing else records it per turn. */
   onBoardEvent(c, ev) {
@@ -424,7 +424,7 @@ export const keeper = {
       } else if (liveArguments(c).length) {
         m.argAt = ((m.argAt || 0) + 1) % liveArguments(c).length;
       }
-      announceKeeper(c);
+      announceHeart(c);
     }
 
     if (m.phase === 3) {
@@ -507,14 +507,14 @@ export const keeper = {
         const m = mem(c);
         m.phase = 2;
         m.argAt = 0;
-        // "All remaining Locks break automatically. The Keeper gains 1 Panic for
+        // "All remaining Locks break automatically. The Heart gains 1 Panic for
         // each. The player does not receive the benefit." (§38.)
         for (const l of locks(c)) { (l.mem ||= {}).auto = true; c.despawn(l); }
         setCnt(c, 'panic', 4);
         clearCostRule(c, 'routine-lock');
         clearCostRule(c, 'come-back');
         c.say('It remembers every one of them.', 'warn');
-        announceKeeper(c);
+        announceHeart(c);
       },
     },
     'please-dont-go': {
@@ -530,7 +530,7 @@ export const keeper = {
         c.removeStatus(c.self, 'uncertain');
         c.applyStatus(c.self, 'open-heart', 1);
         c.say("Please don't go.", 'warn');
-        announceKeeper(c);
+        announceHeart(c);
       },
     },
 
@@ -667,12 +667,12 @@ export const keeper = {
 
 function locks(c) { return allies(c).filter(a => isAlive(a) && a.def?.lock); }
 
-/** The one-line rule each Lock enforces, for the Keeper's single rule card. */
+/** The one-line rule each Lock enforces, for the Heart's single rule card. */
 const LOCK_RULES = {
-  'shelter-lock': 'the Keeper gains 7 Guard each turn',
+  'shelter-lock': 'the Heart gains 7 Guard each turn',
   'routine-lock': 'your fourth Trick costs 1 more Nerve',
   'observation-lock': '3 Tricks of one type gives it 7 Guard',
   'return-lock': 'unspent Nerve gives it 5 Guard',
 };
 
-export const HEART_BOSSES = [keeper, shelterLock, routineLock, observationLock, returnLock];
+export const HEART_BOSSES = [theHeart, shelterLock, routineLock, observationLock, returnLock];

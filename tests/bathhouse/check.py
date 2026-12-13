@@ -17,16 +17,16 @@ player's — and every claim has a CONTROL:
   * Downpour really adds 2 to enemy attacks AND 2 to the player's Guard;
   * Steam really costs the player's first Attack 25% AND really draws them a
     Trick, and Drain really takes everyone's Guard including the enemy's;
-  * the Puddle Spirit really grows in Rain and really shrinks in Clear, and
+  * the Drain Shade really grows in Rain and really shrinks in Clear, and
     Small really takes 20% more while Large really hits for 3 more;
-  * the Steam Ghost really is halved in Steam and really is softer in Rain;
+  * the Bathrobe Shade really is halved in Steam and really is softer in Rain;
   * folding the Umbrella really strips Shelter, and less damage really does not;
   * every meter this region reduces on player damage really pays out at the
     START of the next turn, because paying at the end of the turn moved numbers
     the player had already committed against;
   * the Boiler's bands really run in both directions, and 0 really puts it out;
   * the Reflection really copies the category the player led with;
-  * and the Matron really has no correct Water Level — 0 is her damage window
+  * and the Grand Bath really has no correct Water Level — 0 is her damage window
     AND her best Bath Key, 3 is her Guard AND her weakest Undertow.
 
 Prints `RESULT: n passed, m failed`. Exit 0 only when m == 0.
@@ -167,10 +167,10 @@ async () => {
      player turn in between. What matters is that `prepareWeather` changes
      NOTHING and `openWeather` is the only thing that does. */
   const bh = await import('/game/src/data/enemies/bathhouse.js');
-  const e = make(['pipe-knocker', 'soap-sprite'], { seed: 5, hp: 700, energy: 99, deckMul: 4 });
+  const e = make(['steam-kettle', 'towel-caddy'], { seed: 5, hp: 700, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const k = tough(body(e, 'pipe-knocker'), 400);
-  const sprite = tough(body(e, 'soap-sprite'), 400);
+  const k = tough(body(e, 'steam-kettle'), 400);
+  const sprite = tough(body(e, 'towel-caddy'), 400);
   const ctx = e.enemyCtx(k, null);
   const before = e.field.weather;
   const promisedBefore = await promiseOf(e, sprite, 'slip-tackle');
@@ -191,7 +191,7 @@ async () => {
 # ── Wet: both halves, and it has to last the round ──────────────────────────
 WET = r"""
 async ([second]) => {
-  const e = make(['soap-sprite'], { seed: 8, hp: 700, energy: 99 });
+  const e = make(['towel-caddy'], { seed: 8, hp: 700, energy: 99 });
   await e.startCombat();
   e.applyStatus(e.player, 'wet', 1, { fresh: true });
   e.player._wetSpent = false;
@@ -209,9 +209,9 @@ async ([second]) => {
 # ── Downpour and Steam and Drain, on both sides ─────────────────────────────
 WEATHER_BOTH = r"""
 async ([w]) => {
-  const e = make(['soap-sprite'], { seed: 11, hp: 700, energy: 99, deckMul: 4 });
+  const e = make(['towel-caddy'], { seed: 11, hp: 700, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const s = tough(body(e, 'soap-sprite'), 400);
+  const s = tough(body(e, 'towel-caddy'), 400);
   await setWx(e, w);
   // enemy side: what does its 7-damage Slip Tackle promise now?
   s.pendingMove = null;
@@ -235,12 +235,12 @@ async ([w]) => {
 }
 """
 
-# ── Soap Sprite: Slippery only while Wet ────────────────────────────────────
+# ── Towel Caddy: Slippery only while Wet ────────────────────────────────────
 SOAP = r"""
 async ([wet]) => {
-  const e = make(['soap-sprite'], { seed: 13, hp: 700, energy: 99 });
+  const e = make(['towel-caddy'], { seed: 13, hp: 700, energy: 99 });
   await e.startCombat();
-  const s = tough(body(e, 'soap-sprite'), 400);
+  const s = tough(body(e, 'towel-caddy'), 400);
   if (wet) e.applyStatus(s, 'wet', 1, { fresh: true });
   else e.removeStatus(s, 'wet');
   await e.endTurn();                    // its own turn re-evaluates Slippery
@@ -251,12 +251,12 @@ async ([wet]) => {
 }
 """
 
-# ── Puddle Spirit: the Weather changes what it is ───────────────────────────
+# ── Drain Shade: the Weather changes what it is ───────────────────────────
 PUDDLE = r"""
 async ([w]) => {
-  const e = make(['puddle-spirit'], { seed: 17, hp: 700, energy: 99 });
+  const e = make(['drain-shade'], { seed: 17, hp: 700, energy: 99 });
   await e.startCombat();
-  const p = tough(body(e, 'puddle-spirit'), 400);
+  const p = tough(body(e, 'drain-shade'), 400);
   await setWx(e, w);
   const sizeBefore = p.counters.size;
   await e.endTurn();
@@ -280,13 +280,13 @@ async ([w]) => {
 # ── the ledgers pay at the START of the next turn ───────────────────────────
 LEDGER = r"""
 async ([who, amount]) => {
-  const map = { pipe: ['pipe-knocker', 'pressure'], tub: ['overflow', 'flood'] };
+  const map = { pipe: ['steam-kettle', 'pressure'], tub: ['water-bucket', 'flood'] };
   const [defId, key] = map[who];
   const e = make([defId], { seed: 19, hp: 900, energy: 99 });
   await e.startCombat();
   const a = tough(body(e, defId), 400);
   /* ONE setup turn, so the turn being measured is an ATTACK with a real number
-     on it. Two put the Pipe Knocker on Build Pressure, whose promise is 0 and
+     on it. Two put the Steam Kettle on Build Pressure, whose promise is 0 and
      whose +1 exactly cancelled the settle the probe was looking for. */
   await e.endTurn();
   const before = a.counters[key];
@@ -301,12 +301,12 @@ async ([who, amount]) => {
 }
 """
 
-# ── Steam Ghost ─────────────────────────────────────────────────────────────
+# ── Bathrobe Shade ─────────────────────────────────────────────────────────────
 GHOST = r"""
 async ([w]) => {
-  const e = make(['steam-ghost'], { seed: 23, hp: 700, energy: 99 });
+  const e = make(['bathrobe-shade'], { seed: 23, hp: 700, energy: 99 });
   await e.startCombat();
-  const g = tough(body(e, 'steam-ghost'), 400);
+  const g = tough(body(e, 'bathrobe-shade'), 400);
   /* It opens with Fog the Glass, which schedules Steam whatever the probe
      wanted — so give it a history and let it do something else. */
   g.history = ['fog-the-glass'];
@@ -327,13 +327,13 @@ async ([w]) => {
 }
 """
 
-# ── Umbrella Imp ────────────────────────────────────────────────────────────
+# ── Raincoat Ghost ────────────────────────────────────────────────────────────
 IMP = r"""
 async ([damage]) => {
-  const e = make(['umbrella-imp', 'puddle-spirit'], { seed: 29, hp: 900, energy: 99 });
+  const e = make(['raincoat-ghost', 'drain-shade'], { seed: 29, hp: 900, energy: 99 });
   await e.startCombat();
-  const imp = tough(body(e, 'umbrella-imp'), 400);
-  const friend = tough(body(e, 'puddle-spirit'), 400);
+  const imp = tough(body(e, 'raincoat-ghost'), 400);
+  const friend = tough(body(e, 'drain-shade'), 400);
   await setWx(e, 'rain');
   await e.endTurn();                    // Open Umbrella
   const sheltered = friend.hasStatus('sheltered');
@@ -347,12 +347,12 @@ async ([damage]) => {
 }
 """
 
-# ── Overflow's Flood 2 helps both sides ─────────────────────────────────────
+# ── Water Bucket's Flood 2 helps both sides ─────────────────────────────────────
 FLOOD = r"""
 async () => {
-  const e = make(['overflow'], { seed: 31, hp: 900, energy: 99 });
+  const e = make(['water-bucket'], { seed: 31, hp: 900, energy: 99 });
   await e.startCombat();
-  const o = tough(body(e, 'overflow'), 400);
+  const o = tough(body(e, 'water-bucket'), 400);
   await e.endTurn();
   o.counters.flood = 2;
   const bh = await import('/game/src/data/enemies/bathhouse.js');
@@ -408,9 +408,9 @@ async ([dealt]) => {
 # ── the Reflection copies what led ──────────────────────────────────────────
 MIRROR = r"""
 async ([mode]) => {
-  const e = make(['flooded-reflection'], { seed: 43, hp: 900, energy: 99, deckMul: 4 });
+  const e = make(['bath-mirror'], { seed: 43, hp: 900, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const m = tough(body(e, 'flooded-reflection'), 500);
+  const m = tough(body(e, 'bath-mirror'), 500);
   if (mode === 'damage') swing(e, m, 40);
   if (mode === 'guard') { e.player._wetSpent = true; e.gainBlock(e.player, 30, { reason: 'probe' }); }
   if (mode === 'draw') e.drawCards(4, 'probe-card');
@@ -420,12 +420,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Storm Bath's cycle and its offer ────────────────────────────────────
+# ── the Steam Attendant's cycle and its offer ────────────────────────────────────
 STORM = r"""
 async ([mode]) => {
-  const e = make(['storm-bath'], { seed: 47, hp: 900, energy: 99, deckMul: 6 });
+  const e = make(['steam-attendant'], { seed: 47, hp: 900, energy: 99, deckMul: 6 });
   await e.startCombat();
-  const s = tough(body(e, 'storm-bath'), 500);
+  const s = tough(body(e, 'steam-attendant'), 500);
   if (mode === 'cycle') {
     const seen = [e.field.weather];
     for (let i = 0; i < 10; i++) { await e.endTurn(); seen.push(e.field.pendingWeather || e.field.weather); }
@@ -443,12 +443,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Matron ──────────────────────────────────────────────────────────────
+# ── the Grand Bath ──────────────────────────────────────────────────────────────
 MATRON = r"""
 async ([mode, arg]) => {
-  const e = make(['drowned-matron'], { seed: 53, hp: 1200, energy: 99, deckMul: 4 });
+  const e = make(['grand-bath'], { seed: 53, hp: 1200, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const m = tough(body(e, 'drowned-matron'), 425);
+  const m = tough(body(e, 'grand-bath'), 425);
   const drain = body(e, 'bath-drain');
   const atk = { type: 'attack' };
 
@@ -571,7 +571,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -584,7 +584,7 @@ async def main(a):
               "the ladder walks the Bathhouse before the Heart", str(s["ladder"]))
         check(len(s["statuses"]) == 13, "every region status is registered",
               ", ".join(s["statuses"]))
-        check(len(s["offers"]) == 2, "both Storm Bath offers are real registered Tricks",
+        check(len(s["offers"]) == 2, "both Steam Attendant offers are real registered Tricks",
               ", ".join(s["offers"]))
 
         # ══ a Weather change is one turn ahead ══════════════════════════════
@@ -632,7 +632,7 @@ async def main(a):
               "Drain really takes EVERYONE's Guard, the enemy's included (§16)",
               json.dumps(drain))
 
-        # ══ Soap Sprite ═════════════════════════════════════════════════════
+        # ══ Towel Caddy ═════════════════════════════════════════════════════
         soapy = await page.evaluate(SOAP, [True])
         dry = await page.evaluate(SOAP, [False])
         check(soapy["slippery"] is True and soapy["first"] == 9 and soapy["second"] == 12,
@@ -641,11 +641,11 @@ async def main(a):
         check(dry["slippery"] is False and dry["first"] == 12,
               "CONTROL: dry it out and the defence really goes", json.dumps(dry))
 
-        # ══ Puddle Spirit ═══════════════════════════════════════════════════
+        # ══ Drain Shade ═══════════════════════════════════════════════════
         rain = await page.evaluate(PUDDLE, ["rain"])
         clearp = await page.evaluate(PUDDLE, ["clear"])
         check(rain["sizeAfter"] > rain["sizeBefore"],
-              "Rain really grows the Puddle Spirit every enemy turn (§5)", json.dumps(rain))
+              "Rain really grows the Drain Shade every enemy turn (§5)", json.dumps(rain))
         check(clearp["sizeAfter"] <= clearp["sizeBefore"],
               "CONTROL: Clear Weather really shrinks it instead", json.dumps(clearp))
         check(rain["smallTook"] == 24 and rain["midTook"] == 20,
@@ -667,9 +667,9 @@ async def main(a):
         check(pipe_no["afterEnemy"] >= pipe_no["before"],
               "CONTROL: 4 Courage really does not", json.dumps(pipe_no))
         check(tub["dealt"] == tub["promised"],
-              "and Overflow's Flood really behaves the same way (§9)", json.dumps(tub))
+              "and Water Bucket's Flood really behaves the same way (§9)", json.dumps(tub))
 
-        # ══ Steam Ghost ═════════════════════════════════════════════════════
+        # ══ Bathrobe Shade ═════════════════════════════════════════════════════
         fog = await page.evaluate(GHOST, ["steam"])
         wetg = await page.evaluate(GHOST, ["rain"])
         clearg = await page.evaluate(GHOST, ["clear"])
@@ -682,7 +682,7 @@ async def main(a):
         check(clearg["diffuse"] is False and clearg["condensed"] is False and clearg["first"] == 20,
               "CONTROL: clear air is neither", json.dumps(clearg))
 
-        # ══ Umbrella Imp ════════════════════════════════════════════════════
+        # ══ Raincoat Ghost ════════════════════════════════════════════════════
         held = await page.evaluate(IMP, [4])
         folded = await page.evaluate(IMP, [20])
         check(held["sheltered"] is True and held["dryUnder"] is True,
@@ -692,7 +692,7 @@ async def main(a):
               "answer to the enemy it is supporting", json.dumps(folded))
         check(held["stillSheltered"] is True, "CONTROL: 4 does not", json.dumps(held))
 
-        # ══ Overflow's Flood 2 ══════════════════════════════════════════════
+        # ══ Water Bucket's Flood 2 ══════════════════════════════════════════════
         fl = await page.evaluate(FLOOD)
         check(fl["flood"] == 2 and fl["playerGuard"] == 8 and fl["enemyGuard"] == 8,
               "Flood 2 really gives BOTH sides 3 more Guard (§9)", json.dumps(fl))
@@ -726,7 +726,7 @@ async def main(a):
               "CONTROL: 4 really takes none, and nothing moves mid-turn either way",
               json.dumps(cool4))
 
-        # ══ the Flooded Reflection ══════════════════════════════════════════
+        # ══ the Bath Mirror ══════════════════════════════════════════
         dmg = await page.evaluate(MIRROR, ["damage"])
         grd = await page.evaluate(MIRROR, ["guard"])
         drw = await page.evaluate(MIRROR, ["draw"])
@@ -743,7 +743,7 @@ async def main(a):
         check(crk["cracked"] is True,
               "and 22 damage while it is RAINING really cracks the glass", json.dumps(crk))
 
-        # ══ the Storm Bath ══════════════════════════════════════════════════
+        # ══ the Steam Attendant ══════════════════════════════════════════════════
         cyc = await page.evaluate(STORM, ["cycle"])
         offer = await page.evaluate(STORM, ["offer"])
         push = await page.evaluate(STORM, ["push"])
@@ -757,7 +757,7 @@ async def main(a):
         check(hold["held"] == 1,
               "CONTROL: Hold the Water really holds it instead", json.dumps(hold))
 
-        # ══ the Drowned Matron ══════════════════════════════════════════════
+        # ══ the Grand Bath ══════════════════════════════════════════════
         opens = await page.evaluate(MATRON, ["opens", 0])
         drg = await page.evaluate(MATRON, ["drainage", 0])
         calm = await page.evaluate(MATRON, ["calm", 4])
@@ -805,9 +805,9 @@ async def main(a):
         for enc_id, seed, turns, hp, bodies, label in [
             ("bh-14", 2, 40, 800, 3, "Scuffle 14 resolves a whole fight"),
             ("bh-scare-boiler", 3, 40, 800, 1, "the Boiler Bellower resolves a whole fight"),
-            ("bh-scare-mirror", 4, 40, 800, 1, "the Flooded Reflection resolves a whole fight"),
-            ("bh-scare-storm", 5, 40, 900, 1, "the Storm Bath resolves a whole fight"),
-            ("bh-boss", 6, 70, 1000, 3, "the Drowned Matron resolves a whole fight"),
+            ("bh-scare-mirror", 4, 40, 800, 1, "the Bath Mirror resolves a whole fight"),
+            ("bh-scare-storm", 5, 40, 900, 1, "the Steam Attendant resolves a whole fight"),
+            ("bh-boss", 6, 70, 1000, 3, "the Grand Bath resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

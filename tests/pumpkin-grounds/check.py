@@ -8,22 +8,22 @@ NEVER feel forced to let dangerous enemies mature". Both directions are checked
 here, and every claim has a CONTROL:
 
   * every Ripeness band really changes the number, in both directions — a Ripe
-    Pumpkin Pip really hits harder AND really takes 20% more;
+    Pumpkin Lantern really hits harder AND really takes 20% more;
   * a Harvest really pays out only at Ripe, and killing something early really
     is still allowed and really costs nothing but the reward;
-  * the Moonseed really cannot attack as a Seed and really takes 25% more;
+  * the Moonflower Trellis really cannot attack as a Seed and really takes 25% more;
   * the Scarecrow's own Haymaker really knocks it back to Half Built, so its
     Harvest window really closes as fast as it opens;
-  * 18 damage in one turn really cracks the Gourd Guard, and less really does
+  * 18 damage in one turn really cracks the Garden Gate, and less really does
     not — and the crack really lands at the START of the next turn, so nothing
     moves under a number the player has already been shown;
-  * the Vine Lantern's Flare really leaves it Dim, and Dim really is worth 5;
-  * the Harvest Hopper really cannot take a Tasty enemy below 1 Courage;
-  * the Gourd Knight's layers really are lines on one bar, and crossing one with
+  * the Field Lantern's Flare really leaves it Dim, and Dim really is worth 5;
+  * the Garden Gnome Statue really cannot take a Tasty enemy below 1 Courage;
+  * the Great Pumpkin Cart's layers really are lines on one bar, and crossing one with
     10 damage to spare really pays a Clean Cut;
   * a Crop really gets harder to remove as it ripens, and Bruising one really
     skips a growth;
-  * and the Harvest King really tells you which Crop it wants before you act,
+  * and the Harvest Effigy really tells you which Crop it wants before you act,
     really loses the turn if you take it first, and phase two really hands the
     player the whole patch at once.
 
@@ -142,9 +142,9 @@ async () => {
 # ── Ripeness in both directions, and Harvest ───────────────────────────────
 PIP = r"""
 async ([stage, kill]) => {
-  const e = make(['pumpkin-pip'], { seed: 5, hp: 700, energy: 99 });
+  const e = make(['pumpkin-lantern'], { seed: 5, hp: 700, energy: 99 });
   await e.startCombat();
-  const p = tough(body(e, 'pumpkin-pip'), 400);
+  const p = tough(body(e, 'pumpkin-lantern'), 400);
   p.counters.stage = stage;
   const bump = await promiseOf(e, p, 'pumpkin-bump');
   const took = swing(e, p, 20);
@@ -157,21 +157,21 @@ async ([stage, kill]) => {
 
 RIPENS = r"""
 async () => {
-  const e = make(['pumpkin-pip'], { seed: 7, hp: 700, energy: 99 });
+  const e = make(['pumpkin-lantern'], { seed: 7, hp: 700, energy: 99 });
   await e.startCombat();
-  const p = tough(body(e, 'pumpkin-pip'), 400);
+  const p = tough(body(e, 'pumpkin-lantern'), 400);
   const seen = [p.counters.stage];
   for (let i = 0; i < 3; i++) { await e.endTurn(); seen.push(p.counters.stage); }
   return { seen, hp: p.hp };
 }
 """
 
-# ── the Moonseed ───────────────────────────────────────────────────────────
+# ── the Moonflower Trellis ───────────────────────────────────────────────────────────
 SEEDLING = r"""
 async ([stage]) => {
-  const e = make(['moonseed'], { seed: 11, hp: 700, energy: 99 });
+  const e = make(['moonflower-trellis'], { seed: 11, hp: 700, energy: 99 });
   await e.startCombat();
-  const s = tough(body(e, 'moonseed'), 400);
+  const s = tough(body(e, 'moonflower-trellis'), 400);
   s.counters.stage = stage;
   s.pendingMove = null;
   e.refreshIntents('probe');
@@ -188,9 +188,9 @@ async ([stage]) => {
 # ── the Scarecrow ──────────────────────────────────────────────────────────
 SPROUT = r"""
 async ([mode]) => {
-  const e = make(['scarecrow-sprout'], { seed: 13, hp: 900, energy: 99 });
+  const e = make(['hay-bale-poltergeist'], { seed: 13, hp: 900, energy: 99 });
   await e.startCombat();
-  const s = tough(body(e, 'scarecrow-sprout'), 400);
+  const s = tough(body(e, 'hay-bale-poltergeist'), 400);
   if (mode === 'haymaker') {
     s.counters.stage = 2;
     s.pendingMove = null;
@@ -208,12 +208,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Gourd Guard ────────────────────────────────────────────────────────
+# ── the Garden Gate ────────────────────────────────────────────────────────
 GUARD = r"""
 async ([mode]) => {
-  const e = make(['gourd-guard'], { seed: 17, hp: 900, energy: 99 });
+  const e = make(['garden-gate'], { seed: 17, hp: 900, energy: 99 });
   await e.startCombat();
-  const g = tough(body(e, 'gourd-guard'), 400);
+  const g = tough(body(e, 'garden-gate'), 400);
   if (mode === 'soft') return { took: swing(e, g, 20) };
   g.counters.stage = 2;
   const promised = await promiseOf(e, g, 'gourd-bash');
@@ -229,12 +229,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Vine Lantern ───────────────────────────────────────────────────────
+# ── the Field Lantern ───────────────────────────────────────────────────────
 LANTERN = r"""
 async ([mode]) => {
-  const e = make(['vine-lantern'], { seed: 19, hp: 900, energy: 99 });
+  const e = make(['field-lantern'], { seed: 19, hp: 900, energy: 99 });
   await e.startCombat();
-  const l = tough(body(e, 'vine-lantern'), 400);
+  const l = tough(body(e, 'field-lantern'), 400);
   /* Its own Moonlight Drink adds a Glow on its turn, which the probe was
      reading as "the douse did nothing". Give it a history so it spits instead. */
   if (mode === 'douse' || mode === 'quiet') {
@@ -263,17 +263,17 @@ async ([mode]) => {
 }
 """
 
-# ── the Harvest Hopper ─────────────────────────────────────────────────────
+# ── the Garden Gnome Statue ─────────────────────────────────────────────────────
 HOPPER = r"""
 async () => {
-  /* A Moonseed and not a Pumpkin Pip. The Pip ripens past Ripe after every
+  /* A Moonflower Trellis and not a Pumpkin Lantern. The Pip ripens past Ripe after every
      single action, so by the time the Hopper looks for something to mark it is
      already Overripe — the probe was reading the Pip's own clock as a failure
      to mark. A Moon Bloom stays Ripe. */
-  const e = make(['harvest-hopper', 'moonseed'], { seed: 23, hp: 900, energy: 99 });
+  const e = make(['garden-gnome-statue', 'moonflower-trellis'], { seed: 23, hp: 900, energy: 99 });
   await e.startCombat();
-  const h = tough(body(e, 'harvest-hopper'), 400);
-  const pip = tough(body(e, 'moonseed'), 400);
+  const h = tough(body(e, 'garden-gnome-statue'), 400);
+  const pip = tough(body(e, 'moonflower-trellis'), 400);
   pip.counters.stage = 2;
   pip.hp = 8;
   /* Its plan was chosen while it was still a Seed, so without this it germinates
@@ -326,12 +326,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Gourd Knight ───────────────────────────────────────────────────────
+# ── the Great Pumpkin Cart ───────────────────────────────────────────────────────
 KNIGHT = r"""
 async ([mode]) => {
-  const e = make(['gourd-knight'], { seed: 31, hp: 900, energy: 99 });
+  const e = make(['great-pumpkin-cart'], { seed: 31, hp: 900, energy: 99 });
   await e.startCombat();
-  const k = body(e, 'gourd-knight');
+  const k = body(e, 'great-pumpkin-cart');
   if (mode === 'layers') {
     /* 100 damage at 40 Courage kills it, and a dead actor takes nothing from
        the next iteration — the probe was measuring three layers on a corpse. */
@@ -353,12 +353,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Great Root ─────────────────────────────────────────────────────────
+# ── the Rotting Gazebo ─────────────────────────────────────────────────────────
 ROOT = r"""
 async ([mode]) => {
-  const e = make(['great-root'], { seed: 37, hp: 900, energy: 99 });
+  const e = make(['rotting-gazebo'], { seed: 37, hp: 900, energy: 99 });
   await e.startCombat();
-  const r = tough(body(e, 'great-root'), 500);
+  const r = tough(body(e, 'rotting-gazebo'), 500);
   const crops = () => e.enemies.filter(x => /^(shield-gourd|spark-pumpkin|moon-melon)$/.test(String(x.defId)) && x.alive);
   const gourd = body(e, 'shield-gourd');
   if (mode === 'integrity') {
@@ -394,12 +394,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Harvest King ───────────────────────────────────────────────────────
+# ── the Harvest Effigy ───────────────────────────────────────────────────────
 KING = r"""
 async ([mode]) => {
-  const e = make(['harvest-king'], { seed: 41, hp: 1200, energy: 99, deckMul: 6 });
+  const e = make(['harvest-effigy'], { seed: 41, hp: 1200, energy: 99, deckMul: 6 });
   await e.startCombat();
-  const k = tough(body(e, 'harvest-king'), 445);
+  const k = tough(body(e, 'harvest-effigy'), 445);
   const crops = () => e.enemies.filter(x => /^(guard-gourd|king-spark|moon-squash|jumping-gourd)$/.test(String(x.defId)) && x.alive);
 
   if (mode === 'opens') {
@@ -514,7 +514,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -554,7 +554,7 @@ async def main(a):
         check(rip["hp"] < 400, "and Overripe really costs it Courage every turn",
               json.dumps(rip))
 
-        # ══ the Moonseed ════════════════════════════════════════════════════
+        # ══ the Moonflower Trellis ════════════════════════════════════════════════════
         seed = await page.evaluate(SEEDLING, [0])
         bloom = await page.evaluate(SEEDLING, [2])
         check(seed["move"] == "germinate" and seed["took"] == 25,
@@ -577,7 +577,7 @@ async def main(a):
         check(quiet["after"] == 1, "CONTROL: 4 damage really does not delay it",
               json.dumps(quiet))
 
-        # ══ the Gourd Guard ═════════════════════════════════════════════════
+        # ══ the Garden Gate ═════════════════════════════════════════════════
         soft = await page.evaluate(GUARD, ["soft"])
         crack = await page.evaluate(GUARD, ["crack"])
         chip = await page.evaluate(GUARD, ["chip"])
@@ -593,7 +593,7 @@ async def main(a):
         check(chip["after"]["cracked"] is False, "CONTROL: 6 damage really does not crack it",
               json.dumps(chip))
 
-        # ══ the Vine Lantern ════════════════════════════════════════════════
+        # ══ the Field Lantern ════════════════════════════════════════════════
         flare = await page.evaluate(LANTERN, ["flare"])
         douse = await page.evaluate(LANTERN, ["douse"])
         quietl = await page.evaluate(LANTERN, ["quiet"])
@@ -610,7 +610,7 @@ async def main(a):
               "HARVEST: killing it at 3 Glow before the Flare really discounts your next Attack",
               json.dumps(harv))
 
-        # ══ the Harvest Hopper ══════════════════════════════════════════════
+        # ══ the Garden Gnome Statue ══════════════════════════════════════════════
         hop = await page.evaluate(HOPPER)
         check(hop["tasty"] is True, "it really marks a Ripe enemy Tasty (§8)", json.dumps(hop))
         check(hop["pipAlive"] is True and hop["pipHp"] >= 1,
@@ -637,7 +637,7 @@ async def main(a):
               "and killing it under the Harvest Moon really pays the bigger Harvest",
               json.dumps(reap))
 
-        # ══ the Gourd Knight ════════════════════════════════════════════════
+        # ══ the Great Pumpkin Cart ════════════════════════════════════════════════
         layers = await page.evaluate(KNIGHT, ["layers"])
         clean = await page.evaluate(KNIGHT, ["clean"])
         scrape = await page.evaluate(KNIGHT, ["scrape"])
@@ -656,7 +656,7 @@ async def main(a):
         check(clean["move"] == "shell-burst",
               "and crossing really makes it Shell Burst", json.dumps(clean))
 
-        # ══ the Great Root ══════════════════════════════════════════════════
+        # ══ the Rotting Gazebo ══════════════════════════════════════════════════
         integ = await page.evaluate(ROOT, ["integrity"])
         bruise = await page.evaluate(ROOT, ["bruise"])
         rharv = await page.evaluate(ROOT, ["harvest"])
@@ -673,7 +673,7 @@ async def main(a):
               "and leaving one Overripe really empties the plot for the Root instead",
               json.dumps(rot))
 
-        # ══ the Harvest King ════════════════════════════════════════════════
+        # ══ the Harvest Effigy ════════════════════════════════════════════════
         opens = await page.evaluate(KING, ["opens"])
         mark = await page.evaluate(KING, ["mark"])
         steal = await page.evaluate(KING, ["steal"])
@@ -698,9 +698,9 @@ async def main(a):
         for enc_id, seed, turns, hp, bodies, label in [
             ("pk-14", 2, 40, 800, 3, "Scuffle 14 resolves a whole fight"),
             ("pk-scare-moon", 3, 40, 900, 1, "the Moon Scarecrow resolves a whole fight"),
-            ("pk-scare-knight", 4, 40, 900, 1, "the Gourd Knight resolves a whole fight"),
-            ("pk-scare-root", 5, 40, 900, 4, "the Great Root resolves a whole fight"),
-            ("pk-boss", 6, 70, 1000, 5, "the Harvest King resolves a whole fight"),
+            ("pk-scare-knight", 4, 40, 900, 1, "the Great Pumpkin Cart resolves a whole fight"),
+            ("pk-scare-root", 5, 40, 900, 4, "the Rotting Gazebo resolves a whole fight"),
+            ("pk-boss", 6, 70, 1000, 5, "the Harvest Effigy resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

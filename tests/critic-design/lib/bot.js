@@ -194,7 +194,7 @@ async function step(e, uid, targetId) {
  * Can this body actually hurt anybody?
  *
  * `residual` pays a flat 34 for every body that stops being alive, and it paid
- * it for the Drowned Matron's Drain: one move, `Intent.SLEEP`, `effect() {}`,
+ * it for the Grand Bath's Drain: one move, `Intent.SLEEP`, `effect() {}`,
  * re-summoned by her whenever it is repaired. Killing a 25-Courage Drain scored
  * 34 + 0.15x25 = 37.75 against 3.75 for hitting HER for the same 25, so the bot
  * farmed a sleeping fixture ten to one and never touched the boss - twice
@@ -271,11 +271,11 @@ function residual(s, before, pool, seat = null) {
      Paying the KILL bonus on threats only (above) stopped the bot scoring 34
      for a sleeping 25-Courage Drain, but this term still paid it 0.15 a point
      for chipping one, and a fixture is strictly better value per point than the
-     boss standing behind it: the Drowned Matron raises 9.1 Guard a turn, which
+     boss standing behind it: the Grand Bath raises 9.1 Guard a turn, which
      comes off `hp` before Courage does, while her fixtures carry none.
      MEASURED, seed 572058, competentTurn, three companions:
        truffle 42t  bath-drain 48% of all damage   marmalade 46t  60%
-       bones   54t  bath-drain 51%                 Matron ends at 71% each time
+       bones   54t  bath-drain 51%                 Grand Bath ends at 71% each time
      Half of the deck's entire output went into an 18-Courage grate that does
      nothing and repairs itself. `before.threatHp` falls back to `enemyHp` so a
      caller that predates the field is unchanged. */

@@ -10,7 +10,7 @@
  *
  * "Its philosophy is: NOTHING IS RUINED IF SOMETHING ELSE CAN GROW FROM IT. The
  * danger is that it refuses to recognise when something wants to remain itself."
- * Which is the mansion's whole error stated from the other end — the Keeper
+ * Which is the mansion's whole error stated from the other end — the Heart
  * wants to preserve you, this one wants to compost you, and neither asks.
  *
  * ── THE PLAYER DRIVES A SECOND CLOCK ────────────────────────────────────────

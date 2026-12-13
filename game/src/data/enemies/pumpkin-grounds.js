@@ -13,7 +13,7 @@
  * §1 gives four stages — Seed, Growing, Ripe, Overripe — and every enemy here
  * reads its own stage for its damage, its vulnerability, or both. It is a
  * COUNTER rather than a status because writing a counter calls `refreshIntents`:
- * the moment a Pumpkin Pip ripens, the number over its head changes in front of
+ * the moment a Pumpkin Lantern ripens, the number over its head changes in front of
  * the player, and the 20% vulnerability it just picked up is on the board before
  * they decide whether to spend the turn on it.
  *
@@ -28,7 +28,7 @@
  *
  * ── EVERY METER THE PLAYER'S DAMAGE MOVES SETTLES AT THE TOP OF THE TURN ────
  *
- * The Gourd Guard's Crack, the Vine Lantern's Glow and the Scarecrow's delay are
+ * The Garden Gate's Crack, the Field Lantern's Glow and the Scarecrow's delay are
  * all "if it loses N Courage during one player turn", and all three would
  * otherwise land in `onPlayerTurnEnd` — after the intent was drawn and before
  * the enemy acts, which is where the Bathhouse found five of these and the audit
@@ -76,7 +76,7 @@ export function settleRipeLedger(c, need, onPay) {
  *
  * "That effect occurs only if the target is destroyed WHILE RIPE." Called from
  * every `onDeath` in the region, and the `when` predicate is what lets the
- * Gourd Guard ask for its own two-condition window without a second mechanism.
+ * Garden Gate ask for its own two-condition window without a second mechanism.
  */
 export function harvest(c, when, reward, line) {
   if (!when(c)) return false;
@@ -101,8 +101,8 @@ export const PUMPKIN_STATUSES = [
     /* 'Split Rind' and not 'Cracked': the Ballroom already ships a Cracked, and
        two chips reading the same word on one portrait mean two things.
        `tests/status-names/check.py` is the gate that says so. */
-    id: 'cracked-shell', name: 'Split Rind', kind: 'debuff', icon: 'pumpkin',
-    desc: 'The shell is split. It takes 20% more damage until its next turn.',
+    id: 'cracked-shell', name: 'Sprung Latch', kind: 'debuff', icon: 'pumpkin',
+    desc: 'The latch is sprung. It takes 20% more damage until its next turn.',
     decay: 'enemyTurnEnd', stacks: false, max: 1,
     hooks: { modifyDamageTaken: (amt) => Math.ceil(amt * 1.2) },
   },
@@ -120,13 +120,13 @@ export const PUMPKIN_STATUSES = [
   {
     /** §8. The Hopper wants the same thing the player does. */
     id: 'tasty', name: 'Tasty', kind: 'debuff', icon: 'frog',
-    desc: 'Ripe, and the Harvest Hopper has noticed. It will eat 6 Courage off this rather than let you have it.',
+    desc: 'Ripe, and the Garden Gnome Statue has noticed. It will dig 6 Courage out of this rather than let you have it.',
     decay: 'never', stacks: false, max: 1,
   },
   {
     /** §8. */
     id: 'full-belly', name: 'Full Belly', kind: 'buff', icon: 'frog',
-    desc: 'It has eaten {n} harvests. Each is worth 2 attack damage, and at 3 the next one is a Big Hop.',
+    desc: 'It has carried off {n} harvests. Each is worth 2 attack damage, and at 3 the next one is a Ceramic Belly Flop.',
     decay: 'never', stacks: true, max: 3,
   },
   {
@@ -162,8 +162,8 @@ export const PUMPKIN_STATUSES = [
 /* ══ Crops ══════════════════════════════════════════════════════════════════ */
 
 /**
- * §15 and §18's Crops, as one factory used by both the Great Root and the
- * Harvest King.
+ * §15 and §18's Crops, as one factory used by both the Rotting Gazebo and the
+ * Harvest Effigy.
  *
  * A Crop is a body in a Plot with a stage and its own Integrity, and §18 makes
  * the Integrity depend on the stage — 6 as a Seed, 10 Growing, 15 Ripe. Growing
@@ -271,20 +271,20 @@ function fitIntegrity(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 1. Pumpkin Pip — the cleanest possible introduction (§3)
+ * 1. Pumpkin Lantern — the cleanest possible introduction (§3)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const pumpkinPip = {
-  id: 'pumpkin-pip',
-  name: 'Pumpkin Pip',
+export const pumpkinLantern = {
+  id: 'pumpkin-lantern',
+  name: 'Pumpkin Lantern',
   region: REGION,
   tier: 'normal',
   role: 'ripener',
   hp: [26, 26],
-  silhouette: 'pumpkin-pip',
+  silhouette: 'pumpkin-lantern',
   palette: ['#d4823a', '#f0b06a', '#2a1608'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.5,
-  lore: 'A tiny pumpkin with frog legs. It begins barely larger than an apple.',
+  lore: 'A carved pumpkin lantern that rolls and floats about with a supernatural glow inside. It starts small and dim, and brightens as it ripens.',
 
   onSpawn(c) { setCnt(c, 'stage', GROWING); announcePip(c); },
   onPlayerTurnStart(c) { announcePip(c); },
@@ -307,21 +307,21 @@ export const pumpkinPip = {
 
   moves: {
     'pumpkin-bump': {
-      id: 'pumpkin-bump', name: 'Pumpkin Bump', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'pumpkin-bump', name: 'Roll Into You', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => pipDmg(c, 7),
-      tell: 'It hops into your shins.',
+      tell: 'It rolls into your shins.',
       effect(c) { hitPlayer(c, pipDmg(c, 7)); },
     },
     'little-hop': {
-      id: 'little-hop', name: 'Little Hop', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 5,
+      id: 'little-hop', name: 'Bounce', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 5,
       damageFn: (c) => pipDmg(c, 5),
       tell: 'Up, across, and down on you.',
       effect(c) { hitPlayer(c, pipDmg(c, 5)); c.block(c.self, 5); },
     },
     'squishy-slam': {
-      id: 'squishy-slam', name: 'Squishy Slam', intent: Intent.ATTACK_BIG, damage: 11, hits: 1,
+      id: 'squishy-slam', name: 'Burst of Light', intent: Intent.ATTACK_BIG, damage: 11, hits: 1,
       damageFn: (c) => pipDmg(c, 11),
-      tell: 'It is past its best and it knows it.',
+      tell: 'It is past its best, and all its light comes out at once.',
       effect(c) { hitPlayer(c, pipDmg(c, 11)); c.loseHp(c.self, 2); },
     },
   },
@@ -360,20 +360,20 @@ function announcePip(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 2. Moonseed — a helpless thing you may want to let grow (§4)
+ * 2. Moonflower Trellis — a helpless thing you may want to let grow (§4)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const moonseed = {
-  id: 'moonseed',
-  name: 'Moonseed',
+export const moonflowerTrellis = {
+  id: 'moonflower-trellis',
+  name: 'Moonflower Trellis',
   region: REGION,
   tier: 'normal',
   role: 'grower',
   hp: [30, 30],
-  silhouette: 'moonseed',
+  silhouette: 'moonflower-trellis',
   palette: ['#c8d4ea', '#8a9ab8', '#161c28'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.55,
-  lore: 'A glowing silver seed floats slightly above the soil. Tiny roots trail beneath it.',
+  lore: 'A tall trellis covered in pale flowers. It turns and glides, and every blossom turns to follow you.',
 
   onSpawn(c) { setCnt(c, 'stage', SEED); announceSeed(c); },
   onPlayerTurnStart(c) { announceSeed(c); },
@@ -391,14 +391,14 @@ export const moonseed = {
 
   moves: {
     germinate: {
-      id: 'germinate', name: 'Germinate', intent: Intent.DEFEND_BUFF, block: 5,
-      tell: 'It puts down another root.',
+      id: 'germinate', name: 'Climb Higher', intent: Intent.DEFEND_BUFF, block: 5,
+      tell: 'It climbs another rung of itself.',
       effect(c) { c.block(c.self, 5); ripen(c); announceSeed(c); },
     },
     moonbeam: {
-      id: 'moonbeam', name: 'Moonbeam', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'moonbeam', name: 'Blossoms Turn', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + (cnt(c, 'stage') >= RIPE ? 4 : 0),
-      tell: 'A thin line of cold light.',
+      tell: 'Every blossom turns to you, and the light off them is cold.',
       effect(c) { hitPlayer(c, 7 + (cnt(c, 'stage') >= RIPE ? 4 : 0)); },
     },
     'silver-bloom': {
@@ -434,7 +434,7 @@ function announceSeed(c) {
     id: `seed:${c.self.id}`,
     name: s === SEED ? 'SEED' : s === GROWING ? 'GROWING' : 'MOON BLOOM',
     text: (s === SEED ? 'A Seed cannot attack at all and takes 25% MORE damage. It is free to kill right now. '
-      : s === GROWING ? 'Growing. No modifier either way, and it is one Germinate from blooming. '
+      : s === GROWING ? 'Growing. No modifier either way, and it is one Climb Higher from blooming. '
         : 'Moon Bloom: its attacks hit for 4 more and it gains 5 Guard every turn. ')
       + 'HARVEST: kill it while it is a Moon Bloom and you draw an extra Trick next turn. '
       + 'That is the whole question — a free kill now, or a stronger enemy and a card later.',
@@ -442,20 +442,20 @@ function announceSeed(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 3. Scarecrow Sprout — it builds itself out of the dirt (§5)
+ * 3. Hay Bale Poltergeist — it builds itself out of the dirt (§5)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const scarecrowSprout = {
-  id: 'scarecrow-sprout',
-  name: 'Scarecrow Sprout',
+export const hayBalePoltergeist = {
+  id: 'hay-bale-poltergeist',
+  name: 'Hay Bale Poltergeist',
   region: REGION,
   tier: 'normal',
   role: 'builder',
   hp: [40, 40],
-  silhouette: 'scarecrow-sprout',
+  silhouette: 'hay-bale-poltergeist',
   palette: ['#b9995c', '#6f5a34', '#221a0c'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 0.8,
-  lore: 'A little straw bundle sticks out of the dirt. Each turn it grows more limbs.',
+  lore: 'A compact hay bale that slides and hops about while its twine loosens and straw spirals round it. Each turn it spins itself bigger.',
 
   onSpawn(c) { setCnt(c, 'stage', SEED); mem(c).hpAtStart = c.self.hp; announceSprout(c); },
 
@@ -463,14 +463,14 @@ export const scarecrowSprout = {
 
   /**
    * §5: "If it loses at least 14 Courage during one player turn, delay its NEXT
-   * Grow an Arm by one action."
+   * Spin More Straw by one action."
    *
    * The only ledger in this region that settles at the END of the player's turn,
    * and it is deliberate. The rest settle at the top of the next turn because
    * they move a number the player has already been shown; this one moves nothing
-   * of the kind. Grow an Arm's intent is 6 Guard whether it is delayed or not,
+   * of the kind. Spin More Straw's intent is 6 Guard whether it is delayed or not,
    * and the stage it would have reached only changes numbers a turn later. Held
-   * to the start of the next turn instead it would delay the SECOND Grow an Arm,
+   * to the start of the next turn instead it would delay the SECOND Spin More Straw,
    * which is not what §5 says and not what the player would expect from a limb
    * they just knocked off.
    */
@@ -492,17 +492,17 @@ export const scarecrowSprout = {
 
   moves: {
     'twig-swipe': {
-      id: 'twig-swipe', name: 'Twig Swipe', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'twig-swipe', name: 'Straw Swipe', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => sproutDmg(c, 7),
-      tell: 'One arm, and not much of it.',
+      tell: 'A twist of straw, and not much of it.',
       effect(c) { hitPlayer(c, sproutDmg(c, 7)); },
     },
     'grow-an-arm': {
-      id: 'grow-an-arm', name: 'Grow an Arm', intent: Intent.DEFEND_BUFF, block: 6,
-      tell: 'It pulls another limb out of the soil.',
+      id: 'grow-an-arm', name: 'Spin More Straw', intent: Intent.DEFEND_BUFF, block: 6,
+      tell: 'It spins more straw round itself.',
       effect(c) {
         c.block(c.self, 6);
-        if (mem(c).delayed) { mem(c).delayed = 0; c.say('It gets nothing new out of the ground.', 'good'); }
+        if (mem(c).delayed) { mem(c).delayed = 0; c.say('It gets no new straw out of it.', 'good'); }
         else ripen(c);
         announceSprout(c);
       },
@@ -517,7 +517,7 @@ export const scarecrowSprout = {
            falls off." Its own best move is what un-ripens it, which is why the
            Harvest window closes as fast as it opens. */
         setCnt(c, 'stage', GROWING);
-        c.say('An arm goes with it.', 'info');
+        c.say('Some of the straw goes with it.', 'info');
         announceSprout(c);
       },
     },
@@ -533,7 +533,7 @@ export const scarecrowSprout = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 5) {
       h.flags.delayAt = 18;
-      h.notes.push('Haunt 5: it takes 18 Courage in a turn to knock a limb off, not 14.');
+      h.notes.push('Haunt 5: it takes 18 Courage in a turn to knock some straw off, not 14.');
     }
     return h;
   },
@@ -548,30 +548,30 @@ function announceSprout(c) {
   const s = cnt(c, 'stage');
   c.announceRule({
     id: `sprout:${c.self.id}`,
-    name: s === SEED ? 'SPROUT' : s === GROWING ? 'HALF BUILT' : 'SCARECROW',
-    text: (s === SEED ? 'Sprout: 6 Guard every turn and 2 less damage. '
-      : s === GROWING ? 'Half Built: ordinary numbers, one arm from finished. '
-        : 'Scarecrow: 3 more damage, and its Haymaker is 14 — but the swing costs it an arm and puts it back to Half Built. ')
-      + `Take ${flag(c, 'delayAt', 14)} Courage off it in one turn and its next Grow an Arm does nothing. `
-      + 'HARVEST: kill it in full Scarecrow form and you gain a Nerve next turn.',
+    name: s === SEED ? 'LOOSE BALE' : s === GROWING ? 'HALF SPUN' : 'FULL BALE',
+    text: (s === SEED ? 'Loose Bale: 6 Guard every turn and 2 less damage. '
+      : s === GROWING ? 'Half Spun: ordinary numbers, one more spin from finished. '
+        : 'Full Bale: 3 more damage, and its Haymaker is 14 — but the swing costs it straw and puts it back to Half Spun. ')
+      + `Take ${flag(c, 'delayAt', 14)} Courage off it in one turn and its next Spin More Straw does nothing. `
+      + 'HARVEST: kill it as a Full Bale and you gain a Nerve next turn.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 4. Gourd Guard — let it harden, then crack it (§6)
+ * 4. Garden Gate — let it harden, then crack it (§6)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const gourdGuard = {
-  id: 'gourd-guard',
-  name: 'Gourd Guard',
+export const gardenGate = {
+  id: 'garden-gate',
+  name: 'Garden Gate',
   region: REGION,
   tier: 'normal',
   role: 'hardener',
   hp: [43, 43],
-  silhouette: 'gourd-guard',
+  silhouette: 'garden-gate',
   palette: ['#c07a34', '#6a4520', '#221208'],
   shape: { body: 'squat', limbs: 2, eyes: 0 },
   scale: 0.95,
-  lore: 'A huge pumpkin grows around a suit of wooden garden armour.',
+  lore: 'A decorative moon garden gate gliding upright, while its latch and vines move by themselves.',
 
   onSpawn(c) { setCnt(c, 'stage', SEED); mem(c).hpAtStart = c.self.hp; announceGuard(c); },
 
@@ -584,7 +584,7 @@ export const gourdGuard = {
       if (cnt(c, 'stage') < RIPE) return;
       setCnt(c, 'stage', GROWING);
       c.applyStatus(c.self, 'cracked-shell', 1, { fresh: true });
-      c.say('The shell splits right across. It is wide open.', 'good');
+      c.say('The latch springs. It swings wide open.', 'good');
     });
     announceGuard(c);
   },
@@ -601,19 +601,19 @@ export const gourdGuard = {
 
   moves: {
     'gourd-bash': {
-      id: 'gourd-bash', name: 'Gourd Bash', intent: Intent.ATTACK, damage: 9, hits: 1,
+      id: 'gourd-bash', name: 'Gate Swing', intent: Intent.ATTACK, damage: 9, hits: 1,
       damageFn: (c) => 9 + (cnt(c, 'stage') >= RIPE ? 2 : 0),
-      tell: 'It leads with the whole front of itself.',
+      tell: 'It swings itself open, hard, into you.',
       effect(c) { hitPlayer(c, 9 + (cnt(c, 'stage') >= RIPE ? 2 : 0)); },
     },
     harden: {
-      id: 'harden', name: 'Harden', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'The rind thickens where you have been hitting it.',
+      id: 'harden', name: 'Latch Fast', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'The latch drops shut where you have been hitting it.',
       effect(c) { c.block(c.self, 8); ripen(c); announceGuard(c); },
     },
     'stem-shield': {
-      id: 'stem-shield', name: 'Stem Shield', intent: Intent.DEFEND, block: 13,
-      tell: 'It gets the stem between you and the rest of it.',
+      id: 'stem-shield', name: 'Vines Across', intent: Intent.DEFEND, block: 13,
+      tell: 'Vines knit across the bars between you and it.',
       effect(c) { c.block(c.self, 13); },
     },
   },
@@ -626,7 +626,7 @@ export const gourdGuard = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 6) {
       h.flags.crackAt = 22;
-      h.notes.push('Haunt 6: it takes 22 Courage in a turn to crack the shell, not 18.');
+      h.notes.push('Haunt 6: it takes 22 Courage in a turn to spring the latch, not 18.');
     }
     return h;
   },
@@ -637,31 +637,31 @@ function announceGuard(c) {
   const cracked = c.has('cracked-shell', c.self);
   c.announceRule({
     id: `gourd:${c.self.id}`,
-    name: cracked ? 'CRACKED' : s === SEED ? 'SOFT' : s === GROWING ? 'FIRM' : 'HARDENED',
-    text: (cracked ? 'Split open: 20% MORE damage until its next turn. This is the window. '
+    name: cracked ? 'SPRUNG' : s === SEED ? 'SOFT' : s === GROWING ? 'FIRM' : 'HARDENED',
+    text: (cracked ? 'Sprung open: 20% MORE damage until its next turn. This is the window. '
       : s === SEED ? 'Soft: 15% MORE damage. Easy now, and worth nothing later. '
-        : s === GROWING ? 'Firm: no modifier. It hardens again on its next Harden. '
+        : s === GROWING ? 'Firm: no modifier. It hardens again on its next Latch Fast. '
           : 'Hardened: 7 Guard every turn and 2 more damage. ')
-      + `Take ${flag(c, 'crackAt', 18)} damage off it in ONE turn while Hardened and the shell cracks. `
-      + 'HARVEST: kill it while it is Cracked and you gain 8 Guard. Letting it harden first is the point.',
+      + `Take ${flag(c, 'crackAt', 18)} damage off it in ONE turn while Hardened and the latch springs. `
+      + 'HARVEST: kill it while it is Sprung and you gain 8 Guard. Letting it harden first is the point.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 5. Vine Lantern — three answers, none of them wrong (§7)
+ * 5. Field Lantern — three answers, none of them wrong (§7)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const vineLantern = {
-  id: 'vine-lantern',
-  name: 'Vine Lantern',
+export const fieldLantern = {
+  id: 'field-lantern',
+  name: 'Field Lantern',
   region: REGION,
   tier: 'normal',
   role: 'charger',
   hp: [35, 35],
-  silhouette: 'vine-lantern',
+  silhouette: 'field-lantern',
   palette: ['#e8a13c', '#7a4a12', '#1f1206'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.7,
-  lore: 'A jack o\' lantern hangs from a supernatural vine. Its internal light grows brighter as the fruit ripens.',
+  lore: 'A tall iron garden lantern that walks and slides on its base. A moonlit flame flickers inside, brighter the more moonlight it drinks.',
 
   onSpawn(c) { setCnt(c, 'glow', 0); mem(c).hpAtStart = c.self.hp; announceLantern(c); },
 
@@ -683,17 +683,17 @@ export const vineLantern = {
   moves: {
     'moonlight-drink': {
       id: 'moonlight-drink', name: 'Moonlight Drink', intent: Intent.DEFEND_BUFF, block: 6,
-      tell: 'It turns its face up and takes some in.',
+      tell: 'It turns its glass up to the moon and takes some in.',
       effect(c) { c.block(c.self, 6); addCnt(c, 'glow', 1, 3, 0); announceLantern(c); },
     },
     'lantern-spit': {
-      id: 'lantern-spit', name: 'Lantern Spit', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'lantern-spit', name: 'Flicker', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + 2 * cnt(c, 'glow'),
-      tell: 'A mouthful of it, straight at you.',
+      tell: 'Its flame flickers out, straight at you.',
       effect(c) { hitPlayer(c, 6 + 2 * cnt(c, 'glow')); },
     },
     'pumpkin-flare': {
-      id: 'pumpkin-flare', name: 'Pumpkin Flare', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
+      id: 'pumpkin-flare', name: 'Moon Flare', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
       applies: [{ id: 'dim', stacks: 1, to: 'self' }],
       tell: 'Everything it has been storing, all at once.',
       effect(c) {
@@ -726,7 +726,7 @@ function announceLantern(c) {
   c.announceRule({
     id: `lantern:${c.self.id}`,
     name: `GLOW ${g} / 3`,
-    text: `Lantern Spit hits for 2 more per Glow — ${6 + 2 * g} right now. At 3 it Flares for 15 and goes Dim, `
+    text: `Flicker hits for 2 more per Glow — ${6 + 2 * g} right now. At 3 it Flares for 15 and goes Dim, `
       + 'and a Dim lantern takes 5 more from your next Attack. '
       + `Take ${flag(c, 'douseAt', 12)} Courage off it in one turn and a Glow goes out. `
       + 'HARVEST: kill it at 3 Glow BEFORE the Flare and your next Attack costs 1 less. '
@@ -735,23 +735,23 @@ function announceLantern(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 6. Harvest Hopper — it wants what you want (§8)
+ * 6. Garden Gnome Statue — it wants what you want (§8)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const harvestHopper = {
-  id: 'harvest-hopper',
-  name: 'Harvest Hopper',
+export const gardenGnomeStatue = {
+  id: 'garden-gnome-statue',
+  name: 'Garden Gnome Statue',
   region: REGION,
   tier: 'normal',
   role: 'thief',
   hp: [38, 38],
-  silhouette: 'harvest-hopper',
+  silhouette: 'garden-gnome-statue',
   palette: ['#7a9a4a', '#435c26', '#141d0c'],
   shape: { body: 'squat', limbs: 4, eyes: 2 },
   scale: 0.75,
-  lore: 'A large frog like creature with a tiny straw hat. It leaps from pumpkin to pumpkin looking for whatever is ready to eat.',
+  lore: 'A ceramic garden gnome that steps off its plinth when nobody is looking and gets into trouble, mostly in the pumpkin beds, with a tiny shovel.',
 
   /**
-   * §8: "Whenever another enemy becomes Ripe, Harvest Hopper marks it as Tasty.
+   * §8: "Whenever another enemy becomes Ripe, Garden Gnome Statue marks it as Tasty.
    * Only one Tasty target at a time."
    *
    * Marked at the top of the player's turn rather than the instant something
@@ -778,31 +778,31 @@ export const harvestHopper = {
         c.block(c.self, 6);
         const meal = tastyOf(c);
         if (meal) {
-          /* §12: "Harvest Hopper cannot reduce a Tasty enemy below 1 Courage." */
+          /* §12: "Garden Gnome Statue cannot reduce a Tasty enemy below 1 Courage." */
           c.loseHp(meal, Math.min(6, Math.max(0, meal.hp - 1)));
           c.removeStatus(meal, 'tasty');
-          c.say(`It takes a bite out of ${meal.name}.`, 'warn');
+          c.say(`It digs into ${meal.name} with its tiny shovel.`, 'warn');
         }
         c.applyStatus(c.self, 'full-belly', 1);
         announceHopper(c);
       },
     },
     'tongue-flick': {
-      id: 'tongue-flick', name: 'Tongue Flick', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'tongue-flick', name: 'Tiny Shovel', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + 2 * c.count('full-belly', c.self),
       tell: 'Faster than anything that shape should be.',
       effect(c) { hitPlayer(c, 7 + 2 * c.count('full-belly', c.self)); },
     },
     'frog-hop': {
-      id: 'frog-hop', name: 'Frog Hop', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 6,
+      id: 'frog-hop', name: 'Off the Plinth', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 6,
       damageFn: (c) => 5 + 2 * c.count('full-belly', c.self),
-      tell: 'Over you, and back again.',
+      tell: 'Off its plinth, over you, and back again.',
       effect(c) { hitPlayer(c, 5 + 2 * c.count('full-belly', c.self)); c.block(c.self, 6); },
     },
     'big-hop': {
-      id: 'big-hop', name: 'Big Hop', intent: Intent.ATTACK_BIG, damage: 14, hits: 1,
+      id: 'big-hop', name: 'Ceramic Belly Flop', intent: Intent.ATTACK_BIG, damage: 14, hits: 1,
       damageFn: (c) => 14 + 2 * c.count('full-belly', c.self),
-      tell: 'It has had enough to do this properly.',
+      tell: 'It has carried off enough to do this properly.',
       effect(c) {
         hitPlayer(c, 14 + 2 * c.count('full-belly', c.self));
         c.removeStatus(c.self, 'full-belly');
@@ -835,15 +835,64 @@ function announceHopper(c) {
   c.announceRule({
     id: `hopper:${c.self.id}`,
     name: `FULL BELLY ${belly} / 3`,
-    text: (meal ? `It is going to eat 6 Courage off ${meal.name} rather than let you have it. `
-      : 'It marks whatever ripens next and eats the harvest before you can take it. ')
-      + `Each Full Belly is 2 more attack damage, and at 3 the next attack is a 14-damage Big Hop `
+    text: (meal ? `It is going to dig 6 Courage out of ${meal.name} rather than let you have it. `
+      : 'It marks whatever ripens next and digs up the harvest before you can take it. ')
+      + `Each Full Belly is 2 more attack damage, and at 3 the next attack is a 14-damage Ceramic Belly Flop `
       + 'that spends the lot. It is competing with you for the same thing, which is what makes '
       + 'ripeness worth arguing about.',
   });
 }
 
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 7. Spectral Harvester — nothing to ripen (final roster, 2026-12-12)
+ *
+ * A new kit on numbers this region already uses: Sickle Swipe is the Hay Bale
+ * Poltergeist's Straw Swipe (7), Fill the Basket is its Spin More Straw Guard
+ * (6), Reap is the Garden Gnome Statue's Off the Plinth (5 and 6 Guard). No
+ * stage, no harvest, no hook: the courtyard's plain fight.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+export const spectralHarvester = {
+  id: 'spectral-harvester',
+  name: 'Spectral Harvester',
+  region: REGION,
+  tier: 'normal',
+  role: 'introductory',
+  hp: [35, 35],
+  silhouette: 'spectral-harvester',
+  palette: ['#c9d3c4', '#7f8f7b', '#161a15'],
+  shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
+  scale: 0.85,
+  lore: 'A pale, translucent gardener in an apron and a wide hat, a basket on one arm and a sickle in the other hand. Below the knees it fades into mist.',
+
+  moves: {
+    'sickle-swipe': {
+      id: 'sickle-swipe', name: 'Sickle Swipe', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'One low sweep of the sickle, at the height of the crop.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'fill-the-basket': {
+      id: 'fill-the-basket', name: 'Fill the Basket', intent: Intent.DEFEND, block: 6,
+      tell: 'It stoops and fills its basket, and holds it up between you.',
+      effect(c) { c.block(c.self, 6); },
+    },
+    reap: {
+      id: 'reap', name: 'Reap', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 1, block: 6,
+      tell: 'A cut, and it gathers up what fell.',
+      effect(c) { hitPlayer(c, 5); c.block(c.self, 6); },
+    },
+  },
+
+  nextMove: (c) => cyc(['sickle-swipe', 'fill-the-basket', 'reap'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const PUMPKIN_ENEMIES = [
-  pumpkinPip, moonseed, scarecrowSprout, gourdGuard, vineLantern, harvestHopper,
+  pumpkinLantern, moonflowerTrellis, hayBalePoltergeist, gardenGate, fieldLantern, gardenGnomeStatue,
+  spectralHarvester,
 ];

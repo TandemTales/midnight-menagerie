@@ -1,5 +1,5 @@
 /**
- * The Drowned Matron — Bathhouse boss. OWNER: enemies.
+ * The Grand Bath — Bathhouse boss. OWNER: enemies.
  * Source of truth: docs/design/regions/14-bathhouse.md §17–§34, §44–§50.
  *
  * "She is not presented as a drowned corpse. Her visual design should remain
@@ -19,20 +19,20 @@
  * §31 is explicit that there is "deliberately no universally best Water Level",
  * and the numbers below are what make that true rather than a claim:
  *
- *   0  Drained    she takes 15% more — and Bath Key hits for 18 instead of 15
+ *   0  Drained    she takes 15% more — and Claw Foot Stamp hits for 18 instead of 15
  *   1  Ankle      nothing
  *   2  Waist      BOTH sides gain 2 more Guard — and Tidal Sweep hits for 13
  *   3  Submerged  she gains 7 Guard a turn and your first Trick costs 1 more —
  *                 but Undertow and Tidal Sweep both get weaker
  *
- * A damage deck wants 0 and has to survive Bath Key there. A Guard deck wants 2
+ * A damage deck wants 0 and has to survive Claw Foot Stamp there. A Guard deck wants 2
  * and is feeding her Guard to get it. Nobody wants 3 except the player who has
  * worked out that 3 is where her two multi-hit attacks stop hurting.
  *
  * ── CALM IS NOT A METER YOU KEEP AT ZERO ────────────────────────────────────
  *
  * §26 says so in as many words: "The player is not expected to keep Calm at
- * zero. Sometimes a setup turn that gives the Matron Calm is strategically
+ * zero. Sometimes a setup turn that gives the Grand Bath Calm is strategically
  * correct. The mechanic asks whether the player can TOLERATE the future
  * consequence." A turn spent breaking a valve is a turn she reads as
  * cooperation, and that is the trade the fight is about.
@@ -60,7 +60,7 @@ const LEVELS = ['Drained', 'Ankle Deep', 'Waist Deep', 'Submerged'];
  * Integrity, because all three are things the player spends a turn's damage on
  * instead of spending it on the boss — which is the decision §26 is about.
  *
- * `onDeath` writes a plain flag into the Matron's mem and nothing else. `mem`
+ * `onDeath` writes a plain flag into the Grand Bath's mem and nothing else. `mem`
  * is JSON round-tripped, so a function stored there comes back null.
  */
 function fixture(id, name, hp, lore, tell, flagKey, guarded) {
@@ -74,13 +74,13 @@ function fixture(id, name, hp, lore, tell, flagKey, guarded) {
     lore,
     /* §23: "The Drain cannot be attacked during the turn immediately after
        repairing. This prevents constant Weather cancellation." The cooldown was
-       a number the Matron wrote and nothing read until this. */
+       a number the Grand Bath wrote and nothing read until this. */
     isTargetable: guarded ? (c) => {
-      const matron = allies(c).find(a => a.defId === 'drowned-matron' && isAlive(a));
+      const matron = allies(c).find(a => a.defId === 'grand-bath' && isAlive(a));
       return !(matron && (matron.mem || {}).drainCooldown > 0);
     } : undefined,
     onDeath(c) {
-      const matron = allies(c).find(a => a.defId === 'drowned-matron' && isAlive(a));
+      const matron = allies(c).find(a => a.defId === 'grand-bath' && isAlive(a));
       if (!matron) return;
       const m = (matron.mem ||= {});
       m[flagKey] = (m[flagKey] || 0) + 1;
@@ -91,8 +91,8 @@ function fixture(id, name, hp, lore, tell, flagKey, guarded) {
   };
 }
 
-export const bathDrain = fixture('bath-drain', 'The Drain', 18,
-  'A brass grate in the middle of the floor. Everything in the room is running toward it.',
+export const bathDrain = fixture('bath-drain', 'The Plughole', 18,
+  'The brass plughole at the bottom of the tub. Everything in the room is running toward it.',
   'Break it and the Weather cancels for a turn.', 'drainBroken', true);
 
 export const drainValve = fixture('drain-valve', 'Drain Valve', 14,
@@ -103,10 +103,10 @@ export const intakeValve = fixture('intake-valve', 'Intake Valve', 14,
   'A wheel valve, painted red, and warm to the touch.',
   'Break it and the water rises a level.', 'valveUp');
 
-/* ══ the Matron ═════════════════════════════════════════════════════════════ */
-export const drownedMatron = {
-  id: 'drowned-matron',
-  name: 'The Drowned Matron',
+/* ══ the Grand Bath ═════════════════════════════════════════════════════════════ */
+export const grandBath = {
+  id: 'grand-bath',
+  name: 'The Grand Bath',
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -119,7 +119,7 @@ export const drownedMatron = {
      third of the bar. A boss whose Courage cannot be read is a boss whose
      phase thresholds are invisible. */
   scale: 1.55,
-  lore: 'A tall supernatural caretaker in an old fashioned bathhouse uniform. Her clothes drip even when the room is dry, and her hair floats around her as though she were underwater.',
+  lore: 'A huge claw foot bath, brimming with water that should not be there. The tub never moves. The water rises, the taps turn themselves, towels lift off the rail, steam stands up in shapes, and now and then a hand comes up through the surface.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -134,7 +134,7 @@ export const drownedMatron = {
     field(c).weather = 'rain';
     c.applyStatus(c.player, 'weather-rain', 1, { fresh: true });
     c.summon('bath-drain');
-    announceMatron(c);
+    announceGrandBath(c);
   },
 
   /**
@@ -161,9 +161,9 @@ export const drownedMatron = {
        flag so the line-cut is committed with everything else. */
     m.soothe = cnt(c, 'calm') >= 4 ? 1 : 0;
     checkPhase(c);
-    if (m.phase === 1) openMatronWeather(c);
+    if (m.phase === 1) openBathWeather(c);
     else openWater(c);
-    announceMatron(c);
+    announceGrandBath(c);
   },
 
   onAllyDeath(c) {
@@ -171,7 +171,7 @@ export const drownedMatron = {
        are player-driven: the intent that changes is one the player just changed
        on purpose. */
     consumeFixtures(c);
-    announceMatron(c);
+    announceGrandBath(c);
   },
 
   onTurnStart(c) {
@@ -188,44 +188,44 @@ export const drownedMatron = {
     'towel-snap': {
       id: 'towel-snap', name: 'Towel Snap', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => single(c, 12),
-      tell: 'A wet towel, very fast, exactly where she meant it.',
+      tell: 'A wet towel lashes off the rail, very fast, exactly where it was aimed.',
       effect(c) { hitPlayer(c, single(c, 12)); },
     },
     'run-the-bath': {
       id: 'run-the-bath', name: 'Run the Bath', intent: Intent.DEFEND_BUFF, block: 7,
-      tell: 'She turns the taps and lets it run.',
-      effect(c) { c.block(c.self, 7); prepareMatronWeather(c, 'rain'); },
+      tell: 'The taps turn themselves on and let it run.',
+      effect(c) { c.block(c.self, 7); prepareBathWeather(c, 'rain'); },
     },
     'turn-the-hot-tap': {
       id: 'turn-the-hot-tap', name: 'Turn the Hot Tap', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => single(c, 6),
       tell: 'The room begins to fill with white.',
-      effect(c) { hitPlayer(c, single(c, 6)); prepareMatronWeather(c, 'steam'); },
+      effect(c) { hitPlayer(c, single(c, 6)); prepareBathWeather(c, 'steam'); },
     },
     'stop-splashing': {
-      id: 'stop-splashing', name: 'Stop Splashing', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'stop-splashing', name: 'Slop Over the Rim', intent: Intent.ATTACK, damage: 5, hits: 2,
       /* §24's rider is on the SECOND hit only, and an intent is `damage x hits`.
          The Kitchens made this call first for Cutlery Devil: a printed number
          that is true beats a design nicety that is not, so the +4 is spread
          across both hits rather than hidden in one of them. */
       damageFn: (c) => mx(c, 5 + (c.has('wet', c.player) ? 2 : 0)),
-      tell: 'Twice, and harder if you are dripping on her floor.',
+      tell: 'Twice over the rim, and harder if you are already dripping.',
       effect(c) { hitPlayer(c, mx(c, 5 + (c.has('wet', c.player) ? 2 : 0)), 2); },
     },
     'fill-it-higher': {
       id: 'fill-it-higher', name: 'Fill It Higher', intent: Intent.DEFEND_BUFF, block: 9,
-      tell: 'She does not think you have had enough yet.',
-      effect(c) { c.block(c.self, 9); prepareMatronWeather(c, 'flood'); },
+      tell: 'It does not think you have had enough yet.',
+      effect(c) { c.block(c.self, 9); prepareBathWeather(c, 'flood'); },
     },
     'there-much-better': {
-      id: 'there-much-better', name: 'There, Much Better', intent: Intent.DEFEND_BUFF, block: 12,
-      tell: 'She decides you are settling down nicely.',
+      id: 'there-much-better', name: 'Steam Settles', intent: Intent.DEFEND_BUFF, block: 12,
+      tell: 'The steam settles over the water, and so, it decides, have you.',
       effect(c) {
         c.heal(c.self, 12);
         c.block(c.self, 12);
         setCnt(c, 'calm', 1);
         mem(c).soothe = 0;
-        announceMatron(c);
+        announceGrandBath(c);
       },
     },
 
@@ -247,15 +247,15 @@ export const drownedMatron = {
         c.summon('drain-valve');
         c.summon('intake-valve');
         c.say('The room below is much larger than the room above.', 'warn');
-        announceMatron(c);
+        announceGrandBath(c);
       },
     },
 
     /* ── phase two (§30) ─────────────────────────────────────────────────── */
     'bath-key': {
-      id: 'bath-key', name: 'Bath Key', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
+      id: 'bath-key', name: 'Claw Foot Stamp', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
       damageFn: (c) => mx(c, cnt(c, 'water') === 0 ? 18 : 15),
-      tell: 'The brass key, swung on its chain, from the shoulder.',
+      tell: 'One cast iron claw foot lifts, and comes down.',
       effect(c) { hitPlayer(c, mx(c, cnt(c, 'water') === 0 ? 18 : 15)); },
     },
     undertow: {
@@ -266,12 +266,12 @@ export const drownedMatron = {
     },
     'fill-the-room': {
       id: 'fill-the-room', name: 'Fill the Room', intent: Intent.DEFEND_BUFF, block: 7,
-      tell: 'She opens something you cannot see.',
+      tell: 'A tap you cannot see opens all the way.',
       effect(c) { c.block(c.self, 7); raiseWater(c, 1); },
     },
     'pull-the-plug': {
       id: 'pull-the-plug', name: 'Pull the Plug', intent: Intent.DEFEND_BUFF, block: 0,
-      tell: 'She lets some of it go, and takes some of it back.',
+      tell: 'It lets some of it go, and takes some of it back.',
       effect(c) {
         /* §34: "Her healing from Pull the Plug is disabled" in the last phase. */
         if (mem(c).phase < 3) c.heal(c.self, 6);
@@ -290,11 +290,11 @@ export const drownedMatron = {
 
     /* ── the final escalation (§34) ──────────────────────────────────────── */
     'enough-bathing': {
-      id: 'enough-bathing', name: 'Enough Bathing', intent: Intent.BUFF,
-      tell: 'She stops pretending this was ever about getting you clean.',
+      id: 'enough-bathing', name: 'Last of the Water', intent: Intent.BUFF,
+      tell: 'It stops pretending this was ever about getting you clean.',
       effect(c) {
-        c.say('Every valve you turn costs her now, and nothing she does heals her.', 'good');
-        announceMatron(c);
+        c.say('Every valve you turn costs it now, and nothing it does heals it.', 'good');
+        announceGrandBath(c);
       },
     },
   },
@@ -319,7 +319,7 @@ export const drownedMatron = {
 
   onTurnEnd(c) {
     if (mem(c).pendingTransition) mem(c).pendingTransition = null;
-    announceMatron(c);
+    announceGrandBath(c);
   },
 
   hauntScaling(level) {
@@ -327,7 +327,7 @@ export const drownedMatron = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 10) {
       h.flags.calmBreak = 24;
-      h.notes.push('Haunt 10: it takes 24 damage in a turn to knock a Calm off her, not 18.');
+      h.notes.push('Haunt 10: it takes 24 damage in a turn to knock a Calm off it, not 18.');
     }
     return h;
   },
@@ -335,9 +335,9 @@ export const drownedMatron = {
 
 /* ══ the machinery ══════════════════════════════════════════════════════════ */
 
-/** §19: "The Matron's SINGLE HIT attacks deal 2 less" while it is raining. */
+/** §19: "The Grand Bath's SINGLE HIT attacks deal 2 less" while it is raining. */
 /**
- * `wx` plus the Matron's own Haunt rider.
+ * `wx` plus the Grand Bath's own Haunt rider.
  *
  * `bossDmg` is the whole of boss Haunt scaling above the flat +6% Courage:
  * +1 damage a hit every third level, deliberately per-hit so a multi-hit
@@ -366,9 +366,9 @@ function tidal(c) {
 }
 
 /** §22: every change is announced one action ahead, and lands at turn start. */
-function prepareMatronWeather(c, next) {
-  prepareWeather(c, next, `She is preparing ${next}.`);
-  announceMatron(c);
+function prepareBathWeather(c, next) {
+  prepareWeather(c, next, `It is preparing ${next}.`);
+  announceGrandBath(c);
 }
 
 /**
@@ -377,13 +377,13 @@ function prepareMatronWeather(c, next) {
  * Drainage, the Drain repairs at full Integrity and the previously scheduled
  * Weather becomes active."
  */
-function openMatronWeather(c) {
+function openBathWeather(c) {
   const m = mem(c);
   if (m.drainage) {
     m.drainage = 0;
     m.drainCooldown = 1;                       // §23: no attacking it the turn it repairs
     c.summon('bath-drain');
-    c.say('The grate seats itself again.', 'warn');
+    c.say('The plughole seats itself again.', 'warn');
     if (m.heldWeather) { field(c).pendingWeather = m.heldWeather; m.heldWeather = null; }
   }
   openWeather(c);
@@ -402,7 +402,7 @@ function consumeFixtures(c) {
       'weather-downpour', 'weather-drain']) c.removeStatus(c.player, id);
     c.removeStatus(c.player, 'wet');
     c.removeStatus(c.self, 'wet');
-    c.say('The grate goes. Everything runs out of the room for a turn.', 'good');
+    c.say('The plughole goes. Everything runs out of the room for a turn.', 'good');
   }
   if (m.valveDown) { m.valveDown = 0; lowerWater(c, 1, true); }
   if (m.valveUp) { m.valveUp = 0; raiseWater(c, 1, true); }
@@ -427,27 +427,27 @@ function raiseWater(c, n, byPlayer) {
   }
   waistDeep(c);
   if (byPlayer && mem(c).phase >= 3) c.loseHp(c.self, 4);
-  announceMatron(c);
+  announceGrandBath(c);
 }
 
 function lowerWater(c, n, byPlayer) {
   if (cnt(c, 'water') <= 0) {
     c.loseHp(c.self, 6);
     c.block(c.self, 8);
-    c.say('The pipes run dry and knock. It costs her.', 'good');
+    c.say('The pipes run dry and knock. It costs the bath.', 'good');
     if (mem(c).phase >= 3) c.loseHp(c.self, 4);
   } else {
     addCnt(c, 'water', -n, 3, 0);
   }
   waistDeep(c);
   if (byPlayer && mem(c).phase >= 3) c.loseHp(c.self, 4);
-  announceMatron(c);
+  announceGrandBath(c);
 }
 
 /**
  * §28 Level 2: "BOTH SIDES gain 2 additional Guard whenever they gain Guard."
  *
- * The Overflow's High Water in the roster is the same idea at a different
+ * The Water Bucket's High Water in the roster is the same idea at a different
  * number, so this reuses that status rather than adding a near-duplicate — the
  * player learns "high water means everyone Guards harder" once.
  */
@@ -474,7 +474,7 @@ function repairValves(c) {
 
 /** §28's bands. Level 0 is the damage window; level 2 helps both sides. */
 function damageTakenMulFor(c) { return cnt(c, 'water') === 0 && mem(c).phase >= 2 ? 1.15 : 1; }
-drownedMatron.damageTakenMul = damageTakenMulFor;
+grandBath.damageTakenMul = damageTakenMulFor;
 
 /**
  * §27 and §34.
@@ -510,41 +510,41 @@ function checkPhase(c) {
   }
 }
 
-function announceMatron(c) {
+function announceGrandBath(c) {
   const m = mem(c);
   const calm = cnt(c, 'calm');
-  const calmLine = calm >= 4 ? 'CALM 4 — her next move heals her 12 and Guards her 12'
-    : calm >= 3 ? 'Calm 3 — her attacks deal 2 more'
-      : calm >= 2 ? 'Calm 2 — she gains 4 Guard every turn'
+  const calmLine = calm >= 4 ? 'CALM 4 — its next move heals it 12 and Guards it 12'
+    : calm >= 3 ? 'Calm 3 — its attacks deal 2 more'
+      : calm >= 2 ? 'Calm 2 — it gains 4 Guard every turn'
         : `Calm ${calm}`;
   if (m.phase >= 2) {
     const l = cnt(c, 'water');
-    const band = l === 0 ? 'Drained: she takes 15% MORE — and Bath Key hits for 18 instead of 15.'
+    const band = l === 0 ? 'Drained: it takes 15% MORE — and Claw Foot Stamp hits for 18 instead of 15.'
       : l === 1 ? 'Ankle Deep: no modifier either way.'
         : l === 2 ? 'Waist Deep: BOTH sides gain 2 more Guard — and Tidal Sweep hits for 13.'
-          : 'Submerged: she gains 7 Guard a turn and your first Trick costs 1 more, but Undertow and Tidal Sweep both get weaker.';
+          : 'Submerged: it gains 7 Guard a turn and your first Trick costs 1 more, but Undertow and Tidal Sweep both get weaker.';
     c.announceRule({
-      id: `matron:${c.self.id}`,
+      id: `grandbath:${c.self.id}`,
       name: `WATER ${l} / 3 · ${LEVELS[l].toUpperCase()}`,
       text: `${band} Break the blue valve to drop a level, the red one to raise it; both reseat after two turns. `
-        + `Push past either end and it costs her. ${calmLine} — she gains one every turn you deal her less than 8, `
-        + `and loses one every turn you deal her ${flag(c, 'calmBreak', 18)} or more.`
-        + (m.phase >= 3 ? ' ENOUGH BATHING: every valve you turn costs her 4 Courage and nothing heals her.' : ''),
+        + `Push past either end and it costs the bath. ${calmLine} — it gains one every turn you deal it less than 8, `
+        + `and loses one every turn you deal it ${flag(c, 'calmBreak', 18)} or more.`
+        + (m.phase >= 3 ? ' LAST OF THE WATER: every valve you turn costs it 4 Courage and nothing heals it.' : ''),
     });
     return;
   }
   const w = weather(c);
   const next = field(c).pendingWeather;
   c.announceRule({
-    id: `matron:${c.self.id}`,
+    id: `grandbath:${c.self.id}`,
     name: m.drainage ? 'DRAINAGE — no Weather at all'
       : next ? `${w.toUpperCase()} → ${next.toUpperCase()} NEXT TURN` : `WEATHER · ${w.toUpperCase()}`,
     text: (m.drainage
-      ? 'You broke the grate. No Weather, no Wet, and she gets no Guard from it — until it reseats at the start of your next turn, and whatever she had scheduled comes back with it. '
-      : 'She announces every change a full turn before it happens. Break the Drain to cancel one — it reseats afterwards, and cannot be attacked on the turn it does. ')
-      + `${calmLine} — she gains one every turn you deal her less than 8, and loses one every turn you deal her ${flag(c, 'calmBreak', 18)} or more. `
-      + 'A turn spent on the Drain is a turn she counts as cooperation.',
+      ? 'You broke the plughole. No Weather, no Wet, and the bath gets no Guard from it — until it reseats at the start of your next turn, and whatever it had scheduled comes back with it. '
+      : 'It announces every change a full turn before it happens. Break the Plughole to cancel one — it reseats afterwards, and cannot be attacked on the turn it does. ')
+      + `${calmLine} — it gains one every turn you deal it less than 8, and loses one every turn you deal it ${flag(c, 'calmBreak', 18)} or more. `
+      + 'A turn spent on the Plughole is a turn it counts as cooperation.',
   });
 }
 
-export const MATRON_BOSSES = [drownedMatron, bathDrain, drainValve, intakeValve];
+export const GRAND_BATH_BOSSES = [grandBath, bathDrain, drainValve, intakeValve];

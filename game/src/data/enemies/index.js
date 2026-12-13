@@ -48,11 +48,11 @@ import { LAMPWORKS_BOSSES } from '../bosses/lamplighter.js';
 import { BALLROOM_BOSSES } from '../bosses/master-of-revels.js';
 import { CRYPT_BOSSES } from '../bosses/bone-curator.js';
 import { MAZE_BOSSES } from '../bosses/gardener-of-rot.js';
-import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/whisper-warden.js';
-import { MATRON_BOSSES } from '../bosses/drowned-matron.js';
-import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/kennelmaster.js';
-import { KING_BOSSES } from '../bosses/harvest-king.js';
-import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/keeper.js';
+import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
+import { GRAND_BATH_BOSSES } from '../bosses/grand-bath.js';
+import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/restraint-frame.js';
+import { EFFIGY_BOSSES } from '../bosses/harvest-effigy.js';
+import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/the-heart.js';
 import { ENEMY_STATUSES as CORE_STATUSES, STATUS_TRICK_DEFS as CORE_TRICKS } from './_lib.js';
 import { INVITATION_TRICKS, PASSAGE_OFFER_TRICKS, ECHO_TRICKS, STORM_OFFER_TRICKS,
   PUMPKIN_OFFER_TRICKS } from '../invitations.js';
@@ -66,7 +66,7 @@ import { INVITATION_TRICKS, PASSAGE_OFFER_TRICKS, ECHO_TRICKS, STORM_OFFER_TRICK
  * nothing else in the codebase has to learn that a fourth region exists.
  * `_lib.js` stays the shared library; it is not a registry.
  */
-/* KEEPER_STATUSES lives in bosses/keeper.js rather than with the rest of the
+/* KEEPER_STATUSES lives in bosses/the-heart.js rather than with the rest of the
    Heart's, because it is the four things the Sanctuary Locks GIVE the player
    and they belong beside the Locks that hand them over. It is merged here for
    the same reason everything else is: this module is the one registry, and
@@ -129,13 +129,13 @@ const ALL = [
   ...WARDEN_BOSSES,
   ...BATH_ENEMIES,
   ...BATH_SCARES,
-  ...MATRON_BOSSES,
+  ...GRAND_BATH_BOSSES,
   ...KENNEL_ENEMIES,
   ...KENNEL_SCARES,
   ...MASTER_BOSSES,
   ...PUMPKIN_ENEMIES,
   ...PUMPKIN_SCARES,
-  ...KING_BOSSES,
+  ...EFFIGY_BOSSES,
   ...HEART_ENEMIES,
   ...HEART_SCARES,
   ...HEART_BOSSES,

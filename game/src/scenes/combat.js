@@ -164,7 +164,7 @@ const ROOM_MOOD = [
  * the reasoning that a boss deserves a room no Scuffle in its region shares —
  * right instinct, wrong lever. It routed eight of the seventeen bosses into the
  * crypt, so The Butler, The Confectioner, The Lamplighter, The Master of Revels,
- * The Bone Curator, The Whisper Warden, The Drowned Matron and the Groundskeeper
+ * The Bone Curator, The Man in the Walls, The Grand Bath and the Groundskeeper
  * of Names all fought in one identical stone room, and none of them fought in
  * the wing the player had just spent a chapter walking through. The boss beat is
  * carried by `dread` instead (see `_o`), which desaturates, cools and crushes
@@ -1987,7 +1987,7 @@ export class CombatScene extends Scene {
   /**
    * WHERE THE INCOMING READOUT HANGS, measured. Beside the Kid's column there
    * are two places for it and a crowded board can take either: hung off the
-   * frame's top corner it can meet the first creature's plate (the Keeper's
+   * frame's top corner it can meet the first creature's plate (the Heart's
    * five-body row at 1280 put his Courage under it), and level with the
    * portrait it can meet a full fan's first card, cost and all. It takes the
    * high place unless that covers more of the board than the low one would.
@@ -3482,7 +3482,7 @@ export class CombatScene extends Scene {
     for (const r of list) {
       const who = r.sourceId ? (this.views.get(r.sourceId)?.name || '') : '';
       const d = document.createElement('div');
-      /* A rule that reads as a paragraph (the Keeper's Sanctuary Locks run to
+      /* A rule that reads as a paragraph (the Heart's Sanctuary Locks run to
          seven lines) takes the rail's compact type, so it stops above the Kid's
          head instead of hanging over her. */
       d.className = 'cb-rule' + ((r.text || '').length > 150 || (r.name || '').length > 26 ? ' is-long' : '');

@@ -55,7 +55,7 @@ const REGION = 'kennels';
 /** The Restraint kinds, and which object removes each. */
 export const RESTRAINTS = {
   cage: { id: 'cage', name: 'Cage Latch', object: 'cage-latch' },
-  collar: { id: 'collar', name: 'Collar', object: 'ward-collar' },
+  collar: { id: 'collar', name: 'Table Strap', object: 'ward-collar' },
   leash: { id: 'leash', name: 'Leash', object: 'ward-leash' },
 };
 
@@ -158,7 +158,7 @@ function free(c) {
   c.say(`${c.self.name} is free. It goes, and it looks back once.`, 'good');
   c.applyStatus(c.player, 'encouraged', 1, { fresh: true });
   c.block(c.player, 5, { source: null });
-  const trust = board(c).find(a => a && a.alive && a.defId === 'kennelmaster');
+  const trust = board(c).find(a => a && a.alive && a.defId === 'restraint-frame');
   if (trust) { const m = (trust.mem ||= {}); m.trust = Math.min(3, (m.trust || 0) + 1); }
   c.despawn(c.self);
 }
@@ -224,8 +224,8 @@ export const cageLatch = restraint('cage', 10,
   'A sprung steel latch, oiled recently by somebody who cared about it working.',
   'Break it and the cage opens.');
 export const wardCollar = restraint('collar', 8,
-  'Soft webbing with a brass buckle. It is one hole too tight.',
-  'Break it and the collar comes off.');
+  'A padded strap off the exam table, with a brass buckle. It is one hole too tight.',
+  'Break it and the strap comes off.');
 export const wardLeash = restraint('leash', 9,
   'A lead with no handle at the far end. It goes into the wall.',
   'Break it and the lead lets go.');
@@ -274,8 +274,8 @@ export const KENNEL_STATUSES = [
      * The reducer stays pure — it charges whenever the fourth Trick is being
      * priced — and `onCardPlayed` is what breaks the collar afterwards.
      */
-    id: 'tight-collar', name: 'Tight Collar', kind: 'debuff', icon: 'collar',
-    desc: 'Your fourth Trick this turn costs 1 more Nerve. Then the collar comes off.',
+    id: 'tight-collar', name: 'Strapped', kind: 'debuff', icon: 'collar',
+    desc: 'Your fourth Trick this turn costs 1 more Nerve. Then the strap comes off.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyCardCost: (cost, h) => {
@@ -318,7 +318,7 @@ export const KENNEL_STATUSES = [
      * meant nothing, which is the failure mode this project keeps finding.
      */
     id: 'stable', name: 'Stable', kind: 'buff', icon: 'clipboard',
-    desc: 'The Orderly has it stabilised. The next time it would fall, it stays at 1 Courage instead.',
+    desc: 'The Lamp is holding it in the light. The next time it would fall, it stays at 1 Courage instead.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       onLethal: (h) => {
@@ -352,7 +352,7 @@ export const KENNEL_STATUSES = [
      * chips reading the same word on the same portrait mean two things.
      */
     id: 'tucked', name: 'Tucked In', kind: 'buff', icon: 'blanket',
-    desc: 'Under the blanket. The first 8 damage it would take each turn goes to the Comfort Blanket instead.',
+    desc: 'Tucked into the bed. The first 8 damage it would take each turn goes to the Recovery Bed instead.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       /* Bank in the reducer, pay in `onAttacked` — dealing damage from inside
@@ -375,7 +375,7 @@ export const KENNEL_STATUSES = [
         const owed = o && o._tuckedOwed;
         if (!owed) return;
         o._tuckedOwed = 0;
-        const blanket = h.e.enemies.find(x => x.defId === 'comfort-blanket' && x.alive);
+        const blanket = h.e.enemies.find(x => x.defId === 'recovery-bed' && x.alive);
         if (blanket) {
           h.e.dealDamage({ attacker: null, defender: blanket, amount: owed,
             kind: 'hazard', cause: 'blanket' });
@@ -385,17 +385,17 @@ export const KENNEL_STATUSES = [
     },
   },
   {
-    /** §7's Energy Treat, off the Feeding Cart. */
+    /** §7's Energy Treat, off the Medicine Tray. */
     /**
      * §7's Energy Treat, handed over at the START of the player's turn.
      *
      * The Cart delivers during the enemy phase, and an ally that acts later in
      * that same phase has already had its number drawn — granting +4 there
      * would raise a promise the player had seen. So the Cart MARKS a recipient
-     * and `feedingCart.onPlayerTurnStart` hands the treat over, which is the
-     * same fix the Peephole's Told On needed in the Secret Passages.
+     * and `medicineTray.onPlayerTurnStart` hands the treat over, which is the
+     * same fix the Peephole Watcher's Told On needed in the Secret Passages.
      */
-    id: 'energy-treat', name: 'Energy Treat', kind: 'buff', icon: 'treat',
+    id: 'energy-treat', name: 'Tonic', kind: 'buff', icon: 'treat',
     desc: 'Its next damaging attack deals 4 more damage.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
@@ -406,25 +406,25 @@ export const KENNEL_STATUSES = [
 ];
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 1. Walking Cage — the containment is the enemy (§4)
+ * 1. Walking Kennel — the containment is the enemy (§4)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const walkingCage = {
-  id: 'walking-cage',
-  name: 'Walking Cage',
+export const walkingKennel = {
+  id: 'walking-kennel',
+  name: 'Walking Kennel',
   region: REGION,
   tier: 'normal',
   role: 'container',
   hp: [37, 37],
-  silhouette: 'walking-cage',
+  silhouette: 'walking-kennel',
   palette: ['#7b7468', '#b9b2a4', '#1c1a16'],
   shape: { body: 'squat', limbs: 4, eyes: 0 },
   scale: 0.9,
-  lore: 'A kennel cage walks on four metal legs. Its door repeatedly swings open as though trying to catch something.',
+  lore: 'A metal kennel cage on short wheeled legs. Its door keeps swinging open as though it were trying to catch something.',
 
   onSpawn(c) {
     const latch = fitRestraint(c, 'cage');
     mem(c).latchId = latch ? latch.id : null;
-    /* §4: "If no Ward Animal is present, Walking Cage instead uses Enclose on
+    /* §4: "If no Ward Animal is present, Walking Kennel instead uses Enclose on
        another enemy." The containment does not stop existing when there is
        nobody to contain — it just picks somebody else. */
     if (!latch) {
@@ -463,8 +463,8 @@ export const walkingCage = {
 
   moves: {
     'cage-slam': {
-      id: 'cage-slam', name: 'Cage Slam', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It walks into you door first.',
+      id: 'cage-slam', name: 'Kennel Slam', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It rolls into you door first.',
       effect(c) { hitPlayer(c, 8); },
     },
     rattle: {
@@ -517,11 +517,11 @@ function announceCage(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 2. Collar Keeper — a limit, not a prohibition (§5)
+ * 2. Exam Table — a limit, not a prohibition (§5)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const collarKeeper = {
-  id: 'collar-keeper',
-  name: 'Collar Keeper',
+export const examTable = {
+  id: 'exam-table',
+  name: 'Exam Table',
   region: REGION,
   tier: 'normal',
   role: 'restrainer',
@@ -530,11 +530,11 @@ export const collarKeeper = {
   palette: ['#5a4130', '#9c7a56', '#171008'],
   shape: { body: 'floating', limbs: 6, eyes: 0 },
   scale: 0.8,
-  lore: 'A floating collection of collars, tags, clasps and buckles, moving like a many armed creature.',
+  lore: 'A padded veterinary exam table rolling forward on its own, with straps, buckles and tools moving around it like a many armed creature.',
 
   onSpawn(c) { fitRestraint(c, 'collar'); },
 
-  /** §5: "When Collar Keeper is defeated, any Collar Restraint it created is removed." */
+  /** §5: "When Exam Table is defeated, any Collar Restraint it created is removed." */
   onDeath(c) {
     for (const a of board(c)) {
       if (a && a.alive && a.defId === 'ward-collar') c.despawn(a);
@@ -549,9 +549,9 @@ export const collarKeeper = {
 
   moves: {
     'fit-the-collar': {
-      id: 'fit-the-collar', name: 'Fit the Collar', intent: Intent.DEBUFF,
+      id: 'fit-the-collar', name: 'Tighten the Strap', intent: Intent.DEBUFF,
       applies: [{ id: 'tight-collar', stacks: 1, to: 'player' }],
-      tell: 'It measures you, unhurriedly. Your fourth Trick will cost 1 more Nerve — a price for '
+      tell: 'It straps you down, unhurriedly. Your fourth Trick will cost 1 more Nerve — a price for '
         + 'going past what it thinks you should, not a limit on what you may do. Killing it undoes every buckle.',
       effect(c) {
         if (c.has('tight-collar', c.player)) { c.block(c.self, 8); return; }
@@ -559,8 +559,8 @@ export const collarKeeper = {
       },
     },
     'tag-snap': {
-      id: 'tag-snap', name: 'Tag Snap', intent: Intent.ATTACK, damage: 7, hits: 1,
-      tell: 'A brass tag, on the end of a very long strap.',
+      id: 'tag-snap', name: 'Strap Snap', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'A loose strap, buckle end first.',
       effect(c) { hitPlayer(c, 7); },
     },
     'check-the-buckle': {
@@ -579,14 +579,14 @@ export const collarKeeper = {
   hauntScaling(level) {
     const h = hauntBase(level, 'normal');
     if (level >= 1) h.notes.push('Courage +8%.');
-    if (level >= 5) h.notes.push('Haunt 5: Tight Collar catches your THIRD Trick instead of your fourth.');
+    if (level >= 5) h.notes.push('Haunt 5: Strapped catches your THIRD Trick instead of your fourth.');
     return h;
   },
 };
 
 /* No House Rule card. Tight Collar's whole rule is printed on the status chip
    it puts on the Kid, and a formation in this region can hold four bodies that
-   each want to explain themselves — see the note in `bosses/kennelmaster.js`.
+   each want to explain themselves — see the note in `bosses/restraint-frame.js`.
    The tells carry the rest. */
 
 /* ═════════════════════════════════════════════════════════════════════════════
@@ -663,17 +663,17 @@ export const leashHand = {
    its target, and the tell below says the rest. */
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 4. Feeding Cart — you may want to leave it alive (§7)
+ * 4. Medicine Tray — you may want to leave it alive (§7)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const MEALS = [
-  { id: 'hearty', name: 'Hearty Meal', note: 'recovers 8 Courage' },
-  { id: 'treat', name: 'Energy Treat', note: 'gives its next attack 4 more damage' },
-  { id: 'calming', name: 'Calming Snack', note: 'gives 11 Guard' },
+  { id: 'hearty', name: 'Bandage', note: 'recovers 8 Courage' },
+  { id: 'treat', name: 'Tonic', note: 'gives its next attack 4 more damage' },
+  { id: 'calming', name: 'Calming Drops', note: 'gives 11 Guard' },
 ];
 
-export const feedingCart = {
-  id: 'feeding-cart',
-  name: 'Feeding Cart',
+export const medicineTray = {
+  id: 'medicine-tray',
+  name: 'Medicine Tray',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -682,12 +682,12 @@ export const feedingCart = {
   palette: ['#8a8f7d', '#c8ccbb', '#1d1f19'],
   shape: { body: 'squat', limbs: 0, eyes: 0 },
   scale: 0.7,
-  lore: 'A rolling cart of bowls, treats, medicine, water bottles, towels and labelled food tins. It is one of the least threatening things in the house. It still will not stop.',
+  lore: 'A floating tray of bottles, bandages and droppers, carried by nobody. It is one of the least threatening things in the house. It still will not stop.',
 
   onSpawn(c) { setCnt(c, 'meal', 0); mem(c).hpAtStart = c.self.hp; announceCart(c); },
 
   /**
-   * §7's Spill: "If Feeding Cart takes at least 12 damage during one player
+   * §7's Spill: "If Medicine Tray takes at least 12 damage during one player
    * turn, the Meal spills." Settled at the START of the next turn, not the end
    * of this one, so it cannot move a number the player has already been shown —
    * the Bathhouse's `settleLedger` note has the long version.
@@ -700,7 +700,7 @@ export const feedingCart = {
       mem(c).hasMeal = 0;
       mem(c).treatFor = null;
       c.block(c.player, 4, { source: null });
-      c.say('The meal goes over the side. There is something in it you can use.', 'good');
+      c.say('The dose goes over the side. There is something in it you can use.', 'good');
     }
     /* The Energy Treat is handed over HERE, before intents are drawn, so the
        +4 is inside the number the player reads. */
@@ -714,21 +714,21 @@ export const feedingCart = {
 
   moves: {
     'deliver-meal': {
-      id: 'deliver-meal', name: 'Deliver Meal', intent: Intent.BUFF,
-      tell: 'It rolls up to whoever it thinks needs it most.',
+      id: 'deliver-meal', name: 'Deliver a Dose', intent: Intent.BUFF,
+      tell: 'It floats over to whoever it thinks needs it most.',
       effect(c) {
         if (!mem(c).hasMeal) { c.block(c.self, 5); announceCart(c); return; }
         const meal = MEALS[cnt(c, 'meal')];
         const hurt = allies(c).filter(a => isAlive(a) && a.role !== 'object' && a.role !== 'ward')
           .sort((a, b) => hpFrac(a) - hpFrac(b))[0];
-        /* §7: "If no enemy needs the current Meal, Feeding Cart may give it to
+        /* §7: "If no enemy needs the current Meal, Medicine Tray may give it to
            the Ward Animal instead. This reduces Fright by 1. THIS IS
            BENEFICIAL." The player may deliberately leave the Cart alive. */
         if (!hurt || hpFrac(hurt) > 0.9) {
           const animal = someAnimal(c);
           if (animal) {
             frighten(c, animal, -1);
-            c.say(`It puts the bowl down where ${animal.name} can reach it.`, 'good');
+            c.say(`It sets a dose down where ${animal.name} can reach it.`, 'good');
             mem(c).hasMeal = 0;
             nextMeal(c);
             return;
@@ -747,13 +747,13 @@ export const feedingCart = {
       },
     },
     'cart-bump': {
-      id: 'cart-bump', name: 'Cart Bump', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It bumps into you the way a trolley does.',
+      id: 'cart-bump', name: 'Tray Bump', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'It bumps into you, every bottle rattling.',
       effect(c) { hitPlayer(c, 6); },
     },
     restock: {
       id: 'restock', name: 'Restock', intent: Intent.DEFEND, block: 8,
-      tell: 'It puts something new on the top shelf.',
+      tell: 'It fills a dropper from a new bottle.',
       effect(c) { c.block(c.self, 8); if (!mem(c).hasMeal) nextMeal(c); },
     },
   },
@@ -766,7 +766,7 @@ export const feedingCart = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 7) {
       h.flags.spillAt = 16;
-      h.notes.push('Haunt 7: it takes 16 damage in a turn to spill the meal, not 12.');
+      h.notes.push('Haunt 7: it takes 16 damage in a turn to spill the dose, not 12.');
     }
     return h;
   },
@@ -783,20 +783,20 @@ function announceCart(c) {
   const has = mem(c).hasMeal;
   c.announceRule({
     id: `cart:${c.self.id}`,
-    name: has ? `ON THE CART: ${meal.name.toUpperCase()}` : 'The cart is empty',
+    name: has ? `ON THE TRAY: ${meal.name.toUpperCase()}` : 'The tray is empty',
     text: (has ? `Whoever is hurt worst gets it, and it ${meal.note}. ` : 'It will make another. ')
-      + `Take ${flag(c, 'spillAt', 12)} damage off the CART in one turn and the meal spills — you get 4 Guard out of it. `
-      + 'When nobody needs feeding it feeds the animal instead, and that is worth 1 Fright off. '
+      + `Take ${flag(c, 'spillAt', 12)} damage off the TRAY in one turn and the dose spills — you get 4 Guard out of it. `
+      + 'When nobody needs a dose it soothes the animal instead, and that is worth 1 Fright off. '
       + 'You may well want it alive.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 5. Ward Orderly — genuinely caring, for a system that should not exist (§8)
+ * 5. Observation Lamp — genuinely caring, for a system that should not exist (§8)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const wardOrderly = {
+export const observationLamp = {
   id: 'ward-orderly',
-  name: 'Ward Orderly',
+  name: 'Observation Lamp',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -805,11 +805,11 @@ export const wardOrderly = {
   palette: ['#d9d2c4', '#8e8779', '#201d17'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 1.0,
-  lore: 'A tall cloth and porcelain attendant moving quietly through the ward with clipboards and medical supplies. It never appears angry. It is following procedure.',
+  lore: 'An adjustable exam lamp that swivels round the ward, shining a bright circle on whatever it means to keep. It never appears angry. It is following procedure.',
 
   onSpawn(c) { mem(c).hpAtStart = c.self.hp; announceOrderly(c); },
 
-  /** §8: "If the Ward Orderly takes at least 14 damage during one player turn, any existing Stable effect immediately disappears." */
+  /** §8: "If the Observation Lamp takes at least 14 damage during one player turn, any existing Stable effect immediately disappears." */
   onPlayerTurnStart(c) {
     const before = mem(c).hpAtStart;
     const lost = (before ?? c.self.hp) - c.self.hp;
@@ -819,16 +819,16 @@ export const wardOrderly = {
       for (const a of board(c)) if (a && a.alive && a.hasStatus && a.hasStatus('stable')) {
         c.removeStatus(a, 'stable'); broke++;
       }
-      if (broke) c.say('The clipboard goes on the floor. Nobody is Stable any more.', 'good');
+      if (broke) c.say('The lamp swings away. Nobody is Stable any more.', 'good');
     }
     announceOrderly(c);
   },
 
   moves: {
     stabilize: {
-      id: 'stabilize', name: 'Stabilize', intent: Intent.BUFF,
+      id: 'stabilize', name: 'Hold in the Light', intent: Intent.BUFF,
       applies: [{ id: 'stable', stacks: 1, to: 'ally' }],
-      tell: 'It writes something down and somebody stops dying.',
+      tell: 'Its beam settles on somebody, and they stop falling.',
       effect(c) {
         if (board(c).some(a => a && a.alive && a.hasStatus && a.hasStatus('stable'))) {
           c.block(c.self, 7);
@@ -842,8 +842,8 @@ export const wardOrderly = {
       },
     },
     'routine-check': {
-      id: 'routine-check', name: 'Routine Check', intent: Intent.DEFEND_BUFF, block: 9,
-      tell: 'It does the rounds. Everything gets looked at.',
+      id: 'routine-check', name: 'Sweep the Ward', intent: Intent.DEFEND_BUFF, block: 9,
+      tell: 'It sweeps the ward. Everything gets looked at.',
       effect(c) {
         c.block(c.self, 9);
         const friend = allies(c).find(a => isAlive(a) && a.role !== 'object' && a.role !== 'ward');
@@ -855,8 +855,8 @@ export const wardOrderly = {
       },
     },
     'orderly-push': {
-      id: 'orderly-push', name: 'Orderly Push', intent: Intent.ATTACK, damage: 9, hits: 1,
-      tell: 'It moves you out of the way of the trolley.',
+      id: 'orderly-push', name: 'Glare', intent: Intent.ATTACK, damage: 9, hits: 1,
+      tell: 'It swings round and glares straight at you.',
       effect(c) { hitPlayer(c, 9); },
     },
   },
@@ -878,19 +878,19 @@ function announceOrderly(c) {
   const stable = board(c).find(a => a && a.alive && a.hasStatus && a.hasStatus('stable'));
   c.announceRule({
     id: `orderly:${c.self.id}`,
-    name: stable ? `${stable.name.toUpperCase()} IS STABLE` : 'Doing the rounds',
+    name: stable ? `${stable.name.toUpperCase()} IS STABLE` : 'Sweeping the ward',
     text: 'Anything it Stabilises survives the next blow that would finish it, at 1 Courage. '
-      + `Take ${flag(c, 'breakAt', 14)} damage off the ORDERLY in one turn and that goes away. `
-      + 'Its Routine Check calms the animal by 1 Fright.',
+      + `Take ${flag(c, 'breakAt', 14)} damage off the LAMP in one turn and that goes away. `
+      + 'Its Sweep the Ward calms the animal by 1 Fright.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 6. Comfort Blanket — a sincere protector (§9)
+ * 6. Recovery Bed — a sincere protector (§9)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const comfortBlanket = {
-  id: 'comfort-blanket',
-  name: 'Comfort Blanket',
+export const recoveryBed = {
+  id: 'recovery-bed',
+  name: 'Recovery Bed',
   region: REGION,
   tier: 'normal',
   role: 'protector',
@@ -899,7 +899,7 @@ export const comfortBlanket = {
   palette: ['#a98fa4', '#dcc9d6', '#231b21'],
   shape: { body: 'sprawling', limbs: 0, eyes: 0 },
   scale: 0.75,
-  lore: 'A thick blanket crawls around like a friendly ghost. Its corners behave like paws. It tries to tuck everyone in.',
+  lore: 'A small padded animal bed. Something invisible lies in it, pressing the cushion down and shifting about. It tries to tuck everyone in.',
 
   onSpawn(c) { mem(c).hpAtStart = c.self.hp; announceBlanket(c); },
 
@@ -908,19 +908,19 @@ export const comfortBlanket = {
     const before = mem(c).hpAtStart;
     const lost = (before ?? c.self.hp) - c.self.hp;
     mem(c).hpAtStart = c.self.hp;
-    if (before != null && lost >= flag(c, 'uncoverAt', 12)) untuck(c, 'The blanket slips off.');
+    if (before != null && lost >= flag(c, 'uncoverAt', 12)) untuck(c, 'The cushion slides out from under them.');
     for (const a of board(c)) if (a) a._tuckedSpent = 0;
     announceBlanket(c);
   },
 
-  /** §9: "Defeating Comfort Blanket ends Cover." */
-  onDeath(c) { untuck(c, 'The blanket goes still.'); },
+  /** §9: "Defeating Recovery Bed ends Cover." */
+  onDeath(c) { untuck(c, 'The bed goes still.'); },
 
   moves: {
     'tuck-in': {
       id: 'tuck-in', name: 'Tuck In', intent: Intent.DEFEND_BUFF, block: 5,
       applies: [{ id: 'tucked', stacks: 1, to: 'ally' }],
-      tell: 'It puts itself over somebody.',
+      tell: 'It slides itself under somebody.',
       effect(c) {
         c.block(c.self, 5);
         untuck(c);
@@ -935,8 +935,8 @@ export const comfortBlanket = {
       },
     },
     'blanket-flop': {
-      id: 'blanket-flop', name: 'Blanket Flop', intent: Intent.ATTACK, damage: 7, hits: 1,
-      tell: 'All of it, at once, gently.',
+      id: 'blanket-flop', name: 'Cushion Flop', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'All of the cushion, at once, gently.',
       effect(c) { hitPlayer(c, 7); },
     },
     'everything-is-fine': {
@@ -959,7 +959,7 @@ export const comfortBlanket = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 9) {
       h.flags.uncoverAt = 16;
-      h.notes.push('Haunt 9: it takes 16 damage in a turn to pull the blanket off, not 12.');
+      h.notes.push('Haunt 9: it takes 16 damage in a turn to tip them out of the bed, not 12.');
     }
     return h;
   },
@@ -978,16 +978,65 @@ function announceBlanket(c) {
   const who = board(c).find(a => a && a.alive && a.hasStatus && a.hasStatus('tucked'));
   c.announceRule({
     id: `blanket:${c.self.id}`,
-    name: who ? `${who.name.toUpperCase()} IS TUCKED IN` : 'Looking for somebody to cover',
-    text: 'The first 8 damage whoever it is covering would take each turn comes to the BLANKET instead — '
+    name: who ? `${who.name.toUpperCase()} IS TUCKED IN` : 'Waiting for somebody to hold',
+    text: 'The first 8 damage whoever it is holding would take each turn comes to the BED instead — '
       + 'so hitting them is hitting it. '
-      + `Take ${flag(c, 'uncoverAt', 12)} damage off the blanket in one turn and it comes off.`,
+      + `Take ${flag(c, 'uncoverAt', 12)} damage off the bed in one turn and they tip out.`,
   });
 }
 
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 7. Water Bowl Poltergeist — the introduction with no strings (final roster, 2026-12-12)
+ *
+ * A new kit on numbers this region already uses: Fill Up is the Medicine
+ * Tray's Restock (8 Guard), Slosh is the Exam Table's Strap Snap (7), Tip Over
+ * is the Tray Bump (6). No restraint, no animal, no meter — the one body in
+ * the ward that is only a fight.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+export const waterBowlPoltergeist = {
+  id: 'water-bowl-poltergeist',
+  name: 'Water Bowl Poltergeist',
+  region: REGION,
+  tier: 'normal',
+  role: 'introductory',
+  hp: [33, 33],
+  silhouette: 'water-bowl-poltergeist',
+  palette: ['#8f969c', '#c9d2d8', '#16191c'],
+  shape: { body: 'squat', limbs: 0, eyes: 0 },
+  scale: 0.55,
+  lore: 'A heavy metal water bowl that fills itself to the brim, sloshes about, and drains itself again. Nobody is drinking from it.',
+
+  moves: {
+    'fill-up': {
+      id: 'fill-up', name: 'Fill Up', intent: Intent.DEFEND, block: 8,
+      tell: 'It fills itself to the brim from nowhere.',
+      effect(c) { c.block(c.self, 8); },
+    },
+    slosh: {
+      id: 'slosh', name: 'Slosh', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'A wave of cold water, straight over the rim.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'tip-over': {
+      id: 'tip-over', name: 'Tip Over', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'It tips itself over you, then rights itself, empty.',
+      effect(c) { hitPlayer(c, 6); },
+    },
+  },
+
+  nextMove: (c) => cyc(['fill-up', 'slosh', 'tip-over'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const KENNEL_ENEMIES = [
-  walkingCage, collarKeeper, leashHand, feedingCart, wardOrderly, comfortBlanket,
+  walkingKennel, examTable, leashHand, medicineTray, observationLamp, recoveryBed,
+  waterBowlPoltergeist,
   wardPup, wardCat, wardBird,
   cageLatch, wardCollar, wardLeash,
 ];

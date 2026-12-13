@@ -81,10 +81,10 @@ const KILLERS = {
   'ballroom': 'the Master of Revels',
   'crypt': 'the Bone Curator',
   'hedge-maze': 'the Gardener of Rot',
-  'secret-passages': 'the Whisper Warden',
-  'bathhouse': 'the Drowned Matron',
-  'kennels': 'the Kennelmaster',
-  'pumpkin-grounds': 'the Harvest King',
+  'secret-passages': 'the Man in the Walls',
+  'bathhouse': 'the Grand Bath',
+  'kennels': 'the Restraint Frame',
+  'pumpkin-grounds': 'the Harvest Effigy',
   'heart': 'the Heart of the House',
 };
 
@@ -373,17 +373,17 @@ export class GameOverScene extends Scene {
      * for it as for any other cleared wing.
      *
      * "You got one out" is the right thing to say about a Companion freed from
-     * the Foyer. It is the wrong thing to say about the Keeper, because §57 of
+     * the Foyer. It is the wrong thing to say about the Heart, because §57 of
      * the Heart chapter is explicit that the important event is not that a
      * monster died: "The house has been forced to allow a choice it was
-     * designed to prevent." The Keeper does not die. It comes apart into doors,
+     * designed to prevent." The Heart does not die. It comes apart into doors,
      * blankets, keys and soft blue light, and the last exit unlocks.
      */
     const endedTheHouse = this.won && s.regionId === 'heart';
     const [kicker, title, lede] = endedTheHouse
       ? ['The Heart of the House',
          'The door opens outward.',
-         `The Keeper has let go of the locks. The gate opens both ways.
+         `The Heart has let go of the locks. The gate opens both ways.
             Warm beds and water remain for visitors, and nobody has to stay.`]
       : this.won && isDemoBuild()
       ? [`Wing ${s.wing} &middot; ${esc(region)}`,

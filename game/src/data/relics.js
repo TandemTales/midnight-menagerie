@@ -752,7 +752,7 @@ export const RELICS = [
      * §55, Bent Sickle: "Whenever you defeat an enemy with at least 10 excess
      * damage, gain 4 Guard. Once per turn."
      *
-     * The Gourd Knight's Clean Cut is the same arithmetic — §14 rewards timing a
+     * The Great Pumpkin Cart's Clean Cut is the same arithmetic — §14 rewards timing a
      * big swing so it carries PAST a threshold rather than stopping on it — and
      * this is that idea as a Keepsake you take with you. `hpBefore` is the
      * overkill: what the blow had left to give after the last Courage was gone.
@@ -822,7 +822,7 @@ export const RELICS = [
      *
      * "Your FIRST Trick each turn ignores a raise" needs no memory at all, and
      * it lands on exactly the rules §53 wrote it for: the Bathhouse's Flood and
-     * the Matron's Submerged both tax the first Trick of the turn specifically.
+     * the Grand Bath's Submerged both tax the first Trick of the turn specifically.
      * It answers the Ballroom's Well Hosted the same way.
      */
     id: 'bathhouse-slippers', name: 'Bathhouse Slippers', rarity: 'boss', icon: 'slippers',

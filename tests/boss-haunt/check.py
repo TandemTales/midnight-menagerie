@@ -16,8 +16,8 @@ back through `dmgBonus`, which is Courage-neutral:
 in as many words: "Bosses must apply this in BOTH their `damageFn` and their
 `effect`, or the intent stops telling the truth." Nothing enforced it. Counted
 2026-08-31, FIVE of the seventeen never call `bossDmg` at all — the
-Confectioner, the Drowned Matron, the Harvest King, the Kennelmaster and the
-Whisper Warden. Every one of them still returns the envelope, so every one of
+Confectioner, the Grand Bath, the Harvest Effigy, the Restraint Frame and the
+Man in the Walls. Every one of them still returns the envelope, so every one of
 them prints a Haunt note promising "every boss attack hits for N more per hit"
 and then does not.
 

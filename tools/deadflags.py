@@ -24,7 +24,7 @@ The second is the more expensive shape and is what `--reads` looks for.
 READS AND WRITES ARE BOTH COUNTED ACROSS THE WHOLE OF game/src. The first
 version of this scanner looked inside one file; this codebase deliberately
 writes a flag in one file and reads it in another - `heart.js` documents
-`remnant: true` as "what the Housekeeper's Tidy Up looks for" - so a per-file
+`remnant: true` as "what the Return Chute's Tidy Up looks for" - so a per-file
 scan turns every cross-file convention into a false positive. Per file it was
 26 candidates; repo-wide it was 14.
 
