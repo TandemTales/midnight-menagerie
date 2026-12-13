@@ -97,7 +97,7 @@ export const AFTERCARE = Object.freeze({
       'The mouse points its whisk at the icing bag. Then at the cupboard.',
       'The Oven Maw puts the icing away, frees the plain spoon, and stirs. The mouse tastes one drop and nods.',
       say('The Oven Maw', 'A good review. You should have seen the face it made at my lemon gravy.'),
-    ], 'You asked who ordered the soup. A mouse chef directed the Confectioner to put away the icing and use the spoon plain.'),
+    ], 'You asked who ordered the soup. A mouse chef directed the Oven Maw to put away the icing and use the spoon plain.'),
     choice('AFTER-kitchens-cellars-watch', 'Watch the spoon for a moment.', [
       'You wait. The Oven Maw shifts the board and lifts the spoon with the hand that was reaching for the icing.',
       'It tries one stir. Then another.',
