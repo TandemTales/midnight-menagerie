@@ -314,27 +314,27 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   bathhouse: care('AFTER-bathhouse', 'Beside the towel', [
-    'A little Puddle Spirit rests near a dry nook. The Matron holds a warm towel just above it.',
+    'A little Drain Shade rests near a dry nook. The Grand Bath holds a warm towel just above it.',
     'The spirit edges sideways, toward the space beside the towel.',
-  ], 'The Puddle Spirit is making space beside the offered towel. The Matron has not put it down yet.', [
+  ], 'The Drain Shade is making space beside the offered towel. The Grand Bath has not put it down yet.', [
     choice('AFTER-bathhouse-space', 'Point to the empty space beside the spirit.', [
-      'You point to the space. The Matron sets the towel there, within reach.',
+      'You point to the space. The Grand Bath sets the towel there, within reach.',
       'The spirit rests beside it and stays there.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'Her hand moves away. The towel stays available.',
-    ], 'You showed the empty space. The spirit chose to rest beside the towel, and the Matron left it undisturbed.'),
+      say('The Grand Bath', 'Beside is also an option.'),
+      'The hand in the water moves away. The towel stays available.',
+    ], 'You showed the empty space. The spirit chose to rest beside the towel, and the Grand Bath left it undisturbed.'),
     choice('AFTER-bathhouse-offer', 'Ask, “Could we leave it within reach?”', [
-      'The Matron lowers the towel into the nook instead of onto the spirit.',
+      'The Grand Bath lowers the towel into the nook instead of onto the spirit.',
       'The spirit settles beside the towel, close enough to reach it.',
-      say('The Drowned Matron', 'Beside. Yes. I can leave beside alone.'),
-      'She draws her hand back.',
-    ], 'You asked for an offer within reach. The Matron left the towel beside the spirit and let it rest there.'),
+      say('The Grand Bath', 'Beside. Yes. I can leave beside alone.'),
+      'It draws its hand back under the water.',
+    ], 'You asked for an offer within reach. The Grand Bath left the towel beside the spirit and let it rest there.'),
     choice('AFTER-bathhouse-watch', 'Give the spirit a little space.', [
-      'You wait clear of the nook. The spirit edges beside the Matron’s hovering towel again.',
-      'She notices and puts the towel down in the space it left.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'She keeps her hand out of the spirit’s way.',
-    ], 'You gave the spirit space. The Matron put the towel within reach and let the spirit rest beside it.'),
+      'You wait clear of the nook. The spirit edges beside the Grand Bath’s hovering towel again.',
+      'It notices and puts the towel down in the space the spirit left.',
+      say('The Grand Bath', 'Beside is also an option.'),
+      'It keeps its hand out of the spirit’s way.',
+    ], 'You gave the spirit space. The Grand Bath put the towel within reach and let the spirit rest beside it.'),
   ]),
 
   kennels: care('AFTER-kennels', 'An empty bed', [

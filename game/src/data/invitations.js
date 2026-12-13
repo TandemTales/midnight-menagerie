@@ -221,7 +221,7 @@ export const STORM_OFFER_TRICKS = [
     () => {}),
 
   invite('hold-the-water', 'Hold the Water',
-    'The Storm Cycle does not advance on the Storm Bath’s next Turn the Taps. [Vanish]',
+    'The Storm Cycle does not advance on the Steam Attendant’s next Turn the Taps. [Vanish]',
     'You put your foot over the drain. It is colder than the water.',
     () => {}),
 ].map(t => ({ ...t, id: t.id.replace('invite/', 'storm/') }));

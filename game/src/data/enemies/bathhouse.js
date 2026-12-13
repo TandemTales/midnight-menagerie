@@ -23,13 +23,13 @@
  * ── AND A WEATHER CHANGE IS ALWAYS ONE TURN AHEAD ───────────────────────────
  *
  * This is the load-bearing rule and it comes straight out of §22, which is
- * written about the boss and is right about the whole region: "The Matron
+ * written about the boss and is right about the whole region: "The Grand Bath
  * announces every Weather change ONE ACTION BEFORE IT OCCURS... This means the
  * player always has one full turn of warning."
  *
  * Applied region-wide it also settles an intent-honesty problem that would
- * otherwise be everywhere. Downpour adds 2 to every enemy attack; Overflow
- * reaches Flood 3 at the end of an enemy turn; the Pipe Knocker's Release Valve
+ * otherwise be everywhere. Downpour adds 2 to every enemy attack; Water Bucket
+ * reaches Flood 3 at the end of an enemy turn; the Steam Kettle's Release Valve
  * makes Steam mid-phase. Any of those landing immediately would raise numbers
  * the player had already been shown. So nothing changes the Weather directly:
  * everything sets `field.pendingWeather`, the House Rule says what is coming,
@@ -176,7 +176,7 @@ export const BATH_STATUSES = [
     desc: 'Dripping. The first Guard you gain each turn is 2 higher. Some things in here get worse when they are wet.',
     /* `enemyTurnEnd`, NOT `turnEnd`. A player's `turnEnd` decay runs BEFORE the
        enemy phase, so Wet applied at the start of a turn was already gone by
-       the time anything could hit you for it — the Matron's Stop Splashing
+       the time anything could hit you for it — the Grand Bath's Stop Splashing
        promised 14 and delivered 10, twelve times, in `tests/enemies/audit.py`.
        §3's "until the end of their next turn" is one whole round, and this is
        where a round ends. */
@@ -269,7 +269,7 @@ export const BATH_STATUSES = [
   {
     /** §4. Slippery is Wet turned into a small, repeatable defence. */
     id: 'slippery', name: 'Slippery', kind: 'buff', icon: 'soap',
-    desc: 'Wet and soapy. The first Attack Trick to hit it each turn deals 3 less damage.',
+    desc: 'Wet, and gliding on the tiles. The first Attack Trick to hit it each turn deals 3 less damage.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyDamageTaken: (amt, h) => {
@@ -302,7 +302,7 @@ export const BATH_STATUSES = [
   {
     /** §8. The Imp's umbrella, on somebody else. */
     id: 'sheltered', name: 'Sheltered', kind: 'buff', icon: 'umbrella',
-    desc: 'Under the umbrella. It does not get Wet from the Weather and gains 5 Guard at the start of its turn.',
+    desc: 'Under the raincoat. It does not get Wet from the Weather and gains 5 Guard at the start of its turn.',
     decay: 'never', stacks: false, max: 1,
   },
   {
@@ -333,8 +333,8 @@ export const BATH_STATUSES = [
  * step 3 of `endTurn` — after the intents were drawn and before the enemy acts
  * — so a meter that drops there drops underneath a number the player has
  * already been shown. `tests/enemies/audit.py` caught the Boiler promising 18
- * and delivering 10 for exactly this, and the Pipe Knocker, the Umbrella Imp
- * and Overflow were each one player-damage roll from the same lie.
+ * and delivering 10 for exactly this, and the Steam Kettle, the Raincoat Ghost
+ * and Water Bucket were each one player-damage roll from the same lie.
  *
  * So this runs at `onPlayerTurnStart` instead: it measures the turn that just
  * finished, pays out, and reopens the ledger, all before this turn's intents
@@ -356,20 +356,20 @@ export function bathTurnStart(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 1. Soap Sprite — Wet helps both sides, immediately (§4)
+ * 1. Towel Caddy — Wet helps both sides, immediately (§4)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const soapSprite = {
-  id: 'soap-sprite',
-  name: 'Soap Sprite',
+export const towelCaddy = {
+  id: 'towel-caddy',
+  name: 'Towel Caddy',
   region: REGION,
   tier: 'normal',
   role: 'introducer',
   hp: [24, 24],
-  silhouette: 'soap-sprite',
+  silhouette: 'towel-caddy',
   palette: ['#cfe6f2', '#8fb9d4', '#1c2a33'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.5,
-  lore: 'A tiny creature made from bubbles and a bar of soap. It slides everywhere instead of walking.',
+  lore: 'A small wheeled towel caddy. It glides over the wet tiles, lifts its folded top towel, and snaps it neatly back.',
 
   onSpawn(c) { announceSprite(c); },
   onPlayerTurnStart(c) { bathTurnStart(c); c.self._slipSpent = false; announceSprite(c); },
@@ -377,7 +377,7 @@ export const soapSprite = {
 
   onTurnStart(c) {
     soak(c);
-    /* §4: "Soap Sprite becomes Slippery WHILE WET." Tied to the condition, so
+    /* §4: "Towel Caddy becomes Slippery WHILE WET." Tied to the condition, so
        drying it out really does take the defence away. */
     if (isWet(c, c.self)) c.applyStatus(c.self, 'slippery', 1);
     else c.removeStatus(c.self, 'slippery');
@@ -386,22 +386,22 @@ export const soapSprite = {
 
   moves: {
     'soap-splash': {
-      id: 'soap-splash', name: 'Soap Splash', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
+      id: 'soap-splash', name: 'Wet Towel Flick', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
       damageFn: (c) => wx(c, 5),
       applies: [{ id: 'wet', stacks: 1, to: 'player' }],
-      tell: 'A faceful of it.',
+      tell: 'A wet towel, flicked straight at you.',
       effect(c) { hitPlayer(c, wx(c, 5)); c.applyStatus(c.player, 'wet', 1, { fresh: true }); },
     },
     'bubble-up': {
-      id: 'bubble-up', name: 'Bubble Up', intent: Intent.DEFEND, block: 8,
+      id: 'bubble-up', name: 'Stack the Towels', intent: Intent.DEFEND, block: 8,
       blockFn: (c) => 8 + (isWet(c, c.self) ? 3 : 0),
-      tell: 'It swells up into a lather.',
+      tell: 'It stacks its towels higher.',
       effect(c) { c.block(c.self, 8 + (isWet(c, c.self) ? 3 : 0)); },
     },
     'slip-tackle': {
-      id: 'slip-tackle', name: 'Slip Tackle', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'slip-tackle', name: 'Glide Into You', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => wx(c, 7),
-      tell: 'It comes across the tiles far faster than it should.',
+      tell: 'It glides across the tiles far faster than it should.',
       effect(c) {
         hitPlayer(c, wx(c, 7));
         if (c.has('slippery', c.self)) c.block(c.self, 4);
@@ -414,7 +414,7 @@ export const soapSprite = {
   hauntScaling(level) {
     const h = hauntBase(level, 'normal');
     if (level >= 1) h.notes.push('Courage +8%.');
-    if (level >= 3) h.notes.push('Haunt 3: Soap Splash applies Wet to the whole party.');
+    if (level >= 3) h.notes.push('Haunt 3: Wet Towel Flick applies Wet to the whole party.');
     return h;
   },
 };
@@ -424,19 +424,19 @@ function announceSprite(c) {
     id: `soap:${c.self.id}`,
     name: c.has('slippery', c.self) ? 'SLIPPERY' : 'Dry',
     text: c.has('slippery', c.self)
-      ? 'Wet and soapy: the first Attack Trick to hit it each turn deals 3 less. Dry it out and it stops.'
+      ? 'Wet and gliding: the first Attack Trick to hit it each turn deals 3 less. Dry it out and it stops.'
       : 'It is only Slippery while it is Wet, and it gets itself Wet. Being Wet is 2 more Guard for YOU too.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 2. Puddle Spirit — the Weather changes what it physically is (§5)
+ * 2. Drain Shade — the Weather changes what it physically is (§5)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const SIZES = ['Small', 'Medium', 'Large'];
 
-export const puddleSpirit = {
-  id: 'puddle-spirit',
-  name: 'Puddle Spirit',
+export const drainShade = {
+  id: 'drain-shade',
+  name: 'Drain Shade',
   region: REGION,
   tier: 'normal',
   role: 'grower',
@@ -445,7 +445,7 @@ export const puddleSpirit = {
   palette: ['#7fa8bf', '#4a6f86', '#131f28'],
   shape: { body: 'sprawling', limbs: 0, eyes: 2 },
   scale: 0.7,
-  lore: 'A face appears inside a puddle. The puddle rises into a little walking figure whenever it attacks.',
+  lore: 'A dark shape lying in the water round a floor drain. It rises into a person-shaped shadow to strike, then flattens back down.',
 
   onSpawn(c) { setCnt(c, 'size', 1); announcePuddle(c); },
   onPlayerTurnStart(c) { bathTurnStart(c); announcePuddle(c); },
@@ -469,20 +469,20 @@ export const puddleSpirit = {
 
   moves: {
     splash: {
-      id: 'splash', name: 'Splash', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'splash', name: 'Rise and Fall', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => puddleDmg(c, 7),
-      tell: 'It rears up and comes down on you.',
+      tell: 'It rises out of the drain water and comes down on you.',
       effect(c) { hitPlayer(c, puddleDmg(c, 7)); dryShrink(c); },
     },
     'spread-out': {
-      id: 'spread-out', name: 'Spread Out', intent: Intent.DEFEND_BUFF, block: 5,
-      tell: 'It thins itself across more of the floor.',
+      id: 'spread-out', name: 'Seep Wider', intent: Intent.DEFEND_BUFF, block: 5,
+      tell: 'It seeps out across more of the floor.',
       effect(c) { c.block(c.self, 5); addCnt(c, 'size', 1, 2, 0); announcePuddle(c); },
     },
     'drain-away': {
-      id: 'drain-away', name: 'Drain Away', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'drain-away', name: 'Back Down the Drain', intent: Intent.ATTACK, damage: 5, hits: 1,
       damageFn: (c) => puddleDmg(c, 5),
-      tell: 'It pours itself at you and loses some down the grate.',
+      tell: 'It pours itself at you and loses some back down the drain.',
       effect(c) {
         hitPlayer(c, puddleDmg(c, 5));
         addCnt(c, 'size', -1, 2, 0);
@@ -514,7 +514,7 @@ function puddleDmg(c, base) {
   return wx(c, Math.max(1, base + (s === 0 ? -2 : s === 2 ? 3 : 0)));
 }
 
-/** §5: "During Clear Weather, after Puddle Spirit attacks, decrease Size by 1." */
+/** §5: "During Clear Weather, after Drain Shade attacks, decrease Size by 1." */
 function dryShrink(c) {
   if (weather(c) !== 'clear') return;
   addCnt(c, 'size', -1, 2, 0);
@@ -525,7 +525,7 @@ function announcePuddle(c) {
   const s = cnt(c, 'size');
   c.announceRule({
     id: `puddle:${c.self.id}`,
-    name: `${SIZES[s].toUpperCase()} PUDDLE`,
+    name: `${SIZES[s].toUpperCase()} POOL`,
     text: (s === 0 ? 'Small: it hits for 2 less and takes 20% MORE damage. '
       : s === 2 ? 'Large: it hits for 3 more and gains 5 Guard every turn. '
         : 'Medium: no modifier either way. ')
@@ -534,11 +534,11 @@ function announcePuddle(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 3. Pipe Knocker — stored pressure that changes the room (§6)
+ * 3. Steam Kettle — stored pressure that changes the room (§6)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const pipeKnocker = {
-  id: 'pipe-knocker',
-  name: 'Pipe Knocker',
+export const steamKettle = {
+  id: 'steam-kettle',
+  name: 'Steam Kettle',
   region: REGION,
   tier: 'normal',
   role: 'charger',
@@ -547,7 +547,7 @@ export const pipeKnocker = {
   palette: ['#9a7a4e', '#5e4930', '#181209'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 0.9,
-  lore: 'A knot of old pipes tears itself from the wall and walks around on copper elbows. Something keeps hammering from inside.',
+  lore: 'A brass bathhouse kettle floating at shoulder height. It rattles its lid as it comes to the boil, then whistles a fan of mist across the room.',
 
   onSpawn(c) { setCnt(c, 'pressure', 0); mem(c).hpAtStart = c.self.hp; announcePipes(c); },
 
@@ -557,7 +557,7 @@ export const pipeKnocker = {
     settleLedger(c, flag(c, 'ventAt', 13), () => {
       if (cnt(c, 'pressure') <= 0) return;
       addCnt(c, 'pressure', -1, 4, 0);
-      c.say('Something gave, and the knocking is quieter.', 'good');
+      c.say('Something gave, and the rattling is quieter.', 'good');
     });
     announcePipes(c);
   },
@@ -567,20 +567,20 @@ export const pipeKnocker = {
 
   moves: {
     'build-pressure': {
-      id: 'build-pressure', name: 'Build Pressure', intent: Intent.DEFEND_BUFF, block: 6,
-      tell: 'The hammering gets faster.',
+      id: 'build-pressure', name: 'Come to the Boil', intent: Intent.DEFEND_BUFF, block: 6,
+      tell: 'The lid starts to rattle.',
       effect(c) { c.block(c.self, 6); addCnt(c, 'pressure', 1, 4, 0); announcePipes(c); },
     },
     'pipe-slam': {
-      id: 'pipe-slam', name: 'Pipe Slam', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'pipe-slam', name: 'Spout Swing', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => wx(c, 7 + 2 * cnt(c, 'pressure')),
-      tell: 'It swings a length of copper at you.',
+      tell: 'It swings its hot spout at you.',
       effect(c) { hitPlayer(c, wx(c, 7 + 2 * cnt(c, 'pressure'))); },
     },
     'release-valve': {
-      id: 'release-valve', name: 'Release Valve', intent: Intent.ATTACK_BIG, damage: 5, hits: 1,
+      id: 'release-valve', name: 'Whistle', intent: Intent.ATTACK_BIG, damage: 5, hits: 1,
       damageFn: (c) => wx(c, 5 * Math.max(1, cnt(c, 'pressure'))),
-      tell: 'Everything it has been holding comes out at once, and the room fogs.',
+      tell: 'It whistles everything out at once, and the room fogs.',
       effect(c) {
         hitPlayer(c, wx(c, 5 * Math.max(1, cnt(c, 'pressure'))));
         setCnt(c, 'pressure', 0);
@@ -613,27 +613,27 @@ function announcePipes(c) {
   c.announceRule({
     id: `pipes:${c.self.id}`,
     name: `PRESSURE ${p} / 4`,
-    text: `Pipe Slam hits for 2 more per Pressure. At 3 or more it vents instead — ${5 * Math.max(1, p)} `
+    text: `Spout Swing hits for 2 more per Pressure. At 3 or more it vents instead — ${5 * Math.max(1, p)} `
       + `damage, all the Pressure gone, and STEAM at the start of your next turn. `
       + `Take ${flag(c, 'ventAt', 13)} Courage off it in one turn and a Pressure comes off with it.`,
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 4. Steam Ghost — the Weather is its armour and its weakness (§7)
+ * 4. Bathrobe Shade — the Weather is its armour and its weakness (§7)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const steamGhost = {
-  id: 'steam-ghost',
-  name: 'Steam Ghost',
+export const bathrobeShade = {
+  id: 'bathrobe-shade',
+  name: 'Bathrobe Shade',
   region: REGION,
   tier: 'normal',
   role: 'evader',
   hp: [34, 34],
-  silhouette: 'steam-ghost',
+  silhouette: 'bathrobe-shade',
   palette: ['#dfe8ec', '#a3b4bd', '#242c31'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.85,
-  lore: 'A translucent ghost forms from bathroom steam. Its face repeatedly vanishes into condensation.',
+  lore: 'An empty bathrobe, tied neatly at the waist. A shadowy head and hands show only while it moves: thin in the steam, solid in the rain.',
 
   onSpawn(c) { condense(c); },
   onPlayerTurnStart(c) { bathTurnStart(c); c.self._diffuseSpent = false; condense(c); },
@@ -652,14 +652,14 @@ export const steamGhost = {
     'scalding-touch': {
       id: 'scalding-touch', name: 'Scalding Touch', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => wx(c, 8),
-      tell: 'It puts a hand through you and the hand is far too hot.',
+      tell: 'A hand comes out of the sleeve, and the hand is far too hot.',
       effect(c) { hitPlayer(c, wx(c, 8)); },
     },
     'condensation-drip': {
-      id: 'condensation-drip', name: 'Condensation Drip', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
+      id: 'condensation-drip', name: 'Damp Hem', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
       damageFn: (c) => wx(c, 5 + (weather(c) === 'rain' ? 3 : 0)),
       applies: [{ id: 'wet', stacks: 1, to: 'player' }],
-      tell: 'It runs down the walls and finds you.',
+      tell: 'Its wet hem drags across you.',
       effect(c) {
         hitPlayer(c, wx(c, 5 + (weather(c) === 'rain' ? 3 : 0)));
         c.applyStatus(c.player, 'wet', 1, { fresh: true });
@@ -696,11 +696,11 @@ function condense(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 5. Umbrella Imp — it decides who is standing in the Weather (§8)
+ * 5. Raincoat Ghost — it decides who is standing in the Weather (§8)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const umbrellaImp = {
-  id: 'umbrella-imp',
-  name: 'Umbrella Imp',
+export const raincoatGhost = {
+  id: 'raincoat-ghost',
+  name: 'Raincoat Ghost',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -709,11 +709,11 @@ export const umbrellaImp = {
   palette: ['#4b3f57', '#8f7fa3', '#161119'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.55,
-  lore: 'A small creature carries an enormous umbrella and keeps dramatically opening it indoors.',
+  lore: 'An old raincoat and hat drifting along as if somebody invisible were wearing them, dripping the whole time.',
 
   onSpawn(c) { mem(c).hpAtStart = c.self.hp; announceImp(c); },
 
-  /** §8: "If Umbrella Imp takes at least 12 Courage damage during one player turn, Shelter ends." */
+  /** §8: "If Raincoat Ghost takes at least 12 Courage damage during one player turn, Shelter ends." */
   onPlayerTurnStart(c) {
     bathTurnStart(c);
     settleLedger(c, flag(c, 'shelterAt', 12), () => {
@@ -721,7 +721,7 @@ export const umbrellaImp = {
       for (const a of board(c)) {
         if (a && a.alive && a.hasStatus && a.hasStatus('sheltered')) { c.removeStatus(a, 'sheltered'); broke++; }
       }
-      if (broke) c.say('The umbrella folded. Everything under it is in the rain again.', 'good');
+      if (broke) c.say('The coat dropped. Everything under it is in the rain again.', 'good');
     });
     announceImp(c);
   },
@@ -731,23 +731,23 @@ export const umbrellaImp = {
 
   moves: {
     'open-umbrella': {
-      id: 'open-umbrella', name: 'Open Umbrella', intent: Intent.DEFEND_BUFF, block: 5,
+      id: 'open-umbrella', name: 'Hold the Coat Open', intent: Intent.DEFEND_BUFF, block: 5,
       applies: [{ id: 'sheltered', stacks: 1, to: 'ally' }],
-      tell: 'It puts the umbrella up over somebody else.',
+      tell: 'It holds its coat open over somebody else.',
       effect(c) {
         c.block(c.self, 5);
         const friend = allies(c).find(a => isAlive(a) && !c.has('sheltered', a));
         if (friend) {
           c.applyStatus(friend, 'sheltered', 1);
-          c.say(`${friend.name} is under the umbrella.`, 'warn');
+          c.say(`${friend.name} is under the coat.`, 'warn');
         }
         announceImp(c);
       },
     },
     'umbrella-poke': {
-      id: 'umbrella-poke', name: 'Umbrella Poke', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'umbrella-poke', name: 'Sleeve Swipe', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => wx(c, 7),
-      tell: 'The pointy end.',
+      tell: 'A wet sleeve, swung.',
       effect(c) { hitPlayer(c, wx(c, 7)); },
     },
     'shake-it-off': {
@@ -777,7 +777,7 @@ export const umbrellaImp = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 7) {
       h.flags.shelterAt = 16;
-      h.notes.push('Haunt 7: it takes 16 Courage in a turn to fold the umbrella, not 12.');
+      h.notes.push('Haunt 7: it takes 16 Courage in a turn to drop the coat, not 12.');
     }
     return h;
   },
@@ -787,19 +787,19 @@ function announceImp(c) {
   const under = board(c).filter(a => a && a.alive && a.hasStatus && a.hasStatus('sheltered')).length;
   c.announceRule({
     id: `imp:${c.self.id}`,
-    name: under ? `UMBRELLA UP · ${under} sheltered` : 'Umbrella down',
+    name: under ? `COAT HELD OPEN · ${under} sheltered` : 'Coat down',
     text: `A Sheltered enemy stays dry in the Weather and gains 5 Guard every turn. `
-      + `Take ${flag(c, 'shelterAt', 12)} Courage off the IMP in one turn and the umbrella folds — `
+      + `Take ${flag(c, 'shelterAt', 12)} Courage off the GHOST in one turn and the coat drops — `
       + 'so the support enemy is the answer to the enemy it is supporting.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 6. Overflow — the fight has a clock and the clock is the room (§9)
+ * 6. Water Bucket — the fight has a clock and the clock is the room (§9)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const overflow = {
-  id: 'overflow',
-  name: 'Overflow',
+export const waterBucket = {
+  id: 'water-bucket',
+  name: 'Water Bucket',
   region: REGION,
   tier: 'normal',
   role: 'clock',
@@ -808,11 +808,11 @@ export const overflow = {
   palette: ['#e4e9ec', '#93a3ac', '#1d2429'],
   shape: { body: 'squat', limbs: 4, eyes: 0 },
   scale: 1.0,
-  lore: 'A freestanding claw foot bathtub moves across the room while water pours endlessly over its sides.',
+  lore: 'A small, happy water pail that hops by tipping, spilling a drop at every landing. It fills itself as it goes, and every so often tips the whole lot out.',
 
   onSpawn(c) { setCnt(c, 'flood', 0); mem(c).hpAtStart = c.self.hp; announceFlood(c); },
 
-  /** §9: "Whenever Overflow loses at least 18 Courage during one player turn, reduce Flood by 1." */
+  /** §9: "Whenever Water Bucket loses at least 18 Courage during one player turn, reduce Flood by 1." */
   onPlayerTurnStart(c) {
     bathTurnStart(c);
     settleLedger(c, flag(c, 'drainAt', 18), () => {
@@ -831,23 +831,23 @@ export const overflow = {
 
   moves: {
     'tub-bash': {
-      id: 'tub-bash', name: 'Tub Bash', intent: Intent.ATTACK, damage: 9, hits: 1,
+      id: 'tub-bash', name: 'Bucket Bump', intent: Intent.ATTACK, damage: 9, hits: 1,
       damageFn: (c) => floodDmg(c, 9),
-      tell: 'It walks into you on four cast iron feet.',
+      tell: 'It hops into you and slops over.',
       effect(c) { hitPlayer(c, floodDmg(c, 9)); },
     },
     'more-water': {
-      id: 'more-water', name: 'More Water', intent: Intent.DEFEND_BUFF, block: 8,
+      id: 'more-water', name: 'Top It Up', intent: Intent.DEFEND_BUFF, block: 8,
       /* Flood 1 soaks you and More Water always reaches at least Flood 1. */
       applies: [{ id: 'wet', stacks: 1, to: 'player' }],
-      tell: 'The taps are still running and nobody can find them.',
+      tell: 'It fills itself to the brim again.',
       effect(c) { c.block(c.self, 8); addCnt(c, 'flood', 1, 3, 0); applyFlood(c); },
     },
     'pull-the-plug': {
-      id: 'pull-the-plug', name: 'Pull the Plug', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'pull-the-plug', name: 'Tip It Over', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => floodDmg(c, 6),
       applies: [{ id: 'wet', stacks: 1, to: 'player' }],
-      tell: 'It lets most of itself go at once, and takes some back.',
+      tell: 'It tips the whole lot over you, rights itself, and starts to refill.',
       effect(c) {
         hitPlayer(c, floodDmg(c, 6));
         setCnt(c, 'flood', 1);
@@ -873,7 +873,7 @@ export const overflow = {
   },
 };
 
-/** §9's Flood 3: "Overflow's attacks gain 4 damage." */
+/** §9's Flood 3: "Water Bucket's attacks gain 4 damage." */
 function floodDmg(c, base) { return wx(c, base + (cnt(c, 'flood') >= 3 ? 4 : 0)); }
 
 /**
@@ -912,7 +912,7 @@ function announceFlood(c) {
 /**
  * §9 Flood 2: "BOTH SIDES gain 3 additional Guard whenever they gain Guard."
  *
- * A def cannot hook the player, so this is a status the Overflow keeps on
+ * A def cannot hook the player, so this is a status the Water Bucket keeps on
  * itself and mirrors onto the Kid — one rule, two holders, and the same three
  * points either way. `applyFlood` puts it up and takes it down with the level,
  * which is why it is not a `decay` bucket: the level can go back down.
@@ -925,7 +925,64 @@ export const FLOOD_STATUS = {
 };
 BATH_STATUSES.push(FLOOD_STATUS);
 
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 7. Wet Footsteps — the introducer with nothing to hit back (final roster, 2026-12-12)
+ *
+ * A new kit on numbers this wing already uses: Wet Print is the Towel Caddy's
+ * Wet Towel Flick (5 and Wet), Step Closer is its Glide Into You (7), Stand
+ * Dripping is the Steam Kettle's Come to the Boil Guard (6). Every hit goes
+ * through `wx`, and it opens and soaks like every def in the region. No
+ * meter, no rider: it is the fight that teaches Wet and Weather on their own.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+export const wetFootsteps = {
+  id: 'wet-footsteps',
+  name: 'Wet Footsteps',
+  region: REGION,
+  tier: 'normal',
+  role: 'introducer',
+  hp: [29, 29],
+  silhouette: 'wet-footsteps',
+  palette: ['#9fc4d6', '#5d8296', '#14202a'],
+  shape: { body: 'floating', limbs: 0, eyes: 0 },
+  scale: 0.6,
+  lore: 'Nobody is there. Only wet footprints, appearing one after another across the tiles, each a little closer than the last.',
+
+  onPlayerTurnStart(c) { bathTurnStart(c); },
+  onAllyDeath(c) { announceWeather(c); },
+  onTurnStart(c) { soak(c); },
+
+  moves: {
+    'wet-print': {
+      id: 'wet-print', name: 'Wet Print', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
+      damageFn: (c) => wx(c, 5),
+      applies: [{ id: 'wet', stacks: 1, to: 'player' }],
+      tell: 'A dripping footprint lands right where you are standing.',
+      effect(c) { hitPlayer(c, wx(c, 5)); c.applyStatus(c.player, 'wet', 1, { fresh: true }); },
+    },
+    'step-closer': {
+      id: 'step-closer', name: 'Step Closer', intent: Intent.ATTACK, damage: 7, hits: 1,
+      damageFn: (c) => wx(c, 7),
+      tell: 'The next print is closer than the last one.',
+      effect(c) { hitPlayer(c, wx(c, 7)); },
+    },
+    'stand-dripping': {
+      id: 'stand-dripping', name: 'Stand Dripping', intent: Intent.DEFEND, block: 6,
+      tell: 'The prints stop, and the puddle under them spreads.',
+      effect(c) { c.block(c.self, 6); },
+    },
+  },
+
+  nextMove: (c) => cyc(['wet-print', 'step-closer', 'stand-dripping'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const BATH_ENEMIES = [
-  soapSprite, puddleSpirit, pipeKnocker, steamGhost, umbrellaImp, overflow,
+  towelCaddy, drainShade, steamKettle, bathrobeShade, raincoatGhost, waterBucket,
+  wetFootsteps,
 ];

@@ -322,8 +322,9 @@ const MOTIF = {
   'wall-shade': 'stoop', 'man-in-the-walls': 'stoop',
   /* The Bathhouse and Rain Wing. Water ripples, steam drifts, and the two
      iron things in here move like iron things. */
-  puddle: 'ripple', tub: 'ripple', 'storm-bath': 'ripple', mirror: 'ripple',
-  'soap-sprite': 'drift', 'steam-ghost': 'drift', umbrella: 'drift',
+  puddle: 'ripple', tub: 'ripple', 'steam-attendant': 'ripple', mirror: 'ripple',
+  'towel-caddy': 'drift', 'bathrobe-shade': 'drift', umbrella: 'drift',
+  'wet-footsteps': 'drift',
   'bath-drain': 'drift', 'drain-valve': 'drift', 'intake-valve': 'drift',
   pipes: 'slam', boiler: 'slam',
   matron: 'stoop',

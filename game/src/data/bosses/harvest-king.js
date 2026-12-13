@@ -38,7 +38,7 @@ import { Intent } from '../schema.js';
 /** The pool the phase thresholds below were authored against. They were
     compared against raw `hp`, so ANY multiplier on the pool moved the share
     of the fight each phase covers — and `partyHpScale` is x5.7 at four Kids,
-    which would have put phase two out of reach entirely. The Drowned Matron
+    which would have put phase two out of reach entirely. The Grand Bath
     proved it in solo on 2026-09-02: a x1.4 correction left her at 595/595,
     full health after 200 turns, twice. `phaseAt` is the shared helper. */
 const BASE_HP = 445;

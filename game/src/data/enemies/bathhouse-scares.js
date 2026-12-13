@@ -6,8 +6,8 @@
  *
  *   THE BOILER BELLOWER   a meter with bands, where the middle is safest and
  *                         both ends are dangerous in opposite directions
- *   THE FLOODED REFLECTION  the Weather decides how much you are TOLD
- *   THE STORM BATH        the whole cycle, on a clock you can push or hold
+ *   THE BATH MIRROR  the Weather decides how much you are TOLD
+ *   THE STEAM ATTENDANT        the whole cycle, on a clock you can push or hold
  *
  * ── THE REFLECTION READS LAST TURN, NOT THIS ONE ────────────────────────────
  *
@@ -172,7 +172,7 @@ function announceBoiler(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 2 — The Flooded Reflection (§15)
+ * Big Scare 2 — Bath Mirror (§15)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const RESPONSES = {
   damage: 'violent-reflection',
@@ -181,9 +181,9 @@ const RESPONSES = {
   still: 'still-water',
 };
 
-export const floodedReflection = {
-  id: 'flooded-reflection',
-  name: 'The Flooded Reflection',
+export const bathMirror = {
+  id: 'bath-mirror',
+  name: 'Bath Mirror',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -192,7 +192,7 @@ export const floodedReflection = {
   palette: ['#8fa6b4', '#4f6472', '#131a1f'],
   shape: { body: 'tall-thin', limbs: 0, eyes: 2 },
   scale: 1.45,
-  lore: 'A tall mirror stands ankle deep in water. The reflection inside moves a moment later than the player. Sometimes it moves first.',
+  lore: 'A tall fogged bathroom mirror. The reflection in it moves a moment after you do, sometimes a moment before, and wipes messages into the condensation.',
 
   onSpawn(c) {
     mem(c).reading = 'still';
@@ -285,7 +285,7 @@ export const floodedReflection = {
       },
     },
     'still-water': {
-      id: 'still-water', name: 'Still Water', intent: Intent.ATTACK_DEFEND,
+      id: 'still-water', name: 'Fogged Over', intent: Intent.ATTACK_DEFEND,
       damage: 7, hits: 1, block: 7,
       damageFn: (c) => wx(c, 7),
       tell: 'It does not know what you are yet.',
@@ -313,7 +313,7 @@ function announceMirror(c) {
   const LABEL = {
     damage: 'VIOLENT — 12 damage', guard: 'DEFENSIVE — 16 Guard and 5 damage',
     draw: 'CURIOUS — 7 damage and it goes through your deck',
-    still: 'STILL WATER — 7 Guard and 7 damage',
+    still: 'FOGGED OVER — 7 Guard and 7 damage',
   };
   c.announceRule({
     id: `mirror:${c.self.id}`,
@@ -321,28 +321,28 @@ function announceMirror(c) {
     text: (foggy
       ? 'Steam. You cannot read which response it settled on — only that it is one of the four. '
       : `It copies whatever you did MOST last turn, and this turn that is ${LABEL[next]}. `)
-      + 'Damage, Guard, or extra Tricks — whichever led. A turn with no clear lead is Still Water. '
+      + 'Damage, Guard, or extra Tricks — whichever led. A turn with no clear lead leaves it Fogged Over. '
       + `Deal ${flag(c, 'shatterAt', 22)} damage to it while it is RAINING and the glass cracks: 25% more damage until the end of your next turn.`,
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 3 — The Storm Bath (§16)
+ * Big Scare 3 — The Steam Attendant (§16)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const CYCLE = ['clear', 'rain', 'downpour', 'drain'];
 
-export const stormBath = {
-  id: 'storm-bath',
-  name: 'The Storm Bath',
+export const steamAttendant = {
+  id: 'steam-attendant',
+  name: 'Steam Attendant',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [162, 162],
-  silhouette: 'storm-bath',
+  silhouette: 'steam-attendant',
   palette: ['#6f8f9c', '#c2d6dd', '#101a1f'],
   shape: { body: 'sprawling', limbs: 4, eyes: 0 },
   scale: 1.8,
-  lore: 'An enormous tiled bathing chamber that has become alive. Fixtures twist into limbs. Rain pours from the ceiling. Drains open like mouths.',
+  lore: 'A tall, translucent bathhouse servant made partly of steam, with folded towels over one arm and a basin in its hands. It turns every tap in the room, one cycle after another.',
 
   onSpawn(c) {
     field(c).weather = 'clear';
@@ -377,7 +377,7 @@ export const stormBath = {
     c.say('Four Tricks and the drains answer you. Push it on, or hold it where it is.', 'info');
   },
 
-  /** The Storm Bath's own bookkeeping for whichever offer was taken. */
+  /** The Steam Attendant's own bookkeeping for whichever offer was taken. */
   onCardPlayed(c) {
     const id = c.card?.id;
     if (id !== 'storm/push-the-water' && id !== 'storm/hold-the-water') return;
@@ -399,25 +399,25 @@ export const stormBath = {
       },
     },
     'tile-slam': {
-      id: 'tile-slam', name: 'Tile Slam', intent: Intent.ATTACK, damage: 11, hits: 1,
+      id: 'tile-slam', name: 'Basin Swing', intent: Intent.ATTACK, damage: 11, hits: 1,
       damageFn: (c) => wx(c, 11),
-      tell: 'A whole wall of it comes at you flat.',
+      tell: 'It swings the basin at you, full.',
       effect(c) { hitPlayer(c, wx(c, 11)); },
     },
     'shower-burst': {
-      id: 'shower-burst', name: 'Shower Burst', intent: Intent.ATTACK, damage: 4, hits: 3,
+      id: 'shower-burst', name: 'Scalding Spray', intent: Intent.ATTACK, damage: 4, hits: 3,
       damageFn: (c) => wx(c, 4),
       /* §16's fourth hit during Downpour. Weather only ever changes at the
          start of the player's turn, so the count is settled before the intent
          is drawn and cannot move under it. */
       hitsFn: (c) => (weather(c) === 'downpour' ? 4 : 3),
-      tell: 'Every shower head in the room finds you.',
+      tell: 'It turns every shower head in the room on you, scalding.',
       effect(c) { hitPlayer(c, wx(c, 4), weather(c) === 'downpour' ? 4 : 3); },
     },
     'drain-pull': {
-      id: 'drain-pull', name: 'Drain Pull', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'drain-pull', name: 'Wring Out', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => wx(c, 8),
-      tell: 'The floor opens and pulls.',
+      tell: 'It wrings a towel out over you, and the room drains with it.',
       effect(c) { hitPlayer(c, wx(c, 8)); advanceStorm(c); announceStorm(c); },
     },
   },
@@ -456,4 +456,4 @@ function announceStorm(c) {
 }
 
 /* ══ exports ════════════════════════════════════════════════════════════════ */
-export const BATH_SCARES = [boilerBellower, floodedReflection, stormBath];
+export const BATH_SCARES = [boilerBellower, bathMirror, steamAttendant];

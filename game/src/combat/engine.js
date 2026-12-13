@@ -3141,7 +3141,7 @@ export class CombatEngine {
    * accounted for most of the tail and are fixed — `residual()` valuing damage
    * to a surviving enemy at zero, and then paying for damage to summon-only
    * fixtures that repair themselves, which had the bot spending half its output
-   * on the Drowned Matron's sleeping Drain (65 turns -> 49, past-30 17 -> 15).
+   * on the Grand Bath's sleeping Drain (65 turns -> 49, past-30 17 -> 15).
    * What remains is treadmills the deck is winning and at least one genuine
    * Guard wall in ORDINARY content: a greenhouse Scuffle at 38 turns, wall 10.3
    * against land 3.3.

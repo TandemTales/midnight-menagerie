@@ -485,31 +485,31 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-secret-passages-bark', [say('The Man in the Walls', 'A secret exit for my secret exit.')], 'The Man in the Walls is preoccupied with hidden ways.')],
   }),
 
-  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Drowned Matron', {
+  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Grand Bath', {
     arrival: scene('NR-bathhouse-arrival', [
       'A tiny puddle slips into a bath slipper. The slipper squeaks. Its empty partner squeaks back.',
       say('amina', 'They have started without any feet.'),
       'It appears to be a very small conversation.',
     ], 'The slippers discuss a small puddle.'),
     before: scene('NR-bathhouse-before', [
-      say('The Drowned Matron', 'A warm towel. You may leave when you are calm enough.'),
-      'She lays the towel beside the closed way onward.',
+      say('The Grand Bath', 'A warm towel. You may leave when you are calm enough.'),
+      'A towel lifts off its rail and lays itself beside the closed way onward.',
       say('amina', 'I can be worried and still know where I want to go.'),
-      say('The Drowned Matron', 'Then perhaps a second towel.'),
-    ], 'The Matron makes calmness a condition for leaving.'),
+      say('The Grand Bath', 'Then perhaps a second towel.'),
+    ], 'The Grand Bath makes calmness a condition for leaving.'),
     after: scene('NR-bathhouse-after', [
-      'The Matron sets a towel within a little Puddle Spirit’s reach. The spirit rests beside it, not on it.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'She leaves the towel there. Her hand stays out of the spirit’s way.',
-    ], 'The Matron lets the spirit rest beside the offered towel.'),
-    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Drowned Matron', 'One towel. I am listening before choosing the second.')], 'The Matron waits before prescribing more comfort.'),
-    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Matron puts one towel within reach, then waits.'], 'The towel remains an offer.'),
+      'The Grand Bath sets a towel within a little Drain Shade’s reach. The spirit rests beside it, not on it.',
+      say('The Grand Bath', 'Beside is also an option.'),
+      'It leaves the towel there. The hand in the water stays out of the spirit’s way.',
+    ], 'The Grand Bath lets the spirit rest beside the offered towel.'),
+    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Grand Bath', 'One towel. I am listening before choosing the second.')], 'The Grand Bath waits before prescribing more comfort.'),
+    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Grand Bath puts one towel within reach, then waits.'], 'The towel remains an offer.'),
     clues: [
       clue('NR-bathhouse-clue-1', 'The moving line', ['A practice chart says READY TO LEAVE. Its line has been moved higher three times.'], ['Each old line is marked ALMOST. Nothing says who may stop moving the line.'], 'The leaving standard has changed whenever someone approached it.'),
       clue('NR-bathhouse-clue-2', 'A dry nook', ['A dry nook beside the rain holds a folded towel. Its opening is wide.'], ['A little trail goes in, rests on the towel, then continues out.', say('priya', 'Dry towel, open door. Two good details.')], 'The nook has sheltered a visitor without blocking departure.'),
-      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Soap Sprite polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Soap Sprite’s inspection has become its own task.'),
+      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Towel Caddy polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Towel Caddy’s inspection has become its own task.'),
     ],
-    barks: [scene('NR-bathhouse-bark', ['The Matron gathers her towels closer.'], 'The Matron keeps her supplies close.')],
+    barks: [scene('NR-bathhouse-bark', ['The Grand Bath gathers its towels closer.'], 'The Grand Bath keeps its supplies close.')],
   }),
 
   kennels: region('kennels', 'The Kennels and Animal Ward', 'The Kennelmaster', {

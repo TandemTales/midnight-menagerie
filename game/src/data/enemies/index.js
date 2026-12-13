@@ -49,7 +49,7 @@ import { BALLROOM_BOSSES } from '../bosses/master-of-revels.js';
 import { CRYPT_BOSSES } from '../bosses/bone-curator.js';
 import { MAZE_BOSSES } from '../bosses/gardener-of-rot.js';
 import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
-import { MATRON_BOSSES } from '../bosses/drowned-matron.js';
+import { GRAND_BATH_BOSSES } from '../bosses/grand-bath.js';
 import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/kennelmaster.js';
 import { KING_BOSSES } from '../bosses/harvest-king.js';
 import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/keeper.js';
@@ -129,7 +129,7 @@ const ALL = [
   ...WARDEN_BOSSES,
   ...BATH_ENEMIES,
   ...BATH_SCARES,
-  ...MATRON_BOSSES,
+  ...GRAND_BATH_BOSSES,
   ...KENNEL_ENEMIES,
   ...KENNEL_SCARES,
   ...MASTER_BOSSES,

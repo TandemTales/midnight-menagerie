@@ -822,7 +822,7 @@ export const RELICS = [
      *
      * "Your FIRST Trick each turn ignores a raise" needs no memory at all, and
      * it lands on exactly the rules §53 wrote it for: the Bathhouse's Flood and
-     * the Matron's Submerged both tax the first Trick of the turn specifically.
+     * the Grand Bath's Submerged both tax the first Trick of the turn specifically.
      * It answers the Ballroom's Well Hosted the same way.
      */
     id: 'bathhouse-slippers', name: 'Bathhouse Slippers', rarity: 'boss', icon: 'slippers',

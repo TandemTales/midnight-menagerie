@@ -442,7 +442,7 @@ async function playCombat(engine, budgetTurns = 200, run = null) {
       .map(x => `${x.defId} ${x.hp}/${x.maxHp}`).join(', ');
     const who = run?.combatMeta?.name || engine.encounterId || 'unknown encounter';
     const boss = engine.enemies.some(x => x.alive && x.tier === 'boss');
-    /* THE SEED, because without it this is not reproducible. The Drowned Matron
+    /* THE SEED, because without it this is not reproducible. The Grand Bath
        drew twice at 595/595 in a 400-run pass — full health after 200 turns —
        and the message named the formation but not which expedition, so there
        was no way to replay the one fight that mattered. */

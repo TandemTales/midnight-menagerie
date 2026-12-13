@@ -854,54 +854,58 @@ const SP = [
 // ─────────────────────────────────────────────────────────────────────────────
 const BH = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'bh-1', region: 'bathhouse', tier: 'early', name: 'Soap Sprite',
-    members: [m('soap-sprite')],
+  { id: 'bh-1', region: 'bathhouse', tier: 'early', name: 'Towel Caddy',
+    members: [m('towel-caddy')],
     teaches: 'Wet is 2 more Guard for you and a defence for it. It is not a debuff.' },
-  { id: 'bh-2', region: 'bathhouse', tier: 'early', name: 'Puddle Spirit',
-    members: [m('puddle-spirit')],
-    teaches: 'The Weather changes what it physically is. Rain grows it; Clear shrinks it.' },
-  { id: 'bh-3', region: 'bathhouse', tier: 'early', name: 'Pipe Knocker',
-    members: [m('pipe-knocker')],
+  /* Final roster (2026-12-12): Wet Footsteps take the Drain Shade's solo slot,
+     29 Courage for 29. The Shade is still met in STANDARD (bh-7), beside the
+     Raincoat Ghost, before any ADVANCED formation. */
+  { id: 'bh-2', region: 'bathhouse', tier: 'early', name: 'Wet Footsteps',
+    members: [m('wet-footsteps')],
+    teaches: 'Nothing to see, only wet prints coming closer. Wet is 2 more Guard for you too.' },
+  { id: 'bh-3', region: 'bathhouse', tier: 'early', name: 'Steam Kettle',
+    members: [m('steam-kettle')],
     teaches: 'Stored Pressure, and venting it changes the whole room to Steam.' },
-  { id: 'bh-4', region: 'bathhouse', tier: 'early', name: 'Steam Ghost',
-    members: [m('steam-ghost')],
+  { id: 'bh-4', region: 'bathhouse', tier: 'early', name: 'Bathrobe Shade',
+    members: [m('bathrobe-shade')],
     teaches: 'Steam hides it and Rain solidifies it. Changing the Weather is the attack.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'bh-5', region: 'bathhouse', tier: 'standard', name: 'Soap Sprite + Puddle Spirit',
-    members: [m('soap-sprite'), m('puddle-spirit')],
-    teaches: 'Wet and Rain help both of them, differently.' },
-  { id: 'bh-6', region: 'bathhouse', tier: 'standard', name: 'Pipe Knocker + Steam Ghost',
-    members: [m('pipe-knocker'), m('steam-ghost')],
-    teaches: 'Release Valve makes exactly the Weather the Ghost wants.' },
-  { id: 'bh-7', region: 'bathhouse', tier: 'standard', name: 'Umbrella Imp + Puddle Spirit',
-    members: [m('umbrella-imp'), m('puddle-spirit')],
-    teaches: 'The Imp keeps the Spirit dry while the rain grows it anyway.' },
-  { id: 'bh-8', region: 'bathhouse', tier: 'standard', name: 'Overflow + Soap Sprite',
-    members: [m('overflow'), m('soap-sprite')],
+  /* Final roster: Wet Footsteps (29) in the Drain Shade's place (29). */
+  { id: 'bh-5', region: 'bathhouse', tier: 'standard', name: 'Towel Caddy + Wet Footsteps',
+    members: [m('towel-caddy'), m('wet-footsteps')],
+    teaches: 'Both of them soak you, and only one of them is built to use it.' },
+  { id: 'bh-6', region: 'bathhouse', tier: 'standard', name: 'Steam Kettle + Bathrobe Shade',
+    members: [m('steam-kettle'), m('bathrobe-shade')],
+    teaches: 'The Whistle makes exactly the Weather the Shade wants.' },
+  { id: 'bh-7', region: 'bathhouse', tier: 'standard', name: 'Raincoat Ghost + Drain Shade',
+    members: [m('raincoat-ghost'), m('drain-shade')],
+    teaches: 'The Ghost keeps the Shade dry while the rain grows it anyway.' },
+  { id: 'bh-8', region: 'bathhouse', tier: 'standard', name: 'Water Bucket + Towel Caddy',
+    members: [m('water-bucket'), m('towel-caddy')],
     teaches: 'The flood keeps everyone Wet, and one of them is built for that.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'bh-9', region: 'bathhouse', tier: 'advanced', name: 'Steam Ghost + Umbrella Imp',
-    members: [m('steam-ghost'), m('umbrella-imp')],
-    teaches: 'You want Rain to expose the Ghost. The Imp wants Rain too.' },
-  { id: 'bh-10', region: 'bathhouse', tier: 'advanced', name: 'Pipe Knocker + Overflow',
-    members: [m('pipe-knocker'), m('overflow')],
+  { id: 'bh-9', region: 'bathhouse', tier: 'advanced', name: 'Bathrobe Shade + Raincoat Ghost',
+    members: [m('bathrobe-shade'), m('raincoat-ghost')],
+    teaches: 'You want Rain to expose the Bathrobe. The Raincoat wants Rain too.' },
+  { id: 'bh-10', region: 'bathhouse', tier: 'advanced', name: 'Steam Kettle + Water Bucket',
+    members: [m('steam-kettle'), m('water-bucket')],
     teaches: 'Pressure pulls toward Steam while the Flood pushes toward Downpour.' },
-  { id: 'bh-11', region: 'bathhouse', tier: 'advanced', name: 'Puddle Spirit + Steam Ghost',
-    members: [m('puddle-spirit'), m('steam-ghost')],
+  { id: 'bh-11', region: 'bathhouse', tier: 'advanced', name: 'Drain Shade + Bathrobe Shade',
+    members: [m('drain-shade'), m('bathrobe-shade')],
     teaches: 'They want opposite Weather. Helping one is hurting the other.' },
   { id: 'bh-12', region: 'bathhouse', tier: 'advanced',
-    name: 'Umbrella Imp + Overflow + Soap Sprite',
-    members: [m('umbrella-imp'), m('overflow'), m('soap-sprite')],
-    teaches: 'Rain builds them a defensive network. Fold the umbrella first.' },
+    name: 'Raincoat Ghost + Water Bucket + Towel Caddy',
+    members: [m('raincoat-ghost'), m('water-bucket'), m('towel-caddy')],
+    teaches: 'Rain builds them a defensive network. Make the coat drop first.' },
   { id: 'bh-13', region: 'bathhouse', tier: 'advanced',
-    name: 'Pipe Knocker + Steam Ghost + Umbrella Imp',
-    members: [m('pipe-knocker'), m('steam-ghost'), m('umbrella-imp')],
-    teaches: 'Steam protects the Ghost while the Imp waits for the next Rain.' },
+    name: 'Steam Kettle + Bathrobe Shade + Raincoat Ghost',
+    members: [m('steam-kettle'), m('bathrobe-shade'), m('raincoat-ghost')],
+    teaches: 'Steam protects the Bathrobe while the Raincoat waits for the next Rain.' },
   { id: 'bh-14', region: 'bathhouse', tier: 'advanced',
-    name: 'Overflow + Puddle Spirit + Pipe Knocker',
-    members: [m('overflow'), m('puddle-spirit'), m('pipe-knocker')],
+    name: 'Water Bucket + Drain Shade + Steam Kettle',
+    members: [m('water-bucket'), m('drain-shade'), m('steam-kettle')],
     teaches: 'Flood, Pressure, Size, Wet and two Weather transitions, all at once.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -909,17 +913,17 @@ const BH = [
   { id: 'bh-scare-boiler', region: 'bathhouse', tier: 'elite', name: 'The Boiler Bellower',
     members: [m('boiler-bellower')],
     teaches: 'A gauge where the middle is safe and both ends are dangerous, oppositely.' },
-  { id: 'bh-scare-mirror', region: 'bathhouse', tier: 'elite', name: 'The Flooded Reflection',
-    members: [m('flooded-reflection')],
+  { id: 'bh-scare-mirror', region: 'bathhouse', tier: 'elite', name: 'Bath Mirror',
+    members: [m('bath-mirror')],
     teaches: 'It copies whatever you did most. Steam decides whether you get to know.' },
-  { id: 'bh-scare-storm', region: 'bathhouse', tier: 'elite', name: 'The Storm Bath',
-    members: [m('storm-bath')],
+  { id: 'bh-scare-storm', region: 'bathhouse', tier: 'elite', name: 'Steam Attendant',
+    members: [m('steam-attendant')],
     teaches: 'The whole Weather cycle on a clock, and your fourth Trick can push or hold it.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'bh-boss', region: 'bathhouse', tier: 'boss', name: 'The Drowned Matron',
-    members: [m('drowned-matron')],
-    teaches: 'There is no correct Water Level, and a quiet turn is one she counts.' },
+  { id: 'bh-boss', region: 'bathhouse', tier: 'boss', name: 'The Grand Bath',
+    members: [m('grand-bath')],
+    teaches: 'There is no correct Water Level, and a quiet turn is one it counts.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1629,18 +1633,18 @@ export const REGION_RULES = {
     neverAlone: ['comfort-blanket'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/14-bathhouse.md §13. "Soap Sprite should appear
-     before Overflow" and "Steam Ghost should appear alone before it appears
-     beside Pipe Knocker" are the tier ladder: both are EARLY solo and both
+  /* docs/design/regions/14-bathhouse.md §13. "Towel Caddy should appear
+     before Water Bucket" and "Bathrobe Shade should appear alone before it appears
+     beside Steam Kettle" are the tier ladder: both are EARLY solo and both
      pairings are STANDARD. §13's last clause — "if several effects change
      Weather during one enemy turn, the LATEST resolved effect becomes
      active" — is free here, because every change in this region is written
      to `field.pendingWeather` and the last writer wins by construction. */
   bathhouse: {
-    /** §13 outright: two Overflows or two Pipe Knockers at Haunt 0. */
-    noDuplicates: ['overflow', 'pipe-knocker', 'umbrella-imp', 'steam-ghost'],
-    /** §13: the Imp is support and has nobody to shelter on its own. */
-    neverAlone: ['umbrella-imp'],
+    /** §13 outright: two Water Buckets or two Steam Kettles at Haunt 0. */
+    noDuplicates: ['water-bucket', 'steam-kettle', 'raincoat-ghost', 'bathrobe-shade'],
+    /** §13: the Raincoat Ghost is support and has nobody to shelter on its own. */
+    neverAlone: ['raincoat-ghost'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/13-secret-passages.md §13. "Vent Whisper should

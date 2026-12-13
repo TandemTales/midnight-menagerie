@@ -72,7 +72,7 @@ export const BUILT_BOSSES = [
   'butler', 'governess', 'bedframe-beast', 'confectioner', 'carnivorous-conservatory',
   'groundskeeper', 'the-archivist', 'the-watcher', 'the-lamplighter',
   'master-of-revels', 'bone-curator', 'gardener-of-rot', 'man-in-the-walls',
-  'drowned-matron', 'kennelmaster', 'harvest-king', 'keeper',
+  'grand-bath', 'kennelmaster', 'harvest-king', 'keeper',
 ];
 
 const TIER = { bronze: 'bronze', silver: 'silver', gold: 'gold' };
