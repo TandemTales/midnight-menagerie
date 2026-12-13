@@ -104,9 +104,12 @@ MULTI = {
     "cemetary-gate": ("cemetery-gate", ["cemetery-gate-arch"]),
     "listening-tube": ("listening-tube", ["listening-tube-threatening", "listening-tube-nervous",
                                           "listening-tube-hungry", "listening-tube-lost"]),
-    "memory-gallery": ("memory-gallery", ["memory-gallery-kid", "memory-gallery-companion",
-                                          "memory-gallery-pet", "memory-gallery-blank"]),
-    "drapery-waltz": ("drapery-waltz", ["drapery-waltz", "drapery-waltz-follow"]),
+    # The Memory Gallery's and the Drapery Waltz's paintings are the WHOLE group
+    # (five portraits; both drapes), so worn by every body the board showed four
+    # clusters and four drapes. Josh 2026-12-13: one body wears it, as the Gate's
+    # arch does; the others keep their drawn rig.
+    "memory-gallery": ("memory-gallery", ["memory-gallery-kid"]),
+    "drapery-waltz": ("drapery-waltz", ["drapery-waltz"]),
 }
 
 DUMP = """
@@ -118,6 +121,24 @@ import('./game/src/data/enemies/index.js').then((m) => {
 
 
 # ── where things are ─────────────────────────────────────────────────────────
+
+def borrowed_from_group(eid, enemies):
+    """True for a body that USED to wear a group's art: its still is another
+    id's file, or its clip folder is gone or only points into a group home.
+    Such a body stops wearing the group when MULTI drops it (Josh 2026-12-13:
+    one body of the Memory Gallery and of the Drapery Waltz wears the painting,
+    so the others go back to their drawn rig)."""
+    still = (enemies.get(eid) or {}).get("file")
+    if still and os.path.splitext(still)[0] != eid:
+        return True
+    if eid not in enemies or not still:
+        return False             # a part's own or borrowed still has no clips: not a group's
+    idx = os.path.join(CLIPS_OUT, eid, "index.json")
+    if not os.path.isfile(idx):
+        return True
+    files = [c.get("file", "") for c in json.load(open(idx))["clips"].values()]
+    return bool(files) and all(f.startswith("../") for f in files)
+
 
 def main_checkout():
     """The main checkout's root: this one, or the one a worktree's .git points back to."""
@@ -442,12 +463,13 @@ def main():
         wearers = {w for e in m for w in e["wearers"]}
         for k in sorted(set(clips)):
             if k not in wearers:
-                if k in ids:
+                if k in ids and not borrowed_from_group(k, enemies):
                     print("  note: %s has clips but wears no roster entry; kept" % k)
                     continue
                 clips.pop(k)
+                removed.append("clips " + k)
         for k in sorted(set(enemies)):
-            if k not in ids:
+            if k not in ids or (k not in wearers and os.path.splitext(enemies[k].get("file", ""))[0] != k):
                 enemies.pop(k)
                 removed.append("still " + k)
         for k in sorted(set(record)):
