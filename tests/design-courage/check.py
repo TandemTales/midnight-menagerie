@@ -130,6 +130,26 @@ RENAMED.update({
     "Wilted Scarecrow": "rake-poltergeist", "Compost Crawler": "leaf-swarm",
     "Thorn Topiary": "hedge-gate", "The Mold Minotaur": "gardener-of-rot",
     "The Carrion Hedge": "fountain-spirit", "The Gardener of Rot": "dead-fountain",
+    # 13 Secret Passages
+    "Peephole": "peephole-watcher", "Wall Whisper": "vent-whisper", "False Door": "key-cabinet",
+    "Shadow Draft": "floor-hatch", "Crawlspace Thing": "crawlspace-hand",
+    "The Moving Wall": "wall-shade", "The Whisper Warden": "man-in-the-walls",
+    # 15 Kennels (the Kennelmaster NAME moved to the elite that was the Perfect Pen)
+    "Walking Cage": "walking-kennel", "Collar Keeper": "exam-table", "Feeding Cart": "medicine-tray",
+    "Comfort Blanket": "recovery-bed", "The Rolling Ward": "treatment-station",
+    "The Perfect Pen": "kennelmaster", "The Kennelmaster": "restraint-frame",
+    # 16 Pumpkin Grounds
+    "Pumpkin Pip": "pumpkin-lantern", "Moonseed": "moonflower-trellis",
+    "Scarecrow Sprout": "hay-bale-poltergeist", "Gourd Guard": "garden-gate",
+    "Vine Lantern": "field-lantern", "Harvest Hopper": "garden-gnome-statue",
+    "The Gourd Knight": "great-pumpkin-cart", "The Great Root": "rotting-gazebo",
+    "The Harvest King": "harvest-effigy",
+    # 17 Heart of the House (Perfect Keeper and House Remembers were dropped)
+    "Housekeeper": "return-chute", "Memory Animal": "possessed-portrait",
+    "Sanctuary Warden": "sanctuary-door", "Namekeeper": "homing-compass",
+    "Quiet Room": "constant-embrace", "House Pulse": "forever-rocker", "Old Welcome": "welcoming-chair",
+    "Perfect Sanctuary": "hearth-guardian", "The Door That Says Stay": "welcome-plaque",
+    "Final Boss: The Keeper": "the-heart",
 })
 
 
