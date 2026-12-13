@@ -163,8 +163,8 @@ const ROOM_MOOD = [
  * A BOSS PLAYS IN ITS OWN WING TOO. There used to be a BOSS_MOOD table here, on
  * the reasoning that a boss deserves a room no Scuffle in its region shares —
  * right instinct, wrong lever. It routed eight of the seventeen bosses into the
- * crypt, so The Butler, The Confectioner, The Lamplighter, The Master of Revels,
- * The Bone Curator, The Man in the Walls, The Grand Bath and the Groundskeeper
+ * crypt, so The Butler, The Confectioner, The Lamplighter, The Ballroom Gramophone,
+ * the Coffin Bearers, The Man in the Walls, The Grand Bath and the Groundskeeper
  * of Names all fought in one identical stone room, and none of them fought in
  * the wing the player had just spent a chapter walking through. The boss beat is
  * carried by `dread` instead (see `_o`), which desaturates, cools and crushes

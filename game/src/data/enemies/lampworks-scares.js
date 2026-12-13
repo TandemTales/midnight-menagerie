@@ -2,20 +2,20 @@
  * The Lampworks — the three Big Scares. OWNER: enemies.
  * Source of truth: docs/design/regions/09-lampworks.md §13–§15.
  *
- *   The Chandelier      six Lights, three states each, several timers at once.
- *   The Blackout Beast  one shared meter, and both ends of it are a trap.
- *   The Great Lantern   48 damage, six turns away, and entirely your decision.
+ *   The Glassworks Rack      six Lights, three states each, several timers at once.
+ *   The Main Switchboard  one shared meter, and both ends of it are a trap.
+ *   The Gas Manifold   48 damage, six turns away, and entirely your decision.
  *
  * ── EVERY RELEASE IS TELEGRAPHED, WHICH IS THE WHOLE REGION ────────────────
  *
- * §15 says the Great Lantern's 48-damage release "is deliberately terrifying"
+ * §15 says the Gas Manifold's 48-damage release "is deliberately terrifying"
  * and then, in its own heading, "BUT THE RELEASE IS HIGHLY TELEGRAPHED". That
  * pairing is the region: a number big enough to end a run, printed on the
  * board for four turns before it can happen, with three different levers for
  * doing something about it.
  *
  * So every one of these scales through a COUNTER read by `damageFn`, never
- * through a status the intent cannot show. Open the Lantern renders as the real
+ * through a status the intent cannot show. Open Every Valve renders as the real
  * number — 8 per Charge, live — from the moment it becomes reachable.
  */
 
@@ -26,9 +26,9 @@ import {
 
 const REGION = 'lampworks';
 
-/* ══ Big Scare 1 — The Chandelier (§13) ══════════════════════════════════════
+/* ══ Big Scare 1 — The Glassworks Rack (§13) ══════════════════════════════════════
  *
- * "The Chandelier creates several visible timers at once." (§13.)
+ * "The Glassworks Rack creates several visible timers at once." (§13.)
  *
  * Six Lights, each Unlit / Lit / Overcharged, held as two counters — how many
  * are Lit and how many are Overcharged — because that is exactly what every
@@ -39,18 +39,18 @@ const LIGHTS = 6;
 const lit = (c) => cnt(c, 'lit');
 const over = (c) => cnt(c, 'over');
 
-export const chandelier = {
-  id: 'chandelier',
-  name: 'The Chandelier',
+export const glassworksRack = {
+  id: 'glassworks-rack',
+  name: 'The Glassworks Rack',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [144, 144],
-  silhouette: 'chandelier',
+  silhouette: 'glassworks-rack',
   palette: ['#e6cf8a', '#fff4cf', '#2b2110'],
   shape: { body: 'sprawling', limbs: 6, eyes: 0 },
   scale: 1.7,
-  lore: 'It came off the ceiling some time ago and gets around on its own chains now. Six flames burn along the arms and none of them are the right colour.',
+  lore: 'A tall storage frame packed with lamp glass, lenses, bulbs, reflectors and chimneys. All of it lifts into the air and circles something you cannot see, and the light refracts through every piece at once. Six of the pieces burn, and none of them are the right colour.',
 
   onSpawn(c) {
     setCnt(c, 'lit', flag(c, 'openLit', 0));
@@ -63,7 +63,7 @@ export const chandelier = {
    * §13's explosion, resolved at PLAYER-TURN START — engine step 4, three steps
    * before intents are drawn.
    *
-   * It used to fire at the Chandelier's own `onTurnStart`, which is inside the
+   * It used to fire at the Glassworks Rack's own `onTurnStart`, which is inside the
    * enemy phase and therefore AFTER the intent that reads these counters was
    * committed: Chain Sweep promised 9 and delivered 8, because the Light it was
    * counting had just gone off. The audit caught it seven times. Armed at the
@@ -86,12 +86,12 @@ export const chandelier = {
     } else {
       hitPlayer(c, 4 * due);
     }
-    c.say('Something up there lets go.', 'warn');
+    c.say('Something in the glass lets go.', 'warn');
     announceChandelier(c);
   },
 
   /**
-   * §13's player interaction: "whenever the Chandelier loses at least 12
+   * §13's player interaction: "whenever the Glassworks Rack loses at least 12
    * Courage during one player turn, extinguish one OVERCHARGED Light first,
    * otherwise one Lit." Resolved the MOMENT the threshold is crossed — see the
    * long note on `shedCharge` in `lampworks.js` for why end-of-turn lies.
@@ -110,8 +110,8 @@ export const chandelier = {
 
   moves: {
     'light-the-room': {
-      id: 'light-the-room', name: 'Light the Room', intent: Intent.BUFF,
-      tell: 'Two more of the arms find a flame.',
+      id: 'light-the-room', name: 'Light the Glass', intent: Intent.BUFF,
+      tell: 'Two more pieces of glass catch the light.',
       effect(c) {
         const room = LIGHTS - lit(c) - over(c);
         addCnt(c, 'lit', Math.min(2, room), LIGHTS, 0);
@@ -120,7 +120,7 @@ export const chandelier = {
     },
     overcharge: {
       id: 'overcharge', name: 'Overcharge', intent: Intent.BUFF,
-      tell: 'Two of the flames go white and start to hum.',
+      tell: 'Two of the bulbs go white and start to hum.',
       effect(c) {
         const n = Math.min(2, lit(c));
         addCnt(c, 'lit', -n, LIGHTS, 0);
@@ -129,13 +129,13 @@ export const chandelier = {
       },
     },
     'chain-sweep': {
-      id: 'chain-sweep', name: 'Chain Sweep', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'chain-sweep', name: 'Glass Sweep', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + lit(c) + 2 * over(c),
-      tell: 'It swings the whole length of its chain across the room.',
+      tell: 'The whole circling rack of glass sweeps across the room.',
       effect(c) { hitPlayer(c, 7 + lit(c) + 2 * over(c)); },
     },
     'crystal-rain': {
-      id: 'crystal-rain', name: 'Crystal Rain', intent: Intent.ATTACK_DEFEND, damage: 3, hits: 3,
+      id: 'crystal-rain', name: 'Shard Rain', intent: Intent.ATTACK_DEFEND, damage: 3, hits: 3,
       blockFn: (c) => 5 * over(c),
       tell: 'Pieces of it come down and it does not seem to mind.',
       effect(c) { c.block(c.self, 5 * over(c)); hitPlayer(c, 3, 3); },
@@ -162,15 +162,15 @@ function announceChandelier(c) {
   c.announceRule({
     id: `chand:${c.self.id}`,
     name: `Lights — ${o} Overcharged, ${l} Lit, ${LIGHTS - l - o} Dark`,
-    text: `Each Lit is +1 damage, each Overcharged +2 — Chain Sweep is ${7 + l + 2 * o} right now. `
+    text: `Each Lit is +1 damage, each Overcharged +2 — Glass Sweep is ${7 + l + 2 * o} right now. `
       + 'An Overcharged Light that survives its next turn EXPLODES for 4. '
       + 'Deal it 12 in one turn to put one out, Overcharged first.',
   });
 }
 
-/* ══ Big Scare 2 — The Blackout Beast (§14) ══════════════════════════════════
+/* ══ Big Scare 2 — The Main Switchboard (§14) ══════════════════════════════════
  *
- * "The player WANTS high Illumination because the Beast becomes vulnerable. But
+ * "The player WANTS high Illumination because the Switchboard becomes vulnerable. But
  * pushing it all the way to 4 enables Snuff Everything. Sometimes holding at 3
  * is ideal." (§14.)
  *
@@ -179,9 +179,9 @@ function announceChandelier(c) {
  */
 const illum = (c) => Math.max(0, Math.min(4, cnt(c, 'illumination')));
 
-export const blackoutBeast = {
-  id: 'blackout-beast',
-  name: 'The Blackout Beast',
+export const mainSwitchboard = {
+  id: 'main-switchboard',
+  name: 'The Main Switchboard',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -190,7 +190,7 @@ export const blackoutBeast = {
   palette: ['#0b0a0f', '#2a2833', '#040405'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 1.55,
-  lore: 'A big four-legged shadow that runs between the lamps. It is only there in the places the light is not.',
+  lore: 'A control panel the size of a wall: brass switches, knife switches, needles, meters and indicator bulbs, all working themselves. When it acts, whole sections of the room go from bright light to darkness.',
 
   onSpawn(c) {
     setCnt(c, 'illumination', flag(c, 'openIllum', 2));
@@ -218,20 +218,20 @@ export const blackoutBeast = {
 
   moves: {
     'devour-light': {
-      id: 'devour-light', name: 'Devour Light', intent: Intent.DEFEND, block: 9,
-      tell: 'It puts its mouth over the nearest lamp.',
+      id: 'devour-light', name: 'Throw the Breakers', intent: Intent.DEFEND, block: 9,
+      tell: 'A row of breakers drops and the nearest lamps go out.',
       effect(c) { c.block(c.self, 9); addCnt(c, 'illumination', -1, 4, 0); announceBeast(c); },
     },
     'shadow-pounce': {
-      id: 'shadow-pounce', name: 'Shadow Pounce', intent: Intent.ATTACK, damage: 11, hits: 1,
+      id: 'shadow-pounce', name: 'Arc Strike', intent: Intent.ATTACK, damage: 11, hits: 1,
       damageFn: (c) => Math.max(0, 11 + beastMod(c)),
-      tell: 'It comes out of a corner that was not that big.',
+      tell: 'An arc jumps off the panel and across the dark.',
       effect(c) { hitPlayer(c, Math.max(0, 11 + beastMod(c))); },
     },
     'run-between-lamps': {
-      id: 'run-between-lamps', name: 'Run Between Lamps', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'run-between-lamps', name: 'Rolling Blackout', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => Math.max(0, 5 + beastMod(c)),
-      tell: 'It crosses the room through every dark patch on the way.',
+      tell: 'Section after section of the room goes dark, toward you.',
       effect(c) {
         const before = c.player.hp;
         hitPlayer(c, Math.max(0, 5 + beastMod(c)), 2);
@@ -243,7 +243,7 @@ export const blackoutBeast = {
       },
     },
     'snuff-everything': {
-      id: 'snuff-everything', name: 'Snuff Everything', intent: Intent.ATTACK_BIG, damage: 13, hits: 1,
+      id: 'snuff-everything', name: 'Kill the Mains', intent: Intent.ATTACK_BIG, damage: 13, hits: 1,
       blockFn: () => 12,
       tell: 'Every lamp in the room at once.',
       effect(c) {
@@ -288,7 +288,7 @@ function announceBeast(c) {
     'Dark: +5 damage, and it takes 20% LESS.',
     'Even: no modifier either way.',
     'Bright: it takes 20% MORE and deals 2 less. This is where you want it.',
-    'Blazing: it takes 20% MORE — but Snuff Everything is now available to it.',
+    'Blazing: it takes 20% MORE — but Kill the Mains is now available to it.',
   ];
   c.announceRule({
     id: `beast:${c.self.id}`,
@@ -297,7 +297,7 @@ function announceBeast(c) {
   });
 }
 
-/* ══ Big Scare 3 — The Great Lantern (§15) ═══════════════════════════════════
+/* ══ Big Scare 3 — The Gas Manifold (§15) ═══════════════════════════════════
  *
  * 48 damage, and every turn of the four it takes to get there is on the board.
  * §15's own list of what the player may do with that is four different plans —
@@ -305,9 +305,9 @@ function announceBeast(c) {
  * while spending the interval scaling — which is the best statement of the
  * region's thesis in the chapter.
  */
-export const greatLantern = {
-  id: 'great-lantern',
-  name: 'The Great Lantern',
+export const gasManifold = {
+  id: 'gas-manifold',
+  name: 'The Gas Manifold',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -316,7 +316,7 @@ export const greatLantern = {
   palette: ['#f0d99a', '#fffbe8', '#2d2412'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 1 },
   scale: 1.6,
-  lore: 'A lantern taller than you are, walking on iron legs. Whatever is burning in it throws shadows through the walls.',
+  lore: 'A huge network of old brass pipes, pressure gauges, valves and glass tubes. Valves turn on their own, blue flames light along the open jets and the gauges spin; now and then a face shows in the escaping vapour.',
 
   onSpawn(c) {
     setCnt(c, 'charge', flag(c, 'openReservoir', 1));
@@ -328,7 +328,7 @@ export const greatLantern = {
 
   /**
    * §15's Bleed Charge — 15 damage takes one, 30 takes two — and Overventing:
-   * "if Charge is reduced to 0 BY PLAYER EFFECTS, the Great Lantern becomes
+   * "if Charge is reduced to 0 BY PLAYER EFFECTS, the Gas Manifold becomes
    * Dimmed", which costs it a whole turn. That is the free turn §15 invites the
    * player to go and buy on purpose.
    */
@@ -345,24 +345,24 @@ export const greatLantern = {
 
   moves: {
     'store-flame': {
-      id: 'store-flame', name: 'Store Flame', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'It draws something in through the vents.',
+      id: 'store-flame', name: 'Build Pressure', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'Every gauge on the wall climbs at once.',
       effect(c) { c.block(c.self, 8); addCnt(c, 'charge', 2, 6, 0); announceLantern(c); },
     },
     'lantern-bash': {
-      id: 'lantern-bash', name: 'Lantern Bash', intent: Intent.ATTACK, damage: 10, hits: 1,
-      tell: 'It simply walks into you, glass first.',
+      id: 'lantern-bash', name: 'Pipe Slam', intent: Intent.ATTACK, damage: 10, hits: 1,
+      tell: 'A length of pipe swings round into you.',
       effect(c) { hitPlayer(c, 10); addCnt(c, 'charge', 1, 6, 0); announceLantern(c); },
     },
     'vent-heat': {
-      id: 'vent-heat', name: 'Vent Heat', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'vent-heat', name: 'Vent the Jets', intent: Intent.ATTACK, damage: 5, hits: 2,
       tell: 'It lets a little of it out on purpose.',
       effect(c) { hitPlayer(c, 5, 2); addCnt(c, 'charge', -1, 6, 0); announceLantern(c); },
     },
     'open-the-lantern': {
-      id: 'open-the-lantern', name: 'Open the Lantern', intent: Intent.ATTACK_BIG, damage: 40, hits: 1,
+      id: 'open-the-lantern', name: 'Open Every Valve', intent: Intent.ATTACK_BIG, damage: 40, hits: 1,
       damageFn: (c) => 8 * cnt(c, 'charge'),
-      tell: 'It unlatches the front.',
+      tell: 'Every valve on the wall starts to turn.',
       effect(c) {
         const d = 8 * cnt(c, 'charge');
         setCnt(c, 'charge', 0);
@@ -371,8 +371,8 @@ export const greatLantern = {
       },
     },
     relight: {
-      id: 'relight', name: 'Relight', intent: Intent.DEFEND_BUFF, block: 10,
-      tell: 'There is nothing left in it. It starts again.',
+      id: 'relight', name: 'Reignite', intent: Intent.DEFEND_BUFF, block: 10,
+      tell: 'The pressure is gone. The jets relight, one by one.',
       effect(c) {
         c.block(c.self, 10);
         addCnt(c, 'charge', 1, 6, 0);
@@ -382,7 +382,7 @@ export const greatLantern = {
     },
   },
 
-  /** §15: Open the Lantern is "available at 5 or more Charge". */
+  /** §15: Open Every Valve is "available at 5 or more Charge". */
   nextMove: (c) => {
     if (mem(c).dimmed) return 'relight';
     if (cnt(c, 'charge') >= 5) return 'open-the-lantern';
@@ -408,10 +408,10 @@ function announceLantern(c) {
   c.announceRule({
     id: `lantern:${c.self.id}`,
     name: `${danger}Reservoir ${n} / 6`,
-    text: `At 5 Charge it can Open the Lantern for 8 per Charge — that is ${8 * n} at this level. `
+    text: `At 5 Charge it can Open Every Valve for 8 per Charge — that is ${8 * n} at this level. `
       + 'Deal it 15 in one turn to bleed one Charge, 30 to bleed two. '
       + 'Empty it completely and it must spend a whole turn relighting.',
   });
 }
 
-export const LAMPWORKS_SCARES = [chandelier, blackoutBeast, greatLantern];
+export const LAMPWORKS_SCARES = [glassworksRack, mainSwitchboard, gasManifold];

@@ -616,8 +616,8 @@ export const RELICS = [
         + `${TERMS.hp}. Minimum 1.`,
     flavor: 'It was put back the wrong way round and nothing has been quite right since.',
     hooks: {
-      /* The Crypt is the region this is for — a Bone Heap reassembling, a Crypt
-         Fetcher bringing something back, a Skull Roller returning — but it is
+      /* The Crypt is the region this is for — Bone Chimes rehanging, a Grave
+         Cloth bringing something back, a Memorial Bust turning back — but it is
          written against the engine's own spawn event rather than against those
          enemies, so it reads the whole class. */
       onSpawn(h) {

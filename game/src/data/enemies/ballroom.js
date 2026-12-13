@@ -14,7 +14,7 @@
  * temptation, not tricking the player with missing information."
  *
  * There is no engine surface for an enemy to stop the fight and ask a question —
- * the Bookwyrm, the Great Orrery and the Watcher's Tug all hit that wall and all
+ * the Book Cart, the Great Orrery and the Watcher's Tug all hit that wall and all
  * three had to be resolved by a printed rule instead. Here it is not a wall at
  * all, because the game already has a thing that means "an offer, on the table,
  * with its whole cost written on it, which you may take or leave":
@@ -33,7 +33,7 @@
  *
  * ── TWO WORDS THIS REGION MAY NOT USE ───────────────────────────────────────
  *
- * §6 calls the Party Phantom's meter Indulgence, and INDULGENCE IS CRUMBULA'S —
+ * §6 calls the Invitation Card's meter Indulgence, and INDULGENCE IS CRUMBULA'S —
  * the name of one of his three archetypes in his own chapter, in his own
  * region. It is `delight` here. §19's player status is Comfortable, and
  * `enemies/heart.js` has shipped a status by that name and nearly that meaning
@@ -53,7 +53,7 @@ const REGION = 'ballroom';
 /* ══ the region's own statuses ═══════════════════════════════════════════════ */
 export const BALLROOM_STATUSES = [
   {
-    /** §7. The Goblet Geist's side of the bargain, and Crumbula's whole thesis. */
+    /** §7. The White Glove Pair's side of the bargain, and Crumbula's whole thesis. */
     id: 'exhilarated', name: 'Exhilarated', kind: 'buff', icon: 'exhilarated',
     desc: 'Your next Attack Trick this turn deals 5 more damage. Then it passes.',
     decay: 'turnEnd', stacks: false, max: 1,
@@ -64,13 +64,13 @@ export const BALLROOM_STATUSES = [
   },
   {
     /**
-     * §8. Waltzing Armor's Encore, handed to an ALLY.
+     * §8. The Musical Instruments' Encore, handed to an ALLY.
      *
      * `enemyTurnEnd` rather than consumed on the first hit, for the reason the
-     * Star Chart's Auspicious carries in full: `damage x hits` is the whole
+     * Spectral Assistant's Auspicious carries in full: `damage x hits` is the whole
      * intent vocabulary, so a bonus removed after hit one shows (base+4) x hits
      * and delivers base+4, base — the exact lie the audit exists to catch.
-     * The Armor prefers a single-hit ally (see `followStep`), so the common
+     * The Instruments prefer a single-hit ally (see `followStep`), so the common
      * case is §8's number exactly.
      */
     id: 'encore', name: 'Encore', kind: 'buff', icon: 'encore',
@@ -82,7 +82,7 @@ export const BALLROOM_STATUSES = [
   },
   {
     /**
-     * §5. The Velvet Curtain's protection: "that enemy receives 50 percent less
+     * §5. The Top Hat Shade's protection: "that enemy receives 50 percent less
      * damage from Attack Tricks. VELVET CURTAIN RECEIVES THE PREVENTED DAMAGE."
      *
      * Both halves are here, and the second one is the point — §5 is explicit
@@ -90,15 +90,15 @@ export const BALLROOM_STATUSES = [
      * they are CHOOSING WHERE THE DAMAGE EFFECTIVELY GOES". A version that only
      * halved the damage would be a wall; this one is a redirect.
      */
-    id: 'behind-the-curtain', name: 'Behind the Curtain', kind: 'buff', icon: 'curtain',
-    desc: 'Attack Tricks deal half damage to it. The Curtain takes the rest.',
+    id: 'behind-the-curtain', name: 'In the Shade', kind: 'buff', icon: 'curtain',
+    desc: 'Attack Tricks deal half damage to it. The Shade takes the rest.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       /* TWO HOOKS, and the split is the point. `modifyDamageTaken` runs INSIDE
          the damage pipeline, so dealing the redirected damage from there would
          be re-entrant damage inside a reduce — it silently did nothing. The
          halving happens there and banks what it took off; `onAttacked` fires
-         after the hit has fully resolved and is where the Curtain actually
+         after the hit has fully resolved and is where the Shade actually
          pays. */
       modifyDamageTaken: (amt, h) => {
         if (h.card?.type !== 'attack' || amt <= 0) return amt;
@@ -114,7 +114,7 @@ export const BALLROOM_STATUSES = [
         const curtain = o._curtain;
         const live = curtain && curtain.alive
           ? curtain
-          : (h.e && h.e.enemies ? h.e.enemies.find(x => x.defId === 'velvet-curtain' && x.alive) : null);
+          : (h.e && h.e.enemies ? h.e.enemies.find(x => x.defId === 'top-hat-shade' && x.alive) : null);
         if (live && h.e && h.e.dealDamage) {
           h.e.dealDamage({ attacker: null, defender: live, amount: owed, kind: 'hazard', cause: 'curtain' });
         }
@@ -123,7 +123,7 @@ export const BALLROOM_STATUSES = [
   },
   {
     /**
-     * §19. The Master of Revels' Never Leave. "Even the boss's punishment still
+     * §19. The Ballroom Gramophone's Never Leave. "Even the boss's punishment still
      * contains a small benefit. That makes the whole region feel seductively
      * strange rather than purely punitive."
      *
@@ -172,13 +172,13 @@ export function takeBack(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Dancing Shoe — pressure, or it snowballs (§3)
+// 1. Waltzing Shoes — pressure, or it snowballs (§3)
 // ═════════════════════════════════════════════════════════════════════════════
 const tempo = (c) => cnt(c, 'tempo');
 
-export const dancingShoe = {
-  id: 'dancing-shoe',
-  name: 'Dancing Shoe',
+export const waltzingShoes = {
+  id: 'waltzing-shoes',
+  name: 'Waltzing Shoes',
   region: REGION,
   tier: 'normal',
   role: 'escalator',
@@ -187,7 +187,7 @@ export const dancingShoe = {
   palette: ['#2b1a24', '#c9a2b4', '#120a0f'],
   shape: { body: 'squat', limbs: 2, eyes: 0 },
   scale: 0.5,
-  lore: 'A pair of very good dancing shoes going through the steps with nobody in them.',
+  lore: 'A pair of elegant formal shoes going through the steps by themselves, side-stepping in perfect time with nobody in them.',
 
   onSpawn(c) { setCnt(c, 'tempo', flag(c, 'openTempo', 0)); announceShoe(c); },
 
@@ -344,11 +344,11 @@ export const masqueradeMask = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 3. Velvet Curtain — you choose where the damage goes (§5)
+// 3. Top Hat Shade — you choose where the damage goes (§5)
 // ═════════════════════════════════════════════════════════════════════════════
-export const velvetCurtain = {
-  id: 'velvet-curtain',
-  name: 'Velvet Curtain',
+export const topHatShade = {
+  id: 'top-hat-shade',
+  name: 'Top Hat Shade',
   region: REGION,
   tier: 'normal',
   role: 'protector',
@@ -357,13 +357,13 @@ export const velvetCurtain = {
   palette: ['#6b1220', '#a8323f', '#25070c'],
   shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
   scale: 1.15,
-  lore: 'A great red curtain crossing the room on a rail nobody installed.',
+  lore: 'A neat shadow made mostly of a top hat, a pair of shoulders and two white gloves. It steps in front of the other guests like a gentleman.',
 
   onSpawn(c) { mem(c).guarding = null; },
 
   onPlayerTurnStart(c) { mem(c).broke = false; },
 
-  /** §5: "if Velvet Curtain loses at least 14 Courage during one player turn,
+  /** §5: "if Top Hat Shade loses at least 14 Courage during one player turn,
       protection immediately ends." Resolved as the threshold is crossed. */
   onDamaged(c) {
     if (mem(c).broke || dmgTaken(c) < flag(c, 'breakAt', 14)) return;
@@ -375,9 +375,9 @@ export const velvetCurtain = {
 
   moves: {
     'draw-the-curtain': {
-      id: 'draw-the-curtain', name: 'Draw the Curtain', intent: Intent.DEFEND_BUFF, block: 6,
+      id: 'draw-the-curtain', name: 'Step In Front', intent: Intent.DEFEND_BUFF, block: 6,
       applies: [{ id: 'behind-the-curtain', stacks: 1, to: 'allies' }],
-      tell: 'It slides across in front of somebody.',
+      tell: 'It steps in front of somebody and tips its hat.',
       effect(c) {
         c.block(c.self, 6);
         drop(c);
@@ -389,21 +389,21 @@ export const velvetCurtain = {
         mem(c).guarding = pick.defId;
         c.announceRule({
           id: `curtain:${c.self.id}`,
-          name: `Behind the Curtain: ${pick.name}`,
-          text: `Attack Tricks deal HALF to it and the Curtain takes the rest. You are not forbidden `
+          name: `In the Shade: ${pick.name}`,
+          text: `Attack Tricks deal HALF to it and the Shade takes the rest. You are not forbidden `
             + `from hitting it — you are choosing where the damage goes. `
-            + `Deal the Curtain ${flag(c, 'breakAt', 14)} in one turn and the protection ends.`,
+            + `Deal the Shade ${flag(c, 'breakAt', 14)} in one turn and the protection ends.`,
         });
       },
     },
     'heavy-drape': {
-      id: 'heavy-drape', name: 'Heavy Drape', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'A great weight of fabric comes down.',
+      id: 'heavy-drape', name: 'Gloved Backhand', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'A backhand from a very clean glove.',
       effect(c) { hitPlayer(c, 8); },
     },
     'close-the-show': {
-      id: 'close-the-show', name: 'Close the Show', intent: Intent.DEFEND, block: 12,
-      tell: 'It draws itself closed.',
+      id: 'close-the-show', name: 'Tip the Hat', intent: Intent.DEFEND, block: 12,
+      tell: 'It tips its hat and is suddenly much harder to find.',
       effect(c) {
         c.block(c.self, 12);
         const kept = allies(c).find(a => isAlive(a) && a._curtain === c.self);
@@ -420,7 +420,7 @@ export const velvetCurtain = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 5) {
       h.flags.breakAt = 17;
-      h.notes.push('Haunt 5: it takes 17 damage in a turn to tear the curtain down, not 14.');
+      h.notes.push('Haunt 5: it takes 17 damage in a turn to drive the Shade off, not 14.');
     }
     return h;
   },
@@ -437,7 +437,7 @@ function drop(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Party Phantom — the first Invitation (§6)
+// 4. Invitation Card — the first Invitation (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * §6's design principle, which governs the whole region: "Accepting an
@@ -451,9 +451,9 @@ const OFFERS = [
   ['encore', 'Encore', 'draw 2 Tricks'],
 ];
 
-export const partyPhantom = {
-  id: 'party-phantom',
-  name: 'Party Phantom',
+export const invitationCard = {
+  id: 'invitation-card',
+  name: 'Invitation Card',
   region: REGION,
   tier: 'normal',
   role: 'tempter',
@@ -462,7 +462,7 @@ export const partyPhantom = {
   palette: ['#cfd8ee', '#8f9ec4', '#232a3d'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
   scale: 0.9,
-  lore: 'A translucent guest holding a tray, so pleased to see you that it is almost rude to refuse.',
+  lore: 'A stiff engraved invitation that opens, bows on its fold and skims sideways, so pleased to see you that it is almost rude to refuse.',
 
   onSpawn(c) { setCnt(c, 'delight', 0); announcePhantom(c); },
 
@@ -481,29 +481,29 @@ export const partyPhantom = {
 
   moves: {
     'offer-refreshment': {
-      id: 'offer-refreshment', name: 'Offer Refreshment', intent: Intent.BUFF,
-      tell: 'It holds the tray out and waits, very patiently.',
+      id: 'offer-refreshment', name: 'Extend an Invitation', intent: Intent.BUFF,
+      tell: 'It opens on its fold and waits, very patiently.',
       effect(c) {
         const [id, name, what] = OFFERS[c.rng.int(OFFERS.length)];
         offer(c, id);
         c.announceRule({
           id: `offer:${c.self.id}`,
           name: `Invitation: ${name}`,
-          text: `It is in your hand. Play it to ACCEPT — ${what} — and the Phantom takes 1 Delight for it. `
+          text: `It is in your hand. Play it to ACCEPT — ${what} — and the Card takes 1 Delight for it. `
             + 'Leave it and it expires with the turn, at no cost. Accepting is often correct.',
         });
       },
     },
     'social-pressure': {
-      id: 'social-pressure', name: 'Social Pressure', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'social-pressure', name: 'RSVP', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + delight(c),
       tell: 'Everyone is looking at you and smiling.',
       effect(c) { hitPlayer(c, 6 + delight(c)); },
     },
     'delighted-laugh': {
-      id: 'delighted-laugh', name: 'Delighted Laugh', intent: Intent.DEFEND, block: 7,
+      id: 'delighted-laugh', name: 'Fold and Bow', intent: Intent.DEFEND, block: 7,
       blockFn: (c) => 7 + (mem(c).tookIt ? 4 : 0),
-      tell: 'It is thrilled with how the evening is going.',
+      tell: 'It folds, bows, and is thrilled with how the evening is going.',
       effect(c) { c.block(c.self, 7 + (mem(c).tookIt ? 4 : 0)); },
     },
   },
@@ -527,17 +527,17 @@ function announcePhantom(c) {
   c.announceRule({
     id: `phantom:${c.self.id}`,
     name: `Delight ${n} / ${flag(c, 'maxDelight', 4)}`,
-    text: `Every Delight is 2 more on Social Pressure — ${6 + 2 * n} right now. `
+    text: `Every Delight is 2 more on RSVP — ${6 + 2 * n} right now. `
       + 'It gains one for each Invitation you take.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Goblet Geist — Courage straight into offence (§7)
+// 5. White Glove Pair — Courage straight into offence (§7)
 // ═════════════════════════════════════════════════════════════════════════════
-export const gobletGeist = {
-  id: 'goblet-geist',
-  name: 'Goblet Geist',
+export const whiteGlovePair = {
+  id: 'white-glove-pair',
+  name: 'White Glove Pair',
   region: REGION,
   tier: 'normal',
   role: 'tempter',
@@ -546,19 +546,19 @@ export const gobletGeist = {
   palette: ['#8e1b2c', '#e6c9d2', '#2a0a11'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.6,
-  lore: 'A crystal goblet floating at chest height, full of something dark red and very cold. Cordial, probably.',
+  lore: 'Two empty formal gloves above a cuff box, bowing and clapping in strict time. One of them is always holding out a goblet of something dark red and very cold. Cordial, probably.',
 
   onSpawn(c) { mem(c).offered = null; },
 
   onCardPlayed(c) { if (accepted(c)) { takeBack(c); mem(c).drank = true; } },
 
   /**
-   * §7: "Decline: Goblet Geist gains 6 Guard." A refusal is not free here.
+   * §7: "Decline: White Glove Pair gains 6 Guard." A refusal is not free here.
    *
    * FLAGGED at turn end and PAID at its own turn start, because the engine wipes
    * every enemy's Guard at the start of that enemy's turn — Guard banked in
    * `onPlayerTurnEnd` is erased three steps later without ever having stopped
-   * anything. The Bookmark Imp lost its 7 Guard the same way.
+   * anything. The Whispering Books lost its 7 Guard the same way.
    */
   onPlayerTurnEnd(c) { if (takeBack(c)) mem(c).refused = true; },
   onTurnStart(c) {
@@ -570,9 +570,9 @@ export const gobletGeist = {
   moves: {
     'offer-the-goblet': {
       id: 'offer-the-goblet', name: 'Offer the Goblet', intent: Intent.BUFF,
-      tell: 'It drifts to your elbow and waits.',
+      tell: 'A glove brings the goblet to your elbow and waits.',
       effect(c) {
-        /* §12: "Goblet Geist cannot offer Take a Sip when the player has 5 or
+        /* §12: "White Glove Pair cannot offer Take a Sip when the player has 5 or
            less Courage." A bargain that can kill you is not a bargain. */
         if ((c.player.hp || 0) <= 5) { c.block(c.self, 6); return; }
         const draws = flag(c, 'sipDraw', false);
@@ -581,13 +581,13 @@ export const gobletGeist = {
           id: `offer:${c.self.id}`,
           name: 'Invitation: Take a Sip',
           text: `It is in your hand. Play it to ACCEPT — lose ${draws ? 5 : 4} Courage, and your next `
-            + 'Attack Trick this turn deals 5 more. REFUSE and the Goblet gains 6 Guard instead.',
+            + 'Attack Trick this turn deals 5 more. REFUSE and the Gloves gain 6 Guard instead.',
         });
       },
     },
     toast: {
-      id: 'toast', name: 'Toast', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It raises itself to you.',
+      id: 'toast', name: 'Slap of the Glove', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'The other glove slaps you, very correctly.',
       effect(c) { hitPlayer(c, 8); },
     },
     refill: {
@@ -611,11 +611,11 @@ export const gobletGeist = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Waltzing Armor — what it is empowering matters more than what it does (§8)
+// 6. Musical Instruments — what it is empowering matters more than what it does (§8)
 // ═════════════════════════════════════════════════════════════════════════════
-export const waltzingArmor = {
-  id: 'waltzing-armor',
-  name: 'Waltzing Armor',
+export const musicalInstruments = {
+  id: 'musical-instruments',
+  name: 'Musical Instruments',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -624,29 +624,29 @@ export const waltzingArmor = {
   palette: ['#8d939c', '#d7dce4', '#20242b'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.1,
-  lore: 'An empty suit of formal armour going round the floor with a partner nobody else can see.',
+  lore: 'A floating band of possessed instruments, a fiddle, a horn and a little drum among them, playing for whoever else is dancing.',
 
   onSpawn(c) { mem(c).lead = true; announceArmor(c); },
 
   moves: {
     'lead-step': {
-      id: 'lead-step', name: 'Lead Step', intent: Intent.ATTACK_BIG, damage: 12, hits: 1,
-      tell: 'It takes the lead and the whole room shifts to match.',
+      id: 'lead-step', name: 'Crescendo', intent: Intent.ATTACK_BIG, damage: 12, hits: 1,
+      tell: 'The whole band swells and the room shifts to match.',
       effect(c) { hitPlayer(c, 12); mem(c).lead = false; announceArmor(c); },
     },
     'follow-step': {
-      id: 'follow-step', name: 'Follow Step', intent: Intent.BUFF,
+      id: 'follow-step', name: 'Strike Up the Band', intent: Intent.BUFF,
       applies: [{ id: 'encore', stacks: 1, to: 'allies' }],
       blockFn: (c) => (allies(c).filter(isAlive).length ? 0 : 10),
-      tell: 'It falls in behind somebody else.',
+      tell: 'It strikes up for somebody else.',
       effect(c) {
         mem(c).lead = true;
         announceArmor(c);
-        /* §12: "Waltzing Armor cannot apply Encore to another Waltzing Armor at
+        /* §12: "Musical Instruments cannot apply Encore to another Musical Instruments at
            baseline difficulty." Two of them trading Encore is a loop, not a
            dance. And single-hit allies are preferred for the reason the status
            carries: Encore is per hit, so a 4x2 would take double what §8 says. */
-        const pool = allies(c).filter(a => isAlive(a) && a.defId !== 'waltzing-armor');
+        const pool = allies(c).filter(a => isAlive(a) && a.defId !== 'musical-instruments');
         if (!pool.length) { c.block(c.self, 10); return; }
         const single = pool.filter(a => a.intent && (a.intent.hits || 1) === 1 && a.intent.damage > 0);
         const pick = (single.length ? single : pool)[c.rng.int((single.length ? single : pool).length)];
@@ -660,9 +660,9 @@ export const waltzingArmor = {
       },
     },
     'turn-together': {
-      id: 'turn-together', name: 'Turn Together', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'turn-together', name: 'Duet', intent: Intent.ATTACK, damage: 5, hits: 2,
       blockFn: (c) => (mem(c).lead ? 5 : 0),
-      tell: 'Two steps, together, and it is somehow behind you for the second.',
+      tell: 'Two instruments at once, and the second one is somehow behind you.',
       effect(c) {
         hitPlayer(c, 5, 2);
         if (mem(c).lead) { c.block(c.self, 5); return; }
@@ -695,7 +695,59 @@ function announceArmor(c) {
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Candelabra — a plain flare-and-twirl kit (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * The final roster's seventh regular. Every other kit in the wing was already
+ * placed on a roster entry, so this one is built only from the wing's existing
+ * move shapes, with their numbers: Gutter Flare is Borrowed Smile's 7, Twirl is
+ * Spin's 3 x2, Shade the Flames is Pause for Applause's 8 Guard. No offer and no
+ * hooks: a fixed three-beat cycle, so the region's bargains stay the thing a
+ * formation is about.
+ */
+export const candelabra = {
+  id: 'candelabra',
+  name: 'Candelabra',
+  region: REGION,
+  tier: 'normal',
+  role: 'basic',
+  hp: [30, 30],
+  silhouette: 'candelabra',
+  palette: ['#b8913e', '#e8d39a', '#2a2012'],
+  shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
+  scale: 0.85,
+  lore: 'A tall brass candelabra gliding across the floor, its blue flames bending and flaring as it moves.',
+
+  moves: {
+    'gutter-flare': {
+      id: 'gutter-flare', name: 'Gutter Flare', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'Every flame on it leans toward you and flares.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    twirl: {
+      id: 'twirl', name: 'Twirl', intent: Intent.ATTACK, damage: 3, hits: 2,
+      tell: 'It turns twice on the spot and the flames trail after it.',
+      effect(c) { hitPlayer(c, 3, 2); },
+    },
+    'shade-the-flames': {
+      id: 'shade-the-flames', name: 'Shade the Flames', intent: Intent.DEFEND, block: 8,
+      tell: 'Its flames go low and blue and it stands very still.',
+      effect(c) { c.block(c.self, 8); },
+    },
+  },
+
+  /** Gutter Flare -> Twirl -> Shade the Flames, forever. */
+  nextMove: (c) => cyc(['gutter-flare', 'twirl', 'shade-the-flames'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const BALLROOM_ENEMIES = [
-  dancingShoe, masqueradeMask, velvetCurtain, partyPhantom, gobletGeist, waltzingArmor,
+  waltzingShoes, masqueradeMask, topHatShade, invitationCard, whiteGlovePair, musicalInstruments, candelabra,
 ];
 export const BALLROOM_REGION = REGION;

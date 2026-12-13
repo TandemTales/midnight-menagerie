@@ -295,7 +295,7 @@ async function playCombat(engine, budgetTurns = 200, run = null) {
     if (ev.targetId === engine.player.id) {
       /* WHO IS ACTUALLY HURTING YOU. Two bosses resisted every number we moved
          - the Governess shrugged off a 26% Courage cut (62% -> 60% of the pool)
-         AND a 34% damage cut (65% -> 64%), and the Archivist did the same - so
+         AND a 34% damage cut (65% -> 64%), and the Librarian's Desk did the same - so
          the cost is not in the body's pool or its printed attacks. It is in
          something else on the board: a summon, a redirect, a status tick. A
          total cannot say which, and `sourceName` has been on every damage event
@@ -598,7 +598,7 @@ async function simulate(seed, { companion = 'marmalade', kid = 'maya', haunt = 0
          fight that ENDED an expedition at the 200-turn ceiling was missing
          from every table built from this ledger, and from probe.py - which
          on seed 371416 reported "0 fights at or past 25 turns (of 10)" for
-         an expedition that died in a 200-turn Archivist draw. `draw` marks
+         an expedition that died in a 200-turn Librarian's Desk draw. `draw` marks
          it; the break is still taken, after the push. */
       log(`  fight ${!ok ? 'DRAWN' : engine.victory ? 'won' : 'lost'} hp=${run.courage}`);
       ledger.push({

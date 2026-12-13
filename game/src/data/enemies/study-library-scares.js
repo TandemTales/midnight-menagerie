@@ -2,11 +2,11 @@
  * The Grand Study and Library — the three Big Scares. OWNER: enemies.
  * Source of truth: docs/design/regions/07-study-library.md §14–§16, §43–§45.
  *
- *   The Bookwyrm       it eats one of your Tricks and gets better at the thing
+ *   The Book Cart       it eats one of your Tricks and gets better at the thing
  *                      that Trick was. Hit it hard enough and it gives one back.
  *   The Living Index   three counters you can see, and you decide which one
  *                      trips. A long combo turn can trip all three.
- *   The Inkblot Oracle it copies the most EXPENSIVE Trick you played, so the
+ *   The Black Ink Manuscript it copies the most EXPENSIVE Trick you played, so the
  *                      cost of your finisher is now part of the cost.
  *
  * ── EVERY BONUS HERE IS A COUNTER, NOT A DAMAGE STATUS ──────────────────────
@@ -15,7 +15,7 @@
  * are all worded "+N damage" or "+N Guard", and the obvious build is a status
  * with `modifyDamageDealt`. That build lies twice over here.
  *
- *   1. The Bookwyrm's Page Storm is 4 damage THREE TIMES. A `modifyDamageDealt`
+ *   1. The Book Cart's Page Storm is 4 damage THREE TIMES. A `modifyDamageDealt`
  *      of +4 adds 4 to EVERY hit, so Sharp Prose reads "+4" and delivers +12.
  *      The intent's whole vocabulary is `damage x hits`, so it cannot say
  *      "8, then 4, then 4" — one of the two numbers has to be a lie.
@@ -36,7 +36,7 @@ import { correct, TYPES } from './study-library.js';
 
 const REGION = 'study-library';
 
-/* ══ Big Scare 1 — The Bookwyrm (§14, §43) ═══════════════════════════════════
+/* ══ Big Scare 1 — The Book Cart (§14, §43) ═══════════════════════════════════
  *
  * "What Trick are you willing to temporarily lose? A weak Basic? A Power you
  * did not intend to play yet? A strong Trick you know you can recover
@@ -45,9 +45,9 @@ const REGION = 'study-library';
  *
  * DEVIATION, and the region's second one. §14 says "the player chooses one
  * Trick from their hand", and there is no engine surface for an enemy to stop
- * the fight and ask — the same wall Book Bat's Haunt 3 reveal hits.
+ * the fight and ask — the same wall Self-Reading Chair's Haunt 3 reveal hits.
  *
- * Random theft is the one thing §14 explicitly is not, so the Wyrm takes the
+ * Random theft is the one thing §14 explicitly is not, so the Cart takes the
  * MOST EXPENSIVE Trick in hand and SAYS SO on a House Rule from the moment it
  * spawns. That keeps the decision the chapter actually wants — the player
  * chooses what is in their hand when Demand a Volume resolves, and spending the
@@ -58,7 +58,7 @@ const RECOVER_AT = { 1: 22, 2: 34, 3: 44, 4: 52 };
 /* §43's own table reads "2 players: 34 Courage. 3 players: 4 players:" — the
    last two lines are LITERALLY BLANK in the chapter. 44 and 52 continue the
    curve 22→34 at the shape the rest of the region uses for party thresholds
-   (Paper Knight's 14/20/26/31), and are flagged here as authored-by-us rather
+   (Rolling Ladder's 14/20/26/31), and are flagged here as authored-by-us rather
    than quoted, so a later pass can correct them against the doc if it grows. */
 const recoverThreshold = (c) => RECOVER_AT[Math.min(4, Math.max(1, c.partySize ? c.partySize() : 1))] || 22;
 
@@ -67,9 +67,9 @@ const wyrmDmg = (c) => cnt(c, 'insight') + 4 * cnt(c, 'sharp-prose');
 /** +2 max Guard per Insight, and Useful Reference's one-off +6. */
 const wyrmGuard = (c) => 2 * cnt(c, 'insight') + 6 * cnt(c, 'reference');
 
-export const bookwyrm = {
-  id: 'bookwyrm',
-  name: 'The Bookwyrm',
+export const bookCart = {
+  id: 'book-cart',
+  name: 'Book Cart',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -78,7 +78,7 @@ export const bookwyrm = {
   palette: ['#6d5b3f', '#cbb98f', '#241d14'],
   shape: { body: 'sprawling', limbs: 0, eyes: 2 },
   scale: 1.5,
-  lore: 'A long serpent shingled in overlapping pages instead of scales. Its belly is full of half-digested books and it is still hungry.',
+  lore: 'A heavy library cart that rolls itself between the stacks. Books jump on and off its tiers and reorganise themselves, and it always has room for one more.',
 
   onSpawn(c) {
     mem(c).swallowed = [];
@@ -96,7 +96,7 @@ export const bookwyrm = {
   },
 
   /**
-   * §14's recovery. "Whenever the Bookwyrm loses at least 22 Courage during one
+   * §14's recovery. "Whenever the Book Cart loses at least 22 Courage during one
    * player turn: it coughs up the OLDEST Swallowed Trick. Once per turn."
    *
    * Measured from `damageTakenThisTurn` at the end of the player turn, which is
@@ -118,14 +118,14 @@ export const bookwyrm = {
     });
   },
 
-  /** The Wyrm takes its volume, and gives one back, from a real hand. */
+  /** The Cart takes its volume, and gives one back, from a real hand. */
   onPlayerReady(c) { runHandOps(c); },
 
   moves: {
     'demand-a-volume': {
-      id: 'demand-a-volume', name: 'Demand a Volume', intent: Intent.DEFEND_DEBUFF, block: 5,
+      id: 'demand-a-volume', name: 'Take a Volume', intent: Intent.DEFEND_DEBUFF, block: 5,
       blockFn: (c) => 5 + wyrmGuard(c),
-      tell: 'It opens its mouth and waits to be handed something.',
+      tell: 'It rolls up beside you and waits to be handed something.',
       effect(c) {
         /* GUARD FIRST, THEN SWALLOW, and the order is load-bearing. Swallowing a
            Skill grants Useful Reference — "next time it gains Guard, gain 6
@@ -134,7 +134,7 @@ export const bookwyrm = {
            this same Guard gain collect a bonus the displayed number could not
            have known about. "NEXT time" is also the literal wording. */
         gainGuard(c, 5);
-        /* Queued: there is no hand during the enemy phase. The Wyrm opens its
+        /* Queued: there is no hand during the enemy phase. The Cart opens its
            mouth now and takes the volume when the player picks their Tricks
            up — which lands before intents are drawn, so the bonus the swallow
            grants is already inside the number on its next intent. */
@@ -151,21 +151,21 @@ export const bookwyrm = {
       },
     },
     'spine-whip': {
-      id: 'spine-whip', name: 'Spine Whip', intent: Intent.ATTACK, damage: 13, hits: 1,
+      id: 'spine-whip', name: 'Cart Ram', intent: Intent.ATTACK, damage: 13, hits: 1,
       damageFn: (c) => 13 + wyrmDmg(c),
-      tell: 'It cracks the whole length of itself at you.',
+      tell: 'It rams you with its whole loaded length.',
       effect(c) { const d = 13 + wyrmDmg(c); spendProse(c); hitPlayer(c, d); },
     },
     'page-storm': {
-      id: 'page-storm', name: 'Page Storm', intent: Intent.ATTACK, damage: 4, hits: 3,
+      id: 'page-storm', name: 'Flying Books', intent: Intent.ATTACK, damage: 4, hits: 3,
       damageFn: (c) => 4 + wyrmDmg(c),
-      tell: 'Loose pages come off it edge-first, three times.',
+      tell: 'Books jump off its tiers at you, three times.',
       effect(c) { const d = 4 + wyrmDmg(c); spendProse(c); hitPlayer(c, d, 3); },
     },
     digest: {
-      id: 'digest', name: 'Digest', intent: Intent.DEFEND_BUFF, block: 8,
+      id: 'digest', name: 'Shelve It', intent: Intent.DEFEND_BUFF, block: 8,
       blockFn: (c) => 8 + wyrmGuard(c),
-      tell: 'Something inside it stops struggling.',
+      tell: 'It shelves something on its bottom tier for good.',
       effect(c) {
         /* "Use all pending swallowed type bonuses that can currently resolve."
            Guard is the one that resolves here; Sharp Prose is spent by the next
@@ -184,7 +184,7 @@ export const bookwyrm = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 9) {
       h.flags.openingMeal = true;
-      h.notes.push('Haunt 9: it starts the fight having already swallowed one of your Tricks.');
+      h.notes.push('Haunt 9: it starts the fight having already shelved one of your Tricks.');
     }
     return h;
   },
@@ -218,9 +218,9 @@ function announceWyrm(c) {
   const eaten = m.swallowed.map(s => s.name).join(', ');
   c.announceRule({
     id: `wyrm:${c.self.id}`,
-    name: eaten ? `Swallowed: ${eaten}` : 'Swallowed: nothing yet',
-    text: `Demand a Volume takes the MOST EXPENSIVE Trick in your hand, up to three. `
-      + `Deal it ${recoverThreshold(c)} damage in one turn and it coughs the oldest one back. `
+    name: eaten ? `Shelved: ${eaten}` : 'Shelved: nothing yet',
+    text: `Take a Volume takes the MOST EXPENSIVE Trick in your hand, up to three. `
+      + `Deal it ${recoverThreshold(c)} damage in one turn and it knocks the oldest one back off. `
       + `Everything it still holds comes back after the fight.`,
   });
 }
@@ -255,7 +255,7 @@ export const livingIndex = {
   palette: ['#8a6a43', '#d4b98c', '#2a2118'],
   shape: { body: 'sprawling', limbs: 8, eyes: 0 },
   scale: 1.55,
-  lore: 'An enormous wooden card catalogue walking on dozens of little drawer legs. Every drawer opens into another drawer.',
+  lore: 'A whole wall of catalogue cabinets working as one possessed system. Drawers open in waves, cards fly between them and labels rewrite themselves. There is no face and no body: the catalogue itself is the enemy.',
 
   onSpawn(c) {
     const start = flag(c, 'openingEntries', 0);
@@ -289,9 +289,9 @@ export const livingIndex = {
    * The Filed effects. "ALL scheduled effects resolve. This makes extremely
    * long combo turns potentially dangerous." — so this drains the queue rather
    * than taking one, which is the difference between the Living Index and the
-   * Archivist.
+   * Librarian's Desk.
    *
-   * At PLAYER-TURN START, for the reason the Archivist's twin of this hook
+   * At PLAYER-TURN START, for the reason the Librarian's Desk's twin of this hook
    * carries in full: Cross Reference: Violence sharpens the next attack, and
    * run from the enemy's own `onTurnStart` that bonus lands after the intent
    * has already been drawn and committed. The audit caught it 36 times here —
@@ -314,7 +314,7 @@ export const livingIndex = {
     'drawer-charge': {
       id: 'drawer-charge', name: 'Drawer Charge', intent: Intent.ATTACK, damage: 11, hits: 1,
       damageFn: (c) => 11 + indexDmg(c),
-      tell: 'It runs at you on all thirty legs.',
+      tell: 'A whole section of cabinets slides sideways into you.',
       effect(c) { const d = 11 + indexDmg(c); setCnt(c, 'violence', 0); hitPlayer(c, d); },
     },
     'catalogue-slam': {
@@ -362,7 +362,7 @@ function announceIndex(c) {
   });
 }
 
-/* ══ Big Scare 3 — The Inkblot Oracle (§16, §45) ═════════════════════════════
+/* ══ Big Scare 3 — The Black Ink Manuscript (§16, §45) ═════════════════════════════
  *
  * "Playing an expensive Trick may still be completely correct. But now its
  * enemy echo becomes part of the cost calculation." (§16.)
@@ -370,14 +370,14 @@ function announceIndex(c) {
  * This is the enemy the engine's played-card record gained a `cost` field for.
  * It needs the PRINTED cost — §16 says "3 per printed Nerve cost" — and the
  * Library is the region that makes Tricks cost more, so reading the effective
- * cost would let a Quill Clerk's Correction inflate the Oracle's echo and make
+ * cost would let a Loose Pages's Correction inflate the Manuscript's echo and make
  * the intent a number the player cannot derive from their own cards.
  */
 const oracleDmg = (c) => cnt(c, 'vision');
 
-export const inkblotOracle = {
-  id: 'inkblot-oracle',
-  name: 'The Inkblot Oracle',
+export const blackInkManuscript = {
+  id: 'black-ink-manuscript',
+  name: 'The Black Ink Manuscript',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -386,7 +386,7 @@ export const inkblotOracle = {
   palette: ['#14121a', '#3d3850', '#08070b'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 3 },
   scale: 1.6,
-  lore: 'A towering black shape behind a desk, with no fixed body. Whatever you just did appears inside it, slightly wrong.',
+  lore: 'A huge open handwritten book on a lectern, writing new lines by itself. Whatever you just did appears on its page, slightly wrong, and rises off it in ink.',
 
   onSpawn(c) {
     mem(c).reflection = null;
@@ -403,7 +403,7 @@ export const inkblotOracle = {
    * resolves. The first build of this enemy recorded the Reflection in
    * `onPlayerTurnEnd` and read it straight from `damageFn` — so the player was
    * shown "5" for an echo of nothing, then played a 1-Nerve Attack, and the
-   * Oracle hit for 8. `tests/enemies/run.py` caught it as a 1.60x lie.
+   * Manuscript hit for 8. `tests/enemies/run.py` caught it as a 1.60x lie.
    *
    * So `onPlayerTurnEnd` writes `pending` and NOTHING reads it, and `pending`
    * is promoted here — before the intent for this round is drawn and never
@@ -419,7 +419,7 @@ export const inkblotOracle = {
   },
 
   /**
-   * §16: "At the end of the player turn, the Inkblot Oracle selects the highest
+   * §16: "At the end of the player turn, the Black Ink Manuscript selects the highest
    * Nerve cost Trick played that turn. Ties use the last tied Trick."
    *
    * §45 makes that the highest cost played by ANY player. `cardsPlayedThisTurn`
@@ -428,7 +428,7 @@ export const inkblotOracle = {
    * same rule with one seat.
    *
    * "A 0 Nerve Trick still produces a Reflection." So an empty-cost pick is a
-   * real pick and only an EMPTY TURN leaves the Oracle with nothing.
+   * real pick and only an EMPTY TURN leaves the Manuscript with nothing.
    */
   /** Blot the Margin writes on a Trick the player can actually see. */
   onPlayerReady(c) { runHandOps(c); },
@@ -445,20 +445,20 @@ export const inkblotOracle = {
 
   moves: {
     'violent-reflection': {
-      id: 'violent-reflection', name: 'Violent Reflection', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'violent-reflection', name: 'Violent Passage', intent: Intent.ATTACK, damage: 5, hits: 1,
       damageFn: (c) => 5 + 3 * reflCost(c) + oracleDmg(c),
-      tell: 'The shape of your biggest swing comes back out of it, wrong.',
+      tell: 'The shape of your biggest swing rises off the page, wrong.',
       effect(c) { hitPlayer(c, 5 + 3 * reflCost(c) + oracleDmg(c)); },
     },
     'protective-reflection': {
-      id: 'protective-reflection', name: 'Protective Reflection', intent: Intent.ATTACK_DEFEND, damage: 4, hits: 1, block: 6,
+      id: 'protective-reflection', name: 'Protective Passage', intent: Intent.ATTACK_DEFEND, damage: 4, hits: 1, block: 6,
       blockFn: (c) => 6 + 4 * reflCost(c),
       damageFn: (c) => 4 + oracleDmg(c),
       tell: 'It copies your caution, and then some.',
       effect(c) { c.block(c.self, 6 + 4 * reflCost(c)); hitPlayer(c, 4 + oracleDmg(c)); },
     },
     'enduring-reflection': {
-      id: 'enduring-reflection', name: 'Enduring Reflection', intent: Intent.BUFF,
+      id: 'enduring-reflection', name: 'Enduring Passage', intent: Intent.BUFF,
       tell: 'It keeps a copy of something you meant to keep.',
       effect(c) {
         // "Gain 1 Vision per printed Nerve cost. Maximum 5 total Vision."
@@ -467,9 +467,9 @@ export const inkblotOracle = {
       },
     },
     'ink-finger': {
-      id: 'ink-finger', name: 'Ink Finger', intent: Intent.ATTACK, damage: 9, hits: 1,
+      id: 'ink-finger', name: 'Ink Line', intent: Intent.ATTACK, damage: 9, hits: 1,
       damageFn: (c) => 9 + oracleDmg(c),
-      tell: 'One long wet finger, straight at you.',
+      tell: 'One long wet line of ink, straight at you.',
       effect(c) { hitPlayer(c, 9 + oracleDmg(c)); },
     },
     'blot-the-margin': {
@@ -492,8 +492,8 @@ export const inkblotOracle = {
       },
     },
     'wash-away': {
-      id: 'wash-away', name: 'Wash Away', intent: Intent.DEFEND, block: 16,
-      tell: 'Everything it was wearing runs off it.',
+      id: 'wash-away', name: 'Turn the Page', intent: Intent.DEFEND, block: 16,
+      tell: 'It turns the page, and everything written there runs off.',
       effect(c) {
         /* "Lose all current Guard. Then gain 16 Guard. This INTENTIONALLY
            resets accumulated defensive modifiers." */
@@ -557,4 +557,4 @@ function announceOracle(c) {
   });
 }
 
-export const STUDY_LIBRARY_SCARES = [bookwyrm, livingIndex, inkblotOracle];
+export const STUDY_LIBRARY_SCARES = [bookCart, livingIndex, blackInkManuscript];

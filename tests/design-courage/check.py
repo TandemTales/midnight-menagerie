@@ -102,6 +102,36 @@ ALLOWED = {
 # whose length the three Beds set, not his Courage. Measure the new boss before
 # believing its 300 is right.
 
+# ── The final roster (2026-12-12) renamed these ─────────────────────────────
+# The chapters keep the names they were written under; the implementation took
+# the roster's. Without this every one of them would fall into "unmatched
+# headings" and stop being checked, and the Gardener of Rot — whose NAME moved
+# to the elite that used to be the Mold Minotaur — would be compared with the
+# wrong enemy. chapter heading -> the id that now carries that chapter's kit.
+RENAMED.update({
+    # 07 Study and Library
+    "Book Bat": "reading-chair", "Inkblot": "ink-spill", "Paper Knight": "rolling-ladder",
+    "Bookmark Imp": "whispering-books", "Quill Clerk": "loose-pages", "Index Beast": "globe",
+    "The Bookwyrm": "book-cart", "The Inkblot Oracle": "black-ink-manuscript",
+    "The Archivist": "librarians-desk",
+    # 10 Ballroom
+    "Dancing Shoe": "waltzing-shoes", "Velvet Curtain": "top-hat-shade",
+    "Party Phantom": "invitation-card", "Goblet Geist": "white-glove-pair",
+    "Waltzing Armor": "musical-instruments", "The Velvet Host": "ballroom-chandelier",
+    "The Master of Revels": "ballroom-gramophone", "The Admirer": "ballroom-gramophone-strings",
+    "The Chaperone": "ballroom-gramophone-drum",
+    # 11 Crypt and Ossuary
+    "Loose Tibia": "ossuary-hand", "Skull Roller": "memorial-bust", "Urn Spirit": "funeral-urn",
+    "Ribcage Guard": "floating-coffin", "Bone Heap": "bone-chimes", "Crypt Fetcher": "grave-cloth",
+    "The Ribcage Knight": "funeral-organ", "The Walking Ossuary": "memorial-arch",
+    "The Coffin Collector": "weeping-shade", "The Bone Curator": "coffin-bearers",
+    # 12 Withered Hedge Maze
+    "Mildew Puff": "garden-bell", "Briar Lump": "dead-rose-trellis", "Rotcap": "birdbath-spirit",
+    "Wilted Scarecrow": "rake-poltergeist", "Compost Crawler": "leaf-swarm",
+    "Thorn Topiary": "hedge-gate", "The Mold Minotaur": "gardener-of-rot",
+    "The Carrion Hedge": "fountain-spirit", "The Gardener of Rot": "dead-fountain",
+})
+
 
 def norm(s):
     """Match key: case, punctuation and a leading "The"/"Final Boss:" are noise."""
@@ -132,13 +162,15 @@ def impl_hp():
             return int(tok) if tok.isdigit() else consts.get(tok)
 
         num = r"(\d+|[A-Za-z_$][\w$]*)"
-        pat = (r"id:\s*'([^']+)',\s*\n\s*name:\s*'([^']+)',"
+        # A name with an apostrophe in it is written in double quotes
+        # ("The Librarian's Desk"), so both quote styles are read.
+        pat = (r"id:\s*'([^']+)',\s*\n\s*name:\s*(?:'([^']+)'|\"([^\"]+)\"),"
                r"(?:[^\n]*\n){0,14}?\s*hp:\s*\[\s*" + num + r"\s*,")
         for m in re.finditer(pat, s):
-            v = val(m.group(3))
+            v = val(m.group(4))
             if v is None:
                 continue
-            for k in (m.group(1), m.group(2)):
+            for k in (m.group(1), m.group(2) or m.group(3)):
                 out.setdefault(norm(k), set()).add(v)
         # Fallback for defs that declare `name` without an adjacent `id`.
         for m in re.finditer(r"name:\s*'([^']+)',(?:[^\n]*\n){0,12}?\s*hp:\s*\[\s*" + num + r"\s*,", s):

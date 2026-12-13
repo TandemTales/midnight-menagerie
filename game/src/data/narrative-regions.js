@@ -218,37 +218,37 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-graveyard-bark', [say('The Weeping Monument', 'I remember the small names, too.')], 'The Weeping Monument remains intent on remembering.')],
   }),
 
-  'study-library': region('study-library', 'The Grand Study and Library', 'The Archivist', {
+  'study-library': region('study-library', 'The Grand Study and Library', 'The Librarian’s Desk', {
     arrival: scene('NR-study-library-arrival', [
       'A quill labels a stack TOO MANY BOOKS. It opens a new book called Labels I Have Made.',
       'A second quill starts a book about the first quill.',
       say('priya', 'We should leave before they need a sequel.'),
     ], 'The Library keeps producing more records of its own records.'),
     before: scene('NR-study-library-before', [
-      say('The Archivist', 'Your request has been filed.'),
+      say('The Librarian’s Desk', 'Your request has been filed.'),
       'They check a drawer marked THINGS THAT WILL WAIT. It will not quite close.',
       say('samir', 'That drawer looks impatient.'),
-      say('The Archivist', 'A popular category.'),
-    ], 'The Archivist has filed requests where they can wait indefinitely.'),
+      say('The Librarian’s Desk', 'A popular category.'),
+    ], 'The Librarian’s Desk has filed requests where they can wait indefinitely.'),
     after: scene('NR-study-library-after', [
-      'The Archivist empties a drawer and writes I WAS WRONG on its front.',
-      say('The Archivist', 'A small drawer should—'),
+      'The Librarian’s Desk empties a drawer and writes I WAS WRONG on its front.',
+      say('The Librarian’s Desk', 'A small drawer should—'),
       'They look at the pile of unanswered return requests.',
-      say('The Archivist', 'A cupboard.'),
+      say('The Librarian’s Desk', 'A cupboard.'),
       'The requests move into the outgoing tray. It needs a second tray.',
-    ], 'The Archivist moves return requests out of storage and into the outgoing tray.'),
+    ], 'The Librarian’s Desk moves return requests out of storage and into the outgoing tray.'),
     repeatBefore: scene('NR-study-library-before-repeat', [
       'The outgoing requests remain in their tray. A tower of unsorted books has filled the aisle.',
-      say('The Archivist', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
+      say('The Librarian’s Desk', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
       'They stretch a red ribbon across the remaining gap.',
-    ], 'The return requests remain outgoing. The Archivist now blocks an aisle crowded with unsorted books.'),
-    repeatAfter: scene('NR-study-library-after-repeat', ['The Archivist adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
+    ], 'The return requests remain outgoing. The Librarian’s Desk now blocks an aisle crowded with unsorted books.'),
+    repeatAfter: scene('NR-study-library-after-repeat', ['The Librarian’s Desk adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
     clues: [
       clue('NR-study-library-clue-1', 'A circle of cards', ['One card says HAS A FAMILY: SEE LOST. A second says LOST: SEE ARRIVED ALONE.'], ['ARRIVED ALONE points back to HAS A FAMILY. There is no card for RETURN.', say('maya', 'Read them in the other direction. Same circle.')], 'The filing system sends evidence of a family back into the lost category.'),
       clue('NR-study-library-clue-2', 'The reply in the seam', ['A folded letter says PLEASE RETURN OUR ANIMAL. Something is tucked into its seam.'], ['The tucked note reads HOME CONFIRMED. It has never been attached to the request.'], 'A confirmed home was recorded separately from the unanswered request.', undefined, true),
       clue('NR-study-library-clue-3', 'The repair shelf', ['A book with a crooked spine has a carefully mended cover. Its crooked spine remains.'], ['A repair note says OPENED COMFORTABLY. NO FURTHER WORK.', say('eli', 'I want to meet whoever fixed this.')], 'A repair was completed without making the book identical to its neighbours.'),
     ],
-    barks: [scene('NR-study-library-bark', [say('The Archivist', 'Upset. Very upset. I need another divider.')], 'The Archivist attempts to file an emotion.')],
+    barks: [scene('NR-study-library-bark', [say('The Librarian’s Desk', 'Upset. Very upset. I need another divider.')], 'The Librarian’s Desk attempts to file an emotion.')],
   }),
 
   'attic-observatory': region('attic-observatory', 'The Moonlit Attic and Observatory', 'The Watcher in the Rafters', {
@@ -367,69 +367,69 @@ export const NARRATIVE_REGIONS = Object.freeze({
         ],recap:'The lantern’s metal loops make the rabbit-shaped shadow. The shade can reproduce the ears without an animal inside.'},
       }),
       clue('NR-lampworks-clue-2', 'The covered hooks', ['Two rows of hooks are marked OUT and BACK. A board covers OUT.'], ['The board reads SAFER HERE. Worn patches show that both rows were once used.'], 'Lamps were once lent out and returned; the outgoing hooks were later covered.', undefined, true),
-      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A Lamp Moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
+      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A pale moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
     ],
     barks: [scene('NR-lampworks-bark', [say('The Lamplighter', 'One light. Mine to hold.')], 'The Lamplighter clings to its light.')],
   }),
 
-  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Master of Revels', {
+  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Ballroom Gramophone', {
     arrival: scene('NR-ballroom-arrival', [
-      'A Party Phantom practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
+      'A ghostly guest practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
       'The phantom tries waving around the curtain.',
       say('samir', 'Try waving underneath. The curtain’s bad at underneath.'),
     ], 'The party has elaborate curtains and difficulty ending.'),
     before: scene('NR-ballroom-before', [
-      say('The Master of Revels', 'Your chairs have been expecting you.'),
+      say('The Ballroom Gramophone', 'Your chairs have been expecting you.'),
       'The chairs bow. One bows too far and needs help from a footstool.',
-      say('The Master of Revels', 'After our farewell banquet: the after-farewell banquet!'),
+      say('The Ballroom Gramophone', 'After our farewell banquet: the after-farewell banquet!'),
       say('samir', 'I see why the chairs are tired.'),
-    ], 'The Master plans another party whenever guests might leave.'),
+    ], 'The Gramophone plans another party whenever guests might leave.'),
     after: scene('NR-ballroom-after', [
-      'A Party Phantom lowers its empty plate. The Master catches the serving tray before it follows.',
-      say('The Master of Revels', 'A tiny farewell flourish?'),
+      'A ghostly guest lowers its empty plate. The Gramophone\'s horn turns and stops the serving tray before it follows.',
+      say('The Ballroom Gramophone', 'A tiny farewell flourish?'),
       'The guest waves once and takes its coat into another hall of the House.',
-      'The Master waves once. It puts down the baton before an encore can begin.',
-    ], 'A guest leaves the Ballroom for another hall. The Master lets that visit end.'),
-    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Master of Revels', 'The after-after-farewell banquet. I am working on the name.')], 'The Master has prepared another banquet.'),
-    repeatAfter: scene('NR-ballroom-after-repeat', ['The Master stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
+      'The Gramophone turns its horn once, as a wave. It lifts the needle before an encore can begin.',
+    ], 'A guest leaves the Ballroom for another hall. The Gramophone lets that visit end.'),
+    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Ballroom Gramophone', 'The after-after-farewell banquet. I am working on the name.')], 'The Gramophone has prepared another banquet.'),
+    repeatAfter: scene('NR-ballroom-after-repeat', ['The Gramophone stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
     clues: [
       clue('NR-ballroom-clue-1', 'A coat ticket', ['A ticket says COAT RECEIVED. There is more writing on the back.'], ['The back says GUEST WILL REMAIN. The ticket records no answer from the guest.', say('samir', 'That is asking a lot of a coat.')], 'The ticket tries to turn a small service into permanent residence.'),
       clue('NR-ballroom-clue-2', 'One short dance', ['A score called ONE SHORT DANCE spills from its stand into a basket.'], ['Forty-seven extra endings have been attached. Each says AGAIN.', say('priya', 'The first version had a better schedule.')], 'The short dance was extended whenever it could have ended.'),
       clue('NR-ballroom-clue-3', 'A quiet corner', ['Two dancing shoes rest neatly beneath a chair. The music continues elsewhere.'], ['Their toes point toward a comfortable empty space. The shoes have stopped moving.'], 'A resident can enjoy the party and still need a break.'),
     ],
-    barks: [scene('NR-ballroom-bark', [say('The Master of Revels', 'Endings are so undercatered.')], 'The Master would like the party to continue.')],
+    barks: [scene('NR-ballroom-bark', [say('The Ballroom Gramophone', 'Endings are so undercatered.')], 'The Gramophone would like the party to continue.')],
   }),
 
-  crypt: region('crypt', 'The Crypt and Ossuary', 'The Bone Curator', {
+  crypt: region('crypt', 'The Crypt and Ossuary', 'The Coffin Bearers', {
     arrival: scene('NR-crypt-arrival', [
-      'A sign says PLEASE DO NOT MOVE THE EXHIBITS. A loose bone hops past carrying the sign.',
+      'A sign says PLEASE DO NOT MOVE THE COFFINS. A loose hand scuttles past carrying the sign.',
       say('jordan', 'That one is in charge of not moving.'),
       'The sign is keeping up as best it can.',
-    ], 'The exhibits do not always follow their own instructions.'),
+    ], 'The crypt does not always follow its own instructions.'),
     before: scene('NR-crypt-before', [
-      'The Curator reaches for its knee. Its elbow lifts instead.',
-      say('The Bone Curator', 'Ah. Connected the enthusiastic one.'),
+      'The front bearer steps left. The back bearer steps right instead.',
+      say('The Coffin Bearers', 'Ah. Out of step again.'),
       say('jordan', 'Can you do that again?'),
-      say('The Bone Curator', 'No demonstrations. Everyone hold their proper pose.'),
-      'It spreads its arms across the way onward. One bends upward, but the other holds firm.',
-    ], 'The Curator blocks the way and insists on proper poses, despite its own mixed-up joints.'),
+      say('The Coffin Bearers', 'No demonstrations. Everyone keep in step.'),
+      'They swing the coffin across the way onward. One end dips, but the other holds firm.',
+    ], 'The Bearers block the way and insist on keeping step, despite their own mixed-up feet.'),
     after: scene('NR-crypt-after', [
-      'A curved spring keeps bouncing out of a straight groove between two display bones.',
-      'The Curator reaches to stretch it, then notices how neatly the curl fits beneath its own arched ribs.',
-      say('The Bone Curator', 'Ah. Room at the ribs. Keep the bend.'),
-      'It moves the display bones into an arch. The spring settles beneath them, still curled.',
-    ], 'The Curator changes the display to fit the spring’s curl, instead of forcing the spring straight.'),
-    repeatBefore: scene('NR-crypt-before-repeat', [say('The Bone Curator', 'Ribs ready. Knees forward. Elbow... do your best.')], 'The Curator prepares its own arrangement without changing the curled spring.'),
-    repeatAfter: scene('NR-crypt-after-repeat', ['The Curator checks the space beneath the display bones. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
+      'A curved spring keeps bouncing out of a straight groove along the side of the coffin.',
+      'The Bearers reach to stretch it, then notice how neatly the curl fits beneath the coffin’s arched lid.',
+      say('The Coffin Bearers', 'Ah. Room under the lid. Keep the bend.'),
+      'They tilt the lid into an arch. The spring settles beneath it, still curled.',
+    ], 'The Bearers make room for the spring’s curl, instead of forcing the spring straight.'),
+    repeatBefore: scene('NR-crypt-before-repeat', [say('The Coffin Bearers', 'Handles ready. Front foot forward. Back foot... do your best.')], 'The Bearers prepare their own procession without changing the curled spring.'),
+    repeatAfter: scene('NR-crypt-after-repeat', ['The Bearers check the space beneath the coffin lid. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
     clues: [
-      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Curator tends every drawer, including the names of animals who went home.'),
+      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Bearers tend every drawer, including the names of animals who went home.'),
       clue('NR-crypt-clue-2', 'Room for a curl', ['A straight tail diagram hangs over a little curved resting hollow.'], ['The hollow is worn smooth along its curl. A straight tail would not fit it.'], 'The real resting place does not match the preferred diagram.'),
       clue('NR-crypt-clue-3', 'A careful brush', ['A soft brush clears dust from a worn nameplate.'], ['It follows the crooked letters instead of painting new ones over them.', say('amina', 'Careful work.')], 'The brush preserves the original name rather than replacing it.'),
     ],
-    barks: [scene('NR-crypt-bark', [say('The Bone Curator', 'That knee is dancing without me.')], 'The Curator struggles to keep its own arrangement together.')],
+    barks: [scene('NR-crypt-bark', [say('The Coffin Bearers', 'That foot is marching without me.')], 'The Bearers struggle to keep their own procession together.')],
   }),
 
-  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Gardener of Rot', {
+  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Dead Fountain', {
     arrival: scene('NR-hedge-maze-arrival', [
       'A sign says REST BENCH. Below it: CURRENTLY A MUSHROOM. SMALL BREAKS ONLY.',
       'A tiny cushion rests on the mushroom.',
@@ -451,7 +451,7 @@ export const NARRATIVE_REGIONS = Object.freeze({
     repeatAfter: scene('NR-hedge-maze-after-repeat', ['The Gardener repairs its glove before reaching for the compost.'], 'The glove stays a glove.'),
     clues: [
       clue('NR-hedge-maze-clue-1', 'The clear bowl', ['Mushrooms surround a little bowl, but its rim has been pushed clear.'], ['Fine quill marks lead to the rim. Several bent mushrooms have begun growing upright again.'], 'A visitor has repeatedly cleared the way to this bowl.'),
-      clue('NR-hedge-maze-clue-2', 'An old button', ['A Wilted Scarecrow’s coat has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'The scarecrow keeps repairing something it values.'),
+      clue('NR-hedge-maze-clue-2', 'An old button', ['An old gardening coat, hung on the Rake Poltergeist’s tool hook, has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'Whoever wears that coat keeps repairing something it values.'),
       clue('NR-hedge-maze-clue-3', 'A path under the growth', ['New roots cross an old stepping stone. A little trail curves around them.'], ['The trail still ends at the same small resting hollow. The resident has changed its route, not its destination.'], 'New growth has not erased an old preference.'),
     ],
     barks: [scene('NR-hedge-maze-bark', [say('The Gardener of Rot', 'Old leaves. New growth. Nothing wasted!')], 'The Gardener finds another use for old leaves.')],

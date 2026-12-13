@@ -8,20 +8,20 @@ is checked with a CONTROL that runs the same board without the thing:
 
   * a Corrected Trick really costs one more Nerve, once, and an unmarked one
     does not;
-  * one Quill Clerk really holds at most two Corrections;
-  * Book Bat really answers the TYPE it revealed — stack an Attack and it
+  * one Loose Pages really holds at most two Corrections;
+  * Self-Reading Chair really answers the TYPE it revealed — stack an Attack and it
     defends, stack a Skill and it swings;
-  * Inkblot really copies the LAST Trick played, and a different last Trick
+  * Ink Spill really copies the LAST Trick played, and a different last Trick
     gives a different move;
-  * Paper Knight's Folded really turns aside the FIRST Attack each turn and not
+  * Rolling Ladder's Locked really turns aside the FIRST Attack each turn and not
     the second, and 14 Attack damage really forces it open where 13 does not;
   * a Bookmarked Trick really goes to the bottom of the draw pile if you keep
     it, and really bites if you play it;
-  * the Bookwyrm really takes the most expensive Trick, and really gives it
+  * the Book Cart really takes the most expensive Trick, and really gives it
     back at 22 damage but not at 21;
   * the Living Index really Files at 4 Entries and not at 3;
-  * the Inkblot Oracle's echo really scales with PRINTED cost;
-  * the Archivist's Filed tab really takes no further Entries — §23's exploit,
+  * the Black Ink Manuscript's echo really scales with PRINTED cost;
+  * the Librarian's Desk's Filed tab really takes no further Entries — §23's exploit,
     which is the single most important rule in the fight;
   * a Misfiled Trick really files as its label and not as its type.
 
@@ -113,7 +113,7 @@ async () => {
 # ── a Corrected Trick costs one more Nerve, once ───────────────────────────
 CORRECTED = r"""
 async ([mark]) => {
-  const e = make(['quill-clerk'], { seed: 21, hp: 400, energy: 99 });
+  const e = make(['loose-pages'], { seed: 21, hp: 400, energy: 99 });
   await e.startCombat();
   const card = e.piles.hand[0];
   const base = e.costOf(card);
@@ -129,23 +129,23 @@ async ([mark]) => {
 }
 """
 
-# ── one Clerk holds at most two Corrections (§8) ────────────────────────────
+# ── one Loose Pages holds at most two Corrections (§8) ────────────────────────────
 CLERK_CAP = r"""
 async () => {
-  const e = make(['quill-clerk'], { seed: 33, hp: 400, energy: 99 });
+  const e = make(['loose-pages'], { seed: 33, hp: 400, energy: 99 });
   await e.startCombat();
   const clerk = e.enemies[0];
-  // Four separate Red Inks. The cap is per SOURCE and recomputed each time.
+  // Four separate Rewrites. The cap is per SOURCE and recomputed each time.
   for (let i = 0; i < 8 && !e.over; i++) await e.endTurn();
   return { marks: e.player._corrected ? e.player._corrected.size : 0,
            mine: (clerk.mem.corrections || []).length };
 }
 """
 
-# ── Book Bat answers the TYPE it read ──────────────────────────────────────
+# ── Self-Reading Chair answers the TYPE it read ──────────────────────────────────────
 READ_AHEAD = r"""
 async ([type]) => {
-  const e = make(['book-bat'], { seed: 41, hp: 400, energy: 99 });
+  const e = make(['reading-chair'], { seed: 41, hp: 400, energy: 99 });
   await e.startCombat();
   const bat = e.enemies[0];
   // Put a Trick of the requested type on top of the draw pile.
@@ -160,10 +160,10 @@ async ([type]) => {
 }
 """
 
-# ── Inkblot copies the LAST Trick played ───────────────────────────────────
+# ── Ink Spill copies the LAST Trick played ───────────────────────────────────
 IMPRESSION = r"""
 async ([type]) => {
-  const e = make(['inkblot'], { seed: 47, hp: 400, energy: 99 });
+  const e = make(['ink-spill'], { seed: 47, hp: 400, energy: 99 });
   await e.startCombat();
   const blot = e.enemies[0];
   const played = await playType(e, type);
@@ -173,10 +173,10 @@ async ([type]) => {
 }
 """
 
-# ── Paper Knight: the Folded allowance, and forcing it open ─────────────────
+# ── Rolling Ladder: the Locked allowance, and forcing it open ─────────────────
 FOLDED = r"""
 async ([amount, twice]) => {
-  const e = make(['paper-knight'], { seed: 53, hp: 600, energy: 99 });
+  const e = make(['rolling-ladder'], { seed: 53, hp: 600, energy: 99 });
   await e.startCombat();
   const k = e.enemies[0];
   const card = { type: 'attack', id: 'test/probe', uid: 'probe' };
@@ -201,7 +201,7 @@ async ([amount, twice]) => {
 # ── a Bookmarked Trick: spend it, or lose it to the bottom ──────────────────
 BOOKMARK = r"""
 async ([playIt]) => {
-  const e = make(['bookmark-imp'], { seed: 59, hp: 400, energy: 99 });
+  const e = make(['whispering-books'], { seed: 59, hp: 400, energy: 99 });
   await e.startCombat();
   const imp = e.enemies[0];
   await e.endTurn();                       // Mark Your Place -> queued
@@ -231,15 +231,15 @@ async ([playIt]) => {
 }
 """
 
-# ── the Bookwyrm takes the most expensive, and gives it back ────────────────
+# ── the Book Cart takes the most expensive, and gives it back ────────────────
 DEVOUR = r"""
 async ([damage]) => {
-  const e = make(['bookwyrm'], { seed: 61, hp: 900, energy: 99 });
+  const e = make(['book-cart'], { seed: 61, hp: 900, energy: 99 });
   await e.startCombat();
   const w = e.enemies[0];
   const handBefore = e.piles.hand.map(x => ({ uid: x.uid, name: x.name, cost: e.costOf(x) }));
   const dearest = handBefore.reduce((b, x) => (!b || x.cost >= b.cost ? x : b), null);
-  await e.endTurn();                       // Demand a Volume -> queued, resolves at ready
+  await e.endTurn();                       // Take a Volume -> queued, resolves at ready
   const eaten = w.mem.swallowed.map(s => s.name);
   const gone = !e.piles.hand.some(x => x.uid === (dearest || {}).uid);
   // Now hit it for `damage` in one player turn and see if it coughs one up.
@@ -268,18 +268,18 @@ async ([start]) => {
 }
 """
 
-# ── the Oracle reads PRINTED cost, and the echo scales with it ─────────────
+# ── the Manuscript reads PRINTED cost, and the echo scales with it ─────────────
 #
 # Two separate claims, so two separate probes.
 #
 # ECHO_READS is the reason `cost` was added to the engine's played-card record
 # at all: it Corrects the Trick first, so its EFFECTIVE cost is 2 and its
-# printed cost is 1, and asserts the Oracle recorded 1. Reading the effective
-# cost would let a Quill Clerk inflate the Oracle's echo, and the intent would
+# printed cost is 1, and asserts the Manuscript recorded 1. Reading the effective
+# cost would let a Loose Pages inflate the Manuscript's echo, and the intent would
 # then be a number the player cannot derive from the card in their hand.
 ECHO_READS = r"""
 async ([correctFirst]) => {
-  const e = make(['inkblot-oracle'], { seed: 71, hp: 900, energy: 99 });
+  const e = make(['black-ink-manuscript'], { seed: 71, hp: 900, energy: 99 });
   await e.startCombat();
   const o = e.enemies[0];
   const t = (e.firstLivingEnemy() || {}).id ?? null;
@@ -305,7 +305,7 @@ async ([correctFirst]) => {
 # is all 1-Nerve Tricks and cannot produce two different printed costs.
 ECHO_SCALES = r"""
 async ([cost]) => {
-  const e = make(['inkblot-oracle'], { seed: 71, hp: 900, energy: 99 });
+  const e = make(['black-ink-manuscript'], { seed: 71, hp: 900, energy: 99 });
   await e.startCombat();
   const o = e.enemies[0];
   o.mem.reflection = { type: 'attack', cost, name: 'probe' };
@@ -319,7 +319,7 @@ async ([cost]) => {
 # ── §23: a FILED tab takes no further Entries ──────────────────────────────
 CATALOGUE = r"""
 async ([start]) => {
-  const e = make(['the-archivist'], { seed: 73, hp: 1200, energy: 99 });
+  const e = make(['librarians-desk'], { seed: 73, hp: 1200, energy: 99 });
   await e.startCombat();
   const boss = e.enemies[0];
   const tab = boss.mem.cat.s0;
@@ -340,7 +340,7 @@ async ([start]) => {
 # ── a Misfiled Trick files as its LABEL ────────────────────────────────────
 MISFILED = r"""
 async ([misfile]) => {
-  const e = make(['the-archivist'], { seed: 79, hp: 1200, energy: 99 });
+  const e = make(['librarians-desk'], { seed: 79, hp: 1200, energy: 99 });
   await e.startCombat();
   const boss = e.enemies[0];
   const tab = boss.mem.cat.s0;
@@ -456,7 +456,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -484,38 +484,38 @@ async def main(a):
 
         cap = await page.evaluate(CLERK_CAP)
         check(cap["marks"] <= 2 and cap["mine"] <= 2,
-              "one Quill Clerk holds at most two Corrections (§8)", json.dumps(cap))
+              "one Loose Pages holds at most two Corrections (§8)", json.dumps(cap))
 
-        # ══ Book Bat ════════════════════════════════════════════════════════
+        # ══ Self-Reading Chair ════════════════════════════════════════════════════════
         atk = await page.evaluate(READ_AHEAD, ["attack"])
         skl = await page.evaluate(READ_AHEAD, ["skill"])
         check(atk["read"] == "attack" and atk["next"] == "hide-behind-the-cover",
-              "Read Ahead on an Attack prepares Hide Behind the Cover", json.dumps(atk))
+              "Read Ahead on an Attack prepares Wingback", json.dumps(atk))
         check(skl["read"] == "skill" and skl["next"] == "scholarly-swoop",
-              "CONTROL: a Skill on top prepares Scholarly Swoop instead", json.dumps(skl))
+              "CONTROL: a Skill on top prepares Glide In instead", json.dumps(skl))
 
-        # ══ Inkblot ═════════════════════════════════════════════════════════
+        # ══ Ink Spill ═════════════════════════════════════════════════════════
         ia = await page.evaluate(IMPRESSION, ["attack"])
         isk = await page.evaluate(IMPRESSION, ["skill"])
         check(ia["impression"] == "attack",
-              "Inkblot records an Attack as its Impression", json.dumps(ia))
+              "Ink Spill records an Attack as its Impression", json.dumps(ia))
         check(isk["impression"] == "skill" and isk["impression"] != ia["impression"],
               "CONTROL: ending on a Skill gives a different Impression", json.dumps(isk))
 
-        # ══ Paper Knight ════════════════════════════════════════════════════
+        # ══ Rolling Ladder ════════════════════════════════════════════════════
         one = await page.evaluate(FOLDED, [10, True])
         check(one["afterFirst"] == 5 and one["afterSecond"] == 10,
-              "Folded turns aside 5 from the FIRST Attack each turn, not the second",
+              "Locked turns aside 5 from the FIRST Attack each turn, not the second",
               f"first {one['afterFirst']}, second {one['afterSecond']}")
         forced = await page.evaluate(FOLDED, [20, False])
         held = await page.evaluate(FOLDED, [13, False])
         check(forced["foldedAfter"] is False and forced["next"] == "full-page-slash",
-              "14+ Attack damage in one turn forces it Unfolded into Full Page Slash",
+              "14+ Attack damage in one turn forces it Loose into Full-Length Slide",
               json.dumps(forced))
         check(held["foldedAfter"] is True,
-              "CONTROL: 13 damage (8 after the fold) leaves it Folded", json.dumps(held))
+              "CONTROL: 13 damage (8 after the fold) leaves it Locked", json.dumps(held))
 
-        # ══ Bookmark Imp ════════════════════════════════════════════════════
+        # ══ Whispering Books ════════════════════════════════════════════════════
         kept = await page.evaluate(BOOKMARK, [False])
         spent = await page.evaluate(BOOKMARK, [True])
         check(kept["marked"] is True, "Mark Your Place really Bookmarks a Trick",
@@ -524,17 +524,17 @@ async def main(a):
               "keep it and it goes to the BOTTOM of the draw pile",
               json.dumps(kept)[:160])
         check(kept["guardAtPhase"] == 7,
-              "and the Imp's 7 Guard survives its own turn-start wipe",
+              "and the Books' 7 Guard survives its own turn-start wipe",
               f"held {kept['guardAtPhase']} when it acted")
         check(spent["bitFor"] >= 4,
-              "CONTROL: play it instead and the Imp bites immediately",
+              "CONTROL: play it instead and the Books bite immediately",
               f"bit for {spent['bitFor']}")
 
-        # ══ the Bookwyrm ════════════════════════════════════════════════════
+        # ══ the Book Cart ════════════════════════════════════════════════════
         fed = await page.evaluate(DEVOUR, [30])
         starved = await page.evaluate(DEVOUR, [5])
         check(fed["eaten"] and fed["gone"] is True,
-              "Demand a Volume takes the most expensive Trick out of the hand",
+              "Take a Volume takes the most expensive Trick out of the hand",
               json.dumps(fed)[:170])
         check(fed["swallowedAfter"] < len(fed["eaten"]) or fed["inHand"] is True,
               "30 damage in one turn and it coughs the oldest one back",
@@ -551,11 +551,11 @@ async def main(a):
         check(holds["queued"] == 0 and holds["after"] == 2,
               "CONTROL: the 2nd Entry files nothing", json.dumps(holds))
 
-        # ══ the Inkblot Oracle ══════════════════════════════════════════════
+        # ══ the Black Ink Manuscript ══════════════════════════════════════════════
         raw = await page.evaluate(ECHO_READS, [False])
         inked_echo = await page.evaluate(ECHO_READS, [True])
         check(raw.get("found") and raw["recorded"] == raw["printed"],
-              "the Oracle records the printed Nerve cost of the Trick played",
+              "the Manuscript records the printed Nerve cost of the Trick played",
               json.dumps(raw))
         check(inked_echo.get("found")
               and inked_echo["effective"] == inked_echo["printed"] + 1
@@ -565,10 +565,10 @@ async def main(a):
         e0 = await page.evaluate(ECHO_SCALES, [0])
         e3 = await page.evaluate(ECHO_SCALES, [3])
         check(e0["damageFn"] == 5 and e3["damageFn"] == 14,
-              "Violent Reflection is 5 damage plus 3 per printed Nerve (§16)",
+              "Violent Passage is 5 damage plus 3 per printed Nerve (§16)",
               f"cost 0 -> {e0['damageFn']}, cost 3 -> {e3['damageFn']}")
 
-        # ══ the Archivist's Catalogue ═══════════════════════════════════════
+        # ══ the Librarian's Desk's Catalogue ═══════════════════════════════════════
         filed = await page.evaluate(CATALOGUE, [3])
         open_tab = await page.evaluate(CATALOGUE, [1])
         check(filed["filedNow"] is True and filed["queued"] == 1,
@@ -605,10 +605,10 @@ async def main(a):
         # ══ whole fights ════════════════════════════════════════════════════
         for enc_id, seed, turns, hp, label in [
             ("sl-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
-            ("sl-scare-wyrm", 3, 40, 800, "the Bookwyrm resolves a whole fight"),
+            ("sl-scare-wyrm", 3, 40, 800, "the Book Cart resolves a whole fight"),
             ("sl-scare-index", 4, 40, 800, "the Living Index resolves a whole fight"),
-            ("sl-scare-oracle", 5, 40, 800, "the Inkblot Oracle resolves a whole fight"),
-            ("sl-boss", 6, 60, 900, "the Archivist resolves a whole fight"),
+            ("sl-scare-oracle", 5, 40, 800, "the Black Ink Manuscript resolves a whole fight"),
+            ("sl-boss", 6, 60, 900, "the Librarian's Desk resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

@@ -6,21 +6,21 @@ The region's rule is §2's: "the region should never rely on hidden coin flips
 disguised as prediction." Every forecast below is checked with a CONTROL that
 runs the same board without the thing:
 
-  * a Webbed Trick really costs one more Nerve, once, and an unmarked one does
+  * a Draped Trick really costs one more Nerve, once, and an unmarked one does
     not;
-  * the Rafter Peeker really flinches — damage it and its intent becomes
-    Scramble Away, leave it alone and it Drops Down;
-  * the Star Chart really marks an ALLY, and killing the Chart really takes the
+  * the Attic Trunk really flinches — damage it and its intent becomes
+    Slide Away, leave it alone and it Spills Out;
+  * the Spectral Assistant really marks an ALLY, and killing the Assistant really takes the
     omen with it;
   * the Telescope Eye really pays out for the behaviour it announced, and pays
     the small number when the player does something else;
-  * the Moon Moth is really 20% more fragile at Full Moon and not at New Moon;
-  * the Orrery Imp really REORDERS an ally's forecast, and really cannot touch
+  * the Moonbeam Figure is really 20% more fragile at Full Moon and not at New Moon;
+  * the Astrolabe really REORDERS an ally's forecast, and really cannot touch
     the action that ally is about to take;
   * the Great Orrery's cycle really moves at 20 damage in a turn, and not at 19;
-  * the Rafter Seer's Favoured future really turns one way for an Attack and the
+  * the Grand Music Box's Favoured future really turns one way for an Attack and the
     other for a Skill;
-  * the Moon Lens really swaps its next Focus on the THIRD Trick and not the
+  * the Grand Mirror really swaps its next Focus on the THIRD Trick and not the
     fourth;
   * the Watcher's Tug really swaps two FUTURE actions and really never moves the
     one it is about to do.
@@ -113,10 +113,10 @@ async () => {
 }
 """
 
-# ── a Webbed Trick costs one more Nerve, once ──────────────────────────────
+# ── a Draped Trick costs one more Nerve, once ──────────────────────────────
 WEBBED = r"""
 async ([mark]) => {
-  const e = make(['cobweb-bundle'], { seed: 21, hp: 400, energy: 99 });
+  const e = make(['hanging-sheet'], { seed: 21, hp: 400, energy: 99 });
   await e.startCombat();
   const card = e.piles.hand[0];
   const base = e.costOf(card);
@@ -130,10 +130,10 @@ async ([mark]) => {
 }
 """
 
-# ── the Rafter Peeker flinches ─────────────────────────────────────────────
+# ── the Attic Trunk flinches ─────────────────────────────────────────────
 FLINCH = r"""
 async ([hit]) => {
-  const e = make(['rafter-peeker'], { seed: 31, hp: 400, energy: 99 });
+  const e = make(['attic-trunk'], { seed: 31, hp: 400, energy: 99 });
   await e.startCombat();
   const p = e.enemies[0];
   if (hit) {
@@ -150,13 +150,13 @@ async ([hit]) => {
 }
 """
 
-# ── the Star Chart marks an ally, and dies with its omen ───────────────────
+# ── the Spectral Assistant marks an ally, and dies with its omen ───────────────────
 AUSPICIOUS = r"""
 async ([killChart]) => {
-  const e = make(['star-chart', 'moon-moth'], { seed: 37, hp: 600, energy: 99 });
+  const e = make(['spectral-assistant', 'moonbeam-figure'], { seed: 37, hp: 600, energy: 99 });
   await e.startCombat();
-  const chart = e.enemies.find(x => x.defId === 'star-chart');
-  const moth = e.enemies.find(x => x.defId === 'moon-moth');
+  const chart = e.enemies.find(x => x.defId === 'spectral-assistant');
+  const moth = e.enemies.find(x => x.defId === 'moonbeam-figure');
   await e.endTurn();                      // Read the Stars
   const marked = moth.status ? moth.status('auspicious') : 0;
   if (killChart) e.loseHp(chart, chart.hp + 5, 'test');
@@ -181,10 +181,10 @@ async ([attacks]) => {
 }
 """
 
-# ── the Moon Moth is fragile at Full Moon and not at New Moon ──────────────
+# ── the Moonbeam Figure is fragile at Full Moon and not at New Moon ──────────────
 PHASE = r"""
 async ([phase]) => {
-  const e = make(['moon-moth'], { seed: 43, hp: 600, energy: 99 });
+  const e = make(['moonbeam-figure'], { seed: 43, hp: 600, energy: 99 });
   await e.startCombat();
   const moth = e.enemies[0];
   moth.counters.phase = phase;
@@ -197,10 +197,10 @@ async ([phase]) => {
 }
 """
 
-# ── the Orrery Imp really reorders an ally's forecast ──────────────────────
+# ── the Astrolabe really reorders an ally's forecast ──────────────────────
 ROTATE = r"""
 async ([withAlly]) => {
-  const ids = withAlly ? ['orrery-imp', 'moon-moth'] : ['orrery-imp'];
+  const ids = withAlly ? ['astrolabe', 'moonbeam-figure'] : ['astrolabe'];
   const e = make(ids, { seed: 47, hp: 600, energy: 99 });
   await e.startCombat();
   const imp = e.enemies[0];
@@ -231,7 +231,7 @@ async ([damage]) => {
 }
 """
 
-# ── the Rafter Seer's Favoured future turns with the first Trick ───────────
+# ── the Grand Music Box's Favoured future turns with the first Trick ───────────
 FUTURES = r"""
 async ([type]) => {
   /* Seed-hunting, not seed-guessing: the starting deck is mostly Skills and at
@@ -240,7 +240,7 @@ async ([type]) => {
      not turn". Find a seed whose opening hand can actually play both types. */
   let e = null, s = null, seed = 59;
   for (; seed < 120; seed++) {
-    e = make(['rafter-seer'], { seed, hp: 900, energy: 99 });
+    e = make(['grand-music-box'], { seed, hp: 900, energy: 99 });
     await e.startCombat();
     const t = (e.firstLivingEnemy() || {}).id ?? null;
     const hasA = e.piles.hand.some(x => x.type === 'attack' && e.canPlay(x.uid, t).ok);
@@ -259,10 +259,10 @@ async ([type]) => {
 }
 """
 
-# ── the Moon Lens swaps its next Focus on the THIRD Trick ──────────────────
+# ── the Grand Mirror swaps its next Focus on the THIRD Trick ──────────────────
 FOCUS = r"""
 async ([tricks]) => {
-  const e = make(['moon-lens'], { seed: 61, hp: 900, energy: 99 });
+  const e = make(['grand-mirror'], { seed: 61, hp: 900, energy: 99 });
   await e.startCombat();
   const lens = e.enemies[0];
   lens.mem.next = 'self';
@@ -417,11 +417,11 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
-        check(not s["leaked"], "the Moon Echo is never placed by hand",
+        check(not s["leaked"], "the Reflection is never placed by hand",
               ", ".join(s["leaked"]) or "none")
         check(not s["unreachable"], "every enemy appears in some formation",
               ", ".join(s["unreachable"]) or "all reachable")
@@ -432,29 +432,29 @@ async def main(a):
         check(len(s["statuses"]) == 2, "both region statuses are registered",
               ", ".join(s["statuses"]))
 
-        # ══ Webbed ══════════════════════════════════════════════════════════
+        # ══ Draped ══════════════════════════════════════════════════════════
         plain = await page.evaluate(WEBBED, [False])
         silk = await page.evaluate(WEBBED, [True])
         check(silk["marked"] == silk["base"] + 1,
-              "a Webbed Trick really costs 1 more Nerve", f"{silk['base']} -> {silk['marked']}")
+              "a Draped Trick really costs 1 more Nerve", f"{silk['base']} -> {silk['marked']}")
         check(plain["marked"] == plain["base"],
               "CONTROL: an unmarked Trick costs what it prints", json.dumps(plain))
         check(silk["left"] == 0, "and the silk comes off when it is played", json.dumps(silk))
 
-        # ══ the Rafter Peeker ═══════════════════════════════════════════════
+        # ══ the Attic Trunk ═══════════════════════════════════════════════
         calm = await page.evaluate(FLINCH, [False])
         hit = await page.evaluate(FLINCH, [True])
-        check(calm["dealt"] >= 9, "left alone, the Peeker Drops Down for 9", json.dumps(calm))
+        check(calm["dealt"] >= 9, "left alone, the Trunk Spills Out for 9", json.dumps(calm))
         check(hit["guardGained"] >= 9 and hit["dealt"] <= 5,
-              "CONTROL: damage it and the intent becomes Scramble Away — Guard and a small hit",
+              "CONTROL: damage it and the intent becomes Slide Away — Guard and a small hit",
               json.dumps(hit))
 
-        # ══ the Star Chart ══════════════════════════════════════════════════
+        # ══ the Spectral Assistant ══════════════════════════════════════════════════
         lit = await page.evaluate(AUSPICIOUS, [False])
         dead = await page.evaluate(AUSPICIOUS, [True])
         check(lit["marked"] >= 1, "Read the Stars really marks an ALLY", json.dumps(lit))
         check(dead["chartAlive"] is False and dead["after"] == 0,
-              "CONTROL: kill the Chart and the omen goes with it (§4)", json.dumps(dead))
+              "CONTROL: kill the Assistant and the omen goes with it (§4)", json.dumps(dead))
 
         # ══ the Telescope Eye ═══════════════════════════════════════════════
         many = await page.evaluate(OBSERVE, [3])
@@ -465,7 +465,7 @@ async def main(a):
         check(few["dealt"] >= 1,
               "CONTROL: do something else and it still acts, for less", json.dumps(few))
 
-        # ══ the Moon Moth ═══════════════════════════════════════════════════
+        # ══ the Moonbeam Figure ═══════════════════════════════════════════════════
         full = await page.evaluate(PHASE, [2])
         new = await page.evaluate(PHASE, [0])
         check(full["took"] > new["took"],
@@ -476,11 +476,11 @@ async def main(a):
         check(new["next"] != "moonflash",
               "CONTROL: it is not available at New Moon", json.dumps(new))
 
-        # ══ the Orrery Imp ══════════════════════════════════════════════════
+        # ══ the Astrolabe ══════════════════════════════════════════════════
         pair = await page.evaluate(ROTATE, [True])
         alone = await page.evaluate(ROTATE, [False])
         check(pair["changed"] is True,
-              "the Imp really REORDERS an ally's forecast", json.dumps(pair)[:190])
+              "the Astrolabe really REORDERS an ally's forecast", json.dumps(pair)[:190])
         check(pair["slot0Same"] is True,
               "and never touches what that ally is about to do (§8)", json.dumps(pair)[:190])
         check(alone["move"] in ("brass-kick", "wind-the-mechanism"),
@@ -496,7 +496,7 @@ async def main(a):
               "20 damage in one turn really moves the heavens (§13)",
               f"19 -> {small['steps']} step, 20 -> {big['steps']}")
 
-        # ══ the Rafter Seer ═════════════════════════════════════════════════
+        # ══ the Grand Music Box ═════════════════════════════════════════════════
         atk = await page.evaluate(FUTURES, ["attack"])
         skl = await page.evaluate(FUTURES, ["skill"])
         none = await page.evaluate(FUTURES, [None])
@@ -507,12 +507,12 @@ async def main(a):
               "CONTROL: an Attack and a Skill turn it OPPOSITE ways (§14)",
               f"attack -> {atk['after']}, skill -> {skl['after']}")
 
-        # ══ the Moon Lens ═══════════════════════════════════════════════════
+        # ══ the Grand Mirror ═══════════════════════════════════════════════════
         three = await page.evaluate(FOCUS, [3])
         two = await page.evaluate(FOCUS, [2])
         four = await page.evaluate(FOCUS, [4])
         check(three["played"] == 3 and three["after"] != three["before"],
-              "the THIRD Trick swaps the Lens's next Focus", json.dumps(three))
+              "the THIRD Trick swaps the Mirror's next Focus", json.dumps(three))
         check(two["after"] == two["before"],
               "CONTROL: two Tricks do not", json.dumps(two))
         check(four["after"] != four["before"],
@@ -567,8 +567,8 @@ async def main(a):
         for enc_id, seed, turns, hp, label in [
             ("ao-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
             ("ao-scare-orrery", 3, 40, 800, "the Great Orrery resolves a whole fight"),
-            ("ao-scare-seer", 4, 40, 800, "the Rafter Seer resolves a whole fight"),
-            ("ao-scare-lens", 5, 40, 800, "the Moon Lens resolves a whole fight"),
+            ("ao-scare-seer", 4, 40, 800, "the Grand Music Box resolves a whole fight"),
+            ("ao-scare-lens", 5, 40, 800, "the Grand Mirror resolves a whole fight"),
             ("ao-boss", 6, 60, 900, "the Watcher resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])

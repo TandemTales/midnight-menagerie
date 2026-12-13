@@ -2,9 +2,9 @@
  * The Withered Hedge Maze — the three Big Scares. OWNER: enemies.
  * Source of truth: docs/design/regions/12-hedge-maze.md §13–§15.
  *
- *   The Mold Minotaur  a charge you can hear coming and interrupt, or eat.
+ *   The Gardener of Rot  a charge you can hear coming and interrupt, or eat.
  *   The Briar Idol     three rings of retaliation, and breaking them angers it.
- *   The Carrion Hedge  three sections that grow back until the body is low.
+ *   The Fountain Spirit  three sections that grow back until the body is low.
  *
  * ── "THERE IS NO SINGLE INTENDED ANSWER" ────────────────────────────────────
  *
@@ -27,13 +27,13 @@ import { retaliate } from './hedge-maze.js';
 
 const REGION = 'hedge-maze';
 
-/* ══ Big Scare 1 — The Mold Minotaur (§13) ═══════════════════════════════════ */
+/* ══ Big Scare 1 — The Gardener of Rot (§13) ═══════════════════════════════════ */
 const PHASE = ['Searching', 'Lining Up', 'Charging'];
 const step = (c) => cnt(c, 'hunt') % 3;
 
-export const moldMinotaur = {
-  id: 'mold-minotaur',
-  name: 'The Mold Minotaur',
+export const gardenerOfRot = {
+  id: 'gardener-of-rot',
+  name: 'The Gardener of Rot',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -42,7 +42,7 @@ export const moldMinotaur = {
   palette: ['#4d5c3a', '#8fa06a', '#1a2013'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 1.6,
-  lore: 'A topiary bull gone over to mushrooms and mildew, going through hedge walls rather than around them. Its horns are branches and they are not straight.',
+  lore: 'A spectral gardener in a brimmed hat and a long apron, floating along the hedge rows with a garden fork. It stalks the rows the way it once tended them, and it goes through the hedge walls rather than around them.',
 
   onSpawn(c) {
     setCnt(c, 'hunt', 0);
@@ -54,7 +54,7 @@ export const moldMinotaur = {
   onPlayerTurnStart(c) { mem(c).interrupted = false; },
 
   /**
-   * §13's Lose the Trail: "whenever the Minotaur takes at least 16 damage during
+   * §13's Lose the Trail: "whenever the Gardener takes at least 16 damage during
    * one player turn WHILE LINING UP, it becomes Lost."
    *
    * Resolved as the threshold is crossed, so the player watches the Charge
@@ -71,7 +71,7 @@ export const moldMinotaur = {
   },
 
   /**
-   * §13's Regrowth: "at the end of every SECOND enemy turn, if the Minotaur did
+   * §13's Regrowth: "at the end of every SECOND enemy turn, if the Gardener did
    * not lose at least 10 Courage during the preceding player turn, recover 7."
    */
   onTurnEnd(c) {
@@ -83,17 +83,17 @@ export const moldMinotaur = {
 
   moves: {
     'hedge-horn': {
-      id: 'hedge-horn', name: 'Hedge Horn', intent: Intent.ATTACK_DEFEND, damage: 10, hits: 1, block: 8,
-      tell: 'It is looking for you and knocking things over on the way.',
+      id: 'hedge-horn', name: 'Fork Thrust', intent: Intent.ATTACK_DEFEND, damage: 10, hits: 1, block: 8,
+      tell: 'It is looking for you, forking through the hedge on the way.',
       effect(c) { c.block(c.self, 8); hitPlayer(c, 10); },
     },
     'line-up': {
-      id: 'line-up', name: 'Line Up', intent: Intent.BUFF,
-      tell: 'It has found the straight bit of hedge it wanted.',
+      id: 'line-up', name: 'Line Up the Row', intent: Intent.BUFF,
+      tell: 'It has found the straight row it wanted.',
       effect(c) { addCnt(c, 'momentum', 1, 3); announceMinotaur(c); },
     },
     'maze-charge': {
-      id: 'maze-charge', name: 'Maze Charge', intent: Intent.ATTACK_BIG, damage: 10, hits: 1,
+      id: 'maze-charge', name: 'Charge Through the Spirit', intent: Intent.ATTACK_BIG, damage: 10, hits: 1,
       damageFn: (c) => 10 + 5 * cnt(c, 'momentum'),
       tell: 'It has stopped looking and started running.',
       effect(c) {
@@ -104,9 +104,9 @@ export const moldMinotaur = {
       },
     },
     'snort-spores': {
-      id: 'snort-spores', name: 'Snort Spores', intent: Intent.ATTACK_DEBUFF, damage: 6, hits: 1,
+      id: 'snort-spores', name: 'Shake Out Spores', intent: Intent.ATTACK_DEBUFF, damage: 6, hits: 1,
       applies: [{ id: 'mildewed', stacks: 1, to: 'player' }],
-      tell: 'It clears its head at you.',
+      tell: 'It shakes out its apron at you, and the air goes green.',
       effect(c) {
         hitPlayer(c, 6);
         c.player._mildewSpent = false;
@@ -288,10 +288,10 @@ function announceIdol(c) {
   });
 }
 
-/* ══ Big Scare 3 — The Carrion Hedge (§15) ═══════════════════════════════════ */
+/* ══ Big Scare 3 — The Fountain Spirit (§15) ═══════════════════════════════════ */
 function hedgeSection(id, name, lore, tell) {
   return {
-    id, name, region: REGION, tier: 'elite', role: 'bossPart', partOf: 'carrion-hedge',
+    id, name, region: REGION, tier: 'elite', role: 'bossPart', partOf: 'fountain-spirit',
     hp: [24, 24],
     silhouette: id,
     palette: ['#3a3526', '#6b6144', '#161309'],
@@ -301,37 +301,37 @@ function hedgeSection(id, name, lore, tell) {
 
     /** §15: "every destroyed section begins a Regrowth Countdown 3." */
     onDeath(c) {
-      const body = allies(c).find(a => a.defId === 'carrion-hedge' && isAlive(a));
+      const body = allies(c).find(a => a.defId === 'fountain-spirit' && isAlive(a));
       if (!body) return;
       const m = (body.mem ||= {});
       m.regrowing = { ...(m.regrowing || {}), [id]: 3 };
     },
 
-    moves: { hold: { id: 'hold', name: 'Growing', intent: Intent.SLEEP, tell, effect() {} } },
+    moves: { hold: { id: 'hold', name: 'Turning', intent: Intent.SLEEP, tell, effect() {} } },
     nextMove: () => 'hold',
     hauntScaling(level) { return hauntBase(level, 'elite'); },
   };
 }
 
-export const hedgeCrown = hedgeSection(
-  'hedge-crown', 'Crown', 'The top of the hedge, still putting out shoots.',
-  'While this holds, the Hedge\'s attacks deal 3 more.',
+export const spiritCherub = hedgeSection(
+  'fountain-spirit-cherub', 'Cherub Statue', 'A stone cherub on the fountain\'s rim that has turned to face you.',
+  'While this holds, the Spirit\'s attacks deal 3 more.',
 );
-export const hedgeMiddle = hedgeSection(
-  'hedge-middle', 'Middle', 'The thick of it, packed solid with dead wood.',
-  'While this holds, the Hedge gains 6 Guard at the start of its turn.',
+export const spiritGuardian = hedgeSection(
+  'fountain-spirit-guardian', 'Guardian Statue', 'A stone guardian on the fountain\'s rim, shield raised.',
+  'While this holds, the Spirit gains 6 Guard at the start of its turn.',
 );
-export const hedgeRoots = hedgeSection(
-  'hedge-roots', 'Roots', 'What is under it, which is most of it.',
-  'While this holds, the Hedge recovers 5 Courage at the end of its turn.',
+export const spiritWaterBearer = hedgeSection(
+  'fountain-spirit-water-bearer', 'Water-Bearer Statue', 'A stone figure with a jug, pouring water that was not there a moment ago.',
+  'While this holds, the Spirit recovers 5 Courage at the end of its turn.',
 );
 
-const SECTIONS = ['hedge-crown', 'hedge-middle', 'hedge-roots'];
+const SECTIONS = ['fountain-spirit-cherub', 'fountain-spirit-guardian', 'fountain-spirit-water-bearer'];
 const intact = (c, id) => allies(c).some(a => a.defId === id && isAlive(a));
 
-export const carrionHedge = {
-  id: 'carrion-hedge',
-  name: 'The Carrion Hedge',
+export const fountainSpirit = {
+  id: 'fountain-spirit',
+  name: 'The Fountain Spirit',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -340,15 +340,15 @@ export const carrionHedge = {
   palette: ['#2e2a1d', '#5a5138', '#121009'],
   shape: { body: 'sprawling', limbs: 6, eyes: 0 },
   scale: 1.75,
-  lore: 'A whole run of dead hedge that has decided to be one animal. The branches are bare and new shoots keep appearing out of the rotten wood.',
+  lore: 'A translucent figure made entirely of water, rising out of a decorative fountain before collapsing back into it. The statues round the rim move when it is not looking.',
 
   onSpawn(c) { mem(c).regrowing = {}; announceHedge(c); },
 
-  onTurnStart(c) { if (intact(c, 'hedge-middle')) c.block(c.self, 6); },
+  onTurnStart(c) { if (intact(c, 'fountain-spirit-guardian')) c.block(c.self, 6); },
 
   onTurnEnd(c) {
     const m = mem(c);
-    if (intact(c, 'hedge-roots')) c.heal(c.self, 5);
+    if (intact(c, 'fountain-spirit-water-bearer')) c.heal(c.self, 5);
     /* §15: "When the main body falls below 50 percent Courage, destroyed
        sections STOP REGROWING." The fight has an end, and this is where the
        player stops paying for the same section twice. */
@@ -365,20 +365,20 @@ export const carrionHedge = {
 
   moves: {
     'dead-branches': {
-      id: 'dead-branches', name: 'Dead Branches', intent: Intent.ATTACK, damage: 12, hits: 1,
-      damageFn: (c) => 12 + (intact(c, 'hedge-crown') ? 3 : 0),
-      tell: 'Everything it has, all at once, from above.',
-      effect(c) { hitPlayer(c, 12 + (intact(c, 'hedge-crown') ? 3 : 0)); },
+      id: 'dead-branches', name: 'Water Lash', intent: Intent.ATTACK, damage: 12, hits: 1,
+      damageFn: (c) => 12 + (intact(c, 'fountain-spirit-cherub') ? 3 : 0),
+      tell: 'Everything it has, all at once, from above, and cold.',
+      effect(c) { hitPlayer(c, 12 + (intact(c, 'fountain-spirit-cherub') ? 3 : 0)); },
     },
     'drag-through': {
-      id: 'drag-through', name: 'Drag Through the Hedge', intent: Intent.ATTACK, damage: 5, hits: 2,
-      damageFn: (c) => 5 + (intact(c, 'hedge-crown') ? 3 : 0),
-      tell: 'It takes hold and pulls you through the middle of itself.',
-      effect(c) { hitPlayer(c, 5 + (intact(c, 'hedge-crown') ? 3 : 0), 2); },
+      id: 'drag-through', name: 'Pull Under', intent: Intent.ATTACK, damage: 5, hits: 2,
+      damageFn: (c) => 5 + (intact(c, 'fountain-spirit-cherub') ? 3 : 0),
+      tell: 'It takes hold and pulls you under the surface of itself.',
+      effect(c) { hitPlayer(c, 5 + (intact(c, 'fountain-spirit-cherub') ? 3 : 0), 2); },
     },
     'feed-the-roots': {
-      id: 'feed-the-roots', name: 'Feed the Roots', intent: Intent.BUFF,
-      tell: 'It puts everything it has into what is underneath.',
+      id: 'feed-the-roots', name: 'Draw Up the Water', intent: Intent.BUFF,
+      tell: 'It draws up everything in the basin into itself.',
       effect(c) {
         c.heal(c.self, 6);
         const m = mem(c);
@@ -402,22 +402,22 @@ export const carrionHedge = {
 
 function announceHedge(c) {
   const on = SECTIONS.filter(id => intact(c, id));
-  const NICE = { 'hedge-crown': 'Crown', 'hedge-middle': 'Middle', 'hedge-roots': 'Roots' };
+  const NICE = { 'fountain-spirit-cherub': 'Cherub', 'fountain-spirit-guardian': 'Guardian', 'fountain-spirit-water-bearer': 'Water-Bearer' };
   const waiting = Object.entries(mem(c).regrowing || {})
     .map(([id, n]) => `${NICE[id]} in ${n}`).join(', ');
   const stalled = c.self.hp <= c.self.maxHp * 0.5;
   c.announceRule({
     id: `hedge:${c.self.id}`,
-    name: `Sections: ${on.map(id => NICE[id]).join(' · ') || 'none'}`,
-    text: 'Crown: +3 on its attacks. Middle: 6 Guard a turn. Roots: 5 Courage a turn. '
-      + `Each has 24 Integrity. ${waiting ? `Regrowing — ${waiting}. ` : ''}`
-      + (stalled ? 'Below half Courage, nothing grows back any more.'
-        : 'Below half its Courage they stop coming back — until then they do.'),
+    name: `Statues: ${on.map(id => NICE[id]).join(' · ') || 'none'}`,
+    text: 'Cherub: +3 on its attacks. Guardian: 6 Guard a turn. Water-Bearer: 5 Courage a turn. '
+      + `Each has 24 Integrity. ${waiting ? `Turning back — ${waiting}. ` : ''}`
+      + (stalled ? 'Below half Courage, no statue turns back any more.'
+        : 'Below half its Courage they stop turning back — until then they do.'),
   });
 }
 
 export const MAZE_SCARES = [
-  moldMinotaur,
+  gardenerOfRot,
   briarIdol, briarRing1, briarRing2, briarRing3,
-  carrionHedge, hedgeCrown, hedgeMiddle, hedgeRoots,
+  fountainSpirit, spiritCherub, spiritGuardian, spiritWaterBearer,
 ];

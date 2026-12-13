@@ -2739,7 +2739,7 @@ export const ROOM_KINDS = {
     ],
     names: [
       [/mirror/i, 0],
-      [/suite|velvet|lounge|bedroom|mask|revels|drawing/i, 2],
+      [/suite|velvet|lounge|bedroom|mask|gramophone|drawing/i, 2],
       [/ballroom|musician|balcony|gallery|supper/i, 1],
       [/salon|powder|dance|retiring|terrace|ladies|gentlem/i, 0],
     ],
@@ -3061,7 +3061,7 @@ export const ROOM_KINDS = {
         cam: { z: -1.0, look: 0.1 } },
     ],
     names: [
-      [/fireplace|private|writing|archivist|scribe|repair/i, 1],
+      [/fireplace|private|writing|librarian's office|scribe|repair/i, 1],
       [/librar|stack|index|reference|archive|ladder|map|globe|cabinet|vault|reading|study/i, 0],
     ],
   },

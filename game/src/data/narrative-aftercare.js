@@ -154,26 +154,26 @@ export const AFTERCARE = Object.freeze({
 
   'study-library': care('AFTER-study-library', 'A place for the replies', [
     'Unanswered return requests spill from a drawer. An empty outgoing tray waits on the desk.',
-    'The Archivist opens a tiny drawer and hesitates.',
-  ], 'The return requests need an answer. The outgoing tray is empty, and the Archivist is reconsidering where to put them.', [
+    'The Librarian’s Desk opens a tiny drawer and hesitates.',
+  ], 'The return requests need an answer. The outgoing tray is empty, and the Librarian’s Desk is reconsidering where to put them.', [
     choice('AFTER-study-library-tray', 'Bring the outgoing tray within reach.', [
-      'You slide the outgoing tray closer. The Archivist moves the requests into it.',
+      'You slide the outgoing tray closer. The Librarian’s Desk moves the requests into it.',
       'They write I WAS WRONG on the tiny drawer, look at the remaining pile, and open a cupboard instead.',
-      say('The Archivist', 'Room to improve. Quite a lot of room.'),
+      say('The Librarian’s Desk', 'Room to improve. Quite a lot of room.'),
       'The last requests need a second outgoing tray.',
-    ], 'You brought the outgoing tray closer. The Archivist sent the requests onward and made a cupboard for corrections.'),
+    ], 'You brought the outgoing tray closer. The Librarian’s Desk sent the requests onward and made a cupboard for corrections.'),
     choice('AFTER-study-library-order', 'Set the loose requests together on the desk.', [
-      'You gather the loose pages into a readable stack. The Archivist checks each request before placing it in the outgoing tray.',
-      say('The Archivist', 'A small drawer for my mistakes should—'),
+      'You gather the loose pages into a readable stack. The Librarian’s Desk checks each request before placing it in the outgoing tray.',
+      say('The Librarian’s Desk', 'A small drawer for my mistakes should—'),
       'They see how much of the stack remains and open a cupboard marked I WAS WRONG.',
       'The requests fill two outgoing trays.',
-    ], 'You gathered the requests. The Archivist checked them, sent them onward, and made a cupboard for corrections.'),
-    choice('AFTER-study-library-watch', 'Wait while the Archivist reads.', [
-      'You give the Archivist time to read the unanswered requests.',
+    ], 'You gathered the requests. The Librarian’s Desk checked them, sent them onward, and made a cupboard for corrections.'),
+    choice('AFTER-study-library-watch', 'Wait while the Librarian’s Desk reads.', [
+      'You give the Librarian’s Desk time to read the unanswered requests.',
       'They write I WAS WRONG on the tiny drawer, then look at the pile.',
-      say('The Archivist', 'A cupboard.'),
+      say('The Librarian’s Desk', 'A cupboard.'),
       'The requests move into the outgoing tray. It needs a second tray.',
-    ], 'You waited while the Archivist read. The requests went to outgoing trays, and the corrections gained a cupboard.'),
+    ], 'You waited while the Librarian’s Desk read. The requests went to outgoing trays, and the corrections gained a cupboard.'),
   ]),
 
   'attic-observatory': care('AFTER-attic-observatory', 'One thing happening now', [
@@ -224,48 +224,48 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   ballroom: care('AFTER-ballroom', 'One goodbye', [
-    'A Party Phantom lowers its empty plate and reaches toward its coat.',
-    'The Master raises a baton. A serving tray starts drifting after the guest.',
-  ], 'A guest is ready to leave for another hall. The Master is preparing more music and food.', [
+    'A ghostly guest lowers its empty plate and reaches toward its coat.',
+    'The Gramophone lowers its needle. A serving tray starts drifting after the guest.',
+  ], 'A guest is ready to leave for another hall. The Gramophone is preparing more music and food.', [
     choice('AFTER-ballroom-coat', 'Hold the coat where the guest can reach it.', [
       'You hold the coat within reach. The phantom takes it and waves once.',
-      'The Master catches the following tray. Its baton dips before an encore can begin.',
-      'The guest walks into another hall of the House. The Master answers with one small wave.',
-    ], 'You offered the coat. The guest left for another hall, and the Master ended the music and service for that visit.'),
+      'The Gramophone\'s horn turns and stops the following tray. Its needle lifts before an encore can begin.',
+      'The guest walks into another hall of the House. The Gramophone answers with one small turn of its horn.',
+    ], 'You offered the coat. The guest left for another hall, and the Gramophone ended the music and service for that visit.'),
     choice('AFTER-ballroom-wave', 'Wave goodbye to the guest.', [
       'You give one goodbye wave. The phantom answers, takes its coat, and starts toward the next hall.',
-      'The Master looks at its baton, then sets it down and waves too.',
+      'The Gramophone looks at its needle, then lifts it and turns its horn to wave too.',
       'It stops the serving tray from following. The guest leaves the Ballroom.',
-    ], 'You waved goodbye. The Master joined the farewell and let the guest leave for another hall.'),
+    ], 'You waved goodbye. The Gramophone joined the farewell and let the guest leave for another hall.'),
     choice('AFTER-ballroom-watch', 'Leave the guest a clear way out.', [
       'You leave space by the doorway. The phantom takes its coat and waves once.',
-      'The Master catches the serving tray before it can follow.',
-      say('The Master of Revels', 'A tiny farewell flourish?'),
-      'It chooses one wave, puts down the baton, and lets the guest enter the next hall.',
-    ], 'You kept the way clear. The Master stopped the encore and let the guest leave for another hall.'),
+      'The Gramophone\'s horn turns and stops the serving tray before it can follow.',
+      say('The Ballroom Gramophone', 'A tiny farewell flourish?'),
+      'It chooses one wave, lifts the needle, and lets the guest enter the next hall.',
+    ], 'You kept the way clear. The Gramophone stopped the encore and let the guest leave for another hall.'),
   ]),
 
   crypt: care('AFTER-crypt', 'Room for the curl', [
-    'A curved spring bounces out of a straight groove between two display bones.',
-    'The Curator reaches to stretch it. Its own ribs make a roomy arch above the curl.',
-  ], 'The spring does not fit the straight display. The Curator is considering stretching it.', [
-    choice('AFTER-crypt-arch', 'Point from the curl to the Curator’s arched ribs.', [
-      'You point to the curl, then the arch. The Curator looks down at its own ribs.',
-      say('The Bone Curator', 'Ah. Room at the ribs. Keep the bend.'),
-      'It moves the display bones into an arch. The spring settles beneath them, still curled.',
-    ], 'You showed the matching arch. The Curator changed the display so the spring could keep its curl.'),
-    choice('AFTER-crypt-gap', 'Slide one loose display bone a little farther out.', [
+    'A curved spring bounces out of a straight groove along the side of the coffin.',
+    'The Bearers reach to stretch it. The coffin\'s own curved lid makes a roomy arch above the curl.',
+  ], 'The spring does not fit the straight groove. The Bearers are considering stretching it.', [
+    choice('AFTER-crypt-arch', 'Point from the curl to the coffin’s arched lid.', [
+      'You point to the curl, then the arch. The Bearers look up at the lid on their shoulders.',
+      say('The Coffin Bearers', 'Ah. Room under the lid. Keep the bend.'),
+      'They tilt the lid into an arch. The spring settles beneath it, still curled.',
+    ], 'You showed the matching arch. The Bearers changed how they carry the coffin so the spring could keep its curl.'),
+    choice('AFTER-crypt-gap', 'Slide one loose coffin handle a little farther out.', [
       'You widen the gap. The spring curls comfortably into the extra room.',
-      'The Curator moves the other display bone to make an arch above it.',
-      say('The Bone Curator', 'More space. Fewer arguments with springs.'),
-      'It leaves the spring curled in the new display.',
-    ], 'You widened the gap. The Curator completed an arched display around the spring’s unchanged curl.'),
+      'The Bearers move the other handle to make an arch above it.',
+      say('The Coffin Bearers', 'More space. Fewer arguments with springs.'),
+      'They leave the spring curled in the new space.',
+    ], 'You widened the gap. The Bearers made an arch around the spring’s unchanged curl.'),
     choice('AFTER-crypt-watch', 'Watch how the spring settles.', [
-      'You wait. The spring bounces beneath the Curator’s arched ribs and settles into its curl.',
-      'The Curator looks from its ribs to the straight groove.',
-      say('The Bone Curator', 'Ah. Keep the bend.'),
-      'It makes the display into an arch, leaving room for the curled spring.',
-    ], 'You watched. The Curator learned from its own ribs and changed the display to fit the spring.'),
+      'You wait. The spring bounces beneath the coffin’s arched lid and settles into its curl.',
+      'The Bearers look from the lid to the straight groove.',
+      say('The Coffin Bearers', 'Ah. Keep the bend.'),
+      'They tilt the lid into an arch, leaving room for the curled spring.',
+    ], 'You watched. The Bearers learned from their own coffin lid and made room for the spring.'),
   ]),
 
   'hedge-maze': care('AFTER-hedge-maze', 'Two useful things', [

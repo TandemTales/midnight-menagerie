@@ -1192,7 +1192,7 @@ const rares = [
     upgrade: { nums: { d: 19 } },
   },
   {
-    id: 'crinkle/the-archivists-knife', name: "The Archivist's Knife", companion: SLUG, type: ATTACK, rarity: RARE,
+    id: 'crinkle/the-archivists-knife', name: "The Librarian's Knife", companion: SLUG, type: ATTACK, rarity: RARE,
     cost: 1, target: ENEMY, keywords: ['paper'],
     text: 'Deal damage equal to your [Paper], then spend all of it.',
     flavor: 'He keeps it in the drawer with the good scissors.',
@@ -1416,7 +1416,7 @@ const rares = [
     id: 'crinkle/paper-everything', name: 'Paper Everything', companion: SLUG, type: POWER, rarity: RARE,
     cost: 2, target: SELF, keywords: ['paper'],
     text: 'Your maximum [Paper] becomes {n}.',
-    flavor: 'The walls. The stairs. The Archivist, possibly.',
+    flavor: "The walls. The stairs. The Librarian's Desk, possibly.",
     nums: { n: BIG_PAPER },
     effect: eff((c) => power(c, 'crinkle/paper-everything', (x, s) => {
       s.paperEverything = true;

@@ -1978,7 +1978,7 @@ export class CombatEngine {
      *
      * Half the multi-part content in the game reads its parts for its own
      * numbers — the Briar Idol retaliates once per surviving Ring, the
-     * Carrion Hedge's attacks carry its Crown, the Man in the Walls reroutes
+     * Fountain Spirit's attacks carry its Cherub, the Man in the Walls reroutes
      * to a different Ambush entirely when the Latch on its route breaks and
      * SS19 says that update is supposed to be immediate. In ordinary play the
      * `cardPlayed` refresh a few lines later covered it, which is exactly why
@@ -2378,8 +2378,8 @@ export class CombatEngine {
        * `swapIntents`/`postponeIntent` have existed since Wink and were reachable
        * only from the CARD ctx, because until now the only thing that rearranged
        * a plan was a player. The Attic and Observatory is the region whose whole
-       * identity is the forecast — its Orrery Imp "does not increase damage
-       * directly, it attacks the player's timeline" (§8), its Star Chart marks an
+       * identity is the forecast — its Astrolabe "does not increase damage
+       * directly, it attacks the player's timeline" (§8), its Spectral Assistant marks an
        * ALLY's future attack, and the Watcher's Future Line is the boss — so the
        * same three calls are wanted here, aimed at another enemy.
        *
@@ -2424,8 +2424,8 @@ export class CombatEngine {
          `tests/seams/check.py` caught it by name — "addCard({ nums: … }) —
          the implementation never reads `nums`" — which is the whole reason
          that check exists. The Ballroom hands the same Invitation card
-         different terms depending on who is offering it (the Admirer makes
-         every Banquet offer better; the Goblet Geist's Haunt 7 Sip costs 5
+         different terms depending on who is offering it (the Strings make
+         every Banquet offer better; the White Glove Pair's Haunt 7 Sip costs 5
          rather than 4), and without this every one of them quietly used the
          printed number instead. */
       if (opts.nums) card.nums = { ...card.nums, ...opts.nums };
@@ -3173,7 +3173,7 @@ export class CombatEngine {
        stall AGAINST the Kids -- every enemy gained Strength, and from
        2026-10-02 every Kid lost growing Courage -- and the run gate recorded
        what that meant: of the fights that ran past turn 30, all but one were
-       LOST. A fight still has to END (seed 371416's Archivist sat at the
+       LOST. A fight still has to END (seed 371416's Librarian's Desk sat at the
        200-turn ceiling, every Attack Filed into its Guard, every hit on the Kid
        prevented by Ghoststep), so the house now ends it in the player's
        favour: each enemy loses 3% of its own maximum Courage times the turns
@@ -3407,11 +3407,11 @@ export class CombatEngine {
       // 3. announce
       /* `cost` is the PRINTED cost (`baseCost`), not `costOf(card)`, and the
        * difference is the whole reason it is recorded here rather than read
-       * back off the discard pile afterwards. The Inkblot Oracle reflects "the
+       * back off the discard pile afterwards. The Black Ink Manuscript reflects "the
        * highest printed Nerve cost Trick played that turn" (study-library §16),
        * and the Library is also the region that makes Tricks cost MORE —
        * a Corrected 1-Nerve Trick would otherwise echo as a 2-Nerve one and the
-       * Oracle's intent would be a number the player cannot derive. -1 (X) and
+       * Manuscript's intent would be a number the player cannot derive. -1 (X) and
        * -2 (unplayable) reach content as-is; clamping is the reader's call. */
       const rec = {
         id: card.id, type: card.type, uid: card.uid, name: card.name,

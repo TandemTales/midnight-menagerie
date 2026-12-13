@@ -273,7 +273,7 @@ const MOTIF = {
   /* The Moonlit Attic and Observatory. Four of its bodies are `floating`,
      which defaults them all to `drift` — right for a moth and a lens and
      wrong for a walking telescope. */
-  peeker: 'pounce', 'orrery-imp': 'pounce', echo: 'drift',
+  peeker: 'pounce', astrolabe: 'pounce', echo: 'drift',
   chart: 'drift', moonmoth: 'drift', lens: 'drift',
   telescope: 'stoop', seer: 'stoop', watcher: 'stoop',
   cobweb: 'ripple',
@@ -282,8 +282,8 @@ const MOTIF = {
      and the two dark things pounce because that is what they do. */
   sprite: 'drift', lampmoth: 'drift', gaslight: 'drift', lantern: 'drift',
   'hanging-lamp': 'drift',
-  waxling: 'stoop', lamplighter: 'stoop',
-  candles: 'slam', chandelier: 'slam',
+  'blue-flame': 'stoop', lamplighter: 'stoop',
+  candles: 'slam', 'glassworks-rack': 'slam',
   blackout: 'ripple',
   'beast-dark': 'pounce',
   /* The Ballroom. Everything here is either dancing or hanging in the air,
@@ -298,17 +298,17 @@ const MOTIF = {
   tibia: 'pounce', skull: 'pounce', fetcher: 'pounce',
   urn: 'drift', 'bone-piece': 'drift',
   ribcage: 'ripple', boneheap: 'ripple', remains: 'ripple', bonepile: 'ripple',
-  'knight-bone': 'lunge', 'rib-shield': 'lunge', 'femur-blade': 'lunge',
-  'skull-helm': 'lunge',
+  'knight-bone': 'lunge', 'funeral-organ-bellows': 'lunge', 'funeral-organ-pipes': 'lunge',
+  'funeral-organ-stops': 'lunge',
   ossuary: 'slam', coffins: 'slam',
   curator: 'stoop',
   /* The Withered Hedge Maze. Hedges ripple, mushrooms stoop, and the two
      things that charge you pounce. */
   puff: 'ripple', briar: 'ripple', 'topiary-thorn': 'ripple',
-  carrion: 'ripple', 'hedge-crown': 'ripple', 'hedge-middle': 'ripple',
-  'hedge-roots': 'ripple', 'the-bramble': 'ripple',
+  carrion: 'ripple', 'fountain-spirit-cherub': 'ripple', 'fountain-spirit-guardian': 'ripple',
+  'fountain-spirit-water-bearer': 'ripple', 'dead-fountain-thorned-statue': 'ripple',
   rotcap: 'stoop', scarecrow: 'stoop', 'gardener-rot': 'stoop', idol: 'stoop',
-  'the-fungus': 'stoop', 'the-husk': 'stoop',
+  'dead-fountain-mossed-statue': 'stoop', 'dead-fountain-broken-statue': 'stoop',
   compost: 'pounce', minotaur: 'pounce',
   /* The Secret Passages. Things in the walls drift; the two that come out
      of them pounce; the architecture itself just stoops. */
@@ -353,7 +353,7 @@ const MOTIF = {
   'hay-bale-poltergeist': 'stoop', 'moon-scarecrow': 'stoop', 'great-pumpkin-cart': 'stoop',
   'harvest-effigy': 'stoop',
   'rotting-gazebo': 'ripple',
-  'straw-pile': 'drift', 'rot-pile': 'drift', 'briar-ring': 'drift',
+  'rake-poltergeist-tools': 'drift', 'dead-fountain-silt': 'drift', 'briar-ring': 'drift',
 };
 const BODY_MOTIF = { squat: 'pounce', 'tall-thin': 'stoop', sprawling: 'ripple', floating: 'drift' };
 

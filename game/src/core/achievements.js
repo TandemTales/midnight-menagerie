@@ -70,8 +70,8 @@ export const BUILT_REGIONS = [
 ];
 export const BUILT_BOSSES = [
   'butler', 'governess', 'thing-beneath', 'oven-maw', 'carnivorous-conservatory',
-  'weeping-monument', 'the-archivist', 'the-watcher', 'the-lamplighter',
-  'master-of-revels', 'bone-curator', 'gardener-of-rot', 'man-in-the-walls',
+  'weeping-monument', 'librarians-desk', 'the-watcher', 'the-lamplighter',
+  'ballroom-gramophone', 'coffin-bearers', 'dead-fountain', 'man-in-the-walls',
   'grand-bath', 'restraint-frame', 'harvest-effigy', 'the-heart',
 ];
 
