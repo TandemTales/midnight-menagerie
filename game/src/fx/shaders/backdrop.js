@@ -2613,6 +2613,9 @@ float subjVine(vec2 q, float dqm, out float occ){
      from the cordon, and a bunch of its own length with a lobed shoulder
      and its berries in staggered rows of their own sizes. */
   float leaf = 0.0, rib = 0.0, lval = 0.0, lk = 0.0, spur = 0.0;
+#if MM_GH167 == 23
+  float lE167 = 0.0;   // (repair 167j D: a leaf's lamp-side edge)
+#endif
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
   float ciN = floor(bx/vPit + 0.5);
   for (int n = 0; n < 3; n++){
@@ -2662,6 +2665,11 @@ float subjVine(vec2 q, float dqm, out float occ){
       float mid = (1.0 - smoothstep(0.005, 0.005 + aa*0.8, mr))*step(0.0, dot(lc, vec2(cos(a), sin(a))))*lf;
       float vn = (1.0 - smoothstep(0.004, 0.004 + aa*0.8, abs(fract(ang/1.2566 + 0.5) - 0.5)*1.2566*length(lc)))*lf;
       float lit = 0.55 + 0.45*clamp(0.5 + lc.y/r*0.8, 0.0, 1.0);
+#if MM_GH167 == 23
+      /* (repair 167j D: on the amber plant, the edge of each leaf that the
+         lamps below reach, a pixel or two inside its outline, lit) */
+      lE167 = max(lE167, lf*smoothstep(r - 2.6*aa, r - 1.0*aa, dl)*clamp(-1.6*lc.y/r - 0.15, 0.0, 1.0));
+#endif
       leaf = max(leaf, lf);
       rib = mix(rib, max(mid, vn*0.6), lf);
       lval = mix(lval, lit - over*(1.0 - smoothstep(r*0.70, r, dl))*0.35, lf);
@@ -2769,14 +2777,27 @@ float subjVine(vec2 q, float dqm, out float occ){
      "flatter and brighter than the rest of the wing", judge 1 -- the
      withering plant's leaf brown and rust, and the festoons under the roof
      a stop down: "darken the milky overhead garlands", judge 2) */
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167j D: THE AMBER ESPALIER LIVE. Judges of 167i: "the
+     amber trellis vine reads as dry brown leaves" (judges 3, 4). The
+     withering plant's leaf a live green-gold now -- a vine turning in its
+     season, not dead -- at the brown's value and a little over it, and its
+     edge toward the lamps lit (lval, above) */
+  leafC = mix(leafC*0.66, mix(vec3(0.138, 0.134, 0.034), vec3(0.106, 0.140, 0.040), lk)*0.86, vBrown);
+#else
   leafC = mix(leafC*0.66, mix(vec3(0.150, 0.090, 0.040), vec3(0.120, 0.105, 0.045), lk)*0.80, vBrown);
+#endif
   leafC *= 1.0 - 0.52*upV;
 #endif
   /* (round 29 graft: a dead plant's wood silvers on the wall; the festoon
      under the roof is a neighbour's living rod, brown -- silvered, it was a
      white scratch across the glass) */
   float vDeadW = vDead*(1.0 - upV);
+#if MM_GH167 == 23
+  gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
+#else
   gCol = leaf*leafC*(0.62 + 0.55*lval)*(1.0 - rib*0.35)
+#endif
        + wood*mix(vec3(0.115, 0.078, 0.048), vec3(0.105, 0.100, 0.092), vDeadW)   // dead wood silvers
        + sawn*vec3(0.20, 0.15, 0.09)
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
@@ -17008,6 +17029,9 @@ void main(){
      the wall -- the side of a glazing bar it lights, read off its rise) */
   vec3 eG167 = vec3(0.0);
 #endif
+#if MM_GH167 == 23
+  float sS167j = 0.0;
+#endif
 #if MM_ROOMS == 8
   if (litW)
 #endif
@@ -17048,8 +17072,14 @@ void main(){
        the set of pixels that are a painted field, so it damps the sheen there
        and nowhere else: old varnish has a sheen, but it is a sheen on a dark
        picture and not a pane of glass. */
+#if MM_GH167 == 23
+    vec3 sp167j = mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)*(1.0 - gBare*0.96);
+    col += sp167j;
+    sS167j += mmLum(sp167j)*step(uLightCol[i].r + 0.05, uLightCol[i].b);   // (repair 167j D: the brick's sheen in a cold light, summed)
+#else
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
          * (1.0 - gBare*0.96);
+#endif
   }
 #if MM_GH167 == 23
   /* ROUND 61 REPAIR 167i C: THE VINERY'S DARK CORNER GIVEN BODY. Judges of
@@ -17060,7 +17090,24 @@ void main(){
      red-umber light, under which no brick falls -- the courses, the vines
      and the ink drawn over it as before, and where the lamps reach (over
      the floor) nothing changes. */
-  col = max(col, alb*vec3(0.48, 0.40, 0.28)*uGain*gVnW167);
+  /* ROUND 61 REPAIR 167j D: THE CORNER A FOLD. Judge 3 of 167i: "the corner
+     where the two brick walls meet barely reads as a fold". The two planes
+     take 167i's floor apart: the facing plane, the back wall, a step warmer
+     and over it; the return, the side wall, a step cooler (its blue lifted,
+     its red and green held); and where they meet, the back wall's last
+     pixel at either end, a lit arris. All of it a floor, never under 167i */
+  col = max(col, alb*mix(vec3(0.48, 0.40, 0.34), vec3(0.58, 0.45, 0.28), uFar)*uGain*gVnW167);
+  float aR167 = clamp(1.5 - min(q.x, uSize.x - q.x)/max(gAAx, 1e-4), 0.0, 1.0)*uFar;
+  col = max(col, alb*vec3(1.30, 0.98, 0.62)*uGain*gVnW167*aR167);
+  /* (repair 167j D: the hazy patch right of the corner, judge 4 of 167i:
+     "goes a little hazy and pale". It is not 167i's floor (unchanged there):
+     it is the sheen of the room's cool light along the brick, a grey laid
+     flat over brick and mortar alike. Under it each brick now takes that
+     light into its own colour, by its albedo -- the fired red lifts, the
+     mortar much less -- so the sheen reads as lit brick with its joints, not
+     as a milky film. Only the cold light's sheen: the lamps' own, warm on
+     the lit brick, is left as it is. Nothing is taken away) */
+  col += alb*vec3(9.0, 6.0, 4.0)*sS167j*gVnW167;
 #endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
