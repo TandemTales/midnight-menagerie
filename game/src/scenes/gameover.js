@@ -84,7 +84,7 @@ const KILLERS = {
   'secret-passages': 'the Man in the Walls',
   'bathhouse': 'the Grand Bath',
   'kennels': 'the Restraint Frame',
-  'pumpkin-grounds': 'the Harvest King',
+  'pumpkin-grounds': 'the Harvest Effigy',
   'heart': 'the Heart of the House',
 };
 

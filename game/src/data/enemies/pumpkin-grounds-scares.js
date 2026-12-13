@@ -160,20 +160,20 @@ function announceMoon(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 2 — The Gourd Knight (§14)
+ * Big Scare 2 — The Great Pumpkin Cart (§14)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const gourdKnight = {
-  id: 'gourd-knight',
-  name: 'The Gourd Knight',
+export const greatPumpkinCart = {
+  id: 'great-pumpkin-cart',
+  name: 'The Great Pumpkin Cart',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [165, 165],
-  silhouette: 'gourd-knight',
+  silhouette: 'great-pumpkin-cart',
   palette: ['#d08a35', '#7a4c18', '#211205'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 1.6,
-  lore: 'A huge knight made from nested pumpkins stomps through the courtyard. Its body is literally one gourd inside another.',
+  lore: 'A large ornate harvest wagon piled high with gourds, hay, lanterns and baskets. It rolls by itself, and the gourds float off it a layer at a time and come back.',
 
   onSpawn(c) { mem(c).layer = 0; mem(c).burst = 0; announceKnight(c); },
 
@@ -198,7 +198,7 @@ export const gourdKnight = {
       const line = LAYER_LINE[now];
       if (line != null && line - c.self.hp >= 10) {
         c.applyStatus(c.player, 'next-attack-discount', 1, { fresh: true });
-        c.say('Straight through the shell and out the other side. Clean Cut.', 'good');
+        c.say('Straight through a layer and out the other side. Clean Cut.', 'good');
       }
     }
     announceKnight(c);
@@ -212,8 +212,8 @@ export const gourdKnight = {
 
   moves: {
     'shell-burst': {
-      id: 'shell-burst', name: 'Shell Burst', intent: Intent.DEFEND_BUFF, block: 9,
-      tell: 'A whole layer comes off it and it is bigger underneath.',
+      id: 'shell-burst', name: 'Shed a Layer', intent: Intent.DEFEND_BUFF, block: 9,
+      tell: 'A whole layer of gourds comes off it, and there is more underneath.',
       effect(c) {
         c.block(c.self, 9);
         mem(c).burst = 0;
@@ -222,20 +222,20 @@ export const gourdKnight = {
       },
     },
     'gourd-sword': {
-      id: 'gourd-sword', name: 'Gourd Sword', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'gourd-sword', name: 'Cart Ram', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => knightDmg(c, 12),
-      tell: 'A blade grown rather than forged.',
+      tell: 'The whole wagon, rolled straight at you.',
       effect(c) { hitPlayer(c, knightDmg(c, 12)); mem(c).pushed = 0; },
     },
     'pumpkin-shield': {
-      id: 'pumpkin-shield', name: 'Pumpkin Shield', intent: Intent.DEFEND, block: 14,
-      tell: 'It puts a whole gourd between you and itself.',
+      id: 'pumpkin-shield', name: 'Wall of Gourds', intent: Intent.DEFEND, block: 14,
+      tell: 'It stacks gourds between you and itself.',
       effect(c) { c.block(c.self, 14); },
     },
     'seed-volley': {
-      id: 'seed-volley', name: 'Seed Volley', intent: Intent.ATTACK, damage: 4, hits: 3,
+      id: 'seed-volley', name: 'Gourd Volley', intent: Intent.ATTACK, damage: 4, hits: 3,
       damageFn: (c) => knightDmg(c, 4),
-      tell: 'Three of them, hard, from somewhere inside it.',
+      tell: 'Three gourds, hard, off the top of the pile.',
       effect(c) { hitPlayer(c, knightDmg(c, 4), 3); mem(c).pushed = 0; },
     },
   },
@@ -246,7 +246,7 @@ export const gourdKnight = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 1) h.notes.push('Courage +6%.');
-    if (level >= 9) h.notes.push('Haunt 9: Shell Burst also heals it 8 Courage.');
+    if (level >= 9) h.notes.push('Haunt 9: Shed a Layer also heals it 8 Courage.');
     return h;
   },
 };
@@ -266,48 +266,48 @@ function announceKnight(c) {
   const l = layerOf(c);
   c.announceRule({
     id: `knight:${c.self.id}`,
-    name: `${['OUTER GOURD', 'MIDDLE GOURD', 'HEART GOURD'][l]} · ${c.self.hp} Courage`,
+    name: `${['TOP LAYER', 'MIDDLE LAYER', 'BOTTOM OF THE PILE'][l]} · ${c.self.hp} Courage`,
     text: (l === 0 ? 'Outer: 7 Guard every turn. Nothing else. '
       : l === 1 ? 'Middle: 3 more damage on every attack, and no free Guard. '
         : 'Heart: 5 more damage, 25% MORE taken, and it loses 3 Courage every turn on its own. ')
       + 'It has no extra bodies — the layers are lines on this bar, at 110 and at 55. '
       + 'Cross one with 10 damage to spare and your next Attack costs 1 less. '
-      + 'Crossing also makes it Shell Burst: 9 Guard and 3 more damage on the next thing it does.',
+      + 'Crossing also makes it Shed a Layer: 9 Guard and 3 more damage on the next thing it does.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 3 — The Great Root (§15)
+ * Big Scare 3 — The Rotting Gazebo (§15)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const shieldGourd = crop('shield-gourd', 'Shield Gourd', 'great-root',
+export const shieldGourd = crop('shield-gourd', 'Shield Gourd', 'rotting-gazebo',
   'A squat green thing with a rind like a shell.',
   REWARD.guard(8), 'Shield Gourd, picked at the right moment. 8 Guard.',
   'you gain 8 Guard.');
 
-export const sparkPumpkin = crop('spark-pumpkin', 'Spark Pumpkin', 'great-root',
+export const sparkPumpkin = crop('spark-pumpkin', 'Spark Pumpkin', 'rotting-gazebo',
   'Small, orange, and audibly fizzing.',
   REWARD.nerve(), 'Spark Pumpkin. A Nerve next turn.',
   'you gain a Nerve next turn.');
 
-export const moonMelon = crop('moon-melon', 'Moon Melon', 'great-root',
+export const moonMelon = crop('moon-melon', 'Moon Melon', 'rotting-gazebo',
   'Pale and cold, and it tastes of the light it grew under.',
   REWARD.heal(3), 'Moon Melon. It helps a little.',
   'you recover 3 Courage.');
 
 const ROOT_CROPS = ['shield-gourd', 'spark-pumpkin', 'moon-melon'];
 
-export const greatRoot = {
-  id: 'great-root',
-  name: 'The Great Root',
+export const rottingGazebo = {
+  id: 'rotting-gazebo',
+  name: 'The Rotting Gazebo',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [172, 172],
-  silhouette: 'great-root',
+  silhouette: 'rotting-gazebo',
   palette: ['#6b4a2a', '#3b2915', '#150e06'],
   shape: { body: 'sprawling', limbs: 6, eyes: 0 },
   scale: 1.75,
-  lore: 'A colossal root system erupts beneath the pumpkin field. It connects every plant in the area.',
+  lore: 'An old garden gazebo wrapped in creeping vines and hanging fabric. It never goes anywhere. It shifts slowly, its vines feed the plots around it, and gardeners nobody hired appear under its roof to tend them.',
 
   onSpawn(c) {
     mem(c).next = 0;
@@ -332,7 +332,7 @@ export const greatRoot = {
 
   moves: {
     'root-slam': {
-      id: 'root-slam', name: 'Root Slam', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'root-slam', name: 'Floor Heaves', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => 12 + (mem(c).spark ? 6 : 0),
       tell: 'The whole floor comes up under you.',
       effect(c) { hitPlayer(c, 12 + (mem(c).spark ? 6 : 0)); mem(c).spark = 0; },
@@ -347,7 +347,7 @@ export const greatRoot = {
       },
     },
     'tangled-ground': {
-      id: 'tangled-ground', name: 'Tangled Ground', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 2,
+      id: 'tangled-ground', name: 'Creeping Vines', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 2,
       applies: [{ id: 'weather-flood', stacks: 1, to: 'player' }],
       tell: 'Everything underfoot takes hold at once.',
       effect(c) {
@@ -360,7 +360,7 @@ export const greatRoot = {
     },
     replant: {
       id: 'replant', name: 'Replant', intent: Intent.SUMMON,
-      tell: 'It puts something new in every gap.',
+      tell: 'Somebody under its roof puts something new in every gap.',
       effect(c) {
         const have = new Set(cropsOf(c).map(a => String(a.defId)));
         const gap = ROOT_CROPS.find(id => !have.has(id));
@@ -394,9 +394,9 @@ function resolveGrowth(c, plant) {
   if (what === 'bruised') { c.say(`${plant.name} is too bruised to grow.`, 'good'); return; }
   if (what !== 'overripe') return;
   const id = String(plant.defId);
-  if (id === 'shield-gourd') { c.block(c.self, 12); c.say('The Shield Gourd rots into the Root. 12 Guard.', 'warn'); }
-  if (id === 'spark-pumpkin') { mem(c).spark = 1; c.say('The Spark Pumpkin rots into the Root. Its next Slam is 6 heavier.', 'warn'); }
-  if (id === 'moon-melon') { c.heal(c.self, 8); c.say('The Moon Melon rots into the Root. 8 Courage back.', 'warn'); }
+  if (id === 'shield-gourd') { c.block(c.self, 12); c.say('The Shield Gourd rots into the Gazebo. 12 Guard.', 'warn'); }
+  if (id === 'spark-pumpkin') { mem(c).spark = 1; c.say('The Spark Pumpkin rots into the Gazebo. Its next Floor Heaves is 6 heavier.', 'warn'); }
+  if (id === 'moon-melon') { c.heal(c.self, 8); c.say('The Moon Melon rots into the Gazebo. 8 Courage back.', 'warn'); }
   c.despawn(plant);
 }
 
@@ -408,13 +408,13 @@ function announceRoot(c) {
     name: `${plots.length} PLOTS GROWING`,
     text: (names.length ? `${names.join(', ')}. ` : 'Every plot is bare. ')
       + 'One plot advances at the end of every enemy turn. Take a crop while it is RIPE and the reward '
-      + 'is yours; take it early and you get nothing but a clear plot; leave it too long and the Root '
+      + 'is yours; take it early and you get nothing but a clear plot; leave it too long and the Gazebo '
       + 'gets the weak version and the plot empties anyway. Both of you are working the same field.',
   });
 }
 
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const PUMPKIN_SCARES = [
-  moonScarecrow, gourdKnight,
-  greatRoot, shieldGourd, sparkPumpkin, moonMelon,
+  moonScarecrow, greatPumpkinCart,
+  rottingGazebo, shieldGourd, sparkPumpkin, moonMelon,
 ];

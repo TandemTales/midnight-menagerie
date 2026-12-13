@@ -752,7 +752,7 @@ export const RELICS = [
      * §55, Bent Sickle: "Whenever you defeat an enemy with at least 10 excess
      * damage, gain 4 Guard. Once per turn."
      *
-     * The Gourd Knight's Clean Cut is the same arithmetic — §14 rewards timing a
+     * The Great Pumpkin Cart's Clean Cut is the same arithmetic — §14 rewards timing a
      * big swing so it carries PAST a threshold rather than stopping on it — and
      * this is that idea as a Keepsake you take with you. `hpBefore` is the
      * overkill: what the blow had left to give after the last Courage was gone.

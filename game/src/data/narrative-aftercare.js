@@ -361,27 +361,27 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   'pumpkin-grounds': care('AFTER-pumpkin-grounds', 'The pond is ready', [
-    'The King kneels by a marker marked HARVEST DATE. A frog turns toward the pond.',
-    'The King dips its brush, trying to decide what to write about the frog.',
-  ], 'The frog is heading toward the pond while the King tries to fit it into a harvest plan.', [
+    'The Effigy kneels by a marker marked HARVEST DATE. A frog turns toward the pond.',
+    'The Effigy dips its brush, trying to decide what to write about the frog.',
+  ], 'The frog is heading toward the pond while the Effigy tries to fit it into a harvest plan.', [
     choice('AFTER-pumpkin-grounds-direction', 'Point the loose marker toward the pond.', [
-      'You turn the loose marker toward the water. The King looks along it.',
+      'You turn the loose marker toward the water. The Effigy looks along it.',
       'It crosses out HARVEST DATE and writes POND THIS WAY.',
       'The frog slips into the pond before the paint is dry.',
-      say('The Harvest King', 'An early success.'),
-    ], 'You pointed toward the pond. The King replaced the harvest plan with a direction; the frog reached the water on its own.'),
-    choice('AFTER-pumpkin-grounds-tell', 'Tell the King where the frog is going.', [
-      'You tell the King the frog is heading for the pond. It looks up just as the frog reaches the water.',
-      say('The Harvest King', 'Already? I had not finished the—'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'You pointed toward the pond. The Effigy replaced the harvest plan with a direction; the frog reached the water on its own.'),
+    choice('AFTER-pumpkin-grounds-tell', 'Tell the Effigy where the frog is going.', [
+      'You tell the Effigy the frog is heading for the pond. It looks up just as the frog reaches the water.',
+      say('The Harvest Effigy', 'Already? I had not finished the—'),
       'It crosses out HARVEST DATE and writes POND THIS WAY, pointing the marker toward the pond.',
       'The frog is comfortably ahead of the sign.',
-    ], 'You drew attention to the frog’s route. The King replaced its harvest plan with a pond sign after the frog arrived.'),
+    ], 'You drew attention to the frog’s route. The Effigy replaced its harvest plan with a pond sign after the frog arrived.'),
     choice('AFTER-pumpkin-grounds-watch', 'Let the frog go at its own pace.', [
-      'You wait. The frog slips into the pond while the King studies its brush.',
-      say('The Harvest King', 'Frog? Pumpkin-frog? I cannot finish the label.'),
+      'You wait. The frog slips into the pond while the Effigy studies its brush.',
+      say('The Harvest Effigy', 'Frog? Pumpkin-frog? I cannot finish the label.'),
       'It crosses out HARVEST DATE and writes POND THIS WAY.',
-      say('The Harvest King', 'An early success.'),
-    ], 'You let the frog continue. The King replaced its harvest plan with a direction to the pond.'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'You let the frog continue. The Effigy replaced its harvest plan with a direction to the pond.'),
   ]),
 
   heart: care('AFTER-heart', 'Room at the threshold', [

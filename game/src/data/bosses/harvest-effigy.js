@@ -1,8 +1,8 @@
 /**
- * The Harvest King — Pumpkin Grounds boss. OWNER: enemies.
+ * The Harvest Effigy — Pumpkin Grounds boss. OWNER: enemies.
  * Source of truth: docs/design/regions/16-pumpkin-grounds.md §16–§35, §46–§53.
  *
- * "The Harvest King is not obsessed with growing things forever. It understands
+ * "The Harvest Effigy is not obsessed with growing things forever. It understands
  * endings. It understands seasons. Its flaw is different." Its philosophy is
  * §16's:
  *
@@ -54,22 +54,22 @@ const REGION = 'pumpkin-grounds';
 
 /* ══ the Royal Patch (§17–§18, §30) ═════════════════════════════════════════ */
 
-export const guardGourd = crop('guard-gourd', 'Guard Gourd', 'harvest-king',
+export const guardGourd = crop('guard-gourd', 'Guard Gourd', 'harvest-effigy',
   'Ribbed and heavy, and it sits in the plot like it owns it.',
   REWARD.guard(8), 'You take the Guard Gourd first. 8 Guard.',
-  'you gain 8 Guard — the King would have taken 16.');
+  'you gain 8 Guard — the Effigy would have taken 16.');
 
-export const kingSpark = crop('king-spark', 'Spark Pumpkin', 'harvest-king',
+export const kingSpark = crop('king-spark', 'Spark Pumpkin', 'harvest-effigy',
   'It has not stopped crackling since it came up.',
   REWARD.nerve(), 'You take the Spark Pumpkin first. A Nerve next turn.',
-  'you gain a Nerve next turn — the King would have hit 7 harder.');
+  'you gain a Nerve next turn — the Effigy would have hit 7 harder.');
 
-export const moonSquash = crop('moon-squash', 'Moon Squash', 'harvest-king',
+export const moonSquash = crop('moon-squash', 'Moon Squash', 'harvest-effigy',
   'Pale, and cool to the touch even in the middle of the field.',
   REWARD.heal(4), 'You take the Moon Squash first. 4 Courage back.',
-  'you recover 4 Courage — the King would have recovered 10.');
+  'you recover 4 Courage — the Effigy would have recovered 10.');
 
-export const jumpingGourd = crop('jumping-gourd', 'Jumping Gourd', 'harvest-king',
+export const jumpingGourd = crop('jumping-gourd', 'Jumping Gourd', 'harvest-effigy',
   'It will not sit still in the soil and nothing has managed to make it.',
   (c) => c.applyStatus(c.player, 'jumping', 1, { fresh: true }),
   'You take the Jumping Gourd first. Your next Trick jumps.',
@@ -78,19 +78,19 @@ export const jumpingGourd = crop('jumping-gourd', 'Jumping Gourd', 'harvest-king
 const CROPS = ['guard-gourd', 'king-spark', 'moon-squash'];
 const PHASE_TWO_CROPS = [...CROPS, 'jumping-gourd'];
 
-/* ══ the Harvest King ═══════════════════════════════════════════════════════ */
-export const harvestKing = {
-  id: 'harvest-king',
-  name: 'The Harvest King',
+/* ══ the Harvest Effigy ═══════════════════════════════════════════════════════ */
+export const harvestEffigy = {
+  id: 'harvest-effigy',
+  name: 'The Harvest Effigy',
   region: REGION,
   tier: 'boss',
   role: 'boss',
   hp: [445, 445],
-  silhouette: 'harvest-king',
+  silhouette: 'harvest-effigy',
   palette: ['#c9772a', '#5c3a12', '#1a0f04'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
   scale: 1.6,
-  lore: 'A huge supernatural figure with a carved pumpkin head crowned by twisting antlers made from dead vines. Its body is old gardening clothes, straw, roots and moonlit leaves, and it carries a crooked harvesting sickle. Tiny pumpkins grow along its cloak.',
+  lore: 'A massive ceremonial figure built of straw, wooden poles, pumpkins, ribbons, lanterns and vines, with a carved pumpkin lantern for a face and a crooked harvesting sickle in its hand. It moves in slow, puppetlike gestures, and it plants a patch only to reap it.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -104,14 +104,14 @@ export const harvestKing = {
     setCnt(c, 'bounty', 0);
     for (const id of CROPS) c.summon(id);
     settleTarget(c);
-    announceKing(c);
+    announceEffigy(c);
   },
 
   onPlayerTurnStart(c) {
     const m = mem(c);
     checkPhase(c);
     m.encouraged = 0;
-    /* §35: "Whenever the player Harvests a Crop, the Harvest King loses 3
+    /* §35: "Whenever the player Harvests a Crop, the Harvest Effigy loses 3
        Courage." The Crop factory counts the steals as they happen; the King
        pays for them at the top of the turn, where the number is readable. */
     if (m.phase >= 3 && m.stolen) c.loseHp(c.self, 3 * m.stolen);
@@ -126,7 +126,7 @@ export const harvestKing = {
       m.moonTurns = (m.moonTurns || 0) + 1;
       if (m.moonTurns % 2 === 0 && cropsOf(c).length) c.addCard('moon/moon-ripening', 'hand');
     }
-    announceKing(c);
+    announceEffigy(c);
   },
 
   /**
@@ -159,16 +159,16 @@ export const harvestKing = {
       c.say('Everything is already ready. You take a moment instead.', 'good');
     }
     settleTarget(c);
-    announceKing(c);
+    announceEffigy(c);
   },
 
   onAllyDeath(c) {
     /* §26 and §34: stealing the marked Crop costs the King its whole plan. */
     settleTarget(c);
-    announceKing(c);
+    announceEffigy(c);
   },
 
-  /** §19: "At the end of every Harvest King turn, every occupied Plot advances." */
+  /** §19: "At the end of every Harvest Effigy turn, every occupied Plot advances." */
   onTurnEnd(c) {
     /* The Disappointed turn is over: it may mark again next time. */
     mem(c).robbed = 0;
@@ -178,11 +178,11 @@ export const harvestKing = {
        Without this the transition ripened every Plot and then rotted every one
        of them at the end of the same turn, and the player woke up to an empty
        patch and a King that had just eaten the whole thing. */
-    if (mem(c).skipGrowth) { mem(c).skipGrowth = 0; announceKing(c); return; }
+    if (mem(c).skipGrowth) { mem(c).skipGrowth = 0; announceEffigy(c); return; }
     for (const plant of cropsOf(c)) resolveGrowth(c, plant);
     if (mem(c).pendingTransition) mem(c).pendingTransition = null;
     settleTarget(c);
-    announceKing(c);
+    announceEffigy(c);
   },
 
   moves: {
@@ -190,13 +190,13 @@ export const harvestKing = {
     'plant-the-patch': {
       id: 'plant-the-patch', name: 'Plant the Patch', intent: Intent.SUMMON,
       tell: 'It puts something in the first empty plot it finds.',
-      effect(c) { c.block(c.self, 5); plant(c, 1); announceKing(c); },
+      effect(c) { c.block(c.self, 5); plant(c, 1); announceEffigy(c); },
     },
     'sickle-sweep': {
       id: 'sickle-sweep', name: 'Sickle Sweep', intent: Intent.ATTACK, damage: 12, hits: 1,
-      damageFn: (c) => kingDmg(c, 12),
+      damageFn: (c) => effigyDmg(c, 12),
       tell: 'One long unhurried cut at the height of the crop.',
-      effect(c) { hitPlayer(c, kingDmg(c, 12)); mem(c).spark = 0; },
+      effect(c) { hitPlayer(c, effigyDmg(c, 12)); mem(c).spark = 0; },
     },
     'check-the-crop': {
       id: 'check-the-crop', name: 'Check the Crop', intent: Intent.BUFF,
@@ -209,14 +209,14 @@ export const harvestKing = {
           if (isRipe(pick)) c.block(c.self, 5);
         } else c.block(c.self, 5);
         settleTarget(c);
-        announceKing(c);
+        announceEffigy(c);
       },
     },
     'seed-spit': {
-      id: 'seed-spit', name: 'Seed Spit', intent: Intent.ATTACK, damage: 5, hits: 2,
-      damageFn: (c) => kingDmg(c, 5),
+      id: 'seed-spit', name: 'Seed Scatter', intent: Intent.ATTACK, damage: 5, hits: 2,
+      damageFn: (c) => effigyDmg(c, 5),
       tell: 'Twice, and it plants something on the way past.',
-      effect(c) { hitPlayer(c, kingDmg(c, 5), 2); mem(c).spark = 0; plant(c, 1); announceKing(c); },
+      effect(c) { hitPlayer(c, effigyDmg(c, 5), 2); mem(c).spark = 0; plant(c, 1); announceEffigy(c); },
     },
     'the-harvest': {
       id: 'the-harvest', name: 'Harvest', intent: Intent.BUFF,
@@ -245,7 +245,7 @@ export const harvestKing = {
         mem(c).skipGrowth = 1;
         c.say('Everything is ready at once — and it is YOUR turn next.', 'good');
         settleTarget(c);
-        announceKing(c);
+        announceEffigy(c);
       },
     },
 
@@ -253,30 +253,30 @@ export const harvestKing = {
     'sow-everywhere': {
       id: 'sow-everywhere', name: 'Sow Everywhere', intent: Intent.SUMMON,
       tell: 'Every gap in the patch fills at once.',
-      effect(c) { c.block(c.self, 6); plant(c, 4); announceKing(c); },
+      effect(c) { c.block(c.self, 6); plant(c, 4); announceEffigy(c); },
     },
     'harvest-sickle': {
       id: 'harvest-sickle', name: 'Harvest Sickle', intent: Intent.ATTACK, damage: 15, hits: 1,
-      damageFn: (c) => kingDmg(c, 15),
+      damageFn: (c) => effigyDmg(c, 15),
       tell: 'It stops pretending the sickle is for the crop.',
-      effect(c) { hitPlayer(c, kingDmg(c, 15)); mem(c).spark = 0; },
+      effect(c) { hitPlayer(c, effigyDmg(c, 15)); mem(c).spark = 0; },
     },
     'royal-inspection': {
-      id: 'royal-inspection', name: 'Royal Inspection', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'Two of them, checked and hurried along.',
+      id: 'royal-inspection', name: 'Ceremonial Inspection', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'Two of them, inspected with great ceremony and hurried along.',
       effect(c) {
         c.block(c.self, 8);
         for (const p of cropsOf(c).filter(a => stageOf(a) < RIPE).slice(0, 2)) resolveGrowth(c, p);
         settleTarget(c);
-        announceKing(c);
+        announceEffigy(c);
       },
     },
     'pumpkin-barrage': {
       id: 'pumpkin-barrage', name: 'Pumpkin Barrage', intent: Intent.ATTACK, damage: 4, hits: 4,
-      damageFn: (c) => kingDmg(c, 4) + (cnt(c, 'bounty') >= 2 ? 1 : 0),
+      damageFn: (c) => effigyDmg(c, 4) + (cnt(c, 'bounty') >= 2 ? 1 : 0),
       tell: 'Four of them, and it does not miss with any.',
       effect(c) {
-        hitPlayer(c, kingDmg(c, 4) + (cnt(c, 'bounty') >= 2 ? 1 : 0), 4);
+        hitPlayer(c, effigyDmg(c, 4) + (cnt(c, 'bounty') >= 2 ? 1 : 0), 4);
         mem(c).spark = 0;
       },
     },
@@ -292,7 +292,7 @@ export const harvestKing = {
         c.block(c.self, 8);
         addCnt(c, 'bounty', -1, 4, 0);
         c.say('You took both. The whole feast comes to nothing.', 'good');
-        announceKing(c);
+        announceEffigy(c);
       },
     },
 
@@ -302,18 +302,18 @@ export const harvestKing = {
       tell: 'The season is ending and it can feel it.',
       effect(c) {
         c.say('Nothing rots now. Every crop taken, by either of you, brings this to an end.', 'good');
-        announceKing(c);
+        announceEffigy(c);
       },
     },
     'royal-reaping': {
-      id: 'royal-reaping', name: 'Royal Reaping', intent: Intent.ATTACK_BIG, damage: 18, hits: 1,
-      damageFn: (c) => kingDmg(c, 18),
+      id: 'royal-reaping', name: 'The Effigy Reaps', intent: Intent.ATTACK_BIG, damage: 18, hits: 1,
+      damageFn: (c) => effigyDmg(c, 18),
       tell: 'Everything it has taken, swung at once.',
       effect(c) {
-        hitPlayer(c, kingDmg(c, 18));
+        hitPlayer(c, effigyDmg(c, 18));
         setCnt(c, 'bounty', 2);
         mem(c).spark = 0;
-        announceKing(c);
+        announceEffigy(c);
       },
     },
   },
@@ -367,7 +367,7 @@ const ripeOf = (c) => cropsOf(c).filter(isRipe);
 
 /** §27's Bounty, and §19's Overripe leftovers, both in the damage number. */
 /**
- * Every rider on a Harvest King attack, including the Haunt one.
+ * Every rider on a Harvest Effigy attack, including the Haunt one.
  *
  * `bossDmg` is the whole of boss Haunt scaling above the flat +6% Courage:
  * +1 damage a hit every third level, deliberately per-hit so a multi-hit
@@ -378,7 +378,7 @@ const ripeOf = (c) => cropsOf(c).filter(isRipe);
  * helper both halves already share, because two expressions that must agree
  * will eventually not. `tests/boss-haunt/check.py` is the gate.
  */
-function kingDmg(c, base) {
+function effigyDmg(c, base) {
   return base + cnt(c, 'bounty') + (mem(c).spark ? (mem(c).sparkBig ? 7 : 4) : 0)
     + bossDmg(c);
 }
@@ -442,7 +442,7 @@ function takeHarvest(c, howMany) {
     if (howMany > 1) addCnt(c, 'bounty', -1, 4, 0);
     c.say(howMany > 1 ? 'You took both. The whole feast comes to nothing.'
       : 'It reaches for something that is not there any more.', 'good');
-    announceKing(c);
+    announceEffigy(c);
     return;
   }
 
@@ -459,7 +459,7 @@ function takeHarvest(c, howMany) {
     else addCnt(c, 'bounty', 1, 4, 0);
   }
   settleTarget(c);
-  announceKing(c);
+  announceEffigy(c);
 }
 
 /** §19's Overripe consolation, weaker on purpose. */
@@ -493,7 +493,7 @@ function checkPhase(c) {
   }
 }
 
-function announceKing(c) {
+function announceEffigy(c) {
   const m = mem(c);
   const ripe = ripeOf(c);
   const marked = [m.mark, m.mark2].filter(Boolean)
@@ -507,13 +507,13 @@ function announceKing(c) {
       ? `Take ${marked.length > 1 ? 'either of those' : 'that one'} before it does and it gets nothing`
         + `${m.phase >= 2 ? ' — and loses 4 Courage for each one you take' : ''}. `
       : 'Nothing is ready. Every Plot ripens one stage at the end of its turn. ')
-      + `Bounty ${b}/4 — each is 1 attack damage, and at 4 the next Sickle Sweep becomes an 18-damage Royal Reaping. `
+      + `Bounty ${b}/4 — each is 1 attack damage, and at 4 the next Sickle Sweep becomes The Effigy Reaps, for 18. `
       + 'It gains one every time it harvests a Ripe Crop. Play FOUR Tricks in a turn and the patch offers '
       + 'itself to you as well.'
       + (m.phase >= 3 ? ' LAST HARVEST: nothing goes over any more, it gains no more Bounty, and every crop taken by either of you costs it Courage.' : ''),
   });
 }
 
-export const KING_BOSSES = [
-  harvestKing, guardGourd, kingSpark, moonSquash, jumpingGourd,
+export const EFFIGY_BOSSES = [
+  harvestEffigy, guardGourd, kingSpark, moonSquash, jumpingGourd,
 ];

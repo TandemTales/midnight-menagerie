@@ -18,11 +18,11 @@ It was found by a solo Courage correction, but the serious case is co-op.
 `PARTY_HP_SCALE` is **x5.7 at four Kids**, so before this gate:
 
     Restraint Frame phase two   250 -> 1425 damage
-    Harvest King phase two   255 -> 1454 damage
-    Harvest King phase three  95 ->  542 damage
+    Harvest Effigy phase two   255 -> 1454 damage
+    Harvest Effigy phase three  95 ->  542 damage
 
 Five bosses carried the bug — grand-bath, confectioner, man-in-the-walls,
-restraint-frame, harvest-king — while the Governess and the Patchwork Giant had
+restraint-frame, harvest-effigy — while the Governess and the Patchwork Giant had
 been doing it correctly with `phaseAt` the whole time. Nothing compared the two.
 
 WHAT THIS CHECKS. Any `hp <op> <literal>` inside a boss file that is not routed

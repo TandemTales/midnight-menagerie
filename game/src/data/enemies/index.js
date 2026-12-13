@@ -51,7 +51,7 @@ import { MAZE_BOSSES } from '../bosses/gardener-of-rot.js';
 import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
 import { GRAND_BATH_BOSSES } from '../bosses/grand-bath.js';
 import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/restraint-frame.js';
-import { KING_BOSSES } from '../bosses/harvest-king.js';
+import { EFFIGY_BOSSES } from '../bosses/harvest-effigy.js';
 import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/keeper.js';
 import { ENEMY_STATUSES as CORE_STATUSES, STATUS_TRICK_DEFS as CORE_TRICKS } from './_lib.js';
 import { INVITATION_TRICKS, PASSAGE_OFFER_TRICKS, ECHO_TRICKS, STORM_OFFER_TRICKS,
@@ -135,7 +135,7 @@ const ALL = [
   ...MASTER_BOSSES,
   ...PUMPKIN_ENEMIES,
   ...PUMPKIN_SCARES,
-  ...KING_BOSSES,
+  ...EFFIGY_BOSSES,
   ...HEART_ENEMIES,
   ...HEART_SCARES,
   ...HEART_BOSSES,

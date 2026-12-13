@@ -539,32 +539,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-kennels-bark', [say('The Kennelmaster', 'I have everything ready. Why is that not enough?')], 'The Kennelmaster struggles with an answer care cannot supply alone.')],
   }),
 
-  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest King', {
+  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest Effigy', {
     arrival: scene('NR-pumpkin-grounds-arrival', [
       'A little crown sits on a prize pumpkin. A frog sits inside the crown. A smaller crown waits beside the frog.',
       say('maya', 'We are going to run out of crowns.'),
       'The frog ignores its promotion.',
     ], 'The frog has found a use for the royal display that nobody planned.'),
     before: scene('NR-pumpkin-grounds-before', [
-      say('The Harvest King', 'You arrive precisely when expected.'),
+      say('The Harvest Effigy', 'You arrive precisely when expected.'),
       'It turns a calendar around. Every square says VISITORS.',
       say('maya', 'Accurate. Not useful.'),
-      say('The Harvest King', 'Everything has a proper moment. I decide it.'),
-    ], 'The Harvest King wants to decide when every living thing is ready.'),
+      say('The Harvest Effigy', 'Everything has a proper moment. I decide it.'),
+    ], 'The Harvest Effigy wants to decide when every living thing is ready.'),
     after: scene('NR-pumpkin-grounds-after', [
-      'The King kneels by a planting marker. A frog slips into the pond.',
-      say('The Harvest King', 'Frog? Pumpkin-frog? I cannot finish the label.'),
+      'The Effigy kneels by a planting marker. A frog slips into the pond.',
+      say('The Harvest Effigy', 'Frog? Pumpkin-frog? I cannot finish the label.'),
       'It crosses out HARVEST DATE and writes POND THIS WAY. The frog is already there.',
-      say('The Harvest King', 'An early success.'),
-    ], 'The King replaces an animal’s harvest label with a useful direction.'),
-    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest King', 'Visitors. Precisely as the calendar foretold.')], 'The King’s calendar still predicts visitors every day.'),
-    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The King points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'The Effigy replaces an animal’s harvest label with a useful direction.'),
+    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest Effigy', 'Visitors. Precisely as the calendar foretold.')], 'The Effigy’s calendar still predicts visitors every day.'),
+    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The Effigy points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
     clues: [
       clue('NR-pumpkin-grounds-clue-1', 'Frog ready', ['A calendar says FROG READY. Small damp footprints cross the page.'], ['The footprints continue beyond the calendar toward the pond.', say('maya', 'Try putting the calendar in the pond. Then you’ll agree.')], 'The frog followed its own route rather than the calendar.'),
       clue('NR-pumpkin-grounds-clue-2', 'Three good stages', ['A seed, a sprout and a ripe pumpkin share a garden bed.'], ['Each is labelled GROWING WELL. No stage has been crossed out.', say('amina', 'Room for all three.')], 'Different growth stages can all be healthy.'),
       clue('NR-pumpkin-grounds-clue-3', 'The smallest harvest', ['A garden mouse sorts seeds beside a huge prize pumpkin. One pile is much smaller than the others.'], ['The mouse eats from the small pile, then pushes the giant pumpkin seed away with both paws.', say('jordan', 'I could move that for—never mind. You’ve got it.')], 'The mouse chooses small seeds and moves an unwanted large one aside.'),
     ],
-    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest King', 'That is not in my almanac.')], 'The King’s plans have met an exception.')],
+    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest Effigy', 'That is not in my almanac.')], 'The Effigy’s plans have met an exception.')],
   }),
 
   heart: region('heart', 'The Heart of the House', 'The Keeper', {
