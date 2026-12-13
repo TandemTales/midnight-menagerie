@@ -154,26 +154,26 @@ export const AFTERCARE = Object.freeze({
 
   'study-library': care('AFTER-study-library', 'A place for the replies', [
     'Unanswered return requests spill from a drawer. An empty outgoing tray waits on the desk.',
-    'The Librarian's Desk opens a tiny drawer and hesitates.',
-  ], 'The return requests need an answer. The outgoing tray is empty, and the Librarian's Desk is reconsidering where to put them.', [
+    'The Librarian’s Desk opens a tiny drawer and hesitates.',
+  ], 'The return requests need an answer. The outgoing tray is empty, and the Librarian’s Desk is reconsidering where to put them.', [
     choice('AFTER-study-library-tray', 'Bring the outgoing tray within reach.', [
-      'You slide the outgoing tray closer. The Librarian's Desk moves the requests into it.',
+      'You slide the outgoing tray closer. The Librarian’s Desk moves the requests into it.',
       'They write I WAS WRONG on the tiny drawer, look at the remaining pile, and open a cupboard instead.',
-      say('The Librarian's Desk', 'Room to improve. Quite a lot of room.'),
+      say('The Librarian’s Desk', 'Room to improve. Quite a lot of room.'),
       'The last requests need a second outgoing tray.',
-    ], 'You brought the outgoing tray closer. The Librarian's Desk sent the requests onward and made a cupboard for corrections.'),
+    ], 'You brought the outgoing tray closer. The Librarian’s Desk sent the requests onward and made a cupboard for corrections.'),
     choice('AFTER-study-library-order', 'Set the loose requests together on the desk.', [
-      'You gather the loose pages into a readable stack. The Librarian's Desk checks each request before placing it in the outgoing tray.',
-      say('The Librarian's Desk', 'A small drawer for my mistakes should—'),
+      'You gather the loose pages into a readable stack. The Librarian’s Desk checks each request before placing it in the outgoing tray.',
+      say('The Librarian’s Desk', 'A small drawer for my mistakes should—'),
       'They see how much of the stack remains and open a cupboard marked I WAS WRONG.',
       'The requests fill two outgoing trays.',
-    ], 'You gathered the requests. The Librarian's Desk checked them, sent them onward, and made a cupboard for corrections.'),
-    choice('AFTER-study-library-watch', 'Wait while the Librarian's Desk reads.', [
-      'You give the Librarian's Desk time to read the unanswered requests.',
+    ], 'You gathered the requests. The Librarian’s Desk checked them, sent them onward, and made a cupboard for corrections.'),
+    choice('AFTER-study-library-watch', 'Wait while the Librarian’s Desk reads.', [
+      'You give the Librarian’s Desk time to read the unanswered requests.',
       'They write I WAS WRONG on the tiny drawer, then look at the pile.',
-      say('The Librarian's Desk', 'A cupboard.'),
+      say('The Librarian’s Desk', 'A cupboard.'),
       'The requests move into the outgoing tray. It needs a second tray.',
-    ], 'You waited while the Librarian's Desk read. The requests went to outgoing trays, and the corrections gained a cupboard.'),
+    ], 'You waited while the Librarian’s Desk read. The requests went to outgoing trays, and the corrections gained a cupboard.'),
   ]),
 
   'attic-observatory': care('AFTER-attic-observatory', 'One thing happening now', [
