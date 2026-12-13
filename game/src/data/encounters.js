@@ -649,53 +649,59 @@ const GH = [
 // ─────────────────────────────────────────────────────────────────────────────
 const GY = [
   // ── Early (§9) ────────────────────────────────────────────────────────────
-  { id: 'gy-1', region: 'graveyard', tier: 'early', name: 'Grave Moth',
-    members: [m('grave-moth')],
+  { id: 'gy-1', region: 'graveyard', tier: 'early', name: 'Funeral Veil',
+    members: [m('funeral-veil')],
     teaches: 'Countdown. What is coming, and in how many turns.' },
-  { id: 'gy-2', region: 'graveyard', tier: 'early', name: 'Headstone Hopper',
-    members: [m('headstone-hopper')],
+  { id: 'gy-2', region: 'graveyard', tier: 'early', name: 'Headstone Walker',
+    members: [m('headstone-walker')],
     teaches: 'Delayed retaliation. Attack freely now; the bill arrives on a schedule.' },
-  { id: 'gy-3', region: 'graveyard', tier: 'early', name: 'Epitaph Spirit',
-    members: [m('epitaph-spirit')],
-    teaches: 'An enemy that shows you its next two actions.' },
-  { id: 'gy-4', region: 'graveyard', tier: 'early', name: 'Forget Me Not',
-    members: [m('forget-me-not')],
+  /* FINAL ROSTER 2026-12-12: the solo Epitaph Spirit (35) became the new Grave
+     Lantern (30), so the new regular has an early formation. The Spirit still fights
+     in gy-7, gy-11 and gy-13, and THE DOORS OPEN still sends one out. */
+  { id: 'gy-3', region: 'graveyard', tier: 'early', name: 'Grave Lantern',
+    members: [m('grave-lantern')],
+    teaches: 'A plain cycle that lights the way, swings, then shutters its glass.' },
+  { id: 'gy-4', region: 'graveyard', tier: 'early', name: 'Funeral Flowers',
+    members: [m('funeral-flowers')],
     teaches: 'Killing something is not always the end of it.' },
 
   // ── Standard (§10) ────────────────────────────────────────────────────────
-  { id: 'gy-5', region: 'graveyard', tier: 'standard', name: 'Grave Moth + Headstone Hopper',
-    members: [m('grave-moth'), m('headstone-hopper')],
+  { id: 'gy-5', region: 'graveyard', tier: 'standard', name: 'Funeral Veil + Headstone Walker',
+    members: [m('funeral-veil'), m('headstone-walker')],
     teaches: 'A Mark and a Retaliation that can come due on the same turn.' },
-  { id: 'gy-6', region: 'graveyard', tier: 'standard', name: 'Mourning Candle + Forget Me Not',
-    members: [m('mourning-candle'), m('forget-me-not')],
-    teaches: 'Killing the flower feeds the Candle, and the flower comes back anyway.' },
-  { id: 'gy-7', region: 'graveyard', tier: 'standard', name: 'Name Gnawer + Epitaph Spirit',
-    members: [m('name-gnawer'), m('epitaph-spirit')],
+  /* FINAL ROSTER 2026-12-12: the Mourning Candle (26) handed this slot to the Grave
+     Lantern (30), so the new regular has a standard formation (53 -> 57 Courage,
+     +7.5%). The Candle still fights in gy-8, gy-11 and gy-12. */
+  { id: 'gy-6', region: 'graveyard', tier: 'standard', name: 'Grave Lantern + Funeral Flowers',
+    members: [m('grave-lantern'), m('funeral-flowers')],
+    teaches: 'The Lantern lights the way for the flowers, and the flowers come back anyway.' },
+  { id: 'gy-7', region: 'graveyard', tier: 'standard', name: 'Gargoyle + Epitaph Spirit',
+    members: [m('gargoyle'), m('epitaph-spirit')],
     teaches: 'You know every future attack. You also know which of your Tricks got more expensive.' },
-  { id: 'gy-8', region: 'graveyard', tier: 'standard', name: 'Headstone Hopper + Mourning Candle',
-    members: [m('headstone-hopper'), m('mourning-candle')],
-    teaches: 'Killing the Hopper charges the Candle on the spot.' },
+  { id: 'gy-8', region: 'graveyard', tier: 'standard', name: 'Headstone Walker + Mourning Candle',
+    members: [m('headstone-walker'), m('mourning-candle')],
+    teaches: 'Killing the Walker charges the Candle on the spot.' },
 
   // ── Advanced (§11) ────────────────────────────────────────────────────────
-  { id: 'gy-9', region: 'graveyard', tier: 'advanced', name: 'Grave Moth + Name Gnawer',
-    members: [m('grave-moth'), m('name-gnawer')],
+  { id: 'gy-9', region: 'graveyard', tier: 'advanced', name: 'Funeral Veil + Gargoyle',
+    members: [m('funeral-veil'), m('gargoyle')],
     teaches: 'Future damage and future Nerve pressure, overlapping.' },
-  { id: 'gy-10', region: 'graveyard', tier: 'advanced', name: 'Forget Me Not + Headstone Hopper',
-    members: [m('forget-me-not'), m('headstone-hopper')],
-    teaches: 'You can time the flower\'s disappearance around Epitaph Comes Due.' },
+  { id: 'gy-10', region: 'graveyard', tier: 'advanced', name: 'Funeral Flowers + Headstone Walker',
+    members: [m('funeral-flowers'), m('headstone-walker')],
+    teaches: 'You can time the flowers\' disappearance around Epitaph Comes Due.' },
   { id: 'gy-11', region: 'graveyard', tier: 'advanced', name: 'Epitaph Spirit + Mourning Candle',
     members: [m('epitaph-spirit'), m('mourning-candle')],
     teaches: 'Perfect information about one enemy, and kill order deciding the other.' },
   { id: 'gy-12', region: 'graveyard', tier: 'advanced',
-    name: 'Grave Moth + Forget Me Not + Mourning Candle',
-    members: [m('grave-moth'), m('forget-me-not'), m('mourning-candle')],
+    name: 'Funeral Veil + Funeral Flowers + Mourning Candle',
+    members: [m('funeral-veil'), m('funeral-flowers'), m('mourning-candle')],
     teaches: 'Defeating either of them rewrites the timeline.' },
-  { id: 'gy-13', region: 'graveyard', tier: 'advanced', name: 'Headstone Hopper + Epitaph Spirit',
-    members: [m('headstone-hopper'), m('epitaph-spirit')],
+  { id: 'gy-13', region: 'graveyard', tier: 'advanced', name: 'Headstone Walker + Epitaph Spirit',
+    members: [m('headstone-walker'), m('epitaph-spirit')],
     teaches: 'Two entirely predictable threats, and a deceptively hard defence puzzle.' },
   { id: 'gy-14', region: 'graveyard', tier: 'advanced',
-    name: 'Grave Moth + Headstone Hopper + Name Gnawer',
-    members: [m('grave-moth'), m('headstone-hopper'), m('name-gnawer')],
+    name: 'Funeral Veil + Headstone Walker + Gargoyle',
+    members: [m('funeral-veil'), m('headstone-walker'), m('gargoyle')],
     teaches: 'A Mark, stored Retaliation, Forgotten Tricks and two live intents at once. Mental scheduling, not aggression.',
     advancedOnly: true, minScuffle: 1 },
 
@@ -703,17 +709,17 @@ const GY = [
   { id: 'gy-scare-angel', region: 'graveyard', tier: 'elite', name: 'The Mourning Angel',
     members: [m('mourning-angel')],
     teaches: 'Prepare, endure, punish. Every point you take off it while Still is in the swing that follows.' },
-  { id: 'gy-scare-choir', region: 'graveyard', tier: 'elite', name: 'The Epitaph Choir',
-    members: [m('stone-of-rain'), m('stone-of-silence'), m('stone-of-weight'), m('stone-of-sorrow')],
+  { id: 'gy-scare-choir', region: 'graveyard', tier: 'elite', name: 'The Cemetery Gate',
+    members: [m('cemetery-gate-bars'), m('cemetery-gate-lock'), m('cemetery-gate-chains'), m('cemetery-gate-arch')],
     teaches: 'Four timelines, all visible. Which one do you erase first?' },
-  { id: 'gy-scare-mouth', region: 'graveyard', tier: 'elite', name: 'The Mausoleum Mouth',
-    members: [m('mausoleum-mouth')],
+  { id: 'gy-scare-mouth', region: 'graveyard', tier: 'elite', name: 'The Mausoleum',
+    members: [m('mausoleum')],
     teaches: 'One long clock, and offence is what pushes it backwards.' },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
-  { id: 'gy-boss', region: 'graveyard', tier: 'boss', name: 'The Groundskeeper of Names',
-    members: [m('groundskeeper')],
-    teaches: 'Read the Ledger. Smudging everything is not the answer, because a full Ledger accelerates itself.' },
+  { id: 'gy-boss', region: 'graveyard', tier: 'boss', name: 'The Weeping Monument',
+    members: [m('weeping-monument')],
+    teaches: 'Read the Inscription. Smudging everything is not the answer, because a full Inscription accelerates itself.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1770,12 +1776,12 @@ export const REGION_RULES = {
   },
   /* docs/design/regions/06-graveyard.md §12. */
   graveyard: {
-    minScuffle: { 'name-gnawer': 1 },
+    minScuffle: { gargoyle: 1 },
     /** "Mourning Candle should never appear alone in a normal Scuffle." */
     neverAlone: ['mourning-candle'],
-    /** Two Hoppers at Haunt 0 is two overlapping bills; two Gnawers is §12's
+    /** Two Walkers at Haunt 0 is two overlapping bills; two Gargoyles is §12's
         "cannot mark more than two Tricks simultaneously" by another route. */
-    noDuplicates: ['headstone-hopper', 'name-gnawer', 'forget-me-not'],
+    noDuplicates: ['headstone-walker', 'gargoyle', 'funeral-flowers'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/05-greenhouse.md §12. */

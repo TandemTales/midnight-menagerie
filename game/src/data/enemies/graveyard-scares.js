@@ -4,9 +4,9 @@
  *
  *   The Mourning Angel    prepare, endure, punish. Damage while it is Still
  *                         powers the swing that ends the cycle.
- *   The Epitaph Choir     four timelines, all visible, and the only question is
+ *   The Cemetery Gate     four timelines, all visible, and the only question is
  *                         which one you erase first.
- *   The Mausoleum Mouth   one long clock you can push backwards with offence.
+ *   The Mausoleum         one long clock you can push backwards with offence.
  *
  * All three are §2's region identity at Big Scare size: nothing is hidden and
  * the difficulty is that several announced futures overlap.
@@ -116,7 +116,11 @@ function announceAngel(c) {
   });
 }
 
-/* ══ Big Scare 2 — the Epitaph Choir (§14) ═══════════════════════════════════
+/* ══ Big Scare 2 — the Cemetery Gate (§14's Epitaph Choir) ═══════════════════
+ *
+ * Final roster 2026-12-12: the four stones are the four pieces of the Cemetery
+ * Gate (the bars, the padlock, the chains and the named arch). The kit is
+ * unchanged; the ids are `cemetery-gate-*`, and the Gate has no actor of its own.
  *
  * Four stones, four timelines, no shared Courage pool. Each schedules its own
  * Epitaph, waits a turn after it resolves, and inscribes it again. Destroying a
@@ -151,8 +155,8 @@ function choirStone({ id, name, turns, label, palette, lore, resolve }) {
 
     moves: {
       inscribed: {
-        id: 'inscribed', name: 'Inscribed', intent: Intent.SLEEP,
-        tell: 'It does not act. What it wrote does.',
+        id: 'inscribed', name: 'Waiting', intent: Intent.SLEEP,
+        tell: 'It does not act. What it set in motion does.',
         effect() { /* everything this stone does is on its own clock */ },
       },
     },
@@ -205,22 +209,22 @@ function announceStone(c) {
   c.announceRule({
     id: `choir:${c.self.id}`,
     name: `${c.self.name}${t ? ` — ${t.turnsLeft}` : ''}`,
-    text: `${c.self.def._label} While all four stones stand, the longest countdown loses an extra step each turn.`,
+    text: `${c.self.def._label} While all four pieces of the Gate stand, the longest countdown loses an extra step each turn.`,
   });
 }
 
-export const stoneOfRain = choirStone({
-  id: 'stone-of-rain', name: 'Stone of Rain', turns: 2, label: '8 damage.',
+export const cemeteryGateBars = choirStone({
+  id: 'cemetery-gate-bars', name: 'Grasping Bars', turns: 2, label: '8 damage.',
   palette: ['#7f96a8', '#c2d2de', '#2f3a44'],
-  lore: 'Rain has been running down this one for a very long time and the name is nearly gone.',
+  lore: 'Iron bars with hands in them. Every so often the hands tighten their grip, and the whole gate shudders.',
   resolve: (e, seat) => countdownHit(e, seat, 8),
 });
 
-export const stoneOfSilence = choirStone({
-  id: 'stone-of-silence', name: 'Stone of Silence', turns: 3,
+export const cemeteryGateLock = choirStone({
+  id: 'cemetery-gate-lock', name: 'Padlock', turns: 3,
   label: 'A Graveside Hush goes into your discard pile.',
   palette: ['#9a9a92', '#d2d2c8', '#38382f'],
-  lore: 'No name at all, and no dates. Somebody chiselled the whole face flat.',
+  lore: 'A heavy old padlock that turns over by itself. Nobody has the key, and it is not waiting for one.',
   /**
    * §14 calls the card "Hush", and Hush is a Companion. CONTRACTS 55 — the id
    * namespace is not what the player reads — so it is "Graveside Hush" on the
@@ -228,15 +232,15 @@ export const stoneOfSilence = choirStone({
    */
   resolve: (e, seat) => {
     const def = e.resolveCardDef ? e.resolveCardDef('status/graveside-hush') : null;
-    if (def && e.addCard) e.addCard(def, 'discard', { reason: 'stone-of-silence', to: seat });
+    if (def && e.addCard) e.addCard(def, 'discard', { reason: 'cemetery-gate-lock', to: seat });
   },
 });
 
-export const stoneOfWeight = choirStone({
-  id: 'stone-of-weight', name: 'Stone of Weight', turns: 2,
+export const cemeteryGateChains = choirStone({
+  id: 'cemetery-gate-chains', name: 'Chains', turns: 2,
   label: 'Your next Trick costs 1 additional Nerve.',
   palette: ['#8b8378', '#c0b6a8', '#332e28'],
-  lore: 'It has sunk further into the ground than the others and is still going.',
+  lore: 'Rusted chains wound through the gate, rising and drawing tight on their own.',
   resolve: (e, seat) => {
     // The next card played, whichever it is — so the mark goes on the whole
     // hand and the first one played spends it.
@@ -246,17 +250,17 @@ export const stoneOfWeight = choirStone({
   },
 });
 
-export const stoneOfSorrow = choirStone({
-  id: 'stone-of-sorrow', name: 'Stone of Sorrow', turns: 4, label: '14 damage.',
+export const cemeteryGateArch = choirStone({
+  id: 'cemetery-gate-arch', name: 'Named Arch', turns: 4, label: '14 damage.',
   palette: ['#6d6470', '#a89eab', '#2b2630'],
-  lore: 'The longest inscription of the four, and the only one anybody still visits.',
+  lore: 'The iron arch over the gate. Names keep appearing in the scrollwork, one letter at a time.',
   resolve: (e, seat) => countdownHit(e, seat, 14),
 });
 
-/* ══ Big Scare 3 — the Mausoleum Mouth (§15) ═════════════════════════════════ */
-export const mausoleumMouth = {
-  id: 'mausoleum-mouth',
-  name: 'The Mausoleum Mouth',
+/* ══ Big Scare 3 — the Mausoleum (§15's Mausoleum Mouth) ════════════════════ */
+export const mausoleum = {
+  id: 'mausoleum',
+  name: 'The Mausoleum',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -265,7 +269,7 @@ export const mausoleumMouth = {
   palette: ['#6f6a5e', '#a49c8a', '#2a2721'],
   shape: { body: 'squat', limbs: 0, eyes: 2 },
   scale: 1.6,
-  lore: 'An old family mausoleum that has grown teeth around the doorway. The doors are further apart than they were.',
+  lore: 'An old family mausoleum whose doorway is a darkness with no back to it. The doors are further apart than they were, and something is always waiting to come out.',
 
   onSpawn(c) { setCnt(c, 'opening', 0); announceMouth(c); },
 
@@ -291,10 +295,10 @@ export const mausoleumMouth = {
 
   moves: {
     'stone-teeth': {
-      id: 'stone-teeth', name: 'Stone Teeth', intent: Intent.ATTACK, damage: 10, hits: 1,
+      id: 'stone-teeth', name: 'The Doorway Closes', intent: Intent.ATTACK, damage: 10, hits: 1,
       damageFn: (c) => 10 + (cnt(c, 'opening') >= 1 ? 2 : 0),
       hitsFn: (c) => (cnt(c, 'opening') >= 3 ? 2 : 1),
-      tell: 'The doorway closes on something that is not a door.',
+      tell: 'The dark in the doorway closes on you like a door.',
       effect(c) {
         hitPlayer(c, 10 + (cnt(c, 'opening') >= 1 ? 2 : 0), cnt(c, 'opening') >= 3 ? 2 : 1);
       },
@@ -304,7 +308,7 @@ export const mausoleumMouth = {
       applies: [{ id: 'forgotten', stacks: 1, to: 'player' }],
       damageFn: (c) => 6 + (cnt(c, 'opening') >= 1 ? 2 : 0),
       tell: 'Something very old comes out of it, at room temperature.',
-      /* Queued for the same reason the Name Gnawer's is: read from a move
+      /* Queued for the same reason the Gargoyle's is: read from a move
          effect this found an empty hand every time and marked nothing. */
       effect(c) {
         hitPlayer(c, 6 + (cnt(c, 'opening') >= 1 ? 2 : 0));
@@ -355,13 +359,13 @@ function announceMouth(c) {
   c.announceRule({
     id: `mouth:${c.self.id}`,
     name: `Opening ${o} / 4`,
-    text: '1: attacks deal 2 more. 2: 5 Guard every turn. 3: its bite hits twice. 4: THE DOORS OPEN. '
+    text: '1: attacks deal 2 more. 2: 5 Guard every turn. 3: the Doorway Closes twice. 4: THE DOORS OPEN. '
       + 'It gains 1 Opening every third turn, and loses 1 for any turn you deal it 20 damage.',
   });
 }
 
 export const GRAVEYARD_SCARES = [
   mourningAngel,
-  stoneOfRain, stoneOfSilence, stoneOfWeight, stoneOfSorrow,
-  mausoleumMouth,
+  cemeteryGateBars, cemeteryGateLock, cemeteryGateChains, cemeteryGateArch,
+  mausoleum,
 ];

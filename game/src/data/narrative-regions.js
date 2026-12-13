@@ -190,32 +190,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-greenhouse-bark', ['Every leaf turns toward the room’s remaining space.'], 'The Conservatory crowds the room.')],
   }),
 
-  graveyard: region('graveyard', 'The Mansion Graveyard', 'The Groundskeeper of Names', {
+  graveyard: region('graveyard', 'The Mansion Graveyard', 'The Weeping Monument', {
     arrival: scene('NR-graveyard-arrival', [
       'A solemn little stone reads HERE RESTS THE RAKE. Beneath it: UNTIL NEEDED.',
       'A rake leans comfortably beside the stone.',
       say('samir', 'My tools just get a corner.'),
-    ], 'The Groundskeeper gives even a resting rake a careful place.'),
+    ], 'The Weeping Monument gives even a resting rake a careful place.'),
     before: scene('NR-graveyard-before', [
-      'The Groundskeeper polishes a plaque headed WENT HOME.',
-      say('The Groundskeeper of Names', 'If I stop tending names, they may be forgotten.'),
-      'He keeps polishing until his own reflection appears between the letters.',
-      say('The Groundskeeper of Names', 'Another name to keep an eye on.'),
-    ], 'The Groundskeeper fears forgetting those who are gone.'),
+      'The Weeping Monument polishes a plaque headed WENT HOME.',
+      say('The Weeping Monument', 'If I stop tending names, they may be forgotten.'),
+      'It keeps polishing until its own reflection appears between the letters.',
+      say('The Weeping Monument', 'Another name to keep an eye on.'),
+    ], 'The Weeping Monument fears forgetting those who are gone.'),
     after: scene('NR-graveyard-after', [
-      'The Groundskeeper opens a book at WENT HOME. A paw-shaped smudge covers part of a page.',
-      say('The Groundskeeper of Names', 'This one always sat on my writing.'),
-      'He starts to polish the smudge, then moves the cloth away.',
-      say('The Groundskeeper of Names', 'That part can stay.'),
-    ], 'The Groundskeeper remembers an animal who went home, and preserves its familiar pawprint.'),
-    repeatBefore: scene('NR-graveyard-before-repeat', ['A ribbon still marks WENT HOME. The Groundskeeper sets the book safely aside.'], 'The Groundskeeper keeps the departed animal’s record.'),
-    repeatAfter: scene('NR-graveyard-after-repeat', ['He dusts around the little pawprint.'], 'The familiar smudge remains.'),
+      'The Weeping Monument opens a book at WENT HOME. A paw-shaped smudge covers part of a page.',
+      say('The Weeping Monument', 'This one always sat on my writing.'),
+      'It starts to polish the smudge, then moves the cloth away.',
+      say('The Weeping Monument', 'That part can stay.'),
+    ], 'The Weeping Monument remembers an animal who went home, and preserves its familiar pawprint.'),
+    repeatBefore: scene('NR-graveyard-before-repeat', ['A ribbon still marks WENT HOME. The Weeping Monument sets the book safely aside.'], 'The Weeping Monument keeps the departed animal’s record.'),
+    repeatAfter: scene('NR-graveyard-after-repeat', ['It dusts around the little pawprint.'], 'The familiar smudge remains.'),
     clues: [
       clue('NR-graveyard-clue-1', 'Old memorials', ['Flowers and low benches surround stones for animals who died long ago.'], ['These stones do not bear the missing pets’ names. A fresh paw trail continues past them toward the House.'], 'The memorials remember older animals; the current search continues beyond them.'),
       clue('NR-graveyard-clue-2', 'Kept after goodbye', ['A name plaque has been polished beneath the words WENT HOME.'], ['The polish is recent. Going home did not remove the name from the wall.', say('lena', 'Still there.')], 'An animal’s name was kept after it left.'),
       clue('NR-graveyard-clue-3', 'The flower carrier', ['A little watering vessel is balanced beside a row of flowers. A trail of wet dots ends beneath a bench.'], ['A resident has left it there for another visitor. The flowers nearest the bench are well watered.'], 'Someone has made tending these memories easier to share.'),
     ],
-    barks: [scene('NR-graveyard-bark', [say('The Groundskeeper of Names', 'I remember the small names, too.')], 'The Groundskeeper remains intent on remembering.')],
+    barks: [scene('NR-graveyard-bark', [say('The Weeping Monument', 'I remember the small names, too.')], 'The Weeping Monument remains intent on remembering.')],
   }),
 
   'study-library': region('study-library', 'The Grand Study and Library', 'The Archivist', {

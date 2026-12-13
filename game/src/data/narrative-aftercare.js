@@ -129,27 +129,27 @@ export const AFTERCARE = Object.freeze({
   ]),
 
   graveyard: care('AFTER-graveyard', 'The part that stays', [
-    'The Groundskeeper opens a book at WENT HOME. A paw-shaped smudge covers part of the writing.',
-    'His polishing cloth pauses above the smudge.',
-  ], 'A familiar pawprint marks the record of an animal who went home. The Groundskeeper is about to polish the page.', [
+    'The Weeping Monument opens a book at WENT HOME. A paw-shaped smudge covers part of the writing.',
+    'Its polishing cloth pauses above the smudge.',
+  ], 'A familiar pawprint marks the record of an animal who went home. The Weeping Monument is about to polish the page.', [
     choice('AFTER-graveyard-print', 'Point gently to the pawprint.', [
-      'You point to the little shape. The Groundskeeper lowers his cloth beside it.',
-      say('The Groundskeeper of Names', 'This one always sat on my writing.'),
-      'He dusts around the print and leaves it untouched.',
-      say('The Groundskeeper of Names', 'That part can stay.'),
-    ], 'You pointed to the pawprint. The Groundskeeper remembered its visitor and kept the mark.'),
+      'You point to the little shape. The Weeping Monument lowers its cloth beside it.',
+      say('The Weeping Monument', 'This one always sat on my writing.'),
+      'It dusts around the print and leaves it untouched.',
+      say('The Weeping Monument', 'That part can stay.'),
+    ], 'You pointed to the pawprint. The Weeping Monument remembered its visitor and kept the mark.'),
     choice('AFTER-graveyard-listen', 'Ask, “What were they like?”', [
-      say('The Groundskeeper of Names', 'Very interested in whatever page I needed next.'),
-      'His cloth moves away from the pawprint.',
-      say('The Groundskeeper of Names', 'This one always sat on my writing.'),
-      'He leaves the familiar smudge on the record of going home.',
-    ], 'You asked about the animal. The Groundskeeper shared a familiar habit and left its pawprint in the book.'),
+      say('The Weeping Monument', 'Very interested in whatever page I needed next.'),
+      'Its cloth moves away from the pawprint.',
+      say('The Weeping Monument', 'This one always sat on my writing.'),
+      'It leaves the familiar smudge on the record of going home.',
+    ], 'You asked about the animal. The Weeping Monument shared a familiar habit and left its pawprint in the book.'),
     choice('AFTER-graveyard-watch', 'Sit with the quiet moment.', [
-      'You stay quietly beside the open book. The Groundskeeper looks at the smudge again.',
-      say('The Groundskeeper of Names', 'This one always sat on my writing.'),
-      'He puts down the cloth.',
-      say('The Groundskeeper of Names', 'That part can stay.'),
-    ], 'You shared the quiet moment. The Groundskeeper remembered the animal and kept its pawprint.'),
+      'You stay quietly beside the open book. The Weeping Monument looks at the smudge again.',
+      say('The Weeping Monument', 'This one always sat on my writing.'),
+      'It puts down the cloth.',
+      say('The Weeping Monument', 'That part can stay.'),
+    ], 'You shared the quiet moment. The Weeping Monument remembered the animal and kept its pawprint.'),
   ]),
 
   'study-library': care('AFTER-study-library', 'A place for the replies', [

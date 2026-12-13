@@ -1,5 +1,8 @@
 /**
- * The Groundskeeper of Names — the Mansion Graveyard boss. OWNER: enemies.
+ * The Weeping Monument — the Mansion Graveyard boss. OWNER: enemies.
+ * (Final roster 2026-12-12: the design chapter's Groundskeeper of Names. The id is
+ * `weeping-monument`; this file and its export keep the old name. The Ledger the
+ * notes below describe reads as the Inscription on screen.)
  * Source of truth: docs/design/regions/06-graveyard.md §16–§28.
  *
  * "It does not think of itself as a jailer. It believes that being remembered
@@ -96,7 +99,7 @@ const ENTRIES = {
     run: (e, seat) => countdownHit(e, seat, 12),
   },
   shelter: {
-    id: 'shelter', name: 'Here Lies Shelter', turns: 2, label: 'the Groundskeeper gains 16 Guard',
+    id: 'shelter', name: 'Here Lies Shelter', turns: 2, label: 'the Monument gains 16 Guard',
     run: (e, seat, boss) => { if (boss && e.gainBlock) e.gainBlock(boss, 16, { reason: 'entry' }); },
   },
   certainty: {
@@ -159,11 +162,11 @@ function announceLedger(c) {
   c.announceRule({
     id: `ledger:${c.self.id}`,
     name: mem(c).phase === 2
-      ? `The Ledger · frozen · Memory ${cnt(c, 'memory')}`
-      : `The Ledger ${rows.length} / 3`,
-    text: `${[...rows, ...frozen].join('. ') || 'The Ledger is empty.'}`
+      ? `The Inscription · frozen · Memory ${cnt(c, 'memory')}`
+      : `The Inscription ${rows.length} / 3`,
+    text: `${[...rows, ...frozen].join('. ') || 'The Inscription is empty.'}`
       + (mem(c).phase === 2
-        ? ' Break a Memorial Stone to erase one frozen Entry for good.'
+        ? ' Break a Memorial to erase one frozen Entry for good.'
         : ' Deal it 22 Courage in one turn and the nearest un-smudged Entry is delayed a turn. Each Entry can be smudged once.')
       + ` Every Entry it manages to resolve is 1 more attack damage, for good (${cnt(c, 'names')} / 3).`,
   });
@@ -208,7 +211,7 @@ function memorial({ id, name, palette, lore, every, act, rule, intent, damage, b
      */
     onDeath(c) {
       c.clearRules(`mem:${c.self.id}`);
-      const boss = allies(c).find(a => isAlive(a) && a.defId === 'groundskeeper');
+      const boss = allies(c).find(a => isAlive(a) && a.defId === 'weeping-monument');
       if (!boss) return;
       const bm = (boss.mem ||= {});
       if ((bm.frozen || []).length) {
@@ -224,7 +227,7 @@ function memorial({ id, name, palette, lore, every, act, rule, intent, damage, b
     moves: {
       wait: {
         id: 'wait', name: 'Wait', intent: Intent.SLEEP,
-        tell: 'It is a gravestone with a name on it. The name is the threat.',
+        tell: 'It is a memorial with a name on it. The name is the threat.',
         effect() { /* the clock ticks in onTurnEnd */ },
       },
       toll: {
@@ -241,7 +244,7 @@ function memorial({ id, name, palette, lore, every, act, rule, intent, damage, b
 }
 
 export const playerStone = memorial({
-  id: 'player-stone', name: 'Player Stone', every: 2,
+  id: 'player-stone', name: 'Your Memorial', every: 2,
   palette: ['#a89e8c', '#d8d0c0', '#3a352c'],
   lore: 'Your own name, cut deeper than it should be for somebody still walking around.',
   rule: 'Every second enemy turn: 6 damage.',
@@ -251,20 +254,20 @@ export const playerStone = memorial({
 });
 
 export const companionStone = memorial({
-  id: 'companion-memorial', name: 'Companion Stone', every: 2,
+  id: 'companion-memorial', name: 'Companion’s Memorial', every: 2,
   palette: ['#93a89c', '#cfe0d4', '#2f3d34'],
   lore: 'Your Companion’s name, and a date that has not happened.',
-  rule: 'Every second enemy turn: the Groundskeeper gains 7 Guard.',
+  rule: 'Every second enemy turn: the Monument gains 7 Guard.',
   intent: Intent.BUFF,
-  tell: 'It leans, and the Groundskeeper stands a little straighter.',
+  tell: 'It leans, and the Monument stands a little straighter.',
   act: (c) => {
-    const boss = allies(c).find(a => isAlive(a) && a.defId === 'groundskeeper');
+    const boss = allies(c).find(a => isAlive(a) && a.defId === 'weeping-monument');
     if (boss) c.block(boss, 7);
   },
 });
 
 export const unknownStone = memorial({
-  id: 'unknown-memorial', name: 'Unknown Stone', every: 3,
+  id: 'unknown-memorial', name: 'Unknown Memorial', every: 3,
   palette: ['#9c96a8', '#d0cbd8', '#332f3a'],
   /**
    * §26 wants this Stone to carry narrative weight and to CHANGE as the
@@ -274,11 +277,11 @@ export const unknownStone = memorial({
    * settle a story question that belongs to the meta layer.
    */
   lore: 'A name you have never heard, cut by somebody who assumed you would know it.',
-  rule: 'Every third enemy turn: the Groundskeeper gains 1 Memory. Each Memory is 2 more attack damage.',
+  rule: 'Every third enemy turn: the Monument gains 1 Memory. Each Memory is 2 more attack damage.',
   intent: Intent.BUFF,
   tell: 'The name on it is read out by somebody who is not there.',
   act: (c) => {
-    const boss = allies(c).find(a => isAlive(a) && a.defId === 'groundskeeper');
+    const boss = allies(c).find(a => isAlive(a) && a.defId === 'weeping-monument');
     if (!boss) return;
     boss.counters.memory = Math.min(5, (boss.counters.memory || 0) + 1);
     c.say('It remembers one more.', 'warn');
@@ -286,11 +289,11 @@ export const unknownStone = memorial({
 });
 
 // ═════════════════════════════════════════════════════════════════════════════
-// The Groundskeeper
+// The Weeping Monument (the chapter's Groundskeeper of Names)
 // ═════════════════════════════════════════════════════════════════════════════
 export const groundskeeper = {
-  id: 'groundskeeper',
-  name: 'The Groundskeeper of Names',
+  id: 'weeping-monument',
+  name: 'The Weeping Monument',
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -299,7 +302,7 @@ export const groundskeeper = {
   palette: ['#4f4a40', '#8f8778', '#211f1a'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 1.6,
-  lore: 'A tall figure in a heavy cemetery coat. Where the keys should be, a ring of hundreds of small grave markers. Names move across its face and do not stay.',
+  lore: 'A tall memorial statue with its hands over its face, weeping without a sound. Its tears run upward, and names appear in the stone at its feet and do not stay.',
 
   onSpawn(c) { mem(c).phase = 1; mem(c).frozen = []; announceLedger(c); },
 
@@ -340,8 +343,8 @@ export const groundskeeper = {
   moves: {
     /* ── phase one (§20) ─────────────────────────────────────────────────── */
     'record-the-name': {
-      id: 'record-the-name', name: 'Record the Name', intent: Intent.DEBUFF, block: 5,
-      tell: 'It writes something into the Ledger without looking down.',
+      id: 'record-the-name', name: 'Weep a Name', intent: Intent.DEBUFF, block: 5,
+      tell: 'A tear runs down the stone, and a new name is cut into the Inscription where it falls.',
       /**
        * HERE LIES SHELTER IS WRITTEN ONCE PER PHASE. Everything else recurs.
        *
@@ -375,20 +378,20 @@ export const groundskeeper = {
       },
     },
     'cemetery-spade': {
-      id: 'cemetery-spade', name: 'Cemetery Spade', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'cemetery-spade', name: 'Stone Hand', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => 12 + punch(c),
-      tell: 'It brings the spade round flat.',
+      tell: 'One hand comes away from its face, and it is very heavy.',
       effect(c) { hitPlayer(c, 12 + punch(c)); },
     },
     'mark-the-stone': {
-      id: 'mark-the-stone', name: 'Mark the Stone', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'mark-the-stone', name: 'Falling Tear', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + punch(c),
-      tell: 'It cuts one more line into whichever stone is nearest.',
+      tell: 'A single tear falls, and cuts a line into whichever name is nearest.',
       effect(c) { hitPlayer(c, 6 + punch(c)); mem(c).marked = true; announceLedger(c); },
     },
     'turn-the-page': {
-      id: 'turn-the-page', name: 'Turn the Page', intent: Intent.DEBUFF,
-      tell: 'It turns the page, and something on it gets closer.',
+      id: 'turn-the-page', name: 'The Tears Run Upward', intent: Intent.DEBUFF,
+      tell: 'Its tears run back up its face, and something in the Inscription gets closer.',
       /**
        * §20's fallback is "if no Entries exist, use Record the Name instead" —
        * and the first version of that reached straight past the once-per-phase
@@ -410,8 +413,8 @@ export const groundskeeper = {
       },
     },
     'review-the-records': {
-      id: 'review-the-records', name: 'Review the Records', intent: Intent.DEFEND, block: 10,
-      tell: 'It reads back over what it has already written.',
+      id: 'review-the-records', name: 'Cover Its Face', intent: Intent.DEFEND, block: 10,
+      tell: 'It covers its face with both hands, and the names under it hurry.',
       effect(c) {
         c.block(c.self, 10);
         const rows = ledger(c);
@@ -424,7 +427,7 @@ export const groundskeeper = {
     'names-should-not-be-forgotten': {
       id: 'names-should-not-be-forgotten', name: 'Names Should Not Be Forgotten',
       intent: Intent.SUMMON,
-      tell: 'It closes the Ledger, and three larger stones come up out of the ground.',
+      tell: 'The Inscription stops, and three memorials rise up out of the ground.',
       effect(c) {
         const m = mem(c);
         m.phase = 2;
@@ -441,16 +444,16 @@ export const groundskeeper = {
 
     /* ── phase two (§27) ─────────────────────────────────────────────────── */
     'gravekeepers-swing': {
-      id: 'gravekeepers-swing', name: "Gravekeeper's Swing", intent: Intent.ATTACK, damage: 15, hits: 1,
+      id: 'gravekeepers-swing', name: 'It Turns Toward You', intent: Intent.ATTACK, damage: 15, hits: 1,
       damageFn: (c) => 15 + punch(c),
-      tell: 'The spade comes all the way round this time.',
+      tell: 'Its hands come down, and for the first time it looks straight at you.',
       effect(c) { hitPlayer(c, 15 + punch(c)); },
     },
     'dirt-over-everything': {
-      id: 'dirt-over-everything', name: 'Dirt Over Everything',
+      id: 'dirt-over-everything', name: 'Flood the Grave',
       intent: Intent.ATTACK_DEFEND, damage: 6, hits: 2, block: 8,
       damageFn: (c) => 6 + punch(c),
-      tell: 'It starts filling something in, and is not fussy about what.',
+      tell: 'It weeps until the ground floods, and is not fussy about what goes under.',
       effect(c) { hitPlayer(c, 6 + punch(c), 2); c.block(c.self, 8); },
     },
     'remember-them': {
@@ -463,8 +466,8 @@ export const groundskeeper = {
       },
     },
     'rewrite-the-stone': {
-      id: 'rewrite-the-stone', name: 'Rewrite the Stone', intent: Intent.SUMMON,
-      tell: 'It re-cuts a name that had been taken off.',
+      id: 'rewrite-the-stone', name: 'Recarve the Stone', intent: Intent.SUMMON,
+      tell: 'It recarves a name that had been taken off.',
       effect(c) {
         const m = mem(c);
         const gone = (m.restorable || []).shift();

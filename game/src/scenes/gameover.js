@@ -74,7 +74,7 @@ const KILLERS = {
   'sleeping-quarters': 'the Thing Beneath',
   'kitchens-cellars': 'the Oven Maw',
   'greenhouse': 'the Living Conservatory',
-  'graveyard': 'the Groundskeeper of Names',
+  'graveyard': 'the Weeping Monument',
   'study-library': 'the Archivist',
   'attic-observatory': 'the Watcher in the Rafters',
   'lampworks': 'the Lamplighter',
