@@ -2229,7 +2229,7 @@ vec2 gBalE167 = vec2(0.0);         // (...its edge pixel on its +x and its -x si
 vec2 gFas167 = vec2(0.0);          // (...and the gallery's fascia, and its lip)
 vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a bracket's rim, its +x and -x side; its rings' catch-lights)
 vec2 gBalP167 = vec2(0.0);         // (repair 167j A: a baluster's pixels in from its nearer side, signed by the side; its own level)
-vec2 gSof167 = vec2(0.0);          // (...and the gallery's soffit, its cover and its joists)
+vec3 gSof167 = vec3(0.0);          // (...and the gallery's soffit, its cover and its joists; 167j B: and each bracket's eye)
 float gGlD167 = 0.0;              // (repair 167f C: how far the side glass's foot deepens, see main())
 #endif
 #if MM_GH167 == 23
@@ -2339,8 +2339,9 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     /* (...and the soffit under the walk, between the column and the
        bracket's iron: its cover, and its joists every 0.45 m under the
        balusters they carry) */
-    gSof167 = mmBand(q.y, FL - 1.20, FL - 0.20)*(1.0 - clamp(col + brkC + eyeC, 0.0, 1.0))
-            *vec2(1.0, 1.0 - smoothstep(0.030, 0.030 + px, abs(sx)));
+    gSof167 = vec3(mmBand(q.y, FL - 1.20, FL - 0.20)*(1.0 - clamp(col + brkC + eyeC, 0.0, 1.0))
+                 *vec2(1.0, 1.0 - smoothstep(0.030, 0.030 + px, abs(sx))),
+                   clamp(0.5 - (length(vec2(colx - 0.36, q.y - FL + 0.50)) - 0.132)/px, 0.0, 1.0));   // (167j B: inside the eye's ring)
     /* (the fascia under the bottom rail, the walk's edge beam, and the lip
        along its top: see main()) */
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
@@ -2364,6 +2365,22 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     gCol167 = vec4(clamp(min(1.0, uC.x + 0.5) - max(0.0, uC.x - 0.5), 0.0, 1.0)*step(0.28, q.y)*step(q.y, FL - 0.36)*sdC
                  + clamp(min(1.0, rB + 0.5) - max(0.0, rB - 0.5), 0.0, 1.0)*step(FL - 1.16, q.y)*step(q.y, FL - 0.22)*step(colx, 0.96),
                    (clamp(uC.y + 0.5, 0.0, 1.0) + clamp(uC.z + 0.5, 0.0, 1.0))*sdC);
+    /* ROUND 61 REPAIR 167j B: THE COLUMNS ROUND. Judges of 167i: "the lit
+       edge is thin and bright the whole way down, so the posts read as
+       wire, and they need body width"; "the brass edge is a hairline ...
+       and the bracket scrolls are still mostly silhouette". 167i's hairline
+       grows into a round shaft's lit side: a band about three pixels deep
+       on each side's half (main() takes the lamps' side), brightest a pixel
+       in from the edge and falling to the shaft's own body, its strength
+       rising toward each ring and softer between them; 167i's edge pixel
+       and its catch-lights are kept under it (the larger of the two). And
+       each bracket's scroll lit across its upper face along its curve, two
+       pixels of its iron, not only the rim outside it. */
+    float kY167 = 0.62 + 0.38*clamp(max((q.y - FL + 1.70)/1.30, (1.40 - q.y)/1.10), 0.0, 1.0);
+    float fB167 = -rB - 0.2;   // (pixels into the scroll's iron from its upper edge)
+    gCol167.xy = max(gCol167.xy, 1.15*kY167*clamp(1.0 - abs(uC.x - 1.40)/2.0, 0.0, 1.0)*step(0.28, q.y)*step(q.y, FL - 0.36)*sdC
+                               + clamp(min(2.0, fB167 + 0.5) - max(0.0, fB167 - 0.5), 0.0, 1.0)*(1.0 - 0.3*clamp(fB167 - 1.0, 0.0, 1.0))
+                                 *step(FL - 1.16, q.y)*step(q.y, FL - 0.22)*step(colx, 0.96));
   }
 #else
   vec2 ip = vec2(mod(cx, 0.32) - 0.16, q.y - FL - 0.50);
@@ -18763,6 +18780,9 @@ void main(){
     /* (repair 167j A: the soffit under the walk a coloured deep green-umber,
        its joists a step over it; a floor, lift only) */
     col = max(col, vec3(0.021, 0.020, 0.009)*(1.0 + 0.55*gSof167.y)*mix(1.8, 1.0, uFar)*uGain*gSof167.x);
+    /* (repair 167j B: the bracket scroll's eye a coloured iron, a bronze a
+       step under its lit face; a floor) */
+    col = max(col, vec3(0.040, 0.028, 0.012)*mix(1.8, 1.0, uFar)*uGain*gSof167.z);
     /* (the side walls' run stands at the frame's edges, where the grade's
        vignette takes most of a value: its floor is the higher) */
     col = max(col, vec3(0.074, 0.082, 0.042)*mix(1.0, 0.36, uFar)*uGain*gFas167.x);
