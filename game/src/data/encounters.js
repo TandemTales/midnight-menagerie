@@ -80,17 +80,21 @@ const FOYER = [
      * The two cycles are deliberately coprime — the Bunny alternates on 2, the case runs
      * on 4 — so they never stack their big turns and the fight threatens without spiking.
      */
-    id: 'foyer-4b', region: 'foyer', tier: 'early', name: 'Dust Bunny + Half-Packed Luggage',
-    members: [m('dust-bunny'), m('lost-luggage', { hpMul: 0.75 })],
+    /* FINAL ROSTER 2026-12-12: the half-packed case became a half-stacked Luggage
+       Trolley (same 30 base Courage at the same 0.75, so the same 43 total), to give the
+       new regular an early formation. Its cycle runs on 3, still coprime with the
+       Bunny's 2. Lost Luggage keeps its own early solo formation, foyer-4. */
+    id: 'foyer-4b', region: 'foyer', tier: 'early', name: 'Dust Bunny + Half-Stacked Trolley',
+    members: [m('dust-bunny'), m('luggage-trolley', { hpMul: 0.75 })],
     teaches: 'Two attackers on different clocks. One turn of Guard can no longer cover '
       + 'the whole room, which is the first time that is true.',
   },
 
   // ── Standard: "These begin combining mechanics." ──────────────────────────
   {
-    id: 'foyer-5', region: 'foyer', tier: 'standard', name: 'Dust Bunny + Calling Bell',
-    members: [m('dust-bunny'), m('calling-bell')],
-    teaches: 'The Bell makes the Bunny dangerous faster than expected.',
+    id: 'foyer-5', region: 'foyer', tier: 'standard', name: 'Dust Bunny + Portrait Greeter',
+    members: [m('dust-bunny'), m('portrait-greeter')],
+    teaches: 'The Portrait makes the Bunny dangerous faster than expected.',
   },
   {
     id: 'foyer-6', region: 'foyer', tier: 'standard', name: 'Coatrack Crawler + Dust Bunny',
@@ -98,9 +102,12 @@ const FOYER = [
     teaches: 'Choose between disrupting Brace and preventing Dust accumulation.',
   },
   {
-    id: 'foyer-7', region: 'foyer', tier: 'standard', name: 'Lost Luggage + Dust Bunny',
-    members: [m('lost-luggage'), m('dust-bunny')],
-    teaches: 'Deck interference competes with immediate escalation.',
+    /* FINAL ROSTER 2026-12-12: Lost Luggage (30) handed this slot to the Luggage
+       Trolley (30), so the new regular has a standard formation; total Courage is
+       unchanged. Lost Luggage still opens the region in foyer-4. */
+    id: 'foyer-7', region: 'foyer', tier: 'standard', name: 'Luggage Trolley + Dust Bunny',
+    members: [m('luggage-trolley'), m('dust-bunny')],
+    teaches: 'A Guard wall and a thrown trunk compete with immediate escalation.',
     // BALANCE 2026-08-20 round 1 promoted this to 'early' to put a second pair
     // in the opening pool; round 2 put it back. Clutter went live in between
     // (state/run.js now registers STATUS_TRICK_DEFS, so Lost Luggage's deck
@@ -117,8 +124,8 @@ const FOYER = [
 
   // ── Advanced: "These appear deeper in the region." ────────────────────────
   {
-    id: 'foyer-9', region: 'foyer', tier: 'advanced', name: 'Coatrack Crawler + Calling Bell',
-    members: [m('coatrack-crawler'), m('calling-bell')],
+    id: 'foyer-9', region: 'foyer', tier: 'advanced', name: 'Coatrack Crawler + Portrait Greeter',
+    members: [m('coatrack-crawler'), m('portrait-greeter')],
     teaches: 'Roused can make Umbrella Jab substantially more threatening.',
   },
   {
@@ -144,12 +151,12 @@ const FOYER = [
     teaches: 'A slower attrition fight.',
   },
   {
-    id: 'foyer-14', region: 'foyer', tier: 'advanced', name: 'Door Greeter + Calling Bell + Dust Bunny',
-    // Board order is turn order. The Bell is placed LAST so Ring always resolves after
+    id: 'foyer-14', region: 'foyer', tier: 'advanced', name: 'Door Greeter + Portrait Greeter + Dust Bunny',
+    // Board order is turn order. The Portrait is placed LAST so its Roused always resolves after
     // its allies have swung — a Roused granted mid-phase would boost an attack whose
     // intent number was already on screen, and the intent must never under-report.
-    members: [m('door-greeter'), m('dust-bunny'), m('calling-bell')],
-    teaches: 'One of the region\'s hardest normal formations. The Bell demands attention, the Greeter modifies sequencing, the Bunny punishes neglect.',
+    members: [m('door-greeter'), m('dust-bunny'), m('portrait-greeter')],
+    teaches: 'One of the region\'s hardest normal formations. The Portrait demands attention, the Greeter modifies sequencing, the Bunny punishes neglect.',
     advancedOnly: true,
   },
 
@@ -186,7 +193,7 @@ const FOYER = [
     teaches: 'Adaptability. Accept the current Garment or spend 18 damage in a turn to Snag it.',
   },
   {
-    id: 'foyer-scare-guest', region: 'foyer', tier: 'elite', name: 'The Unwelcome Guest',
+    id: 'foyer-scare-guest', region: 'foyer', tier: 'elite', name: 'Unwelcome Guest',
     members: [m('unwelcome-guest', { hpMul: 0.9 })],
     teaches: 'Pattern breaking. It never says "do not play Skills" — only "not three of them again".',
   },
@@ -1801,11 +1808,11 @@ export const REGION_RULES = {
   },
   foyer: {
     /** Enemies banned from the player's very first Scuffle in the region. */
-    bannedFirstScuffle: ['door-greeter', 'calling-bell', 'red-carpet-runner'],
+    bannedFirstScuffle: ['door-greeter', 'portrait-greeter', 'red-carpet-runner'],
     /** enemyId → earliest 0-based Scuffle index it may appear at. */
     minScuffle: { 'red-carpet-runner': 2 },
     /** These enemies may never be the only member of a formation. */
-    neverAlone: ['calling-bell'],
+    neverAlone: ['portrait-greeter'],
     /** Discourage the same lead enemy appearing in three consecutive Scuffles. */
     maxConsecutiveLead: 2,
   },

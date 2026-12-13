@@ -1611,7 +1611,7 @@ export async function run() {
   // ══ ROUND 3 ═════════════════════════════════════════════════════════════
 
   await atest('onEnemyPhaseEnd: a support enemy can arm an ally buff and the intent stays honest', async () => {
-    // The shipping bug: Calling Bell buffs an ally from inside its MOVE, but the
+    // The shipping bug: Portrait Greeter (once the Calling Bell) buffs an ally from inside its MOVE, but the
     // ally's intent was drawn before the buff landed, so the displayed number lied.
     // A summoner is always slot 0, so ordering support enemies last cannot fix it.
     registerStatus({

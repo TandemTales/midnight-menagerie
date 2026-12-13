@@ -292,12 +292,17 @@ export const lostLuggage = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. Calling Bell — support
+// 4. Portrait Greeter — support
 // ─────────────────────────────────────────────────────────────────────────────
-/** Lesson: low-Courage enemies can be more important than large ones. */
-export const callingBell = {
-  id: 'calling-bell',
-  name: 'Calling Bell',
+/**
+ * Lesson: low-Courage enemies can be more important than large ones.
+ * The final roster's Portrait Greeter carries the old Calling Bell's kit unchanged:
+ * the painted host straightens the room up, points, and rings for the staff when
+ * it is left alone in its frame.
+ */
+export const portraitGreeter = {
+  id: 'portrait-greeter',
+  name: 'Portrait Greeter',
   region: REGION,
   tier: 'normal',
   role: 'interaction',
@@ -306,12 +311,12 @@ export const callingBell = {
   palette: ['#c9a227', '#f2d98d', '#6b5410'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.7,
-  lore: 'Rings itself. Something in the house has always answered, and it has never once been told to stop.',
+  lore: 'A formal portrait of a host who never stopped receiving. He still points guests to their rooms, and still rings for service from inside the frame.',
 
   moves: {
     ring: {
-      id: 'ring', name: 'Ring', intent: Intent.BUFF,
-      tell: 'A bright little ding. Everything else in the room stands up straighter.',
+      id: 'ring', name: 'Straighten Up', intent: Intent.BUFF,
+      tell: 'The painted host draws himself up. Everything else in the room stands up straighter.',
       // Roused changes how hard everything else hits — it must never land unannounced.
       appliesFn: (c) => {
         const stacks = (countMoves(c, 'ring') === 0 && flag(c, 'firstRingRoused', 1)) || 1;
@@ -335,13 +340,13 @@ export const callingBell = {
       },
     },
     ping: {
-      id: 'ping', name: 'Ping', intent: Intent.ATTACK, damage: 4, hits: 1,
-      tell: 'It hops up and clips you on the shin, apologetically.',
+      id: 'ping', name: 'Painted Finger', intent: Intent.ATTACK, damage: 4, hits: 1,
+      tell: 'A painted hand leans out of the frame and jabs you, apologetically.',
       effect(c) { hitPlayer(c, 4); },
     },
     'call-for-service': {
-      id: 'call-for-service', name: 'Call for Service', intent: Intent.SUMMON,
-      tell: 'It rings and rings and rings. Something is coming up the hall.',
+      id: 'call-for-service', name: 'Ring for the Staff', intent: Intent.SUMMON,
+      tell: 'The host rings and rings and rings from inside the frame. Something is coming up the hall.',
       summons: [{ enemyId: 'dust-bunny', hpMul: 0.75 }],
       effect(c) {
         if (board(c).length < 3) c.summon('dust-bunny', { hpMul: 0.75 });
@@ -350,7 +355,7 @@ export const callingBell = {
     },
   },
 
-  /** Roused armed by Ring lands here — after every enemy has acted, before intents refresh. */
+  /** Roused armed by Straighten Up lands here — after every enemy has acted, before intents refresh. */
   onEnemyPhaseEnd(c) {
     const stacks = mem(c).rousePending || 0;
     if (!stacks) return;
@@ -369,8 +374,58 @@ export const callingBell = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 4) {
       h.flags.firstRingRoused = 2;
-      h.notes.push('Haunt 4: the first Ring grants 2 Roused. Later Rings remain 1.');
+      h.notes.push('Haunt 4: the first Straighten Up grants 2 Roused. Later ones remain 1.');
     }
+    return h;
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4b. Luggage Trolley — introductory (final roster, 2026-12-12)
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * A brass hotel trolley whose stacked trunks rearrange and launch themselves.
+ * No Foyer kit was left over for it, so every number is copied from an existing
+ * Foyer normal: Stack the Cases is the Coatrack Crawler's Brace (10 Guard),
+ * Launch a Trunk is Lost Luggage's Baggage Bash at its base 9, and Rearrange is
+ * the Crawler's Hat Swipe (6 damage and 5 Guard), single target.
+ */
+export const luggageTrolley = {
+  id: 'luggage-trolley',
+  name: 'Luggage Trolley',
+  region: REGION,
+  tier: 'normal',
+  role: 'introductory',
+  hp: [30, 30],
+  silhouette: 'suitcase',
+  palette: ['#8a6a2a', '#d9b866', '#3a2a12'],
+  shape: { body: 'squat', limbs: 4, eyes: 1 },
+  scale: 1.0,
+  lore: 'A brass luggage cart from a hotel the house once pretended to be. It still takes your bags up, whether or not you are attached to them.',
+
+  moves: {
+    'stack-the-cases': {
+      id: 'stack-the-cases', name: 'Stack the Cases', intent: Intent.DEFEND, block: 10,
+      tell: 'The trunks lift off the rails and settle into a wall of leather and brass.',
+      effect(c) { c.block(c.self, 10); },
+    },
+    'launch-a-trunk': {
+      id: 'launch-a-trunk', name: 'Launch a Trunk', intent: Intent.ATTACK, damage: 9, hits: 1,
+      tell: 'The top trunk rises, wobbles, and takes aim.',
+      effect(c) { hitPlayer(c, 9); },
+    },
+    rearrange: {
+      id: 'rearrange', name: 'Rearrange', intent: Intent.ATTACK_DEFEND, damage: 6, hits: 1, block: 5,
+      tell: 'The cases shuffle round the cart, and one of them clips you on the way past.',
+      effect(c) { hitPlayer(c, 6); c.block(c.self, 5); },
+    },
+  },
+
+  nextMove: (c) => cyc(['stack-the-cases', 'launch-a-trunk', 'rearrange'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
     return h;
   },
 };
@@ -744,7 +799,7 @@ export const grandCoatcheck = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Big Scare: The Unwelcome Guest — pattern-breaking test
+// Big Scare: Unwelcome Guest — pattern-breaking test
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * Familiarity is the whole enemy. At the end of every player turn it notes which Trick
@@ -756,7 +811,7 @@ export const grandCoatcheck = {
  */
 export const unwelcomeGuest = {
   id: 'unwelcome-guest',
-  name: 'The Unwelcome Guest',
+  name: 'Unwelcome Guest',
   region: REGION,
   tier: 'elite',
   role: 'bigScare',
@@ -1120,6 +1175,6 @@ export const houseBell = {
 };
 
 export const FOYER_ENEMIES = [
-  dustBunny, coatrackCrawler, lostLuggage, callingBell, redCarpetRunner, doorGreeter,
+  dustBunny, coatrackCrawler, lostLuggage, portraitGreeter, luggageTrolley, redCarpetRunner, doorGreeter,
   grandCoatcheck, unwelcomeGuest, houseBell,
 ];

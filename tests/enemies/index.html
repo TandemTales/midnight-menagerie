@@ -853,9 +853,9 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m !== 'umbrella-jab' || t[i - 1] === 'brace')],
   ['lost-luggage', 'Pack Wrong → Baggage Bash → Snap Shut → Baggage Bash',
     t => t.every((m, i) => m === ['pack-wrong', 'baggage-bash', 'snap-shut', 'baggage-bash'][i % 4])],
-  ['calling-bell', 'Call for Service is used at most once',
+  ['portrait-greeter', 'Call for Service is used at most once',
     t => t.filter(m => m === 'call-for-service').length <= 1],
-  ['calling-bell', 'never Rings twice in a row',
+  ['portrait-greeter', 'never Straightens Up twice in a row',
     t => t.every((m, i) => !(m === 'ring' && t[i - 1] === 'ring'))],
   ['red-carpet-runner', 'Unroll → Gather Speed → Run the Hall, repeating',
     t => t.every((m, i) => m === ['unroll', 'gather-speed', 'run-the-hall'][i % 3])],
@@ -997,7 +997,7 @@ const FORM_CHECKS = [
     t => t[0] === 'sew-on'],
   ['nursery-boss:favorite-doll', 'Favorite Doll never takes an action beside her',
     t => t.every(m => m === 'sit-still')],
-  ['foyer-5:calling-bell', 'escorted, the Bell rings rather than calling for service',
+  ['foyer-5:portrait-greeter', 'escorted, the Portrait Greeter rouses rather than calling for service',
     t => !t.includes('call-for-service')],
 ];
 for (const [key, desc, fn] of FORM_CHECKS) {
@@ -1232,14 +1232,14 @@ head('4b. Selection rules');
       if (history.length && enc.id === history[history.length - 1]) repeats++;
       if (i === 0 && enc.members.some(mm => rules.bannedFirstScuffle.includes(mm.enemyId))) firstViolations++;
       if (i < 2 && enc.members.some(mm => mm.enemyId === 'red-carpet-runner')) runnerEarly++;
-      if (enc.members.length === 1 && enc.members[0].enemyId === 'calling-bell') aloneBell++;
+      if (enc.members.length === 1 && enc.members[0].enemyId === 'portrait-greeter') aloneBell++;
       history.push(enc.id);
     }
   }
   (repeats ? fail : pass)(`no immediate repeats over 400 seeds × 8 Scuffles (${repeats} violations)`);
-  (firstViolations ? fail : pass)(`first Scuffle never contains Door Greeter / Calling Bell / Red Carpet Runner (${firstViolations} violations)`);
+  (firstViolations ? fail : pass)(`first Scuffle never contains Door Greeter / Portrait Greeter / Red Carpet Runner (${firstViolations} violations)`);
   (runnerEarly ? fail : pass)(`Red Carpet Runner never appears before the 3rd Scuffle (${runnerEarly} violations)`);
-  (aloneBell ? fail : pass)(`Calling Bell never appears alone (${aloneBell} violations)`);
+  (aloneBell ? fail : pass)(`Portrait Greeter never appears alone (${aloneBell} violations)`);
 
   // Determinism: the same seed must produce the same sequence.
   const seqOf = () => { const rng = new RNG('determinism'); const h = []; for (let i = 0; i < 10; i++) h.push(rollEncounter(region, i < 4 ? 'early' : 'advanced', rng, h)?.id); return h.join(','); };
