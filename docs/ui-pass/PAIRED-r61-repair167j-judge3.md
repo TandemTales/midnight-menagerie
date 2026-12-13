@@ -1,0 +1,19 @@
+SURVEY-room-greenhouse-palm: A by 2 -- the fascia band under the gallery balcony is lit in A (striped wood, brass brackets, gold column capitals all read), while in B that whole band falls to a near-black void that swallows the brackets.
+SURVEY-room-greenhouse-vine: A by 2 -- the espaliered grape vines on the brick back wall have bright leaves in A that read as leaves, while in B the same leaves go muddy brown and dissolve into the brick.
+
+### PATTERN
+In both pairs the better version keeps a mid-height structural or planted element lit enough to read as a drawn object, and the worse one lets it sink into the dark behind it. Both differ only in the upper-middle band (gallery fascia, wall vines); floors, planters, props and the frame are identical. Both rooms already stand objects on the near and middle floor with shadows, keep the ceiling, far wall and side walls in frame, and the floor holds together. What the better versions most need next: (1) the empty near-floor foreground (bottom third) needs a prop or rug with feet and shadow so it is not a bare tile apron; (2) the soft, hazy texture on the upper glass and wall surfaces needs crisper painted line work; (3) the props on the far wall (vines, brackets, garlands) need more value and edge separation from their wall, instead of flat cut-outs of one tone.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-palm
+- Fascia / frieze under the gallery balcony, left side wall (about x 0-420, y 160-300): A is better. A shows the vertical-striped wood fascia with copper scroll brackets. In B it is a flat black strip and the brackets almost vanish. Wrong with A: the stripes are low-contrast and a little smeared; the brackets are small and blurry.
+- Fascia under the balcony, back wall centre (about x 420-860, y 170-300): A is better. A's column capitals carry gold brackets and the band is a mottled lit green-brown. B's band is near-black and the brackets go dull green. Wrong with A: the centre band is a hazy, slightly grey-green mottle with no drawn detail, close to the milky look that counts as a defect.
+- Fascia under the balcony, right side wall (about x 860-1280, y 160-300): A is better for the same reason. A's striped fascia and brackets read and the right lamp pedestal glows warmer. B is black under the rail. Wrong with A: same soft stripes; the big palm leaf at the right edge is cut by the frame in both versions.
+- Lower glass panes behind the planters (y 200-300): A is slightly brighter, with a little more legible pane detail. It is a minor difference and goes with the fascia change. Nothing wrong with A beyond the shared soft texture.
+
+### SURVEY-room-greenhouse-vine
+- Espaliered grape vine, left back wall (about x 50-140, y 140-260): A is better. Its leaves are yellow-green against the brick, with purple grape bunches. In B the leaves are brown-olive, nearly the brick's own value, and read as stains. Wrong with A: the leaves are one flat chartreuse tone with no light or dark side, like cut paper.
+- Espaliered vines, back wall centre (about x 440-480 and x 570-720, y 120-250): A is better for the same reason. A's two trellised vines read as plants and B's look rusty and dead. The small green sapling plants are identical in both. Wrong with A: same flat leaf tone; the grapes are dark and hard to see.
+- Vine on the right back wall, in the moonlit patch (about x 1140-1220, y 180-280): A is slightly better, with paler gold leaves that hold against the bright brick. B's are a duller tan. Wrong with A: the moonlit brick patch here is washed out and pale, and the leaves barely separate from it.
+- Hanging vine garlands under the glass roof, upper right (about x 1080-1280, y 60-120): A is marginally better (a touch greener and brighter). It is a near-negligible difference. Wrong with A: in both versions the garland leaves are a pale, milky sage-grey with no dark.

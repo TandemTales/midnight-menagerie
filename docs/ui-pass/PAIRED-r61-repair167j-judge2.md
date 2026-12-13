@@ -1,0 +1,19 @@
+SURVEY-room-greenhouse-palm: A by 2 -- under the far gallery, A's brass column brackets, column caps and the plants behind the lower glass are lit and read, where in B that whole band under the balcony falls to near-black and the brackets go dim.
+SURVEY-room-greenhouse-vine: A by 2 -- the espalier vines on the back brick wall (left pair, centre pair, far-right) carry live green-and-yellow leaves in A, where in B they go brown and sink into the brick so they hardly read as plants.
+
+### PATTERN
+In both rooms the two versions are the same scene, and every difference is in how the far-wall layer is lit and coloured. The better version (A both times) keeps the trimmed details of the back plane (brass brackets, leaves, the plants behind the glass) bright enough and different enough in hue to stand off the wall behind them. The worse version darkens or browns them until they merge into a dead band. This fits the standing rule: lift the dead, never lower the lit. What the better versions most need next: (1) the frieze under the gallery in the palm room is still a muddy green-brown smear in the middle; give it a painted panel or ironwork pattern with a lit edge. (2) The vine room's brick back wall has a milky, washed-out hot spot right of centre with horizontal streaking; lower its value and put mortar darks back. (3) The near foreground in both rooms has grey, flat water puddles and fades to a dim floor at the bottom edge; the puddles need dark reflective bodies and the near tiles need their texture carried all the way to the frame.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-palm (winner A)
+- Gallery underside band, y ~180-220 across the full width (frieze, brass brackets, column caps). A is better: the brackets and capitals are lit brass and the striped wainscot band reads. In B it falls to near-black and the brackets nearly vanish. Wrong with A: the centre of that band (behind the spiral stair, x ~480-860) is still a muddy green-brown smear with no design in it.
+- Lower far-wall glazing, y ~200-300 (window panes, plants seen through the glass, the spiral stair). A is better: it is slightly brighter, and the fern and agave silhouettes behind the glass show. In B they are fainter or gone. Wrong with A: the green spiral stair is low-contrast against the green glass and its edges stair-step.
+- Balustrade drops on the upper gallery rail, y ~100-170, strongest at the left and right corners. A is slightly better, with brighter drops and rail. Nothing wrong with it beyond what both versions share.
+- No differences on the floor, the planters, the table, the lamps or the foreground. In both: the large palm frond at the right edge is cut by the frame and reads as a fragment, and the grey puddles in the near foreground are flat.
+
+### SURVEY-room-greenhouse-vine (winner A)
+- Espalier vines on the back brick wall (left at x ~55-145, centre at x ~445-490 and ~575-640, far right at x ~1145-1210; y ~150-260). A is clearly better: the leaves are green-yellow with purple grapes and read as living plants. In B the leaves are brown and dissolve into the brick. Wrong with A: the left espalier's yellow is a little flat and sickly, and the bare T-shaped trellis frames on the right wall still read as empty sticks.
+- Brick back wall surface, y ~120-310 (most visible on the right half). A is slightly brighter. Wrong with A, and shared with B: a milky, washed-out hot spot right of centre (x ~880-1100), with horizontal smear streaks in the brick.
+- Ceiling vine garlands (top left at x ~50-170, y ~63-99; top right at x ~1095-1260, y ~40-78). A is better: the leaves are green, where in B they are brown and murky against the dark glass. Nothing wrong beyond that they are thin.
+- No differences on the floor, the planters, the lamps or the plant stand. In both: the bottom 100 px of floor dims toward the frame, the fern at the right edge is cut by the frame, and the puddles are grey and flat.

@@ -6765,3 +6765,38 @@ Tests on the branch (via `on_port 8735`): link-queue 104/0, room-mood 340/0, hed
 **Named next (for 165q):** ends of the far hedges built from the face's own keylined clumps, opaque, never a smooth blob or a black strip (all four); no vertical seam in any far block (all four); the deep shadow a coloured green-black that keeps each clump's dark frame (judges 1, 3); larger leaf shapes and an ink edge on the lit side so the face reads painted, not tiled (judges 2, 4); a dark ink line under the crown lip (judge 3); the lower faces a dark band with little form (judges 2, 4); a dark base line or contact shadow where the hedge meets the lawn (judge 2): not done, by the standing rule.
 
 Not merged; dev keeps 165o's hedge. Pairs: `docs/ui-pass/PAIRED-r61-repair165p-judge1..4.md` and `-key.json`.
+
+## Repair 167j: the palm balusters a solid lit iron body, the gallery soffit an olive-brown with joists, the columns a gilt band and the brackets lit along their scrolls, the lower glass lifted pane by pane with fronds behind it; the vinery corner a fold, its espaliers a live green-gold (16-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167j.md`, the judges' asks after 167i. Branch `ui/r61-repair167j`, four commits on `1d309cf5`, in the palm (gw22) and vinery (gw23) wall programs in `game/src/fx/shaders/backdrop.js`, each gated to its own program (`MM_GH167 == 22` / `== 23`), arithmetic only, no new variant and no noise taps. Built across two interruptions (the Claude restart and Josh's 12-12 pause); its before and after sets were recaptured together in one fresh server session.
+- **A, balusters and soffit (`f871062b`):** `subjPalm` passes a signed distance in from each baluster's side and one of four levels per baluster (a golden-ratio sequence); main() lifts the body to a lit green-bronze a pixel or two in from the warm side, keeps 167i's deep green-bronze as the shadow core by the rim, and scales the rim x1.0-1.45 and the warm pixel x1.0-1.6 by level. The soffit gets a deep green-umber floor with joists a step lighter every 0.45 m. Lift only.
+- **B, columns and brackets (`0ec47512`):** 167i's 1 px column edge becomes the larger of itself and a graded band about 3 px deep on the lamp half, peaking a pixel in and stronger toward each ring, so 167i's catch-lights stay. Each bracket scroll lit across 2 px of its upper face; the scroll's eye a coloured bronze floor.
+- **C, the lower glass (`d42d74cd`):** the sky strip over the garden-wall coping lifted pane by pane in four levels, one pane in four holding a low cloud bank; fan-palm fronds behind about three bays in five, a moonlit green a step over the glass, the bars crisp over them; both ends of the lower glass lifted toward the middle.
+- **D, the vinery (`46af3319`):** its floor split by plane, the facing wall a step warmer, the return wall's blue lifted; a lit arris on the back wall's last pixel at each end; the amber espalier's leaves a live green-gold, the lamp-side edge lit. The hazy patch right of the corner is the room's cold light's specular sheen (a per-light probe), not 167i's floor; the brick under it now takes that light into its own red. Not done: brick joints.
+
+Measured, TIP -> 167j (actors and motes off):
+- **Balusters:** body (14,19,12) -> (37,43,21); core kept (lum 17.9); cool rim 71.6 -> 74.8, 0 rim px darker; warm side 29.4 -> 50.7.
+- **Soffit:** back p50 10.7 -> 18.3; side soffits p50 3.3 -> 21.0 and 1.7 -> 18.3.
+- **Columns:** peaks up at every ring (e.g. x806 162 -> 190, 147 -> 177, 109 -> 149), the lit band 2-4 px wide; brackets 409-543 px lifted by 8+, peaks 169-230 -> 191-241.
+- **Lower glass:** top-band pane spread (std) 30.4 -> 40.3; end panes p50 22.7 -> 38.0, 26.0 -> 43.3, 19.7 -> 34.0, 24.7 -> 41.3, the middle held (29.3 -> 30.0); fronds ~9,900 px at lum 51 against the glass's 41.6.
+- **Vinery:** facing plane 34.8 -> 43.9; return plane B/R 0.29 -> 0.34; arris peak 60 -> 108; patch contrast 64 -> 72, saturation 30.8 -> 42.9; espalier leaves lum 32 -> 46 and 50 -> 65, G/R up.
+- **Darker than TIP:** 0 px in luminance; 13 palm and 2 vinery px darker by more than 2 in one channel. Floors 0 px; foyer control 0 px; conservatory 0 px like with like (its top-left capital's two-state aside).
+
+Budget: gw22 3202 -> 3352 slots (+4.7%, inside the +5%, after buying back its own frond leaflets and hash); link on a quiet machine x1.009 medians, x1.035 paired, with the identical conservatory program reading x0.988 / x0.958 (so about +/-5% noise); gw23 +1.0% slots, link x0.98; gw4 unchanged. Little room is left in gw22.
+
+Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-mood 340/0, greenhouse 45 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges, palm and vinery only (the conservatory's program is unchanged): 16-0 for 167j.** Every room by 2, from every judge.
+- Palm: "the soffit band under the balcony gallery: A paints it as a lit, fluted panel with brass bracket capitals on the side-wall columns, where B leaves a plain dark band" (judge 1); "a dead black band across the whole room in B" (judge 4).
+- Vinery: "A's leaves are yellow-green and stand off the brick as foliage, while B's are rust-brown and melt into the wall's own colour until the trellises read as stains" (judge 1).
+- "Neither winner makes anything milky: the lift adds hue, not grey" (judge 4).
+
+**Named next:**
+- **the gallery frieze's middle** (behind the spiral stair) still a muddy green-brown mottle with no drawn design (judges 2, 3); the fluting a soft regular stripe with little relief (judges 1, 3, 4).
+- **the espalier leaves** one flat chartreuse tone with no dark undersides, reading as cut paper or stamps (all four); slightly acid (judges 1, 4); the grapes dark and hard to see (judge 3).
+- **the vinery's lit brick patch** right of centre pale, washed and streaky (all four).
+- **the near floor:** flat grey puddle decals (judges 2, 4) and the floor dimming to black at the bottom edge (judges 1, 2, 4); an empty tile apron wanting a prop (judges 1, 3).
+- **frame-cut props:** the palm leaf at the right edge, the vinery's corner fern (judges 2, 3, 4).
+- the spiral stair low-contrast against the glass (judge 2); the bare T-frames on the vinery's right wall (judge 2); the hanging garlands milky sage (judge 3).
+
+Merged as `0cffcec4` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and vinery match the branch's after at 0 px (the palm's roof and frieze 0 px from TIP; 3 vinery px outside the branch's change); foyer 0 px (it matches v171g's tip); the conservatory matches TIP at 0 px, and a repeat capture 0 px (the branch's 380 px there were its top-left capital's two-state). Pairs: `docs/ui-pass/PAIRED-r61-repair167j-judge1..4.md` and `-key.json`.
