@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 254,
+   "fh": 280,
+   "anchor": [
+    134,
+    264
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_whiteGlovePair_attack.png",
+   "sha1": "b5a4986c646e9646"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 261,
+   "fh": 280,
+   "anchor": [
+    121,
+    275
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_whiteGlovePair_defeat.png",
+   "sha1": "a864618b8318e88b"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 263,
+   "fh": 280,
+   "anchor": [
+    123,
+    274
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_whiteGlovePair_hurt.png",
+   "sha1": "910d828de2c88455"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 245,
+   "fh": 273,
+   "anchor": [
+    124,
+    268
+   ],
+   "unit": 259.70212765957444,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_whiteGlovePair_idle.png",
+   "sha1": "4fac0f0deffcd00a"
+  }
+ },
+ "scale": 1.0,
+ "unit": 259.70212765957444,
+ "origin": "final-enemies",
+ "slot": 1007
+}

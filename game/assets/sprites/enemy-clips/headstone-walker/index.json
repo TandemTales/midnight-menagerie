@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 255,
+   "fh": 307,
+   "anchor": [
+    148,
+    302
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_headstoneWalker_attack.png",
+   "sha1": "674f02948fb50a70"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 343,
+   "fh": 268,
+   "anchor": [
+    107,
+    263
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_headstoneWalker_defeat.png",
+   "sha1": "9081610f9036d815"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 251,
+   "fh": 271,
+   "anchor": [
+    111,
+    266
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_headstoneWalker_hurt.png",
+   "sha1": "cf96b3b920494e52"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 228,
+   "fh": 274,
+   "anchor": [
+    114,
+    269
+   ],
+   "unit": 257.53191489361706,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_headstoneWalker_idle.png",
+   "sha1": "144f93f37f03cac6"
+  }
+ },
+ "scale": 1.0,
+ "unit": 257.53191489361706,
+ "origin": "final-enemies",
+ "slot": 601
+}

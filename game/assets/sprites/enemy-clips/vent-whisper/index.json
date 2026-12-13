@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 258,
+   "fh": 285,
+   "anchor": [
+    125,
+    276
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ventWhisper_attack.png",
+   "sha1": "62d564b755ef86fa"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 241,
+   "fh": 273,
+   "anchor": [
+    121,
+    263
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ventWhisper_defeat.png",
+   "sha1": "fba131a0c3359db3"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 240,
+   "fh": 269,
+   "anchor": [
+    120,
+    263
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ventWhisper_hurt.png",
+   "sha1": "48a8f5e7b0b6993c"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 243,
+   "fh": 272,
+   "anchor": [
+    121,
+    266
+   ],
+   "unit": 258.25531914893617,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ventWhisper_idle.png",
+   "sha1": "d64e827a054da6aa"
+  }
+ },
+ "scale": 1.0,
+ "unit": 258.25531914893617,
+ "origin": "final-enemies",
+ "slot": 1307
+}

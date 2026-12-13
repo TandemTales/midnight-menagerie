@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 298,
+   "fh": 290,
+   "anchor": [
+    170,
+    283
+   ],
+   "unit": 220.63829787234044,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hayBalePoltergeist_attack.png",
+   "sha1": "0caa1e55d41c586a"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 295,
+   "fh": 254,
+   "anchor": [
+    115,
+    249
+   ],
+   "unit": 220.63829787234044,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hayBalePoltergeist_defeat.png",
+   "sha1": "f826a6ff25e903ca"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 263,
+   "fh": 242,
+   "anchor": [
+    119,
+    236
+   ],
+   "unit": 220.63829787234044,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hayBalePoltergeist_hurt.png",
+   "sha1": "22a047d89bdb97e3"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 261,
+   "fh": 238,
+   "anchor": [
+    121,
+    231
+   ],
+   "unit": 220.63829787234044,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hayBalePoltergeist_idle.png",
+   "sha1": "674ab4d1b742cc97"
+  }
+ },
+ "scale": 1.0,
+ "unit": 220.63829787234044,
+ "origin": "final-enemies",
+ "slot": 1607
+}

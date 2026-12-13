@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 317,
+   "fh": 269,
+   "anchor": [
+    181,
+    257
+   ],
+   "unit": 227.14893617021278,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_lanternBearer_attack.png",
+   "sha1": "d2156975fef222af"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 282,
+   "fh": 283,
+   "anchor": [
+    134,
+    269
+   ],
+   "unit": 227.14893617021278,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_lanternBearer_defeat.png",
+   "sha1": "987f528eb74812ca"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 286,
+   "fh": 245,
+   "anchor": [
+    138,
+    236
+   ],
+   "unit": 227.14893617021278,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_lanternBearer_hurt.png",
+   "sha1": "05b440ff25a04311"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 271,
+   "fh": 253,
+   "anchor": [
+    138,
+    239
+   ],
+   "unit": 227.14893617021278,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_lanternBearer_idle.png",
+   "sha1": "ea6d3976f407eb30"
+  }
+ },
+ "scale": 1.0,
+ "unit": 227.14893617021278,
+ "origin": "final-enemies",
+ "slot": 903
+}

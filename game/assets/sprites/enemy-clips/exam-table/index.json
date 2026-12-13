@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 341,
+   "fh": 294,
+   "anchor": [
+    202,
+    289
+   ],
+   "unit": 243.06382978723406,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_examTable_attack.png",
+   "sha1": "4651add135ac5506"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 346,
+   "fh": 298,
+   "anchor": [
+    189,
+    293
+   ],
+   "unit": 243.06382978723406,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_examTable_defeat.png",
+   "sha1": "d6be869e3e72527b"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 297,
+   "fh": 258,
+   "anchor": [
+    137,
+    253
+   ],
+   "unit": 243.06382978723406,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_examTable_hurt.png",
+   "sha1": "5dc43e9427283475"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 289,
+   "fh": 260,
+   "anchor": [
+    142,
+    255
+   ],
+   "unit": 243.06382978723406,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_examTable_idle.png",
+   "sha1": "642fb5d228951922"
+  }
+ },
+ "scale": 1.0,
+ "unit": 243.06382978723406,
+ "origin": "final-enemies",
+ "slot": 1504
+}

@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 282,
+   "fh": 304,
+   "anchor": [
+    136,
+    283
+   ],
+   "unit": 251.74468085106383,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenGate_attack.png",
+   "sha1": "22394dec53511db7"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 269,
+   "fh": 273,
+   "anchor": [
+    134,
+    263
+   ],
+   "unit": 251.74468085106383,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenGate_defeat.png",
+   "sha1": "c61a1c3256c665bc"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 269,
+   "fh": 267,
+   "anchor": [
+    134,
+    257
+   ],
+   "unit": 251.74468085106383,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenGate_hurt.png",
+   "sha1": "518009a7f5af1691"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 270,
+   "fh": 270,
+   "anchor": [
+    134,
+    264
+   ],
+   "unit": 251.74468085106383,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenGate_idle.png",
+   "sha1": "4dfa3d58a383b3d3"
+  }
+ },
+ "scale": 1.0,
+ "unit": 251.74468085106383,
+ "origin": "final-enemies",
+ "slot": 1603
+}

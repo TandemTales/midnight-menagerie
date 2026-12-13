@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 305,
+   "fh": 355,
+   "anchor": [
+    151,
+    336
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralOrgan_attack.png",
+   "sha1": "3f6e976cb75dbd19"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 303,
+   "fh": 336,
+   "anchor": [
+    152,
+    321
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralOrgan_defeat.png",
+   "sha1": "602efea5c92083ea"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 300,
+   "fh": 327,
+   "anchor": [
+    148,
+    321
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralOrgan_hurt.png",
+   "sha1": "72b8271deb985121"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 297,
+   "fh": 332,
+   "anchor": [
+    149,
+    325
+   ],
+   "unit": 315.3214285714286,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralOrgan_idle.png",
+   "sha1": "75b8a838366eaebc"
+  }
+ },
+ "scale": 1.0,
+ "unit": 315.3214285714286,
+ "origin": "final-enemies",
+ "slot": 1109
+}

@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 319,
+   "fh": 302,
+   "anchor": [
+    180,
+    292
+   ],
+   "unit": 252.46808510638297,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bathrobeShade_attack.png",
+   "sha1": "fef4556f4a0d4952"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 289,
+   "fh": 266,
+   "anchor": [
+    134,
+    258
+   ],
+   "unit": 252.46808510638297,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bathrobeShade_defeat.png",
+   "sha1": "dce2e5767695e581"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 279,
+   "fh": 270,
+   "anchor": [
+    140,
+    262
+   ],
+   "unit": 252.46808510638297,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bathrobeShade_hurt.png",
+   "sha1": "1269248411928868"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 282,
+   "fh": 279,
+   "anchor": [
+    140,
+    268
+   ],
+   "unit": 252.46808510638297,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bathrobeShade_idle.png",
+   "sha1": "fa8571ee4f5da647"
+  }
+ },
+ "scale": 1.0,
+ "unit": 252.46808510638297,
+ "origin": "final-enemies",
+ "slot": 1405
+}

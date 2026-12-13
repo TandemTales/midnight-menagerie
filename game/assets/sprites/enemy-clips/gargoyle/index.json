@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 336,
+   "fh": 328,
+   "anchor": [
+    205,
+    323
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gargoyle_attack.png",
+   "sha1": "f20feb4925837138"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 329,
+   "fh": 295,
+   "anchor": [
+    127,
+    290
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gargoyle_defeat.png",
+   "sha1": "9d9969790b4a8e1d"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 283,
+   "fh": 281,
+   "anchor": [
+    135,
+    276
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gargoyle_hurt.png",
+   "sha1": "3375e2d9a9b208e1"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 270,
+   "fh": 279,
+   "anchor": [
+    136,
+    274
+   ],
+   "unit": 259.70212765957444,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gargoyle_idle.png",
+   "sha1": "86bd4896afdcdce7"
+  }
+ },
+ "scale": 1.0,
+ "unit": 259.70212765957444,
+ "origin": "final-enemies",
+ "slot": 605
+}

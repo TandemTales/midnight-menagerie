@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 361,
+   "fh": 355,
+   "anchor": [
+    194,
+    350
+   ],
+   "unit": 282.7767857142857,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_houseBell_attack.png",
+   "sha1": "fa58655f851a8f28"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 379,
+   "fh": 306,
+   "anchor": [
+    153,
+    301
+   ],
+   "unit": 282.7767857142857,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_houseBell_defeat.png",
+   "sha1": "9c3df84b2b0f6d54"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 310,
+   "fh": 295,
+   "anchor": [
+    157,
+    290
+   ],
+   "unit": 282.7767857142857,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_houseBell_hurt.png",
+   "sha1": "9573af96db54f43e"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 334,
+   "fh": 298,
+   "anchor": [
+    158,
+    293
+   ],
+   "unit": 282.7767857142857,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_houseBell_idle.png",
+   "sha1": "650b07c42926ca85"
+  }
+ },
+ "scale": 1.0,
+ "unit": 282.7767857142857,
+ "origin": "final-enemies",
+ "slot": 110
+}

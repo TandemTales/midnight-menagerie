@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 383,
+   "fh": 408,
+   "anchor": [
+    192,
+    385
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_harvestEffigy_attack.png",
+   "sha1": "384f57dff5bac1be"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 383,
+   "fh": 401,
+   "anchor": [
+    196,
+    382
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_harvestEffigy_cast.png",
+   "sha1": "cc01700cd8b3ba53"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 347,
+   "fh": 381,
+   "anchor": [
+    175,
+    376
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_harvestEffigy_defeat.png",
+   "sha1": "11f9ce102ef6c21c"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 347,
+   "fh": 381,
+   "anchor": [
+    173,
+    376
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_harvestEffigy_hurt.png",
+   "sha1": "2d8af971b2546c3c"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 351,
+   "fh": 382,
+   "anchor": [
+    175,
+    376
+   ],
+   "unit": 366.95348837209303,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_harvestEffigy_idle.png",
+   "sha1": "25012fb197d70eea"
+  }
+ },
+ "scale": 1.0,
+ "unit": 366.95348837209303,
+ "origin": "final-enemies",
+ "slot": 1611
+}

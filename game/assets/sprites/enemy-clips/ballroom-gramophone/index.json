@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 345,
+   "fh": 418,
+   "anchor": [
+    172,
+    390
+   ],
+   "unit": 367.67441860465124,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ballroomGramophone_attack.png",
+   "sha1": "2d3b0fea5889d44c"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 323,
+   "fh": 412,
+   "anchor": [
+    156,
+    389
+   ],
+   "unit": 367.67441860465124,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ballroomGramophone_cast.png",
+   "sha1": "bf2995c8a73c86ec"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 296,
+   "fh": 387,
+   "anchor": [
+    148,
+    372
+   ],
+   "unit": 367.67441860465124,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ballroomGramophone_defeat.png",
+   "sha1": "322201b313e50a72"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 299,
+   "fh": 380,
+   "anchor": [
+    150,
+    374
+   ],
+   "unit": 367.67441860465124,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ballroomGramophone_hurt.png",
+   "sha1": "30ba18c841f78fa2"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 301,
+   "fh": 383,
+   "anchor": [
+    149,
+    375
+   ],
+   "unit": 367.67441860465124,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_ballroomGramophone_idle.png",
+   "sha1": "25e480e716139d16"
+  }
+ },
+ "scale": 1.0,
+ "unit": 367.67441860465124,
+ "origin": "final-enemies",
+ "slot": 1011
+}

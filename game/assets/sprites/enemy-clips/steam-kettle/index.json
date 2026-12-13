@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 321,
+   "fh": 297,
+   "anchor": [
+    187,
+    283
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_steamKettle_attack.png",
+   "sha1": "26d30d0963b1c558"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 282,
+   "fh": 281,
+   "anchor": [
+    129,
+    268
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_steamKettle_defeat.png",
+   "sha1": "0e6a8db8e27f66ad"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 293,
+   "fh": 279,
+   "anchor": [
+    138,
+    272
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_steamKettle_hurt.png",
+   "sha1": "2f9ccbc862add9e3"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 276,
+   "fh": 279,
+   "anchor": [
+    140,
+    269
+   ],
+   "unit": 258.25531914893617,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_steamKettle_idle.png",
+   "sha1": "421762b0864dd1d3"
+  }
+ },
+ "scale": 1.0,
+ "unit": 258.25531914893617,
+ "origin": "final-enemies",
+ "slot": 1402
+}

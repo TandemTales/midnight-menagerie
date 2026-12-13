@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 212,
+   "fh": 309,
+   "anchor": [
+    114,
+    288
+   ],
+   "unit": 260.4255319148936,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_astrolabe_attack.png",
+   "sha1": "05bfadd5534789c2"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 330,
+   "fh": 283,
+   "anchor": [
+    224,
+    266
+   ],
+   "unit": 260.4255319148936,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_astrolabe_defeat.png",
+   "sha1": "c4b691f4b43ef685"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 202,
+   "fh": 271,
+   "anchor": [
+    96,
+    266
+   ],
+   "unit": 260.4255319148936,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_astrolabe_hurt.png",
+   "sha1": "3aeafb8da8dbcde5"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 194,
+   "fh": 277,
+   "anchor": [
+    100,
+    271
+   ],
+   "unit": 260.4255319148936,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_astrolabe_idle.png",
+   "sha1": "79755ab974aca75a"
+  }
+ },
+ "scale": 1.0,
+ "unit": 260.4255319148936,
+ "origin": "final-enemies",
+ "slot": 802
+}

@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 294,
+   "fh": 252,
+   "anchor": [
+    155,
+    229
+   ],
+   "unit": 204,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wetFootsteps_attack.png",
+   "sha1": "95f09e5566faf382"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 297,
+   "fh": 238,
+   "anchor": [
+    134,
+    229
+   ],
+   "unit": 204,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wetFootsteps_defeat.png",
+   "sha1": "873acd3efa698d7a"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 300,
+   "fh": 222,
+   "anchor": [
+    136,
+    215
+   ],
+   "unit": 204,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wetFootsteps_hurt.png",
+   "sha1": "b71e4662b1ed7dbf"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 276,
+   "fh": 221,
+   "anchor": [
+    136,
+    212
+   ],
+   "unit": 204,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wetFootsteps_idle.png",
+   "sha1": "c38a508f1778a698"
+  }
+ },
+ "scale": 1.0,
+ "unit": 204,
+ "origin": "final-enemies",
+ "slot": 1406
+}

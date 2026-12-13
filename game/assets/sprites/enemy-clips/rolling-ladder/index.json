@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 334,
+   "fh": 303,
+   "anchor": [
+    190,
+    296
+   ],
+   "unit": 239.44680851063833,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_rollingLadder_attack.png",
+   "sha1": "ca8ed1353ca2d354"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 364,
+   "fh": 264,
+   "anchor": [
+    127,
+    259
+   ],
+   "unit": 239.44680851063833,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_rollingLadder_defeat.png",
+   "sha1": "02c9849e98b06361"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 284,
+   "fh": 257,
+   "anchor": [
+    129,
+    250
+   ],
+   "unit": 239.44680851063833,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_rollingLadder_hurt.png",
+   "sha1": "790dc87cd26bced7"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 295,
+   "fh": 260,
+   "anchor": [
+    135,
+    253
+   ],
+   "unit": 239.44680851063833,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_rollingLadder_idle.png",
+   "sha1": "b0f97cf2f2521488"
+  }
+ },
+ "scale": 1.0,
+ "unit": 239.44680851063833,
+ "origin": "final-enemies",
+ "slot": 701
+}

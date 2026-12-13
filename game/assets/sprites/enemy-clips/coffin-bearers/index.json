@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 461,
+   "fh": 327,
+   "anchor": [
+    266,
+    320
+   ],
+   "unit": 274.6744186046511,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_coffinBearers_attack.png",
+   "sha1": "1acede3d4c9726b9"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 421,
+   "fh": 326,
+   "anchor": [
+    215,
+    319
+   ],
+   "unit": 274.6744186046511,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_coffinBearers_cast.png",
+   "sha1": "6aea923ed1531dd0"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 457,
+   "fh": 387,
+   "anchor": [
+    256,
+    382
+   ],
+   "unit": 274.6744186046511,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_coffinBearers_defeat.png",
+   "sha1": "efdb27efe3fbbe82"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 397,
+   "fh": 323,
+   "anchor": [
+    194,
+    318
+   ],
+   "unit": 274.6744186046511,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_coffinBearers_hurt.png",
+   "sha1": "ebb68b6b23ecf802"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 403,
+   "fh": 291,
+   "anchor": [
+    198,
+    284
+   ],
+   "unit": 274.6744186046511,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_coffinBearers_idle.png",
+   "sha1": "3024ce7b04f6ae97"
+  }
+ },
+ "scale": 1.0,
+ "unit": 274.6744186046511,
+ "origin": "final-enemies",
+ "slot": 1111
+}

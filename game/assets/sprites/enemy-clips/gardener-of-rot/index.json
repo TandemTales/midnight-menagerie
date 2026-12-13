@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 348,
+   "fh": 371,
+   "anchor": [
+    207,
+    365
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenerOfRot_attack.png",
+   "sha1": "92c970851add64bc"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 298,
+   "fh": 333,
+   "anchor": [
+    125,
+    328
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenerOfRot_defeat.png",
+   "sha1": "6fdd912c5412aa29"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 303,
+   "fh": 336,
+   "anchor": [
+    128,
+    329
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenerOfRot_hurt.png",
+   "sha1": "36132b081999abb3"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 266,
+   "fh": 345,
+   "anchor": [
+    128,
+    333
+   ],
+   "unit": 316.0446428571429,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gardenerOfRot_idle.png",
+   "sha1": "1d72156ad1560efb"
+  }
+ },
+ "scale": 1.0,
+ "unit": 316.0446428571429,
+ "origin": "final-enemies",
+ "slot": 1210
+}

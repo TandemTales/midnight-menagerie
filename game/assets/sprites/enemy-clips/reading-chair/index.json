@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 270,
+   "fh": 277,
+   "anchor": [
+    150,
+    272
+   ],
+   "unit": 233.6595744680851,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_readingChair_attack.png",
+   "sha1": "a771b5d418b01dc7"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 336,
+   "fh": 278,
+   "anchor": [
+    190,
+    273
+   ],
+   "unit": 233.6595744680851,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_readingChair_defeat.png",
+   "sha1": "458b3fb0f3b3ea2c"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 270,
+   "fh": 254,
+   "anchor": [
+    121,
+    249
+   ],
+   "unit": 233.6595744680851,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_readingChair_hurt.png",
+   "sha1": "8253e0d3be80d647"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 259,
+   "fh": 254,
+   "anchor": [
+    125,
+    248
+   ],
+   "unit": 233.6595744680851,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_readingChair_idle.png",
+   "sha1": "15a2be1459b61c81"
+  }
+ },
+ "scale": 1.0,
+ "unit": 233.6595744680851,
+ "origin": "final-enemies",
+ "slot": 703
+}

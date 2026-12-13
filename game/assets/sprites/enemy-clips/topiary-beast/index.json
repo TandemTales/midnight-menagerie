@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 344,
+   "fh": 296,
+   "anchor": [
+    211,
+    291
+   ],
+   "unit": 230.7659574468085,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_topiaryBeast_attack.png",
+   "sha1": "5ea0e5a9e0296360"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 305,
+   "fh": 306,
+   "anchor": [
+    135,
+    301
+   ],
+   "unit": 230.7659574468085,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_topiaryBeast_defeat.png",
+   "sha1": "4a574be1d406b588"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 274,
+   "fh": 266,
+   "anchor": [
+    137,
+    261
+   ],
+   "unit": 230.7659574468085,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_topiaryBeast_hurt.png",
+   "sha1": "8940ded256962f81"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 281,
+   "fh": 247,
+   "anchor": [
+    140,
+    242
+   ],
+   "unit": 230.7659574468085,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_topiaryBeast_idle.png",
+   "sha1": "7f687971008a57dc"
+  }
+ },
+ "scale": 1.0,
+ "unit": 230.7659574468085,
+ "origin": "final-enemies",
+ "slot": 502
+}

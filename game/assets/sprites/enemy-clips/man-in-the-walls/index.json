@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 376,
+   "fh": 415,
+   "anchor": [
+    183,
+    393
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_manInTheWalls_attack.png",
+   "sha1": "39b2bfc83985ba78"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 372,
+   "fh": 409,
+   "anchor": [
+    181,
+    390
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_manInTheWalls_cast.png",
+   "sha1": "edbd88a12b9d66a0"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 369,
+   "fh": 379,
+   "anchor": [
+    188,
+    372
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_manInTheWalls_defeat.png",
+   "sha1": "85dad20dfd5041a5"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 362,
+   "fh": 377,
+   "anchor": [
+    181,
+    372
+   ],
+   "unit": 366.95348837209303,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_manInTheWalls_hurt.png",
+   "sha1": "51eecf4a67882a2e"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 363,
+   "fh": 383,
+   "anchor": [
+    181,
+    376
+   ],
+   "unit": 366.95348837209303,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_manInTheWalls_idle.png",
+   "sha1": "a9bcee8e724b5f55"
+  }
+ },
+ "scale": 1.0,
+ "unit": 366.95348837209303,
+ "origin": "final-enemies",
+ "slot": 1311
+}
