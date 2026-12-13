@@ -66,7 +66,9 @@ export function rootFan(t, mr, n, rot = 0, lam = 1) {
       const k1 = (a - k1c) / 0.10, k2 = (a - k2c) / 0.08, fl = Math.max(1 - (a - 0.30) / 0.35, 0);
       return wb * (1 - 0.80 * a / L) * (1 + 0.30 * Math.max(1 - k1 * k1, 0) + 0.22 * Math.max(1 - k2 * k2, 0) + 0.9 * fl * fl) * Math.min(Math.max((L - a) * 4 / L, 0), 1);
     };
-    const at = (al, off) => { const a = Math.min(Math.max(al, 0), L), o = off + bw * a * a / L; return [dx * al + nx * o, dy * al + ny * o]; };
+    /* (171h B: and its slow meander, as the floor draws it) */
+    const ma = 0.040 * (fk === 0 || fk === 4 ? 2 : 1);
+    const at = (al, off) => { const a = Math.min(Math.max(al, 0), L), o = off + bw * a * a / L + ma * Math.sin(12.0 * a + 6.283 * hk) * Math.min(Math.max(8 * a - 2.16, 0), 1); return [dx * al + nx * o, dy * al + ny * o]; };
     const pts = [], w = [];
     for (let i = 0; i <= 16; i++) { const a = 0.27 + (L - 0.27) * i / 16; pts.push(turn(at(a, 0))); w.push(wdf(a)); }
     /* the fork, a branch 23 degrees off it from 0.42-0.54 of its length --

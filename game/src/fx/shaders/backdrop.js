@@ -21156,7 +21156,14 @@ void main(){
           float al = dot(vm, dir);
           float a = clamp(al, 0.0, L);
           float bwH = fract(hk*5.9);
-          float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL;
+          /* (ROUND 61 REPAIR 171h B -- 171g's judges: "one root rod still
+             runs straight and long across the grass", "roots that taper,
+             curve and dip into the turf ... instead of straight sticks". Over
+             its bow a slow MEANDER, a wave of its own by its hash once it is
+             clear of the foot -- twice as deep on the outer two, whose bow
+             lies away from the eye and is foreshortened on the screen) */
+          float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL
+                    - 0.040*(1.0 + abs(s1 + s4 - 1.0))*sin(12.0*a + 6.283*hk)*clamp(8.0*a - 2.16, 0.0, 1.0);
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
           float fl = max(1.0 - (a - 0.30)/0.35, 0.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
@@ -21208,7 +21215,11 @@ void main(){
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
             r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
-            r171fK = bC ? 0.0 : clamp(1.0 + 2.857*iL*(a - (uB ? af + LB : L)), 0.0, 1.0);   // (171g B: over its last third)
+            /* (171h B: and it DIVES -- under the turf for a hand's
+               length past its fork, or halfway along the fork, and up again;
+               its end gone under for good over its last seventh) */
+            r171fK = bC ? 0.0 : max(clamp(1.0 + (uB ? 12.5 : 6.67)*iL*(a - (uB ? af + LB : L)), 0.0, 1.0),
+                                    clamp(2.5 - 40.0*abs(a - (uB ? af + 0.45*LB : L*(0.62 + 0.04*hk))), 0.0, 1.0));   // (171g B: over its last third -- 171h B: its last seventh, and the dive)
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
