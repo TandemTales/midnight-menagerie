@@ -21366,7 +21366,7 @@ void main(){
           vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - (0.45 - 0.25*clamp(-nx, 0.0, 1.0))*fur)*(1.0 + 0.35*clamp(1.0 - 5.0*abs(fract(fu) - 0.5), 0.0, 1.0))
                      *(vec3(0.94, 0.90, 0.84) + vec3(0.16, 0.20, 0.26)*clamp(0.5 + 0.5*nx, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it; 171g D: its hue toward the headstones', a grey-brown, its furrows a step less deep)
                      *(1.0 + vec3(1.05, 1.15, 1.42)*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon -- 171g D: a cool moon-lifted grey-brown, the headstones' lit side; and its shadow side lifted a step, which sat under the turf's darkest at the gate)
-          vec3 stC = mix(bT ? topC : max(sideC, vec3(0.0250, 0.0166, 0.0094)), vec3(0.0507, 0.0468, 0.0407)*(0.88 + 0.12*dn.y), lip);
+          vec3 stC = mix(bT ? topC : max(sideC, vec3(0.0250, 0.0166, 0.0094)), vec3(0.0507, 0.0468, 0.0407)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
              side only and never at its foot, which goes into the turf) */

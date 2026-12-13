@@ -256,13 +256,16 @@ export function placeStumps(placed, lens, walk = { x: 0, hw: 0 }, aspect = 1.6, 
   for (const s1 of [-1, 1]) {
     const As = best(s1, [1.0, 0.85], 0, 5);
     if (!As.length) continue;
-    /* (0.7 of the larger wherever the lawn takes it; 0.55 only where not) */
-    let Bs = best(-s1, [0.7], 1, 4);
+    /* (0.7 of the larger wherever the lawn takes it; 0.55 only where not --
+       171h C, 171g's judges: the gate's left stump "small, grey and dim,
+       nearly lost in the dark left lawn": as large as the first, or 0.85,
+       where the open lawn takes it, before 0.7) */
+    let Bs = best(-s1, [1.0, 0.85, 0.7], 1, 4);
     if (!Bs.some((b) => Math.abs(b.sy - As[0].sy) >= 0.06)) Bs = best(-s1, [0.55], 1, 4);
     for (const A of As.slice(0, 60)) {
       let sc = A.score, B = null;
       for (const b of Bs) {
-        if (b.size > 0.75 * A.size || Math.abs(b.sy - A.sy) < 0.06 || Math.abs(b.dw - A.dw) < 0.35) continue;
+        if (b.size > A.size || Math.abs(b.sy - A.sy) < 0.06 || Math.abs(b.dw - A.dw) < 0.35) continue;
         const v = A.score + b.score + 4 + (b.mirror === A.mirror ? 0.3 : 0);
         if (v > sc) { sc = v; B = b; }
         break;   // (sorted: the first that may stand beside it is its best)
