@@ -566,7 +566,7 @@ class MockCombat {
       const type = profile.type || types[this.rng.int(types.length)];
       /* The SAME SHAPE the engine pushes in `playCard` — id, type, uid, name,
          seat and the PRINTED cost. It used to be `{id, type}`, which is the
-         mock-drift class: an enemy reading `p.cost` (the Inkblot Oracle reads
+         mock-drift class: an enemy reading `p.cost` (the Black Ink Manuscript reads
          exactly that) would have seen `undefined` here and NaN'd in silence
          while this suite stayed green. `cost` cycles 0..2 so a suite that keys
          off "the most expensive Trick played" has something to find. */

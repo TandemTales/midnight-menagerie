@@ -218,37 +218,37 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-graveyard-bark', [say('The Groundskeeper of Names', 'I remember the small names, too.')], 'The Groundskeeper remains intent on remembering.')],
   }),
 
-  'study-library': region('study-library', 'The Grand Study and Library', 'The Archivist', {
+  'study-library': region('study-library', 'The Grand Study and Library', 'The Librarian's Desk', {
     arrival: scene('NR-study-library-arrival', [
       'A quill labels a stack TOO MANY BOOKS. It opens a new book called Labels I Have Made.',
       'A second quill starts a book about the first quill.',
       say('priya', 'We should leave before they need a sequel.'),
     ], 'The Library keeps producing more records of its own records.'),
     before: scene('NR-study-library-before', [
-      say('The Archivist', 'Your request has been filed.'),
+      say('The Librarian's Desk', 'Your request has been filed.'),
       'They check a drawer marked THINGS THAT WILL WAIT. It will not quite close.',
       say('samir', 'That drawer looks impatient.'),
-      say('The Archivist', 'A popular category.'),
-    ], 'The Archivist has filed requests where they can wait indefinitely.'),
+      say('The Librarian's Desk', 'A popular category.'),
+    ], 'The Librarian's Desk has filed requests where they can wait indefinitely.'),
     after: scene('NR-study-library-after', [
-      'The Archivist empties a drawer and writes I WAS WRONG on its front.',
-      say('The Archivist', 'A small drawer should—'),
+      'The Librarian's Desk empties a drawer and writes I WAS WRONG on its front.',
+      say('The Librarian's Desk', 'A small drawer should—'),
       'They look at the pile of unanswered return requests.',
-      say('The Archivist', 'A cupboard.'),
+      say('The Librarian's Desk', 'A cupboard.'),
       'The requests move into the outgoing tray. It needs a second tray.',
-    ], 'The Archivist moves return requests out of storage and into the outgoing tray.'),
+    ], 'The Librarian's Desk moves return requests out of storage and into the outgoing tray.'),
     repeatBefore: scene('NR-study-library-before-repeat', [
       'The outgoing requests remain in their tray. A tower of unsorted books has filled the aisle.',
-      say('The Archivist', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
+      say('The Librarian's Desk', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
       'They stretch a red ribbon across the remaining gap.',
-    ], 'The return requests remain outgoing. The Archivist now blocks an aisle crowded with unsorted books.'),
-    repeatAfter: scene('NR-study-library-after-repeat', ['The Archivist adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
+    ], 'The return requests remain outgoing. The Librarian's Desk now blocks an aisle crowded with unsorted books.'),
+    repeatAfter: scene('NR-study-library-after-repeat', ['The Librarian's Desk adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
     clues: [
       clue('NR-study-library-clue-1', 'A circle of cards', ['One card says HAS A FAMILY: SEE LOST. A second says LOST: SEE ARRIVED ALONE.'], ['ARRIVED ALONE points back to HAS A FAMILY. There is no card for RETURN.', say('maya', 'Read them in the other direction. Same circle.')], 'The filing system sends evidence of a family back into the lost category.'),
       clue('NR-study-library-clue-2', 'The reply in the seam', ['A folded letter says PLEASE RETURN OUR ANIMAL. Something is tucked into its seam.'], ['The tucked note reads HOME CONFIRMED. It has never been attached to the request.'], 'A confirmed home was recorded separately from the unanswered request.', undefined, true),
       clue('NR-study-library-clue-3', 'The repair shelf', ['A book with a crooked spine has a carefully mended cover. Its crooked spine remains.'], ['A repair note says OPENED COMFORTABLY. NO FURTHER WORK.', say('eli', 'I want to meet whoever fixed this.')], 'A repair was completed without making the book identical to its neighbours.'),
     ],
-    barks: [scene('NR-study-library-bark', [say('The Archivist', 'Upset. Very upset. I need another divider.')], 'The Archivist attempts to file an emotion.')],
+    barks: [scene('NR-study-library-bark', [say('The Librarian's Desk', 'Upset. Very upset. I need another divider.')], 'The Librarian's Desk attempts to file an emotion.')],
   }),
 
   'attic-observatory': region('attic-observatory', 'The Moonlit Attic and Observatory', 'The Watcher in the Rafters', {

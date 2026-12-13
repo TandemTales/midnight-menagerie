@@ -14,7 +14,7 @@
  * temptation, not tricking the player with missing information."
  *
  * There is no engine surface for an enemy to stop the fight and ask a question —
- * the Bookwyrm, the Great Orrery and the Watcher's Tug all hit that wall and all
+ * the Book Cart, the Great Orrery and the Watcher's Tug all hit that wall and all
  * three had to be resolved by a printed rule instead. Here it is not a wall at
  * all, because the game already has a thing that means "an offer, on the table,
  * with its whole cost written on it, which you may take or leave":
@@ -558,7 +558,7 @@ export const gobletGeist = {
    * FLAGGED at turn end and PAID at its own turn start, because the engine wipes
    * every enemy's Guard at the start of that enemy's turn — Guard banked in
    * `onPlayerTurnEnd` is erased three steps later without ever having stopped
-   * anything. The Bookmark Imp lost its 7 Guard the same way.
+   * anything. The Whispering Books lost its 7 Guard the same way.
    */
   onPlayerTurnEnd(c) { if (takeBack(c)) mem(c).refused = true; },
   onTurnStart(c) {

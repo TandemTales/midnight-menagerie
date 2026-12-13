@@ -3173,7 +3173,7 @@ export class CombatEngine {
        stall AGAINST the Kids -- every enemy gained Strength, and from
        2026-10-02 every Kid lost growing Courage -- and the run gate recorded
        what that meant: of the fights that ran past turn 30, all but one were
-       LOST. A fight still has to END (seed 371416's Archivist sat at the
+       LOST. A fight still has to END (seed 371416's Librarian's Desk sat at the
        200-turn ceiling, every Attack Filed into its Guard, every hit on the Kid
        prevented by Ghoststep), so the house now ends it in the player's
        favour: each enemy loses 3% of its own maximum Courage times the turns
@@ -3407,11 +3407,11 @@ export class CombatEngine {
       // 3. announce
       /* `cost` is the PRINTED cost (`baseCost`), not `costOf(card)`, and the
        * difference is the whole reason it is recorded here rather than read
-       * back off the discard pile afterwards. The Inkblot Oracle reflects "the
+       * back off the discard pile afterwards. The Black Ink Manuscript reflects "the
        * highest printed Nerve cost Trick played that turn" (study-library §16),
        * and the Library is also the region that makes Tricks cost MORE —
        * a Corrected 1-Nerve Trick would otherwise echo as a 2-Nerve one and the
-       * Oracle's intent would be a number the player cannot derive. -1 (X) and
+       * Manuscript's intent would be a number the player cannot derive. -1 (X) and
        * -2 (unplayable) reach content as-is; clamping is the reader's call. */
       const rec = {
         id: card.id, type: card.type, uid: card.uid, name: card.name,

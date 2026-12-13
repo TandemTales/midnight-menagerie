@@ -1,14 +1,14 @@
 /**
- * The Archivist — the Grand Study and Library boss. OWNER: enemies.
+ * The Librarian's Desk — the Grand Study and Library boss. OWNER: enemies.
  * Source of truth: docs/design/regions/07-study-library.md §17–§35, §46–§48.
  *
- * "The Archivist does not consider Crinkle a prisoner. It considers Crinkle
- * PART OF THE COLLECTION. That distinction means everything to The Archivist
+ * "The Librarian's Desk does not consider Crinkle a prisoner. It considers Crinkle
+ * PART OF THE COLLECTION. That distinction means everything to The Librarian's Desk
  * and nothing to Crinkle." (§17.)
  *
  * The Keeper's argument again, ten wings early, with the word "safe" swapped
  * for the word "catalogued" — and §58's closing line is the whole region:
- * "The Archivist knows almost everything about Crinkle. It still does not
+ * "The Librarian's Desk knows almost everything about Crinkle. It still does not
  * understand what Crinkle wants."
  *
  * ── THE CATALOGUE IS A RESOURCE, NOT A PUNISHMENT METER ─────────────────────
@@ -17,7 +17,7 @@
  * must get right:
  *
  *   "Suppose all three categories become Filed during one enormous turn. The
- *   Archivist can process only ONE next turn. The other two remain Filed. While
+ *   Librarian's Desk can process only ONE next turn. The other two remain Filed. While
  *   they remain Filed, the player can continue playing those Trick types
  *   WITHOUT ADDING MORE ENTRIES. This means deliberately overwhelming The
  *   Catalogue can be strategically excellent."
@@ -56,7 +56,7 @@ const REGION = 'study-library';
  * boss-ladder pass.
  *
  * With one constant doing both jobs, `phaseAt(c, 195, 200)` returned 195 — so
- * The Archivist turned to phase two after FIVE Courage of a two-hundred pool,
+ * The Librarian's Desk turned to phase two after FIVE Courage of a two-hundred pool,
  * 2.5% in, instead of the 56.5% the chapter asks for. Not dead on arrival like
  * the Groundskeeper, but near enough that phase one was five damage long.
  * Final Edition fired at 75 of 200 (37.5%) instead of the authored 21.7%.
@@ -125,7 +125,7 @@ function tabsOf(c, seat) {
  * wrote -1 for "Filed", which the counter row under the Courage bar would have
  * drawn as a literal "-1" next to three honest numbers. Full is both true and
  * readable: the tab is at its limit and will take nothing more until the
- * Archivist gets to it, which is exactly what the House Rule says in words.
+ * Librarian's Desk gets to it, which is exactly what the House Rule says in words.
  */
 function showTabs(c) {
   const t = tabs(c, c.player);
@@ -135,7 +135,7 @@ function showTabs(c) {
 /**
  * §18: "Whenever the player plays a Trick, add 1 Catalogue Entry to the
  * matching tab. At 4 Entries that tab becomes Filed. A FILED TAB CANNOT GAIN
- * ADDITIONAL ENTRIES until The Archivist processes it."
+ * ADDITIONAL ENTRIES until The Librarian's Desk processes it."
  *
  * That last sentence is §23's exploit and is the reason for the early return.
  */
@@ -156,9 +156,9 @@ function filedCount(c) {
 }
 
 /* ══ the boss ════════════════════════════════════════════════════════════════ */
-export const archivist = {
-  id: 'the-archivist',
-  name: 'The Archivist',
+export const librariansDesk = {
+  id: 'librarians-desk',
+  name: "The Librarian's Desk",
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -167,7 +167,7 @@ export const archivist = {
   palette: ['#e8dfc8', '#8a6a2f', '#241f18'],
   shape: { body: 'tall-thin', limbs: 6, eyes: 4 },
   scale: 1.9,
-  lore: 'A tall figure in layered paper robes. Its head is an old brass library lamp ringed with floating spectacles, and a dozen mechanical hands file, stamp and shelve around it without ever stopping.',
+  lore: 'A large formal desk with a powerful presence behind it that you never see. Pens write, stamps fall, cards sort themselves and books slam shut, and now and then the chair rolls back as though someone has just stood up.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -192,7 +192,7 @@ export const archivist = {
 
   /**
    * §27's Misfiled, and §48's party rule: "each player receives at most one
-   * Misfiled Trick per round. With four players, The Archivist marks only two
+   * Misfiled Trick per round. With four players, The Librarian's Desk marks only two
    * players each round and alternates targets. This prevents excessive UI
    * clutter."
    *
@@ -240,7 +240,7 @@ export const archivist = {
   onPlayerTurnEnd(c) { unfile(c, c.player); },
 
   /**
-   * §19: "At the beginning of The Archivist's turn, if one or more tabs are
+   * §19: "At the beginning of The Librarian's Desk's turn, if one or more tabs are
    * Filed, process the tab that became Filed FIRST. Only one tab is processed
    * per enemy turn during phase one. After processing, reset that tab to 0.
    * OTHER FILED TABS REMAIN WAITING."
@@ -249,7 +249,7 @@ export const archivist = {
    * shift of one step rather than of one turn.
    *
    * Offensive Works grants "its next damaging move deals 4 additional damage".
-   * Run from the Archivist's own `onTurnStart` that lands INSIDE the enemy
+   * Run from the Librarian's Desk's own `onTurnStart` that lands INSIDE the enemy
    * phase — after the move was committed and its intent drawn at player-turn
    * start — so the boss showed a 12 and hit for 16. The intent audit caught it
    * 44 times across two enemies and a third of a Living Index fight.
@@ -257,7 +257,7 @@ export const archivist = {
    * Filing at step 4 of the player's turn puts every consequence — the Guard,
    * the Citation, the sharper next hit, and Cross Reference itself — in front
    * of the player BEFORE they commit the turn that has to answer it. It also
-   * reads better than the chapter's wording: the Archivist does its paperwork
+   * reads better than the chapter's wording: the Librarian's Desk does its paperwork
    * while you are deciding, and you watch it happen.
    */
   /** §32: "While Overwhelmed: take 20 percent additional damage." */
@@ -266,9 +266,9 @@ export const archivist = {
   moves: {
     /* ── phase one (§24) ──────────────────────────────────────────────────── */
     'paper-cutter': {
-      id: 'paper-cutter', name: 'Paper Cutter', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'paper-cutter', name: 'Letter Opener', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + punch(c),
-      tell: 'A guillotine arm comes down out of the robes.',
+      tell: 'A letter opener lifts off the blotter and comes down.',
       effect(c) { const d = 8 + punch(c); spendOffensive(c); hitPlayer(c, d); },
     },
     'stamp-of-approval': {
@@ -294,9 +294,9 @@ export const archivist = {
       },
     },
     reorganize: {
-      id: 'reorganize', name: 'Reorganize', intent: Intent.DEFEND, block: 8,
+      id: 'reorganize', name: 'Sort the Cards', intent: Intent.DEFEND, block: 8,
       blockFn: (c) => (tidy(c) ? 13 : 8),
-      tell: 'It puts the drawers back in an order only it understands.',
+      tell: 'The cards sort themselves into an order only it understands.',
       effect(c) {
         /* "Reduce the highest NON-FILED Catalogue counter by 1. If every tab is
            either at 0 or Filed: gain 13 Guard instead." */
@@ -375,8 +375,8 @@ export const archivist = {
       },
     },
     'reshelve-everything': {
-      id: 'reshelve-everything', name: 'Reshelve Everything', intent: Intent.DEBUFF,
-      tell: 'Every drawer in the room slides one notch.',
+      id: 'reshelve-everything', name: 'Slam the Books Shut', intent: Intent.DEBUFF,
+      tell: 'Every book on the desk slams shut at once.',
       effect(c) {
         /* "Each non-Filed Catalogue counter moves 1 step TOWARD 2. 0 becomes 1.
            1 becomes 2. 2 remains 2. THIS CANNOT DIRECTLY FILE A CATEGORY." —
@@ -396,7 +396,7 @@ export const archivist = {
     /* ── §32's rare move ──────────────────────────────────────────────────── */
     'cross-reference': {
       id: 'cross-reference', name: 'Cross Reference', intent: Intent.DEFEND, block: 15,
-      tell: 'Every hand it has stops at once. It has found a contradiction.',
+      tell: 'Every pen on the desk stops at once. It has found a contradiction.',
       effect(c) {
         const m = mem(c);
         c.block(c.self, 15);
@@ -569,10 +569,10 @@ function correctFrom(c, pile, want) {
   if (!list.length) return 0;
   const pool = list.slice(0, pile === 'draw' ? want : list.length);
   /* CAPPED, and it was not. `correct()` takes a cap and defaults it to
-     Infinity, and the Quill Clerk - the enemy that INTRODUCES Correction -
+     Infinity, and the Loose Pages - the enemy that INTRODUCES Correction -
      passes `flag(c, 'maxCorrections', 2)` because its chapter says "Maximum two
-     Corrected Tricks can exist from one Quill Clerk" (§, line 206). The
-     Archivist passed nothing, so the boss that processes the mechanic hardest
+     Corrected Tricks can exist from one Loose Pages" (§, line 206). The
+     Librarian's Desk passed nothing, so the boss that processes the mechanic hardest
      was the only source that never bounded it.
 
      That is why his fight is LONG rather than expensive. Corrected costs 1
@@ -584,7 +584,7 @@ function correctFrom(c, pile, want) {
      priced out of their own hand, and each Correction bought him the turns to
      apply the next one.
 
-     4 rather than the Clerk's 2: he is a boss with three tabs and a phase-two
+     4 rather than the Pages's 2: he is a boss with three tabs and a phase-two
      application of three at once, so 2 would erase the mechanic. Same number
      the Watcher's `web()` uses for the same reason. */
   const took = correct(c, c.player, pool.map(x => x.uid).slice(0, want),
@@ -622,4 +622,4 @@ function announceCatalogue(c) {
   });
 }
 
-export const STUDY_LIBRARY_BOSSES = [archivist];
+export const STUDY_LIBRARY_BOSSES = [librariansDesk];

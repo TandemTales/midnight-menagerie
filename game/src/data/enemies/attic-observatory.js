@@ -453,7 +453,7 @@ function announceEye(c) {
 // 4. Cobweb Bundle — the awkward card you can see coming (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Unlike the Quill Clerk, Cobweb Bundle is less about punishment and more
+ * "Unlike the Loose Pages, Cobweb Bundle is less about punishment and more
  * about forecasting which future card will be awkward." (§6.)
  *
  * Web Ahead names the top of the draw pile, which is the difference: you are

@@ -302,8 +302,8 @@ function announceOssuary(c) {
 
 /* ══ Big Scare 3 — The Coffin Collector (§15) ════════════════════════════════
  *
- * §15's design principle, quoted because it is the same one the Bookwyrm was
- * built on: "Like Bookwyrm, the player chooses what is temporarily removed. The
+ * §15's design principle, quoted because it is the same one the Book Cart was
+ * built on: "Like the Book Cart, the player chooses what is temporarily removed. The
  * game creates sacrifice decisions WITHOUT RANDOMLY DELETING the key card a
  * build depends on."
  *

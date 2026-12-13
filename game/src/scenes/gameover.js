@@ -75,7 +75,7 @@ const KILLERS = {
   'kitchens-cellars': 'the Confectioner',
   'greenhouse': 'the Carnivorous Conservatory',
   'graveyard': 'the Groundskeeper of Names',
-  'study-library': 'the Archivist',
+  'study-library': "the Librarian's Desk",
   'attic-observatory': 'the Watcher in the Rafters',
   'lampworks': 'the Lamplighter',
   'ballroom': 'the Master of Revels',

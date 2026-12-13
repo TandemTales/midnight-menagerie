@@ -64,7 +64,7 @@ export const LAMPWORKS_STATUSES = [
      * player turn deals 50 percent damage."
      *
      * PER TURN, so the allowance is a field on the actor cleared by the Ghost's
-     * own `onPlayerTurnStart` — the Paper Knight's Folded, one region back, and
+     * own `onPlayerTurnStart` — the Rolling Ladder's Locked, one region back, and
      * for the same reason: `modifyDamageTaken` and `onAttacked` are two hook
      * invocations that have to agree about one allowance, and `ctx.owner` is
      * the only thing both are handed.
