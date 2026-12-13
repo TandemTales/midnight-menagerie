@@ -84,26 +84,26 @@ export const AFTERCARE = Object.freeze({
 
   'kitchens-cellars': care('AFTER-kitchens-cellars', 'One plain spoon', [
     'The Recipe Board pins the handle of a plain spoon. A bowl of soup waits nearby.',
-    'The Confectioner reaches for its icing bag.',
-  ], 'A plain spoon is caught under the Recipe Board. The Confectioner is considering icing it.', [
+    'The Oven Maw reaches for its icing bag.',
+  ], 'A plain spoon is caught under the Recipe Board. The Oven Maw is considering icing it.', [
     choice('AFTER-kitchens-cellars-spoon', 'Put the plain spoon beside the bowl.', [
-      'You ease the spoon from under the board and put it beside the bowl. The Confectioner gives the soup one careful stir.',
-      say('The Confectioner', 'No lumps. No sprinkles. Remarkable.'),
+      'You ease the spoon from under the board and put it beside the bowl. The Oven Maw gives the soup one careful stir.',
+      say('The Oven Maw', 'No lumps. No sprinkles. Remarkable.'),
       'It sets the icing bag down and places the plain spoon safely apart from the decorations.',
-    ], 'You put the spoon by the soup. The Confectioner used it and decided to keep it plain.'),
+    ], 'You put the spoon by the soup. The Oven Maw used it and decided to keep it plain.'),
     choice('AFTER-kitchens-cellars-ask', 'Ask, “Who ordered the soup?”', [
       'A tiny whisk rises from behind the bowl. A mouse in a chef’s hat steps out.',
-      say('The Confectioner', 'Ah. My supervisor.'),
+      say('The Oven Maw', 'Ah. My supervisor.'),
       'The mouse points its whisk at the icing bag. Then at the cupboard.',
-      'The Confectioner puts the icing away, frees the plain spoon, and stirs. The mouse tastes one drop and nods.',
-      say('The Confectioner', 'A good review. You should have seen the face it made at my lemon gravy.'),
+      'The Oven Maw puts the icing away, frees the plain spoon, and stirs. The mouse tastes one drop and nods.',
+      say('The Oven Maw', 'A good review. You should have seen the face it made at my lemon gravy.'),
     ], 'You asked who ordered the soup. A mouse chef directed the Confectioner to put away the icing and use the spoon plain.'),
     choice('AFTER-kitchens-cellars-watch', 'Watch the spoon for a moment.', [
-      'You wait. The Confectioner shifts the board and lifts the spoon with the hand that was reaching for the icing.',
+      'You wait. The Oven Maw shifts the board and lifts the spoon with the hand that was reaching for the icing.',
       'It tries one stir. Then another.',
-      say('The Confectioner', 'Keep this one. We may need to stir something.'),
+      say('The Oven Maw', 'Keep this one. We may need to stir something.'),
       'It leaves the spoon plain and puts the icing aside.',
-    ], 'You watched. The Confectioner discovered that the plain spoon worked and left it that way.'),
+    ], 'You watched. The Oven Maw discovered that the plain spoon worked and left it that way.'),
   ]),
 
   greenhouse: care('AFTER-greenhouse', 'The light over there', [

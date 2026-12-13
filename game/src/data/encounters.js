@@ -455,8 +455,8 @@ const SQ = [
 const KC = [
   // ── Early: one lesson each, in the order the design introduces them ───────
   {
-    id: 'kc-1', region: 'kitchens-cellars', tier: 'early', name: 'Kitchen Imp',
-    members: [m('kitchen-imp')],
+    id: 'kc-1', region: 'kitchens-cellars', tier: 'early', name: 'Dish Stack',
+    members: [m('dish-stack')],
     teaches: 'A visible, temporary modification to a familiar attack. You get a turn to plan against it.',
   },
   {
@@ -470,21 +470,27 @@ const KC = [
     teaches: 'Introduces splitting. Killing it cleanly from above 16 is worth more than killing it efficiently.',
   },
   {
-    id: 'kc-4', region: 'kitchens-cellars', tier: 'early', name: 'Rising Batter',
-    members: [m('rising-batter')],
-    teaches: 'Introduces escalation that changes behaviour, not just numbers.',
+    /* FINAL ROSTER 2026-12-12: the solo Rising Batter (40) became the new Rolling Pin
+       (30), so the new regular has an early formation. The Batter still meets the
+       player in the standard pool, kc-8. */
+    id: 'kc-4', region: 'kitchens-cellars', tier: 'early', name: 'Rolling Pin',
+    members: [m('rolling-pin')],
+    teaches: 'A plain cycle that ends in a puff of flour: the first Sticky can come from an attack, not only a Jar.',
   },
 
   // ── Standard ──────────────────────────────────────────────────────────────
   {
-    id: 'kc-5', region: 'kitchens-cellars', tier: 'standard', name: 'Kitchen Imp + Jam Jar',
-    members: [m('kitchen-imp'), m('jam-jar')],
+    id: 'kc-5', region: 'kitchens-cellars', tier: 'standard', name: 'Dish Stack + Jam Jar',
+    members: [m('dish-stack'), m('jam-jar')],
     teaches: 'Simple pressure plus tempo interference.',
   },
   {
-    id: 'kc-6', region: 'kitchens-cellars', tier: 'standard', name: 'Dough Blob + Kitchen Imp',
-    members: [m('dough-blob'), m('kitchen-imp')],
-    teaches: 'The Imp pressures you while the Blob threatens to multiply.',
+    /* FINAL ROSTER 2026-12-12: the Dish Stack (29) handed this slot to the Rolling Pin
+       (30), +1 Courage, so the new regular has a standard formation. The Dish Stack
+       still opens in kc-1 and fights in kc-5. */
+    id: 'kc-6', region: 'kitchens-cellars', tier: 'standard', name: 'Dough Blob + Rolling Pin',
+    members: [m('dough-blob'), m('rolling-pin')],
+    teaches: 'The Pin pressures you and floors your deck with Sticky while the Blob threatens to multiply.',
   },
   {
     id: 'kc-7', region: 'kitchens-cellars', tier: 'standard', name: 'Candy Clump + Jam Jar',
@@ -499,9 +505,9 @@ const KC = [
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'kc-9', region: 'kitchens-cellars', tier: 'advanced', name: 'Candy Clump + Kitchen Imp',
-    members: [m('candy-clump'), m('kitchen-imp')],
-    teaches: 'Killing the Imp may hand its utensil straight to the Clump.',
+    id: 'kc-9', region: 'kitchens-cellars', tier: 'advanced', name: 'Candy Clump + Dish Stack',
+    members: [m('candy-clump'), m('dish-stack')],
+    teaches: 'Killing the Dish Stack may hand its piece of crockery straight to the Clump.',
   },
   {
     id: 'kc-10', region: 'kitchens-cellars', tier: 'advanced', name: 'Dough Blob + Candy Clump',
@@ -515,8 +521,8 @@ const KC = [
   },
   {
     id: 'kc-12', region: 'kitchens-cellars', tier: 'advanced',
-    name: 'Rising Batter + Kitchen Imp + Jam Jar',
-    members: [m('rising-batter'), m('kitchen-imp'), m('jam-jar')],
+    name: 'Rising Batter + Dish Stack + Jam Jar',
+    members: [m('rising-batter'), m('dish-stack'), m('jam-jar')],
     teaches: 'High tempo. Pressure on the Batter, small repeated hits, and Sticky throughout.',
   },
   {
@@ -534,9 +540,9 @@ const KC = [
 
   // ── Big Scares ────────────────────────────────────────────────────────────
   {
-    id: 'kc-scare-oven', region: 'kitchens-cellars', tier: 'elite', name: 'The Oven Maw',
-    members: [m('oven-maw'), m('dough-blob'), m('jam-jar')],
-    teaches: 'Kill the ingredients, hit the Oven, or let it take one away and deal with what comes back.',
+    id: 'kc-scare-oven', region: 'kitchens-cellars', tier: 'elite', name: 'The Hungry Dumbwaiter',
+    members: [m('hungry-dumbwaiter'), m('dough-blob'), m('jam-jar')],
+    teaches: 'Kill the ingredients, hit the Dumbwaiter, or let it send one down the shaft and deal with what comes back.',
   },
   {
     id: 'kc-scare-golem', region: 'kitchens-cellars', tier: 'elite', name: 'The Sugar Golem',
@@ -545,15 +551,15 @@ const KC = [
   },
   {
     id: 'kc-scare-poltergeist', region: 'kitchens-cellars', tier: 'elite',
-    name: 'The Pantry Poltergeist',
-    members: [m('pantry-poltergeist')],
-    teaches: 'Variable but never opaque — the objects are visible and each one is one line of rules.',
+    name: 'The Clockwork Mixer',
+    members: [m('clockwork-mixer')],
+    teaches: 'Variable but never opaque — the attachments are visible and each one is one line of rules.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'kc-boss', region: 'kitchens-cellars', tier: 'boss', name: 'The Confectioner',
-    members: [m('confectioner')],
+    id: 'kc-boss', region: 'kitchens-cellars', tier: 'boss', name: 'The Oven Maw',
+    members: [m('oven-maw')],
     teaches: 'Read the Recipe Board. Hurt it hard enough in one turn and the last Ingredient is spilled.',
   },
 ];

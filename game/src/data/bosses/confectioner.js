@@ -1,5 +1,9 @@
 /**
- * The Confectioner — the Kitchens and Cellars boss. OWNER: enemies.
+ * The Oven Maw — the Kitchens and Cellars boss. OWNER: enemies.
+ * (Final roster 2026-12-12: the design chapter's Confectioner. The id `oven-maw`
+ * passed here from the old elite, whose kit is the Hungry Dumbwaiter now; this
+ * file and its `confectioner` export keep their names so the import paths do not
+ * move. The recipe fight now reads as a furnace being fed.)
  * Source of truth: docs/design/regions/04-kitchens-cellars.md §15–§25.
  *
  * Taffy's thematic opposite. Taffy changes because Taffy wants to; the
@@ -200,7 +204,7 @@ function offendedBonus(c) { return cnt(c, 'offended') > 0 ? 3 : 0; }
 function rider(c) { return personalBonus(c) + offendedBonus(c) + bossDmg(c); }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The Dish
+// The Dish — what comes out of the Oven Maw
 // ─────────────────────────────────────────────────────────────────────────────
 export const dish = {
   id: 'dish',
@@ -214,7 +218,7 @@ export const dish = {
   palette: ['#f2e3c8', '#d09a5a', '#5c3a22'],
   shape: { body: 'sprawling', limbs: 2, eyes: 2 },
   scale: 0.85,
-  lore: 'Whatever was on the board, combined. It is very pleased to have been made.',
+  lore: 'What comes out of the Oven Maw: whatever was fed in, combined. It is very pleased to have been made.',
 
   onTurnStart(c) {
     const cream = (c.self.mem && c.self.mem.cream) || 0;
@@ -265,11 +269,11 @@ export const dish = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// The Confectioner
+// The Oven Maw (the chapter's Confectioner)
 // ─────────────────────────────────────────────────────────────────────────────
 export const confectioner = {
-  id: 'confectioner',
-  name: 'The Confectioner',
+  id: 'oven-maw',
+  name: 'The Oven Maw',
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -278,7 +282,7 @@ export const confectioner = {
   palette: ['#f5f0e6', '#c9a227', '#3b2f2a'],
   shape: { body: 'tall-thin', limbs: 6, eyes: 2 },
   scale: 1.5,
-  lore: 'A porcelain smile above a flour-covered apron, and arms long enough to reach every countertop at once.',
+  lore: 'A heavy cast-iron oven on clawed feet, with glowing eyes above the furnace door and fire showing between the bars of its grate.',
 
   onSpawn(c) {
     mem(c).phase = 1;
@@ -323,13 +327,13 @@ export const confectioner = {
   moves: {
     /* ── phase one ──────────────────────────────────────────────────────── */
     'add-ingredient': {
-      id: 'add-ingredient', name: 'Add Ingredient', intent: Intent.BUFF, block: 6,
-      tell: 'It reaches for something and sets it down on the board.',
+      id: 'add-ingredient', name: 'Something Goes In', intent: Intent.BUFF, block: 6,
+      tell: 'The furnace door opens a crack, and something is fed in.',
       effect(c) { c.block(c.self, 6); if (!cnt(c, 'offended')) addIngredient(c); },
     },
     'sugar-hook': {
-      id: 'sugar-hook', name: 'Sugar Hook', intent: Intent.ATTACK, damage: 11, hits: 1,
-      tell: 'One long arm comes around with a hook on the end of it.',
+      id: 'sugar-hook', name: 'Grate Bite', intent: Intent.ATTACK, damage: 11, hits: 1,
+      tell: 'The bars of its grate come down on you like teeth.',
       damageFn: (c) => 11 + rider(c),
       effect(c) { hitPlayer(c, 11 + rider(c)); spendPersonal(c); },
     },
@@ -345,8 +349,8 @@ export const confectioner = {
       },
     },
     'stir-everything': {
-      id: 'stir-everything', name: 'Stir Everything', intent: Intent.BUFF,
-      tell: 'It stirs whatever is nearest, briskly.',
+      id: 'stir-everything', name: 'Stoke the Coals', intent: Intent.BUFF,
+      tell: 'The coals shift and brighten behind the bars.',
       effect(c) {
         if (!cnt(c, 'offended')) addIngredient(c);
         const d = allies(c).find(a => isAlive(a) && a.defId === 'dish');
@@ -356,8 +360,8 @@ export const confectioner = {
 
     /* ── the turn ───────────────────────────────────────────────────────── */
     'enough-measuring': {
-      id: 'enough-measuring', name: 'Enough Measuring', intent: Intent.BUFF,
-      tell: 'It sweeps the whole board onto the floor. Something enormous starts bubbling behind it.',
+      id: 'enough-measuring', name: 'Full Blast', intent: Intent.BUFF,
+      tell: 'It throws the whole board into the fire. Something enormous starts roaring behind the door.',
       effect(c) {
         const m = mem(c);
         m.phase = 2;
@@ -373,20 +377,20 @@ export const confectioner = {
 
     /* ── phase two ──────────────────────────────────────────────────────── */
     'candy-cleaver': {
-      id: 'candy-cleaver', name: 'Candy Cleaver', intent: Intent.ATTACK, damage: 15, hits: 1,
-      tell: 'It brings something down that was never meant for this.',
+      id: 'candy-cleaver', name: 'Oven Door Slam', intent: Intent.ATTACK, damage: 15, hits: 1,
+      tell: 'The furnace door swings out and comes down like a portcullis.',
       damageFn: (c) => 15 + rider(c),
       effect(c) { hitPlayer(c, 15 + rider(c)); spendPersonal(c); },
     },
     'whisking-frenzy': {
-      id: 'whisking-frenzy', name: 'Whisking Frenzy', intent: Intent.ATTACK, damage: 4, hits: 4,
-      tell: 'Every arm at once, far too fast to follow.',
+      id: 'whisking-frenzy', name: 'Spitting Sparks', intent: Intent.ATTACK, damage: 4, hits: 4,
+      tell: 'Sparks spit out between the bars, far too fast to follow.',
       damageFn: (c) => 4 + rider(c),
       effect(c) { hitPlayer(c, 4 + rider(c), 4); spendPersonal(c); },
     },
     'toss-it-in': {
       id: 'toss-it-in', name: 'Toss It In', intent: Intent.BUFF, block: 5,
-      tell: 'It does not measure this one.',
+      tell: 'It does not measure this one. It just goes in the fire.',
       effect(c) { c.block(c.self, 5); if (!cnt(c, 'offended')) addIngredient(c); },
     },
     'no-recipe-needed': {
@@ -404,8 +408,8 @@ export const confectioner = {
     'lick-the-spoon': {
       // Intent.BUFF: there is no HEAL in the schema, and a healing enemy reads
       // as a buff to a player deciding whether to race it.
-      id: 'lick-the-spoon', name: 'Lick the Spoon', intent: Intent.BUFF,
-      tell: 'It tastes its own work and approves.',
+      id: 'lick-the-spoon', name: 'Banked Coals', intent: Intent.BUFF,
+      tell: 'It banks its coals and glows a little steadier.',
       effect(c) { c.heal(c.self, 8); },
     },
   },

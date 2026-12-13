@@ -113,11 +113,11 @@ async ([preheat]) => {
   const { C, en, RNG } = window.__K;
   const e = new C.CombatEngine({ rng: new RNG(11),
     player: { name: 'K', maxHp: 400, hp: 400, energyMax: 9, deck: [] },
-    enemies: [en.getEnemy('oven-maw'), en.getEnemy('dough-blob')] });
+    enemies: [en.getEnemy('hungry-dumbwaiter'), en.getEnemy('dough-blob')] });
   e.registerEnemies(en.ENEMY_LIST);
   await e.startCombat();
   const oven = e.enemies[0];
-  const defs = en.getEnemy('oven-maw').moves;
+  const defs = en.getEnemy('hungry-dumbwaiter').moves;
   const ctx = e.enemyCtx(oven, null);
   /* Drive the two moves directly, in the order §12's Behavior lists them, so
      the pair differs by exactly one Preheat and nothing else. */
@@ -242,8 +242,8 @@ async def main(a):
         for enc_id, seed, turns, hp, want, label in [
             ("kc-3", 3, 30, 400, ["doughling"], "a Dough Blob fight produces Doughlings"),
             ("kc-scare-oven", 4, 40, 500, ["crust-beast", "caramel-creeper"],
-             "the Oven Maw hands back transformed enemies"),
-            ("kc-boss", 5, 70, 500, ["dish"], "the Confectioner plates a Dish"),
+             "the Hungry Dumbwaiter hands back transformed enemies"),
+            ("kc-boss", 5, 70, 500, ["dish"], "the Oven Maw plates a Dish"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             got = [w for w in want if w in r["appeared"]]

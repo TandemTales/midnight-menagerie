@@ -134,32 +134,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-sleeping-quarters-bark', [say('The Thing Beneath', 'Boo. With feeling.')], 'The bed attempts a grand scare.')],
   }),
 
-  'kitchens-cellars': region('kitchens-cellars', 'The Kitchens and Cellars', 'The Confectioner', {
+  'kitchens-cellars': region('kitchens-cellars', 'The Kitchens and Cellars', 'The Oven Maw', {
     arrival: scene('NR-kitchens-cellars-arrival', [
-      'A kitchen imp tries to stir with an iced spoon. The icing comes off.',
+      'The Dish Stack tries to stir with an iced spoon. The icing comes off.',
       'It fetches a replacement. That spoon has sprinkles.',
       say('eli', 'We may need to rescue the cutlery.'),
     ], 'The kitchen has improved its spoons until they barely work.'),
     before: scene('NR-kitchens-cellars-before', [
-      say('The Confectioner', 'Nothing is finished while I can add something.'),
+      say('The Oven Maw', 'Nothing is finished while I can add something.'),
       'It puts a cherry on the Recipe Board. The cherry rolls off.',
       say('priya', 'Does anything here get to be finished?'),
-      say('The Confectioner', 'Stay there. You haven’t had your icing.'),
-    ], 'The Confectioner keeps changing things without asking whether they need changing.'),
+      say('The Oven Maw', 'Stay there. You haven’t had your icing.'),
+    ], 'The Oven Maw keeps changing things without asking whether they need changing.'),
     after: scene('NR-kitchens-cellars-after', [
-      'The Confectioner finds one plain spoon beneath the board.',
-      say('The Confectioner', 'I could improve—'),
+      'The Oven Maw finds one plain spoon beneath the board.',
+      say('The Oven Maw', 'I could improve—'),
       'It tries the spoon. The spoon works. It sets the icing bag down.',
-      say('The Confectioner', 'Keep this one. We may need to stir something.'),
-    ], 'The Confectioner keeps a useful spoon plain.'),
-    repeatBefore: scene('NR-kitchens-cellars-before-repeat', [say('The Confectioner', 'The plain spoon is safe. The rest of the kitchen remains a work in progress.')], 'The Confectioner has kept the useful plain spoon.'),
-    repeatAfter: scene('NR-kitchens-cellars-after-repeat', ['The Confectioner places the plain spoon well away from the sprinkles.'], 'The spoon remains useful.'),
+      say('The Oven Maw', 'Keep this one. We may need to stir something.'),
+    ], 'The Oven Maw keeps a useful spoon plain.'),
+    repeatBefore: scene('NR-kitchens-cellars-before-repeat', [say('The Oven Maw', 'The plain spoon is safe. The rest of the kitchen remains a work in progress.')], 'The Oven Maw has kept the useful plain spoon.'),
+    repeatAfter: scene('NR-kitchens-cellars-after-repeat', ['The Oven Maw places the plain spoon well away from the sprinkles.'], 'The spoon remains useful.'),
     clues: [
       clue('NR-kitchens-cellars-clue-1', 'Two empty dishes', ['A feeding tray holds two empty dishes: USUAL FOOD and SPECIAL TREAT.'], ['A note says ACCEPTED BOTH. THEREFORE HAPPY TO REMAIN.', say('samir', 'I like snacks in lots of places. I don’t live in all of them.')], 'The kitchen treated eating as agreement to stay.'),
       clue('NR-kitchens-cellars-clue-2', 'The uncoated bowl', ['Five bowls shine with new glaze. A sixth has a worn patch on its rim.'], ['Only the worn bowl has been pulled close to a sleeping mat.', say('amina', 'That one is being used.')], 'A resident preferred the familiar bowl over the new ones.'),
       clue('NR-kitchens-cellars-clue-3', 'One more improvement', ['A recipe begins with a simple bowl of soup. Additions run down the page and onto the table.'], ['At the bottom, somebody drew a spoon. It has a question mark beside it.', say('eli', 'I think the soup wants its spoon back.')], 'The recipe kept expanding without checking whether it could still be eaten.'),
     ],
-    barks: [scene('NR-kitchens-cellars-bark', [say('The Confectioner', 'A triumph. Bring a bigger plate.')], 'The Confectioner admires its own work.')],
+    barks: [scene('NR-kitchens-cellars-bark', [say('The Oven Maw', 'A triumph. Bring a bigger plate.')], 'The Oven Maw admires its own work.')],
   }),
 
   greenhouse: region('greenhouse', 'The Impossible Greenhouse', 'The Carnivorous Conservatory', {
