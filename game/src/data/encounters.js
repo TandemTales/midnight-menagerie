@@ -1231,71 +1231,71 @@ const BR = [
 // The Lampworks - docs/design/regions/09-lampworks.md §9-§12
 //
 // The ladder is Charge first, then the things that protect or steal it. The
-// Blackout Blob arrives after the Spark Sprite on purpose: Blackout's whole
+// Light Switch Shadow arrives after the Fuse Box on purpose: Blackout's whole
 // meaning is "you cannot knock the Charge loose any more", which is nothing
 // until the player has learned that they could.
 // ─────────────────────────────────────────────────────────────────────────────
 const LW = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'lw-1', region: 'lampworks', tier: 'early', name: 'Spark Sprite',
-    members: [m('spark-sprite')],
+  { id: 'lw-1', region: 'lampworks', tier: 'early', name: 'Fuse Box',
+    members: [m('fuse-box')],
     teaches: 'Charge. Build, build, release — and 12 damage in a turn knocks one loose.' },
-  { id: 'lw-2', region: 'lampworks', tier: 'early', name: 'Waxling',
-    members: [m('waxling')],
+  { id: 'lw-2', region: 'lampworks', tier: 'early', name: 'Blue Flame',
+    members: [m('blue-flame')],
     teaches: 'An enemy that gets more dangerous AND more fragile as it burns down.' },
   { id: 'lw-3', region: 'lampworks', tier: 'early', name: 'Gaslight Ghost',
     members: [m('gaslight-ghost')],
     teaches: 'Lit and Dim. You can swing whenever you like; one window is simply better.' },
-  { id: 'lw-4', region: 'lampworks', tier: 'early', name: 'Candle Cluster',
-    members: [m('candle-cluster')],
-    teaches: 'Keep it small, or let it grow into a five-hit turn.' },
+  { id: 'lw-4', region: 'lampworks', tier: 'early', name: 'Gas Valve',
+    members: [m('gas-valve')],
+    teaches: 'A plain valve on a fixed beat with no Charge. Learn the room before the lights start to matter.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'lw-5', region: 'lampworks', tier: 'standard', name: 'Spark Sprite + Lamp Moth',
-    members: [m('spark-sprite'), m('lamp-moth')],
-    teaches: 'The Moth drinks the Sprite Charge and turns a future threat into a present one.' },
-  { id: 'lw-6', region: 'lampworks', tier: 'standard', name: 'Waxling + Gaslight Ghost',
-    members: [m('waxling'), m('gaslight-ghost')],
+  { id: 'lw-5', region: 'lampworks', tier: 'standard', name: 'Fuse Box + Lantern Bearer',
+    members: [m('fuse-box'), m('lantern-bearer')],
+    teaches: 'The Bearer takes the Fuse Box\'s Charge and turns a future threat into a present one.' },
+  { id: 'lw-6', region: 'lampworks', tier: 'standard', name: 'Blue Flame + Gaslight Ghost',
+    members: [m('blue-flame'), m('gaslight-ghost')],
     teaches: 'Two enemies whose good windows are at opposite ends of the fight.' },
-  { id: 'lw-7', region: 'lampworks', tier: 'standard', name: 'Candle Cluster + Lamp Moth',
-    members: [m('candle-cluster'), m('lamp-moth')],
-    teaches: 'Flames are not Charge, so the Moth cannot help itself and just presses.' },
-  { id: 'lw-8', region: 'lampworks', tier: 'standard', name: 'Spark Sprite + Blackout Blob',
-    members: [m('spark-sprite'), m('blackout-blob')],
+  { id: 'lw-7', region: 'lampworks', tier: 'standard', name: 'Wall Sconce + Gas Valve',
+    members: [m('wall-sconce'), m('gas-valve')],
+    teaches: 'Keep the Sconce small while the Valve hisses on its plain beat beside it.' },
+  { id: 'lw-8', region: 'lampworks', tier: 'standard', name: 'Fuse Box + Light Switch Shadow',
+    members: [m('fuse-box'), m('light-switch-shadow')],
     teaches: 'While the lights are out, damage will not shake the Charge loose at all.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'lw-9', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Blackout Blob',
-    members: [m('gaslight-ghost'), m('blackout-blob')],
+  { id: 'lw-9', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Light Switch Shadow',
+    members: [m('gaslight-ghost'), m('light-switch-shadow')],
     teaches: 'Blackout forces the Ghost Dim again and again.' },
-  { id: 'lw-10', region: 'lampworks', tier: 'advanced', name: 'Spark Sprite + Candle Cluster',
-    members: [m('spark-sprite'), m('candle-cluster')],
+  { id: 'lw-10', region: 'lampworks', tier: 'advanced', name: 'Fuse Box + Wall Sconce',
+    members: [m('fuse-box'), m('wall-sconce')],
     teaches: 'Two stored threats on different clocks. You cannot suppress both.' },
-  { id: 'lw-11', region: 'lampworks', tier: 'advanced', name: 'Waxling + Lamp Moth',
-    members: [m('waxling'), m('lamp-moth')],
-    teaches: 'Immediate pressure against a Waxling you would rather let get to 1 Wax.' },
+  { id: 'lw-11', region: 'lampworks', tier: 'advanced', name: 'Blue Flame + Lantern Bearer',
+    members: [m('blue-flame'), m('lantern-bearer')],
+    teaches: 'Immediate pressure against a Blue Flame you would rather let burn down to 1 Fuel.' },
   { id: 'lw-12', region: 'lampworks', tier: 'advanced',
-    name: 'Spark Sprite + Lamp Moth + Blackout Blob',
-    members: [m('spark-sprite'), m('lamp-moth'), m('blackout-blob')],
-    teaches: 'The Sprite builds, the Blob protects the build, and the Moth may take it for itself.' },
-  { id: 'lw-13', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Candle Cluster',
-    members: [m('gaslight-ghost'), m('candle-cluster')],
+    name: 'Fuse Box + Lantern Bearer + Light Switch Shadow',
+    members: [m('fuse-box'), m('lantern-bearer'), m('light-switch-shadow')],
+    teaches: 'The Fuse Box builds, the Shadow protects the build, and the Bearer may take it for itself.' },
+  { id: 'lw-13', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Wall Sconce',
+    members: [m('gaslight-ghost'), m('wall-sconce')],
     teaches: 'Two very different timing windows in one fight.' },
   { id: 'lw-14', region: 'lampworks', tier: 'advanced',
-    name: 'Spark Sprite + Candle Cluster + Blackout Blob',
-    members: [m('spark-sprite'), m('candle-cluster'), m('blackout-blob')],
+    name: 'Fuse Box + Wall Sconce + Light Switch Shadow',
+    members: [m('fuse-box'), m('wall-sconce'), m('light-switch-shadow')],
     teaches: 'Charge, Flames and Blackout at once. The hardest baseline formation.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'lw-scare-chandelier', region: 'lampworks', tier: 'elite', name: 'The Chandelier',
-    members: [m('chandelier')],
+  { id: 'lw-scare-chandelier', region: 'lampworks', tier: 'elite', name: 'The Glassworks Rack',
+    members: [m('glassworks-rack')],
     teaches: 'Six lights, three states each, and an Overcharged one explodes if you leave it.' },
-  { id: 'lw-scare-beast', region: 'lampworks', tier: 'elite', name: 'The Blackout Beast',
-    members: [m('blackout-beast')],
+  { id: 'lw-scare-beast', region: 'lampworks', tier: 'elite', name: 'The Main Switchboard',
+    members: [m('main-switchboard')],
     teaches: 'You want the room bright. You do not want it AS bright as it goes.' },
-  { id: 'lw-scare-lantern', region: 'lampworks', tier: 'elite', name: 'The Great Lantern',
-    members: [m('great-lantern')],
+  { id: 'lw-scare-lantern', region: 'lampworks', tier: 'elite', name: 'The Gas Manifold',
+    members: [m('gas-manifold')],
     teaches: 'Forty-eight damage, four turns away, and three different ways to answer it.' },
 
   // ── Boss -----------------------------------------------------------------
@@ -1689,19 +1689,19 @@ export const REGION_RULES = {
     noDuplicates: ['party-phantom', 'velvet-curtain', 'waltzing-armor'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/09-lampworks.md §12. "Spark Sprite should appear
-     before Blackout Blob" and "Gaslight Ghost should appear alone before
+  /* docs/design/regions/09-lampworks.md §12. "Spark Sprite [Fuse Box] should appear
+     before Blackout Blob [Light Switch Shadow]" and "Gaslight Ghost should appear alone before
      appearing with Blackout Blob" are both handled by the tier ladder: the
-     Sprite and the Ghost are EARLY, every Blob pairing is STANDARD or
+     Fuse Box and the Ghost are EARLY, every Shadow pairing is STANDARD or
      ADVANCED. */
   lampworks: {
-    /** "Lamp Moth should not appear alone in ordinary Scuffles." It has
+    /** "Lamp Moth [Lantern Bearer] should not appear alone in ordinary Scuffles." It has
         nothing to drink from and no fight of its own. */
-    neverAlone: ['lamp-moth'],
-    /** The Blob wants a build to protect, so it waits for one. */
-    minScuffle: { 'blackout-blob': 2 },
-    /** Two Blobs, and two Clusters at baseline, are §12 outright. */
-    noDuplicates: ['blackout-blob', 'candle-cluster'],
+    neverAlone: ['lantern-bearer'],
+    /** The Shadow wants a build to protect, so it waits for one. */
+    minScuffle: { 'light-switch-shadow': 2 },
+    /** Two Shadows, and two Sconces at baseline, are §12 outright. */
+    noDuplicates: ['light-switch-shadow', 'wall-sconce'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/08-attic-observatory.md SS12. Every clause below is

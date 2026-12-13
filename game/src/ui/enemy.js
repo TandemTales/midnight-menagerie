@@ -282,8 +282,8 @@ const MOTIF = {
      and the two dark things pounce because that is what they do. */
   sprite: 'drift', lampmoth: 'drift', gaslight: 'drift', lantern: 'drift',
   'hanging-lamp': 'drift',
-  waxling: 'stoop', lamplighter: 'stoop',
-  candles: 'slam', chandelier: 'slam',
+  'blue-flame': 'stoop', lamplighter: 'stoop',
+  candles: 'slam', 'glassworks-rack': 'slam',
   blackout: 'ripple',
   'beast-dark': 'pounce',
   /* The Ballroom. Everything here is either dancing or hanging in the air,

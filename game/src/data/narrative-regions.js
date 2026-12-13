@@ -367,7 +367,7 @@ export const NARRATIVE_REGIONS = Object.freeze({
         ],recap:'The lantern’s metal loops make the rabbit-shaped shadow. The shade can reproduce the ears without an animal inside.'},
       }),
       clue('NR-lampworks-clue-2', 'The covered hooks', ['Two rows of hooks are marked OUT and BACK. A board covers OUT.'], ['The board reads SAFER HERE. Worn patches show that both rows were once used.'], 'Lamps were once lent out and returned; the outgoing hooks were later covered.', undefined, true),
-      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A Lamp Moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
+      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A pale moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
     ],
     barks: [scene('NR-lampworks-bark', [say('The Lamplighter', 'One light. Mine to hold.')], 'The Lamplighter clings to its light.')],
   }),

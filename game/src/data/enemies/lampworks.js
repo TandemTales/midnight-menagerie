@@ -18,9 +18,9 @@
  *
  * ── THE ONE WORD THIS REGION MAY NOT USE ────────────────────────────────────
  *
- * §4 gives the Lamp Moth a resource called Glow. GLOW IS WISP'S, declared in
+ * §4 gives the Lantern Bearer a resource called Glow. GLOW IS WISP'S, declared in
  * `companions/wisp.js` as his central meter — and this is Wisp's own region, so
- * the collision would land in the one place it is most confusing. The Moth's is
+ * the collision would land in the one place it is most confusing. The Bearer's is
  * `stolen` / "Stolen Light" here, which is also a better name for what it is:
  * Charge taken off somebody else. `tests/status-names/check.py` gates the class.
  */
@@ -93,7 +93,7 @@ export const LAMPWORKS_STATUSES = [
      * "enemies that gain Guard gain 2 additional Guard."
      *
      * A status on each living enemy, rather than a flag every enemy's block call
-     * has to remember to consult — the Blob turns the lights out and the whole
+     * has to remember to consult — the Shadow turns the lights out and the whole
      * board visibly gains it, which is also how the player learns what Blackout
      * costs them.
      */
@@ -153,7 +153,7 @@ export function bringUpTheLights(c) {
  * DURING ONE PLAYER TURN", and the tempting reading is to score it once at the
  * end of that turn. That reading lies. Moves and intents are committed at
  * player-turn start, so a counter dropped at turn end changes a number the
- * player has already read and acted on — the Chandelier promised a 9 and
+ * player has already read and acted on — the Glassworks Rack promised a 9 and
  * delivered an 8 seven times before this was moved.
  *
  * Resolved the moment the threshold is CROSSED, the whole thing becomes the
@@ -173,10 +173,10 @@ export function shedCharge(c, key, threshold, n = 1) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Waxling — more dangerous AND more fragile as it goes (§3)
+// 1. Blue Flame — more dangerous AND more fragile as it goes (§3)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Waxling teaches that an enemy can become both more vulnerable and more
+ * "Blue Flame teaches that an enemy can become both more vulnerable and more
  * dangerous over time." (§3.)
  *
  * Wax counts DOWN, and every number the player reads is a `damageFn` over that
@@ -190,18 +190,18 @@ const waxBonus = (c) => {
   return 0;
 };
 
-export const waxling = {
-  id: 'waxling',
-  name: 'Waxling',
+export const blueFlame = {
+  id: 'blue-flame',
+  name: 'Blue Flame',
   region: REGION,
   tier: 'normal',
   role: 'escalator',
   hp: [25, 25],
-  silhouette: 'waxling',
+  silhouette: 'blue-flame',
   palette: ['#e8dcc0', '#c4a468', '#3a2f1c'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.55,
-  lore: 'A small person made of candle wax, melting slowly, getting brighter the less of it there is.',
+  lore: 'A small blue flame hanging in the air with no candle and no lamp under it, shaped only by the draught and the light. It burns brighter the less of it there is.',
 
   onSpawn(c) { setCnt(c, 'wax', flag(c, 'openWax', 3)); announceWax(c); },
 
@@ -213,20 +213,20 @@ export const waxling = {
     announceWax(c);
   },
 
-  /** §3: "At 1 Wax, Waxling takes 20 percent additional damage." */
+  /** §3: "At 1 Wax, Blue Flame takes 20 percent additional damage." */
   damageTakenMul(c) { return cnt(c, 'wax') === 1 ? 1.2 : 1; },
 
   moves: {
     'wax-slap': {
-      id: 'wax-slap', name: 'Wax Slap', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'wax-slap', name: 'Flick', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + waxBonus(c),
-      tell: 'It hits you with the soft end of itself.',
+      tell: 'It flicks the soft edge of itself at you.',
       effect(c) { hitPlayer(c, 6 + waxBonus(c)); },
     },
     drip: {
-      id: 'drip', name: 'Drip', intent: Intent.ATTACK_DEFEND, damage: 4, hits: 1, block: 5,
+      id: 'drip', name: 'Gutter', intent: Intent.ATTACK_DEFEND, damage: 4, hits: 1, block: 5,
       damageFn: (c) => 4 + waxBonus(c),
-      tell: 'It runs, and some of it lands on you.',
+      tell: 'It gutters, and some of it lands on you.',
       effect(c) { c.block(c.self, 5); hitPlayer(c, 4 + waxBonus(c)); },
     },
     flare: {
@@ -237,7 +237,7 @@ export const waxling = {
     },
     relight: {
       id: 'relight', name: 'Relight', intent: Intent.BUFF,
-      tell: 'The puddle finds its own wick again.',
+      tell: 'The last ember finds its flame again.',
       effect(c) {
         c.heal(c.self, 8);
         setCnt(c, 'wax', 2);
@@ -261,7 +261,7 @@ export const waxling = {
     if (level >= 4) {
       h.advanced.counters.wax = 2;
       h.advanced.flags.openWax = 2;
-      h.notes.push('Haunt 4: in advanced formations it starts at 2 Wax and gets dangerous sooner.');
+      h.notes.push('Haunt 4: in advanced formations it starts at 2 Fuel and gets dangerous sooner.');
     }
     return h;
   },
@@ -270,23 +270,23 @@ export const waxling = {
 function announceWax(c) {
   const w = cnt(c, 'wax');
   const TXT = [
-    'Puddle Form: it cannot attack. Next turn it relights for 8 Courage and comes back at 2 Wax.',
-    '1 Wax: Flare, and it takes 20% MORE damage. This is the window.',
-    '2 Wax: no Guard any more, and its attacks deal 2 more.',
-    '3 Wax: 5 Guard every turn, ordinary damage.',
+    'Guttered Out: it cannot attack. Next turn it relights for 8 Courage and comes back at 2 Fuel.',
+    '1 Fuel: Flare, and it takes 20% MORE damage. This is the window.',
+    '2 Fuel: no Guard any more, and its attacks deal 2 more.',
+    '3 Fuel: 5 Guard every turn, ordinary damage.',
   ];
   c.announceRule({
     id: `wax:${c.self.id}`,
-    name: `Wax ${w} / 3`,
+    name: `Fuel ${w} / 3`,
     text: TXT[Math.min(3, Math.max(0, w))],
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Lamp Moth — it turns an ALLY's stored threat into an immediate one (§4)
+// 2. Lantern Bearer — it turns an ALLY's stored threat into an immediate one (§4)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Charge is not always something the player wants removed. Lamp Moth can
+ * "Charge is not always something the player wants removed. Lantern Bearer can
  * convert an ally's stored future threat into its own immediate threat. That
  * creates interesting target order problems." (§4.)
  *
@@ -296,9 +296,9 @@ const stolen = (c) => 2 * cnt(c, 'stolen');
 /** Any ally actually holding Charge this instant. Pure — safe from nextMove. */
 const charged = (c) => allies(c).filter(a => isAlive(a) && (a.counters?.charge || 0) > 0);
 
-export const lampMoth = {
-  id: 'lamp-moth',
-  name: 'Lamp Moth',
+export const lanternBearer = {
+  id: 'lantern-bearer',
+  name: 'Lantern Bearer',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -307,14 +307,14 @@ export const lampMoth = {
   palette: ['#efe6cf', '#b8a97e', '#2e2a1e'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.6,
-  lore: 'A pale moth that will not settle, circling anything bright enough to be worth drinking.',
+  lore: 'An empty old coat and a pair of gloves carrying a lantern, with nobody inside the clothes. The lantern takes the light out of anything bright enough to be worth taking.',
 
   onSpawn(c) { setCnt(c, 'stolen', 0); },
 
   moves: {
     'drink-the-flame': {
-      id: 'drink-the-flame', name: 'Drink the Flame', intent: Intent.BUFF,
-      tell: 'It finds the brightest thing in the room and starts on it.',
+      id: 'drink-the-flame', name: 'Take the Flame', intent: Intent.BUFF,
+      tell: 'It holds the lantern up to the brightest thing in the room.',
       effect(c) {
         const pool = charged(c);
         if (!pool.length) { c.block(c.self, 6); return; }
@@ -325,21 +325,21 @@ export const lampMoth = {
         c.announceRule({
           id: `moth:${c.self.id}`,
           name: `Stolen Light ${cnt(c, 'stolen')} / ${flag(c, 'maxStolen', 3)}`,
-          text: `It drinks Charge off its friends. Every Stolen Light is 2 more damage on Wing Spark — `
+          text: `It drinks Charge off its friends. Every Stolen Light is 2 more damage on Lantern Swing — `
             + `so removing that Charge yourself is not always what you want.`,
         });
       },
     },
     'wing-spark': {
-      id: 'wing-spark', name: 'Wing Spark', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'wing-spark', name: 'Lantern Swing', intent: Intent.ATTACK, damage: 5, hits: 1,
       damageFn: (c) => 5 + stolen(c),
-      tell: 'It beats its wings once and something jumps off them.',
+      tell: 'It swings the lantern once and something jumps off it.',
       effect(c) { hitPlayer(c, 5 + stolen(c)); },
     },
     'dust-the-bulb': {
-      id: 'dust-the-bulb', name: 'Dust the Bulb', intent: Intent.DEFEND,
+      id: 'dust-the-bulb', name: 'Shutter the Lantern', intent: Intent.DEFEND,
       block: 4,
-      tell: 'It powders something else with its wings.',
+      tell: 'It slides a shutter across somebody else\'s light.',
       effect(c) {
         c.block(c.self, 4);
         const friends = allies(c).filter(isAlive);
@@ -366,11 +366,11 @@ export const lampMoth = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 3. Spark Sprite — the region's Charge tutorial (§5)
+// 3. Fuse Box — the region's Charge tutorial (§5)
 // ═════════════════════════════════════════════════════════════════════════════
-export const sparkSprite = {
-  id: 'spark-sprite',
-  name: 'Spark Sprite',
+export const fuseBox = {
+  id: 'fuse-box',
+  name: 'Fuse Box',
   region: REGION,
   tier: 'normal',
   role: 'charger',
@@ -379,19 +379,19 @@ export const sparkSprite = {
   palette: ['#7fd4ff', '#d9f4ff', '#12304a'],
   shape: { body: 'floating', limbs: 2, eyes: 2 },
   scale: 0.5,
-  lore: 'A bouncing handful of blue fire with small arms and eyes far too big for it.',
+  lore: 'An old electrical cabinet whose switches flip by themselves. Its wires twitch, and sparks jump between the open contacts.',
 
   onSpawn(c) { setCnt(c, 'charge', flag(c, 'openCharge', 0)); announceSpark(c); },
 
   onPlayerTurnStart(c) { mem(c).shedThisTurn = false; },
 
-  /** §5: "If Spark Sprite loses at least 12 Courage during one player turn, remove 1 Charge." */
+  /** §5: "If Fuse Box loses at least 12 Courage during one player turn, remove 1 Charge." */
   onDamaged(c) { if (shedCharge(c, 'charge', 12)) announceSpark(c); },
 
   moves: {
     'gather-spark': {
-      id: 'gather-spark', name: 'Gather Spark', intent: Intent.DEFEND_BUFF, block: 5,
-      tell: 'It pulls something blue in out of the air.',
+      id: 'gather-spark', name: 'Close the Circuit', intent: Intent.DEFEND_BUFF, block: 5,
+      tell: 'A switch flips and something blue builds between the contacts.',
       effect(c) { c.block(c.self, 5); addCnt(c, 'charge', 1, 3); announceSpark(c); },
     },
     'static-nip': {
@@ -520,11 +520,11 @@ function setLit(c, lit) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Candle Cluster — keep it small, or let it become a burst (§7)
+// 5. Wall Sconce — keep it small, or let it become a burst (§7)
 // ═════════════════════════════════════════════════════════════════════════════
-export const candleCluster = {
-  id: 'candle-cluster',
-  name: 'Candle Cluster',
+export const wallSconce = {
+  id: 'wall-sconce',
+  name: 'Wall Sconce',
   region: REGION,
   tier: 'normal',
   role: 'grower',
@@ -533,7 +533,7 @@ export const candleCluster = {
   palette: ['#f2e2b8', '#d09a4a', '#33260f'],
   shape: { body: 'squat', limbs: 0, eyes: 7 },
   scale: 0.8,
-  lore: 'Seven candles melted into one crawling thing. The flames do not agree with each other.',
+  lore: 'An antique wall lamp that has pulled itself free of the wall. Its arms light one another, and every flame on it bends toward you.',
 
   onSpawn(c) { setCnt(c, 'flames', 3); announceCandles(c); },
 
@@ -550,8 +550,8 @@ export const candleCluster = {
 
   moves: {
     'relight-another': {
-      id: 'relight-another', name: 'Relight Another', intent: Intent.DEFEND_BUFF, block: 4,
-      tell: 'One of the dead ones catches again.',
+      id: 'relight-another', name: 'Light Another Arm', intent: Intent.DEFEND_BUFF, block: 4,
+      tell: 'One of its dark arms catches again.',
       effect(c) {
         c.block(c.self, 4);
         addCnt(c, 'flames', 1, flag(c, 'maxFlames', 5), 1);
@@ -559,7 +559,7 @@ export const candleCluster = {
       },
     },
     'hot-wax': {
-      id: 'hot-wax', name: 'Hot Wax', intent: Intent.ATTACK, damage: 5, hits: 1,
+      id: 'hot-wax', name: 'Hot Drip', intent: Intent.ATTACK, damage: 5, hits: 1,
       damageFn: (c) => 5 + cnt(c, 'flames'),
       tell: 'It leans over you.',
       effect(c) { hitPlayer(c, 5 + cnt(c, 'flames')); },
@@ -592,21 +592,21 @@ function announceCandles(c) {
   c.announceRule({
     id: `candles:${c.self.id}`,
     name: `Flames ${n} / ${flag(c, 'maxFlames', 5)}`,
-    text: `Every Flame is 1 more on Hot Wax and one more hit on Many Little Fires. `
+    text: `Every Flame is 1 more on Hot Drip and one more hit on Many Little Fires. `
       + 'Deal it 10 in one turn and one goes out — never the last one.',
   });
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Blackout Blob — it does not hurt you, it makes everything else worse (§8)
+// 6. Light Switch Shadow — it does not hurt you, it makes everything else worse (§8)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Blackout Blob does not directly deal huge damage. It makes the rest of the
+ * "Light Switch Shadow does not directly deal huge damage. It makes the rest of the
  * encounter harder to control." (§8.)
  */
-export const blackoutBlob = {
-  id: 'blackout-blob',
-  name: 'Blackout Blob',
+export const lightSwitchShadow = {
+  id: 'light-switch-shadow',
+  name: 'Light Switch Shadow',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -615,10 +615,10 @@ export const blackoutBlob = {
   palette: ['#0e0d12', '#31303a', '#050506'],
   shape: { body: 'sprawling', limbs: 0, eyes: 0 },
   scale: 0.9,
-  lore: 'A patch of dark that has got out of a broken lantern and is going somewhere.',
+  lore: 'A shadowy hand that keeps appearing beside the light switches, and is gone again before you can look.',
 
   /**
-   * §8: Blackout "lasts until the beginning of Blackout Blob's next turn" —
+   * §8: Blackout "lasts until the beginning of Light Switch Shadow's next turn" —
    * Haunt 8 extends that to the END of its next turn, which buys the enemy team
    * one full extra Blackout action.
    */
@@ -638,25 +638,25 @@ export const blackoutBlob = {
 
   moves: {
     'kill-the-lights': {
-      id: 'kill-the-lights', name: 'Kill the Lights', intent: Intent.STRONG_DEBUFF,
+      id: 'kill-the-lights', name: 'Flip the Switch', intent: Intent.STRONG_DEBUFF,
       /* Declared, or Unlit lands on the whole board with no warning — and
          "everything here gains 2 more Guard" is exactly the kind of thing a
          player has to be able to see coming. */
       applies: [{ id: 'unlit', stacks: 1, to: 'allies' }],
-      tell: 'It reaches the nearest lamp.',
+      tell: 'It reaches for the nearest switch.',
       effect(c) {
         killTheLights(c, flag(c, 'longDark', false) ? 'end' : 'start');
         mem(c).litFor = false;
       },
     },
     'dark-bump': {
-      id: 'dark-bump', name: 'Dark Bump', intent: Intent.ATTACK, damage: 7, hits: 1,
-      tell: 'Something you cannot see walks into you.',
+      id: 'dark-bump', name: 'Shadow Slap', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'Something you cannot see slaps you.',
       effect(c) { hitPlayer(c, 7); },
     },
     'swallow-the-glow': {
-      id: 'swallow-the-glow', name: 'Swallow the Glow', intent: Intent.DEFEND, block: 10,
-      tell: 'It eats the light off something.',
+      id: 'swallow-the-glow', name: 'Back into the Dark', intent: Intent.DEFEND, block: 10,
+      tell: 'It slips back into the dark beside the switch.',
       effect(c) {
         /* §8: "remove 1 beneficial temporary player battlefield effect IF SUCH
            EFFECTS EXIST. Otherwise gain 10 Guard." The section is explicit that
@@ -683,7 +683,59 @@ export const blackoutBlob = {
   },
 };
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Gas Valve — a plain hiss-and-vent kit (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * The final roster's seventh regular. Every other kit in the wing was already
+ * placed on a roster entry, so this one is built only from the wing's existing
+ * move shapes, with their numbers: Hiss is Shadow Slap's 7, Vent is Gutter's
+ * 4 damage and 5 Guard, Close the Valve is Fade's 8 Guard. No Charge, no Flames
+ * and no hooks: a fixed three-beat cycle, so the region's light rules stay the
+ * thing a formation is about.
+ */
+export const gasValve = {
+  id: 'gas-valve',
+  name: 'Gas Valve',
+  region: REGION,
+  tier: 'normal',
+  role: 'basic',
+  hp: [32, 32],
+  silhouette: 'valve',
+  palette: ['#b08a48', '#e6d2a0', '#2a2115'],
+  shape: { body: 'squat', limbs: 0, eyes: 0 },
+  scale: 0.7,
+  lore: 'A brass pipe valve that turns itself. Ghostly vapour escapes from it and, for a moment, makes a face or a hand.',
+
+  moves: {
+    hiss: {
+      id: 'hiss', name: 'Hiss', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'A long hiss, and the vapour reaches for you.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    vent: {
+      id: 'vent', name: 'Vent', intent: Intent.ATTACK_DEFEND, damage: 4, hits: 1, block: 5,
+      tell: 'It vents, and hides behind the cloud it makes.',
+      effect(c) { c.block(c.self, 5); hitPlayer(c, 4); },
+    },
+    'close-the-valve': {
+      id: 'close-the-valve', name: 'Close the Valve', intent: Intent.DEFEND, block: 8,
+      tell: 'The wheel turns itself shut.',
+      effect(c) { c.block(c.self, 8); },
+    },
+  },
+
+  /** Hiss -> Vent -> Close the Valve, forever. */
+  nextMove: (c) => cyc(['hiss', 'vent', 'close-the-valve'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const LAMPWORKS_ENEMIES = [
-  waxling, lampMoth, sparkSprite, gaslightGhost, candleCluster, blackoutBlob,
+  blueFlame, lanternBearer, fuseBox, gaslightGhost, wallSconce, lightSwitchShadow, gasValve,
 ];
 export const LAMPWORKS_REGION = REGION;

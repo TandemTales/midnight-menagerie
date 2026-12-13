@@ -435,7 +435,7 @@ class MockCombat {
     if (!target) return;
     /* `source` may legitimately be NULL. The engine's `dealDamage` takes
        `attacker: null` for hazard damage that belongs to no actor — every
-       Graveyard Countdown and the Chandelier's exploding Lights are that —
+       Graveyard Countdown and the Glassworks Rack's exploding Lights are that —
        and reading `source.id` here threw before the harness could finish.
        The mock has to accept what the engine accepts. */
     const srcId = source === this.player ? 'player' : (source ? source.id : null);

@@ -9,18 +9,18 @@ CONTROL that runs the same board without the thing:
 
   * a Dimmed player really gains 4 less Guard, once, and an undimmed one does
     not;
-  * the Waxling really takes 20% more at 1 Wax and really does not at 3;
-  * the Lamp Moth really takes Charge off an ALLY and really converts it into
+  * the Blue Flame really takes 20% more at 1 Fuel and really does not at 3;
+  * the Lantern Bearer really takes Charge off an ALLY and really converts it into
     its own damage;
-  * 12 damage really knocks a Charge off the Spark Sprite, 11 really does not,
+  * 12 damage really knocks a Charge off the Fuse Box, 11 really does not,
     and in Blackout neither does;
   * the Gaslight Ghost's Dim really halves the FIRST Attack each turn and not
     the second;
   * Blackout really gives the whole board 2 extra Guard;
   * an Overcharged Light really explodes if you leave it, and really goes out
     if you hit hard enough;
-  * the Blackout Beast really is tougher in the dark and softer in the light;
-  * the Great Lantern really opens at 5 Charge, and really loses a whole turn if
+  * the Main Switchboard really is tougher in the dark and softer in the light;
+  * the Gas Manifold really opens at 5 Charge, and really loses a whole turn if
     you empty it;
   * DAMAGE DEALT TO A LAMP REALLY DOES NOT DAMAGE THE LAMPLIGHTER (§18), a full
     row really triggers Flashpoint, and the Charge left hanging at the
@@ -113,7 +113,7 @@ async () => {
 
 DIMMED = r"""
 async ([mark]) => {
-  const e = make(['waxling'], { seed: 11, hp: 400, energy: 99 });
+  const e = make(['blue-flame'], { seed: 11, hp: 400, energy: 99 });
   await e.startCombat();
   if (mark) { e.player._dimSpent = false; e.applyStatus(e.player, 'dimmed', 1); }
   e.player.block = 0;
@@ -126,7 +126,7 @@ async ([mark]) => {
 
 WAXLING = r"""
 async ([wax]) => {
-  const e = make(['waxling'], { seed: 13, hp: 400, energy: 99 });
+  const e = make(['blue-flame'], { seed: 13, hp: 400, energy: 99 });
   await e.startCombat();
   const w = e.enemies[0];
   w.counters.wax = wax;
@@ -139,18 +139,18 @@ async ([wax]) => {
 
 MOTH = r"""
 async ([withAlly]) => {
-  const ids = withAlly ? ['lamp-moth', 'spark-sprite'] : ['lamp-moth'];
+  const ids = withAlly ? ['lantern-bearer', 'fuse-box'] : ['lantern-bearer'];
   const e = make(ids, { seed: 17, hp: 600, energy: 99 });
   await e.startCombat();
   const moth = e.enemies[0];
   const sprite = e.enemies[1] || null;
   if (sprite) sprite.counters.charge = 2;
-  /* Move the Sprite off Gather Spark. It acts in the same enemy phase, and its
+  /* Move the Fuse Box off Gather Spark. It acts in the same enemy phase, and its
      own opening move puts the Charge straight back — so a naive reading after
-     the phase says the Moth stole nothing when it plainly did. */
+     the phase says the Bearer stole nothing when it plainly did. */
   if (sprite) sprite.history = ['gather-spark'];
-  /* Re-derive: the plan was built at startCombat, when the Sprite still had 0
-     Charge, so the Moth had already decided to Wing Spark. Setting a counter
+  /* Re-derive: the plan was built at startCombat, when the Fuse Box still had 0
+     Charge, so the Bearer had already decided to Wing Spark. Setting a counter
      behind the engine's back and then not refreshing measures the old board. */
   e.refreshIntents('test');
   const before = sprite ? sprite.counters.charge : null;
@@ -163,7 +163,7 @@ async ([withAlly]) => {
 
 SPRITE = r"""
 async ([damage, dark]) => {
-  const ids = dark ? ['spark-sprite', 'blackout-blob'] : ['spark-sprite'];
+  const ids = dark ? ['fuse-box', 'light-switch-shadow'] : ['fuse-box'];
   const e = make(ids, { seed: 19, hp: 600, energy: 99 });
   await e.startCombat();
   const s = e.enemies[0];
@@ -193,7 +193,7 @@ async ([dim]) => {
 
 BLACKOUT = r"""
 async ([dark]) => {
-  const e = make(['blackout-blob', 'spark-sprite'], { seed: 29, hp: 600, energy: 99 });
+  const e = make(['light-switch-shadow', 'fuse-box'], { seed: 29, hp: 600, energy: 99 });
   await e.startCombat();
   const blob = e.enemies[0];
   const sprite = e.enemies[1];
@@ -207,7 +207,7 @@ async ([dark]) => {
 
 CHANDELIER = r"""
 async ([damage]) => {
-  const e = make(['chandelier'], { seed: 31, hp: 900, energy: 99 });
+  const e = make(['glassworks-rack'], { seed: 31, hp: 900, energy: 99 });
   await e.startCombat();
   const ch = e.enemies[0];
   ch.counters.over = 1; ch.counters.lit = 1;
@@ -233,7 +233,7 @@ async ([damage]) => {
 
 BEAST = r"""
 async ([illum]) => {
-  const e = make(['blackout-beast'], { seed: 37, hp: 900, energy: 99 });
+  const e = make(['main-switchboard'], { seed: 37, hp: 900, energy: 99 });
   await e.startCombat();
   const b = e.enemies[0];
   b.counters.illumination = illum;
@@ -245,7 +245,7 @@ async ([illum]) => {
 
 LANTERN = r"""
 async ([charge, bleed]) => {
-  const e = make(['great-lantern'], { seed: 41, hp: 900, energy: 99 });
+  const e = make(['gas-manifold'], { seed: 41, hp: 900, energy: 99 });
   await e.startCombat();
   const l = e.enemies[0];
   l.counters.charge = charge;
@@ -371,7 +371,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -395,26 +395,26 @@ async def main(a):
               "CONTROL: and only the first — the second gain is untouched",
               f"{dim['second']} vs {plain['second']}")
 
-        # ══ the Waxling ═════════════════════════════════════════════════════
+        # ══ the Blue Flame ═════════════════════════════════════════════════════
         low = await page.evaluate(WAXLING, [1])
         high = await page.evaluate(WAXLING, [3])
         check(low["took"] > high["took"],
-              "at 1 Wax it really takes 20% more damage",
+              "at 1 Fuel it really takes 20% more damage",
               f"1 Wax {low['took']} vs 3 Wax {high['took']}")
         check(low["next"] == "flare" and high["next"] != "flare",
               "CONTROL: Flare is the 1-Wax move and nothing else's",
               f"1 Wax -> {low['next']}, 3 Wax -> {high['next']}")
 
-        # ══ the Lamp Moth ═══════════════════════════════════════════════════
+        # ══ the Lantern Bearer ═══════════════════════════════════════════════════
         fed = await page.evaluate(MOTH, [True])
         alone = await page.evaluate(MOTH, [False])
         check(fed["after"] == fed["before"] - 1 and fed["stolen"] == 1,
-              "the Moth really drinks an ALLY's Charge and keeps it", json.dumps(fed))
+              "the Bearer really drinks an ALLY's Charge and keeps it", json.dumps(fed))
         check(alone["chose"] != "drink-the-flame",
               "CONTROL: with nobody to drink from it does something else",
               json.dumps(alone))
 
-        # ══ the Spark Sprite ════════════════════════════════════════════════
+        # ══ the Fuse Box ════════════════════════════════════════════════
         shed = await page.evaluate(SPRITE, [12, False])
         held = await page.evaluate(SPRITE, [11, False])
         dark = await page.evaluate(SPRITE, [12, True])
@@ -439,7 +439,7 @@ async def main(a):
               "Blackout really gives the whole board 2 extra Guard",
               f"lit {on['guard']} vs dark {out['guard']}")
 
-        # ══ the Chandelier ══════════════════════════════════════════════════
+        # ══ the Glassworks Rack ══════════════════════════════════════════════════
         big = await page.evaluate(CHANDELIER, [12])
         small = await page.evaluate(CHANDELIER, [11])
         check(big["over"] == 0, "12 damage really puts an Overcharged Light out",
@@ -451,7 +451,7 @@ async def main(a):
         check(big["exploded"] is True,
               "an Overcharged Light left alone really explodes", json.dumps(big)[:150])
 
-        # ══ the Blackout Beast ══════════════════════════════════════════════
+        # ══ the Main Switchboard ══════════════════════════════════════════════
         bright = await page.evaluate(BEAST, [4])
         murk = await page.evaluate(BEAST, [0])
         check(bright["took"] > murk["took"],
@@ -461,7 +461,7 @@ async def main(a):
               "CONTROL: and Snuff Everything is only available at 4 (§14)",
               f"4 -> {bright['next']}, 0 -> {murk['next']}")
 
-        # ══ the Great Lantern ═══════════════════════════════════════════════
+        # ══ the Gas Manifold ═══════════════════════════════════════════════
         loaded = await page.evaluate(LANTERN, [5, 0])
         bled = await page.evaluate(LANTERN, [1, 20])
         check(loaded["next"] == "open-the-lantern" and loaded["dmg"] == 40,
@@ -491,9 +491,9 @@ async def main(a):
         # ══ whole fights ════════════════════════════════════════════════════
         for enc_id, seed, turns, hp, label in [
             ("lw-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
-            ("lw-scare-chandelier", 3, 40, 800, "the Chandelier resolves a whole fight"),
-            ("lw-scare-beast", 4, 40, 800, "the Blackout Beast resolves a whole fight"),
-            ("lw-scare-lantern", 5, 40, 900, "the Great Lantern resolves a whole fight"),
+            ("lw-scare-chandelier", 3, 40, 800, "the Glassworks Rack resolves a whole fight"),
+            ("lw-scare-beast", 4, 40, 800, "the Main Switchboard resolves a whole fight"),
+            ("lw-scare-lantern", 5, 40, 900, "the Gas Manifold resolves a whole fight"),
             ("lw-boss", 6, 60, 900, "the Lamplighter resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
