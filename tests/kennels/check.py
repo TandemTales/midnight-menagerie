@@ -20,9 +20,9 @@ of this file is about those, and every claim has a CONTROL:
   * the Blanket really takes the first 8 for whoever it covers;
   * a Loose Buckle really is counted at the START of the next turn, so the
     Collector's bigger swing is never a surprise;
-  * every Rolling Ward pen really carries its own passive, and losing the animal
+  * every Treatment Station pen really carries its own passive, and losing the animal
     to Fright really removes it too;
-  * the Perfect Pen's Safety really climbs when it is left alone;
+  * the Kennelmaster's Safety really climbs when it is left alone;
   * and Trust really keeps paying in phase two, where the animals are gone.
 
 Prints `RESULT: n passed, m failed`. Exit 0 only when m == 0.
@@ -147,10 +147,10 @@ async () => {
 # ── a Ward Animal cannot be aimed at, and cannot be swept ───────────────────
 UNTOUCHABLE = r"""
 async () => {
-  const e = make(['walking-cage', 'ward-pup'], { seed: 5, hp: 700, energy: 99 });
+  const e = make(['walking-kennel', 'ward-pup'], { seed: 5, hp: 700, energy: 99 });
   await e.startCombat();
   const animal = body(e, 'ward-pup');
-  const cage = body(e, 'walking-cage');
+  const cage = body(e, 'walking-kennel');
   const atk = { type: 'attack' }, skl = { type: 'skill' }, pow = { type: 'power' };
   const aimable = {
     attack: e.isTargetable(animal, atk), skill: e.isTargetable(animal, skl),
@@ -169,13 +169,13 @@ async () => {
 # ── Fright, and what it does and does not cost ──────────────────────────────
 FRIGHT = r"""
 async ([to]) => {
-  const e = make(['collar-keeper', 'ward-pup'], { seed: 9, hp: 900, energy: 99 });
+  const e = make(['exam-table', 'ward-pup'], { seed: 9, hp: 900, energy: 99 });
   await e.startCombat();
   const animal = body(e, 'ward-pup');
-  tough(body(e, 'collar-keeper'), 400);
+  tough(body(e, 'exam-table'), 400);
   animal.counters.fright = to;
   const kn = await import('/game/src/data/enemies/kennels.js');
-  kn.frighten(e.enemyCtx(body(e, 'collar-keeper'), null), animal, 1);
+  kn.frighten(e.enemyCtx(body(e, 'exam-table'), null), animal, 1);
   const still = body(e, 'ward-pup');
   return { fright: animal.counters.fright, onBoard: !!still, hp: animal.hp, alive: animal.alive };
 }
@@ -184,10 +184,10 @@ async ([to]) => {
 # ── freeing, and not-quite-freeing ─────────────────────────────────────────
 FREE = r"""
 async ([breakAll]) => {
-  const e = make(['walking-cage', 'collar-keeper', 'ward-pup'], { seed: 11, hp: 900, energy: 99 });
+  const e = make(['walking-kennel', 'exam-table', 'ward-pup'], { seed: 11, hp: 900, energy: 99 });
   await e.startCombat();
-  tough(body(e, 'walking-cage'), 400);
-  tough(body(e, 'collar-keeper'), 400);
+  tough(body(e, 'walking-kennel'), 400);
+  tough(body(e, 'exam-table'), 400);
   const animal = body(e, 'ward-pup');
   const restraints = e.enemies.filter(x => /^(cage-latch|ward-collar|ward-leash)$/.test(String(x.defId)) && x.alive);
   const kill = breakAll ? restraints : restraints.slice(0, 1);
@@ -207,7 +207,7 @@ async ([breakAll]) => {
 # ── the fight ends even though the animal cannot be killed ─────────────────
 ENDS = r"""
 async () => {
-  const e = make(['walking-cage', 'ward-pup'], { seed: 13, hp: 900, energy: 99 });
+  const e = make(['walking-kennel', 'ward-pup'], { seed: 13, hp: 900, energy: 99 });
   await e.startCombat();
   for (const x of e.enemies.slice()) {
     if (x.defId === 'ward-pup') continue;
@@ -218,17 +218,17 @@ async () => {
 }
 """
 
-# ── the Walking Cage ───────────────────────────────────────────────────────
+# ── the Walking Kennel ───────────────────────────────────────────────────────
 CAGE = r"""
 async ([mode]) => {
-  const ids = mode === 'noAnimal' ? ['walking-cage', 'collar-keeper']
-    : ['walking-cage', 'ward-pup'];
+  const ids = mode === 'noAnimal' ? ['walking-kennel', 'exam-table']
+    : ['walking-kennel', 'ward-pup'];
   const e = make(ids, { seed: 17, hp: 900, energy: 99 });
   await e.startCombat();
-  const cage = tough(body(e, 'walking-cage'), 400);
+  const cage = tough(body(e, 'walking-kennel'), 400);
   const latch = body(e, 'cage-latch');
   if (mode === 'noAnimal') {
-    const friend = body(e, 'collar-keeper');
+    const friend = body(e, 'exam-table');
     friend._enclosedSpent = false;
     const took = swing(e, friend, 20);
     return { enclosed: friend.hasStatus('enclosed'), took };
@@ -240,20 +240,20 @@ async ([mode]) => {
     return { hurt, healed: latch.hp };
   }
   const withLatch = await promiseOf(e, cage, 'rattle');
-  const blockWith = window.__Y.en.getEnemy('walking-cage').moves.rattle.blockFn(e.enemyCtx(cage, null));
+  const blockWith = window.__Y.en.getEnemy('walking-kennel').moves.rattle.blockFn(e.enemyCtx(cage, null));
   e.dealDamage({ attacker: e.player, defender: latch, amount: 99, kind: 'attack',
                  card: { type: 'attack', id: 't', uid: 't' } });
-  const blockWithout = window.__Y.en.getEnemy('walking-cage').moves.rattle.blockFn(e.enemyCtx(cage, null));
+  const blockWithout = window.__Y.en.getEnemy('walking-kennel').moves.rattle.blockFn(e.enemyCtx(cage, null));
   return { blockWith, blockWithout, latchGone: !body(e, 'cage-latch') };
 }
 """
 
-# ── the Collar Keeper ──────────────────────────────────────────────────────
+# ── the Exam Table ──────────────────────────────────────────────────────
 COLLAR = r"""
 async ([mode]) => {
-  const e = make(['collar-keeper', 'ward-pup'], { seed: 19, hp: 900, energy: 99, deckMul: 4 });
+  const e = make(['exam-table', 'ward-pup'], { seed: 19, hp: 900, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const k = tough(body(e, 'collar-keeper'), 400);
+  const k = tough(body(e, 'exam-table'), 400);
   e.applyStatus(e.player, 'tight-collar', 1, { fresh: true });
   if (mode === 'cost') {
     const costs = [];
@@ -276,10 +276,10 @@ async ([mode]) => {
 # ── the Leash Hand's threshold ─────────────────────────────────────────────
 TETHER = r"""
 async ([mode]) => {
-  const e = make(['leash-hand', 'collar-keeper'], { seed: 23, hp: 900, energy: 99 });
+  const e = make(['leash-hand', 'exam-table'], { seed: 23, hp: 900, energy: 99 });
   await e.startCombat();
   const hand = tough(body(e, 'leash-hand'), 400);
-  const friend = body(e, 'collar-keeper');
+  const friend = body(e, 'exam-table');
   await e.endTurn();                                  // Clip On
   const tethered = friend.hasStatus('tethered');
   if (mode === 'skip') swing(e, friend, 999);         // straight past the threshold
@@ -291,12 +291,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Feeding Cart ───────────────────────────────────────────────────────
+# ── the Medicine Tray ───────────────────────────────────────────────────────
 CART = r"""
 async ([mode]) => {
-  const e = make(['feeding-cart', 'ward-pup'], { seed: 29, hp: 900, energy: 99 });
+  const e = make(['medicine-tray', 'ward-pup'], { seed: 29, hp: 900, energy: 99 });
   await e.startCombat();
-  const cart = tough(body(e, 'feeding-cart'), 400);
+  const cart = tough(body(e, 'medicine-tray'), 400);
   const animal = body(e, 'ward-pup');
   animal.counters.fright = 2;
   if (mode === 'spill') {
@@ -320,10 +320,10 @@ async ([mode]) => {
 # ── Stable really survives a lethal blow ───────────────────────────────────
 STABLE = r"""
 async ([breakIt]) => {
-  const e = make(['ward-orderly', 'collar-keeper'], { seed: 31, hp: 900, energy: 99 });
+  const e = make(['ward-orderly', 'exam-table'], { seed: 31, hp: 900, energy: 99 });
   await e.startCombat();
   const orderly = tough(body(e, 'ward-orderly'), 400);
-  const friend = body(e, 'collar-keeper');
+  const friend = body(e, 'exam-table');
   friend.hp = Math.floor(friend.maxHp * 0.3);
   await e.endTurn();                                  // Stabilize
   const stable = friend.hasStatus('stable');
@@ -334,13 +334,13 @@ async ([breakIt]) => {
 }
 """
 
-# ── the Comfort Blanket takes the first 8 ──────────────────────────────────
+# ── the Recovery Bed takes the first 8 ──────────────────────────────────
 BLANKET = r"""
 async ([mode]) => {
-  const e = make(['comfort-blanket', 'collar-keeper'], { seed: 37, hp: 900, energy: 99 });
+  const e = make(['recovery-bed', 'exam-table'], { seed: 37, hp: 900, energy: 99 });
   await e.startCombat();
-  const blanket = tough(body(e, 'comfort-blanket'), 400);
-  const friend = tough(body(e, 'collar-keeper'), 400);
+  const blanket = tough(body(e, 'recovery-bed'), 400);
+  const friend = tough(body(e, 'exam-table'), 400);
   await e.endTurn();                                  // Tuck In
   const tucked = friend.hasStatus('tucked');
   if (mode === 'unwrap') { swing(e, blanket, 20); await e.endTurn(); }
@@ -376,12 +376,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Rolling Ward ───────────────────────────────────────────────────────
+# ── the Treatment Station ───────────────────────────────────────────────────────
 ROLLING = r"""
 async ([mode]) => {
-  const e = make(['rolling-ward'], { seed: 43, hp: 900, energy: 99 });
+  const e = make(['treatment-station'], { seed: 43, hp: 900, energy: 99 });
   await e.startCombat();
-  const w = tough(body(e, 'rolling-ward'), 500);
+  const w = tough(body(e, 'treatment-station'), 500);
   const pens = e.enemies.filter(x => /^ward-pen-/.test(String(x.defId)) && x.alive);
   if (mode === 'passives') {
     const withPen2 = await promiseOf(e, w, 'wheel-charge');
@@ -400,12 +400,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Perfect Pen ────────────────────────────────────────────────────────
+# ── the Kennelmaster ────────────────────────────────────────────────────────
 PERFECT = r"""
 async ([mode]) => {
-  const e = make(['perfect-pen'], { seed: 47, hp: 900, energy: 99 });
+  const e = make(['kennelmaster'], { seed: 47, hp: 900, energy: 99 });
   await e.startCombat();
-  const pen = tough(body(e, 'perfect-pen'), 500);
+  const pen = tough(body(e, 'kennelmaster'), 500);
   const before = pen.counters.safety;
   if (mode === 'idle') {
     await e.endTurn(); await e.endTurn();
@@ -422,12 +422,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Kennelmaster ───────────────────────────────────────────────────────
+# ── the Restraint Frame ───────────────────────────────────────────────────────
 MASTER = r"""
 async ([mode, arg]) => {
-  const e = make(['kennelmaster'], { seed: 53, hp: 1200, energy: 99, deckMul: 4 });
+  const e = make(['restraint-frame'], { seed: 53, hp: 1200, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const m = tough(body(e, 'kennelmaster'), 440);
+  const m = tough(body(e, 'restraint-frame'), 440);
   const sys = () => e.enemies.filter(x => /^(kennel-gate|collar-dock|lead-post)$/.test(String(x.defId)) && x.alive);
 
   if (mode === 'opens') {
@@ -537,7 +537,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -549,7 +549,7 @@ async def main(a):
         check(len(s["statuses"]) == 18, "every region status is registered",
               f"{len(s['statuses'])}: " + ", ".join(s["statuses"]))
         check(s["firstCageHasAnimal"] is True,
-              "the first Walking Cage encounter really carries a Ward Animal (§13)")
+              "the first Walking Kennel encounter really carries a Ward Animal (§13)")
         check(s["twoAnimals"] == 0,
               "and no ordinary Scuffle carries two (§13)", f"{s['twoAnimals']} do")
         check(4 <= s["withAnimal"] <= 7,
@@ -591,7 +591,7 @@ async def main(a):
               "a fight whose only survivor is an unkillable animal really ends",
               json.dumps(ends))
 
-        # ══ the Walking Cage ════════════════════════════════════════════════
+        # ══ the Walking Kennel ════════════════════════════════════════════════
         cage = await page.evaluate(CAGE, ["latch"])
         rep = await page.evaluate(CAGE, ["repair"])
         noan = await page.evaluate(CAGE, ["noAnimal"])
@@ -604,7 +604,7 @@ async def main(a):
               "CONTROL: with no animal it encloses an ALLY instead — 3 off the first Attack (§4)",
               json.dumps(noan))
 
-        # ══ the Collar Keeper ═══════════════════════════════════════════════
+        # ══ the Exam Table ═══════════════════════════════════════════════
         cost = await page.evaluate(COLLAR, ["cost"])
         died = await page.evaluate(COLLAR, ["death"])
         check(cost["costs"][3] == cost["costs"][0] + 1,
@@ -626,7 +626,7 @@ async def main(a):
               "CONTROL: one swing straight past the threshold and the lead never gets used",
               json.dumps(skip))
 
-        # ══ the Feeding Cart ════════════════════════════════════════════════
+        # ══ the Medicine Tray ════════════════════════════════════════════════
         spill = await page.evaluate(CART, ["spill"])
         feed = await page.evaluate(CART, ["feed"])
         check(spill["had"] is True and spill["midTurn"] is True,
@@ -647,7 +647,7 @@ async def main(a):
         check(br["aliveAfter"] is False,
               "CONTROL: 14 damage to the ORDERLY really breaks it first", json.dumps(br))
 
-        # ══ the Comfort Blanket ═════════════════════════════════════════════
+        # ══ the Recovery Bed ═════════════════════════════════════════════
         tuck = await page.evaluate(BLANKET, ["keep"])
         unw = await page.evaluate(BLANKET, ["unwrap"])
         check(tuck["tucked"] is True and tuck["took"] == 12 and tuck["blanketTook"] == 8,
@@ -669,7 +669,7 @@ async def main(a):
               "bigger swing is never a surprise",
               f"{buck['promisedBefore']} / mid {buck['midTurn']} / next {buck['nextTurn']}")
 
-        # ══ the Rolling Ward ════════════════════════════════════════════════
+        # ══ the Treatment Station ════════════════════════════════════════════════
         pas = await page.evaluate(ROLLING, ["passives"])
         frt = await page.evaluate(ROLLING, ["fright"])
         check(pas["pens"] == 3 and pas["withPen2"] == pas["withoutPen2"] + 3,
@@ -681,7 +681,7 @@ async def main(a):
               "CONTROL: an animal lost to Fright really opens its own pen and really "
               "gives no credit (§15)", json.dumps(frt))
 
-        # ══ the Perfect Pen ═════════════════════════════════════════════════
+        # ══ the Kennelmaster ═════════════════════════════════════════════════
         idle = await page.evaluate(PERFECT, ["idle"])
         broke = await page.evaluate(PERFECT, ["break"])
         check(idle["after"] > idle["before"],
@@ -693,7 +693,7 @@ async def main(a):
               "the control really comes back after two turns at half Integrity",
               json.dumps(broke))
 
-        # ══ the Kennelmaster ════════════════════════════════════════════════
+        # ══ the Restraint Frame ════════════════════════════════════════════════
         opens = await page.evaluate(MASTER, ["opens", 0])
         trust = await page.evaluate(MASTER, ["trust", 0])
         leash = await page.evaluate(MASTER, ["leash", 0])
@@ -702,7 +702,7 @@ async def main(a):
         check(opens["systems"] == 3 and opens["trust"] == 0,
               "three Containment Systems, one Ward Animal each (§18)", json.dumps(opens))
         check(trust["withDock"] == trust["withoutDock"] + 3,
-              "the Collar Dock really is worth 3 damage, and really stops when it breaks (§20)",
+              "the Strap Clasp really is worth 3 damage, and really stops when it breaks (§20)",
               f"{trust['withoutDock']} -> {trust['withDock']}")
         check(trust["trust"] == 3 and trust["trusted"] is True and trust["outvoted"] is True,
               "and freeing all three really gives 3 Trust and really Outvotes it (§22)",
@@ -723,9 +723,9 @@ async def main(a):
         for enc_id, seed, turns, hp, bodies, label in [
             ("kn-14", 2, 40, 800, 6, "Scuffle 14 resolves a whole fight"),
             ("kn-scare-collector", 3, 40, 900, 5, "the Collar Collector resolves a whole fight"),
-            ("kn-scare-rolling", 4, 40, 900, 4, "the Rolling Ward resolves a whole fight"),
-            ("kn-scare-perfect", 5, 40, 900, 5, "the Perfect Pen resolves a whole fight"),
-            ("kn-boss", 6, 70, 1000, 4, "the Kennelmaster resolves a whole fight"),
+            ("kn-scare-rolling", 4, 40, 900, 4, "the Treatment Station resolves a whole fight"),
+            ("kn-scare-perfect", 5, 40, 900, 5, "the Kennelmaster resolves a whole fight"),
+            ("kn-boss", 6, 70, 1000, 4, "the Restraint Frame resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

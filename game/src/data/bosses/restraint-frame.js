@@ -1,9 +1,9 @@
 /**
- * The Kennelmaster — Kennels boss. OWNER: enemies.
+ * The Restraint Frame — Kennels boss. OWNER: enemies.
  * Source of truth: docs/design/regions/15-kennels.md §17–§35, §45–§52.
  *
  * "It is not cruel looking. That is important." §17 is careful about this: the
- * Kennelmaster knows how to feed frightened animals, how to approach without
+ * Restraint Frame knows how to feed frightened animals, how to approach without
  * startling them, how to sit quietly beside one that does not trust people yet.
  * Its philosophy is:
  *
@@ -12,7 +12,7 @@
  *
  * ── WHAT THIS FIGHT WILL NOT DO ─────────────────────────────────────────────
  *
- * §25 is a design constraint, not flavour: "The Kennelmaster should NEVER attack
+ * §25 is a design constraint, not flavour: "The Restraint Frame should NEVER attack
  * a Ward Animal. No boss mechanic should involve threatening to injure one if
  * the player fails." §26 goes further — ignoring the animals entirely costs the
  * player nothing except Trust, and at the phase transition every remaining
@@ -34,7 +34,7 @@
  *      Restraint you break costs it 2 more
  *
  * §22 says why the third one reads the way it does: "The animals are not
- * attacking the Kennelmaster. They are simply refusing to cooperate."
+ * attacking the Restraint Frame. They are simply refusing to cooperate."
  *
  * ── AND RESTRAINT IS FRICTION, NOT PROHIBITION ──────────────────────────────
  *
@@ -64,7 +64,7 @@ const REGION = 'kennels';
 
 /**
  * One Containment System. Each holds one Ward Animal and gives the
- * Kennelmaster one passive; destroying it frees the animal AND removes the
+ * Restraint Frame one passive; destroying it frees the animal AND removes the
  * passive permanently, which is what makes the rescue and the fight the same
  * decision rather than a detour.
  */
@@ -79,7 +79,7 @@ function system(id, name, hp, who, passive, lore) {
     lore,
     onSpawn(c) { setCnt(c, 'fright', 0); },
     onDeath(c) {
-      const boss = allies(c).find(a => a.defId === 'kennelmaster' && isAlive(a));
+      const boss = allies(c).find(a => a.defId === 'restraint-frame' && isAlive(a));
       if (!boss) return;
       const m = (boss.mem ||= {});
       m.trust = Math.min(3, (m.trust || 0) + 1);
@@ -87,7 +87,7 @@ function system(id, name, hp, who, passive, lore) {
       c.say(`${who} is out, and does not look back at all.`, 'good');
     },
     moves: { hold: { id: 'hold', name: 'Secured', intent: Intent.SLEEP,
-      tell: `While this holds, the Kennelmaster ${passive}. Break it and ${who} goes free, `
+      tell: `While this holds, the Restraint Frame ${passive}. Break it and ${who} goes free, `
         + 'the passive goes with it permanently, and you gain 1 Trust for the whole fight. '
         + 'You are not required to, and nothing in this fight will hurt them.',
       effect() {} } },
@@ -107,29 +107,29 @@ function system(id, name, hp, who, passive, lore) {
  * names them all.
  */
 
-export const kennelGate = system('kennel-gate', 'Gate', 18, 'the grey dog',
+export const kennelGate = system('kennel-gate', 'Padded Bar', 18, 'the grey dog',
   'gains 6 Guard at the start of its turn',
-  'A tall wire gate with a spring closer, so it can never be left ajar by accident.');
-export const collarDock = system('collar-dock', 'Collar Dock', 16, 'the long haired cat',
+  'A padded bar across the frame, on a spring, so it can never be left open by accident.');
+export const collarDock = system('collar-dock', 'Strap Clasp', 16, 'the long haired cat',
   'deals 3 more damage with every attack',
-  'A rail of numbered hooks. Most of the hooks are empty and all of them are labelled.');
-export const leadPost = system('lead-post', 'Lead Post', 16, 'the sooty bird',
+  'A row of numbered clasps. Most of them are empty and all of them are labelled.');
+export const leadPost = system('lead-post', 'Adjustable Brace', 16, 'the sooty bird',
   'gains 5 Guard the first time you play a fourth Trick each turn',
-  'An iron post, worn smooth at one height by a great many leads.');
+  'An iron brace, worn smooth at one setting by a great many occupants.');
 
-/* ══ the Kennelmaster ═══════════════════════════════════════════════════════ */
-export const kennelmaster = {
-  id: 'kennelmaster',
-  name: 'The Kennelmaster',
+/* ══ the Restraint Frame ═══════════════════════════════════════════════════════ */
+export const restraintFrame = {
+  id: 'restraint-frame',
+  name: 'The Restraint Frame',
   region: REGION,
   tier: 'boss',
   role: 'boss',
   hp: [440, 440],
-  silhouette: 'kennelmaster',
+  silhouette: 'restraint-frame',
   palette: ['#4a4234', '#a99a78', '#141009'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
   scale: 1.55,
-  lore: 'A large supernatural caretaker in an old animal ward uniform, carrying keys, treats, medical supplies, leads, towels and a clipboard. Its coat pockets are full of little toys. Animals do not universally fear it. Some even like it.',
+  lore: 'A large wheeled veterinary restraint frame of padded supports, straps, clasps and adjustable bars. It has no face. The straps move by themselves, and the frame keeps changing shape to fit occupants nobody can see. Some of them do not seem to mind it.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -208,8 +208,8 @@ export const kennelmaster = {
   moves: {
     /* ── phase one (§23) ─────────────────────────────────────────────────── */
     'check-the-gates': {
-      id: 'check-the-gates', name: 'Check the Gates', intent: Intent.DEFEND, block: 6,
-      tell: 'It walks the row and tries every one of them.',
+      id: 'check-the-gates', name: 'Check the Clasps', intent: Intent.DEFEND, block: 6,
+      tell: 'It rolls down the row and tries every clasp it has.',
       effect(c) {
         c.block(c.self, 6);
         for (const s of systemsOf(c)) c.block(s, 5);
@@ -218,14 +218,14 @@ export const kennelmaster = {
       },
     },
     'lead-snap': {
-      id: 'lead-snap', name: 'Lead Snap', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'lead-snap', name: 'Strap Lash', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => masterDmg(c, 12),
-      tell: 'A lead, doubled over, at exactly the right height.',
+      tell: 'A loose strap, lashed out at exactly the right height.',
       effect(c) { hitPlayer(c, masterDmg(c, 12)); },
     },
     'treat-and-settle': {
-      id: 'treat-and-settle', name: 'Treat and Settle', intent: Intent.BUFF,
-      tell: 'It kneels down and does the thing it is genuinely good at.',
+      id: 'treat-and-settle', name: 'Pad and Settle', intent: Intent.BUFF,
+      tell: 'It plumps its pads and does the thing it is genuinely good at.',
       effect(c) {
         /* §22 Trust 2 and §33: its healing is reduced by 3, minimum 0. */
         c.heal(c.self, Math.max(0, 7 - (mem(c).trust >= 2 ? 3 : 0)));
@@ -236,9 +236,9 @@ export const kennelmaster = {
       },
     },
     'stay-close': {
-      id: 'stay-close', name: 'Stay Close', intent: Intent.DEBUFF,
+      id: 'stay-close', name: 'Buckle In', intent: Intent.DEBUFF,
       applies: [{ id: 'leashed', stacks: 1, to: 'player' }],
-      tell: 'It clips something to you without looking up.',
+      tell: 'A strap buckles itself round you without a sound.',
       effect(c) {
         c.applyStatus(c.player, 'leashed', 1);
         containmentCost(c);
@@ -246,21 +246,21 @@ export const kennelmaster = {
       },
     },
     'kennel-sweep': {
-      id: 'kennel-sweep', name: 'Kennel Sweep', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'kennel-sweep', name: 'Bar Sweep', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => masterDmg(c, 5),
       /* §23's third hit at 2 or more Leashed. Leashed only changes at the end
          of the player's turn, which is after this intent was drawn, so the
          count the player reads is the count they get — see `sweepHits`. */
       hitsFn: (c) => sweepHits(c),
-      tell: 'It moves down the row and everything in the way goes with it.',
+      tell: 'A bar swings down the row and everything in the way goes with it.',
       effect(c) { hitPlayer(c, masterDmg(c, 5), sweepHits(c)); },
     },
 
     /* ── the transition (§27) ────────────────────────────────────────────── */
     'everyone-back-to-their-rooms': {
-      id: 'everyone-back-to-their-rooms', name: 'Everyone Back to Their Rooms',
+      id: 'everyone-back-to-their-rooms', name: 'Fit Every Frame',
       intent: Intent.BUFF,
-      tell: 'It closes the kennel doors behind itself.',
+      tell: 'It refits every frame it has around somebody.',
       effect(c) {
         for (const s of systemsOf(c)) {
           c.say(`${s.name} opens, and whoever was in it goes somewhere safe.`, 'info');
@@ -275,21 +275,21 @@ export const kennelmaster = {
 
     /* ── phase two (§31) ─────────────────────────────────────────────────── */
     'catch-pole': {
-      id: 'catch-pole', name: 'Catch Pole', intent: Intent.ATTACK, damage: 14, hits: 1,
+      id: 'catch-pole', name: 'Adjustable Bar', intent: Intent.ATTACK, damage: 14, hits: 1,
       damageFn: (c) => masterDmg(c, 14),
-      tell: 'A loop on a long handle, and it is very good with it.',
+      tell: 'An adjustable bar on a long arm, and it is very good with it.',
       effect(c) { hitPlayer(c, masterDmg(c, 14)); addRestraint(c, 1); },
     },
     'close-the-gate': {
-      id: 'close-the-gate', name: 'Close the Gate', intent: Intent.DEFEND, block: 15,
+      id: 'close-the-gate', name: 'Close the Frame', intent: Intent.DEFEND, block: 15,
       blockFn: (c) => 15 + (cnt(c, 'restraint') >= 2 ? 5 : 0),
-      tell: 'It shuts something you did not know was open.',
+      tell: 'It closes a part of itself you did not know was open.',
       effect(c) { c.block(c.self, 15 + (cnt(c, 'restraint') >= 2 ? 5 : 0)); },
     },
     'gentle-but-firm': {
-      id: 'gentle-but-firm', name: 'Gentle but Firm', intent: Intent.ATTACK, damage: 6, hits: 2,
+      id: 'gentle-but-firm', name: 'Firm Hold', intent: Intent.ATTACK, damage: 6, hits: 2,
       damageFn: (c) => masterDmg(c, 6),
-      tell: 'Twice, and it apologises both times.',
+      tell: 'Twice, and both times the padding is soft.',
       effect(c) {
         const before = c.player.hp;
         hitPlayer(c, masterDmg(c, 6), 2);
@@ -299,7 +299,7 @@ export const kennelmaster = {
       },
     },
     'back-in-your-bed': {
-      id: 'back-in-your-bed', name: 'Back in Your Bed', intent: Intent.BUFF,
+      id: 'back-in-your-bed', name: 'Back in the Frame', intent: Intent.BUFF,
       tell: 'It puts everything back where it thinks it goes.',
       effect(c) {
         /* §34: at 90 or less it stops gaining Restraint here and the healing
@@ -315,20 +315,20 @@ export const kennelmaster = {
       },
     },
     'keys-at-the-ready': {
-      id: 'keys-at-the-ready', name: 'Keys at the Ready', intent: Intent.DEFEND, block: 8,
-      tell: 'It takes the keys out, which is a mistake.',
+      id: 'keys-at-the-ready', name: 'Clasps at the Ready', intent: Intent.DEFEND, block: 8,
+      tell: 'It opens its clasps ready, which is a mistake.',
       effect(c) {
         c.block(c.self, 8);
         mem(c).keys = 1;
-        c.say('The next lead you get out of costs it 6 Courage.', 'good');
+        c.say('The next buckle you get out of costs it 6 Courage.', 'good');
         announceMaster(c);
       },
     },
     'return-to-the-pen': {
-      id: 'return-to-the-pen', name: 'Return to the Pen', intent: Intent.ATTACK_BIG,
+      id: 'return-to-the-pen', name: 'Reshape to Fit', intent: Intent.ATTACK_BIG,
       damage: 18, hits: 1, block: 14,
       damageFn: (c) => masterDmg(c, mem(c).trust >= 3 ? 14 : 18),
-      tell: 'It picks you up the way it picks up anything that will not settle.',
+      tell: 'It reshapes itself around you the way it does around anything that will not settle.',
       effect(c) {
         const trusted = mem(c).trust >= 3;
         hitPlayer(c, masterDmg(c, trusted ? 14 : 18));
@@ -342,7 +342,7 @@ export const kennelmaster = {
 
     /* ── the final escalation (§34) ──────────────────────────────────────── */
     'please-stay': {
-      id: 'please-stay', name: 'Please Stay', intent: Intent.BUFF,
+      id: 'please-stay', name: 'Hold Still', intent: Intent.BUFF,
       tell: 'It is not an order any more.',
       effect(c) {
         c.say('It has stopped being able to make you.', 'good');
@@ -370,7 +370,7 @@ export const kennelmaster = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 10) {
       h.flags.leashCap = 4;
-      h.notes.push('Haunt 10: Leashed stacks to 4 rather than 3.');
+      h.notes.push('Haunt 10: Buckled stacks to 4 rather than 3.');
     }
     return h;
   },
@@ -382,9 +382,9 @@ const systemsOf = (c) => allies(c).filter(a => isAlive(a)
   && ['kennel-gate', 'collar-dock', 'lead-post'].includes(String(a.defId)));
 const systemAlive = (c, id) => allies(c).some(a => isAlive(a) && a.defId === id);
 
-/** §20: the Collar Dock's damage bonus, in one place. */
+/** §20: the Strap Clasp's damage bonus, in one place. */
 /**
- * Every rider on a Kennelmaster attack, including the Haunt one.
+ * Every rider on a Restraint Frame attack, including the Haunt one.
  *
  * `bossDmg` is the whole of boss Haunt scaling above the flat +6% Courage:
  * +1 damage a hit every third level, deliberately per-hit so a multi-hit
@@ -420,7 +420,7 @@ function settleFreedom(c) {
     /* §23: one stack, by ANY ONE of three conditions. */
     if (hits >= 1 && c.count('leashed', c.player) > 0) {
       c.applyStatus(c.player, 'leashed', -1);
-      c.say('One lead comes off.', 'good');
+      c.say('One buckle comes off.', 'good');
     }
   } else if (hits >= 2 && cnt(c, 'restraint') > 0) {
     /* §30: TWO different conditions, once per turn. */
@@ -430,7 +430,7 @@ function settleFreedom(c) {
 
 /**
  * §22 Trust 3: "Whenever it attempts a CONTAINMENT SPECIFIC action, lose 4
- * Courage. The animals are not attacking the Kennelmaster. They are simply
+ * Courage. The animals are not attacking the Restraint Frame. They are simply
  * refusing to cooperate."
  */
 function containmentCost(c) {
@@ -449,7 +449,7 @@ function breakRestraint(c) {
   addCnt(c, 'restraint', -1, 4, 0);
   applyRestraint(c);
   c.say('You get an arm free.', 'good');
-  if (mem(c).keys) { mem(c).keys = 0; c.loseHp(c.self, 6); c.say('The keys go across the floor.', 'good'); }
+  if (mem(c).keys) { mem(c).keys = 0; c.loseHp(c.self, 6); c.say('The clasps spring open across the floor.', 'good'); }
   if (mem(c).trust >= 3) c.loseHp(c.self, 2);
   if (mem(c).phase >= 3) c.loseHp(c.self, 3);
 }
@@ -487,7 +487,7 @@ function announceMaster(c) {
         : 'Trust 0 — freeing an animal is worth one, for the whole fight.';
   if (m.phase >= 2) {
     const r = cnt(c, 'restraint');
-    const band = r >= 4 ? 'it puts you back in the pen next turn'
+    const band = r >= 4 ? 'it reshapes itself to fit you next turn'
       : r === 3 ? 'your fourth Trick costs 1 more Nerve'
         : r === 2 ? 'your first Guard gain each turn is 2 lower'
           : 'no passive effect yet';
@@ -496,17 +496,17 @@ function announceMaster(c) {
       name: `RESTRAINT ${r} / 4`,
       text: `At ${r}, ${band}. Meet TWO of these in one turn and one comes off: 4 Tricks, 16 damage, `
         + `12 Guard, or 2 extra Tricks drawn. ${trustLine}`
-        + (m.phase >= 3 ? ' PLEASE STAY: nothing heals it, Back in Your Bed no longer restrains, and Return to the Pen clears the meter entirely.' : ''),
+        + (m.phase >= 3 ? ' HOLD STILL: nothing heals it, Back in the Frame no longer restrains, and Reshape to Fit clears the meter entirely.' : ''),
     });
     return;
   }
   const stacks = c.count('leashed', c.player);
   c.announceRule({
     id: `master:${c.self.id}`,
-    name: `LEASHED ${stacks} / ${flag(c, 'leashCap', 3)}`,
+    name: `BUCKLED ${stacks} / ${flag(c, 'leashCap', 3)}`,
     text: `It gains 3 Guard per stack at the end of your turn. Meet ANY ONE of these and one comes off: `
       + `4 Tricks, 16 damage to it, or 12 Guard. ${trustLine} `
-      + 'The Gate is 6 Guard a turn, the Collar Dock is 3 damage on every attack, and the Lead Post '
+      + 'The Padded Bar is 6 Guard a turn, the Strap Clasp is 3 damage on every attack, and the Adjustable Brace '
       + 'is 5 Guard the first time you play a fourth Trick — break one and its animal goes free with it. '
       + 'Nothing in this fight will hurt them, and ignoring them entirely costs you nothing but the Trust.',
   });
@@ -516,8 +516,8 @@ function announceMaster(c) {
 export const MASTER_STATUSES = [
   {
     /** §23. Leashed is Guard for the boss, and it is removable every single turn. */
-    id: 'leashed', name: 'Leashed', kind: 'debuff', icon: 'leash',
-    desc: 'On a lead. The Kennelmaster gains 3 Guard per stack at the end of your turn.',
+    id: 'leashed', name: 'Buckled', kind: 'debuff', icon: 'leash',
+    desc: 'Buckled in. The Restraint Frame gains 3 Guard per stack at the end of your turn.',
     decay: 'never', stacks: true, max: 4,
   },
   {
@@ -556,4 +556,4 @@ export const MASTER_STATUSES = [
   },
 ];
 
-export const MASTER_BOSSES = [kennelmaster, kennelGate, collarDock, leadPost];
+export const MASTER_BOSSES = [restraintFrame, kennelGate, collarDock, leadPost];

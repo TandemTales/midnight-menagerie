@@ -931,60 +931,65 @@ const BH = [
 //
 // §10-§12's fourteen Scuffles, and §13's "a Ward Animal appears in
 // approximately one third of normal Kennels Scuffles" is the ladder itself:
-// five of the fourteen carry one, and the FIRST Walking Cage encounter always
+// five of the fourteen carry one, and the FIRST Walking Kennel encounter always
 // does, because §10 says the first thing this region teaches is that the cage
 // is the target and the animal is not.
 // ─────────────────────────────────────────────────────────────────────────────
 const KN = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'kn-1', region: 'kennels', tier: 'early', name: 'Walking Cage',
-    members: [m('walking-cage'), m('ward-pup')],
+  { id: 'kn-1', region: 'kennels', tier: 'early', name: 'Walking Kennel',
+    members: [m('walking-kennel'), m('ward-pup')],
     teaches: 'The cage is the enemy. The animal inside it is not, and cannot be hurt.' },
-  { id: 'kn-2', region: 'kennels', tier: 'early', name: 'Collar Keeper',
-    members: [m('collar-keeper')],
+  { id: 'kn-2', region: 'kennels', tier: 'early', name: 'Exam Table',
+    members: [m('exam-table')],
     teaches: 'A restraint on YOU: a price for your fourth Trick, not a ban on it.' },
-  { id: 'kn-3', region: 'kennels', tier: 'early', name: 'Feeding Cart + Walking Cage',
-    members: [m('feeding-cart'), m('walking-cage')],
-    teaches: 'The Cart helps whoever needs it — sometimes the cage, sometimes the animal.' },
-  { id: 'kn-4', region: 'kennels', tier: 'early', name: 'Leash Hand',
-    members: [m('leash-hand')],
-    teaches: 'Tether is a threshold. Cross it in one swing and the lead never gets used.' },
+  { id: 'kn-3', region: 'kennels', tier: 'early', name: 'Medicine Tray + Walking Kennel',
+    members: [m('medicine-tray'), m('walking-kennel')],
+    teaches: 'The Tray helps whoever needs it — sometimes the kennel, sometimes the animal.' },
+  /* Final roster (2026-12-12): the Water Bowl Poltergeist takes the Leash
+     Hand's solo slot, 33 Courage for 34. A Leash Hand alone had nobody to put a
+     lead on; it is still met in STANDARD (kn-7) beside somebody it can tether. */
+  { id: 'kn-4', region: 'kennels', tier: 'early', name: 'Water Bowl Poltergeist',
+    members: [m('water-bowl-poltergeist')],
+    teaches: 'Nothing to free and nothing to break. Read its next move and plan around it.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'kn-5', region: 'kennels', tier: 'standard', name: 'Walking Cage + Comfort Blanket',
-    members: [m('walking-cage'), m('comfort-blanket'), m('ward-cat')],
-    teaches: 'The Blanket protects the cage and calms the animal at the same time.' },
-  { id: 'kn-6', region: 'kennels', tier: 'standard', name: 'Collar Keeper + Feeding Cart',
-    members: [m('collar-keeper'), m('feeding-cart')],
-    teaches: 'Your tempo is taxed while theirs is topped up.' },
-  { id: 'kn-7', region: 'kennels', tier: 'standard', name: 'Leash Hand + Ward Orderly',
+  { id: 'kn-5', region: 'kennels', tier: 'standard', name: 'Walking Kennel + Recovery Bed',
+    members: [m('walking-kennel'), m('recovery-bed'), m('ward-cat')],
+    teaches: 'The Bed protects the kennel and calms the animal at the same time.' },
+  /* Final roster: the Water Bowl Poltergeist (33) in the Exam Table's place
+     (31), 64 Courage to 66. The Exam Table is still met early (kn-2). */
+  { id: 'kn-6', region: 'kennels', tier: 'standard', name: 'Water Bowl Poltergeist + Medicine Tray',
+    members: [m('water-bowl-poltergeist'), m('medicine-tray')],
+    teaches: 'The Tray keeps the Bowl topped up. Spill the Tray first, or outlast both.' },
+  { id: 'kn-7', region: 'kennels', tier: 'standard', name: 'Leash Hand + Observation Lamp',
     members: [m('leash-hand'), m('ward-orderly')],
     teaches: 'One stops it dying and the other pulls it out of reach first.' },
-  { id: 'kn-8', region: 'kennels', tier: 'standard', name: 'Walking Cage + Ward Orderly',
-    members: [m('walking-cage'), m('ward-orderly'), m('ward-bird')],
-    teaches: 'The Orderly calms the animal AND makes the containment harder to dismantle.' },
+  { id: 'kn-8', region: 'kennels', tier: 'standard', name: 'Walking Kennel + Observation Lamp',
+    members: [m('walking-kennel'), m('ward-orderly'), m('ward-bird')],
+    teaches: 'The Lamp calms the animal AND makes the containment harder to dismantle.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'kn-9', region: 'kennels', tier: 'advanced', name: 'Comfort Blanket + Feeding Cart',
-    members: [m('comfort-blanket'), m('feeding-cart')],
+  { id: 'kn-9', region: 'kennels', tier: 'advanced', name: 'Recovery Bed + Medicine Tray',
+    members: [m('recovery-bed'), m('medicine-tray')],
     teaches: 'The two gentlest things in the house are a surprisingly hard wall.' },
-  { id: 'kn-10', region: 'kennels', tier: 'advanced', name: 'Collar Keeper + Leash Hand',
-    members: [m('collar-keeper'), m('leash-hand'), m('ward-pup')],
+  { id: 'kn-10', region: 'kennels', tier: 'advanced', name: 'Exam Table + Leash Hand',
+    members: [m('exam-table'), m('leash-hand'), m('ward-pup')],
     teaches: 'Two restraints on one animal, and you can free it without killing either.' },
-  { id: 'kn-11', region: 'kennels', tier: 'advanced', name: 'Ward Orderly + Comfort Blanket',
-    members: [m('ward-orderly'), m('comfort-blanket')],
+  { id: 'kn-11', region: 'kennels', tier: 'advanced', name: 'Observation Lamp + Recovery Bed',
+    members: [m('ward-orderly'), m('recovery-bed')],
     teaches: 'One redirects the damage and the other refuses to let anything fall.' },
   { id: 'kn-12', region: 'kennels', tier: 'advanced',
-    name: 'Walking Cage + Collar Keeper + Feeding Cart',
-    members: [m('walking-cage'), m('collar-keeper'), m('feeding-cart'), m('ward-cat')],
-    teaches: 'The Cart keeps calming the animal while everything else keeps it locked in.' },
+    name: 'Walking Kennel + Exam Table + Medicine Tray',
+    members: [m('walking-kennel'), m('exam-table'), m('medicine-tray'), m('ward-cat')],
+    teaches: 'The Tray keeps calming the animal while everything else keeps it locked in.' },
   { id: 'kn-13', region: 'kennels', tier: 'advanced',
-    name: 'Leash Hand + Ward Orderly + Comfort Blanket',
-    members: [m('leash-hand'), m('ward-orderly'), m('comfort-blanket')],
+    name: 'Leash Hand + Observation Lamp + Recovery Bed',
+    members: [m('leash-hand'), m('ward-orderly'), m('recovery-bed')],
     teaches: 'Three layers of protection and not one of them is aimed at you.' },
   { id: 'kn-14', region: 'kennels', tier: 'advanced',
-    name: 'Walking Cage + Collar Keeper + Ward Orderly',
-    members: [m('walking-cage'), m('collar-keeper'), m('ward-orderly'), m('ward-bird')],
+    name: 'Walking Kennel + Exam Table + Observation Lamp',
+    members: [m('walking-kennel'), m('exam-table'), m('ward-orderly'), m('ward-bird')],
     teaches: 'Nothing here is trying to hurt the animal. The system just keeps repairing itself.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -992,16 +997,16 @@ const KN = [
   { id: 'kn-scare-collector', region: 'kennels', tier: 'elite', name: 'The Collar Collector',
     members: [m('collar-collector')],
     teaches: 'Every rule you take off it makes it hit harder. Some rules are worth keeping.' },
-  { id: 'kn-scare-rolling', region: 'kennels', tier: 'elite', name: 'The Rolling Ward',
-    members: [m('rolling-ward')],
+  { id: 'kn-scare-rolling', region: 'kennels', tier: 'elite', name: 'The Treatment Station',
+    members: [m('treatment-station')],
     teaches: 'Freeing them and beating it are the same three latches.' },
-  { id: 'kn-scare-perfect', region: 'kennels', tier: 'elite', name: 'The Perfect Pen',
-    members: [m('perfect-pen'), m('ward-pup')],
-    teaches: 'Its defence is a score for how safe it is, and it goes up when you leave it alone.' },
+  { id: 'kn-scare-perfect', region: 'kennels', tier: 'elite', name: 'The Kennelmaster',
+    members: [m('kennelmaster'), m('ward-pup')],
+    teaches: 'His defence is a score for how safe the ward is, and it goes up when you leave it alone.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'kn-boss', region: 'kennels', tier: 'boss', name: 'The Kennelmaster',
-    members: [m('kennelmaster')],
+  { id: 'kn-boss', region: 'kennels', tier: 'boss', name: 'The Restraint Frame',
+    members: [m('restraint-frame')],
     teaches: 'Nothing here will hurt them. It simply will not let them go.' },
 ];
 
@@ -1625,12 +1630,12 @@ export const REGION_RULES = {
      Scuffle can contain more than one Ward Animal" is the formation list
      above, which never places two. */
   kennels: {
-    /** §13 outright: two Ward Orderlies at Haunt 0. The rest is the same
+    /** §13 outright: two Observation Lamps at Haunt 0. The rest is the same
         argument — a second copy of any of these support enemies makes a
         board that defends itself faster than it can be taken apart. */
-    noDuplicates: ['ward-orderly', 'comfort-blanket', 'walking-cage', 'feeding-cart'],
-    /** The Leash Hand and the Blanket both need somebody to hold onto. */
-    neverAlone: ['comfort-blanket'],
+    noDuplicates: ['ward-orderly', 'recovery-bed', 'walking-kennel', 'medicine-tray'],
+    /** The Leash Hand and the Recovery Bed both need somebody to hold onto. */
+    neverAlone: ['recovery-bed'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/14-bathhouse.md §13. "Towel Caddy should appear

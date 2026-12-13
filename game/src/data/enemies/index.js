@@ -50,7 +50,7 @@ import { CRYPT_BOSSES } from '../bosses/bone-curator.js';
 import { MAZE_BOSSES } from '../bosses/gardener-of-rot.js';
 import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
 import { GRAND_BATH_BOSSES } from '../bosses/grand-bath.js';
-import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/kennelmaster.js';
+import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/restraint-frame.js';
 import { KING_BOSSES } from '../bosses/harvest-king.js';
 import { HEART_BOSSES, KEEPER_STATUSES } from '../bosses/keeper.js';
 import { ENEMY_STATUSES as CORE_STATUSES, STATUS_TRICK_DEFS as CORE_TRICKS } from './_lib.js';

@@ -338,9 +338,10 @@ const MOTIF = {
   'pen-lock': 'drift', 'kennel-gate': 'drift', 'collar-dock': 'drift',
   'lead-post': 'drift', 'ward-pen-1': 'drift', 'ward-pen-2': 'drift',
   'ward-pen-3': 'drift',
-  'walking-cage': 'slam', 'rolling-ward': 'slam', cart: 'slam',
-  orderly: 'stoop', 'collar-rack': 'stoop', 'perfect-pen': 'stoop',
-  kennelmaster: 'stoop',
+  'walking-kennel': 'slam', 'treatment-station': 'slam', cart: 'slam',
+  'water-bowl-poltergeist': 'slam',
+  orderly: 'stoop', 'collar-rack': 'stoop', 'kennelmaster': 'stoop',
+  'restraint-frame': 'stoop',
   /* The Moon Courtyard and Pumpkin Grounds. Frogs and gourds hop, the things
      that grew out of the soil stand up slowly, and the crops just sit there. */
   'pumpkin-pip': 'pounce', 'harvest-hopper': 'pounce', 'gourd-guard': 'pounce',

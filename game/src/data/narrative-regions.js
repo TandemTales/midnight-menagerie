@@ -512,14 +512,14 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-bathhouse-bark', ['The Grand Bath gathers its towels closer.'], 'The Grand Bath keeps its supplies close.')],
   }),
 
-  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Kennelmaster', {
+  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Restraint Frame', {
     arrival: scene('NR-kennels-arrival', [
       'A care tray presents a soft ball, a squeaky mouse and a velvet fish. A ward animal chooses their cardboard divider.',
       'The tray turns the fish around, hoping the other side might help.',
       say('priya', 'The divider wins. Don’t improve it.'),
     ], 'The resident prefers a simple object to the elaborate toys.'),
     before: scene('NR-kennels-before', [
-      'The Kennelmaster adjusts a blanket corner before lifting its keys.',
+      'The Kennelmaster tucks a blanket corner into the Restraint Frame before lifting its keys.',
       say('The Kennelmaster', 'Tell me nothing bad can happen outside. Then I can let them go.'),
       say('priya', 'Nobody can promise that.'),
       'The keys remain on the Kennelmaster’s side of the gate.',
