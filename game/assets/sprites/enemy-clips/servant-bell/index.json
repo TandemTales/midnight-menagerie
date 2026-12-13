@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 244,
+   "fh": 294,
+   "anchor": [
+    121,
+    284
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_servantBell_attack.png",
+   "sha1": "a345a1f4639bf5f6"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 256,
+   "fh": 270,
+   "anchor": [
+    117,
+    264
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_servantBell_defeat.png",
+   "sha1": "0b14b6933426b2bf"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 255,
+   "fh": 271,
+   "anchor": [
+    117,
+    264
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_servantBell_hurt.png",
+   "sha1": "33b06d1c0d1f8903"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 257,
+   "fh": 275,
+   "anchor": [
+    117,
+    268
+   ],
+   "unit": 259.70212765957444,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_servantBell_idle.png",
+   "sha1": "c7b5ff4536d6410b"
+  }
+ },
+ "scale": 1.0,
+ "unit": 259.70212765957444,
+ "origin": "final-enemies",
+ "slot": 1305
+}

@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 162,
+   "fh": 302,
+   "anchor": [
+    82,
+    289
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_cryptCandleStand_attack.png",
+   "sha1": "49ad352ba70820cb"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 293,
+   "fh": 277,
+   "anchor": [
+    207,
+    264
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_cryptCandleStand_defeat.png",
+   "sha1": "24d4adf21ac3b21a"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 168,
+   "fh": 269,
+   "anchor": [
+    81,
+    264
+   ],
+   "unit": 257.53191489361706,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_cryptCandleStand_hurt.png",
+   "sha1": "74cb94b86ee85c36"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 160,
+   "fh": 273,
+   "anchor": [
+    81,
+    268
+   ],
+   "unit": 257.53191489361706,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_cryptCandleStand_idle.png",
+   "sha1": "f016e94eddc29739"
+  }
+ },
+ "scale": 1.0,
+ "unit": 257.53191489361706,
+ "origin": "final-enemies",
+ "slot": 1106
+}

@@ -2,7 +2,7 @@
 
     python tests/phase-thresholds/check.py
 
-WHY THIS EXISTS. On 2026-09-02 the Drowned Matron was UNWINNABLE and had been
+WHY THIS EXISTS. On 2026-09-02 the Grand Bath was UNWINNABLE and had been
 for as long as anything scaled her pool. `tests/run/run.py --runs 400` reported
 her twice at **595/595 — full health after 200 turns**:
 
@@ -17,12 +17,12 @@ difference, and phase three — where "nothing heals her" — was never reached.
 It was found by a solo Courage correction, but the serious case is co-op.
 `PARTY_HP_SCALE` is **x5.7 at four Kids**, so before this gate:
 
-    Kennelmaster phase two   250 -> 1425 damage
-    Harvest King phase two   255 -> 1454 damage
-    Harvest King phase three  95 ->  542 damage
+    Restraint Frame phase two   250 -> 1425 damage
+    Harvest Effigy phase two   255 -> 1454 damage
+    Harvest Effigy phase three  95 ->  542 damage
 
-Five bosses carried the bug — drowned-matron, confectioner, whisper-warden,
-kennelmaster, harvest-king — while the Governess and the Patchwork Giant had
+Five bosses carried the bug — grand-bath, confectioner, man-in-the-walls,
+restraint-frame, harvest-effigy — while the Governess and the Patchwork Giant had
 been doing it correctly with `phaseAt` the whole time. Nothing compared the two.
 
 WHAT THIS CHECKS. Any `hp <op> <literal>` inside a boss file that is not routed

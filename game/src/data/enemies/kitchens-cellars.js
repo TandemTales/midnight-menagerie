@@ -72,7 +72,7 @@ export const KITCHENS_STATUSES = [
   },
   {
     id: 'baking', name: 'Baking', kind: 'buff', icon: 'baking',
-    desc: 'Inside the Oven Maw. Cannot act and cannot be targeted.',
+    desc: 'Down the dumbwaiter shaft. Cannot act and cannot be targeted.',
     decay: 'never', stacks: false, max: 1,
     untargetableBy: ['attack', 'skill', 'power'],
   },
@@ -84,15 +84,17 @@ export const KITCHENS_STATUSES = [
   },
 ];
 
-/* ── utensils, shared by Kitchen Imp and anything that inherits one ────────── */
+/* ── the Dish Stack's pieces, shared with anything that inherits one ─────────
+ * The keys are the old utensil ids (`fork`, `whisk`, `ladle`); only the names
+ * moved with the final roster (2026-12-12). */
 const UTENSILS = {
-  fork: { id: 'fork', name: 'Fork', note: 'Next attack deals 3 more damage.' },
+  fork: { id: 'fork', name: 'Dinner Plate', note: 'Next attack deals 3 more damage.' },
   /**
    * DEVIATION FROM THE DESIGN DOC, deliberately.
    *
    * §4 asks for "one additional hit at half damage". That cannot be expressed
    * in the intent model: an intent is `damage x hits`, and 8 + 4 is neither
-   * 8x1 nor 8x2. `tests/enemies/run.py` caught it as Cutlery Devil promising 16
+   * 8x1 nor 8x2. `tests/enemies/run.py` caught it as Cutlery Devil (now the Place Setting) promising 16
    * and dealing 12 — a 0.75x lie on the game's first-line promise that the
    * player can always see exactly what is about to happen.
    *
@@ -102,8 +104,8 @@ const UTENSILS = {
    * strongest of the three utensils, which is fine: it is also the rarest thing
    * to see land, and the Fork's +3 is flat while this scales with the attack.
    */
-  whisk: { id: 'whisk', name: 'Whisk', note: 'Next attack hits one more time.' },
-  ladle: { id: 'ladle', name: 'Ladle', note: 'After its next attack, gain 6 Guard.' },
+  whisk: { id: 'whisk', name: 'Cup and Saucer', note: 'Next attack hits one more time.' },
+  ladle: { id: 'ladle', name: 'Soup Tureen', note: 'After its next attack, gain 6 Guard.' },
 };
 const UTENSIL_IDS = Object.keys(UTENSILS);
 
@@ -306,16 +308,16 @@ export const jamJar = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. Kitchen Imp — a visible, readable modifier
+// 4. Dish Stack — a visible, readable modifier (the old Kitchen Imp's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
- * The utensil is announced when it is grabbed and spent on the next attack, so
+ * The piece is announced when it is picked off the stack and spent on the next attack, so
  * the player always has one full turn to plan against a known modification.
  * That is the difference between this and a random damage roll.
  */
-export const kitchenImp = {
-  id: 'kitchen-imp',
-  name: 'Kitchen Imp',
+export const dishStack = {
+  id: 'dish-stack',
+  name: 'Dish Stack',
   region: REGION,
   tier: 'normal',
   role: 'fast-attacker',
@@ -324,27 +326,27 @@ export const kitchenImp = {
   palette: ['#b9c3cc', '#7b8794', '#3d454e'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 2 },
   scale: 0.72,
-  lore: 'Fork hands, whisk tail, a measuring cup worn at a confident angle.',
+  lore: 'A tower of plates, bowls, cups and saucers carried by hands nobody can see. It wobbles. It never quite falls.',
 
   moves: {
     'grab-a-tool': {
-      id: 'grab-a-tool', name: 'Grab a Tool', intent: Intent.BUFF,
-      tell: 'It reaches over its shoulder into the drawer without looking.',
+      id: 'grab-a-tool', name: 'Pick a Piece', intent: Intent.BUFF,
+      tell: 'Invisible hands lift one piece off the top of the stack.',
       effect(c) { grabTool(c); },
     },
     'utensil-jab': {
-      id: 'utensil-jab', name: 'Utensil Jab', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'utensil-jab', name: 'Throw a Piece', intent: Intent.ATTACK, damage: 7, hits: 1,
       tellFn: (c) => (tool(c)
-        ? `It comes in with the ${UTENSILS[tool(c)].name}. ${UTENSILS[tool(c)].note}`
-        : 'It comes in bare-handed, which is somehow worse.'),
-      tell: 'It comes in with whatever it picked up.',
+        ? `The ${UTENSILS[tool(c)].name} comes flying. ${UTENSILS[tool(c)].note}`
+        : 'Nothing in hand, so the whole stack leans in, which is somehow worse.'),
+      tell: 'It throws whatever it picked off the stack.',
       damageFn: (c) => 7 + (tool(c) === 'fork' ? 3 : 0),
       hitsFn: (c) => 1 + (tool(c) === 'whisk' ? 1 : 0),
       effect(c) { swingWithTool(c, 7, 1); },
     },
     'countertop-scamper': {
-      id: 'countertop-scamper', name: 'Countertop Scamper', intent: Intent.ATTACK, damage: 4, hits: 2,
-      tell: 'It runs the length of the counter, hitting things on the way past.',
+      id: 'countertop-scamper', name: 'Saucer Volley', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'Saucers spin off the stack one after another.',
       effect(c) { hitPlayer(c, 4, 2); },
     },
   },
@@ -353,12 +355,59 @@ export const kitchenImp = {
 
   hauntScaling(level) {
     const h = hauntBase(level, 'normal');
-    if (level >= 4) h.notes.push('Haunt 4: it starts the fight holding a utensil.');
+    if (level >= 4) h.notes.push('Haunt 4: it starts the fight holding a piece of the stack.');
     if (level >= 4) h.flags.startWithTool = 1;
     return h;
   },
 
   onSpawn(c) { if (flag(c, 'startWithTool')) grabTool(c); },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4b. Rolling Pin — support (final roster, 2026-12-12)
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * A wooden pin that rolls in, lifts by its handles and drops flat in a puff of
+ * flour; the flour is the wing's Sticky. Every number is copied: Roll Forward is
+ * the Caramel Creeper's Hot Splash (7), Lift by the Handles is the Crust Beast's
+ * Set Firm (9 Guard), and Drop Flat is the Jam Jar's Jam Splash (5) with its Spill's
+ * Sticky in the discard pile — the pairing the Hungry Dumbwaiter's Spilled Dinner uses.
+ */
+export const rollingPin = {
+  id: 'rolling-pin',
+  name: 'Rolling Pin',
+  region: REGION,
+  tier: 'normal',
+  role: 'support',
+  hp: [30, 30],
+  silhouette: 'rolling-pin',
+  palette: ['#c9a26a', '#ecd6a8', '#6b4a24'],
+  shape: { body: 'squat', limbs: 2, eyes: 2 },
+  scale: 0.85,
+  lore: 'It has rolled out every pie crust this kitchen ever made, and it has opinions about all of them.',
+
+  moves: {
+    'roll-forward': {
+      id: 'roll-forward', name: 'Roll Forward', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'It rolls straight at your shins along the floury floor.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'lift-by-the-handles': {
+      id: 'lift-by-the-handles', name: 'Lift by the Handles', intent: Intent.DEFEND, block: 9,
+      tell: 'It rises by its handles, held level by nobody.',
+      effect(c) { c.block(c.self, 9); },
+    },
+    'drop-flat': {
+      id: 'drop-flat', name: 'Drop Flat', intent: Intent.ATTACK, damage: 5, hits: 1,
+      tell: 'It drops flat with a thump and a great puff of flour.',
+      addsCards: [{ id: 'status/sticky', pile: 'discard' }],
+      effect(c) { hitPlayer(c, 5); c.addCard('status/sticky', 'discard'); },
+    },
+  },
+
+  nextMove: (c) => cyc(['roll-forward', 'lift-by-the-handles', 'drop-flat'], (c.history || []).length),
+
+  hauntScaling: (level) => hauntBase(level, 'normal'),
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -396,10 +445,10 @@ export const candyClump = {
     } else if (id === 'jam-jar' || id === 'caramel-creeper') {
       mem(c).jammed = true;
       took('the jam — its next attack will stick');
-    } else if (id === 'kitchen-imp' || id === 'cutlery-devil') {
+    } else if (id === 'dish-stack' || id === 'cutlery-devil') {
       const t = (dead.mem && dead.mem.tool) || null;
       if (t) { mem(c).tool = t; took(`the ${UTENSILS[t].name}`); }
-      else took('a handful of cutlery');
+      else took('a handful of crockery');
     } else if (id === 'candy-clump' || id === 'brittle-candy-beast') {
       addCnt(c, 'permDmg', 2);
       took('the other Clump — permanently harder');
@@ -642,7 +691,7 @@ export const risingBatter = {
 };
 
 /* ═══ the baked forms ══════════════════════════════════════════════════════
- * What the Oven Maw hands back. Each is a real EnemyDef rather than a status on
+ * What comes back up the Hungry Dumbwaiter's shaft. Each is a real EnemyDef rather than a status on
  * the original, because "cannot Divide any more" and "no longer gains Rise" are
  * changes to behaviour, and a status that suppressed another def's `nextMove`
  * would be a second, invisible copy of that def's logic.
@@ -693,10 +742,10 @@ export const caramelCreeper = {
 };
 
 export const cutleryDevil = {
-  id: 'cutlery-devil', name: 'Cutlery Devil', region: REGION, tier: 'normal', role: 'baked',
+  id: 'cutlery-devil', name: 'Place Setting', region: REGION, tier: 'normal', role: 'baked',
   hp: [36, 36], summonOnly: true, silhouette: 'imp', scale: 0.8,
   palette: ['#dfe6ec', '#98a6b4', '#2f3944'], shape: { body: 'tall-thin', limbs: 6, eyes: 2 },
-  lore: 'It went in holding one thing. It has come out holding everything.',
+  lore: 'The Dish Stack went down the shaft as a pile. It has come back up laid for dinner, holding everything.',
   onSpawn(c) { grabTool(c); mem(c).second = UTENSIL_IDS[c.rng.int(UTENSIL_IDS.length)]; },
   moves: {
     'double-jab': {
@@ -760,29 +809,33 @@ export const cakeThing = {
   hauntScaling: (level) => hauntBase(level, 'normal'),
 };
 
-/** What each ingredient becomes. Read by the Oven Maw and by nothing else. */
+/** What each ingredient becomes. Read by the Hungry Dumbwaiter and by nothing else. */
 export const BAKED_FORM = Object.freeze({
   'dough-blob': 'crust-beast',
   doughling: 'crust-beast',
   'jam-jar': 'caramel-creeper',
-  'kitchen-imp': 'cutlery-devil',
+  'dish-stack': 'cutlery-devil',
   'candy-clump': 'brittle-candy-beast',
   'rising-batter': 'cake-thing',
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 8. BIG SCARE — The Oven Maw
+// 8. BIG SCARE — The Hungry Dumbwaiter (the old Oven Maw elite's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
+ * Final roster 2026-12-12: the id `oven-maw` passed to the boss, so this kit is
+ * `hungry-dumbwaiter` now. An ally goes down the shaft (Baking) and comes back up
+ * as something else. Move ids are the old ones.
+ *
  * The strategic question the design asks — "do you kill the ingredients before
  * they transform, hit the Oven, or let it take the annoying one away?" — only
  * works if Baking is genuinely temporary and genuinely visible. So the baked
  * enemy is `despawn`ed and its identity held in the Oven's own memory with a
  * countdown, and the Oven says whose turn is coming.
  */
-export const ovenMaw = {
-  id: 'oven-maw',
-  name: 'The Oven Maw',
+export const hungryDumbwaiter = {
+  id: 'hungry-dumbwaiter',
+  name: 'The Hungry Dumbwaiter',
   region: REGION,
   tier: 'elite',
   role: 'transformer',
@@ -791,7 +844,7 @@ export const ovenMaw = {
   palette: ['#2b2b2f', '#6b3a1c', '#ffae4a'],
   shape: { body: 'sprawling', limbs: 4, eyes: 8 },
   scale: 1.35,
-  lore: 'Cast iron, on legs, with a door that opens further than a door should and a great many small bright eyes behind it.',
+  lore: 'An old service lift whose shaft goes somewhere it should not. Every time its doors open, something different is waiting inside.',
 
   onEnemyPhaseEnd(c) {
     const m = mem(c);
@@ -799,15 +852,15 @@ export const ovenMaw = {
     m.bakeTurns = (m.bakeTurns || 0) - 1;
     if (m.bakeTurns > 0) return;
     const become = BAKED_FORM[m.baking] || 'crust-beast';
-    c.say(`The door swings open. Something else comes out.`, 'warn');
+    c.say(`The doors slide open. Something else comes back up.`, 'warn');
     c.summon(become, {});
     m.baking = null;
   },
 
   moves: {
     bake: {
-      id: 'bake', name: 'Bake', intent: Intent.BUFF,
-      tell: 'The door swings wide and the heat leans out.',
+      id: 'bake', name: 'Send It Down', intent: Intent.BUFF,
+      tell: 'The doors slide open on an empty shaft, and the ropes start to pull.',
       effect(c) {
         const m = mem(c);
         if (m.baking) { c.block(c.self, 8); return; }
@@ -824,29 +877,29 @@ export const ovenMaw = {
            once. Floored at 1: earlier, never instant. */
         m.bakeTurns = Math.max(1, (flag(c, 'bakeFast') ? 1 : 2) - (m.preheated ? 1 : 0));
         m.preheated = false;
-        c.say(`${victim.name} goes in.`, 'warn');
+        c.say(`${victim.name} goes down the shaft.`, 'warn');
         c.despawn(victim);
       },
     },
     'mix-ingredients': {
-      id: 'mix-ingredients', name: 'Mix Ingredients', intent: Intent.BUFF,
-      tell: 'Something is being assembled in there out of nothing much.',
+      id: 'mix-ingredients', name: 'Order Up', intent: Intent.BUFF,
+      tell: 'A bell rings somewhere down the shaft. Something is coming up.',
       effect(c) { mixIngredients(c); },
     },
     'oven-door-slam': {
-      id: 'oven-door-slam', name: 'Oven Door Slam', intent: Intent.ATTACK, damage: 14, hits: 1,
-      tell: 'The door comes down like a portcullis.',
+      id: 'oven-door-slam', name: 'The Doors Come Down', intent: Intent.ATTACK, damage: 14, hits: 1,
+      tell: 'The lift doors come down like a portcullis.',
       effect(c) { hitPlayer(c, 14); },
     },
     'heat-wave': {
-      id: 'heat-wave', name: 'Heat Wave', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'The air above it stops being clear.',
+      id: 'heat-wave', name: 'Spilled Dinner', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'A whole dinner comes up the shaft at speed, and most of it goes over you.',
       addsCards: [{ id: 'status/sticky', pile: 'discard' }],
       effect(c) { hitPlayer(c, 6); c.addCard('status/sticky', 'discard'); },
     },
     preheat: {
-      id: 'preheat', name: 'Preheat', intent: Intent.DEFEND, block: 14,
-      tell: 'It glows a shade brighter and settles in.',
+      id: 'preheat', name: 'Rattle the Ropes', intent: Intent.DEFEND, block: 14,
+      tell: 'The ropes rattle and the shaft hums. The next trip will be quicker.',
       effect(c) {
         c.block(c.self, 14);
         /* Arms the discount; `bake` above spends it. */
@@ -865,13 +918,13 @@ export const ovenMaw = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 2) h.notes.push('Courage +10%.');
-    if (level >= 4) { h.flags.bakeFast = 1; h.notes.push('Haunt 4: things bake in one turn.'); }
+    if (level >= 4) { h.flags.bakeFast = 1; h.notes.push('Haunt 4: things come back up the shaft in one turn.'); }
     return h;
   },
 };
 
 function mixIngredients(c) {
-  c.say('Something is being made out of nothing much.', 'warn');
+  c.say('Something is coming up the shaft out of nothing much.', 'warn');
   c.summon('dough-blob', { hpMul: 0.5 });
 }
 
@@ -985,15 +1038,16 @@ export const sugarGolem = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 10. BIG SCARE — The Pantry Poltergeist
+// 10. BIG SCARE — The Clockwork Mixer (the old Pantry Poltergeist's kit; the
+//     object keys are the old ones, only their names moved)
 // ─────────────────────────────────────────────────────────────────────────────
 const OBJECTS = {
-  'frying-pan': { id: 'frying-pan', name: 'Frying Pan', note: 'Its basic attack deals 4 more.' },
-  'flour-sack': { id: 'flour-sack', name: 'Flour Sack', note: 'Every third turn it adds a Sticky.' },
-  cleaver: { id: 'cleaver', name: 'Cleaver', note: 'Its multi-hit attack gains a hit.' },
+  'frying-pan': { id: 'frying-pan', name: 'Dough Hook', note: 'Its basic attack deals 4 more.' },
+  'flour-sack': { id: 'flour-sack', name: 'Flour Bowl', note: 'Every third turn it adds a Sticky.' },
+  cleaver: { id: 'cleaver', name: 'Beater Blades', note: 'Its multi-hit attack gains a hit.' },
   'mixing-bowl': { id: 'mixing-bowl', name: 'Mixing Bowl', note: 'It gains 3 more Guard whenever it Guards.' },
-  'spice-tin': { id: 'spice-tin', name: 'Spice Tin', note: 'Its next damaging attack Frightens.' },
-  'rolling-pin': { id: 'rolling-pin', name: 'Rolling Pin', note: 'After attacking, it gains 5 Guard.' },
+  'spice-tin': { id: 'spice-tin', name: 'Spice Bowl', note: 'Its next damaging attack Frightens.' },
+  'rolling-pin': { id: 'rolling-pin', name: 'Splash Guard', note: 'After attacking, it gains 5 Guard.' },
 };
 const OBJECT_IDS = Object.keys(OBJECTS);
 
@@ -1012,9 +1066,9 @@ function possess(c) {
   return pick;
 }
 
-export const pantryPoltergeist = {
-  id: 'pantry-poltergeist',
-  name: 'The Pantry Poltergeist',
+export const clockworkMixer = {
+  id: 'clockwork-mixer',
+  name: 'The Clockwork Mixer',
   region: REGION,
   tier: 'elite',
   role: 'variable',
@@ -1023,18 +1077,18 @@ export const pantryPoltergeist = {
   palette: ['#d8d2c4', '#9a9184', '#403a33'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 1.25,
-  lore: 'You cannot see it. You can see the pans, the jars, the sacks and the knives, and where they are going.',
+  lore: 'An antique mixer the size of a wardrobe. Its whisk rises and falls on its own, and the bowls slide into place before it asks for them.',
 
   onSpawn(c) { for (let i = 0; i < 3; i++) possess(c); },
 
   moves: {
     'throw-something': {
-      id: 'throw-something', name: 'Throw Something', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'throw-something', name: 'Fling an Attachment', intent: Intent.ATTACK, damage: 8, hits: 1,
       tellFn: (c) => {
         const o = held(c)[0];
-        return o ? `The ${OBJECTS[o].name} comes off the shelf first.` : 'Something comes off the shelf.';
+        return o ? `The ${OBJECTS[o].name} comes off the mixer first.` : 'Something comes off the mixer.';
       },
-      tell: 'Something comes off the shelf.',
+      tell: 'Something comes off the mixer.',
       damageFn: (c) => 8 + (held(c)[0] === 'frying-pan' ? 4 : 0),
       hitsFn: (c) => (held(c)[0] === 'cleaver' ? 2 : 1),
       appliesFn: (c) => (held(c)[0] === 'spice-tin'
@@ -1053,8 +1107,8 @@ export const pantryPoltergeist = {
       },
     },
     'kitchen-storm': {
-      id: 'kitchen-storm', name: 'Kitchen Storm', intent: Intent.ATTACK, damage: 3, hits: 3,
-      tell: 'Everything that is not nailed down goes up at once.',
+      id: 'kitchen-storm', name: 'Full Speed', intent: Intent.ATTACK, damage: 3, hits: 3,
+      tell: 'It cranks up to full speed, and everything in reach goes round with it.',
       damageFn: (c) => 3 + (held(c).includes('frying-pan') ? 4 : 0),
       hitsFn: (c) => 3 + (held(c).includes('cleaver') ? 1 : 0),
       appliesFn: (c) => (held(c).includes('spice-tin')
@@ -1067,21 +1121,21 @@ export const pantryPoltergeist = {
       },
     },
     'possess-another': {
-      id: 'possess-another', name: 'Possess Another', intent: Intent.BUFF,
-      tell: 'Something else on the shelf starts moving.',
+      id: 'possess-another', name: 'Slide a Bowl In', intent: Intent.BUFF,
+      tell: 'Another bowl slides into place beneath it with a click.',
       effect(c) { possess(c); },
     },
     'cupboard-slam': {
-      id: 'cupboard-slam', name: 'Cupboard Slam', intent: Intent.ATTACK, damage: 11, hits: 1,
-      tell: 'Every cupboard door in the room shuts at the same moment.',
+      id: 'cupboard-slam', name: 'The Whisk Comes Down', intent: Intent.ATTACK, damage: 11, hits: 1,
+      tell: 'The whisk rises all the way up, and stops.',
       effect(c) {
         hitPlayer(c, 11);
         if (held(c).includes('rolling-pin')) c.block(c.self, 5);
       },
     },
     ransack: {
-      id: 'ransack', name: 'Ransack', intent: Intent.DEFEND, block: 10,
-      tell: 'It pulls the whole pantry in around itself.',
+      id: 'ransack', name: 'Gather the Bowls', intent: Intent.DEFEND, block: 10,
+      tell: 'It draws every bowl in the kitchen in around itself.',
       effect(c) {
         c.block(c.self, 10 + (held(c).includes('mixing-bowl') ? 3 : 0));
         possess(c);
@@ -1096,13 +1150,13 @@ export const pantryPoltergeist = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 2) h.notes.push('Courage +10%.');
-    if (level >= 5) h.notes.push('Haunt 5: it never drops below two objects.');
+    if (level >= 5) h.notes.push('Haunt 5: it never drops below two attachments.');
     return h;
   },
 };
 
 export const KITCHENS_CELLARS_ENEMIES = [
-  doughBlob, doughling, jamJar, kitchenImp, candyClump, pantryMimic, risingBatter,
+  doughBlob, doughling, jamJar, dishStack, rollingPin, candyClump, pantryMimic, risingBatter,
   crustBeast, caramelCreeper, cutleryDevil, brittleCandyBeast, cakeThing,
-  ovenMaw, sugarGolem, pantryPoltergeist,
+  hungryDumbwaiter, sugarGolem, clockworkMixer,
 ];

@@ -480,23 +480,83 @@
   }
  },
  "enemies": {
+  "alarm-clock": {
+   "file": "alarm-clock.webp",
+   "w": 191,
+   "h": 244,
+   "source": "alarmClock.png"
+  },
   "ancient-topiary": {
    "file": "ancient-topiary.webp",
    "w": 471,
    "h": 398,
    "source": "ancientTopiary.png"
   },
-  "bedframe-beast": {
-   "file": "bedframe-beast.webp",
+  "astrolabe": {
+   "file": "astrolabe.webp",
+   "w": 169,
+   "h": 245,
+   "source": "astrolabe.png"
+  },
+  "attic-trunk": {
+   "file": "attic-trunk.webp",
+   "w": 223,
+   "h": 220,
+   "source": "atticTrunk.png"
+  },
+  "ballroom-chandelier": {
+   "file": "ballroom-chandelier.webp",
    "w": 491,
-   "h": 346,
-   "source": "bedframeBeast.png"
+   "h": 500,
+   "source": "ballroomChandelier.png"
+  },
+  "ballroom-gramophone": {
+   "file": "ballroom-gramophone.webp",
+   "w": 788,
+   "h": 1012,
+   "source": "ballroomGramophone.png"
+  },
+  "bath-mirror": {
+   "file": "bath-mirror.webp",
+   "w": 348,
+   "h": 500,
+   "source": "bathMirror.png"
+  },
+  "bathrobe-shade": {
+   "file": "bathrobe-shade.webp",
+   "w": 244,
+   "h": 238,
+   "source": "bathrobeShade.png"
+  },
+  "bedsheet-apparition": {
+   "file": "bedsheet-apparition.webp",
+   "w": 241,
+   "h": 244,
+   "source": "bedsheetApparition.png"
+  },
+  "bedside-vigil": {
+   "file": "bedside-vigil.webp",
+   "w": 467,
+   "h": 500,
+   "source": "bedsideVigil.png"
   },
   "binding-vine": {
    "file": "binding-vine.webp",
    "w": 220,
    "h": 251,
    "source": "bindingVine.png"
+  },
+  "birdbath-spirit": {
+   "file": "birdbath-spirit.webp",
+   "w": 179,
+   "h": 244,
+   "source": "birdbathSpirit.png"
+  },
+  "black-ink-manuscript": {
+   "file": "black-ink-manuscript.webp",
+   "w": 492,
+   "h": 340,
+   "source": "blackInkManuscript.png"
   },
   "blanket-blob": {
    "file": "blanket-blob.webp",
@@ -522,11 +582,47 @@
    "h": 243,
    "source": "bloomSeed.png"
   },
+  "blue-flame": {
+   "file": "blue-flame.webp",
+   "w": 244,
+   "h": 220,
+   "source": "blueFlame.png"
+  },
+  "boiler-bellower": {
+   "file": "boiler-bellower.webp",
+   "w": 494,
+   "h": 500,
+   "source": "boilerBellower.png"
+  },
+  "bone-chimes": {
+   "file": "bone-chimes.webp",
+   "w": 177,
+   "h": 244,
+   "source": "boneChimes.png"
+  },
+  "book-cart": {
+   "file": "book-cart.webp",
+   "w": 457,
+   "h": 442,
+   "source": "bookCart.png"
+  },
+  "briar-idol": {
+   "file": "briar-idol.webp",
+   "w": 311,
+   "h": 500,
+   "source": "briarIdol.png"
+  },
   "brittle-candy-beast": {
    "file": "brittle-candy-beast.webp",
    "w": 233,
    "h": 227,
    "source": "brittleCandyBeast.png"
+  },
+  "building-block-message": {
+   "file": "building-block-message.webp",
+   "w": 244,
+   "h": 61,
+   "source": "buildingBlockMessage.png"
   },
   "butler": {
    "file": "butler.webp",
@@ -546,11 +642,11 @@
    "h": 237,
    "source": "cakeThing.png"
   },
-  "calling-bell": {
-   "file": "calling-bell.webp",
-   "w": 234,
-   "h": 225,
-   "source": "callingBell.png"
+  "candelabra": {
+   "file": "candelabra.webp",
+   "w": 204,
+   "h": 244,
+   "source": "candelabra.png"
   },
   "candy-clump": {
    "file": "candy-clump.webp",
@@ -570,11 +666,35 @@
    "h": 781,
    "source": "carnivorousConservatory.png"
   },
+  "cemetery-gate-arch": {
+   "file": "cemetery-gate-arch.webp",
+   "w": 505,
+   "h": 382,
+   "source": "cemetaryGate.png"
+  },
+  "clockwork-mixer": {
+   "file": "clockwork-mixer.webp",
+   "w": 416,
+   "h": 500,
+   "source": "clockworkMixer.png"
+  },
   "coatrack-crawler": {
    "file": "coatrack-crawler.webp",
    "w": 327,
    "h": 506,
    "source": "coatrackCrawler.png"
+  },
+  "coffin-bearers": {
+   "file": "coffin-bearers.webp",
+   "w": 1012,
+   "h": 759,
+   "source": "coffinBearers.png"
+  },
+  "collar-collector": {
+   "file": "collar-collector.webp",
+   "w": 417,
+   "h": 500,
+   "source": "collarCollector.png"
   },
   "compost-colossus": {
    "file": "compost-colossus.webp",
@@ -582,11 +702,17 @@
    "h": 379,
    "source": "compostColossus.png"
   },
-  "confectioner": {
-   "file": "confectioner.webp",
-   "w": 747,
-   "h": 995,
-   "source": "confectioner.png"
+  "constant-embrace": {
+   "file": "constant-embrace.webp",
+   "w": 244,
+   "h": 237,
+   "source": "constantEmbrace.png"
+  },
+  "crawlspace-hand": {
+   "file": "crawlspace-hand.webp",
+   "w": 227,
+   "h": 244,
+   "source": "crawlspaceHand.png"
   },
   "creeping-ivy": {
    "file": "creeping-ivy.webp",
@@ -594,11 +720,23 @@
    "h": 187,
    "source": "creepingIvy.png"
   },
+  "crib-curtains": {
+   "file": "crib-curtains.webp",
+   "w": 239,
+   "h": 244,
+   "source": "cribCurtains.png"
+  },
   "crust-beast": {
    "file": "crust-beast.webp",
    "w": 245,
    "h": 189,
    "source": "crustBeast.png"
+  },
+  "crypt-candle-stand": {
+   "file": "crypt-candle-stand.webp",
+   "w": 139,
+   "h": 244,
+   "source": "cryptCandleStand.png"
   },
   "cutlery-devil": {
    "file": "cutlery-devil.webp",
@@ -606,11 +744,29 @@
    "h": 383,
    "source": "cutleryDevil.png"
   },
+  "dead-fountain": {
+   "file": "dead-fountain.webp",
+   "w": 1012,
+   "h": 868,
+   "source": "deadFountain.png"
+  },
+  "dead-rose-trellis": {
+   "file": "dead-rose-trellis.webp",
+   "w": 186,
+   "h": 244,
+   "source": "deadRoseTrellis.png"
+  },
   "dish": {
    "file": "dish.webp",
    "w": 460,
    "h": 386,
    "source": "dish.png"
+  },
+  "dish-stack": {
+   "file": "dish-stack.webp",
+   "w": 185,
+   "h": 244,
+   "source": "dishStack.png"
   },
   "door-greeter": {
    "file": "door-greeter.webp",
@@ -630,11 +786,35 @@
    "h": 189,
    "source": "doughling.png"
   },
+  "drain-shade": {
+   "file": "drain-shade.webp",
+   "w": 216,
+   "h": 244,
+   "source": "drainShade.png"
+  },
+  "drapery-waltz": {
+   "file": "drapery-waltz.webp",
+   "w": 500,
+   "h": 473,
+   "source": "draperyWaltz.png"
+  },
   "dust-bunny": {
    "file": "dust-bunny.webp",
    "w": 224,
    "h": 216,
    "source": "dustBunny.png"
+  },
+  "epitaph-spirit": {
+   "file": "epitaph-spirit.webp",
+   "w": 153,
+   "h": 244,
+   "source": "epitaphSpirit.png"
+  },
+  "exam-table": {
+   "file": "exam-table.webp",
+   "w": 244,
+   "h": 229,
+   "source": "examTable.png"
   },
   "favorite-doll": {
    "file": "favorite-doll.webp",
@@ -642,11 +822,137 @@
    "h": 214,
    "source": "favoriteDoll.png"
   },
-  "glassvine": {
-   "file": "glassvine.webp",
-   "w": 220,
-   "h": 251,
-   "source": "glassvine.png"
+  "field-lantern": {
+   "file": "field-lantern.webp",
+   "w": 116,
+   "h": 244,
+   "source": "fieldLantern.png"
+  },
+  "floating-coffin": {
+   "file": "floating-coffin.webp",
+   "w": 141,
+   "h": 244,
+   "source": "floatingCoffin.png"
+  },
+  "floor-hatch": {
+   "file": "floor-hatch.webp",
+   "w": 244,
+   "h": 238,
+   "source": "floorHatch.png"
+  },
+  "forever-rocker": {
+   "file": "forever-rocker.webp",
+   "w": 232,
+   "h": 244,
+   "source": "foreverRocker.png"
+  },
+  "fountain-spirit": {
+   "file": "fountain-spirit.webp",
+   "w": 500,
+   "h": 471,
+   "source": "fountainSpirit.png"
+  },
+  "funeral-flowers": {
+   "file": "funeral-flowers.webp",
+   "w": 244,
+   "h": 219,
+   "source": "funeralFlowers.png"
+  },
+  "funeral-organ": {
+   "file": "funeral-organ.webp",
+   "w": 453,
+   "h": 500,
+   "source": "funeralOrgan.png"
+  },
+  "funeral-urn": {
+   "file": "funeral-urn.webp",
+   "w": 190,
+   "h": 244,
+   "source": "funeralUrn.png"
+  },
+  "funeral-veil": {
+   "file": "funeral-veil.webp",
+   "w": 221,
+   "h": 244,
+   "source": "funeralVeil.png"
+  },
+  "fuse-box": {
+   "file": "fuse-box.webp",
+   "w": 177,
+   "h": 237,
+   "source": "fuseBox.png"
+  },
+  "garden-bell": {
+   "file": "garden-bell.webp",
+   "w": 178,
+   "h": 244,
+   "source": "gardenBell.png"
+  },
+  "garden-gate": {
+   "file": "garden-gate.webp",
+   "w": 244,
+   "h": 238,
+   "source": "gardenGate.png"
+  },
+  "garden-gnome-statue": {
+   "file": "garden-gnome-statue.webp",
+   "w": 150,
+   "h": 244,
+   "source": "gardenGnomeStatue.png"
+  },
+  "garden-lantern": {
+   "file": "garden-lantern.webp",
+   "w": 199,
+   "h": 244,
+   "source": "gardenLantern.png"
+  },
+  "garden-statue": {
+   "file": "garden-statue.webp",
+   "w": 162,
+   "h": 244,
+   "source": "gardenStatue.png"
+  },
+  "gardener-of-rot": {
+   "file": "gardener-of-rot.webp",
+   "w": 382,
+   "h": 500,
+   "source": "gardenerOfRot.png"
+  },
+  "gargoyle": {
+   "file": "gargoyle.webp",
+   "w": 229,
+   "h": 244,
+   "source": "gargoyle.png"
+  },
+  "gas-manifold": {
+   "file": "gas-manifold.webp",
+   "w": 500,
+   "h": 404,
+   "source": "gasManifold.png"
+  },
+  "gas-valve": {
+   "file": "gas-valve.webp",
+   "w": 200,
+   "h": 244,
+   "source": "gasValve.png"
+  },
+  "gaslight-ghost": {
+   "file": "gaslight-ghost.webp",
+   "w": 226,
+   "h": 244,
+   "source": "gaslightGhost.png"
+  },
+  "glassworks-rack": {
+   "file": "glassworks-rack.webp",
+   "w": 320,
+   "h": 500,
+   "source": "glassworksRack.png"
+  },
+  "globe": {
+   "file": "globe.webp",
+   "w": 136,
+   "h": 231,
+   "source": "globe.png"
   },
   "governess": {
    "file": "governess.webp",
@@ -654,11 +960,59 @@
    "h": 987,
    "source": "governess.png"
   },
+  "grand-bath": {
+   "file": "grand-bath.webp",
+   "w": 1012,
+   "h": 670,
+   "source": "grandBath.png"
+  },
   "grand-coatcheck": {
    "file": "grand-coatcheck.webp",
    "w": 487,
    "h": 416,
    "source": "grandCoatcheck.png"
+  },
+  "grand-masque": {
+   "file": "grand-masque.webp",
+   "w": 481,
+   "h": 500,
+   "source": "grandMasque.png"
+  },
+  "grand-mirror": {
+   "file": "grand-mirror.webp",
+   "w": 328,
+   "h": 500,
+   "source": "grandMirror.png"
+  },
+  "grand-music-box": {
+   "file": "grand-music-box.webp",
+   "w": 817,
+   "h": 1024,
+   "source": "grandMusicBox.png"
+  },
+  "grave-cloth": {
+   "file": "grave-cloth.webp",
+   "w": 190,
+   "h": 244,
+   "source": "graveCloth.png"
+  },
+  "grave-lantern": {
+   "file": "grave-lantern.webp",
+   "w": 211,
+   "h": 244,
+   "source": "graveLantern.png"
+  },
+  "great-orrery": {
+   "file": "great-orrery.webp",
+   "w": 497,
+   "h": 459,
+   "source": "greatOrrery.png"
+  },
+  "great-pumpkin-cart": {
+   "file": "great-pumpkin-cart.webp",
+   "w": 500,
+   "h": 339,
+   "source": "greatPumpkinCart.png"
   },
   "growth-patch": {
    "file": "growth-patch.webp",
@@ -666,17 +1020,65 @@
    "h": 102,
    "source": "growthPatch.png"
   },
+  "hanging-sheet": {
+   "file": "hanging-sheet.webp",
+   "w": 224,
+   "h": 228,
+   "source": "hangingSheet.png"
+  },
+  "harvest-effigy": {
+   "file": "harvest-effigy.webp",
+   "w": 922,
+   "h": 1012,
+   "source": "harvestEffigy.png"
+  },
+  "hay-bale-poltergeist": {
+   "file": "hay-bale-poltergeist.webp",
+   "w": 220,
+   "h": 208,
+   "source": "hayBalePoltergeist.png"
+  },
   "head-gardener": {
    "file": "head-gardener.webp",
    "w": 458,
    "h": 402,
    "source": "headGardener.png"
   },
+  "headstone-walker": {
+   "file": "headstone-walker.webp",
+   "w": 191,
+   "h": 244,
+   "source": "headstoneWalker.png"
+  },
+  "hearth-guardian": {
+   "file": "hearth-guardian.webp",
+   "w": 500,
+   "h": 469,
+   "source": "hearthGuardian.png"
+  },
+  "hedge-gate": {
+   "file": "hedge-gate.webp",
+   "w": 235,
+   "h": 244,
+   "source": "hedgeGate.png"
+  },
+  "homing-compass": {
+   "file": "homing-compass.webp",
+   "w": 223,
+   "h": 244,
+   "source": "homingCompass.png"
+  },
   "house-bell": {
    "file": "house-bell.webp",
-   "w": 448,
-   "h": 369,
+   "w": 234,
+   "h": 225,
    "source": "houseBell.png"
+  },
+  "hungry-dumbwaiter": {
+   "file": "hungry-dumbwaiter.webp",
+   "w": 366,
+   "h": 500,
+   "source": "hungryDumbwaiter.png"
   },
   "hydra-head-biting": {
    "file": "hydra-head-biting.webp",
@@ -696,6 +1098,18 @@
    "h": 293,
    "source": "hydraHeadSnoring.png"
   },
+  "ink-spill": {
+   "file": "ink-spill.webp",
+   "w": 239,
+   "h": 90,
+   "source": "inkSpill.png"
+  },
+  "invitation-card": {
+   "file": "invitation-card.webp",
+   "w": 244,
+   "h": 182,
+   "source": "invitationCard.png"
+  },
   "jack-in-the-box": {
    "file": "jack-in-the-box.webp",
    "w": 181,
@@ -708,11 +1122,95 @@
    "h": 236,
    "source": "jamJar.png"
   },
-  "kitchen-imp": {
-   "file": "kitchen-imp.webp",
-   "w": 232,
-   "h": 224,
-   "source": "kitchenImp.png"
+  "kennelmaster": {
+   "file": "kennelmaster.webp",
+   "w": 405,
+   "h": 500,
+   "source": "kennelmaster.png"
+  },
+  "key-cabinet": {
+   "file": "key-cabinet.webp",
+   "w": 236,
+   "h": 244,
+   "source": "keyCabinet.png"
+  },
+  "key-snatcher": {
+   "file": "key-snatcher.webp",
+   "w": 241,
+   "h": 244,
+   "source": "keySnatcher.png"
+  },
+  "lantern-bearer": {
+   "file": "lantern-bearer.webp",
+   "w": 238,
+   "h": 214,
+   "source": "lanternBearer.png"
+  },
+  "leaf-swarm": {
+   "file": "leaf-swarm.webp",
+   "w": 174,
+   "h": 240,
+   "source": "leafSwarm.png"
+  },
+  "leash-hand": {
+   "file": "leash-hand.webp",
+   "w": 220,
+   "h": 244,
+   "source": "leashHand.png"
+  },
+  "librarians-desk": {
+   "file": "librarians-desk.webp",
+   "w": 487,
+   "h": 272,
+   "source": "librariansDesk.png"
+  },
+  "library-clock": {
+   "file": "library-clock.webp",
+   "w": 172,
+   "h": 243,
+   "source": "libraryClock.png"
+  },
+  "light-switch-shadow": {
+   "file": "light-switch-shadow.webp",
+   "w": 243,
+   "h": 217,
+   "source": "lightSwitchShadow.png"
+  },
+  "listening-tube-hungry": {
+   "file": "listening-tube-threatening.webp",
+   "w": 485,
+   "h": 500,
+   "source": "listeningTube.png"
+  },
+  "listening-tube-lost": {
+   "file": "listening-tube-threatening.webp",
+   "w": 485,
+   "h": 500,
+   "source": "listeningTube.png"
+  },
+  "listening-tube-nervous": {
+   "file": "listening-tube-threatening.webp",
+   "w": 485,
+   "h": 500,
+   "source": "listeningTube.png"
+  },
+  "listening-tube-threatening": {
+   "file": "listening-tube-threatening.webp",
+   "w": 485,
+   "h": 500,
+   "source": "listeningTube.png"
+  },
+  "living-index": {
+   "file": "living-index.webp",
+   "w": 487,
+   "h": 319,
+   "source": "livingIndex.png"
+  },
+  "loose-pages": {
+   "file": "loose-pages.webp",
+   "w": 244,
+   "h": 164,
+   "source": "loosePages.png"
   },
   "lost-luggage": {
    "file": "lost-luggage.webp",
@@ -720,23 +1218,107 @@
    "h": 216,
    "source": "lostLuggage.png"
   },
+  "luggage-trolley": {
+   "file": "luggage-trolley.webp",
+   "w": 172,
+   "h": 244,
+   "source": "luggageTrolley.png"
+  },
+  "main-switchboard": {
+   "file": "main-switchboard.webp",
+   "w": 500,
+   "h": 437,
+   "source": "mainSwitchboard.png"
+  },
+  "man-in-the-walls": {
+   "file": "man-in-the-walls.webp",
+   "w": 970,
+   "h": 1011,
+   "source": "manInTheWalls.png"
+  },
+  "masquerade-mask": {
+   "file": "masquerade-mask.webp",
+   "w": 244,
+   "h": 241,
+   "source": "masqueradeMask.png"
+  },
+  "mausoleum": {
+   "file": "mausoleum.webp",
+   "w": 503,
+   "h": 415,
+   "source": "Mausoleum.png"
+  },
+  "medicine-tray": {
+   "file": "medicine-tray.webp",
+   "w": 244,
+   "h": 198,
+   "source": "medicineTray.png"
+  },
+  "memorial-arch": {
+   "file": "memorial-arch.webp",
+   "w": 477,
+   "h": 500,
+   "source": "memorialArch.png"
+  },
+  "memorial-bust": {
+   "file": "memorial-bust.webp",
+   "w": 147,
+   "h": 244,
+   "source": "memorialBust.png"
+  },
+  "memory-gallery-kid": {
+   "file": "memory-gallery-kid.webp",
+   "w": 482,
+   "h": 500,
+   "source": "memoryGallery.png"
+  },
   "moon-bloom": {
    "file": "moon-bloom.webp",
    "w": 220,
    "h": 251,
    "source": "moonBloom.png"
   },
-  "night-terror": {
-   "file": "night-terror.webp",
-   "w": 491,
-   "h": 343,
-   "source": "nightTerror.png"
+  "moon-scarecrow": {
+   "file": "moon-scarecrow.webp",
+   "w": 396,
+   "h": 500,
+   "source": "moonScarecrow.png"
   },
-  "nightlight-snuffer": {
-   "file": "nightlight-snuffer.webp",
-   "w": 209,
-   "h": 239,
-   "source": "nightlightSnuffer.png"
+  "moonbeam-figure": {
+   "file": "moonbeam-figure.webp",
+   "w": 143,
+   "h": 240,
+   "source": "moonbeamFigure.png"
+  },
+  "moonflower-trellis": {
+   "file": "moonflower-trellis.webp",
+   "w": 176,
+   "h": 244,
+   "source": "moonflowerTrellis.png"
+  },
+  "mourning-angel": {
+   "file": "mourning-angel.webp",
+   "w": 479,
+   "h": 400,
+   "source": "mourningAngel.png"
+  },
+  "mourning-candle": {
+   "file": "mourning-candle.webp",
+   "w": 144,
+   "h": 243,
+   "source": "mourningCandle.png"
+  },
+  "musical-instruments": {
+   "file": "musical-instruments.webp",
+   "w": 244,
+   "h": 241,
+   "source": "musicalInstruments.png"
+  },
+  "ossuary-hand": {
+   "file": "ossuary-hand.webp",
+   "w": 221,
+   "h": 192,
+   "source": "ossuaryHand.png"
   },
   "oven-maw": {
    "file": "oven-maw.webp",
@@ -750,12 +1332,6 @@
    "h": 238,
    "source": "pantryMimic.png"
   },
-  "pantry-poltergeist": {
-   "file": "pantry-poltergeist.webp",
-   "w": 457,
-   "h": 383,
-   "source": "pantryPoltergeist.png"
-  },
   "patchwork-giant": {
    "file": "patchwork-giant.webp",
    "w": 457,
@@ -768,11 +1344,11 @@
    "h": 246,
    "source": "patchworkSoldier.png"
   },
-  "pillow-puff": {
-   "file": "pillow-puff.webp",
-   "w": 217,
-   "h": 217,
-   "source": "pillowPuff.png"
+  "peephole-watcher": {
+   "file": "peephole-watcher.webp",
+   "w": 184,
+   "h": 244,
+   "source": "peepholeWatcher.png"
   },
   "porcelain-doll": {
    "file": "porcelain-doll.webp",
@@ -792,11 +1368,53 @@
    "h": 250,
    "source": "proper.png"
   },
+  "portrait-greeter": {
+   "file": "portrait-greeter.webp",
+   "w": 166,
+   "h": 239,
+   "source": "portraitGreeter.png"
+  },
+  "possessed-portrait": {
+   "file": "possessed-portrait.webp",
+   "w": 169,
+   "h": 244,
+   "source": "possessedPortrait.png"
+  },
   "potling": {
    "file": "potling.webp",
    "w": 182,
    "h": 224,
    "source": "potling.png"
+  },
+  "pumpkin-lantern": {
+   "file": "pumpkin-lantern.webp",
+   "w": 216,
+   "h": 244,
+   "source": "pumpkinLantern.png"
+  },
+  "raincoat-ghost": {
+   "file": "raincoat-ghost.webp",
+   "w": 232,
+   "h": 244,
+   "source": "raincoatGhost.png"
+  },
+  "rake-poltergeist": {
+   "file": "rake-poltergeist.webp",
+   "w": 189,
+   "h": 244,
+   "source": "rakePoltergeist.png"
+  },
+  "reading-chair": {
+   "file": "reading-chair.webp",
+   "w": 192,
+   "h": 221,
+   "source": "readingChair.png"
+  },
+  "recovery-bed": {
+   "file": "recovery-bed.webp",
+   "w": 244,
+   "h": 182,
+   "source": "recoveryBed.png"
   },
   "red-carpet-runner": {
    "file": "red-carpet-runner.webp",
@@ -810,23 +1428,71 @@
    "h": 379,
    "source": "regrowthNode.png"
   },
+  "restraint-frame": {
+   "file": "restraint-frame.webp",
+   "w": 1011,
+   "h": 661,
+   "source": "restraintFrame.png"
+  },
+  "return-chute": {
+   "file": "return-chute.webp",
+   "w": 213,
+   "h": 244,
+   "source": "returnChute.png"
+  },
   "rising-batter": {
    "file": "rising-batter.webp",
    "w": 242,
    "h": 237,
    "source": "risingBatter.png"
   },
-  "rocking-horse": {
-   "file": "rocking-horse.webp",
-   "w": 236,
-   "h": 236,
-   "source": "rockingHorse.png"
+  "rocking-chair": {
+   "file": "rocking-chair.webp",
+   "w": 214,
+   "h": 244,
+   "source": "rockingChair.png"
+  },
+  "rolling-ladder": {
+   "file": "rolling-ladder.webp",
+   "w": 241,
+   "h": 226,
+   "source": "rollingLadder.png"
+  },
+  "rolling-pin": {
+   "file": "rolling-pin.webp",
+   "w": 244,
+   "h": 158,
+   "source": "rollingPin.png"
+  },
+  "rotting-gazebo": {
+   "file": "rotting-gazebo.webp",
+   "w": 442,
+   "h": 500,
+   "source": "rottingGazebo.png"
+  },
+  "sanctuary-door": {
+   "file": "sanctuary-door.webp",
+   "w": 164,
+   "h": 244,
+   "source": "sanctuaryDoor.png"
   },
   "seedling": {
    "file": "seedling.webp",
    "w": 182,
    "h": 224,
    "source": "seedling.png"
+  },
+  "servant-bell": {
+   "file": "servant-bell.webp",
+   "w": 211,
+   "h": 244,
+   "source": "servantBell.png"
+  },
+  "sleepwalking-ghost": {
+   "file": "sleepwalking-ghost.webp",
+   "w": 209,
+   "h": 243,
+   "source": "sleepwalkingGhost.png"
   },
   "slipper-skitter": {
    "file": "slipper-skitter.webp",
@@ -840,11 +1506,35 @@
    "h": 498,
    "source": "snappingBlossom.png"
   },
+  "spectral-assistant": {
+   "file": "spectral-assistant.webp",
+   "w": 150,
+   "h": 246,
+   "source": "spectralAssistant.png"
+  },
+  "spectral-harvester": {
+   "file": "spectral-harvester.webp",
+   "w": 202,
+   "h": 244,
+   "source": "spectralHarvester.png"
+  },
   "spore-puff": {
    "file": "spore-puff.webp",
-   "w": 237,
-   "h": 243,
-   "source": "sporepuff.png"
+   "w": 171,
+   "h": 173,
+   "source": "sporePuff.png"
+  },
+  "steam-attendant": {
+   "file": "steam-attendant.webp",
+   "w": 406,
+   "h": 500,
+   "source": "steamAttendant.png"
+  },
+  "steam-kettle": {
+   "file": "steam-kettle.webp",
+   "w": 236,
+   "h": 244,
+   "source": "steamKettle.png"
   },
   "sugar-golem": {
    "file": "sugar-golem.webp",
@@ -852,11 +1542,41 @@
    "h": 386,
    "source": "sugarGolem.png"
   },
+  "telescope-eye": {
+   "file": "telescope-eye.webp",
+   "w": 230,
+   "h": 220,
+   "source": "telescopeEye.png"
+  },
+  "the-door": {
+   "file": "the-door.webp",
+   "w": 326,
+   "h": 500,
+   "source": "doorThatWasntThere.png"
+  },
+  "the-heart": {
+   "file": "the-heart.webp",
+   "w": 1012,
+   "h": 941,
+   "source": "heart.png"
+  },
+  "the-lamplighter": {
+   "file": "the-lamplighter.webp",
+   "w": 1012,
+   "h": 936,
+   "source": "lamplighter.png"
+  },
   "the-wardrobe": {
    "file": "the-wardrobe.webp",
    "w": 492,
    "h": 441,
    "source": "wardrobe.png"
+  },
+  "the-watcher": {
+   "file": "the-watcher.webp",
+   "w": 481,
+   "h": 424,
+   "source": "watcher.png"
   },
   "thing-beneath": {
    "file": "thing-beneath.webp",
@@ -876,11 +1596,29 @@
    "h": 243,
    "source": "thornSeed.png"
   },
+  "top-hat-shade": {
+   "file": "top-hat-shade.webp",
+   "w": 244,
+   "h": 243,
+   "source": "topHatShade.png"
+  },
   "topiary-beast": {
    "file": "topiary-beast.webp",
    "w": 488,
    "h": 435,
    "source": "topiaryBeast.png"
+  },
+  "topiary-hound": {
+   "file": "topiary-hound.webp",
+   "w": 244,
+   "h": 234,
+   "source": "topiaryHound.png"
+  },
+  "towel-caddy": {
+   "file": "towel-caddy.webp",
+   "w": 243,
+   "h": 244,
+   "source": "towelCaddy.png"
   },
   "toy-chest": {
    "file": "toy-chest.webp",
@@ -888,11 +1626,29 @@
    "h": 397,
    "source": "toyChest.png"
   },
+  "treatment-station": {
+   "file": "treatment-station.webp",
+   "w": 499,
+   "h": 500,
+   "source": "treatmentStation.png"
+  },
+  "tripod-camera": {
+   "file": "tripod-camera.webp",
+   "w": 209,
+   "h": 232,
+   "source": "tripodCamera.png"
+  },
   "unwelcome-guest": {
    "file": "unwelcome-guest.webp",
    "w": 426,
    "h": 499,
    "source": "unwelcomeGuest.png"
+  },
+  "vent-whisper": {
+   "file": "vent-whisper.webp",
+   "w": 217,
+   "h": 244,
+   "source": "ventWhisper.png"
   },
   "vine-seed": {
    "file": "vine-seed.webp",
@@ -900,15 +1656,166 @@
    "h": 243,
    "source": "vineSeed.png"
   },
+  "walking-kennel": {
+   "file": "walking-kennel.webp",
+   "w": 169,
+   "h": 244,
+   "source": "walkingKennel.png"
+  },
+  "wall-sconce": {
+   "file": "wall-sconce.webp",
+   "w": 236,
+   "h": 223,
+   "source": "wallSconce.png"
+  },
+  "wall-shade": {
+   "file": "wall-shade.webp",
+   "w": 353,
+   "h": 500,
+   "source": "wallShade.png"
+  },
+  "waltzing-shoes": {
+   "file": "waltzing-shoes.webp",
+   "w": 244,
+   "h": 185,
+   "source": "waltzingShoes.png"
+  },
+  "ward-orderly": {
+   "file": "ward-orderly.webp",
+   "w": 158,
+   "h": 244,
+   "source": "observationLamp.png"
+  },
   "wardrobe-guest": {
    "file": "wardrobe-guest.webp",
    "w": 297,
    "h": 481,
    "source": "wardrobeGuest.png"
+  },
+  "water-bowl-poltergeist": {
+   "file": "water-bowl-poltergeist.webp",
+   "w": 240,
+   "h": 206,
+   "source": "waterBowlPoltergeist.png"
+  },
+  "water-bucket": {
+   "file": "water-bucket.webp",
+   "w": 184,
+   "h": 244,
+   "source": "waterBucket.png"
+  },
+  "weeping-monument": {
+   "file": "weeping-monument.webp",
+   "w": 502,
+   "h": 401,
+   "source": "weepingMonument.png"
+  },
+  "weeping-shade": {
+   "file": "weeping-shade.webp",
+   "w": 310,
+   "h": 500,
+   "source": "weepingShade.png"
+  },
+  "welcome-plaque": {
+   "file": "welcome-plaque.webp",
+   "w": 500,
+   "h": 387,
+   "source": "welcomePlaque.png"
+  },
+  "welcoming-chair": {
+   "file": "welcoming-chair.webp",
+   "w": 231,
+   "h": 244,
+   "source": "welcomingChair.png"
+  },
+  "wet-footsteps": {
+   "file": "wet-footsteps.webp",
+   "w": 244,
+   "h": 192,
+   "source": "wetFootsteps.png"
+  },
+  "whispering-books": {
+   "file": "whispering-books.webp",
+   "w": 230,
+   "h": 190,
+   "source": "whisperingBooks.png"
+  },
+  "white-glove-pair": {
+   "file": "white-glove-pair.webp",
+   "w": 215,
+   "h": 244,
+   "source": "whiteGlovePair.png"
   }
  },
  "enemyClips": {
+  "alarm-clock": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "ancient-topiary": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "astrolabe": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "attic-trunk": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "ballroom-chandelier": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "ballroom-gramophone": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "bath-mirror": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "bathrobe-shade": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "bedsheet-apparition": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "bedside-vigil": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "birdbath-spirit": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "black-ink-manuscript": [
    "attack",
    "defeat",
    "hurt",
@@ -932,6 +1839,42 @@
    "hurt",
    "idle"
   ],
+  "blue-flame": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "boiler-bellower": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "bone-chimes": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "book-cart": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "briar-idol": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "building-block-message": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "butler": [
    "attack",
    "cast",
@@ -940,6 +1883,12 @@
    "idle"
   ],
   "button-baby": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "candelabra": [
    "attack",
    "defeat",
    "hurt",
@@ -957,7 +1906,32 @@
    "hurt",
    "idle"
   ],
+  "cemetery-gate-arch": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "clockwork-mixer": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "coatrack-crawler": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "coffin-bearers": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "collar-collector": [
    "attack",
    "defeat",
    "hurt",
@@ -969,13 +1943,50 @@
    "hurt",
    "idle"
   ],
-  "confectioner": [
+  "constant-embrace": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "crawlspace-hand": [
    "attack",
    "defeat",
    "hurt",
    "idle"
   ],
   "creeping-ivy": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "crib-curtains": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "crypt-candle-stand": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "dead-fountain": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "dead-rose-trellis": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "dish-stack": [
    "attack",
    "defeat",
    "hurt",
@@ -993,7 +2004,163 @@
    "hurt",
    "idle"
   ],
+  "drain-shade": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "drapery-waltz": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "dust-bunny": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "epitaph-spirit": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "exam-table": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "field-lantern": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "floating-coffin": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "floor-hatch": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "forever-rocker": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "fountain-spirit": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "funeral-flowers": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "funeral-organ": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "funeral-urn": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "funeral-veil": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "fuse-box": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "garden-bell": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "garden-gate": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "garden-gnome-statue": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "garden-lantern": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "garden-statue": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "gardener-of-rot": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "gargoyle": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "gas-manifold": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "gas-valve": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "gaslight-ghost": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "glassworks-rack": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "globe": [
    "attack",
    "defeat",
    "hurt",
@@ -1002,6 +2169,134 @@
   "governess": [
    "attack",
    "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grand-bath": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grand-coatcheck": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grand-masque": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grand-mirror": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grand-music-box": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grave-cloth": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "grave-lantern": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "great-orrery": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "great-pumpkin-cart": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "hanging-sheet": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "harvest-effigy": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "hay-bale-poltergeist": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "head-gardener": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "headstone-walker": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "hearth-guardian": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "hedge-gate": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "homing-compass": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "house-bell": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "hungry-dumbwaiter": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "ink-spill": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "invitation-card": [
+   "attack",
    "defeat",
    "hurt",
    "idle"
@@ -1018,7 +2313,195 @@
    "hurt",
    "idle"
   ],
+  "kennelmaster": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "key-cabinet": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "key-snatcher": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "lantern-bearer": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "leaf-swarm": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "leash-hand": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "librarians-desk": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "library-clock": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "light-switch-shadow": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "listening-tube-hungry": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "listening-tube-lost": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "listening-tube-nervous": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "listening-tube-threatening": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "living-index": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "loose-pages": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "lost-luggage": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "luggage-trolley": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "main-switchboard": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "man-in-the-walls": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "masquerade-mask": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "mausoleum": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "medicine-tray": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "memorial-arch": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "memorial-bust": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "memory-gallery-kid": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "moon-scarecrow": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "moonbeam-figure": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "moonflower-trellis": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "mourning-angel": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "mourning-candle": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "musical-instruments": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "ossuary-hand": [
    "attack",
    "defeat",
    "hurt",
@@ -1048,7 +2531,140 @@
    "hurt",
    "idle"
   ],
+  "peephole-watcher": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "porcelain-doll": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "porcelain-twin-prim": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "porcelain-twin-proper": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "portrait-greeter": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "possessed-portrait": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "potling": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "pumpkin-lantern": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "raincoat-ghost": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rake-poltergeist": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "reading-chair": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "recovery-bed": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "red-carpet-runner": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "restraint-frame": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "return-chute": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rising-batter": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rocking-chair": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rolling-ladder": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rolling-pin": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "rotting-gazebo": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "sanctuary-door": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "servant-bell": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "sleepwalking-ghost": [
    "attack",
    "defeat",
    "hurt",
@@ -1060,13 +2676,113 @@
    "hurt",
    "idle"
   ],
+  "snapping-blossom": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "spectral-assistant": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "spectral-harvester": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "spore-puff": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "steam-attendant": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "steam-kettle": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "sugar-golem": [
    "attack",
    "defeat",
    "hurt",
    "idle"
   ],
+  "telescope-eye": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "the-door": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "the-heart": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "the-lamplighter": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "the-wardrobe": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "the-watcher": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "thing-beneath": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "top-hat-shade": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "topiary-beast": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "topiary-hound": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "towel-caddy": [
    "attack",
    "defeat",
    "hurt",
@@ -1078,7 +2794,116 @@
    "hurt",
    "idle"
   ],
+  "treatment-station": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "tripod-camera": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "unwelcome-guest": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "vent-whisper": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "walking-kennel": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "wall-sconce": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "wall-shade": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "waltzing-shoes": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "ward-orderly": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
   "wardrobe-guest": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "water-bowl-poltergeist": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "water-bucket": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "weeping-monument": [
+   "attack",
+   "cast",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "weeping-shade": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "welcome-plaque": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "welcoming-chair": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "wet-footsteps": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "whispering-books": [
+   "attack",
+   "defeat",
+   "hurt",
+   "idle"
+  ],
+  "white-glove-pair": [
    "attack",
    "defeat",
    "hurt",

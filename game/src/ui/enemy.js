@@ -116,11 +116,11 @@ const ENEMY_WARM = ['attack', 'hurt', 'defeat', 'cast'];
    the image), so the nameplate, the HP bar and every lunge stay where they
    were. Chosen BY EYE over all 51 enemies' stills and idle frames, 2026-09-23
    (Josh: "make sure enemy sprites are facing toward the heros"):
-     bedframe-beast      its toothed mouth is the foot of the bed, at the right
+     thing-beneath       its toothed mouth is the foot of the bed, at the right
      blanket-hydra       both dinosaur heads look right (the rabbit and the
                          teddy face out, and read the same either way)
-     night-terror        crawls rightward, its glowing face at the right
-     nightlight-snuffer  looks and walks toward its lamp, at the right
+     bedside-vigil       crawls rightward, its glowing face at the right
+     bedsheet-apparition looks and walks toward its lamp, at the right
      slipper-skitter     the toes, where its eyes are, point right
    A creature that faces the viewer -- most of them -- is left as drawn; so is
    the carpet runner, which has no face. The clips were checked beside the
@@ -129,7 +129,7 @@ const ENEMY_WARM = ['attack', 'hurt', 'defeat', 'cast'];
    tail. */
 // Dust Bunny: mirror its rightward muzzle and attack toward the heroes (2026-10-27).
 const DRAWN_FACING_RIGHT = new Set([
-  'bedframe-beast', 'blanket-hydra', 'dust-bunny', 'night-terror', 'nightlight-snuffer', 'slipper-skitter',
+  'thing-beneath', 'blanket-hydra', 'dust-bunny', 'bedside-vigil', 'bedsheet-apparition', 'slipper-skitter',
 ]);
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -253,11 +253,11 @@ const MOTIF = {
      never wrong and is never specific either — a filing cabinet that drifts
      reads as a ghost rather than as furniture. These are the motifs the
      chapter's own descriptions ask for: the house's things move like things. */
-  housekeeper: 'stoop', warden: 'stoop', 'keeper-small': 'stoop', keeper: 'stoop',
-  'memory-animal': 'pounce', system: 'pounce',
+  'return-chute': 'stoop', warden: 'stoop', 'the-heart': 'stoop',
+  'possessed-portrait': 'pounce', system: 'pounce',
   cabinet: 'lunge',
-  'quiet-room': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
-  'house-remembers': 'ripple', sprout: 'ripple',
+  'constant-embrace': 'slam', 'name-stone': 'slam', 'sanctuary-room': 'slam', lock: 'slam',
+  sprout: 'ripple',
   pulse: 'drift', welcome: 'drift',
   /* The Grand Study and Library, for the same reason the Heart's are here: the
      body archetype is never wrong and never specific, and half this region's
@@ -273,7 +273,7 @@ const MOTIF = {
   /* The Moonlit Attic and Observatory. Four of its bodies are `floating`,
      which defaults them all to `drift` — right for a moth and a lens and
      wrong for a walking telescope. */
-  peeker: 'pounce', 'orrery-imp': 'pounce', echo: 'drift',
+  peeker: 'pounce', astrolabe: 'pounce', echo: 'drift',
   chart: 'drift', moonmoth: 'drift', lens: 'drift',
   telescope: 'stoop', seer: 'stoop', watcher: 'stoop',
   cobweb: 'ripple',
@@ -282,8 +282,8 @@ const MOTIF = {
      and the two dark things pounce because that is what they do. */
   sprite: 'drift', lampmoth: 'drift', gaslight: 'drift', lantern: 'drift',
   'hanging-lamp': 'drift',
-  waxling: 'stoop', lamplighter: 'stoop',
-  candles: 'slam', chandelier: 'slam',
+  'blue-flame': 'stoop', lamplighter: 'stoop',
+  candles: 'slam', 'glassworks-rack': 'slam',
   blackout: 'ripple',
   'beast-dark': 'pounce',
   /* The Ballroom. Everything here is either dancing or hanging in the air,
@@ -298,32 +298,33 @@ const MOTIF = {
   tibia: 'pounce', skull: 'pounce', fetcher: 'pounce',
   urn: 'drift', 'bone-piece': 'drift',
   ribcage: 'ripple', boneheap: 'ripple', remains: 'ripple', bonepile: 'ripple',
-  'knight-bone': 'lunge', 'rib-shield': 'lunge', 'femur-blade': 'lunge',
-  'skull-helm': 'lunge',
+  'knight-bone': 'lunge', 'funeral-organ-bellows': 'lunge', 'funeral-organ-pipes': 'lunge',
+  'funeral-organ-stops': 'lunge',
   ossuary: 'slam', coffins: 'slam',
   curator: 'stoop',
   /* The Withered Hedge Maze. Hedges ripple, mushrooms stoop, and the two
      things that charge you pounce. */
   puff: 'ripple', briar: 'ripple', 'topiary-thorn': 'ripple',
-  carrion: 'ripple', 'hedge-crown': 'ripple', 'hedge-middle': 'ripple',
-  'hedge-roots': 'ripple', 'the-bramble': 'ripple',
+  carrion: 'ripple', 'fountain-spirit-cherub': 'ripple', 'fountain-spirit-guardian': 'ripple',
+  'fountain-spirit-water-bearer': 'ripple', 'dead-fountain-thorned-statue': 'ripple',
   rotcap: 'stoop', scarecrow: 'stoop', 'gardener-rot': 'stoop', idol: 'stoop',
-  'the-fungus': 'stoop', 'the-husk': 'stoop',
+  'dead-fountain-mossed-statue': 'stoop', 'dead-fountain-broken-statue': 'stoop',
   compost: 'pounce', minotaur: 'pounce',
   /* The Secret Passages. Things in the walls drift; the two that come out
      of them pounce; the architecture itself just stoops. */
-  peephole: 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
-  'threatening-whisper': 'drift', 'nervous-whisper': 'drift',
-  'hungry-whisper': 'drift', 'lost-whisper': 'drift',
+  'peephole-watcher': 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
+  'listening-tube-threatening': 'drift', 'listening-tube-nervous': 'drift',
+  'listening-tube-hungry': 'drift', 'listening-tube-lost': 'drift',
   'latch-wall': 'drift', 'latch-floor': 'drift', 'latch-ceiling': 'drift',
   'latch-mirror': 'drift', 'latch-dumbwaiter': 'drift',
-  crawlspace: 'pounce', snatcher: 'pounce',
-  'false-door': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
-  'moving-wall': 'stoop', 'whisper-warden': 'stoop',
+  crawlspace: 'pounce', snatcher: 'pounce', 'servant-bell': 'swing',
+  'key-cabinet': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
+  'wall-shade': 'stoop', 'man-in-the-walls': 'stoop',
   /* The Bathhouse and Rain Wing. Water ripples, steam drifts, and the two
      iron things in here move like iron things. */
-  puddle: 'ripple', tub: 'ripple', 'storm-bath': 'ripple', mirror: 'ripple',
-  'soap-sprite': 'drift', 'steam-ghost': 'drift', umbrella: 'drift',
+  puddle: 'ripple', tub: 'ripple', 'steam-attendant': 'ripple', mirror: 'ripple',
+  'towel-caddy': 'drift', 'bathrobe-shade': 'drift', umbrella: 'drift',
+  'wet-footsteps': 'drift',
   'bath-drain': 'drift', 'drain-valve': 'drift', 'intake-valve': 'drift',
   pipes: 'slam', boiler: 'slam',
   matron: 'stoop',
@@ -337,20 +338,22 @@ const MOTIF = {
   'pen-lock': 'drift', 'kennel-gate': 'drift', 'collar-dock': 'drift',
   'lead-post': 'drift', 'ward-pen-1': 'drift', 'ward-pen-2': 'drift',
   'ward-pen-3': 'drift',
-  'walking-cage': 'slam', 'rolling-ward': 'slam', cart: 'slam',
-  orderly: 'stoop', 'collar-rack': 'stoop', 'perfect-pen': 'stoop',
-  kennelmaster: 'stoop',
+  'walking-kennel': 'slam', 'treatment-station': 'slam', cart: 'slam',
+  'water-bowl-poltergeist': 'slam',
+  orderly: 'stoop', 'collar-rack': 'stoop', 'kennelmaster': 'stoop',
+  'restraint-frame': 'stoop',
   /* The Moon Courtyard and Pumpkin Grounds. Frogs and gourds hop, the things
      that grew out of the soil stand up slowly, and the crops just sit there. */
-  'pumpkin-pip': 'pounce', 'harvest-hopper': 'pounce', 'gourd-guard': 'pounce',
-  moonseed: 'drift', 'vine-lantern': 'drift',
+  'pumpkin-lantern': 'pounce', 'garden-gnome-statue': 'pounce', 'garden-gate': 'pounce',
+  'spectral-harvester': 'stoop',
+  'moonflower-trellis': 'drift', 'field-lantern': 'drift',
   'shield-gourd': 'drift', 'spark-pumpkin': 'drift', 'moon-melon': 'drift',
   'guard-gourd': 'drift', 'king-spark': 'drift', 'moon-squash': 'drift',
   'jumping-gourd': 'drift',
-  'scarecrow-sprout': 'stoop', 'moon-scarecrow': 'stoop', 'gourd-knight': 'stoop',
-  'harvest-king': 'stoop',
-  'great-root': 'ripple',
-  'straw-pile': 'drift', 'rot-pile': 'drift', 'briar-ring': 'drift',
+  'hay-bale-poltergeist': 'stoop', 'moon-scarecrow': 'stoop', 'great-pumpkin-cart': 'stoop',
+  'harvest-effigy': 'stoop',
+  'rotting-gazebo': 'ripple',
+  'rake-poltergeist-tools': 'drift', 'dead-fountain-silt': 'drift', 'briar-ring': 'drift',
 };
 const BODY_MOTIF = { squat: 'pounce', 'tall-thin': 'stoop', sprawling: 'ripple', floating: 'drift' };
 

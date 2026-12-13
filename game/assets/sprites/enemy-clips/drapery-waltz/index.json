@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 389,
+   "fh": 348,
+   "anchor": [
+    214,
+    328
+   ],
+   "unit": 298.6875,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_draperyWaltz_attack.png",
+   "sha1": "3e3f8cf46e8363fa"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 360,
+   "fh": 317,
+   "anchor": [
+    165,
+    308
+   ],
+   "unit": 298.6875,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_draperyWaltz_defeat.png",
+   "sha1": "9c4c8ea34cc52569"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 362,
+   "fh": 316,
+   "anchor": [
+    166,
+    309
+   ],
+   "unit": 298.6875,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_draperyWaltz_hurt.png",
+   "sha1": "d25d2441eb55fbbd"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 331,
+   "fh": 318,
+   "anchor": [
+    166,
+    311
+   ],
+   "unit": 298.6875,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_draperyWaltz_idle.png",
+   "sha1": "f09eeaba262d9cf2"
+  }
+ },
+ "scale": 1.0,
+ "unit": 298.6875,
+ "origin": "final-enemies",
+ "slot": 1009
+}

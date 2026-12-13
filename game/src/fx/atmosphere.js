@@ -2257,7 +2257,7 @@ export const REGIONS = {
        under the wainscot and both side walls were a hueless black) */
     shadowHue: '#5c1230', shadowAmt: 0.7, shadowKeep: 0,
     /* (round 37 graft, item 5, all three judges on the fight: "a warm pool on
-       the floor between the Kid and the hand and right of the Memory Animal;
+       the floor between the Kid and the hand and right of the Possessed Portrait;
        the runner's contrast and warmth up under the creatures" -- the
        fight's own candle pool half again as strong, wider, and its middle
        brought toward you; the empty room is not touched) */
@@ -2739,7 +2739,7 @@ export const ROOM_KINDS = {
     ],
     names: [
       [/mirror/i, 0],
-      [/suite|velvet|lounge|bedroom|mask|revels|drawing/i, 2],
+      [/suite|velvet|lounge|bedroom|mask|gramophone|drawing/i, 2],
       [/ballroom|musician|balcony|gallery|supper/i, 1],
       [/salon|powder|dance|retiring|terrace|ladies|gentlem/i, 0],
     ],
@@ -3061,7 +3061,7 @@ export const ROOM_KINDS = {
         cam: { z: -1.0, look: 0.1 } },
     ],
     names: [
-      [/fireplace|private|writing|archivist|scribe|repair/i, 1],
+      [/fireplace|private|writing|librarian's office|scribe|repair/i, 1],
       [/librar|stack|index|reference|archive|ladder|map|globe|cabinet|vault|reading|study/i, 0],
     ],
   },

@@ -1354,7 +1354,7 @@ export async function run() {
   /**
    * The two mechanics that were built on `onBoardEvent` and never once ran.
    * `boardEvent()` had no callers outside the lifecycle test above, so the
-   * Porcelain Twins' Joined and the Rocking Horse's Excitement-from-support
+   * Porcelain Twins' Joined and the Building-Block Message's Excitement-from-support
    * were finished-looking defs the engine never reached (trap 5b).
    */
   await atest('boardEvent: Joined really flows half a Twin Guard to the other', async () => {
@@ -1438,13 +1438,13 @@ export async function run() {
     eq(proper.hp, 45, 'and so did Proper');
   });
 
-  await atest('boardEvent: the Rocking Horse is excited by another enemy Guard', async () => {
+  await atest('boardEvent: the Building-Block Message is excited by another enemy Guard', async () => {
     const { getEnemy } = await import('/game/src/data/enemies/index.js');
     /* THREE enemies: the rule is "an ally gaining Guard FROM ANOTHER ENEMY",
        so the giver and the receiver have to be different, and neither may be
        the Horse itself. */
     const e = mk({ enemies: [
-      { def: getEnemy('rocking-horse'), hp: 60, id: 'horse' },
+      { def: getEnemy('building-block-message'), hp: 60, id: 'horse' },
       { def: getEnemy('button-baby'), hp: 40, id: 'baby' },
       { def: getEnemy('button-baby'), hp: 40, id: 'giver' },
     ] });
@@ -1460,7 +1460,7 @@ export async function run() {
   await atest('boardEvent: but not by its OWN Happy Clatter', async () => {
     const { getEnemy } = await import('/game/src/data/enemies/index.js');
     const e = mk({ enemies: [
-      { def: getEnemy('rocking-horse'), hp: 60, id: 'horse' },
+      { def: getEnemy('building-block-message'), hp: 60, id: 'horse' },
       { def: getEnemy('button-baby'), hp: 40, id: 'baby' },
     ] });
     await e.startCombat();
@@ -1611,7 +1611,7 @@ export async function run() {
   // ══ ROUND 3 ═════════════════════════════════════════════════════════════
 
   await atest('onEnemyPhaseEnd: a support enemy can arm an ally buff and the intent stays honest', async () => {
-    // The shipping bug: Calling Bell buffs an ally from inside its MOVE, but the
+    // The shipping bug: Portrait Greeter (once the Calling Bell) buffs an ally from inside its MOVE, but the
     // ally's intent was drawn before the buff landed, so the displayed number lied.
     // A summoner is always slot 0, so ordering support enemies last cannot fix it.
     registerStatus({

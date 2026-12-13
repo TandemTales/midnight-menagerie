@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 263,
+   "fh": 309,
+   "anchor": [
+    162,
+    304
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_luggageTrolley_attack.png",
+   "sha1": "d1669ac521107fdb"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 311,
+   "fh": 269,
+   "anchor": [
+    96,
+    264
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_luggageTrolley_defeat.png",
+   "sha1": "138f5bea0464013f"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 218,
+   "fh": 272,
+   "anchor": [
+    96,
+    267
+   ],
+   "unit": 259.70212765957444,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_luggageTrolley_hurt.png",
+   "sha1": "9cb688810dbb1fba"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 207,
+   "fh": 275,
+   "anchor": [
+    99,
+    270
+   ],
+   "unit": 259.70212765957444,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_luggageTrolley_idle.png",
+   "sha1": "b71b0ed3d3332300"
+  }
+ },
+ "scale": 1.0,
+ "unit": 259.70212765957444,
+ "origin": "final-enemies",
+ "slot": 105
+}

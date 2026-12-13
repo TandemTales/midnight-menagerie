@@ -15,9 +15,9 @@ CANNOT happen:
   * a Seen rider really lands in the number the player was shown, a full turn
     ahead, rather than appearing after they committed;
   * Distracted really replaces a drawn Trick and really does not cost one;
-  * the Shadow Draft really moves Tricks and really destroys none;
+  * the Floor Hatch really moves Tricks and really destroys none;
   * a Key really costs Nerve, and two Keys really never take the third;
-  * the Moving Wall's Gap really is steered by the Attack-to-Skill mix, and
+  * the Wall Shade's Gap really is steered by the Attack-to-Skill mix, and
     lining it up really is worth double;
   * a Whisper's reveal condition really reveals it, and really is not the only
     way in — two acts unheard and it gives itself away;
@@ -139,7 +139,7 @@ async () => {
 # ── Seen: three of a TYPE, and two is not enough ────────────────────────────
 SEEN = r"""
 async ([n, mix]) => {
-  const e = make(['peephole'], { seed: 5, hp: 600, energy: 99, deckMul: 4 });
+  const e = make(['peephole-watcher'], { seed: 5, hp: 600, energy: 99, deckMul: 4 });
   await e.startCombat();
   tough(e.enemies[0], 400);     // the probe is about the third card, not the kill
   const ids = mix
@@ -153,10 +153,10 @@ async ([n, mix]) => {
 # ── the Seen rider is in the committed number, one turn ahead ───────────────
 COME_THROUGH = r"""
 async ([makeSeen]) => {
-  const e = make(['false-door', 'peephole'], { seed: 9, hp: 800, energy: 99, deckMul: 4 });
+  const e = make(['key-cabinet', 'peephole-watcher'], { seed: 9, hp: 800, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const door = tough(body(e, 'false-door'), 400);
-  tough(body(e, 'peephole'), 400);
+  const door = tough(body(e, 'key-cabinet'), 400);
+  tough(body(e, 'peephole-watcher'), 400);
   // Walk the Door's cycle to Come Through, optionally being Seen on the way.
   let hits = null, seenAtCommit = null;
   for (let t = 0; t < 6; t++) {
@@ -173,7 +173,7 @@ async ([makeSeen]) => {
 # ── Distracted replaces a Trick and does not cost one ───────────────────────
 DISTRACTED = r"""
 async ([viaEffect]) => {
-  const e = make(['wall-whisper'], { seed: 4, hp: 600, energy: 99 });
+  const e = make(['vent-whisper'], { seed: 4, hp: 600, energy: 99 });
   await e.startCombat();
   e.applyStatus(e.player, 'distracted', 1);
   const before = e.piles.hand.length;
@@ -193,7 +193,7 @@ async ([viaEffect]) => {
 # ── Hidden stops Attacks only; Passage stops everything ─────────────────────
 REACH = r"""
 async ([which]) => {
-  const e = make([which === 'hidden' ? 'wall-whisper' : 'crawlspace-thing'],
+  const e = make([which === 'hidden' ? 'vent-whisper' : 'crawlspace-hand'],
                  { seed: 6, hp: 700, energy: 99 });
   await e.startCombat();
   const en0 = e.enemies[0];
@@ -210,9 +210,9 @@ async ([which]) => {
 # ── Passage leaves an entrance, so an Attack always has a target ────────────
 GRATE = r"""
 async ([breakIt, tricks]) => {
-  const e = make(['crawlspace-thing'], { seed: 8, hp: 900, energy: 99, deckMul: 4 });
+  const e = make(['crawlspace-hand'], { seed: 8, hp: 900, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const thing = body(e, 'crawlspace-thing');
+  const thing = body(e, 'crawlspace-hand');
   // Long Fingers, then Crawl Away.
   await e.endTurn(); await e.endTurn();
   const grate = body(e, 'vent-grate');
@@ -234,12 +234,12 @@ async ([breakIt, tricks]) => {
 }
 """
 
-# ── the False Door's Closed reduction, and what opens it ────────────────────
+# ── the Key Cabinet's Closed reduction, and what opens it ────────────────────
 FALSE_DOOR = r"""
 async ([open]) => {
-  const e = make(['false-door'], { seed: 3, hp: 800, energy: 99, deckMul: 4 });
+  const e = make(['key-cabinet'], { seed: 3, hp: 800, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const d = tough(body(e, 'false-door'), 400);
+  const d = tough(body(e, 'key-cabinet'), 400);
   if (open) for (let i = 0; i < 3; i++) await playOne(e, 'neutral/borrowed-courage', null);
   const wasOpen = d.hasStatus('ajar');
   const first = swing(e, d, 20).dealt;
@@ -272,10 +272,10 @@ async ([mode]) => {
 }
 """
 
-# ── the Shadow Draft moves Tricks and destroys none ─────────────────────────
+# ── the Floor Hatch moves Tricks and destroys none ─────────────────────────
 DRAFT = r"""
 async () => {
-  const e = make(['shadow-draft'], { seed: 15, hp: 800, energy: 99, deckMul: 4 });
+  const e = make(['floor-hatch'], { seed: 15, hp: 800, energy: 99, deckMul: 4 });
   await e.startCombat();
   const total = () => e.piles.all().length;
   const before = total();
@@ -302,12 +302,12 @@ async () => {
 }
 """
 
-# ── the Moving Wall: lining the Gap up, and steering it ─────────────────────
+# ── the Wall Shade: lining the Gap up, and steering it ─────────────────────
 WALL = r"""
 async ([mode]) => {
-  const e = make(['moving-wall'], { seed: 21, hp: 900, energy: 99 });
+  const e = make(['wall-shade'], { seed: 21, hp: 900, energy: 99 });
   await e.startCombat();
-  const w = body(e, 'moving-wall');
+  const w = body(e, 'wall-shade');
   if (mode === 'lined') w.counters.facing = w.counters.gap;
   if (mode === 'off') w.counters.facing = (w.counters.gap + 1) % 3;
   if (mode === 'lined' || mode === 'off') {
@@ -327,10 +327,10 @@ async ([mode]) => {
 # ── a Whisper: the reveal condition, and the fallback ───────────────────────
 CHOIR = r"""
 async ([mode]) => {
-  const e = make(['threatening-whisper', 'nervous-whisper', 'hungry-whisper', 'lost-whisper'],
+  const e = make(['listening-tube-threatening', 'listening-tube-nervous', 'listening-tube-hungry', 'listening-tube-lost'],
                  { seed: 31, hp: 900, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const t = body(e, 'threatening-whisper');
+  const t = body(e, 'listening-tube-threatening');
   const atk = { type: 'attack' };
   const hiddenAtStart = !e.isTargetable(t, atk);
   if (mode === 'reveal') e.gainBlock(e.player, 12, { reason: 'probe' });
@@ -347,16 +347,16 @@ async ([mode]) => {
 # ── Tell the House arms at the START of the turn, inside the number ─────────
 TELL = r"""
 async ([seenFirst]) => {
-  const e = make(['peephole', 'wall-whisper'], { seed: 61, hp: 900, energy: 99, deckMul: 4 });
+  const e = make(['peephole-watcher', 'vent-whisper'], { seed: 61, hp: 900, energy: 99, deckMul: 4 });
   await e.startCombat();
-  tough(body(e, 'peephole'), 400);
-  const whisper = tough(body(e, 'wall-whisper'), 400);
+  tough(body(e, 'peephole-watcher'), 400);
+  const whisper = tough(body(e, 'vent-whisper'), 400);
   // Watch, then Tell the House on the second enemy turn.
   if (seenFirst) for (let i = 0; i < 3; i++) await playOne(e, 'neutral/borrowed-courage', null);
   await e.endTurn();
   if (seenFirst) for (let i = 0; i < 3; i++) await playOne(e, 'neutral/borrowed-courage', null);
   await e.endTurn();                       // Tell the House resolves here
-  const told = whisper.status('told-on') || body(e, 'peephole').status('told-on');
+  const told = whisper.status('told-on') || body(e, 'peephole-watcher').status('told-on');
   /* The number matters more than the status, and WHICH move the Whisper is on
      does not: both runs walk the same two turns, so they are on the same move
      and the only difference between the two numbers is the +4. Naming the move
@@ -400,12 +400,12 @@ async ([mode]) => {
 }
 """
 
-# ── the Whisper Warden: Latches, rerouting, sealing and Marks ───────────────
+# ── the Man in the Walls: Latches, rerouting, sealing and Marks ───────────────
 WARDEN = r"""
 async ([mode]) => {
-  const e = make(['whisper-warden'], { seed: 51, hp: 1200, energy: 99, deckMul: 4 });
+  const e = make(['man-in-the-walls'], { seed: 51, hp: 1200, energy: 99, deckMul: 4 });
   await e.startCombat();
-  const w = body(e, 'whisper-warden');
+  const w = body(e, 'man-in-the-walls');
   const atk = { type: 'attack' };
   // Phase one is four moves; the fourth is Vanish.
   for (let t = 0; t < 4; t++) await e.endTurn();
@@ -437,9 +437,9 @@ async ([mode]) => {
   }
   if (mode === 'pocket') {
     // Rewind to a fresh fight and walk to Pocket Something (move 3).
-    const e2 = make(['whisper-warden'], { seed: 52, hp: 1200, energy: 99, deckMul: 4 });
+    const e2 = make(['man-in-the-walls'], { seed: 52, hp: 1200, energy: 99, deckMul: 4 });
     await e2.startCombat();
-    const w2 = body(e2, 'whisper-warden');
+    const w2 = body(e2, 'man-in-the-walls');
     // Quiet Knife, Listen at the Wall, then Pocket Something ARMS on the third.
     await e2.endTurn(); await e2.endTurn(); await e2.endTurn();
     /* The take happens at `onPlayerReady`, so the hand to compare against is
@@ -507,7 +507,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -580,7 +580,7 @@ async def main(a):
               "breaking the Grate really takes 6 off instead", json.dumps(broken))
         check(both["promised"] == 4, "and both answers really stack", json.dumps(both))
 
-        # ══ the False Door ══════════════════════════════════════════════════
+        # ══ the Key Cabinet ══════════════════════════════════════════════════
         shut = await page.evaluate(FALSE_DOOR, [False])
         opened = await page.evaluate(FALSE_DOOR, [True])
         check(shut["wasOpen"] is False and shut["first"] == 10 and shut["second"] == 20,
@@ -605,7 +605,7 @@ async def main(a):
         check(killed["alive"] is False and killed["stacks"] == 0,
               "and killing it really returns them all", json.dumps(killed))
 
-        # ══ Shadow Draft ════════════════════════════════════════════════════
+        # ══ Floor Hatch ════════════════════════════════════════════════════
         dr = await page.evaluate(DRAFT)
         check(dr["before"] == dr["after"],
               "it really destroys nothing — the deck is the same size after (§8)",
@@ -616,7 +616,7 @@ async def main(a):
               "and Backdraft really brings the last discard back on top — it is the "
               "first Trick of the next hand (§8)", json.dumps(dr))
 
-        # ══ the Moving Wall ═════════════════════════════════════════════════
+        # ══ the Wall Shade ═════════════════════════════════════════════════
         lined = await page.evaluate(WALL, ["lined"])
         off = await page.evaluate(WALL, ["off"])
         right = await page.evaluate(WALL, ["right"])
@@ -632,12 +632,12 @@ async def main(a):
         check(tied["gapAfter"] == tied["gapBefore"],
               "CONTROL: tied really leaves it where it is", json.dumps(tied))
 
-        # ══ the Whisper Choir ═══════════════════════════════════════════════
+        # ══ the Listening Tube ═══════════════════════════════════════════════
         rev = await page.evaluate(CHOIR, ["reveal"])
         ctrl = await page.evaluate(CHOIR, ["control"])
         fall = await page.evaluate(CHOIR, ["fallback"])
         check(rev["hiddenAtStart"] is True and rev["reachable"] is True,
-              "10 Guard in a turn really exposes the Threatening Whisper (§15)",
+              "10 Guard in a turn really exposes the Threatening Mouth (§15)",
               json.dumps(rev))
         check(ctrl["reachable"] is False, "CONTROL: 4 does not", json.dumps(ctrl))
         check(fall["reachable"] is True,
@@ -672,7 +672,7 @@ async def main(a):
               "accepting really drops the PRINTED number to 0, not just the swing",
               json.dumps(accept))
 
-        # ══ the Whisper Warden ══════════════════════════════════════════════
+        # ══ the Man in the Walls ══════════════════════════════════════════════
         van = await page.evaluate(WARDEN, ["vanish"])
         rr = await page.evaluate(WARDEN, ["reroute"])
         seal = await page.evaluate(WARDEN, ["sealall"])
@@ -703,10 +703,10 @@ async def main(a):
         # ══ whole fights ════════════════════════════════════════════════════
         for enc_id, seed, turns, hp, bodies, label in [
             ("sp-14", 2, 40, 800, 3, "Scuffle 14 resolves a whole fight"),
-            ("sp-scare-wall", 3, 40, 800, 1, "the Moving Wall resolves a whole fight"),
-            ("sp-scare-choir", 4, 40, 900, 4, "the Whisper Choir resolves a whole fight"),
+            ("sp-scare-wall", 3, 40, 800, 1, "the Wall Shade resolves a whole fight"),
+            ("sp-scare-choir", 4, 40, 900, 4, "the Listening Tube resolves a whole fight"),
             ("sp-scare-door", 5, 40, 900, 2, "the Door resolves a whole fight"),
-            ("sp-boss", 6, 70, 1000, 6, "the Whisper Warden resolves a whole fight"),
+            ("sp-boss", 6, 70, 1000, 6, "the Man in the Walls resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

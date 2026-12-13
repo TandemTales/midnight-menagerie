@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 269,
+   "fh": 305,
+   "anchor": [
+    164,
+    279
+   ],
+   "unit": 253.9148936170213,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_leafSwarm_attack.png",
+   "sha1": "cae044ca134a8bdf"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 215,
+   "fh": 268,
+   "anchor": [
+    100,
+    261
+   ],
+   "unit": 253.9148936170213,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_leafSwarm_defeat.png",
+   "sha1": "c04abfe6714001a7"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 225,
+   "fh": 275,
+   "anchor": [
+    109,
+    265
+   ],
+   "unit": 253.9148936170213,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_leafSwarm_hurt.png",
+   "sha1": "4d3551c1fc21599d"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 214,
+   "fh": 288,
+   "anchor": [
+    110,
+    271
+   ],
+   "unit": 253.9148936170213,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_leafSwarm_idle.png",
+   "sha1": "b44c70f8405289be"
+  }
+ },
+ "scale": 1.0,
+ "unit": 253.9148936170213,
+ "origin": "final-enemies",
+ "slot": 1207
+}

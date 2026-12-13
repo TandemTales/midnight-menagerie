@@ -1,8 +1,8 @@
 /**
- * The Bone Curator — the Crypt and Ossuary boss. OWNER: enemies.
+ * The Coffin Bearers — the Crypt and Ossuary boss. OWNER: enemies.
  * Source of truth: docs/design/regions/11-crypt.md §16–§31.
  *
- * "The Bone Curator believes every fragment belongs somewhere. Its philosophy
+ * "The Coffin Bearers believes every fragment belongs somewhere. Its philosophy
  * is: nothing should be lost when it can be put back where it belongs. THE
  * PROBLEM IS THAT IT DECIDES WHAT BELONGS TOGETHER." (§16.)
  *
@@ -12,18 +12,18 @@
  * ── DISMANTLING IT MAKES MORE OF IT ─────────────────────────────────────────
  *
  * §20 is the whole fight: "destroying one removes its effect. When destroyed it
- * becomes LOOSE EXHIBIT rather than disappearing… The Curator may retrieve it
+ * becomes LOOSE EXHIBIT rather than disappearing… The Bearers may retrieve it
  * later. THIS MEANS DISMANTLING THE BOSS CREATES FUTURE RESOURCES."
  *
  * And §22 draws the conclusion out loud: "Destroying every Piece is not
- * necessarily efficient. The Curator will spend actions retrieving them.
+ * necessarily efficient. The Bearers will spend actions retrieving them.
  * Sometimes letting a manageable Piece remain is better than constantly feeding
  * the retrieval cycle." So a player who razes the Exhibit every turn is buying
  * tempo and paying for it in Order.
  *
  * ── PHASE ONE DECIDES PHASE TWO ─────────────────────────────────────────────
  *
- * §24: at the transition the Pieces "fly toward the Curator and attach directly
+ * §24: at the transition the Pieces "fly toward the Bearers and attach directly
  * to its body", and it "gains a phase two form based on the THREE MOST RECENTLY
  * ACTIVE Piece types". §25 then gives each attached Piece a Weak Point the
  * player can meet to switch it off for a turn — and §30 closes with the rule
@@ -44,40 +44,42 @@ const PHASE_TWO_AT = 220;
 
 /* ══ one Display Stand ═══════════════════════════════════════════════════════ */
 /**
- * §18's five Bone Piece types, as one def whose `kind` decides what it does.
+ * §18's five Mourner types, as one def whose `kind` decides what it does.
  * Five near-identical defs would be five places to be wrong about the same
  * thing; the kind lives in a counter, which survives the JSON round-trip that
  * `combat/actor.js` puts every actor's `mem` through.
  */
 export const PIECE_KINDS = ['fang', 'rib', 'paw', 'spine', 'tail'];
+/** What the player reads for each kind. The keys stay bone words; the Mourners carry these. */
+const PIECE_NAME = { fang: 'Mourning Ring', rib: 'Wreath', paw: 'Lantern', spine: 'Prayer Book', tail: 'Black Ribbon' };
 const PIECE_TEXT = {
-  fang: 'Fang — its damaging attacks deal 3 more.',
-  rib: 'Rib — it gains 6 Guard at the start of its turn.',
-  paw: 'Paw — it gains 4 Guard after it attacks.',
-  spine: 'Spine — the first negative status it takes each turn is reduced.',
-  tail: 'Tail — its multi-hit moves gain an extra hit.',
+  fang: 'Mourning Ring — its damaging attacks deal 3 more.',
+  rib: 'Wreath — it gains 6 Guard at the start of its turn.',
+  paw: 'Lantern — it gains 4 Guard after it attacks.',
+  spine: 'Prayer Book — the first negative status it takes each turn is reduced.',
+  tail: 'Black Ribbon — its multi-hit moves gain an extra hit.',
 };
 
-export const bonePiece = {
-  id: 'bone-piece',
-  name: 'Bone Piece',
+export const coffinMourner = {
+  id: 'coffin-bearers-mourner',
+  name: 'Mourner',
   region: REGION,
   tier: 'boss',
   role: 'bossPart',
-  partOf: 'bone-curator',
+  partOf: 'coffin-bearers',
   summonOnly: true,
   hp: [18, 18],
-  silhouette: 'bone-piece',
+  silhouette: 'coffin-bearers-mourner',
   palette: ['#e2d9c0', '#9a8f73', '#241f17'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.4,
-  lore: 'A single labelled bone on a little stand, from something that is not here any more.',
+  lore: 'A translucent mourner in black who has fallen out of the procession and is waiting, very patiently, to be gathered back in.',
 
   onSpawn(c) { if (!mem(c).kind) mem(c).kind = 'fang'; },
 
-  /** §20: a destroyed Piece becomes a Loose Exhibit on the Curator, not nothing. */
+  /** §20: a destroyed Piece becomes a Loose Exhibit on the Bearers, not nothing. */
   onDeath(c) {
-    const boss = allies(c).find(a => a.defId === 'bone-curator' && isAlive(a));
+    const boss = allies(c).find(a => a.defId === 'coffin-bearers' && isAlive(a));
     if (!boss) return;
     const m = (boss.mem ||= {});
     m.loose = [...(m.loose || []), mem(c).kind];
@@ -86,8 +88,8 @@ export const bonePiece = {
 
   moves: {
     displayed: {
-      id: 'displayed', name: 'On Display', intent: Intent.SLEEP,
-      tell: 'Labelled, mounted, and doing something for the Curator.',
+      id: 'displayed', name: 'In Procession', intent: Intent.SLEEP,
+      tell: 'In step, in black, and doing something for the Bearers.',
       effect() {},
     },
   },
@@ -99,9 +101,9 @@ export const bonePiece = {
  * What a Piece IS, read defensively.
  *
  * `onSpawn` sets a default and `addPiece` overwrites it, but neither has run
- * when a Piece is placed BESIDE the Curator rather than summoned by it — the
+ * when a Piece is placed BESIDE the Bearers rather than summoned by it — the
  * Haunt sweep pairs every def with a same-tier partner and runs the boss's
- * `onSpawn` first, so the Curator read a Piece that did not know what it was
+ * `onSpawn` first, so the Bearers read a Piece that did not know what it was
  * yet and threw on `undefined.toUpperCase()`. A kind is a property of the
  * object; asking for it should never be able to fail.
  */
@@ -109,7 +111,7 @@ const kindOf = (a) => ((a && a.mem && a.mem.kind) || 'fang');
 
 /** The Pieces currently on stands. `defId`, never `id`. */
 function pieces(c) {
-  return allies(c).filter(a => a.defId === 'bone-piece' && isAlive(a));
+  return allies(c).filter(a => a.defId === 'coffin-bearers-mourner' && isAlive(a));
 }
 function showing(c, kind) {
   return pieces(c).some(a => kindOf(a) === kind);
@@ -135,9 +137,9 @@ const curatorDmg = (c) => order(c) + (live(c, 'fang') ? (mem(c).phase === 2 ? 4 
   + cnt(c, 'measured') + bossDmg(c);
 
 /* ══ the boss ════════════════════════════════════════════════════════════════ */
-export const boneCurator = {
-  id: 'bone-curator',
-  name: 'The Bone Curator',
+export const coffinBearers = {
+  id: 'coffin-bearers',
+  name: 'Coffin Bearers',
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -146,7 +148,7 @@ export const boneCurator = {
   palette: ['#e8dfc6', '#6f6549', '#191510'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.9,
-  lore: 'A tall, elegant skeleton in an old museum coat, assembled out of a great many different animals — not grotesquely, more like a natural history display that got up and walked. There are small paper labels tied to several of its bones.',
+  lore: 'Translucent pallbearers carrying either end of a coffin, hunched under its weight. Mourners fall out of step, wait, and are gathered back into the cortege, and when enough have joined it they take up the handles themselves.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -196,21 +198,21 @@ export const boneCurator = {
   moves: {
     /* ── phase one (§21) ──────────────────────────────────────────────────── */
     'polished-femur': {
-      id: 'polished-femur', name: 'Polished Femur', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'polished-femur', name: 'Coffin Swing', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => 12 + curatorDmg(c),
-      tell: 'It selects a bone from the display and swings it.',
+      tell: 'The whole coffin swings round on their shoulders.',
       effect(c) { const d = 12 + curatorDmg(c); spend(c); hitPlayer(c, d); paw(c); },
     },
     'catalogue-remains': {
-      id: 'catalogue-remains', name: 'Catalogue Remains', intent: Intent.SUMMON,
+      id: 'catalogue-remains', name: 'Call the Mourners', intent: Intent.SUMMON,
       blockFn: () => 4,
-      tell: 'It finds something on the floor worth keeping.',
+      tell: 'A mourner by the wall is beckoned back into line.',
       effect(c) { c.block(c.self, 4); addPiece(c); announceExhibit(c); },
     },
     'rearrange-exhibit': {
-      id: 'rearrange-exhibit', name: 'Rearrange Exhibit', intent: Intent.SUMMON,
+      id: 'rearrange-exhibit', name: 'Change Shoulders', intent: Intent.SUMMON,
       blockFn: () => 4,
-      tell: 'It has reconsidered the arrangement.',
+      tell: 'The bearers change shoulders, and the line changes with them.',
       effect(c) {
         c.block(c.self, 4);
         /* §19: with every stand occupied, Catalogue becomes this — and the piece
@@ -226,8 +228,8 @@ export const boneCurator = {
       },
     },
     'preservation-wire': {
-      id: 'preservation-wire', name: 'Preservation Wire', intent: Intent.DEFEND, block: 13,
-      tell: 'It wires something back into place.',
+      id: 'preservation-wire', name: 'Steady the Coffin', intent: Intent.DEFEND, block: 13,
+      tell: 'They steady the coffin and set their feet.',
       effect(c) {
         c.block(c.self, 13);
         const on = pieces(c);
@@ -235,9 +237,9 @@ export const boneCurator = {
       },
     },
     'measure-twice': {
-      id: 'measure-twice', name: 'Measure Twice', intent: Intent.ATTACK_BUFF, damage: 6, hits: 1,
+      id: 'measure-twice', name: 'Slow March', intent: Intent.ATTACK_BUFF, damage: 6, hits: 1,
       damageFn: (c) => 6 + curatorDmg(c),
-      tell: 'It takes the calipers to you, thoughtfully.',
+      tell: 'One slow step toward you, and then another, exactly in time.',
       effect(c) {
         const d = 6 + curatorDmg(c);
         spend(c);
@@ -247,10 +249,10 @@ export const boneCurator = {
       },
     },
     'exhibit-sweep': {
-      id: 'exhibit-sweep', name: 'Exhibit Sweep', intent: Intent.ATTACK, damage: 4, hits: 2,
+      id: 'exhibit-sweep', name: 'Cortege Sweep', intent: Intent.ATTACK, damage: 4, hits: 2,
       damageFn: (c) => 4 + curatorDmg(c),
       hitsFn: (c) => (live(c, 'tail') ? 3 : 2),
-      tell: 'It clears the top of the case with one arm.',
+      tell: 'The whole cortege turns, and sweeps across you.',
       effect(c) {
         const d = 4 + curatorDmg(c);
         spend(c);
@@ -259,8 +261,8 @@ export const boneCurator = {
       },
     },
     'that-still-belongs-here': {
-      id: 'that-still-belongs-here', name: 'That Still Belongs Here', intent: Intent.SUMMON,
-      tell: 'It picks a piece of itself up off the floor.',
+      id: 'that-still-belongs-here', name: 'Back in Line', intent: Intent.SUMMON,
+      tell: 'A mourner who fell out of step is gathered back in.',
       effect(c) {
         const m = mem(c);
         const kind = (m.loose || []).shift();
@@ -280,9 +282,9 @@ export const boneCurator = {
 
     /* ── the transition (§24) ─────────────────────────────────────────────── */
     'the-display-is-incomplete': {
-      id: 'the-display-is-incomplete', name: 'The Display Is Incomplete',
+      id: 'the-display-is-incomplete', name: 'The Procession Is Incomplete',
       intent: Intent.BUFF, anchored: true,
-      tell: 'Every label in the room turns to face it at once.',
+      tell: 'Every mourner in the room turns to face it at once.',
       effect(c) {
         const m = mem(c);
         m.phase = 2;
@@ -303,23 +305,23 @@ export const boneCurator = {
         m.disabled = [];
         for (const p of pieces(c)) c.despawn(p);
         m.loose = [];
-        c.say('The display is incomplete.', 'warn');
+        c.say('The procession is incomplete.', 'warn');
         announceExhibit(c);
       },
     },
 
     /* ── phase two (§31) ──────────────────────────────────────────────────── */
     'curated-strike': {
-      id: 'curated-strike', name: 'Curated Strike', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
+      id: 'curated-strike', name: 'Lower the Coffin', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
       damageFn: (c) => 15 + curatorDmg(c),
-      tell: 'One considered, well-documented blow.',
+      tell: 'They lower the coffin onto you, slowly and with great ceremony.',
       effect(c) { const d = 15 + curatorDmg(c); spend(c); hitPlayer(c, d); paw(c); },
     },
     'articulated-flurry': {
-      id: 'articulated-flurry', name: 'Articulated Flurry', intent: Intent.ATTACK, damage: 4, hits: 3,
+      id: 'articulated-flurry', name: 'Stumbling Flurry', intent: Intent.ATTACK, damage: 4, hits: 3,
       damageFn: (c) => 4 + curatorDmg(c),
       hitsFn: (c) => (live(c, 'tail') ? 4 : 3),
-      tell: 'Every joint it has, in order.',
+      tell: 'Every bearer stumbles at once, and every one of them lands on you.',
       effect(c) {
         const d = 4 + curatorDmg(c);
         spend(c);
@@ -328,19 +330,19 @@ export const boneCurator = {
       },
     },
     'perfect-arrangement': {
-      id: 'perfect-arrangement', name: 'Perfect Arrangement', intent: Intent.DEFEND, block: 14,
-      tell: 'It steps back and looks at itself and is briefly satisfied.',
+      id: 'perfect-arrangement', name: 'Perfect Step', intent: Intent.DEFEND, block: 14,
+      tell: 'For one step the whole procession is perfectly in time, and briefly satisfied.',
       effect(c) { c.block(c.self, 14); c.heal(c.self, 6); mem(c).perfect = (mem(c).perfect || 0) + 1; },
     },
     'retrieve-yourself': {
-      id: 'retrieve-yourself', name: 'Retrieve Yourself', intent: Intent.BUFF,
-      tell: 'It takes part of itself off and puts it back on better.',
+      id: 'retrieve-yourself', name: 'Take Up the Handles', intent: Intent.BUFF,
+      tell: 'A mourner steps in and takes a handle, and the grip is better than before.',
       effect(c) { addCnt(c, 'order', 1, 3); c.loseHp(c.self, 4); announceExhibit(c); },
     },
     'museum-charge': {
-      id: 'museum-charge', name: 'Museum Charge', intent: Intent.ATTACK, damage: 10, hits: 1,
+      id: 'museum-charge', name: "Bearers' Charge", intent: Intent.ATTACK, damage: 10, hits: 1,
       damageFn: (c) => 10 + (activeCount(c) >= 2 ? 5 : 0) + curatorDmg(c),
-      tell: 'It comes across the room like a whole exhibit falling over.',
+      tell: 'They come across the room at a run, coffin first.',
       effect(c) {
         const d = 10 + (activeCount(c) >= 2 ? 5 : 0) + curatorDmg(c);
         spend(c);
@@ -363,7 +365,7 @@ export const boneCurator = {
       return beat;
     }
 
-    // §22: "Every fourth Curator action it checks for Loose Exhibits."
+    // §22: "Every fourth Bearers action it checks for Loose Exhibits."
     const acts = (c.history || []).length;
     if (acts > 0 && acts % 4 === 0 && (m.loose || []).length) return 'that-still-belongs-here';
     const beat = cyc(['catalogue-remains', 'polished-femur', 'catalogue-remains',
@@ -377,26 +379,26 @@ export const boneCurator = {
     const h = hauntBase(level, 'boss');
     if (level >= 10) {
       h.flags.openStands = 2;
-      h.notes.push('Haunt 10: two Display Stands are already occupied, and you see which before you act.');
+      h.notes.push('Haunt 10: two Mourners are already in the procession, and you see which before you act.');
     }
     return h;
   },
 };
 
-/** Put a Bone Piece on an empty stand (§19). */
+/** Put a Mourner on an empty stand (§19). */
 function addPiece(c, kind, hp) {
   if (pieces(c).length >= 3) return null;
   const taken = pieces(c).map(kindOf);
   const free = PIECE_KINDS.filter(k => !taken.includes(k));
   const pick = kind || (free.length ? free[c.rng.int(free.length)] : PIECE_KINDS[c.rng.int(5)]);
-  const made = c.summon('bone-piece', hp ? { hp } : {});
+  const made = c.summon('coffin-bearers-mourner', hp ? { hp } : {});
   if (!made) return null;
   (made.mem ||= {}).kind = pick;
   mem(c).seen = [...(mem(c).seen || []), pick];
   return made;
 }
 
-/** §18's Paw: "after the Curator attacks, gain 4 Guard." */
+/** §18's Paw: "after the Bearers attacks, gain 4 Guard." */
 function paw(c) { if (live(c, 'paw')) c.block(c.self, mem(c).phase === 2 ? 6 : 4); }
 /** Measure Twice's one-shot bonus is spent by the attack that used it. */
 function spend(c) { setCnt(c, 'measured', 0); }
@@ -420,11 +422,11 @@ function announceExhibit(c) {
   const m = mem(c);
   if (m.phase === 2) {
     const rows = (m.attached || []).map(k =>
-      `${k.toUpperCase()}${(m.disabled || []).includes(k) ? ' (off)' : ''} — ${WEAK[k]}`);
+      `${PIECE_NAME[k].toUpperCase()}${(m.disabled || []).includes(k) ? ' (off)' : ''} — ${WEAK[k]}`);
     c.announceRule({
       id: `exhibit:${c.self.id}`,
-      name: `Reconstructed — Order ${cnt(c, 'order')} / 3`,
-      text: `Three Pieces are part of it now and cannot be attacked. Each switches OFF for a turn if you `
+      name: `Shouldered — Order ${cnt(c, 'order')} / 3`,
+      text: `Three Mourners have taken up the handles now and cannot be attacked. Each switches OFF for a turn if you `
         + `meet its condition, and what you did LAST turn is what counts. ${rows.join('. ')}.`,
     });
     return;
@@ -432,12 +434,12 @@ function announceExhibit(c) {
   const on = pieces(c).map(kindOf);
   c.announceRule({
     id: `exhibit:${c.self.id}`,
-    name: `The Exhibit — ${on.length ? on.map(k => k.toUpperCase()).join(' · ') : 'empty'}  (Order ${cnt(c, 'order')}/3)`,
-    text: `${on.map(k => PIECE_TEXT[k]).join(' ') || 'Nothing on the stands yet.'} `
-      + 'Each Piece has 18 Integrity of its own. Break one and it does NOT disappear — it goes on the floor, '
-      + 'and every fourth action it stops attacking to put one back and takes 1 Order for it. '
-      + 'Break two in one turn and it loses one instead. Razing the whole Exhibit is not obviously right.',
+    name: `The Procession — ${on.length ? on.map(k => PIECE_NAME[k].toUpperCase()).join(' · ') : 'empty'}  (Order ${cnt(c, 'order')}/3)`,
+    text: `${on.map(k => PIECE_TEXT[k]).join(' ') || 'No Mourners in the procession yet.'} `
+      + 'Each Mourner has 18 Integrity of its own. Break one and it does NOT disappear — it falls out of step, '
+      + 'and every fourth action the Bearers stop attacking to gather one back in and take 1 Order for it. '
+      + 'Break two in one turn and they lose one instead. Scattering the whole procession is not obviously right.',
   });
 }
 
-export const CRYPT_BOSSES = [boneCurator, bonePiece];
+export const CRYPT_BOSSES = [coffinBearers, coffinMourner];

@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 351,
+   "fh": 320,
+   "anchor": [
+    182,
+    313
+   ],
+   "unit": 289.2857142857143,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatOrrery_attack.png",
+   "sha1": "f074db7e7aa3e7a5"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 348,
+   "fh": 317,
+   "anchor": [
+    166,
+    312
+   ],
+   "unit": 289.2857142857143,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatOrrery_defeat.png",
+   "sha1": "6e1ac66fe51120e8"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 337,
+   "fh": 304,
+   "anchor": [
+    171,
+    298
+   ],
+   "unit": 289.2857142857143,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatOrrery_hurt.png",
+   "sha1": "495c53b574cd6212"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 356,
+   "fh": 305,
+   "anchor": [
+    181,
+    298
+   ],
+   "unit": 289.2857142857143,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatOrrery_idle.png",
+   "sha1": "1c9ae161617fb1b0"
+  }
+ },
+ "scale": 1.0,
+ "unit": 289.2857142857143,
+ "origin": "final-enemies",
+ "slot": 808
+}

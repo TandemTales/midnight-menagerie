@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 249,
+   "fh": 351,
+   "anchor": [
+    122,
+    337
+   ],
+   "unit": 316.7678571428571,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hungryDumbwaiter_attack.png",
+   "sha1": "119bff6e08cec53a"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 259,
+   "fh": 335,
+   "anchor": [
+    130,
+    321
+   ],
+   "unit": 316.7678571428571,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hungryDumbwaiter_defeat.png",
+   "sha1": "303710c0de6d80cf"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 252,
+   "fh": 330,
+   "anchor": [
+    122,
+    322
+   ],
+   "unit": 316.7678571428571,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hungryDumbwaiter_hurt.png",
+   "sha1": "51c0b7861551c341"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 243,
+   "fh": 330,
+   "anchor": [
+    121,
+    324
+   ],
+   "unit": 316.7678571428571,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_hungryDumbwaiter_idle.png",
+   "sha1": "44598615c147cbb0"
+  }
+ },
+ "scale": 1.0,
+ "unit": 316.7678571428571,
+ "origin": "final-enemies",
+ "slot": 408
+}

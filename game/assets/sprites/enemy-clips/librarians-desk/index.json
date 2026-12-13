@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 387,
+   "fh": 233,
+   "anchor": [
+    181,
+    217
+   ],
+   "unit": 196.09302325581393,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_librariansDesk_attack.png",
+   "sha1": "8b733518ec24f51b"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 384,
+   "fh": 233,
+   "anchor": [
+    182,
+    217
+   ],
+   "unit": 196.09302325581393,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_librariansDesk_cast.png",
+   "sha1": "e0afb2e5e6e9fc22"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 367,
+   "fh": 217,
+   "anchor": [
+    181,
+    202
+   ],
+   "unit": 196.09302325581393,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_librariansDesk_defeat.png",
+   "sha1": "4211628cc02b3be0"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 364,
+   "fh": 215,
+   "anchor": [
+    177,
+    202
+   ],
+   "unit": 196.09302325581393,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_librariansDesk_hurt.png",
+   "sha1": "f1a2dfdbb421c45b"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 367,
+   "fh": 212,
+   "anchor": [
+    178,
+    205
+   ],
+   "unit": 196.09302325581393,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_librariansDesk_idle.png",
+   "sha1": "c9ae7a8351c3024f"
+  }
+ },
+ "scale": 1.0,
+ "unit": 196.09302325581393,
+ "origin": "final-enemies",
+ "slot": 711
+}

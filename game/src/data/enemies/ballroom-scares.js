@@ -4,9 +4,9 @@
  *
  *   The Grand Masque  four faces, four different ways to be dangerous, and one
  *                     of them is deliberately the most tempting.
- *   The Eternal Dance two dancers on one three-beat clock. Break the rhythm or
+ *   The Drapery Waltz two dancers on one three-beat clock. Break the rhythm or
  *                     break a dancer.
- *   The Velvet Host   five offers, each better than the last, each costing more.
+ *   The Ballroom Chandelier   five offers, each better than the last, each costing more.
  *
  * ── THE OFFERS ARE TRICKS ───────────────────────────────────────────────────
  *
@@ -189,7 +189,7 @@ function announceMasque(c) {
   });
 }
 
-/* ══ Big Scare 2 — The Eternal Dance (§14) ═══════════════════════════════════
+/* ══ Big Scare 2 — The Drapery Waltz (§14) ═══════════════════════════════════
  *
  * "Focus one dancer? Alternate burst damage to keep Rhythm Broken? Spread damage
  * and finish both near the same time?" (§14.)
@@ -217,10 +217,10 @@ function breakRhythm(c) {
 }
 
 function danceBeatOn(c) {
-  /* One dancer advances the shared beat, and it must be exactly one. The Lead
-     owns the clock while it lives; if it is gone the Follow keeps time alone. */
-  const lead = partner(c, 'the-lead');
-  if (c.self.defId === 'the-lead' || !lead) {
+  /* One dancer advances the shared beat, and it must be exactly one. The Leading Drape
+     owns the clock while it lives; if it is gone the Following Drape keeps time alone. */
+  const lead = partner(c, 'drapery-waltz');
+  if (c.self.defId === 'drapery-waltz' || !lead) {
     field(c).danceBeat = (field(c).danceBeat || 0) + 1;
     field(c).danceBroken = false;
     c.clearRules('dance:rhythm');
@@ -228,11 +228,11 @@ function danceBeatOn(c) {
   announceDance(c);
 }
 
-const solo = (c) => (partner(c, c.self.defId === 'the-lead' ? 'the-follow' : 'the-lead') ? 0 : 3);
+const solo = (c) => (partner(c, c.self.defId === 'drapery-waltz' ? 'drapery-waltz-follow' : 'drapery-waltz') ? 0 : 3);
 
-export const theLead = {
-  id: 'the-lead',
-  name: 'The Lead',
+export const draperyWaltz = {
+  id: 'drapery-waltz',
+  name: 'The Leading Drape',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -241,7 +241,7 @@ export const theLead = {
   palette: ['#241a2c', '#c7b3d8', '#0f0a14'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.1,
-  lore: 'Formal, upright, and absolutely certain where the next step goes.',
+  lore: 'A huge velvet curtain moving like the leading partner in a waltz: upright, sweeping, and absolutely certain where the next step goes.',
 
   onSpawn(c) { field(c).danceBeat = flag(c, 'openBeat', 0); announceDance(c); },
   onPlayerTurnStart(c) { mem(c).broke = false; },
@@ -254,15 +254,15 @@ export const theLead = {
 
   moves: {
     'opening-step': {
-      id: 'opening-step', name: 'Opening Step', intent: Intent.ATTACK, damage: 8, hits: 1,
+      id: 'opening-step', name: 'Opening Sweep', intent: Intent.ATTACK, damage: 8, hits: 1,
       damageFn: (c) => 8 + solo(c),
-      tell: 'It offers a hand to the room and begins.',
+      tell: 'It sweeps a fold out to the room and begins.',
       effect(c) { hitPlayer(c, 8 + solo(c)); },
     },
     turn: {
-      id: 'turn', name: 'Turn', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'turn', name: 'Swirl', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => 5 + solo(c),
-      tell: 'Two turns under the same arm.',
+      tell: 'It swirls twice, and the hem cracks both times.',
       effect(c) { hitPlayer(c, 5 + solo(c), 2); },
     },
     finale: {
@@ -282,9 +282,9 @@ export const theLead = {
   },
 };
 
-export const theFollow = {
-  id: 'the-follow',
-  name: 'The Follow',
+export const draperyWaltzFollow = {
+  id: 'drapery-waltz-follow',
+  name: 'The Following Drape',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -293,7 +293,7 @@ export const theFollow = {
   palette: ['#2c1a24', '#d8b3c2', '#140a0f'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.1,
-  lore: 'Lighter, and always exactly where the Lead is about to need it to be.',
+  lore: 'The second great velvet curtain. Lighter, and always exactly where the Leading Drape is about to need it to be.',
 
   onPlayerTurnStart(c) { mem(c).broke = false; },
   onDamaged(c) {
@@ -305,24 +305,24 @@ export const theFollow = {
 
   moves: {
     support: {
-      id: 'support', name: 'Support', intent: Intent.DEFEND,
-      blockFn: (c) => (partner(c, 'the-lead') && !field(c).danceBroken ? 0 : 7),
+      id: 'support', name: 'Billow', intent: Intent.DEFEND,
+      blockFn: (c) => (partner(c, 'drapery-waltz') && !field(c).danceBroken ? 0 : 7),
       tell: 'It steadies the other one.',
       effect(c) {
-        const lead = partner(c, 'the-lead');
+        const lead = partner(c, 'drapery-waltz');
         if (lead && !field(c).danceBroken) { c.block(lead, 7); return; }
         c.block(c.self, 7);
       },
     },
     mirror: {
       id: 'mirror', name: 'Mirror', intent: Intent.ATTACK, damage: 5, hits: 1,
-      /* §14: "repeat HALF the damage of Lead's current action, rounded down."
-         The Lead is on Beat 2 (Turn, 5x2 = 10) whenever the Follow is, so the
+      /* §14: "repeat HALF the damage of the Leading Drape's current action, rounded down."
+         The Leading Drape is on Beat 2 (Turn, 5x2 = 10) whenever the Following Drape is, so the
          number is knowable — and it is 0 while the Rhythm is Broken, which the
          intent shows rather than discovering at resolve time. */
       damageFn: (c) => {
         if (field(c).danceBroken) return 0;
-        const lead = partner(c, 'the-lead');
+        const lead = partner(c, 'drapery-waltz');
         if (!lead) return 5 + solo(c);
         return Math.floor((5 + solo(c)) * 2 / 2);
       },
@@ -330,19 +330,19 @@ export const theFollow = {
       tell: 'It does what the other one is doing, a half-beat behind.',
       effect(c) {
         if (field(c).danceBroken) return;
-        const lead = partner(c, 'the-lead');
+        const lead = partner(c, 'drapery-waltz');
         hitPlayer(c, lead ? Math.floor((5 + solo(c)) * 2 / 2) : 5 + solo(c));
       },
     },
     catch: {
       id: 'catch', name: 'Catch', intent: Intent.DEFEND,
-      intentFn: (c) => (partner(c, 'the-lead') ? Intent.DEFEND : Intent.ATTACK),
-      blockFn: (c) => (partner(c, 'the-lead') && !field(c).danceBroken ? 10 : 0),
-      damageFn: (c) => (partner(c, 'the-lead') ? 0 : 10 + solo(c)),
-      hitsFn: (c) => (partner(c, 'the-lead') ? 0 : 1),
-      tell: 'It puts an arm out for a fall that has not happened yet.',
+      intentFn: (c) => (partner(c, 'drapery-waltz') ? Intent.DEFEND : Intent.ATTACK),
+      blockFn: (c) => (partner(c, 'drapery-waltz') && !field(c).danceBroken ? 10 : 0),
+      damageFn: (c) => (partner(c, 'drapery-waltz') ? 0 : 10 + solo(c)),
+      hitsFn: (c) => (partner(c, 'drapery-waltz') ? 0 : 1),
+      tell: 'It billows out under a fall that has not happened yet.',
       effect(c) {
-        const lead = partner(c, 'the-lead');
+        const lead = partner(c, 'drapery-waltz');
         if (!lead) { hitPlayer(c, 10 + solo(c)); return; }
         if (field(c).danceBroken) return;
         c.block(lead, 10);
@@ -368,7 +368,7 @@ function announceDance(c) {
   });
 }
 
-/* ══ Big Scare 3 — The Velvet Host (§15) ═════════════════════════════════════
+/* ══ Big Scare 3 — The Ballroom Chandelier (§15) ═════════════════════════════════════
  *
  * "The player can simply refuse every offer. But doing so means giving up
  * substantial value. A skilled player may accept exactly two or three bargains
@@ -377,16 +377,16 @@ function announceDance(c) {
  * The whole enemy is one dial the player turns themselves.
  */
 const HOSPITALITY = [
-  ['appetizer', 'Appetizer', 'recover 5 Courage'],
-  ['appetizer', 'Appetizer', 'recover 5 Courage'],
-  ['fine-drink', 'A Fine Drink', 'gain 2 Nerve this turn, and lose 4 Courage'],
-  ['private-performance', 'A Private Performance', 'draw 3 Tricks, each costing 1 more this turn'],
-  ['anything-you-want', 'Anything You Want', 'gain 12 Guard, and lose 7 Courage'],
+  ['appetizer', 'The First Candle', 'recover 5 Courage'],
+  ['appetizer', 'The First Candle', 'recover 5 Courage'],
+  ['fine-drink', 'A Brighter Flame', 'gain 2 Nerve this turn, and lose 4 Courage'],
+  ['private-performance', 'A Shower of Crystal', 'draw 3 Tricks, each costing 1 more this turn'],
+  ['anything-you-want', 'Every Candle Lit', 'gain 12 Guard, and lose 7 Courage'],
 ];
 
-export const velvetHost = {
-  id: 'velvet-host',
-  name: 'The Velvet Host',
+export const ballroomChandelier = {
+  id: 'ballroom-chandelier',
+  name: 'The Ballroom Chandelier',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -395,7 +395,7 @@ export const velvetHost = {
   palette: ['#3b1220', '#8d4a5e', '#170609'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 1.45,
-  lore: 'A tall figure in a deep velvet coat with nothing at all where its face should be, presiding over a private suite it very much wants you to enjoy.',
+  lore: 'A chandelier lowered on its chains, drifting and turning while its crystal drops and candles swing. Every candle it lights for you is brighter than the last, and costs a little more.',
 
   onSpawn(c) { setCnt(c, 'hospitality', flag(c, 'openHosp', 0)); announceHost(c); },
 
@@ -413,9 +413,9 @@ export const velvetHost = {
 
   moves: {
     'another-round': {
-      id: 'another-round', name: 'Another Round', intent: Intent.BUFF,
+      id: 'another-round', name: 'Light Another Candle', intent: Intent.BUFF,
       blockFn: (c) => (cnt(c, 'hospitality') >= 5 ? 8 : 0),
-      tell: 'It has thought of something else you might like.',
+      tell: 'Another candle catches, brighter than the last.',
       effect(c) {
         const h = cnt(c, 'hospitality');
         if (h >= 5) { c.block(c.self, 8); return; }
@@ -424,21 +424,21 @@ export const velvetHost = {
         c.announceRule({
           id: `offer:${c.self.id}`,
           name: `Offer ${h + 1}: ${name}`,
-          text: `It is in your hand. Play it to ACCEPT — ${what} — and the Host gains 1 Hospitality. `
+          text: `It is in your hand. Play it to ACCEPT — ${what} — and the Chandelier gains 1 Hospitality. `
             + 'Leave it and it expires, free. At Hospitality 5 it stops offering and simply gets stronger.',
         });
       },
     },
     'velvet-cane': {
-      id: 'velvet-cane', name: 'Velvet Cane', intent: Intent.ATTACK, damage: 10, hits: 1,
+      id: 'velvet-cane', name: 'Swinging Chain', intent: Intent.ATTACK, damage: 10, hits: 1,
       damageFn: (c) => 10 + (cnt(c, 'hospitality') >= 5 ? 5 : 0),
-      tell: 'It taps the cane once on the floor.',
+      tell: 'It swings low on its chains.',
       effect(c) { hitPlayer(c, 10 + (cnt(c, 'hospitality') >= 5 ? 5 : 0)); },
     },
     'toast-the-guest': {
-      id: 'toast-the-guest', name: 'Toast the Guest', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'toast-the-guest', name: 'Crystal Drop', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + (cnt(c, 'hospitality') >= 3 ? 5 : 0) + (cnt(c, 'hospitality') >= 5 ? 5 : 0),
-      tell: 'It raises a glass to you and everyone turns.',
+      tell: 'A crystal drop lets go above you, and everyone turns.',
       effect(c) {
         hitPlayer(c, 6 + (cnt(c, 'hospitality') >= 3 ? 5 : 0) + (cnt(c, 'hospitality') >= 5 ? 5 : 0));
       },
@@ -471,4 +471,4 @@ function announceHost(c) {
   });
 }
 
-export const BALLROOM_SCARES = [grandMasque, theLead, theFollow, velvetHost];
+export const BALLROOM_SCARES = [grandMasque, draperyWaltz, draperyWaltzFollow, ballroomChandelier];

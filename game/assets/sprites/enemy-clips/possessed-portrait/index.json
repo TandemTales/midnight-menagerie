@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 196,
+   "fh": 298,
+   "anchor": [
+    97,
+    281
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_possessedPortrait_attack.png",
+   "sha1": "90759a2d3031e9db"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 315,
+   "fh": 284,
+   "anchor": [
+    216,
+    264
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_possessedPortrait_defeat.png",
+   "sha1": "82d444f96916f55a"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 195,
+   "fh": 270,
+   "anchor": [
+    95,
+    264
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_possessedPortrait_hurt.png",
+   "sha1": "9b9dd87fd37721b5"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 191,
+   "fh": 274,
+   "anchor": [
+    95,
+    268
+   ],
+   "unit": 258.97872340425533,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_possessedPortrait_idle.png",
+   "sha1": "e0dcb933e7899d5a"
+  }
+ },
+ "scale": 1.0,
+ "unit": 258.97872340425533,
+ "origin": "final-enemies",
+ "slot": 1701
+}

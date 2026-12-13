@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 220,
+   "fh": 290,
+   "anchor": [
+    104,
+    279
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_peepholeWatcher_attack.png",
+   "sha1": "bec630191ac23145"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 206,
+   "fh": 272,
+   "anchor": [
+    102,
+    264
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_peepholeWatcher_defeat.png",
+   "sha1": "a87e5e08221967a6"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 207,
+   "fh": 270,
+   "anchor": [
+    102,
+    264
+   ],
+   "unit": 258.97872340425533,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_peepholeWatcher_hurt.png",
+   "sha1": "7483aedfb1718a10"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 207,
+   "fh": 273,
+   "anchor": [
+    102,
+    267
+   ],
+   "unit": 258.97872340425533,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_peepholeWatcher_idle.png",
+   "sha1": "e1e7cf2cf341098c"
+  }
+ },
+ "scale": 1.0,
+ "unit": 258.97872340425533,
+ "origin": "final-enemies",
+ "slot": 1301
+}

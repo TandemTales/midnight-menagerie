@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 216,
+   "fh": 359,
+   "anchor": [
+    105,
+    341
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_briarIdol_attack.png",
+   "sha1": "70cfa07f0efd4d29"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 214,
+   "fh": 327,
+   "anchor": [
+    111,
+    320
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_briarIdol_defeat.png",
+   "sha1": "9d506fe65cca46a3"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 208,
+   "fh": 325,
+   "anchor": [
+    105,
+    320
+   ],
+   "unit": 315.3214285714286,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_briarIdol_hurt.png",
+   "sha1": "75213405371a4b53"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 208,
+   "fh": 332,
+   "anchor": [
+    104,
+    325
+   ],
+   "unit": 315.3214285714286,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_briarIdol_idle.png",
+   "sha1": "06717ff10b16f944"
+  }
+ },
+ "scale": 1.0,
+ "unit": 315.3214285714286,
+ "origin": "final-enemies",
+ "slot": 1208
+}

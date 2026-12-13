@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 340,
+   "fh": 342,
+   "anchor": [
+    178,
+    328
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bedsideVigil_attack.png",
+   "sha1": "e7ce046aa0bd44ee"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 310,
+   "fh": 330,
+   "anchor": [
+    153,
+    321
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bedsideVigil_defeat.png",
+   "sha1": "d669bfacf81e095f"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 310,
+   "fh": 328,
+   "anchor": [
+    153,
+    323
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bedsideVigil_hurt.png",
+   "sha1": "f14e9b259e3434f8"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 307,
+   "fh": 330,
+   "anchor": [
+    153,
+    324
+   ],
+   "unit": 316.0446428571429,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_bedsideVigil_idle.png",
+   "sha1": "138586ce5e6db607"
+  }
+ },
+ "scale": 1.0,
+ "unit": 316.0446428571429,
+ "origin": "final-enemies",
+ "slot": 310
+}

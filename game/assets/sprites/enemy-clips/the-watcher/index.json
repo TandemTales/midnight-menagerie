@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 381,
+   "fh": 342,
+   "anchor": [
+    183,
+    329
+   ],
+   "unit": 307.1162790697674,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_watcher_attack.png",
+   "sha1": "8b310fd155fc6532"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 377,
+   "fh": 343,
+   "anchor": [
+    183,
+    328
+   ],
+   "unit": 307.1162790697674,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_watcher_cast.png",
+   "sha1": "e721c6d1ff04f051"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 360,
+   "fh": 321,
+   "anchor": [
+    180,
+    312
+   ],
+   "unit": 307.1162790697674,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_watcher_defeat.png",
+   "sha1": "d283b26d99422f4e"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 360,
+   "fh": 318,
+   "anchor": [
+    180,
+    312
+   ],
+   "unit": 307.1162790697674,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_watcher_hurt.png",
+   "sha1": "bd8ab5437f78380a"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 363,
+   "fh": 323,
+   "anchor": [
+    180,
+    316
+   ],
+   "unit": 307.1162790697674,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_watcher_idle.png",
+   "sha1": "671ac047f2aee4b9"
+  }
+ },
+ "scale": 1.0,
+ "unit": 307.1162790697674,
+ "origin": "final-enemies",
+ "slot": 811
+}

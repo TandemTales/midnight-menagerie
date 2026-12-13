@@ -17,7 +17,7 @@
  * was a player.
  *
  * `c.planOf(en)`, `c.swapIntents(en, a, b)` and `c.postponeIntent(en)` are the
- * enemy-side half, added for the Orrery Imp, which "does not increase damage
+ * enemy-side half, added for the Astrolabe, which "does not increase damage
  * directly — it attacks the player's timeline" (§8). They take move IDS and
  * never move objects, for the same reason `cardsIn` returns snapshots.
  *
@@ -27,7 +27,7 @@
  *
  * ── CONDITIONAL FORECASTS ARE `alternatives(c)`, NOT A SECRET ───────────────
  *
- * The Rafter Peeker's Flinch is §2's "Conditional" state exactly: it shows
+ * The Attic Trunk's Flinch is §2's "Conditional" state exactly: it shows
  * Watching, and the moment you damage it the intent becomes Scramble Away. The
  * engine draws every branch of `alternatives(c)` side by side until one is
  * chosen and then collapses to it — the Night Terror's Watching You is the
@@ -54,13 +54,13 @@ export const ATTIC_STATUSES = [
      * share one proven cost path rather than three nearly-identical ones.
      *
      * §6's other clause, "if the Webbed Trick is DISCARDED before being played
-     * the Web also disappears", is real and is handled by the Cobweb Bundle:
+     * the Web also disappears", is real and is handled by the Hanging Sheet:
      * a Web it put on a HAND Trick is swept at end of turn, because that hand
      * is about to be discarded. A Web on the draw pile survives, which is the
      * whole point of Web Ahead.
      */
-    id: 'webbed', name: 'Webbed', kind: 'debuff', icon: 'webbed',
-    desc: 'Silk across some of your Tricks. Each costs 1 additional Nerve the next time you play it.',
+    id: 'webbed', name: 'Draped', kind: 'debuff', icon: 'webbed',
+    desc: 'Something is draped over some of your Tricks. Each costs 1 additional Nerve the next time you play it.',
     decay: 'never', stacks: true,
     hooks: {
       modifyCardCost: (cost, h) => {
@@ -77,7 +77,7 @@ export const ATTIC_STATUSES = [
   },
   {
     /**
-     * §4. The Star Chart marks an ALLY's future attack: "an Auspicious attack
+     * §4. The Spectral Assistant marks an ALLY's future attack: "an Auspicious attack
      * deals 4 additional damage when it eventually occurs."
      *
      * It decays at `enemyTurnEnd` rather than on the first hit it modifies, and
@@ -86,7 +86,7 @@ export const ATTIC_STATUSES = [
      * hit one would show (base+4) x hits and deliver base+4, base, base — the
      * exact lie `tests/enemies/audit.py` exists to catch. So Auspicious is +4
      * on EVERY hit of the attack it marks, which the intent states truthfully,
-     * and the Star Chart prefers to mark a single-hit forecast (see `readStars`)
+     * and the Spectral Assistant prefers to mark a single-hit forecast (see `readStars`)
      * so the common case is the design's number exactly.
      */
     id: 'auspicious', name: 'Auspicious', kind: 'buff', icon: 'auspicious',
@@ -103,7 +103,7 @@ export const ATTIC_STATUSES = [
 /**
  * Web Tricks. Returns the uids that took a mark.
  *
- * `cap` is §6's "maximum two Webbed Tricks from one Cobweb Bundle" (three at
+ * `cap` is §6's "maximum two Webbed Tricks from one Hanging Sheet" (three at
  * Haunt 6) — per SOURCE, recomputed against the seat's set on every call, so a
  * Web the player has already paid frees a slot with nothing having to notice.
  */
@@ -144,7 +144,7 @@ function forecastable(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Rafter Peeker — the intent you change by swinging (§3)
+// 1. Attic Trunk — the intent you change by swinging (§3)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The player directly manipulates enemy intent through a simple action. This
@@ -156,9 +156,9 @@ function forecastable(c) {
  * for free: the branch is a function of one number, not of a flag somebody has
  * to remember to reset.
  */
-export const rafterPeeker = {
-  id: 'rafter-peeker',
-  name: 'Rafter Peeker',
+export const atticTrunk = {
+  id: 'attic-trunk',
+  name: 'Attic Trunk',
   region: REGION,
   tier: 'normal',
   role: 'reactive',
@@ -167,19 +167,19 @@ export const rafterPeeker = {
   palette: ['#d8d2c4', '#8e8878', '#2a2721'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.55,
-  lore: 'Something pale and small hanging upside down from a beam, mostly eyes, entirely unwilling to be looked at back.',
+  lore: 'A big travel trunk that slides across the floor by itself. Its lid opens on something different every time, or on a darkness that goes down further than the trunk does.',
 
   moves: {
     watching: {
-      id: 'watching', name: 'Watching', intent: Intent.UNKNOWN, damage: 9, hits: 1,
-      tell: 'It is watching you and has not decided yet. Hitting it decides.',
+      id: 'watching', name: 'Lid Ajar', intent: Intent.UNKNOWN, damage: 9, hits: 1,
+      tell: 'The lid is open a crack and it has not decided what is inside yet. Hitting it decides.',
       alternatives(c) {
         const alts = [
           { key: 'drop', label: 'If you leave it alone', intent: Intent.ATTACK, damage: 9, hits: 1,
-            note: 'Drop Down: deals 9 damage.' },
+            note: 'Spill Out: deals 9 damage.' },
           { key: 'scramble', label: 'If you damage it', intent: Intent.ATTACK_DEFEND,
             damage: 4, hits: 1, block: flag(c, 'scrambleGuard', 9),
-            note: `Scramble Away: gains ${flag(c, 'scrambleGuard', 9)} Guard and deals 4.` },
+            note: `Slide Away: gains ${flag(c, 'scrambleGuard', 9)} Guard and deals 4.` },
         ];
         return dmgTaken(c) > 0 ? alts.filter(a => a.key === 'scramble') : alts;
       },
@@ -192,8 +192,8 @@ export const rafterPeeker = {
       },
     },
     'peek-again': {
-      id: 'peek-again', name: 'Peek Again', intent: Intent.DEFEND, block: 5,
-      tell: 'It edges back along the beam and resumes staring.',
+      id: 'peek-again', name: 'Slam Shut', intent: Intent.DEFEND, block: 5,
+      tell: 'The lid slams shut and it slides back a little way.',
       effect(c) { c.block(c.self, 5); },
     },
   },
@@ -207,14 +207,14 @@ export const rafterPeeker = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 3) {
       h.flags.scrambleGuard = 12;
-      h.notes.push('Haunt 3: Scramble Away gains 12 Guard instead of 9.');
+      h.notes.push('Haunt 3: Slide Away gains 12 Guard instead of 9.');
     }
     return h;
   },
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Star Chart — the enemy that makes ANOTHER enemy's turn worse (§4)
+// 2. Spectral Assistant — the enemy that makes ANOTHER enemy's turn worse (§4)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "Sometimes the most dangerous enemy is the one making another enemy's future
@@ -224,9 +224,9 @@ export const rafterPeeker = {
  * appearing alone in ordinary Scuffles, and why `REGION_RULES` carries that as
  * `neverAlone`.
  */
-export const starChart = {
-  id: 'star-chart',
-  name: 'Star Chart',
+export const spectralAssistant = {
+  id: 'spectral-assistant',
+  name: 'Spectral Assistant',
   region: REGION,
   tier: 'normal',
   role: 'support',
@@ -235,7 +235,7 @@ export const starChart = {
   palette: ['#2b3350', '#c9b978', '#12151f'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.9,
-  lore: 'A brass-framed celestial chart hanging in the air. The stars on it rearrange themselves around silhouettes of whatever else is in the room.',
+  lore: 'A faint, see-through observatory attendant with its arms full of charts, lenses and notebooks. It mostly ignores you, and works out the stars for whoever else is in the room.',
 
   /** §4: "On defeat, existing Auspicious marks disappear." */
   onDeath(c) {
@@ -245,18 +245,18 @@ export const starChart = {
 
   moves: {
     'read-the-stars': {
-      id: 'read-the-stars', name: 'Read the Stars', intent: Intent.BUFF,
-      tell: 'It finds a shape in the stars that is about to be somebody else\'s problem.',
+      id: 'read-the-stars', name: 'Consult the Charts', intent: Intent.BUFF,
+      tell: 'It consults a chart and finds something that is about to be somebody else\'s problem.',
       effect(c) { readStars(c); },
     },
     'falling-star': {
-      id: 'falling-star', name: 'Falling Star', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'One star comes loose.',
+      id: 'falling-star', name: 'Dropped Lens', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'A lens slips out from between its notebooks.',
       effect(c) { hitPlayer(c, 6); },
     },
     recalculate: {
       id: 'recalculate', name: 'Recalculate', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'The chart redraws itself around a different silhouette.',
+      tell: 'It rubs out a chart and redraws it around somebody else.',
       effect(c) {
         c.block(c.self, 8);
         for (const a of allies(c)) c.removeStatus(a, 'auspicious');
@@ -297,7 +297,7 @@ function readStars(c) {
   for (const a of from) if ((a.intent.damage || 0) > (pick.intent.damage || 0)) pick = a;
   pick._auspice = flag(c, 'auspice', 4);
   /* `fresh`, or the omen never survives being cast. Auspicious decays at
-     `enemyTurnEnd` and the Chart applies it DURING the enemy phase, so without
+     `enemyTurnEnd` and the Assistant applies it DURING the enemy phase, so without
      this the decay bucket strips it seconds later in the same phase and the
      mark is gone before the ally it favours has drawn a new intent. This is the
      flag the engine documents for exactly that shape — "Doubt hands you 1 Weak
@@ -306,7 +306,7 @@ function readStars(c) {
   c.announceRule({
     id: `stars:${c.self.id}`,
     name: `Auspicious: ${pick.name}`,
-    text: `The stars favour it. Its next attack deals ${pick._auspice} more per hit. Kill the Chart and the omen goes with it.`,
+    text: `The stars favour it. Its next attack deals ${pick._auspice} more per hit. Kill the Assistant and the omen goes with it.`,
   });
   return pick;
 }
@@ -335,7 +335,7 @@ export const telescopeEye = {
   palette: ['#8a7340', '#d6c493', '#241d12'],
   shape: { body: 'tall-thin', limbs: 3, eyes: 1 },
   scale: 0.95,
-  lore: 'A brass telescope walking on three thin legs. The lens blinks.',
+  lore: 'An antique brass telescope that turns and tracks you by itself. Deep inside the lens, a faint reflection blinks.',
 
   onSpawn(c) { mem(c).watch = 'attacks'; mem(c).resolving = 'attacks'; mem(c).hit = false; announceEye(c); },
 
@@ -393,7 +393,7 @@ export const telescopeEye = {
     'wait-them-out': {
       id: 'wait-them-out', name: 'Wait Them Out', intent: Intent.DEFEND, block: 14,
       blockFn: (c) => (mem(c).hit ? 14 : 8),
-      tell: 'It settles on its three legs and waits.',
+      tell: 'It settles, lens on you, and waits.',
       effect(c) {
         const big = mem(c).hit;
         c.block(c.self, big ? 14 : 8);
@@ -450,18 +450,18 @@ function announceEye(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Cobweb Bundle — the awkward card you can see coming (§6)
+// 4. Hanging Sheet — the awkward card you can see coming (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Unlike the Quill Clerk, Cobweb Bundle is less about punishment and more
+ * "Unlike the Loose Pages, Hanging Sheet is less about punishment and more
  * about forecasting which future card will be awkward." (§6.)
  *
  * Web Ahead names the top of the draw pile, which is the difference: you are
  * told which Trick will cost more before you have drawn it.
  */
-export const cobwebBundle = {
-  id: 'cobweb-bundle',
-  name: 'Cobweb Bundle',
+export const hangingSheet = {
+  id: 'hanging-sheet',
+  name: 'Hanging Sheet',
   region: REGION,
   tier: 'normal',
   role: 'markup',
@@ -470,7 +470,7 @@ export const cobwebBundle = {
   palette: ['#cfd4d8', '#8b9096', '#22262a'],
   shape: { body: 'squat', limbs: 0, eyes: 4 },
   scale: 0.7,
-  lore: 'A thick ball of moonlit webbing in the corner. It twitches. There are a great many small eyes inside it.',
+  lore: 'A dust cover floating in the corner as though it were draped over someone standing very still underneath it.',
 
   onSpawn(c) { mem(c).webs = []; },
 
@@ -482,9 +482,9 @@ export const cobwebBundle = {
 
   moves: {
     'web-ahead': {
-      id: 'web-ahead', name: 'Web Ahead', intent: Intent.DEBUFF,
+      id: 'web-ahead', name: 'Cover Ahead', intent: Intent.DEBUFF,
       applies: [{ id: 'webbed', stacks: 1, to: 'player' }],
-      tell: 'It throws a strand at something you have not drawn yet.',
+      tell: 'A corner of the sheet drifts over something you have not drawn yet.',
       effect(c) {
         const draw = c.cardsIn ? c.cardsIn('draw') : [];
         if (!draw.length) { c.block(c.self, 6); return; }
@@ -493,15 +493,15 @@ export const cobwebBundle = {
         if (!took.length) { c.block(c.self, 6); return; }
         c.announceRule({
           id: `web:${c.self.id}`,
-          name: `Webbed on top: ${pick.name}`,
-          text: 'The next Trick you draw has silk on it. It costs 1 additional Nerve once. This one survives the turn.',
+          name: `Draped on top: ${pick.name}`,
+          text: 'The next Trick you draw has a dust sheet over it. It costs 1 additional Nerve once. This one survives the turn.',
         });
       },
     },
     'sticky-strand': {
-      id: 'sticky-strand', name: 'Sticky Strand', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
+      id: 'sticky-strand', name: 'Snagging Hem', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
       applies: [{ id: 'webbed', stacks: 1, to: 'player' }],
-      tell: 'A strand comes out fast and takes something with it.',
+      tell: 'The hem snaps out and snags something on the way back.',
       effect(c) {
         hitPlayer(c, 7);
         whenHandArrives(c, (k) => {
@@ -512,15 +512,15 @@ export const cobwebBundle = {
           if (!took.length) return;
           k.announceRule({
             id: `web:${k.self.id}`,
-            name: `Webbed: ${pick.name}`,
-            text: 'It costs 1 additional Nerve this turn. Discard it instead and the silk goes with it.',
+            name: `Draped: ${pick.name}`,
+            text: 'It costs 1 additional Nerve this turn. Discard it instead and the sheet goes with it.',
           });
         });
       },
     },
     'wrap-up': {
       id: 'wrap-up', name: 'Wrap Up', intent: Intent.DEFEND, block: 11,
-      tell: 'It pulls itself into a tighter ball.',
+      tell: 'It wraps itself tighter around whatever is underneath.',
       effect(c) { c.block(c.self, 11); },
     },
   },
@@ -533,14 +533,14 @@ export const cobwebBundle = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 6) {
       h.flags.maxWebs = 3;
-      h.notes.push('Haunt 6: it can hold 3 Webs at once instead of 2.');
+      h.notes.push('Haunt 6: it can hold 3 Covers at once instead of 2.');
     }
     return h;
   },
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Moon Moth — a cycle you can read four turns out (§7)
+// 5. Moonbeam Figure — a cycle you can read four turns out (§7)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The player knows exactly when the vulnerable but dangerous Full Moon window
@@ -560,9 +560,9 @@ function moonMod(c) {
   return 0;
 }
 
-export const moonMoth = {
-  id: 'moon-moth',
-  name: 'Moon Moth',
+export const moonbeamFigure = {
+  id: 'moonbeam-figure',
+  name: 'Moonbeam Figure',
   region: REGION,
   tier: 'normal',
   role: 'cycler',
@@ -571,7 +571,7 @@ export const moonMoth = {
   palette: ['#dfe4ef', '#9aa3bb', '#2b3040'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.95,
-  lore: 'A silver moth the size of a window. It is a slightly different shape every time you look away.',
+  lore: 'A human silhouette that is only there inside a column of moonlight, and gone the moment it steps out of the beam.',
 
   onSpawn(c) { setCnt(c, 'phase', 0); announceMoth(c); },
 
@@ -594,19 +594,19 @@ export const moonMoth = {
 
   moves: {
     'moon-dust': {
-      id: 'moon-dust', name: 'Moon Dust', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'moon-dust', name: 'Moonlit Touch', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => Math.max(0, 6 + moonMod(c)),
-      tell: 'It shakes something fine and cold off its wings.',
+      tell: 'It reaches out of the beam, fine and cold.',
       effect(c) { hitPlayer(c, Math.max(0, 6 + moonMod(c))); afterAttack(c); },
     },
     'silver-wing': {
-      id: 'silver-wing', name: 'Silver Wing', intent: Intent.ATTACK, damage: 4, hits: 2,
+      id: 'silver-wing', name: 'Silver Arms', intent: Intent.ATTACK, damage: 4, hits: 2,
       damageFn: (c) => Math.max(0, 4 + moonMod(c)),
-      tell: 'Two slow beats, edge-on.',
+      tell: 'Two slow sweeps of its silver arms.',
       effect(c) { hitPlayer(c, Math.max(0, 4 + moonMod(c)), 2); afterAttack(c); },
     },
     moonflash: {
-      id: 'moonflash', name: 'Moonflash', intent: Intent.ATTACK_BIG, damage: 14, hits: 1,
+      id: 'moonflash', name: 'Full Beam', intent: Intent.ATTACK_BIG, damage: 14, hits: 1,
       damageFn: (c) => Math.max(0, 14 + moonMod(c)),
       tell: 'The whole attic goes white.',
       effect(c) { hitPlayer(c, Math.max(0, 14 + moonMod(c))); afterAttack(c); },
@@ -652,10 +652,10 @@ function announceMoth(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Orrery Imp — the enemy that attacks your TIMELINE (§8)
+// 6. Astrolabe — the enemy that attacks your TIMELINE (§8)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
- * "Orrery Imp does not increase damage directly. It attacks the player's
+ * "Astrolabe does not increase damage directly. It attacks the player's
  * timeline." (§8.)
  *
  * It cannot change WHAT an ally will do, only WHEN — so every one of its
@@ -667,38 +667,38 @@ function announceMoth(c) {
  * It is worthless with nobody to reschedule, so §12 keeps it out of the pools
  * until the player has met a forecast, and its fallback is a plain kick.
  */
-export const orreryImp = {
-  id: 'orrery-imp',
-  name: 'Orrery Imp',
+export const astrolabe = {
+  id: 'astrolabe',
+  name: 'Astrolabe',
   region: REGION,
   tier: 'normal',
   role: 'support',
   hp: [31, 31],
-  silhouette: 'orrery-imp',
+  silhouette: 'astrolabe',
   palette: ['#b98a3c', '#f0d9a0', '#2b1f0e'],
   shape: { body: 'squat', limbs: 4, eyes: 2 },
   scale: 0.55,
-  lore: 'A small brass thing running inside a model of the heavens, keeping it turning, occasionally turning it the wrong way on purpose.',
+  lore: 'A brass astronomical instrument spinning with nobody holding it, its rings sliding into alignments that should not exist. It keeps the heavens turning, and now and then turns them the wrong way on purpose.',
 
   moves: {
     'speed-up': {
-      id: 'speed-up', name: 'Speed Up', intent: Intent.BUFF,
-      tell: 'It runs the model faster. Something is going to arrive early.',
+      id: 'speed-up', name: 'Spin the Rings', intent: Intent.BUFF,
+      tell: 'Its rings spin faster. Something is going to arrive early.',
       effect(c) { rotate(c, 'sooner'); },
     },
     'slow-down': {
-      id: 'slow-down', name: 'Slow Down', intent: Intent.BUFF,
-      tell: 'It leans back against the gears. Something is going to arrive late.',
+      id: 'slow-down', name: 'Hold the Rings', intent: Intent.BUFF,
+      tell: 'Its rings grind slower. Something is going to arrive late.',
       effect(c) { rotate(c, 'later'); },
     },
     'brass-kick': {
-      id: 'brass-kick', name: 'Brass Kick', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It kicks you with a very small brass foot.',
+      id: 'brass-kick', name: 'Brass Rim', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'It clips you with its brass rim.',
       effect(c) { hitPlayer(c, 6); },
     },
     'wind-the-mechanism': {
-      id: 'wind-the-mechanism', name: 'Wind the Mechanism', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'It winds the whole orrery up.',
+      id: 'wind-the-mechanism', name: 'Align the Rings', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'Its rings click into an alignment that should not exist.',
       effect(c) { c.block(c.self, 8); setCnt(c, 'wound', 1); },
     },
   },
@@ -755,7 +755,59 @@ function rotate(c, dir) {
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Tripod Camera — a plain flash-and-reposition kit (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * The final roster's seventh regular. Every other kit in the wing was already
+ * placed on a roster entry, so this one is built only from the wing's existing
+ * move shapes, with their numbers: Flash is Snagging Hem's 7, Long Exposure is
+ * Silver Arms' 4 x2, Reposition is Recalculate's 8 Guard. No hooks and no
+ * forecast: a fixed three-beat cycle, so the region's forecasts stay the thing
+ * a formation is about.
+ */
+export const tripodCamera = {
+  id: 'tripod-camera',
+  name: 'Tripod Camera',
+  region: REGION,
+  tier: 'normal',
+  role: 'basic',
+  hp: [30, 30],
+  silhouette: 'camera',
+  palette: ['#4a3a2c', '#c9b48a', '#1c1712'],
+  shape: { body: 'tall-thin', limbs: 3, eyes: 1 },
+  scale: 0.8,
+  lore: 'An old box camera on wooden legs that walks itself to a better angle and takes your picture with nobody behind it.',
+
+  moves: {
+    flash: {
+      id: 'flash', name: 'Flash', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'The powder flares, and you see spots.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'long-exposure': {
+      id: 'long-exposure', name: 'Long Exposure', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'The shutter stays open far too long. Twice.',
+      effect(c) { hitPlayer(c, 4, 2); },
+    },
+    reposition: {
+      id: 'reposition', name: 'Reposition', intent: Intent.DEFEND, block: 8,
+      tell: 'It folds its legs and steps somewhere with a better angle.',
+      effect(c) { c.block(c.self, 8); },
+    },
+  },
+
+  /** Flash -> Long Exposure -> Reposition, forever. */
+  nextMove: (c) => cyc(['flash', 'long-exposure', 'reposition'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const ATTIC_ENEMIES = [
-  rafterPeeker, starChart, telescopeEye, cobwebBundle, moonMoth, orreryImp,
+  atticTrunk, spectralAssistant, telescopeEye, hangingSheet, moonbeamFigure, astrolabe, tripodCamera,
 ];
 export const ATTIC_REGION = REGION;

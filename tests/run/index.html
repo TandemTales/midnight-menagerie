@@ -217,7 +217,7 @@ function leastValuable(run, cards) {
    `budgetTurns` is 120, not the balance harness's 60. This one has to resolve
    EVERY fight the run layer can produce and an unresolved fight is reported as
    a failure rather than hidden as a timeout — so the budget has to clear the
-   longest legitimate fight in the game, which is now the Keeper.
+   longest legitimate fight in the game, which is now the Heart.
 
    It was 80, then 120, and neither fitted. Measured against a competent bot
    with a drafted deck at a 170 Courage pool:
@@ -225,7 +225,7 @@ function leastValuable(run, cards) {
      the Butler            100% win   11 turns median   (authored band 8-12)
      the Confectioner       83%       26
      the Groundskeeper      25%       34   (one fight in twelve past 120)
-     the Keeper              8%       36
+     the Heart              8%       36
 
    That length is not a bug in the harness and it has NOT been tuned away. Both
    of those bosses carry the design's own Courage for the end of a SEVENTEEN-wing
@@ -295,7 +295,7 @@ async function playCombat(engine, budgetTurns = 200, run = null) {
     if (ev.targetId === engine.player.id) {
       /* WHO IS ACTUALLY HURTING YOU. Two bosses resisted every number we moved
          - the Governess shrugged off a 26% Courage cut (62% -> 60% of the pool)
-         AND a 34% damage cut (65% -> 64%), and the Archivist did the same - so
+         AND a 34% damage cut (65% -> 64%), and the Librarian's Desk did the same - so
          the cost is not in the body's pool or its printed attacks. It is in
          something else on the board: a summon, a redirect, a status tick. A
          total cannot say which, and `sourceName` has been on every damage event
@@ -442,7 +442,7 @@ async function playCombat(engine, budgetTurns = 200, run = null) {
       .map(x => `${x.defId} ${x.hp}/${x.maxHp}`).join(', ');
     const who = run?.combatMeta?.name || engine.encounterId || 'unknown encounter';
     const boss = engine.enemies.some(x => x.alive && x.tier === 'boss');
-    /* THE SEED, because without it this is not reproducible. The Drowned Matron
+    /* THE SEED, because without it this is not reproducible. The Grand Bath
        drew twice at 595/595 in a 400-run pass — full health after 200 turns —
        and the message named the formation but not which expedition, so there
        was no way to replay the one fight that mattered. */
@@ -598,7 +598,7 @@ async function simulate(seed, { companion = 'marmalade', kid = 'maya', haunt = 0
          fight that ENDED an expedition at the 200-turn ceiling was missing
          from every table built from this ledger, and from probe.py - which
          on seed 371416 reported "0 fights at or past 25 turns (of 10)" for
-         an expedition that died in a 200-turn Archivist draw. `draw` marks
+         an expedition that died in a 200-turn Librarian's Desk draw. `draw` marks
          it; the break is still taken, after the push. */
       log(`  fight ${!ok ? 'DRAWN' : engine.victory ? 'won' : 'lost'} hp=${run.courage}`);
       ledger.push({
@@ -1057,7 +1057,7 @@ async function main() {
            so it walked the whole ladder on the ten-card starter deck. That was
            survivable while the run ended at the Confectioner — 2000 Courage
            grinds 305 down eventually — and stopped being survivable the moment
-           the Heart was added: 120 turns against the Keeper left it at 281 of
+           the Heart was added: 120 turns against the Heart left it at 281 of
            621 and the fight simply could not end. A structural test of
            boss -> reward -> completeRegion -> victory cannot reach the last
            boss on a tutorial deck. */
@@ -1696,7 +1696,7 @@ async function main() {
     ['dust-bunny',        'some enemies become dangerous when ignored'],
     ['coatrack-crawler',  'attacks can be weakened before they happen'],
     ['lost-luggage',      'deck pollution exists'],
-    ['calling-bell',      'small support enemies are priority targets'],
+    ['portrait-greeter',      'small support enemies are priority targets'],
     ['red-carpet-runner', 'large attacks are telegraphed'],
     ['door-greeter',      'a rule can alter sequencing, and breaking it can be right'],
   ];

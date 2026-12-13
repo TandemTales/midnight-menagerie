@@ -234,7 +234,7 @@ export function field(c) { return (c.field ||= {}); }
  *   graveyard-scares.js Mausoleum Mouth's Crypt Breath, the same
  *
  * Both shipped. Both took their "no hand" fallback on every single use, so a
- * whole authored mechanic in region 6 was decoration. `bosses/keeper.js`'s
+ * whole authored mechanic in region 6 was decoration. `bosses/the-heart.js`'s
  * Belonging argument has the same shape from `onPlayerTurnEnd` and is reported
  * rather than changed, because it makes a measured boss stronger.
  *

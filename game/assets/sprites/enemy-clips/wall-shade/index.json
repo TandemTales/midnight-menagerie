@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 297,
+   "fh": 366,
+   "anchor": [
+    173,
+    353
+   ],
+   "unit": 308.0892857142857,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wallShade_attack.png",
+   "sha1": "e9f5f04671eb2b5e"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 264,
+   "fh": 336,
+   "anchor": [
+    117,
+    320
+   ],
+   "unit": 308.0892857142857,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wallShade_defeat.png",
+   "sha1": "e4034b895fc16ee3"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 248,
+   "fh": 338,
+   "anchor": [
+    124,
+    322
+   ],
+   "unit": 308.0892857142857,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wallShade_hurt.png",
+   "sha1": "65c24f1bd4f0e111"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 241,
+   "fh": 342,
+   "anchor": [
+    123,
+    329
+   ],
+   "unit": 308.0892857142857,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_wallShade_idle.png",
+   "sha1": "d1357bc99a583d2f"
+  }
+ },
+ "scale": 1.0,
+ "unit": 308.0892857142857,
+ "origin": "final-enemies",
+ "slot": 1310
+}

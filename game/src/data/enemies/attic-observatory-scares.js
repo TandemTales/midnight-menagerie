@@ -4,17 +4,17 @@
  *
  *   The Great Orrery   a four-turn celestial cycle, all of it visible, and a
  *                      lever the player pulls by hitting hard enough.
- *   The Rafter Seer    three futures at once; the first Attack, Skill or Power
+ *   The Grand Music Box    three futures at once; the first Attack, Skill or Power
  *                      you play decides which one comes true.
- *   The Moon Lens      it magnifies whatever it is pointed at, including itself.
+ *   The Grand Mirror      it magnifies whatever it is pointed at, including itself.
  *
  * ── UNCERTAIN IS NOT HIDDEN ─────────────────────────────────────────────────
  *
  * §2's rule governs all three: "the region should never rely on hidden coin
- * flips disguised as prediction." So the Seer's three futures are one move with
+ * flips disguised as prediction." So the Music Box's three futures are one move with
  * an `alternatives(c)` that draws all three side by side and collapses to the
  * Favoured one the instant the player commits — the same surface the Night
- * Terror and the Rafter Peeker use — and the Orrery's cycle is a counter with
+ * Terror and the Attic Trunk use — and the Orrery's cycle is a counter with
  * its next three positions printed on a House Rule.
  */
 
@@ -145,7 +145,7 @@ function announceSky(c) {
   });
 }
 
-/* ══ Big Scare 2 — The Rafter Seer (§14) ═════════════════════════════════════
+/* ══ Big Scare 2 — The Grand Music Box (§14) ═════════════════════════════════════
  *
  * "This is prediction as a small tactical control puzzle." (§14.)
  *
@@ -156,7 +156,7 @@ function announceSky(c) {
  * the icon is live rather than a promise made before the player acted.
  */
 const FUTURES = ['claw', 'hide', 'hex'];
-const FUTURE_LABEL = { claw: 'Claw', hide: 'Hide', hex: 'Hex' };
+const FUTURE_LABEL = { claw: 'Leap', hide: 'Curtsy', hex: 'Pirouette' };
 
 /**
  * Which future is Favoured RIGHT NOW. Pure, and derived rather than stored:
@@ -180,9 +180,9 @@ function favoured(c) {
   return FUTURES[i];
 }
 
-export const rafterSeer = {
-  id: 'rafter-seer',
-  name: 'The Rafter Seer',
+export const grandMusicBox = {
+  id: 'grand-music-box',
+  name: 'The Grand Music Box',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -191,7 +191,7 @@ export const rafterSeer = {
   palette: ['#6c6350', '#cdc3a8', '#201c15'],
   shape: { body: 'sprawling', limbs: 6, eyes: 5 },
   scale: 1.45,
-  lore: 'A long-limbed thing crossing the ceiling on too many joints. Its face is several closed eyes. It says what is going to happen before it opens them.',
+  lore: 'An ornate music box whose lid opens onto an impossible little stage. Tiny spectral dancers turn inside, and now and then the ballerina grows to full size before folding back into the box. It plays what is going to happen before it happens.',
 
   onSpawn(c) {
     mem(c).favoured = flag(c, 'openClaw', false) ? 'claw' : 'claw';
@@ -206,17 +206,17 @@ export const rafterSeer = {
 
   moves: {
     'three-futures': {
-      id: 'three-futures', name: 'Three Futures', intent: Intent.UNKNOWN, damage: 15, hits: 1,
-      tell: 'Three futures, one of them already leaning. Your first Attack, Skill or Power decides.',
+      id: 'three-futures', name: 'Three Dances', intent: Intent.UNKNOWN, damage: 15, hits: 1,
+      tell: 'Three dances, one of them already leaning. Your first Attack, Skill or Power decides.',
       alternatives(c) {
         const f = favoured(c);
         const alts = [
-          { key: 'claw', label: 'Claw', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
-            note: 'Claw: deals 15 damage.' },
-          { key: 'hide', label: 'Hide', intent: Intent.DEFEND, damage: 0, hits: 0, block: 17,
-            note: 'Hide: gains 17 Guard.' },
-          { key: 'hex', label: 'Hex', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
-            note: 'Hex: deals 7 and puts silk on a Trick in your hand.' },
+          { key: 'claw', label: 'Leap', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
+            note: 'Leap: deals 15 damage.' },
+          { key: 'hide', label: 'Curtsy', intent: Intent.DEFEND, damage: 0, hits: 0, block: 17,
+            note: 'Curtsy: gains 17 Guard.' },
+          { key: 'hex', label: 'Pirouette', intent: Intent.ATTACK_DEBUFF, damage: 7, hits: 1,
+            note: 'Pirouette: deals 7 and drapes a cover over a Trick in your hand.' },
         ];
         // Once the player has spent all three levers the future is settled;
         // until then every branch stays on screen, which is §2's whole rule.
@@ -240,25 +240,25 @@ export const rafterSeer = {
           const pick = hand[k.rng.int(hand.length)];
           if (!web(k, k.player, [pick.uid], 3, true).length) return;
           k.announceRule({
-            id: `hex:${k.self.id}`, name: `Hexed: ${pick.name}`,
+            id: `hex:${k.self.id}`, name: `Draped: ${pick.name}`,
             text: 'It costs 1 additional Nerve this turn.',
           });
         });
       },
     },
     'see-further': {
-      id: 'see-further', name: 'See Further', intent: Intent.DEFEND, block: 5,
-      tell: 'More of the eyes open.',
+      id: 'see-further', name: 'Close the Lid', intent: Intent.DEFEND, block: 5,
+      tell: 'The lid lowers, and the dancers stop to watch you.',
       effect(c) { c.block(c.self, 5); announceSeer(c); },
     },
     'many-eyes': {
-      id: 'many-eyes', name: 'Many Eyes', intent: Intent.ATTACK, damage: 4, hits: 2,
+      id: 'many-eyes', name: 'Many Dancers', intent: Intent.ATTACK, damage: 4, hits: 2,
       tell: 'All of them at once, twice.',
       effect(c) { hitPlayer(c, 4, 2); mem(c).favoured = 'hide'; announceSeer(c); },
     },
     'false-prophecy': {
-      id: 'false-prophecy', name: 'False Prophecy', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It says something that is not true yet.',
+      id: 'false-prophecy', name: 'The Ballerina Rises', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'The ballerina grows to full size and dances something that has not happened yet.',
       effect(c) {
         hitPlayer(c, 8);
         mem(c).favoured = FUTURES[c.rng.int(3)];
@@ -278,7 +278,7 @@ export const rafterSeer = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 9) {
       h.flags.openClaw = true;
-      h.notes.push('Haunt 9: its first Three Futures opens with Claw Favoured.');
+      h.notes.push('Haunt 9: its first Three Dances opens with the Leap Favoured.');
     }
     return h;
   },
@@ -290,22 +290,22 @@ function announceSeer(c) {
     id: `seer:${c.self.id}`,
     name: `Favoured: ${FUTURE_LABEL[f]}`,
     text: 'Your first ATTACK moves the omen one way, your first SKILL the other, and your first POWER locks it where it stands. '
-      + 'Claw is 15 damage, Hide is 17 Guard, Hex is 7 and silk on a Trick.',
+      + 'Leap is 15 damage, Curtsy is 17 Guard, Pirouette is 7 and a cover over a Trick.',
   });
 }
 
-/* ══ Big Scare 3 — The Moon Lens (§15) ═══════════════════════════════════════
+/* ══ Big Scare 3 — The Grand Mirror (§15) ═══════════════════════════════════════
  *
- * "Do you keep the focus on a harmlessly defended Lens? Allow the Echo to
+ * "Do you keep the focus on a harmlessly defended Mirror? Allow the Reflection to
  * become threatening while racing the main enemy?" (§15.)
  *
  * The Focus is announced ONE TURN AHEAD and the player can swap it by playing
  * exactly their third Trick — so both the threat and the lever are visible
  * before either matters.
  */
-export const moonEcho = {
-  id: 'moon-echo',
-  name: 'Moon Echo',
+export const grandMirrorReflection = {
+  id: 'grand-mirror-reflection',
+  name: 'Reflection',
   region: REGION,
   tier: 'normal',
   role: 'echo',
@@ -315,13 +315,13 @@ export const moonEcho = {
   palette: ['#e8eef8', '#aab6cc', '#39415a'],
   shape: { body: 'floating', limbs: 0, eyes: 1 },
   scale: 0.8,
-  lore: 'A patch of moonlight with an outline, standing where nothing is standing.',
+  lore: 'Someone in the glass who is not in the room, standing in the room.',
 
   moves: {
     'echoed-light': {
-      id: 'echoed-light', name: 'Echoed Light', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'echoed-light', name: 'Mirrored Strike', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 * (focusedOnEcho(c) ? 2 : 1),
-      tell: 'The light where it is standing gets brighter.',
+      tell: 'It strikes the way you would, from the wrong side.',
       effect(c) { hitPlayer(c, 7 * (focusedOnEcho(c) ? 2 : 1)); },
     },
   },
@@ -330,21 +330,21 @@ export const moonEcho = {
 };
 
 /**
- * Is the Lens currently magnifying the Echo?
+ * Is the Mirror currently magnifying the Reflection?
  *
- * Read from the LENS, not stored on the Echo, so killing and re-creating an
- * Echo cannot lose the state and two Echoes cannot disagree. Pure — it is
+ * Read from the LENS, not stored on the Reflection, so killing and re-creating an
+ * Reflection cannot lose the state and two Reflections cannot disagree. Pure — it is
  * called from `damageFn`.
  */
 function focusedOnEcho(c) {
   const lens = (typeof c.enemies === 'function' ? c.enemies() : [])
-    .find(a => a && a.defId === 'moon-lens' && isAlive(a));
+    .find(a => a && a.defId === 'grand-mirror' && isAlive(a));
   return !!(lens && lens.mem && lens.mem.focus === 'echo');
 }
 
-export const moonLens = {
-  id: 'moon-lens',
-  name: 'The Moon Lens',
+export const grandMirror = {
+  id: 'grand-mirror',
+  name: 'The Grand Mirror',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -353,21 +353,21 @@ export const moonLens = {
   palette: ['#cfd8e6', '#7d8798', '#1b1f27'],
   shape: { body: 'floating', limbs: 0, eyes: 1 },
   scale: 1.6,
-  lore: 'A telescope lens the width of a door, hanging in the middle of the room. Whatever the moonlight touches through it comes out larger than it went in.',
+  lore: 'A huge gilded floor mirror holding several reflections of the room at once: one a moment ahead, one a moment behind, one with somebody in it who is not in the room. Whatever it faces comes out larger than it went in.',
 
   onSpawn(c) {
     mem(c).focus = 'self';
     mem(c).next = 'self';
     mem(c).swapped = false;
-    if (flag(c, 'openEcho', false)) c.summon('moon-echo');
+    if (flag(c, 'openEcho', false)) c.summon('grand-mirror-reflection');
     announceLens(c);
   },
 
   /**
-   * §15: "The Lens ANNOUNCES where it will Focus one turn ahead." So Adjust the
-   * Lens announces, and the Focus actually turns here — before intents are
-   * drawn. Turning it inside the move meant the Echo's intent said 7 and its
-   * effect dealt 14 whenever the Lens acted first in slot order; the audit
+   * §15: "The Mirror ANNOUNCES where it will Focus one turn ahead." So Adjust the
+   * Mirror announces, and the Focus actually turns here — before intents are
+   * drawn. Turning it inside the move meant the Reflection's intent said 7 and its
+   * effect dealt 14 whenever the Mirror acted first in slot order; the audit
    * caught that twelve times.
    */
   onPlayerTurnStart(c) {
@@ -397,8 +397,8 @@ export const moonLens = {
 
   moves: {
     'adjust-the-lens': {
-      id: 'adjust-the-lens', name: 'Adjust the Lens', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'It turns, slowly, toward what it means to make bigger.',
+      id: 'adjust-the-lens', name: 'Tilt the Glass', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'It tilts, slowly, toward what it means to make bigger.',
       effect(c) {
         c.block(c.self, 8);
         // Announced now, turned at the start of the player's turn — see above.
@@ -407,16 +407,16 @@ export const moonLens = {
       },
     },
     moonbeam: {
-      id: 'moonbeam', name: 'Moonbeam', intent: Intent.ATTACK, damage: 11, hits: 1,
+      id: 'moonbeam', name: 'Glare', intent: Intent.ATTACK, damage: 11, hits: 1,
       damageFn: (c) => 11 + (mem(c).focus === 'self' ? 5 : 0),
-      tell: 'A column of cold light, aimed.',
+      tell: 'The glass throws the light straight back at you.',
       effect(c) { hitPlayer(c, 11 + (mem(c).focus === 'self' ? 5 : 0)); },
     },
     refraction: {
-      id: 'refraction', name: 'Refraction', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'refraction', name: 'Wrong Reflection', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => 5 + (mem(c).focus === 'self' ? 5 : 0),
       hitsFn: (c) => (mem(c).focus === 'self' ? 3 : 2),
-      tell: 'The beam splits on the way out.',
+      tell: 'Your own reflection strikes, a moment before you do.',
       effect(c) {
         const self = mem(c).focus === 'self';
         hitPlayer(c, 5 + (self ? 5 : 0), self ? 3 : 2);
@@ -424,11 +424,11 @@ export const moonLens = {
     },
     'create-reflection': {
       id: 'create-reflection', name: 'Create Reflection', intent: Intent.SUMMON,
-      tell: 'It gathers a second helping of moonlight into the shape of something.',
+      tell: 'Someone steps forward in the glass who is not in the room.',
       effect(c) {
-        const has = allies(c).some(a => a.defId === 'moon-echo' && isAlive(a));
+        const has = allies(c).some(a => a.defId === 'grand-mirror-reflection' && isAlive(a));
         if (has) { c.block(c.self, 12); return; }
-        c.summon('moon-echo');
+        c.summon('grand-mirror-reflection');
         announceLens(c);
       },
     },
@@ -444,7 +444,7 @@ export const moonLens = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 9) {
       h.flags.openEcho = true;
-      h.notes.push('Haunt 9: the Moon Echo is already standing when the fight opens.');
+      h.notes.push('Haunt 9: the Reflection is already standing when the fight opens.');
     }
     return h;
   },
@@ -452,13 +452,13 @@ export const moonLens = {
 
 function announceLens(c) {
   const m = mem(c);
-  const WORD = { self: 'ITSELF', echo: 'the Moon Echo' };
+  const WORD = { self: 'ITSELF', echo: 'the Reflection' };
   c.announceRule({
     id: `lens:${c.self.id}`,
     name: `Focused on ${WORD[m.focus]} — next: ${WORD[m.next]}`,
-    text: 'Focused on itself it gains 10 Guard a turn and hits for 5 more. Focused on the Echo, the Echo hits twice as hard. '
+    text: 'Focused on itself it gains 10 Guard a turn and hits for 5 more. Focused on the Reflection, the Reflection hits twice as hard. '
       + 'Play exactly your THIRD Trick in a turn to swap what it turns to next.',
   });
 }
 
-export const ATTIC_SCARES = [greatOrrery, rafterSeer, moonLens, moonEcho];
+export const ATTIC_SCARES = [greatOrrery, grandMusicBox, grandMirror, grandMirrorReflection];

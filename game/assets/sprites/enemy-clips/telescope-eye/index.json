@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 348,
+   "fh": 255,
+   "anchor": [
+    221,
+    249
+   ],
+   "unit": 232.21276595744683,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_telescopeEye_attack.png",
+   "sha1": "f96d5d04b1e3813e"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 288,
+   "fh": 301,
+   "anchor": [
+    129,
+    296
+   ],
+   "unit": 232.21276595744683,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_telescopeEye_defeat.png",
+   "sha1": "8862483047f508fb"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 262,
+   "fh": 264,
+   "anchor": [
+    134,
+    259
+   ],
+   "unit": 232.21276595744683,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_telescopeEye_hurt.png",
+   "sha1": "a6e9ef9b37f8cb34"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 265,
+   "fh": 244,
+   "anchor": [
+    130,
+    239
+   ],
+   "unit": 232.21276595744683,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_telescopeEye_idle.png",
+   "sha1": "7ea518c2fe9081ab"
+  }
+ },
+ "scale": 1.0,
+ "unit": 232.21276595744683,
+ "origin": "final-enemies",
+ "slot": 801
+}

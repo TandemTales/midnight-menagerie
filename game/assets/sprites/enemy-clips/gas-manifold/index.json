@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 347,
+   "fh": 316,
+   "anchor": [
+    166,
+    303
+   ],
+   "unit": 256.0178571428571,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gasManifold_attack.png",
+   "sha1": "38ef5b4e1eff4948"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 326,
+   "fh": 273,
+   "anchor": [
+    163,
+    261
+   ],
+   "unit": 256.0178571428571,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gasManifold_defeat.png",
+   "sha1": "7c46c48181b4c790"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 326,
+   "fh": 267,
+   "anchor": [
+    163,
+    261
+   ],
+   "unit": 256.0178571428571,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gasManifold_hurt.png",
+   "sha1": "7fedfdb4c8d403ca"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 328,
+   "fh": 270,
+   "anchor": [
+    163,
+    265
+   ],
+   "unit": 256.0178571428571,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_gasManifold_idle.png",
+   "sha1": "1ed93341e95cc5b8"
+  }
+ },
+ "scale": 1.0,
+ "unit": 256.0178571428571,
+ "origin": "final-enemies",
+ "slot": 909
+}

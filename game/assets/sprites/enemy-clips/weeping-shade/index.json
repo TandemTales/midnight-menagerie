@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 275,
+   "fh": 352,
+   "anchor": [
+    162,
+    343
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_weepingShade_attack.png",
+   "sha1": "ce6ddcc02045779d"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 232,
+   "fh": 333,
+   "anchor": [
+    105,
+    327
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_weepingShade_defeat.png",
+   "sha1": "33eddd8826a326f7"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 239,
+   "fh": 337,
+   "anchor": [
+    111,
+    328
+   ],
+   "unit": 316.0446428571429,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_weepingShade_hurt.png",
+   "sha1": "5bdf87a3726e05e1"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 226,
+   "fh": 345,
+   "anchor": [
+    110,
+    329
+   ],
+   "unit": 316.0446428571429,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_weepingShade_idle.png",
+   "sha1": "53bcc35ebaa7a976"
+  }
+ },
+ "scale": 1.0,
+ "unit": 316.0446428571429,
+ "origin": "final-enemies",
+ "slot": 1108
+}

@@ -113,7 +113,7 @@ function forget(c, seat, uids) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 1. Grave Moth — the Countdown lesson (§3)
+// 1. Funeral Veil — the Countdown lesson (§3; the old Grave Moth's kit)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "On Grave Moth defeat: Mournful Mark remains. This establishes the Graveyard
@@ -125,9 +125,9 @@ function forget(c, seat, uids) {
  * every time it moves. A countdown the player cannot read the size of would be
  * exactly the untelegraphed damage §2 forbids.
  */
-export const graveMoth = {
-  id: 'grave-moth',
-  name: 'Grave Moth',
+export const funeralVeil = {
+  id: 'funeral-veil',
+  name: 'Funeral Veil',
   region: REGION,
   tier: 'normal',
   role: 'scheduler',
@@ -136,12 +136,12 @@ export const graveMoth = {
   palette: ['#cfc6b4', '#8f8674', '#3a352c'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.8,
-  lore: 'A moth wide enough to cover a gravestone. Names and dates move across its wings and do not settle.',
+  lore: 'A long black mourning veil, drifting as if somebody were still wearing it. Now and then it makes the shape of a head and shoulders.',
 
   moves: {
     'dust-the-name': {
-      id: 'dust-the-name', name: 'Dust the Name', intent: Intent.DEBUFF,
-      tell: 'It settles on a stone and shakes something pale off its wings.',
+      id: 'dust-the-name', name: 'Draped in Black', intent: Intent.DEBUFF,
+      tell: 'It drifts down and settles over you, light as a breath, and leaves its mourning behind.',
       effect(c) {
         if (markOf(c)) { c.block(c.self, 5); return; }
         const t = countdown(c, {
@@ -155,13 +155,13 @@ export const graveMoth = {
       },
     },
     'wing-brush': {
-      id: 'wing-brush', name: 'Wing Brush', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'One wing comes round, slowly, and it is heavier than it looks.',
+      id: 'wing-brush', name: 'Veil Sweep', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'The hem sweeps round, slowly, and it is heavier than it looks.',
       effect(c) { hitPlayer(c, 6); },
     },
     'circle-the-stone': {
-      id: 'circle-the-stone', name: 'Circle the Stone', intent: Intent.DEFEND, block: 7,
-      tell: 'It goes round the grave once more, adding to whatever it wrote.',
+      id: 'circle-the-stone', name: 'Settle Over the Grave', intent: Intent.DEFEND, block: 7,
+      tell: 'It settles over the grave once more, and the mourning it left on you grows heavier.',
       effect(c) {
         c.block(c.self, 7);
         const t = markOf(c);
@@ -192,7 +192,7 @@ function markOf(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 2. Headstone Hopper — the bill that arrives later (§4)
+// 2. Headstone Walker — the bill that arrives later (§4; the old Headstone Hopper)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "Unlike Glassvine, Headstone Hopper does not punish the player immediately.
@@ -202,9 +202,9 @@ function markOf(c) {
  * Epitaph Comes Due always shows exactly what it has been saving up. That is
  * the whole enemy: a number you built yourself, on a clock you can see.
  */
-export const headstoneHopper = {
-  id: 'headstone-hopper',
-  name: 'Headstone Hopper',
+export const headstoneWalker = {
+  id: 'headstone-walker',
+  name: 'Headstone Walker',
   region: REGION,
   tier: 'normal',
   role: 'retaliator',
@@ -213,7 +213,7 @@ export const headstoneHopper = {
   palette: ['#8c8a82', '#c2c0b6', '#33322c'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
   scale: 0.95,
-  lore: 'A gravestone that has worked itself out of the soil and got up on two short stone feet.',
+  lore: 'A weathered gravestone that has worked itself out of the soil and slides across the grass, the dirt shifting under it as it goes.',
 
   onSpawn(c) { announceDue(c); },
 
@@ -225,7 +225,7 @@ export const headstoneHopper = {
   moves: {
     'stone-bump': {
       id: 'stone-bump', name: 'Stone Bump', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It hops once and leans its whole weight into you.',
+      tell: 'It slides up close and leans its whole weight into you.',
       effect(c) { hitPlayer(c, 8); },
     },
     'sink-down': {
@@ -322,7 +322,7 @@ export const mourningCandle = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 4. Name Gnawer — known, not random (§6)
+// 4. Gargoyle — known, not random (§6; the old Name Gnawer's kit)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "This is not random cost inflation. The player knows exactly which future
@@ -330,9 +330,9 @@ export const mourningCandle = {
  * one taken off the draw pile has its identity revealed — which is the whole
  * difference between this and a tax.
  */
-export const nameGnawer = {
-  id: 'name-gnawer',
-  name: 'Name Gnawer',
+export const gargoyle = {
+  id: 'gargoyle',
+  name: 'Gargoyle',
   region: REGION,
   tier: 'normal',
   role: 'interference',
@@ -341,7 +341,7 @@ export const nameGnawer = {
   palette: ['#7d7a72', '#b3afa4', '#2e2c27'],
   shape: { body: 'squat', limbs: 4, eyes: 2 },
   scale: 0.55,
-  lore: 'A small grey thing with far too many teeth, which eats letters out of gravestones and is not sorry.',
+  lore: 'A small stone gargoyle off a cemetery gatepost. It changes posture whenever nobody is watching, and chews the names off things.',
 
   /** Nibble the Name gnaws the hand the player has actually picked up. */
   onPlayerReady(c) { runHandOps(c); },
@@ -380,8 +380,8 @@ export const nameGnawer = {
       },
     },
     'gravestone-bite': {
-      id: 'gravestone-bite', name: 'Gravestone Bite', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It bites something that is not a gravestone.',
+      id: 'gravestone-bite', name: 'Stone Bite', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'Stone teeth close on something that is not a gravestone.',
       effect(c) { hitPlayer(c, 8); },
     },
     'chew-the-date': {
@@ -413,16 +413,16 @@ export const nameGnawer = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Forget Me Not — the one that comes back (§7)
+// 5. Funeral Flowers — the one that comes back (§7; the old Forget Me Not)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "If combat ends before the Countdown finishes, it remains defeated." (§7.)
  * So the return is a timer, and the timer checks `e.over` before it fires —
  * which the shared `countdown` helper does for everything in this region.
  */
-export const forgetMeNot = {
-  id: 'forget-me-not',
-  name: 'Forget Me Not',
+export const funeralFlowers = {
+  id: 'funeral-flowers',
+  name: 'Funeral Flowers',
   region: REGION,
   tier: 'normal',
   role: 'recurring',
@@ -431,19 +431,19 @@ export const forgetMeNot = {
   palette: ['#5b7fc4', '#a8c2ea', '#233350'],
   shape: { body: 'squat', limbs: 0, eyes: 2 },
   scale: 0.5,
-  lore: 'A little mound of earth with blue flowers on it, and a pair of eyes somewhere in among the petals.',
+  lore: 'Cut bouquets that lift off a grave and drift through the air. Somebody always brings more.',
 
   onDeath(c) {
     if (mem(c).returned) return;               // second death is permanent
     mem(c).returned = true;
     countdown(c, {
-      id: 'return', turns: 2, label: 'Forget Me Not returns',
+      id: 'return', turns: 2, label: 'Funeral Flowers return',
       run: ({ e }) => {
-        const def = e.resolveEnemyDef ? e.resolveEnemyDef('forget-me-not') : null;
+        const def = e.resolveEnemyDef ? e.resolveEnemyDef('funeral-flowers') : null;
         if (!def || !e.summon) return;
         const back = e.summon(def, { hp: 13 });
         if (back) (back.mem ||= {}).returned = true;
-        if (typeof e.say === 'function') e.say('Forget Me Not comes back.', 'warn');
+        if (typeof e.say === 'function') e.say('The Funeral Flowers come back.', 'warn');
       },
     });
     c.say('It is not defeated. It is forgotten.', 'warn');
@@ -451,19 +451,19 @@ export const forgetMeNot = {
 
   moves: {
     'little-scratch': {
-      id: 'little-scratch', name: 'Little Scratch', intent: Intent.ATTACK, damage: 6, hits: 1,
+      id: 'little-scratch', name: 'Thorny Stem', intent: Intent.ATTACK, damage: 6, hits: 1,
       damageFn: (c) => 6 + (mem(c).remembered ? 5 : 0),
-      tell: 'Something small comes out from under the petals.',
+      tell: 'A rose stem whips out of the bouquet, thorns first.',
       effect(c) { hitPlayer(c, 6 + (mem(c).remembered ? 5 : 0)); mem(c).remembered = false; },
     },
     'bloom-again': {
       id: 'bloom-again', name: 'Bloom Again', intent: Intent.DEFEND, block: 4,
-      tell: 'It opens a few more flowers.',
+      tell: 'A few more flowers open, as if someone had just laid them.',
       effect(c) { c.heal(c.self, 5); c.block(c.self, 4); },
     },
     'remember-me': {
       id: 'remember-me', name: 'Remember Me', intent: Intent.BUFF,
-      tell: 'The eyes fix on you and stay fixed.',
+      tell: 'Every bloom in the bouquet turns to face you.',
       effect(c) { mem(c).remembered = true; },
     },
   },
@@ -548,8 +548,61 @@ export const epitaphSpirit = {
   },
 };
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Grave Lantern — support (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * An old cemetery lantern floating through the air. No Graveyard kit was left over,
+ * so every number is copied: Lantern Swing is the Epitaph Spirit's Cold Hand (7),
+ * Shutter the Glass is the Funeral Veil's Settle Over the Grave Guard (7), and Light
+ * the Way is the Mourning Candle's Vigil (5 Guard, and 7 to an ally).
+ */
+export const graveLantern = {
+  id: 'grave-lantern',
+  name: 'Grave Lantern',
+  region: REGION,
+  tier: 'normal',
+  role: 'support',
+  hp: [30, 30],
+  silhouette: 'lantern',
+  palette: ['#3a3a36', '#e8c66a', '#1c1c1a'],
+  shape: { body: 'floating', limbs: 0, eyes: 1 },
+  scale: 0.75,
+  lore: 'An old cemetery lantern that floats along the paths by itself, still lighting the way for whoever is walking them.',
+
+  moves: {
+    'light-the-way': {
+      id: 'light-the-way', name: 'Light the Way', intent: Intent.DEFEND, block: 5,
+      tell: 'The lantern swings round to light the way for whichever of them needs it most.',
+      effect(c) {
+        c.block(c.self, 5);
+        const friend = allies(c).find(a => isAlive(a));
+        if (friend) c.block(friend, 7);
+      },
+    },
+    'lantern-swing': {
+      id: 'lantern-swing', name: 'Lantern Swing', intent: Intent.ATTACK, damage: 7, hits: 1,
+      tell: 'It swings at you on its iron ring, hot glass first.',
+      effect(c) { hitPlayer(c, 7); },
+    },
+    'shutter-the-glass': {
+      id: 'shutter-the-glass', name: 'Shutter the Glass', intent: Intent.DEFEND, block: 7,
+      tell: 'Its little shutters snap closed and the light goes out.',
+      effect(c) { c.block(c.self, 7); },
+    },
+  },
+
+  nextMove: (c) => cyc(['light-the-way', 'lantern-swing', 'shutter-the-glass'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const GRAVEYARD_ENEMIES = [
-  graveMoth, headstoneHopper, mourningCandle, nameGnawer, forgetMeNot, epitaphSpirit,
+  funeralVeil, headstoneWalker, mourningCandle, gargoyle, funeralFlowers, epitaphSpirit, graveLantern,
 ];
 export { countdown, countdownHit, forget };
 export const GRAVEYARD_REGION = REGION;

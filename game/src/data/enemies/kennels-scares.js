@@ -10,7 +10,7 @@
  *
  * ── THE PEN IS THE BODY, AND THE ANIMAL IS INSIDE IT ────────────────────────
  *
- * §15 gives the Rolling Ward three Pens with three Ward Animals in them, which
+ * §15 gives the Treatment Station three Pens with three Ward Animals in them, which
  * read literally is seven bodies on a board the layout tops out at six. The Pen
  * and the animal it holds are one actor here — the Pen is what you can see, what
  * you can hit, and what carries the animal's Fright — and the House Rule names
@@ -270,7 +270,7 @@ export const SCARE_STATUSES = [
     },
   },
   {
-    /** §16's Gentle Restraint, and the Kennelmaster's Lead Post, share this. */
+    /** §16's Gentle Restraint, and the Restraint Frame's Adjustable Brace, share this. */
     id: 'gentle-restraint', name: 'Gentle Restraint', kind: 'debuff', icon: 'collar',
     desc: 'Your next fourth Trick costs 1 more Nerve. Then it passes.',
     decay: 'turnEnd', stacks: false, max: 1,
@@ -284,7 +284,7 @@ export const SCARE_STATUSES = [
 ];
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 2 — The Rolling Ward (§15)
+ * Big Scare 2 — The Treatment Station (§15)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -309,7 +309,7 @@ function pen(id, name, who, passive, lore) {
      * only a rescue the PLAYER made counts.
      */
     onDeath(c) {
-      const ward = allies(c).find(a => a.defId === 'rolling-ward' && isAlive(a));
+      const ward = allies(c).find(a => a.defId === 'treatment-station' && isAlive(a));
       if (!ward) return;
       const m = (ward.mem ||= {});
       m.freed = (m.freed || 0) + 1;
@@ -321,8 +321,8 @@ function pen(id, name, who, passive, lore) {
     },
 
     moves: { hold: { id: 'hold', name: 'Latched', intent: Intent.SLEEP,
-      tell: `While this is locked the Rolling Ward ${passive}. Break the latch and ${who} is out `
-        + 'and that goes for good. At Fright 3 the pen opens on its own — the passive still goes, '
+      tell: `While this is locked the Treatment Station ${passive}. Break the latch and ${who} is out `
+        + 'and that goes for good. At Fright 3 the bay opens on its own — the passive still goes, '
         + 'you just do not get the credit.',
       effect() {} } },
     nextMove: () => 'hold',
@@ -330,32 +330,32 @@ function pen(id, name, who, passive, lore) {
   };
 }
 
-/* One card, on the body. See the same note in `bosses/kennelmaster.js`: three
+/* One card, on the body. See the same note in `bosses/restraint-frame.js`: three
    pens with their own House Rules plus the Ward's own is four, and the fourth
    lands on the Kid's portrait. */
 
-export const penFirst = pen('ward-pen-1', 'First Pen', 'the grey dog',
+export const penFirst = pen('ward-pen-1', 'First Bay', 'the grey dog',
   'gains 5 Guard at the start of its turn',
-  'A wire pen on castors, with a folded blanket in it and something under the blanket.');
-export const penSecond = pen('ward-pen-2', 'Second Pen', 'the long haired cat',
+  'A wire bay on castors, with a folded towel in it and something under the towel.');
+export const penSecond = pen('ward-pen-2', 'Second Bay', 'the long haired cat',
   'deals 3 more damage with every attack',
-  'A pen with the water bowl bolted down so it cannot be knocked over.');
-export const penThird = pen('ward-pen-3', 'Third Pen', 'the sooty bird',
+  'A bay with the water bowl bolted down so it cannot be knocked over.');
+export const penThird = pen('ward-pen-3', 'Third Bay', 'the sooty bird',
   'gains 3 additional Guard whenever it gains Guard',
-  'A tall pen with a perch in it, and a cloth half over the front.');
+  'A tall bay with a perch in it, and a cloth half over the front.');
 
-export const rollingWard = {
-  id: 'rolling-ward',
-  name: 'The Rolling Ward',
+export const treatmentStation = {
+  id: 'treatment-station',
+  name: 'The Treatment Station',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [165, 165],
-  silhouette: 'rolling-ward',
+  silhouette: 'treatment-station',
   palette: ['#575047', '#9c9384', '#15130f'],
   shape: { body: 'sprawling', limbs: 6, eyes: 0 },
   scale: 1.7,
-  lore: 'An entire row of small kennel pens has torn itself from the floor and rolls through the corridor on dozens of wheels.',
+  lore: 'A whole veterinary treatment station rolling as one unit: exam table, lamp, medical cart, bandages, towels and a clipboard, all worked by invisible hands. Three latched bays ride along with it.',
 
   onSpawn(c) {
     mem(c).freed = 0;
@@ -381,14 +381,14 @@ export const rollingWard = {
 
   moves: {
     'wheel-charge': {
-      id: 'wheel-charge', name: 'Wheel Charge', intent: Intent.ATTACK, damage: 12, hits: 1,
+      id: 'wheel-charge', name: 'Trolley Charge', intent: Intent.ATTACK, damage: 12, hits: 1,
       damageFn: (c) => wardDmg(c, 12),
       tell: 'Every wheel it has, in one direction.',
       effect(c) { hitPlayer(c, wardDmg(c, 12)); },
     },
     'lock-check': {
-      id: 'lock-check', name: 'Lock Check', intent: Intent.BUFF,
-      tell: 'It runs its own inspection.',
+      id: 'lock-check', name: 'Check the Chart', intent: Intent.BUFF,
+      tell: 'Invisible hands check the chart, and every latch on it.',
       effect(c) {
         let any = 0;
         for (const p of pensOf(c)) { c.block(p, 5); any++; }
@@ -407,8 +407,8 @@ export const rollingWard = {
       effect(c) { hitPlayer(c, wardDmg(c, 5), pensOf(c).length >= 2 ? 3 : 2); },
     },
     'roll-deeper': {
-      id: 'roll-deeper', name: 'Roll Deeper', intent: Intent.DEFEND_BUFF, block: 9,
-      tell: 'It takes them further in.',
+      id: 'roll-deeper', name: 'Wheel Them Through', intent: Intent.DEFEND_BUFF, block: 9,
+      tell: 'It wheels them further into the ward.',
       effect(c) {
         c.block(c.self, 9);
         for (const p of pensOf(c)) {
@@ -431,7 +431,7 @@ export const rollingWard = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 1) h.notes.push('Courage +6%.');
-    if (level >= 9) h.notes.push('Haunt 9: Roll Deeper also gives every locked pen 4 Guard.');
+    if (level >= 9) h.notes.push('Haunt 9: Wheel Them Through also gives every locked bay 4 Guard.');
     return h;
   },
 };
@@ -444,15 +444,15 @@ function announceWard(c) {
   const n = pensOf(c).length;
   c.announceRule({
     id: `ward:${c.self.id}`,
-    name: `${n} PENS STILL LOCKED`,
-    text: 'Each locked pen is doing something for it: Guard every turn, 3 more damage on every attack, '
+    name: `${n} BAYS STILL LOCKED`,
+    text: 'Each locked bay is doing something for it: Guard every turn, 3 more damage on every attack, '
       + 'and 3 extra on every Guard it gains. Break a latch and the animal leaves AND the passive goes, permanently. '
       + 'You can win this by hitting the body alone. It is just slower.',
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 3 — The Perfect Pen (§16)
+ * Big Scare 3 — The Kennelmaster (§16)
  * ═══════════════════════════════════════════════════════════════════════════ */
 function control(id, name, lore, tell) {
   return {
@@ -464,7 +464,7 @@ function control(id, name, lore, tell) {
     scale: 0.34,
     lore,
     onDeath(c) {
-      const pen = allies(c).find(a => a.defId === 'perfect-pen' && isAlive(a));
+      const pen = allies(c).find(a => a.defId === 'kennelmaster' && isAlive(a));
       if (!pen) return;
       const m = (pen.mem ||= {});
       m.broken = (m.broken || 0) + 1;
@@ -476,28 +476,28 @@ function control(id, name, lore, tell) {
   };
 }
 
-export const penHeater = control('pen-heater', 'Heater',
-  'A ceramic panel, exactly warm enough, never off.',
+export const penHeater = control('pen-heater', 'Warm Blankets',
+  'A stack of blankets, exactly warm enough, never cold.',
   'Break it and the Safety Rating drops. It comes back in two turns at half strength.');
-export const penFeeder = control('pen-feeder', 'Food Dispenser',
+export const penFeeder = control('pen-feeder', 'Feeding Station',
   'It measures the portion. It has never once got it wrong.',
   'Break it and the Safety Rating drops. It comes back in two turns at half strength.');
-export const penLock = control('pen-lock', 'Door Lock',
-  'There is no keyhole on this side. There is no door on this side.',
+export const penLock = control('pen-lock', 'Ward Gate',
+  'There is no latch on this side of the gate. There is no handle on this side.',
   'Break it and the Safety Rating drops. It comes back in two turns at half strength.');
 
-export const perfectPen = {
-  id: 'perfect-pen',
-  name: 'The Perfect Pen',
+export const kennelmaster = {
+  id: 'kennelmaster',
+  name: 'The Kennelmaster',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [158, 158],
-  silhouette: 'perfect-pen',
+  silhouette: 'kennelmaster',
   palette: ['#cfd6d9', '#8a969b', '#1b2124'],
   shape: { body: 'sprawling', limbs: 0, eyes: 0 },
   scale: 1.65,
-  lore: 'A spotless circular enclosure assembles itself around a frightened animal. Padded walls. Soft bed. Food. Water. Heating. No visible exit.',
+  lore: 'A large caretaker in a long ward coat, with a ring of keys, a treat pouch and a lead folded over one arm; below the waist he fades into mist. He looks capable, calm and genuinely caring. He does not fight. He runs the ward: blankets, feeding station and gate.',
 
   onSpawn(c) {
     setCnt(c, 'safety', 2);
@@ -543,30 +543,30 @@ export const perfectPen = {
 
   moves: {
     'padded-wall': {
-      id: 'padded-wall', name: 'Padded Wall', intent: Intent.DEFEND, block: 13,
-      tell: 'Another layer, softer than the last.',
+      id: 'padded-wall', name: 'Check the Gates', intent: Intent.DEFEND, block: 13,
+      tell: 'He walks the row and tries every gate.',
       effect(c) { c.block(c.self, 13); },
     },
     'gentle-restraint': {
-      id: 'gentle-restraint', name: 'Gentle Restraint', intent: Intent.ATTACK_DEBUFF, damage: 8, hits: 1,
+      id: 'gentle-restraint', name: 'Gentle but Firm', intent: Intent.ATTACK_DEBUFF, damage: 8, hits: 1,
       damageFn: (c) => penDmg(c, 8),
       applies: [{ id: 'gentle-restraint', stacks: 1, to: 'player' }],
-      tell: 'It holds you still, carefully, the way you hold something that is panicking.',
+      tell: 'He holds you still, carefully, the way you hold something that is panicking.',
       effect(c) {
         hitPlayer(c, penDmg(c, 8));
         c.applyStatus(c.player, 'gentle-restraint', 1, { fresh: true });
       },
     },
     'automatic-feeder': {
-      id: 'automatic-feeder', name: 'Automatic Feeder', intent: Intent.BUFF,
-      tell: 'It is time. It is always time.',
+      id: 'automatic-feeder', name: 'Treat and Settle', intent: Intent.BUFF,
+      tell: 'He kneels down and does the thing he is genuinely good at.',
       effect(c) { c.heal(c.self, 7); },
     },
     'complete-lockdown': {
-      id: 'complete-lockdown', name: 'Complete Lockdown', intent: Intent.ATTACK_BIG,
+      id: 'complete-lockdown', name: 'Everyone Back to Their Rooms', intent: Intent.ATTACK_BIG,
       damage: 18, hits: 1, block: 18,
       damageFn: (c) => penDmg(c, 18),
-      tell: 'Everything closes at once, and inside it something stops shaking.',
+      tell: 'Every door in the ward closes at once, and inside one of them something stops shaking.',
       effect(c) {
         hitPlayer(c, penDmg(c, 18));
         c.block(c.self, 18);
@@ -608,12 +608,12 @@ function announcePerfect(c) {
     : s === 2 ? 'has no modifier'
       : s === 3 ? 'gains 5 Guard every turn'
         : s === 4 ? 'deals 3 more damage with every attack'
-          : 'goes into Complete Lockdown next turn — 18 damage, 18 Guard, and back to Safety 3';
+          : 'sends Everyone Back to Their Rooms next turn — 18 damage, 18 Guard, and back to Safety 3';
   c.announceRule({
     id: `perfect:${c.self.id}`,
     name: `SAFETY RATING ${s} / 5`,
     text: `At ${s} it ${band}. It gains one every enemy turn you do NOT damage a control object — `
-      + 'the Heater, the Food Dispenser or the Door Lock. Breaking one drops the Rating by 1, and it '
+      + 'the Warm Blankets, the Feeding Station or the Ward Gate. Breaking one drops the Rating by 1, and it '
       + 'comes back in two turns at half Integrity. You are fighting something whose defence is a score for how safe it is.',
   });
 }
@@ -621,6 +621,6 @@ function announcePerfect(c) {
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const KENNEL_SCARES = [
   collarCollector, shortCollar, heavyCollar, bellCollar, spareCollar,
-  rollingWard, penFirst, penSecond, penThird,
-  perfectPen, penHeater, penFeeder, penLock,
+  treatmentStation, penFirst, penSecond, penThird,
+  kennelmaster, penHeater, penFeeder, penLock,
 ];

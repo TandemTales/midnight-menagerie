@@ -1,5 +1,5 @@
 /**
- * The Master of Revels — the Ballroom boss. OWNER: enemies.
+ * The Ballroom Gramophone — the Ballroom boss. OWNER: enemies.
  * Source of truth: docs/design/regions/10-ballroom.md §16–§26.
  *
  * "It considers the mansion's captives HONORED GUESTS. Its philosophy is: if
@@ -7,7 +7,7 @@
  *
  * §16 calls that "a direct expression of the mansion's central flaw", and it is
  * the sharpest version of it in the game: the Butler wants you to behave, the
- * Archivist wants you catalogued, the Keeper wants you safe — this one wants you
+ * Librarian's Desk wants you catalogued, the Heart wants you safe — this one wants you
  * to have a lovely time, and means it.
  *
  * ── THE PLAYER PACES THIS FIGHT ─────────────────────────────────────────────
@@ -47,30 +47,30 @@ const revel = (c) => (revelry(c) >= 4 ? 2 : 0) + bossDmg(c);
 /* ══ the two guests (§24, §25) ═══════════════════════════════════════════════ */
 
 /**
- * §24. The Admirer makes every offer better AND doubles what it costs you.
- * §25. The Chaperone punishes refusing.
+ * §24. The Strings make every offer better AND double what it costs you.
+ * §25. The Drum punishes refusing.
  *
- * Between them they turn phase two into a stated choice: "kill the Chaperone if
- * planning to refuse many offers, kill the Admirer if tempted by powerful
- * offers, ignore both and race the Master."
+ * Between them they turn phase two into a stated choice: "kill the Drum if
+ * planning to refuse many offers, kill the Strings if tempted by powerful
+ * offers, ignore both and race the Gramophone."
  */
-export const theAdmirer = {
-  id: 'the-admirer',
-  name: 'The Admirer',
+export const gramophoneStrings = {
+  id: 'ballroom-gramophone-strings',
+  name: 'The Strings',
   region: REGION,
   tier: 'boss',
   role: 'bossPart',
-  partOf: 'master-of-revels',
+  partOf: 'ballroom-gramophone',
   hp: [28, 28],
   silhouette: 'admirer',
   palette: ['#e8d3dc', '#a9607c', '#2a141c'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.6,
-  lore: 'A guest who has been watching you all evening and thinks everything you do is wonderful.',
+  lore: 'A string section the horn has turned toward. It has been playing for you all evening and thinks everything you do is wonderful.',
   moves: {
     admire: {
-      id: 'admire', name: 'Admiring', intent: Intent.SLEEP,
-      tell: 'While it watches, every offer is better — and worth 2 Revelry instead of 1.',
+      id: 'admire', name: 'Swooning', intent: Intent.SLEEP,
+      tell: 'While it plays, every offer is better — and worth 2 Revelry instead of 1.',
       effect() {},
     },
   },
@@ -78,30 +78,30 @@ export const theAdmirer = {
   hauntScaling(level) { return hauntBase(level, 'boss'); },
 };
 
-export const theChaperone = {
-  id: 'the-chaperone',
-  name: 'The Chaperone',
+export const gramophoneDrum = {
+  id: 'ballroom-gramophone-drum',
+  name: 'The Drum',
   region: REGION,
   tier: 'boss',
   role: 'bossPart',
-  partOf: 'master-of-revels',
+  partOf: 'ballroom-gramophone',
   hp: [32, 32],
   silhouette: 'chaperone',
   palette: ['#2a2430', '#8f89a0', '#12101a'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
   scale: 0.7,
-  lore: 'A guest who is keeping count of how many times you have said no.',
+  lore: 'A drum the horn has turned toward. It is keeping count of how many times you have said no.',
 
   onSpawn(c) { setCnt(c, 'disapproval', 0); },
 
   moves: {
     watch: {
-      id: 'watch', name: 'Disapproving', intent: Intent.SLEEP,
+      id: 'watch', name: 'Keeping Time', intent: Intent.SLEEP,
       tell: 'Every offer you refuse is 1 Disapproval. At 2 it takes 7 out of you.',
       effect() {},
     },
     tut: {
-      id: 'tut', name: 'A Pointed Silence', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'tut', name: 'A Hard Rest', intent: Intent.ATTACK, damage: 7, hits: 1,
       tell: 'It has noticed that you keep saying no.',
       effect(c) { hitPlayer(c, 7); setCnt(c, 'disapproval', 0); },
     },
@@ -117,9 +117,9 @@ const BANQUET = [
   ['dance-card', 'The Dance Card', 'draw 2 Tricks', { d: 2 }, { d: 3 }],
 ];
 
-export const masterOfRevels = {
-  id: 'master-of-revels',
-  name: 'The Master of Revels',
+export const ballroomGramophone = {
+  id: 'ballroom-gramophone',
+  name: 'The Ballroom Gramophone',
   region: REGION,
   tier: 'boss',
   role: 'boss',
@@ -128,7 +128,7 @@ export const masterOfRevels = {
   palette: ['#7a1225', '#f0dfc4', '#1b0810'],
   shape: { body: 'tall-thin', limbs: 3, eyes: 0 },
   scale: 1.9,
-  lore: 'A crimson tailcoat and a porcelain smile. Its face changes under the mask now and then, never quite enough to show you what is there. A silver tray in one hand and a conductor\'s baton in the other, and the music does what the baton says.',
+  lore: 'A monumental gramophone whose great horn turns toward one group of instruments and then another while its record changes speed. The whole room does what the record says, and the record is so very glad you came.',
 
   onSpawn(c) {
     const m = mem(c);
@@ -155,17 +155,17 @@ export const masterOfRevels = {
     const which = m.pending;
     m.pending = null;
     const row = BANQUET.find(b => b[0] === which) || BANQUET[0];
-    const boosted = !!allies(c).find(a => a.defId === 'the-admirer' && isAlive(a));
+    const boosted = !!allies(c).find(a => a.defId === 'ballroom-gramophone-strings' && isAlive(a));
     const [id, name, what, nums, big] = row;
     offer(c, id, boosted ? big : nums);
     mem(c).boosted = boosted;
     c.announceRule({
       id: `offer:${c.self.id}`,
       name: `The Banquet: ${name}${boosted ? ' (enhanced)' : ''}`,
-      text: `It is in your hand. Play it to ACCEPT — ${what}${boosted ? ', improved by the Admirer' : ''} — `
-        + `and the Master gains ${boosted ? 2 : 1} Revelry. Leave it and it expires. `
-        + (boosted ? 'Killing the Admirer ends the enhancement permanently. ' : '')
-        + 'Refusing is free unless the Chaperone is watching.',
+      text: `It is in your hand. Play it to ACCEPT — ${what}${boosted ? ', improved by the Strings' : ''} — `
+        + `and the Gramophone gains ${boosted ? 2 : 1} Revelry. Leave it and it expires. `
+        + (boosted ? 'Silencing the Strings ends the enhancement permanently. ' : '')
+        + 'Refusing is free unless the Drum is keeping time.',
     });
   },
 
@@ -178,10 +178,10 @@ export const masterOfRevels = {
     announceBanquet(c);
   },
 
-  /** §25: a refusal is what the Chaperone is counting. */
+  /** §25: a refusal is what the Drum is counting. */
   onPlayerTurnEnd(c) {
     if (!takeBack(c)) return;
-    const chap = allies(c).find(a => a.defId === 'the-chaperone' && isAlive(a));
+    const chap = allies(c).find(a => a.defId === 'ballroom-gramophone-drum' && isAlive(a));
     if (chap) (chap.counters ||= {}).disapproval = Math.min(2, (chap.counters.disapproval || 0) + 1);
   },
 
@@ -201,26 +201,26 @@ export const masterOfRevels = {
   moves: {
     /* ── phase one (§21) ──────────────────────────────────────────────────── */
     toast: {
-      id: 'toast', name: 'Toast', intent: Intent.ATTACK, damage: 11, hits: 1,
+      id: 'toast', name: 'Needle Drop', intent: Intent.ATTACK, damage: 11, hits: 1,
       damageFn: (c) => (revelry(c) >= 4 ? 13 : 11) + bossDmg(c),
-      tell: 'It raises the tray to you and the room raises everything it is holding.',
+      tell: 'The needle drops, and the whole room raises everything it is holding.',
       effect(c) { hitPlayer(c, (revelry(c) >= 4 ? 13 : 11) + bossDmg(c)); },
     },
     'invitation-to-dance': {
       id: 'invitation-to-dance', name: 'Invitation to Dance', intent: Intent.ATTACK, damage: 5, hits: 2,
       damageFn: (c) => 5 + revel(c),
-      tell: 'The baton comes round and the floor clears for you.',
+      tell: 'The horn swings round and the floor clears for you.',
       effect(c) { hitPlayer(c, 5 + revel(c), 2); mem(c).pending = 'dance-card'; announceBanquet(c); },
     },
     'dinner-is-served': {
-      id: 'dinner-is-served', name: 'Dinner Is Served', intent: Intent.DEFEND, block: 10,
-      tell: 'Every table in the room refills itself at once.',
+      id: 'dinner-is-served', name: 'Change the Record', intent: Intent.DEFEND, block: 10,
+      tell: 'The record changes, and every table in the room refills itself at once.',
       effect(c) { c.block(c.self, 10); mem(c).pending = 'plate'; announceBanquet(c); },
     },
     'raise-your-glass': {
-      id: 'raise-your-glass', name: 'Raise Your Glass', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'raise-your-glass', name: 'Swell', intent: Intent.ATTACK, damage: 7, hits: 1,
       damageFn: (c) => 7 + revel(c),
-      tell: 'It looks at a goblet until there is one in your hand.',
+      tell: 'The music swells until there is a goblet in your hand.',
       effect(c) { hitPlayer(c, 7 + revel(c)); mem(c).pending = 'goblet'; announceBanquet(c); },
     },
 
@@ -243,13 +243,13 @@ export const masterOfRevels = {
     'the-party-is-just-beginning': {
       id: 'the-party-is-just-beginning', name: 'The Party Is Just Beginning',
       intent: Intent.SUMMON, anchored: true,
-      tell: 'It claps twice and two more guests are suddenly and obviously always to have been there.',
+      tell: 'The horn turns twice, and two more groups of instruments are suddenly and obviously always to have been there.',
       effect(c) {
         const m = mem(c);
         m.phase = 2;
         c.self.block = 0;                     // "Remove all Guard." Revelry stays.
-        c.summon('the-admirer');
-        c.summon('the-chaperone');
+        c.summon('ballroom-gramophone-strings');
+        c.summon('ballroom-gramophone-drum');
         c.say('The party is just beginning.', 'warn');
         announceBanquet(c);
       },
@@ -268,12 +268,12 @@ export const masterOfRevels = {
       },
     },
     'more-for-everyone': {
-      id: 'more-for-everyone', name: 'More for Everyone', intent: Intent.DEFEND, block: 12,
+      id: 'more-for-everyone', name: 'Turn It Up', intent: Intent.DEFEND, block: 12,
       tell: 'It sees that somebody has an empty hand and fixes it.',
       effect(c) {
         c.block(c.self, 12);
         for (const a of allies(c)) {
-          if (isAlive(a) && (a.defId === 'the-admirer' || a.defId === 'the-chaperone')) c.block(a, 7);
+          if (isAlive(a) && (a.defId === 'ballroom-gramophone-strings' || a.defId === 'ballroom-gramophone-drum')) c.block(a, 7);
         }
       },
     },
@@ -293,9 +293,9 @@ export const masterOfRevels = {
       },
     },
     'hosts-privilege': {
-      id: 'hosts-privilege', name: 'Host\'s Privilege', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
+      id: 'hosts-privilege', name: 'Full Volume', intent: Intent.ATTACK_BIG, damage: 15, hits: 1,
       damageFn: (c) => 15 + revel(c),
-      tell: 'It stops being a host for a moment.',
+      tell: 'It stops being polite for a moment and turns all the way up.',
       effect(c) {
         hitPlayer(c, 15 + revel(c));
         // "If Revelry is 6 or more, reduce Revelry by 1 and recover 8 Courage."
@@ -345,4 +345,4 @@ function announceBanquet(c) {
   });
 }
 
-export const BALLROOM_BOSSES = [masterOfRevels, theAdmirer, theChaperone];
+export const BALLROOM_BOSSES = [ballroomGramophone, gramophoneStrings, gramophoneDrum];

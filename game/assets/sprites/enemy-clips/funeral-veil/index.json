@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 320,
+   "fh": 302,
+   "anchor": [
+    194,
+    281
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralVeil_attack.png",
+   "sha1": "6a18abdf9737ff5b"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 271,
+   "fh": 285,
+   "anchor": [
+    122,
+    274
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralVeil_defeat.png",
+   "sha1": "f218622480d44a23"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 260,
+   "fh": 286,
+   "anchor": [
+    131,
+    275
+   ],
+   "unit": 258.25531914893617,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralVeil_hurt.png",
+   "sha1": "9bc35e1fdf32e678"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 258,
+   "fh": 287,
+   "anchor": [
+    130,
+    277
+   ],
+   "unit": 258.25531914893617,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_funeralVeil_idle.png",
+   "sha1": "d56f18e6a28f331d"
+  }
+ },
+ "scale": 1.0,
+ "unit": 258.25531914893617,
+ "origin": "final-enemies",
+ "slot": 604
+}

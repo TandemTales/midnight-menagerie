@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 348,
+   "fh": 368,
+   "anchor": [
+    166,
+    346
+   ],
+   "unit": 297.24107142857144,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_fountainSpirit_attack.png",
+   "sha1": "147e9b1a54e55cac"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 332,
+   "fh": 311,
+   "anchor": [
+    164,
+    302
+   ],
+   "unit": 297.24107142857144,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_fountainSpirit_defeat.png",
+   "sha1": "d88c66bcb12ff7c4"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 327,
+   "fh": 310,
+   "anchor": [
+    164,
+    302
+   ],
+   "unit": 297.24107142857144,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_fountainSpirit_hurt.png",
+   "sha1": "1716cdacd8d81244"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 329,
+   "fh": 319,
+   "anchor": [
+    164,
+    312
+   ],
+   "unit": 297.24107142857144,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_fountainSpirit_idle.png",
+   "sha1": "810637d72e20aa97"
+  }
+ },
+ "scale": 1.0,
+ "unit": 297.24107142857144,
+ "origin": "final-enemies",
+ "slot": 1209
+}

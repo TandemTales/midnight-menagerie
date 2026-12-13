@@ -64,17 +64,17 @@ function invite(id, name, text, flavor, effect, nums) {
 
 export const INVITATION_TRICKS = [
   invite('sweet-treat', 'Sweet Treat',
-    'Recover {h} Courage. The Party Phantom is delighted. [Vanish]',
+    'Recover {h} Courage. The Invitation Card is delighted. [Vanish]',
     'A little iced thing on a silver tray, and it really is very good.',
     (ctx) => ctx.heal(ctx.self, ctx.card?.nums?.h ?? 5), { h: 5 }),
 
   invite('sparkling-punch', 'Sparkling Punch',
-    'Gain {n} Nerve this turn. The Party Phantom is delighted. [Vanish]',
+    'Gain {n} Nerve this turn. The Invitation Card is delighted. [Vanish]',
     'It fizzes in a way punch should not.',
     (ctx) => ctx.gainEnergy(ctx.card?.nums?.n ?? 1), { n: 1 }),
 
   invite('encore', 'Encore',
-    'Draw {d} Tricks. The Party Phantom is delighted. [Vanish]',
+    'Draw {d} Tricks. The Invitation Card is delighted. [Vanish]',
     'Everyone is clapping. It would be rude not to.',
     (ctx) => ctx.draw(ctx.card?.nums?.d ?? 2), { d: 2 }),
 
@@ -96,19 +96,19 @@ export const INVITATION_TRICKS = [
     'It steps back from the middle of the floor and gestures you into it.',
     (ctx) => { ctx.heal(ctx.self, 6); ctx.draw(2); }),
 
-  invite('appetizer', 'Appetizer',
-    'Recover 5 Courage. The Host is pleased. [Vanish]',
-    'Something small on a very large plate.',
+  invite('appetizer', 'The First Candle',
+    'Recover 5 Courage. The Chandelier is pleased. [Vanish]',
+    'One candle on the lowest arm catches, and the room is warmer.',
     (ctx) => ctx.heal(ctx.self, 5)),
 
-  invite('fine-drink', 'A Fine Drink',
-    'Gain 2 Nerve this turn. Lose 4 Courage. The Host is pleased. [Vanish]',
-    'The good bottle. It has been waiting for an occasion and you are one.',
+  invite('fine-drink', 'A Brighter Flame',
+    'Gain 2 Nerve this turn. Lose 4 Courage. The Chandelier is pleased. [Vanish]',
+    'Another candle, brighter than a candle should be. It has been waiting for an occasion and you are one.',
     (ctx) => { ctx.gainEnergy(2); ctx.loseHp(ctx.self, 4); }),
 
-  invite('private-performance', 'A Private Performance',
-    'Draw 3 Tricks. Each of them costs 1 more Nerve this turn. The Host is pleased. [Vanish]',
-    'The musicians turn to face you and only you.',
+  invite('private-performance', 'A Shower of Crystal',
+    'Draw 3 Tricks. Each of them costs 1 more Nerve this turn. The Chandelier is pleased. [Vanish]',
+    'The crystal drops swing round and throw their light on you and only you.',
     (ctx) => {
       const before = new Set(ctx.cardsIn('hand').map(k => k && k.uid));
       ctx.draw(3);
@@ -117,13 +117,13 @@ export const INVITATION_TRICKS = [
       }
     }),
 
-  invite('anything-you-want', 'Anything You Want',
-    'Gain 12 Guard. Lose 7 Courage. The Host reaches the end of its hospitality. [Vanish]',
-    'It does not blink while it says this.',
+  invite('anything-you-want', 'Every Candle Lit',
+    'Gain 12 Guard. Lose 7 Courage. The Chandelier reaches the end of its hospitality. [Vanish]',
+    'Every candle at once, and the chains creak.',
     (ctx) => { ctx.block(ctx.self, 12); ctx.loseHp(ctx.self, 7); }),
 
   invite('goblet', 'The Goblet',
-    'Lose {c} Courage. Gain {n} Nerve this turn. The Master gains Revelry. [Vanish]',
+    'Lose {c} Courage. Gain {n} Nerve this turn. The Gramophone gains Revelry. [Vanish]',
     'A tray at your elbow that was not there a moment ago.',
     (ctx) => {
       ctx.loseHp(ctx.self, ctx.card?.nums?.c ?? 4);
@@ -131,12 +131,12 @@ export const INVITATION_TRICKS = [
     }, { c: 4, n: 2 }),
 
   invite('plate', 'The Plate',
-    'Recover {h} Courage. The Master gains Revelry. [Vanish]',
+    'Recover {h} Courage. The Gramophone gains Revelry. [Vanish]',
     'You had not noticed you were hungry.',
     (ctx) => ctx.heal(ctx.self, ctx.card?.nums?.h ?? 6), { h: 6 }),
 
   invite('dance-card', 'The Dance Card',
-    'Draw {d} Tricks. The Master gains Revelry. [Vanish]',
+    'Draw {d} Tricks. The Gramophone gains Revelry. [Vanish]',
     'Your name is already on it, in a hand you do not recognise.',
     (ctx) => ctx.draw(ctx.card?.nums?.d ?? 2), { d: 2 }),
 ];
@@ -221,7 +221,7 @@ export const STORM_OFFER_TRICKS = [
     () => {}),
 
   invite('hold-the-water', 'Hold the Water',
-    'The Storm Cycle does not advance on the Storm Bath’s next Turn the Taps. [Vanish]',
+    'The Storm Cycle does not advance on the Steam Attendant’s next Turn the Taps. [Vanish]',
     'You put your foot over the drain. It is colder than the water.',
     () => {}),
 ].map(t => ({ ...t, id: t.id.replace('invite/', 'storm/') }));

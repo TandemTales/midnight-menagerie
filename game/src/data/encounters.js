@@ -80,17 +80,21 @@ const FOYER = [
      * The two cycles are deliberately coprime — the Bunny alternates on 2, the case runs
      * on 4 — so they never stack their big turns and the fight threatens without spiking.
      */
-    id: 'foyer-4b', region: 'foyer', tier: 'early', name: 'Dust Bunny + Half-Packed Luggage',
-    members: [m('dust-bunny'), m('lost-luggage', { hpMul: 0.75 })],
+    /* FINAL ROSTER 2026-12-12: the half-packed case became a half-stacked Luggage
+       Trolley (same 30 base Courage at the same 0.75, so the same 43 total), to give the
+       new regular an early formation. Its cycle runs on 3, still coprime with the
+       Bunny's 2. Lost Luggage keeps its own early solo formation, foyer-4. */
+    id: 'foyer-4b', region: 'foyer', tier: 'early', name: 'Dust Bunny + Half-Stacked Trolley',
+    members: [m('dust-bunny'), m('luggage-trolley', { hpMul: 0.75 })],
     teaches: 'Two attackers on different clocks. One turn of Guard can no longer cover '
       + 'the whole room, which is the first time that is true.',
   },
 
   // ── Standard: "These begin combining mechanics." ──────────────────────────
   {
-    id: 'foyer-5', region: 'foyer', tier: 'standard', name: 'Dust Bunny + Calling Bell',
-    members: [m('dust-bunny'), m('calling-bell')],
-    teaches: 'The Bell makes the Bunny dangerous faster than expected.',
+    id: 'foyer-5', region: 'foyer', tier: 'standard', name: 'Dust Bunny + Portrait Greeter',
+    members: [m('dust-bunny'), m('portrait-greeter')],
+    teaches: 'The Portrait makes the Bunny dangerous faster than expected.',
   },
   {
     id: 'foyer-6', region: 'foyer', tier: 'standard', name: 'Coatrack Crawler + Dust Bunny',
@@ -98,9 +102,12 @@ const FOYER = [
     teaches: 'Choose between disrupting Brace and preventing Dust accumulation.',
   },
   {
-    id: 'foyer-7', region: 'foyer', tier: 'standard', name: 'Lost Luggage + Dust Bunny',
-    members: [m('lost-luggage'), m('dust-bunny')],
-    teaches: 'Deck interference competes with immediate escalation.',
+    /* FINAL ROSTER 2026-12-12: Lost Luggage (30) handed this slot to the Luggage
+       Trolley (30), so the new regular has a standard formation; total Courage is
+       unchanged. Lost Luggage still opens the region in foyer-4. */
+    id: 'foyer-7', region: 'foyer', tier: 'standard', name: 'Luggage Trolley + Dust Bunny',
+    members: [m('luggage-trolley'), m('dust-bunny')],
+    teaches: 'A Guard wall and a thrown trunk compete with immediate escalation.',
     // BALANCE 2026-08-20 round 1 promoted this to 'early' to put a second pair
     // in the opening pool; round 2 put it back. Clutter went live in between
     // (state/run.js now registers STATUS_TRICK_DEFS, so Lost Luggage's deck
@@ -117,8 +124,8 @@ const FOYER = [
 
   // ── Advanced: "These appear deeper in the region." ────────────────────────
   {
-    id: 'foyer-9', region: 'foyer', tier: 'advanced', name: 'Coatrack Crawler + Calling Bell',
-    members: [m('coatrack-crawler'), m('calling-bell')],
+    id: 'foyer-9', region: 'foyer', tier: 'advanced', name: 'Coatrack Crawler + Portrait Greeter',
+    members: [m('coatrack-crawler'), m('portrait-greeter')],
     teaches: 'Roused can make Umbrella Jab substantially more threatening.',
   },
   {
@@ -144,12 +151,12 @@ const FOYER = [
     teaches: 'A slower attrition fight.',
   },
   {
-    id: 'foyer-14', region: 'foyer', tier: 'advanced', name: 'Door Greeter + Calling Bell + Dust Bunny',
-    // Board order is turn order. The Bell is placed LAST so Ring always resolves after
+    id: 'foyer-14', region: 'foyer', tier: 'advanced', name: 'Door Greeter + Portrait Greeter + Dust Bunny',
+    // Board order is turn order. The Portrait is placed LAST so its Roused always resolves after
     // its allies have swung — a Roused granted mid-phase would boost an attack whose
     // intent number was already on screen, and the intent must never under-report.
-    members: [m('door-greeter'), m('dust-bunny'), m('calling-bell')],
-    teaches: 'One of the region\'s hardest normal formations. The Bell demands attention, the Greeter modifies sequencing, the Bunny punishes neglect.',
+    members: [m('door-greeter'), m('dust-bunny'), m('portrait-greeter')],
+    teaches: 'One of the region\'s hardest normal formations. The Portrait demands attention, the Greeter modifies sequencing, the Bunny punishes neglect.',
     advancedOnly: true,
   },
 
@@ -186,7 +193,7 @@ const FOYER = [
     teaches: 'Adaptability. Accept the current Garment or spend 18 damage in a turn to Snag it.',
   },
   {
-    id: 'foyer-scare-guest', region: 'foyer', tier: 'elite', name: 'The Unwelcome Guest',
+    id: 'foyer-scare-guest', region: 'foyer', tier: 'elite', name: 'Unwelcome Guest',
     members: [m('unwelcome-guest', { hpMul: 0.9 })],
     teaches: 'Pattern breaking. It never says "do not play Skills" — only "not three of them again".',
   },
@@ -225,9 +232,12 @@ const NURSERY = [
     teaches: 'Enemies that change at Courage thresholds. Hurting it makes it worse.',
   },
   {
-    id: 'nursery-4', region: 'nursery', tier: 'early', name: 'Patchwork Soldier',
-    members: [m('patchwork-soldier')],
-    teaches: 'Its baseline pattern, alone, before you ever see it repair anything.',
+    /* FINAL ROSTER 2026-12-12: the solo Patchwork Soldier (38) became the new Crib
+       Curtains (34), so the new regular has an early formation. The Soldier is still
+       met in the standard pool, nursery-6. */
+    id: 'nursery-4', region: 'nursery', tier: 'early', name: 'Crib Curtains',
+    members: [m('crib-curtains')],
+    teaches: 'A plain cycle, alone: Guard, a wrap that Smothers, a snap. Read it before the room gets busy.',
   },
 
   // ── Standard ──────────────────────────────────────────────────────────────
@@ -237,9 +247,12 @@ const NURSERY = [
     teaches: 'A Button can dramatically change POP!',
   },
   {
-    id: 'nursery-6', region: 'nursery', tier: 'standard', name: 'Patchwork Soldier + Porcelain Doll',
-    members: [m('patchwork-soldier'), m('porcelain-doll')],
-    teaches: 'Repairing the Doll moves it backward between Crack states — which can help you or hurt you.',
+    /* FINAL ROSTER 2026-12-12: the Porcelain Doll (36) handed this slot to the Crib
+       Curtains (34), so the new regular has a standard formation. The Doll still opens
+       in nursery-3 and fights in nursery-10 and nursery-12. */
+    id: 'nursery-6', region: 'nursery', tier: 'standard', name: 'Patchwork Soldier + Crib Curtains',
+    members: [m('patchwork-soldier'), m('crib-curtains')],
+    teaches: 'The Soldier patches up whatever you tore through, while the Curtains wrap you.',
   },
   {
     id: 'nursery-7', region: 'nursery', tier: 'standard', name: 'Blanket Blob + Button Baby',
@@ -247,17 +260,17 @@ const NURSERY = [
     teaches: 'The Blob protects the support enemy while the support enemy improves the Blob.',
   },
   {
-    id: 'nursery-8', region: 'nursery', tier: 'standard', name: 'Rocking Horse + Button Baby',
-    members: [m('rocking-horse'), m('button-baby')],
-    teaches: 'Every Button generates Excitement. Enemy mechanics visibly feeding each other.',
+    id: 'nursery-8', region: 'nursery', tier: 'standard', name: 'Building-Block Message + Button Baby',
+    members: [m('building-block-message'), m('button-baby')],
+    teaches: 'Every Button adds a Letter. Enemy mechanics visibly feeding each other.',
     minScuffle: 2,
   },
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'nursery-9', region: 'nursery', tier: 'advanced', name: 'Rocking Horse + Patchwork Soldier',
-    members: [m('rocking-horse'), m('patchwork-soldier')],
-    teaches: 'Every repair generates Excitement. This gets dangerous surprisingly quickly.',
+    id: 'nursery-9', region: 'nursery', tier: 'advanced', name: 'Building-Block Message + Patchwork Soldier',
+    members: [m('building-block-message'), m('patchwork-soldier')],
+    teaches: 'Every repair adds a Letter. This gets dangerous surprisingly quickly.',
     minScuffle: 2,
   },
   {
@@ -277,15 +290,15 @@ const NURSERY = [
     advancedOnly: true, requiresSeen: ['jack-in-the-box', 'porcelain-doll'],
   },
   {
-    id: 'nursery-13', region: 'nursery', tier: 'advanced', name: 'Rocking Horse + Blanket Blob',
-    members: [m('rocking-horse'), m('blanket-blob')],
-    teaches: 'Cover grants Excitement the moment it lands. The Horse escalates from there.',
+    id: 'nursery-13', region: 'nursery', tier: 'advanced', name: 'Building-Block Message + Blanket Blob',
+    members: [m('building-block-message'), m('blanket-blob')],
+    teaches: 'Cover adds a Letter the moment it lands. The Message escalates from there.',
     minScuffle: 2,
   },
   {
-    id: 'nursery-14', region: 'nursery', tier: 'advanced', name: 'Patchwork Soldier + Rocking Horse + Button Baby',
-    members: [m('patchwork-soldier'), m('rocking-horse'), m('button-baby')],
-    teaches: 'One of the Nursery\'s hardest ordinary encounters. Every Button and every repair accelerates the Horse.',
+    id: 'nursery-14', region: 'nursery', tier: 'advanced', name: 'Patchwork Soldier + Building-Block Message + Button Baby',
+    members: [m('patchwork-soldier'), m('building-block-message'), m('button-baby')],
+    teaches: 'One of the Nursery\'s hardest ordinary encounters. Every Button and every repair accelerates the Message.',
     advancedOnly: true, requiresSeen: ['jack-in-the-box', 'porcelain-doll'],
   },
 
@@ -301,7 +314,7 @@ const NURSERY = [
     teaches: 'Progressive transformation. It loses options and gains damage as you dismantle it.',
   },
   {
-    id: 'nursery-scare-twins', region: 'nursery', tier: 'elite', name: 'The Porcelain Twins',
+    id: 'nursery-scare-twins', region: 'nursery', tier: 'elite', name: 'Prim and Proper',
     members: [m('porcelain-twin-prim'), m('porcelain-twin-proper')],
     teaches: 'Effect transfer. Split them, or push both into Shattered at the same time.',
   },
@@ -320,8 +333,8 @@ const NURSERY = [
 const SQ = [
   // ── Early ─────────────────────────────────────────────────────────────────
   {
-    id: 'sq-1', region: 'sleeping-quarters', tier: 'early', name: 'Pillow Puff',
-    members: [m('pillow-puff')],
+    id: 'sq-1', region: 'sleeping-quarters', tier: 'early', name: 'Sleepwalking Ghost',
+    members: [m('sleepwalking-ghost')],
     teaches: 'Introduces Drowsy — a status Trick that is inefficient rather than dead.',
   },
   {
@@ -330,9 +343,12 @@ const SQ = [
     teaches: 'Introduces temporary target inefficiency. Do not lead with your biggest Attack.',
   },
   {
-    id: 'sq-3', region: 'sleeping-quarters', tier: 'early', name: 'Blanket Creeper',
-    members: [m('blanket-creeper')],
-    teaches: 'Introduces Layers, and an enemy that gets angrier as you strip them.',
+    /* FINAL ROSTER 2026-12-12: the solo Blanket Creeper (39) became the new Rocking
+       Chair (30), so the new regular has an early formation. The Creeper still meets
+       the player in the standard pool, sq-7. */
+    id: 'sq-3', region: 'sleeping-quarters', tier: 'early', name: 'Rocking Chair',
+    members: [m('rocking-chair')],
+    teaches: 'A plain rocking rhythm: Guard, a hard rock forward, two quick creaks. Learn to read a cycle.',
   },
   {
     id: 'sq-4', region: 'sleeping-quarters', tier: 'early', name: 'Wardrobe Guest',
@@ -342,38 +358,41 @@ const SQ = [
 
   // ── Standard ──────────────────────────────────────────────────────────────
   {
-    id: 'sq-5', region: 'sleeping-quarters', tier: 'standard', name: 'Pillow Puff + Slipper Skitter',
-    members: [m('pillow-puff'), m('slipper-skitter')],
+    id: 'sq-5', region: 'sleeping-quarters', tier: 'standard', name: 'Sleepwalking Ghost + Slipper Skitter',
+    members: [m('sleepwalking-ghost'), m('slipper-skitter')],
     teaches: 'Deck interference while an evasive enemy harasses you.',
   },
   {
-    id: 'sq-6', region: 'sleeping-quarters', tier: 'standard', name: 'Wardrobe Guest + Pillow Puff',
-    members: [m('wardrobe-guest'), m('pillow-puff')],
-    teaches: 'The Guest disappearing creates natural windows to deal with the Puff.',
+    /* FINAL ROSTER 2026-12-12: the Wardrobe Guest (36) handed this slot to the Rocking
+       Chair (30), so the new regular has a standard formation. The Guest still opens in
+       sq-4 and fights in sq-10 and sq-13. */
+    id: 'sq-6', region: 'sleeping-quarters', tier: 'standard', name: 'Rocking Chair + Sleepwalking Ghost',
+    members: [m('rocking-chair'), m('sleepwalking-ghost')],
+    teaches: 'Drowsy clogs your hand on exactly the turns the Chair comes rocking forward.',
   },
   {
-    id: 'sq-7', region: 'sleeping-quarters', tier: 'standard', name: 'Blanket Creeper + Nightlight Snuffer',
-    members: [m('blanket-creeper'), m('nightlight-snuffer')],
-    teaches: 'Darkness makes the Creeper worse while its Layers make killing the Snuffer inconvenient.',
+    id: 'sq-7', region: 'sleeping-quarters', tier: 'standard', name: 'Blanket Creeper + Bedsheet Apparition',
+    members: [m('blanket-creeper'), m('bedsheet-apparition')],
+    teaches: 'Darkness makes the Creeper worse while its Layers make killing the Apparition inconvenient.',
     minScuffle: 1,
   },
   {
-    id: 'sq-8', region: 'sleeping-quarters', tier: 'standard', name: 'Thing Beneath',
-    members: [m('thing-beneath')],
-    teaches: 'The complete Scare cycle with no distractions. Watch a 26 assemble itself.',
+    id: 'sq-8', region: 'sleeping-quarters', tier: 'standard', name: 'Alarm Clock',
+    members: [m('alarm-clock')],
+    teaches: 'The complete Wind-Up cycle with no distractions. Watch a 26 assemble itself.',
     minScuffle: 1,
   },
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'sq-9', region: 'sleeping-quarters', tier: 'advanced', name: 'Thing Beneath + Pillow Puff',
-    members: [m('thing-beneath'), m('pillow-puff')],
-    teaches: 'Drowsy interferes with exactly the turn you wanted to answer UNDER THE BED.',
+    id: 'sq-9', region: 'sleeping-quarters', tier: 'advanced', name: 'Alarm Clock + Sleepwalking Ghost',
+    members: [m('alarm-clock'), m('sleepwalking-ghost')],
+    teaches: 'Drowsy interferes with exactly the turn you wanted to answer RING!',
     minScuffle: 1,
   },
   {
-    id: 'sq-10', region: 'sleeping-quarters', tier: 'advanced', name: 'Wardrobe Guest + Nightlight Snuffer',
-    members: [m('wardrobe-guest'), m('nightlight-snuffer')],
+    id: 'sq-10', region: 'sleeping-quarters', tier: 'advanced', name: 'Wardrobe Guest + Bedsheet Apparition',
+    members: [m('wardrobe-guest'), m('bedsheet-apparition')],
     teaches: 'Darkness improves the Guest\'s hiding cycle.',
     requiresSeen: ['wardrobe-guest'],
   },
@@ -383,9 +402,9 @@ const SQ = [
     teaches: 'One resists sustained pressure, the other resists careless opening attacks.',
   },
   {
-    id: 'sq-12', region: 'sleeping-quarters', tier: 'advanced', name: 'Thing Beneath + Nightlight Snuffer',
-    members: [m('thing-beneath'), m('nightlight-snuffer')],
-    teaches: 'The Snuffer amplifies the major scare while Thing Beneath forces urgent target decisions.',
+    id: 'sq-12', region: 'sleeping-quarters', tier: 'advanced', name: 'Alarm Clock + Bedsheet Apparition',
+    members: [m('alarm-clock'), m('bedsheet-apparition')],
+    teaches: 'The Apparition amplifies the major scare while the Alarm Clock forces urgent target decisions.',
     minScuffle: 1,
   },
   {
@@ -394,37 +413,37 @@ const SQ = [
     teaches: 'A slower tactical fight where targeting windows matter.',
   },
   {
-    id: 'sq-14', region: 'sleeping-quarters', tier: 'advanced', name: 'Slipper Skitter + Nightlight Snuffer + Thing Beneath',
-    // Snuffer placed LAST: Darkness expires at the start of its turn, so from any earlier
+    id: 'sq-14', region: 'sleeping-quarters', tier: 'advanced', name: 'Slipper Skitter + Bedsheet Apparition + Alarm Clock',
+    // Apparition placed LAST: Darkness expires at the start of its turn, so from any earlier
     // slot it would strip the +2 out of an ally's already-telegraphed attack.
-    members: [m('slipper-skitter'), m('thing-beneath'), m('nightlight-snuffer')],
-    teaches: 'One of the region\'s hardest. The Skitter distracts, the Snuffer amplifies, and Thing Beneath looms.',
+    members: [m('slipper-skitter'), m('alarm-clock'), m('bedsheet-apparition')],
+    teaches: 'One of the region\'s hardest. The Skitter distracts, the Apparition amplifies, and the Alarm Clock looms.',
     advancedOnly: true, minScuffle: 1,
   },
 
   // ── Big Scares ────────────────────────────────────────────────────────────
   {
-    id: 'sq-scare-terror', region: 'sleeping-quarters', tier: 'elite', name: 'The Night Terror',
-    members: [m('night-terror')],
+    id: 'sq-scare-terror', region: 'sleeping-quarters', tier: 'elite', name: 'The Bedside Vigil',
+    members: [m('bedside-vigil')],
     teaches: 'Intent uncertainty with full agency — your first Trick picks the branch.',
   },
   {
-    id: 'sq-scare-hydra', region: 'sleeping-quarters', tier: 'elite', name: 'The Blanket Hydra',
+    id: 'sq-scare-hydra', region: 'sleeping-quarters', tier: 'elite', name: 'Blanket Hydra',
     members: [
       m('blanket-hydra'), m('hydra-head-snoring'), m('hydra-head-biting'), m('hydra-head-crying'),
     ],
     teaches: 'Heads or body? Push the body below half Courage and the Heads stop coming back.',
   },
   {
-    id: 'sq-scare-wardrobe', region: 'sleeping-quarters', tier: 'elite', name: 'The Wardrobe',
+    id: 'sq-scare-wardrobe', region: 'sleeping-quarters', tier: 'elite', name: 'The Grand Wardrobe',
     members: [m('the-wardrobe'), m('wardrobe-door-left'), m('wardrobe-door-right')],
     teaches: 'Break a Door to reach the body. Break both and it takes 20% more for the rest of the fight.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'sq-boss', region: 'sleeping-quarters', tier: 'boss', name: 'The Bedframe Beast',
-    members: [m('bedframe-beast')],
+    id: 'sq-boss', region: 'sleeping-quarters', tier: 'boss', name: 'The Thing Beneath',
+    members: [m('thing-beneath')],
     teaches: 'Standing, Covered, Underneath. Decide when to attack and when to prepare for BOO.',
   },
 ];
@@ -436,8 +455,8 @@ const SQ = [
 const KC = [
   // ── Early: one lesson each, in the order the design introduces them ───────
   {
-    id: 'kc-1', region: 'kitchens-cellars', tier: 'early', name: 'Kitchen Imp',
-    members: [m('kitchen-imp')],
+    id: 'kc-1', region: 'kitchens-cellars', tier: 'early', name: 'Dish Stack',
+    members: [m('dish-stack')],
     teaches: 'A visible, temporary modification to a familiar attack. You get a turn to plan against it.',
   },
   {
@@ -451,21 +470,27 @@ const KC = [
     teaches: 'Introduces splitting. Killing it cleanly from above 16 is worth more than killing it efficiently.',
   },
   {
-    id: 'kc-4', region: 'kitchens-cellars', tier: 'early', name: 'Rising Batter',
-    members: [m('rising-batter')],
-    teaches: 'Introduces escalation that changes behaviour, not just numbers.',
+    /* FINAL ROSTER 2026-12-12: the solo Rising Batter (40) became the new Rolling Pin
+       (30), so the new regular has an early formation. The Batter still meets the
+       player in the standard pool, kc-8. */
+    id: 'kc-4', region: 'kitchens-cellars', tier: 'early', name: 'Rolling Pin',
+    members: [m('rolling-pin')],
+    teaches: 'A plain cycle that ends in a puff of flour: the first Sticky can come from an attack, not only a Jar.',
   },
 
   // ── Standard ──────────────────────────────────────────────────────────────
   {
-    id: 'kc-5', region: 'kitchens-cellars', tier: 'standard', name: 'Kitchen Imp + Jam Jar',
-    members: [m('kitchen-imp'), m('jam-jar')],
+    id: 'kc-5', region: 'kitchens-cellars', tier: 'standard', name: 'Dish Stack + Jam Jar',
+    members: [m('dish-stack'), m('jam-jar')],
     teaches: 'Simple pressure plus tempo interference.',
   },
   {
-    id: 'kc-6', region: 'kitchens-cellars', tier: 'standard', name: 'Dough Blob + Kitchen Imp',
-    members: [m('dough-blob'), m('kitchen-imp')],
-    teaches: 'The Imp pressures you while the Blob threatens to multiply.',
+    /* FINAL ROSTER 2026-12-12: the Dish Stack (29) handed this slot to the Rolling Pin
+       (30), +1 Courage, so the new regular has a standard formation. The Dish Stack
+       still opens in kc-1 and fights in kc-5. */
+    id: 'kc-6', region: 'kitchens-cellars', tier: 'standard', name: 'Dough Blob + Rolling Pin',
+    members: [m('dough-blob'), m('rolling-pin')],
+    teaches: 'The Pin pressures you and floors your deck with Sticky while the Blob threatens to multiply.',
   },
   {
     id: 'kc-7', region: 'kitchens-cellars', tier: 'standard', name: 'Candy Clump + Jam Jar',
@@ -480,9 +505,9 @@ const KC = [
 
   // ── Advanced ──────────────────────────────────────────────────────────────
   {
-    id: 'kc-9', region: 'kitchens-cellars', tier: 'advanced', name: 'Candy Clump + Kitchen Imp',
-    members: [m('candy-clump'), m('kitchen-imp')],
-    teaches: 'Killing the Imp may hand its utensil straight to the Clump.',
+    id: 'kc-9', region: 'kitchens-cellars', tier: 'advanced', name: 'Candy Clump + Dish Stack',
+    members: [m('candy-clump'), m('dish-stack')],
+    teaches: 'Killing the Dish Stack may hand its piece of crockery straight to the Clump.',
   },
   {
     id: 'kc-10', region: 'kitchens-cellars', tier: 'advanced', name: 'Dough Blob + Candy Clump',
@@ -496,8 +521,8 @@ const KC = [
   },
   {
     id: 'kc-12', region: 'kitchens-cellars', tier: 'advanced',
-    name: 'Rising Batter + Kitchen Imp + Jam Jar',
-    members: [m('rising-batter'), m('kitchen-imp'), m('jam-jar')],
+    name: 'Rising Batter + Dish Stack + Jam Jar',
+    members: [m('rising-batter'), m('dish-stack'), m('jam-jar')],
     teaches: 'High tempo. Pressure on the Batter, small repeated hits, and Sticky throughout.',
   },
   {
@@ -515,9 +540,9 @@ const KC = [
 
   // ── Big Scares ────────────────────────────────────────────────────────────
   {
-    id: 'kc-scare-oven', region: 'kitchens-cellars', tier: 'elite', name: 'The Oven Maw',
-    members: [m('oven-maw'), m('dough-blob'), m('jam-jar')],
-    teaches: 'Kill the ingredients, hit the Oven, or let it take one away and deal with what comes back.',
+    id: 'kc-scare-oven', region: 'kitchens-cellars', tier: 'elite', name: 'The Hungry Dumbwaiter',
+    members: [m('hungry-dumbwaiter'), m('dough-blob'), m('jam-jar')],
+    teaches: 'Kill the ingredients, hit the Dumbwaiter, or let it send one down the shaft and deal with what comes back.',
   },
   {
     id: 'kc-scare-golem', region: 'kitchens-cellars', tier: 'elite', name: 'The Sugar Golem',
@@ -526,15 +551,15 @@ const KC = [
   },
   {
     id: 'kc-scare-poltergeist', region: 'kitchens-cellars', tier: 'elite',
-    name: 'The Pantry Poltergeist',
-    members: [m('pantry-poltergeist')],
-    teaches: 'Variable but never opaque — the objects are visible and each one is one line of rules.',
+    name: 'The Clockwork Mixer',
+    members: [m('clockwork-mixer')],
+    teaches: 'Variable but never opaque — the attachments are visible and each one is one line of rules.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'kc-boss', region: 'kitchens-cellars', tier: 'boss', name: 'The Confectioner',
-    members: [m('confectioner')],
+    id: 'kc-boss', region: 'kitchens-cellars', tier: 'boss', name: 'The Oven Maw',
+    members: [m('oven-maw')],
     teaches: 'Read the Recipe Board. Hurt it hard enough in one turn and the last Ingredient is spilled.',
   },
 ];
@@ -547,13 +572,16 @@ const GH = [
   { id: 'gh-1', region: 'greenhouse', tier: 'early', name: 'Potling',
     members: [m('potling')],
     teaches: 'Seedlings. The thing on the floor is harmless now and will not stay harmless.' },
-  { id: 'gh-2', region: 'greenhouse', tier: 'early', name: 'Snapping Blossom',
-    members: [m('snapping-blossom')],
-    teaches: 'Bloom. The big number is three turns away and you can see all three.' },
+  /* FINAL ROSTER 2026-12-12: the solo Snapping Blossom (37) became the new Garden
+     Statue (34), so the new regular has an early formation. The Blossom still meets
+     the player in the standard pool, gh-6. */
+  { id: 'gh-2', region: 'greenhouse', tier: 'early', name: 'Garden Statue',
+    members: [m('garden-statue')],
+    teaches: 'A plain stone cycle: it holds still behind Guard, shoves, then moves when you blink.' },
   { id: 'gh-3', region: 'greenhouse', tier: 'early', name: 'Spore Puff',
     members: [m('spore-puff')],
     teaches: 'Delayed damage that outlives the thing that scheduled it.' },
-  { id: 'gh-4', region: 'greenhouse', tier: 'early', name: 'Topiary Beast',
+  { id: 'gh-4', region: 'greenhouse', tier: 'early', name: 'Topiary Hare',
     members: [m('topiary-beast')],
     teaches: 'An enemy that reshapes itself around how you played last turn.' },
 
@@ -564,28 +592,31 @@ const GH = [
   { id: 'gh-6', region: 'greenhouse', tier: 'standard', name: 'Snapping Blossom + Spore Puff',
     members: [m('snapping-blossom'), m('spore-puff')],
     teaches: 'Immediate Bloom pressure against damage already scheduled.' },
-  { id: 'gh-7', region: 'greenhouse', tier: 'standard', name: 'Glassvine + Potling',
-    members: [m('glassvine'), m('potling')],
-    teaches: 'Repeated attacks into the Glassvine compete with pruning Seedlings.' },
-  { id: 'gh-8', region: 'greenhouse', tier: 'standard', name: 'Topiary Beast + Creeping Ivy',
-    members: [m('topiary-beast'), m('creeping-ivy')],
-    teaches: 'Ivy changes what each Topiary form is worth.' },
+  { id: 'gh-7', region: 'greenhouse', tier: 'standard', name: 'Topiary Hound + Potling',
+    members: [m('topiary-hound'), m('potling')],
+    teaches: 'Repeated attacks into the Topiary Hound compete with pruning Seedlings.' },
+  /* FINAL ROSTER 2026-12-12: the Topiary Hare (43) handed this slot to the Garden
+     Statue (34), so the new regular has a standard formation. The Hare still opens in
+     gh-4 and fights in gh-11 and gh-13. */
+  { id: 'gh-8', region: 'greenhouse', tier: 'standard', name: 'Garden Statue + Creeping Ivy',
+    members: [m('garden-statue'), m('creeping-ivy')],
+    teaches: 'The Ivy holds on to a Statue that is already holding still behind its Guard.' },
 
   // ── Advanced (§11) ────────────────────────────────────────────────────────
   { id: 'gh-9', region: 'greenhouse', tier: 'advanced', name: 'Spore Puff + Potling',
     members: [m('spore-puff'), m('potling')],
     teaches: 'The floor fills up with future problems.' },
-  { id: 'gh-10', region: 'greenhouse', tier: 'advanced', name: 'Snapping Blossom + Glassvine',
-    members: [m('snapping-blossom'), m('glassvine')],
-    teaches: 'The Blossom wants burst; the Glassvine punishes it.' },
-  { id: 'gh-11', region: 'greenhouse', tier: 'advanced', name: 'Topiary Beast + Spore Puff',
+  { id: 'gh-10', region: 'greenhouse', tier: 'advanced', name: 'Snapping Blossom + Topiary Hound',
+    members: [m('snapping-blossom'), m('topiary-hound')],
+    teaches: 'The Blossom wants burst; the Topiary Hound punishes it.' },
+  { id: 'gh-11', region: 'greenhouse', tier: 'advanced', name: 'Topiary Hare + Spore Puff',
     members: [m('topiary-beast'), m('spore-puff')],
     teaches: 'React to a changing form while planning around a landing Cloud.' },
   { id: 'gh-12', region: 'greenhouse', tier: 'advanced',
-    name: 'Creeping Ivy + Glassvine + Potling',
-    members: [m('creeping-ivy'), m('glassvine'), m('potling')],
+    name: 'Creeping Ivy + Topiary Hound + Potling',
+    members: [m('creeping-ivy'), m('topiary-hound'), m('potling')],
     teaches: 'A target puzzle: Entwine, retaliation and Seeds all want different answers.' },
-  { id: 'gh-13', region: 'greenhouse', tier: 'advanced', name: 'Topiary Beast + Snapping Blossom',
+  { id: 'gh-13', region: 'greenhouse', tier: 'advanced', name: 'Topiary Hare + Snapping Blossom',
     members: [m('topiary-beast'), m('snapping-blossom')],
     teaches: 'Two enemies changing state on two different schedules.' },
   { id: 'gh-14', region: 'greenhouse', tier: 'advanced',
@@ -608,7 +639,7 @@ const GH = [
     teaches: 'Four forms, and your first Trick each turn picks which one arrives.' },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
-  { id: 'gh-boss', region: 'greenhouse', tier: 'boss', name: 'The Carnivorous Conservatory',
+  { id: 'gh-boss', region: 'greenhouse', tier: 'boss', name: 'The Living Conservatory',
     members: [m('carnivorous-conservatory')],
     teaches: 'A pressure gauge: ignore the room and the room becomes the fight. At half, it stops waiting to be told.' },
 ];
@@ -618,53 +649,59 @@ const GH = [
 // ─────────────────────────────────────────────────────────────────────────────
 const GY = [
   // ── Early (§9) ────────────────────────────────────────────────────────────
-  { id: 'gy-1', region: 'graveyard', tier: 'early', name: 'Grave Moth',
-    members: [m('grave-moth')],
+  { id: 'gy-1', region: 'graveyard', tier: 'early', name: 'Funeral Veil',
+    members: [m('funeral-veil')],
     teaches: 'Countdown. What is coming, and in how many turns.' },
-  { id: 'gy-2', region: 'graveyard', tier: 'early', name: 'Headstone Hopper',
-    members: [m('headstone-hopper')],
+  { id: 'gy-2', region: 'graveyard', tier: 'early', name: 'Headstone Walker',
+    members: [m('headstone-walker')],
     teaches: 'Delayed retaliation. Attack freely now; the bill arrives on a schedule.' },
-  { id: 'gy-3', region: 'graveyard', tier: 'early', name: 'Epitaph Spirit',
-    members: [m('epitaph-spirit')],
-    teaches: 'An enemy that shows you its next two actions.' },
-  { id: 'gy-4', region: 'graveyard', tier: 'early', name: 'Forget Me Not',
-    members: [m('forget-me-not')],
+  /* FINAL ROSTER 2026-12-12: the solo Epitaph Spirit (35) became the new Grave
+     Lantern (30), so the new regular has an early formation. The Spirit still fights
+     in gy-7, gy-11 and gy-13, and THE DOORS OPEN still sends one out. */
+  { id: 'gy-3', region: 'graveyard', tier: 'early', name: 'Grave Lantern',
+    members: [m('grave-lantern')],
+    teaches: 'A plain cycle that lights the way, swings, then shutters its glass.' },
+  { id: 'gy-4', region: 'graveyard', tier: 'early', name: 'Funeral Flowers',
+    members: [m('funeral-flowers')],
     teaches: 'Killing something is not always the end of it.' },
 
   // ── Standard (§10) ────────────────────────────────────────────────────────
-  { id: 'gy-5', region: 'graveyard', tier: 'standard', name: 'Grave Moth + Headstone Hopper',
-    members: [m('grave-moth'), m('headstone-hopper')],
+  { id: 'gy-5', region: 'graveyard', tier: 'standard', name: 'Funeral Veil + Headstone Walker',
+    members: [m('funeral-veil'), m('headstone-walker')],
     teaches: 'A Mark and a Retaliation that can come due on the same turn.' },
-  { id: 'gy-6', region: 'graveyard', tier: 'standard', name: 'Mourning Candle + Forget Me Not',
-    members: [m('mourning-candle'), m('forget-me-not')],
-    teaches: 'Killing the flower feeds the Candle, and the flower comes back anyway.' },
-  { id: 'gy-7', region: 'graveyard', tier: 'standard', name: 'Name Gnawer + Epitaph Spirit',
-    members: [m('name-gnawer'), m('epitaph-spirit')],
+  /* FINAL ROSTER 2026-12-12: the Mourning Candle (26) handed this slot to the Grave
+     Lantern (30), so the new regular has a standard formation (53 -> 57 Courage,
+     +7.5%). The Candle still fights in gy-8, gy-11 and gy-12. */
+  { id: 'gy-6', region: 'graveyard', tier: 'standard', name: 'Grave Lantern + Funeral Flowers',
+    members: [m('grave-lantern'), m('funeral-flowers')],
+    teaches: 'The Lantern lights the way for the flowers, and the flowers come back anyway.' },
+  { id: 'gy-7', region: 'graveyard', tier: 'standard', name: 'Gargoyle + Epitaph Spirit',
+    members: [m('gargoyle'), m('epitaph-spirit')],
     teaches: 'You know every future attack. You also know which of your Tricks got more expensive.' },
-  { id: 'gy-8', region: 'graveyard', tier: 'standard', name: 'Headstone Hopper + Mourning Candle',
-    members: [m('headstone-hopper'), m('mourning-candle')],
-    teaches: 'Killing the Hopper charges the Candle on the spot.' },
+  { id: 'gy-8', region: 'graveyard', tier: 'standard', name: 'Headstone Walker + Mourning Candle',
+    members: [m('headstone-walker'), m('mourning-candle')],
+    teaches: 'Killing the Walker charges the Candle on the spot.' },
 
   // ── Advanced (§11) ────────────────────────────────────────────────────────
-  { id: 'gy-9', region: 'graveyard', tier: 'advanced', name: 'Grave Moth + Name Gnawer',
-    members: [m('grave-moth'), m('name-gnawer')],
+  { id: 'gy-9', region: 'graveyard', tier: 'advanced', name: 'Funeral Veil + Gargoyle',
+    members: [m('funeral-veil'), m('gargoyle')],
     teaches: 'Future damage and future Nerve pressure, overlapping.' },
-  { id: 'gy-10', region: 'graveyard', tier: 'advanced', name: 'Forget Me Not + Headstone Hopper',
-    members: [m('forget-me-not'), m('headstone-hopper')],
-    teaches: 'You can time the flower\'s disappearance around Epitaph Comes Due.' },
+  { id: 'gy-10', region: 'graveyard', tier: 'advanced', name: 'Funeral Flowers + Headstone Walker',
+    members: [m('funeral-flowers'), m('headstone-walker')],
+    teaches: 'You can time the flowers\' disappearance around Epitaph Comes Due.' },
   { id: 'gy-11', region: 'graveyard', tier: 'advanced', name: 'Epitaph Spirit + Mourning Candle',
     members: [m('epitaph-spirit'), m('mourning-candle')],
     teaches: 'Perfect information about one enemy, and kill order deciding the other.' },
   { id: 'gy-12', region: 'graveyard', tier: 'advanced',
-    name: 'Grave Moth + Forget Me Not + Mourning Candle',
-    members: [m('grave-moth'), m('forget-me-not'), m('mourning-candle')],
+    name: 'Funeral Veil + Funeral Flowers + Mourning Candle',
+    members: [m('funeral-veil'), m('funeral-flowers'), m('mourning-candle')],
     teaches: 'Defeating either of them rewrites the timeline.' },
-  { id: 'gy-13', region: 'graveyard', tier: 'advanced', name: 'Headstone Hopper + Epitaph Spirit',
-    members: [m('headstone-hopper'), m('epitaph-spirit')],
+  { id: 'gy-13', region: 'graveyard', tier: 'advanced', name: 'Headstone Walker + Epitaph Spirit',
+    members: [m('headstone-walker'), m('epitaph-spirit')],
     teaches: 'Two entirely predictable threats, and a deceptively hard defence puzzle.' },
   { id: 'gy-14', region: 'graveyard', tier: 'advanced',
-    name: 'Grave Moth + Headstone Hopper + Name Gnawer',
-    members: [m('grave-moth'), m('headstone-hopper'), m('name-gnawer')],
+    name: 'Funeral Veil + Headstone Walker + Gargoyle',
+    members: [m('funeral-veil'), m('headstone-walker'), m('gargoyle')],
     teaches: 'A Mark, stored Retaliation, Forgotten Tricks and two live intents at once. Mental scheduling, not aggression.',
     advancedOnly: true, minScuffle: 1 },
 
@@ -672,93 +709,93 @@ const GY = [
   { id: 'gy-scare-angel', region: 'graveyard', tier: 'elite', name: 'The Mourning Angel',
     members: [m('mourning-angel')],
     teaches: 'Prepare, endure, punish. Every point you take off it while Still is in the swing that follows.' },
-  { id: 'gy-scare-choir', region: 'graveyard', tier: 'elite', name: 'The Epitaph Choir',
-    members: [m('stone-of-rain'), m('stone-of-silence'), m('stone-of-weight'), m('stone-of-sorrow')],
+  { id: 'gy-scare-choir', region: 'graveyard', tier: 'elite', name: 'The Cemetery Gate',
+    members: [m('cemetery-gate-bars'), m('cemetery-gate-lock'), m('cemetery-gate-chains'), m('cemetery-gate-arch')],
     teaches: 'Four timelines, all visible. Which one do you erase first?' },
-  { id: 'gy-scare-mouth', region: 'graveyard', tier: 'elite', name: 'The Mausoleum Mouth',
-    members: [m('mausoleum-mouth')],
+  { id: 'gy-scare-mouth', region: 'graveyard', tier: 'elite', name: 'The Mausoleum',
+    members: [m('mausoleum')],
     teaches: 'One long clock, and offence is what pushes it backwards.' },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
-  { id: 'gy-boss', region: 'graveyard', tier: 'boss', name: 'The Groundskeeper of Names',
-    members: [m('groundskeeper')],
-    teaches: 'Read the Ledger. Smudging everything is not the answer, because a full Ledger accelerates itself.' },
+  { id: 'gy-boss', region: 'graveyard', tier: 'boss', name: 'The Weeping Monument',
+    members: [m('weeping-monument')],
+    teaches: 'Read the Inscription. Smudging everything is not the answer, because a full Inscription accelerates itself.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Withered Hedge Maze - docs/design/regions/12-hedge-maze.md §9-§12
 //
-// The ladder is two opposite retaliators. The Mildew Puff banks what you do to
-// it and the Briar Lump runs out of thorns; the Thorn Topiary gets its own solo
+// The ladder is two opposite retaliators. The Garden Bell banks what you do to
+// it and the Dead Rose Trellis runs out of thorns; the Hedge Gate gets its own solo
 // Scuffle before anything else meets it, because it is the one that punishes
 // exactly the answer the first two taught.
 // ─────────────────────────────────────────────────────────────────────────────
 const HM = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'hm-1', region: 'hedge-maze', tier: 'early', name: 'Mildew Puff',
-    members: [m('mildew-puff')],
+  { id: 'hm-1', region: 'hedge-maze', tier: 'early', name: 'Garden Bell',
+    members: [m('garden-bell')],
     teaches: 'It banks every Attack you land and spends the lot at once.' },
-  { id: 'hm-2', region: 'hedge-maze', tier: 'early', name: 'Rotcap',
-    members: [m('rotcap')],
-    teaches: 'Under 8 damage in a turn and it takes it all back.' },
-  { id: 'hm-3', region: 'hedge-maze', tier: 'early', name: 'Briar Lump',
-    members: [m('briar-lump')],
+  { id: 'hm-2', region: 'hedge-maze', tier: 'early', name: 'Garden Lantern',
+    members: [m('garden-lantern')],
+    teaches: 'Nothing here hits back. A plain glare on a fixed beat, so you can learn the rows before the rest of the garden bills you.' },
+  { id: 'hm-3', region: 'hedge-maze', tier: 'early', name: 'Dead Rose Trellis',
+    members: [m('dead-rose-trellis')],
     teaches: 'Finite retaliation. Strip the thorns and there is a window behind them.' },
-  { id: 'hm-4', region: 'hedge-maze', tier: 'early', name: 'Wilted Scarecrow',
-    members: [m('wilted-scarecrow')],
+  { id: 'hm-4', region: 'hedge-maze', tier: 'early', name: 'Rake Poltergeist',
+    members: [m('rake-poltergeist')],
     teaches: 'It gets more dangerous the closer it is to falling over.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'hm-5', region: 'hedge-maze', tier: 'standard', name: 'Rotcap + Mildew Puff',
-    members: [m('rotcap'), m('mildew-puff')],
-    teaches: 'One wants steady pressure and the other punishes exactly that.' },
-  { id: 'hm-6', region: 'hedge-maze', tier: 'standard', name: 'Briar Lump + Compost Crawler',
-    members: [m('briar-lump'), m('compost-crawler')],
-    teaches: 'Wounding the Lump gives the Crawler something to eat.' },
-  { id: 'hm-7', region: 'hedge-maze', tier: 'standard', name: 'Wilted Scarecrow + Rotcap',
-    members: [m('wilted-scarecrow'), m('rotcap')],
+  { id: 'hm-5', region: 'hedge-maze', tier: 'standard', name: 'Garden Lantern + Garden Bell',
+    members: [m('garden-lantern'), m('garden-bell')],
+    teaches: 'The Lantern is safe to hit and the Bell banks every hit. Choose where the small swings go.' },
+  { id: 'hm-6', region: 'hedge-maze', tier: 'standard', name: 'Dead Rose Trellis + Leaf Swarm',
+    members: [m('dead-rose-trellis'), m('leaf-swarm')],
+    teaches: 'Wounding the Trellis gives the Swarm something to eat.' },
+  { id: 'hm-7', region: 'hedge-maze', tier: 'standard', name: 'Rake Poltergeist + Birdbath Spirit',
+    members: [m('rake-poltergeist'), m('birdbath-spirit')],
     teaches: 'Both of them behave differently depending on how hard you swing.' },
-  { id: 'hm-8', region: 'hedge-maze', tier: 'standard', name: 'Thorn Topiary',
-    members: [m('thorn-topiary')],
+  { id: 'hm-8', region: 'hedge-maze', tier: 'standard', name: 'Hedge Gate',
+    members: [m('hedge-gate')],
     teaches: 'Retaliation that GROWS BACK. Small attacks get worse; big ones prune it.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'hm-9', region: 'hedge-maze', tier: 'advanced', name: 'Thorn Topiary + Rotcap',
-    members: [m('thorn-topiary'), m('rotcap')],
+  { id: 'hm-9', region: 'hedge-maze', tier: 'advanced', name: 'Hedge Gate + Birdbath Spirit',
+    members: [m('hedge-gate'), m('birdbath-spirit')],
     teaches: 'One wants one big swing. The other wants a big swing every single turn.' },
-  { id: 'hm-10', region: 'hedge-maze', tier: 'advanced', name: 'Compost Crawler + Wilted Scarecrow',
-    members: [m('compost-crawler'), m('wilted-scarecrow')],
-    teaches: 'The Scarecrow hurts itself, and the Crawler is waiting for exactly that.' },
-  { id: 'hm-11', region: 'hedge-maze', tier: 'advanced', name: 'Briar Lump + Mildew Puff',
-    members: [m('briar-lump'), m('mildew-puff')],
+  { id: 'hm-10', region: 'hedge-maze', tier: 'advanced', name: 'Leaf Swarm + Rake Poltergeist',
+    members: [m('leaf-swarm'), m('rake-poltergeist')],
+    teaches: 'The Poltergeist hurts itself, and the Swarm is waiting for exactly that.' },
+  { id: 'hm-11', region: 'hedge-maze', tier: 'advanced', name: 'Dead Rose Trellis + Garden Bell',
+    members: [m('dead-rose-trellis'), m('garden-bell')],
     teaches: 'Two different bills for the same swing.' },
   { id: 'hm-12', region: 'hedge-maze', tier: 'advanced',
-    name: 'Thorn Topiary + Compost Crawler + Mildew Puff',
-    members: [m('thorn-topiary'), m('compost-crawler'), m('mildew-puff')],
+    name: 'Hedge Gate + Leaf Swarm + Garden Bell',
+    members: [m('hedge-gate'), m('leaf-swarm'), m('garden-bell')],
     teaches: 'Everything on this board charges you for attacking it, in three different currencies.' },
-  { id: 'hm-13', region: 'hedge-maze', tier: 'advanced', name: 'Rotcap + Briar Lump',
-    members: [m('rotcap'), m('briar-lump')],
+  { id: 'hm-13', region: 'hedge-maze', tier: 'advanced', name: 'Birdbath Spirit + Dead Rose Trellis',
+    members: [m('birdbath-spirit'), m('dead-rose-trellis')],
     teaches: 'Commit to one and the other takes everything back.' },
   { id: 'hm-14', region: 'hedge-maze', tier: 'advanced',
-    name: 'Thorn Topiary + Wilted Scarecrow + Rotcap',
-    members: [m('thorn-topiary'), m('wilted-scarecrow'), m('rotcap')],
+    name: 'Hedge Gate + Rake Poltergeist + Birdbath Spirit',
+    members: [m('hedge-gate'), m('rake-poltergeist'), m('birdbath-spirit')],
     teaches: 'Prune, suppress, and finish — and you cannot do all three in one turn.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'hm-scare-minotaur', region: 'hedge-maze', tier: 'elite', name: 'The Mold Minotaur',
-    members: [m('mold-minotaur')],
+  { id: 'hm-scare-minotaur', region: 'hedge-maze', tier: 'elite', name: 'The Gardener of Rot',
+    members: [m('gardener-of-rot')],
     teaches: 'Interrupt the Charge or suppress the regrowth. Probably not both.' },
   { id: 'hm-scare-idol', region: 'hedge-maze', tier: 'elite', name: 'The Briar Idol',
     members: [m('briar-idol'), m('briar-ring-1'), m('briar-ring-2'), m('briar-ring-3')],
     teaches: 'Three rings of retaliation, and breaking one makes it angrier for good.' },
-  { id: 'hm-scare-carrion', region: 'hedge-maze', tier: 'elite', name: 'The Carrion Hedge',
-    members: [m('carrion-hedge'), m('hedge-crown'), m('hedge-middle'), m('hedge-roots')],
-    teaches: 'Three sections that grow back — until the body is under half.' },
+  { id: 'hm-scare-carrion', region: 'hedge-maze', tier: 'elite', name: 'The Fountain Spirit',
+    members: [m('fountain-spirit'), m('fountain-spirit-cherub'), m('fountain-spirit-guardian'), m('fountain-spirit-water-bearer')],
+    teaches: 'Three statues that turn back — until the Spirit is under half.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'hm-boss', region: 'hedge-maze', tier: 'boss', name: 'The Gardener of Rot',
-    members: [m('gardener-of-rot')],
+  { id: 'hm-boss', region: 'hedge-maze', tier: 'boss', name: 'The Dead Fountain',
+    members: [m('dead-fountain')],
     teaches: 'You drive its Decay Cycle as well as its Courage, and they pull against each other.' },
 ];
 
@@ -772,70 +809,75 @@ const HM = [
 // ─────────────────────────────────────────────────────────────────────────────
 const SP = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'sp-1', region: 'secret-passages', tier: 'early', name: 'False Door',
-    members: [m('false-door')],
+  { id: 'sp-1', region: 'secret-passages', tier: 'early', name: 'Key Cabinet',
+    members: [m('key-cabinet')],
     teaches: 'Play three Tricks in a turn and it opens. Until then your first Attack is halved.' },
-  { id: 'sp-2', region: 'secret-passages', tier: 'early', name: 'Wall Whisper',
-    members: [m('wall-whisper')],
+  { id: 'sp-2', region: 'secret-passages', tier: 'early', name: 'Vent Whisper',
+    members: [m('vent-whisper')],
     teaches: 'Hidden: Attack Tricks cannot reach it. Everything else still can.' },
-  { id: 'sp-3', region: 'secret-passages', tier: 'early', name: 'Shadow Draft',
-    members: [m('shadow-draft')],
+  { id: 'sp-3', region: 'secret-passages', tier: 'early', name: 'Floor Hatch',
+    members: [m('floor-hatch')],
     teaches: 'It moves your Tricks between piles and destroys nothing.' },
-  { id: 'sp-4', region: 'secret-passages', tier: 'early', name: 'Key Snatcher',
-    members: [m('key-snatcher')],
-    teaches: 'It takes Nerve and carries it where you can see it. Hit it hard enough and it drops one.' },
+  /* Final roster (2026-12-12): the Servant Bell takes the Key Snatcher's solo
+     slot (28 Courage for 32). The Snatcher is still met in STANDARD, beside the
+     Peephole Watcher, before any ADVANCED formation. */
+  { id: 'sp-4', region: 'secret-passages', tier: 'early', name: 'Servant Bell',
+    members: [m('servant-bell')],
+    teaches: 'It rings for the staff, but alone there is nobody to tell and nothing it has seen.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'sp-5', region: 'secret-passages', tier: 'standard', name: 'Peephole + False Door',
-    members: [m('peephole'), m('false-door')],
-    teaches: 'Three Tricks opens the Door. Three of the SAME Trick gets you Seen.' },
-  { id: 'sp-6', region: 'secret-passages', tier: 'standard', name: 'Wall Whisper + Shadow Draft',
-    members: [m('wall-whisper'), m('shadow-draft')],
+  /* Final roster: the Servant Bell (28) in the Key Cabinet's place (36), so the
+     Bell meets the one thing that can make you Seen. */
+  { id: 'sp-5', region: 'secret-passages', tier: 'standard', name: 'Peephole Watcher + Servant Bell',
+    members: [m('peephole-watcher'), m('servant-bell')],
+    teaches: 'Three of the SAME Trick gets you Seen, and then the Bell rings for somebody to come and hit you harder.' },
+  { id: 'sp-6', region: 'secret-passages', tier: 'standard', name: 'Vent Whisper + Floor Hatch',
+    members: [m('vent-whisper'), m('floor-hatch')],
     teaches: 'One disappears while the other rearranges your deck.' },
-  { id: 'sp-7', region: 'secret-passages', tier: 'standard', name: 'Key Snatcher + Peephole',
-    members: [m('key-snatcher'), m('peephole')],
+  { id: 'sp-7', region: 'secret-passages', tier: 'standard', name: 'Key Snatcher + Peephole Watcher',
+    members: [m('key-snatcher'), m('peephole-watcher')],
     teaches: 'Less Nerve makes varying your turn harder, and varying it is how you stay unseen.' },
-  { id: 'sp-8', region: 'secret-passages', tier: 'standard', name: 'Crawlspace Thing',
-    members: [m('crawlspace-thing')],
+  { id: 'sp-8', region: 'secret-passages', tier: 'standard', name: 'Crawlspace Hand',
+    members: [m('crawlspace-hand')],
     teaches: 'It leaves the board entirely. The grate it went through does not.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'sp-9', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Thing + Peephole',
-    members: [m('crawlspace-thing'), m('peephole')],
+  { id: 'sp-9', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Hand + Peephole Watcher',
+    members: [m('crawlspace-hand'), m('peephole-watcher')],
     teaches: 'Four Tricks weakens the ambush. Four of a kind gets you Seen.' },
-  { id: 'sp-10', region: 'secret-passages', tier: 'advanced', name: 'False Door + Key Snatcher',
-    members: [m('false-door'), m('key-snatcher')],
-    teaches: 'The Door rewards reaching your third Trick. The Snatcher makes that harder.' },
-  { id: 'sp-11', region: 'secret-passages', tier: 'advanced', name: 'Wall Whisper + Peephole',
-    members: [m('wall-whisper'), m('peephole')],
+  { id: 'sp-10', region: 'secret-passages', tier: 'advanced', name: 'Key Cabinet + Key Snatcher',
+    members: [m('key-cabinet'), m('key-snatcher')],
+    teaches: 'The Cabinet rewards reaching your third Trick. The Snatcher makes that harder.' },
+  { id: 'sp-11', region: 'secret-passages', tier: 'advanced', name: 'Vent Whisper + Peephole Watcher',
+    members: [m('vent-whisper'), m('peephole-watcher')],
     teaches: 'Being Seen makes the thing you cannot reach hit harder.' },
   { id: 'sp-12', region: 'secret-passages', tier: 'advanced',
-    name: 'Shadow Draft + Key Snatcher + False Door',
-    members: [m('shadow-draft'), m('key-snatcher'), m('false-door')],
+    name: 'Floor Hatch + Key Snatcher + Key Cabinet',
+    members: [m('floor-hatch'), m('key-snatcher'), m('key-cabinet')],
     teaches: 'Deck order, less Nerve, and a window that only opens on your third Trick.' },
-  { id: 'sp-13', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Thing + Shadow Draft',
-    members: [m('crawlspace-thing'), m('shadow-draft')],
-    teaches: 'The Draft can wreck the four-Trick turn you needed before the ambush lands.' },
+  { id: 'sp-13', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Hand + Floor Hatch',
+    members: [m('crawlspace-hand'), m('floor-hatch')],
+    teaches: 'The Hatch can wreck the four-Trick turn you needed before the ambush lands.' },
   { id: 'sp-14', region: 'secret-passages', tier: 'advanced',
-    name: 'Peephole + Key Snatcher + Crawlspace Thing',
-    members: [m('peephole'), m('key-snatcher'), m('crawlspace-thing')],
+    name: 'Peephole Watcher + Key Snatcher + Crawlspace Hand',
+    members: [m('peephole-watcher'), m('key-snatcher'), m('crawlspace-hand')],
     teaches: 'Stay unseen, get your Nerve back, blunt the ambush, and still kill three things.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§14-§16) ----------------------------------------------
-  { id: 'sp-scare-wall', region: 'secret-passages', tier: 'elite', name: 'The Moving Wall',
-    members: [m('moving-wall')],
+  { id: 'sp-scare-wall', region: 'secret-passages', tier: 'elite', name: 'Wall Shade',
+    members: [m('wall-shade')],
     teaches: 'You steer where it is vulnerable with your own Attack-to-Skill mix.' },
-  { id: 'sp-scare-choir', region: 'secret-passages', tier: 'elite', name: 'The Whisper Choir',
-    members: [m('threatening-whisper'), m('nervous-whisper'), m('hungry-whisper'), m('lost-whisper')],
-    teaches: 'Four voices, four ways to be exposed. Pick the one your deck already does.' },
+  { id: 'sp-scare-choir', region: 'secret-passages', tier: 'elite', name: 'Listening Tube',
+    members: [m('listening-tube-threatening'), m('listening-tube-nervous'), m('listening-tube-hungry'), m('listening-tube-lost')],
+    teaches: 'Four mouths, four ways to be exposed. Pick the one your deck already does.' },
   { id: 'sp-scare-door', region: 'secret-passages', tier: 'elite', name: "The Door That Wasn't There",
     members: [m('the-door')],
     teaches: 'It offers you a way out, and the offer is neither a trap nor a gift.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'sp-boss', region: 'secret-passages', tier: 'boss', name: 'The Whisper Warden',
-    members: [m('whisper-warden')],
+  { id: 'sp-boss', region: 'secret-passages', tier: 'boss', name: 'The Man in the Walls',
+    members: [m('man-in-the-walls')],
     teaches: 'You cannot stop the Ambush. You choose which one it is.' },
 ];
 
@@ -849,54 +891,58 @@ const SP = [
 // ─────────────────────────────────────────────────────────────────────────────
 const BH = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'bh-1', region: 'bathhouse', tier: 'early', name: 'Soap Sprite',
-    members: [m('soap-sprite')],
+  { id: 'bh-1', region: 'bathhouse', tier: 'early', name: 'Towel Caddy',
+    members: [m('towel-caddy')],
     teaches: 'Wet is 2 more Guard for you and a defence for it. It is not a debuff.' },
-  { id: 'bh-2', region: 'bathhouse', tier: 'early', name: 'Puddle Spirit',
-    members: [m('puddle-spirit')],
-    teaches: 'The Weather changes what it physically is. Rain grows it; Clear shrinks it.' },
-  { id: 'bh-3', region: 'bathhouse', tier: 'early', name: 'Pipe Knocker',
-    members: [m('pipe-knocker')],
+  /* Final roster (2026-12-12): Wet Footsteps take the Drain Shade's solo slot,
+     29 Courage for 29. The Shade is still met in STANDARD (bh-7), beside the
+     Raincoat Ghost, before any ADVANCED formation. */
+  { id: 'bh-2', region: 'bathhouse', tier: 'early', name: 'Wet Footsteps',
+    members: [m('wet-footsteps')],
+    teaches: 'Nothing to see, only wet prints coming closer. Wet is 2 more Guard for you too.' },
+  { id: 'bh-3', region: 'bathhouse', tier: 'early', name: 'Steam Kettle',
+    members: [m('steam-kettle')],
     teaches: 'Stored Pressure, and venting it changes the whole room to Steam.' },
-  { id: 'bh-4', region: 'bathhouse', tier: 'early', name: 'Steam Ghost',
-    members: [m('steam-ghost')],
+  { id: 'bh-4', region: 'bathhouse', tier: 'early', name: 'Bathrobe Shade',
+    members: [m('bathrobe-shade')],
     teaches: 'Steam hides it and Rain solidifies it. Changing the Weather is the attack.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'bh-5', region: 'bathhouse', tier: 'standard', name: 'Soap Sprite + Puddle Spirit',
-    members: [m('soap-sprite'), m('puddle-spirit')],
-    teaches: 'Wet and Rain help both of them, differently.' },
-  { id: 'bh-6', region: 'bathhouse', tier: 'standard', name: 'Pipe Knocker + Steam Ghost',
-    members: [m('pipe-knocker'), m('steam-ghost')],
-    teaches: 'Release Valve makes exactly the Weather the Ghost wants.' },
-  { id: 'bh-7', region: 'bathhouse', tier: 'standard', name: 'Umbrella Imp + Puddle Spirit',
-    members: [m('umbrella-imp'), m('puddle-spirit')],
-    teaches: 'The Imp keeps the Spirit dry while the rain grows it anyway.' },
-  { id: 'bh-8', region: 'bathhouse', tier: 'standard', name: 'Overflow + Soap Sprite',
-    members: [m('overflow'), m('soap-sprite')],
+  /* Final roster: Wet Footsteps (29) in the Drain Shade's place (29). */
+  { id: 'bh-5', region: 'bathhouse', tier: 'standard', name: 'Towel Caddy + Wet Footsteps',
+    members: [m('towel-caddy'), m('wet-footsteps')],
+    teaches: 'Both of them soak you, and only one of them is built to use it.' },
+  { id: 'bh-6', region: 'bathhouse', tier: 'standard', name: 'Steam Kettle + Bathrobe Shade',
+    members: [m('steam-kettle'), m('bathrobe-shade')],
+    teaches: 'The Whistle makes exactly the Weather the Shade wants.' },
+  { id: 'bh-7', region: 'bathhouse', tier: 'standard', name: 'Raincoat Ghost + Drain Shade',
+    members: [m('raincoat-ghost'), m('drain-shade')],
+    teaches: 'The Ghost keeps the Shade dry while the rain grows it anyway.' },
+  { id: 'bh-8', region: 'bathhouse', tier: 'standard', name: 'Water Bucket + Towel Caddy',
+    members: [m('water-bucket'), m('towel-caddy')],
     teaches: 'The flood keeps everyone Wet, and one of them is built for that.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'bh-9', region: 'bathhouse', tier: 'advanced', name: 'Steam Ghost + Umbrella Imp',
-    members: [m('steam-ghost'), m('umbrella-imp')],
-    teaches: 'You want Rain to expose the Ghost. The Imp wants Rain too.' },
-  { id: 'bh-10', region: 'bathhouse', tier: 'advanced', name: 'Pipe Knocker + Overflow',
-    members: [m('pipe-knocker'), m('overflow')],
+  { id: 'bh-9', region: 'bathhouse', tier: 'advanced', name: 'Bathrobe Shade + Raincoat Ghost',
+    members: [m('bathrobe-shade'), m('raincoat-ghost')],
+    teaches: 'You want Rain to expose the Bathrobe. The Raincoat wants Rain too.' },
+  { id: 'bh-10', region: 'bathhouse', tier: 'advanced', name: 'Steam Kettle + Water Bucket',
+    members: [m('steam-kettle'), m('water-bucket')],
     teaches: 'Pressure pulls toward Steam while the Flood pushes toward Downpour.' },
-  { id: 'bh-11', region: 'bathhouse', tier: 'advanced', name: 'Puddle Spirit + Steam Ghost',
-    members: [m('puddle-spirit'), m('steam-ghost')],
+  { id: 'bh-11', region: 'bathhouse', tier: 'advanced', name: 'Drain Shade + Bathrobe Shade',
+    members: [m('drain-shade'), m('bathrobe-shade')],
     teaches: 'They want opposite Weather. Helping one is hurting the other.' },
   { id: 'bh-12', region: 'bathhouse', tier: 'advanced',
-    name: 'Umbrella Imp + Overflow + Soap Sprite',
-    members: [m('umbrella-imp'), m('overflow'), m('soap-sprite')],
-    teaches: 'Rain builds them a defensive network. Fold the umbrella first.' },
+    name: 'Raincoat Ghost + Water Bucket + Towel Caddy',
+    members: [m('raincoat-ghost'), m('water-bucket'), m('towel-caddy')],
+    teaches: 'Rain builds them a defensive network. Make the coat drop first.' },
   { id: 'bh-13', region: 'bathhouse', tier: 'advanced',
-    name: 'Pipe Knocker + Steam Ghost + Umbrella Imp',
-    members: [m('pipe-knocker'), m('steam-ghost'), m('umbrella-imp')],
-    teaches: 'Steam protects the Ghost while the Imp waits for the next Rain.' },
+    name: 'Steam Kettle + Bathrobe Shade + Raincoat Ghost',
+    members: [m('steam-kettle'), m('bathrobe-shade'), m('raincoat-ghost')],
+    teaches: 'Steam protects the Bathrobe while the Raincoat waits for the next Rain.' },
   { id: 'bh-14', region: 'bathhouse', tier: 'advanced',
-    name: 'Overflow + Puddle Spirit + Pipe Knocker',
-    members: [m('overflow'), m('puddle-spirit'), m('pipe-knocker')],
+    name: 'Water Bucket + Drain Shade + Steam Kettle',
+    members: [m('water-bucket'), m('drain-shade'), m('steam-kettle')],
     teaches: 'Flood, Pressure, Size, Wet and two Weather transitions, all at once.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -904,17 +950,17 @@ const BH = [
   { id: 'bh-scare-boiler', region: 'bathhouse', tier: 'elite', name: 'The Boiler Bellower',
     members: [m('boiler-bellower')],
     teaches: 'A gauge where the middle is safe and both ends are dangerous, oppositely.' },
-  { id: 'bh-scare-mirror', region: 'bathhouse', tier: 'elite', name: 'The Flooded Reflection',
-    members: [m('flooded-reflection')],
+  { id: 'bh-scare-mirror', region: 'bathhouse', tier: 'elite', name: 'Bath Mirror',
+    members: [m('bath-mirror')],
     teaches: 'It copies whatever you did most. Steam decides whether you get to know.' },
-  { id: 'bh-scare-storm', region: 'bathhouse', tier: 'elite', name: 'The Storm Bath',
-    members: [m('storm-bath')],
+  { id: 'bh-scare-storm', region: 'bathhouse', tier: 'elite', name: 'Steam Attendant',
+    members: [m('steam-attendant')],
     teaches: 'The whole Weather cycle on a clock, and your fourth Trick can push or hold it.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'bh-boss', region: 'bathhouse', tier: 'boss', name: 'The Drowned Matron',
-    members: [m('drowned-matron')],
-    teaches: 'There is no correct Water Level, and a quiet turn is one she counts.' },
+  { id: 'bh-boss', region: 'bathhouse', tier: 'boss', name: 'The Grand Bath',
+    members: [m('grand-bath')],
+    teaches: 'There is no correct Water Level, and a quiet turn is one it counts.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -922,60 +968,65 @@ const BH = [
 //
 // §10-§12's fourteen Scuffles, and §13's "a Ward Animal appears in
 // approximately one third of normal Kennels Scuffles" is the ladder itself:
-// five of the fourteen carry one, and the FIRST Walking Cage encounter always
+// five of the fourteen carry one, and the FIRST Walking Kennel encounter always
 // does, because §10 says the first thing this region teaches is that the cage
 // is the target and the animal is not.
 // ─────────────────────────────────────────────────────────────────────────────
 const KN = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'kn-1', region: 'kennels', tier: 'early', name: 'Walking Cage',
-    members: [m('walking-cage'), m('ward-pup')],
+  { id: 'kn-1', region: 'kennels', tier: 'early', name: 'Walking Kennel',
+    members: [m('walking-kennel'), m('ward-pup')],
     teaches: 'The cage is the enemy. The animal inside it is not, and cannot be hurt.' },
-  { id: 'kn-2', region: 'kennels', tier: 'early', name: 'Collar Keeper',
-    members: [m('collar-keeper')],
+  { id: 'kn-2', region: 'kennels', tier: 'early', name: 'Exam Table',
+    members: [m('exam-table')],
     teaches: 'A restraint on YOU: a price for your fourth Trick, not a ban on it.' },
-  { id: 'kn-3', region: 'kennels', tier: 'early', name: 'Feeding Cart + Walking Cage',
-    members: [m('feeding-cart'), m('walking-cage')],
-    teaches: 'The Cart helps whoever needs it — sometimes the cage, sometimes the animal.' },
-  { id: 'kn-4', region: 'kennels', tier: 'early', name: 'Leash Hand',
-    members: [m('leash-hand')],
-    teaches: 'Tether is a threshold. Cross it in one swing and the lead never gets used.' },
+  { id: 'kn-3', region: 'kennels', tier: 'early', name: 'Medicine Tray + Walking Kennel',
+    members: [m('medicine-tray'), m('walking-kennel')],
+    teaches: 'The Tray helps whoever needs it — sometimes the kennel, sometimes the animal.' },
+  /* Final roster (2026-12-12): the Water Bowl Poltergeist takes the Leash
+     Hand's solo slot, 33 Courage for 34. A Leash Hand alone had nobody to put a
+     lead on; it is still met in STANDARD (kn-7) beside somebody it can tether. */
+  { id: 'kn-4', region: 'kennels', tier: 'early', name: 'Water Bowl Poltergeist',
+    members: [m('water-bowl-poltergeist')],
+    teaches: 'Nothing to free and nothing to break. Read its next move and plan around it.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'kn-5', region: 'kennels', tier: 'standard', name: 'Walking Cage + Comfort Blanket',
-    members: [m('walking-cage'), m('comfort-blanket'), m('ward-cat')],
-    teaches: 'The Blanket protects the cage and calms the animal at the same time.' },
-  { id: 'kn-6', region: 'kennels', tier: 'standard', name: 'Collar Keeper + Feeding Cart',
-    members: [m('collar-keeper'), m('feeding-cart')],
-    teaches: 'Your tempo is taxed while theirs is topped up.' },
-  { id: 'kn-7', region: 'kennels', tier: 'standard', name: 'Leash Hand + Ward Orderly',
+  { id: 'kn-5', region: 'kennels', tier: 'standard', name: 'Walking Kennel + Recovery Bed',
+    members: [m('walking-kennel'), m('recovery-bed'), m('ward-cat')],
+    teaches: 'The Bed protects the kennel and calms the animal at the same time.' },
+  /* Final roster: the Water Bowl Poltergeist (33) in the Exam Table's place
+     (31), 64 Courage to 66. The Exam Table is still met early (kn-2). */
+  { id: 'kn-6', region: 'kennels', tier: 'standard', name: 'Water Bowl Poltergeist + Medicine Tray',
+    members: [m('water-bowl-poltergeist'), m('medicine-tray')],
+    teaches: 'The Tray keeps the Bowl topped up. Spill the Tray first, or outlast both.' },
+  { id: 'kn-7', region: 'kennels', tier: 'standard', name: 'Leash Hand + Observation Lamp',
     members: [m('leash-hand'), m('ward-orderly')],
     teaches: 'One stops it dying and the other pulls it out of reach first.' },
-  { id: 'kn-8', region: 'kennels', tier: 'standard', name: 'Walking Cage + Ward Orderly',
-    members: [m('walking-cage'), m('ward-orderly'), m('ward-bird')],
-    teaches: 'The Orderly calms the animal AND makes the containment harder to dismantle.' },
+  { id: 'kn-8', region: 'kennels', tier: 'standard', name: 'Walking Kennel + Observation Lamp',
+    members: [m('walking-kennel'), m('ward-orderly'), m('ward-bird')],
+    teaches: 'The Lamp calms the animal AND makes the containment harder to dismantle.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'kn-9', region: 'kennels', tier: 'advanced', name: 'Comfort Blanket + Feeding Cart',
-    members: [m('comfort-blanket'), m('feeding-cart')],
+  { id: 'kn-9', region: 'kennels', tier: 'advanced', name: 'Recovery Bed + Medicine Tray',
+    members: [m('recovery-bed'), m('medicine-tray')],
     teaches: 'The two gentlest things in the house are a surprisingly hard wall.' },
-  { id: 'kn-10', region: 'kennels', tier: 'advanced', name: 'Collar Keeper + Leash Hand',
-    members: [m('collar-keeper'), m('leash-hand'), m('ward-pup')],
+  { id: 'kn-10', region: 'kennels', tier: 'advanced', name: 'Exam Table + Leash Hand',
+    members: [m('exam-table'), m('leash-hand'), m('ward-pup')],
     teaches: 'Two restraints on one animal, and you can free it without killing either.' },
-  { id: 'kn-11', region: 'kennels', tier: 'advanced', name: 'Ward Orderly + Comfort Blanket',
-    members: [m('ward-orderly'), m('comfort-blanket')],
+  { id: 'kn-11', region: 'kennels', tier: 'advanced', name: 'Observation Lamp + Recovery Bed',
+    members: [m('ward-orderly'), m('recovery-bed')],
     teaches: 'One redirects the damage and the other refuses to let anything fall.' },
   { id: 'kn-12', region: 'kennels', tier: 'advanced',
-    name: 'Walking Cage + Collar Keeper + Feeding Cart',
-    members: [m('walking-cage'), m('collar-keeper'), m('feeding-cart'), m('ward-cat')],
-    teaches: 'The Cart keeps calming the animal while everything else keeps it locked in.' },
+    name: 'Walking Kennel + Exam Table + Medicine Tray',
+    members: [m('walking-kennel'), m('exam-table'), m('medicine-tray'), m('ward-cat')],
+    teaches: 'The Tray keeps calming the animal while everything else keeps it locked in.' },
   { id: 'kn-13', region: 'kennels', tier: 'advanced',
-    name: 'Leash Hand + Ward Orderly + Comfort Blanket',
-    members: [m('leash-hand'), m('ward-orderly'), m('comfort-blanket')],
+    name: 'Leash Hand + Observation Lamp + Recovery Bed',
+    members: [m('leash-hand'), m('ward-orderly'), m('recovery-bed')],
     teaches: 'Three layers of protection and not one of them is aimed at you.' },
   { id: 'kn-14', region: 'kennels', tier: 'advanced',
-    name: 'Walking Cage + Collar Keeper + Ward Orderly',
-    members: [m('walking-cage'), m('collar-keeper'), m('ward-orderly'), m('ward-bird')],
+    name: 'Walking Kennel + Exam Table + Observation Lamp',
+    members: [m('walking-kennel'), m('exam-table'), m('ward-orderly'), m('ward-bird')],
     teaches: 'Nothing here is trying to hurt the animal. The system just keeps repairing itself.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -983,16 +1034,16 @@ const KN = [
   { id: 'kn-scare-collector', region: 'kennels', tier: 'elite', name: 'The Collar Collector',
     members: [m('collar-collector')],
     teaches: 'Every rule you take off it makes it hit harder. Some rules are worth keeping.' },
-  { id: 'kn-scare-rolling', region: 'kennels', tier: 'elite', name: 'The Rolling Ward',
-    members: [m('rolling-ward')],
+  { id: 'kn-scare-rolling', region: 'kennels', tier: 'elite', name: 'The Treatment Station',
+    members: [m('treatment-station')],
     teaches: 'Freeing them and beating it are the same three latches.' },
-  { id: 'kn-scare-perfect', region: 'kennels', tier: 'elite', name: 'The Perfect Pen',
-    members: [m('perfect-pen'), m('ward-pup')],
-    teaches: 'Its defence is a score for how safe it is, and it goes up when you leave it alone.' },
+  { id: 'kn-scare-perfect', region: 'kennels', tier: 'elite', name: 'The Kennelmaster',
+    members: [m('kennelmaster'), m('ward-pup')],
+    teaches: 'His defence is a score for how safe the ward is, and it goes up when you leave it alone.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'kn-boss', region: 'kennels', tier: 'boss', name: 'The Kennelmaster',
-    members: [m('kennelmaster')],
+  { id: 'kn-boss', region: 'kennels', tier: 'boss', name: 'The Restraint Frame',
+    members: [m('restraint-frame')],
     teaches: 'Nothing here will hurt them. It simply will not let them go.' },
 ];
 
@@ -1005,53 +1056,58 @@ const KN = [
 // ─────────────────────────────────────────────────────────────────────────────
 const PK = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'pk-1', region: 'pumpkin-grounds', tier: 'early', name: 'Pumpkin Pip',
-    members: [m('pumpkin-pip')],
+  { id: 'pk-1', region: 'pumpkin-grounds', tier: 'early', name: 'Pumpkin Lantern',
+    members: [m('pumpkin-lantern')],
     teaches: 'It ripens after every action. Ripe hits harder AND takes 20% more.' },
-  { id: 'pk-2', region: 'pumpkin-grounds', tier: 'early', name: 'Moonseed',
-    members: [m('moonseed')],
+  { id: 'pk-2', region: 'pumpkin-grounds', tier: 'early', name: 'Moonflower Trellis',
+    members: [m('moonflower-trellis')],
     teaches: 'A free kill now, or a stronger enemy and a Trick later.' },
-  { id: 'pk-3', region: 'pumpkin-grounds', tier: 'early', name: 'Gourd Guard',
-    members: [m('gourd-guard')],
-    teaches: 'Let it harden, then crack the shell with one big turn.' },
-  { id: 'pk-4', region: 'pumpkin-grounds', tier: 'early', name: 'Scarecrow Sprout',
-    members: [m('scarecrow-sprout')],
-    teaches: 'It builds itself, and its best swing knocks an arm back off.' },
+  { id: 'pk-3', region: 'pumpkin-grounds', tier: 'early', name: 'Garden Gate',
+    members: [m('garden-gate')],
+    teaches: 'Let it harden, then spring the latch with one big turn.' },
+  /* Final roster (2026-12-12): the Spectral Harvester takes the Hay Bale
+     Poltergeist's solo slot, 35 Courage for 40. The Bale is still met in
+     STANDARD (pk-8). */
+  { id: 'pk-4', region: 'pumpkin-grounds', tier: 'early', name: 'Spectral Harvester',
+    members: [m('spectral-harvester')],
+    teaches: 'Nothing here ripens. Read the sickle, the basket and the reap, and plan around them.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'pk-5', region: 'pumpkin-grounds', tier: 'standard', name: 'Pumpkin Pip + Harvest Hopper',
-    members: [m('pumpkin-pip'), m('harvest-hopper')],
-    teaches: 'The Hopper wants your first Harvest as much as you do.' },
-  { id: 'pk-6', region: 'pumpkin-grounds', tier: 'standard', name: 'Moonseed + Gourd Guard',
-    members: [m('moonseed'), m('gourd-guard')],
-    teaches: 'One matures into damage, the other into armour.' },
-  { id: 'pk-7', region: 'pumpkin-grounds', tier: 'standard', name: 'Vine Lantern + Pumpkin Pip',
-    members: [m('vine-lantern'), m('pumpkin-pip')],
+  { id: 'pk-5', region: 'pumpkin-grounds', tier: 'standard', name: 'Pumpkin Lantern + Garden Gnome Statue',
+    members: [m('pumpkin-lantern'), m('garden-gnome-statue')],
+    teaches: 'The Gnome wants your first Harvest as much as you do.' },
+  /* Final roster: the Spectral Harvester (35) in the Garden Gate's place (43),
+     73 Courage to 65. The Gate is still met early (pk-3). */
+  { id: 'pk-6', region: 'pumpkin-grounds', tier: 'standard', name: 'Moonflower Trellis + Spectral Harvester',
+    members: [m('moonflower-trellis'), m('spectral-harvester')],
+    teaches: 'One grows toward a bloom worth waiting for. The other just keeps reaping.' },
+  { id: 'pk-7', region: 'pumpkin-grounds', tier: 'standard', name: 'Field Lantern + Pumpkin Lantern',
+    members: [m('field-lantern'), m('pumpkin-lantern')],
     teaches: 'Two timing windows opening at different speeds.' },
-  { id: 'pk-8', region: 'pumpkin-grounds', tier: 'standard', name: 'Scarecrow Sprout + Harvest Hopper',
-    members: [m('scarecrow-sprout'), m('harvest-hopper')],
-    teaches: 'You want the Scarecrow finished for the Nerve. So does the frog.' },
+  { id: 'pk-8', region: 'pumpkin-grounds', tier: 'standard', name: 'Hay Bale Poltergeist + Garden Gnome Statue',
+    members: [m('hay-bale-poltergeist'), m('garden-gnome-statue')],
+    teaches: 'You want the Bale finished for the Nerve. So does the Gnome.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'pk-9', region: 'pumpkin-grounds', tier: 'advanced', name: 'Gourd Guard + Harvest Hopper',
-    members: [m('gourd-guard'), m('harvest-hopper')],
-    teaches: 'The Hopper eats the maturity you were saving up to crack.' },
-  { id: 'pk-10', region: 'pumpkin-grounds', tier: 'advanced', name: 'Moonseed + Vine Lantern',
-    members: [m('moonseed'), m('vine-lantern')],
+  { id: 'pk-9', region: 'pumpkin-grounds', tier: 'advanced', name: 'Garden Gate + Garden Gnome Statue',
+    members: [m('garden-gate'), m('garden-gnome-statue')],
+    teaches: 'The Gnome digs up the maturity you were saving up to spring.' },
+  { id: 'pk-10', region: 'pumpkin-grounds', tier: 'advanced', name: 'Moonflower Trellis + Field Lantern',
+    members: [m('moonflower-trellis'), m('field-lantern')],
     teaches: 'A card later, or a cheaper Attack now. You cannot have both.' },
-  { id: 'pk-11', region: 'pumpkin-grounds', tier: 'advanced', name: 'Pumpkin Pip + Scarecrow Sprout',
-    members: [m('pumpkin-pip'), m('scarecrow-sprout')],
+  { id: 'pk-11', region: 'pumpkin-grounds', tier: 'advanced', name: 'Pumpkin Lantern + Hay Bale Poltergeist',
+    members: [m('pumpkin-lantern'), m('hay-bale-poltergeist')],
     teaches: 'They peak several turns apart and you only get one big turn.' },
   { id: 'pk-12', region: 'pumpkin-grounds', tier: 'advanced',
-    name: 'Harvest Hopper + Moonseed + Pumpkin Pip',
-    members: [m('harvest-hopper'), m('moonseed'), m('pumpkin-pip')],
-    teaches: 'Two Harvests coming ripe and one very hungry frog.' },
-  { id: 'pk-13', region: 'pumpkin-grounds', tier: 'advanced', name: 'Gourd Guard + Vine Lantern',
-    members: [m('gourd-guard'), m('vine-lantern')],
+    name: 'Garden Gnome Statue + Moonflower Trellis + Pumpkin Lantern',
+    members: [m('garden-gnome-statue'), m('moonflower-trellis'), m('pumpkin-lantern')],
+    teaches: 'Two Harvests coming ripe and one very busy gnome.' },
+  { id: 'pk-13', region: 'pumpkin-grounds', tier: 'advanced', name: 'Garden Gate + Field Lantern',
+    members: [m('garden-gate'), m('field-lantern')],
     teaches: 'Both of them pay you for waiting for a specific window.' },
   { id: 'pk-14', region: 'pumpkin-grounds', tier: 'advanced',
-    name: 'Scarecrow Sprout + Vine Lantern + Harvest Hopper',
-    members: [m('scarecrow-sprout'), m('vine-lantern'), m('harvest-hopper')],
+    name: 'Hay Bale Poltergeist + Field Lantern + Garden Gnome Statue',
+    members: [m('hay-bale-poltergeist'), m('field-lantern'), m('garden-gnome-statue')],
     teaches: 'Maturation, Glow, Harvest timing, and whether delaying a kill is still worth it.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -1059,153 +1115,153 @@ const PK = [
   { id: 'pk-scare-moon', region: 'pumpkin-grounds', tier: 'elite', name: 'The Moon Scarecrow',
     members: [m('moon-scarecrow')],
     teaches: 'You can push the moon. Pushing it brings the window AND the swing.' },
-  { id: 'pk-scare-knight', region: 'pumpkin-grounds', tier: 'elite', name: 'The Gourd Knight',
-    members: [m('gourd-knight')],
+  { id: 'pk-scare-knight', region: 'pumpkin-grounds', tier: 'elite', name: 'The Great Pumpkin Cart',
+    members: [m('great-pumpkin-cart')],
     teaches: 'Its layers are lines on one bar. Cross one with damage to spare.' },
-  { id: 'pk-scare-root', region: 'pumpkin-grounds', tier: 'elite', name: 'The Great Root',
-    members: [m('great-root')],
+  { id: 'pk-scare-root', region: 'pumpkin-grounds', tier: 'elite', name: 'The Rotting Gazebo',
+    members: [m('rotting-gazebo')],
     teaches: 'Three crops, both of you farming them, and rotting helps neither much.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'pk-boss', region: 'pumpkin-grounds', tier: 'boss', name: 'The Harvest King',
-    members: [m('harvest-king')],
+  { id: 'pk-boss', region: 'pumpkin-grounds', tier: 'boss', name: 'The Harvest Effigy',
+    members: [m('harvest-effigy')],
     teaches: 'It tells you which crop it wants. Take that one first.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Crypt and Ossuary - docs/design/regions/11-crypt.md §9-§12
 //
-// The ladder is what gets left behind. The Tibia leaves one Remains and has no
-// use for it; the Fetcher arrives later and turns the whole floor into a
+// The ladder is what gets left behind. The Hand leaves one Remains and has no
+// use for it; the Grave Cloth arrives later and turns the whole floor into a
 // resource. §12 keeps them in that order because the second enemy is only
 // frightening once the first has taught you what it is eating.
 // ─────────────────────────────────────────────────────────────────────────────
 const CR = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'cr-1', region: 'crypt', tier: 'early', name: 'Loose Tibia',
-    members: [m('loose-tibia')],
+  { id: 'cr-1', region: 'crypt', tier: 'early', name: 'Ossuary Hand',
+    members: [m('ossuary-hand')],
     teaches: 'Remains. Killing it leaves something on the floor, and nothing wants it yet.' },
-  { id: 'cr-2', region: 'crypt', tier: 'early', name: 'Skull Roller',
-    members: [m('skull-roller')],
-    teaches: 'It does not resurrect. It leaves, and comes back, and you cannot hit it in between.' },
-  { id: 'cr-3', region: 'crypt', tier: 'early', name: 'Bone Heap',
-    members: [m('bone-heap')],
-    teaches: 'Kill it and it collapses into a Pile. Break the Pile and it stays dead.' },
-  { id: 'cr-4', region: 'crypt', tier: 'early', name: 'Ribcage Guard',
-    members: [m('ribcage-guard')],
+  { id: 'cr-2', region: 'crypt', tier: 'early', name: 'Crypt Candle Stand',
+    members: [m('crypt-candle-stand')],
+    teaches: 'Not everything down here leaves something behind. A plain flame on a fixed beat, and a clean floor.' },
+  { id: 'cr-3', region: 'crypt', tier: 'early', name: 'Bone Chimes',
+    members: [m('bone-chimes')],
+    teaches: 'Kill it and it falls in a tangle. Break the Fallen Chimes and it stays down.' },
+  { id: 'cr-4', region: 'crypt', tier: 'early', name: 'Floating Coffin',
+    members: [m('floating-coffin')],
     teaches: 'It takes the first 10 damage aimed at somebody else, and it leaves two Remains.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'cr-5', region: 'crypt', tier: 'standard', name: 'Loose Tibia + Crypt Fetcher',
-    members: [m('loose-tibia'), m('crypt-fetcher')],
+  { id: 'cr-5', region: 'crypt', tier: 'standard', name: 'Ossuary Hand + Grave Cloth',
+    members: [m('ossuary-hand'), m('grave-cloth')],
     teaches: 'Now you see what the bones on the floor were for.' },
-  { id: 'cr-6', region: 'crypt', tier: 'standard', name: 'Ribcage Guard + Loose Tibia',
-    members: [m('ribcage-guard'), m('loose-tibia')],
-    teaches: 'The Guard protects the small one and pays for it in Remains when it dies.' },
-  { id: 'cr-7', region: 'crypt', tier: 'standard', name: 'Urn Spirit + Skull Roller',
-    members: [m('urn-spirit'), m('skull-roller')],
-    teaches: 'Whatever dies first is what the Urn gets to keep.' },
-  { id: 'cr-8', region: 'crypt', tier: 'standard', name: 'Bone Heap + Loose Tibia',
-    members: [m('bone-heap'), m('loose-tibia')],
-    teaches: 'A Bone Pile and ordinary Remains at once, and only one of them matters.' },
+  { id: 'cr-6', region: 'crypt', tier: 'standard', name: 'Crypt Candle Stand + Ossuary Hand',
+    members: [m('crypt-candle-stand'), m('ossuary-hand')],
+    teaches: 'One of them leaves bones on the floor and one does not. Watch which pile you are making.' },
+  { id: 'cr-7', region: 'crypt', tier: 'standard', name: 'Funeral Urn + Memorial Bust',
+    members: [m('funeral-urn'), m('memorial-bust')],
+    teaches: 'Whatever falls first is what the Urn gets to keep.' },
+  { id: 'cr-8', region: 'crypt', tier: 'standard', name: 'Bone Chimes + Ossuary Hand',
+    members: [m('bone-chimes'), m('ossuary-hand')],
+    teaches: 'Fallen Chimes and ordinary Remains at once, and only one of them matters.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'cr-9', region: 'crypt', tier: 'advanced', name: 'Ribcage Guard + Crypt Fetcher',
-    members: [m('ribcage-guard'), m('crypt-fetcher')],
-    teaches: 'The Guard makes exactly the thing the Fetcher wants, and makes two of them.' },
-  { id: 'cr-10', region: 'crypt', tier: 'advanced', name: 'Bone Heap + Crypt Fetcher',
-    members: [m('bone-heap'), m('crypt-fetcher')],
-    teaches: 'Ignore the Pile or the Remains and something you already killed comes back.' },
-  { id: 'cr-11', region: 'crypt', tier: 'advanced', name: 'Urn Spirit + Ribcage Guard',
-    members: [m('urn-spirit'), m('ribcage-guard')],
-    teaches: 'Kill the Guard and the Urn gets the best defensive memory in the region.' },
+  { id: 'cr-9', region: 'crypt', tier: 'advanced', name: 'Floating Coffin + Grave Cloth',
+    members: [m('floating-coffin'), m('grave-cloth')],
+    teaches: 'The Coffin makes exactly the thing the Cloth wants, and makes two of them.' },
+  { id: 'cr-10', region: 'crypt', tier: 'advanced', name: 'Bone Chimes + Grave Cloth',
+    members: [m('bone-chimes'), m('grave-cloth')],
+    teaches: 'Ignore the Fallen Chimes or the Remains and something you already killed comes back.' },
+  { id: 'cr-11', region: 'crypt', tier: 'advanced', name: 'Funeral Urn + Floating Coffin',
+    members: [m('funeral-urn'), m('floating-coffin')],
+    teaches: 'Break the Coffin and the Urn gets the best defensive memory in the region.' },
   { id: 'cr-12', region: 'crypt', tier: 'advanced',
-    name: 'Loose Tibia + Ribcage Guard + Crypt Fetcher',
-    members: [m('loose-tibia'), m('ribcage-guard'), m('crypt-fetcher')],
+    name: 'Ossuary Hand + Floating Coffin + Grave Cloth',
+    members: [m('ossuary-hand'), m('floating-coffin'), m('grave-cloth')],
     teaches: 'Killing the first two feeds the third almost everything it needs.' },
-  { id: 'cr-13', region: 'crypt', tier: 'advanced', name: 'Bone Heap + Urn Spirit',
-    members: [m('bone-heap'), m('urn-spirit')],
-    teaches: 'Manage the reassembly while deciding whether to hand the Urn a heal.' },
+  { id: 'cr-13', region: 'crypt', tier: 'advanced', name: 'Bone Chimes + Funeral Urn',
+    members: [m('bone-chimes'), m('funeral-urn')],
+    teaches: 'Manage the rehanging while deciding whether to hand the Urn a heal.' },
   { id: 'cr-14', region: 'crypt', tier: 'advanced',
-    name: 'Bone Heap + Ribcage Guard + Crypt Fetcher',
-    members: [m('bone-heap'), m('ribcage-guard'), m('crypt-fetcher')],
+    name: 'Bone Chimes + Floating Coffin + Grave Cloth',
+    members: [m('bone-chimes'), m('floating-coffin'), m('grave-cloth')],
     teaches: 'One redirects, one rebuilds, one turns everything you killed into more of it.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'cr-scare-knight', region: 'crypt', tier: 'elite', name: 'The Ribcage Knight',
-    members: [m('ribcage-knight'), m('rib-shield'), m('femur-blade'), m('skull-helm')],
-    teaches: 'Three pieces of equipment you can take off it — and twice, it can put one back.' },
-  { id: 'cr-scare-ossuary', region: 'crypt', tier: 'elite', name: 'The Walking Ossuary',
-    members: [m('walking-ossuary')],
+  { id: 'cr-scare-knight', region: 'crypt', tier: 'elite', name: 'The Funeral Organ',
+    members: [m('funeral-organ'), m('funeral-organ-bellows'), m('funeral-organ-pipes'), m('funeral-organ-stops')],
+    teaches: 'Three parts you can take off it — bellows, pipes and stops — and twice, it can refit one.' },
+  { id: 'cr-scare-ossuary', region: 'crypt', tier: 'elite', name: 'The Memorial Arch',
+    members: [m('memorial-arch')],
     teaches: 'Every Remains anybody makes feeds it, including the ones it makes itself.' },
-  { id: 'cr-scare-coffins', region: 'crypt', tier: 'elite', name: 'The Coffin Collector',
-    members: [m('coffin-collector')],
-    teaches: 'It buries your best Trick and gives it back if you hit hard enough.' },
+  { id: 'cr-scare-coffins', region: 'crypt', tier: 'elite', name: 'Weeping Shade',
+    members: [m('weeping-shade')],
+    teaches: 'It takes your best Trick to grieve over and gives it back if you hit hard enough.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'cr-boss', region: 'crypt', tier: 'boss', name: 'The Bone Curator',
-    members: [m('bone-curator')],
-    teaches: 'Breaking its Exhibit does not destroy the pieces. It leaves them where it can reach them.' },
+  { id: 'cr-boss', region: 'crypt', tier: 'boss', name: 'Coffin Bearers',
+    members: [m('coffin-bearers')],
+    teaches: 'Breaking a Mourner does not lose it. It falls out of step where the Bearers can gather it back in.' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Ballroom and Velvet Suites - docs/design/regions/10-ballroom.md §9-§12
 //
-// The ladder is one temptation at a time. The Party Phantom opens alone because
+// The ladder is one temptation at a time. The Invitation Card opens alone because
 // an Invitation has to be understood before it can be weighed against anything
 // else, and the Masquerade Mask never appears alone because it has nothing of
 // its own to do.
 // ─────────────────────────────────────────────────────────────────────────────
 const BR = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'br-1', region: 'ballroom', tier: 'early', name: 'Dancing Shoe',
-    members: [m('dancing-shoe')],
+  { id: 'br-1', region: 'ballroom', tier: 'early', name: 'Waltzing Shoes',
+    members: [m('waltzing-shoes')],
     teaches: 'Tempo. A little pressure every turn stops it snowballing.' },
-  { id: 'br-2', region: 'ballroom', tier: 'early', name: 'Party Phantom',
-    members: [m('party-phantom')],
+  { id: 'br-2', region: 'ballroom', tier: 'early', name: 'Invitation Card',
+    members: [m('invitation-card')],
     teaches: 'Invitations. The offer is a card in your hand and the whole cost is printed on it.' },
-  { id: 'br-3', region: 'ballroom', tier: 'early', name: 'Goblet Geist',
-    members: [m('goblet-geist')],
-    teaches: 'Courage straight into damage — and refusing is not free here.' },
-  { id: 'br-4', region: 'ballroom', tier: 'early', name: 'Velvet Curtain',
-    members: [m('velvet-curtain')],
+  { id: 'br-3', region: 'ballroom', tier: 'early', name: 'Candelabra',
+    members: [m('candelabra')],
+    teaches: 'A plain candelabra on a fixed beat, and no bargain. Learn the floor before anything offers you anything.' },
+  { id: 'br-4', region: 'ballroom', tier: 'early', name: 'Top Hat Shade',
+    members: [m('top-hat-shade')],
     teaches: 'You are not forbidden from hitting the protected one. You are choosing where it lands.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'br-5', region: 'ballroom', tier: 'standard', name: 'Party Phantom + Dancing Shoe',
-    members: [m('party-phantom'), m('dancing-shoe')],
-    teaches: 'Taking the offer may cost you the attack that was keeping Tempo down.' },
-  { id: 'br-6', region: 'ballroom', tier: 'standard', name: 'Masquerade Mask + Velvet Curtain',
-    members: [m('masquerade-mask'), m('velvet-curtain')],
-    teaches: 'The Curtain gains Guard constantly, and the Mask copies half of all of it.' },
-  { id: 'br-7', region: 'ballroom', tier: 'standard', name: 'Goblet Geist + Dancing Shoe',
-    members: [m('goblet-geist'), m('dancing-shoe')],
-    teaches: 'Spend Courage for the burst that keeps the Shoe from running away.' },
-  { id: 'br-8', region: 'ballroom', tier: 'standard', name: 'Waltzing Armor + Party Phantom',
-    members: [m('waltzing-armor'), m('party-phantom')],
+  { id: 'br-5', region: 'ballroom', tier: 'standard', name: 'Candelabra + Waltzing Shoes',
+    members: [m('candelabra'), m('waltzing-shoes')],
+    teaches: 'Keep a little pressure on the Shoes while the Candelabra flares and twirls on its plain beat.' },
+  { id: 'br-6', region: 'ballroom', tier: 'standard', name: 'Masquerade Mask + Top Hat Shade',
+    members: [m('masquerade-mask'), m('top-hat-shade')],
+    teaches: 'The Shade gains Guard constantly, and the Mask copies half of all of it.' },
+  { id: 'br-7', region: 'ballroom', tier: 'standard', name: 'White Glove Pair + Waltzing Shoes',
+    members: [m('white-glove-pair'), m('waltzing-shoes')],
+    teaches: 'Spend Courage for the burst that keeps the Shoes from running away.' },
+  { id: 'br-8', region: 'ballroom', tier: 'standard', name: 'Musical Instruments + Invitation Card',
+    members: [m('musical-instruments'), m('invitation-card')],
     teaches: 'One tempts you while the other quietly makes somebody else dangerous.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'br-9', region: 'ballroom', tier: 'advanced', name: 'Masquerade Mask + Party Phantom',
-    members: [m('masquerade-mask'), m('party-phantom')],
+  { id: 'br-9', region: 'ballroom', tier: 'advanced', name: 'Masquerade Mask + Invitation Card',
+    members: [m('masquerade-mask'), m('invitation-card')],
     teaches: 'Every bargain you take feeds one of them and gives the other something to copy.' },
-  { id: 'br-10', region: 'ballroom', tier: 'advanced', name: 'Velvet Curtain + Goblet Geist',
-    members: [m('velvet-curtain'), m('goblet-geist')],
-    teaches: 'You buy burst with Courage and the Curtain decides where half of it goes.' },
-  { id: 'br-11', region: 'ballroom', tier: 'advanced', name: 'Waltzing Armor + Dancing Shoe',
-    members: [m('waltzing-armor'), m('dancing-shoe')],
-    teaches: 'The Armor can Encore a Shoe that is already at full Tempo.' },
+  { id: 'br-10', region: 'ballroom', tier: 'advanced', name: 'Top Hat Shade + White Glove Pair',
+    members: [m('top-hat-shade'), m('white-glove-pair')],
+    teaches: 'You buy burst with Courage and the Shade decides where half of it goes.' },
+  { id: 'br-11', region: 'ballroom', tier: 'advanced', name: 'Musical Instruments + Waltzing Shoes',
+    members: [m('musical-instruments'), m('waltzing-shoes')],
+    teaches: 'The Instruments can Encore Shoes that are already at full Tempo.' },
   { id: 'br-12', region: 'ballroom', tier: 'advanced',
-    name: 'Party Phantom + Masquerade Mask + Velvet Curtain',
-    members: [m('party-phantom'), m('masquerade-mask'), m('velvet-curtain')],
+    name: 'Invitation Card + Masquerade Mask + Top Hat Shade',
+    members: [m('invitation-card'), m('masquerade-mask'), m('top-hat-shade')],
     teaches: 'A layered support formation: one grows on your bargains, one copies, one protects.' },
-  { id: 'br-13', region: 'ballroom', tier: 'advanced', name: 'Goblet Geist + Waltzing Armor',
-    members: [m('goblet-geist'), m('waltzing-armor')],
-    teaches: 'Trade Courage for burst while the Armor keeps changing which enemy matters.' },
+  { id: 'br-13', region: 'ballroom', tier: 'advanced', name: 'White Glove Pair + Musical Instruments',
+    members: [m('white-glove-pair'), m('musical-instruments')],
+    teaches: 'Trade Courage for burst while the Instruments keep changing which enemy matters.' },
   { id: 'br-14', region: 'ballroom', tier: 'advanced',
-    name: 'Dancing Shoe + Party Phantom + Waltzing Armor',
-    members: [m('dancing-shoe'), m('party-phantom'), m('waltzing-armor')],
+    name: 'Waltzing Shoes + Invitation Card + Musical Instruments',
+    members: [m('waltzing-shoes'), m('invitation-card'), m('musical-instruments')],
     teaches: 'One escalates when ignored, one makes attractive offers, one amplifies the future. '
       + 'How much danger will you take for value now?',
     advancedOnly: true, minScuffle: 2 },
@@ -1214,16 +1270,16 @@ const BR = [
   { id: 'br-scare-masque', region: 'ballroom', tier: 'elite', name: 'The Grand Masque',
     members: [m('grand-masque')],
     teaches: 'Four faces, four different dangers, and Favor survives all of them.' },
-  { id: 'br-scare-dance', region: 'ballroom', tier: 'elite', name: 'The Eternal Dance',
-    members: [m('the-lead'), m('the-follow')],
-    teaches: 'Two dancers on one three-beat clock. Break the rhythm, or break a dancer.' },
-  { id: 'br-scare-host', region: 'ballroom', tier: 'elite', name: 'The Velvet Host',
-    members: [m('velvet-host')],
-    teaches: 'Five offers, each better and each costing more. Taking two and stopping is a plan.' },
+  { id: 'br-scare-dance', region: 'ballroom', tier: 'elite', name: 'The Drapery Waltz',
+    members: [m('drapery-waltz'), m('drapery-waltz-follow')],
+    teaches: 'Two great curtains on one three-beat clock. Break the rhythm, or break a partner.' },
+  { id: 'br-scare-host', region: 'ballroom', tier: 'elite', name: 'The Ballroom Chandelier',
+    members: [m('ballroom-chandelier')],
+    teaches: 'Five candles, each brighter and each costing more. Taking two and stopping is a plan.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'br-boss', region: 'ballroom', tier: 'boss', name: 'The Master of Revels',
-    members: [m('master-of-revels')],
+  { id: 'br-boss', region: 'ballroom', tier: 'boss', name: 'The Ballroom Gramophone',
+    members: [m('ballroom-gramophone')],
     teaches: 'You set your own Revelry curve — and 25 damage in a turn takes one back off it.' },
 ];
 
@@ -1231,71 +1287,71 @@ const BR = [
 // The Lampworks - docs/design/regions/09-lampworks.md §9-§12
 //
 // The ladder is Charge first, then the things that protect or steal it. The
-// Blackout Blob arrives after the Spark Sprite on purpose: Blackout's whole
+// Light Switch Shadow arrives after the Fuse Box on purpose: Blackout's whole
 // meaning is "you cannot knock the Charge loose any more", which is nothing
 // until the player has learned that they could.
 // ─────────────────────────────────────────────────────────────────────────────
 const LW = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'lw-1', region: 'lampworks', tier: 'early', name: 'Spark Sprite',
-    members: [m('spark-sprite')],
+  { id: 'lw-1', region: 'lampworks', tier: 'early', name: 'Fuse Box',
+    members: [m('fuse-box')],
     teaches: 'Charge. Build, build, release — and 12 damage in a turn knocks one loose.' },
-  { id: 'lw-2', region: 'lampworks', tier: 'early', name: 'Waxling',
-    members: [m('waxling')],
+  { id: 'lw-2', region: 'lampworks', tier: 'early', name: 'Blue Flame',
+    members: [m('blue-flame')],
     teaches: 'An enemy that gets more dangerous AND more fragile as it burns down.' },
   { id: 'lw-3', region: 'lampworks', tier: 'early', name: 'Gaslight Ghost',
     members: [m('gaslight-ghost')],
     teaches: 'Lit and Dim. You can swing whenever you like; one window is simply better.' },
-  { id: 'lw-4', region: 'lampworks', tier: 'early', name: 'Candle Cluster',
-    members: [m('candle-cluster')],
-    teaches: 'Keep it small, or let it grow into a five-hit turn.' },
+  { id: 'lw-4', region: 'lampworks', tier: 'early', name: 'Gas Valve',
+    members: [m('gas-valve')],
+    teaches: 'A plain valve on a fixed beat with no Charge. Learn the room before the lights start to matter.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'lw-5', region: 'lampworks', tier: 'standard', name: 'Spark Sprite + Lamp Moth',
-    members: [m('spark-sprite'), m('lamp-moth')],
-    teaches: 'The Moth drinks the Sprite Charge and turns a future threat into a present one.' },
-  { id: 'lw-6', region: 'lampworks', tier: 'standard', name: 'Waxling + Gaslight Ghost',
-    members: [m('waxling'), m('gaslight-ghost')],
+  { id: 'lw-5', region: 'lampworks', tier: 'standard', name: 'Fuse Box + Lantern Bearer',
+    members: [m('fuse-box'), m('lantern-bearer')],
+    teaches: 'The Bearer takes the Fuse Box\'s Charge and turns a future threat into a present one.' },
+  { id: 'lw-6', region: 'lampworks', tier: 'standard', name: 'Blue Flame + Gaslight Ghost',
+    members: [m('blue-flame'), m('gaslight-ghost')],
     teaches: 'Two enemies whose good windows are at opposite ends of the fight.' },
-  { id: 'lw-7', region: 'lampworks', tier: 'standard', name: 'Candle Cluster + Lamp Moth',
-    members: [m('candle-cluster'), m('lamp-moth')],
-    teaches: 'Flames are not Charge, so the Moth cannot help itself and just presses.' },
-  { id: 'lw-8', region: 'lampworks', tier: 'standard', name: 'Spark Sprite + Blackout Blob',
-    members: [m('spark-sprite'), m('blackout-blob')],
+  { id: 'lw-7', region: 'lampworks', tier: 'standard', name: 'Wall Sconce + Gas Valve',
+    members: [m('wall-sconce'), m('gas-valve')],
+    teaches: 'Keep the Sconce small while the Valve hisses on its plain beat beside it.' },
+  { id: 'lw-8', region: 'lampworks', tier: 'standard', name: 'Fuse Box + Light Switch Shadow',
+    members: [m('fuse-box'), m('light-switch-shadow')],
     teaches: 'While the lights are out, damage will not shake the Charge loose at all.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'lw-9', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Blackout Blob',
-    members: [m('gaslight-ghost'), m('blackout-blob')],
+  { id: 'lw-9', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Light Switch Shadow',
+    members: [m('gaslight-ghost'), m('light-switch-shadow')],
     teaches: 'Blackout forces the Ghost Dim again and again.' },
-  { id: 'lw-10', region: 'lampworks', tier: 'advanced', name: 'Spark Sprite + Candle Cluster',
-    members: [m('spark-sprite'), m('candle-cluster')],
+  { id: 'lw-10', region: 'lampworks', tier: 'advanced', name: 'Fuse Box + Wall Sconce',
+    members: [m('fuse-box'), m('wall-sconce')],
     teaches: 'Two stored threats on different clocks. You cannot suppress both.' },
-  { id: 'lw-11', region: 'lampworks', tier: 'advanced', name: 'Waxling + Lamp Moth',
-    members: [m('waxling'), m('lamp-moth')],
-    teaches: 'Immediate pressure against a Waxling you would rather let get to 1 Wax.' },
+  { id: 'lw-11', region: 'lampworks', tier: 'advanced', name: 'Blue Flame + Lantern Bearer',
+    members: [m('blue-flame'), m('lantern-bearer')],
+    teaches: 'Immediate pressure against a Blue Flame you would rather let burn down to 1 Fuel.' },
   { id: 'lw-12', region: 'lampworks', tier: 'advanced',
-    name: 'Spark Sprite + Lamp Moth + Blackout Blob',
-    members: [m('spark-sprite'), m('lamp-moth'), m('blackout-blob')],
-    teaches: 'The Sprite builds, the Blob protects the build, and the Moth may take it for itself.' },
-  { id: 'lw-13', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Candle Cluster',
-    members: [m('gaslight-ghost'), m('candle-cluster')],
+    name: 'Fuse Box + Lantern Bearer + Light Switch Shadow',
+    members: [m('fuse-box'), m('lantern-bearer'), m('light-switch-shadow')],
+    teaches: 'The Fuse Box builds, the Shadow protects the build, and the Bearer may take it for itself.' },
+  { id: 'lw-13', region: 'lampworks', tier: 'advanced', name: 'Gaslight Ghost + Wall Sconce',
+    members: [m('gaslight-ghost'), m('wall-sconce')],
     teaches: 'Two very different timing windows in one fight.' },
   { id: 'lw-14', region: 'lampworks', tier: 'advanced',
-    name: 'Spark Sprite + Candle Cluster + Blackout Blob',
-    members: [m('spark-sprite'), m('candle-cluster'), m('blackout-blob')],
+    name: 'Fuse Box + Wall Sconce + Light Switch Shadow',
+    members: [m('fuse-box'), m('wall-sconce'), m('light-switch-shadow')],
     teaches: 'Charge, Flames and Blackout at once. The hardest baseline formation.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§13-§15) ----------------------------------------------
-  { id: 'lw-scare-chandelier', region: 'lampworks', tier: 'elite', name: 'The Chandelier',
-    members: [m('chandelier')],
+  { id: 'lw-scare-chandelier', region: 'lampworks', tier: 'elite', name: 'The Glassworks Rack',
+    members: [m('glassworks-rack')],
     teaches: 'Six lights, three states each, and an Overcharged one explodes if you leave it.' },
-  { id: 'lw-scare-beast', region: 'lampworks', tier: 'elite', name: 'The Blackout Beast',
-    members: [m('blackout-beast')],
+  { id: 'lw-scare-beast', region: 'lampworks', tier: 'elite', name: 'The Main Switchboard',
+    members: [m('main-switchboard')],
     teaches: 'You want the room bright. You do not want it AS bright as it goes.' },
-  { id: 'lw-scare-lantern', region: 'lampworks', tier: 'elite', name: 'The Great Lantern',
-    members: [m('great-lantern')],
+  { id: 'lw-scare-lantern', region: 'lampworks', tier: 'elite', name: 'The Gas Manifold',
+    members: [m('gas-manifold')],
     teaches: 'Forty-eight damage, four turns away, and three different ways to answer it.' },
 
   // ── Boss -----------------------------------------------------------------
@@ -1308,59 +1364,59 @@ const LW = [
 // The Moonlit Attic and Observatory - docs/design/regions/08-attic-observatory.md
 // §9-§12
 //
-// The region ladder is "one forecast, then two that overlap". The Orrery Imp
+// The region ladder is "one forecast, then two that overlap". The Astrolabe
 // arrives last on purpose: it can only reschedule a forecast that already
 // exists, so §12 keeps it out of the pools until the player has met one.
 // ─────────────────────────────────────────────────────────────────────────────
 const AO = [
   // ── Early (§9) ----------------------------------------------------------
-  { id: 'ao-1', region: 'attic-observatory', tier: 'early', name: 'Rafter Peeker',
-    members: [m('rafter-peeker')],
+  { id: 'ao-1', region: 'attic-observatory', tier: 'early', name: 'Attic Trunk',
+    members: [m('attic-trunk')],
     teaches: 'An intent you change by swinging at it. Both futures stay on screen until you pick.' },
-  { id: 'ao-2', region: 'attic-observatory', tier: 'early', name: 'Moon Moth',
-    members: [m('moon-moth')],
+  { id: 'ao-2', region: 'attic-observatory', tier: 'early', name: 'Moonbeam Figure',
+    members: [m('moonbeam-figure')],
     teaches: 'A visible cycle. The dangerous, fragile Full Moon is three turns out and you can count.' },
-  { id: 'ao-3', region: 'attic-observatory', tier: 'early', name: 'Cobweb Bundle',
-    members: [m('cobweb-bundle')],
-    teaches: 'It names the Trick you have not drawn yet and makes it awkward.' },
+  { id: 'ao-3', region: 'attic-observatory', tier: 'early', name: 'Tripod Camera',
+    members: [m('tripod-camera')],
+    teaches: 'A plain camera on a fixed beat with no forecast. Learn the attic on a body that predicts nothing.' },
   { id: 'ao-4', region: 'attic-observatory', tier: 'early', name: 'Telescope Eye',
     members: [m('telescope-eye')],
     teaches: 'It watches one thing about your turn and tells you which. Change, or pay for it.' },
 
   // ── Standard (§10) ------------------------------------------------------
-  { id: 'ao-5', region: 'attic-observatory', tier: 'standard', name: 'Rafter Peeker + Star Chart',
-    members: [m('rafter-peeker'), m('star-chart')],
-    teaches: 'The Chart can bless Drop Down, which is a reason to force Scramble Away.' },
-  { id: 'ao-6', region: 'attic-observatory', tier: 'standard', name: 'Moon Moth + Cobweb Bundle',
-    members: [m('moon-moth'), m('cobweb-bundle')],
-    teaches: 'Plan around the Full Moon while the Tricks you were counting on get silk on them.' },
-  { id: 'ao-7', region: 'attic-observatory', tier: 'standard', name: 'Telescope Eye + Rafter Peeker',
-    members: [m('telescope-eye'), m('rafter-peeker')],
+  { id: 'ao-5', region: 'attic-observatory', tier: 'standard', name: 'Attic Trunk + Spectral Assistant',
+    members: [m('attic-trunk'), m('spectral-assistant')],
+    teaches: 'The Assistant can bless Spill Out, which is a reason to force Slide Away.' },
+  { id: 'ao-6', region: 'attic-observatory', tier: 'standard', name: 'Moonbeam Figure + Hanging Sheet',
+    members: [m('moonbeam-figure'), m('hanging-sheet')],
+    teaches: 'Plan around the Full Moon while the Tricks you were counting on get draped.' },
+  { id: 'ao-7', region: 'attic-observatory', tier: 'standard', name: 'Telescope Eye + Attic Trunk',
+    members: [m('telescope-eye'), m('attic-trunk')],
     teaches: 'One reads the whole turn. The other reacts to a single hit.' },
-  { id: 'ao-8', region: 'attic-observatory', tier: 'standard', name: 'Moon Moth + Star Chart',
-    members: [m('moon-moth'), m('star-chart')],
-    teaches: 'A blessed Full Moon attack, visible for three turns before it lands.' },
+  { id: 'ao-8', region: 'attic-observatory', tier: 'standard', name: 'Moonbeam Figure + Tripod Camera',
+    members: [m('moonbeam-figure'), m('tripod-camera')],
+    teaches: 'Count to the Full Moon, three turns out, while the Camera keeps flashing on its plain beat.' },
 
   // ── Advanced (§11) ------------------------------------------------------
-  { id: 'ao-9', region: 'attic-observatory', tier: 'advanced', name: 'Orrery Imp + Moon Moth',
-    members: [m('orrery-imp'), m('moon-moth')],
-    teaches: 'The Imp can bring the Full Moon forward.' },
-  { id: 'ao-10', region: 'attic-observatory', tier: 'advanced', name: 'Telescope Eye + Star Chart',
-    members: [m('telescope-eye'), m('star-chart')],
+  { id: 'ao-9', region: 'attic-observatory', tier: 'advanced', name: 'Astrolabe + Moonbeam Figure',
+    members: [m('astrolabe'), m('moonbeam-figure')],
+    teaches: 'The Astrolabe can bring the Full Moon forward.' },
+  { id: 'ao-10', region: 'attic-observatory', tier: 'advanced', name: 'Telescope Eye + Spectral Assistant',
+    members: [m('telescope-eye'), m('spectral-assistant')],
     teaches: 'One predicts you. The other makes the prediction hurt more.' },
-  { id: 'ao-11', region: 'attic-observatory', tier: 'advanced', name: 'Cobweb Bundle + Orrery Imp',
-    members: [m('cobweb-bundle'), m('orrery-imp')],
+  { id: 'ao-11', region: 'attic-observatory', tier: 'advanced', name: 'Hanging Sheet + Astrolabe',
+    members: [m('hanging-sheet'), m('astrolabe')],
     teaches: 'Future card friction and future enemy timing, overlapping.' },
   { id: 'ao-12', region: 'attic-observatory', tier: 'advanced',
-    name: 'Rafter Peeker + Orrery Imp + Star Chart',
-    members: [m('rafter-peeker'), m('orrery-imp'), m('star-chart')],
-    teaches: 'Manipulate the Peeker while the Imp moves the Chart blessing somewhere worse.' },
-  { id: 'ao-13', region: 'attic-observatory', tier: 'advanced', name: 'Moon Moth + Telescope Eye',
-    members: [m('moon-moth'), m('telescope-eye')],
+    name: 'Attic Trunk + Astrolabe + Spectral Assistant',
+    members: [m('attic-trunk'), m('astrolabe'), m('spectral-assistant')],
+    teaches: 'Manipulate the Trunk while the Astrolabe moves the Assistant\'s blessing somewhere worse.' },
+  { id: 'ao-13', region: 'attic-observatory', tier: 'advanced', name: 'Moonbeam Figure + Telescope Eye',
+    members: [m('moonbeam-figure'), m('telescope-eye')],
     teaches: 'Two predictable systems at once, and they want opposite turns from you.' },
   { id: 'ao-14', region: 'attic-observatory', tier: 'advanced',
-    name: 'Telescope Eye + Orrery Imp + Moon Moth',
-    members: [m('telescope-eye'), m('orrery-imp'), m('moon-moth')],
+    name: 'Telescope Eye + Astrolabe + Moonbeam Figure',
+    members: [m('telescope-eye'), m('astrolabe'), m('moonbeam-figure')],
     teaches: 'Your own behaviour, the lunar cycle, and the timing of both. The hardest baseline formation.',
     advancedOnly: true, minScuffle: 2 },
 
@@ -1368,11 +1424,11 @@ const AO = [
   { id: 'ao-scare-orrery', region: 'attic-observatory', tier: 'elite', name: 'The Great Orrery',
     members: [m('great-orrery')],
     teaches: 'Four positions, all visible. Twenty damage in one turn moves the heavens.' },
-  { id: 'ao-scare-seer', region: 'attic-observatory', tier: 'elite', name: 'The Rafter Seer',
-    members: [m('rafter-seer')],
-    teaches: 'Three futures at once. Your first Attack, Skill or Power decides which comes true.' },
-  { id: 'ao-scare-lens', region: 'attic-observatory', tier: 'elite', name: 'The Moon Lens',
-    members: [m('moon-lens')],
+  { id: 'ao-scare-seer', region: 'attic-observatory', tier: 'elite', name: 'The Grand Music Box',
+    members: [m('grand-music-box')],
+    teaches: 'Three dances at once. Your first Attack, Skill or Power decides which comes true.' },
+  { id: 'ao-scare-lens', region: 'attic-observatory', tier: 'elite', name: 'The Grand Mirror',
+    members: [m('grand-mirror')],
     teaches: 'It magnifies whatever it points at, including itself. Your third Trick decides which.' },
 
   // ── Boss -----------------------------------------------------------------
@@ -1393,70 +1449,70 @@ const AO = [
 // ─────────────────────────────────────────────────────────────────────────────
 const SL = [
   // ── Early (§10) ───────────────────────────────────────────────────────────
-  { id: 'sl-1', region: 'study-library', tier: 'early', name: 'Book Bat',
-    members: [m('book-bat')],
+  { id: 'sl-1', region: 'study-library', tier: 'early', name: 'Self-Reading Chair',
+    members: [m('reading-chair')],
     teaches: 'Enemies can inspect your deck. It reads your next draw and answers it.' },
-  { id: 'sl-2', region: 'study-library', tier: 'early', name: 'Inkblot',
-    members: [m('inkblot')],
-    teaches: 'It copies the LAST Trick you played. End your turn on purpose.' },
-  { id: 'sl-3', region: 'study-library', tier: 'early', name: 'Paper Knight',
-    members: [m('paper-knight')],
+  { id: 'sl-2', region: 'study-library', tier: 'early', name: 'Library Clock',
+    members: [m('library-clock')],
+    teaches: 'A plain clock on a fixed beat that reads nothing. Learn the wing on a body that does not answer you.' },
+  { id: 'sl-3', region: 'study-library', tier: 'early', name: 'Rolling Ladder',
+    members: [m('rolling-ladder')],
     teaches: 'Alternate forms. Wait it out, or force it open with one big turn.' },
-  { id: 'sl-4', region: 'study-library', tier: 'early', name: 'Bookmark Imp',
-    members: [m('bookmark-imp')],
+  { id: 'sl-4', region: 'study-library', tier: 'early', name: 'Whispering Books',
+    members: [m('whispering-books')],
     teaches: 'Markup. One Trick, and a real choice about whether to spend it.' },
 
   // ── Standard (§11) ────────────────────────────────────────────────────────
-  { id: 'sl-5', region: 'study-library', tier: 'standard', name: 'Book Bat + Bookmark Imp',
-    members: [m('book-bat'), m('bookmark-imp')],
+  { id: 'sl-5', region: 'study-library', tier: 'standard', name: 'Self-Reading Chair + Whispering Books',
+    members: [m('reading-chair'), m('whispering-books')],
     teaches: 'You know your next draw while deciding whether to spend the Trick in your hand.' },
-  { id: 'sl-6', region: 'study-library', tier: 'standard', name: 'Paper Knight + Quill Clerk',
-    members: [m('paper-knight'), m('quill-clerk')],
-    teaches: 'Sequencing around Corrected Tricks while trying to hit an Unfold threshold.' },
-  { id: 'sl-7', region: 'study-library', tier: 'standard', name: 'Inkblot + Book Bat',
-    members: [m('inkblot'), m('book-bat')],
+  { id: 'sl-6', region: 'study-library', tier: 'standard', name: 'Rolling Ladder + Loose Pages',
+    members: [m('rolling-ladder'), m('loose-pages')],
+    teaches: 'Sequencing around Corrected Tricks while trying to hit a break-loose threshold.' },
+  { id: 'sl-7', region: 'study-library', tier: 'standard', name: 'Ink Spill + Self-Reading Chair',
+    members: [m('ink-spill'), m('reading-chair')],
     teaches: 'One reads the Trick you just played. The other reads the one you have not drawn.' },
-  { id: 'sl-8', region: 'study-library', tier: 'standard', name: 'Quill Clerk + Bookmark Imp',
-    members: [m('quill-clerk'), m('bookmark-imp')],
-    teaches: 'One taxes a future Trick. The other pressures the one in your hand right now.' },
+  { id: 'sl-8', region: 'study-library', tier: 'standard', name: 'Library Clock + Whispering Books',
+    members: [m('library-clock'), m('whispering-books')],
+    teaches: 'The Clock keeps plain time while the Books pressure the Trick in your hand right now.' },
 
   // ── Advanced (§12) ────────────────────────────────────────────────────────
-  { id: 'sl-9', region: 'study-library', tier: 'advanced', name: 'Index Beast',
-    members: [m('index-beast')],
+  { id: 'sl-9', region: 'study-library', tier: 'advanced', name: 'Globe',
+    members: [m('globe')],
     teaches: 'Classification, alone, so you can learn it. It answers the shape of your whole turn.' },
-  { id: 'sl-10', region: 'study-library', tier: 'advanced', name: 'Index Beast + Book Bat',
-    members: [m('index-beast'), m('book-bat')],
+  { id: 'sl-10', region: 'study-library', tier: 'advanced', name: 'Globe + Self-Reading Chair',
+    members: [m('globe'), m('reading-chair')],
     teaches: 'One reads the composition of the turn, the other reads the next card of it.' },
-  { id: 'sl-11', region: 'study-library', tier: 'advanced', name: 'Paper Knight + Inkblot',
-    members: [m('paper-knight'), m('inkblot')],
-    teaches: 'You want to end on a Skill for the Inkblot and swing Attacks to open the Knight.' },
+  { id: 'sl-11', region: 'study-library', tier: 'advanced', name: 'Rolling Ladder + Ink Spill',
+    members: [m('rolling-ladder'), m('ink-spill')],
+    teaches: 'You want to end on a Skill for the Ink Spill and swing Attacks to knock the Ladder loose.' },
   { id: 'sl-12', region: 'study-library', tier: 'advanced',
-    name: 'Bookmark Imp + Quill Clerk + Paper Knight',
-    members: [m('bookmark-imp'), m('quill-clerk'), m('paper-knight')],
+    name: 'Whispering Books + Loose Pages + Rolling Ladder',
+    members: [m('whispering-books'), m('loose-pages'), m('rolling-ladder')],
     teaches: 'Your hand is being edited while a burst threshold sits in front of you.' },
-  { id: 'sl-13', region: 'study-library', tier: 'advanced', name: 'Index Beast + Quill Clerk',
-    members: [m('index-beast'), m('quill-clerk')],
+  { id: 'sl-13', region: 'study-library', tier: 'advanced', name: 'Globe + Loose Pages',
+    members: [m('globe'), m('loose-pages')],
     teaches: 'Correction interferes with the classification you were trying to produce.' },
   { id: 'sl-14', region: 'study-library', tier: 'advanced',
-    name: 'Index Beast + Inkblot + Book Bat',
-    members: [m('index-beast'), m('inkblot'), m('book-bat')],
+    name: 'Globe + Ink Spill + Self-Reading Chair',
+    members: [m('globe'), m('ink-spill'), m('reading-chair')],
     teaches: 'Three readings of one deck at once: the whole turn, the last Trick, the next draw.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§14-§16) ──────────────────────────────────────────────────
-  { id: 'sl-scare-wyrm', region: 'study-library', tier: 'elite', name: 'The Bookwyrm',
-    members: [m('bookwyrm')],
+  { id: 'sl-scare-wyrm', region: 'study-library', tier: 'elite', name: 'Book Cart',
+    members: [m('book-cart')],
     teaches: 'It eats your best Trick and gets better at whatever that Trick was. Burst damage buys it back.' },
   { id: 'sl-scare-index', region: 'study-library', tier: 'elite', name: 'The Living Index',
     members: [m('living-index')],
     teaches: 'Three counters you can see. You decide which one trips, and a long turn trips all three.' },
-  { id: 'sl-scare-oracle', region: 'study-library', tier: 'elite', name: 'The Inkblot Oracle',
-    members: [m('inkblot-oracle')],
+  { id: 'sl-scare-oracle', region: 'study-library', tier: 'elite', name: 'The Black Ink Manuscript',
+    members: [m('black-ink-manuscript')],
     teaches: 'It echoes your most EXPENSIVE Trick. The cost of your finisher is now part of its cost.' },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
-  { id: 'sl-boss', region: 'study-library', tier: 'boss', name: 'The Archivist',
-    members: [m('the-archivist')],
+  { id: 'sl-boss', region: 'study-library', tier: 'boss', name: "The Librarian's Desk",
+    members: [m('librarians-desk')],
     teaches: 'The Catalogue is a resource. A Filed tab takes no more Entries — so overloading it on purpose is the point.' },
 ];
 
@@ -1472,121 +1528,118 @@ const SL = [
 const HEART = [
   // ── Early (§12) ───────────────────────────────────────────────────────────
   {
-    id: 'ht-1', region: 'heart', tier: 'early', name: 'House Pulse + Memory Animal',
-    members: [m('house-pulse'), m('memory-animal')],
+    id: 'ht-1', region: 'heart', tier: 'early', name: 'Forever Rocker + Possessed Portrait',
+    members: [m('forever-rocker'), m('possessed-portrait')],
     teaches: 'The house itself is in the fight, and it is watching what you open with.',
   },
   {
-    id: 'ht-2', region: 'heart', tier: 'early', name: 'Sanctuary Warden + Namekeeper',
-    members: [m('sanctuary-warden'), m('namekeeper')],
+    id: 'ht-2', region: 'heart', tier: 'early', name: 'Sanctuary Door + Homing Compass',
+    members: [m('sanctuary-door'), m('homing-compass')],
     teaches: 'Protection that helps its target, and a Trick of yours held hostage behind it.',
   },
   {
-    id: 'ht-3', region: 'heart', tier: 'early', name: 'Quiet Room',
-    members: [m('quiet-room')],
+    id: 'ht-3', region: 'heart', tier: 'early', name: 'Constant Embrace',
+    members: [m('constant-embrace')],
     teaches: 'You may play as many Tricks as you like. The room responds.',
   },
   {
-    id: 'ht-4', region: 'heart', tier: 'early', name: 'Old Welcome + Housekeeper',
-    members: [m('old-welcome'), m('housekeeper')],
+    id: 'ht-4', region: 'heart', tier: 'early', name: 'Welcoming Chair + Return Chute',
+    members: [m('welcoming-chair'), m('return-chute')],
     teaches: 'Two enemies being genuinely helpful, and what that costs.',
   },
 
   // ── Standard (§13) ────────────────────────────────────────────────────────
   {
-    id: 'ht-5', region: 'heart', tier: 'standard', name: 'Perfect Keeper',
-    members: [m('perfect-keeper')],
-    teaches: 'Assessment, alone, so you can watch the intent change under your hands.',
+    /* Final roster (2026-12-12): one adaptive regular left the roster, and the
+       Possessed Portrait (the nearest kit, also adaptive) takes each of its places. */
+    id: 'ht-5', region: 'heart', tier: 'standard', name: 'Possessed Portrait',
+    members: [m('possessed-portrait')],
+    teaches: 'Its face answers what you did last turn. Alone, so you can watch it change.',
   },
   {
-    id: 'ht-6', region: 'heart', tier: 'standard', name: 'House Pulse + Sanctuary Warden',
-    members: [m('house-pulse'), m('sanctuary-warden')],
+    id: 'ht-6', region: 'heart', tier: 'standard', name: 'Forever Rocker + Sanctuary Door',
+    members: [m('forever-rocker'), m('sanctuary-door')],
     teaches: 'The Pulse amplifies whoever the Warden is keeping alive.',
   },
   {
-    id: 'ht-7', region: 'heart', tier: 'standard', name: 'Namekeeper + Quiet Room',
-    members: [m('namekeeper'), m('quiet-room')],
+    id: 'ht-7', region: 'heart', tier: 'standard', name: 'Homing Compass + Constant Embrace',
+    members: [m('homing-compass'), m('constant-embrace')],
     teaches: 'Is playing the Named Trick worth another potentially noisy action?',
   },
   {
-    id: 'ht-8', region: 'heart', tier: 'standard', name: 'Old Welcome + Memory Animal',
-    members: [m('old-welcome'), m('memory-animal')],
-    teaches: 'Extra draw and Nerve change what the Memory Animal sees you do first.',
+    id: 'ht-8', region: 'heart', tier: 'standard', name: 'Welcoming Chair + Possessed Portrait',
+    members: [m('welcoming-chair'), m('possessed-portrait')],
+    teaches: 'Extra draw and Nerve change what the Possessed Portrait sees you do first.',
   },
   {
-    id: 'ht-9', region: 'heart', tier: 'standard', name: 'Housekeeper + Perfect Keeper',
-    members: [m('housekeeper'), m('perfect-keeper')],
-    teaches: 'One rearranges your deck while the other judges the turn that comes out of it.',
+    id: 'ht-9', region: 'heart', tier: 'standard', name: 'Return Chute + Possessed Portrait',
+    members: [m('return-chute'), m('possessed-portrait')],
+    teaches: 'One rearranges your deck while the other reads the turn that comes out of it.',
   },
   {
-    id: 'ht-10', region: 'heart', tier: 'standard', name: 'Sanctuary Warden + Old Welcome',
-    members: [m('sanctuary-warden'), m('old-welcome')],
+    id: 'ht-10', region: 'heart', tier: 'standard', name: 'Sanctuary Door + Welcoming Chair',
+    members: [m('sanctuary-door'), m('welcoming-chair')],
     teaches: 'Tempting tempo in front of layered defence.',
   },
 
   // ── Advanced (§14) ────────────────────────────────────────────────────────
   {
-    id: 'ht-11', region: 'heart', tier: 'advanced', name: 'Quiet Room + House Pulse',
-    members: [m('quiet-room'), m('house-pulse')],
+    id: 'ht-11', region: 'heart', tier: 'advanced', name: 'Constant Embrace + Forever Rocker',
+    members: [m('constant-embrace'), m('forever-rocker')],
     teaches: 'You want a long turn to kill the Pulse. The long turn is what feeds the Room.',
   },
   {
-    id: 'ht-12', region: 'heart', tier: 'advanced', name: 'Perfect Keeper + Memory Animal',
-    members: [m('perfect-keeper'), m('memory-animal')],
-    teaches: 'Two enemies interpreting the same turn in two different ways.',
+    id: 'ht-12', region: 'heart', tier: 'advanced', name: 'Homing Compass + Possessed Portrait',
+    members: [m('homing-compass'), m('possessed-portrait')],
+    teaches: 'One picks out the Trick you might play; the other answers the one you did.',
   },
   {
     id: 'ht-13', region: 'heart', tier: 'advanced',
-    name: 'Housekeeper + Namekeeper + Sanctuary Warden',
-    members: [m('housekeeper'), m('namekeeper'), m('sanctuary-warden')],
+    name: 'Return Chute + Homing Compass + Sanctuary Door',
+    members: [m('return-chute'), m('homing-compass'), m('sanctuary-door')],
     teaches: 'A highly controlled formation. Everything you hold is being managed.',
   },
   {
     id: 'ht-14', region: 'heart', tier: 'advanced',
-    name: 'Old Welcome + Quiet Room + House Pulse',
-    members: [m('old-welcome'), m('quiet-room'), m('house-pulse')],
+    name: 'Welcoming Chair + Constant Embrace + Forever Rocker',
+    members: [m('welcoming-chair'), m('constant-embrace'), m('forever-rocker')],
     teaches: 'The Welcome hands you exactly the resources that make the Room angry.',
   },
   {
     id: 'ht-15', region: 'heart', tier: 'advanced',
-    name: 'Perfect Keeper + House Pulse + Sanctuary Warden',
-    members: [m('perfect-keeper'), m('house-pulse'), m('sanctuary-warden')],
+    name: 'Possessed Portrait + Forever Rocker + Sanctuary Door',
+    members: [m('possessed-portrait'), m('forever-rocker'), m('sanctuary-door')],
     teaches: 'A final region pressure formation.',
   },
   {
     id: 'ht-16', region: 'heart', tier: 'advanced',
-    name: 'Housekeeper + Memory Animal + Namekeeper + Perfect Keeper',
-    members: [m('housekeeper'), m('memory-animal'), m('namekeeper'), m('perfect-keeper')],
-    teaches: 'It remembers what you did, names what you might do, moves your Tricks between zones, and interprets all of it. One of the hardest ordinary Scuffles in the game.',
+    name: 'Return Chute + Possessed Portrait + Homing Compass + Constant Embrace',
+    members: [m('return-chute'), m('possessed-portrait'), m('homing-compass'), m('constant-embrace')],
+    teaches: 'It remembers what you did, names what you might do, moves your Tricks between zones, and hushes the turn that does all of it. One of the hardest ordinary Scuffles in the game.',
     advancedOnly: true, minScuffle: 1,
   },
 
   // ── Big Scares (§16-§29) ──────────────────────────────────────────────────
   {
-    id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Hall of Names',
-    members: [m('kid-stone'), m('companion-stone'), m('missing-pet-stone'), m('unknown-stone')],
-    teaches: 'Four schedules on four clocks. Erasing one simplifies the timeline and strengthens what is left.',
+    id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Memory Gallery',
+    members: [m('memory-gallery-kid'), m('memory-gallery-companion'), m('memory-gallery-pet'), m('memory-gallery-blank')],
+    teaches: 'Four portraits on four clocks. Breaking one simplifies the timeline, and its figure walks into the others.',
   },
   {
-    id: 'ht-scare-remembers', region: 'heart', tier: 'elite', name: 'House Remembers',
-    members: [m('house-remembers')],
-    teaches: 'One familiar mechanic at a time, in a visible order you are allowed to edit.',
+    id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'The Hearth Guardian',
+    members: [m('hearth-guardian')],
+    teaches: 'Two of its three comforts are helping you. Which ones are hurting THIS deck?',
   },
   {
-    id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'Perfect Sanctuary',
-    members: [m('perfect-sanctuary')],
-    teaches: 'Two of its three Systems are helping you. Which ones are hurting THIS deck?',
-  },
-  {
-    id: 'ht-scare-door', region: 'heart', tier: 'elite', name: 'The Door That Says Stay',
-    members: [m('door-that-says-stay')],
+    id: 'ht-scare-door', region: 'heart', tier: 'elite', name: 'Welcome Plaque',
+    members: [m('welcome-plaque')],
     teaches: 'Accept and get stronger. Refuse and it gets easier to open. Both paths work.',
   },
 
   // ── Boss ──────────────────────────────────────────────────────────────────
   {
-    id: 'ht-boss', region: 'heart', tier: 'boss', name: 'The Keeper',
-    members: [m('keeper')],
+    id: 'ht-boss', region: 'heart', tier: 'boss', name: 'The Heart',
+    members: [m('the-heart')],
     teaches: 'Break the Locks when you want the aggression. Reject the Arguments with whatever your deck is actually good at.',
   },
 ];
@@ -1595,18 +1648,18 @@ const HEART = [
 // Per-region generation rules (design doc §10 "Encounter selection rules")
 // ─────────────────────────────────────────────────────────────────────────────
 export const REGION_RULES = {
-  /* docs/design/regions/16-pumpkin-grounds.md §12. "Pumpkin Pip should
-     appear before Harvest Hopper" and "Moonseed should first appear without
-     Harvest Hopper" are the tier ladder: both are EARLY solo and every
-     Hopper pairing is STANDARD or later. "Harvest rewards trigger only once
+  /* docs/design/regions/16-pumpkin-grounds.md §12. "Pumpkin Lantern should
+     appear before Garden Gnome Statue" and "Moonflower Trellis should first appear without
+     Garden Gnome Statue" are the tier ladder: both are EARLY solo and every
+     Gnome pairing is STANDARD or later. "Harvest rewards trigger only once
      per enemy", "an enemy cannot become Ripe and Overripe during the same
-     resolution" and "Harvest Hopper cannot reduce a Tasty enemy below 1
+     resolution" and "Garden Gnome Statue cannot reduce a Tasty enemy below 1
      Courage" are all enforced in the defs, where the thing happens. */
   'pumpkin-grounds': {
-    /** §12 outright: two Hoppers or two Gourd Guards at Haunt 0. */
-    noDuplicates: ['harvest-hopper', 'gourd-guard', 'vine-lantern', 'scarecrow-sprout'],
-    /** The Hopper needs somebody ripening to steal from. */
-    neverAlone: ['harvest-hopper'],
+    /** §12 outright: two Garden Gnome Statues or two Garden Gates at Haunt 0. */
+    noDuplicates: ['garden-gnome-statue', 'garden-gate', 'field-lantern', 'hay-bale-poltergeist'],
+    /** The Gnome needs somebody ripening to steal from. */
+    neverAlone: ['garden-gnome-statue'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/15-kennels.md §13. "Ward Animals cannot be directly
@@ -1616,141 +1669,141 @@ export const REGION_RULES = {
      Scuffle can contain more than one Ward Animal" is the formation list
      above, which never places two. */
   kennels: {
-    /** §13 outright: two Ward Orderlies at Haunt 0. The rest is the same
+    /** §13 outright: two Observation Lamps at Haunt 0. The rest is the same
         argument — a second copy of any of these support enemies makes a
         board that defends itself faster than it can be taken apart. */
-    noDuplicates: ['ward-orderly', 'comfort-blanket', 'walking-cage', 'feeding-cart'],
-    /** The Leash Hand and the Blanket both need somebody to hold onto. */
-    neverAlone: ['comfort-blanket'],
+    noDuplicates: ['ward-orderly', 'recovery-bed', 'walking-kennel', 'medicine-tray'],
+    /** The Leash Hand and the Recovery Bed both need somebody to hold onto. */
+    neverAlone: ['recovery-bed'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/14-bathhouse.md §13. "Soap Sprite should appear
-     before Overflow" and "Steam Ghost should appear alone before it appears
-     beside Pipe Knocker" are the tier ladder: both are EARLY solo and both
+  /* docs/design/regions/14-bathhouse.md §13. "Towel Caddy should appear
+     before Water Bucket" and "Bathrobe Shade should appear alone before it appears
+     beside Steam Kettle" are the tier ladder: both are EARLY solo and both
      pairings are STANDARD. §13's last clause — "if several effects change
      Weather during one enemy turn, the LATEST resolved effect becomes
      active" — is free here, because every change in this region is written
      to `field.pendingWeather` and the last writer wins by construction. */
   bathhouse: {
-    /** §13 outright: two Overflows or two Pipe Knockers at Haunt 0. */
-    noDuplicates: ['overflow', 'pipe-knocker', 'umbrella-imp', 'steam-ghost'],
-    /** §13: the Imp is support and has nobody to shelter on its own. */
-    neverAlone: ['umbrella-imp'],
+    /** §13 outright: two Water Buckets or two Steam Kettles at Haunt 0. */
+    noDuplicates: ['water-bucket', 'steam-kettle', 'raincoat-ghost', 'bathrobe-shade'],
+    /** §13: the Raincoat Ghost is support and has nobody to shelter on its own. */
+    neverAlone: ['raincoat-ghost'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/13-secret-passages.md §13. "Wall Whisper should
-     appear alone before appearing with Peephole" and "Peephole cannot appear
+  /* docs/design/regions/13-secret-passages.md §13. "Vent Whisper should
+     appear alone before appearing with Peephole Watcher" and "Peephole Watcher cannot appear
      alone after the introductory pool" are both the tier ladder: the Whisper
-     is EARLY solo and the pair is ADVANCED, and Peephole is never alone in
+     is EARLY solo and the pair is ADVANCED, and Peephole Watcher is never alone in
      any formation in this region. "Key Snatcher cannot reduce a player's
      starting Nerve below 1" is enforced in the def, where the Key is taken. */
   'secret-passages': {
-    /** §13: the Crawlspace Thing cannot be the first thing you meet here. */
-    minScuffle: { 'crawlspace-thing': 2 },
-    /** §13 outright: two Snatchers or two Crawlspace Things at Haunt 0. */
-    noDuplicates: ['key-snatcher', 'crawlspace-thing', 'false-door', 'peephole'],
+    /** §13: the Crawlspace Hand cannot be the first thing you meet here. */
+    minScuffle: { 'crawlspace-hand': 2 },
+    /** §13 outright: two Snatchers or two Crawlspace Hands at Haunt 0. */
+    noDuplicates: ['key-snatcher', 'crawlspace-hand', 'key-cabinet', 'peephole-watcher'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/12-hedge-maze.md §12. The Topiary gets a solo
+  /* docs/design/regions/12-hedge-maze.md §12. The Topiary [Hedge Gate] gets a solo
      STANDARD Scuffle of its own (§10, Scuffle 8) before it appears with
      anything, because it is the one enemy that punishes the answer the
      first four teach, and it should get to make that point alone. */
   'hedge-maze': {
     /** Two of anything that retaliates is two bills for one swing. */
-    noDuplicates: ['thorn-topiary', 'briar-lump', 'compost-crawler'],
-    /** The Crawler needs somebody to eat. */
-    neverAlone: ['compost-crawler'],
+    noDuplicates: ['hedge-gate', 'dead-rose-trellis', 'leaf-swarm'],
+    /** The Swarm needs somebody to eat. */
+    neverAlone: ['leaf-swarm'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/11-crypt.md §12. "Loose Tibia should appear before
-     Crypt Fetcher" and "Bone Heap should appear alone before appearing with
-     Crypt Fetcher" are the tier ladder: both are EARLY solo, both Fetcher
-     pairings are STANDARD or ADVANCED. "Ribcage Guard cannot Cage another
+  /* docs/design/regions/11-crypt.md §12. "Loose Tibia [Ossuary Hand] should appear before
+     Crypt Fetcher [Grave Cloth]" and "Bone Heap [Bone Chimes] should appear alone before appearing with
+     Crypt Fetcher" are the tier ladder: both are EARLY solo, both Cloth
+     pairings are STANDARD or ADVANCED. "Ribcage Guard [Floating Coffin] cannot Cage another
      Ribcage Guard" and "Crypt Fetcher cannot restore the same enemy twice"
      are enforced in the defs, where the target is actually chosen. */
   crypt: {
-    /** The Fetcher wants a floor with something on it. */
-    minScuffle: { 'crypt-fetcher': 2 },
-    /** Two Fetchers or two Heaps at Haunt 0 are §12 outright. */
-    noDuplicates: ['crypt-fetcher', 'bone-heap', 'ribcage-guard'],
+    /** The Grave Cloth wants a floor with something on it. */
+    minScuffle: { 'grave-cloth': 2 },
+    /** Two Cloths or two Chimes at Haunt 0 are §12 outright. */
+    noDuplicates: ['grave-cloth', 'bone-chimes', 'floating-coffin'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/10-ballroom.md §12. "Party Phantom should appear
-     alone before being paired with Waltzing Armor" is the tier ladder: the
-     Phantom alone is Scuffle 2 in EARLY, the pair is Scuffle 8 in STANDARD.
-     "Two Velvet Curtains cannot protect each other" and "Waltzing Armor
-     cannot Encore another Waltzing Armor" are enforced in the defs, where
+  /* docs/design/regions/10-ballroom.md §12. "Party Phantom [Invitation Card] should appear
+     alone before being paired with Waltzing Armor [Musical Instruments]" is the tier ladder: the
+     Card alone is Scuffle 2 in EARLY, the pair is Scuffle 8 in STANDARD.
+     "Two Velvet Curtains [Top Hat Shades] cannot protect each other" and "Waltzing Armor
+     cannot Encore another Waltzing Armor" [Musical Instruments] are enforced in the defs, where
      the target is actually chosen. */
   ballroom: {
     /** "Masquerade Mask cannot appear alone in normal Scuffles." It has no
         fight of its own — everything it does is copied from somebody. */
     neverAlone: ['masquerade-mask'],
-    /** Two Phantoms at Haunt 0 is two Invitations a turn, which is §12. */
-    noDuplicates: ['party-phantom', 'velvet-curtain', 'waltzing-armor'],
+    /** Two Invitation Cards at Haunt 0 is two Invitations a turn, which is §12. */
+    noDuplicates: ['invitation-card', 'top-hat-shade', 'musical-instruments'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/09-lampworks.md §12. "Spark Sprite should appear
-     before Blackout Blob" and "Gaslight Ghost should appear alone before
+  /* docs/design/regions/09-lampworks.md §12. "Spark Sprite [Fuse Box] should appear
+     before Blackout Blob [Light Switch Shadow]" and "Gaslight Ghost should appear alone before
      appearing with Blackout Blob" are both handled by the tier ladder: the
-     Sprite and the Ghost are EARLY, every Blob pairing is STANDARD or
+     Fuse Box and the Ghost are EARLY, every Shadow pairing is STANDARD or
      ADVANCED. */
   lampworks: {
-    /** "Lamp Moth should not appear alone in ordinary Scuffles." It has
+    /** "Lamp Moth [Lantern Bearer] should not appear alone in ordinary Scuffles." It has
         nothing to drink from and no fight of its own. */
-    neverAlone: ['lamp-moth'],
-    /** The Blob wants a build to protect, so it waits for one. */
-    minScuffle: { 'blackout-blob': 2 },
-    /** Two Blobs, and two Clusters at baseline, are §12 outright. */
-    noDuplicates: ['blackout-blob', 'candle-cluster'],
+    neverAlone: ['lantern-bearer'],
+    /** The Shadow wants a build to protect, so it waits for one. */
+    minScuffle: { 'light-switch-shadow': 2 },
+    /** Two Shadows, and two Sconces at baseline, are §12 outright. */
+    noDuplicates: ['light-switch-shadow', 'wall-sconce'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/08-attic-observatory.md SS12. Every clause below is
-     one line of that section. "Moon Moth should be encountered alone before
-     appearing with Orrery Imp" has no field to hold it and needs none: the
+     one line of that section. "Moon Moth [Moonbeam Figure] should be encountered alone before
+     appearing with Orrery Imp [Astrolabe]" has no field to hold it and needs none: the
      Moth alone is Scuffle 2 in the EARLY tier and the pair is Scuffle 9 in
      ADVANCED, so the tier ladder already orders them. */
   'attic-observatory': {
-    /** "Orrery Imp cannot appear before the player has encountered at least
+    /** "Orrery Imp [Astrolabe] cannot appear before the player has encountered at least
         one enemy with a forecast system." It has nothing to reschedule. */
-    minScuffle: { 'orrery-imp': 2 },
-    /** "Star Chart cannot appear alone in ordinary Scuffles." It marks an ALLY. */
-    neverAlone: ['star-chart'],
-    /** Two Imps at Haunt 0, and two Eyes ever, are SS12 outright. */
-    noDuplicates: ['orrery-imp', 'telescope-eye'],
+    minScuffle: { 'astrolabe': 2 },
+    /** "Star Chart [Spectral Assistant] cannot appear alone in ordinary Scuffles." It marks an ALLY. */
+    neverAlone: ['spectral-assistant'],
+    /** Two Astrolabes at Haunt 0, and two Eyes ever, are SS12 outright. */
+    noDuplicates: ['astrolabe', 'telescope-eye'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/07-study-library.md §13. Every clause below is one line
      of that section.
 
-     "Paper Knight should appear alone before appearing with Quill Clerk" is the
+     "Paper Knight [Rolling Ladder] should appear alone before appearing with Quill Clerk [Loose Pages]" is the
      one rule with no field to hold it: the generator has no notion of "this
      formation must have been seen first". It is satisfied by the POOLS instead
-     — the Knight alone is Scuffle 3 in the early tier and the Knight with the
-     Clerk is Scuffle 6 in standard, so the tier ladder already orders them. */
+     — the Ladder alone is Scuffle 3 in the early tier and the Ladder with the
+     Pages is Scuffle 6 in standard, so the tier ladder already orders them. */
   'study-library': {
-    /** "Quill Clerk cannot appear in the first Scuffle." */
-    bannedFirstScuffle: ['quill-clerk'],
-    /** "Index Beast cannot appear before the player has completed at least two
+    /** "Quill Clerk [Loose Pages] cannot appear in the first Scuffle." */
+    bannedFirstScuffle: ['loose-pages'],
+    /** "Index Beast [Globe] cannot appear before the player has completed at least two
         Library Scuffles." */
-    minScuffle: { 'index-beast': 2 },
-    /** Two Clerks at Haunt 0 is four Corrections; two Beasts is §13 outright. */
-    noDuplicates: ['quill-clerk', 'index-beast'],
+    minScuffle: { 'globe': 2 },
+    /** Two Loose Pages at Haunt 0 is four Corrections; two Globes is §13 outright. */
+    noDuplicates: ['loose-pages', 'globe'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/06-graveyard.md §12. */
   graveyard: {
-    minScuffle: { 'name-gnawer': 1 },
+    minScuffle: { gargoyle: 1 },
     /** "Mourning Candle should never appear alone in a normal Scuffle." */
     neverAlone: ['mourning-candle'],
-    /** Two Hoppers at Haunt 0 is two overlapping bills; two Gnawers is §12's
+    /** Two Walkers at Haunt 0 is two overlapping bills; two Gargoyles is §12's
         "cannot mark more than two Tricks simultaneously" by another route. */
-    noDuplicates: ['headstone-hopper', 'name-gnawer', 'forget-me-not'],
+    noDuplicates: ['headstone-walker', 'gargoyle', 'funeral-flowers'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/05-greenhouse.md §12. */
   greenhouse: {
-    bannedFirstScuffle: ['glassvine'],
-    minScuffle: { glassvine: 1 },
+    bannedFirstScuffle: ['topiary-hound'],
+    minScuffle: { 'topiary-hound': 1 },
     /** "Creeping Ivy cannot appear alone." It has no fight without a host. */
     neverAlone: ['creeping-ivy'],
     /** Two Ivies compound; two Potlings are a Haunt-level thing (§12). */
@@ -1762,12 +1815,10 @@ export const REGION_RULES = {
      formations, and because three separate enemies here modify what a Trick
      costs — §15's last clause is a cap on how many of those may meet. */
   heart: {
-    bannedFirstScuffle: ['perfect-keeper'],
-    minScuffle: { 'perfect-keeper': 1 },
-    /** Two Perfect Keepers compound; two Quiet Rooms double every Noise. */
-    noDuplicates: ['perfect-keeper', 'quiet-room'],
-    /** "House Pulse cannot appear alone" — it amplifies a formation it has not got. */
-    neverAlone: ['house-pulse'],
+    /** Two Constant Embraces double every Noise. */
+    noDuplicates: ['constant-embrace'],
+    /** "Forever Rocker cannot appear alone" — it amplifies a formation it has not got. */
+    neverAlone: ['forever-rocker'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/04-kitchens-cellars.md §11. Every clause below is one
@@ -1782,17 +1833,17 @@ export const REGION_RULES = {
     maxConsecutiveLead: 2,
   },
   'sleeping-quarters': {
-    bannedFirstScuffle: ['nightlight-snuffer', 'thing-beneath'],
-    minScuffle: { 'thing-beneath': 1, 'nightlight-snuffer': 1 },
+    bannedFirstScuffle: ['bedsheet-apparition', 'alarm-clock'],
+    minScuffle: { 'alarm-clock': 1, 'bedsheet-apparition': 1 },
     /** Two of these may never share a formation at baseline difficulty. */
-    noDuplicates: ['thing-beneath', 'nightlight-snuffer'],
-    /** Pillow Puff thins out as the region's real threats come online. */
-    fadesLate: ['pillow-puff'],
+    noDuplicates: ['alarm-clock', 'bedsheet-apparition'],
+    /** The Sleepwalking Ghost thins out as the region's real threats come online. */
+    fadesLate: ['sleepwalking-ghost'],
     maxConsecutiveLead: 2,
   },
   nursery: {
-    bannedFirstScuffle: ['blanket-blob', 'rocking-horse'],
-    minScuffle: { 'rocking-horse': 2, 'blanket-blob': 1 },
+    bannedFirstScuffle: ['blanket-blob', 'building-block-message'],
+    minScuffle: { 'building-block-message': 2, 'blanket-blob': 1 },
     /** Button Baby appears unescorted only in the earliest pool. */
     aloneOnlyEarly: ['button-baby'],
     /** No formation may field two of these. */
@@ -1801,11 +1852,11 @@ export const REGION_RULES = {
   },
   foyer: {
     /** Enemies banned from the player's very first Scuffle in the region. */
-    bannedFirstScuffle: ['door-greeter', 'calling-bell', 'red-carpet-runner'],
+    bannedFirstScuffle: ['door-greeter', 'portrait-greeter', 'red-carpet-runner'],
     /** enemyId → earliest 0-based Scuffle index it may appear at. */
     minScuffle: { 'red-carpet-runner': 2 },
     /** These enemies may never be the only member of a formation. */
-    neverAlone: ['calling-bell'],
+    neverAlone: ['portrait-greeter'],
     /** Discourage the same lead enemy appearing in three consecutive Scuffles. */
     maxConsecutiveLead: 2,
   },

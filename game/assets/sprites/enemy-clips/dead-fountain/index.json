@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 401,
+   "fh": 390,
+   "anchor": [
+    192,
+    374
+   ],
+   "unit": 315.04651162790697,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_deadFountain_attack.png",
+   "sha1": "c514ce9b9ad6d3f7"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 394,
+   "fh": 389,
+   "anchor": [
+    189,
+    374
+   ],
+   "unit": 315.04651162790697,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_deadFountain_cast.png",
+   "sha1": "378251068e619377"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 381,
+   "fh": 331,
+   "anchor": [
+    193,
+    320
+   ],
+   "unit": 315.04651162790697,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_deadFountain_defeat.png",
+   "sha1": "c990bc8a855cf1ef"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 378,
+   "fh": 325,
+   "anchor": [
+    189,
+    320
+   ],
+   "unit": 315.04651162790697,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_deadFountain_hurt.png",
+   "sha1": "ea769d26cbf70887"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 380,
+   "fh": 331,
+   "anchor": [
+    189,
+    326
+   ],
+   "unit": 315.04651162790697,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_deadFountain_idle.png",
+   "sha1": "368ec3a90abead0c"
+  }
+ },
+ "scale": 1.0,
+ "unit": 315.04651162790697,
+ "origin": "final-enemies",
+ "slot": 1211
+}

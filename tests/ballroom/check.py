@@ -11,20 +11,20 @@ says. Every claim has a CONTROL:
   * an Invitation really lands in HAND, at 0 Nerve, and really expires with the
     turn if it is not played;
   * accepting really pays the enemy and declining really does not — except at
-    the Goblet Geist, where §7 says refusing buys it Guard, and it does;
-  * the Velvet Curtain really halves damage to the ally AND really takes the
+    the White Glove Pair, where §7 says refusing buys it Guard, and it does;
+  * the Top Hat Shade really halves damage to the ally AND really takes the
     rest itself, and 14 damage in a turn really tears it down;
-  * the Dancing Shoe really gains Tempo on a turn it went unhit and really does
+  * the Waltzing Shoes really gains Tempo on a turn it went unhit and really does
     not on a turn it was hit;
   * the Masquerade Mask really copies an ALLY's Guard at half, and really has
     nothing to copy alone;
-  * Waltzing Armor really refuses to Encore another Waltzing Armor (§12);
+  * Musical Instruments really refuses to Encore another Musical Instruments (§12);
   * the Grand Masque's Guest really takes 20% more;
-  * the Eternal Dance really shares one beat, and 18 damage to EITHER dancer
+  * the Drapery Waltz really shares one beat, and 18 damage to EITHER dancer
     really stops the other one supporting;
-  * the Velvet Host really stops offering at Hospitality 5;
-  * the Master of Revels really gains Revelry when you accept, really loses one
-    to 25 damage, and really summons both guests at the transition.
+  * the Ballroom Chandelier really stops offering at Hospitality 5;
+  * the Ballroom Gramophone really gains Revelry when you accept, really loses one
+    to 25 damage, and really brings in the Strings and the Drum at the transition.
 
 Prints `RESULT: n passed, m failed`. Exit 0 only when m == 0.
 """
@@ -134,13 +134,13 @@ async ([who, accept]) => {
 
 CURTAIN = r"""
 async ([damage]) => {
-  const e = make(['velvet-curtain', 'dancing-shoe'], { seed: 13, hp: 600, energy: 99 });
+  const e = make(['top-hat-shade', 'waltzing-shoes'], { seed: 13, hp: 600, energy: 99 });
   await e.startCombat();
   const curtain = e.enemies[0];
   const shoe = e.enemies[1];
-  await e.endTurn();                     // Draw the Curtain
+  await e.endTurn();                     // Step In Front
   const guarded = shoe.status ? shoe.status('behind-the-curtain') : 0;
-  /* Strip the Curtain's own Guard first. Draw the Curtain gives it 6, which is
+  /* Strip the Shade's own Guard first. Step In Front gives it 6, which is
      more than the 5 it is about to absorb — so measuring Courage alone said it
      took nothing when it had in fact taken all of it on the chin. */
   curtain.block = 0;
@@ -156,7 +156,7 @@ async ([damage]) => {
 
 TEMPO = r"""
 async ([hitIt]) => {
-  const e = make(['dancing-shoe'], { seed: 17, hp: 600, energy: 99 });
+  const e = make(['waltzing-shoes'], { seed: 17, hp: 600, energy: 99 });
   await e.startCombat();
   const s = e.enemies[0];
   const before = s.counters.tempo || 0;
@@ -172,7 +172,7 @@ async ([hitIt]) => {
 
 MASK = r"""
 async ([withAlly]) => {
-  const ids = withAlly ? ['masquerade-mask', 'velvet-curtain'] : ['masquerade-mask'];
+  const ids = withAlly ? ['masquerade-mask', 'top-hat-shade'] : ['masquerade-mask'];
   const e = make(ids, { seed: 19, hp: 600, energy: 99 });
   await e.startCombat();
   const mask = e.enemies[0];
@@ -185,12 +185,12 @@ async ([withAlly]) => {
 
 ARMOR = r"""
 async ([pairArmor]) => {
-  const ids = pairArmor ? ['waltzing-armor', 'waltzing-armor'] : ['waltzing-armor', 'dancing-shoe'];
+  const ids = pairArmor ? ['musical-instruments', 'musical-instruments'] : ['musical-instruments', 'waltzing-shoes'];
   const e = make(ids, { seed: 23, hp: 600, energy: 99 });
   await e.startCombat();
   const armor = e.enemies[0];
   const other = e.enemies[1];
-  armor.history = ['lead-step'];         // next beat is Follow Step
+  armor.history = ['lead-step'];         // next beat is Strike Up the Band
   e.refreshIntents('test');
   await e.endTurn();
   return { pairArmor, move: armor.history[armor.history.length - 1],
@@ -222,8 +222,8 @@ async ([breakIt]) => {
   e.registerCards(en.STATUS_TRICK_DEFS);
   e.registerEnemies(en.ENEMY_LIST);
   await e.startCombat();
-  const lead = e.enemies.find(x => x.defId === 'the-lead');
-  const follow = e.enemies.find(x => x.defId === 'the-follow');
+  const lead = e.enemies.find(x => x.defId === 'drapery-waltz');
+  const follow = e.enemies.find(x => x.defId === 'drapery-waltz-follow');
   await e.endTurn();                     // beat 1 resolves, beat becomes 2
   if (breakIt) hit(e, lead, 20);
   e.refreshIntents('test');
@@ -237,12 +237,12 @@ async ([breakIt]) => {
 
 HOST = r"""
 async ([hosp]) => {
-  const e = make(['velvet-host'], { seed: 37, hp: 900, energy: 99 });
+  const e = make(['ballroom-chandelier'], { seed: 37, hp: 900, energy: 99 });
   await e.startCombat();
   const h = e.enemies[0];
   h.counters.hospitality = hosp;
   e.refreshIntents('test');
-  await e.endTurn();                     // Another Round
+  await e.endTurn();                     // Light Another Candle
   return { hosp, offered: !!findInvite(e), guard: h.block,
            dmgLater: (() => { h.counters.hospitality = hosp; return null; })() };
 }
@@ -250,7 +250,7 @@ async ([hosp]) => {
 
 REVELS = r"""
 async ([mode]) => {
-  const e = make(['master-of-revels'], { seed: 41, hp: 1200, energy: 99 });
+  const e = make(['ballroom-gramophone'], { seed: 41, hp: 1200, energy: 99 });
   await e.startCombat();
   const b = e.enemies[0];
   const out = { mode };
@@ -285,7 +285,7 @@ async ([mode]) => {
     out.next = b.pendingMove ? b.pendingMove.id : null;
     await e.endTurn();
     out.phase = b.mem.phase;
-    out.guests = e.enemies.filter(x => x.defId === 'the-admirer' || x.defId === 'the-chaperone').length;
+    out.guests = e.enemies.filter(x => x.defId === 'ballroom-gramophone-strings' || x.defId === 'ballroom-gramophone-drum').length;
     return out;
   }
   return out;
@@ -294,11 +294,11 @@ async ([mode]) => {
 
 # ── addCard({ nums }) really overrides, which it silently did not ─────────
 # `tests/seams/check.py` found this by name: the engine accepted a `nums` option
-# and never read it, so every ENHANCED Invitation — the Admirer's improved
-# Banquet, the Goblet Geist's Haunt 7 Sip — quietly used its printed number.
+# and never read it, so every ENHANCED Invitation — the Strings' improved
+# Banquet, the White Glove Pair's Haunt 7 Sip — quietly used its printed number.
 NUMS = r"""
 async () => {
-  const e = make(['party-phantom'], { seed: 47, hp: 400, energy: 99 });
+  const e = make(['invitation-card'], { seed: 47, hp: 400, energy: 99 });
   await e.startCombat();
   const plain = e.addCard(e.resolveCardDef('invite/plate'), 'hand', {});
   const bumped = e.addCard(e.resolveCardDef('invite/plate'), 'hand', { nums: { h: 9 } });
@@ -400,7 +400,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -416,16 +416,16 @@ async def main(a):
               f"{s['invites']} Invitations, costs {s['inviteCosts']}")
 
         # ══ the Invitation itself ═══════════════════════════════════════════
-        took = await page.evaluate(INVITE, ["party-phantom", True])
-        left = await page.evaluate(INVITE, ["party-phantom", False])
+        took = await page.evaluate(INVITE, ["invitation-card", True])
+        left = await page.evaluate(INVITE, ["invitation-card", False])
         check(took["offered"] and took["cost"] == 0 and took["playable"],
               "an Invitation really arrives in HAND, at 0 Nerve, playable",
               json.dumps(took)[:180])
-        # The Phantom offers one of three at random, and only Sweet Treat shows up
+        # The Card offers one of three at random, and only Sweet Treat shows up
         # in Courage — so the universal claim is "the card resolved and the enemy
         # was paid", and the heal is asserted where it is guaranteed.
         check(took["delight"] == 1 and took["stillInHand"] is False,
-              "accepting really resolves the Trick AND pays the Phantom",
+              "accepting really resolves the Trick AND pays the Card",
               json.dumps(took)[:180])
         check(took["id"] != "invite/sweet-treat" or took["hpAfterPlay"] > took["hpBefore"],
               "and a Sweet Treat really heals when that is the offer",
@@ -434,19 +434,19 @@ async def main(a):
               "CONTROL: declining really costs nothing and the offer expires",
               json.dumps(left)[:180])
 
-        sipped = await page.evaluate(INVITE, ["goblet-geist", False])
+        sipped = await page.evaluate(INVITE, ["white-glove-pair", False])
         check(sipped["guardAfter"] >= sipped["guardBefore"] + 6,
-              "CONTROL: refusing the Goblet really buys it 6 Guard (§7)",
+              "CONTROL: refusing the Gloves really buys it 6 Guard (§7)",
               f"{sipped['guardBefore']} -> {sipped['guardAfter']}")
 
-        # ══ the Velvet Curtain ══════════════════════════════════════════════
+        # ══ the Top Hat Shade ══════════════════════════════════════════════
         soft = await page.evaluate(CURTAIN, [0])
         torn = await page.evaluate(CURTAIN, [16])
         check(soft["guarded"] >= 1 and soft["dealtToShoe"] <= 5,
               "the protected ally really takes half", json.dumps(soft))
         check(soft["curtainTook"] > 0,
-              "and the Curtain really takes the rest itself (§5)",
-              f"Curtain absorbed {soft['curtainTook']}")
+              "and the Shade really takes the rest itself (§5)",
+              f"Shade absorbed {soft['curtainTook']}")
         check(torn["stillGuarded"] == 0,
               "CONTROL: 14+ damage in one turn really tears the protection down",
               json.dumps(torn))
@@ -455,7 +455,7 @@ async def main(a):
         clean = await page.evaluate(TEMPO, [False])
         hurt = await page.evaluate(TEMPO, [True])
         check(clean["after"] > clean["before"],
-              "an unhit turn really gives the Shoe Tempo", json.dumps(clean))
+              "an unhit turn really gives the Shoes Tempo", json.dumps(clean))
         check(hurt["after"] == hurt["before"],
               "CONTROL: hitting it really denies the Tempo", json.dumps(hurt))
 
@@ -467,13 +467,13 @@ async def main(a):
         check(alone["maskGuard"] == 0,
               "CONTROL: alone it has nothing to copy", json.dumps(alone))
 
-        # ══ Waltzing Armor ═════════════════════════════════════════════════
+        # ══ Musical Instruments ═════════════════════════════════════════════════
         mixed = await page.evaluate(ARMOR, [False])
         twin = await page.evaluate(ARMOR, [True])
         check(mixed["otherEncore"] >= 1,
-              "Follow Step really hands Encore to an ally", json.dumps(mixed))
+              "Strike Up the Band really hands Encore to an ally", json.dumps(mixed))
         check(twin["otherEncore"] == 0 and twin["armorGuard"] >= 10,
-              "CONTROL: §12 — it will not Encore another Waltzing Armor, and guards instead",
+              "CONTROL: §12 — it will not Encore another Musical Instruments, and guards instead",
               json.dumps(twin))
 
         # ══ the Grand Masque ═══════════════════════════════════════════════
@@ -483,7 +483,7 @@ async def main(a):
               "the Guest persona really takes 20% more damage (§13)",
               f"Guest {guest['took']} vs Host {host['took']}")
 
-        # ══ the Eternal Dance ══════════════════════════════════════════════
+        # ══ the Drapery Waltz ══════════════════════════════════════════════
         whole = await page.evaluate(DANCE, [False])
         broke = await page.evaluate(DANCE, [True])
         check(whole["leadNext"] == "turn" and whole["followNext"] == "mirror",
@@ -492,16 +492,16 @@ async def main(a):
               "CONTROL: 18 damage to EITHER dancer really stops the support half",
               json.dumps(broke))
 
-        # ══ the Velvet Host ════════════════════════════════════════════════
+        # ══ the Ballroom Chandelier ════════════════════════════════════════════════
         offering = await page.evaluate(HOST, [1])
         done = await page.evaluate(HOST, [5])
         check(offering["offered"] is True,
-              "the Host really offers below Hospitality 5", json.dumps(offering))
+              "the Chandelier really offers below Hospitality 5", json.dumps(offering))
         check(done["offered"] is False and done["guard"] >= 8,
               "CONTROL: at 5 it stops offering and simply gets stronger (§15)",
               json.dumps(done))
 
-        # ══ the Master of Revels ═══════════════════════════════════════════
+        # ══ the Ballroom Gramophone ═══════════════════════════════════════════
         acc = await page.evaluate(REVELS, ["accept"])
         spoil = await page.evaluate(REVELS, ["spoil"])
         nospoil = await page.evaluate(REVELS, ["no-spoil"])
@@ -516,7 +516,7 @@ async def main(a):
         check(perfect["next"] == "never-leave",
               "8 Revelry really makes its next action Never Leave (§18)", json.dumps(perfect))
         check(trans["phase"] == 2 and trans["guests"] == 2,
-              "the transition really brings both guests (§23)", json.dumps(trans))
+              "the transition really brings in the Strings and the Drum (§23)", json.dumps(trans))
 
         bad = registry_sources()
         check(not bad,
@@ -532,9 +532,9 @@ async def main(a):
         for enc_id, seed, turns, hp, label in [
             ("br-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
             ("br-scare-masque", 3, 40, 800, "the Grand Masque resolves a whole fight"),
-            ("br-scare-dance", 4, 40, 800, "the Eternal Dance resolves a whole fight"),
-            ("br-scare-host", 5, 40, 800, "the Velvet Host resolves a whole fight"),
-            ("br-boss", 6, 60, 900, "the Master of Revels resolves a whole fight"),
+            ("br-scare-dance", 4, 40, 800, "the Drapery Waltz resolves a whole fight"),
+            ("br-scare-host", 5, 40, 800, "the Ballroom Chandelier resolves a whole fight"),
+            ("br-boss", 6, 60, 900, "the Ballroom Gramophone resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

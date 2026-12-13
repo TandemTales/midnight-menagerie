@@ -105,64 +105,64 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-nursery-bark', [say('The Governess', 'Hold still, please. Not you. The thread.')], 'The Governess fusses over her thread.')],
   }),
 
-  'sleeping-quarters': region('sleeping-quarters', 'The Sleeping Quarters', 'The Bedframe Beast', {
+  'sleeping-quarters': region('sleeping-quarters', 'The Sleeping Quarters', 'The Thing Beneath', {
     arrival: scene('NR-sleeping-quarters-arrival', [
       'A bed pulls its curtains shut. Four enormous feet remain in view.',
       'One foot attempts to hide behind another. The bed wobbles.',
       say('jordan', 'We can give you a minute.'),
-      say('The Bedframe Beast', 'Nobody needs a minute. Nobody is here.'),
+      say('The Thing Beneath', 'Nobody needs a minute. Nobody is here.'),
     ], 'An enormous bed is trying very hard to hide.'),
     before: scene('NR-sleeping-quarters-before', [
-      say('The Bedframe Beast', 'Everything beneath me is safe. Everything beneath me stays.'),
+      say('The Thing Beneath', 'Everything beneath me is safe. Everything beneath me stays.'),
       'Its feet slide across the gaps around its curtains.',
       say('mateo', 'Do the feet know we can see them?'),
-      say('The Bedframe Beast', 'The feet are a separate matter.'),
-    ], 'The Bedframe Beast blocks the gaps around its hiding place.'),
+      say('The Thing Beneath', 'The feet are a separate matter.'),
+    ], 'The Thing Beneath blocks the gaps around its hiding place.'),
     after: scene('NR-sleeping-quarters-after', [
       'The bed settles. A small paw pulls at the curtain from underneath.',
       'The Beast moves a foot aside and lowers the cord where the paw can reach it.',
       'The curtain opens a little, then closes again.',
-      say('The Bedframe Beast', 'An excellent hiding place. It works both ways.'),
+      say('The Thing Beneath', 'An excellent hiding place. It works both ways.'),
     ], 'The occupant can now open and close its own hiding place.'),
-    repeatBefore: scene('NR-sleeping-quarters-before-repeat', [say('The Bedframe Beast', 'The inside cord is still there. You may not inspect my feet.')], 'The curtain’s inside cord remains reachable.'),
+    repeatBefore: scene('NR-sleeping-quarters-before-repeat', [say('The Thing Beneath', 'The inside cord is still there. You may not inspect my feet.')], 'The curtain’s inside cord remains reachable.'),
     repeatAfter: scene('NR-sleeping-quarters-after-repeat', ['A paw draws the curtain closed. The Beast keeps its feet clear.'], 'The occupant controls its curtain.'),
     clues: [
       clue('NR-sleeping-quarters-clue-1', 'Cushions and wheels', ['Cushions beneath a smaller bed have worn sleeping hollows. Wheel tracks cross the gaps between them.'], ['The tracks end where the bed blocks the only way out.', say('maya', 'Nice cushions. Look where the wheels stop.')], 'The bed offered comfortable hiding, then blocked the route out.', undefined, true),
       clue('NR-sleeping-quarters-clue-2', 'The waking bell', ['A bedside bell has been wrapped in three soft socks.'], ['A little pawprint marks the bell’s handle. The socks muffle every ring.', say('samir', 'That is a very well-rested alarm.')], 'Someone could reach the bell, but its sound was muffled.'),
       clue('NR-sleeping-quarters-clue-3', 'The familiar hollow', ['A little sleeping hollow sits beside a much larger empty one.'], ['A toy is worn on the side facing the empty space. A fringe of blanket has been tucked around both hollows.', say('lena', 'Someone had a favourite side.')], 'Two sleeping hollows share one blanket. The toy faces the larger space.'),
     ],
-    barks: [scene('NR-sleeping-quarters-bark', [say('The Bedframe Beast', 'Boo. With feeling.')], 'The bed attempts a grand scare.')],
+    barks: [scene('NR-sleeping-quarters-bark', [say('The Thing Beneath', 'Boo. With feeling.')], 'The bed attempts a grand scare.')],
   }),
 
-  'kitchens-cellars': region('kitchens-cellars', 'The Kitchens and Cellars', 'The Confectioner', {
+  'kitchens-cellars': region('kitchens-cellars', 'The Kitchens and Cellars', 'The Oven Maw', {
     arrival: scene('NR-kitchens-cellars-arrival', [
-      'A kitchen imp tries to stir with an iced spoon. The icing comes off.',
+      'The Dish Stack tries to stir with an iced spoon. The icing comes off.',
       'It fetches a replacement. That spoon has sprinkles.',
       say('eli', 'We may need to rescue the cutlery.'),
     ], 'The kitchen has improved its spoons until they barely work.'),
     before: scene('NR-kitchens-cellars-before', [
-      say('The Confectioner', 'Nothing is finished while I can add something.'),
+      say('The Oven Maw', 'Nothing is finished while I can add something.'),
       'It puts a cherry on the Recipe Board. The cherry rolls off.',
       say('priya', 'Does anything here get to be finished?'),
-      say('The Confectioner', 'Stay there. You haven’t had your icing.'),
-    ], 'The Confectioner keeps changing things without asking whether they need changing.'),
+      say('The Oven Maw', 'Stay there. You haven’t had your icing.'),
+    ], 'The Oven Maw keeps changing things without asking whether they need changing.'),
     after: scene('NR-kitchens-cellars-after', [
-      'The Confectioner finds one plain spoon beneath the board.',
-      say('The Confectioner', 'I could improve—'),
+      'The Oven Maw finds one plain spoon beneath the board.',
+      say('The Oven Maw', 'I could improve—'),
       'It tries the spoon. The spoon works. It sets the icing bag down.',
-      say('The Confectioner', 'Keep this one. We may need to stir something.'),
-    ], 'The Confectioner keeps a useful spoon plain.'),
-    repeatBefore: scene('NR-kitchens-cellars-before-repeat', [say('The Confectioner', 'The plain spoon is safe. The rest of the kitchen remains a work in progress.')], 'The Confectioner has kept the useful plain spoon.'),
-    repeatAfter: scene('NR-kitchens-cellars-after-repeat', ['The Confectioner places the plain spoon well away from the sprinkles.'], 'The spoon remains useful.'),
+      say('The Oven Maw', 'Keep this one. We may need to stir something.'),
+    ], 'The Oven Maw keeps a useful spoon plain.'),
+    repeatBefore: scene('NR-kitchens-cellars-before-repeat', [say('The Oven Maw', 'The plain spoon is safe. The rest of the kitchen remains a work in progress.')], 'The Oven Maw has kept the useful plain spoon.'),
+    repeatAfter: scene('NR-kitchens-cellars-after-repeat', ['The Oven Maw places the plain spoon well away from the sprinkles.'], 'The spoon remains useful.'),
     clues: [
       clue('NR-kitchens-cellars-clue-1', 'Two empty dishes', ['A feeding tray holds two empty dishes: USUAL FOOD and SPECIAL TREAT.'], ['A note says ACCEPTED BOTH. THEREFORE HAPPY TO REMAIN.', say('samir', 'I like snacks in lots of places. I don’t live in all of them.')], 'The kitchen treated eating as agreement to stay.'),
       clue('NR-kitchens-cellars-clue-2', 'The uncoated bowl', ['Five bowls shine with new glaze. A sixth has a worn patch on its rim.'], ['Only the worn bowl has been pulled close to a sleeping mat.', say('amina', 'That one is being used.')], 'A resident preferred the familiar bowl over the new ones.'),
       clue('NR-kitchens-cellars-clue-3', 'One more improvement', ['A recipe begins with a simple bowl of soup. Additions run down the page and onto the table.'], ['At the bottom, somebody drew a spoon. It has a question mark beside it.', say('eli', 'I think the soup wants its spoon back.')], 'The recipe kept expanding without checking whether it could still be eaten.'),
     ],
-    barks: [scene('NR-kitchens-cellars-bark', [say('The Confectioner', 'A triumph. Bring a bigger plate.')], 'The Confectioner admires its own work.')],
+    barks: [scene('NR-kitchens-cellars-bark', [say('The Oven Maw', 'A triumph. Bring a bigger plate.')], 'The Oven Maw admires its own work.')],
   }),
 
-  greenhouse: region('greenhouse', 'The Impossible Greenhouse', 'The Carnivorous Conservatory', {
+  greenhouse: region('greenhouse', 'The Impossible Greenhouse', 'The Living Conservatory', {
     arrival: scene('NR-greenhouse-arrival', [
       'A watering can leans toward a dry pot. A vine gently turns the pot away.',
       'The can goes around the other side. The pot turns again.',
@@ -190,65 +190,65 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-greenhouse-bark', ['Every leaf turns toward the room’s remaining space.'], 'The Conservatory crowds the room.')],
   }),
 
-  graveyard: region('graveyard', 'The Mansion Graveyard', 'The Groundskeeper of Names', {
+  graveyard: region('graveyard', 'The Mansion Graveyard', 'The Weeping Monument', {
     arrival: scene('NR-graveyard-arrival', [
       'A solemn little stone reads HERE RESTS THE RAKE. Beneath it: UNTIL NEEDED.',
       'A rake leans comfortably beside the stone.',
       say('samir', 'My tools just get a corner.'),
-    ], 'The Groundskeeper gives even a resting rake a careful place.'),
+    ], 'The Weeping Monument gives even a resting rake a careful place.'),
     before: scene('NR-graveyard-before', [
-      'The Groundskeeper polishes a plaque headed WENT HOME.',
-      say('The Groundskeeper of Names', 'If I stop tending names, they may be forgotten.'),
-      'He keeps polishing until his own reflection appears between the letters.',
-      say('The Groundskeeper of Names', 'Another name to keep an eye on.'),
-    ], 'The Groundskeeper fears forgetting those who are gone.'),
+      'The Weeping Monument polishes a plaque headed WENT HOME.',
+      say('The Weeping Monument', 'If I stop tending names, they may be forgotten.'),
+      'It keeps polishing until its own reflection appears between the letters.',
+      say('The Weeping Monument', 'Another name to keep an eye on.'),
+    ], 'The Weeping Monument fears forgetting those who are gone.'),
     after: scene('NR-graveyard-after', [
-      'The Groundskeeper opens a book at WENT HOME. A paw-shaped smudge covers part of a page.',
-      say('The Groundskeeper of Names', 'This one always sat on my writing.'),
-      'He starts to polish the smudge, then moves the cloth away.',
-      say('The Groundskeeper of Names', 'That part can stay.'),
-    ], 'The Groundskeeper remembers an animal who went home, and preserves its familiar pawprint.'),
-    repeatBefore: scene('NR-graveyard-before-repeat', ['A ribbon still marks WENT HOME. The Groundskeeper sets the book safely aside.'], 'The Groundskeeper keeps the departed animal’s record.'),
-    repeatAfter: scene('NR-graveyard-after-repeat', ['He dusts around the little pawprint.'], 'The familiar smudge remains.'),
+      'The Weeping Monument opens a book at WENT HOME. A paw-shaped smudge covers part of a page.',
+      say('The Weeping Monument', 'This one always sat on my writing.'),
+      'It starts to polish the smudge, then moves the cloth away.',
+      say('The Weeping Monument', 'That part can stay.'),
+    ], 'The Weeping Monument remembers an animal who went home, and preserves its familiar pawprint.'),
+    repeatBefore: scene('NR-graveyard-before-repeat', ['A ribbon still marks WENT HOME. The Weeping Monument sets the book safely aside.'], 'The Weeping Monument keeps the departed animal’s record.'),
+    repeatAfter: scene('NR-graveyard-after-repeat', ['It dusts around the little pawprint.'], 'The familiar smudge remains.'),
     clues: [
       clue('NR-graveyard-clue-1', 'Old memorials', ['Flowers and low benches surround stones for animals who died long ago.'], ['These stones do not bear the missing pets’ names. A fresh paw trail continues past them toward the House.'], 'The memorials remember older animals; the current search continues beyond them.'),
       clue('NR-graveyard-clue-2', 'Kept after goodbye', ['A name plaque has been polished beneath the words WENT HOME.'], ['The polish is recent. Going home did not remove the name from the wall.', say('lena', 'Still there.')], 'An animal’s name was kept after it left.'),
       clue('NR-graveyard-clue-3', 'The flower carrier', ['A little watering vessel is balanced beside a row of flowers. A trail of wet dots ends beneath a bench.'], ['A resident has left it there for another visitor. The flowers nearest the bench are well watered.'], 'Someone has made tending these memories easier to share.'),
     ],
-    barks: [scene('NR-graveyard-bark', [say('The Groundskeeper of Names', 'I remember the small names, too.')], 'The Groundskeeper remains intent on remembering.')],
+    barks: [scene('NR-graveyard-bark', [say('The Weeping Monument', 'I remember the small names, too.')], 'The Weeping Monument remains intent on remembering.')],
   }),
 
-  'study-library': region('study-library', 'The Grand Study and Library', 'The Archivist', {
+  'study-library': region('study-library', 'The Grand Study and Library', 'The Librarian’s Desk', {
     arrival: scene('NR-study-library-arrival', [
       'A quill labels a stack TOO MANY BOOKS. It opens a new book called Labels I Have Made.',
       'A second quill starts a book about the first quill.',
       say('priya', 'We should leave before they need a sequel.'),
     ], 'The Library keeps producing more records of its own records.'),
     before: scene('NR-study-library-before', [
-      say('The Archivist', 'Your request has been filed.'),
+      say('The Librarian’s Desk', 'Your request has been filed.'),
       'They check a drawer marked THINGS THAT WILL WAIT. It will not quite close.',
       say('samir', 'That drawer looks impatient.'),
-      say('The Archivist', 'A popular category.'),
-    ], 'The Archivist has filed requests where they can wait indefinitely.'),
+      say('The Librarian’s Desk', 'A popular category.'),
+    ], 'The Librarian’s Desk has filed requests where they can wait indefinitely.'),
     after: scene('NR-study-library-after', [
-      'The Archivist empties a drawer and writes I WAS WRONG on its front.',
-      say('The Archivist', 'A small drawer should—'),
+      'The Librarian’s Desk empties a drawer and writes I WAS WRONG on its front.',
+      say('The Librarian’s Desk', 'A small drawer should—'),
       'They look at the pile of unanswered return requests.',
-      say('The Archivist', 'A cupboard.'),
+      say('The Librarian’s Desk', 'A cupboard.'),
       'The requests move into the outgoing tray. It needs a second tray.',
-    ], 'The Archivist moves return requests out of storage and into the outgoing tray.'),
+    ], 'The Librarian’s Desk moves return requests out of storage and into the outgoing tray.'),
     repeatBefore: scene('NR-study-library-before-repeat', [
       'The outgoing requests remain in their tray. A tower of unsorted books has filled the aisle.',
-      say('The Archivist', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
+      say('The Librarian’s Desk', 'Mind the books. No, those are not steps. They are awaiting shelves.'),
       'They stretch a red ribbon across the remaining gap.',
-    ], 'The return requests remain outgoing. The Archivist now blocks an aisle crowded with unsorted books.'),
-    repeatAfter: scene('NR-study-library-after-repeat', ['The Archivist adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
+    ], 'The return requests remain outgoing. The Librarian’s Desk now blocks an aisle crowded with unsorted books.'),
+    repeatAfter: scene('NR-study-library-after-repeat', ['The Librarian’s Desk adds another shelf to the cupboard of corrected mistakes.'], 'The corrections remain part of the record.'),
     clues: [
       clue('NR-study-library-clue-1', 'A circle of cards', ['One card says HAS A FAMILY: SEE LOST. A second says LOST: SEE ARRIVED ALONE.'], ['ARRIVED ALONE points back to HAS A FAMILY. There is no card for RETURN.', say('maya', 'Read them in the other direction. Same circle.')], 'The filing system sends evidence of a family back into the lost category.'),
       clue('NR-study-library-clue-2', 'The reply in the seam', ['A folded letter says PLEASE RETURN OUR ANIMAL. Something is tucked into its seam.'], ['The tucked note reads HOME CONFIRMED. It has never been attached to the request.'], 'A confirmed home was recorded separately from the unanswered request.', undefined, true),
       clue('NR-study-library-clue-3', 'The repair shelf', ['A book with a crooked spine has a carefully mended cover. Its crooked spine remains.'], ['A repair note says OPENED COMFORTABLY. NO FURTHER WORK.', say('eli', 'I want to meet whoever fixed this.')], 'A repair was completed without making the book identical to its neighbours.'),
     ],
-    barks: [scene('NR-study-library-bark', [say('The Archivist', 'Upset. Very upset. I need another divider.')], 'The Archivist attempts to file an emotion.')],
+    barks: [scene('NR-study-library-bark', [say('The Librarian’s Desk', 'Upset. Very upset. I need another divider.')], 'The Librarian’s Desk attempts to file an emotion.')],
   }),
 
   'attic-observatory': region('attic-observatory', 'The Moonlit Attic and Observatory', 'The Watcher in the Rafters', {
@@ -367,69 +367,69 @@ export const NARRATIVE_REGIONS = Object.freeze({
         ],recap:'The lantern’s metal loops make the rabbit-shaped shadow. The shade can reproduce the ears without an animal inside.'},
       }),
       clue('NR-lampworks-clue-2', 'The covered hooks', ['Two rows of hooks are marked OUT and BACK. A board covers OUT.'], ['The board reads SAFER HERE. Worn patches show that both rows were once used.'], 'Lamps were once lent out and returned; the outgoing hooks were later covered.', undefined, true),
-      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A Lamp Moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
+      clue('NR-lampworks-clue-3', 'The moth’s appointment', ['A pale moth circles a lamp marked CIRCLING BY APPOINTMENT.'], ['It lands on APPOINTMENT, eats a neat hole, and resumes its circuit.', say('lena', 'Approved.')], 'The moth has dealt with the paperwork in its own way.'),
     ],
     barks: [scene('NR-lampworks-bark', [say('The Lamplighter', 'One light. Mine to hold.')], 'The Lamplighter clings to its light.')],
   }),
 
-  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Master of Revels', {
+  ballroom: region('ballroom', 'The Ballroom and Velvet Suites', 'The Ballroom Gramophone', {
     arrival: scene('NR-ballroom-arrival', [
-      'A Party Phantom practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
+      'A ghostly guest practises waving goodbye. Each time it reaches “good—”, a curtain drops in front of it.',
       'The phantom tries waving around the curtain.',
       say('samir', 'Try waving underneath. The curtain’s bad at underneath.'),
     ], 'The party has elaborate curtains and difficulty ending.'),
     before: scene('NR-ballroom-before', [
-      say('The Master of Revels', 'Your chairs have been expecting you.'),
+      say('The Ballroom Gramophone', 'Your chairs have been expecting you.'),
       'The chairs bow. One bows too far and needs help from a footstool.',
-      say('The Master of Revels', 'After our farewell banquet: the after-farewell banquet!'),
+      say('The Ballroom Gramophone', 'After our farewell banquet: the after-farewell banquet!'),
       say('samir', 'I see why the chairs are tired.'),
-    ], 'The Master plans another party whenever guests might leave.'),
+    ], 'The Gramophone plans another party whenever guests might leave.'),
     after: scene('NR-ballroom-after', [
-      'A Party Phantom lowers its empty plate. The Master catches the serving tray before it follows.',
-      say('The Master of Revels', 'A tiny farewell flourish?'),
+      'A ghostly guest lowers its empty plate. The Gramophone\'s horn turns and stops the serving tray before it follows.',
+      say('The Ballroom Gramophone', 'A tiny farewell flourish?'),
       'The guest waves once and takes its coat into another hall of the House.',
-      'The Master waves once. It puts down the baton before an encore can begin.',
-    ], 'A guest leaves the Ballroom for another hall. The Master lets that visit end.'),
-    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Master of Revels', 'The after-after-farewell banquet. I am working on the name.')], 'The Master has prepared another banquet.'),
-    repeatAfter: scene('NR-ballroom-after-repeat', ['The Master stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
+      'The Gramophone turns its horn once, as a wave. It lifts the needle before an encore can begin.',
+    ], 'A guest leaves the Ballroom for another hall. The Gramophone lets that visit end.'),
+    repeatBefore: scene('NR-ballroom-before-repeat', [say('The Ballroom Gramophone', 'The after-after-farewell banquet. I am working on the name.')], 'The Gramophone has prepared another banquet.'),
+    repeatAfter: scene('NR-ballroom-after-repeat', ['The Gramophone stops a tray from following a departing guest into the hall.'], 'This party visit is allowed to finish.'),
     clues: [
       clue('NR-ballroom-clue-1', 'A coat ticket', ['A ticket says COAT RECEIVED. There is more writing on the back.'], ['The back says GUEST WILL REMAIN. The ticket records no answer from the guest.', say('samir', 'That is asking a lot of a coat.')], 'The ticket tries to turn a small service into permanent residence.'),
       clue('NR-ballroom-clue-2', 'One short dance', ['A score called ONE SHORT DANCE spills from its stand into a basket.'], ['Forty-seven extra endings have been attached. Each says AGAIN.', say('priya', 'The first version had a better schedule.')], 'The short dance was extended whenever it could have ended.'),
       clue('NR-ballroom-clue-3', 'A quiet corner', ['Two dancing shoes rest neatly beneath a chair. The music continues elsewhere.'], ['Their toes point toward a comfortable empty space. The shoes have stopped moving.'], 'A resident can enjoy the party and still need a break.'),
     ],
-    barks: [scene('NR-ballroom-bark', [say('The Master of Revels', 'Endings are so undercatered.')], 'The Master would like the party to continue.')],
+    barks: [scene('NR-ballroom-bark', [say('The Ballroom Gramophone', 'Endings are so undercatered.')], 'The Gramophone would like the party to continue.')],
   }),
 
-  crypt: region('crypt', 'The Crypt and Ossuary', 'The Bone Curator', {
+  crypt: region('crypt', 'The Crypt and Ossuary', 'The Coffin Bearers', {
     arrival: scene('NR-crypt-arrival', [
-      'A sign says PLEASE DO NOT MOVE THE EXHIBITS. A loose bone hops past carrying the sign.',
+      'A sign says PLEASE DO NOT MOVE THE COFFINS. A loose hand scuttles past carrying the sign.',
       say('jordan', 'That one is in charge of not moving.'),
       'The sign is keeping up as best it can.',
-    ], 'The exhibits do not always follow their own instructions.'),
+    ], 'The crypt does not always follow its own instructions.'),
     before: scene('NR-crypt-before', [
-      'The Curator reaches for its knee. Its elbow lifts instead.',
-      say('The Bone Curator', 'Ah. Connected the enthusiastic one.'),
+      'The front bearer steps left. The back bearer steps right instead.',
+      say('The Coffin Bearers', 'Ah. Out of step again.'),
       say('jordan', 'Can you do that again?'),
-      say('The Bone Curator', 'No demonstrations. Everyone hold their proper pose.'),
-      'It spreads its arms across the way onward. One bends upward, but the other holds firm.',
-    ], 'The Curator blocks the way and insists on proper poses, despite its own mixed-up joints.'),
+      say('The Coffin Bearers', 'No demonstrations. Everyone keep in step.'),
+      'They swing the coffin across the way onward. One end dips, but the other holds firm.',
+    ], 'The Bearers block the way and insist on keeping step, despite their own mixed-up feet.'),
     after: scene('NR-crypt-after', [
-      'A curved spring keeps bouncing out of a straight groove between two display bones.',
-      'The Curator reaches to stretch it, then notices how neatly the curl fits beneath its own arched ribs.',
-      say('The Bone Curator', 'Ah. Room at the ribs. Keep the bend.'),
-      'It moves the display bones into an arch. The spring settles beneath them, still curled.',
-    ], 'The Curator changes the display to fit the spring’s curl, instead of forcing the spring straight.'),
-    repeatBefore: scene('NR-crypt-before-repeat', [say('The Bone Curator', 'Ribs ready. Knees forward. Elbow... do your best.')], 'The Curator prepares its own arrangement without changing the curled spring.'),
-    repeatAfter: scene('NR-crypt-after-repeat', ['The Curator checks the space beneath the display bones. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
+      'A curved spring keeps bouncing out of a straight groove along the side of the coffin.',
+      'The Bearers reach to stretch it, then notice how neatly the curl fits beneath the coffin’s arched lid.',
+      say('The Coffin Bearers', 'Ah. Room under the lid. Keep the bend.'),
+      'They tilt the lid into an arch. The spring settles beneath it, still curled.',
+    ], 'The Bearers make room for the spring’s curl, instead of forcing the spring straight.'),
+    repeatBefore: scene('NR-crypt-before-repeat', [say('The Coffin Bearers', 'Handles ready. Front foot forward. Back foot... do your best.')], 'The Bearers prepare their own procession without changing the curled spring.'),
+    repeatAfter: scene('NR-crypt-after-repeat', ['The Bearers check the space beneath the coffin lid. The spring gives one comfortable bounce.'], 'The spring still has room for its curl.'),
     clues: [
-      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Curator tends every drawer, including the names of animals who went home.'),
+      clue('NR-crypt-clue-1', 'Three drawers of names', ['Name drawers are marked RETURNED HOME, STILL HERE and UNKNOWN.'], ['All three handles shine with fresh polish. A soft cloth rests across the dividers.'], 'The Bearers tend every drawer, including the names of animals who went home.'),
       clue('NR-crypt-clue-2', 'Room for a curl', ['A straight tail diagram hangs over a little curved resting hollow.'], ['The hollow is worn smooth along its curl. A straight tail would not fit it.'], 'The real resting place does not match the preferred diagram.'),
       clue('NR-crypt-clue-3', 'A careful brush', ['A soft brush clears dust from a worn nameplate.'], ['It follows the crooked letters instead of painting new ones over them.', say('amina', 'Careful work.')], 'The brush preserves the original name rather than replacing it.'),
     ],
-    barks: [scene('NR-crypt-bark', [say('The Bone Curator', 'That knee is dancing without me.')], 'The Curator struggles to keep its own arrangement together.')],
+    barks: [scene('NR-crypt-bark', [say('The Coffin Bearers', 'That foot is marching without me.')], 'The Bearers struggle to keep their own procession together.')],
   }),
 
-  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Gardener of Rot', {
+  'hedge-maze': region('hedge-maze', 'The Withered Hedge Maze', 'The Dead Fountain', {
     arrival: scene('NR-hedge-maze-arrival', [
       'A sign says REST BENCH. Below it: CURRENTLY A MUSHROOM. SMALL BREAKS ONLY.',
       'A tiny cushion rests on the mushroom.',
@@ -451,75 +451,75 @@ export const NARRATIVE_REGIONS = Object.freeze({
     repeatAfter: scene('NR-hedge-maze-after-repeat', ['The Gardener repairs its glove before reaching for the compost.'], 'The glove stays a glove.'),
     clues: [
       clue('NR-hedge-maze-clue-1', 'The clear bowl', ['Mushrooms surround a little bowl, but its rim has been pushed clear.'], ['Fine quill marks lead to the rim. Several bent mushrooms have begun growing upright again.'], 'A visitor has repeatedly cleared the way to this bowl.'),
-      clue('NR-hedge-maze-clue-2', 'An old button', ['A Wilted Scarecrow’s coat has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'The scarecrow keeps repairing something it values.'),
+      clue('NR-hedge-maze-clue-2', 'An old button', ['An old gardening coat, hung on the Rake Poltergeist’s tool hook, has one button held by five different threads.'], ['The newest thread goes around the old button, not through a replacement.', say('eli', 'That button’s doing five threads’ worth of staying.')], 'Whoever wears that coat keeps repairing something it values.'),
       clue('NR-hedge-maze-clue-3', 'A path under the growth', ['New roots cross an old stepping stone. A little trail curves around them.'], ['The trail still ends at the same small resting hollow. The resident has changed its route, not its destination.'], 'New growth has not erased an old preference.'),
     ],
     barks: [scene('NR-hedge-maze-bark', [say('The Gardener of Rot', 'Old leaves. New growth. Nothing wasted!')], 'The Gardener finds another use for old leaves.')],
   }),
 
-  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Whisper Warden', {
+  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Man in the Walls', {
     arrival: scene('NR-secret-passages-arrival', [
       'A plaque says SECRET PASSAGE. A second says PLEASE DO NOT READ THE FIRST PLAQUE.',
       'A tiny curtain tries to cover both plaques. It is too short.',
       say('mateo', 'An unusually well-advertised secret.'),
     ], 'The secret passage has conspicuous signs.'),
     before: scene('NR-secret-passages-before', [
-      say('The Whisper Warden', 'You did not find this room.'),
-      'The speaking tubes repeat “room, room, ROOM.” The Warden spreads its coat across the loudest one.',
-      say('The Whisper Warden', 'Inside voices! All of you!'),
+      say('The Man in the Walls', 'You did not find this room.'),
+      'The speaking tubes repeat “room, room, ROOM.” The Man in the Walls flattens itself across the loudest one.',
+      say('The Man in the Walls', 'Inside voices! All of you!'),
       say('mateo', 'Would it help if I whispered it?'),
-    ], 'The Warden tries to conceal a room while its tubes broadcast every word.'),
+    ], 'The Man in the Walls tries to conceal a room while its tubes broadcast every word.'),
     after: scene('NR-secret-passages-after', [
       'A small resident taps a speaking tube. Three taps clatter from every tube in the wall. The resident covers its ears.',
-      'The Warden lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
+      'The Man in the Walls lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
       'Only the nook answers: three soft taps. The other tubes stay quiet.',
-      say('The Whisper Warden', 'I could repeat that for—oh. You heard.'),
-    ], 'The resident chooses which tube receives its call. The Warden stops sending every sound everywhere.'),
-    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Whisper Warden', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Warden prepares without changing the resident’s route switch.'),
-    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Warden begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
+      say('The Man in the Walls', 'I could repeat that for—oh. You heard.'),
+    ], 'The resident chooses which tube receives its call. The Man in the Walls stops sending every sound everywhere.'),
+    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Man in the Walls', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Man in the Walls prepares without changing the resident’s route switch.'),
+    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Man in the Walls begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
     clues: [
       clue('NR-secret-passages-clue-1', 'Only one handle', ['A screen marked PRIVACY has a handle facing the corridor.'], ['Its inner face is smooth. Whoever waits behind it cannot choose when to open it.'], 'The screen gives the watcher control rather than the hidden occupant.'),
       clue('NR-secret-passages-clue-2', 'A repeating call', ['A speaking tube says “Come here!” Then exactly the same “Come here!” again.'], ['Its small plate reads RECORDED CALL. A wheel turns with each repetition.', say('mateo', 'The voice travelled. We still need to find the speaker.')], 'A recording does not prove the original speaker is nearby.'),
       clue('NR-secret-passages-clue-3', 'A key offered badly', ['A Key Snatcher raises a key toward you.'], ['It uses the key to scratch its nose, then tucks it away.', say('samir', 'I nearly thanked your face.')], 'The Key Snatcher has not offered a key.'),
     ],
-    barks: [scene('NR-secret-passages-bark', [say('The Whisper Warden', 'A secret exit for my secret exit.')], 'The Warden is preoccupied with hidden ways.')],
+    barks: [scene('NR-secret-passages-bark', [say('The Man in the Walls', 'A secret exit for my secret exit.')], 'The Man in the Walls is preoccupied with hidden ways.')],
   }),
 
-  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Drowned Matron', {
+  bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Grand Bath', {
     arrival: scene('NR-bathhouse-arrival', [
       'A tiny puddle slips into a bath slipper. The slipper squeaks. Its empty partner squeaks back.',
       say('amina', 'They have started without any feet.'),
       'It appears to be a very small conversation.',
     ], 'The slippers discuss a small puddle.'),
     before: scene('NR-bathhouse-before', [
-      say('The Drowned Matron', 'A warm towel. You may leave when you are calm enough.'),
-      'She lays the towel beside the closed way onward.',
+      say('The Grand Bath', 'A warm towel. You may leave when you are calm enough.'),
+      'A towel lifts off its rail and lays itself beside the closed way onward.',
       say('amina', 'I can be worried and still know where I want to go.'),
-      say('The Drowned Matron', 'Then perhaps a second towel.'),
-    ], 'The Matron makes calmness a condition for leaving.'),
+      say('The Grand Bath', 'Then perhaps a second towel.'),
+    ], 'The Grand Bath makes calmness a condition for leaving.'),
     after: scene('NR-bathhouse-after', [
-      'The Matron sets a towel within a little Puddle Spirit’s reach. The spirit rests beside it, not on it.',
-      say('The Drowned Matron', 'Beside is also an option.'),
-      'She leaves the towel there. Her hand stays out of the spirit’s way.',
-    ], 'The Matron lets the spirit rest beside the offered towel.'),
-    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Drowned Matron', 'One towel. I am listening before choosing the second.')], 'The Matron waits before prescribing more comfort.'),
-    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Matron puts one towel within reach, then waits.'], 'The towel remains an offer.'),
+      'The Grand Bath sets a towel within a little Drain Shade’s reach. The spirit rests beside it, not on it.',
+      say('The Grand Bath', 'Beside is also an option.'),
+      'It leaves the towel there. The hand in the water stays out of the spirit’s way.',
+    ], 'The Grand Bath lets the spirit rest beside the offered towel.'),
+    repeatBefore: scene('NR-bathhouse-before-repeat', [say('The Grand Bath', 'One towel. I am listening before choosing the second.')], 'The Grand Bath waits before prescribing more comfort.'),
+    repeatAfter: scene('NR-bathhouse-after-repeat', ['The Grand Bath puts one towel within reach, then waits.'], 'The towel remains an offer.'),
     clues: [
       clue('NR-bathhouse-clue-1', 'The moving line', ['A practice chart says READY TO LEAVE. Its line has been moved higher three times.'], ['Each old line is marked ALMOST. Nothing says who may stop moving the line.'], 'The leaving standard has changed whenever someone approached it.'),
       clue('NR-bathhouse-clue-2', 'A dry nook', ['A dry nook beside the rain holds a folded towel. Its opening is wide.'], ['A little trail goes in, rests on the towel, then continues out.', say('priya', 'Dry towel, open door. Two good details.')], 'The nook has sheltered a visitor without blocking departure.'),
-      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Soap Sprite polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Soap Sprite’s inspection has become its own task.'),
+      clue('NR-bathhouse-clue-3', 'Two inspectors', ['A Towel Caddy polishes a spotless tile. Its reflection polishes back.'], ['Both pause to inspect the work. Both begin again.', say('eli', 'Twice the inspectors. Same tile.')], 'The Towel Caddy’s inspection has become its own task.'),
     ],
-    barks: [scene('NR-bathhouse-bark', ['The Matron gathers her towels closer.'], 'The Matron keeps her supplies close.')],
+    barks: [scene('NR-bathhouse-bark', ['The Grand Bath gathers its towels closer.'], 'The Grand Bath keeps its supplies close.')],
   }),
 
-  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Kennelmaster', {
+  kennels: region('kennels', 'The Kennels and Animal Ward', 'The Restraint Frame', {
     arrival: scene('NR-kennels-arrival', [
       'A care tray presents a soft ball, a squeaky mouse and a velvet fish. A ward animal chooses their cardboard divider.',
       'The tray turns the fish around, hoping the other side might help.',
       say('priya', 'The divider wins. Don’t improve it.'),
     ], 'The resident prefers a simple object to the elaborate toys.'),
     before: scene('NR-kennels-before', [
-      'The Kennelmaster adjusts a blanket corner before lifting its keys.',
+      'The Kennelmaster tucks a blanket corner into the Restraint Frame before lifting its keys.',
       say('The Kennelmaster', 'Tell me nothing bad can happen outside. Then I can let them go.'),
       say('priya', 'Nobody can promise that.'),
       'The keys remain on the Kennelmaster’s side of the gate.',
@@ -539,60 +539,60 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-kennels-bark', [say('The Kennelmaster', 'I have everything ready. Why is that not enough?')], 'The Kennelmaster struggles with an answer care cannot supply alone.')],
   }),
 
-  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest King', {
+  'pumpkin-grounds': region('pumpkin-grounds', 'The Moon Courtyard and Pumpkin Grounds', 'The Harvest Effigy', {
     arrival: scene('NR-pumpkin-grounds-arrival', [
       'A little crown sits on a prize pumpkin. A frog sits inside the crown. A smaller crown waits beside the frog.',
       say('maya', 'We are going to run out of crowns.'),
       'The frog ignores its promotion.',
     ], 'The frog has found a use for the royal display that nobody planned.'),
     before: scene('NR-pumpkin-grounds-before', [
-      say('The Harvest King', 'You arrive precisely when expected.'),
+      say('The Harvest Effigy', 'You arrive precisely when expected.'),
       'It turns a calendar around. Every square says VISITORS.',
       say('maya', 'Accurate. Not useful.'),
-      say('The Harvest King', 'Everything has a proper moment. I decide it.'),
-    ], 'The Harvest King wants to decide when every living thing is ready.'),
+      say('The Harvest Effigy', 'Everything has a proper moment. I decide it.'),
+    ], 'The Harvest Effigy wants to decide when every living thing is ready.'),
     after: scene('NR-pumpkin-grounds-after', [
-      'The King kneels by a planting marker. A frog slips into the pond.',
-      say('The Harvest King', 'Frog? Pumpkin-frog? I cannot finish the label.'),
+      'The Effigy kneels by a planting marker. A frog slips into the pond.',
+      say('The Harvest Effigy', 'Frog? Pumpkin-frog? I cannot finish the label.'),
       'It crosses out HARVEST DATE and writes POND THIS WAY. The frog is already there.',
-      say('The Harvest King', 'An early success.'),
-    ], 'The King replaces an animal’s harvest label with a useful direction.'),
-    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest King', 'Visitors. Precisely as the calendar foretold.')], 'The King’s calendar still predicts visitors every day.'),
-    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The King points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
+      say('The Harvest Effigy', 'An early success.'),
+    ], 'The Effigy replaces an animal’s harvest label with a useful direction.'),
+    repeatBefore: scene('NR-pumpkin-grounds-before-repeat', [say('The Harvest Effigy', 'Visitors. Precisely as the calendar foretold.')], 'The Effigy’s calendar still predicts visitors every day.'),
+    repeatAfter: scene('NR-pumpkin-grounds-after-repeat', ['The Effigy points the pond sign toward the water. The frog pays it no attention.'], 'The sign offers a direction without deciding for the frog.'),
     clues: [
       clue('NR-pumpkin-grounds-clue-1', 'Frog ready', ['A calendar says FROG READY. Small damp footprints cross the page.'], ['The footprints continue beyond the calendar toward the pond.', say('maya', 'Try putting the calendar in the pond. Then you’ll agree.')], 'The frog followed its own route rather than the calendar.'),
       clue('NR-pumpkin-grounds-clue-2', 'Three good stages', ['A seed, a sprout and a ripe pumpkin share a garden bed.'], ['Each is labelled GROWING WELL. No stage has been crossed out.', say('amina', 'Room for all three.')], 'Different growth stages can all be healthy.'),
       clue('NR-pumpkin-grounds-clue-3', 'The smallest harvest', ['A garden mouse sorts seeds beside a huge prize pumpkin. One pile is much smaller than the others.'], ['The mouse eats from the small pile, then pushes the giant pumpkin seed away with both paws.', say('jordan', 'I could move that for—never mind. You’ve got it.')], 'The mouse chooses small seeds and moves an unwanted large one aside.'),
     ],
-    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest King', 'That is not in my almanac.')], 'The King’s plans have met an exception.')],
+    barks: [scene('NR-pumpkin-grounds-bark', [say('The Harvest Effigy', 'That is not in my almanac.')], 'The Effigy’s plans have met an exception.')],
   }),
 
-  heart: region('heart', 'The Heart of the House', 'The Keeper', {
+  heart: region('heart', 'The Heart of the House', 'The Heart', {
     arrival: scene('NR-heart-arrival', [
       'The Heart is warm and quiet. Bowls are clean. Blankets are folded.',
       'A small window lets light fall across an empty resting place.',
     ], 'The Heart provides real comfort.'),
     before: scene('NR-heart-before', [
-      'The Keeper reaches toward the lock. The whole wall draws tight.',
-      say('The Keeper', 'One open door. That is all it would take.'),
+      'The Heart reaches toward the lock. The whole wall draws tight.',
+      say('The Heart', 'One open door. That is all it would take.'),
       'Your Companion stands with you. The pets remain safely away from the Scuffle.',
-    ], 'The House gave real care, knew some animals had homes, and refused departure. The Keeper embodies its protective instinct. Pets stay outside the Scuffle.'),
+    ], 'The House gave real care, knew some animals had homes, and refused departure. The Heart embodies its protective instinct. Pets stay outside the Scuffle.'),
     after: scene('NR-heart-after', [
-      'The Keeper’s hands stop reaching for the locks. The House grows quiet.',
+      'The Heart’s hands stop reaching for the locks. The House grows quiet.',
       'A way onward opens. Nothing is pushed through it.',
-      say('The Keeper', 'I must let them answer.'),
-    ], 'The Keeper lowers its hands. The way onward opens, and nobody is pushed through.'),
+      say('The Heart', 'I must let them answer.'),
+    ], 'The Heart lowers its hands. The way onward opens, and nobody is pushed through.'),
     repeatBefore: scene('NR-heart-before-repeat', [
-      say('The Keeper', 'The same fear. The same rule. I still do not know how to let go.'),
-      'The walls tighten with the Keeper’s hands. The pets remain safely away from the Scuffle.',
-    ], 'The Keeper still enforces the House’s rule. Pets do not fight.'),
-    repeatAfter: scene('NR-heart-after-repeat', ['The Keeper lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
+      say('The Heart', 'The same fear. The same rule. I still do not know how to let go.'),
+      'The walls tighten with the Heart’s hands. The pets remain safely away from the Scuffle.',
+    ], 'The Heart still enforces the House’s rule. Pets do not fight.'),
+    repeatAfter: scene('NR-heart-after-repeat', ['The Heart lowers its hands. The passage opens without pulling anyone through.'], 'The passage opens. Everyone has room to move at their own pace.'),
     clues: [
       clue('NR-heart-clue-1', 'The old gate', ['Newer bricks cover an old gate. Two words remain visible: GOING HOME.'], ['The gate has a handle on each side. The bricks were added after the handles.'], 'The House once provided a usable departure gate, then blocked it.', undefined, true),
       clue('NR-heart-clue-2', 'A name that stayed', ['A clean name tile remains beneath the words WENT HOME.'], ['It is polished as carefully as the names marked STILL HERE.', say('lena', 'The name stayed.')], 'The House can remember an animal after it leaves.'),
       clue('NR-heart-clue-3', 'Two photographs', ['Two pictures share a name. The later animal glows; the earlier one does not.'], ['Both tilt their heads beside the same crooked bowl.'], 'An animal can change while familiar habits remain.'),
     ],
-    barks: [scene('NR-heart-bark', [say('The Keeper', 'Please don’t go.')], 'The Keeper is afraid to let go.')],
+    barks: [scene('NR-heart-bark', [say('The Heart', 'Please don’t go.')], 'The Heart is afraid to let go.')],
   }),
 });
 

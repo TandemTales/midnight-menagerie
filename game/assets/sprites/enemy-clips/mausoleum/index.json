@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 339,
+   "fh": 299,
+   "anchor": [
+    165,
+    279
+   ],
+   "unit": 261.80357142857144,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_Mausoleum_attack.png",
+   "sha1": "c504dd2647a07e05"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 336,
+   "fh": 278,
+   "anchor": [
+    172,
+    267
+   ],
+   "unit": 261.80357142857144,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_Mausoleum_defeat.png",
+   "sha1": "7d18a5875c75ca1b"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 327,
+   "fh": 272,
+   "anchor": [
+    163,
+    267
+   ],
+   "unit": 261.80357142857144,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_Mausoleum_hurt.png",
+   "sha1": "5b0d91859bc6da92"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 328,
+   "fh": 276,
+   "anchor": [
+    163,
+    269
+   ],
+   "unit": 261.80357142857144,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_Mausoleum_idle.png",
+   "sha1": "eac5ea1ff13ec2a4"
+  }
+ },
+ "scale": 1.0,
+ "unit": 261.80357142857144,
+ "origin": "final-enemies",
+ "slot": 609
+}

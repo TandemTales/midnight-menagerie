@@ -11,7 +11,7 @@ between two and four of the things every enemy in this file is made of.
 
 That gap is not theoretical here either. TWO of this region's mechanics were
 already found dead by other suites: `boardEvent` had no callers at all (the
-Rocking Horse's Excitement from ally support, and the Twins' Joined), and the
+Building-Block Message's Excitement from ally support, and the Twins' Joined), and the
 Twins looked for each other by ACTOR id, which `buildEncounter` never assigns.
 A third was found by the Foyer's gate on 2026-08-31 — `actor.summonedBy` was
 read by five content sites and written by none, which is the Toy Chest's summon
@@ -173,7 +173,7 @@ async ([mode]) => {
   /* Which Button it reaches for is decided by what the ALLY is doing, so the
      escort has to differ, not the Baby. The Blob opens on Tuck In, a defence;
      the Horse opens on Rock, an attack. */
-  const escort = mode === 'swinging' ? 'rocking-horse' : 'blanket-blob';
+  const escort = mode === 'swinging' ? 'building-block-message' : 'blanket-blob';
   const e = make(['button-baby', escort]);
   await e.startCombat();
   const baby = body(e, 'button-baby');
@@ -210,10 +210,10 @@ async ([jam]) => {
 # ── 3. Patchwork Soldier: healing that costs it, and only when needed ─────────
 SOLDIER = r"""
 async ([hurtAlly]) => {
-  const e = make(['patchwork-soldier', 'rocking-horse']);
+  const e = make(['patchwork-soldier', 'building-block-message']);
   await e.startCombat();
   const sol = body(e, 'patchwork-soldier');
-  const horse = body(e, 'rocking-horse');
+  const horse = body(e, 'building-block-message');
   if (hurtAlly) setHp(horse, horse.maxHp - 30);
   e.refreshIntents('probe');
   const shown = intentOf(sol);
@@ -253,13 +253,13 @@ async ([tear]) => {
 }
 """
 
-# ── 4. Rocking Horse: Excitement comes off the BOARD, not off itself ──────────
+# ── 4. Building-Block Message: Excitement comes off the BOARD, not off itself ──────────
 HORSE = r"""
 async ([mode]) => {
-  const ids = mode === 'alone' ? ['rocking-horse'] : ['rocking-horse', 'button-baby'];
+  const ids = mode === 'alone' ? ['building-block-message'] : ['building-block-message', 'button-baby'];
   const e = make(ids);
   await e.startCombat();
-  const horse = body(e, 'rocking-horse');
+  const horse = body(e, 'building-block-message');
   const trace = [];
   for (let t = 0; t < 3 && !e.over; t++) {
     e.player.block = 0;
@@ -284,10 +284,10 @@ async ([mode]) => {
 # ── 5. Blanket Blob: Cover is an allowance somebody pays for ──────────────────
 COVER = r"""
 async ([amount, twice]) => {
-  const e = make(['blanket-blob', 'rocking-horse']);
+  const e = make(['blanket-blob', 'building-block-message']);
   await e.startCombat();
   const blob = body(e, 'blanket-blob');
-  const horse = body(e, 'rocking-horse');
+  const horse = body(e, 'building-block-message');
   await e.endTurn();                       // Tuck In
   const covered = horse.hasStatus('covered');
   horse.block = 0; blob.block = 0;
@@ -305,10 +305,10 @@ async ([amount, twice]) => {
 
 COVER_DEATH = r"""
 async () => {
-  const e = make(['blanket-blob', 'rocking-horse']);
+  const e = make(['blanket-blob', 'building-block-message']);
   await e.startCombat();
   const blob = body(e, 'blanket-blob');
-  const horse = body(e, 'rocking-horse');
+  const horse = body(e, 'building-block-message');
   await e.endTurn();
   const before = horse.hasStatus('covered');
   e.loseHp(blob, blob.hp + 5, 'test');

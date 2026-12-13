@@ -1,0 +1,103 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 414,
+   "fh": 307,
+   "anchor": [
+    221,
+    302
+   ],
+   "unit": 242.953488372093,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_grandBath_attack.png",
+   "sha1": "f835d9e458607e48"
+  },
+  "cast": {
+   "file": "cast.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 403,
+   "fh": 302,
+   "anchor": [
+    206,
+    297
+   ],
+   "unit": 242.953488372093,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_grandBath_cast.png",
+   "sha1": "47eb4da1eeeec203"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 428,
+   "fh": 372,
+   "anchor": [
+    210,
+    367
+   ],
+   "unit": 242.953488372093,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_grandBath_defeat.png",
+   "sha1": "3193bfb80eef37fc"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 412,
+   "fh": 264,
+   "anchor": [
+    193,
+    259
+   ],
+   "unit": 242.953488372093,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_grandBath_hurt.png",
+   "sha1": "a5431762bff49d9e"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 386,
+   "fh": 257,
+   "anchor": [
+    190,
+    252
+   ],
+   "unit": 242.953488372093,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_grandBath_idle.png",
+   "sha1": "e119e5d747a4f0d5"
+  }
+ },
+ "scale": 1.0,
+ "unit": 242.953488372093,
+ "origin": "final-enemies",
+ "slot": 1411
+}

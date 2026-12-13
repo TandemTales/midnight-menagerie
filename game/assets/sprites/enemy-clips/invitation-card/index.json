@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 312,
+   "fh": 241,
+   "anchor": [
+    173,
+    227
+   ],
+   "unit": 193.1489361702128,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_invitationCard_attack.png",
+   "sha1": "9c5cdad59d134eff"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 281,
+   "fh": 278,
+   "anchor": [
+    134,
+    261
+   ],
+   "unit": 193.1489361702128,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_invitationCard_defeat.png",
+   "sha1": "8ae735fda016b872"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 277,
+   "fh": 233,
+   "anchor": [
+    138,
+    228
+   ],
+   "unit": 193.1489361702128,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_invitationCard_hurt.png",
+   "sha1": "ef054b64e7d2247c"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 281,
+   "fh": 216,
+   "anchor": [
+    138,
+    210
+   ],
+   "unit": 193.1489361702128,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_invitationCard_idle.png",
+   "sha1": "b1bf23c0d46777b0"
+  }
+ },
+ "scale": 1.0,
+ "unit": 193.1489361702128,
+ "origin": "final-enemies",
+ "slot": 1005
+}

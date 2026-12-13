@@ -65,7 +65,7 @@ export const GREENHOUSE_STATUSES = [
      * §5, on the HOST. The Ivy's half — taking 50% of what the host takes —
      * cannot live here, because a status hook cannot reach another actor. The
      * Ivy books it in its own `onPlayerTurnEnd`, the way Blanket Blob settles
-     * Cover and the Sanctuary Warden settles its redirect.
+     * Cover and the Sanctuary Door settles its redirect.
      */
     id: 'entwined', name: 'Entwined', kind: 'buff', icon: 'vine',
     desc: 'Wrapped in Creeping Ivy: 5 Guard at the start of its turn, and 2 more attack damage.',
@@ -77,7 +77,7 @@ export const GREENHOUSE_STATUSES = [
   },
   {
     id: 'exposed-sap', name: 'Exposed Sap', kind: 'debuff', icon: 'sap',
-    desc: 'Its glass is broken. It takes 20% more damage until the start of its next turn.',
+    desc: 'Its hedge is stripped bare. It takes 20% more damage until the start of its next turn.',
     decay: 'never', stacks: false, max: 1,
     hooks: { modifyDamageTaken: (amt) => Math.ceil(amt * 1.2) },
   },
@@ -452,7 +452,7 @@ function sporeCloud(c, turns) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 5. Topiary Beast — the reactive bruiser (§7)
+// 5. Topiary Hare — the reactive bruiser (§7; the chapter's Topiary Beast, id kept)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "The enemy reacts to broad player behavior without directly invalidating it.
@@ -485,7 +485,7 @@ function spendShell(c) { setCnt(c, 'shell', 0); }
 
 export const topiaryBeast = {
   id: 'topiary-beast',
-  name: 'Topiary Beast',
+  name: 'Topiary Hare',
   region: REGION,
   tier: 'normal',
   role: 'adaptive',
@@ -494,7 +494,7 @@ export const topiaryBeast = {
   palette: ['#3f7a3a', '#79b86b', '#1e3a1c'],
   shape: { body: 'squat', limbs: 4, eyes: 0 },
   scale: 1.05,
-  lore: 'A hedge cut into the shape of an animal, which trims itself into a different animal when it needs to.',
+  lore: 'A small, elegant hedge clipped into a hare, which darts between the planters and trims itself into a different animal when it needs to.',
 
   onSpawn(c) {
     const keys = Object.keys(FORMS);
@@ -576,7 +576,7 @@ function announceForm(c) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// 6. Glassvine — retaliation with a break point (§8)
+// 6. Topiary Hound — retaliation with a break point (§8; the old Glassvine's kit)
 // ═════════════════════════════════════════════════════════════════════════════
 /**
  * "Small repeated attacks pay a price. But sufficiently committed offense can
@@ -587,9 +587,9 @@ function announceForm(c) {
  * routing it through the attack pipeline would let the player's own Guard stop
  * a thing they walked into.
  */
-export const glassvine = {
-  id: 'glassvine',
-  name: 'Glassvine',
+export const topiaryHound = {
+  id: 'topiary-hound',
+  name: 'Topiary Hound',
   region: REGION,
   tier: 'normal',
   role: 'retaliator',
@@ -598,7 +598,7 @@ export const glassvine = {
   palette: ['#8fd0d8', '#d6f2f5', '#25454a'],
   shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
   scale: 0.95,
-  lore: 'A vine that has grown up through a broken pane and taken the glass with it. Every thorn is a shard.',
+  lore: 'A thorn hedge clipped carefully into the shape of a dog. It moves stiffly, shedding leaves, and every one of its hackles is a thorn.',
 
   onSpawn(c) { announceThorns(c); },
   onPlayerTurnStart(c) { setCnt(c, 'thorns', 0); mem(c).attackDamage = 0; },
@@ -615,12 +615,12 @@ export const glassvine = {
     if (!mem(c).shattered && dmgTaken(c) >= 15) {
       mem(c).shattered = true;
       c.applyStatus(c.self, 'exposed-sap', 1);
-      c.say('The glass shatters.', 'good');
+      c.say('The hedge is stripped bare.', 'good');
       announceThorns(c);
     }
   },
 
-  /** The glass regrows after its next turn. */
+  /** The hedge regrows after its next turn. */
   onTurnEnd(c) {
     mem(c).refracted = false;
     if (!mem(c).shattered) return;
@@ -633,18 +633,18 @@ export const glassvine = {
 
   moves: {
     'shard-whip': {
-      id: 'shard-whip', name: 'Shard Whip', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It swings, and the light goes everywhere at once.',
+      id: 'shard-whip', name: 'Thorn Snap', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It lunges and snaps, and the thorns come with it.',
       effect(c) { hitPlayer(c, 8); },
     },
     refract: {
-      id: 'refract', name: 'Refract', intent: Intent.DEFEND, block: 10,
-      tell: 'The shards turn edge-on and the whole vine goes hard to look at.',
+      id: 'refract', name: 'Hackles Up', intent: Intent.DEFEND, block: 10,
+      tell: 'Every thorn along its back stands up at once.',
       effect(c) { c.block(c.self, 10); mem(c).refracted = true; announceThorns(c); },
     },
     'grow-through': {
-      id: 'grow-through', name: 'Grow Through', intent: Intent.DEFEND, block: 5,
-      tell: 'It pushes another inch through the broken pane and heals over the cut.',
+      id: 'grow-through', name: 'Regrow', intent: Intent.DEFEND, block: 5,
+      tell: 'New leaves push out over every cut, as if it had never been trimmed.',
       effect(c) { c.heal(c.self, 4); c.block(c.self, 5); },
     },
   },
@@ -654,7 +654,7 @@ export const glassvine = {
   hauntScaling(level) {
     const h = hauntBase(level, 'normal');
     if (level >= 1) h.notes.push('Courage +8%.');
-    if (level >= 9) h.notes.push('Haunt 9: shattering it needs 20 Attack damage in one turn.');
+    if (level >= 9) h.notes.push('Haunt 9: stripping it bare needs 20 Attack damage in one turn.');
     if (level >= 9) h.flags.shatterAt = 20;
     return h;
   },
@@ -662,15 +662,65 @@ export const glassvine = {
 function announceThorns(c) {
   c.announceRule({
     id: `thorns:${c.self.id}`,
-    name: mem(c).shattered ? 'Glass Broken' : 'Glass Thorns',
+    name: mem(c).shattered ? 'Stripped Bare' : 'Hedge Thorns',
     text: mem(c).shattered
       ? 'Its thorns do nothing and it takes 20% more damage, until after its next turn.'
       : `Every Attack that damages it costs you ${2 + (mem(c).refracted ? 1 : 0)} Courage, up to three times a turn. `
-        + `Deal ${flag(c, 'shatterAt', 15)} Attack damage in one turn to break the glass.`,
+        + `Deal ${flag(c, 'shatterAt', 15)} Attack damage in one turn to strip it bare.`,
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// 7. Garden Statue — adaptive (final roster, 2026-12-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * A small stone garden figure that changes pose whenever nobody is looking. No
+ * Greenhouse kit was left over, so every number is copied: Hold Perfectly Still is
+ * the Topiary Hound's Hackles Up Guard (10), Stone Shove is its Thorn Snap (8), and
+ * Moved When You Blinked is the Topiary Hare's Hedge Hop base (4 x 2) without the
+ * Guard it gains or the shell it spends.
+ */
+export const gardenStatue = {
+  id: 'garden-statue',
+  name: 'Garden Statue',
+  region: REGION,
+  tier: 'normal',
+  role: 'adaptive',
+  hp: [34, 34],
+  silhouette: 'garden-statue',
+  palette: ['#8a8f86', '#c4c8bd', '#3e423b'],
+  shape: { body: 'tall-thin', limbs: 2, eyes: 2 },
+  scale: 0.9,
+  lore: 'A little stone cherub from beside the fountain. Nobody has ever seen it move, and it has never once been where they left it.',
+
+  moves: {
+    'hold-perfectly-still': {
+      id: 'hold-perfectly-still', name: 'Hold Perfectly Still', intent: Intent.DEFEND, block: 10,
+      tell: 'It holds perfectly, impossibly still while you look at it.',
+      effect(c) { c.block(c.self, 10); },
+    },
+    'stone-shove': {
+      id: 'stone-shove', name: 'Stone Shove', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'A small stone hand, and a great deal of stone behind it.',
+      effect(c) { hitPlayer(c, 8); },
+    },
+    'moved-when-you-blinked': {
+      id: 'moved-when-you-blinked', name: 'Moved When You Blinked', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'You blink. It is somewhere else, twice.',
+      effect(c) { hitPlayer(c, 4, 2); },
+    },
+  },
+
+  nextMove: (c) => cyc(['hold-perfectly-still', 'stone-shove', 'moved-when-you-blinked'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
 export const GREENHOUSE_ENEMIES = [
-  potling, seedling, snappingBlossom, creepingIvy, sporePuff, topiaryBeast, glassvine,
+  potling, seedling, snappingBlossom, creepingIvy, sporePuff, topiaryBeast, topiaryHound, gardenStatue,
 ];
 export const GREENHOUSE_REGION = REGION;

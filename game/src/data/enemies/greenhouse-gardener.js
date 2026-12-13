@@ -14,7 +14,7 @@
  * correct shape. Its philosophy is: anything can thrive if properly cultivated.
  * The problem is that it decides what thriving means."
  *
- * Brambleboo's opposite number, and the same argument the Keeper makes twelve
+ * Brambleboo's opposite number, and the same argument the Heart makes twelve
  * wings later with the word "safe" swapped for the word "correct".
  *
  * ── THE GARDEN IS THE FIGHT ─────────────────────────────────────────────────

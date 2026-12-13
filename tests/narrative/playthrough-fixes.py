@@ -185,7 +185,7 @@ def main():
             # At zero, Fright is in the animal's rule rather than a counter chip.
             ward.wait_for_function('document.querySelector(".cb-rules").innerText.toUpperCase().includes("FRIGHT")',timeout=15000)
             assert ward_view.locator('.cb-enemy__statuses').is_visible()
-            regular=ward.locator('.cb-enemy[data-silhouette="walking-cage"]')
+            regular=ward.locator('.cb-enemy[data-silhouette="walking-kennel"]')
             assert regular.locator('.cb-enemy__bar').is_visible()
             assert regular.locator('.cb-enemy__intent').is_visible()
             assert regular.locator('.cb-enemy__protected').count()==0

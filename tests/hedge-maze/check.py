@@ -2,25 +2,25 @@
 
     python tests/hedge-maze/check.py [--verbose]
 
-§8 says the region's two retaliators are deliberate opposites: "Briar Lump has
-FINITE retaliation that gets stripped. Thorn Topiary continually REGROWS
+§8 says the region's two retaliators are deliberate opposites: "Dead Rose Trellis has
+FINITE retaliation that gets stripped. Hedge Gate continually REGROWS
 retaliation unless actively pruned." Both halves of that are checked here, and
 every claim has a CONTROL:
 
-  * the Mildew Puff really banks a Disturbed per Attack and really spends the
-    lot on one Puff;
-  * the Briar Lump really retaliates and really runs out — and really is 20%
+  * the Garden Bell really banks a Disturbed per Attack and really spends the
+    lot on one Ring;
+  * the Dead Rose Trellis really retaliates and really runs out — and really is 20%
     softer once it does;
-  * the Thorn Topiary really retaliates WITHOUT spending, really regrows every
+  * the Hedge Gate really retaliates WITHOUT spending, really regrows every
     turn, and a single 12-damage Attack really prunes two;
-  * Rotcap really regenerates under the threshold and really does not over it;
-  * the Wilted Scarecrow really gets more dangerous as it dies and really drops
-    a Straw Pile it heals from unless you break it;
-  * the Compost Crawler really eats a wounded ally and really cannot finish it;
-  * the Mold Minotaur's Charge really is interruptible while it lines up;
+  * Birdbath Spirit really regenerates under the threshold and really does not over it;
+  * the Rake Poltergeist really gets more dangerous as it dies and really drops
+    a Dropped Tools it heals from unless you break it;
+  * the Leaf Swarm really eats a wounded ally and really cannot finish it;
+  * the Gardener of Rot's Charge really is interruptible while it lines up;
   * breaking a Briar Ring really removes retaliation AND really gives it Fury;
-  * the Carrion Hedge's sections really grow back — and really stop below half;
-  * the Gardener's Decay Cycle really advances on 22 damage, and Withered really
+  * the Fountain Spirit's statues really grow back — and really stop below half;
+  * the Dead Fountain's Decay Cycle really advances on 22 damage, and Withered really
     is the vulnerable state.
 
 Prints `RESULT: n passed, m failed`. Exit 0 only when m == 0.
@@ -114,12 +114,12 @@ async () => {
 
 PUFF = r"""
 async ([hits]) => {
-  const e = make(['mildew-puff'], { seed: 11, hp: 600, energy: 99 });
+  const e = make(['garden-bell'], { seed: 11, hp: 600, energy: 99 });
   await e.startCombat();
   const p = e.enemies[0];
   for (let i = 0; i < hits; i++) swing(e, p, 2);
   const banked = p.counters.disturbed || 0;
-  p.history = ['mildew-cloud', 'soft-roll'];       // next beat is Puff
+  p.history = ['mildew-cloud', 'soft-roll'];       // next beat is Ring
   e.refreshIntents('test');
   return { hits, banked, move: p.pendingMove ? p.pendingMove.id : null,
            intent: p.intent ? p.intent.damage : null };
@@ -128,7 +128,7 @@ async ([hits]) => {
 
 BRIAR = r"""
 async ([swings]) => {
-  const e = make(['briar-lump'], { seed: 13, hp: 600, energy: 99 });
+  const e = make(['dead-rose-trellis'], { seed: 13, hp: 600, energy: 99 });
   await e.startCombat();
   const b = e.enemies[0];
   let back = 0;
@@ -143,7 +143,7 @@ async ([swings]) => {
 
 THORN = r"""
 async ([big]) => {
-  const e = make(['thorn-topiary'], { seed: 17, hp: 600, energy: 99 });
+  const e = make(['hedge-gate'], { seed: 17, hp: 600, energy: 99 });
   await e.startCombat();
   const t = e.enemies[0];
   t.counters.crown = 3;
@@ -158,13 +158,13 @@ async ([big]) => {
 
 ROTCAP = r"""
 async ([damage]) => {
-  const e = make(['rotcap'], { seed: 19, hp: 600, energy: 99 });
+  const e = make(['birdbath-spirit'], { seed: 19, hp: 600, energy: 99 });
   await e.startCombat();
   const r = e.enemies[0];
   e.loseHp(r, 20, 'test');                    // room to heal into
   /* And forget it. `loseHp` counts toward `damageTakenThisTurn`, so the setup
      wound alone was 20 — past the suppression threshold — and the probe was
-     measuring a Rotcap that had correctly decided not to heal. */
+     measuring a Birdbath Spirit that had correctly decided not to heal. */
   r.damageTakenThisTurn = 0;
   const before = r.hp;
   if (damage) swing(e, r, damage);
@@ -176,15 +176,15 @@ async ([damage]) => {
 
 SCARECROW = r"""
 async ([breakStraw]) => {
-  const e = make(['wilted-scarecrow'], { seed: 23, hp: 900, energy: 99 });
+  const e = make(['rake-poltergeist'], { seed: 23, hp: 900, energy: 99 });
   await e.startCombat();
   const s = e.enemies[0];
   const fresh = s.def.moves['rake-swing'].damageFn(e.enemyCtx(s, null));
   e.loseHp(s, s.hp - 12, 'test');             // straight into Barely Together
   swing(e, s, 1);                             // the threshold check runs onDamaged
-  const straw = bodies(e, 'straw-pile').length;
+  const straw = bodies(e, 'rake-poltergeist-tools').length;
   const low = s.def.moves['rake-swing'].damageFn(e.enemyCtx(s, null));
-  if (breakStraw) { const p = bodies(e, 'straw-pile')[0]; if (p) e.loseHp(p, p.hp + 5, 'test'); }
+  if (breakStraw) { const p = bodies(e, 'rake-poltergeist-tools')[0]; if (p) e.loseHp(p, p.hp + 5, 'test'); }
   const hpBefore = s.hp;
   await e.endTurn(); await e.endTurn();
   return { breakStraw, fresh, low, straw, hpBefore, hpAfter: s.hp };
@@ -193,7 +193,7 @@ async ([breakStraw]) => {
 
 CRAWLER = r"""
 async () => {
-  const e = make(['compost-crawler', 'rotcap'], { seed: 29, hp: 900, energy: 99 });
+  const e = make(['leaf-swarm', 'birdbath-spirit'], { seed: 29, hp: 900, energy: 99 });
   await e.startCombat();
   const dog = e.enemies[0];
   const meal = e.enemies[1];
@@ -206,7 +206,7 @@ async () => {
 
 MINOTAUR = r"""
 async ([damage]) => {
-  const e = make(['mold-minotaur'], { seed: 31, hp: 900, energy: 99 });
+  const e = make(['gardener-of-rot'], { seed: 31, hp: 900, energy: 99 });
   await e.startCombat();
   const bull = e.enemies[0];
   bull.counters.hunt = 1;                      // Lining Up
@@ -237,25 +237,25 @@ HEDGE = r"""
 async ([low]) => {
   const e = buildEnc('hm-scare-carrion', 41, 900);
   await e.startCombat();
-  const body = e.enemies.find(x => x.defId === 'carrion-hedge');
-  const crown = e.enemies.find(x => x.defId === 'hedge-crown');
+  const body = e.enemies.find(x => x.defId === 'fountain-spirit');
+  const crown = e.enemies.find(x => x.defId === 'fountain-spirit-cherub');
   e.loseHp(crown, crown.hp + 50, 'test');
   const countdown = { ...(body.mem.regrowing || {}) };
-  /* Hold it under half. The Hedge heals — 5 a turn from its own Roots and 6
-     from Feed the Roots — so a single setup wound let it climb back over the
+  /* Hold it under half. The Spirit heals — 5 a turn from its own Water-Bearer and 6
+     from Draw Up the Water — so a single setup wound let it climb back over the
      threshold within four turns and start regrowing again, which is the rule
      working rather than failing. */
   for (let i = 0; i < 4; i++) {
     if (low) e.loseHp(body, Math.max(0, body.hp - Math.floor(body.maxHp * 0.3)), 'test');
     await e.endTurn();
   }
-  return { low, countdown, back: e.enemies.filter(x => x.defId === 'hedge-crown' && x.alive).length };
+  return { low, countdown, back: e.enemies.filter(x => x.defId === 'fountain-spirit-cherub' && x.alive).length };
 }
 """
 
 GARDENER = r"""
 async ([mode]) => {
-  const e = make(['gardener-of-rot'], { seed: 43, hp: 1200, energy: 99 });
+  const e = make(['dead-fountain'], { seed: 43, hp: 1200, energy: 99 });
   await e.startCombat();
   const g = e.enemies[0];
   if (mode === 'accelerate' || mode === 'slow') {
@@ -279,7 +279,7 @@ async ([mode]) => {
     const next = g.pendingMove ? g.pendingMove.id : null;
     await e.endTurn();
     return { mode, next, phase: g.mem.phase,
-             growths: e.enemies.filter(x => ['the-bramble', 'the-fungus', 'the-husk']
+             growths: e.enemies.filter(x => ['dead-fountain-thorned-statue', 'dead-fountain-mossed-statue', 'dead-fountain-broken-statue']
                .includes(x.defId) && x.alive).length };
   }
   return { mode };
@@ -337,11 +337,11 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (final roster, 2026-12-12)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
-        check(not s["leaked"], "Straw and Rot Piles are never placed by hand",
+        check(not s["leaked"], "Dropped Tools and Silt Heaps are never placed by hand",
               ", ".join(s["leaked"]) or "none")
         check(not s["unreachable"], "every enemy appears in some formation",
               ", ".join(s["unreachable"]) or "all reachable")
@@ -351,14 +351,14 @@ async def main(a):
         check(len(s["statuses"]) == 2, "both region statuses are registered",
               ", ".join(s["statuses"]))
 
-        # ══ the Mildew Puff ═════════════════════════════════════════════════
+        # ══ the Garden Bell ═════════════════════════════════════════════════
         few = await page.evaluate(PUFF, [1])
         many = await page.evaluate(PUFF, [3])
         check(many["banked"] > few["banked"] and many["intent"] > few["intent"],
-              "every Attack really banks a Disturbed, and Puff spends the lot",
+              "every Attack really banks a Disturbed, and Ring spends the lot",
               f"1 hit -> {few['intent']}, 3 hits -> {many['intent']}")
 
-        # ══ the Briar Lump ══════════════════════════════════════════════════
+        # ══ the Dead Rose Trellis ══════════════════════════════════════════════════
         some = await page.evaluate(BRIAR, [2])
         stripped = await page.evaluate(BRIAR, [4])
         check(some["back"] == 4 and some["briars"] == 2,
@@ -368,43 +368,43 @@ async def main(a):
               "CONTROL: strip all four and it goes Bare — 20% softer (§4)",
               f"{some['took']} vs bare {stripped['took']}")
 
-        # ══ the Thorn Topiary ═══════════════════════════════════════════════
+        # ══ the Hedge Gate ═══════════════════════════════════════════════
         chip = await page.evaluate(THORN, [False])
         prune = await page.evaluate(THORN, [True])
         check(chip["tookBack"] == 3 and chip["afterCrown"] == 3,
-              "it retaliates for its whole Crown and does NOT spend it (§8)",
+              "it retaliates for its whole Thorn Crown and does NOT spend it (§8)",
               json.dumps(chip))
         check(prune["afterCrown"] == 1,
               "CONTROL: one Attack of 12+ really prunes two", json.dumps(prune))
         check(chip["grewTo"] > chip["afterCrown"],
               "and it grows another every turn", json.dumps(chip))
 
-        # ══ Rotcap ══════════════════════════════════════════════════════════
+        # ══ Birdbath Spirit ══════════════════════════════════════════════════════════
         light = await page.evaluate(ROTCAP, [4])
         heavy = await page.evaluate(ROTCAP, [12])
         check(light["healed"] >= 6, "under the threshold it really regrows", json.dumps(light))
         check(heavy["healed"] == 0,
               "CONTROL: 8 or more in a turn really suppresses it (§5)", json.dumps(heavy))
 
-        # ══ the Wilted Scarecrow ════════════════════════════════════════════
+        # ══ the Rake Poltergeist ════════════════════════════════════════════
         kept = await page.evaluate(SCARECROW, [False])
         burnt = await page.evaluate(SCARECROW, [True])
         check(kept["low"] > kept["fresh"],
               "it really hits harder the closer it is to falling over",
               f"Stitched {kept['fresh']} -> Barely Together {kept['low']}")
-        check(kept["straw"] == 1, "and really drops a Straw Pile on the way",
+        check(kept["straw"] == 1, "and really drops a Dropped Tools on the way",
               json.dumps(kept))
         check(burnt["hpAfter"] < kept["hpAfter"],
-              "CONTROL: break the Straw Pile and it does not get the 5 back (§6)",
+              "CONTROL: break the Dropped Tools and it does not get the 5 back (§6)",
               f"kept {kept['hpAfter']} vs broken {burnt['hpAfter']}")
 
-        # ══ the Compost Crawler ═════════════════════════════════════════════
+        # ══ the Leaf Swarm ═════════════════════════════════════════════
         fed = await page.evaluate(CRAWLER)
         check(fed["compost"] >= 1, "it really eats a wounded ally", json.dumps(fed))
         check(fed["mealAlive"] is True and fed["mealHp"] >= 1,
               "and really cannot finish one — minimum 1 Courage (§7)", json.dumps(fed))
 
-        # ══ the Mold Minotaur ═══════════════════════════════════════════════
+        # ══ the Gardener of Rot ═══════════════════════════════════════════════
         hurt = await page.evaluate(MINOTAUR, [18])
         soft = await page.evaluate(MINOTAUR, [10])
         check(hurt["lost"] is True and hurt["next"] == "wrong-turn",
@@ -421,14 +421,14 @@ async def main(a):
               "CONTROL: breaking one removes a point AND buys it Fury (§14)",
               json.dumps(broken))
 
-        # ══ the Carrion Hedge ═══════════════════════════════════════════════
+        # ══ the Fountain Spirit ═══════════════════════════════════════════════
         high = await page.evaluate(HEDGE, [False])
         lowhp = await page.evaluate(HEDGE, [True])
         check(high["back"] >= 1, "a destroyed section really grows back", json.dumps(high))
         check(lowhp["back"] == 0,
               "CONTROL: below half Courage it really stops (§15)", json.dumps(lowhp))
 
-        # ══ the Gardener of Rot ═════════════════════════════════════════════
+        # ══ the Dead Fountain ═════════════════════════════════════════════
         fast = await page.evaluate(GARDENER, ["accelerate"])
         slow = await page.evaluate(GARDENER, ["slow"])
         vuln = await page.evaluate(GARDENER, ["withered"])
@@ -445,10 +445,10 @@ async def main(a):
         # ══ whole fights ════════════════════════════════════════════════════
         for enc_id, seed, turns, hp, label in [
             ("hm-14", 2, 40, 800, "Scuffle 14 resolves a whole fight"),
-            ("hm-scare-minotaur", 3, 40, 800, "the Mold Minotaur resolves a whole fight"),
+            ("hm-scare-minotaur", 3, 40, 800, "the Gardener of Rot resolves a whole fight"),
             ("hm-scare-idol", 4, 40, 900, "the Briar Idol resolves a whole fight"),
-            ("hm-scare-carrion", 5, 40, 900, "the Carrion Hedge resolves a whole fight"),
-            ("hm-boss", 6, 60, 900, "the Gardener of Rot resolves a whole fight"),
+            ("hm-scare-carrion", 5, 40, 900, "the Fountain Spirit resolves a whole fight"),
+            ("hm-boss", 6, 60, 900, "the Dead Fountain resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

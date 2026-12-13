@@ -22,7 +22,7 @@ CONTROL that runs the same board WITHOUT the player's action:
   * the Crawler's Umbrella Jab really reads 12 behind a standing Brace and
     really 7 with it stripped — and really HITS for the number it showed;
   * Lost Luggage really puts a Clutter in the discard pile, not in a comment;
-  * the Calling Bell really summons when it is alone and really does NOT when
+  * the Portrait Greeter really summons when it is alone and really does NOT when
     it has company;
   * Roused really lands after the enemy phase, so no ally is ever buffed
     between the moment its number is shown and the moment it swings;
@@ -236,12 +236,12 @@ async () => {
 }
 """
 
-# ── 4. Calling Bell: it shouts for help only when it is alone ─────────────────
+# ── 4. Portrait Greeter: it shouts for help only when it is alone ─────────────────
 BELL = r"""
 async ([withAlly]) => {
-  const e = make(withAlly ? ['calling-bell', 'dust-bunny'] : ['calling-bell']);
+  const e = make(withAlly ? ['portrait-greeter', 'dust-bunny'] : ['portrait-greeter']);
   await e.startCombat();
-  const bell = body(e, 'calling-bell');
+  const bell = body(e, 'portrait-greeter');
   const shown = intentOf(bell);
   await e.endTurn();
   const bunnies = e.enemies.filter(x => x.defId === 'dust-bunny');
@@ -260,7 +260,7 @@ async ([withAlly]) => {
 # this codebase. Four turns, each compared against what the board committed to.
 LEDGER = r"""
 async () => {
-  const e = make(['calling-bell', 'dust-bunny'], { hp: 900 });
+  const e = make(['portrait-greeter', 'dust-bunny'], { hp: 900 });
   await e.startCombat();
   const rows = [];
   for (let t = 0; t < 5 && !e.over; t++) {
@@ -552,11 +552,11 @@ async def main(a):
               "Pack Wrong puts a real Clutter into the discard pile",
               json.dumps(lug))
 
-        # ══ 4. the Calling Bell only shouts when it is alone ════════════════
+        # ══ 4. the Portrait Greeter only shouts when it is alone ════════════════
         alone = await page.evaluate(BELL, [False])
         escort = await page.evaluate(BELL, [True])
         check(alone["shown"]["move"] == "call-for-service" and alone["summoned"] == 1,
-              "alone, the Calling Bell calls, and something arrives",
+              "alone, the Portrait Greeter calls, and something arrives",
               f"{alone['shown']} -> {alone['summoned']} summoned at {alone['summonHp']} Courage")
         check(alone["summonHp"] == 15,
               "the summon arrives at the reduced Courage its move promises",

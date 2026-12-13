@@ -20,15 +20,15 @@ import {
 const REGION = 'sleeping-quarters';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. Pillow Puff — introductory nuisance
+// 1. Sleepwalking Ghost — introductory nuisance (the old Pillow Puff's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * Drowsy is deliberately not a dead card: 1 Nerve for 4 Guard, then it leaves. Awkward,
  * not useless. That principle governs every status Trick in the game.
  */
-export const pillowPuff = {
-  id: 'pillow-puff',
-  name: 'Pillow Puff',
+export const sleepwalkingGhost = {
+  id: 'sleepwalking-ghost',
+  name: 'Sleepwalking Ghost',
   region: REGION,
   tier: 'normal',
   role: 'introductory',
@@ -37,15 +37,15 @@ export const pillowPuff = {
   palette: ['#e3e7f2', '#aab5d2', '#6e7692'],
   shape: { body: 'floating', limbs: 0, eyes: 2 },
   scale: 0.8,
-  lore: 'Its stuffing leaks into the air like sleepy fog. It looks almost harmless, which is the entire point.',
+  lore: 'A pale figure in old sleepwear, eyes shut, walking the corridor it walked a century ago. Its sleep is catching.',
 
   moves: {
     'feather-cloud': {
-      id: 'feather-cloud', name: 'Feather Cloud', intent: Intent.DEBUFF, block: 5,
+      id: 'feather-cloud', name: 'Yawn', intent: Intent.DEBUFF, block: 5,
       // MULTIPLAYER: the Kid with the FATTEST draw pile, so the Drowsy is
       // most likely to come round again and matter (sleeping-quarters §37).
       partyPick: 'mostDraw',
-      tell: 'It shakes itself out and the whole room goes soft at the edges.',
+      tell: 'It yawns, long and slow, and the whole room goes soft at the edges.',
       addsCards: [{ id: 'drowsy', pile: 'discard' }],
       effect(c) {
         const first = countMoves(c, 'feather-cloud') === 0;
@@ -55,13 +55,13 @@ export const pillowPuff = {
       },
     },
     puff: {
-      id: 'puff', name: 'Puff', intent: Intent.ATTACK, damage: 5, hits: 1,
-      tell: 'A small, insulting whump.',
+      id: 'puff', name: 'Drift Into You', intent: Intent.ATTACK, damage: 5, hits: 1,
+      tell: 'It wanders straight into you without waking up.',
       effect(c) { hitPlayer(c, 5); },
     },
     'pillow-bonk': {
-      id: 'pillow-bonk', name: 'Pillow Bonk', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'It gets a proper swing behind it this time.',
+      id: 'pillow-bonk', name: 'Sleepy Swat', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It swats at something in its dream. You are the something.',
       effect(c) { hitPlayer(c, 8); },
     },
   },
@@ -73,7 +73,7 @@ export const pillowPuff = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 4) {
       h.flags.firstFeatherCloud = 2;
-      h.notes.push('Haunt 4: the first Feather Cloud adds 2 Drowsy. Later uses add 1.');
+      h.notes.push('Haunt 4: the first Yawn adds 2 Drowsy. Later uses add 1.');
     }
     return h;
   },
@@ -157,7 +157,7 @@ export const wardrobeGuest = {
 
   goHidden(c) {
     c.applyStatus(c.self, 'hidden', 1);
-    // Nightlight Snuffer's Darkness makes hiding materially better.
+    // The Bedsheet Apparition's Darkness makes hiding materially better.
     if (c.has('darkness', c.self) || field(c).darkness) c.block(c.self, 4);
     /**
      * Haunt 5 (design doc §48, "may hide another enemy with it"). It pulls the ally you
@@ -326,15 +326,15 @@ export const blanketCreeper = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. Nightlight Snuffer — support
+// 5. Bedsheet Apparition — support (the old Nightlight Snuffer's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * A clean priority target that you will still sometimes correctly ignore, because
  * something else is about to land a telegraphed 26.
  */
-export const nightlightSnuffer = {
-  id: 'nightlight-snuffer',
-  name: 'Nightlight Snuffer',
+export const bedsheetApparition = {
+  id: 'bedsheet-apparition',
+  name: 'Bedsheet Apparition',
   region: REGION,
   tier: 'normal',
   role: 'pressure',
@@ -343,7 +343,7 @@ export const nightlightSnuffer = {
   palette: ['#22242c', '#4c5160', '#e8b25a'],
   shape: { body: 'squat', limbs: 2, eyes: 2 },
   scale: 0.8,
-  lore: 'A small soot-covered thing with a long brass snuffer for a nose. It hates light with its whole heart.',
+  lore: 'A plain white bedsheet standing up over nobody at all. Wherever it drifts, the nightlights go out.',
 
   darknessPower(c) { return flag(c, 'darknessPower', 2); },
 
@@ -354,7 +354,7 @@ export const nightlightSnuffer = {
    */
   SNUFFABLE: ['strength', 'focus', 'dexterity', 'regen', 'bristle', 'charm'],
   extinguish(c) {
-    for (const id of nightlightSnuffer.SNUFFABLE) {
+    for (const id of bedsheetApparition.SNUFFABLE) {
       if (c.count(id, c.player) > 0) {
         c.applyStatus(c.player, id, -1);
         return id;
@@ -364,9 +364,10 @@ export const nightlightSnuffer = {
   },
 
   /**
-   * "Darkness lasts until the beginning of Nightlight Snuffer's next turn."
+   * "Darkness lasts until the beginning of Nightlight Snuffer's next turn." (the
+   * chapter's name for the Bedsheet Apparition)
    *
-   * Expiring it at the Snuffer's own turn start was the mirror image of the Roused bug:
+   * Expiring it at the Apparition's own turn start was the mirror image of the Roused bug:
    * from any slot but the last it stripped the +2 out of an ally that had not swung yet,
    * so the player took LESS than the intent promised. It now expires at
    * onEnemyPhaseEnd — after every enemy has acted, before the next intents are chosen —
@@ -389,16 +390,16 @@ export const nightlightSnuffer = {
 
   moves: {
     snuff: {
-      id: 'snuff', name: 'Snuff', intent: Intent.BUFF,
-      tell: 'It leans over the nightlight. The room gets a great deal larger.',
+      id: 'snuff', name: 'Lights Out', intent: Intent.BUFF,
+      tell: 'The sheet drops over the nightlight. The room gets a great deal larger.',
       // Darkness is a flat damage buff to the rest of the room. Announce the exact size.
       appliesFn: (c) => (allies(c).length
-        ? [{ id: 'darkness', stacks: nightlightSnuffer.darknessPower(c), to: 'allies' }] : []),
+        ? [{ id: 'darkness', stacks: bedsheetApparition.darknessPower(c), to: 'allies' }] : []),
       effect(c) {
         field(c).darkness = true;
         field(c).darknessTurn = c.turn ?? 0;
-        // The Snuffer itself never benefits from its own Darkness.
-        for (const a of allies(c)) c.applyStatus(a, 'darkness', nightlightSnuffer.darknessPower(c));
+        // The Apparition itself never benefits from its own Darkness.
+        for (const a of allies(c)) c.applyStatus(a, 'darkness', bedsheetApparition.darknessPower(c));
         /**
          * Haunt 7 (design doc §48, "may extinguish a positive player battlefield effect").
          * Snuffing takes one stack of one of your buffs with the light. Below Haunt 7 you
@@ -411,17 +412,17 @@ export const nightlightSnuffer = {
          * upgrade would have shipped doing nothing at all, exactly like Cover in round 2.
          * Feature-detecting a helper you have not confirmed is a way to ship dead content.
          */
-        if (flag(c, 'snuffBuffs')) nightlightSnuffer.extinguish(c);
+        if (flag(c, 'snuffBuffs')) bedsheetApparition.extinguish(c);
       },
     },
     'hot-wick': {
-      id: 'hot-wick', name: 'Hot Wick', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'It presses the still-glowing wick against you.',
+      id: 'hot-wick', name: 'Cold Flap', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'A corner of the sheet cracks out at you, cold as a draught.',
       effect(c) { hitPlayer(c, 6); },
     },
     'flicker-out': {
-      id: 'flicker-out', name: 'Flicker Out', intent: Intent.DEFEND, block: 8,
-      tell: 'It curls around itself and dims almost to nothing.',
+      id: 'flicker-out', name: 'Go Limp', intent: Intent.DEFEND, block: 8,
+      tell: 'The sheet goes limp and settles low, over itself and whatever is beside it.',
       effect(c) {
         c.block(c.self, 8);
         if (field(c).darkness) {
@@ -440,7 +441,7 @@ export const nightlightSnuffer = {
     if (level >= 7) {
       h.flags.darknessPower = 3;
       h.flags.snuffBuffs = true;
-      h.notes.push('Haunt 7: Darkness grants 3 additional attack damage instead of 2, and Snuff '
+      h.notes.push('Haunt 7: Darkness grants 3 additional attack damage instead of 2, and Lights Out '
         + 'puts out one of your own positive effects (design doc §48).');
     }
     return h;
@@ -448,15 +449,16 @@ export const nightlightSnuffer = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. Thing Beneath — major telegraphed threat
+// 6. Alarm Clock — major telegraphed threat (the old normal Thing Beneath's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * The region's clearest slow-building threat, and its clearest dynamic intent: hit it
- * for 15 in a turn and UNDER THE BED visibly loses 6 damage before it ever lands.
+ * for 15 in a turn and RING! visibly loses 6 damage before it ever lands. Its counter's
+ * key is still `scare` (the boss shares it); `counterMeta` shows it as Wind-Up.
  */
-export const thingBeneath = {
-  id: 'thing-beneath',
-  name: 'Thing Beneath',
+export const alarmClock = {
+  id: 'alarm-clock',
+  name: 'Alarm Clock',
   region: REGION,
   tier: 'normal',
   role: 'pressure',
@@ -465,7 +467,8 @@ export const thingBeneath = {
   palette: ['#171a22', '#3b4152', '#c85a4a'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
   scale: 1.3,
-  lore: 'You never see the whole creature. Only claws beneath a bed, a pair of eyes, a hand disappearing behind a dust ruffle.',
+  lore: 'A brass bedside clock set for an hour nobody remembers. When it goes off, the whole corridor hears it.',
+  counterMeta: { scare: { label: 'Wind-Up' } },
 
   maxScare(c) { return flag(c, 'maxScare', 3); },
 
@@ -481,7 +484,7 @@ export const thingBeneath = {
   /** Decide, once, whether the next full-Scare cycle holds back a turn. Haunt 4+. */
   rollDelay(c) {
     if (!flag(c, 'delayScare')) { mem(c).willDelay = false; return; }
-    if (cnt(c, 'scare') < thingBeneath.maxScare(c)) return;
+    if (cnt(c, 'scare') < alarmClock.maxScare(c)) return;
     if (mem(c).delayRolled) return;
     mem(c).delayRolled = true;
     mem(c).willDelay = c.rng.chance(0.5);
@@ -491,41 +494,42 @@ export const thingBeneath = {
 
   onPlayerTurnEnd(c) {
     // "If Thing Beneath loses at least 15 Courage during a single player turn, remove 1 Scare."
+    // (The chapter's Thing Beneath is the Alarm Clock now; its Scare is shown as Wind-Up.)
     // Per player, like every other "damage in one round" threshold in these
     // chapters. §42 does not name this one, but a duo would otherwise strip a
     // Scare every single round and UNDER THE BED would never reach 3.
     if (!mem(c).interruptedThisTurn && dmgTaken(c) >= c.perPlayer(15)) {
-      addCnt(c, 'scare', -1, thingBeneath.maxScare(c), 0);
+      addCnt(c, 'scare', -1, alarmClock.maxScare(c), 0);
       mem(c).interruptedThisTurn = true;
     }
   },
 
   moves: {
     'scratch-scratch': {
-      id: 'scratch-scratch', name: 'Scratch Scratch', intent: Intent.DEFEND, block: 7,
-      tell: 'Something under the bed goes very still, then starts scratching.',
+      id: 'scratch-scratch', name: 'Tick', intent: Intent.DEFEND, block: 7,
+      tell: 'The clock ticks louder. Something inside it winds a little tighter.',
       effect(c) {
-        addCnt(c, 'scare', 1, thingBeneath.maxScare(c));
+        addCnt(c, 'scare', 1, alarmClock.maxScare(c));
         c.block(c.self, 7);
-        thingBeneath.rollDelay(c);
+        alarmClock.rollDelay(c);
       },
     },
     'grab-an-ankle': {
-      id: 'grab-an-ankle', name: 'Grab an Ankle', intent: Intent.ATTACK, damage: 6, hits: 1,
-      tell: 'A hand closes around your ankle, just for a moment.',
-      effect(c) { hitPlayer(c, 6); addCnt(c, 'scare', 1, thingBeneath.maxScare(c)); thingBeneath.rollDelay(c); },
+      id: 'grab-an-ankle', name: 'Hammer Twitch', intent: Intent.ATTACK, damage: 6, hits: 1,
+      tell: 'The little bell hammer twitches and catches you a sharp one.',
+      effect(c) { hitPlayer(c, 6); addCnt(c, 'scare', 1, alarmClock.maxScare(c)); alarmClock.rollDelay(c); },
     },
     loom: {
-      id: 'loom', name: 'Not Yet', intent: Intent.DEFEND, block: 7,
-      tell: 'It is ready. It is not coming out. Not this turn.',
+      id: 'loom', name: 'Snooze', intent: Intent.DEFEND, block: 7,
+      tell: 'It is wound all the way. It is not ringing. Not this turn.',
       effect(c) { c.block(c.self, 7); mem(c).willDelay = false; },
     },
     'under-the-bed': {
-      id: 'under-the-bed', name: 'UNDER THE BED', intent: Intent.ATTACK_BIG, damage: 8, hits: 1,
+      id: 'under-the-bed', name: 'RING!', intent: Intent.ATTACK_BIG, damage: 8, hits: 1,
       // MULTIPLAYER: "The target is therefore the whole team." (§42)
       partyTarget: 'all',
-      tell: 'Every noise in the room stops at once.',
-      damageFn: (c) => 8 + 6 * thingBeneath.projectedScare(c),
+      tell: 'The hands meet. Every noise in the room stops, and then there is only one.',
+      damageFn: (c) => 8 + 6 * alarmClock.projectedScare(c),
       effect(c) {
         hitPlayer(c, 8 + 6 * cnt(c, 'scare'));
         setCnt(c, 'scare', 0);
@@ -552,7 +556,7 @@ export const thingBeneath = {
      * The coin is flipped in the effect that banks the final Scare, never here:
      * nextMove is re-called every time the intent refreshes, so drawing from the rng
      * inside it would both desync the run seed and make the telegraph flicker between
-     * "Not Yet" and UNDER THE BED while the player watched.
+     * "Snooze" and RING! while the player watched.
      */
     if (planned === 'under-the-bed' && flag(c, 'delayScare')
         && mem(c).willDelay && lastMove(c) !== 'loom') {
@@ -566,28 +570,78 @@ export const thingBeneath = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 4) {
       h.flags.delayScare = true;
-      h.notes.push('Haunt 4: at full Scare it may hold UNDER THE BED back a turn (design doc §48). '
+      h.notes.push('Haunt 4: at full Wind-Up it may hold RING! back a turn (design doc §48). '
         + 'You still know how big it is, but no longer exactly when.');
     }
     if (level >= 8) {
       h.flags.maxScare = 4;
-      h.notes.push('Haunt 8: can hold 4 Scare, so UNDER THE BED reaches 32. The player gets an extra visual warning at 4.');
+      h.notes.push('Haunt 8: can hold 4 Wind-Up, so RING! reaches 32. The player gets an extra visual warning at 4.');
     }
     return h;
   },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Big Scare: The Night Terror — intent uncertainty
+// 7. Rocking Chair — introductory (final roster, 2026-12-12)
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * An empty rocking chair that rocks itself across the room. All six old normal
+ * kits went to other roster entries, so every number is copied: Rock Back is the
+ * old Thing Beneath's Scratch Scratch Guard (7), Rock Forward is the Blanket
+ * Creeper's Blanket Lash (8), and Creak Across the Floor is the Slipper Skitter's
+ * Toe Stomp (4 x 2) without its Scurry.
+ */
+export const rockingChair = {
+  id: 'rocking-chair',
+  name: 'Rocking Chair',
+  region: REGION,
+  tier: 'normal',
+  role: 'introductory',
+  hp: [30, 30],
+  silhouette: 'rocking-chair',
+  palette: ['#6b4a2e', '#a87d52', '#2e1e12'],
+  shape: { body: 'squat', limbs: 4, eyes: 0 },
+  scale: 1.05,
+  lore: 'Nobody has sat in it for a hundred years. It has not stopped rocking for any of them.',
+
+  moves: {
+    'rock-back': {
+      id: 'rock-back', name: 'Rock Back', intent: Intent.DEFEND, block: 7,
+      tell: 'It tips all the way back on its runners and holds there.',
+      effect(c) { c.block(c.self, 7); },
+    },
+    'rock-forward': {
+      id: 'rock-forward', name: 'Rock Forward', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'It comes forward on its runners, hard, at ankle height.',
+      effect(c) { hitPlayer(c, 8); },
+    },
+    'creak-across-the-floor': {
+      id: 'creak-across-the-floor', name: 'Creak Across the Floor', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'Creak, creak. It is a good deal closer than it was.',
+      effect(c) { hitPlayer(c, 4, 2); },
+    },
+  },
+
+  nextMove: (c) => cyc(['rock-back', 'rock-forward', 'creak-across-the-floor'], (c.history || []).length),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Big Scare: The Bedside Vigil — intent uncertainty (the old Night Terror's kit)
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * Watching You shows BOTH possible intents and tells you exactly which action picks
  * which. "Uncertainty should create decisions, not coin flips." The player controls the
  * branch; they simply have to decide what their first Trick is worth.
  */
-export const nightTerror = {
-  id: 'night-terror',
-  name: 'The Night Terror',
+export const bedsideVigil = {
+  id: 'bedside-vigil',
+  name: 'The Bedside Vigil',
   region: REGION,
   tier: 'elite',
   role: 'bigScare',
@@ -596,7 +650,7 @@ export const nightTerror = {
   palette: ['#0f1018', '#2a2c3d', '#d9d2e6'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.5,
-  lore: 'Long arms, no face, too many teeth. Then suddenly nothing at all except a shadow on the wall that is still moving.',
+  lore: 'Three or four tall dark figures keep watch round an empty bed. They move together, as if they were one thing standing in several places.',
 
   /** Which branch the player's first Trick this turn has locked in, or null. */
   branch(c) {
@@ -609,8 +663,8 @@ export const nightTerror = {
 
   moves: {
     'watching-you': {
-      id: 'watching-you', name: 'Watching You', intent: Intent.UNKNOWN, damage: 14, hits: 1,
-      tell: 'It is deciding what to be. Your first Trick this turn decides for it.',
+      id: 'watching-you', name: 'Standing Watch', intent: Intent.UNKNOWN, damage: 14, hits: 1,
+      tell: 'They stand round the empty bed, deciding what to be. Your first Trick this turn decides for them.',
       /**
        * The engine draws every alternative side by side until the branch resolves, then
        * collapses to the chosen one. This is the region's signature read.
@@ -626,49 +680,49 @@ export const nightTerror = {
         } else {
           alts[1].label = 'If you open with a Skill or Power';
         }
-        const chosen = nightTerror.branch(c);
+        const chosen = bedsideVigil.branch(c);
         return chosen ? alts.filter(a => a.key === chosen) : alts;
       },
       intentFn: (c) => {
-        const b = nightTerror.branch(c);
+        const b = bedsideVigil.branch(c);
         if (b === 'recoil') return Intent.DEFEND_BUFF;
         if (b === 'looming') return Intent.ATTACK_DEBUFF;
         if (b === 'lunge') return Intent.ATTACK_BIG;
         return Intent.UNKNOWN;
       },
       damageFn: (c) => {
-        const b = nightTerror.branch(c);
+        const b = bedsideVigil.branch(c);
         if (b === 'recoil') return 0;
         if (b === 'looming') return 10;
         return 14;
       },
-      hitsFn: (c) => (nightTerror.branch(c) === 'recoil' ? 0 : 1),
-      blockFn: (c) => (nightTerror.branch(c) === 'recoil' ? 14 : 0),
+      hitsFn: (c) => (bedsideVigil.branch(c) === 'recoil' ? 0 : 1),
+      blockFn: (c) => (bedsideVigil.branch(c) === 'recoil' ? 14 : 0),
       appliesFn: (c) => {
-        const b = nightTerror.branch(c);
+        const b = bedsideVigil.branch(c);
         return (b === 'recoil' || b === 'looming') ? [{ id: 'frightened', stacks: 1, to: 'player' }] : [];
       },
       effect(c) {
-        const b = nightTerror.branch(c) || 'lunge';    // no cards played → it lunges
+        const b = bedsideVigil.branch(c) || 'lunge';    // no cards played → it lunges
         if (b === 'recoil') { c.block(c.self, 14); c.applyStatus(c.player, 'frightened', 1); }
         else if (b === 'looming') { hitPlayer(c, 10); c.applyStatus(c.player, 'frightened', 1); }
         else hitPlayer(c, 14);
       },
     },
     'long-shadow': {
-      id: 'long-shadow', name: 'Long Shadow', intent: Intent.ATTACK, damage: 8, hits: 2,
-      tell: 'Its shadow reaches the far wall before the rest of it does.',
+      id: 'long-shadow', name: 'Long Shadows', intent: Intent.ATTACK, damage: 8, hits: 2,
+      tell: 'Their shadows reach the far wall before the rest of them do.',
       effect(c) { hitPlayer(c, 8, 2); },
     },
     'bedroom-corner': {
-      id: 'bedroom-corner', name: 'Bedroom Corner', intent: Intent.DEFEND, block: 12,
-      tell: 'It folds itself into the angle where two walls meet and is simply not there.',
+      id: 'bedroom-corner', name: 'Back to the Corners', intent: Intent.DEFEND, block: 12,
+      tell: 'They step back into the corners of the room, and are simply not there.',
       applies: [{ id: 'hidden', stacks: 1, to: 'self' }],
       effect(c) { c.block(c.self, 12); c.applyStatus(c.self, 'hidden', 1); },
     },
     'sudden-face': {
-      id: 'sudden-face', name: 'Sudden Face', intent: Intent.ATTACK_DEBUFF, damage: 10, hits: 1,
-      tell: 'It is going to be much closer than this in a moment.',
+      id: 'sudden-face', name: 'All Turn at Once', intent: Intent.ATTACK_DEBUFF, damage: 10, hits: 1,
+      tell: 'Every one of them turns to face you. They are going to be much closer than this in a moment.',
       applies: [{ id: 'frightened', stacks: 1, to: 'player' }],
       effect(c) {
         c.removeStatus(c.self, 'hidden');
@@ -679,7 +733,7 @@ export const nightTerror = {
   },
 
   onTurnStart(c) {
-    // Bedroom Corner's hiding lasts until the beginning of its next turn.
+    // Back to the Corners' hiding lasts until the beginning of its next turn.
     if (lastMove(c) === 'bedroom-corner') c.removeStatus(c.self, 'hidden');
   },
 
@@ -693,14 +747,14 @@ export const nightTerror = {
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 9) {
       h.flags.powerBranch = true;
-      h.notes.push('Haunt 9: Watching You reacts to Power as a third branch (Looming: 10 damage and Frightened).');
+      h.notes.push('Haunt 9: Standing Watch reacts to Power as a third branch (Looming: 10 damage and Frightened).');
     }
     return h;
   },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Big Scare: The Blanket Hydra — multi-target transformation
+// Big Scare: Blanket Hydra — multi-target transformation
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * Heads are separately targetable and do not share the body's Courage. Killing one
@@ -816,7 +870,7 @@ export const hydraHeadCrying = hydraHead(
 
 export const blanketHydra = {
   id: 'blanket-hydra',
-  name: 'The Blanket Hydra',
+  name: 'Blanket Hydra',
   region: REGION,
   tier: 'elite',
   role: 'bigScare',
@@ -877,11 +931,11 @@ export const blanketHydra = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Big Scare: The Wardrobe — hidden threat and encounter composition
+// Big Scare: The Grand Wardrobe — hidden threat and encounter composition
 // ─────────────────────────────────────────────────────────────────────────────
 const WARDROBE_SUMMONS = [
   { enemyId: 'slipper-skitter', hpMul: 0.5 },
-  { enemyId: 'pillow-puff', hpMul: 0.5 },
+  { enemyId: 'sleepwalking-ghost', hpMul: 0.5 },
   { enemyId: 'wardrobe-guest', hpMul: 0.4 },
 ];
 
@@ -940,7 +994,7 @@ function wardrobeDoor(id, name, lore) {
       if (level >= 1) h.notes.push('Courage +6%.');
       if (level >= 9) {
         h.flags.startOpen = false;
-        h.notes.push('Haunt 9: The Wardrobe begins with one Door already open (set on the left Door).');
+        h.notes.push('Haunt 9: The Grand Wardrobe begins with one Door already open (set on the left Door).');
       }
       return h;
     },
@@ -968,7 +1022,7 @@ wardrobeDoorLeft.hauntScaling = (level) => {
 
 export const theWardrobe = {
   id: 'the-wardrobe',
-  name: 'The Wardrobe',
+  name: 'The Grand Wardrobe',
   region: REGION,
   tier: 'elite',
   role: 'bigScare',
@@ -1053,7 +1107,7 @@ export const theWardrobe = {
 };
 
 export const SLEEPING_QUARTERS_ENEMIES = [
-  pillowPuff, slipperSkitter, wardrobeGuest, blanketCreeper, nightlightSnuffer, thingBeneath,
-  nightTerror, blanketHydra, hydraHeadSnoring, hydraHeadBiting, hydraHeadCrying,
+  sleepwalkingGhost, slipperSkitter, wardrobeGuest, blanketCreeper, bedsheetApparition, alarmClock,
+  rockingChair, bedsideVigil, blanketHydra, hydraHeadSnoring, hydraHeadBiting, hydraHeadCrying,
   theWardrobe, wardrobeDoorLeft, wardrobeDoorRight,
 ];

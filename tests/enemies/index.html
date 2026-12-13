@@ -65,8 +65,8 @@ function makeActor(def, hp, slot = 0) {
     statuses: {}, damageTakenThisTurn: 0, side: 'enemy', slot, def,
     /* A real four-slot plan, because `planOf`/`swapIntents` promise one. The
        mock fills it from `nextMove` each turn (see `planFor` below), so an
-       enemy that rearranges a NEIGHBOUR's forecast — the Orrery Imp, the Star
-       Chart, the Watcher — has something to rearrange here instead of a
+       enemy that rearranges a NEIGHBOUR's forecast — the Astrolabe, the Spectral
+       Assistant, the Watcher — has something to rearrange here instead of a
        silently empty array. */
     plan: [], planLocked: 0, previewDepth: 0,
   };
@@ -88,7 +88,7 @@ class MockCombat {
      * The mock carried a loose `damageDealtThisTurn` and `seatStats` answered
      * `self.stats`, which never existed — so `c.e.stats.damageDealtThisCombat`
      * threw here and resolved perfectly against the real engine. The Bathhouse's
-     * Boiler and Flooded Reflection are the first defs to read the object, and
+     * Boiler and Bath Mirror are the first defs to read the object, and
      * both do it the way every companion Power already does.
      *
      * The keys are the engine's exact set. Player-side totals stay at 0 in a
@@ -111,7 +111,7 @@ class MockCombat {
      *
      * They were one three-card draw pile for the Kitchens' Pantry Mimic, which
      * takes the top Trick and gives it back. The Heart reads three more of
-     * them: the Namekeeper Names a Trick in HAND, the Housekeeper puts the most
+     * them: the Homing Compass Names a Trick in HAND, the Return Chute puts the most
      * recent DISCARD on the bottom of the draw pile, and several enemies make
      * the player draw. An empty hand would let all of them pass this suite
      * while running nothing, so each pile is seeded with card-shaped objects
@@ -248,7 +248,7 @@ class MockCombat {
       /**
        * The general form of the pile seam, mirrored from engine.js.
        *
-       * The Heart's Namekeeper reads HAND, its Housekeeper reads DISCARD, and
+       * The Heart's Homing Compass reads HAND, its Return Chute reads DISCARD, and
        * the Door moves the top of DRAW to the bottom. A shim that answered
        * `[]` to all three would let every one of those enemies pass this suite
        * while never running its mechanic — CONTRACTS trap 5, and exactly what
@@ -306,7 +306,7 @@ class MockCombat {
       reveal: (n = 1) => { actor.previewDepth = Math.max(actor.previewDepth || 0, n | 0); },
       /* The plan, mirrored from engine.js. Every actor here carries a real four
          slot `plan` array of move ids, and the swap really swaps — a shim that
-         answered `[]` would let the Orrery Imp, the Star Chart and the whole
+         answered `[]` would let the Astrolabe, the Spectral Assistant and the whole
          Watcher fight pass this suite while rearranging nothing, which is
          CONTRACTS trap 5 and exactly what the pile seams were added for. */
       planOf: (en) => (((en || actor).plan) || []).slice(0, 4),
@@ -435,7 +435,7 @@ class MockCombat {
     if (!target) return;
     /* `source` may legitimately be NULL. The engine's `dealDamage` takes
        `attacker: null` for hazard damage that belongs to no actor — every
-       Graveyard Countdown and the Chandelier's exploding Lights are that —
+       Graveyard Countdown and the Glassworks Rack's exploding Lights are that —
        and reading `source.id` here threw before the harness could finish.
        The mock has to accept what the engine accepts. */
     const srcId = source === this.player ? 'player' : (source ? source.id : null);
@@ -566,7 +566,7 @@ class MockCombat {
       const type = profile.type || types[this.rng.int(types.length)];
       /* The SAME SHAPE the engine pushes in `playCard` — id, type, uid, name,
          seat and the PRINTED cost. It used to be `{id, type}`, which is the
-         mock-drift class: an enemy reading `p.cost` (the Inkblot Oracle reads
+         mock-drift class: an enemy reading `p.cost` (the Black Ink Manuscript reads
          exactly that) would have seen `undefined` here and NaN'd in silence
          while this suite stayed green. `cost` cycles 0..2 so a suite that keys
          off "the most expensive Trick played" has something to find. */
@@ -619,8 +619,8 @@ class MockCombat {
    * Fill an actor's four-slot plan the way `rebuildPlan` does: position k is
    * `nextMove` asked as if the k moves before it had already resolved.
    *
-   * Locked positions are left alone, which is what makes a swap by the Orrery
-   * Imp or the Watcher survive to the next rebuild instead of being derived
+   * Locked positions are left alone, which is what makes a swap by the
+   * Astrolabe or the Watcher survive to the next rebuild instead of being derived
    * straight back. Without this the plan is an empty array and every enemy in
    * the Attic that rearranges a forecast passes while doing nothing.
    */
@@ -853,9 +853,9 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m !== 'umbrella-jab' || t[i - 1] === 'brace')],
   ['lost-luggage', 'Pack Wrong → Baggage Bash → Snap Shut → Baggage Bash',
     t => t.every((m, i) => m === ['pack-wrong', 'baggage-bash', 'snap-shut', 'baggage-bash'][i % 4])],
-  ['calling-bell', 'Call for Service is used at most once',
+  ['portrait-greeter', 'Call for Service is used at most once',
     t => t.filter(m => m === 'call-for-service').length <= 1],
-  ['calling-bell', 'never Rings twice in a row',
+  ['portrait-greeter', 'never Straightens Up twice in a row',
     t => t.every((m, i) => !(m === 'ring' && t[i - 1] === 'ring'))],
   ['red-carpet-runner', 'Unroll → Gather Speed → Run the Hall, repeating',
     t => t.every((m, i) => m === ['unroll', 'gather-speed', 'run-the-hall'][i % 3])],
@@ -884,7 +884,7 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m === ['tea-cup-tap', 'perfect-posture', 'sharp-little-hands'][i % 3])],
   ['blanket-blob', 'solo, it never wastes a turn on Tuck In with nobody to cover',
     t => !t.includes('tuck-in')],
-  ['rocking-horse', 'Gallop only fires at 2+ Excitement (never twice running at 0)',
+  ['building-block-message', 'Gallop only fires at 2+ Excitement (never twice running at 0)',
     t => t.every((m, i) => !(m === 'gallop' && t[i - 1] === 'gallop'))],
   ['button-baby', 'solo, it cycles Button Toss / Gather Thread / Button Toss',
     t => t.every((m, i) => m === ['button-toss', 'gather-thread', 'button-toss'][i % 3])],
@@ -898,7 +898,7 @@ const CONSTRAINTS = [
     t => t.every(m => m === 'sit-still')],
 
   // ── Sleeping Quarters ──
-  ['pillow-puff', 'Feather Cloud → Puff → Pillow Bonk',
+  ['sleepwalking-ghost', 'Feather Cloud → Puff → Pillow Bonk',
     t => t.every((m, i) => m === ['feather-cloud', 'puff', 'pillow-bonk'][i % 3])],
   ['slipper-skitter', 'Toe Stomp → Heel Kick → Hide Under the Bed',
     t => t.every((m, i) => m === ['toe-stomp', 'heel-kick', 'hide-under-the-bed'][i % 3])],
@@ -906,13 +906,13 @@ const CONSTRAINTS = [
     t => t.every((m, i) => m === ['long-fingers', 'back-inside', 'rustle', 'peek-out'][i % 4])],
   ['wardrobe-guest', 'only ever Rustles while it is actually Hidden',
     t => t.every((m, i) => m !== 'rustle' || t[i - 1] === 'back-inside')],
-  ['nightlight-snuffer', 'Snuff → Hot Wick → Flicker Out → Hot Wick',
+  ['bedsheet-apparition', 'Snuff → Hot Wick → Flicker Out → Hot Wick',
     t => t.every((m, i) => m === ['snuff', 'hot-wick', 'flicker-out', 'hot-wick'][i % 4])],
-  ['thing-beneath', 'Scratch → Grab an Ankle → Scratch → UNDER THE BED',
+  ['alarm-clock', 'Scratch → Grab an Ankle → Scratch → UNDER THE BED',
     t => t.every((m, i) => m === ['scratch-scratch', 'grab-an-ankle', 'scratch-scratch', 'under-the-bed'][i % 4])],
   ['blanket-creeper', 'only ever uses its two authored cycles',
     t => t.every(m => ['wrap-up', 'blanket-lash', 'smother'].includes(m))],
-  ['night-terror', 'Watching You → Long Shadow → Bedroom Corner → Sudden Face',
+  ['bedside-vigil', 'Watching You → Long Shadow → Bedroom Corner → Sudden Face',
     t => t.every((m, i) => m === ['watching-you', 'long-shadow', 'bedroom-corner', 'sudden-face'][i % 4])],
   ['blanket-hydra', 'Blanket Crush → Tangle → Roll Over',
     t => t.every((m, i) => m === ['blanket-crush', 'tangle', 'roll-over'][i % 3])],
@@ -997,7 +997,7 @@ const FORM_CHECKS = [
     t => t[0] === 'sew-on'],
   ['nursery-boss:favorite-doll', 'Favorite Doll never takes an action beside her',
     t => t.every(m => m === 'sit-still')],
-  ['foyer-5:calling-bell', 'escorted, the Bell rings rather than calling for service',
+  ['foyer-5:portrait-greeter', 'escorted, the Portrait Greeter rouses rather than calling for service',
     t => !t.includes('call-for-service')],
 ];
 for (const [key, desc, fn] of FORM_CHECKS) {
@@ -1010,16 +1010,16 @@ for (const [key, desc, fn] of FORM_CHECKS) {
 // Nursery interaction spot-checks with real cross-enemy state.
 head('3e. Nursery cross-enemy mechanics');
 {
-  // Rocking Horse gains Excitement when the Soldier repairs SOMEONE ELSE.
+  // Building-Block Message gains Excitement when the Soldier repairs SOMEONE ELSE.
   // (Healing the Horse itself must NOT excite it — the doc says "another enemy".)
   const sim = new MockCombat(
-    [getEnemy('rocking-horse'), getEnemy('patchwork-soldier'), getEnemy('button-baby')], 'excite');
+    [getEnemy('building-block-message'), getEnemy('patchwork-soldier'), getEnemy('button-baby')], 'excite');
   const horse = sim.actors[0], soldier = sim.actors[1], baby = sim.actors[2];
   baby.hp = baby.maxHp - 20;                                // 20 missing → Patch Up targets it
   const before = horse.counters.excitement || 0;
   soldier.def.moves['patch-up'].effect(sim.ctx(soldier));
   const after = horse.counters.excitement || 0;
-  (after === before + 1 ? pass : fail)(`Rocking Horse gains Excitement when the Soldier repairs an ally (${before} → ${after})`);
+  (after === before + 1 ? pass : fail)(`Building-Block Message gains Excitement when the Soldier repairs an ally (${before} → ${after})`);
   // ...and the Soldier paid for it out of its own stuffing.
   (soldier.hp < soldier.maxHp ? pass : fail)(`Patch Up costs the Soldier its own Courage (${soldier.hp}/${soldier.maxHp})`);
 
@@ -1059,7 +1059,7 @@ const BOSSES = [
   { enc: 'nursery-boss', id: 'governess', transition: 'look-what-youve-done', at: 150,
     p1: ['inspect-the-nursery', 'sharp-correction', 'mind-your-seams', 'mend-my-darling'],
     p2: ['needle-point', 'tighten-the-stitch', 'snip-snip', 'emergency-repair'], opens: 'inspect-the-nursery' },
-  { enc: 'sq-boss', id: 'bedframe-beast', transition: 'no-more-hiding', at: 160,
+  { enc: 'sq-boss', id: 'thing-beneath', transition: 'no-more-hiding', at: 160,
     p1: ['bedpost-swipe', 'rattle-the-frame', 'spring-snap', 'pull-the-covers-up', 'retreat-underneath',
       'scratching-below', 'footsteps-around-the-bed', 'boo'],
     p2: ['splinter-swipe', 'shake-the-room', 'mattress-maw', 'dive-under',
@@ -1102,10 +1102,10 @@ for (const b of BOSSES) {
   log(`    ${label}: ${seq.length} actions, transition at action ${ti + 1}/${seq.length}.`, 'dim');
 }
 
-// Bedframe Beast: the Bed Position puzzle must actually be steerable.
-head('3g. Bedframe Beast — Bed Positions');
+// Thing Beneath: the Bed Position puzzle must actually be steerable.
+head('3g. Thing Beneath — Bed Positions');
 {
-  const def = getEnemy('bedframe-beast');
+  const def = getEnemy('thing-beneath');
   const sim = new MockCombat([def], 'beds');
   const a = sim.actors[0];
   a.mem.phase = 2; a.mem.state = 'underneath';
@@ -1232,14 +1232,14 @@ head('4b. Selection rules');
       if (history.length && enc.id === history[history.length - 1]) repeats++;
       if (i === 0 && enc.members.some(mm => rules.bannedFirstScuffle.includes(mm.enemyId))) firstViolations++;
       if (i < 2 && enc.members.some(mm => mm.enemyId === 'red-carpet-runner')) runnerEarly++;
-      if (enc.members.length === 1 && enc.members[0].enemyId === 'calling-bell') aloneBell++;
+      if (enc.members.length === 1 && enc.members[0].enemyId === 'portrait-greeter') aloneBell++;
       history.push(enc.id);
     }
   }
   (repeats ? fail : pass)(`no immediate repeats over 400 seeds × 8 Scuffles (${repeats} violations)`);
-  (firstViolations ? fail : pass)(`first Scuffle never contains Door Greeter / Calling Bell / Red Carpet Runner (${firstViolations} violations)`);
+  (firstViolations ? fail : pass)(`first Scuffle never contains Door Greeter / Portrait Greeter / Red Carpet Runner (${firstViolations} violations)`);
   (runnerEarly ? fail : pass)(`Red Carpet Runner never appears before the 3rd Scuffle (${runnerEarly} violations)`);
-  (aloneBell ? fail : pass)(`Calling Bell never appears alone (${aloneBell} violations)`);
+  (aloneBell ? fail : pass)(`Portrait Greeter never appears alone (${aloneBell} violations)`);
 
   // Determinism: the same seed must produce the same sequence.
   const seqOf = () => { const rng = new RNG('determinism'); const h = []; for (let i = 0; i < 10; i++) h.push(rollEncounter(region, i < 4 ? 'early' : 'advanced', rng, h)?.id); return h.join(','); };
@@ -1370,7 +1370,7 @@ const SPOT = [
     a.maxHp = 36; a.hp = 20;
     return show('tea-cup-tap').damage === 10;
   })],
-  ['Rocking Horse: Gallop peaks at 19 (3 Excitement)', () => intentAfter('rocking-horse', (sim, a, d, show) => {
+  ['Building-Block Message: Gallop peaks at 19 (3 Excitement)', () => intentAfter('building-block-message', (sim, a, d, show) => {
     a.counters.excitement = 3;
     return show('gallop').damage === 19;
   })],
@@ -1396,11 +1396,11 @@ const SPOT = [
   })],
 
   // ── Sleeping Quarters ──
-  ['Thing Beneath: UNDER THE BED peaks at 26 (3 Scare)', () => intentAfter('thing-beneath', (sim, a, d, show) => {
+  ['Alarm Clock: UNDER THE BED peaks at 26 (3 Scare)', () => intentAfter('alarm-clock', (sim, a, d, show) => {
     a.counters.scare = 3;
     return show('under-the-bed').damage === 26;
   })],
-  ['…and drops to 20 the moment you land 15 damage in a turn', () => intentAfter('thing-beneath', (sim, a, d, show) => {
+  ['…and drops to 20 the moment you land 15 damage in a turn', () => intentAfter('alarm-clock', (sim, a, d, show) => {
     a.counters.scare = 3; a.damageTakenThisTurn = 15;
     return show('under-the-bed').damage === 20;
   })],
@@ -1410,26 +1410,26 @@ const SPOT = [
     a.counters.layers = 0;
     return covered === 8 && show('blanket-lash').damage === 10;
   })],
-  ['Night Terror: Watching You shows BOTH branches until you commit', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['Bedside Vigil: Watching You shows BOTH branches until you commit', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [];
     const alts = d.moves['watching-you'].alternatives(sim.ctx(a));
     return alts.length === 2 && show('watching-you').intent === Intent.UNKNOWN;
   })],
-  ['…opening with an Attack collapses it to Recoil (0 damage, 14 Guard)', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['…opening with an Attack collapses it to Recoil (0 damage, 14 Guard)', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [{ id: 'x', type: 'attack' }];
     const s = show('watching-you');
     return s.damage === 0 && s.block === 14 && d.moves['watching-you'].alternatives(sim.ctx(a)).length === 1;
   })],
-  ['…opening with a Skill collapses it to Lunge (14 damage)', () => intentAfter('night-terror', (sim, a, d, show) => {
+  ['…opening with a Skill collapses it to Lunge (14 damage)', () => intentAfter('bedside-vigil', (sim, a, d, show) => {
     sim.cardsPlayedThisTurn = [{ id: 'x', type: 'skill' }];
     const s = show('watching-you');
     return s.damage === 14 && s.intent === Intent.ATTACK_BIG;
   })],
-  ['Bedframe Beast: BOO peaks at 30 (3 Scare)', () => intentAfter('bedframe-beast', (sim, a, d, show) => {
+  ['Thing Beneath: BOO peaks at 30 (3 Scare)', () => intentAfter('thing-beneath', (sim, a, d, show) => {
     a.counters.scare = 3;
     return show('boo').damage === 30;
   })],
-  ['Bedframe Beast: Centre Bed Giant Scare is 13 + 5 per Scare', () => intentAfter('bedframe-beast', (sim, a, d, show) => {
+  ['Thing Beneath: Centre Bed Giant Scare is 13 + 5 per Scare', () => intentAfter('thing-beneath', (sim, a, d, show) => {
     a.counters.scare = 0;
     const base = show('giant-scare').damage;
     a.counters.scare = 3;
@@ -1692,11 +1692,11 @@ head('5g. Each Haunt upgrade actually changes something observable');
   check('H2 Patchwork Soldier repairs on consecutive turns', consecutivePatch(2), true);
   check('  ...and the one-turn lockout still holds at Haunt 0', consecutivePatch(0), false);
 
-  // H4 Thing Beneath: the delayed scare exists at 4 and never at 0.
+  // H4 Alarm Clock: the delayed scare exists at 4 and never at 0.
   const canLoom = (lvl) => {
     let seen = false;
     for (let seed = 0; seed < 12 && !seen; seed++) {
-      const sim = new MockCombat([getEnemy('thing-beneath')], `loom:${lvl}:${seed}`, { haunt: lvl });
+      const sim = new MockCombat([getEnemy('alarm-clock')], `loom:${lvl}:${seed}`, { haunt: lvl });
       const a = sim.actors[0]; a.hp = a.maxHp = 100000;
       for (let t = 0; t < 20; t++) {
         sim.playerTurn({ cards: 2, dmg: 0 });
@@ -1708,7 +1708,7 @@ head('5g. Each Haunt upgrade actually changes something observable');
     }
     return seen;
   };
-  check('H4 Thing Beneath can hold UNDER THE BED back a turn', canLoom(4), true);
+  check('H4 Alarm Clock can hold UNDER THE BED back a turn', canLoom(4), true);
   check('  ...and never does so at Haunt 0', canLoom(0), false);
 
   // H6 Porcelain Doll cracks itself out of Pristine.
@@ -1728,13 +1728,13 @@ head('5g. Each Haunt upgrade actually changes something observable');
   check('H6 Porcelain Doll cracks itself while Pristine', selfCracks(6), true);
   check('  ...and holds Perfect Posture at Haunt 0', selfCracks(0), false);
 
-  // H7 Nightlight Snuffer puts out a real player buff.
+  // H7 Bedsheet Apparition puts out a real player buff.
   const snuffs = (lvl) => {
-    const sim = new MockCombat([getEnemy('nightlight-snuffer'), getEnemy('thing-beneath')],
+    const sim = new MockCombat([getEnemy('bedsheet-apparition'), getEnemy('alarm-clock')],
       `snuff:${lvl}`, { haunt: lvl });
     const a = sim.actors[0];
     sim.player.statuses.strength = 3;
-    getEnemy('nightlight-snuffer').moves.snuff.effect(sim.ctx(a));
+    getEnemy('bedsheet-apparition').moves.snuff.effect(sim.ctx(a));
     return sim.player.statuses.strength;
   };
   check('H7 Snuff extinguishes a stack of Strength', snuffs(7), 2);

@@ -11,7 +11,7 @@ about happens ACROSS turns and OUTSIDE the enemy that started it:
   * a Spore Cloud lands two turns later, and §6 says in bold that killing Spore
     Puff must not erase it — so the check kills the Puff and waits;
   * Entwine takes half of what the HOST takes, and breaks at twelve;
-  * the Glassvine's thorns stop entirely once the glass is broken;
+  * the Topiary Hound's (once the Glassvine's) thorns stop entirely once the glass is broken;
   * the Head Gardener's Seeds become plants, and Uprooting a Bed denies it.
 
 Every one of those is a claim about the board several turns from now, and every
@@ -139,7 +139,7 @@ async ([hitHost]) => {
 # ── Glass Thorns cost Courage, and stop once the glass is broken ────────────
 THORNS = r"""
 async ([shatter]) => {
-  const e = make(['glassvine'], { seed: 21, hp: 400 });
+  const e = make(['topiary-hound'], { seed: 21, hp: 400 });
   await e.startCombat();
   const vine = e.enemies[0];
   vine.block = 0;
@@ -326,7 +326,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (the final roster, 2026-12-12; §1 had six)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")

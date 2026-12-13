@@ -173,7 +173,7 @@
 .cb-enemies[data-n="1"] { gap: 0; }
 /* FOUR BODIES. This used to tighten the gap and nothing else, which held for
    every four-body board that was four SIMILAR bodies — the Wardrobe and its
-   Doors, the Carrion Hedge and its sections. The Whisper Warden's Ambush is not
+   Doors, the Fountain Spirit and its statues. The Man in the Walls's Ambush is not
    that: a 1.65-scale boss beside three 0.42-scale Latches, and the screenshot
    was the five-body note's second failure a body early — the Warden shoved left
    under the Kid's portrait with its name plate behind her.
@@ -218,7 +218,7 @@
   --bp-h: 40px;               /* the regalia plate, sized to its column (round 4) */
   --reading-size: 12.5px; font-size: max(var(--reading-floor), var(--reading-size), calc(var(--reading-size) * var(--reading-ratio) + var(--reading-lift))); letter-spacing: .12em;
 }
-/* FIVE BODIES — the Keeper plus its four Sanctuary Locks, the widest board in
+/* FIVE BODIES — the Heart plus its four Sanctuary Locks, the widest board in
    the game. The row is centred and carries up to 132px of left padding to stay
    clear of the Kid, so a fifth body pushed the FIRST one off the left edge: a
    screenshot of the final boss fight had every Lock on screen and no boss.
@@ -229,7 +229,7 @@
 .cb-enemies[data-n="5"] {
   gap: clamp(4px, 0.9vw, 16px);
   /* Some of the left pad has to stay. Dropping it entirely fitted all five
-     bodies and put the Keeper behind the Kid's own portrait — the second
+     bodies and put the Heart behind the Kid's own portrait — the second
      screenshot of the same fight. Reduced, not removed. */
   padding-left: clamp(0px, 4vw, 72px);
 }
@@ -3522,7 +3522,7 @@
 /* ══ ROUND 32 · THE HOUSE RULES HANG TOP RIGHT ══════════════════════════════
    The Kid now stands on the floor line, a step larger, and on a board that
    keeps a House Rule the notice docked top left lay over her head (The
-   Lamplighter's at 1280, the Whisper Warden's hair-deep). It hangs in the
+   Lamplighter's at 1280, the Man in the Walls's hair-deep). It hangs in the
    corner a party fight already uses, a little narrower, so a third creature's
    intent at the row's right end stays clear of it. */
 .cb-rules,

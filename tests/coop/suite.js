@@ -803,7 +803,7 @@ export async function run() {
   };
 
   /**
-   * The Rocking Horse's Gallop had the TARGETING half of nursery §31 and not
+   * The Building-Block Message's Gallop had the TARGETING half of nursery §31 and not
    * the DAMAGE half: it cited the chapter, hit every Kid at 2+ Excitement, and
    * handed each of them the full solo number. The chapter buys coverage with
    * per-head damage — "5 plus 3 per Excitement to each player" against solo's
@@ -817,7 +817,7 @@ export async function run() {
   const HORSE_EXCITEMENT = 3;
   async function gallopDamage(size) {
     const { getEnemy } = await import('../../game/src/data/enemies/index.js');
-    const horse = getEnemy('rocking-horse');
+    const horse = getEnemy('building-block-message');
     const e = await startDummyParty(new RNG(451), size, {
       enemies: [{ def: horse, hp: 400, id: 'e0' }], maxHp: 300,
     });
@@ -1416,7 +1416,7 @@ export async function run() {
        'both Kids can still act this round, so the window is the ordinary one');
   });
 
-  // ── the Bedframe Beast with two Kids (sleeping quarters §46) ──────────────
+  // ── the Thing Beneath (once the Bedframe Beast) with two Kids (sleeping quarters §46) ──────────────
   // "Instead of one giant hit to everyone, the Beast selects one player as The
   // One Looking Under the Bed. That player receives the full BOO. All other
   // players receive 4 plus 3 per Scare damage. The targeted player is shown one

@@ -6,14 +6,14 @@ The region's founding rule is §3's: "defeating the source does not necessarily
 cancel something already set in motion." Everything below is a claim about the
 board two or three turns from now, and every one is checked with a CONTROL:
 
-  * a Mournful Mark lands after its Moth is dead, and Circle the Stone really
+  * a Mournful Mark lands after its Funeral Veil is gone, and Circle the Stone really
     makes it bigger while it waits;
-  * a Headstone Hopper collects exactly what the player put into it;
-  * Forget Me Not comes back once and only once, and stays dead if the fight
+  * a Headstone Walker collects exactly what the player put into it;
+  * the Funeral Flowers come back once and only once, and stays dead if the fight
     ends first;
   * a Forgotten Trick really costs one more Nerve, once;
-  * the Epitaph Choir's four timelines really converge while all four stand;
-  * the Groundskeeper's Ledger really Smudges under 22 damage, and breaking a
+  * the Cemetery Gate's four timelines really converge while all four stand;
+  * the Weeping Monument's Inscription (the Ledger) really Smudges under 22 damage, and breaking a
     Memorial Stone really erases a frozen Entry.
 
 `tests/enemies/run.py` can see none of it: its context is mocked, its timers are
@@ -88,12 +88,12 @@ async () => {
 }
 """
 
-# ── a Mournful Mark outlives its Moth, and grows while it waits ─────────────
+# ── a Mournful Mark outlives its Veil, and grows while it waits ─────────────
 MARK = r"""
 async ([killMoth, letItGrow]) => {
-  const e = make(['grave-moth', 'headstone-hopper'], { seed: 12, hp: 400 });
+  const e = make(['funeral-veil', 'headstone-walker'], { seed: 12, hp: 400 });
   await e.startCombat();
-  const moth = e.enemies.find(x => x.defId === 'grave-moth');
+  const moth = e.enemies.find(x => x.defId === 'funeral-veil');
   let hazard = 0;
   e.on('damage', (ev) => { if (ev.cause === 'timer') hazard += (ev.hpLoss || 0) + (ev.blocked || 0); });
   await e.endTurn();                       // Dust the Name
@@ -105,10 +105,10 @@ async ([killMoth, letItGrow]) => {
 }
 """
 
-# ── the Hopper collects exactly what you put in ─────────────────────────────
+# ── the Walker collects exactly what you put in ─────────────────────────────
 RETALIATION = r"""
 async ([hits]) => {
-  const e = make(['headstone-hopper'], { seed: 15, hp: 400 });
+  const e = make(['headstone-walker'], { seed: 15, hp: 400 });
   await e.startCombat();
   const h = e.enemies[0];
   let swung = 0;
@@ -124,12 +124,12 @@ async ([hits]) => {
 }
 """
 
-# ── Forget Me Not returns once, and only once ───────────────────────────────
+# ── the Funeral Flowers return once, and only once ───────────────────────────────
 RETURN = r"""
 async ([kills]) => {
-  const e = make(['forget-me-not', 'grave-moth'], { seed: 18, hp: 400 });
+  const e = make(['funeral-flowers', 'funeral-veil'], { seed: 18, hp: 400 });
   await e.startCombat();
-  const find = () => e.enemies.filter(x => x.defId === 'forget-me-not' && x.alive);
+  const find = () => e.enemies.filter(x => x.defId === 'funeral-flowers' && x.alive);
   let killed = 0;
   for (let round = 0; round < 10 && killed < kills; round++) {
     const f = find()[0];
@@ -138,14 +138,14 @@ async ([kills]) => {
     await e.endTurn(); await e.endTurn(); await e.endTurn();
   }
   return { kills, killed, aliveNow: find().length,
-           pending: e.timers.filter(t => /Forget Me Not/.test(t.label)).length };
+           pending: e.timers.filter(t => /Funeral Flowers/.test(t.label)).length };
 }
 """
 
 # ── a Forgotten Trick costs one more Nerve, once ────────────────────────────
 FORGOTTEN = r"""
 async ([mark]) => {
-  const e = make(['name-gnawer'], { seed: 21, hp: 400, energy: 99 });
+  const e = make(['gargoyle'], { seed: 21, hp: 400, energy: 99 });
   await e.startCombat();
   const card = e.piles.hand[0];
   const base = e.costOf(card);
@@ -161,7 +161,7 @@ async ([mark]) => {
 }
 """
 
-# ── the Choir's four timelines converge while all four stand ────────────────
+# ── the Gate's four timelines converge while all four stand ────────────────
 CHOIR = r"""
 async ([breakOne]) => {
   const { C, enc, en, cards, RNG } = window.__Y;
@@ -187,7 +187,7 @@ async ([breakOne]) => {
 # ── the Ledger: Smudge, freeze, and a Stone erasing a frozen Entry ──────────
 LEDGER = r"""
 async ([smudge]) => {
-  const e = make(['groundskeeper'], { seed: 27, hp: 900, energy: 9 });
+  const e = make(['weeping-monument'], { seed: 27, hp: 900, energy: 9 });
   await e.startCombat();
   const boss = e.enemies[0];
   const warns = []; const orig = console.warn;
@@ -208,7 +208,7 @@ async ([smudge]) => {
 
 PHASE_TWO = r"""
 async () => {
-  const e = make(['groundskeeper'], { seed: 31, hp: 2000, energy: 9 });
+  const e = make(['weeping-monument'], { seed: 31, hp: 2000, energy: 9 });
   await e.startCombat();
   const boss = e.enemies[0];
   const warns = []; const orig = console.warn;
@@ -291,7 +291,7 @@ async def main(a):
         s = await page.evaluate(STATIC)
         check(s["formations"] >= 18, "the region ships its full formation list",
               f"{s['formations']} formations")
-        check(s["ordinary"] == 6, "six ordinary enemies (§1)", f"{s['ordinary']}")
+        check(s["ordinary"] == 7, "seven ordinary enemies (the final roster, 2026-12-12; §1 had six)", f"{s['ordinary']}")
         check(s["scares"] == 3, "three Big Scares (§1)", f"{s['scares']}")
         check(not s["unknownMembers"], "every formation names an enemy that exists",
               ", ".join(s["unknownMembers"]) or "all resolve")
@@ -312,7 +312,7 @@ async def main(a):
         check(kept["marked"] >= 1, "Dust the Name really schedules a Mark", json.dumps(kept))
         check(kept["hazard"] >= 8, "and the Mark really lands", json.dumps(kept))
         check(orphan["mothAlive"] is False and orphan["hazard"] >= 8,
-              "CONTROL: kill the Moth and the Mark lands anyway — §3's founding rule",
+              "CONTROL: kill the Veil and the Mark lands anyway — §3's founding rule",
               json.dumps(orphan))
         check(grown["hazard"] > kept["hazard"],
               "CONTROL: let it Circle the Stone and the Mark is bigger when it lands",
@@ -327,10 +327,10 @@ async def main(a):
               "and Epitaph Comes Due collects exactly what you put in",
               f"{few['dealtOverThree']} vs {many['dealtOverThree']}")
 
-        # ══ Forget Me Not ═══════════════════════════════════════════════════
+        # ══ Funeral Flowers ══════════════════════════════════════════════════
         once = await page.evaluate(RETURN, [1])
         twice = await page.evaluate(RETURN, [2])
-        check(once["aliveNow"] >= 1, "killed once, Forget Me Not comes back", json.dumps(once))
+        check(once["aliveNow"] >= 1, "killed once, the Funeral Flowers come back", json.dumps(once))
         check(twice["killed"] == 2 and twice["aliveNow"] == 0,
               "CONTROL: killed twice, it stays dead", json.dumps(twice))
 
@@ -343,21 +343,21 @@ async def main(a):
         check(plain["marked"] == plain["base"],
               "CONTROL: an unmarked Trick costs what it prints", json.dumps(plain))
 
-        # ══ the Choir ═══════════════════════════════════════════════════════
+        # ══ the Gate ════════════════════════════════════════════════════════
         four = await page.evaluate(CHOIR, [False])
         three = await page.evaluate(CHOIR, [True])
-        check(four["stones"] == 4, "the Choir is four separate stones", json.dumps(four)[:120])
+        check(four["stones"] == 4, "the Gate is four separate pieces", json.dumps(four)[:120])
         check(four["longestAfter"] < four["longestBefore"],
               "while all four stand, the longest countdown loses an extra step",
               f"{four['longestBefore']} -> {four['longestAfter']}")
         check(three["alive"] == 3,
-              "CONTROL: break one and the Choir effect stops",
+              "CONTROL: break one and the Gate effect stops",
               f"{three['longestBefore']} -> {three['longestAfter']} with {three['alive']} standing")
 
         # ══ the Ledger ══════════════════════════════════════════════════════
         quiet = await page.evaluate(LEDGER, [False])
         hit = await page.evaluate(LEDGER, [True])
-        check(quiet["entries"] >= 1, "the Groundskeeper really writes Entries", json.dumps(quiet))
+        check(quiet["entries"] >= 1, "the Weeping Monument really writes Entries", json.dumps(quiet))
         # Left alone, the nearest Entry ticks down and resolves. Smudged, it is
         # still on the Ledger a turn later — delayed, not erased, which is §19's
         # whole point.
@@ -383,8 +383,8 @@ async def main(a):
         # ══ the Big Scares, on a real board ═════════════════════════════════
         for enc_id, seed, turns, hp, label in [
             ("gy-scare-angel", 3, 40, 800, "the Mourning Angel resolves a whole fight"),
-            ("gy-scare-choir", 4, 40, 800, "the Epitaph Choir resolves a whole fight"),
-            ("gy-scare-mouth", 5, 40, 800, "the Mausoleum Mouth resolves a whole fight"),
+            ("gy-scare-choir", 4, 40, 800, "the Cemetery Gate resolves a whole fight"),
+            ("gy-scare-mouth", 5, 40, 800, "the Mausoleum resolves a whole fight"),
         ]:
             r = await page.evaluate(FIGHT, [enc_id, seed, turns, hp])
             check(not r["warns"], f"{label} with no engine warnings",

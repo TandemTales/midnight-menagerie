@@ -47,6 +47,28 @@ except Exception:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# ── Chapter names the final roster renamed ──────────────────────────────────
+# The final enemy roster (2026-12-12) re-themed enemies and kept their kits, so a
+# chapter heading names a kit whose enemy now has another name and id. Look such
+# a heading up by the CURRENT id that carries that kit: otherwise "Thing Beneath"
+# (the chapter's normal, now the Alarm Clock) would match the boss that took the
+# id, and a renamed kit would drop out of the check as an unmatched heading.
+RENAMED = {
+    "Calling Bell": "portrait-greeter",
+    "Rocking Horse": "building-block-message",
+    "Pillow Puff": "sleepwalking-ghost",
+    "Nightlight Snuffer": "bedsheet-apparition",
+    "Thing Beneath": "alarm-clock",
+    "The Night Terror": "bedside-vigil",
+    "The Wardrobe": "the-wardrobe",
+    "The Bedframe Beast": "thing-beneath",
+    "Kitchen Imp": "dish-stack",
+    "The Oven Maw": "hungry-dumbwaiter",
+    "The Pantry Poltergeist": "clockwork-mixer",
+    "The Confectioner": "oven-maw",
+    "Glassvine": "topiary-hound",
+}
+
 # ── Declared divergences ─────────────────────────────────────────────────────
 # chapter name -> (implemented, reason). Keep the reason specific enough to
 # re-litigate, and prefer a measurement to an adjective.
@@ -80,6 +102,56 @@ ALLOWED = {
 # whose length the three Beds set, not his Courage. Measure the new boss before
 # believing its 300 is right.
 
+# ── The final roster (2026-12-12) renamed these ─────────────────────────────
+# The chapters keep the names they were written under; the implementation took
+# the roster's. Without this every one of them would fall into "unmatched
+# headings" and stop being checked, and the Gardener of Rot — whose NAME moved
+# to the elite that used to be the Mold Minotaur — would be compared with the
+# wrong enemy. chapter heading -> the id that now carries that chapter's kit.
+RENAMED.update({
+    # 07 Study and Library
+    "Book Bat": "reading-chair", "Inkblot": "ink-spill", "Paper Knight": "rolling-ladder",
+    "Bookmark Imp": "whispering-books", "Quill Clerk": "loose-pages", "Index Beast": "globe",
+    "The Bookwyrm": "book-cart", "The Inkblot Oracle": "black-ink-manuscript",
+    "The Archivist": "librarians-desk",
+    # 10 Ballroom
+    "Dancing Shoe": "waltzing-shoes", "Velvet Curtain": "top-hat-shade",
+    "Party Phantom": "invitation-card", "Goblet Geist": "white-glove-pair",
+    "Waltzing Armor": "musical-instruments", "The Velvet Host": "ballroom-chandelier",
+    "The Master of Revels": "ballroom-gramophone", "The Admirer": "ballroom-gramophone-strings",
+    "The Chaperone": "ballroom-gramophone-drum",
+    # 11 Crypt and Ossuary
+    "Loose Tibia": "ossuary-hand", "Skull Roller": "memorial-bust", "Urn Spirit": "funeral-urn",
+    "Ribcage Guard": "floating-coffin", "Bone Heap": "bone-chimes", "Crypt Fetcher": "grave-cloth",
+    "The Ribcage Knight": "funeral-organ", "The Walking Ossuary": "memorial-arch",
+    "The Coffin Collector": "weeping-shade", "The Bone Curator": "coffin-bearers",
+    # 12 Withered Hedge Maze
+    "Mildew Puff": "garden-bell", "Briar Lump": "dead-rose-trellis", "Rotcap": "birdbath-spirit",
+    "Wilted Scarecrow": "rake-poltergeist", "Compost Crawler": "leaf-swarm",
+    "Thorn Topiary": "hedge-gate", "The Mold Minotaur": "gardener-of-rot",
+    "The Carrion Hedge": "fountain-spirit", "The Gardener of Rot": "dead-fountain",
+    # 13 Secret Passages
+    "Peephole": "peephole-watcher", "Wall Whisper": "vent-whisper", "False Door": "key-cabinet",
+    "Shadow Draft": "floor-hatch", "Crawlspace Thing": "crawlspace-hand",
+    "The Moving Wall": "wall-shade", "The Whisper Warden": "man-in-the-walls",
+    # 15 Kennels (the Kennelmaster NAME moved to the elite that was the Perfect Pen)
+    "Walking Cage": "walking-kennel", "Collar Keeper": "exam-table", "Feeding Cart": "medicine-tray",
+    "Comfort Blanket": "recovery-bed", "The Rolling Ward": "treatment-station",
+    "The Perfect Pen": "kennelmaster", "The Kennelmaster": "restraint-frame",
+    # 16 Pumpkin Grounds
+    "Pumpkin Pip": "pumpkin-lantern", "Moonseed": "moonflower-trellis",
+    "Scarecrow Sprout": "hay-bale-poltergeist", "Gourd Guard": "garden-gate",
+    "Vine Lantern": "field-lantern", "Harvest Hopper": "garden-gnome-statue",
+    "The Gourd Knight": "great-pumpkin-cart", "The Great Root": "rotting-gazebo",
+    "The Harvest King": "harvest-effigy",
+    # 17 Heart of the House (Perfect Keeper and House Remembers were dropped)
+    "Housekeeper": "return-chute", "Memory Animal": "possessed-portrait",
+    "Sanctuary Warden": "sanctuary-door", "Namekeeper": "homing-compass",
+    "Quiet Room": "constant-embrace", "House Pulse": "forever-rocker", "Old Welcome": "welcoming-chair",
+    "Perfect Sanctuary": "hearth-guardian", "The Door That Says Stay": "welcome-plaque",
+    "Final Boss: The Keeper": "the-heart",
+})
+
 
 def norm(s):
     """Match key: case, punctuation and a leading "The"/"Final Boss:" are noise."""
@@ -110,13 +182,15 @@ def impl_hp():
             return int(tok) if tok.isdigit() else consts.get(tok)
 
         num = r"(\d+|[A-Za-z_$][\w$]*)"
-        pat = (r"id:\s*'([^']+)',\s*\n\s*name:\s*'([^']+)',"
+        # A name with an apostrophe in it is written in double quotes
+        # ("The Librarian's Desk"), so both quote styles are read.
+        pat = (r"id:\s*'([^']+)',\s*\n\s*name:\s*(?:'([^']+)'|\"([^\"]+)\"),"
                r"(?:[^\n]*\n){0,14}?\s*hp:\s*\[\s*" + num + r"\s*,")
         for m in re.finditer(pat, s):
-            v = val(m.group(3))
+            v = val(m.group(4))
             if v is None:
                 continue
-            for k in (m.group(1), m.group(2)):
+            for k in (m.group(1), m.group(2) or m.group(3)):
                 out.setdefault(norm(k), set()).add(v)
         # Fallback for defs that declare `name` without an adjacent `id`.
         for m in re.finditer(r"name:\s*'([^']+)',(?:[^\n]*\n){0,12}?\s*hp:\s*\[\s*" + num + r"\s*,", s):
@@ -149,8 +223,9 @@ def main():
     checked = matched = 0
     fails, allowed_hits, skipped = [], [], []
 
+    renamed = {norm(k): norm(v) for k, v in RENAMED.items()}
     for chapter, name, want in rows:
-        got = impl.get(norm(name))
+        got = impl.get(renamed.get(norm(name), norm(name)))
         if not got:
             skipped.append((chapter, name, want))
             continue

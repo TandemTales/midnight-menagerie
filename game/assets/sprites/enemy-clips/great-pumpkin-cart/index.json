@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 410,
+   "fh": 261,
+   "anchor": [
+    243,
+    256
+   ],
+   "unit": 214.07142857142856,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatPumpkinCart_attack.png",
+   "sha1": "2b765f9c4084dc36"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 371,
+   "fh": 317,
+   "anchor": [
+    163,
+    312
+   ],
+   "unit": 214.07142857142856,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatPumpkinCart_defeat.png",
+   "sha1": "327656c9f3b034ca"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 350,
+   "fh": 228,
+   "anchor": [
+    165,
+    223
+   ],
+   "unit": 214.07142857142856,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatPumpkinCart_hurt.png",
+   "sha1": "5fe4a425dea28719"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 348,
+   "fh": 230,
+   "anchor": [
+    170,
+    225
+   ],
+   "unit": 214.07142857142856,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_greatPumpkinCart_idle.png",
+   "sha1": "d5cfb35b049fc791"
+  }
+ },
+ "scale": 1.0,
+ "unit": 214.07142857142856,
+ "origin": "final-enemies",
+ "slot": 1609
+}

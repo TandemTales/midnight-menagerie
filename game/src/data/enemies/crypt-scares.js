@@ -2,17 +2,17 @@
  * The Crypt and Ossuary — the three Big Scares. OWNER: enemies.
  * Source of truth: docs/design/regions/11-crypt.md §13–§15.
  *
- *   The Ribcage Knight  three pieces of equipment you can take off it, and it
+ *   The Funeral Organ  three pieces of equipment you can take off it, and it
  *                       can put two of them back.
- *   The Walking Ossuary every Remains anybody makes feeds it — including the
+ *   The Memorial Arch every Remains anybody makes feeds it — including the
  *                       ones it makes itself.
- *   The Coffin Collector it buries your Tricks and gives them back if you hit
+ *   The Weeping Shade it buries your Tricks and gives them back if you hit
  *                       hard enough.
  *
  * ── COMPONENTS ARE BODIES, NOT COUNTERS ─────────────────────────────────────
  *
- * §13 gives each of the Knight's Components its own Integrity and says "the
- * player MAY ATTACK the Knight itself, or one of its Components" — so they are
+ * §13 gives each of the Organ's Components its own Integrity and says "the
+ * player MAY ATTACK the Organ itself, or one of its Components" — so they are
  * actors, exactly as the Wardrobe's Doors and the Lamplighter's Lamps are, and
  * every lookup here is by `defId` because the engine names actors `e0`, `e1`.
  */
@@ -26,17 +26,17 @@ import { leaveRemains, remainsOn } from './crypt.js';
 
 const REGION = 'crypt';
 
-/* ══ Big Scare 1 — The Ribcage Knight (§13) ══════════════════════════════════
+/* ══ Big Scare 1 — The Funeral Organ (§13) ══════════════════════════════════
  *
- * "Strip equipment first? Race the Knight? Destroy only Femur Blade? ALLOW IT
+ * "Strip equipment first? Race the Organ? Destroy only Pipes? ALLOW IT
  * TO SPEND TURNS RECOVERING COMPONENTS instead of attacking?" (§13.)
  *
  * That last one is the interesting plan and it only exists because Recover
- * Equipment costs the Knight a whole action and is capped at two uses.
+ * Equipment costs the Organ a whole action and is capped at two uses.
  */
 function component(id, name, hp, lore, note) {
   return {
-    id, name, region: REGION, tier: 'elite', role: 'bossPart', partOf: 'ribcage-knight',
+    id, name, region: REGION, tier: 'elite', role: 'bossPart', partOf: 'funeral-organ',
     hp: [hp, hp],
     silhouette: id,
     palette: ['#ddd4bd', '#94896f', '#231e17'],
@@ -46,14 +46,14 @@ function component(id, name, hp, lore, note) {
 
     onSpawn(c) { if (flag(c, 'reinforced', false)) c.block(c.self, 8); },
 
-    /** §13: "Each destroyed Component leaves 1 special Knight Remains." */
+    /** §13: "Each destroyed Component leaves 1 special Organ Remains." */
     onDeath(c) {
-      const knight = allies(c).find(a => a.defId === 'ribcage-knight' && isAlive(a));
+      const knight = allies(c).find(a => a.defId === 'funeral-organ' && isAlive(a));
       if (knight) (knight.mem ||= {}).loose = [...((knight.mem || {}).loose || []), id];
     },
 
     moves: {
-      worn: { id: 'worn', name: 'Attached', intent: Intent.SLEEP, tell: note, effect() {} },
+      worn: { id: 'worn', name: 'Fitted', intent: Intent.SLEEP, tell: note, effect() {} },
     },
     nextMove: () => 'worn',
     hauntScaling(level) {
@@ -64,31 +64,31 @@ function component(id, name, hp, lore, note) {
   };
 }
 
-export const ribShield = component(
-  'rib-shield', 'Rib Shield', 24,
-  'A shield made of somebody\'s ribs, which is not an improvement on ribs.',
-  'While this holds, the Knight gains 7 Guard at the start of its turn.',
+export const organBellows = component(
+  'funeral-organ-bellows', 'The Bellows', 24,
+  'The organ\'s great leather bellows, wheezing in and out on their own.',
+  'While this holds, the Organ gains 7 Guard at the start of its turn.',
 );
-export const femurBlade = component(
-  'femur-blade', 'Femur Blade', 22,
-  'The longest bone in the body, sharpened along one side.',
-  'While this holds, the Knight\'s damaging attacks deal 4 more.',
+export const organPipes = component(
+  'funeral-organ-pipes', 'The Pipes', 22,
+  'A rank of tall black pipes, the longest of them cracked along one side.',
+  'While this holds, the Organ\'s damaging attacks deal 4 more.',
 );
-export const skullHelm = component(
-  'skull-helm', 'Skull Helm', 20,
-  'It is wearing a skull. It already had one.',
-  'While this holds, the first negative status on the Knight each turn is reduced.',
+export const organStops = component(
+  'funeral-organ-stops', 'The Stops', 20,
+  'A row of ivory stops. Pull the right ones and nothing sounds wrong.',
+  'While this holds, the first negative status on the Organ each turn is reduced.',
 );
 // Haunt 9 reinforces exactly one Component; the shield is the authored choice.
-femurBlade.hauntScaling = (level) => hauntBase(level, 'elite');
-skullHelm.hauntScaling = (level) => hauntBase(level, 'elite');
+organPipes.hauntScaling = (level) => hauntBase(level, 'elite');
+organStops.hauntScaling = (level) => hauntBase(level, 'elite');
 
 /** A Component still attached. `defId`, never `id`. */
 const wearing = (c, id) => allies(c).some(a => a.defId === id && isAlive(a));
 
-export const ribcageKnight = {
-  id: 'ribcage-knight',
-  name: 'The Ribcage Knight',
+export const funeralOrgan = {
+  id: 'funeral-organ',
+  name: 'The Funeral Organ',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -97,42 +97,42 @@ export const ribcageKnight = {
   palette: ['#cfc6ae', '#8b8067', '#211c14'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.4,
-  lore: 'A skeleton standing inside a suit of armour made from a much larger skeleton.',
+  lore: 'A compact black pipe organ playing itself in slow pulses while its bellows sigh. Its bellows, its pipes and its stops all work on their own, and all of them can come away.',
 
   onSpawn(c) { mem(c).loose = []; mem(c).recovered = 0; announceKnight(c); },
 
-  /** §13: the Rib Shield's standing effect. */
-  onTurnStart(c) { if (wearing(c, 'rib-shield')) c.block(c.self, 7); },
+  /** §13: the Bellows's standing effect. */
+  onTurnStart(c) { if (wearing(c, 'funeral-organ-bellows')) c.block(c.self, 7); },
 
   onTurnEnd(c) { announceKnight(c); },
 
   moves: {
     'knights-strike': {
-      id: 'knights-strike', name: "Knight's Strike", intent: Intent.ATTACK, damage: 11, hits: 1,
-      damageFn: (c) => 11 + (wearing(c, 'femur-blade') ? 4 : 0),
-      tell: 'A long overhand swing.',
-      effect(c) { hitPlayer(c, 11 + (wearing(c, 'femur-blade') ? 4 : 0)); },
+      id: 'knights-strike', name: 'Low Chord', intent: Intent.ATTACK, damage: 11, hits: 1,
+      damageFn: (c) => 11 + (wearing(c, 'funeral-organ-pipes') ? 4 : 0),
+      tell: 'One long, low chord that you feel in your teeth.',
+      effect(c) { hitPlayer(c, 11 + (wearing(c, 'funeral-organ-pipes') ? 4 : 0)); },
     },
     brace: {
-      id: 'brace', name: 'Brace', intent: Intent.DEFEND, block: 12,
-      tell: 'It sets itself.',
+      id: 'brace', name: 'Sustain', intent: Intent.DEFEND, block: 12,
+      tell: 'It holds the note.',
       effect(c) { c.block(c.self, 12); },
     },
     'bone-rush': {
-      id: 'bone-rush', name: 'Bone Rush', intent: Intent.ATTACK, damage: 5, hits: 3,
-      damageFn: (c) => 5 + (wearing(c, 'femur-blade') ? 4 : 0),
-      tell: 'It comes forward three times without stopping.',
-      effect(c) { hitPlayer(c, 5 + (wearing(c, 'femur-blade') ? 4 : 0), 3); },
+      id: 'bone-rush', name: 'Toccata', intent: Intent.ATTACK, damage: 5, hits: 3,
+      damageFn: (c) => 5 + (wearing(c, 'funeral-organ-pipes') ? 4 : 0),
+      tell: 'Three fast runs up the keys without stopping.',
+      effect(c) { hitPlayer(c, 5 + (wearing(c, 'funeral-organ-pipes') ? 4 : 0), 3); },
     },
     'recover-equipment': {
-      id: 'recover-equipment', name: 'Recover Equipment', intent: Intent.SUMMON,
-      tell: 'It bends down and picks a piece of itself back up.',
+      id: 'recover-equipment', name: 'Repair the Organ', intent: Intent.SUMMON,
+      tell: 'It refits a piece of itself, slightly out of tune.',
       effect(c) {
         const m = mem(c);
         const id = (m.loose || []).shift();
         if (!id) { c.block(c.self, 8); return; }
         m.recovered = (m.recovered || 0) + 1;
-        const def = { 'rib-shield': ribShield, 'femur-blade': femurBlade, 'skull-helm': skullHelm }[id];
+        const def = { 'funeral-organ-bellows': organBellows, 'funeral-organ-pipes': organPipes, 'funeral-organ-stops': organStops }[id];
         // "Restore that Component at 50 percent Integrity."
         if (def) c.summon(id, { hp: Math.max(1, Math.round(def.hp[0] * 0.5)) });
         announceKnight(c);
@@ -161,18 +161,18 @@ export const ribcageKnight = {
 };
 
 function announceKnight(c) {
-  const on = ['rib-shield', 'femur-blade', 'skull-helm'].filter(id => wearing(c, id));
-  const NICE = { 'rib-shield': 'Rib Shield', 'femur-blade': 'Femur Blade', 'skull-helm': 'Skull Helm' };
+  const on = ['funeral-organ-bellows', 'funeral-organ-pipes', 'funeral-organ-stops'].filter(id => wearing(c, id));
+  const NICE = { 'funeral-organ-bellows': 'The Bellows', 'funeral-organ-pipes': 'The Pipes', 'funeral-organ-stops': 'The Stops' };
   c.announceRule({
     id: `knight:${c.self.id}`,
-    name: on.length ? `Wearing: ${on.map(id => NICE[id]).join(' · ')}` : 'Stripped',
-    text: 'Shield: 7 Guard a turn. Blade: +4 on every attack. Helm: it shrugs off the first status each turn. '
+    name: on.length ? `Fitted: ${on.map(id => NICE[id]).join(' · ')}` : 'Stripped',
+    text: 'Bellows: 7 Guard a turn. Pipes: +4 on every attack. Stops: it shrugs off the first status each turn. '
       + 'Each can be attacked on its own, and breaking one is permanent — except that twice in the fight it can '
-      + 'spend a whole action picking one back up at half Integrity. Letting it do that is a real plan.',
+      + 'spend a whole action refitting one at half Integrity. Letting it do that is a real plan.',
   });
 }
 
-/* ══ Big Scare 2 — The Walking Ossuary (§14) ═════════════════════════════════
+/* ══ Big Scare 2 — The Memorial Arch (§14) ═════════════════════════════════
  *
  * "Remains are both physical objects and a resource meter. The player can
  * control the battlefield to control the monster." (§14.)
@@ -184,9 +184,9 @@ function announceKnight(c) {
  */
 const collection = (c) => cnt(c, 'collection');
 
-export const walkingOssuary = {
-  id: 'walking-ossuary',
-  name: 'The Walking Ossuary',
+export const memorialArch = {
+  id: 'memorial-arch',
+  name: 'The Memorial Arch',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -195,7 +195,7 @@ export const walkingOssuary = {
   palette: ['#d6cdb4', '#8a8066', '#1f1b14'],
   shape: { body: 'sprawling', limbs: 6, eyes: 0 },
   scale: 1.7,
-  lore: 'A building-sized arrangement of several hundred people\'s bones, with small ones crawling in and out of it constantly.',
+  lore: 'A freestanding stone arch covered in names and small bone decorations. Pale figures walk through it, over and over, and every one of them leaves something behind.',
 
   onSpawn(c) { setCnt(c, 'collection', flag(c, 'openCollection', 0)); announceOssuary(c); },
 
@@ -224,14 +224,14 @@ export const walkingOssuary = {
 
   moves: {
     'bone-sweep': {
-      id: 'bone-sweep', name: 'Bone Sweep', intent: Intent.ATTACK, damage: 10, hits: 1,
+      id: 'bone-sweep', name: 'Procession', intent: Intent.ATTACK, damage: 10, hits: 1,
       damageFn: (c) => 10 + (collection(c) >= 4 ? 3 : 0),
-      tell: 'One whole wall of it comes round.',
+      tell: 'A file of pale figures walks through it and straight on into you.',
       effect(c) { hitPlayer(c, 10 + (collection(c) >= 4 ? 3 : 0)); },
     },
     'add-to-the-walls': {
-      id: 'add-to-the-walls', name: 'Add to the Walls', intent: Intent.DEFEND_BUFF, block: 8,
-      tell: 'It finds a gap and fills it.',
+      id: 'add-to-the-walls', name: 'Carve a Name', intent: Intent.DEFEND_BUFF, block: 8,
+      tell: 'A new name cuts itself into the stone.',
       effect(c) {
         c.block(c.self, 8);
         leaveRemains(c, 1);          // which feeds its own Collection through the helper
@@ -239,8 +239,8 @@ export const walkingOssuary = {
       },
     },
     'assemble-something': {
-      id: 'assemble-something', name: 'Assemble Something', intent: Intent.DEFEND_BUFF, block: 14,
-      tell: 'It builds a thing out of itself, for itself.',
+      id: 'assemble-something', name: 'Call Through', intent: Intent.DEFEND_BUFF, block: 14,
+      tell: 'It calls something through from the other side, for itself.',
       effect(c) {
         addCnt(c, 'collection', -2, 8, 0);
         // §14: "choose one effect ACCORDING TO CURRENT NEED."
@@ -251,10 +251,10 @@ export const walkingOssuary = {
       },
     },
     'everything-belongs-here': {
-      id: 'everything-belongs-here', name: 'Everything Belongs Here',
+      id: 'everything-belongs-here', name: 'Everyone Passes Through',
       intent: Intent.ATTACK_BIG, damage: 18, hits: 1,
       damageFn: (c) => 18 + cnt(c, 'assembled'),
-      tell: 'It reaches out for the parts of the room that are not yet part of it.',
+      tell: 'Every pale figure in the room turns toward it at once.',
       effect(c) {
         const d = 18 + cnt(c, 'assembled');
         setCnt(c, 'assembled', 0);
@@ -289,8 +289,8 @@ function announceOssuary(c) {
   const marks = [];
   if (n >= 2) marks.push('2: 5 Guard every turn');
   if (n >= 4) marks.push('4: attacks deal 3 more');
-  if (n >= 6) marks.push('6: it can Assemble');
-  if (n >= 8) marks.push('8: EVERYTHING BELONGS HERE');
+  if (n >= 6) marks.push('6: it can Call Through');
+  if (n >= 8) marks.push('8: EVERYONE PASSES THROUGH');
   c.announceRule({
     id: `ossuary:${c.self.id}`,
     name: `Collection ${n} / 8`,
@@ -300,25 +300,25 @@ function announceOssuary(c) {
   });
 }
 
-/* ══ Big Scare 3 — The Coffin Collector (§15) ════════════════════════════════
+/* ══ Big Scare 3 — The Weeping Shade (§15) ════════════════════════════════
  *
- * §15's design principle, quoted because it is the same one the Bookwyrm was
- * built on: "Like Bookwyrm, the player chooses what is temporarily removed. The
+ * §15's design principle, quoted because it is the same one the Book Cart was
+ * built on: "Like the Book Cart, the player chooses what is temporarily removed. The
  * game creates sacrifice decisions WITHOUT RANDOMLY DELETING the key card a
  * build depends on."
  *
  * DEVIATION, the same one and for the same reason: there is no engine surface
  * for an enemy to stop the fight and ask, and random theft is the one thing §15
- * explicitly is not. So the Collector takes the MOST EXPENSIVE Trick in hand and
+ * explicitly is not. So the Shade takes the MOST EXPENSIVE Trick in hand and
  * says so on a House Rule from the moment it appears — the decision stays the
  * player's (what is in your hand when it reaches for one), and it is never a
  * surprise.
  */
 const coffins = (c) => (mem(c).interred || []).length;
 
-export const coffinCollector = {
-  id: 'coffin-collector',
-  name: 'The Coffin Collector',
+export const weepingShade = {
+  id: 'weeping-shade',
+  name: 'Weeping Shade',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
@@ -327,7 +327,7 @@ export const coffinCollector = {
   palette: ['#4a3a2c', '#9c8a6a', '#1a130e'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
   scale: 1.45,
-  lore: 'Something long-limbed dragging a row of small coffins behind it. Each one is labelled FOR SAFEKEEPING in a careful hand.',
+  lore: 'A tall shadowy figure in mourning, crying without a sound. It takes the things you value most and holds them close, FOR SAFEKEEPING, until something makes it let go.',
 
   onSpawn(c) { mem(c).interred = []; announceCoffins(c); },
 
@@ -335,7 +335,7 @@ export const coffinCollector = {
   onPlayerTurnStart(c) { mem(c).opened = false; },
 
   /**
-   * §15: "Whenever the Collector loses at least 20 Courage during one player
+   * §15: "Whenever the Shade loses at least 20 Courage during one player
    * turn, open the OLDEST occupied Coffin. Once per turn." Resolved as the
    * threshold is crossed, so the Trick is back before the turn is over.
    */
@@ -354,7 +354,7 @@ export const coffinCollector = {
   moves: {
     'keep-this-safe': {
       id: 'keep-this-safe', name: 'Keep This Safe', intent: Intent.DEFEND_DEBUFF, block: 5,
-      tell: 'It opens one of the little coffins and waits.',
+      tell: 'It holds out its arms for something of yours and waits.',
       effect(c) {
         c.block(c.self, 5);
         whenHandArrives(c, (k) => {
@@ -370,20 +370,20 @@ export const coffinCollector = {
       },
     },
     'coffin-drag': {
-      id: 'coffin-drag', name: 'Coffin Drag', intent: Intent.ATTACK, damage: 9, hits: 1,
+      id: 'coffin-drag', name: 'Clinging Grief', intent: Intent.ATTACK, damage: 9, hits: 1,
       damageFn: (c) => 9 + 2 * coffins(c),
-      tell: 'It hauls the whole row of them at you.',
+      tell: 'It clings to you with everything it is holding.',
       effect(c) { hitPlayer(c, 9 + 2 * coffins(c)); },
     },
     'lid-slam': {
-      id: 'lid-slam', name: 'Lid Slam', intent: Intent.ATTACK, damage: 6, hits: 2,
+      id: 'lid-slam', name: 'Wail', intent: Intent.ATTACK, damage: 6, hits: 2,
       tell: 'Twice, and the second one is louder.',
       effect(c) { hitPlayer(c, 6, 2); },
     },
     'check-the-locks': {
-      id: 'check-the-locks', name: 'Check the Locks', intent: Intent.DEFEND, block: 9,
+      id: 'check-the-locks', name: 'Hold Vigil', intent: Intent.DEFEND, block: 9,
       blockFn: (c) => 9 + 3 * coffins(c),
-      tell: 'It goes down the row testing every catch.',
+      tell: 'It keeps watch over everything it is holding.',
       effect(c) { c.block(c.self, 9 + 3 * coffins(c)); },
     },
   },
@@ -395,7 +395,7 @@ export const coffinCollector = {
     const h = hauntBase(level, 'elite');
     if (level >= 1) h.notes.push('Courage +6%.');
     if (level >= 9) {
-      h.notes.push('Haunt 9: it arrives with a coffin already prepared.');
+      h.notes.push('Haunt 9: it arrives with its arms already open.');
     }
     return h;
   },
@@ -407,12 +407,12 @@ function announceCoffins(c) {
     id: `coffin:${c.self.id}`,
     name: held.length ? `For Safekeeping: ${held.join(', ')}` : 'For Safekeeping: empty',
     text: 'It takes the MOST EXPENSIVE Trick in your hand, up to three, and each one is 2 more damage on '
-      + 'Coffin Drag and 3 more Guard on Check the Locks. Deal it 20 in one turn and the oldest coffin opens. '
-      + 'Everything still in there comes back after the fight.',
+      + 'Clinging Grief and 3 more Guard on Hold Vigil. Deal it 20 in one turn and it lets go of the oldest. '
+      + 'Everything it is still holding comes back after the fight.',
   });
 }
 
 export const CRYPT_SCARES = [
-  ribcageKnight, ribShield, femurBlade, skullHelm,
-  walkingOssuary, coffinCollector,
+  funeralOrgan, organBellows, organPipes, organStops,
+  memorialArch, weepingShade,
 ];

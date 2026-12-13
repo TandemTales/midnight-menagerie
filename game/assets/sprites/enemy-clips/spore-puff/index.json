@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 266,
+   "fh": 278,
+   "anchor": [
+    160,
+    273
+   ],
+   "unit": 183.02127659574467,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_sporePuff_attack.png",
+   "sha1": "1092c02b795a2687"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 197,
+   "fh": 194,
+   "anchor": [
+    87,
+    189
+   ],
+   "unit": 183.02127659574467,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_sporePuff_defeat.png",
+   "sha1": "355d1b33af8cc4b9"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 195,
+   "fh": 201,
+   "anchor": [
+    87,
+    196
+   ],
+   "unit": 183.02127659574467,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_sporePuff_hurt.png",
+   "sha1": "6a0a973245a1b99f"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 213,
+   "fh": 215,
+   "anchor": [
+    93,
+    210
+   ],
+   "unit": 183.02127659574467,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_sporePuff_idle.png",
+   "sha1": "985701e241347070"
+  }
+ },
+ "scale": 1.0,
+ "unit": 183.02127659574467,
+ "origin": "final-enemies",
+ "slot": 507
+}

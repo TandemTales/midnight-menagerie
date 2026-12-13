@@ -1,0 +1,84 @@
+{
+ "clips": {
+  "attack": {
+   "file": "attack.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 282,
+   "fh": 291,
+   "anchor": [
+    179,
+    286
+   ],
+   "unit": 237.27659574468086,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_potling_attack.png",
+   "sha1": "00e8d3a6d0c4df54"
+  },
+  "defeat": {
+   "file": "defeat.webp",
+   "frames": 36,
+   "cols": 6,
+   "rows": 6,
+   "fw": 296,
+   "fh": 249,
+   "anchor": [
+    101,
+    244
+   ],
+   "unit": 237.27659574468086,
+   "loop": false,
+   "hold": true,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_potling_defeat.png",
+   "sha1": "62daef882fbdee02"
+  },
+  "hurt": {
+   "file": "hurt.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 228,
+   "fh": 250,
+   "anchor": [
+    106,
+    245
+   ],
+   "unit": 237.27659574468086,
+   "loop": false,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_potling_hurt.png",
+   "sha1": "5e82a512647def79"
+  },
+  "idle": {
+   "file": "idle.webp",
+   "frames": 48,
+   "cols": 8,
+   "rows": 6,
+   "fw": 220,
+   "fh": 247,
+   "anchor": [
+    107,
+    242
+   ],
+   "unit": 237.27659574468086,
+   "loop": true,
+   "hold": false,
+   "fps": 30,
+   "scale": 1.0,
+   "source": "SS_potling_idle.png",
+   "sha1": "7f38d25200601dd0"
+  }
+ },
+ "scale": 1.0,
+ "unit": 237.27659574468086,
+ "origin": "final-enemies",
+ "slot": 504
+}

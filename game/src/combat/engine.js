@@ -1142,7 +1142,7 @@ export class CombatEngine {
    *
    * onPlayerTurnStart fires BEFORE the hand is dealt; onPlayerReady fires
    * AFTER it and before intents are drawn. An enemy that reads the player's
-   * hand wants the second one — see the Namekeeper.
+   * hand wants the second one — see the Homing Compass.
    */
   _enemyLifecycle(name, extra = {}, list = null) {
     for (const en of (list || [...this.enemies, ...this.allies])) {
@@ -1978,7 +1978,7 @@ export class CombatEngine {
      *
      * Half the multi-part content in the game reads its parts for its own
      * numbers — the Briar Idol retaliates once per surviving Ring, the
-     * Carrion Hedge's attacks carry its Crown, the Whisper Warden reroutes
+     * Fountain Spirit's attacks carry its Cherub, the Man in the Walls reroutes
      * to a different Ambush entirely when the Latch on its route breaks and
      * SS19 says that update is supposed to be immediate. In ordinary play the
      * `cardPlayed` refresh a few lines later covered it, which is exactly why
@@ -2279,9 +2279,9 @@ export class CombatEngine {
       },
       /* ── the aimed seat's piles, in general ──────────────────────────────
        * `takeFromDraw` above was added for one enemy and answers exactly one
-       * question. The Heart asks a general one in five places — the Namekeeper
-       * Names a Trick in HAND, the Housekeeper puts the most recent DISCARD
-       * back, the Door sends the top of the DRAW pile to the bottom, the Keeper
+       * question. The Heart asks a general one in five places — the Homing Compass
+       * Names a Trick in HAND, the Return Chute puts the most recent DISCARD
+       * back, the Door sends the top of the DRAW pile to the bottom, the Heart
        * pulls a discard to the top — so these are the general form rather than
        * five more one-offs, each with its own mock shim to drift from.
        *
@@ -2378,8 +2378,8 @@ export class CombatEngine {
        * `swapIntents`/`postponeIntent` have existed since Wink and were reachable
        * only from the CARD ctx, because until now the only thing that rearranged
        * a plan was a player. The Attic and Observatory is the region whose whole
-       * identity is the forecast — its Orrery Imp "does not increase damage
-       * directly, it attacks the player's timeline" (§8), its Star Chart marks an
+       * identity is the forecast — its Astrolabe "does not increase damage
+       * directly, it attacks the player's timeline" (§8), its Spectral Assistant marks an
        * ALLY's future attack, and the Watcher's Future Line is the boss — so the
        * same three calls are wanted here, aimed at another enemy.
        *
@@ -2424,8 +2424,8 @@ export class CombatEngine {
          `tests/seams/check.py` caught it by name — "addCard({ nums: … }) —
          the implementation never reads `nums`" — which is the whole reason
          that check exists. The Ballroom hands the same Invitation card
-         different terms depending on who is offering it (the Admirer makes
-         every Banquet offer better; the Goblet Geist's Haunt 7 Sip costs 5
+         different terms depending on who is offering it (the Strings make
+         every Banquet offer better; the White Glove Pair's Haunt 7 Sip costs 5
          rather than 4), and without this every one of them quietly used the
          printed number instead. */
       if (opts.nums) card.nums = { ...card.nums, ...opts.nums };
@@ -3060,7 +3060,7 @@ export class CombatEngine {
      *
      * `onPlayerTurnStart` fires at step 4, BEFORE the hand is dealt, so an
      * enemy that has to look at the opening hand sees an empty one. The
-     * Namekeeper is exactly that enemy: §7 of the Heart chapter says it
+     * Homing Compass is exactly that enemy: §7 of the Heart chapter says it
      * "chooses one Trick in the player's hand", and driven against the real
      * engine from `onPlayerTurnStart` it named nothing, ever, because there was
      * nothing there yet. From the enemy phase it is worse — the hand has been
@@ -3141,7 +3141,7 @@ export class CombatEngine {
    * accounted for most of the tail and are fixed — `residual()` valuing damage
    * to a surviving enemy at zero, and then paying for damage to summon-only
    * fixtures that repair themselves, which had the bot spending half its output
-   * on the Drowned Matron's sleeping Drain (65 turns -> 49, past-30 17 -> 15).
+   * on the Grand Bath's sleeping Drain (65 turns -> 49, past-30 17 -> 15).
    * What remains is treadmills the deck is winning and at least one genuine
    * Guard wall in ORDINARY content: a greenhouse Scuffle at 38 turns, wall 10.3
    * against land 3.3.
@@ -3173,7 +3173,7 @@ export class CombatEngine {
        stall AGAINST the Kids -- every enemy gained Strength, and from
        2026-10-02 every Kid lost growing Courage -- and the run gate recorded
        what that meant: of the fights that ran past turn 30, all but one were
-       LOST. A fight still has to END (seed 371416's Archivist sat at the
+       LOST. A fight still has to END (seed 371416's Librarian's Desk sat at the
        200-turn ceiling, every Attack Filed into its Guard, every hit on the Kid
        prevented by Ghoststep), so the house now ends it in the player's
        favour: each enemy loses 3% of its own maximum Courage times the turns
@@ -3407,11 +3407,11 @@ export class CombatEngine {
       // 3. announce
       /* `cost` is the PRINTED cost (`baseCost`), not `costOf(card)`, and the
        * difference is the whole reason it is recorded here rather than read
-       * back off the discard pile afterwards. The Inkblot Oracle reflects "the
+       * back off the discard pile afterwards. The Black Ink Manuscript reflects "the
        * highest printed Nerve cost Trick played that turn" (study-library §16),
        * and the Library is also the region that makes Tricks cost MORE —
        * a Corrected 1-Nerve Trick would otherwise echo as a 2-Nerve one and the
-       * Oracle's intent would be a number the player cannot derive. -1 (X) and
+       * Manuscript's intent would be a number the player cannot derive. -1 (X) and
        * -2 (unplayable) reach content as-is; clamping is the reader's call. */
       const rec = {
         id: card.id, type: card.type, uid: card.uid, name: card.name,
@@ -3717,7 +3717,7 @@ export class CombatEngine {
      * is `[]` for every seat — the same ordering trap the `onHeldTurnEnd`
      * comment below documents for cards.
      *
-     * The Keeper's Belonging is printed "End the turn holding 2 or more and the
+     * The Heart's Belonging is printed "End the turn holding 2 or more and the
      * Keeper gains 8 Guard", it reads `c.cardsIn('hand')` from
      * `onPlayerTurnEnd`, and it has therefore never once fired — a rule the
      * FINAL BOSS states on screen and cannot enforce. It is not alone in kind:
