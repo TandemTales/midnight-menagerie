@@ -3766,11 +3766,11 @@ export const ROOM_KINDS = {
          the painted button-back is another wing's shape. In its place the
          stone urn on its pedestal the gallery's own near floor stands,
          carved and lit) */
-      { subject: 'hearth',
+      { back92: 1.0, subject: 'hearth',
         nearPlus: [{ shape: 83, ahead: 7.2, across: -2.1, tone: 0.95, hM: 0.95, keep: true, still: true, hand: true, seed: 2.0 },
                    { shape: 81, ahead: 5.0, across: 1.45, tone: 0.95, hM: 1.25, keep: true, still: true, hand: true, seed: 1.1 }] },
       /* its galleries of the house's own: an arcade, seen from one end */
-      { subject: 'arcade',
+      { back92: 0.8, subject: 'arcade',
         vantage: { at: 'along', off: 0.26, wall: 2.4, fwd: 1.2, yaw: 24, wide: 4 },
         /* (round 37 graft: the gallery's near floor -- a candelabrum burning
            at your left over its pool, a stone urn on its pedestal at your
@@ -3785,10 +3785,10 @@ export const ROOM_KINDS = {
          (~94) outshone the nearer statue's pedestal (~45). candleStone: the
          candelabrum burning beside that statue lights its plinth -- see
          uCand88 in the Heart's program) */
-      { subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
+      { back92: 1.3, subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
         vantage: { at: 'among', low: 0.66, fwd: 3.0, pitch: 2.0, off: 0.04, yaw: 30, wide: 4 } },
       /* a memory room: shelves of kept things, from a corner */
-      { subject: 'bookcase',
+      { back92: 1.3, subject: 'bookcase',
         vantage: { at: 'corner', off: 0.12, fwd: 2.4, yaw: 28, wide: 3 },
         /* (round 37 graft: and the memory room's -- a carved stone bench at
            your left, CARNELIAN's, a candelabrum burning at your right over

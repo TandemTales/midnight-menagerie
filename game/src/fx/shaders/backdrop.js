@@ -18903,9 +18903,10 @@ uniform float uRugGain, uRugGul;
      uNearFwd    the eye's heading on the floor (xz, unit) -- syncCamera
      uRugDye     1: the runner is woven in the Turkey dyes (the Foyer's
                  program always is) */
-#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10 || (MM_R25W == 3 && MM_PAT == 2))
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10 || (MM_R25W == 3 && MM_PAT == 2) || (MM_PAT == 0 && MM_R25W == 0 && MM_FLOORX == 0 && MM_RUGK == 0 && MM_RUGO == 0 && MM_FLAGK == 0))
 /* (round 61 repair 92: how much of the room's lamps the back floor takes at the
-   far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
+   far wall's own fall-off -- pal.back92; see THE BACK FLOOR below. Round 61
+   repair 169i B: and in the Heart's, how far its unlit far boards are raised) */
 uniform float uBack92;
 #endif
 #if MM_R25W == 3 && MM_PAT == 2
@@ -31754,6 +31755,32 @@ void main(){
      the dark between the lamps stays dark -- darker, not milky, with the
      fog colour's lift off it. */
   cFog = min(cFog, 0.12);
+#endif
+#if MM_PAT == 0 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0 && MM_RUGK == 0 && MM_RUGO == 0 && MM_FLAGK == 0
+  /* ROUND 61 REPAIR 169i B: THE HEART'S FAR BOARDS OUT OF THE BLACK. Three
+     of 169h's judges: "a wide unlit strip sits between the back props and
+     the near boards in every room ... It falls to near-black with no plank
+     or rug detail, so lift it with a coloured dark, not grey"; "the floor
+     runs back to the props on it". It is this floor, unlit: past the reach
+     of the near candelabra's pools and short of the back lamps', the boards
+     took only the room's ambient -- a few levels of red-black once the
+     lamps and the near floor's fall are laid. So here, on the floor's whole
+     light and before its air (the fog is all but nothing there): where a
+     far board has little light (its colour over its own value, alb, its
+     joint's ink in it) it is raised in the wood's own hue (uMid, warmed),
+     by its own value -- so board by board and joint by joint it keeps its
+     drawing -- and by how little light it has, to nothing where it is lit.
+     A lift only, its order held (the rise is under half the light it
+     reaches up to); no pool, nothing on the lit boards, nothing on the near
+     floor (from seven metres off, whole by eleven). The Heart's four kinds
+     only, at their own strength (pal.back92: hearth 1.0, arcade 0.8, stair
+     and bookcase 1.3; this floor program is the Nursery's and the Study's
+     too, where it is 0). */
+  if (uBack92 > 0.0 && uIsCeiling < 0.5) {
+    float a169 = max(mmLum(alb), 1e-4)*(1.0 - drawn.x*uInk*0.40);                // (the board's own value, its joint inked)
+    float e169 = 1.0 - clamp(mmLum(col)/(a169*4.000*uBack92*uGain), 0.0, 1.0);         // (how little light it has: 1 unlit, 0 lit)
+    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth));   // (the far boards only: the near floor's fall toward the eye is its own)
+  }
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
