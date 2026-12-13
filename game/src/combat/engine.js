@@ -1978,7 +1978,7 @@ export class CombatEngine {
      *
      * Half the multi-part content in the game reads its parts for its own
      * numbers — the Briar Idol retaliates once per surviving Ring, the
-     * Carrion Hedge's attacks carry its Crown, the Whisper Warden reroutes
+     * Carrion Hedge's attacks carry its Crown, the Man in the Walls reroutes
      * to a different Ambush entirely when the Latch on its route breaks and
      * SS19 says that update is supposed to be immediate. In ordinary play the
      * `cardPlayed` refresh a few lines later covered it, which is exactly why

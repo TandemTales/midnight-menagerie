@@ -772,70 +772,75 @@ const HM = [
 // ─────────────────────────────────────────────────────────────────────────────
 const SP = [
   // ── Early (§10) ---------------------------------------------------------
-  { id: 'sp-1', region: 'secret-passages', tier: 'early', name: 'False Door',
-    members: [m('false-door')],
+  { id: 'sp-1', region: 'secret-passages', tier: 'early', name: 'Key Cabinet',
+    members: [m('key-cabinet')],
     teaches: 'Play three Tricks in a turn and it opens. Until then your first Attack is halved.' },
-  { id: 'sp-2', region: 'secret-passages', tier: 'early', name: 'Wall Whisper',
-    members: [m('wall-whisper')],
+  { id: 'sp-2', region: 'secret-passages', tier: 'early', name: 'Vent Whisper',
+    members: [m('vent-whisper')],
     teaches: 'Hidden: Attack Tricks cannot reach it. Everything else still can.' },
-  { id: 'sp-3', region: 'secret-passages', tier: 'early', name: 'Shadow Draft',
-    members: [m('shadow-draft')],
+  { id: 'sp-3', region: 'secret-passages', tier: 'early', name: 'Floor Hatch',
+    members: [m('floor-hatch')],
     teaches: 'It moves your Tricks between piles and destroys nothing.' },
-  { id: 'sp-4', region: 'secret-passages', tier: 'early', name: 'Key Snatcher',
-    members: [m('key-snatcher')],
-    teaches: 'It takes Nerve and carries it where you can see it. Hit it hard enough and it drops one.' },
+  /* Final roster (2026-12-12): the Servant Bell takes the Key Snatcher's solo
+     slot (28 Courage for 32). The Snatcher is still met in STANDARD, beside the
+     Peephole Watcher, before any ADVANCED formation. */
+  { id: 'sp-4', region: 'secret-passages', tier: 'early', name: 'Servant Bell',
+    members: [m('servant-bell')],
+    teaches: 'It rings for the staff, but alone there is nobody to tell and nothing it has seen.' },
 
   // ── Standard (§11) ------------------------------------------------------
-  { id: 'sp-5', region: 'secret-passages', tier: 'standard', name: 'Peephole + False Door',
-    members: [m('peephole'), m('false-door')],
-    teaches: 'Three Tricks opens the Door. Three of the SAME Trick gets you Seen.' },
-  { id: 'sp-6', region: 'secret-passages', tier: 'standard', name: 'Wall Whisper + Shadow Draft',
-    members: [m('wall-whisper'), m('shadow-draft')],
+  /* Final roster: the Servant Bell (28) in the Key Cabinet's place (36), so the
+     Bell meets the one thing that can make you Seen. */
+  { id: 'sp-5', region: 'secret-passages', tier: 'standard', name: 'Peephole Watcher + Servant Bell',
+    members: [m('peephole-watcher'), m('servant-bell')],
+    teaches: 'Three of the SAME Trick gets you Seen, and then the Bell rings for somebody to come and hit you harder.' },
+  { id: 'sp-6', region: 'secret-passages', tier: 'standard', name: 'Vent Whisper + Floor Hatch',
+    members: [m('vent-whisper'), m('floor-hatch')],
     teaches: 'One disappears while the other rearranges your deck.' },
-  { id: 'sp-7', region: 'secret-passages', tier: 'standard', name: 'Key Snatcher + Peephole',
-    members: [m('key-snatcher'), m('peephole')],
+  { id: 'sp-7', region: 'secret-passages', tier: 'standard', name: 'Key Snatcher + Peephole Watcher',
+    members: [m('key-snatcher'), m('peephole-watcher')],
     teaches: 'Less Nerve makes varying your turn harder, and varying it is how you stay unseen.' },
-  { id: 'sp-8', region: 'secret-passages', tier: 'standard', name: 'Crawlspace Thing',
-    members: [m('crawlspace-thing')],
+  { id: 'sp-8', region: 'secret-passages', tier: 'standard', name: 'Crawlspace Hand',
+    members: [m('crawlspace-hand')],
     teaches: 'It leaves the board entirely. The grate it went through does not.' },
 
   // ── Advanced (§12) ------------------------------------------------------
-  { id: 'sp-9', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Thing + Peephole',
-    members: [m('crawlspace-thing'), m('peephole')],
+  { id: 'sp-9', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Hand + Peephole Watcher',
+    members: [m('crawlspace-hand'), m('peephole-watcher')],
     teaches: 'Four Tricks weakens the ambush. Four of a kind gets you Seen.' },
-  { id: 'sp-10', region: 'secret-passages', tier: 'advanced', name: 'False Door + Key Snatcher',
-    members: [m('false-door'), m('key-snatcher')],
-    teaches: 'The Door rewards reaching your third Trick. The Snatcher makes that harder.' },
-  { id: 'sp-11', region: 'secret-passages', tier: 'advanced', name: 'Wall Whisper + Peephole',
-    members: [m('wall-whisper'), m('peephole')],
+  { id: 'sp-10', region: 'secret-passages', tier: 'advanced', name: 'Key Cabinet + Key Snatcher',
+    members: [m('key-cabinet'), m('key-snatcher')],
+    teaches: 'The Cabinet rewards reaching your third Trick. The Snatcher makes that harder.' },
+  { id: 'sp-11', region: 'secret-passages', tier: 'advanced', name: 'Vent Whisper + Peephole Watcher',
+    members: [m('vent-whisper'), m('peephole-watcher')],
     teaches: 'Being Seen makes the thing you cannot reach hit harder.' },
   { id: 'sp-12', region: 'secret-passages', tier: 'advanced',
-    name: 'Shadow Draft + Key Snatcher + False Door',
-    members: [m('shadow-draft'), m('key-snatcher'), m('false-door')],
+    name: 'Floor Hatch + Key Snatcher + Key Cabinet',
+    members: [m('floor-hatch'), m('key-snatcher'), m('key-cabinet')],
     teaches: 'Deck order, less Nerve, and a window that only opens on your third Trick.' },
-  { id: 'sp-13', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Thing + Shadow Draft',
-    members: [m('crawlspace-thing'), m('shadow-draft')],
-    teaches: 'The Draft can wreck the four-Trick turn you needed before the ambush lands.' },
+  { id: 'sp-13', region: 'secret-passages', tier: 'advanced', name: 'Crawlspace Hand + Floor Hatch',
+    members: [m('crawlspace-hand'), m('floor-hatch')],
+    teaches: 'The Hatch can wreck the four-Trick turn you needed before the ambush lands.' },
   { id: 'sp-14', region: 'secret-passages', tier: 'advanced',
-    name: 'Peephole + Key Snatcher + Crawlspace Thing',
-    members: [m('peephole'), m('key-snatcher'), m('crawlspace-thing')],
+    name: 'Peephole Watcher + Key Snatcher + Crawlspace Hand',
+    members: [m('peephole-watcher'), m('key-snatcher'), m('crawlspace-hand')],
     teaches: 'Stay unseen, get your Nerve back, blunt the ambush, and still kill three things.',
     advancedOnly: true, minScuffle: 2 },
 
   // ── Big Scares (§14-§16) ----------------------------------------------
-  { id: 'sp-scare-wall', region: 'secret-passages', tier: 'elite', name: 'The Moving Wall',
-    members: [m('moving-wall')],
+  { id: 'sp-scare-wall', region: 'secret-passages', tier: 'elite', name: 'Wall Shade',
+    members: [m('wall-shade')],
     teaches: 'You steer where it is vulnerable with your own Attack-to-Skill mix.' },
-  { id: 'sp-scare-choir', region: 'secret-passages', tier: 'elite', name: 'The Whisper Choir',
-    members: [m('threatening-whisper'), m('nervous-whisper'), m('hungry-whisper'), m('lost-whisper')],
-    teaches: 'Four voices, four ways to be exposed. Pick the one your deck already does.' },
+  { id: 'sp-scare-choir', region: 'secret-passages', tier: 'elite', name: 'Listening Tube',
+    members: [m('listening-tube-threatening'), m('listening-tube-nervous'), m('listening-tube-hungry'), m('listening-tube-lost')],
+    teaches: 'Four mouths, four ways to be exposed. Pick the one your deck already does.' },
   { id: 'sp-scare-door', region: 'secret-passages', tier: 'elite', name: "The Door That Wasn't There",
     members: [m('the-door')],
     teaches: 'It offers you a way out, and the offer is neither a trap nor a gift.' },
 
   // ── Boss -----------------------------------------------------------------
-  { id: 'sp-boss', region: 'secret-passages', tier: 'boss', name: 'The Whisper Warden',
-    members: [m('whisper-warden')],
+  { id: 'sp-boss', region: 'secret-passages', tier: 'boss', name: 'The Man in the Walls',
+    members: [m('man-in-the-walls')],
     teaches: 'You cannot stop the Ambush. You choose which one it is.' },
 ];
 
@@ -1638,17 +1643,17 @@ export const REGION_RULES = {
     neverAlone: ['umbrella-imp'],
     maxConsecutiveLead: 2,
   },
-  /* docs/design/regions/13-secret-passages.md §13. "Wall Whisper should
-     appear alone before appearing with Peephole" and "Peephole cannot appear
+  /* docs/design/regions/13-secret-passages.md §13. "Vent Whisper should
+     appear alone before appearing with Peephole Watcher" and "Peephole Watcher cannot appear
      alone after the introductory pool" are both the tier ladder: the Whisper
-     is EARLY solo and the pair is ADVANCED, and Peephole is never alone in
+     is EARLY solo and the pair is ADVANCED, and Peephole Watcher is never alone in
      any formation in this region. "Key Snatcher cannot reduce a player's
      starting Nerve below 1" is enforced in the def, where the Key is taken. */
   'secret-passages': {
-    /** §13: the Crawlspace Thing cannot be the first thing you meet here. */
-    minScuffle: { 'crawlspace-thing': 2 },
-    /** §13 outright: two Snatchers or two Crawlspace Things at Haunt 0. */
-    noDuplicates: ['key-snatcher', 'crawlspace-thing', 'false-door', 'peephole'],
+    /** §13: the Crawlspace Hand cannot be the first thing you meet here. */
+    minScuffle: { 'crawlspace-hand': 2 },
+    /** §13 outright: two Snatchers or two Crawlspace Hands at Haunt 0. */
+    noDuplicates: ['key-snatcher', 'crawlspace-hand', 'key-cabinet', 'peephole-watcher'],
     maxConsecutiveLead: 2,
   },
   /* docs/design/regions/12-hedge-maze.md §12. The Topiary gets a solo

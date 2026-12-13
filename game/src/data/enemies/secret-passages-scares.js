@@ -4,11 +4,11 @@
  *
  * Three of them, and each one takes a different half of the region's lesson:
  *
- *   THE MOVING WALL        where the enemy is vulnerable is a thing you steer
- *   THE WHISPER CHOIR      what you can reach depends on what your deck does
+ *   THE WALL SHADE        where the enemy is vulnerable is a thing you steer
+ *   THE LISTENING TUBE      what you can reach depends on what your deck does
  *   THE DOOR THAT WASN'T   leaving the battlefield is an offer, not only a threat
  *
- * ── THE MOVING WALL IS ONE ACTOR AND §14 DESCRIBES FOUR ─────────────────────
+ * ── THE WALL SHADE IS ONE ACTOR AND §14 DESCRIBES FOUR ─────────────────────
  *
  * §14 gives the Wall a main Courage pool of 150 and three Sections in front of
  * it: "Only the Gap can receive full damage. Attacks directed at other Sections
@@ -35,7 +35,7 @@
  *
  * Line the Gap up with the Facing and you are hitting the Gap: full damage.
  * Otherwise you are hitting a Section: half. Every other clause of §14 — Shift
- * the Hall moving it again, Seal the Passage relocating it, Hidden Strike's
+ * the Hall moving it again, Fold Into the Dark relocating it, Reach Through the Seam's
  * third hit while the Gap is in Centre — is unchanged, and both numbers are on
  * the board before the player spends anything.
  *
@@ -57,20 +57,20 @@ const REGION = 'secret-passages';
 const PLACES = ['Left', 'Centre', 'Right'];
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 1 — The Moving Wall (§14)
+ * Big Scare 1 — The Wall Shade (§14)
  * ═══════════════════════════════════════════════════════════════════════════ */
 export const movingWall = {
-  id: 'moving-wall',
-  name: 'The Moving Wall',
+  id: 'wall-shade',
+  name: 'Wall Shade',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
   hp: [150, 150],
-  silhouette: 'moving-wall',
+  silhouette: 'wall-shade',
   palette: ['#3b3630', '#7c7166', '#141210'],
   shape: { body: 'sprawling', limbs: 0, eyes: 0 },
   scale: 1.7,
-  lore: 'The room begins sliding sideways. Doors vanish. Wall panels overlap. Something huge is moving inside the architecture.',
+  lore: 'A thin shadow the height of the corridor, sliding along the walls. It turns to face you a piece at a time, and only where it is thinnest does anything get through.',
 
   onSpawn(c) {
     setCnt(c, 'gap', 1);
@@ -106,7 +106,7 @@ export const movingWall = {
   },
 
   onPlayerTurnStart(c) {
-    /* Hidden Strike's third hit is committed from HERE, not from the live Gap:
+    /* Reach Through the Seam's third hit is committed from HERE, not from the live Gap:
        the Gap moves at the end of the player's turn, which is after the intent
        was drawn, and a promise of two hits that lands three is the one lie this
        project does not make. */
@@ -116,13 +116,13 @@ export const movingWall = {
 
   moves: {
     'wall-crush': {
-      id: 'wall-crush', name: 'Wall Crush', intent: Intent.ATTACK, damage: 12, hits: 1,
-      tell: 'Two walls that were never in the same room close on you.',
+      id: 'wall-crush', name: 'Press Flat', intent: Intent.ATTACK, damage: 12, hits: 1,
+      tell: 'It leans off the wall and presses you flat against the other one.',
       effect(c) { hitPlayer(c, 12); },
     },
     'shift-the-hall': {
-      id: 'shift-the-hall', name: 'Shift the Hall', intent: Intent.DEFEND, block: 12,
-      tell: 'The corridor rearranges itself, and the Gap goes with it.',
+      id: 'shift-the-hall', name: 'Slide Along the Wall', intent: Intent.DEFEND, block: 12,
+      tell: 'It slides along the wall, and the Gap goes with it.',
       effect(c) {
         c.block(c.self, 12);
         moveGap(c);
@@ -130,7 +130,7 @@ export const movingWall = {
       },
     },
     'hidden-strike': {
-      id: 'hidden-strike', name: 'Hidden Strike', intent: Intent.ATTACK, damage: 6, hits: 2,
+      id: 'hidden-strike', name: 'Reach Through the Seam', intent: Intent.ATTACK, damage: 6, hits: 2,
       /**
        * §14 asks for "6 damage twice, and a third 4 damage hit if the Gap is in
        * Center". An intent is `damage x hits` and 6+6+4 is neither 6x2 nor 6x3,
@@ -139,12 +139,12 @@ export const movingWall = {
        * number on screen being true, the number wins.
        */
       hitsFn: (c) => strikeHits(c),
-      tell: 'Something reaches through the overlap where the panels meet.',
+      tell: 'A hand comes through the seam where the shadow is thinnest.',
       effect(c) { hitPlayer(c, 6, strikeHits(c)); },
     },
     'seal-the-passage': {
-      id: 'seal-the-passage', name: 'Seal the Passage', intent: Intent.BUFF,
-      tell: 'It closes the Gap and opens another one somewhere else.',
+      id: 'seal-the-passage', name: 'Fold Into the Dark', intent: Intent.BUFF,
+      tell: 'It folds into the dark and comes back thin somewhere else.',
       effect(c) {
         const from = cnt(c, 'gap');
         const options = [0, 1, 2].filter(i => i !== from);
@@ -170,7 +170,7 @@ export const movingWall = {
 };
 
 /**
- * Hidden Strike's hit count, from the Gap as it stood when the intent was
+ * Reach Through the Seam's hit count, from the Gap as it stood when the intent was
  * drawn. `hitsFn` and `effect` both call this, so the promise and the swing are
  * one expression and cannot drift.
  */
@@ -207,7 +207,7 @@ function announceWall(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * Big Scare 2 — The Whisper Choir (§15)
+ * Big Scare 2 — The Listening Tube (§15)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -246,7 +246,7 @@ function whisper(id, name, lore, cadence, revealText, reveal, move, watch) {
     },
 
     /**
-     * Guard gained per turn, for the Threatening Whisper. The board-event
+     * Guard gained per turn, for the Threatening Mouth. The board-event
      * stream is the only place that number exists — the engine keeps damage
      * dealt and cards played per turn, and not this.
      *
@@ -256,7 +256,7 @@ function whisper(id, name, lore, cadence, revealText, reveal, move, watch) {
      * 16. The gate's own CONTROL only caught it at two voices by luck.
      */
     onBoardEvent(c, ev) {
-      if (id !== 'threatening-whisper') return;
+      if (id !== 'listening-tube-threatening') return;
       if (!ev || ev.type !== 'block') return;
       if (!ev.actor || ev.actor.side !== 'player') return;
       field(c).guardThisTurn = (field(c).guardThisTurn || 0) + (ev.amount || 0);
@@ -272,8 +272,8 @@ function whisper(id, name, lore, cadence, revealText, reveal, move, watch) {
     onPlayerTurnStart(c) {
       /* One writer each, so the two shared tallies below cannot be counted
          four times over by four voices. */
-      if (id === 'threatening-whisper') field(c).guardThisTurn = 0;
-      if (id === 'lost-whisper') field(c).drawnThisTurn = 0;
+      if (id === 'listening-tube-threatening') field(c).guardThisTurn = 0;
+      if (id === 'listening-tube-lost') field(c).drawnThisTurn = 0;
       /* §15: "remains targetable until the end of the next player turn. Then it
          hides again if still alive." */
       if (!c.has('hidden', c.self) && c.turn > (mem(c).showUntil || 0)) {
@@ -313,7 +313,7 @@ function whisper(id, name, lore, cadence, revealText, reveal, move, watch) {
       if (level >= 1) h.notes.push('Courage +6%.');
       if (level >= 9) {
         h.flags.choirOpens = 1;
-        h.notes.push('Haunt 9: the Choir opens with one voice already on its cadence.');
+        h.notes.push('Haunt 9: the Listening Tube opens with one mouth already on its cadence.');
       }
       return h;
     },
@@ -339,8 +339,8 @@ function announceWhisperVoice(c, revealText, cadence) {
 }
 
 export const threateningWhisper = whisper(
-  'threatening-whisper', 'The Threatening Whisper',
-  'A voice that describes, in detail and without raising itself, what it is going to do.',
+  'listening-tube-threatening', 'The Threatening Mouth',
+  'A mouth at the end of the brass tube that describes, in detail and without raising itself, what it is going to do.',
   2, 'gain 10 or more Guard in one turn.',
   (c) => (field(c).guardThisTurn || 0) >= 10,
   {
@@ -351,8 +351,8 @@ export const threateningWhisper = whisper(
 );
 
 export const nervousWhisper = whisper(
-  'nervous-whisper', 'The Nervous Whisper',
-  'A voice that keeps apologising and keeps helping the others anyway.',
+  'listening-tube-nervous', 'The Nervous Mouth',
+  'A mouth at the end of the brass tube that keeps apologising and keeps helping the others anyway.',
   2, 'deal 12 or more damage in one turn.',
   (c) => (c.e?.stats?.damageDealtThisTurn || 0) >= 12,
   {
@@ -367,8 +367,8 @@ export const nervousWhisper = whisper(
 );
 
 export const hungryWhisper = whisper(
-  'hungry-whisper', 'The Hungry Whisper',
-  'A voice that only ever asks for one more of something.',
+  'listening-tube-hungry', 'The Hungry Mouth',
+  'A mouth at the end of the brass tube that only ever asks for one more of something.',
   3, 'end a turn with at least 1 Nerve unspent.',
   (c) => (c.player?.energy || 0) >= 1,
   {
@@ -380,8 +380,8 @@ export const hungryWhisper = whisper(
 );
 
 export const lostWhisper = whisper(
-  'lost-whisper', 'The Lost Whisper',
-  'A voice that has forgotten which room it is in and keeps trying doors.',
+  'listening-tube-lost', 'The Lost Mouth',
+  'A mouth at the end of the brass tube that has forgotten which room it is calling from.',
   3, 'draw 2 or more extra Tricks in one turn.',
   (c) => (field(c).drawnThisTurn || 0) >= 2,
   {
@@ -613,7 +613,7 @@ export const SCARE_STATUSES = [
   {
     /**
      * §16. "Locked: the first Attack against it each turn deals 6 LESS damage."
-     * A flat reduction rather than the False Door's percentage, which is what
+     * A flat reduction rather than the Key Cabinet's percentage, which is what
      * separates the two doors in this region: one blunts your opener, the other
      * halves it.
      */

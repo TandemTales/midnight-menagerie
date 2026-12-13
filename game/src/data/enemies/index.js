@@ -48,7 +48,7 @@ import { LAMPWORKS_BOSSES } from '../bosses/lamplighter.js';
 import { BALLROOM_BOSSES } from '../bosses/master-of-revels.js';
 import { CRYPT_BOSSES } from '../bosses/bone-curator.js';
 import { MAZE_BOSSES } from '../bosses/gardener-of-rot.js';
-import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/whisper-warden.js';
+import { WARDEN_BOSSES, WARDEN_STATUSES } from '../bosses/man-in-the-walls.js';
 import { MATRON_BOSSES } from '../bosses/drowned-matron.js';
 import { MASTER_BOSSES, MASTER_STATUSES } from '../bosses/kennelmaster.js';
 import { KING_BOSSES } from '../bosses/harvest-king.js';

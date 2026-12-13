@@ -81,7 +81,7 @@ const KILLERS = {
   'ballroom': 'the Master of Revels',
   'crypt': 'the Bone Curator',
   'hedge-maze': 'the Gardener of Rot',
-  'secret-passages': 'the Whisper Warden',
+  'secret-passages': 'the Man in the Walls',
   'bathhouse': 'the Drowned Matron',
   'kennels': 'the Kennelmaster',
   'pumpkin-grounds': 'the Harvest King',

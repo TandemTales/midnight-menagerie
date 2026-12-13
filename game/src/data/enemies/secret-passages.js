@@ -28,16 +28,16 @@
  * engine, not invented for flavour: `playCard` refuses an Attack when
  * `targetableEnemies(card)` is empty. A SOLO enemy in Passage therefore does
  * not merely dodge — it makes every Attack in the hand unplayable, which turns
- * §11 Scuffle 8 ("Crawlspace Thing. Solo introduction.") into a dead turn and
+ * §11 Scuffle 8 ("Crawlspace Hand. Solo introduction.") into a dead turn and
  * makes §9's own escape hatch, "play at least 4 Tricks and the ambush weakens",
  * unreachable for an Attack-heavy hand. The chapter cannot have wanted that:
  * §9 asks "can they use the untargetable turn to set up something powerful?",
  * which presumes there is a turn to use.
  *
  * The fix is the region's own grammar rather than a new one. §18–§19 already
- * says what to do when the Whisper Warden is in Passage: "the player cannot
+ * says what to do when the Man in the Walls is in Passage: "the player cannot
  * attack the Warden directly. Instead, they may attack the Latches." So
- * anything that enters Passage here leaves the way in behind it — a Vent Grate,
+ * anything that enters Passage here leaves the way in behind it — a Crawlspace Grate,
  * a Doorframe, a Latch — and breaking it is worth something specific and
  * printed. You hit the entrance, not the thing.
  *
@@ -45,7 +45,7 @@
  *
  * §4 makes the player Seen "until the end of the next enemy turn", which is
  * `decay: 'enemyTurnEnd'` and is exactly what the status below does. But three
- * moves in this region put a NUMBER on being Seen — False Door's third hit,
+ * moves in this region put a NUMBER on being Seen — Key Cabinet's third hit,
  * the Warden's extra Guard — and an intent is committed at the START of the
  * player's turn (engine step 7), by which point a Seen applied during the
  * previous turn has already decayed. Read literally, no committed intent can
@@ -71,8 +71,8 @@ const REGION = 'secret-passages';
  *
  * Three enemies and the boss read this and they all read it the same way. It
  * lives on the shared board field rather than on any one enemy so that a
- * formation with two readers and one Peephole agrees with itself, and so that
- * a reader still works when the Peephole dies mid-fight.
+ * formation with two readers and one Peephole Watcher agrees with itself, and so that
+ * a reader still works when the Peephole Watcher dies mid-fight.
  */
 function recordSeen(c) { field(c).seenLast = c.has('seen', c.player) ? 1 : 0; }
 function settleSeen(c) { field(c).sawSeen = field(c).seenLast || 0; }
@@ -83,7 +83,7 @@ export const PASSAGE_STATUSES = [
   {
     /**
      * §4. Seen does NOTHING by itself, and the chapter is emphatic about that:
-     * "Peephole and several other Secret Passage enemies can exploit it." A
+     * "Peephole Watcher and several other Secret Passage enemies can exploit it." A
      * status with no hooks is the correct shape for a fact about the player.
      */
     id: 'seen', name: 'Seen', kind: 'debuff', icon: 'seen',
@@ -159,11 +159,11 @@ export const PASSAGE_STATUSES = [
      * §4's "Tell the House": "ANOTHER ENEMY's next damaging attack deals 4
      * additional damage."
      *
-     * A HOOK and not a number in the Peephole's own `damageFn`, which is what
-     * it was first. That version worked only when the Peephole kept the buff
+     * A HOOK and not a number in the Peephole Watcher's own `damageFn`, which is what
+     * it was first. That version worked only when the Peephole Watcher kept the buff
      * itself — the §4 fallback branch — and did nothing at all in the case §4
      * actually describes, because the ally reading it would have had to be
-     * written to know a Peephole exists. Every enemy in the game already runs
+     * written to know a Peephole Watcher exists. Every enemy in the game already runs
      * its damage through `modifyDamageDealt`, so putting it there means any
      * holder gets it and the number is in the intent before the player acts.
      *
@@ -174,7 +174,7 @@ export const PASSAGE_STATUSES = [
      * must not write.
      */
     id: 'told-on', name: 'Told On', kind: 'buff', icon: 'seen',
-    desc: 'The Peephole gave it your position. Its next damaging attack deals 4 more damage per stack.',
+    desc: 'The Peephole Watcher or the Servant Bell gave it your position. Its next damaging attack deals 4 more damage per stack.',
     decay: 'never', stacks: true, max: 2,
     hooks: {
       modifyDamageDealt: (amt, h) => (h.kind === 'attack' ? amt + 4 * (h.stacks || 1) : amt),
@@ -188,7 +188,7 @@ export const PASSAGE_STATUSES = [
      * `modifyDamageTaken` is a reducer and must not write anywhere else.
      */
     id: 'shut', name: 'Closed', kind: 'buff', icon: 'door',
-    desc: 'Part of the wall. The first Attack Trick to hit it each turn deals half damage.',
+    desc: 'Shut tight. The first Attack Trick to hit it each turn deals half damage.',
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyDamageTaken: (amt, h) => {
@@ -270,16 +270,16 @@ function closePassage(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 1. Peephole — the region's information tax (§4)
+ * 1. Peephole Watcher — the region's information tax (§4)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const peephole = {
-  id: 'peephole',
-  name: 'Peephole',
+export const peepholeWatcher = {
+  id: 'peephole-watcher',
+  name: 'Peephole Watcher',
   region: REGION,
   tier: 'normal',
   role: 'observer',
   hp: [24, 24],
-  silhouette: 'peephole',
+  silhouette: 'peephole-watcher',
   palette: ['#6b5a3a', '#c9ab6a', '#12100c'],
   shape: { body: 'squat', limbs: 0, eyes: 1 },
   scale: 0.5,
@@ -311,11 +311,7 @@ export const peephole = {
    */
   onPlayerTurnStart(c) {
     settleSeen(c);
-    if (!mem(c).telling) { announceSeen(c); return; }
-    mem(c).telling = 0;
-    const friend = allies(c).find(isAlive);
-    c.applyStatus(friend || c.self, 'told-on', 1);
-    c.say(friend ? `${friend.name} has been told exactly where you are.` : 'It has kept the information for itself.', 'warn');
+    payTelling(c);
     announceSeen(c);
   },
 
@@ -342,7 +338,7 @@ export const peephole = {
       /* No `damageFn`: Told On is a `modifyDamageDealt` hook now, so the +4 is
          already in both the printed number and the swing. Adding it here as
          well was the double count. */
-      id: 'shutter-snap', name: 'Shutter Snap', intent: Intent.ATTACK, damage: 7, hits: 1,
+      id: 'shutter-snap', name: 'Blink Snap', intent: Intent.ATTACK, damage: 7, hits: 1,
       tell: 'The brass ring snaps shut on you.',
       effect(c) { hitPlayer(c, 7); },
     },
@@ -372,12 +368,98 @@ function announceSeen(c) {
   });
 }
 
+/**
+ * Tell the House's payout, shared by the Peephole Watcher and the Servant Bell.
+ * A teller that chose to tell during the enemy phase hands Told On to a living
+ * ally at the START of the player's turn (or keeps it, with nobody left), so
+ * the +4 is inside the number the player reads. True when it paid.
+ */
+function payTelling(c) {
+  if (!mem(c).telling) return false;
+  mem(c).telling = 0;
+  const friend = allies(c).find(isAlive);
+  c.applyStatus(friend || c.self, 'told-on', 1);
+  c.say(friend ? `${friend.name} has been told exactly where you are.` : 'It has kept the information for itself.', 'warn');
+  return true;
+}
+
 /* ═════════════════════════════════════════════════════════════════════════════
- * 2. Wall Whisper — Hidden in a predictable rhythm (§5)
+ * 1b. Servant Bell — the call for the staff (final roster, 2026-12-12)
+ *
+ * A new kit on the Peephole Watcher's numbers and the Vent Whisper's. Muffle is
+ * Watch's 5 Guard; Clang is Voice Behind You's 5 and Distracted 1; Ring for
+ * Service is Tell the House, gated on Seen exactly as the Peephole Watcher's is (the
+ * easier reading: a Bell alone can never tell on you), paid out through the
+ * same `payTelling` at your next turn start. With nobody left to ring for, it
+ * Muffles instead, and the intent says so before you act.
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const wallWhisper = {
-  id: 'wall-whisper',
-  name: 'Wall Whisper',
+export const servantBell = {
+  id: 'servant-bell',
+  name: 'Servant Bell',
+  region: REGION,
+  tier: 'normal',
+  role: 'support',
+  hp: [28, 28],
+  silhouette: 'servant-bell',
+  palette: ['#6b5a3a', '#d8b86a', '#14100a'],
+  shape: { body: 'squat', limbs: 0, eyes: 0 },
+  scale: 0.55,
+  lore: 'A bell on a coiled spring at the end of a pull wire, high on the passage wall. Nobody pulls it. It rings anyway, and the labels on the board beside it twitch.',
+
+  onSpawn(c) { mem(c).telling = 0; },
+  onPlayerTurnEnd(c) { recordSeen(c); },
+  onPlayerTurnStart(c) { settleSeen(c); payTelling(c); },
+
+  moves: {
+    muffle: {
+      id: 'muffle', name: 'Muffle', intent: Intent.DEFEND, block: 5,
+      tell: 'Its clapper goes still in a wrap of old felt.',
+      effect(c) { c.block(c.self, 5); },
+    },
+    clang: {
+      id: 'clang', name: 'Clang', intent: Intent.ATTACK_DEBUFF, damage: 5, hits: 1,
+      applies: [{ id: 'distracted', stacks: 1, to: 'player' }],
+      tell: 'It rings right behind your head.',
+      effect(c) {
+        hitPlayer(c, 5);
+        c.applyStatus(c.player, 'distracted', 1, { fresh: true });
+      },
+    },
+    'ring-for-service': {
+      id: 'ring-for-service', name: 'Ring for Service', intent: Intent.BUFF,
+      tell: 'It rings for the staff. If you were Seen, somebody is told where you are.',
+      /* No number, for the reason Tell the House has none: what it grants lands
+         at the start of your NEXT turn and is printed in that turn's intent. */
+      effect(c) {
+        if (!c.has('seen', c.player)) { c.say('It rings, and nobody has anything to report.', 'info'); return; }
+        c.removeStatus(c.player, 'seen');
+        mem(c).telling = 1;
+        c.say('It rings for service, and somebody comes to find out where you are.', 'warn');
+      },
+    },
+  },
+
+  /* PURE. Muffle, Clang, Ring — and Ring is a Muffle when there is nobody to ring for. */
+  nextMove: (c) => {
+    const step = (c.history || []).length % 3;
+    if (step === 0) return 'muffle';
+    if (step === 1) return 'clang';
+    return allies(c).some(isAlive) ? 'ring-for-service' : 'muffle';
+  },
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'normal');
+    if (level >= 1) h.notes.push('Courage +8%.');
+    return h;
+  },
+};
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 2. Vent Whisper — Hidden in a predictable rhythm (§5)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+export const ventWhisper = {
+  id: 'vent-whisper',
+  name: 'Vent Whisper',
   region: REGION,
   tier: 'normal',
   role: 'harasser',
@@ -386,20 +468,20 @@ export const wallWhisper = {
   palette: ['#4a4a56', '#9aa0b2', '#14141a'],
   shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
   scale: 0.7,
-  lore: 'A whisper travelling through the plaster. Occasionally the shape of a mouth presses outward from inside the wall.',
+  lore: 'Breath behind the slats of a dark vent. Sometimes fingers, sometimes a whispering face, press up against the grille from the other side.',
 
   onSpawn(c) { announceWhisper(c); },
 
   moves: {
     'whisper-bite': {
-      id: 'whisper-bite', name: 'Whisper Bite', intent: Intent.ATTACK, damage: 8, hits: 1,
-      tell: 'The plaster bulges and something in it bites.',
+      id: 'whisper-bite', name: 'Slat Bite', intent: Intent.ATTACK, damage: 8, hits: 1,
+      tell: 'Something behind the slats bites through them.',
       effect(c) { hitPlayer(c, 8); },
     },
     'slip-behind-plaster': {
-      id: 'slip-behind-plaster', name: 'Slip Behind Plaster', intent: Intent.DEFEND_BUFF, block: 5,
+      id: 'slip-behind-plaster', name: 'Slip Behind the Slats', intent: Intent.DEFEND_BUFF, block: 5,
       applies: [{ id: 'hidden', stacks: 1, to: 'self' }],
-      tell: 'It goes back into the wall.',
+      tell: 'It goes back behind the slats.',
       effect(c) {
         c.block(c.self, 5);
         c.applyStatus(c.self, 'hidden', 1);
@@ -417,8 +499,8 @@ export const wallWhisper = {
       },
     },
     'push-through': {
-      id: 'push-through', name: 'Push Through', intent: Intent.DEFEND, block: 7,
-      tell: 'The wall gives, and it comes out of it.',
+      id: 'push-through', name: 'Out Through the Grille', intent: Intent.DEFEND, block: 7,
+      tell: 'The grille gives, and it comes out through it.',
       effect(c) {
         c.block(c.self, 7);
         c.removeStatus(c.self, 'hidden');
@@ -466,7 +548,7 @@ export const wallWhisper = {
 function announceWhisper(c) {
   c.announceRule({
     id: `whisper:${c.self.id}`,
-    name: mem(c).inside ? 'INSIDE THE WALL' : 'Exposed',
+    name: mem(c).inside ? 'BEHIND THE SLATS' : 'Exposed',
     text: mem(c).inside
       ? 'Hidden: Attack Tricks cannot reach it. Skills, Powers and anything already scheduled still can. It comes out on its own.'
       : 'Out here. It goes back in after its next Guard.',
@@ -474,20 +556,20 @@ function announceWhisper(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 3. False Door — a vulnerability the player opens (§6)
+ * 3. Key Cabinet — a vulnerability the player opens (§6)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const falseDoor = {
-  id: 'false-door',
-  name: 'False Door',
+export const keyCabinet = {
+  id: 'key-cabinet',
+  name: 'Key Cabinet',
   region: REGION,
   tier: 'normal',
   role: 'conditional',
   hp: [36, 36],
-  silhouette: 'false-door',
+  silhouette: 'key-cabinet',
   palette: ['#5a4530', '#a68455', '#100d09'],
   shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
   scale: 0.95,
-  lore: 'A perfectly ordinary door in the middle of a wall. The handle turns. There is something behind it. Then it closes and becomes wall again.',
+  lore: 'A shallow key cabinet on the wall, shaking with temper, every hook hung with a key. Its little door stays shut until you rattle it hard enough to fly open.',
 
   onSpawn(c) { shut(c); },
 
@@ -517,22 +599,22 @@ export const falseDoor = {
 
   moves: {
     'door-slam': {
-      id: 'door-slam', name: 'Door Slam', intent: Intent.ATTACK, damage: 11, hits: 1,
+      id: 'door-slam', name: 'Cabinet Slam', intent: Intent.ATTACK, damage: 11, hits: 1,
       tell: 'It swings all the way open and all the way shut.',
       effect(c) { hitPlayer(c, 11); },
     },
     'wrong-room': {
-      id: 'wrong-room', name: 'Wrong Room', intent: Intent.DEFEND, block: 10,
+      id: 'wrong-room', name: 'Lock Up', intent: Intent.DEFEND, block: 10,
       applies: [{ id: 'shut', stacks: 1, to: 'self' }],
-      tell: 'It opens onto a room that is not there and shuts again.',
+      tell: 'It slams its little door and turns the lock from the inside.',
       effect(c) { c.block(c.self, 10); shut(c); },
     },
     'come-through': {
-      id: 'come-through', name: 'Come Through', intent: Intent.ATTACK, damage: 5, hits: 2,
+      id: 'come-through', name: 'Keys Fly Out', intent: Intent.ATTACK, damage: 5, hits: 2,
       /* §6's Seen rider is a HIT COUNT, so it is committed from `field.sawSeen`
          at the start of the turn and never from the live status — see header. */
       hitsFn: (c) => (wasSeen(c) ? 3 : 2),
-      tell: 'Something steps out of it, and the doorway is wider than the wall.',
+      tell: 'The door bangs open and every key on every hook comes out at you.',
       effect(c) { hitPlayer(c, 5, wasSeen(c) ? 3 : 2); },
     },
   },
@@ -682,11 +764,11 @@ function announceKeys(c) {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 5. Shadow Draft — moving a Trick is not deleting it (§8)
+ * 5. Floor Hatch — moving a Trick is not deleting it (§8)
  * ═══════════════════════════════════════════════════════════════════════════ */
-export const shadowDraft = {
-  id: 'shadow-draft',
-  name: 'Shadow Draft',
+export const floorHatch = {
+  id: 'floor-hatch',
+  name: 'Floor Hatch',
   region: REGION,
   tier: 'normal',
   role: 'deck',
@@ -695,7 +777,7 @@ export const shadowDraft = {
   palette: ['#1c2028', '#5d6b80', '#080a0e'],
   shape: { body: 'floating', limbs: 0, eyes: 0 },
   scale: 0.85,
-  lore: 'A cold black wind running through the cracks in the walls. It behaves like something alive.',
+  lore: 'A wooden trapdoor in the passage floor. When the lid opens there is nothing under it but black, and whatever falls in comes back up somewhere else.',
 
   onSpawn(c) { announceDraft(c); },
   onPlayerTurnEnd(c) { recordSeen(c); },
@@ -703,22 +785,22 @@ export const shadowDraft = {
 
   moves: {
     'cold-draft': {
-      id: 'cold-draft', name: 'Cold Draft', intent: Intent.DEFEND, block: 5,
-      tell: 'It pulls the top of your deck out from under you.',
+      id: 'cold-draft', name: 'Drop Through', intent: Intent.DEFEND, block: 5,
+      tell: 'The lid drops open under the top of your deck.',
       effect(c) {
         const n = flag(c, 'coldDraft', 1);
         for (let i = 0; i < n; i++) {
           const top = c.cardsIn('draw')[0];
           if (!top) break;
           c.moveCardTo(top, 'discard');
-          c.say(`${top.name} blows into the discard.`, 'warn');
+          c.say(`${top.name} drops through into the discard.`, 'warn');
         }
         c.block(c.self, 5);
       },
     },
     backdraft: {
-      id: 'backdraft', name: 'Backdraft', intent: Intent.ATTACK, damage: 5, hits: 1,
-      tell: 'The wind changes and something comes back with it.',
+      id: 'backdraft', name: 'Sent Back Up', intent: Intent.ATTACK, damage: 5, hits: 1,
+      tell: 'Something you threw away comes back up out of the dark.',
       effect(c) {
         const pile = c.cardsIn('discard');
         const last = pile.length ? pile[pile.length - 1] : null;
@@ -730,8 +812,8 @@ export const shadowDraft = {
       },
     },
     'cross-breeze': {
-      id: 'cross-breeze', name: 'Cross Breeze', intent: Intent.ATTACK, damage: 4, hits: 2,
-      tell: 'It goes through you from two directions at once.',
+      id: 'cross-breeze', name: 'Lid Clap', intent: Intent.ATTACK, damage: 4, hits: 2,
+      tell: 'The lid claps shut on you, twice.',
       effect(c) {
         hitPlayer(c, 4, 2);
         if (!wasSeen(c)) return;
@@ -751,7 +833,7 @@ export const shadowDraft = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 7) {
       h.flags.coldDraft = 2;
-      h.notes.push('Haunt 7: Cold Draft moves the top TWO Tricks. You still see both.');
+      h.notes.push('Haunt 7: Drop Through moves the top TWO Tricks. You still see both.');
     }
     return h;
   },
@@ -763,16 +845,16 @@ function announceDraft(c) {
     name: 'Nothing is destroyed',
     text: 'It only MOVES Tricks between your piles — top of deck to discard, discard back to the top. '
       + 'A bad draw skipped and a good discard returned are both things you can use. '
-      + (wasSeen(c) ? 'You were Seen, so Cross Breeze also buries a discard.' : 'While you are not Seen, Cross Breeze is only damage.'),
+      + (wasSeen(c) ? 'You were Seen, so Lid Clap also buries a discard.' : 'While you are not Seen, Lid Clap is only damage.'),
   });
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════
- * 6. Crawlspace Thing — the ambush, and two ways to blunt it (§9)
+ * 6. Crawlspace Hand — the ambush, and two ways to blunt it (§9)
  * ═══════════════════════════════════════════════════════════════════════════ */
 export const ventGrate = {
   id: 'vent-grate',
-  name: 'Vent Grate',
+  name: 'Crawlspace Grate',
   region: REGION,
   tier: 'normal',
   hp: [14, 14],
@@ -782,7 +864,7 @@ export const ventGrate = {
   scale: 0.45,
   role: 'object',
   summonOnly: true,
-  lore: 'The louvred plate it went in through. It is still rattling.',
+  lore: 'The louvred plate the arm went in through. It is still rattling.',
   moves: {
     rattle: {
       id: 'rattle', name: 'Rattling', intent: Intent.SLEEP,
@@ -794,9 +876,9 @@ export const ventGrate = {
   hauntScaling(level) { return hauntBase(level, 'normal'); },
 };
 
-export const crawlspaceThing = {
-  id: 'crawlspace-thing',
-  name: 'Crawlspace Thing',
+export const crawlspaceHand = {
+  id: 'crawlspace-hand',
+  name: 'Crawlspace Hand',
   region: REGION,
   tier: 'normal',
   role: 'ambusher',
@@ -805,7 +887,7 @@ export const crawlspaceThing = {
   palette: ['#241d19', '#6f5a48', '#0a0806'],
   shape: { body: 'sprawling', limbs: 4, eyes: 3 },
   scale: 1.0,
-  lore: 'Nobody sees the whole creature. Long fingers disappear into vents. Eyes shine beneath floorboards.',
+  lore: 'A long pale arm reaching out of the crawlspace, far longer than any arm should be. It goes back in through a vent and comes out somewhere else.',
 
   onSpawn(c) { mem(c).away = 0; setCnt(c, 'noise', 0); announceCrawl(c); },
 
@@ -829,9 +911,9 @@ export const crawlspaceThing = {
       effect(c) { hitPlayer(c, 9); },
     },
     'crawl-away': {
-      id: 'crawl-away', name: 'Crawl Away', intent: Intent.ESCAPE,
+      id: 'crawl-away', name: 'Pull Back In', intent: Intent.ESCAPE,
       applies: [{ id: 'passage', stacks: 1, to: 'self' }],
-      tell: 'It folds itself into the vent. The grate is still there.',
+      tell: 'The arm pulls back into the vent, finger by finger. The grate is still there.',
       effect(c) {
         mem(c).away = 1;
         setCnt(c, 'noise', 0);
@@ -843,7 +925,7 @@ export const crawlspaceThing = {
       id: 'from-behind', name: 'From Behind', intent: Intent.ATTACK_BIG,
       damage: 18, hits: 1,
       damageFn: (c) => ambushDamage(c),
-      tell: 'It comes out of the floor behind you.',
+      tell: 'The hand comes up out of the floor behind you.',
       effect(c) {
         /* Recomputed rather than read off `c.self.intent`: the intent is the
            same function and the harness ctx has no live intent to read. */
@@ -855,8 +937,8 @@ export const crawlspaceThing = {
       },
     },
     skitter: {
-      id: 'skitter', name: 'Skitter', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 2, block: 5,
-      tell: 'It runs over you on its way to somewhere else.',
+      id: 'skitter', name: 'Finger Walk', intent: Intent.ATTACK_DEFEND, damage: 5, hits: 2, block: 5,
+      tell: 'It walks over you on its fingertips, on its way to somewhere else.',
       effect(c) { hitPlayer(c, 5, 2); c.block(c.self, 5); },
     },
   },
@@ -911,13 +993,13 @@ function announceCrawl(c) {
     name: away ? `AMBUSH — ${ambushDamage(c)} damage` : 'It leaves through the vent',
     text: away
       ? `It is in the passages and nothing reaches it. Two things still change the number: play ${need} Tricks this turn `
-        + `(${cnt(c, 'noise')} so far) and it comes out early for 10, or break the Vent Grate and it takes 6 off. Both work together.`
+        + `(${cnt(c, 'noise')} so far) and it comes out early for 10, or break the Crawlspace Grate and it takes 6 off. Both work together.`
       : 'When it goes into the wall it cannot be touched — but the grate it went through stays on the board, and so does the number it is coming back with.',
   });
 }
 
 /* ══ exports ════════════════════════════════════════════════════════════════ */
 export const PASSAGE_ENEMIES = [
-  peephole, wallWhisper, falseDoor, keySnatcher, shadowDraft, crawlspaceThing,
-  ventGrate,
+  peepholeWatcher, ventWhisper, keyCabinet, keySnatcher, floorHatch, crawlspaceHand,
+  servantBell, ventGrate,
 ];

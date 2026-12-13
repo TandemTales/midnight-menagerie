@@ -71,7 +71,7 @@ export const BUILT_REGIONS = [
 export const BUILT_BOSSES = [
   'butler', 'governess', 'bedframe-beast', 'confectioner', 'carnivorous-conservatory',
   'groundskeeper', 'the-archivist', 'the-watcher', 'the-lamplighter',
-  'master-of-revels', 'bone-curator', 'gardener-of-rot', 'whisper-warden',
+  'master-of-revels', 'bone-curator', 'gardener-of-rot', 'man-in-the-walls',
   'drowned-matron', 'kennelmaster', 'harvest-king', 'keeper',
 ];
 

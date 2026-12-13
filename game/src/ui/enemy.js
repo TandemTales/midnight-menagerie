@@ -312,14 +312,14 @@ const MOTIF = {
   compost: 'pounce', minotaur: 'pounce',
   /* The Secret Passages. Things in the walls drift; the two that come out
      of them pounce; the architecture itself just stoops. */
-  peephole: 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
-  'threatening-whisper': 'drift', 'nervous-whisper': 'drift',
-  'hungry-whisper': 'drift', 'lost-whisper': 'drift',
+  'peephole-watcher': 'drift', whisper: 'drift', draft: 'drift', grate: 'drift',
+  'listening-tube-threatening': 'drift', 'listening-tube-nervous': 'drift',
+  'listening-tube-hungry': 'drift', 'listening-tube-lost': 'drift',
   'latch-wall': 'drift', 'latch-floor': 'drift', 'latch-ceiling': 'drift',
   'latch-mirror': 'drift', 'latch-dumbwaiter': 'drift',
-  crawlspace: 'pounce', snatcher: 'pounce',
-  'false-door': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
-  'moving-wall': 'stoop', 'whisper-warden': 'stoop',
+  crawlspace: 'pounce', snatcher: 'pounce', 'servant-bell': 'swing',
+  'key-cabinet': 'stoop', 'the-door': 'stoop', doorframe: 'stoop',
+  'wall-shade': 'stoop', 'man-in-the-walls': 'stoop',
   /* The Bathhouse and Rain Wing. Water ripples, steam drifts, and the two
      iron things in here move like iron things. */
   puddle: 'ripple', tub: 'ripple', 'storm-bath': 'ripple', mirror: 'ripple',

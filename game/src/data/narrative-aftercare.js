@@ -296,20 +296,20 @@ export const AFTERCARE = Object.freeze({
     'A route switch sits above the resident’s reach.',
   ], 'A resident’s call is being sent everywhere. The switch that selects a destination is too high.', [
     choice('AFTER-secret-passages-switch', 'Point out the unreachable switch.', [
-      'You point to the switch. The Warden lowers it within the resident’s reach.',
+      'You point to the switch. The Man in the Walls lowers it within the resident’s reach.',
       'The resident aims it toward the quiet nook and taps again. Only the nook answers: three soft taps.',
-      say('The Whisper Warden', 'I could repeat that for—oh. You heard.'),
+      say('The Man in the Walls', 'I could repeat that for—oh. You heard.'),
       'The switch stays within reach. The other tubes remain quiet.',
     ], 'You showed the unreachable switch. The resident can now choose a destination, and its call goes only there.'),
-    choice('AFTER-secret-passages-listen', 'Ask the Warden to listen without repeating.', [
-      'You ask the Warden to listen. In the pause, it notices the resident reaching toward the route switch.',
+    choice('AFTER-secret-passages-listen', 'Ask the Man in the Walls to listen without repeating.', [
+      'You ask the Man in the Walls to listen. In the pause, it notices the resident reaching toward the route switch.',
       'It lowers the switch. The resident selects the quiet nook and taps three times.',
-      'Three soft taps answer from that nook alone. The Warden keeps its echo to itself.',
-    ], 'You asked for a quiet listener. The Warden lowered the switch, and the resident chose the only destination for its call.'),
+      'Three soft taps answer from that nook alone. The Man in the Walls keeps its echo to itself.',
+    ], 'You asked for a quiet listener. The Man in the Walls lowered the switch, and the resident chose the only destination for its call.'),
     choice('AFTER-secret-passages-watch', 'Wait quietly for the resident.', [
       'You stay quiet. The resident points at the high switch, then reaches again.',
-      'The Warden lowers it. The resident chooses the quiet nook and taps.',
-      'Only that nook answers. The Warden starts to echo, catches itself, and waits.',
+      'The Man in the Walls lowers it. The resident chooses the quiet nook and taps.',
+      'Only that nook answers. The Man in the Walls starts to echo, catches itself, and waits.',
     ], 'You waited for the resident. It gained control of the route switch, and its call reached only the chosen nook.'),
   ]),
 

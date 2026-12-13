@@ -457,32 +457,32 @@ export const NARRATIVE_REGIONS = Object.freeze({
     barks: [scene('NR-hedge-maze-bark', [say('The Gardener of Rot', 'Old leaves. New growth. Nothing wasted!')], 'The Gardener finds another use for old leaves.')],
   }),
 
-  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Whisper Warden', {
+  'secret-passages': region('secret-passages', 'The Secret Passages', 'The Man in the Walls', {
     arrival: scene('NR-secret-passages-arrival', [
       'A plaque says SECRET PASSAGE. A second says PLEASE DO NOT READ THE FIRST PLAQUE.',
       'A tiny curtain tries to cover both plaques. It is too short.',
       say('mateo', 'An unusually well-advertised secret.'),
     ], 'The secret passage has conspicuous signs.'),
     before: scene('NR-secret-passages-before', [
-      say('The Whisper Warden', 'You did not find this room.'),
-      'The speaking tubes repeat “room, room, ROOM.” The Warden spreads its coat across the loudest one.',
-      say('The Whisper Warden', 'Inside voices! All of you!'),
+      say('The Man in the Walls', 'You did not find this room.'),
+      'The speaking tubes repeat “room, room, ROOM.” The Man in the Walls flattens itself across the loudest one.',
+      say('The Man in the Walls', 'Inside voices! All of you!'),
       say('mateo', 'Would it help if I whispered it?'),
-    ], 'The Warden tries to conceal a room while its tubes broadcast every word.'),
+    ], 'The Man in the Walls tries to conceal a room while its tubes broadcast every word.'),
     after: scene('NR-secret-passages-after', [
       'A small resident taps a speaking tube. Three taps clatter from every tube in the wall. The resident covers its ears.',
-      'The Warden lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
+      'The Man in the Walls lowers the route switch within reach. The resident points it toward the quiet nook and taps again.',
       'Only the nook answers: three soft taps. The other tubes stay quiet.',
-      say('The Whisper Warden', 'I could repeat that for—oh. You heard.'),
-    ], 'The resident chooses which tube receives its call. The Warden stops sending every sound everywhere.'),
-    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Whisper Warden', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Warden prepares without changing the resident’s route switch.'),
-    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Warden begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
+      say('The Man in the Walls', 'I could repeat that for—oh. You heard.'),
+    ], 'The resident chooses which tube receives its call. The Man in the Walls stops sending every sound everywhere.'),
+    repeatBefore: scene('NR-secret-passages-before-repeat', [say('The Man in the Walls', 'You have found this room an unreasonable number of times. I only needed to say that once.')], 'The Man in the Walls prepares without changing the resident’s route switch.'),
+    repeatAfter: scene('NR-secret-passages-after-repeat', ['Three taps go to the quiet nook. The Man in the Walls begins to echo them, catches itself, and waits.'], 'The call reaches only the place its sender chose.'),
     clues: [
       clue('NR-secret-passages-clue-1', 'Only one handle', ['A screen marked PRIVACY has a handle facing the corridor.'], ['Its inner face is smooth. Whoever waits behind it cannot choose when to open it.'], 'The screen gives the watcher control rather than the hidden occupant.'),
       clue('NR-secret-passages-clue-2', 'A repeating call', ['A speaking tube says “Come here!” Then exactly the same “Come here!” again.'], ['Its small plate reads RECORDED CALL. A wheel turns with each repetition.', say('mateo', 'The voice travelled. We still need to find the speaker.')], 'A recording does not prove the original speaker is nearby.'),
       clue('NR-secret-passages-clue-3', 'A key offered badly', ['A Key Snatcher raises a key toward you.'], ['It uses the key to scratch its nose, then tucks it away.', say('samir', 'I nearly thanked your face.')], 'The Key Snatcher has not offered a key.'),
     ],
-    barks: [scene('NR-secret-passages-bark', [say('The Whisper Warden', 'A secret exit for my secret exit.')], 'The Warden is preoccupied with hidden ways.')],
+    barks: [scene('NR-secret-passages-bark', [say('The Man in the Walls', 'A secret exit for my secret exit.')], 'The Man in the Walls is preoccupied with hidden ways.')],
   }),
 
   bathhouse: region('bathhouse', 'The Bathhouse and Rain Wing', 'The Drowned Matron', {

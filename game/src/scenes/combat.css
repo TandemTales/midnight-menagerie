@@ -173,7 +173,7 @@
 .cb-enemies[data-n="1"] { gap: 0; }
 /* FOUR BODIES. This used to tighten the gap and nothing else, which held for
    every four-body board that was four SIMILAR bodies — the Wardrobe and its
-   Doors, the Carrion Hedge and its sections. The Whisper Warden's Ambush is not
+   Doors, the Carrion Hedge and its sections. The Man in the Walls's Ambush is not
    that: a 1.65-scale boss beside three 0.42-scale Latches, and the screenshot
    was the five-body note's second failure a body early — the Warden shoved left
    under the Kid's portrait with its name plate behind her.
@@ -3522,7 +3522,7 @@
 /* ══ ROUND 32 · THE HOUSE RULES HANG TOP RIGHT ══════════════════════════════
    The Kid now stands on the floor line, a step larger, and on a board that
    keeps a House Rule the notice docked top left lay over her head (The
-   Lamplighter's at 1280, the Whisper Warden's hair-deep). It hangs in the
+   Lamplighter's at 1280, the Man in the Walls's hair-deep). It hangs in the
    corner a party fight already uses, a little narrower, so a third creature's
    intent at the row's right end stays clear of it. */
 .cb-rules,

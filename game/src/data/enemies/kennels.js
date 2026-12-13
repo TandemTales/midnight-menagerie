@@ -393,7 +393,7 @@ export const KENNEL_STATUSES = [
      * that same phase has already had its number drawn — granting +4 there
      * would raise a promise the player had seen. So the Cart MARKS a recipient
      * and `feedingCart.onPlayerTurnStart` hands the treat over, which is the
-     * same fix the Peephole's Told On needed in the Secret Passages.
+     * same fix the Peephole Watcher's Told On needed in the Secret Passages.
      */
     id: 'energy-treat', name: 'Energy Treat', kind: 'buff', icon: 'treat',
     desc: 'Its next damaging attack deals 4 more damage.',

@@ -21,7 +21,7 @@ It was found by a solo Courage correction, but the serious case is co-op.
     Harvest King phase two   255 -> 1454 damage
     Harvest King phase three  95 ->  542 damage
 
-Five bosses carried the bug — drowned-matron, confectioner, whisper-warden,
+Five bosses carried the bug — drowned-matron, confectioner, man-in-the-walls,
 kennelmaster, harvest-king — while the Governess and the Patchwork Giant had
 been doing it correctly with `phaseAt` the whole time. Nothing compared the two.
 
