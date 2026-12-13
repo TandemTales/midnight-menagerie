@@ -1622,8 +1622,8 @@ const HEART = [
   // ── Big Scares (§16-§29) ──────────────────────────────────────────────────
   {
     id: 'ht-scare-names', region: 'heart', tier: 'elite', name: 'The Memory Gallery',
-    members: [m('memory-gallery-kid'), m('memory-gallery-companion'), m('memory-gallery-pet'), m('memory-gallery-blank')],
-    teaches: 'Four portraits on four clocks. Breaking one simplifies the timeline, and its figure walks into the others.',
+    members: [m('memory-gallery')],
+    teaches: 'One wall of portraits, acting one portrait a turn. Push it past a line and the portrait about to act fades for good, and the rest grow stronger: you choose the order by choosing when.',
   },
   {
     id: 'ht-scare-sanctuary', region: 'heart', tier: 'elite', name: 'The Hearth Guardian',

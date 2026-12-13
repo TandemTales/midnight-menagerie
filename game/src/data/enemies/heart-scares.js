@@ -9,7 +9,7 @@
  * The three ask three versions of one question (the final roster, 2026-12-12,
  * dropped a fourth that cycled familiar mechanics):
  *
- *   Memory Gallery       which part of the house's story do you erase first,
+ *   Memory Gallery    which part of the house's story do you erase first,
  *                       knowing that erasing one strengthens the rest?
  *   Hearth Guardian   two of these three systems are HELPING you. Which ones
  *                       are actually hurting this deck?
@@ -31,150 +31,138 @@ const REGION = 'heart';
 
 /* ══ Big Scare 1 — the Memory Gallery (§16–§21) ═══════════════════════════════
  *
- * The Hall itself is the encounter: four Stones, 42 Courage each, each running
- * a schedule on its own clock. There is no fifth body — destroying a Stone
- * removes its schedule permanently and hands RESONANCE to the survivors, so
- * dismantling the Hall simplifies the timeline and strengthens what is left.
+ * ONE enemy since 2026-12-13 (Josh): the wall of frames is the whole painting,
+ * so the four Stones that each wore a copy of it became one body. The question
+ * the chapter asks survives -- "which part of the house's story do you erase
+ * first, knowing that erasing one strengthens the rest?" -- as TIMING:
  *
- * `stone()` builds all four because they differ only in period, effect and
- * flavour. Writing them out four times would be four places to fix a schedule
- * bug, and the schedule is the entire encounter.
+ *   - The Gallery acts with one portrait a turn, in turn, and the intent says
+ *     which (You Belong Here Too, Already Safe, Keep Them Here, Someone Else
+ *     Stayed).
+ *   - Its Courage has three lines, at 3/4, 1/2 and 1/4. Knock it past a line
+ *     and the portrait it was ABOUT to act with fades, there and then: that
+ *     turn's effect never happens and that portrait never acts again.
+ *   - Every portrait that fades gives the rest Resonance (+1 damage, +2 Guard
+ *     on what they do), as a destroyed Stone did (§21).
+ *
+ * So the player picks the order by choosing when to push past each line.
+ * Courage is the four Stones' 4 x 42. There is no "Hold the Pose" Guard any
+ * more -- three Stones standing still put up about 18 Guard a turn -- so the
+ * one body is easier than the four were, which is the side to err on.
  */
-function resonance(c) {
-  // One per Stone already destroyed, banked on the survivor by `onAllyDeath`.
-  return cnt(c, 'resonance');
+const GALLERY_HP = 168;
+const GALLERY_LINES = [126, 84, 42];
+const PORTRAITS = {
+  'already-safe': {
+    who: 'The Companion’s portrait', name: 'Already Safe', intent: Intent.DEFEND, block: 9,
+    tell: 'The painted Companion steps in front of the rest of the frames.',
+    run(c, res) { c.block(c.self, 9 + 2 * res); },
+  },
+  'you-belong-here-too': {
+    who: 'The Kid’s portrait', name: 'You Belong Here Too', intent: Intent.ATTACK_DEFEND, damage: 10, block: 5,
+    tell: 'The painted Kid stands a fraction more like you.',
+    run(c, res) { hitPlayer(c, 10 + res); c.block(c.self, 5 + 2 * res); },
+  },
+  'keep-them-here': {
+    who: 'The Missing Pet’s portrait', name: 'Keep Them Here', intent: Intent.DEBUFF,
+    tell: 'It rearranges what you were going to do next.',
+    run(c) {
+      costRule(c, {
+        id: 'keep-them-here', name: 'Keep Them Here',
+        text: 'Your first Trick next turn costs 1 additional Nerve. Your second costs 1 less.',
+        steps: [[1, 1], [2, -1]],
+      });
+    },
+  },
+  'someone-else-stayed': {
+    who: 'The blank portrait', name: 'Someone Else Stayed', intent: Intent.SUMMON,
+    tell: 'Something that used to live in the empty frame steps out and starts its old circuit again.',
+    run(c, res) {
+      // "Maximum one Possessed Portrait summon at a time." (§20.)
+      const existing = allies(c).some(a => isAlive(a) && a.defId === 'memory-echo');
+      if (existing) { c.block(c.self, 8 + 2 * res); return; }
+      c.summon('memory-echo', { hp: 20 });
+      c.say('Someone else stayed.', 'warn');
+    },
+  },
+};
+const PORTRAIT_ORDER = Object.keys(PORTRAITS);
+
+function hung(c) { return mem(c).hung || PORTRAIT_ORDER; }
+function resonance(c) { return cnt(c, 'resonance'); }
+/** Which portrait acts next: pure, from how many portrait turns history holds. */
+function nextPortrait(c) {
+  const h = hung(c);
+  return h[countMoves(c, PORTRAIT_ORDER) % h.length];
 }
 
-function stone({ id, name, period, palette, lore, moveId, moveName, tell, intent, damage, block, run }) {
-  return {
-    id,
-    name,
-    region: REGION,
-    tier: 'elite',
-    role: 'stone',
-    hp: [42, 42],
-    silhouette: 'name-stone',
-    palette,
-    shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
-    scale: 1.15,
-    lore,
-
-    onSpawn(c) { announceSchedule(c, name, period, moveName); },
-
-    /**
-     * "Each destroyed Stone gives surviving Stones: 1 additional damage to
-     * damaging scheduled effects, 2 additional Guard to defensive scheduled
-     * effects." (§21.) Banked as a counter so it is visible under the Courage
-     * bar and readable by `damageFn`, which is what keeps the intent honest.
-     */
-    onAllyDeath(c) {
-      if (!c.dead || c.dead.def?.role !== 'stone') return;
-      addCnt(c, 'resonance', 1, 3);
-      c.applyStatus(c.self, 'resonance', 1);
-      c.say(`${c.self.name} resonates.`, 'warn');
-    },
-
-    moves: {
-      [moveId]: {
-        id: moveId, name: moveName, intent,
-        ...(damage != null ? { damage, hits: 1, damageFn: (c) => damage + resonance(c) } : {}),
-        ...(block != null ? { block, blockFn: (c) => block + 2 * resonance(c) } : {}),
-        tell,
-        effect(c) { run(c, resonance(c)); },
-      },
-      /** The turns between scheduled effects. A Stone is mostly a wall. */
-      'stand-still': {
-        id: 'stand-still', name: 'Hold the Pose', intent: Intent.DEFEND, block: 6,
-        blockFn: (c) => 6 + 2 * resonance(c),
-        tell: 'The figure in the frame holds very still. It is not that kind of enemy.',
-        effect(c) { c.block(c.self, 6 + 2 * resonance(c)); },
-      },
-    },
-
-    /**
-     * PURE, and the schedule is derived from history rather than a tick
-     * counter: `nextMove` may be called repeatedly to re-render an intent, so
-     * anything that counted its own calls would drift every time the player
-     * hovered a card.
-     */
-    nextMove: (c) => (((c.history || []).length + 1) % period === 0 ? moveId : 'stand-still'),
-
-    hauntScaling(level) {
-      const h = hauntBase(level, 'elite');
-      if (level >= 1) h.notes.push('Courage +6%.');
-      if (level >= 9) {
-        h.flags.headStart = 1;
-        h.notes.push('Haunt 9: the Gallery begins with one countdown already one turn shorter.');
-      }
-      return h;
-    },
-  };
-}
-
-function announceSchedule(c, name, period, moveName) {
+function announceGallery(c) {
+  const h = hung(c);
+  const line = GALLERY_LINES.find(v => c.self.hp > v);
   c.announceRule({
-    id: `stone:${c.self.id}`,
-    name,
-    text: `Every ${period === 2 ? 'second' : period === 3 ? 'third' : `${period}th`} enemy turn: ${moveName}.`,
+    id: `gallery:${c.self.id}`,
+    name: `${h.length} portrait${h.length === 1 ? '' : 's'}`,
+    text: line == null
+      ? `${PORTRAITS[h[0]].who} is the last one left.`
+      : `Knock it below ${line} Courage and the portrait it is about to act with fades for good. The others gain Resonance.`,
   });
 }
 
-export const kidPortrait = stone({
-  id: 'memory-gallery-kid', name: 'Kid’s Portrait', period: 3,
+/** Past a line: the portrait in the intent fades before it can act. */
+function settleLines(c) {
+  const m = mem(c);
+  const crossed = GALLERY_LINES.filter(v => c.self.hp <= v).length;
+  let changed = false;
+  while ((m.faded || 0) < crossed && hung(c).length > 1) {
+    const gone = nextPortrait(c);
+    m.hung = hung(c).filter(k => k !== gone);
+    m.faded = (m.faded || 0) + 1;
+    addCnt(c, 'resonance', 1, 3);
+    c.applyStatus(c.self, 'resonance', 1);
+    c.say(`${PORTRAITS[gone].who} fades out of its frame. The others hold on harder.`, 'good');
+    changed = true;
+  }
+  if (changed) announceGallery(c);
+}
+
+export const memoryGallery = {
+  id: 'memory-gallery',
+  name: 'The Memory Gallery',
+  region: REGION,
+  tier: 'elite',
+  role: 'bigscare',
+  hp: [GALLERY_HP, GALLERY_HP],
+  silhouette: 'name-stone',
   palette: ['#d8c9a8', '#9c8760', '#4b3f2c'],
-  lore: 'A portrait of the Kid, painted by somebody who has never met them. The figure in it walks between the frames.',
-  moveId: 'you-belong-here-too', moveName: 'You Belong Here Too',
-  tell: 'The painted Kid stands a fraction more like you.',
-  intent: Intent.ATTACK_DEFEND, damage: 10, block: 5,
-  run(c, res) { hitPlayer(c, 10 + res); c.block(c.self, 5 + 2 * res); },
-});
+  shape: { body: 'tall-thin', limbs: 0, eyes: 0 },
+  scale: 1.5,
+  lore: 'A wall of gilded frames: the Kid, the Companion, the pet you have been calling for, and one that is empty. All of them were painted by somebody who has never met you.',
 
-export const companionPortrait = stone({
-  id: 'memory-gallery-companion', name: 'Companion’s Portrait', period: 2,
-  palette: ['#c8d8cf', '#8fa79b', '#3d4f47'],
-  lore: 'Your Companion, painted a very long time before you met them.',
-  moveId: 'already-safe', moveName: 'Already Safe',
-  tell: 'It looks at whichever of them is closest to breaking.',
-  intent: Intent.DEFEND, block: 9,
-  run(c, res) {
-    // "The lowest Courage surviving Stone gains 9 Guard." Itself included.
-    const stones = [c.self, ...allies(c)].filter(a => isAlive(a) && a.def?.role === 'stone');
-    const weakest = stones.reduce((best, a) => (!best || a.hp < best.hp ? a : best), null);
-    if (weakest) c.block(weakest, 9 + 2 * res);
-  },
-});
+  onSpawn(c) { mem(c).hung = [...PORTRAIT_ORDER]; mem(c).faded = 0; announceGallery(c); },
+  onPlayerCard(c) { settleLines(c); },
+  onPlayerTurnStart(c) { settleLines(c); },
+  onTurnStart(c) { settleLines(c); },
 
-export const missingPetPortrait = stone({
-  id: 'memory-gallery-pet', name: 'Missing Pet’s Portrait', period: 3,
-  palette: ['#e0c4c4', '#b08585', '#5a3838'],
-  lore: 'The pet you have been calling for since the first room, painted by somebody else.',
-  moveId: 'keep-them-here', moveName: 'Keep Them Here',
-  tell: 'It rearranges what you were going to do next.',
-  intent: Intent.DEBUFF,
-  run(c) {
-    costRule(c, {
-      id: 'keep-them-here', name: 'Keep Them Here',
-      text: 'Your first Trick next turn costs 1 additional Nerve. Your second costs 1 less.',
-      steps: [[1, 1], [2, -1]],
-    });
-  },
-});
+  moves: Object.fromEntries(PORTRAIT_ORDER.map((id) => {
+    const p = PORTRAITS[id];
+    return [id, {
+      id, name: p.name, intent: p.intent,
+      ...(p.damage != null ? { damage: p.damage, hits: 1, damageFn: (c) => p.damage + resonance(c) } : {}),
+      ...(p.block != null ? { block: p.block, blockFn: (c) => p.block + 2 * resonance(c) } : {}),
+      tell: p.tell,
+      effect(c) { p.run(c, resonance(c)); },
+    }];
+  })),
 
-export const blankPortrait = stone({
-  id: 'memory-gallery-blank', name: 'Blank Portrait', period: 4,
-  palette: ['#bfbfc6', '#84848e', '#3a3a42'],
-  lore: 'This frame is empty. The canvas is worn pale where a figure used to be.',
-  moveId: 'someone-else-stayed', moveName: 'Someone Else Stayed',
-  tell: 'Something that used to live in this frame steps out and starts its old circuit again.',
-  intent: Intent.SUMMON,
-  run(c) {
-    // "Maximum one Possessed Portrait summon at a time." (§20.)
-    const existing = allies(c).some(a => isAlive(a) && a.defId === 'memory-echo');
-    if (existing) { c.block(c.self, 8); return; }
-    c.summon('memory-echo', { hp: 20 });
-    c.say('Someone else stayed.', 'warn');
+  /** PURE: the hung list changes only in settleLines, never here. */
+  nextMove: (c) => nextPortrait(c),
+
+  hauntScaling(level) {
+    const h = hauntBase(level, 'elite');
+    if (level >= 1) h.notes.push('Courage +6%.');
+    return h;
   },
-});
+};
 
 /* ══ Big Scare 3 — Hearth Guardian (§25–§26) ═══════════════════════════════
  *
@@ -487,7 +475,7 @@ function announceDoor(c) {
 }
 
 export const HEART_SCARES = [
-  kidPortrait, companionPortrait, missingPetPortrait, blankPortrait,
+  memoryGallery,
   hearthGuardian, fireGuard, warmGlow, mantelClock,
   welcomePlaque,
 ];

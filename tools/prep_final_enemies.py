@@ -52,8 +52,8 @@ groups (C:/UILOOP/s22/ROSTER-DECISIONS.md and the per-wing maps); MULTI says who
                       contradicts its own nameplate. The other three keep their drawn rig.
   Listening Tube      four mouths, `listening-tube-*`. The painting is ONE speaking tube, and each
                       mouth is one: all four wear it (the w13-17 map: "one tube per member").
-  The Memory Gallery  four portraits, `memory-gallery-*`. All four wear the frame cluster (the
-                      w13-17 map: "one ... frame cluster per member").
+  The Memory Gallery  ONE enemy, `memory-gallery`, since 2026-12-13 (Josh): the painting is the
+                      whole wall of frames, so the four portraits that each wore it became one.
   The Drapery Waltz   `drapery-waltz` IS the clipID and a def (The Leading Drape); its partner
                       `drapery-waltz-follow` is the other half of the same entry and wears it too.
 
@@ -104,11 +104,10 @@ MULTI = {
     "cemetary-gate": ("cemetery-gate", ["cemetery-gate-arch"]),
     "listening-tube": ("listening-tube", ["listening-tube-threatening", "listening-tube-nervous",
                                           "listening-tube-hungry", "listening-tube-lost"]),
-    # The Memory Gallery's and the Drapery Waltz's paintings are the WHOLE group
-    # (five portraits; both drapes), so worn by every body the board showed four
-    # clusters and four drapes. Josh 2026-12-13: one body wears it, as the Gate's
-    # arch does; the others keep their drawn rig.
-    "memory-gallery": ("memory-gallery", ["memory-gallery-kid"]),
+    # The Drapery Waltz's painting is BOTH drapes, so worn by both bodies the
+    # board showed four. Josh 2026-12-13: one body wears it, as the Gate's arch
+    # does; the other keeps its drawn rig. The Memory Gallery is one enemy now.
+    "memory-gallery": ("memory-gallery", ["memory-gallery"]),
     "drapery-waltz": ("drapery-waltz", ["drapery-waltz"]),
 }
 
@@ -126,7 +125,7 @@ def borrowed_from_group(eid, enemies):
     """True for a body that USED to wear a group's art: its still is another
     id's file, or its clip folder is gone or only points into a group home.
     Such a body stops wearing the group when MULTI drops it (Josh 2026-12-13:
-    one body of the Memory Gallery and of the Drapery Waltz wears the painting,
+    one body of the Drapery Waltz wears the painting,
     so the others go back to their drawn rig)."""
     still = (enemies.get(eid) or {}).get("file")
     if still and os.path.splitext(still)[0] != eid:

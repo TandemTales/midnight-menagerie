@@ -1266,8 +1266,8 @@
    "h": 244,
    "source": "memorialBust.png"
   },
-  "memory-gallery-kid": {
-   "file": "memory-gallery-kid.webp",
+  "memory-gallery": {
+   "file": "memory-gallery.webp",
    "w": 482,
    "h": 500,
    "source": "memoryGallery.png"
@@ -2459,7 +2459,7 @@
    "hurt",
    "idle"
   ],
-  "memory-gallery-kid": [
+  "memory-gallery": [
    "attack",
    "defeat",
    "hurt",
