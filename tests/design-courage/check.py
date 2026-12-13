@@ -47,6 +47,28 @@ except Exception:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# ── Chapter names the final roster renamed ──────────────────────────────────
+# The final enemy roster (2026-12-12) re-themed enemies and kept their kits, so a
+# chapter heading names a kit whose enemy now has another name and id. Look such
+# a heading up by the CURRENT id that carries that kit: otherwise "Thing Beneath"
+# (the chapter's normal, now the Alarm Clock) would match the boss that took the
+# id, and a renamed kit would drop out of the check as an unmatched heading.
+RENAMED = {
+    "Calling Bell": "portrait-greeter",
+    "Rocking Horse": "building-block-message",
+    "Pillow Puff": "sleepwalking-ghost",
+    "Nightlight Snuffer": "bedsheet-apparition",
+    "Thing Beneath": "alarm-clock",
+    "The Night Terror": "bedside-vigil",
+    "The Wardrobe": "the-wardrobe",
+    "The Bedframe Beast": "thing-beneath",
+    "Kitchen Imp": "dish-stack",
+    "The Oven Maw": "hungry-dumbwaiter",
+    "The Pantry Poltergeist": "clockwork-mixer",
+    "The Confectioner": "oven-maw",
+    "Glassvine": "topiary-hound",
+}
+
 # ── Declared divergences ─────────────────────────────────────────────────────
 # chapter name -> (implemented, reason). Keep the reason specific enough to
 # re-litigate, and prefer a measurement to an adjective.
@@ -149,8 +171,9 @@ def main():
     checked = matched = 0
     fails, allowed_hits, skipped = [], [], []
 
+    renamed = {norm(k): norm(v) for k, v in RENAMED.items()}
     for chapter, name, want in rows:
-        got = impl.get(norm(name))
+        got = impl.get(renamed.get(norm(name), norm(name)))
         if not got:
             skipped.append((chapter, name, want))
             continue
