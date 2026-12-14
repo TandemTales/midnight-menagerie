@@ -1572,6 +1572,13 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
    pedestals; an entablature; and over it a gallery behind a balustrade, with
    pilasters and portraits on its own wall two metres back. A hall you walk
    THROUGH, where the staircase hall is one you climb out of. */
+#if MM_R25W == 0
+/* (round 61 repair 169j C: the Heart's gallery's niches -- how much of the
+   pixel is a niche's empty back, how far across its bay (metres, + away from
+   the wall's middle) and the arch's distance (metres, under 0 inside); main()
+   gives the back its colour and the reveal its light) */
+float gNi169 = 0.0, gNx169 = 0.0, gNa169 = 0.0;
+#endif
 float subjArcade(vec2 q, float cx, float dqm, out float occ){
   const float BAY = 2.70, PIER = 0.35;
   float bi = floor(cx/BAY + 0.5);
@@ -1707,6 +1714,9 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
         - doorBay*inA*step(1.97, q.y)*0.40
         + gArch*0.34 - gLeaf*(1.0 - gShut)*0.60 - gCan*0.50
         - nMarks*1.70;
+#if MM_R25W == 0
+  gNi169 = nicheBay*inA*(1.0 - figs); gNx169 = bx*sign(cx); gNa169 = arch;   // (round 61 repair 169j C)
+#endif
   /* Branched, as wallH branches it: sPortrait is three noise taps and these
      canvases are a few per cent of the subject's area. */
   ptAsk(gfp, vec2(0.51, 0.69), bi*2.9 + uSeed*1.7, vec2(-1.0), gCan);
@@ -5320,6 +5330,9 @@ float subjectH(vec2 q, float far, out float occ){
      railing stays a dark railing in front of a lit house. */
   occ = clamp(mix(max(occ, smoothstep(0.12, 0.46, abs(s))), occ, occSet), 0.0, 1.0) * fade;
   gTint *= fade;
+#if MM_R25W == 0 && MM_ROOMS == 1
+  gNi169 *= fade;   // (round 61 repair 169j C: the niches go with the relief)
+#endif
   gColAmt *= fade;
   gPtAmt *= fade;
   return s * fade;
@@ -17878,6 +17891,29 @@ void main(){
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
     col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#if MM_R25W == 0 && MM_ROOMS < 2
+    /* ROUND 61 REPAIR 169j C: A RECESS, NOT A VOID. Two of 169i's judges:
+       "the far wall's arch openings ... are still flat black holes, so give
+       them a coloured interior, not a void"; "the far-wall arch openings are
+       flat black voids". What a doorway through a thick wall shows from the
+       room: its reveal -- the jamb's face on the side away from the wall's
+       middle, which is turned toward the room and its lamps -- lit, and past
+       it the next room's wall in the house's deep warm umber, a step lighter
+       toward the lit reveal and toward its foot, where the floor beyond
+       takes the spill. By the light this wall has here (eW169), so a door
+       near the lamps is a lighter recess than one past them. A lift only
+       (max): the jamb's shadow and the glow beyond stay where they are
+       brighter. */
+    {
+      float xo169 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // (across the opening, + away from the wall's middle)
+      float E169 = clamp(eW169, 0.0, 2.0);
+      float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*max(dq.x, dq.y), -a));
+      vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
+      vec3 rc169 = um169*(0.020 + 0.004*E169)*(0.80 + 0.40*clamp(0.5 + xo169, 0.0, 1.0))*(1.0 + 0.50*smoothstep(1.2, 0.0, q.y));
+      vec3 jc169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72)*(0.034 + 0.010*E169);
+      col = max(col, mix(rc169, jc169, jb169)*uGain*inside);
+    }
+#endif
 #endif
     col += uOpenGlow * uGain * uOpen * 0.11
          * smoothstep(1.30, 0.0, abs(a)) * (1.0 - inside)
@@ -19040,6 +19076,36 @@ void main(){
     vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.058 + 0.0065*E169);
     col = max(col, mix(bod169, lp169, lip169)*uGain*sk169);
   }
+#if MM_ROOMS == 1
+  /* ROUND 61 REPAIR 169j C: the gallery's niches, the same: the empty back
+     of each a deep warm umber, a step lighter toward its lit reveal (the
+     side away from the wall's middle, turned to the room), the reveal a
+     band of the wall's warm light a hand in from the arris. The busts and
+     their pedestals stand as they were. A lift only. */
+  if (gNi169 > 0.001) {
+    float E169 = clamp(eW169, 0.0, 2.0);
+    float jb169 = step(0.0, gNx169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*max(dq.x, dq.y), -gNa169));
+    vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
+    vec3 rc169 = um169*(0.020 + 0.004*E169)*(0.80 + 0.40*clamp(0.5 + gNx169, 0.0, 1.0));
+    vec3 jc169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72)*(0.034 + 0.010*E169);
+    col = max(col, mix(rc169, jc169, jb169)*uGain*gNi169);
+  }
+#endif
+#if MM_SUBJ == 2
+  /* ROUND 61 REPAIR 169j C: the memory room's bookcase walls stand on a
+     PLINTH -- the base under the first shelf (0.42 m, the bookcase's own
+     bays, subject 2) was the wall's black foot: a coloured wood a step
+     over the skirting's body, its top a lit lip at the shelf line. Lift
+     only, never in a doorway. */
+  {
+    float pY169 = (0.42 - q.y)/dq.y;
+    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float E169 = clamp(eW169, 0.0, 2.0);
+    vec3 pb169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.08, 0.86, 0.68)*(0.024 + 0.003*E169);
+    vec3 pt169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.034 + 0.010*E169);
+    col = max(col, mix(pb169, pt169, clamp(1.5 - pY169, 0.0, 1.0))*uGain*pl169);
+  }
+#endif
 #endif
   // ---- painterly break-up + depth fog ---------------------------------------
   col *= 0.90 + 0.20*motif;
