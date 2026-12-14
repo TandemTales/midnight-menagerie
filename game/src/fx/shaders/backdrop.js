@@ -20648,6 +20648,16 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uNearFootS 2.2
 #define uRugGain 1.0
 #define uRugGul 0.45
+#elif MM_R25W == 4
+/* (ROUND 61 REPAIR 171j buy-back, the link -- as 134d's and 147g's above: the
+   churchyard's floor program serves the graveyard wing alone, and no room of
+   it lays its floor crisp (no crispFloor, no ajar doors), calm (no
+   nearFloor.calm) or darkened at the frame's foot (no nearDark -- the
+   Ballroom alone sets it): uCrisp, uNearCalm and uNearDark 0 in all its
+   kinds, so their terms fold away in its program) */
+#define uCrisp 0.0
+#define uNearCalm 0.0
+#define uNearDark 0.0
 #endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
@@ -26185,11 +26195,6 @@ void main(){
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*0.46);
 #elif MM_RUGK == 6
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(fbA153, 0.46, max(uCrisp*0.70, uNearCalm)));   // (153 part 0: its cloud taken with the flags' grain)
-#elif MM_R25W == 4
-  /* (round 61 repair 171j buy-back: no churchyard room lays its floor crisp
-     or calm -- uCrisp and uNearCalm 0 in all three kinds -- so its cloud is
-     never laid toward its mean; the same value) */
-  vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mmFbm3(w*0.42 + uSeed));
 #else
   vec3 alb = mix(uDeep, uMid, 0.24 + 0.78*mix(mmFbm3(w*0.42 + uSeed), 0.46, max(uCrisp*0.70, uNearCalm)));
 #endif
@@ -30304,11 +30309,7 @@ void main(){
   /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
      and laid to rest after -- the two arms of the choice each called it, and
      the compiler kept both: the same value, a twentieth of a floor's link) */
-#if MM_R25W == 4
-  if (uIsCeiling < 0.5) smear = 0.55 + 0.55*mmFbm3(w*1.4);   /* (171j buy-back: never calm in the churchyard, uNearCalm 0 -- the same value) */
-#else
   if (uIsCeiling < 0.5) { float fb0 = mmFbm3(w*1.4); smear = 0.55 + 0.55*(uNearCalm > 0.5 ? mix(fb0, 0.5, 0.6) : fb0); }
-#endif
 #endif
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)
   smear = mix(smear, 0.825, uNearClean*(1.0 - uIsCeiling));
@@ -31827,7 +31828,7 @@ void main(){
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
 #endif
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0) && MM_R25W != 4   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four; repair 171j buy-back: nor any churchyard room, MM_R25W 4 -- only the Ballroom sets it) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four) */
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
     float vig = max(smoothstep(-0.24, -0.92, ndc.y), 0.75*smoothstep(0.62, 1.0, abs(ndc.x)));
