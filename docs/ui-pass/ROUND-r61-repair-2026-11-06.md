@@ -6857,3 +6857,32 @@ Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-
 - a base line, root band or contact shadow under the hedges (judge 1): not done, by the standing rule.
 
 Merged as `deae95b2` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's hedge, walk and gate match the branch's after at 0 px; the fountain and the foyer 0 px (the foyer matches v169i's tip); a repeat hedge capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair165q-judge1..4.md` and `-key.json`.
+
+## Repair 167k: the palm frieze's middle drawn as sunk panels and its fluting given a lit ridge; the vinery's espalier leaves modelled by hue, the grapes caught, and its pale brick patch given back its red and its joints (8-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167k.md`, the judges' asks after 167j. Branch `ui/r61-repair167k`, three commits on `b43bc48a`, in the palm (gw22) and vinery (gw23) wall programs in `game/src/fx/shaders/backdrop.js`, each gated to its own program, arithmetic only, no new variant and no noise taps. The branch was rebuilt once from TIP (`reset --soft`) to fold in a gw22 budget fix, so each part is still one commit.
+- **A, the frieze (`5451ad0e`):** `subjPalm` stores three pixel distances in `gFrz167` (across from a panel's centre, down from the field top, across from a flute's centre). Where the band is lit, main() draws sunk panels in a warm umber, four to a bay, each field a step over the band with a lit 1 px top and lamp-side edge; on the fluted runs a 1 px lit ridge on each flute's lamp side. Lift and hue only. A first version carried 6 floats and ran over the link budget (+7.9% median); 3 floats bought it back.
+- **B, the espaliers (`f8066de7`):** the leaf colour pulled from acid chartreuse toward a sap green-gold; the lamps stand below the leaves, so each leaf's lower half is its lit side, warmer and lighter, and its upper half a cooler, deeper green at the same value or above. Each grape bunch gets a 1 px catch-light just inside its lamp-side outline (`gGr167`).
+- **C, the brick patch (`3c4f935b`):** a probe found the pale streaks are the lights' specular sheen (with it off the patch loses about (41,44,41) of grey). On the bare courses only, that sheen now lies in the brick's own red, kept off the bed and head joints (drawn on the bricks' own cells) and carried onto each brick's face by its value. The lamps are not dimmed.
+
+Measured, TIP -> 167k (actors and motes off):
+- **Frieze middle (x 480-860, rows 188-216):** mean 49.9 -> 54.4, p50 34 -> 40, saturation 23.7 -> 33.5, B/R 0.90 -> 0.56 (no grey); 2,076 panel px lifted (53.3 -> 69.2, peak 167); flute ridges 1,033 px left (peak 59) and 1,153 right (peak 134).
+- **Espaliers:** each leaf's upper-lower step deepened (left -13.8 -> -22.5, centre-left -11.3 -> -18.9, centre-right -12.3 -> -20.3) with both halves lifted; upper G/R 1.05 -> 1.18 (cooler); grape catch-lights 1,966 px, 59 -> 80.
+- **Brick patch (x 940-1100, rows 125-215):** saturation 61.4 -> 76.1, R/G 1.23 -> 1.31, p50 152 -> 157, row mean 143.0 -> 147.1; joints 2,280 px (15.7%) darker as drawn lines. Not fully met: over 89 three-row course windows the mean fell by more than 1 in 2 (worst -3.3) and the peak by more than 1 in 12 (worst -12.4); ACES compresses red at the brightest pixels, and a stronger red cost more peaks.
+- **Darker than TIP:** palm 30 px, all frame lines in the frieze rows; vinery 18,449 px, 18,384 of them on the wall rows (joints and re-hued sheen); 33 px on the lit face of the planter box below the patch (up to 22 levels; judges called it negligible); floors 0 px; foyer control 0 px; conservatory 0 px like with like.
+
+Budget: gw22 3352 -> 3399 slots (+1.4%), link +4.9% paired (control +1.1%); gw23 3221 -> 3275 (+1.7%), link +4.5%; gw4 and cwall unchanged; everything under 4 s. The +5% line is met with little to spare.
+
+Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-mood 340/0, greenhouse 45 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges, palm and vinery only (the conservatory's program is unchanged): 8-0 for 167k, margin 13.** The palm by 1 from three judges and 2 from one; the vinery by 2 from all four. In each pair one wall band differs and the rest is pixel-identical.
+- Palm: "the wood fascia under the gallery balcony keeps crisp, gold-lit board seams and clean warm panels between the brackets in A, where B smears it into soft grey-green mottling" (judge 1).
+- Vinery: "the whole back brick wall reads as real brick coursing with mortar in B, where A shows the same wall as smeared horizontal brown streaks that wash out to a milky, dotted tan in the lamp-lit right half" (judge 4).
+
+**Named next:**
+- **the frieze panels** flat, even, untextured, wanting a moulding or panel edge (all four); the change from panels to fluting at about x 900 has no pilaster (judge 3); the left return wall's fascia still dark (judges 1, 4), its slats stepping along the perspective line (judge 2).
+- **the vinery's dark horizontal streaks** still over the bricks, reading as banding, not wires (judge 4); the brick a fine, even repeat close to tiled (judges 2, 3).
+- **the lamp-side corner** washed toward salmon, and its espalier leaves milkier cream than TIP's (judges 1, 2): the winner's one fault; the shadowed left end near-black (judges 1, 2).
+- **the near floor:** black corners and grey cut-out puddles (all four); frame-cut props (judges 2, 3, 4). A greenhouse floor brief is queued.
+
+Merged as `16ccd006` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and vinery match the branch's after at 0 px (the palm's roof 0 px from TIP; every changed pixel inside the branch's change); foyer 0 px (it matches v165q's tip); the conservatory matches the branch at 0 px, its 380 px from TIP the top-left capital's two-state (a repeat capture of the merge differs by the same 380). Pairs: `docs/ui-pass/PAIRED-r61-repair167k-judge1..4.md` and `-key.json`.
