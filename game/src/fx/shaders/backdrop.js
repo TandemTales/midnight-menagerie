@@ -53256,6 +53256,34 @@ float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pix
 float gLf165i = 0.5;   // (repair 165j A: how far the crown's lip here faces the moon -- 0 turned away, 0.5 level, 1 turned to it, for the light)
 float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
+/* ROUND 61 REPAIR 165S A: THE FOOT A COLOURED DARK, ITS LEAVES ON THE
+   LAWN. 165r's four judges: "the foot of every far hedge still falls to a
+   near-black band", wanting "a coloured dark green-brown body and a lit
+   skirting of leaves meeting the lawn". What takes it to black: round 34's
+   foot darkening (to a third, 0.55 m over the hem), the hem's dark inside
+   (albedo 0.010) and the root band, which every later floor (165i, 165l,
+   165q, 165r) left out. So over the foot -- the hem, the root band and the
+   foot's ramp (gYewFoot) -- a floor after every lift, as 165i's: what is
+   under FV165S of lit value taken up to it in a deep green-brown FC165S in
+   the hedge's own hue, by the leaf's own tone (a pocket FL165S of a
+   cluster's, so the clusters stay drawn in it) and its turn, the stems a
+   bark brown; the darker the more, so the order of values holds and it is
+   still darker than the face above. And where the hedge stands on the
+   lawn, its lowest leaves: two rows of cells, SW165S m and half as wide
+   again (each bent, so no two are one width; none in about a third of
+   the one and half the other), a leaf lobe 1.5-5.5 px tall sitting on the
+   lawn line, its upper outline lit over SE165S px, its left side the most
+   -- the face's rim light, SV165S, a step under it -- in the leaf's green.
+   A floor only: nothing on the lawn, no line, no shadow */
+#define FV165S 0.020
+#define FL165S 0.55
+#define FC165S vec3(0.72, 1.12, 0.40)
+#define FS165S vec3(1.20, 0.95, 0.55)
+#define SW165S 0.060
+#define SE165S 1.6
+#define SV165S 0.050
+#define SC165S vec3(0.78, 1.16, 0.46)
+float gSk165s = 0.0;   // (165s A: a skirting leaf's lit upper outline)
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -55208,6 +55236,18 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gRt165b = smoothstep(rb165 + mp, rb165 - mp, m.y)*(1.0 - gYewHem);
       float stx = m.x/0.15 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
       gYewStem = (gYewHem + 0.85*gRt165b*smoothstep(rb165, hem, m.y)) * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.15, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.40, mmHash11(floor(stx) + seed));
+      /* (165s A: the skirting's leaves on the lawn line) */
+      float qs165s = m.x/SW165S + 0.35*sin(m.x*7.3 + seed*1.9) + seed*2.9;
+      float hs165s = mmHash11(floor(qs165s)*4.37 + seed);
+      float ts165s = (fract(qs165s) - 0.5 - (fract(hs165s*3.7) - 0.5)*0.30)/(0.28 + 0.20*fract(hs165s*5.9));
+      float yl165s = step(0.35, hs165s)*(2.0 + 3.5*fract(hs165s*7.3))*mp*sqrt(max(1.0 - ts165s*ts165s, 0.0));
+      float qt165s = m.x/(1.47*SW165S) + 0.30*sin(m.x*5.1 + seed*0.7) + seed*1.3;   // (and a second row of them, another width, so no two fall in step)
+      float ht165s = mmHash11(floor(qt165s)*2.91 + seed*1.7);
+      float tt165s = (fract(qt165s) - 0.5 - (fract(ht165s*3.7) - 0.5)*0.30)/(0.26 + 0.18*fract(ht165s*5.9));
+      float yt165s = step(0.55, ht165s)*(1.5 + 2.5*fract(ht165s*7.3))*mp*sqrt(max(1.0 - tt165s*tt165s, 0.0));
+      float tk165s = yt165s > yl165s ? tt165s : ts165s;
+      yl165s = max(yl165s, yt165s);
+      gSk165s = clamp((yl165s - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (yl165s - m.y)/(SE165S*mp), 0.0, 1.0)*mix(0.35, 1.0, smoothstep(0.45, -0.15, tk165s))*step(0.5*mp, yl165s);
     }
     h -= 0.040*gYewFoot + 0.10*gYewHem*(1.0 - gYewStem);
     /* (round 34 graft, VIVIANITE's: the upper face of every clump down the
@@ -58307,6 +58347,10 @@ void main(){
     col += mix(BG165Q, CG165R, smoothstep(0.0, 0.5, lw165r))*(BK165Q*max(BT165Q*(1.0 + lw165r)*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, mix(0.15, 0.03, fw165r))
          *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
     col *= 1.0 - KD165R*gKl165r*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);   // (165r B: the end masses' keyline, after every lift)
+    /* (165s A: the foot's floor, and the skirting's lit leaves) */
+    float ft165s = max(max(gYewFoot, gYewHem), gRt165b)*step(vShape, 28.5);
+    col += mix(FC165S, FS165S, gYewStem)*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y))*(1.0 + 0.3*gYewStem) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
+    col += SC165S*(max(SV165S*(0.85 + 0.30*smoothstep(0.30, 0.90, gYewCl)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*gSk165s*step(vShape, 28.5));
 #endif
   }
 #endif
