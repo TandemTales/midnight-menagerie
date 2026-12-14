@@ -6828,3 +6828,32 @@ Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-
 - contact shadows under the plinths, urn and chairs (all four): not done, by the standing rule.
 
 Merged as `6a5a3e8c` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck exit 0. The merged build's four Heart rooms match the branch's after at 0 px (memory 2 px); a repeat heart capture 0 px; the Nursery and the Study match the branch's own before and after at 0 px (the shared floor program changed nothing there). The foyer matches v167j's tip at 0 px; it differs from 169i's own before by 38,202 px, all outside the branch's change, which is dev's movement since `a51b556f`, not this merge. Pairs: `docs/ui-pass/PAIRED-r61-repair169i-judge1..4.md` and `-key.json`.
+
+## Repair 165q: the hedge's black end slots closed with the face's own leaf masses, and its dark pockets coloured away from every edge (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165q.md`, after 165p lost. Branch `ui/r61-repair165q`, two commits on `b1736a4b` (a first pair at +7.8% / +9.5% link was reset off the unpushed branch and rebuilt slimmer), in the hedge prop program in `game/src/fx/shaders/backdrop.js`:
+- **A, the run ends (`c5b6944a`):** each run's last clumps (165e C's 0.5 m cells) get one of the face's own 165m masses (clusters, lobed edge, dome light, rim and keyline), sized to the clump, shrunk under the crown's step and above the root band, the outer side set in by a per-clump offset so no two inner edges line up; the search covers the clump's cell and its nearest neighbour, so masses meet by their own outlines and never at a cell edge. Face masses near an end or the gate's way through are narrowed and moved in to sit whole, in front of the end masses. An end mass takes its dome light by whether its end faces the lamp or the moon (turned away, 0.30 of it). The way through gets end masses up its sides, with round 43's dark reveal taken off them. 165's end face and 165n D's lit edge leaves were taken out: the end zone covers every pixel they could reach, so they evaluated to 0 (proved 0 px alone); this paid for A.
+- **B, the dark pockets (`0aeb2e93`):** 165p's blue-green floor under near-blacks, scaled by distance from a lit edge, none within 1-2 px of a cluster or mass edge or in a lit lip band, weighted by the leaf's tone so the black seams between clusters stay black. A floor only.
+
+Measured (TIP -> 165q, actors and motes off):
+- **Run ends, share under 16:** hedge right .481 -> .199, walk right .370 -> .177, gate left block's left end .596 -> .327, the others down or held; lit share up at four of seven ends. Texture inside the end masses within 10% of the face's at two of seven ends (the walk's right end, turned from the light, -42%).
+- **Seams:** the largest column-to-column step under 12 everywhere (hedge back run 21.3 -> 11.9). 165p's x=635 seam has no run end under it (the gate's back hedge is one run with the arch in it).
+- **B:** the <16 share down on the near faces (hedge back .247 -> .216, gate right .326 -> .280); almost nothing on the far faces.
+- **Lit at TIP's lit pixels:** down behind the statue (81 -> 70) and on the gate's left run (110 -> 92), where masses were narrowed to sit whole; each block's overall lit share held or up.
+- **Changed pixels:** hedge 8,714, walk 6,145, gate 20,277, fountain 0; foyer control 0 px; TIP twice 0 px, after twice 0 px.
+
+Budget: hedge prop program 9209 -> 9344 slots (+1.5%); link x1.034 paired over 14 rounds against the foyer prop (about 10.9 s at the quiet rate, under 11.5 s and the 12 s rule). No new variant, no noise taps.
+
+Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges, hedge, walk and gate (the fountain is unchanged): 12-0 for 165q**, margin 13: the walk by 1 from every judge, the gate by 1, the hedge by 1 or 2. "In each pair the better version lifts the black voids at the hedge ends ... so the hedge blocks read as solid foliage and not as cut-outs edged in black" (judge 1); "the worse version drops them into a black seam or slab, which reads as a hole in the hedge rather than as depth" (judge 2).
+
+**Named next:**
+- **the end fills' drawing:** some new end clumps are smooth flat blobs with no leaf-crest drawing (judges 2, 3), one a paler mint patch on the hedge's right end (judges 2, 4), a flat brown blotch on the gate's right block (judge 2), the gate left edge's ochre warmer than anything near it (judge 2).
+- **the end's edge:** where a block ends against the hedge behind, the corner is now soft and blends in (judges 1, 2, 3, 4); judge 3 asks for "a thin, drawn dark edge where it ends, so it still reads as a block without a black hole there".
+- **the gate's left block** lost its brightest lime-lit clumps by about 10 levels and some of its big light-pool modelling (judges 1, 3): a lit thing lowered.
+- **the end hedges' lower half** still about half near-black (judge 4); the gap between the gate's two blocks still a black slot (judges 1, 4).
+- **the side hedges at the frame edges** dim blue-grey mush next to the lit walls (judges 1, 4); the hedge tops' stair-stepped lip (judge 1); the far hedge's middle a uniform scatter (judge 2); the far lawn's smeared stripes (judge 2).
+- a base line, root band or contact shadow under the hedges (judge 1): not done, by the standing rule.
+
+Merged as `deae95b2` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's hedge, walk and gate match the branch's after at 0 px; the fountain and the foyer 0 px (the foyer matches v169i's tip); a repeat hedge capture 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair165q-judge1..4.md` and `-key.json`.
