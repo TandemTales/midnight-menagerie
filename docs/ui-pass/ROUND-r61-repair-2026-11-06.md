@@ -6886,3 +6886,35 @@ Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-
 - **the near floor:** black corners and grey cut-out puddles (all four); frame-cut props (judges 2, 3, 4). A greenhouse floor brief is queued.
 
 Merged as `16ccd006` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and vinery match the branch's after at 0 px (the palm's roof 0 px from TIP; every changed pixel inside the branch's change); foyer 0 px (it matches v165q's tip); the conservatory matches the branch at 0 px, its 380 px from TIP the top-left capital's two-state (a repeat capture of the merge differs by the same 380). Pairs: `docs/ui-pass/PAIRED-r61-repair167k-judge1..4.md` and `-key.json`.
+
+## Repair 171h: the grounded stumps given back their wood -- a warm red-umber bark drawn in grain over a coloured warm dark, a ringed heartwood top, the roots bowed and diving into the turf, the gate's left stump grown to hold (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171h.md`, the judges' asks after 171g. Branch `ui/r61-repair171h`, three commits on `26206e40`, in the graveyard branch of `FLOOR_FRAG` in `game/src/fx/shaders/backdrop.js` and in `game/src/graveStumps.js`, arithmetic only, no new variant and no noise taps; the hedge floor's HLSL byte-identical.
+- **A, the wood (`d3505458`):** the bark side a warm red-umber, its body darker than 171g's grey-brown and far more saturated, drawn up in grain (deeper furrows, a lit ridge down each strip); the shadow side a coloured warm dark with a floor; the moon's colour on the lit edge and lip alone (`r171gK` an amount, where it was a bool for the whole stump). The cut top a red-umber heartwood blending to a paler raw-umber sapwood, three crisp dark rings by radius. The plots stump's dark blotch was a fallen leaf of the lawn behind drawn through the bark; leaves are now masked off stump pixels (`r171hS`).
+- **B, the roots (`a1b2bad8`):** each root meanders slowly over its bow once clear of the foot (twice as deep on the outer two), and each root and fork dives under the turf and comes up again, its end gone under over its last seventh; `graveStumps.js`'s root fan carries the same centre line, so the placer's frame, strip and stone checks see what the floor draws.
+- **C, the gate's left stump (`fa2b483b`):** the second stump tries 1.0, 0.85, then 0.7, never larger than the first; with B's meander 1.0 does not fit the open lawn, so it stands at 0.85 (was 0.7). Every stump's lit rim a step brighter (0.88 -> 0.96 + 0.12*dn.y).
+
+Measured, TIP -> 171h (actors and motes off):
+- **Wood:** body L down and saturation up on every stump (gate L 37.1 -> 33.0, sat 0.154 -> 0.671; gate R 38.4 -> 29.4, 0.423 -> 0.729; yard 80.9 -> 76.8, 0.355 -> 0.598; plots 87.5 -> 86.7, 0.345 -> 0.575); R-B 4-33 -> 30-65; lit p95 up everywhere (62.1 -> 65.8, 70.4 -> 74.0, 101.5 -> 110.4, 126.5 -> 143.2); ring contrast 26-43% -> 33-45%. Not met: the gate's right stump's shadow p10 (8.1) stays under the turf's (15.9), as at TIP (8.9) -- its darkest pixels are furrows, keyline and the eased foot; the gate's left sits level with the turf (16.8).
+- **Roots:** the longest shown straight run at most 0.30 of a root's path (41 px), from up to 0.74 (92 px); 1-4 dives on each visible root, from none.
+- **Gate's left stump:** size 0.7 -> 0.85 (radius 35 px), rim step over the lawn about held (+29.3 / +39.1 at p50 / p90).
+- **Floors:** mean and under-8 share held in all three rooms (graveyard 37.18 / 3.95% -> 37.00 / 3.98%); every changed pixel in the floor rows; foyer control 0 px.
+
+Budget: graveyard floor 3197 -> 3223 slots (+0.81%); link +2.5% paired over 12 rounds (+3.3% over 20 on a slow, noisy machine), over the brief's +2% line; 2.11 s median, everything under 4 s. 171i buys back first.
+
+Tests on the branch (via `gpu_slot` and `on_port 8735`): link-queue 104/0, room-mood 340/0, graveyard 35 passed, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges: 12-0 for 171h, margin 14.** The gate by 2 from two judges and 1 from two; the yard and the plots by 1 from every judge. In each room the stump decides it; the rest is the same pixels but for a reshuffle of fallen leaves.
+- "the version that paints it as warm, lit brown wood with a ringed cut top wins, and the version that paints it pale grey loses, because the grey reads milky and like stone, not wood" (judge 1).
+- TIP's stumps "pale grey drums that read more like stone or bleached concrete than a cut tree" (judge 4).
+
+**Named next:**
+- **the cut rim** a cold near-white band, "like frost" (judge 2), glinting "like metal instead of pale wood" (judge 3).
+- **the warm wood's light:** it glows with no source under the moon (judge 4); the gate's left "looks pasted on rather than lit by the moon" (judge 2).
+- **the roots** fainter than the stump; they should be its wood (judges 2, 3, 4).
+- **the foot** cut cleanly by the grass; grass over the feet (judge 3).
+- **TIP's dark spot** on the plots stump, liked as a knot hole (judges 2, 3): it was the stray leaf; a drawn knot instead.
+- **the leaves** round the stumps moved or thinned (judges 1, 3).
+- a contact shadow under each stump (all four): not done, by the standing rule. The soft near-floor grass at the bottom corners (judges 1, 3); frame-cut stones (judge 3).
+
+Merged as `e6a95584` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's graveyard, yard and plots match the branch's after at 0 px, every changed pixel inside the branch's change; foyer 0 px (it matches v167k's tip); a repeat yard capture 48 px (its noise). Pairs: `docs/ui-pass/PAIRED-r61-repair171h-judge1..4.md` and `-key.json`.
