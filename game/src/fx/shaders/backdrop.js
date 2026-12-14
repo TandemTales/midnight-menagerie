@@ -19252,14 +19252,29 @@ void main(){
      centimetres under it now, Backdrop._applyRoom's wallUnder) the crack
      the floor's edge can open on is that lip's warm, where it was the
      clear colour's cold blue. A lift only (max), never in a doorway. */
+  /* ROUND 61 REPAIR 169k B: THE SKIRTING A MOULDED BOARD. All four of
+     169j's judges: "a thin, soft, flat band, so give it a lit top moulding
+     and a dark shadow line where it meets the boards"; "a moulded top lip
+     and let it catch the nearest candle"; "draw it as a moulded board with
+     a lit top edge". So: its top a rounded lip two pixels deep -- the
+     first the round's crown, the second a step down as it turns from the
+     light -- brighter by more of the light the wall has there, so it
+     catches the nearest candle (never under 169j's lip); under it the
+     board's face one step under the lip (lifted from 169j's body, which
+     was half the lip); and where the board meets the floor a joint a
+     pixel deep, a drawn line (no gradient), the board's own colour
+     deepened. The crack under the floor as 169j left it. Never in a
+     doorway. */
   {
     float pY169 = (0.17 - q.y)/dq.y;                                   // (pixels under the skirting's top)
+    float yP169 = q.y/dq.y;                                            // (pixels over the floor)
     float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, gA169);
-    float lip169 = max(clamp(1.5 - pY169, 0.0, 1.0), 0.7*clamp(0.5 - q.y/dq.y, 0.0, 1.0));   // (its top, and the crack under the floor at most of its strength)
-    float E169 = clamp(eW169, 0.0, 2.0);
-    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*(0.030 + 0.0024*E169);
-    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.058 + 0.0065*E169);
+    float lip169 = max(max(clamp(1.5 - pY169, 0.0, 1.0), 0.80*clamp(2.5 - pY169, 0.0, 1.0)), 0.7*clamp(0.5 - yP169, 0.0, 1.0));   // (its crown, the round's turn a pixel under it, and the crack under the floor at most of its strength)
+    float E169 = clamp(eW169, 0.0, 3.0);
+    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*max(0.030 + 0.0024*E169, 0.034 + 0.012*E169);
+    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*max(0.058 + 0.0065*min(E169, 2.0), 0.046 + 0.030*E169);
     col = max(col, mix(bod169, lp169, lip169)*uGain*sk169);
+    col = mix(col, bod169*0.42*uGain, clamp(1.5 - yP169, 0.0, 1.0)*clamp(yP169 + 0.5, 0.0, 1.0)*clamp(pY169 - 2.5, 0.0, 1.0)*sk169);   // the joint at the boards: a pixel
   }
 #if MM_ROOMS == 1
   /* ROUND 61 REPAIR 169j C: the gallery's niches, the same: the empty back
