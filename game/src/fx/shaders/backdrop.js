@@ -37407,6 +37407,68 @@ float gEu165q = 0.0, gEs165q = 0.0;   // (165q A: the pixel is an end mass's; th
 float gAw165q = -1.0, gLc165q = 0.0;   // (165q A: the way through's half-width with the keep-off, -1 where there is none; and its middle, in yewFaceP's x)
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
+/* ROUND 61 REPAIR 165r A: A NARROWED MASS KEEPS ITS LIGHT. 165q's judges:
+   where a mass near a run's end or the way through was narrowed to sit
+   whole, its brightest lit clumps fell about 10 levels -- a lit thing
+   lowered, and some of the big light pool's modelling with them. The
+   mass keeps its new place and outline; its dome takes its light as well
+   as if it were its old size (gMs165r, the narrowed size over the old,
+   per axis), the brighter of the two, so the pool spreads back over it;
+   and the light it lost with its width given back on what is left, NG165R
+   of the share of its area cut away -- a lift, so nothing in it is lower */
+#define NG165R 1.00
+vec2 gMs165r = vec2(1.0);
+/* ROUND 61 REPAIR 165r B: THE END MASSES DRAWN AS THE FACE, AND THE END'S
+   JOINT. 165q's judges: some end masses "smooth, flat bubbles with no
+   leaf-crest drawing, a little greyer than the lit face", one a "paler,
+   flatter mint-green patch", one a "muddy, flat brown blotch", the lamp
+   side's ochre "warmer than anything else on that wall"; and the end
+   "soft", blending into the hedge behind, wanting "a thin, drawn dark
+   edge where it ends". So in an end mass its clusters' lit crests take
+   EG165R more of the mass's light, and on an end turned from the light
+   they keep EC165R of it (the dome's body as it was); its light's colour
+   ET165R of the way to the face's green TE165R, never the cool mint or
+   the lamp's ochre; and at an end mass, and in the end's last EZ165R m
+   (the face's clusters there, by a ramp), no dead clump's brown past
+   DW165R, the lamp's amber on the lips EB165R of the way to a green-gold
+   EA165R of the same value, and the lamp's gloss the leaf's green-gold,
+   as 165f D had them on the old end face; the withering's rust (the
+   "muddy, flat brown blotch") ER165R of the way to the leaf's green.
+   And along each end mass's OUTER outline (toward
+   the end), the face's own keyline: KW165R px just outside it, KD165R
+   darker, on the side facing out (by the angle, KO165R) -- the end mass
+   on the near side, the hedge behind on the far side; never a slot */
+#define EG165R 1.00
+#define EC165R 1.00
+#define ET165R 0.70
+#define TE165R vec3(0.92, 1.08, 0.60)
+#define DW165R 0.20
+#define EB165R 0.60
+#define EA165R vec3(0.62, 0.52, 0.26)
+#define KW165R 2.0
+#define KD165R 0.80
+#define KO165R vec2(0.15, 0.55)
+#define ER165R 0.80
+#define EZ165R vec2(2.0, 0.8)
+float gKl165r = 0.0, gEz165r = 0.0;   // (165r B: the end mass's keyline, its cover; the end's last metres)
+/* ROUND 61 REPAIR 165r C: THE DARK LEFT BEHIND. 165q's judge 4: below their
+   lit tops the end hedges "still sink to about 50% near-black and read as
+   a dark band behind the path", and the slot between the gate's blocks
+   "still a black slot" (judge 1 the same). 165q B's floor there -- in a
+   face's lower part (LW165R of its height down from its top, gLw165r)
+   and on a run far in the air (FF165R of vFog, the run seen through the
+   gate, its air's dimming given back) -- up to CT165R higher, rising with
+   the leaf's own tone (CS165R), so each cluster keeps its core and its
+   lit upper side, and that rise in the face's deep green CG165R, not
+   the floor's blue-green: still a floor only, by the leaf's tone and turn,
+   none in the frame round a lit clump, so the clusters keep their
+   drawing; not the root band, the hem or the lawn */
+#define LW165R vec2(0.40, 0.70)
+#define FF165R vec2(0.50, 0.70)
+#define CT165R 2.00
+#define CS165R vec2(0.10, 0.90)
+#define CG165R vec3(0.62, 1.18, 0.42)
+float gLw165r = 0.0;   // (165r C: how far down the face the pixel is)
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -37525,13 +37587,15 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float a0165q = max(cx165m - 1.25*rx165m, ll165q), a1165q = min(cx165m + 1.25*rx165m, lr165q);
     float rn165q = max((a1165q - a0165q)/2.5, 0.05);
     float kp165q = step(EK165Q*rx165m, rn165q);
+    vec2 rw165r = vec2(rx165m, ry165m);   // (165r A: its size before it was narrowed)
     ry165m = min(ry165m, max(rn165q, ry165m*rn165q/rx165m)); rx165m = rn165q; cx165m = 0.5*(a0165q + a1165q);   // (its height kept, unless it would stand taller than wide)
+    gMs165r = vec2(rx165m, ry165m)/rw165r;
     vec2 dr165q = vec2(xq165m - cx165m, cy165m - dq165m);
     vec2 re165q = gEr165q/vec2(0.13*k165m, 0.115*k165m), de165q = gEd165q/vec2(0.13*k165m, 0.115*k165m);
     float nr165q = mix(9.0, length(dr165q/vec2(rx165m, ry165m)), kp165q);
     float ue165q = gEk165q*step(length(de165q/re165q), nr165q)*step(1.15, nr165q);   // (never over the face's own mass: that one stands in front)
     rx165m = mix(rx165m, re165q.x, ue165q); ry165m = mix(ry165m, re165q.y, ue165q); gEu165q = ue165q;
-    hm165m = mix(hm165m, gEh165q, ue165q); lg165m *= 1.0 - ue165q;
+    hm165m = mix(hm165m, gEh165q, ue165q); lg165m *= 1.0 - ue165q; gMs165r = mix(gMs165r, vec2(1.0), ue165q);
     /* (165m C: by the pixel's own place, its edge a run of lobes) */
     dl165n = mix(dr165q, de165q, ue165q);
     d165m = dl165n/vec2(rx165m, ry165m);
@@ -37544,6 +37608,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
     in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0)*max(kp165q, ue165q);
     gFm165q = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*max(kp165q, ue165q)*(1.0 - smoothstep(FA165Q, FB165Q, -(re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5)));
+    float sk165r = (re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5);   // (165r B: the keyline just outside an end mass, on its outer side)
+    gKl165r = ue165q*(clamp(sk165r + KW165R + 0.5, 0.0, 1.0) - clamp(sk165r + 0.5, 0.0, 1.0))*smoothstep(KO165R.x, KO165R.y, gEs165q*de165q.x/max(length(de165q), 1e-4));
     d165m /= re165m;
     rm165m = smoothstep(0.62, 0.95, length(d165m))*smoothstep(0.05, 0.60, dot(d165m, vec2(0.36, 0.93))/max(length(d165m), 1e-4));
     tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
@@ -54846,7 +54912,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        judges and repair 22's) */
     float lfS = (topi > 0.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) ? 2.0 : 1.0;
     gDn165m = top - FT165M - m.y; gFh165m = top - FT165M - 0.20;   // (165m A: the face's top over the pixel, and its height)
-    gEo165q = 0.0; gEk165q = 0.0; gLr165q = 99.0; gLl165q = -99.0; gAw165q = -1.0; gEs165q = 0.0;
+    gLw165r = smoothstep(LW165R.x, LW165R.y, gDn165m/max(gFh165m, 0.1))*(1.0 - topi);   // (165r C)
+    gEz165r = 0.0; gEo165q = 0.0; gEk165q = 0.0; gLr165q = 99.0; gLl165q = -99.0; gAw165q = -1.0; gEs165q = 0.0;
     if (topi < 0.5) {
       /* (ROUND 61 REPAIR 165q A: the end mass of the end clump the pixel is
          in, or of the one next to it if it is deeper in that -- so where two
@@ -54879,6 +54946,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
         }
       }
       gEo165q = max(step(hw165q - 1.5, abs(m.x)), jw165q*step(abs(m.x), JW165Q + 1.0));
+      gEz165r = max(smoothstep(hw165q - EZ165R.x, hw165q - EZ165R.y, abs(m.x)), jw165q*(1.0 - smoothstep(JW165Q + EZ165R.y, JW165Q + EZ165R.x, abs(m.x))));   // (165r B: the end's last metres, for its colour)
       gEk165q *= gEo165q;
       gLr165q = hw165q - XL165Q + seed*1.7; gLl165q = seed*1.7 - hw165q + XL165Q;
       gAw165q = step(19.5, seed)*(JW165Q + XL165Q) - step(seed, 19.5); gLc165q = seed*1.7;
@@ -55101,6 +55169,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gTf101TwP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
       gMi165m *= gt165k;   // (165l A, 165m A: the big masses, as 165k's fills, only under the step)
+      gKl165r *= gt165k; gEu165q *= gt165k;   // (165r B: and the end masses' keyline and their colour, under the step)
       gFw165q = 1.0 - max(gFc165q, gFm165q*gt165k*(1.0 - gMi165m));   // (165q B: none in a lit clump's frame)
       /* (165o A: and just under the step the face's top in its own body --
          under the lip's leaves their dark undersides and the pockets under
@@ -56969,10 +57038,11 @@ void main(){
     vec3 hzC = hzWither(vec2(ym.x + vSeed*1.7, ym.y + 0.8*step(29.5, vShape)), vSeed*3.1, max(max(mpp.x, mpp.y), 1e-5), 0.0, gapP, twigP);
 #if MM_SH28
     if (vShape < 28.5) {
+    hzC = mix(hzC, vec3(mmLum(hzC))*vec3(0.60, 1.165, 0.56), ER165R*max(gEu165q, gEz165r));   // (165r B: at an end mass the withering's rust and olive the leaf's green, its value kept)
     vec3 yew = hzC*(lum*1.05 + 0.018)*1.55;
     yew *= mix(0.84 + 0.30*blotch, 1.0, gapP);
     yew *= mix(0.45 + 1.10*gYewCl, 1.0, gapP);
-    yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), gYewClWP*0.80*(1.0 - gYewEnd165));   // (round 47: a dead clump; repair 165f D: none on a run's end, where the lamp burned it brown)
+    yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), min(gYewClWP, mix(9.0, DW165R, max(gEu165q, gEz165r)))*0.80);   // (round 47: a dead clump; repair 165f D: none on a run's end, where the lamp burned it brown; 165r B: none on an end mass)
     /* (round 61 repair 101: a pocket between the clusters holds its GREEN,
        never black; a twig end in it, old wood a little lighter than its dark) */
     yew *= mix(vec3(1.0), vec3(0.78, 1.0, 0.84), gTf101PkP*(1.0 - gapP));
@@ -57946,11 +58016,11 @@ void main(){
      it exactly as 165b's own line did -- one live value and one vec3 add
      fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
   float wl165i = max(diff.r - diff.b, 0.0);   // (repair 165i A: the warm lamps' share, for the crown's lip below)
-  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + vec3(0.9675, 0.3903, 0.4073)*(AL165B*wl165i*gTf101LP*(1.0 - gYewEnd165));   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs)
+  diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + mix(vec3(0.9675, 0.3903, 0.4073), EA165R, EB165R*max(gEu165q, gEz165r))*(AL165B*wl165i*gTf101LP);   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs; 165r B: an end mass's lips a green-gold)
   /* (round 61 repair 165f D: and the lamps' gloss on a run's END the same
      green-gold, not the lamp's own warm white -- on the end beside the gate
      it was the tan of the "isolated brown blobs") */
-  spec = mix(spec, vec3(mmLum(spec))*vec3(0.84, 1.06, 0.46), YL101K*yl101*gYewEnd165);
+  spec = mix(spec, vec3(mmLum(spec))*vec3(0.84, 1.06, 0.46), YL101K*yl101*max(gEu165q, gEz165r));   // (165r B: at an end mass)
 #endif
 
   /* Round 2 shipped "diff * 1.45" on top of a 2.6x authored gain — a lift no
@@ -58209,14 +58279,18 @@ void main(){
     vec2 ld165m = normalize(vec2(mix(MO165M, 0.80*clamp(2.5*lSide, -1.0, 1.0), lw165m), 0.92));
     float ca165m = fract(gMh165m*7.7);
     vec3 tc165m = mix(mix(CC165M, CW165M, lw165m), ca165m > 0.88 ? CO165M : CL165M, 0.60*step(0.76, ca165m));
+    tc165m = mix(tc165m, TE165R, ET165R*gEu165q);   // (165r B: an end mass's light the face's green)
     float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
     float dr165n = dot(gMd165m, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(gMd165m, gMd165m), 0.0));   // (165n B: the dome's own light, its shoulder the most)
+    vec2 dw165r = gMd165m*gMs165r;   // (165r A: and as its un-narrowed dome, the brighter)
+    dr165n = max(dr165n, dot(dw165r, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(dw165r, dw165r), 0.0)));
     /* (165o C: the dome's light one smooth ramp -- no corner where it
        met 0 or its 1.3: under DE165O over 0 it eases in, over 1.3 it
        keeps rising, slower; never under 165n's) */
     float dx165o = LO165N + LK165N*dr165n, de165o = max(dx165o - 1.30, 0.0);
     dx165o = (dx165o < DE165O ? max(dx165o + DE165O, 0.0)*max(dx165o + DE165O, 0.0)/(4.0*DE165O) : dx165o) - de165o*de165o/(de165o + DT165O);
-    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*mix(1.0, EF165Q + (1.0 - EF165Q)*smoothstep(-0.35, 0.35, gEs165q*ld165m.x), gEu165q)*dx165o*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    dx165o *= 1.0 + NG165R*(1.0 - gMs165r.x*gMs165r.y);   // (165r A: a narrowed mass's light given back)
+    col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*mix(1.0, max(EF165Q + (1.0 - EF165Q)*smoothstep(-0.35, 0.35, gEs165q*ld165m.x), EC165R*min(gTf101LP, 1.0)), gEu165q)*dx165o*(0.30 + (0.70 + EG165R*gEu165q)*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
     /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
        down, over 165i's deep green only) */
     col *= 1.0 - KB165M*gMi165m*smoothstep(-0.45, -0.80, gMd165m.y)*smoothstep(GT165I, 3.0*GT165I, mmLum(col))*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
@@ -58229,8 +58303,10 @@ void main(){
        black, and the face keeps its grain; gFw165q of it, so none
        in the frame round a lit clump; not the
        crown, its step, the root band or the hem) */
-    col += BG165Q*(BK165Q*max(BT165Q*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)
-         *gFw165q*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+    float fw165r = smoothstep(FF165R.x, FF165R.y, vFog), lw165r = CT165R*max(gLw165r, fw165r)*smoothstep(CS165R.x, CS165R.y, gYewCl);   // (165r C: the face's lower part, or a run far in the air; by the leaf's tone)
+    col += mix(BG165Q, CG165R, smoothstep(0.0, 0.5, lw165r))*(BK165Q*max(BT165Q*(1.0 + lw165r)*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, mix(0.15, 0.03, fw165r))
+         *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+    col *= 1.0 - KD165R*gKl165r*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);   // (165r B: the end masses' keyline, after every lift)
 #endif
   }
 #endif
