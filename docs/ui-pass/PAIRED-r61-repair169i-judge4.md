@@ -1,0 +1,26 @@
+SURVEY-room-heart-heart: B by 2 -- the red runner carries its diamond-and-heart medallions unbroken all the way to the arch, where A cuts it (and the boards beside it under the red chairs) with a black shadow bar across the middle distance.
+SURVEY-room-heart-gallery: A by 2 -- A's middle floor stays lit boards with the carpet's far medallions and the floor around the urn pedestal readable, where B drops a black band across the whole middle floor that swallows them.
+SURVEY-room-heart-stair: B by 2 -- B's boards run right up to the skirting under the staircase, where A's floor falls to a black strip between the near boards and the back wall.
+SURVEY-room-heart-memory: B by 3 -- B's floor and runner continue lit behind the statue pedestals and the column base to the bookcases, where A has a wide black band that leaves the pedestals standing on nothing and hides the runner's far medallions.
+
+### PATTERN
+In all four pairs the better version is the one whose lit floor runs continuously from the near boards to the back wall's skirting: no black shadow bar across the middle distance, so the runners read to their far end and the pedestals, column bases and bookcases have floor under them. The lifted floors keep their board stripes and carpet pattern; none goes milky or grey. What the better versions most need next: (1) contact shadows under the pedestals, column base and bookcases now that the floor beneath them is lit, so they sit on it instead of hovering; (2) crisper board lines on the far floor, which in the stair room turns to a flat brown mottle just below the wall; (3) the samples' ornament language still has no presence anywhere in these rooms (no gold filigree, cartouches or candlelit damask). The wall/floor seam also needs cleaning up: a faint blue rule runs along the skirting in the stair and memory rooms.
+
+## Per-region notes
+
+**SURVEY-room-heart-heart** (the only difference is the far/middle floor band, y ~340-470)
+- Runner, far half (x ~560-720): **B** is better. In A a black shadow bar crosses the runner just before the arch and breaks the medallion chain; in B the runner, its borders and its medallions continue to the arch. What is wrong with B: the farthest medallions go soft, and the far end of the runner is still quite dark.
+- Floor right of the runner, under the red chairs and the urn (x ~700-1280): **B** is better. A has a black wedge between the urn and the chairs; B shows board stripes there. What is wrong with B: the boards behind the urn are still dim, and the urn and chairs cast no shadow onto them.
+- Floor left of the runner, around the statue plinth and its light pool (x ~0-560): **B** is slightly better. Both show the lit pool, but A's floor above the bench falls darker toward the wall. What is wrong with B: there are no board lines in the strip just in front of the back wall.
+
+**SURVEY-room-heart-gallery** (the only difference is the middle floor band, y ~380-510)
+- Middle floor and runner left of the statue (x ~260-770): **A** is better. B's black band swallows the boards and the runner's two farther medallions between the candelabrum and the statue; A shows the runner and its medallions continuing toward the back. What is wrong with A: the far medallions are soft, and the boards beyond the light pools fade to murk.
+- Floor around the urn pedestal and the right side (x ~770-1280): **A** is better. B leaves the urn and its pedestal standing in black; A keeps board stripes around them. What is wrong with A: the pedestal has almost no contact shadow, and the far-right boards are dim.
+
+**SURVEY-room-heart-stair** (the only difference is the far floor band, y ~330-450)
+- Floor below the staircase and back wall (x ~0-700): **B** is better. A has a black strip between the lit near boards and the skirting, so the stair seems to float; in B the floor meets the wall. What is wrong with B: the lifted far floor is a flat brown mottle without clear board lines, and a faint blue rule still runs along the skirting.
+- Floor around the bookcase, column base and statue plinth, and the runner's far end (x ~700-1280): **B** is slightly better. B's boards and the runner's extra far medallions continue past the candelabrum and plinth. What is wrong with B: the bookcase has only a weak shadow and looks lightly pasted on.
+
+**SURVEY-room-heart-memory** (the difference is the widest of the four, y ~240-545)
+- Middle floor left of the runner, by the candelabrum and the two left bookcases (x ~0-650): **B** is better. A's floor is black from the skirting down to about y 460; B shows board stripes right up to the bookcases and the statue plinth. What is wrong with B: the plinth and bookcases cast no contact shadow on the new floor, and the blue skirting rule is still there.
+- Runner far reach and the floor around the column base, the right statue and the urn (x ~650-1280): **B** is clearly better. A hides the runner's far medallions and the base of the column in a black band; B shows a continuous runner with its medallion and border pattern running to the red chair. What is wrong with B: the column base is a dark block with little contact shadow, and the floor right of the urn has a pale greyish patch at the far wall, which A shares.

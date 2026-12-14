@@ -6800,3 +6800,31 @@ Tests on the branch (via `gpu_slot` and `on_port 8734`): link-queue 104/0, room-
 - the spiral stair low-contrast against the glass (judge 2); the bare T-frames on the vinery's right wall (judge 2); the hanging garlands milky sage (judge 3).
 
 Merged as `0cffcec4` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and vinery match the branch's after at 0 px (the palm's roof and frieze 0 px from TIP; 3 vinery px outside the branch's change); foyer 0 px (it matches v171g's tip); the conservatory matches TIP at 0 px, and a repeat capture 0 px (the branch's 380 px there were its top-left capital's two-state). Pairs: `docs/ui-pass/PAIRED-r61-repair167j-judge1..4.md` and `-key.json`.
+
+## Repair 169i: the Heart's far floor band out of the black, and the cabinets' glass a cool wash with a catch (16-0 over four judges, margin 35; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169i.md`. Branch `ui/r61-repair169i`, three commits on `a51b556f`:
+- **A (`837b01af`, follow-up `9e1b003e`):** in the Heart prop program's MM_SH85 cabinets, the lamp side taken from the nearest standing lamp head on screen (written fresh from 169h B's idea; `lSide` the fallback); a pale cool white-lavender wash in each pane, brightest in the lamp-side upper corner and gone by mid-pane, reach and strength per pane by hash, a lift in the square root of the value, held to about 6 levels over a thing and the 3 px round it (a new carried coverage `kW169`), clipped 1 px inside the bars and kept off the glint; a 1-2 px near-white catch in some panes' corners, 2 px clear of the bars (the follow-up moved it after its bloom touched gilt bar pixels by more than 8). 169g's glint keeps its shape, place, variation and value; only its colour moved toward the cool white.
+- **B (`c8450025`):** FLOOR_FRAG, the floor program the Heart shares with the Nursery and the Study. The dark band was simply unlit (beyond the candelabra pools, short of the back lamps): SHADOW_FRAG off moved it under 0.5 levels and its fog share is about 0. A far board with little light is lifted in the wood's warmed hue (`uMid`), scaled by the board's own value so the boards and joints keep their drawing, fading out where the board is lit, gated to far boards (7 m to 11 m). Strength per room via `pal.back92`: hearth 1.0, arcade 0.8, stair 1.3, bookcase 1.3. `uBack92`'s declaration guard extended to this floor variant.
+
+Measured (TIP -> 169i, actors and motes off):
+- **Floor band mean:** heart 7.2/6.0 -> 13.2/13.1, memory 1.3 -> 13.1, gallery 4.0 -> 12.8, stair 0.6 -> 5.7; saturation held at 83-91 (warm red-brown, not grey); joints' dark side up in every room.
+- **Glass:** muntin-to-stroke chroma distance 9-18 -> 25-34; glint per-pane change +0.5 to +1.3 median; the wash's corner max 7-20 levels, 5-7 over a thing; catches in 25-60% of near panes.
+- **Changed pixels:** foyer 0 px; Nursery and Study 0 px against their before; two captures of the final Heart 0 px.
+
+Budget: Heart prop program 7656 -> 7791 slots (+1.8%), link +2.0% paired (7.2 s, under 12 s). Floor program 2198 -> 2211 slots (+0.6%), link 0.81 -> 0.88 s (+7.9% paired), over the +5% line but far under 4 s; nothing bought back.
+
+Shortfalls the builder named: the stair's band barely lifts (p25 1.1) and its left end under the staircase stays dark; the wash is uneven (stair L to 19.6); fewer catches than about half; 3 bar pixels per stair cabinet move by more than 8; order inside the band not fully held in memory, heart R and stair (read as different pixel populations, not proved).
+
+Tests on the branch (via `gpu_slot` and `on_port 8733`): link-queue 104/0, room-mood 340/0, heart 44/0, grounding PASS, steam-deck 6 passed.
+
+**Paired blind, unprimed, four judges, all four Heart rooms: 16-0 for 169i**, each room by 2 and the memory room by 3 from three judges (margin 35). Every judge read the far floor as the whole difference: "A cuts the room in two with a near-full-width black trough that swallows the runner's middle stretch" (judge 3, memory, A the TIP); "the lift stays saturated rather than milky, so it doesn't trade one defect for another" (judge 2). The glass was called negligible (judge 2) or "small highlights" (judges 1, 3).
+
+**Named next:**
+- **the wall-to-floor seam** still a black band, with a thin cold blue line along the skirting in the stair and memory rooms (all four); the stair's left end and the memory's left shelves' foot still a dark strip (judges 1, 3).
+- **the lifted far boards** a flat repeating streak or brown mottle with no board ends (judges 2, 4); the runner's far motifs soft (judges 3, 4).
+- **the arch openings and bookcase bases** flat black voids (judges 1, 3).
+- the far-right floor behind the heart's candelabrum still near black (judge 1); the gallery's far-left floor (judges 1, 3); a pale greyish patch right of the memory's urn (judge 4, shared with TIP).
+- contact shadows under the plinths, urn and chairs (all four): not done, by the standing rule.
+
+Merged as `6a5a3e8c` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck exit 0. The merged build's four Heart rooms match the branch's after at 0 px (memory 2 px); a repeat heart capture 0 px; the Nursery and the Study match the branch's own before and after at 0 px (the shared floor program changed nothing there). The foyer matches v167j's tip at 0 px; it differs from 169i's own before by 38,202 px, all outside the branch's change, which is dev's movement since `a51b556f`, not this merge. Pairs: `docs/ui-pass/PAIRED-r61-repair169i-judge1..4.md` and `-key.json`.
