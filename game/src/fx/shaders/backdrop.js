@@ -2231,6 +2231,7 @@ vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a 
 vec2 gBalP167 = vec2(0.0);         // (repair 167j A: a baluster's pixels in from its nearer side, signed by the side; its own level)
 vec3 gSof167 = vec3(0.0);          // (...and the gallery's soffit, its cover and its joists; 167j B: and each bracket's eye)
 float gGlD167 = 0.0;              // (repair 167f C: how far the side glass's foot deepens, see main())
+vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels across from a panel's centre, down from its field's top, across from a flute's centre)
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
@@ -2347,6 +2348,19 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
     gFas167 = vec2(clamp(uF + 0.5, 0.0, 1.0)*clamp((q.y - FL + 0.20)/py + 0.5, 0.0, 1.0),
                    clamp(min(1.0, uF + 0.5) - max(0.0, uF - 0.5), 0.0, 1.0));
+    /* ROUND 61 REPAIR 167k A: THE FRIEZE DRAWN. Judges of 167j: the band's
+       middle, where the lamps light it over the soffit's floor, "a muddy
+       green-brown smear with no design in it", "a hazy, slightly grey-green
+       mottle"; the fluting "a regular stripe pattern with little relief".
+       A run of sunk panels, four to a bay -- stiles at each column and at
+       mid-bay, a rail above and below -- each field a pixel in from its
+       frame; and each flute (a joist) its own ridge pixel on its lamps'
+       side. Here only where the pixel stands -- across from its panel's
+       centre, down from the field's top, across from its flute's centre, in
+       pixels (three floats carried, not six: the link budget); main() draws
+       the coverages, takes the lamps' side, lays the panels where the band is
+       lit and the ridges where it is not, and lifts only. */
+    gFrz167 = vec3(mod(cx, 0.90) - 0.45, FL - 0.32 - q.y, sx)/vec3(px, py, px);
     /* ROUND 61 REPAIR 167i A: THE COLUMNS AND BRACKETS CAUGHT. Judges of
        167h, of the gilt that won: "the same catch-light treatment carried
        down onto the green iron columns and the gallery's cast brackets,
@@ -18867,7 +18881,23 @@ void main(){
     col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw*(1.0 + 0.60*gBalP167.y);
     /* (repair 167j A: the soffit under the walk a coloured deep green-umber,
        its joists a step over it; a floor, lift only) */
-    col = max(col, vec3(0.021, 0.020, 0.009)*(1.0 + 0.55*gSof167.y)*mix(1.8, 1.0, uFar)*uGain*gSof167.x);
+    vec3 sF167 = vec3(0.021, 0.020, 0.009)*mix(1.8, 1.0, uFar)*uGain;
+    float kM167 = smoothstep(1.1, 2.2, mmLum(col)/mmLum(sF167))*gSof167.x;   // (167k A: where the lamps light the band over that floor)
+    col = max(col, sF167*(1.0 + 0.55*gSof167.y)*gSof167.x);
+    /* (repair 167k A, see subjPalm: where the band is lit, the frieze is
+       wood -- the soffit's own warm umber at the band's own value, the
+       frame a step toward it, each sunk field all the way and a little
+       over, and the field's top and its lamps' side a lit edge; where it is
+       not, each flute's lamps' side a lit ridge. Lifts and hue only) */
+    vec3 uP167 = vec3(gFrz167.y, 0.76/max(gAAy, 1e-4) - gFrz167.y, 0.36/max(gAAx, 1e-4) - abs(gFrz167.x));
+    vec3 iP167 = clamp(uP167 + 0.5, 0.0, 1.0);
+    vec3 eP167 = clamp(min(vec3(1.0), uP167 + 0.5) - max(vec3(0.0), uP167 - 0.5), 0.0, 1.0);
+    float sd167 = 2.0*sL - 1.0;   // (the lamps' side along x)
+    float uR167 = sd167*gFrz167.z - 0.030/max(gAAx, 1e-4);
+    vec3 wd167 = vec3(1.46, 1.06, 0.48)*dot(col, vec3(1.0/3.0));
+    col = mix(col, wd167*(1.03 + 0.04*iP167.x*iP167.y*iP167.z), kM167*(0.40 + 0.45*iP167.x*iP167.y*iP167.z));
+    col += wd167*0.80*max(eP167.x*iP167.z, eP167.z*iP167.x*step(0.0, sd167*gFrz167.x))*iP167.y*kM167;
+    col += sF167*1.6*clamp(min(0.0, uR167 + 0.5) - max(-1.0, uR167 - 0.5), 0.0, 1.0)*gSof167.x*(1.0 - kM167);
     /* (repair 167j B: the bracket scroll's eye a coloured iron, a bronze a
        step under its lit face; a floor) */
     col = max(col, vec3(0.040, 0.028, 0.012)*mix(1.8, 1.0, uFar)*uGain*gSof167.z);
