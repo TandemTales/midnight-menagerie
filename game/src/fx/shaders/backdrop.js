@@ -53319,6 +53319,19 @@ float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stem
 #define SV165S 0.050
 #define SC165S vec3(0.78, 1.16, 0.46)
 float gSk165s = 0.0;   // (165s A: a skirting leaf's lit upper outline)
+/* ROUND 61 REPAIR 165S D: THE LAMP ON THE END'S LIT TIPS. 165r's judges:
+   its green end beside the walk's lamp "has no warm lamp response there at
+   all, so the lamp's light doesn't reach the hedge"; but TIP's amber there
+   lost as "khaki-brown ... the ink curve is gone". So at a run's end (its
+   end masses and its last metres, 165r's) in a warm lamp's reach (its
+   warm share WA165S-WB165S of the light), the clusters' lit tips -- their
+   lips, nothing in a pocket or the dark between -- take DG165S of the way
+   to a green-gold GG165S of their own value: 165r's green-gold of the lamp
+   carried from the lips to the tips; the ink and the body as they were */
+#define WA165S 0.004
+#define WB165S 0.030
+#define DG165S 1.00
+#define GG165S vec3(0.90, 1.10, 0.32)
 float gTbOk;       // which of the table's things this pixel is (29)
 float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float tint){
   vec2  p = uv - vec2(0.5, 0.0);          // the same frame shapeField authors in
@@ -58386,6 +58399,8 @@ void main(){
     float rm165s = (1.0 - smoothstep(RW165S, RW165S + 1.0, fpx))*smoothstep(0.05, 0.55, dot(-g, vec2(0.50, 0.866)))*max(gCb165e, gSg165s)*mix(0.30, 1.0, step(0.30, fract(gTf101HP*13.7 + 0.21)))*step(vShape, 28.5);   // (broken with the leaf: a few clusters keep less of it)
     col += RC165S*(max(RV165S - mmLum(col), 0.0)*gSg165s*step(vShape, 28.5));   // (a sprig the crown's lit leaf)
     col *= 1.0 + RK165S*rm165s*(0.55 + 0.45*smoothstep(0.30, 0.90, gYewCl));
+    /* (165s D: the lamp-side end's lit tips green-gold) */
+    col = mix(col, vec3(mmLum(col))*GG165S, DG165S*max(gEu165q, gEz165r)*smoothstep(WA165S, WB165S, wl165i)*min(2.0*gTf101LP, 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5));
     /* (165s A: the foot's floor, and the skirting's lit leaves) */
     float ft165s = max(max(gYewFoot, gYewHem), gRt165b)*step(vShape, 28.5);
     col += mix(FC165S, FS165S, gYewStem)*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y))*(1.0 + 0.3*gYewStem) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
