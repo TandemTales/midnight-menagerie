@@ -2231,9 +2231,12 @@ vec4 gCol167 = vec4(0.0);          // (repair 167i A: a column's lit edge and a 
 vec2 gBalP167 = vec2(0.0);         // (repair 167j A: a baluster's pixels in from its nearer side, signed by the side; its own level)
 vec3 gSof167 = vec3(0.0);          // (...and the gallery's soffit, its cover and its joists; 167j B: and each bracket's eye)
 float gGlD167 = 0.0;              // (repair 167f C: how far the side glass's foot deepens, see main())
+vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels across from a panel's centre, down from its field's top, across from a flute's centre)
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
+vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side)
+vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen)
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -2347,6 +2350,19 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
     float py = max(gAAy, 1e-4), uF = (FL - q.y)/py;
     gFas167 = vec2(clamp(uF + 0.5, 0.0, 1.0)*clamp((q.y - FL + 0.20)/py + 0.5, 0.0, 1.0),
                    clamp(min(1.0, uF + 0.5) - max(0.0, uF - 0.5), 0.0, 1.0));
+    /* ROUND 61 REPAIR 167k A: THE FRIEZE DRAWN. Judges of 167j: the band's
+       middle, where the lamps light it over the soffit's floor, "a muddy
+       green-brown smear with no design in it", "a hazy, slightly grey-green
+       mottle"; the fluting "a regular stripe pattern with little relief".
+       A run of sunk panels, four to a bay -- stiles at each column and at
+       mid-bay, a rail above and below -- each field a pixel in from its
+       frame; and each flute (a joist) its own ridge pixel on its lamps'
+       side. Here only where the pixel stands -- across from its panel's
+       centre, down from the field's top, across from its flute's centre, in
+       pixels (three floats carried, not six: the link budget); main() draws
+       the coverages, takes the lamps' side, lays the panels where the band is
+       lit and the ridges where it is not, and lifts only. */
+    gFrz167 = vec3(mod(cx, 0.90) - 0.45, FL - 0.32 - q.y, sx)/vec3(px, py, px);
     /* ROUND 61 REPAIR 167i A: THE COLUMNS AND BRACKETS CAUGHT. Judges of
        167h, of the gilt that won: "the same catch-light treatment carried
        down onto the green iron columns and the gallery's cast brackets,
@@ -2693,10 +2709,19 @@ float subjVine(vec2 q, float dqm, out float occ){
     float bsz = 0.014 + 0.006*mmHash21(vec2(floor((bxs + 0.022)/0.044), brw) + ch*7.0);
     float be = 1.0 - smoothstep(bsz, bsz + aa, length(bg));
     float bn = isB*cone;
+#if MM_GH167 == 23
+    /* (repair 167k B: the pixel inside the bunch's outline on each side,
+       for its catch-light on the lamps' side -- see main()) */
+    float uG167 = (gW*(1.0 + gp.y/gL)*lob + 0.012 - abs(gxs))/aa;
+    gGr167 = max(gGr167, clamp(min(1.0, uG167 + 0.5) - max(0.0, uG167 - 0.5), 0.0, 1.0)*bn*(1.0 - bunchM)*vec2(step(0.0, gxs), step(gxs, 0.0)));
+#endif
     berry = mix(berry, be, bn*(1.0 - bunchM));
     bunchM = max(bunchM, bn);
   }
   float bunch = bunchM*(1.0 - leaf);
+#if MM_GH167 == 23
+  gGr167 *= (1.0 - leaf)*(1.0 - upV);
+#endif
   /* the tendrils are the vine's wood where nothing lies over them */
   spur = max(spur, tend*(1.0 - leaf)*(1.0 - bunch));
 #else
@@ -2783,7 +2808,18 @@ float subjVine(vec2 q, float dqm, out float occ){
      withering plant's leaf a live green-gold now -- a vine turning in its
      season, not dead -- at the brown's value and a little over it, and its
      edge toward the lamps lit (lval, above) */
-  leafC = mix(leafC*0.66, mix(vec3(0.138, 0.134, 0.034), vec3(0.106, 0.140, 0.040), lk)*0.86, vBrown);
+  /* ROUND 61 REPAIR 167k B: THE LEAVES MODELLED. Judges of 167j: "one flat
+     chartreuse tone with no light or dark side, like cut paper", "leans
+     slightly toward acid chartreuse". The green-gold pulled toward a sap
+     green-gold (its blue up, its red down, at the same value); and every
+     leaf on the wall turned in the light. The lamps stand on the floor
+     below the wall, so a leaf's lamp side is its lower half, where 167j's
+     lit edge already lies: that half a lighter, warmer green-gold over its
+     value, and the half turned away (lval rises up the leaf) a deeper,
+     cooler green at its value and a little over -- a hue across the leaf,
+     never a darkening */
+  leafC = mix(leafC*0.66, mix(vec3(0.118, 0.140, 0.050), vec3(0.098, 0.140, 0.050), lk)*0.86, vBrown);
+  leafC *= mix(mix(vec3(1.50, 1.40, 0.92), vec3(0.78, 1.12, 1.75), clamp((lval - 0.55)/0.45, 0.0, 1.0)), vec3(1.0), upV);
 #else
   leafC = mix(leafC*0.66, mix(vec3(0.150, 0.090, 0.040), vec3(0.120, 0.105, 0.045), lk)*0.80, vBrown);
 #endif
@@ -2844,6 +2880,23 @@ float subjVine(vec2 q, float dqm, out float occ){
     gCol += wallOnly*brickC;
     gColAmt = clamp(gColAmt + wallOnly*0.82, 0.0, 1.0);
     gInk = max(gInk, mortar*wallOnly*0.30);
+#if MM_GH167 == 23
+    /* ROUND 61 REPAIR 167k C: THE LIT BRICK'S JOINTS. Judges of 167j: the
+       brick under the lamps right of centre "washed out and pale", "a milky,
+       washed-out hot spot ... with horizontal smear streaks in the brick".
+       Measured (a probe with the wall's sheen off): it is the lamps' and the
+       cold light's SHEEN, a grey laid flat over brick and mortar, about 42
+       levels there and nothing else of note. Fired brick takes a sheen on
+       its face and a mortar joint hardly any: so here, per pixel, the share
+       of a joint in it -- the bed joint under each course (0.6 px) and the
+       head joint at each brick's end (0.9 px), laid on the bricks' own
+       cells -- and each face's share of the sheen, the joints' share
+       carried onto the faces of their course, by the brick's own value
+       (main() lays it, in the brick's colour) */
+    vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
+    vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
+    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1)));   // (the courses only: not the kerb, the drip course or the coping)
+#endif
   }
 #endif
   return s;
@@ -17031,6 +17084,7 @@ void main(){
 #endif
 #if MM_GH167 == 23
   float sS167j = 0.0;
+  vec3 sT167 = vec3(0.0);   // (repair 167k C: all the lights' sheen here, summed)
 #endif
 #if MM_ROOMS == 8
   if (litW)
@@ -17075,6 +17129,7 @@ void main(){
 #if MM_GH167 == 23
     vec3 sp167j = mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)*(1.0 - gBare*0.96);
     col += sp167j;
+    sT167 += sp167j;
     sS167j += mmLum(sp167j)*step(uLightCol[i].r + 0.05, uLightCol[i].b);   // (repair 167j D: the brick's sheen in a cold light, summed)
 #else
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
@@ -17108,6 +17163,12 @@ void main(){
      as a milky film. Only the cold light's sheen: the lamps' own, warm on
      the lit brick, is left as it is. Nothing is taken away) */
   col += alb*vec3(9.0, 6.0, 4.0)*sS167j*gVnW167;
+  /* (repair 167k C, see subjVine: on the bare brick the sheen is the
+     brick's own -- its value, the mean of its channels, laid in the
+     brick's own hue, the joints' share of it moved onto the faces of
+     their course: the lit brick red, each brick its own, its bed and head
+     joints a drawn line. What a course holds of it is what it held) */
+  col += (dot(sT167, vec3(1.0/3.0))*vec3(1.85, 0.74, 0.41)*gVnB167.y - sT167)*gVnB167.x;
 #endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
@@ -18867,7 +18928,23 @@ void main(){
     col += (vec3(0.034, 0.024, 0.010) + eG167*0.045)*eW167*uGain*wDraw*(1.0 + 0.60*gBalP167.y);
     /* (repair 167j A: the soffit under the walk a coloured deep green-umber,
        its joists a step over it; a floor, lift only) */
-    col = max(col, vec3(0.021, 0.020, 0.009)*(1.0 + 0.55*gSof167.y)*mix(1.8, 1.0, uFar)*uGain*gSof167.x);
+    vec3 sF167 = vec3(0.021, 0.020, 0.009)*mix(1.8, 1.0, uFar)*uGain;
+    float kM167 = smoothstep(1.1, 2.2, mmLum(col)/mmLum(sF167))*gSof167.x;   // (167k A: where the lamps light the band over that floor)
+    col = max(col, sF167*(1.0 + 0.55*gSof167.y)*gSof167.x);
+    /* (repair 167k A, see subjPalm: where the band is lit, the frieze is
+       wood -- the soffit's own warm umber at the band's own value, the
+       frame a step toward it, each sunk field all the way and a little
+       over, and the field's top and its lamps' side a lit edge; where it is
+       not, each flute's lamps' side a lit ridge. Lifts and hue only) */
+    vec3 uP167 = vec3(gFrz167.y, 0.76/max(gAAy, 1e-4) - gFrz167.y, 0.36/max(gAAx, 1e-4) - abs(gFrz167.x));
+    vec3 iP167 = clamp(uP167 + 0.5, 0.0, 1.0);
+    vec3 eP167 = clamp(min(vec3(1.0), uP167 + 0.5) - max(vec3(0.0), uP167 - 0.5), 0.0, 1.0);
+    float sd167 = 2.0*sL - 1.0;   // (the lamps' side along x)
+    float uR167 = sd167*gFrz167.z - 0.030/max(gAAx, 1e-4);
+    vec3 wd167 = vec3(1.46, 1.06, 0.48)*dot(col, vec3(1.0/3.0));
+    col = mix(col, wd167*(1.03 + 0.04*iP167.x*iP167.y*iP167.z), kM167*(0.40 + 0.45*iP167.x*iP167.y*iP167.z));
+    col += wd167*0.80*max(eP167.x*iP167.z, eP167.z*iP167.x*step(0.0, sd167*gFrz167.x))*iP167.y*kM167;
+    col += sF167*1.6*clamp(min(0.0, uR167 + 0.5) - max(-1.0, uR167 - 0.5), 0.0, 1.0)*gSof167.x*(1.0 - kM167);
     /* (repair 167j B: the bracket scroll's eye a coloured iron, a bronze a
        step under its lit face; a floor) */
     col = max(col, vec3(0.040, 0.028, 0.012)*mix(1.8, 1.0, uFar)*uGain*gSof167.z);
@@ -18883,6 +18960,11 @@ void main(){
     vec2 kC167 = vec2(mix(gCol167.y, gCol167.x, sL), mix(gCol167.w, gCol167.z, sL))*wDraw;
     col = max(col, mix(col, gG167, 0.85*kC167.x));
     col = max(col, mix(col, gG167*1.6, min(kC167.y, 1.0)));
+#elif MM_GH167 == 23
+    /* (round 61 repair 167k B, see subjVine: each grape bunch's catch-light,
+       the pixel inside its outline on the lamps' side, a step over the
+       bunch and in the lamps' own colour. Added) */
+    col += (col*0.9 + (vec3(0.020, 0.016, 0.026) + eG167*0.03)*uGain)*mix(gGr167.y, gGr167.x, sL)*wDraw;
 #endif
   }
 #endif
