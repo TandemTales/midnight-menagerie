@@ -4107,8 +4107,16 @@ float subjectH(vec2 q, float far, out float occ){
     /* round 11's rooms, one function each, above: the two this program
        carries (MM_ROOMS). In a program that carries none, nothing. */
 #if MM_ROOMS == 1
+#if MM_R25W == 0 && MM_SUBJ == 19
+    /* (round 61 repair 169l part 0, the link: the Heart's gallery program is
+       built for the arcade alone -- MM_SUBJ 19, and uSubject is that constant
+       -- so sid is 19 on every wall it draws and the chimneypiece was never
+       called in it: compiled out, pixel for pixel the same) */
+    s = subjArcade(q, cx, dqm, occ);
+#else
     if (sid < 18.5) s = subjChimney(q, cx, ax, occ);
     else            s = subjArcade(q, cx, dqm, occ);
+#endif
 #elif MM_ROOMS == 2
     if (sid < 20.5) s = subjMusic(q, cx, ax, dqm, occ);
     else            s = subjDais(q, cx, ax, occ);
@@ -14238,6 +14246,15 @@ float wallH(vec2 q, out float occ){
        table, and 0.22 m deep, which is a beam) and NO PICTURE RAIL AT ALL, so
        three metres of a grand hall's wall ran on with nothing drawn across it.
        A dado panel is 0.60-0.90 m wide by 0.55-0.70 high on a 1.05 m pitch. */
+    /* (round 61 repair 169l part 0, the link: in the Heart's gallery the
+       arcade (subjArcade) stands over every wall it draws from the floor to
+       4.84 m -- its occ is 1 there -- so clear is 0 and the panelled wall's
+       wainscot, dado and picture rails, upper panels, bay pictures and hung
+       frames below, every one of them times clear, never showed: compiled
+       out of it. Its skirting stays, for the crack at the floor's edge.) */
+#if MM_R25W == 0 && MM_ROOMS == 1
+    h += smoothstep(0.19, 0.15, q.y) * 0.85 * clear;                                 // skirting
+#else
     float wain = smoothstep(0.95, 0.91, q.y);
     vec2 qw = vec2(mod(q.x + uSeed*0.7, 1.05) - 0.525, q.y - 0.56);
     /* ROUND 15, FIX 4, swept: the dado panel was the SAME placeholder as the
@@ -14335,6 +14352,7 @@ float wallH(vec2 q, out float occ){
     gCol = mix(gCol, vec3(0.42, 0.305, 0.115), clamp(gildS, 0.0, 1.0));
     gColAmt = clamp(gColAmt + gildS*0.62 + canvS*0.92, 0.0, 1.0);
     gBare = max(gBare, canvS);
+#endif
     /* THE CORNICE, WHICH IS WHERE THE ROOM STOPS. Round 15 fix 3, both judges:
        "both lose their whole upper half to flat black above the fixture line
         -- carry the wall treatment up into the ceiling zone so the rooms have
@@ -14399,6 +14417,7 @@ float wallH(vec2 q, out float occ){
     h += cv * 0.70;
     h -= cv * (1.0 - smoothstep(0.04, 0.16, abs(mod(q.x + uSeed*0.7 + 1.30, 2.60) - 1.30))) * 0.95;
     h += smoothstep(ec+0.34, ec+0.42, q.y) * smoothstep(ec+0.56, ec+0.48, q.y) * 0.55;  // its bead
+#if !(MM_R25W == 0 && MM_ROOMS == 1)
     /* Framed portraits, hung IN a panel and not across two. Their repeat used
        to be 6.2 m against the panels' 2.6, so a frame landed on a stile as
        often as on a field and the wall came back as a jumble of concentric
@@ -14469,6 +14488,7 @@ float wallH(vec2 q, out float occ){
     gCol = mix(gCol, vec3(0.42, 0.305, 0.115), clamp(gild, 0.0, 1.0));
     gColAmt = clamp(gColAmt + gild*0.66 + canvW*0.92, 0.0, 1.0);
     gBare = max(gBare, canvW);
+#endif
 #if MM_P168
     float a = gA168;
 #elif MM_R25W == 0 && MM_ROOMS < 2
@@ -18162,7 +18182,9 @@ void main(){
      chimneypiece the first thing the eye finds in that room -- the stair
      hall's landing window does the same job in cold light. Same 1/1.25 frame
      as the chimneypiece in subjectH. */
-#if MM_ROOMS == 1
+  /* (round 61 repair 169l part 0, the link: nor in the Heart's gallery,
+     whose subject is the constant 19, so this never ran there) */
+#if MM_ROOMS == 1 && !(MM_R25W == 0 && MM_SUBJ == 19)
   if (uSubject > 17.5 && uSubject < 18.5 && uFar > 0.5) {
     vec2 ff = vec2(q.x - uSize.x*0.5 - uSubjX, q.y)/1.25;
     float bed = mmSolid(mmBox(vec2(ff.x, ff.y - 0.40), vec2(0.52, 0.10), 0.04));
@@ -31937,7 +31959,7 @@ void main(){
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
   }
 #endif
-#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0)   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four) */
+#if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0) && MM_RUND != 2   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four; repair 169l part 0, the link: nor any room of the Heart, the Nursery or the Study, the three MM_RUND 2 draws -- nearDark is the Ballroom's alone) */
   if (uNearDark > 0.0) {
     vec2 ndc = vClip.xy / max(vClip.z, 1e-4);
     float vig = max(smoothstep(-0.24, -0.92, ndc.y), 0.75*smoothstep(0.62, 1.0, abs(ndc.x)));
