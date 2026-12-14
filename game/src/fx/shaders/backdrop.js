@@ -912,6 +912,9 @@ float gWK168 = 0.0;        // (repair 168e A: 1 in the bays past the doorcases -
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+float gA169 = 99.0;     // (round 61 repair 169k part 0, the link: the Heart's walls' archSD(q), taken once at the top of main() -- the relief, the doorway's fill, the skirting and the memory room's plinth all read it)
+#endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
 }
@@ -14428,6 +14431,8 @@ float wallH(vec2 q, out float occ){
     gBare = max(gBare, canvW);
 #if MM_P168
     float a = gA168;
+#elif MM_R25W == 0 && MM_ROOMS < 2
+    float a = gA169;
 #else
     float a = archSD(q);
 #endif
@@ -16758,6 +16763,9 @@ void main(){
 #if MM_P168
   gA168 = archSD(q);
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  gA169 = archSD(q);
+#endif
   float h  = wallH(q, sOcc);
 #if MM_P168
   /* ROUND 61 REPAIR 168b A: THE RULES CLEAN. All four of 168's judges saw
@@ -17806,6 +17814,8 @@ void main(){
 #if MM_ROOMS == 0 || MM_ROOMS == 1 || MM_ROOMS == 2
 #if MM_P168
     float a = gA168;
+#elif MM_R25W == 0 && MM_ROOMS < 2
+    float a = gA169;
 #else
     float a = archSD(q);
 #endif
@@ -18769,7 +18779,12 @@ void main(){
      room has its roof (room.h 10.5 m, and a kind may only scale it), so
      uOpenSky is 0 whenever they draw: pixel for pixel the same, paid
      toward the garden's trees, the rain and the baskets' clear sky) */
-#if MM_R25W != 3
+  /* (round 61 repair 169k part 0, the link, the same: nor in the Heart's
+     four programs -- MM_R25W 0 below MM_ROOMS 2 is built only for the
+     Heart, whose every room has its ceiling (room.h 9.5 m, and no kind of
+     it sets another), so uOpenSky is 0 whenever they draw: the sky's two
+     cloud fbms, its stars and its moon paid toward 169k's doors) */
+#if MM_R25W != 3 && !(MM_R25W == 0 && MM_ROOMS < 2)
   if (uOpenSky > 0.5 && uArch < 4.5) {
 #if MM_ROOMS == 0
     float solidO = smoothstep(0.25, 0.85, h);
@@ -19151,7 +19166,7 @@ void main(){
      clear colour's cold blue. A lift only (max), never in a doorway. */
   {
     float pY169 = (0.17 - q.y)/dq.y;                                   // (pixels under the skirting's top)
-    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, gA169);
     float lip169 = max(clamp(1.5 - pY169, 0.0, 1.0), 0.7*clamp(0.5 - q.y/dq.y, 0.0, 1.0));   // (its top, and the crack under the floor at most of its strength)
     float E169 = clamp(eW169, 0.0, 2.0);
     vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*(0.030 + 0.0024*E169);
@@ -19181,7 +19196,7 @@ void main(){
      only, never in a doorway. */
   {
     float pY169 = (0.42 - q.y)/dq.y;
-    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, gA169);
     float E169 = clamp(eW169, 0.0, 2.0);
     vec3 pb169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.08, 0.86, 0.68)*(0.024 + 0.003*E169);
     vec3 pt169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.034 + 0.010*E169);
