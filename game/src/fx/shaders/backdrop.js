@@ -17586,6 +17586,12 @@ void main(){
 #endif
 
   col *= uGain;
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* (round 61 repair 169j A: the light this pixel of the Heart's wall has --
+     its colour over its own value, so the relief's and the grime's darks
+     are taken off -- for its skirting's lip and body, below) */
+  float eW169 = mmLum(col)/max(mmLum(alb)*uGain, 1e-4);
+#endif
 #if MM_ROOMS == 8
   /* ROUND 22: THE MOON ON THE MAZE. No lamp in the rig reaches a hedge
      twenty metres off, so it was lit by the ambient alone. A hedge at night
@@ -19007,6 +19013,32 @@ void main(){
     vec3 iron94 = colU92*vec3(0.625, 1.091, 1.222)*clamp(1.0 - (q.y - SK92)/0.35, 0.0, 1.0);
     col = max(col, mix(crs94, iron94, g94)*step(0.002, g94));
 #endif
+  }
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* ROUND 61 REPAIR 169j A: THE HEART'S SKIRTING GIVEN A BODY. All four of
+     169i's judges: "the wall-to-floor seam is still a black band on every
+     room, with a thin cold blue line along it ... give the skirting a lit,
+     coloured body"; "no skirting or baseboard light, so the room's back
+     edge reads as a cut rather than a corner". The relief steps the
+     skirting at 0.17 m (wallH), but the foot of the wall is the darkest
+     of it -- the wall's deep colour, the grime's corner and the grounded
+     base shadow -- so the board was a black band. Here, on every wall of
+     the Heart's four programs: its top a lip a pixel or so deep catching
+     the light the wall has there, in the wall's own warm (uHi's) hue, and
+     under it the board's body a coloured, deeper wood (uMid's hue, warmed)
+     by the same light; and under the floor (the walls run a few
+     centimetres under it now, Backdrop._applyRoom's wallUnder) the crack
+     the floor's edge can open on is that lip's warm, where it was the
+     clear colour's cold blue. A lift only (max), never in a doorway. */
+  {
+    float pY169 = (0.17 - q.y)/dq.y;                                   // (pixels under the skirting's top)
+    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float lip169 = max(clamp(1.5 - pY169, 0.0, 1.0), 0.7*clamp(0.5 - q.y/dq.y, 0.0, 1.0));   // (its top, and the crack under the floor at most of its strength)
+    float E169 = clamp(eW169, 0.0, 2.0);
+    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*(0.030 + 0.0024*E169);
+    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.058 + 0.0065*E169);
+    col = max(col, mix(bod169, lp169, lip169)*uGain*sk169);
   }
 #endif
   // ---- painterly break-up + depth fog ---------------------------------------
@@ -32078,6 +32110,13 @@ void main(){
     float a169 = max(mmLum(alb), 1e-4)*(1.0 - drawn.x*uInk*0.40);                // (the board's own value, its joint inked)
     float e169 = 1.0 - clamp(mmLum(col)/(a169*4.000*uBack92*uGain), 0.0, 1.0);         // (how little light it has: 1 unlit, 0 lit)
     col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth));   // (the far boards only: the near floor's fall toward the eye is its own)
+    /* (round 61 repair 169j A: and the last metres of it, under the far
+       wall's skirting, out of the air: the floor took the fog at up to 0.6
+       there, where the wall over it takes 0.04, so the boards met the
+       skirting as a black band. The fog's share cut to 0.30 of it in the
+       Heart's rooms, never darker than it was) */
+    col = max(mix(col, uFog, cFog*0.30), mix(col, uFog, cFog));
+    cFog = 0.0;
   }
 #endif
   col = mix(col, uFog, cFog);

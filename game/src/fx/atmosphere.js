@@ -2186,7 +2186,7 @@ export const REGIONS = {
     label: 'The Heart of the House',
     propMat: 'stone', propCeil: 0.619,
     arch: 0, floorPattern: 0, subject: 'hearth',
-    room: { w: 24, d: 24, h: 9.5, side: 0.02, ceilPattern: 4, wallPad: 5.0 },
+    room: { w: 24, d: 24, h: 9.5, side: 0.02, ceilPattern: 4, wallPad: 5.0, wallUnder: 0.25 },   // (round 61 repair 169j A: the walls run under the floor -- Backdrop._applyRoom)
     cam: { y: 2.30, z: 13.0, look: 3.3, fov: 33 },
     deep: '#211a1c', mid: '#423428', hi: '#725b41', accent: '#c3a674',
     rimCol: '#eadcb7', shaft: '#e4d0b1', floorDeep: '#161114', floorMid: '#392d24',
