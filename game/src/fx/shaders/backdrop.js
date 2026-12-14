@@ -17281,6 +17281,19 @@ void main(){
     float fH167 = smoothstep(0.30, 0.45, lH167)*clamp(gColAmt*step(gCol.r + 0.004, gCol.g)*gVnW167, 0.0, 1.0)
                 * (1.0 - max(gGr167.x, gGr167.y));                                                         // (a leaf there; never a grape's catch-light)
     col *= vec3(1.0 - 0.85*fH167, 1.0 - 0.55*bH167 - 0.05*fH167, 1.0 - 0.65*bH167 - 0.85*fH167);
+    /* ROUND 61 REPAIR 167m B: THE LIT BRICK DRAWN. Judges of 167l: the
+       lamp-lit right third "the haziest part of the room, with a soft
+       glare over the brick courses. A crisper brick-and-mortar pattern is
+       the main thing" it needs. What softened it (probes: the wall's sheen
+       off, its fog off, the bloom off, the halation off) is none of those:
+       it is the tone curve -- ACES's shoulder and the sRGB encode take the
+       same joint-to-face ratio to about three-fifths of its step mid-wall.
+       So where the lamps light the bare brick each joint is a deeper,
+       warmer mortar (its red kept over its green and blue), the face itself
+       never dimmed, eased at the brightest; the joint read from the face's
+       share (gVnB167.y), which a joint takes down. (Each brick's top as a
+       lit line was built too, and linked this program over its budget) */
+    col *= 1.0 - smoothstep(0.07, 0.16, lH167)*gVnB167.x*clamp(1.7 - 1.0625*gVnB167.y, 0.0, 1.0)*vec3(0.28, 0.36, 0.40)*(1.0 - 0.5*smoothstep(0.28, 0.60, lH167));
     col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*gVnB167.x*gVnB167.y);
   }
 #endif
