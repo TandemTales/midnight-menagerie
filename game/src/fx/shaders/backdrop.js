@@ -2246,7 +2246,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
-vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen)
+vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen -- 167m C: under the courses, minus 2.7 times the wall's foot's)
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -2983,7 +2983,9 @@ float subjVine(vec2 q, float dqm, out float occ){
        (main() lays it, in the brick's colour) */
     vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
     vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
-    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.x), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.y));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own; 167m A: the strand the lamps' own, its underside none)
+    gVnB167.xy = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.x), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.y));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own; 167m A: the strand the lamps' own, its underside none)
+    /* (repair 167m C: the wall's foot under the courses, its share made negative for main()) */
+    gVnB167.y *= 1.0 - (1.0 + 2.7*wallOnly)*(1.0 - step(0.46, q.y));
 #endif
   }
 #endif
@@ -17294,7 +17296,17 @@ void main(){
        share (gVnB167.y), which a joint takes down. (Each brick's top as a
        lit line was built too, and linked this program over its budget) */
     col *= 1.0 - smoothstep(0.07, 0.16, lH167)*gVnB167.x*clamp(1.7 - 1.0625*gVnB167.y, 0.0, 1.0)*vec3(0.28, 0.36, 0.40)*(1.0 - 0.5*smoothstep(0.28, 0.60, lH167));
-    col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*gVnB167.x*gVnB167.y);
+    /* ROUND 61 REPAIR 167m C: THE DARK HALF A COLOURED DARK. Judges of
+       167l: the left half "still very dark ... the brick texture fades into
+       the dark there"; "a warm umber body with lit brick edges". 167l's
+       floor under each face raised a third, in the course's own hue, the
+       joints under it as they were; and the wall's foot under the courses,
+       behind the border's planters and ferns (a negative share, see
+       subjVine), the same, a step over for the base shadow laid on it.
+       Raised less where the lamps wash a face (bH167), so the lit brick
+       keeps 167l's floor and its hue. (Each brick's top as a lit line over
+       it was built too, and linked this program over its budget) */
+    col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*(gVnB167.x*gVnB167.y*(1.35 - 0.35*bH167) + max(-gVnB167.y, 0.0)));
   }
 #endif
 #if MM_ROOMS == 8
