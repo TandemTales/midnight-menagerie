@@ -2236,6 +2236,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side)
+vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen)
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -2879,6 +2880,23 @@ float subjVine(vec2 q, float dqm, out float occ){
     gCol += wallOnly*brickC;
     gColAmt = clamp(gColAmt + wallOnly*0.82, 0.0, 1.0);
     gInk = max(gInk, mortar*wallOnly*0.30);
+#if MM_GH167 == 23
+    /* ROUND 61 REPAIR 167k C: THE LIT BRICK'S JOINTS. Judges of 167j: the
+       brick under the lamps right of centre "washed out and pale", "a milky,
+       washed-out hot spot ... with horizontal smear streaks in the brick".
+       Measured (a probe with the wall's sheen off): it is the lamps' and the
+       cold light's SHEEN, a grey laid flat over brick and mortar, about 42
+       levels there and nothing else of note. Fired brick takes a sheen on
+       its face and a mortar joint hardly any: so here, per pixel, the share
+       of a joint in it -- the bed joint under each course (0.6 px) and the
+       head joint at each brick's end (0.9 px), laid on the bricks' own
+       cells -- and each face's share of the sheen, the joints' share
+       carried onto the faces of their course, by the brick's own value
+       (main() lays it, in the brick's colour) */
+    vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
+    vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
+    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1)));   // (the courses only: not the kerb, the drip course or the coping)
+#endif
   }
 #endif
   return s;
@@ -17066,6 +17084,7 @@ void main(){
 #endif
 #if MM_GH167 == 23
   float sS167j = 0.0;
+  vec3 sT167 = vec3(0.0);   // (repair 167k C: all the lights' sheen here, summed)
 #endif
 #if MM_ROOMS == 8
   if (litW)
@@ -17110,6 +17129,7 @@ void main(){
 #if MM_GH167 == 23
     vec3 sp167j = mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)*(1.0 - gBare*0.96);
     col += sp167j;
+    sT167 += sp167j;
     sS167j += mmLum(sp167j)*step(uLightCol[i].r + 0.05, uLightCol[i].b);   // (repair 167j D: the brick's sheen in a cold light, summed)
 #else
     col += mmSpec(nrm, ldir, V, uLightCol[i], att, uGloss*0.55*wGl, 22.0)
@@ -17143,6 +17163,12 @@ void main(){
      as a milky film. Only the cold light's sheen: the lamps' own, warm on
      the lit brick, is left as it is. Nothing is taken away) */
   col += alb*vec3(9.0, 6.0, 4.0)*sS167j*gVnW167;
+  /* (repair 167k C, see subjVine: on the bare brick the sheen is the
+     brick's own -- its value, the mean of its channels, laid in the
+     brick's own hue, the joints' share of it moved onto the faces of
+     their course: the lit brick red, each brick its own, its bed and head
+     joints a drawn line. What a course holds of it is what it held) */
+  col += (dot(sT167, vec3(1.0/3.0))*vec3(1.85, 0.74, 0.41)*gVnB167.y - sT167)*gVnB167.x;
 #endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
