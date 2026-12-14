@@ -36872,6 +36872,28 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 vec2 gEd165q = vec2(0.0), gEr165q = vec2(1.0), gEh165q = vec2(0.5);   // (165q A: the pixel's end mass -- its offset from the middle and its half-sizes, metres; its hash)
 float gEo165q = 0.0, gEk165q = 0.0;   // (...the end's zone, and the end mass there)
 float gLr165q = 99.0, gLl165q = -99.0;   // (165q A: the face's masses kept inside these, in yewFaceP's p.x)
+/* ROUND 61 REPAIR 165q B: THE BLACK POCKETS COLOURED, THE CLUMPS' FRAMES
+   KEPT. 165p's floor lifted every near-black of a face toward a deep
+   blue-green -- one judge's gain in every room, but to three of four the
+   face "a step greyer" and its clumps softer, for it lifted the dark frame
+   right round each lit clump that the clump reads against. So the same
+   floor (under BT165Q of lit value, BK165Q of the way up to it, in BG165Q),
+   none of it within FA165Q px of a cluster's edge, either side of it, or
+   of a mass's edge outside it, or in a cluster's lit lip and the LB165Q of
+   its radius under it; all of it past FB165Q px: so the dark round every
+   lit clump stays as dark as it was, and only the deep insides of the
+   hedge -- a big cluster's shaded body away from the light -- take the
+   colour, never the black seam between two clusters (by their tone).
+   It only ever sets a floor, so the order of values holds */
+#define BT165Q 0.013
+#define BK165Q 0.75
+#define BG165Q vec3(0.24, 1.18, 1.47)
+#define FA165Q 1.0
+#define FB165Q 2.0
+#define LB165Q 0.30
+#define KA165Q 0.10
+#define KB165Q 0.55
+float gFc165q = 0.0, gFm165q = 0.0, gFw165q = 1.0;   // (165q B: a pocket's frame of a lit cluster; of a mass; and the floor's share here)
 /* (165q A: and the way through a run, where there is one -- the gate's: its
    two sides are a run's two ends seen from the other side, and the judges
    named them so, "the left hedge's end against the path gap is a hard dark
@@ -37024,6 +37046,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float re165m = (1.0 + IA165N*sin(2.0*th165n + 6.283*hm165m.y) + IB165N*sin(3.0*th165n + 6.283*fract(hm165m.x*3.7)))
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
     in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0)*max(kp165q, ue165q);
+    gFm165q = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*max(kp165q, ue165q)*(1.0 - smoothstep(FA165Q, FB165Q, -(re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5)));
     d165m /= re165m;
     rm165m = smoothstep(0.62, 0.95, length(d165m))*smoothstep(0.05, 0.60, dot(d165m, vec2(0.36, 0.93))/max(length(d165m), 1e-4));
     tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
@@ -37127,6 +37150,7 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     /* the upper-left of it takes the light; its core and underside darker;
        each its own value */
     float ld = dot(fq, vec2(-0.45, 0.89));
+    gFc165q = 1.0 - smoothstep(FA165Q, FB165Q, abs((clc - TF101T)*apx) - v*smoothstep(-0.05, 0.25, ld)*LB165Q*R*apx);   // (165q B: by a cluster's edge, or in its lit lip's band)
     /* (repair 165 B: a cluster a few pixels across is lit over its whole
        upper side -- its rim alone is under a pixel -- so each is a leaf's
        glint over its own dark; and each its own value, more apart) */
@@ -54362,6 +54386,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gLr165q = hw165q - XL165Q + seed*1.7; gLl165q = seed*1.7 - hw165q + XL165Q;
       gAw165q = step(19.5, seed)*(JW165Q + XL165Q) - step(seed, 19.5); gLc165q = seed*1.7;
     }
+    gFc165q = 0.0; gFm165q = 0.0; gFw165q = 1.0;
     float yrel = yewFaceP((m + seed*1.7)*lfS, mp*lfS, seed*3.1, ytone, ylit);
     /* (round 61 repair 101: a run of yew is LEAF CLUSTERS, as the walls --
        yewFaceP's: each its lit upper-left lip over a darker core, deep-green
@@ -54579,6 +54604,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gTf101TwP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
       gMi165m *= gt165k;   // (165l A, 165m A: the big masses, as 165k's fills, only under the step)
+      gFw165q = 1.0 - max(gFc165q, gFm165q*gt165k*(1.0 - gMi165m));   // (165q B: none in a lit clump's frame)
       /* (165o A: and just under the step the face's top in its own body --
          under the lip's leaves their dark undersides and the pockets under
          them made a second dark band below the step: over UL165O px its
@@ -57697,6 +57723,17 @@ void main(){
     /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
        down, over 165i's deep green only) */
     col *= 1.0 - KB165M*gMi165m*smoothstep(-0.45, -0.80, gMd165m.y)*smoothstep(GT165I, 3.0*GT165I, mmLum(col))*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
+    /* (ROUND 61 REPAIR 165q B: what is still near-black a hedge's inside, a
+       deep blue-green, after every lift and the masses' light -- under
+       BT165Q after the air (so a far face takes it too), BK165Q of the way
+       up, by the leaf's turn as 165i's and by its tone -- none in the black
+       seams between clusters (tone under KA165Q), all of it from KB165Q, so
+       a dark cluster's body takes the colour and the keyline round it stays
+       black, and the face keeps its grain; gFw165q of it, so none
+       in the frame round a lit clump; not the
+       crown, its step, the root band or the hem) */
+    col += BG165Q*(BK165Q*max(BT165Q*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)
+         *gFw165q*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
 #endif
   }
 #endif
