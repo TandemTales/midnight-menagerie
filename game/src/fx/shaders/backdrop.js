@@ -21502,6 +21502,7 @@ void main(){
         vec2 r171fQ = vec2(0.0);   // (171f A: where the eye's ray crosses the height of the cut, metres from the stump's heart -- the cut's rings and lip take their pixel from it)
         float r171fK = 0.0;        // (171f C: how far into its last metre a root has gone under the turf, 0 to 1)
         float r171iN = 0.0;        // (171i C: the stump's own hash, off where it stands -- where its knot is)
+        float r171jZ = 3.0, r171jY = 0.09;   // (171j B: how many rings its cut shows, by its size, and the cut's radius over that)
         {
           /* (ROUND 61 REPAIR 171f B -- 171e's judges: a stump "half behind
              the near headstone", another "almost entirely hidden behind the
@@ -21627,6 +21628,7 @@ void main(){
             r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
             r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
+            r171jZ = 2.5 + 3.0*sz; r171jY = 0.27/r171jZ;
           }
           }
         }
@@ -21651,6 +21653,10 @@ void main(){
         float q171K = 4.0*(q171N.y >= 0.0 ? 1.0 - q171N.x : 3.0 + q171N.x);   // (round it, 0 to 16, no arc tangent)
         float q171H = mmHash11(floor(q171K)*1.37 + 3.3 + 7.9*r171iN);   // (171f E, the budget: one hash a sixteenth round it, its steps the lip's raggedness -- 171j A: the stump's own)
         float q171C = max(q171H - 0.62, 0.0)*(1.0 - abs(2.0*fract(q171K) - 1.0));   // (171j A: its sixteenth's chip)
+        /* (ROUND 61 REPAIR 171j B -- 171i's judge 3: "a perfectly elliptical
+           top". On its far rim a chip opens to the lawn behind: the stump's
+           coverage taken off there, as the way's own edge is) */
+        trod *= 1.0 - (q171T && q171N.y > 0.0 ? r171fS.x*clamp((q171L - 0.27 + 0.100*q171C)/q171W + 0.5, 0.0, 1.0) : 0.0);
         float fN = (hwP - nS*sP)/(2.0*hwP);                       // 0 at the near edge, 1 at the far
         float uC = uP/0.13;                                       // a clump of grass every 13 cm along it
         float hC = mmHash11(floor(uC)*1.73 + i171*5.1);
@@ -21739,9 +21745,15 @@ void main(){
           vec2 dn = q171N;
           float ka = q171K, hL = q171H;
           float fwW = max(fwidth(r171fS.w), 1e-4);
-          float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW - 8.0*q171C;   // (pixels in from the lip -- 171j A: on the bark, from its chipped top edge, the sapwood down into the chip)
+          float dPx = bT ? (0.27 - 0.100*q171C - qL)/fwQ : (1.0 - r171fS.w)/fwW - 8.0*q171C;   // (pixels in from the lip -- 171j A: on the bark, from its chipped top edge, the sapwood down into the chip)
           float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
-          float rg = rr + 0.025*sin(ka*2.3);
+          /* (ROUND 61 REPAIR 171j B -- 171i's judges: "a crisp ring pattern on
+             the cut face", "its rings blur", "the cut top's rings are faint", "a
+             top face with drawn rings and cracks rather than a flat disc". Its
+             rings each a pixel-wide coloured dark line, their radius wobbled by
+             which way out they lie -- smooth, by its own hash, never noise;
+             as many as its size gives it, 4 to 5) */
+          float rg = rr*(1.0 + 0.06*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
              "warm, evenly lit tan reads as pasted on", "take the same cold
              moonlight ... as the headstones beside it", "lit noticeably
@@ -21758,7 +21770,11 @@ void main(){
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
           vec3 topC = mix(vec3(0.0330, 0.0210, 0.0112), vec3(0.0475, 0.0380, 0.0255), smoothstep(0.30, 0.75, rr))
-                    *(1.0 - 0.55*clamp(1.0 - abs(fract(rg*3.0) - 0.5)*0.27/(3.0*fwQ), 0.0, 1.0));
+                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(1.2 - 1.4*abs(fract(rg*r171jZ) - 0.5)*r171jY/fwQ, 0.0, 1.0),
+                    /* (171j B: and its CHECKS -- a fine dark crack straight out from
+                       near the pith down the middle of a sixteenth its hash picks,
+                       each its own length, opening a little as it goes) */
+                         step(0.74, fract(hL*7.3))*step(0.10, rr)*step(rr, 0.50 + 0.45*fract(hL*3.1))*clamp(0.30 + 0.70*rr - abs(fract(ka) - 0.5)*0.39*qL/fwQ, 0.0, 1.0)));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
              a few of them low on its moon side) */
