@@ -21442,7 +21442,7 @@ void main(){
           float pS = clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0);
           float fS = max(5.0*pS - 4.0, 0.0);
           float dS = length(qT + pS*gS) - Rc*(1.0 + 0.25*fS*fS);
-          float uC = max(step(dS, dR), step(dS, 0.0));   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
+          float uC = step(dS, max(dR, 0.0));   // (171i buy-back: one step, the same choice)   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
             bool bC = uC > 0.5;
             sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
@@ -25712,7 +25712,11 @@ void main(){
      fight's own room, the palm house, the vinery) sets a runner, so uRunner
      is 0 in every room that program draws; 163d A's hand-laid flags are
      paid for here) */
-#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3
+  /* (round 61 repair 171i, the link: nor the churchyard's, MM_R25W 4 -- its
+     floor's pattern is the lawn's, 11, so this runner (uPattern under 10.5)
+     never runs in any room that program draws; dropped before it is
+     translated, the same pixels) */
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3 && MM_R25W != 4
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
