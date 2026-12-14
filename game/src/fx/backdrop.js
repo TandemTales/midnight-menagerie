@@ -1350,6 +1350,22 @@ export class Backdrop {
       this.sides.push(m);
       this.group.add(m);
     }
+    /* (round 61 repair 169j A: each wall's FOOT run on under the floor -- a
+       strip of the wall's own plane and program, its own metres, from
+       wallUnder below the floor to 0.10 m up, 5 mm behind the wall so it
+       never meets the wall's own pixels. Where the floor's edge leaves a
+       crack at a wall's foot -- the far wall's line, and the splayed side
+       walls standing off the floor's edge toward the back -- the crack
+       shows the wall's own foot, not the clear colour's cold blue. Off
+       unless a room asks for it (_applyRoom); only the Heart does.) */
+    this.feet = [this.wall, ...this.sides].map((w) => {
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), w.material);
+      f.renderOrder = w.renderOrder;
+      f.visible = false;
+      this.group.add(f);
+      return f;
+    });
+    this._under = 0;
 
     /* --------------------------------------------------------------- floor */
     const surfaceUniforms = () => ({
@@ -1894,6 +1910,24 @@ export class Backdrop {
       m.rotation.set(0, s * (-Math.PI / 2) + s * room.side, 0);
       m.material.uniforms.uSize.value.set(sideLen, wallH);
     }
+    /* (round 61 repair 169j A: the walls' feet under the floor -- wallUnder,
+       metres; see the constructor) */
+    this._under = open ? 0 : (room.wallUnder ?? 0);
+    [this.wall, ...this.sides].forEach((w, i) => {
+      const f = this.feet[i];
+      f.visible = this._under > 0 && w.visible;
+      if (!(this._under > 0)) return;
+      const H = this._under + 0.10;
+      const g = new THREE.PlaneGeometry(w.geometry.parameters.width, H);
+      const uv = g.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) * H - this._under) / wallH);
+      uv.needsUpdate = true;
+      f.geometry.dispose();
+      f.geometry = g;
+      f.rotation.copy(w.rotation);
+      const back = new THREE.Vector3(0, 0, -0.005).applyEuler(w.rotation);
+      f.position.set(w.position.x + back.x, (0.10 - this._under) / 2, w.position.z + back.z);
+    });
 
     const spanZ = room.d + FLOOR_FRONT;
     const cz = (FLOOR_FRONT - room.d) / 2;
@@ -4074,6 +4108,7 @@ export class Backdrop {
       su.uOpenSky.value = noCeil; su.uSkyGlow.value = w.uSkyGlow.value;
       su.uSkyDeep.value.copy(w.uSkyDeep.value);
       this.sides[i].visible = p.sides !== false;
+      this.feet[i + 1].visible = this.sides[i].visible && this._under > 0;   // (round 61 repair 169j A)
     }
 
     this.shaftMat.uniforms.uColor.value.copy(p._shaft);

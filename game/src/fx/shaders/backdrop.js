@@ -1572,6 +1572,13 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
    pedestals; an entablature; and over it a gallery behind a balustrade, with
    pilasters and portraits on its own wall two metres back. A hall you walk
    THROUGH, where the staircase hall is one you climb out of. */
+#if MM_R25W == 0
+/* (round 61 repair 169j C: the Heart's gallery's niches -- how much of the
+   pixel is a niche's empty back, how far across its bay (metres, + away from
+   the wall's middle) and the arch's distance (metres, under 0 inside); main()
+   gives the back its colour and the reveal its light) */
+float gNi169 = 0.0, gNx169 = 0.0, gNa169 = 0.0;
+#endif
 float subjArcade(vec2 q, float cx, float dqm, out float occ){
   const float BAY = 2.70, PIER = 0.35;
   float bi = floor(cx/BAY + 0.5);
@@ -1707,6 +1714,9 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
         - doorBay*inA*step(1.97, q.y)*0.40
         + gArch*0.34 - gLeaf*(1.0 - gShut)*0.60 - gCan*0.50
         - nMarks*1.70;
+#if MM_R25W == 0
+  gNi169 = nicheBay*inA*(1.0 - figs); gNx169 = bx*sign(cx); gNa169 = arch;   // (round 61 repair 169j C)
+#endif
   /* Branched, as wallH branches it: sPortrait is three noise taps and these
      canvases are a few per cent of the subject's area. */
   ptAsk(gfp, vec2(0.51, 0.69), bi*2.9 + uSeed*1.7, vec2(-1.0), gCan);
@@ -5373,6 +5383,9 @@ float subjectH(vec2 q, float far, out float occ){
      railing stays a dark railing in front of a lit house. */
   occ = clamp(mix(max(occ, smoothstep(0.12, 0.46, abs(s))), occ, occSet), 0.0, 1.0) * fade;
   gTint *= fade;
+#if MM_R25W == 0 && MM_ROOMS == 1
+  gNi169 *= fade;   // (round 61 repair 169j C: the niches go with the relief)
+#endif
   gColAmt *= fade;
   gPtAmt *= fade;
   return s * fade;
@@ -17647,6 +17660,12 @@ void main(){
 #endif
 
   col *= uGain;
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* (round 61 repair 169j A: the light this pixel of the Heart's wall has --
+     its colour over its own value, so the relief's and the grime's darks
+     are taken off -- for its skirting's lip and body, below) */
+  float eW169 = mmLum(col)/max(mmLum(alb)*uGain, 1e-4);
+#endif
 #if MM_ROOMS == 8
   /* ROUND 22: THE MOON ON THE MAZE. No lamp in the rig reaches a hedge
      twenty metres off, so it was lit by the ambient alone. A hedge at night
@@ -17933,6 +17952,29 @@ void main(){
     /* the jamb: its own shadow just inside the opening, and the arch
        moulding catching the spill just outside it */
     col *= 1.0 - inside * (1.0 - smoothstep(0.0, 0.16, -a)) * 0.55;
+#if MM_R25W == 0 && MM_ROOMS < 2
+    /* ROUND 61 REPAIR 169j C: A RECESS, NOT A VOID. Two of 169i's judges:
+       "the far wall's arch openings ... are still flat black holes, so give
+       them a coloured interior, not a void"; "the far-wall arch openings are
+       flat black voids". What a doorway through a thick wall shows from the
+       room: its reveal -- the jamb's face on the side away from the wall's
+       middle, which is turned toward the room and its lamps -- lit, and past
+       it the next room's wall in the house's deep warm umber, a step lighter
+       toward the lit reveal and toward its foot, where the floor beyond
+       takes the spill. By the light this wall has here (eW169), so a door
+       near the lamps is a lighter recess than one past them. A lift only
+       (max): the jamb's shadow and the glow beyond stay where they are
+       brighter. */
+    {
+      float xo169 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // (across the opening, + away from the wall's middle)
+      float E169 = clamp(eW169, 0.0, 2.0);
+      float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*max(dq.x, dq.y), -a));
+      vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
+      vec3 rc169 = um169*(0.020 + 0.004*E169)*(0.80 + 0.40*clamp(0.5 + xo169, 0.0, 1.0))*(1.0 + 0.50*smoothstep(1.2, 0.0, q.y));
+      vec3 jc169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72)*(0.034 + 0.010*E169);
+      col = max(col, mix(rc169, jc169, jb169)*uGain*inside);
+    }
+#endif
 #endif
     col += uOpenGlow * uGain * uOpen * 0.11
          * smoothstep(1.30, 0.0, abs(a)) * (1.0 - inside)
@@ -19090,6 +19132,62 @@ void main(){
     col = max(col, mix(crs94, iron94, g94)*step(0.002, g94));
 #endif
   }
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* ROUND 61 REPAIR 169j A: THE HEART'S SKIRTING GIVEN A BODY. All four of
+     169i's judges: "the wall-to-floor seam is still a black band on every
+     room, with a thin cold blue line along it ... give the skirting a lit,
+     coloured body"; "no skirting or baseboard light, so the room's back
+     edge reads as a cut rather than a corner". The relief steps the
+     skirting at 0.17 m (wallH), but the foot of the wall is the darkest
+     of it -- the wall's deep colour, the grime's corner and the grounded
+     base shadow -- so the board was a black band. Here, on every wall of
+     the Heart's four programs: its top a lip a pixel or so deep catching
+     the light the wall has there, in the wall's own warm (uHi's) hue, and
+     under it the board's body a coloured, deeper wood (uMid's hue, warmed)
+     by the same light; and under the floor (the walls run a few
+     centimetres under it now, Backdrop._applyRoom's wallUnder) the crack
+     the floor's edge can open on is that lip's warm, where it was the
+     clear colour's cold blue. A lift only (max), never in a doorway. */
+  {
+    float pY169 = (0.17 - q.y)/dq.y;                                   // (pixels under the skirting's top)
+    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float lip169 = max(clamp(1.5 - pY169, 0.0, 1.0), 0.7*clamp(0.5 - q.y/dq.y, 0.0, 1.0));   // (its top, and the crack under the floor at most of its strength)
+    float E169 = clamp(eW169, 0.0, 2.0);
+    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*(0.030 + 0.0024*E169);
+    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.058 + 0.0065*E169);
+    col = max(col, mix(bod169, lp169, lip169)*uGain*sk169);
+  }
+#if MM_ROOMS == 1
+  /* ROUND 61 REPAIR 169j C: the gallery's niches, the same: the empty back
+     of each a deep warm umber, a step lighter toward its lit reveal (the
+     side away from the wall's middle, turned to the room), the reveal a
+     band of the wall's warm light a hand in from the arris. The busts and
+     their pedestals stand as they were. A lift only. */
+  if (gNi169 > 0.001) {
+    float E169 = clamp(eW169, 0.0, 2.0);
+    float jb169 = step(0.0, gNx169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*max(dq.x, dq.y), -gNa169));
+    vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
+    vec3 rc169 = um169*(0.020 + 0.004*E169)*(0.80 + 0.40*clamp(0.5 + gNx169, 0.0, 1.0));
+    vec3 jc169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72)*(0.034 + 0.010*E169);
+    col = max(col, mix(rc169, jc169, jb169)*uGain*gNi169);
+  }
+#endif
+#if MM_SUBJ == 2
+  /* ROUND 61 REPAIR 169j C: the memory room's bookcase walls stand on a
+     PLINTH -- the base under the first shelf (0.42 m, the bookcase's own
+     bays, subject 2) was the wall's black foot: a coloured wood a step
+     over the skirting's body, its top a lit lip at the shelf line. Lift
+     only, never in a doorway. */
+  {
+    float pY169 = (0.42 - q.y)/dq.y;
+    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float E169 = clamp(eW169, 0.0, 2.0);
+    vec3 pb169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.08, 0.86, 0.68)*(0.024 + 0.003*E169);
+    vec3 pt169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.034 + 0.010*E169);
+    col = max(col, mix(pb169, pt169, clamp(1.5 - pY169, 0.0, 1.0))*uGain*pl169);
+  }
+#endif
 #endif
   // ---- painterly break-up + depth fog ---------------------------------------
   col *= 0.90 + 0.20*motif;
@@ -20915,6 +21013,9 @@ void main(){
      floor read as a floor is that no two flags are the same value, and five of
      the nine patterns here had no such number at all. */
   float cellv = 0.5;
+#if MM_RUND == 2
+  vec4 g169B = vec4(1.0, 1.0, 0.5, 0.5);   // (round 61 repair 169j B: the board under a far pixel -- its long joint's distance and its end's, metres; its own hash; across it, 0 to 1)
+#endif
 #if MM_RUGK == 3
   float g166b = 0.0;   // (round 61 repair 166b B: a far board's own polish and its lit arrises, for the end's sheen after the lamps)
 #endif
@@ -23051,6 +23152,9 @@ void main(){
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
     pat = 0.55 - pat;
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
+#if MM_RUND == 2
+    g169B = vec4(jx, jy, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B)
+#endif
 #if MM_RUGK == 3
     /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
        judge 1: "the ceiling beams converge sharply above, and the floor
@@ -23097,6 +23201,14 @@ void main(){
     /* (repair 140 A: and the far polished timber's long grain the same
        way: waves up the room, slow across it) */
     pat += (0.30*sin(w.x*0.26*2.3 + uSeed) * sin(w.y*2.2*1.9 + w.x*0.4) + 0.12*sin(w.y*2.2*4.1 + w.x*0.9)) * 0.10 * (1.0 - resP);
+#elif MM_RUND == 2
+    /* (round 61 repair 169j B: in the Heart's rooms the far timber's grain
+       only ever lightens -- its dark half was the band's dark streaks,
+       "a flat, repeating streak"; the Nursery and the Study as they were) */
+    {
+      float n169 = mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5;
+      pat += (uBack92 > 0.0 ? max(n169, 0.0) : n169) * 0.10 * (1.0 - resP);
+    }
 #else
     pat += (mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5) * 0.10 * (1.0 - resP);
 #endif
@@ -30061,6 +30173,14 @@ void main(){
      survey 41's judge B, and its three noise taps paid for the polish.
      Every ballroom room's near floor is calm, 0.70: the calm arm's mean) */
   smear = 0.55 + 0.55*mix(cellv, 0.5, 0.6);
+#elif MM_RUND == 2
+  /* (round 61 repair 169j B, the link bought back for the far boards: the
+     Heart's, the Nursery's and the Study's near floors are all clean --
+     nearFloor.clean 1 in each, no room kind sets another, uNearClean 1 in
+     every room this program draws -- so the smear is the clean one, 0.825,
+     as the line below made it, and the cloud it replaced is no longer
+     worked out first: its three noise taps, as 127c bought the Bathhouse's) */
+  smear = 0.825;
 #else
   /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
      and laid to rest after -- the two arms of the choice each called it, and
@@ -32188,7 +32308,42 @@ void main(){
   if (uBack92 > 0.0 && uIsCeiling < 0.5) {
     float a169 = max(mmLum(alb), 1e-4)*(1.0 - drawn.x*uInk*0.40);                // (the board's own value, its joint inked)
     float e169 = 1.0 - clamp(mmLum(col)/(a169*4.000*uBack92*uGain), 0.0, 1.0);         // (how little light it has: 1 unlit, 0 lit)
-    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth));   // (the far boards only: the near floor's fall toward the eye is its own)
+    /* ROUND 61 REPAIR 169j B: THE FAR BOARDS DRAWN IN THAT LIFT. 169i's
+       judges: "a flat, repeating streak with little grain and no board
+       ends, so it reads more like a pattern than painted wood"; "a flat
+       brown mottle without clear board lines" (the stair). Out there the
+       boards had gone to polished timber -- resP lets them go on the
+       larger of the pixel's two runs, which up the view is a board's
+       length -- though across the view a board is still several pixels
+       wide, and its length tens of pixels deep. So the lift is laid board
+       by board: each board-length its own tone (its own hash, the plank
+       pattern's), two fine grain lines along it with the wood's own range
+       where a board is wide enough to hold them, the long joints left at
+       the lift's own level (a line by the boards either side of it, never
+       under it), and a butt joint across each board at its end -- the
+       ends staggered board by board as the plank pattern deals them --
+       a pixel deep and the one thing here under the lift. And the lift
+       is taken on the board's value before the walls' creep into shadow,
+       so the band runs to the walls -- the stair's left end under the
+       staircase with it. Arithmetic only, on the plank pattern's own
+       numbers (g169B). */
+    float px169 = max(mpp.x, 1e-5), py169 = max(mpp.y, 1e-5);
+    float lj169 = 1.0 - smoothstep(0.5*px169, 1.5*px169, g169B.x);
+    float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
+    float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
+    float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 1.0, lj169);
+    f169 = mix(f169, 0.40, bj169);
+    f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
+    float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
+    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*sU169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth))*f169;   // (the far boards only: the near floor's fall toward the eye is its own)
+    /* (round 61 repair 169j A: and the last metres of it, under the far
+       wall's skirting, out of the air: the floor took the fog at up to 0.6
+       there, where the wall over it takes 0.04, so the boards met the
+       skirting as a black band. The fog's share cut to 0.30 of it in the
+       Heart's rooms, never darker than it was) */
+    col = max(mix(col, uFog, cFog*0.30), mix(col, uFog, cFog));
+    cFog = 0.0;
   }
 #endif
   col = mix(col, uFog, cFog);

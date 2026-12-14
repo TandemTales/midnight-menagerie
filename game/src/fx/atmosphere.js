@@ -2186,7 +2186,7 @@ export const REGIONS = {
     label: 'The Heart of the House',
     propMat: 'stone', propCeil: 0.619,
     arch: 0, floorPattern: 0, subject: 'hearth',
-    room: { w: 24, d: 24, h: 9.5, side: 0.02, ceilPattern: 4, wallPad: 5.0 },
+    room: { w: 24, d: 24, h: 9.5, side: 0.02, ceilPattern: 4, wallPad: 5.0, wallUnder: 0.25 },   // (round 61 repair 169j A: the walls run under the floor -- Backdrop._applyRoom)
     cam: { y: 2.30, z: 13.0, look: 3.3, fov: 33 },
     deep: '#211a1c', mid: '#423428', hi: '#725b41', accent: '#c3a674',
     rimCol: '#eadcb7', shaft: '#e4d0b1', floorDeep: '#161114', floorMid: '#392d24',
@@ -3785,7 +3785,7 @@ export const ROOM_KINDS = {
          (~94) outshone the nearer statue's pedestal (~45). candleStone: the
          candelabrum burning beside that statue lights its plinth -- see
          uCand88 in the Heart's program) */
-      { back92: 1.3, subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
+      { back92: 2.0, subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
         vantage: { at: 'among', low: 0.66, fwd: 3.0, pitch: 2.0, off: 0.04, yaw: 30, wide: 4 } },
       /* a memory room: shelves of kept things, from a corner */
       { back92: 1.3, subject: 'bookcase',
