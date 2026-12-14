@@ -28388,6 +28388,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
+#if MM_R25W != 4   /* (round 61 repair 171j buy-back 3, the link: in the churchyard's program the test below is 'false' -- the block left out whole, not translated to be thrown away) */
 #if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4 || (MM_PAT == 1 && MM_R25W == 2) || MM_FLAGK == 2   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 145 part 0: nor any ballroom room, undyed; repair 115 part 0: nor the catacomb or the chapel, MM_FLAGK 2) */
   if (false
 #else
@@ -28930,6 +28931,7 @@ void main(){
 #endif
     alb *= 1.0 - (1.0 - smoothstep(0.0, max(ePx*2.0, 0.02), abs(eIn)))*0.30*step(eIn, 0.0)*(1.0 - frg);
   }
+#endif
 #if MM_FLAGK == 2 || MM_FLAGK == 3
   /* (round 43: the Crypt's open graves -- grvFloor, above) */
   if (uIsCeiling < 0.5) alb = grvFloor(alb, vWorld, mp);
@@ -30438,7 +30440,7 @@ void main(){
   reflA = a134;   // (round 61 repair 134d C: the sheen off the stone's face at its old value -- the soot is in its body)
 #endif
   float ripX = 0.0, wideK = 1.0, lenK = 0.30, specP = 30.0, specK = 1.0;
-#if MM_FLOORX >= 1
+#if MM_FLOORX >= 1 && MM_R25W != 4   /* (171j buy-back 3, the link: no water in the churchyard -- it is set only in the pool block repair 122 left out of its program) */
   if (water > 0.001) {
     rip = mmNoise(vec2(w.x*2.6, w.y*7.0 + uTime*0.6)) - 0.5;
     /* AN INDOOR BATH IS STILLER THAN A POND (round 14, the judges' "darker
@@ -30920,7 +30922,7 @@ void main(){
 #if MM_FLOORX == 2
   col += mix(uAccent, vec3(0.80, 0.86, 1.00), 0.6) * kerbLit * 0.08;
 #endif
-#if MM_FLOORX >= 1
+#if MM_FLOORX >= 1 && MM_R25W != 4   /* (171j buy-back 3, the link: no water in the churchyard -- it is set only in the pool block repair 122 left out of its program) */
   if (water > 0.001) {
     float farW = smoothstep(uWater.y, uWater.z, w.y);
     float brk = 0.70 + 0.30*mmNoise(vec2(w.x*9.0, w.y*1.3 + uTime*0.25));
