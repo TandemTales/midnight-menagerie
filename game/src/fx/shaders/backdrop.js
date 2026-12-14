@@ -192,6 +192,9 @@ varying vec3 vWorld;
 varying vec3 vClip167;   // (round 61 repair 167d B: where on the frame -- see the glazing's bevel)
 #endif
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+varying vec2 vT169;   // (round 61 repair 169k A: the Heart's walls, the direction q.x runs in the world -- the seen jamb's side)
+#endif
 void main(){
   vUv = uv;
   vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -201,6 +204,9 @@ void main(){
 #if MM_R25W == 3
   vClip167 = gl_Position.xyw;
 #endif
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  vT169 = normalize((modelMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xz);
 #endif
 }`;
 
@@ -911,6 +917,11 @@ float gWS168 = 1.0;        // (repair 168h A: the side of the room the panel is 
 float gWK168 = 0.0;        // (repair 168e A: 1 in the bays past the doorcases -- the corners' and the cabinet's, the four the lamps leave dark -- and 0 in the two beside the fireplace)
 float gA168 = 99.0;     // (archSD(q), taken once at the top of main(): the relief, the pen and the doorway's fill all read it)
 float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share of the relief, which main() lights itself, by coverage)
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+float gA169 = 99.0;     // (round 61 repair 169k part 0, the link: the Heart's walls' archSD(q), taken once at the top of main() -- the relief, the doorway's fill, the skirting and the memory room's plinth all read it)
+float gNI169 = 0.0;   // (round 61 repair 169k A: 1 on an open arch's back wall, where the front wall's relief ink is not drawn)
+varying vec2 vT169;   // (round 61 repair 169k A: the wall's own direction along q.x, in the world, from WALL_VERT)
 #endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
@@ -14460,6 +14471,8 @@ float wallH(vec2 q, out float occ){
     gBare = max(gBare, canvW);
 #if MM_P168
     float a = gA168;
+#elif MM_R25W == 0 && MM_ROOMS < 2
+    float a = gA169;
 #else
     float a = archSD(q);
 #endif
@@ -16790,6 +16803,9 @@ void main(){
 #if MM_P168
   gA168 = archSD(q);
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  gA169 = archSD(q);
+#endif
   float h  = wallH(q, sOcc);
 #if MM_P168
   /* ROUND 61 REPAIR 168b A: THE RULES CLEAN. All four of 168's judges saw
@@ -17861,6 +17877,8 @@ void main(){
 #if MM_ROOMS == 0 || MM_ROOMS == 1 || MM_ROOMS == 2
 #if MM_P168
     float a = gA168;
+#elif MM_R25W == 0 && MM_ROOMS < 2
+    float a = gA169;
 #else
     float a = archSD(q);
 #endif
@@ -18020,14 +18038,91 @@ void main(){
        near the lamps is a lighter recess than one past them. A lift only
        (max): the jamb's shadow and the glow beyond stay where they are
        brighter. */
+    /* ROUND 61 REPAIR 169k A: EACH OPENING DRAWN AS AN OBJECT. All four of
+       169j's judges: the fills "very low-contrast red-brown, so give each
+       door lit panel edges, a frame and hardware so it reads as an object
+       and not as tinted shadow"; "a crisp lit edge, dark plank joints and a
+       handle or hinge"; the plain arches "flat tinted fills with no depth,
+       no back wall", "a soft yellow haze". Which jamb is lit: the one the
+       eye sees, away from it along the wall (the camera's foot on the
+       wall's line, against the door's middle), whose face is turned to the
+       room and its lamps. A SIDE WALL's doorway (no glow, uOpen 0), and the stair hall's
+       under its landing, is shut:
+       a frame -- that jamb a band of the wall's warm light, the other the
+       169j recess, deeper -- round a leaf of three vertical planks a step
+       over the recess, each its own tone, a pixel's dark joint between
+       them and a pixel of light on each plank's lamp-side arris, and an
+       iron hinge strap across it from the hinge, a step over the leaf, a
+       pixel of light along its top. A FAR wall's opening (the glow beyond) is a
+       recess: its reveal and soffit lit on that side and a step under on
+       the other, and past them a back wall a short way in, in the wall's
+       own warm hue at the light the fill had (so nothing is dimmed, only
+       given its colour), a lit line at its foot where the floor beyond
+       meets it (projected from the eye: hc*D/(Z+D)); and in the hearth
+       room the fireplace's rib that crosses the opening redrawn as a
+       crisp lit voussoir edge on a stone band, by its own distance and the
+       pixel's size (no derivative, no stair-steps); the front wall's relief
+       ink stops at the reveal, so no stepped line crosses a leaf or a back
+       wall. The stair hall's door under its landing is a door, not an arch. Every part held over
+       169j's fill at its pixel but the leaf's two joints. */
     {
-      float xo169 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // (across the opening, + away from the wall's middle)
+      float cx169 = q.x - uSize.x*0.5 - uSubjX;
+      float xo169 = abs(cx169) - uDoorX;   // (across the opening, + away from the wall's middle)
       float E169 = clamp(eW169, 0.0, 2.0);
-      float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*max(dq.x, dq.y), -a));
+      float pa169 = max(dq.x, dq.y);
+      float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*pa169, -a));
       vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
       vec3 rc169 = um169*(0.020 + 0.004*E169)*(0.80 + 0.40*clamp(0.5 + xo169, 0.0, 1.0))*(1.0 + 0.50*smoothstep(1.2, 0.0, q.y));
-      vec3 jc169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72)*(0.034 + 0.010*E169);
-      col = max(col, mix(rc169, jc169, jb169)*uGain*inside);
+      vec3 hu169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.06, 0.90, 0.72);
+      vec3 jc169 = hu169*(0.034 + 0.010*E169);
+      vec3 k169 = mix(rc169, jc169, jb169);                 // (169j's fill: the floor of every part below)
+      /* (169k: the seen jamb -- the camera's foot along the wall, against the door's middle) */
+      vec2 T169 = vT169;
+      float dx169 = cx169 - sign(cx169)*max(uDoorX, 0.0);   // (from the door's middle, along the wall)
+      float sV169 = dot(cameraPosition.xz - vWorld.xz, T169) + dx169 > 0.0 ? -1.0 : 1.0;
+      float lit169 = step(0.0, dx169*sV169);                // (1 on the lamps' side of the door's middle)
+      float rv169 = max(0.10, 2.5*pa169);                   // (the reveal: a hand)
+      float in169 = clamp((-a - rv169)/pa169 + 0.5, 0.0, 1.0);   // (past the reveal: the leaf, or the back wall)
+      /* the reveal: on the seen side the wall's warm light, its arris a pixel brighter; the other side 169j's, a step under the leaf */
+      vec3 v169 = max(k169, mix(rc169, jc169*(2.20 + 0.80*clamp(1.5 + a/pa169, 0.0, 1.0)), lit169)*(1.0 - in169));
+#if MM_SUBJ == 1
+      if (true) {   // (the stair hall's door under its landing is shut)
+#else
+      if (uOpen < 0.01) {
+#endif
+        /* THE DOOR: three planks, their joints and lit arrises, a hinge strap */
+        float pw169 = (2.0 - 2.0*rv169)/3.0;
+        float u169 = (dx169 + 1.0 - rv169)/pw169;
+        float sd169 = (fract(u169 + 0.5) - 0.5)*pw169;   // (metres from the nearest joint, along the wall)
+        float ij169 = step(0.5, u169)*step(u169, 2.5);    // (the two joints inside the leaf)
+        vec3 lf169 = max(k169, rc169*(2.00 + 0.20*(floor(u169) - 1.0)*sV169));   // each plank its own tone, lighter toward the lamps
+        lf169 = mix(lf169, jc169*2.00, clamp(1.0 - abs(sd169 + sV169*1.5*dq.x)/dq.x, 0.0, 1.0)*ij169);   // each plank's lamp-side arris
+        float sx169 = -sV169*dx169;                                   // (across the leaf from its hinge, on the side away from the lamps)
+        float hw169 = max(0.035, 0.75*dq.y);
+        float st169 = clamp(0.5 - (abs(q.y - 1.60) - hw169)/dq.y, 0.0, 1.0)*step(0.40, sx169);   // the hinge strap, iron, half a metre in from the hinge
+        lf169 = mix(lf169, lf169*vec3(1.30, 1.40, 1.55), st169);
+        lf169 = mix(lf169, mix(hu169, vec3(1.0), 0.25)*(0.100 + 0.030*E169),
+                    clamp(1.0 - abs(q.y - 1.60 - hw169 + 0.5*dq.y)/dq.y, 0.0, 1.0)*step(0.40, sx169));   // a pixel of light along its top
+        col = max(col, mix(v169, lf169, in169)*uGain*inside);
+        col = mix(col, rc169*0.60*uGain, clamp(1.0 - abs(sd169)/dq.x, 0.0, 1.0)*ij169*in169*inside);   // the joints: a pixel, the one thing darker
+        gNI169 = inside*in169;   // (the wall's mouldings are not drawn across the leaf: their ink stops at the reveal)
+      } else {
+        /* THE RECESS: a back wall a short way in, in the wall's own hue, a lit line at its foot */
+        float hc169 = cameraPosition.y - (vWorld.y - q.y);
+        float z169 = abs(dot(cameraPosition.xz - vWorld.xz, vec2(T169.y, -T169.x)));
+        float yF169 = hc169*0.90/(z169 + 0.90);
+        vec3 bw169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.02, 0.92, 0.80)*max(mmLum(col), mmLum(rc169)*1.60*uGain);
+        vec3 o169 = mix(max(col, v169*uGain), max(col, bw169), in169*step(yF169, q.y));
+        o169 = max(o169, hu169*(0.110 + 0.030*E169)*uGain*clamp(1.0 - abs(q.y - yF169 - 0.75*dq.y)/(1.25*dq.y), 0.0, 1.0)*in169);   // its foot's lit line
+#if MM_SUBJ == 17
+        /* the fireplace's rib across the opening: a stone band, its inner arris a crisp lit line */
+        float rb169 = mmArch(vec2(cx169, q.y - 0.10), 1.10, 1.22);
+        o169 = mix(o169, max(o169, hu169*(0.040 + 0.012*E169)*uGain), clamp(0.5 - (abs(rb169) - 0.07)/pa169, 0.0, 1.0));
+        o169 = max(o169, hu169*(0.100 + 0.030*E169)*uGain*clamp(1.0 - abs(rb169 + 0.07)/(0.75*pa169), 0.0, 1.0));
+#endif
+        col = mix(col, o169, inside);
+        gNI169 = inside*in169;   // (nor on the back wall)
+      }
     }
 #endif
 #endif
@@ -18824,7 +18919,12 @@ void main(){
      room has its roof (room.h 10.5 m, and a kind may only scale it), so
      uOpenSky is 0 whenever they draw: pixel for pixel the same, paid
      toward the garden's trees, the rain and the baskets' clear sky) */
-#if MM_R25W != 3
+  /* (round 61 repair 169k part 0, the link, the same: nor in the Heart's
+     four programs -- MM_R25W 0 below MM_ROOMS 2 is built only for the
+     Heart, whose every room has its ceiling (room.h 9.5 m, and no kind of
+     it sets another), so uOpenSky is 0 whenever they draw: the sky's two
+     cloud fbms, its stars and its moon paid toward 169k's doors) */
+#if MM_R25W != 3 && !(MM_R25W == 0 && MM_ROOMS < 2)
   if (uOpenSky > 0.5 && uArch < 4.5) {
 #if MM_ROOMS == 0
     float solidO = smoothstep(0.25, 0.85, h);
@@ -18967,6 +19067,9 @@ void main(){
      panel into a pixel, and inking a form finer than a pixel draws bands. */
   float wDraw = smoothstep(0.40, 0.08, max(dq.x, dq.y));
   vec2 drawn = mmDrawn(h, 0.030, 0.26) * wDraw * (1.0 - gPen);
+#if MM_R25W == 0 && MM_ROOMS < 2
+  drawn *= 1.0 - gNI169;   // (round 61 repair 169k A)
+#endif
   drawn.y *= 1.0 - gBarM;                 // an iron glazing bar has no lit crest (round 18)
   /* the pen's own lines (gInk, round 21) are drawn at the same strength as
      the relief's: the darker of the two, so a feature drawn both ways is not
@@ -19204,14 +19307,29 @@ void main(){
      centimetres under it now, Backdrop._applyRoom's wallUnder) the crack
      the floor's edge can open on is that lip's warm, where it was the
      clear colour's cold blue. A lift only (max), never in a doorway. */
+  /* ROUND 61 REPAIR 169k B: THE SKIRTING A MOULDED BOARD. All four of
+     169j's judges: "a thin, soft, flat band, so give it a lit top moulding
+     and a dark shadow line where it meets the boards"; "a moulded top lip
+     and let it catch the nearest candle"; "draw it as a moulded board with
+     a lit top edge". So: its top a rounded lip two pixels deep -- the
+     first the round's crown, the second a step down as it turns from the
+     light -- brighter by more of the light the wall has there, so it
+     catches the nearest candle (never under 169j's lip); under it the
+     board's face one step under the lip (lifted from 169j's body, which
+     was half the lip); and where the board meets the floor a joint a
+     pixel deep, a drawn line (no gradient), the board's own colour
+     deepened. The crack under the floor as 169j left it. Never in a
+     doorway. */
   {
     float pY169 = (0.17 - q.y)/dq.y;                                   // (pixels under the skirting's top)
-    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
-    float lip169 = max(clamp(1.5 - pY169, 0.0, 1.0), 0.7*clamp(0.5 - q.y/dq.y, 0.0, 1.0));   // (its top, and the crack under the floor at most of its strength)
-    float E169 = clamp(eW169, 0.0, 2.0);
-    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*(0.030 + 0.0024*E169);
-    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.058 + 0.0065*E169);
+    float yP169 = q.y/dq.y;                                            // (pixels over the floor)
+    float sk169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, gA169);
+    float lip169 = max(max(clamp(1.5 - pY169, 0.0, 1.0), 0.80*clamp(2.5 - pY169, 0.0, 1.0)), 0.7*clamp(0.5 - yP169, 0.0, 1.0));   // (its crown, the round's turn a pixel under it, and the crack under the floor at most of its strength)
+    float E169 = clamp(eW169, 0.0, 3.0);
+    vec3 bod169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.66)*max(0.030 + 0.0024*E169, 0.034 + 0.012*E169);
+    vec3 lp169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*max(0.058 + 0.0065*min(E169, 2.0), 0.046 + 0.030*E169);
     col = max(col, mix(bod169, lp169, lip169)*uGain*sk169);
+    col = mix(col, bod169*0.42*uGain, clamp(1.5 - yP169, 0.0, 1.0)*clamp(yP169 + 0.5, 0.0, 1.0)*clamp(pY169 - 2.5, 0.0, 1.0)*sk169);   // the joint at the boards: a pixel
   }
 #if MM_ROOMS == 1
   /* ROUND 61 REPAIR 169j C: the gallery's niches, the same: the empty back
@@ -19236,7 +19354,7 @@ void main(){
      only, never in a doorway. */
   {
     float pY169 = (0.42 - q.y)/dq.y;
-    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, archSD(q));
+    float pl169 = clamp(pY169 + 0.5, 0.0, 1.0)*step(0.0, gA169);
     float E169 = clamp(eW169, 0.0, 2.0);
     vec3 pb169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.08, 0.86, 0.68)*(0.024 + 0.003*E169);
     vec3 pt169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.034 + 0.010*E169);
@@ -23263,7 +23381,8 @@ void main(){
     pat = 0.55 - pat;
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
 #if MM_RUND == 2
-    g169B = vec4(jx, jy, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B)
+    g169B = vec4(jx, jy + 9.0*step(0.38, mmHash11(bi*17.3 + floor((w.y + off)/bl + 0.5)*7.9 + uSeed*1.3)),
+                 mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B; 169k C: a butt joint drawn at one board end in three, dealt by its own hash)
 #endif
 #if MM_RUGK == 3
     /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
@@ -32442,11 +32561,23 @@ void main(){
        staircase with it. Arithmetic only, on the plank pattern's own
        numbers (g169B). */
     float px169 = max(mpp.x, 1e-5), py169 = max(mpp.y, 1e-5);
-    float lj169 = 1.0 - smoothstep(0.5*px169, 1.5*px169, g169B.x);
+    /* ROUND 61 REPAIR 169k C: THE JOINTS AS LINES. 169j's judges: "regular
+       dark dash marks that read as a stippled pattern rather than plank
+       joints"; "a repeated dash pattern with little perspective
+       convergence". The long joints were left at the lift's own level, so
+       nothing ran up the band but the butt joints' dashes across it. Now
+       each long joint is a line a pixel wide (its coverage of the pixel,
+       by its distance over the pixel's width across it) at the joint's
+       own depth under the lift, continuous up the boards -- the boards'
+       own lines in the floor's plane, so they run to the room's vanishing
+       point -- faded out where a board is under four pixels (a hatch),
+       and the butt joints dealt at one board end in three (the pattern's
+       g169B.y), staggered, so they no longer make a grid. */
+    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*smoothstep(1.8, 4.0, 0.19/px169);
     float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 1.0, lj169);
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 0.40, lj169);
     f169 = mix(f169, 0.40, bj169);
     f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
