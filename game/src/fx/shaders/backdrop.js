@@ -19148,9 +19148,10 @@ uniform float uRugGain, uRugGul;
      uNearFwd    the eye's heading on the floor (xz, unit) -- syncCamera
      uRugDye     1: the runner is woven in the Turkey dyes (the Foyer's
                  program always is) */
-#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10 || (MM_R25W == 3 && MM_PAT == 2))
+#if MM_CEIL == 0 && (MM_FLAGK == 2 || MM_FLAGK == 3 || MM_R25W == 2 || MM_PAT == 10 || (MM_R25W == 3 && MM_PAT == 2) || (MM_PAT == 0 && MM_R25W == 0 && MM_FLOORX == 0 && MM_RUGK == 0 && MM_RUGO == 0 && MM_FLAGK == 0))
 /* (round 61 repair 92: how much of the room's lamps the back floor takes at the
-   far wall's own fall-off -- pal.back92; see THE BACK FLOOR below) */
+   far wall's own fall-off -- pal.back92; see THE BACK FLOOR below. Round 61
+   repair 169i B: and in the Heart's, how far its unlit far boards are raised) */
 uniform float uBack92;
 #endif
 #if MM_R25W == 3 && MM_PAT == 2
@@ -32052,6 +32053,32 @@ void main(){
      the dark between the lamps stays dark -- darker, not milky, with the
      fog colour's lift off it. */
   cFog = min(cFog, 0.12);
+#endif
+#if MM_PAT == 0 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0 && MM_RUGK == 0 && MM_RUGO == 0 && MM_FLAGK == 0
+  /* ROUND 61 REPAIR 169i B: THE HEART'S FAR BOARDS OUT OF THE BLACK. Three
+     of 169h's judges: "a wide unlit strip sits between the back props and
+     the near boards in every room ... It falls to near-black with no plank
+     or rug detail, so lift it with a coloured dark, not grey"; "the floor
+     runs back to the props on it". It is this floor, unlit: past the reach
+     of the near candelabra's pools and short of the back lamps', the boards
+     took only the room's ambient -- a few levels of red-black once the
+     lamps and the near floor's fall are laid. So here, on the floor's whole
+     light and before its air (the fog is all but nothing there): where a
+     far board has little light (its colour over its own value, alb, its
+     joint's ink in it) it is raised in the wood's own hue (uMid, warmed),
+     by its own value -- so board by board and joint by joint it keeps its
+     drawing -- and by how little light it has, to nothing where it is lit.
+     A lift only, its order held (the rise is under half the light it
+     reaches up to); no pool, nothing on the lit boards, nothing on the near
+     floor (from seven metres off, whole by eleven). The Heart's four kinds
+     only, at their own strength (pal.back92: hearth 1.0, arcade 0.8, stair
+     and bookcase 1.3; this floor program is the Nursery's and the Study's
+     too, where it is 0). */
+  if (uBack92 > 0.0 && uIsCeiling < 0.5) {
+    float a169 = max(mmLum(alb), 1e-4)*(1.0 - drawn.x*uInk*0.40);                // (the board's own value, its joint inked)
+    float e169 = 1.0 - clamp(mmLum(col)/(a169*4.000*uBack92*uGain), 0.0, 1.0);         // (how little light it has: 1 unlit, 0 lit)
+    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth));   // (the far boards only: the near floor's fall toward the eye is its own)
+  }
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
@@ -59030,6 +59057,7 @@ void main(){
     float kH169 = 0.0;         // (169c A: 1 on a thing -- its own stuff's hue, not the case's)
     float pl169 = 0.0;         // (169c B: the plinth and its feet, under the doors)
     float kG169 = 0.0;         // (169g A: a thing and a pixel round it, which the glass's glint keeps off)
+    float kW169 = 0.0;         // (169i A: a thing and three pixels round it, where the glass's wash is held down)
     float pxu169 = max(mpp.x/max(vSize.x, 0.01), 1e-5), pxv169 = max(mpp.y/max(vSize.y, 0.01), 1e-5);
     if (cb169 > 0.5) {
       pin169 = clamp((sxI - 0.040)/pxu169 + 0.5, 0.0, 1.0)*clamp((0.236 - sxI)/pxu169 + 0.5, 0.0, 1.0)
@@ -59229,6 +59257,7 @@ void main(){
       kI169.rgb = mix(mix(vec3(1.0) + vec3(0.06, -0.01, -0.16)*(1.0 - brd), vec3(0.62, 1.08, 1.70), 0.28*brd), oh, on);   // (169g C: the back a lamp-warm mahogany, the board as it was)
       kH169 = on;
       kG169 = clamp((w - abs(dxo))/mpp.x + 1.5, 0.0, 1.0)*step(1e-4, w)*clamp((H - yO)/mpp.y + 1.5, 0.0, 1.0)*step(0.0, yS);
+      kW169 = clamp(0.5*(w - abs(dxo))/mpp.x + 1.75, 0.0, 1.0)*step(1e-4, w)*clamp(0.5*(H - yO)/mpp.y + 1.75, 0.0, 1.0)*step(0.0, yS);
       /* ROUND 61 REPAIR 169d C: THE SHELF'S FRONT. Judge 4 on 169c: the
          contents "sit flat against the glass with no shelf depth" -- "a lit
          front lip, with some falloff top to bottom". Along each shelf,
@@ -59383,9 +59412,59 @@ void main(){
       float sG = 0.60 + 0.40*clamp(0.35 + 0.35*sign(lSide + 1e-4)*sign(vUv.x - 0.5)*(0.089 + 0.098*sP)/0.187 + 0.30*fract(hP*29.3), 0.0, 1.0);   // (0.6 to 1.0: the column toward the lamps (lSide) strongest)
       float dE = (0.049 - hwu - sd169*(vUv.x - 0.5 - sign(vUv.x - 0.5)*(0.089 + 0.098*sP)))/pxu169;
       col += pin169*pMx*vec3(0.30, 0.40, 0.58)*0.030*clamp(1.0 - dE/2.5, 0.0, 1.0)*step(-0.5, dE)*(0.70 + 0.30*tw169);   // (169e B: 0.09 -> 0.03)
-      col = mix(col, max(col, vec3(1.38, 1.00, 0.56)*sG*max(2.2*Li169, 0.70*pMx*lf169)),
-                pin169*aG169*clamp(1.0 - abs(dS), 0.0, 1.0)*(1.0 - kG169)*smoothstep(4.5, 7.0, 0.098/pxu169));   // (not in a far case's panes, under seven pixels: there a line is half the pane)
       float dv = abs(vUv.y - 0.172 - 0.171*clamp(floor((vUv.y - 0.172)/0.171 + 0.5), 1.0, 3.0));
+      /* ROUND 61 REPAIR 169i A: THE GLASS BY ITS VALUE, NOT A LINE. All four
+         of 169h's judges, on its brighter amber glint: "the same gold and
+         value as the muntins, so it looks like more wood"; asked for, "a
+         soft, pale, cool sheen across part of the pane, lighter and less
+         saturated than the gold frame, and it should not cross the
+         muntins", "a soft white-lavender wash brightest in one corner and
+         fading across the pane", "or a single bright glint in one corner".
+         So in each pane, under 169g's glint: a wash in a pale cool white,
+         brightest in the pane's upper corner on the side of its lamp and
+         gone by about the pane's middle, its reach and its strength the
+         pane's own by its hash; a lift only (added, in the square root of
+         the value, so it is a like step on a dark back and a lit one), held
+         to about six levels over a thing and the pixels round it, none on
+         or beside the glint, and kept a pixel inside the pane's bars and
+         stiles, so it never crosses the gilt. In about half the panes, at
+         the corner's brightest point, a catch of near-white cool light a
+         pixel or two across, off the things. And 169g's glint
+         keeps its shape, its place and its value, in the wash's cool white,
+         off the gilt's hue.
+         The lamp's side is 169h B's: lSide is the lamps' light summed over
+         the room, and in four of the seven glazed cases it named the side
+         away from the nearest lamp head the room draws. So the side is that
+         lamp's: of the room's standing lamps -- warm, at z under -0.5 and
+         under 2.6 m (fittingFor's standard), and in the frame (about 0.53
+         of its depth either side of the line of sight) -- the one whose
+         head the eye sees nearest the case's middle, on the side of the
+         case it stands on as the eye sees it. None in the frame: lSide. */
+      vec2  nz169 = vec2(-uYaw.y, uYaw.x);
+      vec2  cc169 = vWorld.xz - (vUv.x - 0.5)*vSize.x*uYaw;      // (the case's middle)
+      float xc169 = dot(cc169 - uCamera.xz, uYaw)/max(dot(uCamera.xz - cc169, nz169), 0.5);
+      float sN = sign(lSide + 1e-4), bN = 1e4;                    // (the lamp's side of the case)
+      for (int i = 0; i < 5; i++) {
+        vec2  lq = uLights[i].xz - uCamera.xz;
+        float xa = dot(lq, uYaw)/max(-dot(lq, nz169), 0.5), xl = xa - xc169;
+        float ok = step(0.001, uLightInt[i])*step(uLightCol[i].b*1.25, uLightCol[i].r)*step(uLights[i].z, -0.5)
+                 * step(uLights[i].y, 2.6)*step(abs(xa), 0.53);
+        if (ok > 0.5 && abs(xl) < bN) { bN = abs(xl); sN = sign(xl + 1e-6); }
+      }
+      float nf169 = pin169*(1.0 - kG169)*smoothstep(4.5, 7.0, 0.098/pxu169);   // (a near case's pane, off the things)
+      float cv169 = aG169*clamp(1.0 - abs(dS), 0.0, 1.0)*nf169;              // (169g's glint's cover, below)
+      float wv169 = 1.0 - min(4.0*aG169, 1.0)*clamp(2.8 - abs(dS), 0.0, 1.0)*nf169;   // (and a pixel beside it, to its ends: no wash there)
+      vec2  qQ = max(vec2(1.0 - gP.x*sN/(0.049*vSize.x), 1.0 - gP.y/(0.0855*vSize.y))
+                 - vec2((hwu*vSize.x + 1.5*mpp.x)/(0.049*vSize.x), (hwv*vSize.y + 1.5*mpp.y)/(0.0855*vSize.y)), 0.0);   // (0 at the pane's upper corner on the lamp's side, inside its bars; 1 at its middle)
+      float exQ = min(min(sxI - 0.040, 0.236 - sxI), abs(sxI - 0.138) - hwu)/pxu169, eyQ = min(min(vUv.y - 0.172, 0.856 - vUv.y), dv - hwv)/pxv169;
+      float eQ = min(exQ, eyQ);                                   // (pixels in from the pane's nearest bar or stile)
+      float fQ = max(1.0 - length(qQ*vec2(1.0, 1.3))/(0.85 + 0.35*fract(hP*43.9)), 0.0);   // (gone by the pane's middle, sooner down it)
+      float sQ = 0.0400*(0.62 + 0.38*fract(hP*31.7))*smoothstep(0.0, 0.7, fQ)*clamp(eQ - 1.0, 0.0, 1.0)*wv169;
+      sQ = mix(sQ, min(sQ, 0.0110), kW169);                          // (over a thing and three pixels round it about six levels at most)
+      col += vec3(0.940, 1.004, 1.132)*sQ*(2.0*sqrt(max(mmLum(col), 0.0)) + sQ)*pin169;   // (0.88, 0.94, 1.06 at a luminance of 1)
+      col = mix(col, max(col, vec3(0.88, 0.94, 1.06)*2.200),
+                nf169*step(0.30, fract(hP*53.3))*step(2.0, eQ)*step(exQ, 3.4)*step(eyQ, 3.0)*step(max(qQ.x, qQ.y), 0.6)*(1.0 - aG169*clamp(1.8 - abs(dS), 0.0, 1.0)));   // (the catch: a pixel or two at the wash's brightest, two pixels clear of the bars, in about half the panes, off the things and the glint)
+      col = mix(col, max(col, vec3(0.986, 1.054, 1.188)*sG*max(2.2*Li169, 0.70*pMx*lf169)), cv169);   // (169g's glint in the wash's cool white, at its luminance; not in a far case's panes, under seven pixels: there a line is half the pane)
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
       /* (169c C, judge 3 on 169b: "the bars sit at one even gilt value".
