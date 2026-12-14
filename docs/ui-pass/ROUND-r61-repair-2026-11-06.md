@@ -6998,3 +6998,36 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, groundi
 - a glow round the wisp light (judge 3) and shadows under the far statue, lamp and topiary (judge 4): not done, by the standing rule.
 
 Merged as `42bf09f8` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's walk and gate match the branch's after at 0 px; the fountain matches TIP at 0 px (the branch's after was the other environment state's 2519 px of specks); the hedge 1643 px off the branch's after, the same speck drift (two TIP captures differed by 1791 px there), a repeat capture 0 px; foyer 0 px (it matches v167l's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair165r-judge1..4.md` and `-key.json`.
+
+## Repair 171i: the graveyard stumps' rim a warm sapwood, the bark modelled by the moon, the roots in the stump's wood under the turf's blades, a knot in each bark and the fallen leaves given back (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171i.md`, the judges' asks after 171h. Branch `ui/r61-repair171i`, four commits on `9b1862e6`, in the graveyard branch of `FLOOR_FRAG` in `game/src/fx/shaders/backdrop.js`; arithmetic only, no new variant and no noise taps; the hedge floor's HLSL byte-identical.
+- **A, the rim and the light (`ab605cd0`):** the cut rim from a neutral grey to a pale warm raw umber at the same luminance, the moon's cool on the rim's outer pixel of its moon-facing quarter alone (TIP gave it the whole lip), none on the bark. TIP's cool moon lift on the bark replaced: the moon side lifted in the wood's own hue, the far side multiplied down into a more saturated warm, floored at TIP's value.
+- **B, the roots and the foot (`a9dc0c46`):** the roots' body the bark's red-umber with the bark's warm on their lit ridge; the turf's tuft blades (only where above the sward's value, never their dark roots) drawn in front of each stump's lowest third and along each root's outer edges (a first try with every blade pixel drew a dark ring at the yard stump's foot and was dropped).
+- **C, the knot and the leaves (`d9c24afa`):** one knot per stump, placed by a hash of where it stands: an oval with a coloured dark heart and a lit lower lip, the furrows pushed out round it. The leaves had thinned because 171h masked them off wherever the stump was nearer than its roots -- a disc metres wide, whose leaves went but whose ink outlines stayed; the mask is now the stump's own pixels, on leaf and ink together.
+- **Buy-back (`d37a60c1`):** the graveyard floor's runner block compiled out (its pattern is 11, the block needs under 10.5; as 163d did) and one test rewritten to the same test: 0 px in all four rooms, the HLSL 91.6 -> 87.5 KB. It sits after the parts, not before them as the brief asked.
+
+Measured, 171h -> 171i (actors and motes off; gate left / gate right / yard / plots):
+- **Rim:** B/R 1.12 / 0.75 / 0.81 / 0.83 -> 0.50 / 0.49 / 0.59 / 0.63 at the same L (55 / 67 / 124 / 146).
+- **Bark:** lit side mean 33 / 46 / 71 / 96 -> 52 / 56 / 95 / 133; far side 28 / 15 / 65 / 69 -> 24 / 12 / 59 / 64; the lit-to-far step +5..+31 -> +27..+68; lit p95 up on every stump. The bark's middle column 3-5 levels darker on three stumps (the far half and the knot, saturation up), up 3.6 on the gate left; far p10 down up to 3 (the gate right's stays under the turf, as at TIP).
+- **Roots:** mean L 14 / 15 / 39 / 44 -> 24 / 23 / 56 / 64; still under the bark's mean.
+- **Grass over the foot / roots:** 0 -> 12/3, 71/6, 19/8, 288/51 px; **knot** heart/lip 96/44 .. 185/171 px.
+- **Leaves off the stump** (components 171g / 171h / 171i): plots 29 / 18 / 31, yard 26 / 8 / 26, yard near box 38 / 32 / 38, gate right lawn 54 / 42 / 55.
+
+Budget: graveyard floor 3223 -> 3262 slots (+1.2%; buy-back -2); link x1.020 paired over 24 rounds after the buy-back (the identical hedge control x1.015 on the same run), on the brief's +2% line; every link under 4 s (worst 3.60 s).
+
+Tests on the branch: link-queue 104/0, room-mood 340/0, graveyard 35/0, grounding PASS, steam-deck 6/0; foyer 0 px.
+
+**Paired blind, unprimed, four judges: 12-0 for 171i, margin 12.** Every room by 1 from every judge: the stump and the leaves round it are the only difference. TIP's rim "a pale grey-lilac band that reads milky" (judge 1), "a washed-out lid" (judge 4); 171i's stumps "warm, lit wood ... a knot hole, a lit flank, roots that catch light and lead into the grass" (judge 4).
+
+**Named next:**
+- **the bark** "still mostly ruled stripes" (judge 2): plates, fissures, an irregular texture and a broken top edge (all four).
+- **the cut top** "a perfect ellipse" (judge 3), "a flat disc" (judge 4): a crisp ring pattern with cracks and a ragged, splintered edge (judges 1, 3, 4).
+- **the knot** "a small round dot that reads as drilled rather than grown" (judges 3, 4; "a smudge", judge 1).
+- **the roots** 1 px lines that fade into the dark lawn, evenly lit: thicker at the trunk, tapering, a lit top edge (judges 2, 4).
+- **the outline** soft: a drawn dark keyline (judge 1).
+- **the leaves** gathered only round the stumps, one size near and far: carried across the near floor, sized by depth, drifted against the stump (judges 3, 4).
+- the gravestones' faces a pale haze (judge 1); the near corners flat dark (judge 1); headstone bases (judge 4).
+- a contact shadow under each stump and shadows under the leaves (all four): not done, by the standing rule.
+
+Merged as `02824145` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, graveyard 35/0, grounding PASS, steam-deck exit 0. The merged build's graveyard, yard and plots match the branch's after at 0 px, every changed pixel inside the branch's change; foyer 0 px (it matches v165r's tip); a repeat yard capture 48 px (its noise). Pairs: `docs/ui-pass/PAIRED-r61-repair171i-judge1..4.md` and `-key.json`.
