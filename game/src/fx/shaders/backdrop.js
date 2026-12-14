@@ -21335,6 +21335,7 @@ void main(){
         vec4 r171fS = vec4(0.0);   // (171f A: on a stump -- x 1 there; y how far out its cut top this ray strikes, 0 at its heart, 1 at its rim (3 on its side); z across its side, -1 to 1; w up its side, 0 at the lawn to 1 at the lip)
         vec2 r171fQ = vec2(0.0);   // (171f A: where the eye's ray crosses the height of the cut, metres from the stump's heart -- the cut's rings and lip take their pixel from it)
         float r171fK = 0.0;        // (171f C: how far into its last metre a root has gone under the turf, 0 to 1)
+        float r171iN = 0.0;        // (171i C: the stump's own hash, off where it stands -- where its knot is)
         {
           /* (ROUND 61 REPAIR 171f B -- 171e's judges: a stump "half behind
              the near headstone", another "almost entirely hidden behind the
@@ -21459,6 +21460,7 @@ void main(){
             float qq = length(qT);
             r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
+            r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
           }
           }
         }
@@ -21582,7 +21584,18 @@ void main(){
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
              a few of them low on its moon side) */
-          float fu = (nx + 0.25*nx*nx*nx)*6.0 + 0.45*sin(nx*13.0 + 1.7 + r171fS.w*1.3);   // (171f E: one sine, its furrows leaning a little up the trunk)
+          /* (ROUND 61 REPAIR 171i C -- 171h's judges: 171g's plots stump had
+             a dark hole they liked, "the hole adds detail", "A's carved hollow
+             gave the face some interest, and B has lost it"; it was a fallen
+             leaf drawn through the bark, rightly gone. One KNOT drawn in each
+             stump's bark, on the side toward the eye, where its hash puts it:
+             a small oval, its heart dark, its lower lip lit, and the grain
+             bending round it -- its furrows pushed out to either side) */
+          float k171x = (r171iN - 0.5)*0.5, k171w = 0.40 + 0.18*fract(r171iN*7.31);
+          vec2 kq171 = vec2((nx - k171x)/0.15, (r171fS.w - k171w)/0.14);
+          float kd171 = dot(kq171, kq171);   // (its oval's measure, squared)
+          float nxe = k171x + (nx - k171x)*(1.0 - 0.75*max(1.0 - 0.16*kd171, 0.0));
+          float fu = (nxe + 0.25*nxe*nxe*nxe)*6.0 + 0.45*sin(nxe*13.0 + 1.7 + r171fS.w*1.3);   // (171f E: one sine, its furrows leaning a little up the trunk)
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9);
           float fur = clamp((0.05 + 0.10*hf - (0.5 - abs(fract(fu) - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0);
           float pv = 0.84 + 0.38*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash -- 171g D: the darkest a step up)
@@ -21621,14 +21634,20 @@ void main(){
              metal instead of pale wood". The rim a lit SAPWOOD, a pale warm
              raw umber at the value it had -- its hue moved, never dimmed;
              its shadow side's floor a deeper, more saturated warm) */
-          vec3 stC = mix(bT ? topC : max(sideC, mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i)), vec3(0.0600, 0.0455, 0.0300)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
+          /* (171i C: the knot, on the bark side: its heart where the oval's
+             measure is under a quarter, its lower lip lit out to its rim; each
+             edge a pixel, by the measure's own step a pixel) */
+          float kf171 = max(fwW/0.14, 1e-3);
+          vec3 sdC = max(sideC, mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i));
+          sdC = mix(sdC*(1.0 + vec3(0.65, 0.58, 0.45)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), vec3(0.0150, 0.0090, 0.0050), clamp((0.25 - kd171)/kf171 + 0.5, 0.0, 1.0));
+          vec3 stC = mix(bT ? topC : sdC, vec3(0.0600, 0.0455, 0.0300)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
              side only and never at its foot, which goes into the turf) */
           stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*(bT ? 0.0 : 1.0));
           /* (171i A: and the moon's own cool colour only as a thin catch, its
              outer pixel, on the rim's quarter that faces the moon) */
-          if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = 1.0; }
+          if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = trod; }   // (171i C: on its own pixels, as much as it covers them -- no more)
         }
         /* (ROUND 61 REPAIR 171i B -- 171h's judge 3: the stump's "foot is cut
            cleanly by the grass instead of rooted", "some grass overlapping
@@ -22932,7 +22951,12 @@ void main(){
         float pxU = sqrt(abs(lwD));                                   // a pixel, either way, in that ground
         mat2 lwI = mat2(lwY.y, -lwX.y, -lwY.x, lwX.x)*(pxU/lwD);      // that ground into the picture's axes, area kept
         mat2 lwN = mat2(lwX, lwY*0.74)/pxU;                           // ...and back, for a leaf's reach on the ground
-        float lRes = smoothstep(0.050, 0.016, mpL);
+        /* (ROUND 61 REPAIR 171i C -- 171h's judges: round the stumps the
+           fallen leaves "thinned", "B is barer there". 171h's mask held off
+           every leaf wherever a stump was nearer than its roots, a disc
+           metres wide round it, and left their ink lines drawn there; now
+           only the stump's own pixels, leaf and ink together) */
+        float lRes = smoothstep(0.050, 0.016, mpL)*(1.0 - r171hS);
         float dens = clamp(0.46 + 0.45*clp + 0.50*drS, 0.0, 0.94)*lawnK;   // (repair 171b D: the open turf's loose leaves 0.32 -> 0.46, back to dev's count at least)
         float dens1 = max(max(dK, dS), max(max(drS - 0.15, 0.0)*1.15, hp171)*lawnK);
         /* the open turf's leaves one to a square, each whole in it; a
@@ -22982,7 +23006,7 @@ void main(){
              darker blotch on its side that reads as a stain more than a
              knot". It was a fallen LEAF on the lawn behind the stump, drawn
              through its bark, unlit by the moon's sheen. None on a stump) */
-          float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes*(1.0 - r171hS);
+          float leaf = clamp(0.5 - dE/(mpN*1.1), 0.0, 1.0)*step(abs(lr.x), Ls)*has*lRes;
           /* the side of the leaf toward the key, in the floor's own axes:
              its outward normal against the key */
           float face = dot(vec2(-sa, ca)*sign(yc), vec2(-0.60, 0.80));   // (the key upper left in the picture)
