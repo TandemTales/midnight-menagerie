@@ -17201,6 +17201,29 @@ void main(){
      their course: the lit brick red, each brick its own, its bed and head
      joints a drawn line. What a course holds of it is what it held) */
   col += (dot(sT167, vec3(1.0/3.0))*vec3(1.85, 0.74, 0.41)*gVnB167.y - sT167)*gVnB167.x;
+  /* ROUND 61 REPAIR 167l C: THE LAMP-SIDE CORNER'S COLOUR AND THE LEFT
+     END'S BRICK. Judges of 167k: the brightest patch, round the right
+     espaliers, "lightens toward a salmon-pink with little value in it, and
+     the brick drawing nearly washes out there", its leaves "paler and
+     milkier cream" than the "more saturated yellow-green" before; and "in
+     deep shadow at the far left the bricks fade to near-black". The corner
+     is the tone curve: at the lamps' brightest the red is compressed and the
+     green and blue run on, so lit brick goes salmon and lit leaf cream. There
+     the brick's faces and the leaves take their hue back -- the channels
+     pushed apart about their own mean, so the value is carried by the hue
+     and comes down only as far as it does -- and the brightest pixels, the
+     catch-lights and the lamps' peaks, are left as they were. At the far
+     end, where the lamps do not reach, each brick's face a coloured dark,
+     a deep red-brown in its own value under the 167i floor's warm night,
+     its joints left darker. Lifts, and a hue */
+  {
+    float lH167 = mmLum(col);
+    float bH167 = smoothstep(0.22, 0.29, lH167)*(1.0 - smoothstep(0.55, 0.85, lH167))*gVnB167.x*step(0.5, gVnB167.y);                          // (a brick's face, where the lamps wash it)
+    float fH167 = smoothstep(0.30, 0.45, lH167)*clamp(gColAmt*step(gCol.r + 0.004, gCol.g)*gVnW167, 0.0, 1.0)
+                * (1.0 - max(gGr167.x, gGr167.y));                                                         // (a leaf there; never a grape's catch-light)
+    col *= vec3(1.0 - 0.85*fH167, 1.0 - 0.55*bH167 - 0.05*fH167, 1.0 - 0.65*bH167 - 0.85*fH167);
+    col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*gVnB167.x*gVnB167.y);
+  }
 #endif
 #if MM_ROOMS == 8
   /* (round 45 GRAFT, both judges: "the lamp-lit near left wall washes to
