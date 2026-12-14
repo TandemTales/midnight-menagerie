@@ -6968,3 +6968,33 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, greenhouse 45/0, groundi
 - the palm frieze's mouldings, once gw22 has room.
 
 Merged as `1068b1a7` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm matches TIP and the branch at 0 px in every band; the vine matches the branch's after but for 334 px, all in a few isolated blobs about 15 px across (on the brick at x ~1085 and ~200, and on the floor) that sit in different places in the two captures and leave the wall around them identical -- a drifting speck, not a drawn change; the conservatory 380 px, the capital's two states (tip vs tipw 0); foyer 0 px (it matches v169j's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair167l-judge1..4.md` and `-key.json`.
+
+## Repair 165r: the hedge maze's narrowed faces keep their light, the run ends green and keylined like the face, the lower halves and the gate slot a deep-green leaf body (12-0 over four judges; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165r.md`, the judges' asks after 165q. Branch `ui/r61-repair165r`, three commits on `c803e7a4`, in the hedge program in `game/src/fx/shaders/backdrop.js`; arithmetic only, no new variant and no noise taps. D was not done.
+- **A, the face masses' light (`de918265`):** 165q narrowed face masses near a run end or the way through and took the dome's light on the narrowed mass, so its peak fell and its pool drew in. The dome is now also taken as at the mass's original width (per axis), the brighter kept, and the light lost with the width added back by the area cut away. Lift only; the end masses untouched.
+- **B, the run ends (`e38363ce`):** a finding first -- 165q removed `gYewEnd165`'s only writer, so it was always 0 and 165f's guards against brown and amber on a run end were off: that is where the brown and ochre ends came from. On the end masses and a ramp over a run's last 2 m: the clusters' lit crests given more of the mass's light, light kept on ends turned from it, the light's colour 70% toward the face's green, the dead-clump brown limited, the lamp's amber a green-gold of its value, the lamp's gloss leaf-coloured, the withering's rust 80% toward green; and a 2 px keyline just outside each end mass's outer outline (never a slot, the hem or the root band).
+- **C, the lower halves and far runs (`8fb50c65`):** 165q's blue-green floor for dark pockets aimed higher, scaled by the leaf's own tone, on a face's lower part (40-70% down) and on runs far in fog, its colour moved to the face's deep green; on far runs 165q's dark frame round lit clumps released by the fog share (at that distance it covered the whole hedge). Lift only; root band, hem, crown, lawn line and lit tops untouched.
+
+Measured, TIP -> 165r (motes off):
+- **A:** lit pixels at or above TIP on every run (hedge back 109.1 -> 109.7, walk back 103.5 -> 104.3, gate right 103.2 -> 107.7, gate left 105.7 -> 115.6); the gate's left block p95 122.3 -> 129.2.
+- **B:** every end green (the gate's right end hue 105 -> 115, its left edge's ochre 81 -> 93; the hedge's mint lobe saturation 0.35 -> 0.48); texture within 10% of the face at three of seven ends (the walk's right end -42% -> -21%, mostly hidden by the statue; three gate ends were already more textured than their faces and are left so, since smoothing has lost).
+- **C:** pixels under 16 in the lower halves .329-.481 -> .277-.366; the gate slot .531 -> .363, its darkest pixels from teal toward green (hue 194 -> 166); the slot's bottom rows stay dark (the root band and lawn line are off-limits).
+- **Not met:** the seam limit of 12 at one place -- the hedge back run's left-end outline at x288, 11.9 -> 13.3 (B brightens the end and draws its keyline there; 12.6 with the keyline put back).
+- **Checks:** darker than TIP by more than 2 only on B's keylines (hedge 1068, walk 655, gate about 1290 px) and one hedge pixel at -2.9; foyer 0 px; fountain 0 px against TIP's capture of the same environment state (two TIP captures differ by up to 2519 px of scattered specks, room by room, with no code change).
+
+Budget: the hedge program 9344 -> 9445 slots (+1.1%), link x0.997 against TIP (14 alternated rounds paired with a control); timed under Unreal and the other builders (links 40-60 s against a quiet 11 s), so the ratio holds but there is no quiet-rate figure.
+
+Tests on the branch: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0.
+
+**Paired blind, unprimed, four judges: 12-0 for 165r, margin 12.** Every room by 1 from every judge. The far hedge is the only place the pairs differ; the winner "lifts the lower half of the hedge face: more leaf clumps catch a lit top edge, the greens stay saturated rather than going grey-teal, and each clump keeps a dark outline" (judge 3). TIP's walk end "khaki-brown ... the ink curve is gone" (judge 2); TIP's hedge right end "a pale, outline-less grey-green smear (a milky dark)" (judge 2).
+
+**Named next:**
+- **the foot of every far hedge** still a near-black band (p5 about 1): a coloured dark green-brown body and a lit leaf skirting meeting the lawn (all four). The contact shadow and root-line shadow asked with it (judges 2, 4): not done, by the standing rule.
+- **the repeat:** "one repeated blob texture at the same scale everywhere" (judge 3), "wallpaper" (judge 2): larger silhouette masses (bays), clump size and hue varied (judges 1, 2, 3).
+- **the crown** a flat, jagged band: a lit crown edge with sprigs against the sky (judges 1, 2, 4).
+- **the walk's lamp end** has no warm lamp response now (judges 1, 3): a green-gold lamp light that keeps the ink.
+- **the gaps** between hedges (the gate's opening, the hedge room's right alley) flat dark smears: drawn depth (judge 3).
+- a glow round the wisp light (judge 3) and shadows under the far statue, lamp and topiary (judge 4): not done, by the standing rule.
+
+Merged as `42bf09f8` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's walk and gate match the branch's after at 0 px; the fountain matches TIP at 0 px (the branch's after was the other environment state's 2519 px of specks); the hedge 1643 px off the branch's after, the same speck drift (two TIP captures differed by 1791 px there), a repeat capture 0 px; foyer 0 px (it matches v167l's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair165r-judge1..4.md` and `-key.json`.
