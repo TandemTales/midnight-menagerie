@@ -20982,7 +20982,7 @@ void main(){
   float r44Sw = 0.5;        // (round 44 graft: the lawn's swathe, for its leaf drifts below)
   float r122Lf = 0.0, r122H = 0.5, r122U = 0.0, r122Dr = 0.0, r122Ink = 0.0;
   float r122Br = 0.0, r122BrI = 0.0, r122Tip = 0.0;   // (round 61 repair 122 B: the bare earth, its heart, the tufts' lit tips)   // (round 61 repair 122 A: each fallen leaf's cover, its colour, a curled one's underside, a drift's, the pen round it)
-  float r171Cv = 0.0, r171Rs = 0.0;
+  float r171Cv = 0.0, r171Rs = 0.0, r171iB = 0.0;   // (171i B: r171iB a tuft's blades here over the sward's value -- not their dark roots)
   vec3 r171Tv = vec3(0.0);   // (repair 171b A: in its hue, the sward between the tufts green-brown)
   float r171Hc = 0.0, r171Hh = 0.0;   // (repair 171b C: a tuft's cover here and its hue's hash)
   // (round 61 repair 171 A: how far a leaf here may lie under the tufts' blades; the tufts' drawn value on the light; how far they are drawn here -- for the leaves and the light, below)
@@ -21197,6 +21197,7 @@ void main(){
           pat += (tv - 0.06)*1.10*tRes*(1.0 - 0.7*r122Br);
           r122Tip = tf.z*tRes;
           r171Cv = tf.x*tRes*smoothstep(0.40, 0.60, tf.y);
+          r171iB = tf.x*tRes*smoothstep(0.30, 0.45, tf.y);
           r171Hc = tf.x*tRes; r171Hh = g171Hu;
           /* (ROUND 61 REPAIR 171b A -- all four of 171's judges: "tufts
              floating on black rather than turf", "lit blades over a void",
@@ -21533,7 +21534,13 @@ void main(){
         float lamR = sR*0.78*r171eX.y + 0.62*(1.0 - sR*sR);
         float hiR = clamp(1.25 - (1.0 - sR*sign(r171eX.y))*hwP/fwP, 0.0, 1.0)*smoothstep(0.04, 0.28, abs(r171eX.y));   // (171f C: one pixel along the edge that faces the moon, none down its middle)
         float msR = clamp(lamR*6.0 - 3.8, 0.0, 1.0)*clamp(5.0*abs(fract(uP*0.46) - 0.5) - 0.9, 0.0, 1.0);
-        r171eH = mix(mix(vec3(0.0225, 0.0173, 0.0120), vec3(0.017, 0.022, 0.010), msR)*(0.65 + 0.35*clamp(lamR, 0.0, 1.0)), vec3(0.040, 0.032, 0.022), hiR);   // (171f C: its body a step toward the bark, 0.75 of 171e's -- with the lit band gone from its top, about 0.6 of its old value on the screen)
+        /* (ROUND 61 REPAIR 171i B -- 171h's judges: the roots "should take the
+           same warm wood value as the stump"; in the yard 171g's "read better".
+           A root is the stump's own wood: its body the bark's red-umber at the
+           bark's value -- lifted, never under what it was -- turned from the
+           moon a step under it, and the bark's warm lit ridge along the edge
+           that faces the moon) */
+        r171eH = mix(mix(vec3(0.0350, 0.0232, 0.0130), vec3(0.017, 0.022, 0.010), msR)*(0.80 + 0.20*clamp(lamR, 0.0, 1.0)), vec3(0.0470, 0.0325, 0.0190), hiR);   // (171f C: its body a step toward the bark, 0.75 of 171e's -- with the lit band gone from its top, about 0.6 of its old value on the screen)
         /* (ROUND 61 REPAIR 171f A: THE STUMP IN WOOD. Its cut top an
            ellipse of wood, never stone-grey: warm pale grey-brown out at its
            lit edge, umber toward its heart, its rings each a dark pixel; under
@@ -21623,7 +21630,13 @@ void main(){
              outer pixel, on the rim's quarter that faces the moon) */
           if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = 1.0; }
         }
-        r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
+        /* (ROUND 61 REPAIR 171i B -- 171h's judge 3: the stump's "foot is cut
+           cleanly by the grass instead of rooted", "some grass overlapping
+           their feet". The lawn's own blades -- the tufts it draws already,
+           where they are, their lit upper blades (never their dark roots, which would ring it) -- stand IN FRONT of the stump's lowest third and
+           along each root's two edges, as over a root where it dives: no
+           ring, no shadow, only the grass) */
+        r171eA = trod*rt171*(1.0 - max(r171Hc*r171fK, r171iB*mix(clamp(2.5*abs(sR) - 1.5, 0.0, 1.0), clamp(1.0 - 3.3*r171fS.w, 0.0, 1.0), r171fS.x)));
         earth = max(earth, trod*0.92*(1.0 - r171St));
         turf = min(turf, 1.0 - trod*0.90);
         pat = mix(pat, 0.40 + grit*0.30, trod*0.85);
