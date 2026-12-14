@@ -59164,8 +59164,8 @@ void main(){
       float sQ = 0.0400*(0.62 + 0.38*fract(hP*31.7))*smoothstep(0.0, 0.7, fQ)*clamp(eQ - 1.0, 0.0, 1.0)*wv169;
       sQ = mix(sQ, min(sQ, 0.0110), kW169);                          // (over a thing and three pixels round it about six levels at most)
       col += vec3(0.940, 1.004, 1.132)*sQ*(2.0*sqrt(max(mmLum(col), 0.0)) + sQ)*pin169;   // (0.88, 0.94, 1.06 at a luminance of 1)
-      col = mix(col, max(col, vec3(0.88, 0.94, 1.06)*3.000),
-                nf169*step(0.30, fract(hP*53.3))*step(1.0, eQ)*step(exQ, 2.4)*step(eyQ, 2.0)*step(max(qQ.x, qQ.y), 0.6)*(1.0 - aG169*clamp(1.8 - abs(dS), 0.0, 1.0)));   // (the catch: a pixel or two at the wash's brightest, in about half the panes, off the things and the glint)
+      col = mix(col, max(col, vec3(0.88, 0.94, 1.06)*2.200),
+                nf169*step(0.30, fract(hP*53.3))*step(2.0, eQ)*step(exQ, 3.4)*step(eyQ, 3.0)*step(max(qQ.x, qQ.y), 0.6)*(1.0 - aG169*clamp(1.8 - abs(dS), 0.0, 1.0)));   // (the catch: a pixel or two at the wash's brightest, two pixels clear of the bars, in about half the panes, off the things and the glint)
       col = mix(col, max(col, vec3(0.986, 1.054, 1.188)*sG*max(2.2*Li169, 0.70*pMx*lf169)), cv169);   // (169g's glint in the wash's cool white, at its luminance; not in a far case's panes, under seven pixels: there a line is half the pane)
       float gmV = clamp((hwu - abs(sxI - 0.138))/pxu169 + 0.5, 0.0, 1.0), gmH = clamp((hwv - dv)/pxv169 + 0.5, 0.0, 1.0);
       float gm = max(gmV, gmH)*pin169;
