@@ -3785,7 +3785,7 @@ export const ROOM_KINDS = {
          (~94) outshone the nearer statue's pedestal (~45). candleStone: the
          candelabrum burning beside that statue lights its plinth -- see
          uCand88 in the Heart's program) */
-      { back92: 1.3, subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
+      { back92: 2.0, subject: 'stair', subj: { wall: 'far', at: 0.55, mode: 1, dir: 1 }, candleStone: 1,
         vantage: { at: 'among', low: 0.66, fwd: 3.0, pitch: 2.0, off: 0.04, yaw: 30, wide: 4 } },
       /* a memory room: shelves of kept things, from a corner */
       { back92: 1.3, subject: 'bookcase',
