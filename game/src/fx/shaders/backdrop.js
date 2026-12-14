@@ -2508,9 +2508,27 @@ float subjVine(vec2 q, float dqm, out float occ){
   float bx = mod(q.x + 1.5, 3.0) - 1.5;
   float bi = floor((q.x + 1.5)/3.0);
   float std = (1.0 - smoothstep(0.030, 0.030 + aa, abs(abs(bx) - 1.5)))*mmBand(q.y, 0.46, WT - 0.10);
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167l B: THE WIRES DRAWN AS WIRES. Judge 4 of 167k: "the
+     vine wall's long dark horizontal 'slot' streaks still lie over the
+     bricks and read as render banding, not trellis wires". They were the
+     training wires on the brick: drawn as relief, a ridge two pixels and
+     more wide that took no brick and no light but the sheen its slope
+     caught -- a black slot where its slope looked away from the lamps, a
+     grey-teal line where it looked toward them. Each is now a wire: one
+     pixel of dark iron on its line and one pixel of lit wire under it, on
+     the lamps' side (they stand on the floor below), and the brick laid
+     round it at its own value. The glass's two wires, over the coping, as
+     they were */
+  float uWr167 = (mod(q.y - 0.95 + 0.225, 0.45) - 0.225)/max(gAAy, 1e-4);
+  vec2 wW167 = clamp(min(vec2(0.5, -0.5), uWr167 + 0.5) - max(vec2(-0.5, -1.5), uWr167 - 0.5), 0.0, 1.0)*step(0.90, q.y)*step(q.y, 4.15);
+  float wire = (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.95)))
+             + (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.15)));
+#else
   float wire = (1.0 - smoothstep(0.006, 0.006 + aa*0.7, mmRowX(q.y - 0.95, 0.45)))*mmBand(q.y, 0.90, 4.10)
              + (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.95)))
              + (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.15)));
+#endif
   /* ROUND 18 ITEM 3, both round-17 judges: "one espalier unit -- same stem,
      same leaf spray, same two grape bunches -- at an even pitch around the
      whole room". A vinery forty years old is not a stamp: every bay's vine
@@ -2867,6 +2885,20 @@ float subjVine(vec2 q, float dqm, out float occ){
     vec3 woodOld = mix(vec3(0.115, 0.078, 0.048), vec3(0.105, 0.100, 0.092), vDeadW);
     gCol += wood*(mix(vec3(0.125, 0.100, 0.075), vec3(0.110, 0.108, 0.100), vDeadW) - woodOld);
     float mortar = (1.0 - smoothstep(0.005, 0.005 + aa*0.6, jb))*mmLod(0.075, aa);
+#if MM_GH167 == 23
+    /* (repair 167l B: judges of 167k, the brick "a very fine, even repeat
+       that starts to read as a tiled texture ... could use a few broken,
+       darker or varied bricks". Each brick by its own hash: about one in
+       eight a deeper, fuller red at its own value, one in nine an ochre a
+       little over it, one in ten lit -- the course's mean held or raised) */
+    float hv167 = fract(bh1*13.71 + mmHash21(vec2(floor(bxx), course) + 3.1)*5.37);
+    float bm167 = dot(brickC, vec3(1.0/3.0));
+    brickC = mix(brickC, bm167*vec3(2.26, 0.70, 0.40), 0.85*step(hv167, 0.13));
+    brickC = mix(brickC, bm167*vec3(1.74, 1.19, 0.52), 0.80*step(0.13, hv167)*step(hv167, 0.24));
+    brickC *= 1.0 + 0.40*step(0.90, hv167);
+    /* (...and the wire over it: its dark iron, and its lit pixel under it) */
+    brickC = mix(mix(brickC, vec3(0.022, 0.019, 0.017), wW167.x), vec3(0.112, 0.098, 0.078), wW167.y);
+#endif
     brickC = mix(brickC, vec3(0.055, 0.052, 0.046), mortar*0.85);
     brickC = mix(brickC, vec3(0.17, 0.175, 0.16), wash*0.20*(1.0 - mortar));
     float wallOnly = wallZ*(1.0 - clamp(gColAmt, 0.0, 1.0))*(1.0 - std)*(1.0 - clamp(wire, 0.0, 1.0));
@@ -2895,7 +2927,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        (main() lays it, in the brick's colour) */
     vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
     vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
-    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1)));   // (the courses only: not the kerb, the drip course or the coping)
+    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.y), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.x));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own)
 #endif
   }
 #endif
