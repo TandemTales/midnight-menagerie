@@ -2235,6 +2235,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
+vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side)
 #endif
 #endif
 #if MM_ROOMS == 3
@@ -2707,10 +2708,19 @@ float subjVine(vec2 q, float dqm, out float occ){
     float bsz = 0.014 + 0.006*mmHash21(vec2(floor((bxs + 0.022)/0.044), brw) + ch*7.0);
     float be = 1.0 - smoothstep(bsz, bsz + aa, length(bg));
     float bn = isB*cone;
+#if MM_GH167 == 23
+    /* (repair 167k B: the pixel inside the bunch's outline on each side,
+       for its catch-light on the lamps' side -- see main()) */
+    float uG167 = (gW*(1.0 + gp.y/gL)*lob + 0.012 - abs(gxs))/aa;
+    gGr167 = max(gGr167, clamp(min(1.0, uG167 + 0.5) - max(0.0, uG167 - 0.5), 0.0, 1.0)*bn*(1.0 - bunchM)*vec2(step(0.0, gxs), step(gxs, 0.0)));
+#endif
     berry = mix(berry, be, bn*(1.0 - bunchM));
     bunchM = max(bunchM, bn);
   }
   float bunch = bunchM*(1.0 - leaf);
+#if MM_GH167 == 23
+  gGr167 *= (1.0 - leaf)*(1.0 - upV);
+#endif
   /* the tendrils are the vine's wood where nothing lies over them */
   spur = max(spur, tend*(1.0 - leaf)*(1.0 - bunch));
 #else
@@ -2797,7 +2807,18 @@ float subjVine(vec2 q, float dqm, out float occ){
      withering plant's leaf a live green-gold now -- a vine turning in its
      season, not dead -- at the brown's value and a little over it, and its
      edge toward the lamps lit (lval, above) */
-  leafC = mix(leafC*0.66, mix(vec3(0.138, 0.134, 0.034), vec3(0.106, 0.140, 0.040), lk)*0.86, vBrown);
+  /* ROUND 61 REPAIR 167k B: THE LEAVES MODELLED. Judges of 167j: "one flat
+     chartreuse tone with no light or dark side, like cut paper", "leans
+     slightly toward acid chartreuse". The green-gold pulled toward a sap
+     green-gold (its blue up, its red down, at the same value); and every
+     leaf on the wall turned in the light. The lamps stand on the floor
+     below the wall, so a leaf's lamp side is its lower half, where 167j's
+     lit edge already lies: that half a lighter, warmer green-gold over its
+     value, and the half turned away (lval rises up the leaf) a deeper,
+     cooler green at its value and a little over -- a hue across the leaf,
+     never a darkening */
+  leafC = mix(leafC*0.66, mix(vec3(0.118, 0.140, 0.050), vec3(0.098, 0.140, 0.050), lk)*0.86, vBrown);
+  leafC *= mix(mix(vec3(1.50, 1.40, 0.92), vec3(0.78, 1.12, 1.75), clamp((lval - 0.55)/0.45, 0.0, 1.0)), vec3(1.0), upV);
 #else
   leafC = mix(leafC*0.66, mix(vec3(0.150, 0.090, 0.040), vec3(0.120, 0.105, 0.045), lk)*0.80, vBrown);
 #endif
@@ -18913,6 +18934,11 @@ void main(){
     vec2 kC167 = vec2(mix(gCol167.y, gCol167.x, sL), mix(gCol167.w, gCol167.z, sL))*wDraw;
     col = max(col, mix(col, gG167, 0.85*kC167.x));
     col = max(col, mix(col, gG167*1.6, min(kC167.y, 1.0)));
+#elif MM_GH167 == 23
+    /* (round 61 repair 167k B, see subjVine: each grape bunch's catch-light,
+       the pixel inside its outline on the lamps' side, a step over the
+       bunch and in the lamps' own colour. Added) */
+    col += (col*0.9 + (vec3(0.020, 0.016, 0.026) + eG167*0.03)*uGain)*mix(gGr167.y, gGr167.x, sL)*wDraw;
 #endif
   }
 #endif
