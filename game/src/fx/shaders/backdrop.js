@@ -18133,7 +18133,58 @@ void main(){
         float yF169 = hc169*0.90/(z169 + 0.90);
         vec3 bw169 = uHi/max(mmLum(uHi), 1e-4)*vec3(1.02, 0.92, 0.80)*max(mmLum(col), mmLum(rc169)*1.60*uGain);
         vec3 o169 = mix(max(col, v169*uGain), max(col, bw169), in169*step(yF169, q.y));
-        o169 = max(o169, hu169*(0.110 + 0.030*E169)*uGain*clamp(1.0 - abs(q.y - yF169 - 0.75*dq.y)/(1.25*dq.y), 0.0, 1.0)*in169);   // its foot's lit line
+        /* ROUND 61 REPAIR 169l A: A DEPTH, NOT A HAZE. 169k's judges: the
+           open arches "still fill with a flat brown-to-beige haze and want a
+           drawn interior ... a back wall with a lit sill, or a clear dark
+           opening"; "give them a coloured dark depth and a visible
+           floor/threshold inside"; "a soft, pale, grainy glow with no
+           threshold or floor line". 169k's back wall stood 0.9 m in, so the
+           floor beyond projected under the opening's 0.10 m foot and never
+           showed, and it took the glow's own light. Now, from the eye
+           (a point d metres past the wall at height y shows at
+           y + (hc - y)*d/(z + d)): the opening's foot is a stone sill as deep
+           as the wall (0.40 m), its top lit; past it the next room's floor,
+           its boards running on in through the opening, each its own tone
+           with a pixel's joint between them, lit at least as the glow there
+           was; and six metres in, the next room's far wall in the house's
+           deep warm umber -- under 169k's light at its head (the one thing
+           here darker), back to it over its foot, never under 169j's recess --
+           with 169k's lit line along its foot. In front of the opening, the sill's face
+           under it a lit stone and its front arris a line of light. The
+           reveal as 169k left it. */
+        {
+          float L0 = mmLum(o169);                                            // (169k's light here: the floor of every lit part)
+          /* (past the reveal, but not over the opening's foot: 169k's reveal ran round the foot too, a hand deep, and hid the floor beyond under it) */
+          float inL = max(in169, clamp((1.0 - rv169 - abs(xo169))/pa169 + 0.5, 0.0, 1.0)*step(q.y, 1.95));
+          float yS = max(0.10 + (hc169 - 0.10)*0.40/(z169 + 0.40), 0.10 + 2.0*dq.y);   // the sill's back arris (two pixels at the least)
+          float yB = 0.10 + (hc169 - 0.10)*6.00/(z169 + 6.00);              // the back wall's foot
+          float cS = clamp((q.y - yS)/dq.y + 0.5, 0.0, 1.0), cB = clamp((q.y - yB)/dq.y + 0.5, 0.0, 1.0);
+          float tB = smoothstep(yB + 1.50, yB + 0.30, q.y);                 // (its foot as lit as the glow was; its head the one thing darker)
+          vec3 bk = um169/max(mmLum(um169), 1e-4)*max(mmLum(rc169)*1.25*uGain, L0*mix(0.52, 1.0, tB));   // the back wall: a coloured dark, lighter toward its foot
+          /* the floor beyond: where the eye's ray through this pixel meets it, across the wall */
+          float dB = z169*max(q.y - 0.10, 0.0)/max(hc169 - q.y, 0.05);
+          float sC = dot(cameraPosition.xz, T169);
+          float Xf = sC + (dot(vWorld.xz, T169) - sC)*(z169 + dB)/max(z169, 0.1);
+          float dX = pa169*(z169 + dB)/max(z169, 0.1);                      // (its metres across, per pixel)
+          float jd = abs(fract(Xf/0.19 + 0.5) - 0.5)*0.19;
+          float lj = clamp(1.0 - jd/dX, 0.0, 1.0)*smoothstep(0.095, 0.0475, dX);   // a joint, a pixel, where a board holds two
+          vec3 wd = uMid/max(mmLum(uMid), 1e-4)*vec3(1.30, 0.90, 0.60);
+          wd /= max(mmLum(wd), 1e-4);                                        // (the boards' warm wood, never a pale body)
+          vec3 fl = wd*max(L0*1.12, mmLum(hu169)*(0.070 + 0.020*E169)*uGain)*(1.00 + 0.30*mmHash11(floor(Xf/0.19)*7.31 + 3.1));
+          fl = mix(fl, wd*L0, lj);                                           // (the joint: the wood at 169k's own light, the boards a step over it)
+          vec3 sl = hu169*max((0.120 + 0.035*E169)*uGain, L0*1.45/max(mmLum(hu169), 1e-4));   // the sill's lit top, over the light it was
+          vec3 n169 = mix(mix(fl, bk, cB), o169, 1.0 - inL);                // past the reveal: the floor and the back wall
+          n169 = mix(max(o169, sl), n169, cS);                               // the sill, across the whole opening
+          n169 = max(n169, hu169*(0.110 + 0.030*E169)*uGain*clamp(1.0 - abs(q.y - yB - 0.75*dq.y)/(1.25*dq.y), 0.0, 1.0)*inL);   // the back wall's foot: 169k's lit line
+          o169 = n169;
+          /* in front of the opening: the sill's face a lit stone, its front arris a line of light */
+          float hm = clamp((1.03 - abs(xo169))/pa169 + 0.5, 0.0, 1.0)*(1.0 - inside);
+          float fc = clamp((0.10 - q.y)/dq.y + 0.5, 0.0, 1.0)*clamp(q.y/dq.y + 0.5, 0.0, 1.0);
+          float ar = clamp(1.0 - abs(q.y - 0.10 + 0.5*dq.y)/dq.y, 0.0, 1.0);
+          col = max(col, hu169*(0.060 + 0.020*E169)*uGain*fc*hm);
+          col = max(col, sl*(1.0 - cS)*step(0.10, q.y)*hm);                 // (and its lit top, where the opening's edge is still the wall's)
+          col = max(col, mix(hu169, vec3(1.0), 0.15)*(0.140 + 0.040*E169)*uGain*ar*clamp((1.0 - abs(xo169))/pa169 + 0.5, 0.0, 1.0));
+        }
 #if MM_SUBJ == 17
         /* the fireplace's rib across the opening: a stone band, its inner arris a crisp lit line */
         float rb169 = mmArch(vec2(cx169, q.y - 0.10), 1.10, 1.22);
