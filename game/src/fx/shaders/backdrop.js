@@ -37086,6 +37086,17 @@ float gEu165q = 0.0, gEs165q = 0.0;   // (165q A: the pixel is an end mass's; th
 float gAw165q = -1.0, gLc165q = 0.0;   // (165q A: the way through's half-width with the keep-off, -1 where there is none; and its middle, in yewFaceP's x)
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
+/* ROUND 61 REPAIR 165r A: A NARROWED MASS KEEPS ITS LIGHT. 165q's judges:
+   where a mass near a run's end or the way through was narrowed to sit
+   whole, its brightest lit clumps fell about 10 levels -- a lit thing
+   lowered, and some of the big light pool's modelling with them. The
+   mass keeps its new place and outline; its dome takes its light as well
+   as if it were its old size (gMs165r, the narrowed size over the old,
+   per axis), the brighter of the two, so the pool spreads back over it;
+   and the light it lost with its width given back on what is left, NG165R
+   of the share of its area cut away -- a lift, so nothing in it is lower */
+#define NG165R 1.00
+vec2 gMs165r = vec2(1.0);
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (the warp off the grid from ONE noise tap, thrown diagonally: two taps
@@ -37204,13 +37215,15 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float a0165q = max(cx165m - 1.25*rx165m, ll165q), a1165q = min(cx165m + 1.25*rx165m, lr165q);
     float rn165q = max((a1165q - a0165q)/2.5, 0.05);
     float kp165q = step(EK165Q*rx165m, rn165q);
+    vec2 rw165r = vec2(rx165m, ry165m);   // (165r A: its size before it was narrowed)
     ry165m = min(ry165m, max(rn165q, ry165m*rn165q/rx165m)); rx165m = rn165q; cx165m = 0.5*(a0165q + a1165q);   // (its height kept, unless it would stand taller than wide)
+    gMs165r = vec2(rx165m, ry165m)/rw165r;
     vec2 dr165q = vec2(xq165m - cx165m, cy165m - dq165m);
     vec2 re165q = gEr165q/vec2(0.13*k165m, 0.115*k165m), de165q = gEd165q/vec2(0.13*k165m, 0.115*k165m);
     float nr165q = mix(9.0, length(dr165q/vec2(rx165m, ry165m)), kp165q);
     float ue165q = gEk165q*step(length(de165q/re165q), nr165q)*step(1.15, nr165q);   // (never over the face's own mass: that one stands in front)
     rx165m = mix(rx165m, re165q.x, ue165q); ry165m = mix(ry165m, re165q.y, ue165q); gEu165q = ue165q;
-    hm165m = mix(hm165m, gEh165q, ue165q); lg165m *= 1.0 - ue165q;
+    hm165m = mix(hm165m, gEh165q, ue165q); lg165m *= 1.0 - ue165q; gMs165r = mix(gMs165r, vec2(1.0), ue165q);
     /* (165m C: by the pixel's own place, its edge a run of lobes) */
     dl165n = mix(dr165q, de165q, ue165q);
     d165m = dl165n/vec2(rx165m, ry165m);
@@ -57890,11 +57903,14 @@ void main(){
     vec3 tc165m = mix(mix(CC165M, CW165M, lw165m), ca165m > 0.88 ? CO165M : CL165M, 0.60*step(0.76, ca165m));
     float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
     float dr165n = dot(gMd165m, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(gMd165m, gMd165m), 0.0));   // (165n B: the dome's own light, its shoulder the most)
+    vec2 dw165r = gMd165m*gMs165r;   // (165r A: and as its un-narrowed dome, the brighter)
+    dr165n = max(dr165n, dot(dw165r, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(dw165r, dw165r), 0.0)));
     /* (165o C: the dome's light one smooth ramp -- no corner where it
        met 0 or its 1.3: under DE165O over 0 it eases in, over 1.3 it
        keeps rising, slower; never under 165n's) */
     float dx165o = LO165N + LK165N*dr165n, de165o = max(dx165o - 1.30, 0.0);
     dx165o = (dx165o < DE165O ? max(dx165o + DE165O, 0.0)*max(dx165o + DE165O, 0.0)/(4.0*DE165O) : dx165o) - de165o*de165o/(de165o + DT165O);
+    dx165o *= 1.0 + NG165R*(1.0 - gMs165r.x*gMs165r.y);   // (165r A: a narrowed mass's light given back)
     col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*mix(1.0, EF165Q + (1.0 - EF165Q)*smoothstep(-0.35, 0.35, gEs165q*ld165m.x), gEu165q)*dx165o*(0.30 + 0.70*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
     /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
        down, over 165i's deep green only) */
