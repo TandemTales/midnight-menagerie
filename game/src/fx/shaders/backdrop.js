@@ -2245,7 +2245,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
-vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side)
+vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
 vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen)
 #endif
 #endif
@@ -2531,7 +2531,30 @@ float subjVine(vec2 q, float dqm, out float occ){
      round it at its own value. The glass's two wires, over the coping, as
      they were */
   float uWr167 = (mod(q.y - 0.95 + 0.225, 0.45) - 0.225)/max(gAAy, 1e-4);
+  /* ROUND 61 REPAIR 167m A: THE WIRE AN OBJECT. Judges of 167l: the
+     hairlines "read as extra mortar courses, not as an object", the
+     espaliers "tied to nothing"; TIP's idea was the right one, "a green-grey
+     lit strand with small eye-bolts where it meets the posts". A dark line
+     over a lit one is a joint cut into the wall; a lit line over a dark one
+     is a thing standing on it. So each wire is now a strand of grey-green
+     iron wire, a pixel deep and that pixel the lit line, lit as a lit edge
+     on the lamps' side is (main()), and under it one pixel of the wire's
+     own dark underside -- no band, no shadow on the brick,
+     the brick laid up to it either side at its own value. Where it meets a
+     standard it passes through an eye-bolt: a ring of the same iron a few
+     pixels across, its catch on the lamps' side (main()) */
   vec2 wW167 = clamp(min(vec2(0.5, -0.5), uWr167 + 0.5) - max(vec2(-0.5, -1.5), uWr167 - 0.5), 0.0, 1.0)*step(0.90, q.y)*step(q.y, 4.15);
+  float pX167 = bx - (2.0*step(0.0, bx) - 1.0)*1.5;                // (across from the standard's axis, m)
+  vec2 sP167 = vec2(step(0.0, pX167), step(pX167, 0.0));            // (on its +x side, on its -x side)
+  float eR167 = length(vec2(pX167/max(gAAx, 1e-4), uWr167));
+  float eye167 = clamp(1.1 - abs(eR167 - 1.8), 0.0, 1.0)*step(0.90, q.y)*step(q.y, 4.15)*step(abs(pX167), 0.5);
+  float eC167 = clamp(abs(pX167)/max(gAAx, 1e-4) - 0.8, 0.0, 1.0);   // (the ring's side arcs, for its catch)
+  std *= 1.0 - eye167;
+  /* (...and the standard's edge pixel either side, for its lit edge on the
+     lamps' side) */
+  float uP167 = (0.030 + 0.5*aa - abs(pX167))/max(gAAx, 1e-4);
+  vec3 pE167 = vec3(0.0);
+  pE167.xy = clamp(min(1.0, uP167 + 0.5) - max(0.0, uP167 - 0.5), 0.0, 1.0)*std*sP167;
   float wire = (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.95)))
              + (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.15)));
 #else
@@ -2858,6 +2881,19 @@ float subjVine(vec2 q, float dqm, out float occ){
      white scratch across the glass) */
   float vDeadW = vDead*(1.0 - upV);
 #if MM_GH167 == 23
+  /* (repair 167m A: the dead rods -- the pale T's -- each its lit edge: the
+     trunk's on the lamps' side, the cordon's along its top) */
+  {
+    float uT167 = (tw + 0.5*aa - abs(tx))/max(gAAx, 1e-4), uC167 = (cordW + 0.5*aa - dyc)/max(gAAy, 1e-4);
+    float dW167 = vDeadW*(1.0 - leaf)*(1.0 - bunch);
+    float cv167 = 1.0 - clamp(leaf + bunch + wood, 0.0, 1.0);
+    eye167 *= cv167;
+    pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167
+              + clamp(min(1.0, uT167 + 0.5) - max(0.0, uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
+    pE167.z = clamp(min(1.0, uC167 + 0.5) - max(0.0, uC167 - 0.5), 0.0, 1.0)*cord*(1.0 - trunk)*dW167
+             + 0.45*wW167.x*cv167*(1.0 - std)*wallZ;   // (...and the wire's lit line, lit as they are)
+    gGr167 += (pE167.xy + pE167.z)*0.65;   // (all of it lit in main() by the grape catch's line, a lit edge on the lamps' side)
+  }
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
 #else
   gCol = leaf*leafC*(0.62 + 0.55*lval)*(1.0 - rib*0.35)
@@ -2866,6 +2902,10 @@ float subjVine(vec2 q, float dqm, out float occ){
        + sawn*vec3(0.20, 0.15, 0.09)
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
+#if MM_GH167 == 23
+  gCol += eye167*vec3(0.150, 0.172, 0.140);
+  gColAmt = clamp(gColAmt + eye167, 0.0, 1.0);
+#endif
   occ = clamp(wallZ + trunk + cord + leaf + bunch + std + spur, 0.0, 1.0);
 #if MM_R25W == 3
   /* ROUND 25: THE VINE IS PAINTED, NOT CARVED. Its leaves' lobes and ribs
@@ -2876,6 +2916,9 @@ float subjVine(vec2 q, float dqm, out float occ){
      is old and in shadow: lifted toward the wall's pale stone it was the
      "milky" dark of the vinery's back wall. */
   gPen = max(gPen, clamp(leaf + bunch + wood, 0.0, 1.0));
+#if MM_GH167 == 23
+  gPen = max(gPen, eye167);
+#endif
   gInk = max(gInk, clamp(leaf*(1.0 - leaf)*4.0, 0.0, 1.0)*0.55 + rib*leaf*0.25);
   gTint *= 0.30;
   /* (round 25 graft, both judges: the vine "on real brick courses", and
@@ -2906,11 +2949,14 @@ float subjVine(vec2 q, float dqm, out float occ){
     brickC = mix(brickC, bm167*vec3(2.26, 0.70, 0.40), 0.85*step(hv167, 0.13));
     brickC = mix(brickC, bm167*vec3(1.74, 1.19, 0.52), 0.80*step(0.13, hv167)*step(hv167, 0.24));
     brickC *= 1.0 + 0.40*step(0.90, hv167);
-    /* (...and the wire over it: its dark iron, and its lit pixel under it) */
-    brickC = mix(mix(brickC, vec3(0.022, 0.019, 0.017), wW167.x), vec3(0.112, 0.098, 0.078), wW167.y);
 #endif
     brickC = mix(brickC, vec3(0.055, 0.052, 0.046), mortar*0.85);
     brickC = mix(brickC, vec3(0.17, 0.175, 0.16), wash*0.20*(1.0 - mortar));
+#if MM_GH167 == 23
+    /* (...and the wire in front of it: the strand's own value, its lit top
+       line, and its dark underside, all of the wire's grey-green iron) */
+    brickC = mix(mix(brickC, vec3(0.165, 0.210, 0.157), wW167.x), vec3(0.030, 0.034, 0.028), wW167.y);
+#endif
     float wallOnly = wallZ*(1.0 - clamp(gColAmt, 0.0, 1.0))*(1.0 - std)*(1.0 - clamp(wire, 0.0, 1.0));
     /* (round 29 graft, judge 2: "let the vines cast shadow on the brick" --
        the leaf hanging off each cordon lays a shade on the wall below and
@@ -2937,7 +2983,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        (main() lays it, in the brick's colour) */
     vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
     vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
-    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.y), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.x));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own)
+    gVnB167 = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.x), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.y));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own; 167m A: the strand the lamps' own, its underside none)
 #endif
   }
 #endif
@@ -19060,7 +19106,10 @@ void main(){
 #elif MM_GH167 == 23
     /* (round 61 repair 167k B, see subjVine: each grape bunch's catch-light,
        the pixel inside its outline on the lamps' side, a step over the
-       bunch and in the lamps' own colour. Added) */
+       bunch and in the lamps' own colour. Added. Round 61 repair 167m A:
+       and by the same line each standard's edge on the lamps' side, each
+       eye-bolt's catch there, the dead rods' lit edge and the wire's lit
+       line) */
     col += (col*0.9 + (vec3(0.020, 0.016, 0.026) + eG167*0.03)*uGain)*mix(gGr167.y, gGr167.x, sL)*wDraw;
 #endif
   }
