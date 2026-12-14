@@ -21637,6 +21637,20 @@ void main(){
         float fwP = max((abs(dFdx(sP)) + abs(dyS))*0.75, 1e-4);   // (repair 171 buy-back: the way's one derivative -- its overhang, ruts and stones take their pixel from it)
         float trod = clamp(0.5 - pP/fwP, 0.0, 1.0)*onP*wkP
                    * clamp(0.5 + max(brk, 2.0*rt171)/max(mp*4.0, 1e-4), 0.0, 1.0);   // broken where the grass comes back, an edge there too (its pixel from its own sines' slope; 171e A: never a root -- it runs whole from its crown)
+        /* (ROUND 61 REPAIR 171j A -- 171i's judges: "a ragged, splintered cut
+           edge", "a broken top edge". Where this pixel lies on the stump's
+           cut -- taken up here from the stump's own block, the same values --
+           and round its rim, one sixteenth in about three, a CHIP: a V notch
+           out of it, its depth by that sixteenth's hash, which is the stump's
+           own -- no two stumps chipped alike) */
+        float q171L = length(r171fQ);
+        float q171W = max(fwidth(q171L), 1e-4);   // (metres a pixel, out across the cut)
+        bool q171T = r171fS.y <= 1.5;   // (171g E0: on its cut top -- a choice, not a mix)
+        float q171X = clamp(r171fS.z, -1.0, 1.0);
+        vec2 q171N = q171T ? r171fQ/max(q171L, 1e-4) : vec2(q171X, -sqrt(1.0 - q171X*q171X));   // (which way out from its heart)
+        float q171K = 4.0*(q171N.y >= 0.0 ? 1.0 - q171N.x : 3.0 + q171N.x);   // (round it, 0 to 16, no arc tangent)
+        float q171H = mmHash11(floor(q171K)*1.37 + 3.3 + 7.9*r171iN);   // (171f E, the budget: one hash a sixteenth round it, its steps the lip's raggedness -- 171j A: the stump's own)
+        float q171C = max(q171H - 0.62, 0.0)*(1.0 - abs(2.0*fract(q171K) - 1.0));   // (171j A: its sixteenth's chip)
         float fN = (hwP - nS*sP)/(2.0*hwP);                       // 0 at the near edge, 1 at the far
         float uC = uP/0.13;                                       // a clump of grass every 13 cm along it
         float hC = mmHash11(floor(uC)*1.73 + i171*5.1);
@@ -21718,16 +21732,14 @@ void main(){
            wide by a hash round it, broken here and there. No shadow under it:
            its foot meets the lawn where its roots go in) */
         {
-          float qL = length(r171fQ);
-          float fwQ = max(fwidth(qL), 1e-4);   // (metres a pixel, out across the cut)
-          bool bT = r171fS.y <= 1.5;   // (171g E0: on its cut top -- a choice, not a mix)
+          float qL = q171L, fwQ = q171W;   // (171j A: taken up before the way's coverage, above)
+          bool bT = q171T;
           float rr = min(r171fS.y, 1.0);
-          float nx = clamp(r171fS.z, -1.0, 1.0);
-          vec2 dn = bT ? r171fQ/max(qL, 1e-4) : vec2(nx, -sqrt(1.0 - nx*nx));   // (which way out from its heart)
-          float ka = 4.0*(dn.y >= 0.0 ? 1.0 - dn.x : 3.0 + dn.x);   // (round it, 0 to 16, no arc tangent)
-          float hL = mmHash11(floor(ka)*1.37 + 3.3);   // (171f E, the budget: one hash a sixteenth round it, its steps the lip's raggedness)
+          float nx = q171X;
+          vec2 dn = q171N;
+          float ka = q171K, hL = q171H;
           float fwW = max(fwidth(r171fS.w), 1e-4);
-          float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW;   // (pixels in from the lip)
+          float dPx = bT ? (0.27 - qL)/fwQ : (1.0 - r171fS.w)/fwW - 8.0*q171C;   // (pixels in from the lip -- 171j A: on the bark, from its chipped top edge, the sapwood down into the chip)
           float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           float rg = rr + 0.025*sin(ka*2.3);
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
@@ -21761,10 +21773,28 @@ void main(){
           vec2 kq171 = vec2((nx - k171x)/0.15, (r171fS.w - k171w)/0.14);
           float kd171 = dot(kq171, kq171);   // (its oval's measure, squared)
           float nxe = k171x + (nx - k171x)*(1.0 - 0.75*max(1.0 - 0.16*kd171, 0.0));
-          float fu = (nxe + 0.25*nxe*nxe*nxe)*6.0 + 0.45*sin(nxe*13.0 + 1.7 + r171fS.w*1.3);   // (171f E: one sine, its furrows leaning a little up the trunk)
-          float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9);
-          float fur = clamp((0.05 + 0.10*hf - (0.5 - abs(fract(fu) - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0);
-          float pv = 0.84 + 0.38*fract(hf*7.7);   // (171f E, the budget: each strip its own value off the furrow's hash -- 171g D: the darkest a step up)
+          float fu = (nxe + 0.25*nxe*nxe*nxe)*6.0 + 0.45*sin(nxe*13.0 + 1.7 + r171fS.w*3.4);   // (171f E: one sine, its furrows leaning a little up the trunk -- 171j A: its phase turning faster up it, so each WANDERS)
+          float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9), ff = fract(fu);
+          /* (ROUND 61 REPAIR 171j A -- 171i's judges: the bark "still mostly
+             ruled stripes", "bark with drawn plates", "ridges, fissures and a
+             broken top edge, not a ruled vertical stripe", "broken, irregular
+             texture ... instead of even vertical stripes". Each strip broken
+             into PLATES up it, two to four, staggered strip by strip: each
+             plate its own value, its face turned to the moon on its right and
+             a deeper warm on its left; the fissure down its side as wide as
+             its plate makes it -- some close and some gape; and across each
+             plate's foot a crack from its left fissure part way, or the whole
+             way, across -- where two fissures join) */
+          float pR = 2.0 + 1.6*fract(hf*3.3);
+          float pw = r171fS.w*pR + fract(hf*5.7);
+          float hp = fract(hf*31.7 + floor(pw)*0.618);   // (each plate its own, a step on from the strip's own)
+          float pj = fract(pw + 0.5) - 0.5, pd = pj/max(fwW*pR, 1e-4);   // (from the nearest joint, up -- in pixels)
+          float hc = fract(hf*7.1 + (pw - pj)*0.618);   // (that joint's own hash, the same either side of it)
+          float kz = clamp(kd171 - 0.9, 0.0, 1.0);   // (none through the knot -- they bend round it)
+          float cr = step(ff, 0.15 + 1.10*hc)*kz;   // (its crack's reach across)
+          float fur = max(clamp((0.03 + 0.15*fract(hp*4.1) - (0.5 - abs(ff - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0)*kz,
+                          cr*clamp(0.70 - abs(pd), 0.0, 1.0));
+          float pv = 0.86 + 0.40*fract(hp*7.7);   // (171f E: each strip its own value -- 171j A: each PLATE its own)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
@@ -21791,7 +21821,7 @@ void main(){
              -- and turned away, the left, a deeper and more saturated warm,
              there alone; the body between as it was) */
           float l171i = clamp(2.4*nx - 1.1, 0.0, 1.0), s171i = clamp(-1.6*nx - 0.05, 0.0, 1.0);
-          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - (0.45 - 0.25*clamp(-nx, 0.0, 1.0))*fur)*(1.0 + 0.35*clamp(1.0 - 5.0*abs(fract(fu) - 0.5), 0.0, 1.0))
+          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - (0.55 - 0.25*clamp(-nx, 0.0, 1.0))*fur)*(1.0 + 0.34*clamp(1.8*ff - 0.55, 0.0, 1.0))*mix(vec3(0.88, 0.78, 0.66), vec3(1.0), clamp(5.0*ff, 0.0, 1.0))
                      *mix(vec3(0.86, 0.74, 0.60), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
                      *(1.0 + vec3(1.10, 1.02, 0.90)*l171i);   // (171i A: lit toward the moon in its own hue)
           /* (ROUND 61 REPAIR 171i A -- 171h's judges: the cut top's outer rim
