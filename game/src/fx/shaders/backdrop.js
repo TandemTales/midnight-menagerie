@@ -21595,15 +21595,33 @@ void main(){
              it in grain -- the furrows deeper, a lit ridge down each strip's
              middle; turned from the moon its shadow side a coloured warm
              dark, never black; the moon's own cool lift on its lit edge alone) */
+          /* (ROUND 61 REPAIR 171i A -- 171h's judges: the warm wood "doesn't
+             glow on its own under moonlight" only if its colour is "tied to a
+             light source"; at the gate's left "its saturated orange body is a
+             touch bright and has no shadow side, so it looks pasted on rather
+             than lit by the moon". The moon stands ahead of the eye and a
+             little right, so the bark is MODELLED by it: its moon side, the
+             right, lifted in the wood's own hue -- never the moon's cold grey
+             -- and turned away, the left, a deeper and more saturated warm,
+             there alone; the body between as it was) */
+          float l171i = clamp(2.4*nx - 1.1, 0.0, 1.0), s171i = clamp(-1.6*nx - 0.05, 0.0, 1.0);
           vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - (0.45 - 0.25*clamp(-nx, 0.0, 1.0))*fur)*(1.0 + 0.35*clamp(1.0 - 5.0*abs(fract(fu) - 0.5), 0.0, 1.0))
-                     *(vec3(0.94, 0.90, 0.84) + vec3(0.16, 0.20, 0.26)*clamp(0.5 + 0.5*nx, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value -- where the light at its foot is low, its foot was a near-black band, read as a shadow under it; 171g D: its hue toward the headstones', a grey-brown, its furrows a step less deep)
-                     *(1.0 + vec3(1.05, 1.15, 1.42)*clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0));   // (lit toward the moon -- 171g D: a cool moon-lifted grey-brown, the headstones' lit side; and its shadow side lifted a step, which sat under the turf's darkest at the gate)
-          vec3 stC = mix(bT ? topC : max(sideC, vec3(0.0250, 0.0166, 0.0094)), vec3(0.0507, 0.0468, 0.0407)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
+                     *mix(vec3(0.86, 0.74, 0.60), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
+                     *(1.0 + vec3(1.10, 1.02, 0.90)*l171i);   // (171i A: lit toward the moon in its own hue)
+          /* (ROUND 61 REPAIR 171i A -- 171h's judges: the cut top's outer rim
+             "a cold near-white band that looks like frost", "a cold, silvery
+             highlight runs round its top rim, so the cut edge glints like
+             metal instead of pale wood". The rim a lit SAPWOOD, a pale warm
+             raw umber at the value it had -- its hue moved, never dimmed;
+             its shadow side's floor a deeper, more saturated warm) */
+          vec3 stC = mix(bT ? topC : max(sideC, mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i)), vec3(0.0600, 0.0455, 0.0300)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
              side only and never at its foot, which goes into the turf) */
           stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*(bT ? 0.0 : 1.0));
-          if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip : max(lip, clamp((0.30*nx + 0.95*dn.y)*4.0, 0.0, 1.0)); r171hS = 1.0; }
+          /* (171i A: and the moon's own cool colour only as a thin catch, its
+             outer pixel, on the rim's quarter that faces the moon) */
+          if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = 1.0; }
         }
         r171eA = trod*rt171*(1.0 - r171Hc*r171fK);
         earth = max(earth, trod*0.92*(1.0 - r171St));
