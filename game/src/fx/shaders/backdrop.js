@@ -23271,7 +23271,8 @@ void main(){
     pat = 0.55 - pat;
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
 #if MM_RUND == 2
-    g169B = vec4(jx, jy, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B)
+    g169B = vec4(jx, jy + 9.0*step(0.38, mmHash11(bi*17.3 + floor((w.y + off)/bl + 0.5)*7.9 + uSeed*1.3)),
+                 mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B; 169k C: a butt joint drawn at one board end in three, dealt by its own hash)
 #endif
 #if MM_RUGK == 3
     /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
@@ -32446,11 +32447,23 @@ void main(){
        staircase with it. Arithmetic only, on the plank pattern's own
        numbers (g169B). */
     float px169 = max(mpp.x, 1e-5), py169 = max(mpp.y, 1e-5);
-    float lj169 = 1.0 - smoothstep(0.5*px169, 1.5*px169, g169B.x);
+    /* ROUND 61 REPAIR 169k C: THE JOINTS AS LINES. 169j's judges: "regular
+       dark dash marks that read as a stippled pattern rather than plank
+       joints"; "a repeated dash pattern with little perspective
+       convergence". The long joints were left at the lift's own level, so
+       nothing ran up the band but the butt joints' dashes across it. Now
+       each long joint is a line a pixel wide (its coverage of the pixel,
+       by its distance over the pixel's width across it) at the joint's
+       own depth under the lift, continuous up the boards -- the boards'
+       own lines in the floor's plane, so they run to the room's vanishing
+       point -- faded out where a board is under four pixels (a hatch),
+       and the butt joints dealt at one board end in three (the pattern's
+       g169B.y), staggered, so they no longer make a grid. */
+    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*smoothstep(1.8, 4.0, 0.19/px169);
     float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 1.0, lj169);
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 0.40, lj169);
     f169 = mix(f169, 0.40, bj169);
     f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
