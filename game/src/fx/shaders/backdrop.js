@@ -44139,10 +44139,14 @@ float gYdD = 1e3, gYdPt = 0.0;
    leaning along the bale (xn, -1 to 1 along it) as the seams beside it do
    but never quite alike, so the face fans, and sagging its own amount
    between two ties (sg, 0 at a twine; sgI which span) */
-vec2 ydCrsB(float i, float xn, float sg, float sgI, float sB){
-  float h = mmHash11(i*7.31 + sB*1.13);
-  return vec2(0.27*(2.0*h - 1.0) + 0.30*sin(i*0.9 + sB*2.3)*xn
-              - (0.22 + 0.14*fract(h*29.3 + sgI*0.37))*sg, h);
+/* (trim 170d, the link: the four seams a pixel may need, read together --
+   its course's two and one beyond each -- mmHash11 written out, four at a
+   time; their hashes ride out in h) */
+vec4 ydCrsB(vec4 i, float xn, float sg, float sgI, float sB, out vec4 h){
+  h = fract((i*7.31 + sB*1.13)*0.1031);
+  h *= h + 33.33; h *= h + h; h = fract(h);
+  return 0.27*(2.0*h - 1.0) + 0.30*sin(i*0.9 + sB*2.3)*xn
+         - (0.22 + 0.14*fract(h*29.3 + sgI*0.37))*sg;
 }
 float ydBalesSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
@@ -44829,10 +44833,11 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float sgS = abs(tx0) < twC ? cos(1.5708*abs(tx0)/twC) : sin(1.5708*clamp((abs(tx0) - twC)/(bL - twC), 0.0, 1.0));
     float sgI = abs(tx0) < twC ? 0.0 : sign(tx0);
     float cI = floor(t0);
-    vec2 sA = ydCrsB(cI, xn, sgS, sgI, sB), sC = ydCrsB(cI + 1.0, xn, sgS, sgI, sB);
+    vec4 sH, sO = ydCrsB(cI + vec4(-1.0, 0.0, 1.0, 2.0), xn, sgS, sgI, sB, sH);
+    vec2 sA = vec2(sO.y, sH.y), sC = vec2(sO.z, sH.z);
     float lo = cI + sA.x, hi = cI + 1.0 + sC.x;
     bool dn = t0 < lo, up = t0 >= hi;
-    vec2 sD = ydCrsB(dn ? cI - 1.0 : cI + 2.0, xn, sgS, sgI, sB);
+    vec2 sD = dn ? vec2(sO.x, sH.x) : vec2(sO.w, sH.w);
     float kC = cI + (dn ? -1.0 : (up ? 1.0 : 0.0));
     float cLo = dn ? cI - 1.0 + sD.x : (up ? hi : lo);
     float cHi = dn ? lo : (up ? cI + 2.0 + sD.x : hi);
