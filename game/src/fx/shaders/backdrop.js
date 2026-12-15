@@ -2541,7 +2541,24 @@ float subjVine(vec2 q, float dqm, out float occ){
      the lamps' side (they stand on the floor below), and the brick laid
      round it at its own value. The glass's two wires, over the coping, as
      they were */
-  float uWr167 = (mod(q.y - 0.95 + 0.225, 0.45) - 0.225)/max(gAAy, 1e-4);
+  /* ROUND 61 REPAIR 167n A: THE WIRES HUNG BY HAND. Judges of 167m: "dead
+     straight and evenly spaced ... ruled graph paper"; "the bright ring at
+     every wire/post crossing repeats identically ... starts to look
+     stamped"; "some sag, a few broken or missing runs". Each run now hangs
+     in its own catenary from post to post, one to three pixels down at
+     mid-span by its span's hash and its own row; about one in eight of the
+     rows between the cordons has gone slack, six pixels down, and half of
+     those have parted: the loose end drops from its post in a short curl,
+     the next post's eye-bolt stands empty and the brick runs through. A
+     cordon's wire is never slack: an arm is tied to it (B) */
+  float kW167 = floor((q.y - 0.95)/0.45 + 0.5);                        // (which wire, from the lowest)
+  float uWe167 = (q.y - 0.95 - 0.45*kW167)/max(gAAy, 1e-4);              // (off its eye-bolts' line, px)
+  float hB167 = mmHash11(bi*5.71 + uSeed*1.9);
+  float hW167 = fract(hB167*7.31 + kW167*0.618);
+  float lW167 = mod(kW167, 2.0)*step(0.88, fract(hW167*9.7 + hB167*3.1));   // (slack)
+  float eW167 = lW167*step(0.5, fract(hW167*23.0));                      // (and parted)
+  float tW167 = (bx + 1.5)*mix(0.6667, 1.9, eW167);                      // (0 at its post, 1 at its lowest)
+  float uWr167 = uWe167 + mix(0.030 + 0.055*hW167, 0.17, lW167)*tW167*(2.0 - tW167)/max(gAAy, 1e-4);
   /* ROUND 61 REPAIR 167m A: THE WIRE AN OBJECT. Judges of 167l: the
      hairlines "read as extra mortar courses, not as an object", the
      espaliers "tied to nothing"; TIP's idea was the right one, "a green-grey
@@ -2554,11 +2571,15 @@ float subjVine(vec2 q, float dqm, out float occ){
      the brick laid up to it either side at its own value. Where it meets a
      standard it passes through an eye-bolt: a ring of the same iron a few
      pixels across, its catch on the lamps' side (main()) */
-  vec2 wW167 = clamp(min(vec2(0.5, -0.5), uWr167 + 0.5) - max(vec2(-0.5, -1.5), uWr167 - 0.5), 0.0, 1.0)*step(0.90, q.y)*step(q.y, 4.15);
+  vec2 wW167 = clamp(min(vec2(0.5, -0.5), uWr167 + 0.5) - max(vec2(-0.5, -1.5), uWr167 - 0.5), 0.0, 1.0)*step(0.73, q.y)*step(q.y, 4.32)*(1.0 - eW167*step(1.0, tW167));
   float pX167 = bx - (2.0*step(0.0, bx) - 1.0)*1.5;                // (across from the standard's axis, m)
   vec2 sP167 = vec2(step(0.0, pX167), step(pX167, 0.0));            // (on its +x side, on its -x side)
-  float eR167 = length(vec2(pX167/max(gAAx, 1e-4), uWr167));
-  float eye167 = clamp(1.1 - abs(eR167 - 1.8), 0.0, 1.0)*step(0.90, q.y)*step(q.y, 4.15)*step(abs(pX167), 0.5);
+  float eR167 = length(vec2(pX167/max(gAAx, 1e-4), uWe167));
+  /* (repair 167n A: no two bolts alike -- each ring's size and the light
+     its side arc catches by its own hash, over 167m's and never under) */
+  float hE167 = floor(q.x/3.0);
+  hE167 = fract(hE167*0.437 + kW167*0.7391 + hE167*kW167*0.317);
+  float eye167 = clamp(1.1 - abs(eR167 - 1.8 - 0.6*hE167), 0.0, 1.0)*step(0.73, q.y)*step(q.y, 4.32)*step(abs(pX167), 0.5);
   float eC167 = clamp(abs(pX167)/max(gAAx, 1e-4) - 0.8, 0.0, 1.0);   // (the ring's side arcs, for its catch)
   std *= 1.0 - eye167;
   /* (...and the standard's edge pixel either side, for its lit edge on the
@@ -2905,7 +2926,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     float dW167 = vDeadW*(1.0 - leaf)*(1.0 - bunch);
     float cv167 = 1.0 - clamp(leaf + bunch + wood, 0.0, 1.0);
     eye167 *= cv167;
-    pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167
+    pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
               + clamp(min(1.0, uT167 + 0.5) - max(0.0, uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
     pE167.z = clamp(min(1.0, uC167 + 0.5) - max(0.0, uC167 - 0.5), 0.0, 1.0)*cord*(1.0 - trunk)*dW167
              + 0.45*wW167.x*cv167*(1.0 - std)*wallZ;   // (...and the wire's lit line, lit as they are)
@@ -19245,6 +19266,11 @@ void main(){
        eye-bolt's catch there, the dead rods' lit edge and the wire's lit
        line) */
     col += (col*0.9 + (vec3(0.020, 0.016, 0.026) + eG167*0.03)*uGain)*mix(gGr167.y, gGr167.x, sL)*wDraw;
+    /* (repair 167n A: a wire's lit line is the share both sides hold; by a
+       lantern it takes the flame's own warm light over that (the lamps' light is
+       the warm one: the room's cool key has none), and away from them it is
+       as it was -- added, never a falloff) */
+    col += eG167*vec3(0.440, 0.285, 0.120)*min(gGr167.x, gGr167.y)*smoothstep(0.22, 0.60, eG167.r - eG167.b)*uGain*wDraw;
 #endif
   }
 #endif
