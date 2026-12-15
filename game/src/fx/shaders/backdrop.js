@@ -45983,6 +45983,15 @@ float wgOrrery(vec2 m, float seed, out float part){
   if (planets <= 0.0) part = 2.0;
   return min(min(wood, brass), planets);
 }
+#if MM_SH40
+/* (trim 170d, the link: the kennels' program draws four of these, 36 to 38
+   and 40, and asks for no other) */
+float wgNom(float shape){ return shape < 36.5 ? 1.45 : (shape < 37.5 ? 0.70 : (shape < 38.5 ? 1.72 : 1.55)); }
+float wgMirror(float shape, float seed){
+  vec2 c = shape < 36.5 ? vec2(2.71, 0.3) : (shape < 37.5 ? vec2(4.1, 0.3) : vec2(3.3, 0.6));   // (36's is wgKnSide)
+  return shape > 37.5 && shape < 38.5 ? 1.0 : (mmHash11(seed*c.x + c.y) < 0.5 ? -1.0 : 1.0);
+}
+#else
 float wgNom(float shape){
   if (shape > 41.5) return 1.60;
   if (shape > 40.5) return 1.92;
@@ -45996,6 +46005,7 @@ float wgMirror(float shape, float seed){
   if (shape > 39.5) return mmHash11(seed*3.3 + 0.6) < 0.5 ? -1.0 : 1.0;
   return 1.0;
 }
+#endif
 float gWgMem;
 /* the silhouette, in METRES */
 float wgField(vec2 m, vec2 msz, float shape, float seed){
@@ -48694,6 +48704,9 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
      drawn as  39       32          33        34            35
                36         37             38                  40
    0 means the shape is not one of these. */
+#if MM_SH40
+float wgU(float s){ return s < 39.5 ? 36.0 : (s < 40.5 ? 37.0 : (s < 41.5 ? 38.0 : 40.0)); }   // (trim 170d, the link: the kennels' own four; shapeField asks for 39 to 42 alone)
+#else
 float wgU(float s){
   if (s < 31.5) return 0.0;
   if (s < 32.5) return 39.0;
@@ -48709,6 +48722,7 @@ float wgU(float s){
   if (s < 43.5) return 41.0;
   return 42.0;
 }
+#endif
 #if MM_SH40
 float gWgU = 0.0;
 #endif
