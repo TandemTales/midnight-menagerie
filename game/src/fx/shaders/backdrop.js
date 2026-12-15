@@ -27683,7 +27683,7 @@ void main(){
       float rM153 = smoothstep(-0.45, 0.15, dot(w, L147)), rL153 = 0.72 + 0.28*rM153;
       float cM153 = dM153*smoothstep(0.15, 0.40, hM153)*smoothstep(0.72, 0.92, sM153)*rM153;
       float lE153 = 0.70 + 0.60*smoothstep(-0.0015, 0.0015, stU);
-      mass = mix(mass, vec3(mmLum(hay))*vec3(1.24, 0.98, 0.62)*rL153*mix(0.62*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),   /* (170 C: the mat between the stalks a warm middle value, a duller gold) */
+      mass = mix(mass, vec3(mmLum(hay))*vec3(1.34, 0.93, 0.50)*rL153*mix(0.46*aM153*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153),   /* (170 C: the mat between the stalks a warm middle value, a duller gold -- 170c B: a deep warm umber, see below) */
                        lE153*mix(1.45*sqrt(aM153)*(0.30 + 0.70*sM153)*(1.0 + 0.90*cM153), 1.90*clamp(sM153*aM153, 0.30, 1.10), stTop), stk),
                  dM153*(1.0 - stk*stTop*cM153));
       /* ---- ROUND 61 REPAIR 153d B: THE MAT MATTED, NEVER LIFTED ------------
@@ -30745,8 +30745,20 @@ void main(){
      a little over half the way, the matted straw between them as the
      flags are -- so a stalk in the lantern's light is old gold, not an
      ember) */
-  g134H = mix(min(alb/max(mmLum(alb), 1e-5), vec3(3.0)), vec3(1.22, 1.00, 0.50), 0.60*g147C)*1.05;
-  g134S = 0.72*(1.0 - g147C) + g147C*(0.45*(1.0 - g147K) + 0.50*g147K);
+  /* (ROUND 61 REPAIR 170c B -- survey 56's paired judges: survey 55's near
+     straw "warm separate strands with dark gaps between them", 170's "a
+     pale, milky yellow mat"; "warmer, denser and more orange". 170 C laid
+     the lamps on the stalks half in a dull old gold (0.50 of them, the gold
+     0.60 of the hue): a stalk now takes 0.15 of them in its own hue, pulled
+     a quarter toward a warmer gold (1.28, 0.96, 0.44), and the rest as the
+     lamps' own amber, so it is an orange-gold strand again, a twelfth over
+     its old value (below, at the 147f light) so its lit tip holds; between
+     the stalks the mat a deep warm umber (the 153 mat above, 0.62 -> 0.46 of
+     the hay, (1.24, 0.98, 0.62) -> (1.34, 0.93, 0.50)), so each strand
+     stands separate on a warm dark -- survey 55's, never black, never
+     beige) */
+  g134H = mix(min(alb/max(mmLum(alb), 1e-5), vec3(3.0)), vec3(1.28, 0.96, 0.44), 0.25*g147C)*1.05;
+  g134S = 0.72*(1.0 - g147C) + g147C*(0.45*(1.0 - g147K) + 0.15*g147K);
 #endif
   vec3 N = vec3(0.0, uIsCeiling > 0.5 ? -1.0 : 1.0, 0.0);
   vec3 V = normalize(uCamera - vWorld);
@@ -32567,6 +32579,7 @@ void main(){
     g134S = min(g134S*(1.0 + k147*(0.25*(1.0 - f147) - 0.36*f147)), 0.95);
     g134H = mix(g134H, vec3(1.12, 1.04, 0.94), 0.45*c147);
     col *= 1.0 + 0.17*k147*f147 - 0.28*c147;
+    col *= 1.0 + 0.08*g147C*g147K;   // (170c B: a stalk in the lamps' own amber a little over its old value, so its lit tip holds)
   }
   col = r134W(col);   // (round 61 repair 147c B: the floor's whole light laid in the slate's own hue -- see g134S)
   /* (round 61 repair 97: the kennels' near flags' joint and its lit/shadow
@@ -43393,6 +43406,20 @@ float wgTrussSD(vec2 m, vec2 msz, float yT, out float mem){
 float wgKnSide(float seed){ return mmHash11(seed*2.71 + 0.3) < 0.5 ? -1.0 : 1.0; }
 /* a convex quad a-b-c-d, counter-clockwise: the signed distance to its
    edges (exact on an edge, which is all a coverage ramp reads) */
+#if MM_SH40
+/* (trim 170c, the link: in the kennels' program its four edges taken in one
+   loop, so an edge is compiled once in each of its callers, not four times;
+   each edge's distance the same sum as before, and the least of the four) */
+float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
+  float s = 1e30;
+  for (int i = 0; i < 4; i++){
+    vec2 v0 = i == 0 ? a : (i == 1 ? b : (i == 2 ? c : d));
+    vec2 e = (i == 0 ? b : (i == 1 ? c : (i == 2 ? d : a))) - v0;
+    s = min(s, (e.x*(p.y - v0.y) - e.y*(p.x - v0.x))/length(e));
+  }
+  return -s;
+}
+#else
 float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
   vec2 e0 = b - a, e1 = c - b, e2 = d - c, e3 = a - d;
   float s0 = (e0.x*(p.y - a.y) - e0.y*(p.x - a.x))/length(e0);
@@ -43401,6 +43428,7 @@ float wgQuad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){
   float s3 = (e3.x*(p.y - d.y) - e3.y*(p.x - d.x))/length(e3);
   return -min(min(s0, s1), min(s2, s3));
 }
+#endif
 /* (round 28: a kennel is a BOX, and seen a little from the side it shows
    one: its side wall receding, and the far slope of its roof over it --
    "the doghouses are flat-coloured boxes", both judges) */
@@ -43425,11 +43453,13 @@ float wgKnStraw(vec2 k){
   return max(max(k.y - top*sqrt(1.0 - e*e), abs(x) - hw), -k.y);
 }
 float gKnSt138 = 1e3, gKnSi138 = 1e3, gKnRs138 = 1e3;
+float gKnBody = 1e3, gKnRoof = 1e3;   // (trim 170c, the link: the body and the roof as the field took them, for the paint)
 float wgKnSD(vec2 q){
   vec2 k = q - vec2(-0.16, 0.0);
   float body = mmBox(k - vec2(0.0, 0.470), vec2(0.600, 0.385), 0.008);
   float skid = mmBox(k - vec2(0.0, 0.040), vec2(0.560, 0.040), 0.006);
   float roof = wgTri(k - vec2(0.0, 0.810), 0.760, 0.500);
+  gKnBody = body; gKnRoof = roof;
   float bowl = min(wgEll(q - vec2(0.78, 0.075), vec2(0.150, 0.045)),
                    mmBox(q - vec2(0.78, 0.040), vec2(0.128, 0.040), 0.012));
   gKnSi138 = wgKnSideD(k); gKnRs138 = wgKnRoofS(k); gKnSt138 = wgKnStraw(k);
@@ -43490,9 +43520,14 @@ float fdCrease(float c, float a, float L, float px){
            - 0.40*clamp(c/0.007, 0.0, 1.0)*clamp((0.072 - c)/0.052, 0.0, 1.0)
            - 0.45*clamp(1.0 - (abs(c) - 0.0025)/(0.8*px), 0.0, 1.0));
 }
+/* (trim 170c, the link: and the bin's, the scoop's, the lead's distances,
+   the sack's line and its neck, which the paint measured again at the same
+   point, as gFd109) */
+float gFdBin = 1e3, gFdScH = 1e3, gFdSc = 1e3, gFdXr = 0.0, gFdNhw = 0.0, gFdNt = 0.0, gFdLead = 1e3;
 float wgFeedSD(vec2 m, float seed){
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
+  gFdBin = bin;
   /* (round 61 repair 126 B: the lid AJAR -- it hung above the bin edge-on,
      a stick in the air over a closed box. Resting on the back of the rim at
      the left, propped a hand's breadth open at the right on the scoop's
@@ -43502,14 +43537,17 @@ float wgFeedSD(vec2 m, float seed){
   float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);   // (126d: its underside, shown as it lifts)
   float lid = min(max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056)),
                   max(abs(b.x) - 0.355, max(0.570 - b.y, b.y - ly0)));
-  float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
+  gFdScH = wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012);
+  float scoop = min(gFdScH, mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
+  gFdSc = scoop;
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b: 0.42 -> 0.35, its free side inside the quad -- it was cut by it, a ruled edge)
   /* (round 61 repair 109: settled, leaning on the bin, gathered and tied,
      its top flared open, the twine's end hanging) */
   float xr = s.x - fdSackC(s.y);
   float hw = fdSackHW(s.y, step(0.0, xr));
   float sack = max(abs(xr) - hw, max(-s.y, s.y - 0.445));
-  float nk = max(abs(xr) - fdNeckHW(s.y), max(0.435 - s.y, s.y - fdNeckTop(xr)));
+  gFdXr = xr; gFdNhw = fdNeckHW(s.y); gFdNt = fdNeckTop(xr);
+  float nk = max(abs(xr) - gFdNhw, max(0.435 - s.y, s.y - gFdNt));
   vec2 tA = vec2(fdSackC(0.462) + 0.030, 0.462);
   float tl = wgSeg(s, tA, tA + vec2(0.038, -0.057), 0.0045);
   gFd109 = vec4(sack, nk, tl, hw);   // (repair 109b, the link: the paint takes these)
@@ -43517,30 +43555,31 @@ float wgFeedSD(vec2 m, float seed){
   vec2 l = m - vec2(-0.30, 0.0);
   float lead = abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010;
   lead = max(lead, -l.y);
+  gFdLead = lead;
   return min(min(min(bin, lid), scoop), min(sack, lead));
 }
 vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float ink){
   vec3 col = vec3(0.3)*E;
   vec2 b = m - vec2(-0.20, 0.0);
-  float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
+  float bin = gFdBin;   // (trim 170c: as wgFeedSD took it, and the scoop, the sack's line and neck and the lead below)
   float ly0 = 0.584 + 0.105*(b.x + 0.38)/0.76;   // (repair 126 B: the lid ajar, its underside)
   float uT = 0.020*clamp((b.x + 0.38)/0.76, 0.0, 1.0);
   float lid = max(abs(b.x) - 0.385, max(ly0 - uT - b.y, b.y - ly0 - 0.056));
-  float scoop = min(wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012), mmBox(b - vec2(0.06, 0.585), vec2(0.06, 0.030), 0.010));
+  float scoop = gFdSc;
   vec2 s = m - vec2(0.35, 0.0);   // (repair 109b)
   /* (round 61 repair 109) the sack's outline, as the field draws it */
   /* (repair 109b, the link: the sack's, its neck's and its twine's
      distances and its half-width as the field took them a moment ago with
      the same m -- gFd109, as the bales' gYdD -- not worked out again) */
   float t9 = s.y;
-  float xr9 = s.x - fdSackC(t9);
+  float xr9 = gFdXr;
   float hw9 = gFd109.w;
   float sack = gFd109.x;
-  float nhw9 = fdNeckHW(t9), nt9 = fdNeckTop(xr9);
+  float nhw9 = gFdNhw, nt9 = gFdNt;
   float neck = gFd109.y;
   float tail = gFd109.z;
   vec2 l = m - vec2(-0.30, 0.0);
-  float lead = max(abs(wgEll(l - vec2(0.0, 0.022), vec2(0.17, 0.034))) - 0.010, -l.y);
+  float lead = gFdLead;
   float clip = mmBox(l - vec2(0.17, 0.024), vec2(0.022, 0.010), 0.004);
   /* the bin: deal boards across it, each its own value, two iron straps,
      its inside dark under the lid with the meal pale in it */
@@ -43658,7 +43697,7 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   float hu2 = clamp(dot(b - vec2(0.10, 0.56), vec2(-0.874, 0.486))/0.012, -1.0, 1.0);
   vec3 scC = mix(vec3(0.66, 0.50, 0.31)*E*1.60*(0.78 + 0.40*clamp(hu2*(0.49 - 0.87*kx), -1.0, 1.0)),
                  vec3(0.55, 0.56, 0.58)*E*1.4*(0.7 + 0.4*smoothstep(-0.01, 0.01, kx*(b.x - 0.06))),
-                 step(0.0, wgSeg(b, vec2(0.10, 0.56), vec2(0.20, 0.74), 0.012)));
+                 step(0.0, gFdScH));
   col = mix(col, scC, onSc);
   gWgShade = mix(gWgShade, 1.0, onSc);
   ink = max(ink, mmInkP(scoop, px, 1.0)*0.8);
@@ -43705,12 +43744,21 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
   /* the creases: three from the tie, fanning down over the shoulders, and
      one where it has slumped and folded over on the flags */
   vec2 r9 = s - vec2(fdSackC(0.44), 0.44);
-  float fold9 = 1.0 + fdCrease(-0.500*r9.x + 0.866*r9.y, -0.866*r9.x - 0.500*r9.y, 0.15, px)
-                    + fdCrease(-0.993*r9.x + 0.122*r9.y, -0.122*r9.x - 0.993*r9.y, 0.19, px)
-                    + fdCrease( 0.790*r9.x + 0.613*r9.y,  0.613*r9.x - 0.790*r9.y, 0.14, px);
-  fold9 *= 1.0 + fdCrease(t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)), 0.5 - abs(u9 - 0.45)*1.9, 1.0, px);
+  /* (trim 170c, the link: the five creases taken in one loop, each with its
+     own line and length, so fdCrease is compiled once, not five times; they
+     are summed and multiplied as before, in the same order) */
+  float fc0 = 0.0, fc1 = 0.0, fc2 = 0.0, fc3 = 0.0, fc4 = 0.0;
+  for (int i = 0; i < 5; i++){
+    vec4 cf = i == 0 ? vec4(-0.500, 0.866, -0.866, -0.500) : (i == 1 ? vec4(-0.993, 0.122, -0.122, -0.993) : vec4(0.790, 0.613, 0.613, -0.790));
+    float cc = i < 3 ? cf.x*r9.x + cf.y*r9.y : (i == 3 ? t9 - (0.125 + 0.060*(u9 - 0.35)*(u9 - 0.35)) : t9 - cY9);
+    float ca = i < 3 ? cf.z*r9.x + cf.w*r9.y : (i == 3 ? 0.5 - abs(u9 - 0.45)*1.9 : 0.5 - 0.5*abs(u9));
+    float fk = fdCrease(cc, ca, i == 0 ? 0.15 : (i == 1 ? 0.19 : (i == 2 ? 0.14 : 1.0)), px);
+    if (i == 0) fc0 = fk; else if (i == 1) fc1 = fk; else if (i == 2) fc2 = fk; else if (i == 3) fc3 = fk; else fc4 = fk;
+  }
+  float fold9 = 1.0 + fc0 + fc1 + fc2;
+  fold9 *= 1.0 + fc3;
   /* (109b) and the belly's fold over its pooled foot */
-  fold9 *= 1.0 + fdCrease(t9 - cY9, 0.5 - 0.5*abs(u9), 1.0, px);
+  fold9 *= 1.0 + fc4;
   /* the weave: threads across on the surface (crowding at the turn) and
      round it, bowed over the belly */
   /* (ROUND 61 REPAIR 109c C -- both of survey 34's pair judges, in the
@@ -43795,7 +43843,23 @@ vec3 wgFeedPaint(vec2 m, float seed, float px, float E, float kx, inout float in
             a three-legged stool stacked with folded towels.
    Dealt by hand only. Metres from the foot of its axis; m is not mirrored
    (the quad's own mirror is applied here, by seed). */
+#if MM_SH40
+/* (trim 170c, the link: in the kennels' program the drawing's scale and its
+   mirror are read once a pixel. wgField takes wgNom and wgMirror and keeps
+   them here; wgPaint reads the same two numbers back rather than inlining
+   both again, and the yard's own mirror, ydMir, IS wgMirror's for the yard
+   (the same hash of the same seed, and the yard is the only drawing that
+   asks for it), so its five readings in the field and the paint are this
+   one. Every pixel that reads them is a drawing's, and shapeField drew it
+   first. Not where the bath hall's stool, 32, is compiled in too: that
+   draws the wash corner under its own mirror) */
+float gWgNom = 1.0, gWgMir = 1.0;
+#endif
+#if MM_SH40 && MM_SH32 == 0
+float ydMir(float seed){ return gWgMir; }
+#else
 float ydMir(float seed){ return mmHash11(seed*4.1 + 0.3) < 0.5 ? -1.0 : 1.0; }
+#endif
 /* the trough: its front, its top (the far rim drawn over it), its ends */
 float ydTroughF(vec2 t){ return wgQuad(t, vec2(-0.70, 0.30), vec2(0.70, 0.30), vec2(0.76, 0.50), vec2(-0.76, 0.50)); }
 float ydTroughT(vec2 t){ return wgQuad(t, vec2(-0.76, 0.50), vec2(0.76, 0.50), vec2(0.70, 0.60), vec2(-0.70, 0.60)); }
@@ -43997,11 +44061,35 @@ float ydTroughSD(vec2 m, float seed){
 /* (round 61 repair 150 -- survey 44's judge 2: "each bale's outline is a
    clean rectangle with rounded corners". Pressed square: its corners a
    stalk's breadth round, not a hand's) */
+/* ---- ROUND 61 REPAIR 170c A: A BALE PULLED IN BY ITS TWINE -----------------
+   Survey 56's weakest-judge 1, the kennels' near bales: "crisp textured
+   cardboard boxes with straps ... their edges are dead straight around soft
+   texture". A pressed bale is held by its twine: at each cord the straw is
+   pulled down into the bite, and between two it swells up against the
+   cords. The top's line (the front's top arris and, swept back with it, the
+   top's back edge on the dark behind) dips into each twine's bite (20 mm,
+   over a hand's width) and swells between two (15 mm at the span's middle);
+   the corners stand as they were, and the far end's edge swells out a
+   little at its middle (10 mm) as a cut end does. ydBaleBg is the top's
+   offset at x along the bale, the paint's arrises follow it */
+float ydBaleBg(float x, float L){
+  float tc = L < 0.44 ? 0.22 : 0.24;   // (the twine, as the paint's twC)
+  float ax = abs(x);
+  float sw = ax < tc ? cos(1.5708*ax/tc) : sin(3.1416*clamp((ax - tc)/(L - tc), 0.0, 1.0));
+  return 0.015*sw - 0.020*(1.0 - smoothstep(0.0, 0.045, abs(ax - tc)));
+}
 float ydBaleF(vec2 r, float L, float H){ return mmBox(r - vec2(0.0, H*0.5), vec2(L, H*0.5), 0.028); }
 float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
   vec2 r = p - o;
   vec2 off = vec2(D*0.9, D);
-  float fr = ydBaleF(r, L, H);
+  /* (170c A, the link: the top's line and the far end's swell read once, at
+     the pixel's own place on the front -- swept back along the depth as the
+     paint's arris and the twine are -- and the box searched at that height
+     and length, where each of the search's looks took it again) */
+  float yn = clamp(r.y/H, 0.0, 1.0);
+  float hB = H + ydBaleBg(r.x - 0.9*max(r.y - H, 0.0), L);
+  float lB = L + 0.040*yn*(1.0 - yn)*step(r.x, 0.0);
+  float fr = ydBaleF(r, lB, hB);
   float d = fr;
   /* (round 61 repair 100, judge 1: "a lighter flat frame around a darker
      inset front face reads slightly like a crate panel". Inside the front,
@@ -44015,24 +44103,25 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
        step, not two; the search ends where it did to a few microns) */
     float a = 0.0, b = 1.0;
     float m1 = 0.382, m2 = 0.618;
-    float f1 = ydBaleF(r - off*m1, L, H), f2 = ydBaleF(r - off*m2, L, H);
+    float f1 = ydBaleF(r - off*m1, lB, hB), f2 = ydBaleF(r - off*m2, lB, hB);
     for (int i = 0; i < 2; i++){
       bool lt = f1 < f2;
       if (lt) b = m2; else a = m1;
       float nm = lt ? a + (b - a)*0.382 : a + (b - a)*0.618;
-      float fn = ydBaleF(r - off*nm, L, H);
+      float fn = ydBaleF(r - off*nm, lB, hB);
       float om1 = m1, of1 = f1;
       m1 = lt ? nm : m2; f1 = lt ? fn : f2;
       m2 = lt ? om1 : nm; f2 = lt ? of1 : fn;
     }
     if (f1 < f2) b = m2; else a = m1;
-    d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), L, H)), ydBaleF(r - off, L, H));
+    d = min(min(fr, ydBaleF(r - off*((a + b)*0.5), lB, hB)), ydBaleF(r - off, lB, hB));
   } else if (fr > 0.0) d = fr - length(off);
   /* which face: the front, the top (over it), or the end (beside it) */
   face = fr < 0.0 ? 0.0 : ((r.y - H) > (r.x - L)*(D/(D*0.9)) - 0.02 ? 1.0 : 2.0);
   return d;
 }
 float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
+float gYdB0 = 1e3;   // (170c A: and the bottom one's, for the joint between the two)
 vec2 gYdFr = vec2(1.0, 0.0);   // (repair 161 A: the straw end standing out of a bale's edge here -- its tone, how far out along it)
 /* (round 61 repair 161 A: the wash room's bales' quad stands 1.00 m, not
    0.85, so its top bale's back edge and the straw ends out of it are not cut
@@ -44057,10 +44146,15 @@ vec2 ydCrsB(float i, float xn, float sg, float sgI, float sB){
 }
 float ydBalesSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
-  float f0, f1;
-  float b0 = ydBale(p, vec2(-0.20, 0.0), 0.46, 0.36, 0.13, f0);
-  float b1 = ydBale(p, vec2(0.08, 0.44), 0.42, 0.34, 0.12, f1);
-  gYdB1 = b1;
+  /* (trim 170c, the link: the two bales' forms taken in one loop, each
+     with its own place and size, so the form is compiled once, not twice) */
+  float f0, f1, b0, b1;
+  for (int k = 0; k < 2; k++){
+    float fk;
+    float bk = ydBale(p, k == 0 ? vec2(-0.20, 0.0) : vec2(0.08, 0.44), k == 0 ? 0.46 : 0.42, k == 0 ? 0.36 : 0.34, k == 0 ? 0.13 : 0.12, fk);
+    if (k == 0) { b0 = bk; f0 = fk; } else { b1 = bk; f1 = fk; }
+  }
+  gYdB1 = b1; gYdB0 = b0;
   /* the stalks standing out of every edge, a stalk's scale, not a tear */
   float fz = (mmNoise(p*vec2(160.0, 70.0) + seed) - 0.5)*0.010 + (mmNoise(p*24.0 + seed) - 0.5)*0.006;
   float bale = min(b0, b1) + fz;
@@ -44300,10 +44394,12 @@ float gYdWD = 1e3, gYdWPt = 0.0;
    up its own front -- ydWashSD for ydWashPaint) */
 float gTw111I = 0.0, gTw111V = 0.0;
 #endif
+float gYdWRim = 1e3;
 float ydWashSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   vec2 b = p - vec2(-0.42, 0.0);
-  float pail = min(ydPail(b), wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.040)));
+  gYdWRim = wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.040));   // (trim 170c: the paint's rim, as taken here)
+  float pail = min(ydPail(b), gYdWRim);
   float hdl = max(abs(wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.17))) - 0.008, 0.30 - b.y);
   float brush = mmBox(b - vec2(0.05, 0.37), vec2(0.10, 0.028), 0.014);
   vec2 s = p - vec2(0.28, 0.0);
@@ -44699,7 +44795,11 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        inset front face" -- the front box's rounded corner left a lighter
        quarter-round of the top and the end showing inside the arrises. The
        long face runs to its two straight arrises; the silhouette is as it was) */
-    face *= 1.0 - step(part, 19.5)*step(o.x, bL)*step(o.y, bH);
+    /* (170c A: the top's arris where the form puts it, pulled into each
+       twine's bite and swelling between two -- for a pixel over the top,
+       its place swept back along the bale's depth, as the twine is) */
+    float bHw = bH + ydBaleBg(o.x - max(o.y - bH, 0.0)*0.9, bL);
+    face *= 1.0 - step(part, 19.5)*step(o.x, bL)*step(o.y, bHw);
     /* (round 61 repair 97 -- survey 30, both judges: "rounded boxes with a
        repeating worm texture and two dark strap lines: no straw ends, no
        loose wisps, no lit/shadow side". The pumpkin grounds' bale's
@@ -44888,11 +44988,18 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        and away from the key on the front); past the groove the straw bulging out of the
        bite, its crown turned up to the lamps; over the top arris the arris
        itself drawn in with it and the bulge following it round) */
-    float hwT = 0.0085;
+    /* (ROUND 61 REPAIR 170c A -- survey 56's weakest-judge 1: "boxes with
+       straps", wanting "twine that cuts in and pinches the bale". A sisal
+       cord, not a strap: 12 mm across where it was 17, in the same groove,
+       sunk in it; and on the front, at the top of one course in four, the
+       straw of that course's lip swelling out over it, the cord lost under
+       it for a stalk's length -- its groove's shade there too) */
+    float hwT = 0.0060;
     float tw = twx - hwT;
+    float twO = step(face, 0.5)*step(0.74, fract(bi*0.618 + sB*0.37 + 0.5*step(0.0, tx0)))*smoothstep(0.58, 0.80, bf);
     float sd0 = abs(tx0) - twC;
     float gW = max(0.0045, 2.0*pxs);
-    float grv = (1.0 - smoothstep(0.0, gW, tw))*step(0.0, tw);
+    float grv = (1.0 - smoothstep(0.0, gW, tw))*step(0.0, tw)*(1.0 - twO);
     float lwS = face > 0.5 && face < 1.5 ? step(0.0, sign(tx0)*sd0) : step(0.0, -kk*sign(tx0)*sd0);
     float bul = smoothstep(0.6*gW, gW + 0.003, tw)*(1.0 - smoothstep(gW + 0.006, gW + 0.032, tw));
     float bulK = bul*(1.0 - 0.55*lwS);
@@ -44969,7 +45076,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        missing. Drawn as the top's long ones are: its upper pen lit, its lower
        its shade, laid over the stalks under it) */
     {
-      vec2 aA = o - vec2(bL, bH);
+      vec2 aA = o - vec2(bL, bHw);   // (170c A: off the arris where the form draws it)
       float tSd = dot(aA, vec2(0.669, 0.743));   // (up the side arris, from the near corner)
       float sdA = step(0.0, tSd);
       float tA = mix(aA.x, tSd, sdA);
@@ -45082,7 +45189,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          them, and the arris over it lifted less: so it reads as straw swelling
          out of the bite, never a spot of glare) */
       float bS = bulK*(0.30 + 0.70*ltT*(1.0 - dkT)*nsT);   // (150i B: along the loose stalks)
-      tS *= 1.0 + 0.30*mmInkP(o.y - bH - 1.5*pxs - 0.005*pinG, pxs, 1.6)*(1.0 + 0.8*bS);
+      tS *= 1.0 + 0.30*mmInkP(o.y - bHw - 1.5*pxs, pxs, 1.6)*(1.0 + 0.8*bS);   // (170c A: on the arris the form draws, its dip in the bite)
       tS *= (1.0 + 0.36*bS)*(1.0 - 0.55*grv);
       /* (150d D: the top the lit plane, a clear step over the front -- on the
          lit colour, raised, never the front dimmed to make the step) */
@@ -45171,11 +45278,17 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float lD = length(vec2(dot(dv, ea), dot(dv, vec2(-ea.y, ea.x))*(1.0 + 0.35*fract(hh.y*9.7))));
       float cl = 0.6*mmHash11(floor(cxE*0.34) + floor(ry*0.5)*7.0 + bi*3.0 + seed)
                + 0.4*mmHash11(floor(cxE*0.15 + 0.5) + floor(ry*0.25)*5.0 + bi*1.7 + seed*1.3);
-      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.04 + 0.80*cl*cl, fract(hh.y*11.7));
+      /* (ROUND 61 REPAIR 170c A -- survey 56's weakest-judge 1: "cut ends on
+         the end faces as a stippled field of tiny lit dots with dark holes
+         between". The field a mass of stalk ends, bunched still but its bare
+         patches the fewer (0.80 -> 0.50 of the clump's hash), the least of
+         them a lit dot the more often (0.55 -> 0.35), and each ring's lit rim
+         a step brighter on the lit colour (below) -- lifted, nothing darker) */
+      float onD = clamp(0.5 - (lD - rP)/pxs, 0.0, 1.0)*stR*step(0.04 + 0.50*cl*cl, fract(hh.y*11.7));
       float sE = dv.y/max(lD, 1e-5);   // (round the ring: +1 toward the lamps above)
       float rW = max(0.9*pxs, 0.30*rP);
       float lpE = clamp(1.0 - abs(lD - rP + 0.5*rW)/rW, 0.0, 1.0)*(0.55 + 0.45*smoothstep(-0.8, 0.6, sE));
-      lpE = mix(lpE, step(0.55, fract(hh.x*13.9)), 1.0 - smoothstep(1.1*pxs, 1.8*pxs, rP));   // (a dot)
+      lpE = mix(lpE, step(0.35, fract(hh.x*13.9)), 1.0 - smoothstep(1.1*pxs, 1.8*pxs, rP));   // (a dot)
       /* (150c C -- judge 1 of repair 150b: the pores clearer, less brown
          mottle. Each hollow one dark, its lip turning up sharp out of it,
          where its value ramped across it as a soft blot; the lit rim on the
@@ -45216,7 +45329,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       c = mix(c, hay*1.02*vec3(1.06, 0.94, 0.74)*(1.00 + 0.40*hR2), onR);
       /* (and on the lit colour, past the prop's ceiling, which pressed the
          old rim to one value -- so each end is its own brightness) */
-      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + (0.26 + 0.44*fract(hh.y*3.7))*lpE*onD, onX);
+      gWgShade = mix(1.0, 1.0 + 0.40*onR*hR2 + (0.60 + 0.70*fract(hh.y*3.7))*lpE*onD, onX);
     }
     /* (150j A: a long stalk off the top lying out over the front's or the
        end's fringe -- lit as the top's are, on the lit colour, its shade pen
@@ -45227,24 +45340,34 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* the top bale's shadow on the bottom one's top, and the bottom one's
        front darker where the top one overhangs it */
     if (!top && face > 0.5 && face < 1.5) c *= 0.45 + 0.55*smoothstep(-0.40, -0.05, p.x - 0.08 + 1.2*(p.y - 0.36));
+    /* (ROUND 61 REPAIR 170c A -- survey 56's weakest-judge 1: "no darks
+       between or inside them", wanting "a dark joint between the bales".
+       Where the top bale sits on the bottom one, the crease between the two
+       along the line they meet (the two bales' distances alike, gYdB0 and
+       gYdB1, within 22 mm): the bottom one's top and the top one's front
+       both going down into it, deepest on the line -- a warm dark of straw in
+       its own shade, never black; nothing cast on the flags) */
+    float jn = 1.0 - smoothstep(0.0, 0.022, abs(gYdB1 - gYdB0));
+    jn *= (!top && face > 0.5 && face < 1.5) || (top && face < 0.5) ? 1.0 : 0.0;
+    c *= 1.0 - 0.72*jn*jn*onX;
     /* the twine: pale sisal, a dark line each side where it bites into the
        straw, its twist catching the lamp, and its shadow on the straw on
        the side away from the key */
     float onBl = step(face, 1.5)*step(part, 19.0);
-    float onT = clamp(0.5 - tw/pxs, 0.0, 1.0)*onBl;
+    float onT = clamp(0.5 - tw/pxs, 0.0, 1.0)*onBl*(1.0 - twO);
     float twSh = (1.0 - smoothstep(0.0, 0.016, tw))*step(0.0, tw)*step(0.0, -kk*sign(tx0)*sd0);
     c *= 1.0 - 0.34*twSh*onBl;
     vec3 sis = vec3(0.70, 0.58, 0.38)*E*2.45*(face > 0.5 ? 1.12 : 0.92)*(0.86 + 0.20*smoothstep(-1.0, 1.0, kk*o.x/bL));
     sis *= 0.80 + 0.32*step(0.5, fract(o.y*36.0 + tx0*12.0))*mmLod(0.028, pxs);
     /* (repair 150: lit on its top -- where it bends over the arris onto the
        top it catches the lamps) */
-    sis *= 1.0 + 0.45*clamp(3.0 - abs(o.y - bH)/pxs, 0.0, 1.0);
+    sis *= 1.0 + 0.45*clamp(3.0 - abs(o.y - bHw)/pxs, 0.0, 1.0);
     /* (150c C: the cord ROUND -- its far side in shade, a lit line along it
        a little in from its key-side edge, as a twisted cord turns) */
     float wv = clamp((face > 0.5 ? -1.0 : sign(kk))*sign(tx0)*sd0/hwT, -1.0, 1.0);
     sis *= 0.80 + 0.46*smoothstep(-1.0, 0.5, wv) + 0.36*(1.0 - smoothstep(0.0, 0.45, abs(wv - 0.40)));
     c = mix(c, sis, onT);
-    ink = max(ink, mmInkP(tw, pxs, 1.0)*0.80*onBl*onX);
+    ink = max(ink, mmInkP(tw, pxs, 1.0)*0.80*onBl*onX*(1.0 - twO));
     /* the heap at their foot: loose stalks lying every way, each lit along
        its upper side with its own shadow under it, over the deeper gold of
        the straw beneath -- drawn, never a cut-out */
@@ -45298,7 +45421,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        only along its own arris -- the front's top edge ran on across the end
        as a ruled line, the frame judge 1 saw) */
     float b1 = gYdB1;
-    float eF = min(abs(o.y - bH) + step(bL, o.x), abs(o.x - bL) + step(bH, o.y));
+    float eF = min(abs(o.y - bHw) + step(bL, o.x), abs(o.x - bL) + step(bHw, o.y));
     ink = max(ink, mmInkP(eF, px, 1.0)*0.60*onX*step(part, 19.0)*step(o.y, bH + 0.14)*(1.0 - xLt));
     ink = max(ink, mmInkP(b1, px, 1.2)*0.85*step(part, 19.0));
     ink = max(ink, seamL*0.22*lodB*onX*step(face, 0.5)*step(part, 19.0));
@@ -45321,7 +45444,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   vec3 c = vec3(0.3)*E;
   vec2 b = p - vec2(-0.42, 0.0);
   vec2 s = p - vec2(0.28, 0.0);
-#if MM_SH32
+#if MM_SH32 || MM_SH40
   /* (round 61 repair 111, the link budget: in the bath hall's program the
      pail's spangle and the stool's grain from ONE noise tap, each at its own
      scale -- the same values as their two taps gave) */
@@ -45331,13 +45454,17 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     /* galvanised: a cool grey drum, its spangle, its hoops, the rim lit */
     float rnd = wgRound(clamp(b.x/0.16, -1.0, 1.0));
     c = vec3(0.56, 0.58, 0.60)*E*1.45*(0.45 + 0.70*rnd)*(1.0 + 0.30*kk*clamp(b.x/0.16, -1.0, 1.0));
-#if MM_SH32
+#if MM_SH32 || MM_SH40   /* (trim 170c, the link: the kennels' program too) */
     c *= 0.90 + 0.18*nz111;
 #else
     c *= 0.90 + 0.18*mmNoise(b*60.0);
 #endif
     c *= 1.0 - 0.30*(1.0 - smoothstep(0.0, px + 0.004, abs(abs(b.y - 0.15) - 0.10)));
+#if MM_SH40
+    float rim = gYdWRim;   // (trim 170c, the link: as ydWashSD took it)
+#else
     float rim = wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.040));
+#endif
     c = mix(c, vec3(0.07, 0.10, 0.12)*E, step(wgEll(b - vec2(0.0, 0.302), vec2(0.140, 0.028)), 0.0));
     ink = max(ink, mmInkP(rim, px, 1.0)*0.8);
 #if MM_SH32
@@ -45370,7 +45497,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
   }
   if (part > 1.5 && part < 2.5) c = vec3(0.50, 0.32, 0.16)*E*1.35*(0.8 + 0.3*step(b.y, 0.36));
   if (part > 2.5 && part < 3.5) {
-#if MM_SH32
+#if MM_SH32 || MM_SH40
     float gr = nz111;
 #else
     float gr = mmNoise(vec2(s.x*4.0, s.y*50.0) + seed);
@@ -45482,23 +45609,37 @@ float wgBkSD(vec2 q0){
 }
 
 /* ── 38 THE GROOMING TABLE ────────────────────────────────────────────── */
+/* (trim 170c, the link: the parts the paint draws again -- the mat, the
+   arm, its loop, the brush, the comb, the towel and the pail -- kept as the
+   field took them, for this pixel; wgPaint reads them back rather than
+   measuring the same boxes at the same point a second time) */
+float gGtMat = 1e3, gGtArm = 1e3, gGtLoop = 1e3, gGtBr = 1e3, gGtComb = 1e3, gGtTw = 1e3, gGtPl = 1e3;
 float wgGtSD(vec2 q){
   float d = mmBox(q - vec2(0.0, 0.810), vec2(0.620, 0.030), 0.008);
-  d = min(d, mmBox(q - vec2(0.0, 0.852), vec2(0.590, 0.012), 0.004));
+  gGtMat = mmBox(q - vec2(0.0, 0.852), vec2(0.590, 0.012), 0.004);
+  d = min(d, gGtMat);
   float t0;
   d = min(d, wgSegT(vec2(abs(q.x), q.y), vec2(0.50, 0.79), vec2(0.58, 0.02), 0.032, 0.024, t0));
   d = min(d, mmBox(q - vec2(0.0, 0.26), vec2(0.54, 0.018), 0.004));
   /* the grooming arm and its loop */
-  d = min(d, mmBox(q - vec2(-0.54, 1.24), vec2(0.022, 0.40), 0.006));
-  d = min(d, mmBox(q - vec2(-0.34, 1.62), vec2(0.21, 0.020), 0.006));
-  d = min(d, abs(wgEll(q - vec2(-0.14, 1.40), vec2(0.060, 0.170))) - 0.011);
+  float arA = mmBox(q - vec2(-0.54, 1.24), vec2(0.022, 0.40), 0.006);
+  float arB = mmBox(q - vec2(-0.34, 1.62), vec2(0.21, 0.020), 0.006);
+  gGtArm = min(arA, arB);
+  d = min(d, arA);
+  d = min(d, arB);
+  gGtLoop = abs(wgEll(q - vec2(-0.14, 1.40), vec2(0.060, 0.170))) - 0.011;
+  d = min(d, gGtLoop);
   d = min(d, mmBox(q - vec2(-0.14, 1.585), vec2(0.010, 0.030), 0.003));
   /* brushes and a comb on the mat, a towel over its end */
-  d = min(d, mmBox(q - vec2(0.10, 0.895), vec2(0.090, 0.032), 0.014));
-  d = min(d, mmBox(q - vec2(0.30, 0.878), vec2(0.070, 0.015), 0.004));
-  d = min(d, mmBox(q - vec2(0.56, 0.72), vec2(0.075, 0.170), 0.010));
+  gGtBr = mmBox(q - vec2(0.10, 0.895), vec2(0.090, 0.032), 0.014);
+  d = min(d, gGtBr);
+  gGtComb = mmBox(q - vec2(0.30, 0.878), vec2(0.070, 0.015), 0.004);
+  d = min(d, gGtComb);
+  gGtTw = mmBox(q - vec2(0.56, 0.72), vec2(0.075, 0.170), 0.010);
+  d = min(d, gGtTw);
   /* the pail under it */
   float pl = max(abs(q.y - 0.12) - 0.12, abs(q.x - 0.18) - (0.12 + 0.03*(q.y/0.24)));
+  gGtPl = pl;
   d = min(d, pl);
   d = min(d, max(abs(length(q - vec2(0.18, 0.24)) - 0.13) - 0.007, 0.24 - q.y));
   return d;
@@ -45766,17 +45907,22 @@ float wgZtTap(vec2 q){
   return min(min(min(p, neck), nose), min(hd, clip));
 }
 float gZtTp138 = 1e3;   // (round 61 repair 138, the link budget: the tap's distance as the field took it)
+/* (trim 170c, the link: and the body, the rim, the trestle's bar and the
+   brush, which the paint measured again at the same point) */
+float gZtBody = 1e3, gZtRim = 1e3, gZtBar = 1e3, gZtBrush = 1e3;
 float wgZtSD(vec2 q){
   /* the tub: oval, galvanised, its rolled rim and drop handles, on a trestle */
   float xs = abs(q.x) - 0.08*clamp((q.y - 0.50)/0.36, 0.0, 1.0);
   float body = mmBox(vec2(xs, q.y - 0.680), vec2(0.600, 0.190), 0.12);
   float rim = wgEll(q - vec2(0.0, 0.870), vec2(0.705, 0.085));
+  gZtBody = body; gZtRim = rim;
   float hnd = abs(wgEll(vec2(abs(q.x) - 0.74, q.y - 0.80), vec2(0.060, 0.050))) - 0.012;
   float t0;
   float leg = wgSegT(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.58, 0.02), 0.030, 0.024, t0);
   leg = min(leg, wgSegT(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028, 0.022, t0));
   float bar = mmBox(q - vec2(0.0, 0.505), vec2(0.66, 0.030), 0.006);
   float brush = mmBox(q - vec2(-0.30, 0.975), vec2(0.100, 0.028), 0.012);
+  gZtBar = bar; gZtBrush = brush;
   gZtTp138 = wgZtTap(q);
   return min(min(min(body, rim), min(hnd, leg)), min(min(bar, brush), gZtTp138));
 }
@@ -45870,9 +46016,16 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
 #if MM_SH38
   if (shape > 34.5 && shape < 35.5) return wgTrussSD(m, msz, seed, gWgMem);
 #endif
+#if MM_SH40
+  gWgNom = wgNom(shape); gWgMir = wgMirror(shape, seed);   // (trim 170c: kept for wgPaint and ydMir)
+  float sc = msz.y/gWgNom;
+  vec2 q = m/sc;
+  q.x *= gWgMir;
+#else
   float sc = msz.y/wgNom(shape);
   vec2 q = m/sc;
   q.x *= wgMirror(shape, seed);
+#endif
   /* (round 45: the side of a crate the lens sees -- lcCrate) */
 #if MM_SH40 == 0
   /* (round 61 repair 113, the link budget: the kennels' program draws only
@@ -46039,9 +46192,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   }
 #endif
 
+#if MM_SH40
+  float sc = msz.y/gWgNom;   // (trim 170c: as wgField read them, a moment ago, for this pixel)
+  vec2 q = m/sc;
+  float mir = gWgMir;
+#else
   float sc = msz.y/wgNom(shape);
   vec2 q = m/sc;
   float mir = wgMirror(shape, seed);
+#endif
   q.x *= mir;
   float qpx = px/sc;
   float kq = kx*mir;                                   // the key's side, in q
@@ -46914,6 +47073,19 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   }
 #endif
 
+#if MM_SH39 && MM_SH41 && MM_SH42
+  /* (trim 170c, the link, as repair 125's: the kennel, the grooming table
+     and the tub are never the same pixel, so the table's grain and the
+     tub's spangle and suds are taken from the kennel's own two taps, each at
+     its own scale -- the same values their three taps gave. Not the yard's
+     pixels, which take neither) */
+  float nz170A = 0.0, nz170B = 0.0;
+  if (shape < 36.5 || shape > 37.5) {
+    vec2 k0 = q - vec2(-0.16, 0.0);
+    nz170A = mmNoise(shape < 36.5 ? vec2(k0.x*9.0, k0.y*2.2) + seed*7.0 : (shape < 38.5 ? vec2(q.x*2.0, q.y*24.0) + seed : q*40.0 + seed));
+    nz170B = mmNoise(shape < 36.5 ? vec2(k0.x*20.0, k0.y*3.0) + seed : q*vec2(26.0, 60.0) + seed*3.0);
+  }
+#endif
 #if MM_SH39
   if (shape < 36.5) {
     /* ---- THE KENNEL ---- */
@@ -46947,14 +47119,22 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     vec3 paint = pk < 0.36 ? vec3(0.50, 0.13, 0.09) : (pk < 0.68 ? vec3(0.12, 0.33, 0.17)
                : vec3(0.13, 0.25, 0.44));
     vec3 trim  = vec3(0.74, 0.70, 0.60);
+#if MM_SH41 && MM_SH42
+    float wear = nz170A;
+#else
     float wear = mmNoise(vec2(k.x*9.0, k.y*2.2) + seed*7.0);
+#endif
     float chalk = smoothstep(0.40, 0.85, wear)*smoothstep(0.15, 0.70, k.y);   // (the frame budget: the weather's own tap)
     paint = mix(paint, vec3(mmLum(paint))*1.55 + paint*0.25, chalk*0.34);
     vec3 board = paint*E*1.35*(0.80 + 0.30*wear);
     /* the GRAIN of the deal under the paint: fine dark streaks up each
        board, wandering, and a knot here and there showing through */
     {
+#if MM_SH41 && MM_SH42
+      float gx = k.x*110.0 + 3.0*sin(k.y*7.0 + seed) + 1.5*nz170B;
+#else
       float gx = k.x*110.0 + 3.0*sin(k.y*7.0 + seed) + 1.5*mmNoise(vec2(k.x*20.0, k.y*3.0) + seed);
+#endif
       float gl = smoothstep(0.30, 0.0, abs(fract(gx) - 0.5))*mmLod(1.0/110.0, qpx);
       board *= 1.0 - 0.16*gl;
       vec2 kn = vec2(fract((k.x + 0.6)/0.108) - 0.5, fract(k.y*2.7 + mmHash11(floor((k.x + 0.6)/0.108) + seed)*3.0) - 0.5);
@@ -47021,8 +47201,8 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float onBd = step(0.06, cbx)*step(k.y, 0.855)*step(0.08, k.y);
       col *= 1.0 + onBd*(0.22*smoothstep(0.16, 0.02, bf) - 0.30*smoothstep(0.80, 0.97, bf));
     }
-    float body = mmBox(k - vec2(0.0, 0.470), vec2(0.600, 0.385), 0.008);
-    float roof = wgTri(k - vec2(0.0, 0.810), 0.760, 0.500);
+    float body = gKnBody;   // (trim 170c, the link: as wgKnSD took them)
+    float roof = gKnRoof;
     float gable = wgTri(k - vec2(0.0, 0.855), 0.600, 0.395);
     /* the boards: vertical on the front, weatherboard in the gable */
     float bdx = abs(fract((k.x + 0.6)/0.108) - 0.5)*0.108;
@@ -47493,24 +47673,29 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
   if (shape < 38.5) {
     /* ---- THE GROOMING TABLE ---- */
     vec3 wood = vec3(0.46, 0.33, 0.20)*E*1.2;
+#if MM_SH39 && MM_SH42
+    col = wood*(0.72 + 0.3*nz170A);   // (trim 170c: the kennel's tap, at the table's scale)
+#else
     col = wood*(0.72 + 0.3*mmNoise(vec2(q.x*2.0, q.y*24.0) + seed));
-    float mat = mmBox(q - vec2(0.0, 0.852), vec2(0.590, 0.012), 0.004);
+#endif
+    /* (trim 170c, the link: each part's distance as wgGtSD took it) */
+    float mat = gGtMat;
     col = mix(col, vec3(0.14, 0.24, 0.16)*E*1.3, step(mat, 0.0));
     col = mix(col, wood*1.35, step(abs(q.y - 0.81), 0.03)*step(abs(q.x), 0.62));
-    float arm = min(mmBox(q - vec2(-0.54, 1.24), vec2(0.022, 0.40), 0.006), mmBox(q - vec2(-0.34, 1.62), vec2(0.21, 0.020), 0.006));
-    float loop = abs(wgEll(q - vec2(-0.14, 1.40), vec2(0.060, 0.170))) - 0.011;
+    float arm = gGtArm;
+    float loop = gGtLoop;
     col = mix(col, vec3(0.60, 0.60, 0.62)*E*1.2, step(arm, 0.0));
     col = mix(col, vec3(0.50, 0.14, 0.10)*E*1.3, step(loop, 0.0));
-    float br = mmBox(q - vec2(0.10, 0.895), vec2(0.090, 0.032), 0.014);
+    float br = gGtBr;
     col = mix(col, vec3(0.55, 0.30, 0.14)*E*1.3, step(br, 0.0));
     float bristle = step(abs(q.y - 0.870), 0.012)*step(abs(q.x - 0.10), 0.08)*step(0.5, fract(q.x*90.0));
     col = mix(col, vec3(0.15)*E, bristle);
-    float comb = mmBox(q - vec2(0.30, 0.878), vec2(0.070, 0.015), 0.004);
+    float comb = gGtComb;
     col = mix(col, vec3(0.70, 0.70, 0.74)*E*1.3, step(comb, 0.0));
-    float tw = mmBox(q - vec2(0.56, 0.72), vec2(0.075, 0.170), 0.010);
+    float tw = gGtTw;
     float strp = step(abs(q.y - 0.62), 0.02) + step(abs(q.y - 0.66), 0.008);
     col = mix(col, mix(vec3(0.86, 0.84, 0.78), vec3(0.30, 0.40, 0.66), clamp(strp, 0.0, 1.0))*E*1.45, step(tw, 0.0));
-    float pl = max(abs(q.y - 0.12) - 0.12, abs(q.x - 0.18) - (0.12 + 0.03*(q.y/0.24)));
+    float pl = gGtPl;
     col = mix(col, vec3(0.56, 0.58, 0.60)*E*(0.6 + 0.6*wgRound(clamp((q.x - 0.18)/0.14, -1.0, 1.0))), step(pl, 0.0));
     ink = max(ink, mmInkP(min(min(arm, loop), min(br, min(comb, min(tw, pl)))), qpx, 1.0)*0.9);
     ink = max(ink, mmInkP(q.y - 0.78, qpx, 1.0)*step(abs(q.x), 0.62)*0.8);
@@ -48454,23 +48639,30 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
 #if MM_SH42
   /* ---- THE ZINC TUB ---- */
   vec3 zinc = vec3(0.62, 0.64, 0.66);
-  float xs = abs(q.x) - 0.08*clamp((q.y - 0.50)/0.36, 0.0, 1.0);
-  float body = mmBox(vec2(xs, q.y - 0.680), vec2(0.600, 0.190), 0.12);
+  float body = gZtBody;   // (trim 170c, the link: as wgZtSD took it)
   float xn = clamp(q.x/0.66, -1.0, 1.0);
   col = zinc*E*1.2*(0.45 + 0.60*wgRound(xn))*(0.85 + 0.3*smoothstep(-0.5, 0.8, kq*xn));
   /* the pressed ribs round it, and the spangle of the galvanising */
   float rib = 1.0 - smoothstep(0.010, 0.010 + qpx, abs(fract((q.y - 0.52)/0.11) - 0.5)*0.11);
   col *= 1.0 + 0.25*rib*step(body, 0.0);
+#if MM_SH39 && MM_SH41
+  col *= 0.88 + 0.22*nz170A;   // (trim 170c: the kennel's taps, at the tub's scales)
+#else
   col *= 0.88 + 0.22*mmNoise(q*40.0 + seed);
-  float rim = wgEll(q - vec2(0.0, 0.870), vec2(0.705, 0.085));
+#endif
+  float rim = gZtRim;
   float suds = wgEll(q - vec2(0.0, 0.875), vec2(0.62, 0.060));
   col = mix(col, zinc*E*1.5, step(rim, 0.0));
+#if MM_SH39 && MM_SH41
+  float bub = step(0.45, nz170B);
+#else
   float bub = step(0.45, mmNoise(q*vec2(26.0, 60.0) + seed*3.0));
+#endif
   col = mix(col, mix(vec3(0.10, 0.18, 0.20)*E, vec3(0.86, 0.88, 0.88)*E*1.5, bub), step(suds, 0.0));
   float wood = min(wgSeg(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.58, 0.02), 0.03),
-                   min(wgSeg(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028), mmBox(q - vec2(0.0, 0.505), vec2(0.66, 0.030), 0.006)));
+                   min(wgSeg(vec2(abs(q.x), q.y), vec2(0.40, 0.52), vec2(0.28, 0.02), 0.028), gZtBar));
   col = mix(col, vec3(0.42, 0.30, 0.18)*E*1.2, step(wood, 0.0)*step(0.0, body));
-  float brush = mmBox(q - vec2(-0.30, 0.975), vec2(0.100, 0.028), 0.012);
+  float brush = gZtBrush;
   col = mix(col, vec3(0.55, 0.32, 0.14)*E*1.3, step(brush, 0.0));
   /* (graft) the water standing in it, dark, with the lamp's line across it,
      the suds only at one end */
@@ -48518,6 +48710,9 @@ float wgU(float s){
   if (s < 43.5) return 41.0;
   return 42.0;
 }
+#if MM_SH40
+float gWgU = 0.0;
+#endif
 float gW2Part = 0.0;
 #if MM_SH40
 /* (round 61 repair 113, the link budget: the gasolier's six arms are measured
@@ -53877,7 +54072,12 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #endif
 #if MM_SH32 || MM_SH33 || MM_SH34 || MM_SH35 || MM_SH36 || MM_SH37 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41 || MM_SH42 || MM_SH43 || MM_SH44
   } else if (shape > 31.5) {              // 32-35, 38-42 -- ULTRAMARINE's drawings (graft)
+#if MM_SH40
+    gWgU = wgU(shape);   // (trim 170c: main reads it back, for this pixel)
+    d = wgField(p*msz, msz, gWgU, seed) / msz.y;
+#else
     d = wgField(p*msz, msz, wgU(shape), seed) / msz.y;
+#endif
 #endif
 #endif
 #if MM_WINGS >= 3
@@ -56220,6 +56420,19 @@ vec3 mmCap87(vec3 c, vec3 add, float ceilL, float w){
   float got = min(a, kn) + sp*ov/(ov + sp + 1e-6);
   return c + add*mix(1.0, got/max(a, 1e-6), w);
 }
+#if MM_SH40
+/* (trim 170c, the link: mmDrawn on the relief's slope main has already
+   taken -- mmGrad(rh), for the normal -- rather than taking it again from
+   the same relief at the same point: the kennels' prop program) */
+vec2 mmDrawnG(vec2 gs, float lo, float hi){
+  float hp = length(gs);
+  float stepAmt = smoothstep(lo, hi, hp);
+  float rise = -gs.y / max(hp, 1e-6);
+  float ink = stepAmt * (0.34 + 0.66 * clamp(-rise, 0.0, 1.0));
+  float lip = stepAmt * clamp(rise, 0.0, 1.0);
+  return vec2(ink, lip);
+}
+#endif
 
 void main(){
   mmQuadInit();
@@ -57990,7 +58203,13 @@ void main(){
   vec3 wgE = vec3(0.0);
   float wgInk = 0.0, wgMoon = 0.0, wgOn = 0.0;
 #if MM_WINGS == 2
+#if MM_SH40
+  /* (trim 170c, the link: as shapeField took it a moment ago for this pixel;
+     0 for a shape it does not draw, as wgU's own) */
+  float wgS = gWgU;
+#else
   float wgS = wgU(vShape);
+#endif
 #if MM_SH32 || MM_SH33 || MM_SH34 || MM_SH35 || MM_SH38 || MM_SH39 || MM_SH40 || MM_SH41 || MM_SH42 || MM_SH43 || MM_SH44 || MM_SH45 || MM_SH46 || MM_SH47 || MM_SH48 || MM_SH49 || MM_SH50 || MM_SH51 || MM_SH52 || MM_SH53 || MM_SH54 || MM_SH55 || MM_SH56 || MM_SH57 || MM_SH58 || MM_SH59 || MM_SH60 || MM_SH61 || MM_SH62 || MM_SH63 || MM_SH64 || MM_SH65 || MM_SH66 || MM_SH67 || MM_SH68 || MM_SH69 || MM_SH70 || MM_SH71 || MM_SH72 || MM_SH73 || MM_SH74 || MM_SH75 || MM_SH76 || MM_SH77 || MM_SH78 || MM_SH79 || MM_SH80 || MM_SH81 || MM_SH82 || MM_SH83 || MM_SH84
   if (wgS > 0.5) {
     wgOn = 1.0;
@@ -58768,7 +58987,11 @@ void main(){
      resolvability the same way, so a prop at the back of the room is not
      covered in bands. */
   float pDraw = smoothstep(0.34, 0.06, max(mpp.x, mpp.y)) * (1.0 - 0.75*stSmall);
+#if MM_SH40
+  vec2  rdr = mmDrawnG(rg, 0.006, 0.075) * pDraw;   // (trim 170c: rg is mmGrad(rh), above)
+#else
   vec2  rdr = mmDrawn(rh, 0.006, 0.075) * pDraw;
+#endif
   albedo *= 1.0 - rdr.x * uInk * 0.52;
   albedo *= 1.0 + rdr.y * 0.30;
 
