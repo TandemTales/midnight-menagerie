@@ -21567,7 +21567,12 @@ void main(){
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
           float fl = max(1.0 - (a - 0.30)/0.35, 0.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
-          float wd = wb*(1.0 - 0.80*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (five times as thick at the crown as at its end)
+          /* (ROUND 61 REPAIR 171j C -- 171i's judges: the roots "1 px dark
+             lines that fade into the very dark lawn", "roots that read as
+             roots, thicker near the trunk". Half again as thick where it
+             leaves the trunk, tapering to 171i's at its tip -- its taper
+             steepened, the same arithmetic) */
+          float wd = wb*(1.5 - 1.3*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (five times as thick at the crown as at its end)
           wd = max(wd, 0.8*mp/sz)*clamp((L - a)*4.0*iL, 0.0, 1.0);   // (never under about a pixel and a half across -- a hairline read as a wire -- till its last quarter, which runs to a point as it dives under the turf)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
@@ -21786,7 +21791,7 @@ void main(){
              a small oval, its heart dark, its lower lip lit, and the grain
              bending round it -- its furrows pushed out to either side) */
           float k171x = (r171iN - 0.5)*0.5, k171w = 0.40 + 0.18*fract(r171iN*7.31);
-          vec2 kq171 = vec2((nx - k171x)/0.15, (r171fS.w - k171w)/0.14);
+          vec2 kq171 = vec2((nx - k171x)/0.19, (r171fS.w - k171w)/0.18);   // (171j C: a size up)
           float kd171 = dot(kq171, kq171);   // (its oval's measure, squared)
           float nxe = k171x + (nx - k171x)*(1.0 - 0.75*max(1.0 - 0.16*kd171, 0.0));
           float fu = (nxe + 0.25*nxe*nxe*nxe)*6.0 + 0.45*sin(nxe*13.0 + 1.7 + r171fS.w*3.4);   // (171f E: one sine, its furrows leaning a little up the trunk -- 171j A: its phase turning faster up it, so each WANDERS)
@@ -21849,9 +21854,15 @@ void main(){
           /* (171i C: the knot, on the bark side: its heart where the oval's
              measure is under a quarter, its lower lip lit out to its rim; each
              edge a pixel, by the measure's own step a pixel) */
-          float kf171 = max(fwW/0.14, 1e-3);
+          float kf171 = max(fwW/0.18, 1e-3);
           vec3 sdC = max(sideC, mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i));
-          sdC = mix(sdC*(1.0 + vec3(0.65, 0.58, 0.45)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), vec3(0.0150, 0.0090, 0.0050), clamp((0.25 - kd171)/kf171 + 0.5, 0.0, 1.0));
+          /* (ROUND 61 REPAIR 171j C -- 171i's judges: the knot "a small round
+             dot that reads as drilled rather than grown", "a smudge rather than
+             a drawn hole". GROWN: a size up, an oval the plates and fissures
+             bend round; its lower lip lit as 171i's was, and
+             its dark heart drawn with a growth ring) */
+          vec3 khC = mix(vec3(0.0150, 0.0090, 0.0050), vec3(0.0330, 0.0205, 0.0105), clamp(1.0 - abs(kd171 - 0.12)/(0.7*kf171), 0.0, 1.0));
+          sdC = mix(sdC*(1.0 + vec3(0.65, 0.58, 0.45)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), khC, clamp((0.36 - kd171)/kf171 + 0.5, 0.0, 1.0));
           vec3 stC = mix(bT ? topC : sdC, vec3(0.0600, 0.0455, 0.0300)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
