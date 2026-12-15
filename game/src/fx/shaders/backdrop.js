@@ -37836,9 +37836,10 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     d165m = dl165n/vec2(rx165m, ry165m);
     float rb165m = sqrt(rx165m*ry165m);
     float nl165m = 2.0*max(floor(3.1416*rb165m/LL165M), 3.0);
-    float t165m = (atan(d165m.y, d165m.x + 1e-6)*0.15915 + 0.5)*nl165m;
+    float th165n = atan(d165m.y, d165m.x + 1e-6);   // (trim 165t: one angle, read twice)
+    float t165m = (th165n*0.15915 + 0.5)*nl165m;
     float fl165m = 2.0*fract(t165m) - 1.0;
-    float th165n = atan(d165m.y, d165m.x + 1e-6);   // (165n B: and its radius bent, two and three bulges round it by its hash)
+    // (165n B: and its radius bent, two and three bulges round it by its hash)
     float re165m = (1.0 + IA165N*sin(2.0*th165n + 6.283*hm165m.y) + IB165N*sin(3.0*th165n + 6.283*fract(hm165m.x*3.7)))
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
     in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0)*max(kp165q, ue165q);
