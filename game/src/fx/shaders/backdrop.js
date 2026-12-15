@@ -14507,6 +14507,32 @@ float wallH(vec2 q, out float occ){
 #endif
     h += (1.0 - smoothstep(0.0, 0.14, abs(a))) * 1.40;                       // arch moulding
     h -= smoothstep(0.02, -0.02, a) * 4.0;                                   // the opening
+#if MM_R25W == 0 && MM_ROOMS < 2
+    /* ROUND 61 REPAIR 169l C: THE ARCH RIMS DRAWN AS CURVES. 169k's judge 3:
+       the arch mouldings "stair-step coarsely at this distance; give the
+       arch rims a cleaner drawn line". The rim was the relief's 4 cm step
+       read out of 2x2 quads (mmGrad), its ink and its normal a row of
+       teeth round the curve. Here the pen takes the edge, as round 21's
+       pen does everywhere it draws: by the opening's own distance over the
+       pixel's size, a line a pixel wide just outside the reveal's lit
+       arris, the relief's line and normal quieted within three pixels of
+       it (gPen) so its teeth are not drawn under it -- round each far
+       opening (an open arch); round a door the keyline is the line
+       (main()), so the pen there only quiets the teeth. Never along the
+       sill. */
+    {
+      float apx = max(length(vec2(dFdx(a), dFdy(a))), 1e-6);
+      float da = abs(a/apx - 0.5);
+      float nb = clamp((q.y - 0.12)/qpx + 0.5, 0.0, 1.0);
+#if MM_SUBJ == 1
+      float kp = 0.0;
+#else
+      float kp = step(0.01, uOpen);
+#endif
+      gInk = max(gInk, clamp(1.0 - da, 0.0, 1.0)*0.85*kp*nb);
+      gPen = max(gPen, (1.0 - smoothstep(1.5, 3.0, da))*nb);
+    }
+#endif
 
 #endif
   } else if (uArch < 1.5) {
@@ -18235,7 +18261,7 @@ void main(){
         /* the fireplace's rib across the opening: a stone band, its inner arris a crisp lit line */
         float rb169 = mmArch(vec2(cx169, q.y - 0.10), 1.10, 1.22);
         o169 = mix(o169, max(o169, hu169*(0.040 + 0.012*E169)*uGain), clamp(0.5 - (abs(rb169) - 0.07)/pa169, 0.0, 1.0));
-        o169 = max(o169, hu169*(0.100 + 0.030*E169)*uGain*clamp(1.0 - abs(rb169 + 0.07)/(0.75*pa169), 0.0, 1.0));
+        o169 = max(o169, hu169*(0.100 + 0.030*E169)*uGain*clamp(1.0 - abs(rb169 + 0.07)/pa169, 0.0, 1.0));   // (169l C: a pixel's coverage, where 169k's three-quarters of one broke into dots round the curve)
 #endif
         col = mix(col, o169, inside);
         gNI169 = inside*in169;   // (nor on the back wall)
@@ -32692,15 +32718,39 @@ void main(){
        point -- faded out where a board is under four pixels (a hatch),
        and the butt joints dealt at one board end in three (the pattern's
        g169B.y), staggered, so they no longer make a grid. */
-    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*smoothstep(1.8, 4.0, 0.19/px169);
+    /* ROUND 61 REPAIR 169l C: THE LAST METRE. 169k's judges: the far floor
+       "still loses its plank seams in the last metre before the wall; carry
+       the seam ink and lit board edges all the way to the skirting"; the
+       stair's farthest boards "fine, noisy dashes"; the deep corners "nearly
+       black and want the board grain carried into them in a coloured
+       dark". The long joints faded out under four pixels of board, and
+       they were drawn in the lift alone -- so where a lamp reaches the far
+       boards (no lift) and where a board is narrow nothing ran up them but
+       the butt joints' dashes. Now a long joint holds while a board is two
+       pixels, a lighter line where it is narrow; and over the lift, on
+       the far boards' whole light, each long joint is a pixel's coloured
+       line (the wood's own hue, a step under the board) with a pixel of
+       light on the board's edge beside it where a board is four pixels or
+       more, run to the skirting; and the lift itself reaches in toward
+       the side walls nearer the eye, so the corners keep their boards. */
+    float bp169 = 0.19/px169;                                                       // (a board's width, in pixels)
+    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*smoothstep(1.6, 2.4, bp169);
     float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, 0.40, lj169);
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.70, 0.40, smoothstep(2.4, 4.0, bp169)), lj169);
     f169 = mix(f169, 0.40, bj169);
     f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
-    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*sU169*1.800*uGain*uBack92*e169*e169*smoothstep(7.0, 11.0, vDepth))*f169;   // (the far boards only: the near floor's fall toward the eye is its own)
+    float sd169 = smoothstep(uSpan.x*0.26, uSpan.x*0.46, abs(w.x));              // (toward a side wall)
+    float fz169 = max(smoothstep(7.0, 11.0, vDepth), sd169*smoothstep(3.5, 7.0, vDepth));
+    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*sU169*1.800*uGain*uBack92*e169*e169*fz169)*f169;   // (the far boards only, and in toward the side walls' corners: the near floor's fall toward the eye is its own)
+    {
+      float fb = smoothstep(7.0, 11.0, vDepth)*(1.0 - max(runner, rugCov));
+      vec3 wj = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.70)*mmLum(col);
+      col = mix(col, min(col, wj*mix(0.74, 0.56, smoothstep(2.4, 4.5, bp169))), lj169*fb);            // the long joint, a coloured line
+      col += col*0.32*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*smoothstep(3.0, 4.5, bp169)*fb;   // the board's lit edge beside it
+    }
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
        there, where the wall over it takes 0.04, so the boards met the
