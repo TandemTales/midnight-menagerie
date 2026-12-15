@@ -21014,9 +21014,24 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uCrisp 0.0
 #define uNearCalm 0.0
 #define uNearDark 0.0
+/* (ROUND 61 REPAIR 171k part 0, the link -- as 147k's and 169l's above, read
+   off the wing's one palette and the floor material of its three kinds: the
+   churchyard's gloss, near-floor fall and clean and foot lamp are its
+   palette's, no kind of it writes its own; the ink, lip, wet and albedo lift
+   are no room's to set; and it burns no candle, so no pool of it is a
+   flame's -- the program's constants, and the arithmetic on them folds) */
+#define uGloss 0.28
+#define uAlbLift 0.010
+#define uInk 0.80
+#define uLip 0.45
+#define uWet 0.26
+#define uNearFall 0.92
+#define uNearClean 0.85
+#define uNearFootR 8.0
+#define uNearFootS 3.0
 #endif
 #endif
-#if MM_RUND == 2
+#if MM_RUND == 2 || MM_R25W == 4
 /* (ROUND 61 REPAIR 169l part 0, the link, as 147i's above: the value noise
    this program takes is this one -- common.js's, its cell's four corners
    hashed four at a time, and the three octaves' count read off uGain (over
@@ -31135,7 +31150,7 @@ void main(){
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
 #if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
-  if (uIsCeiling < 0.5 && (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001)
+  if (uIsCeiling < 0.5 && (MM_R25W == 4 || (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001))
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
 
@@ -31190,7 +31205,7 @@ void main(){
        Heart's, MM_RUND 2 -- no room of the Heart, the Nursery or the Study
        sets candlePools) */
 #if MM_RUGK != 6 && MM_RUND != 2
-    if (uIsCeiling < 0.5 && uPoolAxis[i].w > 1.5) {
+    if (MM_R25W != 4 && uIsCeiling < 0.5 && uPoolAxis[i].w > 1.5) {
       col += alb * uPoolCol[i] * P.w * (exp(-r*r*1.7)*0.85 + exp(-r*1.9)*0.22) * (0.62 + 0.38*smear);
       continue;
     }
