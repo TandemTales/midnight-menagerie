@@ -86,6 +86,10 @@ class _Slice:
 class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
+    # socketserver queues 5 connections and refuses the rest. A page asks for ~200
+    # modules at once, and on a busy machine one refused module is a page that never
+    # starts (2026-12-15: 3 boots of 3, ERR_CONNECTION_REFUSED, behind other renders).
+    request_queue_size = 64
 
 class Server6(Server):
     address_family = __import__('socket').AF_INET6
