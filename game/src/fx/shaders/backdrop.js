@@ -32738,7 +32738,7 @@ void main(){
     float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.70, 0.40, smoothstep(2.4, 4.0, bp169)), lj169);
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.85, 0.40, smoothstep(2.4, 4.0, bp169)), lj169);
     f169 = mix(f169, 0.40, bj169);
     f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
@@ -32748,8 +32748,8 @@ void main(){
     {
       float fb = smoothstep(7.0, 11.0, vDepth)*(1.0 - max(runner, rugCov));
       vec3 wj = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.70)*mmLum(col);
-      col = mix(col, min(col, wj*mix(0.74, 0.56, smoothstep(2.4, 4.5, bp169))), lj169*fb);            // the long joint, a coloured line
-      col += col*0.32*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*smoothstep(3.0, 4.5, bp169)*fb;   // the board's lit edge beside it
+      col = mix(col, min(col, wj*mix(0.88, 0.62, smoothstep(2.4, 4.5, bp169))), lj169*fb);            // the long joint, a coloured line (lighter where a board is narrow)
+      col += col*0.45*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*smoothstep(1.8, 3.2, bp169)*fb;   // the board's lit edge beside it (so a narrow board keeps its light, a pixel of line and a pixel of edge)
     }
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
