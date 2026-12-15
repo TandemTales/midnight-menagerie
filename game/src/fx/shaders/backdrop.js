@@ -325,6 +325,35 @@ precision highp float;
 ${GLSL_LIB}
 ${LIGHT_LIB}
 uniform float uTime, uSeed, uDread, uFogAmt, uCool, uGrime, uOpen, uCeil, uGain;
+#if MM_R25W == 0 && MM_ROOMS < 2
+/* (ROUND 61 REPAIR 169l part 0, the link: the hearth's, the memory room's
+   and the gallery's walls (MM_SUBJ 17, 2, 19) take their three-octave
+   noise written like this -- common.js's, its cell's four corners hashed four at a time, and the octaves' count read off uGain
+   (over zero in every room, so always three), which the compiler cannot
+   unroll, as 147i did for the kennel range's floor. The same taps. The
+   single noises and the ridges are left as they were: the relief reads
+   them, and its ink is drawn at a threshold of their slope; and the
+   stair's wall, under its line already, keeps its own) */
+#if MM_SUBJ == 17 || MM_SUBJ == 2 || MM_SUBJ == 19
+float mmNoiseR(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  vec4 X = fract((i.x + vec4(0.0, 1.0, 0.0, 1.0))*0.1031), Y = fract((i.y + vec4(0.0, 0.0, 1.0, 1.0))*0.1031);
+  vec4 V = X + 33.33, W = Y + 33.33;
+  vec4 d = vec4(dot(vec3(X.x, Y.x, X.x), vec3(W.x, V.xx)), dot(vec3(X.y, Y.y, X.y), vec3(W.y, V.yy)),
+                dot(vec3(X.z, Y.z, X.z), vec3(W.z, V.zz)), dot(vec3(X.w, Y.w, X.w), vec3(W.w, V.ww)));
+  vec4 h = fract(((X+d)+(Y+d))*(X+d));                 // mmHash21 at the cell's four corners
+  vec2 r = mix(h.xz, h.yw, u.x);
+  return mix(r.x, r.y, u.y);
+}
+float mmFbm3R(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uGain, 0.0)); i++){ s += a*mmNoiseR(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3R
+#endif
+#endif
 uniform float uGable;          // the RISE of a pitched glass roof, metres; 0 under any other (round 18)
 #if MM_ROOMS == 20
 uniform vec2 uVault;           // (round 43: the Crypt's barrel vault -- its rise at the crown and its half-span, metres)
@@ -20903,6 +20932,31 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uWet 0.26
 #endif
 #endif
+#if MM_RUND == 2
+/* (ROUND 61 REPAIR 169l part 0, the link, as 147i's above: the value noise
+   this program takes is this one -- common.js's, its cell's four corners
+   hashed four at a time, and the three octaves' count read off uGain (over
+   zero in every room, so always three), which the compiler cannot unroll.
+   The same taps. The boards' own, whose slopes are inked, stay as they
+   were: mmNoise becomes this one past the pattern, at the runner) */
+float mmNoiseR(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  vec4 X = fract((i.x + vec4(0.0, 1.0, 0.0, 1.0))*0.1031), Y = fract((i.y + vec4(0.0, 0.0, 1.0, 1.0))*0.1031);
+  vec4 V = X + 33.33, W = Y + 33.33;
+  vec4 d = vec4(dot(vec3(X.x, Y.x, X.x), vec3(W.x, V.xx)), dot(vec3(X.y, Y.y, X.y), vec3(W.y, V.yy)),
+                dot(vec3(X.z, Y.z, X.z), vec3(W.z, V.zz)), dot(vec3(X.w, Y.w, X.w), vec3(W.w, V.ww)));
+  vec4 h = fract(((X+d)+(Y+d))*(X+d));                 // mmHash21 at the cell's four corners
+  vec2 r = mix(h.xz, h.yw, u.x);
+  return mix(r.x, r.y, u.y);
+}
+float mmFbm3R(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uGain, 0.0)); i++){ s += a*mmNoiseR(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3R
+#endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
 float gRnPX, gRnPY;  // a pixel's width across the runner and along it, metres
@@ -26101,6 +26155,9 @@ void main(){
      lozenge lattice in it, a guard stripe and a broad border down each side, a
      fringe at the end, a pile at a scale no joint has, and a selvedge the ink
      can find, because a carpet lies ON the floor and casts its own edge. */
+#if MM_RUND == 2
+#define mmNoise mmNoiseR   // (repair 169l part 0: the link)
+#endif
   float runner = 0.0;
   /* (round 25: what the runner is woven with, kept for its colour below) */
   float rBord = 0.0, rGuard = 0.0, rMed = 0.0, rFr = 0.0;
