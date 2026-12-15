@@ -2259,6 +2259,16 @@ float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its co
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
 vec4 gBk167 = vec4(0.0);          // (repair 167n C: a replaced brick's or a mossed one's hue, at a value of one, and its coverage)
 vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen -- 167m C: under the courses, minus 2.7 times the wall's foot's)
+/* (repair 167n, the link: the vinery's three-octave noise -- common.js's,
+   its octaves' count read off uGain (over zero in every room, so always
+   three), which the compiler cannot unroll: 147i's way. The same taps,
+   and the corners hashed as they were: four at a time moved 675 px) */
+float mmFbm3V(vec2 p){
+  float a = 0.55, s = 0.0;
+  for (int i = 0; i < 3 + int(min(uGain, 0.0)); i++){ s += a*mmNoise(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
+  return s;
+}
+#define mmFbm3 mmFbm3V
 #endif
 #endif
 #if MM_ROOMS == 3
