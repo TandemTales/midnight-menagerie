@@ -1,0 +1,12 @@
+SURVEY-room-greenhouse-vine: A by 2 -- the far brick wall: in A it carries a lit training-wire grid with eye-bolts at every post and its bricks are crisp, while in B the wires are thin dark lines and the brick reads softer and smeared (local sharpness about 30-50% lower in B across the wall band).
+
+### PATTERN
+The two versions differ only in the back brick wall (y about 110-340); floor, planters, lamps, glass roof and foreground are pixel-identical. The better version gives the wall a readable, lit object (metal training wires with eye-bolts on dark posts) and keeps the brick coursing crisp; the worse version leaves the wires as faint dark scores and lets the brick go soft and slightly grey at its right-hand foot. What the better version most needs next: (1) tie the trained vines to the wires, so the wires read as the vines' support instead of a separate ruled grid laid over them; (2) break the wire grid's perfect regularity (sag between posts, varied bolt highlights, a few missing or rusted runs), since it currently reads mechanical; (3) lift the wall's left half and its foot behind the far planters out of near-black into coloured brick, so the back of the room does not fall into a dark band.
+
+## Per-region notes
+
+SURVEY-room-greenhouse-vine
+- Far brick wall, left half (x 0-640, y 110-300): A better. A has pale lit wires at even spacing with ring bolts at each dark post, and the brick is crisper; B shows only faint dark horizontal lines, and the brick is darker (mean luma 44 vs 53) and softer. Wrong with A: the wires run straight across the vines without touching them, and the wall below the lowest wire drops toward black behind the planters.
+- Far brick wall, right half (x 640-1280, y 110-300): A better. In the lamp-lit stretch A's brick coursing and wire/bolt grid are sharp; in B the same brick looks washed and smeared, a slightly milky haze over the bricks. Wrong with A: the grid is perfectly regular and identical post to post, so it reads ruled rather than painted, and the pale wires compete a little with the trained-vine shapes.
+- Wall foot / plinth behind the right planters (x about 1100-1280, y 280-360): A better. A keeps distinct brick courses and a wire with its bolt; B's plinth bricks are greyer and blurred. Wrong with A: nothing new, though this corner is still busy and low-contrast against the shelf plants.
+- Everything else (glass roof and vines, planters, lamps, floor tiles and puddles, urn, plant stand, foreground fern): identical in A and B.

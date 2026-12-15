@@ -7086,3 +7086,29 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, groundi
 - a contact or cast shadow on the lawn in front of each foot (all four): not done, by the standing rule.
 
 Merged as `12068d6c` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build's walk and gate match the branch's committed after at 0 px; the hedge 1630 px off it and the fountain 2519 px off TIP, both the scattered speck drift between environment states -- two captures of the merged build itself differ by the same 1630 px in the hedge; foyer 0 px (it matches v169k's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair165s-judge1..4.md` and `-key.json`.
+
+## Repair 167m: the vinery's training wires made an object, its lamp-lit brick crisped, its dark left half and foot lifted (4-0 over four judges, margin 8; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167m.md`, the judges' asks after 167l. Branch `ui/r61-repair167m`, three commits on `1068b1a7`, in the greenhouse walls' program gw23 in `game/src/fx/shaders/backdrop.js`.
+- **A, the wires (`d6d3080c`):** each wire a grey-green iron strand, its one pixel the lit line, over one pixel of dark underside of the same iron; an eye-bolt ring where it meets a post, with a lit catch on its lamp side (40 of them); the posts a lit lamp-side edge, the bare T-trellises a lit edge on trunk and cordon. No shadow on the brick.
+- **B, the right third (`d6a3cf52`):** the softener is the tone curve -- ACES's shoulder plus the sRGB encode press the joint-to-face step to about 3/5 of mid-wall's (with sheen, fog, bloom or halation off, the contrast hardly moved). Where the lamps light bare brick each joint is darkened toward a warmer mortar (x0.60-0.72), eased at the brightest.
+- **C, the left half and the foot (`92a6e521`):** 167l's lift of each brick face raised by a third where the lamps do not wash it, and the wall's foot under the courses lifted at 2.7 times that.
+- **Not shipped:** a lit top edge on every brick (asked in B and C): every form tried linked gw23 at +6-7%. The first full version (+8-11%) is kept on `ui/r61-repair167m-over`, unmerged.
+
+Measured, TIP -> 167m (motes off): the strand 64.6 -> 124.7, its underside 90.1 -> 68.0, the brick beside a wire held (108.1 -> 109.3); in the middle third the strand is still 6.5 levels below the bright brick beside it. Right-third face-to-joint contrast 16.0 -> 21.3 at the same mean (116.8 -> 116.5), the corner's R/G 1.28 -> 1.33. Left half mean 38.8 -> 46.6, bricks under 20 from 1206 to 866 of 5460; wall foot rows 20.4 -> 47.7, p10 2 -> 9. Darker than TIP by more than 2: A's undersides and B's joints as asked, and 1083 px elsewhere, mostly specks on lit faces at x 960-1280 where B's joint mask reaches a face (worst 57 levels). Palm, conservatory, foyer 0; floors 0.
+
+Budget: gw23 3330 -> 3418 slots (+2.6%); link x1.039 by paired median (30 rounds, control x1.005), about 2.55 s -- inside the +5% line with little to spare, since identical-code controls on this machine read 0.95-1.04 between runs. gw22 and gw4 byte-identical.
+
+Tests on the branch: link-queue 104/0, room-mood 340/0, greenhouse 45/0, steam-deck 6/0; grounding failed once on the Study boss timing race (piece 53, see 169j and 169k; gw23 does not draw the Study) and passed on rerun.
+
+**Paired blind, unprimed, four judges: 4-0 for 167m, margin 8**, by 2 from every judge. "A row of lit steel wires threaded through eye-bolts on dark posts", where TIP's "read as mortar seams and make the brick look like stacked planks" (judge 1); TIP's brick at the lit right end "smears into horizontal streaks and loses its mortar" (judge 2).
+
+**Named next:**
+- **the wires too even:** "ruled graph paper" (judge 2), "a cage or ruled paper" (judge 3); sag between posts, bolts that vary, a run that stops or hangs slack (judges 2, 3, 4).
+- **the vines tied to the wires,** arms along a wire with small ties (judges 1, 3, 4).
+- **the brick's own life:** replaced and clinker bricks, moss in the low courses (judges 1, 2).
+- the bed fronts and the near floor's right edge dark (judges 1, 3): other programs, queued.
+- a contact band at the wall's foot and the lit end darkened toward the floor (judge 2): not done, by the standing rules.
+Those three are 167n.
+
+Merged as `547ac0be` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and conservatory match TIP and the branch at 0 px; the vine is 36 px off the branch's after, with 0 px changed outside what the branch changed; foyer 0 px (it matches v165s's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair167m-judge1..4.md` and `-key.json`.
