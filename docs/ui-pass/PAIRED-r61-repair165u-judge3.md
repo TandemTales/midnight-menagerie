@@ -1,0 +1,27 @@
+SURVEY-room-hedge-hedge: B by 2 -- The far hedge decides it: B's skyline ends in small leafy sprigs and its foot stands on drawn, forked woody stems in grass tufts, where A's skyline is littered with square green chips and vertical dark dashes against the sky and its foot is a smeared brown-green band.
+SURVEY-room-hedge-walk: B by 2 -- The far hedge at the end of the path has lit, forked stems and separate grass blades along its foot and leaf sprigs on top in B, where A shows blocky dashes standing on the skyline and a blurred foot with ghost stems.
+SURVEY-room-hedge-gate: A by 1 -- The two hedge blocks beyond the arch are rooted on drawn stems and grass in A and their tops are clean, where B has stray square chips and dark vertical streaks between the arch's scrolls and a vague foot; the iron arch hides much of the skyline, so the gain is smaller.
+
+### PATTERN
+The better version is the same one in character each time: its far hedge is drawn as a plant, with stems at the foot, tufts of grass, leafy sprigs on the crown and a broken leafy edge to the lit clumps, where the worse one has square chips, vertical dashes and smooth pebble-like lumps. Nothing else in the three rooms differs: floors, props, side hedges, sky and lamps are the same. What the better versions most need next: (1) leaves that read as leaves in the hedge body, because most clumps are still rounded pebbles like a cobble wall, and the side hedges have not had even the broken-edge treatment; (2) the crown's lower edge fixed, because the bright zigzag rim with a black line under it still reads as a torn paper strip laid on the hedge, with stair-stepped, comb-like teeth; (3) the hedge seated on the ground and given thickness, because it still meets the path and lawn on a ruled straight line, its block ends are cut vertically (worst at the gate's gap), and the lawn in front has no cast shadow or overlapping grass.
+
+## Per-region notes
+
+### SURVEY-room-hedge-hedge
+- Skyline of the main far hedge (x 270-790, y 120-180): B better, clearly. A has floating square chips and thin dark vertical dashes, worst near x 600-635. B has small two- and three-leaf sprigs. Wrong with B: the sprigs are nearly all one size and shape, and a few sit just off the crown as if floating; one or two faint dark verticals remain (x about 458 and 632).
+- Body clumps of the main far hedge: B slightly better. Its lit edges are broken into leaf-like nibs, so it reads more as foliage and less as stones. Wrong with B: the nibs are pixel-stepped and a little busy, and the pebble shapes still show underneath, most in the warm patch by the lamp.
+- Foot of the main far hedge (y 320-348): B better, clearly. Drawn stems with a lit side and forks, and grass tufts, against A's muddy band with faint vertical ghosts and a dotted line of specks. Wrong with B: the stems are sparse and thin, some read as tiny separate trees in front of the hedge rather than its own trunks, and they stop on a straight line without roots or shadow.
+- Further hedge behind the statue (x 790-918, y 165-320): B slightly better. The dashes over the small spire are gone and the foot has a stem and blades. Wrong with B: the lower half of this hedge is still grey-black and stony.
+
+### SURVEY-room-hedge-walk
+- Skyline of the main far hedge (x 490-890, y 15-60): B better. A has bright upright dashes and pairs of square chips, most visible at x 604 and x 745-765. B has sprigs. Wrong with B: the sprigs bunch together on the left part and repeat one shape.
+- Body clumps: B slightly better, with more broken leaf edges on the lit clumps at right. Wrong with B: the lit edges are slightly noisy, and the hard vertical seam near x 604 in the crown is still there.
+- Foot of the main far hedge (y 190-217): B better, clearly. This is the region that shows most at full size; the stems and grass give the hedge a base. Wrong with B: the stems are close to evenly spaced and the same height, like a row of saplings.
+- Further hedge at right (x 885-1000, y 38-190): B better. Three dim stems and no chips on top. Wrong with B: the foot is very dark and the large heart-shaped lit patch above it is still flat.
+
+### SURVEY-room-hedge-gate
+- Skyline seen through and above the arch (x 375-1010, y 17-125): A better. B has square chips at x 690-735, dark streaks at x 665-670 and x 840-850, and stretched dashes at the gap's edge. A is clean with small sprigs. Wrong with A: the sprigs are mostly hidden by the ironwork, and the pale milky fringe along the crown remains.
+- Left block (x 487-705, y 110-275): A better. Forked stems and tufts at the foot, broken leaf edges in the lit mass. Wrong with A: the bright V-shaped rim under the crown still looks like a torn strip.
+- Right block (x 792-1000, y 110-275): A better, for the same reasons, with the strongest single stem near x 905. Wrong with A: the foot is a separate lighter band with a visible straight top edge, and the white lamp flame floats with no lamp body visible around it (the same in both).
+- Hedge glimpsed through the gap (x 705-792, y 120-212): about even, B by a hair. A is a little lighter and flatter, with black pinholes scattered over a plain olive ground; B holds a slightly deeper, more even dark. Wrong with both: it reads as a flat board, not foliage.
+- Far-left hedge behind the lamp (x 373-487, y 65-235): A better. Two stems and grass at the foot and leaf sprigs on top, against B's square chips and blurred foot. Wrong with A: the stems are faint at normal size.

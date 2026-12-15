@@ -7200,3 +7200,68 @@ Measured, TIP -> 171j (actors and motes off; gate left, gate right, yard, plots)
 - a contact shadow under the foot (all four): not done, by the standing rule.
 
 **Merged as `7348a3cf`**, by hand: 169l's Heart-floor constants and 171j's graveyard ones were added at the same line of `backdrop.js`, and both blocks were kept. Verified on the merged build: link-queue 104 variants and 0 failures, room-mood 340 and 0, graveyard 35 and 0, grounding PASS, steam-deck exit 0. The gate, the yard and the plots match the branch at 0 px over 8, with nothing outside its change; foyer 0 px against 169l's merge, and the Heart's hall 0 px too, so the hand-fix left 169l's floor alone. A yard captured straight after the foyer differs from one captured after the gate by 48 px (at most 22 levels); TIP does the same at the same 48 pixels, so it is older than this round. Compare yard captures only when they were taken in the same order.
+
+## Repair 167n: the vinery's wires hung by hand, two of them parted, their bolts each their own; the espaliers' arms laid on their wires and tied; a few clinker and newer bricks, moss in the lowest courses (4-0 over four judges, every vote by 1; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167n.md`, from 167m's judges ("perfectly even ... reads a little like a cage or ruled paper"; "nothing is tied to them"; "the brick is one tile"). Branch `ui/r61-repair167n`, five commits on `ac9f8d04`, all in gw23 (the vinery's wall) in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **Buy-backs (`b93b29da`, `60895d1c`):** a second pair of bands on the bunches, and the wall's three-octave noise kept as one loop for the compiler where it had unrolled three.
+- **A, the wires (`2a2285e9`):** each run its own sag by its span's and row's hash; about one in eight of the rows between the arms' wires slack, half of those parted with a loose end; each bolt its own ring size and catch.
+- **B, the espaliers (`c398b742`):** each arm follows its wire's sag under the strand, with ties of raffia, or green twine on the dead rods, 0.47 m apart.
+- **C, the brick (`a9f11bd1`):** clinker and newer red by 167l's per-brick hash at the brick's own value; moss on the lowest three courses.
+
+Measured, TIP -> 167n (actors and motes off):
+- **Wires:** 94 runs, mid-span sag 0.3 to 6.7 px, median 2.3; two end loose. The lit line 122.1 -> 130.3; **it did not get brighter beside the lantern at x 545** (101.5 -> 100.6), which barely lights the wall behind it.
+- **Arms on their wires:** 1 of 37 segments -> 20 of 36. Ties: 70.
+- **Brick:** 343 clinker, 307 newer red and 208 mossed patches, a median of 1.3 to 1.7 levels from the same brick in TIP, **but up to 17**: the within-3 line holds at the median only.
+- **Darker than TIP by more than 2 outside what moved or changed:** 285 px of small spots (worst 72), where the brief asked for none.
+- **The wall's mean:** 80.24 -> 81.88.
+
+Budget: gw23 3418 -> **3178 slots (-7.0%)**; link x0.980 of TIP's over 64 paired rounds, a control of TIP's own program x0.980 in the same rounds, so no change that can be told; about 2.8 s. gw22 and gw4 unchanged.
+
+**Paired blind, unprimed, four judges: 4-0, every vote by 1.** The wires decided it for all four: they "behave like wire: they sag by different amounts, have broken in two places" (judge 2), where TIP's are "dead-straight ruled lines like a music stave" (judge 1).
+
+**What it broke, and the fix.** All four judges preferred TIP's grape bunches: 167n's "end in a flat cut bottom" (judge 1). The arms had come down with their wires by up to 0.17 m, but each tier's drawing cell had not, so the longest bunches ran out of the foot of their cell. Fixed before the write-up in two lines of gw23 (`cdde03e0`): the cell hangs as far as its arm, and each bunch tucks its shoulder up under the arm, which also took out the "hard black bar" over the right-hand vine's bunches (judge 4). In the crops the bunches taper again and hang a little longer than TIP's. 5678 px moved, all bunches and the leaf and brick beside them; the festoons' bunches on the roof sit a pixel or two higher. Looked at in crops, not judged.
+
+**Named next:**
+- **the wood, by all four:** the bare stocks at x 750-930 are "flat, square-ended planks forming T and F shapes and need bark, taper, knuckles" (judge 1); TIP's left arm "has a natural bow", 167n's are "straighter, paler bars, more like planks" (judge 3).
+- **the ties:** "plain pale yellow blocks with no knot or wrap" (judge 2); on the bare stocks "blotches that look like mould" (judge 4): small dark twine wraps or crossed knots.
+- **the parted wires:** "a stub of 12-17 px that stops in mid-air" and "can pass for a drawing fault" (judge 4): a longer end that curls and drops.
+- **the bolts** on the lit right "flare to white dots" (judge 3).
+- **more vine:** "most bays are empty brick, and the few leaves are flat, same-size stamps" (judge 4).
+- **the moss** in clumps with a lit top, not thin dashes along the courses (judges 1, 2, 4).
+- the black at the left wall's foot and behind the beds (all four): the beds' and the floor's programs, queued.
+
+**Merged as `09d70467`**, the grapes as `5c6bd2a1`. Verified on the merged build together with 165u: link-queue 104 variants and 0 failures, room-mood 340 and 0, greenhouse 45 and 0, hedge-maze 42 and 0, grounding PASS, steam-deck exit 0. The vine room matches the branch with the grapes fix at 0 px over 8; foyer and palm 0 px. The conservatory flips between captures of one build in two separate places: the known 380 px at the top left, and 495 px along the beds' tops that this verify met as well. One merged capture is TIP's at 0 px and the other is one of this round's own earlier captures at 0 px, so neither is the merge.
+
+## Repair 165u: the far hedges drawn as plants -- leafy twigs rooted in the crown, forked trunks and tufts at the foot, leaf tips on the clumps' lit sides, the gate's slot out of the dark (12-0 over four judges, net margin 19; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165u.md`, from 165s's judges, painted in the room trim 165t made. Branch `ui/r61-repair165u`, four commits on `08544184`, all in the hedge prop program in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **A, the crown (`120f6996`):** 165s's shoots were cut into the crown's own distance, so its soft edge and ink ate their feet and left the tips floating. They and round 43's dead sprigs are now leafy twigs with their own cover, drawn over the ink, rooted in the crown, lit on the moon's side.
+- **B, the foot (`3b387ec4`):** the thin stems and the even tip row gone; a few leaning, forked trunks with a lit and a dark side, and tufts of 3 to 7 blades with gaps.
+- **C, the leaf masses (`f6458c75`):** rows of leaf tips on each clump's lit side, added over the lip.
+- **D, the voids (`ffea639d`):** the far hedge in the gate's slot given 165s's leaf body.
+
+Measured, TIP -> 165u (actors and motes off; hedge back, hedge behind the statue, walk back, walk right, gate right, gate left):
+- **Pieces loose above the crown:** 8 / 0 / 9 / 7 / 95 / 79 -> **0 in every run**.
+- **Sprig height:** median 6 px over 115; **only 49% within the 4-7 px asked**, four over 11.
+- **Trunks:** 14 / 1 / 14 / 5 / 5 / 5, 3 to 5 px wide, lit side 11 to 37 levels over the dark.
+- **The foot's mean:** 32.1 -> 39.1, 28.1 -> 30.3, 30.8 -> 36.5, 30.9 -> 32.3, 31.0 -> 37.8, 33.7 -> 41.9.
+- **The tip row's regularity did not fall by the brief's measure:** .24 -> .33, .18 -> .18, .24 -> .20, .39 -> .39, .15 -> .22, .22 -> .35 (lower is less of a line). The judges saw tufts where TIP had dots.
+- **Contrast across clump edges:** 56.8 -> 66.5, 46.5 -> 46.9, 54.1 -> 59.9, 32.9 -> 33.0, 48.0 -> 57.3, 58.0 -> 66.1. The lit tops all higher.
+- **Voids:** the gate's slot 21.5 -> 25.6; the rest belong to the floor and wall programs or are a contact shadow, and were left.
+- **Controls:** foyer and the fountain 0 px; two captures of the final build the same in all five rooms.
+
+Budget: 9092 -> 9165 slots (+0.8%); link x1.024 of TIP's at the median of 28 paired rounds on a loaded machine (95% range 0.97 to 1.11, geometric mean x1.061), inside +5% at the median only. By scaling about 10.4 to 10.8 s quiet; not measured quiet.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 19** (hedge by 2 from all four; the walk by 2, 1, 2, 2; the gate by 1 from all). The foot and the skyline decided every room: "its far hedge is drawn as a plant" (judge 3), where TIP's "crown is stuck with loose green rectangles and vertical sticks against the sky" (judge 4).
+
+**Named next:**
+- **leaves, by all four:** the clumps "still look like scaled or pebbled stone with stair-stepped yellow rims" (judge 4); "real leaves in the lit clumps ... the interiors are still smooth rounded stones" (judge 2).
+- **the lip under the crown, by all four:** "the bright zigzag rim with a black line under it still reads as a torn paper strip laid on the hedge" (judge 3): broken up with overhanging leaf.
+- **the side hedges and the block ends:** no stems, tufts or broken leaf edge yet, and "cut vertically (worst at the gate's gap)" (judge 3).
+- **the trunks:** "close to evenly spaced and the same height, like a row of saplings" (judge 3); placed in front of the hedge, not growing up into it (judge 4); thin on the lamp side of the hedge room (judges 2, 4).
+- **the sprigs:** "nearly all one size and shape" (judges 3, 4); a dark bar left at x 632 and one at x 458 in the hedge room (judges 1, 3, 4).
+- the heart-shaped pale clump at the walk's right (judges 1, 3, 4).
+- a cast shadow on the lawn and path (judges 2, 3, 4): not done, by the standing rule.
+
+**Merged as `f5ec0ce3`**, and verified at `5c6bd2a1` in the same run as 167n (the suites are listed there; hedge-maze 42 and 0). The walk, the gate and the fountain match the branch at 0 px over 8, with nothing outside its change; foyer 0 px. The hedge room differs from the branch's capture by 2094 px in some 440 scattered specks of at most 43 px each; two captures of the merged build differ by 138 px themselves, and 165s's captures of one build drift the same way.
