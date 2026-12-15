@@ -47079,12 +47079,22 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
      tub's spangle and suds are taken from the kennel's own two taps, each at
      its own scale -- the same values their three taps gave. Not the yard's
      pixels, which take neither) */
-  float nz170A = 0.0, nz170B = 0.0;
-  if (shape < 36.5 || shape > 37.5) {
-    vec2 k0 = q - vec2(-0.16, 0.0);
-    nz170A = mmNoise(shape < 36.5 ? vec2(k0.x*9.0, k0.y*2.2) + seed*7.0 : (shape < 38.5 ? vec2(q.x*2.0, q.y*24.0) + seed : q*40.0 + seed));
-    nz170B = mmNoise(shape < 36.5 ? vec2(k0.x*20.0, k0.y*3.0) + seed : q*vec2(26.0, 60.0) + seed*3.0);
+  /* (trim 170d, the link: and the kennel's other seven -- its boards, their
+     bare wood's and flakes' (three), the barge boards' and the straw's
+     top -- with them, in one loop, each at its own scale:
+     the noise is compiled once where it was eight times over) */
+  const vec4 KT170[8] = vec4[8](vec4(30.0, 3.0, 2.3, 2.3), vec4(40.0, 6.0, 1.0, 1.0), vec4(38.0, 2.6, 5.3, 5.3), vec4(7.0, 5.0, 4.3, 4.3),
+                                vec4(30.0, 4.0, 2.0, 2.0), vec4(20.0, 0.0, 0.0, 1.0), vec4(9.0, 2.2, 7.0, 7.0), vec4(20.0, 3.0, 1.0, 1.0));
+  vec4 kA170 = vec4(0.0), kB170 = vec4(0.0);
+  for (int i = shape < 36.5 ? 0 : (shape < 37.5 ? 8 : 6); i < 8; i++){
+    vec4 c = KT170[i];
+    vec2 at = q;
+    if (shape < 36.5) { at.x += 0.16; if (i == 4) at.x += at.y*1.5; }
+    else c = shape < 38.5 ? vec4(2.0, 24.0, 1.0, 1.0) : (i < 7 ? vec4(40.0, 40.0, 1.0, 1.0) : vec4(26.0, 60.0, 3.0, 3.0));
+    kA170 = vec4(kA170.yzw, kB170.x);
+    kB170 = vec4(kB170.yzw, mmNoise(at*c.xy + seed*c.zw));
   }
+  float nz170A = kB170.z, nz170B = kB170.w;
 #endif
 #if MM_SH39
   if (shape < 36.5) {
@@ -47143,7 +47153,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     }
     /* the run of the weather down each board from the eaves: a darker
        streak under every nail head and joint, the paint lifted in between */
-    board *= 0.90 + 0.14*mmNoise(vec2(k.x*30.0, k.y*3.0) + seed*2.3);
+    board *= 0.90 + 0.14*kA170.x;
     /* (round 28: WEATHERED -- each board its own value, and the paint worn
        through to grey timber at the foot and along the board edges where
        a dog has rubbed it: "the doghouses are flat-coloured boxes") */
@@ -47151,7 +47161,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float bI = floor((k.x + 0.6)/0.108);
       board *= 0.82 + 0.32*mmHash11(bI*7.1 + seed*3.0);
       float bare = smoothstep(0.62, 0.80, wear + 0.30*(1.0 - smoothstep(0.0, 0.30, k.y))
-                 + 0.25*mmNoise(vec2(k.x*40.0, k.y*6.0) + seed));
+                 + 0.25*kA170.y);
       /* (round 34 graft: worn through less -- at 0.75 the grey timber took
          most of a small kennel's paint at the Deck's distance) */
       /* ROUND 47 GRAFT (SPESSARTINE's weathered doghouses, both judges:
@@ -47162,7 +47172,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          a pale chipped lip round each, the pen at its edge; a third of the
          round-28 wear's reach, so the kennel is still its colour at a
          glance; and the board edges worn back to timber where a dog rubs */
-      float flk = 0.60*bare + 0.50*mmNoise(vec2(k.x*38.0, k.y*2.6) + seed*5.3) - 0.02;
+      float flk = 0.60*bare + 0.50*kA170.z - 0.02;
       float bEdge = 1.0 - smoothstep(0.0, 0.010, min(fract((k.x + 0.6)/0.108), 1.0 - fract((k.x + 0.6)/0.108))*0.108);
       flk = max(flk, (0.50 + 0.30*wear)*bEdge*smoothstep(0.45, 0.10, k.y));
       float onFl = clamp(0.5 + (flk - 0.66)/max(qpx*1.5, 1e-4), 0.0, 1.0);
@@ -47190,7 +47200,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col *= 1.0 - 0.20*step(abs((bxN - 0.5)*0.108), 0.008)*step(k.y, 0.66)*step(0.56, k.y)*step(0.06, cbx);
       /* paint flaked off in a patch or two, the grey deal under it and the
          flake's broken edge inked */
-      float fl = mmNoise(vec2(k.x*7.0, k.y*5.0) + seed*4.3) + 0.035*sin(k.x*170.0 + k.y*90.0);
+      float fl = kA170.w + 0.035*sin(k.x*170.0 + k.y*90.0);
       float flZ = step(k.y, 0.42)*step(0.06, cbx);     // (the low boards, where the dogs rub and the wet splashes)
       float flake = smoothstep(0.795, 0.805, fl)*flZ;
       col = mix(col, vec3(0.34, 0.31, 0.27)*E*1.30*(0.80 + 0.30*wear), flake);
@@ -47224,7 +47234,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        length and greyed where the drip runs off them -- a cream band of
        flat colour round the gable was half the "toy box") */
     {
-      float bgr = mmNoise(vec2((k.x + k.y*1.5)*30.0, k.y*4.0) + seed*2.0);
+      float bgr = kB170.x;
       vec3 bc = mix(trim, vec3(0.42, 0.40, 0.36), 0.35 + 0.30*bgr)*E*1.20;
       bc *= 0.72 + 0.40*smoothstep(0.0, 0.05, -roof);
       col = mix(col, bc, onRoof);
@@ -47308,7 +47318,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* STRAW, spilling over the sill and out onto the floor */
     float sx = k.x*38.0 + seed*9.0;
     float strand = abs(fract(sx + 0.35*sin(k.y*60.0 + floor(sx)*1.3)) - 0.5);
-    float heap = 0.035 + 0.060*exp(-k.x*k.x/0.045) + 0.02*mmNoise(vec2(k.x*20.0, seed));
+    float heap = 0.035 + 0.060*exp(-k.x*k.x/0.045) + 0.02*kB170.y;
     float onS = step(k.y, heap + 0.080)*step(0.06, k.y)*step(abs(k.x), 0.32)*step(-0.04, -abs(k.x) + 0.30 + 0.04*sin(k.y*50.0));
     vec3 straw = vec3(0.80, 0.64, 0.30)*E*1.45*(0.65 + 0.45*smoothstep(0.5, 0.1, strand));
     col = mix(col, straw, onS);
