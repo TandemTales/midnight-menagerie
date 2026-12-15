@@ -20911,6 +20911,23 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #define uNearFootS 2.2
 #define uRugGain 1.0
 #define uRugGul 0.45
+#elif MM_RUND == 2
+/* (ROUND 61 REPAIR 169l part 0, the link -- as 147k's above, read from the
+   floor material of the rooms this program draws: the Heart's four kinds,
+   and the Study's and the Nursery's rooms. Each lays its floor crisp,
+   its near floor dressed and clean; a carpet, where one lies, is the
+   Study's and the Nursery's rich one at one gain (the Heart lays none);
+   and the ink, lip, wet and albedo lift are no room's to set -- so they are
+   the program's constants and the arithmetic on them folds) */
+#define uCrisp 1.0
+#define uNearClean 1.0
+#define uRugDye 1.0
+#define uRugGul 0.85
+#define uRugGain 0.70
+#define uAlbLift 0.010
+#define uInk 0.80
+#define uLip 0.45
+#define uWet 0.26
 #endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
