@@ -2759,8 +2759,14 @@ float subjVine(vec2 q, float dqm, out float occ){
     vec2 gp = vec2(bx - ci*vPit - jx + 0.04 + 0.08*(ch2 - 0.5), dyc + 0.05 + 0.05*ch2);
     float gL = mix(0.20, 0.44, fract(ch*11.3));
     float gW = mix(0.065, 0.120, fract(ch*5.9));
+#if MM_GH167 == 23
+    /* (the spur's own bands, onSpur, hold every bunch: a second pair here
+       cut nothing) */
+    float isB = step(vFruit, fract(ch*7.31))*step(abs(ci*vPit), vReach - 0.10)*onSpur*(1.0 - vDead);
+#else
     float isB = step(vFruit, fract(ch*7.31))*step(abs(ci*vPit), vReach - 0.10)*onSpur*(1.0 - vDead)
               *(step(kc, 2.5)*mmBand(q.y, 1.2, 4.25) + upV*mmBand(q.y, 4.60, 6.15));
+#endif
     float gxs = gp.x + 0.035*sin(gp.y*9.0 + ch*6.0)*(-gp.y/gL);
     float lob = 1.0 + 0.24*sin(gp.y*41.0 + ch*17.0) + 0.14*sin(gp.y*73.0 + ch2*9.0);
     float cone = step(-gL, gp.y)*step(gp.y, 0.0)
