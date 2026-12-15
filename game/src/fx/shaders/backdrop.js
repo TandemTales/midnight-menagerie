@@ -37078,6 +37078,12 @@ float yewEnd165e(float y, float sd, float sg){
    two ends. gPx165k is shapeField's metres per pixel */
 #define SK165K 0.10
 float gPx165k = 0.01;
+#if MM_SH28 && MM_SH30
+vec2 gN165t = vec2(0.5);   // (trim 165t, the link: the margin's two noise taps, taken once in shapeField for a run of yew or a topiary -- a pixel is one or the other)
+float gM165t = 1.0;    // (the hand a statue or a near urn faces)
+bool  gL165t = false;  // (the statue is the mourner)
+float gF165t = 0.5;    // (the three-octave tap: the mourner's and the fountain's stone, or the outline's wobble of the rest)
+#endif
 /* ROUND 61 REPAIR 165S B: THE CROWN'S SPRIGS AND ITS RIM. 165r's judges:
    "the hedge tops are a flat cut line with a sawtooth fringe. Give the
    crown a lit edge and a few sprigs sticking up against the sky"; "a clear
@@ -37125,7 +37131,11 @@ float yewSD(vec2 m, vec2 msz, float seed){
   d = max(d, -yewArch(m, seed));
   /* a clipped face is flat in its planes and fuzzy at its margin: small
      sprays at a leaf's scale and a slower swell where it has grown out */
+#if MM_SH28 && MM_SH30
+  d += (gN165t.x - 0.5)*0.050 + (gN165t.y - 0.5)*0.070;   // (trim 165t: the same two taps, taken in shapeField)
+#else
   d += (mmNoise(m*11.0 + seed*7.0) - 0.5)*0.050 + (mmNoise(m*2.3 + seed*3.1) - 0.5)*0.070;
+#endif
   /* ...and its CROWN is leaf (graft): against the sky the sheared top is
      the domes of the sprays along it, each its own width -- the same crown
      the maze's walls have (yewCrown in the wall program) */
@@ -37900,9 +37910,10 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     d165m = dl165n/vec2(rx165m, ry165m);
     float rb165m = sqrt(rx165m*ry165m);
     float nl165m = 2.0*max(floor(3.1416*rb165m/LL165M), 3.0);
-    float t165m = (atan(d165m.y, d165m.x + 1e-6)*0.15915 + 0.5)*nl165m;
+    float th165n = atan(d165m.y, d165m.x + 1e-6);   // (trim 165t: one angle, read twice)
+    float t165m = (th165n*0.15915 + 0.5)*nl165m;
     float fl165m = 2.0*fract(t165m) - 1.0;
-    float th165n = atan(d165m.y, d165m.x + 1e-6);   // (165n B: and its radius bent, two and three bulges round it by its hash)
+    // (165n B: and its radius bent, two and three bulges round it by its hash)
     float re165m = (1.0 + IA165N*sin(2.0*th165n + 6.283*hm165m.y) + IB165N*sin(3.0*th165n + 6.283*fract(hm165m.x*3.7)))
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
     in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0)*max(kp165q, ue165q);
@@ -38142,8 +38153,13 @@ float topHem112(float x, float hw, float seed){
 }
 #endif
 vec2 topSD(vec2 m, vec2 msz, float seed){
+#if MM_SH28 && MM_SH30
+  float H = msz.y*0.95;
+  float k = gTopKind;   // (trim 165t: its kind, hashed in shapeField)
+#else
   float H = msz.y*0.95;
   float k = topKind(seed);
+#endif
   float leaf = 9.0, wood = 9.0, stone = 9.0;
   float hem112 = 0.14;   // (repair 112: the cone's and the spiral's underside here)
   gTopKind = k;
@@ -38170,8 +38186,12 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
        PS162B of the form's half-width at the hem, the whole box scaled
        with it, never under the hedge room's, which both judges called
        sized right) */
+#if MM_SH28 && MM_SH30
+    float ps = gPs162;   // (trim 165t: taken in shapeField, with the margin's taps)
+#else
     float ps = max(1.0, PS162B*min(msz.x*0.44, (H - SH162)*mix(0.27, 0.28, spi))/0.188);
     gPs162 = ps;
+#endif
     {
       vec2 mq = m/ps;
       float yb = clamp(mq.y/PL162, 0.0, 1.0);
@@ -38398,10 +38418,18 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
   }
 #endif
   /* clipped, not smooth: a few centimetres of ragged leaf round the form */
+#if MM_SH28 && MM_SH30
+  leaf += (gN165t.x - 0.5)*0.040;   // (trim 165t: the same tap, taken in shapeField)
+#else
   leaf += (mmNoise(m*11.0 + seed*3.0) - 0.5)*0.040;
+#endif
   /* (round 34: and the clumps of a hand's width that grow out of a clipped
      form between shearings, so its silhouette is LEAF against the hedge) */
+#if MM_SH28 && MM_SH30
+  leaf += (gN165t.y - 0.5)*0.075;
+#else
   leaf += (mmNoise(m*4.2 + seed*5.0) - 0.5)*0.075;
+#endif
 #if MM_SH30
   /* ROUND 61 REPAIR 162d C: THE CROWN'S RIM IN SPRIGS. Both of 162c's
      judges: "a crisp rim of leaf against the hedge of nearly the same
@@ -38706,8 +38734,13 @@ void stLay(inout vec3 col, inout float ink, float d, vec3 c, float px, float k){
   ink = max(ink, mmInkP(d, px, 1.0)*k);
 }
 float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
+#if MM_SH28 && MM_SH30
+  float sc = msz.y/2.44;
+  float mir = gM165t;   // (trim 165t: hashed in shapeField)
+#else
   float sc = msz.y/2.44;
   float mir = mmHash11(seed*3.71 + 4.03) < 0.5 ? -1.0 : 1.0;
+#endif
   vec2 q = m/sc;
   q.x *= mir;
   float px = px0/sc;
@@ -38829,14 +38862,26 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   vec3 col = marble*0.5;
   float ink = 0.0, moon = 0.0;
   /* the vein and the weather, which say STONE */
+#if MM_SH28 && MM_SH30
+  float vn = gN165t.x;   // (trim 165t: the tap taken in shapeField)
+#else
   float vn = mmNoise(q*3.1 + seed*5.0);
+#endif
   float vein = 1.0 - smoothstep(0.0, 0.022, abs(sin(q.x*7.0 + q.y*3.0 + vn*5.0 + seed)));
+#if MM_SH28 && MM_SH30
+  vec3 mar = marble*(1.0 - 0.16*vein*gF165t);
+#else
   vec3 mar = marble*(1.0 - 0.16*vein*mmFbm3(q*2.0 + seed));
+#endif
   /* ---- plinth ---- */
   float side = clamp(q.x/0.31, -1.0, 1.0);
   float faceL = 0.80 + 0.22*kq*side;
   vec3 pc = mar*0.86*faceL;
+#if MM_SH28 && MM_SH30
+  float stain = smoothstep(0.32, 0.0, q.y)*(0.55 + 0.45*gN165t.y);
+#else
   float stain = smoothstep(0.32, 0.0, q.y)*(0.55 + 0.45*mmNoise(vec2(q.x*9.0, q.y*3.0) + seed));
+#endif
   stain = max(stain, smoothstep(0.95, 1.0, mmNoise(vec2(q.x*14.0, 1.0) + seed))*smoothstep(0.62, 0.20, q.y)*0.6);
   pc *= 1.0 - 0.45*stain;
   stLay(col, ink, pBase, pc*0.95*(0.85 + 0.25*smoothstep(0.06, 0.10, q.y)), px, 0.9);
@@ -39082,10 +39127,20 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
 #if MM_SH85
   return stDrawG(m, msz, seed, px, paint);
 #endif
+#if MM_SH28 && MM_SH30
+  if (gL165t) return stDrawG(m, msz, seed, px, paint);
+#else
   if (mmHash11(seed*1.93 + 0.41) < 0.5) return stDrawG(m, msz, seed, px, paint);
+#endif
+#if MM_SH28 && MM_SH30
+  float sc = msz.y/2.62;
+  vec2 q = m/sc;
+  float mir = gM165t;   // (trim 165t: hashed in shapeField)
+#else
   float sc = msz.y/2.62;
   vec2 q = m/sc;
   float mir = mmHash11(seed*3.71 + 4.03) < 0.5 ? -1.0 : 1.0;
+#endif
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
@@ -39114,12 +39169,21 @@ float stDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
 
   vec3 col = vec3(0.1);
   float ink = 0.0;
+#if MM_SH28 && MM_SH30
+  float mv = gN165t.x;   // (trim 165t: the tap taken in shapeField)
+#else
   float mv = mmNoise(q*vec2(4.0, 9.0) + seed*7.0);
+#endif
   vec3 marble = vec3(0.80, 0.78, 0.72)*(0.92 + 0.12*mv);
   /* weathering: grime gathering toward the foot, rain streaks down the
      faces under every projection, the garden's green at the plinth */
+#if MM_SH28 && MM_SH30
+  float streak = smoothstep(0.55, 0.85, gN165t.y);
+  float grime = smoothstep(1.2, 0.0, q.y)*0.30 + streak*0.20;
+#else
   float streak = smoothstep(0.55, 0.85, mmNoise(vec2(q.x*38.0, q.y*1.6) + seed*3.0));
   float grime = smoothstep(1.2, 0.0, q.y)*0.30 + streak*0.20;
+#endif
   vec3 green = vec3(0.30, 0.38, 0.24);
   vec3 stone = mix(marble*(1.0 - grime), green*0.8, smoothstep(0.22, 0.0, q.y)*0.45*(0.6 + 0.6*mv));
   float side = clamp(q.x/0.36, -1.0, 1.0);
@@ -39343,12 +39407,20 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
   float nom = shape > 85.5 ? 0.62 : (shape > 84.5 ? 1.80 : (shape < 81.5 ? 1.55 : (shape < 82.5 ? 0.62 : 0.95)));
   float sc = msz.y/nom;
   vec2 q = m/sc;
+#if MM_SH28 && MM_SH30
+  float mir = gM165t;   // (trim 165t: hashed in shapeField)
+#else
   float mir = mmHash11(seed*3.71 + 1.3) < 0.5 ? -1.0 : 1.0;
+#endif
   q.x *= mir;
   float qpx = px/sc;
   float kq = (uKeyDir.x >= 0.0 ? 1.0 : -1.0)*mir;
 #if MM_SH27 == 0   /* (repair 119f, the link: the Pumpkin Grounds' program draws only the bale here, which never reads it) */
+#if MM_SH28 && MM_SH30
+  float mv = gN165t.x;   // (trim 165t: the tap taken in shapeField)
+#else
   float mv = mmNoise(q*vec2(5.0, 9.0) + seed*7.0);
+#endif
 #endif
   vec3 col = vec3(0.1);
   float ink = 0.0, moon = 0.0;
@@ -41234,7 +41306,11 @@ float gkDraw(vec2 m, vec2 msz, float shape, float seed, float px, bool paint){
     if (!paint) return d*sc;
     vec3 stone = vec3(0.60, 0.59, 0.54)*(0.88 + 0.18*mv);
     stone = mix(stone, vec3(0.26, 0.32, 0.20), smoothstep(0.15, 0.0, q.y)*0.5);
+#if MM_SH28 && MM_SH30
+    float lich = smoothstep(0.70, 0.80, gN165t.y);
+#else
     float lich = smoothstep(0.70, 0.80, mmNoise(q*14.0 + seed*2.0));
+#endif
     stone = mix(stone, vec3(0.62, 0.66, 0.46), lich*0.35);
     wfLay(col, ink, sub, stone*(0.55 + 0.25*kq*clamp((q.x - 0.58*sign(q.x))/0.10, -1.0, 1.0)), qpx, 0.9);
     /* the seat: its top face the light band, its front edge lit, under it dark */
@@ -51968,8 +52044,16 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   vec3 col = stone*0.5;
   float ink = 0.0, moon = 0.0;
   vec3 emit = vec3(0.0);
+#if MM_SH28 && MM_SH30
+  float wn = gN165t.x;   // (trim 165t: the tap taken in shapeField)
+#else
   float wn = mmNoise(m*vec2(3.0, 6.0) + seed*3.0);
+#endif
+#if MM_SH28 && MM_SH30
+  vec3 stn = stone*(0.86 + 0.24*gF165t);
+#else
   vec3 stn = stone*(0.86 + 0.24*mmFbm3(m*2.4 + seed));
+#endif
   /* the foot and the torus */
   float u = clamp(m.x/BR, -1.0, 1.0);
   float rnd = sqrt(max(1.0 - u*u, 0.0));
@@ -52027,7 +52111,11 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
   float wIn = ftIn(rimI, px);
   vec3 water = mix(vec3(0.020, 0.030, 0.036), vec3(0.040, 0.050, 0.052), smoothstep(-1.0, 1.0, wq.y));
   water *= 0.45;     // (graft: night water, darker than any stone round it)
+#if MM_SH28 && MM_SH30
+  float glint = smoothstep(0.86, 1.0, gN165t.y)*exp(-pow((m.x - 0.55*kq)/0.30, 2.0));
+#else
   float glint = smoothstep(0.86, 1.0, mmNoise(vec2(m.x*7.0, m.y*40.0) + seed))*exp(-pow((m.x - 0.55*kq)/0.30, 2.0));
+#endif
   /* (repair 112d, the link budget: the rings under the two spills, 1.96 m
      apart and 0.32 across, never meet -- one, on |x|, bit for bit the same) */
   float rr = length((vec2(ax, m.y) - vec2(0.98, RY + 0.03))/vec2(1.0, 0.24));
@@ -52422,6 +52510,44 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      the drawings' pen (wfDraw) */
   vec2 wfsp = uv*msz;
   float wfPx = max(max(abs(dFdx(wfsp.x)), abs(dFdy(wfsp.x))), max(abs(dFdx(wfsp.y)), abs(dFdy(wfsp.y))));
+#endif
+#if MM_SH28 && MM_SH30
+  /* (trim 165t, the link: a run of yew's and a topiary's margin each took
+     two noise taps at the same frame, each its own scale and offset -- a
+     pixel is one or the other, so the two taps are taken once, here, at
+     the scale and offset of the shape it is, and yewSD and topSD read them) */
+  /* (and so for the fountain, the statue's two lots and the near floor's
+     urn and seat: each painted its stone with a tap of its own at the
+     same place in the code and a second for its streak, its lichen, its
+     glint or its stain; the hand it faces and the statue's lot are hashed
+     here with them, once) */
+  vec3 f165t = vec3(uv*5.0 + seed*17.0, 1.0);
+  if (shape > 24.5) {
+    vec2 q165t = p*msz;
+    vec4 k165t = vec4(11.0, 11.0, 2.3, 2.3);   // (28)
+    vec2 w165t = vec2(7.0, 3.1);
+    if (shape > 30.5) {
+      bool n165t = shape > 31.5;
+      gL165t = mmHash11(seed*1.93 + 0.41) < 0.5;
+      gM165t = mmHash11(seed*3.71 + (n165t ? 1.3 : 4.03)) < 0.5 ? -1.0 : 1.0;
+      q165t = q165t/(msz.y/(n165t ? (shape < 81.5 ? 1.55 : 0.95) : (gL165t ? 2.44 : 2.62)));
+      q165t.x *= gM165t;
+      f165t = vec3(q165t*2.0 + seed, !n165t && gL165t ? 1.0 : 0.0);
+      if (n165t)       { k165t = vec4(5.0, 9.0, 14.0, 14.0); w165t = vec2(7.0, 2.0); }   // (81, 83)
+      else if (gL165t) { k165t = vec4(3.1, 3.1, 9.0, 3.0);   w165t = vec2(5.0, 1.0); }   // (31, the mourner)
+      else             { k165t = vec4(4.0, 9.0, 38.0, 1.6);  w165t = vec2(7.0, 3.0); }   // (31, the urn-bearer)
+    } else if (shape > 29.5) {   // (30: a cone's and a spiral's stand on their planter: topSD's own kind and scale, taken here and read there)
+      k165t = vec4(11.0, 11.0, 4.2, 4.2); w165t = vec2(3.0, 5.0);
+      gTopKind = topKind(seed);
+      if (gTopKind < 0.22 || gTopKind >= 0.78) {
+        gPs162 = max(1.0, PS162B*min(msz.x*0.44, (msz.y*0.95 - SH162)*mix(0.27, 0.28, step(0.78, gTopKind)))/0.188);
+        q165t.y -= SH162*gPs162;
+      }
+    }
+    else if (shape < 25.5)   { k165t = vec4(3.0, 6.0, 7.0, 40.0);  w165t = vec2(3.0, 1.0); f165t.xy = q165t*2.4 + seed; }
+    gN165t = vec2(mmNoise(q165t*k165t.xy + seed*w165t.x), mmNoise(q165t*k165t.zw + seed*w165t.y));
+  }
+  if (f165t.z > 0.5) gF165t = mmFbm3(f165t.xy);
 #endif
 #if MM_WINGS == 1
   /* (round 29: and now it is CARVED -- stDraw, painted in the one pass as
@@ -53412,6 +53538,12 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      its vine and its leaves and the lantern standard keep the edge their own
      fields draw) */
 #else
+#if MM_SH28 && MM_SH30
+  /* (trim 165t, the link: in the maze's program only 23, 28 and 30 reach
+     here, and each takes the third of these weights -- the rest of the
+     choice is not compiled into it) */
+  d += (gF165t - 0.5)*0.0035;
+#else
   float made = (shape < 0.5 || (shape > 4.5 && shape < 6.5) || (shape > 7.5 && shape < 8.5)
              || (shape > 9.5 && shape < 10.5) || (shape > 11.5 && shape < 14.5)
              || (shape > 15.5 && shape < 21.5)) ? 1.0 : 0.0;
@@ -53420,6 +53552,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)
      * (((shape > 21.5 && shape < 23.5) || shape > 24.5) ? 0.0035*w23 : mix(0.022, 0.0030, made));
+#endif
 #endif
   return -d;
 }
@@ -56022,6 +56155,14 @@ void main(){
 #if MM_SH40 || MM_SH27
   float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
+#elif MM_SH28 && MM_SH30
+  /* (trim 165t, the link: a lantern's albedo is its brass and its glass,
+     made below from two taps of its own, and these two are never seen on
+     it -- so on it the two are taken here at the brass's and the glass's
+     place and scale, and read there) */
+  vec2 sm165t = (vUv - vec2(0.5, 0.0)) * vSize;
+  float grain  = mmFbm3(isFit > 0.5 ? sm165t*5.0 + vSeed*2.3 : vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
+  float blotch = mmFbm3(isFit > 0.5 ? sm165t*7.0 + vSeed : sp*2.6 + vSeed*11.3);
 #else
   float grain  = mmFbm3(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
   float blotch = mmFbm3(sp*2.6 + vSeed*11.3);
@@ -58024,6 +58165,9 @@ void main(){
 #if MM_SH40 || MM_SH27
     albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
+#elif MM_SH28 && MM_SH30
+    albedo = mix(brass * (0.78 + 0.44*grain),   // (trim 165t: on a lantern grain and blotch are the brass's and the glass's taps)
+                 brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*blotch),
 #else
     albedo = mix(brass * (0.78 + 0.44*mmFbm3(sm*5.0 + vSeed*2.3)),
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm3(sm*7.0 + vSeed)),
