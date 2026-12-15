@@ -32731,26 +32731,27 @@ void main(){
        the far boards' whole light, each long joint is a pixel's coloured
        line (the wood's own hue, a step under the board) with a pixel of
        light on the board's edge beside it where a board is four pixels or
-       more, run to the skirting; and the lift itself reaches in toward
-       the side walls nearer the eye, so the corners keep their boards. */
+       more, run to the skirting; and the deep corners keep those lines
+       and edges, so their boards hold their grain in a coloured dark. */
     float bp169 = 0.19/px169;                                                       // (a board's width, in pixels)
-    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*smoothstep(1.6, 2.4, bp169);
+    float nb169 = clamp((bp169 - 2.4)*0.5, 0.0, 1.0);                               // (0 where a board is narrow, 1 by four pixels and a half)
+    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*clamp((bp169 - 1.6)*1.25, 0.0, 1.0);
     float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.85, 0.40, smoothstep(2.4, 4.0, bp169)), lj169);
+    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.85, 0.40, nb169), lj169);
     f169 = mix(f169, 0.40, bj169);
-    f169 = mix(f169, 1.0, max(runner, rugCov));   // (boards, not the runner or a rug over them)
+    float rr169 = max(runner, rugCov);
+    f169 = mix(f169, 1.0, rr169);   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
-    float sd169 = smoothstep(uSpan.x*0.26, uSpan.x*0.46, abs(w.x));              // (toward a side wall)
-    float fz169 = max(smoothstep(7.0, 11.0, vDepth), sd169*smoothstep(3.5, 7.0, vDepth));
-    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*sU169*1.800*uGain*uBack92*e169*e169*fz169)*f169;   // (the far boards only, and in toward the side walls' corners: the near floor's fall toward the eye is its own)
-    {
-      float fb = smoothstep(7.0, 11.0, vDepth)*(1.0 - max(runner, rugCov));
-      vec3 wj = uMid/max(mmLum(uMid), 1e-4)*vec3(1.10, 0.86, 0.70)*mmLum(col);
-      col = mix(col, min(col, wj*mix(0.88, 0.62, smoothstep(2.4, 4.5, bp169))), lj169*fb);            // the long joint, a coloured line (lighter where a board is narrow)
-      col += col*0.45*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*smoothstep(1.8, 3.2, bp169)*fb;   // the board's lit edge beside it (so a narrow board keeps its light, a pixel of line and a pixel of edge)
-    }
+    float fz169 = smoothstep(7.0, 11.0, vDepth);
+    col += uMid/max(mmLum(uMid), 1e-4)*vec3(1.15, 0.95, 0.80)*(a169*sU169*1.800*uGain*uBack92*e169*e169*fz169)*f169;   // (the far boards only: the near floor's fall toward the eye is its own)
+    /* the long joint a line in the wood's own hue, a step under the board
+       (lighter where a board is narrow), and a pixel of light on the
+       board's edge beside it -- so a narrow board keeps its light, a pixel
+       of line and a pixel of edge: one factor on the boards' own colour */
+    col *= 1.0 + fz169*(1.0 - rr169)*(0.45*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*clamp((bp169 - 1.8)*0.7, 0.0, 1.0)
+                                     - lj169*mix(0.12, 0.38, nb169));
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
        there, where the wall over it takes 0.04, so the boards met the
