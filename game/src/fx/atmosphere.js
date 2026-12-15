@@ -4256,7 +4256,7 @@ export class Atmosphere {
       }
     }
     if (list.length || this._actN) this.backdrop.setActors(list);
-    this._stageAside(dt, list.length > 0);
+    this._stageAside(list.length > 0);
     this._actN = list.length;
   }
 
@@ -4268,10 +4268,14 @@ export class Atmosphere {
      picture crosses a fighter (body or plate) with its foot in FRONT of that
      fighter's soles is struck for as long as that holds; one whose foot is
      behind the soles stays, because the fighter then really is in front of it.
-     Boxes are read when the board's shape changes and on a slow clock after it,
+     Boxes are read when the board's shape changes, four times a second until
+     they have held still for two seconds (a boss's art can land long after its
+     card does), and on a slow clock after that. WALL time, not dt: the frame
+     clock counts at most 0.1 s a frame, so on a slow start "every 1.5 s" was
+     every six, with a chair drawn through the boss all that while. Read
      never on a lunge (.cb-enemy and .cb-hero do not carry the fighting clips'
      transforms), so a piece does not flicker. */
-  _stageAside(dt, fight) {
+  _stageAside(fight) {
     if (!fight) {
       if (this._asideSig) { this._asideSig = ''; this.backdrop.stageAside([], null); }
       return;
@@ -4280,9 +4284,9 @@ export class Atmosphere {
     if (!cv || !cam) return;
     const living = '.cb-enemy:not(.is-removed):not(.is-dead)';
     const sig = `${cv.clientWidth}x${cv.clientHeight}|${document.querySelectorAll(living).length}|${document.querySelectorAll('.cb-hero').length}|${this.backdrop.placed?.length}|${this.roomSeed}`;
-    this._asideT = (this._asideT || 0) - dt;
-    if (sig === this._asideSig && this._asideT > 0) return;
-    this._asideT = sig === this._asideSig ? 1.5 : 0.25;
+    const now = performance.now();
+    if (sig === this._asideSig && now < this._asideNext) return;
+    if (sig !== this._asideSig) this._asideMoved = now;
     this._asideSig = sig;
     const cr = cv.getBoundingClientRect();
     const fx = (v) => (v - cr.left) / cr.width, fy = (v) => (v - cr.top) / cr.height;
@@ -4299,6 +4303,9 @@ export class Atmosphere {
     }
     const inc = document.querySelector('.cb-incoming:not([hidden])')?.getBoundingClientRect();
     if (inc && inc.width > 2) boxes.push({ l: fx(inc.left), r: fx(inc.right), t: fy(inc.top), b: fy(inc.bottom), sole: fy(inc.top) });
+    const at = boxes.map((b) => [b.l, b.r, b.t, b.b, b.sole].map((v) => Math.round(v * 250)).join()).join('|');
+    if (at !== this._asideAt) { this._asideAt = at; this._asideMoved = now; }
+    this._asideNext = now + (now - this._asideMoved < 2000 ? 250 : 1500);
     this.backdrop.stageAside(boxes, cam);
   }
 
