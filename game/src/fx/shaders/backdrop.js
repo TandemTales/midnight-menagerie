@@ -37004,6 +37004,9 @@ float yewEnd165e(float y, float sd, float sg){
    two ends. gPx165k is shapeField's metres per pixel */
 #define SK165K 0.10
 float gPx165k = 0.01;
+#if MM_SH28 && MM_SH30
+vec2 gN165t = vec2(0.5);   // (trim 165t, the link: the margin's two noise taps, taken once in shapeField for a run of yew or a topiary -- a pixel is one or the other)
+#endif
 /* ROUND 61 REPAIR 165S B: THE CROWN'S SPRIGS AND ITS RIM. 165r's judges:
    "the hedge tops are a flat cut line with a sawtooth fringe. Give the
    crown a lit edge and a few sprigs sticking up against the sky"; "a clear
@@ -37051,7 +37054,11 @@ float yewSD(vec2 m, vec2 msz, float seed){
   d = max(d, -yewArch(m, seed));
   /* a clipped face is flat in its planes and fuzzy at its margin: small
      sprays at a leaf's scale and a slower swell where it has grown out */
+#if MM_SH28 && MM_SH30
+  d += (gN165t.x - 0.5)*0.050 + (gN165t.y - 0.5)*0.070;   // (trim 165t: the same two taps, taken in shapeField)
+#else
   d += (mmNoise(m*11.0 + seed*7.0) - 0.5)*0.050 + (mmNoise(m*2.3 + seed*3.1) - 0.5)*0.070;
+#endif
   /* ...and its CROWN is leaf (graft): against the sky the sheared top is
      the domes of the sprays along it, each its own width -- the same crown
      the maze's walls have (yewCrown in the wall program) */
@@ -38068,8 +38075,13 @@ float topHem112(float x, float hw, float seed){
 }
 #endif
 vec2 topSD(vec2 m, vec2 msz, float seed){
+#if MM_SH28 && MM_SH30
+  float H = msz.y*0.95;
+  float k = gTopKind;   // (trim 165t: its kind, hashed in shapeField)
+#else
   float H = msz.y*0.95;
   float k = topKind(seed);
+#endif
   float leaf = 9.0, wood = 9.0, stone = 9.0;
   float hem112 = 0.14;   // (repair 112: the cone's and the spiral's underside here)
   gTopKind = k;
@@ -38096,8 +38108,12 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
        PS162B of the form's half-width at the hem, the whole box scaled
        with it, never under the hedge room's, which both judges called
        sized right) */
+#if MM_SH28 && MM_SH30
+    float ps = gPs162;   // (trim 165t: taken in shapeField, with the margin's taps)
+#else
     float ps = max(1.0, PS162B*min(msz.x*0.44, (H - SH162)*mix(0.27, 0.28, spi))/0.188);
     gPs162 = ps;
+#endif
     {
       vec2 mq = m/ps;
       float yb = clamp(mq.y/PL162, 0.0, 1.0);
@@ -38324,10 +38340,18 @@ vec2 topSD(vec2 m, vec2 msz, float seed){
   }
 #endif
   /* clipped, not smooth: a few centimetres of ragged leaf round the form */
+#if MM_SH28 && MM_SH30
+  leaf += (gN165t.x - 0.5)*0.040;   // (trim 165t: the same tap, taken in shapeField)
+#else
   leaf += (mmNoise(m*11.0 + seed*3.0) - 0.5)*0.040;
+#endif
   /* (round 34: and the clumps of a hand's width that grow out of a clipped
      form between shearings, so its silhouette is LEAF against the hedge) */
+#if MM_SH28 && MM_SH30
+  leaf += (gN165t.y - 0.5)*0.075;
+#else
   leaf += (mmNoise(m*4.2 + seed*5.0) - 0.5)*0.075;
+#endif
 #if MM_SH30
   /* ROUND 61 REPAIR 162d C: THE CROWN'S RIM IN SPRIGS. Both of 162c's
      judges: "a crisp rim of leaf against the hedge of nearly the same
@@ -52348,6 +52372,24 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      the drawings' pen (wfDraw) */
   vec2 wfsp = uv*msz;
   float wfPx = max(max(abs(dFdx(wfsp.x)), abs(dFdy(wfsp.x))), max(abs(dFdx(wfsp.y)), abs(dFdy(wfsp.y))));
+#endif
+#if MM_SH28 && MM_SH30
+  /* (trim 165t, the link: a run of yew's and a topiary's margin each took
+     two noise taps at the same frame, each its own scale and offset -- a
+     pixel is one or the other, so the two taps are taken once, here, at
+     the scale and offset of the shape it is, and yewSD and topSD read them) */
+  if (shape > 27.5 && shape < 30.5) {
+    vec2 m165t = p*msz;
+    bool t165t = shape > 29.5;
+    if (t165t) {   // (a cone's and a spiral's stand on their planter: topSD's own kind and scale, taken here and read there)
+      gTopKind = topKind(seed);
+      if (gTopKind < 0.22 || gTopKind >= 0.78) {
+        gPs162 = max(1.0, PS162B*min(msz.x*0.44, (msz.y*0.95 - SH162)*mix(0.27, 0.28, step(0.78, gTopKind)))/0.188);
+        m165t.y -= SH162*gPs162;
+      }
+    }
+    gN165t = vec2(mmNoise(m165t*11.0 + seed*(t165t ? 3.0 : 7.0)), mmNoise(m165t*(t165t ? 4.2 : 2.3) + seed*(t165t ? 5.0 : 3.1)));
+  }
 #endif
 #if MM_WINGS == 1
   /* (round 29: and now it is CARVED -- stDraw, painted in the one pass as
