@@ -21497,12 +21497,11 @@ void main(){
            lit pixel along the edge that faces the moon and its underside a
            step darker -- drawn on the root alone, nothing laid on the grass) */
         float rt171 = 0.0;   // (171d C: 1 where a yew's root is the nearest)
-        vec3 r171eX = vec3(0.0);   // (171e A: across the nearest root or crown -- x from one edge -1 to the other 1, y how far its x = 1 side faces the moon, z 1 on a crown)
+        vec3 r171eX = vec3(0.0);   // (171e A: across the nearest root or crown -- x from one edge -1 to the other 1, y how far its x = 1 side faces the moon -- 171j B: z on a crown how many rings its cut shows, by its size)
         vec4 r171fS = vec4(0.0);   // (171f A: on a stump -- x 1 there; y how far out its cut top this ray strikes, 0 at its heart, 1 at its rim (3 on its side); z across its side, -1 to 1; w up its side, 0 at the lawn to 1 at the lip)
         vec2 r171fQ = vec2(0.0);   // (171f A: where the eye's ray crosses the height of the cut, metres from the stump's heart -- the cut's rings and lip take their pixel from it)
         float r171fK = 0.0;        // (171f C: how far into its last metre a root has gone under the turf, 0 to 1)
         float r171iN = 0.0;        // (171i C: the stump's own hash, off where it stands -- where its knot is)
-        float r171jZ = 3.0, r171jY = 0.09;   // (171j B: how many rings its cut shows, by its size, and the cut's radius over that)
         {
           /* (ROUND 61 REPAIR 171f B -- 171e's judges: a stump "half behind
              the near headstone", another "almost entirely hidden behind the
@@ -21615,7 +21614,7 @@ void main(){
             sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
-            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), uC);
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 2.5 + 3.0*sz : 0.0);
             /* (171h B: and it DIVES -- under the turf for a hand's
                length past its fork, or halfway along the fork, and up again;
                its end gone under for good over its last seventh) */
@@ -21628,7 +21627,6 @@ void main(){
             r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
             r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
-            r171jZ = 2.5 + 3.0*sz; r171jY = 0.27/r171jZ;
           }
           }
         }
@@ -21770,7 +21768,7 @@ void main(){
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
           vec3 topC = mix(vec3(0.0330, 0.0210, 0.0112), vec3(0.0475, 0.0380, 0.0255), smoothstep(0.30, 0.75, rr))
-                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(1.2 - 1.4*abs(fract(rg*r171jZ) - 0.5)*r171jY/fwQ, 0.0, 1.0),
+                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(1.2 - 1.4*abs(fract(rg*r171eX.z) - 0.5)*0.27/(r171eX.z*fwQ), 0.0, 1.0),
                     /* (171j B: and its CHECKS -- a fine dark crack straight out from
                        near the pith down the middle of a sixteenth its hash picks,
                        each its own length, opening a little as it goes) */
