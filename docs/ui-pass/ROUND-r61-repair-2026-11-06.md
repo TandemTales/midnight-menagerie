@@ -7265,3 +7265,37 @@ Budget: 9092 -> 9165 slots (+0.8%); link x1.024 of TIP's at the median of 28 pai
 - a cast shadow on the lawn and path (judges 2, 3, 4): not done, by the standing rule.
 
 **Merged as `f5ec0ce3`**, and verified at `5c6bd2a1` in the same run as 167n (the suites are listed there; hedge-maze 42 and 0). The walk, the gate and the fountain match the branch at 0 px over 8, with nothing outside its change; foyer 0 px. The hedge room differs from the branch's capture by 2094 px in some 440 scattered specks of at most 43 px each; two captures of the merged build differ by 138 px themselves, and 165s's captures of one build drift the same way.
+
+## Repair 171k (12-15): the graveyard's stumps drawn as cut trees
+
+`ui/r61-repair171k`, four commits from `a823f601`, all in `backdrop.js`'s graveyard floor:
+- **0, the slots bought back (`91343360`):** 169l's four-corners-at-once noise, the wing's material settings as constants, the candle-pool branch out (the wing has none): 3306 -> 3073 slots, 0 px over 8 in the foyer and all three rooms.
+- **A, the rim (`d04262c3`):** the pale wood stays on the cut, a thin deep red-umber line under it, each ridge broken at its own height.
+- **B, the bark (`1df47c5a`):** wandering furrows with a lit edge in place of the flat plates, all bending round the knot.
+- **C, the foot (`f5e2ff8b`):** flared over its lowest third into the roots; the roots with a lit top, a redder underside and grain; the gate's right root one taper.
+
+Measured, TIP -> 171k (actors and motes off; gate left, gate right, yard, plots):
+- **Deepest pale run below the cut:** 3.8 / 10.0 / 16.2 / 11.2 px -> **0 in all four**.
+- **Width at the foot:** 82 -> 90, 116 -> 125, 78 -> 84, 101 -> 110 px.
+- **Lit side's mean:** 61.9 -> 72.1, 73.1 -> 72.6, 113.1 -> 110.3, 147.1 -> 151.1.
+- **Where it fell:** the yard's far side 86.5 -> 74.3 (TIP's figure holds the pale wood that ran down it) and its knot's lip 170 -> 160; the whole cut 0.1 to 2.3 lower, from the new line.
+- **Ridge widths are uneven, but less so than TIP's plates:** 0.36 to 0.46 of their mean against 0.61 to 0.70.
+
+Budget: slots 3306 -> **3175** (limit 3320). Link over 60 paired rounds on a loaded machine: +2.0% against 171i, +4.4% against a second copy of the same 171i, the two copies 1.6% apart; **so inside +4% by one reading and over it by the other, and not proven**. Under 4 s was not shown either: medians 5.2 to 5.5 s for all three at 60% CPU, the fastest links 3.54 s against 3.60 and 3.75.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 17** (the gate by 1, 2, 1, 2; the yard by 1 from all; the plots by 2, 2, 2, 1). 171k "draws the stump as an object" (judge 4); in TIP "the pale cut face spills down the bark like icing" (judge 4).
+
+**Named next:**
+- **the roots, by all four:** they "still look laid beside" the trunk (judge 3): separate flat pieces at the left, the gate's right root broken half way and carried on as "a straight, stiff spike" (judge 2), the plots' upper right with a "torn-paper" edge (judges 1, 3).
+- **the cut, by judges 1, 3 and 4:** "two or three clean ovals like a target" (judge 3): finer uneven rings, radial cracks, a bark rim of its own thickness.
+- **the foot's left side:** nearly straight, and cut almost flat on the grass (judges 1, 2, 3); grass over it.
+- **the colour:** an even strong orange against the cold lawn (all four): nearer the weathered grey-brown of the menu's tree.
+- the gate's knot crescent "too bright" (judge 3).
+- **outside the stumps:** the headstones' moss, "a saturated green row of rounded bumps with a hard straight lower edge", and the black band across the far lawn (judges 2, 3).
+- a contact shadow (all four): not done, by the standing rule.
+
+**Merged as `9fc59523`**, verified on the base worktree 12-15: link-queue 104/0, room-mood 340/0, graveyard 35/0, grounding PASS, steam-deck exit 0. The foyer, the gate, the yard and the plots are at 0 px against the branch; the foyer and the Heart at 0 px against the last tips. The yard's 48 px between two captures is the known capture-order difference.
+
+**Two fixes merged with it as `702af300`, checked by the same run:**
+- **Furniture struck from in front of a fighter by the wall clock** (`1599cb20`, `atmosphere.js`). The frame clock counts at most 0.1 s a frame, so on a slow start a chair could stay drawn through a boss for up to 6.8 s; at 3 frames a second it is now at most 1.6 s. This was also grounding's "Prop through enemy: 53", which came and went. In a resize from 1024 to 1280 the old code overlapped in 4 runs of 4 and the new one in 2 of 8, 0.6 s at worst: shorter and rarer, not gone.
+- **The dev server's queue of waiting connections 5 -> 64** (`c96aebc1`). Under load it refused module requests and pages never started: 316 of 840 connections dropped before, none of 1600 after. A queue of 256 jammed the server once, cause not found.
