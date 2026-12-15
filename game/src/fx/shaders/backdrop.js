@@ -44554,26 +44554,10 @@ vec3 ydTroughPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inou
     float jr = floor((wq + 8.0*wq*wq)/0.0115);
     float dP = 1e3;
     vec2 pu = vec2(0.0);
-    {
-      float k = jr;                               // this row
-      float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
-      float sc = 1.0/(1.0 + 10.0*wc);
-      float cw = 0.025*G*sc;
-      float wa = p.x/cw*0.61 + k*2.39 + seed*1.3;
-      float u = p.x/cw + fract(k*0.618 + 0.2) + 0.60*sin(wa);
-      float cl = cw/(1.0 + 0.366*cos(wa));          // this cell's own width
-      float ix = floor(u);
-      float h = fract(ix*0.7549 + k*0.618 + seed*0.13);
-      float h2 = fract(h*7.13 + 0.31);
-      float r = min(max(mix(0.28 + 0.16*h2, 0.47, step(0.85, fract(h*11.3)))*cl, 1.05*px), 0.47*cl);
-      vec2 v = vec2((fract(u) - 0.5 - (0.47 - r/cl)*(2.0*fract(h*5.3) - 1.0))*cl,
-                    (y - 0.522 - yw - GS*(wc + 0.0050*sc*(h2 - 0.5)))*1.18);
-      float d = length(v) - r + step(0.88, fract(h*3.7))
-              + step(crS - dCr*v.x + 0.45*r*step(0.72, fract(h*9.1)), y - v.y/1.18 + 0.2*r);
-      dP = d; pu = v/r;
-    }
-    {
-      float k = jr - 1.0;                         // then the nearer one below it
+    /* (trim 170d, the link: this row, then the nearer one below it, in one
+       loop: the row's drawing was compiled twice) */
+    for (int l = 0; l < 2; l++){
+      float k = jr - float(l);
       float wc = (sqrt(1.0 + 0.368*(k + 0.5)) - 1.0)/16.0;
       float sc = 1.0/(1.0 + 10.0*wc);
       float cw = 0.025*G*sc;
