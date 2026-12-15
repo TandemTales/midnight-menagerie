@@ -22025,7 +22025,7 @@ void main(){
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
             float qq = length(qT);
-            r171fS = vec4(uC, qq <= Rc ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
+            r171fS = vec4(uC, qq <= Rc || qT.y > 0.0 ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
             r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
           }
@@ -22144,8 +22144,6 @@ void main(){
           vec2 dn = q171N;
           float ka = q171K, hL = q171H;
           float fwW = max(fwidth(r171fS.w), 1e-4);
-          float dPx = bT ? (0.27 - 0.100*q171C - qL)/fwQ : (1.0 - r171fS.w)/fwW - 8.0*q171C;   // (pixels in from the lip -- 171j A: on the bark, from its chipped top edge, the sapwood down into the chip)
-          float lip = clamp(0.9 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           /* (ROUND 61 REPAIR 171j B -- 171i's judges: "a crisp ring pattern on
              the cut face", "its rings blur", "the cut top's rings are faint", "a
              top face with drawn rings and cracks rather than a flat disc". Its
@@ -22170,7 +22168,7 @@ void main(){
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
           float rs171 = 0.27/(max(r171eX.z, 1.0)*fwQ);   // (171j B: pixels from ring to ring)
-          vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0475, 0.0380, 0.0255), smoothstep(0.30, 0.75, rr))
+          vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0494, 0.0395, 0.0265), smoothstep(0.30, 0.75, rr))
                     *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(min(1.2, 0.50*rs171) - 1.4*abs(fract(rg*r171eX.z) - 0.5)*rs171, 0.0, 1.0),
                     /* (171j B: and its CHECKS -- a fine dark crack straight out from
                        near the pith down the middle of a sixteenth its hash picks,
@@ -22212,6 +22210,21 @@ void main(){
           float fur = max(clamp((0.03 + 0.15*fract(hp*4.1) - (0.5 - abs(ff - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0)*kz,
                           cr*clamp(0.70 - abs(pd), 0.0, 1.0));
           float pv = 0.89 + 0.41*fract(hp*7.7);   // (171f E: each strip its own value -- 171j A: each PLATE its own)
+          /* (ROUND 61 REPAIR 171k A -- 171j's judges, all four: the pale cut
+             face "runs down over the bark in tongues ... icing or melted wax",
+             "a clean cut rim, a thin dark line with bark standing just outside
+             it". The pale wood ends at the cut now. Round the near half of it
+             the BARK stands proud, each ridge broken off at its own height, up
+             to three pixels over the cut's edge and dipping at its furrow,
+             its broken top lit as its ridge is; and between the two one dark
+             line, the bark's own deep red-umber. Nothing below it is pale) */
+          float nr171 = clamp(-2.2*dn.y, 0.0, 1.0);   // (the near half of the rim)
+          float hb171 = nr171*(0.2 + 3.0*fract(hf*7.7) - 1.0*fur);   // (how far the bark stands over the cut there, pixels)
+          float rm171 = bT ? (0.27 - qL)/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
+          float bk171 = bT ? nr171*clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
+          float dPx = rm171 - 0.100*q171C/fwQ*(1.0 - nr171) - (hb171 + 1.1)*nr171;
+          float lip = bT ? clamp(1.4 + 2.6*hL*hL - dPx, 0.0, 1.0) : 0.0;
+          float ln171 = bT ? nr171*clamp(0.5 - dPx, 0.0, 1.0) : 0.0;   // (the line between)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
@@ -22259,7 +22272,8 @@ void main(){
              its dark heart drawn with a growth ring) */
           vec3 khC = mix(vec3(0.0150, 0.0090, 0.0050), vec3(0.0330, 0.0205, 0.0105), clamp(1.0 - abs(kd171 - 0.12)/(0.7*kf171), 0.0, 1.0));
           sdC = mix(sdC*(1.0 + vec3(0.65, 0.58, 0.45)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), khC, clamp((0.36 - kd171)/kf171 + 0.5, 0.0, 1.0));
-          vec3 stC = mix(bT ? topC : sdC, vec3(0.0600, 0.0455, 0.0300)*(0.96 + 0.12*dn.y), lip);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
+          sdC *= 1.0 + vec3(0.50, 0.44, 0.36)*pv*clamp(1.3 - abs(rm171 - hb171 + 0.8), 0.0, 1.0)*nr171*(1.0 - fur)*(0.45 + 0.55*clamp(1.0 - s171i, 0.0, 1.0));   // (171k A: each ridge's broken top, lit)
+          vec3 stC = mix(mix(mix(topC, vec3(0.0645, 0.0489, 0.0322)*(0.96 + 0.12*dn.y), lip), vec3(0.0130, 0.0064, 0.0030), ln171), sdC, bk171);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
              side only and never at its foot, which goes into the turf) */
