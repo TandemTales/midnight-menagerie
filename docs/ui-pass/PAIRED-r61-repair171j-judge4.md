@@ -1,0 +1,19 @@
+SURVEY-room-graveyard-gate: B by 2 -- both tree stumps: B's cut tops carry several separate dark growth rings inside an uneven rim, where A's left top is one brown blot that reads as a hole and its right top is a smooth disc on a sawn cylinder.
+SURVEY-room-graveyard-yard: B by 1 -- the single stump by the near headstone: B has bolder rings, a collared knot, plated bark and a lit right edge against A's even vertical pinstripes, but B's pale rim runs down the front in teeth like icing.
+SURVEY-room-graveyard-plots: B by 1 -- the centre stump: B's broken rim, ringed knot, lit right edge and root shoulders that widen into the trunk make it a felled tree, where A is a clean barrel with thin roots laid beside it.
+
+### PATTERN
+The only thing that differs in any pair is the tree stump and its roots; the sky, house, stones, path and grass match. The better version (B each time) breaks the straight cylinder: an uneven cut lip, separate inked growth rings, bark in plates instead of even vertical stripes, a knot with a collar, a warm lit edge opposite a dark side, and roots that start broad at the trunk. The worse version reads as a turned wooden drum with a flat lid, and its darker top closes up into a blot at distance. The three things the better versions most need next: (1) a flared foot, so the trunk's outline swells into the roots instead of dropping straight down with the roots butted on at the sides; (2) the pale cut face kept to the top, with a dark bark line under the lip, so it stops dripping down the front like wax or icing; (3) a firm contact shadow under the trunk and roots, and bark furrows drawn as dark lines with lit edges, at the line strength of the old tree in mainMenu.png.
+
+## Per-region notes
+
+**SURVEY-room-graveyard-gate**
+- Left stump and roots (about x 66-400, y 522-607): B better. Three or so distinct rings replace A's single dark blot, the bark has broad plates and a lit right side, the knot is larger with a lit collar, the moss at the right foot is a readable patch, and the roots are thicker where they leave the trunk. Wrong with B: the trunk's sides are still straight, the top's rings are a little tangled at this size, and the roots still look laid on the grass with little shadow.
+- Right stump and roots (about x 877-1210, y 552-690): B better, and the clearest gain of the three rooms. Concentric rings read at native size, the rim is chipped, and the left roots broaden into the trunk. Wrong with B: the pale lip sags over the front edge in scallops, the left half of the bark is dark and loses its furrows, and the right root still breaks into thin dashed parallel lines at its tip (the same in A).
+- Tiny grass specks near x 1130-1200, y 654-773 (fewer than 100 pixels in all): no visible difference; no preference.
+
+**SURVEY-room-graveyard-yard**
+- Stump and roots (about x 590-801, y 638-756): B better, slightly. The rings are darker and more evenly spaced, the knot sits in a pale swirl, the right edge catches light, and the upper left root is stout where it meets the trunk. Wrong with B: the pale rim hangs down the front in pointed drips, most of all at the left corner and centre, and reads as icing or melted wax; A's rim is the cleaner of the two there. The innermost ring is a small square in both. The foot still meets the grass in a straight line with a weak shadow.
+
+**SURVEY-room-graveyard-plots**
+- Stump and roots (about x 480-758, y 603-726): B better, slightly. The rim outline is uneven, the rings are bolder, the knot has a ring and a dark core, the bark is broken into planes with a warm lit right edge, and the left and right roots widen at the trunk with moss along the top. Wrong with B: the middle of the bark has flat, hard-edged tan patches that look like peeled paper rather than furrowed bark, where A's grain sweeping round the knot is the better-drawn line; the lit right edge nearly merges with the pale rim; and the right upper root is a flat brown cut-out shape.

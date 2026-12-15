@@ -7172,3 +7172,31 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, heart 46, nursery 71, st
 - **the doors:** strap hinges, a keystone, a stone threshold; the stair door's frame "lit on the right and nearly vanishes on the left" (judge 3); the memory door's book shapes still ghost through its planks.
 
 Merged as `7072d7ce` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS on its first run, steam-deck exit 0. The merged build's heart, gallery, stair and memory match the branch's after at 0 px, every changed pixel inside the branch's change; Nursery, Study and foyer 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair169l-judge1..4.md` and `-key.json`.
+
+## Repair 171j: the graveyard stumps' bark drawn as plates and fissures, their cut tops given more and darker rings on a lighter heartwood, the knot ringed and the roots thick at the trunk (11-1 over four judges; merged 0.2% over its link line)
+
+Brief: `C:/UILOOP/s22/BRIEF-171j.md`, the judges' asks after 171i. Branch `ui/r61-repair171j`, nine commits on `02824145`, in the graveyard floor in `game/src/fx/shaders/backdrop.js`; `graveStumps.js` untouched, the hedge floor's HLSL byte-identical. The round was stopped twice before its final pass; the captures, link runs and tests were then run from its scripts.
+- **Buy-backs (`5f829b48`, `485b5c38`, `ef9ce18f`):** the floor's terms no graveyard room sets folded to constants. 0 px each.
+- **A, the bark (`3557fb5c`, lit side held `53a62d55`):** plates of hashed, unequal width broken into lengths, wandering fissures between, a chipped top edge.
+- **B, the cut top (`f5308b60`, `0cceb5c7`, its light `838146ef`):** more rings as separate lines, the heartwood's own value a fifth up. A's per-stump hash had drawn the gate's left stump a narrower lip and cost it a fifth of its light: put right there.
+- **C, the knot and roots (`84139d9d`), cut down for the link:** a larger oval knot with a growth ring and a lit lower lip; each root half again as thick at the trunk, tapering to its old width at the tip. Left out: the knot's proud collar and a root edge brighter by the trunk.
+
+Measured, TIP -> 171j (actors and motes off; gate left, gate right, yard, plots):
+- **The cut tops' mean:** 42.7 -> 44.2, 48.6 -> 54.2, 99.4 -> 108.3, 117.4 -> 117.8; ring contrast 45 -> 50%, 40 -> 50%, 33 -> 47%, 34 -> 44%.
+- **The lit sides' mean:** 51.5 -> 67.5, 55.8 -> 56.4, 94.6 -> 103.0, 132.5 -> 139.1; no far side darker.
+- **The knot's lip peak:** 63 -> 88, **92.5 -> 70.1 (the gate's right stump, dimmer)**, 128.5 -> 154.6, 114.1 -> 132.0.
+- **The bark's regularity is not better by the brief's measure:** 0.253 -> 0.356, 0.408 -> 0.450, 0.319 -> 0.298, 0.317 -> 0.380 (lower is less regular): worse on three of four. A second measure, chosen after that result was seen, reads better on three of four. The judges saw plates where TIP had stripes.
+- **Roots:** thicker at the trunk on 14 of 17. **Leaves:** as many as TIP's.
+- **Controls:** foyer 0 px over 8; two captures of each build identical in every graveyard room.
+
+**Budget: over its line.** Slots 3262 -> 3306 (+1.3%, limit 3327). Link +4.2% paired over 120 rounds (four runs: the first two pooled also read +4.2%) against +4%; a second copy of TIP in the same rounds read -0.9%, and against the mean of both copies 171j reads +0.8%, so the true cost lies somewhere between. The line was meant to drop C when over; C is 6 of the 44 slots and would not have won it back, and all four judges named the knot or the roots among the gains, so it was kept and 171k buys the slots back first. The program links in about 2.6-3.2 s.
+
+**Paired blind, unprimed, four judges: 11-1 for 171j, net margin 11.** The gate by 2 from judge 4 and by 1 from the rest; the plots by 1 from all; the yard by 1 from three, **lost by 1 with judge 2**. TIP's left gate top is "one dark blot" that "reads as a hollow" (judge 1); 171j "draws the stump as an object" (judge 1), "an old cut tree" (judge 3).
+
+**Named next:**
+- **the rim, by all four:** the pale wood "runs down over the bark in tongues ... so it reads as icing or melted wax" (judge 2, who gave TIP the yard for it): a clean rim within 2-3 px of the ellipse, a dark line under it, the bark standing proud.
+- **the bark:** "flat, hard-edged tan patches that look like peeled paper"; TIP's "grain sweeping round the knot is the better-drawn line" (judge 4).
+- **the silhouette:** still "a straight-sided drum" (judge 3): the foot flared into buttress roots; the plots' upper right root "a flat brown cut-out shape" (judge 4); the gate's right root two thin lines at its end.
+- a contact shadow under the foot (all four): not done, by the standing rule.
+
+**Merged as `7348a3cf`**, by hand: 169l's Heart-floor constants and 171j's graveyard ones were added at the same line of `backdrop.js`, and both blocks were kept. Verified on the merged build: link-queue 104 variants and 0 failures, room-mood 340 and 0, graveyard 35 and 0, grounding PASS, steam-deck exit 0. The gate, the yard and the plots match the branch at 0 px over 8, with nothing outside its change; foyer 0 px against 169l's merge, and the Heart's hall 0 px too, so the hand-fix left 169l's floor alone. A yard captured straight after the foyer differs from one captured after the gate by 48 px (at most 22 levels); TIP does the same at the same 48 pixels, so it is older than this round. Compare yard captures only when they were taken in the same order.
