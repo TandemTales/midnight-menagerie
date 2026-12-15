@@ -2699,7 +2699,15 @@ float subjVine(vec2 q, float dqm, out float occ){
   float trunk = (1.0 - smoothstep(tw, tw + aa, abs(tx)))*mmBand(q.y, 0.46, vTop);
   /* the cordons on every second wire -- 1.85, 2.75 and 3.65 m -- each with
      a little wave in it, running out to the next standard */
+#if MM_GH167 == 23
+  /* (repair 167n's grapes, all four of its judges: "cut off flat". An arm
+     now hangs with its wire, up to 0.17 m under its tier's height, and its
+     longest bunches ran on past the foot of the tier's own cell, which
+     stayed where it was: the cell hangs as far) */
+  float kc = clamp(floor((q.y - 1.68)/0.90 + 0.5), 0.0, 2.0);
+#else
   float kc = clamp(floor((q.y - 1.85)/0.90 + 0.5), 0.0, 2.0);
+#endif
   float yc = 1.85 + 0.90*kc;
   /* ROUND 16 ITEM 6, judge 1: the vinery's planting stops past the coping and
      "the cordons thin" in the upper half, and REALGAR's four-tier vinery is
@@ -2844,7 +2852,13 @@ float subjVine(vec2 q, float dqm, out float occ){
     /* its bunch, under one spur in two or three: its own length and
        shoulder, the outline lobed where the grapes bulge, hanging a little
        askew, the berries in staggered rows of their own sizes */
+#if MM_GH167 == 23
+    /* (...and its shoulder up under the arm: a hand below it, a black bar
+       stood between the two where the lamp is on them) */
+    vec2 gp = vec2(bx - ci*vPit - jx + 0.04 + 0.08*(ch2 - 0.5), dyc + 0.015 + 0.03*ch2);
+#else
     vec2 gp = vec2(bx - ci*vPit - jx + 0.04 + 0.08*(ch2 - 0.5), dyc + 0.05 + 0.05*ch2);
+#endif
     float gL = mix(0.20, 0.44, fract(ch*11.3));
     float gW = mix(0.065, 0.120, fract(ch*5.9));
 #if MM_GH167 == 23
