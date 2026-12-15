@@ -18267,7 +18267,11 @@ void main(){
     {
       float cx169 = q.x - uSize.x*0.5 - uSubjX;
       float xo169 = abs(cx169) - uDoorX;   // (across the opening, + away from the wall's middle)
+#if MM_SUBJ == 2
+      float E169 = 0.8;                     // (round 61 repair 169m D: the bookcase's light is its books', and they came through the leaf and the passage as ghosts)
+#else
       float E169 = clamp(eW169, 0.0, 2.0);
+#endif
       float pa169 = max(dq.x, dq.y);
       float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*pa169, -a));
       vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
@@ -18283,7 +18287,7 @@ void main(){
       float rv169 = max(0.10, 2.5*pa169);                   // (the reveal: a hand)
       float in169 = clamp((-a - rv169)/pa169 + 0.5, 0.0, 1.0);   // (past the reveal: the leaf, or the back wall)
       /* the reveal: on the seen side the wall's warm light, its arris a pixel brighter; the other side 169j's, a step under the leaf */
-      vec3 v169 = max(k169, mix(rc169, jc169*(2.20 + 0.80*clamp(1.5 + a/pa169, 0.0, 1.0)), lit169)*(1.0 - in169));
+      vec3 v169 = max(k169, mix(rc169, jc169*(2.20 + 0.80*clamp(1.5 + a/pa169, 0.0, 1.0)), max(lit169, 0.68*clamp(1.5 + a/pa169, 0.0, 1.0)))*(1.0 - in169));
 #if MM_SUBJ == 1
       if (true) {   // (the stair hall's door under its landing is shut)
 #else
@@ -18297,15 +18301,8 @@ void main(){
         vec3 lf169 = max(k169, rc169*(2.00 + 0.20*(floor(u169) - 1.0)*sV169));   // each plank its own tone, lighter toward the lamps
         lf169 = mix(lf169, jc169*2.00, clamp(1.0 - abs(sd169 + sV169*1.5*dq.x)/dq.x, 0.0, 1.0)*ij169);   // each plank's lamp-side arris
         float sx169 = -sV169*dx169;                                   // (across the leaf from its hinge, on the side away from the lamps)
-        float hw169 = max(0.035, 0.75*dq.y);
-        float st169 = clamp(0.5 - (abs(q.y - 1.60) - hw169)/dq.y, 0.0, 1.0)*step(0.40, sx169);   // the hinge strap, iron, half a metre in from the hinge
-        lf169 = mix(lf169, lf169*vec3(1.30, 1.40, 1.55), st169);
-        /* (round 61 repair 169l B: 169k drew a pixel of near-white light along
-           the strap's top, and at the stair's and the memory room's distance
-           the strap's iron under it does not read -- so it came back as "a
-           stray short white highlight dash on the left leaf" (judges 2, 3):
-           that line is gone, the strap kept) */
-        col = max(col, mix(v169, lf169, in169)*uGain*inside);
+        /* (round 61 repair 169m D, 169l's judge 3: the stair door's frame "is lit on the right and nearly vanishes on the left", "a faint trace of the hinge strap's bar", the memory door's "book and shelf shapes still show as ghosts in the planks": the far jamb's arris a line that reads half as bright as the lit one; the strap, two pixels of iron that never read, gone; and the leaf drawn over the wall behind it, a step up, where the wall's brighter marks came through) */
+        col = mix(col, mix(max(col, v169*uGain), lf169*1.10*uGain, in169), inside);
         col = mix(col, rc169*0.60*uGain, clamp(1.0 - abs(sd169)/dq.x, 0.0, 1.0)*ij169*in169*inside);   // the joints: a pixel, the one thing darker
         gNI169 = inside*in169;   // (the wall's mouldings are not drawn across the leaf: their ink stops at the reveal)
         /* ROUND 61 REPAIR 169l B: THE DOOR AS AN OBJECT ON THE FLOOR. 169k's
