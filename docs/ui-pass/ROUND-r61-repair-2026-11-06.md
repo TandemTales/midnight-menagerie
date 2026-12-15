@@ -7112,3 +7112,24 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, greenhouse 45/0, steam-d
 Those three are 167n.
 
 Merged as `547ac0be` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, greenhouse 45/0, grounding PASS, steam-deck exit 0. The merged build's palm and conservatory match TIP and the branch at 0 px; the vine is 36 px off the branch's after, with 0 px changed outside what the branch changed; foyer 0 px (it matches v165s's tip). Pairs: `docs/ui-pass/PAIRED-r61-repair167m-judge1..4.md` and `-key.json`.
+
+## Trim 165t: the hedge prop program back under its line, pixel-identically (merged; no paired test, nothing visible changed)
+
+Brief: `C:/UILOOP/s22/BRIEF-trim165t.md`, the condition 165s was merged on. Branch `ui/r61-trim165t`, five commits on `e173e932`, only `game/src/fx/shaders/backdrop.js`. Target: link at or under x1.05 of 165r's (`42bf09f8`) and 9445 slots.
+
+One idea did most of it: two things drawn on disjoint pixels each took their own noise taps; now the tap is taken once, in the frame of whichever shape the pixel belongs to (repair 125's pattern).
+- **`b3423094`:** a yew run's and a topiary's margin taps shared; 9649 -> 9625 slots.
+- **`d1a8b535`:** the fountain's, both statues', the near urn's and the seat's two stone taps and hashes shared; 9284.
+- **`2458cc3e`:** one three-octave tap for the mourner's stone, the fountain's stone and the outline wobble; 9204.
+- **`e969d1cf`:** `yewFaceP` took the same `atan` twice; now once; 9207.
+- **`e22623dd`:** a lantern's two brass taps folded into the material's two; **9092**. Temps 48 -> 49.
+
+Link, two 14-round runs paired and alternated (28 pooled, foyer prop program as control): **x0.893 of 165r's, x0.851 of 165s's**, faster than 165r's in 21 of 28 rounds. The machine was busy throughout (final median 18.16 s), so only the ratios count: scaled from 11.4 s quiet, about 10.2 s, not measured quiet. The brief's own two candidates (165s's long-lived values, the skirting out of `reliefH`) saved nothing (9654 slots).
+
+Pixel identity: each cut and the final at 0 px > 8 in hedge, walk, gate, fountain and foyer (largest difference 1 level), and 0 px in four named rooms holding the mourner statue and other shapes; hedge:hedge's two tip captures differ by 1630 px of specks and the final matches the first exactly.
+
+Tests on the branch: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0.
+
+Merged as `ac9f8d04` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build matches both the tip and the branch at 0 px in hedge, walk, gate, fountain and foyer.
+
+The hedge may be painted again: 165u, the foot drawn as wood and tufts, the crown's shoots leafy and rooted, the far masses' leaf edges, and the voids at the walls' ends.
