@@ -37456,6 +37456,21 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    a shear, so the clusters keep their size and stay round, never squashed
    into flat shingles. */
 #define JW165E 0.24   /* (165f B: each cell's own throw, from 0.17 of a cell) */
+/* ROUND 61 REPAIR 165u C: A CLUSTER'S LIT SIDE DRAWN IN LEAVES. 165s's judges:
+   "clear lit edges and darks in a coloured green, not the soft, blobby
+   clumps that smear together in the middle distance", "leaf clusters drawn
+   as leaves and less of the lumpy blob texture". A cluster was one round
+   lip of light. Now on its light side its leaves are drawn: round its rim a
+   row of leaf tips, each about LP165U px across, as many as go round it and
+   begun from its own hash, each tip's edge a lit line about a pixel and a
+   half wide; and inside it more rows RW165U px apart, half a leaf round from
+   one to the next, each fainter, so a big cluster is leaf over its lit side
+   and not a smooth lobe; each leaf its own light. Added to the lip it had
+   (KC165U of it) and never taken from it; nothing in its shade, its pocket
+   or the dark between two; none on a cluster under four pixels in radius */
+#define LP165U 5.0
+#define RW165U 4.8
+#define KC165U 1.25
 #define CU165F vec2(0.13, 0.115)   /* (repair 165f B: a run's cluster, metres -- 165b's 0.15 x 0.10 its area, rounder: 1.13 : 1 from 1.5) */
 #define RG165F 0.65
 #define LZ165F 10.0   /* (repair 165f B: the coarse cell, in clusters) */
@@ -38037,6 +38052,16 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        upper side -- its rim alone is under a pixel -- so each is a leaf's
        glint over its own dark; and each its own value, more apart) */
     float li = mix(smoothstep(0.48, 0.86, frr), 1.0, smoothstep(4.0, 2.0, apx*R))*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9)*(0.55 + 0.90*fract(cid3*11.7));   // (165f B: each lip its own, so no two lie as one)
+    /* (165u C: its leaves: pr its radius in pixels, dl how far in from its
+       rim, rw the row, al round it in leaves, ul across a leaf) */
+    {
+      float pr165u = apx*R;
+      float dl165u = (0.98 - frr)*pr165u, rw165u = floor(dl165u/RW165U);
+      float al165u = (atan(fq.y, fq.x + 1e-5)*0.159155 + 0.5)*max(floor(6.2832*pr165u/LP165U), 5.0) + 0.5*rw165u + floor(cid3*97.0)*0.37;
+      float ul165u = 2.0*fract(al165u) - 1.0;
+      li += KC165U*clamp(1.3 - abs(dl165u - rw165u*RW165U - 2.2*ul165u*ul165u - 0.7), 0.0, 1.0)*(1.0 - 0.28*min(rw165u, 3.0))*step(-0.5, dl165u)
+          *(0.35 + 0.95*fract(sin(floor(al165u)*2.4 + rw165u*1.7 + cid3*40.0)*7.3))*smoothstep(0.0, 0.45, ld)*smoothstep(3.5, 5.0, pr165u)*clamp(1.0 + 0.9*ms102, 0.35, 1.5);
+    }
     float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
              * (0.78 + 0.44*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
