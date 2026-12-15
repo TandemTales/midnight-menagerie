@@ -37008,6 +37008,7 @@ float gPx165k = 0.01;
 vec2 gN165t = vec2(0.5);   // (trim 165t, the link: the margin's two noise taps, taken once in shapeField for a run of yew or a topiary -- a pixel is one or the other)
 float gM165t = 1.0;    // (the hand a statue or a near urn faces)
 bool  gL165t = false;  // (the statue is the mourner)
+float gF165t = 0.5;    // (the three-octave tap: the mourner's and the fountain's stone, or the outline's wobble of the rest)
 #endif
 /* ROUND 61 REPAIR 165S B: THE CROWN'S SPRIGS AND ITS RIM. 165r's judges:
    "the hedge tops are a flat cut line with a sawtooth fringe. Give the
@@ -38792,7 +38793,11 @@ float stDrawG(vec2 m, vec2 msz, float seed, float px0, bool paint){
   float vn = mmNoise(q*3.1 + seed*5.0);
 #endif
   float vein = 1.0 - smoothstep(0.0, 0.022, abs(sin(q.x*7.0 + q.y*3.0 + vn*5.0 + seed)));
+#if MM_SH28 && MM_SH30
+  vec3 mar = marble*(1.0 - 0.16*vein*gF165t);
+#else
   vec3 mar = marble*(1.0 - 0.16*vein*mmFbm3(q*2.0 + seed));
+#endif
   /* ---- plinth ---- */
   float side = clamp(q.x/0.31, -1.0, 1.0);
   float faceL = 0.80 + 0.22*kq*side;
@@ -51969,7 +51974,11 @@ float ftDraw(vec2 m, vec2 msz, float seed, float px, bool paint){
 #else
   float wn = mmNoise(m*vec2(3.0, 6.0) + seed*3.0);
 #endif
+#if MM_SH28 && MM_SH30
+  vec3 stn = stone*(0.86 + 0.24*gF165t);
+#else
   vec3 stn = stone*(0.86 + 0.24*mmFbm3(m*2.4 + seed));
+#endif
   /* the foot and the torus */
   float u = clamp(m.x/BR, -1.0, 1.0);
   float rnd = sqrt(max(1.0 - u*u, 0.0));
@@ -52437,6 +52446,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      same place in the code and a second for its streak, its lichen, its
      glint or its stain; the hand it faces and the statue's lot are hashed
      here with them, once) */
+  vec3 f165t = vec3(uv*5.0 + seed*17.0, 1.0);
   if (shape > 24.5) {
     vec2 q165t = p*msz;
     vec4 k165t = vec4(11.0, 11.0, 2.3, 2.3);   // (28)
@@ -52447,6 +52457,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
       gM165t = mmHash11(seed*3.71 + (n165t ? 1.3 : 4.03)) < 0.5 ? -1.0 : 1.0;
       q165t = q165t/(msz.y/(n165t ? (shape < 81.5 ? 1.55 : 0.95) : (gL165t ? 2.44 : 2.62)));
       q165t.x *= gM165t;
+      f165t = vec3(q165t*2.0 + seed, !n165t && gL165t ? 1.0 : 0.0);
       if (n165t)       { k165t = vec4(5.0, 9.0, 14.0, 14.0); w165t = vec2(7.0, 2.0); }   // (81, 83)
       else if (gL165t) { k165t = vec4(3.1, 3.1, 9.0, 3.0);   w165t = vec2(5.0, 1.0); }   // (31, the mourner)
       else             { k165t = vec4(4.0, 9.0, 38.0, 1.6);  w165t = vec2(7.0, 3.0); }   // (31, the urn-bearer)
@@ -52458,9 +52469,10 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
         q165t.y -= SH162*gPs162;
       }
     }
-    else if (shape < 25.5)   { k165t = vec4(3.0, 6.0, 7.0, 40.0);  w165t = vec2(3.0, 1.0); }
+    else if (shape < 25.5)   { k165t = vec4(3.0, 6.0, 7.0, 40.0);  w165t = vec2(3.0, 1.0); f165t.xy = q165t*2.4 + seed; }
     gN165t = vec2(mmNoise(q165t*k165t.xy + seed*w165t.x), mmNoise(q165t*k165t.zw + seed*w165t.y));
   }
+  if (f165t.z > 0.5) gF165t = mmFbm3(f165t.xy);
 #endif
 #if MM_WINGS == 1
   /* (round 29: and now it is CARVED -- stDraw, painted in the one pass as
@@ -53451,6 +53463,12 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
      its vine and its leaves and the lantern standard keep the edge their own
      fields draw) */
 #else
+#if MM_SH28 && MM_SH30
+  /* (trim 165t, the link: in the maze's program only 23, 28 and 30 reach
+     here, and each takes the third of these weights -- the rest of the
+     choice is not compiled into it) */
+  d += (gF165t - 0.5)*0.0035;
+#else
   float made = (shape < 0.5 || (shape > 4.5 && shape < 6.5) || (shape > 7.5 && shape < 8.5)
              || (shape > 9.5 && shape < 10.5) || (shape > 11.5 && shape < 14.5)
              || (shape > 15.5 && shape < 21.5)) ? 1.0 : 0.0;
@@ -53459,6 +53477,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   float w23 = (shape > 31.5 && (shape < 35.5 || shape > 37.5)) ? 0.0 : 1.0;
   d += (mmFbm3(uv*5.0 + seed*17.0) - 0.5)
      * (((shape > 21.5 && shape < 23.5) || shape > 24.5) ? 0.0035*w23 : mix(0.022, 0.0030, made));
+#endif
 #endif
   return -d;
 }
