@@ -21978,7 +21978,7 @@ void main(){
              neighbours, out where they are clear of the foot) */
           float af = L*(0.42 + 0.12*fract(hk*11.0));
           float sg = mix(mix(-0.389, sign(fract(hk*13.0) - 0.5)*0.389, s1), 0.389, s4);
-          float LB = (L - af)*0.80;
+          float LB = (L - af)*0.80*s1;   // (171k C: the first root runs on alone to its point -- its fork, nearly along it as the eye sees it, read as "two thin parallel lines")
           float alB = 0.921*(al - af) + sg*off;
           float aB = clamp(alB, 0.0, LB);
           float offB = 0.921*off - sg*(al - af);
@@ -22007,8 +22007,16 @@ void main(){
              roots out of it -- where the ray passes nearest its heart, how far
              down it is, 1 at the lawn) */
           float pS = clamp(-dot(qT, gS)/max(dot(gS, gS), 1e-6), 0.0, 1.0);
-          float fS = max(5.0*pS - 4.0, 0.0);
-          float dS = length(qT + pS*gS) - Rc*(1.0 + 0.25*fS*fS);
+          /* (ROUND 61 REPAIR 171k C -- 171j's judges: the stump "a
+             straight-sided drum", "flares at the foot into the roots, with the
+             roots starting as thick buttresses". Its foot spreads over its
+             lowest third, and furthest toward the root that leaves it there;
+             the bark is laid across that width, so its ridges run on out into
+             the root's top) */
+          float fS = max(3.0*pS - 2.0, 0.0);
+          float kb171 = max(al, 0.0)/sqrt(max(rv2, 1e-6));
+          float Rk171 = 0.12 + 0.24*kb171*kb171;
+          float dS = length(qT + pS*gS) - Rc*(1.0 + Rk171*fS*fS + 0.022*sin(13.0*pS + 4.0*qT.x));   // (its outline a little uneven, as bark is)
           float uC = step(dS, max(dR, 0.0));   // (171i buy-back: one step, the same choice)   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
             bool bC = uC > 0.5;
@@ -22025,7 +22033,8 @@ void main(){
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
             float qq = length(qT);
-            r171fS = vec4(uC, qq <= Rc || qT.y > 0.0 ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/Rc, clamp(yh/Hs, 0.0, 1.0));
+            float fz171 = max(1.0 - 3.0*yh/Hs, 0.0);   // (...and how far its foot is spread at that height)
+            r171fS = vec4(uC, qq <= Rc || qT.y > 0.0 ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/(Rc*(1.0 + Rk171*fz171*fz171)), clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
             r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
           }
@@ -22127,7 +22136,15 @@ void main(){
            bark's value -- lifted, never under what it was -- turned from the
            moon a step under it, and the bark's warm lit ridge along the edge
            that faces the moon) */
-        r171eH = mix(mix(vec3(0.0350, 0.0232, 0.0130), vec3(0.017, 0.022, 0.010), msR)*(0.80 + 0.20*clamp(lamR, 0.0, 1.0)), vec3(0.0470, 0.0325, 0.0190), hiR);   // (171f C: its body a step toward the bark, 0.75 of 171e's -- with the lit band gone from its top, about 0.6 of its old value on the screen)
+        /* (ROUND 61 REPAIR 171k C -- 171j's judges: a root "a flat brown
+           cut-out shape", "a lit top edge, a darker underside, its grain along
+           it". Modelled round -- its crown over 171i's value, the side turned
+           from the moon a deeper red -- with two furrows wandering along it,
+           the trunk's own line, wherever it is wide enough to hold them) */
+        float hp171 = hwP/fwP;   // (its half width, pixels)
+        float vR171 = clamp(1.1*lamR + 0.10, 0.0, 1.0);
+        float gr171 = max(clamp(0.9 - hp171*abs(sR - 0.40 - 0.24*sin(uP*8.0 + 2.0)), 0.0, 1.0), clamp(0.9 - hp171*abs(sR + 0.28 - 0.26*sin(uP*6.0)), 0.0, 1.0))*clamp(hp171 - 1.8, 0.0, 1.0);
+        r171eH = mix(mix(vec3(0.0350, 0.0232, 0.0130), vec3(0.017, 0.022, 0.010), msR)*(0.70 + 0.55*vR171)*mix(vec3(1.0, 0.86, 0.70), vec3(1.0), vR171)*(1.0 - 0.42*gr171), vec3(0.0530, 0.0366, 0.0214), hiR);   // (171f C: its body a step toward the bark -- 171k C: and its lit edge over it)
         /* (ROUND 61 REPAIR 171f A: THE STUMP IN WOOD. Its cut top an
            ellipse of wood, never stone-grey: warm pale grey-brown out at its
            lit edge, umber toward its heart, its rings each a dark pixel; under
