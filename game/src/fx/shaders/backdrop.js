@@ -1620,6 +1620,12 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
 float gNi169 = 0.0, gNx169 = 0.0, gNa169 = 0.0;
 float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+#define mmBox169(p, b, r) mmBoxS169(p, b)
+float mmBoxS169(vec2 p, vec2 b){ vec2 d = abs(p) - b; return max(d.x, d.y); }   // (round 61 repair 169m, the buy-back: the Heart's gallery's small boxes square, their corners' 1 cm round finer than a pixel)
+#else
+#define mmBox169 mmBox
+#endif
 float subjArcade(vec2 q, float cx, float dqm, out float occ){
   const float BAY = 2.70, PIER = 0.35;
   float bi = floor(cx/BAY + 0.5);
@@ -1636,7 +1642,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += (1.0 - smoothstep(PIER + 0.05, PIER + 0.09, px))*mmBand(q.y, 0.0, 0.32)*0.28;  // bases
   s += (1.0 - smoothstep(PIER + 0.07, PIER + 0.11, px))*mmBand(q.y, 1.86, 2.02)*0.42; // imposts
   s += (1.0 - smoothstep(0.035, 0.12, abs(arch - 0.10)))*step(1.95, q.y)*0.70;       // archivolts
-  s += mmSolid(mmBox(vec2(bx, q.y - 3.00), vec2(0.12 + (q.y - 2.90)*0.10, 0.16), 0.01))*0.62;
+  s += mmSolid(mmBox169(vec2(bx, q.y - 3.00), vec2(0.12 + (q.y - 2.90)*0.10, 0.16), 0.01))*0.62;
 #if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (round 61 repair 169m B: in the Heart the roundels are the pen's, below) */
   s += (1.0 - smoothstep(0.014, 0.040, abs(mmCircle(vec2(px, q.y - 2.72), 0.17))))*0.42;
 #endif
@@ -1663,9 +1669,9 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += doorBay*inA*step(1.97, q.y)
      *(-0.55 + 0.45*(1.0 - smoothstep(0.012, 0.030, bar)) + 0.55*mmSolid(fr - 0.26));
 #endif
-  float ped = min(mmBox(vec2(bx, q.y - 0.66), vec2(0.24, 0.52), 0.01),
-                  min(mmBox(vec2(bx, q.y - 1.21), vec2(0.30, 0.05), 0.01),
-                      mmBox(vec2(bx, q.y - 0.15), vec2(0.30, 0.05), 0.01)));
+  float ped = min(mmBox169(vec2(bx, q.y - 0.66), vec2(0.24, 0.52), 0.01),
+                  min(mmBox169(vec2(bx, q.y - 1.21), vec2(0.30, 0.05), 0.01),
+                      mmBox169(vec2(bx, q.y - 0.15), vec2(0.30, 0.05), 0.01)));
   /* ROUND 17: "smooth white ovoids with no face, shoulders or drapery at
      40 px". A circle on a rounded box. The same bust the gallery's term
      pedestals carry now (prop 26): a head TURNED, its own way in each niche,
@@ -1675,10 +1681,10 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
      left, turned right, or looking straight out of the niche) */
   float nbh = mmHash11(bi*7.13 + uSeed*0.37);
   float nbf = nbh < 0.36 ? -1.0 : (nbh < 0.62 ? 0.0 : 1.0);
-  float bust = mmBox(vec2(bx, q.y - 1.315), vec2(0.075, 0.045), 0.012);
+  float bust = mmBox169(vec2(bx, q.y - 1.315), vec2(0.075, 0.045), 0.012);
   bust = min(bust, max(mmBox(vec2(bx, q.y - 1.47), vec2(0.235, 0.12), 0.09),
                        length(vec2(bx, q.y - 1.73)) - 0.41));
-  bust = min(bust, mmBox(vec2(bx - nbf*0.010, q.y - 1.62), vec2(0.054, 0.07), 0.02));
+  bust = min(bust, mmBox169(vec2(bx - nbf*0.010, q.y - 1.62), vec2(0.054, 0.07), 0.02));
   vec2 nh = vec2(bx, q.y - 1.80);
   float nhd = min(length(vec2((nh.x + nbf*0.014)/0.098, (nh.y - 0.016)/0.122)),
                   length(vec2((nh.x - nbf*0.032)/0.082, (nh.y + 0.034)/0.088))) - 1.0;
@@ -1688,9 +1694,11 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   bust = min(bust, nhd);
   s += nicheBay*inA*(mmSolid(min(ped, bust))*1.20 - 0.62);
   /* the socket, cut into the marble, and the hair going back off the brow */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)
   float nsk = 1.0 - smoothstep(0.012, 0.022, length(vec2((nh.x - nbf*0.008)*0.75, nh.y - 0.002)));
   s -= nicheBay*inA*nsk*mmSolid(nhd)*0.55;
   s -= nicheBay*inA*mmSolid(nhd)*step(0.040 - 0.30*max(-nbf*nh.x - 0.02, 0.0), nh.y)*0.14;
+#endif
   /* ROUND 18 ITEM 2, asked for three rounds running: the gallery busts are
      "still small pale blobs with no brow, nose or eye socket". The socket
      above is relief 0.02 m across, on a head the arcade draws seven pixels
@@ -1737,8 +1745,8 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
      architrave, a level cornice on consoles, a six-panel leaf, and the dark
      of the room beyond wherever one stands open. */
   vec2 gd = vec2(bx, q.y - 4.98);
-  float gOpen = mmBox(gd - vec2(0.0, 1.01), vec2(0.55, 1.01), 0.0);
-  float gCase = mmBox(gd - vec2(0.0, 1.07), vec2(0.66, 1.07), 0.0);
+  float gOpen = mmBox169(gd - vec2(0.0, 1.01), vec2(0.55, 1.01), 0.0);
+  float gCase = mmBox169(gd - vec2(0.0, 1.07), vec2(0.66, 1.07), 0.0);
   float onGD = doorBay*upw*step(q.y, 7.30);
   float gArch = onGD*(mmSolid(gCase) - mmSolid(gOpen));
   float gLeaf = onGD*mmSolid(gOpen);
@@ -1752,7 +1760,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s -= gLeaf*(1.0 - gShut)*0.85;
   float gRow = floor(clamp((q.y - 5.08)/0.62, 0.0, 2.999));
   s += gLeaf*gShut*0.24;
-  s -= gLeaf*gShut*mmSolid(mmBox(vec2(abs(bx) - 0.265, q.y - 5.08 - gRow*0.62 - 0.26),
+  s -= gLeaf*gShut*mmSolid(mmBox169(vec2(abs(bx) - 0.265, q.y - 5.08 - gRow*0.62 - 0.26),
                                  vec2(0.165, 0.20), 0.02))*0.26;
   s += gLeaf*gShut*(1.0 - smoothstep(0.048, 0.048 + aa*1.6,
           length(vec2(bx - 0.41, q.y - 5.98))))*0.62;                 // the handle
@@ -1760,7 +1768,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   float gFr = step(0.5, mod(k, 2.0))*upw*(1.0 - doorBay);
   vec2 gfp = vec2(bx, q.y - 6.05);
   s += gFr*sFrame(gfp, vec2(0.62, 0.80), 0.11);
-  float gCan = gFr*mmSolid(mmBox(gfp, vec2(0.51, 0.69), 0.01));
+  float gCan = gFr*mmSolid(mmBox169(gfp, vec2(0.51, 0.69), 0.01));
   s -= gCan*0.16;
   /* WHAT IT IS MADE OF: an arcade of dressed stone and a stone balustrade,
      marble busts, the niches and the fanlights' glass dark */
@@ -19275,7 +19283,9 @@ void main(){
        and a glasshouse's gable is glass like the rest of its end, with the
        night behind it, not a plastered void over a cornice. The glazing keeps
        going, a little under the wall below it. */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (round 61 repair 169m, the buy-back: no Heart room has a glass roof, uGable is 0 there; and its gallery's busts' relief of an eye socket and a hairline, 2 cm, finer than a pixel, left to the marks that draw them) */
     crush = mix(crush, mix(1.0, 0.58, smoothstep(uCeil - 0.10, uCeil + 4.0, q.y)), step(0.01, uGable));
+#endif
 #if MM_ROOMS == 20
     /* ROUND 43 (CUPRITE): THE CRYPT IS VAULTED (Backdrop._room builds its
        ceiling as a barrel now), so the end wall runs on up under the vault
@@ -19308,12 +19318,14 @@ void main(){
     /* ...and its panes take the night sky's own cold glow the roof's panes
        take (WELD's, round 18), so the gable's bars and its feature are dark
        lines drawn against it rather than lines on a black field */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)
     if (uGable > 0.01 && uArch > 0.5 && uArch < 1.5) {
       float gPane = smoothstep(uCeil - 1.0, uCeil + 0.8, q.y) * (1.0 - smoothstep(0.35, 0.9, h))
                   * (1.0 - gBarM);
       col += vec3(0.050, 0.080, 0.095) * uGain * 0.55 * gPane
            * (0.55 + 0.45*smoothstep(uCeil, uCeil + uGable, q.y));
     }
+#endif
     col *= mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));            // grounded base shadow
     col *= mix(0.72, 1.0, smoothstep(uCeil, uCeil - 1.5, q.y));  // shadow under the cornice
 #endif
