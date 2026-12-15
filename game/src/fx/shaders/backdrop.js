@@ -56081,6 +56081,14 @@ void main(){
 #if MM_SH40 || MM_SH27
   float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
+#elif MM_SH28 && MM_SH30
+  /* (trim 165t, the link: a lantern's albedo is its brass and its glass,
+     made below from two taps of its own, and these two are never seen on
+     it -- so on it the two are taken here at the brass's and the glass's
+     place and scale, and read there) */
+  vec2 sm165t = (vUv - vec2(0.5, 0.0)) * vSize;
+  float grain  = mmFbm3(isFit > 0.5 ? sm165t*5.0 + vSeed*2.3 : vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
+  float blotch = mmFbm3(isFit > 0.5 ? sm165t*7.0 + vSeed : sp*2.6 + vSeed*11.3);
 #else
   float grain  = mmFbm3(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);
   float blotch = mmFbm3(sp*2.6 + vSeed*11.3);
@@ -58083,6 +58091,9 @@ void main(){
 #if MM_SH40 || MM_SH27
     albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
+#elif MM_SH28 && MM_SH30
+    albedo = mix(brass * (0.78 + 0.44*grain),   // (trim 165t: on a lantern grain and blotch are the brass's and the glass's taps)
+                 brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*blotch),
 #else
     albedo = mix(brass * (0.78 + 0.44*mmFbm3(sm*5.0 + vSeed*2.3)),
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm3(sm*7.0 + vSeed)),
