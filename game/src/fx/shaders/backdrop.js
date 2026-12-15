@@ -21614,7 +21614,7 @@ void main(){
             sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
-            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 2.5 + 3.0*sz : 0.0);
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 1.4 + 3.0*sz : 0.0);
             /* (171h B: and it DIVES -- under the turf for a hand's
                length past its fork, or halfway along the fork, and up again;
                its end gone under for good over its last seventh) */
@@ -21744,13 +21744,14 @@ void main(){
           float ka = q171K, hL = q171H;
           float fwW = max(fwidth(r171fS.w), 1e-4);
           float dPx = bT ? (0.27 - 0.100*q171C - qL)/fwQ : (1.0 - r171fS.w)/fwW - 8.0*q171C;   // (pixels in from the lip -- 171j A: on the bark, from its chipped top edge, the sapwood down into the chip)
-          float lip = clamp(0.6 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
+          float lip = clamp(0.9 + 2.6*hL*hL - dPx + 0.5, 0.0, 1.0);
           /* (ROUND 61 REPAIR 171j B -- 171i's judges: "a crisp ring pattern on
              the cut face", "its rings blur", "the cut top's rings are faint", "a
              top face with drawn rings and cracks rather than a flat disc". Its
              rings each a pixel-wide coloured dark line, their radius wobbled by
              which way out they lie -- smooth, by its own hash, never noise;
-             as many as its size gives it, 4 to 5) */
+             three to five, as its size gives it; each fainter where the cut
+             is seen so slantwise that they crowd, or they would dim it) */
           float rg = rr*(1.0 + 0.06*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
              "warm, evenly lit tan reads as pasted on", "take the same cold
@@ -21767,8 +21768,9 @@ void main(){
              a paler raw umber -- each at the value it had or over, never
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
-          vec3 topC = mix(vec3(0.0330, 0.0210, 0.0112), vec3(0.0475, 0.0380, 0.0255), smoothstep(0.30, 0.75, rr))
-                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(1.2 - 1.4*abs(fract(rg*r171eX.z) - 0.5)*0.27/(r171eX.z*fwQ), 0.0, 1.0),
+          float rs171 = 0.27/(max(r171eX.z, 1.0)*fwQ);   // (171j B: pixels from ring to ring)
+          vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0475, 0.0380, 0.0255), smoothstep(0.30, 0.75, rr))
+                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(min(1.2, 0.50*rs171) - 1.4*abs(fract(rg*r171eX.z) - 0.5)*rs171, 0.0, 1.0),
                     /* (171j B: and its CHECKS -- a fine dark crack straight out from
                        near the pith down the middle of a sixteenth its hash picks,
                        each its own length, opening a little as it goes) */
