@@ -1618,6 +1618,7 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
    the wall's middle) and the arch's distance (metres, under 0 inside); main()
    gives the back its colour and the reveal its light) */
 float gNi169 = 0.0, gNx169 = 0.0, gNa169 = 0.0;
+float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
 #endif
 float subjArcade(vec2 q, float cx, float dqm, out float occ){
   const float BAY = 2.70, PIER = 0.35;
@@ -1636,7 +1637,9 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += (1.0 - smoothstep(PIER + 0.07, PIER + 0.11, px))*mmBand(q.y, 1.86, 2.02)*0.42; // imposts
   s += (1.0 - smoothstep(0.035, 0.12, abs(arch - 0.10)))*step(1.95, q.y)*0.70;       // archivolts
   s += mmSolid(mmBox(vec2(bx, q.y - 3.00), vec2(0.12 + (q.y - 2.90)*0.10, 0.16), 0.01))*0.62;
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (round 61 repair 169m B: in the Heart the roundels are the pen's, below) */
   s += (1.0 - smoothstep(0.014, 0.040, abs(mmCircle(vec2(px, q.y - 2.72), 0.17))))*0.42;
+#endif
   /* WHAT EACH BAY HOLDS: the doorway on the axis (archSD), doors in the first
      and third bays out, and niches with busts between them */
   float doorBay = (1.0 - step(0.5, abs(k - 1.0))) + (1.0 - step(0.5, abs(k - 3.0)));
@@ -1644,9 +1647,22 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += doorBay*inA*step(q.y, 1.95)*sDoors(vec2(bx, q.y - 0.10), 0.95, 1.85);
   vec2 fp = vec2(bx, q.y - 1.95);
   float fr = length(fp);
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* (round 61 repair 169m B: the same bars, every 22.5 degrees, by the
+     nearest of their lines and not off an atan -- and as the pen draws them,
+     below: how much of the pixel is a bar or the hub's rim) */
+  vec4 bl169 = abs(abs(fp.x)*vec4(1.0, 0.92388, 0.70711, 0.38268) - fp.y*vec4(0.0, 0.38268, 0.70711, 0.92388));
+  bl169.xy = min(bl169.xy, bl169.zw);
+  float bar = min(min(bl169.x, bl169.y), abs(fp.y)), px169 = max(max(gAAx, gAAy), 1e-5);
+  float fan169 = doorBay*step(1.97, q.y)*step(arch, 0.0);
+  float sp169 = fr*0.1963/px169;                          // (half the pixels from one bar to the next)
+  float bc169 = max(clamp(1.25 - bar/px169, 0.0, 1.0)*clamp(sp169 - 1.0, 0.0, 1.0), clamp(1.0 - abs(fr - 0.26)/px169, 0.0, 1.0));
+  s += fan169*(0.45*bc169 - 0.55*step(0.26, fr));
+#else
   float bar = fr*abs(fract(atan(fp.x, fp.y)/0.3927 + 0.5) - 0.5)*0.3927;
   s += doorBay*inA*step(1.97, q.y)
      *(-0.55 + 0.45*(1.0 - smoothstep(0.012, 0.030, bar)) + 0.55*mmSolid(fr - 0.26));
+#endif
   float ped = min(mmBox(vec2(bx, q.y - 0.66), vec2(0.24, 0.52), 0.01),
                   min(mmBox(vec2(bx, q.y - 1.21), vec2(0.30, 0.05), 0.01),
                       mmBox(vec2(bx, q.y - 0.15), vec2(0.30, 0.05), 0.01)));
@@ -1756,6 +1772,35 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
         - nMarks*1.70;
 #if MM_R25W == 0
   gNi169 = nicheBay*inA*(1.0 - figs); gNx169 = bx*sign(cx); gNa169 = arch;   // (round 61 repair 169j C)
+#if MM_ROOMS < 2
+  /* ROUND 61 REPAIR 169m B: THE ARCADE PENNED. 169l's judge 4, beside its
+     new door: "the neighbouring arcade arches, fanlights, roundels and panel
+     mouldings are still jagged and broken"; judge 3: "its broken rosettes,
+     the dashed cornice lines". They were the relief's steps, 3 to 12 cm
+     wide, read out of 2x2 quads. Here the pen takes them as it took the open
+     arch's rim: each rim, archivolt, roundel, keystone, impost and cornice
+     edge by its own distance over the pixel's size, a dark line in its
+     hollow (gInk) and a line of light on its crest (gLp169), the relief's
+     line and normal quieted within three pixels (gPen). The fanlights'
+     glazing bars are pale timber a pixel and a half wide by their distance,
+     with one dark line down a side where there is room for it, let go at the
+     hub where they run together; their glass keeps its value. The arch on
+     the axis keeps 169l's rim. */
+  {
+    float up = step(1.95, q.y), p1 = 1.0/max(max(gAAx, gAAy), 1e-5);
+    vec4 en = vec4(arch + 99.0*(1.0 - min(k, 1.0)), arch - 0.19 + 99.0*(1.0 - up), length(vec2(px, q.y - 2.72)) - 0.17,
+                   max(abs(bx) - 0.10*q.y + 0.17, abs(q.y - 3.00) - 0.16))*p1;            // rim, archivolt, roundel, keystone
+    vec4 ly = (q.y - vec4(3.22, 3.58, 1.86 - 99.0*step(PIER + 0.11, px), -9.0))/gAAy;         // the hollows under the cornice's two mouldings and the impost
+    vec4 cy = (q.y - vec4(3.36, 3.80, 2.02 - 99.0*step(PIER + 0.11, px), -9.0))/gAAy;         // and their crests
+    vec4 dk = min(abs(en - 0.5), abs(ly + 0.5)), dl = min(abs(en - vec4(2.0, -1.0, -1.0, -1.0)), abs(cy + 0.5));
+    dk.xy = min(dk.xy, dk.zw); dl.xy = min(dl.xy, dl.zw);
+    float nk = min(dk.x, dk.y), nl = min(dl.x, dl.y);
+    gInk = max(gInk, max(clamp(1.0 - nk, 0.0, 1.0)*0.85, fan169*clamp(1.0 - abs(bar*p1 - 2.0), 0.0, 1.0)*clamp(sp169 - 1.2, 0.0, 1.0)*0.60));
+    gLp169 = max(clamp(1.0 - nl, 0.0, 1.0)*(1.0 - fan169), fan169*bc169);
+    gTint += fan169*bc169*0.80;
+    gPen = max(gPen, max(fan169, clamp(2.0 - 0.667*min(nk, nl), 0.0, 1.0)));
+  }
+#endif
 #endif
   /* Branched, as wallH branches it: sPortrait is three noise taps and these
      canvases are a few per cent of the subject's area. */
@@ -19287,6 +19332,9 @@ void main(){
   vec2 drawn = mmDrawn(h, 0.030, 0.26) * wDraw * (1.0 - gPen);
 #if MM_R25W == 0 && MM_ROOMS < 2
   drawn *= 1.0 - gNI169;   // (round 61 repair 169k A)
+#if MM_SUBJ == 19
+  drawn.y = max(drawn.y, gLp169*wDraw);   // (round 61 repair 169m B)
+#endif
 #endif
   drawn.y *= 1.0 - gBarM;                 // an iron glazing bar has no lit crest (round 18)
   /* the pen's own lines (gInk, round 21) are drawn at the same strength as
