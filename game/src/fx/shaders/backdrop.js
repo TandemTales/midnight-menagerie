@@ -22187,29 +22187,34 @@ void main(){
           float k171x = (r171iN - 0.5)*0.5, k171w = 0.40 + 0.18*fract(r171iN*7.31);
           vec2 kq171 = vec2((nx - k171x)/0.19, (r171fS.w - k171w)/0.18);   // (171j C: a size up)
           float kd171 = dot(kq171, kq171);   // (its oval's measure, squared)
-          float nxe = k171x + (nx - k171x)*(1.0 - 0.75*max(1.0 - 0.16*kd171, 0.0));
-          float fu = (nxe + 0.25*nxe*nxe*nxe)*6.0 + 0.45*sin(nxe*13.0 + 1.7 + r171fS.w*3.4);   // (171f E: one sine, its furrows leaning a little up the trunk -- 171j A: its phase turning faster up it, so each WANDERS)
+          /* (ROUND 61 REPAIR 171k B -- 171j's judges: "flat, hard-edged tan
+             patches that look like peeled paper", "long continuous ridges with
+             dark furrows that bend round the knot, replacing the blotches",
+             "bark furrows drawn as dark lines with lit edges". The plates out:
+             the bark is RIDGES, and the furrow between two of them a drawn
+             line -- one a strip, where its hash puts it in the strip and
+             wandering as it climbs, so no two ridges are as wide as each
+             other and two here and there run together; each its own width,
+             and two in five closing part way, up from the foot or down from
+             the cut. Their lines are a stream's round a stone: the knot's
+             oval parts them, and they close in behind it) */
+          float nxe = k171x + (nx - k171x)*(1.0 - 0.85/max(kd171, 0.85));
+          float fu = nxe*(7.0 + 0.6*nxe*nxe) + 0.60*sin(nxe*8.0 + 1.7);
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9), ff = fract(fu);
-          /* (ROUND 61 REPAIR 171j A -- 171i's judges: the bark "still mostly
-             ruled stripes", "bark with drawn plates", "ridges, fissures and a
-             broken top edge, not a ruled vertical stripe", "broken, irregular
-             texture ... instead of even vertical stripes". Each strip broken
-             into PLATES up it, two to four, staggered strip by strip: each
-             plate its own value, its face turned to the moon on its right and
-             a deeper warm on its left; the fissure down its side as wide as
-             its plate makes it -- some close and some gape; and across each
-             plate's foot a crack from its left fissure part way, or the whole
-             way, across -- where two fissures join) */
-          float pR = 2.0 + 1.6*fract(hf*3.3);
-          float pw = r171fS.w*pR + fract(hf*5.7);
-          float hp = fract(hf*31.7 + floor(pw)*0.618);   // (each plate its own, a step on from the strip's own)
-          float pj = fract(pw + 0.5) - 0.5, pd = pj/max(fwW*pR, 1e-4);   // (from the nearest joint, up -- in pixels)
-          float hc = fract(hf*7.1 + (pw - pj)*0.618);   // (that joint's own hash, the same either side of it)
-          float kz = clamp(kd171 - 0.9, 0.0, 1.0);   // (none through the knot -- they bend round it)
-          float cr = step(ff, 0.15 + 1.10*hc)*kz;   // (its crack's reach across)
-          float fur = max(clamp((0.03 + 0.15*fract(hp*4.1) - (0.5 - abs(ff - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0)*kz,
-                          cr*clamp(0.70 - abs(pd), 0.0, 1.0));
-          float pv = 0.89 + 0.41*fract(hp*7.7);   // (171f E: each strip its own value -- 171j A: each PLATE its own)
+          float fw171 = max(fwidth(fu), 1e-3);
+          float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3)));   // (where its furrow lies in the strip)
+          float fd171 = (ff - fp171)/fw171;   // (pixels from it, toward the moon)
+          float fo171 = clamp(5.0*(0.45 + 1.3*fract(hf*11.9) - abs(step(0.5, fract(hf*5.7)) - r171fS.w)), 0.0, 1.0)*clamp(5.0*kd171 - 5.0, 0.0, 1.0);   // (how far it is open here)
+          float fh171 = fo171*(0.35 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
+          float fur = clamp(fh171 + 0.5 - abs(fd171), 0.0, 1.0)*fo171;
+          /* (and in a wide ridge a finer crack or two, each its own length) */
+          float gu171 = fu*2.0 + 0.5, hg171 = mmHash11(floor(gu171)*2.31 + 7.7);
+          float gd171 = (fract(gu171) - 0.5 - 0.30*sin(40.0*hg171 + 3.0*r171fS.w))/(2.0*fw171);
+          float go171 = clamp(4.0*(0.32 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0);
+          float fg171 = clamp(0.9 - abs(gd171), 0.0, 1.0)*go171;
+          float fe171 = clamp(1.3 - abs(fd171 + fh171 + 1.0), 0.0, 1.0)*fo171;   // (the ridge's own edge, beside it, turned to the moon)
+          float hr171 = fract((fi + step(fp171, ff))*0.618 + 0.3);   // (each ridge its own)
+          float pv = 1.09 + 0.30*hr171;
           /* (ROUND 61 REPAIR 171k A -- 171j's judges, all four: the pale cut
              face "runs down over the bark in tongues ... icing or melted wax",
              "a clean cut rim, a thin dark line with bark standing just outside
@@ -22219,7 +22224,7 @@ void main(){
              its broken top lit as its ridge is; and between the two one dark
              line, the bark's own deep red-umber. Nothing below it is pale) */
           float nr171 = clamp(-2.2*dn.y, 0.0, 1.0);   // (the near half of the rim)
-          float hb171 = nr171*(0.2 + 3.0*fract(hf*7.7) - 1.0*fur);   // (how far the bark stands over the cut there, pixels)
+          float hb171 = nr171*(0.2 + 3.0*fract(hr171*7.7) - 1.0*fur);   // (how far the bark stands over the cut there, pixels)
           float rm171 = bT ? (0.27 - qL)/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
           float bk171 = bT ? nr171*clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
           float dPx = rm171 - 0.100*q171C/fwQ*(1.0 - nr171) - (hb171 + 1.1)*nr171;
@@ -22251,9 +22256,9 @@ void main(){
              -- and turned away, the left, a deeper and more saturated warm,
              there alone; the body between as it was) */
           float l171i = clamp(2.4*nx - 1.1, 0.0, 1.0), s171i = clamp(-1.6*nx - 0.05, 0.0, 1.0);
-          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*(1.0 - (0.55 - 0.25*clamp(-nx, 0.0, 1.0))*fur)*(1.0 + 0.34*clamp(1.8*ff - 0.55, 0.0, 1.0))*mix(vec3(0.88, 0.78, 0.66), vec3(1.0), clamp(5.0*ff, 0.0, 1.0))
-                     *mix(vec3(0.86, 0.74, 0.60), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
-                     *(1.0 + vec3(1.10, 1.02, 0.90)*l171i);   // (171i A: lit toward the moon in its own hue)
+          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
+                     *mix(vec3(1.11, 0.93, 0.74), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
+                     *(1.0 + vec3(1.50, 1.39, 1.22)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
           /* (ROUND 61 REPAIR 171i A -- 171h's judges: the cut top's outer rim
              "a cold near-white band that looks like frost", "a cold, silvery
              highlight runs round its top rim, so the cut edge glints like
@@ -22264,14 +22269,16 @@ void main(){
              measure is under a quarter, its lower lip lit out to its rim; each
              edge a pixel, by the measure's own step a pixel) */
           float kf171 = max(fwW/0.18, 1e-3);
-          vec3 sdC = max(sideC, mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i));
+          /* (171k B: the furrow's own colour a deep red-umber over that -- a
+             coloured dark line, the far side's a little lifted, never black) */
+          vec3 sdC = mix(max(sideC*(1.0 - 0.42*fg171), mix(vec3(0.0250, 0.0166, 0.0094), vec3(0.0290, 0.0160, 0.0070), s171i)), mix(vec3(0.0125, 0.0066, 0.0032)*(1.0 + 0.5*l171i), vec3(0.0165, 0.0082, 0.0036), s171i), (0.55 + 0.32*fract(hf*17.3))*fur);
           /* (ROUND 61 REPAIR 171j C -- 171i's judges: the knot "a small round
              dot that reads as drilled rather than grown", "a smudge rather than
              a drawn hole". GROWN: a size up, an oval the plates and fissures
              bend round; its lower lip lit as 171i's was, and
              its dark heart drawn with a growth ring) */
           vec3 khC = mix(vec3(0.0150, 0.0090, 0.0050), vec3(0.0330, 0.0205, 0.0105), clamp(1.0 - abs(kd171 - 0.12)/(0.7*kf171), 0.0, 1.0));
-          sdC = mix(sdC*(1.0 + vec3(0.65, 0.58, 0.45)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), khC, clamp((0.36 - kd171)/kf171 + 0.5, 0.0, 1.0));
+          sdC = mix(sdC*(1.0 + vec3(0.95, 0.85, 0.68)*clamp((1.0 - kd171)/(2.0*kf171) + 0.5, 0.0, 1.0)*clamp(-2.5*kq171.y, 0.0, 1.0)), khC, clamp((0.36 - kd171)/kf171 + 0.5, 0.0, 1.0));
           sdC *= 1.0 + vec3(0.50, 0.44, 0.36)*pv*clamp(1.3 - abs(rm171 - hb171 + 0.8), 0.0, 1.0)*nr171*(1.0 - fur)*(0.45 + 0.55*clamp(1.0 - s171i, 0.0, 1.0));   // (171k A: each ridge's broken top, lit)
           vec3 stC = mix(mix(mix(topC, vec3(0.0645, 0.0489, 0.0322)*(0.96 + 0.12*dn.y), lip), vec3(0.0130, 0.0064, 0.0030), ln171), sdC, bk171);   // (171h C: the lit rim a step brighter all round -- the gate's left stump "nearly lost in the dark left lawn", its rim a clear step over the lawn)
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
