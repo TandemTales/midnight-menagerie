@@ -18353,27 +18353,52 @@ void main(){
           float L0 = mmLum(o169);                                            // (169k's light here: the floor of every lit part)
           /* (past the reveal, but not over the opening's foot: 169k's reveal ran round the foot too, a hand deep, and hid the floor beyond under it) */
           float inL = max(in169, clamp((1.0 - rv169 - abs(xo169))/pa169 + 0.5, 0.0, 1.0)*step(q.y, 1.95));
-          float yB = 0.10 + (hc169 - 0.10)*6.00/(z169 + 6.00);              // the back wall's foot
-          float pB = (q.y - yB)/dq.y;                                        // (pixels over it)
-          float tB = clamp((yB + 1.50 - q.y)*0.85, 0.0, 1.0);               // (its foot as lit as the glow was; its head the one thing darker)
-          vec3 bk = um169*(1.24*L0*mix(0.72, 1.0, tB));                     // the back wall: a coloured dark, lighter toward its foot
-          /* the floor beyond: where the eye's ray through this pixel meets it, across the wall, in boards */
-          float kB = (hc169 - 0.10)/max(hc169 - q.y, 0.05);                 // (the ray's whole length over its length to the wall)
-          float sC = dot(cameraPosition.xz, T169);
-          float Xf = (sC + (dot(vWorld.xz, T169) - sC)*kB)/0.19;
-          float dX = pa169*kB/0.19;                                          // (its boards across, per pixel)
+          /* ROUND 61 REPAIR 169m C: A PASSAGE THROUGH EACH OPEN ARCH. 169l's
+             judges: "a flat mottled gradient with a hard horizontal band";
+             "the second arch line inside it floats with nothing behind it";
+             "a receding passage, steps, a lantern or a door ajar". Past the
+             reveal now stands a passage as wide as the opening: the eye's
+             ray is cut by its floor (169l's boards), its two side walls (the
+             one turned to the lamps the lighter) and its end wall, whichever
+             is nearest, so every edge between them runs where it should; a
+             lit line on its corners and along its foot. In the end wall a
+             smaller arched doorway in a lit frame -- the hearth room's
+             floating rib become that frame -- and through it three steps up
+             into a lamplit room. Six metres long, or less where the eye
+             stands off to one side, so its end is always seen. */
+          float eX = dot(cameraPosition.xz - vWorld.xz, T169) + dx169;      // (the eye, along the wall from the opening's middle)
+          float rX = dx169 - eX, Fl = hc169 - 0.10;
+          float Dp = min(6.0, 0.50*z169/max(abs(eX), 1e-3));                 // (the passage's length: six metres, or less where the eye sees it from the side)
+          float tE = 1.0 + Dp/z169;                                          // (the ray's whole length over its length to the wall: to the end wall, the floor, a side wall)
+          float tF = Fl/max(hc169 - q.y, 0.05);
+          float tS = ((rX < 0.0 ? -1.0 : 1.0) - eX)/(abs(rX) < 1e-3 ? 1e-3 : rX);
+          vec2 pE = vec2(eX + rX*tE, (q.y - hc169)*tE + Fl);                 // (on the end wall: across it, over the floor)
+          float pe = pa169*tE;
+          float yS = (q.y - hc169)*tS + Fl;                                  // (on the side wall: over the floor)
+          float cX = (1.0 - abs(pE.x))/pe, cY = pE.y/pe;                     // (pixels in from the end wall's corner, over its foot)
+          float eW = clamp(min(cX, cY) + 0.5, 0.0, 1.0);
+          float sW = clamp(yS/(pa169*tS) + 0.5, 0.0, 1.0);
+          float Xf = (eX + rX*tF)/0.19;
+          float dX = pa169*tF/0.19;                                          // (its boards across, per pixel)
           float lj = clamp(1.0 - (0.5 - abs(fract(Xf) - 0.5))/dX, 0.0, 1.0)*clamp(2.0 - 4.0*dX, 0.0, 1.0);   // a joint, a pixel, where a board holds two
           vec3 fl = um169*vec3(1.40, 1.21, 1.01)*(L0*mix(1.12 + 0.34*mmHash11(floor(Xf)*7.31 + 3.1), 1.0, lj));   // (warm wood, never a pale body; a joint at 169k's own light, the boards a step over it)
-          vec3 n169 = mix(o169, mix(fl, bk, clamp(pB + 0.5, 0.0, 1.0)), inL);   // past the reveal: the floor and the back wall
-          n169 = max(n169, hu169*(0.110 + 0.030*E169)*uGain*clamp(1.0 - abs(pB - 0.75)/1.25, 0.0, 1.0)*inL);   // the back wall's foot: 169k's lit line
+          float Lw = mmLum(rc169)*uGain;
+          float sL = step(0.0, rX*sV169);                                    // (the side wall turned to the lamps)
+          vec3 wl = um169*max(0.80*L0, Lw*1.5)*mix(0.80, 1.45, sL);
+          vec3 ew = um169*max(0.90*L0, Lw*1.5);
+          float ar = mmArch(pE, 0.58, 1.55)/pe;
+          float dy = clamp(0.5 - ar, 0.0, 1.0);
+          float st = pE.y/0.17, sf = fract(st);                               // (a low flight of steps up into the lamplit room past it)
+          float ft = step(st, 3.0);
+          float lS = mix(0.120 - 0.045*(pE.y - 0.51), 0.048 + 0.012*floor(st) + 0.085*clamp(1.5 - (1.0 - sf)*0.17/pe, 0.0, 1.0), ft);
+          ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*1.25*uGain), dy);
+          ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0));
+          ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0));   // its frame, a lit line
+          vec3 n169 = mix(mix(fl, wl, sW), ew, eW);
+          n169 = max(n169, hu169*(0.080 + 0.030*E169)*uGain*max(clamp(1.0 - abs(min(cX, cY)), 0.0, 1.0), clamp(1.0 - abs(yS/(pa169*tS)), 0.0, 1.0)*(1.0 - eW)));   // the passage's corners and its foot: lines
+          n169 = mix(o169, n169, inL);
           o169 = n169;
         }
-#if MM_SUBJ == 17
-        /* the fireplace's rib across the opening: a stone band, its inner arris a crisp lit line */
-        float rb169 = mmArch(vec2(cx169, q.y - 0.10), 1.10, 1.22);
-        o169 = mix(o169, max(o169, hu169*(0.040 + 0.012*E169)*uGain), clamp(0.5 - (abs(rb169) - 0.07)/pa169, 0.0, 1.0));
-        o169 = max(o169, hu169*(0.100 + 0.030*E169)*uGain*clamp(1.0 - abs(rb169 + 0.07)/pa169, 0.0, 1.0));   // (169l C: a pixel's coverage, where 169k's three-quarters of one broke into dots round the curve)
-#endif
         col = mix(col, o169, inside);
         gNI169 = inside*in169;   // (nor on the back wall)
       }
