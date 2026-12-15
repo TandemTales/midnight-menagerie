@@ -53677,7 +53677,7 @@ float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cu
 float gPkWz = 0.0;   // (repair 164e B: how far across the rind's lit wall this pixel is, 0 at the skin, 1 at its lip)
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
-float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
+float gYewHem = 0.0;   // (round 34: under the leaf's hem)
 float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
 #define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
 #define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
@@ -53709,22 +53709,32 @@ float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stem
    the hedge's own hue, by the leaf's own tone (a pocket FL165S of a
    cluster's, so the clusters stay drawn in it) and its turn, the stems a
    bark brown; the darker the more, so the order of values holds and it is
-   still darker than the face above. And where the hedge stands on the
-   lawn, its lowest leaves: two rows of cells, SW165S m and half as wide
-   again (each bent, so no two are one width; none in about a third of
-   the one and half the other), a leaf lobe 1.5-5.5 px tall sitting on the
-   lawn line, its upper outline lit over SE165S px, its left side the most
-   -- the face's rim light, SV165S, a step under it -- in the leaf's green.
-   A floor only: nothing on the lawn, no line, no shadow */
-#define FV165S 0.020
+   still darker than the face above. (Its stems and its leaves on the
+   lawn line: 165u B's, below.) A floor only: nothing on the lawn, no
+   line, no shadow */
+#define FV165S 0.023   /* (165u B: from 0.020) */
 #define FL165S 0.55
 #define FC165S vec3(0.72, 1.12, 0.40)
-#define FS165S vec3(1.20, 0.95, 0.55)
-#define SW165S 0.060
-#define SE165S 1.6
-#define SV165S 0.050
-#define SC165S vec3(0.78, 1.16, 0.46)
-float gSk165s = 0.0;   // (165s A: a skirting leaf's lit upper outline)
+/* ROUND 61 REPAIR 165u B: THE FOOT DRAWN AS WOOD AND TUFTS. 165s's judges:
+   its stems "soft vertical smears, not drawn trunks", wanting "stems that
+   read as wood, with a lit side and some width"; its tip row "a regular
+   one-pixel speckle line that reads slightly as a seam. Vary its height and
+   density into real leaf clumps and tufts". So the foot is drawn over the
+   ink, in pixels. A TRUNK in a cell of about TB165U m (one in four
+   cells none): 2-4 px wide, its width wandering, leaning its own way,
+   its root spread over the last three pixels at the lawn, forking once
+   8-17 px up into two limbs that go into the leaf; its lit side (the
+   lamps' where they reach, else the moon's, on the right of every view)
+   TL165U, its other side TD165U, the two the same brown. And on the lawn
+   line TUFTS, one in a cell of about TG165U m and none in about a
+   third of them: 3, 5 or 7 blades fanned from one foot, 2-8 px high,
+   each blade its own height, dark at its foot and lit toward its tip, the
+   moon's side the more. Nothing under them: no line, no shadow */
+#define TB165U 0.50
+#define TL165U vec3(0.140, 0.098, 0.052)
+#define TD165U vec3(0.030, 0.019, 0.010)
+#define TG165U 0.21
+#define TC165U vec3(0.78, 1.16, 0.46)
 /* ROUND 61 REPAIR 165S D: THE LAMP ON THE END'S LIT TIPS. 165r's judges:
    its green end beside the walk's lamp "has no warm lamp response there at
    all, so the lamp's light doesn't reach the hedge"; but TIP's amber there
@@ -53770,7 +53780,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   gBedLeaf = 0.0;
   gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0; gPkRm = 0.0; gPkCz = 0.0;
   gYewTop = 0.0; gYewFoot = 0.0; gYewRev = 0.0; gYewDead = 0.0; gYewCl = 0.5; gTbOk = 0.0;
-  gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
+  gYewEdge = 0.0; gYewHem = 0.0;
 #if MM_WINGS == 1
   /* (round 29: the carved statue carries its form in its own paint) */
 #if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
@@ -55688,22 +55698,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          outline; nothing on the lawn */
       float rb165 = hem + 0.17 + 0.05*sin(m.x*5.3 + seed*2.1) + 0.03*sin(m.x*13.1 - seed);
       gRt165b = smoothstep(rb165 + mp, rb165 - mp, m.y)*(1.0 - gYewHem);
-      float stx = m.x/0.15 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
-      gYewStem = (gYewHem + 0.85*gRt165b*smoothstep(rb165, hem, m.y)) * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.15, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.40, mmHash11(floor(stx) + seed));
-      /* (165s A: the skirting's leaves on the lawn line) */
-      float qs165s = m.x/SW165S + 0.35*sin(m.x*7.3 + seed*1.9) + seed*2.9;
-      float hs165s = mmHash11(floor(qs165s)*4.37 + seed);
-      float ts165s = (fract(qs165s) - 0.5 - (fract(hs165s*3.7) - 0.5)*0.30)/(0.28 + 0.20*fract(hs165s*5.9));
-      float yl165s = step(0.35, hs165s)*(2.0 + 3.5*fract(hs165s*7.3))*mp*sqrt(max(1.0 - ts165s*ts165s, 0.0));
-      float qt165s = m.x/(1.47*SW165S) + 0.30*sin(m.x*5.1 + seed*0.7) + seed*1.3;   // (and a second row of them, another width, so no two fall in step)
-      float ht165s = mmHash11(floor(qt165s)*2.91 + seed*1.7);
-      float tt165s = (fract(qt165s) - 0.5 - (fract(ht165s*3.7) - 0.5)*0.30)/(0.26 + 0.18*fract(ht165s*5.9));
-      float yt165s = step(0.55, ht165s)*(1.5 + 2.5*fract(ht165s*7.3))*mp*sqrt(max(1.0 - tt165s*tt165s, 0.0));
-      float tk165s = yt165s > yl165s ? tt165s : ts165s;
-      yl165s = max(yl165s, yt165s);
-      gSk165s = clamp((yl165s - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (yl165s - m.y)/(SE165S*mp), 0.0, 1.0)*mix(0.35, 1.0, smoothstep(0.45, -0.15, tk165s))*step(0.5*mp, yl165s);
     }
-    h -= 0.040*gYewFoot + 0.10*gYewHem*(1.0 - gYewStem);
+    h -= 0.040*gYewFoot + 0.10*gYewHem;
     /* (round 34 graft, VIVIANITE's: the upper face of every clump down the
        run takes a share of the moon, falling off toward the dark foot -- lit
        domes over shadowed undercuts) */
@@ -57571,13 +57567,12 @@ void main(){
     yew *= mix(vec3(1.0), CE165F, gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
-    yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
+    yew = mix(yew, vec3(0.010, 0.010, 0.009), gYewHem);
     /* (round 61 repair 165b A: the root band -- each cluster in it a dead
        one, rust, or the dark of the old wood behind, and the stems' bark
        through it; and the top plane's arris lit, the crease under it) */
     yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
-    yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
     yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
@@ -58818,10 +58813,9 @@ void main(){
     col *= 1.0 + RK165S*rm165s*(0.55 + 0.45*smoothstep(0.30, 0.90, gYewCl));
     /* (165s D: the lamp-side end's lit tips green-gold) */
     col = mix(col, vec3(mmLum(col))*GG165S, DG165S*max(gEu165q, gEz165r)*smoothstep(WA165S, WB165S, wl165i)*min(2.0*gTf101LP, 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5));
-    /* (165s A: the foot's floor, and the skirting's lit leaves) */
+    /* (165s A: the foot's floor) */
     float ft165s = max(max(gYewFoot, gYewHem), gRt165b)*step(vShape, 28.5);
-    col += mix(FC165S, FS165S, gYewStem)*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y))*(1.0 + 0.3*gYewStem) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
-    col += SC165S*(max(SV165S*(0.85 + 0.30*smoothstep(0.30, 0.90, gYewCl)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*gSk165s*step(vShape, 28.5));
+    col += FC165S*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
 #endif
   }
 #endif
@@ -60631,8 +60625,33 @@ void main(){
   }
 #endif
 #if MM_WINGS == 1 && MM_SH28
-  /* ROUND 61 REPAIR 165u: DRAWN OVER THE INK, a far hedge's sprigs (A) */
+  /* ROUND 61 REPAIR 165u: DRAWN OVER THE INK, a far hedge's sprigs (A) and
+     its foot (B) */
   if (vShape < 28.5 && vShape > 27.5) {
+    float px165u = max(max(mpp.x, mpp.y), 1e-5);
+    vec2 m165u = vec2((vUv.x - 0.5)*vSize.x, vUv.y*vSize.y/px165u);
+    if (m165u.y < 36.0) {
+      /* (a trunk: xt across from its middle, up over its fork, where its two
+         limbs are one folded about it; ut how far across the one it is on) */
+      float qt = m165u.x/TB165U + 0.22*sin(m165u.x*1.9 + vSeed*1.1) + vSeed*2.3;
+      float ht = mmHash11(floor(qt)*3.17 + vSeed*1.9);
+      float up = max(m165u.y - 8.0 - 9.0*fract(ht*7.3), 0.0);
+      float xt = (fract(qt) - 0.5 - (fract(ht*3.1) - 0.5)*0.56)*TB165U/px165u - (fract(ht*11.3) - 0.5)*0.5*m165u.y + 0.5*sin(m165u.y*0.45 + ht*40.0);
+      float wt = (0.8 + 0.8*fract(ht*5.3))*(up > 0.0 ? 0.65 : 1.0) + 1.1*max(1.0 - m165u.y/3.0, 0.0);
+      float ut = abs(xt) - up*(0.45 + 0.25*sign(xt)*(2.0*fract(ht*17.0) - 1.0));
+      float ct = step(0.26, ht)*step(abs(m165u.x - xt*px165u), vSize.x*0.5 - 0.70)*clamp(wt + 0.5 - abs(ut), 0.0, 1.0)*clamp(1.4 - up/(5.0 + 7.0*fract(ht*23.0)), 0.0, 1.0)*(1.0 - clamp(2.0*gTf101LP, 0.0, 1.0)*step(0.5, up));   // (the leaf in front of a limb)
+      col = mix(col, mix(TD165U, TL165U, smoothstep(-0.35, 0.45, ut*sign(xt)/wt)), ct);
+      /* (a tuft: gx px from its foot's middle, kt the blade, fanned) */
+      float qg = m165u.x/TG165U + 0.46*sin(m165u.x*2.1 + vSeed) + vSeed*1.7;
+      float hg = mmHash11(floor(qg)*4.37 + vSeed);
+      float fn = 1.25 + 0.20*m165u.y;
+      float gx = (fract(qg) - 0.5 - (fract(hg*3.7) - 0.5)*0.50)*TG165U/(px165u*fn);
+      float kt = clamp(floor(gx + 0.5), -1.0 - floor(2.99*fract(hg*13.1)), 1.0 + floor(2.99*fract(hg*13.1)));
+      float hk = fract(hg*31.7 + kt*0.618);
+      float bh = (3.0 + 5.5*fract(hg*7.3))*(0.55 + 0.45*hk);
+      float cg = step(0.34, hg)*clamp(1.40 - 0.85*m165u.y/bh - abs(gx - kt)*fn, 0.0, 1.0)*clamp(bh - m165u.y + 0.5, 0.0, 1.0);
+      col = mix(col, TC165U*mix(0.034, 0.130 + 0.100*hk + 0.016*kt, min(m165u.y/bh, 1.0)), cg);
+    }
     vec3 sg165u = mix(SC165U*SL165U*gSg165u.y, ST165U, gSg165u.z)*(1.0 - 0.35*vFog);
     col = mix(col, sg165u, gSg165u.x);
   }
