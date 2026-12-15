@@ -21810,7 +21810,7 @@ void main(){
           float cr = step(ff, 0.15 + 1.10*hc)*kz;   // (its crack's reach across)
           float fur = max(clamp((0.03 + 0.15*fract(hp*4.1) - (0.5 - abs(ff - 0.5)))/max(fwidth(fu), 1e-3) + 0.5, 0.0, 1.0)*kz,
                           cr*clamp(0.70 - abs(pd), 0.0, 1.0));
-          float pv = 0.86 + 0.40*fract(hp*7.7);   // (171f E: each strip its own value -- 171j A: each PLATE its own)
+          float pv = 0.89 + 0.41*fract(hp*7.7);   // (171f E: each strip its own value -- 171j A: each PLATE its own)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
