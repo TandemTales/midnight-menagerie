@@ -1,0 +1,35 @@
+SURVEY-room-heart-heart: B by 2 -- the far arch at the end of the runner has a clean moulded stone-and-wood surround and a warm firelit passage, where A's is a saw-toothed black bite out of the wall filled with milky khaki, and B's floorboards stay drawn all the way to that door.
+SURVEY-room-heart-gallery: A by 2 -- the open arch behind the red chairs has a lit, rounded moulding and an ember-warm inside, where B's has a stepped black edge and a dull khaki fill, and A's two lamp pools on the right lie on ruled boards instead of on a smooth patch like sand.
+SURVEY-room-heart-stair: B by 1 -- the plank door under the stair gains a lit curved frame, a knob and a sill, and loses the wall-panel lines that ran straight across A's door.
+SURVEY-room-heart-memory: B by 1 -- the arch at the right among the bookshelves is a framed doorway with a warm glow at its foot, where A's is an unframed brown patch with a ragged black edge, though B's left-hand floor is a little more dashed.
+
+### PATTERN
+The better version is the same one in kind every time: its arched doors have a drawn moulding that catches the light on one side, a threshold and a knob, and its floorboards keep their seams into the middle distance and through the lamp pools. The worse version bites the arches out of the wall with a stair-stepped black edge, fills the open ones with a flat khaki haze, and lets the boards dissolve into brown speckle before they reach the far wall. The better versions most need next: (1) the insides of the open arches to be a real place -- a receding passage, steps, a lantern or a door ajar -- because the fill is still a blotchy gradient that changes to its glow along a level line; (2) the far floor calmed, because the new seams break into dashes and bead-like crawl at shallow angles (stair left, memory left, gallery left), and a band against the far wall is still unruled speckle; the far boards want fewer, unbroken lines with a tone change from board to board; (3) the neighbouring wall work brought up to the new doors -- the gallery's other arches and fanlights, its broken rosettes, the dashed cornice lines and the stair's balustrade are still stepped and broken, and the doors want strap hinges, plank grain and a keystone to stand beside the samples' stone and ironwork.
+
+## Per-region notes
+
+**SURVEY-room-heart-heart**
+- Far arch (centre, x 610-690, y 200-315): B clearly. It has a continuous pale outer moulding with a wooden inner one, the glow is orange firelight, and it has a bright sill. A's edge is a jagged black fringe and its fill is milky khaki. Wrong with B: a second, lower arch line still crosses the inside at about y 226, so it reads as an arch within an arch; the pale moulding is thin and has no keystone; the arch top cuts across the bottom of the portraits; the inside is empty blotch.
+- Far floor either side of the runner (y 315-400): B clearly. The seams converge on the door; A is a brown smear with a few stray joints. Wrong with B: the thinnest seams dot and crawl, and the outer strips by the side walls are still unruled.
+- Lamp pool by the left statue (x 190-370, y 385-420): B. The light lies along the boards; in A it is a woven, straw-mat patch. Wrong with B: the crossing joints still leave a faint check pattern.
+- Middle floor (y 400-500): B slightly, with darker, steadier seams. The rest of the room (statues, bench, urn, candles, portraits) is the same in both.
+
+**SURVEY-room-heart-gallery**
+- Open arch, back wall (x 880-962, y 208-316): A clearly. It has a smooth lit moulding and an ember-coloured inside; B has a stepped black edge, a nick at the crown and a grey-khaki fill. Wrong with A: the inside is a flat wall of colour with a hard change halfway up, and nothing is seen through it.
+- Plank door, left edge (x 0-74, y 195-355): A. It has a double-line frame, a knob and a threshold; B has only a thick black shadow line with a wobbling right side. Wrong with A: the frame is nearly the door's own brown and hardly separates, and the door is cut by the frame edge in both.
+- Right-hand lamp pools and the floor under the chairs (x 780-1050, y 320-425): A clearly. The boards run through the light; in B both pools are smooth, sandy ovals that do not belong to a board floor. Wrong with A: the seams in the farther pool are close and a little wiry.
+- Floor left of the runner (x 0-600, y 380-530): A slightly. The seams are firmer and the light by the candle stand is split into boards; B is softer and more woven. Wrong with A: a dashed, rope-like crawl in the seams, and the small pool at x 430 is still an unruled oval in both.
+- Middle and far right floor (y 320-600): A, with boards to the skirting; B fades out short of the wall.
+
+**SURVEY-room-heart-stair**
+- Door under the stair (x 626-682, y 186-328): B clearly. It has a lit right-hand frame, a knob and a sill, and the panel lines no longer run over the planks; A has a black stepped outline and a bright stray bar across the left plank. Wrong with B: the frame is lit on the right and nearly vanishes on the left, with a hard switch at the crown; a faint ghost of the stray bar remains; the knob is a slanted fleck.
+- Door at the right edge (x 1240-1280, y 198-322): B. It has a moulded frame, a round knob and a clean sill; A has a ragged dark band. Wrong with B: the khaki light on its lower half stops at a level line like a tide mark, and the frame edge cuts the door.
+- Lamp pool by the cabinet (x 735-850, y 380-410): B slightly, as the boards show through the light. Wrong with B: it breaks into a basket-weave of dashes.
+- Floor left and middle (y 350-500): nearly even, B slightly. B's seams are darker and go farther back; A is a little calmer on the left. Wrong with B: more dashed crawl in the band at y 380-430, and the strip against the wall is still brown speckle with black ticks.
+
+**SURVEY-room-heart-memory**
+- Open arch at the right (x 1145-1237, y 186-302): B clearly. It has a lit moulding all round and an orange glow at the foot; A is a brown shape with a torn black top and a khaki foot. Wrong with B: faint shelf lines still show through the dark upper part, the glow begins at a level line, and the cabinets hide half of it.
+- Plank door behind the left cabinet (x 292-385, y 168-355): B. It has a rounded frame lit on the right, and the stray bright bar is softened. Wrong with B: book and shelf shapes still show as ghosts in the planks in both versions, and the left half of the frame is lost in the dark.
+- Lamp pool round the middle statue (x 640-800, y 365-405): B. The light runs along the boards; A is a speckled mat. Wrong with B: it is slightly streaky.
+- Right-hand floor and pool behind the urn (x 1200-1280, y 305-460): B clearly. The boards reach the arch and cross the pool; A's pool is a plain pale smear.
+- Left and middle floor (y 340-520): about even. B has firmer seams and more pull into depth, A is calmer. Wrong with B: the thin far boards break into dots and dashes that will shimmer, and the last strip by the shelves is still unruled.

@@ -7133,3 +7133,42 @@ Tests on the branch: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, groundi
 Merged as `ac9f8d04` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, hedge-maze 42/0, grounding PASS, steam-deck exit 0. The merged build matches both the tip and the branch at 0 px in hedge, walk, gate, fountain and foyer.
 
 The hedge may be painted again: 165u, the foot drawn as wood and tufts, the crown's shoots leafy and rooted, the far masses' leaf edges, and the voids at the walls' ends.
+
+## Repair 169l: the Heart's open arches given a depth and a sill, its doors a keyline, a sill and a handle, the rims curves, the far joints held to two-pixel boards; every wall and the floor back under their link lines (16-0 over four judges)
+
+Brief: `C:/UILOOP/s22/BRIEF-169l.md`, the judges' asks after 169k, with 169k's gallery and floor bought back first. Branch `ui/r61-repair169l`, nine commits on `d19491f3`, in `game/src/fx/shaders/backdrop.js` only. A, B and C first came out over the link line (the hearth wall about +5.6% over `d105b76d`) and were trimmed.
+- **0, the buy-back (`36a7bf38`, `a7064073`, `4902de47`):** the gallery wall compiles out the chimneypiece, fire and panelling its arcade never shows; the Heart floor drops `nearDark` and folds nine constants, read at run time from every Heart, Study and Nursery room; three walls and the floor hash a noise cell's four corners at once in a rolled loop. The stair's wall keeps its own noise (rewritten there it moved 208 px). Each piece 0 px over 8; not bit-identical (worst 8 levels, in the gallery).
+- **A, the open arches (`313b3fc2`):** the back wall six metres in, a deep warm umber lighter toward its foot; boards running in to the vanishing point; a lit stone sill across the foot. 169k's reveal ran round the foot and hid the floor: it stops there now.
+- **B, the doors (`deca08d3`):** a keyline a pixel wide by the opening's own distance, a lit sill, an iron ring with a lit catch on the lamp side. The dado and rails stop at the frame. The stray tick was 169k's near-white light along the hinge strap's top: gone, the strap kept.
+- **C, the rims and the far floor (`f06b326b`, `40f1c1a0`, `15921221`):** the relief's teeth quieted near a rim and the rim re-penned by distance; the hearth rib's lit edge a whole pixel; the long joints held down to 2 px boards, each a coloured line with a lit edge beside it; the far floor's mean light then brought back near TIP's.
+
+Slots and link against `d105b76d` (paired median of each round's ratio, 95% range):
+
+| program | slots d105 / TIP / 169l | rounds | paired |
+|---|---|---|---|
+| gallery | 3435 / 3534 / 2907 | 36 | 0.930 [.85-1.03] |
+| hearth | 3824 / 3411 / 3119 | 36 | 0.863 [.85-.91] |
+| stair | 3888 / 3449 / 3502 | 18 | 0.971 [.91-1.08] |
+| memory | 3317 / 2920 / 2635 | 18 | 0.830 [.78-1.00] |
+| floor | 2135 / 2153 / 1950 | 40 | 0.986 [.93-1.01] |
+
+169k's two overruns are paid back: the gallery's +6.2% and the floor's +2.1%. The floor is level with `d105b76d` within noise, not clearly faster. Medians 1.0-3.0 s.
+
+Measured, TIP -> 169l (actors and motes off):
+- **Arches:** the upper fill's mean heart 34.6 -> 26.6, gallery 37.2 -> 26.4, memory 23.9 -> 16.1 (its saturation held, 81-88%); the floor beyond 144 -> 173, 139 -> 166, 124 -> 155; the sill 60 -> 98, 57 -> 89, 36 -> 61.
+- **Doors:** the handle's peak 46 -> 146 in the stair, 35 -> 107 in the gallery (hidden by the cabinet in the memory room); thresholds 17 -> 37, 10 -> 24, 7 -> 51.
+- **Darker than TIP by more than 2:** the arches' upper fill by intent (about 3000-3400 px each), the far floor's joints (8629-21964 px a room) and other floor beside them (845-8327), 164-487 px on doors, 52-715 on other wall. Each room's mean floor light is up slightly (38.0 -> 38.2, 36.5 -> 36.8, 42.9 -> 43.2, 39.1 -> 39.6). So "nothing lit goes darker" is not met to the letter.
+- **Controls:** foyer, Nursery and Study 0 px over 8.
+- **Not done:** the stair's last metre along the left wall (its boards are under 2 px); the gallery's fan-window arcade arches still stepped.
+
+Tests on the branch: link-queue 104/0, room-mood 340/0, heart 46, nursery 71, study-library 50, grounding PASS, steam-deck 6.
+
+**Paired blind, unprimed, four judges: 16-0 for 169l, margin 27** (the heart, gallery and memory room by 2, the stair by 1; judge 3 gave the memory room 1). The arches decide it: TIP's "saw-toothed black bite out of the wall filled with milky khaki", 169l's "clean moulded stone-and-wood surround and a warm firelit passage" (judge 3). The lamp pools now "lie on ruled boards instead of on a smooth patch like sand" (judge 3).
+
+**Named next, by all four:**
+- **inside the open arches:** still "a flat mottled gradient with a hard horizontal band" (judge 2): a passage, steps, a lantern or a leaf ajar. In the heart a second, lower arch line "floats with nothing behind it" (judge 2).
+- **the far floor:** the new seams "break into dashes and bead-like crawl at shallow angles" (judge 3), worst at the left of the stair, gallery and memory room: fewer, wider boards at distance, whole seams, a tone change from board to board.
+- **the neighbouring wall:** the gallery's other arches, fanlights and roundels "still jagged and broken" beside the new door (judge 4); the stair's lower left and the memory room's left shelves near black (judges 1, 4).
+- **the doors:** strap hinges, a keystone, a stone threshold; the stair door's frame "lit on the right and nearly vanishes on the left" (judge 3); the memory door's book shapes still ghost through its planks.
+
+Merged as `7072d7ce` (`git merge --no-ff`, endings guard OK), verified on `C:/UILOOP/s22/base` at 8778: link-queue 104 variants 0 failures, room-mood 340 rooms 0 failures, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS on its first run, steam-deck exit 0. The merged build's heart, gallery, stair and memory match the branch's after at 0 px, every changed pixel inside the branch's change; Nursery, Study and foyer 0 px. Pairs: `docs/ui-pass/PAIRED-r61-repair169l-judge1..4.md` and `-key.json`.
