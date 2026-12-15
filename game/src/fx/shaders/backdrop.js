@@ -2257,6 +2257,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
+vec4 gBk167 = vec4(0.0);          // (repair 167n C: a replaced brick's or a mossed one's hue, at a value of one, and its coverage)
 vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen -- 167m C: under the courses, minus 2.7 times the wall's foot's)
 #endif
 #endif
@@ -3060,6 +3061,19 @@ float subjVine(vec2 q, float dqm, out float occ){
     gVnB167.xy = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.x), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.y));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own; 167m A: the strand the lamps' own, its underside none)
     /* (repair 167m C: the wall's foot under the courses, its share made negative for main()) */
     gVnB167.y *= 1.0 - (1.0 + 2.7*wallOnly)*(1.0 - step(0.46, q.y));
+    /* ROUND 61 REPAIR 167n C: THE BRICK'S OWN LIFE. Judges of 167m: "the
+       same orange-red right across the lit half, with little ageing, moss or
+       staining"; "moss in the lower courses, a few chipped or replaced
+       bricks". By 167l's hash, one brick in twelve is another kiln's: half
+       of them a purple-brown clinker, half a paler, newer red; and in the
+       three courses over the border's kerb about half the bricks are mossed
+       from the bed joint up over their lower faces, a deep olive. Each is a
+       hue only: main() lays it at the value the brick has there, lit or
+       not, so none is a hole and none is a light */
+    float ms167 = step(0.45, fract(hv167*7.7))*step(course, 8.5);
+    gBk167 = vec4(mix(mix(vec3(1.50, 0.87, 0.79), vec3(1.80, 0.83, 0.60), step(0.285, hv167)), vec3(0.99, 1.12, 0.36), ms167),
+                  gVnB167.x*max(step(0.24, hv167)*step(hv167, 0.325)*(1.0 - max(mJ167.x, mJ167.y))*0.85, ms167*step(fract(q.y/0.075), 0.65)));
+    gGr167 += 0.35*ms167*gBk167.a*clamp(1.5 - vec2(1.0 - fract(bxx), fract(bxx))*0.225/max(gAAx, 1e-4), 0.0, 1.0);   // (the cushion's end toward the lamps, lit in main() as the grapes' is)
 #endif
   }
 #endif
@@ -17386,6 +17400,7 @@ void main(){
        keeps 167l's floor and its hue. (Each brick's top as a lit line over
        it was built too, and linked this program over its budget) */
     col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*(gVnB167.x*gVnB167.y*(1.35 - 0.35*bH167) + max(-gVnB167.y, 0.0)));
+    col = mix(col, mmLum(col)*gBk167.rgb, gBk167.a);   // (repair 167n C, see subjVine: the replaced bricks and the moss)
   }
 #endif
 #if MM_ROOMS == 8
