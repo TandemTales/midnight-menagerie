@@ -37324,7 +37324,7 @@ float yewArch(vec2 m, float seed){
    the hedge has settled. Metres above or below the run's set height; amp
    is the tallest clump. Continuous in u (every dome falls to nothing at its
    cell's edge), so its coverage and its pen line are smooth. */
-float gRagDipP = 0.0, gRagGkP = 0.0, gRagSprP = 0.0;   // (round 43 graft: as the walls' -- yewRagP)
+float gRagDipP = 0.0, gRagGkP = 0.0;   // (round 43 graft: as the walls' -- yewRagP)
 /* (round 43 graft, the LINK budget: the crown yewRagP last gave -- yewSD's,
    in shapeField, at this very pixel and with the same arguments -- so
    reliefH reads it rather than inlining yewRagP a second time: the second
@@ -37404,17 +37404,14 @@ float yewRagP(float u, float sd, float amp){
   float dwid = 0.12 + 0.16*fract(dh*13.7);
   float dt = clamp(abs(df - dc)/dwid, 0.0, 1.0);
   float dip = step(0.15, dh)*(0.5 + 0.5*cos(dt*3.1416))*(0.26 + 0.30*fract(dh*5.77))*0.5;   // (repair 165 A: half as deep -- the cut a straight-ish line, a dip a soft sag in it)
-  float qs = u/0.11 + sd*4.3;
-  float fs = fract(qs), hs = mmHash11(floor(qs)*6.71 + sd);
-  float sprig = step(0.96 - 0.24*smoothstep(0.02, 0.12, dip), hs)*max(1.0 - abs(fs - 0.5 - (fract(hs*7.3) - 0.5)*0.5)/0.22, 0.0)*(0.08 + 0.22*fract(hs*17.1))*min(amp, 1.0);
   /* (ZINCITE's notches and their twigs are the walls' -- yewRagW, yewTwigW;
      the prop program is the maze fight's dearest, so a run withers by its
      dips and its sprigs) */
-  gRagDipP = dip; gRagGkP = 0.0; gRagSprP = sprig;
+  gRagDipP = dip; gRagGkP = 0.0;   // (165u A: the dead sprigs the crown's leafy ones now)
   /* (and the whole line swelling and settling in a slow wave a hand deep,
      so no run is ruled even where no dip falls on it) */
   float wav = 0.085*sin(u*1.7 + sd*2.0) + 0.045*sin(u*0.83 + sd*5.1);
-  gRagValP = lvl + sag + wav + r*mix(1.0, amp, 0.6) - dip + sprig - 0.020;
+  gRagValP = lvl + sag + wav + r*mix(1.0, amp, 0.6) - dip - 0.020;
   return gRagValP;
 }
 /* (the tallest clump a run's quad has room for over its set top) */
@@ -37463,32 +37460,37 @@ float gM165t = 1.0;    // (the hand a statue or a near urn faces)
 bool  gL165t = false;  // (the statue is the mourner)
 float gF165t = 0.5;    // (the three-octave tap: the mourner's and the fountain's stone, or the outline's wobble of the rest)
 #endif
-/* ROUND 61 REPAIR 165S B: THE CROWN'S SPRIGS AND ITS RIM. 165r's judges:
-   "the hedge tops are a flat cut line with a sawtooth fringe. Give the
-   crown a lit edge and a few sprigs sticking up against the sky"; "a clear
-   crown line with a moonlit rim on top of the hedge". Along the crown, in
-   cells of about SB165S m bent along the run so no two are one width,
-   about one in two (over SQ165S by its hash) holds a SPRIG of the face's
-   leaf standing out of the cut: most 2-4.5 px tall, one in about six of
-   them 7.5-10, each its own place in its cell, its own lean and its own
-   width (3-4.5 px at its foot), its tip rounded as a spray's, stood by
-   its height over the cut's line (its stem down into the margin's
-   sprays, so it is never cut off from them), never at the run's ends,
-   and never deeper into the crown than half a pixel; 165k's sprigs and
-   notches and the cut's domes as they were, under these. A sprig is the
-   crown's leaf (gSg165s: the crown's plane takes it whole, lit to RV165S
-   at the least, so none stands dark against the sky). And the crown's
-   outline on its moon side -- the moon stands right of every view, so the
-   top and the flanks turned right -- a RIM RW165S px deep, lit up to
+/* ROUND 61 REPAIR 165S B, 165u A: THE CROWN'S SPRIGS AND ITS RIM. 165r's
+   judges: "the hedge tops are a flat cut line with a sawtooth fringe. Give the
+   crown a lit edge and a few sprigs sticking up against the sky"; 165s's:
+   its sprigs "1-2 px bright pins ... small leafy sprigs with a lit side",
+   "lone 1-2 px vertical stalks, some detached from the mass. Make them leafy
+   twigs rooted in the crown". They were one leaf each, cut into the crown's
+   own distance, so the edge's soft cover and its ink took the foot off
+   them and left a lit tip in the sky. So a sprig is drawn now with a cover of its
+   own, over the ink: along the crown, one in a cell of about SB165U m (bent
+   along the run, so no two are one width; none under SQ165U of its hash,
+   more of them along one stretch and fewer along the next), a
+   TWIG of green wood, its foot FT165U px inside the crown's leaf, leaning its
+   own way, 4-7 px high and one in five 8-11, with a leaf at its tip and
+   one to three more up its two sides by turns, each a spray's leaf rising
+   out from the twig. The leaves on its moon side (the moon stands right of
+   every view) and each leaf's upper side take the crown's lit leaf, the
+   others its own green. Round 43's bare dead sprigs, a dark pin each, are
+   these now. gSg165u: the cover, the light, how much of it is the twig.
+   And the crown's outline on its moon side a RIM RW165S px deep, lit up to
    RK165S more by the leaf's own tone (a few clusters a third of it), so
    it breaks with the leaf; only ever a lift */
-#define SB165S 0.085
-#define SQ165S 0.48
+#define SB165U 0.19
+#define SQ165U 0.36
+#define FT165U 3.0
+#define SC165U vec3(0.68, 1.14, 0.42)
+#define SL165U 0.185   /* (...its lit leaf's value; its twig's colour) */
+#define ST165U vec3(0.092, 0.118, 0.046)
 #define RW165S 1.2
 #define RK165S 0.70
-#define RV165S 0.070
 #define RC165S vec3(0.80, 1.14, 0.50)
-float gSg165s = 0.0;   // (165s B: the pixel is in a sprig of the crown, over the cut)
+vec3 gSg165u = vec3(0.0);
 float yewSD(vec2 m, vec2 msz, float seed){
   float hw = msz.x*0.5 - 0.06;
   float k = yewKind(seed);
@@ -37529,15 +37531,22 @@ float yewSD(vec2 m, vec2 msz, float seed){
     float tn165k = abs(fract(qn165k) - 0.5 - (fract(hn165k*3.7) - 0.5)*0.40)/(0.28 + 0.17*fract(hn165k*9.1));
     float an165k = (step(0.66, hn165k) - 0.8*step(hn165k, 0.20))*(1.5 + 1.5*fract(hn165k*5.3))*gPx165k;
     d -= an165k*max(1.0 - tn165k, 0.0)*clamp(1.0 + d/(4.0*gPx165k), 0.0, 1.0)*endW;   // (165k C)
-    float qb165s = (m.x + seed*2.3)/SB165S + 0.40*sin(m.x*4.3 + seed*2.7) + seed*3.3;   // (165s B: a sprig)
-    float hb165s = mmHash11(floor(qb165s)*6.11 + seed*1.3);
-    float tl165s = (2.0 + 2.5*fract(hb165s*5.7) + 5.5*step(0.83, fract(hb165s*9.3)))*gPx165k;
-    float ey165s = ct - gRagValP*endW;   // (its height over the cut's line, by the pixel's own height, so it stands straight up through the margin's sprays)
-    float xb165s = (fract(qb165s) - 0.5 - (fract(hb165s*3.1) - 0.5)*0.60)*SB165S - (fract(hb165s*11.9) - 0.5)*0.9*max(ey165s, 0.0);
-    float sg165s = max(abs(xb165s) - ((0.9 + 0.9*fract(hb165s*13.1))*sqrt(1.0 - clamp(ey165s/tl165s, 0.0, 1.0)) + 0.4)*gPx165k, max(ey165s - tl165s, -ey165s - 12.0*gPx165k));
-    sg165s = mix(1e3, sg165s, step(SQ165S, hb165s)*step(0.95, endW)*step(-0.30, ct));
-    gSg165s = step(sg165s, 0.0)*step(0.0, d);
-    d = min(d, max(sg165s, -0.5*gPx165k));   // (never deeper inside the crown than half a pixel: only the sky edge moves)
+    /* (165u A: the sprig, in pixels from its foot: hy up from the cut's line,
+       wx across from the twig) */
+    float qb165u = (m.x + seed*2.3)/SB165U + 0.30*sin(m.x*3.1 + seed*2.7) + seed*3.3;
+    float hb165u = mmHash11(floor(qb165u)*6.11 + seed*1.3);
+    float hh165u = 4.0 + 1.5*fract(hb165u*5.7) + 2.6*step(0.84, fract(hb165u*9.3));
+    float hy165u = (ct - gRagValP*endW + gRagShP)/gPx165k + 1.7;
+    float wx165u = (fract(qb165u) - 0.5 - (fract(hb165u*3.1) - 0.5)*0.40)*SB165U/gPx165k - (fract(hb165u*11.9) - 0.5)*0.75*hy165u;
+    float pl165u = 2.0 + 0.2*hh165u, sd165u = step(0.0, wx165u);
+    float lv165u = (fract(hy165u/pl165u + 0.5*sd165u + hb165u*7.9) - 0.5)*pl165u;   // (the leaf on this side nearest the pixel: its place up it...)
+    vec2 le165u = vec2(abs(wx165u) - 1.6, lv165u);
+    le165u = vec2(le165u.x/2.1, (le165u.y - 0.55*le165u.x)/1.05);
+    float cl165u = clamp((1.0 - length(le165u))*1.2 + 0.5, 0.0, 1.0)*step(abs(hy165u - lv165u - 0.5*hh165u), 0.5*hh165u - 1.0);   // (...and its cover)
+    float ct165u = clamp(1.05 + 0.65*clamp(2.6 - abs(hy165u - hh165u + 1.6), 0.0, 1.0) - abs(wx165u), 0.0, 1.0)*clamp(min(hh165u - hy165u + 0.5, hy165u + 2.5), 0.0, 1.0);   // (no twig under its own foot)
+    gSg165u = vec3(max(cl165u, ct165u)*step(SQ165U + 0.22*sin(floor(qb165u)*0.33 + seed*5.1), hb165u)*step(abs(m.x - wx165u*gPx165k), hw - 0.46)*clamp(FT165U + d/gPx165k, 0.0, 1.0),
+                   (0.52 + 0.48*sd165u)*(0.85 + 0.30*clamp(le165u.y, -1.0, 1.0)),
+                   (1.0 - cl165u)*step(hy165u, hh165u - 2.6));
   }
   if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
     d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
@@ -37826,6 +37835,21 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    a shear, so the clusters keep their size and stay round, never squashed
    into flat shingles. */
 #define JW165E 0.24   /* (165f B: each cell's own throw, from 0.17 of a cell) */
+/* ROUND 61 REPAIR 165u C: A CLUSTER'S LIT SIDE DRAWN IN LEAVES. 165s's judges:
+   "clear lit edges and darks in a coloured green, not the soft, blobby
+   clumps that smear together in the middle distance", "leaf clusters drawn
+   as leaves and less of the lumpy blob texture". A cluster was one round
+   lip of light. Now on its light side its leaves are drawn: round its rim a
+   row of leaf tips, each about LP165U px across, as many as go round it and
+   begun from its own hash, each tip's edge a lit line about a pixel and a
+   half wide; and inside it more rows RW165U px apart, half a leaf round from
+   one to the next, each fainter, so a big cluster is leaf over its lit side
+   and not a smooth lobe; each leaf its own light. Added to the lip it had
+   (KC165U of it) and never taken from it; nothing in its shade, its pocket
+   or the dark between two; none on a cluster under four pixels in radius */
+#define LP165U 5.0
+#define RW165U 4.8
+#define KC165U 1.25
 #define CU165F vec2(0.13, 0.115)   /* (repair 165f B: a run's cluster, metres -- 165b's 0.15 x 0.10 its area, rounder: 1.13 : 1 from 1.5) */
 #define RG165F 0.65
 #define LZ165F 10.0   /* (repair 165f B: the coarse cell, in clusters) */
@@ -38156,6 +38180,13 @@ float gKl165r = 0.0, gEz165r = 0.0;   // (165r B: the end mass's keyline, its co
 #define CT165R 2.00
 #define CS165R vec2(0.10, 0.90)
 #define CG165R vec3(0.62, 1.18, 0.42)
+/* ROUND 61 REPAIR 165u D: THE FAR HEDGE THROUGH A WAY. 165s's judge 3: "the
+   near-black voids that remain at the walls' far ends and in the side gaps
+   ... shown as lawn, hedge or path receding instead". Of those the gate's
+   slot is this program's, its hedge behind (the rest is the floor's and
+   the walls'): on a run far in the air (FF165R) 165r's floor to CV165U, so
+   its leaf body stands in its own deep green; still by the leaf's tone */
+#define CV165U 8.0
 float gLw165r = 0.0;   // (165r C: how far down the face the pixel is)
 float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with the fills over the tone without; how much of the pocket they fill; their lit side)
 float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
@@ -38407,6 +38438,16 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        upper side -- its rim alone is under a pixel -- so each is a leaf's
        glint over its own dark; and each its own value, more apart) */
     float li = mix(smoothstep(0.48, 0.86, frr), 1.0, smoothstep(4.0, 2.0, apx*R))*smoothstep(0.05, 0.50, ld)*clamp(1.0 + 0.9*ms102, 0.15, 1.9)*(0.55 + 0.90*fract(cid3*11.7));   // (165f B: each lip its own, so no two lie as one)
+    /* (165u C: its leaves: pr its radius in pixels, dl how far in from its
+       rim, rw the row, al round it in leaves, ul across a leaf) */
+    {
+      float pr165u = apx*R;
+      float dl165u = (0.98 - frr)*pr165u, rw165u = floor(dl165u/RW165U);
+      float al165u = (atan(fq.y, fq.x + 1e-5)*0.159155 + 0.5)*max(floor(6.2832*pr165u/LP165U), 5.0) + 0.5*rw165u + floor(cid3*97.0)*0.37;
+      float ul165u = 2.0*fract(al165u) - 1.0;
+      li += KC165U*clamp(1.3 - abs(dl165u - rw165u*RW165U - 2.2*ul165u*ul165u - 0.7), 0.0, 1.0)*(1.0 - 0.28*min(rw165u, 3.0))*step(-0.5, dl165u)
+          *(0.35 + 0.95*fract(sin(floor(al165u)*2.4 + rw165u*1.7 + cid3*40.0)*7.3))*smoothstep(0.0, 0.45, ld)*smoothstep(3.5, 5.0, pr165u)*clamp(1.0 + 0.9*ms102, 0.35, 1.5);
+    }
     float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ld, 0.0, 1.0))
              * (1.0 - 0.28*smoothstep(0.35, 0.95, frr)*smoothstep(0.0, -0.80, fq.y))
              * (0.78 + 0.44*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li)
@@ -54047,7 +54088,7 @@ float gPkCz;   // (repair 164b B: how deep in its cut this pixel is, 0 at the cu
 float gPkWz = 0.0;   // (repair 164e B: how far across the rind's lit wall this pixel is, 0 at the skin, 1 at its lip)
 float gYewTop, gYewFoot, gYewRev, gYewDead, gYewCl;
 float gYewEdge;     // (round 29: the sheared edge of a run, in the moon's own light)
-float gYewHem = 0.0, gYewStem = 0.0;   // (round 34: under the leaf's hem, and a stem there)
+float gYewHem = 0.0;   // (round 34: under the leaf's hem)
 float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plane -- reliefH's, for the paint)
 #define PD165 0.36   /* (repair 165 A: a run's top plane, metres down the quad from the cut) */
 #define TH165 0.90   /* (...and its thickness, for the end face the eye sees past) */
@@ -54079,22 +54120,32 @@ float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stem
    the hedge's own hue, by the leaf's own tone (a pocket FL165S of a
    cluster's, so the clusters stay drawn in it) and its turn, the stems a
    bark brown; the darker the more, so the order of values holds and it is
-   still darker than the face above. And where the hedge stands on the
-   lawn, its lowest leaves: two rows of cells, SW165S m and half as wide
-   again (each bent, so no two are one width; none in about a third of
-   the one and half the other), a leaf lobe 1.5-5.5 px tall sitting on the
-   lawn line, its upper outline lit over SE165S px, its left side the most
-   -- the face's rim light, SV165S, a step under it -- in the leaf's green.
-   A floor only: nothing on the lawn, no line, no shadow */
-#define FV165S 0.020
+   still darker than the face above. (Its stems and its leaves on the
+   lawn line: 165u B's, below.) A floor only: nothing on the lawn, no
+   line, no shadow */
+#define FV165S 0.023   /* (165u B: from 0.020) */
 #define FL165S 0.55
 #define FC165S vec3(0.72, 1.12, 0.40)
-#define FS165S vec3(1.20, 0.95, 0.55)
-#define SW165S 0.060
-#define SE165S 1.6
-#define SV165S 0.050
-#define SC165S vec3(0.78, 1.16, 0.46)
-float gSk165s = 0.0;   // (165s A: a skirting leaf's lit upper outline)
+/* ROUND 61 REPAIR 165u B: THE FOOT DRAWN AS WOOD AND TUFTS. 165s's judges:
+   its stems "soft vertical smears, not drawn trunks", wanting "stems that
+   read as wood, with a lit side and some width"; its tip row "a regular
+   one-pixel speckle line that reads slightly as a seam. Vary its height and
+   density into real leaf clumps and tufts". So the foot is drawn over the
+   ink, in pixels. A TRUNK in a cell of about TB165U m (one in four
+   cells none): 2-4 px wide, its width wandering, leaning its own way,
+   its root spread over the last three pixels at the lawn, forking once
+   8-17 px up into two limbs that go into the leaf; its lit side (the
+   lamps' where they reach, else the moon's, on the right of every view)
+   TL165U, its other side TD165U, the two the same brown. And on the lawn
+   line TUFTS, one in a cell of about TG165U m and none in about a
+   third of them: 3, 5 or 7 blades fanned from one foot, 2-8 px high,
+   each blade its own height, dark at its foot and lit toward its tip, the
+   moon's side the more. Nothing under them: no line, no shadow */
+#define TB165U 0.50
+#define TL165U vec3(0.140, 0.098, 0.052)
+#define TD165U vec3(0.030, 0.019, 0.010)
+#define TG165U 0.21
+#define TC165U vec3(0.78, 1.16, 0.46)
 /* ROUND 61 REPAIR 165S D: THE LAMP ON THE END'S LIT TIPS. 165r's judges:
    its green end beside the walk's lamp "has no warm lamp response there at
    all, so the lamp's light doesn't reach the hedge"; but TIP's amber there
@@ -54140,7 +54191,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
   gBedLeaf = 0.0;
   gPkOn = 0.0; gPkLobe = 0.0; gPkRib = 0.0; gPkStem = 0.0; gPkLeaf = 0.0; gPkCut = 0.0; gPkNear = 0.0; gPkRm = 0.0; gPkCz = 0.0;
   gYewTop = 0.0; gYewFoot = 0.0; gYewRev = 0.0; gYewDead = 0.0; gYewCl = 0.5; gTbOk = 0.0;
-  gYewEdge = 0.0; gYewHem = 0.0; gYewStem = 0.0;
+  gYewEdge = 0.0; gYewHem = 0.0;
 #if MM_WINGS == 1
   /* (round 29: the carved statue carries its form in its own paint) */
 #if MM_SH31 || MM_SH27 == 0   /* (repair 119b, the link budget: as above) */
@@ -55843,10 +55894,10 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        drew it a moment ago with the same arguments, and its dip and sprig
        are still in gRagDipP / gRagSprP; this window is inside yewSD's) */
     if (topi < 0.5 && m.y > top - 0.95) top += gRagValP * endP;   // (graft: only in the crown's metre)
-    else { gRagDipP = 0.0; gRagSprP = 0.0; gRagShP = 0.0; }
+    else { gRagDipP = 0.0; gRagShP = 0.0; }
     /* (round 43 graft: the light along the cut follows the line under the
        sprigs, BENITOITE's, not the sprigs) */
-    float topBP = top - gRagSprP*endP;
+    float topBP = top;   // (165u A: the sprigs stand over it with a cover of their own)
     gYewTop  = smoothstep(topBP - 0.55, topBP - 0.05, m.y) * step(m.y, topBP + 0.10) * ylit;
     gYewEdge = smoothstep(topBP - 0.12, topBP - 0.03, m.y) * step(m.y, topBP + 0.06) * (0.75 + 0.25*ylit) * (1.0 - topi);   // (round 41: the clipped line)
     /* (round 61 repair 101: and its LIP, the last few centimetres of the cut
@@ -55924,7 +55975,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float xk165k = (fract(qk165k) - 0.5 - (fract(hk165k*3.1) - 0.5)*0.5)*SW165K - (fract(hk165k*11.7) - 0.5)*1.2*lk165k*yk165k;
       float sp165k = step(1.0 - SP165K, hk165k)*clamp(((0.9 + 0.8*fract(hk165k*5.9))*mp*(1.0 - yk165k) - abs(xk165k))/mp + 0.5, 0.0, 1.0)
                    *clamp((lk165k - pe165 + m.y)/mp + 0.5, 0.0, 1.0)*(1.0 - gp165j);
-      float pl165 = max(max(mmCover(m.y - pe165), sp165k)*step(m.y, topBP + 0.10), gSg165s);   // (165s B: and a sprig over the cut)
+      float pl165 = max(mmCover(m.y - pe165), sp165k)*step(m.y, topBP + 0.10);
       /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
          with 165's plane in: "no lit top plane", "the top a slightly brighter
          strip". The plane lit a step more all along it (0.70 from 0.52 at
@@ -56058,22 +56109,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          outline; nothing on the lawn */
       float rb165 = hem + 0.17 + 0.05*sin(m.x*5.3 + seed*2.1) + 0.03*sin(m.x*13.1 - seed);
       gRt165b = smoothstep(rb165 + mp, rb165 - mp, m.y)*(1.0 - gYewHem);
-      float stx = m.x/0.15 + 0.25*sin(m.x*1.3 + m.y*4.0 + seed);
-      gYewStem = (gYewHem + 0.85*gRt165b*smoothstep(rb165, hem, m.y)) * (1.0 - smoothstep(0.035, 0.035 + max(mp/0.15, 0.02)*1.5, abs(fract(stx) - 0.5))) * step(0.40, mmHash11(floor(stx) + seed));
-      /* (165s A: the skirting's leaves on the lawn line) */
-      float qs165s = m.x/SW165S + 0.35*sin(m.x*7.3 + seed*1.9) + seed*2.9;
-      float hs165s = mmHash11(floor(qs165s)*4.37 + seed);
-      float ts165s = (fract(qs165s) - 0.5 - (fract(hs165s*3.7) - 0.5)*0.30)/(0.28 + 0.20*fract(hs165s*5.9));
-      float yl165s = step(0.35, hs165s)*(2.0 + 3.5*fract(hs165s*7.3))*mp*sqrt(max(1.0 - ts165s*ts165s, 0.0));
-      float qt165s = m.x/(1.47*SW165S) + 0.30*sin(m.x*5.1 + seed*0.7) + seed*1.3;   // (and a second row of them, another width, so no two fall in step)
-      float ht165s = mmHash11(floor(qt165s)*2.91 + seed*1.7);
-      float tt165s = (fract(qt165s) - 0.5 - (fract(ht165s*3.7) - 0.5)*0.30)/(0.26 + 0.18*fract(ht165s*5.9));
-      float yt165s = step(0.55, ht165s)*(1.5 + 2.5*fract(ht165s*7.3))*mp*sqrt(max(1.0 - tt165s*tt165s, 0.0));
-      float tk165s = yt165s > yl165s ? tt165s : ts165s;
-      yl165s = max(yl165s, yt165s);
-      gSk165s = clamp((yl165s - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (yl165s - m.y)/(SE165S*mp), 0.0, 1.0)*mix(0.35, 1.0, smoothstep(0.45, -0.15, tk165s))*step(0.5*mp, yl165s);
     }
-    h -= 0.040*gYewFoot + 0.10*gYewHem*(1.0 - gYewStem);
+    h -= 0.040*gYewFoot + 0.10*gYewHem;
     /* (round 34 graft, VIVIANITE's: the upper face of every clump down the
        run takes a share of the moon, falling off toward the dark foot -- lit
        domes over shadowed undercuts) */
@@ -56085,9 +56122,8 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        sprigs, for the paint: over 1 a dead sprig (only in it, never above
        its tip), under 1 the rust lining a dip and round a notch) */
     gYewDead = (topi < 0.5 && m.y > top - 1.0)
-      ? clamp(step(0.002, gRagSprP)*smoothstep(topBP - 0.004, topBP + 0.015, m.y)*step(m.y, top + 0.01)*2.0
-              + max(clamp(gRagDipP*2.4, 0.0, 1.0)*smoothstep(top - 0.45, top - 0.03, m.y)*0.50,
-                    gRagGkP*smoothstep(top - 0.95, top - 0.12, m.y)*0.75)*endP, 0.0, 2.0) : 0.0;
+      ? clamp(max(clamp(gRagDipP*2.4, 0.0, 1.0)*smoothstep(top - 0.45, top - 0.03, m.y)*0.50,
+                    gRagGkP*smoothstep(top - 0.95, top - 0.12, m.y)*0.75)*endP, 0.0, 1.0) : 0.0;
     if (topi > 0.5) {
       /* a clipped form is a SOLID: in shade under its own overhang and
          toward its foot, lit across its crown */
@@ -56292,6 +56328,9 @@ void main(){
   w23m = max(w23m, step(7.5, vShape)*step(vShape, 8.5));   // (repair 160h A: a passages case's edge a drawn box's, never foliage's 1.45 px)
 #endif
   float mask = smoothstep(0.0, (isFit > 0.5) ? 0.55 : (w23m > 0.5 ? 0.85 : 1.45), fpx);
+#if MM_WINGS == 1 && MM_SH28
+  mask = max(mask, gSg165u.x);   // (165u A: the crown's sprigs, their own cover)
+#endif
   if (mask < 0.004) discard;
 
   /* METRES, and METRES PER PIXEL. Both were computed further down for the
@@ -57939,18 +57978,16 @@ void main(){
     yew *= mix(vec3(1.0), CE165F, gYewEnd165);
     yew = mix(yew, yew*vec3(0.34, 0.30, 0.26), gYewFoot*0.85);
     /* (round 34: under the hem, the hedge's dark inside and its stems) */
-    yew = mix(yew, mix(vec3(0.010, 0.010, 0.009), vec3(0.050, 0.040, 0.030)*(lum*1.4 + 0.02)*5.0, gYewStem), gYewHem);
+    yew = mix(yew, vec3(0.010, 0.010, 0.009), gYewHem);
     /* (round 61 repair 165b A: the root band -- each cluster in it a dead
        one, rust, or the dark of the old wood behind, and the stems' bark
        through it; and the top plane's arris lit, the crease under it) */
     yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
-    yew = mix(yew, vec3(0.072, 0.058, 0.042)*(lum*1.4 + 0.02)*5.0, gYewStem*gRt165b);
     yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
-    yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), clamp(gYewDead, 0.0, 1.0)*0.85);
-    yew = mix(yew, vec3(0.110, 0.092, 0.074)*(lum*1.05 + 0.018)*1.9, clamp(gYewDead - 1.0, 0.0, 1.0));
+    yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), gYewDead*0.85);
     albedo = yew * (1.0 - gYewRev*0.85);
     }
 #endif
@@ -59178,20 +59215,18 @@ void main(){
        black, and the face keeps its grain; gFw165q of it, so none
        in the frame round a lit clump; not the
        crown, its step, the root band or the hem) */
-    float fw165r = smoothstep(FF165R.x, FF165R.y, vFog), lw165r = CT165R*max(gLw165r, fw165r)*smoothstep(CS165R.x, CS165R.y, gYewCl);   // (165r C: the face's lower part, or a run far in the air; by the leaf's tone)
+    float fw165r = smoothstep(FF165R.x, FF165R.y, vFog), lw165r = max(CT165R*gLw165r, CV165U*fw165r)*smoothstep(CS165R.x, CS165R.y, gYewCl);   // (165r C: the face's lower part, or a run far in the air; by the leaf's tone)
     col += mix(BG165Q, CG165R, smoothstep(0.0, 0.5, lw165r))*(BK165Q*max(BT165Q*(1.0 + lw165r)*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, mix(0.15, 0.03, fw165r))
          *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
     col *= 1.0 - KD165R*gKl165r*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);   // (165r B: the end masses' keyline, after every lift)
     /* (165s B: the crown's rim on its moon side) */
-    float rm165s = (1.0 - smoothstep(RW165S, RW165S + 1.0, fpx))*smoothstep(0.05, 0.55, dot(-g, vec2(0.50, 0.866)))*max(gCb165e, gSg165s)*mix(0.30, 1.0, step(0.30, fract(gTf101HP*13.7 + 0.21)))*step(vShape, 28.5);   // (broken with the leaf: a few clusters keep less of it)
-    col += RC165S*(max(RV165S - mmLum(col), 0.0)*gSg165s*step(vShape, 28.5));   // (a sprig the crown's lit leaf)
+    float rm165s = (1.0 - smoothstep(RW165S, RW165S + 1.0, fpx))*smoothstep(0.05, 0.55, dot(-g, vec2(0.50, 0.866)))*gCb165e*mix(0.30, 1.0, step(0.30, fract(gTf101HP*13.7 + 0.21)))*step(vShape, 28.5);   // (broken with the leaf: a few clusters keep less of it)
     col *= 1.0 + RK165S*rm165s*(0.55 + 0.45*smoothstep(0.30, 0.90, gYewCl));
     /* (165s D: the lamp-side end's lit tips green-gold) */
     col = mix(col, vec3(mmLum(col))*GG165S, DG165S*max(gEu165q, gEz165r)*smoothstep(WA165S, WB165S, wl165i)*min(2.0*gTf101LP, 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5));
-    /* (165s A: the foot's floor, and the skirting's lit leaves) */
+    /* (165s A: the foot's floor) */
     float ft165s = max(max(gYewFoot, gYewHem), gRt165b)*step(vShape, 28.5);
-    col += mix(FC165S, FS165S, gYewStem)*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y))*(1.0 + 0.3*gYewStem) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
-    col += SC165S*(max(SV165S*(0.85 + 0.30*smoothstep(0.30, 0.90, gYewCl)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*gSk165s*step(vShape, 28.5));
+    col += FC165S*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
 #endif
   }
 #endif
@@ -60998,6 +61033,38 @@ void main(){
     pen *= 1.0 - 0.75*gRug130;   // (repair 130 B: see sil)
 #endif
     col *= 1.0 - pen*0.50;
+  }
+#endif
+#if MM_WINGS == 1 && MM_SH28
+  /* ROUND 61 REPAIR 165u: DRAWN OVER THE INK, a far hedge's sprigs (A) and
+     its foot (B) */
+  if (vShape < 28.5 && vShape > 27.5) {
+    float px165u = max(max(mpp.x, mpp.y), 1e-5);
+    vec2 m165u = vec2((vUv.x - 0.5)*vSize.x, vUv.y*vSize.y/px165u);
+    if (m165u.y < 36.0) {
+      /* (a trunk: xt across from its middle, up over its fork, where its two
+         limbs are one folded about it; ut how far across the one it is on) */
+      float qt = m165u.x/TB165U + 0.22*sin(m165u.x*1.9 + vSeed*1.1) + vSeed*2.3;
+      float ht = mmHash11(floor(qt)*3.17 + vSeed*1.9);
+      float up = max(m165u.y - 8.0 - 9.0*fract(ht*7.3), 0.0);
+      float xt = (fract(qt) - 0.5 - (fract(ht*3.1) - 0.5)*0.56)*TB165U/px165u - (fract(ht*11.3) - 0.5)*0.5*m165u.y + 0.5*sin(m165u.y*0.45 + ht*40.0);
+      float wt = (0.8 + 0.8*fract(ht*5.3))*(up > 0.0 ? 0.65 : 1.0) + 1.1*max(1.0 - m165u.y/3.0, 0.0);
+      float ut = abs(xt) - up*(0.45 + 0.25*sign(xt)*(2.0*fract(ht*17.0) - 1.0));
+      float ct = step(0.26, ht)*step(abs(m165u.x - xt*px165u), vSize.x*0.5 - 0.70)*clamp(wt + 0.5 - abs(ut), 0.0, 1.0)*clamp(1.4 - up/(5.0 + 7.0*fract(ht*23.0)), 0.0, 1.0)*(1.0 - clamp(2.0*gTf101LP, 0.0, 1.0)*step(0.5, up));   // (the leaf in front of a limb)
+      col = mix(col, mix(TD165U, TL165U, smoothstep(-0.35, 0.45, ut*sign(xt)/wt)), ct);
+      /* (a tuft: gx px from its foot's middle, kt the blade, fanned) */
+      float qg = m165u.x/TG165U + 0.46*sin(m165u.x*2.1 + vSeed) + vSeed*1.7;
+      float hg = mmHash11(floor(qg)*4.37 + vSeed);
+      float fn = 1.25 + 0.20*m165u.y;
+      float gx = (fract(qg) - 0.5 - (fract(hg*3.7) - 0.5)*0.50)*TG165U/(px165u*fn);
+      float kt = clamp(floor(gx + 0.5), -1.0 - floor(2.99*fract(hg*13.1)), 1.0 + floor(2.99*fract(hg*13.1)));
+      float hk = fract(hg*31.7 + kt*0.618);
+      float bh = (3.0 + 5.5*fract(hg*7.3))*(0.55 + 0.45*hk);
+      float cg = step(0.34, hg)*clamp(1.40 - 0.85*m165u.y/bh - abs(gx - kt)*fn, 0.0, 1.0)*clamp(bh - m165u.y + 0.5, 0.0, 1.0);
+      col = mix(col, TC165U*mix(0.034, 0.130 + 0.100*hk + 0.016*kt, min(m165u.y/bh, 1.0)), cg);
+    }
+    vec3 sg165u = mix(SC165U*SL165U*gSg165u.y, ST165U, gSg165u.z)*(1.0 - 0.35*vFog);
+    col = mix(col, sg165u, gSg165u.x);
   }
 #endif
   /* the candle in a carved pumpkin (round 22), over both ceilings: a flame
