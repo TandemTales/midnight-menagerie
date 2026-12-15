@@ -56651,8 +56651,23 @@ void main(){
 #endif
 #endif
 #if MM_SH40
-  N = normalize(N + vec3((mmFbm1k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 126b: two octaves; 126d, the link: one)
-                         (mmFbm1k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
+  /* (trim 170d, the link: the surface's five taps -- the normal's two, the
+     grain, the blotch and the foot's patches below -- in one loop, so the
+     noise is compiled once for them; and on a lantern the grain's and the
+     blotch's are its brass's and its glass's, taken at their own place and
+     scale, as trim 165t's: neither the grain, the blotch nor the patches
+     are ever seen on one) */
+  const vec3 TK170[5] = vec3[5](vec3(9.0, 9.0, 3.1), vec3(9.0, 9.0, 7.7), vec3(8.0, 1.1, 3.7), vec3(2.6, 2.6, 11.3), vec3(11.0, 25.0, 5.3));
+  vec4 tk170 = vec4(0.0); float tkF170 = 0.0;
+  for (int i = 0; i < 5; i++){
+    vec3 c = TK170[i];
+    vec2 at = i < 2 ? vUv : sp;
+    if (isFit > 0.5 && i > 1) { at = (vUv - vec2(0.5, 0.0)) * vSize; c = i < 3 ? vec3(5.0, 5.0, 2.3) : vec3(7.0, 7.0, 1.0); }
+    tkF170 = mmNoise(at*c.xy + vSeed*c.z);
+    if (i < 4) tk170 = vec4(tk170.yzw, tkF170);
+  }
+  tk170 = 0.55*tk170 + 0.20625;   // (repair 126b's one octave, mmFbm1k)
+  N = normalize(N + vec3((tk170.xy - 0.5)*brk, 0.0));
 #elif MM_SH27
   N = normalize(N + vec3((mmFbm2k(vUv*9.0 + vSeed*3.1) - 0.5)*brk,   // (repair 119e: the pumpkins' two octaves, as 126b's)
                          (mmFbm2k(vUv*9.0 + vSeed*7.7) - 0.5)*brk, 0.0));
@@ -56744,7 +56759,9 @@ void main(){
      periodic joints (planks, drawer lines, courses, staves) and a fine speckle.
      Each is weighted per region by uMatMix, so one program covers every
      material in the house. */
-#if MM_SH40 || MM_SH27
+#if MM_SH40
+  float grain  = tk170.z, blotch = tk170.w;   // (trim 170d: taken with the normal's)
+#elif MM_SH27
   float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
 #elif MM_SH28 && MM_SH30
@@ -58760,7 +58777,10 @@ void main(){
        A lantern's frame is black iron; the samples draw every form as a light
        body inside a dark line and this is the same instruction. */
     vec3 brass = mix(uAlbedoHi, vec3(1.00, 0.82, 0.50), 0.44) * 0.50;
-#if MM_SH40 || MM_SH27
+#if MM_SH40
+    albedo = mix(brass * (0.78 + 0.44*grain),   // (trim 170d: the surface's loop took them here)
+                 brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*blotch),
+#elif MM_SH27
     albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
 #elif MM_SH28 && MM_SH30
@@ -58965,7 +58985,11 @@ void main(){
   /* tooth: long strokes across, short up, at 9 and 4 cm */
   /* (one noise tap, not an fbm: this is paid on every prop pixel in the
      house, and the Foyer and the Greenhouse are already at the budget) */
+#if MM_SH40
+  float pfB = tkF170 - 0.5;   // (trim 170d)
+#else
   float pfB = mmNoise(vec2(sp.x*11.0, sp.y*25.0) + vSeed*5.3) - 0.5;
+#endif
 #if MM_SH86
   pfB *= 1.0 - step(85.5, vShape);   // (repair 119: the bale's straw is drawn)
 #endif
