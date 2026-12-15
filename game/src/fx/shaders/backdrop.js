@@ -2643,7 +2643,12 @@ float subjVine(vec2 q, float dqm, out float occ){
   vLs = mix(0.68, 1.26, mmHash11(bi*2.77 + uSeed*4.1));
 #endif
   float vUp = step(2.5, vTiers)*step(0.30, mmHash11(bi*1.31 + uSeed*3.1));   // led on up the glass
-  float vTop = vGone > 0.5 ? 0.92 : (vUp > 0.5 ? 6.05 : 1.85 + 0.90*(vTiers - 1.0) + 0.06);
+#if MM_GH167 == 23
+  const float VT167 = -0.04;   // (repair 167n B: no higher than its top arm, under its wire)
+#else
+  const float VT167 = 0.06;
+#endif
+  float vTop = vGone > 0.5 ? 0.92 : (vUp > 0.5 ? 6.05 : 1.85 + 0.90*(vTiers - 1.0) + VT167);
   /* the trunk: gnarled, thick at the stock, up its bay off the centre */
   float tx = bx - (mmHash11(bi*9.23 + uSeed) - 0.5)*0.70
            - 0.10*sin(q.y*1.7 + bi*2.3) - 0.05*sin(q.y*4.1 + bi*1.3);
@@ -2668,8 +2673,21 @@ float subjVine(vec2 q, float dqm, out float occ){
   float ku = step(5.55, q.y);
   kc = mix(kc, 3.0 + ku, upV);
   yc = mix(yc, mix(5.15, 5.95, ku), upV);
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167n B: THE ESPALIERS TIED ON. Judges of 167m: "nothing
+     is tied to them, and the vines sit in front of the grid rather than on
+     it"; "the arms float between wires". The three tiers stand at the
+     second, fourth and sixth wires' heights, but each arm had its own wave
+     and its own hand's breadth above or below. Each arm now hangs with its
+     wire (the wire's own sag, above), its top edge laid along the strand's
+     underside, the strand running over it between its leaves. The festoons
+     up the glass as they were */
+  float dyc = q.y - yc + mix(0.058 + (0.030 + 0.055*fract(hB167*7.31 + (2.0*kc + 2.0)*0.618))*(1.0 - bx*bx/2.25),
+                             -0.035*sin(bx*2.6 + bi*1.7 + kc) - 0.020*sin(bx*1.1 + bi*4.1 + kc*2.3), upV);
+#else
   float dyc = q.y - yc - 0.035*sin(bx*2.6 + bi*1.7 + kc);
-#if MM_R25W == 3
+#endif
+#if MM_R25W == 3 && MM_GH167 != 23
   /* (round 25 graft: each plant's cordons tied in where its gardener tied
      them, a hand above or below the wire's mean, not ruled at one height
      across the house) */
@@ -2689,6 +2707,15 @@ float subjVine(vec2 q, float dqm, out float occ){
   float vOn = (1.0 - vGone)*(step(abs(bx), vReach)*step(q.y, 3.95)*step(kc, vTiers - 0.5)
             + upV*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)));
   float cord = (1.0 - smoothstep(cordW, cordW + aa, abs(dyc)))*vOn;
+#if MM_GH167 == 23
+  /* (repair 167n B: the strand over the arm; and round the two of them, a
+     hand and a half apart from one end of the arm to the other, a tie: a
+     knot of straw raffia two or three pixels wide, its top lit) */
+  cord *= 1.0 - wW167.x;
+  float tb167 = clamp(1.75 - abs(mod(bx + 0.5*hB167, 0.47) - 0.235)/max(gAAx, 1e-4), 0.0, 1.0)*vOn*(1.0 - upV);
+  vec2 ty167 = clamp(vec2(cordW - dyc, cordW + dyc)/max(gAAy, 1e-4) + vec2(1.9, 0.8), 0.0, 1.0);
+  tb167 *= ty167.x*ty167.y;
+#endif
   /* LEAF CLUSTERS on the cordon, a spur every 0.36 m, above and below it by
      turns: three leaves to a cluster lapping each other, each five-lobed,
      with its midrib from the stalk, its veins fanning, and its own green.
@@ -2881,6 +2908,10 @@ float subjVine(vec2 q, float dqm, out float occ){
      top -- green leaves, each its own, lighter where the lamp reaches the
      upper half; brown old wood; a black-purple grape with a grey bloom */
   float wood = max(max(cord, trunk), spur*(1.0 - leaf))*(1.0 - leaf)*(1.0 - bunch);
+#if MM_GH167 == 23
+  tb167 *= (1.0 - leaf)*(1.0 - bunch);
+  wood *= 1.0 - tb167;
+#endif
   /* the grubbed-out stock is SAWN: a pale cut face on the top of the stump */
   float sawn = vGone*(1.0 - smoothstep(tw, tw + aa, abs(tx)))*mmBand(q.y, vTop - 0.05, vTop);
   s = mix(s, 0.95, sawn);
@@ -2920,16 +2951,17 @@ float subjVine(vec2 q, float dqm, out float occ){
   float vDeadW = vDead*(1.0 - upV);
 #if MM_GH167 == 23
   /* (repair 167m A: the dead rods -- the pale T's -- each its lit edge: the
-     trunk's on the lamps' side, the cordon's along its top) */
+     trunk's on the lamps' side, the cordon's along its top -- which is the
+     strand it hangs from, since 167n B) */
   {
-    float uT167 = (tw + 0.5*aa - abs(tx))/max(gAAx, 1e-4), uC167 = (cordW + 0.5*aa - dyc)/max(gAAy, 1e-4);
+    float uT167 = (tw + 0.5*aa - abs(tx))/max(gAAx, 1e-4);
     float dW167 = vDeadW*(1.0 - leaf)*(1.0 - bunch);
-    float cv167 = 1.0 - clamp(leaf + bunch + wood, 0.0, 1.0);
+    float cv167 = 1.0 - clamp(leaf + bunch + wood + tb167, 0.0, 1.0);
     eye167 *= cv167;
     pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
               + clamp(min(1.0, uT167 + 0.5) - max(0.0, uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
-    pE167.z = clamp(min(1.0, uC167 + 0.5) - max(0.0, uC167 - 0.5), 0.0, 1.0)*cord*(1.0 - trunk)*dW167
-             + 0.45*wW167.x*cv167*(1.0 - std)*wallZ;   // (...and the wire's lit line, lit as they are)
+    pE167.z = 0.8*tb167*clamp((dyc - cordW)/max(gAAy, 1e-4) + 0.5, 0.0, 1.0)
+             + wW167.x*cv167*(1.0 - std)*wallZ*(0.45 + 0.55*step(abs(dyc), 0.11)*vOn);   // (...and the wire's lit line, lit as they are -- 167n B: along an arm, as the arm's top was; and a tie's top)
     gGr167 += (pE167.xy + pE167.z)*0.65;   // (all of it lit in main() by the grape catch's line, a lit edge on the lamps' side)
   }
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
@@ -2941,8 +2973,8 @@ float subjVine(vec2 q, float dqm, out float occ){
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
 #if MM_GH167 == 23
-  gCol += eye167*vec3(0.150, 0.172, 0.140);
-  gColAmt = clamp(gColAmt + eye167, 0.0, 1.0);
+  gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.280, 0.212, 0.085), vec3(0.170, 0.235, 0.070), vDeadW);   // (a tie: raffia, and on a dead rod's silver a green twine)
+  gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
   occ = clamp(wallZ + trunk + cord + leaf + bunch + std + spur, 0.0, 1.0);
 #if MM_R25W == 3
@@ -2955,7 +2987,7 @@ float subjVine(vec2 q, float dqm, out float occ){
      "milky" dark of the vinery's back wall. */
   gPen = max(gPen, clamp(leaf + bunch + wood, 0.0, 1.0));
 #if MM_GH167 == 23
-  gPen = max(gPen, eye167);
+  gPen = max(gPen, max(eye167, tb167));
 #endif
   gInk = max(gInk, clamp(leaf*(1.0 - leaf)*4.0, 0.0, 1.0)*0.55 + rib*leaf*0.25);
   gTint *= 0.30;
@@ -2999,7 +3031,11 @@ float subjVine(vec2 q, float dqm, out float occ){
     /* (round 29 graft, judge 2: "let the vines cast shadow on the brick" --
        the leaf hanging off each cordon lays a shade on the wall below and
        to the side away from the lamps, and the trunk its own stripe) */
+#if MM_GH167 == 23
+    float vShd = (1.0 - smoothstep(0.04, 0.24, abs(dyc)))*vOn*(1.0 - vDead)*(1.0 - upV)   // (repair 167n B: the shade where it fell before the arm came down to its wire)
+#else
     float vShd = (1.0 - smoothstep(0.04, 0.24, abs(dyc + 0.10)))*vOn*(1.0 - vDead)*(1.0 - upV)
+#endif
                * (0.55 + 0.45*mmNoise(vec2(q.x*5.0, q.y*3.0) + bi));
     vShd = max(vShd, (1.0 - smoothstep(tw, tw + 0.06, abs(tx - 0.07)))*mmBand(q.y, 0.46, vTop)*0.8);
     brickC *= 1.0 - 0.58*clamp(vShd, 0.0, 1.0);
