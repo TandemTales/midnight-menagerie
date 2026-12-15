@@ -36614,7 +36614,68 @@ float gBr149 = 0.0;
    corner's light WITHOUT the wing's material noise, as the yard's near
    floor takes it) */
 float gE109 = 0.104;
+#if MM_SH40
+/* (round 61 trim 170d, the link: what a drawing's field hands its paint --
+   each distance or place its silhouette took that its paint reads back --
+   kept in ONE set of registers for every drawing, not one set each. No pixel
+   is on two of them, and each field writes all of its own before its paint
+   reads any; fifty-four values were held from the field to the paint, sixteen
+   are now. In order: the doghouse's, the grooming table's, the zinc tub's,
+   the feed corner's, the bales', the wash corner's, the trough's and the
+   gasolier's) */
+vec4 gU170A = vec4(0.0), gU170B = vec4(0.0), gU170C = vec4(0.0), gU170D = vec4(0.0);
+#define gKnSt138 gU170A.x
+#define gKnSi138 gU170A.y
+#define gKnRs138 gU170A.z
+#define gKnBody gU170A.w
+#define gKnRoof gU170B.x
+#define gGtMat gU170A.x
+#define gGtArm gU170A.y
+#define gGtLoop gU170A.z
+#define gGtBr gU170A.w
+#define gGtComb gU170B.x
+#define gGtTw gU170B.y
+#define gGtPl gU170B.z
+#define gZtTp138 gU170A.x
+#define gZtBody gU170A.y
+#define gZtRim gU170A.z
+#define gZtBar gU170A.w
+#define gZtBrush gU170B.x
+#define gFdBin gU170A.x
+#define gFdScH gU170A.y
+#define gFdSc gU170A.z
+#define gFdLead gU170A.w
+#define gFdXr gU170B.x
+#define gFdNhw gU170B.y
+#define gFdNt gU170B.z
+#define gFd109 gU170C
+#define gYdB1 gU170A.x
+#define gYdB0 gU170A.y
+#define gYdD gU170A.z
+#define gYdPt gU170A.w
+#define gYdFr gU170B.xy
+#define gYdWD gU170A.x
+#define gYdWPt gU170A.y
+#define gYdWRim gU170A.z
+#define gTrFr gU170A.x
+#define gTrTp gU170A.y
+#define gTrEn gU170A.z
+#define gTrLg gU170A.w
+#define gTrHf gU170B.x
+#define gTrBw gU170B.y
+#define gTrPl gU170B.z
+#define gTrH126 gU170B.w
+#define gTrU126 gU170C.x
+#define gTrCS gU170C.y
+#define gTrDC gU170C.z
+#define gTrBT gU170C.w
+#define gTrCD gU170D.x
+#define gTrCU gU170D.yz
+#define gTrHR gU170D.w
+#define gCh113 gU170A.x
+#else
 vec4 gFd109 = vec4(1e3, 1e3, 1e3, 0.2);   // (the sack's distances, from wgFeedSD to wgFeedPaint)
+#endif
 #endif
 #if MM_SH40
 /* (round 61 repair 126b, the link budget: mmFbm3 less its finer octaves --
@@ -43452,8 +43513,10 @@ float wgKnStraw(vec2 k){
   float e = clamp(abs(x)/hw, 0.0, 1.0);
   return max(max(k.y - top*sqrt(1.0 - e*e), abs(x) - hw), -k.y);
 }
+#if MM_SH40 == 0
 float gKnSt138 = 1e3, gKnSi138 = 1e3, gKnRs138 = 1e3;
 float gKnBody = 1e3, gKnRoof = 1e3;   // (trim 170c, the link: the body and the roof as the field took them, for the paint)
+#endif
 float wgKnSD(vec2 q){
   vec2 k = q - vec2(-0.16, 0.0);
   float body = mmBox(k - vec2(0.0, 0.470), vec2(0.600, 0.385), 0.008);
@@ -43523,7 +43586,9 @@ float fdCrease(float c, float a, float L, float px){
 /* (trim 170c, the link: and the bin's, the scoop's, the lead's distances,
    the sack's line and its neck, which the paint measured again at the same
    point, as gFd109) */
+#if MM_SH40 == 0
 float gFdBin = 1e3, gFdScH = 1e3, gFdSc = 1e3, gFdXr = 0.0, gFdNhw = 0.0, gFdNt = 0.0, gFdLead = 1e3;
+#endif
 float wgFeedSD(vec2 m, float seed){
   vec2 b = m - vec2(-0.20, 0.0);
   float bin = mmBox(b - vec2(0.0, 0.29), vec2(0.36, 0.29), 0.008);
@@ -43882,7 +43947,9 @@ float ydBowl(vec2 b){
    cells bare at random, one kept cell in three two pellets lying
    together; and how far up its own pellet this pixel is (gTrU126), for
    its lit top) */
+#if MM_SH40 == 0
 float gTrH126 = 0.0, gTrU126 = 0.0;
+#endif
 /* (round 61 repair 126c -- judge 2: "a few pieces should land in the lit
    floor past the trough's front feet"; judge 1: "nothing lies at the
    trough's feet"; both: the wash room's trough has none. The spill carried
@@ -43981,8 +44048,10 @@ float ydTrPellet(vec2 p, float seed){
    each sitting up on the crest or sunk part-way behind it. In the heap's
    rows, sizes over a wider range too, one pellet in seven a chunk as big as
    its cell allows; still never under about 2 px) */
+#if MM_SH40 == 0
 float gTrCS = 0.0, gTrDC = 0.0, gTrBT = 0.0, gTrCD = 1e3;
 vec2 gTrCU = vec2(0.0);
+#endif
 float ydHeap(vec2 p, float seed){
   float wr = step(seed, 62.5);
   float hx = p.x/0.72;
@@ -44014,7 +44083,9 @@ float ydHeap(vec2 p, float seed){
    thickening where it meets the bowl"): narrowing into the bowl's rim over
    its last quarter, to 0.62 of its girth; its radius here kept (gTrHR) for
    the paint's round */
+#if MM_SH40 == 0
 float gTrHR = 0.014;
+#endif
 float ydHaft(vec2 p, float seed){
   float hr = seed < 62.5 ? 0.020 : 0.014;
   vec2 pa = p - vec2(0.18, 0.56), ba = (seed < 62.5 ? vec2(0.335, 0.692) : vec2(0.34, 0.74)) - vec2(0.18, 0.56);
@@ -44027,7 +44098,9 @@ float ydHaft(vec2 p, float seed){
    measured no faster -- slower, after part F (1.089 against 1.036 over
    eca3037d, 8 rounds alternated): the D3D compiler lays the program out
    its own way. So the paint runs its own, and these are the field's) */
+#if MM_SH40 == 0
 float gTrFr = 1e3, gTrTp = 1e3, gTrEn = 1e3, gTrLg = 1e3, gTrHf = 1e3, gTrBw = 1e3, gTrPl = 1e3;
+#endif
 float ydTroughSD(vec2 m, float seed){
   gTrFr = ydTroughF(m); gTrTp = ydTroughT(m);
   float d = min(min(gTrFr, gTrTp), ydHeap(m, seed));   // (126d: the heap over the rim)
@@ -44120,9 +44193,10 @@ float ydBale(vec2 p, vec2 o, float L, float H, float D, out float face){
   face = fr < 0.0 ? 0.0 : ((r.y - H) > (r.x - L)*(D/(D*0.9)) - 0.02 ? 1.0 : 2.0);
   return d;
 }
-float gYdB1 = 1e3;   // (the top bale's own distance, for the paint's pen)
-float gYdB0 = 1e3;   // (170c A: and the bottom one's, for the joint between the two)
-vec2 gYdFr = vec2(1.0, 0.0);   // (repair 161 A: the straw end standing out of a bale's edge here -- its tone, how far out along it)
+/* (trim 170d: gYdB1, the top bale's own distance, for the paint's pen; gYdB0,
+   170c A's, the bottom one's, for the joint between the two; and gYdFr,
+   repair 161 A's, the straw end standing out of a bale's edge here -- its
+   tone, how far out along it -- are in gU170A and B now) */
 /* (round 61 repair 161 A: the wash room's bales' quad stands 1.00 m, not
    0.85, so its top bale's back edge and the straw ends out of it are not cut
    square by the quad; their field and their end's shade still read against
@@ -44132,7 +44206,7 @@ float ydNrm(float seed, float h){ return seed > 70.5 && seed < 71.5 ? 0.85 : h; 
    ago with the same m and seed -- wgField -> wgYardSD -> ydBalesSD -- so the
    paint takes that distance and part back rather than inlining the whole
    form a second time, as repair 96 did the topiary's) */
-float gYdD = 1e3, gYdPt = 0.0;
+/* (trim 170d: gYdD and gYdPt, in gU170A) */
 /* (round 61 repair 150b) the seam under course i of a bale's long face, as
    its own offset from its ruled height in courses, and its hash: set off by
    its own amount (so a few flakes are two or three times the thin ones),
@@ -44391,14 +44465,16 @@ float ydPail(vec2 b){
 /* (round 61 repair 97, the link budget: in the kennels' program the wash
    corner's paint takes back the distance and part shapeField drew a moment
    ago with the same m and seed, as the bales' does -- gYdD) */
-float gYdWD = 1e3, gYdWPt = 0.0;
+/* (trim 170d: gYdWD and gYdWPt, in gU170A) */
 #endif
 #if MM_SH32
 /* (round 61 repair 111: the stool's folded towels, which of them and how far
    up its own front -- ydWashSD for ydWashPaint) */
 float gTw111I = 0.0, gTw111V = 0.0;
 #endif
+#if MM_SH40 == 0
 float gYdWRim = 1e3;
+#endif
 float ydWashSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   vec2 b = p - vec2(-0.42, 0.0);
@@ -45602,7 +45678,9 @@ float wgBkSD(vec2 q0){
    arm, its loop, the brush, the comb, the towel and the pail -- kept as the
    field took them, for this pixel; wgPaint reads them back rather than
    measuring the same boxes at the same point a second time) */
+#if MM_SH40 == 0
 float gGtMat = 1e3, gGtArm = 1e3, gGtLoop = 1e3, gGtBr = 1e3, gGtComb = 1e3, gGtTw = 1e3, gGtPl = 1e3;
+#endif
 float wgGtSD(vec2 q){
   float d = mmBox(q - vec2(0.0, 0.810), vec2(0.620, 0.030), 0.008);
   gGtMat = mmBox(q - vec2(0.0, 0.852), vec2(0.590, 0.012), 0.004);
@@ -45895,10 +45973,14 @@ float wgZtTap(vec2 q){
   float clip = mmBox(q - vec2(0.80, 0.30), vec2(0.045, 0.016), 0.005);
   return min(min(min(p, neck), nose), min(hd, clip));
 }
+#if MM_SH40 == 0
 float gZtTp138 = 1e3;   // (round 61 repair 138, the link budget: the tap's distance as the field took it)
+#endif
 /* (trim 170c, the link: and the body, the rim, the trestle's bar and the
    brush, which the paint measured again at the same point) */
+#if MM_SH40 == 0
 float gZtBody = 1e3, gZtRim = 1e3, gZtBar = 1e3, gZtBrush = 1e3;
+#endif
 float wgZtSD(vec2 q){
   /* the tub: oval, galvanised, its rolled rim and drop handles, on a trestle */
   float xs = abs(q.x) - 0.08*clamp((q.y - 0.50)/0.36, 0.0, 1.0);
@@ -48732,7 +48814,7 @@ float gW2Part = 0.0;
    in shapeField and again, the same twelve segments from the same point, in
    reliefH for the ridge down each. In the kennels' program shapeField hands
    reliefH the arms' relief, summed as it measures them) */
-float gCh113 = 0.0;
+/* (trim 170d: gCh113, in gU170A) */
 #endif
 #endif
 #if MM_WINGS == 3
