@@ -1618,6 +1618,13 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
    the wall's middle) and the arch's distance (metres, under 0 inside); main()
    gives the back its colour and the reveal its light) */
 float gNi169 = 0.0, gNx169 = 0.0, gNa169 = 0.0;
+float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+#define mmBox169(p, b, r) mmBoxS169(p, b)
+float mmBoxS169(vec2 p, vec2 b){ vec2 d = abs(p) - b; return max(d.x, d.y); }   // (round 61 repair 169m, the buy-back: the Heart's gallery's small boxes square, their corners' 1 cm round finer than a pixel)
+#else
+#define mmBox169 mmBox
 #endif
 float subjArcade(vec2 q, float cx, float dqm, out float occ){
   const float BAY = 2.70, PIER = 0.35;
@@ -1635,8 +1642,10 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += (1.0 - smoothstep(PIER + 0.05, PIER + 0.09, px))*mmBand(q.y, 0.0, 0.32)*0.28;  // bases
   s += (1.0 - smoothstep(PIER + 0.07, PIER + 0.11, px))*mmBand(q.y, 1.86, 2.02)*0.42; // imposts
   s += (1.0 - smoothstep(0.035, 0.12, abs(arch - 0.10)))*step(1.95, q.y)*0.70;       // archivolts
-  s += mmSolid(mmBox(vec2(bx, q.y - 3.00), vec2(0.12 + (q.y - 2.90)*0.10, 0.16), 0.01))*0.62;
+  s += mmSolid(mmBox169(vec2(bx, q.y - 3.00), vec2(0.12 + (q.y - 2.90)*0.10, 0.16), 0.01))*0.62;
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (round 61 repair 169m B: in the Heart the roundels are the pen's, below) */
   s += (1.0 - smoothstep(0.014, 0.040, abs(mmCircle(vec2(px, q.y - 2.72), 0.17))))*0.42;
+#endif
   /* WHAT EACH BAY HOLDS: the doorway on the axis (archSD), doors in the first
      and third bays out, and niches with busts between them */
   float doorBay = (1.0 - step(0.5, abs(k - 1.0))) + (1.0 - step(0.5, abs(k - 3.0)));
@@ -1644,12 +1653,25 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += doorBay*inA*step(q.y, 1.95)*sDoors(vec2(bx, q.y - 0.10), 0.95, 1.85);
   vec2 fp = vec2(bx, q.y - 1.95);
   float fr = length(fp);
+#if MM_R25W == 0 && MM_ROOMS < 2
+  /* (round 61 repair 169m B: the same bars, every 22.5 degrees, by the
+     nearest of their lines and not off an atan -- and as the pen draws them,
+     below: how much of the pixel is a bar or the hub's rim) */
+  vec4 bl169 = abs(abs(fp.x)*vec4(1.0, 0.92388, 0.70711, 0.38268) - fp.y*vec4(0.0, 0.38268, 0.70711, 0.92388));
+  bl169.xy = min(bl169.xy, bl169.zw);
+  float bar = min(min(bl169.x, bl169.y), abs(fp.y)), px169 = max(max(gAAx, gAAy), 1e-5);
+  float fan169 = doorBay*step(1.97, q.y)*step(arch, 0.0);
+  float sp169 = fr*0.1963/px169;                          // (half the pixels from one bar to the next)
+  float bc169 = max(clamp(1.25 - bar/px169, 0.0, 1.0)*clamp(sp169 - 1.0, 0.0, 1.0), clamp(1.0 - abs(fr - 0.26)/px169, 0.0, 1.0));
+  s += fan169*(0.45*bc169 - 0.55*step(0.26, fr));
+#else
   float bar = fr*abs(fract(atan(fp.x, fp.y)/0.3927 + 0.5) - 0.5)*0.3927;
   s += doorBay*inA*step(1.97, q.y)
      *(-0.55 + 0.45*(1.0 - smoothstep(0.012, 0.030, bar)) + 0.55*mmSolid(fr - 0.26));
-  float ped = min(mmBox(vec2(bx, q.y - 0.66), vec2(0.24, 0.52), 0.01),
-                  min(mmBox(vec2(bx, q.y - 1.21), vec2(0.30, 0.05), 0.01),
-                      mmBox(vec2(bx, q.y - 0.15), vec2(0.30, 0.05), 0.01)));
+#endif
+  float ped = min(mmBox169(vec2(bx, q.y - 0.66), vec2(0.24, 0.52), 0.01),
+                  min(mmBox169(vec2(bx, q.y - 1.21), vec2(0.30, 0.05), 0.01),
+                      mmBox169(vec2(bx, q.y - 0.15), vec2(0.30, 0.05), 0.01)));
   /* ROUND 17: "smooth white ovoids with no face, shoulders or drapery at
      40 px". A circle on a rounded box. The same bust the gallery's term
      pedestals carry now (prop 26): a head TURNED, its own way in each niche,
@@ -1659,10 +1681,10 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
      left, turned right, or looking straight out of the niche) */
   float nbh = mmHash11(bi*7.13 + uSeed*0.37);
   float nbf = nbh < 0.36 ? -1.0 : (nbh < 0.62 ? 0.0 : 1.0);
-  float bust = mmBox(vec2(bx, q.y - 1.315), vec2(0.075, 0.045), 0.012);
+  float bust = mmBox169(vec2(bx, q.y - 1.315), vec2(0.075, 0.045), 0.012);
   bust = min(bust, max(mmBox(vec2(bx, q.y - 1.47), vec2(0.235, 0.12), 0.09),
                        length(vec2(bx, q.y - 1.73)) - 0.41));
-  bust = min(bust, mmBox(vec2(bx - nbf*0.010, q.y - 1.62), vec2(0.054, 0.07), 0.02));
+  bust = min(bust, mmBox169(vec2(bx - nbf*0.010, q.y - 1.62), vec2(0.054, 0.07), 0.02));
   vec2 nh = vec2(bx, q.y - 1.80);
   float nhd = min(length(vec2((nh.x + nbf*0.014)/0.098, (nh.y - 0.016)/0.122)),
                   length(vec2((nh.x - nbf*0.032)/0.082, (nh.y + 0.034)/0.088))) - 1.0;
@@ -1672,9 +1694,11 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   bust = min(bust, nhd);
   s += nicheBay*inA*(mmSolid(min(ped, bust))*1.20 - 0.62);
   /* the socket, cut into the marble, and the hair going back off the brow */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)
   float nsk = 1.0 - smoothstep(0.012, 0.022, length(vec2((nh.x - nbf*0.008)*0.75, nh.y - 0.002)));
   s -= nicheBay*inA*nsk*mmSolid(nhd)*0.55;
   s -= nicheBay*inA*mmSolid(nhd)*step(0.040 - 0.30*max(-nbf*nh.x - 0.02, 0.0), nh.y)*0.14;
+#endif
   /* ROUND 18 ITEM 2, asked for three rounds running: the gallery busts are
      "still small pale blobs with no brow, nose or eye socket". The socket
      above is relief 0.02 m across, on a head the arcade draws seven pixels
@@ -1721,8 +1745,8 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
      architrave, a level cornice on consoles, a six-panel leaf, and the dark
      of the room beyond wherever one stands open. */
   vec2 gd = vec2(bx, q.y - 4.98);
-  float gOpen = mmBox(gd - vec2(0.0, 1.01), vec2(0.55, 1.01), 0.0);
-  float gCase = mmBox(gd - vec2(0.0, 1.07), vec2(0.66, 1.07), 0.0);
+  float gOpen = mmBox169(gd - vec2(0.0, 1.01), vec2(0.55, 1.01), 0.0);
+  float gCase = mmBox169(gd - vec2(0.0, 1.07), vec2(0.66, 1.07), 0.0);
   float onGD = doorBay*upw*step(q.y, 7.30);
   float gArch = onGD*(mmSolid(gCase) - mmSolid(gOpen));
   float gLeaf = onGD*mmSolid(gOpen);
@@ -1736,7 +1760,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s -= gLeaf*(1.0 - gShut)*0.85;
   float gRow = floor(clamp((q.y - 5.08)/0.62, 0.0, 2.999));
   s += gLeaf*gShut*0.24;
-  s -= gLeaf*gShut*mmSolid(mmBox(vec2(abs(bx) - 0.265, q.y - 5.08 - gRow*0.62 - 0.26),
+  s -= gLeaf*gShut*mmSolid(mmBox169(vec2(abs(bx) - 0.265, q.y - 5.08 - gRow*0.62 - 0.26),
                                  vec2(0.165, 0.20), 0.02))*0.26;
   s += gLeaf*gShut*(1.0 - smoothstep(0.048, 0.048 + aa*1.6,
           length(vec2(bx - 0.41, q.y - 5.98))))*0.62;                 // the handle
@@ -1744,7 +1768,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   float gFr = step(0.5, mod(k, 2.0))*upw*(1.0 - doorBay);
   vec2 gfp = vec2(bx, q.y - 6.05);
   s += gFr*sFrame(gfp, vec2(0.62, 0.80), 0.11);
-  float gCan = gFr*mmSolid(mmBox(gfp, vec2(0.51, 0.69), 0.01));
+  float gCan = gFr*mmSolid(mmBox169(gfp, vec2(0.51, 0.69), 0.01));
   s -= gCan*0.16;
   /* WHAT IT IS MADE OF: an arcade of dressed stone and a stone balustrade,
      marble busts, the niches and the fanlights' glass dark */
@@ -1756,6 +1780,35 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
         - nMarks*1.70;
 #if MM_R25W == 0
   gNi169 = nicheBay*inA*(1.0 - figs); gNx169 = bx*sign(cx); gNa169 = arch;   // (round 61 repair 169j C)
+#if MM_ROOMS < 2
+  /* ROUND 61 REPAIR 169m B: THE ARCADE PENNED. 169l's judge 4, beside its
+     new door: "the neighbouring arcade arches, fanlights, roundels and panel
+     mouldings are still jagged and broken"; judge 3: "its broken rosettes,
+     the dashed cornice lines". They were the relief's steps, 3 to 12 cm
+     wide, read out of 2x2 quads. Here the pen takes them as it took the open
+     arch's rim: each rim, archivolt, roundel, keystone, impost and cornice
+     edge by its own distance over the pixel's size, a dark line in its
+     hollow (gInk) and a line of light on its crest (gLp169), the relief's
+     line and normal quieted within three pixels (gPen). The fanlights'
+     glazing bars are pale timber a pixel and a half wide by their distance,
+     with one dark line down a side where there is room for it, let go at the
+     hub where they run together; their glass keeps its value. The arch on
+     the axis keeps 169l's rim. */
+  {
+    float up = step(1.95, q.y), p1 = 1.0/max(max(gAAx, gAAy), 1e-5);
+    vec4 en = vec4(arch + 99.0*(1.0 - min(k, 1.0)), arch - 0.19 + 99.0*(1.0 - up), length(vec2(px, q.y - 2.72)) - 0.17,
+                   max(abs(bx) - 0.10*q.y + 0.17, abs(q.y - 3.00) - 0.16))*p1;            // rim, archivolt, roundel, keystone
+    vec4 ly = (q.y - vec4(3.22, 3.58, 1.86 - 99.0*step(PIER + 0.11, px), -9.0))/gAAy;         // the hollows under the cornice's two mouldings and the impost
+    vec4 cy = (q.y - vec4(3.36, 3.80, 2.02 - 99.0*step(PIER + 0.11, px), -9.0))/gAAy;         // and their crests
+    vec4 dk = min(abs(en - 0.5), abs(ly + 0.5)), dl = min(abs(en - vec4(2.0, -1.0, -1.0, -1.0)), abs(cy + 0.5));
+    dk.xy = min(dk.xy, dk.zw); dl.xy = min(dl.xy, dl.zw);
+    float nk = min(dk.x, dk.y), nl = min(dl.x, dl.y);
+    gInk = max(gInk, max(clamp(1.0 - nk, 0.0, 1.0)*0.85, fan169*clamp(1.0 - abs(bar*p1 - 2.0), 0.0, 1.0)*clamp(sp169 - 1.2, 0.0, 1.0)*0.60));
+    gLp169 = max(clamp(1.0 - nl, 0.0, 1.0)*(1.0 - fan169), fan169*bc169);
+    gTint += fan169*bc169*0.80;
+    gPen = max(gPen, max(fan169, clamp(2.0 - 0.667*min(nk, nl), 0.0, 1.0)));
+  }
+#endif
 #endif
   /* Branched, as wallH branches it: sPortrait is three noise taps and these
      canvases are a few per cent of the subject's area. */
@@ -18324,7 +18377,11 @@ void main(){
     {
       float cx169 = q.x - uSize.x*0.5 - uSubjX;
       float xo169 = abs(cx169) - uDoorX;   // (across the opening, + away from the wall's middle)
+#if MM_SUBJ == 2
+      float E169 = 0.8;                     // (round 61 repair 169m D: the bookcase's light is its books', and they came through the leaf and the passage as ghosts)
+#else
       float E169 = clamp(eW169, 0.0, 2.0);
+#endif
       float pa169 = max(dq.x, dq.y);
       float jb169 = step(0.0, xo169)*(1.0 - smoothstep(0.07, 0.07 + 2.0*pa169, -a));
       vec3 um169 = uMid/max(mmLum(uMid), 1e-4)*vec3(1.00, 0.80, 0.64);
@@ -18340,7 +18397,7 @@ void main(){
       float rv169 = max(0.10, 2.5*pa169);                   // (the reveal: a hand)
       float in169 = clamp((-a - rv169)/pa169 + 0.5, 0.0, 1.0);   // (past the reveal: the leaf, or the back wall)
       /* the reveal: on the seen side the wall's warm light, its arris a pixel brighter; the other side 169j's, a step under the leaf */
-      vec3 v169 = max(k169, mix(rc169, jc169*(2.20 + 0.80*clamp(1.5 + a/pa169, 0.0, 1.0)), lit169)*(1.0 - in169));
+      vec3 v169 = max(k169, mix(rc169, jc169*(2.20 + 0.80*clamp(1.5 + a/pa169, 0.0, 1.0)), max(lit169, 0.68*clamp(1.5 + a/pa169, 0.0, 1.0)))*(1.0 - in169));
 #if MM_SUBJ == 1
       if (true) {   // (the stair hall's door under its landing is shut)
 #else
@@ -18354,15 +18411,8 @@ void main(){
         vec3 lf169 = max(k169, rc169*(2.00 + 0.20*(floor(u169) - 1.0)*sV169));   // each plank its own tone, lighter toward the lamps
         lf169 = mix(lf169, jc169*2.00, clamp(1.0 - abs(sd169 + sV169*1.5*dq.x)/dq.x, 0.0, 1.0)*ij169);   // each plank's lamp-side arris
         float sx169 = -sV169*dx169;                                   // (across the leaf from its hinge, on the side away from the lamps)
-        float hw169 = max(0.035, 0.75*dq.y);
-        float st169 = clamp(0.5 - (abs(q.y - 1.60) - hw169)/dq.y, 0.0, 1.0)*step(0.40, sx169);   // the hinge strap, iron, half a metre in from the hinge
-        lf169 = mix(lf169, lf169*vec3(1.30, 1.40, 1.55), st169);
-        /* (round 61 repair 169l B: 169k drew a pixel of near-white light along
-           the strap's top, and at the stair's and the memory room's distance
-           the strap's iron under it does not read -- so it came back as "a
-           stray short white highlight dash on the left leaf" (judges 2, 3):
-           that line is gone, the strap kept) */
-        col = max(col, mix(v169, lf169, in169)*uGain*inside);
+        /* (round 61 repair 169m D, 169l's judge 3: the stair door's frame "is lit on the right and nearly vanishes on the left", "a faint trace of the hinge strap's bar", the memory door's "book and shelf shapes still show as ghosts in the planks": the far jamb's arris a line that reads half as bright as the lit one; the strap, two pixels of iron that never read, gone; and the leaf drawn over the wall behind it, a step up, where the wall's brighter marks came through) */
+        col = mix(col, mix(max(col, v169*uGain), lf169*1.10*uGain, in169), inside);
         col = mix(col, rc169*0.60*uGain, clamp(1.0 - abs(sd169)/dq.x, 0.0, 1.0)*ij169*in169*inside);   // the joints: a pixel, the one thing darker
         gNI169 = inside*in169;   // (the wall's mouldings are not drawn across the leaf: their ink stops at the reveal)
         /* ROUND 61 REPAIR 169l B: THE DOOR AS AN OBJECT ON THE FLOOR. 169k's
@@ -18410,27 +18460,52 @@ void main(){
           float L0 = mmLum(o169);                                            // (169k's light here: the floor of every lit part)
           /* (past the reveal, but not over the opening's foot: 169k's reveal ran round the foot too, a hand deep, and hid the floor beyond under it) */
           float inL = max(in169, clamp((1.0 - rv169 - abs(xo169))/pa169 + 0.5, 0.0, 1.0)*step(q.y, 1.95));
-          float yB = 0.10 + (hc169 - 0.10)*6.00/(z169 + 6.00);              // the back wall's foot
-          float pB = (q.y - yB)/dq.y;                                        // (pixels over it)
-          float tB = clamp((yB + 1.50 - q.y)*0.85, 0.0, 1.0);               // (its foot as lit as the glow was; its head the one thing darker)
-          vec3 bk = um169*(1.24*L0*mix(0.72, 1.0, tB));                     // the back wall: a coloured dark, lighter toward its foot
-          /* the floor beyond: where the eye's ray through this pixel meets it, across the wall, in boards */
-          float kB = (hc169 - 0.10)/max(hc169 - q.y, 0.05);                 // (the ray's whole length over its length to the wall)
-          float sC = dot(cameraPosition.xz, T169);
-          float Xf = (sC + (dot(vWorld.xz, T169) - sC)*kB)/0.19;
-          float dX = pa169*kB/0.19;                                          // (its boards across, per pixel)
+          /* ROUND 61 REPAIR 169m C: A PASSAGE THROUGH EACH OPEN ARCH. 169l's
+             judges: "a flat mottled gradient with a hard horizontal band";
+             "the second arch line inside it floats with nothing behind it";
+             "a receding passage, steps, a lantern or a door ajar". Past the
+             reveal now stands a passage as wide as the opening: the eye's
+             ray is cut by its floor (169l's boards), its two side walls (the
+             one turned to the lamps the lighter) and its end wall, whichever
+             is nearest, so every edge between them runs where it should; a
+             lit line on its corners and along its foot. In the end wall a
+             smaller arched doorway in a lit frame -- the hearth room's
+             floating rib become that frame -- and through it three steps up
+             into a lamplit room. Six metres long, or less where the eye
+             stands off to one side, so its end is always seen. */
+          float eX = dot(cameraPosition.xz - vWorld.xz, T169) + dx169;      // (the eye, along the wall from the opening's middle)
+          float rX = dx169 - eX, Fl = hc169 - 0.10;
+          float Dp = min(6.0, 0.50*z169/max(abs(eX), 1e-3));                 // (the passage's length: six metres, or less where the eye sees it from the side)
+          float tE = 1.0 + Dp/z169;                                          // (the ray's whole length over its length to the wall: to the end wall, the floor, a side wall)
+          float tF = Fl/max(hc169 - q.y, 0.05);
+          float tS = ((rX < 0.0 ? -1.0 : 1.0) - eX)/(abs(rX) < 1e-3 ? 1e-3 : rX);
+          vec2 pE = vec2(eX + rX*tE, (q.y - hc169)*tE + Fl);                 // (on the end wall: across it, over the floor)
+          float pe = pa169*tE;
+          float yS = (q.y - hc169)*tS + Fl;                                  // (on the side wall: over the floor)
+          float cX = (1.0 - abs(pE.x))/pe, cY = pE.y/pe;                     // (pixels in from the end wall's corner, over its foot)
+          float eW = clamp(min(cX, cY) + 0.5, 0.0, 1.0);
+          float sW = clamp(yS/(pa169*tS) + 0.5, 0.0, 1.0);
+          float Xf = (eX + rX*tF)/0.19;
+          float dX = pa169*tF/0.19;                                          // (its boards across, per pixel)
           float lj = clamp(1.0 - (0.5 - abs(fract(Xf) - 0.5))/dX, 0.0, 1.0)*clamp(2.0 - 4.0*dX, 0.0, 1.0);   // a joint, a pixel, where a board holds two
           vec3 fl = um169*vec3(1.40, 1.21, 1.01)*(L0*mix(1.12 + 0.34*mmHash11(floor(Xf)*7.31 + 3.1), 1.0, lj));   // (warm wood, never a pale body; a joint at 169k's own light, the boards a step over it)
-          vec3 n169 = mix(o169, mix(fl, bk, clamp(pB + 0.5, 0.0, 1.0)), inL);   // past the reveal: the floor and the back wall
-          n169 = max(n169, hu169*(0.110 + 0.030*E169)*uGain*clamp(1.0 - abs(pB - 0.75)/1.25, 0.0, 1.0)*inL);   // the back wall's foot: 169k's lit line
+          float Lw = mmLum(rc169)*uGain;
+          float sL = step(0.0, rX*sV169);                                    // (the side wall turned to the lamps)
+          vec3 wl = um169*max(0.80*L0, Lw*1.5)*mix(0.80, 1.45, sL);
+          vec3 ew = um169*max(0.90*L0, Lw*1.5);
+          float ar = mmArch(pE, 0.58, 1.55)/pe;
+          float dy = clamp(0.5 - ar, 0.0, 1.0);
+          float st = pE.y/0.17, sf = fract(st);                               // (a low flight of steps up into the lamplit room past it)
+          float ft = step(st, 3.0);
+          float lS = mix(0.120 - 0.045*(pE.y - 0.51), 0.048 + 0.012*floor(st) + 0.085*clamp(1.5 - (1.0 - sf)*0.17/pe, 0.0, 1.0), ft);
+          ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*1.25*uGain), dy);
+          ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0));
+          ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0));   // its frame, a lit line
+          vec3 n169 = mix(mix(fl, wl, sW), ew, eW);
+          n169 = max(n169, hu169*(0.080 + 0.030*E169)*uGain*max(clamp(1.0 - abs(min(cX, cY)), 0.0, 1.0), clamp(1.0 - abs(yS/(pa169*tS)), 0.0, 1.0)*(1.0 - eW)));   // the passage's corners and its foot: lines
+          n169 = mix(o169, n169, inL);
           o169 = n169;
         }
-#if MM_SUBJ == 17
-        /* the fireplace's rib across the opening: a stone band, its inner arris a crisp lit line */
-        float rb169 = mmArch(vec2(cx169, q.y - 0.10), 1.10, 1.22);
-        o169 = mix(o169, max(o169, hu169*(0.040 + 0.012*E169)*uGain), clamp(0.5 - (abs(rb169) - 0.07)/pa169, 0.0, 1.0));
-        o169 = max(o169, hu169*(0.100 + 0.030*E169)*uGain*clamp(1.0 - abs(rb169 + 0.07)/pa169, 0.0, 1.0));   // (169l C: a pixel's coverage, where 169k's three-quarters of one broke into dots round the curve)
-#endif
         col = mix(col, o169, inside);
         gNI169 = inside*in169;   // (nor on the back wall)
       }
@@ -19310,7 +19385,9 @@ void main(){
        and a glasshouse's gable is glass like the rest of its end, with the
        night behind it, not a plastered void over a cornice. The glazing keeps
        going, a little under the wall below it. */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (round 61 repair 169m, the buy-back: no Heart room has a glass roof, uGable is 0 there; and its gallery's busts' relief of an eye socket and a hairline, 2 cm, finer than a pixel, left to the marks that draw them) */
     crush = mix(crush, mix(1.0, 0.58, smoothstep(uCeil - 0.10, uCeil + 4.0, q.y)), step(0.01, uGable));
+#endif
 #if MM_ROOMS == 20
     /* ROUND 43 (CUPRITE): THE CRYPT IS VAULTED (Backdrop._room builds its
        ceiling as a barrel now), so the end wall runs on up under the vault
@@ -19343,12 +19420,14 @@ void main(){
     /* ...and its panes take the night sky's own cold glow the roof's panes
        take (WELD's, round 18), so the gable's bars and its feature are dark
        lines drawn against it rather than lines on a black field */
+#if !(MM_R25W == 0 && MM_ROOMS < 2)
     if (uGable > 0.01 && uArch > 0.5 && uArch < 1.5) {
       float gPane = smoothstep(uCeil - 1.0, uCeil + 0.8, q.y) * (1.0 - smoothstep(0.35, 0.9, h))
                   * (1.0 - gBarM);
       col += vec3(0.050, 0.080, 0.095) * uGain * 0.55 * gPane
            * (0.55 + 0.45*smoothstep(uCeil, uCeil + uGable, q.y));
     }
+#endif
     col *= mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));            // grounded base shadow
     col *= mix(0.72, 1.0, smoothstep(uCeil, uCeil - 1.5, q.y));  // shadow under the cornice
 #endif
@@ -19389,6 +19468,9 @@ void main(){
   vec2 drawn = mmDrawn(h, 0.030, 0.26) * wDraw * (1.0 - gPen);
 #if MM_R25W == 0 && MM_ROOMS < 2
   drawn *= 1.0 - gNI169;   // (round 61 repair 169k A)
+#if MM_SUBJ == 19
+  drawn.y = max(drawn.y, gLp169*wDraw);   // (round 61 repair 169m B)
+#endif
 #endif
   drawn.y *= 1.0 - gBarM;                 // an iron glazing bar has no lit crest (round 18)
   /* the pen's own lines (gInk, round 21) are drawn at the same strength as
@@ -21583,6 +21665,8 @@ void main(){
   float cellv = 0.5;
 #if MM_RUND == 2
   vec4 g169B = vec4(1.0, 1.0, 0.5, 0.5);   // (round 61 repair 169j B: the board under a far pixel -- its long joint's distance and its end's, metres; its own hash; across it, 0 to 1)
+  vec2 g169F = vec2(0.0);   // (round 61 repair 169m A: the far floor's joined boards -- how much of the pixel is their seam's line, and how much the lit edge beside it)
+  float m169 = 0.0;                        // (and how far the floor is drawn in them: 0 near the eye, 1 where a board is narrow)
 #endif
 #if MM_RUGK == 3
   float g166b = 0.0;   // (round 61 repair 166b B: a far board's own polish and its lit arrises, for the end's sheen after the lamps)
@@ -23842,10 +23926,53 @@ void main(){
     float wob = (mmNoise(vec2(w.y*0.55, bi*3.3) + uSeed) - 0.5) * 0.012;
 #endif
     float jx = abs(fract(w.x/bw + 0.5 + wob) - 0.5)*bw;
+#if MM_RUND == 2
+    /* ROUND 61 REPAIR 169m A: THE FAR FLOOR IN WHOLE BOARDS. All four of
+       169l's judges: "the new seams break into dashed, crawling stitches at
+       shallow angles"; "continuous, with fewer, wider boards and more
+       visible butt joints"; "a tone change from board to board". The dashes
+       were four things read along one seam: the pattern's joint taken over
+       the pixel's LONGER run (mp, up the board), so on a narrow board it was
+       as wide as the board and the lines ran together; the ink read back
+       out of 2x2 quads, a row of dots along any slanted line; 169l's lit
+       edge beating against both; and a butt joint at every end of every
+       three-pixel board. So where a board is under 4.9 pixels the floor is
+       drawn in JOINED boards: 1, 2, 4, 8 of them as one, the next grouping
+       as soon as the last one's boards come under about 4.4 pixels, the
+       seams it drops faded out over the stretch between. A joined board's
+       seams are the pattern's own joints (the first in the cell it starts
+       at), so a far seam runs on into a near one and one that is kept at a
+       wide grouping is the same line at every narrower. Each is one line by
+       its distance over the pixel ACROSS it, at its own weight (0.65 to 1,
+       by the board's own width), with one lit edge beside it; the board one
+       tone, its ends twice as far apart and every one drawn, and no line
+       from the pattern or the quads under them. A tone steps where the
+       grouping does, so it stands down to the middle there. In the Heart
+       only (uBack92); the Nursery and the Study, this program's too, as
+       they were. */
+    float lk169 = 1.0, dp169 = 1.0;                                       // (how much longer a joined board is; how much of its tone it shows)
+    if (uBack92 > 0.0) {
+      float bp = 0.19/max(mpp.x, 1e-5);                                   // (a board's width, in pixels)
+      m169 = clamp((4.9 - bp)*1.43, 0.0, 1.0);
+      float lv = log2(max(6.5/bp, 1.0)), N = exp2(floor(lv)), f = clamp(fract(lv)*2.222 - 1.222, 0.0, 1.0);   // (boards to a group; how far the next grouping has come in)
+      float k = floor(w.x/(0.19*N)), o = mod(k, 2.0);
+      vec2 b1 = 0.165 + 0.05*vec2(mmHash11(k*N*5.1 + uSeed), mmHash11((k + 1.0)*N*5.1 + uSeed));
+      vec2 d = (w.x - ceil(vec2(k, k + 1.0)*(0.19*N)/b1 - 1e-3)*b1)/mpp.x;
+      b1 = (1.0 - f*vec2(o, 1.0 - o))*(7.0*b1 - 0.505);
+      k -= step(d.x, 0.0);                                                // (the joined board this pixel is on)
+      vec2 sm = clamp(1.4 - abs(d), 0.0, 1.0)*b1, le = clamp(1.0 - abs(d - 1.9), 0.0, 1.0)*b1;
+      g169F = vec2(max(sm.x, sm.y), max(le.x, le.y));
+      dp169 = abs(2.0*m169 - 1.0);
+      if (m169 > 0.5) { lk169 = 2.0; dp169 *= abs(2.0*f - 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
+    }
+#endif
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
        the other half of what says boards -- a butt joint in line across the
        floor is a parquet panel */
     float bl  = 3.20 + 1.40*mmHash11(bi*7.7 + uSeed*2.1);
+#if MM_RUND == 2
+    bl *= lk169;
+#endif
     float off = mmHash11(bi*11.3 + uSeed)*bl;
     float jy = abs(fract((w.y + off)/bl + 0.5) - 0.5)*bl;
     float resP = 1.0 - smoothstep(bw*0.55, bw*1.9, mp);
@@ -23866,13 +23993,23 @@ void main(){
       g140B.w = mix(nI, nP, inP) + (cI - inP)*1.2207;
     }
 #endif
+#if MM_RUND == 2
+    float resN = resP;
+    resP *= 1.0 - m169;
+#endif
     pat  = (1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx)) * (0.60 + 0.28*uCrisp) * resP;
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
-    pat = 0.55 - pat;
-    cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
 #if MM_RUND == 2
-    g169B = vec4(jx, jy + 9.0*step(0.38, mmHash11(bi*17.3 + floor((w.y + off)/bl + 0.5)*7.9 + uSeed*1.3)),
-                 mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B; 169k C: a butt joint drawn at one board end in three, dealt by its own hash)
+    pat += 0.42*min(6.0*mp, 1.0)*resN*m169;   // (169m A: the light the pattern's joints took off a far board, as its value: its place under the near boards held)
+#endif
+    pat = 0.55 - pat;
+#if MM_RUND == 2
+    float hT169 = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), dp169);
+    cellv = mix(0.5, hT169, max(resN, m169));
+    g169B = vec4(jx, jy + 9.0*step(0.38, mmHash11(bi*17.3 + floor((w.y + off)/bl + 0.5)*7.9 + uSeed*1.3))*step(lk169, 1.5),
+                 hT169, fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B; 169k C: a butt joint drawn at one board end in three, dealt by its own hash)
+#else
+    cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
 #endif
 #if MM_RUGK == 3
     /* ROUND 61 REPAIR 166 B: THE BOARDS RUN TO THE END WALL. Survey 53's
@@ -23926,7 +24063,7 @@ void main(){
        "a flat, repeating streak"; the Nursery and the Study as they were) */
     {
       float n169 = mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5;
-      pat += (uBack92 > 0.0 ? max(n169, 0.0) : n169) * 0.10 * (1.0 - resP);
+      pat += (uBack92 > 0.0 ? max(n169, 0.0) : n169) * 0.10 * (1.0 - resN);
     }
 #else
     pat += (mmNoise(vec2(w.x*0.26, w.y*2.2) + uSeed) - 0.5) * 0.10 * (1.0 - resP);
@@ -31760,6 +31897,9 @@ void main(){
      on every pixel of it, so this line, a derivative of it, is nothing
      there and is not compiled) */
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0)
+#if MM_RUND == 2
+  drawable *= 1.0 - m169;   // (round 61 repair 169m A: no line read out of the quads where the far boards are drawn by distance)
+#endif
   vec2 drawn = mmDrawn(pat, 0.020, 0.30) * drawable;
 #if MM_FLAGK == 1
   /* (round 61 repair 134b C: on the kitchens' near flags every joint and
@@ -33096,13 +33236,13 @@ void main(){
        light on the board's edge beside it where a board is four pixels or
        more, run to the skirting; and the deep corners keep those lines
        and edges, so their boards hold their grain in a coloured dark. */
-    float bp169 = 0.19/px169;                                                       // (a board's width, in pixels)
-    float nb169 = clamp((bp169 - 2.4)*0.5, 0.0, 1.0);                               // (0 where a board is narrow, 1 by four pixels and a half)
-    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0)*clamp((bp169 - 1.6)*1.25, 0.0, 1.0);
-    float bj169 = (1.0 - smoothstep(0.5*py169, 1.5*py169, g169B.y))*(1.0 - smoothstep(0.30, 0.60, py169));
+    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0);
+    float be169 = clamp(1.5 - g169B.y/py169, 0.0, 1.0);                              // (a board's end, a line by its distance)
+    lj169 = mix(lj169, max(g169F.x, 0.80*be169), m169);                             // (169m A: a joined board's seams and ends, the line and the lit edge below theirs)
+    float bj169 = be169*(1.0 - smoothstep(0.30, 0.60, py169))*(1.0 - m169);
     float gA169 = 1.0 - smoothstep(0.19/8.0, 0.19/4.0, px169);
     float gr169 = 0.5 + 0.5*sin(6.2832*(2.0*g169B.w + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));
-    float f169 = mix(1.0 + 0.60*g169B.z + 0.30*gr169*gA169, mix(0.85, 0.40, nb169), lj169);
+    float f169 = mix(1.0 + 0.10*m169 + 0.60*g169B.z + 0.30*gr169*gA169, 0.40, lj169);
     f169 = mix(f169, 0.40, bj169);
     float rr169 = max(runner, rugCov);
     f169 = mix(f169, 1.0, rr169);   // (boards, not the runner or a rug over them)
@@ -33113,8 +33253,8 @@ void main(){
        (lighter where a board is narrow), and a pixel of light on the
        board's edge beside it -- so a narrow board keeps its light, a pixel
        of line and a pixel of edge: one factor on the boards' own colour */
-    col *= 1.0 + fz169*(1.0 - rr169)*(0.45*clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w)*clamp((bp169 - 1.8)*0.7, 0.0, 1.0)
-                                     - lj169*mix(0.12, 0.38, nb169));
+    col *= 1.0 + max(fz169, m169)*(1.0 - rr169)*(0.45*mix(clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w), g169F.y, m169)
+                                     - lj169*0.38);
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
        there, where the wall over it takes 0.04, so the boards met the
