@@ -48030,9 +48030,17 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        board its own, and along its far corner a thin lantern rim. The near
        kennel on the left only; nothing laid on the floor) */
     {
-      float sN = onSide*smoothstep(0.0084, 0.0076, qpx)*step(vWorld.x, 0.0);
+      /* (ROUND 61 REPAIR 170f D -- all four of 170e's judges: the wall "a
+         murky brown-olive with a reddish strip by the corner and hardly any
+         of the front's green". The front's own paint, deep, a board at a
+         time, over whatever the board's wear had laid there, its joints the
+         pen's, going darker and cooler into the corner, where the lantern's
+         red lay; and the lift kept off the roof's last course, which it had
+         made a pale triangle under the eave) */
+      float sN = onSide*smoothstep(0.0084, 0.0076, qpx)*step(vWorld.x, 0.0)*step(0.0, roofSD);
       float sB2 = mmHash11(floor((k.x - 0.60)/0.093)*3.7 + seed);
-      col = mix(col, col*vec3(1.25, 0.75, 0.60) + vec3(0.092, 0.047, 0.019)*E*(0.70 + 0.60*sB2), sN);
+      col = mix(col, paint*E*(0.45 + 0.42*sB2)*mix(vec3(0.34, 0.60, 0.66), vec3(1.0), smoothstep(0.61, 0.74, k.x)), sN);
+      ink = max(ink, mmInkP(bdx2, qpx, 1.2)*sN*0.80);
       gWgShade *= 1.0 + sN*(0.75 + 2.2*mmInkP(sideD + 1.8*qpx, qpx, 1.2)*step(0.80, k.x));
     }
 #endif
