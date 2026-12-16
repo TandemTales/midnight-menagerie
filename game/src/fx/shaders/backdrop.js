@@ -33667,6 +33667,25 @@ void main(){
     cFog = 0.0;
   }
 #endif
+#if MM_RUGK == 6 || MM_RUGK == 7
+  /* ROUND 61 REPAIR 170f C: THE UNLIT FLOOR DRAWN. Past the lamps' reach --
+     the wash room's left end, the flags between the far kennels -- the
+     floor fell to a flat black with no joint in it (170e's judges, all
+     four). As the Heart's far boards were (169i B): where a flag or a tile
+     has little light for its own value it is raised by that value in its
+     own hue -- a stone brown, a tile's red-brown -- so each keeps its tone,
+     its joints go darker than it and its worn edges a little lighter. To
+     nothing where a lamp reaches; none on the straw; no pool */
+  if (uIsCeiling < 0.5) {
+    float a7f = max(mmLum(alb), 1e-4), e7f = 1.0 - clamp(mmLum(col)/(a7f*2.8), 0.0, 1.0);
+#if MM_RUGK == 7
+    vec3 h7f = vec3(1.95, 0.80, 0.38)*2.60*(1.0 - 0.55*max(drawn.x*uInk, r25Joint));
+#else
+    vec3 h7f = vec3(1.45, 0.92, 0.58)*1.70*(1.0 - g147C)*(1.0 - 0.70*r44Jl)*(1.0 + 0.60*r44Ar);
+#endif
+    col += h7f*(a7f*e7f*e7f);
+  }
+#endif
 #if MM_RUGK == 6
   /* (ROUND 61 REPAIR 170f B -- 170e's judges: the near straw's "white-hot
      patches brought into gold". A stalk in the lanterns' full light keeps a

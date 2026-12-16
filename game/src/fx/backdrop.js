@@ -3194,6 +3194,16 @@ export class Backdrop {
            but its deepest lets go short of black, so the turf it lies on is
            drawn inside it, shadowed) */
         else if (pal.regionKey === 'graveyard' && st2[i] < 9.5) st2[i] = 20 + 34 + st2[i] / 10;
+        /* (ROUND 61 REPAIR 170f C -- 170e's judges, all four: the floor round
+           the near kennels, the basket, the stool and the wash room's bales
+           "falls to flat black". It is lit floor: the black is these pools,
+           at the wing's double strength and laid over one another past it
+           (the floor drawn without them is stone and tile to every edge).
+           Every one of the wing's is capped, as the trough's and the bales'
+           already are (147 B): its outline, its reach and its dark at the
+           foot kept, its deepest let go short of black, so the flags, the
+           tiles and their joints are read in it. Nothing lit, nothing cast) */
+        else if (pal.regionKey === 'kennels' && st2[i] < 9.5) st2[i] = 20 + (pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
