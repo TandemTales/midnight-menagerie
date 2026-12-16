@@ -7444,3 +7444,33 @@ Budget: props 8179 -> 8322 slots, temps 54 -> 54; floor 3361 -> 3451 slots, temp
 - **the right drift:** "a glossy molten mass with few separate stalks" (judge 1; the rest the same); the cut ends still "an even speckle" (judge 1).
 
 **Merged as `3e458bdb`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, kennels 69 and 0, grounding PASS, steam-deck 6 and 0. The kennels, washroom and foyer match the branch at 0 px over 8; the foyer and the Heart's hearth 0 px against the last tip.
+
+## Repair 169n: the Heart's stair, wainscot and balustrades drawn whole, a stone passage through the open arch, the far boards warm to the skirting (16-0 over four judges, net margin 36; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169n.md`, from 169m's judges. Branch `ui/r61-repair169n`, five commits on `17c2a1a0`, all in the Heart's wall and floor programs in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **0, the buy-back (`42cea8f4`):** two wallpapers compiled and never drawn, the doorway's place and the single-flight stair folded in; cornice members hidden above the flat ceiling dropped. 0 px, but for the stair's own two states.
+- **A, the walls (`1e4dd4de`):** the stair landing was shallow relief read from 2x2 blocks and never had the flight's pen lines; its rail, balusters and panelling are whole now. The "chain of black blocks" (169m, judge 4) was hung pictures from the generic wall showing through a gap: a dentil course stands there. The landing's window was two drawings laid over each other, in front of the rail: one, behind it. The hearth had two panellings crossing on different spacings: one, with a dado and capping rail. The gallery's balusters whole and wider apart, its upper doors and frames penned.
+- **B, the far boards (`f54e4885`):** their width set to step down with distance, their seams' weight varied; the middle floor's sawtooth was a seam drawn from one side of its cell only.
+- **C, the room beyond the arch (`ba35127c`):** a lantern on its chain, coursed stone, three steps with lit treads, the inner arch centred in what is seen.
+- **D (`04e8032d`):** strap hinges and nail heads, a boss in each roundel, cooler fanlight glass.
+
+Measured, TIP -> 169n (actors and motes off):
+- **Teeth per 100 px, and the share of the line drawn:** landing handrail 39.8 -> 0.0, 36 -> 99%; panel uprights 34.0 -> 0.8, 34 -> 99%; dentils 21.0 -> 6.2, 56 -> 88%; the hearth's dado 13.8 -> 4.6, 66 -> 87%; the gallery's side rail 17.3 -> 8.2, 50 -> 73%. **The flight's handrail rose, 0.7 -> 6.4:** its balusters meet it now, and the count takes them for teeth.
+- **Seam spacing, stair, near to far:** 7.0, 6.2, 6.0, 6.0, 5.7, 5.8, 5.8, 5.2 px -> 6.6, 6.1, 6.0, 5.7, 5.5, 5.3, 5.4, 4.8. **A far band is still wider than the nearer one by up to 0.2 px** in the gallery and the hearth.
+- **Dark marks under 4 px on the far floor rose in every room:** stair 130 -> 203, gallery 454 -> 476, hearth 276 -> 284, memory 211 -> 306.
+- **The lit room's mean:** 68.5 -> 76.0, 75.9 -> 92.7, 61.8 -> 69.4. Every room's mean light is up (stair 48.41 -> 51.40).
+- **Controls:** foyer, Nursery and Study 0 px.
+
+Budget, slots, and link paired over 36 rounds: stair 3494 -> 3402, x1.011; hearth 3110 -> 2933, x1.038; memory 2638 -> 2528, x1.013; gallery 2895 -> 2812, x1.014; floor 2053 -> 2076, x0.990. **Under 4 s holds only for the fastest links on this loaded machine** (stair 3.52 s, hearth 3.04); the stair's and the hearth's medians are 4.64 and 4.38 s, TIP's 4.56 and 4.23.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 36.** All four gave the same scores: hearth 3, stair 3, gallery 2, memory room 1. The staircase is "a properly built object" (judge 3) where TIP's was "torn into black dashes and broken blocks" (judge 1).
+
+**Named next:**
+- **the hearth's two side walls, by all four, first:** between the pictures and the skirting "still shredded into horizontal black dashes, the worst fault left in the room" (judge 3).
+- **the memory room's book walls, by all four:** "Shelves are broken into dashes, and the paintings are cut to floating scraps by the shelving. This is why the margin is only 1" (judge 4).
+- **weight in the mended joinery, by all four:** "clean but thin flat outlines" (judge 1); the frames "now hairlines" (judge 3), and the old ones had "more weight" (judges 1, 2 and 4).
+- **the far boards, by all four:** "fewer, wider board lines, because the seams still crowd into dense black striping with dotted edges" (judge 2).
+- **plain things now:** the balusters "plain sticks" (judges 1, 2 and 3), the flight with no treads (judges 1, 2 and 4), the landing window's bars "very faint" (judge 1), the lamp in the passage a burnt spot (all four); the upper storey and the stair's left wall still dark (judges 2, 3 and 4).
+- a contact or cast shadow (judge 1): not done, by the standing rule.
+
+**Merged as `6cc77c5f`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, heart 46 and 0, nursery 71 and 0, study-library 50 and 0, grounding PASS, steam-deck 6 and 0. All four Heart rooms, the Nursery, the Study and the foyer match the branch at 0 px over 8. **One capture of the hearth came out different from the rest of its own build:** 66,202 px, a little darker (mean 69.74 against 70.76 in red) and softer all over, nothing broken in it; in the eight Heart verifies before this one the two captures agreed. Two repeats of the same capture came back at 0 px against the first. It was taken while the GPU was shared with two link timings; the cause was not found.
