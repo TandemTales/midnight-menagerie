@@ -968,6 +968,7 @@ float gMh168 = 0.0;     // (repair 168b A: the bolection's and the field's share
 float gA169 = 99.0;     // (round 61 repair 169k part 0, the link: the Heart's walls' archSD(q), taken once at the top of main() -- the relief, the doorway's fill, the skirting and the memory room's plinth all read it)
 float gNI169 = 0.0;   // (round 61 repair 169k A: 1 on an open arch's back wall, where the front wall's relief ink is not drawn)
 varying vec2 vT169;   // (round 61 repair 169k A: the wall's own direction along q.x, in the world, from WALL_VERT)
+float gGl169 = 0.0;   // (round 61 repair 169n D: a fanlight's glass)
 float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
 vec2 gFl169 = vec2(0.0);   // (round 61 repair 169n A: what the pen draws that keeps a floor of the wall's warm light in the dark -- x its timber's body, y its lit lines)
 /* ROUND 61 REPAIR 169n A: A BALUSTRADE IN WHOLE UPRIGHTS. All four of
@@ -1863,7 +1864,8 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
      the axis keeps 169l's rim. */
   {
     float up = step(1.95, q.y), p1 = 1.0/max(max(gAAx, gAAy), 1e-5);
-    vec4 en = vec4(arch + 99.0*(1.0 - min(k, 1.0)), arch - 0.19 + 99.0*(1.0 - up), length(vec2(px, q.y - 2.72)) - 0.17,
+    float rd169 = length(vec2(px, q.y - 2.72));   // (repair 169n D: the roundel a ring round a small boss, its crown lit)
+    vec4 en = vec4(arch + 99.0*(1.0 - min(k, 1.0)), arch - 0.19 + 99.0*(1.0 - up), abs(rd169 - 0.1225) - 0.0475,
                    max(abs(bx) - 0.10*q.y + 0.17, abs(q.y - 3.00) - 0.16))*p1;            // rim, archivolt, roundel, keystone
     /* (round 61 repair 169n A: the upper storey's doors and frames the same
        way -- each edge of a doorcase, its opening, its cornice and its leaf's
@@ -1877,10 +1879,11 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
     vec4 cy = (q.y - vec4(3.36, 3.80, 2.02 - 99.0*step(PIER + 0.11, px), -9.0))/gAAy;         // and their crests
     vec4 dk = min(min(abs(en - 0.5), abs(ly + 0.5)), abs(ed - vec4(0.5, -0.2, 0.5, 0.0))), dl = min(min(abs(en - vec4(2.0, -1.0, -1.0, -1.0)), abs(cy + 0.5)), abs(ed - vec4(-0.9, 1.1, -0.9, -1.2)));
     dk.xy = min(dk.xy, dk.zw); dl.xy = min(dl.xy, dl.zw);
-    float nk = min(dk.x, dk.y), nl = min(dl.x, dl.y);
+    float nk = min(dk.x, dk.y), nl = min(min(dl.x, dl.y), max(rd169*p1 - 0.4, 0.0));
     gInk = max(gInk, max(clamp(1.0 - nk, 0.0, 1.0)*0.85, fan169*clamp(1.0 - abs(bar*p1 - 2.0), 0.0, 1.0)*clamp(sp169 - 1.2, 0.0, 1.0)*0.60));
     gLp169 = max(clamp(1.0 - nl, 0.0, 1.0)*(1.0 - fan169), fan169*bc169);
     gTint += fan169*bc169*0.80;
+    gGl169 = fan169*(1.0 - bc169);
     gPen = max(gPen, max(max(fan169, sh), max(clamp(2.0 - 0.667*min(nk, nl), 0.0, 1.0), clamp(3.0 - min(ed.x, ed.z), 0.0, 1.0))));
     gTint += rl1*0.45 - sh*(1.0 - die)*(1.0 - rl1)*0.30;
   }
@@ -18687,6 +18690,15 @@ void main(){
           float rg = clamp(0.5 - (abs(length(hp) - 0.065) - max(0.014, 0.55*pa169))/pa169, 0.0, 1.0);   // the ring
           col = mix(col, mix(lf169*vec3(0.62, 0.64, 0.70), mix(hu169, vec3(1.0), 0.35)*(0.150 + 0.050*E169),
                              clamp((hp.y - hp.x)*22.0 - 1.0, 0.0, 1.0))*uGain, rg*in169*inside);        // iron, a step under the leaf, and its lit catch
+          /* (round 61 repair 169n D: "bare planks with no grain, hinges or
+             ironwork": two strap hinges from the far jamb, dark iron with a
+             lit top edge and three nail heads each) */
+          vec2 hg = vec2(sx169 - 0.18, abs(q.y - 1.10) - 0.62)/dq;
+          float hb = max(0.034/dq.y, 1.0), hi = clamp(hg.x + 0.5, 0.0, 1.0)*in169*inside;
+          float sy = (q.y - 1.10 - sign(q.y - 1.10)*0.62)/dq.y;
+          float nl = clamp(1.3 - abs(sx169 - 0.30 - 0.22*clamp(floor((sx169 - 0.19)/0.22), 0.0, 2.0))/dq.x, 0.0, 1.0);
+          col = mix(col, lf169*vec3(0.52, 0.54, 0.60)*uGain, hi*clamp(hb + 0.5 - abs(sy), 0.0, 1.0));
+          col = max(col, mix(hu169, vec3(1.0), 0.35)*((0.070 + 0.090*nl)*(1.0 + 0.4*E169)*uGain*hi*clamp(1.0 - abs(sy - hb), 0.0, 1.0)));
         }
       } else {
         /* THE RECESS: a back wall a short way in, in the wall's own hue, a lit line at its foot */
@@ -19755,6 +19767,14 @@ void main(){
   vec2 drawn = mmDrawn(h, 0.030, 0.26) * wDraw * (1.0 - gPen);
 #if MM_R25W == 0 && MM_ROOMS < 2
   drawn *= 1.0 - gNI169;   // (round 61 repair 169k A)
+#if MM_SUBJ == 19
+  {
+    /* (round 61 repair 169n D: the fanlights' panes "the same buff as the
+       wall around them": glass, a cooler hue at the light it had) */
+    vec3 gc = col*mix(vec3(1.0), vec3(0.74, 1.02, 1.50), gGl169);
+    col = gc*(mmLum(col)/max(mmLum(gc), 1e-5));
+  }
+#endif
 #if MM_SUBJ != 2
   drawn.y = max(drawn.y, gLp169*wDraw);   // (round 61 repair 169m B)
   {
