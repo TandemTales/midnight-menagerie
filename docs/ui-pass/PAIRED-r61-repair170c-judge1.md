@@ -1,0 +1,17 @@
+SURVEY-room-kennels-kennels: A by 2 -- the six hay bales in the foreground and middle: in A each block between the twines swells into a rounded crown whose front edge sags and frays with sprigs, so they read as packed straw; in B the same bales are flat ruled slabs with a hard straight top edge, so they read as boxes painted with straw.
+SURVEY-room-kennels-washroom: B by 1 -- the two stacked hay bales at right: B's blocks are cinched by the twine into pillowed crowns with a ragged overhanging lip, A's are flat-topped crates with a straight strap; the rest of the washroom is identical.
+
+### PATTERN
+The only thing separating the versions is the hay bale: the better version cinches each block at the twine and lets its top bulge into a soft crown with a sagging, frayed front lip, and the worse one draws the bale as a hard-edged box with a straight band across a flat top. The pillowed bale holds its shape at game size and gives the foreground a believable, hand-made object, which is what the samples' props have. What the better bales most need next: (1) the front faces still repeat one horizontal straw-stripe stamp on every block -- vary the stripe per block and let some stalks stick out of the face, not only the top; (2) the end faces are a dark brown smudge -- give them the cut-stalk ends (a stippled lighter texture with a rim of light) so the bale has a lit third plane; (3) on the crowned top the twine now reads as a crease rather than a cord -- draw the cord itself riding over the crown with a small highlight, and set a soft contact shadow and a few loose stalks where each bale meets the floor.
+
+## Per-region notes
+
+### SURVEY-room-kennels-kennels
+- Hay bales (the four-high stack left of centre, x ~210-580, y ~290-690): A is better. Every block crowns between the twines and the front top edge droops with tufts, where B's tops are flat slabs edged by a ruled dark line. Wrong with A: the twine on the top face reads as a groove, not a cord; the end faces (right side of each bale) are a dark fuzzy smear with no cut-stalk texture; the front faces repeat the same stripe pattern block after block.
+- Loose straw on the floor in front of the stack (x ~200-830, y ~690-800): A slightly better -- the same strands, but A's are a touch crisper (local detail 9.8 vs 9.0) and B's pile a touch brighter and softer (mean +3 levels). Wrong with A: the pile is still a flat scatter of identical sticks with a broad hazy glow under it; it has no heaped height.
+- Straw patch at right by the feed sack (x ~1056-1280, y ~484-594) and slivers at the left edge and centre foot: near-identical, A marginally crisper; not decisive. Both still read as a lit decal on the floor rather than a heap.
+- Everything else (doghouses, cages, trough, basket bed, beams, lamps): identical.
+
+### SURVEY-room-kennels-washroom
+- Hay bales (two stacked bales at right, x ~905-1243, y ~388-633): B is better -- pillowed crowns cinched at the twine, frayed lip overhanging the front face; A's are flat slabs with a straight strap and a hard top edge. Wrong with B: the front faces repeat one stripe stamp; the left end faces are a dark shapeless smudge; the top bale's crown is quite bright and even, so its top plane is a little soft; the bottom bale has no clear contact shadow on its right where it meets the tiled floor.
+- Everything else (tubs, sink wall, shelves, chair, bucket, basket bed, floor tiles): identical, 0 changed pixels above noise.

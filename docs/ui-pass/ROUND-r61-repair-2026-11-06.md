@@ -7299,3 +7299,30 @@ Budget: slots 3306 -> **3175** (limit 3320). Link over 60 paired rounds on a loa
 **Two fixes merged with it as `702af300`, checked by the same run:**
 - **Furniture struck from in front of a fighter by the wall clock** (`1599cb20`, `atmosphere.js`). The frame clock counts at most 0.1 s a frame, so on a slow start a chair could stay drawn through a boss for up to 6.8 s; at 3 frames a second it is now at most 1.6 s. This was also grounding's "Prop through enemy: 53", which came and went. In a resize from 1024 to 1280 the old code overlapped in 4 runs of 4 and the new one in 2 of 8, 0.6 s at worst: shorter and rarer, not gone.
 - **The dev server's queue of waiting connections 5 -> 64** (`c96aebc1`). Under load it refused module requests and pages never started: 316 of 840 connections dropped before, none of 1600 after. A queue of 256 jammed the server once, cause not found.
+
+## Repair 170c and trims 170c, 170d (12-09 to 12-15): the kennels' bales, and their program's link
+
+`ui/r61-trim170d`, all in `backdrop.js`'s kennels props. 170c was won on 12-09 and held back, because the wing's prop program linked too slowly to take more paint (the 12 s rule).
+- **170c:** the bales pulled in by their twine, with a crease where the blocks meet and the cord sunk in it; the near straw in orange-gold strands on a deep warm umber.
+- **Trim 170c (`66f311e5`):** four cuts, brought up to dev with 170c.
+- **Trim 170d, six cuts:** noise taps in loops (`e4a39da3`, `5b5295bb`), the trough's pellet row compiled once and not twice (`afd35399`), a bale course's four seams in one call (`8cd5e6d3`), kennels-only forms of the sizes and numbers (`98cd6415`), and one set of registers for every drawing's field, 54 values down to 16 (`f2fa06d2`).
+
+170d against 170c as trimmed:
+- **Slots 8762 -> 8179, temps 58 -> 54** (optimised).
+- **Link against the hedge's program, the target x1.10: x1.23 -> x0.99**, paired over 28 rounds; dev's before the merge was x1.21. So the bales come in with the link shorter than it was without them (x0.84 of dev's).
+- **Under 12 s was not shown in seconds:** the machine was busy and every program linked at about four times its usual time. The ratios are what stands.
+- **No pixel moved:** 0 px over 8 in both rooms.
+- **Left out:** the value noise hashed four corners at once, and the bales' top drawn before their courses. Both matched on the CPU renderer and not on the GPU (183 px in the kennels; the builder's 113 in the washroom were that room's own flip, below).
+
+**Paired blind, unprimed, four judges, on 12-09: 8-0, net margin 10** (the kennels by 2, 1, 1, 2; the washroom by 1 from all). Today's build draws the judged kennels to the pixel and the washroom within 20 px (19 levels at most) in the same one of its two states, so the judging stands. The twine "bites into each bale so its top swells in pillowed sections" (judge 3), where the old ones read "as boxes painted with straw" (judge 1).
+
+**Named next:**
+- **the front faces, by all four:** "one horizontal flake stamp repeated on every face and every bale" (judge 2).
+- **the cut ends, by judges 1, 2 and 3:** "a dark brown smudge" (judge 1); lit, broken straw ends.
+- **the twine on the crown:** "a crease rather than a cord" (judge 1); the seams "a hard dark V" (judge 4); the dips deep enough to come "close to upholstered cushions" (judge 3).
+- **the loose straw:** "a scatter of same-length bright sticks" (judge 3); clumps and darker gaps (judges 2 and 3).
+- a contact shadow (all four): not done, by the standing rule.
+
+**Merged as `866ed3ee`**, verified on the base worktree 12-15: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. The kennels at 0 px against the branch, the foyer at 0 px against the last tip.
+
+**The washroom flips between two states, on any build:** 113 px, 84 levels at most, scattered along the bales' drawn edges and not to be seen at 2x. Captured in turn twice each, the branch and the merged build both came in both states, each within 0 px of an earlier capture of that state. Compare washroom captures against both before blaming a change.
