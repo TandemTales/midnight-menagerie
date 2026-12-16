@@ -22139,8 +22139,11 @@ void main(){
              the bark is laid across that width, so its ridges run on out into
              the root's top) */
           float fS = max(3.0*pS - 2.0, 0.0);
-          float kb171 = max(al, 0.0)/sqrt(max(rv2, 1e-6));
-          float Rk171 = 0.12 + 0.24*kb171*kb171;
+          /* (171l C: its left side "drops straight with no flare": as far on
+             the side away from a root as on the root's, and its near edge out
+             and in along the ground, no two bays of it alike) */
+          float kb171 = max(max(al, 0.0), (v.x < 0.0 ? 1.10 : 0.95)*abs(v.x))/sqrt(max(rv2, 1e-6));
+          float Rk171 = 0.12 + 0.24*kb171*kb171 + 0.07*sin(19.0*v.x + 40.0*sU.x);
           float dS = length(qT + pS*gS) - Rc*(1.0 + Rk171*fS*fS + 0.022*sin(13.0*pS + 4.0*qT.x));   // (its outline a little uneven, as bark is)
           float uC = step(dS, max(dR, 0.0));   // (171i buy-back: one step, the same choice)   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
           /* (ROUND 61 REPAIR 171l A -- 171k's judges, all four: the roots "start
@@ -22361,21 +22364,27 @@ void main(){
              oval parts them, and they close in behind it) */
           float nxe = k171x + (nx - k171x)*(1.0 - 0.85/max(kd171, 0.85));
           float fu = nxe*(7.0 + 0.6*nxe*nxe) + 0.60*sin(nxe*8.0 + 1.7);
+          /* (171l C: the left's furrows "thin vertical black lines that break into
+             steps": on the side turned from the moon each wanders further as it
+             climbs and is a pixel wider, its edges a pixel soft, and the finer
+             cracks between them leave off; and in the "plain" panels of the
+             rest there are more of those, each with its own lit edge) */
+          float sl171 = clamp(-1.8*nx - 0.1, 0.0, 1.0);
           float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9), ff = fract(fu);
           float fw171 = max(fwidth(fu), 1e-3);
-          float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3)));   // (where its furrow lies in the strip)
+          float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3) + 1.0*sl171));   // (where its furrow lies in the strip)
           float fd171 = (ff - fp171)/fw171;   // (pixels from it, toward the moon)
           bool bR = r171fS.x < 0.5;   // (171l A: on a root)
           float fo171 = clamp(5.0*(0.45 + 1.3*fract(hf*11.9) - abs(step(0.5, fract(hf*5.7)) - r171fS.w)), 0.0, 1.0)*clamp(5.0*kd171 - 5.0, 0.0, 1.0)*(bR ? clamp(hwP/fwP - 1.6, 0.0, 1.0) : 1.0);   // (how far it is open here)
-          float fh171 = fo171*(0.35 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
+          float fh171 = fo171*(0.35 + 0.30*sl171 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
           float fur = clamp(fh171 + 0.5 - abs(fd171), 0.0, 1.0)*fo171;
           /* (and in a wide ridge a finer crack or two, each its own length) */
           float gu171 = fu*2.0 + 0.5, hg171 = mmHash11(floor(gu171)*2.31 + 7.7);
           float gd171 = (fract(gu171) - 0.5 - 0.30*sin(40.0*hg171 + 3.0*r171fS.w))/(2.0*fw171);
-          float go171 = clamp(4.0*(0.32 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0)*(bR ? clamp(0.5*hwP/fwP - 1.2, 0.0, 1.0) : 1.0);
+          float go171 = clamp(4.0*(0.60 - 0.40*sl171 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0)*(bR ? clamp(0.5*hwP/fwP - 1.2, 0.0, 1.0) : 1.0);
           float fg171 = clamp(0.9 - abs(gd171), 0.0, 1.0)*go171;
           float un171 = bR ? 1.0 - 0.30*clamp(-2.0*lamR + 0.4, 0.0, 1.0) : 1.0;   // (171l A: its underside a step darker)
-          float fe171 = clamp(1.3 - abs(fd171 + fh171 + 1.0), 0.0, 1.0)*fo171;   // (the ridge's own edge, beside it, turned to the moon)
+          float fe171 = max(clamp(1.3 - abs(fd171 + fh171 + 1.0), 0.0, 1.0)*fo171, 0.8*clamp(1.2 - abs(gd171 + 1.2), 0.0, 1.0)*go171);   // (the ridge's own edge, beside it, turned to the moon)
           float hr171 = fract((fi + step(fp171, ff))*0.618 + 0.3);   // (each ridge its own)
           float pv = 1.09 + 0.30*hr171;
           /* (ROUND 61 REPAIR 171k A -- 171j's judges, all four: the pale cut
