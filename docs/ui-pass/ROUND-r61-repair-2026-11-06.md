@@ -7385,3 +7385,33 @@ Budget: 9165 -> 9157 slots, temps 48 -> 49. Link x1.019 of TIP's at the median o
 - the grey, colourless lower half of the hedge behind the statue (all four); the block ends still a straight vertical cut (all four); the trunks partly lost in leaf (judges 1, 3, 4); the walk's round pale clump, still "a stamp" (judge 4).
 
 **Merged as `17c2a1a0`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, hedge-maze 42 and 0, grounding PASS, steam-deck 6 and 0. The walk and the gate match the branch at 0 px over 8, the hedge room at 230 px of the wing's usual specks; foyer and the Heart's hearth 0 px against the last tip. **The fountain is a two-state room:** 2518 px from the branch's captures and 0 px from most of 165m's and 165n's, which show both states; compare it against both.
+
+## Repair 167o: the vinery's vines drawn as old wood, their ties turns of twine (4-0 over four judges, net margin 8; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167o.md`, from 167n's judges. Branch `ui/r61-repair167o`, three commits on `1599cb20`, all in gw23 (the vinery's wall) in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **The buy-back (`4a148c0a`):** the hanging baskets' lines, dead in this room, fenced out; the plants' deals computed once; a tendril's end curl a plain ring.
+- **A, the wood (`f43f26fd`):** arms with a gusset at the trunk, a narrowing width, a knuckle at each old spur, a slight bow and a slanting cut end; bark along them and up the trunks; the top edge lit, 1 px of umber inside the underside; broken stubs on the dead stocks.
+- **B, the ties (`a4bb6a6a`):** the pale blocks now two or three turns of twine with dark gaps, one lit point and some loose ends.
+- **C (parted wires, bolts) and D (more vine, moss in clumps) were built and dropped:** A+B+C linked at x1.053 and all four at x1.114. Kept in `D:/UILOOP/s22out/ev167o/dropped_C_D/`. The bolts cost about 6 slots, the hanging wires about 28.
+
+Measured, TIP -> 167o (actors and motes off):
+- **The wood's lit edge (p90):** bare stocks 212.7 -> 215.0, right vine 234.1 -> 236.1, left vines 105.7 -> 127.9. The bare stocks' mean fell 159.9 -> 145.1, by their bark and undersides.
+- **Bark against the wood between:** 150 to 174 on the bare stocks, 84 to 100 on the left vines; **on the right vine 194 to 187, so there it does not read darker.**
+- **Ties:** 79 -> 57, 15 -> 10 px each.
+- **The arms' taper does not show in the measured widths:** leaves, ties and trunks break up the runs.
+- **The dark line the wall's relief draws on the brick under some arms grew,** 106 -> 159 px under 45: a crease TIP had already.
+- **Controls:** foyer, palm and conservatory 0 px.
+
+Budget: gw23 3178 -> 3223 slots; link x1.011 of TIP's by the median of 60 rotated rounds (mean 1.009, standard error 0.011; an earlier 16-round run had 1.049). Its median was 5.75 s on a loaded machine, TIP's 5.65: under 4 s was not shown.
+
+**Paired blind, unprimed, four judges: 4-0, every vote by 2.** The bare stocks decided it: "an old pruned vine instead of a signpost" (judge 2), where TIP's are "flat tan strips like sawn planks" (judge 4).
+
+**Named next:**
+- **the long stems across the glass, by all four, first or second:** "still smooth flat tan ribbons" (judge 2): the same bark, knots and dark underside.
+- **the bleached right end, by all four:** "the wood, leaves and grapes there go chalky" (judge 2); the leaves "mint-white" (judge 4).
+- **the arms' ends and joints:** "still end square and meet it at a hard T" (judge 1); leaves, shoots and tendrils on the bare stocks (all four).
+- **more leaf, and unlike leaves:** "Most bays are empty brick and wire, the same star leaf repeats, and some leaf runs stop at a straight vertical cut" (judge 1): x 740 and x 965 on the glass (judge 3 the second), x 446 on the brick.
+- **the bark on the thinnest trunks** breaks them "into light and dark flecks" (judges 2 and 3; 1 and 4 the same), and it stops at the wall's coping on the tall left trunk (judges 1, 2, 4).
+- the black at the left wall's foot (judges 1, 3): another program, queued.
+
+**Merged as `91cd24c7`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, greenhouse 45 and 0, grounding PASS, steam-deck 6 and 0. The vinery, palm house, conservatory and foyer match the branch at 0 px over 8; the Heart's hearth 0 px against the last tip; the hedge walk 1153 px, inside its usual drift of specks.
