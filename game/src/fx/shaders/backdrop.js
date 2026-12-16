@@ -24220,21 +24220,34 @@ void main(){
        from the pattern or the quads under them. A tone steps where the
        grouping does, so it stands down to the middle there. In the Heart
        only (uBack92); the Nursery and the Study, this program's too, as
-       they were. */
+       they were.
+       REPAIR 169n B, 169m's four judges: "the far planks look as broad as
+       or broader than the middle ones"; "a visible change of scale across
+       the middle floor"; "still show sawtooth dark seams in the middle
+       band, where the clean far floor meets the old near floor"; "hard
+       black seams of nearly equal weight". 169m's groups ran from 3.2
+       pixels up to 6.5 and back. So now the seams a wider grouping drops
+       go out over the WHOLE of its octave, at the rate that holds the
+       mean distance between seams (by weight) even, and the grouping runs
+       a little slower than the perspective: from 5 pixels that distance
+       only narrows with the distance. It starts where a board is 7.5
+       pixels, each board on its own there, so the middle floor's seams are
+       drawn by distance too. And a seam's weight runs from a third to
+       whole, a third of them thin. */
     float lk169 = 1.0, dp169 = 1.0;                                       // (how much longer a joined board is; how much of its tone it shows)
     if (uBack92 > 0.0) {
       float bp = 0.19/max(mpp.x, 1e-5);                                   // (a board's width, in pixels)
-      m169 = clamp((4.9 - bp)*1.43, 0.0, 1.0);
-      float lv = log2(max(6.5/bp, 1.0)), N = exp2(floor(lv)), f = clamp(fract(lv)*2.222 - 1.222, 0.0, 1.0);   // (boards to a group; how far the next grouping has come in)
-      float k = floor(w.x/(0.19*N)), o = mod(k, 2.0);
+      m169 = clamp((7.5 - bp)*0.60, 0.0, 1.0);
+      float lv = 0.85*log2(max(5.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
+      float k = floor(w.x/(0.19*N) - 0.5), o = mod(k, 2.0);                // (169n B: the two seams nearest, whichever cells they start in -- a seam close to its cell's end was cut along the cell, a hard stepped edge: the sawtooth)
       vec2 b1 = 0.165 + 0.05*vec2(mmHash11(k*N*5.1 + uSeed), mmHash11((k + 1.0)*N*5.1 + uSeed));
-      vec2 d = (w.x - ceil(vec2(k, k + 1.0)*(0.19*N)/b1 - 1e-3)*b1)/mpp.x;
-      b1 = (1.0 - f*vec2(o, 1.0 - o))*(7.0*b1 - 0.505);
-      k -= step(d.x, 0.0);                                                // (the joined board this pixel is on)
+      vec2 k2 = vec2(k, k + 1.0)*(0.19*N), d = (w.x - min(ceil(k2/b1 - 1e-3)*b1, k2 + 0.19))/mpp.x;
+      b1 = (1.0 - f*vec2(o, 1.0 - o))*(0.40 + 0.60*clamp(b1*66.0 - 11.5, 0.0, 1.0));
+      k += step(0.0, d.y) - step(d.x, 0.0);                                                // (the joined board this pixel is on)
       vec2 sm = clamp(1.4 - abs(d), 0.0, 1.0)*b1, le = clamp(1.0 - abs(d - 1.9), 0.0, 1.0)*b1;
       g169F = vec2(max(sm.x, sm.y), max(le.x, le.y));
       dp169 = abs(2.0*m169 - 1.0);
-      if (m169 > 0.5) { lk169 = 2.0; dp169 *= abs(2.0*f - 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
+      if (m169 > 0.5) { lk169 = 1.55; dp169 *= min(3.0*abs(2.0*f - 1.0), 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
     }
 #endif
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
@@ -33526,6 +33539,12 @@ void main(){
        of line and a pixel of edge: one factor on the boards' own colour */
     col *= 1.0 + max(fz169, m169)*(1.0 - rr169)*(0.45*mix(clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w), g169F.y, m169)
                                      - lj169*0.38);
+    /* (round 61 repair 169n B: the far boards, "lighter and browner than the
+       red-orange near boards", in the near ones' hue at their own light) */
+    {
+      vec3 ho = col*mix(vec3(1.0), vec3(1.10, 0.86, 0.60), max(fz169, 0.6*m169)*(1.0 - rr169)*0.75);
+      col = ho*(mmLum(col)/max(mmLum(ho), 1e-5)*(1.0 + 0.06*m169*(1.0 - rr169)));
+    }
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
        there, where the wall over it takes 0.04, so the boards met the
