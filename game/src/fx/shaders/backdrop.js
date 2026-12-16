@@ -6056,6 +6056,52 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
   gr *= 0.3;
   return clamp(H/0.55, -1.0, 1.0);
 }
+/* ROUND 61 REPAIR 165w B: THE SIDE HEDGES IN THE SAME LEAF. 165v's judges, the
+   far hedges in pointed leaves and these not: the side walls "rows of rounded
+   clumps", "a different plant from the hedge across". So each cluster carries
+   165v's leaves, a cousin of yewLeaf165v for a wall that runs toward the eye:
+   nine laid one over another, q the pixel and pr the cluster's radius in
+   pixels, fanned FS165W radians either side of the light (ld, upper-left) so
+   their tips break the cluster's lit side and its underside keeps its shade;
+   LA165W px long where a cluster is small and growing LB165W of it past that,
+   so a near cluster is bigger leaves and never a hundred small ones; each
+   folded on its midrib, a bright edge on the half in the light, a thin dark
+   laid on the leaf behind. Returns cover, light, the front leaf's hash. The
+   loop kept a loop by a bound the compiler cannot see. Laid on the cluster's
+   OWN light and shade, which stay: its body between them GL165W of itself, a
+   leaf UL165W and up to VL165W over that by its light, its rim's light LL165W by
+   the leaf's; the cluster's outline past CB165W of its radius cut to its
+   leaves, the pocket it opens PB165W greener so no near-black is added; all of
+   it fading in from 2 to 4 px, so nothing far away sparkles.
+   Its colours -- the rust, the withered, the green -- are the cluster's still */
+#define FS165W 2.30
+#define LA165W 7.5
+#define LB165W 0.36
+#define PB165W 0.50
+#define GL165W 0.92
+#define UL165W 0.86
+#define VL165W 0.75
+#define CB165W 0.90
+#define LL165W 1.40
+vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
+  vec3 o = vec3(0.0, 0.0, h);
+  float Lm = min(0.95*pr, LA165W + LB165W*max(pr - LA165W, 0.0));
+  for (int k = 0; k < 9 + int(min(uGain, 0.0)); k++){
+    float fk = float(k);
+    float hk = fract(sin(fk*12.9 + h*157.0)*43.7), hj = fract(hk*17.3);
+    float an = 2.0 + FS165W*(2.0*fract(fk*0.618 + h*7.3) - 1.0) + 0.6*(hk - 0.5);
+    vec2 dk = vec2(cos(an), sin(an));
+    float Lk = Lm*(0.68 + 0.48*hj);
+    vec2 rk = q - dk*max((fk < 5.5 ? 1.08 : 0.72)*pr - Lk, 0.05*pr);
+    float uk = dot(rk, dk)/Lk, sk = dk.x*rk.y - dk.y*rk.x;
+    float ek = 0.30*Lk*4.0*uk*(1.0 - uk)*(1.40 - 0.80*min(uk, 1.0)) - abs(sk);
+    float nk = clamp(0.8*sk, -1.0, 1.0)*dot(vec2(-dk.y, dk.x), ld);
+    float lk = (0.60 + 0.50*hj)*(0.55 + 0.35*uk + 0.40*nk + 0.48*clamp(1.6 - ek, 0.0, 1.0)*max(nk, 0.0));
+    float cv = clamp(ek + 0.5, 0.0, 1.0);
+    o = mix(vec3(o.x, o.y*(1.0 - 0.80*clamp(ek + 1.8, 0.0, 1.0)), o.z), vec3(1.0, lk, hk), cv);
+  }
+  return o;
+}
 float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   lip = 0.0;
   gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0; gTf106P = 0.0; gTf106E = 0.0;
@@ -6153,7 +6199,13 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
            * (1.0 - (0.28 + 0.34*kF)*rim*smoothstep(0.0, -0.80, fq.y))
            * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li + lT)
            * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
-  tn = mix(0.30*(1.0 + 0.40*mh), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
+  // (repair 165w B: the cluster's leaves, over its own light)
+  vec3 lf165w = yewLeafW165w(co*apx, R*apx, cid, vec2(-0.45, 0.89));
+  float fl165w = smoothstep(2.0, 4.0, R*apx);
+  v *= mix(1.0, max(lf165w.x, clamp((CB165W - frr)*6.0, 0.0, 1.0)), fl165w);
+  tn *= mix(1.0, mix(GL165W, UL165W + VL165W*lf165w.y, lf165w.x), fl165w);
+  li *= mix(1.0, mix(0.6, LL165W*lf165w.y, lf165w.x), fl165w);
+  tn = mix(0.30*(1.0 + 0.40*mh)*(1.0 + PB165W*fl165w), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
      out from its lower margin, one in three -- only a pocket shows it */
   float th = fract(cid*29.3);
