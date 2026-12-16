@@ -21171,6 +21171,7 @@ vec2 mmHash212(vec2 a, vec2 b){
   vec2 d = vec2(dot(P.xyx, P.yxx + 33.33), dot(P.zwz, P.wzz + 33.33)), x = P.xz + d;
   return fract((x + (P.yw + d))*x);                    // mmHash21 at a and at b
 }
+vec2 mmHash112(vec2 p){ p = fract(p*0.1031); p *= p+33.33; p *= p+p; return fract(p); }   // (mmHash11, twice)
 #endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
@@ -21798,13 +21799,13 @@ void main(){
          squares, each placed and sized by its own square's hash, its edge
          crisp and ragged at a stride's and a hand's scale, the turf's last
          tufts standing over it and thinning toward its heart */
-      float pch = 0.5;
+      float pch = 0.5, hTf;
       {
         vec2 pq = vWorld.xz;
         const float PC = 2.4;
         vec2 pci = floor(pq/PC);
         vec2 ph = mmHash22(pci + 63.1);
-        float pk = mmHash21(pci + 12.9);
+        vec2 hT = mmHash212(pci + 12.9, floor(w*vec2(5.0, 3.2)) + 3.1); float pk = hT.x; hTf = hT.y;
         vec2 pr = vec2(0.50 + 0.45*ph.x, 0.32 + 0.28*ph.y);
         vec2 pcn = (pci + 0.5)*PC + (ph.yx - 0.5)*max(PC - 2.0*max(pr.x, pr.y) - 0.1, 0.0);
         float pd = length((pq - pcn)/pr) + 0.10*sin(pq.x*7.3 + pq.y*3.1 + pk*20.0) + 0.07*sin(pq.y*11.0 - pq.x*5.0);
@@ -21822,7 +21823,11 @@ void main(){
       vec2 tc = w * vec2(5.0, 3.2);
       vec2 ti = floor(tc);
       float tuft = (1.0 - smoothstep(0.16, 0.44, length(fract(tc) - 0.5 - (mmHash22(ti) - 0.5)*0.40)))
+#if MM_R25W == 4
+                 * step(0.35, hTf) * smoothstep(0.12, 0.03, mp);
+#else
                  * step(0.35, mmHash21(ti + 3.1)) * smoothstep(0.12, 0.03, mp);
+#endif
 #if MM_PAT == 14
       const float blade = 0.0;   // (repair 132 B: the patch's earth drawn, not a noise -- see there)
 #else
@@ -22370,7 +22375,9 @@ void main(){
              cracks between them leave off; and in the "plain" panels of the
              rest there are more of those, each with its own lit edge) */
           float sl171 = clamp(-1.8*nx - 0.1, 0.0, 1.0);
-          float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9), ff = fract(fu);
+          float gu171 = fu*2.0 + 0.5;
+          vec2 hG171 = mmHash112(vec2(floor(fu)*1.73 + 2.9, floor(gu171)*2.31 + 7.7));
+          float fi = floor(fu), hf = hG171.x, ff = fract(fu);
           float fw171 = max(fwidth(fu), 1e-3);
           float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3) + 1.0*sl171));   // (where its furrow lies in the strip)
           float fd171 = (ff - fp171)/fw171;   // (pixels from it, toward the moon)
@@ -22379,7 +22386,7 @@ void main(){
           float fh171 = fo171*(0.35 + 0.30*sl171 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
           float fur = clamp(fh171 + 0.5 - abs(fd171), 0.0, 1.0)*fo171;
           /* (and in a wide ridge a finer crack or two, each its own length) */
-          float gu171 = fu*2.0 + 0.5, hg171 = mmHash11(floor(gu171)*2.31 + 7.7);
+          float hg171 = hG171.y;
           float gd171 = (fract(gu171) - 0.5 - 0.30*sin(40.0*hg171 + 3.0*r171fS.w))/(2.0*fw171);
           float go171 = clamp(4.0*(0.60 - 0.40*sl171 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0)*(bR ? clamp(0.5*hwP/fwP - 1.2, 0.0, 1.0) : 1.0);
           float fg171 = clamp(0.9 - abs(gd171), 0.0, 1.0)*go171;
@@ -31697,14 +31704,22 @@ void main(){
   {
     vec2 gc = w * 3.4;
     vec2 gid = floor(gc);
+#if MM_R25W == 4
+    vec2 hD = mmHash212(gid + 11.7, floor(w*11.0) + 71.3); float gh = hD.x;
+#else
     float gh = mmHash21(gid + 11.7);
+#endif
     vec2 goff = mmHash22(gid + 5.3);
     float gr = max(mp * 1.1, 0.010) * 3.4;          // about a pixel across
     float speck = (1.0 - smoothstep(gr*0.4, gr, length(fract(gc) - clamp(goff, 0.2, 0.8))))
                 * smoothstep(0.86, 0.995, gh);
     // a second, finer scatter of dust that only shows in the pools
     vec2 dc = w * 11.0;
+#if MM_R25W == 4
+    float dust = smoothstep(0.93, 1.0, hD.y)
+#else
     float dust = smoothstep(0.93, 1.0, mmHash21(floor(dc) + 71.3))
+#endif
                * (1.0 - smoothstep(0.0, max(mp*11.0, 0.35), length(fract(dc) - 0.5)));
 #if MM_PAT == 13
     /* (round 61 repair 107: not on the maze's drawn turf -- a crumb a pixel
