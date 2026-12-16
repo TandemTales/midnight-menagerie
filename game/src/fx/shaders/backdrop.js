@@ -480,6 +480,23 @@ uniform vec3  uLightCol[5];
 uniform vec3  uCamera;
 varying vec2  vUv;
 varying vec3  vWorld;
+#if MM_R25W == 0 && MM_ROOMS < 2
+/* (ROUND 61 REPAIR 169n part 0, the link: what these four programs, the
+   Heart's alone, are always told, folded into them, pixel for pixel the
+   same. The paper: Backdrop.applyPalette picks it off the region's label,
+   and the Heart's is kind 0 at 0.92 m, so the other two papers' figures
+   never drew. The doorway: no kind of the Heart's moves it, uDoorX 0 on
+   every wall. The quieted balusters are the Foyer's fight's, uQuiet 0.
+   And its one stair is the single flight, uSubjMode 1 on the wall that
+   carries it, the only one where it is read. Below, the cornice's members
+   and the cove over uCeil, where the flat ceiling stands at that height
+   and hides them, are not compiled either) */
+#define uDamKind 0.0
+#define uDamCell 0.92
+#define uDoorX 0.0
+#define uQuiet 0.0
+#define uSubjMode 1.0
+#endif
 
 /* THE PRINCIPAL DOORWAY. BRIEF-r9 item 1: a hall's principal door is 2.4-3.0 m
    tall. Round 8's opening was 2.10 m wide and 3.35 m to the crown of its arch,
@@ -14646,6 +14663,7 @@ float wallH(vec2 q, out float occ){
     h += smoothstep(ec-0.86, ec-0.78, q.y) * smoothstep(ec-0.20, ec-0.30, q.y) * 0.42;  // frieze
     h += smoothstep(ec-0.34, ec-0.27, q.y) * smoothstep(ec-0.06, ec-0.14, q.y) * 0.78;  // bed mould
     h += smoothstep(ec-0.10, ec-0.02, q.y) * smoothstep(ec+0.22, ec+0.12, q.y) * 1.24;  // corona
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (repair 169n part 0: over the Heart's ceiling) */
     h += smoothstep(ec+0.18, ec+0.26, q.y) * smoothstep(ec+0.46, ec+0.34, q.y) * 0.92;  // cyma
     /* ...AND THE COVE ABOVE IT, which is where a room TURNS into its ceiling.
        Without it the wall stops at a line and the rest of the frame is a lid.
@@ -14657,6 +14675,7 @@ float wallH(vec2 q, out float occ){
     h += cv * 0.70;
     h -= cv * (1.0 - smoothstep(0.04, 0.16, abs(mod(q.x + uSeed*0.7 + 1.30, 2.60) - 1.30))) * 0.95;
     h += smoothstep(ec+0.34, ec+0.42, q.y) * smoothstep(ec+0.56, ec+0.48, q.y) * 0.55;  // its bead
+#endif
 #if !(MM_R25W == 0 && MM_ROOMS == 1)
     /* Framed portraits, hung IN a panel and not across two. Their repeat used
        to be 6.2 m against the panels' 2.6, so a frame landed on a stile as
@@ -19379,7 +19398,10 @@ void main(){
        is either a void with a cornice invisible in it (0.10) or a pale grey
        lid over the room (0.34, tried, and it read as fog). */
     float crush = mix(1.0, 0.30, smoothstep(uCeil - 0.10, uCeil + 1.10, q.y))
-                * mix(1.0, 0.37, smoothstep(uCeil + 1.10, uCeil + 3.00, q.y));
+#if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (repair 169n part 0) */
+                * mix(1.0, 0.37, smoothstep(uCeil + 1.10, uCeil + 3.00, q.y))
+#endif
+                ;
     /* ROUND 18 (FOLIUM's): the glasshouse's roof is PITCHED now
        (Backdrop._room), so the end wall runs on up into the GABLE under it --
        and a glasshouse's gable is glass like the rest of its end, with the
