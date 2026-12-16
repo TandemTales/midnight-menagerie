@@ -21709,6 +21709,17 @@ float mmFbm3R(vec2 p){
   return s;
 }
 #define mmFbm3 mmFbm3R
+#if MM_R25W == 4
+/* (ROUND 61 REPAIR 171l part 0, the link: and the churchyard's single taps of
+   it the same way at the lawn's swathes and the rank grass -- the canvas
+   tooth's own left as it is -- and its lone hashes taken two at a time) */
+vec2 mmHash212(vec2 a, vec2 b){
+  vec4 P = fract(vec4(a, b)*0.1031);
+  vec2 d = vec2(dot(P.xyx, P.yxx + 33.33), dot(P.zwz, P.wzz + 33.33)), x = P.xz + d;
+  return fract((x + (P.yw + d))*x);                    // mmHash21 at a and at b
+}
+vec2 mmHash112(vec2 p){ p = fract(p*0.1031); p *= p+33.33; p *= p+p; return fract(p); }   // (mmHash11, twice)
+#endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
@@ -22337,13 +22348,13 @@ void main(){
          squares, each placed and sized by its own square's hash, its edge
          crisp and ragged at a stride's and a hand's scale, the turf's last
          tufts standing over it and thinning toward its heart */
-      float pch = 0.5;
+      float pch = 0.5, hTf;
       {
         vec2 pq = vWorld.xz;
         const float PC = 2.4;
         vec2 pci = floor(pq/PC);
         vec2 ph = mmHash22(pci + 63.1);
-        float pk = mmHash21(pci + 12.9);
+        vec2 hT = mmHash212(pci + 12.9, floor(w*vec2(5.0, 3.2)) + 3.1); float pk = hT.x; hTf = hT.y;
         vec2 pr = vec2(0.50 + 0.45*ph.x, 0.32 + 0.28*ph.y);
         vec2 pcn = (pci + 0.5)*PC + (ph.yx - 0.5)*max(PC - 2.0*max(pr.x, pr.y) - 0.1, 0.0);
         float pd = length((pq - pcn)/pr) + 0.10*sin(pq.x*7.3 + pq.y*3.1 + pk*20.0) + 0.07*sin(pq.y*11.0 - pq.x*5.0);
@@ -22361,7 +22372,11 @@ void main(){
       vec2 tc = w * vec2(5.0, 3.2);
       vec2 ti = floor(tc);
       float tuft = (1.0 - smoothstep(0.16, 0.44, length(fract(tc) - 0.5 - (mmHash22(ti) - 0.5)*0.40)))
+#if MM_R25W == 4
+                 * step(0.35, hTf) * smoothstep(0.12, 0.03, mp);
+#else
                  * step(0.35, mmHash21(ti + 3.1)) * smoothstep(0.12, 0.03, mp);
+#endif
 #if MM_PAT == 14
       const float blade = 0.0;   // (repair 132 B: the patch's earth drawn, not a noise -- see there)
 #else
@@ -22383,7 +22398,11 @@ void main(){
         vec2 gc = w*vec2(1.0/0.075, 1.0/0.21);
         vec2 gi = floor(gc);
         vec2 gf = fract(gc) - 0.5;
+#if MM_R25W == 4
+        vec2 hP = mmHash212(gi + 5.3, gi + 1.7); float h1 = hP.x, h2 = hP.y;
+#else
         float h1 = mmHash21(gi + 5.3), h2 = mmHash21(gi + 1.7);
+#endif
         float sx = (gf.x - (h1 - 0.5)*0.55 - (gf.y + 0.5)*(h2 - 0.5)*0.9)*0.075;
         float tip = gf.y + 0.5;                                  // 0 at its root, 1 at its tip
         float wB = 0.0075*(1.0 - 0.85*tip);
@@ -22441,11 +22460,11 @@ void main(){
              between the blades only, and dealt after the tufts, so nothing
              of it is carried through their loop) */
           vec2 sbq = vWorld.xz/0.8;
-          float sk = mmHash21(floor(sbq) + 41.7);
+          vec2 stq = vWorld.xz/0.035, hS = mmHash212(floor(sbq) + 41.7, floor(stq) + 5.1);
+          float sk = hS.x;
           vec2 sbc = (fract(sbq) - 0.5 - (vec2(sk, fract(sk*5.7)) - 0.5)*0.30)/vec2(0.30 + 0.10*sk, 0.24 + 0.08*fract(sk*3.3));
           float pM = clamp((1.0 - length(sbc) - 0.10*sin(vWorld.x*17.0 + vWorld.z*11.0 + sk*30.0))/max(mpp.x*4.0, 0.02) + 0.5, 0.0, 1.0)*(1.0 - r122Br);
-          vec2 stq = vWorld.xz/0.035;
-          float sth = mmHash21(floor(stq) + 5.1);
+          float sth = hS.y;
           float stp = clamp((0.0042 - length(fract(stq) - 0.5 - (fract(sth*vec2(7.13, 3.71)) - 0.5)*0.6)*0.035)/mpp.x + 0.5, 0.0, 1.0)*step(0.70, sth)*smoothstep(0.011, 0.006, mpp.x);
           vec3 gT = mix(mix(vec3(1.0), vec3(0.80, 1.00, 0.92)*1.04*(1.0 + 0.90*stp), pM*step(sk, 0.40)), vec3(1.12, 0.94, 0.70)*0.90, pM*step(0.70, sk));
           r171Tv = mix(vec3(0.91 - 0.10*r122Br)*mix(1.0, 0.80, smoothstep(0.010, 0.030, mpp.x))*vec3(1.00, 1.06, 0.84)*gT, vec3(0.32 + (0.80 + 2.60*tf.y)*tf.y), tf.x);   // (171c C: in its patch's colour; and 0.85 -> 0.91, so the taller tufts' dark roots (171c A) never take the floor back toward black)
@@ -22462,7 +22481,11 @@ void main(){
         /* (round 31 graft, the frame budget: one tap for the swathes, not an
            fbm, and the long-grass bands wander by a sine -- four noise taps on
            every pixel of the lawn were most of the yard's new cost) */
+#if MM_R25W == 4
+        float sw = mmNoiseR(w*vec2(0.10, 0.16) + uSeed*2.3);
+#else
         float sw = mmNoise(w*vec2(0.10, 0.16) + uSeed*2.3);
+#endif
         r44Sw = sw;   // (round 44 graft: the leaf drifts lie in the swathes -- one tap for both)
         pat += (sw - 0.5)*0.56*(1.0 - earth*0.5);   // (round 35 graft, SODALITE's: the swathes a stop apart, 0.40 -> 0.56)
         float rowB = 0.5 + 0.5*sin(w.y*0.62 + 1.3*sin(w.x*0.23 + w.y*0.07 + uSeed));
@@ -22564,14 +22587,14 @@ void main(){
              stump and roots -- drawn in its own metres, a size-1 stump's,
              so a smaller one is the same tree felled younger) */
           vec2 eXs = vec2(-uNearFwd.y, uNearFwd.x);
-          vec2 dA = uStump171[0].xy - uCamera.xz, dB = uStump171[1].xy - uCamera.xz;
-          vec2 vA = vec2(cY, aY) - vec2(dot(dA, eXs), dot(dA, uNearFwd)), vB = vec2(cY, aY) - vec2(dot(dB, eXs), dot(dB, uNearFwd));
-          float t = step(dot(vB, vB)*uStump171[0].z*uStump171[0].z, dot(vA, vA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it)
+          vec2 dA = vWorld.xz - uStump171[0].xy, dB = vWorld.xz - uStump171[1].xy;
+          float t = step(dot(dB, dB)*uStump171[0].z*uStump171[0].z, dot(dA, dA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it -- 171l part 0: told apart in the world's own metres, and the nearer alone turned into the eye's)
           bool tB = t > 0.5;   // (171g E0, the budget: each of these a choice, not a mix -- t is 0 or 1)
           vec4 sU = tB ? uStump171[1] : uStump171[0];
           float sz = max(sU.z, 1e-3);
           float mr = sign(sU.w);                       // (which way its fan is turned)
-          vec2 v = (tB ? vB : vA)/sz;                  // (its own metres: across, ahead -- from its heart)
+          vec2 dN = tB ? dB : dA;
+          vec2 v = vec2(dot(dN, eXs), dot(dN, uNearFwd))/sz;                  // (its own metres: across, ahead -- from its heart)
           vec2 cs = tB ? uStump171[2].zw : uStump171[2].xy;
           vec2 vr = vec2(cs.x*v.x + cs.y*v.y, cs.x*v.y - cs.y*v.x);   // (...in its fan's own frame, turned where it was stood)
           float rv2 = dot(v, v);
@@ -22615,10 +22638,10 @@ void main(){
              clear of the foot -- twice as deep on the outer two, whose bow
              lies away from the eye and is foreshortened on the screen) */
           float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL
-                    - 0.040*(1.0 + abs(s1 + s4 - 1.0))*sin(12.0*a + 6.283*hk)*clamp(8.0*a - 2.16, 0.0, 1.0);
+                    - 0.040*(1.0 + abs(s1 + s4 - 1.0))*(sin(12.0*a + 6.283*hk) + 0.45*a*iL*sin(21.0*a + 4.0*hk))*clamp(8.0*a - 2.16, 0.0, 1.0);   // (171l A: and a quicker, smaller bend toward its end -- the gate's right one ran out as "a straight, stiff spike")
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
-          float fl = max(1.0 - (a - 0.30)/0.35, 0.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
+          float fl = clamp(1.0 - (a - 0.30)/0.35, 0.0, 1.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
           /* (ROUND 61 REPAIR 171j C -- 171i's judges: the roots "1 px dark
              lines that fade into the very dark lawn", "roots that read as
              roots, thicker near the trunk". Half again as thick where it
@@ -22670,27 +22693,46 @@ void main(){
              the bark is laid across that width, so its ridges run on out into
              the root's top) */
           float fS = max(3.0*pS - 2.0, 0.0);
-          float kb171 = max(al, 0.0)/sqrt(max(rv2, 1e-6));
-          float Rk171 = 0.12 + 0.24*kb171*kb171;
+          /* (171l C: its left side "drops straight with no flare": as far on
+             the side away from a root as on the root's, and its near edge out
+             and in along the ground, no two bays of it alike) */
+          float kb171 = max(max(al, 0.0), (v.x < 0.0 ? 1.10 : 0.95)*abs(v.x))/sqrt(max(rv2, 1e-6));
+          float Rk171 = 0.12 + 0.24*kb171*kb171 + 0.07*sin(19.0*v.x + 40.0*sU.x);
           float dS = length(qT + pS*gS) - Rc*(1.0 + Rk171*fS*fS + 0.022*sin(13.0*pS + 4.0*qT.x));   // (its outline a little uneven, as bark is)
           float uC = step(dS, max(dR, 0.0));   // (171i buy-back: one step, the same choice)   // (the stump over its roots -- 171f C: and over any root behind it, where its bark side stands up in front of that root's turf)
-          if (min(dR, dS) < abs(sP) - hwP + 9.0*(1.0 - onP)) {
+          /* (ROUND 61 REPAIR 171l A -- 171k's judges, all four: the roots "start
+             as separate flat brown pieces beside the stump", want to "truly
+             join the trunk, at the same width and lighting, without gaps".
+             The crotch between the trunk's foot and a root's edge filled to a
+             curve, as a buttress runs out of a trunk: the two outlines eased
+             into one, the further down the trunk the wider) */
+          float kj171 = 0.17*clamp(2.6*pS - 1.0, 0.0, 1.0) + 1e-4;
+          float jn171 = max(kj171 - abs(dR - dS), 0.0); jn171 *= 0.25*jn171/kj171;
+          if (min(dR, dS) - jn171 < abs(sP) - hwP + 9.0*(1.0 - onP)) {
             bool bC = uC > 0.5;
-            sP = (bC ? dS + Rc : off)*sz; hwP = (bC ? Rc : wd)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
+            sP = (bC ? dS + Rc : (off < 0.0 ? -dR - wd : dR + wd))*sz; hwP = ((bC ? Rc : wd) + jn171)*sz; onP = 1.0; uP = a*sz + 7.0*fk + 31.0*t; rt171 = 1.0;
             /* (171f C: which way its x = 1 side faces the moon, ahead and a
                little right of the eye: its lit edge on that side alone) */
-            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 1.4 + 3.0*sz : 0.0);
-            /* (171h B: and it DIVES -- under the turf for a hand's
-               length past its fork, or halfway along the fork, and up again;
-               its end gone under for good over its last seventh) */
-            r171fK = bC ? 0.0 : max(clamp(1.0 + (uB ? 12.5 : 6.67)*iL*(a - (uB ? af + LB : L)), 0.0, 1.0),
-                                    clamp(2.5 - 40.0*abs(a - (uB ? af + 0.45*LB : L*(0.62 + 0.04*hk))), 0.0, 1.0));   // (171g B: over its last third -- 171h B: its last seventh, and the dive)
+            /* (171l A: z on a root how far the moon lights its top -- as the
+               trunk's own side there does where it leaves it, its own from a
+               step out on) */
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 2.8 + 3.3*sz : mix(v.x > 0.0 ? 0.65 : 0.10, 0.34, clamp(2.6*a - 0.9, 0.0, 1.0)));
+            if (bC) r171eX.y = clamp(40.0*dR, 0.0, 1.0);   // (...and y on the trunk 0 where a root stands behind its edge: no keyline between the two)
+            /* (171h B: and it DIVES: its end gone under for good over its last
+               seventh -- 171l A: and only there; the dive half way along each
+               one was the break, "breaks off in the grass", all four judges) */
+            r171fK = bC ? 0.0 : clamp(1.0 + (uB ? 16.0 : 9.0)*iL*(a - (uB ? af + LB : L)), 0.0, 1.0);
             /* where the ray goes into its bark side, if under the cut */
             float bq = dot(v, dv), aq = max(dot(dv, dv), 1e-6);
             float yh = (-bq + sqrt(max(bq*bq - aq*(rv2 - Rc*Rc), 0.0)))/aq;
             float qq = length(qT);
             float fz171 = max(1.0 - 3.0*yh/Hs, 0.0);   // (...and how far its foot is spread at that height)
-            r171fS = vec4(uC, qq <= Rc || qT.y > 0.0 ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/(Rc*(1.0 + Rk171*fz171*fz171)), clamp(yh/Hs, 0.0, 1.0));
+            /* (171l A: a root's bark is the trunk's: z across it in the trunk's
+               own measure, from its upper edge, where the trunk's outline runs
+               out along it, so its ridges run on from the trunk's and drop out
+               one by one at its lower edge as it narrows; w at the foot) */
+            if (!bC) r171fS = vec4(0.0, 3.0, (v.x > 0.0 ? 1.0 : -1.0)*(1.0 - (wd - (r171eX.y > 0.0 ? off : -off))/Rc + 0.10*sin(9.0*a + 6.0*hk)), 0.0);
+            else r171fS = vec4(uC, qq <= Rc || qT.y > 0.0 ? qq/Rc : 3.0, (v.x + min(yh, Hs)*dv.x)/(Rc*(1.0 + Rk171*fz171*fz171)), clamp(yh/Hs, 0.0, 1.0));
             r171fQ = qT;
             r171iN = fract(dot(sU.xy, vec2(0.731, 1.379)));
           }
@@ -22700,7 +22742,7 @@ void main(){
         float dyS = dFdy(sP);
         float nS = dyS > 0.0 ? -1.0 : 1.0;   // (repair 171 buy-back: the side of it toward the eye -- lower in the picture -- off its derivative, not each way's own slope)
         float brk = sin(w.x*3.1 + 1.0)*sin(w.y*2.3 + 0.4) + 0.35*sin(w.x*7.3 + w.y*5.1) + 0.55;
-        float fwP = max((abs(dFdx(sP)) + abs(dyS))*0.75, 1e-4);   // (repair 171 buy-back: the way's one derivative -- its overhang, ruts and stones take their pixel from it)
+        float fwP = clamp(fwidth(pP)*0.75, 1e-4, mpp.x + mpp.y);   // (repair 171 buy-back: the way's one derivative -- its overhang, ruts and stones take their pixel from it)
         float trod = clamp(0.5 - pP/fwP, 0.0, 1.0)*onP*wkP
                    * clamp(0.5 + max(brk, 2.0*rt171)/max(mp*4.0, 1e-4), 0.0, 1.0);   // broken where the grass comes back, an edge there too (its pixel from its own sines' slope; 171e A: never a root -- it runs whole from its crown)
         /* (ROUND 61 REPAIR 171j A -- 171i's judges: "a ragged, splintered cut
@@ -22743,7 +22785,7 @@ void main(){
            thin lit edge, so they read as roots running into the turf". Over
            its last metre (about its last third) a root goes under: its bark and its soil eased into
            the lawn's own, the tufts standing over it there) */
-        trod *= 1.0 - 0.80*r171fK;
+        trod *= 1.0 - r171fK;   // (171l A: all of it, its last hair no more left lying on the grass)
         /* (ROUND 61 REPAIR 171g A: the stump's foot INTO the lawn -- its
            bark's last three pixels eased into the turf's own colour, and the
            grass standing over its foot at a few points round it, a blade's
@@ -22751,7 +22793,8 @@ void main(){
         {
           float pxI = -0.75*pP/fwP;   // (pixels in from its edge)
           float ftH = 7.0*max(sin(r171fS.z*17.0 + 1.3)*sin(r171fS.z*7.3 + 0.4) - 0.25, 0.0);   // (a tuft's height there, pixels)
-          trod *= 1.0 - r171fS.x*clamp(1.0 - 4.0*r171fS.w, 0.0, 1.0)*max(clamp(ftH - pxI + 0.5, 0.0, 1.0), 0.65*clamp(1.0 - pxI/3.0, 0.0, 1.0));
+          trod *= 1.0 - r171fS.x*r171eX.y*clamp(1.0 - 4.0*r171fS.w, 0.0, 1.0)*max(   // (171l A: none where a root leaves it)
+            clamp(ftH - pxI + 0.5, 0.0, 1.0), 0.65*clamp(1.0 - pxI/3.0, 0.0, 1.0));
         }
         float trodW = trod;
         trod *= 1.0 - ov;
@@ -22784,23 +22827,11 @@ void main(){
            in runs along it and on a crown's top, the lit pixel a warm grey-brown) */
         float sR = clamp(r171eX.x, -1.0, 1.0);
         float lamR = sR*0.78*r171eX.y + 0.62*(1.0 - sR*sR);
-        float hiR = clamp(1.25 - (1.0 - sR*sign(r171eX.y))*hwP/fwP, 0.0, 1.0)*smoothstep(0.04, 0.28, abs(r171eX.y));   // (171f C: one pixel along the edge that faces the moon, none down its middle)
         float msR = clamp(lamR*6.0 - 3.8, 0.0, 1.0)*clamp(5.0*abs(fract(uP*0.46) - 0.5) - 0.9, 0.0, 1.0);
-        /* (ROUND 61 REPAIR 171i B -- 171h's judges: the roots "should take the
-           same warm wood value as the stump"; in the yard 171g's "read better".
-           A root is the stump's own wood: its body the bark's red-umber at the
-           bark's value -- lifted, never under what it was -- turned from the
-           moon a step under it, and the bark's warm lit ridge along the edge
-           that faces the moon) */
-        /* (ROUND 61 REPAIR 171k C -- 171j's judges: a root "a flat brown
-           cut-out shape", "a lit top edge, a darker underside, its grain along
-           it". Modelled round -- its crown over 171i's value, the side turned
-           from the moon a deeper red -- with two furrows wandering along it,
-           the trunk's own line, wherever it is wide enough to hold them) */
-        float hp171 = hwP/fwP;   // (its half width, pixels)
-        float vR171 = clamp(1.1*lamR + 0.10, 0.0, 1.0);
-        float gr171 = max(clamp(0.9 - hp171*abs(sR - 0.40 - 0.24*sin(uP*8.0 + 2.0)), 0.0, 1.0), clamp(0.9 - hp171*abs(sR + 0.28 - 0.26*sin(uP*6.0)), 0.0, 1.0))*clamp(hp171 - 1.8, 0.0, 1.0);
-        r171eH = mix(mix(vec3(0.0350, 0.0232, 0.0130), vec3(0.017, 0.022, 0.010), msR)*(0.70 + 0.55*vR171)*mix(vec3(1.0, 0.86, 0.70), vec3(1.0), vR171)*(1.0 - 0.42*gr171), vec3(0.0530, 0.0366, 0.0214), hiR);   // (171f C: its body a step toward the bark -- 171k C: and its lit edge over it)
+        /* (ROUND 61 REPAIR 171l A: its paint -- 171i B's red-umber, 171k C's
+           round modelling, its furrows and its lit edge -- is the trunk's own
+           bark now, below: the same ridges, the same lit edges, the moon by how
+           its own round faces it) */
         /* (ROUND 61 REPAIR 171f A: THE STUMP IN WOOD. Its cut top an
            ellipse of wood, never stone-grey: warm pale grey-brown out at its
            lit edge, umber toward its heart, its rings each a dark pixel; under
@@ -22824,7 +22855,18 @@ void main(){
              which way out they lie -- smooth, by its own hash, never noise;
              three to five, as its size gives it; each fainter where the cut
              is seen so slantwise that they crowd, or they would dim it) */
-          float rg = rr*(1.0 + 0.06*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
+          /* (ROUND 61 REPAIR 171l B -- 171k's judges: "two or three clean ovals
+             like a target", "the innermost ring is still a small rectangle,
+             the ring gaps line up at the back"; "finer uneven rings, radial
+             cracks". Twice as many, nested round a pith that lies off the
+             cut's middle, the innermost its own small oval; close together in
+             some years and wide in others; each thinning out and broken on a
+             side of its own, a golden turn from the last one's; and where they
+             crowd under two pixels, fading, never a moire) */
+          vec2 hq171 = r171fQ/0.27 - 0.20*(1.0 - rr)*vec2(cos(6.283*r171iN), sin(6.283*r171iN));
+          float rg = length(hq171)*(1.0 + 0.05*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
+          float ug171 = r171eX.z*rg + 0.32*sin(1.9*r171eX.z*rg + 6.283*r171iN) + 0.25;
+          float gi171 = floor(ug171);
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
              "warm, evenly lit tan reads as pasted on", "take the same cold
              moonlight ... as the headstones beside it", "lit noticeably
@@ -22840,13 +22882,16 @@ void main(){
              a paler raw umber -- each at the value it had or over, never
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
-          float rs171 = 0.27/(max(r171eX.z, 1.0)*fwQ);   // (171j B: pixels from ring to ring)
+          float rs171 = 1.0/max(fwidth(ug171), 1e-3);   // (171j B: pixels from ring to ring)
+          float gb171 = dot(dn, vec2(cos(2.4*gi171 + 9.0*r171iN), sin(2.4*gi171 + 9.0*r171iN)));   // (which way round its break lies)
+          float ck171 = mod(floor(ka) - floor(16.0*r171iN), 16.0);   // (171l B: the cut's three checks, by their sixteenth)
           vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0494, 0.0395, 0.0265), smoothstep(0.30, 0.75, rr))
-                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(min(1.2, 0.50*rs171) - 1.4*abs(fract(rg*r171eX.z) - 0.5)*rs171, 0.0, 1.0),
-                    /* (171j B: and its CHECKS -- a fine dark crack straight out from
-                       near the pith down the middle of a sixteenth its hash picks,
-                       each its own length, opening a little as it goes) */
-                         step(0.74, fract(hL*7.3))*step(0.10, rr)*step(rr, 0.50 + 0.45*fract(hL*3.1))*clamp(0.30 + 0.70*rr - abs(fract(ka) - 0.5)*0.39*qL/fwQ, 0.0, 1.0)));
+                    *1.15*mix(vec3(1.0), vec3(0.30, 0.235, 0.18), max(clamp(min(1.25, 0.70*rs171 - 0.10) - 1.4*abs(fract(ug171) - 0.5)*rs171, 0.0, 1.0)*clamp(5.6 - 5.6*gb171, 0.0, 1.0)*(0.70 + 0.30*fract(gi171*0.618 + r171iN)),
+                    /* (171j B: and its CHECKS -- a fine dark crack straight out
+                       from the pith, opening a little as it goes -- 171l B:
+                       three, at uneven turns, the first nearly to the bark,
+                       the others half and two thirds of the way) */
+                         step(rr, ck171 < 0.5 ? 0.90 : (ck171 == 5.0 ? 0.52 : (ck171 == 11.0 ? 0.68 : 0.0)))*clamp(0.42 + 0.75*rr - abs(fract(ka) - 0.5 + 0.10*sin(9.0*rr + 5.0*r171iN))*0.39*qL/fwQ, 0.0, 1.0)));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
              a few of them low on its moon side) */
@@ -22873,19 +22918,29 @@ void main(){
              oval parts them, and they close in behind it) */
           float nxe = k171x + (nx - k171x)*(1.0 - 0.85/max(kd171, 0.85));
           float fu = nxe*(7.0 + 0.6*nxe*nxe) + 0.60*sin(nxe*8.0 + 1.7);
-          float fi = floor(fu), hf = mmHash11(fi*1.73 + 2.9), ff = fract(fu);
+          /* (171l C: the left's furrows "thin vertical black lines that break into
+             steps": on the side turned from the moon each wanders further as it
+             climbs and is a pixel wider, its edges a pixel soft, and the finer
+             cracks between them leave off; and in the "plain" panels of the
+             rest there are more of those, each with its own lit edge) */
+          float sl171 = clamp(-1.8*nx - 0.1, 0.0, 1.0);
+          float gu171 = fu*2.0 + 0.5;
+          vec2 hG171 = mmHash112(vec2(floor(fu)*1.73 + 2.9, floor(gu171)*2.31 + 7.7));
+          float fi = floor(fu), hf = hG171.x, ff = fract(fu);
           float fw171 = max(fwidth(fu), 1e-3);
-          float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3)));   // (where its furrow lies in the strip)
+          float fp171 = 0.5 + 0.42*sin(43.0*hf + r171fS.w*(1.0 + 3.5*fract(hf*3.3) + 1.0*sl171));   // (where its furrow lies in the strip)
           float fd171 = (ff - fp171)/fw171;   // (pixels from it, toward the moon)
-          float fo171 = clamp(5.0*(0.45 + 1.3*fract(hf*11.9) - abs(step(0.5, fract(hf*5.7)) - r171fS.w)), 0.0, 1.0)*clamp(5.0*kd171 - 5.0, 0.0, 1.0);   // (how far it is open here)
-          float fh171 = fo171*(0.35 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
+          bool bR = r171fS.x < 0.5;   // (171l A: on a root)
+          float fo171 = clamp(5.0*(0.45 + 1.3*fract(hf*11.9) - abs(step(0.5, fract(hf*5.7)) - r171fS.w)), 0.0, 1.0)*clamp(5.0*kd171 - 5.0, 0.0, 1.0)*(bR ? clamp(hwP/fwP - 1.6, 0.0, 1.0) : 1.0);   // (how far it is open here)
+          float fh171 = fo171*(0.35 + 0.30*sl171 + min((0.06 + 0.10*fract(hf*4.1))/fw171, 0.9));   // (its half width, pixels)
           float fur = clamp(fh171 + 0.5 - abs(fd171), 0.0, 1.0)*fo171;
           /* (and in a wide ridge a finer crack or two, each its own length) */
-          float gu171 = fu*2.0 + 0.5, hg171 = mmHash11(floor(gu171)*2.31 + 7.7);
+          float hg171 = hG171.y;
           float gd171 = (fract(gu171) - 0.5 - 0.30*sin(40.0*hg171 + 3.0*r171fS.w))/(2.0*fw171);
-          float go171 = clamp(4.0*(0.32 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0);
+          float go171 = clamp(4.0*(0.60 - 0.40*sl171 + 0.9*fract(hg171*7.7) - abs(fract(hg171*3.9) - r171fS.w)), 0.0, 1.0)*clamp(0.6*abs(fd171) - 1.0, 0.0, 1.0)*(bR ? clamp(0.5*hwP/fwP - 1.2, 0.0, 1.0) : 1.0);
           float fg171 = clamp(0.9 - abs(gd171), 0.0, 1.0)*go171;
-          float fe171 = clamp(1.3 - abs(fd171 + fh171 + 1.0), 0.0, 1.0)*fo171;   // (the ridge's own edge, beside it, turned to the moon)
+          float un171 = bR ? 1.0 - 0.30*clamp(-2.0*lamR + 0.4, 0.0, 1.0) : 1.0;   // (171l A: its underside a step darker)
+          float fe171 = max(clamp(1.3 - abs(fd171 + fh171 + 1.0), 0.0, 1.0)*fo171, 0.8*clamp(1.2 - abs(gd171 + 1.2), 0.0, 1.0)*go171);   // (the ridge's own edge, beside it, turned to the moon)
           float hr171 = fract((fi + step(fp171, ff))*0.618 + 0.3);   // (each ridge its own)
           float pv = 1.09 + 0.30*hr171;
           /* (ROUND 61 REPAIR 171k A -- 171j's judges, all four: the pale cut
@@ -22897,12 +22952,15 @@ void main(){
              its broken top lit as its ridge is; and between the two one dark
              line, the bark's own deep red-umber. Nothing below it is pale) */
           float nr171 = clamp(-2.2*dn.y, 0.0, 1.0);   // (the near half of the rim)
-          float hb171 = nr171*(0.2 + 3.0*fract(hr171*7.7) - 1.0*fur);   // (how far the bark stands over the cut there, pixels)
-          float rm171 = bT ? (0.27 - qL)/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
-          float bk171 = bT ? nr171*clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
-          float dPx = rm171 - 0.100*q171C/fwQ*(1.0 - nr171) - (hb171 + 1.1)*nr171;
+          /* (171l B: "a bark rim with its own thickness" -- and round the rest
+             of the cut the bark's own sawn edge, a hand's breadth of the same
+             ridges seen end on, inside the same dark line) */
+          float hb171 = mix(min(1.1 + 1.0*fract(hr171*7.7), 0.040/fwQ), 0.2 + 3.0*fract(hr171*7.7) - 1.0*fur, nr171);   // (how far the bark stands over the cut there, pixels)
+          float rm171 = bT ? (0.27 - qL - 0.100*q171C*(1.0 - nr171))/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
+          float bk171 = bT ? clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
+          float dPx = rm171 - hb171 - 1.1;
           float lip = bT ? clamp(1.4 + 2.6*hL*hL - dPx, 0.0, 1.0) : 0.0;
-          float ln171 = bT ? nr171*clamp(0.5 - dPx, 0.0, 1.0) : 0.0;   // (the line between)
+          float ln171 = bT ? clamp(0.5 - dPx, 0.0, 1.0)*(0.75 + 0.25*nr171) : 0.0;   // (the line between)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
@@ -22928,10 +22986,13 @@ void main(){
              right, lifted in the wood's own hue -- never the moon's cold grey
              -- and turned away, the left, a deeper and more saturated warm,
              there alone; the body between as it was) */
-          float l171i = clamp(2.4*nx - 1.1, 0.0, 1.0), s171i = clamp(-1.6*nx - 0.05, 0.0, 1.0);
-          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
+          float l171i = bR ? clamp(1.35*lamR, 0.0, 1.0)*r171eX.z : clamp(2.4*nx - 1.1, 0.0, 1.0);
+          float s171i = bR ? clamp(0.35 - 1.5*lamR, 0.0, 1.0) : clamp(-1.6*nx - 0.05, 0.0, 1.0);   // (171l A: a root's by its own round)
+          if (bR) msS = 0.8*msR;
+          if (bT) l171i *= mix(0.40, 1.0, nr171);   // (171l B: the rim's far half a step over the bark, never a glare)
+          vec3 sideC = mix(vec3(0.0311, 0.0226, 0.0140), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
                      *mix(vec3(1.11, 0.93, 0.74), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
-                     *(1.0 + vec3(1.50, 1.39, 1.22)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
+                     *(1.0 + vec3(1.42, 1.35, 1.17)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
           /* (ROUND 61 REPAIR 171i A -- 171h's judges: the cut top's outer rim
              "a cold near-white band that looks like frost", "a cold, silvery
              highlight runs round its top rim, so the cut edge glints like
@@ -22957,10 +23018,11 @@ void main(){
           /* (171g D: and the headstones' ink -- a keyline one pixel wide down
              its bark side's SHADOW edge, the left, away from the moon; one
              side only and never at its foot, which goes into the turf) */
-          stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*(bT ? 0.0 : 1.0));
+          stC = mix(stC, vec3(0.0100, 0.0094, 0.0094), clamp(1.5 + 0.75*pP/fwP, 0.0, 1.0)*clamp(-2.5*nx - 1.5, 0.0, 1.0)*clamp(4.0*r171fS.w - 1.0, 0.0, 1.0)*r171eX.y*(bT ? 0.0 : 1.0));
           /* (171i A: and the moon's own cool colour only as a thin catch, its
              outer pixel, on the rim's quarter that faces the moon) */
-          if (r171fS.x > 0.5) { r171eH = stC; r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = trod; }   // (171i C: on its own pixels, as much as it covers them -- no more)
+          r171eH = bR ? sdC*un171 : stC;
+          if (!bR) { r171gK = bT ? lip*clamp(6.0*dot(dn, vec2(0.30, 0.95)) - 4.2, 0.0, 1.0)*clamp(1.5 - dPx, 0.0, 1.0) : 0.0; r171hS = trod; }   // (171i C: on its own pixels, as much as it covers them -- no more)
         }
         /* (ROUND 61 REPAIR 171i B -- 171h's judge 3: the stump's "foot is cut
            cleanly by the grass instead of rooted", "some grass overlapping
@@ -32288,14 +32350,22 @@ void main(){
   {
     vec2 gc = w * 3.4;
     vec2 gid = floor(gc);
+#if MM_R25W == 4
+    vec2 hD = mmHash212(gid + 11.7, floor(w*11.0) + 71.3); float gh = hD.x;
+#else
     float gh = mmHash21(gid + 11.7);
+#endif
     vec2 goff = mmHash22(gid + 5.3);
     float gr = max(mp * 1.1, 0.010) * 3.4;          // about a pixel across
     float speck = (1.0 - smoothstep(gr*0.4, gr, length(fract(gc) - clamp(goff, 0.2, 0.8))))
                 * smoothstep(0.86, 0.995, gh);
     // a second, finer scatter of dust that only shows in the pools
     vec2 dc = w * 11.0;
+#if MM_R25W == 4
+    float dust = smoothstep(0.93, 1.0, hD.y)
+#else
     float dust = smoothstep(0.93, 1.0, mmHash21(floor(dc) + 71.3))
+#endif
                * (1.0 - smoothstep(0.0, max(mp*11.0, 0.35), length(fract(dc) - 0.5)));
 #if MM_PAT == 13
     /* (round 61 repair 107: not on the maze's drawn turf -- a crumb a pixel
@@ -33390,7 +33460,11 @@ void main(){
        is, the turf in it a stop down and colder -- a shadow with a drawn
        edge, as the samples lay one -- and the tufts and leaves drawn before
        this lie on through it. One tap, as before, and the tg tap gone.) */
+#if MM_R25W == 4
+    float rkF = mmNoiseR(w*vec2(0.30, 0.45) + 23.0);
+#else
     float rkF = mmNoise(w*vec2(0.30, 0.45) + 23.0);
+#endif
     rkF += 0.014*sin(w.x*13.0 + 2.0*sin(w.y*1.9)) + 0.008*sin(w.x*29.0 - w.y*11.0);
     float rkPx = max(fwidth(rkF), 1e-4);
     /* (round 59: along the lawn's two sides, under the yews, as written --
