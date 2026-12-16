@@ -22434,9 +22434,9 @@ void main(){
           float s171i = bR ? clamp(0.35 - 1.5*lamR, 0.0, 1.0) : clamp(-1.6*nx - 0.05, 0.0, 1.0);   // (171l A: a root's by its own round)
           if (bR) msS = 0.8*msR;
           if (bT) l171i *= mix(0.40, 1.0, nr171);   // (171l B: the rim's far half a step over the bark, never a glare)
-          vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
+          vec3 sideC = mix(vec3(0.0311, 0.0226, 0.0140), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
                      *mix(vec3(1.11, 0.93, 0.74), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
-                     *(1.0 + vec3(1.50, 1.39, 1.22)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
+                     *(1.0 + vec3(1.42, 1.35, 1.17)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
           /* (ROUND 61 REPAIR 171i A -- 171h's judges: the cut top's outer rim
              "a cold near-white band that looks like frost", "a cold, silvery
              highlight runs round its top rim, so the cut edge glints like
