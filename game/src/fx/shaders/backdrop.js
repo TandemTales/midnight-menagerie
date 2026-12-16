@@ -21162,6 +21162,16 @@ float mmFbm3R(vec2 p){
   return s;
 }
 #define mmFbm3 mmFbm3R
+#if MM_R25W == 4
+/* (ROUND 61 REPAIR 171l part 0, the link: and the churchyard's single taps of
+   it the same way at the lawn's swathes and the rank grass -- the canvas
+   tooth's own left as it is -- and its lone hashes taken two at a time) */
+vec2 mmHash212(vec2 a, vec2 b){
+  vec4 P = fract(vec4(a, b)*0.1031);
+  vec2 d = vec2(dot(P.xyx, P.yxx + 33.33), dot(P.zwz, P.wzz + 33.33)), x = P.xz + d;
+  return fract((x + (P.yw + d))*x);                    // mmHash21 at a and at b
+}
+#endif
 #endif
 #if MM_RUND == 1 || MM_RUND == 2
 vec2 gRnJx, gRnJy;   // dFdx(w), dFdy(w): metres of floor per pixel, per screen axis
@@ -21834,7 +21844,11 @@ void main(){
         vec2 gc = w*vec2(1.0/0.075, 1.0/0.21);
         vec2 gi = floor(gc);
         vec2 gf = fract(gc) - 0.5;
+#if MM_R25W == 4
+        vec2 hP = mmHash212(gi + 5.3, gi + 1.7); float h1 = hP.x, h2 = hP.y;
+#else
         float h1 = mmHash21(gi + 5.3), h2 = mmHash21(gi + 1.7);
+#endif
         float sx = (gf.x - (h1 - 0.5)*0.55 - (gf.y + 0.5)*(h2 - 0.5)*0.9)*0.075;
         float tip = gf.y + 0.5;                                  // 0 at its root, 1 at its tip
         float wB = 0.0075*(1.0 - 0.85*tip);
@@ -21892,11 +21906,11 @@ void main(){
              between the blades only, and dealt after the tufts, so nothing
              of it is carried through their loop) */
           vec2 sbq = vWorld.xz/0.8;
-          float sk = mmHash21(floor(sbq) + 41.7);
+          vec2 stq = vWorld.xz/0.035, hS = mmHash212(floor(sbq) + 41.7, floor(stq) + 5.1);
+          float sk = hS.x;
           vec2 sbc = (fract(sbq) - 0.5 - (vec2(sk, fract(sk*5.7)) - 0.5)*0.30)/vec2(0.30 + 0.10*sk, 0.24 + 0.08*fract(sk*3.3));
           float pM = clamp((1.0 - length(sbc) - 0.10*sin(vWorld.x*17.0 + vWorld.z*11.0 + sk*30.0))/max(mpp.x*4.0, 0.02) + 0.5, 0.0, 1.0)*(1.0 - r122Br);
-          vec2 stq = vWorld.xz/0.035;
-          float sth = mmHash21(floor(stq) + 5.1);
+          float sth = hS.y;
           float stp = clamp((0.0042 - length(fract(stq) - 0.5 - (fract(sth*vec2(7.13, 3.71)) - 0.5)*0.6)*0.035)/mpp.x + 0.5, 0.0, 1.0)*step(0.70, sth)*smoothstep(0.011, 0.006, mpp.x);
           vec3 gT = mix(mix(vec3(1.0), vec3(0.80, 1.00, 0.92)*1.04*(1.0 + 0.90*stp), pM*step(sk, 0.40)), vec3(1.12, 0.94, 0.70)*0.90, pM*step(0.70, sk));
           r171Tv = mix(vec3(0.91 - 0.10*r122Br)*mix(1.0, 0.80, smoothstep(0.010, 0.030, mpp.x))*vec3(1.00, 1.06, 0.84)*gT, vec3(0.32 + (0.80 + 2.60*tf.y)*tf.y), tf.x);   // (171c C: in its patch's colour; and 0.85 -> 0.91, so the taller tufts' dark roots (171c A) never take the floor back toward black)
@@ -21913,7 +21927,11 @@ void main(){
         /* (round 31 graft, the frame budget: one tap for the swathes, not an
            fbm, and the long-grass bands wander by a sine -- four noise taps on
            every pixel of the lawn were most of the yard's new cost) */
+#if MM_R25W == 4
+        float sw = mmNoiseR(w*vec2(0.10, 0.16) + uSeed*2.3);
+#else
         float sw = mmNoise(w*vec2(0.10, 0.16) + uSeed*2.3);
+#endif
         r44Sw = sw;   // (round 44 graft: the leaf drifts lie in the swathes -- one tap for both)
         pat += (sw - 0.5)*0.56*(1.0 - earth*0.5);   // (round 35 graft, SODALITE's: the swathes a stop apart, 0.40 -> 0.56)
         float rowB = 0.5 + 0.5*sin(w.y*0.62 + 1.3*sin(w.x*0.23 + w.y*0.07 + uSeed));
@@ -22015,14 +22033,14 @@ void main(){
              stump and roots -- drawn in its own metres, a size-1 stump's,
              so a smaller one is the same tree felled younger) */
           vec2 eXs = vec2(-uNearFwd.y, uNearFwd.x);
-          vec2 dA = uStump171[0].xy - uCamera.xz, dB = uStump171[1].xy - uCamera.xz;
-          vec2 vA = vec2(cY, aY) - vec2(dot(dA, eXs), dot(dA, uNearFwd)), vB = vec2(cY, aY) - vec2(dot(dB, eXs), dot(dB, uNearFwd));
-          float t = step(dot(vB, vB)*uStump171[0].z*uStump171[0].z, dot(vA, vA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it)
+          vec2 dA = vWorld.xz - uStump171[0].xy, dB = vWorld.xz - uStump171[1].xy;
+          float t = step(dot(dB, dB)*uStump171[0].z*uStump171[0].z, dot(dA, dA)*uStump171[1].z*uStump171[1].z);   // (the nearer, by its size -- 171f E: no division; with no second stump, its size 0, never it -- 171l part 0: told apart in the world's own metres, and the nearer alone turned into the eye's)
           bool tB = t > 0.5;   // (171g E0, the budget: each of these a choice, not a mix -- t is 0 or 1)
           vec4 sU = tB ? uStump171[1] : uStump171[0];
           float sz = max(sU.z, 1e-3);
           float mr = sign(sU.w);                       // (which way its fan is turned)
-          vec2 v = (tB ? vB : vA)/sz;                  // (its own metres: across, ahead -- from its heart)
+          vec2 dN = tB ? dB : dA;
+          vec2 v = vec2(dot(dN, eXs), dot(dN, uNearFwd))/sz;                  // (its own metres: across, ahead -- from its heart)
           vec2 cs = tB ? uStump171[2].zw : uStump171[2].xy;
           vec2 vr = vec2(cs.x*v.x + cs.y*v.y, cs.x*v.y - cs.y*v.x);   // (...in its fan's own frame, turned where it was stood)
           float rv2 = dot(v, v);
@@ -32741,7 +32759,11 @@ void main(){
        is, the turf in it a stop down and colder -- a shadow with a drawn
        edge, as the samples lay one -- and the tufts and leaves drawn before
        this lie on through it. One tap, as before, and the tg tap gone.) */
+#if MM_R25W == 4
+    float rkF = mmNoiseR(w*vec2(0.30, 0.45) + 23.0);
+#else
     float rkF = mmNoise(w*vec2(0.30, 0.45) + 23.0);
+#endif
     rkF += 0.014*sin(w.x*13.0 + 2.0*sin(w.y*1.9)) + 0.008*sin(w.x*29.0 - w.y*11.0);
     float rkPx = max(fwidth(rkF), 1e-4);
     /* (round 59: along the lawn's two sides, under the yews, as written --
