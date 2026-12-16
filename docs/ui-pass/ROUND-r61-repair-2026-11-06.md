@@ -7326,3 +7326,31 @@ Budget: slots 3306 -> **3175** (limit 3320). Link over 60 paired rounds on a loa
 **Merged as `866ed3ee`**, verified on the base worktree 12-15: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0. The kennels at 0 px against the branch, the foyer at 0 px against the last tip.
 
 **The washroom flips between two states, on any build:** 113 px, 84 levels at most, scattered along the bales' drawn edges and not to be seen at 2x. Captured in turn twice each, the branch and the merged build both came in both states, each within 0 px of an earlier capture of that state. Compare washroom captures against both before blaming a change.
+
+## Repair 169m (12-15 to 12-16): the Heart's far half drawn -- whole boards, the gallery's arcade penned, a passage through the open arches
+
+`ui/r61-repair169m`, five commits from `7348a3cf`, all in `backdrop.js`'s Heart floor and walls:
+- **A, the far floor (`aed6e9e1`):** a board under 4.9 px is joined with its neighbours in twos, fours or eights, the dropped seams cross-fading; each seam one line by its distance across the pixel with one lit edge. The old seams broke into dashes because the ink was read from 2x2 quads, and the joint's width was taken from the pixel's longer run.
+- **B, the arcade (`d92ba013`):** rims, archivolts, roundels, keystones, imposts and cornice each a dark and a lit line by its own distance; the fanlights' bars pale timber from the hub.
+- **C, the open arches (`a93a8426`):** a floor, two side walls and an end wall by the eye's ray, with a smaller framed doorway and three steps up into a lamplit room.
+- **D, the doors (`49aee691`):** the stair door's dark jamb 18 -> 46 of 255; the leaf drawn over the wall behind, so no books or gold glow show through it.
+- **The buy-back (`8e54f9b2`):** the gallery's wall first timed at +7.5%, cut to under its old slots; 158 px over 8 in the gallery, 0 in the other three rooms.
+
+Measured, TIP -> 169m (actors and motes off):
+- **A far seam's median unbroken run:** stair 4 -> 14 px, gallery 4 -> 15, hearth 3 -> 10, memory 5 -> 10.5; drawn on 63-77% of its length -> 87-97%.
+- **Teeth along 14 arches of the arcade:** 1819 -> 870.
+- **Light:** the rooms' mean rose by 0.2 to 1.5 levels; inside the open arches 59.9 -> 68.5, 61.7 -> 75.9 and 40.1 -> 61.8.
+- **Where it fell:** the arches' brightest tenth in the hearth and the gallery (126 -> 123, 138 -> 128), where steps stand in the old glow; the lamp pools on the far boards a little weaker (judges 1, 2, 3 and 4).
+
+Budget: no new variant or tap. Slots: gallery 2907 -> 2895, hearth 3119 -> 3110, stair 3502 -> 3494, memory 2635 -> 2638, floor 1950 -> 2053. Link over 36 paired rounds on a loaded machine: gallery x1.030, floor x1.021, hearth x0.994, stair x1.017, memory x1.039. **All medians inside +4%, but the gallery's, stair's and memory's intervals reach past it** (to x1.070, x1.053 and x1.069), so not proven. Under 4 s was seen only in the best times (1.36 to 3.65 s), not in the walls' medians (4.0 to 5.7 s, TIP's the same).
+
+**Paired blind, unprimed, four judges: 16-0, net margin 36** (hearth by 2, gallery by 3, stair by 2, memory by 2, from every judge). "The better versions finish their lines: planks run unbroken to the skirting, arches and roundels are whole curves" (judge 4); the old arches were "chewed stair-step arches" (judge 3).
+
+**Named next:**
+- **the far boards' perspective (judges 2, 3, 4; judge 1 on their tone):** "the far planks look as broad as or broader than the middle ones" (judge 2), paler and browner than the near floor, with a band of stepped seams where the two meet at about y 400-480; "even parallel stripes with hard black seams of nearly equal weight" (judge 1): fewer and thinner seams, more butt joints, tone from board to board.
+- **the lit room beyond the arch (all four):** "a flat orange panel" (judges 1, 2 and 3): a lamp, stonework, a falloff to dark at the top, treads with a light top and a dark riser.
+- **the walls not redrawn (all four):** the stair room's rail, balustrade and panelling, the hearth's dado, the gallery's balusters and upper doors "are still broken stair-step dashes beside the cleaned work" (judge 3).
+- **plain things now:** the roundels "blank discs" (judge 2), the doors bare planks with no grain or ironwork (all four); the lit bays' fanlights read as plaster (judges 1 and 3) or "a carved shell" (judge 4).
+- a contact shadow and light spilled on the runner (judges 3 and 4): not done, by the standing rule.
+
+**Merged as `ff2ae21e`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, heart 46 and 0, nursery 71 and 0, study-library 50 and 0, steam-deck 6 and 0. All four Heart rooms, the nursery and the study match the branch at 0 px over 8; nothing outside the branch's change but 2 px in the memory room; foyer 0 px against the last tip. **Grounding timed out once** (90 s for a room to be ready), as it had in the builder's first run and in none of the 80-odd verifies before; two reruns passed. Timed on both builds in turn, three times each, the first room it waits for (the bathhouse) took 84.9, 55.9 and 59.6 s at `6ec5e7ac` and 48.8, 58.1 and 49.5 s at `ff2ae21e`: the merge is not slower, and on a loaded machine the bathhouse stands near that limit on any build.
