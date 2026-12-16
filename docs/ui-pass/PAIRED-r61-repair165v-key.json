@@ -1,0 +1,6 @@
+{
+ "source": "ev165v m0after (9c7fa65a) / m0before (TIP 866ed3ee), hedge, walk and gate (fountain and foyer 0 px); actors and motes off; unprimed JUDGE-rooms prompt",
+ "SURVEY-room-hedge-hedge": "new=A",
+ "SURVEY-room-hedge-walk": "new=A",
+ "SURVEY-room-hedge-gate": "new=B"
+}

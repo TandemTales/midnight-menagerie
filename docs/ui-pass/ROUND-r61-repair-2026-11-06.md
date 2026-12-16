@@ -7354,3 +7354,34 @@ Budget: no new variant or tap. Slots: gallery 2907 -> 2895, hearth 3119 -> 3110,
 - a contact shadow and light spilled on the runner (judges 3 and 4): not done, by the standing rule.
 
 **Merged as `ff2ae21e`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, heart 46 and 0, nursery 71 and 0, study-library 50 and 0, steam-deck 6 and 0. All four Heart rooms, the nursery and the study match the branch at 0 px over 8; nothing outside the branch's change but 2 px in the memory room; foyer 0 px against the last tip. **Grounding timed out once** (90 s for a room to be ready), as it had in the builder's first run and in none of the 80-odd verifies before; two reruns passed. Timed on both builds in turn, three times each, the first room it waits for (the bathhouse) took 84.9, 55.9 and 59.6 s at `6ec5e7ac` and 48.8, 58.1 and 49.5 s at `ff2ae21e`: the merge is not slower, and on a loaded machine the bathhouse stands near that limit on any build.
+
+## Repair 165v: the far hedges' clumps drawn as leaves, the torn-paper lip under the crown gone under leaf, uneven trunks and leafy block ends (12-0 over four judges, net margin 19; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165v.md`, from 165u's judges. Branch `ui/r61-repair165v`, five commits on `866ed3ee`, all in the hedge prop program in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **A, the leaves (`31cb763e`):** `yewLeaf165v` draws eight pointed leaves to a clump, each folded on its midrib and lit on its light side over a deep green, fanned by the clump's hash. They replace the smooth mound, its yellow rim, 165u's leaf rows and 165f's size lens.
+- **B, the lip (`8c6aa359`):** clusters of the same leaves hang over the lip; the dark that still shows under it is a deep green.
+- **C, the trunks and ends (`3053d418`):** trunks uneven in place, height and lean, two in five of them pairs; the block ends and the gate's way through notched in leaf. The side hedges' foot was left: the wall program draws it.
+- **D (`766d8c7f`):** the crown's sprigs at three sizes, the two dark bars on the skyline gone.
+- **The buy-back (`9c7fa65a`):** 165k's round sprays, the twig ends, the cluster dome, the edge blend and the far fade out; the gaps between leaves 0.36 -> 0.45 of the face's tone.
+
+Measured, TIP -> 165v (actors and motes off; hedge, walk, gate left, gate right):
+- **Face mean:** 57.1 -> 65.3, 48.4 -> 54.2, 60.3 -> 65.3, 54.1 -> 62.2. Local contrast 69.4 -> 85.2, 61.2 -> 73.7, 68.8 -> 77.1, 59.5 -> 77.2.
+- **The brightest 15%, each build's own:** 132.7 -> 146.5, 116.0 -> 125.8, 135.3 -> 145.1, 127.7 -> 142.0. **At TIP's own lit pixels it fell** (132.7 -> 98.1 in the hedge room), because the leaves stand in new places: the brief's target, as worded, was missed.
+- **The black line under the lip, px under 10:** 163 -> 44, 195 -> 20, 54 -> 32, 366 -> 285 (the last counts the gate's ironwork). Leaf over 77 to 89% of the lip.
+- **Near-black in the faces rose,** px under 10: 1122 -> 1635, 1991 -> 2562, 421 -> 642, 645 -> 993. No judge counted it as a fault of the far hedge's lit faces; they liked its "deep dark pockets" (judge 4); two did fault the hedge behind the gate's lamp, which goes nearly black low down (judges 1, 2).
+- **Leaves seen per lit clump, median:** 4, 2, 3, 4 (3 to 8 asked; the walk's under it).
+- **Trunk spacing (coefficient of variation):** .73 -> .67, .44 -> .77, .36 -> .41, .41 -> .62: the hedge room's a little more even than before, against the aim.
+- **Controls:** foyer and the fountain 0 px; two captures of the final build the same in all five rooms.
+
+Budget: 9165 -> 9157 slots, temps 48 -> 49. Link x1.019 of TIP's at the median of 42 paired rounds on a loaded machine (95% range 0.98 to 1.09, ratio of total times x1.045), in three runs of 14 at x1.009, x1.042 and x1.016: inside +3% at the median only. By scaling about 10.6 to 11.0 s quiet (10.9 to 11.3 s by the total times); not measured quiet, and it leaves the program no room.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 19** (hedge by 2 from all four; the walk by 2, 2, 2, 1; the gate by 1 from all). The old crown decided it: "B's torn-paper zigzag is the most visible fault in the pair" (judge 4); the new one "grows out of the face" (judges 3, 4).
+
+**Named next:**
+- **bigger masses, by all four, first:** "leaves gathered into larger, clear clumps with a lit top and a shaded underside" (judge 1); the even scatter "reads as confetti or camouflage, worst in the walk room" (judge 4).
+- **the side hedges in the same leaf, by all four:** "still smooth cauliflower clumps" (judge 3); the two "now look like two different plants where they meet" (judge 2).
+- **the leaf itself:** "a point, a midrib or a dark contour" on the brightest (judge 4), and the flat pale patches where several merge, above all over the hedge room's lamp and in the gate's left block (all four).
+- **the last of the old lip:** black nicks along the crest in the hedge room and the walk, and the V under the gate's arch at about x 520-570 (all four).
+- the grey, colourless lower half of the hedge behind the statue (all four); the block ends still a straight vertical cut (all four); the trunks partly lost in leaf (judges 1, 3, 4); the walk's round pale clump, still "a stamp" (judge 4).
+
+**Merged as `17c2a1a0`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, hedge-maze 42 and 0, grounding PASS, steam-deck 6 and 0. The walk and the gate match the branch at 0 px over 8, the hedge room at 230 px of the wing's usual specks; foyer and the Heart's hearth 0 px against the last tip. **The fountain is a two-state room:** 2518 px from the branch's captures and 0 px from most of 165m's and 165n's, which show both states; compare it against both.
