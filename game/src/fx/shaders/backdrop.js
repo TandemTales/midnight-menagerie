@@ -2611,7 +2611,8 @@ float subjVine(vec2 q, float dqm, out float occ){
      the brick laid up to it either side at its own value. Where it meets a
      standard it passes through an eye-bolt: a ring of the same iron a few
      pixels across, its catch on the lamps' side (main()) */
-  vec2 wW167 = clamp(min(vec2(0.5, -0.5), uWr167 + 0.5) - max(vec2(-0.5, -1.5), uWr167 - 0.5), 0.0, 1.0)*step(0.73, q.y)*step(q.y, 4.32)*(1.0 - eW167*step(1.0, tW167));
+  float bd167 = step(0.73, q.y)*step(q.y, 4.32);   // (the wires' own band of the wall)
+  vec2 wW167 = clamp(1.0 - abs(uWr167 + vec2(0.0, 1.0)), 0.0, 1.0)*bd167*(1.0 - eW167*step(1.0, tW167));
   float pX167 = bx - (2.0*step(0.0, bx) - 1.0)*1.5;                // (across from the standard's axis, m)
   vec2 sP167 = vec2(step(0.0, pX167), step(pX167, 0.0));            // (on its +x side, on its -x side)
   float eR167 = length(vec2(pX167/max(gAAx, 1e-4), uWe167));
@@ -2619,14 +2620,14 @@ float subjVine(vec2 q, float dqm, out float occ){
      its side arc catches by its own hash, over 167m's and never under) */
   float hE167 = floor(q.x/3.0);
   hE167 = fract(hE167*0.437 + kW167*0.7391 + hE167*kW167*0.317);
-  float eye167 = clamp(1.1 - abs(eR167 - 1.8 - 0.6*hE167), 0.0, 1.0)*step(0.73, q.y)*step(q.y, 4.32)*step(abs(pX167), 0.5);
+  float eye167 = clamp(1.1 - abs(eR167 - 1.8 - 0.6*hE167), 0.0, 1.0)*bd167;
   float eC167 = clamp(abs(pX167)/max(gAAx, 1e-4) - 0.8, 0.0, 1.0);   // (the ring's side arcs, for its catch)
   std *= 1.0 - eye167;
   /* (...and the standard's edge pixel either side, for its lit edge on the
      lamps' side) */
   float uP167 = (0.030 + 0.5*aa - abs(pX167))/max(gAAx, 1e-4);
   vec3 pE167 = vec3(0.0);
-  pE167.xy = clamp(min(1.0, uP167 + 0.5) - max(0.0, uP167 - 0.5), 0.0, 1.0)*std*sP167;
+  pE167.xy = clamp(1.0 - abs(uP167 - 0.5), 0.0, 1.0)*std*sP167;
   float wire = (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.95)))
              + (1.0 - smoothstep(0.006, 0.006 + aa*0.7, abs(q.y - 5.15)));
 #else
@@ -2657,11 +2658,15 @@ float subjVine(vec2 q, float dqm, out float occ){
      is its spur pitch (0.23-0.31 m, so no two plants' leaves fall in step),
      the size of its leaves and its bunches, where its stock stands in the
      bay, how high it has been led, and how thick it leafs.) */
+#if MM_GH167 == 23
+  float vbh = hB167, vDead, vGone, vTiers, vReach;   // (dealt below, once)
+#else
   float vbh = mmHash11(bi*5.71 + uSeed*1.9);
   float vDead = step(vbh, 0.062);
   float vGone = step(0.062, vbh)*step(vbh, 0.102);
   float vTiers = 2.0 + step(0.28, mmHash11(bi*3.37 + uSeed*0.7));
   float vReach = mix(1.10, 1.46, mmHash11(bi*2.13 + step(0.0, bx)*7.7 + uSeed));
+#endif
   float vLeafP = mix(0.0, 0.20, mmHash11(bi*4.43 + uSeed*2.3));
   float vFruit = mix(0.18, 0.52, mmHash11(bi*6.61 + uSeed*0.3));
   float vPit = mix(0.23, 0.31, mmHash11(bi*8.17 + uSeed*1.3));             // its spur pitch
@@ -2816,16 +2821,30 @@ float subjVine(vec2 q, float dqm, out float occ){
       float wv = tx0 - 0.020*sin(ty*38.0 + ch*9.0)*smoothstep(0.0, 0.05, ty);
       float stroke = (1.0 - smoothstep(0.0035, 0.0035 + aa*0.7, abs(wv)))*step(0.0, ty)*step(ty, tL);
       vec2 tq = vec2(wv, ty - tL - 0.016);
+#if MM_GH167 == 23
+      /* (repair 167o, the link: the curl's ring at its mean, half a pixel
+         across -- its spiral, a fifth of a pixel of it, cost an arctangent) */
+      float trr = length(tq);
+      float curl = (1.0 - smoothstep(0.0035, 0.0035 + aa*0.7, abs(trr - 0.014)))*step(trr, 0.024);
+#else
       float trr = length(tq), tan2 = atan(tq.y, tq.x);
       float curl = (1.0 - smoothstep(0.0035, 0.0035 + aa*0.7, abs(trr - (0.008 + 0.012*(tan2 + 3.1416)/6.2832))))*step(trr, 0.024);
+#endif
       tend = max(tend, max(stroke, curl)*step(0.45, ch2)*onSpur*(1.0 - vDead)*(1.0 - upV));
     }
     /* its leaves: two to four, each its own size and turn, laid over the
        ones before with a shadow along the edge */
     float nL = 2.0 + floor(fract(ch*9.7 + ch2*1.3)*3.0);
+#if MM_GH167 == 23
+    /* (repair 167o, the link: two to four leaves, counted by the loop's own
+       bound: a fixed four with a way out of it is tried unrolled) */
+    for (int j = 0; j < int(nL); j++){
+      float fj = float(j);
+#else
     for (int j = 0; j < 4; j++){
       float fj = float(j);
       if (fj >= nL) break;
+#endif
       float hj = fract(ch*5.31 + fj*0.618 + ch2*2.1);
       float a = fj*6.2832/nL + ch*6.2832 + (hj - 0.5)*0.9;
       vec2 lc = cc - vec2(cos(a), sin(a))*(0.050 + 0.045*hj);
@@ -2883,7 +2902,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     /* (repair 167k B: the pixel inside the bunch's outline on each side,
        for its catch-light on the lamps' side -- see main()) */
     float uG167 = (gW*(1.0 + gp.y/gL)*lob + 0.012 - abs(gxs))/aa;
-    gGr167 = max(gGr167, clamp(min(1.0, uG167 + 0.5) - max(0.0, uG167 - 0.5), 0.0, 1.0)*bn*(1.0 - bunchM)*vec2(step(0.0, gxs), step(gxs, 0.0)));
+    gGr167 = max(gGr167, clamp(1.0 - abs(uG167 - 0.5), 0.0, 1.0)*bn*(1.0 - bunchM)*vec2(step(0.0, gxs), step(gxs, 0.0)));
 #endif
     berry = mix(berry, be, bn*(1.0 - bunchM));
     bunchM = max(bunchM, bn);
@@ -3013,7 +3032,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     float cv167 = 1.0 - clamp(leaf + bunch + wood + tb167, 0.0, 1.0);
     eye167 *= cv167;
     pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
-              + clamp(min(1.0, uT167 + 0.5) - max(0.0, uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
+              + clamp(1.0 - abs(uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
     pE167.z = 0.8*tb167*clamp((dyc - cordW)/max(gAAy, 1e-4) + 0.5, 0.0, 1.0)
              + wW167.x*cv167*(1.0 - std)*wallZ*(0.45 + 0.55*step(abs(dyc), 0.11)*vOn);   // (...and the wire's lit line, lit as they are -- 167n B: along an arm, as the arm's top was; and a tie's top)
     gGr167 += (pE167.xy + pE167.z)*0.65;   // (all of it lit in main() by the grape catch's line, a lit edge on the lamps' side)
@@ -3110,7 +3129,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        carried onto the faces of their course, by the brick's own value
        (main() lays it, in the brick's colour) */
     vec2 dJ167 = abs(fract(vec2(bxx, q.y/0.075) + 0.5) - 0.5)*vec2(0.225, 0.075)/vec2(max(gAAx, 1e-4), max(gAAy, 1e-4));
-    vec2 mJ167 = clamp(min(vec2(0.45, 0.30), dJ167 + 0.5) - max(vec2(-0.45, -0.30), dJ167 - 0.5), 0.0, 1.0);
+    vec2 mJ167 = clamp(min(vec2(0.90, 0.60), vec2(0.95, 0.80) - dJ167), 0.0, 1.0);
     gVnB167.xy = vec2(wallOnly*step(0.46, q.y)*step(q.y, WT - 0.27)*(1.0 - wW167.x), (1.0 - max(mJ167.x, mJ167.y))*(1.60 + 0.60*mmHash21(vec2(floor(bxx), course) + 3.1))*(1.0 - wW167.y));   // (the courses only: not the kerb, the drip course or the coping; 167l B: the wire's dark pixel takes no sheen, its lit one the lamps' own; 167m A: the strand the lamps' own, its underside none)
     /* (repair 167m C: the wall's foot under the courses, its share made negative for main()) */
     gVnB167.y *= 1.0 - (1.0 + 2.7*wallOnly)*(1.0 - step(0.46, q.y));
@@ -4268,6 +4287,13 @@ float subjectH(vec2 q, float far, out float occ){
      the generic rule was claiming the planting and the mausoleum too, so the
      moonlight stopped at them and both came back black. */
   float occSet = 0.0;
+#if MM_GH167 == 23
+  /* (repair 167o, the link: this program draws the vinery and nothing else,
+     uSubject is that constant, so the wall is called outright: through the
+     kinds' ladder it was optimised inside seventeen tests that all come out
+     one way. The same instructions, to the last one) */
+  s = subjVine(q, dqm, occ);
+#else
   /* WHICH BRANCH DRAWS IT. The Graveyard's chapel (24) and mausolea (25) are
      drawn in the Graveyard's own branch (13), because both stand behind its
      railing and its planting, and repeating those would double the code. */
@@ -5604,6 +5630,7 @@ float subjectH(vec2 q, float far, out float occ){
                 0.0, 1.0);
 #endif
   }
+#endif
   /* Everything with real relief in it covers the wall it stands against. Set
      explicitly above wherever the shape has a hollow that has to go dark on its
      own account; generic here, because a shelf of jars hides exactly the wall
@@ -15209,6 +15236,10 @@ float wallH(vec2 q, out float occ){
     vec3  r73C = vec3(0.0), r73Rcv = vec3(0.0);
     /* (not in the vinery: its own rods are festooned up there already) */
     float r73On = 1.0 - step(abs(uSubject - 23.0), 0.5);
+#if MM_GH167 != 23
+    /* (repair 167o, the link: r73On is nought in the vinery's program, but
+       its compiler optimised the baskets' two hundred lines before it found
+       that out and dropped them: a tenth of its time, for no pixel) */
     if (uFar > 0.5 && r73On > 0.5) {
       float rk  = floor(ghU/ghBW);
       float bxr = ghU - (rk + 0.5)*ghBW;
@@ -15430,6 +15461,7 @@ float wallH(vec2 q, out float occ){
         r75Sh = (1.0 - smoothstep(-0.04, 0.10, shD))*(1.0 - r73Bk);
       }
     }
+#endif
     /* (repair 76: the ivy swag rib to rib along the whole wall is gone --
        both judges: "a thin beaded dotted line that adds a ruled stripe under
        the frieze"; the varied baskets carry the top now) */
