@@ -7415,3 +7415,32 @@ Budget: gw23 3178 -> 3223 slots; link x1.011 of TIP's by the median of 60 rotate
 - the black at the left wall's foot (judges 1, 3): another program, queued.
 
 **Merged as `91cd24c7`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, greenhouse 45 and 0, grounding PASS, steam-deck 6 and 0. The vinery, palm house, conservatory and foyer match the branch at 0 px over 8; the Heart's hearth 0 px against the last tip; the hedge walk 1153 px, inside its usual drift of specks.
+
+## Repair 170e: the kennels' bales in flakes of their own under twisted cord, their cut ends lit, the straw in clumps, TOBY's side wall out of the black (8-0 over four judges, net margin 9; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170e.md`, from 170c's judges. Branch `ui/r61-repair170e`, four commits on `6ec5e7ac`, in the kennels' prop and floor programs in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **A, the faces (`4f31dd0e`):** each block between two ties hashes its own flakes' number, thickness, tilt and bow, where TIP's courses ran straight through both ties; tufts with a lit edge; gaps in warm umber; three close hues. The bale's seed arrives a hair off at each pixel and speckled every hash of it: it is rounded now.
+- **B, the ends and the cord (`76ab8a78`):** stalk points packed and mostly lit, with a broken rim on the near corner; a twist of light along the twine; each tie's dip its own depth.
+- **C, the loose straw (`41d2683f`):** the near drift in clumps whose stalks share an angle, in three lengths; the right drift's edge swelling in and out over the seam.
+- **D, the left edge (`129dfb93`):** TOBY's far flank boards in a deep warm lift with a thin rim.
+
+Measured, TIP -> 170e (actors and motes off; kennels, washroom):
+- **The most alike pair of blocks, by flake heights:** 0.77 -> 0.52, 0.79 -> 0.44. By pixels 0.33 -> 0.26, and 0.23 -> 0.23 in the washroom.
+- **The cut ends' mean:** 40,23,9 -> 72,46,20; the washroom's lightness 32 -> 65. Faces and crowns at or just above TIP's.
+- **The cord lit over both sides:** 56 -> 76% of its rows on the front, 29 -> 52% over the crown.
+- **The near drift:** contrast at 20 to 40 px 13.4 -> 15.1, its lit tips 191,144,97 -> 199,154,108. **Its spread of strand lengths did not widen** (deviation 6.7 -> 5.6).
+- **TOBY's flank, median:** 0,1,0 -> 11,9,3.
+- **Controls:** foyer 0 px. **Above y 290 the kennels changed by 191 px, not the 0 asked,** all on the pitchfork's shaft, where the old flakes' light fell as pale specks.
+
+Budget: props 8179 -> 8322 slots, temps 54 -> 54; floor 3361 -> 3451 slots, temps 50 -> 52. Props link at x0.98 of the hedge's program over 28 paired rounds (x0.93 and x1.00; TIP x1.08 the same day). **Under 12 s rests on that ratio:** on the loaded machine the hedge's own program took 21 to 31 s. The floor's link rose x1.16, to about 4.1 s as read: under 4 s was not shown.
+
+**Paired blind, unprimed, four judges: 8-0, net margin 9** (the kennels by 1, 2, 1, 1; the washroom by 1 from all). "The better versions draw the bale as a made thing" (judges 1 and 3); TOBY's kennel is now "a solid box" (all four).
+
+**Named next:**
+- **the flakes' edges, by all four, first or second:** "the torn zigzag lip on every band still says bark or ripped paper" (judge 1); "fine stalks in the side layers" (judge 4); the tops "nearly blank tan sheets" (judge 1).
+- **the front straw, by all four; judges 1, 3 and 4 thought TIP's slightly better:** near-white patches, "about twice A's area" (judge 3), and "soft round brown smudges that look like smoke" (judge 1).
+- **the black floor round the near things, by all four:** under the basket and TOBY's kennel, the washroom's left third, and the "solid black shadow with a hard straight bottom edge" under its bales (judge 4).
+- **TOBY's wall:** "hardly any of the front's green", with a reddish strip by the corner (judge 1; the rest the same).
+- **the right drift:** "a glossy molten mass with few separate stalks" (judge 1; the rest the same); the cut ends still "an even speckle" (judge 1).
+
+**Merged as `3e458bdb`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, kennels 69 and 0, grounding PASS, steam-deck 6 and 0. The kennels, washroom and foyer match the branch at 0 px over 8; the foyer and the Heart's hearth 0 px against the last tip.
