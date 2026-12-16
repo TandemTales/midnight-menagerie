@@ -6245,6 +6245,52 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
   gr *= 0.3;
   return clamp(H/0.55, -1.0, 1.0);
 }
+/* ROUND 61 REPAIR 165w B: THE SIDE HEDGES IN THE SAME LEAF. 165v's judges, the
+   far hedges in pointed leaves and these not: the side walls "rows of rounded
+   clumps", "a different plant from the hedge across". So each cluster carries
+   165v's leaves, a cousin of yewLeaf165v for a wall that runs toward the eye:
+   nine laid one over another, q the pixel and pr the cluster's radius in
+   pixels, fanned FS165W radians either side of the light (ld, upper-left) so
+   their tips break the cluster's lit side and its underside keeps its shade;
+   LA165W px long where a cluster is small and growing LB165W of it past that,
+   so a near cluster is bigger leaves and never a hundred small ones; each
+   folded on its midrib, a bright edge on the half in the light, a thin dark
+   laid on the leaf behind. Returns cover, light, the front leaf's hash. The
+   loop kept a loop by a bound the compiler cannot see. Laid on the cluster's
+   OWN light and shade, which stay: its body between them GL165W of itself, a
+   leaf UL165W and up to VL165W over that by its light, its rim's light LL165W by
+   the leaf's; the cluster's outline past CB165W of its radius cut to its
+   leaves, the pocket it opens PB165W greener so no near-black is added; all of
+   it fading in from 2 to 4 px, so nothing far away sparkles.
+   Its colours -- the rust, the withered, the green -- are the cluster's still */
+#define FS165W 2.30
+#define LA165W 7.5
+#define LB165W 0.36
+#define PB165W 0.50
+#define GL165W 0.92
+#define UL165W 0.86
+#define VL165W 0.75
+#define CB165W 0.90
+#define LL165W 1.40
+vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
+  vec3 o = vec3(0.0, 0.0, h);
+  float Lm = min(0.95*pr, LA165W + LB165W*max(pr - LA165W, 0.0));
+  for (int k = 0; k < 9 + int(min(uGain, 0.0)); k++){
+    float fk = float(k);
+    float hk = fract(sin(fk*12.9 + h*157.0)*43.7), hj = fract(hk*17.3);
+    float an = 2.0 + FS165W*(2.0*fract(fk*0.618 + h*7.3) - 1.0) + 0.6*(hk - 0.5);
+    vec2 dk = vec2(cos(an), sin(an));
+    float Lk = Lm*(0.68 + 0.48*hj);
+    vec2 rk = q - dk*max((fk < 5.5 ? 1.08 : 0.72)*pr - Lk, 0.05*pr);
+    float uk = dot(rk, dk)/Lk, sk = dk.x*rk.y - dk.y*rk.x;
+    float ek = 0.30*Lk*4.0*uk*(1.0 - uk)*(1.40 - 0.80*min(uk, 1.0)) - abs(sk);
+    float nk = clamp(0.8*sk, -1.0, 1.0)*dot(vec2(-dk.y, dk.x), ld);
+    float lk = (0.60 + 0.50*hj)*(0.55 + 0.35*uk + 0.40*nk + 0.48*clamp(1.6 - ek, 0.0, 1.0)*max(nk, 0.0));
+    float cv = clamp(ek + 0.5, 0.0, 1.0);
+    o = mix(vec3(o.x, o.y*(1.0 - 0.80*clamp(ek + 1.8, 0.0, 1.0)), o.z), vec3(1.0, lk, hk), cv);
+  }
+  return o;
+}
 float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   lip = 0.0;
   gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0; gTf106P = 0.0; gTf106E = 0.0;
@@ -6342,7 +6388,13 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
            * (1.0 - (0.28 + 0.34*kF)*rim*smoothstep(0.0, -0.80, fq.y))
            * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li + lT)
            * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
-  tn = mix(0.30*(1.0 + 0.40*mh), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
+  // (repair 165w B: the cluster's leaves, over its own light)
+  vec3 lf165w = yewLeafW165w(co*apx, R*apx, cid, vec2(-0.45, 0.89));
+  float fl165w = smoothstep(2.0, 4.0, R*apx);
+  v *= mix(1.0, max(lf165w.x, clamp((CB165W - frr)*6.0, 0.0, 1.0)), fl165w);
+  tn *= mix(1.0, mix(GL165W, UL165W + VL165W*lf165w.y, lf165w.x), fl165w);
+  li *= mix(1.0, mix(0.6, LL165W*lf165w.y, lf165w.x), fl165w);
+  tn = mix(0.30*(1.0 + 0.40*mh)*(1.0 + PB165W*fl165w), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
      out from its lower margin, one in three -- only a pocket shows it */
   float th = fract(cid*29.3);
@@ -38411,72 +38463,72 @@ float gTw112b = 1.0;   // (repair 112b: a cone's or a spiral's half-width at thi
    pixels a room had shown either) */
 float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
 #define TF101KP 0.69
-/* (round 61 repair 102: the walls' mass under the leaf -- yewMass102 in the
-   wall program, the same swells and hollows -- for a run of yew across the
-   way; and its clusters' size by its depth, as the walls') */
-#define TF102C 1.30
+/* (round 61 repair 102: a run's clusters' size by its depth, as the walls') */
 #define TF102D 15.5
 #define TF102A 0.65
 #define TF102GN 0.74
 #define TF102GX 1.60
-float yewMass102(vec2 p, float sd, out vec2 gr){
-  vec2 c = p/TF102C;
+/* ROUND 61 REPAIR 165w A: THE FACE GATHERED INTO BOUGHS. 165v's leaves won its
+   judges, but a face of them was one even field: "a single flat plane of
+   evenly lit foliage", "noise rather than boughs", wanting "a few big lit
+   boughs with deep shade under them". So a run's leaves grow on BOUGHS, six
+   to twelve of them on a face, 60 to 120 pixels across and no two one size:
+   each a rounded head BR165W of a cell and more across, thrown in a cell of
+   BS165W metres (the cells leaning, so no row of them runs level), and where
+   two meet the one that grows lower stands in front (BH165W), its leafy crown
+   over the other's shaded underside -- a hedge's own order, so no edge is
+   ruled between them. A leaf cluster belongs to a bough by its own CENTRE, so
+   every edge is ragged with leaf. And the light is the LEAF'S: each leaf takes
+   its tone from its place on its bough, never a field multiplied over
+   finished leaves (165g and 165k lost that way): TO165W + TA165W of its height
+   there is how far it is in the light, with a throw of its own, so on a
+   crown nearly every leaf is lit (NU165W its body, LU165W its edge), under it
+   nearly none (ND165W, LD165W; the gaps between them GD165W, a deep green
+   by 165i's and 165q's floors, 165q's raised for them, never black), and one in twenty of those still
+   catches the light. The masses 165l to 165o laid on the face, their rhythm,
+   their columns and their lens, are gone with their whole search; what they
+   carried is the boughs' now -- the dome's light from the lamps or the moon
+   (165m B, 165n B) follows a bough (its middle SO165W up, so the head takes it)
+   -- and a run's end masses (165q) stand as they were. The crown of the run
+   is held in the light. Returns where in its bough p is, the bough's hash,
+   and how deep in it */
+#define GY165W 0.46   /* (165w D, in the paint) */
+#define GB165W 0.90
+#define TO165W 0.32
+#define TA165W 1.05
+#define LD165W 0.20
+#define LU165W 2.50
+#define ND165W 0.49
+#define NU165W 1.22
+#define GD165W 0.34
+#define BS165W 1.60
+#define BR165W 0.65
+#define BH165W 0.45
+#define SO165W 0.22
+vec4 yewBough165w(vec2 p, float sd){
+  vec2 c = vec2(p.x*0.87 - p.y*0.50, p.x*0.50 + p.y*0.87)/BS165W;
   vec2 b = floor(c - 0.5);
-  float H = 0.0;
-  gr = vec2(0.0);
-  for (int k = 0; k < 4; k++){
-    vec2 o = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
-    vec2 hs = mmHash22(o + sd*1.37 + 17.0);
-    vec2 dv = c - (o + 0.5 + (hs - 0.5)*0.5);
-    float r = 0.40 + 0.35*fract(hs.x*7.7);
-    float A = (hs.y < 0.5 ? -1.0 : 1.0)*(0.45 + 1.1*abs(hs.y - 0.5));
-    float f = max(1.0 - dot(dv, dv)/(r*r), 0.0);
-    H += A*r*f*f;
-    gr -= A*4.0*f/r*dv;
+  vec4 o = vec4(0.0, 0.0, 0.5, -9.0);
+  for (int k = 0; k < 4 + int(min(uGain, 0.0)); k++){
+    vec2 q = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
+    vec2 hs = mmHash22(q + sd*1.37 + 9.0);
+    vec2 dv = c - (q + 0.5 + (hs - 0.5)*0.70);
+    dv = vec2(dv.x*0.87 + dv.y*0.50, dv.y*0.87 - dv.x*0.50);
+    float hh = BR165W*fract(hs.x*7.7) - length(dv) - BH165W*dv.y;
+    if (hh > o.w) o = vec4(dv, hs.y, hh);
   }
-  gr *= 0.3;
-  return clamp(H/0.55, -1.0, 1.0);
+  return o;
 }
-/* ROUND 61 REPAIR 165g B: THE CLIPPED EDGE -- the crown's lower clumps a lit
-   lip LW165G px deep, LK165G on the paint; under them a dark step SD165G of
-   the overhang's depth, SS165G on the paint, a sat-back stretch SM165G of an
-   overhung one; the face's top clusters take their moon from SG165G px
-   under the edge (in yewP, at the crown) */
-#define LW165G 2.6
-#define LK165G 0.95
-#define SD165G 3.0
-#define SS165G 0.60
-#define SM165G 0.80
-#define SG165G 3.0
-/* ROUND 61 REPAIR 165i A: THE LIP'S WIDTH -- 1 px at a cell's ends swelling
-   to 1 + LV165I x its hash px between; KL165I how far the warm lamps' light
-   (diff's red over its blue) reaches it.
-   ROUND 61 REPAIR 165j A: THE LIP NEVER DIMMED -- 165h's value wherever it
-   is drawn, and up to BJ165J over it on a flank turned to the moon (half
-   of that on a level stretch, MG165J of its normal's turn) or where a lamp
-   reaches; broken only by GAPS, the whole width of one overhanging clump
-   in a group of four 0.38 m cells, never two side by side; and where it
-   thins under 165h's LW165G px, TW165J of that brightening for each pixel
-   it lost, so a thin stretch is no dimmer at 1x */
-#define LV165I 2.5
-#define BJ165J 0.5
-#define MG165J 2.0
-#define TW165J 1.0
-/* ROUND 61 REPAIR 165k B: THE LIP FRAYED. 165j's four judges: the lip "still a
-   thin uniform green line", "a saturated mint line of almost even width ...
-   close to piping"; "it should vary in thickness and pick up a few
-   overhanging sprigs". Under each of the crown's clumps that hangs over the
-   face its width swells further, to 1 + LW165K px at the clump's middle
-   (165i's width kept everywhere as its least: thinned to a pixel between,
-   the lip fell under 165j's value at the same x in a third of its columns,
-   the brightest of its leaf taken from fewer rows); and in a cell of SW165K
-   m, one in about SP165K, a SPRIG -- a leaf tip 3-6 px long, its own place, width and
-   lean -- hangs down over the lit lip at the lip's own value, so its edge
-   breaks into leaves catching the light. Never in a gap; the lip's light
-   (165j's, and its thin stretches' brightening) as it was */
-#define LW165K 3.0
-#define SW165K 0.24
-#define SP165K 0.50
+/* ROUND 61 REPAIR 165w C: NO LIP. 165g drew the crown's edge as a lit lip over
+   a dark step, and every repair to 165v frayed, broke and hung it; with the
+   crown's own leaves in front (165v B) what was left of it was the judges' "row
+   of black nicks" under the gate's crest and the V of near-black at its way
+   through. The crown is the face's own clusters now, lit as the crown is, and
+   it ends where its clusters end -- by each one's own centre (gCy165w, how far
+   over it the pixel is), along a line that wanders two ways down the run -- so
+   its lowest clusters hang whole over the boughs, one hedge, with nothing
+   drawn between them */
+float gCy165w = 0.0;
 /* ROUND 61 REPAIR 165i B: A FAR FACE'S GAPS A DEEP COLD GREEN -- under GT165I
    of lit value the dark between a face's clusters taken GK165I of the way up
    to it, in GC165I (a unit of luminance: the clusters' green, a little
@@ -38486,7 +38538,6 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define GL165I 0.87
 #define GN165I 0.72
 #define GC165I vec3(0.50, 1.20, 0.62)
-#define KL165I 25.0
 /* ROUND 61 REPAIR 165l B: THE DEAD HEDGES IN MOONLIGHT. 165k's judges 1, 3
    and 4: the hedge behind the statue and the walk's right-hand hedge "still
    a near-black mat" -- "lift the dead walls ... with a coloured cool
@@ -38512,9 +38563,9 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    MX165L, so a lamp's pool gathers its crowns and never burns them out;
    and a crown on a run the air takes more by as much, so its masses still
    read there */
-#define MA165L 3.5
+#define MA165L 4.2
 #define KU165L 0.15
-#define MX165L 0.120
+#define MX165L 0.135
 /* ROUND 61 REPAIR 165m B: A MASS LIT FROM WHAT LIGHTS IT. 165l's judges: its
    lit masses "evenly scattered, so they don't follow the moon or the lamps";
    warm by the lamp and a cool moonlit green away from it; "an olive or lime
@@ -38576,7 +38627,6 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    root band, and the one no judge named.) */
 #define CL165B 1.00
 #define OF165C 0.10   /* (repair 165c C: each cluster's reach a little more, so the face holds its value) */
-#define MH165C 0.24   /* (repair 165c C: how far the mass gathers the clusters) */
 #define HU165C 1.40   /* (repair 165c C: how far a cluster's green moves, yellower or bluer) */
 #define RT165B vec2(0.891, 0.454)
 /* ROUND 61 REPAIR 165e B: NO ROWS. Repair 165d's judges: its small leaf fell
@@ -38592,69 +38642,14 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    into flat shingles. */
 #define JW165E 0.24   /* (165f B: each cell's own throw, from 0.17 of a cell) */
 #define CU165F vec2(0.185, 0.167)   /* (165v A: a run's cluster, metres, from 0.13 x 0.115 -- wide enough for leaves) */
-float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outside one)
 #define LF165E 0.40   /* (repair 165e B: the lower half of a run's face, its clusters' lit lips lifted this much) */
 #define PT165 vec2(0.21, 0.16)
-/* ROUND 61 REPAIR 165k A: THE FACE'S CLUMPS AT THREE SIZES. 165j's four
-   judges and survey 56's weakest-room judge: the far faces "a dense field of
-   near-identical round blobs", "one rounded-blob leaf stamp repeated as
-   wallpaper", near-black under the lip. A clipped yew's face is leaf at more
-   than one size: so, in the dark the clusters leave between them (never over
-   a cluster), two more sizes are drawn. In a coarse cell of MZ165K clusters,
-   one in about MQ165K holds a MASS about twice a cluster across (MR165K of a
-   cell in radius): the pockets inside it take its body -- its upper half lit,
-   its lower half a darker green, its rim lit on its upper-left -- so the
-   clusters on it merge into one bulge of foliage with their own lit tops on
-   it, and the deep-green gaps stay round and under it. And in a cell of
-   SQ165K, three in five (every one inside a mass) hold a small SPRAY about 0.6 of a cluster (SR165K in
-   radius), each its own value, lit on its upper side, standing in the
-   hollow between the clusters a step under them. Everything only lifts a
-   pocket: a cluster, its rim and its lit top exactly as they were; and only
-   below the crown's dark step (reliefH, gT165k) */
-/* (165m A: its MASS is 165m's masses now, and its cells gone with it; 165v A:
-   its spray gone too, drawn over by the leaves' own pockets) */
-/* ROUND 61 REPAIR 165l A: THE FACE BUILT FROM A FEW BIG MASSES. 165k's four
-   judges: still "a uniform field of same-sized clumps", needing "larger
-   massed shapes, with a few deep pockets and a few bright crowns, so the
-   wall reads at Deck distance and not only when zoomed"; 165k's masses did
-   not read as a size at 1x. So the face is laid in a few big masses, each
-   about five to seven clusters across (MR165L lattice units in radius,
-   0.85-1.15 of that by hash), one in a coarse cell of MZ165L in about
-   MQ165L, thrown anywhere in its cell so no two lie evenly -- two to four
-   across a run's width. A cluster belongs to a mass by its own CENTRE, so a
-   mass's edge is its clusters' ragged edge, never an arc ruled through
-   them; and on it every cluster stays drawn as it was, taking the light by
-   where it sits on the bulge -- gMc165l its crown, toward the light (the
-   brightest rims of the face gather there), half of it on the bulge's
-   middle; gMu165l its underside -- in the paint (MA165L, KU165L, below).
-   Between the masses the face as it was, its pockets 165i's deep green;
-   165k's fills and sprays untouched, the leaf on them all */
-/* ROUND 61 REPAIR 165m A: THE MASSES IN A RHYTHM. 165l's judges: its masses
-   "nine bright clumps ... on a near-regular grid of similar-sized blobs", "a
-   little like polka dots", the "lump size" repeating from panel to panel.
-   So along a run the face is laid in stretches of SW165M clusters, in
-   threes: by the three's own hash its first or second stretch (in LQ165M
-   of threes) is ONE LARGE MASS, so never two side by side and never at one
-   pitch -- 0.32-0.46 of the stretch in half-width, two to three times
-   165l's, its crown just under the face's top, as deep as the face lets
-   it -- and the rest two columns (three in about three of ten) of SMALL
-   ones, one over another where the column's own split falls (or one the
-   column's height in three columns of twenty), each 0.74-1.0 of the size its
-   place allows and in about nine places of ten: so a face holds one or two
-   big masses and a few small ones, never in step, and the gaps between
-   them are as uneven as the stretches' contents. A cluster belongs to a
-   mass by its own centre, as 165l's; inside a mass the pockets between its
-   clusters take its body (165k's fill, given to these masses and taken from
-   its own small ones: so between the masses the face's pockets are the
-   deep ones), its upper half lit, its lower a darker green, its lit rim
-   toward the moon; the crown's light in the paint, as 165l's. gMi165m how
-   far the pixel is in a mass, gMd165m where in it (x across, y up, 1 at its
-   edge), gMh165m its hash, gMt165m how near the face's top the pixel is;
-   gDn165m and gFh165m the face's top over the pixel and its height,
-   metres, set by reliefH */
-#define SW165M 20.0
-#define LQ165M 0.85
-#define WV165M 3.2   /* (...the stretches' run bent along it, so no two are one width) */
+/* (165w A: 165k's clumps of three sizes and 165l's and 165m's masses were
+   here, one over another; the boughs stand in their place, yewBough165w. What
+   the paint reads of them is the bough's now: gMd165m where in it the pixel
+   is, x across and y up, gMh165m its hash, gMt165m how near the face's top;
+   gMi165m 1 on the face, gDn165m and gFh165m the face's top over the pixel and
+   its height, metres, set by reliefH) */
 /* ROUND 61 REPAIR 165m C: A MASS'S EDGE CRISP AND LEAFY. 165l's judges: its
    masses' borders "soft, cloud-like ... like a noise mask laid over the
    leaves", "lighter patches painted onto it", wanting "crisper rims" and a
@@ -38669,105 +38664,20 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define LD165M 0.75
 #define KB165M 0.24
 #define FT165M 0.30   /* (...the face's top, metres under the cut: the crown's plane and its step) */
-/* ROUND 61 REPAIR 165n A: THE FACE'S TOP A CLIPPED EDGE. 165m's judges: "the
-   hedge tops still end in a thin wavy flat strip, and a real clipped edge
-   with its own lit lip and shadow under it would help"; "a hard scalloped
-   stair-step". The crown, its lip and its dark step stay; under the step the
-   FACE's own top is drawn as a clipped hedge's edge: its top leaves a lit
-   lip (each leaf lobe LA165N m across, bent so no two match, its own depth
-   by hash, one in about five left out), from just under the step down to
-   a line that keeps LB165N of the crown's overhang, so the face's top is
-   its own leafy line and not an echo of the crown's hanging clumps: at
-   least LM165N px deep, up to LP165N px more where a lobe hangs, its upper
-   edge dipping LU165N px between lobes, all by the pixel's own coverage so
-   it never stair-steps. Its leaves whole (no pocket in it), lit as a
-   cluster's lit side and catching the moon (gYewTop, in the face's green;
-   warm in a lamp's reach by the light itself). (165o A: the band under
-   it that took the face's body a step darker is gone, and the lip and
-   the step moved: see below) */
-#define LA165N 0.085
-#define LU165N 1.2
-#define LP165N 4.0
-#define LM165N 1.5
-#define LB165N 0.45
-#define LT165N 0.55
-#define LE165N 0.95
-/* ROUND 61 REPAIR 165o A: ONE UNDERSIDE. 165n's four judges: the crown's
-   underside drawn twice, "a second, parallel dark sawtooth line 10-15 px
-   under the crown, like a misregistered print", "two parallel scalloped
-   bands, a stripe rather than one clipped top edge". Down from the crown
-   it was: the crown's lit edge, 165h's dark step, 165n's lit lip, then
-   the lip's underside -- the face's body under it, darkened by a band and
-   by its own leaves' undersides -- a second dark zigzag in the lip's
-   shape. So the lip now hangs straight from the crown's lit edge (its
-   upper edge dipping a pixel between its lobes), the two one lit lip, and
-   165h's dark step hangs under the LIP, its upper edge the lip's lower
-   outline (under the crown's edge where the lip is left out or in one of
-   165j's gaps, as it was); the band under the lip is gone, and the face's
-   masses, fills and top-cluster moon begin under the step as they did.
-   The crown's lit edge, one dark step, the face. Nothing dimmed: the
-   lip's light LT165O (from 165n's LT165N 0.55), as bright as it was where
-   it hung lower, the step's darkness as 165h's; and under the step the
-   face's top lifted to its own body (UL165O, CL165O, KP165O) */
-#define LT165O 0.90
-#define UL165O 10.0
-#define CL165O 0.65
-#define KP165O 0.80
-/* ROUND 61 REPAIR 165n D: THE END A TURNED EDGE. 165m's judges: "the wall's
-   right end dissolves into a black seam with no corner modelling". The
-   moon stands right of every view, so where a run's face rolls into its
-   right-hand end the leaves on that turn catch it: a vertical rim RW165N px
-   wide at most, just on the face's side of the roll, its edge a column of
-   leaf lobes (each RL165N m tall, its own depth by hash, one in five left
-   out), lit as the crown's lip is; the end face beyond as dark as it was */
-#define RW165N 4.0
-#define RL165N 0.095
-#define RT165N 0.85
-/* ROUND 61 REPAIR 165n B: EACH MASS A FORM. 165m's judges: its lit masses
-   "soft-edged blotches of light laid over a uniform clump texture ... give
-   each mound its own silhouette and top-light", "the clumps inside the lit
-   masses are all the same size", the centre mound's boundary "a smooth
-   oval, slightly too regular". So inside a mass its clusters are drawn
-   larger toward its middle (the lattice's scale LC165N there, a lens as
-   165f's: 1.28 x the size) and no smaller toward its rim (LR165N),
-   sheared about 1.3 : 1 at the most; its outline 165m's lobe ring bent in radius
-   by the mass's own hash, two and three bulges round it (IA165N, IB165N;
-   the bend's mean is one, so the masses keep their area);
-   and its light follows its own round -- a dome, its normal from where the
-   pixel is in it, lit from LZ165N up out of the face toward 165m's light
-   (lamp side or moon), so its upper source-facing shoulder takes the most
-   (LO165N + LK165N of 165m's crown light, to 1.3) and it falls off across
-   it to its own shade, the shoulder's ceiling LS165N over 165m's so the
-   crowns are brighter, never burnt */
-#define LC165N 0.78
-#define LR165N 1.00   /* (165v A: from 1.10 -- no smaller at the rim) */
+/* ROUND 61 REPAIR 165n B: EACH MASS A FORM. Its outline 165m's lobe ring bent
+   in radius by the mass's own hash, two and three bulges round it (IA165N,
+   IB165N; the bend's mean is one); its light follows its own round -- a dome,
+   its normal from where the pixel is in it, lit from LZ165N up out of the face
+   toward 165m's light (lamp side or moon), so its upper source-facing shoulder
+   takes the most (LO165N + LK165N of 165m's crown light, to 1.3) and it falls
+   off across it to its own shade, the shoulder's ceiling LS165N over 165m's
+   (165w A: the outline a run's end masses', the light every bough's too) */
 #define IA165N 0.13
 #define IB165N 0.08
 #define LZ165N 0.62
 #define LO165N 0.25
 #define LK165N 1.20
 #define LS165N 0.20
-/* ROUND 61 REPAIR 165o B: THE MASSES VARIED. 165n's judges: "the lit clumps
-   across the centre form a fairly regular row of oval highlights", "all the
-   same round blob size, set in two rows", wanting "a few big lit bays and
-   deep shadowed hollows". Between 165m's large masses its stretches held
-   small ones only, in two or three columns, two stacked in most, each
-   0.74-1 of what its place allowed: one size, two rows. So in about
-   BY165O of the small stretches the stretch is one BAY: a single mass
-   BX165O of the stretch or BH165O of the face's height in half-width,
-   whichever is less -- well over the small ones, under 165m's large; each
-   small mass moves up or down by up to JY165O/2 of its half-height by its
-   own hash, never out of its band (the split between a column's two at
-   0.5 +- BW165O of the face, as it was); and PR165O of them are left out
-   (from 0.12), so a face holds no less of its masses than it did. The
-   large masses as 165m drew them; the hollows are where no mass is, never
-   darkened */
-#define BY165O 0.30
-#define BX165O 0.46
-#define BH165O 0.60
-#define BW165O 0.20
-#define JY165O 1.00
-#define PR165O 0.02
 /* ROUND 61 REPAIR 165o C: SMOOTH DOMES. 165n's judges: "the lit clump rims
    show terraced contour bands", "posterise into hard steps", leaves "under
    the cap smear into stretched shapes". 165n's lens drew its clusters
@@ -38797,11 +38707,7 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
    and none under EM165Q m. 165's turned end face, the dark strip, is gone
    from the end: the end masses and the face's own clusters run to the outline, and
    the turn is the masses' own light (165n D's lit leaves were on that
-   strip's edge). The face's own masses near an end are kept whole inside
-   XL165Q m of it -- narrowed and moved in, never cut, its height kept
-   unless it would stand taller than wide, none where under EK165Q
-   of one is left -- and stand in front of an end mass: a pixel takes the
-   end mass only outside the face's, and the deeper in of the two */
+   strip's edge; 165w A: over the face's boughs, its leaves on both) */
 #define ES165Q 0.95
 #define ER165Q 1.00
 #define EO165Q 1.05
@@ -38809,11 +38715,8 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
 #define EY165Q 0.05
 #define EB165Q 0.32
 #define EM165Q 0.07
-#define XL165Q 0.14
-#define EK165Q 0.30
 vec2 gEd165q = vec2(0.0), gEr165q = vec2(1.0), gEh165q = vec2(0.5);   // (165q A: the pixel's end mass -- its offset from the middle and its half-sizes, metres; its hash)
 float gEo165q = 0.0, gEk165q = 0.0;   // (...the end's zone, and the end mass there)
-float gLr165q = 99.0, gLl165q = -99.0;   // (165q A: the face's masses kept inside these, in yewFaceP's p.x)
 /* ROUND 61 REPAIR 165q B: THE BLACK POCKETS COLOURED, THE CLUMPS' FRAMES
    KEPT. 165p's floor lifted every near-black of a face toward a deep
    blue-green -- one judge's gain in every room, but to three of four the
@@ -38827,21 +38730,21 @@ float gLr165q = 99.0, gLl165q = -99.0;   // (165q A: the face's masses kept insi
    hedge -- a big cluster's shaded body away from the light -- take the
    colour, never the black seam between two clusters (by their tone).
    It only ever sets a floor, so the order of values holds */
-#define BT165Q 0.013
+#define BT165Q 0.020
 #define BK165Q 0.75
-#define BG165Q vec3(0.24, 1.18, 1.47)
+#define BG165Q vec3(0.38, 1.20, 0.86)   /* (165w A: from (0.24, 1.18, 1.47) -- over a whole underside it read as teal) */
 #define FA165Q 1.0
 #define FB165Q 2.0
 #define LB165Q 0.30
-#define KA165Q 0.10
-#define KB165Q 0.55
+#define KA165Q 0.02
+#define KB165Q 0.25
 float gFc165q = 0.0, gFm165q = 0.0, gFw165q = 1.0;   // (165q B: a pocket's frame of a lit cluster; of a mass; and the floor's share here)
 /* (165q A: and the way through a run, where there is one -- the gate's: its
    two sides are a run's two ends seen from the other side, and the judges
    named them so, "the left hedge's end against the path gap is a hard dark
    slab edge", "the left edge a straight vertical". Up each side under its
-   head (JH165Q m) the end masses stand up it, as up a run's end, the face's
-   masses are kept whole off it (XL165Q), and the reveal's dark (round 43's
+   head (JH165Q m) the end masses stand up it, as up a run's end,
+   and the reveal's dark (round 43's
    gYewRev) is taken off it -- the head's hanging clumps as they were) */
 /* (165q A: and an end's masses take their domes' light by the way the end
    faces it -- an end turned from the lamp or the moon EF165Q of it, an end
@@ -38849,20 +38752,8 @@ float gFc165q = 0.0, gFm165q = 0.0, gFw165q = 1.0;   // (165q B: a pocket's fram
    of them never stands lit against a face that is not) */
 #define EF165Q 0.30
 float gEu165q = 0.0, gEs165q = 0.0;   // (165q A: the pixel is an end mass's; the way its end faces, -1 or 1)
-float gAw165q = -1.0, gLc165q = 0.0;   // (165q A: the way through's half-width with the keep-off, -1 where there is none; and its middle, in yewFaceP's x)
 float gMi165m = 0.0, gMh165m = 0.5, gMt165m = 0.0, gDn165m = 0.0, gFh165m = 1.0;
 vec2 gMd165m = vec2(0.0);
-/* ROUND 61 REPAIR 165r A: A NARROWED MASS KEEPS ITS LIGHT. 165q's judges:
-   where a mass near a run's end or the way through was narrowed to sit
-   whole, its brightest lit clumps fell about 10 levels -- a lit thing
-   lowered, and some of the big light pool's modelling with them. The
-   mass keeps its new place and outline; its dome takes its light as well
-   as if it were its old size (gMs165r, the narrowed size over the old,
-   per axis), the brighter of the two, so the pool spreads back over it;
-   and the light it lost with its width given back on what is left, NG165R
-   of the share of its area cut away -- a lift, so nothing in it is lower */
-#define NG165R 1.00
-vec2 gMs165r = vec2(1.0);
 /* ROUND 61 REPAIR 165r B: THE END MASSES DRAWN AS THE FACE, AND THE END'S
    JOINT. 165q's judges: some end masses "smooth, flat bubbles with no
    leaf-crest drawing, a little greyer than the lit face", one a "paler,
@@ -38940,7 +38831,6 @@ float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with t
    Returns cover, light and the front leaf's own hash. The loop is kept a
    loop by a bound the compiler cannot see (it links as one leaf, not eight) */
 #define KL165V 2.3   /* (the leaves' light, in the old lip's units) */
-#define LH165V 0.32   /* (165v B: a cluster hung over the lip in about every so many metres) */
 vec3 yewLeaf165v(vec2 q, float pr, float h, vec2 ld, vec2 fan){
   vec3 o = vec3(0.0, 0.0, h);   // cover, light, the front leaf's hash
   for (int k = 0; k < 8 + int(min(uGain, 0.0)); k++){
@@ -38948,15 +38838,15 @@ vec3 yewLeaf165v(vec2 q, float pr, float h, vec2 ld, vec2 fan){
     float hk = fract(sin(fk*12.9 + h*157.0)*43.7), hj = fract(hk*17.3);
     float an = fan.x + fan.y*(2.0*fract(fk*0.618 + h*7.3) - 1.0) + 0.5*hk;
     vec2 dk = vec2(cos(an), sin(an));
-    float Lk = min(pr, 8.2)*(0.64 + 0.48*hj);
+    float Lk = min(pr, 9.0)*(0.64 + 0.48*hj);
     vec2 rk = q - dk*(fk < 5.5 ? max(1.06*pr - Lk, 0.05*pr) : 0.55*pr - 0.75*Lk);
     float uk = dot(rk, dk)/Lk, sk = dk.x*rk.y - dk.y*rk.x;
     float ek = 0.275*Lk*4.0*uk*(1.0 - uk)*(1.40 - 0.80*min(uk, 1.0)) - abs(sk);
     float nk = clamp(0.8*sk, -1.0, 1.0)*dot(vec2(-dk.y, dk.x), ld);
     float lk = (0.05 + 1.05*smoothstep(-0.70, 0.60, dot(q, ld)/pr + 0.4*dot(dk, ld)))*(0.65 + 0.55*hj)
-             *(0.50 + 0.40*uk + 0.40*nk + 0.70*clamp(1.6 - ek, 0.0, 1.0)*max(nk, 0.0));
+             *(0.46 + 0.46*uk + 0.40*nk - 0.22*clamp(1.2 - abs(sk + 0.5), 0.0, 1.0)*step(5.5, Lk) + 0.70*clamp(1.6 - ek, 0.0, 1.0)*max(nk, 0.0));
     float cv = clamp(ek + 0.5, 0.0, 1.0)*step(fk, pr + 1.0);
-    o = mix(vec3(o.x, o.y*(1.0 - 0.75*clamp(ek + 1.7, 0.0, 1.0)), o.z), vec3(1.0, lk, hk), cv);
+    o = mix(vec3(o.x, o.y*(1.0 - 0.90*clamp(ek + 1.9, 0.0, 1.0)), o.z), vec3(1.0, lk, hk), cv);
   }
   return o;
 }
@@ -39018,76 +38908,26 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (round 34 GRAFT, VIVIANITE's clumps -- the wall program's, yewClipF) */
   vec2 co;
   float kc = gYewClK > 0.5 ? 1.0 : 0.0;
-  /* (round 61 repair 102: a run's clusters laid over the mass -- spread a
-     little on a swell, crowded in a hollow -- at the scale of the run's own
-     depth, g102, and thrown along and up as well as across; a topiary's
-     coordinates are p, exactly) */
-  float g102 = 1.0, mh102 = 0.0, ms102 = 0.0, cs165 = CS165;
-  float in165m = 0.0, rm165m = 0.0, tm165m = 0.0, lz165n = 1.0;
+  /* (round 61 repair 102: a run's clusters at the scale of its own depth,
+     g102; a topiary's coordinates are p, exactly) */
+  float g102 = 1.0, cs165 = CS165;
+  float in165m = 0.0, rm165m = 0.0, tm165m = 0.0;
   vec2 d165m = vec2(0.0), hm165m = vec2(0.5), dl165n = vec2(0.0);
   vec2 pc = p;
   if (kc < 0.5) {
     float D = max(dot(uCamera.xz - vWorld.xz, vec2(-uYaw.y, uYaw.x)), 1.0);
     g102 = clamp(pow(TF102D/D, TF102A), TF102GN, TF102GX);
     cs165 = max(CL165B, CP165*px/(0.15*g102));   // (repair 165 B: never under CP165 px across; 165b B: the walls' size)
-    vec2 mg;
-    mh102 = yewMass102(p, sd, mg);
-    ms102 = clamp(-dot(mg, vec2(-0.45, 0.89))/0.46, -1.0, 1.0);
-    pc = vec2(p.x + 0.20*mg.x, p.y - 1.6 + 0.20*mg.y)/g102 + vec2(0.0, 1.6);
+    pc = vec2(p.x, p.y - 1.6)/g102 + vec2(0.0, 1.6);
     pc += vec2(0.05*sin(pc.x*3.3 + sd*1.7), 0.035*sin(pc.y*4.3 + sd*0.7));
-    /* (165m A, 165n B: the mass in this place, found here so its clusters
-       can be sized by it) */
+    /* (165m C, 165q A: the end mass in this place, its own edge) */
     float k165m = cs165*g102;
-    float xq165m = p.x/(0.13*k165m);
-    xq165m += WV165M*sin(xq165m*0.083 + sd*1.7);
-    float dq165m = gDn165m/(0.115*k165m);
-    float hq165m = max(gFh165m/(0.115*k165m), 4.0);
-    float j165m = floor(xq165m/SW165M);
-    vec2 hj165m = mmHash22(vec2(j165m, sd*0.37) + 41.0);
-    vec2 ht165m = mmHash22(vec2(floor(j165m/3.0), sd*0.37) + 73.0);
-    float lg165m = step(ht165m.x, LQ165M)*step(abs(j165m - 3.0*floor(j165m/3.0) - floor(2.0*ht165m.y)), 0.5);
-    float by165o = (1.0 - lg165m)*step(fract(hj165m.x*5.1), BY165O);   // (165o B: a bay, one middling mass across the stretch)
-    float cw165m = SW165M/mix(2.0 + step(0.70, fract(hj165m.x*7.3)), 1.0, max(lg165m, by165o));
-    float ci165m = floor((xq165m - j165m*SW165M)/cw165m);
-    float sp165m = (1.0 - lg165m)*(1.0 - by165o)*step(fract(hj165m.y*3.7 + ci165m*0.61), 0.85);
-    float bs165m = hq165m*(0.5 - BW165O + 2.0*BW165O*fract(hj165m.y*5.7 + ci165m*0.37));
-    float bi165m = sp165m*step(bs165m, dq165m);
-    hm165m = mmHash22(vec2(j165m*3.0 + ci165m, bi165m + sd*0.53) + 57.0);
-    float bh165m = mix(hq165m, mix(bs165m, hq165m - bs165m, bi165m), sp165m);
-    float rx165m = mix(min(mix(0.48, BX165O, by165o)*cw165m, mix(0.48, BH165O, by165o)*bh165m)*(0.74 + 0.26*hm165m.x), (0.32 + 0.14*hm165m.x)*SW165M, lg165m);
-    float ry165m = mix(min(rx165m*(0.85 + 0.25*hm165m.y), 0.5*bh165m - 0.3), min(rx165m*(0.80 + 0.20*hm165m.y), 0.47*hq165m), lg165m);
-    float cx165m = j165m*SW165M + (ci165m + 0.5)*cw165m + (hm165m.y - 0.5)*max(cw165m - 2.0*rx165m - 1.4, 0.0);
-    float cy165m = bi165m*bs165m + ry165m + 0.1 + mix((0.1 + 0.8*fract(hm165m.x*5.3))*max(bh165m - 2.0*ry165m - 0.4, 0.0), 1.6*hm165m.y, lg165m);
-    /* (165o B: a small one moved up or down by its own hash, inside its band) */
-    cy165m = mix(clamp(cy165m + JY165O*(fract(hm165m.y*13.7) - 0.5)*ry165m, bi165m*bs165m + ry165m + 0.1, max(bi165m*bs165m + bh165m - ry165m - 0.3, bi165m*bs165m + ry165m + 0.1)), cy165m, lg165m);
-    /* (ROUND 61 REPAIR 165q A: near a run's end the mass kept whole inside
-       XL165Q of it -- its reach, lobes and all, narrowed to what is left
-       and its middle moved in, its height kept unless it would stand taller
-       than wide; none where under EK165Q of it is left -- and the end mass
-       taken where the pixel is deeper in that) */
-    float lr165q = gLr165q/(0.13*k165m); lr165q += WV165M*sin(lr165q*0.083 + sd*1.7);
-    float ll165q = gLl165q/(0.13*k165m); ll165q += WV165M*sin(ll165q*0.083 + sd*1.7);
-    float ac165q = gLc165q/(0.13*k165m);   // (and off the way through: a mass on its left kept left of it, on its right right of it)
-    ac165q += WV165M*sin(ac165q*0.083 + sd*1.7);
-    float al165q = (gLc165q - gAw165q)/(0.13*k165m); al165q += WV165M*sin(al165q*0.083 + sd*1.7);
-    float ar165q = (gLc165q + gAw165q)/(0.13*k165m); ar165q += WV165M*sin(ar165q*0.083 + sd*1.7);
-    float ss165q = step(0.0, gAw165q)*step(ac165q, cx165m);
-    ll165q = mix(ll165q, max(ll165q, ar165q), ss165q);
-    lr165q = mix(lr165q, min(lr165q, al165q), step(0.0, gAw165q)*(1.0 - ss165q));
-    float a0165q = max(cx165m - 1.25*rx165m, ll165q), a1165q = min(cx165m + 1.25*rx165m, lr165q);
-    float rn165q = max((a1165q - a0165q)/2.5, 0.05);
-    float kp165q = step(EK165Q*rx165m, rn165q);
-    vec2 rw165r = vec2(rx165m, ry165m);   // (165r A: its size before it was narrowed)
-    ry165m = min(ry165m, max(rn165q, ry165m*rn165q/rx165m)); rx165m = rn165q; cx165m = 0.5*(a0165q + a1165q);   // (its height kept, unless it would stand taller than wide)
-    gMs165r = vec2(rx165m, ry165m)/rw165r;
-    vec2 dr165q = vec2(xq165m - cx165m, cy165m - dq165m);
     vec2 re165q = gEr165q/vec2(0.13*k165m, 0.115*k165m), de165q = gEd165q/vec2(0.13*k165m, 0.115*k165m);
-    float nr165q = mix(9.0, length(dr165q/vec2(rx165m, ry165m)), kp165q);
-    float ue165q = gEk165q*step(length(de165q/re165q), nr165q)*step(1.15, nr165q);   // (never over the face's own mass: that one stands in front)
-    rx165m = mix(rx165m, re165q.x, ue165q); ry165m = mix(ry165m, re165q.y, ue165q); gEu165q = ue165q;
-    hm165m = mix(hm165m, gEh165q, ue165q); lg165m *= 1.0 - ue165q; gMs165r = mix(gMs165r, vec2(1.0), ue165q);
+    float ue165q = gEk165q*step(length(de165q/re165q), 1.15);
+    float rx165m = max(re165q.x, 0.05), ry165m = max(re165q.y, 0.05);
+    gEu165q = ue165q; hm165m = gEh165q;
     /* (165m C: by the pixel's own place, its edge a run of lobes) */
-    dl165n = mix(dr165q, de165q, ue165q);
+    dl165n = de165q;
     d165m = dl165n/vec2(rx165m, ry165m);
     float rb165m = sqrt(rx165m*ry165m);
     float nl165m = 2.0*max(floor(3.1416*rb165m/LL165M), 3.0);
@@ -39097,16 +38937,11 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     // (165n B: and its radius bent, two and three bulges round it by its hash)
     float re165m = (1.0 + IA165N*sin(2.0*th165n + 6.283*hm165m.y) + IB165N*sin(3.0*th165n + 6.283*fract(hm165m.x*3.7)))
                  - LD165M*(0.55 + 0.90*mmHash11(mod(floor(t165m), nl165m) + hm165m.x*61.0))*(1.0 - sqrt(max(1.0 - fl165m*fl165m, 0.0)))/rb165m;
-    in165m = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0)*max(kp165q, ue165q);
-    gFm165q = max(lg165m, step(PR165O, fract(hm165m.x*3.1 + hm165m.y)))*max(kp165q, ue165q)*(1.0 - smoothstep(FA165Q, FB165Q, -(re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5)));
+    in165m = ue165q*clamp((re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5) + 0.5, 0.0, 1.0);
+    gFm165q = ue165q*(1.0 - smoothstep(FA165Q, FB165Q, -(re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5)));
     float sk165r = (re165m - length(d165m))*rb165m*0.12*k165m/max(px, 1e-5);   // (165r B: the keyline just outside an end mass, on its outer side)
     gKl165r = ue165q*(clamp(sk165r + KW165R + 0.5, 0.0, 1.0) - clamp(sk165r + 0.5, 0.0, 1.0))*smoothstep(KO165R.x, KO165R.y, gEs165q*de165q.x/max(length(de165q), 1e-4));
     d165m /= re165m;
-    rm165m = smoothstep(0.62, 0.95, length(d165m))*smoothstep(0.05, 0.60, dot(d165m, vec2(0.36, 0.93))/max(length(d165m), 1e-4));
-    tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, d165m.y))*(0.90 + 0.20*fract(hm165m.x*3.1))*(1.0 + 0.80*rm165m);
-    gMd165m = d165m; gMh165m = hm165m.x;
-    gMt165m = 1.0 - smoothstep(0.0, 0.45*hq165m, dq165m);
-    lz165n = mix(1.0, mix(LC165N, LR165N, min(length(d165m), 1.0)), in165m);   // (165n B: larger at its middle, smaller at its rim; 165o C: on a straight ramp)
   }
   /* (repair 165f B: on a run the same wave a third as steep -- three times
      as long, the same reach -- so it bends the lattice's lines far off and
@@ -39133,8 +38968,6 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
   /* (repair 165f B: 165e's bend moved into yLobes, cell by cell -- gYLS --
      so no cluster is sheared into a scale) */
   gYLS = (1.0 - kc)*JW165E; gYLQ = vec2(sd*2.3, sd*1.1);
-  rq165e += vec2(dl165n.x*rt165b.x - dl165n.y*rt165b.y, dl165n.x*rt165b.y + dl165n.y*rt165b.x)*(0.70*(lz165n - 1.0));   // (165n B)
-  gLz165f = mix(1.0, lz165n, 0.70);   // (165v A: 165f's masses and knots gone -- a lens squeezed the leaves into streaks; 165n's kept at 0.7)
   float cl = yLobes(rq165e, 0.95 - 0.01*(1.0 - kc), sd*5.1 + 3.0, cid3, co);
   gYLS = 0.0;
   co = vec2(co.x*rt165b.x + co.y*rt165b.y, co.y*rt165b.x - co.x*rt165b.y);
@@ -39176,14 +39009,20 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      centre, cid3 its hash. */
   gTf101PkP = 0.0; gTf101HP = 0.5; gTf101LP = 0.0; gMi165m = 0.0;
   if (kc < 0.5) {
-    /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
-       fuller on a swell, more and deeper pockets in a hollow -- and the
-       mass's light, ms102, on the clusters and their lips) */
-    float apx = 0.176*g102*cu165v/max(px*gLz165f, 1e-5);  // a cluster's unit in pixels (165f B: a mass's larger)
-    /* (repair 165c C: the clusters GATHER -- on a swell of the mass they
-       stand big and close, in a hollow small and apart with the green
-       between: MH165C of the mass on each one's reach, from 0.13) */
-    float clc = cl + MH165C*mh102 + OF165C;
+    float apx = 0.176*g102*cu165v/max(px, 1e-5);  // a cluster's unit in pixels (165f B: a mass's larger)
+    /* (165w A: the bough this cluster grows on, by the cluster's own centre;
+       a run's end mass over it. bt165w how far in the light it stands, the
+       run's crown held there; the light of the dome, gMd165m, its middle up;
+       the clusters big and close on a crown, smaller under it) */
+    vec4 bg165w = yewBough165w(p - co*CU165F*cu165v*g102, sd);
+    vec2 bd165w = mix(bg165w.xy*vec2(1.25, 1.15) + vec2(0.0, SO165W), d165m, in165m);
+    gMd165m = bd165w; gMh165m = mix(bg165w.z, hm165m.x, in165m);
+    gMt165m = 1.0 - smoothstep(0.0, 0.45*max(gFh165m, 0.5), gDn165m);
+    rm165m = smoothstep(0.62, 0.95, length(bd165w))*smoothstep(0.05, 0.60, dot(bd165w, vec2(0.36, 0.93))/max(length(bd165w), 1e-4));
+    tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, bd165w.y))*(0.90 + 0.20*fract(gMh165m*3.1))*(1.0 + 0.80*rm165m);
+    float bt165w = mix(0.80, TO165W + TA165W*bd165w.y + 0.12*bd165w.x, smoothstep(-0.10, 0.25, gDn165m));
+    gCy165w = co.y*CU165F.y*cu165v*g102;
+    float clc = cl + 0.12*clamp(bt165w - 0.4, -0.5, 0.5) + OF165C;
     float dc = length(co);
     float R = max(dc + clc - TF101T, 0.30);     // its own radius, to the pocket's margin
     vec2 fq = co/R;
@@ -39198,25 +39037,24 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
        sprays and the clusters' blended edges were trimmed from over it) */
     vec3 lf165v = yewLeaf165v(co*apx, apx*R, cid3, vec2(-0.45, 0.89), vec2(cid3*40.0, 3.1416));
     float lc165v = lf165v.x, ll165v = lf165v.y, lh165v = lf165v.z;
-    float li = KL165V*ll165v*clamp(1.0 + 0.9*ms102, 0.35, 1.9);
-    float tn = mix(0.45, (0.74 + 0.30*fract(lh165v*3.1) + 0.14*smoothstep(-0.6, 0.6, ld))*(0.82 + 0.34*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li), lc165v)
-             * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
-    float pk165k = 0.30*(1.0 + 0.40*mh102);   // a pocket (deeper in a hollow, shallower on a swell)
-    /* (165m A: the stretch, its column and its band, in the face's own units
-       -- clusters, x along the run and y down from the face's top -- and the
-       mass in that place; a cluster's own centre on it) */
-    gMi165m = in165m;   // (165n B: the mass found ahead of the lattice, below the run's scale)
+    // (165w A: and how far THIS leaf is in it)
+    float bl165w = smoothstep(0.25, 0.60, bt165w + 0.35*(lh165v - 0.5) + 0.15*(fract(cid3*5.3) - 0.5));
+    bl165w = max(bl165w, 0.55*step(0.95, fract(lh165v*7.7)));
+    float li = KL165V*ll165v*mix(LD165W, LU165W, bl165w);
+    float tn = mix(0.45*mix(GD165W, 1.0, bl165w*smoothstep(0.95, 0.60, frr))/mix(ND165W, NU165W, bl165w), (0.74 + 0.30*fract(lh165v*3.1) + 0.14*smoothstep(-0.6, 0.6, ld))*(0.82 + 0.34*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li), lc165v)
+             * mix(ND165W, NU165W, bl165w);
+    float pk165k = 0.30*mix(GD165W, 1.0, bl165w);   // a pocket (165w A: deeper under a bough)
+    gMi165m = 1.0;
     /* (165v A: 165k's round sprays in the pockets gone -- the leaves are there now) */
-    float tf165k = mix(tn, mix(pk165k, max(tm165m, pk165k), in165m), 1.0 - v);
+    float tf165k = mix(tn, max(tm165m, pk165k), 1.0 - v);
     tn = mix(pk165k, tn, v);
     gTf101PkP = 1.0 - v;
     gTf101HP = mix(0.5, lh165v, v);   // (165v A: a cluster is never too small to draw now, so nothing here fades with distance)
     gTf101LP = li*v;
     tone *= tn*(TF101KP/0.93);
-    tone *= 1.0 - 0.30*smoothstep(-0.35, -0.85, mh102);   // (repair 165 B: a deep hollow in the face)
     gRf165k = tf165k/max(tn, 1e-4);
-    gFp165k = (1.0 - v)*in165m;
-    gFl165k = (1.0 - v)*(0.35*smoothstep(-0.20, 0.60, d165m.y) + 0.60*rm165m)*in165m;
+    gFp165k = 1.0 - v;
+    gFl165k = (1.0 - v)*(0.35*smoothstep(-0.20, 0.60, gMd165m.y) + 0.60*rm165m);
   }
   return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.020*clB*clL;
 }
@@ -55093,7 +54931,6 @@ float gYewEnd165 = 0.0;   // (repair 165 A: a run's END face, under its top plan
 #define OV165E 0.15   /* (repair 165e A: how far a crown's lower clump hangs over the face, metres at most...) */
 #define CH165E vec3(1.04, 1.0, 0.84)   /* (repair 165e A: the crown's body toward the face's green) */
 #define OP165E 5.0    /* (...and never under this many pixels) */
-#define SB165E 0.60   /* (repair 165e A: the face's top clusters where the crown sits back, the moon on them) */
 #define AL165B 1.60   /* (repair 165b B: the lantern's amber on a cluster's lit lip) */
 float gCb165e = 0.0;
 #define CE165F vec3(0.35, 0.48, 0.36)   /* (repair 165f D: a run's end face, from (0.38, 0.46, 0.42): its value, in the face's green) */
@@ -55103,8 +54940,7 @@ float gCb165e = 0.0;
 #define CD165F 0.30   /* (repair 165f A: the crown's body, how far up from its lower edge it steps down, metres...) */
 #define CB165F vec3(0.74, 0.80, 0.66)   /* (...and to what at that edge: a step down, toward the face's green) */
 float gCr165f = 0.0;   // (repair 165f A: how far down the crown's body this pixel is, 0 at its lit tops' height, 1 at its lower edge)   // (repair 165e A: the run's top plane here, 0-1 -- reliefH's, for the paint)
-float gLf165i = 0.5;   // (repair 165j A: how far the crown's lip here faces the moon -- 0 turned away, 0.5 level, 1 turned to it, for the light)
-float gAr165b = 0.0;   // (repair 165b A: the top plane's lit ARRIS, > 0 on the plane's last pixel or so, < 0 the crease under it)
+
 float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stems and dead leaf, inside the run's own outline)
 /* ROUND 61 REPAIR 165S A: THE FOOT A COLOURED DARK, ITS LEAVES ON THE
    LAWN. 165r's four judges: "the foot of every far hedge still falls to a
@@ -56816,7 +56652,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
     float lfS = (topi > 0.5 && (gTopKind < 0.22 || gTopKind >= 0.78)) ? 2.0 : 1.0;
     gDn165m = top - FT165M - m.y; gFh165m = top - FT165M - 0.20;   // (165m A: the face's top over the pixel, and its height)
     gLw165r = smoothstep(LW165R.x, LW165R.y, gDn165m/max(gFh165m, 0.1))*(1.0 - topi);   // (165r C)
-    gEz165r = 0.0; gEo165q = 0.0; gEk165q = 0.0; gLr165q = 99.0; gLl165q = -99.0; gAw165q = -1.0; gEs165q = 0.0;
+    gEz165r = 0.0; gEo165q = 0.0; gEk165q = 0.0; gEs165q = 0.0;
     if (topi < 0.5) {
       /* (ROUND 61 REPAIR 165q A: the end mass of the end clump the pixel is
          in, or of the one next to it if it is deeper in that -- so where two
@@ -56851,8 +56687,6 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       gEo165q = max(step(hw165q - 1.5, abs(m.x)), jw165q*step(abs(m.x), JW165Q + 1.0));
       gEz165r = max(smoothstep(hw165q - EZ165R.x, hw165q - EZ165R.y, abs(m.x)), jw165q*(1.0 - smoothstep(JW165Q + EZ165R.y, JW165Q + EZ165R.x, abs(m.x))));   // (165r B: the end's last metres, for its colour)
       gEk165q *= gEo165q;
-      gLr165q = hw165q - XL165Q + seed*1.7; gLl165q = seed*1.7 - hw165q + XL165Q;
-      gAw165q = step(19.5, seed)*(JW165Q + XL165Q) - step(seed, 19.5); gLc165q = seed*1.7;
     }
     gFc165q = 0.0; gFm165q = 0.0; gFw165q = 1.0;
     float yrel = yewFaceP((m + seed*1.7)*lfS, mp*lfS, seed*3.1, ytone, ylit);
@@ -56917,61 +56751,11 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
        TH165, in the eye's own projection), under the top plane. */
     if (topi < 0.5) {
       float pe165 = topBP - PD165 + 0.05*(ytone - 0.80) - gRagShP*endP;   // (165i A: never up a shoot -- the stems glinted like scratches)
-      /* ROUND 61 REPAIR 165e A: THE CROWN'S SHADE BROKEN CLUMP BY CLUMP. Repair
-         165d's judges, both camps: dev's crown "overhangs the face with its own
-         shadow line, so the hedge reads as a clipped solid", but that shadow is
-         "an almost continuous dark band, close to a ruled line across the whole
-         width", "a box with a lid". The crown keeps its plane and its lit arris
-         (as it was), and along it its LOWER CLUMPS hang over the face,
-         one in each of two runs of cells along the run (0.38 and 0.61 m, so
-         they never fall in step), each its own width and place in its cell, and
-         none in about half the cells, where the crown sits back. A clump
-         comes down over the face by up to OV165E m (never under OP165E px), its
-         lower edge round, lit from above as the plane, the arris running round
-         its lip; and the shade under the crown hangs under each clump's lip --
-         dev's depth and darkness under the deepest -- and where the crown sits
-         back it is shallower and lighter, and lighter again over a face
-         cluster's lit lip, and the face's own top clusters there take more of
-         the moon: leaves over leaves, ragged along its length. */
       float u165e = m.x + seed*2.3;
-      float q1e = u165e/0.38 + seed*1.31, q2e = u165e/0.61 + seed*0.77;
-      float h1e = mmHash11(floor(q1e)*4.13 + seed), h2e = mmHash11(floor(q2e)*2.71 + seed);
-      float w1e = 0.30 + 0.18*fract(h1e*3.9), w2e = 0.30 + 0.18*fract(h2e*3.9);
-      float t1e = (fract(q1e) - 0.5 - (fract(h1e*7.7) - 0.5)*0.24)/w1e;
-      float t2e = (fract(q2e) - 0.5 - (fract(h2e*7.7) - 0.5)*0.24)/w2e;
-      float s1e = sqrt(max(1.0 - t1e*t1e, 0.0)), s2e = sqrt(max(1.0 - t2e*t2e, 0.0));
-      float a1e = step(0.52, h1e)*(0.45 + 0.55*fract(h1e*13.1)), a2e = step(0.58, h2e)*(0.45 + 0.55*fract(h2e*13.1));
-      float ov165e = max(a1e*s1e, a2e*s2e);
       float dv165i = max(OV165E, OP165E*mp);
-      pe165 -= ov165e*dv165i;
-      /* (ROUND 61 REPAIR 165i A: the lip by its light. Repair 165h's four
-         judges: the lip one width and one value along the whole crown,
-         "a continuous neon-green contour", as bright away from the moon
-         as toward it. The moon stands right of every view into the maze
-         (the sky's, 7 m right of the back wall's centre), so the flank of
-         each hanging clump turned right takes it (165j A: and the flank
-         turned left keeps 165h's lip, never less): the crown edge's slope here,
-         the clump that hangs lowest -- d(pe165)/du, by hand, no derivative
-         -- its normal's x; the lamps give it back in the lighting) */
-      float sl165i = dv165i*(a1e*s1e >= a2e*s2e ? a1e*t1e/(max(s1e, 0.08)*0.38*w1e) : a2e*t2e/(max(s2e, 0.08)*0.61*w2e));
-      gLf165i = clamp(0.5 + MG165J*sl165i*inversesqrt(1.0 + sl165i*sl165i), 0.0, 1.0);   // (165j A: how far it is turned to the moon -- it only ever brightens)
-      /* (round 61 repair 165f E: the crown's lower edge covered in SCREEN
-         pixels, mmCover -- a smoothstep over the vertical metre gave a raked
-         or rounded stretch of it less than a pixel, and it stair-stepped at
-         1280x800, repair 165e's judges 3 and 4) */
-      float k165j = floor(q1e), g165j = floor(k165j*0.25);
-      float gp165j = step(abs(k165j - 4.0*g165j - 1.0 - step(0.5, fract(g165j*0.6180340 + seed*0.37))), 0.5)*step(0.52, h1e)
-                   *clamp((1.0 - abs(t1e))*w1e*0.38/mp, 0.0, 1.0);   // (165j A: this clump's whole width, a pixel's edge at each end)
-      /* (ROUND 61 REPAIR 165k B: a sprig hanging over the lip -- in the crown's
-         plane, so the lip's light takes it whole) */
-      float qk165k = u165e/SW165K + seed*2.17;
-      float hk165k = mmHash11(floor(qk165k)*3.71 + seed);
-      float lk165k = (3.0 + 3.0*fract(hk165k*7.3))*mp;
-      float yk165k = clamp((pe165 - m.y)/lk165k, 0.0, 1.0);
-      float xk165k = (fract(qk165k) - 0.5 - (fract(hk165k*3.1) - 0.5)*0.5)*SW165K - (fract(hk165k*11.7) - 0.5)*1.2*lk165k*yk165k;
-      float sp165k = step(1.0 - SP165K, hk165k)*clamp(((0.9 + 0.8*fract(hk165k*5.9))*mp*(1.0 - yk165k) - abs(xk165k))/mp + 0.5, 0.0, 1.0)
-                   *clamp((lk165k - pe165 + m.y)/mp + 0.5, 0.0, 1.0)*(1.0 - gp165j);
-      float pl165 = max(mmCover(m.y - pe165), sp165k)*step(m.y, topBP + 0.10);
+      pe165 -= dv165i*(0.5 + 0.5*sin(u165e*2.3 + seed*1.7)*sin(u165e*5.9 + seed));
+      // (165w C: the crown to its own clusters' edge, the line swaying)
+      float pl165 = step(pe165, m.y - gCy165w)*step(m.y, topBP + 0.10);
       /* ROUND 61 REPAIR 165b A: THE TOP A PLANE AT 1x. Survey 53's judges,
          with 165's plane in: "no lit top plane", "the top a slightly brighter
          strip". The plane lit a step more all along it (0.70 from 0.52 at
@@ -56980,7 +56764,6 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          and a half deep where the face goes in under the cut (repair 165c B,
          the link budget: both ramps linear, a pixel or two wide either way) */
       gYewTop = pl165*max(0.70 + 0.14*ylit, gYewTop);
-      float sh165e = min(1.5*ov165e, 1.0);
       gCb165e = pl165;
       /* (ROUND 61 REPAIR 165f A: THE CROWN SHADED INTO THE FACE. Repair 165e's
          four judges: the crown still "a paler, separately lit band" that does
@@ -56989,115 +56772,16 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          most -- in value and toward the face's green, so the crown's lower
          clumps meet the face's upper clusters as leaves of one hedge in two
          lights; its lit tops and its arris as they were, in the paint) */
-      gCr165f = pl165*smoothstep(pe165 + CD165F, pe165, m.y)*mix(0.25, 1.0, fract(h1e*5.31 + h2e*2.93));   // (each clump its own depth of it)
-      /* (ROUND 61 REPAIR 165g B: THE CLIPPED EDGE. Repair 165f's judges 3 and
-         4: a crisp clipped crown edge against the shaded face -- in the walk
-         the crown "runs into the face". Where the crown sat back, 165e's step
-         under it was half its depth and a third its darkness, and the moon
-         165e laid on the face's top clusters there began right under the
-         edge, so the two met in one value. So the crown's lower clumps keep a
-         LIT LIP all along -- the plane's last LW165G px (from 1.8), each
-         clump its own strength -- and under it a DARK STEP SD165G of its
-         depth (from 2.6) in every run, a sat-back stretch SM165G of an
-         overhung one in depth and in darkness (from 0.50 and 0.35), still
-         lighter over a face cluster's lit lip; and the face's own top
-         clusters take their moon from under the step down, SG165G px under
-         the edge, never on it) */
-      float kd165e = mix(SM165G, 1.0, sh165e)*mp;
-      /* (165i A: and along its length the lip swells and thins -- 1 px at
-         each 0.38 m cell's ends, 1 + LV165I x its hash px between, so it
-         never steps -- and over it here and there a sprig's tip catches
-         the light a pixel or two above the line.
-         ROUND 61 REPAIR 165j A: BROKEN, NEVER DIMMED. 165i's four judges:
-         its lip was dimmed in stretches -- under about one clump in four,
-         over a leaf's lit top, and on every flank turned from the moon --
-         and "in its dim stretches the ledge goes soft and nearly
-         vanishes". Now where it is drawn it is drawn whole, and it breaks
-         only in a GAP: under one overhanging clump at most in each group
-         of four 0.38 m cells (its second or third, by the group's own
-         golden-ratio step, so never two side by side and never over a
-         quarter of the run), no lip at all for that clump's width, a
-         pixel's edge at each end; the dark step under it as it was) */
-      float f165i = fract(q1e);
-      float lw165i = max(1.0 + LV165I*mix(0.45, 1.0, fract(h1e*5.37 + 0.31))*(0.55 + 1.8*f165i*(1.0 - f165i)), 1.0 + LW165K*mix(0.55, 1.0, fract(h1e*5.37 + 0.31))*smoothstep(0.05, 0.80, ov165e));   // (165k B: and under its clump's overhang to 4 px)
-      gLf165i = max(gLf165i, TW165J*clamp(LW165G - lw165i, 0.0, 1.0));   // (165j A: where it is thinner than 165h's, no dimmer at 1x)
-      float sk165i = clamp(1.0 - abs(f165i - 0.2 - 0.6*fract(h1e*43.9))*0.38/(0.75*mp + 0.003), 0.0, 1.0)*step(0.70, fract(h1e*29.3))
-                   *clamp(1.0 - abs(m.y - pe165 - (lw165i + 2.0 + 1.5*fract(h1e*61.7))*mp)/(0.9*mp), 0.0, 1.0);
-      gAr165b = pl165*max(clamp((lw165i*mp - m.y + pe165)/mp, 0.0, 1.0)*(1.0 - gp165j), sk165i)*mix(0.75, 1.15, fract(h1e*9.7 + h2e*4.1));
-      float lp165o = gTf101LP, dm165o = gYewDomeP;   // (165o A: the step, below, by the leaf's light here)
-      /* (ROUND 61 REPAIR 165q A: 165's end face -- 165b's roll into it, 165e's
-         lobes, 165f's colour -- and 165n D's lit leaves on its edge are gone:
-         the end masses and the face's own clusters run to the outline, and
-         the end zone covers every pixel the face could reach, so
-         gYewEnd165 stays 0 here as on a topiary) */
-      /* (165n A: the face's top leaves a lit lip, its lobes each their own
-         rise and depth; 165o A: hung straight from the crown's lit edge, and
-         none in 165j's gaps) */
-      float qa165n = u165e/LA165N + 0.35*sin(u165e*7.1 + seed*3.0) + seed*1.73;
-      float ha165n = mmHash11(floor(qa165n)*5.31 + seed*0.7);
-      float fa165n = 2.0*fract(qa165n) - 1.0;
-      float bu165n = sqrt(max(1.0 - fa165n*fa165n, 0.0));
-      float yt165n = pe165 - LU165N*(1.0 - bu165n)*fract(ha165n*7.3)*mp;
-      float yb165n = min(yt165n - LM165N*mp, topBP - PD165 - LB165N*dv165i - LP165N*(0.30 + 0.70*fract(ha165n*3.9))*(0.20 + 0.80*bu165n)*mp);
-      float lf165n = (1.0 - gYewEnd165)*(1.0 - pl165);
-      float lo165o = step(0.20, ha165n)*(1.0 - gp165j);
-      float lc165n = lo165o*clamp((yt165n - m.y)/mp + 0.5, 0.0, 1.0)*clamp((m.y - yb165n)/mp + 0.5, 0.0, 1.0)*lf165n;
-      gYewTop = max(gYewTop, LT165O*(0.85 + 0.30*fract(ha165n*13.7))*lc165n);   // (165o A: LT165O, so the lip under the crown is as bright as 165n's was)
-      gYewCl = mix(gYewCl, max(gYewCl, LE165N), lc165n);   // (its leaves whole and lit: no pocket in it)
-      gTf101PkP *= 1.0 - lc165n;
-      gTf101LP = max(gTf101LP, 0.80*lc165n);
-      /* (165o A: 165h's dark step under the lip -- its upper edge the lip's
-         lower outline, or the crown's edge where there is no lip -- its
-         depth and darkness as they were, over the face cluster's lit lip
-         a little lighter) */
-      float lq165o = lo165o*(1.0 - gYewEnd165);
-      /* ROUND 61 REPAIR 165v B: THE CROWN'S LEAVES OVER THE LIP. 165u's
-         judges, all four: the ledge "reads as a hard, jagged edge", "a hard
-         zigzag tooth pattern along the hedge's crown". The lip keeps its
-         light and its place; over it hang the crown's own leaves
-         (yewLeaf165v's, fanned about straight down), a cluster in a cell of
-         about LH165V m -- the cells bent, a few empty, each cluster its own
-         place, size and leaves, so no tooth repeats its neighbour -- 10 to
-         20 px wide and reaching 3 to 10 px under the edge, each leaf with its
-         lit edge toward the moon, at the lip's own brightness. Where they
-         hang there is no step in shadow */
-      float qh165v = u165e/LH165V + 0.30*sin(u165e*2.9 + seed*1.7) + seed*0.91;
-      float hh165v = mmHash11(floor(qh165v)*6.37 + seed*2.1);
-      vec2 qc165v = vec2((fract(qh165v) - 0.5 - (fract(hh165v*3.7) - 0.5)*0.40)*LH165V, m.y - topBP + PD165 + 0.75*dv165i)/mp + vec2(0.0, -1.5);
-      vec3 hf165v = yewLeaf165v(qc165v, 9.0 + 2.5*fract(hh165v*13.1), hh165v, vec2(0.45, 0.89), vec2(-1.82, 1.25));
-      float ch165v = step(0.06, hh165v)*hf165v.x, lh165v = 0.31 + 1.00*hf165v.y;
-      gYewTop = mix(gYewTop, LT165O*lh165v, ch165v);
-      gYewCl = mix(gYewCl, 0.40 + 0.65*lh165v, ch165v);
-      gTf101PkP *= 1.0 - ch165v;
-      gTf101LP = mix(gTf101LP, lh165v, ch165v);
-      gAr165b = mix(gAr165b, 0.60*lh165v, ch165v);
-      float e165o = mix(pe165, yb165n, lq165o);
-      gAr165b -= (1.0 - pl165)*(1.0 - lc165n)*mix(1.0, clamp((e165o - m.y)/mp + 0.5, 0.0, 1.0), lq165o)
-               * clamp((SD165G*kd165e - e165o + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*lp165o)*(1.0 - ch165v);
-      /* (and where the crown sits back, nothing overhangs the face's own top
-         clusters: their lit domes and lips take the moon SB165E more, the
-         pockets between them as dark as they were) */
-      gYewTop += (1.0 - pl165)*(1.0 - sh165e)*SB165E*(dm165o + lp165o)*clamp((m.y - e165o + (7.0 + SG165G)*mp)/(3.0*mp), 0.0, 1.0)*clamp((e165o - m.y - SG165G*mp)/(1.5*mp), 0.0, 1.0);   // (165g B: under the step, never on it)
-      /* (ROUND 61 REPAIR 165k A: the face's masses and sprays, yewFaceP's,
-         only under the crown's dark step -- never on the crown, the step or
-         the end face; 165o A: and in the lip, which 165n lit through them;
-         they only ever lift a pocket) */
-      float gt165k = max(clamp((e165o - m.y - SD165G*kd165e)/mp, 0.0, 1.0), lc165n)*(1.0 - gYewEnd165)*(1.0 - pl165);
+      gCr165f = pl165*smoothstep(pe165 + CD165F, pe165, m.y)*0.6;
+      /* (ROUND 61 REPAIR 165k A: the face's boughs, yewFaceP's, only under the
+         crown; they only ever lift a pocket) */
+      float gt165k = 1.0 - pl165;
       gYewCl *= mix(1.0, gRf165k, gt165k);
       gTf101PkP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
-      gMi165m *= gt165k;   // (165l A, 165m A: the big masses, as 165k's fills, only under the step)
+      gMi165m *= gt165k;   // (165w A: the boughs' light only under it)
       gKl165r *= gt165k; gEu165q *= gt165k;   // (165r B: and the end masses' keyline and their colour, under the step)
       gFw165q = 1.0 - max(gFc165q, gFm165q*gt165k*(1.0 - gMi165m));   // (165q B: none in a lit clump's frame)
-      /* (165o A: and just under the step the face's top in its own body --
-         under the lip's leaves their dark undersides and the pockets under
-         them made a second dark band below the step: over UL165O px its
-         pockets KP165O filled and its leaf's tone no lower than CL165O,
-         fading to nothing; a lift, the step as dark as it was) */
-      float ys165o = e165o - SD165G*kd165e;
-      float ul165o = clamp((ys165o - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (ys165o - m.y)/(UL165O*mp), 0.0, 1.0)*lf165n;
-      gTf101PkP *= 1.0 - KP165O*ul165o;
-      gYewCl = mix(gYewCl, max(gYewCl, CL165O), ul165o);
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
        undersides and bases where they meet the lawn"): the leaf's lower
@@ -59012,8 +58696,8 @@ void main(){
     yew *= mix(vec3(1.0), CH165E, gCb165e*(1.0 - 0.6*smoothstep(0.6, 1.1, gYewCl)));
     /* (round 61 repair 165f A: and the body below the lit tops a step down
        toward the lower edge, in the face's green -- never a lit top, by the
-       leaf's own high tone, and never the arris, gAr165b) */
-    yew *= mix(vec3(1.0), CB165F, gCr165f*(1.0 - smoothstep(0.62, 1.0, gYewCl))*(1.0 - clamp(1.5*gAr165b, 0.0, 1.0)));
+       leaf's own high tone) */
+    yew *= mix(vec3(1.0), CB165F, gCr165f*(1.0 - smoothstep(0.62, 1.0, gYewCl)));
     /* (round 61 repair 165 A: the run's end face, turned from the moon and
        the lamps, a clear step under the face -- its green held) */
     /* (round 61 repair 165f D: in the face's own green -- the grey-blue of it
@@ -59028,7 +58712,6 @@ void main(){
        through it; and the top plane's arris lit, the crease under it) */
     yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.66 + 0.16*min(gTf101LP, 2.0)),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
-    yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
        lining a dip and a notch, over 1 a dead sprig's bare wood) */
     yew = mix(yew, yew*vec3(1.30, 0.86, 0.50), gYewDead*0.85);
@@ -59988,7 +59671,7 @@ void main(){
      leaf's green-gold (0.68, 1.18, 0.42) x YL101B, so the col below carries
      it exactly as 165b's own line did -- one live value and one vec3 add
      fewer. Only a run's clusters have gTf101LP, and yl101 is 1 on them all) */
-  float wl165i = max(diff.r - diff.b, 0.0);   // (repair 165i A: the warm lamps' share, for the crown's lip below)
+  float wl165i = max(diff.r - diff.b, 0.0);   // (repair 165i A: the warm lamps' share)
   diff = mix(diff, vec3(mmLum(diff))*vec3(0.84, 1.06, 0.46), YL101K*yl101) + mix(vec3(0.9675, 0.3903, 0.4073), EA165R, EB165R*max(gEu165q, gEz165r))*(AL165B*wl165i*gTf101LP);   // (repair 165f D: a run's end lit as the face's green, never amber -- the brown blobs; 165r B: an end mass's lips a green-gold)
   /* (round 61 repair 165f D: and the lamps' gloss on a run's END the same
      green-gold, not the lamp's own warm white -- on the end beside the gate
@@ -60078,17 +59761,22 @@ void main(){
     /* (graft: a topiary out in the alley is lit by nothing else, and at
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
-#if MM_SH28
-    /* (ROUND 61 REPAIR 165i A: the crown's lit lip LIT, in the light that
-       reaches it. 165j A: 165h's lip whole wherever it is drawn, and over
-       it up to BJ165J more by that light -- its flank's turn to the moon
-       (gLf165i, half on a level stretch), or wherever the warm lamps
-       reach -- so its variation is only ever up from 165h's, its hue the
-       lit leaf's) */
-    float lp165j = max(gAr165b, 0.0);
-    col *= (1.0 + LK165G*lp165j)*(1.0 + BJ165J*min(lp165j, 1.0)*max(gLf165i, clamp(KL165I*wl165i, 0.0, 1.0)));
-#endif
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
+#if MM_SH28
+    /* (ROUND 61 REPAIR 165w D: A RUN UNDER A PALE LAMP KEEPS ITS GREEN. The
+       lower half of the hedge behind the hedge room's statue was "grey,
+       desaturated": the lilac-white lamp there lights a leaf as it lights
+       stone. Where both the red and the blue of a run's light come over
+       GY165W of its green -- grey, never the lamps' amber, whose blue is low,
+       nor the moon's teal, whose red is -- that much of both is taken off and
+       given back in the leaf's green, its light as it was and GB165W of what was
+       taken over it) */
+    if (vShape < 28.5) {
+      float gy165w = max(min(col.r, col.b) - GY165W*col.g, 0.0), lg165w = mmLum(col);
+      col -= vec3(gy165w, 0.0, gy165w);
+      col *= (lg165w + GB165W*gy165w)/max(mmLum(col), 1e-5);
+    }
+#endif
 #if MM_SH30
     /* (round 61 repair 162 A: and each ball and each tier of a tiered stand
        a clipped mass the same way -- by the pixel's place in its own ball or
@@ -60235,13 +59923,13 @@ void main(){
        of a cluster's -- and its relief: a gap under a cluster's lip,
        turned down (N.y), GN165I of one over a cluster's top -- so the gap
        keeps the clusters' drawing in it */
-    col += GC165I*(GK165I*max(GT165I*mix(GL165I, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(col), 0.0)*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+    col += GC165I*(GK165I*max(GT165I*mix(GL165I, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(col), 0.0)*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*step(vShape, 28.5));
     /* (ROUND 61 REPAIR 165l B: the moon on a face the air or the lamps leave
        dark -- not the crown's plane or its dark step, the end face, the root
        band or the hem's dark inside) */
     float dk165l = 1.0 - clamp(mmLum(mix(col, uFog, vFog))/BT165L, 0.0, 1.0);
     col += albedo*BC165L*(BK165L*dk165l*mix(BF165L, 1.0, smoothstep(0.15, 0.45, vFog))*(0.30 + 0.70*smoothstep(0.30, 0.90, gYewCl))*(0.65 + 0.35*smoothstep(-0.30, 0.40, N.y))/max(1.0 - vFog, 0.15)
-         *(1.0 - smoothstep(LP165L, 1.6*LP165L, mmLum(diff)/max(leafK, 0.1)))*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+         *(1.0 - smoothstep(LP165L, 1.6*LP165L, mmLum(diff)/max(leafK, 0.1)))*(1.0 - gYewHem)*(1.0 - gYewEnd165)*(1.0 - gCb165e)*(1.0 - gRt165b)*step(vShape, 28.5));
     /* (ROUND 61 REPAIR 165l A: the big masses' crowns and undersides, on their
        clusters -- the rims the most -- after every lift, so a mass in a face
        the lamps leave dark carries the same form at its lower key) */
@@ -60255,14 +59943,11 @@ void main(){
     tc165m = mix(tc165m, TE165R, ET165R*gEu165q);   // (165r B: an end mass's light the face's green)
     float kg165m = 1.0 + KW165M*lw165m + KM165M*(1.0 - lw165m);
     float dr165n = dot(gMd165m, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(gMd165m, gMd165m), 0.0));   // (165n B: the dome's own light, its shoulder the most)
-    vec2 dw165r = gMd165m*gMs165r;   // (165r A: and as its un-narrowed dome, the brighter)
-    dr165n = max(dr165n, dot(dw165r, ld165m)*sqrt(1.0 - LZ165N*LZ165N) + LZ165N*sqrt(max(1.0 - dot(dw165r, dw165r), 0.0)));
     /* (165o C: the dome's light one smooth ramp -- no corner where it
        met 0 or its 1.3: under DE165O over 0 it eases in, over 1.3 it
        keeps rising, slower; never under 165n's) */
     float dx165o = LO165N + LK165N*dr165n, de165o = max(dx165o - 1.30, 0.0);
     dx165o = (dx165o < DE165O ? max(dx165o + DE165O, 0.0)*max(dx165o + DE165O, 0.0)/(4.0*DE165O) : dx165o) - de165o*de165o/(de165o + DT165O);
-    dx165o *= 1.0 + NG165R*(1.0 - gMs165r.x*gMs165r.y);   // (165r A: a narrowed mass's light given back)
     col *= 1.0 + (MA165L*(1.0 + vFog)*gMi165m*mix(1.0, max(EF165Q + (1.0 - EF165Q)*smoothstep(-0.35, 0.35, gEs165q*ld165m.x), EC165R*min(gTf101LP, 1.0)), gEu165q)*dx165o*(0.30 + (0.70 + EG165R*gEu165q)*min(gTf101LP, 1.5))*(kg165m + KT165M*gMt165m)*tc165m)*min(MX165L*kg165m*(1.0 + LS165N*smoothstep(0.55, 0.95, dr165n))/max(mmLum(col), 1e-4), 1.0)*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);
     /* (ROUND 61 REPAIR 165m C: the band of a mass's body under it a step
        down, over 165i's deep green only) */
@@ -60278,7 +59963,7 @@ void main(){
        crown, its step, the root band or the hem) */
     float fw165r = smoothstep(FF165R.x, FF165R.y, vFog), lw165r = max(CT165R*gLw165r, CV165U*fw165r)*smoothstep(CS165R.x, CS165R.y, gYewCl);   // (165r C: the face's lower part, or a run far in the air; by the leaf's tone)
     col += mix(BG165Q, CG165R, smoothstep(0.0, 0.5, lw165r))*(BK165Q*max(BT165Q*(1.0 + lw165r)*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, mix(0.15, 0.03, fw165r))
-         *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - 0.35*clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));   // (165v B: the step under the lip takes most of it -- a deep green, never black)
+         *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*step(vShape, 28.5));
     col *= 1.0 - KD165R*gKl165r*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);   // (165r B: the end masses' keyline, after every lift)
     /* (165s B: the crown's rim on its moon side) */
     float rm165s = (1.0 - smoothstep(RW165S, RW165S + 1.0, fpx))*smoothstep(0.05, 0.55, dot(-g, vec2(0.50, 0.866)))*gCb165e*mix(0.30, 1.0, step(0.30, fract(gTf101HP*13.7 + 0.21)))*step(vShape, 28.5);   // (broken with the leaf: a few clusters keep less of it)
