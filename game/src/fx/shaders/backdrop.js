@@ -37528,7 +37528,7 @@ float yewRagP(float u, float sd, float amp){
   float q3 = u/0.13 + sd*3.71;
   float f3 = fract(q3), h3 = mmHash11(floor(q3)*5.93 + sd);
   float tip = max(1.0 - abs(f3 - 0.5 - (h3 - 0.5)*0.3)/0.40, 0.0);
-  float sh165i = step(0.88, h3)*sqrt(tip)*(0.025 + 0.050*fract(h3*13.7));
+  float sh165i = step(0.88, h3)*sqrt(tip)*(0.012 + 0.018*fract(h3*13.7));   // (165v D: from 0.025 + 0.050 -- two stood over the crown as dark bars)
   gRagShP = max(sh165i - r, 0.0)*2.1*mix(1.0, amp, 0.6);   // (repair 165i A: the shoot's own height, for reliefH)
   r = max(r, sh165i);
   /* (round 43 GRAFT: and a run across the way withers with the walls --
@@ -37613,7 +37613,8 @@ float gF165t = 0.5;    // (the three-octave tap: the mourner's and the fountain'
    along the run, so no two are one width; none under SQ165U of its hash,
    more of them along one stretch and fewer along the next), a
    TWIG of green wood, its foot FT165U px inside the crown's leaf, leaning its
-   own way, 4-7 px high and one in five 8-11, with a leaf at its tip and
+   own way, 3-5 px high, half of them 5-7 and one in
+   five 8-10, its leaves the larger with it (165v D), with a leaf at its tip and
    one to three more up its two sides by turns, each a spray's leaf rising
    out from the twig. The leaves on its moon side (the moon stands right of
    every view) and each leaf's upper side take the crown's lit leaf, the
@@ -37676,13 +37677,13 @@ float yewSD(vec2 m, vec2 msz, float seed){
        wx across from the twig) */
     float qb165u = (m.x + seed*2.3)/SB165U + 0.30*sin(m.x*3.1 + seed*2.7) + seed*3.3;
     float hb165u = mmHash11(floor(qb165u)*6.11 + seed*1.3);
-    float hh165u = 4.0 + 1.5*fract(hb165u*5.7) + 2.6*step(0.84, fract(hb165u*9.3));
+    float hh165u = 3.2 + 1.3*fract(hb165u*5.7) + 2.2*step(0.50, fract(hb165u*9.3)) + 3.0*step(0.82, fract(hb165u*9.3));
     float hy165u = (ct - gRagValP*endW + gRagShP)/gPx165k + 1.7;
     float wx165u = (fract(qb165u) - 0.5 - (fract(hb165u*3.1) - 0.5)*0.40)*SB165U/gPx165k - (fract(hb165u*11.9) - 0.5)*0.75*hy165u;
     float pl165u = 2.0 + 0.2*hh165u, sd165u = step(0.0, wx165u);
     float lv165u = (fract(hy165u/pl165u + 0.5*sd165u + hb165u*7.9) - 0.5)*pl165u;   // (the leaf on this side nearest the pixel: its place up it...)
     vec2 le165u = vec2(abs(wx165u) - 1.6, lv165u);
-    le165u = vec2(le165u.x/2.1, (le165u.y - 0.55*le165u.x)/1.05);
+    le165u = vec2(le165u.x/2.1, (le165u.y - 0.55*le165u.x)/1.05)/(0.60 + 0.08*hh165u);
     float cl165u = clamp((1.0 - length(le165u))*1.2 + 0.5, 0.0, 1.0)*step(abs(hy165u - lv165u - 0.5*hh165u), 0.5*hh165u - 1.0);   // (...and its cover)
     float ct165u = clamp(1.05 + 0.65*clamp(2.6 - abs(hy165u - hh165u + 1.6), 0.0, 1.0) - abs(wx165u), 0.0, 1.0)*clamp(min(hh165u - hy165u + 0.5, hy165u + 2.5), 0.0, 1.0);   // (no twig under its own foot)
     gSg165u = vec3(max(cl165u, ct165u)*step(SQ165U + 0.22*sin(floor(qb165u)*0.33 + seed*5.1), hb165u)*step(abs(m.x - wx165u*gPx165k), hw - 0.46)*clamp(FT165U + d/gPx165k, 0.0, 1.0),
