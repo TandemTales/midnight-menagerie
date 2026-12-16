@@ -44935,7 +44935,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     vec3 hay = vec3(0.92, 0.66, 0.26)*E*2.45;
     vec2 o = top ? p - vec2(0.08, 0.44) : p - vec2(-0.20, 0.0);
     float bL = top ? 0.42 : 0.46, bH = top ? 0.34 : 0.36;
-    float sB = seed + (top ? 9.0 : 0.0);
+    float sB = floor(seed + 0.5) + (top ? 9.0 : 0.0);   // (170e A: a whole number -- the seed comes down the triangle a hair off at each pixel, and a hash of it speckled)
     /* (round 61 repair 105, the link budget: the top's laid stalks and the
        heap's loose ones were two loops of the same drawing -- a stroke held
        in its own cell, two staggered runs -- and no pixel is on both. One
@@ -44986,20 +44986,34 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        layers carried round onto it, the stalks' cut ends a stipple. Two pale
        twines with a dark line either side, their shadow on the straw away
        from the key and the layers pinched in under them. Never rounder.) */
-    const float LH = 0.060;
-    float phT = 0.35*fract(sB*0.618);
     /* the twine: over the front, swept back over the top */
     float tx0 = o.x - (face > 0.5 ? (o.y - bH)*0.9 : 0.0);
     float twC = top ? 0.22 : 0.24;
     float twx = abs(abs(tx0) - twC);
     float pin = 1.0 - smoothstep(0.0, 0.070, twx);
+    /* ---- ROUND 61 REPAIR 170e A: NO TWO BLOCKS ALIKE -----------------------
+       All four of 170c's judges, first: "one horizontal flake stamp repeated
+       on every face and every bale, and want varied flakes, tufts and stray
+       strands so no two bales match". The courses ran through both ties, one
+       run of flakes cut in three. Now each block between two ties is its own
+       (kB, by the bale and the block): its flakes' seed, how thick they are
+       (so one block holds four and the next seven), their tilt, and how the
+       run bows between its ties. The cord lies over the change */
+    float sgI = abs(tx0) < twC ? 0.0 : sign(tx0);
+    vec4 kB = fract((sB*3.7 + sgI*5.3 + 9.1)*vec4(0.1031, 0.1237, 0.1471, 0.1693));
+    kB *= kB + 33.33; kB = fract(kB*(kB + kB));
+    float sK = sB + floor(97.0*kB.x);
+    float fqP = seed > 71.5 && seed < 72.5 ? 2.0 : (seed < 71.5 ? 1.35 : 1.0);   // (the top's, below: how far off the pair stands)
+    float LH = mix(0.046, 0.086, kB.y)*(fqP > 1.5 ? 1.08 : 1.0);   // (by the bale, not by its pixel: a pitch that moves with the pixel's own size shakes)
+    float phT = kB.z;
+    float sgS = sgI == 0.0 ? cos(1.5708*abs(tx0)/twC) : sin(1.5708*clamp((abs(tx0) - twC)/(bL - twC), 0.0, 1.0));
     /* the layers: on the front by height, on the end carried round it */
     float yL = face > 1.5 ? o.y - max(o.x - bL, 0.0)/0.9 : o.y;
-    float yb = bH*0.5 + (yL - bH*0.5)*(1.0 + 0.10*pin) + 0.006*sin(o.x*7.0 + sB*3.0) + 0.003*sin(o.x*19.0 + yL*9.0 + seed);
+    float yb = bH*0.5 + (yL - bH*0.5)*(1.0 + 0.10*pin) + 0.006*sin(o.x*7.0 + sK*3.0) + 0.003*sin(o.x*19.0 + yL*9.0 + seed);
     /* (repair 150b B: and every lip drawn down into the twine's bite, so
        each kinks into the groove where the cord holds it) */
     float pinG = 1.0 - smoothstep(0.0, 0.028, twx);
-    yb += 0.016*pinG*pinG;
+    yb += 0.016*pinG*pinG + (kB.w - 0.5)*0.36*(min(o.x, bL) - sgI*0.5*(twC + bL)) + 0.045*(2.0*fract(kB.w*7.31) - 1.0)*sgS;
     float t0 = yb/LH + phT;
     /* (round 61 repair 150 -- survey 43's two weakest-judges: "one repeated
        grass texture", "one ochre with horizontal tuft dashes"; repair 138's
@@ -45014,10 +45028,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        amount between the ties and held at each twine. The course a pixel is
        in is found among its three nearest seams) */
     float xn = clamp(o.x/bL, -1.0, 1.0);
-    float sgS = abs(tx0) < twC ? cos(1.5708*abs(tx0)/twC) : sin(1.5708*clamp((abs(tx0) - twC)/(bL - twC), 0.0, 1.0));
-    float sgI = abs(tx0) < twC ? 0.0 : sign(tx0);
     float cI = floor(t0);
-    vec4 sH, sO = ydCrsB(cI + vec4(-1.0, 0.0, 1.0, 2.0), xn, sgS, sgI, sB, sH);
+    vec4 sH, sO = ydCrsB(cI + vec4(-1.0, 0.0, 1.0, 2.0), xn, sgS, sgI, sK, sH);
     vec2 sA = vec2(sO.y, sH.y), sC = vec2(sO.z, sH.z);
     float lo = cI + sA.x, hi = cI + 1.0 + sC.x;
     bool dn = t0 < lo, up = t0 >= hi;
@@ -45033,8 +45045,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* (and a seam here and there no seam: the two courses either side of
        it one thick flake, only a soft broken crease left inside it -- so a
        few are two or three times the thin ones) */
-    float mL = step(0.55, fract(hS.x*23.9 + 0.5))*step(mod(kC + sB, 2.0), 0.5);
-    float mU = step(0.55, fract(hS.y*23.9 + 0.5))*step(mod(kC + 1.0 + sB, 2.0), 0.5);   // (never two seams running: a flake at most two courses)
+    float mL = step(0.55, fract(hS.x*23.9 + 0.5))*step(mod(kC + sK, 2.0), 0.5);
+    float mU = step(0.55, fract(hS.y*23.9 + 0.5))*step(mod(kC + 1.0 + sK, 2.0), 0.5);   // (never two seams running: a flake at most two courses)
     float mN = bn > kC + 0.5 ? mU : mL;
     /* (each stalk's end at its own height: a per-stalk phase at the edge,
        none at the layer's middle, so the layer itself never steps) */
@@ -45042,11 +45054,13 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        regular, slightly pixel-stepped camouflage tile". The stalk ends at a
        layer's edge each come to a point, not a square column, and each
        flake leans its ends its own way) */
-    float slt = 0.30 + 0.44*(mmHash11(bn*2.93 + sB*0.37) - 0.5);
-    float sx = (o.x + slt*yL)/0.0105;
+    float slt = 0.30 + 0.44*(mmHash11(bn*2.93 + sK*0.37) - 0.5);
+    float pS = 0.0115*fqP;   // (170e A: a stalk end two or three pixels across at either pair's distance)
+    float sx = (o.x + slt*yL)/pS;
     float sc = floor(sx);
-    float hr = mmHash11(sc*7.13 + bn*3.71 + sB);
-    float bk = bk0 - (hr - 0.5)*0.56*(0.30 + 0.70*(1.0 - abs(2.0*fract(sx) - 1.0)))*(1.0 - 2.0*abs(bk0 - bn));
+    float hr = mmHash11(sc*7.13 + bn*3.71 + sK);
+    float kL = min(1.0, 0.056/LH)*(fqP > 1.5 ? 0.70 : 1.0);   // (170e A: a thick flake's ragged edge no deeper in metres than a thin one's)
+    float bk = bk0 - kL*(hr - 0.5)*0.62*(0.30 + 0.70*(1.0 - abs(2.0*fract(sx) - 1.0)))*(1.0 - 2.0*abs(bk0 - bn));
     /* (repair 150b -- judge 1 of repair 150: "let the lips sag and tuft". Each
        lip broken along its length into tufts, a clump of stalk ends standing
        up off the line and a dip between two, each its own height and width,
@@ -45057,12 +45071,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        squeezed by two slow waves of no common period, so one tuft is two or
        three times the width of the next and no run of them keeps a pitch;
        and here and there a tuft standing twice the height of the rest) */
-    float tq = (o.x + slt*yL)/max(0.030 + 0.014*fract(bn*0.618 + sB*0.21), 6.0*pxs) + 3.0*fract(bn*0.382);
-    tq += 0.18*sin(tq*2.43 + bn*1.7 + sB) + 0.27*sin(tq*0.97 + bn*2.9);
-    float th = mmHash11(floor(tq)*5.17 + bn*11.3 + sB*0.53);
+    float tq = (o.x + slt*yL)/max(0.030 + 0.014*fract(bn*0.618 + sK*0.21), 6.0*pxs) + 3.0*fract(bn*0.382);
+    tq += 0.18*sin(tq*2.43 + bn*1.7 + sK) + 0.27*sin(tq*0.97 + bn*2.9);
+    float th = mmHash11(floor(tq)*5.17 + bn*11.3 + sK*0.53);
     float tfr = fract(tq)*2.0 - 1.0;
     float tL = smoothstep(0.22, 0.70, th);   // (how lit this tuft's top)
-    bk -= (th - 0.38)*0.66*(0.72 + 0.78*step(0.70, fract(th*5.3)))*(1.0 - tfr*tfr)*(1.0 - 2.0*abs(bk0 - bn));
+    bk -= kL*(th - 0.38)*0.80*(0.72 + 0.78*step(0.70, fract(th*5.3)))*(1.0 - tfr*tfr)*(1.0 - 2.0*abs(bk0 - bn));
     bk = mix(bk, bk0, 0.5*mN);
     float bi = floor(bk), bf = fract(bk);
     float mLo = bi > kC + 0.5 ? mU : (bi < kC - 0.5 ? 0.0 : mL);
@@ -45077,10 +45091,9 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        angle, so no two neighbours match -- and its own straw: gold, a
        greener cut, or sun-bleached) */
     float biT = bi - mLo;   // (150b: a flake of two courses is one straw)
-    float bh = fract(biT*0.382 + 0.25*mmHash11(biT*3.7 + sB) + fract(sB*0.31));
-    float bt = fract(biT*0.618 + 0.30*mmHash11(biT*1.9 + sB*0.7));
+    float bh = fract(biT*0.382 + 0.25*mmHash11(biT*3.7 + sK) + fract(sK*0.31));
+    float bt = fract(biT*0.618 + 0.30*mmHash11(biT*1.9 + sK*0.7));
     float lodB = mmLod(LH, pxs);
-    float seamL = mmInkP(min(bf + 9.0*mLo, 1.0 - bf + 9.0*mHi)*hF, pxs, 1.0);
     float mHk = 1.0 - 0.45*mHi, mLk = 1.0 - 0.40*mLo;   // (the crease inside a thick flake: a faint lip, a faint turn)
     float bfM = mLo > 0.5 ? 0.5 + 0.5*bf : (mHi > 0.5 ? 0.5*bf : bf);
     /* (repair 150c -- both repair 150b judges: a proud flake's lip "one hard
@@ -45090,9 +45103,10 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        under the lip a step down with it -- a proud lip's gaps the more
        often, its tufts each its own depth of lit straw. The gaps stepped
        round the golden angle along the lip, so no run goes long) */
-    float gL = smoothstep(0.21 + 0.14*pB, 0.29 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sB*0.13)));
+    float gL = smoothstep(0.21 + 0.14*pB, 0.29 + 0.14*pB, fract(floor(tq)*0.618 + fract(bn*0.382 + sK*0.13)));
+    float seamL = mmInkP(min(bf + 9.0*mLo, 1.0 - bf + 9.0*mHi)*hF, pxs, 1.0 + 1.6*(1.0 - gL));   // (170e A: the gap between two flakes opens where a tuft's dip has no lit lip)
     /* the stalk's end, lit, at the top of its layer */
-    float tip = smoothstep(0.72, 0.93, bf)*(0.70 + 0.60*fract(hr*13.7))*mHk*(0.55 + 0.45*gL);
+    float tip = smoothstep(0.72, 0.93, bf)*(0.85 + 0.30*fract(hr*13.7))*mHk*(0.55 + 0.45*gL);
     /* the stalks in a flake: fine strokes laid along it, dark between two
        and lit on one -- each flake its own phase, count across it, stroke
        length and tilt, so no two flakes print the same tile; two or three
@@ -45101,19 +45115,19 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        across the rest, and laid by the flakes' untufted courses -- the lips'
        tufts bent them into hooks there) */
     float onTp = step(0.5, face)*step(face, 1.5);
-    float bkL = mix(bk, bk0, onTp);
+    float bkL = bk0;   // (170e A: on the front too -- its ragged ends broke the laid stalks into a knit)
     float biL = floor(bkL), bfL = bkL - biL;
-    float fq = mmHash11(biL*5.31 + sB*0.73);
+    float fq = mmHash11(biL*5.31 + sK*0.73);
     float fT = (fract(fq*7.13) - 0.5)*0.10;
     float NS = 2.0 + floor(2.0*fract(fq*3.71));
-    float CL = (0.045 + 0.025*fract(fq*11.3))*(1.5 + 0.7*onTp);   // (150d D: on the front longer too, laid along it)
+    float CL = (0.045 + 0.025*fract(fq*11.3))*(mix(1.2, 2.4, kB.z) + (2.2 - mix(1.2, 2.4, kB.z))*onTp);   // (150d D: on the front longer too, laid along it)
     float dkS = 0.0, ltS = 0.0;
     for (int l = 0; l < 2; l++){
       float sy = bfL*NS + float(l)*0.5;
       float sj = floor(sy), sf = fract(sy);
       float u = o.x/CL + fq*5.0 + sj*0.618 + float(l)*0.5;
       float uf = fract(u) - 0.5;
-      float sh = mmHash11(floor(u)*3.1 + sj*7.7 + biL*13.3 + float(l)*29.0 + sB);
+      float sh = mmHash11(floor(u)*3.1 + sj*7.7 + biL*13.3 + float(l)*29.0 + sK);
       float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*0.05 + onTp*step(0.84, fract(sh*3.7))*(fract(sh*11.9) - 0.5)*1.6)*uf*CL;
       float hl = 0.26 + 0.20*fract(sh*2.3);
       /* (round 61 repair 150d C -- judge 1 of repair 150c: the tops "a smoother
@@ -45121,7 +45135,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          stalk a pen and a half wide, not two -- two lit ones side by side ran
          into one pale smear -- and each lit one its own brightness) */
       float on = mmInkP(dyS, pxs, 1.0 + 0.5*onTp)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
-      float isD = step(fract(sh*17.1), 0.58 - 0.18*onTp);
+      float isD = step(fract(sh*17.1), 0.50 - 0.10*onTp);
       dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD)*(1.0 + onTp*(0.60*fract(sh*7.9) - 0.20)));
     }
     float lodS = mmLod(hF/NS, pxs);
@@ -45134,7 +45148,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        the lit colour) */
     float ds = (bk0 - bn)*hF;
     float hsl = fract(hr*29.3);
-    float brk = mmInkP((fract(sx) - 0.5)*0.0105, pxs, 0.9)*lodB*(1.0 - mN)
+    float brk = mmInkP((fract(sx) - 0.5)*pS, pxs, 0.9)*lodB*(1.0 - mN)
               *(step(hsl, 0.07)*step(-0.010, ds)*step(ds, 0.012 + 0.010*fract(hr*3.1))
                 + step(0.07, hsl)*step(hsl, 0.13)*step(-0.010 - 0.016*fract(hr*5.9), ds)*step(ds, 0.004));
     /* (repair 150: a flake is a FORM -- its body near even, its lower edge
@@ -45146,14 +45160,13 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float und = clamp(2.2 + 0.9*pB - bf*hF/pxs, 0.0, 1.0)*lodB*mLk;
     /* (150b: the shade a proud flake casts down on the top of this one) */
     float pSh = pA*clamp(3.8 - (1.0 - bf)*hF/pxs, 0.0, 1.0)*lodB;
-    float frS = (0.165 + 0.130*bh)*(0.82 + 0.26*smoothstep(0.0, 1.0, bfM))*(1.0 + 0.08*pB)*1.06;   // (150c: x1.06, the light the lips' gaps took held in the flake)
+    float frS = (0.164 + 0.154*bh)*(0.82 + 0.26*smoothstep(0.0, 1.0, bfM))*(1.0 + 0.08*pB)*1.06;   // (150c: x1.06, the light the lips' gaps took held in the flake)
     frS *= (1.0 + 0.55*lip*(0.75 + 0.55*tL))*(1.0 - 0.12*lip0*(1.0 - gL))*(1.0 - (0.45 + 0.15*pB)*und)*(1.0 - 0.38*pSh);
     frS *= 1.0 + 0.24*tip*(1.0 - seamL);
-    frS *= 1.0 - 0.55*seamL;
-    frS *= 0.96*(1.0 - 0.66*dkS*nsm)*(1.0 + 0.52*ltS*(1.0 - dkS)*nsm);   // (150d D: the front's stalks lying along it, to read as its own plane)
+    frS *= 0.96*(1.0 - 0.74*dkS*nsm)*(1.0 + 0.72*ltS*(1.0 - dkS)*nsm);   // (150d D: the front's stalks lying along it, to read as its own plane)
     frS = mix(frS, (0.165 + 0.130*bh)*1.30, brk);
     frS = mix(0.26, frS, lodB);
-    vec3 c = hay*mix(mix(mix(vec3(1.05, 0.98, 0.88), vec3(0.95, 0.98, 0.84), step(0.36, bt)), vec3(1.06, 1.10, 1.38), step(0.70, bt)),
+    vec3 c = hay*mix(mix(mix(vec3(1.08, 0.965, 0.84), vec3(0.96, 0.99, 0.84), step(0.36, bt)), vec3(1.06, 1.10, 1.40), step(0.70, bt)),
                      vec3(1.02, 0.98, 0.92), step(0.5, face)*step(face, 1.5));   // (the top its own: lit gold)
     /* (repair 150b B -- both repair 150 judges: "in neither does the twine
        really bite in", "the twine lies flat on the surface". The cord SUNK:
@@ -45187,7 +45200,6 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        laid over those before it, so where two cross the upper one's shade
        line breaks the lower. A few of the long ones at the top's edge reach
        over the arris and end over the front's or the end's fringe) */
-    float fqP = seed > 71.5 && seed < 72.5 ? 2.0 : (seed < 71.5 ? 1.35 : 1.0);
     vec2 csT = vec2(0.070, 0.025)*fqP;
     float thT = 0.20 + 0.20*smoothstep(0.02, 0.11, twx);
     float dkT = 0.0, ltT = 0.0, xcT = 0.0;
@@ -45205,9 +45217,12 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       vec2 cT = gT + 0.5 + jT;
       vec2 cO = (cT - ofT)*csL;   // (its centre: off the top, only the long ones over the arris)
       vec2 vT = o - cO;
+      /* (170e A: and out of the long face, here and there, a tuft of them --
+         two cells by three, about one in five -- and a few alone) */
+      float tfA = step(fract(sT*17.3), 0.14 + 0.50*step(0.64, mmHash21(floor(gT*vec2(0.5, 0.34)) + sB)))*step(0.03, cO.y)*step(cO.y, bH - 0.012)*lg;
       float kS = 2.0*fract(sT*5.3) - 1.0;
       kS = mix(kS, sign(kS)*(0.60 + 0.40*abs(kS)), xr);
-      vec2 dT = normalize(vec2(1.0, 1.0*kS*(1.0 + 0.75*step(0.70, fract(sT*11.9)))));
+      vec2 dT = normalize(vec2(1.0, 1.0*kS*(1.0 + 0.75*step(0.70, fract(sT*11.9)))*(1.0 - 0.45*tfA)));
       /* (round 61 repair 150j B -- both repair 150i judges: the top "a flat lit
          plane", wanting "darker hollows, lighter tufts" so it reads as a mass.
          Over each top four broad patches, each about a quarter of its
@@ -45222,20 +45237,20 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float vP = sP*mix(0.55 + 0.45*fract(iP*0.618 + sB*0.29), -(0.55 + 0.45*fract(iP*0.618 + 0.618 + sB*0.29)),
                         smoothstep(0.20, 0.80, fract(uP)));
       float fL = fract(sT*7.3);
-      float LsT = min((0.12 + 0.30*fL + lg*(0.30 - 0.12*fL))*csT.x*(1.0 + 0.3*vP),
+      float LsT = min((0.12 + 0.30*fL + lg*(0.30 - 0.12*fL) + 0.30*tfA)*csT.x*(1.0 + 0.3*vP),
                       min((0.5 - abs(jT.x))*0.96*csL.x/dT.x, (0.5 - abs(jT.y))*0.96*csL.y/max(abs(dT.y), 0.05)));
       float dyT = dot(vT, vec2(-dT.y, dT.x));
-      float thL = thT - 0.30*vP + 0.40*lg*(1.0 - xr)*(1.0 - 0.7*max(vP, 0.0));
+      float thL = thT - 0.30*vP + 0.40*lg*(1.0 - xr)*(1.0 - 0.7*max(vP, 0.0))*(1.0 - 2.5*tfA) - 0.3*tfA;
       /* (round 61 repair 150k A -- both repair 150j judges: "small dark blots
          ... read slightly as stains". A gap where the straw parts is no mark
          of its own now: its cell bare, the top's own darker base between the
          stalks round it) */
       float gp = step(sT, thL + 0.06*(1.0 - max(vP, 0.0)) + 0.08*max(-vP, 0.0))*(1.0 - lg);
-      float onS = mmInkP(dyT, pxs, 2.0 + 1.0*max(vP, 0.0))*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thL, sT)*(1.0 - gp)
-                * mix(lg*max(xr, step(bH + 0.004, cO.y))*step(cO.x - (cO.y - bH)*0.9, bL - 0.004), 1.0, onTp);
+      float onS = mmInkP(dyT, pxs, 2.0 + 1.0*max(vP, 0.0) - 0.5*tfA)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vT, dT))/LsT))*step(thL, sT)*(1.0 - gp)
+                * mix(lg*max(max(xr, step(bH + 0.004, cO.y)), tfA)*step(cO.x - (cO.y - bH)*0.9, bL - 0.004), 1.0, onTp);
       float dS = step(dyT, 0.0);   // (its upper pen lit, its lower its shade)
       dkT = mix(dkT, dS*(1.0 - 1.0*max(vP, 0.0))*(0.55 + 0.45*smoothstep(0.15, 0.35, LsT/csT.x)), onS);   // (150k A: a short stalk's shade lighter, never a dot)
-      ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9))*(1.0 + 0.5*vP), onS);
+      ltT = mix(ltT, (1.0 - dS)*(0.80 + 0.60*fract(sT*7.9))*(1.0 + 0.5*vP)*(1.0 - 0.40*tfA), onS);
       xcT = max(xcT, onS);
     }
     /* (round 61 repair 150k C -- both repair 150j judges, named next: "stalks
@@ -45275,6 +45290,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        the knee where the lit colour goes to white) */
     ltT = min(ltT, 1.30);
     float nsT = mmLod(2.0*csT.y, pxs);
+    vec3 umb = hay*vec3(0.090, 0.066, 0.050);   // (170e: the straw's own dark, for the gaps between the flakes and the cord's bite)
     float xcL = xcT*(1.0 - onTp)*step(part, 19.0)*nsT;
     if (face < 0.5) {
       /* the long face: lit toward the key, a stop down away from it */
@@ -45287,6 +45303,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          bite, their faces turned up to the light a little more -- 150b: a
          bulge with a crown, out of a groove) */
       c *= (1.0 + 0.36*bulK*(1.0 - und))*(1.0 - 0.60*grv);
+      c = mix(c, umb, 0.85*seamL*lodB);   // (170e A: the gaps a deep warm umber, never the pen's black)
       /* (and each lip on the LIT colour, past the prop ceiling's knee, which
          pressed it back into the flake's body) */
       /* (150c: a proud lip's brightest held among the bale's other proud
@@ -45298,7 +45315,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
          a lit ridge where the straw turns up out of the bite -- each flake's
          its own, broken at the seams, lit the more toward its lip) */
       float crn = (1.0 - smoothstep(0.0, max(0.0035, 1.4*pxs), abs(tw - gW - 0.009)))*(1.0 - lwS)*(1.0 - und)*smoothstep(0.15, 0.75, bf)*(1.0 - seamL);
-      gWgShade = mix(1.0, 1.02 + mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und) + 0.60*crn + 0.40*brk, onX);
+      gWgShade = mix(1.0, 1.02 + 1.40*mix(0.08 + 0.52*fLp, 0.20 + 0.24*fLp, pB)*(0.55 + 1.05*tL)*(1.0 + 0.15*pB)*lip*(1.0 - seamL) + 0.45*bulK*(1.0 - und) + 0.60*crn + 0.40*brk, onX*step(part, 29.5));   // (170e A: the flakes' light on the bales and their loose straw only -- it had lain across the fork's shaft)
     } else if (face < 1.5) {
       /* (round 61 repair 150c -- both repair 150b judges: the tops "smooth
          mottled slabs with a fringe only at the front lip", "a soft cloudy
@@ -45597,7 +45614,6 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     float eF = min(abs(o.y - bHw) + step(bL, o.x), abs(o.x - bL) + step(bHw, o.y));
     ink = max(ink, mmInkP(eF, px, 1.0)*0.60*onX*step(part, 19.0)*step(o.y, bH + 0.14)*(1.0 - xLt));
     ink = max(ink, mmInkP(b1, px, 1.2)*0.85*step(part, 19.0));
-    ink = max(ink, seamL*0.22*lodB*onX*step(face, 0.5)*step(part, 19.0));
     col *= 1.0 - 0.30*smoothstep(0.06, 0.0, p.y)*(part > 24.5 && part < 29.5 ? 0.35 : 1.0);
     return col;
   }
