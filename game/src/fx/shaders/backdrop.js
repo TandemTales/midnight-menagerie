@@ -38327,6 +38327,7 @@ float gRf165k = 1.0, gFp165k = 0.0, gFl165k = 0.0;   // (165k A: the tone with t
    Returns cover, light and the front leaf's own hash. The loop is kept a
    loop by a bound the compiler cannot see (it links as one leaf, not eight) */
 #define KL165V 2.3   /* (the leaves' light, in the old lip's units) */
+#define LH165V 0.32   /* (165v B: a cluster hung over the lip in about every so many metres) */
 vec3 yewLeaf165v(vec2 q, float pr, float h, vec2 ld, vec2 fan){
   vec3 o = vec3(0.0, 0.0, h);   // cover, light, the front leaf's hash
   for (int k = 0; k < 8 + int(min(uGain, 0.0)); k++){
@@ -56311,10 +56312,6 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          -- its normal's x; the lamps give it back in the lighting) */
       float sl165i = dv165i*(a1e*s1e >= a2e*s2e ? a1e*t1e/(max(s1e, 0.08)*0.38*w1e) : a2e*t2e/(max(s2e, 0.08)*0.61*w2e));
       gLf165i = clamp(0.5 + MG165J*sl165i*inversesqrt(1.0 + sl165i*sl165i), 0.0, 1.0);   // (165j A: how far it is turned to the moon -- it only ever brightens)
-      /* (and a few leaf tips hang a pixel or three under the edge, one in a
-         0.61 m cell of three or four, each its own place, width and length,
-         the lip carried round them) */
-      pe165 -= step(0.72, fract(h2e*37.1))*clamp(1.0 - abs(fract(q2e) - 0.15 - 0.70*fract(h2e*19.3))*0.61/(0.7*mp + 0.004), 0.0, 1.0)*(1.5 + 2.0*fract(h2e*53.1))*mp;
       /* (round 61 repair 165f E: the crown's lower edge covered in SCREEN
          pixels, mmCover -- a smoothstep over the vertical metre gave a raked
          or rounded stretch of it less than a pixel, and it stair-stepped at
@@ -56411,9 +56408,29 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          depth and darkness as they were, over the face cluster's lit lip
          a little lighter) */
       float lq165o = lo165o*(1.0 - gYewEnd165);
+      /* ROUND 61 REPAIR 165v B: THE CROWN'S LEAVES OVER THE LIP. 165u's
+         judges, all four: the ledge "reads as a hard, jagged edge", "a hard
+         zigzag tooth pattern along the hedge's crown". The lip keeps its
+         light and its place; over it hang the crown's own leaves
+         (yewLeaf165v's, fanned about straight down), a cluster in a cell of
+         about LH165V m -- the cells bent, a few empty, each cluster its own
+         place, size and leaves, so no tooth repeats its neighbour -- 10 to
+         20 px wide and reaching 3 to 10 px under the edge, each leaf with its
+         lit edge toward the moon, at the lip's own brightness. Where they
+         hang there is no step in shadow */
+      float qh165v = u165e/LH165V + 0.30*sin(u165e*2.9 + seed*1.7) + seed*0.91;
+      float hh165v = mmHash11(floor(qh165v)*6.37 + seed*2.1);
+      vec2 qc165v = vec2((fract(qh165v) - 0.5 - (fract(hh165v*3.7) - 0.5)*0.40)*LH165V, m.y - topBP + PD165 + 0.75*dv165i)/mp + vec2(0.0, -1.5);
+      vec3 hf165v = yewLeaf165v(qc165v, 9.0 + 2.5*fract(hh165v*13.1), hh165v, vec2(0.45, 0.89), vec2(-1.82, 1.25));
+      float ch165v = step(0.06, hh165v)*hf165v.x, lh165v = 0.31 + 1.00*hf165v.y;
+      gYewTop = mix(gYewTop, LT165O*lh165v, ch165v);
+      gYewCl = mix(gYewCl, 0.40 + 0.65*lh165v, ch165v);
+      gTf101PkP *= 1.0 - ch165v; gTf101TwP *= 1.0 - ch165v;
+      gTf101LP = mix(gTf101LP, lh165v, ch165v);
+      gAr165b = mix(gAr165b, 0.60*lh165v, ch165v);
       float e165o = mix(pe165, yb165n, lq165o);
       gAr165b -= (1.0 - pl165)*(1.0 - lc165n)*mix(1.0, clamp((e165o - m.y)/mp + 0.5, 0.0, 1.0), lq165o)
-               * clamp((SD165G*kd165e - e165o + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*lp165o);
+               * clamp((SD165G*kd165e - e165o + m.y)/(2.0*kd165e), 0.0, 1.0)*mix(SM165G, 1.0, sh165e)*(1.0 - 0.45*lp165o)*(1.0 - ch165v);
       /* (and where the crown sits back, nothing overhangs the face's own top
          clusters: their lit domes and lips take the moon SB165E more, the
          pockets between them as dark as they were) */
@@ -59620,7 +59637,7 @@ void main(){
        crown, its step, the root band or the hem) */
     float fw165r = smoothstep(FF165R.x, FF165R.y, vFog), lw165r = max(CT165R*gLw165r, CV165U*fw165r)*smoothstep(CS165R.x, CS165R.y, gYewCl);   // (165r C: the face's lower part, or a run far in the air; by the leaf's tone)
     col += mix(BG165Q, CG165R, smoothstep(0.0, 0.5, lw165r))*(BK165Q*max(BT165Q*(1.0 + lw165r)*smoothstep(KA165Q, KB165Q, gYewCl)*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, mix(0.15, 0.03, fw165r))
-         *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));
+         *mix(gFw165q, 1.0, fw165r)*(1.0 - gYewHem)*(1.0 - gCb165e)*(1.0 - gRt165b)*(1.0 - 0.35*clamp(-4.0*gAr165b, 0.0, 1.0))*step(vShape, 28.5));   // (165v B: the step under the lip takes most of it -- a deep green, never black)
     col *= 1.0 - KD165R*gKl165r*(1.0 - gYewHem)*(1.0 - gRt165b)*step(vShape, 28.5);   // (165r B: the end masses' keyline, after every lift)
     /* (165s B: the crown's rim on its moon side) */
     float rm165s = (1.0 - smoothstep(RW165S, RW165S + 1.0, fpx))*smoothstep(0.05, 0.55, dot(-g, vec2(0.50, 0.866)))*gCb165e*mix(0.30, 1.0, step(0.30, fract(gTf101HP*13.7 + 0.21)))*step(vShape, 28.5);   // (broken with the leaf: a few clusters keep less of it)
