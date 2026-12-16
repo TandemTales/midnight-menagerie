@@ -38114,6 +38114,8 @@ float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
    -- and a run's end masses (165q) stand as they were. The crown of the run
    is held in the light. Returns where in its bough p is, the bough's hash,
    and how deep in it */
+#define GY165W 0.46   /* (165w D, in the paint) */
+#define GB165W 0.90
 #define TO165W 0.32
 #define TA165W 1.05
 #define LD165W 0.20
@@ -59330,6 +59332,21 @@ void main(){
        the old 0.10 a cone was a flat dark triangle) */
     col += albedo * moonP * (0.18 + 0.75*max(N.y, 0.0) + 1.8*gYewTop);
     col += mix(moonP, vec3(0.46, 0.56, 0.42), 0.5) * 0.050 * gYewEdge;   // (round 29)
+#if MM_SH28
+    /* (ROUND 61 REPAIR 165w D: A RUN UNDER A PALE LAMP KEEPS ITS GREEN. The
+       lower half of the hedge behind the hedge room's statue was "grey,
+       desaturated": the lilac-white lamp there lights a leaf as it lights
+       stone. Where both the red and the blue of a run's light come over
+       GY165W of its green -- grey, never the lamps' amber, whose blue is low,
+       nor the moon's teal, whose red is -- that much of both is taken off and
+       given back in the leaf's green, its light as it was and GB165W of what was
+       taken over it) */
+    if (vShape < 28.5) {
+      float gy165w = max(min(col.r, col.b) - GY165W*col.g, 0.0), lg165w = mmLum(col);
+      col -= vec3(gy165w, 0.0, gy165w);
+      col *= (lg165w + GB165W*gy165w)/max(mmLum(col), 1e-5);
+    }
+#endif
 #if MM_SH30
     /* (round 61 repair 162 A: and each ball and each tier of a tiered stand
        a clipped mass the same way -- by the pixel's place in its own ball or
