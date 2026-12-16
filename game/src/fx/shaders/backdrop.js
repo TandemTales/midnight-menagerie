@@ -37689,6 +37689,16 @@ float yewSD(vec2 m, vec2 msz, float seed){
                    (0.52 + 0.48*sd165u)*(0.85 + 0.30*clamp(le165u.y, -1.0, 1.0)),
                    (1.0 - cl165u)*step(hy165u, hh165u - 2.6));
   }
+  if (abs(abs(m.x) - hw) < 0.45 || (seed > 19.5 && abs(m.x) < 0.80)) {
+    /* (165v C: a run's ends and its way through, cut straight down, were a
+       ruled edge: their outline in leaves, one in about 9 px up the cut, each
+       1.5 to 5 px deep with its tip hanging -- bitten in at an end, where the
+       quad leaves no room outside it, and hung out into a way through; not
+       the foot, nor the crown's corner) */
+    float qn165v = m.y/(9.0*gPx165k) + 0.5*sin(m.y*5.0 + seed) + step(0.0, m.x)*0.4 + seed;
+    float hn165v = mmHash11(floor(qn165v)*3.91 + seed), fn165v = fract(qn165v);
+    d += (abs(m.x) < 0.80 ? -1.0 : 1.0)*(1.5 + 3.5*hn165v)*gPx165k*max(fn165v - 0.25, 1.0 - 4.0*fn165v)*smoothstep(0.10, 0.25, m.y)*smoothstep(top - 0.10, top - 0.40, m.y);
+  }
   if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
     d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
     d -= (mmNoise(vec2(m.y*3.2, seed*5.0 + sign(m.x)*3.0)) - 0.5)*0.11 * smoothstep(hw - 0.45, hw - 0.05, abs(m.x));
@@ -54488,10 +54498,12 @@ float gRt165b = 0.0;   // (repair 165b A: the ROOT BAND over the hem -- old stem
    read as wood, with a lit side and some width"; its tip row "a regular
    one-pixel speckle line that reads slightly as a seam. Vary its height and
    density into real leaf clumps and tufts". So the foot is drawn over the
-   ink, in pixels. A TRUNK in a cell of about TB165U m (one in four
-   cells none): 2-4 px wide, its width wandering, leaning its own way,
+   ink, in pixels. A TRUNK in a cell of about TB165U m (165v C: one in
+   six cells none, two in five a pair, the cells uneven): 2-4 px wide, its width wandering, leaning its own way,
    its root spread over the last three pixels at the lawn, forking once
-   8-17 px up into two limbs that go into the leaf; its lit side (the
+   5-22 px up into two limbs that go into the leaf -- in front of it the
+   lowest leaves, from 4-22 px up, so some stand clear and
+   some are half hidden (165v C); its lit side (the
    lamps' where they reach, else the moon's, on the right of every view)
    TL165U, its other side TD165U, the two the same brown. And on the lawn
    line TUFTS, one in a cell of about TG165U m and none in about a
@@ -60181,7 +60193,9 @@ void main(){
      not a warm line on it. */
   vec3 rc112d = uRim * 0.07 + raw * 0.09;
   float rb112d = step(29.5, vShape)*step(vShape, 30.5)*step(0.22, gTopKind)*step(gTopKind, 0.78);
-  rc112d = mix(rc112d, albedo/max(mmLum(albedo), 1e-4)*mmLum(rc112d), rb112d);
+  /* (165v C: and down a far hedge's cut ends and its way through, under the
+     crown, where it ran as a thin white line and the leaves now break it) */
+  rc112d = mix(rc112d, albedo/max(mmLum(albedo), 1e-4)*mmLum(rc112d), max(rb112d, step(27.5, vShape)*step(vShape, 28.5)*smoothstep(0.75, 0.60, vUv.y)));
   rim = mix(rim, 0.65*smoothstep(0.8, 2.2, fpx)*(1.0 - smoothstep(2.6, 4.6, fpx))*(0.04 + 0.96*pow(facing, 1.9)), rb112d);
   col += rc112d * rim * uRimAmt;
 #else
@@ -61464,13 +61478,14 @@ void main(){
     if (m165u.y < 36.0) {
       /* (a trunk: xt across from its middle, up over its fork, where its two
          limbs are one folded about it; ut how far across the one it is on) */
-      float qt = m165u.x/TB165U + 0.22*sin(m165u.x*1.9 + vSeed*1.1) + vSeed*2.3;
+      float qt = m165u.x/TB165U + 0.44*sin(m165u.x*2.3 + vSeed*1.1) + vSeed*2.3;   // (165v C: the cells bent twice as hard)
       float ht = mmHash11(floor(qt)*3.17 + vSeed*1.9);
-      float up = max(m165u.y - 8.0 - 9.0*fract(ht*7.3), 0.0);
-      float xt = (fract(qt) - 0.5 - (fract(ht*3.1) - 0.5)*0.56)*TB165U/px165u - (fract(ht*11.3) - 0.5)*0.5*m165u.y + 0.5*sin(m165u.y*0.45 + ht*40.0);
+      float up = max(m165u.y - 5.0 - 17.0*fract(ht*7.3), 0.0);   // (165v C: from 8 and 9)
+      float xt = (fract(qt) - 0.5 - (fract(ht*3.1) - 0.5)*0.56)*TB165U/px165u - (fract(ht*11.3) - 0.5)*0.7*m165u.y + 0.6*sin(m165u.y*0.45 + ht*40.0);
+      xt = mix(xt, abs(xt + 2.0) - 3.5 - 3.0*fract(ht*41.0), step(0.62, fract(ht*19.7)));   // (165v C: two in five a pair, one trunk beside another)
       float wt = (0.8 + 0.8*fract(ht*5.3))*(up > 0.0 ? 0.65 : 1.0) + 1.1*max(1.0 - m165u.y/3.0, 0.0);
       float ut = abs(xt) - up*(0.45 + 0.25*sign(xt)*(2.0*fract(ht*17.0) - 1.0));
-      float ct = step(0.26, ht)*step(abs(m165u.x - xt*px165u), vSize.x*0.5 - 0.70)*clamp(wt + 0.5 - abs(ut), 0.0, 1.0)*clamp(1.4 - up/(5.0 + 7.0*fract(ht*23.0)), 0.0, 1.0)*(1.0 - clamp(2.0*gTf101LP, 0.0, 1.0)*step(0.5, up));   // (the leaf in front of a limb)
+      float ct = step(0.16, ht)*step(abs(m165u.x - xt*px165u), vSize.x*0.5 - 0.30)*clamp(wt + 0.5 - abs(ut), 0.0, 1.0)*clamp(1.4 - up/(5.0 + 7.0*fract(ht*23.0)), 0.0, 1.0)*(1.0 - (1.0 - gTf101PkP)*smoothstep(0.0, 7.0, m165u.y - 4.0 - 18.0*fract(ht*31.7)));   // (the leaf in front of a limb)
       col = mix(col, mix(TD165U, TL165U, smoothstep(-0.35, 0.45, ut*sign(xt)/wt)), ct);
       /* (a tuft: gx px from its foot's middle, kt the blade, fanned) */
       float qg = m165u.x/TG165U + 0.46*sin(m165u.x*2.1 + vSeed) + vSeed*1.7;
