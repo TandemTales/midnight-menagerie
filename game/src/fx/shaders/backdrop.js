@@ -22159,7 +22159,7 @@ void main(){
             /* (171l A: z on a root how far the moon lights its top -- as the
                trunk's own side there does where it leaves it, its own from a
                step out on) */
-            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 1.4 + 3.0*sz : mix(v.x > 0.0 ? 0.65 : 0.10, 0.34, clamp(2.6*a - 0.9, 0.0, 1.0)));
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 2.8 + 3.3*sz : mix(v.x > 0.0 ? 0.65 : 0.10, 0.34, clamp(2.6*a - 0.9, 0.0, 1.0)));
             if (bC) r171eX.y = clamp(40.0*dR, 0.0, 1.0);   // (...and y on the trunk 0 where a root stands behind its edge: no keyline between the two)
             /* (171h B: and it DIVES: its end gone under for good over its last
                seventh -- 171l A: and only there; the dive half way along each
@@ -22298,7 +22298,18 @@ void main(){
              which way out they lie -- smooth, by its own hash, never noise;
              three to five, as its size gives it; each fainter where the cut
              is seen so slantwise that they crowd, or they would dim it) */
-          float rg = rr*(1.0 + 0.06*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
+          /* (ROUND 61 REPAIR 171l B -- 171k's judges: "two or three clean ovals
+             like a target", "the innermost ring is still a small rectangle,
+             the ring gaps line up at the back"; "finer uneven rings, radial
+             cracks". Twice as many, nested round a pith that lies off the
+             cut's middle, the innermost its own small oval; close together in
+             some years and wide in others; each thinning out and broken on a
+             side of its own, a golden turn from the last one's; and where they
+             crowd under two pixels, fading, never a moire) */
+          vec2 hq171 = r171fQ/0.27 - 0.20*(1.0 - rr)*vec2(cos(6.283*r171iN), sin(6.283*r171iN));
+          float rg = length(hq171)*(1.0 + 0.05*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
+          float ug171 = r171eX.z*rg + 0.32*sin(1.9*r171eX.z*rg + 6.283*r171iN) + 0.25;
+          float gi171 = floor(ug171);
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
              "warm, evenly lit tan reads as pasted on", "take the same cold
              moonlight ... as the headstones beside it", "lit noticeably
@@ -22314,13 +22325,16 @@ void main(){
              a paler raw umber -- each at the value it had or over, never
              dimmed -- and across them THREE crisp dark rings by its radius,
              out to the lit rim) */
-          float rs171 = 0.27/(max(r171eX.z, 1.0)*fwQ);   // (171j B: pixels from ring to ring)
+          float rs171 = 1.0/max(fwidth(ug171), 1e-3);   // (171j B: pixels from ring to ring)
+          float gb171 = dot(dn, vec2(cos(2.4*gi171 + 9.0*r171iN), sin(2.4*gi171 + 9.0*r171iN)));   // (which way round its break lies)
+          float ck171 = mod(floor(ka) - floor(16.0*r171iN), 16.0);   // (171l B: the cut's three checks, by their sixteenth)
           vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0494, 0.0395, 0.0265), smoothstep(0.30, 0.75, rr))
-                    *mix(vec3(1.0), vec3(0.40, 0.34, 0.28), max(clamp(min(1.2, 0.50*rs171) - 1.4*abs(fract(rg*r171eX.z) - 0.5)*rs171, 0.0, 1.0),
-                    /* (171j B: and its CHECKS -- a fine dark crack straight out from
-                       near the pith down the middle of a sixteenth its hash picks,
-                       each its own length, opening a little as it goes) */
-                         step(0.74, fract(hL*7.3))*step(0.10, rr)*step(rr, 0.50 + 0.45*fract(hL*3.1))*clamp(0.30 + 0.70*rr - abs(fract(ka) - 0.5)*0.39*qL/fwQ, 0.0, 1.0)));
+                    *1.15*mix(vec3(1.0), vec3(0.30, 0.235, 0.18), max(clamp(min(1.25, 0.70*rs171 - 0.10) - 1.4*abs(fract(ug171) - 0.5)*rs171, 0.0, 1.0)*clamp(5.6 - 5.6*gb171, 0.0, 1.0)*(0.70 + 0.30*fract(gi171*0.618 + r171iN)),
+                    /* (171j B: and its CHECKS -- a fine dark crack straight out
+                       from the pith, opening a little as it goes -- 171l B:
+                       three, at uneven turns, the first nearly to the bark,
+                       the others half and two thirds of the way) */
+                         step(rr, ck171 < 0.5 ? 0.90 : (ck171 == 5.0 ? 0.52 : (ck171 == 11.0 ? 0.68 : 0.0)))*clamp(0.42 + 0.75*rr - abs(fract(ka) - 0.5 + 0.10*sin(9.0*rr + 5.0*r171iN))*0.39*qL/fwQ, 0.0, 1.0)));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
              a few of them low on its moon side) */
@@ -22373,12 +22387,15 @@ void main(){
              its broken top lit as its ridge is; and between the two one dark
              line, the bark's own deep red-umber. Nothing below it is pale) */
           float nr171 = clamp(-2.2*dn.y, 0.0, 1.0);   // (the near half of the rim)
-          float hb171 = nr171*(0.2 + 3.0*fract(hr171*7.7) - 1.0*fur);   // (how far the bark stands over the cut there, pixels)
-          float rm171 = bT ? (0.27 - qL)/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
-          float bk171 = bT ? nr171*clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
-          float dPx = rm171 - 0.100*q171C/fwQ*(1.0 - nr171) - (hb171 + 1.1)*nr171;
+          /* (171l B: "a bark rim with its own thickness" -- and round the rest
+             of the cut the bark's own sawn edge, a hand's breadth of the same
+             ridges seen end on, inside the same dark line) */
+          float hb171 = mix(min(1.1 + 1.0*fract(hr171*7.7), 0.040/fwQ), 0.2 + 3.0*fract(hr171*7.7) - 1.0*fur, nr171);   // (how far the bark stands over the cut there, pixels)
+          float rm171 = bT ? (0.27 - qL - 0.100*q171C*(1.0 - nr171))/fwQ : (r171fS.w - 1.0)/fwW;   // (pixels in from the cut's edge, under 0 on the bark)
+          float bk171 = bT ? clamp(hb171 - rm171 + 0.5, 0.0, 1.0) : 1.0;   // (bark here)
+          float dPx = rm171 - hb171 - 1.1;
           float lip = bT ? clamp(1.4 + 2.6*hL*hL - dPx, 0.0, 1.0) : 0.0;
-          float ln171 = bT ? nr171*clamp(0.5 - dPx, 0.0, 1.0) : 0.0;   // (the line between)
+          float ln171 = bT ? clamp(0.5 - dPx, 0.0, 1.0)*(0.75 + 0.25*nr171) : 0.0;   // (the line between)
           /* (ROUND 61 REPAIR 171g C -- 171f's judges: "a hard, straight
              dark-green vertical band runs down the right half of the stump's
              side, so the shading looks pasted on", "a green-tinted wash and a
@@ -22407,6 +22424,7 @@ void main(){
           float l171i = bR ? clamp(1.35*lamR, 0.0, 1.0)*r171eX.z : clamp(2.4*nx - 1.1, 0.0, 1.0);
           float s171i = bR ? clamp(0.35 - 1.5*lamR, 0.0, 1.0) : clamp(-1.6*nx - 0.05, 0.0, 1.0);   // (171l A: a root's by its own round)
           if (bR) msS = 0.8*msR;
+          if (bT) l171i *= mix(0.40, 1.0, nr171);   // (171l B: the rim's far half a step over the bark, never a glare)
           vec3 sideC = mix(vec3(0.0315, 0.0210, 0.0118), vec3(0.0185, 0.0214, 0.0125), msS)*pv*mix(vec3(1.0), vec3(0.88, 0.78, 0.66), fo171*clamp(1.0 - 0.45*fd171, 0.0, 1.0)*step(0.0, fd171))*(1.0 + vec3(0.45, 0.40, 0.32)*fe171*(1.0 - 0.6*l171i))
                      *mix(vec3(1.11, 0.93, 0.74), vec3(1.02, 1.00, 0.97), clamp(1.0 - s171i, 0.0, 1.0))   // (171f C: the bark and its moss lifted to the lawn's own value; 171i A: turned from the moon its far side a deeper, more saturated warm, there alone)
                      *(1.0 + vec3(1.50, 1.39, 1.22)*l171i*(1.0 - 0.27*msS));   // (171i A: lit toward the moon in its own hue -- 171k B: further, its moss no further, so with its furrows drawn it is no dimmer)
