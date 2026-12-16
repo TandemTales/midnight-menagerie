@@ -18748,14 +18748,39 @@ void main(){
           float sL = step(0.0, rX*sV169);                                    // (the side wall turned to the lamps)
           vec3 wl = um169*max(0.80*L0, Lw*1.5)*mix(0.80, 1.45, sL);
           vec3 ew = um169*max(0.90*L0, Lw*1.5);
-          float ar = mmArch(pE, 0.58, 1.55)/pe;
+          /* ROUND 61 REPAIR 169n C: A PLACE BEYOND IT. 169m's judges: "a
+             flat orange panel. It needs something drawn in it (stonework, a
+             lamp, a stair going up, a falloff from bright to dark), and its
+             steps need treads with a light top and a dark riser"; the steps
+             "sit above the bright sill with a dark gap"; the gallery's is
+             cut by the right jamb. So the inner arch stands in the middle
+             of what the opening shows of the end wall, no wider than that;
+             in the room behind it a lantern hangs on a chain from the crown,
+             and the wall behind is in courses of stone a third of a metre
+             high, each block its own tone, its light falling off from the
+             lantern to a warm dark at the head and the sides; the three
+             steps have a lit tread and a dark riser and stand on the
+             passage's floor, with no line under them. */
+          vec2 vis = clamp(vec2(-1.0, 1.0)*(1.0 - rv169)*tE + eX*(1.0 - tE), -1.0, 1.0);
+          float hw = clamp(0.5*(vis.y - vis.x) - 3.0*pe, 0.10, 0.58);
+          pE.x -= 0.5*(vis.x + vis.y);
+          float ar = mmArch(pE, hw, 2.13 - hw)/pe;
           float dy = clamp(0.5 - ar, 0.0, 1.0);
-          float st = pE.y/0.17, sf = fract(st);                               // (a low flight of steps up into the lamplit room past it)
+          float st = pE.y/0.17, sf = fract(st);
           float ft = step(st, 3.0);
-          float lS = mix(0.120 - 0.045*(pE.y - 0.51), 0.048 + 0.012*floor(st) + 0.085*clamp(1.5 - (1.0 - sf)*0.17/pe, 0.0, 1.0), ft);
-          ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*1.25*uGain), dy);
-          ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0));
-          ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0));   // its frame, a lit line
+          vec2 ld = pE - vec2(0.0, 1.58);
+          float cr = pE.y/0.30, ci = floor(cr), bx = pE.x/0.46 + 0.5*mod(ci, 2.0);
+          float sj = max(clamp(1.0 - fract(cr)*0.30/pe, 0.0, 1.0), clamp(1.0 - (0.5 - abs(fract(bx) - 0.5))*0.46/pe, 0.0, 1.0));   // (a course's bed, a block's joint)
+          float lw = 0.040 + 0.200/(1.0 + dot(ld*ld, vec2(8.0, ld.y > 0.0 ? 15.0 : 2.4)));
+          float lS = mix(lw*(0.88 + 0.28*mmHash11(ci*5.3 + floor(bx)*3.7 + 1.9))*(1.0 - 0.50*sj),
+                         mix(0.036 + 0.008*floor(st), 0.150 + 0.030*floor(st), clamp(2.2 - (1.0 - sf)*0.17/pe, 0.0, 1.0)), ft);
+          vec2 lb = abs(ld)/pe - max(vec2(0.065, 0.095)/pe, vec2(1.0, 1.5));
+          float lc = max(clamp(1.0 - abs(lb.y - 0.8), 0.0, 1.0)*clamp(1.5 - lb.x, 0.0, 1.0), clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)*step(0.0, ld.y)*step(0.0, lb.y));   // (its cap and foot, its chain)
+          ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*(1.0 - 0.80*lc)*1.25*uGain), dy);
+          ew = mix(ew, hu169*vec3(1.10, 1.02, 0.80)*(0.62*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
+          float of = clamp(pE.y/pe, 0.0, 1.0);   // (nothing drawn across its foot)
+          ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0)*of);
+          ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0)*of);
           vec3 n169 = mix(mix(fl, wl, sW), ew, eW);
           n169 = max(n169, hu169*(0.080 + 0.030*E169)*uGain*max(clamp(1.0 - abs(min(cX, cY)), 0.0, 1.0), clamp(1.0 - abs(yS/(pa169*tS)), 0.0, 1.0)*(1.0 - eW)));   // the passage's corners and its foot: lines
           n169 = mix(o169, n169, inL);
