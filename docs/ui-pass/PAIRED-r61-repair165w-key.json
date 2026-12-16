@@ -1,0 +1,18 @@
+{
+ "SURVEY-room-hedge-hedge": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-hedge-walk": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-hedge-gate": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-hedge-fountain": {
+  "new": "A",
+  "old": "B"
+ }
+}

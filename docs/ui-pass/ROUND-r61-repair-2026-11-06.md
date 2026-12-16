@@ -7474,3 +7474,33 @@ Budget, slots, and link paired over 36 rounds: stair 3494 -> 3402, x1.011; heart
 - a contact or cast shadow (judge 1): not done, by the standing rule.
 
 **Merged as `6cc77c5f`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, heart 46 and 0, nursery 71 and 0, study-library 50 and 0, grounding PASS, steam-deck 6 and 0. All four Heart rooms, the Nursery, the Study and the foyer match the branch at 0 px over 8. **One capture of the hearth came out different from the rest of its own build:** 66,202 px, a little darker (mean 69.74 against 70.76 in red) and softer all over, nothing broken in it; in the eight Heart verifies before this one the two captures agreed. Two repeats of the same capture came back at 0 px against the first. It was taken while the GPU was shared with two link timings; the cause was not found.
+
+## Repair 165w: the far hedges gathered into lit bushes over deep green undersides, the side hedges in pointed leaves, the torn line under the crest gone (16-0 over four judges, net margin 27; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165w.md`, from 165v's judges. Branch `ui/r61-repair165w`, four commits on `7879ad5e`, in the hedge's prop and wall programs in `game/src/fx/shaders/backdrop.js` (205 lines in, 520 out). No new variant, no new noise tap.
+- **A, the boughs (`eee4a749`):** one field of uneven rounded boughs in place of the masses, columns and lens of 165l to 165o. Where two meet the lower stands in front; a cluster joins a bough by its own centre, so every edge is leafy; each leaf takes its tone from its place on the bough, and no light is laid over finished leaves.
+- **B, the side hedges (`4f67b149`):** nine pointed leaves to a cluster, larger toward the viewer, over each cluster's own light, shade, rust and green, along the whole of the walls.
+- **C, the lip (`148ff7f4`):** the lip and its dark step taken out; the crown ends at its own clusters, so the nicks and the gate's V are gone.
+- **D, the grey hedge (`0c1d8d5d`):** on a far hedge under a pale lamp the red and blue that stand over the green go back to leaf green.
+
+Measured, TIP -> 165w (actors and motes off):
+- **Face means up 6 to 42%**, the hedge room's x1.19. Contrast at 4 to 8 px down in every face (x0.77 to 0.99); at 60 to 120 px up x1.30 to x2.43 in five of the seven. **In the gate's left block (x0.93) and the statue's hedge (x0.89) it fell,** where a third more was asked.
+- **Near-black in the faces, px under 10:** 1457 -> 112, 874 -> 410, 2359 -> 597, 1028 -> 395, 834 -> 91, 1632 -> 827, 1676 -> 676.
+- **The brightest 15%:** x1.03 to x1.14, but x0.99 in the statue's hedge.
+- **The grey behind the statue:** 36,48,35 -> 39,66,36, its saturation 0.26 -> 0.45.
+- **Side hedges:** means x1.04 to 1.13, fine contrast x1.17 to 1.64, red over green moved by 0.03 at most.
+- **The fountain's back wall a shade darker:** mean 36.7 -> 36.4, px under 10 up 1.7%.
+- **Controls:** foyer 0 px; lawn and path unchanged in the hedge, walk and gate rooms.
+
+Budget: props 9157 -> 8550 slots, temps 49 -> 47, link x0.905 of TIP's (faster in 22 of 28 paired rounds); by 165v's scaling about 9.6 to 10.3 s quiet. Not measured quiet: 22.6 s on the loaded machine, where the foyer's took 17.2 s. The wall program 3602 -> 3687 slots, temps 24 -> 26, link x1.049 against a limit of x1.05: it has no room.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 27** (the hedge room and the walk by 2 from all; the gate by 2, 1, 2, 2; the fountain by 1 from all). The bushes decided the far hedge: TIP's was "an even scatter of torn leaf flecks with a ragged tear along its top" (judge 1). Two judges' prompts left the fountain out by a slip of mine; they judged it afterwards, by the same rules.
+
+**Named next:**
+- **leaves in the bushes' shade, by all four:** "smooth green fill with a few specks" (judge 4); "soft flat mid-green washes with few leaves in them" (judge 1); the bushes "look like pasted cut-outs" (judge 2).
+- **the side hedges' lower third and their tops, by all four:** "the old blobs" (judge 4); the tops "a pale grey-green row of soft scallops" (judge 2).
+- **the far blocks' edges:** "a ruler-straight foot and a vertical cut edge" (judge 4; judges 1, 2 and 3 the same of the edge); a straight level seam near y 165 at the hedge room's upper left (judges 1, 2 and 4).
+- **over-bright things:** the cone behind the gate's arch, "a bright yellow-green cone against the night sky" (judge 2; all four); the pale tan patch right of the hedge room's lamp (all four); lit tips "a little glittery" (judge 1; judges 2 and 3 the same).
+- **the fountain room's back hedge:** "still pebbles with black, empty niches" (judge 1); no bushes in it, and its ball finials "pale, milky cut-outs" (judge 4; all four say pale).
+
+**Merged as `000d51ff`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, hedge-maze 42 and 0, grounding PASS, steam-deck 6 and 0. All four hedge rooms match the branch at 0 px over 8; foyer and the Heart's hearth 0 px against the last tip. **The hedge room's usual drift of specks is about twice what it was:** 5013 px between two captures of this build, 2486 between two of TIP's, in the same places along the far hedge's leaf edges and with no change in mean light.
