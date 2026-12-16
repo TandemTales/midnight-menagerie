@@ -21057,6 +21057,18 @@ vec3 g134H = vec3(1.0);
 float g134S = 0.0;
 vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
 #endif
+#if MM_RUGK == 6
+/* (ROUND 61 REPAIR 170e C: the loose straw's clumps -- the floor, in metres,
+   laid out in cells a hand and a half across, bent by two slow waves so no
+   row of them is straight; a clump to a cell) */
+vec2 r170Q(vec2 w){ return vec2(4.3*w.x + 1.7*w.y, 5.4*w.y - 1.5*w.x) + 0.30*sin(vec2(8.5, 7.5)*w.yx + vec2(0.6, 2.1)); }
+/* (its height at a point, the crest 1: each its own size, some hardly one) */
+float r170H(vec2 q){
+  vec2 f = fract(q) - 0.5;
+  f = 1.0 - 4.0*f*f;
+  return f.x*f.y*(0.45 + 0.70*fract(dot(floor(q), vec2(0.618, 0.755)) + 0.3));
+}
+#endif
 #if MM_FLAGK == 1
 #define R134W(v) r134W(v)
 /* (ROUND 61 REPAIR 134d part 0, the link: no kitchens room lays its floor
@@ -27234,10 +27246,17 @@ void main(){
        own stalks reach past its edge, over the crest and down over the lip,
        lit. */
     float k9d = smoothstep(0.0055, 0.0080, mpp.x)*smoothstep(0.011, 0.015, mp);
+    /* (ROUND 61 REPAIR 170e C -- 170c's judge 2: the right drift "ends in a
+       hard straight lower edge". A far heap's outline in and out a hand at a
+       time along the range, by two waves of no common period (a lattice of clumps broke it
+       into islands): kR7, the right drift, not the heaps along the stalls) */
+    float kR7 = smoothstep(0.0070, 0.0085, mpp.x)*(1.0 - smoothstep(0.0150, 0.0180, mpp.x));
+    vec2 q170 = r170Q(w);
+    float h170 = r170H(q170);
     float sQ9 = w.x/0.40, sR9 = w.y/0.30;
     float swQ9 = 0.6*mix(mmHash11(floor(sQ9)*4.27 + 0.3), mmHash11(floor(sQ9)*4.27 + 4.57), smoothstep(0.0, 1.0, fract(sQ9)))
                + 0.4*mix(mmHash11(floor(sR9)*2.83 + 1.1), mmHash11(floor(sR9)*2.83 + 3.93), smoothstep(0.0, 1.0, fract(sR9)));
-    vec2 oF9 = dmB9/gB9*fh9*(1.7*(kA9 - 0.5) + 4.5*k9d*sRes*(swQ9 - 0.5));
+    vec2 oF9 = dmB9/gB9*fh9*(1.7*(kA9 - 0.5) + 4.5*k9d*sRes*(swQ9 - 0.5) + 0.9*kR7*(sin(17.0*w.x + 9.0*w.y) + sin(41.0*w.x - 12.0*w.y + 1.0)));
     /* ---- ROUND 61 REPAIR 153b B: THE NEAR BED'S EDGE ON THE STONE ---------
        Both of 153's judges: the bed's outline on the flags "so its outline
        sits on the floor" / "a thinning, ragged boundary where it meets the
@@ -27494,7 +27513,7 @@ void main(){
           vec2 gS7 = floor(0.5*g);
           vec2 hS7 = mmHash22(gS7 + float(l)*5.3 + 41.7);
           vec2 hv7 = ((2.0*gS7 + 1.0 - float(l)*3.7)*csv - H147c)/H147r;
-          float lg7 = nrK9*step(hS7.x, mix(mix(0.22, 0.18, lT), 0.40, l2))*step(1.4, dot(hv7, hv7));
+          float lg7 = nrK9*step(hS7.x, mix(mix(0.30, 0.30, lT), 0.46, l2))*step(1.4, dot(hv7, hv7));
           float up7 = lg7*l2*step(hS7.y, 0.50);
           vec2 csE = csv*(1.0 + lg7);
           vec2 gi = mix(floor(g), 2.0*gS7, lg7);
@@ -27502,6 +27521,12 @@ void main(){
           vec2 of = (0.30 + 0.40*hh)*csE;
           vec2 c0 = (gi - float(l)*3.7)*csv + of;
           float an = hh.x*6.2832;
+          /* (ROUND 61 REPAIR 170e C -- 170c's judge 3: "a scatter of same-
+             length bright sticks ... which wants clumps and darker gaps". The
+             near drift's stalks lie together a clump at a time: three in four
+             at their clump's own angle, a little off it each its own way) */
+          vec2 qS7 = r170Q(c0);
+          an = mix(an, 3.1416*fract(dot(floor(qS7), vec2(0.618, 0.347))) + (hh.x - 0.5)*0.65, nrK9*step(0.20, fract(hh.y*5.91)));
           /* (147 A: in the hollow the stalks lie round it, each a little
              off the round its own way) */
           vec2 hv147 = (c0 - H147c)/H147r;
@@ -27530,6 +27555,7 @@ void main(){
              under its middle is deep -- the uncapped field, mU9, carried to
              its middle by its own slope -- each at its own depth) */
           inH = mix(inH, step(0.58 + 0.12*fract(hh.y*7.13 + hh.x*3.31), mU9 + frz - dot(gm9, v)), l2*(1.0 - k9d));
+          inH *= 1.0 - nrK9*(1.0 - hq7)*step(r170H(qS7), 0.12*hh.y);   // (170e C: the ground between two clumps all but bare of them)
           inH *= mix(1.0, pG9*(1.0 - k9d*step(0.68, fract(hh.x*5.77 + hh.y*2.13))), l2);   // (133b: layer 2 only where pG9 lets it; B: on a far crown in about two cells in three)
           inH = mix(max(inH, hq7), inH*(1.0 - hq7), l2);   // (147 A: the hollow matted close, no pile over it)
           /* (147b A: the near drift's two lower layers thinning toward its
@@ -27565,6 +27591,8 @@ void main(){
           L *= mix(mix(l == 0 ? (hB3 < 0.25 ? 0.50 : 1.10) : (hB3 < 0.18 ? 0.50 : 1.15), hB3 < 0.24 ? 0.60 : (hB3 > 0.72 ? 1.35 : 1.0), k9d), 1.0, sy9);
           /* (147c A: a long one on the near drift never a stub, twice the reach) */
           L *= (1.0 + lg7*(1.0 - sy9)*(1.0 + 2.4*step(hB3, mix(0.25, 0.18, lT))))*(1.0 + 1.2*bf7);
+          float hL7 = fract(h3*7.73 + hh.x*3.1);
+          L *= 1.0 + nrK9*(hL7 < 0.36 ? -0.42 : (hL7 > 0.70 ? 0.95 : 0.15));   // (170e C: short, middling and long)
           L *= 1.0 + 0.50*l2*k9d;   // (133b B: a far crown's lit stalks the longer ones)   // (133 A: under, broken bits and short stalks; over them, a few shorter and the rest long)
           vec2 ad = max(abs(dir), vec2(1e-3));
           vec2 fw = mix(of, csE - of, step(0.0, dir))/ad, bw = mix(csE - of, of, step(0.0, dir))/ad;
@@ -27775,6 +27803,21 @@ void main(){
       float oq7 = clamp(1.5 - length(vq7 - dq7*clamp(dot(vq7, dq7), -0.44, 0.44))/(24.0*mp), 0.0, 1.0);
       float mF7 = oq7*mix(-(0.42 + 0.28*(1.0 - aM153) + 0.20*hol7), mix(0.36, 0.46, cM153)*(1.0 - hol7), step(0.5, fract(hq7.x*3.71 + hq7.y*9.13)));
       mass *= 1.0 + mW7*max(mF7, -0.75);
+      /* ---- ROUND 61 REPAIR 170e C: THE DRIFTS HEAPED IN CLUMPS ----------------
+         170c's judges: "no heaped height"; "a heaped drift with a lit top and
+         dark underside"; "a hazy lit wash under them, which wants clumps and
+         darker gaps". Each clump (r170Q) lit on its crest and its side toward
+         the lantern (L147), its stalks the most; on its lee side and between
+         two the straw goes down into a deep warm umber, never black. The
+         dog's hollow as it was */
+      {
+        float h7 = h170*(1.0 + 1.7*dot(fract(q170) - 0.5, vec2(0.63, 0.77))) + 0.36*(kA9 - 0.5);   // (broken by the clumps' own swell, so the ground between them is no net)
+        float k7 = max(nrK9*(1.0 - max(hol7, rng7)), 0.28*kR7);
+        float cr170 = smoothstep(0.28, 0.75, h7), lo170 = 1.0 - smoothstep(0.06, 0.34, h7);
+        mass *= 1.0 + k7*stk*(1.20*cr170 - 0.34*lo170);
+        mass = mix(mass, vec3(mmLum(hay))*vec3(1.34, 0.93, 0.50)*0.13, k7*0.80*lo170*(1.0 - stk));
+        mass *= 1.0 + 0.75*k7*cr170*(1.0 - stk);
+      }
       /* (and the crest's own skyline, its outer pixel or two, cream and a
          fifth under the gold's luminance: the same fringe, on a heap's lit
          rim against the dark flags behind it) */
