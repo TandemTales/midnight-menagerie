@@ -47544,6 +47544,19 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float bdx2 = abs(fract((k.x - 0.60)/0.093) - 0.5)*0.093;
     col = mix(col, board*(0.50 + 0.18*kq)*(0.85 + 0.25*smoothstep(0.085, 0.95, k.y)), onSide);
     ink = max(ink, mmInkP(bdx2, qpx, 1.0)*onSide*0.45);
+#if MM_SH40
+    /* (ROUND 61 REPAIR 170e D -- survey 56: the left edge "a black void with
+       no shapes in it". What stands there is the near kennel's own flank, its
+       boards drawn and then lost in its shade: a deep warm lift on them, each
+       board its own, and along its far corner a thin lantern rim. The near
+       kennel on the left only; nothing laid on the floor) */
+    {
+      float sN = onSide*smoothstep(0.0084, 0.0076, qpx)*step(vWorld.x, 0.0);
+      float sB2 = mmHash11(floor((k.x - 0.60)/0.093)*3.7 + seed);
+      col = mix(col, col*vec3(1.25, 0.75, 0.60) + vec3(0.092, 0.047, 0.019)*E*(0.70 + 0.60*sB2), sN);
+      gWgShade *= 1.0 + sN*(0.75 + 2.2*mmInkP(sideD + 1.8*qpx, qpx, 1.2)*step(0.80, k.x));
+    }
+#endif
     float onRS = step(roofSD, 0.0)*(1.0 - onRoof);
     /* (round 28 graft, TERREVERTE's; both judges: "shingle and weather the
        doghouse roofs" -- they were "flat untextured green and red planes".
