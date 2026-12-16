@@ -2701,6 +2701,13 @@ float subjVine(vec2 q, float dqm, out float occ){
   /* ...and on over the coping, up the glass to a last wire at 5.95 m, where
      it is led along under the roof as a FESTOON with its leaves hanging --
      the vines on the rafters, against the moonlit glass */
+#if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167o A: THE VINES DRAWN AS WOOD. Judges of 167n: "flat,
+     square-ended planks forming T and F shapes"; "boughs that bend, taper
+     and fork, with bark and a dark underside". The trunk knuckled where
+     each old head was cut back (and see the arms, under the leaves) */
+  tw += 0.013*wallZ*sin(q.y*13.0 + bi*5.1);
+#endif
   float trunk = (1.0 - smoothstep(tw, tw + aa, abs(tx)))*mmBand(q.y, 0.46, vTop);
   /* the cordons on every second wire -- 1.85, 2.75 and 3.65 m -- each with
      a little wave in it, running out to the next standard */
@@ -2753,21 +2760,16 @@ float subjVine(vec2 q, float dqm, out float occ){
      a 3 cm wire, and it is knuckled where every year's spur was cut back to
      it. 0.030 was the same width as the training wire it is tied to, which is
      the whole reading. */
+#if MM_GH167 != 23
   float knuck = 0.012*(0.5 + 0.5*cos(bx*17.4 + bi*2.9 + kc*4.1));
   float cordW = 0.046 + knuck - 0.016*smoothstep(vReach*0.5, vReach, abs(bx));
+#endif
   /* (each bay's own: its tiers, its reach, and the festoon only where some
      neighbour's rod was led up to it) */
   float vOn = (1.0 - vGone)*(step(abs(bx), vReach)*step(q.y, 3.95)*step(kc, vTiers - 0.5)
             + upV*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)));
+#if MM_GH167 != 23
   float cord = (1.0 - smoothstep(cordW, cordW + aa, abs(dyc)))*vOn;
-#if MM_GH167 == 23
-  /* (repair 167n B: the strand over the arm; and round the two of them, a
-     hand and a half apart from one end of the arm to the other, a tie: a
-     knot of straw raffia two or three pixels wide, its top lit) */
-  cord *= 1.0 - wW167.x;
-  float tb167 = clamp(1.75 - abs(mod(bx + 0.5*hB167, 0.47) - 0.235)/max(gAAx, 1e-4), 0.0, 1.0)*vOn*(1.0 - upV);
-  vec2 ty167 = clamp(vec2(cordW - dyc, cordW + dyc)/max(gAAy, 1e-4) + vec2(1.9, 0.8), 0.0, 1.0);
-  tb167 *= ty167.x*ty167.y;
 #endif
   /* LEAF CLUSTERS on the cordon, a spur every 0.36 m, above and below it by
      turns: three leaves to a cluster lapping each other, each five-lobed,
@@ -2796,6 +2798,9 @@ float subjVine(vec2 q, float dqm, out float occ){
   float lE167 = 0.0;   // (repair 167j D: a leaf's lamp-side edge)
 #endif
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
+#if MM_GH167 == 23
+  float kn167 = 0.0;   // (repair 167o A: a spur's knuckle)
+#endif
   float ciN = floor(bx/vPit + 0.5);
   for (int n = 0; n < 3; n++){
     float ci = ciN + float(n) - 1.0;
@@ -2810,8 +2815,16 @@ float subjVine(vec2 q, float dqm, out float occ){
                   + mmBand(q.y, 4.70, 6.40)*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)))
                  *step(0.06, ch)*(1.0 - vGone);
     /* the spur's stub from the cordon to its cluster */
+#if MM_GH167 == 23
+    /* (repair 167o A: the cordon's knuckle at each old spur; and on a dead
+       rod the spur itself a broken stub, whole to its end) */
+    kn167 = max(kn167, clamp(1.0 - 11.0*abs(cc.x), 0.0, 1.0)*(0.45 + 0.75*ch2));
+    spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x + 0.25*dyc*vDead*(1.0 - upV))))
+                   * step(0.0, side*dyc) * mix(1.0 - smoothstep(0.0, jy + 0.01, abs(dyc)), step(abs(dyc), 0.06 + 0.16*ch), vDead*(1.0 - upV)) * onSpur);
+#else
     spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x)))
                    * step(0.0, side*dyc) * (1.0 - smoothstep(0.0, jy + 0.01, abs(dyc))) * onSpur);
+#endif
     /* a TENDRIL off the cordon beside it, trailing down in a lazy wave and
        ending in a curl (one spur in two) */
     {
@@ -2910,6 +2923,24 @@ float subjVine(vec2 q, float dqm, out float occ){
   float bunch = bunchM*(1.0 - leaf);
 #if MM_GH167 == 23
   gGr167 *= (1.0 - leaf)*(1.0 - upV);
+  /* ROUND 61 REPAIR 167o A, THE ARMS: each springs thick from its trunk, a
+     gusset of wood in the fork, and tapers to its tip; swells at every old
+     spur; and between its ties bows a pixel or two off the strand it hangs
+     from, and back. Its tip is a slanting cut. Along it (and up the trunk)
+     two or three lines of bark that wander and break off; its top lit, its
+     underside a pixel of dark umber -- in the wood, nothing on the brick */
+  float nT167 = abs(tx);
+  float gf167 = max(1.0 - 4.5*nT167, 0.0);
+  float cordW = mix(0.077 - 0.037*smoothstep(0.05, 1.15, nT167) + 0.030*kn167 + 0.070*gf167*gf167, 0.065, upV);
+  float dB167 = dyc + (cordW - 0.050 + 0.020 - 0.020*cos(bx*8.0 + bi*2.1 + kc*2.7))*(1.0 - upV);   // (from the arm's own centre)
+  float cut167 = (vReach - abs(bx))/max(gAAx, 1e-4) + 10.0*dB167 + 99.0*upV;      // (px in from its cut end)
+  vec2 ed167 = vec2(cordW - dB167, cordW + dB167)/max(gAAy, 1e-4);                 // (px in from its top and from its underside)
+  float cord = clamp(min(min(ed167.x, ed167.y), cut167) + 0.5, 0.0, 1.0)*vOn*(1.0 - wW167.x);
+  float oT167 = step(0.5, trunk);
+  vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
+  float bk167 = wp167.x*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
+  bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75, sin(wp167.y*11.0 + floor(bk167)*2.4));   // (a line of bark)
+  float tb167 = 0.0;
 #endif
   /* the tendrils are the vine's wood where nothing lies over them */
   spur = max(spur, tend*(1.0 - leaf)*(1.0 - bunch));
@@ -3028,20 +3059,29 @@ float subjVine(vec2 q, float dqm, out float occ){
      strand it hangs from, since 167n B) */
   {
     float uT167 = (tw + 0.5*aa - abs(tx))/max(gAAx, 1e-4);
-    float dW167 = vDeadW*(1.0 - leaf)*(1.0 - bunch);
+    float dW167 = mix(0.45, 1.0, vDeadW)*(1.0 - upV)*(1.0 - leaf)*(1.0 - bunch);   // (167o A: and a living trunk's, at under half of it)
     float cv167 = 1.0 - clamp(leaf + bunch + wood + tb167, 0.0, 1.0);
     eye167 *= cv167;
     pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
-              + clamp(1.0 - abs(uT167 - 0.5), 0.0, 1.0)*trunk*dW167*vec2(step(0.0, tx), step(tx, 0.0));
+              + clamp(1.0 - abs(uT167 - 0.5), 0.0, 1.0)*trunk*dW167*(vec2(step(0.0, tx), step(tx, 0.0))*1.45 - 0.45);   // (167o A: and its side away from them a dark one, in the wood)
     pE167.z = 0.8*tb167*clamp((dyc - cordW)/max(gAAy, 1e-4) + 0.5, 0.0, 1.0)
              + wW167.x*cv167*(1.0 - std)*wallZ*(0.45 + 0.55*step(abs(dyc), 0.11)*vOn);   // (...and the wire's lit line, lit as they are -- 167n B: along an arm, as the arm's top was; and a tie's top)
     gGr167 += (pE167.xy + pE167.z)*0.65;   // (all of it lit in main() by the grape catch's line, a lit edge on the lamps' side)
   }
+  /* (repair 167o A: the wood's colour -- the living rod's grey-brown, the
+     dead one's weathered and warmer than 167n's silver -- its bark, its lit
+     top, its cut end and its dark underside) */
+  vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*mix(1.42 - 1.02*bk167, 0.87, upV);
+  wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*(1.0 - upV)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
+  wC167 = mix(wC167, vec3(0.034, 0.022, 0.013), (1.0 - oT167)*(1.0 - upV)*cord*clamp(1.5 - ed167.y, 0.0, 1.0));
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
+       + wood*wC167
 #else
   gCol = leaf*leafC*(0.62 + 0.55*lval)*(1.0 - rib*0.35)
 #endif
+#if MM_GH167 != 23
        + wood*mix(vec3(0.115, 0.078, 0.048), vec3(0.105, 0.100, 0.092), vDeadW)   // dead wood silvers
+#endif
        + sawn*vec3(0.20, 0.15, 0.09)
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
@@ -3078,8 +3118,10 @@ float subjVine(vec2 q, float dqm, out float occ){
                 * (0.78 + 0.40*mmHash21(vec2(floor(bxx), course) + 3.1));
     /* (the vine's old wood is grey bark, so it reads off the red brick it
        is tied to -- the cordons in the wall's own brown were lost on it) */
+#if MM_GH167 != 23
     vec3 woodOld = mix(vec3(0.115, 0.078, 0.048), vec3(0.105, 0.100, 0.092), vDeadW);
     gCol += wood*(mix(vec3(0.125, 0.100, 0.075), vec3(0.110, 0.108, 0.100), vDeadW) - woodOld);
+#endif
     float mortar = (1.0 - smoothstep(0.005, 0.005 + aa*0.6, jb))*mmLod(0.075, aa);
 #if MM_GH167 == 23
     /* (repair 167l B: judges of 167k, the brick "a very fine, even repeat
