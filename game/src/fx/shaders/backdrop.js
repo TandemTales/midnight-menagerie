@@ -37802,10 +37802,11 @@ float gTw112b = 1.0;   // (repair 112b: a cone's or a spiral's half-width at thi
    program -- for a run of yew across the way, so the run and the walls
    either side are one hedge; a topiary keeps its own leaf and its clumps.
    Drawn in yewFaceP from the clumps' own yLobes call, at a cluster's scale
-   for a run (one loop, not a second): gTf101PkP the pocket, gTf101TwP a twig
-   end in it, gTf101HP the front cluster's hash, gTf101DP its dome, gTf101LP
-   its lit lip) */
-float gTf101PkP = 0.0, gTf101TwP = 0.0, gTf101HP = 0.5, gTf101DP = 0.0, gTf101LP = 0.0;
+   for a run (one loop, not a second): gTf101PkP the pocket,
+   gTf101HP the front leaf's hash, gTf101LP its light; 165v A: the twig ends in
+   the pockets and the cluster's dome gone with the cobble -- under sixty
+   pixels a room had shown either) */
+float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
 #define TF101KP 0.69
 /* (round 61 repair 102: the walls' mass under the leaf -- yewMass102 in the
    wall program, the same swells and hollows -- for a run of yew across the
@@ -38007,10 +38008,8 @@ float gLz165f = 1.0;   // (repair 165f B: the lens's scale at this pixel, 1 outs
    hollow between the clusters a step under them. Everything only lifts a
    pocket: a cluster, its rim and its lit top exactly as they were; and only
    below the crown's dark step (reliefH, gT165k) */
-/* (165m A: its MASS is 165m's masses now, and its cells gone with it; the
-   spray stays) */
-#define SQ165K 0.85
-#define SR165K 0.30
+/* (165m A: its MASS is 165m's masses now, and its cells gone with it; 165v A:
+   its spray gone too, drawn over by the leaves' own pockets) */
 /* ROUND 61 REPAIR 165l A: THE FACE BUILT FROM A FEW BIG MASSES. 165k's four
    judges: still "a uniform field of same-sized clumps", needing "larger
    massed shapes, with a few deep pockets and a few bright crowns, so the
@@ -38572,12 +38571,11 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
      small pockets between them, a twig end in the deepest. The front cluster
      is the call above's: cl how far inside its disc, co the offset from its
      centre, cid3 its hash. */
-  gTf101PkP = 0.0; gTf101TwP = 0.0; gTf101HP = 0.5; gTf101DP = 0.0; gTf101LP = 0.0; gMi165m = 0.0;
+  gTf101PkP = 0.0; gTf101HP = 0.5; gTf101LP = 0.0; gMi165m = 0.0;
   if (kc < 0.5) {
     /* (repair 102: at the run's own scale, g102; over its mass, mh102 --
        fuller on a swell, more and deeper pockets in a hollow -- and the
        mass's light, ms102, on the clusters and their lips) */
-    float w = smoothstep(1.3*px, 3.2*px, 0.15*cs165*g102);   // (repair 165 B: drawn to 1.3 px)
     float apx = 0.176*g102*cu165v/max(px*gLz165f, 1e-5);  // a cluster's unit in pixels (165f B: a mass's larger)
     /* (repair 165c C: the clusters GATHER -- on a swell of the mass they
        stand big and close, in a hollow small and apart with the green
@@ -38593,52 +38591,29 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     float ld = dot(fq, vec2(-0.45, 0.89));
     gFc165q = 1.0 - smoothstep(FA165Q, FB165Q, abs((clc - TF101T)*apx) - v*smoothstep(-0.05, 0.25, ld)*LB165Q*R*apx);   // (165q B: by a cluster's edge, or in its lit lip's band)
     /* (165v A: its leaves, fanned all round its own middle, each its own value;
-       between them the deep green, 0.36 of the face's) */
+       between them the deep green, 0.45 of the face's -- 0.36 until 165k's
+       sprays and the clusters' blended edges were trimmed from over it) */
     vec3 lf165v = yewLeaf165v(co*apx, apx*R, cid3, vec2(-0.45, 0.89), vec2(cid3*40.0, 3.1416));
     float lc165v = lf165v.x, ll165v = lf165v.y, lh165v = lf165v.z;
     float li = KL165V*ll165v*clamp(1.0 + 0.9*ms102, 0.35, 1.9);
-    float tn = mix(0.36, (0.74 + 0.30*fract(lh165v*3.1) + 0.14*smoothstep(-0.6, 0.6, ld))*(0.82 + 0.34*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li), lc165v)
+    float tn = mix(0.45, (0.74 + 0.30*fract(lh165v*3.1) + 0.14*smoothstep(-0.6, 0.6, ld))*(0.82 + 0.34*fract(cid3*3.1))*(1.0 + (0.50 + 0.15*clamp(g102 - 1.0, 0.0, 1.0))*li), lc165v)
              * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g102, 0.0))*ms102)*(1.0 + 0.12*mh102);
-    /* (round 61 repair 165f E: where a cluster ends over the one behind it
-       -- its disc's edge, TF101T, with no pocket between -- the last pixel of
-       it is shared: half its own tone and half the face's mean, so the edge
-       is covered across that pixel and does not stair-step; a pixel and no
-       more, and none where the pocket already draws it) */
-    tn = mix(tn, 0.93, 0.5*(1.0 - clamp((cl - TF101T)*apx, 0.0, 1.0))*smoothstep(0.6, 1.0, v));
     float pk165k = 0.30*(1.0 + 0.40*mh102);   // a pocket (deeper in a hollow, shallower on a swell)
     /* (165m A: the stretch, its column and its band, in the face's own units
        -- clusters, x along the run and y down from the face's top -- and the
        mass in that place; a cluster's own centre on it) */
-    gMi165m = in165m*w;   // (165n B: the mass found ahead of the lattice, below the run's scale)
-    /* (repair 165k A: the spray in its own cell, in the lattice's units,
-       turned back to the face's up for its light) */
-    vec2 sq165k = rq165e/SQ165K + vec2(0.37, 0.61);
-    vec2 sh165k = mmHash22(floor(sq165k) + sd*0.29 + 5.0);
-    vec2 sv165k = (fract(sq165k) - 0.5 - (sh165k - 0.5)*0.15)*SQ165K;
-    float sr165k = SR165K*(0.85 + 0.30*fract(sh165k.x*7.1));
-    float ls165k = length(sv165k);
-    float vs165k = max(step(0.40, sh165k.y), in165m)*clamp((sr165k - ls165k)*apx + 0.5, 0.0, 1.0);
-    float ld165k = dot(vec2(sv165k.x*rt165b.x + sv165k.y*rt165b.y, sv165k.y*rt165b.x - sv165k.x*rt165b.y), vec2(-0.45, 0.89))/max(ls165k, 1e-4);
-    float li165k = mix(smoothstep(0.45, 0.85, ls165k/sr165k), 1.0, smoothstep(4.0, 2.0, apx*sr165k))*smoothstep(0.05, 0.50, ld165k);
-    float ts165k = 1.00*(0.80 + 0.26*clamp(0.5 + 0.6*ld165k, 0.0, 1.0))*(0.78 + 0.44*fract(sh165k.x*3.1))*(1.0 + 0.70*li165k);
-    float tf165k = mix(tn, mix(mix(pk165k, max(tm165m, pk165k), in165m), max(ts165k, pk165k), vs165k), 1.0 - v);
+    gMi165m = in165m;   // (165n B: the mass found ahead of the lattice, below the run's scale)
+    /* (165v A: 165k's round sprays in the pockets gone -- the leaves are there now) */
+    float tf165k = mix(tn, mix(pk165k, max(tm165m, pk165k), in165m), 1.0 - v);
     tn = mix(pk165k, tn, v);
-    /* a twig end: a short stub out from under the nearest cluster, down
-       and out from its lower margin, one in three -- only a pocket shows it */
-    float th = fract(cid3*29.3);
-    vec2 dir = vec2(th - 0.5, -0.80);
-    float tt = clamp(dot(fq - dir*0.85, dir)/0.45, 0.0, 1.0);
-    float tw = clamp(0.5 + (0.075 - length(fq - dir*(0.85 + 0.55*tt)))*apx*R, 0.0, 1.0)*step(0.66, th);
-    gTf101PkP = (1.0 - v)*w;
-    gTf101TwP = tw*(1.0 - v)*w;
-    gTf101HP = mix(0.5, lh165v, w*v);
-    gTf101DP = (0.35 + 0.35*ll165v)*lc165v*v*w;
-    gTf101LP = li*v*w;
-    tone *= mix(1.0, tn/0.93, w)*TF101KP;
+    gTf101PkP = 1.0 - v;
+    gTf101HP = mix(0.5, lh165v, v);   // (165v A: a cluster is never too small to draw now, so nothing here fades with distance)
+    gTf101LP = li*v;
+    tone *= tn*(TF101KP/0.93);
     tone *= 1.0 - 0.30*smoothstep(-0.35, -0.85, mh102);   // (repair 165 B: a deep hollow in the face)
-    gRf165k = mix(1.0, tf165k/0.93, w)/max(mix(1.0, tn/0.93, w), 1e-4);
-    gFp165k = (1.0 - v)*w*max(in165m, vs165k);
-    gFl165k = (1.0 - v)*w*max((0.35*smoothstep(-0.20, 0.60, d165m.y) + 0.60*rm165m)*in165m*(1.0 - vs165k), li165k*vs165k);
+    gRf165k = tf165k/max(tn, 1e-4);
+    gFp165k = (1.0 - v)*in165m;
+    gFl165k = (1.0 - v)*(0.35*smoothstep(-0.20, 0.60, d165m.y) + 0.60*rm165m)*in165m;
   }
   return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.020*clB*clL;
 }
@@ -56414,7 +56389,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float lc165n = lo165o*clamp((yt165n - m.y)/mp + 0.5, 0.0, 1.0)*clamp((m.y - yb165n)/mp + 0.5, 0.0, 1.0)*lf165n;
       gYewTop = max(gYewTop, LT165O*(0.85 + 0.30*fract(ha165n*13.7))*lc165n);   // (165o A: LT165O, so the lip under the crown is as bright as 165n's was)
       gYewCl = mix(gYewCl, max(gYewCl, LE165N), lc165n);   // (its leaves whole and lit: no pocket in it)
-      gTf101PkP *= 1.0 - lc165n; gTf101TwP *= 1.0 - lc165n;
+      gTf101PkP *= 1.0 - lc165n;
       gTf101LP = max(gTf101LP, 0.80*lc165n);
       /* (165o A: 165h's dark step under the lip -- its upper edge the lip's
          lower outline, or the crown's edge where there is no lip -- its
@@ -56438,7 +56413,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float ch165v = step(0.06, hh165v)*hf165v.x, lh165v = 0.31 + 1.00*hf165v.y;
       gYewTop = mix(gYewTop, LT165O*lh165v, ch165v);
       gYewCl = mix(gYewCl, 0.40 + 0.65*lh165v, ch165v);
-      gTf101PkP *= 1.0 - ch165v; gTf101TwP *= 1.0 - ch165v;
+      gTf101PkP *= 1.0 - ch165v;
       gTf101LP = mix(gTf101LP, lh165v, ch165v);
       gAr165b = mix(gAr165b, 0.60*lh165v, ch165v);
       float e165o = mix(pe165, yb165n, lq165o);
@@ -56455,7 +56430,6 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
       float gt165k = max(clamp((e165o - m.y - SD165G*kd165e)/mp, 0.0, 1.0), lc165n)*(1.0 - gYewEnd165)*(1.0 - pl165);
       gYewCl *= mix(1.0, gRf165k, gt165k);
       gTf101PkP *= 1.0 - gFp165k*gt165k;
-      gTf101TwP *= 1.0 - gFp165k*gt165k;
       gTf101LP += gFl165k*gt165k;
       gMi165m *= gt165k;   // (165l A, 165m A: the big masses, as 165k's fills, only under the step)
       gKl165r *= gt165k; gEu165q *= gt165k;   // (165r B: and the end masses' keyline and their colour, under the step)
@@ -56467,7 +56441,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
          fading to nothing; a lift, the step as dark as it was) */
       float ys165o = e165o - SD165G*kd165e;
       float ul165o = clamp((ys165o - m.y)/mp + 0.5, 0.0, 1.0)*clamp(1.0 - (ys165o - m.y)/(UL165O*mp), 0.0, 1.0)*lf165n;
-      gTf101PkP *= 1.0 - KP165O*ul165o; gTf101TwP *= 1.0 - KP165O*ul165o;
+      gTf101PkP *= 1.0 - KP165O*ul165o;
       gYewCl = mix(gYewCl, max(gYewCl, CL165O), ul165o);
     }
     /* ROUND 34: THE FOOT IN ITS OWN SHADOW (both judges: "dark shadowed
@@ -58371,9 +58345,8 @@ void main(){
     yew *= mix(0.45 + 1.10*gYewCl, 1.0, gapP);
     yew = mix(yew, yew*vec3(1.40, 0.88, 0.50), min(gYewClWP, mix(9.0, DW165R, max(gEu165q, gEz165r)))*0.80);   // (round 47: a dead clump; repair 165f D: none on a run's end, where the lamp burned it brown; 165r B: none on an end mass)
     /* (round 61 repair 101: a pocket between the clusters holds its GREEN,
-       never black; a twig end in it, old wood a little lighter than its dark) */
+       never black) */
     yew *= mix(vec3(1.0), vec3(0.78, 1.0, 0.84), gTf101PkP*(1.0 - gapP));
-    yew = mix(yew, vec3(0.105, 0.082, 0.058)*(lum*1.05 + 0.018)*1.55, gTf101TwP*0.80*(1.0 - gapP));
     /* the top, sheared level, catches the moon along its whole length */
     yew = mix(yew, yew*vec3(1.45, 1.80, 1.60), gYewTop*0.85*(1.0 - gapP));   // (repair 165 A: the moon's lift held green, never the milky blue-grey)
     /* (round 61 repair 165e A: the crown's body, between its lit tops, a step
@@ -58398,7 +58371,7 @@ void main(){
     /* (round 61 repair 165b A: the root band -- each cluster in it a dead
        one, rust, or the dark of the old wood behind, and the stems' bark
        through it; and the top plane's arris lit, the crease under it) */
-    yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.60 + 0.80*gTf101DP),
+    yew = mix(yew, mix(yew*vec3(0.62, 0.68, 0.58), vec3(0.085, 0.050, 0.024)*(lum*1.4 + 0.02)*5.0*(0.66 + 0.16*min(gTf101LP, 2.0)),
                        step(0.45, fract(gTf101HP*13.1 + vSeed))), gRt165b*(1.0 - gapP));
     yew *= 1.0 - SS165G*max(-gAr165b, 0.0);   // (165g B: the step, from 0.55; 165i A: the lip in the light, below)
     /* (round 43 graft: the withered crown -- gYewDead: under 1 the rust
