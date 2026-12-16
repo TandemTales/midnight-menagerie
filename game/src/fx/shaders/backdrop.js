@@ -2800,6 +2800,7 @@ float subjVine(vec2 q, float dqm, out float occ){
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
 #if MM_GH167 == 23
   float kn167 = 0.0;   // (repair 167o A: a spur's knuckle)
+  vec2 tq167 = vec2(9.0, 0.0);   // (repair 167o B: across from the tie's middle, m; its hash)
 #endif
   float ciN = floor(bx/vPit + 0.5);
   for (int n = 0; n < 3; n++){
@@ -2819,6 +2820,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     /* (repair 167o A: the cordon's knuckle at each old spur; and on a dead
        rod the spur itself a broken stub, whole to its end) */
     kn167 = max(kn167, clamp(1.0 - 11.0*abs(cc.x), 0.0, 1.0)*(0.45 + 0.75*ch2));
+    tq167 = mix(tq167, vec2(cc.x, ch2), step(abs(cc.x), 0.13*onSpur)*step(0.45, fract(ch*6.3)));
     spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x + 0.25*dyc*vDead*(1.0 - upV))))
                    * step(0.0, side*dyc) * mix(1.0 - smoothstep(0.0, jy + 0.01, abs(dyc)), step(abs(dyc), 0.06 + 0.16*ch), vDead*(1.0 - upV)) * onSpur);
 #else
@@ -2940,7 +2942,16 @@ float subjVine(vec2 q, float dqm, out float occ){
   vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
   float bk167 = wp167.x*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
   bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75, sin(wp167.y*11.0 + floor(bk167)*2.4));   // (a line of bark)
-  float tb167 = 0.0;
+  /* ROUND 61 REPAIR 167o B: THE TIES, TWINE. Judges of 167n: "plain pale
+     yellow blocks with no knot or wrap", "blotches that look like mould";
+     "small dark twine wraps". At about every other knuckle, two turns or
+     three of twine a pixel each, a little aslant, round arm and strand, the
+     gap between them dark; the first turn's top its one lit point; and from
+     one in two a loose end hangs a few pixels. Straw on the living vines, a
+     dark green-brown on the dead */
+  float ut167 = floor((tq167.x + 0.30*dB167)/max(gAAx, 1e-4) + 0.5);
+  float tb167 = step(-1.5, ut167)*step(ut167, 1.5 + 2.0*step(0.62, tq167.y))*vOn*(1.0 - upV)
+              *clamp(ed167.x + 1.9, 0.0, 1.0)*clamp(ed167.y + 0.8 + 3.0*step(abs(ut167 - 1.0), 0.5)*step(0.5, fract(tq167.y*7.0)), 0.0, 1.0);
 #endif
   /* the tendrils are the vine's wood where nothing lies over them */
   spur = max(spur, tend*(1.0 - leaf)*(1.0 - bunch));
@@ -3064,7 +3075,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     eye167 *= cv167;
     pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
               + clamp(1.0 - abs(uT167 - 0.5), 0.0, 1.0)*trunk*dW167*(vec2(step(0.0, tx), step(tx, 0.0))*1.45 - 0.45);   // (167o A: and its side away from them a dark one, in the wood)
-    pE167.z = 0.8*tb167*clamp((dyc - cordW)/max(gAAy, 1e-4) + 0.5, 0.0, 1.0)
+    pE167.z = 1.3*tb167*step(ut167, -0.5)*clamp(1.4 - ed167.x, 0.0, 1.0)
              + wW167.x*cv167*(1.0 - std)*wallZ*(0.45 + 0.55*step(abs(dyc), 0.11)*vOn);   // (...and the wire's lit line, lit as they are -- 167n B: along an arm, as the arm's top was; and a tie's top)
     gGr167 += (pE167.xy + pE167.z)*0.65;   // (all of it lit in main() by the grape catch's line, a lit edge on the lamps' side)
   }
@@ -3086,7 +3097,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
 #if MM_GH167 == 23
-  gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.280, 0.212, 0.085), vec3(0.170, 0.235, 0.070), vDeadW);   // (a tie: raffia, and on a dead rod's silver a green twine)
+  gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.240, 0.184, 0.082), vec3(0.078, 0.070, 0.034), vDeadW)*(0.14 + 0.86*abs(mod(ut167, 2.0)));   // (167o B: a tie's turns, straw or a dark green-brown, and the gaps between)
   gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
   occ = clamp(wallZ + trunk + cord + leaf + bunch + std + spur, 0.0, 1.0);
