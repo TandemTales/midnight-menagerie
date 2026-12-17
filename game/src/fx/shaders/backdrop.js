@@ -33681,7 +33681,7 @@ void main(){
 #if MM_RUGK == 7
     vec3 h7f = vec3(1.95, 0.80, 0.38)*2.60*(1.0 - 0.55*max(drawn.x*uInk, r25Joint));
 #else
-    vec3 h7f = vec3(1.45, 0.92, 0.58)*1.70*(1.0 - g147C)*(1.0 - 0.70*r44Jl)*(1.0 + 0.60*r44Ar);
+    vec3 h7f = vec3(1.45, 0.92, 0.58)*2.60*(1.0 - g147C)*(1.0 - 0.70*r44Jl)*(1.0 + 0.60*r44Ar);
 #endif
     col += h7f*(a7f*e7f*e7f);
   }
