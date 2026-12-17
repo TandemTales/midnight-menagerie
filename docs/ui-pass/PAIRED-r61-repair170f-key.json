@@ -1,0 +1,10 @@
+{
+ "SURVEY-room-kennels-kennels": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-kennels-washroom": {
+  "new": "A",
+  "old": "B"
+ }
+}

@@ -7533,3 +7533,32 @@ Budget: floor 3175 -> 3155 slots; median link 3.82 to 3.90 s in TIP's two copies
 - a contact shadow (all four): not done, by the standing rule.
 
 **Merged as `d48d2ab3`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, graveyard 35 and 0, grounding PASS, steam-deck 6 and 0. The gate, the yard, the plots and the foyer match the judged version at 0 px over 8; the foyer and the Heart's hearth 0 px against the last tip; the yard's two captures differ by its usual 48 px.
+
+## Repair 170f: the kennels' hay drawn as stalks, the front straw a crisp heap, the floor kept through the shade, TOBY's wall in his own green (8-0 over four judges, net margin 17; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170f.md`, from 170e's judges. Branch `ui/r61-repair170f`, six commits on `747f99c3`, in the kennels' prop and floor programs in `game/src/fx/shaders/backdrop.js` and ten lines of `game/src/fx/backdrop.js`. No new variant, no new noise tap.
+- **A, the hay (`fd5f2804`):** the zigzag lip out; each flake ends in short stalks at mixed angles, some lit and some in shade, over the umber gap; a few long fine stalks along each flake, others across the crowns.
+- **B, the straw (`8de41c84`, `ae557068`):** the brown smudges were light that 153, 153d and 170e laid on the gaps: taken out. One deep umber between, six layers of stalks for three, a dark line where one crosses another, a cap that holds the brightest at gold. The right drift the same, for its glossy sheet.
+- **C, the floor (`c4dcc88f`, `1eb5961c`):** most of the black was the wing's own ground shadows, at double strength and laid over one another past black. Each is capped in `backdrop.js` as the graveyard's are (0.50 in the kennels, 0.62 in the washroom). Where the light truly falls off, the flags and tiles are lifted in their own brown and red-brown. No light and no shadow was added.
+- **D, TOBY's wall (`4c7019cf`):** the front's green, darker toward the corner; the pale triangle was 170e's lift spilling on the roof's lowest shingles.
+
+Measured, TIP -> 170f (actors and motes off):
+- **Burnt straw, px over 235:** 956 -> 64 in the near drift, 195 -> 88 in the right one, and those left are gold: **"no pixel burnt" was not quite met.** The drifts' means 51.8 -> 51.9 and 46.1 -> 47.4.
+- **The floor's median value, and its share under 6:** under the basket 0 (70%) -> 28 (11%); right of it 14 (34%) -> 32 (20%); between the kennels 0 (91%) -> 9 (33%); the washroom's back left 0 (88%) -> 14 (15%), under its bales 0 (91%) -> 15 (7%). **Under the washroom's basket and stool it went past the 12 to 28 asked,** to 49 and 42.
+- **Lit strokes on the bales' fronts:** 315 -> 396, 232 -> 317; the crowns' contrast at 2 to 6 px 0.083 -> 0.099, 0.089 -> 0.103, at the same light (117.3 -> 116.3, 108.7 -> 108.6).
+- **TOBY's wall:** 12,9,3 -> 5,16,6; his front is 10,23,10.
+- **Near-black over the whole picture (under 4):** 16.7 -> 13.2% in the kennels, 19.2 -> 9.1% in the washroom.
+- **Controls:** foyer 0 px; the back stall row nothing over 2 levels.
+
+Budget: props 8322 -> 8282 slots, temps 54; kennels floor 3451 -> 3337 slots, temps 52, its link 3.08 -> 2.78 s by medians; washroom floor 2665 -> 2674 slots, not timed. Props link at x0.96 of the hedge's program paired (x0.93 by medians), over 28 rounds. That was 165v's hedge; 165w's is shorter. **Under 12 s rests on the ratio again:** on the loaded machine the props read 18.7 s and the hedge's 20.1.
+
+**Paired blind, unprimed, four judges: 8-0, net margin 17** (the kennels by 2, 2, 2, 3; the washroom by 2 from all). "They also keep the floor's joints visible inside the shadows, where the worse versions let shadow fall to flat black and swallow the floor" (judge 2).
+
+**Named next:**
+- **the washroom's small props sit too lightly, by all four, first:** the basket, stool and bucket "with almost nothing under them" (judge 1). The caps went too far there.
+- **the near straw is one size and one tone, by all four:** "a little like scattered matchsticks" (judge 3); "gathered clumps and a thinning edge" (judge 4); no lit top, no shaded underside.
+- **the right drift:** "more like wood shavings" (judge 2); "wormy and stair-stepped" (judge 3).
+- **the bales:** the layers "closer to planks than packed straw" (judge 1; judge 3 the same, judges 2 and 4 even bands), the ends dotted (judges 1, 2 and 3), the bottom edge "a straight cut" (judge 4; judges 1 and 2 the same).
+- **the corners still dark (all four),** and TOBY's side nearly as bright as his front (judges 1, 3 and 4).
+
+**Merged as `e20ad6be`**, and verified there: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck exit 0; both kennels rooms 0 px against the judged version, 0 px between two captures of the merge; the foyer and the Heart's hearth 0 px against the last tip.
