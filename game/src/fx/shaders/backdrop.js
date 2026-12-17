@@ -6357,7 +6357,8 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
      lighter, its underside darker, a hollow the reverse; the lips catch it
      most where the slope turns to the key; a near cluster's lip a little
      harder, and on a far face, where the clusters are small, the mass's
-     light a little stronger so the face holds its contrast) */
+     light a little stronger so the face holds its contrast; 165x D: on the
+     court's back hedge 1.5 more, its boughs standing over its grain) */
   float ld = dot(fq, vec2(-0.45, 0.89));
   /* (round 61 repair 106: A SHEARED FACE. Judge 2: "a clipped hedge would
      show a flatter sheared face with the swells under it". A big cluster
@@ -6391,7 +6392,7 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   float tn = (0.80 + 0.26*clamp(0.5 + 0.6*ldF + 0.10*kF, 0.0, 1.0))
            * (1.0 - (0.28 + 0.34*kF)*rim*smoothstep(0.0, -0.80, fq.y))
            * (0.88 - 0.20*kF + (0.24 + 0.40*kF)*fract(cid*3.1))*(1.0 + (0.50 + 0.15*clamp(g - 1.0, 0.0, 1.0))*li + lT)
-           * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0))*msh)*(1.0 + 0.12*mh);
+           * (1.0 + 0.42*(1.0 + 2.0*max(1.0 - g, 0.0) + 1.5*step(36.5, uSubject)*step(0.5, uFar))*msh)*(1.0 + 0.12*mh);
   // (repair 165w B: the cluster's leaves, over its own light)
   vec3 lf165w = yewLeafW165w(co*apx, R*apx, cid, vec2(-0.45, 0.89));
   float fl165w = smoothstep(2.0, 4.0, R*apx);
@@ -6902,6 +6903,10 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     fin = fk < 0.72 ? length(c - vec2(0.0, 0.18 + br)) - br : wTri(c - vec2(0.0, 0.16), 0.44, 1.15);
     fin = min(fin, nk) + (mmNoise(q*11.0) - 0.5)*0.05;
   }
+  /* (165x D: held at 0.3 m -- the step in it where the finials start, 0.6 m
+     under the cut, drew a ruled line across the court's hedge, which the
+     hedge's own dark had hidden) */
+  fin = min(fin, 0.3);
   float finOn = far * step(0.35, fk);
   /* the ways through (none on the court's own hedge: the court is closed) */
   float gw, gx;
@@ -7242,8 +7247,9 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   /* (ROUND 61 REPAIR 165x B: THE CAP IN LEAF. 165w's judges: "a pale
      scalloped trim". The light along the cut falls leaf by leaf now, as each
      takes it (gLf165x), and hardly at all in the gaps; 1.22 of it, so the
-     cap is as bright as it was) */
-  gHedgeEdge = hedge*(1.0 - inGap)*(smoothstep(topB - 0.26, topB - 0.04, q.y) + 0.55*smoothstep(topB - 0.065, topB - 0.020, q.y)*step(q.y, topB + 0.01))*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov))*mix(0.2, gLf165x, 1.0 - 0.8*gTf101Pk)*1.22;
+     cap is as bright as it was. 165x D: and on a finial by the side of it,
+     lit at its upper left, shaded under its lower right) */
+  gHedgeEdge = hedge*(1.0 - inGap)*(smoothstep(topB - 0.26, topB - 0.04, q.y) + 0.55*smoothstep(topB - 0.065, topB - 0.020, q.y)*step(q.y, topB + 0.01))*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov))*mix(0.2, gLf165x, 1.0 - 0.8*gTf101Pk)*(1.22 - finC*(0.42 - 0.95*dot(bq, vec2(-0.45, 0.89))));
   gWLit *= 1.0 - 0.75*deadW*(1.0 - cov);    // (round 43 graft: the dead stems are wood, not a lit crown)
   gWLit += gHedgeEdge*1.3;
   gCol = yew;
@@ -7253,7 +7259,12 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   gHedgeAmt = hedge*(1.0 - stone);
   /* (round 61 repair 112b: and the FAR hedge's faces too, but the court's --
      see main(); not a finial, which keeps its own colour) */
-  gHz106c = hedge*(1.0 - far*court)*(1.0 - gapY)*(1.0 - finC);
+  /* (ROUND 61 REPAIR 165x D: and the COURT'S back hedge, three quarters of
+     it, its niches two thirds: 165w's judges, "the bottom third falls to black",
+     "black arches". Its lower third and the insides of its niches are the
+     same deep green the walks' darks are, the statues standing off them; and
+     a finial takes it, so its shaded side is leaf. Not the stone.) */
+  gHz106c = hedge*(1.0 - gapY)*(1.0 - stone)*(1.0 - 0.25*far*court - 0.10*niche);
   gHz112T = tone;
   gHz106F = mix(0.18, 1.0, smoothstep(0.02, 0.16, q.y))*(1.0 - hemB*(1.0 - inGap));
   gHz106R = max(gTf106E*(1.0 - gYewClW/0.55), (1.0 - smoothstep(0.8, 2.0, tD106))*cov)*(1.0 - deadW*(1.0 - cov));
@@ -38441,13 +38452,13 @@ float yewSD(vec2 m, vec2 msz, float seed){
   }
   if (abs(abs(m.x) - hw) < 0.45 || (seed > 19.5 && abs(m.x) < 0.80)) {
     /* (165v C: a run's ends and its way through, cut straight down, were a
-       ruled edge: their outline in leaves, one in about 9 px up the cut, each
-       1.5 to 5 px deep with its tip hanging -- bitten in at an end, where the
+       ruled edge: their outline in leaves, one in about 11 px up the cut, each
+       1.5 to 8 px deep (165x D: from 9, and 5) with its tip hanging -- bitten in at an end, where the
        quad leaves no room outside it, and hung out into a way through; not
        the foot, nor the crown's corner) */
-    float qn165v = m.y/(9.0*gPx165k) + 0.5*sin(m.y*5.0 + seed) + step(0.0, m.x)*0.4 + seed;
+    float qn165v = m.y/(11.0*gPx165k) + 0.5*sin(m.y*5.0 + seed) + step(0.0, m.x)*0.4 + seed;
     float hn165v = mmHash11(floor(qn165v)*3.91 + seed), fn165v = fract(qn165v);
-    d += (abs(m.x) < 0.80 ? -1.0 : 1.0)*(1.5 + 3.5*hn165v)*gPx165k*max(fn165v - 0.25, 1.0 - 4.0*fn165v)*smoothstep(0.10, 0.25, m.y)*smoothstep(top - 0.10, top - 0.40, m.y);
+    d += (abs(m.x) < 0.80 ? -1.0 : 1.0)*(1.5 + 7.0*hn165v)*gPx165k*max(fn165v - 0.25, 1.0 - 4.0*fn165v)*smoothstep(0.10, 0.25, m.y)*smoothstep(top - 0.10, top - 0.40, m.y);
   }
   if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
     d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
@@ -60081,8 +60092,9 @@ void main(){
     float ft165s = max(max(gYewFoot, gYewHem), gRt165b)*step(vShape, 28.5);
     col += FC165S*(max(FV165S*mix(FL165S, 1.0, smoothstep(0.20, 0.80, gYewCl))*mix(GN165I, 1.0, smoothstep(-0.25, 0.25, N.y)) - mmLum(mix(col, uFog, vFog)), 0.0)/max(1.0 - vFog, 0.15)*ft165s);
     /* (165x A: the leaves of the shade, over every floor -- yewLeaf165v's
-       head; not the hem or the root band) */
-    col = max(col*mix(gLs165x, 1.0, max(gYewHem, gRt165b)), min(col, FL165X));
+       head; 165x D: and down into the hem and the root band, 1.6 of it, so
+       the trunks stand under leaf and not under a plain dark) */
+    col = max(col*gLs165x*(1.0 + 0.6*max(gYewHem, gRt165b)), min(col, FL165X));
 #endif
   }
 #endif
@@ -61921,14 +61933,15 @@ void main(){
       float ut = abs(xt) - up*(0.45 + 0.25*sign(xt)*(2.0*fract(ht*17.0) - 1.0));
       float ct = step(0.16, ht)*step(abs(m165u.x - xt*px165u), vSize.x*0.5 - 0.30)*clamp(wt + 0.5 - abs(ut), 0.0, 1.0)*clamp(1.4 - up/(5.0 + 7.0*fract(ht*23.0)), 0.0, 1.0)*(1.0 - (1.0 - gTf101PkP)*smoothstep(0.0, 7.0, m165u.y - 4.0 - 18.0*fract(ht*31.7)));   // (the leaf in front of a limb)
       col = mix(col, mix(TD165U, TL165U, smoothstep(-0.35, 0.45, ut*sign(xt)/wt)), ct);
-      /* (a tuft: gx px from its foot's middle, kt the blade, fanned) */
+      /* (a tuft: gx px from its foot's middle, kt the blade, fanned; 165x D:
+         three in ten of them stand 6 px taller) */
       float qg = m165u.x/TG165U + 0.46*sin(m165u.x*2.1 + vSeed) + vSeed*1.7;
       float hg = mmHash11(floor(qg)*4.37 + vSeed);
       float fn = 1.25 + 0.20*m165u.y;
       float gx = (fract(qg) - 0.5 - (fract(hg*3.7) - 0.5)*0.50)*TG165U/(px165u*fn);
       float kt = clamp(floor(gx + 0.5), -1.0 - floor(2.99*fract(hg*13.1)), 1.0 + floor(2.99*fract(hg*13.1)));
       float hk = fract(hg*31.7 + kt*0.618);
-      float bh = (3.0 + 5.5*fract(hg*7.3))*(0.55 + 0.45*hk);
+      float bh = (3.0 + 5.5*fract(hg*7.3) + 6.0*step(0.70, fract(hg*19.3)))*(0.55 + 0.45*hk);
       float cg = step(0.34, hg)*clamp(1.40 - 0.85*m165u.y/bh - abs(gx - kt)*fn, 0.0, 1.0)*clamp(bh - m165u.y + 0.5, 0.0, 1.0);
       col = mix(col, TC165U*mix(0.034, 0.130 + 0.100*hk + 0.016*kt, min(m165u.y/bh, 1.0)), cg);
     }
