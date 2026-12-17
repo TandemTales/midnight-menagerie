@@ -34047,6 +34047,23 @@ void main(){
   col *= 1.0 + 0.6*step(0.001, uMoon154)*(1.0 - uIsCeiling)*(1.0 - clamp(r163J, 0.0, 1.0))*(1.0 - 0.6*clamp(r44Bar, 0.0, 1.0))
        * clamp(1.375 - 2.5*(uSpan.y*0.5 - w.y)/max(uSpan.y - 15.0, 1.0), 0.0, 1.0)
        * clamp((-w.x/(0.5*uSpan.x) - 0.30)*3.0, 0.0, 1.0);
+  /* ROUND 61 REPAIR 167q B: THE VINERY'S UNLIT TILES DRAWN. All four judges
+     of 167p: "the black floor holes behind the left bed and in the lower
+     right corner given dark coloured tile, so that the beds and the cut-off
+     fern stand on something". Half of that black was the beds' and stands'
+     own pools, laid over one another past it (capped: Backdrop.build); the
+     other half is that no lamp reaches there. As the kennels' floor (170f
+     C): where a tile has little light for its own value it is raised by
+     that value in its own hue, deepened, its joints left dark. To nothing
+     where a lamp reaches; no light, no pool. The vinery's alone, told by its
+     back floor's 4.0 (pal.back92: 3.0 in the palm house, 5.5 in the court) */
+  if (uIsCeiling < 0.5) {
+    float a167 = max(mmLum(alb), 1e-4), l167 = mmLum(col), j167 = clamp(r163J, 0.0, 1.0), f167 = clamp((5.65 - vDepth)*1.43, 0.0, 1.0);
+    float e167 = max(1.0 - l167/(a167*2.8), 0.0), n167 = max(1.0 - l167*14.0, 0.0);
+    e167 *= e167*(2.80 + 2.4*clamp((vDepth - 8.5)*0.29, 0.0, 1.0))*(1.0 - 0.75*j167);   // (more of it far off, under the beds)
+    e167 += n167*n167*0.75*f167/(a167 + 0.002)*clamp(1.0 - 3.0*j167 - r163An, 0.0, 1.0);   // (and in the near corner: its slabs near black of themselves, under a fern's pool and the frame's own vignette)
+    col += step(abs(uBack92 - 4.0), 0.01)*mix(max(alb*1.5 - 0.5*a167, 0.0)*e167, vec3(0.018, 0.030, 0.042)*((1.0 + 5.0*f167)*max(1.0 - 25.0*l167, 0.0)), r121Pd);   // (and standing water there a deep blue)
+  }
 #endif
 #if MM_RUGK == 3
   /* ROUND 61 REPAIR 166b B: THE FAR BOARDS IN THE PASSAGE'S OWN AIR.

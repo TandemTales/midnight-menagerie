@@ -3204,6 +3204,15 @@ export class Backdrop {
            foot kept, its deepest let go short of black, so the flags, the
            tiles and their joints are read in it. Nothing lit, nothing cast) */
         else if (pal.regionKey === 'kennels' && st2[i] < 9.5) st2[i] = 20 + (pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
+        /* (ROUND 61 REPAIR 167q B -- 167p's judges, all four: the vinery's
+           "black floor holes behind the left bed and in the lower right
+           corner". They are lit floor (drawn without these pools it is
+           tiles to every edge): a bed's pool is as deep as the bed is long,
+           and three and four of them lie over one another past black. Each
+           of the room's is capped as the kennels' are, a bed's a little
+           sooner than a pot's or a stand's, so that the small things still
+           sit in a dark of their own) */
+        else if (pal.regionKey === 'greenhouse' && pal.subject === 'vine' && st2[i] < 9.5) st2[i] = 20 + (p.shape === 75 ? 66 : 76) + st2[i] / 10;
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
