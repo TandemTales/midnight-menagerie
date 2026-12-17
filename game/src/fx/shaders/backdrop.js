@@ -2896,6 +2896,16 @@ float subjVine(vec2 q, float dqm, out float occ){
   float leaf = 0.0, rib = 0.0, lval = 0.0, lk = 0.0, spur = 0.0;
 #if MM_GH167 == 23
   float lE167 = 0.0;   // (repair 167j D: a leaf's lamp-side edge)
+  /* ROUND 61 REPAIR 167p A: THE RUNS UP THE GLASS END AS A VINE ENDS. Judges
+     of 167o: "some leaf runs stop at a straight vertical cut". They stopped
+     at their bay's edge, wherever the next bay's plant is dead, grubbed or
+     was never led up. There the last metre of a run thins now: two leaves to
+     a spur, then one, each smaller, then the bare shoot and its tendrils;
+     and where the next bay has no stem either, the stem itself thins out.
+     (x: how far on a run's leaf may go past its bay's edge -- far, where the
+     next bay's goes on; y: the stem, the same) */
+  vReach = min(vReach, (bx < 0.0 ? bi*3.0 : uSize.x - bi*3.0) - 0.22 - 2.25*uFar);   // (and on the brick no arm runs on into the corner, which cut its leaves off too: the side walls toe in over the back wall's last 2.25 m)
+  vec2 eN167 = 9.0 - 9.0*upV*(1.0 - step(0.15, hN167.y)*vec2(step(0.15, hN167.z), step(0.025, abs(hN167.z - 0.125))));
 #endif
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
 #if MM_GH167 == 23
@@ -2926,9 +2936,11 @@ float subjVine(vec2 q, float dqm, out float occ){
 #endif
     /* the spur's stub from the cordon to its cluster */
 #if MM_GH167 == 23
+    /* (repair 167p A: how far this spur stands from its run's end, m) */
+    float xs167 = ci*vPit + jx, eS167 = 1.5 - abs(xs167) + eN167.x;
     /* (repair 167o A: the cordon's knuckle at each old spur; and on a dead
        rod the spur itself a broken stub, whole to its end) */
-    kn167 = max(kn167, clamp(1.0 - 11.0*abs(cc.x), 0.0, 1.0)*(0.45 + 0.75*ch2));
+    kn167 = max(kn167, clamp(1.0 - mix(11.0, 6.5, upV)*abs(cc.x), 0.0, 1.0)*mix(0.45 + 0.75*ch2, step(0.86, ch2)*(0.75 + 0.5*ch), upV));   // (167p A: up the glass at one old spur in seven, no two alike)
     tq167 = mix(tq167, vec2(cc.x, ch2), step(abs(cc.x), 0.13*onSpur)*step(0.45, fract(ch*6.3)));
     spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x + 0.25*dyc*vDead*(1.0 - upV))))
                    * step(0.0, side*dyc) * mix(1.0 - smoothstep(0.0, jy + 0.01, abs(dyc)), step(abs(dyc), 0.06 + 0.16*ch), vDead*(1.0 - upV)) * onSpur);
@@ -2954,12 +2966,17 @@ float subjVine(vec2 q, float dqm, out float occ){
       float trr = length(tq), tan2 = atan(tq.y, tq.x);
       float curl = (1.0 - smoothstep(0.0035, 0.0035 + aa*0.7, abs(trr - (0.008 + 0.012*(tan2 + 3.1416)/6.2832))))*step(trr, 0.024);
 #endif
+#if MM_GH167 == 23
+      tend = max(tend, max(stroke, curl)*step(0.45, ch2)*onSpur*(1.0 - vDead)*(1.0 - upV*step(1.2, eS167)));   // (167p A: and at a run's end)
+#else
       tend = max(tend, max(stroke, curl)*step(0.45, ch2)*onSpur*(1.0 - vDead)*(1.0 - upV));
+#endif
     }
     /* its leaves: two to four, each its own size and turn, laid over the
        ones before with a shadow along the edge */
     float nL = 2.0 + floor(fract(ch*9.7 + ch2*1.3)*3.0);
 #if MM_GH167 == 23
+    nL = floor(min(nL, 0.78 + 2.2*eS167));   // (repair 167p A: a run's tail)
     /* (repair 167o, the link: two to four leaves, counted by the loop's own
        bound: a fixed four with a way out of it is tried unrolled) */
     for (int j = 0; j < int(nL); j++){
@@ -2973,6 +2990,9 @@ float subjVine(vec2 q, float dqm, out float occ){
       float a = fj*6.2832/nL + ch*6.2832 + (hj - 0.5)*0.9;
       vec2 lc = cc - vec2(cos(a), sin(a))*(0.050 + 0.045*hj);
       float r = (0.088 + 0.062*hj)*vLs;
+#if MM_GH167 == 23
+      r *= min(1.0, 0.50 + 0.60*eS167);   // (repair 167p A)
+#endif
       float ang = atan(lc.y, lc.x) - a;
       float dl = length(lc)*(1.0 + 0.20*cos(5.0*ang + 1.3))*(1.0 + 0.05*cos(10.0*ang));
       float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - vDead)
@@ -3007,7 +3027,7 @@ float subjVine(vec2 q, float dqm, out float occ){
 #if MM_GH167 == 23
     /* (the spur's own bands, onSpur, hold every bunch: a second pair here
        cut nothing) */
-    float isB = step(vFruit, fract(ch*7.31))*step(abs(ci*vPit), vReach - 0.10)*onSpur*(1.0 - vDead);
+    float isB = step(vFruit, fract(ch*7.31))*step(abs(ci*vPit), vReach - 0.10)*onSpur*(1.0 - vDead)*step(2.0, nL);
 #else
     float isB = step(vFruit, fract(ch*7.31))*step(abs(ci*vPit), vReach - 0.10)*onSpur*(1.0 - vDead)
               *(step(kc, 2.5)*mmBand(q.y, 1.2, 4.25) + upV*mmBand(q.y, 4.60, 6.15));
@@ -3042,13 +3062,20 @@ float subjVine(vec2 q, float dqm, out float occ){
      underside a pixel of dark umber -- in the wood, nothing on the brick */
   float nT167 = abs(tx);
   float gf167 = max(1.0 - 4.5*nT167, 0.0);
-  float cordW = mix(0.077 - 0.037*smoothstep(0.05, 1.15, nT167) + 0.030*kn167 + 0.070*gf167*gf167, 0.065, upV);
+  /* ROUND 61 REPAIR 167p A: THE STEMS ACROSS THE GLASS, THE SAME WOOD. All
+     four judges of 167o: "still flat tan ribbons", "smooth, even-width ...
+     without bark, knots or ties". Their width wanders, swells in a knot at
+     an old spur every two metres or so and thins out at a run's end; and the stocks' bark,
+     lit top and pixel of umber inside the underside run along them and on up
+     the trunk over the coping */
+  float cordW = mix(0.077 - 0.037*smoothstep(0.05, 1.15, nT167) + 0.030*kn167 + 0.070*gf167*gf167,
+                    (0.061 + 0.013*sin(q.x*2.3 + ku*2.0 + 1.7*sin(q.x*0.9)) + 0.034*kn167*kn167)*min(1.0, 0.15 + 1.1*(1.5 - abs(bx)) + eN167.y), upV);
   float dB167 = dyc + (cordW - 0.050 + 0.020 - 0.020*cos(bx*8.0 + bi*2.1 + kc*2.7))*(1.0 - upV);   // (from the arm's own centre)
   float cut167 = (vReach - abs(bx))/max(gAAx, 1e-4) + 10.0*dB167 + 99.0*upV;      // (px in from its cut end)
   vec2 ed167 = vec2(cordW - dB167, cordW + dB167)/max(gAAy, 1e-4);                 // (px in from its top and from its underside)
   float cord = clamp(min(min(ed167.x, ed167.y), cut167) + 0.5, 0.0, 1.0)*vOn*(1.0 - wW167.x);
   float oT167 = step(0.5, trunk);
-  vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
+  vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx*(1.0 - 0.40*upV)), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
   float bk167 = wp167.x*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
   bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75, sin(wp167.y*11.0 + floor(bk167)*2.4));   // (a line of bark)
   /* ROUND 61 REPAIR 167o B: THE TIES, TWINE. Judges of 167n: "plain pale
@@ -3058,8 +3085,12 @@ float subjVine(vec2 q, float dqm, out float occ){
      gap between them dark; the first turn's top its one lit point; and from
      one in two a loose end hangs a few pixels. Straw on the living vines, a
      dark green-brown on the dead */
+  /* (repair 167p A: and up the glass where a stem crosses a glazing bar,
+     tied to it, at two bars in three) */
+  float bq167 = q.x/1.05 + 0.5;
+  tq167 = mix(tq167, vec2((fract(bq167) - 0.5)*1.05, fract(floor(bq167)*0.618 + ku*0.37)), upV);
   float ut167 = floor((tq167.x + 0.30*dB167)/max(gAAx, 1e-4) + 0.5);
-  float tb167 = step(-1.5, ut167)*step(ut167, 1.5 + 2.0*step(0.62, tq167.y))*vOn*(1.0 - upV)
+  float tb167 = step(-1.5, ut167)*step(ut167, 1.5 + 2.0*step(0.62, tq167.y))*vOn*(1.0 - upV*step(tq167.y, 0.35))
               *clamp(ed167.x + 1.9, 0.0, 1.0)*clamp(ed167.y + 0.8 + 3.0*step(abs(ut167 - 1.0), 0.5)*step(0.5, fract(tq167.y*7.0)), 0.0, 1.0);
 #endif
   /* the tendrils are the vine's wood where nothing lies over them */
@@ -3191,9 +3222,9 @@ float subjVine(vec2 q, float dqm, out float occ){
   /* (repair 167o A: the wood's colour -- the living rod's grey-brown, the
      dead one's weathered and warmer than 167n's silver -- its bark, its lit
      top, its cut end and its dark underside) */
-  vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*mix(1.42 - 1.02*bk167, 0.87, upV);
-  wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*(1.0 - upV)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
-  wC167 = mix(wC167, vec3(0.034, 0.022, 0.013), (1.0 - oT167)*(1.0 - upV)*cord*clamp(1.5 - ed167.y, 0.0, 1.0));
+  vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*(1.42 - 1.02*bk167);
+  wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
+  wC167 = mix(wC167, vec3(0.034, 0.022, 0.013), (1.0 - oT167)*cord*clamp(1.5 - ed167.y, 0.0, 1.0));
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
        + wood*wC167
 #else
@@ -3206,7 +3237,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
 #if MM_GH167 == 23
-  gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.240, 0.184, 0.082), vec3(0.078, 0.070, 0.034), vDeadW)*(0.14 + 0.86*abs(mod(ut167, 2.0)));   // (167o B: a tie's turns, straw or a dark green-brown, and the gaps between)
+  gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.240, 0.184, 0.082), vec3(0.078, 0.070, 0.034), vDeadW)*(0.14 + 0.14*upV + (0.86 - 0.14*upV)*abs(mod(ut167, 2.0)));   // (167o B: a tie's turns, straw or a dark green-brown, and the gaps between)
   gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
   occ = clamp(wallZ + trunk + cord + leaf + bunch + std + spur, 0.0, 1.0);
