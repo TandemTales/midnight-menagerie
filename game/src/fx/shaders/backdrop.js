@@ -7496,17 +7496,26 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
          arch's line; lf up each row's leaf, stem to tip; ld the light's side) */
       float na = (nr - 0.62)/qpx;
       vec2 ld = normalize(vec2(-sgn*clamp(ni, -1.0, 1.0) + 0.2, 0.75));
-      float ls = (q.y < 2.10 ? q.y - 2.10 : 0.62*atan(nv.y, abs(nb)))/(LN165Y*qpx);
-      ls += 0.22*sin(ls*2.1 + ni*2.3 + nb) + sign(nb)*0.15;
+      float la0 = (q.y < 2.10 ? q.y - 2.10 : 0.62*atan(nv.y, abs(nb)))/(LN165Y*qpx);
+      float lp = ni*2.3 + sign(nb)*1.1;
+      /* (165y2: no two leaves of a length: drawn out to sixteen pixels and
+         crowded to six, a long one broad, each arch its own) */
+      float ls = la0 + 0.34*sin(la0*1.3 + lp) + sign(nb)*0.15;
+      float lw = 0.66 + 0.40*min(1.0/(1.0 + 0.44*cos(la0*1.3 + lp)), 1.4);
       vec2 lc = ls*vec2(0.86, 1.0) + vec2(0.0, 0.5);
       vec2 lh = fract(sin(floor(lc)*12.9 + sign(nb)*3.7 + vec2(0.0, 5.1) + ni*7.7)*43.7), lf = fract(lc);
       vec2 lj = fract(lh*17.3);
-      vec2 la = na - vec2(3.9, 0.7) - 2.0*(lh - 0.5) - vec2(5.5, 3.0)*(lj - vec2(0.2, 0.45))*(lf - 0.4);
-      vec2 le = (2.35 + 0.9*lj)*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
+      vec2 la = na - vec2(3.9, 0.7) - 2.0*(lh - 0.5) - vec2(8.5, 6.0)*(lj - vec2(0.25, 0.40))*(lf - 0.4);
+      vec2 le = (1.55 + 1.7*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
       vec2 lv = clamp(le + 0.5, 0.0, 1.0)*vec2(step(0.20, lh.x), 1.0);
       float lt = dot(nv/nr, ld);
-      vec2 lk = (0.42 + 0.58*smoothstep(-0.45, 0.85, lt + 0.9*(lj - 0.5)))*(0.62 + 0.50*lh)*(1.0 + 0.35*clamp(la, -1.0, 1.0)*sign(lt))*(1.0 - 0.50*clamp(1.5 - le, 0.0, 1.0)*step(la*lt, vec2(0.0)));
+      vec2 lk = (0.56 + 0.30*smoothstep(-0.45, 0.85, lt + 0.9*(lj - 0.5)) + 0.34*nv.y/nr)*(0.56 + 0.60*fract(lh*7.9))*(1.0 + 0.35*clamp(la, -1.0, 1.0)*sign(lt))*(1.0 - 0.50*clamp(1.5 - le, 0.0, 1.0)*step(la*lt, vec2(0.0)));
       float rm = max(lv.x, lv.y), rl = mix(lk.x*lv.x*(1.0 - 0.45*clamp(le.y + 1.8, 0.0, 1.0)), lk.y, lv.y);
+      /* (165y2: and sprays of the hedge's own clusters over the rim, one on a
+         shoulder and one down the jamb, hanging into the hollow) */
+      vec2 lz = fract(sin(vec2(ni*3.9 + sign(nb)*2.3) + vec2(1.1, 6.9))*43.7);
+      float sp = clamp(na - 8.5 + 17.0*clamp(1.5 - 0.95*abs(mod(la0 + 5.1 - 5.0*lz.x, 7.0) - 3.5), 0.0, 1.0)*step(0.30, lz.y) + 9.0*(gTf101H - 0.5), 0.0, 1.0)*(1.0 - gTf101Pk)*step(na, 10.0);
+      rl = mix(rl, 0.58*gLf165x, sp); rm = max(rm, sp);
       /* (the hollow: its near edge, its back, a leaf here and there) */
       float hl = mix(HB165Y, HA165Y, smoothstep(-12.0, -2.0, na))*(0.80 + 0.22*gLf165x) + HL165Y*step(0.62, gTf101H)*max(gLf165x - 0.8, 0.0);
       gNc165y = mix(vec3(0.42, 1.17, 0.52)*hl, mix(vec3(0.42, 1.22, 0.50), vec3(0.62, 1.14, 0.42), rl)*(0.018 + RL165Y*rl*rl), rm);
