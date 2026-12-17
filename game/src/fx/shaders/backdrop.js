@@ -28307,7 +28307,7 @@ void main(){
         vec3 um7 = vec3(mmLum(hay))*vec3(1.34, 0.93, 0.50);
         float eL7 = smoothstep(-0.0010, 0.0010, stU);
         float tV7 = fract(stT*7.3);
-        vec3 nb7 = mix(um7*(0.21 + 0.05*kR7), mix(vec3(mmLum(hay))*vec3(1.26, 0.96, 0.54)*(0.78 + 0.50*stT)*(1.0 + 0.35*kR7), vec3(mmLum(hay))*vec3(1.22, 0.98, 0.58)*(1.42 + 2.2*tV7*tV7)*(0.78 + 0.62*smoothstep(0.10, 0.60, h7)), stTop)*(0.62 + 0.62*eL7), stk);
+        vec3 nb7 = mix(um7*(0.21 - 0.02*kR7), mix(vec3(mmLum(hay))*vec3(1.26, 0.96, 0.54)*(0.92 + 0.56*stT)*(1.0 + 0.20*kR7), vec3(mmLum(hay))*vec3(1.22, 0.98, 0.58)*(1.42 + 2.2*tV7*tV7)*(0.78 + 0.62*smoothstep(0.10, 0.60, h7)), stTop)*(0.62 + 0.62*eL7), stk);
         mass = mix(mass, nb7*(1.0 - 0.62*shT9*stk), max(nrK9*(1.0 - max(hol7, rng7)), 0.85*kR7));
       }
       /* (and the crest's own skyline, its outer pixel or two, cream and a
@@ -33690,7 +33690,7 @@ void main(){
   /* (ROUND 61 REPAIR 170f B -- 170e's judges: the near straw's "white-hot
      patches brought into gold". A stalk in the lanterns' full light keeps a
      gold: what would go past it is pressed back to a tenth) */
-  { float lK = mmLum(col); col *= mix(1.0, min(1.0, min(0.33 + 0.30*lK, 0.62)/max(lK, 1e-4)), g147C); }
+  { float lK = mmLum(col); col *= mix(1.0, min(1.0, min(0.33 + 0.24*lK, 0.54)/max(lK, 1e-4)), g147C); }
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
