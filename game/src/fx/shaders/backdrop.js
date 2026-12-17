@@ -36253,8 +36253,14 @@ float gyMound(float x, float y, float hw, float h, float seed){
      two run together or a dip of the low moss between -- so its top line
      is uneven and its lighter crown follows each clump's top over the deep
      green under) */
-  float c = x*12.0 + seed*7.0;
+  /* (ROUND 61 REPAIR 171n E -- 171m's judges, all four: the plots' kerb "a row
+     of even, bright-green scallops". The clumps' widths run from a hand to a
+     foot and a half (the line they are dealt on is itself slowed and
+     quickened), more of them low and a few tall, each top nicked) */
+  float kB = step(0.20, hw);   // (a tomb's or a kerb's, not a headstone's)
+  float c = x*(12.0 - 3.5*kB) + (1.15*sin(x*4.3 + seed*5.0) + 0.35*sin(x*13.0 + seed))*kB + seed*7.0;
   float hc = mmHash11(floor(c)*1.37 + seed*2.3);
+  hc = mix(hc, hc*hc*1.25, kB);
   float tc = max(1.0 - abs(fract(c) - 0.5 - 0.20*(hc - 0.5))*(1.8 + 1.8*fract(hc*7.1)), 0.0);
   /* (ROUND 61 REPAIR 171f D -- 171e's judge 4: the plinths' moss "one
      unbroken band". Along the rest of the foot it grows in RUNS: in about
@@ -36262,12 +36268,12 @@ float gyMound(float x, float y, float hw, float h, float seed){
      grass, the run's ends thinning into it) */
   float gR = x*2.6 + seed*3.1;
   float run = 1.0 - step(0.66, mmHash11(floor(gR)*1.91 + seed*1.3))*smoothstep(0.0, 0.22, min(fract(gR), 1.0 - fract(gR)));
-  return y - h*max(1.0 - xr*xr, 0.0) - (0.030 + (0.012 + 0.055*hc)*tc*(2.0 - tc) + 0.010*abs(sin(x*17.0 + seed*3.0)))*run;
+  return y - h*max(1.0 - xr*xr, 0.0) - (0.030 + (0.012 + 0.055*hc)*tc*(2.0 - tc) + 0.010*abs(sin(x*17.0 + seed*3.0)) + 0.016*kB*tc*(abs(sin(x*73.0 + 2.0*sin(x*31.0 + seed))) - 0.5))*run;
 }
 /* its green, deep, a little to the olive on some stones; and lifted where
    it grows in the dark at a stone's foot, so a mound is moss and not a hole */
 vec3 gyMossC(float seed, float y){
-  return mix(vec3(0.30, 0.53, 0.20), vec3(0.42, 0.52, 0.20), mmHash11(seed*8.9 + 4.4))*(1.0 + 0.85*(1.0 - smoothstep(0.04, 0.30, y)));
+  return mix(vec3(0.36, 0.50, 0.25), vec3(0.43, 0.49, 0.22), mmHash11(seed*8.9 + 4.4))*(1.0 + 0.85*(1.0 - smoothstep(0.04, 0.30, y)));
 }
 /* ...LAID ON: m a patch's edge (metres, negative inside), g which way that
    edge faces (1 up, -1 down). acc.x how much of the pixel is moss; .y the
@@ -62525,6 +62531,9 @@ void main(){
     vec3 fs171 = vec3(0.106, 0.117, 0.128)*gGyTint*pow(max(gWgShade, 0.0), 1.5)*(1.0 - 0.50*wgInk)*(1.0 - 0.35*gGyGrass)*fr171;
     col = mix(col, fs171, clamp(3.0 - 3.0*mmLum(col)/max(mmLum(fs171), 1e-4), 0.0, 1.0));
     fFog = 0.0;
+    /* (171n E: and where a tomb stands on the walk its plinth is stone to the
+       flags, its lit edge and its ink on it, not the turf's dark) */
+    col = max(col, vec3(0.086, 0.096, 0.107)*mix(gGyTint*gWgShade*(1.0 - 0.72*wgInk), vec3(1.1), gGyGrass)*(1.0 - step(uWalk171.y, abs(vWorld.x - uWalk171.x)))*(1.0 - smoothstep(0.10, 0.16, sp.y)));
   } else
 #endif
   col = mix(col, uFog, fFog);
