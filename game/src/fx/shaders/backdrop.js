@@ -2491,6 +2491,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 vec2 gVi167 = vec2(0.0);           // (repair 167p B: the vine's coverage, and what is drawn dark in it)
 float gBo167 = 0.0;                // (repair 167p D: an eye-bolt's bore)
+vec3 gLf167 = vec3(0.0);           // (repair 167q C: the runs' own deep green and violet up the glass, where no lamp reaches)
 vec4 gWc167 = vec4(0.0);           // (repair 167q A: the lit wood's straw or the grape's violet, its most; and their coverage)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
 vec4 gBk167 = vec4(0.0);          // (repair 167n C: a replaced brick's or a mossed one's hue, at a value of one, and its coverage)
@@ -3414,6 +3415,16 @@ float subjVine(vec2 q, float dqm, out float occ){
        + bunch*mix(vec3(0.050, 0.024, 0.064), vec3(0.140, 0.120, 0.160), berry*0.35);
   gColAmt = clamp(leaf + wood + bunch + sawn, 0.0, 1.0);
 #if MM_GH167 == 23
+  /* ROUND 61 REPAIR 167q C: THE DARK RUNS A DEEP GREEN. All four judges of
+     167p: the runs over the left wall and the back corner "near-black
+     silhouettes"; "with a few lit leaf edges and visible grapes". Up the
+     glass each leaf keeps a bottle green of its own, lighter up its blade,
+     its veins darker; the lower edge of one in three takes the lamps below;
+     and the bunches a dark violet, each grape on the dark between. A floor
+     (main()): where the lamps reach, the run is as it was */
+  gLf167 = upV*(leaf*(mix(vec3(0.0065, 0.0270, 0.0135), vec3(0.0130, 0.0360, 0.0115), lk)*(0.35 + 0.85*lval)*(1.0 - 0.45*rib)
+                      + vec3(0.042, 0.066, 0.014)*lE167*step(lk, 0.36))
+                + bunch*vec3(0.029, 0.015, 0.044)*(0.40 + 0.90*berry));
   gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.240, 0.184, 0.082), vec3(0.078, 0.070, 0.034), vDeadW)*(0.14 + 0.14*upV + (0.86 - 0.14*upV)*abs(mod(ut167, 2.0)));   // (167o B: a tie's turns, straw or a dark green-brown, and the gaps between)
   gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
@@ -18308,6 +18319,7 @@ void main(){
        keeps 167l's floor and its hue. (Each brick's top as a lit line over
        it was built too, and linked this program over its budget) */
     col = max(col, alb*vec3(0.53, 0.31, 0.21)*uGain*(gVnB167.x*gVnB167.y*(1.35 - 0.35*bH167) + max(-gVnB167.y, 0.0)));
+    col = max(col, gLf167*uGain*(1.35 - 0.35*uFar));   // (repair 167q C, see subjVine; the side wall's a third over, under the frame's own vignette)
     col = mix(col, mmLum(col)*gBk167.rgb, gBk167.a);   // (repair 167n C, see subjVine: the replaced bricks and the moss)
   }
 #endif
