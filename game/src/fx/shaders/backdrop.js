@@ -192,6 +192,11 @@ varying vec3 vWorld;
 varying vec3 vClip167;   // (round 61 repair 167d B: where on the frame -- see the glazing's bevel)
 #endif
 #endif
+#ifdef MM_SUBJ
+#if MM_R25W == 0 && MM_ROOMS == 0 && (MM_SUBJ == 1 || MM_SUBJ == 2 || MM_SUBJ == 17)
+varying vec3 vClip169;   // (round 61 repair 169p B: where on the frame -- the gilt frames' colours against the lens, pic169)
+#endif
+#endif
 #if MM_R25W == 0 && MM_ROOMS < 2
 varying vec2 vT169;   // (round 61 repair 169k A: the Heart's walls, the direction q.x runs in the world -- the seen jamb's side)
 #endif
@@ -203,6 +208,11 @@ void main(){
 #ifdef MM_R25W
 #if MM_R25W == 3
   vClip167 = gl_Position.xyw;
+#endif
+#endif
+#ifdef MM_SUBJ
+#if MM_R25W == 0 && MM_ROOMS == 0 && (MM_SUBJ == 1 || MM_SUBJ == 2 || MM_SUBJ == 17)
+  vClip169 = gl_Position.xyw;
 #endif
 #endif
 #if MM_R25W == 0 && MM_ROOMS < 2
@@ -1059,26 +1069,59 @@ void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
    the canvas; four pixels at the least, whatever the angle. p: metres from
    its middle; c: the canvas's half size; w: the frame's width; ov: 1 for an
    oval; sd, fk: the sitter; amt: how much of it stands here. */
+/* ROUND 61 REPAIR 169p B: CARVED, AND WITH NO FRINGE. All four of 169o's
+   judges: "carved relief on the picture frames (corners, an inner lip, a cast
+   shadow) and an end to the red/green fringes on gold edges near the frame's
+   sides"; on the side walls they "wobble". The fringes are the lens's: its
+   three colours stand up to a pixel and a half apart at the screen's sides
+   (grade.js, uAberration), and the gilt stepped from dark to its brightest
+   within one. So the body's crest and the fillet take two pixels to rise, the
+   fillet peaks at gold, never at white, and each of the three colours is
+   drawn that far back along the edge that the lens sets them down together
+   (gSh169, as the Greenhouse's glazing has it: 167d). Over the body, where the frame is
+   wide enough on the screen, stands its carving, dealt by the sitter: a leaf
+   of four lobes on each corner, set square or on the slant, a rim, a quirk
+   and a boss, and on the heavier frames a longer one in the middle of the
+   head and the foot (an oval frame has those two and no corners). */
+varying vec3 vClip169;
+float gZ169 = 0.0;         // (169p B: how fast the wall runs off from the eye, by the metre along it, over how far it is -- main())
+vec2 gSh169 = vec2(0.0);   // (169p B: how far over this wall, metres, the lens carries its red from its green -- main(); its blue as far the other way)
 float gPf169 = 0.0;    // (the frame's own share of the pixel: the light a canvas holds, its frame holds)
 void pic169(vec2 p, vec2 c, float w, float ov, float sd, vec2 fk, float amt){
   vec2 g = max(vec2(gAAx, gAAy), vec2(1e-5)), W = max(w/g, vec2(4.6)), e = (c - abs(p))/g, o = e + W;
   float sx = step(o.x, o.y), dO = min(o.x, o.y), dC = min(e.x, e.y), T = mix(W.y, W.x, sx);
+  vec2 S = sign(p)*gSh169/g;                                                           // (the lens's split, pixels, out from the picture's middle; sh: square on to the nearest edge)
+  float sh = mix(S.y, S.x, sx);
   if (ov > 0.5) {
     float F = length(p/c);
-    dC = (1.0 - F)/max(length(p/(c*c)*g)/max(F, 1e-3), 1e-3);
+    vec2 nO = abs(p)/(c*c)*g;
+    float nl = 1.0/max(length(nO), 1e-4);
+    sh = dot(nO, S)*nl; dC = (1.0 - F)*F*nl;
     T = 0.5*(W.x + W.y); dO = dC + T; sx = step(abs(p.y)*c.x, abs(p.x)*c.y);
   }
-  float in1 = clamp(dC + 0.5, 0.0, 1.0)*amt, fr = clamp(dO + 0.5, 0.0, 1.0)*amt - in1;
-  float q1 = 0.42*T, x = clamp((dO - q1)/(T - q1 - 1.0), 0.0, 1.0);
-  float lf = mix(p.y > 0.0 ? 1.0 : 0.66, 0.82, sx);                                   // (its head is turned up to the light, its foot away)
-  vec3 fc = dO < q1 ? vec3(0.085, 0.046, 0.020)*(0.80 + 1.50*lf*clamp(1.0 - abs(dO - 0.8), 0.0, 1.0))
-                    : vec3(0.330, 0.205, 0.062)*(0.22 + 0.95*lf*(1.0 - (2.0*x - 1.0)*(2.0*x - 1.0)));
-  fc = mix(fc, vec3(0.420, 0.300, 0.120)*(1.20 - 0.40*lf), clamp(1.0 - abs(dC + 0.5), 0.0, 1.0));
+  vec3 k3 = vec3(1.0, 0.0, -1.0), d3 = dO + k3*sh;                     // (pixels inside its edge, each of the lens's colours by its own)
+  float hk = fract(sd*3.17), q1 = 0.42*T;
+  vec3 x = clamp((d3 - q1)/(T - q1 - 0.5), 0.0, 1.0);
+  /* the carving: u, pixels from the middle of the nearest piece, + toward the canvas; od, pixels inside its lobed edge */
+  float md = step(abs(p.x), 0.45*c.x);
+  vec2 u = e + 0.62*W;
+  if (md > 0.5) u = vec2(-0.55*abs(p.x)/g.x, ov > 0.5 ? dC + 0.62*T : u.y);
+  float n2 = dot(u, u), R = T*(0.96 + (hk > 0.5 ? 0.17 : -0.17)*(1.0 - 8.0*u.x*u.x*u.y*u.y/max(n2*n2, 1e-3)));
+  /* (the band's width, pixels, at the picture's middle, so a frame on a wall that runs off is carved at all its corners or at none) */
+  float zk = max(1.0 - p.x*gZ169, 0.2), cw = min(w/(g.x*zk*zk), w/(g.y*zk));
+  vec3 ux = u.x + k3*S.x, od = R - sqrt(ux*ux + u.y*u.y);
+  float oa = clamp(od.y + 0.5, 0.0, 1.0)*amt*step(3.5, cw)*(md > 0.5 ? step(0.115, w)*step(abs(hk - 0.5), 0.3) : 1.0 - ov);
+  float in1 = clamp(dC + 0.5, 0.0, 1.0)*amt*(1.0 - oa), fr = max(clamp(dO + 0.5, 0.0, 1.0)*amt*(1.0 - oa) - in1, oa);
+  float lf = mix(0.83 + 0.17*sign(p.y), 0.82, sx);                                   // (its head is turned up to the light, its foot away)
+  vec3 gt = vec3(0.330, 0.205, 0.062);
+  vec3 fc = mix(0.20 + 0.38*lf*clamp(1.0 - abs(d3 - 0.8), 0.0, 1.0), 0.22 + 3.80*lf*x*(1.0 - x), step(q1, d3));
+  fc = mix(fc, vec3(1.42 - 0.47*lf), clamp(1.4 - abs(d3 - T + 1.1), 0.0, 1.0));
+  fc = gt*mix(fc, 0.30 + (0.88 - 0.5*u.y*sign(p.y)/T)*clamp(max(1.35 - abs(od - 1.3), od - 0.50*T), 0.0, 1.0), oa);
   gCol = mix(gCol, fc, fr); gColAmt = max(gColAmt, max(fr, in1*0.95));
   gPf169 = fr; gBare = max(gBare, max(fr, in1));
-  gInk = max(gInk*(1.0 - max(fr, in1)), amt*max(0.85*clamp(1.0 - abs(dO + 0.5), 0.0, 1.0), 0.70*clamp(1.0 - abs(dC - 0.7), 0.0, 1.0)));
-  gPen = max(gPen, amt*clamp(dO + 3.5, 0.0, 1.0));
-  vec2 hs = vec2(c.x, max(c.y, 1.35*c.x*ov));
+  gInk = max(gInk*(1.0 - max(fr, in1)), max(amt*(1.0 - oa)*max(0.85*clamp(1.0 - abs(dO + 0.5), 0.0, 1.0), 0.70*clamp(1.0 - abs(dC - 0.7), 0.0, 1.0)), 0.80*step(0.01, oa)*clamp(0.5 - od.y, 0.0, 1.0)));
+  gPen = max(gPen, amt*clamp(max(dO, od.y*step(0.01, oa)) + 3.5, 0.0, 1.0));
+  vec2 hs = vec2(c.x, ov > 0.5 ? 1.35*c.x : c.y);
   gPtP = p; gPtHs = hs;
   ptAsk(p, hs, sd, fk, in1);
 }
@@ -15226,7 +15269,18 @@ float wallH(vec2 q, out float occ){
        own heights: one to a bay over the rail, and the heavy frames over
        them, every third) */
     {
+      /* (round 61 repair 169p B: "two frames touch or overlap" at the hearth's
+         far corner: no picture hangs nearer a wall's end than it is wide. One
+         dealt there moves in, or is not hung; the one beside the stair room's
+         column moves into the middle of the strip, where it was a sliver) */
+#if MM_SUBJ == 1
+      float X = q.x + uSeed*0.7, b = floor(X/2.60 - 0.42*step(q.x, 3.30)), b3 = floor(b/3.0), hi = step(4.98, q.y), k = clear*step(gB169.z, q.y);
+      float xc = (b + 0.5)*2.60 - uSeed*0.7, xs = clamp(xc, 2.15, uSize.x - 1.30) - xc;
+#else
       float X = q.x + uSeed*0.7, b = floor(X/2.60), b3 = floor(b/3.0), hi = step(4.98, q.y), k = clear*step(gB169.z, q.y);
+      float xc = (b + 0.5)*2.60 - uSeed*0.7, xs = clamp(xc, 1.30, uSize.x - 1.75) - xc;
+#endif
+      X -= xs;
 #if MM_SUBJ == 1
       vec2 p = vec2(X - (b + 0.5)*2.60, q.y - 3.42);
       vec2 eu = (vec2(0.92, 1.30) - abs(p))*gi169;
@@ -15262,7 +15316,7 @@ float wallH(vec2 q, out float occ){
 #endif
       gPatch = max(gPatch, gone*k*mmSolid(rm));
       mmPen(rm, 1.0, gone*k*0.5);
-      pic169(p, c, mix(0.100, 0.140, f), ov, (f > 0.5 ? b3*2.3 + uSeed*3.1 : b*1.7 + uSeed), fk, k*(1.0 - gone));
+      pic169(p, c, mix(0.100, 0.140, f), ov, (f > 0.5 ? b3*2.3 + uSeed*3.1 : b*1.7 + uSeed), fk, k*(1.0 - gone)*step(abs(xs), 1.20));
     }
 #else
     vec2 qu = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 3.42);
@@ -17873,6 +17927,16 @@ void main(){
   /* metres per pixel, taken here in uniform control flow: a sitter's marks
      are drawn a pixel wide, and sPortrait is only called under a branch */
   float ptPx = max(abs(dFdx(q.x)), abs(dFdy(q.y)));
+#if MM_JN169 || MM_BK169
+  {
+    /* (round 61 repair 169p B: the grade's own sum, as the Greenhouse's
+       glazing has it above, 167d: for pic169's gilt) */
+    gZ169 = dFdx(vClip169.z)/(abs(dFdx(q.x)) < 1e-6 ? 1e-6 : dFdx(q.x))/vClip169.z;
+    vec2 cl = vClip169.xy/vClip169.z*0.5;
+    cl *= 0.0013*(0.30 + 2.6*dot(cl, cl))/max(vec2(dFdx(cl.x), dFdy(cl.y)), vec2(1e-6));
+    gSh169 = vec2(dot(vec2(dFdx(q.x), dFdy(q.x)), cl), dot(vec2(dFdx(q.y), dFdy(q.y)), cl));
+  }
+#endif
 #if MM_P168
   gA168 = archSD(q);
 #endif
