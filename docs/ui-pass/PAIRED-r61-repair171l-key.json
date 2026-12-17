@@ -1,0 +1,15 @@
+{
+ "source": "171l whole version 35712583 (full171l/m0after) against m0before",
+ "SURVEY-room-graveyard-gate": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-graveyard-yard": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-graveyard-plots": {
+  "new": "B",
+  "old": "A"
+ }
+}

@@ -7504,3 +7504,32 @@ Budget: props 9157 -> 8550 slots, temps 49 -> 47, link x0.905 of TIP's (faster i
 - **the fountain room's back hedge:** "still pebbles with black, empty niches" (judge 1); no bushes in it, and its ball finials "pale, milky cut-outs" (judge 4; all four say pale).
 
 **Merged as `000d51ff`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, hedge-maze 42 and 0, grounding PASS, steam-deck 6 and 0. All four hedge rooms match the branch at 0 px over 8; foyer and the Heart's hearth 0 px against the last tip. **The hedge room's usual drift of specks is about twice what it was:** 5013 px between two captures of this build, 2486 between two of TIP's, in the same places along the far hedge's leaf edges and with no change in mean light.
+
+## Repair 171l: the graveyard stumps' roots grown out of the trunk as whole limbs, the cut tops barked and finer ringed, the left foot spread, the bark weathered (12-0 over four judges, net margin 20; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171l.md`, from 171k's judges. Branch `ui/r61-repair171l-whole` (`35712583`) on `6ec5e7ac`, all in the graveyard floor in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **0, the buy-backs (`e2a05ce7`, `35712583`):** the swathe and rank grass take their noise's four corners at once; lone hashes worked in pairs; the nearer stump picked in world metres.
+- **A, the roots (`2e7c024d`):** each eased into the trunk's foot, in the trunk's own bark, lit on top and darker beneath; the dip that broke them mid-run gone; tails that bend and dive. Stray dashed lines across the lawn along the roots' seams went with them.
+- **B, the cut top (`6367c834`):** about twice the rings, uneven and off centre, three radial checks, a rim of bark with its own thickness.
+- **C, the left foot and furrows (`d33c67ac`); D, the colour nearer grey-brown (`29f8ef27`).**
+
+**The builder dropped C and D for the budget, and I put them back.** With them the link read about x1.028 of TIP's over 120 rounds against the brief's x1.02; but in the same 60 rounds the build without them read x1.021 and the whole one x1.023, so the drop bought nothing that could be measured. The whole version had passed all five tests and has its own captures (`D:/UILOOP/s22out/ev171l/full171l/`); it is what the judges saw and what was merged.
+
+Measured, TIP -> the last build without C and D (the roots and the top are the same in both):
+- **Breaks along each root, in 25ths of its run:** gate left 4, 0, 2, 3 -> none; gate right 8, 6, 0, 0, 2 -> 0, 4, 0, 0, 0 (the 4 pass behind the trunk); yard 7, 1, 1, 3 -> none; plots 8, 1, 0, 2 -> none.
+- **The roots' mean light:** 25.8 -> 33.8, 24.6 -> 34.7, 58.6 -> 71.3, 69.7 -> 86.4.
+- **Rings crossed:** 6.0 -> 6.7, 7.7 -> 9.7, 5.7 -> 6.7, 6.0 -> 7.3; the spread of their spacing .27 -> .49, .37 -> .60, .15 -> .55, .16 -> .48.
+- **Pale wood below the cut:** 0 px, as before. Leaves as many as TIP's. Foyer 0 px; the hedge floor byte-identical.
+
+Budget: floor 3175 -> 3155 slots; median link 3.82 to 3.90 s in TIP's two copies, 3.95 s here, on a loaded machine.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 20**, each the same: the gate by 1, the yard and the plots by 2. "The better version of each draws every root as one continuous, tapering, inked limb" (judge 3) where TIP's read "as dead leaves or litter" (judge 1).
+
+**Named next:**
+- **the cut tops went too far, by all four:** "the rings are broken and muddled, and A's are plainly better there" (judge 2, the gate): "clean, even rings and a clear heart, without the split or doubled centre" (judge 2). Judge 3 alone liked the new ones better in the yard and the plots.
+- **roots that sit on the lawn, by all four:** the upper ones "like arms or antlers" (judge 4); grass and soil lapping over them.
+- **the trunk "still a straight drum" (judge 2; all four)** where the roots leave it at a hard joint.
+- **the rest of the lawn, at last:** the gate's "near-black middle lawn behind the stones and its thin, sparse grass beside the path" (judge 3; judge 4 the band at the fence); the headstones "end in hard black slabs at the foot instead of turf" (judge 4).
+- a contact shadow (all four): not done, by the standing rule.
+
+**Merged as `d48d2ab3`**, and verified there: link-queue 104 and 0, room-mood 340 and 0, graveyard 35 and 0, grounding PASS, steam-deck 6 and 0. The gate, the yard, the plots and the foyer match the judged version at 0 px over 8; the foyer and the Heart's hearth 0 px against the last tip; the yard's two captures differ by its usual 48 px.
