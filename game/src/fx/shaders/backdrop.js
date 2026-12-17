@@ -988,15 +988,22 @@ vec2 up169(float x){
   return vec2((x/0.28 - i - 0.5)*n, max(step(0.5, mod(i, 2.0)), clamp(n - 4.2, 0.0, 1.0)));
 }
 float rl169(vec2 u, float y, float gy, float w){
-  float hw = max(0.034/gAAx, 0.75), rt = (0.95 - y)/gy, rh = max(0.075/gy, 2.4);      // (an upright's half width; pixels under the rail's top; the rail's depth)
+  float hb = max(0.034/gAAx, 0.75), hw = hb, rt = (0.95 - y)/gy, rh = max(0.075/gy, 2.4);      // (an upright's half width; pixels under the rail's top; the rail's depth)
   float ft = y/gy;
   float o = clamp(min(ft - 2.0, rt - rh) + 0.5, 0.0, 1.0);                            // (the opening between shoe and rail)
+#if MM_SUBJ != 19
+  {
+    /* (repair 169o B: "plain sticks": turned, a swelling at its middle over a narrow neck, where it has the width) */
+    float z = (y - 0.44)/0.17;
+    hw += clamp(hb - 0.85, 0.0, 1.0)*(1.15*exp(-z*z) - 0.25);
+  }
+#endif
   float c = clamp(hw + 0.5 - abs(u.x), 0.0, 1.0)*u.y*o;
   float m = clamp(min(ft, rt) + 0.5, 0.0, 1.0)*(1.0 - o);
   w *= clamp(min(ft, rt) + 1.5, 0.0, 1.0);
   gInk = max(gInk, w*max(max(clamp(1.0 - abs(rt - rh - 0.5), 0.0, 1.0)*0.85, clamp(1.0 - abs(ft + 0.5), 0.0, 1.0)*0.70),
                          clamp(1.0 - abs(u.x + hw + 0.5), 0.0, 1.0)*u.y*o*0.60));
-  float l = w*max(max(clamp(1.0 - abs(rt - 0.5), 0.0, 1.0), 0.70*clamp(1.0 - abs(ft - 1.5), 0.0, 1.0)), 0.75*clamp(1.0 - abs(u.x - hw + 0.5), 0.0, 1.0)*c);
+  float l = w*max(max(max(clamp(1.0 - abs(rt - 0.5), 0.0, 1.0), 0.50*clamp(min(rt, rh*0.62 - rt) + 0.5, 0.0, 1.0)), 0.70*clamp(1.0 - abs(ft - 1.5), 0.0, 1.0)), 0.75*clamp(1.0 - abs(u.x - hw + 0.5), 0.0, 1.0)*c);
   gLp169 = max(gLp169, l);
   gFl169 = max(gFl169, vec2(w*max(m, 0.8*c), l));
   return w*max(m, c);
@@ -1016,9 +1023,65 @@ vec3 gWn169 = vec3(0.0, 0.0, 9.0);   // (and the landing's window: its glass, it
 #ifndef MM_JN169
 #define MM_JN169 0
 #endif
+#if MM_JN169
+/* ROUND 61 REPAIR 169o B: A MOULDING WITH A THICKNESS. All four of 169n's
+   judges on its panelling: "clean but thin flat outlines", where the samples
+   "give each moulding a lit face, a shadow face". It was one dark pixel and
+   one lit one. Here a member is three or four pixels where the panel has the
+   room: e, how many pixels this one is inside its outer edge; W, its width;
+   l, 1 where its face is turned to the light (the foot, and the side to the
+   room's middle), 0 where it is turned away. Back come its ink -- the outer
+   line and the under-edge inside it -- and its light: a lit face rising to a
+   crest, or a deeper one. */
+vec2 mo169(float e, float W, float l){
+  float f = clamp(min(e - 0.5, W + 0.5 - e), 0.0, 1.0);
+  return vec2(max(clamp(1.0 - abs(e), 0.0, 1.0), 0.75*clamp(1.0 - abs(e - W - 1.0), 0.0, 1.0)),
+              f*mix(0.30, 0.50 + 0.50*clamp(2.0 - abs(e - 1.4), 0.0, 1.0), l));
+}
+#endif
+#if MM_R25W == 0 && MM_ROOMS == 0 && MM_SUBJ == 2
+#define MM_BK169 1     // (round 61 repair 169o A: the memory room's program, whose walls are its bookcases)
+#else
+#define MM_BK169 0
+#endif
 void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
   if (amt > gPtAmt) { gPtP = p; gPtHs = hs; gPtSd = sd; gPtK = fk; gPtAmt = amt; }
 }
+#if MM_JN169 || MM_BK169
+/* ROUND 61 REPAIR 169o A: A HUNG PICTURE WHOLE IN ITS FRAME. 169n's four
+   judges: in the memory room "the paintings are cut to floating scraps by the
+   shelving"; in the others the frames "now hairlines", where the old ones had
+   "more weight". The frame was relief and a 5 cm slip. Here it is drawn by
+   its own distance in pixels, one rule for a square frame and an oval one:
+   from the outside in, a bronze outer moulding with a lit arris, a quirk, the
+   gilt body turning from shade to crest and back, and a pale fillet against
+   the canvas; four pixels at the least, whatever the angle. p: metres from
+   its middle; c: the canvas's half size; w: the frame's width; ov: 1 for an
+   oval; sd, fk: the sitter; amt: how much of it stands here. */
+float gPf169 = 0.0;    // (the frame's own share of the pixel: the light a canvas holds, its frame holds)
+void pic169(vec2 p, vec2 c, float w, float ov, float sd, vec2 fk, float amt){
+  vec2 g = max(vec2(gAAx, gAAy), vec2(1e-5)), W = max(w/g, vec2(4.6)), e = (c - abs(p))/g, o = e + W;
+  float sx = step(o.x, o.y), dO = min(o.x, o.y), dC = min(e.x, e.y), T = mix(W.y, W.x, sx);
+  if (ov > 0.5) {
+    float F = length(p/c);
+    dC = (1.0 - F)/max(length(p/(c*c)*g)/max(F, 1e-3), 1e-3);
+    T = 0.5*(W.x + W.y); dO = dC + T; sx = step(abs(p.y)*c.x, abs(p.x)*c.y);
+  }
+  float in1 = clamp(dC + 0.5, 0.0, 1.0)*amt, fr = clamp(dO + 0.5, 0.0, 1.0)*amt - in1;
+  float q1 = 0.42*T, x = clamp((dO - q1)/(T - q1 - 1.0), 0.0, 1.0);
+  float lf = mix(p.y > 0.0 ? 1.0 : 0.66, 0.82, sx);                                   // (its head is turned up to the light, its foot away)
+  vec3 fc = dO < q1 ? vec3(0.085, 0.046, 0.020)*(0.80 + 1.50*lf*clamp(1.0 - abs(dO - 0.8), 0.0, 1.0))
+                    : vec3(0.330, 0.205, 0.062)*(0.22 + 0.95*lf*(1.0 - (2.0*x - 1.0)*(2.0*x - 1.0)));
+  fc = mix(fc, vec3(0.420, 0.300, 0.120)*(1.20 - 0.40*lf), clamp(1.0 - abs(dC + 0.5), 0.0, 1.0));
+  gCol = mix(gCol, fc, fr); gColAmt = max(gColAmt, max(fr, in1*0.95));
+  gPf169 = fr; gBare = max(gBare, max(fr, in1));
+  gInk = max(gInk*(1.0 - max(fr, in1)), amt*max(0.85*clamp(1.0 - abs(dO + 0.5), 0.0, 1.0), 0.70*clamp(1.0 - abs(dC - 0.7), 0.0, 1.0)));
+  gPen = max(gPen, amt*clamp(dO + 3.5, 0.0, 1.0));
+  vec2 hs = vec2(c.x, max(c.y, 1.35*c.x*ov));
+  gPtP = p; gPtHs = hs;
+  ptAsk(p, hs, sd, fk, in1);
+}
+#endif
 
 /* A picture in a heavy frame: the moulding proud, a bead inside it, the canvas
    set back. hs is the frame's OUTER half-size, t the moulding's width. */
@@ -1882,10 +1945,19 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
     float nk = min(dk.x, dk.y), nl = min(min(dl.x, dl.y), max(rd169*p1 - 0.4, 0.0));
     gInk = max(gInk, max(clamp(1.0 - nk, 0.0, 1.0)*0.85, fan169*clamp(1.0 - abs(bar*p1 - 2.0), 0.0, 1.0)*clamp(sp169 - 1.2, 0.0, 1.0)*0.60));
     gLp169 = max(clamp(1.0 - nl, 0.0, 1.0)*(1.0 - fan169), fan169*bc169);
+    {
+      /* (round 61 repair 169o B: and the doorcases' and frames' own faces,
+         lit between their two lines, where the case was two lines) */
+      float fa = clamp(min(-ed.x, ed.y), 0.0, 1.0);
+      gFl169.y = max(gFl169.y, 0.55*fa);
+      gLp169 = max(gLp169, 0.5*fa);
+      gTint += 0.35*fa;
+    }
     gTint += fan169*bc169*0.80;
     gGl169 = fan169*(1.0 - bc169);
     gPen = max(gPen, max(max(fan169, sh), max(clamp(2.0 - 0.667*min(nk, nl), 0.0, 1.0), clamp(3.0 - min(ed.x, ed.z), 0.0, 1.0))));
     gTint += rl1*0.45 - sh*(1.0 - die)*(1.0 - rl1)*0.30;
+    gPen = max(gPen, clamp(4.5 - abs(q.y - 4.84)/gAAy, 0.0, 1.0));   // (round 61 repair 169o D: "a few dark nicks along the gallery's rail": the wall's foot behind it, in relief)
   }
 #endif
 #endif
@@ -4769,6 +4841,14 @@ float subjectH(vec2 q, float far, out float occ){
       li.xy = max(li.xy, li.zw);
       gPen = max(gPen, ld169*mmBand(q.y, 2.90, 3.20));
       float l1 = max(max(li.x, li.y)*on, lb);
+      {
+        /* (round 61 repair 169o D: "no treads are visible, so the flight reads
+           as a flat cut-out": each step's end on the string, a lit nosing,
+           over it the dark of the well, and the riser's line) */
+        float rn = run/GOING, ys = (LAND - floor(rn)*RISE - 0.15 - q.y)/gAAy, in2 = fl169*on*clamp(min(yl.x, -yl.y) + 0.5, 0.0, 1.0);
+        gInk = max(gInk, in2*clamp(0.5 - ys, 0.0, 1.0)*(0.50 + 0.35*clamp(1.5 - fract(rn)*GOING/gAAx, 0.0, 1.0)));
+        l1 = max(l1*(1.0 - 0.7*in2*clamp(0.5 - ys, 0.0, 1.0)), 0.9*in2*clamp(1.5 - abs(ys - 1.0), 0.0, 1.0));
+      }
       gLp169 = max(gLp169, l1);
       gFl169 = max(gFl169, vec2(max(bk, 0.8*ld169*mmBand(q.y, 3.06, 3.40)), l1));
       gTint += bk*0.45 - (in1 - bk)*0.4;
@@ -5035,7 +5115,7 @@ float subjectH(vec2 q, float far, out float occ){
 
 #endif
   } else if (sid < 2.5) {
-#if MM_ROOMS == 0
+#if MM_ROOMS == 0 && !MM_BK169   /* (round 61 repair 169o A: the Heart's bookcases are the pen's, in wallH) */
     /* 2  BOOKCASE -- the Grand Study and Library. Cases to the cornice, every
        bay full of spines, and the rail a rolling ladder runs on across them. */
     float bay = mmRowX(q.x, 2.35), ct = max(uCeil - 0.55, 2.2);
@@ -6005,11 +6085,39 @@ float subjectH(vec2 q, float far, out float occ){
     s += mmSolid(mmBox(vec2(cx, q.y - 2.16), vec2(1.72, 0.14), 0.03)) * 0.70;   // the frieze
     s -= mmSolid(mmArch(vec2(cx, q.y - 0.10), 0.98, 1.10)) * 1.45;              // the firebox
     s += (1.0 - smoothstep(0.040, 0.110, abs(mmArch(vec2(cx, q.y - 0.10), 1.10, 1.22)))) * 0.70;
+#if MM_JN169
+    {
+      /* (round 61 repair 169o A: what stands on the mantel, by distance: "the
+         small uprights are still ragged": jars, each a body, a neck and a lid,
+         a lit side and a dark outline) */
+      float i = floor((ax - 1.00)/0.32), hs = 0.15 + 0.13*mmHash11(i*2.3 + uSeed + (cx < 0.0 ? 9.0 : 4.0)), y = q.y - 2.60;
+      vec2 u = vec2(cx - sign(cx)*(i*0.32 + 1.16), y)/max(vec2(gAAx, gAAy), vec2(1e-5));
+      float wj = (y < hs ? 0.110*sqrt(max(1.0 - 0.75*(2.0*y/hs - 1.0)*(2.0*y/hs - 1.0), 0.0)) : (y < hs + 0.05 ? 0.050 : 0.075))/max(gAAx, 1e-5);
+      float d = min(wj - abs(u.x), min(u.y, (hs + 0.10)/max(gAAy, 1e-5) - u.y)), m = step(abs(i - 1.0), 1.5);
+      float jr = clamp(d + 0.5, 0.0, 1.0)*m;
+      gInk = max(gInk*(1.0 - jr), m*0.85*clamp(1.0 - abs(d + 0.5), 0.0, 1.0));
+      gPen = max(gPen, m*clamp(d + 3.5, 0.0, 1.0)*step(0.0, y));
+      s = mix(s, 0.5, jr); gTint += 0.25*jr;
+      gLp169 = max(gLp169, jr*clamp(1.5 - abs(u.x + 0.5*wj), 0.0, 1.0)); gFl169 = max(gFl169, vec2(jr, 0.6*jr*clamp(1.5 - abs(u.x + 0.5*wj), 0.0, 1.0)));
+    }
+#else
     s += mmShelf(vec2(q.x, q.y), 2.60, 3.10, 1.0, 1.0, uSeed + 9.0)
        * (1.0 - smoothstep(1.60, 2.00, ax));                   // what is ON the mantel
+#endif
+#if MM_JN169
+    /* (ROUND 61 REPAIR 169o A: THE HEARTH'S SIDE WALLS. All four of 169n's
+       judges, first: the band between the pictures and the skirting "still
+       shredded into horizontal black dashes, the worst fault left in the
+       room". It was this: on the side walls five shelves of boxes, in relief,
+       under the pictures, seen at fourteen pixels a metre. One run of the far
+       wall's wainscot goes round the room instead, its two rails unbroken
+       from the corner to the frame) */
+    {
+#else
     s += mmShelf(vec2(q.x, q.y), 0.50, 2.90, 5.0, 2.0, uSeed + 4.0)
        * smoothstep(2.10, 2.55, ax) * (1.0 - uWains);          // and the shelves either side
     if (uWains > 0.5) {
+#endif
       /* THE HEART'S WAINSCOT (round 22 graft, all three judges: "carve the
          wall under the portrait row as real wainscot panelling instead of
          flat lined blocks"). Oak to 2.95 m either side of the chimneypiece:
@@ -14933,6 +15041,56 @@ float wallH(vec2 q, out float occ){
        out of it. Its skirting stays, for the crack at the floor's edge.) */
 #if MM_R25W == 0 && MM_ROOMS == 1
     h += smoothstep(0.19, 0.15, q.y) * 0.85 * clear;                                 // skirting
+#elif MM_BK169
+    /* ROUND 61 REPAIR 169o A: THE MEMORY ROOM'S BOOK WALLS DRAWN WHOLE. All
+       four of 169n's judges: "Shelves are broken into dashes, and the
+       paintings are cut to floating scraps by the shelving. This is why the
+       margin is only 1." It was three walls in one place: a bookcase in
+       relief, 8 cm spines read out of 2x2 pixel blocks, with the panelled
+       wall's wainscot and a picture to every one of its own bays showing
+       through wherever the bookcase's relief was shallow. One wall now, the
+       bookcase, in colours of its own and by distance in pixels: cases
+       between pilasters, the doorway in the middle of one; each shelf a lit
+       lip on a board with a warm dark under it, one deeper, the ledge over
+       the lower cases; the books whole spines, each with its own width,
+       height, hide and tone, a lit edge and a dark joint, bands of gilt where
+       it has the room, a gap here and there with a book leant in it. Where a
+       spine would be under three pixels two stand as one, so far books are
+       fewer and still whole. The pictures hang on the cases, in front:
+       shelves and books stop at the frame. */
+    {
+      vec2 g = max(vec2(gAAx, gAAy), vec2(1e-5));
+      float cb = q.x - uSize.x*0.5, b = floor(cb/2.35 + 0.5), bx = cb - b*2.35;
+      float r = floor((q.y - 0.44)/0.487), v = q.y - 0.44 - r*0.487;
+      float tb = max(abs(r - 4.0) < 0.5 ? 0.110 : 0.050, 2.0*g.y);
+      float k = 0.078*exp2(max(ceil(log2(3.0*g.x/0.078)), 0.0)), u = cb/k + r*7.31, i = floor(u), f = u - i;
+      float e0 = 0.2 + 0.6*mmHash11(i*1.7 + r*3.1 + uSeed), s = step(e0, f), e1 = 0.2 + 0.6*mmHash11((i + 2.0*s - 1.0)*1.7 + r*3.1 + uSeed);
+      float lo = mix(e1 - 1.0, e0, s), wb = (mix(e0, 1.0 + e1, s) - lo)*k/g.x, xl = (f - lo)*k/g.x;       // (the spine's width and how far in from its left, pixels)
+      float H = mmHash11((i + s)*2.3 + r*13.7 + uSeed), H2 = fract(H*47.3), H3 = fract(H*311.7);
+      float bh = (0.487 - tb)*(0.62 + 0.30*H2), yt = (tb + bh - v)/g.y, yb = (v - tb)/g.y;                // (pixels under its head, over its foot)
+      vec3 C = H < 0.28 ? vec3(0.096, 0.024, 0.018) : H < 0.55 ? vec3(0.094, 0.050, 0.024) : H < 0.70 ? vec3(0.031, 0.052, 0.028)
+             : H < 0.82 ? vec3(0.026, 0.036, 0.058) : H < 0.96 ? vec3(0.150, 0.092, 0.042) : vec3(0.220, 0.172, 0.104);
+      float ln = abs(xl - 0.5*wb + (H2 > 0.5 ? 0.35 : -0.35)*(yb - 0.14/g.y)*g.y/g.x), gp = step(H3, 0.07);    // (a gap, and the book leant across it)
+      C *= (0.70 + 0.60*H3)*(1.0 + 0.60*clamp(1.0 - abs(xl - 1.5), 0.0, 1.0) - 0.40*clamp(1.5 - wb + xl, 0.0, 1.0));
+      C = mix(C, vec3(0.42, 0.305, 0.115), clamp(1.0 - min(abs(yb - 0.16*bh/g.y), abs(yt - 0.20*bh/g.y)), 0.0, 1.0)*step(3.6, wb)*step(0.35, H2)*0.80);
+      C *= 1.0 + 0.50*clamp(1.0 - abs(yt - 0.5), 0.0, 1.0);
+      float on = clamp(min(yt, yb) + 0.5, 0.0, 1.0)*mix(clamp(xl + 0.2, 0.0, 1.0), clamp(1.8 - ln, 0.0, 1.0), gp);
+      vec3 c = mix(vec3(0.0200, 0.0118, 0.0068), C, on)*(1.0 - 0.45*clamp(2.5 - (0.487 - v)/g.y, 0.0, 1.0));
+      vec3 wd = vec3(0.098, 0.057, 0.029);
+      c = mix(c, wd*mix(0.45 + 0.50*clamp(v/g.y, 0.0, 1.0), 2.4, clamp(1.5 + yb, 0.0, 1.0)), clamp(0.5 - yb, 0.0, 1.0));
+      c = mix(c, wd*0.45, clamp(0.5 - (0.487 - v)/g.y, 0.0, 1.0));
+      c = mix(c, wd*0.8, max(step(q.y, 0.44), step(8.232, q.y)));
+      float pw = max(0.110/g.x, 2.0), pd = (abs(bx) - 1.175)/g.x + pw;                                     // (the pilaster: pixels in from its edge)
+      vec3 pc = wd*(1.45 + 1.00*step(0.0, bx)*clamp(1.0 - abs(pd - 0.9), 0.0, 1.0) - 0.45*clamp(1.0 - abs(pd - pw), 0.0, 1.0)*step(3.5, pw) - 0.35*step(bx, 0.0)*clamp(1.0 - abs(pd - 0.9), 0.0, 1.0));
+      c = mix(c*(1.0 - 0.60*clamp(1.0 - abs(pd + 0.5), 0.0, 1.0)), pc, clamp(pd + 0.5, 0.0, 1.0));
+      float ca = (gA169 - 0.12)/max(g.x, g.y);                                                             // (the doorway's casing)
+      c = mix(c, wd*(1.1 + 0.9*clamp(1.0 - abs(ca + 1.2), 0.0, 1.0)), clamp(0.5 - ca, 0.0, 1.0));
+      c *= 1.0 - 0.65*clamp(1.0 - abs(ca - 0.5), 0.0, 1.0);
+      gCol = c; gColAmt = 1.0; gBare = 1.0; gPen = step(q.y, 8.10); occ = 1.0;
+      float fv = mmHash11(b*3.71 + uSeed*1.9 + 0.4), ov = step(fv, 0.30);
+      pic169(vec2(bx, q.y - 3.46), fv > 0.70 ? vec2(0.80, 0.60) : vec2(0.60 - 0.04*ov, 0.86 - 0.06*ov), 0.130, ov, b*2.9 + uSeed*1.3,
+             vec2(mod(b - floor(b/3.0), 6.0), ov > 0.5 ? 0.0 : fv > 0.70 ? 1.0 : -1.0), step(0.5, b - 3.0*floor(b/3.0)));
+    }
 #else
 #if MM_JN169
     /* ROUND 61 REPAIR 169n A: THE PANELLING PENNED. "The panelling of every
@@ -14958,6 +15116,9 @@ float wallH(vec2 q, out float occ){
       float lo = step(q.y, 0.99), yj = (q.y - mix(1.16, 0.27, lo))*gi169.y;
       vec2 ee = vec2((0.35 - abs(uj))*gi169.x, min(yj, mix(gB169.x, (0.85 - q.y)*gi169.y, lo)));
       float ej = min(ee.x, ee.y), on = max(lo, gB169.w), kb = max(4.0, 0.085*gi169.y), bg = clamp(min(0.35*gi169.x, 14.0) - kb - 1.5, 0.0, 1.0);
+      vec2 mw = clamp(min(0.085*gi169, 0.30*vec2(0.35, lo > 0.5 ? 0.29 : 0.70)*gi169), vec2(1.0), vec2(4.2));
+      vec2 m1 = mo169(ej, mix(mw.y, mw.x, step(ee.x, ee.y)), max(sj*step(ee.x, ee.y), step(yj, ej + 0.01)));   // (repair 169o B)
+      kb = max(kb, mw.y + 3.0); bg = clamp(min(0.35*gi169.x, (lo > 0.5 ? 0.29 : 0.70)*gi169.y) - kb - 3.0, 0.0, 1.0);
       float ls = mix(0.45, 1.0, max(sj*step(ee.x, ee.y), step(yj, ej + 0.01)));
       vec3 yr = (vec3(1.06, gB169.z, 5.17) - q.y)*gi169.y, yf = (q.y - vec3(0.93, gB169.y, 4.90))*gi169.y;
 #if MM_SUBJ == 1
@@ -14966,10 +15127,11 @@ float wallH(vec2 q, out float occ){
       vec3 rl = clamp(1.0 - abs(yr - 1.0), 0.0, 1.0), rd = max(clamp(1.0 - abs(yf + 0.5), 0.0, 1.0), 0.6*clamp(1.0 - abs(yr + 0.5), 0.0, 1.0));
       rl.y *= step(0.0, gB169.y); rd.y *= step(0.0, gB169.y);
       vec3 rq = clamp(min(yr, yf) + 3.5, 0.0, 1.0);
+      rl = max(rl, clamp(min(yr, yf) + 0.5, 0.0, 1.0)*(0.16 + 0.44*smoothstep(0.25, 0.75, yf/max(yr + yf, vec3(1.0))))*step(vec3(-9.0, 0.0, -9.0), vec3(0.0, gB169.y, 0.0)));   // (repair 169o B: a rail a lit face over a deeper one, under its lit lip)
       float k = max(clear, gSp169);
       float wd = clamp((mix(1.06, gB169.z + 99.0*step(gB169.z, 0.0), gB169.w) - q.y)*gi169.y + 0.5, 0.0, 1.0)*k;   // (timber)
-      float l1 = k*max(on*(clamp(1.0 - abs(ej - 1.4), 0.0, 1.0)*ls + bg*0.6*clamp(1.0 - abs(ej - kb - 1.3), 0.0, 1.0)*(1.3 - ls)), max(max(rl.x, rl.y), rl.z));
-      gInk = max(gInk, k*max(0.85*on*max(clamp(1.0 - abs(ej), 0.0, 1.0), bg*0.6*clamp(1.0 - abs(ej - kb), 0.0, 1.0)), 0.80*max(max(rd.x, rd.y), rd.z)));
+      float l1 = k*max(on*(m1.y + bg*0.6*clamp(1.0 - abs(ej - kb - 1.3), 0.0, 1.0)*(1.3 - ls)), max(max(rl.x, rl.y), rl.z));
+      gInk = max(gInk, k*max(0.85*on*max(m1.x, bg*0.6*clamp(1.0 - abs(ej - kb), 0.0, 1.0)), 0.80*max(max(rd.x, rd.y), rd.z)));
       gLp169 = max(gLp169, l1);
       gFl169 = max(gFl169, vec2(wd*(1.0 - 0.25*on*step(0.0, ej)*step(ej, kb)), l1));
       gPen = max(gPen, max(wd, k*max(max(rq.x, rq.y), rq.z)));
@@ -14995,6 +15157,56 @@ float wallH(vec2 q, out float occ){
 #else
     h += smoothstep(1.86, 1.90, q.y) * smoothstep(1.98, 1.94, q.y) * 0.80 * clear;   // picture rail
 #endif
+#if MM_JN169
+    /* (ROUND 61 REPAIR 169o A: THE HEARTH'S PICTURES CLEAR OF THE TIMBER.
+       They hung at the panelled wall's height, half a metre of each behind
+       the wainscot's capping rail, and two sets of them, one over the other.
+       One picture to a bay, whole, between the rail and the string course: a
+       tall, a small, a round; every third bay a heavier frame, upright, wide
+       or oval; the panel round it, and the panel of the register over it, one
+       edge, the pen's. 169o B: and the stair's by the same hand, at their
+       own heights: one to a bay over the rail, and the heavy frames over
+       them, every third) */
+    {
+      float X = q.x + uSeed*0.7, b = floor(X/2.60), b3 = floor(b/3.0), hi = step(4.98, q.y), k = clear*step(gB169.z, q.y);
+#if MM_SUBJ == 1
+      vec2 p = vec2(X - (b + 0.5)*2.60, q.y - 3.42);
+      vec2 eu = (vec2(0.92, 1.30) - abs(p))*gi169;
+      k *= step(2.06, q.y);
+#else
+      vec2 p = vec2(X - (b + 0.5)*2.60, q.y - 3.93);
+      vec2 eu = (vec2(0.92, mix(0.88, 1.40, hi)) - abs(p - vec2(0.0, 2.85*hi)))*gi169;
+#endif
+      float ej = min(eu.x, eu.y);
+      vec2 m1 = mo169(ej, mix(min(0.075*gi169.y, 3.0), 2.0, 1.0 - hi), step(eu.x, eu.y) > 0.5 ? step(p.x, 0.0) : step(p.y, 2.85*hi));   // (repair 169o B)
+      float l1 = k*m1.y;
+      gInk = max(gInk, k*0.80*m1.x);
+      gLp169 = max(gLp169, l1); gFl169.y = max(gFl169.y, l1*0.7);
+      gPen = max(gPen, k*clamp(ej + 3.5, 0.0, 1.0)*mix(1.0, clamp(6.0 - ej, 0.0, 1.0), hi));
+      h += 0.22*k*step(0.0, ej);
+      float f = step(abs(b - 3.0*b3 - 1.0), 0.5);
+#if MM_SUBJ == 1
+      p.y -= 2.80*hi; k *= 1.0 - hi*(1.0 - f); f = hi;
+#else
+      k *= 1.0 - hi;
+#endif
+      float v = mix(mmHash21(vec2(b*1.37 + 0.5, uSeed*2.9 + 7.0)), mmHash11(b3*3.71 + uSeed*1.9 + 0.4), f);
+      float ov = step(v, mix(0.16, 0.30, f)), gone = (1.0 - f)*step(0.16, v)*step(v, 0.25)*(1.0 - step(0.5, mod(b, 4.0)));
+#if MM_SUBJ == 1
+      float rm = mmBox(p - vec2(0.0, 0.04), vec2(0.62, 0.98), 0.02);
+      vec2 c = f > 0.5 ? (v > 0.62 ? vec2(0.86, 0.60) : (v < 0.30 ? vec2(0.57, 0.81) : vec2(0.62, 0.86))) : (v > 0.78 ? vec2(0.54, 0.80) : (v < 0.16 ? vec2(0.645) : vec2(0.68, 1.06)));
+      p.y -= (1.0 - f)*(0.14*step(0.78, v) + 0.12*ov);
+      vec2 fk = vec2(f*ov > 0.5 ? (v < 0.15 ? 3.0 : 4.0) : -1.0, ov > 0.5 ? 0.0 : (f > 0.5 && v > 0.62 ? 1.0 : -1.0));
+#else
+      float rm = mmBox(p, vec2(0.60, 0.66), 0.02);
+      vec2 c = f > 0.5 ? (v > 0.62 ? vec2(0.84, 0.60) : vec2(0.60 - 0.05*ov, 0.64)) : (v > 0.78 ? vec2(0.50, 0.58) : vec2(0.62 - 0.04*ov, 0.66 - 0.08*ov));
+      vec2 fk = vec2(mod(b, 6.0), step(0.5, fract(v*7.3))*(1.0 - ov));
+#endif
+      gPatch = max(gPatch, gone*k*mmSolid(rm));
+      mmPen(rm, 1.0, gone*k*0.5);
+      pic169(p, c, mix(0.100, 0.140, f), ov, (f > 0.5 ? b3*2.3 + uSeed*3.1 : b*1.7 + uSeed), fk, k*(1.0 - gone));
+    }
+#else
     vec2 qu = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 3.42);
     /* Round 11's rooms set out their own upper wall; this 2.6 m run, placed
        off the seed, lands across their doorcases and frames. */
@@ -15095,6 +15307,7 @@ float wallH(vec2 q, out float occ){
     gCol = mix(gCol, vec3(0.42, 0.305, 0.115), clamp(gildS, 0.0, 1.0));
     gColAmt = clamp(gColAmt + gildS*0.62 + canvS*0.92, 0.0, 1.0);
     gBare = max(gBare, canvS);
+#endif   /* (169o A: the hearth's own pictures) */
 #endif
     /* THE CORNICE, WHICH IS WHERE THE ROOM STOPS. Round 15 fix 3, both judges:
        "both lose their whole upper half to flat black above the fixture line
@@ -15123,12 +15336,11 @@ float wallH(vec2 q, out float occ){
        corners each bay is a few lit lines and the dark between them stays. */
     {
       const float SC0 = 4.90, SC1 = 5.06;
-      float upR = own * clear;
+      float upR = clear;
       float lw63 = max(0.020, 1.3*qpx);
       h += smoothstep(SC0 - 0.01, SC0 + 0.01, q.y) * smoothstep(SC1 + 0.01, SC1 - 0.01, q.y) * 0.95 * upR;   // the string course
       h += smoothstep(SC1, SC1 + 0.02, q.y) * smoothstep(SC1 + 0.11, SC1 + 0.08, q.y) * 0.40 * upR;          // its cap
       vec2 q2 = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 6.78);
-      h += sPanel(q2, vec2(0.92, 1.40), 0.075, 0.11) * upR;
       float rr = length(q2);
       float ring = smoothstep(0.40, 0.42, rr) * smoothstep(0.54, 0.52, rr);
       float qfD = min(length(vec2(abs(q2.x) - 0.150, q2.y)), length(vec2(q2.x, abs(q2.y) - 0.150))) - 0.150;
@@ -15162,7 +15374,7 @@ float wallH(vec2 q, out float occ){
     h -= cv * (1.0 - smoothstep(0.04, 0.16, abs(mod(q.x + uSeed*0.7 + 1.30, 2.60) - 1.30))) * 0.95;
     h += smoothstep(ec+0.34, ec+0.42, q.y) * smoothstep(ec+0.56, ec+0.48, q.y) * 0.55;  // its bead
 #endif
-#if !(MM_R25W == 0 && MM_ROOMS == 1)
+#if !(MM_R25W == 0 && MM_ROOMS == 1) && !MM_BK169 && !MM_JN169   /* (169o A: the memory room's, the hearth's and the stair's are hung above) */
     /* Framed portraits, hung IN a panel and not across two. Their repeat used
        to be 6.2 m against the panels' 2.6, so a frame landed on a stile as
        often as on a field and the wall came back as a jumble of concentric
@@ -18105,7 +18317,12 @@ void main(){
      the painted field and nothing round it -- takes a warm light that falls
      from its top edge, the way a picture lit from a shelf of candles below
      a cornice or a lamp above the frame is lit, strongest over the head. */
-  if (gPtAmt > 0.002) {
+#if MM_JN169 || MM_BK169
+  float gPtAmtL = max(gPtAmt, gPf169*0.40);   // (repair 169o A: and the frame with its canvas)
+#else
+#define gPtAmtL gPtAmt
+#endif
+  if (gPtAmtL > 0.002) {
     vec2 pn = gPtP / max(gPtHs, vec2(1e-3));
     float prof = (0.50 + 0.50*smoothstep(-1.1, 0.9, pn.y)) * (1.0 - 0.40*pn.x*pn.x);
     /* ...lifted to a FLOOR of irradiance rather than by a fixed amount: the
@@ -18118,7 +18335,7 @@ void main(){
        the Dust Bunny" read at ORCHIL's and were guesswork at WOAD's. Still
        the canvas and only the canvas: gPtAmt is the painted field.) */
     float E = mmLum(col)/max(mmLum(alb), 1e-3);
-    col += alb * vec3(1.00, 0.80, 0.56) * clamp(gPtAmt, 0.0, 1.0) * prof
+    col += alb * vec3(1.00, 0.80, 0.56) * clamp(gPtAmtL, 0.0, 1.0) * prof
          * (0.12 + 2.20*(1.0 - smoothstep(0.30, 1.80, E)));
   }
 #if MM_P168
@@ -19051,10 +19268,10 @@ void main(){
           float lw = 0.040 + 0.200/(1.0 + dot(ld*ld, vec2(8.0, ld.y > 0.0 ? 15.0 : 2.4)));
           float lS = mix(lw*(0.88 + 0.28*mmHash11(ci*5.3 + floor(bx)*3.7 + 1.9))*(1.0 - 0.50*sj),
                          mix(0.036 + 0.008*floor(st), 0.150 + 0.030*floor(st), clamp(2.2 - (1.0 - sf)*0.17/pe, 0.0, 1.0)), ft);
-          vec2 lb = abs(ld)/pe - max(vec2(0.065, 0.095)/pe, vec2(1.0, 1.5));
+          vec2 lb = abs(ld)/pe - max(vec2(0.100, 0.145)/pe, vec2(2.0, 3.0));   // (repair 169o D: a lantern with a frame and a pane, where it was a burnt spot)
           float lc = max(clamp(1.0 - abs(lb.y - 0.8), 0.0, 1.0)*clamp(1.5 - lb.x, 0.0, 1.0), clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)*step(0.0, ld.y)*step(0.0, lb.y));   // (its cap and foot, its chain)
           ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*(1.0 - 0.80*lc)*1.25*uGain), dy);
-          ew = mix(ew, hu169*vec3(1.10, 1.02, 0.80)*(0.62*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
+          ew = mix(ew, hu169*vec3(1.16, 1.00, 0.66)*(mix(0.045, 0.45, clamp(-0.5 - max(lb.x, lb.y), 0.0, 1.0)*(1.0 - 0.6*clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)))*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
           float of = clamp(pE.y/pe, 0.0, 1.0);   // (nothing drawn across its foot)
           ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0)*of);
           ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0)*of);
@@ -19103,6 +19320,9 @@ void main(){
     col = mix(col, night * uGain * 0.052, glass * (1.0 - mull*0.85));
     col += night * uGain * 0.030 * glass * (1.0 - mull)
          * (0.45 + 0.55*smoothstep(4.95, 6.60, q.y));
+#if MM_JN169
+    col = max(col, uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.075*uGain*glass*mull));   // (round 61 repair 169o D: its bars, "very faint", in the sash's own lit timber)
+#endif
     // and the little of it that falls on the reveal and the sill below
     col += night * uGain * 0.016 * (1.0 - glass)
          * smoothstep(0.95, 0.0, abs(wd)) * smoothstep(3.30, 4.95, q.y);
@@ -20051,6 +20271,9 @@ void main(){
     col = max(col, (uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72)*(0.0130 + 0.0060*E169)*gFl169.x
                   + uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.0260 + 0.0200*E169)*gFl169.y)*uGain);
   }
+#endif
+#if MM_BK169
+  col = max(col, gCol*((0.26 + 0.12*clamp(eW169, 0.0, 3.0))*uGain*step(0.0, gA169)));   // (round 61 repair 169o A: the cases and their books keep a floor of light in the dark corners, in their own hues. A lift only)
 #endif
 #endif
   drawn.y *= 1.0 - gBarM;                 // an iron glazing bar has no lit crest (round 18)
@@ -24618,21 +24841,30 @@ void main(){
        only narrows with the distance. It starts where a board is 7.5
        pixels, each board on its own there, so the middle floor's seams are
        drawn by distance too. And a seam's weight runs from a third to
-       whole, a third of them thin. */
+       whole, a third of them thin.
+       REPAIR 169o C, all four of 169n's judges: "fewer, wider board lines,
+       because the seams still crowd into dense black striping with dotted
+       edges". The distance between seams held is nine pixels where it was
+       five; a seam going out does not fade over the whole octave, faint
+       enough there for the canvas's tooth to break it into dots, but runs
+       at its full weight to a place of its own and ends in a short taper,
+       each at another, so the mean distance still holds even; the thinnest
+       is over half weight for the same reason; a joined board is half as long again, so there are
+       fewer ends, and each runs across the whole of its board. */
     float lk169 = 1.0, dp169 = 1.0;                                       // (how much longer a joined board is; how much of its tone it shows)
     if (uBack92 > 0.0) {
       float bp = 0.19/max(mpp.x, 1e-5);                                   // (a board's width, in pixels)
-      m169 = clamp((7.5 - bp)*0.60, 0.0, 1.0);
-      float lv = 0.85*log2(max(5.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
+      m169 = clamp((8.4 - bp)*0.60, 0.0, 1.0);
+      float lv = 0.85*log2(max(9.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
       float k = floor(w.x/(0.19*N) - 0.5), o = mod(k, 2.0);                // (169n B: the two seams nearest, whichever cells they start in -- a seam close to its cell's end was cut along the cell, a hard stepped edge: the sawtooth)
       vec2 b1 = 0.165 + 0.05*vec2(mmHash11(k*N*5.1 + uSeed), mmHash11((k + 1.0)*N*5.1 + uSeed));
       vec2 k2 = vec2(k, k + 1.0)*(0.19*N), d = (w.x - min(ceil(k2/b1 - 1e-3)*b1, k2 + 0.19))/mpp.x;
-      b1 = (1.0 - f*vec2(o, 1.0 - o))*(0.40 + 0.60*clamp(b1*66.0 - 11.5, 0.0, 1.0));
+      b1 = clamp(1.3 + (fract(b1*140.0)*0.65 - f)*8.0*vec2(o, 1.0 - o) - 0.8*vec2(o, 1.0 - o), 0.0, 1.0)*(0.60 + 0.40*clamp(b1*66.0 - 11.5, 0.0, 1.0));
       k += step(0.0, d.y) - step(d.x, 0.0);                                                // (the joined board this pixel is on)
       vec2 sm = clamp(1.4 - abs(d), 0.0, 1.0)*b1, le = clamp(1.0 - abs(d - 1.9), 0.0, 1.0)*b1;
       g169F = vec2(max(sm.x, sm.y), max(le.x, le.y));
       dp169 = abs(2.0*m169 - 1.0);
-      if (m169 > 0.5) { lk169 = 1.55; dp169 *= min(3.0*abs(2.0*f - 1.0), 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
+      if (m169 > 0.5) { lk169 = 2.30; dp169 *= min(3.0*abs(2.0*f - 1.0), 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
     }
 #endif
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
