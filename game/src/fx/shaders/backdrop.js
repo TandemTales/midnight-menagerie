@@ -2778,7 +2778,7 @@ float subjVine(vec2 q, float dqm, out float occ){
   float vUp = step(2.5, vTiers)*step(0.30, mmHash11(bi*1.31 + uSeed*3.1));   // led on up the glass
 #endif
 #if MM_GH167 == 23
-  const float VT167 = -0.04;   // (repair 167n B: no higher than its top arm, under its wire)
+  const float VT167 = -0.22;   // (repair 167n B: no higher than its top arm, under its wire; 167p C: nor than its fork)
 #else
   const float VT167 = 0.06;
 #endif
@@ -2835,7 +2835,11 @@ float subjVine(vec2 q, float dqm, out float occ){
      wire (the wire's own sag, above), its top edge laid along the strand's
      underside, the strand running over it between its leaves. The festoons
      up the glass as they were */
-  float dyc = q.y - yc + mix(0.058 + (0.030 + 0.055*fract(hB167*7.31 + (2.0*kc + 2.0)*0.618))*(1.0 - bx*bx/2.25),
+  /* ROUND 61 REPAIR 167p C: THE FORK. Judges of 167o: the arms "still end
+     square and meet it at a hard T". Toward its trunk each arm bends down off
+     the wire and runs into it, so the two fork from it as a Y */
+  float gf167 = max(1.0 - 3.2*abs(tx), 0.0);
+  float dyc = q.y - yc + mix(0.058 + 0.21*gf167*gf167 + (0.030 + 0.055*fract(hB167*7.31 + (2.0*kc + 2.0)*0.618))*(1.0 - bx*bx/2.25),
                              -0.035*sin(bx*2.6 + bi*1.7 + kc) - 0.020*sin(bx*1.1 + bi*4.1 + kc*2.3), upV);
 #else
   float dyc = q.y - yc - 0.035*sin(bx*2.6 + bi*1.7 + kc);
@@ -2977,6 +2981,7 @@ float subjVine(vec2 q, float dqm, out float occ){
        ones before with a shadow along the edge */
     float nL = 2.0 + floor(fract(ch*9.7 + ch2*1.3)*3.0);
 #if MM_GH167 == 23
+    float dS167 = vDead*(1.0 - (1.0 - upV)*step(vReach - 0.40, abs(xs167)));   // (repair 167p C: a dead stock still shoots at its arms' tips)
     nL = floor(min(nL, 0.78 + 2.2*eS167));   // (repair 167p A: a run's tail)
     /* (repair 167o, the link: two to four leaves, counted by the loop's own
        bound: a fixed four with a way out of it is tried unrolled) */
@@ -2992,11 +2997,15 @@ float subjVine(vec2 q, float dqm, out float occ){
       vec2 lc = cc - vec2(cos(a), sin(a))*(0.050 + 0.045*hj);
       float r = (0.088 + 0.062*hj)*vLs;
 #if MM_GH167 == 23
-      r *= min(1.0, 0.50 + 0.60*eS167);   // (repair 167p A)
+      r *= min(1.0 - 0.35*vDead, 0.50 + 0.60*eS167);   // (repair 167p A)
 #endif
       float ang = atan(lc.y, lc.x) - a;
       float dl = length(lc)*(1.0 + 0.20*cos(5.0*ang + 1.3))*(1.0 + 0.05*cos(10.0*ang));
+#if MM_GH167 == 23
+      float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - dS167)
+#else
       float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - vDead)
+#endif
                *step(vLeafP, fract(ch*5.3 + fj*0.29 + 0.11));
       float over = lf*step(0.01, leaf);
       float mr = abs(lc.x*sin(a) - lc.y*cos(a));
@@ -3062,14 +3071,14 @@ float subjVine(vec2 q, float dqm, out float occ){
      two or three lines of bark that wander and break off; its top lit, its
      underside a pixel of dark umber -- in the wood, nothing on the brick */
   float nT167 = abs(tx);
-  float gf167 = max(1.0 - 4.5*nT167, 0.0);
+  float tp167 = clamp(3.4*(vReach - abs(bx)), 0.0, 1.0);   // (repair 167p C: its last hand's breadths thin to a point)
   /* ROUND 61 REPAIR 167p A: THE STEMS ACROSS THE GLASS, THE SAME WOOD. All
      four judges of 167o: "still flat tan ribbons", "smooth, even-width ...
      without bark, knots or ties". Their width wanders, swells in a knot at
      an old spur every two metres or so and thins out at a run's end; and the stocks' bark,
      lit top and pixel of umber inside the underside run along them and on up
      the trunk over the coping */
-  float cordW = mix(0.077 - 0.037*smoothstep(0.05, 1.15, nT167) + 0.030*kn167 + 0.070*gf167*gf167,
+  float cordW = mix((0.077 - 0.037*smoothstep(0.05, 1.15, nT167) + 0.030*kn167)*(0.26 + 0.74*tp167) + 0.045*gf167*gf167,
                     (0.061 + 0.013*sin(q.x*2.3 + ku*2.0 + 1.7*sin(q.x*0.9)) + 0.034*kn167*kn167)*min(1.0, 0.15 + 1.1*(1.5 - abs(bx)) + eN167.y), upV);
   float dB167 = dyc + (cordW - 0.050 + 0.020 - 0.020*cos(bx*8.0 + bi*2.1 + kc*2.7))*(1.0 - upV);   // (from the arm's own centre)
   float cut167 = (vReach - abs(bx))/max(gAAx, 1e-4) + 10.0*dB167 + 99.0*upV;      // (px in from its cut end)
@@ -3079,6 +3088,10 @@ float subjVine(vec2 q, float dqm, out float occ){
   vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx*(1.0 - 0.40*upV)), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
   float bk167 = wp167.x*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
   bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75, sin(wp167.y*11.0 + floor(bk167)*2.4));   // (a line of bark)
+  /* (repair 167p C, all four judges of 167o: on the thinnest trunks it "breaks
+     into light and dark flecks". Under six pixels wide, one line of it up the
+     trunk, unbroken) */
+  bk167 = mix(bk167, clamp(1.2 - abs(wp167.x + 0.4 - 0.7*sin(wp167.y*3.7)), 0.0, 1.0), oT167*step(tw, 3.0*gAAx));
   /* ROUND 61 REPAIR 167o B: THE TIES, TWINE. Judges of 167n: "plain pale
      yellow blocks with no knot or wrap", "blotches that look like mould";
      "small dark twine wraps". At about every other knuckle, two turns or
