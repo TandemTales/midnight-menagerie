@@ -62438,6 +62438,23 @@ void main(){
     float ft171 = (0.010 + (0.020 + 0.030*sin(sp.x*13.0 + vSeed*7.0)*sin(sp.x*5.0 + vSeed*3.0) + 0.045*fc171*fc171)*(0.35 + 0.65*mmHash11(fi171*1.7 + vSeed))*(1.6 - 1.6*abs(2.0*fract(fx171 + (fract(vSeed*3.7 + fi171*0.618) - 0.5)*40.0*sp.y) - 1.0)))*step(uWalk171.y, abs(vWorld.x - uWalk171.x));
     gWgAlpha *= clamp((sp.y - ft171)/pfPx + 0.5, 0.0, 1.0);
     col = mix(col + vec3(0.028, 0.048, 0.050)*(1.0 - 0.6*wgInk)*min(gWgShade, 1.5)*max(1.0 - 12.0*col.g, 0.0)*clamp(1.2 - 4.5*sp.y, 0.0, 1.0), vec3(0.030, 0.042, 0.058)*gWgShade*(1.0 - 0.72*wgInk), fFog);
+    /* (ROUND 61 REPAIR 171n A -- 171m's judges, all four, first or second:
+       the far row under the railing "flat dark silhouettes ... they need a
+       lit edge, a face and a foot"; "stone colour and a lit edge". What made
+       them dark was this haze: from thirty-four metres it laid one night
+       blue over everything the stone is, its paint, its moss and its light,
+       and let a third of the ground through it besides. A far stone is its
+       own rock now (gGyTint, the near ones' tint: a cool grey-blue, one in
+       four a warm sandstone), and its planes hold at that distance -- the
+       arris to the moon lit, the far side dark, its head's line, its band
+       and its cross the ones the pen already draws -- a step apart more
+       than near, where the light does that. A lift only, where the
+       stone's own light has less than that, and the
+       stone solid) */
+    float fr171 = smoothstep(0.0, 0.30, fFog);
+    vec3 fs171 = vec3(0.106, 0.117, 0.128)*gGyTint*pow(max(gWgShade, 0.0), 1.5)*(1.0 - 0.50*wgInk)*(1.0 - 0.35*gGyGrass)*fr171;
+    col = mix(col, fs171, clamp(3.0 - 3.0*mmLum(col)/max(mmLum(fs171), 1e-4), 0.0, 1.0));
+    fFog = 0.0;
   } else
 #endif
   col = mix(col, uFog, fFog);
