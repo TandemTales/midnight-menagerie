@@ -970,6 +970,7 @@ float gNI169 = 0.0;   // (round 61 repair 169k A: 1 on an open arch's back wall,
 varying vec2 vT169;   // (round 61 repair 169k A: the wall's own direction along q.x, in the world, from WALL_VERT)
 float gGl169 = 0.0;   // (round 61 repair 169n D: a fanlight's glass)
 float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
+vec2 gPp169 = vec2(0.0);   // (round 61 repair 169p A: the Heart's wallpaper -- how much of the pixel is paper, how much of that its printed figure)
 vec2 gFl169 = vec2(0.0);   // (round 61 repair 169n A: what the pen draws that keeps a floor of the wall's warm light in the dark -- x its timber's body, y its lit lines)
 /* ROUND 61 REPAIR 169n A: A BALUSTRADE IN WHOLE UPRIGHTS. All four of
    169m's judges: the stair room's "balcony rail, the chain of black blocks
@@ -1036,7 +1037,7 @@ vec3 gWn169 = vec3(0.0, 0.0, 9.0);   // (and the landing's window: its glass, it
 vec2 mo169(float e, float W, float l){
   float f = clamp(min(e - 0.5, W + 0.5 - e), 0.0, 1.0);
   return vec2(max(clamp(1.0 - abs(e), 0.0, 1.0), 0.75*clamp(1.0 - abs(e - W - 1.0), 0.0, 1.0)),
-              f*mix(0.30, 0.50 + 0.50*clamp(2.0 - abs(e - 1.4), 0.0, 1.0), l));
+              f*mix(0.55, 0.60 + 0.40*clamp(2.0 - abs(e - 1.4), 0.0, 1.0), l));   // (repair 169p A: the faces turned away at over half, "only their bottom edges catch light")
 }
 #endif
 #if MM_R25W == 0 && MM_ROOMS == 0 && MM_SUBJ == 2
@@ -1921,7 +1922,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
   s += onGD*(1.0 - smoothstep(0.05, 0.09, abs(abs(bx) - 0.66)))
      * mmBand(q.y, 6.78, 7.08)*0.46;                                  // the consoles
   /* one gallery door in three stands OPEN on the dark behind it */
-  float gShut = step(0.34, mmHash11(bi*4.31 + uSeed*1.9));
+  const float gShut = 1.0;   // (round 61 repair 169p A: shut, all of them -- at this light the open ones were an outline round a black hole)
   s -= gLeaf*(1.0 - gShut)*0.85;
   float gRow = floor(clamp((q.y - 5.08)/0.62, 0.0, 2.999));
   s += gLeaf*gShut*0.24;
@@ -1986,6 +1987,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
       gFl169.y = max(gFl169.y, 0.55*fa);
       gLp169 = max(gLp169, 0.5*fa);
       gTint += 0.35*fa;
+      gFl169 = max(gFl169, vec2(0.95*gLeaf + 0.85*pil, 0.50*gLeaf*clamp(1.0 - abs(ed.w + 1.2), 0.0, 1.0)));   // (repair 169p A: the leaf, and its panels' bevels)
     }
     gTint += fan169*bc169*0.80;
     gGl169 = fan169*(1.0 - bc169);
@@ -4882,6 +4884,7 @@ float subjectH(vec2 q, float far, out float occ){
         float rn = run/GOING, ys = (LAND - floor(rn)*RISE - 0.15 - q.y)/gAAy, in2 = fl169*on*clamp(min(yl.x, -yl.y) + 0.5, 0.0, 1.0);
         gInk = max(gInk, in2*clamp(0.5 - ys, 0.0, 1.0)*(0.50 + 0.35*clamp(1.5 - fract(rn)*GOING/gAAx, 0.0, 1.0)));
         l1 = max(l1*(1.0 - 0.7*in2*clamp(0.5 - ys, 0.0, 1.0)), 0.9*in2*clamp(1.5 - abs(ys - 1.0), 0.0, 1.0));
+        gFl169 = max(gFl169, vec2(1.3*in2*clamp(ys + 0.5, 0.0, 1.0), 1.6*l1*in2));   // (repair 169p A: each step's end and its nosing down to the newel, where they "sink into the dark")
       }
       gLp169 = max(gLp169, l1);
       gFl169 = max(gFl169, vec2(max(bk, 0.8*ld169*mmBand(q.y, 3.06, 3.40)), l1));
@@ -15207,6 +15210,7 @@ float wallH(vec2 q, out float occ){
     h += smoothstep(0.93, 0.96, q.y) * smoothstep(1.06, 1.02, q.y) * 1.20 * clear;   // dado rail
     h += smoothstep(0.19, 0.15, q.y) * 0.85 * clear;                                 // skirting
 #if MM_JN169
+    gFl169.x = max(gFl169.x, 0.9*clear*step(abs(2.0*q.y - gB169.y - gB169.z), gB169.z - gB169.y));   // (repair 169p A: the rail is timber, not paper)
     h += clamp(min(q.y - gB169.y, gB169.z - q.y)/0.04, 0.0, 1.0) * 0.80 * clear * step(0.0, gB169.y);     // (repair 169n A: at the height the wall's subject says)
 #else
     h += smoothstep(1.86, 1.90, q.y) * smoothstep(1.98, 1.94, q.y) * 0.80 * clear;   // picture rail
@@ -15394,6 +15398,9 @@ float wallH(vec2 q, out float occ){
       float lw63 = max(0.020, 1.3*qpx);
       vec4 sc = smoothstep(vec4(SC0 - 0.01, SC1 + 0.01, SC1, SC1 + 0.11), vec4(SC0 + 0.01, SC1 - 0.01, SC1 + 0.02, SC1 + 0.08), vec4(q.y));
       h += (sc.x*sc.y*0.95 + sc.z*sc.w*0.40) * upR;   // the string course and its cap
+#if MM_JN169
+      gFl169.x = max(gFl169.x, 0.9*upR*step(abs(q.y - 4.98), 0.08));   // (repair 169p A)
+#endif
       vec2 q2 = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 6.78);
       float rr = length(q2);
       float qfD = min(length(vec2(abs(q2.x) - 0.150, q2.y)), length(vec2(q2.x, abs(q2.y) - 0.150))) - 0.150;
@@ -18082,6 +18089,9 @@ void main(){
     /* where a picture hung, the paper is unworn and unfaded: the full print,
        a step lighter, with the dust line along its top edge */
     amt = mix(amt, uDamask*1.10, gPatch);
+#if MM_R25W == 0 && MM_ROOMS < 2 && MM_SUBJ != 2
+    gPp169 = vec2((1.0 - sOcc)*(1.0 - gBare), dm.x);   // (round 61 repair 169p A)
+#endif
     alb *= 1.0 + gPatch*0.38;
     /* The motif is its OWN colour, keyed to the wall's level rather than
        tinted from it: in the samples the scrollwork is a saturated purple
@@ -20338,9 +20348,19 @@ void main(){
        wall's own warm hues at a floor of light, as the skirting's: in the
        room's dark corners a deep umber with its mouldings drawn, where it
        was black. A lift only) */
+    /* (ROUND 61 REPAIR 169p A: THE DARK WALLS IN THEIR OWN COLOURS. All
+       four of 169o's judges: "more light and drawn detail in the dead upper
+       walls and corners, above all the gallery's upper storey and the stair
+       room's dark wall beside the column"; "the side wainscot in the heart
+       room". That floor of light was a few levels over black, and the
+       wallpaper had none. Raised now to a deep umber a board's grain reads
+       in, and the paper given one: its ground a deep umber, its figure
+       oxblood a step over it. A lift only: nothing a lamp reaches moves) */
     float E169 = clamp(eW169, 0.0, 3.0);
-    col = max(col, (uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72)*(0.0130 + 0.0060*E169)*gFl169.x
-                  + uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.0260 + 0.0200*E169)*gFl169.y)*uGain);
+    vec3 um = uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72);
+    col = max(col, (um*((0.0300 + 0.0050*E169)*gFl169.x)
+                  + mix(um*0.0285, vec3(0.090, 0.0353, 0.0250), gPp169.y)*(gPp169.x*clamp(1.0 - 2.5*gFl169.x, 0.0, 1.0))
+                  + uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.0420 + 0.0180*E169)*gFl169.y)*(uGain*(1.40 - 0.40*uFar)));
   }
 #endif
 #if MM_BK169
