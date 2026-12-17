@@ -6209,6 +6209,7 @@ float gHzW = 0.5, gHzW2 = 0.5;   // (round 47 graft: hzWither's two taps, handed
    mean), lip the lit upper-left margin; gTf101Pk the pocket, gTf101Tw a twig
    end in it, gTf101H the front cluster's hash, gTf101D its dome (relief). */
 float gTf101Pk = 0.0, gTf101Tw = 0.0, gTf101H = 0.5, gTf101D = 0.0;
+float gLf165x = 1.0;   // (165x B: the leaf's own light here, 1 its mean -- yewTuft101, for main's lift and the cap)
 #define TF101K 0.77
 /* ROUND 61 REPAIR 102: A MASS UNDER THE LEAF. Both repair-101 judges: the
    clusters were one size from the nearest wall to the farthest and lay
@@ -6262,7 +6263,10 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
    the leaf's; the cluster's outline past CB165W of its radius cut to its
    leaves, the pocket it opens PB165W greener so no near-black is added; all of
    it fading in from 2 to 4 px, so nothing far away sparkles.
-   Its colours -- the rust, the withered, the green -- are the cluster's still */
+   Its colours -- the rust, the withered, the green -- are the cluster's still.
+   (ROUND 61 REPAIR 165x B: a leaf's bright edge 2.4 px wide and 0.40, from
+   1.6 and 0.48: at 1.6 only a tip's last pixel held it, and 165w's judges
+   saw specks; the same light is a leaf's edge two or three pixels long now) */
 #define FS165W 2.30
 #define LA165W 7.5
 #define LB165W 0.36
@@ -6285,7 +6289,7 @@ vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
     float uk = dot(rk, dk)/Lk, sk = dk.x*rk.y - dk.y*rk.x;
     float ek = 0.30*Lk*4.0*uk*(1.0 - uk)*(1.40 - 0.80*min(uk, 1.0)) - abs(sk);
     float nk = clamp(0.8*sk, -1.0, 1.0)*dot(vec2(-dk.y, dk.x), ld);
-    float lk = (0.60 + 0.50*hj)*(0.55 + 0.35*uk + 0.40*nk + 0.48*clamp(1.6 - ek, 0.0, 1.0)*max(nk, 0.0));
+    float lk = (0.60 + 0.50*hj)*(0.55 + 0.35*uk + 0.40*nk + 0.40*clamp(2.4 - ek, 0.0, 1.0)*max(nk, 0.0));
     float cv = clamp(ek + 0.5, 0.0, 1.0);
     o = mix(vec3(o.x, o.y*(1.0 - 0.80*clamp(ek + 1.8, 0.0, 1.0)), o.z), vec3(1.0, lk, hk), cv);
   }
@@ -6293,7 +6297,7 @@ vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
 }
 float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   lip = 0.0;
-  gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0; gTf106P = 0.0; gTf106E = 0.0;
+  gTf101Pk = 0.0; gTf101Tw = 0.0; gTf101H = 0.5; gTf101D = 0.0; gTf106P = 0.0; gTf106E = 0.0; gLf165x = 1.0;
   /* (repair 102: g, the clusters' size here -- larger on a near face, in
      proportion to its depth, so the eye reads the wall receding) */
   float g = gTf102G;
@@ -6394,6 +6398,7 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   v *= mix(1.0, max(lf165w.x, clamp((CB165W - frr)*6.0, 0.0, 1.0)), fl165w);
   tn *= mix(1.0, mix(GL165W, UL165W + VL165W*lf165w.y, lf165w.x), fl165w);
   li *= mix(1.0, mix(0.6, LL165W*lf165w.y, lf165w.x), fl165w);
+  gLf165x = mix(1.0, 0.44 + 1.62*lf165w.y, fl165w*lf165w.x*v);
   tn = mix(0.30*(1.0 + 0.40*mh)*(1.0 + PB165W*fl165w), tn, v);   // a pocket (deeper in a hollow, shallower on a swell)
   /* a twig end: a short stub out from under the nearest cluster, down and
      out from its lower margin, one in three -- only a pocket shows it */
@@ -6432,9 +6437,9 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
   /* (round 31 graft: the swell a little gentler -- at 1.5 a long fall of
      the noise read as a dark blotch on the lit back wall, judges 1 and 2) */
   float massT = clamp(0.94 + 0.55*rise0 + 0.10*(m0 - 0.45), 0.84, 1.10);   // (round 41: flatter, clipped)
-  float l1 = mmLod(0.085, px), l2 = mmLod(0.032, px);
-  float i1 = 0.5, i2 = 0.5;
-  vec2 o1 = vec2(0.0), o2;
+  float l1 = mmLod(0.085, px);
+  float i1 = 0.5;
+  vec2 o1 = vec2(0.0);
   float a = 0.3;
   if (l1 > 0.001) {
     vec2 pr = vec2(pw.x*0.91 - pw.y*0.41, pw.x*0.41 + pw.y*0.91);
@@ -6448,27 +6453,25 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
   /* (...and each spray LIT from above: its upper leaves take the sky, its
      underside in the shade of the spray over it -- leaf hanging in tiers) */
   float s1 = smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*(0.74 + 0.46*clamp(o1.y*2.6 + 0.45, 0.0, 1.0));
-  float s2 = 1.0, b = 0.0;
-  if (l2 > 0.001) {
-    b = wLobes(vec2(pw.x*0.80 + pw.y*0.60, -pw.x*0.60 + pw.y*0.80)/0.032, 0.95, sd + 7.3, i2, o2);
-    s2 = smoothstep(-0.10, 0.28, b)*(0.82 + 0.36*i2);
-  }
+  /* (165x B: the fine leaf, 32 mm, went here: 165w's drawn leaves stand where
+     it did, and its slots pay for theirs in the foot and the cap) */
   /* (round 41 graft, J2 on the Deck's fight: "the hedges go grey-milky" at
      1280. Where the shoots are under a few pixels this was their tone's
      fallback, 0.84 x 1.0 -- a stop over the drawn shoots' own mean -- so
-     the smaller the frame, the paler the yew. The fallback is their mean) */
+     the smaller the frame, the paler the yew. The fallback is their mean;
+     165x B: it is all there is of them now) */
   lit = clamp(0.30 + 4.0*rise0, 0.0, 1.0) * mix(0.8, 0.55 + 0.55*s1, l1);
   /* (the leaf clusters, yewTuft101 -- below -- taken first, for repair
      106: on a big cluster's cut face the sprays are cut too, each a flat
      facet between its seams, not a floret lit on its own top (the
      cauliflower): over the face, gTf106P, the facet's own top-lit ramp, o1,
-     goes to its mean; its seams, its value and the fine leaf, s2, stay)
+     goes to its mean; its seams and its value stay)
      (repair 106b: half way -- both repair-106 judges asked for leaf inside
      the plates, "flat-filled with no internal leaf texture") */
   float tfLip;
   float tuft = yewTuft101(p, px, sd, (0.30 - a)*0.35*l1, tfLip);
   s1 = mix(s1, smoothstep(-0.10, 0.30, a)*(0.80 + 0.40*i1)*0.97, 0.5*gTf106P);
-  tone = massT * mix(0.74, 0.52 + 0.52*s1, l1) * mix(0.92, 0.70 + 0.38*s2, l2);
+  tone = massT * mix(0.74, 0.52 + 0.52*s1, l1) * 0.92;
   /* ROUND 34: THE LEAF MASS (both survey-5 judges: "flat noise-textured
      slabs"). Under the shoots a grown-out yew is clumps a stride across,
      each a swell of leaf lit on its upper face by the moon and creased dark
@@ -6497,7 +6500,7 @@ float yewClipF(vec2 p, float px, float sd, out float tone, out float lit, out fl
   gYewClW = 0.55*smoothstep(0.88, 0.95, fract(gTf101H*7.31 + 0.13))*(1.0 - gTf101Pk);
   gYewCH = gTf101H;
   cidOut = n0;     // (the broad patch is the mass's own swell: no tap of its own)
-  return (m0 - 0.45)*0.10 + a*0.022*l1 + b*0.008*l2 + 0.004*gTf101D;
+  return (m0 - 0.45)*0.10 + a*0.022*l1 + 0.004*gTf101D;
 }
 float yewFace(vec2 p, float px, float sd, out float tone, out float lit){
   float cid;
@@ -7223,6 +7226,8 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      sky blended into it -- the court's niches read as pale lavender panels */
   h = mix(h, max(h, 0.92), hedge*(1.0 - corr));
   gWLit *= 1.0 - gapY;
+  // (165x B: and a side hedge's top three pixels are its leaves' own points, the sky between them)
+  gWDisc = max(gWDisc, (1.0 - far)*step(max(tD106, 12.0*(top - q.y)), 3.0)*step(0.5, gTf101Pk));
   /* THE SHEARED EDGE: the last hand of the crown takes the moon along its
      cut -- broken by the sprays and by the dead patches, never a line */
   /* (round 31 graft: a hand deeper and brighter -- the clipped shoulder
@@ -7234,7 +7239,11 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   /* (round 61 repair 101: and a LIP -- the last few centimetres of the cut
      take the moon hardest, the hard sheared edge the judges asked for, on
      the edge itself and following its bumps, never across the face) */
-  gHedgeEdge = hedge*(1.0 - inGap)*(smoothstep(topB - 0.26, topB - 0.04, q.y) + 0.55*smoothstep(topB - 0.065, topB - 0.020, q.y)*step(q.y, topB + 0.01))*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov));
+  /* (ROUND 61 REPAIR 165x B: THE CAP IN LEAF. 165w's judges: "a pale
+     scalloped trim". The light along the cut falls leaf by leaf now, as each
+     takes it (gLf165x), and hardly at all in the gaps; 1.22 of it, so the
+     cap is as bright as it was) */
+  gHedgeEdge = hedge*(1.0 - inGap)*(smoothstep(topB - 0.26, topB - 0.04, q.y) + 0.55*smoothstep(topB - 0.065, topB - 0.020, q.y)*step(q.y, topB + 0.01))*(0.70 + 0.30*lit)*(1.0 - gapY)*(1.0 - step(0.002, ragSpr)*step(topB, q.y))*(1.0 - deadW*(1.0 - cov))*mix(0.2, gLf165x, 1.0 - 0.8*gTf101Pk)*1.22;
   gWLit *= 1.0 - 0.75*deadW*(1.0 - cov);    // (round 43 graft: the dead stems are wood, not a lit crown)
   gWLit += gHedgeEdge*1.3;
   gCol = yew;
@@ -18463,7 +18472,9 @@ void main(){
     col += alb * solidH * (faceC*(0.10 + 0.42*max(nrm.y, 0.0))*mix(1.0, 0.35 + 0.95*gHedgeLeaf, gHedgeAmt)
                            + moonH*2.2*gWLit) * uGain;
     /* (round 29: the sheared edge, crisp, in the moon's own light) */
-    col += mix(moonH, vec3(0.46, 0.56, 0.42), 0.5) * 0.075 * gHedgeEdge * uGain;
+    /* (165x B: seven tenths of it in the leaf's own hue at the same light --
+       the cap was a pale grey band along the top of a green hedge) */
+    col += mix(mix(moonH, vec3(0.46, 0.56, 0.42), 0.5), alb*(0.62/max(mmLum(alb), 1e-4)), 0.7) * 0.075 * gHedgeEdge * uGain;
     /* (round 61 repair 106c: THE POCKETS HOLD GREEN. Both repair-106b
        judges: "the gaps between clumps fall to pure black", the lower half
        of the near walls "a black mass" -- each pocket wanted "a deep
@@ -18521,6 +18532,15 @@ void main(){
        clusters' upper faces at 3.05 as 112b set them) */
     float s112b = smoothstep(0.30, 0.85, gHz112T);
     col += h106 * uGain * 0.0122 * gHz106F * gHz106c * e106*e106 * mix(1.0 + 1.3*s112b, 0.90 + 2.15*s112b, step(0.5, uFar));
+    /* ROUND 61 REPAIR 165x B: THE LOWER THIRD IN THE SAME LEAF. 165w's
+       judges: the side hedges' foot "flat dark shapes" under a leafy upper
+       half. The leaves are in its albedo, but no lamp reaches down there and
+       the lift above sets nearly all of it to one green. So where the lift
+       works (e106) the pixel takes its leaf's own light after it, edge,
+       midrib and the dark between two (gLf165x, about 1 on the mean): the
+       upper part's drawing in the foot's low light, its rust and its green
+       as they were, and nothing at all where a lamp reaches. */
+    col *= mix(1.0, gLf165x, min(1.5*e106, 1.0)*gHz106c);
     /* (round 61 repair 106c: THE LAST FRINGES. Both repair-106b judges:
        single red, blue and magenta pixels on the clump edges, against the
        sky along the wall tops and round the withered clumps, and a thin
