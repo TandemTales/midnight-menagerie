@@ -2339,6 +2339,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
 vec2 gVi167 = vec2(0.0);           // (repair 167p B: the vine's coverage, and what is drawn dark in it)
+float gBo167 = 0.0;                // (repair 167p D: an eye-bolt's bore)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
 vec4 gBk167 = vec4(0.0);          // (repair 167n C: a replaced brick's or a mossed one's hue, at a value of one, and its coverage)
 vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen -- 167m C: under the courses, minus 2.7 times the wall's foot's)
@@ -2696,6 +2697,7 @@ float subjVine(vec2 q, float dqm, out float occ){
   float eye167 = clamp(1.1 - abs(eR167 - 1.8 - 0.6*hE167), 0.0, 1.0)*bd167;
   float eC167 = clamp(abs(pX167)/max(gAAx, 1e-4) - 0.8, 0.0, 1.0);   // (the ring's side arcs, for its catch)
   std *= 1.0 - eye167;
+  gBo167 = clamp(0.8 + 0.6*hE167 - eR167, 0.0, 1.0)*bd167;   // (repair 167p D: its bore, dark: see main())
   /* (...and the standard's edge pixel either side, for its lit edge on the
      lamps' side) */
   float uP167 = (0.030 + 0.5*aa - abs(pX167))/max(gAAx, 1e-4);
@@ -2998,10 +3000,18 @@ float subjVine(vec2 q, float dqm, out float occ){
       float r = (0.088 + 0.062*hj)*vLs;
 #if MM_GH167 == 23
       r *= min(1.0 - 0.35*vDead, 0.50 + 0.60*eS167);   // (repair 167p A)
+      /* (repair 167p D: judges of 167n, "flat, same-size stamps". On the
+         bays trained to one tier, the barest of the brick, the leaves are of
+         three sizes, turned their own ways, some edge on -- narrowed by how
+         far off the midrib) */
+      float nw167 = step(vTiers, 1.5)*(1.0 - upV);
+      r *= 1.0 + nw167*(0.30*floor(hj*2.999) - 0.26);
+      a += nw167*(fract(hj*13.7) - 0.5)*1.6;
 #endif
       float ang = atan(lc.y, lc.x) - a;
       float dl = length(lc)*(1.0 + 0.20*cos(5.0*ang + 1.3))*(1.0 + 0.05*cos(10.0*ang));
 #if MM_GH167 == 23
+      dl += nw167*step(0.62, fract(hj*7.7))*1.1*abs(lc.x*sin(a) - lc.y*cos(a));
       float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - dS167)
 #else
       float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - vDead)
@@ -3227,6 +3237,7 @@ float subjVine(vec2 q, float dqm, out float occ){
     float dW167 = mix(0.45, 1.0, vDeadW)*(1.0 - upV)*(1.0 - leaf)*(1.0 - bunch);   // (167o A: and a living trunk's, at under half of it)
     float cv167 = 1.0 - clamp(leaf + bunch + wood + tb167, 0.0, 1.0);
     eye167 *= cv167;
+    gBo167 *= cv167;
     pE167.xy = pE167.xy*cv167 + eye167*eC167*sP167*(1.25 + 1.5*hE167)
               + clamp(1.0 - abs(uT167 - 0.5), 0.0, 1.0)*trunk*dW167*(vec2(step(0.0, tx), step(tx, 0.0))*1.45 - 0.45);   // (167o A: and its side away from them a dark one, in the wood)
     pE167.z = 1.3*tb167*step(ut167, -0.5)*clamp(1.4 - ed167.x, 0.0, 1.0)
@@ -19777,6 +19788,7 @@ void main(){
        the warm one: the room's cool key has none), and away from them it is
        as it was -- added, never a falloff) */
     col += eG167*vec3(0.440, 0.285, 0.120)*min(gGr167.x, gGr167.y)*smoothstep(0.22, 0.60, eG167.r - eG167.b)*uGain*wDraw;
+    col *= 1.0 - gBo167*clamp(1.0 - 0.05/mmLum(col), 0.0, 1.0);   // (repair 167p D: the bolts' bores, dark where the lamps burned them out)
 #endif
   }
 #endif
