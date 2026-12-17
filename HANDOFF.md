@@ -1269,7 +1269,6 @@ python tools/devserver.py 8777
 |---|---|
 | `python tools/shot.py <name> [--scene s] [--wait n] [--steps ...] [--strip N]` | Screenshots and drives the real game. Prints fps **and the GL renderer**, flags software rasterisation. Writes `shots/<name>.state.json` with console errors. **Read its docstring.** |
 | `python tools/entryprof.py --goto <scene> [--watch cls]` | Blocked main-thread time on ONE scene entry. Samples every rAF and reports GAPS — an average cannot see a stall. `--goto` boots elsewhere, waits for the app to settle, then walks in, so the cost is attributable instead of buried in ~6 s of boot. |
-| `python tools/progress.py event/wave/piece ...` | Updates the live progress page |
 | `python tools/prep_assets.py` | Copies soundtrack + blueprint art into `game/assets/`, emits `audio/manifest.json` |
 | `python tools/prep_kid_art.py` | Kid portraits/thumbnails + 13 Companion portraits |
 | `python tools/prep_menu_art.py` | Keys the title wordmark's black to alpha, sizes the mansion plate |
