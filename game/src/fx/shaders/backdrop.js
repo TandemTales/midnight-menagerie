@@ -62530,7 +62530,33 @@ void main(){
      Backdrop.build -- keeps its outline and its reach, and its dark lets
      go as it nears the cap: the flags, their joints and the straw drawn
      inside it at a shaded value, never black) */
+  /* (ROUND 61 REPAIR 170h A -- 170g's judges, all four: the wash room's
+     basket shadow "starts below the basket and makes it look lifted off the
+     floor, the stool and bucket share one wide black smear"; it "does not
+     follow the stool's legs or the bucket's round foot". A SEATED pool: the
+     capped strength with a hundred on it, and two hundred for the stool with
+     its bucket, one drawing and one pool. It is as wide as the piece's own
+     foot and holds that width under it, square-shouldered where the house's
+     round pool drew in from both ends and left the tile lit there; deepest
+     along the foot's own line and letting go toward you in a hand. The pair's
+     one pool is cut in two: an oval under the seat that takes in its legs,
+     and a round foot's under the bucket, the tile lit between them) */
+  float seat170 = 0.0;
+  if (st > 119.5) { seat170 = st > 219.5 ? 2.0 : 1.0; st -= 100.0*seat170; }
   if (st > 19.5) { st -= 20.0; cp147 = floor(st)*0.01; st = fract(st)*10.0; }
+  if (seat170 > 0.5) {
+    float w7 = 1.0 + wob*0.10;
+    vec2 e7 = d;
+    float sq7 = e7.x*e7.x;
+    if (seat170 > 1.5) {
+      vec2 sA = (d - vec2(-0.515, -0.10))/vec2(0.470, 0.78), sB = (d - vec2(0.705, 0.18))/vec2(0.270, 0.85);
+      bool b7 = d.x > 0.22;
+      e7 = b7 ? sB : sA;
+      sq7 = e7.x*e7.x;
+    }
+    float r7 = length(vec2(sq7, e7.y))*w7;
+    a = (1.0 - smoothstep(0.30, 1.0, r7))*0.80 + (1.0 - smoothstep(0.10, 0.62, r7))*0.30;
+  }
   if (st > 9.5) {
     st -= 10.0;
     float rf = length(d) * (1.0 + wob*0.14);
