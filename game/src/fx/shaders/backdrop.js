@@ -21727,7 +21727,7 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
    row of them is straight; a clump to a cell) */
 vec2 r170Q(vec2 w){ return vec2(4.3*w.x + 1.7*w.y, 5.4*w.y - 1.5*w.x) + 0.30*sin(vec2(8.5, 7.5)*w.yx + vec2(0.6, 2.1)); }
 /* (ROUND 61 REPAIR 170g B: the straw's CLUMPS, each set by hand where it lies
-   -- four in the near drift, one by the basket, no two one size -- in
+   -- four in the near drift, two in the right one, no two one size -- in
    metres on the floor: how high a point stands in the one it belongs to, the
    crest 1 and the foot 0, below 0 between them; and how far round to its lit
    side it is, toward the lantern over the trough) */
@@ -21739,6 +21739,9 @@ vec2 r170K(vec2 w){
   K170( 0.52, 0.05, 0.32, 0.19)
   K170( 0.05,-0.13, 0.36, 0.15)
   K170(-0.98,-0.12, 0.40, 0.16)
+  K170( 2.66, 2.40, 0.56, 0.30)
+  K170( 3.08, 1.92, 0.50, 0.24)
+  K170( 2.56, 1.62, 0.28, 0.20)
   return b.x < -1.5 ? vec2(0.35, 0.0) : b;   // (and the straw anywhere else, as it lay)
 }
 #endif
@@ -28048,12 +28051,19 @@ void main(){
        outline swells in and out a stride at a time (swQ9); and the top's
        own stalks reach past its edge, over the crest and down over the lip,
        lit. */
-    float k9d = smoothstep(0.0055, 0.0080, mpp.x)*smoothstep(0.011, 0.015, mp);
+    float k9d = step(0.0056, mpp.x);
+    /* (ROUND 61 REPAIR 170g C -- 170f's judges 2 and 3: the right drift "short,
+       wiggly", "wormy and stair-stepped". A far heap's share ran up from 0
+       to 1 over the very rows the right drift lies in, and the cells its
+       stalks are laid in grew with it row by row, so every stalk was drawn
+       on a grid that bent under it. One or the other now; and its top not
+       looked for a heap's height down the screen, 2x2 block by block --
+       each stalk lies straight where it lies) */
     /* (ROUND 61 REPAIR 170e C -- 170c's judge 2: the right drift "ends in a
        hard straight lower edge". A far heap's outline in and out a hand at a
        time along the range, by two waves of no common period (a lattice of clumps broke it
        into islands): kR7, the right drift, not the heaps along the stalls) */
-    float kR7 = smoothstep(0.0070, 0.0085, mpp.x)*(1.0 - smoothstep(0.0150, 0.0180, mpp.x));
+    float kR7 = k9d*(1.0 - smoothstep(0.0150, 0.0180, mpp.x));
     float sQ9 = w.x/0.40, sR9 = w.y/0.30;
     float swQ9 = 0.6*mix(mmHash11(floor(sQ9)*4.27 + 0.3), mmHash11(floor(sQ9)*4.27 + 4.57), smoothstep(0.0, 1.0, fract(sQ9)))
                + 0.4*mix(mmHash11(floor(sR9)*2.83 + 1.1), mmHash11(floor(sR9)*2.83 + 3.93), smoothstep(0.0, 1.0, fract(sR9)));
@@ -28187,7 +28197,7 @@ void main(){
          a bunch of crossing stalks, the lit ones over the darker under them,
          not a lit plate: tz9, the floor between the near drift and the far
          heaps, where the tuft lies) */
-      float tz9 = (1.0 - k9d)*smoothstep(0.0050, 0.0060, mpp.x);
+      const float tz9 = 0.0;   // (170g C: near or far, and no band between them)
       /* the stalks matted in it, packed every way, two layers */
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
@@ -28248,7 +28258,7 @@ void main(){
            block's slopes, came and went block by block, and every stalk
            over it broke into steps a few pixels apart -- the zigzag
            "chevrons") */
-        vec2 wS9 = w - top9*(1.0 - nrK9)*hS9*vec2(dwX9.y, dwY9.y);
+        vec2 wS9 = w - top9*(1.0 - nrK9)*(1.0 - kR7)*hS9*vec2(dwX9.y, dwY9.y);
         float iDt9 = 1.0/(abs(dt9) > 1e-12 ? dt9 : 1e-12);
         /* (109d: a metre on the floor in pixels -- on a far heap from the
            plane's own slopes; elsewhere one size, the larger, as it was) */
@@ -28283,7 +28293,7 @@ void main(){
         /* (ROUND 61 REPAIR 170f B: the near drift laid twice as deep -- three
            layers under and three on top, the same loop run on -- so its
            stalks lie over one another and the gaps are small) */
-        float nR7 = step(0.5, nrK9);   // (170g B: one more layer, on the crests)
+        float nR7 = step(0.5, max(nrK9, kR7));   // (170g C: the right drift the same layers; one more on the crests)
         for (int l = 0; l < 3 + int(nR7*4.0); l++){
           float lY = max(float(l) - 2.0*nR7, 0.0), lT = min(lY, 1.0), l2 = step(1.5, lY);   // (133b A: layer 2 a top layer in all but its cells and where it lies)
           /* (ROUND 61 REPAIR 133 A -- both of survey 37's weakest-judges and
@@ -28300,7 +28310,7 @@ void main(){
           float cs = mix(mix(0.060 + lT*0.055, 0.076, l2), mix(0.098 - lT*0.022, 0.135, l2), k9d)*(1.0 + lT*cK7);   // (147 A: the near drift's top stalks long -- in cells their size they were grains)
           float kc9 = step(0.5, k9d)*step(0.5, max(top9, lT*pB9));
           vec2 csv = cs*vec2(1.0 + 0.7*kc9, 1.0);
-          vec2 wL9 = wS9 - lT*pB9*hS9*vec2(dwX9.y, dwY9.y);
+          vec2 wL9 = wS9 - lT*pB9*(1.0 - kR7)*hS9*vec2(dwX9.y, dwY9.y);
           vec2 g = wL9/csv + float(l)*3.7;
           /* ---- ROUND 61 REPAIR 147c A: THE NEAR DRIFT'S STALKS EACH THEIR OWN --
              Both of 147b's judges: "many stalks are the same short capsule
@@ -28421,7 +28431,7 @@ void main(){
              way; and at its fringe one stray in two BENT once, at its own
              point, its own way -- two straight runs, never a zigzag) */
           float bn7 = nrK9*sy9*step(0.50, fract(h3*4.31 + hh.x*1.90));
-          float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*(0.09 + 0.22*sy9 - 0.03*(1.0 - k9d) + (0.06 + 0.20*step(0.80, fract(h3*17.3)))*nrK9*(1.0 - sy9))*(Lp + Lm)*(1.0 - sa*sa)*(1.0 - bn7);
+          float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*(0.09 + 0.22*sy9 - 0.03*(1.0 - k9d) + (0.06 + 0.20*step(0.80, fract(h3*17.3)))*nrK9*(1.0 - sy9) - 0.07*kR7)*(Lp + Lm)*(1.0 - sa*sa)*(1.0 - bn7);
           pc -= bn7*(2.0*step(0.5, fract(hh.y*3.30)) - 1.0)*(0.30 + 0.25*fract(h3*2.70))*max(tt - mix(-Lm, Lp, 0.35 + 0.30*fract(h3*6.10)), 0.0);
           /* (147c A: and each near-drift stalk its own width -- about one in
              four hair-fine, one in eight twice the width, the long ones a
@@ -28570,8 +28580,8 @@ void main(){
         float tV7 = fract(stT*7.3), tH7 = fract(stT*11.7);
         /* (170g B: three hues -- gold, a paler straw, a brown -- and the light
            a stalk's place in its clump gives it) */
-        vec3 tp7 = (tH7 < 0.45 ? vec3(1.22, 0.98, 0.56) : (tH7 < 0.75 ? vec3(1.12, 1.01, 0.72) : vec3(0.96, 0.73, 0.46)))*(2.50 + 2.2*tV7*tV7)*(0.26 + 1.86*stH);
-        vec3 nb7 = mix(um7*0.19, mix(um7*vec3(0.95, 1.03, 1.06)*(0.80 + 0.70*stT)*(0.48 + 1.30*stH), vec3(mmLum(hay))*tp7, stTop)*(0.62 + 0.62*eL7), stk);
+        vec3 tp7 = (tH7 < 0.45 ? vec3(1.22, 0.98, 0.56) : (tH7 < 0.75 ? vec3(1.12, 1.01, 0.72) : vec3(0.96, 0.73, 0.46)))*(2.50 + 2.2*tV7*tV7)*(0.26 + 1.86*stH)*(1.0 - 0.22*kR7);
+        vec3 nb7 = mix(um7*(0.19 - 0.05*kR7), mix(um7*vec3(0.95, 1.03, 1.06)*(0.80 + 0.70*stT)*(0.48 + 1.30*stH), vec3(mmLum(hay))*tp7, stTop)*(0.62 + 0.62*eL7), stk);
         mass = mix(mass, nb7*(1.0 - 0.62*shT9*stk), max(nrK9*(1.0 - max(hol7, rng7)), 0.85*kR7));
       }
       /* (and the crest's own skyline, its outer pixel or two, cream and a
