@@ -63,6 +63,29 @@ const FLOOR_FRONT = 15;      // how far the floor reaches toward/behind the came
 const FOOT_WINGS = { lampworks: 1, kitchens: 1, bathhouse: 1, hedge: 1, pumpkin: 1, crypt: 1 };
 /* gkDraw's mirror, as the shader takes it: mmHash11(seed*3.71 + 1.3) < 0.5 */
 function mmHash11(p) { p = (p * 0.1031) % 1; if (p < 0) p += 1; p *= p + 33.33; p *= p + p; return p % 1; }
+/* ROUND 61 REPAIR 170g A: THE WASH ROOM'S SMALL PROPS SEATED (170f's judges,
+   all four: the basket, the stool and the bucket "sit on the floor with
+   almost nothing under them"; the centre tub's feet "on lit floor with no
+   shadow"; and of the pool they had before, "a hard black oval set off to the
+   right of the stool, joined to no leg"). The four pools the house already
+   lays under those pieces, each brought onto the feet that are drawn -- the
+   basket stands to one side of its quad, its bowl on the other -- no longer
+   than they reach, and let go deeper (its own cap) with the tile still read
+   in it; its throw held short, so the dark is at the feet and not a pace in
+   front of them, and the tile there is in the light again. The trough's the
+   same the other way: it stood in three pools' shade, at 9 of 255, and is
+   given less of its own. dx, dz, w, d in metres, k the strength, cap, and
+   how much of its throw it keeps. Null for every other piece */
+function seat170(p) {
+  if (p.hang || p.z < -2.6) return null;
+  const sd = p.seed || 0, w = p.w;
+  if (p.shape === 42) return Math.abs(p.x) < 1 ? { dx: 0.03 * w, dz: -0.02, w: 0.93 * w, d: 0.52 * w, k: 2.2, cap: 0.86, t: 0.35 } : null;
+  if (p.shape !== 40) return null;
+  if (sd < 40) return { dx: (mmHash11(sd * 4.1 + 0.3) < 0.5 ? 0.167 : -0.167) * w, dz: 0, w: 0.88 * w, d: 0.49 * w, k: 2.1, cap: 0.88, t: 0.4 };
+  if (sd > 80) return { dx: 0.02, dz: 0.01, w: 1.5 * w, d: 0.35 * w, k: 2.1, cap: 0.82, t: 0.2 };
+  if (sd > 61 && sd < 70) return { dx: 0.01, dz: -0.02, w: 0.92 * w, d: 0.26 * w, k: 1.7, cap: 0.50, t: 0.4 };
+  return null;
+}
 function gkMir(seed) { return mmHash11(seed * 3.71 + 1.3) < 0.5 ? -1 : 1; }
 function footOf(region, p) {
   if (!FOOT_WINGS[region] || p.hang) return null;
@@ -3203,7 +3226,14 @@ export class Backdrop {
            already are (147 B): its outline, its reach and its dark at the
            foot kept, its deepest let go short of black, so the flags, the
            tiles and their joints are read in it. Nothing lit, nothing cast) */
-        else if (pal.regionKey === 'kennels' && st2[i] < 9.5) st2[i] = 20 + (pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
+        else if (pal.regionKey === 'kennels' && st2[i] < 9.5) {
+          const se = pal.floorK === 7 ? seat170(p) : null;   // (170g A: the wash room's small props, each in its own)
+          if (se) {
+            so2[i * 3 + 0] = p.x + se.dx; so2[i * 3 + 2] = p.z + se.dz;
+            ss2[i * 2 + 0] = se.w; ss2[i * 2 + 1] = se.d; st2[i] = se.k; p.throwK = se.t;
+          }
+          st2[i] = 20 + (se ? Math.round(se.cap * 100) : pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
+        }
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
@@ -3669,7 +3699,7 @@ export class Backdrop {
       const over = Math.max(best.pos.y - (p.y || 0) - h * 0.8, 0.35);
       /* ...and never more than 1.1 m: a throw is the cue that the thing stands
          in the lamp's light, not a second lamp-shaped dark on the floor */
-      const L = Math.min(1.1, Math.min(1.5 * h, Math.max(0.35 * h, h * dxz / over)) * Math.min(1, 0.45 + bw));
+      const L = Math.min(1.1, Math.min(1.5 * h, Math.max(0.35 * h, h * dxz / over)) * Math.min(1, 0.45 + bw)) * (p.throwK ?? 1);   // (170g A: throwK, seat170's)
       ca[i * 2] = dx * L; ca[i * 2 + 1] = dz * L;
     }
     this._shdCast.needsUpdate = true;
