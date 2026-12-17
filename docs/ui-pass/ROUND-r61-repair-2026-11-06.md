@@ -7714,3 +7714,32 @@ Budget: props 8282 -> 8390 slots, 54 temps, **link x1.030 of TIP's over 28 paire
 - TOBY's side a shade dull now (judges 1, 3 and 4).
 
 **Merged as `646b757b`**, and verified there: link-queue 104 variants, 0 failures; room-mood 340/0; kennels 69/0; grounding PASS; steam-deck 6/0; both rooms 0 px against the judged captures; foyer and the Heart's hearth 0 px against the last tip.
+
+## Repair 167q: the vinery's floor drawn tile to every edge, the dark vine runs green leaves and violet grapes, the pink off the wood (4-0 over four judges, net margin 8; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167q.md`, from 167p's judges. Branch `ui/r61-repair167q`, three commits on `f04232d1`, in the greenhouse's wall and floor programs in `game/src/fx/shaders/backdrop.js` and in `game/src/fx/backdrop.js`. No new variant, no new noise tap.
+- **A, fringes and burnt wood (`eac0ca88`):** the pink fringe is now **proved to be the grade's lens aberration**: with `uAberration` at 0 the counts fall 155 -> 19 and 252 -> 99 (the 99 are wires, pink brick and grapes). The grade is untouched; the wood's lit face stops at its own straw and the underside steps over 2 px, so there is less for it to split.
+- **B, the black floor (`c23596ed`):** the beds' and stands' ground pools stacked past black, the same cause as the kennels' and the graveyard's. This room's are capped, and the unlit tiles raised by their own hue with dark joints.
+- **C, the dark runs (`b2f506d6`):** a least colour for the leaves (bottle green, one in three with a lit lower edge) and the grapes (dark violet). The glass behind is untouched.
+- **D (side shoots) and E (rough bark) were built and dropped for the link** (A-D +4.4%, A-E +6.3% by the median); the code is kept in `D:/UILOOP/s22out/ev167q/with-D-E/`.
+
+Measured, TIP -> 167q (actors and motes off):
+- **Fringe px:** stems 155 -> 30, right stocks 252 -> 127. The wood's means level or up; its brightest 2% 254,252,229 -> 252,240,172, still over the 225,195,145 asked.
+- **The floor, median RGB and share under 6:** left bed 4,5,3 -> 12,11,6, 44 -> 26%; middle beds 23,12,4 -> 34,19,7, 36 -> 20%; lower right 1,0,0 -> 13,8,3, 75 -> 21%. No floor pixel darker than TIP by more than 2.
+- **The dark leaves' median value:** 11 -> 36 and 8 -> 39.
+- **My own pair check:** the whole room's share under 4 .118 -> .062.
+- **Controls:** foyer 0 px, palm 0 px, conservatory its known 380 px flip.
+
+Budget: wall 3180 -> 3210 slots, link +2.0% by the median **but +5.6% (standard error 4.4) by the mean of ratios, past its +4% line**; the links jump between about 2 and 3 s at random, the ratio of mean seconds is +1.6%, and I accepted it. Floor 2982 -> 3017 slots, +1.4% by the median.
+
+**Paired blind, unprimed, four judges: 4-0, net margin 8** (by 2 from each). "The better version keeps a drawn, coloured dark: tiles, joints, puddles and leaves can still be read where the light runs out" (judge 3).
+
+**Named next:**
+- **the pots and planters hover, by all four:** the capped pools no longer seat the urn, the small fern pot and the planters; "the small pot has almost no shadow and looks pasted on" (judge 3).
+- **the lantern's post shows under the left planter, by all four:** "reads as propped on a peg" (judge 4).
+- **the fern cut by the right edge, by all four:** no pot in view.
+- **the cream planting in the centre beds, by all four:** "separate leaves, ink edges and green darks" (judge 3).
+- **the strip of floor at the wall's foot** still black (all four).
+- **the green runs** a little "like a strip of trim" (judge 2; judges 1, 3 and 4 say garland); the slab in the lower right corner a "pasted patch" (judge 4).
+
+**Merged as `21dff294`** (one conflict in `game/src/fx/backdrop.js`, where the kennels' seats and the vinery's caps are two branches of one chain: both stay), and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. The vinery is the branch's own picture but for 36 px (its known two-state spot by the plant stand is 35), palm and foyer 0 px, the conservatory its known 380 px flip, the Heart's hearth 0 px against the last tip, the hedge walk 86 px (its usual drift).
