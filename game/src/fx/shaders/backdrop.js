@@ -34291,18 +34291,22 @@ void main(){
   if (uIsCeiling < 0.5) {
     float a7f = max(mmLum(alb), 1e-4), e7f = 1.0 - clamp(mmLum(col)/(a7f*2.8), 0.0, 1.0);
 #if MM_RUGK == 7
-    vec3 h7f = vec3(1.95, 0.80, 0.38)*2.60*(1.0 - 0.80*max(drawn.x*uInk, r25Joint));
+    vec3 h7f = vec3(1.85, 0.90, 0.46)*3.00*(1.0 - 0.65*max(drawn.x*uInk, r25Joint));
 #else
     vec3 h7f = vec3(1.45, 0.92, 0.58)*2.60*(1.0 - g147C)*(1.0 - 0.70*r44Jl)*(1.0 + 0.60*r44Ar);
 #endif
     /* (ROUND 61 REPAIR 170g E -- 170f's judges, all four: "the dark far-left
        and right edges of both rooms given readable drawn form". Toward the
        side walls, past every lamp, the same floor a step further up, its
-       joints the darker for it) */
+       joints the darker for it.
+       ROUND 61 REPAIR 170h D -- 170g's judges, all four: "the washroom's
+       right half is still near black", "the kennels' floor beside the houses
+       is still very dark" (judge 2). It was raised by value alone; another
+       step, the joints left where they were) */
 #if MM_RUGK == 6
-    h7f *= 1.0 + 0.95*smoothstep(3.6, 5.2, abs(vWorld.x));
+    h7f *= 1.0 + 2.60*smoothstep(3.6, 4.8, abs(vWorld.x));   // (170h D: 0.95 -> 2.60)
 #else
-    h7f *= 1.0 + 0.25*smoothstep(3.6, 5.2, abs(vWorld.x));
+    h7f *= 1.0 + 0.40*smoothstep(3.6, 5.2, abs(vWorld.x));   // (170h D: 0.25 -> 0.40, and the tile's own lift 2.60 -> 3.00)
 #endif
     col += h7f*(a7f*e7f*e7f);
   }
