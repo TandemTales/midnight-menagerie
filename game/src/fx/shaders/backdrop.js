@@ -22736,7 +22736,7 @@ void main(){
             /* (171l A: z on a root how far the moon lights its top -- as the
                trunk's own side there does where it leaves it, its own from a
                step out on) */
-            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 2.8 + 3.3*sz : mix(v.x > 0.0 ? 0.65 : 0.10, 0.34, clamp(2.6*a - 0.9, 0.0, 1.0)));
+            r171eX = vec3(sP/max(hwP, 1e-4), dot(vec2(cs.x*nF.x - cs.y*nF.y, cs.y*nF.x + cs.x*nF.y), vec2(0.30, 0.95)), bC ? 5.2 + 0.8*sz : mix(v.x > 0.0 ? 0.65 : 0.10, 0.34, clamp(2.6*a - 0.9, 0.0, 1.0)));
             if (bC) r171eX.y = clamp(40.0*dR, 0.0, 1.0);   // (...and y on the trunk 0 where a root stands behind its edge: no keyline between the two)
             /* (171h B: and it DIVES: its end gone under for good over its last
                seventh -- 171l A: and only there; the dive half way along each
@@ -22875,17 +22875,17 @@ void main(){
              which way out they lie -- smooth, by its own hash, never noise;
              three to five, as its size gives it; each fainter where the cut
              is seen so slantwise that they crowd, or they would dim it) */
-          /* (ROUND 61 REPAIR 171l B -- 171k's judges: "two or three clean ovals
-             like a target", "the innermost ring is still a small rectangle,
-             the ring gaps line up at the back"; "finer uneven rings, radial
-             cracks". Twice as many, nested round a pith that lies off the
-             cut's middle, the innermost its own small oval; close together in
-             some years and wide in others; each thinning out and broken on a
-             side of its own, a golden turn from the last one's; and where they
-             crowd under two pixels, fading, never a moire) */
-          vec2 hq171 = r171fQ/0.27 - 0.20*(1.0 - rr)*vec2(cos(6.283*r171iN), sin(6.283*r171iN));
-          float rg = length(hq171)*(1.0 + 0.05*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
-          float ug171 = r171eX.z*rg + 0.32*sin(1.9*r171eX.z*rg + 6.283*r171iN) + 0.25;
+          /* (ROUND 61 REPAIR 171m C -- 171l's judges, all four: "the rings are
+             broken and muddled", "clean, even rings and a clear heart, without
+             the split or doubled centre". Five or six rings, each a whole oval
+             broken once at most, a golden turn from the last one's break;
+             their spacing even to a fifth; the first filled, one small dark
+             heart all but in the middle. The split was its wobble and its
+             shifted pith, read off which way out a pixel lies from the cut's
+             middle: both go to nothing there now) */
+          vec2 hq171 = r171fQ/0.27 - 0.08*(1.0 - rr)*vec2(r171iN - 0.5, 0.5);
+          float rg = length(hq171)*(1.0 + 0.04*rr*sin(dn.x*3.1 + dn.y*2.3 + 6.283*r171iN));
+          float ug171 = r171eX.z*rg; ug171 += 0.10*sin(2.3*ug171 + 6.283*r171iN);
           float gi171 = floor(ug171);
           /* (ROUND 61 REPAIR 171g D -- 171f's judges: "a flat ochre",
              "warm, evenly lit tan reads as pasted on", "take the same cold
@@ -22904,14 +22904,11 @@ void main(){
              out to the lit rim) */
           float rs171 = 1.0/max(fwidth(ug171), 1e-3);   // (171j B: pixels from ring to ring)
           float gb171 = dot(dn, vec2(cos(2.4*gi171 + 9.0*r171iN), sin(2.4*gi171 + 9.0*r171iN)));   // (which way round its break lies)
-          float ck171 = mod(floor(ka) - floor(16.0*r171iN), 16.0);   // (171l B: the cut's three checks, by their sixteenth)
-          vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0494, 0.0395, 0.0265), smoothstep(0.30, 0.75, rr))
-                    *1.15*mix(vec3(1.0), vec3(0.30, 0.235, 0.18), max(clamp(min(1.25, 0.70*rs171 - 0.10) - 1.4*abs(fract(ug171) - 0.5)*rs171, 0.0, 1.0)*clamp(5.6 - 5.6*gb171, 0.0, 1.0)*(0.70 + 0.30*fract(gi171*0.618 + r171iN)),
-                    /* (171j B: and its CHECKS -- a fine dark crack straight out
-                       from the pith, opening a little as it goes -- 171l B:
-                       three, at uneven turns, the first nearly to the bark,
-                       the others half and two thirds of the way) */
-                         step(rr, ck171 < 0.5 ? 0.90 : (ck171 == 5.0 ? 0.52 : (ck171 == 11.0 ? 0.68 : 0.0)))*clamp(0.42 + 0.75*rr - abs(fract(ka) - 0.5 + 0.10*sin(9.0*rr + 5.0*r171iN))*0.39*qL/fwQ, 0.0, 1.0)));
+          vec3 topC = mix(vec3(0.0396, 0.0252, 0.0134), vec3(0.0494, 0.0395, 0.0265), clamp(1.6*rr - 0.35, 0.0, 1.0))
+                    *1.15*mix(vec3(1.0), vec3(0.30, 0.235, 0.18), min(1.0, max(clamp(min(1.25, 0.70*rs171 - 0.10) - 1.4*(ug171 < 0.5 ? 0.0 : abs(fract(ug171) - 0.5))*rs171, 0.0, 1.0)*step(gb171, 0.95 + step(gi171, 0.5))*(1.0 - 0.04*min(gi171, 8.0)),
+                    /* (171j B: and its CHECK -- a fine dark crack straight out
+                       from the pith, opening a little as it goes) */
+                         step(abs(rr - 0.5), 0.40)*step(abs(floor(ka) - floor(16.0*r171iN)), 0.5)*clamp(0.42 + 0.75*rr - abs(fract(ka) - 0.5 + 0.10*sin(9.0*rr + 5.0*r171iN))*0.39*qL/fwQ, 0.0, 1.0))));
           /* (its bark in strips: furrows up it, unevenly spaced and each its
              own width, the strips between them each their own value; moss in
              a few of them low on its moon side) */
