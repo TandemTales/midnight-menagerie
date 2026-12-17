@@ -2344,7 +2344,21 @@ vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage,
 /* (repair 167n, the link: the vinery's three-octave noise -- common.js's,
    its octaves' count read off uGain (over zero in every room, so always
    three), which the compiler cannot unroll: 147i's way. The same taps,
-   and the corners hashed as they were: four at a time moved 675 px) */
+   and the corners' hashes to the bit: four at a time with the dot written
+   out moved 675 px, so noise167 below keeps the dot) */
+/* (repair 167p, the link: what the corners share -- their two cells each
+   way, scaled and wrapped -- is worked once, and each corner's dot is taken
+   as it was: the same bits, two fifths of the instructions) */
+float noise167(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f*f*(3.0-2.0*f);
+  vec4 c = fract(vec4(i, i + 1.0)*0.1031), r = c + 33.33;
+  vec4 d = vec4(dot(c.xyx, r.yxx), dot(c.zyz, r.yzz), dot(c.xwx, r.wxx), dot(c.zwz, r.wzz));
+  vec4 a = c.xzxz + d;
+  a = fract((a + (c.yyww + d))*a);
+  a.xy = mix(a.xz, a.yw, u.x);
+  return mix(a.x, a.y, u.y);
+}
+#define mmNoise noise167
 float mmFbm3V(vec2 p){
   float a = 0.55, s = 0.0;
   for (int i = 0; i < 3 + int(min(uGain, 0.0)); i++){ s += a*mmNoise(p); p = p*2.11 + vec2(4.2,9.1); a *= 0.5; }
@@ -2593,6 +2607,11 @@ float subjPalm(vec2 q, float cx, float far, float dqm, out float occ){
    vines, and the vines are trained on wires along it: so the growth is dark on
    pale, which is what reads at 34 px/m. Brick to a coping at 4.7 m, the
    glazing above it as every other room of the wing has. */
+#if MM_GH167 == 23
+/* (repair 167p, the link: common.js's mmHash11, four at a time -- the same
+   sums on the same numbers, a quarter of the instructions) */
+vec4 hash167(vec4 p){ p = fract(p*0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+#endif
 float subjVine(vec2 q, float dqm, out float occ){
   float aa = max(dqm*0.90, 0.008);
   const float WT = 4.70;
@@ -2720,10 +2739,16 @@ float subjVine(vec2 q, float dqm, out float occ){
   float vTiers = 2.0 + step(0.28, mmHash11(bi*3.37 + uSeed*0.7));
   float vReach = mix(1.10, 1.46, mmHash11(bi*2.13 + step(0.0, bx)*7.7 + uSeed));
 #endif
+#if MM_GH167 == 23
+  vec4 hP167 = hash167(bi*vec4(4.43, 6.61, 8.17, 2.77) + uSeed*vec4(2.3, 0.3, 1.3, 4.1));
+  vec4 hQ167 = hash167(bi*vec4(3.37, 2.13, 1.31, 9.23) + vec4(0.0, step(0.0, bx)*7.7, 0.0, 0.0) + uSeed*vec4(0.7, 1.0, 3.1, 1.0));
+  float vLeafP = mix(0.0, 0.20, hP167.x), vFruit = mix(0.18, 0.52, hP167.y), vPit = mix(0.23, 0.31, hP167.z), vLs;
+#else
   float vLeafP = mix(0.0, 0.20, mmHash11(bi*4.43 + uSeed*2.3));
   float vFruit = mix(0.18, 0.52, mmHash11(bi*6.61 + uSeed*0.3));
   float vPit = mix(0.23, 0.31, mmHash11(bi*8.17 + uSeed*1.3));             // its spur pitch
   float vLs = mix(0.86, 1.18, mmHash11(bi*2.77 + uSeed*4.1));              // its leaf size
+#endif
   float vBrown = 0.0;
 #if MM_R25W == 3
   /* ROUND 29 GRAFT, both judges on the vinery: "break the stamped repeat of
@@ -2736,11 +2761,21 @@ float subjVine(vec2 q, float dqm, out float occ){
   vDead = step(vbh, 0.10);
   vGone = step(0.10, vbh)*step(vbh, 0.15);
   vBrown = step(0.15, vbh)*step(vbh, 0.31);
+#if MM_GH167 == 23
+  vTiers = 1.0 + floor(hQ167.x*2.999);
+  vReach = mix(0.55, 1.46, hQ167.y);
+  vLs = mix(0.68, 1.26, hP167.w);
+#else
   vTiers = 1.0 + floor(mmHash11(bi*3.37 + uSeed*0.7)*2.999);
   vReach = mix(0.55, 1.46, mmHash11(bi*2.13 + step(0.0, bx)*7.7 + uSeed));
   vLs = mix(0.68, 1.26, mmHash11(bi*2.77 + uSeed*4.1));
 #endif
+#endif
+#if MM_GH167 == 23
+  float vUp = step(2.5, vTiers)*step(0.30, hQ167.z);   // led on up the glass
+#else
   float vUp = step(2.5, vTiers)*step(0.30, mmHash11(bi*1.31 + uSeed*3.1));   // led on up the glass
+#endif
 #if MM_GH167 == 23
   const float VT167 = -0.04;   // (repair 167n B: no higher than its top arm, under its wire)
 #else
@@ -2748,7 +2783,11 @@ float subjVine(vec2 q, float dqm, out float occ){
 #endif
   float vTop = vGone > 0.5 ? 0.92 : (vUp > 0.5 ? 6.05 : 1.85 + 0.90*(vTiers - 1.0) + VT167);
   /* the trunk: gnarled, thick at the stock, up its bay off the centre */
+#if MM_GH167 == 23
+  float tx = bx - (hQ167.w - 0.5)*0.70
+#else
   float tx = bx - (mmHash11(bi*9.23 + uSeed) - 0.5)*0.70
+#endif
            - 0.10*sin(q.y*1.7 + bi*2.3) - 0.05*sin(q.y*4.1 + bi*1.3);
   float tw = 0.050 + 0.065*smoothstep(1.7, 0.5, q.y);
   /* ...and on over the coping, up the glass to a last wire at 5.95 m, where
@@ -2819,8 +2858,16 @@ float subjVine(vec2 q, float dqm, out float occ){
 #endif
   /* (each bay's own: its tiers, its reach, and the festoon only where some
      neighbour's rod was led up to it) */
+#if MM_GH167 == 23
+  vec4 hN167 = vec4(bi, bi + 2.0*step(0.0, bx) - 1.0, 0.0, 0.0);   // (this bay, and the one on this side of it)
+  hN167 = hash167(vec4(hN167.xy*1.97 + ku*3.3 + uSeed, hN167.y*5.71 + uSeed*1.9, 0.0));
+  float fO167 = step(0.15, hN167.x), tO167 = step(kc, vTiers - 0.5);
+  float vOn = (1.0 - vGone)*(step(abs(bx), vReach)*step(q.y, 3.95)*tO167 + upV*fO167);
+  vec2 bO167 = vec2(mmBand(q.y, 1.30, 4.25)*tO167, mmBand(q.y, 4.70, 6.40)*fO167)*(1.0 - vGone);
+#else
   float vOn = (1.0 - vGone)*(step(abs(bx), vReach)*step(q.y, 3.95)*step(kc, vTiers - 0.5)
             + upV*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)));
+#endif
 #if MM_GH167 != 23
   float cord = (1.0 - smoothstep(cordW, cordW + aa, abs(dyc)))*vOn;
 #endif
@@ -2858,16 +2905,25 @@ float subjVine(vec2 q, float dqm, out float occ){
   float ciN = floor(bx/vPit + 0.5);
   for (int n = 0; n < 3; n++){
     float ci = ciN + float(n) - 1.0;
+#if MM_GH167 == 23
+    vec4 hS167 = hash167(vec4(ci*vec2(7.1, 3.9) + kc*vec2(13.7, 5.3) + bi*vec2(3.3, 7.7) + uSeed*vec2(1.0, 1.7), 0.0, 0.0));
+    float ch = hS167.x, ch2 = hS167.y;
+#else
     float ch = mmHash11(ci*7.1 + kc*13.7 + bi*3.3 + uSeed);
     float ch2 = mmHash11(ci*3.9 + kc*5.3 + bi*7.7 + uSeed*1.7);
+#endif
     float side = mix(mod(ci + kc, 2.0)*2.0 - 1.0, -1.0, upV);
     side = mix(side, -side, step(0.80, ch2)*(1.0 - upV));
     float jx = (ch - 0.5)*0.36*vPit;
     float jy = 0.105 + 0.085*ch2;
     vec2 cc = vec2(bx - ci*vPit - jx, dyc - side*jy);
+#if MM_GH167 == 23
+    float onSpur = (step(abs(ci*vPit), vReach - 0.06)*bO167.x + bO167.y)*step(0.06, ch);
+#else
     float onSpur = (step(abs(ci*vPit), vReach - 0.06)*mmBand(q.y, 1.30, 4.25)*step(kc, vTiers - 0.5)
                   + mmBand(q.y, 4.70, 6.40)*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)))
                  *step(0.06, ch)*(1.0 - vGone);
+#endif
     /* the spur's stub from the cordon to its cluster */
 #if MM_GH167 == 23
     /* (repair 167o A: the cordon's knuckle at each old spur; and on a dead
