@@ -7624,3 +7624,34 @@ Budget: props 8550 -> 8567 slots, temps 47 -> 48, link x0.985 paired over 28 rou
 - **the gate's way through** dim and flat in both (all four); the passage at the right a blank or near-black slab (judges 1 and 4).
 
 **Merged as `8b735ca5`**, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0; all four hedge rooms 0 px against the judged version; the foyer and the Heart's hearth 0 px against the last tip.
+
+## Repair 169o: the memory room a whole library, the hearth's side walls one wainscot under framed portraits, the stair given treads, the far boards broader (16-0 over four judges, net margin 36; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169o.md`, from 169n's judges. Branch `ui/r61-repair169o`, five commits on `000d51ff`, all in the Heart's wall and floor programs in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **A, the last broken walls (`e3fcf08c`):** the relief shelves that tore both rooms' walls are gone. The hearth's far wainscot, dado and capping rail run on from corner to frame; the memory room has drawn cases with pilasters, whole shelves with a lit lip, whole spines in six hides, some gilt, some gaps. Every picture hangs whole in its own gilt frame, and the shelving stops at it. Three whole jars each side of the mantel.
+- **B, weight (`f7d3dd90`):** panels and rails a lit face, a deeper side, a dark under-edge; the stair's pictures the same gilt frame with a fillet and a bronze outer moulding.
+- **C, the far boards (`5f9956a7`):** seams held 9 render px apart for 5; one that drops out ends in a short taper.
+- **D (`3fe06450`):** treads with a lit nosing and a dark riser; the landing window's bars lit; a framed lantern in the passage; the gallery rail's nicks closed.
+- **The trim (`f83eb6b4`):** the gallery came in at x1.043 of TIP's link; its doorcases, balusters and lantern made cheaper (872 px there).
+
+Measured, TIP -> 169o (actors and motes off):
+- **Teeth per 100 px, and the share of the line drawn:** the hearth's capping rail 39.0 -> 0.0, 24 -> 92% on the left and 44.1 -> 6.2, 21 -> 90% on the right; its dado rails 29.4 -> 19.4 and 22.3 -> 15.6; the memory room's side shelves 28.7 -> 9.9, 48 -> 83%, its far shelves only 32.1 -> 22.4, 36 -> 53%.
+- **Lit faces:** stair dado 2.0 -> 4.5 px, hearth capping 2.5 -> 5.5, stair frames 3.0 and 2.5 -> 4.0. The panel sides under the landing and the handrails did not widen; the balusters' swelling barely shows.
+- **Seam spacing, upper far rows:** stair 6.8-7.4 px, memory 6.2-7.0, hearth 5.7-6.3, gallery 5.6-6.0 (TIP 4.9-5.8): **under the 6 px asked in the hearth and the gallery.**
+- **Small dark marks on the far floor about doubled, where they were to fall:** stair 204 -> 372, gallery 478 -> 985, hearth 298 -> 571, memory 335 -> 648. The builder lays it to the canvas tooth on wider open boards (per area of open board the rate hardly moves); judges 1, 3 and 4 name dotted, stepped or ragged seams.
+- **Mean light:** hearth 39.3 -> 41.0, gallery 38.8 -> 39.1, stair 48.1 -> 50.0, memory 36.6 -> 42.9.
+- **Controls:** Nursery and Study 0 px; foyer its known 43 px flip.
+
+Budget, slots, and link paired over 36 rounds: gallery 2812 -> 2832, x0.977; hearth 2933 -> 2746, x0.920; stair 3402 -> 3382, x1.005; memory 2528 -> 2320, x0.872; floor 2076 -> 2082, x0.981. All but the gallery were timed one commit before the trim, at the same slots. The stair's median is 4.51 s on the loaded machine (TIP's 4.58; fastest 2.44).
+
+**Paired blind, unprimed, four judges: 16-0, net margin 36.** All four gave the same scores: hearth 3, memory room 3, stair 2, gallery 1. "The better versions draw the wall as whole objects: a complete frame around each portrait, shelves and panels that run level, treads on a stair" (judge 3).
+
+**Named next:**
+- **the dark walls, by all four:** "the gallery's upper storey and the stair room's dark wall beside the column" (judge 4); the stair's left wall and the hearth's side panels.
+- **the floor, by all four:** "some change in board tone and wear, as the frames are plain bands and the floor is one orange-brown throughout" (judge 3); "the dotted, stair-stepped seams gone" (judge 4).
+- **the gilt frames, by all four:** plain bands "with red and green fringes where the samples have scrollwork" (judge 1); on the side walls they "wobble" (judge 3); at the hearth's far right corner two touch (judges 1, 3 and 4).
+- **the library:** rows "very regular, with few leaning books, gaps or objects" (judge 4; judges 1, 2 and 3 much the same).
+- **the bench's shadow in the memory room, by all four:** "a black blot that does not meet its feet" (judge 2).
+- **the stair's lowest treads** sink into the dark (all four).
+
+**Merged as `f04232d1`**, and verified there: link-queue 104/0, room-mood 340/0, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck 6/0. The hearth, gallery and memory room, the Nursery, the Study and the foyer 0 px against the judged version. The stair's first capture of the merge was 381 px off (25 levels at most, x 272-569, y 0-83, not its known strip); two more of the merge and two of the branch all came back 0 px, so it was that one capture.
