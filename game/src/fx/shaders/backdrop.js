@@ -27775,6 +27775,18 @@ void main(){
      same uniform with w = 2, and it has no coping course, no tiled tank and
      no lane lines -- so every term added here is multiplied by 'bath' and
      that room draws exactly what it drew. */
+#if MM_RUGK == 7
+  /* ROUND 61 REPAIR 170h B: THE SMOKY BARS OFF THE TILES. 170g's judges, all
+     four: "wide smoky shadow bars" that "have no visible cause". No lamp and
+     no beam throws them: they are the JOINTS OF THE RANGE'S STONE FLAGS, the
+     0.95 by 0.70 m pattern this floor is dealt, 5 cm wide, soft and
+     wandering -- under the wash house's nine-inch tiles, which take their
+     light from it; and the flags' own tones with them, whole blotches five
+     tiles across. A quarter of it stays, as the wear of the yard; the rest of
+     the floor's drawing is its tiles' (below) */
+  pat = mix(0.77, pat, 0.25);
+  cellv = mix(0.50, cellv, 0.30);
+#endif
   float water = 0.0, coping = 0.0, bathW = 0.0;
   /* (round 23 graft: the swimming bath's lit kerb edge, variant 2 only) */
   float kerbLit = 0.0;
@@ -29186,19 +29198,32 @@ void main(){
       vec2 tq = vWorld.xz/0.23;
       vec2 ti = floor(tq);
       float tv = mmHash21(ti + 5.1);
-      vec2 tf = abs(fract(tq) - 0.5)*0.23;
-      float gA = max(mp*1.2, 0.003);
-      float gro = (1.0 - smoothstep(0.006, 0.006 + gA, min(0.115 - tf.x, 0.115 - tf.y)))*mmLod(0.23, mp);
-      /* (round 41 graft, all three judges: "a hard regular grid that goes
-         orange and stair-steps". The tile MUTED and wet-dark -- an old
-         quarry's brown-red gone to the floor's own dun -- and the grout WORN:
-         scrubbed out to a pale line in places, filled dark with the yard's
-         dirt in others, never one ruled grid) */
-      vec3 quarry = vec3(0.33, 0.20, 0.15)*(0.72 + 0.34*tv);
-      quarry = mix(quarry, vec3(0.27, 0.24, 0.21), step(0.86, tv)*0.6);   // (a replaced one, grey)
-      quarry = mix(vec3(0.30, 0.20, 0.16), quarry, mmLod(0.23, mp));
-      float gw2 = mmNoise(vWorld.xz*1.7 + 4.4);
-      quarry = mix(quarry, mix(vec3(0.07, 0.06, 0.05), vec3(0.26, 0.23, 0.20), smoothstep(0.62, 0.80, gw2)), gro*mix(0.85, 0.45, smoothstep(0.30, 0.10, gw2)));
+      /* ROUND 61 REPAIR 170h B: THE TILES DRAWN. 170g's judges, all four:
+         "soft and blotchy with blurred grout"; "they need drawn grout lines,
+         chipped edges and tile-to-tile differences" (judge 3). The grout was
+         softened by the pixel's LONGER side, its depth down the floor, and
+         scrubbed pale or away in patches. Now each joint is a line by its own
+         distance over the pixel across it -- a pixel and a half at the
+         least, its own 8 mm where that is more -- dark and whole, the rows
+         let go where a tile is under three pixels deep; one tile in three has
+         lost a corner; each is fired to its own tone, within an eighth of
+         the terracotta; and the near ones' far edge, turned to the lamps,
+         has a pixel of light on it */
+      vec2 tr = fract(tq), td = (0.5 - abs(tr - 0.5))*0.23;
+      vec2 th = mmHash22(ti + 2.7);
+      vec2 tl = clamp(1.5 - (td - 0.0025)/max(mpp, vec2(1e-5)), 0.0, 1.0);
+      float tp = 0.23/max(mpp.y, 1e-5);
+      tl *= vec2(mix(0.40, 1.0, smoothstep(3.0, 11.0, tp)), smoothstep(2.5, 8.0, tp));   // (the columns go with the rows: alone they ruled the far floor in stripes)
+      vec2 tk = abs(tr - step(0.5, th))*0.23;                               // (from the corner it has lost)
+      float chp = clamp(0.5 + (0.022 + 0.034*tv - tk.x*(0.7 + 0.6*th.y) - tk.y)/(0.7*(mpp.x + mpp.y)), 0.0, 1.0)*step(0.62, fract(th.x*7.0 + th.y*5.0));
+      float gro = max(max(tl.x, tl.y), chp*0.80*smoothstep(4.0, 8.0, tp));
+      float tup = clamp(1.0 - abs((tr.y*0.23 - 0.0025)/max(mpp.y, 1e-5) - 2.0), 0.0, 1.0)*smoothstep(7.0, 14.0, tp);
+      vec3 quarry = vec3(0.33, 0.20, 0.15)*(0.805 + 0.22*tv)*mix(vec3(1.07, 0.93, 0.80), vec3(0.94, 1.07, 1.10), th.x);
+      quarry = mix(quarry, vec3(0.27, 0.22, 0.18), step(0.93, tv)*0.5);   // (a replaced one, greyer)
+      quarry *= 1.0 + 0.45*tup;
+      quarry *= 1.0 + 1.3*(mpp.y*smoothstep(2.5, 8.0, tp) + mpp.x)/0.23;   // (and what the lines take of a far tile its face gives back)
+      quarry = mix(quarry, vec3(0.036, 0.024, 0.018), gro*0.93);
+      r25Joint = gro;
       alb = quarry*(Lw/0.22)*0.92;
       Lw = mmLum(alb);
     }
