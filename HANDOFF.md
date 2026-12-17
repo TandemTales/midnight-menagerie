@@ -1254,7 +1254,6 @@ python tools/devserver.py 8777
 ```
 
 - Game: http://localhost:8777/game/index.html
-- Live progress page: http://localhost:8777/progress.html
 - Deep links: `#scene=combat&seed=42`, `#scene=map&seed=42&region=foyer`, `#scene=select`,
   `#scene=clubhouse`, `#scene=gameover&result=victory`
 - Debug handle in the page: `window.MM` → `{ ctx, bus, clock, Save, goto(scene, params), state() }`
