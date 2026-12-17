@@ -46039,9 +46039,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
     /* (and a seam here and there no seam: the two courses either side of
        it one thick flake, only a soft broken crease left inside it -- so a
        few are two or three times the thin ones) */
-    float mL = step(0.55, fract(hS.x*23.9 + 0.5))*step(mod(kC + sK, 2.0), 0.5);
-    float mU = step(0.55, fract(hS.y*23.9 + 0.5))*step(mod(kC + 1.0 + sK, 2.0), 0.5);   // (never two seams running: a flake at most two courses)
-    float mN = bn > kC + 0.5 ? mU : mL;
+    float mL = step(0.38, fract(hS.x*23.9 + 0.5))*step(mod(kC + sK, 2.0), 0.5);
+    float mU = step(0.38, fract(hS.y*23.9 + 0.5))*step(mod(kC + 1.0 + sK, 2.0), 0.5);   // (never two seams running: a flake at most two courses)
     /* ---- ROUND 61 REPAIR 170f A: THE HAY AS STALKS -----------------------
        All four of 170e's judges, first or second: "the torn zigzag lip on
        every band still says bark or ripped paper"; "a torn, sawtooth edge";
@@ -46062,12 +46061,16 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
         float h2S = fract(hS6*17.3), h3S = fract(hS6*41.9);
         float anS = (0.10 + 1.15*h2S)*(h3S < 0.42 ? -1.0 : 1.0);
         vec2 dS6 = vec2(cos(anS), sin(anS));
-        float LS6 = min(0.0065 + 0.0125*fract(hS6*7.7), 0.0128/dS6.x)*fqP;
+        /* (ROUND 61 REPAIR 170h E -- 170g's judge 1: "the layers still read as
+           stacked planks". A long seam let go in more places, so its two
+           flakes are one thick one beside the thin; and the stalks lying
+           over a seam half as long again, reaching out of one flake into the
+           next, more of them where its lip is in shade) */
+        float LS6 = min(0.0085 + 0.0190*fract(hS6*7.7), 0.0128/dS6.x)*fqP;
         vec2 vS6 = vec2((fract(uS) - 0.5)*pK6 - (hS6 - 0.5)*(pK6 - 2.0*LS6*dS6.x), dsS + (0.0100 - 0.0190*h3S)*fqP);
-        float onS6 = mmInkP(dot(vS6, vec2(-dS6.y, dS6.x)), pxs, 1.25)*clamp(0.5 + (LS6 - abs(dot(vS6, dS6)))/pxs, 0.0, 1.0)*step(0.66 - 0.60*gL, fract(hS6*5.9));
+        float onS6 = mmInkP(dot(vS6, vec2(-dS6.y, dS6.x)), pxs, 1.25)*clamp(0.5 + (LS6 - abs(dot(vS6, dS6)))/pxs, 0.0, 1.0)*step(0.50 - 0.44*gL, fract(hS6*5.9));
         stK = mix(stK, vec3(1.0, step(0.40, fract(hS6*23.1)), fract(hS6*61.7)), onS6);
       }
-      stK.x *= 1.0 - mN;
     }
     float bi = kC, bf = min(bk0 - kC, 0.9999);
     float mLo = mL, mHi = mU;
@@ -46105,15 +46108,15 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float u = o.x/CL + fq*5.0 + sj*0.618 + float(l)*0.5;
       float uf = fract(u) - 0.5;
       float sh = mmHash11(floor(u)*3.1 + sj*7.7 + biL*13.3 + float(l)*29.0 + sK);
-      float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*(0.30 - 0.25*onTp) + onTp*step(0.84, fract(sh*3.7))*(fract(sh*11.9) - 0.5)*1.6)*uf*CL;
+      float dyS = (sf - 0.32 - 0.36*fract(sh*9.1))*hF/NS - (fT + (fract(sh*5.3) - 0.5)*0.30 + onTp*step(0.84, fract(sh*3.7))*(fract(sh*11.9) - 0.5)*1.6)*uf*CL;
       float hl = 0.26 + 0.20*fract(sh*2.3);
       /* (round 61 repair 150d C -- judge 1 of repair 150c: the tops "a smoother
          slab with a few broad pale smears and a glare spot". Over the top each
          stalk a pen and a half wide, not two -- two lit ones side by side ran
          into one pale smear -- and each lit one its own brightness) */
       float on = mmInkP(dyS, pxs, 1.0 + 0.5*onTp)*(1.0 - smoothstep(hl*0.6, hl, abs(uf)))*step(0.10, sh);
-      float isD = step(fract(sh*17.1), 0.34 + 0.06*onTp);
-      dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD)*(1.0 + onTp*(0.60*fract(sh*7.9) - 0.20)));
+      float isD = step(fract(sh*17.1), 0.34);
+      dkS = max(dkS, on*isD); ltS = max(ltS, on*(1.0 - isD));
     }
     /* (ROUND 61 REPAIR 170g D -- 170f's judges, all four: the layers "broad
        smooth bands, closer to planks than packed straw". Every flake packed
@@ -46175,8 +46178,8 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        laid over those before it, so where two cross the upper one's shade
        line breaks the lower. A few of the long ones at the top's edge reach
        over the arris and end over the front's or the end's fringe) */
-    vec2 csT = vec2(0.100, 0.023)*fqP;
-    const float thT = 0.10;
+    vec2 csT = vec2(0.092, 0.0200)*fqP;   // (170h E: the crown's stalks closer; 0.100, 0.023)
+    const float thT = 0.05;
     float dkT = 0.0, ltT = 0.0, xcT = 0.0;
     for (int l = 0; l < 3; l++){
       float fl = float(l), lg = step(1.5, fl);
@@ -46235,8 +46238,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
        own scale), each set a little onto the top and leaning down out over
        the edge, its own lean (50 to 70 degrees off the arris, either way) and
        length, most of it out over the edge, its end on the front's or the
-       end's fringe; one in eight
-       missing. Drawn as the top's long ones are: its upper pen lit, its lower
+       end's fringe. Drawn as the top's long ones are: its upper pen lit, its lower
        its shade, laid over the stalks under it) */
     {
       vec2 aA = o - vec2(bL, bHw);   // (170c A: off the arris where the form draws it)
@@ -46254,7 +46256,7 @@ vec3 ydBalesPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout
       float LsA = min((0.32 + 0.22*fract(hA*13.1))*csT.x, (0.5 - abs(jA))*0.96*PA/abs(dA.x));
       vec2 vA = vec2(tA - (gA + 0.5 + jA)*PA, nA - (0.05 + 0.30*fract(hA*17.3))*LsA*dA.y);
       float dyA = dot(vA, vec2(-dA.y, dA.x));
-      float onA = mmInkP(dyA, pxs, 2.0)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vA, dA))/LsA))*step(0.125, fract(hA*23.9))
+      float onA = mmInkP(dyA, pxs, 2.0)*(1.0 - smoothstep(0.6, 1.0, abs(dot(vA, dA))/LsA))
                 * step(tSd, (top ? 0.12 : 0.13)*1.345)*step(PA - 2.0*bL, aA.x);
       float dSA = step(0.0, dyA*sgA);
       dkT = mix(dkT, dSA*0.60, onA); ltT = mix(ltT, (1.0 - dSA)*(0.80 + 0.50*fract(hA*7.9))*(1.0 - 0.60*onTp), onA);   // (where it still lies on the top, no brighter than the top's own)
@@ -48500,7 +48502,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col = mix(col, paint*E*(0.45 + 0.42*sB2)*mix(vec3(0.10, 0.62, 0.66), vec3(1.0), smoothstep(0.61, 0.74, k.x))*(1.0 - 0.34*smoothstep(0.66, 0.90, k.x)), sN);
       ink = max(ink, mmInkP(k.x - 0.600 - 2.0*qpx, qpx, 2.5)*step(qpx, 0.008)*step(vWorld.x, 0.0)*step(k.y, 0.83)*step(0.06, k.y));
       ink = max(ink, mmInkP(bdx2, qpx, 1.2)*sN*0.80);
-      gWgShade *= 1.0 + 0.75*sN;
+      gWgShade *= 1.0 + sN*(0.75 + 3.4*mmInkP(sideD + 1.8*qpx, qpx, 1.2)*step(0.80, k.x));   // (170h E: the thin rim back down his far corner, in his own green)
     }
 #endif
     float onRS = step(roofSD, 0.0)*(1.0 - onRoof);
