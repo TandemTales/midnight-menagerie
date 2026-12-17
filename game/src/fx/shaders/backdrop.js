@@ -1189,9 +1189,25 @@ vec3 sPortrait(vec2 p, vec2 hs, float sd, float px, vec2 fk){
   float e  = clamp(px / Wd, 1e-4, 0.25)*0.85;
   /* a 2D hash per trait: the 1D one gave two neighbouring bays the same
      widow in the same pose, because nearby seeds walk it in step */
+#if MM_JN169 || MM_BK169
+  /* (ROUND 61 REPAIR 169p part 0, the link budget, in the Heart's three
+     programs that hang pictures: the sitter's six traits, his kind and his
+     face's four strokes are the same sums as below, four at a time -- and so
+     are the hearth's string course, its register's gilt and the cornice, in
+     wallH. The pictures are the same) */
+  vec4 hX = fract(sd*vec4(1.0, 1.31, 0.77, 1.53)*0.1031), hY = fract(vec4(1.17, 7.93, 3.51, 11.3)*0.1031);
+  vec4 hD = hX*(hY + 33.33) + hY*(hX + 33.33) + hX*(hX + 33.33);
+  hX = fract((hX + hY + 2.0*hD)*(hX + hD));
+  float h1 = hX.x, h2 = hX.y, h3 = hX.z, h4 = hX.w;
+  vec2 hZ = fract(sd*vec2(0.91, 1.19)*0.1031), hW = fract(vec2(5.27, 9.61)*0.1031);
+  vec2 hE = hZ*(hW + 33.33) + hW*(hZ + 33.33) + hZ*(hZ + 33.33);
+  hZ = fract((hZ + hW + 2.0*hE)*(hZ + hE));
+  float h5 = hZ.x, h6 = hZ.y;
+#else
   float h1 = mmHash21(vec2(sd, 1.17)), h2 = mmHash21(vec2(sd*1.31, 7.93)),
         h3 = mmHash21(vec2(sd*0.77, 3.51)), h4 = mmHash21(vec2(sd*1.53, 11.3)),
         h5 = mmHash21(vec2(sd*0.91, 5.27)), h6 = mmHash21(vec2(sd*1.19, 9.61));
+#endif
   float kind = fk.x >= 0.0 ? fk.x : floor(h1*5.999);
   float frm  = fk.y >= 0.0 ? fk.y : (h2 < 0.36 ? 0.0 : (h2 < 0.74 ? 1.0 : 2.0));
   /* framing 3 (round 18, ORCHIL's, grafted) is a head and shoulders taken
@@ -1204,12 +1220,17 @@ vec3 sPortrait(vec2 p, vec2 hs, float sd, float px, vec2 fk){
   float f  = h3 < 0.5 ? -1.0 : 1.0;          // which way the face turns
   float L  = h4 < 0.68 ? f : -f;             // which side the painter lit
   float a  = 0.18 + 0.36*h5;                 // how far it turns
+#if MM_JN169 || MM_BK169
+  vec3 kA = 1.0 - step(0.5, abs(kind - vec3(0.0, 1.0, 2.0))), kB = 1.0 - step(0.5, abs(kind - vec3(3.0, 4.0, 5.0)));
+  float kGent = kA.x, kLady = kA.y, kOld = kA.z, kGirl = kB.x, kCap = kB.y, kOff = kB.z;
+#else
   float kGent = 1.0 - step(0.5, abs(kind - 0.0));
   float kLady = 1.0 - step(0.5, abs(kind - 1.0));
   float kOld  = 1.0 - step(0.5, abs(kind - 2.0));
   float kGirl = 1.0 - step(0.5, abs(kind - 3.0));
   float kCap  = 1.0 - step(0.5, abs(kind - 4.0));
   float kOff  = 1.0 - step(0.5, abs(kind - 5.0));
+#endif
   float fem   = kLady + kGirl + kCap;
 
   /* WHERE HE STANDS IN THE CANVAS, by framing: the head large and low for a
@@ -1461,13 +1482,26 @@ vec3 sPortrait(vec2 p, vec2 hs, float sd, float px, vec2 fk){
   float small = 1.0 - smoothstep(6.0, 16.0, 1.0/max(eu, 1e-4));
   float mw = eu*1.05*small;                  // one pixel, in head units
   vec3 ink = skin*mix(0.26, 0.13, small);
+#if MM_JN169 || MM_BK169
+  /* (both brows, the nose and the foot of it: along, across, how far along) */
+  vec4 tX = vec4(0.54, 0.40 - 0.275*a, 0.15, -0.27), tY = vec4(0.06, -0.05, -0.53, -0.04);
+  vec4 tA = (u.x - xc)*f - vec4(-0.64, 0.10, 0.02, 0.17), tB = u.y - vec4(0.24, 0.30, 0.20, -0.37);
+  vec4 tT = clamp((tA*tX + tB*tY)/(tX*tX + tY*tY), 0.0, 1.0);
+  tA -= tX*tT; tB -= tY*tT;
+  vec4 tW = max(vec4(0.060, 0.050, 0.045, 0.055), mw*vec4(1.0, 0.9, 0.85, 0.85)), tV = max(tW, vec4(eu*0.9));
+  tT = clamp(0.5 - (sqrt(tA*tA + tB*tB) - tV)/(2.0*eu), 0.0, 1.0)*clamp(tW/tV*1.5, 0.45, 1.0);
+  float brow = max(tT.x, 0.75*tT.y), nose = max(tT.z, tT.w);
+#else
   float brow = ptLine(ptSeg(u, vec2(xc - f*0.64, 0.24), vec2(xc - f*0.10, 0.30)), max(0.060, mw), eu);
   brow = max(brow, 0.75*ptLine(ptSeg(u, vec2(xc + f*0.10, 0.30), vec2(xc + f*0.50*(1.0 - a*0.55), 0.25)), max(0.050, mw*0.9), eu));
+#endif
   vec2 skR = max(vec2(0.22, 0.12), vec2(1.6, 1.1)*eu*small);
   float sock = ptC((length(vec2((u.x - (xc - f*0.36))/skR.x, (u.y - 0.08)/skR.y)) - 1.0)*min(skR.x, skR.y), eu*0.8);
   float sock2 = ptC((length(vec2((u.x - (xc + f*0.30*(1.0 - a*0.7)))/max(0.14, skR.x*0.70), (u.y - 0.08)/max(0.10, skR.y*0.85))) - 1.0)*max(0.10, skR.y*0.85), eu*0.8);
+#if !(MM_JN169 || MM_BK169)
   float nose = ptLine(ptSeg(u, vec2(xc + f*0.02, 0.20), vec2(xc + f*0.17, -0.33)), max(0.045, mw*0.85), eu);
   nose = max(nose, ptLine(ptSeg(u, vec2(xc + f*0.17, -0.37), vec2(xc - f*0.10, -0.41)), max(0.055, mw*0.85), eu));
+#endif
   float mouth = ptLine(ptSeg(u, vec2(xc - f*0.24, -0.64), vec2(xc + f*0.13, -0.62)), max(0.045, mw*0.8), eu);
   c = mix(c, ink, max(max(brow, sock), nose*0.85)*face);
   c = mix(c, ink*1.25, max(sock2*0.70, mouth*mix(0.75, 0.55, small))*face);
@@ -15358,29 +15392,31 @@ float wallH(vec2 q, out float occ){
       const float SC0 = 4.90, SC1 = 5.06;
       float upR = clear;
       float lw63 = max(0.020, 1.3*qpx);
-      h += smoothstep(SC0 - 0.01, SC0 + 0.01, q.y) * smoothstep(SC1 + 0.01, SC1 - 0.01, q.y) * 0.95 * upR;   // the string course
-      h += smoothstep(SC1, SC1 + 0.02, q.y) * smoothstep(SC1 + 0.11, SC1 + 0.08, q.y) * 0.40 * upR;          // its cap
+      vec4 sc = smoothstep(vec4(SC0 - 0.01, SC1 + 0.01, SC1, SC1 + 0.11), vec4(SC0 + 0.01, SC1 - 0.01, SC1 + 0.02, SC1 + 0.08), vec4(q.y));
+      h += (sc.x*sc.y*0.95 + sc.z*sc.w*0.40) * upR;   // the string course and its cap
       vec2 q2 = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 6.78);
       float rr = length(q2);
-      float ring = smoothstep(0.40, 0.42, rr) * smoothstep(0.54, 0.52, rr);
       float qfD = min(length(vec2(abs(q2.x) - 0.150, q2.y)), length(vec2(q2.x, abs(q2.y) - 0.150))) - 0.150;
-      float lobe = 1.0 - smoothstep(-0.010, 0.010, qfD);
-      float boss = 1.0 - smoothstep(0.060, 0.080, rr);
-      h += (ring*0.70 + lobe*(1.0 - boss)*0.42 + boss*0.66 - (1.0 - smoothstep(0.37, 0.40, rr))*(1.0 - lobe)*0.16) * upR;
+      vec4 rs = smoothstep(vec4(0.40, 0.54, 0.060, 0.37), vec4(0.42, 0.52, 0.080, 0.40), vec4(rr));
+      float lobe = 1.0 - smoothstep(-0.010, 0.010, qfD), boss = 1.0 - rs.z;
+      h += (rs.x*rs.y*0.70 + lobe*rs.z*0.42 + boss*0.66 - (1.0 - rs.w)*(1.0 - lobe)*0.16) * upR;
       /* (the gilt is brightest where it faces the candles' side of each
          bay and falls away round the frame, so no fillet is one even line) */
-      float bead = (1.0 - smoothstep(lw63*0.5, lw63, abs(q.y - SC0 - 0.035)))*0.58;
-      float slip = (1.0 - smoothstep(lw63*0.5, lw63, abs(mmBox(q2, vec2(0.79, 1.27), 0.012))))
-                 * (0.30 + 0.50*smoothstep(-1.27, 1.10, q2.y));
-      float rgl = (1.0 - smoothstep(lw63*0.5, lw63, abs(rr - 0.47))) * (0.28 + 0.50*smoothstep(-0.47, 0.40, q2.y));
-      float bgl = (1.0 - smoothstep(lw63*0.5, lw63, abs(qfD))) * (0.24 + 0.40*smoothstep(-0.30, 0.30, q2.y));
-      gHt63 = upR * max(max(bead, bgl), max(slip, rgl));
+      /* (its foot's bead, the panel's slip, the roundel's ring, the quatrefoil's edge) */
+      vec4 gl = (1.0 - smoothstep(lw63*0.5, lw63, abs(vec4(q.y - SC0 - 0.035, mmBox(q2, vec2(0.79, 1.27), 0.012), rr - 0.47, qfD))))
+              * vec4(0.58, vec3(0.30, 0.28, 0.24) + vec3(0.50, 0.50, 0.40)*smoothstep(vec3(-1.27, -0.47, -0.30), vec3(1.10, 0.40, 0.30), vec3(q2.y)));
+      gHt63 = upR * max(max(gl.x, gl.y), max(gl.z, gl.w));
     }
 #endif
     float ec = uCeil;
+#if MM_R25W == 0 && MM_ROOMS < 2
+    h += dot(smoothstep(ec - vec3(0.86, 0.34, 0.10), ec - vec3(0.78, 0.27, 0.02), vec3(q.y))
+           * smoothstep(ec - vec3(0.20, 0.06, -0.22), ec - vec3(0.30, 0.14, -0.12), vec3(q.y)), vec3(0.42, 0.78, 1.24));  // (repair 169p part 0: frieze, bed mould, corona)
+#else
     h += smoothstep(ec-0.86, ec-0.78, q.y) * smoothstep(ec-0.20, ec-0.30, q.y) * 0.42;  // frieze
     h += smoothstep(ec-0.34, ec-0.27, q.y) * smoothstep(ec-0.06, ec-0.14, q.y) * 0.78;  // bed mould
     h += smoothstep(ec-0.10, ec-0.02, q.y) * smoothstep(ec+0.22, ec+0.12, q.y) * 1.24;  // corona
+#endif
 #if !(MM_R25W == 0 && MM_ROOMS < 2)   /* (repair 169n part 0: over the Heart's ceiling) */
     h += smoothstep(ec+0.18, ec+0.26, q.y) * smoothstep(ec+0.46, ec+0.34, q.y) * 0.92;  // cyma
     /* ...AND THE COVE ABOVE IT, which is where a room TURNS into its ceiling.
@@ -17968,11 +18004,15 @@ void main(){
      program, whatever the palette asks, so uDamask is 0 whenever they draw:
      pixel for pixel the same, paid toward the glass wall's panes, the
      garden through them and the iron's lit edges) */
+  /* (round 61 repair 169p part 0, the link budget: and out of the memory room's --
+     its program's whole wall is its bookcases, in their own colours (gCol
+     over all of it, gBare 1): the paper under them never showed, a level
+     at the most) */
 #if MM_P168
   float dmF168 = 0.0, dmE168 = 0.0;   // (repair 168c A: the panel damask's figure and its brush edge, at their strength, which the lamps light below)
   float dmG168 = 0.0;                 // (repair 168h A: and that strength alone, which the thread's lit edge and keyline take)
 #endif
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3 && !MM_BK169
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
 #if MM_P168
