@@ -34335,10 +34335,11 @@ void main(){
       vec3 ho = col*mix(vec3(1.0), vec3(1.10, 0.86, 0.60), max(fz169, 0.6*m169)*(1.0 - rr169)*0.75);
       /* (round 61 repair 169p C: each board's own hue, at its own light, one
          in six paler where feet have worn it, and its grain. Never on the
-         runner or a rug) */
+         runner or a rug. The two hues differ by under 2: past that the quotient is
+         a black seam over nothing, and it drew a lit red dot at 320, 659) */
       float tn = fract(g169B.z*7.31);
       ho = mix(ho, ho*mix(vec3(1.08, 0.94, 0.84), vec3(0.90, 1.06, 1.08), tn), 1.0 - rr169);
-      col = ho*(mmLum(col)/max(mmLum(ho), 1e-5)*(1.0 + (0.06*m169 + 0.22*step(0.84, tn) + 0.10*(1.0 - m169)*(gr169 - 0.3))*(1.0 - rr169)));
+      col = max(ho, 0.0)*(clamp(mmLum(col)/max(mmLum(ho), 1e-5), 0.0, 2.0)*(1.0 + (0.06*m169 + 0.22*step(0.84, tn) + 0.10*(1.0 - m169)*(gr169 - 0.3))*(1.0 - rr169)));
     }
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
