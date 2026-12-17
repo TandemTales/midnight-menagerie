@@ -360,6 +360,9 @@ uniform vec2 uVault;           // (round 43: the Crypt's barrel vault -- its ris
 #endif
 uniform float uGloss, uAlbLift, uInk, uLip, uDamask, uDamCell, uDamKind;
 uniform float uFar;
+#if MM_R25W == 4
+uniform vec2 uWalk171;         // (round 61 repair 171n D: the churchyard's walk, its middle's x and its half width; 0 where a kind has none)
+#endif
 /* THE ROOM'S ARCHITECTURE MODE AND ITS SUBJECT ARE COMPILED IN (2026-10-15).
    uArch picks wallH's mode and uSubject subjectH's branch, and as uniforms
    every mode and every subject a program carries was compiled into it and
@@ -20611,6 +20614,43 @@ void main(){
   // ---- painterly break-up + depth fog ---------------------------------------
   col *= 0.90 + 0.20*motif;
   col = mix(col, uFog, uFogAmt * (0.50 + 0.50*smoothstep(6.0, 0.0, q.y)));
+#if MM_R25W == 4
+  /* ROUND 61 REPAIR 171n D: LONG GRASS AT THE RAILING'S FOOT. 171m's judges:
+     the lawn meets the railing on "a hard straight edge across the whole
+     frame, and wants long grass, ivy or a drawn kerb to join lawn to
+     railings". The lawn's floor ends at this wall's foot, so what stands up
+     over that line is drawn here: two rows of blades, the far one taller and
+     deeper, the near one shorter with the moon on its tips, each blade its
+     own height and lean, gathered in clumps from a hand to two feet high
+     with low places between -- never a band -- in the far lawn's own greens;
+     and here and there a trail of ivy up the dwarf wall and the first of the
+     bars. None on the walk. Arithmetic, under 1.3 m only. */
+  if (q.y < 1.30 && abs(vWorld.x - uWalk171.x) > uWalk171.y) {
+    float px171 = max(ptPx, 1e-4);
+    float cm171 = 0.5 + 0.30*sin(q.x*1.9 + 1.7*sin(q.x*0.53 + uSeed)) + 0.20*sin(q.x*4.7 + 1.3*sin(q.x*1.1));
+    /* the ivy: a stem every few metres, leaf by leaf */
+    float iv171 = q.x/4.3 + uSeed, ih171 = mmHash11(floor(iv171)*3.1 + 0.7);
+    float it171 = 0.45 + 0.75*fract(ih171*9.7);
+    float ix171 = (fract(iv171) - 0.3 - 0.4*ih171)*4.3 + 0.16*sin(q.y*5.0 + ih171*20.0);
+    vec2 il171 = vec2(ix171 + 0.5*mod(floor(q.y/0.10), 2.0)*0.11, q.y)/vec2(0.11, 0.10);
+    float lh171 = mmHash21(floor(il171) + floor(iv171)*7.0);
+    vec2 lf171 = fract(il171) - 0.5;
+    float lc171 = step(abs(ix171), 0.30*(1.0 - 0.75*q.y/it171))*step(q.y, it171)*step(0.22, lh171)*step(ih171, 0.75)
+                * clamp((0.46 - abs(lf171.x) - 0.6*abs(lf171.y + 0.1))*0.10/px171 + 0.5, 0.0, 1.0);
+    col = mix(col, mix(vec3(0.024, 0.052, 0.040), vec3(0.062, 0.108, 0.084), step(0.0, lf171.y)*step(0.45, lh171)), lc171);
+    for (int k = 0; k < 2; k++) {
+      float fk = float(k);
+      float sx171 = (q.x + (0.20 + 0.14*sin(q.x*2.3 + 2.0*fk))*q.y*(1.0 - 2.0*fk))/(0.088 - 0.016*fk) + 0.5*fk;
+      float gh171 = mmHash11(floor(sx171)*1.37 + 5.1*fk + uSeed);
+      float gH171 = (0.14 + 0.56*cm171*cm171)*(0.45 + 0.75*gh171)*(1.0 - 0.34*fk);
+      float gt171 = q.y/gH171;
+      float gc171 = clamp((0.62*(1.0 - gt171*gt171) - abs(fract(sx171) - 0.5))*0.080/px171 + 0.5, 0.0, 1.0)*clamp((gH171 - q.y)/px171 + 0.5, 0.0, 1.0);
+      vec3 gl171 = mix(vec3(0.040, 0.076, 0.054), vec3(0.062, 0.106, 0.074), fk*0.6 + 0.4*gt171);
+      gl171 = mix(gl171, vec3(0.112, 0.170, 0.142), step(0.62, fract(gh171*7.3))*smoothstep(0.55, 0.95, gt171)*(0.55 + 0.45*fk));
+      col = mix(col, gl171, gc171);
+    }
+  }
+#endif
   col = mmDesat(col, uDread*0.55) * (1.0 - uDread*0.30);
 #if MM_ROOMS == 8
   /* the sky over a side hedge, and a way through it, are not this wall */
