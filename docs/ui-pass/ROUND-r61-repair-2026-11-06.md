@@ -7655,3 +7655,32 @@ Budget, slots, and link paired over 36 rounds: gallery 2812 -> 2832, x0.977; hea
 - **the stair's lowest treads** sink into the dark (all four).
 
 **Merged as `f04232d1`**, and verified there: link-queue 104/0, room-mood 340/0, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck 6/0. The hearth, gallery and memory room, the Nursery, the Study and the foyer 0 px against the judged version. The stair's first capture of the merge was 381 px off (25 levels at most, x 272-569, y 0-83, not its known strip); two more of the merge and two of the branch all came back 0 px, so it was that one capture.
+
+## Repair 171m: the graveyard's lawn drawn grass to the railing, the stones standing in turf, the stumps' rings clean and their roots running out of the trunk (12-0 over four judges, net margin 29; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171m.md`, from 171l's judges. Branch `ui/r61-repair171m`, four commits on `d85c54db`, in the graveyard's floor and prop programs in `game/src/fx/shaders/backdrop.js`, and one new uniform (the walk's place and width) in `game/src/fx/backdrop.js`. No new variant, no new noise tap.
+- **A, the lawn (`7237fba7`):** the tufts faded out by their size on screen at about 10 m, and past that was bare colour under the yews' stacked shade. The same one turf call runs on to the railing, its ground drawn together past 7 m so the tufts get smaller and closer; the mist lies behind them; the yews' shade is partly let go far off.
+- **B, the stones' feet (`5d2e6b47`):** a "foot seat" darkened the lowest 4.5 cm of every stone twice over, and the moss ended on a ruled edge. The seat is gone, the foot a deep cool tone, the lower edge cut to uneven blades (not on the paved walk); the far stones go to deep blue-grey instead of black.
+- **C, the cut tops (`8a3d2800`):** 5 or 6 rings, each broken once at most, one small heart, one fine crack, no tone step.
+- **D, roots and trunk (`1271f673`):** roots half as wide again where they leave the trunk; the plots' square loop a Y; lit blades across the roots.
+
+Measured, TIP -> 171m (actors and motes off):
+- **The middle band, median RGB and share under 6:** gate 6,15,16 -> 13,32,24, 31.2 -> 1.2%; yard 13,21,23 -> 21,39,30, 10.6 -> 1.0%; plots 5,10,12 -> 12,26,19, 34.0 -> 2.2%. Its contrast at 4-8 px 1.92 -> 3.35, 2.47 -> 3.61, 2.27 -> 2.68, still under the near lawn's (5.58, 10.03, 9.14).
+- **The stones' feet, px under 8:** 2377 -> 650, 9782 -> 3223, 7815 -> 1723. The yard's big tomb on the walk only 1 -> 10 of the 20-35 asked.
+- **Leaves:** 260 -> 292, 558 -> 600, 380 -> 391.
+- **Control:** foyer 0 px.
+
+Budget: floor 3155 -> 3212 slots, **its link +3.7% and +5.2% against two copies of TIP over 60 rounds, past the +3% line** (medians 2.79 -> 2.93 s). Dropping C and D saved nothing that could be measured, so both stayed; at under 3 s I accepted it. Props 7055 -> 7120 slots, no slower. The hedge's floor byte-identical.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 29** (the gate 3, 3, 2, 3; the yard 3, 3, 2, 2; the plots by 2 from all). "The better versions carry one drawn lawn from the foreground to the fence, so the far graves stand on ground and the floor holds together" (judge 1).
+
+**Named next:**
+- **the far row of stones under the railing, by all four, first:** "still flat dark silhouettes; they need a lit edge, a face and a foot like the nearer ones" (judge 1).
+- **the far grass an even speckle, by all four:** "needs larger clumps, worn patches and changes of value" (judge 1); more teal than the samples' olive (judge 2).
+- **the earth tracks, by all four:** "flat brown or black cut-out shapes on the brighter lawn" (judge 2).
+- **the lawn's ruled edge at the railing (judges 2, 3 and 4):** it "wants long grass, ivy or a drawn kerb to join lawn to railings" (judge 3).
+- **the moss along the plots' kerb, by all four:** a brighter green than the lawn, "a repeated scallop" (judge 3).
+- **the lanterns** throw little light on the grass (judges 1, 2 and 4).
+- firmer contact and cast shadows (judges 1, 3 and 4): not done, by the standing rule.
+
+**Merged as `55b4238e`**, and verified there: link-queue 104 variants, 0 failures; room-mood 340/0; graveyard 35/0; grounding PASS; steam-deck 6/0; all three graveyard rooms 0 px against the judged captures; the yard 52 px between two captures in a different room order, as before; foyer and the Heart's hearth 0 px against the last tip.
