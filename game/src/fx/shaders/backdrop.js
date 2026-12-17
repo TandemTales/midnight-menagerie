@@ -6586,6 +6586,7 @@ vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
    other's shade. Its clusters half as large again, so a leaf is long enough
    to have a point. Returns how far in the light the cluster stands. (Four
    boughs at once, no loop: the link budget) */
+float gBl165y = 0.5;   // (165y2: how far a ball finial's face turns to the moon here)
 float yewBough165y(vec2 p, float sd, float h){
   vec2 c = vec2(p.x*0.87 - p.y*0.50, p.x*0.50 + p.y*0.87)/BS165Y;
   vec2 b = floor(c - 0.5), f = c - b - 0.5;
@@ -6667,7 +6668,8 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   vec2 cz165y = mix(vec2(0.15, 0.10), CS165Y, step(0.5, uFar));   // (165y D: the court's clusters as high as they are wide: no rows)
 #endif
 #if MM_BG165Y
-  float cl = wLobesC(cp/cz165y, 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
+  /* (165y2: a ball is clipped close: no bare hollow in it, or at its edge) */
+  float cl = wLobesC(cp/cz165y, 0.88, sd*5.1 + 3.0, cid, co) + mix(0.13*mh - rag, 0.15, step(0.5, uFar)*step(3.45, p.y));
 #else
   float cl = wLobesC(cp/vec2(0.15, 0.10), 0.88, sd*5.1 + 3.0, cid, co) - rag + 0.13*mh;
 #endif
@@ -6740,9 +6742,9 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
 #if MM_BG165Y
   /* (165y B: the bough's light, the cluster's own) */
   float ct165y = step(0.5, uFar);
-  float bg165y = mix(1.0, max(yewBough165y(p - co*cz165y*g, sd, cid), 0.50*step(3.45, p.y)), ct165y);   // (a ball is a bough of its own)
+  float bg165y = mix(1.0, mix(yewBough165y(p - co*cz165y*g, sd, cid), 0.02 + 0.74*gBl165y, step(3.45, p.y)), ct165y);   // (a ball is a bough of its own)
   tn *= mix(1.0, mix(BD165Y, BU165Y, bg165y)*mix(1.0, 0.45 + 0.75*lf165w.y, max(0.22 + 0.50*bg165y, 0.95*step(3.35, p.y))), ct165y);
-  tn -= 0.62*ct165y*max(tn - 1.42, 0.0);   // (a shoulder: no lit leaf goes white)
+  tn -= 0.62*ct165y*max(tn - 1.42 + 0.30*step(3.45, p.y), 0.0);   // (a shoulder: no lit leaf goes white)
   li *= mix(1.0, mix(0.35, 1.25, bg165y), ct165y);
   gLf165x = mix(1.0, gLf165x, mix(0.66, 1.0, bg165y));
 #endif
@@ -7233,9 +7235,8 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
   float fxl = wx + fo - fi*fp;
   float fk = court > 0.5 ? 0.5 : mmHash11(fi*7.13 + uSeed);
 #if MM_BG165Y
-  /* (165y D: the court's seven balls each its own: its girth, how tall on its
-     neck, its lean, and one in three gone ragged -- 165x's judges, "all are
-     the same shape and size") */
+  /* (165y2: the court's seven balls, each its own girth, within a tenth:
+     165y's lean and ragged cut read as bites) */
   vec3 fh165y = fract(sin(fi*vec3(2.39, 4.57, 7.13) + vec3(0.9, 2.2, 4.0))*43.7);
 #endif
   /* (fix/hedge-frame: ...nor in the sky a metre over its tallest clump,
@@ -7294,10 +7295,13 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     vec2 c = vec2(fxl, q.y - finY);
     float nk = mmBox(c - vec2(0.0, 0.10), vec2(0.20, 0.16), 0.06);
 #if MM_BG165Y
-    c.x -= (fh165y.z - 0.5)*0.42*max(c.y - 0.10, 0.0);
-    float br = 0.40 + 0.18*fh165y.x;
-    fin = (length((c - vec2(0.0, 0.18 + br*(0.84 + 0.36*fh165y.y)))/vec2(br, br*(0.84 + 0.36*fh165y.y))) - 1.0)*br;
-    fin = min(fin, nk) + (mmNoise(q*9.0) - 0.5)*mix(0.07, 0.15, step(0.64, fh165y.y));
+    /* (165y2: each a clipped ball again, round, clear of the crown on a stem) */
+    float br = 0.45 + 0.09*fh165y.x;
+    vec2 bc = c - vec2(0.0, 0.32 + br);
+    fin = length(bc) - br;
+    gBl165y = smoothstep(-0.75, 0.70, dot(bc, vec2(-0.45, 0.89))/br);   // (its light: a sphere's, the moon upper left)
+    nk = mmBox(c - vec2(0.0, 0.16), vec2(0.115, 0.24), 0.04);
+    fin = min(fin, nk) + (mmNoise(q*11.0) - 0.5)*0.05;
 #else
     float br = court > 0.5 ? 0.50 : 0.44;
     fin = fk < 0.72 ? length(c - vec2(0.0, 0.18 + br)) - br : wTri(c - vec2(0.0, 0.16), 0.44, 1.15);
@@ -7420,7 +7424,11 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      turning, and its ball is a dome of clipped yew */
   float pier = court * mmCover(0.42 - abs(fxl));
   h += pier*(0.20 - 0.10*smoothstep(0.28, 0.42, abs(fxl)));
+#if MM_BG165Y
+  vec2 bq = vec2(fxl, q.y - finY - 0.77 - 0.09*fh165y.x);
+#else
   vec2 bq = vec2(fxl, q.y - finY - 0.68);
+#endif
   float bdome = sqrt(max(1.0 - dot(bq, bq)/0.25, 0.0));
   h = mix(h, 1.15 + rel*2.4 + bdome*0.6, finC*court);
   /* the painted way through, on the far wall: the path on between the two
@@ -7447,7 +7455,11 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
      light, never a line; the band's own fall-off keeps it off the face */
   float crownB = smoothstep(topB - 0.55, topB - 0.06, q.y);
   gWLit = crownB * lit * hedge * 0.85
+#if MM_BG165Y
+        + finC * court * smoothstep(-0.10, 0.45, bq.y) * lit * 0.45;   // (165y2: from 0.8: its crown leaves went near white)
+#else
         + finC * court * smoothstep(-0.10, 0.45, bq.y) * lit * 0.8;
+#endif
   /* (round 34 graft, VIVIANITE's: and the upper face of every clump down the
      face takes a share of it, falling off toward the dark foot -- lit domes
      over shadowed undercuts, a mass lit from above) */
