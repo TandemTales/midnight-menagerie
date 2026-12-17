@@ -2338,6 +2338,7 @@ vec3 gFrz167 = vec3(0.0);          // (repair 167k A: the frieze -- pixels acros
 #endif
 #if MM_GH167 == 23
 float gVnW167 = 0.0;               // (repair 167i C: the vinery's brick, its coverage)
+vec2 gVi167 = vec2(0.0);           // (repair 167p B: the vine's coverage, and what is drawn dark in it)
 vec2 gGr167 = vec2(0.0);           // (repair 167k B: a grape bunch's edge pixel, on its +x and its -x side; 167m A: and a standard's, a dead rod's or an eye-bolt's catch, the wire's lit line)
 vec4 gBk167 = vec4(0.0);          // (repair 167n C: a replaced brick's or a mossed one's hue, at a value of one, and its coverage)
 vec2 gVnB167 = vec2(0.0);          // (repair 167k C: the bare brick's coverage, and its face's share of the sheen -- 167m C: under the courses, minus 2.7 times the wall's foot's)
@@ -3241,6 +3242,12 @@ float subjVine(vec2 q, float dqm, out float occ){
   gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
   occ = clamp(wallZ + trunk + cord + leaf + bunch + std + spur, 0.0, 1.0);
+#if MM_GH167 == 23
+  /* (repair 167p B: a leaf's veins and its edge over the one behind, the
+     wood's bark and underside, the dark between the grapes) */
+  gVi167 = vec2(clamp(leaf + wood + bunch + tb167, 0.0, 1.0),
+                leaf*max(rib, 0.9 - 2.0*lval) + wood*max(bk167, (1.0 - oT167)*clamp(1.5 - ed167.y, 0.0, 1.0)) + bunch*(1.0 - berry));
+#endif
 #if MM_R25W == 3
   /* ROUND 25: THE VINE IS PAINTED, NOT CARVED. Its leaves' lobes and ribs
      were relief, read back through the 2x2-quad normal, so every leaf came
@@ -17705,9 +17712,19 @@ void main(){
   {
     float lH167 = mmLum(col);
     float bH167 = smoothstep(0.22, 0.29, lH167)*(1.0 - smoothstep(0.55, 0.85, lH167))*gVnB167.x*step(0.5, gVnB167.y);                          // (a brick's face, where the lamps wash it)
-    float fH167 = smoothstep(0.30, 0.45, lH167)*clamp(gColAmt*step(gCol.r + 0.004, gCol.g)*gVnW167, 0.0, 1.0)
-                * (1.0 - max(gGr167.x, gGr167.y));                                                         // (a leaf there; never a grape's catch-light)
-    col *= vec3(1.0 - 0.85*fH167, 1.0 - 0.55*bH167 - 0.05*fH167, 1.0 - 0.65*bH167 - 0.85*fH167);
+    /* ROUND 61 REPAIR 167p B: THE BLEACHED END'S COLOUR. All four judges of
+       167o: at the right "the wood, leaves and grapes there go chalky", the
+       leaves on the glass "mint-white". Where the light takes any of the vine
+       up the tone curve it keeps its brightness and is laid in its own hue,
+       the leaf's yellow-green, the wood's straw, the grape's violet, and what
+       is drawn dark in it -- veins, bark, undersides -- is drawn deeper. It
+       takes 167l's place over the leaves on the brick, and goes on up the
+       glass */
+    float fH167 = (0.80 + 0.20*step(gCol.g, gCol.r))*smoothstep(0.10, 0.18, lH167)*gVi167.x;
+    vec3 hV167 = max(gCol*(1.7/max(mmLum(gCol), 1e-4)) - 0.7, 0.0);
+    hV167.r = max(hV167.r, 0.72*hV167.g);
+    col *= vec3(1.0, 1.0 - 0.55*bH167, 1.0 - 0.65*bH167);
+    col = mix(col, hV167*((1.08 + 0.10*step(gCol.g, gCol.r))*lH167), fH167)*(1.0 - 0.60*fH167*clamp(gVi167.y, 0.0, 1.0));
     /* ROUND 61 REPAIR 167m B: THE LIT BRICK DRAWN. Judges of 167l: the
        lamp-lit right third "the haziest part of the room, with a soft
        glare over the brick courses. A crisper brick-and-mortar pattern is
