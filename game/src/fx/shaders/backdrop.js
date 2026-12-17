@@ -39139,7 +39139,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     gMt165m = 1.0 - smoothstep(0.0, 0.45*max(gFh165m, 0.5), gDn165m);
     rm165m = smoothstep(0.62, 0.95, length(bd165w))*smoothstep(0.05, 0.60, dot(bd165w, vec2(0.36, 0.93))/max(length(bd165w), 1e-4));
     tm165m = (0.36 + 0.55*smoothstep(-0.30, 0.70, bd165w.y))*(0.90 + 0.20*fract(gMh165m*3.1))*(1.0 + 0.80*rm165m);
-    float bt165w = mix(0.80, TO165W + TA165W*bd165w.y + 0.12*bd165w.x, smoothstep(-0.10, 0.25, gDn165m + CW165X*bd165w.y));
+    float bt165w = mix(0.80, TO165W + TA165W*bd165w.y + 0.12*bd165w.x, smoothstep(-0.10, 0.25, gDn165m + CW165X*bd165w.y))
+      - 0.70*smoothstep(-0.50, -0.65, gDn165m);   // (165x C: a finial over the crown -- the gate's cone -- back in its own shade; 165w A held everything over the crown line in the light)
     gCy165w = lo165x.y;
     vec2 fq = co/R;
     float frr = dc/R;
@@ -61898,6 +61899,16 @@ void main(){
   if (vShape < 28.5 && vShape > 27.5) {
     float px165u = max(max(mpp.x, mpp.y), 1e-5);
     vec2 m165u = vec2((vUv.x - 0.5)*vSize.x, vUv.y*vSize.y/px165u);
+    /* ROUND 61 REPAIR 165x C: THE PATCH BY THE LAMP IN LEAF. 165w's judges:
+       "a tan patch", "a smear". Where a lamp stands close its amber is all
+       there is and the leaves under it are one value. So there (lit, and
+       redder than green: hl165x) the same light stands on leaves again --
+       0.70 of it in their gaps and edges, 1.13 on a leaf, 0.30 more on its
+       lit side -- and a hedge's red never over 1.05 of its green, its light
+       kept: green-gold, not tan */
+    float lh165x = mmLum(col), hl165x = smoothstep(0.08, 0.17, lh165x)*smoothstep(0.95, 1.10, col.r/max(col.g, 1e-5));
+    col.r = min(col.r, 1.05*col.g);
+    col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x);
     if (m165u.y < 36.0) {
       /* (a trunk: xt across from its middle, up over its fork, where its two
          limbs are one folded about it; ut how far across the one it is on) */
