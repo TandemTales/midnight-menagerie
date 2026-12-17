@@ -24636,21 +24636,30 @@ void main(){
        only narrows with the distance. It starts where a board is 7.5
        pixels, each board on its own there, so the middle floor's seams are
        drawn by distance too. And a seam's weight runs from a third to
-       whole, a third of them thin. */
+       whole, a third of them thin.
+       REPAIR 169o C, all four of 169n's judges: "fewer, wider board lines,
+       because the seams still crowd into dense black striping with dotted
+       edges". The distance between seams held is nine pixels where it was
+       five; a seam going out does not fade over the whole octave, faint
+       enough there for the canvas's tooth to break it into dots, but runs
+       at its full weight to a place of its own and ends in a short taper,
+       each at another, so the mean distance still holds even; the thinnest
+       is over half weight for the same reason; a joined board is half as long again, so there are
+       fewer ends, and each runs across the whole of its board. */
     float lk169 = 1.0, dp169 = 1.0;                                       // (how much longer a joined board is; how much of its tone it shows)
     if (uBack92 > 0.0) {
       float bp = 0.19/max(mpp.x, 1e-5);                                   // (a board's width, in pixels)
-      m169 = clamp((7.5 - bp)*0.60, 0.0, 1.0);
-      float lv = 0.85*log2(max(5.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
+      m169 = clamp((8.4 - bp)*0.60, 0.0, 1.0);
+      float lv = 0.85*log2(max(9.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
       float k = floor(w.x/(0.19*N) - 0.5), o = mod(k, 2.0);                // (169n B: the two seams nearest, whichever cells they start in -- a seam close to its cell's end was cut along the cell, a hard stepped edge: the sawtooth)
       vec2 b1 = 0.165 + 0.05*vec2(mmHash11(k*N*5.1 + uSeed), mmHash11((k + 1.0)*N*5.1 + uSeed));
       vec2 k2 = vec2(k, k + 1.0)*(0.19*N), d = (w.x - min(ceil(k2/b1 - 1e-3)*b1, k2 + 0.19))/mpp.x;
-      b1 = (1.0 - f*vec2(o, 1.0 - o))*(0.40 + 0.60*clamp(b1*66.0 - 11.5, 0.0, 1.0));
+      b1 = clamp(1.3 + (fract(b1*140.0)*0.65 - f)*8.0*vec2(o, 1.0 - o) - 0.8*vec2(o, 1.0 - o), 0.0, 1.0)*(0.60 + 0.40*clamp(b1*66.0 - 11.5, 0.0, 1.0));
       k += step(0.0, d.y) - step(d.x, 0.0);                                                // (the joined board this pixel is on)
       vec2 sm = clamp(1.4 - abs(d), 0.0, 1.0)*b1, le = clamp(1.0 - abs(d - 1.9), 0.0, 1.0)*b1;
       g169F = vec2(max(sm.x, sm.y), max(le.x, le.y));
       dp169 = abs(2.0*m169 - 1.0);
-      if (m169 > 0.5) { lk169 = 1.55; dp169 *= min(3.0*abs(2.0*f - 1.0), 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
+      if (m169 > 0.5) { lk169 = 2.30; dp169 *= min(3.0*abs(2.0*f - 1.0), 1.0); bi = (f < 0.5 ? k : floor(k*0.5)*2.0)*N; }
     }
 #endif
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
