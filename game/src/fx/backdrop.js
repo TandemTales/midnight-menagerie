@@ -2823,6 +2823,10 @@ export class Backdrop {
          `shdCap` -- the kennels trough's and its bales': SHADOW_FRAG. Read
          only where written) */
       if (it.shdCap && out.length > n0) out[out.length - 1].shdCap = it.shdCap;
+      /* (round 61 repair 169p E: the Heart's memory room's bench, set in eye
+         metres and not a `hand` piece, stands turned to the lens: the way
+         its length lies, the eye's right, for its pool to lie along) */
+      if (it.shape === 83 && it.ahead !== undefined && !it.hand && out.length > n0) out[out.length - 1].turn = [LS.rx, LS.rz];
       /* (round 43: a piece that stands at the head of an open grave -- `grave`,
          [half-length across, half-width along, ...] in metres -- names the
          cist FLOOR_FRAG cuts in the flags in front of it: MM_FLAGK 2) */
@@ -3184,7 +3188,14 @@ export class Backdrop {
            its cap in its strength: 20 + the cap in hundredths + a tenth of
            the strength, which is always under 10 here; SHADOW_FRAG unpacks
            it) */
-        if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
+        /* (round 61 repair 169p E: the turned bench's pool under its own feet
+           -- gkDraw's bench (83, 0.95 m): the seat +-0.82, its paws +-0.62 --
+           and capped, so the boards are read in it. SHADOW_FRAG; the way it
+           lies is laid by _castShadows) */
+        if (p.turn) {
+          const q = p.h / 0.95;
+          ss2[i * 2 + 0] = 1.68 * q; ss2[i * 2 + 1] = 0.50 * q; st2[i] = 200 + 20 + 66 + 0.1;
+        } else if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
         /* (ROUND 61 REPAIR 171d C -- 171c's judges, all four: the dead
            corners, "the tomb stands on a dark void with no visible ground",
            the plots' bottom right "drops nearly to black". Those corners are
@@ -3634,6 +3645,7 @@ export class Backdrop {
     for (let i = 0; i < castOf.length; i++) {
       const p = castOf[i];
       ca[i * 2] = 0; ca[i * 2 + 1] = 0;
+      if (p && p.turn) { ca[i * 2] = p.turn[0]; ca[i * 2 + 1] = p.turn[1]; continue; }   // (round 61 repair 169p E: no throw, the way its pool lies)
       if (!p || p.shape === 28 || p.shape === 24) continue;     // a hedge run and a planting bed are walls
       /* (and a column is architecture: thrown 1.5 times its six metres across
          the Ballroom's checker it put out the lamp pools the room is lit by --

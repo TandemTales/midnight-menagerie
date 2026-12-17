@@ -62532,6 +62532,7 @@ void main(){
   vHalf = aScale*0.5; vCast = aCast;
   /* the quad covers the pool AND the throw: the box of both, a margin round */
   vec2 lo = min(-vHalf, aCast - vHalf*1.15), hi = max(vHalf, aCast + vHalf*1.15);
+  if (aStrength > 199.5) { lo = vec2(-length(vHalf)); hi = -lo; }   // (round 61 repair 169p E: a turned pool -- aCast is the way its length lies; see SHADOW_FRAG)
   vRel = mix(lo, hi, position.xy + 0.5);
   vec3 wp = vec3(vRel.x, 0.0, vRel.y) + aOffset;
   vWxz127 = wp.xz;
@@ -62565,6 +62566,16 @@ void main(){
      its flags, where the soft pool round the quad read as no shadow at all.
      Every other wing's strengths are under 3, so it never reaches them. */
   float st = vStrength, cp147 = 2.0;
+  /* (ROUND 61 REPAIR 169p E -- 169o's judges, all four: under the memory
+     room's bench "a detached black blot that does not meet its legs". The
+     bench is a flat turned to face the lens, and its pool, the house's, an
+     ellipse square to the room: its dark heart lay under the middle of the
+     seat and its length ran off aslant from the feet. A turned pool -- the
+     strength 200 and over, then a capped one's -- lies the way the flat
+     does (aCast: that way, and no throw): a shade the seat's length, deeper
+     under each foot) */
+  bool tn169 = st > 199.5;
+  if (tn169) st -= 200.0;
   /* (ROUND 61 REPAIR 147 B -- survey 42's weakest-judge, the kennels'
      trough: "hovering over a black hole ... the floor, the trestle feet
      and the straw all disappear into one shapeless dark". Its pool, its
@@ -62587,7 +62598,11 @@ void main(){
      goes, the way a candle's shadow does. Off for an actor (aCast = 0): the
      fight's floor draws theirs. */
   float cl2 = dot(vCast, vCast);
-  if (cl2 > 1e-4) {
+  if (tn169) {
+    vec2 l = vec2(dot(vRel, vCast), dot(vRel, vec2(-vCast.y, vCast.x)))/vHalf;
+    a = max(0.55*(1.0 - smoothstep(0.45, 1.0, length(l)*(1.0 + wob*0.14))),
+            1.0 - smoothstep(0.30, 1.0, length(vec2((abs(l.x) - 0.74)*4.0, l.y*1.5))));
+  } else if (cl2 > 1e-4) {
     float t  = clamp(dot(vRel, vCast)/cl2, 0.0, 1.0);
     vec2  dd = (vRel - vCast*t) / (vHalf*(0.78 + 0.42*t));
     float rc = length(dd) * (1.0 + wob*0.20);
