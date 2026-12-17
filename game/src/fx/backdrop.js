@@ -1614,6 +1614,10 @@ export class Backdrop {
         uYaw: { value: new THREE.Vector2(1, 0) },
         /* (round 61 repair 166 D: the passage's lamp-posts' lamps -- _placeAjar) */
         uPost166: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
+        /* (round 61 repair 171m B: the churchyard's walk, its middle's x and its
+           half width to past its kerb, 0 where the kind has none -- no grass grows up a tomb's foot where it stands on
+           the paving) */
+        uWalk171: { value: new THREE.Vector2(0, 0) },
       },
       /* the grounds' carved stone, and the gallery's bust: _setPropProgram */
       defines: { MM_STONES: 0, MM_BUST: 0, MM_WINGS: 0, MM_SHM0: 0, MM_SHM1: 0, MM_SHM2: 0, MM_PEN: 0, MM_T66: 0, MM_SEEDS: 0 },
@@ -3895,6 +3899,7 @@ export class Backdrop {
     f.uRunner.value = p.runner ?? 0;
     /* the runner leads to the door, wherever the subject took it */
     f.uRunX.value = p.runX ?? (p.subjX ?? 0);
+    this.propMat.uniforms.uWalk171.value.set(f.uRunX.value, p.runner ? p.runner + 0.16 : 0);   // (171m B)
     /* a pool sunk in the floor, in floor-local metres (see syncLights) */
     if (p.pool) {
       const cz = this._floorCz ?? 0;

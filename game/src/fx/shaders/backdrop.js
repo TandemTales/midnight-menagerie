@@ -35644,9 +35644,8 @@ float gySward(vec2 q, float hw, float seed, float px){
   return max(q.y + 0.012 - (1.0 - smoothstep(0.009, 0.014, px))*h, -q.y);
 }
 float gyTuftLit(vec2 q, float hw, float kq, float px){
-  float pf = 1.0 - smoothstep(0.0, max(0.045, 2.2*px), q.y);          // (the seat, as PROP_FRAG lays it)
   float tip = smoothstep(0.0, 0.12, q.y);
-  return mix(0.55 + 0.95*tip, min((2.60 + 0.80*tip)*(1.0 + 3.4*pf*pf), 12.0)*(1.0 - 0.55*smoothstep(0.70*hw, 0.80*hw, -kq*q.x)), 1.0 - smoothstep(0.009, 0.014, px));
+  return mix(0.55 + 0.95*tip, min((2.60 + 0.80*tip), 12.0)*(1.0 - 0.55*smoothstep(0.70*hw, 0.80*hw, -kq*q.x)), 1.0 - smoothstep(0.009, 0.014, px));
 }
 /* (repair 58: TUFTS, not a comb. The ground about the foot is in cells a
    hand and a bit wide; each has one tuft somewhere in it -- three to five
@@ -35942,7 +35941,6 @@ float wfHeadstone(vec2 q, float px, float seed, float kq, bool paint){
     col = mix(col, col*1.20, wfIn(length(p - vec2(0.0, hc - 0.10)) - 0.030, px));
   }
   /* (where it stands in the ground: a dark line) */
-  shd *= 1.0 - 0.30*smoothstep(0.07, 0.0, p.y);
   /* (round 61 repair 53) ITS ROCK, AND THE MOSS PAINTED OVER THE CARVING: a
      mound of it climbed out of the grass, a cushion on its weather side, a
      cap along one shoulder -- which of them, and where, by the stone */
@@ -36079,7 +36077,7 @@ float wfTomb(vec2 q, float px, float seed, float kq, bool paint){
     /* (round 61 repair 53: "the tombs' bases sink into a black band ... a lit
        ground edge rather than a void" -- the plinth's face up out of the
        foot's dark, 1.20 from 0.95, and its top edge a brighter line) */
-    shd = (1.20 + 0.62*gyBand(0.10 - q.y, px))*(1.0 - 0.34*smoothstep(0.04, 0.0, q.y));
+    shd = (1.20 + 0.62*gyBand(0.10 - q.y, px));
     /* the chest: its pilasters, its two sunk panels and their wreaths */
     vec3 cc = sc*(0.85 + 0.20*smoothstep(0.10, 0.66, q.y));
     wfLay(col, ink, chest, cc, px, 0.95);
@@ -37373,6 +37371,9 @@ uniform float uPropKnee, uPropMax, uPropSat, uPropSatMax;
    key and its marble a step under white; 0 everywhere but the Heart, so the
    maze's figures draw as they were) */
 uniform float uStatueMod;
+#if MM_WINGS == 5
+uniform vec2  uWalk171;       // (round 61 repair 171m B: the churchyard's walk -- its middle's x and its half width, its kerb in it; 0 where a kind has none)
+#endif
 uniform float uFitK;          // (round 37: pal.fitGain -- see the fittings' glass)
 varying vec2  vUv;
 varying vec3  vWorld;
@@ -59496,7 +59497,11 @@ void main(){
       || (vShape > 35.5 && vShape < 36.5 && vSeed > 40.0)) wgUp = 1.0;
 #endif
 #endif
+#if MM_WINGS == 5
+  if (isFit < 0.5 && wgUp < 0.5) albedo *= mix(1.0 - 0.12*uAO, 1.0, smoothstep(0.0, 0.26, vUv.y));   // (171m B: a churchyard stone's foot hardly shaded by it)
+#else
   if (isFit < 0.5 && wgUp < 0.5) albedo *= mix(1.0 - 0.44*uAO, 1.0, smoothstep(0.0, 0.26, vUv.y));
+#endif
 #if MM_SH86
   /* (round 61 repair 119: the bale's outline is frayed straw, its top and
      cut end within the band this shades -- the "smeared" rim) */
@@ -59552,6 +59557,14 @@ void main(){
      the seat's band was its sticks, its rivet and its tassel, all gone to
      the dark; the floor's own shadow under it is unchanged) */
   pfFoot *= 1.0 - step(78.5, vShape)*step(vShape, 79.5);
+#endif
+#if MM_WINGS == 5
+  /* (ROUND 61 REPAIR 171m B -- 171l's judge 4: "the headstones end in hard
+     black slabs at the foot instead of turf and shadow". This band took the
+     last hand of every stone to a quarter of its light, twice over, and the
+     grass at it lit itself back out again. None here: the stone shows to the
+     ground, and the lawn's blades rise over it -- below, at the fog) */
+  pfFoot = 0.0;
 #endif
   albedo *= 1.0 - 0.62*pfFoot*pfOn;
   /* 2. the lit top: where the outline's inward gradient points DOWN, within
@@ -61921,6 +61934,21 @@ void main(){
      velvet's hue, a little under half) */
   col = mix(col, vShape < 0.5 ? mmLum(uFog)*vec3(2.00, 0.46, 0.46)*0.42 : uFog, fFog);
 #else
+#if MM_WINGS == 5
+  /* (171m B: the stone's last finger cut to an uneven line of blades, a few
+     millimetres to a hand high, in clumps and taller toward its corners, so
+     the lawn behind it stands up over its foot where the moss ran out in one
+     ruled edge; not where it stands on the walk. The foot itself a deep cool
+     stone, drawn, and never black, and the moss that has its own light left its
+     own green; and a far stone a deep blue-grey in the
+     night, its panel and its ink in it, not a black block on the turf) */
+  if (vShape > 44.5) {
+    float fx171 = sp.x/0.030 + vSeed*9.0, fi171 = floor(fx171), fc171 = 2.0*abs(vUv.x - 0.5);
+    float ft171 = (0.010 + (0.020 + 0.030*sin(sp.x*13.0 + vSeed*7.0)*sin(sp.x*5.0 + vSeed*3.0) + 0.045*fc171*fc171)*(0.35 + 0.65*mmHash11(fi171*1.7 + vSeed))*(1.6 - 1.6*abs(2.0*fract(fx171 + (fract(vSeed*3.7 + fi171*0.618) - 0.5)*40.0*sp.y) - 1.0)))*step(uWalk171.y, abs(vWorld.x - uWalk171.x));
+    gWgAlpha *= clamp((sp.y - ft171)/pfPx + 0.5, 0.0, 1.0);
+    col = mix(col + vec3(0.028, 0.048, 0.050)*(1.0 - 0.6*wgInk)*min(gWgShade, 1.5)*max(1.0 - 12.0*col.g, 0.0)*clamp(1.2 - 4.5*sp.y, 0.0, 1.0), vec3(0.030, 0.042, 0.058)*gWgShade*(1.0 - 0.72*wgInk), fFog);
+  } else
+#endif
   col = mix(col, uFog, fFog);
 #endif
   col = mmDesat(col, uDread*0.5) * (1.0 - uDread*0.22);
