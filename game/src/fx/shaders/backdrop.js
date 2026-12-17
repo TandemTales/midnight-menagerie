@@ -991,11 +991,13 @@ float rl169(vec2 u, float y, float gy, float w){
   float hb = max(0.034/gAAx, 0.75), hw = hb, rt = (0.95 - y)/gy, rh = max(0.075/gy, 2.4);      // (an upright's half width; pixels under the rail's top; the rail's depth)
   float ft = y/gy;
   float o = clamp(min(ft - 2.0, rt - rh) + 0.5, 0.0, 1.0);                            // (the opening between shoe and rail)
+#if MM_SUBJ != 19
   {
     /* (repair 169o B: "plain sticks": turned, a swelling at its middle over a narrow neck, where it has the width) */
     float z = (y - 0.44)/0.17;
     hw += clamp(hb - 0.85, 0.0, 1.0)*(1.15*exp(-z*z) - 0.25);
   }
+#endif
   float c = clamp(hw + 0.5 - abs(u.x), 0.0, 1.0)*u.y*o;
   float m = clamp(min(ft, rt) + 0.5, 0.0, 1.0)*(1.0 - o);
   w *= clamp(min(ft, rt) + 1.5, 0.0, 1.0);
@@ -1947,7 +1949,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
       /* (round 61 repair 169o B: and the doorcases' and frames' own faces,
          lit between their two lines, where the case was two lines) */
       float fa = clamp(min(-ed.x, ed.y), 0.0, 1.0);
-      gFl169.y = max(gFl169.y, max(0.45*fa, 0.80*clamp(1.0 - min(abs(ed.x + 1.4), abs(ed.z + 1.2)), 0.0, 1.0)));
+      gFl169.y = max(gFl169.y, 0.55*fa);
       gLp169 = max(gLp169, 0.5*fa);
       gTint += 0.35*fa;
     }
@@ -19141,7 +19143,7 @@ void main(){
           vec2 lb = abs(ld)/pe - max(vec2(0.100, 0.145)/pe, vec2(2.0, 3.0));   // (repair 169o D: a lantern with a frame and a pane, where it was a burnt spot)
           float lc = max(clamp(1.0 - abs(lb.y - 0.8), 0.0, 1.0)*clamp(1.5 - lb.x, 0.0, 1.0), clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)*step(0.0, ld.y)*step(0.0, lb.y));   // (its cap and foot, its chain)
           ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*(1.0 - 0.80*lc)*1.25*uGain), dy);
-          ew = mix(ew, hu169*vec3(1.16, 1.00, 0.66)*(mix(0.045, 0.40 + 0.10*clamp(-lb.y*0.3, 0.0, 1.0), clamp(-0.5 - max(lb.x, lb.y), 0.0, 1.0)*(1.0 - 0.6*clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)))*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
+          ew = mix(ew, hu169*vec3(1.16, 1.00, 0.66)*(mix(0.045, 0.45, clamp(-0.5 - max(lb.x, lb.y), 0.0, 1.0)*(1.0 - 0.6*clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)))*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
           float of = clamp(pE.y/pe, 0.0, 1.0);   // (nothing drawn across its foot)
           ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0)*of);
           ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0)*of);
