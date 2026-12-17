@@ -7684,3 +7684,33 @@ Budget: floor 3155 -> 3212 slots, **its link +3.7% and +5.2% against two copies 
 - firmer contact and cast shadows (judges 1, 3 and 4): not done, by the standing rule.
 
 **Merged as `55b4238e`**, and verified there: link-queue 104 variants, 0 failures; room-mood 340/0; graveyard 35/0; grounding PASS; steam-deck 6/0; all three graveyard rooms 0 px against the judged captures; the yard 52 px between two captures in a different room order, as before; foyer and the Heart's hearth 0 px against the last tip.
+
+## Repair 170g: the washroom's small props seated in their own shade, its near tiles bright, the straw in crossed stalks and clumps, the bales packed hay with a frayed foot (8-0 over four judges, net margin 12; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170g.md`, from 170f's judges. Branch `ui/r61-repair170g`, five commits on `eac90a01`, in the kennels' prop and floor programs in `game/src/fx/shaders/backdrop.js` and in `game/src/fx/backdrop.js` (`seat170`). No new variant, no new noise tap.
+- **A, the seats (`5bc32aae`):** the five ground pools the engine already lays (basket, stool, bucket, centre tub, trough) each centred on its prop's feet, shorter and deeper. No pool was added; the front floor they no longer cover came up.
+- **B, the near straw (`b2980b2c`):** five clumps, long lit stalks on their crests, shorter browner ones at the foot, deep umber between; a lower cap on the gold.
+- **C, the right drift (`4870a5cf`):** the wriggle was the stalk grid changing size row by row and a shift taken per 2x2 block; both gone.
+- **D, the bales (`585c0149`):** level stalks at two close tones fill each flake; the cut ends uneven by flake; the foot broken by stalk ends.
+- **E, TOBY and the corners (`00181d15`):** his side steps darker to its far corner, the yellow line at the near one now a pen line; the far corners' floor raised, its joints darker.
+
+Measured, TIP -> 170g (actors and motes off):
+- **The floor under each prop, median red:** basket 55 -> 21, stool 42 -> 19, bucket 40 -> 17, centre tub 32 -> 25, trough 9 -> 17 (the trough's had been too dark).
+- **The washroom's front floor** round basket, stool and bucket: mean 34 -> 46. Not asked for; every judge liked it best.
+- **The near drift's numbers hardly moved:** clump contrast .124 -> .127, lengths and widths the same within a pixel; its mean level. The right drift's mean 45.5 -> 51.0; its px over 235 rose 88 -> 124.
+- **The bales' fronts:** contrast at 2-6 px .212 -> .220 and .180 -> .198, mean 56.0 -> 61.4 and 55.6 -> 58.9; tallest bare run 6 -> 4 and 7 -> 5 px.
+- **Controls:** foyer 0 px; nothing above y 290 over 1 level.
+
+Budget: props 8282 -> 8390 slots, 54 temps, **link x1.030 of TIP's over 28 paired rounds, on the +3% line**; kennels floor 3337 -> 3392 slots, x1.013; washroom floor 2674 -> 2681. **The machine was loaded and the 12 s rule is not shown:** props 14.8 s by the median (fastest 11.2), TIP 14.7 (10.6), the hedge's 14.4 (10.2).
+
+**Paired blind, unprimed, four judges: 8-0, net margin 12** (the washroom by 2 and the kennels by 1 from all). "The better versions draw the thing itself: whole stalks instead of crumbs, stems along the bale sides instead of flat olive bands, and tiles with visible edges instead of a dim stain" (judge 1).
+
+**Named next:**
+- **the seats' shapes, by all four:** the basket's "starts below the basket and makes it look lifted off the floor, the stool and bucket share one wide black smear" (judge 2).
+- **the washroom's tiles, by all four:** "soft and blotchy with blurred grout and wide smoky shadow bars" (judge 3): the bars cross the tiles from nothing one can see.
+- **straw with body, by all four:** "the heaps still lie flat like a decal" (judge 1); bare brown gaps in the near pile (all four); the left heap a tidy oval (all four).
+- **the bales' layers** still "stacked planks" (judges 1 and 4; judges 2 and 3 much the same).
+- **the black floor:** the washroom's left back corner and round the bales, beside the kennels (all four).
+- TOBY's side a shade dull now (judges 1, 3 and 4).
+
+**Merged as `646b757b`**, and verified there: link-queue 104 variants, 0 failures; room-mood 340/0; kennels 69/0; grounding PASS; steam-deck 6/0; both rooms 0 px against the judged captures; foyer and the Heart's hearth 0 px against the last tip.

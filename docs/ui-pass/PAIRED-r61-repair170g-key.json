@@ -1,0 +1,11 @@
+{
+ "source": "ev170g m0after (00181d15) / m0before (TIP eac90a01)",
+ "SURVEY-room-kennels-kennels": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-kennels-washroom": {
+  "new": "B",
+  "old": "A"
+ }
+}
