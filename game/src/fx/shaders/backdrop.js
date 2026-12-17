@@ -21726,11 +21726,20 @@ vec3 r134W(vec3 v){ return mix(v, vec3(mmLum(v))*g134H, g134S); }
    laid out in cells a hand and a half across, bent by two slow waves so no
    row of them is straight; a clump to a cell) */
 vec2 r170Q(vec2 w){ return vec2(4.3*w.x + 1.7*w.y, 5.4*w.y - 1.5*w.x) + 0.30*sin(vec2(8.5, 7.5)*w.yx + vec2(0.6, 2.1)); }
-/* (its height at a point, the crest 1: each its own size, some hardly one) */
-float r170H(vec2 q){
-  vec2 f = fract(q) - 0.5;
-  f = 1.0 - 4.0*f*f;
-  return f.x*f.y*(0.45 + 0.70*fract(dot(floor(q), vec2(0.618, 0.755)) + 0.3));
+/* (ROUND 61 REPAIR 170g B: the straw's CLUMPS, each set by hand where it lies
+   -- four in the near drift, one by the basket, no two one size -- in
+   metres on the floor: how high a point stands in the one it belongs to, the
+   crest 1 and the foot 0, below 0 between them; and how far round to its lit
+   side it is, toward the lantern over the trough) */
+vec2 r170K(vec2 w){
+  vec2 b = vec2(-1.6, 0.0), f; float h;
+#define K170(cx, cy, rx, ry) f = (w - vec2(cx, cy))*vec2(1.0/rx, 1.0/ry); h = 1.0 - dot(f, f); b = h > b.x ? vec2(h, dot(f, vec2(0.40, 0.92))) : b;
+  K170( 0.13, 0.31, 0.46, 0.21)
+  K170(-0.40, 0.10, 0.30, 0.22)
+  K170( 0.52, 0.05, 0.32, 0.19)
+  K170( 0.05,-0.13, 0.36, 0.15)
+  K170(-0.98,-0.12, 0.40, 0.16)
+  return b.x < -1.5 ? vec2(0.35, 0.0) : b;   // (and the straw anywhere else, as it lay)
 }
 #endif
 #if MM_FLAGK == 1
@@ -28045,8 +28054,6 @@ void main(){
        time along the range, by two waves of no common period (a lattice of clumps broke it
        into islands): kR7, the right drift, not the heaps along the stalls) */
     float kR7 = smoothstep(0.0070, 0.0085, mpp.x)*(1.0 - smoothstep(0.0150, 0.0180, mpp.x));
-    vec2 q170 = r170Q(w);
-    float h170 = r170H(q170);
     float sQ9 = w.x/0.40, sR9 = w.y/0.30;
     float swQ9 = 0.6*mix(mmHash11(floor(sQ9)*4.27 + 0.3), mmHash11(floor(sQ9)*4.27 + 4.57), smoothstep(0.0, 1.0, fract(sQ9)))
                + 0.4*mix(mmHash11(floor(sR9)*2.83 + 1.1), mmHash11(floor(sR9)*2.83 + 3.93), smoothstep(0.0, 1.0, fract(sR9)));
@@ -28185,7 +28192,7 @@ void main(){
       /* (repair 109: every way -- they were laid along the drag, which read
          as ruled streaks -- and the second layer at its own cells: its
          centres were taken a whole cell-offset away and it drew nothing) */
-      float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0, stSy = 0.0, stL2 = 0.0;
+      float stk = 0.0, stT = 0.0, stU = 0.0, stTop = 0.0, stSa = 0.0, shT9 = 0.0, stSy = 0.0, stL2 = 0.0, stH = 0.0;
       float nrK9 = nr9*(1.0 - k9d)*(1.0 - tz9);   // (133b A: the near drift, not the tuft)
       /* (153d A: the near bed's thinning band, as thN7 takes it below, off
          the 153 mat -- its stalks lie on the stone as the strays do) */
@@ -28276,8 +28283,9 @@ void main(){
         /* (ROUND 61 REPAIR 170f B: the near drift laid twice as deep -- three
            layers under and three on top, the same loop run on -- so its
            stalks lie over one another and the gaps are small) */
-        for (int l = 0; l < 3 + int(step(0.5, nrK9)*3.0); l++){
-          float lY = max(float(l) - 2.0*step(0.5, nrK9), 0.0), lT = min(lY, 1.0), l2 = step(1.5, lY);   // (133b A: layer 2 a top layer in all but its cells and where it lies)
+        float nR7 = step(0.5, nrK9);   // (170g B: one more layer, on the crests)
+        for (int l = 0; l < 3 + int(nR7*4.0); l++){
+          float lY = max(float(l) - 2.0*nR7, 0.0), lT = min(lY, 1.0), l2 = step(1.5, lY);   // (133b A: layer 2 a top layer in all but its cells and where it lies)
           /* (ROUND 61 REPAIR 133 A -- both of survey 37's weakest-judges and
              survey 38's: the near straw "a hatch pattern, not stalks", "stamped
              dashes", "an orange chevron hatch stamp". Each stalk was one
@@ -28310,7 +28318,7 @@ void main(){
           vec2 gS7 = floor(0.5*g);
           vec2 hS7 = mmHash22(gS7 + float(l)*5.3 + 41.7);
           vec2 hv7 = ((2.0*gS7 + 1.0 - float(l)*3.7)*csv - H147c)/H147r;
-          float lg7 = nrK9*step(hS7.x, mix(mix(0.42, 0.50, lT), 0.56, l2))*step(1.4, dot(hv7, hv7));
+          float lg7 = nrK9*step(hS7.x, mix(mix(0.42, 0.66, lT), 0.56, l2))*step(1.4, dot(hv7, hv7));
           float up7 = lg7*l2*step(hS7.y, 0.50);
           vec2 csE = csv*(1.0 + lg7);
           vec2 gi = mix(floor(g), 2.0*gS7, lg7);
@@ -28338,6 +28346,15 @@ void main(){
           float bf7 = nrK9*(1.0 - l2)*uBale147.w*step(abs(bq7.x), uBale147.z - 0.04)*step(abs(bq7.y + 0.06), 0.075)*step(0.40, fract(hh.y*6.37 + hh.x*2.21));
           dir = normalize(mix(dir, vec2(0.65*(hh.x - 0.5), 1.0), max(up7, bf7)));
           vec2 v = wL9 - c0;
+          /* (ROUND 61 REPAIR 170g B -- 170f's judges, all four: the near bed
+             "an even scatter of similar sticks", "no mound or lit crest";
+             wanting "lit clumps on top and deep shade between". Each stalk
+             belongs to the clump its middle lies in (r170K): the ones under
+             thin out between two clumps to a few, the long ones lie on a
+             clump's body, the lit ones on its crest toward the lantern; and
+             its light is its place there, so a stalk is whole lit or shaded) */
+          vec2 k7 = r170K(c0);
+          float u7 = smoothstep(-0.30, 0.95, k7.x + 0.55*k7.y);
           float L = cs*(0.75 + 0.55*hh.y)*(1.0 + 0.5*kc9);
           /* in the heap if its middle is -- each stalk at its own depth in the field */
           float th9 = 0.455 + 0.105*fract(hh.y*7.13 + hh.x*3.31) - 0.035*nr9;
@@ -28361,6 +28378,7 @@ void main(){
              sooner; over the crown every one, the hollow's ring kept) */
           float crM7 = max(smoothstep(0.02, 0.30, -dM9), smoothstep(0.56, 0.90, fM9));
           inH *= 1.0 - nrK9*(1.0 - l2)*(1.0 - hq7)*(1.0 - bf7)*step(mix(0.70, 0.45, lT) + 3.0*crM7, fract(hh.x*7.91 + hh.y*4.37));
+          inH *= 1.0 - nR7*(1.0 - hq7)*(1.0 - bf7)*step(mix(0.62, 0.10, lT) + smoothstep(-0.60 + 0.40*l2, 0.20 + 0.15*lT, k7.x + 0.35*lT*k7.y), fract(hh.x*3.91 + hh.y*8.37));   // (170g B)
           /* (ROUND 61 REPAIR 109e A -- both of 109d's judges: the strays "all
              the same short dash ... sprinkles", "rounded lozenges, not tapered
              stalks"; judge 1: the bits on the floor right of the trough "pale,
@@ -28403,18 +28421,18 @@ void main(){
              way; and at its fringe one stray in two BENT once, at its own
              point, its own way -- two straight runs, never a zigzag) */
           float bn7 = nrK9*sy9*step(0.50, fract(h3*4.31 + hh.x*1.90));
-          float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*(0.09 + 0.22*sy9 - 0.03*(1.0 - k9d) + 0.06*nrK9*(1.0 - sy9))*(Lp + Lm)*(1.0 - sa*sa)*(1.0 - bn7);
+          float pc = dot(v, vec2(-dir.y, dir.x)) - (fract(hh.y*11.3 + hh.x*2.9) - 0.5)*(0.09 + 0.22*sy9 - 0.03*(1.0 - k9d) + (0.06 + 0.20*step(0.80, fract(h3*17.3)))*nrK9*(1.0 - sy9))*(Lp + Lm)*(1.0 - sa*sa)*(1.0 - bn7);
           pc -= bn7*(2.0*step(0.5, fract(hh.y*3.30)) - 1.0)*(0.30 + 0.25*fract(h3*2.70))*max(tt - mix(-Lm, Lp, 0.35 + 0.30*fract(h3*6.10)), 0.0);
           /* (147c A: and each near-drift stalk its own width -- about one in
              four hair-fine, one in eight twice the width, the long ones a
              little fuller) */
           float hW7 = fract(hh.x*5.37 + h3*2.71);
-          float wf7 = 1.0 + nrK9*(mix(mix(0.84 + 0.36*hW7, 1.90, step(0.88, hW7)), 0.52, step(hW7, 0.26))*(1.0 + 0.25*lg7) - 1.0);
+          float wf7 = 1.0 + nrK9*(mix(mix(0.80 + 0.40*hW7, 1.75, step(0.88, hW7)), 0.50, step(hW7, 0.30))*(0.68 + 0.18*lT)*(1.0 + 0.25*lg7) - 1.0);
           float wd = mix(0.0034*wf7*(1.0 - lT*wK7)*(1.0 - (0.45 + lT*tK7)*sa*sa), (0.0024 + 0.0010*fract(h3*7.9))*(1.0 - 0.94*sa*sa), syW9)*(1.0 - 0.33*max(syW9*nr9, bnd7));   // (147 A: a near drift's top stalk finer, tapering to its ends; 153d A: a stray on the stone and a stalk in the thinning band two-thirds the width -- straw, not a spark)
           /* (133 A: a top stalk's node -- a ring a little proud and a step
              darker -- and one in twelve flattened under a paw, wider) */
           float nb3 = (1.0 - smoothstep(0.03, 0.09, abs(sa - fract(h3*9.13) + 0.5)))*lT*(1.0 - k9d);
-          wd *= (1.0 + 0.40*nb3)*(1.0 + (0.70*step(0.92, fract(hh.y*7.31)) + 0.25)*lT*(1.0 - k9d))*(1.0 + 0.45*hq7);   // (147 A: pressed flat in the hollow, wider)
+          wd *= (1.0 + 0.40*nb3)*(1.0 + (0.70*step(0.92, fract(hh.y*7.31))*(1.0 - nR7) + 0.25)*lT*(1.0 - k9d))*(1.0 + 0.45*hq7);   // (147 A: pressed flat in the hollow, wider)
           vec2 dS9 = dir*(ta - tt) + vec2(-dir.y, dir.x)*pc;
           float lN9 = length(pN9), wP9 = wd*lN9;
           float on = (1.0 - smoothstep(wP9, wP9 + 1.1 - 0.2*k9d - 0.25*syW9, length(dS9.x*mXs9 + dS9.y*mYs9)))*inH*(1.0 - 0.30*nb3);
@@ -28430,8 +28448,9 @@ void main(){
           shT9 = max(shT9*(1.0 - on), max(float(l >= 1), max(syW9*nr9, bnd7))*(1.0 - on)*inH*step(abs(ta - tt), 0.5*wd)*step(0.0, -sgU)
                            *(1.0 - smoothstep(mix(wP9 + 0.0025*lN9 + 0.6, 1.3, k9d), mix(wP9 + 0.0045*lN9 + 1.2, 2.4, k9d), -sgU*lN9)));
           bool tk7 = on > stk || (l >= 1 && on > 0.5);   // (147c part 0, the link: selects, not a branch)
-          stk = tk7 ? max(stk, on) : stk; stT = tk7 ? hh.y : stT; stU = tk7 ? sgU : stU; stTop = tk7 ? lT : stTop; stSa = tk7 ? sa : stSa; stSy = tk7 ? syW9 : stSy; stL2 = tk7 ? l2 : stL2;
+          stk = tk7 ? max(stk, on) : stk; stT = tk7 ? hh.y : stT; stU = tk7 ? sgU : stU; stTop = tk7 ? lT + l2 : stTop; stSa = tk7 ? sa : stSa; stSy = tk7 ? syW9 : stSy; stH = tk7 ? u7 : stH;
         }
+        stL2 = step(1.5, stTop); stTop = min(stTop, 1.0);   // (one register for both)
         stk *= sRes;
       }
       float Lm = mmLum(uMid);
@@ -28540,17 +28559,19 @@ void main(){
          near bed is three flat values and their edges -- the gap one deep
          warm umber; the stalks under, a warm umber a clear step over it, each
          its own, lit along its upper edge; the stalks on top, gold, each its
-         own, the clumps' crests (r170Q) the lighter; and where one lies over
+         own, the clumps' crests (r170K) the lighter; and where one lies over
          another a dark line along its lower edge on the one beneath (shT9).
          The dog's hollow as it was. The right drift (kR7) the same: its gaps
          the umber, where they were a lit sheet */
       float dM153 = nrK9*smoothstep(0.52, 0.64, mU9 + frz)*(1.0 - max(hol7, rng7));
       {
-        float h7 = h170*(1.0 + 1.7*dot(fract(q170) - 0.5, vec2(0.63, 0.77))) + 0.36*(kA9 - 0.5);
         vec3 um7 = vec3(mmLum(hay))*vec3(1.34, 0.93, 0.50);
         float eL7 = smoothstep(-0.0010, 0.0010, stU);
-        float tV7 = fract(stT*7.3);
-        vec3 nb7 = mix(um7*(0.21 - 0.02*kR7), mix(vec3(mmLum(hay))*vec3(1.26, 0.96, 0.54)*(0.92 + 0.56*stT)*(1.0 + 0.20*kR7), vec3(mmLum(hay))*vec3(1.22, 0.98, 0.58)*(1.42 + 2.2*tV7*tV7)*(0.78 + 0.62*smoothstep(0.10, 0.60, h7)), stTop)*(0.62 + 0.62*eL7), stk);
+        float tV7 = fract(stT*7.3), tH7 = fract(stT*11.7);
+        /* (170g B: three hues -- gold, a paler straw, a brown -- and the light
+           a stalk's place in its clump gives it) */
+        vec3 tp7 = (tH7 < 0.45 ? vec3(1.22, 0.98, 0.56) : (tH7 < 0.75 ? vec3(1.12, 1.01, 0.72) : vec3(0.96, 0.73, 0.46)))*(2.50 + 2.2*tV7*tV7)*(0.26 + 1.86*stH);
+        vec3 nb7 = mix(um7*0.19, mix(um7*vec3(0.95, 1.03, 1.06)*(0.80 + 0.70*stT)*(0.48 + 1.30*stH), vec3(mmLum(hay))*tp7, stTop)*(0.62 + 0.62*eL7), stk);
         mass = mix(mass, nb7*(1.0 - 0.62*shT9*stk), max(nrK9*(1.0 - max(hol7, rng7)), 0.85*kR7));
       }
       /* (and the crest's own skyline, its outer pixel or two, cream and a
@@ -33945,7 +33966,7 @@ void main(){
   /* (ROUND 61 REPAIR 170f B -- 170e's judges: the near straw's "white-hot
      patches brought into gold". A stalk in the lanterns' full light keeps a
      gold: what would go past it is pressed back to a tenth) */
-  { float lK = mmLum(col); col *= mix(1.0, min(1.0, min(0.33 + 0.24*lK, 0.54)/max(lK, 1e-4)), g147C); }
+  { float lK = mmLum(col); col *= mix(1.0, min(1.0, min(0.36 + 0.17*lK, 0.47)/max(lK, 1e-4)), g147C); }
 #endif
   col = mix(col, uFog, cFog);
   /* THE SKY THROUGH THE GLASS, after the fog and not under it (round 18).
