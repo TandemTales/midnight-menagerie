@@ -1955,6 +1955,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
     gGl169 = fan169*(1.0 - bc169);
     gPen = max(gPen, max(max(fan169, sh), max(clamp(2.0 - 0.667*min(nk, nl), 0.0, 1.0), clamp(3.0 - min(ed.x, ed.z), 0.0, 1.0))));
     gTint += rl1*0.45 - sh*(1.0 - die)*(1.0 - rl1)*0.30;
+    gPen = max(gPen, clamp(4.5 - abs(q.y - 4.84)/gAAy, 0.0, 1.0));   // (round 61 repair 169o D: "a few dark nicks along the gallery's rail": the wall's foot behind it, in relief)
   }
 #endif
 #endif
@@ -4720,6 +4721,14 @@ float subjectH(vec2 q, float far, out float occ){
       li.xy = max(li.xy, li.zw);
       gPen = max(gPen, ld169*mmBand(q.y, 2.90, 3.20));
       float l1 = max(max(li.x, li.y)*on, lb);
+      {
+        /* (round 61 repair 169o D: "no treads are visible, so the flight reads
+           as a flat cut-out": each step's end on the string, a lit nosing,
+           over it the dark of the well, and the riser's line) */
+        float rn = run/GOING, ys = (LAND - floor(rn)*RISE - 0.15 - q.y)/gAAy, in2 = fl169*on*clamp(min(yl.x, -yl.y) + 0.5, 0.0, 1.0);
+        gInk = max(gInk, in2*clamp(0.5 - ys, 0.0, 1.0)*(0.50 + 0.35*clamp(1.5 - fract(rn)*GOING/gAAx, 0.0, 1.0)));
+        l1 = max(l1*(1.0 - 0.7*in2*clamp(0.5 - ys, 0.0, 1.0)), 0.9*in2*clamp(1.5 - abs(ys - 1.0), 0.0, 1.0));
+      }
       gLp169 = max(gLp169, l1);
       gFl169 = max(gFl169, vec2(max(bk, 0.8*ld169*mmBand(q.y, 3.06, 3.40)), l1));
       gTint += bk*0.45 - (in1 - bk)*0.4;
@@ -19129,10 +19138,10 @@ void main(){
           float lw = 0.040 + 0.200/(1.0 + dot(ld*ld, vec2(8.0, ld.y > 0.0 ? 15.0 : 2.4)));
           float lS = mix(lw*(0.88 + 0.28*mmHash11(ci*5.3 + floor(bx)*3.7 + 1.9))*(1.0 - 0.50*sj),
                          mix(0.036 + 0.008*floor(st), 0.150 + 0.030*floor(st), clamp(2.2 - (1.0 - sf)*0.17/pe, 0.0, 1.0)), ft);
-          vec2 lb = abs(ld)/pe - max(vec2(0.065, 0.095)/pe, vec2(1.0, 1.5));
+          vec2 lb = abs(ld)/pe - max(vec2(0.100, 0.145)/pe, vec2(2.0, 3.0));   // (repair 169o D: a lantern with a frame and a pane, where it was a burnt spot)
           float lc = max(clamp(1.0 - abs(lb.y - 0.8), 0.0, 1.0)*clamp(1.5 - lb.x, 0.0, 1.0), clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)*step(0.0, ld.y)*step(0.0, lb.y));   // (its cap and foot, its chain)
           ew = mix(ew, um169*vec3(1.25, 1.05, 0.80)*(lS*(1.0 - 0.80*lc)*1.25*uGain), dy);
-          ew = mix(ew, hu169*vec3(1.10, 1.02, 0.80)*(0.62*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
+          ew = mix(ew, hu169*vec3(1.16, 1.00, 0.66)*(mix(0.045, 0.40 + 0.10*clamp(-lb.y*0.3, 0.0, 1.0), clamp(-0.5 - max(lb.x, lb.y), 0.0, 1.0)*(1.0 - 0.6*clamp(1.0 - abs(ld.x)/pe, 0.0, 1.0)))*uGain), dy*clamp(0.5 - max(lb.x, lb.y), 0.0, 1.0));
           float of = clamp(pE.y/pe, 0.0, 1.0);   // (nothing drawn across its foot)
           ew = mix(ew, um169*Lw*0.8, clamp(1.0 - abs(ar - 0.5), 0.0, 1.0)*of);
           ew = max(ew, hu169*(0.150 + 0.040*E169)*uGain*clamp(1.0 - abs(ar - 1.75), 0.0, 1.0)*of);
@@ -19181,6 +19190,9 @@ void main(){
     col = mix(col, night * uGain * 0.052, glass * (1.0 - mull*0.85));
     col += night * uGain * 0.030 * glass * (1.0 - mull)
          * (0.45 + 0.55*smoothstep(4.95, 6.60, q.y));
+#if MM_JN169
+    col = max(col, uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.075*uGain*glass*mull));   // (round 61 repair 169o D: its bars, "very faint", in the sash's own lit timber)
+#endif
     // and the little of it that falls on the reveal and the sill below
     col += night * uGain * 0.016 * (1.0 - glass)
          * smoothstep(0.95, 0.0, abs(wd)) * smoothstep(3.30, 4.95, q.y);
