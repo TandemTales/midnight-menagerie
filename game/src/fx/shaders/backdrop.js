@@ -22962,8 +22962,8 @@ void main(){
            two metres, both ends -- cut square at 12 m it was the "rectangular
            brown dirt patch under the far cross" that "looks pasted", 171's
            judge 3 at the gate) */
-        float hw1 = 0.34*min(clamp((aY - 12.0)*0.17, 0.0, 1.0), clamp((24.0 - aY)*0.5, 0.0, 1.0));   // (repair 171c C: its near end over six metres, not two -- at the gate, 13 m out, two metres of taper were a few rows of pixels, and that end was the soil patch behind the far cross, "pasted", that 171b B missed)
-        float hw2 = 0.28*min(clamp((aY - 9.0)*0.5, 0.0, 1.0), clamp((26.0 - aY)*0.5, 0.0, 1.0));
+        float hw1 = 0.34*min(clamp((aY - 12.0)*0.17, 0.0, 1.0), clamp((24.0 - aY)*0.20, 0.0, 1.0));   // (171n C: and narrowing as it goes off -- repair 171c C: its near end over six metres, not two -- at the gate, 13 m out, two metres of taper were a few rows of pixels, and that end was the soil patch behind the far cross, "pasted", that 171b B missed)
+        float hw2 = 0.28*min(clamp((aY - 9.0)*0.5, 0.0, 1.0), clamp((26.0 - aY)*0.18, 0.0, 1.0));
         /* ROUND 61 REPAIR 171 B: PATHS WITH EDGES. Survey 55's weakest-
            judges: the yard's two tracks "smeared ... as soft brown lines"
            with no edges, "like ribbons laid on top" -- and the lines they
@@ -23178,7 +23178,14 @@ void main(){
           }
           }
         }
-        float pP = abs(sP) - hwP;
+        /* (ROUND 61 REPAIR 171n C -- 171m's judges, all four: the tracks "flat
+           brown or black cut-out shapes", "a ragged grass edge, pebbles and
+           some grass showing through". Its edge comes in by a clump of grass
+           at a time, each its own depth, one side's never across from the
+           other's; a root's way keeps its own) */
+        float cu171 = uP*0.9 + 3.3*sign(sP), ch171 = mmHash11(floor(cu171)*2.17);
+        float ed171 = (0.46 - 0.46*rt171)*ch171*(1.0 - abs(2.0*fract(cu171) - 1.0));
+        float pP = abs(sP) - hwP*(1.0 - ed171);
         float dyS = dFdy(sP);
         float nS = dyS > 0.0 ? -1.0 : 1.0;   // (repair 171 buy-back: the side of it toward the eye -- lower in the picture -- off its derivative, not each way's own slope)
         float brk = sin(w.x*3.1 + 1.0)*sin(w.y*2.3 + 0.4) + 0.35*sin(w.x*7.3 + w.y*5.1) + 0.55;
@@ -23214,18 +23221,19 @@ void main(){
         float rD = abs(abs(sP) - 0.48*hwP) - 0.022;
         float r171Ru = clamp(0.5 - rD/fwP, 0.0, 1.0)*0.6;
         /* a flat stone showing through, one stride in three */
-        float cS = floor(uP/0.62);
+        float cS = floor(uP/0.40);
         vec2 hS = fract(mmHash11(cS*1.31 + i171*7.7)*vec2(1.0, 7.13) + vec2(0.0, 0.29));
-        float sS = sP - (hS.y - 0.5)*0.9*hwP;
-        vec2 eS = vec2((uP - (cS + 0.5 + 0.30*(hS.x - 0.5))*0.62)/(0.07 + 0.05*hS.y), sS/(0.045 + 0.03*hS.x));
+        float sS = sP - (hS.y - 0.5)*1.3*hwP;
+        vec2 eS = vec2((uP - (cS + 0.5 + 0.30*(hS.x - 0.5))*0.40)/((0.06 + 0.05*hS.y)*(1.0 + 2.5*r171Q)), sS/(0.030 + 0.035*hS.x));   // (171n C: pebbles, closer and smaller across, drawn out along the ground so each is a pixel or two high)
         float dS = 0.5*(dot(eS, eS) - 1.0);   // (buy-back: its edge off the squared distance, the same at the rim)
-        r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.70, fract(hS.x*7.3 + hS.y*3.1))*(1.0 - rt171);   // (171d C: nor a stone)
+        r171St = clamp(0.5 - dS*(0.045 + 0.03*hS.x)/fwP, 0.0, 1.0)*step(0.52, fract(hS.x*7.3 + hS.y*3.1))*(1.0 - rt171);   // (171d C: nor a stone)
         /* (ROUND 61 REPAIR 171f C -- 171e's judges: the roots "pale cables
            on top of" the turf, "closer to bandages than wood"; "keep only a
            thin lit edge, so they read as roots running into the turf". Over
            its last metre (about its last third) a root goes under: its bark and its soil eased into
            the lawn's own, the tufts standing over it there) */
-        trod *= 1.0 - max(r171fK, r171iB*(1.0 - r171fS.x)*clamp(4.0*sin(uP*13.0) - 1.6, 0.0, 1.0));   // (171l A: all of it, its last hair no more left lying on the grass)
+        trod *= 1.0 - max(r171fK, r171iB*(1.0 - r171fS.x)*max(clamp(4.0*sin(uP*13.0) - 1.6, 0.0, 1.0), (1.0 - rt171)*clamp(1.4 + 2.2*pP/hwP, 0.0, 1.0)));   // (171n C: the lawn's blades over a track's two edges, and a few inside it)
+          // (171l A: all of it, its last hair no more left lying on the grass)
         /* (ROUND 61 REPAIR 171g A: the stump's foot INTO the lawn -- its
            bark's last three pixels eased into the turf's own colour, and the
            grass standing over its foot at a few points round it, a blade's
@@ -33861,7 +33869,7 @@ void main(){
        turf round it, its ruts a step under that, a flat stone in it pale
        and cold; the grass over its near edge dark at its root and lit at
        its tip, as the tufts are) */
-    col *= mix(r171Tr, vec3(0.80, 0.68, 0.54), r171eA > 0.0 ? 0.0 : min(2.5*r171Q, 1.0)*step(r171Tr.g, 0.999));   // (171m A: a far path bare brown earth at the lawn's own value, not a black gap in it)
+    col *= mix(r171Tr, vec3(0.98, 0.78, 0.58)*(0.58 + 0.72*r171Tr.g + 0.16*step(0.1, sin(w.x*3.7 + w.y*2.3))), r171eA > 0.0 ? 0.0 : min(2.5*r171Q, 1.0)*step(r171Tr.g, 0.999));   // (171m A: a far path bare brown earth at the lawn's own value, not a black gap in it)
     col = mix(col, vec3(mmLum(col))*vec3(0.90, 0.98, 1.10), 0.6*r171St);
     col = mix(col, mix(vec3(mmLum(litY)), litY, litY.b > litY.r ? r171gK : 0.0)*r171eH, r171eA);   // (171e A: a root is its own bark under the light this pixel has -- not the way's soil, which runs paler by the walk -- and in its own hue under a warm lantern too; 171g D: a stump under the MOON takes its light's own colour, as the headstones do, its luminance held -- under a lantern, its light's value as before; its roots keep their umber)
     /* (round 44 graft: the trodden paths are SPHENE's now -- winding off
