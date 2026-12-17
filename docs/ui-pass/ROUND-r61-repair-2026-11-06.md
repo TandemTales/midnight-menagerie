@@ -7593,3 +7593,34 @@ Budget: gw23 3223 -> 3180 slots. Link over the two planned runs +3.0% by the med
 - **the trunks' bark (judges 1 and 2 prefer the old):** "smooth, like poles" (judge 2); judge 3 the middle ones.
 
 **Merged as `c8dda7e7`**, and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer, palm house, conservatory and the Heart's hearth 0 px. The vinery differs from the judged capture by 35 px (22 levels at most) on the floor by the plant stand: a flip between captures, since three captures of the merge and the one of TIP agree there and only the judged one stands apart. The hedge walk drifts by 17 to 2025 px of specks between captures (one repeat lay 17 px from 165w's check).
+
+## Repair 165x: the hedges drawn leaf by leaf through their shade and down to the soil, lit leaf along their caps, the gate's cone back in shade, the fountain court's balls solid green and its back hedge in leaf (16-0 over four judges, net margin 21; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-165x.md`, from 165w's judges. Branch `ui/r61-repair165x`, four commits on `0ef2874e`, in the hedge's prop and wall programs in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **A, the bushes' shade (`a2ba329b`):** three older floors had set all of it to one value. A tone per leaf runs after them: two close greens, a 1 px dark edge, darker gaps, deepest under a front bough. Paid for by 165m's underside band and 165q's frame test.
+- **B, the side hedges (`79256262`):** away from the lamps each pixel takes its leaf's own light, so the lower third has leaves in rust and green; the cap is lit leaf by leaf and cut to leaf points. Paid for by the 32 mm leaf noise (53 slots).
+- **C, the over-bright things (`ca21fb64`):** the gate's cone is the run's own finial, which 165w's crown had kept in the light; the lamp's patch keeps its light, split into leaf, edge and gap.
+- **D, ends, foot, fountain (`658dd2d9`):** the blocks' ends bitten by leaf up to 8 px (10 asked; at 11 the gate showed slivers), the foot in leaf; the fountain's back hedge has boughs over its grain, its lower third and niches lifted; the ball finials green, lit and shaded.
+
+Measured, TIP -> 165x (actors and motes off):
+- **The boughs' shade:** contrast at 4-8 px x1.35, x1.33 and x1.39 in the three rooms; mean 46.5 -> 49.2, 37.5 -> 39.5, 36.2 -> 44.0.
+- **The faces' light:** every mean up but the walk's right far hedge (45.6 -> 45.1); every brightest 15% up.
+- **The side hedges' lower third:** contrast x1.19 to x1.41, mean x1.06 to x1.13.
+- **The cone:** 92,117,67 -> 39,61,33 (before 165w 34,48,27). **The lamp's patch:** 127,114,63 -> 119,116,67.
+- **The fountain's back wall:** mean value 34.2 -> 48.4, px under 10 48364 -> 7974 of 117600. Its niches average 11-14, at or under the 12-25 asked.
+- **More px under 10 between the leaves:** 918 -> 1243 on the walk's right far hedge, 2491 -> 2726 and 1463 -> 1757 on two side walls.
+- **Controls:** foyer 0 px; repeats of both builds 0 px in all five rooms.
+
+Budget: props 8550 -> 8567 slots, temps 47 -> 48, link x0.985 paired over 28 rounds; the wall 3687 -> 3669 slots, 26 temps, x0.983; the fountain court's own wall 3995 -> 3978 slots but 28 -> 29 temps, not timed. **No quiet-machine figure:** the props read 18.9 s on the loaded machine (TIP 19.8), so under 12 s rests on the ratio.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 21** (the fountain by 2, 2, 2, 1; the walk 2, 1, 1, 1; the hedge room 1, 2, 1, 1; the gate 1 from all). "The better versions draw the leaf everywhere: in the shaded bodies of the bushes, at the feet of the side hedges and along the crests" (judge 2).
+
+**Named next:**
+- **the fountain's niches, by all four:** "B fills them with leaf, so they almost vanish and the statues look stood against a flat hedge" (judge 3). All four saw clearer arches in the old one, and flat black inside them. Faint straight seams show beside them (all four).
+- **the far hedge is busy, by all four:** "larger light-and-dark masses in the back hedge with fewer, quieter leaves in the shade, without going soft" (judge 3); they all found the old one's bushes easier to tell apart.
+- **leaves like pebbles or cobbles (all four),** and the balls all alike (all four).
+- **the lamp-lit leaves** a pale cream (all four); the old patch warmer (all four).
+- **the far hedge's straight vertical cut (all four).**
+- **the gate's way through** dim and flat in both (all four); the passage at the right a blank or near-black slab (judges 1 and 4).
+
+**Merged as `8b735ca5`**, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0; all four hedge rooms 0 px against the judged version; the foyer and the Heart's hearth 0 px against the last tip.

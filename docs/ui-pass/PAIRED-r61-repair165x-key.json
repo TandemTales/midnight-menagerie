@@ -1,0 +1,19 @@
+{
+ "source": "ev165x m0after (658dd2d9) / m0before (TIP 0ef2874e)",
+ "SURVEY-room-hedge-fountain": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-hedge-gate": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-hedge-hedge": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-hedge-walk": {
+  "new": "B",
+  "old": "A"
+ }
+}
