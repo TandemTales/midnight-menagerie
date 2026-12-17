@@ -1,0 +1,21 @@
+SURVEY-room-greenhouse-vine: A by 2 -- the two overhead vine canes along the right-hand glass decide it: in A they are twisted, barked wood with tan ties, olive-green leaves and violet grapes, while in B they are smooth flat tubes whose leaves and fruit bleach to a pale, milky grey-green.
+
+### PATTERN
+The better version gives the vines a drawn structure: canes with dark grain, knots and ties, arms that curve out of the trunk, and leaves that stay green and grapes that stay violet under the lamp. The worse version has flat cane tubes, arms set square across the trunk like sawn planks, leaf runs chopped off in straight vertical edges, and a milky patch over the brightest foliage. Floor, beds, pots, lanterns, glass and brick are effectively the same in both, so the vines alone decide the pair. The better version most needs next: (1) the leaves of the canes over the left wall and the back corner lifted out of near-black, with a few lit leaf edges and visible grapes; (2) softer highlights on the right-hand wall vines, whose trunks burn to white with red fringes, plus fuller foliage on the two near-bare trunks in the middle; (3) the black pools at the foot of the left and back walls and in the lower right corner opened into coloured dark, so the beds, the plant stand and the cut-off fern stand on visible floor.
+
+## Per-region notes
+
+### SURVEY-room-greenhouse-vine
+All coordinates are pixels in the 1280x800 frame.
+
+- Overhead canes, right, leafy part (x 960-1280, y 40-118): A much better. Leaves are olive to yellow-green with separate points, and grapes are violet. In B the leaves, grapes and cane all go to one pale mint-grey between about x 1080 and 1240, and the leaf run starts abruptly near x 966. Wrong with A: the cane's lit top is close to white with thin red streaks, and the leaves are a little acid.
+- Overhead canes, middle, bare part (x 740-960, y 65-110): A clearly better. The canes taper, twist and carry dark grain and tan ties. B has two even beige tubes like rope or pipe. Wrong with A: the ties are rather bright yellow and the stretch is long and leafless.
+- Leaf ends where the foliage stops (about x 740, y 80-130): A better. Its leaves thin out to single sprigs. B's lower run ends in a straight vertical cut.
+- Overhead canes, left wall and back corner (x 0-370 and x 445-660, y 68-135): A slightly better. A thin lit cane edge shows above the leaves and the ends taper; B is a thicker dark band with blunt ends. Wrong with A: the leaves are still almost black silhouettes.
+- Middle wall vines (x 755-935, y 195-285): A clearly better. Arms fork out of the trunk in curves and carry small green shoots. In B the arms are thick, pale, blunt-ended planks with no leaves, so the tall one reads as a signpost or a double cross. Wrong with A: the vines are still sparse and the shoots are tiny.
+- Small vine at x 685-730, y 225-280: A slightly better. Its leaves have two greens and more modelling; B's are flatter. Wrong with A: the leaf cluster barely connects to its trunk.
+- Right wall vines (x 1000-1060 and x 1140-1212, y 188-305): A better. Arms rise from the trunk in a V and the grapes are a clear violet; B has square arm stubs and greyed mauve grapes. B's leaves are individually a little easier to read, and its trunk has slightly more bark. Wrong with A: the upper trunk burns nearly white with a red fringe, and some leaves go cream.
+- Left wall vines (x 0-145, y 150-290): A slightly better. Leaves are richer green and the arms leave the trunk at natural angles; B's leaves are duller and yellower. B's trunk is better here, with knots and broken bark where A's is smoother with long stripes.
+- Small left vines (x 198-248 and x 290-357, y 222-280): about even, A by a hair for the forked arms. Wrong with A: the first one's leaves merge into one clump.
+- Back-corner vines (x 450-487, x 508-550 and x 573-640, y 140-275): A slightly better. In B the leaf rows of the first vine are cut off in a straight vertical line at about x 447; A's end in whole leaves. B again has the knottier trunks. Wrong with A: the trunks are smooth, with parallel stripes.
+- Floor by the plant stand (x 1084-1111, y 479-499): a few dozen faint pixels, no visible difference.

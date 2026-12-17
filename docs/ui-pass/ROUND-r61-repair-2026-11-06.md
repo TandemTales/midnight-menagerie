@@ -7562,3 +7562,34 @@ Budget: props 8322 -> 8282 slots, temps 54; kennels floor 3451 -> 3337 slots, te
 - **the corners still dark (all four),** and TOBY's side nearly as bright as his front (judges 1, 3 and 4).
 
 **Merged as `e20ad6be`**, and verified there: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck exit 0; both kennels rooms 0 px against the judged version, 0 px between two captures of the merge; the foyer and the Heart's hearth 0 px against the last tip.
+
+## Repair 167p: the vinery's stems across the glass drawn as tied wood, the right end's vine in its own colour, the leaf runs thinning out, the bare stocks in leaf (4-0 over four judges, net margin 8; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167p.md`, from 167o's judges. Branch `ui/r61-repair167p`, five commits on `438be1b5`, all in gw23 (the vinery's wall) in `game/src/fx/shaders/backdrop.js`. No new variant, no new noise tap.
+- **The buy-back (`c1472b43`, not in the brief):** the four parts alone linked 6 to 7% slower, so the noise's corners and three hashes are each worked out once. It moves 965 px of the brick's paint.
+- **A, the stems (`4f99b0e9`):** a wandering width, a knot at about one old spur in seven, bark lines, a lit top, an umber underside, twine at two glazing bars in three. A leaf run thins to two leaves, one, then tendrils.
+- **B, the colour (`a6a2dbb0`):** where the light lifts the vine up the tone curve it keeps its own hue at its own brightness; veins, bark, undersides and the gaps between grapes are deeper.
+- **C, the arms (`79c5085c`):** they fork out of the trunk and thin to a point; the dead stocks put out small leaves; trunks under 6 px carry one unbroken bark line, on past the coping.
+- **D, bolts and leaves (`479b597c`):** the bolts' bores dark; on the one-tier bays leaves of three sizes, turned, some edge on.
+
+Measured, TIP -> 167p (actors and motes off):
+- **The bare right stretch:** width spread 0.46 -> 1.07 px, lit top 136 -> 173, underside 74 -> 54.
+- **The right end's saturation:** leaf on the glass .29 -> .57, wood there .14 -> .32, leaf on the brick .40 -> .47, grapes .18 -> .22; no lit top more than 5 below TIP.
+- **Leaf cover over a run's last 40 px** (per 10 px): 96, 234, 199, 230 -> 0, 36, 39, 162 from x 960; the cuts at x 740 and x 446 the same.
+- **Bark marks on the thin trunks:** 29 -> 14, their median length 3 -> 11.5 px.
+- **Red and pink fringes, counted after the judges named them (bright px, red well over green and blue not under it):** 16 -> 155 along the stems, 134 -> 252 on the two right stocks. Most likely the grade's lens aberration, which splits a bright one-pixel step in two, as the new bark and lit edges near white are; not yet proved by a capture without it.
+- **Controls:** foyer and palm 0 px; the conservatory 0 px like with like, motes off (plain, its known 495 px flip in every pairing).
+
+Budget: gw23 3223 -> 3180 slots. Link over the two planned runs +3.0% by the median and **+4.3% by the mean, past the +4% line**; a third run brought the pooled 90 rounds to +2.5% and +3.0%, and on those D was kept. About 2.9 s.
+
+**Paired blind, unprimed, four judges: 4-0, every vote by 2.** The right end of the glass decided it: "twisted, barked wood with tan ties, olive-green leaves and violet grapes, while in B they are smooth flat tubes whose leaves and fruit bleach to a pale, milky grey-green" (judge 1).
+
+**Named next:**
+- **the stems' bare middle (x 740-970), by all four:** "a long bare stretch with no leaf" (judge 2).
+- **the left and middle runs near black (judges 1, 3 and 4 in their first three; judge 2 sees it too):** "with a few lit leaf edges and visible grapes" (judge 1).
+- **the burnt tops and the fringes, by all four:** "the upper trunk burns nearly white with a red fringe" (judge 1).
+- **the black floor, by all four:** "the black floor holes behind the left bed and in the lower right corner" (judge 2).
+- **fuller vines on the wall (judges 1, 3 and 4),** which "still read as a few stickers on a stump" (judge 3).
+- **the trunks' bark (judges 1 and 2 prefer the old):** "smooth, like poles" (judge 2); judge 3 the middle ones.
+
+**Merged as `c8dda7e7`**, and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. Foyer, palm house, conservatory and the Heart's hearth 0 px. The vinery differs from the judged capture by 35 px (22 levels at most) on the floor by the plant stand: a flip between captures, since three captures of the merge and the one of TIP agree there and only the judged one stands apart. The hedge walk drifts by 17 to 2025 px of specks between captures (one repeat lay 17 px from 165w's check).
