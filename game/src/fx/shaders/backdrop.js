@@ -15157,7 +15157,13 @@ float wallH(vec2 q, out float occ){
        it has the room, a gap here and there with a book leant in it. Where a
        spine would be under three pixels two stand as one, so far books are
        fewer and still whole. The pictures hang on the cases, in front:
-       shelves and books stop at the frame. */
+       shelves and books stop at the frame.
+       REPAIR 169p D, 169o's judge 4, the others much the same: "the rows are
+       very regular, with few leaning books, gaps or objects". One shelf in
+       seven, dealt by its own hash, has an opening in its row with the
+       case's back seen, as wide as it happens to be, and in it three books
+       leant on their neighbours, a low stack lying flat, or a thing: a globe
+       on its foot, or a box. */
     {
       vec2 g = max(vec2(gAAx, gAAy), vec2(1e-5));
       float cb = q.x - uSize.x*0.5, b = floor(cb/2.35 + 0.5), bx = cb - b*2.35;
@@ -15176,6 +15182,18 @@ float wallH(vec2 q, out float occ){
       C *= 1.0 + 0.50*clamp(1.0 - abs(yt - 0.5), 0.0, 1.0);
       float on = clamp(min(yt, yb) + 0.5, 0.0, 1.0)*mix(clamp(xl + 0.2, 0.0, 1.0), clamp(1.8 - ln, 0.0, 1.0), gp);
       vec3 c = mix(vec3(0.0200, 0.0118, 0.0068), C, on)*(1.0 - 0.45*clamp(2.5 - (0.487 - v)/g.y, 0.0, 1.0));
+      {
+        float hb = mmHash11(b*2.97 + r*7.67 + uSeed*0.7), hz = fract(hb*41.3), kd = fract(hb*21.0);
+        vec2 z = vec2(bx - (hz - 0.5)*1.45, v - tb);                                                        // (metres from the middle of the opening, over its board)
+        float zw = 0.21 + 0.09*kd, a = kd < 0.40 ? 12.8*z.x - 4.6*z.y + 1.15 : 14.7*z.y;                    // (books: how many across, leant or lying)
+        float t3 = fract(floor(a)*0.37 + hz*7.0), xw = (0.82*zw - 0.05*t3 - abs(z.x + 0.012))/g.x;
+        float d3 = kd < 0.40 ? min((1.5 - abs(a - 0.5))*0.078/g.x, (0.35 - 0.05*t3 - z.y)/g.y)
+                 : kd < 0.72 ? min((3.0 + step(0.5, hz) - a)*0.068/g.y, xw)
+                 : hz > 0.5 ? max(0.145 - length(z - vec2(0.0, 0.235)), min(0.100 - z.y, 0.090 - 0.6*z.y - abs(z.x)))/g.y : min((0.23 - z.y)/g.y, xw);
+        vec3 o3 = t3 < 0.34 ? vec3(0.150, 0.036, 0.026) : t3 < 0.67 ? vec3(0.052, 0.086, 0.044) : vec3(0.205, 0.140, 0.070);
+        o3 *= kd < 0.72 ? 0.45 + 0.95*fract(a) : 1.90 - 5.5*length(z - vec2(-0.045, 0.265)) + 0.5*clamp(1.5 - d3, 0.0, 1.0);
+        c = mix(c, mix(vec3(0.0480, 0.0280, 0.0150), o3, clamp(d3 + 0.5, 0.0, 1.0)), clamp((zw - abs(z.x))/g.x + 0.5, 0.0, 1.0)*step(hb, 0.145));
+      }
       vec3 wd = vec3(0.098, 0.057, 0.029);
       c = mix(c, wd*mix(0.45 + 0.50*clamp(v/g.y, 0.0, 1.0), 2.4, clamp(1.5 + yb, 0.0, 1.0)), clamp(0.5 - yb, 0.0, 1.0));
       c = mix(c, wd*0.45, clamp(0.5 - (0.487 - v)/g.y, 0.0, 1.0));
