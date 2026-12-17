@@ -6639,9 +6639,22 @@ float yewTuft101(vec2 p, float px, float sd, float rag, out float lip){
   float apx = 0.12*g/max(px, 1e-5);             // a cluster's unit in pixels
   gTf106A = apx;
   float kS = smoothstep(4.0, 8.0, 0.62*apx);
+#if MM_BG165Y
+  /* (165y2: on the court's back hedge no throw, and a fifth of the wander: the
+     wander alone leans a whole row by up to 25 degrees, the throw draws its
+     clusters out half again, and the leaves in them smeared along the
+     crest, all one way) */
+  float ev165y = 1.0 - 0.80*step(0.5, uFar);
+  float thr = 0.20*(1.0 - kS)*step(uFar, 0.5);
+#else
   float thr = 0.20*(1.0 - kS);
+#endif
   vec2 P = vec2(gTf102U + thr*mg.x/g, (p.y - 1.6 + thr*mg.y)/g + 1.6);
+#if MM_BG165Y
+  vec2 cp = P + ev165y*vec2(0.22*sin(P.y*2.1 + sd), 0.14*sin(P.x*1.7 + sd*2.0));
+#else
   vec2 cp = vec2(P.x + 0.22*sin(P.y*2.1 + sd), P.y + 0.14*sin(P.x*1.7 + sd*2.0));
+#endif
   vec2 r0 = gTf106J.xy + 0.462*cos(P.y*2.1 + sd)*gTf106J.zw/g;
   vec2 r1 = 0.238*cos(P.x*1.7 + sd*2.0)*gTf106J.xy + gTf106J.zw/g;
   float dj = r0.x*r1.y - r0.y*r1.x;
