@@ -22658,16 +22658,23 @@ void main(){
              clear of the foot -- twice as deep on the outer two, whose bow
              lies away from the eye and is foreshortened on the screen) */
           float off = dot(vm, nrm) - (0.24*bwH - 0.12 + 0.25*(s1 + s4 - 1.0))*a*a*iL
-                    - 0.040*(1.0 + abs(s1 + s4 - 1.0))*(sin(12.0*a + 6.283*hk) + 0.45*a*iL*sin(21.0*a + 4.0*hk))*clamp(8.0*a - 2.16, 0.0, 1.0);   // (171l A: and a quicker, smaller bend toward its end -- the gate's right one ran out as "a straight, stiff spike")
+                    - 0.045*(sin(12.0*a + 6.283*hk) + 0.45*a*iL*sin(21.0*a + 4.0*hk))*clamp(8.0*a - 2.16, 0.0, 1.0);   // (171l A: and a quicker, smaller bend toward its end -- the gate's right one ran out as "a straight, stiff spike")
           float wb = 0.080*(0.85 + 0.30*fract(hk*5.1));
           float k1 = (a - L*(0.26 + 0.12*hk))/0.10, k2 = (a - L*(0.64 + 0.10*hk))/0.08;
-          float fl = clamp(1.0 - (a - 0.30)/0.35, 0.0, 1.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
+          /* (ROUND 61 REPAIR 171m D -- 171l's judges, all four: the trunk "still
+             a straight drum", its upper roots "like arms or antlers", a fork
+             that "makes an odd square loop"; "grass blades and leaves crossing
+             over them". Each root half as wide again where it leaves the trunk
+             and easing further out; the upper ones' bends halved and their
+             forks a narrow Y turned out, not back; and, at places along each,
+             the lawn's own lit blades standing in front of it) */
+          float fl = clamp(1.0 - (a - 0.30)/0.42, 0.0, 1.0);   // (171f C: flared where it leaves the stump's foot -- 171g A: from the trunk's own flare, and further out)
           /* (ROUND 61 REPAIR 171j C -- 171i's judges: the roots "1 px dark
              lines that fade into the very dark lawn", "roots that read as
              roots, thicker near the trunk". Half again as thick where it
              leaves the trunk, tapering to 171i's at its tip -- its taper
              steepened, the same arithmetic) */
-          float wd = wb*(1.5 - 1.3*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 0.9*fl*fl);   // (five times as thick at the crown as at its end)
+          float wd = wb*(1.5 - 1.3*a*iL)*(1.0 + 0.30*max(1.0 - k1*k1, 0.0) + 0.22*max(1.0 - k2*k2, 0.0) + 1.5*fl*fl);   // (five times as thick at the crown as at its end)
           wd = max(wd, 0.8*mp/sz)*clamp((L - a)*4.0*iL, 0.0, 1.0);   // (never under about a pixel and a half across -- a hairline read as a wire -- till its last quarter, which runs to a point as it dives under the turf)
           float dR = length(vec2(al - a, off)) - wd;   // (off its end, the distance to its end)
           /* its fork: a branch 23 degrees off it (the outermost root's away
@@ -22676,17 +22683,17 @@ void main(){
              171g A: the outer two's toward the eye, away from their
              neighbours, out where they are clear of the foot) */
           float af = L*(0.42 + 0.12*fract(hk*11.0));
-          float sg = mix(mix(-0.389, sign(fract(hk*13.0) - 0.5)*0.389, s1), 0.389, s4);
+          float sg = mix(mix(-0.30, sign(0.5 - fract(hk*13.0))*0.30, s1), 0.30, s4);
           float LB = (L - af)*0.80*s1;   // (171k C: the first root runs on alone to its point -- its fork, nearly along it as the eye sees it, read as "two thin parallel lines")
-          float alB = 0.921*(al - af) + sg*off;
+          float alB = 0.954*(al - af) + sg*off;
           float aB = clamp(alB, 0.0, LB);
-          float offB = 0.921*off - sg*(al - af);
+          float offB = 0.954*off - sg*(al - af);
           float wdB = max(wb*(1.0 - 0.80*af*iL)*0.72*(1.0 - 1.44*aB*iL), 0.8*mp/sz)*clamp((LB - aB)*9.6*iL, 0.0, 1.0);   // (171g B: to a point too)
           float dB = length(vec2(alB - aB, offB)) - wdB;
           bool uB = dB <= dR;   // (171g E0: on its fork -- a choice, not a mix)
           dR = min(dR, dB);
           off = uB ? offB : off; wd = uB ? wdB : wd; a = uB ? af + aB : a;
-          vec2 nF = uB ? 0.921*nrm - sg*dir : nrm;
+          vec2 nF = uB ? 0.954*nrm - sg*dir : nrm;
           nF.x *= mr;   // (171g A: its across, turned with the branch, out of its mirrored frame)
           /* the stump it grows from -- (ROUND 61 REPAIR 171f A, 171e's
              judges, all four: "a flat grey ringed disc ... a drain cover",
@@ -22805,7 +22812,7 @@ void main(){
            thin lit edge, so they read as roots running into the turf". Over
            its last metre (about its last third) a root goes under: its bark and its soil eased into
            the lawn's own, the tufts standing over it there) */
-        trod *= 1.0 - r171fK;   // (171l A: all of it, its last hair no more left lying on the grass)
+        trod *= 1.0 - max(r171fK, r171iB*(1.0 - r171fS.x)*clamp(4.0*sin(uP*13.0) - 1.6, 0.0, 1.0));   // (171l A: all of it, its last hair no more left lying on the grass)
         /* (ROUND 61 REPAIR 171g A: the stump's foot INTO the lawn -- its
            bark's last three pixels eased into the turf's own colour, and the
            grass standing over its foot at a few points round it, a blade's
