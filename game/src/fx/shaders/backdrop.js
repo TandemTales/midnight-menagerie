@@ -6707,11 +6707,12 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define CS165Y vec2(0.132, 0.124)   /* (165y D: the court's cluster, metres at g) */
 #define BU165Y 2.60
 #define CB165Y 0.58   /* (165y D: how much of a court cluster is leaf whatever its leaves cover: its outline is theirs) */
-#define LN165Y 8.6   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
-#define RL165Y 0.060
+#define SB165Z 1.60
+#define LN165Y 7.4   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
+#define RL165Y 0.058
 #define HA165Y 0.0125
 #define HB165Y 0.0085
-#define HL165Y 0.013
+#define HL165Y 0.026   /* (165z E: from 0.013 -- a few dim leaves to be seen in a hollow) */
 vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
   vec3 o = vec3(0.0, 0.0, h);
   float Lm = min(0.95*pr, LA165W + LB165W*max(pr - LA165W, 0.0));
@@ -6767,9 +6768,12 @@ float yewBough165y(vec2 p, float sd, float h){
   vec4 hy = fract(hx*17.7);
   vec4 dx = f.x - vec4(0.0, 1.0, 0.0, 1.0) - (hx - 0.5)*0.70, dy = f.y - vec4(0.0, 0.0, 1.0, 1.0) - (hy - 0.5)*0.70;
   vec4 ux = dx*0.87 + dy*0.50, uy = dy*0.87 - dx*0.50;
-  vec4 hh = 0.65*fract(hx*7.7) - sqrt(ux*ux + uy*uy) - 0.45*uy;
-  vec2 a0 = hh.x > hh.y ? vec2(hh.x, 0.42 + 1.30*uy.x + 0.12*ux.x) : vec2(hh.y, 0.42 + 1.30*uy.y + 0.12*ux.y);
-  vec2 a1 = hh.z > hh.w ? vec2(hh.z, 0.42 + 1.30*uy.z + 0.12*ux.z) : vec2(hh.w, 0.42 + 1.30*uy.w + 0.12*ux.w);
+  vec4 rr = 0.65*fract(hx*7.7), hh = rr - sqrt(ux*ux + uy*uy) - 0.45*uy;
+  /* (repair 165z E: a small bough's crown, alone among the others' shade, in
+     step with them -- 165y2's judge: "a few bright clumps float alone") */
+  vec4 lt = 0.42 + 1.30*uy + 0.12*ux - SB165Z*max(0.30 - rr, 0.0);
+  vec2 a0 = hh.x > hh.y ? vec2(hh.x, lt.x) : vec2(hh.y, lt.y);
+  vec2 a1 = hh.z > hh.w ? vec2(hh.z, lt.z) : vec2(hh.w, lt.w);
   return smoothstep(0.18, 0.60, (a0.x > a1.x ? a0.y : a1.y) + 0.16*(h - 0.5));
 }
 #endif
@@ -7696,7 +7700,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
       vec2 lh = fract(sin(floor(lc)*12.9 + sign(nb)*3.7 + vec2(0.0, 5.1) + ni*7.7)*43.7), lf = fract(lc);
       vec2 lj = fract(lh*17.3);
       vec2 la = na - vec2(3.9, 0.7) - 2.0*(lh - 0.5) - vec2(8.5, 6.0)*(lj - vec2(0.25, 0.40))*(lf - 0.4);
-      vec2 le = (1.55 + 1.7*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
+      vec2 le = (1.40 + 1.5*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
       vec2 lv = clamp(le + 0.5, 0.0, 1.0)*vec2(step(0.20, lh.x), 1.0);
       float lt = dot(nv/nr, ld);
       vec2 lk = (0.56 + 0.30*smoothstep(-0.45, 0.85, lt + 0.9*(lj - 0.5)) + 0.34*nv.y/nr)*(0.56 + 0.60*fract(lh*7.9))*(1.0 + 0.35*clamp(la, -1.0, 1.0)*sign(lt))*(1.0 - 0.50*clamp(1.5 - le, 0.0, 1.0)*step(la*lt, vec2(0.0)));
@@ -7706,6 +7710,10 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
       vec2 lz = fract(sin(vec2(ni*3.9 + sign(nb)*2.3) + vec2(1.1, 6.9))*43.7);
       float sp = clamp(na - 8.5 + 17.0*clamp(1.5 - 0.95*abs(mod(la0 + 5.1 - 5.0*lz.x, 7.0) - 3.5), 0.0, 1.0)*step(0.30, lz.y) + 9.0*(gTf101H - 0.5), 0.0, 1.0)*(1.0 - gTf101Pk)*step(na, 10.0);
       rl = mix(rl, 0.58*gLf165x, sp); rm = max(rm, sp);
+      /* (ROUND 61 REPAIR 165z E: THE RIM CALMED. 165y2's judge: "one bright
+         row of even, oversized beads". Its leaves nearer the hedge's own
+         size, and over 0.66 their light eased down, to the crest's) */
+      rl -= 0.45*max(rl - 0.66, 0.0);
       /* (the hollow: its near edge, its back, a leaf here and there) */
       float hl = mix(HB165Y, HA165Y, smoothstep(-12.0, -2.0, na))*(0.80 + 0.22*gLf165x) + HL165Y*step(0.62, gTf101H)*max(gLf165x - 0.8, 0.0);
       gNc165y = mix(vec3(0.42, 1.17, 0.52)*hl, mix(vec3(0.42, 1.22, 0.50), vec3(0.62, 1.14, 0.42), rl)*(0.018 + RL165Y*rl*rl), rm);
@@ -7741,6 +7749,20 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     float fig = min(ped, figB);
     stone = mmCover(-fig) * niche;
 #if MM_BG165Y
+    /* (165z E: THE FOOT. 165y2's judge: the hedge ends "in a flat black strip
+       above the lawn". Low sprays out of it, one leaf in 8 px and 6 to 17
+       tall, deep green with a lit tip, and between them the leaf litter a
+       hedge drops, dull rust and olive) */
+    if (far > 0.5 && q.y < 0.50) {
+      float fx = wx/(8.0*qpx) + 0.35*sin(wx*5.0), fh = fract(sin(floor(fx)*12.9)*43.7), fy1 = q.y/qpx, fl = 6.0 + 11.0*fract(fh*7.7);
+      float fu = fy1/fl, fw = (fract(fx) - 0.5)*8.0 - 1.5*(fh - 0.5)*fy1;
+      float fc = step(fu, 1.0)*clamp(8.0*(fu + 0.15)*(1.0 - fu) - abs(fw) + 0.5, 0.0, 1.0);
+      vec2 lt = floor(vec2(wx/qpx + 1.5*floor(fy1/2.0), fy1)/vec2(3.0, 2.0));
+      float th2 = fract(sin(dot(lt, vec2(12.9, 78.2)))*43.7);
+      vec3 fcol = mix(mix(vec3(0.010, 0.013, 0.005), vec3(0.028, 0.014, 0.006), step(0.70, th2))*(0.5 + th2), vec3(0.42, 1.18, 0.46)*mix(0.009, 0.020 + 0.034*fract(fh*3.3), fu*fu)*(1.0 + 0.3*clamp(-fw, -1.0, 1.0)), fc);
+      float fa = max(fc, step(fy1, 3.5 + 3.0*fh));
+      gNc165y = mix(gNc165y, fcol, fa); gNa165y = max(gNa165y, fa);
+    }
     gNa165y *= 1.0 - stone;
 #endif
     sdome = sqrt(max(1.0 - nb*nb/0.08, 0.0));
@@ -19493,6 +19515,9 @@ void main(){
     col = mix(col, vec3(0.53, 1.20, 0.43)*mmLum(col),
               gHz106R*gHz106c*smoothstep(0.75, 1.0, alb.g/max(alb.r, 1e-4)));
 #if MM_BG165Y
+    /* (165z E: the crest, cream where a withered clump and the moon meet on
+       it, the moonlit green of the rest, at its own light) */
+    col = mix(col, vec3(0.50, 1.21, 0.54)*mmLum(col), 0.92*min(gHedgeEdge*6.0, 1.0)*step(0.5, uFar)*smoothstep(0.55, 0.70, col.r/max(col.g, 1e-5)));
     col = mix(col, gNc165y*uGain, gNa165y);   // (165y A)
 #endif
   }
