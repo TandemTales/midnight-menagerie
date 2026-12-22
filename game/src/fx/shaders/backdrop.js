@@ -3083,9 +3083,25 @@ float subjVine(vec2 q, float dqm, out float occ){
     float ch2 = mmHash11(ci*3.9 + kc*5.3 + bi*7.7 + uSeed*1.7);
 #endif
     float side = mix(mod(ci + kc, 2.0)*2.0 - 1.0, -1.0, upV);
+#if MM_GH167 == 23
+    side *= 1.0 - 2.0*step(0.80 + (0.50 - 0.80*vDead)*upV, ch2);
+#else
     side = mix(side, -side, step(0.80, ch2)*(1.0 - upV));
+#endif
     float jx = (ch - 0.5)*0.36*vPit;
     float jy = 0.105 + 0.085*ch2;
+#if MM_GH167 == 23
+    /* ROUND 61 REPAIR 167q D: SIDE SHOOTS ON THE BARE STEMS. All four judges
+       of 167p: the stems' middle "a long bare stretch with no leaf"; "given
+       side shoots and a few leaves". Those bays' plants are dead and the
+       stems are their neighbours': at some of their knots, more of them
+       toward a living neighbour, a shoot of the year stands up or hangs, a
+       bowed stalk of its own length with one to three small leaves at its
+       end */
+    float xs167 = ci*vPit + jx;
+    float sh167 = vDead*upV*step(0.78 - 0.36*min(eN167.x, 1.0)*abs(xs167), fract(ch*17.3 + ch2*5.1));
+    jy += sh167*(0.19*fract(ch*9.1) - 0.03);
+#endif
     vec2 cc = vec2(bx - ci*vPit - jx, dyc - side*jy);
 #if MM_GH167 == 23
     float onSpur = (step(abs(ci*vPit), vReach - 0.06)*bO167.x + bO167.y)*step(0.06, ch);
@@ -3097,13 +3113,13 @@ float subjVine(vec2 q, float dqm, out float occ){
     /* the spur's stub from the cordon to its cluster */
 #if MM_GH167 == 23
     /* (repair 167p A: how far this spur stands from its run's end, m) */
-    float xs167 = ci*vPit + jx, eS167 = 1.5 - abs(xs167) + eN167.x;
+    float eS167 = 1.5 - abs(xs167) + eN167.x;
     /* (repair 167o A: the cordon's knuckle at each old spur; and on a dead
        rod the spur itself a broken stub, whole to its end) */
-    kn167 = max(kn167, clamp(1.0 - mix(11.0, 6.5, upV)*abs(cc.x), 0.0, 1.0)*mix(0.45 + 0.75*ch2, step(0.86, ch2)*(0.75 + 0.5*ch), upV));   // (167p A: up the glass at one old spur in seven, no two alike)
+    kn167 = max(kn167, clamp(1.0 - mix(11.0, 6.5, upV)*abs(cc.x), 0.0, 1.0)*mix(0.45 + 0.75*ch2, max(step(0.86, ch2)*(0.75 + 0.5*ch), 0.6*sh167), upV));   // (167p A: up the glass at one old spur in seven, no two alike)
     tq167 = mix(tq167, vec2(cc.x, ch2), step(abs(cc.x), 0.13*onSpur)*step(0.45, fract(ch*6.3)));
-    spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x + 0.25*dyc*vDead*(1.0 - upV))))
-                   * step(0.0, side*dyc) * mix(1.0 - smoothstep(0.0, jy + 0.01, abs(dyc)), step(abs(dyc), 0.06 + 0.16*ch), vDead*(1.0 - upV)) * onSpur);
+    spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x + dyc*mix(0.25*vDead*(1.0 - upV), (2.4*ch - 1.2)*(1.0 - abs(dyc)/jy), sh167))))
+                   * step(0.0, side*dyc) * mix(1.0 - smoothstep(0.0, jy + 0.01, abs(dyc)), step(abs(dyc), mix(0.06 + 0.16*ch, jy, sh167)), max(vDead*(1.0 - upV), sh167)) * onSpur);
 #else
     spur = max(spur, (1.0 - smoothstep(0.016, 0.016 + aa, abs(cc.x)))
                    * step(0.0, side*dyc) * (1.0 - smoothstep(0.0, jy + 0.01, abs(dyc))) * onSpur);
@@ -3136,7 +3152,8 @@ float subjVine(vec2 q, float dqm, out float occ){
        ones before with a shadow along the edge */
     float nL = 2.0 + floor(fract(ch*9.7 + ch2*1.3)*3.0);
 #if MM_GH167 == 23
-    float dS167 = vDead*(1.0 - (1.0 - upV)*step(vReach - 0.40, abs(xs167)));   // (repair 167p C: a dead stock still shoots at its arms' tips)
+    nL = max(nL - sh167, sh167);
+    float dS167 = vDead*(1.0 - max((1.0 - upV)*step(vReach - 0.70, abs(xs167)), sh167));   // (repair 167p C: a dead stock still shoots at its arms' tips)
     nL = floor(min(nL, 0.78 + 2.2*eS167));   // (repair 167p A: a run's tail)
     /* (repair 167o, the link: two to four leaves, counted by the loop's own
        bound: a fixed four with a way out of it is tried unrolled) */
@@ -3152,7 +3169,7 @@ float subjVine(vec2 q, float dqm, out float occ){
       vec2 lc = cc - vec2(cos(a), sin(a))*(0.050 + 0.045*hj);
       float r = (0.088 + 0.062*hj)*vLs;
 #if MM_GH167 == 23
-      r *= min(1.0 - 0.35*vDead, 0.50 + 0.60*eS167);   // (repair 167p A)
+      r *= min(1.0 - (0.35 - 0.23*sh167)*vDead, 0.50 + 0.60*eS167);   // (repair 167p A)
       /* (repair 167p D: judges of 167n, "flat, same-size stamps". On the
          bays trained to one tier, the barest of the brick, the leaves are of
          three sizes, turned their own ways, some edge on -- narrowed by how
@@ -3169,7 +3186,11 @@ float subjVine(vec2 q, float dqm, out float occ){
 #else
       float lf = (1.0 - smoothstep(r - aa, r + aa, dl))*onSpur*(1.0 - vDead)
 #endif
+#if MM_GH167 == 23
+               *max(sh167, step(vLeafP, fract(ch*5.3 + fj*0.29 + 0.11)));   // (167q D: no shoot without its leaf)
+#else
                *step(vLeafP, fract(ch*5.3 + fj*0.29 + 0.11));
+#endif
       float over = lf*step(0.01, leaf);
       float mr = abs(lc.x*sin(a) - lc.y*cos(a));
       float mid = (1.0 - smoothstep(0.005, 0.005 + aa*0.8, mr))*step(0.0, dot(lc, vec2(cos(a), sin(a))))*lf;
@@ -3375,7 +3396,11 @@ float subjVine(vec2 q, float dqm, out float occ){
 #else
   leafC = mix(leafC*0.66, mix(vec3(0.150, 0.090, 0.040), vec3(0.120, 0.105, 0.045), lk)*0.80, vBrown);
 #endif
+#if MM_GH167 == 23
+  leafC *= 1.0 - 0.52*upV*(1.0 - vDead);   // (167q D: a shoot of the year, the lighter green)
+#else
   leafC *= 1.0 - 0.52*upV;
+#endif
 #endif
   /* (round 29 graft: a dead plant's wood silvers on the wall; the festoon
      under the roof is a neighbour's living rod, brown -- silvered, it was a
@@ -3401,7 +3426,7 @@ float subjVine(vec2 q, float dqm, out float occ){
      dead one's weathered and warmer than 167n's silver -- its bark, its lit
      top, its cut end and its dark underside) */
   vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*(1.42 - 1.02*bk167);
-  wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
+  wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*mix(1.0, cord, upV)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
   wC167 = mix(wC167, vec3(0.034, 0.022, 0.013), (1.0 - oT167)*cord*clamp(1.5 - ed167.y, 0.0, 1.0));
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
        + wood*wC167
