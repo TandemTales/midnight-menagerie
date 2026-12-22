@@ -39627,15 +39627,26 @@ float yewSD(vec2 m, vec2 msz, float seed){
                    (0.52 + 0.48*sd165u)*(0.85 + 0.30*clamp(le165u.y, -1.0, 1.0)),
                    (1.0 - cl165u)*step(hy165u, hh165u - 2.6));
   }
+  /* (165z C: and the foot, a ruled line on the lawn: one low leaf in 9 px
+     stands on it, the hedge's edge up to 3 px over it between two; the
+     paint draws the leaf by the same qb) */
+  {
+    float qb = m.x/(9.0*gPx165k) + 0.35*sin(m.x*6.0 + seed) + seed*1.3;
+    d = max(d, (0.5 + 1.1*max(abs(fract(qb) - 0.5)*9.0 - 2.0, 0.0))*gPx165k - m.y);
+  }
   if (abs(abs(m.x) - hw) < 0.45 || (seed > 19.5 && abs(m.x) < 0.80)) {
     /* (165v C: a run's ends and its way through, cut straight down, were a
        ruled edge: their outline in leaves, one in about 11 px up the cut, each
        1.5 to 8 px deep (165x D: from 9, and 5) with its tip hanging -- bitten in at an end, where the
        quad leaves no room outside it, and hung out into a way through; not
        the foot, nor the crown's corner) */
-    float qn165v = m.y/(11.0*gPx165k) + 0.5*sin(m.y*5.0 + seed) + step(0.0, m.x)*0.4 + seed;
-    float hn165v = mmHash11(floor(qn165v)*3.91 + seed), fn165v = fract(qn165v);
-    d += (abs(m.x) < 0.80 ? -1.0 : 1.0)*(1.5 + 7.0*hn165v)*gPx165k*max(fn165v - 0.25, 1.0 - 4.0*fn165v)*smoothstep(0.10, 0.25, m.y)*smoothstep(top - 0.10, top - 0.40, m.y);
+    /* (ROUND 61 REPAIR 165z C: THE ENDS IN SPRAYS. 165y's judges: "the
+       panel's side still ends in a straight cut at the gap". Two runs of
+       these now, a leaf in every 10 px and a spray of several in every 27, so
+       that a spray stands 6 to 16 px past the leaf between it and the next) */
+    vec2 qn165v = m.y/(vec2(10.0, 27.0)*gPx165k) + 0.5*sin(m.y*5.0 + seed) + step(0.0, m.x)*0.4 + seed;
+    vec2 hn165v = fract(sin(floor(qn165v)*vec2(12.9, 7.3) + seed*3.1)*43.7), fn165v = fract(qn165v);
+    d += (abs(m.x) < 0.80 ? -1.0 : 1.0)*gPx165k*dot(vec2(1.5, 4.0) + vec2(4.5, 10.0)*hn165v, max(fn165v - 0.25, 1.0 - 4.0*fn165v))*smoothstep(0.10, 0.25, m.y)*smoothstep(top - 0.10, top - 0.40, m.y);
   }
   if (abs(m.x) > hw - 0.45 && m.y > 0.30) {   // (graft, the frame budget: only at the two ends)
     d += EN165E*yewEnd165e(m.y, seed, sign(m.x))*smoothstep(hw - 0.45, hw - 0.05, abs(m.x));   // (repair 165e C)
@@ -63217,6 +63228,11 @@ void main(){
       float bh = (3.0 + 5.5*fract(hg*7.3) + 6.0*step(0.70, fract(hg*19.3)))*(0.55 + 0.45*hk);
       float cg = step(0.34, hg)*clamp(1.40 - 0.85*m165u.y/bh - abs(gx - kt)*fn, 0.0, 1.0)*clamp(bh - m165u.y + 0.5, 0.0, 1.0);
       col = mix(col, TC165U*mix(0.034, 0.130 + 0.100*hk + 0.016*kt, min(m165u.y/bh, 1.0)), cg);
+      /* (165z C: the low leaf: broad, out to one side, its tip in the light) */
+      float qb165z = m165u.x/(9.0*gPx165k) + 0.35*sin(m165u.x*6.0 + vSeed) + vSeed*1.3;
+      vec2 ft165z = vec2((fract(qb165z) - 0.5)*9.0, fract(sin(floor(qb165z)*12.9)*43.7));
+      float ll165z = 6.0 + 7.0*fract(ft165z.y*7.7), lu165z = m165u.y/ll165z, lx165z = ft165z.x - 1.5*(ft165z.y - 0.5)*m165u.y;
+      col = mix(col, TC165U*mix(0.030, 0.060 + 0.120*fract(ft165z.y*3.3), lu165z*lu165z)*(1.0 + 0.35*clamp(-lx165z, -1.0, 1.0)), step(0.18, ft165z.y)*clamp(8.0*(lu165z + 0.12)*(1.0 - lu165z) - abs(lx165z) + 0.5, 0.0, 1.0)*step(lu165z, 1.0));
     }
     vec3 sg165u = mix(SC165U*SL165U*gSg165u.y, ST165U, gSg165u.z)*(1.0 - 0.35*vFog);
     col = mix(col, sg165u, gSg165u.x);
