@@ -59041,9 +59041,18 @@ void main(){
       float sg  = fract(vSeed*7.31 + upC*0.43) < 0.5 ? 1.0 : -1.0;
       float bOn = step(0.28, fract(vSeed*4.47 + upC*0.29))*tP + tK;   // (repair 160b: the packing case's brace as TIP's)
       float rh  = 0.13 - 0.06*tT - 0.03*tK, rT = 1.0 - rh;   // (its rails' depth, of its height)
-      vec3  wdH = tP*1.16*(hW < 0.40 ? vec3(0.88, 0.42, 0.22) : (hW < 0.75 ? vec3(0.95, 0.38, 0.22) : vec3(0.80, 0.45, 0.24)))
-                + tT*vec3(0.92, 0.44, 0.21)*(0.92 + 0.16*hW)
-                + tK*(hW < 0.40 ? vec3(0.82, 0.30, 0.16) : (hW < 0.75 ? vec3(0.72, 0.38, 0.17) : vec3(0.80, 0.42, 0.19)));
+      /* ROUND 61 REPAIR 174 D: THE LUGGAGE TOLD APART. Survey 57's judges:
+         "one pink-brown value"; "the luggage matches the panels". Five things
+         now, by the same deal: a packing case in honey OAK, its end grain on
+         its side; a steamer trunk in BOTTLE GREEN, its slats and its brass on
+         it; a case in TAN LEATHER, no slats, its edges and straps a darker
+         hide; a tea chest of dark ply; and on half the chests' deals a
+         CARPET-covered box, madder with a gold trellis. None darker than the
+         wood it replaces. */
+      float tan4 = tK*step(0.52, hW), crp4 = tT*step(0.50, hW);
+      vec3  wdH = tP*vec3(1.20, 0.72, 0.24)*(0.94 + 0.12*hW)
+                + tT*mix(vec3(0.92, 0.44, 0.21), vec3(0.98, 0.27, 0.18), crp4)
+                + tK*mix(vec3(0.27, 0.58, 0.28), vec3(1.18, 0.74, 0.30), tan4);
       /* (round 61 repair 160b, both of 160's judges: its trunks and tea chests
          "pale, pink-beige and milky ... blank faces ... read as cardboard or
          plastic"; the old crates "dark, warm, planked". Every kind now in the
@@ -59114,7 +59123,15 @@ void main(){
          "pale and beige across its top and front", the far cases "beige and
          flat under the lamp". The slats a darker oak, nearer the leather they
          frame -- the nearer the case, the nearer its leather's value) */
-      albedo = mix(albedo, mix(vec3(0.84, 0.47, 0.22), vec3(0.72, 0.37, 0.18), smoothstep(12.0*lw, 30.0*lw, cw))*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
+      albedo = mix(albedo, mix(vec3(0.84, 0.47, 0.22), vec3(0.72, 0.37, 0.18), max(tan4, smoothstep(12.0*lw, 30.0*lw, cw)))*(lum*2.5 + 0.042)*(1.00 + 0.20*brd), trim*tK);
+      {
+        /* (174 D: the carpet's trellis and its rosettes, by the box's own measure) */
+        vec2  cq4 = abs(fract(vec2(cm.x, cm.y - 0.5*ch)/(0.36*ch) + 0.5) - 0.5);
+        float cl4 = abs(cq4.x + cq4.y - 0.5)*0.255*ch;
+        float cr4 = (length(cq4) - 0.13)*0.36*ch;
+        float cg4 = clamp(0.5 - (min(cl4 - 0.020*ch, cr4))/lw, 0.0, 1.0);
+        albedo = mix(albedo, vec3(1.14, 0.74, 0.30)*(lum*2.5 + 0.042)*(0.9 + 0.2*grain), cg4*crp4*brdOn);
+      }
       {
         float tnW = max(0.30*bw, 1.4*lw);
         float tnE = min(cw - ax, min(cm.y, ch - cm.y));      // in from the front's nearest edge
@@ -59332,7 +59349,7 @@ void main(){
            old paint on the boards, each board taking it a little its own way,
            and worn through to the wood in a few places) */
         float wt6 = (0.5 + 0.5*sin(cm.x/max(cw, 1e-3)*9.7 + vSeed*4.1))*(0.5 + 0.5*sin(cm.y/max(ch, 1e-3)*7.9 + vSeed*2.3 + bi*1.3));
-        gSt160f = onS*big6*(1.0 - bOn)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
+        gSt160f = onS*big6*(1.0 - bOn)*(1.0 - crp4)*mid*brdOn*smoothstep(9.0*lw, 14.0*lw, cw)*(0.86 + 0.14*brd)*(1.0 - 0.90*clamp(5.0*(wt6 - 0.52), 0.0, 1.0));
         /* (160h C, 160g3's judge: the left trunk's lower half "sinks into
            murk". The lower front of a case with another stood on it, which
            takes the boards' light under the upper's weight of shade, a step up
@@ -59438,6 +59455,9 @@ void main(){
            tin drawn on it darker still -- never paler than the front) */
         const float sLit = 0.50;   // (repair 118: 1.22 / 0.52 -- judge A, "a warm lit face ... and a deep shaded side"; 160b: 1.45 / 0.42 by its lamp)
         vec3  sC   = deal*(0.80 + 0.22*mmHash11(floor(yn/pp)*5.3 + vSeed + 2.0))*sLit;
+        /* (174 D: a packing case's side shows the END of each board: its rings) */
+        float eg4  = length(vec2((su - 0.5)*sdW*1.6, sby - 0.30*pp))/(0.24*pp);
+        sC *= 1.0 - 0.38*tP*clamp(1.2 - abs(fract(eg4) - 0.5)*0.24*pp/lw, 0.0, 1.0)*step(3.5*lw, 0.24*pp);
         float sRl  = step(yn, ch*rh) + step(ch*rT, yn);
         sC *= 1.0 + 0.24*sRl;
         sC *= 1.0 - 0.62*(1.0 - smoothstep(0.0, lw, min(sby, pp - sby)))*(1.0 - sRl);
