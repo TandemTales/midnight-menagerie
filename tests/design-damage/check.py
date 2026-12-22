@@ -18,6 +18,13 @@ called Lid Slam, the Toy Chest's at 17 and a crypt scare's at 6, and a global
 key cannot tell them apart. Each chapter is one region and each enemy file
 declares `REGION`, so the pair is unambiguous.
 
+AND ON THE MOVE'S ID, NOT ITS DISPLAY NAME (2026-12-22). The final roster gave
+most moves new names and kept their ids, which are the chapters' names
+slugged. Keyed on the name, the gate fell from 118 numbers compared to 48 and
+said nothing, then failed on a boss whose NEW name was another enemy's old one.
+A move whose id is not its chapter name is still tried by its display name.
+COMPARED_FLOOR is there so that a fall like that is red the next time.
+
 PER-STACK MOVES ARE SKIPPED, and they have to be. "Open the Lantern" reads
 chapter 8 against implementation 40 and both are right: the chapter says "Deal 8
 damage PER CHARGE" and 40 is the five-Charge display. Any chapter line whose
@@ -39,13 +46,7 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # (region, move name) -> (shipped, reason). Declared divergences only.
-ALLOWED = {
-    # Two moves, one name. The chapter's Oven Door Slam (14) was the Oven Maw's,
-    # and still ships at 14 as "The Doors Come Down". The 12-12 roster gave the
-    # name to the boss's Candy Cleaver, which its chapter prints at 15.
-    ("kitchens-cellars", "oven door slam"):
-        (15, "the boss's Candy Cleaver (chapter 15) under its roster name"),
-}
+ALLOWED = {}
 
 CHAPTER_REGION = {
     "01-foyer.md": "foyer", "02-nursery.md": "nursery",
@@ -59,8 +60,16 @@ CHAPTER_REGION = {
 }
 
 
+# Fewer than this compared means the matching broke, not that the game got better.
+COMPARED_FLOOR = 110
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
+
+
 def chapter_damage():
-    """(region, lowercased move name) -> authored damage, for FLAT moves only."""
+    """(region, slugged move name) -> authored damage, for FLAT moves only."""
     out, skipped = {}, 0
     for d in sorted(glob.glob(os.path.join(ROOT, "docs/design/regions/*.md"))):
         region = CHAPTER_REGION.get(os.path.basename(d))
@@ -78,14 +87,14 @@ def chapter_damage():
                     break
                 flat = re.match(r"\s*Deals? (\d+) damage\.?\s*$", nxt)
                 if flat:
-                    out[(region, m.group(1).strip().lower())] = int(flat.group(1))
+                    out[(region, slug(m.group(1)))] = int(flat.group(1))
                     break
     return out, skipped
 
 
 def impl_damage():
-    """(region, lowercased move name) -> (damage, file, dynamic?)."""
-    out = {}
+    """(region, slug) -> (damage, file, dynamic?), by id first, then by name."""
+    by_id, by_name = {}, {}
     files = glob.glob(os.path.join(ROOT, "game/src/data/enemies/*.js")) \
         + glob.glob(os.path.join(ROOT, "game/src/data/bosses/*.js"))
     for f in files:
@@ -95,13 +104,17 @@ def impl_damage():
             continue
         region = rm.group(1)
         for m in re.finditer(
-                r"name:\s*'([^']+)',\s*intent:[^\n]*?damage:\s*(\d+)[^\n]*\n(.{0,220}?)(?=\n\s*(?:tell|effect|id):)",
+                r"(?:\bid:\s*'([^']+)',\s*)?name:\s*(?:'([^']+)'|\"([^\"]+)\"),\s*intent:[^\n]*?damage:\s*(\d+)[^\n]*\n(.{0,220}?)(?=\n\s*(?:tell|effect|id):)",
                 s, re.S):
-            name, dmg, rest = m.group(1).strip().lower(), int(m.group(2)), m.group(3)
+            mid, name = m.group(1), m.group(2) or m.group(3)
+            dmg, rest = int(m.group(4)), m.group(5)
             dynamic = "damageFn" in rest and not re.search(
                 r"damageFn:\s*\(c\)\s*=>\s*%d\b" % dmg, rest)
-            out[(region, name)] = (dmg, os.path.basename(f), dynamic)
-    return out
+            got = (dmg, os.path.basename(f), dynamic)
+            if mid:
+                by_id[(region, slug(mid))] = got
+            by_name[(region, slug(name))] = got
+    return {**by_name, **by_id}
 
 
 def main():
@@ -144,8 +157,12 @@ def main():
   Change the declared `damage`, any `damageFn`, and the `effect` literal
   TOGETHER — they are separate numbers and moving one is an intent that lies.
   If the divergence is deliberate, add it to ALLOWED with its measurement.""")
-    print("\nRESULT: %d compared, %d failures" % (checked, len(fails)))
-    return 1 if fails else 0
+    short = checked < COMPARED_FLOOR
+    if short:
+        print("\n  only %d compared, the floor is %d: moves and chapters no longer match up"
+              % (checked, COMPARED_FLOOR))
+    print("\nRESULT: %d compared, %d failures" % (checked, len(fails) + short))
+    return 1 if fails or short else 0
 
 
 if __name__ == "__main__":
