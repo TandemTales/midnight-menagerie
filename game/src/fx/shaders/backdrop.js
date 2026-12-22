@@ -23313,6 +23313,7 @@ void main(){
   float m169 = 0.0;                        // (and how far the floor is drawn in them: 0 near the eye, 1 where a board is narrow)
 #endif
 #if MM_RUGK == 3
+  vec3 g174 = vec3(1.0);   // (round 61 repair 174 B: a passage board's own wood, its lines and its lit edges, a factor on its colour)
   float g166b = 0.0;   // (round 61 repair 166b B: a far board's own polish and its lit arrises, for the end's sheen after the lamps)
 #endif
   /* How much of this pixel is GLASS rather than glazing bar. Only the
@@ -25656,17 +25657,36 @@ void main(){
        0.19 m a board goes under a pixel well before the back wall, and a
        joint held at a fixed pixel width over a board that has shrunk past it
        is exactly the uniform hatch the judge was reading. */
+#if MM_RUGK == 3
+    /* ROUND 61 REPAIR 174 B: THE PASSAGE'S OLD OAK, IN WIDE BOARDS. Survey
+       57's judge 1: "orange-brown suede with ruled lines on it", its seams
+       "soft single dark strokes with no lit lip", "board ends, nails and grain
+       ... almost absent". The boards were 19 cm, one hue, their widths dealt
+       on a lattice they did not follow, their seams as wide as a pixel is
+       LONG. Now 27 cm, each seam a hand's breadth off its even place, and
+       everything drawn from the distance to it: sJ the metres from the
+       nearest seam, bi the board. */
+    const float bw = 0.27;
+    float kJ = floor(w.x/bw + 0.5);
+    float sJ = w.x - (kJ + 0.34*(mmHash11(kJ*5.1 + uSeed) - 0.5))*bw;
+    float bi = kJ - step(sJ, 0.0);
+#else
     float bw  = 0.19 + (mmHash11(floor(w.x/0.19)*5.1 + uSeed) - 0.5)*0.05;
     float bi  = floor(w.x/bw);
+#endif
 #if MM_RUND == 1 && MM_PAT == 0
     /* (round 61 repair 140 A: the Foyer's boards' joints wander by two
        slow waves along each board, its own phase -- drawn arithmetic for a
        noise tap, the link) */
     float wob = (0.28*sin(w.y*0.55*2.1 + bi*3.3 + uSeed) + 0.18*sin(w.y*0.55*4.7 + bi*1.7)) * 0.012;
-#else
+#elif MM_RUGK != 3
     float wob = (mmNoise(vec2(w.y*0.55, bi*3.3) + uSeed) - 0.5) * 0.012;
 #endif
+#if MM_RUGK == 3
+    float jx = abs(sJ);
+#else
     float jx = abs(fract(w.x/bw + 0.5 + wob) - 0.5)*bw;
+#endif
 #if MM_RUND == 2
     /* ROUND 61 REPAIR 169m A: THE FAR FLOOR IN WHOLE BOARDS. All four of
        169l's judges: "the new seams break into dashed, crawling stitches at
@@ -25767,7 +25787,11 @@ void main(){
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
        the other half of what says boards -- a butt joint in line across the
        floor is a parquet panel */
+#if MM_RUGK == 3
+    float bl  = 2.70 + 3.40*mmHash11(bi*7.7 + uSeed*2.1);   // (174 B: from a short length to a whole tree's, so no two ends are evenly spaced)
+#else
     float bl  = 3.20 + 1.40*mmHash11(bi*7.7 + uSeed*2.1);
+#endif
 #if MM_RUND == 2
     bl *= lk169;
 #endif
@@ -25795,8 +25819,10 @@ void main(){
     float resN = resP;
     resP *= 1.0 - m169;
 #endif
+#if MM_RUGK != 3
     pat  = (1.0 - smoothstep(0.004, max(0.012, mp*1.3), jx)) * (0.60 + 0.28*uCrisp) * resP;
     pat += (1.0 - smoothstep(0.010, max(0.030, mp*1.5), jy)) * (0.35 + 0.25*uCrisp) * resP;
+#endif
 #if MM_RUND == 2
     pat += 0.42*min(6.0*mp, 1.0)*resN*m169;   // (169m A: the light the pattern's joints took off a far board, as its value: its place under the near boards held)
 #endif
@@ -25827,31 +25853,53 @@ void main(){
        keeps a little of its own tone, so the boards beside the runner
        converge with the beams over it. The near floor, where resP is 1, is
        exactly as it was. */
+    /* ROUND 61 REPAIR 174 B: ...so now every board, near and far, is drawn by
+       its distance over the pixel ACROSS it. Its TONE is one of three woods,
+       honey, umber or plum-brown, dealt by the golden step so that no two side
+       by side are ever one wood; its seam a dark line with a thin lit lip on
+       the edge that faces the passage's lamps; its ends butted, two nails to
+       each; three or four grain lines down it that waver, run in and out and
+       part round a knot; one darker flame of heartwood. All of it a factor on
+       the board's own colour (g174), taken before the runner is laid on it. */
     {
-      float res166 = (1.0 - resP)*(1.0 - smoothstep(bw*0.18, bw*0.40, mpp.x));
-      pat -= (1.0 - smoothstep(0.004, max(0.012, mpp.x*1.3), jx)) * (0.44 + 0.18*uCrisp) * res166;
-      cellv = mix(cellv, mmHash11(bi*13.1 + uSeed), 0.55*res166);
-    }
-    /* ROUND 61 REPAIR 166b B: EACH FAR BOARD ITS OWN, AND ITS EDGES. Both of
-       166's judges: between the column and the door the floor "falls into a
-       flat blue-black band ... the middle ground loses its floorboards".
-       Past the near lamps' pools the boards were drawn -- joints, ends, a
-       value each -- but in a light so low that a joint's ink and a board's
-       step of value were each under a level. What reads there is the WAXED
-       TOP of a board giving back the light at the passage's end: so each
-       board's top takes the end's faint sheen at its own polish (a third to
-       the whole, from its own value -- the boards' tones), none in a joint,
-       and a little more on the two arrises a light down the passage finds:
-       the long edge turned to the passage's middle and the end turned to the
-       door. Drawn here as a mask, laid after the lamps (g166b). */
-    {
-      float jwX = max(0.012, mpp.x*1.3), jwY = max(0.030, mp*1.5);
-      float sX = fract(w.x/bw + 0.5 + wob) - 0.5;   // across from the nearest long joint, in boards
-      float sY = fract((w.y + off)/bl + 0.5) - 0.5; // along from the nearest end, in lengths
-      float inJ = max(1.0 - smoothstep(0.004, jwX, jx), 1.0 - smoothstep(0.010, jwY, jy));
-      float arX = (1.0 - smoothstep(jwX, jwX + max(0.010, 1.2*mpp.x), jx))*step(0.0, sX*sign(w.x));
-      float arY = (1.0 - smoothstep(jwY, jwY + max(0.020, 1.2*mpp.y), jy))*step(0.0, -sY);
-      g166b = (0.35 + 0.65*fract(cellv*7.31 + 0.2) + 0.9*max(arX, arY))*(1.0 - inJ);
+      float px4 = max(mpp.x, 1e-5), py4 = max(mpp.y, 1e-5);
+      float hf  = mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed);
+      float hb  = fract(bi*0.618034 + uSeed*0.37);
+      float dy4 = (fract((w.y + off)/bl + 0.5) - 0.5)*bl;                   // metres from the nearest end, + past it
+      float hs  = max(0.0060/px4, 0.85);
+      float sL  = sJ*(w.x < 0.0 ? -1.0 : 1.0)/px4;                          // px from the seam, + on the side away from the passage's middle
+      float fX  = 1.0 - smoothstep(bw*0.16, bw*0.36, px4);
+      float fY  = 1.0 - smoothstep(0.07, 0.26, py4);
+      float he  = max(0.0035/py4, 0.60);
+      float seam = clamp(hs + 0.5 - abs(sL), 0.0, 1.0)*fX;
+      float lip  = clamp(1.25 - abs(sL - hs - 1.0), 0.0, 1.0)*fX;
+      float butt = clamp(he + 0.5 - abs(dy4)/py4, 0.0, 1.0)*fY;
+      float bLip = clamp(1.2 - abs(dy4/py4 - he - 0.9), 0.0, 1.0)*fY*step(py4, 0.03);
+      g174 = hb < 0.3334 ? vec3(1.60, 1.46, 0.88) : (hb < 0.6667 ? vec3(1.03, 0.92, 0.74) : vec3(0.70, 0.535, 0.78));
+      g174 *= 0.90 + 0.20*hf;
+      /* the grain */
+      float rG  = 1.0 - smoothstep(0.018, 0.034, px4);
+      float x4  = (w.x - (bi + 0.5)*bw)/bw;                                 // across the board, about -0.5 to 0.5
+      float hk  = fract(hf*7.31 + hb*3.7);
+      vec2  kq  = vec2(x4 - 0.44*(hk - 0.5), dy4 - 0.35 - 0.9*fract(hk*5.3))*vec2(bw/0.021, 1.0/0.046);
+      float hasK = step(0.45, fract(hk*11.7))*rG;
+      float kr  = dot(kq, kq);
+      float gv  = x4*4.0 + 0.5*sin(x4*5.0 + hf*6.3) + 0.22*sin(w.y*(1.1 + hf) + hb*20.0) + 0.09*sin(w.y*3.7 + hf*31.0)
+                + hasK*sign(kq.x)*0.75*exp(-kr*0.10) + 8.0;
+      float gi  = floor(gv);
+      float run = 0.62 + 0.38*smoothstep(-0.35, 0.35, sin(w.y*(0.9 + 0.7*fract(gi*0.37)) + gi*2.4 + hf*17.0));
+      float ga  = abs(fract(gv) - 0.5)*bw*0.25;
+      g174 *= 1.0 - rG*(0.64*run*clamp(1.30 - ga/max(px4, 0.0030), 0.0, 1.0)
+                      + 0.16*smoothstep(0.020, 0.004, ga)*run);
+      float fl4 = abs(x4 - 0.5*(hf - 0.5) - 0.06*sin(w.y*0.9 + hb*9.0));
+      g174 *= 1.0 - 0.26*rG*smoothstep(0.17, 0.05, fl4);
+      g174 *= 1.0 + hasK*(0.18*smoothstep(1.4, 2.2, kr)*smoothstep(6.0, 3.0, kr) - 0.34*smoothstep(1.25, 0.80, kr) - 0.34*smoothstep(0.45, 0.15, kr));
+      /* the nails: two either side of an end */
+      vec2  nq  = vec2((abs(x4) - 0.29)*bw/max(0.0060, 0.95*px4), (abs(dy4) - 0.055)/max(0.0060, 0.80*py4));
+      float nl  = clamp(1.6 - length(nq), 0.0, 1.0)*step(py4, 0.045);
+      g174 *= (1.0 + 0.55*lip)*(1.0 + 0.45*bLip)*(1.0 - 0.88*seam)*(1.0 - 0.68*max(butt, 0.0))*(1.0 - 0.75*nl);
+      cellv = 0.5 + 0.30*(hf - 0.5);
+      g166b = (0.35 + 0.65*fract(hf*7.31 + 0.2) + 0.9*max(lip, bLip))*(1.0 - max(seam, butt));
     }
 #endif
     /* the ends of a board darken where feet have crossed the joint */
@@ -29012,6 +29060,9 @@ void main(){
            : mmLum(alb)*(0.74 + 0.52*gGrvCv)/(0.74 + 0.52*cellv)*(0.55 + 0.90*(pat + gGrvLift));
 #endif
   alb *= 0.55 + 0.90*pat;
+#if MM_RUGK == 3
+  alb *= g174;
+#endif
 #if MM_FLAGK == 1
   /* (round 61 repair 134b C: the near joints recessed to a near-black line,
      the grit in them still catching the light; far off as they were) */
@@ -33742,6 +33793,9 @@ void main(){
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0 && MM_FLOORX == 0)
 #if MM_RUND == 2
   drawable *= 1.0 - m169;   // (round 61 repair 169m A: no line read out of the quads where the far boards are drawn by distance)
+#endif
+#if MM_RUGK == 3
+  drawable *= runner;   // (round 61 repair 174 B: the boards' lines are drawn by distance; the quads' ink broke each into a row of dots)
 #endif
   vec2 drawn = mmDrawn(pat, 0.020, 0.30) * drawable;
 #if MM_FLAGK == 1
