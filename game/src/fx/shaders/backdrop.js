@@ -2954,7 +2954,8 @@ float subjVine(vec2 q, float dqm, out float occ){
      square-ended planks forming T and F shapes"; "boughs that bend, taper
      and fork, with bark and a dark underside". The trunk knuckled where
      each old head was cut back (and see the arms, under the leaves) */
-  tw += 0.013*wallZ*sin(q.y*13.0 + bi*5.1);
+  float tB167 = wallZ*step(2.5*gAAx, tw);   // (repair 167q E: a trunk six pixels wide and over)
+  tw += wallZ*(0.013*sin(q.y*13.0 + bi*5.1) + 0.013*sin(q.y*29.0 + bi*3.0 + 2.0*step(0.0, tx)));   // (167q E: and its two edges ragged, each its own way, a pixel of bark here and there)
 #endif
   float trunk = (1.0 - smoothstep(tw, tw + aa, abs(tx)))*mmBand(q.y, 0.46, vTop);
   /* the cordons on every second wire -- 1.85, 2.75 and 3.65 m -- each with
@@ -3270,12 +3271,24 @@ float subjVine(vec2 q, float dqm, out float occ){
   float cord = clamp(min(min(ed167.x, ed167.y), cut167) + 0.5, 0.0, 1.0)*vOn*(1.0 - wW167.x);
   float oT167 = step(0.5, trunk);
   vec2 wp167 = mix(vec2(dB167/max(gAAy, 1e-4), bx*(1.0 - 0.40*upV)), vec2(tx/max(gAAx, 1e-4), q.y + bi), oT167);   // (px across the wood, m along it)
-  float bk167 = wp167.x*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
-  bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75, sin(wp167.y*11.0 + floor(bk167)*2.4));   // (a line of bark)
+  /* ROUND 61 REPAIR 167q E: THE TRUNKS' ROUGH BARK. Judges 1 and 2 of 167p
+     like 167o's trunks better: "smooth, like poles", "with parallel stripes".
+     On a trunk six pixels wide and over the furrows part round a knot, one
+     to every two feet or so of trunk, each on its own side (the lines of a
+     stream round a stone), close in its dark eye, and break off at lengths
+     of their own; the bark lies in plates, no two of one value. A thinner
+     trunk keeps 167p's one line, broken once or twice on its way up */
+  tB167 *= oT167;
+  float ky167 = q.y*2.1 + bi*0.37, kh167 = fract(floor(ky167)*0.618 + bi*0.43);
+  vec2 kp167 = vec2(tx + (kh167 - 0.5)*1.3*tw, (fract(ky167) - 0.5)*0.476)/max(vec2(gAAx, gAAy), 1e-4);
+  float kr167 = dot(kp167, kp167)/6.5;
+  float bk167 = (wp167.x - tB167*kp167.x/max(kr167, 1.0))*0.43 + 0.45*sin(wp167.y*8.3 + kc*2.0) + 0.22*sin(wp167.y*21.0);
+  bk167 = clamp(1.25 - 2.9*abs(fract(bk167) - 0.5), 0.0, 1.0)*step(-0.75 + 0.75*tB167, sin(wp167.y*(11.0 - 4.0*tB167) + floor(bk167)*2.4));   // (a line of bark)
+  bk167 = mix(max(bk167, tB167*clamp(1.8 - 1.8*kr167, 0.0, 1.0)), 0.0, tB167*clamp(1.4 - 2.2*abs(kr167 - 1.5), 0.0, 1.0));   // (a knot's dark eye and the lip round it)
   /* (repair 167p C, all four judges of 167o: on the thinnest trunks it "breaks
      into light and dark flecks". Under six pixels wide, one line of it up the
      trunk, unbroken) */
-  bk167 = mix(bk167, clamp(1.2 - abs(wp167.x + 0.4 - 0.7*sin(wp167.y*3.7)), 0.0, 1.0), oT167*step(tw, 3.0*gAAx));
+  bk167 = mix(bk167, clamp(1.2 - abs(wp167.x + 0.4 - 0.7*sin(wp167.y*3.7)), 0.0, 1.0)*step(-0.70, sin(wp167.y*5.3 + 2.0*sin(wp167.y*1.9))), oT167 - tB167);
   /* ROUND 61 REPAIR 167o B: THE TIES, TWINE. Judges of 167n: "plain pale
      yellow blocks with no knot or wrap", "blotches that look like mould";
      "small dark twine wraps". At about every other knuckle, two turns or
@@ -3425,7 +3438,7 @@ float subjVine(vec2 q, float dqm, out float occ){
   /* (repair 167o A: the wood's colour -- the living rod's grey-brown, the
      dead one's weathered and warmer than 167n's silver -- its bark, its lit
      top, its cut end and its dark underside) */
-  vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*(1.42 - 1.02*bk167);
+  vec3 wC167 = mix(vec3(0.146, 0.113, 0.080), vec3(0.130, 0.106, 0.078), vDeadW)*(1.42 - 1.02*bk167)*(1.0 + oT167*wallZ*(0.20*step(0.5, fract(floor(wp167.x*0.43 + 0.5)*0.37 + floor(wp167.y*4.3 + wp167.x*0.21)*0.618)) - 0.08));   // (167q E: the bark in plates, no two of one value)
   wC167 = mix(wC167, vec3(0.225, 0.185, 0.130), (1.0 - oT167)*mix(1.0, cord, upV)*clamp(1.6 - min(ed167.x, cut167), 0.0, 1.0));
   wC167 = mix(wC167, vec3(0.034, 0.022, 0.013), (1.0 - oT167)*cord*clamp(1.5 - ed167.y, 0.0, 1.0));
   gCol = leaf*leafC*(0.62 + 0.55*lval + 0.85*vBrown*lE167)*(1.0 - rib*0.35)   // (167j D: the amber plant's leaf edge lit)
