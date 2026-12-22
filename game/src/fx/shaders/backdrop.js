@@ -22705,7 +22705,6 @@ void main(){
 #if MM_RUND == 2
   vec4 g169B = vec4(1.0, 1.0, 0.5, 0.5);   // (round 61 repair 169j B: the board under a far pixel -- its long joint's distance and its end's, metres; its own hash; across it, 0 to 1)
   vec2 g169F = vec2(0.0);   // (round 61 repair 169m A: the far floor's joined boards -- how much of the pixel is their seam's line, and how much the lit edge beside it)
-  float g169N = 0.0;                       // (repair 169p C: across the floor in joined boards' widths)
   float m169 = 0.0;                        // (and how far the floor is drawn in them: 0 near the eye, 1 where a board is narrow)
 #endif
 #if MM_RUGK == 3
@@ -25102,10 +25101,26 @@ void main(){
        And a tone was a value alone: each board is dealt one of a run of near
        hues too, from a red to a brown to a pale worn one, laid on the boards'
        light at the end. */
+    /* REPAIR 169q A, 169p's four judges: "the hot orange-red boards and pale
+       tan streaks pulled closer together, more butt joints on the near
+       boards, and some grain, knots and nails in place of cloudy mottle";
+       "some red patches have soft, curved edges that ignore the board
+       lines"; "the near-left boards are wide, with almost no joints, and go
+       soft and cloudy". The patches were the boards whose seam a wider
+       grouping drops: such a board took its neighbour's tone along a line of
+       even distance, across the boards, with nothing drawn there. Its tone
+       goes over into its neighbour's now, by way of the middle one, over a
+       metre or two either side. The seams are drawn by distance to the
+       eye's feet, the near pattern's soft dark bands gone; and a near board,
+       six to nine metres long since 169p C, is sawn in four, each length a
+       tone of its own close to the board's, its joints coming in with
+       nearness (the middle one first), so the long pale strips are cut. */
     float lk169 = 1.0;                                                    // (how much longer a board is)
+    float bp169 = 0.0, mn169 = 0.0, en169 = 1.0;                          // (169q A: a board's width, in pixels; pixels from its nearest seam; how much of its own tone it has, none where its seam ends)
     if (uBack92 > 0.0) {
       float bp = 0.19/max(mpp.x, 1e-5);                                   // (a board's width, in pixels)
-      m169 = clamp((15.0 - bp)*0.25, 0.0, 1.0);
+      bp169 = bp;
+      m169 = 1.0;
       float lv = 0.85*log2(max(9.0/bp, 1.0)), N = exp2(floor(lv)), f = 2.0 - exp2(1.0 - fract(lv));   // (boards to a group; how far the next grouping has come in)
       float k = floor(w.x/(0.19*N) - 0.5), o = mod(k, 2.0);                // (169n B: the two seams nearest, whichever cells they start in -- a seam close to its cell's end was cut along the cell, a hard stepped edge: the sawtooth)
       vec2 b1 = 0.165 + 0.05*vec2(mmHash11(k*N*5.1 + uSeed), mmHash11((k + 1.0)*N*5.1 + uSeed));
@@ -25115,9 +25130,11 @@ void main(){
       vec2 sm = clamp(1.4 + clamp(bp*0.07 - 0.45, 0.0, 0.45) - abs(d), 0.0, 1.0)*b1, le = clamp(1.0 - abs(d - 1.9), 0.0, 1.0)*b1;
       g169F = vec2(max(sm.x, sm.y), max(le.x, le.y));
       float ks = floor(k*0.5)*2.0;                                         // (the pair of boards a wider grouping joins, and where the seam between them ends)
-      bi = (f < fract((0.165 + 0.05*mmHash11((ks + 1.0)*N*5.1 + uSeed))*140.0)*0.65 ? k : ks)*N;
+      float ef = f - fract((0.165 + 0.05*mmHash11((ks + 1.0)*N*5.1 + uSeed))*140.0)*0.65;
+      mn169 = min(abs(d.x), abs(d.y));
+      en169 = k > ks ? clamp(abs(ef)*7.0, 0.0, 1.0) : 1.0;
+      bi = (ef < 0.0 ? k : ks)*N;
       lk169 = 2.0;
-      g169N = w.x/(0.19*N);
     }
 #endif
     /* the end joints: 3.2-4.6 m lengths, STAGGERED board by board, which is
@@ -25160,8 +25177,15 @@ void main(){
 #if MM_RUND == 2
     float hT169 = mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed);
     cellv = mix(0.5, hT169, max(resN, m169));
-    g169B = vec4(jx, jy + 9.0*step(0.38, mmHash11(bi*17.3 + floor((w.y + off)/bl + 0.5)*7.9 + uSeed*1.3))*step(lk169, 1.5),
-                 hT169, fract(w.x/bw + 0.5 + wob));   // (round 61 repair 169j B; 169k C: a butt joint drawn at one board end in three, dealt by its own hash)
+    if (uBack92 > 0.0) {
+      /* (169q A: s, along it in quarter lengths; r, the nearest quarter joint:
+         the board's own end, its middle or one between; z, the length's tone) */
+      float s = (w.y + off)/bl*4.0, r = floor(s + 0.5), a = fract(r*0.25);
+      float z = mix(hT169, mmHash11(bi*13.1 + floor(s)*7.9 + uSeed), 0.6*clamp((bp169 - 7.0)*0.25, 0.0, 1.0));
+      g169B = vec4(mn169, abs(s - r)*bl*0.25 + 9.0*step(bp169, a < 0.1 ? 0.0 : abs(a - 0.5) < 0.1 ? 6.0 : 10.0), z, s - r);
+      g169B.z = z = mix(0.5, z, en169);
+      cellv = 0.57 + 0.40*z;
+    }
 #else
     cellv = mix(0.5, mmHash11(bi*13.1 + floor((w.y + off)/bl)*29.7 + uSeed), resP);
 #endif
@@ -34362,7 +34386,7 @@ void main(){
      and bookcase 1.3; this floor program is the Nursery's and the Study's
      too, where it is 0). */
   if (uBack92 > 0.0 && uIsCeiling < 0.5) {
-    float a169 = max(mmLum(alb), 1e-4)*(1.0 - drawn.x*uInk*0.40);                // (the board's own value, its joint inked)
+    float a169 = max(mmLum(alb), 1e-4);                                          // (the board's own value)
     float e169 = 1.0 - clamp(mmLum(col)/(a169*4.000*uBack92*uGain), 0.0, 1.0);         // (how little light it has: 1 unlit, 0 lit)
     /* ROUND 61 REPAIR 169j B: THE FAR BOARDS DRAWN IN THAT LIFT. 169i's
        judges: "a flat, repeating streak with little grain and no board
@@ -34411,13 +34435,18 @@ void main(){
        light on the board's edge beside it where a board is four pixels or
        more, run to the skirting; and the deep corners keep those lines
        and edges, so their boards hold their grain in a coloured dark. */
-    float lj169 = clamp(1.0 - g169B.x/px169, 0.0, 1.0);
-    float be169 = clamp(1.5 - g169B.y/py169, 0.0, 1.0);                              // (a board's end, a line by its distance)
-    lj169 = mix(lj169, max(g169F.x, 0.80*be169), m169);                             // (169m A: a joined board's seams and ends, the line and the lit edge below theirs)
-    float bj169 = be169*(1.0 - smoothstep(0.30, 0.60, py169))*(1.0 - m169);
-    float gr169 = 0.5 + 0.5*sin(6.2832*(g169N + 3.0*g169B.z) + w.y*(0.45 + 0.50*g169B.z));   // (169p C: one long streak to a board, joined boards too)
-    float f169 = mix(1.0 + 0.10*m169 + 0.60*g169B.z + 0.20*gr169, 0.40, lj169);
-    f169 = mix(f169, 0.40, bj169);
+    /* (ROUND 61 REPAIR 169q A: near the eye the line is umber and deep, one
+       pixel of light beside it along an edge the feet have worn; a butt joint
+       the same, two nail heads to each board's end; and the long grain three
+       or four fine lines to a board, each its own way along and broken, where
+       it was a cloud. nr: how near, by the board's own pixels) */
+    float bp169 = 0.19/px169, nr169 = clamp((bp169 - 10.0)*0.12, 0.0, 1.0), z169 = g169B.z;
+    float be169 = clamp(1.5 - g169B.y/py169, 0.0, 1.0);   // (a board's end, a line by its distance)
+    float lj169 = max(g169F.x, 0.80*be169);
+    float gl169 = w.x*19.0 + z169*37.0 + 0.16*sin(w.y*1.7 + z169*50.0);                      // (the grain's lines, five and a bit centimetres apart)
+    float gw169 = sin(w.y*(2.1 + fract(floor(gl169)*0.618 + z169)) + floor(gl169)*2.4);      // (each comes and goes)
+    float gr169 = nr169*clamp(1.2 - abs(fract(gl169) - 0.5)/(19.0*px169), 0.0, 1.0)*clamp(0.35 + gw169, 0.0, 1.0);
+    float f169 = mix(1.25 + 0.35*z169, 0.40, lj169);
     float rr169 = max(runner, rugCov);
     f169 = mix(f169, 1.0, rr169);   // (boards, not the runner or a rug over them)
     float sU169 = mix(1.0, 1.0/mix(0.58, 1.0, smoothstep(uSpan.x*0.52, uSpan.x*0.24, abs(w.x))), 1.0);
@@ -34427,19 +34456,22 @@ void main(){
        (lighter where a board is narrow), and a pixel of light on the
        board's edge beside it -- so a narrow board keeps its light, a pixel
        of line and a pixel of edge: one factor on the boards' own colour */
-    col *= 1.0 + max(fz169, m169)*(1.0 - rr169)*(0.45*mix(clamp(1.0 - abs(g169B.x/px169 - 1.25), 0.0, 1.0)*step(0.5, g169B.w), g169F.y, m169)
-                                     - lj169*0.38);
+    float ni169 = length(vec2(g169B.x - 0.24*bp169, g169B.y/py169 - 3.5));
+    col *= 1.0 + (1.0 - rr169)*(g169F.y*mix(0.45, 0.50*step(0.35, fract(z169*5.3))*clamp(0.6 + sin(w.y*2.3 + z169*40.0), 0.0, 1.0), nr169)
+                               + nr169*0.30*clamp(1.0 - abs(g169B.y/py169 - 2.0), 0.0, 1.0)*step(0.0, g169B.w)
+                               - lj169*(0.38 + 0.34*nr169) - 0.17*gr169 - 0.5*nr169*clamp(1.4 - ni169, 0.0, 1.0));
     /* (round 61 repair 169n B: the far boards, "lighter and browner than the
        red-orange near boards", in the near ones' hue at their own light) */
     {
-      vec3 ho = col*mix(vec3(1.0), vec3(1.10, 0.86, 0.60), max(fz169, 0.6*m169)*(1.0 - rr169)*0.75);
-      /* (round 61 repair 169p C: each board's own hue, at its own light, one
-         in six paler where feet have worn it, and its grain. Never on the
-         runner or a rug. The two hues differ by under 2: past that the quotient is
-         a black seam over nothing, and it drew a lit red dot at 320, 659) */
-      float tn = fract(g169B.z*7.31);
-      ho = mix(ho, ho*mix(vec3(1.08, 0.94, 0.84), vec3(0.90, 1.06, 1.08), tn), 1.0 - rr169);
-      col = max(ho, 0.0)*(clamp(mmLum(col)/max(mmLum(ho), 1e-5), 0.0, 2.0)*(1.0 + (0.06*m169 + 0.22*step(0.84, tn) + 0.10*(1.0 - m169)*(gr169 - 0.3))*(1.0 - rr169)));
+      vec3 ho = col*mix(vec3(1.0), vec3(1.10, 0.86, 0.60), max(fz169, 0.6 - 0.6*nr169)*(1.0 - rr169)*0.75);
+      /* (round 61 repair 169p C: each board's own hue, at its own light, and
+         one in six paler where feet have worn it. Never on the runner or a
+         rug. The two hues differ by under 2: past that the quotient is a black
+         seam over nothing, and it drew a lit red dot at 320, 659. 169q A: the
+         hues closer, a brown to a honey, and the pale ones nearer the rest) */
+      float tn = fract(z169*7.31);
+      ho = mix(ho, ho*mix(vec3(1.015, 0.98, 0.93), vec3(0.905, 1.065, 1.045), tn), 1.0 - rr169);
+      col = max(ho, 0.0)*(clamp(mmLum(col)/max(mmLum(ho), 1e-5), 0.0, 2.0)*(1.0 + (0.06 + 0.12*clamp(tn*6.0 - 4.8, 0.0, 1.0))*(1.0 - rr169)));
     }
     /* (round 61 repair 169j A: and the last metres of it, under the far
        wall's skirting, out of the air: the floor took the fog at up to 0.6
