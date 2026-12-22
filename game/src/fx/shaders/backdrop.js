@@ -6707,11 +6707,11 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define CS165Y vec2(0.132, 0.124)   /* (165y D: the court's cluster, metres at g) */
 #define BU165Y 2.60
 #define CB165Y 0.58   /* (165y D: how much of a court cluster is leaf whatever its leaves cover: its outline is theirs) */
-#define LN165Y 8.6   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
-#define RL165Y 0.060
+#define LN165Y 7.4   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
+#define RL165Y 0.053
 #define HA165Y 0.0125
 #define HB165Y 0.0085
-#define HL165Y 0.013
+#define HL165Y 0.026   /* (165z E: from 0.013 -- a few dim leaves to be seen in a hollow) */
 vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
   vec3 o = vec3(0.0, 0.0, h);
   float Lm = min(0.95*pr, LA165W + LB165W*max(pr - LA165W, 0.0));
@@ -7696,7 +7696,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
       vec2 lh = fract(sin(floor(lc)*12.9 + sign(nb)*3.7 + vec2(0.0, 5.1) + ni*7.7)*43.7), lf = fract(lc);
       vec2 lj = fract(lh*17.3);
       vec2 la = na - vec2(3.9, 0.7) - 2.0*(lh - 0.5) - vec2(8.5, 6.0)*(lj - vec2(0.25, 0.40))*(lf - 0.4);
-      vec2 le = (1.55 + 1.7*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
+      vec2 le = (1.40 + 1.5*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
       vec2 lv = clamp(le + 0.5, 0.0, 1.0)*vec2(step(0.20, lh.x), 1.0);
       float lt = dot(nv/nr, ld);
       vec2 lk = (0.56 + 0.30*smoothstep(-0.45, 0.85, lt + 0.9*(lj - 0.5)) + 0.34*nv.y/nr)*(0.56 + 0.60*fract(lh*7.9))*(1.0 + 0.35*clamp(la, -1.0, 1.0)*sign(lt))*(1.0 - 0.50*clamp(1.5 - le, 0.0, 1.0)*step(la*lt, vec2(0.0)));
