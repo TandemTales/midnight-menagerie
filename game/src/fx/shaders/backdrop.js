@@ -39800,6 +39800,8 @@ float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
    gBg165z how far in front this bough is of the next one there, cells */
 #define UP165Z vec3(1.26, 1.20, 0.86)
 #define DN165Z vec3(0.64, 0.80, 0.74)
+#define WG165Z vec3(1.52, 0.93, 0.15)   /* (165z B) */
+#define WO165Z vec3(1.30, 1.00, 0.18)
 #define GP165Z 0.76
 #define GW165Z vec2(0.26, 0.10)
 #define LT165Z 1.10
@@ -63173,8 +63175,18 @@ void main(){
        lit side -- and a hedge's red never over 1.05 of its green, its light
        kept: green-gold, not tan */
     float lh165x = mmLum(col), hl165x = smoothstep(0.08, 0.17, lh165x)*smoothstep(0.95, 1.10, col.r/max(col.g, 1e-5));
+    /* (ROUND 61 REPAIR 165z B: THE LAMP'S LEAVES GOLD. 165y's judges: TIP's
+       "bleached to cream ... white blossom", 165y's "flat amber splats". The
+       same drawn leaf, its light in a warm gold (WG165Z) as far as the lamp's
+       amber is on it (wg165z), an olive brown (WO165Z) and lower in its dark
+       edge and its gaps (gLk165x, the drawn edge itself), so that no two lit
+       leaves run together; its lightest eased down, so it never pales) */
+    float wg165z = smoothstep(0.90, 1.30, col.r/max(col.g, 1e-5))*smoothstep(0.012, 0.05, lh165x);
+    float ed165z = mix(1.0, gLk165x*(1.0 - gTf101PkP), wg165z);
     col.r = min(col.r, 1.05*col.g);
-    col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x);
+    col = mix(col, mix(WO165Z, WG165Z, smoothstep(0.02, 0.12, lh165x)*ed165z)*mmLum(col), 0.85*wg165z);
+    col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x)
+         *(0.45 + 0.60*ed165z)*(1.0 - 0.45*wg165z*smoothstep(0.16, 0.50, lh165x));
     /* (165z A: the bough's light, leaf by leaf) */
     float fc165z = 1.0 - gCb165e, sh165z = fc165z*smoothstep(0.95, 0.45, gTf101LP), dn165z = smoothstep(0.25, -0.35, gMd165m.y)*sh165z;
     float tp165z = min(gTf101LP, 0.5)*2.0;
