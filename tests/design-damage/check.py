@@ -39,7 +39,13 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # (region, move name) -> (shipped, reason). Declared divergences only.
-ALLOWED = {}
+ALLOWED = {
+    # Two moves, one name. The chapter's Oven Door Slam (14) was the Oven Maw's,
+    # and still ships at 14 as "The Doors Come Down". The 12-12 roster gave the
+    # name to the boss's Candy Cleaver, which its chapter prints at 15.
+    ("kitchens-cellars", "oven door slam"):
+        (15, "the boss's Candy Cleaver (chapter 15) under its roster name"),
+}
 
 CHAPTER_REGION = {
     "01-foyer.md": "foyer", "02-nursery.md": "nursery",
