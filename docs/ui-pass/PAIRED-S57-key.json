@@ -1,0 +1,9 @@
+{
+ "source": "S57 (8571ec25) vs S56 (94204cdf), survey captures (motes on, actor off)",
+ "SURVEY-room-foyer-parlor": "new=B",
+ "SURVEY-room-graveyard-yard": "new=A",
+ "SURVEY-room-greenhouse-conservatory": "new=A",
+ "SURVEY-room-heart-heart": "new=A",
+ "SURVEY-room-hedge-hedge": "new=B",
+ "SURVEY-room-kennels-kennels": "new=B"
+}
