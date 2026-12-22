@@ -1297,6 +1297,7 @@ export class Backdrop {
            of. See subjectH in shaders/backdrop.js and SUBJECT below. uFar is 1
            on the back wall and 0 on the two side walls. */
         uSubject: { value: 0 }, uFar: { value: 1 },
+        uWalk171: { value: new THREE.Vector2(0, 0) },   // (round 61 repair 171n D: the churchyard's walk, for the grass at the railing's foot)
         /* the passages' one open door on this wall (round 22 graft) */
         uAjar: { value: new THREE.Vector2(-99, 0) },
         /* (round 61 repair 166 D: the passage's lamp-posts' lamps -- _placeAjar) */
@@ -3954,6 +3955,7 @@ export class Backdrop {
     /* the runner leads to the door, wherever the subject took it */
     f.uRunX.value = p.runX ?? (p.subjX ?? 0);
     this.propMat.uniforms.uWalk171.value.set(f.uRunX.value, p.runner ? p.runner + 0.16 : 0);   // (171m B)
+    w.uWalk171.value.copy(this.propMat.uniforms.uWalk171.value);   // (171n D)
     /* a pool sunk in the floor, in floor-local metres (see syncLights) */
     if (p.pool) {
       const cz = this._floorCz ?? 0;
