@@ -47887,6 +47887,13 @@ float wgBtSD(vec2 q, float seed){
     gCa175 = vec4(sqrt(fract(0.62 - k*1.9 + 0.16*sin(q.x*8.0))), smoothstep(-0.2, 0.9, k)*0.26, hy, ds);
     gCb175 = vec3(q.y - rf, 3.33, 1.9/D);
     d = min(d, gCa175.w);
+  } else if (wgBtHasTowel(seed) > 0.5) {
+    /* a towel thrown over its near side: up over the roll to the water's edge,
+       its folds falling from the roll in with the belly's turn, its hem the
+       belly's own curve; under the rack that lies across it */
+    gCp175 = vec4((q.x - (mmHash11(seed*3.3 + 0.8) - 0.5)*0.70 + 0.01)*(1.0 + 0.16*smoothstep(0.55, 0.20, q.y)), q.y, 0.44, 0.735 - 0.104*bl);
+    gCq175 = vec4(0.395 - 0.085*bl, 2.4, fract(seed*0.381 + 0.36), kk);
+    gCr175.y = max(min(body, rimE), -gBi175.x);
   }
   gBh175 = vec4(body, rimE, feet, taps);
   return d;
@@ -50398,43 +50405,8 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        maker's finish on a painted bath */
     float gl = step(abs(q.y - 0.640), 0.010)*onBody*step(pk, 0.86);
     col = mix(col, gilt*E*1.6*(0.6 + 0.6*wgRound(xn)), gl);
-    /* (round 39) a towel thrown over the near side: linen, its folds
-       running down from the rim, a dyed stripe over its hem */
-    if (wgBtHasTowel(seed) > 0.5 && s4 < 0.5) {
-      float tx0 = (mmHash11(seed*3.3 + 0.8) - 0.5)*0.70 - 0.22, tx1 = tx0 + 0.42;
-      float tu = clamp((q.x - tx0)/(tx1 - tx0), 0.0, 1.0);
-      float thm = 0.34 + 0.03*sin(tu*7.0 + seed) - 0.05*(1.0 - 4.0*tu*(1.0 - tu));
-      /* (round 45 GRAFT, both judges: "towels OPAQUE, draped over the rim
-         with a fold and shadow". It is thrown over the roll -- up over its
-         near lip to the water's edge -- and it covers what it lies on: the
-         bath's lines, its gloss and its form do not show through it; its
-         fold over the roll catches the light, the cloth falls in its own
-         folds below it, and it throws a shadow on the belly under its hem) */
-      float tyT = 0.762 - 0.098*sqrt(max(1.0 - pow(q.x/0.850, 2.0), 0.0));   // the water's near edge
-      float tw = max(abs(q.x - (tx0 + tx1)*0.5) - 0.21, max(thm - q.y, q.y - tyT));
-      float onTw = clamp(0.5 - tw/max(qpx, 1e-5), 0.0, 1.0)*max(onBody, onRoll);
-      float tf = 0.5 + 0.5*cos(tu*9.42 + seed);
-      vec3 tl = vec3(0.86, 0.84, 0.78)*E*1.9*(0.56 + 0.48*tf)*(0.74 + 0.36*smoothstep(thm, 0.70, q.y));
-      /* the fold over the roll: lit on its crest, gone into shade where the
-         cloth turns down over the lip */
-      float fr = clamp((q.y - 0.600)/max(tyT - 0.600, 0.05), 0.0, 1.0);
-      tl *= mix(1.0, 0.72 + 0.55*smoothstep(0.15, 0.65, fr)*(1.0 - 0.30*smoothstep(0.80, 1.0, fr)), step(0.600, q.y));
-      float tsp = max(qpx, 1e-5)*1.6;
-      float ts = clamp((q.y - thm - 0.05)/tsp + 0.5, 0.0, 1.0)*clamp((thm + 0.08 - q.y)/tsp + 0.5, 0.0, 1.0);
-      tl = mix(tl, vec3(0.50, 0.08, 0.10)*E*1.7*(0.7 + 0.4*tf), ts);
-      /* the hem's shadow on the belly just under it */
-      float hsh = onBody*(1.0 - onTw)*smoothstep(0.05, 0.0, thm - q.y)*step(q.y, thm)*step(abs(q.x - (tx0 + tx1)*0.5), 0.23);
-      col *= 1.0 - 0.45*hsh;
-      col = mix(col, tl, onTw);
-      ink *= 1.0 - onTw;
-      /* (the glaze's glints go with what covers them, and a hand under the
-         hem: the cloth's shadow, not a blob of the window under it) */
-      emit *= 1.0 - max(onTw, onBody*step(abs(q.x - (tx0 + tx1)*0.5), 0.23)*step(q.y, thm)*smoothstep(0.10, 0.0, thm - q.y));
-      gWgShade = mix(gWgShade, 1.0, onTw);
-      ink = max(ink, mmInkP(tw, qpx, 1.1)*max(onBody, onRoll)*0.85);
-      ink = max(ink, mmInkP(q.y - 0.600 - 0.010*sin(tu*9.0 + seed), qpx, 0.8)*onTw*0.45);
-      ink = max(ink, mmInkP(abs(fract(tu*1.5 + 0.5 + seed*0.3) - 0.5) - 0.47, qpx*5.0, 0.8)*onTw*0.30);
-    }
+    /* (the towel thrown over its near side: wgBtSD, clHang, clPaint -- repair
+       175) */
     /* (round 39) the brass soap rack across the rim, and its sponge */
     if (gBi175.x < 1e2) {
       float rk = gBi175.x;
