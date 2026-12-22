@@ -7798,3 +7798,29 @@ Measured: the statues' mean lightness 24-53 -> 50-75. The court's wall 3978 -> 3
 - **the statues:** blank faces (all four). **The hedge's foot** a black strip (judges 2, 3 and 4).
 
 **Merged as `e07fae57`**, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. The fountain court is exactly the branch's own capture (0 px), the hedge room, the walk, the gate and the foyer are 0 px against the last tip, and the Heart's hearth is 0 px against 169p's verify.
+
+## Repair 170h: the washroom's tiles drawn with whole grout, its props each on a pool of their own shape, the kennels' edges planked (8-0 over four judges, net margin 13; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-170h.md`, from 170g's judges. Branch `ui/r61-repair170h`, five commits on `915552bd`, in `game/src/fx/shaders/backdrop.js` and, for A, `game/src/fx/backdrop.js`. No new variant; one noise tap fewer.
+- **A, the seats (`ace8d8cd`):** the same pools, none added, each as wide as its own foot; the stool and bucket share one cut in two, with lit tile between.
+- **B, the washroom's tiles (`cf2d2ca6`):** the smoky bars were a stone-flag pattern lying under the tiles; a quarter of it stays. Each joint is at least 1.5 px, dark and unbroken.
+- **C, the straw (`2db1fd7e`):** one more layer, the middle filled in deep umber, the right drift laid clump by clump.
+- **D, the last black floor (`6b132f44`)** lifted in its own hue. **E, the bales (`844fc728`):** thick flakes beside thin.
+
+Measured, TIP -> 170h (actors and motes off): grout contrast along/across 0.29/0.33 -> 0.44/0.47; the bars' depth 0.24 -> 0.13; the washroom floor's mean 47.0 -> 63.8; between stool and bucket 16 -> 161. Whole-room share under 4: washroom .086 -> .073, kennels .130 -> .128. Foyer 0 px.
+
+**Not met:** the far left heap is no thicker; the right drift came out darker (mean 51.0 -> 47.5), against the rule, and three of the four judges marked that patch for TIP by a little; the trough is only faintly seated.
+
+Link: kennels props x0.993, floor x0.984. The props link in about 10 s or about 19 s by chance on this machine, TIP alike (fastest 10.30 s against 10.35), so **the 12 s rule holds only in the fast state**. The washroom floor's link was not timed, its slots only (2681 -> 2664).
+
+**Paired blind, unprimed, four judges: 8-0, net margin 13** (kennels by 1 from each; washroom by 2, 2, 3, 2). "B draws a crisp, continuous tile grid to every edge" (judge 3).
+
+**Named next:**
+- **the washroom's tiles are too even, by all four:** "chipped or stained tiles and uneven grout" (judge 3), wet gloss near the tubs (judge 4).
+- **the far corners** of both rooms still near black (all four).
+- **the straw** is loose sticks, not heaps: "clumps with a lit crest and a dark underside" (judge 1); red and cyan fringes on it (judges 1 and 4).
+- **the kennels' props** need seats as firm as the washroom's (judge 3); the bales' faces soft, "mid-tone mush" (judge 4).
+
+**Merged as `2b1f4d15`**, and verified there: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0, the kennels, the foyer and the Heart's hearth 0 px. **But the merged washroom was broken, and all five suites passed:** its basket, tub, stool and bucket stood on hard black slabs (79,846 px off the judged capture). 169p E marks the Heart's turned bench pool by a strength of 200 and over; 170h A's seated pools run from 178 to 320. Each branch was right alone. Fixed in `105dbb43`: the bench's mark is 400. **The codes in a pool's strength now: 10 and over a foot, 20 and over capped, 120 to 320 seated, 400 and over turned. Only the merged capture against the judged one sees a clash like this: read it every time.**
+
+Verified on the fix: washroom, kennels, the Heart's hearth and memory room, the vinery and the foyer, each 0 px over 8 against its judged or last verified capture.
