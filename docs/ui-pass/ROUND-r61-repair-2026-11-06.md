@@ -7879,3 +7879,33 @@ Budget: wall 3210 -> 3322 slots (ceiling 3400), link +8.9% (the brief allowed 10
 **Merged as `1529b78f`**, and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. The vinery is the judged capture to the pixel (0 px over 8), palm, foyer, the Heart's hearth and memory room 0 px, the conservatory its known flips (380 and 495 px), the hedge walk 2,014 px (its usual drift runs to 2,025). The washroom is 125 px off its last capture, scattered along the straw bales and not at the pools; it was captured last of five rooms this time, so probably the room order, which was not tested.
 
 **The merge had 170h's clash again, caught first:** A's seats are marked by a strength of 1000 and over, and the turned bench's test was "400 and over". It stops short of 900 now. **The codes in a pool's strength: 10 a foot, 20 capped, 120 to 320 seated (170h), 400 to 899 turned (169p), 1000 and over the vinery's seats (167r).**
+
+## Repair 169q: the Heart's floor in whole planks, its damask off the doors, panels and cornice, the shelf things told apart (16-0 over four judges, net margin 33; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169q.md`, from 169p's judges. Branch `ui/r61-repair169q`, seven commits on `9afbcb96`, in `game/src/fx/shaders/backdrop.js`, and one line of `game/src/fx/backdrop.js`.
+- **A, the floor (`f8f3875d`):** the red patches were a dropped seam's board taking its neighbour's tone along a curved line with nothing drawn there. A colour belongs to whole boards now; near boards are sawn into lengths, each joint with its line, a lit edge and two nails.
+- **B, the damask (`7d400c5d`):** two tones, umber and oxblood; none on the hearth's raised panels or the gallery's top, which is a drawn level cornice.
+- **C, the frames' ornaments (`8a76252d`):** smaller, in three sizes, on more frames.
+- **D, the shelves and the urn (`43e3eb0c`):** a globe, a skull, a jar and a box for the striped balls; the urn in single leaves over its rim.
+- **E, the bench's shade (`70730d3a`):** the pool it had, a step deeper under the feet.
+- **F (`939e05fe`), sent back for before judging:** B had printed the damask over the stair room's two doors. Both are plain planks.
+- **G (`9c2e8851`), the link:** shared terms; the near boards' fine grain cut, as the least visible thing.
+
+Measured, TIP -> 169q (actors and motes off):
+- **Near boards, neighbours more than 0.20 apart in light:** stair 44 -> 17%, gallery 57 -> 30%, hearth 56 -> 34%, memory 48 -> 24%.
+- **Damask's contrast under the chandeliers:** gallery 5.0 -> 10.4, hearth 7.5 -> 12.3; the gallery's far-right corner 8.5 -> 7.7, a little darker.
+- **Controls:** nursery and study 0 px, foyer its known 8 px.
+
+Budget, the brief's line +4%: **the link is over it on four of five and I accepted it.** Paired, 36 links each: stair 1.023, gallery 1.062, memory 1.067, hearth 1.085, floor 1.091; TIP against its own copy 0.985 to 1.008. The medians are 1.5 to 3.2 s, at most 0.4 s more. What is left to cut is the nails and the two-tone damask. **FXC alone does not predict the browser's link:** it put the floor level with TIP.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 33** (memory by 2 from each, stair by 1 from each, gallery by 3 from each, hearth by 2, 3, 2 and 2). "The better version in every pair is the one whose floor is built of boards" (judge 3).
+
+**Named next:**
+- **the boards want grain** (judges 1, 3 and 4; judge 1: "the boards still read as one cloudy texture between ruled lines"): G cut what there was; the middle distance is still dense parallel lines (judges 1, 2 and 3), and the short ends begin to look like brick (judges 1, 2 and 4).
+- **the frames' corners, by all four:** small gold knobs; the old rosettes were better on the stair's left wall (all four).
+- **the urn:** its leaves few, stiff and in a row, its ivy beads on a string (all four).
+- **the statues** faceless and lumpy (judges 1, 3 and 4).
+- **the gallery's cornice** has a few dark smudges (all four), and black above it.
+- the hearth's upper panels a little empty (judges 1, 3 and 4).
+
+**Merged as `aa48bda7`** (its message says 12-0: the fourth judge came in after), and verified there: link-queue 104/0, room-mood 340/0, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck 6/0. The hearth, gallery and memory room are the judged captures to the pixel (0 px over 8), and the Nursery, the Study, the vinery and the foyer 0 px. The stair is 386 px off, x 273-569, y 0-83, about the size of its known two-state strip (381 and 564 px before). The washroom is the vinery check's own picture (0 px), so its 125 px on the straw bales came in with that capture and not with this merge. One conflict, the bench's pool, kept at 400 with this round's cap.
