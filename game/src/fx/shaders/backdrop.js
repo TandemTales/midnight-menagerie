@@ -36160,6 +36160,17 @@ float wfTorchere(vec2 q, float px, float seed, float kq, bool paint){
    taller pile in its saucer, and one lying open on the boards beside them.
    Nominal metres in the hall table's frame (the quad sized by hM / wM). */
 ${WF_BOOK_FACE}
+#if (MM_T66 & 4) != 0   // (round 61 repair 174 C: shape 66 bit 4, the piles: the passages' program alone calls it)
+vec3 wfLea174(float fi, float seed){
+    float k = mmHash11(fi*9.1 + seed);
+    vec3 lea = k < 0.25 ? vec3(0.42, 0.12, 0.08) : (k < 0.50 ? vec3(0.13, 0.25, 0.16) : (k < 0.75 ? vec3(0.15, 0.17, 0.30) : vec3(0.44, 0.29, 0.14)));
+    /* (repair 118: and three cloths more -- a brown calf, an oxblood and a
+       plum -- each book's own depth of colour, not four dyes repeated) */
+    float k2 = fract(k*7.31);
+    lea = k2 < 0.18 ? vec3(0.34, 0.17, 0.07) : (k2 < 0.32 ? vec3(0.40, 0.09, 0.11) : (k2 < 0.42 ? vec3(0.22, 0.10, 0.18) : lea));
+    lea *= 0.86 + 0.28*fract(k*13.7);
+    return lea;
+}
 float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   float d = 1e3;
   vec3 col = vec3(0.1);
@@ -36174,11 +36185,23 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
      floor is, its cloth boards round the pages, the page block's edge
      toward you, the gutter, each page bowed up from it, lines of text and a
      plate. Laid FIRST, so the pile beside it stands in front of it.) */
-  const float OS = 1.1;
-  vec2 oq = (q - vec2(0.530, 0.016))/OS;
+  /* ROUND 61 REPAIR 174 C: THE OPEN BOOK LIES IN THE FLOOR'S PERSPECTIVE.
+     Survey 57's judges: "cut-out books floating over black ovals". It was laid
+     at one foreshortening for every place it stands; now the eye's ray
+     through the pixel is carried on to the boards, and the book is drawn
+     where it meets them, a little off square to the passage, so its sides run
+     back with the floor's own seams. fa is how far that ray goes, along the
+     flat and back from it, for each metre it falls. */
+  const float OS = 1.05;
   float opx = px/OS;
-  vec2 ofl = vec2(oq.x, oq.y/0.55 - 0.150);
-  vec2 bk = vec2(ofl.x*0.976 + ofl.y*0.218, ofl.y*0.976 - ofl.x*0.218);
+  vec3 e4 = vWorld - cameraPosition;
+  vec2 fa = vec2(dot(e4.xz, uYaw)*(mmHash11(seed*3.71 + 66.0*0.13) < 0.5 ? -1.0 : 1.0), max(dot(e4.xz, vec2(uYaw.y, -uYaw.x)), 0.1))/max(-e4.y, 0.2);
+  /* (its middle keeps its own place on the flat, wherever the lens stands) */
+  vec2 OC = vec2(0.545, 0.0) + 0.155*vec2(fa.x/fa.y, 1.0);
+  const float FK = 0.62;
+#define OBK(h) (mat2(0.993, -0.117, 0.117, 0.993)*((vec2(q.x, 0.0) + fa*(q.y - (h)) - OC)/OS))
+  vec2 oq = q/OS;
+  vec2 bk = OBK(0.010);
   /* (round 61 repair 118, survey 34's judge B: "the open books are flat
      cards". A book lying open does not lie flat: each page rises from the
      gutter in a curve and falls to the fore-edge, the spread a shallow M
@@ -36186,21 +36209,18 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
      leaves shows, lit toward the stub. The leaves lifted by their curve,
      on the lens's up; the block between them and the boards) */
   float lft = 0.015*sin(clamp(abs(bk.x)/0.140, 0.0, 1.0)*3.1416)*(1.0 - 0.35*clamp(abs(bk.x)/0.140, 0.0, 1.0));
-  vec2 oflL = vec2(oq.x, (oq.y - lft)/0.55 - 0.150);
-  vec2 bkL = vec2(oflL.x*0.976 + oflL.y*0.218, oflL.y*0.976 - oflL.x*0.218);
-  float oPageL = mmBox(bkL, vec2(0.140, 0.094), 0.003)*0.55;
-  float oCover = mmBox(bk, vec2(0.150, 0.105), 0.006)*0.55;
-  vec2 ofl2 = vec2(oq.x, (oq.y + 0.014)/0.55 - 0.150);
-  float oEdge = mmBox(vec2(ofl2.x*0.976 + ofl2.y*0.218, ofl2.y*0.976 - ofl2.x*0.218), vec2(0.150, 0.105), 0.006)*0.55;
+  vec2 bkL = OBK(0.024 + lft);
+  float oPageL = mmBox(bkL, vec2(0.140, 0.094), 0.003)*FK;
+  float oCover = mmBox(bk, vec2(0.150, 0.105), 0.006)*FK;
+  float oEdge = mmBox(OBK(0.0), vec2(0.150, 0.105), 0.006)*FK;
   float open = min(oCover, oEdge);
-  float oPage = mmBox(bk, vec2(0.140, 0.094), 0.003)*0.55;
+  float oPage = mmBox(bk, vec2(0.140, 0.094), 0.003)*FK;
   d = min(d, min(open, oPageL)*OS);
   if (paint) {
     float ok = mmHash11(seed*4.7 + 1.9);
     vec3 cloth = (ok < 0.34 ? vec3(0.46, 0.11, 0.08) : (ok < 0.67 ? vec3(0.12, 0.28, 0.17) : vec3(0.15, 0.18, 0.36)));
     float au = abs(bk.x), sx = sign(bk.x);
-    vec2 ofl3 = vec2(oq.x, (oq.y + 0.010)/0.55 - 0.150);
-    float oBlock = mmBox(vec2(ofl3.x*0.976 + ofl3.y*0.218, ofl3.y*0.976 - ofl3.x*0.218), vec2(0.140, 0.094), 0.003)*0.55;
+    float oBlock = mmBox(OBK(0.016), vec2(0.140, 0.094), 0.003)*FK;
     wfLay(col, ink, oEdge, cloth*0.62, opx, 0.9);
     wfLay(col, ink, oBlock, vec3(0.70, 0.64, 0.50)*(0.78 + 0.22*sin(oq.y*1400.0)), opx, 0.5);
     wfLay(col, ink, oCover, cloth*(0.95 + 0.25*kq*sx), opx, 0.9);
@@ -36210,7 +36230,7 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     bk = bkL;
     float crest = sin(clamp(au/0.140, 0.0, 1.0)*3.1416);
     vec3 pgc = vec3(0.90, 0.84, 0.68)*(0.66 + 0.40*crest)*(1.0 - 0.30*smoothstep(0.020, 0.0, au))*(1.0 + 0.10*kq*sx);
-    float plate = mmBox(bk - vec2(-0.078, 0.040), vec2(0.036, 0.030), 0.002)*0.55;
+    float plate = mmBox(bk - vec2(-0.078, 0.040), vec2(0.036, 0.030), 0.002)*FK;
     pgc = mix(pgc, vec3(0.52, 0.36, 0.20)*(0.8 + 0.4*crest), wfIn(plate, opx));
     float rowI = floor(bk.y/0.030);
     float rowE = 0.124 - 0.045*step(0.72, mmHash11(rowI*3.7 + sx*1.3 + seed));
@@ -36225,7 +36245,14 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
      wfBookFace -- its spine or its fore-edge, where every one was a slab of
      its cloth. The one the pixel is in is the nearest; the book above lays
      a dark line of shadow on the one it rests on.) */
-  float bSel = 1e3, fiSel = 0.0, shd = 0.0, topX = -0.37, selA = 0.0;
+  /* ROUND 61 REPAIR 174 C: THE PILES SIT. Survey 57's judges: the books
+     "hover as separate strips". Each was a strip seen dead level, set askew
+     and past the one under it, so the eye had no top to stand the next on.
+     The lens looks DOWN on them: every book shows a strip of its top board
+     over its front, the last one the whole of it, and the next stands on that
+     board, square, never out past its ends; the lowest is the widest, its
+     foot on the boards. lS is the nearest top board, lY how far back it. */
+  float bSel = 1e3, fiSel = 0.0, topX = -0.37, lS = 1e3, lF = 0.0, lY = 0.0;
   vec4 sel = vec4(0.0, 0.0, 0.1, 0.03);
   for (int pile = 0; pile < 2; pile++){
     float x0 = pile == 0 ? -0.37 : 0.13;
@@ -36234,23 +36261,22 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
     for (int i = 0; i < 7; i++){
       if (i >= nb) break;
       float fi = float(i) + float(pile)*9.0;
-      float th = 0.045 + 0.035*mmHash11(fi*3.1 + seed);
-      float hw = 0.15 + 0.06*mmHash11(fi*5.7 + seed) - 0.010*float(i);
-      float ox = x0 + 0.05*(mmHash11(fi*7.3 + seed) - 0.5) + 0.012*float(i)*(pile == 0 ? 1.0 : -1.0);
+      float hh = mmHash11(fi*3.1 + seed);
+      float th = 0.038 + 0.032*hh;
+      float hw = 0.200 - (0.009 + 0.004*fract(hh*7.7))*float(i);
+      float ox = x0 + (fract(hh*13.3) - 0.5)*0.016*min(float(i), 2.0);
+      float ld = i == nb - 1 ? 0.060 : 0.013;
       vec2 c = vec2(ox, y + th*0.5);
-      /* (round 61 repair 118: each book set down a little askew on the one
-         under it, a degree or two either way -- "stacked a little askew") */
-      float ag = 0.120*(fract(hw*91.7 + ox*53.3) - 0.5);
-      vec2 rq = q - c;
-      rq = vec2(rq.x + ag*rq.y, rq.y - ag*rq.x);
-      float b = mmBox(rq, vec2(hw, th*0.5), 0.006);
-      d = min(d, b);
-      if (i > 0) shd = max(shd, step(abs(q.x - ox), hw + 0.004)*step(q.y, y)*smoothstep(0.013, 0.0, y - q.y));
-      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); selA = ag; }
+      float b = mmBox(q - c, vec2(hw, th*0.5), 0.004);
+      float yy = q.y - y - th;
+      float l4 = max(abs(q.x - ox) - hw + 0.45*yy, max(-yy - 0.004, yy - ld));
+      d = min(d, min(b, l4));
+      if (l4 < lS) { lS = l4; lF = fi; lY = yy/ld; }
+      if (b < bSel) { bSel = b; fiSel = fi; sel = vec4(c, hw, th*0.5); }
       if (pile == 0) topX = ox;
-      y += th;
+      y += th + ld;
     }
-    if (pile == 0) topY = y;
+    if (pile == 0) topY = y - 0.034;
   }
   /* the candle on the taller pile, in its saucer */
   /* (repair 37: "the candle stubs on top are unlit white pegs". The flame
@@ -36274,18 +36300,17 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   d = min(d, min(min(sau, wax), min(min(fl, wick), waxen)));
   if (!paint) return d;
   {
-    float k = mmHash11(fiSel*9.1 + seed);
-    vec3 lea = k < 0.25 ? vec3(0.42, 0.12, 0.08) : (k < 0.50 ? vec3(0.13, 0.25, 0.16) : (k < 0.75 ? vec3(0.15, 0.17, 0.30) : vec3(0.44, 0.29, 0.14)));
-    /* (repair 118: and three cloths more -- a brown calf, an oxblood and a
-       plum -- each book's own depth of colour, not four dyes repeated) */
-    float k2 = fract(k*7.31);
-    lea = k2 < 0.18 ? vec3(0.34, 0.17, 0.07) : (k2 < 0.32 ? vec3(0.40, 0.09, 0.11) : (k2 < 0.42 ? vec3(0.22, 0.10, 0.18) : lea));
-    lea *= 0.86 + 0.28*fract(k*13.7);
+    /* (repair 174 C: a book's own leather, for its top board and its front) */
+    vec3 lea = wfLea174(lF, seed);
+    float lw4 = wfIn(lS, px);
+    col = mix(col, lea*(1.20 + 0.45*smoothstep(1.0, 0.0, lY) + 0.75*clamp(1.4 - lY*0.013/px, 0.0, 1.0)), lw4);
+    ink = max(ink, mmInkP(lS, px, 1.0)*0.85);
+    lea = wfLea174(fiSel, seed);
     vec3 bc = vec3(0.0); float bink = 0.0;
     vec2 rs = q - sel.xy;
-    wfBookFace(vec2(rs.x + selA*rs.y, rs.y - selA*rs.x), sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
-    wfLay(col, ink, bSel, bc*(1.0 - 0.55*shd), px, 0.95);
-    ink = max(ink, bink*wfIn(bSel, px));
+    wfBookFace(rs, sel.z, sel.w, fiSel, seed, kq, px, 1.0, lea, bc, bink);
+    col = mix(col, bc, wfIn(bSel, px));
+    ink = mix(ink, max(bink, mmInkP(bSel, px, 1.0)*0.95), wfIn(bSel - 0.5*px, px));
   }
   /* a brass saucer; the stub ivory and round, not a white peg; the wax
      that has run, a shade paler; the flame orange round a hot core */
@@ -36300,7 +36325,6 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   emit += vec3(1.00, 0.62, 0.26)*0.30*exp(-length(ff)/0.05);
   emit += vec3(1.00, 0.60, 0.24)*0.30*smoothstep(0.045, 0.095, cq.y)*wfIn(min(wax, drip), px);
   float stub = wfIn(min(min(sau, wax), waxen), px);
-  col *= 1.0 - 0.30*smoothstep(0.025, 0.0, q.y);
   /* (round 61 repair 20, survey 18, both judges: the piles read as "dark,
      nearly flat slabs". At the lens's foot no lamp of the passage reaches
      them, but the stub on the taller pile is burning: its light falls on
@@ -36313,7 +36337,7 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   float cpool = exp(-length(fq)/0.45);
   float ctight = 1.5*exp(-length(fq)/0.15);
   /* (repair 34: and on the open pages beside the piles, face up to it) */
-  cpool = max(cpool, 0.40*wfIn(open, opx));
+  cpool = max(cpool, 0.40*wfIn(open, opx)*(1.0 - wfIn(min(bSel, lS), px)));
   /* (repair 37: the stub and its saucer take a third of it -- the whole of
      it is what bleached them to a white peg) */
   emit += col*vec3(1.00, 0.70, 0.38)*2.60*(cpool*(1.0 - 0.66*stub) + ctight*(1.0 - stub))*wfIn(d, px);
@@ -36321,6 +36345,8 @@ float wfBookPile(vec2 q, float px, float seed, float kq, bool paint){
   gWfCol = col; gWfInk = ink; gWfGloss = 0.25; gWfMoon = 0.0;
   return d;
 }
+#undef OBK
+#endif
 /* ── ROUND 41 (AMETHYST): THE PASSAGE'S OWN TABLE (66, seed > 40) ──────────
    Survey-7 judge 1 on the passages: "the vases' flowers on the side tables
    are stair-stepped" -- and they were the Foyer's hall table, its marble,
