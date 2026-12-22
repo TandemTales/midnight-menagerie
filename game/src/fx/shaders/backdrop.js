@@ -63101,7 +63101,7 @@ void main(){
   vHalf = aScale*0.5; vCast = aCast;
   /* the quad covers the pool AND the throw: the box of both, a margin round */
   vec2 lo = min(-vHalf, aCast - vHalf*1.15), hi = max(vHalf, aCast + vHalf*1.15);
-  if (aStrength > 199.5) { lo = vec2(-length(vHalf)); hi = -lo; }   // (round 61 repair 169p E: a turned pool -- aCast is the way its length lies; see SHADOW_FRAG)
+  if (aStrength > 399.5) { lo = vec2(-length(vHalf)); hi = -lo; }   // (round 61 repair 169p E: a turned pool -- aCast is the way its length lies; see SHADOW_FRAG)
   vRel = mix(lo, hi, position.xy + 0.5);
   vec3 wp = vec3(vRel.x, 0.0, vRel.y) + aOffset;
   vWxz127 = wp.xz;
@@ -63140,11 +63140,11 @@ void main(){
      bench is a flat turned to face the lens, and its pool, the house's, an
      ellipse square to the room: its dark heart lay under the middle of the
      seat and its length ran off aslant from the feet. A turned pool -- the
-     strength 200 and over, then a capped one's -- lies the way the flat
+     strength 400 and over (170h's seated pools run to 320), then a capped one's -- lies the way the flat
      does (aCast: that way, and no throw): a shade the seat's length, deeper
      under each foot) */
-  bool tn169 = st > 199.5;
-  if (tn169) st -= 200.0;
+  bool tn169 = st > 399.5;
+  if (tn169) st -= 400.0;
   /* (ROUND 61 REPAIR 147 B -- survey 42's weakest-judge, the kennels'
      trough: "hovering over a black hole ... the floor, the trestle feet
      and the straw all disappear into one shapeless dark". Its pool, its
