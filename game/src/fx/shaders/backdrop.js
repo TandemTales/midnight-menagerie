@@ -47823,7 +47823,7 @@ float wgTwSD(vec2 m, float seed){
   vec2 pq = m - vec2(0.12, 0.0);
   float pail = max(abs(pq.x) - (0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0)), max(-pq.y, pq.y - 0.30));
   float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.007, 0.30 - pq.y);
-  gBh175.xyz = vec3(seat, min(legs, rail), pail);
+  gBh175.xyz = vec3(seat, min(legs, rail), pail); gBi175.x = 1.10*smoothstep(0.46, 0.53, m.y);
   return min(min(min(seat, legs), min(rail, stack)), min(pail, hnd));
 }
 #endif
@@ -48104,7 +48104,7 @@ float wgField(vec2 m, vec2 msz, float shape, float seed){
 /* (repair 175) the linen, painted: see clHang */
 void clPaint(float x, float px, float E, inout vec3 col, inout vec3 emit, inout float ink, inout float moon){
   float t = gCa175.x, vo = gCa175.y, hy = gCa175.z, d = gCa175.w, r = gCb175.x, h = gCb175.y;
-  float on = clamp(0.5 - d/px, 0.0, 1.0), pt = px*gCb175.z + 1e-4;
+  float pt = px*gCb175.z + 1e-4;
   float bk = step(vo, -0.5);                                   // the back half, in the front's shade
   vo = max(vo, 0.0);
   float vw = clamp(0.036*gCb175.z, 0.06, 0.30);                 // the valley's width, near one in metres however wide the fold
@@ -48134,12 +48134,11 @@ void clPaint(float x, float px, float E, inout vec3 col, inout vec3 emit, inout 
   sh *= 1.0 + 0.30*clamp(1.0 - abs(hy - 0.034)/max(0.006, px), 0.0, 1.0);
   sh *= 1.0 - 0.30*mmInkP(hy - 0.048, px, 1.0);
   sh *= 0.80 + 0.20*smoothstep(0.0, 0.016, -d);                // its two sides turning
-  c *= E*1.62;
-  col = mix(col, c, on);
-  gWgShade = mix(gWgShade, sh, on);
-  emit = mix(emit, c*gCe175*(0.25 + 0.95*max(lt, rl*rc)), on);
-  moon = mix(moon, 0.10 + 0.55*(1.0 - lt)*(1.0 - dk)*(1.0 - rl), on);
-  ink = max(ink*(1.0 - on), mmInkP(d, px, 1.1)*step(d, 1e2)*0.85);
+  col = c*E*1.62;
+  gWgShade = sh;
+  emit = col*gCe175*gBi175.x*(0.25 + 0.95*max(lt, rl*rc));     // (the bench's: the lamp on them where the pool lies behind it)
+  moon = 0.10 + 0.55*(1.0 - lt)*(1.0 - dk)*(1.0 - rl);
+  ink = mmInkP(d, px, 1.1)*0.85;
 }
 #endif
 vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
@@ -49831,16 +49830,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        crowns, the seat's slats (not the gaps between), the pail's near rim,
        its hoops' glints and the water in it, the hung towel's fold over the
        seat. The pool itself is untouched. */
-    vec2 fw155 = vec2(uYaw.y, -uYaw.x);                                   // the lens's forward, in XZ
-    vec2 pP155 = vWorld.xz - uCamera.xz;
-    float aP155 = dot(pP155, uYaw)/max(dot(pP155, fw155), 0.3);            // where this pixel lies across the frame
-    vec3 pl155 = vec3(0.0);
-    for (int i = 0; i < 5; i++) {
-      vec2 pL155 = uLights[i].xz - uCamera.xz;
-      float dL155 = dot(pL155, fw155);
-      float aL155 = (dot(pL155, uYaw)/max(dL155, 0.3) - aP155)/0.13;      // ...from the lamp's column, in about a fifth of the frame (155b B: 0.10 -> 0.13)
-      pl155 += uLightCol[i]*(step(uLightCol[i].b*1.25, uLightCol[i].r)*step(dot(pP155, fw155) + 0.5, dL155)*uLightInt[i]*0.56*exp(-aL155*aL155));
-    }
+    vec3 pl155 = gCe175;   // (repair 175: taken in main, for the cloth on the bench too)
     /* (ROUND 61 REPAIR 155b B, repair 155's two judges, both: the lamp's
        pool "needs to fall on the bench, pail and towels (warm lit tops)",
        "a lamp pool that falls on objects ... not a tint on empty floor".
@@ -49849,7 +49839,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        the faces it does not reach -- the seat's front edge, the pail's drum
        below its rim, the towels' faces -- a step into their own shade on
        the lit colour, so the tops stand out as lit planes) */
-    pl155 = min(pl155, vec3(2.4));
     float pk155 = clamp(mmLum(pl155)*0.9, 0.0, 1.0);   // how far the beam crosses here
     /* the seat: its top a band of slats seen from a standing eye, its front
        edge lit, the legs and the rail in its shade */
@@ -49911,9 +49900,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     gWgShade *= 1.0 - 0.18*pk155*onP*(1.0 - smoothstep(0.215, 0.250, pq.y))*(1.0 - inO);   // (155b B: the drum, turned from the lamp)
     emit += pl155*(oak*(1.30*(1.0 - smoothstep(0.0, px*1.3 + 0.003, abs(eo - 1.0)*0.038))*step(pq.y, 0.262)*onP + 1.40*hg*ho*onP) + vec3(0.30)*E*(3.0*mn155 + 3.6*wl155));
     /* (its folded towels and the one hung over its end: clFolded, clHang,
-       clPaint -- repair 175 -- and the lamp on them where the pool lies behind
-       it) */
-    gCe175 = pl155*1.10*smoothstep(0.46, 0.53, tm.y);
+       clPaint -- repair 175) */
     return col;
   }
 #endif
@@ -50130,7 +50117,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (repair 175: the bath under its sheet is a copper one -- see wgBtSD) */
     q.y = gBi175.y;
     bk = mix(bk, 2.0, s4);
-    float body = gBh175.x;   // (repair 175: the body, the rim, the feet, the taps and the rack as the field took them)
+    float body = wgBtBody(q);   // (repair 175: the body, the rim, the feet, the taps and the rack as the field took them)
     float onBody = step(body, 0.0);
     /* (repair 175, the link: the enamel's rust and its chips, the copper's
        verdigris and its tarnish, from the same three taps at each one's own
@@ -50223,7 +50210,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col += vec3(0.80, 0.42, 0.20)*E*0.35*smoothstep(0.26, 0.20, q.y)*smoothstep(0.17, 0.22, q.y)*rr*onBody;
     }
     /* the roll top seen from above: a white rim round the opening */
-    float rimE = gBh175.y;
+    float rimE = wgEll(q - vec2(0.0, 0.755), vec2(0.930, 0.135));
     float inner = wgEll(q - vec2(0.0, 0.762), vec2(0.850, 0.098));
     /* (round 47 graft, SPESSARTINE's: the roll's edges a pixel's coverage,
        not a step() -- "stepped rims", both survey-10 judges) */
@@ -50408,8 +50395,8 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (the towel thrown over its near side: wgBtSD, clHang, clPaint -- repair
        175) */
     /* (round 39) the brass soap rack across the rim, and its sponge */
-    if (gBi175.x < 1e2) {
-      float rk = gBi175.x;
+    if (wgBtHasRack(seed) > 0.5 && s4 < 0.5) {
+      float rk = wgBtRack(q, seed);
       float rx = (mmHash11(seed*2.9 + 0.4) - 0.5)*0.50;
       float onRk = clamp(0.5 - rk/max(qpx, 1e-5), 0.0, 1.0);
       float sp = wgEll(q - vec2(rx + 0.03, 0.866), vec2(0.085, 0.040));
@@ -59964,11 +59951,26 @@ void main(){
        the joints laid it in a grey cloud with ruled bars, over its form) */
     gE109 = max(mmLum(mix(uAlbedo, uAlbedoHi, clamp(vUv.y*0.85 + 0.10, 0.0, 1.0))*(0.70 + 0.60*vTone)), 0.02)*2.2 + 0.060;   // (wgPaint's E)
 #endif
+#if MM_SH32
+    /* (repair 175) the lamp behind the bench, for its paint and its cloths' */
+    if (vSeed > 19.5 && vSeed < 39.5 && vShape < 39.5) {
+      vec2 fw155 = vec2(uYaw.y, -uYaw.x);                                   // the lens's forward, in XZ
+      vec2 pP155 = vWorld.xz - uCamera.xz;
+      float aP155 = dot(pP155, uYaw)/max(dot(pP155, fw155), 0.3);            // where this pixel lies across the frame
+      for (int i = 0; i < 5; i++) {
+        vec2 pL155 = uLights[i].xz - uCamera.xz;
+        float dL155 = dot(pL155, fw155);
+        float aL155 = (dot(pL155, uYaw)/max(dL155, 0.3) - aP155)/0.13;      // ...from the lamp's column, in about a fifth of the frame (155b B: 0.10 -> 0.13)
+        gCe175 += uLightCol[i]*(step(uLightCol[i].b*1.25, uLightCol[i].r)*step(dot(pP155, fw155) + 0.5, dL155)*uLightInt[i]*0.56*exp(-aL155*aL155));
+      }
+      gCe175 = min(gCe175, vec3(2.4));
+    }
+    /* (and a pixel of cloth is the cloth's alone: no drawing painted under it) */
+    if (gCa175.w <= 0.0) clPaint((vUv.x - 0.5)*vSize.x, max(max(mpp.x, mpp.y), 1e-5)/(vSeed < 19.5 ? vSize.y/1.45 : 1.0), lumW*2.2 + 0.060, albedo, wgE, wgInk, wgMoon);
+    else
+#endif
     albedo = wgPaint((vUv - vec2(0.5, 0.0))*vSize, vSize, wgS, vSeed,
                      max(max(mpp.x, mpp.y), 1e-5), lumW, uKeyDir, wgE, wgInk, wgMoon);
-#if MM_SH32
-    if (vShape > 31.5) clPaint((vUv.x - 0.5)*vSize.x, max(max(mpp.x, mpp.y), 1e-5)/(vSeed < 19.5 ? vSize.y/1.45 : 1.0), lumW*2.2 + 0.060, albedo, wgE, wgInk, wgMoon);
-#endif
 #if MM_SH34
     /* (round 61 repair 135: a crate's end carries its form in its paint, so
        its normal is the quad's, tipped up to the lamps, as round 25's
