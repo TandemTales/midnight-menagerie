@@ -54219,6 +54219,15 @@ float wfDollhouse(vec2 q, float px, float seed, float kq, bool paint){
 
 /* the drawing's nominal height, metres -- its quad is scaled to it */
 float wfNom(float s){
+#if MM_SH51
+  /* (repair 172, the link: the Sleeping Quarters' own, 46, 47, 50-52, 56, 60) */
+  if (s < 46.5) return 1.15;
+  if (s < 47.5) return 1.00;
+  if (s < 50.5) return 2.40;
+  if (s < 52.5) return 1.25;
+  if (s < 56.5) return 1.20;
+  return 2.30;
+#else
   if (s > 87.5) return 0.34;   // 88, books on the study's floor (round 37)
   if (s > 86.5) return 0.40;   // 87, the nursery's blocks (round 37)
   if (s < 45.5) return 1.95;
@@ -54238,6 +54247,7 @@ float wfNom(float s){
   if (s < 59.5) return s > 59.1 ? 1.0 : 1.35;    // (round 43 graft: 59.25 the headstone on its base, 1 m)
   if (s < 60.5) return 2.30;
   return 1.55;
+#endif
 }
 /* which way it faces: the room's seed turns some of them round -- but a
    BED has its head to the nearer side wall */
@@ -54245,7 +54255,9 @@ float wfMirror(float s, float seed, vec2 m){
   if (s > 49.5 && s < 51.5) return wfCentreX(m) < 0.0 ? 1.0 : -1.0;
   /* (round 43 graft: a grave's headstone has its ledge and candles on the
      side away from the room's middle, so the enemies' lane stays clear) */
+#if MM_SH51 == 0
   if (s > 59.1 && s < 59.5) return wfCentreX(m) < 0.0 ? -1.0 : 1.0;
+#endif
   return mmHash11(seed*3.71 + s*0.13) < 0.5 ? -1.0 : 1.0;
 }
 #if MM_SH52
@@ -58625,7 +58637,7 @@ void main(){
 #elif MM_SH27
   float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
-#elif MM_SH28 && MM_SH30
+#elif (MM_SH28 && MM_SH30) || MM_SH51   /* (repair 172, the link: and the ward's pendant, the same) */
   /* (trim 165t, the link: a lantern's albedo is its brass and its glass,
      made below from two taps of its own, and these two are never seen on
      it -- so on it the two are taken here at the brass's and the glass's
@@ -60600,8 +60612,12 @@ void main(){
         glass = max(glass, 1.0 - smoothstep(0.052, 0.070,
                     length((sm - vec2(ex, ey + 0.158)) * vec2(1.0, 0.86))));
       }
-    } else
+    }
+#if MM_SH51 == 0
+    else
 #endif
+#endif
+#if MM_SH51 == 0   /* (repair 172, the link: the ward deals the pendant, 22, and no standing lantern, 23) */
     {
       /* FOUR PANES, NOT ONE WHITE BOX. The first Foyer capture with a standard
          in it came back with a white-hot obelisk on the floor, because the
@@ -60617,6 +60633,7 @@ void main(){
                       1.0 - smoothstep(0.012, 0.023, abs(sm.y - sk))));
       glass = inLan * (1.0 - clamp(bar, 0.0, 1.0));
     }
+#endif
     /* BRASS, NOT THE REGION'S SHADOW COLOUR. Every other prop takes uAlbedo,
        which is the dark end of the region's own palette, because every other
        prop is a piece of furniture standing in a dim room. A fitting is the
@@ -60640,7 +60657,7 @@ void main(){
 #elif MM_SH27
     albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
-#elif MM_SH28 && MM_SH30
+#elif (MM_SH28 && MM_SH30) || MM_SH51
     albedo = mix(brass * (0.78 + 0.44*grain),   // (trim 165t: on a lantern grain and blotch are the brass's and the glass's taps)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*blotch),
 #else
@@ -60656,6 +60673,8 @@ void main(){
        out up the chain. */
 #if MM_SH27 || MM_SH22 == 0   /* (repair 118b, the link budget: no pendant, 22, in the program) */
     vec2  soc = vec2(0.0, vSize.y - 0.46);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: a standard, no pendant) */
+#elif MM_SH51
+    vec2  soc = vec2(0.0, 0.62);   /* (repair 172, the link: as above) */
 #else
     vec2  soc = (vShape < 22.5) ? vec2(0.0, 0.62) : vec2(0.0, vSize.y - 0.46);
 #endif
