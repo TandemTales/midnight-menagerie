@@ -8035,6 +8035,19 @@ float passWallH(vec2 q, float qpx, out float occ){
      Backdrop, which lays its wedge of light on the floor -- uAjar) */
   float ajar = far > 0.5 ? 1.0 : step(abs(q.x - uAjar.x), uAjar.y);
   isDoor = max(isDoor, ajar);
+#if MM_SUBJ == 9
+  /* ROUND 61 REPAIR 174 A: THE SHUT DOORS' BAYS ARE ALCOVES. Survey 57's two
+     judges: "panelling cut into alternating brown and near-black strips ...
+     that look like missing wall", slicing "through cornice, rail and panels
+     alike". The strips were the side walls' hidden doors: the sconces' brass
+     must not hang on a leaf, and the test that kept it off kept their POOLS
+     off the whole bay too, floor to ceiling. The pools lie on every bay now
+     (below), and a bay whose door is shut is something a passage has: a
+     shallow alcove between the skirting and the head rail, drawn after the
+     door. The passage's program only. */
+  float al174 = far > 0.5 ? 0.0 : isDoor*(1.0 - ajar);
+  isDoor -= al174;
+#endif
   /* the OAK: near-black, red in its grain, each board its own value */
   float grain = mmNoise(vec2(q.x*38.0, q.y*1.6) + uSeed*3.0);
   float boardV = mmHash11(bi*5.3 + uSeed);
@@ -8167,6 +8180,9 @@ float passWallH(vec2 q, float qpx, out float occ){
     float lay = (isDoor > 0.5 || far > 0.5) ? 0.0 : (bk2 > 1.5 && bk2 < 2.5 ? 0.80 : (bk2 > 0.5 && bk2 < 1.5 ? 0.50 : 0.20));
     float recess = (isDoor > 0.5 || far > 0.5) ? 0.0 : step(2.5, bk2);
     float plate = (isDoor > 0.5 || far > 0.5) ? 0.0 : step(bk2, 0.5);
+#if MM_SUBJ == 9
+    plate *= 1.0 - al174;
+#endif
     float pidx = 0.0;
     vec2 pcen, phs;
     float pt, pbv;
@@ -8358,6 +8374,9 @@ float passWallH(vec2 q, float qpx, out float occ){
       oak = mix(oak, vec3(0.70, 0.52, 0.24)*(lum*2.0 + 0.02)*(0.8 + 0.4*smoothstep(-0.04, 0.04, cq.y)), onCk);
       mmPen(cpl, 1.0, 0.8*crk);
       float peep = step(mmHash11(bi*11.71 + uSeed*3.1), 0.16)*(1.0 - isDoor)*step(lay, 0.38)*inT;
+#if MM_SUBJ == 9
+      peep *= 1.0 - al174;
+#endif
       if (peep > 0.5) {
         vec2 e1 = vec2(abs(bx) - 0.034, q.y - 1.58);
         float hole = length(e1) - 0.0135;
@@ -8459,6 +8478,111 @@ float passWallH(vec2 q, float qpx, out float occ){
     gWEmitC = vec3(1.00, 0.60, 0.26) * 0.85;
     oak = mix(oak, vec3(0.62, 0.48, 0.22)*(lum*1.8 + 0.02), esc);
 #if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 174 A: THE ALCOVE. The eye's ray through the opening is
+       followed a hand and a half in, to whichever it meets first: the far
+       REVEAL, which faces the lamps behind you and is lit, the dado rail
+       turned round its corner on it; the sill or the soffit; or the BACK, a
+       plum-brown panelling with its own rail and two raised fields. In front
+       of the back stands one plain thing, the three in turn down each wall: a
+       plaster BUST on its pedestal, a HANGING on its rod, or a SHUT DOOR on
+       its two strap hinges. Every edge is laid over its own pixel. */
+    if (al174 > 0.5) {
+      const float HW = 0.425, DP = 0.26, Y0 = SK + 0.015, Y1 = HR0 - 0.055;
+      vec2 pa = max(vec2(gAAx, gAAy), vec2(1e-4));
+      vec3 tw = vWorld - cameraPosition;
+      vec2 rd = vec2(vWorld.x < 0.0 ? -tw.z : tw.z, tw.y)/max(abs(tw.x), 0.3);
+      vec2 ar = max(abs(rd), vec2(1e-3));
+      float sx = rd.x < 0.0 ? -1.0 : 1.0;
+      float tS = (HW - sx*bx)/ar.x;
+      float tV = (rd.y > 0.0 ? Y1 - q.y : q.y - Y0)/ar.y;
+      float t4 = min(DP, min(tS, tV));
+      vec2 p4 = vec2(bx, q.y) + rd*t4;
+      float wS = clamp(0.5 + (DP - tS)*ar.x/pa.x, 0.0, 1.0);
+      float wV = clamp(0.5 + (min(DP, tS) - tV)*ar.y/pa.y, 0.0, 1.0);
+      vec3 wd = vec3(0.31, 0.15, 0.12)*(lum*2.1 + 0.008)*(0.80 + 0.34*grainP);
+      float ry = abs(p4.y - 0.5*(DR0 + DR1)) - 0.05;                          // the dado rail, on the back and round its corner
+      float rl = clamp(0.5 - ry/pa.y, 0.0, 1.0), ra = mmInkP(p4.y - DR1, pa.y, 1.2), ru = mmInkP(p4.y - DR0 + 0.01, pa.y, 1.6);
+      /* the back: two raised fields, the crest of each lit, its foot in shade */
+      float up4 = step(DR1, p4.y);
+      vec2 fb = abs(vec2(p4.x, p4.y - mix(0.53, 1.53, up4))) - vec2(0.31, mix(0.25, 0.46, up4));
+      float fD4 = max(fb.x, fb.y);
+      float inB = clamp(0.5 - fD4/pa.y, 0.0, 1.0)*clamp(0.5 + (fD4 + 0.030)/pa.y, 0.0, 1.0);
+      float cr4 = step(fb.x, fb.y)*(p4.y > mix(0.53, 1.53, up4) ? 1.0 : -0.6);
+      vec3 bk = wd*vec3(0.50, 0.42, 0.66)*(1.0 + inB*(0.35 + 0.90*cr4));
+      bk *= 1.0 - 0.55*mmInkP(fD4, pa.y, 1.0);
+      bk *= 0.62 + 0.38*smoothstep(0.0, 0.24, HW + sx*p4.x);                     // (the near jamb's shade on it)
+      float k4 = mod(di + step(0.0, vWorld.x) + floor(3.0*mmHash11(uSeed*1.7 + 2.3)), 3.0);
+      if (k4 > 1.5) {
+        /* the shut door: three planks, two strap hinges, a ring */
+        float dD = max(abs(p4.x) - 0.335, p4.y - 1.96);
+        float pl = mod(p4.x + 0.335, 0.2233) - 0.1117;
+        vec3 dc = wd*vec3(0.98, 0.80, 0.72)*(0.84 + 0.20*step(0.0, p4.x - 0.11) + 0.12*step(p4.x, -0.11));
+        dc *= 1.0 - 0.60*mmInkP(abs(pl) - 0.1117, pa.x, 1.2);
+        float hy = min(abs(p4.y - 0.58), abs(p4.y - 1.62));
+        float hg = max(hy - 0.030 + 0.045*(p4.x*sx + 0.335), -0.24 - p4.x*sx - 0.10);
+        hg = max(hg, p4.x*sx - 0.22);
+        dc = mix(dc, vec3(0.30, 0.25, 0.22)*(lum*2.0 + 0.02), clamp(0.5 - hg/pa.y, 0.0, 1.0));
+        float rg = abs(length(vec2(p4.x*sx - 0.25, p4.y - 1.04)) - 0.045) - 0.010;
+        dc = mix(dc, vec3(0.86, 0.62, 0.28)*(lum*2.4 + 0.03), clamp(0.5 - rg/pa.y, 0.0, 1.0));
+        bk = mix(bk, dc, clamp(0.5 - dD/pa.y, 0.0, 1.0));
+        bk *= 1.0 - 0.75*mmInkP(dD, pa.y, 1.3);
+        rl *= step(0.0, dD); ra *= step(0.0, dD); ru *= step(0.0, dD);
+      } else if (k4 > 0.5) {
+        /* the hanging: a bordered cloth in soft folds, its foot cut to a point */
+        float cB = max(abs(p4.x) - 0.27, max(p4.y - 1.98, 0.70 + 0.55*abs(p4.x) - p4.y));
+        vec3 cl = mod(di, 2.0) < 0.5 ? vec3(0.105, 0.230, 0.130) : vec3(0.360, 0.070, 0.060);
+        vec3 gd = vec3(0.70, 0.48, 0.18);
+        float lz = abs(abs(p4.x)/0.13 + abs(p4.y - 1.42)/0.22 - 1.0)*0.11 - 0.012;
+        cl = mix(cl, gd, clamp(0.5 - min(lz, abs(cB + 0.045) - 0.012)/pa.y, 0.0, 1.0));
+        cl *= (lum*2.4 + 0.012)*(0.86 + 0.30*sin(p4.x*34.0 + 0.6*sin(p4.y*3.0)));
+        float on = clamp(0.5 - cB/pa.y, 0.0, 1.0);
+        bk = mix(bk, cl, on);
+        bk *= 1.0 - 0.75*mmInkP(cB, pa.y, 1.2);
+        bk = mix(bk, gd*(lum*2.6 + 0.03), clamp(0.5 - (max(abs(p4.x) - 0.33, abs(p4.y - 1.995) - 0.012))/pa.y, 0.0, 1.0));
+        rl *= step(0.0, cB); ra *= step(0.0, cB); ru *= step(0.0, cB);
+      }
+      bk *= (1.0 + 0.55*rl + 0.9*ra)*(1.0 - 0.45*ru);
+      /* the reveal turned to the lamps, the sill's top lit, the soffit in shade */
+      vec3 sd = wd*vec3(1.30, 1.22, 1.10)*(1.0 - 0.38*t4/DP)*(1.0 + 0.45*rl + 1.1*ra)*(1.0 - 0.45*ru);
+      vec3 al = mix(bk, sd, wS);
+      al *= 1.0 - 0.60*mmInkP((DP - tS)*ar.x, pa.x, 1.0)*step(tS, tV)*(1.0 - wV);
+      al = mix(al, rd.y > 0.0 ? wd*0.42 : wd*1.55, wV);
+      if (k4 < 0.5) {
+        /* the bust stands midway in, turned square to the eye */
+        float iv = inversesqrt(1.0 + rd.x*rd.x);
+        vec2 u4 = vec2((bx + rd.x*0.5*DP)*iv*sx, q.y + rd.y*0.5*DP);          // (+x away from the lamps)
+        float pu = max(pa.x*iv, pa.y);
+        float ped = max(abs(u4.x) - 0.120 - 0.030*step(1.00, u4.y) - 0.030*step(u4.y, 0.32), max(u4.y - 1.07, Y0 - u4.y));
+        /* (its socle, the breast cut square below the arms, the shoulders
+           sloping up to a short throat, the jaw, the skull and its hair) */
+        float sh4 = clamp((u4.y - 1.15)/0.20, 0.0, 1.0);
+        float bs = max(abs(u4.x) - mix(0.155, 0.044, sh4*sh4*(3.0 - 2.0*sh4)) + 0.10*max(1.17 - u4.y, 0.0), max(1.115 - u4.y, u4.y - 1.40));
+        bs = min(bs, max(abs(u4.x) - 0.045 - 0.9*max(1.095 - u4.y, 0.0), max(1.07 - u4.y, u4.y - 1.13)));
+        float hd = (length(vec2(u4.x - 0.010, u4.y - 1.525)/vec2(0.086, 0.100)) - 1.0)*0.090;           // the skull
+        hd = min(hd, (length(vec2(u4.x + 0.022, u4.y - 1.455)/vec2(0.056, 0.080)) - 1.0)*0.062);         // the face, down to the chin
+        hd = min(hd, max(abs(u4.y - 1.470) - 0.022, abs(u4.x + 0.074 + 0.45*(u4.y - 1.470)) - 0.016));   // the nose
+        bs = min(bs, hd);
+        float hr4 = max(hd, min(1.555 - u4.y, 0.020 - u4.x));                                          // the hair: over the brow, and behind the ear
+        float lt = smoothstep(0.13, -0.12, u4.x);
+        vec3 pc = wd*vec3(1.35, 1.20, 1.15)*(0.45 + 0.95*lt)*(1.0 + 0.8*mmInkP(u4.y - 1.06, pu, 1.2));
+        pc *= 1.0 - 0.55*max(mmInkP(u4.y - 1.00, pu, 1.0), mmInkP(u4.y - 0.32, pu, 1.0));
+        vec3 bc = vec3(0.62, 0.52, 0.38)*(lum*1.9 + 0.012)*(0.24 + 0.80*lt)*(0.80 + 0.35*smoothstep(1.10, 1.50, u4.y));
+        bc *= 1.0 - 0.26*clamp(0.5 - hr4/pu, 0.0, 1.0)*(0.8 + 0.5*sin(70.0*u4.x + 55.0*u4.y));
+        bc *= 1.0 - 0.60*max(max(mmInkP(hr4, pu, 0.9), mmInkP(length(vec2((u4.x + 0.045)*0.6, u4.y - 1.492)) - 0.004, pu, 1.3)),
+                             mmInkP(abs(u4.x) - 0.10 + 0.55*(1.30 - u4.y), pu, 0.9)*step(u4.y, 1.27));
+        al = mix(al, pc, clamp(0.5 - ped/pu, 0.0, 1.0));
+        al = mix(al, bc, clamp(0.5 - bs/pu, 0.0, 1.0));
+        al *= 1.0 - 0.80*max(mmInkP(ped, pu, 1.2), mmInkP(bs, pu, 1.3));
+      }
+      /* its mouth: a bead round the opening, lit, an ink line where it turns in */
+      float d4 = max((abs(bx) - HW)/pa.x, max(q.y - Y1, Y0 - q.y)/pa.y);
+      float cv4 = clamp(0.5 - d4, 0.0, 1.0);
+      oak = mix(oak*(1.0 + 0.90*(1.0 - cv4)*clamp(2.6 - d4, 0.0, 1.0)), al, cv4);
+      h = mix(h, 1.0, clamp(3.5 - d4, 0.0, 1.0));
+      gInk *= 1.0 - cv4;
+      gInk = max(gInk, clamp(1.1 - abs(d4 + 0.3), 0.0, 1.0)*0.75);
+      gPen = max(gPen, clamp(4.0 - d4, 0.0, 1.0));
+    }
     /* ROUND 61 REPAIR 166 A: THE FAR DOOR IS THE PASSAGE'S PAYOFF. Survey
        53's judge 1, on the vanishing point the whole corridor points at: "a
        plain flat door ... no glow from behind it, no lit edge", and down its
@@ -8621,6 +8745,9 @@ float passWallH(vec2 q, float qpx, out float occ){
        its tall panel, black inside, three stubs of candle burning in it and
        their light on its reveal and the panel under it */
     float nRoll = mmHash11(bi*7.31 + uSeed*3.3);
+#if MM_SUBJ == 9
+    nRoll += al174;
+#endif
     if (nRoll < 0.20 && isDoor < 0.5 && clo < 0.5 && lib < 0.5 && abs(zl - zk) > 1.1) {
       vec2 np = vec2(bx, q.y - 1.18);
       float nd = mmArch(np, 0.20, 0.42);
@@ -8629,8 +8756,13 @@ float passWallH(vec2 q, float qpx, out float occ){
       h = mix(h, 0.45, inN);
       gInk = max(gInk, mmInkP(nd, px, 1.3)*0.9);
       gInk = max(gInk, mmInkP(nd - 0.035, px, 1.0)*0.5);
+#if MM_SUBJ == 9
+      {
+        float fc = clamp(floor(np.x/0.095 + 0.5), -1.0, 1.0);   // (174, the link: the nearest of its three stubs)
+#else
       for (int c = 0; c < 3; c++){
         float fc = float(c) - 1.0;
+#endif
         float chh = 0.10 + 0.06*mmHash11(bi*3.1 + fc*1.7);
         vec2 cp = np - vec2(fc*0.095, 0.0);
         float cd = max(abs(cp.x) - 0.018, max(-cp.y, cp.y - chh));
@@ -8648,9 +8780,16 @@ float passWallH(vec2 q, float qpx, out float occ){
     /* (round 31: from two pairs nearer the eye, as FLOOR_FRAG's pools; graft,
        SAFFLOWER's: and in a closet its NEAREST pair -- a candle at the door
        one comes in by, so both its walls and their coats are lit) */
+#if MM_SUBJ == 9
+    /* (round 61 repair 174 A: the brass on no door and in no alcove, but its
+       light on every bay -- see al174) */
+    if (kk >= -2.0) {
+      vec2 sp2 = vec2(zl - zk, q.y - 1.66);
+#else
     if (kk >= -2.0 && mine > 0.5 && isDoor < 0.5 && (clo < 0.5 || kk < -1.5)) {
       vec2 sp2 = vec2(zl - zk, q.y - 1.66);
       p28Sconce(sp2, px, scBrass, scWax, oak, h, scE);
+#endif
       p28Pool(vec2(sp2.x, q.y - 1.85), vec2(1.45, 1.30), 3.2, scWarm);
       p28Pool(vec2(sp2.x, q.y - 1.92), vec2(0.45, 0.42), 2.4, scWarm);
     }
@@ -8659,7 +8798,9 @@ float passWallH(vec2 q, float qpx, out float occ){
        light thrown on the panels round its frame */
     float sx = abs(cx) - 1.24;
     vec2 sp2 = vec2(sx, q.y - 1.66);
+#if MM_SUBJ != 9
     if (lib < 0.5) p28Sconce(sp2, px, scBrass, scWax, oak, h, scE);
+#endif
     p28Pool(vec2(sx, q.y - 1.85), vec2(1.40, 1.35), lib > 0.5 ? 1.4 : 3.4, scWarm);
     p28Pool(vec2(cx, q.y - 1.10), vec2(1.10, 1.60), lib > 0.5 ? 0.7 : 2.4, vec3(1.00, 0.66, 0.34)*1.5);
     /* the architrave round the door, moulded, catching both sconces */
@@ -8706,6 +8847,16 @@ float passWallH(vec2 q, float qpx, out float occ){
     }
 #endif
   }
+#if MM_SUBJ == 9
+  /* (round 61 repair 174, the link: the side walls' brass and the end wall's
+     are one drawing, laid once here -- it was compiled twice. The same
+     pixels) */
+  {
+    float kS = floor((-vWorld.z - 2.4)/2.9 + 0.5);
+    if (far > 0.5 || (kS >= -2.0 && isDoor + al174 < 0.5))
+      p28Sconce(vec2(far > 0.5 ? abs(cx) - 1.24 : vWorld.z + 2.4 + kS*2.9, q.y - 1.66), px, scBrass, scWax, oak, h, scE);
+  }
+#endif
   gWEmit += scE;
   gCol = oak;
   gColAmt = 1.0;
@@ -18495,7 +18646,11 @@ void main(){
   float dmF168 = 0.0, dmE168 = 0.0;   // (repair 168c A: the panel damask's figure and its brush edge, at their strength, which the lamps light below)
   float dmG168 = 0.0;                 // (repair 168h A: and that strength alone, which the thread's lit edge and keyline take)
 #endif
-#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_R25W != 3 && !MM_BK169
+  /* (round 61 repair 174 part 0, the link: and out of the passages' three --
+     MM_ROOMS 10 is theirs alone and the wing hangs no paper, damask 0, so
+     uDamask is 0 whenever they draw: pixel for pixel the same, paid toward
+     the alcoves) */
+#if MM_ROOMS != 8 && !(MM_ROOMS == 9 && MM_ARCH == 4) && MM_ROOMS != 15 && MM_ROOMS != 10 && MM_R25W != 3 && !MM_BK169
   if (uDamask > 0.001) {
     float qpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y))), 1e-4);
 #if MM_P168
