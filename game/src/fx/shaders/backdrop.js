@@ -46334,6 +46334,16 @@ float gTw111I = 0.0, gTw111V = 0.0;
 #if MM_SH40 == 0
 float gYdWRim = 1e3;
 #endif
+#if MM_SH32
+/* (round 61 repair 175, the link: what the bath hall's drawings' fields hand
+   their paint, for this pixel, as trim 170d's do in the kennels' -- one set
+   of registers for the four of them, no pixel being on two. The bath's: its
+   body, its rim, its feet, its taps; its rack. The horse's: the
+   whole of it, the ewer, the pail's bail. The bench's: its seat, its legs and
+   rail, the pail. The wash corner's: the whole of it and which part) */
+vec4 gBh175 = vec4(1e3);
+vec2 gBi175 = vec2(1e3);
+#endif
 float ydWashSD(vec2 m, float seed, out float part){
   vec2 p = vec2(m.x*ydMir(seed), m.y);
   vec2 b = p - vec2(-0.42, 0.0);
@@ -46369,6 +46379,9 @@ float ydWashSD(vec2 m, float seed, out float part){
   if (tw <= 0.0 || hang <= 0.0) part = 4.0;
 #if MM_SH40
   gYdWD = d; gYdWPt = part;
+#endif
+#if MM_SH32
+  gBh175.xy = vec2(d, part);
 #endif
   return d;
 }
@@ -47382,6 +47395,9 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
 #if MM_SH40
   float part = gYdWPt;
   float d = gYdWD;
+#elif MM_SH32
+  float part = gBh175.y;
+  float d = gBh175.x;
 #else
   float part;
   float d = ydWashSD(m, seed, part);
@@ -47406,7 +47422,7 @@ vec3 ydWashPaint(vec2 m, vec2 p, float seed, float px, float E, float kk, inout 
     c *= 0.90 + 0.18*mmNoise(b*60.0);
 #endif
     c *= 1.0 - 0.30*(1.0 - smoothstep(0.0, px + 0.004, abs(abs(b.y - 0.15) - 0.10)));
-#if MM_SH40
+#if MM_SH40 || MM_SH32
     float rim = gYdWRim;   // (trim 170c, the link: as ydWashSD took it)
 #else
     float rim = wgEll(b - vec2(0.0, 0.30), vec2(0.165, 0.040));
@@ -47755,6 +47771,9 @@ float wgThSDt(vec2 m, float seed, float t1, float t2, float t3){
   jug = min(jug, max(abs(length((m - vec2(0.64, 0.60))/vec2(0.9, 1.0)) - 0.065) - 0.009, m.x - 0.64));
   d = min(d, jug);
   d = min(d, mmBox(m - vec2(0.53, 0.468), vec2(0.050, 0.020), 0.008));      // the soap
+#if MM_SH32
+  gBh175.xyz = vec3(d, jug, hnd);
+#endif
   return d;
 }
 float wgThSD(vec2 m, float seed){
@@ -47794,8 +47813,12 @@ float wgTwSD(vec2 m, float seed){
   vec2 pq = m - vec2(0.12, 0.0);
   float pail = max(abs(pq.x) - (0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0)), max(-pq.y, pq.y - 0.30));
   float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.007, 0.30 - pq.y);
+#if MM_SH32
+  gBh175.xyz = vec3(seat, min(legs, rail), pail);
+#endif
   return min(min(min(seat, legs), min(rail, stack)), min(hang, min(pail, hnd)));
 }
+#if MM_SH32
 float wgBtSD(vec2 q, float seed){
   float bk = wgBtKind(seed);
   if (bk > 2.5 && bk < 4.5) {
@@ -47821,28 +47844,33 @@ float wgBtSD(vec2 q, float seed){
     }
     return d;
   }
-  float d = wgBtBody(q);
-  d = min(d, wgEll(q - vec2(0.0, 0.755), vec2(0.930, 0.135)));
+  /* (repair 175, the link: each part kept for the paint -- gBh175, gBi175) */
+  float body = wgBtBody(q);
+  float rimE = wgEll(q - vec2(0.0, 0.755), vec2(0.930, 0.135));
+  float d = min(body, rimE);
+  gBi175 = vec2(1e3);
   if (wgBtSteams(seed) > 0.5) d = min(d, wgBtSteam(q, seed));
-  if (wgBtHasRack(seed) > 0.5) d = min(d, wgBtRack(q, seed));
+  if (wgBtHasRack(seed) > 0.5) gBi175.x = wgBtRack(q, seed);
+  d = min(d, gBi175.x);
   d = min(d, mmBox(q - vec2(0.0, 0.720), vec2(0.905, 0.036), 0.034));
   /* the claw feet: the near pair and, higher and smaller, the far pair --
      a copper bath's too (round 43 touch-up: no plinth) */
-  float t0;
+  float t0, feet = 1e3;
   for (int i = 0; i < 2; i++){
     float sx = float(i)*2.0 - 1.0;
-    d = min(d, wgBtFoot(q, sx));
-    d = min(d, wgSegT(q, vec2(sx*0.52, 0.28), vec2(sx*0.55, 0.12), 0.050, 0.036, t0));
+    feet = min(feet, wgBtFoot(q, sx));
+    feet = min(feet, wgSegT(q, vec2(sx*0.52, 0.28), vec2(sx*0.55, 0.12), 0.050, 0.036, t0));
   }
   /* its taps: two pillars and a spout at the plain end */
   float sd = wgBtSide(seed);
   vec2 tq = vec2(q.x*sd - 0.80, q.y);
-  d = min(d, mmBox(vec2(abs(tq.x + 0.0) - 0.0, tq.y - 0.845), vec2(0.020, 0.090), 0.006));
-  d = min(d, mmBox(tq - vec2(-0.10, 0.845), vec2(0.020, 0.090), 0.006));
-  d = min(d, mmBox(tq - vec2(-0.05, 0.945), vec2(0.090, 0.014), 0.006));
-  d = min(d, mmBox(tq - vec2(-0.05, 0.925), vec2(0.016, 0.040), 0.005));
+  float taps = min(min(mmBox(tq - vec2(0.0, 0.845), vec2(0.020, 0.090), 0.006), mmBox(tq - vec2(-0.10, 0.845), vec2(0.020, 0.090), 0.006)),
+                   min(mmBox(tq - vec2(-0.05, 0.945), vec2(0.090, 0.014), 0.006), mmBox(tq - vec2(-0.05, 0.925), vec2(0.016, 0.040), 0.005)));
+  d = min(d, min(feet, taps));
+  gBh175 = vec4(body, rimE, feet, taps);
   return d;
 }
+#endif
 /* (graft: the standpipe up behind it and the swan-neck tap over the tub,
    with its cross handle -- "a tap or hose over each") */
 float wgZtTap(vec2 q){
@@ -49754,9 +49782,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float pk155 = clamp(mmLum(pl155)*0.9, 0.0, 1.0);   // how far the beam crosses here
     /* the seat: its top a band of slats seen from a standing eye, its front
        edge lit, the legs and the rail in its shade */
-    float seat = mmBox(tm - vec2(0.0, 0.495), vec2(0.66, 0.035), 0.008);
-    float seatT = max(abs(tm.x) - (0.66 - 0.6*(tm.y - 0.53)), max(0.52 - tm.y, tm.y - 0.56));
-    seat = min(seat, seatT);
+    float seat = gBh175.x;   // (repair 175: as the field took it, and the legs and the pail)
     float onSeat = clamp(0.5 - seat/max(px, 1e-5), 0.0, 1.0);
     col = mix(col, teak*(0.85 + 0.30*gr)*(1.0 + 0.9*smoothstep(0.525, 0.535, tm.y)), onSeat);
     gWgShade *= 1.0 - 0.22*pk155*onSeat*(1.0 - smoothstep(0.515, 0.530, tm.y));   // (155b B: the seat's front edge, turned from the lamp)
@@ -49765,11 +49791,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(sl155, px, 1.0)*onSeat*0.35);
     /* (155 B: each slat's top lit where the pool lies behind it, the gaps not) */
     emit += teak*pl155*(1.40*onSeat*smoothstep(0.522, 0.540, tm.y));   // (155c B: one lit edge along the seat -- broken at each slat's gap it read as a dashed line, 155b's judge 2)
-    float legs = mmBox(vec2(abs(tm.x) - 0.55, tm.y - 0.23), vec2(0.045, 0.23), 0.006);
-    float rail = mmBox(tm - vec2(0.0, 0.13), vec2(0.55, 0.022), 0.004);
+    float legs = gBh175.y;
     col = mix(col, teak*(0.42 + 0.20*smoothstep(-0.03, 0.03, kt*(abs(tm.x) - 0.55)*sign(tm.x)))*(0.8 + 0.3*gr),
-              clamp(0.5 - min(legs, rail)/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat));
-    ink = max(ink, mmInkP(min(legs, rail), px, 1.0)*0.8);
+              clamp(0.5 - legs/max(px, 1e-5), 0.0, 1.0)*(1.0 - onSeat));
+    ink = max(ink, mmInkP(legs, px, 1.0)*0.8);
     /* the pail under it, round, its rim lit, its handle up */
     /* (ROUND 61 REPAIR 155 B, survey 47's judge B: the bucket "flat with a
        one-line handle". A pail COOPERED: its staves round the drum, each its
@@ -49780,7 +49805,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        and the lamp lying in it; the handle an iron bail, lit along its top) */
     vec2 pq = tm - vec2(0.12, 0.0);
     float hwP = 0.13 + 0.04*clamp(pq.y/0.30, 0.0, 1.0);                   // its half-width here
-    float pail = max(abs(pq.x) - hwP, max(-pq.y, pq.y - 0.30));
+    float pail = gBh175.z;
     float hnd = max(abs(length((pq - vec2(0.0, 0.30))/vec2(0.17, 0.12)) - 1.0)*0.12 - 0.010, 0.30 - pq.y);
     float pu = clamp(pq.x/hwP, -1.0, 1.0);
     float pa = (pu + 0.571*pu*pu*pu)/0.33 + 0.5;                          // round the drum, in staves
@@ -49932,7 +49957,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     float t1 = wgThTowel(m, -0.78, -0.30, 1.04, 0.58, seed);
     float t2 = wgThTowel(m, -0.44, -0.08, 0.70, 0.27, seed + 1.3);
     float t3 = wgThTowel(m, -0.80, -0.56, 0.32, 0.08, seed + 2.1);
-    float d = wgThSDt(m, seed, t1, t2, t3);
+    float d = gBh175.x;   // (repair 175: as the field took it, and the ewer and the bail below)
     float ow = 0.0, mw = 0.0;
     for (int i = 0; i < 3; i++){
       float x0 = i == 0 ? -0.80 : (i == 1 ? -0.44 : -0.78);
@@ -50024,7 +50049,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     emit += vec3(0.55, 0.70, 0.85)*inM*smoothstep(0.012, 0.0, abs(m.y - 0.300 - 0.006*sin(m.x*60.0)))*0.25;
     ink = max(ink, mmInkP(pail, px, 1.1)*0.85);
     ink = max(ink, mmInkP(mouth, px, 1.0)*0.8);
-    float hnd = max(abs(length(m - vec2(0.18, 0.30)) - 0.150) - 0.007, 0.30 - m.y);
+    float hnd = gBh175.z;
     col = mix(col, vec3(0.12, 0.11, 0.11)*E*1.2, clamp(0.5 - hnd/max(px, 1e-5), 0.0, 1.0));
     /* THE STOOL: scrubbed pine, its seat's front edge in light */
     float seat = mmBox(m - vec2(0.64, 0.425), vec2(0.23, 0.024), 0.008);
@@ -50033,11 +50058,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     col = mix(col, pine*(0.70 + 0.45*smoothstep(0.40, 0.448, m.y)), onS);
     ink = max(ink, mmInkP(seat, px, 1.1)*0.85);
     /* the copper ewer, round and lit on the key's side, and the soap */
-    float jug = wgEll(m - vec2(0.70, 0.56), vec2(0.075, 0.095));
-    jug = min(jug, mmBox(m - vec2(0.70, 0.67), vec2(0.030, 0.035), 0.008));
-    jug = min(jug, wgEll(m - vec2(0.70, 0.705), vec2(0.050, 0.014)));
-    jug = min(jug, wgSeg(m, vec2(0.735, 0.69), vec2(0.795, 0.725), 0.010));
-    jug = min(jug, max(abs(length((m - vec2(0.64, 0.60))/vec2(0.9, 1.0)) - 0.065) - 0.009, m.x - 0.64));
+    float jug = gBh175.y;
     float onJ = clamp(0.5 - jug/max(px, 1e-5), 0.0, 1.0);
     float jv = clamp((m.x - 0.70)/0.075, -1.0, 1.0);
     vec3 copper = vec3(0.80, 0.42, 0.22)*E*1.70*(0.45 + 0.75*wgRound(jv))*(1.0 + 0.40*kx*jv);
@@ -50246,8 +50267,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       moon = onSh*smoothstep(top - 0.25, top, q.y)*0.6;
       return col;
     }
-    float body = wgBtBody(q);
+    float body = gBh175.x;   // (repair 175: the body, the rim, the feet, the taps and the rack as the field took them)
     float onBody = step(body, 0.0);
+    /* (repair 175, the link: the enamel's rust and its chips, the copper's
+       verdigris and its tarnish, from the same three taps at each one's own
+       scale, taken here -- the same values as their five gave) */
+    bool cu175 = bk > 1.5 && bk < 2.5;
+    float nA175 = mmNoise(cu175 ? q*vec2(7.0, 18.0) + seed : vec2(q.x*26.0, q.y*1.4) + seed*4.0);
+    float nB175 = mmNoise(cu175 ? q*vec2(3.5, 5.0) + seed*2.0 : vec2(q.x*40.0, q.y*3.0) + seed);
+    float nC175 = cu175 ? 0.0 : mmNoise(q*vec2(36.0, 30.0) + seed*2.0);
     /* the outside: round in section, lit on the key's side, its belly in
        its own shadow */
     float xn = clamp(q.x/0.90, -1.0, 1.0);
@@ -50272,10 +50300,10 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       emit += vec3(0.86, 0.90, 1.00)*(refl*0.22 + reflH*0.55)*onBody*(bk < 0.5 ? 1.0 : 0.70);
       emit += vec3(0.95, 0.80, 0.60)*exp(-pow((xn + 0.80*kq)/0.05, 2.0))*smoothstep(0.30, 0.42, q.y)*smoothstep(0.64, 0.52, q.y)*onBody*0.08;
       float sdR = wgBtSide(seed);
-      float rs = smoothstep(0.62, 0.92, mmNoise(vec2(q.x*26.0, q.y*1.4) + seed*4.0))*smoothstep(0.66, 0.30, q.y)*smoothstep(0.14, 0.40, q.y);
-      rs = max(rs, smoothstep(0.08, 0.0, abs(q.x*sdR - 0.76))*smoothstep(0.66, 0.30, q.y)*smoothstep(0.25, 0.55, mmNoise(vec2(q.x*40.0, q.y*3.0) + seed)));
+      float rs = smoothstep(0.62, 0.92, nA175)*smoothstep(0.66, 0.30, q.y)*smoothstep(0.14, 0.40, q.y);
+      rs = max(rs, smoothstep(0.08, 0.0, abs(q.x*sdR - 0.76))*smoothstep(0.66, 0.30, q.y)*smoothstep(0.25, 0.55, nB175));
       col = mix(col, vec3(0.42, 0.19, 0.07)*E*1.5*(0.6 + 0.5*rr), rs*onBody*(bk < 0.5 ? 0.55 : 0.30));
-      float chip = step(0.80, mmNoise(q*vec2(36.0, 30.0) + seed*2.0))*smoothstep(0.56, 0.64, q.y)*onBody;
+      float chip = step(0.80, nC175)*smoothstep(0.56, 0.64, q.y)*onBody;
       col = mix(col, vec3(0.03, 0.03, 0.035)*E, chip*0.85);
       /* (round 47: and the glaze mirrors the hall as copper does, softer --
          the dark floor in the belly under a bowed horizon, the lit hall
@@ -50298,7 +50326,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col += vec3(1.00, 0.72, 0.44)*E*2.6*streak*(0.6 + 0.6*hammer);
       emit += vec3(1.00, 0.70, 0.42)*streak*onBody*0.22;   // (round 45: over the ceiling)
       col *= 0.60 + 0.50*smoothstep(0.18, 0.66, q.y);
-      col = mix(col, vec3(0.20, 0.36, 0.30)*E*1.3, smoothstep(0.30, 0.18, q.y)*smoothstep(0.45, 0.75, mmNoise(q*vec2(7.0, 18.0) + seed))*0.7);
+      col = mix(col, vec3(0.20, 0.36, 0.30)*E*1.3, smoothstep(0.30, 0.18, q.y)*smoothstep(0.45, 0.75, nA175)*0.7);
       /* (round 43 GRAFT, BENITOITE's hammered copper: the windows' cold in a
          thin line down its far side, and the rivets under the roll, a row of
          bright heads) */
@@ -50314,7 +50342,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       /* (...and LARIMAR's HARD specular line down the swell toward the key) */
       float streak2 = pow(wgRound(clamp(xn - 0.38*kq, -1.0, 1.0)), 12.0)*smoothstep(0.20, 0.34, q.y)*smoothstep(0.64, 0.50, q.y);
       emit += vec3(1.00, 0.62, 0.32)*onBody*streak2*(0.80 + 0.20*hammer);
-      float tarn = smoothstep(0.45, 0.78, mmNoise(q*vec2(3.5, 5.0) + seed*2.0))*smoothstep(0.66, 0.50, q.y);
+      float tarn = smoothstep(0.45, 0.78, nB175)*smoothstep(0.66, 0.50, q.y);
       ink = max(ink, tarn*0.28*onBody);
       /* ROUND 47 (RUTILE), both survey-10 judges: "flat-coloured low-poly
          bowls ... no enamel sheen"; "enamel and copper with highlights".
@@ -50332,7 +50360,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col += vec3(0.80, 0.42, 0.20)*E*0.35*smoothstep(0.26, 0.20, q.y)*smoothstep(0.17, 0.22, q.y)*rr*onBody;
     }
     /* the roll top seen from above: a white rim round the opening */
-    float rimE = wgEll(q - vec2(0.0, 0.755), vec2(0.930, 0.135));
+    float rimE = gBh175.y;
     float inner = wgEll(q - vec2(0.0, 0.762), vec2(0.850, 0.098));
     /* (round 47 graft, SPESSARTINE's: the roll's edges a pixel's coverage,
        not a step() -- "stepped rims", both survey-10 judges) */
@@ -50479,12 +50507,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       ink = ink*(1.0 - onSt);
     }
     /* the claw feet and the taps: gilt or black iron */
-    float feet = 1e3, t0;
-    for (int i = 0; i < 2; i++){
-      float sx = float(i)*2.0 - 1.0;
-      feet = min(feet, wgBtFoot(q, sx));
-      feet = min(feet, wgSegT(q, vec2(sx*0.52, 0.28), vec2(sx*0.55, 0.12), 0.050, 0.036, t0));
-    }
+    float feet = gBh175.z;
     float onF = step(feet, 0.0)*(1.0 - onBody);
     col = mix(col, gilt*E*1.4*(0.6 + 0.5*smoothstep(0.0, 0.2, q.y)), onF);
     /* toes on the ball */
@@ -50511,10 +50534,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       gWgShade *= 1.0 - 0.50*onB*smoothstep(0.030, 0.004, q.y);
       ink = max(ink, mmInkP(q.y, qpx, 1.2)*onF*0.85);
     }
-    float sd = wgBtSide(seed);
-    vec2 tq = vec2(q.x*sd - 0.80, q.y);
-    float taps = min(min(mmBox(tq - vec2(0.0, 0.845), vec2(0.020, 0.090), 0.006), mmBox(tq - vec2(-0.10, 0.845), vec2(0.020, 0.090), 0.006)),
-                     min(mmBox(tq - vec2(-0.05, 0.945), vec2(0.090, 0.014), 0.006), mmBox(tq - vec2(-0.05, 0.925), vec2(0.016, 0.040), 0.005)));
+    float taps = gBh175.w;
     float onTp = step(taps, 0.0)*step(0.78, q.y);
     col = mix(col, vec3(0.86, 0.66, 0.30)*E*1.8, onTp);
     ink = max(ink, mmInkP(taps, qpx, 1.0)*step(0.78, q.y)*0.8);
@@ -50561,7 +50581,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     }
     /* (round 39) the brass soap rack across the rim, and its sponge */
     if (wgBtHasRack(seed) > 0.5) {
-      float rk = wgBtRack(q, seed);
+      float rk = gBi175.x;
       float rx = (mmHash11(seed*2.9 + 0.4) - 0.5)*0.50;
       float onRk = clamp(0.5 - rk/max(qpx, 1e-5), 0.0, 1.0);
       float sp = wgEll(q - vec2(rx + 0.03, 0.866), vec2(0.085, 0.040));
