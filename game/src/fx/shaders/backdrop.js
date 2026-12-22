@@ -4657,6 +4657,7 @@ float subjPipes(vec2 q, float cx, float ax, float far, float dqm, out float occ)
            crack -- added after the lighting, in gWEmitC
    gWGloss a surface that shines: copper, glazed tile, iron */
 float gWDisc, gWLit, gWood, gWEmit, gWGloss;
+vec2 gWdT165z = vec2(0.0);   // (repair 165z D: in a cypress beyond the maze, its sprays' light; its edge toward the moon)
 vec3  gWEmitC;
 #if MM_ROOMS >= 8
 float wTri(vec2 p, float w, float h){
@@ -7527,9 +7528,27 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     float ti = floor((wx + uSeed*5.0)/tp);
     float tx = wx + uSeed*5.0 - (ti + 0.5)*tp;
     float th = 3.6 + 4.6*mmHash11(ti*3.7 + uSeed);
-    float tx2 = tx + (mmHash11(ti*2.3 + uSeed) - 0.5)*1.2;
-    float crown = (th - q.y) - abs(tx2)*(2.4 + 0.8*mmHash11(ti*6.1))*(1.0 + 0.14*sin(q.y*6.0 + ti));
-    woodC = mmCover(crown*0.4) * step(0.2, mmHash11(ti*5.3 + uSeed));
+    float tx2 = tx + (mmHash11(ti*2.3 + uSeed) - 0.5)*0.8;
+    /* (ROUND 61 REPAIR 165z D: THE CYPRESSES DRAWN. 165y2's judge: "flat wavy
+       cut-outs, and one has a ruler-straight left side" -- a tree was as wide
+       as its height asked and its own 3.1 m of the wall cut it. Now it is a
+       cypress: a pointed flame, its flanks drawn in to at most 1.1 m so it
+       stands whole in its place, its outline small sprays pointing up and
+       out, sk165z the spray up this side; and in it gWdT165z, sprays in two
+       close greens and a cool edge toward the moon) */
+    float sg165z = step(0.0, tx2), ax165z = abs(tx2);
+    float r165z = q.y*3.7 + ax165z*1.7 + sg165z*0.43 + ti*0.37, sj165z = fract(q.y*1.27 + sg165z*0.61 + ti*0.71);
+    float sk165z = fract(r165z)*(0.35 + 1.30*fract(sin(floor(r165z)*12.9 + sg165z*4.1)*43.7));
+    float wd165z = max(th - q.y, 0.0)/(2.4 + 0.8*mmHash11(ti*6.1));
+    wd165z = wd165z/sqrt(1.0 + wd165z*wd165z*0.70) + (0.14*sk165z + 0.12*sj165z - 0.09)*min(wd165z*3.0, 1.0);
+    woodC = clamp((wd165z - ax165z)/qpx + 0.5, 0.0, 1.0)*step(q.y, th)*step(0.2, mmHash11(ti*5.3 + uSeed));
+#if MM_BG165Y
+    float c165z = floor(tx2*4.6);
+    r165z += fract(c165z*0.618)*1.7;
+    gWdT165z = vec2(fract(r165z)*step(0.40, fract(sin(floor(r165z)*7.7 + c165z*3.3)*43.7)), sg165z*clamp(2.4 - (wd165z - ax165z)/qpx, 0.0, 1.0));
+#else
+    gWdT165z = vec2(0.5, sg165z*clamp(2.4 - (wd165z - ax165z)/qpx, 0.0, 1.0));   // (a few pixels wide in the maze's other rooms)
+#endif
   }
   /* (round 43 graft, ZINCITE's: the dead wood standing in a notch and out of
      the line -- only where it can be seen, over the leaf against the sky,
@@ -20711,7 +20730,7 @@ void main(){
     float upW = clamp((q.y - 2.0) / 15.0, 0.0, 1.0);
     vec3 skyW = (uSkyDeep * mix(6.80, 3.90, smoothstep(0.0, 0.62, upW))
                  + uOpenGlow * 0.46 * exp(-upW * 4.2)) * uSkyGlow;
-    col = mix(col, skyW * (0.24 + 0.12*motif), gWood*0.94);
+    col = mix(col, skyW * mix(vec3(0.16, 0.25, 0.20), vec3(0.25, 0.42, 0.31), gWdT165z.x) + skyW*vec3(0.36, 0.50, 0.52)*gWdT165z.y, gWood*0.96);   // (165z D)
 #endif
   }
 #endif
