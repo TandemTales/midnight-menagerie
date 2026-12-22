@@ -8467,6 +8467,25 @@ float passWallH(vec2 q, float qpx, out float occ){
     gWEmit = slit*beyond*0.36*fallB*(0.95 + 0.20*mmNoise(vec2(q.y*3.0, uTime*0.4)))*smoothstep(-0.05, 0.35, q.y)
            + (edge*0.15 + rev*0.11)*fallB + headL*0.30
            + leaf*0.10*exp(-(gx1 - dx)/0.12)*fallB;
+#if MM_SUBJ == 9
+    /* ROUND 61 REPAIR 174 E: A SLIVER OF THE ROOM BEYOND in each side door's
+       gap, where survey 57's judge saw "flat cream strips": its floor dark at
+       the foot, a wainscot with its rail, the lamplit paper over it and a
+       framed picture hung on that; the door's own edge shades the near side
+       of it, and the jamb catches it. The far door's gap is 166 A's. */
+    if (far < 0.5) {
+      float su4 = (dx - gx1)/(gx0 - gx1);
+      vec2  fr4 = abs(vec2(su4 - 0.60, (q.y - 1.52)/0.30)) - vec2(0.30, 0.80);
+      float pf4 = max(fr4.x, fr4.y);
+      float rm4 = q.y < 0.16 ? 0.30 : (q.y < 0.92 ? 0.62 : 1.05 - 0.30*smoothstep(1.5, 2.2, q.y));
+      rm4 *= 1.0 - 0.65*max(mmInkP(q.y - 0.16, px, 1.2), mmInkP(q.y - 0.90, px, 1.4));
+      rm4 *= 1.0 + 0.45*mmInkP(q.y - 0.96, px, 1.4);
+      rm4 *= pf4 < 0.0 ? (pf4 > -0.12 ? 1.25 : 0.05) : 1.0;
+      rm4 *= 0.42 + 0.58*smoothstep(0.02, 0.34, su4);
+      gInk *= 1.0 - slit; gPen = max(gPen, slit);   // (the wall's own panel lines ran on across the gap)
+      gWEmit = mix(gWEmit, gWEmit*rm4*1.25, slit) + (edge*0.05 + rev*0.10)*fallB;
+    }
+#endif
     gWEmit += peepE;   // (round 41: the peepholes' light)
     {
       float ajX = far > 0.5 ? cx - (gx0 + gx1)*0.5 : q.x - uAjar.x - (gx0 + gx1)*0.5;
@@ -8476,6 +8495,9 @@ float passWallH(vec2 q, float qpx, out float occ){
     /* ...and on the SHUT jib doors, the seam alone: that is what hides them */
     gInk = max(gInk, seam*(1.0 - ajD));
     gWEmitC = vec3(1.00, 0.60, 0.26) * 0.85;
+#if MM_SUBJ == 9
+    if (far < 0.5) gWEmitC = mix(gWEmitC, q.y < 0.92 ? vec3(0.86, 0.36, 0.12) : vec3(0.98, 0.60, 0.24), slit);
+#endif
     oak = mix(oak, vec3(0.62, 0.48, 0.22)*(lum*1.8 + 0.02), esc);
 #if MM_SUBJ == 9
     /* ROUND 61 REPAIR 174 A: THE ALCOVE. The eye's ray through the opening is
@@ -33115,7 +33137,19 @@ void main(){
        light on boards ends, over a tenth of its reach; uCrisp is 0 in every
        other room) */
 #if MM_RUGK != 6 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2))
+#if MM_RUGK == 3
+    /* (ROUND 61 REPAIR 174 E: the cold lamp's pool ended across every board at
+       one distance, which down the passage is a ruled line: "hard rectangles"
+       of blue. Its light runs out board by board now, each at a place of its
+       own, and goes in a metre or two, not a hand; what it lights by the far
+       door is as it was. The warm lamps' edge as it was.) */
+    float cd4 = step(LC.r, LC.b);
+    dist += cd4*(mmHash11(floor(w.x/0.27 + 0.5)*3.7 + 1.3) - 0.62)*0.30*L.z;
+    float ce4 = 0.12*cd4*L.z;
+    att *= 1.30*(1.0 - smoothstep(0.56*L.z - ce4, 0.68*L.z + ce4, dist));
+#else
     att *= mix(1.0, 1.30*(1.0 - smoothstep(0.56*L.z, 0.68*L.z, dist)), uCrisp);   // (repair 109e part 0: not in the kennel range's program; repair 127b part 0b: nor the Bathhouse's, uCrisp 0 there)
+#endif
 #endif
 #if MM_RUND == 1 && MM_PAT == 0
     /* ROUND 61 REPAIR 140 A (survey 40, both weakest-judges: the Foyer's
