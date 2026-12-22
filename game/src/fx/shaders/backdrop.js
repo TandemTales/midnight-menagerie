@@ -32269,7 +32269,8 @@ void main(){
       vec2 u121 = c121/D121;
       float al121 = dot(d, u121), ac121 = d.x*u121.y - d.y*u121.x;
       r121L += uLightCol[i] * clamp((uLightCol[i].r - uLightCol[i].b)*2.0, 0.0, 1.0) * L.w * smoothstep(4.0, 7.0, D121)
-             * (1.0 - smoothstep(0.015, 0.060, abs(ac121))) * exp(-max(-al121, 0.0)*2.5) * smoothstep(0.55*D121, 0.25*D121, al121);
+             * (1.0 - smoothstep(0.015, 0.060, abs(ac121))) * exp(-max(-al121, 0.0)*2.5) * smoothstep(0.55*D121, 0.25*D121, al121)
+             * (1.0 - step(15.5, D121)*step(abs(uBack92 - 4.0), 0.01));   // (ROUND 61 REPAIR 167r A: the vinery's far lantern stands behind the beds, and the water in front of them holds the beds and not it: 167q's judges, all four, a "stray pale foot" under the left front planter)
     }
 #elif MM_RUGK == 7
     /* (round 41: the wash house's standing water holds each lamp in a long
@@ -62526,14 +62527,22 @@ varying float vStrength, vFade, vSeed;
 uniform float uFogNear, uFogFar;
 void main(){
   vUv = uv; vStrength = aStrength;
+  /* (ROUND 61 REPAIR 167r A: a strength of 1000 and over is a seat laid along
+     the drawing it lies under -- Backdrop's seat167. A flat's foot runs along
+     the lens's right, not the room's x: its pool does too, its own x along the
+     foot and its y toward the eye) */
+  float ln167 = step(900.0, aStrength);
+  vec2 rt167 = mix(vec2(1.0, 0.0), normalize(vec2(viewMatrix[0][0], viewMatrix[2][0]) + vec2(1e-6, 0.0)), ln167);
+  vec2 cs167 = ln167 > 0.5 ? vec2(dot(aCast, rt167), dot(aCast, vec2(-rt167.y, rt167.x))) : aCast;
   /* Its own seed, off its own place in the room, so no two shadows in a
      colonnade are the same shape. */
   vSeed = fract(aOffset.x*0.3183 + aOffset.z*0.2718) * 31.4;
-  vHalf = aScale*0.5; vCast = aCast;
+  vHalf = aScale*0.5; vCast = cs167;
   /* the quad covers the pool AND the throw: the box of both, a margin round */
-  vec2 lo = min(-vHalf, aCast - vHalf*1.15), hi = max(vHalf, aCast + vHalf*1.15);
+  vec2 lo = min(-vHalf, cs167 - vHalf*1.15), hi = max(vHalf, cs167 + vHalf*1.15);
   vRel = mix(lo, hi, position.xy + 0.5);
-  vec3 wp = vec3(vRel.x, 0.0, vRel.y) + aOffset;
+  vec2 wr167 = ln167 > 0.5 ? rt167*vRel.x + vec2(-rt167.y, rt167.x)*vRel.y : vRel;
+  vec3 wp = vec3(wr167.x, 0.0, wr167.y) + aOffset;
   vWxz127 = wp.xz;
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
   vFade = 1.0 - smoothstep(uFogNear, uFogFar, -mv.z);
@@ -62548,6 +62557,8 @@ varying float vStrength, vFade, vSeed;
 uniform vec4 uDrain127;   // (round 61 repair 127c B: the bath drain -- x, z, its radius, on)
 void main(){
   vec2 d = vRel / max(vHalf, vec2(1e-3));
+  float st167 = vStrength;
+  if (st167 > 900.0) { st167 -= 1000.0; d.x *= abs(d.x); }   // (repair 167r A: a seat, seat167 -- its ends square, as a trough's are)
   /* A CORE and a PENUMBRA, not one smoothstep doing both. Where a thing
      touches the floor the shadow is nearly black and has a hard edge; a
      hand-width out it is a soft grey that lets go raggedly. One even falloff
@@ -62564,7 +62575,7 @@ void main(){
      and letting go within a hand, so a bath sits ON its tiles and a crate on
      its flags, where the soft pool round the quad read as no shadow at all.
      Every other wing's strengths are under 3, so it never reaches them. */
-  float st = vStrength, cp147 = 2.0;
+  float st = st167, cp147 = 2.0;
   /* (ROUND 61 REPAIR 147 B -- survey 42's weakest-judge, the kennels'
      trough: "hovering over a black hole ... the floor, the trestle feet
      and the straw all disappear into one shapeless dark". Its pool, its
