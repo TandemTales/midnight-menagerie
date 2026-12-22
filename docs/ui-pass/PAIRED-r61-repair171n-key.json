@@ -1,0 +1,15 @@
+{
+ "source": "ev171n m0after (14af2f90) / m0before (TIP 915552bd)",
+ "SURVEY-room-graveyard-gate": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-graveyard-plots": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-graveyard-yard": {
+  "new": "A",
+  "old": "B"
+ }
+}

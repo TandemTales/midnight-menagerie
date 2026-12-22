@@ -7824,3 +7824,27 @@ Link: kennels props x0.993, floor x0.984. The props link in about 10 s or about 
 **Merged as `2b1f4d15`**, and verified there: link-queue 104/0, room-mood 340/0, kennels 69/0, grounding PASS, steam-deck 6/0, the kennels, the foyer and the Heart's hearth 0 px. **But the merged washroom was broken, and all five suites passed:** its basket, tub, stool and bucket stood on hard black slabs (79,846 px off the judged capture). 169p E marks the Heart's turned bench pool by a strength of 200 and over; 170h A's seated pools run from 178 to 320. Each branch was right alone. Fixed in `105dbb43`: the bench's mark is 400. **The codes in a pool's strength now: 10 and over a foot, 20 and over capped, 120 to 320 seated, 400 and over turned. Only the merged capture against the judged one sees a clash like this: read it every time.**
 
 Verified on the fix: washroom, kennels, the Heart's hearth and memory room, the vinery and the foyer, each 0 px over 8 against its judged or last verified capture.
+
+## Repair 171n: the graveyard's far row given stone, its lawn gathered in clumps to a grassy fence foot, its tracks ragged at the edge (12-0 over four judges, net margin 20; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-171n.md`, from 171m's judges. Branch `ui/r61-repair171n`, five commits on `915552bd`, in `game/src/fx/shaders/backdrop.js` with one small change in `game/src/fx/backdrop.js`. No new variant, no new noise tap.
+- **A, the far row (`bc9bebed`):** the prop haze had mixed every stone from 16 to 34 m to one night blue and let the ground through it. Stones keep their own rock now and take no haze.
+- **B, the grass (`81ae3fbf`):** tufts past 5 m gathered in clumps of unlike size, pale tips on their crests, wide patches of olive, straw and bottle green over them; blades warm on the side facing a lantern.
+- **C, the tracks (`d6c0a512`):** grass over both edges a clump at a time, pebbles with a lit top.
+- **D, the railing's foot (`e1c5a93e`):** two rows of long grass and an ivy trail. **E (`14af2f90`):** the kerbs' moss in the lawn's greens; the yard tomb's plinth 7.1 -> 19.6.
+
+Measured, TIP -> 171n (actors and motes off): far stones' means 3-34 -> 16-45; the middle lawn's contrast at 20-60 px gate 4.67 -> 6.93, yard 3.89 -> 6.24, plots 3.15 -> 4.37; whole-room share under 4 gate .048 -> .042, yard .079 -> .072, plots .044 -> .039. Foyer 0 px.
+
+Budget: floor 3212 -> 3260 slots, **link +2.9% paired against a line of +2%**; by its fastest links +1.7%, under a tenth of a second, and I accepted it. D's cost on the walls: the yard's was already past 4 s on TIP and the plots' median went from 3.87 to 4.02 s.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 20** (gate 2, 2, 2, 2; yard 2, 2, 1, 2; plots 1, 2, 1, 1). "The better versions carry the light all the way back: the far stones keep their stone colour and drawn edges" (judge 2).
+
+**Named next:**
+- **the green between the tufts:** soft and smeared (all four), too saturated (judges 2, 3 and 4): "blotches of dye" (judge 3), "airbrushed or smeared at mid distance" (judge 4).
+- **pale tuft tips** nearly white, noisy (all four).
+- **the far stones' feet, by all four:** weak shade under them (the pools the engine lays may be reshaped, none added); a pale dotted line under some far tombs (judges 1, 2 and 4).
+- **the plots' near tufts** straw-yellow, "like fat succulent leaves" (judge 2; judges 1 and 4 too).
+- **the ground under the plots' long kerb** near black (all four).
+- the near lawn a little better filled in TIP (judges 2 and 3).
+
+**Merged as `87059123`**, and verified on `105dbb43` (the fix for the kennels' merge clash, on top of it): link-queue 104/0, room-mood 340/0, graveyard 35/0, grounding PASS, steam-deck 6/0. All three graveyard views are the judged captures to the pixel (0 px over 8), the foyer and the Heart's hearth 0 px; the yard drifts 140 px when captured in another order.
