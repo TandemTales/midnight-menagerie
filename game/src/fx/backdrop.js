@@ -1648,6 +1648,7 @@ export class Backdrop {
         uPropSat: { value: 0.14 }, uPropSatMax: { value: 0.20 },
         uStatueMod: { value: 0 },          // (round 37: pal.statueModel -- the Heart's carved marble)
         uFitK: { value: 1 },               // (round 37: pal.fitGain -- a fitting's glass and burner)
+        uVine167: { value: 0 },            // (round 61 repair 167r B: the vinery's beds, PROP_FRAG)
         uNear88: { value: new THREE.Vector4(0, 0, 0, 9) },   // (round 61 repair 88: see syncCamera)
         uCand88: { value: new THREE.Vector4(0, 0, 0, 0) },   // (round 61 repair 88: pal.candleStone's candelabrum -- syncCamera)
         uCand169: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },   // (round 61 repair 169 D: the Heart's standing candelabra -- build)
@@ -4144,6 +4145,7 @@ export class Backdrop {
     pr.uGloss.value = p.propGloss ?? 0.55;
     pr.uStatueMod.value = p.statueModel ?? 0;
     pr.uFitK.value = p.fitGain ?? 1;
+    pr.uVine167.value = p.regionKey === 'greenhouse' && p.subject === 'vine' ? 1 : 0;   // (round 61 repair 167r B)
     this._candK88 = p.candleStone ?? 0;   // (round 61 repair 88: syncCamera)
     /* THE PROP LUMINANCE CEILING, in pre-grade units. The grade multiplies by
        uExposure before ACES, so a fixed post-grade target is a MOVING pre-grade

@@ -36997,6 +36997,7 @@ float ghFrond(vec2 p, vec2 b, float a, float L, float dr, float W, float kind, f
    pixel of light (the rim the judges asked for between the plants). Paints
    over col/ink; returns the crown's distance. */
 float gGhFew = 0.0;      // a bed's plants carry fewer fronds each
+float gPl167 = 0.0;      // (round 61 repair 167r B: how much of a bed's or a pot's pixel is its planting)
 float ghCrown(vec2 q, vec2 c, float S, float sp, float seed, float px, float kq, float spread,
               float clipY, inout vec3 col, inout float ink){
   float dAll = 1e3;
@@ -37281,6 +37282,7 @@ float wfBedOver(vec2 q, float px, float seed, vec3 col, float ink,
   gWfCol = col; gWfInk = ink;
   float onPl = wfIn(dAll, px)*(1.0 - wfIn(min(body, cop), px));
   gWfGloss = 0.15 + 0.40*onPl;
+  gPl167 = onPl;
   gWfMoon = 0.40*onPl + 0.55*wfIn(cop, px)*smoothstep(BH, CT, q.y);
   return min(dAll, min(body, cop));
 }
@@ -37515,6 +37517,7 @@ float wfGreen(vec2 q, float px, float seed, float kq, bool paint, float kind){
   gGhFew = 0.0;
   if (bed) return wfBedOver(q, px, seed, col, ink, body, cop, mF, shMF, min(dAll, pl));
   float plA = wfIn(pl, ppx);
+  gPl167 = plA;
   gWfCol = col; gWfInk = ink;
   gWfGloss = 0.55*plA + 0.15;
   gWfMoon = 0.45*plA*smoothstep(PH, PH + 0.6, pq.y);
@@ -37855,6 +37858,9 @@ uniform float uStatueMod;
 uniform vec2  uWalk171;       // (round 61 repair 171m B: the churchyard's walk -- its middle's x and its half width, its kerb in it; 0 where a kind has none)
 #endif
 uniform float uFitK;          // (round 37: pal.fitGain -- see the fittings' glass)
+#if MM_WINGS == 6
+uniform float uVine167;       // (round 61 repair 167r B: 1 in the vinery, 0 in the wing's other rooms)
+#endif
 varying vec2  vUv;
 varying vec3  vWorld;
 varying vec2  vSize;
@@ -61403,6 +61409,27 @@ void main(){
     float want = satK + span * over / (over + span);
     col = mix(vec3(Lc), col, want / max(sat, 1e-4));
   }
+#if MM_WINGS == 6 && MM_SH75
+  /* ROUND 61 REPAIR 167r B: THE BEDS' PLANTING GIVEN ITS LEAVES. All four
+     judges of 167q: "the pale, flat khaki plants in the left front planter
+     given leaf veins, dark gaps and a truer green"; "separate leaves, ink
+     edges and green darks". They are drawn leaf by leaf in greens (gWfCol):
+     a lantern's amber on a green is a khaki, and the ceiling above then
+     pressed leaf, midrib and gap to one cream. So where a plant has gone
+     khaki -- its red up to its green -- it takes the light it has in its own
+     paint's hue, an olive or a sap green as each plant is, and its paint's
+     own light and dark: the midrib and the lit edge a step over, the gaps
+     between the fronds a dark green. A few tips stay warm where the lamp is warmest on them. A plant that
+     is green already is left alone */
+  if (uVine167*gPl167 > 0.0) {
+    float a167 = mmLum(gWfCol), L167 = mmLum(col), q167 = col.r/max(col.g, 1e-4);
+    float k167 = uVine167*gPl167*clamp((q167 - 0.70)*5.0, 0.0, 1.0);
+    vec3 h167 = gWfCol*vec3(1.75, 1.0, 0.50);
+    h167 = mix(h167, h167*vec3(1.12, 1.00, 0.80), clamp((q167 - 1.35)*4.0, 0.0, 1.0));   // (a few warm tips, where the lamp's light is warmest on them)
+    float m167 = mix(0.10, 1.06, smoothstep(0.03, 0.16, a167)) + 0.70*smoothstep(0.22, 0.40, a167);
+    col = mix(col, h167/max(mmLum(h167), 1e-4)*L167*m167, k167);
+  }
+#endif
 #if MM_WINGS == 5
   /* (round 61 repair 58: "a green band at 1x ... brought down to the
      surrounding grass value". The grass at a foot is lit as the stone is,
