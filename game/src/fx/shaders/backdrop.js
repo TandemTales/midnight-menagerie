@@ -607,6 +607,13 @@ float mmDm168(vec2 c, vec2 g){
   return min(d, min(fd, max(ft, p.y + 0.122)));
 }
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+/* (round 61 repair 169q B: of the Heart's paper, mmDamask's: the distance to
+   its nearest stroke, in cells, and how much nearer its fleur is than its
+   ogee; and how much of a pixel is plain, with no paper's figure on it) */
+vec2 gDm169 = vec2(0.0);
+float gPl169 = 0.0;
+#endif
 vec2 mmDamask(vec2 q, float cell, float px, float kind){
   vec2 c = q / cell;
 #if MM_P168
@@ -641,6 +648,9 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
     d = min(d, abs(abs(sin(3.14159*c.x)) + abs(sin(3.14159*c.y*0.5)) - 1.0) * 0.60 - 0.010);
   }
   /* the motif, one per cell, rows offset by half a cell */
+#if MM_R25W == 0 && MM_ROOMS < 2
+  gDm169.y = d;
+#endif
   vec2 g = vec2(fract(c.x + mod(floor(c.y), 2.0)*0.5), fract(c.y)) - 0.5;
   vec2 a = vec2(abs(g.x), g.y);
   if (kind < 0.5) {
@@ -683,6 +693,9 @@ vec2 mmDamask(vec2 q, float cell, float px, float kind){
      the paper survives the back of the room. */
 #if MM_P168
   gDmD168 = d;
+#endif
+#if MM_R25W == 0 && MM_ROOMS < 2
+  gDm169 = vec2(d, gDm169.y - d);
 #endif
   float w = max(0.010, px / cell * 1.35);
   float body = 1.0 - smoothstep(0.0, w, d);
@@ -980,7 +993,8 @@ float gNI169 = 0.0;   // (round 61 repair 169k A: 1 on an open arch's back wall,
 varying vec2 vT169;   // (round 61 repair 169k A: the wall's own direction along q.x, in the world, from WALL_VERT)
 float gGl169 = 0.0;   // (round 61 repair 169n D: a fanlight's glass)
 float gLp169 = 0.0;   // (round 61 repair 169m B: the pen's lit line, 0-1 -- main() lays it with the relief's lip)
-vec2 gPp169 = vec2(0.0);   // (round 61 repair 169p A: the Heart's wallpaper -- how much of the pixel is paper, how much of that its printed figure)
+vec4 gPp169 = vec4(0.0);   // (169q B: z, its figure's inked lower edge; w, 1 where that figure is a fleur, 0 its ogee)
+                           // (round 61 repair 169p A: the Heart's wallpaper -- how much of the pixel is paper, how much of that its printed figure)
 vec2 gFl169 = vec2(0.0);   // (round 61 repair 169n A: what the pen draws that keeps a floor of the wall's warm light in the dark -- x its timber's body, y its lit lines)
 /* ROUND 61 REPAIR 169n A: A BALUSTRADE IN WHOLE UPRIGHTS. All four of
    169m's judges: the stair room's "balcony rail, the chain of black blocks
@@ -2031,6 +2045,7 @@ float subjArcade(vec2 q, float cx, float dqm, out float occ){
       gLp169 = max(gLp169, 0.5*fa);
       gTint += 0.35*fa;
       gFl169 = max(gFl169, vec2(0.95*gLeaf + 0.85*pil, 0.50*gLeaf*clamp(1.0 - abs(ed.w + 1.2), 0.0, 1.0)));   // (repair 169p A: the leaf, and its panels' bevels)
+      gPl169 = clamp(gLeaf + gArch, 0.0, 1.0);   // (repair 169q B: no paper on a door)
     }
     gTint += fan169*bc169*0.80;
     gGl169 = fan169*(1.0 - bc169);
@@ -15484,11 +15499,15 @@ float wallH(vec2 q, out float occ){
       h += (sc.x*sc.y*0.95 + sc.z*sc.w*0.40) * upR;   // the string course and its cap
 #if MM_JN169
       gFl169.x = max(gFl169.x, 0.9*upR*step(abs(q.y - 4.98), 0.08));   // (repair 169p A)
+      gPl169 = max(step(abs(q.y - 5.03), 0.17), step(gA169, 0.14));   // (repair 169q B: no paper on the string course, nor on a door and its casing)
 #endif
       vec2 q2 = vec2(mod(q.x + uSeed*0.7, 2.60) - 1.30, q.y - 6.78);
       float rr = length(q2);
       float qfD = min(length(vec2(abs(q2.x) - 0.150, q2.y)), length(vec2(q2.x, abs(q2.y) - 0.150))) - 0.150;
       vec4 rs = smoothstep(vec4(0.40, 0.54, 0.060, 0.37), vec4(0.42, 0.52, 0.080, 0.40), vec4(rr));
+#if MM_JN169
+      { vec2 fp = step(abs(q2), vec2(0.92, 1.40)); gPl169 = max(gPl169, fp.x*fp.y); }   // (repair 169q B: nor in a raised panel: its field plain, a step darker, so the gilt medallion stands out)
+#endif
       float lobe = 1.0 - smoothstep(-0.010, 0.010, qfD), boss = 1.0 - rs.z;
       h += (rs.x*rs.y*0.70 + lobe*rs.z*0.42 + boss*0.66 - (1.0 - rs.w)*(1.0 - lobe)*0.16) * upR;
       /* (the gilt is brightest where it faces the candles' side of each
@@ -15503,6 +15522,20 @@ float wallH(vec2 q, out float occ){
 #if MM_R25W == 0 && MM_ROOMS < 2
     h += dot(smoothstep(ec - vec3(0.86, 0.34, 0.10), ec - vec3(0.78, 0.27, 0.02), vec3(q.y))
            * smoothstep(ec - vec3(0.20, 0.06, -0.22), ec - vec3(0.30, 0.14, -0.12), vec3(q.y)), vec3(0.42, 0.78, 1.24));  // (repair 169p part 0: frieze, bed mould, corona)
+#if MM_R25W == 0 && MM_ROOMS < 2 && !MM_BK169
+    {
+      /* (ROUND 61 REPAIR 169q B: THE CORNICE DRAWN. The gallery's wall ended
+         "in a ragged, dashed row of red pieces against black": the paper's
+         top row printed over the cornice and cut by the ceiling. The cornice
+         is timber, with no paper on it: level lines, each member's lit lip
+         over its dark underside) */
+      vec3 yc = (q.y - ec + vec3(0.84, 0.36, 0.09))/gAAy;
+      vec3 cl = clamp(1.0 - abs(yc - 1.0), 0.0, 1.0), cd = clamp(1.0 - abs(yc + 0.2), 0.0, 1.0);
+      float cn = clamp(yc.x + 0.5, 0.0, 1.0);
+      gPl169 = max(gPl169, cn); gFl169 = max(gFl169, vec2(0.9*cn, 0.8*max(cl.x, max(cl.y, cl.z))));
+      gInk = max(gInk, 0.75*max(cd.x, max(cd.y, cd.z))); gPen = max(gPen, clamp(yc.x + 3.0, 0.0, 1.0));
+    }
+#endif
 #else
     h += smoothstep(ec-0.86, ec-0.78, q.y) * smoothstep(ec-0.20, ec-0.30, q.y) * 0.42;  // frieze
     h += smoothstep(ec-0.34, ec-0.27, q.y) * smoothstep(ec-0.06, ec-0.14, q.y) * 0.78;  // bed mould
@@ -18172,6 +18205,20 @@ void main(){
 #else
     vec2 dm = mmDamask(q + vec2(uSeed*1.7, 0.0), uDamCell, qpx, uDamKind);
 #endif
+#if MM_R25W == 0 && MM_ROOMS < 2 && MM_SUBJ != 2
+    /* ROUND 61 REPAIR 169q B: THE PAPER DRAWN. All four of 169p's judges: "it
+       should have inked edges, wear and some response to the lamps"; "a flat
+       red stencil at much the same strength everywhere, and it is strongest
+       in the corners that should be quietest"; "the pattern passes straight
+       through the panels and behind the medallions". Now its ogee is a bronze
+       umber and its fleur an oxblood; a dark line runs along the lower side
+       of every stroke; a hand's breadth here and there is worn thin; and it
+       stops at the doors, the raised panels and the cornice (gPl169). Its
+       strength follows the lamps: below, with its floor of light */
+    dm *= 1.0 - gPl169;
+    dm.x *= 1.0 - 0.60*step(0.91, mmHash21(floor(q*3.1) + uSeed));
+    float fl169 = step(0.0005, gDm169.y);
+#endif
     float wear = smoothstep(0.10, 0.62, mmFbm3(q*0.21 + uSeed*5.0));
     /* ...and it stops at the room's subject. A paper hung behind a staircase is
        BEHIND it: printing the fleur over the balusters and up the spandrel is
@@ -18184,7 +18231,8 @@ void main(){
        a step lighter, with the dust line along its top edge */
     amt = mix(amt, uDamask*1.10, gPatch);
 #if MM_R25W == 0 && MM_ROOMS < 2 && MM_SUBJ != 2
-    gPp169 = vec2((1.0 - sOcc)*(1.0 - gBare), dm.x);   // (round 61 repair 169p A)
+    gPp169 = vec4((1.0 - sOcc)*(1.0 - gBare), dm.x, dm.y*step(dFdy(gDm169.x) - 0.6*dFdx(gDm169.x), 0.0), fl169);   // (round 61 repair 169p A; 169q B)
+    alb *= 1.0 - 0.22*gPl169*gPp169.x;   // (169q B: a raised panel's plain field a step darker than the paper)
 #endif
     alb *= 1.0 + gPatch*0.38;
     /* The motif is its OWN colour, keyed to the wall's level rather than
@@ -18192,6 +18240,9 @@ void main(){
        sitting a little above a near-black plum ground, and multiplying the
        wall by a near-unit tint (the first attempt) is invisible. */
     vec3 dcol = uDamHue * (0.05 + 3.30*mmLum(alb));
+#if MM_R25W == 0 && MM_ROOMS < 2 && MM_SUBJ != 2
+    dcol *= mix(vec3(0.95, 1.10, 0.55), vec3(1.15, 0.80, 0.70), fl169);
+#endif
     alb = mix(alb, dcol, dm.x * amt);
     alb *= 1.0 - dm.y * amt * 0.62;
 #if MM_P168
@@ -20466,8 +20517,11 @@ void main(){
     float E169 = clamp(eW169, 0.0, 3.0);
     vec3 um = uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72);
     col = max(col, (um*((0.0300 + 0.0050*E169)*gFl169.x)
-                  + mix(um*0.0285, vec3(0.090, 0.0353, 0.0250), gPp169.y)*(gPp169.x*clamp(1.0 - 2.5*gFl169.x, 0.0, 1.0))
+                  + mix(um*(0.0285 - 0.0060*gPl169), mix(vec3(0.078, 0.0400, 0.0200), vec3(0.096, 0.0340, 0.0250), gPp169.w),
+                        gPp169.y*(0.89 + 0.11*clamp(E169*1.7 - 1.02, 0.0, 1.0)))*(gPp169.x*clamp(1.0 - 2.5*gFl169.x, 0.0, 1.0))
                   + uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.0420 + 0.0180*E169)*gFl169.y)*(uGain*(1.40 - 0.40*uFar)));
+    /* (169q B: under a lamp the figure a third up and warmer; and its inked lower edge) */
+    col *= 1.0 + gPp169.x*clamp(1.0 - 2.5*max(gFl169.x, gFl169.y), 0.0, 1.0)*(vec3(0.46, 0.30, 0.06)*(gPp169.y*clamp(E169*1.6 - 1.84, 0.0, 1.0)) - (0.14 + 0.22*clamp(E169*1.6 - 1.84, 0.0, 1.0))*gPp169.z);
   }
 #endif
 #if MM_BK169
