@@ -20554,6 +20554,7 @@ void main(){
        oxblood a step over it. A lift only: nothing a lamp reaches moves) */
     float E169 = clamp(eW169, 0.0, 3.0);
     vec3 um = uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72);
+    gPp169.x *= clamp(gA169*12.0 - 0.25, 0.0, 1.0);   // (169q F: no paper in a doorway: its door is plain planks, as at TIP)
     col = max(col, (um*((0.0300 + 0.0050*E169)*gFl169.x)
                   + mix(um*(0.0285 - 0.0060*gPl169), mix(vec3(0.078, 0.0400, 0.0200), vec3(0.096, 0.0340, 0.0250), gPp169.w),
                         gPp169.y*(0.89 + 0.11*clamp(E169*1.7 - 1.02, 0.0, 1.0)))*(gPp169.x*clamp(1.0 - 2.5*gFl169.x, 0.0, 1.0))
