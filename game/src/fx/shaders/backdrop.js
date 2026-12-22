@@ -39788,18 +39788,37 @@ float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
 #define BR165W 0.65
 #define BH165W 0.45
 #define SO165W 0.22
+/* ROUND 61 REPAIR 165z A: THE BOUGHS BY LIGHT. 165y parted the far hedge's
+   bushes by taking leaves and their contrast out of the shade, and lost
+   ("empty near-black holes"); its judges want each bush "a clear lit crown,
+   a half-tone and a deep coloured underside". So every leaf of 165x stays as
+   drawn, and each takes one slow light from where it sits on its bough (by
+   its own middle, gMd165m): on the crown a step up and yellower, under it a
+   bottle green, its body lower and its lit side higher, so that the shade
+   keeps its drawing; and where a bough goes in behind the one in front a
+   green gap GW165Z wide, one leaf in four still catching light in it.
+   gBg165z how far in front this bough is of the next one there, cells */
+#define UP165Z vec3(1.26, 1.20, 0.86)
+#define DN165Z vec3(0.64, 0.80, 0.74)
+#define GP165Z 0.76
+#define GW165Z vec2(0.26, 0.10)
+#define LT165Z 1.10
+float gBg165z = 1.0;
 vec4 yewBough165w(vec2 p, float sd){
   vec2 c = vec2(p.x*0.87 - p.y*0.50, p.x*0.50 + p.y*0.87)/BS165W;
   vec2 b = floor(c - 0.5);
   vec4 o = vec4(0.0, 0.0, 0.5, -9.0);
+  gBg165z = -9.0;
   for (int k = 0; k < 4 + int(min(uGain, 0.0)); k++){
     vec2 q = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(q + sd*1.37 + 9.0);
     vec2 dv = c - (q + 0.5 + (hs - 0.5)*0.70);
     dv = vec2(dv.x*0.87 + dv.y*0.50, dv.y*0.87 - dv.x*0.50);
     float hh = BR165W*fract(hs.x*7.7) - length(dv) - BH165W*dv.y;
+    gBg165z = max(gBg165z, min(hh, o.w));
     if (hh > o.w) o = vec4(dv, hs.y, hh);
   }
+  gBg165z = o.w - gBg165z;
   return o;
 }
 /* ROUND 61 REPAIR 165w C: NO LIP. 165g drew the crown's edge as a lit lip over
@@ -40352,7 +40371,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     gTf101PkP = 1.0 - v;
     gTf101HP = mix(0.5, lh165v, v);   // (165v A: a cluster is never too small to draw now, so nothing here fades with distance)
     gTf101LP = li*v;
-    gLs165x = mix(mix(SD165X, (SL165X + SM165X*min(ll165v, 1.0))*(1.0 - HT165X + 2.0*HT165X*step(0.5, fract(lh165v*5.7))), gLk165x*v)*mix(SB165X, 1.0, smoothstep(-0.90, -0.10, bd165w.y)), 1.0, bl165w);
+    gLs165x = mix(mix(SD165X, (SL165X + SM165X*min(ll165v, 1.0))*(1.0 - HT165X + 2.0*HT165X*step(0.5, fract(lh165v*5.7))), gLk165x*v)*mix(SB165X, 1.0, smoothstep(-0.90, -0.10, bd165w.y))
+      *mix(1.0, GP165Z + 0.60*step(0.75, fract(lh165v*5.3)), smoothstep(GW165Z.x, GW165Z.y, gBg165z)*smoothstep(0.30, -0.05, bd165w.y)), 1.0, bl165w);
     tone *= tn*(TF101KP/0.93);
     gRf165k = tf165k/max(tn, 1e-4);
     gFp165k = 1.0 - v;
@@ -63155,6 +63175,13 @@ void main(){
     float lh165x = mmLum(col), hl165x = smoothstep(0.08, 0.17, lh165x)*smoothstep(0.95, 1.10, col.r/max(col.g, 1e-5));
     col.r = min(col.r, 1.05*col.g);
     col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x);
+    /* (165z A: the bough's light, leaf by leaf) */
+    float fc165z = 1.0 - gCb165e, sh165z = fc165z*smoothstep(0.95, 0.45, gTf101LP), dn165z = smoothstep(0.25, -0.35, gMd165m.y)*sh165z;
+    float tp165z = min(gTf101LP, 0.5)*2.0;
+    vec3 fl165z = min(col, 2.3*FL165X);
+    col *= mix(vec3(1.0), UP165Z, smoothstep(0.20, 0.80, gMd165m.y)*fc165z)
+         * mix(vec3(1.0), DN165Z + LT165Z*tp165z*tp165z, dn165z);
+    col = max(col, fl165z);   // (no new black)
     if (m165u.y < 36.0) {
       /* (a trunk: xt across from its middle, up over its fork, where its two
          limbs are one folded about it; ut how far across the one it is on) */
