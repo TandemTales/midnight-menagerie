@@ -3071,6 +3071,7 @@ float subjVine(vec2 q, float dqm, out float occ){
   float bunchM = 0.0, berry = 0.0, tend = 0.0;
 #if MM_GH167 == 23
   float kn167 = 0.0;   // (repair 167o A: a spur's knuckle)
+  float dk167 = upV*step(q.x*uFar, 14.0);   // (repair 167r D: the runs no lamp reaches, the left wall's and the back wall's first bays)
   vec2 tq167 = vec2(9.0, 0.0);   // (repair 167o B: across from the tie's middle, m; its hash)
 #endif
   float ciN = floor(bx/vPit + 0.5);
@@ -3105,7 +3106,7 @@ float subjVine(vec2 q, float dqm, out float occ){
 #endif
     vec2 cc = vec2(bx - ci*vPit - jx, dyc - side*jy);
 #if MM_GH167 == 23
-    float onSpur = (step(abs(ci*vPit), vReach - 0.06)*bO167.x + bO167.y)*step(0.06, ch);
+    float onSpur = (step(abs(ci*vPit), vReach - 0.06)*bO167.x + bO167.y)*step(0.06 + 0.12*dk167, ch);
 #else
     float onSpur = (step(abs(ci*vPit), vReach - 0.06)*mmBand(q.y, 1.30, 4.25)*step(kc, vTiers - 0.5)
                   + mmBand(q.y, 4.70, 6.40)*step(0.15, mmHash11(bi*1.97 + ku*3.3 + uSeed)))
@@ -3153,6 +3154,14 @@ float subjVine(vec2 q, float dqm, out float occ){
        ones before with a shadow along the edge */
     float nL = 2.0 + floor(fract(ch*9.7 + ch2*1.3)*3.0);
 #if MM_GH167 == 23
+    /* ROUND 61 REPAIR 167r D: THE DARK RUNS NO STRIP OF TRIM. Judge 2 of
+       167q: "the leaves are small, evenly sized and rather saturated, so the
+       runs look like a strip of trim"; judges 1, 3 and 4, a garland. Up the
+       glass over the left wall and the back corner each spur has its own
+       vigour: one in six is bare, the weak carry small leaves, the strong
+       a bunch of them up to half as large again */
+    float vg167 = dk167*fract(ch*23.7 + ch2*9.1);
+    nL += step(0.74, vg167);
     nL = max(nL - sh167, sh167);
     float dS167 = vDead*(1.0 - max((1.0 - upV)*step(vReach - 0.70, abs(xs167)), sh167));   // (repair 167p C: a dead stock still shoots at its arms' tips)
     nL = floor(min(nL, 0.78 + 2.2*eS167));   // (repair 167p A: a run's tail)
@@ -3170,7 +3179,7 @@ float subjVine(vec2 q, float dqm, out float occ){
       vec2 lc = cc - vec2(cos(a), sin(a))*(0.050 + 0.045*hj);
       float r = (0.088 + 0.062*hj)*vLs;
 #if MM_GH167 == 23
-      r *= min(1.0 - (0.35 - 0.23*sh167)*vDead, 0.50 + 0.60*eS167);   // (repair 167p A)
+      r *= min(1.0 - (0.35 - 0.23*sh167)*vDead, 0.50 + 0.60*eS167)*(1.0 + dk167*(0.90*vg167*(0.6 + 0.8*hj) - 0.26));   // (repair 167p A; 167r D)
       /* (repair 167p D: judges of 167n, "flat, same-size stamps". On the
          bays trained to one tier, the barest of the brick, the leaves are of
          three sizes, turned their own ways, some edge on -- narrowed by how
@@ -3460,9 +3469,10 @@ float subjVine(vec2 q, float dqm, out float occ){
      its veins darker; the lower edge of one in three takes the lamps below;
      and the bunches a dark violet, each grape on the dark between. A floor
      (main()): where the lamps reach, the run is as it was */
-  gLf167 = upV*(leaf*(mix(vec3(0.0065, 0.0270, 0.0135), vec3(0.0130, 0.0360, 0.0115), lk)*(0.35 + 0.85*lval)*(1.0 - 0.45*rib)
+  gLf167 = upV*(leaf*(mix(vec3(0.0065, 0.0270, 0.0135) + dk167*vec3(0.0050, -0.0010, 0.0060), vec3(0.0130, 0.0360, 0.0115) + dk167*vec3(0.0045, -0.0015, 0.0075), lk)*(0.35 + 0.85*lval)*(1.0 - 0.45*rib)   // (167r D: a step cooler and less saturated)
                       + vec3(0.042, 0.066, 0.014)*lE167*step(lk, 0.36))
-                + bunch*vec3(0.029, 0.015, 0.044)*(0.40 + 0.90*berry));
+                + bunch*vec3(0.029, 0.015, 0.044)*(0.40 + 0.90*berry)
+                + spur*(1.0 - leaf)*(1.0 - bunch)*vec3(0.040, 0.044, 0.016));   // (167r C: a shoot's stalk, read against the dark glass)
   gCol += eye167*vec3(0.150, 0.172, 0.140) + tb167*mix(vec3(0.240, 0.184, 0.082), vec3(0.078, 0.070, 0.034), vDeadW)*(0.14 + 0.14*upV + (0.86 - 0.14*upV)*abs(mod(ut167, 2.0)));   // (167o B: a tie's turns, straw or a dark green-brown, and the gaps between)
   gColAmt = clamp(gColAmt + eye167 + tb167, 0.0, 1.0);
 #endif
@@ -34201,7 +34211,22 @@ void main(){
     float e167 = max(1.0 - l167/(a167*2.8), 0.0), n167 = max(1.0 - l167*14.0, 0.0);
     e167 *= e167*(2.80 + 2.4*clamp((vDepth - 8.5)*0.29, 0.0, 1.0))*(1.0 - 0.75*j167);   // (more of it far off, under the beds)
     e167 += n167*n167*0.75*f167/(a167 + 0.002)*clamp(1.0 - 3.0*j167 - r163An, 0.0, 1.0);   // (and in the near corner: its slabs near black of themselves, under a fern's pool and the frame's own vignette)
-    col += step(abs(uBack92 - 4.0), 0.01)*mix(max(alb*1.5 - 0.5*a167, 0.0)*e167, vec3(0.018, 0.030, 0.042)*((1.0 + 5.0*f167)*max(1.0 - 25.0*l167, 0.0)), r121Pd);   // (and standing water there a deep blue)
+    float vn167 = step(abs(uBack92 - 4.0), 0.01);
+    /* (ROUND 61 REPAIR 167r D: the last strip at the two walls' feet, "still
+       nearly black", all four judges of 167q: it stood in the far fog, which
+       at thirty metres is nearly all of it and nearly black, where the wall
+       it meets takes a fifth. Over its last few metres the tile takes no
+       more air than that, and a little more of the same raise) */
+    float ft167 = vn167*max(clamp(1.30 - 0.30*min(uSpan.y*0.5 - w.y, uSpan.x*0.5 + w.x), 0.0, 1.0), smoothstep(24.0, 30.0, vDepth));
+    e167 *= 1.0 + 1.0*ft167;
+    cFog = mix(cFog, min(cFog, 0.20), ft167);
+    col += vn167*mix(max(alb*1.5 - 0.5*a167, 0.0)*e167, vec3(0.018, 0.030, 0.042)*((1.0 + 5.0*f167)*max(1.0 - 25.0*l167, 0.0)), r121Pd);   // (and standing water there a deep blue)
+    col += ft167*(1.0 - r121Pd)*alb*0.08;   // (the last strip's own tiles, lifted out of the dark the lamps leave it in)
+    /* (...and the slab in the lower right corner, which "reads as a pasted
+       patch", and the wet ochre round the water beside it, "an orange
+       sliver": both brought to the floor's own brown, a step down) */
+    float sl167 = vn167*clamp((8.0 - vDepth)*0.5, 0.0, 1.0)*clamp(w.x - 7.4, 0.0, 1.0)*(1.0 - r121Pd)*max(max(r121Wt, 1.0*clamp((a167 - 0.10)*20.0, 0.0, 1.0)), clamp((col.b/max(col.r, 1e-4) - 0.40)*4.0, 0.0, 1.0));
+    col = mix(col, mmLum(col)*vec3(1.50, 0.90, 0.50), sl167)*(1.0 - 0.55*sl167);
   }
 #endif
 #if MM_RUGK == 3
