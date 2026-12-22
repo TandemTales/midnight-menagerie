@@ -7848,3 +7848,34 @@ Budget: floor 3212 -> 3260 slots, **link +2.9% paired against a line of +2%**; b
 - the near lawn a little better filled in TIP (judges 2 and 3).
 
 **Merged as `87059123`**, and verified on `105dbb43` (the fix for the kennels' merge clash, on top of it): link-queue 104/0, room-mood 340/0, graveyard 35/0, grounding PASS, steam-deck 6/0. All three graveyard views are the judged captures to the pixel (0 px over 8), the foyer and the Heart's hearth 0 px; the yard drifts 140 px when captured in another order.
+
+## Repair 167r: the vinery's planting green under its lamp, its pots and beds seated, the post gone and the fern whole (4-0 over four judges, net margin 12; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-167r.md`, from 167q's judges. Branch `ui/r61-repair167r`, five commits on `e622a44f`, in `game/src/fx/backdrop.js`, `game/src/fx/shaders/backdrop.js` and `game/src/fx/atmosphere.js`.
+- **A, seats, post and fern (`e8c687b0`):** the room's own pools (none added) each brought under its prop's foot and turned to lie along it, no wider than the prop, capped. The "post" under the left bed was the far lantern's reflection in a puddle the bed hides: that column is cut, here only. The fern stands left and back, its pot whole at 1280x800 and 1920x1080.
+- **B, the planting (`a96f6adb`):** where the lamp had turned a leaf khaki, its hue is taken from its own painted colour.
+- **C, the shoots and the bark (`f4d0beec`, `b16cb350`):** 167q's D and E, dropped there for the link, now in.
+- **D, runs and floor (`d2a63d31`):** unlike leaves with gaps on the unlit runs; the far fog capped over the last strip of floor, which was what blacked it.
+
+Measured, TIP -> 167r (actors and motes off):
+- **Planting, red over green:** left front 1.12 -> 0.88, agave 1.14 -> 0.76, middle 1.05 -> 0.83, far right 1.13 -> 0.87; mean light down 1 to 9% a bed.
+- **Under each prop, share under 6:** urn 61 -> 34%, left bed 53 -> 33%, right bed 44 -> 15%, stand 24 -> 9%, **the fern pot up, 0 -> 8%**.
+- **Wall-foot strip, median:** x 440-560 12 -> 28, back-left corner 1 -> 4, still near black.
+- **Controls:** foyer its known 43 px, palm 0 px, conservatory its two known flips.
+
+Budget: wall 3210 -> 3322 slots (ceiling 3400), link +8.9% (the brief allowed 10); floor +1.5%; props 0.989 and 0.975 of TIP's, medians 7.3 and 8.7 s, under the 12 s line. The machine was loaded.
+
+**Paired blind, unprimed, four judges: 4-0, net margin 12** (by 3 from each). "The better version keeps each plant's own colour under the lamp, so leaf, rim and brick separate" (judge 4).
+
+**Named next:**
+- **the near-right fern's pot, by all four:** dim, on a black patch; "the pot is dim, its right side and shadow run together into black" (judge 2). Its fronds are speckled (judges 1, 2 and 4) and cross the plant stand's foot.
+- **the back floor at the wall's foot, left of centre, still nearly black** (all four).
+- **the right trough's front dark to nearly black** (all four); the troughs' contact thin (judges 1 and 2), "slabs with a dark gap under them" (judge 4).
+- **the planting:** a little acid (judges 1, 2 and 3; judge 4: the lime too even), its leaves repeating (judges 1, 2 and 4).
+- **the new sprigs on the bare canes** float clear of the stem (judges 1 and 3), look detached or stuck on (judges 4 and 2).
+- **the pale slab in the lower right corner** pulls the eye (judges 2 and 3).
+- the seats want a cap that follows the floor's light: the left bed's floor is 41, the right's 125, and one cap per kind cannot serve both.
+
+**Merged as `1529b78f`**, and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. The vinery is the judged capture to the pixel (0 px over 8), palm, foyer, the Heart's hearth and memory room 0 px, the conservatory its known flips (380 and 495 px), the hedge walk 2,014 px (its usual drift runs to 2,025). The washroom is 125 px off its last capture, scattered along the straw bales and not at the pools; it was captured last of five rooms this time, so probably the room order, which was not tested.
+
+**The merge had 170h's clash again, caught first:** A's seats are marked by a strength of 1000 and over, and the turned bench's test was "400 and over". It stops short of 900 now. **The codes in a pool's strength: 10 a foot, 20 capped, 120 to 320 seated (170h), 400 to 899 turned (169p), 1000 and over the vinery's seats (167r).**
