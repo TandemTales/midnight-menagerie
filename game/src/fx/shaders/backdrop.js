@@ -4657,6 +4657,7 @@ float subjPipes(vec2 q, float cx, float ax, float far, float dqm, out float occ)
            crack -- added after the lighting, in gWEmitC
    gWGloss a surface that shines: copper, glazed tile, iron */
 float gWDisc, gWLit, gWood, gWEmit, gWGloss;
+vec2 gWdT165z = vec2(0.0);   // (repair 165z D: in a cypress beyond the maze, its sprays' light; its edge toward the moon)
 vec3  gWEmitC;
 #if MM_ROOMS >= 8
 float wTri(vec2 p, float w, float h){
@@ -6706,11 +6707,11 @@ float yewMass102(vec2 p, float sd, out vec2 gr){
 #define CS165Y vec2(0.132, 0.124)   /* (165y D: the court's cluster, metres at g) */
 #define BU165Y 2.60
 #define CB165Y 0.58   /* (165y D: how much of a court cluster is leaf whatever its leaves cover: its outline is theirs) */
-#define LN165Y 8.6   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
-#define RL165Y 0.060
+#define LN165Y 7.4   /* (165y A: a rim leaf, px; the rim's light; the hollow's near edge, its back, its leaves) */
+#define RL165Y 0.053
 #define HA165Y 0.0125
 #define HB165Y 0.0085
-#define HL165Y 0.013
+#define HL165Y 0.026   /* (165z E: from 0.013 -- a few dim leaves to be seen in a hollow) */
 vec3 yewLeafW165w(vec2 q, float pr, float h, vec2 ld){
   vec3 o = vec3(0.0, 0.0, h);
   float Lm = min(0.95*pr, LA165W + LB165W*max(pr - LA165W, 0.0));
@@ -7527,9 +7528,27 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     float ti = floor((wx + uSeed*5.0)/tp);
     float tx = wx + uSeed*5.0 - (ti + 0.5)*tp;
     float th = 3.6 + 4.6*mmHash11(ti*3.7 + uSeed);
-    float tx2 = tx + (mmHash11(ti*2.3 + uSeed) - 0.5)*1.2;
-    float crown = (th - q.y) - abs(tx2)*(2.4 + 0.8*mmHash11(ti*6.1))*(1.0 + 0.14*sin(q.y*6.0 + ti));
-    woodC = mmCover(crown*0.4) * step(0.2, mmHash11(ti*5.3 + uSeed));
+    float tx2 = tx + (mmHash11(ti*2.3 + uSeed) - 0.5)*0.8;
+    /* (ROUND 61 REPAIR 165z D: THE CYPRESSES DRAWN. 165y2's judge: "flat wavy
+       cut-outs, and one has a ruler-straight left side" -- a tree was as wide
+       as its height asked and its own 3.1 m of the wall cut it. Now it is a
+       cypress: a pointed flame, its flanks drawn in to at most 1.1 m so it
+       stands whole in its place, its outline small sprays pointing up and
+       out, sk165z the spray up this side; and in it gWdT165z, sprays in two
+       close greens and a cool edge toward the moon) */
+    float sg165z = step(0.0, tx2), ax165z = abs(tx2);
+    float r165z = q.y*3.7 + ax165z*1.7 + sg165z*0.43 + ti*0.37, sj165z = fract(q.y*1.27 + sg165z*0.61 + ti*0.71);
+    float sk165z = fract(r165z)*(0.35 + 1.30*fract(sin(floor(r165z)*12.9 + sg165z*4.1)*43.7));
+    float wd165z = max(th - q.y, 0.0)/(2.4 + 0.8*mmHash11(ti*6.1));
+    wd165z = wd165z/sqrt(1.0 + wd165z*wd165z*0.70) + (0.14*sk165z + 0.12*sj165z - 0.09)*min(wd165z*3.0, 1.0);
+    woodC = clamp((wd165z - ax165z)/qpx + 0.5, 0.0, 1.0)*step(q.y, th)*step(0.2, mmHash11(ti*5.3 + uSeed));
+#if MM_BG165Y
+    float c165z = floor(tx2*4.6);
+    r165z += fract(c165z*0.618)*1.7;
+    gWdT165z = vec2(fract(r165z)*step(0.40, fract(sin(floor(r165z)*7.7 + c165z*3.3)*43.7)), sg165z*clamp(2.4 - (wd165z - ax165z)/qpx, 0.0, 1.0));
+#else
+    gWdT165z.x = 0.5;   // (a few pixels wide in the maze's other rooms: one green, no edge)
+#endif
   }
   /* (round 43 graft, ZINCITE's: the dead wood standing in a notch and out of
      the line -- only where it can be seen, over the leaf against the sky,
@@ -7677,7 +7696,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
       vec2 lh = fract(sin(floor(lc)*12.9 + sign(nb)*3.7 + vec2(0.0, 5.1) + ni*7.7)*43.7), lf = fract(lc);
       vec2 lj = fract(lh*17.3);
       vec2 la = na - vec2(3.9, 0.7) - 2.0*(lh - 0.5) - vec2(8.5, 6.0)*(lj - vec2(0.25, 0.40))*(lf - 0.4);
-      vec2 le = (1.55 + 1.7*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
+      vec2 le = (1.40 + 1.5*lj)*lw*4.0*lf*(1.0 - lf)*(1.45 - 0.9*lf) - abs(la);
       vec2 lv = clamp(le + 0.5, 0.0, 1.0)*vec2(step(0.20, lh.x), 1.0);
       float lt = dot(nv/nr, ld);
       vec2 lk = (0.56 + 0.30*smoothstep(-0.45, 0.85, lt + 0.9*(lj - 0.5)) + 0.34*nv.y/nr)*(0.56 + 0.60*fract(lh*7.9))*(1.0 + 0.35*clamp(la, -1.0, 1.0)*sign(lt))*(1.0 - 0.50*clamp(1.5 - le, 0.0, 1.0)*step(la*lt, vec2(0.0)));
@@ -20711,7 +20730,7 @@ void main(){
     float upW = clamp((q.y - 2.0) / 15.0, 0.0, 1.0);
     vec3 skyW = (uSkyDeep * mix(6.80, 3.90, smoothstep(0.0, 0.62, upW))
                  + uOpenGlow * 0.46 * exp(-upW * 4.2)) * uSkyGlow;
-    col = mix(col, skyW * (0.24 + 0.12*motif), gWood*0.94);
+    col = mix(col, skyW * mix(vec3(0.16, 0.25, 0.20), vec3(0.25, 0.42, 0.31), gWdT165z.x) + skyW*vec3(0.36, 0.50, 0.52)*gWdT165z.y, gWood*0.96);   // (165z D)
 #endif
   }
 #endif
@@ -39788,18 +39807,39 @@ float gTf101PkP = 0.0, gTf101HP = 0.5, gTf101LP = 0.0;
 #define BR165W 0.65
 #define BH165W 0.45
 #define SO165W 0.22
+/* ROUND 61 REPAIR 165z A: THE BOUGHS BY LIGHT. 165y parted the far hedge's
+   bushes by taking leaves and their contrast out of the shade, and lost
+   ("empty near-black holes"); its judges want each bush "a clear lit crown,
+   a half-tone and a deep coloured underside". So every leaf of 165x stays as
+   drawn, and each takes one slow light from where it sits on its bough (by
+   its own middle, gMd165m): on the crown a step up and yellower, under it a
+   bottle green, its body lower and its lit side higher, so that the shade
+   keeps its drawing; and where a bough goes in behind the one in front a
+   green gap GW165Z wide, one leaf in four still catching light in it.
+   gBg165z how far in front this bough is of the next one there, cells */
+#define UP165Z vec3(1.26, 1.20, 0.86)
+#define DN165Z vec3(0.64, 0.80, 0.74)
+#define WG165Z vec3(1.52, 0.93, 0.15)   /* (165z B) */
+#define WO165Z vec3(1.30, 1.00, 0.18)
+#define GP165Z 0.76
+#define GW165Z vec2(0.26, 0.10)
+#define LT165Z 1.10
+float gBg165z = 1.0;
 vec4 yewBough165w(vec2 p, float sd){
   vec2 c = vec2(p.x*0.87 - p.y*0.50, p.x*0.50 + p.y*0.87)/BS165W;
   vec2 b = floor(c - 0.5);
   vec4 o = vec4(0.0, 0.0, 0.5, -9.0);
+  gBg165z = -9.0;
   for (int k = 0; k < 4 + int(min(uGain, 0.0)); k++){
     vec2 q = b + vec2(mod(float(k), 2.0), floor(float(k)*0.5));
     vec2 hs = mmHash22(q + sd*1.37 + 9.0);
     vec2 dv = c - (q + 0.5 + (hs - 0.5)*0.70);
     dv = vec2(dv.x*0.87 + dv.y*0.50, dv.y*0.87 - dv.x*0.50);
     float hh = BR165W*fract(hs.x*7.7) - length(dv) - BH165W*dv.y;
+    gBg165z = max(gBg165z, min(hh, o.w));
     if (hh > o.w) o = vec4(dv, hs.y, hh);
   }
+  gBg165z = o.w - gBg165z;
   return o;
 }
 /* ROUND 61 REPAIR 165w C: NO LIP. 165g drew the crown's edge as a lit lip over
@@ -40352,7 +40392,8 @@ float yewFaceP(vec2 p, float px, float sd, out float tone, out float lit){
     gTf101PkP = 1.0 - v;
     gTf101HP = mix(0.5, lh165v, v);   // (165v A: a cluster is never too small to draw now, so nothing here fades with distance)
     gTf101LP = li*v;
-    gLs165x = mix(mix(SD165X, (SL165X + SM165X*min(ll165v, 1.0))*(1.0 - HT165X + 2.0*HT165X*step(0.5, fract(lh165v*5.7))), gLk165x*v)*mix(SB165X, 1.0, smoothstep(-0.90, -0.10, bd165w.y)), 1.0, bl165w);
+    gLs165x = mix(mix(SD165X, (SL165X + SM165X*min(ll165v, 1.0))*(1.0 - HT165X + 2.0*HT165X*step(0.5, fract(lh165v*5.7))), gLk165x*v)*mix(SB165X, 1.0, smoothstep(-0.90, -0.10, bd165w.y))
+      *mix(1.0, GP165Z + 0.60*step(0.75, fract(lh165v*5.3)), smoothstep(GW165Z.x, GW165Z.y, gBg165z)*smoothstep(0.30, -0.05, bd165w.y)), 1.0, bl165w);
     tone *= tn*(TF101KP/0.93);
     gRf165k = tf165k/max(tn, 1e-4);
     gFp165k = 1.0 - v;
@@ -63153,8 +63194,25 @@ void main(){
        lit side -- and a hedge's red never over 1.05 of its green, its light
        kept: green-gold, not tan */
     float lh165x = mmLum(col), hl165x = smoothstep(0.08, 0.17, lh165x)*smoothstep(0.95, 1.10, col.r/max(col.g, 1e-5));
+    /* (ROUND 61 REPAIR 165z B: THE LAMP'S LEAVES GOLD. 165y's judges: TIP's
+       "bleached to cream ... white blossom", 165y's "flat amber splats". The
+       same drawn leaf, its light in a warm gold (WG165Z) as far as the lamp's
+       amber is on it (wg165z), an olive brown (WO165Z) and lower in its dark
+       edge and its gaps (gLk165x, the drawn edge itself), so that no two lit
+       leaves run together; its lightest eased down, so it never pales) */
+    float wg165z = smoothstep(0.90, 1.30, col.r/max(col.g, 1e-5))*smoothstep(0.012, 0.05, lh165x);
+    float ed165z = mix(1.0, gLk165x*(1.0 - gTf101PkP), wg165z);
     col.r = min(col.r, 1.05*col.g);
-    col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x);
+    col = mix(col, mix(WO165Z, WG165Z, smoothstep(0.02, 0.12, lh165x)*ed165z)*mmLum(col), 0.85*wg165z);
+    col *= lh165x/max(mmLum(col), 1e-5)*mix(1.0, mix(0.70, 1.13, smoothstep(0.1, 1.0, gTf101LP)) + 0.30*smoothstep(1.2, 4.0, gTf101LP), hl165x)
+         *(0.45 + 0.60*ed165z)*(1.0 - 0.45*wg165z*smoothstep(0.16, 0.50, lh165x));
+    /* (165z A: the bough's light, leaf by leaf) */
+    float fc165z = 1.0 - gCb165e, sh165z = fc165z*smoothstep(0.95, 0.45, gTf101LP), dn165z = smoothstep(0.25, -0.35, gMd165m.y)*sh165z;
+    float tp165z = min(gTf101LP, 0.5)*2.0;
+    vec3 fl165z = min(col, 2.3*FL165X);
+    col *= mix(vec3(1.0), UP165Z, smoothstep(0.20, 0.80, gMd165m.y)*fc165z)
+         * mix(vec3(1.0), DN165Z + LT165Z*tp165z*tp165z, dn165z);
+    col = max(col, fl165z);   // (no new black)
     if (m165u.y < 36.0) {
       /* (a trunk: xt across from its middle, up over its fork, where its two
          limbs are one folded about it; ut how far across the one it is on) */
