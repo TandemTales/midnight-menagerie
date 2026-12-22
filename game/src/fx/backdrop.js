@@ -72,18 +72,21 @@ function mmHash11(p) { p = (p * 0.1031) % 1; if (p < 0) p += 1; p *= p + 33.33; 
    basket stands to one side of its quad, its bowl on the other -- no longer
    than they reach, and let go deeper (its own cap) with the tile still read
    in it; its throw held short, so the dark is at the feet and not a pace in
-   front of them, and the tile there is in the light again. The trough's the
+   front of them, and the tile there is in the light again (170h A: let go
+   altogether -- each pool its own foot's shape in SHADOW_FRAG, no wider than
+   the foot, begun under its lowest edge; the stool and its bucket, one
+   drawing, share one pool cut in two: pair). The trough's the
    same the other way: it stood in three pools' shade, at 9 of 255, and is
    given less of its own. dx, dz, w, d in metres, k the strength, cap, and
-   how much of its throw it keeps. Null for every other piece */
+   whether it is the pair's. Null for every other piece */
 function seat170(p) {
   if (p.hang || p.z < -2.6) return null;
   const sd = p.seed || 0, w = p.w;
-  if (p.shape === 42) return Math.abs(p.x) < 1 ? { dx: 0.03 * w, dz: -0.02, w: 0.93 * w, d: 0.52 * w, k: 2.2, cap: 0.86, t: 0.35 } : null;
+  if (p.shape === 42) return Math.abs(p.x) < 1 ? { dx: 0.03 * w, dz: 0, w: 0.72 * w, d: 0.74, k: 2.2, cap: 0.80 } : null;
   if (p.shape !== 40) return null;
-  if (sd < 40) return { dx: (mmHash11(sd * 4.1 + 0.3) < 0.5 ? 0.167 : -0.167) * w, dz: 0, w: 0.88 * w, d: 0.49 * w, k: 2.1, cap: 0.88, t: 0.4 };
-  if (sd > 80) return { dx: 0.02, dz: 0.01, w: 1.5 * w, d: 0.35 * w, k: 2.1, cap: 0.82, t: 0.2 };
-  if (sd > 61 && sd < 70) return { dx: 0.01, dz: -0.02, w: 0.92 * w, d: 0.26 * w, k: 1.7, cap: 0.50, t: 0.4 };
+  if (sd < 40) return { dx: (mmHash11(sd * 4.1 + 0.3) < 0.5 ? 0.163 : -0.163) * w, dz: -0.03, w: 0.67 * w, d: 0.42 * w, k: 2.3, cap: 0.82 };
+  if (sd > 80) return { dx: 0.014 * w, dz: -0.02, w: 0.814 * w, d: 0.27 * w, k: 2.2, cap: 0.80, pair: 1 };
+  if (sd > 61 && sd < 70) return { dx: 0.01, dz: 0.02, w: 0.68 * w, d: 0.30 * w, k: 1.5, cap: 0.58 };
   return null;
 }
 function gkMir(seed) { return mmHash11(seed * 3.71 + 1.3) < 0.5 ? -1 : 1; }
@@ -3245,9 +3248,9 @@ export class Backdrop {
           const se = pal.floorK === 7 ? seat170(p) : null;   // (170g A: the wash room's small props, each in its own)
           if (se) {
             so2[i * 3 + 0] = p.x + se.dx; so2[i * 3 + 2] = p.z + se.dz;
-            ss2[i * 2 + 0] = se.w; ss2[i * 2 + 1] = se.d; st2[i] = se.k; p.throwK = se.t;
+            ss2[i * 2 + 0] = se.w; ss2[i * 2 + 1] = se.d; st2[i] = se.k; p.throwK = 0;   // (170h A: no throw: its own foot's dark and no other)
           }
-          st2[i] = 20 + (se ? Math.round(se.cap * 100) : pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
+          st2[i] = 20 + (se ? Math.round(se.cap * 100) + (se.pair ? 200 : 100) : pal.floorK === 7 ? 62 : 50) + st2[i] / 10;
         }
         /* (ROUND 61 REPAIR 167q B -- 167p's judges, all four: the vinery's
            "black floor holes behind the left bed and in the lower right
