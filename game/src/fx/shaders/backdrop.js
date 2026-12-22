@@ -15238,24 +15238,22 @@ float wallH(vec2 q, out float occ){
         o3 *= 0.45 + 0.95*fract(a);
         if (kd > 0.72) {
           float n = fract(hz*9.0), ax = abs(z.x);
-          if (n < 0.34) {
-            vec2 v2 = z - vec2(0.0, 0.215);
-            float r2 = length(v2), bl = r2 - 0.118, rg = max(abs(r2 - 0.150) - max(0.010, 0.5*g.y), -dot(v2, vec2(0.90, -0.44)));   // (its ring from pole to pole, on the slant)
-            float ft = max(z.y - 0.100, ax - 0.095 + 0.80*z.y);
-            d3 = -min(min(bl, rg), ft)/g.y;
-            o3 = rg < 0.0 || ft < bl ? vec3(0.300, 0.190, 0.070) : vec3(0.050, 0.094, 0.088)*(1.5 - 9.0*dot(v2, vec2(0.6, -0.8)));
-          } else if (n < 0.62) {
-            float cr = length((z - vec2(0.0, 0.160))*vec2(1.0, 1.10)) - 0.105, so = min(length(vec2(ax - 0.042, z.y - 0.135)) - 0.027, length(z - vec2(0.0, 0.082)) - 0.012);
-            d3 = -min(cr, max(ax - 0.062, abs(z.y - 0.055) - 0.055))/g.y;
-            o3 = vec3(0.300, 0.228, 0.132)*(1.05 - 4.0*dot(z - vec2(0.0, 0.140), vec2(0.6, -0.8)))*step(0.0, so);
-          } else if (n < 0.84) {
-            float jb = max(ax - 0.085 + 0.10*clamp(6.0*z.y - 0.9, 0.0, 0.35), z.y - 0.215), jl = max(ax - 0.068, abs(z.y - 0.240) - 0.026);
-            d3 = -min(jb, jl)/g.y;
-            o3 = jl < jb ? vec3(0.230, 0.150, 0.062)*(1.0 + 0.7*step(0.246, z.y)) : vec3(0.074, 0.108, 0.052)*(1.2 - 5.0*z.x) + 0.30*step(abs(z.x + 0.045), g.x)*step(abs(z.y - 0.125), 0.055);
-          } else {
-            d3 = min((0.175 - z.y)/g.y, (0.135 - ax)/g.x);
-            o3 = vec3(0.165, 0.078, 0.034)*(0.75 + 0.55*step(0.120, z.y) - 0.45*step(abs(z.y - 0.120), g.y)) + vec3(0.30, 0.20, 0.07)*step(length(vec2(ax, z.y - 0.105)), max(0.018, g.y));
-          }
+          /* (169q G: the four on one body: a round or a lid over a foot, a
+             globe's ring and a skull's sockets their own, one light on all) */
+          bool gl = n < 0.34, sk = !gl && n < 0.62, jr = n >= 0.62 && n < 0.84;
+          vec2 v2 = z - vec2(0.0, gl ? 0.215 : (sk ? 0.160 : 0.140));
+          float r2 = length(v2*vec2(1.0, sk ? 1.10 : 1.0));
+          float bl = gl || sk ? r2 - (gl ? 0.118 : 0.105) : (jr ? max(ax - 0.068, abs(z.y - 0.240) - 0.026) : 1e3);
+          float rg = gl ? max(abs(r2 - 0.150) - max(0.010, 0.5*g.y), -dot(v2, vec2(0.90, -0.44))) : 1e3;   // (the globe's ring from pole to pole, on the slant)
+          float ft = gl ? max(z.y - 0.100, ax - 0.095 + 0.80*z.y) : sk ? max(ax - 0.062, abs(z.y - 0.055) - 0.055)
+                   : jr ? max(ax - 0.085 + 0.10*clamp(6.0*z.y - 0.9, 0.0, 0.35), z.y - 0.215) : max(z.y - 0.175, ax - 0.135);
+          d3 = -min(min(bl, rg), ft)/g.y;
+          bool pA = gl ? (rg < 0.0 || ft < bl) : jr && bl < ft;
+          o3 = pA ? (gl ? vec3(0.300, 0.190, 0.070) : vec3(0.391, 0.255, 0.105)*(0.6 + 0.4*step(0.246, z.y)))
+                  : (gl ? vec3(0.050, 0.094, 0.088)*1.5 : sk ? vec3(0.300, 0.228, 0.132)*1.05 : jr ? vec3(0.074, 0.108, 0.052)*1.2 : vec3(0.165, 0.078, 0.034)*(0.75 + 0.55*step(0.120, z.y)));
+          o3 *= pA ? 1.0 : 1.0 - (gl ? 6.0 : 3.8)*dot(v2, vec2(0.6, -0.8));
+          o3 *= sk ? step(0.0, min(length(vec2(ax - 0.042, z.y - 0.135)) - 0.027, length(z - vec2(0.0, 0.082)) - 0.012)) : 1.0;
+          o3 += (jr ? vec3(0.30) : vec3(0.30, 0.20, 0.07))*step(abs(z.x + (jr ? 0.045 : 0.0)), max(jr ? g.x : 0.018, g.y))*step(abs(z.y - (jr ? 0.125 : 0.105)), jr ? 0.055 : 0.018)*(jr || !(gl || sk) ? 1.0 : 0.0);
         }
         c = mix(c, mix(vec3(0.0480, 0.0280, 0.0150), o3, clamp(d3 + 0.5, 0.0, 1.0)), clamp((zw - abs(z.x))/g.x + 0.5, 0.0, 1.0)*step(hb, 0.145));
       }
@@ -15560,7 +15558,7 @@ float wallH(vec2 q, out float occ){
 #if MM_R25W == 0 && MM_ROOMS < 2
     h += dot(smoothstep(ec - vec3(0.86, 0.34, 0.10), ec - vec3(0.78, 0.27, 0.02), vec3(q.y))
            * smoothstep(ec - vec3(0.20, 0.06, -0.22), ec - vec3(0.30, 0.14, -0.12), vec3(q.y)), vec3(0.42, 0.78, 1.24));  // (repair 169p part 0: frieze, bed mould, corona)
-#if MM_R25W == 0 && MM_ROOMS < 2 && !MM_BK169
+#if MM_R25W == 0 && MM_ROOMS < 2 && MM_SUBJ == 19   /* (169q G: the gallery's own; the stair's and the hearth's tops are under their cornices) */
     {
       /* (ROUND 61 REPAIR 169q B: THE CORNICE DRAWN. The gallery's wall ended
          "in a ragged, dashed row of red pieces against black": the paper's
@@ -20555,12 +20553,13 @@ void main(){
     float E169 = clamp(eW169, 0.0, 3.0);
     vec3 um = uMid/max(mmLum(uMid), 1e-4)*vec3(1.04, 0.92, 0.72);
     gPp169.x *= clamp(gA169*12.0 - 0.25, 0.0, 1.0);   // (169q F: no paper in a doorway: its door is plain planks, as at TIP)
+    float x169 = clamp(E169*1.6 - 1.84, 0.0, 1.0);   // (169q G: how near a lamp, once)
     col = max(col, (um*((0.0300 + 0.0050*E169)*gFl169.x)
                   + mix(um*(0.0285 - 0.0060*gPl169), mix(vec3(0.078, 0.0400, 0.0200), vec3(0.096, 0.0340, 0.0250), gPp169.w),
                         gPp169.y*(0.89 + 0.11*clamp(E169*1.7 - 1.02, 0.0, 1.0)))*(gPp169.x*clamp(1.0 - 2.5*gFl169.x, 0.0, 1.0))
                   + uHi/max(mmLum(uHi), 1e-4)*vec3(1.08, 0.92, 0.74)*(0.0420 + 0.0180*E169)*gFl169.y)*(uGain*(1.40 - 0.40*uFar)));
     /* (169q B: under a lamp the figure a third up and warmer; and its inked lower edge) */
-    col *= 1.0 + gPp169.x*clamp(1.0 - 2.5*max(gFl169.x, gFl169.y), 0.0, 1.0)*(vec3(0.46, 0.30, 0.06)*(gPp169.y*clamp(E169*1.6 - 1.84, 0.0, 1.0)) - (0.14 + 0.22*clamp(E169*1.6 - 1.84, 0.0, 1.0))*gPp169.z);
+    col *= 1.0 + gPp169.x*clamp(1.0 - 2.5*max(gFl169.x, gFl169.y), 0.0, 1.0)*(vec3(0.46, 0.30, 0.06)*(gPp169.y*x169) - (0.14 + 0.22*x169)*gPp169.z);
   }
 #endif
 #if MM_BK169
@@ -25274,7 +25273,7 @@ void main(){
       /* (169q A: s, along it in quarter lengths; r, the nearest quarter joint:
          the board's own end, its middle or one between; z, the length's tone) */
       float s = (w.y + off)/bl*4.0, r = floor(s + 0.5), a = fract(r*0.25);
-      float z = mix(hT169, mmHash11(bi*13.1 + floor(s)*7.9 + uSeed), 0.6*clamp((bp169 - 7.0)*0.25, 0.0, 1.0));
+      float z = mix(hT169, fract(hT169*7.31 + floor(s)*0.618), 0.6*clamp((bp169 - 7.0)*0.25, 0.0, 1.0));
       g169B = vec4(mn169, abs(s - r)*bl*0.25 + 9.0*step(bp169, a < 0.1 ? 0.0 : abs(a - 0.5) < 0.1 ? 6.0 : 10.0), z, s - r);
       g169B.z = z = mix(0.5, z, en169);
       cellv = 0.57 + 0.40*z;
@@ -34536,9 +34535,10 @@ void main(){
     float bp169 = 0.19/px169, nr169 = clamp((bp169 - 10.0)*0.12, 0.0, 1.0), z169 = g169B.z;
     float be169 = clamp(1.5 - g169B.y/py169, 0.0, 1.0);   // (a board's end, a line by its distance)
     float lj169 = max(g169F.x, 0.80*be169);
-    float gl169 = w.x*19.0 + z169*37.0 + 0.16*sin(w.y*1.7 + z169*50.0);                      // (the grain's lines, five and a bit centimetres apart)
-    float gw169 = sin(w.y*(2.1 + fract(floor(gl169)*0.618 + z169)) + floor(gl169)*2.4);      // (each comes and goes)
-    float gr169 = nr169*clamp(1.2 - abs(fract(gl169) - 0.5)/(19.0*px169), 0.0, 1.0)*clamp(0.35 + gw169, 0.0, 1.0);
+    float gr169 = 0.0, nl169 = 0.0;
+    if (nr169 > 0.0) {   /* (169q G, the link: the nails only where a board is near) */
+      nl169 = nr169*clamp(1.4 - length(vec2(g169B.x - 0.24*bp169, g169B.y/py169 - 3.5)), 0.0, 1.0);
+    }
     float f169 = mix(1.25 + 0.35*z169, 0.40, lj169);
     float rr169 = max(runner, rugCov);
     f169 = mix(f169, 1.0, rr169);   // (boards, not the runner or a rug over them)
@@ -34549,10 +34549,9 @@ void main(){
        (lighter where a board is narrow), and a pixel of light on the
        board's edge beside it -- so a narrow board keeps its light, a pixel
        of line and a pixel of edge: one factor on the boards' own colour */
-    float ni169 = length(vec2(g169B.x - 0.24*bp169, g169B.y/py169 - 3.5));
     col *= 1.0 + (1.0 - rr169)*(g169F.y*mix(0.45, 0.50*step(0.35, fract(z169*5.3))*clamp(0.6 + sin(w.y*2.3 + z169*40.0), 0.0, 1.0), nr169)
                                + nr169*0.30*clamp(1.0 - abs(g169B.y/py169 - 2.0), 0.0, 1.0)*step(0.0, g169B.w)
-                               - lj169*(0.38 + 0.34*nr169) - 0.17*gr169 - 0.5*nr169*clamp(1.4 - ni169, 0.0, 1.0));
+                               - lj169*(0.38 + 0.34*nr169) - 0.17*gr169 - 0.5*nl169);
     /* (round 61 repair 169n B: the far boards, "lighter and browner than the
        red-orange near boards", in the near ones' hue at their own light) */
     {
