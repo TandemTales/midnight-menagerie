@@ -7547,7 +7547,7 @@ float hedgeWallH(vec2 q, float qpx, out float occ){
     r165z += fract(c165z*0.618)*1.7;
     gWdT165z = vec2(fract(r165z)*step(0.40, fract(sin(floor(r165z)*7.7 + c165z*3.3)*43.7)), sg165z*clamp(2.4 - (wd165z - ax165z)/qpx, 0.0, 1.0));
 #else
-    gWdT165z = vec2(0.5, sg165z*clamp(2.4 - (wd165z - ax165z)/qpx, 0.0, 1.0));   // (a few pixels wide in the maze's other rooms)
+    gWdT165z.x = 0.5;   // (a few pixels wide in the maze's other rooms: one green, no edge)
 #endif
   }
   /* (round 43 graft, ZINCITE's: the dead wood standing in a notch and out of
