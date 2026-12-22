@@ -89,6 +89,29 @@ function seat170(p) {
   if (sd > 61 && sd < 70) return { dx: 0.01, dz: 0.02, w: 0.68 * w, d: 0.30 * w, k: 1.5, cap: 0.58 };
   return null;
 }
+/* ROUND 61 REPAIR 167r A: THE VINERY'S POTS, URN, BEDS AND STANDS SEATED
+   (167q's judges, all four: "firm contact shadows under the small fern pot,
+   the urn and the left front planter, kept tight to the feet without
+   blackening the floor around them"). The house's pool is 1.6 x 1.0 of the
+   QUAD's width -- five metres by three under an urn 43 cm across at the foot
+   -- and lies along the room's x, where this room's flats are turned to the
+   lens: so it was a dark over the floor and no contact at any foot. Each of
+   those pools (none is added) is brought onto its own drawing's foot: along
+   it (1000: SHADOW_VERT's seat), as long as the trough, the pot's rim or the
+   stand's two feet, a hand or two deep, and let go deeper there. The sizes
+   are the drawings' own, in their nominal metres: ghPot's 0.27 and 0.34, a
+   bed's 1.42 half length, the stand's feet at 0.40. f is toward the eye, t
+   how much of its throw it keeps */
+function seat167(p) {
+  if (p.hang) return null;
+  if (p.shape === 75) { const u = p.h / 1.55; return { f: 0.03 * u, w: 2.90 * u, d: 0.70 * u, k: 3.0, cap: 0.72, t: 0.25 }; }
+  if (p.shape === 76) { const u = p.h / 1.60; return { f: 0.00, w: 1.02 * u, d: 0.34 * u, k: 1.7, cap: 0.62, t: 0.30 }; }
+  if (p.shape === 74) {
+    const u = p.h / 1.30, urn = mmHash11((p.seed || 0) * 4.9 + 0.7) >= 0.74;
+    return urn ? { f: 0.04 * u, w: 0.50 * u, d: 0.32 * u, k: 2.2, cap: 0.45, t: 0.10 } : { f: 0.04 * u, w: 0.46 * u, d: 0.46 * u, k: 2.6, cap: 0.85, t: 0.12 };
+  }
+  return null;
+}
 function gkMir(seed) { return mmHash11(seed * 3.71 + 1.3) < 0.5 ? -1 : 1; }
 function footOf(region, p) {
   if (!FOOT_WINGS[region] || p.hang) return null;
@@ -1629,6 +1652,7 @@ export class Backdrop {
         uPropSat: { value: 0.14 }, uPropSatMax: { value: 0.20 },
         uStatueMod: { value: 0 },          // (round 37: pal.statueModel -- the Heart's carved marble)
         uFitK: { value: 1 },               // (round 37: pal.fitGain -- a fitting's glass and burner)
+        uVine167: { value: 0 },            // (round 61 repair 167r B: the vinery's beds, PROP_FRAG)
         uNear88: { value: new THREE.Vector4(0, 0, 0, 9) },   // (round 61 repair 88: see syncCamera)
         uCand88: { value: new THREE.Vector4(0, 0, 0, 0) },   // (round 61 repair 88: pal.candleStone's candelabrum -- syncCamera)
         uCand169: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },   // (round 61 repair 169 D: the Heart's standing candelabra -- build)
@@ -3261,7 +3285,14 @@ export class Backdrop {
            of the room's is capped as the kennels' are, a bed's a little
            sooner than a pot's or a stand's, so that the small things still
            sit in a dark of their own) */
-        else if (pal.regionKey === 'greenhouse' && pal.subject === 'vine' && st2[i] < 9.5) st2[i] = 20 + (p.shape === 75 ? 66 : 76) + st2[i] / 10;
+        else if (pal.regionKey === 'greenhouse' && pal.subject === 'vine' && st2[i] < 9.5) {
+          const se = seat167(p), L = this.lens;   // (167r A: each on its own foot, along it)
+          if (se) {
+            so2[i * 3 + 0] = p.x - L.rz * se.f; so2[i * 3 + 2] = p.z + L.rx * se.f;
+            ss2[i * 2 + 0] = se.w; ss2[i * 2 + 1] = se.d; p.throwK = se.t;
+            st2[i] = 1020 + Math.round(se.cap * 100) + se.k / 10;
+          } else st2[i] = 20 + 76 + st2[i] / 10;
+        }
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
@@ -4131,6 +4162,7 @@ export class Backdrop {
     pr.uGloss.value = p.propGloss ?? 0.55;
     pr.uStatueMod.value = p.statueModel ?? 0;
     pr.uFitK.value = p.fitGain ?? 1;
+    pr.uVine167.value = p.regionKey === 'greenhouse' && p.subject === 'vine' ? 1 : 0;   // (round 61 repair 167r B)
     this._candK88 = p.candleStone ?? 0;   // (round 61 repair 88: syncCamera)
     /* THE PROP LUMINANCE CEILING, in pre-grade units. The grade multiplies by
        uExposure before ACES, so a fixed post-grade target is a MOVING pre-grade

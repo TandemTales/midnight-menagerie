@@ -2946,7 +2946,7 @@ export const ROOM_KINDS = {
              half: a fern grown huge at your left, a palm at your right, pots
              set down between) */
           { shape: 74, edge: 0.11, z: 3.0, tone: 0.92, centre: 1, fore: 1, seed: 3.35, hM: 2.4 },   // (second pass: in from 0.03 -- the frame cut it away)
-          { shape: 74, edge: 0.89, z: 2.6, tone: 0.92, centre: 1, fore: 1, seed: 2.45, hM: 2.5 },
+          { shape: 74, x: -9.24, z: 1.74, free: 1, tone: 0.92, centre: 1, fore: 1, seed: 2.45, hM: 1.875 },
           { shape: 74, edge: 0.30, z: 2.2, tone: 0.92, centre: 1, fore: 1, seed: 5.25, hM: 1.15 },
           { shape: 76, edge: 0.76, z: 1.0, tone: 0.92, centre: 1, fore: 1, scale: 1.2 },
           { shape: 75, edge: 0.50, z: -0.6, tone: 0.90, centre: 1, fore: 1, seed: 2.2 },
