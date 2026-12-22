@@ -51215,10 +51215,18 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   float ty = 0.815 - q.y;
   float tu = (q.x + 0.335 + 1.02*ty - 1.75*ty*ty + 1.35*ty*ty*ty)/(0.020 + 0.235*ty*(1.0 - 1.45*ty));
   float tail = max(max((abs(tu) - 1.0)*0.045, -ty), ty - 0.480 + 0.10*abs(fract(tu*1.6 + 0.3) - 0.5) + 0.06*(tu - 0.2)*(tu - 0.2));
-  float d = min(min(min(rock, plat), min(farL, horse)), min(mane, tail));
+  /* the tack */
+  float sx = q.x - 0.012;
+  float cloth = max(max(abs(sx) - 0.166 + 0.16*(q.y - 0.74), q.y - 0.86), 0.690 + 66.0*sx*sx*sx*sx - q.y);
+  float sadT = 0.858 + 4.6*sx*sx - 60.0*sx*sx*sx*sx + 0.10*sx;
+  float saddle = max(q.y - sadT, (length(vec2(sx/0.140, (q.y - 0.880)/0.095)) - 1.0)*0.095);
+  float leath = max(abs(q.x - 0.030) - 0.009, max(0.585 - q.y, q.y - 0.815));
+  vec2 sq = q - vec2(0.030, 0.548);
+  float stir = abs(max(abs(sq.x) + 0.30*max(sq.y, 0.0), abs(sq.y)) - 0.034) - 0.0085;
+  float d = min(min(min(rock, plat), min(farL, horse)), min(min(mane, tail), min(min(cloth, saddle), min(leath, stir))));
   if (!paint) return d;
 
-  vec3 gilt = vec3(0.92, 0.66, 0.28), wood = vec3(0.58, 0.32, 0.15);
+  vec3 gilt = vec3(0.92, 0.66, 0.28), red = vec3(0.60, 0.10, 0.075), wood = vec3(0.58, 0.32, 0.15);
   /* P: the paint, and in w its value on the lit colour (gWgShade), past the
      props' ceiling. The rockers and the rail */
   vec4 P = vec4(0.10, 0.29, 0.17, 1.42 + 0.70*smoothstep(-0.010, 0.030, 2.56 - rr));
@@ -51291,12 +51299,41 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   fl = max(fl, mmInkP(ex - 0.016, px, 1.0)*0.8*step(-0.020, eq.y));
   ink = max(ink, fl*inH);
 
+  /* the tack: the girth, the cloth and its fringe, the saddle and its buttons */
+  float gir = wfIn(max(abs(q.x - 0.112 + 0.25*(q.y - 0.7)*(q.y - 0.7)) - 0.013, q.y - 0.72), px)*wfIn(horse, px)*step(0.55, q.y);
+  P = mix(P, vec4(vec3(0.60, 0.19, 0.10), 1.10 + 0.45*smoothstep(0.62, 0.68, q.y)), gir);
+  float inC = wfIn(cloth, px);
+  float fb = q.y - 0.690 - 66.0*sx*sx*sx*sx;   // up from the cloth's hem
+  float fr = smoothstep(0.024, 0.020, fb);
+  vec3 cC = mix(vec3(0.13, 0.19, 0.46), gilt, max(fr, mmInkP(fb - 0.031, px, 1.3)));
+  P = mix(P, vec4(cC, mix(1.15 + 0.65*smoothstep(0.70, 0.79, q.y), 0.78 + 0.70*step(0.42, fract(q.x*62.0)), fr)), inC);
+  ink = max(ink*(1.0 - inC), mmInkP(cloth, px, 1.0)*0.85);
+  float inS = wfIn(saddle, px);
+  float sv = sadT - q.y;
+  vec2 bt = vec2(fract((sx + 0.30*sv)/0.050) - 0.5, (sv - 0.030)/0.050);
+  float bd = length(bt)*0.050;
+  P = mix(P, vec4(red, (0.90 + 0.95*smoothstep(0.024, 0.006, sv))*(1.0 - 0.45*smoothstep(0.012, 0.005, bd))), inS);
+  float bg = wfIn(bd - 0.004, px)*inS;
+  P = mix(P, vec4(gilt, 1.3), bg);
+  ink = max(ink*(1.0 - inS), mmInkP(saddle, px, 1.0)*0.9);
+  float inL = wfIn(leath, px), inI = wfIn(stir, px);
+  P = mix(P, vec4(vec3(0.58, 0.29, 0.13), 1.25), inL);
+  ink = max(ink*(1.0 - inL), mmInkP(leath, px, 1.0)*0.7);
+  P = mix(P, vec4(vec3(0.88, 0.72, 0.42), 1.05 + 0.5*smoothstep(-0.01, 0.03, sq.x + sq.y)), inI);
+  ink = max(ink*(1.0 - inI), mmInkP(stir, px, 1.0)*0.7);
   /* the mane over the neck, each lock lit down its leading edge */
   float inM = wfIn(mane, px);
   float ml = smoothstep(0.10, 0.28, kf)*smoothstep(0.80, 0.42, kf);
   float ms = 0.5 + 0.5*sin(kf*17.0 + ki);
   P = mix(P, vec4(mix(vec3(0.25, 0.125, 0.13), vec3(0.92, 0.56, 0.26), ml*(0.45 + 0.55*ms)), 0.80 + 0.70*ml*(0.55 + 0.45*ms)), inM);
   ink = max(ink*(1.0 - inM), max(mmInkP(mane, px, 1.0)*0.85, mmInkP(min(kf, 1.0 - kf)/24.0, px, 1.0)*0.7*inM));
+  /* the bridle, its rosette, the reins to the pommel */
+  float br = min(min(wfSeg(q, vec2(0.440, 1.090), vec2(0.520, 1.030), 0.0055), wfSeg(q, vec2(0.446, 1.062), vec2(0.566, 0.900), 0.0055)),
+                 min(wfSeg(q, vec2(0.552, 0.962), vec2(0.580, 0.850), 0.0055), wfSeg(q - vec2(0.0, 0.80*(q.x - 0.13)*(q.x - 0.57)), vec2(0.566, 0.900), vec2(0.130, 0.890), 0.0050)));
+  float inB = wfIn(br, px)*max(inH, inM);
+  P = mix(P, vec4(red*1.05, 1.40), inB); ink *= 1.0 - inB;
+  float ro = wfIn(min(length(q - vec2(0.446, 1.062)), length(q - vec2(0.566, 0.900))) - 0.0105, px);
+  P = mix(P, vec4(gilt, 1.35), ro);
   gWgShade = P.w;
   gLin149 = 0.8*wfIn(horse, px);   // (149b's shoulder: the pale paint over the wood's)
   gWfCol = P.rgb; gWfInk = ink;
