@@ -62903,8 +62903,9 @@ void main(){
   float cl2 = dot(vCast, vCast);
   if (tn169) {
     vec2 l = vec2(dot(vRel, vCast), dot(vRel, vec2(-vCast.y, vCast.x)))/vHalf;
-    a = max(0.55*(1.0 - smoothstep(0.45, 1.0, length(l)*(1.0 + wob*0.14))),
-            1.0 - smoothstep(0.30, 1.0, length(vec2((abs(l.x) - 0.74)*4.0, l.y*1.5))));
+    /* (round 61 repair 169q E: "a little faint for such a heavy bench": a step deeper, along its middle and under its feet) */
+    a = max(0.78*(1.0 - smoothstep(0.45, 1.0, length(l)*(1.0 + wob*0.14))),
+            1.15*(1.0 - smoothstep(0.35, 1.0, length(vec2((abs(l.x) - 0.74)*3.6, l.y*1.4)))));
   } else if (cl2 > 1e-4) {
     float t  = clamp(dot(vRel, vCast)/cl2, 0.0, 1.0);
     vec2  dd = (vRel - vCast*t) / (vHalf*(0.78 + 0.42*t));

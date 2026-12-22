@@ -3221,7 +3221,7 @@ export class Backdrop {
            lies is laid by _castShadows) */
         if (p.turn) {
           const q = p.h / 0.95;
-          ss2[i * 2 + 0] = 1.68 * q; ss2[i * 2 + 1] = 0.50 * q; st2[i] = 200 + 20 + 66 + 0.1;
+          ss2[i * 2 + 0] = 1.68 * q; ss2[i * 2 + 1] = 0.50 * q; st2[i] = 200 + 20 + 72 + 0.1;   // (169q E: the cap 0.72 for 0.66)
         } else if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
         /* (ROUND 61 REPAIR 171d C -- 171c's judges, all four: the dead
            corners, "the tomb stands on a dark void with no visible ground",
