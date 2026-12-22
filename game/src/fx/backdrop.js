@@ -2880,8 +2880,10 @@ export class Backdrop {
       if (it.shdCap && out.length > n0) out[out.length - 1].shdCap = it.shdCap;
       /* (round 61 repair 169p E: the Heart's memory room's bench, set in eye
          metres and not a `hand` piece, stands turned to the lens: the way
-         its length lies, the eye's right, for its pool to lie along) */
-      if (it.shape === 83 && it.ahead !== undefined && !it.hand && out.length > n0) out[out.length - 1].turn = [LS.rx, LS.rz];
+         its length lies, the eye's right, for its pool to lie along)
+         (ROUND 61 REPAIR 165z D: and the maze's four, set by the frame's edge
+         -- 165y2's judge: "a solid black ellipse detached from its feet") */
+      if (it.shape === 83 && !it.hand && (it.ahead !== undefined || pal.regionKey === 'hedge') && out.length > n0) out[out.length - 1].turn = [LS.rx, LS.rz];
       /* (round 43: a piece that stands at the head of an open grave -- `grave`,
          [half-length across, half-width along, ...] in metres -- names the
          cist FLOOR_FRAG cuts in the flags in front of it: MM_FLAGK 2) */
@@ -3249,7 +3251,7 @@ export class Backdrop {
            lies is laid by _castShadows) */
         if (p.turn) {
           const q = p.h / 0.95;
-          ss2[i * 2 + 0] = 1.68 * q; ss2[i * 2 + 1] = 0.50 * q; st2[i] = 400 + 20 + 72 + 0.1;   // (169q E: the cap 0.72 for 0.66. 400: over the kennels' seated pools, 170h, which run to 320)
+          ss2[i * 2 + 0] = 1.68 * q; ss2[i * 2 + 1] = (pal.regionKey === 'hedge' ? 0.60 : 0.50) * q; st2[i] = 400 + 20 + (pal.regionKey === 'hedge' && pal.props.gate ? 48 : 72) + 0.1;   // (169q E: the cap 0.72 for 0.66. 165z D: the maze's a little deeper than its slab, and by the gate, on the darkest lawn, 0.48, for its grass to be read. 400: over the kennels' seated pools, 170h, which run to 320)
         } else if (p.shdCap && st2[i] < 9.5) st2[i] = 20 + Math.round(p.shdCap * 100) + st2[i] / 10;
         /* (ROUND 61 REPAIR 171d C -- 171c's judges, all four: the dead
            corners, "the tomb stands on a dark void with no visible ground",
