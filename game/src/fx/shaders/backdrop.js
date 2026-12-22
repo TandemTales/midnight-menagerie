@@ -1100,6 +1100,14 @@ void ptAsk(vec2 p, vec2 hs, float sd, vec2 fk, float amt){
 varying vec3 vClip169;
 float gZ169 = 0.0;         // (169p B: how fast the wall runs off from the eye, by the metre along it, over how far it is -- main())
 vec2 gSh169 = vec2(0.0);   // (169p B: how far over this wall, metres, the lens carries its red from its green -- main(); its blue as far the other way)
+/* ROUND 61 REPAIR 169q C: THE ORNAMENT CARVED SMALL. 169p's judges, all four:
+   "modelled as carved scrollwork with a dark side and a highlight"; the
+   memory room's "oversized, flat yellow bow-ties that look stuck on". Each is
+   two thirds of its size, so it sits on the rail; three cuts by the sitter's
+   hash (a leaf of three lobes set out on the corner's slant, four lobes
+   square, four on the slant); and it is lit as a carved thing: umber in the
+   hollow round its boss and on its faces to the lower right, gold, and one
+   small highlight on the upper left. The narrower frames have it too. */
 float gPf169 = 0.0;    // (the frame's own share of the pixel: the light a canvas holds, its frame holds)
 void pic169(vec2 p, vec2 c, float w, float ov, float sd, vec2 fk, float amt){
   vec2 g = max(vec2(gAAx, gAAy), vec2(1e-5)), W = max(w/g, vec2(4.6)), e = (c - abs(p))/g, o = e + W;
@@ -1120,17 +1128,22 @@ void pic169(vec2 p, vec2 c, float w, float ov, float sd, vec2 fk, float amt){
   float md = step(abs(p.x), 0.45*c.x);
   vec2 u = e + 0.62*W;
   if (md > 0.5) u = vec2(-0.55*abs(p.x)/g.x, ov > 0.5 ? dC + 0.62*T : u.y);
-  float n2 = dot(u, u), R = T*(0.96 + (hk > 0.5 ? 0.17 : -0.17)*(1.0 - 8.0*u.x*u.x*u.y*u.y/max(n2*n2, 1e-3)));
+  float n2 = max(dot(u, u), 1e-3), r1 = sqrt(n2), s3 = (u.x + u.y)*0.7071/r1, c4 = 1.0 - 8.0*u.x*u.x*u.y*u.y/(n2*n2);
+  float R = T*(0.76 + 0.15*(hk > 0.64 ? c4 : hk > 0.32 ? -c4 : s3*(3.0 - 4.0*s3*s3)));
   /* (the band's width, pixels, at the picture's middle, so a frame on a wall that runs off is carved at all its corners or at none) */
   float zk = max(1.0 - p.x*gZ169, 0.2), cw = min(w/(g.x*zk*zk), w/(g.y*zk));
-  vec3 ux = u.x + k3*S.x, od = R - sqrt(ux*ux + u.y*u.y);
-  float oa = clamp(od.y + 0.5, 0.0, 1.0)*amt*step(3.5, cw)*(md > 0.5 ? step(0.115, w)*step(abs(hk - 0.5), 0.3) : 1.0 - ov);
+  vec3 ux = u.x + k3*S.x, r3 = sqrt(ux*ux + u.y*u.y), od = R - r3;
+  float oa = clamp(od.y + 0.5, 0.0, 1.0)*amt*step(2.6, cw)*(md > 0.5 ? max(ov, step(0.115, w)*step(hk, 0.80)) : 1.0 - ov);
+  float ul = dot(u*sign(p), vec2(0.6, -0.8))/r1;                                     // (1 on its upper left, -1 on its lower right)
   float in1 = clamp(dC + 0.5, 0.0, 1.0)*amt*(1.0 - oa), fr = max(clamp(dO + 0.5, 0.0, 1.0)*amt*(1.0 - oa) - in1, oa);
   float lf = mix(0.83 + 0.17*sign(p.y), 0.82, sx);                                   // (its head is turned up to the light, its foot away)
   vec3 gt = vec3(0.330, 0.205, 0.062);
   vec3 fc = mix(0.20 + 0.38*lf*clamp(1.0 - abs(d3 - 0.8), 0.0, 1.0), 0.22 + 3.80*lf*x*(1.0 - x), step(q1, d3));
   fc = mix(fc, vec3(1.42 - 0.47*lf), clamp(1.4 - abs(d3 - T + 1.1), 0.0, 1.0));
-  fc = gt*mix(fc, 0.30 + (0.88 - 0.5*u.y*sign(p.y)/T)*clamp(max(1.35 - abs(od - 1.3), od - 0.50*T), 0.0, 1.0), oa);
+  vec3 cv = 0.80 + 0.46*ul*clamp(r3*2.0/R - 0.5, 0.0, 1.0);
+  cv *= 1.0 - (0.58 - 0.20*ul)*clamp(1.2 - abs(r3 - 0.50*R), 0.0, 1.0);
+  cv += 0.80*clamp(1.2 - abs(od - 1.4), 0.0, 1.0)*clamp(ul*4.0 - 2.4, 0.0, 1.0);
+  fc = gt*mix(fc, cv, oa);
   gCol = mix(gCol, fc, fr); gColAmt = max(gColAmt, max(fr, in1*0.95));
   gPf169 = fr; gBare = max(gBare, max(fr, in1));
   gInk = max(gInk*(1.0 - max(fr, in1)), max(amt*(1.0 - oa)*max(0.85*clamp(1.0 - abs(dO + 0.5), 0.0, 1.0), 0.70*clamp(1.0 - abs(dC - 0.7), 0.0, 1.0)), 0.80*step(0.01, oa)*clamp(0.5 - od.y, 0.0, 1.0)));
