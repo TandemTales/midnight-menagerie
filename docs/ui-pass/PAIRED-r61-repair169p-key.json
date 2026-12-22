@@ -1,0 +1,19 @@
+{
+ "source": "ev169p m0after (9917ac9c) / m0before (TIP 68cc1672)",
+ "SURVEY-room-heart-gallery": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-heart-heart": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-heart-memory": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-heart-stair": {
+  "new": "A",
+  "old": "B"
+ }
+}

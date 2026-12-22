@@ -7743,3 +7743,58 @@ Budget: wall 3180 -> 3210 slots, link +2.0% by the median **but +5.6% (standard 
 - **the green runs** a little "like a strip of trim" (judge 2; judges 1, 3 and 4 say garland); the slab in the lower right corner a "pasted patch" (judge 4).
 
 **Merged as `21dff294`** (one conflict in `game/src/fx/backdrop.js`, where the kennels' seats and the vinery's caps are two branches of one chain: both stay), and verified there: link-queue 104/0, room-mood 340/0, greenhouse 45/0, grounding PASS, steam-deck 6/0. The vinery is the branch's own picture but for 36 px (its known two-state spot by the plant stand is 35), palm and foyer 0 px, the conservatory its known 380 px flip, the Heart's hearth 0 px against the last tip, the hedge walk 86 px (its usual drift).
+
+## Repair 169p: the Heart's walls papered and panelled into every corner, its boards unlike one another, carved corners on its frames, the bench's shade under the bench (16-0 over four judges, net margin 32; merged)
+
+Brief: `C:/UILOOP/s22/BRIEF-169p.md`, from 169o's judges. Branch `ui/r61-repair169p`, seven commits on `68cc1672`, in the Heart's wall programs, its floor and memory bookcases in `game/src/fx/shaders/backdrop.js`, and the bench's pool in `game/src/fx/backdrop.js`. No new variant, no new noise tap.
+- **0, room in the budget (`6ba6f84a`):** portrait strokes, the hearth's upper register and the cornice computed four at a time; the paper no longer compiled into the memory room.
+- **A, the dark walls (`07c83e61`):** deep umber timber, an oxblood figure on the paper, lit bevels; the gallery's upper doors drawn shut with six panels.
+- **B, the frames (`3ac9521c`):** red and blue drawn back by what the grade's lens shifts them; carved corners and head-and-foot ornaments by hash.
+- **C, the floor (`87bafdd4`):** each board its own tone and hue, one in six worn, long grain.
+- **D, the library (`7f10dcb7`):** leaning books, a low stack, a globe or a box in 35 of 236 shelf bays.
+- **E, the bench (`9917ac9c`):** its pool turned under its own feet and capped.
+- **F, after the judging (`1da560fc`):** three judges found a lit red dot on the hearth's floor at 320, 659. C brought each board's new hue back to its own light by a quotient, and in a black seam that was over almost nothing. Capped at 2: the dot and a smaller one gone, no other pixel of the wing moved by more than 1 level. **Any hue change kept at its light by a quotient needs that cap.**
+
+Measured, TIP -> 169p (actors and motes off):
+- **Median RGB and share under 6:** gallery far paper 17,0,1 -> 36,13,5, 81 -> 0%; gallery upper far left 16,1,0 -> 25,9,3, 85 -> 3%; stair dado 21,1,1 -> 34,13,4, 57 -> 6%; the strip beside the column 12,0,0 -> 66,31,13, 99 -> 0%.
+- **Fringe px:** hearth 910 -> 514, stair 979 -> 590, memory 428 -> 331: cut, **not gone**.
+- **Dark marks on the far floor:** gallery 909 -> 828, hearth 536 -> 461, memory 630 -> 488, **stair 346 -> 366, not met** (the builder reads them as the canvas tooth on darker boards).
+- **Under the bench:** mean 33.5 -> 69.2, share under 6 10.8 -> 1.1%.
+- **My own pair check, whole rooms, share under 4:** gallery .043 -> .027, hearth .028 -> .009, stair .031 -> .009, memory .048 -> .042.
+- **Controls:** foyer, Nursery and Study 0 px.
+
+Link, two pooled runs of 18 rounds, medians: gallery -2.8%, floor 0%, stair +0.5% (paired round by round +4.4%), hearth -4.4%, memory +1.4%.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 32** (by 2 in every room from every judge). "The better versions draw something in every part of the wall that the worse ones leave black: damask, panel mouldings, door panels and framed corners" (judge 4).
+
+**Named next:**
+- **the floor is hot, by all four:** orange-red near boards, pale tan strips that read as light, too few butt joints near the eye; "grain, nail heads, worn edges and fewer full-length streaks" (judge 1).
+- **the damask is one flat strength, by all four:** "it is strongest in the corners that should be quietest" (judge 4); it runs through the hearth's panels and medallions, and its top edge is ragged (judges 1, 3 and 4).
+- **the ornaments are flat and too big, by all four:** "flat yellow clover shapes stuck on the rail" (judge 4); most frames still have none.
+- **the shelf globes** read as "coloured balls" (judge 4), "eggs" (judge 1).
+- **the props:** the urn's "row of green spikes" (judges 1 and 3), the shrouded statues lumpy (judges 2 and 3); the bench's shade a little faint (all four).
+
+**Merged as `9afbcb96`**, and verified there: link-queue 104/0, room-mood 340/0, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck 6/0. All four Heart rooms are exactly the branch's own capture after its dot fix (0 px), and the Nursery, the Study and the foyer are 0 px.
+
+## Repairs 165y and 165y2: the fountain court's statues in clipped, leafy arches, its finials round on their stems (165y lost 4-12 over four rooms; its fountain half alone, 165y2, 4-0, net margin 9; merged)
+
+**165y** (`C:/UILOOP/s22/BRIEF-165y.md`, branch `ui/r61-repair165y`, tip `eea397f5`, never merged) set out to part the hedges' bushes by their masses and to warm the lamp's patch. Four judges, all alike: the fountain NEW by 2, 2, 3 and 2; **the hedge room, the walk and the gate OLD, by 1 each, 0-12.** The far hedges lost on the brief's own words: the leaves in the shade were asked fewer and closer in tone, so the shade emptied, and the lamp's leaves fused: "flat mustard blotches above and empty near-black holes below" (judge 1). What was better in them: the warmth by the lamp and the bushes told apart at a distance. **Part masses by light laid on whole boughs, never by taking leaves or their contrast away.**
+
+**165y2** (branch `ui/r61-repair165y2`, four commits on `915552bd`, only `game/src/fx/shaders/backdrop.js`) keeps the fountain court's half:
+- **A (`01201a68`):** 165y's niches, boughs and wall leaf, for that court alone.
+- **B (`986e2fbf`):** the slanted smears: the leaf clusters' field was bent twice, by a slow wander and by 102's throw. The back hedge takes no throw now and a fifth of the wander.
+- **C (`d92fa6f6`):** the finials true circles on a visible stem, each lit as a sphere.
+- **D (`eed20c28`):** the niche rims' leaves from 6 to 16 px, each with its own tone, the hedge's sprays hanging over them.
+
+Measured: the statues' mean lightness 24-53 -> 50-75. The court's wall 3978 -> 3669 slots, link x0.960 over two pooled runs. Foyer, hedge, walk and gate 0 px.
+
+**Paired blind, unprimed, four judges: 4-0, net margin 9** (2, 2, 3, 2). "Each is a clear leaf-rimmed arch with a dark green hollow and a pale, whole statue in front of it" (judge 2). All four prefer the round finials by a little.
+
+**Named next:**
+- **the rims, by all four:** their leaves too bright and even, "like a string of beads" (judge 4); the hollow nearly plain (judges 1, 3 and 4).
+- **the crest at the left** bleached (all four: x 230-330), and a lone bright clump over the left lantern (judges 1, 2 and 3).
+- **the cypresses in the sky, by all four:** flat wavy cut-outs, one with a ruler-straight left side at about x 663.
+- **the bench's shade, by all four:** "a solid black ellipse detached from its feet" (judge 1).
+- **the statues:** blank faces (all four). **The hedge's foot** a black strip (judges 2, 3 and 4).
+
+**Merged as `e07fae57`**, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, grounding PASS, steam-deck 6/0. The fountain court is exactly the branch's own capture (0 px), the hedge room, the walk, the gate and the foyer are 0 px against the last tip, and the Heart's hearth is 0 px against 169p's verify.
