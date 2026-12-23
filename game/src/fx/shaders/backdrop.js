@@ -22746,6 +22746,13 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
    a fringe past each end. Where a repeat is under a few pixels it is its own
    mean, never a moire. Arithmetic only: no noise tap. */
 #define MM_RUND 0
+/* (round 61 repair 176: MM_LW176, the Lampworks' floor program -- the only
+   plain flagstone, MM_PAT 2, that no wing's own flags, floor or house names) */
+#define MM_LW176 0
+#if MM_CEIL == 0 && MM_PAT == 2 && MM_R25W == 0 && MM_FLAGK == 0 && MM_RUGK == 0 && MM_FLOORX == 0
+#undef MM_LW176
+#define MM_LW176 1
+#endif
 #if MM_CEIL == 0 && MM_R25W == 1
 #undef MM_RUND
 #define MM_RUND 1
@@ -26676,7 +26683,7 @@ void main(){
 #endif
     } else {
 #endif
-#if !(MM_FLAGK == 2 || MM_FLAGK == 3)
+#if !(MM_FLAGK == 2 || MM_FLAGK == 3 || MM_LW176 == 1)
     /* (round 61 repair 129b, the link budget: every crypt room's near floor
        is calm 0.90 -- the wing's nearFloor, which no kind overrides -- so its
        programs, MM_FLAGK 2 and 3, never take the plain flags and do not
@@ -28526,7 +28533,7 @@ void main(){
      floor's pattern is the lawn's, 11, so this runner (uPattern under 10.5)
      never runs in any room that program draws; dropped before it is
      translated, the same pixels) */
-#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3 && MM_R25W != 4
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3 && MM_R25W != 4 && MM_LW176 == 0   /* (repair 176 part 0, the link: no Lampworks room sets a runner, a rug, straw, litter, a door ajar, a sconce run or a moonlit court; every one is calm and clean) */
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -30027,7 +30034,7 @@ void main(){
      crawlspace's floor -- MM_RUGK 3 is theirs alone; the Kennels' palette
      alone sets straw and nothing sets litter, so both are 0 whenever it
      draws: pixel for pixel the same, paid toward 174 B's boards) */
-#if MM_RUGK != 3
+#if MM_RUGK != 3 && MM_LW176 == 0
   if (uStraw > 0.001 && uIsCeiling < 0.5) {
     float sRes = smoothstep(0.034, 0.012, mp);
     /* ROUND 34: AND HEAPED (both survey-5 judges: "the lower 55% is empty
@@ -30229,7 +30236,7 @@ void main(){
      round and its shadow under it; and spalled stone, a few lumps to a
      cluster, lit on top, dark at the foot. Drawn while a bone is two
      pixels across; past that the floor is as it was. */
-#if MM_RUGK != 3
+#if MM_RUGK != 3 && MM_LW176 == 0
   if (uLitter.z > 0.01 && uIsCeiling < 0.5) {
     vec2 lp = vWorld.xz - uLitter.xy;
     vec2 lq = abs(lp)/uLitter.zw;
@@ -30763,7 +30770,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
-#if MM_FLAGK != 4 && MM_FLAGK != 1 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#if MM_FLAGK != 4 && MM_FLAGK != 1 && MM_R25W != 4 && MM_LW176 == 0   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -31012,7 +31019,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_R25W != 4   /* (round 61 repair 171j buy-back 3, the link: in the churchyard's program the test below is 'false' -- the block left out whole, not translated to be thrown away) */
+#if MM_R25W != 4 && MM_LW176 == 0   /* (round 61 repair 171j buy-back 3, the link: in the churchyard's program the test below is 'false' -- the block left out whole, not translated to be thrown away) */
 #if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4 || (MM_PAT == 1 && MM_R25W == 2) || MM_FLAGK == 2   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 145 part 0: nor any ballroom room, undyed; repair 115 part 0: nor the catacomb or the chapel, MM_FLAGK 2) */
   if (false
 #else
@@ -32989,6 +32996,8 @@ void main(){
      as the line below made it, and the cloud it replaced is no longer
      worked out first: its three noise taps, as 127c bought the Bathhouse's) */
   smear = 0.825;
+#elif MM_LW176 == 1
+  smear = 0.825;   // (repair 176 part 0, the link: every Lampworks room is clean, nearFloor.clean 1)
 #else
   /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
      and laid to rest after -- the two arms of the choice each called it, and
@@ -33313,7 +33322,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13 && MM_LW176 == 0   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -33390,7 +33399,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13 && MM_LW176 == 0   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
   if (uIsCeiling < 0.5 && (MM_R25W == 4 || (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001))
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -45279,6 +45288,7 @@ float wgBnRod(vec2 p, vec2 a, vec2 b, float r, vec3 L3){
    shelf of glass along its head. The things on the top stand against that
    board, so each globe and chimney reads by its lit edge on dark wood.
    q in the drawing's nominal frame (1.60 to the quad), the top at 0.90. */
+#if MM_SH33 || MM_SH34   /* (round 61 repair 176, the link: only the Lampworks draws a bench) */
 float wgBnCrate(vec2 q){ return mmBox(q - vec2(-0.22, 0.355), vec2(0.27, 0.125), 0.006); }
 float wgBnReel(vec2 q){ return min(length(q - vec2(0.32, 0.335)) - 0.105, mmBox(q - vec2(0.32, 0.335), vec2(0.03, 0.118), 0.004)); }
 /* ROUND 39: CRATES OF LAMPS ON THE FLOOR (a bench dealt with seed > 40 is
@@ -45537,6 +45547,9 @@ float wgBnSD(vec2 q, float seed){
   rg = mix(1e3, rg, step(0.0, rx)*step(rx, 2.0));
   return min(d, rg);
 }
+#else
+float gLc135 = 0.0, gLcVs = 1.0;
+#endif
 
 /* ── 34 THE TELESCOPE ─────────────────────────────────────────────────── */
 /* the tube's own frame: t along it (0 at the trunnion), v across it */
