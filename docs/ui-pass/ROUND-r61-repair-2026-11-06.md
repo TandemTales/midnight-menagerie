@@ -7969,3 +7969,23 @@ Budget: wall 2852 -> 2896 slots, 27 -> 29 temps; floor 2474 -> 2038, 20 -> 16; p
 - the green lids flat, the pink cover loud (judges 1, 2 and 4).
 
 **Merged as `c295e846`**, no conflict, and verified there: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. All four rooms are the judged captures to the pixel, and the foyer is 0 px.
+
+## Repair 172: the dormitory's rocking horse a carved, painted dapple where it was a puppet of planks (4-0, by 12)
+
+Brief: `C:/UILOOP/s22/BRIEF-172.md`, from survey 57 (both weakest judges named the horse). From `4e22b2a3`; `wfHorse` in `shaders/backdrop.js` (shape 46, seed over 40). The Nursery's `wfHorseN` is untouched.
+- **First the link (`bf8943be`),** 0 px: the pendant's clouds reuse the grain already sampled; a standing lantern this wing never deals and the mirror's headstone line compiled out.
+- **A and B, the horse and its coat (`e32d736b`):** one body with arched neck, cheek, muzzle, ears, chest and haunch; four legs with knee or hock, cannon and hoof. Dapple cream over a plum underside, rubbed to wood at knees, muzzle and chest; the bottle-green rockers and a turned rail.
+- **C, the mane and tail (`3b2a4445`)** in locks. **D, the tack (`551eaeca`):** a buttoned red saddle on a fringed blue cloth, girth, stirrup on its leather, bridle and rein.
+
+Measured, TIP -> 172 (light): lit back 17 -> 138, neck 41 -> 102, near fore leg 11 -> 55, belly 15 -> 39, far fore leg 2 -> 9; the floor round the legs is 12-15. No construction ring is left inside the body. 4,955 px are darker than TIP by more than 8. The dormitory changed by 37k px, all in the horse's own box; bedroom, Nursery and foyer 0.
+
+Budget, the sleeping prop program, which stood at its 12 s line: 8105 -> 8034 slots, 33 temps both, **link 0.79** over 28 rounds (TIP against itself 0.999). The machine was loaded, so no quiet time was taken.
+
+**Paired blind, unprimed, four judges: 4-0, net margin 12,** by the most a judge can give, from all four. "Its silhouette is drawn as an animal and its surface carries painted detail that stands clear of the brown floor" (judge 4).
+
+**Named next, by all four unless said:**
+- **the far end of the dormitory falls to black** under the window and round the beds' feet: the room's weakest part now.
+- **the teddy bear** flat soft ovals beside the new horse, and the toy chest (judges 1, 2 and 3).
+- the horse's mane a comb of even strips, the tail a few stiff cords; the worn patch on the chest reads as a stain.
+
+**Merged as `de57934b`,** checked on that tip: dormitory and nursery as the branch drew them (0 px off by more than 8), foyer 43 (its known sliver). link-queue 104 variants / 0 failures, room-mood 340/0, sleeping-quarters 62/0, nursery 71/0, steam-deck 6/0. grounding timed out once on this tip while its first room loaded, before any position was checked; it passed on the branch and again on `706fe22f`, which holds this merge.

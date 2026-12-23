@@ -1,0 +1,7 @@
+{
+ "source": "ev172 m0after (551eaeca) / m0before (TIP 4e22b2a3)",
+ "SURVEY-room-sleeping-dormitory": {
+  "new": "B",
+  "old": "A"
+ }
+}

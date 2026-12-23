@@ -1,0 +1,15 @@
+SURVEY-room-sleeping-dormitory: B by 3 -- the rocking horse on the right is a properly drawn dapple-grey toy with shaped legs, hooves, an eye, a mane and a fringed saddle cloth, where A's is a dark brown assembly of planks and tubes with no readable eye, a blue slab on its nose and a detached horseshoe floating under its belly.
+
+### PATTERN
+The only thing separating the two versions is the rocking horse, and the better one wins on drawing: a true animal silhouette, light and dark modelling, and small painted details (dapples, bridle, stirrup, worn patches) that match the finish of the samples' companions. The worse one is built from visible primitives, with saw-toothed shading seams down the legs and mane, and its brown body sinks into the brown floor. What the better version most needs next: (1) the far end of the room, under the window and between the doors, falls to black, so the back floor and wainscot need drawn detail and light; (2) the left and right edges are weak, with the near-left bed cut by the frame into loose white pillow and roll shapes over black, and the trunk on the right sitting in a black hole; (3) the teddy and toy chest should be brought up to the new horse's level, since the teddy is a soft, low-contrast set of ovals with little fur or outline.
+
+## Per-region notes
+
+**SURVEY-room-sleeping-dormitory** (a pixel diff shows one differing region, about x 808-1185, y 280-562; the rest of the frame matches apart from imperceptible noise)
+
+- Horse's head and neck: B much better. It has ears, eye, nostril, red bridle and a tapered muzzle; A has a blunt paddle head with a flat blue-grey strip and no clear eye. Wrong with B: the eye is partly crossed by the bridle strap, so it reads small and slightly muddled at game size.
+- Mane and tail: B better. Separate locks replace A's stiff dark tubes with stair-stepped seams. Wrong with B: the locks are evenly spaced stripes with bare neck showing between them, more like a comb than hair, with jagged edges when enlarged; the tail is a few thin parallel strands.
+- Body, saddle and stirrup: B much better. Dapples, a red saddle, a blue fringed cloth and a stirrup hanging from its strap replace A's plain brown barrel, lumpy saddle and floating horseshoe. Wrong with B: the brown worn patch on the chest has a hard, blocky edge and reads as a stuck-on scrap.
+- Legs and hooves: B much better. Jointed legs end in hooves on the rocker, with the far pair darker for depth; A has straight planks with visible joint circles and zigzag shading. Wrong with B: the far legs are a flat purple-grey and rather thin.
+- Rocker: B better. It is brighter green with gold lining, bosses and a turned red stretcher, and it is fully legible; A's is dim. Wrong with B: it is seen almost flat side-on, so the second runner hardly reads, and the contact shadow beneath is faint against the dark boards.
+- Separation from the background: B better. The pale body stands clear of the floor, quilts and trunk, while A merges with them. Wrong with B: the head still overlaps the busy quilt and washstand, and the horse is now the brightest thing on the right, a little cleaner than the props around it.
