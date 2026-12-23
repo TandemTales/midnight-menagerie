@@ -1,0 +1,15 @@
+{
+ "source": "ev173 m0after (813920c7) / m0before (TIP 4e22b2a3)",
+ "SURVEY-room-foyer-parlor": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-foyer-gallery": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-foyer-stair": {
+  "new": "B",
+  "old": "A"
+ }
+}

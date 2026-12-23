@@ -7989,3 +7989,36 @@ Budget, the sleeping prop program, which stood at its 12 s line: 8105 -> 8034 sl
 - the horse's mane a comb of even strips, the tail a few stiff cords; the worn patch on the chest reads as a stain.
 
 **Merged as `de57934b`,** checked on that tip: dormitory and nursery as the branch drew them (0 px off by more than 8), foyer 43 (its known sliver). link-queue 104 variants / 0 failures, room-mood 340/0, sleeping-quarters 62/0, nursery 71/0, steam-deck 6/0. grounding timed out once on this tip while its first room loaded, before any position was checked; it passed on the branch and again on `706fe22f`, which holds this merge.
+
+## Repair 173: the foyer's hearth in carved stone with a fire in it, its furniture solid (12-0, by 20)
+
+Brief: `C:/UILOOP/s22/BRIEF-173.md`, from survey 57 (one weakest judge put the foyer last for its hearth; its cabinet and clock see-through). From `4e22b2a3`; `shaders/backdrop.js` only.
+- **Link groundwork (`e61cdc11`).**
+- **A, the furniture (`72df6e45`):** the cause was the prop shader's last line, which takes up to 30% of a prop's cover away with the haze, so the wall showed through what stood far off. In the foyer the haze greys a piece and never thins it, and the clock and vitrine take a third of it.
+- **B, the fire (`ca45c62b`):** a sooted brick firebox, fireback, dogs, logs and three ranks of flame, for a relief in the wall's own colour.
+- **C, the stone (`74c8efb0`):** pale limestone, fluted jambs, voussoirs, a carved tablet, dentils. **D, the mantel (`086fdab7`):** a clock, two candelabra, two green urns, for outlines the wall showed through.
+- **E, the doorcases (`24c1934d`):** their steps came from normals taken over 2x2 pixels; drawn by true distance now.
+- **F, the centre hangings (`813920c7`):** folds in two reds.
+
+Measured, TIP -> 173:
+- **How much of the wall comes through the cabinet:** about 27% -> none (the bare wall brightened by a fixed step moved it 40.3 levels, now 0.05).
+- **Left pediment off its line:** 1.35 / 1.20 px -> 0.13 / 0.18; its steps 13 / 8 -> 0.
+- **Firebox:** median light 54.8 -> 6.2 with the fire's peak at 251. 6,325 px there are darker by more than 8: a firebox is dark behind a fire.
+- **Changed:** parlor 62k px, gallery 15k, stair 8k, all above the floor. Study 0.
+
+Budget: parlour wall 4249 -> 4201 slots, 43 -> 42 temps, link 1.029 and 0.920 in two runs (TIP against itself 0.968 and 0.937). Foyer prop 7104 -> 7111 slots, 35 temps both, link 1.128 over 7 rounds (TIP against itself 1.039): **not shown to be level,** on a loaded machine where TIP itself took 38 s. Accepted for 7 slots; to be timed on a quiet machine.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 20** (parlor by 3, gallery and stair by 1, from every judge). "The better versions draw objects as whole, opaque things with their own material" (judge 2).
+
+**Named next, by all four unless said:**
+- **the gallery's arches, fanlights and roundels** and the rail under the stair's landing: jagged broken dashes, where the parlor's doorcases are clean now (the same 2x2 normals, by the look of it).
+- **the black band across the gallery's middle floor** and the black at the far furniture's feet.
+- **the fire** throws no light on its hearth, and its flames are separate teardrops. (New floor pools are ruled out: the stone's inner edges and the hearthstone can carry it.)
+- the chandelier hangs over the left urn and the right pediment.
+- the gallery's corner cabinets flat blue panels; its near bust a block (judges 1, 2 and 3).
+
+**For every other wing:** the same line still thins far props past about 12 m, all but the passages' cases, the Heart's cabinets and the graveyard's stones. That is one round of its own, once the rounds now building have merged.
+
+**The foyer is every round's control: its reference changes here.** From this merge on it is `D:/UILOOP/s22out/ev173/m0tip-foyer-parlor.png`.
+
+**Merged as `706fe22f`,** checked on that tip: parlor, gallery and stair as the branch drew them (0 px off by more than 8). link-queue 104 variants / 0 failures, room-mood 340/0, foyer 66/0, study-library 50/0, foyer-presentation exit 0, grounding PASS, steam-deck 6/0.
