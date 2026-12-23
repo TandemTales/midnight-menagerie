@@ -1740,6 +1740,69 @@ vec3 pfHearth173(vec3 col, vec2 f, vec3 ir, float p){
     c = mix(c, rc, rv);
     col = mix(col, c, cv173(bo, p));
   }
+  /* WHAT STANDS ON THE SHELF, each in its own stuff and solid: painted over
+     the wall, the terms and the frame's foot. g: x, and y over the shelf. No branch round
+     each: it is nothing away from itself, and the program links quicker. */
+  if (f.y > 2.03) {
+    vec2 g = vec2(f.x, f.y - 2.044);
+    vec3 il = ir*0.62 + vec3(0.30, 0.22, 0.13)*uGain;            // (the lamps' light, and their own candles')
+    const vec3 BR = vec3(0.300, 0.176, 0.058), WD = vec3(0.092, 0.036, 0.018);
+    /* THE BRACKET CLOCK: a walnut case with an arched head on a stepped
+       base, brass at its feet and its finial, a cream dial in a brass bezel */
+    {
+      float cd = min(bx173(g - vec2(0.0, 0.250), vec2(0.205, 0.190)), length(g - vec2(0.0, 0.420)) - 0.205);
+      cd = min(cd, bx173(g - vec2(0.0, 0.042), vec2(0.262, 0.042)));
+      float ux = g.x/0.205;
+      vec3 c = WD*(1.0 - 0.38*ux)*(1.0 + 0.16*sin(g.y*70.0 + 3.0*sin(g.x*19.0)));
+      c *= 1.0 + 1.1*clamp(1.8 + cd/p, 0.0, 1.0)*step(g.x*0.6, g.y - 0.38);            // (the arris to the lamps)
+      c = mix(c, BR*max(1.35 - 1.6*ux, 0.22), max(cv173(abs(g.y - 0.088) - 0.012, p), cv173(bx173(vec2(abs(g.x) - 0.225, g.y - 0.022), vec2(0.036, 0.026)), p)));
+      vec2 dq = g - vec2(0.0, 0.400);
+      float dr = length(dq);
+      c = mix(c, BR*(1.30 + 5.0*dot(dq, vec2(-0.6, 0.8))), cv173(dr - 0.166, p));
+      c = mix(c, vec3(0.54, 0.47, 0.33)*(1.0 + 1.1*dot(dq, vec2(-0.6, 0.8))), cv173(dr - 0.134, p));
+      float tm, hn = min(sg173(dq, vec2(0.0), vec2(0.022, 0.092), tm), sg173(dq, vec2(0.0), vec2(-0.062, 0.022), tm)) - 0.009;
+      float hr = max(abs(max(abs(dq.x), abs(dq.y)) - 0.112) - 0.010, min(abs(dq.x), abs(dq.y)) - 0.008);   // (its quarters)
+      c = mix(c, vec3(0.030, 0.018, 0.014), cv173(min(hn, hr), p));
+      c = mix(c, BR*1.2, cv173(bx173(g - vec2(0.0, 0.165), vec2(0.085, 0.016)), p));    // (a brass mount under it)
+      col = mix(col, c*il, cv173(cd, p));
+      col = mix(col, BR*max(1.6 - 26.0*g.x, 0.25)*il, cv173(min(length(g - vec2(0.0, 0.672)) - 0.036, bx173(g - vec2(0.0, 0.630), vec2(0.022, 0.014))), p));
+    }
+    /* TWO CANDELABRA of three lights: a stepped foot, a knopped stem, the
+       arms swept up from it, a pan and an ivory candle on each */
+    float kx = ax - 0.93, ka = abs(kx);
+    {
+      float kd = min(bx173(vec2(kx, g.y - 0.022), vec2(0.098, 0.022)), bx173(vec2(kx, g.y - 0.060), vec2(0.056, 0.022)));
+      kd = min(kd, bx173(vec2(kx, g.y - 0.220), vec2(0.021, 0.170)));
+      kd = min(kd, (length(vec2(kx, g.y - 0.180)/vec2(0.046, 0.036)) - 1.0)*0.036);
+      kd = min(kd, max(abs(length(vec2(ka, (g.y - 0.375)*1.25)) - 0.180) - 0.020, g.y - 0.375));   // (the arms' sweep)
+      float kc = ka < 0.09 ? kx : ka - 0.180, ky = ka < 0.09 ? 0.440 : 0.375;
+      kd = min(kd, bx173(vec2(kc, g.y - ky), vec2(0.044, 0.015)));
+      vec3 c = BR*(1.35 - 1.17*smoothstep(-0.040, 0.022, kx*sg - 0.18*sign(kx*sg)*step(0.09, ka)));
+      c *= 1.0 + 0.9*clamp(1.0 - abs(kx*sg + 0.010)/p, 0.0, 1.0);
+      col = mix(col, c*il, cv173(kd, p));
+      float wx = bx173(vec2(kc, g.y - ky - 0.085), vec2(0.021, 0.070));
+      col = mix(col, vec3(0.50, 0.37, 0.20)*il*(0.95 - 24.0*kc*(ka < 0.09 ? sg : sign(kx)*sg)), cv173(wx, p));
+      vec2 fq = vec2(kc, g.y - ky - 0.195);
+      float fd = (length(fq/vec2(0.020, fq.y > 0.0 ? 0.062 : 0.036)) - 1.0)*0.020;
+      col = mix(col, mix(vec3(1.00, 0.46, 0.10), vec3(1.00, 0.86, 0.50), cv173(fd + 0.010, p))*uGain*0.62, cv173(fd, p));
+    }
+    /* TWO GLAZED URNS, a deep peacock blue: foot, belly, neck and lip, two
+       gilt bands, two gilt handles; a window's highlight on the shoulder,
+       the core of the shadow down the far side */
+    vec2 uq = vec2((ax - 1.62)*sg, g.y);
+    {
+      float ub = (length((uq - vec2(0.0, 0.245))/vec2(0.150, 0.165)) - 1.0)*0.150;
+      ub = min(ub, max(abs(uq.x) - 0.062 - 0.9*max(uq.y - 0.400, 0.0), abs(uq.y - 0.415) - 0.065));
+      ub = min(ub, max(abs(uq.x) - 0.050 - 1.1*max(0.075 - uq.y, 0.0), abs(uq.y - 0.055) - 0.055));
+      float uh = abs(length((vec2(abs(uq.x) - 0.135, uq.y - 0.335))/vec2(1.0, 1.25)) - 0.062) - 0.013;
+      float uu = uq.x/0.150;
+      col = mix(col, BR*max(1.30 - 0.8*uu, 0.35)*il, cv173(uh, p));
+      vec3 c = vec3(0.030, 0.088, 0.118)*(1.25 - 0.75*smoothstep(-0.55, 0.45, uu) + 0.26*smoothstep(0.55, 1.0, uu));
+      c = mix(c, BR*(1.45 - 1.1*uu), max(max(cv173(abs(uq.y - 0.355) - 0.013, p), cv173(abs(uq.y - 0.466) - 0.014, p)), cv173(uq.y - 0.026, p)));
+      c += vec3(0.42, 0.44, 0.42)*cv173((length((uq - vec2(-0.062, 0.285))/vec2(0.024, 0.052)) - 1.0)*0.024, p);
+      col = mix(col, c*il, cv173(ub, p));
+    }
+  }
   return col;
 }
 #endif
@@ -1785,27 +1848,8 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   float shelf = mmSolid(mmBox(vec2(f.x, f.y - 1.97), vec2(2.02, 0.07), 0.01));
   s += shelf*1.00;
   s += mmBand(f.y, 1.875, 1.90)*step(fax, 1.86)*0.45;
-  /* WHAT STANDS ON IT: a bracket clock with its dial, and a three-light
-     candelabrum and an urn each side */
-  const float G = 2.04;
-  float clk = min(mmBox(vec2(f.x, f.y - G - 0.20), vec2(0.17, 0.20), 0.02),
-                  mmCircle(vec2(f.x, f.y - G - 0.40), 0.17));
-  s += mmSolid(clk)*0.78;
-  s -= (1.0 - smoothstep(0.012, 0.030, abs(mmCircle(vec2(f.x, f.y - G - 0.30), 0.095))))*0.38;
-  s += mmSolid(mmBox(vec2(f.x, f.y - G - 0.61), vec2(0.022, 0.05), 0.01))*0.60;
-  float kx = fax - 0.95;
-  float kc = kx - clamp(floor(kx/0.16 + 0.5), -1.0, 1.0)*0.16;
-  float cand = min(mmBox(vec2(kx, f.y - G - 0.03), vec2(0.075, 0.03), 0.01),
-                   mmBox(vec2(kx, f.y - G - 0.20), vec2(0.018, 0.17), 0.0));
-  cand = min(cand, mmBox(vec2(kx, f.y - G - 0.37), vec2(0.17, 0.016), 0.01));
-  cand = min(cand, mmBox(vec2(kc, f.y - G - 0.46), vec2(0.016, 0.08), 0.0));
-  s += mmSolid(cand)*0.70;
-  float ux = fax - 1.64;
-  float urn = min(mmCircle(vec2(ux, (f.y - G - 0.20)*0.86), 0.11),
-                  mmBox(vec2(ux, f.y - G - 0.045), vec2(0.06, 0.045), 0.01));
-  urn = min(urn, mmBox(vec2(ux, f.y - G - 0.33), vec2(0.045, 0.045), 0.01));
-  urn = min(urn, mmCircle(vec2(ux, f.y - G - 0.41), 0.035));
-  s += mmSolid(urn)*0.70;
+  /* (round 61 repair 173 D: what stands on it is painted in main(),
+     pfHearth173: relief alone, each thing was its outline and the wall) */
   /* THE OVERMANTEL, in u -- q lifted to the new shelf: a portrait in a heavy
      frame between two fluted terms, an entablature, and a broken pediment
      with a cartouche in the break. The sitter is a pale face over a dark coat,
