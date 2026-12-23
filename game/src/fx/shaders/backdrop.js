@@ -19460,7 +19460,14 @@ void main(){
          are still drawn from the ground as it was (gr168), and a pixel the
          thread half covers takes the cloth's change only as its fourth power,
          so the gold is not dimmed. */
-      col *= mix(vec3(1.0), vec3(2.40, 0.44, 0.86)*(1.0 + 0.075*cos(gWP168.x*14.0 + 1.1*gWS168)), gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
+      /* ROUND 61 REPAIR 173 F: THE CLOTH RICHER. Survey 57's paired judges:
+         "a hot, flat red that pulls the eye from the fireplace". The same
+         slow folds, each now two colours of one dye: a crest a step lighter
+         and a trough a deep blood red, its green and blue held back most, the
+         two either side of 168k's crimson, whose mean light the cloth keeps;
+         and they wander a little down the hanging, as cloth on a rod does. */
+      float fo173 = cos(gWP168.x*15.0 + 1.1*gWS168 + 0.55*sin(gWP168.y*1.7 + 2.0*gWS168));
+      col *= mix(vec3(1.0), vec3(2.40, 0.44, 0.86) + vec3(0.62, 0.20, 0.40)*fo173, gW168*gWF168*clamp((-0.185 - gWD168)/pw168 + 0.5, 0.0, 1.0)*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4))*(1.0 - dmF168/max(dmG168, 1e-4)));
       col = mix(col, gr168*fg168*vec3(2.75, 2.45, 1.95), clamp(1.80*le168, 0.0, 1.0));
       col = mix(col, gr168*vec3(0.30, 0.22, 0.21), clamp(1.50*kl168, 0.0, 1.0));
     }
