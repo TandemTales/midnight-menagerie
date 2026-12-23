@@ -299,6 +299,23 @@ precision highp float;
 #ifndef MM_P168
 #define MM_P168 0
 #endif
+/* ROUND 61 REPAIR 178: THE GALLERY'S OWN WALL (program 1, MM_R25W 1, the
+   arcade, subject 19) and THE STAIR'S (program 0, subject 1): what repair 178
+   draws on them is guarded by these. No new variant. */
+#if defined(MM_SUBJ)
+#if MM_ROOMS == 1 && MM_R25W == 1 && MM_SUBJ == 19
+#define MM_G178 1
+#endif
+#if MM_ROOMS == 0 && MM_R25W == 1 && MM_SUBJ == 1
+#define MM_S178 1
+#endif
+#endif
+#ifndef MM_G178
+#define MM_G178 0
+#endif
+#ifndef MM_S178
+#define MM_S178 0
+#endif
 /* ROUND 61 REPAIR 167b C: the garden kept clear of the vinery's festoons,
    in the vinery's program alone (subject 23: see wallH). No new variant. */
 #if defined(MM_SUBJ)
@@ -1889,6 +1906,136 @@ vec3 pfDoor173(vec3 col, vec2 d, float a, float sd, vec3 ir, float p, vec3 t3){
   float pt = mix(0.76, (1.14 + 2.6*dot(rv, vec2(-0.6, 0.8)))*(1.0 - 0.34*clamp(1.3 - abs(pr - 0.062)/p, 0.0, 1.0)), cv173(pr - 0.092, p));
   pt = mix(mix(pt, 0.32, cv173(rk - 0.150, p)), side*mix(0.98, 1.42, cv173(rk - 0.040, p)), cv173(rk - 0.120, p));
   return mix(col, ir*vec3(0.184, 0.143, 0.112)*mix(t173, pt, pc), max(t3.y, pc)*clamp(a/p + 0.5, 0.0, 1.0));
+}
+#endif
+
+#if MM_G178 || MM_S178
+/* ROUND 61 REPAIR 178: STONE DRAWN BY ITS OWN DISTANCE, in the Foyer's
+   gallery and under its stair's landing. Repair 173 found why the parlour's
+   doorcases stepped -- the relief's light was read out of 2x2 quads -- and
+   the arcade and the landing were drawn the same way. Here every member is
+   laid by the share of the pixel it covers, and p is the pixel in metres of
+   wall along each axis, so a line holds on a side wall seen edge on.
+   Arithmetic and hashes: no noise tap. */
+float cv178(float d, float p){ return clamp(0.5 - d/p, 0.0, 1.0); }
+/* a run of squared members over the light r already there: B is x (from the
+   middle, one of a pair mirrored about it; 0 on the axis), y, half width,
+   half height, and yc measured from the ceiling for the members that hang
+   from it (y under 0); T its light, under 0 for one sunk in the face. Each
+   has a lit arris to the left and along the top and a shaded one to the
+   right and under, the other way about in a sunk one */
+float bx178(vec4 B, float T, vec2 v, vec2 p, float r){
+  vec2 u = vec2(v.x - B.x*(v.x < 0.0 ? -1.0 : 1.0), v.y - B.y), e = B.zw - abs(u), n = clamp(max(vec2(1.4), 0.022/p) + 0.5 - e/p, 0.0, 1.0);
+  u = clamp(0.5 + u*sign(T)/p, 0.0, 1.0);   // (which side of its middle, over a pixel: a member two pixels deep has its light and its shade share one)
+  float l = max((1.0 - u.x)*n.x, u.y*n.y), s = max(u.x*n.x, (1.0 - u.y)*n.y);
+  e = e/p + 0.5;
+  return mix(r, abs(T)*(1.0 + 0.42*l - 0.58*s*(1.0 - l)), clamp(min(e.x, e.y), 0.0, 1.0));
+}
+#endif
+#if MM_G178
+/* THE ARCADE'S SQUARED MEMBERS, by where they stand: 0 the piers, 5 a door,
+   10 a niche's pedestal, 14 the entablature and the balustrade, 23 the
+   storey over it. One loop, read by index */
+const vec4 GB178[33] = vec4[33](
+  vec4(1.35, 0.160, 0.415, 0.160), vec4(1.35, 1.060, 0.235, 0.740), vec4(1.35, 1.060, 0.125, 0.600), vec4(1.35, 1.845, 0.385, 0.035), vec4(1.35, 1.945, 0.425, 0.065),
+  vec4(0.475, 0.430, 0.300, 0.210), vec4(0.475, 1.060, 0.300, 0.330), vec4(0.475, 1.640, 0.300, 0.150), vec4(0.0, 0.980, 0.022, 0.900), vec4(0.0, 1.945, 1.000, 0.060),
+  vec4(0.0, 0.660, 0.240, 0.520), vec4(0.0, 0.660, 0.140, 0.400), vec4(0.0, 1.210, 0.300, 0.050), vec4(0.0, 0.150, 0.300, 0.060),
+  vec4(0.0, 3.275, 9.0, 0.050), vec4(0.0, 3.600, 9.0, 0.055), vec4(0.0, 3.700, 9.0, 0.060), vec4(0.0, 3.785, 9.0, 0.040), vec4(0.0, 3.880, 9.0, 0.065),
+  vec4(1.35, 4.310, 0.225, 0.500), vec4(1.35, 4.290, 0.120, 0.330), vec4(0.0, 4.690, 9.0, 0.040), vec4(0.0, 4.785, 9.0, 0.065),
+  vec4(1.35, -2.500, 0.180, 2.000), vec4(0.0, 6.050, 0.660, 1.070), vec4(0.0, 5.990, 0.545, 1.010), vec4(0.265, 5.390, 0.165, 0.220), vec4(0.265, 5.980, 0.165, 0.220), vec4(0.265, 6.570, 0.165, 0.220),
+  vec4(0.0, 7.160, 0.800, 0.085), vec4(0.0, -0.540, 9.0, 0.280), vec4(0.0, -0.190, 9.0, 0.110), vec4(0.0, 0.060, 9.0, 0.160));
+const float GT178[33] = float[33](1.00, 1.10, -0.92, 0.50, 1.20,  -0.50, -0.50, -0.50, 0.24, 1.05,  1.32, -1.16, 1.42, 1.26,
+  1.12, 0.46, 1.06, 1.28, 1.00, 1.06, -0.86, 0.50, 1.20,  1.10, 1.06, 0.62, -0.55, -0.55, -0.55, 1.16, 0.86, 1.00, 1.20);
+vec4 gJ178 = vec4(1.0);   // (q's own change across a pixel, x then y, each along the row and down the frame)
+float gP178 = 0.0;        // (how much of the pixel is the storey's picture, which keeps its own light)
+vec3 pfArc178(vec3 col, vec2 q, vec2 p){
+  float cx = q.x - uSize.x*0.5 - uSubjX, bi = floor(cx/2.70 + 0.5), bx = cx - bi*2.70, k = abs(bi), ex = bx - (bx < 0.0 ? -1.35 : 1.35);
+  float door = step(abs(abs(k - 2.0) - 1.0), 0.5);
+  vec2 v = vec2(bx, q.y);
+  float t = 1.0, wd = 0.0, gl = 0.0;   // (its light over the plain stone's; how much of it is a door's wood, and how much a pane)
+  int i0 = 14, n = 9;
+  if (q.y < 3.225) {
+    /* THE ARCH: a its opening's own distance, one curve at every pixel, pa the
+       pixel along it, nl which way its edge looks from the lamps */
+    vec2 rq = vec2(bx, max(q.y - 1.95, 0.0));
+    float r = max(length(rq), 1e-4), a = r - 1.0, up = step(1.95, q.y);
+    vec2 nr = rq/r;
+    float pa = max(length(nr.x*gJ178.xy + nr.y*gJ178.zw), 1e-4), pt = max(length(nr.y*gJ178.xy - nr.x*gJ178.zw), 1e-4), nl = dot(nr, vec2(-0.45, 0.89));
+    /* the face in courses; a moulded archivolt over the arch -- a bead, a
+       hollow, a face and a lit fillet over its own cool under-edge */
+    t = 1.0 - 0.26*clamp(1.4 - (0.5 - abs(fract(q.y/0.405) - 0.5))*0.405/p.y, 0.0, 1.0);
+    float at = mix(0.60, 1.34 + 0.34*nl, cv178(a - 0.205, pa));
+    at = mix(at, 0.98 + 0.20*nl, cv178(a - 0.160, pa));
+    at = mix(at, 0.44, cv178(a - 0.088, pa));
+    at = mix(at, 1.22 + 0.30*nl, cv178(a - 0.052, pa));
+    t = mix(t, at, up*cv178(a - 0.240, pa));
+    /* the roundel between two arches: a ring, a hollow, a dish and a boss */
+    vec2 ro = vec2(ex, q.y - 2.745);
+    float rr = max(length(ro), 1e-4), pr = max(length(ro.x*gJ178.xy + ro.y*gJ178.zw)/rr, 1e-4), rl = dot(ro, vec2(-0.6, 0.8))/rr;
+    float rt = mix(1.22 + 0.42*rl, 0.42, cv178(rr - 0.150, pr));
+    rt = mix(rt, 0.92 - 0.34*rl, cv178(rr - 0.120, pr));
+    rt = mix(rt, 1.18 + 7.0*rl*rr, cv178(rr - 0.066, pr));
+    t = mix(t, rt, cv178(rr - 0.195, pr));
+    /* WHAT THE BAY HOLDS */
+    float ti = 0.5, fr = r, an = atan(rq.x, rq.y + 1e-4)/0.3927 + 0.5, rb = abs(fract(an) - 0.5);   // (rb 0 on a rib, 0.5 between two)
+    if (door > 0.5) {
+      /* a fanlight: dark blue panes, each at its own lean, and thin tapered
+         bars from a hub to the rim; two panelled leaves under it */
+      ti = mix(0.62, 0.17 + 0.13*mmHash11(floor(an + 0.5) + bi*7.0 + 3.0) + 0.10*(1.0 - rb*2.0), up);
+      float br = cv178(rb*0.3927*fr - max(0.027 - 0.013*fr, 0.48*pt), pt);
+      ti = mix(ti, 1.02 + 0.22*nl, up*br);
+      gl = up*(1.0 - br)*cv178(0.285 - fr, pa)*cv178(a + 0.062, pa);
+      ti = mix(ti, 0.52, up*cv178(fr - 0.285, pa));
+      ti = mix(ti, 1.20 + 0.9*nl*fr, up*cv178(fr - 0.240, pa));
+      ti = mix(1.02 - 0.16*nr.x, ti, cv178(a + 0.062, pa));
+      wd = cv178(a + 0.062, pa)*(1.0 - up);
+    } else {
+      /* a niche: its hollow's far side to the light, a shell in its head */
+      ti = 0.44 + 0.30*smoothstep(-0.9, 0.9, bx);
+      ti *= 1.0 + up*(0.62*rb - 0.20)*1.3*smoothstep(0.16, 0.40, fr)*clamp(0.3927*fr/pt - 1.6, 0.0, 1.0);
+      ti = mix(0.66 + 0.40*nr.x, ti, cv178(a + 0.075, pa));
+      /* and its bust: a plinth, shoulders in a cloak, a neck, and a head in
+         profile or full face with its brow, nose, chin and hair */
+      float hs = mmHash11(bi*7.13 + uSeed*0.37), f = hs < 0.36 ? -1.0 : (hs < 0.62 ? 0.0 : 1.0), pb = max(p.x, p.y);
+      vec2 h = vec2(bx, q.y - 1.80), h1 = vec2(f*h.x, h.y);
+      float ch = min(mmBox(vec2(bx, q.y - 1.315), vec2(0.075, 0.055), 0.0), max(mmBox(vec2(bx, q.y - 1.47), vec2(0.245, 0.12), 0.09), length(vec2(bx, q.y - 1.73)) - 0.41));
+      ch = min(ch, mmBox(vec2(bx, q.y - 1.62), vec2(0.056, 0.07), 0.0));
+      float hd = (length(vec2((h1.x + 0.016)/0.104, (h.y - 0.016)/0.128)) - 1.0)*0.104;
+      vec2 na = h1 - vec2(0.080, 0.026), nb = vec2(0.030, -0.052);
+      hd = min(hd, abs(f)*min(length(na - nb*clamp(dot(na, nb)*276.0, 0.0, 1.0)) - 0.014, length(h1 - vec2(0.066, -0.088)) - 0.030) + (1.0 - abs(f)));
+      float tb = 1.24 + 1.5*bx*-1.0 + 1.2*(q.y - 1.50) - 0.34*clamp(1.3 - abs(bx*0.5 + (q.y - 1.47))/pb, 0.0, 1.0)*step(q.y, 1.57);
+      float ex = f == 0.0 ? abs(h.x) - 0.040 : h1.x - 0.050;
+      float tq = 1.42 + clamp(dot(h, vec2(-3.4, 3.8)), -0.5, 0.5);
+      tq *= 1.0 - 0.42*max(step(h1.x, -0.02)*step(-0.02, h.y)*abs(f), step(0.066, h.y));
+      tq *= 1.0 - 0.62*cv178(max(abs(ex) - 0.026, abs(h.y - 0.012) - 0.015), pb) - 0.40*cv178(max(abs(h.x - f*0.05) - 0.030, abs(h.y + 0.070) - 0.007), pb);
+      ti = mix(mix(ti, tb, cv178(ch, pb)), tq, cv178(hd, pb));
+    }
+    t = mix(t, ti, cv178(a, pa));
+    /* the keystone, in three facets */
+    float kw = 0.105 + (q.y - 2.90)*0.17, ky = abs(q.y - 3.025) - 0.185, kf = bx/kw;
+    t = mix(t, 1.16 + 0.26*step(kf, -0.45) - 0.44*step(0.45, kf) + 0.24*clamp(1.6 + ky/p.y, 0.0, 1.0)*step(3.0, q.y), cv178(max((abs(bx) - kw)/p.x, ky/p.y), 1.0));
+    bool pier = abs(bx) > 0.925;
+    i0 = pier ? 0 : (door > 0.5 ? 5 : 10);
+    n = pier ? 5 : (door > 0.5 ? 5 : (k < 0.5 ? 0 : 4));
+  } else if (q.y < 4.85) {
+    /* THE ENTABLATURE: a plain frieze and its dentils; and over it a turned
+       balustrade against the dark of the walk behind */
+    t = 0.92;
+    float lb = clamp(0.150/p.x - 0.9, 0.0, 1.0), bl = (fract(bx/0.270 + 0.5) - 0.5)*0.270, by = clamp((q.y - 3.945)/0.705, 0.0, 1.0);
+    float bw = 0.034 + 0.034*exp(-34.0*(by - 0.30)*(by - 0.30)) + 0.030*step(abs(by - 0.5), 0.5)*(1.0 - smoothstep(0.02, 0.07, min(by, 1.0 - by)));
+    if (q.y > 3.80) t = mix(0.17, mix(0.52, mix(0.17, 1.10 - 6.5*bl, cv178(abs(bl) - bw, p.x)), lb), 1.0);
+  } else {
+    i0 = 23; n = 10;
+  }
+  for (int i = 0; i < n + int(min(uGain, 0.0)); i++) {
+    vec4 B = GB178[i0 + i];
+    if (i0 + i > 23 && i0 + i < 30 && door < 0.5) continue;
+    t = bx178(B, GT178[i0 + i], vec2(bx, B.y < 0.0 || i0 + i == 32 ? q.y - uCeil : q.y), p, t);
+  }
+  /* the hollows turn to the night's blue and the lit members keep the lamp;
+     the doors are oak, the panes the dark outside */
+  col *= t*mix(mix(vec3(0.70, 0.86, 1.34), vec3(1.05, 1.0, 0.93), smoothstep(0.20, 1.0, t)), vec3(1.38, 0.92, 0.66), wd);
+  return col + gl*vec3(0.0030, 0.0075, 0.0200);
 }
 #endif
 
@@ -5083,6 +5230,24 @@ float subjectH(vec2 q, float far, out float occ){
        -- so sid is 19 on every wall it draws and the chimneypiece was never
        called in it: compiled out, pixel for pixel the same) */
     s = subjArcade(q, cx, dqm, occ);
+#elif MM_G178
+    /* (round 61 repair 178 A: the Foyer's gallery is painted in main(),
+       pfArc178: here what it is made of, what it covers of the hall's paper
+       and the pictures between its upper doors) */
+    float bi = floor(cx/2.70 + 0.5), bx = cx - bi*2.70, k = abs(bi);
+    float door = step(abs(abs(k - 2.0) - 1.0), 0.5);
+    float upw = step(4.84, q.y)*step(q.y, uCeil - 0.25);
+    float pil = cv178(1.17 - abs(bx), gAAx);
+    vec2 gfp = vec2(bx, q.y - 6.05);
+    float gFr = step(0.5, mod(k, 2.0))*upw*(1.0 - door), gd = mmBox(gfp, vec2(0.62, 0.80), 0.01);
+    float gCan = gFr*cv178(gd + 0.11, gAAx), gR = gFr*cv178(gd, gAAx) - gCan;
+    ptAsk(gfp, vec2(0.51, 0.69), bi*2.9 + uSeed*1.7, vec2(-1.0), gCan);
+    gCol = vec3(0.42, 0.305, 0.115)*max(1.3 - 0.8*abs(gd + 0.055)/0.055, 0.0);
+    gColAmt = max(gR, gCan);
+    gBare = gCan;
+    gP178 = gCan + gR;
+    occ = max(max(cv178(q.y - 4.85, gAAy), upw*max(pil, gP178)), max(cv178(uCeil - 0.82 - q.y, gAAy), upw*door*cv178(max(abs(bx) - 0.66, q.y - 7.12), gAAx)));
+    gTint = 0.50*occ*(1.0 - gP178);
 #else
     if (sid < 18.5) s = subjChimney(q, cx, ax, occ);
     else            s = subjArcade(q, cx, dqm, occ);
@@ -15853,6 +16018,10 @@ float wallH(vec2 q, out float occ){
 #endif
   float sub = subjectH(q, uFar, occ);
   float clear = 1.0 - occ;
+#if MM_G178
+  gPen = 1.0;
+  return h + mix(-0.15, 0.30, occ);   // (178 A: no relief on this wall; the hall's panels and pictures stood behind the arcade)
+#endif
 
   if (uArch < 0.5) {
 #if MM_ROOMS == 0 || MM_ROOMS == 1 || MM_ROOMS == 2
@@ -19762,6 +19931,10 @@ void main(){
 #endif
 
   col *= uGain;
+#if MM_G178
+  gJ178 = vec4(dFdx(q.x), dFdy(q.x), dFdx(q.y), dFdy(q.y));
+  col = mix(pfArc178(col, q, vec2(gAAx, gAAy)), col, gP178);
+#endif
 #if MM_R25W == 0 && MM_ROOMS < 2
   /* (round 61 repair 169j A: the light this pixel of the Heart's wall has --
      its colour over its own value, so the relief's and the grime's darks
@@ -19929,6 +20102,8 @@ void main(){
 #endif
 #if MM_P168
     float inside = cv173(a, max(dq.x, dq.y));   // (173 E: a pixel's edge)
+#elif MM_G178
+    float inside = cv178(a, 0.5*(gAAx + gAAy));
 #else
     float inside = smoothstep(0.02, -0.06, a);
 #endif
