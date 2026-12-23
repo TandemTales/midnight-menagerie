@@ -299,9 +299,17 @@ function footNear(region, p, feet) {
   if (region === 'passages' && s === 66 && (p.seed || 0) > 60) {
     const q = h / 1.25;
     const m = mmHash11((p.seed || 0) * 3.71 + 66 * 0.13) < 0.5 ? -1 : 1;
-    return { dx: -0.37 * q * m, dz: -0.03 * q, w: 0.46 * q, d: 0.26 * q, k: 1.30,
-      extra: [{ dx: 0.13 * q * m, dz: -0.03 * q, w: 0.44 * q, d: 0.26 * q, k: 1.30 },
-              { dx: 0.53 * q * m, dz: -0.11 * q, w: 0.44 * q, d: 0.26 * q, k: 1.00 }] };
+    /* (round 61 repair 174 C, survey 57's judges: the piles "floating over
+       black ovals". Each pool was 26 cm deep about a line 3 cm behind the
+       flat's foot, so a hand of it lay on the boards in FRONT of the books,
+       and the taller pile's lamp threw it out to one side. Each is its own
+       pile's lowest book now -- 0.40 wide, its front edge at the foot -- and
+       there is no throw; the open book's lies under its boards. The same three
+       pools, of the same kind, 10 + k) */
+    p.throwK = 0;
+    return { dx: -0.37 * q * m, dz: -0.045 * q, w: 0.40 * q, d: 0.10 * q, k: 1.30,
+      extra: [{ dx: 0.13 * q * m, dz: -0.045 * q, w: 0.40 * q, d: 0.10 * q, k: 1.30 },
+              { dx: 0.50 * q * m, dz: -0.16 * q, w: 0.30 * q, d: 0.17 * q, k: 1.00 }] };
   }
   /* (round 61 repair 52, repair 48's and 50's judges: the passages' "tables
      need lit edges and cast shadows to stand as objects". wfServTable (66,
