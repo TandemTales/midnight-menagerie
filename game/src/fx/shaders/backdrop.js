@@ -45418,7 +45418,17 @@ float wgBnRod(vec2 p, vec2 a, vec2 b, float r, vec3 L3){
    q in the drawing's nominal frame (1.60 to the quad), the top at 0.90. */
 #if MM_SH33 || MM_SH34   /* (round 61 repair 176, the link: only the Lampworks draws a bench) */
 float wgBnCrate(vec2 q){ return mmBox(q - vec2(-0.22, 0.355), vec2(0.27, 0.125), 0.006); }
-float wgBnReel(vec2 q){ return min(length(q - vec2(0.32, 0.335)) - 0.105, mmBox(q - vec2(0.32, 0.335), vec2(0.03, 0.118), 0.004)); }
+/* (round 61 repair 176 D: the round tins, by their bench's own hash -- a tall
+   one, or a broad squat one; survey 57: "identical
+   stamped discs". x the tall one's 1) */
+float gBnRl = 1e3;   // (as the silhouette measured it, kept for the paint)
+float wgBnTin(float seed){ return step(0.36, mmHash11(seed*5.1 + 0.4)); }
+float wgBnReel(vec2 q, float tl){
+  vec2 v = q - vec2(0.32, 0.235);
+  float a = mix(0.115, 0.082, tl), h = mix(0.110, 0.200, tl);
+  float d = min(mmBox(v - vec2(0.0, h*0.5 + 0.006), vec2(a, h*0.5), 0.004), wgEll(v - vec2(0.0, h + 0.006), vec2(a + 0.004, 0.020)));
+  return d;
+}
 /* ROUND 39: CRATES OF LAMPS ON THE FLOOR (a bench dealt with seed > 40 is
    this instead, as a bath can be a towel horse): two slatted crates, the
    upper one packed in straw with the chimneys and globes standing up out of
@@ -45598,6 +45608,16 @@ float lcLan(vec2 q, out float glass, out float wire){
   d = min(d, mix(1e3, abs(abs(q.x) - (0.040 + 0.078*bow)) - 0.006, wy));
   return d;
 }
+/* (round 61 repair 176 D: what lies on the flags between the lantern and the
+   oil can, whole and clear of the crate -- a coil of lamp wick, or a dropped
+   reflector -- in the floor's own perspective, a hand's thickness under it) */
+const vec2 LC_LO = vec2(0.602, 0.038), LC_LR = vec2(0.083, 0.0285);
+float gLcLo = 1e3;   // (as the silhouette measured it, kept for the paint)
+vec4 gLcCn = vec4(1e3);   // (and the oil can's body, ring, cap, spout and handle -- the link budget)
+float lcLow(vec2 q){
+  vec2 v = q - LC_LO;
+  return min(wgEll(v, LC_LR), max(wgEll(v + vec2(0.0, 0.010), LC_LR), v.y));
+}
 /* (round 61 repair 176 C: one of the four glasses packed in the open crate
    at a time -- they stand 0.15 apart and none reaches its neighbour -- read
    once here for the outline and kept for the paint. Globes with their collar
@@ -45637,18 +45657,18 @@ float wgLcSD(vec2 q, float seed){
   }
   /* the oil can: a squat body on its base ring, shoulders drawn in to a
      brass cap, the long spout, the loop of its handle behind */
-  vec2 cq = q - vec2(0.80, 0.0);
+  vec2 cq = q - vec2(0.835, 0.0);
   float canB = mmBox(cq - vec2(0.04, 0.16), vec2(0.15, 0.17), 0.0);
   if (canB > 0.04) d = min(d, canB);
   else {
     float can = max(wgEll(cq - vec2(0.0, 0.085), vec2(0.090, 0.095)), -cq.y);
-    can = min(can, mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004));
-    can = min(can, mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004));
-    float sp; can = min(can, wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, sp));
-    can = min(can, max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075));
-    d = min(d, can);
+    float sp;
+    gLcCn = vec4(can, mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004), mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004),
+                 min(wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, sp),
+                     max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075)));
+    d = min(d, min(min(gLcCn.x, gLcCn.y), min(gLcCn.z, gLcCn.w)));
   }
-  d = min(d, wgEll(q - vec2(0.06, 0.035), vec2(0.15, 0.035)));
+  gLcLo = lcLow(q); d = min(d, gLcLo);
   return d;
 }
 float wgBnSD(vec2 q, float seed){
@@ -45671,7 +45691,7 @@ float wgBnSD(vec2 q, float seed){
   /* the chimneys standing up out of the crate's straw */
   float cx4 = q.x + 0.22, ci = clamp(floor(cx4/0.105 + 0.5), -2.0, 2.0);
   d = min(d, wgEll(vec2(cx4 - ci*0.105, q.y - 0.50), vec2(0.036, 0.045)));
-  d = min(d, wgBnReel(q));
+  gBnRl = wgBnReel(q, wgBnTin(seed)); d = min(d, gBnRl);
   /* the tool board, and the shelf of glass along its head */
   d = min(d, mmBox(q - vec2(0.0, 1.13), vec2(hw - 0.07, 0.235), 0.004));
   d = min(d, mmBox(q - vec2(0.0, 1.375), vec2(hw - 0.02, 0.020), 0.004));
@@ -49078,7 +49098,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (repair 125, the link budget: the lantern's chipped paint and the oil
        can's worn enamel, one noise tap -- the lantern ends at 0.56, the can
        starts at 0.66) */
-    vec2 cq = q - vec2(0.80, 0.0);
+    vec2 cq = q - vec2(0.835, 0.0);
     float wearN = mmNoise(q.x < 0.61 ? lq*vec2(48.0, 30.0) + seed : cq*vec2(50.0, 36.0) + seed*3.0);
     float chip = step(0.66, wearN);
     tin = mix(tin, vec3(0.30, 0.28, 0.27)*E*1.3*(0.5 + 0.6*wgRound(lu)), chip*0.8);
@@ -49115,19 +49135,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, onW*0.92);
     emit += vec3(1.00, 0.70, 0.40)*onW*0.10*smoothstep(0.0, 0.8, kq*lq.x/0.11);   // (the wire lit by the flame on its near side)
     /* the oil can: green enamel worn to the tin, its brass cap */
-    float can = max(wgEll(cq - vec2(0.0, 0.085), vec2(0.090, 0.095)), -cq.y);
-    float ring = mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004);
-    float capB = mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004);
-    float spt; float spout = wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, spt);
-    float hnd = max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075);
-    float cAll = min(min(can, ring), min(capB, min(spout, hnd)));
+    float can = gLcCn.x, ring = gLcCn.y, capB = gLcCn.z, spH = gLcCn.w;   // (repair 176, the link budget: as the silhouette measured them)
+    float cAll = min(min(can, ring), min(capB, spH));
     float onCn = clamp(0.5 - cAll/max(qpx, 1e-5), 0.0, 1.0);
     float cv = clamp(cq.x/0.090, -1.0, 1.0);
     vec3 enam = vec3(0.10, 0.24, 0.17)*E*1.7*(0.40 + 0.75*wgRound(cv))*(1.0 + 0.35*kq*cv);
     enam = mix(enam, vec3(0.34, 0.33, 0.31)*E*1.4*(0.5 + 0.6*wgRound(cv)), step(0.70, wearN)*0.75);
     vec3 cc2 = enam;
     cc2 = mix(cc2, vec3(0.62, 0.45, 0.20)*E*1.6*(0.6 + 0.6*wgRound(clamp(cq.x/0.022, -1.0, 1.0))), clamp(0.5 - capB/max(qpx, 1e-5), 0.0, 1.0));
-    cc2 = mix(cc2, enam*0.70, clamp(0.5 - min(spout, hnd)/max(qpx, 1e-5), 0.0, 1.0));
+    cc2 = mix(cc2, enam*0.70, clamp(0.5 - spH/max(qpx, 1e-5), 0.0, 1.0));
     cc2 *= mix(0.55, 1.0, smoothstep(0.0, 0.05, cq.y));
     col = mix(col, cc2, onCn);
     gWgShade = mix(gWgShade, 1.0, onCn);
@@ -49135,16 +49151,40 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(cAll, qpx, 1.1)*0.85);
     ink = max(ink, mmInkP(ring, qpx, 0.8)*0.5*onCn);
     }
-    /* the coil of wick, its turns */
-    float coil = wgEll(q - vec2(0.06, 0.035), vec2(0.15, 0.035));
-    float onCo = clamp(0.5 - coil/max(qpx, 1e-5), 0.0, 1.0);
-    float cr = length((q - vec2(0.06, 0.035))/vec2(1.0, 0.24));
-    float turns = 0.5 + 0.5*sin(cr*170.0);
-    col = mix(col, vec3(0.74, 0.68, 0.54)*E*1.35*(0.55 + 0.45*turns)*(0.6 + 0.5*smoothstep(0.0, 0.06, q.y)), onCo);
-    gWgShade = mix(gWgShade, 1.0, onCo);
-    ink = max(ink, mmInkP(coil, qpx, 0.9)*0.75);
-    ink = max(ink, mmInkP((turns - 0.08)*0.006, qpx, 0.6)*onCo*0.35*mmLod(0.037, qpx));
-    moon += onCo*0.2;
+    /* ROUND 61 REPAIR 176 D: THE LOW THING, WHOLE (survey 57: "ripple stamps,
+       half cut off by the crate", "stickers on the floor"). By the LAMPS a
+       flat coil of cotton wick, its braid wound on itself round an open eye,
+       its loose end run out; by the GLASS a dropped tin reflector, fluted
+       from its burner hole to a rolled rim, its far bowl holding the
+       lantern's light and its near one the shade. Each lies on its own
+       thickness, in the floor's perspective, clear of the crate. */
+    if (abs(q.x - LC_LO.x) < 0.10 && q.y < 0.09) {
+      vec2 v = q - LC_LO;
+      float ld2 = gLcLo;
+      float onLo = clamp(0.5 - ld2/max(qpx, 1e-5), 0.0, 1.0);
+      vec2 e = v/LC_LR;
+      float rr = length(e), pe = qpx/LC_LR.y*0.7;
+      float top = clamp(0.5 - (rr - 1.0)/pe, 0.0, 1.0);
+      float toLan = 0.5 - 0.5*e.x;                                     // the lantern stands at its left
+      /* the coil: three turns of braid, round, a plait across them */
+      float tn = rr*3.4 - 0.4, tf = abs(fract(tn) - 0.5)*2.0;
+      vec3 cw = vec3(1.10, 0.74, 0.42)*E*2.10*(0.50 + 0.60*(1.0 - tf*tf))*(0.86 + 0.20*step(0.5, fract(e.x*5.5 + e.y*2.4 + floor(tn)*0.37)));
+      /* the reflector: flutes about its eye, the far wall lit */
+      float an = e.x/(abs(e.x) + abs(e.y) + 1e-4);
+      float flt = 0.5 + 0.5*cos(an*25.0);
+      float far = smoothstep(-0.35, 0.65, e.y + 0.25*(toLan - 0.5));
+      vec3 rf = mix(vec3(0.20, 0.17, 0.17), vec3(1.05, 0.84, 0.54), far)*E*1.45*(0.62 + 0.55*flt*smoothstep(0.24, 0.5, rr));
+      rf = mix(rf, vec3(1.05, 0.88, 0.62)*E*1.7, clamp(0.5 + (rr - 0.88)/pe, 0.0, 1.0));
+      vec3 lo2 = mix(mix(cw, rf, gB176), vec3(0.08, 0.050, 0.032)*E, clamp(0.5 - (rr - 0.23)/pe, 0.0, 1.0));   // (its eye)
+      lo2 = mix(mix(vec3(0.46, 0.34, 0.20), vec3(0.26, 0.22, 0.20), gB176)*E*1.1, lo2, top);   // (its thickness, under the near edge)
+      col = mix(col, lo2, onLo);
+      gWgShade = mix(gWgShade, 1.0, onLo);
+      gLc135 = max(gLc135, onLo);
+      emit += onLo*top*vec3(1.00, 0.66, 0.34)*(0.10 + 0.24*toLan*mix(1.0 - tf*tf, far, gB176))*step(0.24, rr);
+      ink = max(ink, mmInkP(ld2, qpx, 1.0)*0.60);
+      ink = max(ink, mmInkP((rr - 1.0)*LC_LR.y, qpx, 0.8)*0.45*onLo*step(v.y, 0.0));
+      ink = max(ink, (1.0 - gB176)*top*smoothstep(0.82, 0.97, tf)*0.55*step(0.24, rr));
+    }
     return col;
   }
   if (shape < 33.5) {
@@ -49338,10 +49378,25 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       ink = max(ink, mmInkP(abs(q.y - 0.215) - 0.020, qpx, 1.0)*step(bx, 0.62)*0.8);
       float cr = wgBnCrate(q);
       float onCr = clamp(0.5 - cr/max(qpx, 1e-5), 0.0, 1.0);
-      vec3 pine = vec3(0.62, 0.47, 0.28)*E*1.40;
-      float slat = abs(mod(q.y - 0.230, 0.062) - 0.031);
-      col = mix(col, pine*(0.80 + 0.25*gr)*(0.70 + 0.30*smoothstep(0.004, 0.012, slat)), onCr);
-      ink = max(ink, mmInkP(slat - 0.030, qpx, 0.8)*onCr*0.65);
+      /* (round 61 repair 176 D, survey 57's both weakest-room judges: "a hard
+         diagonal splits it into two flat tones" -- the outline's own bevel,
+         which met on a mitre across the front (gLc135 stands it off, as on
+         the crates' ends). A box: its front in slats with a cleat at each end
+         and its head rail lit, its side turned away and its slats running
+         back from the corner) */
+      gLc135 = max(gLc135, onCr);
+      vec3 pine = vec3(0.62, 0.40, 0.20)*E*1.40;
+      float sX = q.x + 0.22 - 0.170, onSd = step(0.0, sX);
+      float yS = q.y - 0.230 - onSd*sX*0.32;
+      float slat = abs(mod(yS, 0.062) - 0.031);
+      float clt = max(step(abs(abs(q.x + 0.270) - 0.202), 0.018), step(0.200, yS))*(1.0 - onSd);
+      vec3 bxC = pine*(0.80 + 0.25*gr)*(0.62 + 0.38*smoothstep(0.004, 0.012, slat))*(0.88 + 0.24*fract(floor(yS/0.062)*0.618 + 0.3));
+      bxC = mix(bxC, pine*(1.18 + 0.30*smoothstep(0.238, 0.247, yS))*(0.90 + 0.15*gr), clt);
+      bxC *= mix(1.0, 0.50, onSd);
+      col = mix(col, bxC, onCr);
+      ink = max(ink, mmInkP(slat - 0.030, qpx, 0.8)*onCr*0.65*(1.0 - clt));
+      ink = max(ink, mmInkP(sX, qpx, 1.0)*onCr*0.70);
+      ink = max(ink, mmInkP(yS - 0.200, qpx, 0.8)*onCr*(1.0 - onSd)*0.45);
       ink = max(ink, mmInkP(cr, qpx, 1.1)*0.85);
       float straw = step(abs(q.x + 0.22), 0.27)*step(0.452, q.y)*step(q.y, 0.495 + 0.012*sin(q.x*90.0 + seed));
       col = mix(col, vec3(0.80, 0.66, 0.32)*E*1.6*(0.75 + 0.5*wgN3), straw);
@@ -49351,14 +49406,31 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col = mix(col, vec3(0.42, 0.52, 0.58)*E*0.9, onCh);
       emit += vec3(0.62, 0.74, 0.86)*mmInkP(chm + 0.007, qpx, 1.0)*step(0.0, kq*(cx4 - ci*0.105))*step(0.47, q.y)*0.12;
       ink = max(ink, mmInkP(chm, qpx, 0.9)*step(0.47, q.y)*0.6);
-      float rl = wgBnReel(q);
+      /* (repair 176 D: the tins turned -- a lit lid with its rolled edge, a
+         painted side dark at both its turns, a paper label round it) */
+      float tl = wgBnTin(seed);
+      float rl = gBnRl;
       float onRl = clamp(0.5 - rl/max(qpx, 1e-5), 0.0, 1.0);
-      float rr = length(q - vec2(0.32, 0.335));
-      vec3 cotton = vec3(0.84, 0.80, 0.66)*E*1.6*(0.70 + 0.40*smoothstep(0.10, 0.0, rr));
-      float wound = step(rr, 0.085);
-      col = mix(col, mix(pine*0.85, cotton*(0.82 + 0.18*sin(rr*260.0)), wound), onRl);
+      if (onRl > 0.0) {
+        vec2 v = q - vec2(0.32, 0.241);
+        float a = mix(0.115, 0.082, tl), h = mix(0.110, 0.200, tl), u = clamp(v.x/a, -1.0, 1.0), ro = wgRound(u);
+        float lidD = wgEll(vec2(v.x, v.y - h), vec2(a + 0.004, 0.020));
+        float onLd = clamp(0.5 - lidD/max(qpx, 1e-5), 0.0, 1.0);
+        float ys = v.y/h + 0.10*ro;
+        vec3 tc = mix(vec3(0.56, 0.13, 0.085), vec3(0.15, 0.36, 0.30), tl);
+        float lab = step(abs(ys - 0.54), 0.24);
+        tc = mix(tc, vec3(0.90, 0.76, 0.50), lab);
+        /* (on the label a lamp's flame) */
+        tc = mix(tc, vec3(0.30, 0.10, 0.06), lab*step(length(vec2(u*1.1, (ys - 0.54)*(1.7 + 0.9*tl))), 0.26));
+        vec3 tC = tc*E*1.75*(0.30 + 0.80*ro)*(1.0 + 0.40*kq*u);
+        tC += vec3(1.0, 0.86, 0.62)*E*0.55*smoothstep(0.13, 0.03, abs(u - 0.45*kq))*(1.0 - lab);
+        tC = mix(tC, vec3(0.82, 0.70, 0.50)*E*1.75*(0.72 + 0.30*smoothstep(-0.02, 0.02, v.y - h)), onLd);
+        col = mix(col, tC, onRl);
+        gLc135 = max(gLc135, onRl);
+        ink *= 1.0 - onRl;
+        ink = max(ink, mmInkP(lidD, qpx, 1.0)*0.75*onRl);
+      }
       ink = max(ink, mmInkP(rl, qpx, 1.0)*0.8);
-      ink = max(ink, mmInkP(rr - 0.085, qpx, 0.8)*onRl*0.6);
     }
     /* the vice: black iron */
     float vc = min(mmBox(q - vec2(-hw + 0.13, TOP + 0.055), vec2(0.075, 0.055), 0.008),
