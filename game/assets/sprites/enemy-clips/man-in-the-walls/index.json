@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 376,
-   "fh": 415,
+   "fw": 338,
+   "fh": 352,
    "anchor": [
-    183,
-    393
+    169,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_manInTheWalls_attack.png",
-   "sha1": "39b2bfc83985ba78"
+   "source": "attack.webp",
+   "sha1": "a8c09fd12781fc98"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 372,
-   "fh": 409,
+   "fw": 339,
+   "fh": 352,
    "anchor": [
-    181,
-    390
+    168.88363636363636,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_manInTheWalls_cast.png",
-   "sha1": "edbd88a12b9d66a0"
+   "source": "cast.webp",
+   "sha1": "faf9b15593d66f8b"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 369,
-   "fh": 379,
+   "fw": 341,
+   "fh": 354,
    "anchor": [
-    188,
-    372
+    168.65342960288808,
+    347.8327526132404
    ],
-   "unit": 366.95348837209303,
+   "unit": 340.4320557491289,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_manInTheWalls_defeat.png",
-   "sha1": "85dad20dfd5041a5"
+   "scale": 1.002178,
+   "source": "defeat.webp",
+   "sha1": "1d58e99f848b9be2"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 362,
-   "fh": 377,
+   "fw": 339,
+   "fh": 352,
    "anchor": [
-    181,
-    372
+    168.88363636363636,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_manInTheWalls_hurt.png",
-   "sha1": "51eecf4a67882a2e"
+   "source": "hurt.webp",
+   "sha1": "5c2873a9b9eea417"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 363,
-   "fh": 383,
+   "fw": 339,
+   "fh": 352,
    "anchor": [
-    181,
-    376
+    168.88363636363636,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_manInTheWalls_idle.png",
-   "sha1": "a9bcee8e724b5f55"
+   "source": "idle.webp",
+   "sha1": "42eb4b84ba7b648a"
   }
  },
  "scale": 1.0,
- "unit": 366.95348837209303,
+ "unit": 339.6923076923077,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1311
 }

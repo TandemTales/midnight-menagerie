@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 461,
-   "fh": 327,
+   "fw": 472,
+   "fh": 367,
    "anchor": [
-    266,
-    320
+    235.095785440613,
+    355.2487684729064
    ],
-   "unit": 274.6744186046511,
+   "unit": 339.8817733990148,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_coffinBearers_attack.png",
-   "sha1": "1acede3d4c9726b9"
+   "source": "attack.webp",
+   "sha1": "e2950f0a29595c33"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 421,
-   "fh": 326,
+   "fw": 512,
+   "fh": 399,
    "anchor": [
-    215,
-    319
+    256.8677966101695,
+    389.4586956521739
    ],
-   "unit": 274.6744186046511,
+   "unit": 326.1391304347826,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_coffinBearers_cast.png",
-   "sha1": "6aea923ed1531dd0"
+   "scale": 0.959566,
+   "source": "cast.webp",
+   "sha1": "c1fd5410f706977d"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 457,
-   "fh": 387,
+   "fw": 532,
+   "fh": 382,
    "anchor": [
-    256,
-    382
+    262.3809523809524,
+    364.8009478672986
    ],
-   "unit": 274.6744186046511,
+   "unit": 340.3601895734597,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_coffinBearers_defeat.png",
-   "sha1": "efdb27efe3fbbe82"
+   "scale": 1.001408,
+   "source": "defeat.webp",
+   "sha1": "4a7779985eb53df4"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 397,
-   "fh": 323,
+   "fw": 503,
+   "fh": 398,
    "anchor": [
-    194,
-    318
+    238.83453237410072,
+    388.05
    ],
-   "unit": 274.6744186046511,
+   "unit": 340.1090909090909,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_coffinBearers_hurt.png",
-   "sha1": "ebb68b6b23ecf802"
+   "scale": 1.000669,
+   "source": "hurt.webp",
+   "sha1": "ec59c534b06495f7"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 403,
-   "fh": 291,
+   "fw": 494,
+   "fh": 371,
    "anchor": [
-    198,
-    284
+    246.0952380952381,
+    359.23658536585367
    ],
-   "unit": 274.6744186046511,
+   "unit": 340.23414634146343,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_coffinBearers_idle.png",
-   "sha1": "3024ce7b04f6ae97"
+   "scale": 1.001037,
+   "source": "idle.webp",
+   "sha1": "dd8f6308e996ebc9"
   }
  },
  "scale": 1.0,
- "unit": 274.6744186046511,
+ "unit": 339.8817733990148,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1111
 }

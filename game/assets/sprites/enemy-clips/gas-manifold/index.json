@@ -6,56 +6,56 @@
    "cols": 8,
    "rows": 6,
    "fw": 347,
-   "fh": 316,
+   "fh": 267,
    "anchor": [
-    166,
-    303
+    164.30794701986756,
+    261.2703862660944
    ],
-   "unit": 256.0178571428571,
+   "unit": 255.54077253218884,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasManifold_attack.png",
-   "sha1": "38ef5b4e1eff4948"
+   "source": "attack.webp",
+   "sha1": "df1a387653d142e7"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 326,
-   "fh": 273,
+   "fw": 328,
+   "fh": 292,
    "anchor": [
-    163,
-    261
+    164,
+    286.251968503937
    ],
-   "unit": 256.0178571428571,
+   "unit": 256.3622047244094,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_gasManifold_defeat.png",
-   "sha1": "7c46c48181b4c790"
+   "scale": 1.003214,
+   "source": "defeat.webp",
+   "sha1": "d72e121c4fb883d8"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 326,
+   "fw": 328,
    "fh": 267,
    "anchor": [
-    163,
-    261
+    164,
+    261.2703862660944
    ],
-   "unit": 256.0178571428571,
+   "unit": 255.54077253218884,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasManifold_hurt.png",
-   "sha1": "7fedfdb4c8d403ca"
+   "source": "hurt.webp",
+   "sha1": "94505c13560027a6"
   },
   "idle": {
    "file": "idle.webp",
@@ -63,22 +63,23 @@
    "cols": 8,
    "rows": 6,
    "fw": 328,
-   "fh": 270,
+   "fh": 267,
    "anchor": [
-    163,
-    265
+    164,
+    261.2703862660944
    ],
-   "unit": 256.0178571428571,
+   "unit": 255.54077253218884,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasManifold_idle.png",
-   "sha1": "1ed93341e95cc5b8"
+   "source": "idle.webp",
+   "sha1": "aa398286c6577014"
   }
  },
  "scale": 1.0,
- "unit": 256.0178571428571,
+ "unit": 255.54077253218884,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 909
 }

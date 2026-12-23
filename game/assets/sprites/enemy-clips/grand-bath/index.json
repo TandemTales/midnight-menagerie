@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 414,
-   "fh": 307,
+   "fw": 512,
+   "fh": 346,
    "anchor": [
-    221,
-    302
+    256,
+    336.139896373057
    ],
-   "unit": 242.953488372093,
+   "unit": 327.1761658031088,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_grandBath_attack.png",
-   "sha1": "f835d9e458607e48"
+   "source": "attack.webp",
+   "sha1": "b9f836b1ac39ee01"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 403,
-   "fh": 302,
+   "fw": 512,
+   "fh": 358,
    "anchor": [
-    206,
-    297
+    256,
+    335.625
    ],
-   "unit": 242.953488372093,
+   "unit": 326.675,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_grandBath_cast.png",
-   "sha1": "47eb4da1eeeec203"
+   "scale": 0.998468,
+   "source": "cast.webp",
+   "sha1": "5357e9243d988dc3"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 428,
-   "fh": 372,
+   "fw": 626,
+   "fh": 466,
    "anchor": [
-    210,
-    367
+    357.7142857142857,
+    427.788
    ],
-   "unit": 242.953488372093,
+   "unit": 340.18,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_grandBath_defeat.png",
-   "sha1": "3193bfb80eef37fc"
+   "scale": 1.039746,
+   "source": "defeat.webp",
+   "sha1": "edccc64217dc74c2"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 412,
-   "fh": 264,
+   "fw": 512,
+   "fh": 346,
    "anchor": [
-    193,
-    259
+    256,
+    336.139896373057
    ],
-   "unit": 242.953488372093,
+   "unit": 327.1761658031088,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_grandBath_hurt.png",
-   "sha1": "a5431762bff49d9e"
+   "source": "hurt.webp",
+   "sha1": "6ec6e02189f9b1bf"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 386,
-   "fh": 257,
+   "fw": 512,
+   "fh": 346,
    "anchor": [
-    190,
-    252
+    256,
+    336.139896373057
    ],
-   "unit": 242.953488372093,
+   "unit": 327.1761658031088,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_grandBath_idle.png",
-   "sha1": "e119e5d747a4f0d5"
+   "source": "idle.webp",
+   "sha1": "5d29505585f09b94"
   }
  },
  "scale": 1.0,
- "unit": 242.953488372093,
+ "unit": 327.1761658031088,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1411
 }

@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 383,
-   "fh": 408,
+   "fw": 345,
+   "fh": 367,
    "anchor": [
-    192,
-    385
+    161.41071428571428,
+    360.8422818791946
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.90604026845637,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_harvestEffigy_attack.png",
-   "sha1": "384f57dff5bac1be"
+   "source": "attack.webp",
+   "sha1": "a42dd74c37538fb4"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 383,
-   "fh": 401,
+   "fw": 334,
+   "fh": 352,
    "anchor": [
-    196,
-    382
+    167.61623616236162,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_harvestEffigy_cast.png",
-   "sha1": "cc01700cd8b3ba53"
+   "scale": 0.999371,
+   "source": "cast.webp",
+   "sha1": "0559440bfa2f261f"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 347,
-   "fh": 381,
+   "fw": 466,
+   "fh": 441,
    "anchor": [
-    175,
-    376
+    229.3015873015873,
+    405.27653631284915
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.9888268156425,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_harvestEffigy_defeat.png",
-   "sha1": "11f9ce102ef6c21c"
+   "scale": 1.000244,
+   "source": "defeat.webp",
+   "sha1": "9231d208c15f6211"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 347,
-   "fh": 381,
+   "fw": 336,
+   "fh": 352,
    "anchor": [
-    173,
-    376
+    161.23076923076923,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_harvestEffigy_hurt.png",
-   "sha1": "2d8af971b2546c3c"
+   "scale": 0.999371,
+   "source": "hurt.webp",
+   "sha1": "568a457d09638824"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 351,
-   "fh": 382,
+   "fw": 323,
+   "fh": 352,
    "anchor": [
-    175,
-    376
+    161.5,
+    345.84615384615387
    ],
-   "unit": 366.95348837209303,
+   "unit": 339.6923076923077,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_harvestEffigy_idle.png",
-   "sha1": "25012fb197d70eea"
+   "scale": 0.999371,
+   "source": "idle.webp",
+   "sha1": "e9c124934175dd20"
   }
  },
  "scale": 1.0,
- "unit": 366.95348837209303,
+ "unit": 339.90604026845637,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1611
 }

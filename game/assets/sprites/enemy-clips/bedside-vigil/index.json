@@ -5,80 +5,81 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 340,
-   "fh": 342,
+   "fw": 251,
+   "fh": 265,
    "anchor": [
-    178,
-    328
+    124.58394160583941,
+    260.4310344827586
    ],
-   "unit": 316.0446428571429,
+   "unit": 255.86206896551724,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_bedsideVigil_attack.png",
-   "sha1": "e7ce046aa0bd44ee"
+   "source": "attack.webp",
+   "sha1": "2dc0747729455a12"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 310,
-   "fh": 330,
+   "fw": 278,
+   "fh": 271,
    "anchor": [
-    153,
-    321
+    136.2565789473684,
+    263.6756756756757
    ],
-   "unit": 316.0446428571429,
+   "unit": 256.35135135135135,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_bedsideVigil_defeat.png",
-   "sha1": "d669bfacf81e095f"
+   "scale": 1.001912,
+   "source": "defeat.webp",
+   "sha1": "aae17e5ef6f82bf9"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 310,
-   "fh": 328,
+   "fw": 249,
+   "fh": 265,
    "anchor": [
-    153,
-    323
+    124.5,
+    260.4310344827586
    ],
-   "unit": 316.0446428571429,
+   "unit": 255.86206896551724,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_bedsideVigil_hurt.png",
-   "sha1": "f14e9b259e3434f8"
+   "source": "hurt.webp",
+   "sha1": "b313acbe13712f4d"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 307,
-   "fh": 330,
+   "fw": 249,
+   "fh": 267,
    "anchor": [
-    153,
-    324
+    124.5,
+    262.42808219178085
    ],
-   "unit": 316.0446428571429,
+   "unit": 256.027397260274,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_bedsideVigil_idle.png",
-   "sha1": "138586ce5e6db607"
+   "scale": 1.000646,
+   "source": "idle.webp",
+   "sha1": "93cad0fd4acfbfe3"
   }
  },
  "scale": 1.0,
- "unit": 316.0446428571429,
+ "unit": 255.86206896551724,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 310
 }
