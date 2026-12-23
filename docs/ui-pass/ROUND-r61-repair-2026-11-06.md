@@ -7909,3 +7909,33 @@ Budget, the brief's line +4%: **the link is over it on four of five and I accept
 - the hearth's upper panels a little empty (judges 1, 3 and 4).
 
 **Merged as `aa48bda7`** (its message says 12-0: the fourth judge came in after), and verified there: link-queue 104/0, room-mood 340/0, heart 46/0, nursery 71/0, study-library 50/0, grounding PASS, steam-deck 6/0. The hearth, gallery and memory room are the judged captures to the pixel (0 px over 8), and the Nursery, the Study, the vinery and the foyer 0 px. The stair is 386 px off, x 273-569, y 0-83, the same place as the one-off capture after `f04232d1` (381 px, x 272-569, y 0-83), which came back 0 px when retaken; not retaken this time. The washroom is the vinery check's own picture (0 px), so its 125 px on the straw bales came in with that capture and not with this merge. One conflict, the bench's pool, kept at 400 with this round's cap.
+
+## Repair 165z: the hedge maze's benches out of their black holes, its cypresses whole, its far hedges by light (16-0, by 40)
+
+Brief: `C:/UILOOP/s22/BRIEF-165z.md`. From `8571ec25`; `shaders/backdrop.js` and the maze's benches in `game/src/fx/backdrop.js`.
+- **A, the far hedges (`309431ad`):** each leaf of 165x kept, taking one slow light from its place on the bough: crowns up and yellower, undersides bottle green, a floor under the darks.
+- **B, the lamp's leaves (`32c5a9d9`):** a warm gold with olive brown edges, where they were a pale khaki.
+- **D, the benches (`f115cd53`):** the pool each already had, turned and capped (the existing 400-899 kind: 492.1, and 468.1 by the gate), so the grass, kerb and joints are read in it. No new pool and no new code.
+- **D, the cypresses (`9b6a0a11`, `15772027`):** each stands whole. Its own 3.1 m of wall used to cut the wide ones off straight.
+- **E, four constants of it (`4a8c69f4`):** the court's niche rims a little smaller and less bright, a few dim leaves in the hollows.
+- **Taken out again:** C (the blocks' ends and the foot in sprays) and most of E, for link times read on a loaded machine without a true control. See the budget: C may have gone for nothing, and stands in `96eefa3c`.
+
+Measured, TIP -> 165z (actors and motes off):
+- **Under the bench,** median light inside the old black ellipse: 0 in every room -> 24 hedge, 43 walk, 14 gate, 26 fountain; its share under 6, 96-98% -> 1-9%.
+- **Leaf contrast in the boughs' shade:** hedge 7.82 -> 9.84, walk 6.00 -> 7.85, gate 8.17 -> 10.39.
+- **Not better:** the walk's right-hand block has more near-black, 576 -> 903 px; the court's mean 47.1 -> 46.9. In the main faces 50-62% of the shade's pixels are darker than TIP by more than 2.
+- **Changed:** hedge 60k px, walk 98k, gate 44k, fountain 75k; foyer 0.
+
+Budget: slots 8567 -> 8621 (hedge prop, 48 temps both), 3669 -> 3699 (maze wall, 26 -> 27 temps), 3669 -> 3711 (court wall, 31 both). **The link is not settled.** The builder read the prop at 1.08 over a loaded machine with no control of the same program. Taken again with one, 14 rounds: 165z is 1.031 of the mean of TIP's two copies, but those copies read 0.863 of each other, so a few percent either way cannot be told. Medians 17.1 and 16.5 s for TIP, 17.9 s for 165z, all with the owner's Unreal game on the GPU: **TIP itself reads over the 12 s line here.** The hedge prop takes no more paint until it is timed on a quiet machine, or trimmed.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 40** (hedge by 2, walk by 3, gate by 2 and fountain by 3, from every judge). "A bench shadow that darkens the ground without deleting it" (judge 4) decides the maze's three rooms, the cypresses the court.
+
+**Named next:**
+- **the cypresses' boughs** are regular saw-teeth of flat facets, near black at the small sizes (all four): irregular tips, a moonlit edge.
+- **the benches:** the shade thin mid-span, the contact at the feet light (all four); slab and legs plain beside the samples' stone (all four); on the walk the bench straddles the kerb (judges 1, 2 and 4).
+- **the gold bush** strong enough to pull the eye, and it stops abruptly (all four).
+- **the far hedge** still ends in hard vertical edges (judges 2, 3 and 4): this is C.
+- the niche statues faceless (judges 2 and 3).
+
+**Merged as `000767c0`**, no conflict, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, status-names 23/0, grounding PASS, steam-deck 6/0. The walk and the gate are the judged captures to the pixel. The maze is the builder's second capture of the same commit to the pixel, 7,457 px off the first (its known two states), and the fountain 2,098 px off, its own two states. The Heart's memory room, which shares the turned pool, moved 20 px, as it does between captures.
+
