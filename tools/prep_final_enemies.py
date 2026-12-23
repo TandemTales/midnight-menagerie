@@ -8,8 +8,9 @@
 
 Source (authored, read in place, never copied or edited):
     art/final-enemies/roster.json                       188 entries, one per roster sprite
-    art/final-enemies/animations/<file>/index.json      160 sets: per-clip fw/fh/anchor/unit/loop/hold
-    art/final-enemies/animations/<file>/SS_<file>_<clip>.png   their sheets, already cut
+    art/final-enemies/film-*/<file>/index.json          160 FILMED sets: per-clip fw/fh/anchor/unit/loop/hold
+    art/final-enemies/film-*/<file>/<clip>.webp         their sheets, already cut, lossless
+    art/final-enemies/animations/<file>/                the same 160 as RIGGED sets (not used; see CLIP_SOURCE)
     art/final-enemies/stills/<file>.png                 117 new paintings
     animations/sprites/enemies/<file>.png               the earlier paintings the other 71 keep
 
@@ -34,6 +35,14 @@ clip data into the index the runtime already reads (ui/sprite.js). It also owns 
 prep_sprites never had to know: which EnemyDef each roster entry IS, after the final-roster
 rename. prep_sprites' `--enemies` / `--enemy-clips` set rebuilds would delete this art (they
 prune whatever their own folder did not build), so they now refuse to run as a set.
+
+FILMED, NOT RIGGED (Josh, 2026-12-23: "Use the filmed ones")
+------------------------------------------------------------
+Every one of the 160 was delivered twice: a rigged set, which bends the painting, and a filmed
+one, cut from footage, in which the creature acts. Same clips, frame counts and figure size. The
+game wore the rigged sets from 2026-12-13 until the filmed ones replaced them. CLIP_SOURCE is
+the whole switch: set it to "rigged" and run this tool to go back. The gate
+(tests/enemy-clips/check.py) holds the built atlases to whichever it names.
 
 THE ID MAP (`id_map()`)
 -----------------------
@@ -94,6 +103,10 @@ STILLS_OUT = os.path.join(OUT, "enemies")
 MANIFEST = os.path.join(OUT, "index.json")
 RECORD = os.path.join(ROOT, "docs", "art", "borrowed-stills.json")
 ORIGIN = "final-enemies"
+
+# Which of the two deliveries the game wears: "film" or "rigged". See the docstring.
+CLIP_SOURCE = "film"
+CLIP_DIRS = {"film": ("film-pilot", "film-series", "film-series-02"), "rigged": ("animations",)}
 
 REQUIRED = ("idle", "attack", "hurt", "defeat")
 # The keys the runtime reads from a clip (ui/sprite.js), copied from the delivery as they are.
@@ -248,10 +261,18 @@ def _encode(job):
             "bytes": os.path.getsize(os.path.join(os.path.dirname(dst_noext), name))}
 
 
+def set_dir(delivery, entry):
+    """The folder a replacement set is read from, in the delivery CLIP_SOURCE names."""
+    hits = [d for d in (os.path.join(delivery, s, entry["file"]) for s in CLIP_DIRS[CLIP_SOURCE])
+            if os.path.isfile(os.path.join(d, "index.json"))]
+    if len(hits) != 1:
+        raise SystemExit("%s: %d %s sets delivered, wanted one" % (entry["file"], len(hits), CLIP_SOURCE))
+    return hits[0]
+
+
 def set_index(delivery, entry):
     """The delivery's own index for a replacement set."""
-    p = os.path.join(delivery, "animations", entry["file"], "index.json")
-    return json.load(open(p, encoding="utf-8"))
+    return json.load(open(os.path.join(set_dir(delivery, entry), "index.json"), encoding="utf-8"))
 
 
 def still_source(delivery, entry):
@@ -335,7 +356,7 @@ def main():
             prev = (json.load(open(pi)).get("clips") or {})
         plan = {"kept": False, "unit": idx.get("unit"), "clips": {}, "slot": r["slot"]}
         for name, c in sorted(clips.items()):
-            src = os.path.join(delivery, "animations", r["file"], c["file"])
+            src = os.path.join(set_dir(delivery, r), c["file"])
             if not os.path.isfile(src):
                 problems.append("%s/%s: %s is not delivered" % (e["home"], name, c["file"]))
                 continue
@@ -379,12 +400,15 @@ def main():
         plan = plans[e["home"]]
         home_dir = os.path.join(CLIPS_OUT, e["home"])
         if not plan["kept"]:
-            entry = {"clips": {}, "scale": 1.0, "unit": plan["unit"], "origin": ORIGIN, "slot": plan["slot"]}
+            entry = {"clips": {}, "scale": 1.0, "unit": plan["unit"], "origin": ORIGIN, "from": CLIP_SOURCE,
+                     "slot": plan["slot"]}
             for name, (c, src) in sorted(plan["clips"].items()):
                 meta = {"file": name + "." + P.ATLAS_FORMAT}
                 meta.update({k: c[k] for k in CLIP_KEYS})
-                # one figure size across clips: unit over scale is the same source figure
-                meta.update(scale=1.0, source=os.path.basename(src), sha1=P.file_sha1(src))
+                # one figure size across clips: unit over scale is the same source figure.
+                # A filmed clip can be cut at its own resolution (seven sets are), and its
+                # unit says so; the gate measures the drawn figure to hold that true.
+                meta.update(scale=round(c["unit"] / plan["unit"], 6), source=os.path.basename(src), sha1=P.file_sha1(src))
                 entry["clips"][name] = meta
             keep = {c["file"] for c in entry["clips"].values()} | {"index.json"}
             for stale in sorted(os.listdir(home_dir)):

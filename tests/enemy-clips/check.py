@@ -10,7 +10,7 @@ Josh's enemy sheets (`animations/sprites/enemies/animations/SS_<name>_<clip>.png
 from 2026-09-13) build through `python tools/prep_sprites.py --enemy-clips` into
 `game/assets/sprites/enemy-clips/<id>/`, and `EnemyView` plays them where they
 exist. Since 2026-12-12 the final roster's 160 delivered sets
-(`art/final-enemies/animations/<file>/`) build there through
+(`art/final-enemies/film-*/<file>/`, the filmed ones since 2026-12-23) build there through
 `python tools/prep_final_enemies.py`, kept as delivered: the static layer holds
 each against the delivery (cell, frames, anchor, unit, loop, hold, fps, and the
 sheet's sha1), every roster entry's wearers against its clips, and a group's
@@ -49,6 +49,7 @@ import json
 import os
 import posixpath
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from PIL import Image
@@ -80,6 +81,14 @@ def idle_file(eid):
 def clip_path(eid, c):
     """Where a clip's atlas is: its own folder, or (a group's other wearers) `../<home>/`."""
     return os.path.normpath(os.path.join(CLIPDIR, eid, c.get("file", "")))
+
+
+def first_height(eid, name):
+    """How tall the figure stands in a clip's first frame, over the clip's unit."""
+    c = json.load(open(os.path.join(CLIPDIR, eid, "index.json")))["clips"][name]
+    box = (Image.open(clip_path(eid, c)).convert("RGBA").crop((0, 0, c["fw"], c["fh"]))
+           .getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox())
+    return (box[3] - box[1]) / c["unit"] if box else 0.0
 
 
 def static_checks(manifest, check):
@@ -161,6 +170,18 @@ def static_checks(manifest, check):
           ", ".join(f for f in folders if f not in section))
     print("  largest atlas: %s" % largest[1], flush=True)
 
+    # unit/scale above is what the build SAYS. This is what is drawn: every clip opens on the
+    # pose the idle opens on, so its first frame stands as tall, or a beat swells the creature.
+    jobs = [(eid, n) for eid in section for n in REQUIRED + ("cast",) if n in section[eid]
+            and json.load(open(os.path.join(CLIPDIR, eid, "index.json"))).get("origin") == F.ORIGIN
+            and not json.load(open(os.path.join(CLIPDIR, eid, "index.json"))).get("artOf")]
+    with ThreadPoolExecutor(6) as pool:
+        tall = dict(zip(jobs, pool.map(lambda j: first_height(*j), jobs)))
+    off = ["%s/%s %.3f of its unit, idle %.3f" % (e, n, h, tall[(e, "idle")]) for (e, n), h in tall.items()
+           if abs(h / max(tall[(e, "idle")], 1e-6) - 1) > 0.03]
+    check(len(jobs) > 0 and not off, "every clip opens at its idle's height, measured (%d clips)" % len(jobs),
+          "; ".join(off[:12]))
+
     # ── against the delivery: the final roster (art/final-enemies) ───────────────
     art = F.roster_art()
     if not art:
@@ -188,6 +209,9 @@ def static_checks(manifest, check):
             if idx.get("origin") != F.ORIGIN:
                 wrong.append("%s is not built from the delivery" % w)
                 continue
+            if idx.get("from") != F.CLIP_SOURCE:
+                wrong.append("%s wears its %s set, not its %s one" % (w, idx.get("from") or "rigged", F.CLIP_SOURCE))
+                continue
             for name, c in sorted((idx.get("clips") or {}).items()):
                 d = sidx["clips"].get(name)
                 if not d:
@@ -199,7 +223,7 @@ def static_checks(manifest, check):
                 if c.get("source") != d["file"]:
                     wrong.append("%s/%s: built from %s, delivered %s" % (w, name, c.get("source"), d["file"]))
                 elif w == e["home"]:
-                    if P.file_sha1(os.path.join(delivery, "animations", r["file"], d["file"])) != c.get("sha1"):
+                    if P.file_sha1(os.path.join(F.set_dir(delivery, r), d["file"])) != c.get("sha1"):
                         stale.append("%s/%s" % (w, name))
                 else:
                     home = json.load(open(os.path.join(CLIPDIR, e["home"], "index.json")))["clips"].get(name, {})
