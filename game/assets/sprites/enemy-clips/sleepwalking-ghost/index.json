@@ -36,7 +36,8 @@
    "fps": 30,
    "scale": 0.997317,
    "source": "defeat.webp",
-   "sha1": "55c351152009d04d"
+   "sha1": "55c351152009d04d",
+   "gone": 33
   },
   "hurt": {
    "file": "hurt.webp",

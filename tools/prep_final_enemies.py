@@ -261,6 +261,23 @@ def _encode(job):
             "bytes": os.path.getsize(os.path.join(os.path.dirname(dst_noext), name))}
 
 
+def gone_frame(path, c):
+    """The first frame from which a sheet stays empty, or None if something is left lying there.
+    A filmed ghost fades out before its defeat ends; the runtime takes its shadow away with it
+    and ends the death there, rather than dissolve an empty stage (ui/enemy.js, `die`)."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    a = Image.open(path).convert("RGBA").getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    area = []
+    for i in range(c["frames"]):
+        x, y = (i % c["cols"]) * c["fw"], (i // c["cols"]) * c["fh"]
+        area.append(a.crop((x, y, x + c["fw"], y + c["fh"])).histogram()[255])
+    gone = c["frames"]
+    while gone > 0 and area[gone - 1] < 0.05 * area[0]:
+        gone -= 1
+    return gone if gone < c["frames"] else None
+
+
 def set_dir(delivery, entry):
     """The folder a replacement set is read from, in the delivery CLIP_SOURCE names."""
     hits = [d for d in (os.path.join(delivery, s, entry["file"]) for s in CLIP_DIRS[CLIP_SOURCE])
@@ -409,6 +426,10 @@ def main():
                 # A filmed clip can be cut at its own resolution (seven sets are), and its
                 # unit says so; the gate measures the drawn figure to hold that true.
                 meta.update(scale=round(c["unit"] / plan["unit"], 6), source=os.path.basename(src), sha1=P.file_sha1(src))
+                if name == "defeat":
+                    gone = gone_frame(src, c)
+                    if gone:
+                        meta["gone"] = gone
                 entry["clips"][name] = meta
             keep = {c["file"] for c in entry["clips"].values()} | {"index.json"}
             for stale in sorted(os.listdir(home_dir)):

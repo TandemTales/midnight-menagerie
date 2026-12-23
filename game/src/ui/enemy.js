@@ -1742,6 +1742,20 @@ export class EnemyView {
     this.el.classList.add('is-dying');
     this.intentView.el.style.opacity = '0';
     this.a.leanT = 0; this.a.riseT = 0;
+    /* A filmed ghost is gone before its defeat ends (`gone`: the frame it is empty from,
+       tools/prep_final_enemies.py). Its shadow goes with it (_tickClip) and the death ends
+       there: dissolving an empty stage was a second of nothing with a shadow left on the
+       floor. Reduced motion never plays the clip, so there the painting still dissolves. */
+    const gone = this._clipUp && !this.reduceMotion ? this.sprite.clips?.defeat?.gone : 0;
+    if (gone) {
+      await this.sprite.preload('defeat');
+      if (!this._dead) this.sprite.play('defeat');
+      await this.clock?.ramp(gone / (this.sprite.clips.defeat.fps || 24), () => {}, Clock.easeOutCubic);
+      this.el.classList.add('is-lightsout');
+      await this.clock?.ramp(0.16, (v) => { this.a.dead = v; }, Clock.easeInCubic);
+      this.el.classList.add('is-gone');
+      return;
+    }
     if (this._clipUp && this.sprite.has('defeat')) {
       // 1 — it falls, in its own painted defeat, and holds the last frame. The
       // clip is cut where the creature lies stillest (prep_sprites.defeat_hold);
@@ -1908,6 +1922,16 @@ export class EnemyView {
       this._clipName = fr.clip;
     }
     img.setAttribute('transform', `translate(${f2(-fr.col * fr.fw)} ${f2(-fr.row * fr.fh)})`);
+    // a creature that fades out of its own defeat takes its shadow with it: the pool here,
+    // and the room's own under it (fx/atmosphere.js reads `data-ground`)
+    const gone = fr.clip === 'defeat' && !this.reduceMotion ? p.clips.defeat.gone : 0;
+    if (gone) {
+      const g = f2(Math.max(0, Math.min(1, (gone - fr.index) / 8)));
+      if (this.el.dataset.ground !== String(g)) {
+        this.el.dataset.ground = g;
+        this.$pool.style.opacity = g;
+      }
+    }
   }
 
   /**

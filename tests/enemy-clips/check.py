@@ -181,6 +181,16 @@ def static_checks(manifest, check):
            if abs(h / max(tall[(e, "idle")], 1e-6) - 1) > 0.03]
     check(len(jobs) > 0 and not off, "every clip opens at its idle's height, measured (%d clips)" % len(jobs),
           "; ".join(off[:12]))
+    # A ghost that fades out of its defeat says which frame it is gone by, or its shadow
+    # outlives it. Measured from the built atlas, not read back from the index.
+    falls = [j[0] for j in jobs if j[1] == "defeat"]
+    built = {e: json.load(open(os.path.join(CLIPDIR, e, "index.json")))["clips"]["defeat"] for e in falls}
+    with ThreadPoolExecutor(6) as pool:
+        gone = dict(zip(falls, pool.map(lambda e: F.gone_frame(clip_path(e, built[e]), built[e]), falls)))
+    off = ["%s: empty from %s, index says %s" % (e, g, built[e].get("gone")) for e, g in gone.items()
+           if g != built[e].get("gone")]
+    check(not off, "every defeat that fades out says when (%d do)" % len([g for g in gone.values() if g]),
+          "; ".join(off[:12]))
 
     # ── against the delivery: the final roster (art/final-enemies) ───────────────
     art = F.roster_art()
