@@ -12456,6 +12456,12 @@ void slGownPaint(vec2 p, float k, float px, float lw, inout vec3 col, inout floa
   gInk = max(gInk, max(mmInkP(dv, px, 0.9)*foldAmt*0.75, yoke*0.7)*onB);
   occ = max(occ, max(onB, onS));
 }
+#if MM_SUBJ == 46
+/* (round 61 repair 177 A: the dormitory's dado, its skirting and its doors
+   as they are DRAWN, on the lit colour -- laid in main after the wall's fall
+   to its foot; see sleepWallH) */
+vec3 gD177 = vec3(0.0);
+#endif
 float sleepWallH(vec2 q, float qpx, out float occ){
   occ = 0.0;
   rPoolInit();
@@ -12519,6 +12525,40 @@ float sleepWallH(vec2 q, float qpx, out float occ){
     col = mix(col, walnut*0.55, sk);
     h += sk*0.3;
     mmPen(q.y - SK, 1.0, 0.8); mmPen(q.y - DR, 1.1, 0.85); mmPen(q.y - DR - 0.08, 1.0, 0.7);
+#if MM_SUBJ == 46
+    /* ROUND 61 REPAIR 177 A: THE DADO DRAWN TO THE FLOOR. All four of 172's
+       judges: the far end "falls to black under the window, between the doors
+       and round the feet of the beds". The boards were there, but their
+       paint is dark, no lamp stands low, and the wall's own fall (0.42 of its
+       light at the foot, below in main) took them under the grade's toe: the
+       cap was seen and the boards were gone by half way down. So the
+       joinery carries its own value to the floor: each board a plum-brown of
+       its own, its grain, the arris that faces the window in the moon's blue
+       and in the candles' gold beneath the sconces; a moulded skirting, its
+       lit top, the hollow under it, a plain face and a shoe on the boards.
+       It is laid on the lit colour as the longer side of the two, so nothing
+       lit loses by it. */
+    float wm177 = far > 0.5 ? exp(-1.5*(ax - 1.22)*(ax - 1.22)) : 0.30;
+    vec3 ed177 = mix(vec3(0.30, 0.38, 0.66), vec3(0.86, 0.48, 0.24), wm177);
+    vec3 wd177 = mix(vec3(0.250, 0.128, 0.130), vec3(0.330, 0.160, 0.095), wm177);
+    if (q.y < DR) {
+      float bf177 = fract(u/BWd);
+      float e177 = ((far > 0.5 && cx < 0.0) ? 1.0 - bf177 : bf177)*BWd;
+      float lt177 = smoothstep(0.4*px, 1.0*px, e177)*smoothstep(2.7*px, 1.7*px, e177)*mmLod(BWd, px);
+      gD177 = wd177*(0.66 + 0.76*bval)*(0.72 + 0.50*bgr)*(1.0 - 0.72*bj);
+      gD177 = mix(gD177, ed177*(0.45 + 0.75*bval), (far > 0.5 ? 0.42 : 0.16)*lt177);
+      gD177 *= 1.0 - 0.45*smoothstep(DR - 0.10, DR, q.y);
+      if (q.y < SK) {
+        float y177 = q.y;
+        float top = smoothstep(SK - 2.4*px, SK - 1.4*px, y177);
+        float hol = smoothstep(0.030, 0.0, abs(y177 - (SK - 2.4*px - 0.022)));
+        float shoe = smoothstep(0.036 + 0.5*px, 0.036 - 0.5*px, y177);
+        gD177 = wd177*(1.05 + 0.20*bgr)*(1.0 - 0.55*hol);
+        gD177 = mix(gD177, wd177*1.45, shoe);
+        gD177 = mix(gD177, ed177*0.95, top);
+      }
+    }
+#endif
     /* the picture rail and a plain cove under the ceiling */
     float PR = uCeil - 0.66;
     float prl = mmBandA(q.y, PR - 0.045, PR, px);
@@ -12628,7 +12668,8 @@ float sleepWallH(vec2 q, float qpx, out float occ){
       float onDA = RCV(-dA), onDD = RCV(-dD);
       float lp = sPanel(vec2(dxl, q.y - 1.62), vec2(DW - 0.11, 0.52), 0.03, 0.05)
                + sPanel(vec2(dxl, q.y - 0.56), vec2(DW - 0.11, 0.38), 0.03, 0.05);
-      vec3 dC = walnut*1.05*(0.85 + 0.25*mmNoise(vec2(q.x*24.0, q.y*2.0)))*(1.0 + 0.30*clamp(lp, -1.0, 1.0));
+      float dn177 = mmNoise(vec2(q.x*24.0, q.y*2.0));
+      vec3 dC = walnut*1.05*(0.85 + 0.25*dn177)*(1.0 + 0.30*clamp(lp, -1.0, 1.0));
       col = mix(col, walnut*1.30, onDA);
       col = mix(col, dC, onDD);
       h = mix(h, 1.35, onDA);
@@ -12639,6 +12680,35 @@ float sleepWallH(vec2 q, float qpx, out float occ){
       float knob = RCV(-(length(vec2(dxl + DW - 0.10, q.y - 1.05)) - 0.028));
       col = mix(col, brass, knob);
       occ = max(occ, onDA);
+#if MM_SUBJ == 46
+      /* (repair 177 A: and the doors to their feet -- the lower panel's
+         fielded middle, its bevels lit from above and from the window, the
+         stiles and rails round it, the case standing on its plinth blocks,
+         and a worn threshold under the leaf) */
+      if (onDA > 0.0) {
+        float g177 = 0.74 + 0.50*dn177;
+        vec3 k177 = wd177*1.12*g177;
+        vec2 p177 = vec2(DW - 0.11 - abs(dxl), 0.38 - abs(q.y - 0.56));
+        float i177 = min(p177.x, p177.y);
+        if (i177 > 0.0 && q.y < 1.0) {
+          float up177 = p177.x < p177.y ? -0.8*sign(dxl) : sign(q.y - 0.56);
+          float bv = smoothstep(0.085, 0.085 - px, i177);
+          k177 = mix(k177*1.18, mix(k177*0.55, ed177*0.62*g177, 0.5 + 0.5*up177), bv);
+          k177 *= 1.0 - 0.60*smoothstep(1.5*px, 0.5*px, i177);
+        }
+        /* the case, its fillet toward the leaf lit, and its plinth block */
+        float cs177 = smoothstep(-0.5*px, 0.5*px, dD);
+        float fl177 = smoothstep(0.9*px, 0.3*px, abs(dD - 0.055));
+        vec3 c177 = mix(wd177*1.30*g177, ed177*0.80, 0.75*fl177);
+        float pl177 = step(q.y, 0.22);
+        c177 = mix(c177, wd177*1.55, pl177);
+        c177 = mix(c177, ed177, pl177*smoothstep(0.22 - 2.2*px, 0.22 - 1.2*px, q.y));
+        k177 = mix(k177, c177, cs177);
+        k177 = mix(k177, mix(wd177*0.35, ed177*0.85, smoothstep(0.030, 0.030 + px, q.y)), (1.0 - cs177)*step(q.y, 0.030 + 1.6*px));
+        gD177 = mix(gD177, k177*(1.0 - 0.55*smoothstep(0.90, 1.50, q.y)), onDA);
+        gD177 *= 1.0 - knob;
+      }
+#endif
       /* over the left door the CLOCK, over the right a SAMPLER in its frame */
       vec2 ck = vec2(dxl, q.y - DH - 0.55);
       if (cx < 0.0) {
@@ -12903,6 +12973,9 @@ float sleepWallH(vec2 q, float qpx, out float occ){
         rPool(vec2(bxl, (q.y - 2.0)*0.8), 1.0, 0.9, warmP);
       }
     }
+#if MM_SUBJ == 46
+    if (far < 0.5 || ax > 2.70) gD177 *= 1.0 - clamp(occ, 0.0, 1.0);   // (repair 177 A: a gown hung to the dado is drawn over it)
+#endif
   } else {
     /* ===== THE BEDROOM WITH ITS HEARTH (graft: ORPINE's red paper and the
        lit portrait over the mantel between its sconces) =====
@@ -20999,7 +21072,15 @@ void main(){
            * (0.55 + 0.45*smoothstep(uCeil, uCeil + uGable, q.y));
     }
 #endif
+#if MM_SUBJ == 46
+    {   /* (repair 177 A: the ward's joinery, sleepWallH: the fall as it was, then what is drawn there) */
+      col *= mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));
+      vec3 d177 = gD177*0.34;
+      col = sqrt(col*col + d177*d177);
+    }
+#else
     col *= mix(0.42, 1.0, smoothstep(0.0, 1.6, q.y));            // grounded base shadow
+#endif
     col *= mix(0.72, 1.0, smoothstep(uCeil, uCeil - 1.5, q.y));  // shadow under the cornice
 #endif
   }
@@ -22751,6 +22832,7 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
 #define MM_RUND 1
 #endif
 #if MM_CEIL == 0 && MM_RUGK == 1
+vec4 g177F = vec4(9.0, 0.5, 9.0, 0.0);   // (repair 177 A: the ward's far boards, main)
 #undef MM_RUND
 #define MM_RUND 3
 #endif
@@ -25839,6 +25921,13 @@ void main(){
     float off = mmHash11(bi*11.3 + uSeed)*bl;
     float jy = abs(fract((w.y + off)/bl + 0.5) - 0.5)*bl;
     float resP = 1.0 - smoothstep(bw*0.55, bw*1.9, mp);
+#if MM_CEIL == 0 && MM_RUGK == 1
+    {   /* (repair 177 A: the ward's boards at the far end, below: pixels to the joint on this board's side of the window, the board's own tone, its butt, its grain) */
+      float f177 = fract(w.x/bw + 0.5 + wob), b177 = floor(w.x/bw + 0.5 + wob);
+      g177F = vec4((w.x < uRunX ? 1.0 - f177 : f177)*bw/max(mpp.x, 1e-4), mmHash11(b177*13.1 + floor((w.y + off)/bl)*29.7 + uSeed),
+                   jx/max(mpp.x, 1e-4), clamp(1.2 - jy/max(mpp.y, 1e-4), 0.0, 1.0));
+    }
+#endif
 #if MM_RUND == 1 && MM_PAT == 0
     g140B = vec4(fract(w.x/bw + wob), fract((w.y + off)/bl),
                  mmHash11(floor(w.x/bw + wob)*5.37 + floor((w.y + off)/bl)*3.11 + uSeed*1.3), 0.0);
@@ -35031,6 +35120,27 @@ void main(){
     float f134c = 1.0 - q134s*smoothstep(0.06, 0.35, mmLum(f134)/max(mmLum(alb), 1e-4))*smoothstep(4.0, 5.0, w.y)*0.60*l134/(1.0 + l134);
     col *= f134c*vec3(1.0 - 0.20*(1.0 - f134c), 1.0, 1.0);
     col *= mix(r134Sl, vec3(1.0), rugCov);   // (134j A: the slate's own surface, on its whole light -- under the knee it was flattened)
+  }
+#endif
+#if MM_CEIL == 0 && MM_RUGK == 1
+  /* ROUND 61 REPAIR 177 A: THE BOARDS DRAWN TO THE FAR WALL. "The far end
+     falls to black ... between the doors and round the feet of the beds",
+     all four of 172's judges. The lamps' pools end short of it, so the boards
+     had the ambient alone; and past nine metres their joints are held to the
+     foreshortened pixel, which is five times as deep as it is wide, and
+     there smeared over the whole board. There, and in the two lanes the beds
+     stand in, the boards keep a value of their own: plum-brown, each its own
+     tone, the joint a pixel wide ACROSS the board, its arris toward the
+     window in the moon's blue. The longer of the two lights, so nothing lit
+     loses by it; the dormitory alone (the bedroom has no runner). */
+  if (uRunner > 0.001 && uPattern < 0.5) {
+    float ln177 = smoothstep(uRunner + 0.35, uRunner + 1.25, abs(w.x - uRunX));
+    float k177 = max(smoothstep(uSpan.y*0.5 - 8.0, uSpan.y*0.5 - 4.2, w.y), 0.62*ln177)*(1.0 - runner);
+    vec3 d177 = vec3(0.250, 0.125, 0.115)*(0.66 + 0.62*g177F.y)*(1.0 + 0.16*sin(w.x*120.0 + g177F.y*40.0 + 2.5*sin(w.y*1.9 + g177F.y*17.0))*mmLod(0.052, mpp.x));
+    d177 = mix(d177, vec3(0.28, 0.34, 0.58), (0.12 + 0.36*fract(g177F.y*7.3))*clamp(1.4 - abs(g177F.x - 1.9), 0.0, 1.0));
+    d177 *= 1.0 - 0.72*clamp(1.15 - g177F.z, 0.0, 1.0);
+    d177 *= (1.0 - 0.55*g177F.w)*k177*0.30;
+    col = sqrt(col*col + d177*d177);
   }
 #endif
   float cFog = smoothstep(uFogNear, uFogFar, vDepth);
@@ -52672,7 +52782,21 @@ float wfDormBed(vec2 q, float px, float seed, float kq, bool paint){
 
   vec3 col = vec3(0.1);
   float ink = 0.0;
-  col = mix(col, vec3(0.010, 0.009, 0.012), wfIn(under, px));
+  /* (round 61 repair 177 A, 172's judges, all four: a black "beneath the
+     beds". It was one flat near-black, painted between the legs. The floor
+     is there now: where the eye's line meets the boards past the bed, each
+     board its own dark brown, its joint and the arris toward the window's
+     blue, going into the dark as it goes back under the mattress) */
+  {
+    float t177 = uCamera.y/max(uCamera.y - vWorld.y, 0.05);
+    vec2 f177 = uCamera.xz + (vWorld.xz - uCamera.xz)*t177;
+    float b177 = f177.x/0.19, w177 = max(fwidth(f177.x), 1e-4), j177 = (fract(b177) - 0.5)*0.19/w177;
+    vec3 u177 = mix(vec3(0.150, 0.072, 0.060), vec3(0.085, 0.082, 0.150), smoothstep(0.02, 0.26, q.y))*(0.66 + 0.68*fract(sin(floor(b177)*12.9)*43.7));
+    u177 = mix(u177, vec3(0.16, 0.18, 0.32), 0.55*clamp(1.3 - abs(j177 - 1.4), 0.0, 1.0)*smoothstep(0.075, 0.030, w177));
+    u177 *= (1.0 - 0.75*clamp(1.1 - abs(j177), 0.0, 1.0))*(1.0 - 0.40*smoothstep(0.05, 0.32, q.y));
+    /* (at one value in every bed: the near ones are set low in tone, main's Ew, and this is the room's floor and not the bed) */
+    col = mix(col, u177*mix(4.6, 2.1, smoothstep(0.0, 0.45, vTone))/(mix(0.50, 1.0, smoothstep(0.0, 0.70, vTone))*(0.70 + 0.60*vTone)), wfIn(under, px));
+  }
   gWfGloss = 0.0;
   vec3 iron = vec3(0.075, 0.075, 0.085);
   vec3 brass = vec3(0.92, 0.68, 0.30);

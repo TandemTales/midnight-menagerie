@@ -3303,6 +3303,16 @@ export class Backdrop {
             st2[i] = 1020 + Math.round(se.cap * 100) + se.k / 10;
           } else st2[i] = 20 + 76 + st2[i] / 10;
         }
+        /* (ROUND 61 REPAIR 177 A -- 172's judges, all four: the far end
+           black "round the feet of the beds" and "beneath the beds". Each
+           bed's pool is a dark as deep as black (1.76 of its light) with the
+           next bed's and the washstand's over it. The dormitory's two files
+           are capped as the kennels' are (147 B's code, 20 + the cap): their
+           outline, their reach and their dark at the foot kept, the deepest
+           let go short of black, so the boards are read going in under them.
+           The trunk and the near toys keep their own) */
+        else if (pal.regionKey === 'sleeping' && pal.subject === 'dormroom' && st2[i] < 9.5
+          && (p.shape === 51 || (p.shape === 52 && (p.seed || 0) < 40))) st2[i] = 20 + 58 + st2[i] / 10;
       }
     }
     for (let n = (nearFeet ? nearFeet.length : 0) - 1; n >= 0; n--) {
