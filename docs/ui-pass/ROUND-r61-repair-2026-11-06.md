@@ -8098,3 +8098,27 @@ Measured, TIP -> 178: arches off their true curve 0.38-0.53 px -> 0.06-0.33 px r
 - the landing's dentils are large open squares, a ladder; its balusters thin wires.
 
 **Merged as `69bafd3a`,** checked on that tip: gallery, stair and parlor as the branch drew them (0 px off by more than 8), so the foyer control's reference stands as at 173. link-queue 104 variants / 0 failures, room-mood 340/0, foyer 66/0, study-library 50/0, foyer-presentation exit 0, grounding PASS, steam-deck 6/0.
+
+## Repair 177: the dormitory's far end, bear, toys and mane (4-0, by 12)
+
+Brief: `C:/UILOOP/s22/BRIEF-177.md`, from 172's judges and survey 57. From `f30e891b`; `shaders/backdrop.js` and `backdrop.js`.
+- **A, the far end (`14c71b9a`):** the boards of the dado were drawn already, in dark walnut far from any lamp, and the corner grime and the wall's foot took them below what the grade shows; the floor's far joints were sized by a pixel about 7 times deeper than wide, and smeared. Now boards, a moulded skirting with a lit edge, whole doors, floorboards to the wall and in under the beds. No new light, pool or shadow; the beds' and washstands' pools are capped with the existing code (20+, 0.58).
+- **B and C, the bear and the toys (`1c7a356c`, one function, one commit):** mohair in three tones, a face, a bow, a patch; a soldier, a laced drum, a ball and a doll, each overlapped by the chest's edge, against a striped lining.
+- **D, the horse (`b3294f78`):** the mane in unlike locks, the tail one switch.
+
+Measured, TIP -> 177 (motes off): the far band's median light 1.9 -> 19.7, its share under 6 72% -> 8%; the far floor 0.5 -> 13.3, 87% -> 15%; nothing darker there by more than 8. Toys 41.8 -> 55.8. **The bear's median fell, 30.0 -> 25.8** (3,406 px darker by more than 8, the side away from the light).
+
+Link: ward wall 1.087 of TIP (3.10 s, limit 4), floor 1.058 (1.12 s): accepted, a little over their lines. Prop: 1.138 at `b3294f78` against a line of 1.10, so it was trimmed once before judging (`a26922a8`): the bear, soldier, doll, drum and ball never overlap, so they share one frame, one light and one head. **8034 -> 8314 slots, 1.075 of TIP over 15 rounds** (TIP against itself 1.077; the first seven alone read 1.123). Temps 33 -> 42, the one guide it missed. TIP itself read about 15 s on the loaded machine: no more paint on the ward prop until it is timed on a quiet one.
+
+**Paired blind, unprimed, four judges: 4-0, net margin 12** (by 3 from every judge). "Its darks are coloured, not milky" (judge 1).
+
+**Named next, by all four:**
+- **the black left under the near left bed and round the trunk,** the first with a hard edge where the drawn boards stop.
+- the horse's mane ends in a stair-stepped hem; the brown patch on its chest reads as a stain.
+- shadows under the far beds are weak now that the floor shows (new contact shadows are ruled out: by what is drawn there).
+- a wall line runs straight across the doors and the hung gowns (judges 1 and 4); the bear's fur is jagged at its edge.
+- not judged: the unfurnished `sleeping` shell gained the drawn dado too; no player sees it.
+
+**Merged as `5d141c89`,** checked on that tip: dormitory and bedroom as the branch drew them (0 px off by more than 8). link-queue 104 variants / 0 failures, room-mood 340/0, sleeping-quarters 62/0, nursery 71/0, grounding PASS, steam-deck 6/0.
+
+**One room of each earlier round, taken again on this last tip:** foyer gallery 49 px off its own merge's picture, bathhouse pool 96, lampworks Boiler Walk 60, passages library 0, hedge walk 81. No merge moved another's room.
