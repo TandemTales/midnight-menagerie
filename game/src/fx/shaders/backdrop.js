@@ -45427,30 +45427,45 @@ float wgBnReel(vec2 q){ return min(length(q - vec2(0.32, 0.335)) - 0.105, mmBox(
 /* (round 39 graft, J1: "the crate stencils inked as letters, not black
    blobs") THE WORKS' STENCIL: LAMPS in square stencil capitals, each letter
    W x H metres, its strokes r thick. p from the word's lower left. */
-float wgStencil(vec2 p, float W, float H, float r){
-  float G = W*1.30;
-  float i = clamp(floor(p.x/G), 0.0, 4.0);
+float wgStencil(vec2 p, float W, float H, float r, float w2){
+  /* (ROUND 61 REPAIR 176 B, survey 57's both weakest-room judges: the LAMPS
+     "blocky, pixel-stepped stencil", on both stacks the "same picture
+     twice". A stencil's own letters: flat-ended stems, the bowls of the P,
+     the S and the G true curves, and each letter's bridge where the plate
+     held it. Two words -- LAMPS, and GLASS (w2) -- off one reading: two
+     straight strokes and one bowl, the letter choosing where they lie) */
+  float G = W*1.36;
+  float i = clamp(floor((p.x + 0.18*W)/G), 0.0, 4.0);
   vec2 l = vec2(p.x - i*G, p.y);
-  float d = 1e3;
-  if (i < 0.5) {            // L
-    d = min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, 0.0), vec2(W, 0.0), r));
-  } else if (i < 1.5) {     // A
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(W*0.5, H), r), wgSeg(l, vec2(W*0.5, H), vec2(W, 0.0), r)),
-            wgSeg(l, vec2(W*0.24, H*0.40), vec2(W*0.76, H*0.40), r));
-  } else if (i < 2.5) {     // M
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(W*0.5, H*0.42), r)),
-            min(wgSeg(l, vec2(W*0.5, H*0.42), vec2(W, H), r), wgSeg(l, vec2(W, H), vec2(W, 0.0), r)));
-  } else if (i < 3.5) {     // P
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(W, H), r)),
-            min(wgSeg(l, vec2(W, H), vec2(W, H*0.50), r), wgSeg(l, vec2(W, H*0.50), vec2(0.0, H*0.50), r)));
-  } else {                  // S
-    d = min(min(wgSeg(l, vec2(W, H), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(0.0, H*0.5), r)),
-            min(min(wgSeg(l, vec2(0.0, H*0.5), vec2(W, H*0.5), r), wgSeg(l, vec2(W, H*0.5), vec2(W, 0.0), r)),
-                wgSeg(l, vec2(W, 0.0), vec2(0.0, 0.0), r)));
+  float c = w2 > 0.5 ? (i < 0.5 ? 5.0 : (i > 2.5 ? 4.0 : i - 1.0)) : i;   // 0 L, 1 A, 2 M, 3 P, 4 S, 5 G
+  float hW = W*0.5, X = l.x - hW, m = abs(X), h2 = H*0.5;
+  bool A = abs(c - 1.0) < 0.5, M = abs(c - 2.0) < 0.5, P = abs(c - 3.0) < 0.5, S = abs(c - 4.0) < 0.5, Gg = c > 4.5;
+  vec2 q = vec2((A || M) ? m : l.x, l.y);
+  /* the first stroke: L's and P's stem, A's and M's leg, G's bar */
+  vec2 a = A ? vec2(-0.012, H + 0.012) : (M ? vec2(hW, -r) : (Gg ? vec2(hW*1.15, H*0.42) : vec2(0.0, -r)));
+  vec2 b = A ? vec2(hW + 0.004, -0.010) : (M ? vec2(hW, H + r) : (Gg ? vec2(W, H*0.42) : vec2(0.0, H + r)));
+  float d = S ? 1e3 : wgSeg(q, a, b, r);
+  /* the second: L's foot, A's bar, M's vee, G's spur */
+  a = A ? vec2(0.0, H*0.30) : (M ? vec2(hW, H + 0.004) : (Gg ? vec2(W, H*0.40) : vec2(0.0, 0.0)));
+  b = A ? vec2(hW*0.62, H*0.30) : (M ? vec2(0.0, H*0.36) : (Gg ? vec2(W, H*0.10) : vec2(W, 0.0)));
+  if (!P && !S) d = min(d, wgSeg(q, a, b, r*0.92));
+  /* the bowl */
+  if (P || S || Gg) {
+    float up = step(h2, l.y);
+    vec2 cc = P ? vec2(hW*0.55, H*0.735) : vec2(hW, Gg ? h2 : (up > 0.5 ? H*0.745 : H*0.255));
+    vec2 R = P ? vec2(hW*1.40, H*0.265) : vec2(hW, Gg ? h2 : H*0.245);
+    vec2 v = l - cc;
+    float e = abs(wgEll(v, R)) - r;
+    /* (open where the letter is open) */
+    if (P) e = max(e, -l.x);
+    else if (Gg) e = max(e, min(X - 0.10*W, -abs(l.y - H*0.60) + H*0.19));
+    else e = max(e, up > 0.5 ? min(X - 0.10*W, cc.y - 0.02*H - l.y) : min(-X - 0.10*W, l.y - cc.y - 0.02*H));
+    d = min(d, e);
   }
-  /* the stencil's bridges: each stroke broken where the plate held it */
-  d = max(d, -(abs(l.y - H*0.70) - r*0.55));
-  return d;
+  d = max(d, abs(l.y - h2) - h2 - r*0.35);
+  /* its bridges */
+  float br = A ? abs(l.y - H*0.58) : (M ? abs(m - hW + 2.0*r) : (S || Gg ? max(abs(X + 0.10*W), H*0.24 - abs(l.y - h2)) : abs(l.x - 2.05*r)));
+  return max(d, r*0.42 - br);
 }
 /* ROUND 45 (AXINITE): THE CRATES OF LAMPS ARE BOXES (both survey-9 judges:
    "pale, flat-shaded plywood boxes with stair-stepped diagonal edges, the
@@ -48650,7 +48665,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        below read the same two noises at the same point, and each place
        compiled its own) */
     float lcN1 = wgN1, lcN2 = wgN2;
-    vec3 pine = vec3(0.57, 0.34, 0.15)*E*1.40;
+    /* (repair 176, the link: the straw's strands read once for the packing, the hole and the drifts) */
+    float sr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
+    float sr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
+    float sm1 = smoothstep(0.30, 0.12, sr1), sm2 = 0.8*smoothstep(0.30, 0.12, sr2), strand = max(sm1, sm2)*mmLod(0.012, qpx);
+    /* ROUND 61 REPAIR 176 B: THE TWO STACKS TWO THINGS (survey 57: "near-
+       twins", "same picture twice"). The one keeps its amber deal, its
+       battens and its burned LAMPS; the other, gB176, is the glass-house's:
+       red-stained boards half as deep again, black iron at every corner and
+       round the head, GLASS stencilled on it in cream paint, a lid of two
+       long planks, and the shippers' goblet on the box over it. */
+    float gB176 = step(0.5, fract(seed*0.25));
+    vec3 pine = mix(vec3(0.57, 0.34, 0.15), vec3(0.80, 0.315, 0.165), gB176)*E*1.40;
     col = vec3(0.0);
     float onAny = 0.0;
     {
@@ -48674,7 +48700,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float wS = clamp((q.x - xs)/k.x, 0.0, 1.0);       // 0 at the front corner, 1 at the back
       float vT = clamp((q.y - hi.y)/k.y, 0.0, 1.0);      // the lid, front to back
       /* the boards: the front and the side in courses BH high */
-      const float BH = 0.080;
+      float BH = gB176*big > 0.5 ? 0.120 : 0.080;   // (repair 176 B: the red crate's boards broad)
       float yb = (onS > 0.5 ? q.y - wS*k.y : q.y) - lo.y;
       float bi = floor(yb/BH);
       float by = yb - bi*BH;
@@ -48731,9 +48757,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       vec3 batC = pine*(0.94 + 0.08*sin(bAl*5.0 + bAc*40.0 + big))*(1.0 - 0.26*bgl);
       /* a batten stands proud: lit on the key's side, shaded on the other */
       float bxs = (q.x - (q.x < (lo.x + hi.x)*0.5 ? lo.x + bw*0.5 : hi.x - bw*0.5))/(bw*0.5);
-      batC *= 0.86 + 0.26*kq*clamp(bxs, -1.0, 1.0);
+      batC *= 0.86 + 0.26*kq*clamp(bxs, -1.0, 1.0)*(1.0 - rail);   // (repair 176 B: the head rail one rail -- turned about the crate's middle it was two tones with a step between)
+      /* (repair 176 B: the red crate bound in black iron: blued where it
+         turns to the light, rusted along its lower edge) */
+      batC = mix(batC, mix(vec3(0.215, 0.210, 0.240), vec3(0.32, 0.170, 0.105), 0.60*smoothstep(0.50, 0.66, lcN1))*E*1.5
+                       *(0.80 + 0.30*kq*clamp(bxs, -1.0, 1.0)*(1.0 - rail)), gB176);
       /* (the front batten's end at the corner: end grain, its rings) */
-      batC = mix(batC, pine*0.96*(0.86 + 0.14*abs(sin(length(vec2(wS*0.40 + 0.02, yb*0.25))*260.0))), thk);
+      batC = mix(batC, mix(pine, vec3(0.21, 0.21, 0.24)*E, gB176)*0.96*(0.86 + 0.14*abs(sin(length(vec2(wS*0.40 + 0.02, yb*0.25))*260.0))), thk);
       vec3 c = mix(wood, vec3(0.045, 0.030, 0.020)*E, gap*(1.0 - bat));
       /* (in some gaps the straw inside catches the light) */
       c = mix(c, vec3(0.70, 0.56, 0.28)*E*1.2, gap*(1.0 - bat)*step(0.55, mmHash11(floor(q.x*24.0) + bi*3.7 + big))*0.6);
@@ -48776,9 +48806,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         hole = on2*clamp(0.5 - hd/max(qpx, 1e-5), 0.0, 1.0);
         brk = on2*(1.0 - hole)*(1.0 - smoothstep(0.8*qpx, 2.2*qpx, hd));                              // the broken end, fresh wood
         /* (inside, the straw it was packed in, in the box's own shade) */
-        float hr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-        float hr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-        float hs = max(smoothstep(0.30, 0.12, hr1), 0.8*smoothstep(0.30, 0.12, hr2));
+        float hs = max(sm1, sm2);
         vec3 hC = vec3(0.86, 0.60, 0.22)*E*(0.36 + 0.70*hs)*(0.45 + 0.55*smoothstep(BH, BH*0.35, by));
         c = mix(c, hC, hole);
         c = mix(c, pine*1.20, brk);
@@ -48802,18 +48830,20 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float lidN = mmNoise(big < 0.5 ? (q.y < 0.770 ? vec2(lbN.x*90.0, floor((lbN.y + 0.030)/0.019)*3.0 + seed) : vec2(q.x*90.0, q.y*30.0) + seed)
                                      : vec2(uT*40.0, vT*3.0) + big*5.0);
       vec3 cT = pine*1.22*(0.80 + 0.30*lidN)*(0.85 + 0.25*vT);
+      /* (repair 176 B: the red crate's lid two long planks, one join along it,
+         and an iron strap over each end) */
+      float lbS = abs(abs(uT - (lo.x + hi.x)*0.5) - (hi.x - lo.x)*0.36) - 0.020;
+      lb = mix(lb, abs(vT - 0.47)*k.y*1.2, gB176);
       cT = mix(cT, vec3(0.05, 0.035, 0.02)*E, 1.0 - smoothstep(0.004 - qpx*0.6, 0.004 + qpx*0.6, lb));
+      cT = mix(cT, vec3(0.23, 0.22, 0.25)*E*1.5, gB176*clamp(0.5 - lbS/max(qpx, 1e-5), 0.0, 1.0));
       if (big < 0.5) {
         /* (the open crate: no lid, its lamps packed in straw to the brim --
            round 45 graft: in strands, HOWLITE's, and giving back the light) */
         float sn = lidN;
-        float mr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-        float mstr = smoothstep(0.30, 0.12, mr1)*mmLod(0.012, qpx);
-        float mr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-        mstr = max(mstr, 0.8*smoothstep(0.30, 0.12, mr2)*mmLod(0.012, qpx));
+        float mstr = strand;
         cT = vec3(0.86, 0.60, 0.22)*E*1.35*(0.40 + 0.45*sn + 0.55*mstr);
         emit += vec3(0.95, 0.68, 0.30)*onT*(0.060 + 0.070*mstr)*onC;
-        ink = max(ink, (1.0 - smoothstep(0.0, 0.10, min(mr1, mr2)))*0.25*onT*onC*mmLod(0.012, qpx));
+        ink = max(ink, (1.0 - smoothstep(0.0, 0.10, min(sr1, sr2)))*0.25*onT*onC*mmLod(0.012, qpx));
       }
       /* the side: turned from the lens, a stop down unless the key is on it */
       float sideLit = step(0.0, kq*gLcVs);
@@ -48900,25 +48930,30 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          edges, which the iron did not touch; worn at the end the hands take
          the crate by, down to the char left in the grain. The strokes stay
          crisp: a dry-brushed wear lost 0-4, "its LAMPS stencil is blurred") */
-      float shB = (mmHash11(bi*5.17 + seed*0.9 + big) - 0.5)*0.008;
       float edgeB = smoothstep(gapW, gapW + 0.0035, by)*(1.0 - smoothstep(BH - 0.0035, BH, by))*(1.0 - bat);
       float wEnd = 0.75*smoothstep(0.10, 0.22, (fract(seed*0.37) < 0.5 ? 1.0 : -1.0)*(q.x - (big > 0.5 ? -0.36 : (lo.x + hi.x)*0.5)));
       float brD = 1e3;
-      if (big > 0.5 && abs(q.x + 0.36) < 0.24 && abs(q.y - 0.24) < 0.09)
-        brD = wgStencil(q - vec2(-0.36 - 0.155 + shB, 0.24 - 0.040), 0.050, 0.080, 0.0085);
+      if (big > 0.5 && abs(q.x + 0.36) < 0.29 && abs(q.y - 0.245) < 0.09)
+        brD = wgStencil(q - vec2(-0.36 - 0.222, 0.245 - 0.054), 0.069, 0.108, 0.0105, gB176);
       if (big < 0.5) {
-        vec2 dq = vec2(q.x + shB - (lo.x + hi.x)*0.5, q.y - 0.65);
+        vec2 dq = vec2(q.x - (lo.x + hi.x)*0.5, q.y - 0.65);
         float dia = abs(abs(dq.x) + abs(dq.y)*0.95 - 0.085) - 0.009;
         float lampM = min(length(vec2(dq.x, dq.y + 0.008)*vec2(1.0, 0.8)) - 0.024, mmBox(dq - vec2(0.0, 0.036), vec2(0.008, 0.016), 0.003));
         brD = min(dia, lampM);
+        /* (repair 176 B: the red stack's, the goblet that says glass) */
+        if (gB176 > 0.5) {
+          float bowl = max(length(vec2(dq.x, dq.y - 0.064)*vec2(1.0, 0.80)) - 0.036, dq.y - 0.076);
+          brD = min(bowl, min(mmBox(vec2(dq.x, dq.y + 0.016), vec2(0.0065, 0.036), 0.001), mmBox(vec2(dq.x, dq.y + 0.053), vec2(0.031, 0.0065), 0.002)));
+        }
       }
       if (brD < 0.02 && onF > 0.0) {
         float brS = clamp(0.5 - brD/max(qpx, 1e-5), 0.0, 1.0)*edgeB*(1.0 - gap)*(1.0 - hole)
                   * mix(1.0, 0.15 + 0.85*max(fig, gl), wEnd);
         float halo = (1.0 - smoothstep(0.0, 0.0055, brD))*step(0.0, brD)*edgeB*(1.0 - 0.70*wEnd)*(1.0 - gap);
-        col = mix(col, col*vec3(0.80, 0.62, 0.46), halo*0.55*onF);
-        col = mix(col, vec3(0.10, 0.045, 0.020)*E*(1.0 - 0.45*fig - 0.30*gl), brS*0.86*onF);
-        gWgShade *= 1.0 - (0.22 + 0.20*fig)*brS*onF - 0.12*halo*onF;
+        col = mix(col, col*vec3(0.80, 0.62, 0.46), halo*0.55*onF*(1.0 - gB176));
+        col = mix(col, mix(vec3(0.10, 0.045, 0.020)*(1.0 - 0.45*fig - 0.30*gl), vec3(1.18, 0.78, 0.47)*(2.20 - 0.60*big)*(1.0 - 0.34*gl), gB176)*E, brS*0.86*onF);
+        gWgShade *= 1.0 - (1.0 - gB176)*((0.22 + 0.20*fig)*brS*onF + 0.12*halo*onF);
+        gWgShade = mix(gWgShade, max(gWgShade, 1.0), gB176*brS*onF);   // (repair 176 B: the cream paint lies over the boards' own shade)
       }
       if (big < 0.5 && onF > 0.0) {
         /* (round 45 graft, both judges: HOWLITE's paper SHIPPING LABEL tacked
@@ -48949,9 +48984,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (round 45 graft, HOWLITE's: straw is STRANDS -- two crossing runs of
        them, gold on its own shade, warm on the forge's side) */
     float sv = wgN3;
-    float sr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-    float sr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-    float strand = max(smoothstep(0.30, 0.12, sr1), 0.8*smoothstep(0.30, 0.12, sr2))*mmLod(0.012, qpx);
     vec3 strawC = vec3(0.90, 0.64, 0.26)*E*1.55*(0.46 + 0.38*sv + 0.50*strand);
     strawC *= 0.72 + 0.42*smoothstep(-1.0, 1.0, kq*(q.x + 0.36)/0.6);
     strawC *= mix(0.80, 1.0, smoothstep(0.0, 0.030, q.y));      // (the drifts' foot in their own shade)
