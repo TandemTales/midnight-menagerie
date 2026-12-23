@@ -7939,3 +7939,33 @@ Budget: slots 8567 -> 8621 (hedge prop, 48 temps both), 3669 -> 3699 (maze wall,
 
 **Merged as `000767c0`**, no conflict, and verified there: link-queue 104/0, room-mood 340/0, hedge-maze 42/0, status-names 23/0, grounding PASS, steam-deck 6/0. The walk and the gate are the judged captures to the pixel. The maze is the builder's second capture of the same commit to the pixel, 7,457 px off the first (its known two states), and the fountain 2,098 px off, its own two states. The Heart's memory room, which shares the turned pool, moved 20 px, as it does between captures.
 
+
+## Repair 174: the secret passages' black strips made alcoves, their floor in old oak, their books sitting on it (12-0, by 27)
+
+Brief: `C:/UILOOP/s22/BRIEF-174.md`, from survey 57 (both weakest judges put the room in the bottom three). From `4e22b2a3`; `shaders/backdrop.js` and the book piles' pools in `game/src/fx/backdrop.js`.
+- **A, the strips (`236e8c62`):** they were the side walls' hidden-door bays. The test that keeps the sconces' brass off a door kept their light off the whole bay, floor to ceiling. The light falls on every bay now, and each shut one is an alcove in true parallax with a bust, a bordered hanging or a plank door.
+- **B, the floor (`0c14c0af`):** 27 cm boards in honey, umber and plum-brown, no two neighbours alike, with a lit lip, grain, knots and nailed butt joints.
+- **C, the books (`66c2d2a7`):** each shows its top board and the candle stands on a cover; the open book lies in the floor's perspective. The three pools there keep their kind (10+k) and are cut to each pile's foot.
+- **D, the luggage (`952e5984`):** a bottle-green trunk, a tan case, an oak crate, a carpet-covered box.
+- **E, the far end (`a173cdde`):** the blue pool ends board by board; the ajar doors show a sliver of room.
+- **Part 0, the link (`5c62bd07`):** 0 px. Paint this wing never draws compiled out.
+
+Measured, TIP -> 174 (actors and motes off):
+- **The strips:** median light 6.1 -> 34.2, share under 6 48.5 -> 2.0%.
+- **Near-black under the piles' feet:** 4930 -> 362 px.
+- **Boards told apart, crawlspace right side:** hue spread 2.6 -> 5.6 degrees, light spread 8.5 -> 9.7. On the left sides the light spread fell (passage 13.4 -> 6.8, where TIP's pile shadows had counted; crawlspace 9.6 -> 8.7).
+- **Changed:** passage 356k px, crawlspace 328k, library 38k; closet and foyer 0.
+
+Budget: wall 2852 -> 2896 slots, 27 -> 29 temps; floor 2474 -> 2038, 20 -> 16; props 5389 -> 5498, 50 -> 49. Links over 6 rounds: wall 1.016 (TIP against itself 1.18), floor 0.72 (0.93), props 1.002 (1.04), median 10.9 s. The floor is quicker; the other two show no change that can be told from the noise.
+
+**Paired blind, unprimed, four judges: 12-0, net margin 27** (passage by 3 from each; crawlspace by 2, 3, 3 and 2; library by 1, 2, 1 and 1). "Books with a top face, planks with grain and butt joints, a wall that runs on through recessed openings" (judge 1).
+
+**Named next, by all four unless said:**
+- **the library's floor** still the old blurred sheet: it is a separate program, and the brief did not ask for it.
+- **the piles' shade gone too thin:** they sit, but lightly. The cap can come up a step; no new pool.
+- **the black pool in the middle distance** that swallows the runner before the far door, and the walls' black feet.
+- **the lit door slits** blank cream strips with hard orange steps; TIP's had more panel drawing (judges 1, 2 and 4).
+- **the busts** flat cut-outs, the hanging a thin jagged sliver.
+- the green lids flat, the pink cover loud (judges 1, 2 and 4).
+
+**Merged as `c295e846`**, no conflict, and verified there: link-queue 104/0, room-mood 340/0, secret-passages 74/0, grounding PASS, steam-deck 6/0. All four rooms are the judged captures to the pixel, and the foyer is 0 px.

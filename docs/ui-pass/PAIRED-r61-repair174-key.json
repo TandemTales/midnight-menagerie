@@ -1,0 +1,15 @@
+{
+ "source": "ev174 m0final (5c62bd07) / m0before (TIP 4e22b2a3)",
+ "SURVEY-room-passages-passage": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-passages-crawlspace": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-passages-library": {
+  "new": "B",
+  "old": "A"
+ }
+}
