@@ -55881,6 +55881,94 @@ float pcSink(vec2 uv, vec2 msz, vec4 lo){
   return 0.5*clamp(1.7*min(lo.y, 0.25)*msz.x*(cameraPosition.y - topY)/dep, 0.0, 0.16*lo.z*msz.y);   // (repair 160: 0.16, as the lid's)
 }
 #endif
+#if MM_BUST == 1 && MM_SH26
+/* ROUND 61 REPAIR 178 D: THE GALLERY'S PORTRAIT BUST, 26, DRAWN WHOLE. 173's
+   judges: "the near-left bust an egg on a pill". Its head was an ellipse with
+   marks a pixel deep in relief, its chest a rounded box floating off its
+   socle. In metres, x across and y up, one figure back to front, each part a
+   shape and the plane it turns to the key: a square plinth, a turned and
+   fluted shaft between its mouldings, the cap; the socle; the chest in the
+   sculptor's cut with the cloth swagged off one shoulder; the neck; and the
+   head three-quarters on, with brow, eyes, nose, mouth, ear and dressed
+   hair. gBu178 is its light and shade (gWgShade). Each looks its own way; one
+   in three is a woman with her hair up and one in three a bearded man. */
+float gBu178 = 1.0;
+float bc178(float d, float px){ return clamp(0.5 - d/px, 0.0, 1.0); }
+float be178(vec2 o, vec2 r){ return (length(o/r) - 1.0)*min(r.x, r.y); }
+float bs178(vec2 o, vec2 a, vec2 b){ return length(o - a - (b - a)*clamp(dot(o - a, b - a)/dot(b - a, b - a), 0.0, 1.0)); }
+float bust178(vec2 m, float seed, float px){
+  float kx = uKeyDir.x >= 0.0 ? 1.0 : -1.0;
+  float bf = mmHash11(seed*13.7 + 2.9) < 0.5 ? -1.0 : 1.0;
+  float bk = mmHash11(seed*5.3 + 0.7);
+  float y = m.y, ax = abs(m.x), t, u;
+  /* the pedestal: how wide it is at this height, square parts flat to us */
+  float sq = max(step(y, 0.085), step(0.965, y));
+  float w = mix(0.158, 0.124, clamp((y - 0.17)/0.70, 0.0, 1.0));
+  w = max(w, 0.195 - 45.0*(y - 0.112)*(y - 0.112));
+  w = max(w, 0.150 - 60.0*(y - 0.880)*(y - 0.880));
+  w = max(w, 0.120 + 0.075*smoothstep(0.895, 0.965, y));
+  w = mix(w, 0.212, sq);
+  float d = max(ax - w, y - 1.020);
+  u = kx*m.x/w;
+  t = mix(0.52, 1.25, smoothstep(-0.95, 0.00, u)) + 1.10*smoothstep(0.05, 0.38, u)*smoothstep(0.92, 0.52, u);
+  float fl = abs(fract(asin(clamp(u, -0.99, 0.99))*2.9) - 0.5);
+  t *= 1.0 + (0.34*smoothstep(0.30, 0.50, fl) - 0.20)*step(0.185, y)*step(y, 0.850)*smoothstep(1.7*px, 3.8*px, 0.050);
+  t = mix(t, 1.55 + 0.30*u, sq);
+  t *= 1.0 - 0.52*max(max(bc178(abs(y - 0.088) - 0.006, px), bc178(abs(y - 0.148) - 0.008, px)),
+                      max(bc178(abs(y - 0.856) - 0.007, px), bc178(abs(y - 0.958) - 0.010, px)));
+  t *= 1.0 + 0.45*max(bc178(abs(y - 0.074) - 0.007, px), bc178(abs(y - 1.010) - 0.009, px));
+  /* the socle, turned */
+  float so = max(ax - 0.062 - 0.040*smoothstep(1.075, 1.030, y), abs(y - 1.075) - 0.065);
+  u = kx*m.x/0.085;
+  t = mix(t, mix(0.60, 1.90, smoothstep(-0.7, 0.5, u))*(1.0 - 0.45*smoothstep(1.075, 1.120, y)), bc178(so, px));
+  d = min(d, so);
+  /* the chest, in the sculptor's cut, and the cloth on it */
+  float cw = (0.075 + 0.160*smoothstep(1.480, 1.330, y))*(0.30 + 0.70*smoothstep(1.095, 1.260, y));
+  float ch = max(ax - cw, abs(y - 1.285) - 0.190);
+  float ct = mix(0.55, 2.05, smoothstep(-0.70, 0.40, kx*m.x/0.23 + (y - 1.29)*2.2));
+  float rs = length((m - vec2(-bf*0.225, 1.475))*vec2(1.0, 0.86));
+  float fp = fract(rs/0.062 + 0.25*sin(m.x*19.0 + seed));
+  float skin = be178(m - vec2(0.012*bf, 1.440), vec2(0.105, 0.105));
+  t = mix(t, mix(ct*(0.66 + 0.62*smoothstep(0.0, 0.62, fp)*smoothstep(1.0, 0.86, fp)), ct*1.10, bc178(skin, px))
+             *(1.0 - 0.48*bc178(abs(skin - 0.004) - 0.005, px)), bc178(ch, px));
+  d = min(d, ch);
+  /* the head, looking along +x: the light then comes from side L */
+  vec2 q = vec2((m.x - bf*0.004)*bf, y - 1.655);
+  float L = kx*bf;
+  float nk = max(abs(q.x + 0.010) - 0.056 - 0.030*smoothstep(-0.165, -0.225, q.y), abs(q.y + 0.150) - 0.080);
+  t = mix(t, mix(0.62, 1.75, smoothstep(-0.05, 0.04, L*(q.x + 0.010)))*(1.0 - 0.50*smoothstep(-0.185, -0.130, q.y)), bc178(nk, px));
+  d = min(d, nk);
+  float sk = be178(q - vec2(-0.026, 0.034), vec2(0.108, 0.124));
+  float fc = be178(q - vec2(0.030, -0.026), vec2(0.080, 0.118));
+  fc = min(fc, bs178(q, vec2(0.080, 0.022), vec2(0.108, -0.030)) - 0.012);
+  float ft = mix(0.80, 2.10, smoothstep(-0.055, 0.040, L*(q.x - 0.040)));
+  ft *= 1.0 + 0.14*smoothstep(0.020, 0.050, q.y) - 0.30*smoothstep(-0.095, -0.135, q.y);
+  /* brow, eyes under it, the nose and its shaded side, mouth and chin */
+  float ex = min(abs(q.x - 0.014), abs(q.x - 0.080)*1.35);
+  ft *= 1.0 - 0.62*bc178((length(vec2(ex, (q.y - 0.004)*1.7)) - 0.020), px);
+  ft *= 1.0 + 0.40*bc178(length(vec2(ex, (q.y + 0.001)*2.6)) - 0.010, px);
+  ft *= 1.0 - 0.34*bc178(max(abs(q.y - 0.028 + 3.0*ex*ex) - 0.005, ex - 0.028), px);
+  float ns = bs178(q, vec2(0.052, 0.018), vec2(0.066, -0.042));
+  ft *= 1.0 - 0.40*bc178(ns - 0.006, px);
+  ft *= 1.0 + 0.26*bc178(bs178(q, vec2(0.066, 0.022), vec2(0.086, -0.034)) - 0.008, px);
+  ft *= 1.0 - 0.55*bc178(max(abs(q.y + 0.050) - 0.005, abs(q.x - 0.076) - 0.018), px);
+  ft *= 1.0 - 0.60*bc178(max(abs(q.y + 0.079) - 0.0045, abs(q.x - 0.060) - 0.026), px);
+  ft *= 1.0 + 0.22*bc178(max(abs(q.y + 0.091) - 0.006, abs(q.x - 0.060) - 0.018), px);
+  t = mix(t, ft, bc178(fc, px));
+  /* the hair, in locks swept back off the brow; her knot, or his beard */
+  float hr = max(sk, -be178(q - vec2(0.046, -0.040), vec2(0.090, 0.112)));
+  hr = min(hr, bk < 0.34 ? be178(q - vec2(-0.138, 0.030), vec2(0.052, 0.056)) : 1e3);
+  hr = min(hr, bk > 0.67 ? max(be178(q - vec2(0.038, -0.108), vec2(0.078, 0.078)), q.y + 0.062 + 0.35*max(q.x - 0.03, 0.0)) : 1e3);
+  float lk = fract(length(q - vec2(0.070, -0.050))/0.030 + 0.42*sin(atan(q.y + 0.05, q.x - 0.07)*13.0 + 40.0*length(q) + seed));
+  float ht = mix(0.46, 1.62, smoothstep(-0.10, 0.10, L*q.x + 0.7*q.y))*(0.68 + 0.60*smoothstep(0.0, 0.60, lk)*smoothstep(1.0, 0.84, lk));
+  t = mix(t, ht, bc178(hr, px));
+  t *= 1.0 - 0.35*bc178(abs(hr) - 0.003, px)*bc178(fc + 0.004, px);
+  d = min(d, min(min(sk, fc), hr));
+  gBu178 = t;
+  return d;
+}
+#endif
+
 float shapeField(vec2 uv, vec2 msz, float shape, float seed){
   vec2 p = uv - vec2(0.5, 0.0);          // origin at bottom centre
   vec2 g = uv - vec2(0.5, 1.0);          // origin at top centre (hanging props)
@@ -56793,48 +56881,7 @@ float shapeField(vec2 uv, vec2 msz, float shape, float seed){
 #if MM_BUST == 1
 #if MM_SH26
   } else if (shape < 26.5) {              // 26 -- a bust on a term pedestal
-    /* ROUND 14, both judges: the Foyer gallery's near figures were "dark
-       armoured figures ... unreadable silhouettes: light them or make them
-       the busts the gallery already has" (its niches hold busts). A marble
-       bust on a term pedestal, in METRES in a 0.62 x 1.92 m quad: a plinth,
-       a shaft tapering to its foot under a moulded cap, and on it the bust
-       -- a socle, draped shoulders, the neck, the head with its hair. */
-    vec2 m = p*msz;
-    float bd = mmBox(m - vec2(0.0, 0.045), vec2(0.21, 0.045), 0.008);            // the plinth
-    float tw = 0.12 + 0.05*clamp((m.y - 0.09)/0.92, 0.0, 1.0);
-    bd = min(bd, mmBox(vec2(m.x, m.y - 0.55), vec2(tw, 0.46), 0.006));            // the term
-    bd = min(bd, mmBox(m - vec2(0.0, 1.05), vec2(0.215, 0.05), 0.010));           // its cap
-    bd = min(bd, mmBox(m - vec2(0.0, 1.135), vec2(0.075, 0.035), 0.012));         // the socle
-    /* ROUND 17, ITEM 1. Both round-16 judges: the gallery's busts are "smooth
-       white ovoids with no face, shoulders or drapery at 40 px". The head WAS
-       a circle on a box on a rounded box, and at the size these stand it had
-       nothing a person has. What a bust is, at forty pixels, is its OUTLINE:
-       a head TURNED -- the nose breaking the cheek, the chin forward, the
-       skull going back behind the ear -- on a chest cut off in the sculptor's
-       U, which is the shape that says "portrait bust" and not "urn". Each
-       turns its own way, and one in three is a woman with her hair up in a
-       knot and one in three an old man with a beard. */
-    /* (round 18: "vary head direction as well" -- left, right, or looking
-       straight out; reliefH deals the same three from the same hash) */
-    float bfh = mmHash11(seed*13.7 + 2.9);
-    float bf = bfh < 0.36 ? -1.0 : (bfh < 0.62 ? 0.0 : 1.0);   // which way it looks
-    float bk = mmHash11(seed*5.3 + 0.7);                        // who it is
-    float chest = max(mmBox(m - vec2(0.0, 1.315), vec2(0.245, 0.125), 0.095),
-                      length(m - vec2(0.0, 1.575)) - 0.425);    // the sculptor's cut
-    bd = min(bd, chest);
-    bd = min(bd, mmBox(vec2(m.x - bf*0.010, m.y - 1.475), vec2(0.056, 0.075), 0.02));   // the neck
-    vec2 hq = vec2(m.x, m.y - 1.665);
-    float hd = length(vec2((hq.x + bf*0.014)/0.100, (hq.y - 0.016)/0.124)) - 1.0;  // the skull
-    hd = min(hd, length(vec2((hq.x - bf*0.032)/0.084, (hq.y + 0.034)/0.090)) - 1.0);  // the face
-    hd *= 0.09;
-    vec2  na = hq - vec2(bf*0.070, 0.024), nb = vec2(bf*0.034, -0.050);
-    float nose = length(na - nb*clamp(dot(na, nb)/dot(nb, nb), 0.0, 1.0)) - 0.013;
-    float chin = length(hq - vec2(bf*0.066, -0.090)) - 0.030;
-    hd = min(hd, min(nose, chin));
-    if (bk < 0.34) hd = min(hd, length(vec2(hq.x + bf*0.105, hq.y - 0.040)) - 0.050);   // her knot
-    if (bk > 0.67) hd = min(hd, (length(vec2((hq.x - bf*0.022)/0.090, (hq.y + 0.090)/0.070)) - 1.0)*0.07);  // his beard
-    bd = min(bd, hd);
-    d = bd / msz.y;
+    d = bust178(p*msz, seed, max(wfPx, 0.002)) / msz.y;   // (repair 178 D: drawn whole, above)
 #endif
 #endif
 #if MM_WINGS == 1
@@ -58499,182 +58546,7 @@ float reliefH(vec2 uv, vec2 msz, vec2 mpp, float shape, float seed, out float ti
 #if MM_BUST == 1
 #if MM_SH26
   } else if (shape < 26.5) {              // 26 -- a bust on a term pedestal
-    /* the term's sunk panel and its cap's mouldings; the bust's drapery
-       falling from the shoulders in folds, the brow, the eye sockets, the
-       nose and the chin cut into the head, and the hair in curls -- marble,
-       so every mark is a dark one */
-    float onT = step(abs(m.x), 0.17) * pB(m.y, 0.09, 1.00);
-    float tp = mmBox(m - vec2(0.0, 0.58), vec2(0.075, 0.33), 0.01);
-    h -= 0.014 * smoothstep(0.004, -0.004, tp) * onT;
-    h += 0.012 * (pB(m.y, 1.00, 1.03) + pB(m.y, 1.07, 1.10)) * step(abs(m.x), 0.22);
-    h -= 0.014 * pR(m.y - 1.035, 0.006) * step(abs(m.x), 0.22);
-    /* ROUND 17: the bust is TURNED now (shapeField 26), so its face is drawn
-       on the turn: the socket under the brow on the near side of the nose,
-       cut deep and dark -- the one mark a marble head carries at forty
-       pixels -- the nose's shadow line down its far edge, the mouth, and the
-       hair in curls going back over the crown. And a MANTLE: thrown over the
-       far shoulder and falling across the breast in three folds, the edge of
-       it a step you can see, which is what makes the chest drapery and not a
-       smooth dome. */
-    float bfh = mmHash11(seed*13.7 + 2.9);
-    float bf = bfh < 0.36 ? -1.0 : (bfh < 0.62 ? 0.0 : 1.0);
-    float bmf = abs(bf) > 0.5 ? bf : 1.0;           // the mantle still falls from a shoulder
-    float bk = mmHash11(seed*5.3 + 0.7);
-    float onS = step(1.17, m.y) * step(m.y, 1.44) * step(abs(m.x), 0.25);
-    /* (round 61 repair 49, repair 47's judges: the shoulders' "bold diagonal
-       light bands ... read as stripes rather than modelling"; they want
-       "surface detail that follows form rather than bands laid across it".
-       The mantle's fall is measured ROUND the chest's barrel, not across a
-       flat board: its folds steepen and close up as the chest turns away to
-       either silhouette.) */
-    float bgx = 0.175*asin(clamp(m.x/0.25, -0.96, 0.96));
-    float dg = bmf*bgx + (m.y - 1.30)*0.95;         // across the mantle's fall
-    float mant = smoothstep(-0.006, 0.006, dg + 0.04);
-    /* (round 61 repair 47: where a fold is wide enough to PAINT -- below, on
-       the lit colour -- it is not also carved: a centimetre's channel read
-       back through the quad's derivatives came out as a row of dashes) */
-    float bFoldR = 1.0 - pRes(0.065, max(mpp.x, 0.003));
-    /* (repair 49: nor the mantle's edge, the last row of dashes -- its
-       shadow on the tunic is painted below) */
-    h += 0.014 * mant * onS * bFoldR;
-    h -= 0.012 * mant * onS * (pR(dg - 0.02, 0.010) + pR(dg - 0.085, 0.010) + pR(dg - 0.15, 0.010)) * bFoldR;
-    h -= 0.010 * (1.0 - mant) * onS * pR(mod(m.x*bmf + 0.02, 0.07) - 0.035, 0.009) * step(m.y, 1.36) * bFoldR;
-    h += 0.014 * sqrt(max(1.0 - pow(m.x/0.25, 2.0), 0.0)) * onS;
-    vec2 f = vec2(m.x, m.y - 1.665);
-    float xc = bf*0.030;
-    float onH = 1.0 - smoothstep(0.100, 0.118, length(vec2(f.x + bf*0.010, (f.y - 0.010)*0.82)));
-    h += 0.016 * onH * sqrt(max(1.0 - pow(length(vec2(f.x, f.y*0.80))/0.11, 2.0), 0.0));
-    float sock = (1.0 - smoothstep(0.011, 0.019, length(vec2((f.x - (xc - bf*0.020))*0.75, f.y - 0.002))))*abs(bf);
-    h -= 0.022 * sock * onH;
-    tint -= 0.95 * sock * onH;
-    h += 0.010 * onH * pR(f.y - 0.024, 0.008) * step(abs(f.x - xc + bf*0.010), 0.045);              // the brow
-    vec2 na = f - vec2(bf*0.058, 0.018), nb = vec2(bf*0.022, -0.048);
-    float nl = length(na - nb*clamp(dot(na, nb)/dot(nb, nb), 0.0, 1.0));
-    h -= 0.010 * onH * pR(nl, 0.007);                                                             // the nose's shadow
-    tint -= 0.45 * onH * pR(nl, 0.006);
-    h -= 0.009 * onH * pR(f.y + 0.058, 0.005) * step(abs(f.x - bf*0.040), 0.022);                  // the mouth
-    tint -= 0.40 * onH * pR(f.y + 0.058, 0.005) * step(abs(f.x - bf*0.040), 0.022);
-    float hairB = step(0.036 - 0.30*max(-bf*f.x - 0.02, 0.0), f.y) * onH;
-    if (bk < 0.34) hairB = max(hairB, 1.0 - smoothstep(0.045, 0.055, length(vec2(f.x + bf*0.105, f.y - 0.040))));
-    if (bk > 0.67) hairB = max(hairB, onH*step(f.y, -0.050)*step(abs(f.x - bf*0.02), 0.085));
-    h -= 0.008 * hairB * (1.0 - smoothstep(0.004, 0.012, abs(length(mod(f*vec2(1.0, 1.2), 0.035) - 0.0175) - 0.010)));
-    tint -= 0.22 * hairB;
-    tint -= 0.22 * smoothstep(0.20, 0.02, m.y);
-    /* ROUND 18 ITEM 2, "asked for three rounds running": still "small pale
-       blobs with no brow, nose or eye socket". Every mark above is sized in
-       metres -- a socket 0.015 m across on a head these galleries draw five
-       to nine pixels wide is a quarter of a pixel, and marble at its ceiling
-       shows only a dark mark that is at least a pixel. So each of the three
-       is drawn AGAIN as a pure dark mark whose size never falls under a
-       pixel: the socket (both, when the head looks straight out), the
-       shadow down the nose's far side, the dark under the chin; and the side
-       of the face turned from the room's key a value down. */
-    float bpx = max(mpp.x, 0.003);
-    vec2 skr = max(vec2(0.020, 0.014), vec2(0.85, 0.70)*bpx);
-    float ex = abs(bf) > 0.5 ? f.x - bf*0.034 : abs(f.x) - 0.034;
-    float bSock = onH*(1.0 - smoothstep(0.85, 1.15, length(vec2(ex/skr.x, (f.y - 0.006)/skr.y))));
-    float bNose = onH*(1.0 - smoothstep(max(0.006, bpx*0.5), max(0.006, bpx*0.5) + bpx*0.6, nl))
-                * abs(bf)
-                + onH*(1.0 - abs(bf))*(1.0 - smoothstep(max(0.006, bpx*0.5), max(0.006, bpx*0.5) + bpx*0.6, abs(f.x - 0.010)))
-                  * step(-0.050, f.y)*step(f.y, 0.0);
-    float bChin = (1.0 - smoothstep(max(0.010, bpx*0.7), max(0.010, bpx*0.7) + bpx*0.6, abs(f.y + 0.112)))
-                * step(abs(f.x - bf*0.030), 0.075);
-    float bShd = onH*smoothstep(-0.01, 0.05, -bmf*(f.x - bf*0.030))*(1.0 - hairB);
-    tint -= 0.90*bSock + 0.60*bNose + 0.75*bChin + 0.30*bShd;
-    {
-      /* (round 61 repair 47, survey 18 and repair 19's judges: the gallery's
-         bust "flat, evenly toned", to be "modelled with painted light and
-         shade". The carving above is a relief read back through the quad's
-         coarse derivatives: at this size it lights nothing. So the planes
-         are PAINTED, on the lit colour (gWgShade): the head in two planes
-         that meet down the line of the nose, the brow and the cheek facets
-         to the light, the far side of the nose and the jaw's underside in
-         shade, the neck in the chin's shadow; the mantle's folds each a
-         plane from a lit ridge down to a dark line; the socle round with a
-         highlight; the cap's top lit and its shadow on the term; the term's
-         corner to the key a lit edge, and its sunk panel with the shadow of
-         its own upper and key-side edges. Stone: no sparkle, flat planes.) */
-      float kx = uKeyDir.x >= 0.0 ? 1.0 : -1.0;
-      float bs = 1.90;
-      /* the term and its panel */
-      float twT = 0.12 + 0.05*clamp((m.y - 0.09)/0.92, 0.0, 1.0);
-      float onTm = pB(m.y, 0.09, 1.00);
-      float tdx = kx*m.x/twT;
-      bs *= 1.0 + onTm*(0.60*smoothstep(1.0 - 3.2*bpx/twT, 1.0 - 2.2*bpx/twT, tdx) - 0.28*smoothstep(-0.45, -0.95, tdx));
-      float eW = max(0.016, 1.6*bpx);
-      float tIn = smoothstep(bpx*0.5, -bpx*0.5, tp)*onTm;
-      float tSh = max(smoothstep(eW, eW - bpx, 0.91 - m.y), smoothstep(eW, eW - bpx, 0.075 - kx*m.x));
-      float tLt = max(smoothstep(eW*0.6, eW*0.6 - bpx, m.y - 0.25), smoothstep(eW*0.6, eW*0.6 - bpx, 0.075 + kx*m.x));
-      bs *= 1.0 - tIn*0.42*tSh;
-      bs *= 1.0 + tIn*0.36*tLt*(1.0 - tSh);
-      bs *= 1.0 - 0.45*smoothstep(0.945, 0.985, m.y)*step(m.y, 1.00);                       // the cap's shadow on it
-      bs *= 1.0 + 0.45*smoothstep(1.070, 1.070 + bpx, m.y)*step(m.y, 1.10)*step(1.0, m.y);   // the cap's top
-      bs *= 1.0 - 0.26*smoothstep(1.045, 1.045 - bpx, m.y)*step(1.00, m.y);                 // and its underside
-      bs *= 1.0 + 0.40*smoothstep(0.062, 0.062 + bpx, m.y)*step(m.y, 0.09);                 // the plinth's top edge
-      bs *= 1.0 - 0.55*smoothstep(0.010 + 1.5*bpx, 0.010, m.y);                             // on the floor
-      /* the socle, round */
-      float su = kx*clamp(m.x/0.075, -1.0, 1.0);
-      float onSo = pB(m.y, 1.10, 1.17);
-      bs *= 1.0 + onSo*(-0.34*smoothstep(0.0, -0.6, su) + 0.42*smoothstep(0.22, 0.34, su)*(1.0 - smoothstep(0.60, 0.74, su)));
-      /* the chest: its side to the key lit; the mantle's folds planes */
-      float cu = kx*m.x/0.245;
-      float onC = step(1.17, m.y)*step(m.y, 1.44)*step(abs(m.x), 0.25);
-      float cTone = mix(0.50, 1.90, smoothstep(-0.30, 0.0, cu));
-      /* (round 61 repair 49: DRAPERY, not bands. Each fold a soft-edged lit
-         ridge on the wall that faces the key beside a narrower shaded
-         trough, the cloth falling away from the ridge to the next trough;
-         no two folds the same width; each swelling and fading along its
-         length and dying as the chest turns to its silhouette; and all of
-         it under the chest's own lit side and shaded side, at two thirds of
-         the old bands' contrast. The fall is dg, which now goes round the
-         barrel. Every edge is ramped over a pixel and a half.) */
-      float cRnd = sqrt(max(1.0 - pow(m.x/0.25, 2.0), 0.0));
-      float fAA = 1.5*bpx/0.065;
-      float fTw = max(0.05, 0.5*bpx/0.065);
-      float fPh = (dg - 0.02)/0.065;
-      fPh += 0.18*sin((fPh + 1.0)*2.2);
-      float fe = fract(fPh);
-      fe = kx*bmf > 0.0 ? 1.0 - fe : fe;
-      float fs = fe < 0.5 ? fe : fe - 1.0;
-      float fLn = 1.0 - smoothstep(fTw, fTw + fAA, abs(fs));
-      float fRd = smoothstep(0.0, 0.10 + fAA, fs)*(1.0 - smoothstep(0.24, 0.50, fs));
-      float fWt = (0.40 + 0.60*smoothstep(0.0, 0.55, cRnd))*(0.72 + 0.28*sin((bmf*m.x - m.y)*17.0 + 2.1*floor(fPh + 0.5) + seed));
-      /* (and the chest's own turn from top to foot, painted: the shoulders
-         up to the light, the breast going under -- main() no longer takes
-         it from the outline's gradient, which gave it in two-pixel steps) */
-      cTone *= mix(0.34, 1.12, smoothstep(1.19, 1.37, m.y));
-      float fold = 1.0 + 0.22*fRd - 0.32*fLn - 0.10*smoothstep(0.45, 1.0, fe)*(1.0 - fLn);
-      cTone *= mix(1.0, fold, fWt*mant*smoothstep(-0.04, -0.04 + 1.5*bpx, dg)*smoothstep(0.25, 0.17, dg)*pRes(0.065, bpx));
-      /* (the mantle's edge a step: its shadow on the tunic under it) */
-      cTone *= 1.0 - 0.26*(1.0 - mant)*smoothstep(-0.085, -0.046, dg);
-      /* (and the tunic's, falling from the neck on the other breast and
-         spreading as they fall) */
-      float fPh2 = (bgx*bmf*1.25 + 0.02)/(0.07*(1.0 - 0.9*(m.y - 1.30))) + 0.5;
-      float fe2 = fract(fPh2);
-      fe2 = kx*bmf > 0.0 ? 1.0 - fe2 : fe2;
-      float fs2 = fe2 < 0.5 ? fe2 : fe2 - 1.0;
-      float fLn2 = 1.0 - smoothstep(fTw, fTw + fAA, abs(fs2));
-      float fRd2 = smoothstep(0.0, 0.10 + fAA, fs2)*(1.0 - smoothstep(0.24, 0.50, fs2));
-      float fWt2 = (0.40 + 0.60*smoothstep(0.0, 0.55, cRnd))*(0.72 + 0.28*sin(m.y*23.0 + 2.1*floor(fPh2 + 0.5) + seed));
-      cTone *= mix(1.0, 1.0 + 0.18*fRd2 - 0.28*fLn2 - 0.08*smoothstep(0.45, 1.0, fe2)*(1.0 - fLn2), fWt2*(1.0 - mant)*smoothstep(1.38, 1.33, m.y)*pRes(0.07, bpx));
-      cTone *= 1.0 - 0.30*smoothstep(1.40, 1.44, m.y)*step(abs(m.x), 0.09);                  // under the neck
-      bs = mix(bs, 2.2*cTone, onC);
-      /* the neck, in the jaw's shadow, and the head */
-      float onN = step(1.44, m.y)*step(m.y, 1.575)*step(abs(m.x - bf*0.010), 0.06);
-      bs = mix(bs, 2.2*mix(0.50, 1.50, smoothstep(-0.2, 0.3, kx*(m.x - bf*0.010)/0.056))*(1.0 - 0.38*smoothstep(1.50, 1.56, m.y)), onN);
-      float nx = f.x - bf*0.034;                              // across the face, from the nose's line
-      float hTone = mix(0.50, 2.00, smoothstep(-0.012, 0.012, kx*nx + 0.018));
-      hTone *= 1.0 + 0.24*pB(f.y, 0.016, 0.044)*(1.0 - hairB);                              // the brow's plane, up to the light
-      hTone *= 1.0 + 0.18*pB(f.y, -0.046, -0.010)*smoothstep(0.0, 0.02, kx*nx);              // the cheek
-      hTone *= 1.0 - 0.30*smoothstep(-0.086, -0.104, f.y);                                   // the jaw turning under
-      hTone *= 1.0 + 0.26*pB(f.y, -0.050, 0.012)*smoothstep(bpx, 0.0, abs(kx*nx - 0.008) - 0.006);   // the nose's lit side
-      hTone *= 1.0 - 0.36*pB(f.y, -0.050, 0.012)*smoothstep(bpx, 0.0, abs(kx*nx + 0.008) - 0.006);   // and its far side
-      hTone *= 1.0 - 0.22*hairB;
-      bs = mix(bs, 2.2*hTone, onH*step(1.56, m.y));
-      /* (the niches' busts across the room stand in the moon's light already:
-         they keep their value and take the two planes only) */
-      gWgShade = mix(mix(1.0, bs/2.4, 0.6), bs, smoothstep(0.018, 0.009, bpx));
-    }
+    gWgShade = 1.55*gBu178;   // (repair 178 D: its planes are painted, bust178; no relief)
 #endif
 #endif
 #if MM_WINGS == 1
@@ -59275,15 +59147,7 @@ void main(){
 #endif
 #if MM_BUST == 1
 #if MM_SH26
-  /* (round 61 repair 49: nor on the gallery's NEAR BUST, 26 -- "still coarse
-     and pixel-stepped up close". Its chest is a rounded box cut by the
-     sculptor's circle and its term a box: the field's gradient turns a
-     corner along each one's medial axis, and the normal flipped across it
-     in 2x2 quads -- a stepped chevron of shade across the breast and a
-     stepped wedge at the term's foot, the column's defect of round 21. Where
-     the bust is painted (repair 47, reliefH) its planes are the paint's;
-     the outline keeps the last four pixels. The niches' busts as they were.) */
-  edge = mix(edge, 1.0 - smoothstep(0.0, 4.0, fpx), step(25.5, vShape)*step(vShape, 26.5)*smoothstep(0.018, 0.009, max(mpp.x, 0.003))*smoothstep(1.15, 1.19, sp.y)*smoothstep(1.47, 1.43, sp.y));
+  edge *= 1.0 - step(25.5, vShape)*step(vShape, 26.5);   // (repair 178 D: the bust's planes are bust178's)
 #endif
 #endif
   vec3  N  = normalize(vec3(-g * edge * 1.75, 0.62 + 0.38*(1.0 - edge)));
@@ -61091,14 +60955,19 @@ void main(){
        Foyer's own dark-timber luminance it came out a dark head on a dark
        term, and no mark a face has can be drawn on a dark head -- "marks on
        a prop must be DARK" only works on a pale one.) */
-    stn = mix(stn, vec3(0.84, 0.83, 0.78) * (0.20 + 0.08*blotch), step(25.5, vShape));
+#if MM_SH26
+    /* (repair 178 D: and its shaded planes blue, its lit ones warm) */
+    stn = mix(stn, vec3(0.84, 0.83, 0.78) * (0.20 + 0.08*blotch) * mix(vec3(0.74, 0.88, 1.36), vec3(1.05, 1.00, 0.92), smoothstep(0.55, 1.45, gBu178)), step(25.5, vShape));
+#endif
     albedo = mix(albedo, stn, 0.94);
+#if MM_SH25   /* (repair 178, the link budget: the fountain's water, not compiled where only the bust is) */
     float w1 = abs(abs(fm.x) - (0.745 - 0.10*smoothstep(1.64, 0.64, fm.y)));
     float w2 = abs(abs(fm.x) - (0.37 - 0.06*smoothstep(2.27, 1.70, fm.y)));
     waterM = clamp((1.0 - smoothstep(0.016, 0.024, w1)) * step(0.62, fm.y) * step(fm.y, 1.64)
                  + (1.0 - smoothstep(0.010, 0.016, w2)) * step(1.70, fm.y) * step(fm.y, 2.27), 0.0, 1.0)
            * step(vShape, 25.5);          // (26, the bust, is marble and dry)
     albedo = mix(albedo, vec3(0.62, 0.74, 0.80) * (lum*1.30 + 0.05), waterM*0.85);
+#endif
   }
 #endif
 #endif
@@ -64092,7 +63961,16 @@ void main(){
      porcelain, the dial and the lit stiles gone into it. Past that, in the
      gallery's moonlit far bays, most of it: the lamp there burns walnut
      white) */
-  if ((vShape > 61.5 && vShape < 62.5) || (vShape > 63.5 && vShape < 64.5)) fFog *= 0.33 + 0.56*smoothstep(0.82, 0.94, fFog);
+  if ((vShape > 61.5 && vShape < 62.5) || (vShape > 63.5 && vShape < 64.5)) {
+    /* (repair 178 D: the two in the far corner were blank slabs: the moon's
+       lamp stands at them and lights lining, shelf and china all to its
+       ceiling, and the haze then took what was left. Their own paint parts
+       them again -- dark behind the glass, pale on the china and the bars --
+       and the haze is let through less, so they are dim and blue and full) */
+    float fc178 = smoothstep(0.82, 0.94, fFog);
+    fFog *= 0.33 + 0.25*fc178;
+    col *= mix(1.0, 0.2 + 1.6*min(mmLum(gWfCol), 0.7), fc178);
+  }
 #endif
 #if MM_SH85 && MM_SH5
   /* (round 61 repair 169b A: and a Heart cabinet, as that case, at a
