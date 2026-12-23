@@ -8068,3 +8068,33 @@ Measured, TIP -> 176 (hall): between neighbouring stones the light steps 6.7 -> 
 **Merged as `62d2debe`,** checked on that tip: hall 0 px off, Boiler Walk 60, Reflector Gallery 0, Wax Room 0, foyer 0 off the new reference; the bath hall as at `4a51ec94` but for that capture's one spark, so the helpers taken out of its program moved nothing. link-queue 104 variants / 0 failures, room-mood 340/0, lampworks 45/0, grounding PASS, steam-deck 6/0.
 
 **A trap in the check, not in the game:** the first capture of the tip read 836,618 to 969,939 px off in three rooms. A room's NAME seeds its furniture, and the check asked for `boiler-walk` where the room is `Boiler Walk`: the same room, dealt again. Name rooms exactly as the builder's capture log prints them.
+
+## Repair 178: the foyer's gallery and stair in clean stone (8-0, by 20)
+
+Brief: `C:/UILOOP/s22/BRIEF-178.md`, from what 173's four judges named next. From `706fe22f`; `shaders/backdrop.js` only.
+- **A, the arcade (`2ff1f2e2`):** the cause was 173's again: relief lit from 2x2 pixels. Every member is painted by the share of the pixel it covers: archivolts, keystones, imposts, roundels, fanlights, entablature, cornice, turned balusters. The doors went from the wall's blue to oak. The hall panelling hidden behind the arcade is no longer computed, which pays for it all.
+- **B, the landing (`9f3be9aa`):** a panelled fascia, bed mould, brackets and soffit.
+- **C, the middle floor (`1d22588c`):** flags, boards and runner were already drawn there with no light on them; a faint dusk (blue-violet on stone, brown-red on wool) gives way wherever a lamp lights the floor. No new pool, shaft or shadow.
+- **D, the busts and far cabinets (`d2d7a9ae`):** three busts with faces on fluted columns; the cabinets' shelves and china told apart.
+
+Measured, TIP -> 178: arches off their true curve 0.38-0.53 px -> 0.06-0.33 px rms; the longest unbroken cornice line on the right wall 234 -> 583 px of 583. The gallery's black band, median light 6.7 -> 16.5, share under 6 48% -> 17%; the lamps' pools hold (62.1 -> 62.9, 66.9 -> 67.5). Every part's mean rose; 29% of the balustrade is darker by more than 8, the gaps between its balusters.
+
+| Program | Slots | Link, of TIP | TIP against itself |
+|---|---|---|---|
+| Gallery wall | 3337 -> 2691 | 0.66 | 0.95 |
+| Stair wall | 4081 -> 4191 | **1.12** | 1.02 |
+| Gallery floor | 1985 -> 1998 | 1.06 | 1.01 |
+| Stair and parlour floor | 1887 -> 1907 | 1.02 | 0.99 |
+| Foyer prop | 7111 -> 6685 | 0.90 | 1.07 |
+
+**The stair's wall reads 4.44 s against a line of 4 s** (3.95 before, on a busy machine). Accepted: the wing as a whole links faster, and the prop gives back what 173 had left unsettled. It takes no more paint before a trim (17 slots are ready in `D:/UILOOP/s22out/ev178/f3.js`).
+
+**Paired blind, unprimed, four judges: 8-0, net margin 20** (gallery by 3, stair by 2, from every judge). "The better versions draw architecture as whole objects: a beam with a face, a baluster with a profile, an arch with a keystone" (judge 2).
+
+**Named next, by all four:**
+- **the stair room's wainscot, stair-side panelling, picture-frame edges and the window foot over the landing:** still dashed, "now the weakest drawing" there. The same cure, a third time; trim that wall first.
+- firmer feet under the busts, the umbrella stand and the clocks (by what is drawn there: new contact shadows are ruled out).
+- the violet floor meets the orange flags abruptly on the gallery's left.
+- the landing's dentils are large open squares, a ladder; its balusters thin wires.
+
+**Merged as `69bafd3a`,** checked on that tip: gallery, stair and parlor as the branch drew them (0 px off by more than 8), so the foyer control's reference stands as at 173. link-queue 104 variants / 0 failures, room-mood 340/0, foyer 66/0, study-library 50/0, foyer-presentation exit 0, grounding PASS, steam-deck 6/0.
