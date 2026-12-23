@@ -51634,15 +51634,23 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   /* the mane: locks hung from the crest, their tips at their own heights */
   float cy = 0.872 + 0.86*(q.x - 0.150) + 2.6*(q.x - 0.150)*(0.420 - q.x);
   float hm = cy + 0.022 - q.y;
-  float kx = (q.x + 0.32*hm - 1.3*hm*hm)*24.0 + 0.35;
+  /* (repair 177 D: "a comb" of even strips, 172's judges. The locks run wide
+     and narrow, long and short, each swinging its own way toward its tip and
+     lying over the next, and a full short coat of hair under them covers the
+     neck between) */
+  float kx = (q.x + 0.32*hm - 1.3*hm*hm)*19.0 + 0.35;
+  float k0 = kx;
+  kx += 0.21*sin(kx*2.7 + 1.2) + 0.12*sin(hm*30.0 + kx*1.7);
   float ki = floor(kx), kf = kx - ki;
   float kh = fract(sin(ki*12.9)*43.7);
-  float lkL = (0.115 + 0.075*kh)*(1.0 - 2.8*(kf - 0.55)*(kf - 0.55));
+  float lkL = max((0.105 + 0.105*kh)*(1.0 - 3.0*pow(abs(kf - 0.62 + 0.25*kh), 2.0)), 0.098 + 0.014*sin(q.x*140.0));
   float mane = max(max(hm - lkL, -hm - 0.012*sin(kf*3.14))*0.70, max(0.130 - q.x, q.x - 0.408 - 0.30*hm));
   /* the tail: a full switch curving out from the croup, ragged at its end */
   float ty = 0.815 - q.y;
-  float tu = (q.x + 0.335 + 1.02*ty - 1.75*ty*ty + 1.35*ty*ty*ty)/(0.020 + 0.235*ty*(1.0 - 1.45*ty));
-  float tail = max(max((abs(tu) - 1.0)*0.045, -ty), ty - 0.480 + 0.10*abs(fract(tu*1.6 + 0.3) - 0.5) + 0.06*(tu - 0.2)*(tu - 0.2));
+  float tu = (q.x + 0.335 + 1.02*ty - 1.75*ty*ty + 1.35*ty*ty*ty)/(0.022 + 0.300*ty*(1.0 - 1.50*ty));
+  /* (177 D: one full switch, gathered at the dock, swelling and drawn to a
+     ragged point) */
+  float tail = max(max((abs(tu) - 1.0)*0.045, -ty), ty - 0.500 + 0.045*abs(fract(tu*2.3 + 0.3) - 0.5) + 0.105*(tu - 0.15)*(tu - 0.15));
   /* the tack */
   float sx = q.x - 0.012;
   float cloth = max(max(abs(sx) - 0.166 + 0.16*(q.y - 0.74), q.y - 0.86), 0.690 + 66.0*sx*sx*sx*sx - q.y);
@@ -51699,8 +51707,12 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   s2 *= mix(1.0, 0.64, cr)*mix(1.0, 1.85, hi)*(1.0 - 0.35*gr);
   /* the paint rubbed to the wood */
   float rub = max(max(1.0 - length(q - vec2(0.628, 0.884))/0.055, 0.0), max(0.95*jt*smoothstep(0.35, -0.8, abs(lv.x) - 1.0), 1.0 - length((q - vec2(0.322, 0.690))*vec2(1.0, 0.65))/0.056));
-  rub = smoothstep(0.34, 0.44, rub + 0.13*sin(q.x*130.0 + 3.0*sin(q.y*60.0))*sin(q.y*100.0 + q.x*40.0));
-  coat = mix(coat, vec3(0.74, 0.37, 0.15), rub);
+  rub = smoothstep(0.20, 0.56, rub + 0.13*sin(q.x*130.0 + 3.0*sin(q.y*60.0))*sin(q.y*100.0 + q.x*40.0));
+  /* (177 D: rubbed paint has an edge -- the chalk ground showing round the
+     bare wood, and the wood's own grain in it) */
+  coat = mix(coat, vec3(1.0, 0.88, 0.68), 0.75*smoothstep(0.0, 0.25, rub)*(1.0 - smoothstep(0.35, 0.60, rub)));
+  s2 *= 1.0 + 0.18*smoothstep(0.0, 0.25, rub)*(1.0 - smoothstep(0.35, 0.60, rub)) - 0.14*smoothstep(0.45, 0.65, rub)*(1.0 - smoothstep(0.80, 1.0, rub));
+  coat = mix(coat, vec3(0.68, 0.36, 0.18)*(1.0 + 0.16*sin(q.x*210.0 + 9.0*q.y)), rub);
   /* painted hooves */
   float hk = step(0.90, t);
   coat = mix(coat, vec3(0.13, 0.10, 0.13), hk);
@@ -51709,8 +51721,10 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink*(1.0 - inF), mmInkP(farL, px, 1.0)*0.9);
   /* the tail */
   float inT = wfIn(tail, px);
-  float st = sin(tu*11.0 + ty*3.0 + 1.6*sin(tu*4.0) - 2.1);
-  P = mix(P, vec4(mix(vec3(0.25, 0.125, 0.13), vec3(0.88, 0.54, 0.25), smoothstep(-0.05, 0.75, st)), 1.08 + 0.26*st), inT);
+  /* (one body of hair, round across its width, the strands drawn on it) */
+  float st = 0.62*sin(tu*9.0 + ty*5.0 + 1.9*sin(tu*3.6 + 0.7) - 1.2) + 0.38*sin(tu*23.0 + ty*9.0);
+  float tm = 0.62 - 0.55*(tu - 0.15*kq)*(tu - 0.15*kq) + 0.42*st;
+  P = mix(P, vec4(mix(vec3(0.33, 0.165, 0.14), vec3(0.88, 0.54, 0.25), smoothstep(0.10, 0.85, tm)), 0.92 + 0.42*tm), inT);
   ink = max(ink*(1.0 - inT), mmInkP(tail, px, 1.0)*0.9);
   /* the horse over them, their pens cleared under it */
   P = mix(P, vec4(coat, s2), inH);
@@ -51751,10 +51765,10 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
   ink = max(ink*(1.0 - inI), mmInkP(stir, px, 1.0)*0.7);
   /* the mane over the neck, each lock lit down its leading edge */
   float inM = wfIn(mane, px);
-  float ml = smoothstep(0.10, 0.28, kf)*smoothstep(0.80, 0.42, kf);
-  float ms = 0.5 + 0.5*sin(kf*17.0 + ki);
-  P = mix(P, vec4(mix(vec3(0.25, 0.125, 0.13), vec3(0.92, 0.56, 0.26), ml*(0.45 + 0.55*ms)), 0.80 + 0.70*ml*(0.55 + 0.45*ms)), inM);
-  ink = max(ink*(1.0 - inM), max(mmInkP(mane, px, 1.0)*0.85, mmInkP(min(kf, 1.0 - kf)/24.0, px, 1.0)*0.7*inM));
+  float ml = smoothstep(0.02, 0.20, kf)*smoothstep(1.0, 0.34, kf);   // lit where it rolls out from under the lock before it, away into its own shade
+  float ms = 0.5 + 0.5*sin(k0*17.0 + ki*2.0 + 22.0*hm);
+  P = mix(P, vec4(mix(vec3(0.27, 0.125, 0.13), vec3(0.92, 0.56, 0.26), ml*(0.40 + 0.60*ms)), 0.78 + 0.80*ml*(0.45 + 0.55*ms)*smoothstep(-0.02, 0.05, hm)), inM);
+  ink = max(ink*(1.0 - inM), max(mmInkP(mane, px, 1.0)*0.85, mmInkP(kf/19.0, px, 1.2)*0.7*inM));
   /* the bridle, its rosette, the reins to the pommel */
   float br = min(min(wfSeg(q, vec2(0.440, 1.090), vec2(0.520, 1.030), 0.0055), wfSeg(q, vec2(0.446, 1.062), vec2(0.566, 0.900), 0.0055)),
                  min(wfSeg(q, vec2(0.552, 0.962), vec2(0.580, 0.850), 0.0055), wfSeg(q - vec2(0.0, 0.80*(q.x - 0.13)*(q.x - 0.57)), vec2(0.566, 0.900), vec2(0.130, 0.890), 0.0050)));
