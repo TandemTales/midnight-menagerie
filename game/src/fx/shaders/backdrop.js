@@ -63232,6 +63232,14 @@ void main(){
 #if MM_SH40 == 0 && MM_SH8   /* (repair 112d, the link budget: as repair 113's, by the shape's own flag) */
   if (vShape > 7.5 && vShape < 8.5) fFog *= 0.45;
 #endif
+#if MM_WINGS == 4 && MM_SH64
+  /* (round 61 repair 173 A: and a third of that haze on the clock and the
+     vitrine -- made solid in all of it they were two grey-plum slabs, the
+     porcelain, the dial and the lit stiles gone into it. Past that, in the
+     gallery's moonlit far bays, most of it: the lamp there burns walnut
+     white) */
+  if ((vShape > 61.5 && vShape < 62.5) || (vShape > 63.5 && vShape < 64.5)) fFog *= 0.33 + 0.56*smoothstep(0.82, 0.94, fFog);
+#endif
 #if MM_SH85 && MM_SH5
   /* (round 61 repair 169b A: and a Heart cabinet, as that case, at a
      little under half the haze -- made solid in the full haze, the far one
@@ -63303,7 +63311,18 @@ void main(){
      passages' packing case is: the haze greys it, it does not thin it) */
   if (vShape > 4.5 && vShape < 5.5) fFog = 0.0;
 #endif
+#if MM_WINGS == 4 && MM_SH64
+  /* ROUND 61 REPAIR 173 A: THE FOYER'S FURNITURE SOLID. Survey 57's judges:
+     its cabinet and its clock "ghostly, the wall and doorway show through
+     them". They did, by this line: the haze takes up to 30% of a prop's
+     cover with it, so the two against the back wall let a quarter of the
+     arch and the panelling through, whatever they are made of. Every piece
+     of this wing's furniture is solid at any distance (the vitrine, 64, is
+     dealt in no other wing): the haze greys it, it does not thin it */
+  gl_FragColor = vec4(col, mask*gWgAlpha);
+#else
   gl_FragColor = vec4(col, mask*(1.0 - fFog*0.30)*gWgAlpha);
+#endif
 }`;
 
 /* ------------------------------------------------------------ contact shadow */
