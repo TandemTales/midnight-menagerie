@@ -23354,6 +23354,10 @@ void main(){
      slab, board or pane and jumps at its joint. Half of what makes selectKid's
      floor read as a floor is that no two flags are the same value, and five of
      the nine patterns here had no such number at all. */
+#if MM_LW176 == 1
+  float c176 = 1.0, s176 = 0.0;   // (round 61 repair 176 A: a flag's value with all that is drawn in it, and a sliver in its seam,
+  vec3 h176 = vec3(1.0), sh176 = vec3(1.0);   // and their colours)
+#endif
   float cellv = 0.5;
 #if MM_RUND == 2
   vec4 g169B = vec4(1.0, 1.0, 0.5, 0.5);   // (round 61 repair 169j B: the board under a far pixel -- its long joint's distance and its end's, metres; its own hash; across it, 0 to 1)
@@ -26183,6 +26187,11 @@ void main(){
 #endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * wa163;
+#if MM_LW176 == 1
+    /* (repair 176 A: the seams hewn, not ruled -- a hand's unevenness along
+       each edge, both its stones taking it alike) */
+    ww += vec2(0.0070*sin(w.y*17.0 + w.x*2.1) + 0.0040*sin(w.y*41.0 + 1.3), 0.0075*sin(w.x*14.0 + w.y*2.7) + 0.0045*sin(w.x*37.0 + 0.6));
+#endif
 #if MM_R25W == 3
     /* ROUND 61 REPAIR 163d A (the courses). In the conservatory (cv163),
        each stone its own (cv163Lay, above main):
@@ -26671,6 +26680,113 @@ void main(){
       r44Jl = jl*(1.0 - cov)*(1.0 - moss); r44Ar = 0.55*farE*bnd*(1.0 - cov); r44An = nearE*bnd*(1.0 - cov);
       r132Bl *= 1.0 - cov;
       r164F = (1.0 - jl)*(1.0 - cov)*(1.0 - r132Lc);   // (164 A: the stone's top, where nothing lies on it)
+#elif MM_LW176 == 1
+      /* ---- ROUND 61 REPAIR 176 A: THE LAMPWORKS' FLAGS, EACH A STONE --------
+         Survey 57, both weakest-room judges: the near floor "a soft,
+         low-contrast brown slab field", its seams blurred and nothing drawn
+         inside a stone. The same stones at the same size, each now with its
+         own colour out of the quarry -- umber, slate, ochre, the courses
+         taking turns at a paler and a deeper of each, so none lies beside its
+         like -- its seam cut crisp on each axis' own pixel, the lip toward
+         the light worn bright; and in some of them what a workshop leaves
+         on its floor, no two alike: a corner struck off, a hairline crack
+         and its fork, a few strokes of the mason's chisel, a spill of lamp
+         oil with its edge, and here and there in a seam the brass filings
+         and slivers of glass the broom missed. The rest are quiet. All of it
+         arithmetic off the stone's own hash; laid on the LIT colour below
+         (c176, h176), so no lamp's pool is moved. */
+      vec2 lp = (g - 0.5)*cell;
+      float k1 = fract(slab*57.31), k2 = fract(slab*131.7), k3 = fract(slab*313.9), k4 = fract(slab*733.1);
+      float jx = 0.0085 + 0.004*k1, jy = 0.0095 + 0.004*k2;
+      vec2 pw = max(mpp, vec2(0.0015));
+      /* the corner struck off one stone in three */
+      vec2 cs = vec2(k1 < 0.5 ? -1.0 : 1.0, k3 < 0.55 ? -1.0 : 1.0);
+      vec2 cp = 0.5*cell - cs*lp;
+      float cz = (0.085 + 0.110*k4)*step(0.62, k2);
+      float cd = cp.x*0.80 + cp.y*0.95 - cz - 0.016*abs(fract(lp.x*9.0 + k1) - 0.5) - 0.011*sin(lp.y*61.0 + k4*6.0);   // < 0 in the break
+      float cpx = 0.80*pw.x + 0.95*pw.y;
+      float chp = step(0.001, cz)*clamp(0.5 - cd/cpx, 0.0, 1.0);
+      /* (a seam under two pixels deep is a pixel of proportionate ink, so the
+         far courses are lines and not a net) */
+      float sx = clamp(0.5 + (max(jx, pw.x) - dx)/pw.x, 0.0, 1.0)*min(1.0, jx/pw.x), sy = clamp(0.5 + (max(jy, pw.y) - dy)/pw.y, 0.0, 1.0)*min(1.0, jy/pw.y);
+      float jl = max(sx, sy);
+      /* the worn lip: the far bed edge, and the head edge toward the room's
+         middle, where the furnace and the lamps are */
+      float lpY = step(0.5, g.y)*clamp(1.5 - abs(dy - jy - 1.4*pw.y - 0.004)/pw.y, 0.0, 1.0);
+      float lpX = step(0.0, -lp.x*w.x)*clamp(1.5 - abs(dx - jx - 1.4*pw.x - 0.003)/pw.x, 0.0, 1.0);
+      float fine = smoothstep(0.050, 0.024, mpp.y);
+      float lipE = (0.25 + 0.75*fine)*max(lpY*(0.72 + 0.28*sin(lp.x*13.0 + k3*6.0)), lpX*0.80)*(1.0 - jl)*(1.0 - chp);
+      float dk = 0.0, lt = lipE;
+      /* the break's face, lower than the stone: its fracture inked, the
+         stone's edge over it lit */
+      dk = max(dk, 0.34*chp + 0.60*step(0.001, cz)*mmInkP(cd, cpx, 1.5));
+      lt = max(lt, 0.90*step(0.001, cz)*step(0.0, cd)*mmInkP(cd - 1.6*cpx, cpx, 1.1));
+      if (k3 < 0.27) {
+        /* the crack, from one head toward the other, and its fork */
+        float sl = (k4 - 0.5)*0.75;
+        float u = lp.x*(k1 < 0.5 ? -1.0 : 1.0) + 0.5*cell.x;         // 0 at the edge it starts from
+        float yc = (k2 - 0.5)*0.24 + sl*(u - 0.35) + 0.022*sin(u*11.0 + k4*6.0) + 0.010*abs(fract(u*7.3 + k1) - 0.5);
+        float pc = length(vec2(sl*pw.x, pw.y));
+        float end = 0.55 + 0.30*k1;
+        float cw = 1.9*(1.0 - smoothstep(end*0.35, end, u));
+        float f1 = lp.y - yc;
+        float ck = mmInkP(f1, pc, cw)*step(u, end);
+        float fk = lp.y - yc - (sl > 0.0 ? -0.85 : 0.85)*(u - 0.27);
+        float pf = length(vec2(0.85*pw.x, pw.y));
+        ck = max(ck, mmInkP(fk, pf, 1.3)*step(0.27, u)*step(u, 0.27 + 0.10 + 0.12*k2));
+        dk = max(dk, 0.74*ck*fine);
+        lt = max(lt, 0.62*fine*step(u, end)*mmInkP(f1 + (0.5*cw + 0.6)*pc, pc, 1.0)*step(0.25, cw));
+      } else if (k3 < 0.50) {
+        /* the mason's strokes: a short run of them, slantwise */
+        float ca = 0.80 + 0.12*k4, sa = (k1 < 0.5 ? -1.0 : 1.0)*sqrt(1.0 - ca*ca);
+        vec2 cq = lp - vec2((k2 - 0.5)*0.34, (k4 - 0.5)*0.16);
+        vec2 q = vec2(cq.x*ca + cq.y*sa, cq.y*ca - cq.x*sa);
+        float ps = length(vec2(sa*pw.x, ca*pw.y));
+        float j = clamp(floor(q.y/0.052 + 0.5), -2.0, 3.0);
+        float hj = mmHash11(j*3.71 + slab*91.0);
+        float a = q.x - (hj - 0.5)*0.17;
+        float L = 0.045 + 0.085*fract(hj*7.7);
+        float v = q.y - j*0.052 - (fract(hj*13.1) - 0.5)*0.016;
+        float on = clamp(0.5 + (L - abs(a))/pw.x, 0.0, 1.0)*step(0.18, fract(hj*29.0))*fine;
+        float tw = 1.9*(1.0 - 0.75*smoothstep(-L, L, a));
+        dk = max(dk, 0.62*on*mmInkP(v, ps, tw));
+        lt = max(lt, 0.60*on*mmInkP(v + (0.5*tw + 0.5)*ps, ps, 0.9));
+      } else if (k3 < 0.62) {
+        /* the spilled oil: its body, the tide-line it dried back from, and
+           the sheen a lamp leaves near its far edge */
+        vec2 oq = (lp - vec2((k1 - 0.5)*0.30, (k2 - 0.5)*0.18))/vec2(0.175 + 0.07*k4, 0.105 + 0.03*k1);
+        float od = length(oq + vec2(0.15*sin(oq.y*3.1 + k4*6.0), 0.17*sin(oq.x*2.7 + k2*6.0) + 0.05*sin(oq.x*7.0))) - 1.0;
+        float po = length(vec2(oq.x*pw.x/0.21, oq.y*pw.y/0.12))/max(length(oq), 0.2);
+        float oin = clamp(0.5 - od/po, 0.0, 1.0)*fine;
+        dk = max(dk, 0.36*oin + 0.30*fine*mmInkP(od + 0.8*po, po, 1.3));
+        dk = max(dk, 0.17*fine*mmInkP(od - 0.13, po, 1.1)*step(-0.35, sin(oq.x*4.0 + k1*6.0)));
+        lt = max(lt, 0.95*oin*mmInkP(length((oq - vec2(0.10, 0.30))*vec2(1.0, 1.25)) - 0.42, po, 1.6)*step(0.42, oq.y)*step(abs(oq.x - 0.02), 0.36));
+      }
+      /* the sweepings in the seam: a handful along the near bed of one stone
+         in five, brass and glass */
+      if (k4 < 0.21) {
+        float uf = lp.x - (k2 - 0.5)*0.40;
+        float fi = floor(uf/0.046);
+        float hf = mmHash11(fi*5.3 + slab*77.0), hg = fract(hf*17.0);
+        vec2 fc = vec2(uf - (fi + 0.30 + 0.40*hf)*0.046, lp.y + 0.5*cell.y - 0.016 - 0.050*hg*hg);
+        float fd = abs(fc.x)*(0.8 + 0.9*hg) + abs(fc.y + fc.x*(hf - 0.5)*1.6)*0.75 - 0.0085 - 0.006*hf;
+        float pfl = 1.0*pw.x + 0.75*pw.y;
+        float onS = step(abs(fi + 0.5), 5.0)*step(0.30, fract(hf*41.0))*fine;
+        s176 = onS*clamp(0.5 - fd/pfl, 0.0, 1.0);
+        dk = max(dk, 0.5*onS*mmInkP(fd - 0.7*pfl, pfl, 1.0)*(1.0 - s176));
+        sh176 = hg < 0.62 ? vec3(1.55, 0.98, 0.34) : vec3(0.72, 1.06, 1.42);
+        s176 *= 0.55 + 0.75*fract(hf*23.0);
+      }
+      float wear = smoothstep(2.6, 0.4, abs(w.x));
+      pat = (0.50 + 0.40*slab) + 0.10*wear + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
+      cellv = 0.35 + 0.40*slab;
+      /* the stone's colour: three to a course in turn, the course above
+         taking them at the other value */
+      float c3 = mod(id.x*(1.0 + step(0.5, mmHash11(row*3.3 + uSeed))) + floor(3.0*mmHash11(row*7.9 + 1.7)), 3.0);
+      float up = mod(row + step(1.5, c3), 2.0);
+      h176 = c3 < 0.5 ? vec3(1.30, 0.94, 0.68) : (c3 < 1.5 ? vec3(0.63, 1.02, 1.54) : vec3(1.30, 0.99, 0.54));
+      float v176 = 1.10 + 0.30*up + 0.16*(k1 - 0.5);
+      c176 = v176*(1.0 - 0.74*jl)*(1.0 - dk*(1.0 - jl))*(1.0 + 0.95*lt*(1.0 - jl));
 #else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
@@ -34549,6 +34665,18 @@ void main(){
     L111 = max(L111, fl127*lt127*L111/max(mmLum(alb), 1e-4));
     col = mix(col, vec3(L111)*vec3(0.93, 0.98, 1.06), 0.85*max(di127, 0.0));
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
+  }
+#endif
+#if MM_LW176 == 1
+  /* (repair 176 A: each flag's own colour and value, its seam, its lip and
+     what is drawn in it, on the lit colour -- the light's value kept) */
+  {
+    float l176 = mmLum(col);
+    /* (the lamp's own colour falls on the stone's: amber on slate is still an
+       amber pool, and a third of the stone's hue stands whatever lights it) */
+    vec3 t176 = col*(0.44 + 0.56*h176); t176 *= l176/max(mmLum(t176), 1e-5);
+    col = mix(t176, l176*h176/max(mmLum(h176), 1e-3), 0.33)*c176;
+    col = mix(col, sh176*(l176*2.6 + 0.004), min(s176, 1.0));
   }
 #endif
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0) && MM_RUND != 2   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four; repair 169l part 0, the link: nor any room of the Heart, the Nursery or the Study, the three MM_RUND 2 draws -- nearDark is the Ballroom's alone) */
