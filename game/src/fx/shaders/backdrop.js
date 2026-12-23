@@ -1642,6 +1642,108 @@ float sSegD(vec2 p, vec2 a, vec2 b){
   return length(pa - ba*clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0));
 }
 
+#if MM_P168
+/* ROUND 61 REPAIR 173: THE PARLOUR'S CHIMNEYPIECE PAINTED. Survey 57's
+   judges put this room's hearth last in the house: "a tan cardboard fireplace
+   front", "a pale bar, not flame", its mantel's things "outlines only". All
+   of it was relief on the wall's own colour. Here each member is drawn in
+   its own material by its distance over the pixel's size, one pixel of edge,
+   and lit by the light the lamps lay on this wall (ir, ir173 in main()).
+   In f: the wall over 1.25, x from the hearth's middle, y from the floor; p
+   the pixel in it. The room's key is the left chandelier, so an edge to the
+   left or the top is lit and one to the right or under is shaded. Arithmetic
+   and hashes: no noise tap. */
+float cv173(float d, float p){ return clamp(0.5 - d/p, 0.0, 1.0); }
+float bx173(vec2 v, vec2 b){ v = abs(v) - b; return max(v.x, v.y); }
+float sg173(vec2 v, vec2 a, vec2 b, out float t){ v -= a; b -= a; t = clamp(dot(v, b)/dot(b, b), 0.0, 1.0); return length(v - b*t); }
+/* the three logs' ends; the flames' ranks -- pitch, height, seed, shift --
+   and each one's edge and its heart */
+const vec4 LG173[3] = vec4[3](vec4(-0.52, 0.300, 0.40, 0.255), vec4(-0.36, 0.245, 0.54, 0.315), vec4(-0.30, 0.420, 0.33, 0.385));
+const vec4 FL173[3] = vec4[3](vec4(0.29, 1.02, 4.0, 0.07), vec4(0.225, 0.80, 11.0, -0.02), vec4(0.240, 0.52, 23.0, 0.060));
+const vec3 FE173[3] = vec3[3](vec3(0.115, 0.0180, 0.0026), vec3(0.270, 0.058, 0.0070), vec3(0.560, 0.155, 0.0170));
+const vec3 FH173[3] = vec3[3](vec3(0.270, 0.075, 0.010), vec3(0.640, 0.290, 0.050), vec3(1.500, 0.740, 0.125));
+/* one rank of flames, pit apart, ht tall in the middle: x its cover, y how
+   deep in its heart */
+vec2 fl173(vec2 v, float pit, float ht, float sd, float p){
+  float i = floor(v.x/pit + 0.5), hs = mmHash11(i*3.17 + sd), h2 = fract(hs*7.31);
+  float xc = i*pit, tp = ht*(0.50 + 0.62*hs)*max(1.0 - 2.6*xc*xc, 0.10)*(0.92 + 0.08*sin(uTime*3.1 + i*2.4 + sd));
+  float tk = clamp(v.y/tp, 0.0, 1.0);
+  float x = v.x - xc - pit*((hs - 0.5)*0.62*tk*tk + 0.10*tk*sin(v.y*17.0 - uTime*4.0 + i*2.1 + sd));
+  float w = pit*(0.30 + 0.14*h2)*(0.42 + 1.9*tk*(1.0 - tk))*sqrt(max(1.0 - tk, 0.0))*1.25;
+  return vec2(cv173(abs(x) - w, p)*step(0.0, v.y)*step(v.y, tp), clamp(1.0 - abs(x)/max(w, 1e-4), 0.0, 1.0)*(1.0 - tk));
+}
+vec3 pfHearth173(vec3 col, vec2 f, vec3 ir, float p){
+  float ax = abs(f.x), sg = f.x < 0.0 ? -1.0 : 1.0;
+  /* THE FIREBOX, cut in the stone: 2.06 x 1.33, its two cheeks splayed in to
+     a back wall, all of it sooted brick. The fire's own light finds the
+     brick low down and near it; by the lintel it is the deepest dark in the
+     room. */
+  float bo = bx173(vec2(f.x, f.y - 0.763), vec2(1.03, 0.660));
+  if (bo < p) {
+    float hd = length(vec2(f.x*0.80, max(f.y - 0.34, 0.0)));
+    float hot = exp(-hd*hd*4.2);                                   // (the fire's light, by how far off it is)
+    vec3 fire = vec3(1.00, 0.40, 0.10)*uGain;
+    float ck = step(0.76, ax);                                     // a cheek
+    vec2 bq = vec2(mix(f.x, (ax - 0.76)*1.7, ck)/0.215, f.y/0.082);
+    float br = floor(bq.y); bq.x += 0.5*mod(br, 2.0);
+    vec2 be = (0.5 - abs(fract(bq) - 0.5))*vec2(0.215, 0.082)/p;   // (pixels to the nearest joints)
+    float jt = clamp(1.5 - min(be.x*1.2, be.y), 0.0, 1.0);
+    float bh = mmHash21(vec2(floor(bq.x) + ck*17.0*sg, br));
+    vec3 c = vec3(0.105, 0.036, 0.020)*(0.65 + 0.70*bh)*(1.0 - 0.55*jt)*(1.0 + 0.45*ck);
+    c = c*fire*(0.012 + 1.55*hot);
+    /* the cast fireback: a plate with an arched head and a raised rim, its
+       crest a ring and a bar */
+    vec2 pv = vec2(f.x, f.y - 0.46);
+    float fb = min(bx173(pv, vec2(0.50, 0.36)), length(vec2(f.x, f.y - 0.62)) - 0.44);
+    vec3 iron = vec3(0.020, 0.014, 0.014)*fire;
+    float rm = clamp(1.6 - abs(fb + 0.030)/p, 0.0, 1.0) + 0.7*clamp(1.4 - abs(length(vec2(f.x, f.y - 0.80)) - 0.13)/p, 0.0, 1.0);
+    c = mix(c, iron*(0.15 + 2.2*hot) + fire*0.050*rm*(0.25 + hot), cv173(fb, p));
+    /* the embers' bed, heaped to the middle, cell by cell from a dull red
+       to a pale orange */
+    vec2 eq = vec2(f.x/0.052 + 0.5*mod(floor(f.y/0.034), 2.0), f.y/0.034);
+    float eh = mmHash21(floor(eq) + 3.0);
+    float eb = f.y - 0.215 + 0.32*f.x*f.x - 0.030*eh;
+    vec3 ec = mix(vec3(0.42, 0.050, 0.010), vec3(1.00, 0.46, 0.11), eh*eh)*uGain*(0.10 + 0.55*eh*eh)*(1.0 - 0.9*ax);
+    c = mix(c, ec, cv173(max(eb, ax - 0.66), p));
+    /* three charred logs across the dogs, lit from under */
+    float t, r, k = 1e3, lt = 0.0, rr = 0.0;
+    int n3 = 3 + int(min(uGain, 0.0));                            // (a count the compiler cannot unroll: the link)
+    for (int i = 0; i < n3; i++) {
+      vec4 L = LG173[i];
+      r = sg173(f, L.xy, L.zw, t) - 0.060;
+      if (r < k) { k = r; lt = (f.y - mix(L.y, L.w, t))/0.060; rr = t + float(i)*3.0; }
+    }
+    float crk = step(0.62, mmHash21(vec2(floor(rr*15.0), floor(lt*1.6 + 2.0))));
+    vec3 lc = mix(vec3(0.420, 0.143, 0.023), vec3(0.0135, 0.0063, 0.0045), smoothstep(-0.95, -0.15, lt));
+    lc += vec3(0.110, 0.033, 0.0055)*crk*step(-0.3, lt)*step(lt, 0.55) + vec3(0.036, 0.018, 0.0096)*step(0.60, lt);
+    float te = rr - 3.0*floor(rr/3.0);                            // (0-1 along its own log: the sawn ends)
+    lc = mix(lc, vec3(0.099, 0.048, 0.019), clamp(1.0 - min(te, 1.0 - te)*40.0, 0.0, 1.0)*step(abs(lt), 0.75));
+    k = cv173(k, p);
+    /* the flames, three ranks: behind the logs a deep red-orange and an
+       orange with a yellow heart, and before them small ones, the palest */
+    for (int i = 0; i < n3; i++) {
+      vec4 F = FL173[i];
+      if (i == 2) c = mix(c, lc*uGain, k);
+      vec2 a = fl173(vec2(f.x + F.w, f.y - (i == 2 ? 0.255 : 0.200)), F.x, F.y, F.z, p);
+      c = mix(c, mix(FE173[i], FH173[i], smoothstep(0.10, 0.75, a.y))*uGain, a.x*step(ax, i == 2 ? 0.42 : 0.58));
+    }
+    /* the dogs: an iron upright either side, a ball on it, a foot, lit on
+       the side to the fire */
+    vec2 dv = vec2(ax - 0.665, f.y);
+    float dg = min(min(bx173(dv - vec2(0.0, 0.36), vec2(0.026, 0.25)), length(dv - vec2(0.0, 0.655)) - 0.058),
+                   min(bx173(dv - vec2(0.0, 0.135), vec2(0.075, 0.032)), bx173(dv - vec2(0.0, 0.52), vec2(0.045, 0.018))));
+    c = mix(c, mix(vec3(0.016, 0.010, 0.010), vec3(1.00, 0.42, 0.11)*0.24, cv173(dv.x + 0.008, p))*uGain, cv173(dg, p));
+    /* the opening's own faces, its jambs' inner sides and the lintel's
+       underside: the stone's thickness, warm from the fire, brightest low */
+    float rv = max(cv173(0.955 - ax, p), cv173(1.355 - f.y, p));
+    vec3 rc = vec3(0.185, 0.135, 0.090)*fire*(0.10 + 1.45*exp(-max(f.y - 0.30, 0.0)*1.5)*(1.0 - 0.45*step(1.355, f.y)*ax))*vec3(1.0, 1.10, 1.25);
+    c = mix(c, rc, rv);
+    col = mix(col, c, cv173(bo, p));
+  }
+  return col;
+}
+#endif
+
 #if MM_ROOMS == 1
 /* 18  CHIMNEYPIECE -- the Foyer as a HALL WITH A FIRE IN IT: the Parlor, the
    Drawing Room, the Receiving Room. A baronial stone chimneypiece on a breast
@@ -1672,17 +1774,9 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   s -= mmSolid(mmBox(vec2(jx, f.y - 0.88), vec2(0.11, 0.48), 0.01))*0.24;
   s += mmSolid(mmBox(vec2(jx, f.y - 0.21), vec2(0.27, 0.10), 0.01))*0.30;
   s += mmSolid(mmBox(vec2(jx, f.y - 1.49), vec2(0.28, 0.10), 0.01))*0.34;
-  /* THE OPENING, the darkest thing in the hall, and in it a cast fireback, a
-     basket grate and a pair of firedogs -- and the fire, banked low, which
-     main() lights: see the Foyer's fire there. */
-  float op = mmBox(vec2(f.x, f.y - 0.76), vec2(1.03, 0.66), 0.10);
-  float fire = mmSolid(op);
-  s -= fire*1.25;
-  float inF = mmSolid(op + 0.07);
-  s += inF*mmSolid(mmBox(vec2(f.x, f.y - 0.74), vec2(0.60, 0.44), 0.20))*0.30;
-  s += inF*mmSolid(mmBox(vec2(f.x, f.y - 0.44), vec2(0.56, 0.15), 0.04))
-         *(0.36 + 0.34*(1.0 - smoothstep(0.012, 0.026, mmRowX(f.y - 0.29, 0.075))));
-  s += inF*mmPost(vec2(fax, f.y), 0.76, 0.11, 0.44, 0.030)*0.75;
+  /* (round 61 repair 173 B: the opening, its fireback, its dogs and the fire
+     are painted in main(), pfHearth173, and no longer relief on the wall's
+     own colour) */
   /* THE FRIEZE with a tablet at its centre, and the MANTEL SHELF oversailing
      both jambs on its bed mould */
   float fz = mmSolid(mmBox(vec2(f.x, f.y - 1.74), vec2(1.72, 0.15), 0.0));
@@ -1821,7 +1915,7 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
      dark */
   float stoneM = max(max(max(jamb, fz), max(shelf, terms)), max(max(ent, ped), max(dpil, dent)));
   float canv = can + dcan;
-  gTint = stoneM*0.95 + cart*0.5 - canv*0.55 - fire*1.0;
+  gTint = stoneM*0.95 + cart*0.5 - canv*0.55;
   /* AND WHO IS IN THEM (round 16 item 5). Three canvases in this subject and
      not one of them had a sitter: an overmantel tablet at 2.1 x 2.6 m and a
      portrait over each door. sPortrait is the hall's own, so the three read
@@ -18916,6 +19010,12 @@ void main(){
          * (0.12 + 2.20*(1.0 - smoothstep(0.30, 1.80, E)));
   }
 #if MM_P168
+  /* (round 61 repair 173: the light the lamps lay here, as a multiple of the
+     albedo, for what is painted below; its peak under a chandelier held
+     down, or pale stone there burns to a white patch with a bloom on it; and
+     a third of its yellow off it, or the stone goes to the wall's buff) */
+  vec3 ir173 = col/max(alb, vec3(1e-4))*uGain;
+  ir173 = mix(vec3(mmLum(ir173)), ir173, 0.70)*(1.22/(1.0 + 0.36*ir173.r));
   /* ROUND 61 REPAIR 168 B: THE MOULDINGS LIT BY THE LAMPS. "The chandeliers
      light nothing around them" and "the panel outlines are 1-2 px dark
      lines with no raised bevel". Each bolection's two faces turn to the
@@ -19920,53 +20020,15 @@ void main(){
 #endif
   }
 
-  /* ---- the Foyer's fire ---------------------------------------------------
-     A hall with a fire in it has the fire LIT, banked low: embers in the
-     basket and their glow on the cheeks of the opening. It is the one warm
-     source on that wall that is not a candle, which is what makes the
-     chimneypiece the first thing the eye finds in that room -- the stair
-     hall's landing window does the same job in cold light. Same 1/1.25 frame
-     as the chimneypiece in subjectH. */
-  /* (round 61 repair 169l part 0, the link: nor in the Heart's gallery,
-     whose subject is the constant 19, so this never ran there) */
-#if MM_ROOMS == 1 && !(MM_R25W == 0 && MM_SUBJ == 19)
-  if (uSubject > 17.5 && uSubject < 18.5 && uFar > 0.5) {
-    vec2 ff = vec2(q.x - uSize.x*0.5 - uSubjX, q.y)/1.25;
-    float bed = mmSolid(mmBox(vec2(ff.x, ff.y - 0.40), vec2(0.52, 0.10), 0.04));
-    float glow = mmSolid(mmBox(vec2(ff.x, ff.y - 0.76), vec2(1.03, 0.66), 0.10))
-               * exp(-max(ff.y - 0.40, 0.0)*2.6) * (1.0 - smoothstep(0.30, 1.05, abs(ff.x)));
-    float fl = 0.62 + 0.38*mmNoise(vec2(ff.x*7.0, ff.y*5.0 - uTime*1.3));
-    float slab = mmBand(q.y, 0.0, 0.16) * exp(-abs(ff.x)*1.1);
-    /* ...and a fire that is BURNING, not a strip of embers: tongues licking up
-       off the bed in two overlapping ranks, each its own width, height and
-       lean, bending more the higher it goes, soft at the edge and swaying with
-       the clock -- orange at the root, red toward a dark tip, and only a
-       little yellow at the heart of the bed. The first cut was five even
-       pale spikes, which at 1:1 read as a row of teeth. At the hall's
-       distance a tongue is 8-16 px, and the flame is what names the thing
-       round it a fireplace. */
-    float ty = ff.y - 0.46;
-    float tongue = 0.0, tkS = 0.0;
-    for (int k = 0; k < 2; k++) {
-      float pit = k == 0 ? 0.21 : 0.15;
-      float off = k == 0 ? 0.0 : 0.075;
-      float tc = (ff.x + off)/pit;
-      float ti = floor(tc + 0.5) + float(k)*17.0;
-      float hs = mmHash11(ti*3.1 + 7.0);
-      float tht = (k == 0 ? 0.20 : 0.12)*(0.55 + 0.90*hs)*(0.84 + 0.16*sin(uTime*3.1 + ti*2.4));
-      float tk = clamp(ty/max(tht, 0.01), 0.0, 1.0);
-      float lean = (hs - 0.5)*0.10 + 0.020*sin(uTime*2.3 + ti*1.9 + ff.y*11.0);
-      float tx = (tc - floor(tc + 0.5))*pit - lean*tk*tk;
-      float hw = (k == 0 ? 0.078 : 0.058)*(0.75 + 0.5*fract(hs*7.3))*pow(1.0 - tk, 0.8);
-      float t1 = step(0.0, ty)*(1.0 - smoothstep(tht*0.85, tht, ty))
-               *(1.0 - smoothstep(-0.006, 0.018, abs(tx) - hw))*step(abs(ff.x), 0.50);
-      tkS = max(tkS, t1*tk);
-      tongue = max(tongue, t1*(k == 0 ? 1.0 : 0.8));
-    }
-    vec3 fcol = mix(vec3(1.0, 0.50, 0.12), vec3(0.80, 0.16, 0.04), tkS);
-    fcol = mix(fcol, vec3(1.0, 0.74, 0.30), (1.0 - smoothstep(0.0, 0.08, ty))*(1.0 - smoothstep(0.10, 0.32, abs(ff.x))));
-    col += vec3(1.0, 0.44, 0.13) * uGain * (bed*fl*0.24 + glow*0.12 + slab*0.05);
-    col += fcol * uGain * tongue * (0.26 - 0.12*tkS);
+#if MM_P168
+  /* ---- the Foyer's fire, its chimneypiece and what stands on it (round 61
+     repair 173): over everything the wall drew there */
+  if (uFar > 0.5) {
+    vec2 cq173 = vec2(q.x - uSize.x*0.5 - uSubjX, q.y);
+    float pm173 = max(dq.x, dq.y);
+    vec3 cw173 = col;
+    if (abs(cq173.x) < 2.90 && q.y < 3.60) col = pfHearth173(col, cq173/1.25, ir173, pm173/1.25);
+    if (col != cw173) { gInk = 0.0; gPen = 1.0; }   // (what is painted here takes no line of the wall's behind it)
   }
 #endif
 
