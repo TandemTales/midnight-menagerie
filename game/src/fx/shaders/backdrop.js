@@ -22930,6 +22930,13 @@ float r109cF(vec2 o, float nL, float nS, float bank, float kh, vec2 dL, vec2 dS,
    a fringe past each end. Where a repeat is under a few pixels it is its own
    mean, never a moire. Arithmetic only: no noise tap. */
 #define MM_RUND 0
+/* (round 61 repair 176: MM_LW176, the Lampworks' floor program -- the only
+   plain flagstone, MM_PAT 2, that no wing's own flags, floor or house names) */
+#define MM_LW176 0
+#if MM_CEIL == 0 && MM_PAT == 2 && MM_R25W == 0 && MM_FLAGK == 0 && MM_RUGK == 0 && MM_FLOORX == 0
+#undef MM_LW176
+#define MM_LW176 1
+#endif
 #if MM_CEIL == 0 && MM_R25W == 1
 #undef MM_RUND
 #define MM_RUND 1
@@ -23531,6 +23538,10 @@ void main(){
      slab, board or pane and jumps at its joint. Half of what makes selectKid's
      floor read as a floor is that no two flags are the same value, and five of
      the nine patterns here had no such number at all. */
+#if MM_LW176 == 1
+  float c176 = 1.0, s176 = 0.0;   // (round 61 repair 176 A: a flag's value with all that is drawn in it, and a sliver in its seam,
+  vec3 h176 = vec3(1.0), sh176 = vec3(1.0);   // and their colours)
+#endif
   float cellv = 0.5;
 #if MM_RUND == 2
   vec4 g169B = vec4(1.0, 1.0, 0.5, 0.5);   // (round 61 repair 169j B: the board under a far pixel -- its long joint's distance and its end's, metres; its own hash; across it, 0 to 1)
@@ -26360,6 +26371,11 @@ void main(){
 #endif
     vec2 ww = w + vec2(mmNoise(w*0.62 + uSeed) - 0.5,
                        mmNoise(w*0.62 + 13.1) - 0.5) * wa163;
+#if MM_LW176 == 1
+    /* (repair 176 A: the seams hewn, not ruled -- a hand's unevenness along
+       each edge, both its stones taking it alike) */
+    ww += vec2(0.0070*sin(w.y*17.0 + w.x*2.1) + 0.0040*sin(w.y*41.0 + 1.3), 0.0075*sin(w.x*14.0 + w.y*2.7) + 0.0045*sin(w.x*37.0 + 0.6));
+#endif
 #if MM_R25W == 3
     /* ROUND 61 REPAIR 163d A (the courses). In the conservatory (cv163),
        each stone its own (cv163Lay, above main):
@@ -26848,6 +26864,113 @@ void main(){
       r44Jl = jl*(1.0 - cov)*(1.0 - moss); r44Ar = 0.55*farE*bnd*(1.0 - cov); r44An = nearE*bnd*(1.0 - cov);
       r132Bl *= 1.0 - cov;
       r164F = (1.0 - jl)*(1.0 - cov)*(1.0 - r132Lc);   // (164 A: the stone's top, where nothing lies on it)
+#elif MM_LW176 == 1
+      /* ---- ROUND 61 REPAIR 176 A: THE LAMPWORKS' FLAGS, EACH A STONE --------
+         Survey 57, both weakest-room judges: the near floor "a soft,
+         low-contrast brown slab field", its seams blurred and nothing drawn
+         inside a stone. The same stones at the same size, each now with its
+         own colour out of the quarry -- umber, slate, ochre, the courses
+         taking turns at a paler and a deeper of each, so none lies beside its
+         like -- its seam cut crisp on each axis' own pixel, the lip toward
+         the light worn bright; and in some of them what a workshop leaves
+         on its floor, no two alike: a corner struck off, a hairline crack
+         and its fork, a few strokes of the mason's chisel, a spill of lamp
+         oil with its edge, and here and there in a seam the brass filings
+         and slivers of glass the broom missed. The rest are quiet. All of it
+         arithmetic off the stone's own hash; laid on the LIT colour below
+         (c176, h176), so no lamp's pool is moved. */
+      vec2 lp = (g - 0.5)*cell;
+      float k1 = fract(slab*57.31), k2 = fract(slab*131.7), k3 = fract(slab*313.9), k4 = fract(slab*733.1);
+      float jx = 0.0085 + 0.004*k1, jy = 0.0095 + 0.004*k2;
+      vec2 pw = max(mpp, vec2(0.0015));
+      /* the corner struck off one stone in three */
+      vec2 cs = vec2(k1 < 0.5 ? -1.0 : 1.0, k3 < 0.55 ? -1.0 : 1.0);
+      vec2 cp = 0.5*cell - cs*lp;
+      float cz = (0.085 + 0.110*k4)*step(0.62, k2);
+      float cd = cp.x*0.80 + cp.y*0.95 - cz - 0.016*abs(fract(lp.x*9.0 + k1) - 0.5) - 0.011*sin(lp.y*61.0 + k4*6.0);   // < 0 in the break
+      float cpx = 0.80*pw.x + 0.95*pw.y;
+      float chp = step(0.001, cz)*clamp(0.5 - cd/cpx, 0.0, 1.0);
+      /* (a seam under two pixels deep is a pixel of proportionate ink, so the
+         far courses are lines and not a net) */
+      float sx = clamp(0.5 + (max(jx, pw.x) - dx)/pw.x, 0.0, 1.0)*min(1.0, jx/pw.x), sy = clamp(0.5 + (max(jy, pw.y) - dy)/pw.y, 0.0, 1.0)*min(1.0, jy/pw.y);
+      float jl = max(sx, sy);
+      /* the worn lip: the far bed edge, and the head edge toward the room's
+         middle, where the furnace and the lamps are */
+      float lpY = step(0.5, g.y)*clamp(1.5 - abs(dy - jy - 1.4*pw.y - 0.004)/pw.y, 0.0, 1.0);
+      float lpX = step(0.0, -lp.x*w.x)*clamp(1.5 - abs(dx - jx - 1.4*pw.x - 0.003)/pw.x, 0.0, 1.0);
+      float fine = smoothstep(0.050, 0.024, mpp.y);
+      float lipE = (0.25 + 0.75*fine)*max(lpY*(0.72 + 0.28*sin(lp.x*13.0 + k3*6.0)), lpX*0.80)*(1.0 - jl)*(1.0 - chp);
+      float dk = 0.0, lt = lipE;
+      /* the break's face, lower than the stone: its fracture inked, the
+         stone's edge over it lit */
+      dk = max(dk, 0.34*chp + 0.60*step(0.001, cz)*mmInkP(cd, cpx, 1.5));
+      lt = max(lt, 0.90*step(0.001, cz)*step(0.0, cd)*mmInkP(cd - 1.6*cpx, cpx, 1.1));
+      if (k3 < 0.27) {
+        /* the crack, from one head toward the other, and its fork */
+        float sl = (k4 - 0.5)*0.75;
+        float u = lp.x*(k1 < 0.5 ? -1.0 : 1.0) + 0.5*cell.x;         // 0 at the edge it starts from
+        float yc = (k2 - 0.5)*0.24 + sl*(u - 0.35) + 0.022*sin(u*11.0 + k4*6.0) + 0.010*abs(fract(u*7.3 + k1) - 0.5);
+        float pc = length(vec2(sl*pw.x, pw.y));
+        float end = 0.55 + 0.30*k1;
+        float cw = 1.9*(1.0 - smoothstep(end*0.35, end, u));
+        float f1 = lp.y - yc;
+        float ck = mmInkP(f1, pc, cw)*step(u, end);
+        float fk = lp.y - yc - (sl > 0.0 ? -0.85 : 0.85)*(u - 0.27);
+        float pf = length(vec2(0.85*pw.x, pw.y));
+        ck = max(ck, mmInkP(fk, pf, 1.3)*step(0.27, u)*step(u, 0.27 + 0.10 + 0.12*k2));
+        dk = max(dk, 0.74*ck*fine);
+        lt = max(lt, 0.62*fine*step(u, end)*mmInkP(f1 + (0.5*cw + 0.6)*pc, pc, 1.0)*step(0.25, cw));
+      } else if (k3 < 0.50) {
+        /* the mason's strokes: a short run of them, slantwise */
+        float ca = 0.80 + 0.12*k4, sa = (k1 < 0.5 ? -1.0 : 1.0)*sqrt(1.0 - ca*ca);
+        vec2 cq = lp - vec2((k2 - 0.5)*0.34, (k4 - 0.5)*0.16);
+        vec2 q = vec2(cq.x*ca + cq.y*sa, cq.y*ca - cq.x*sa);
+        float ps = length(vec2(sa*pw.x, ca*pw.y));
+        float j = clamp(floor(q.y/0.052 + 0.5), -2.0, 3.0);
+        float hj = mmHash11(j*3.71 + slab*91.0);
+        float a = q.x - (hj - 0.5)*0.17;
+        float L = 0.045 + 0.085*fract(hj*7.7);
+        float v = q.y - j*0.052 - (fract(hj*13.1) - 0.5)*0.016;
+        float on = clamp(0.5 + (L - abs(a))/pw.x, 0.0, 1.0)*step(0.18, fract(hj*29.0))*fine;
+        float tw = 1.9*(1.0 - 0.75*smoothstep(-L, L, a));
+        dk = max(dk, 0.62*on*mmInkP(v, ps, tw));
+        lt = max(lt, 0.60*on*mmInkP(v + (0.5*tw + 0.5)*ps, ps, 0.9));
+      } else if (k3 < 0.62) {
+        /* the spilled oil: its body, the tide-line it dried back from, and
+           the sheen a lamp leaves near its far edge */
+        vec2 oq = (lp - vec2((k1 - 0.5)*0.30, (k2 - 0.5)*0.18))/vec2(0.175 + 0.07*k4, 0.105 + 0.03*k1);
+        float od = length(oq + vec2(0.15*sin(oq.y*3.1 + k4*6.0), 0.17*sin(oq.x*2.7 + k2*6.0) + 0.05*sin(oq.x*7.0))) - 1.0;
+        float po = length(vec2(oq.x*pw.x/0.21, oq.y*pw.y/0.12))/max(length(oq), 0.2);
+        float oin = clamp(0.5 - od/po, 0.0, 1.0)*fine;
+        dk = max(dk, 0.36*oin + 0.30*fine*mmInkP(od + 0.8*po, po, 1.3));
+        dk = max(dk, 0.17*fine*mmInkP(od - 0.13, po, 1.1)*step(-0.35, sin(oq.x*4.0 + k1*6.0)));
+        lt = max(lt, 0.95*oin*mmInkP(length((oq - vec2(0.10, 0.30))*vec2(1.0, 1.25)) - 0.42, po, 1.6)*step(0.42, oq.y)*step(abs(oq.x - 0.02), 0.36));
+      }
+      /* the sweepings in the seam: a handful along the near bed of one stone
+         in five, brass and glass */
+      if (k4 < 0.21) {
+        float uf = lp.x - (k2 - 0.5)*0.40;
+        float fi = floor(uf/0.046);
+        float hf = mmHash11(fi*5.3 + slab*77.0), hg = fract(hf*17.0);
+        vec2 fc = vec2(uf - (fi + 0.30 + 0.40*hf)*0.046, lp.y + 0.5*cell.y - 0.016 - 0.050*hg*hg);
+        float fd = abs(fc.x)*(0.8 + 0.9*hg) + abs(fc.y + fc.x*(hf - 0.5)*1.6)*0.75 - 0.0085 - 0.006*hf;
+        float pfl = 1.0*pw.x + 0.75*pw.y;
+        float onS = step(abs(fi + 0.5), 5.0)*step(0.30, fract(hf*41.0))*fine;
+        s176 = onS*clamp(0.5 - fd/pfl, 0.0, 1.0);
+        dk = max(dk, 0.5*onS*mmInkP(fd - 0.7*pfl, pfl, 1.0)*(1.0 - s176));
+        sh176 = hg < 0.62 ? vec3(1.55, 0.98, 0.34) : vec3(0.72, 1.06, 1.42);
+        s176 *= 0.55 + 0.75*fract(hf*23.0);
+      }
+      float wear = smoothstep(2.6, 0.4, abs(w.x));
+      pat = (0.50 + 0.40*slab) + 0.10*wear + (mmNoise(w*1.4 + slab*7.0) - 0.5)*0.07;
+      cellv = 0.35 + 0.40*slab;
+      /* the stone's colour: three to a course in turn, the course above
+         taking them at the other value */
+      float c3 = mod(id.x*(1.0 + step(0.5, mmHash11(row*3.3 + uSeed))) + floor(3.0*mmHash11(row*7.9 + 1.7)), 3.0);
+      float up = mod(row + step(1.5, c3), 2.0);
+      h176 = c3 < 0.5 ? vec3(1.30, 0.94, 0.68) : (c3 < 1.5 ? vec3(0.63, 1.02, 1.54) : vec3(1.30, 0.99, 0.54));
+      float v176 = 1.10 + 0.30*up + 0.16*(k1 - 0.5);
+      c176 = v176*(1.0 - 0.74*jl)*(1.0 - dk*(1.0 - jl))*(1.0 + 0.95*lt*(1.0 - jl));
 #else
       float jd = min(dx, dy);
       float jl = 1.0 - smoothstep(0.011, 0.011 + jA, jd);
@@ -26860,7 +26983,7 @@ void main(){
 #endif
     } else {
 #endif
-#if !(MM_FLAGK == 2 || MM_FLAGK == 3)
+#if !(MM_FLAGK == 2 || MM_FLAGK == 3 || MM_LW176 == 1)
     /* (round 61 repair 129b, the link budget: every crypt room's near floor
        is calm 0.90 -- the wing's nearFloor, which no kind overrides -- so its
        programs, MM_FLAGK 2 and 3, never take the plain flags and do not
@@ -28710,7 +28833,7 @@ void main(){
      floor's pattern is the lawn's, 11, so this runner (uPattern under 10.5)
      never runs in any room that program draws; dropped before it is
      translated, the same pixels) */
-#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3 && MM_R25W != 4
+#if !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_R25W != 3 && MM_R25W != 4 && MM_LW176 == 0   /* (repair 176 part 0, the link: no Lampworks room sets a runner, a rug, straw, litter, a door ajar, a sconce run or a moonlit court; every one is calm and clean) */
   if (uRunner > 0.001 && uIsCeiling < 0.5 && uPattern < 10.5) {
     /* PER AXIS, and this is the whole reason the first two attempts came back
        as a dirt strip. A floor at this camera is seen at a grazing angle, so
@@ -30211,7 +30334,7 @@ void main(){
      crawlspace's floor -- MM_RUGK 3 is theirs alone; the Kennels' palette
      alone sets straw and nothing sets litter, so both are 0 whenever it
      draws: pixel for pixel the same, paid toward 174 B's boards) */
-#if MM_RUGK != 3
+#if MM_RUGK != 3 && MM_LW176 == 0
   if (uStraw > 0.001 && uIsCeiling < 0.5) {
     float sRes = smoothstep(0.034, 0.012, mp);
     /* ROUND 34: AND HEAPED (both survey-5 judges: "the lower 55% is empty
@@ -30413,7 +30536,7 @@ void main(){
      round and its shadow under it; and spalled stone, a few lumps to a
      cluster, lit on top, dark at the foot. Drawn while a bone is two
      pixels across; past that the floor is as it was. */
-#if MM_RUGK != 3
+#if MM_RUGK != 3 && MM_LW176 == 0
   if (uLitter.z > 0.01 && uIsCeiling < 0.5) {
     vec2 lp = vWorld.xz - uLitter.xy;
     vec2 lq = abs(lp)/uLitter.zw;
@@ -30947,7 +31070,7 @@ void main(){
      border between two gold guards, the ivory fringe at its end: the
      same drawing as before, every line the same pixel, now in colour. */
   float rkHole = 0.0;   // (round 41: where the passage's matting is trodden through)
-#if MM_FLAGK != 4 && MM_FLAGK != 1 && MM_R25W != 4   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
+#if MM_FLAGK != 4 && MM_FLAGK != 1 && MM_R25W != 4 && MM_LW176 == 0   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4) */
   if (runner > 0.001 && kDye > 0.5) {
     float Lf = mmLum(mix(uDeep, uMid, 0.55));
     vec3 rug = vec3(0.42, 0.07, 0.055);
@@ -31196,7 +31319,7 @@ void main(){
      never ran in the maze's floor program (MM_PAT 13); rugCov stays 0.
      Repair 109d, the same for the kennel range's (MM_RUGK 6): its near
      floor has no dyes (kDye 0), so the carpet never drew there either) */
-#if MM_R25W != 4   /* (round 61 repair 171j buy-back 3, the link: in the churchyard's program the test below is 'false' -- the block left out whole, not translated to be thrown away) */
+#if MM_R25W != 4 && MM_LW176 == 0   /* (round 61 repair 171j buy-back 3, the link: in the churchyard's program the test below is 'false' -- the block left out whole, not translated to be thrown away) */
 #if MM_PAT == 13 || MM_RUGK == 6 || MM_FLAGK == 4 || MM_R25W == 4 || (MM_PAT == 1 && MM_R25W == 2) || MM_FLAGK == 2   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 145 part 0: nor any ballroom room, undyed; repair 115 part 0: nor the catacomb or the chapel, MM_FLAGK 2) */
   if (false
 #else
@@ -33173,6 +33296,8 @@ void main(){
      as the line below made it, and the cloud it replaced is no longer
      worked out first: its three noise taps, as 127c bought the Bathhouse's) */
   smear = 0.825;
+#elif MM_LW176 == 1
+  smear = 0.825;   // (repair 176 part 0, the link: every Lampworks room is clean, nearFloor.clean 1)
 #else
   /* (round 61 repair 143 part 0, the link: the smear's break-up taken once
      and laid to rest after -- the two arms of the choice each called it, and
@@ -33497,7 +33622,7 @@ void main(){
      the Heart's, MM_RUND 1 and 2 -- only the Passages stand a door ajar,
      only the Passages and the Hedge Maze hang a sconce run, and only the
      Graveyard and the Pumpkin Grounds have a moonlit court) */
-#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
+#if MM_RUGK != 6 && MM_FLAGK != 4 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_R25W != 4 && MM_PAT != 13 && MM_LW176 == 0   /* (repair 122 part 0, the link: no churchyard room sets it, MM_R25W 4; repair 148, the link: nor any maze room -- no open doors, and its uSconce carries the alley's half-width with w 0); repair 129b, the link: nor any crypt room, MM_FLAGK 2 and 3 -- no door ajar, no sconce run) */
   /* ---- THE WEDGE OF LIGHT FROM AN OPEN DOOR (round 22 graft) -------------
      All three judges on the Secret Passages: a hidden door ajar throws "a
      wedge of light spilling onto the floor". It comes through a slit nine
@@ -33574,7 +33699,7 @@ void main(){
      court, so its paving and the joints in it read to the bottom of the
      frame instead of going to a void; a little stronger toward the lens,
      where the house does not shade it */
-#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
+#if MM_RUGK != 6 && MM_FLAGK != 1 && MM_FLAGK != 2 && MM_FLAGK != 3 && !(MM_PAT == 1 && (MM_R25W == 0 || MM_R25W == 2)) && MM_RUND != 1 && MM_RUND != 2 && MM_PAT != 13 && MM_LW176 == 0   /* (repair 137b: no moonlit court in the Foyer or the Heart; repair 148, the link: nor in the maze -- uMoonF is the Pumpkin Grounds'); repair 129b, the link: nor in the crypt, MM_FLAGK 2 and 3) */
   if (uIsCeiling < 0.5 && (MM_R25W == 4 || (uMoonF.x + uMoonF.y + uMoonF.z) > 0.0001))
     col += alb * uMoonF * (0.70 + 0.30*smoothstep(-8.0, 4.0, vWorld.z)) * uGain * (1.0 - 0.85*water);
 #endif
@@ -34724,6 +34849,18 @@ void main(){
     L111 = max(L111, fl127*lt127*L111/max(mmLum(alb), 1e-4));
     col = mix(col, vec3(L111)*vec3(0.93, 0.98, 1.06), 0.85*max(di127, 0.0));
     col += vec3(0.42, 0.56, 0.78)*(0.70*dg127);
+  }
+#endif
+#if MM_LW176 == 1
+  /* (repair 176 A: each flag's own colour and value, its seam, its lip and
+     what is drawn in it, on the lit colour -- the light's value kept) */
+  {
+    float l176 = mmLum(col);
+    /* (the lamp's own colour falls on the stone's: amber on slate is still an
+       amber pool, and a third of the stone's hue stands whatever lights it) */
+    vec3 t176 = col*(0.44 + 0.56*h176); t176 *= l176/max(mmLum(t176), 1e-5);
+    col = mix(t176, l176*h176/max(mmLum(h176), 1e-3), 0.33)*c176;
+    col = mix(col, sh176*(l176*2.6 + 0.004), min(s176, 1.0));
   }
 #endif
 #if !(MM_PAT == 1 && MM_R25W == 0 && MM_CEIL == 0) && MM_RUND != 2   /* (round 61 repair 127c part 0, the link: no Bathhouse room sets nearDark -- uNearDark 0 in all four; repair 169l part 0, the link: nor any room of the Heart, the Nursery or the Study, the three MM_RUND 2 draws -- nearDark is the Ballroom's alone) */
@@ -45463,8 +45600,19 @@ float wgBnRod(vec2 p, vec2 a, vec2 b, float r, vec3 L3){
    shelf of glass along its head. The things on the top stand against that
    board, so each globe and chimney reads by its lit edge on dark wood.
    q in the drawing's nominal frame (1.60 to the quad), the top at 0.90. */
+#if MM_SH33 || MM_SH34   /* (round 61 repair 176, the link: only the Lampworks draws a bench) */
 float wgBnCrate(vec2 q){ return mmBox(q - vec2(-0.22, 0.355), vec2(0.27, 0.125), 0.006); }
-float wgBnReel(vec2 q){ return min(length(q - vec2(0.32, 0.335)) - 0.105, mmBox(q - vec2(0.32, 0.335), vec2(0.03, 0.118), 0.004)); }
+/* (round 61 repair 176 D: the round tins, by their bench's own hash -- a tall
+   one, or a broad squat one; survey 57: "identical
+   stamped discs". x the tall one's 1) */
+float gBnRl = 1e3;   // (as the silhouette measured it, kept for the paint)
+float wgBnTin(float seed){ return step(0.36, mmHash11(seed*5.1 + 0.4)); }
+float wgBnReel(vec2 q, float tl){
+  vec2 v = q - vec2(0.32, 0.235);
+  float a = mix(0.115, 0.082, tl), h = mix(0.110, 0.200, tl);
+  float d = min(mmBox(v - vec2(0.0, h*0.5 + 0.006), vec2(a, h*0.5), 0.004), wgEll(v - vec2(0.0, h + 0.006), vec2(a + 0.004, 0.020)));
+  return d;
+}
 /* ROUND 39: CRATES OF LAMPS ON THE FLOOR (a bench dealt with seed > 40 is
    this instead, as a bath can be a towel horse): two slatted crates, the
    upper one packed in straw with the chimneys and globes standing up out of
@@ -45473,30 +45621,45 @@ float wgBnReel(vec2 q){ return min(length(q - vec2(0.32, 0.335)) - 0.105, mmBox(
 /* (round 39 graft, J1: "the crate stencils inked as letters, not black
    blobs") THE WORKS' STENCIL: LAMPS in square stencil capitals, each letter
    W x H metres, its strokes r thick. p from the word's lower left. */
-float wgStencil(vec2 p, float W, float H, float r){
-  float G = W*1.30;
-  float i = clamp(floor(p.x/G), 0.0, 4.0);
+float wgStencil(vec2 p, float W, float H, float r, float w2){
+  /* (ROUND 61 REPAIR 176 B, survey 57's both weakest-room judges: the LAMPS
+     "blocky, pixel-stepped stencil", on both stacks the "same picture
+     twice". A stencil's own letters: flat-ended stems, the bowls of the P,
+     the S and the G true curves, and each letter's bridge where the plate
+     held it. Two words -- LAMPS, and GLASS (w2) -- off one reading: two
+     straight strokes and one bowl, the letter choosing where they lie) */
+  float G = W*1.36;
+  float i = clamp(floor((p.x + 0.18*W)/G), 0.0, 4.0);
   vec2 l = vec2(p.x - i*G, p.y);
-  float d = 1e3;
-  if (i < 0.5) {            // L
-    d = min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, 0.0), vec2(W, 0.0), r));
-  } else if (i < 1.5) {     // A
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(W*0.5, H), r), wgSeg(l, vec2(W*0.5, H), vec2(W, 0.0), r)),
-            wgSeg(l, vec2(W*0.24, H*0.40), vec2(W*0.76, H*0.40), r));
-  } else if (i < 2.5) {     // M
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(W*0.5, H*0.42), r)),
-            min(wgSeg(l, vec2(W*0.5, H*0.42), vec2(W, H), r), wgSeg(l, vec2(W, H), vec2(W, 0.0), r)));
-  } else if (i < 3.5) {     // P
-    d = min(min(wgSeg(l, vec2(0.0, 0.0), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(W, H), r)),
-            min(wgSeg(l, vec2(W, H), vec2(W, H*0.50), r), wgSeg(l, vec2(W, H*0.50), vec2(0.0, H*0.50), r)));
-  } else {                  // S
-    d = min(min(wgSeg(l, vec2(W, H), vec2(0.0, H), r), wgSeg(l, vec2(0.0, H), vec2(0.0, H*0.5), r)),
-            min(min(wgSeg(l, vec2(0.0, H*0.5), vec2(W, H*0.5), r), wgSeg(l, vec2(W, H*0.5), vec2(W, 0.0), r)),
-                wgSeg(l, vec2(W, 0.0), vec2(0.0, 0.0), r)));
+  float c = w2 > 0.5 ? (i < 0.5 ? 5.0 : (i > 2.5 ? 4.0 : i - 1.0)) : i;   // 0 L, 1 A, 2 M, 3 P, 4 S, 5 G
+  float hW = W*0.5, X = l.x - hW, m = abs(X), h2 = H*0.5;
+  bool A = abs(c - 1.0) < 0.5, M = abs(c - 2.0) < 0.5, P = abs(c - 3.0) < 0.5, S = abs(c - 4.0) < 0.5, Gg = c > 4.5;
+  vec2 q = vec2((A || M) ? m : l.x, l.y);
+  /* the first stroke: L's and P's stem, A's and M's leg, G's bar */
+  vec2 a = A ? vec2(-0.012, H + 0.012) : (M ? vec2(hW, -r) : (Gg ? vec2(hW*1.15, H*0.42) : vec2(0.0, -r)));
+  vec2 b = A ? vec2(hW + 0.004, -0.010) : (M ? vec2(hW, H + r) : (Gg ? vec2(W, H*0.42) : vec2(0.0, H + r)));
+  float d = S ? 1e3 : wgSeg(q, a, b, r);
+  /* the second: L's foot, A's bar, M's vee, G's spur */
+  a = A ? vec2(0.0, H*0.30) : (M ? vec2(hW, H + 0.004) : (Gg ? vec2(W, H*0.40) : vec2(0.0, 0.0)));
+  b = A ? vec2(hW*0.62, H*0.30) : (M ? vec2(0.0, H*0.36) : (Gg ? vec2(W, H*0.10) : vec2(W, 0.0)));
+  if (!P && !S) d = min(d, wgSeg(q, a, b, r*0.92));
+  /* the bowl */
+  if (P || S || Gg) {
+    float up = step(h2, l.y);
+    vec2 cc = P ? vec2(hW*0.55, H*0.735) : vec2(hW, Gg ? h2 : (up > 0.5 ? H*0.745 : H*0.255));
+    vec2 R = P ? vec2(hW*1.40, H*0.265) : vec2(hW, Gg ? h2 : H*0.245);
+    vec2 v = l - cc;
+    float e = abs(wgEll(v, R)) - r;
+    /* (open where the letter is open) */
+    if (P) e = max(e, -l.x);
+    else if (Gg) e = max(e, min(X - 0.10*W, -abs(l.y - H*0.60) + H*0.19));
+    else e = max(e, up > 0.5 ? min(X - 0.10*W, cc.y - 0.02*H - l.y) : min(-X - 0.10*W, l.y - cc.y - 0.02*H));
+    d = min(d, e);
   }
-  /* the stencil's bridges: each stroke broken where the plate held it */
-  d = max(d, -(abs(l.y - H*0.70) - r*0.55));
-  return d;
+  d = max(d, abs(l.y - h2) - h2 - r*0.35);
+  /* its bridges */
+  float br = A ? abs(l.y - H*0.58) : (M ? abs(m - hW + 2.0*r) : (S || Gg ? max(abs(X + 0.10*W), H*0.24 - abs(l.y - h2)) : abs(l.x - 2.05*r)));
+  return max(d, r*0.42 - br);
 }
 /* ROUND 45 (AXINITE): THE CRATES OF LAMPS ARE BOXES (both survey-9 judges:
    "pale, flat-shaded plywood boxes with stair-stepped diagonal edges, the
@@ -45561,14 +45724,14 @@ float lcStraw(vec2 q, float seed){
     float crown = LC_BH.y + kb.y + 0.045 + 0.020*sin(q.x*71.0 + seed) + 0.012*sin(q.x*187.0 + seed*2.3) + 0.006*sin(q.x*433.0 + seed*0.7);
     d = min(d, max(max(abs(q.x - mx) - mw, LC_BH.y + kb.y*0.4 - q.y), (q.y - crown)*0.45));
     /* the tufts standing up out of it */
-    for (int i = 0; i < 12; i++){
-      float fi = float(i);
+    /* (repair 176 C, the link: the three tufts that can reach this pixel, not
+       all twelve -- each leans no further than its neighbour's root) */
+    float tw = (LC_BH.x - LC_BL.x - 0.04)/12.0, t0 = floor((q.x - LC_BL.x - 0.02 - kb.x*0.6)/tw + 0.84);
+    for (int i = 0; i < 3; i++){
+      float fi = clamp(t0 - float(i), 0.0, 11.0);
       float h1 = mmHash11(seed*1.37 + fi*2.91), h2 = mmHash11(seed*2.11 + fi*1.13);
-      float x0 = mix(LC_BL.x + 0.02, LC_BH.x - 0.02, (fi + 0.6*h1)/12.0) + kb.x*(0.3 + 0.6*h2);
-      vec2 a = vec2(x0, LC_BH.y + kb.y*(0.3 + 0.6*h2) + 0.010);
-      vec2 t = vec2((h2 - 0.5)*0.20, 0.060 + 0.100*h1);
-      d = min(d, wgSeg(q, a, a + t, 0.0075));
-      d = min(d, wgSeg(q, a, a + vec2(t.x*0.35 + (h1 - 0.5)*0.09, t.y*0.70), 0.0060));
+      vec2 a = vec2(LC_BL.x + 0.02 + (fi + 0.1 + 0.6*h1)*tw + kb.x*0.6, LC_BH.y + kb.y*(0.3 + 0.6*h2) + 0.010);
+      d = min(d, wgSeg(q, a, a + vec2((h2 - 0.5)*0.088, 0.060 + 0.105*h1), 0.0058));
     }
     /* (round 45 graft, paired 0 of 4: strands hung over the front lip and a
        crown reaching 0.12 down the front read "as if the wood were glass" --
@@ -45629,6 +45792,33 @@ float lcLan(vec2 q, out float glass, out float wire){
   d = min(d, mix(1e3, abs(abs(q.x) - (0.040 + 0.078*bow)) - 0.006, wy));
   return d;
 }
+/* (round 61 repair 176 D: what lies on the flags between the lantern and the
+   oil can, whole and clear of the crate -- a coil of lamp wick, or a dropped
+   reflector -- in the floor's own perspective, a hand's thickness under it) */
+const vec2 LC_LO = vec2(0.602, 0.038), LC_LR = vec2(0.083, 0.0285);
+float gLcLo = 1e3;   // (as the silhouette measured it, kept for the paint)
+vec4 gLcCn = vec4(1e3);   // (and the oil can's body, ring, cap, spout and handle -- the link budget)
+float lcLow(vec2 q){
+  vec2 v = q - LC_LO;
+  return min(wgEll(v, LC_LR), max(wgEll(v + vec2(0.0, 0.010), LC_LR), v.y));
+}
+/* (round 61 repair 176 C: one of the four glasses packed in the open crate
+   at a time -- they stand 0.15 apart and none reaches its neighbour -- read
+   once here for the outline and kept for the paint. Globes with their collar
+   and chimneys on their bulb, o from its foot; k < 0.5 a globe) */
+float gLcGd = 1e3, gLcGk = 0.0;
+vec2 gLcGo = vec2(0.0);
+void lcGlass(vec2 q, float seed){
+  vec2 kb = lcBack(0.0);
+  float x = q.x + 0.66 - kb.x*0.55;
+  float fi = clamp(floor(x/0.15 + 0.5), 0.0, 3.0);
+  gLcGo = vec2(x - fi*0.15, q.y - LC_BH.y - kb.y*0.55 + 0.012);
+  gLcGk = mmHash11(seed*3.3 + fi*1.7);
+  vec2 o = gLcGo;
+  gLcGd = gLcGk < 0.5
+    ? min(length(o - vec2(0.0, 0.070)) - 0.066, mmBox(o - vec2(0.0, 0.140), vec2(0.030, 0.014), 0.003))
+    : min(wgEll(o - vec2(0.0, 0.058), vec2(0.049, 0.054)), mmBox(o - vec2(0.0, 0.140), vec2(0.0235, 0.055), 0.004));
+}
 float wgLcSD(vec2 q, float seed){
   float fr, tp, sd;
   float d = lcCrate(q, LC_AL, LC_AH, lcBack(1.0), fr, tp, sd);
@@ -45636,18 +45826,9 @@ float wgLcSD(vec2 q, float seed){
   float dB0 = lcCrate(q, LC_BL, LC_BH, lcBack(0.0), fr, tp, sd);
   gLcB = vec4(dB0, fr, tp, sd);
   d = min(d, dB0);
-  vec2 kb = lcBack(0.0);
   /* (the frame budget: each member only in its own box -- a pixel out of
      it is answered by the box, which is never nearer than the member) */
-  if (q.y > LC_BH.y - 0.04) {
-    for (int i = 0; i < 4; i++){
-      float fi = float(i);
-      vec2 o = q - vec2(-0.66 + fi*0.15 + kb.x*0.55, LC_BH.y + kb.y*0.55 - 0.02);
-      float k = mmHash11(seed*3.3 + fi*1.7);
-      d = min(d, k < 0.5 ? length(o - vec2(0.0, 0.07)) - 0.065
-                         : min(wgEll(o - vec2(0.0, 0.05), vec2(0.045, 0.05)), mmBox(o - vec2(0.0, 0.12), vec2(0.022, 0.05), 0.006)));
-    }
-  }
+  if (q.y > LC_BH.y - 0.04) { lcGlass(q, seed); d = min(d, gLcGd); }
   gLcSt = lcStraw(q, seed);
   d = min(d, gLcSt);
   float g, w;
@@ -45660,18 +45841,18 @@ float wgLcSD(vec2 q, float seed){
   }
   /* the oil can: a squat body on its base ring, shoulders drawn in to a
      brass cap, the long spout, the loop of its handle behind */
-  vec2 cq = q - vec2(0.80, 0.0);
+  vec2 cq = q - vec2(0.835, 0.0);
   float canB = mmBox(cq - vec2(0.04, 0.16), vec2(0.15, 0.17), 0.0);
   if (canB > 0.04) d = min(d, canB);
   else {
     float can = max(wgEll(cq - vec2(0.0, 0.085), vec2(0.090, 0.095)), -cq.y);
-    can = min(can, mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004));
-    can = min(can, mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004));
-    float sp; can = min(can, wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, sp));
-    can = min(can, max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075));
-    d = min(d, can);
+    float sp;
+    gLcCn = vec4(can, mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004), mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004),
+                 min(wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, sp),
+                     max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075)));
+    d = min(d, min(min(gLcCn.x, gLcCn.y), min(gLcCn.z, gLcCn.w)));
   }
-  d = min(d, wgEll(q - vec2(0.06, 0.035), vec2(0.15, 0.035)));
+  gLcLo = lcLow(q); d = min(d, gLcLo);
   return d;
 }
 float wgBnSD(vec2 q, float seed){
@@ -45694,7 +45875,7 @@ float wgBnSD(vec2 q, float seed){
   /* the chimneys standing up out of the crate's straw */
   float cx4 = q.x + 0.22, ci = clamp(floor(cx4/0.105 + 0.5), -2.0, 2.0);
   d = min(d, wgEll(vec2(cx4 - ci*0.105, q.y - 0.50), vec2(0.036, 0.045)));
-  d = min(d, wgBnReel(q));
+  gBnRl = wgBnReel(q, wgBnTin(seed)); d = min(d, gBnRl);
   /* the tool board, and the shelf of glass along its head */
   d = min(d, mmBox(q - vec2(0.0, 1.13), vec2(hw - 0.07, 0.235), 0.004));
   d = min(d, mmBox(q - vec2(0.0, 1.375), vec2(hw - 0.02, 0.020), 0.004));
@@ -45721,6 +45902,9 @@ float wgBnSD(vec2 q, float seed){
   rg = mix(1e3, rg, step(0.0, rx)*step(rx, 2.0));
   return min(d, rg);
 }
+#else
+float gLc135 = 0.0, gLcVs = 1.0;
+#endif
 
 /* ── 34 THE TELESCOPE ─────────────────────────────────────────────────── */
 /* the tube's own frame: t along it (0 at the trunnion), v across it */
@@ -48791,7 +48975,18 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
        below read the same two noises at the same point, and each place
        compiled its own) */
     float lcN1 = wgN1, lcN2 = wgN2;
-    vec3 pine = vec3(0.57, 0.34, 0.15)*E*1.40;
+    /* (repair 176, the link: the straw's strands read once for the packing, the hole and the drifts) */
+    float sr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
+    float sr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
+    float sm1 = smoothstep(0.30, 0.12, sr1), sm2 = 0.8*smoothstep(0.30, 0.12, sr2), strand = max(sm1, sm2)*mmLod(0.012, qpx);
+    /* ROUND 61 REPAIR 176 B: THE TWO STACKS TWO THINGS (survey 57: "near-
+       twins", "same picture twice"). The one keeps its amber deal, its
+       battens and its burned LAMPS; the other, gB176, is the glass-house's:
+       red-stained boards half as deep again, black iron at every corner and
+       round the head, GLASS stencilled on it in cream paint, a lid of two
+       long planks, and the shippers' goblet on the box over it. */
+    float gB176 = step(0.5, fract(seed*0.25));
+    vec3 pine = mix(vec3(0.57, 0.34, 0.15), vec3(0.80, 0.315, 0.165), gB176)*E*1.40;
     col = vec3(0.0);
     float onAny = 0.0;
     {
@@ -48815,7 +49010,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float wS = clamp((q.x - xs)/k.x, 0.0, 1.0);       // 0 at the front corner, 1 at the back
       float vT = clamp((q.y - hi.y)/k.y, 0.0, 1.0);      // the lid, front to back
       /* the boards: the front and the side in courses BH high */
-      const float BH = 0.080;
+      float BH = gB176*big > 0.5 ? 0.120 : 0.080;   // (repair 176 B: the red crate's boards broad)
       float yb = (onS > 0.5 ? q.y - wS*k.y : q.y) - lo.y;
       float bi = floor(yb/BH);
       float by = yb - bi*BH;
@@ -48872,9 +49067,13 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       vec3 batC = pine*(0.94 + 0.08*sin(bAl*5.0 + bAc*40.0 + big))*(1.0 - 0.26*bgl);
       /* a batten stands proud: lit on the key's side, shaded on the other */
       float bxs = (q.x - (q.x < (lo.x + hi.x)*0.5 ? lo.x + bw*0.5 : hi.x - bw*0.5))/(bw*0.5);
-      batC *= 0.86 + 0.26*kq*clamp(bxs, -1.0, 1.0);
+      batC *= 0.86 + 0.26*kq*clamp(bxs, -1.0, 1.0)*(1.0 - rail);   // (repair 176 B: the head rail one rail -- turned about the crate's middle it was two tones with a step between)
+      /* (repair 176 B: the red crate bound in black iron: blued where it
+         turns to the light, rusted along its lower edge) */
+      batC = mix(batC, mix(vec3(0.215, 0.210, 0.240), vec3(0.32, 0.170, 0.105), 0.60*smoothstep(0.50, 0.66, lcN1))*E*1.5
+                       *(0.80 + 0.30*kq*clamp(bxs, -1.0, 1.0)*(1.0 - rail)), gB176);
       /* (the front batten's end at the corner: end grain, its rings) */
-      batC = mix(batC, pine*0.96*(0.86 + 0.14*abs(sin(length(vec2(wS*0.40 + 0.02, yb*0.25))*260.0))), thk);
+      batC = mix(batC, mix(pine, vec3(0.21, 0.21, 0.24)*E, gB176)*0.96*(0.86 + 0.14*abs(sin(length(vec2(wS*0.40 + 0.02, yb*0.25))*260.0))), thk);
       vec3 c = mix(wood, vec3(0.045, 0.030, 0.020)*E, gap*(1.0 - bat));
       /* (in some gaps the straw inside catches the light) */
       c = mix(c, vec3(0.70, 0.56, 0.28)*E*1.2, gap*(1.0 - bat)*step(0.55, mmHash11(floor(q.x*24.0) + bi*3.7 + big))*0.6);
@@ -48917,9 +49116,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
         hole = on2*clamp(0.5 - hd/max(qpx, 1e-5), 0.0, 1.0);
         brk = on2*(1.0 - hole)*(1.0 - smoothstep(0.8*qpx, 2.2*qpx, hd));                              // the broken end, fresh wood
         /* (inside, the straw it was packed in, in the box's own shade) */
-        float hr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-        float hr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-        float hs = max(smoothstep(0.30, 0.12, hr1), 0.8*smoothstep(0.30, 0.12, hr2));
+        float hs = max(sm1, sm2);
         vec3 hC = vec3(0.86, 0.60, 0.22)*E*(0.36 + 0.70*hs)*(0.45 + 0.55*smoothstep(BH, BH*0.35, by));
         c = mix(c, hC, hole);
         c = mix(c, pine*1.20, brk);
@@ -48943,18 +49140,20 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       float lidN = mmNoise(big < 0.5 ? (q.y < 0.770 ? vec2(lbN.x*90.0, floor((lbN.y + 0.030)/0.019)*3.0 + seed) : vec2(q.x*90.0, q.y*30.0) + seed)
                                      : vec2(uT*40.0, vT*3.0) + big*5.0);
       vec3 cT = pine*1.22*(0.80 + 0.30*lidN)*(0.85 + 0.25*vT);
+      /* (repair 176 B: the red crate's lid two long planks, one join along it,
+         and an iron strap over each end) */
+      float lbS = abs(abs(uT - (lo.x + hi.x)*0.5) - (hi.x - lo.x)*0.36) - 0.020;
+      lb = mix(lb, abs(vT - 0.47)*k.y*1.2, gB176);
       cT = mix(cT, vec3(0.05, 0.035, 0.02)*E, 1.0 - smoothstep(0.004 - qpx*0.6, 0.004 + qpx*0.6, lb));
+      cT = mix(cT, vec3(0.23, 0.22, 0.25)*E*1.5, gB176*clamp(0.5 - lbS/max(qpx, 1e-5), 0.0, 1.0));
       if (big < 0.5) {
         /* (the open crate: no lid, its lamps packed in straw to the brim --
            round 45 graft: in strands, HOWLITE's, and giving back the light) */
         float sn = lidN;
-        float mr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-        float mstr = smoothstep(0.30, 0.12, mr1)*mmLod(0.012, qpx);
-        float mr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-        mstr = max(mstr, 0.8*smoothstep(0.30, 0.12, mr2)*mmLod(0.012, qpx));
+        float mstr = strand;
         cT = vec3(0.86, 0.60, 0.22)*E*1.35*(0.40 + 0.45*sn + 0.55*mstr);
         emit += vec3(0.95, 0.68, 0.30)*onT*(0.060 + 0.070*mstr)*onC;
-        ink = max(ink, (1.0 - smoothstep(0.0, 0.10, min(mr1, mr2)))*0.25*onT*onC*mmLod(0.012, qpx));
+        ink = max(ink, (1.0 - smoothstep(0.0, 0.10, min(sr1, sr2)))*0.25*onT*onC*mmLod(0.012, qpx));
       }
       /* the side: turned from the lens, a stop down unless the key is on it */
       float sideLit = step(0.0, kq*gLcVs);
@@ -49041,25 +49240,30 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
          edges, which the iron did not touch; worn at the end the hands take
          the crate by, down to the char left in the grain. The strokes stay
          crisp: a dry-brushed wear lost 0-4, "its LAMPS stencil is blurred") */
-      float shB = (mmHash11(bi*5.17 + seed*0.9 + big) - 0.5)*0.008;
       float edgeB = smoothstep(gapW, gapW + 0.0035, by)*(1.0 - smoothstep(BH - 0.0035, BH, by))*(1.0 - bat);
       float wEnd = 0.75*smoothstep(0.10, 0.22, (fract(seed*0.37) < 0.5 ? 1.0 : -1.0)*(q.x - (big > 0.5 ? -0.36 : (lo.x + hi.x)*0.5)));
       float brD = 1e3;
-      if (big > 0.5 && abs(q.x + 0.36) < 0.24 && abs(q.y - 0.24) < 0.09)
-        brD = wgStencil(q - vec2(-0.36 - 0.155 + shB, 0.24 - 0.040), 0.050, 0.080, 0.0085);
+      if (big > 0.5 && abs(q.x + 0.36) < 0.29 && abs(q.y - 0.245) < 0.09)
+        brD = wgStencil(q - vec2(-0.36 - 0.222, 0.245 - 0.054), 0.069, 0.108, 0.0105, gB176);
       if (big < 0.5) {
-        vec2 dq = vec2(q.x + shB - (lo.x + hi.x)*0.5, q.y - 0.65);
+        vec2 dq = vec2(q.x - (lo.x + hi.x)*0.5, q.y - 0.65);
         float dia = abs(abs(dq.x) + abs(dq.y)*0.95 - 0.085) - 0.009;
         float lampM = min(length(vec2(dq.x, dq.y + 0.008)*vec2(1.0, 0.8)) - 0.024, mmBox(dq - vec2(0.0, 0.036), vec2(0.008, 0.016), 0.003));
         brD = min(dia, lampM);
+        /* (repair 176 B: the red stack's, the goblet that says glass) */
+        if (gB176 > 0.5) {
+          float bowl = max(length(vec2(dq.x, dq.y - 0.064)*vec2(1.0, 0.80)) - 0.036, dq.y - 0.076);
+          brD = min(bowl, min(mmBox(vec2(dq.x, dq.y + 0.016), vec2(0.0065, 0.036), 0.001), mmBox(vec2(dq.x, dq.y + 0.053), vec2(0.031, 0.0065), 0.002)));
+        }
       }
       if (brD < 0.02 && onF > 0.0) {
         float brS = clamp(0.5 - brD/max(qpx, 1e-5), 0.0, 1.0)*edgeB*(1.0 - gap)*(1.0 - hole)
-                  * mix(1.0, 0.15 + 0.85*max(fig, gl), wEnd);
+                  * mix(1.0, 0.52 + 0.48*max(fig, gl), wEnd);   // (repair 176 B: worn, never away -- at 0.15 the broader word lost its L)
         float halo = (1.0 - smoothstep(0.0, 0.0055, brD))*step(0.0, brD)*edgeB*(1.0 - 0.70*wEnd)*(1.0 - gap);
-        col = mix(col, col*vec3(0.80, 0.62, 0.46), halo*0.55*onF);
-        col = mix(col, vec3(0.10, 0.045, 0.020)*E*(1.0 - 0.45*fig - 0.30*gl), brS*0.86*onF);
-        gWgShade *= 1.0 - (0.22 + 0.20*fig)*brS*onF - 0.12*halo*onF;
+        col = mix(col, col*vec3(0.80, 0.62, 0.46), halo*0.55*onF*(1.0 - gB176));
+        col = mix(col, mix(vec3(0.10, 0.045, 0.020)*(1.0 - 0.45*fig - 0.30*gl), vec3(1.18, 0.78, 0.47)*(2.20 - 0.60*big)*(1.0 - 0.34*gl), gB176)*E, brS*0.86*onF);
+        gWgShade *= 1.0 - (1.0 - gB176)*((0.22 + 0.20*fig)*brS*onF + 0.12*halo*onF);
+        gWgShade = mix(gWgShade, max(gWgShade, 1.0), gB176*brS*onF);   // (repair 176 B: the cream paint lies over the boards' own shade)
       }
       if (big < 0.5 && onF > 0.0) {
         /* (round 45 graft, both judges: HOWLITE's paper SHIPPING LABEL tacked
@@ -49090,9 +49294,6 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (round 45 graft, HOWLITE's: straw is STRANDS -- two crossing runs of
        them, gold on its own shade, warm on the forge's side) */
     float sv = wgN3;
-    float sr1 = abs(fract((q.x*0.85 + q.y)*95.0 + 2.0*lcN1) - 0.5);
-    float sr2 = abs(fract((q.x*0.70 - q.y)*80.0 + 2.0*lcN2) - 0.5);
-    float strand = max(smoothstep(0.30, 0.12, sr1), 0.8*smoothstep(0.30, 0.12, sr2))*mmLod(0.012, qpx);
     vec3 strawC = vec3(0.90, 0.64, 0.26)*E*1.55*(0.46 + 0.38*sv + 0.50*strand);
     strawC *= 0.72 + 0.42*smoothstep(-1.0, 1.0, kq*(q.x + 0.36)/0.6);
     strawC *= mix(0.80, 1.0, smoothstep(0.0, 0.030, q.y));      // (the drifts' foot in their own shade)
@@ -49101,27 +49302,67 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (gold is the light it gives back: the strands' sheen over the ceiling,
        so the straw reads STRAW and not an olive) */
     emit += vec3(0.95, 0.68, 0.30)*onSt*(0.060 + 0.070*strand);
+    ink *= 1.0 - onSt;   // (repair 176 C: the packing lies over the crate's back edge)
     ink = max(ink, mmInkP(st, qpx, 0.7)*0.30*onSt);
     moon += onSt*0.30;
-    /* the lamps packed in the open crate: opal globes and glass chimneys */
     vec2 kb = lcBack(0.0);
-    for (int i = 0; i < 4; i++){
-      if (q.y < LC_BH.y - 0.04) break;
-      float fi = float(i);
-      vec2 o = q - vec2(-0.66 + fi*0.15 + kb.x*0.55, LC_BH.y + kb.y*0.55 - 0.02);
-      float k = mmHash11(seed*3.3 + fi*1.7);
-      float gd = k < 0.5 ? length(o - vec2(0.0, 0.07)) - 0.065
-                         : min(wgEll(o - vec2(0.0, 0.05), vec2(0.045, 0.05)), mmBox(o - vec2(0.0, 0.12), vec2(0.022, 0.05), 0.006));
-      float on = clamp(0.5 - gd/max(qpx, 1e-5), 0.0, 1.0)*step(LC_BH.y - 0.01, q.y);
-      float gu = clamp(o.x/0.065, -1.0, 1.0);
-      vec3 gcol = k < 0.5 ? vec3(0.74, 0.70, 0.60)*E*1.35*(0.55 + 0.55*wgRound(gu))
-                          : vec3(0.24, 0.34, 0.40)*E*1.0*(0.60 + 0.70*smoothstep(0.2, 0.9, -kq*gu + 0.5));
-      col = mix(col, gcol, on);
+    /* ---- ROUND 61 REPAIR 176 C: THE GLASS IN THE STRAW ----
+       Survey 57, both weakest-room judges: "opaque blue-grey discs, not
+       glass in straw", "the crate's back edge drawn across them". Clear
+       glass: what stands behind it seen through it -- the packing, and over
+       the packing the bench or the wall itself (gWgAlpha) -- a little cool
+       and a little deeper toward its turn; its rim a crisp bright line on
+       the key's side and a fainter one on the other; the works' window in it,
+       four panes, and one spark of the lamps; its mouth an open ring; and
+       the straw it is set in crossing in front of its foot. */
+    if (q.y > LC_BH.y - 0.01) {
+      vec2 o = gLcGo;
+      float gd = gLcGd, gb = step(gLcGk, 0.5);
+      float on = clamp(0.5 - gd/max(qpx, 1e-5), 0.0, 1.0);
+      float ty = mix(0.195, 0.154, gb), tw = mix(0.0235, 0.030, gb);          // its mouth
+      float turn = smoothstep(-0.030, -0.004, gd);
+      vec3 thr = col*vec3(0.74, 0.88, 0.94)*(1.0 - 0.25*turn) + vec3(0.050, 0.085, 0.100)*E*(0.7 + 0.8*turn);
+      col = mix(col, thr, on);
       gWgShade = mix(gWgShade, 1.0, on);
-      /* a glint on each glass, on the key's side */
-      emit += vec3(0.95, 0.88, 0.74)*on*smoothstep(0.016, 0.0, length(o - vec2(0.028*kq, k < 0.5 ? 0.095 : 0.075)))*0.55;
-      ink = max(ink, mmInkP(gd, qpx, 0.9)*step(LC_BH.y - 0.01, q.y)*0.7);
-      moon += on*0.30;
+      ink *= 1.0 - 0.85*on;
+      gLc135 = max(gLc135, on);
+      float kd1 = 0.30 + 0.70*smoothstep(-0.02, 0.03, kq*o.x);   // (brightest where it turns to the key)
+      float rimL = mmInkP(gd + 0.9*qpx, qpx, 1.5)*on;
+      /* the mouth: a ring seen a little from above, its far lip fainter */
+      float mo = abs(length((o - vec2(0.0, ty))/vec2(1.0, 0.30)) - tw + 0.6*qpx);
+      float mth = mmInkP(mo*0.55, qpx, 1.0)*on;
+      vec3 edgeC = vec3(0.80, 0.92, 0.98);
+      col = mix(col, edgeC*E*1.35, clamp(rimL*kd1 + 0.70*mth, 0.0, 1.0)*0.85);
+      emit += edgeC*(rimL*(0.04 + 0.20*kd1) + 0.10*mth);
+      /* the window, on the shoulder away from the key */
+      vec2 wv = (o - vec2(-kq*mix(0.016, 0.026, gb), mix(0.072, 0.094, gb)))/mix(vec2(0.011, 0.019), vec2(0.016, 0.019), gb);
+      float win = step(max(abs(wv.x), abs(wv.y)), 1.0)*step(0.16, min(abs(wv.x), abs(wv.y)))*on;
+      col = mix(col, vec3(0.62, 0.84, 1.02)*E*1.5, win*0.75);
+      emit += vec3(0.50, 0.74, 1.00)*win*0.17;
+      /* one spark, warm, low on the key's side */
+      float sp = clamp(1.2 - (length((o - vec2(kq*mix(0.024, 0.036, gb), 0.046))*vec2(1.0, 0.7)) - 0.0055)/max(qpx, 1e-5), 0.0, 1.0)*on;
+      emit += vec3(1.00, 0.78, 0.42)*sp*0.42;
+      ink = max(ink, mmInkP(gd - 0.4*qpx, qpx, 1.0)*0.55);
+      moon += on*0.15;
+      /* over the packing nothing of the crate is behind it: the room is */
+      float open = on*clamp((q.y - LC_BH.y - kb.y - 0.052)/0.012, 0.0, 1.0);
+      gWgAlpha = mix(1.0, clamp(0.40 + 0.6*(rimL + mth + win + sp), 0.0, 1.0), open);
+      /* the straw before its foot: blades crossing it, each its own height
+         and lean, and the bed they stand in */
+      float bi2 = floor(q.x/0.0135);
+      float hB = mmHash11(bi2*1.91 + seed*0.7), hB2 = fract(hB*17.3);
+      float yb2 = q.y - LC_BH.y - 0.55*kb.y + 0.004;
+      float bh2 = 0.022 + 0.044*hB2*hB2;
+      float bx2 = (fract(q.x/0.0135) - 0.5)*0.0135 - (hB - 0.5)*0.22*yb2;
+      float bed = yb2 - 0.012 - 0.006*sin(q.x*140.0 + seed);
+      float bl2 = max(abs(bx2) - 0.0052*(1.0 - 0.75*clamp(yb2/bh2, 0.0, 1.0)), yb2 - bh2);
+      float inM = step(LC_BL.x + max(kb.x, 0.0)*0.55 + 0.01, q.x)*step(q.x, LC_BH.x + min(kb.x, 0.0)*0.45 - 0.01);
+      float fr2 = inM*clamp(0.5 - min(bed, bl2)/max(qpx, 1e-5), 0.0, 1.0)*step(-0.03, yb2);
+      vec3 stF = vec3(1.10, 0.66, 0.24)*E*1.55*(0.52 + 0.50*hB2 + 0.35*strand)*(0.80 + 0.30*clamp(yb2/bh2, 0.0, 1.0));
+      col = mix(col, stF, fr2);
+      emit = mix(emit, vec3(1.00, 0.62, 0.24)*(0.050 + 0.070*hB2), fr2);
+      ink *= 1.0 - fr2;
+      gWgAlpha = mix(gWgAlpha, 1.0, fr2);
     }
     /* THE STORM LANTERN on the flags, burning: a red tin fount and hood,
        chipped to the metal, and in its guards a globe of glass that is dark
@@ -49139,7 +49380,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     /* (repair 125, the link budget: the lantern's chipped paint and the oil
        can's worn enamel, one noise tap -- the lantern ends at 0.56, the can
        starts at 0.66) */
-    vec2 cq = q - vec2(0.80, 0.0);
+    vec2 cq = q - vec2(0.835, 0.0);
     float wearN = mmNoise(q.x < 0.61 ? lq*vec2(48.0, 30.0) + seed : cq*vec2(50.0, 36.0) + seed*3.0);
     float chip = step(0.66, wearN);
     tin = mix(tin, vec3(0.30, 0.28, 0.27)*E*1.3*(0.5 + 0.6*wgRound(lu)), chip*0.8);
@@ -49176,19 +49417,15 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, onW*0.92);
     emit += vec3(1.00, 0.70, 0.40)*onW*0.10*smoothstep(0.0, 0.8, kq*lq.x/0.11);   // (the wire lit by the flame on its near side)
     /* the oil can: green enamel worn to the tin, its brass cap */
-    float can = max(wgEll(cq - vec2(0.0, 0.085), vec2(0.090, 0.095)), -cq.y);
-    float ring = mmBox(cq - vec2(0.0, 0.012), vec2(0.088, 0.012), 0.004);
-    float capB = mmBox(cq - vec2(0.0, 0.188), vec2(0.022, 0.014), 0.004);
-    float spt; float spout = wgSegT(cq, vec2(0.040, 0.150), vec2(0.165, 0.300), 0.013, 0.005, spt);
-    float hnd = max(abs(length((cq - vec2(-0.085, 0.110))/vec2(1.0, 1.2)) - 0.050) - 0.009, cq.x + 0.075);
-    float cAll = min(min(can, ring), min(capB, min(spout, hnd)));
+    float can = gLcCn.x, ring = gLcCn.y, capB = gLcCn.z, spH = gLcCn.w;   // (repair 176, the link budget: as the silhouette measured them)
+    float cAll = min(min(can, ring), min(capB, spH));
     float onCn = clamp(0.5 - cAll/max(qpx, 1e-5), 0.0, 1.0);
     float cv = clamp(cq.x/0.090, -1.0, 1.0);
     vec3 enam = vec3(0.10, 0.24, 0.17)*E*1.7*(0.40 + 0.75*wgRound(cv))*(1.0 + 0.35*kq*cv);
     enam = mix(enam, vec3(0.34, 0.33, 0.31)*E*1.4*(0.5 + 0.6*wgRound(cv)), step(0.70, wearN)*0.75);
     vec3 cc2 = enam;
     cc2 = mix(cc2, vec3(0.62, 0.45, 0.20)*E*1.6*(0.6 + 0.6*wgRound(clamp(cq.x/0.022, -1.0, 1.0))), clamp(0.5 - capB/max(qpx, 1e-5), 0.0, 1.0));
-    cc2 = mix(cc2, enam*0.70, clamp(0.5 - min(spout, hnd)/max(qpx, 1e-5), 0.0, 1.0));
+    cc2 = mix(cc2, enam*0.70, clamp(0.5 - spH/max(qpx, 1e-5), 0.0, 1.0));
     cc2 *= mix(0.55, 1.0, smoothstep(0.0, 0.05, cq.y));
     col = mix(col, cc2, onCn);
     gWgShade = mix(gWgShade, 1.0, onCn);
@@ -49196,16 +49433,40 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
     ink = max(ink, mmInkP(cAll, qpx, 1.1)*0.85);
     ink = max(ink, mmInkP(ring, qpx, 0.8)*0.5*onCn);
     }
-    /* the coil of wick, its turns */
-    float coil = wgEll(q - vec2(0.06, 0.035), vec2(0.15, 0.035));
-    float onCo = clamp(0.5 - coil/max(qpx, 1e-5), 0.0, 1.0);
-    float cr = length((q - vec2(0.06, 0.035))/vec2(1.0, 0.24));
-    float turns = 0.5 + 0.5*sin(cr*170.0);
-    col = mix(col, vec3(0.74, 0.68, 0.54)*E*1.35*(0.55 + 0.45*turns)*(0.6 + 0.5*smoothstep(0.0, 0.06, q.y)), onCo);
-    gWgShade = mix(gWgShade, 1.0, onCo);
-    ink = max(ink, mmInkP(coil, qpx, 0.9)*0.75);
-    ink = max(ink, mmInkP((turns - 0.08)*0.006, qpx, 0.6)*onCo*0.35*mmLod(0.037, qpx));
-    moon += onCo*0.2;
+    /* ROUND 61 REPAIR 176 D: THE LOW THING, WHOLE (survey 57: "ripple stamps,
+       half cut off by the crate", "stickers on the floor"). By the LAMPS a
+       flat coil of cotton wick, its braid wound on itself round an open eye,
+       its loose end run out; by the GLASS a dropped tin reflector, fluted
+       from its burner hole to a rolled rim, its far bowl holding the
+       lantern's light and its near one the shade. Each lies on its own
+       thickness, in the floor's perspective, clear of the crate. */
+    if (abs(q.x - LC_LO.x) < 0.10 && q.y < 0.09) {
+      vec2 v = q - LC_LO;
+      float ld2 = gLcLo;
+      float onLo = clamp(0.5 - ld2/max(qpx, 1e-5), 0.0, 1.0);
+      vec2 e = v/LC_LR;
+      float rr = length(e), pe = qpx/LC_LR.y*0.7;
+      float top = clamp(0.5 - (rr - 1.0)/pe, 0.0, 1.0);
+      float toLan = 0.5 - 0.5*e.x;                                     // the lantern stands at its left
+      /* the coil: three turns of braid, round, a plait across them */
+      float tn = rr*3.4 - 0.4, tf = abs(fract(tn) - 0.5)*2.0;
+      vec3 cw = vec3(1.10, 0.74, 0.42)*E*2.10*(0.50 + 0.60*(1.0 - tf*tf))*(0.86 + 0.20*step(0.5, fract(e.x*5.5 + e.y*2.4 + floor(tn)*0.37)));
+      /* the reflector: flutes about its eye, the far wall lit */
+      float an = e.x/(abs(e.x) + abs(e.y) + 1e-4);
+      float flt = 0.5 + 0.5*cos(an*25.0);
+      float far = smoothstep(-0.35, 0.65, e.y + 0.25*(toLan - 0.5));
+      vec3 rf = mix(vec3(0.20, 0.17, 0.17), vec3(1.05, 0.84, 0.54), far)*E*1.45*(0.62 + 0.55*flt*smoothstep(0.24, 0.5, rr));
+      rf = mix(rf, vec3(1.05, 0.88, 0.62)*E*1.7, clamp(0.5 + (rr - 0.88)/pe, 0.0, 1.0));
+      vec3 lo2 = mix(mix(cw, rf, gB176), vec3(0.08, 0.050, 0.032)*E, clamp(0.5 - (rr - 0.23)/pe, 0.0, 1.0));   // (its eye)
+      lo2 = mix(mix(vec3(0.46, 0.34, 0.20), vec3(0.26, 0.22, 0.20), gB176)*E*1.1, lo2, top);   // (its thickness, under the near edge)
+      col = mix(col, lo2, onLo);
+      gWgShade = mix(gWgShade, 1.0, onLo);
+      gLc135 = max(gLc135, onLo);
+      emit += onLo*top*vec3(1.00, 0.66, 0.34)*(0.10 + 0.24*toLan*mix(1.0 - tf*tf, far, gB176))*step(0.24, rr);
+      ink = max(ink, mmInkP(ld2, qpx, 1.0)*0.60);
+      ink = max(ink, mmInkP((rr - 1.0)*LC_LR.y, qpx, 0.8)*0.45*onLo*step(v.y, 0.0));
+      ink = max(ink, (1.0 - gB176)*top*smoothstep(0.82, 0.97, tf)*0.55*step(0.24, rr));
+    }
     return col;
   }
   if (shape < 33.5) {
@@ -49399,10 +49660,25 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       ink = max(ink, mmInkP(abs(q.y - 0.215) - 0.020, qpx, 1.0)*step(bx, 0.62)*0.8);
       float cr = wgBnCrate(q);
       float onCr = clamp(0.5 - cr/max(qpx, 1e-5), 0.0, 1.0);
-      vec3 pine = vec3(0.62, 0.47, 0.28)*E*1.40;
-      float slat = abs(mod(q.y - 0.230, 0.062) - 0.031);
-      col = mix(col, pine*(0.80 + 0.25*gr)*(0.70 + 0.30*smoothstep(0.004, 0.012, slat)), onCr);
-      ink = max(ink, mmInkP(slat - 0.030, qpx, 0.8)*onCr*0.65);
+      /* (round 61 repair 176 D, survey 57's both weakest-room judges: "a hard
+         diagonal splits it into two flat tones" -- the outline's own bevel,
+         which met on a mitre across the front (gLc135 stands it off, as on
+         the crates' ends). A box: its front in slats with a cleat at each end
+         and its head rail lit, its side turned away and its slats running
+         back from the corner) */
+      gLc135 = max(gLc135, onCr);
+      vec3 pine = vec3(0.62, 0.40, 0.20)*E*1.40;
+      float sX = q.x + 0.22 - 0.170, onSd = step(0.0, sX);
+      float yS = q.y - 0.230 - onSd*sX*0.32;
+      float slat = abs(mod(yS, 0.062) - 0.031);
+      float clt = max(step(abs(abs(q.x + 0.270) - 0.202), 0.018), step(0.200, yS))*(1.0 - onSd);
+      vec3 bxC = pine*(0.80 + 0.25*gr)*(0.62 + 0.38*smoothstep(0.004, 0.012, slat))*(0.88 + 0.24*fract(floor(yS/0.062)*0.618 + 0.3));
+      bxC = mix(bxC, pine*(1.18 + 0.30*smoothstep(0.238, 0.247, yS))*(0.90 + 0.15*gr), clt);
+      bxC *= mix(1.0, 0.50, onSd);
+      col = mix(col, bxC, onCr);
+      ink = max(ink, mmInkP(slat - 0.030, qpx, 0.8)*onCr*0.65*(1.0 - clt));
+      ink = max(ink, mmInkP(sX, qpx, 1.0)*onCr*0.70);
+      ink = max(ink, mmInkP(yS - 0.200, qpx, 0.8)*onCr*(1.0 - onSd)*0.45);
       ink = max(ink, mmInkP(cr, qpx, 1.1)*0.85);
       float straw = step(abs(q.x + 0.22), 0.27)*step(0.452, q.y)*step(q.y, 0.495 + 0.012*sin(q.x*90.0 + seed));
       col = mix(col, vec3(0.80, 0.66, 0.32)*E*1.6*(0.75 + 0.5*wgN3), straw);
@@ -49412,14 +49688,31 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       col = mix(col, vec3(0.42, 0.52, 0.58)*E*0.9, onCh);
       emit += vec3(0.62, 0.74, 0.86)*mmInkP(chm + 0.007, qpx, 1.0)*step(0.0, kq*(cx4 - ci*0.105))*step(0.47, q.y)*0.12;
       ink = max(ink, mmInkP(chm, qpx, 0.9)*step(0.47, q.y)*0.6);
-      float rl = wgBnReel(q);
+      /* (repair 176 D: the tins turned -- a lit lid with its rolled edge, a
+         painted side dark at both its turns, a paper label round it) */
+      float tl = wgBnTin(seed);
+      float rl = gBnRl;
       float onRl = clamp(0.5 - rl/max(qpx, 1e-5), 0.0, 1.0);
-      float rr = length(q - vec2(0.32, 0.335));
-      vec3 cotton = vec3(0.84, 0.80, 0.66)*E*1.6*(0.70 + 0.40*smoothstep(0.10, 0.0, rr));
-      float wound = step(rr, 0.085);
-      col = mix(col, mix(pine*0.85, cotton*(0.82 + 0.18*sin(rr*260.0)), wound), onRl);
+      if (onRl > 0.0) {
+        vec2 v = q - vec2(0.32, 0.241);
+        float a = mix(0.115, 0.082, tl), h = mix(0.110, 0.200, tl), u = clamp(v.x/a, -1.0, 1.0), ro = wgRound(u);
+        float lidD = wgEll(vec2(v.x, v.y - h), vec2(a + 0.004, 0.020));
+        float onLd = clamp(0.5 - lidD/max(qpx, 1e-5), 0.0, 1.0);
+        float ys = v.y/h + 0.10*ro;
+        vec3 tc = mix(vec3(0.56, 0.13, 0.085), vec3(0.15, 0.36, 0.30), tl);
+        float lab = step(abs(ys - 0.54), 0.24);
+        tc = mix(tc, vec3(0.90, 0.76, 0.50), lab);
+        /* (on the label a lamp's flame) */
+        tc = mix(tc, vec3(0.30, 0.10, 0.06), lab*step(length(vec2(u*1.1, (ys - 0.54)*(1.7 + 0.9*tl))), 0.26));
+        vec3 tC = tc*E*1.75*(0.30 + 0.80*ro)*(1.0 + 0.40*kq*u);
+        tC += vec3(1.0, 0.86, 0.62)*E*0.55*smoothstep(0.13, 0.03, abs(u - 0.45*kq))*(1.0 - lab);
+        tC = mix(tC, vec3(0.82, 0.70, 0.50)*E*1.75*(0.72 + 0.30*smoothstep(-0.02, 0.02, v.y - h)), onLd);
+        col = mix(col, tC, onRl);
+        gLc135 = max(gLc135, onRl);
+        ink *= 1.0 - onRl;
+        ink = max(ink, mmInkP(lidD, qpx, 1.0)*0.75*onRl);
+      }
       ink = max(ink, mmInkP(rl, qpx, 1.0)*0.8);
-      ink = max(ink, mmInkP(rr - 0.085, qpx, 0.8)*onRl*0.6);
     }
     /* the vice: black iron */
     float vc = min(mmBox(q - vec2(-hw + 0.13, TOP + 0.055), vec2(0.075, 0.055), 0.008),

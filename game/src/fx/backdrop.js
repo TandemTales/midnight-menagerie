@@ -121,8 +121,10 @@ function footOf(region, p) {
        crates and the lantern -- 1.10 / 1.15 -> 1.35 / 1.30) */
     if (s === 34 && sd > 40) return { dx: -0.34 * q, w: 1.02 * q, d: 0.62 * q, k: 1.35,
       extra: [{ dx: 0.38 * q, w: 0.36 * q, d: 0.24 * q, k: 1.30 },
-              { dx: 0.80 * q, w: 0.24 * q, d: 0.17 * q, k: 1.0 },
-              { dx: 0.06 * q, w: 0.34 * q, d: 0.12 * q, k: 0.6 }] };
+              { dx: 0.835 * q, w: 0.24 * q, d: 0.17 * q, k: 1.0 },
+              /* (round 61 repair 176 D: the wick coil's own pool, gone with it
+                 from under the crate to where it lies whole -- lcLow) */
+              { dx: 0.602 * q, w: 0.20 * q, d: 0.08 * q, k: 0.6 }] };
     if (s === 34) return { w: 2.40 * q, d: 0.85, k: 1.0 };
     if (s === 18) return { w: 0.60, d: 0.44, k: 1.05 };
     if (s === 23) return { w: 0.44, d: 0.32, k: 1.0 };
