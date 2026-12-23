@@ -51476,111 +51476,185 @@ float wfHorse(vec2 q, float px, float seed, float kq, bool paint){
 #if MM_SH51 == 0
   if (seed < 40.0) return wfHorseN(q, px, seed, kq, paint);   // (round 44: the Nursery's own)
 #endif
-  /* the rocker: an arc of a 2.6 m circle */
-  vec2 rc = vec2(0.0, 2.62);
-  float rr = length(q - rc);
-  float rock = max(abs(rr - 2.560) - 0.042, abs(q.x) - 0.70);
-  rock = min(rock, length(vec2(abs(q.x) - 0.70, q.y - (2.62 - sqrt(max(2.565*2.565 - 0.49, 0.0))))) - 0.034);
-  float plat = mmBox(q - vec2(0.0, 0.12), vec2(0.58, 0.016), 0.006);
-  float t0;
-  /* the legs: from the body to the platform, two pairs splayed */
-  float lF = wfSegT(q, vec2(0.25, 0.64), vec2(0.50, 0.15), 0.046, 0.030, t0);
-  float lF2 = wfSegT(q, vec2(0.20, 0.64), vec2(0.42, 0.15), 0.042, 0.028, t0);
-  float lH = wfSegT(q, vec2(-0.25, 0.66), vec2(-0.50, 0.15), 0.050, 0.030, t0);
-  float lH2 = wfSegT(q, vec2(-0.20, 0.66), vec2(-0.42, 0.15), 0.046, 0.028, t0);
-  float legs = min(min(lF, lF2), min(lH, lH2));
-  float hoof = min(min(mmBox(q - vec2(0.50, 0.150), vec2(0.036, 0.022), 0.008), mmBox(q - vec2(0.42, 0.150), vec2(0.034, 0.020), 0.008)),
-                   min(mmBox(q - vec2(-0.50, 0.150), vec2(0.036, 0.022), 0.008), mmBox(q - vec2(-0.42, 0.150), vec2(0.034, 0.020), 0.008)));
-  /* the body, the neck, the head */
-  float body = wfEll(q - vec2(0.0, 0.70), vec2(0.34, 0.135));
-  float neck = wfSegT(q, vec2(0.24, 0.74), vec2(0.40, 0.98), 0.090, 0.060, t0);
-  float head = wfSegT(q, vec2(0.40, 1.03), vec2(0.64, 0.89), 0.068, 0.048, t0);
-  float ear = mmBox(q - vec2(0.38, 1.10), vec2(0.016, 0.040), 0.012);
-  float horse = mmSmin(mmSmin(body, neck, 0.05), head, 0.03);
+  /* ROUND 61 REPAIR 172: THE WARD'S HORSE CARVED AND PAINTED. Both of survey
+     57's judges: "a jointed plank puppet, or a sawhorse with a horse's
+     head"; "body, legs and floor are nearly the same red-brown";
+     "construction rings show through the body". (It was a red-brown bay,
+     repair r41's.) Now one carved horse in one silhouette, in a worn old
+     dapple cream: its tone comes from which way each part's face is turned
+     (nn), three tones with a coloured dark, the candle warm on the head,
+     neck and chest and the moon cool on the croup, laid on the lit colour
+     (gWgShade) past the props' ceiling; its hues in the paint. A layer's pen
+     is cleared where a later layer covers it. */
+  /* the bow rockers, their curled ends, the board and its turned rail */
+  float rr = length(q - vec2(0.0, 2.62));
+  float ax = abs(q.x);
+  float rock = min(max(abs(rr - 2.560) - 0.042, ax - 0.70), length(vec2(ax - 0.70, q.y - 0.158)) - 0.043);
+  float bead = cos(q.x*58.0);
+  float plat = max(abs(q.y - 0.128) - 0.012 - 0.006*bead, ax - 0.575);
+  /* the four legs at once: x fore near, y fore far, z hind near, w hind far.
+     t runs from the shoulder and the stifle down to the board */
+  float t = (0.66 - q.y)/0.515;
+  float tc = clamp(t, 0.0, 1.0);
+  float kn = max(1.0 - abs(tc - 0.50)/0.50, 0.0);
+  vec4 lx = q.x - vec4(0.225, 0.150, -0.235, -0.150) - vec4(0.275, 0.235, -0.250, -0.205)*tc - vec4(0.040, 0.050, -0.055, -0.050)*kn;
+  float jt = exp(-(tc - 0.50)*(tc - 0.50)*170.0);
+  float hf = smoothstep(0.885, 0.915, tc);
+  vec4 lw = mix(vec4(0.070, 0.058, 0.108, 0.088), vec4(0.0215, 0.020, 0.0225, 0.021), smoothstep(-0.08, 0.50, tc))
+          + 0.0085*jt + 0.006*smoothstep(0.74, 0.86, tc) + hf*(0.006 + 0.10*(tc - 0.90));
+  vec4 ld = max((abs(lx) - lw)*0.88, max(-0.10 - t, t - 1.0)*0.515);
+  vec2 lv = q.x > 0.0 ? lx.xy/lw.xy : lx.zw/lw.zw;   // across the near leg, across the far
+  float nearL = min(ld.x, ld.z), farL = min(ld.y, ld.w);
+  /* one carved body: barrel, chest, quarters, the arched neck, the head */
+  float tn, th;
+  float barrel = wfEll(q - vec2(0.0, 0.712), vec2(0.31, 0.112));
+  barrel = mmSmin(barrel, length(q - vec2(0.222, 0.712)) - 0.122, 0.06);
+  barrel = mmSmin(barrel, length((q - vec2(-0.232, 0.732))*vec2(0.94, 1.0)) - 0.132, 0.07);
+  vec2 qn = q + vec2(0.042, -0.020)*max(1.0 - (q.y - 0.92)*(q.y - 0.92)*40.0, 0.0);
+  float neck = wfSegT(qn, vec2(0.215, 0.76), vec2(0.405, 1.035), 0.118, 0.056, tn);
+  float head = wfSegT(q, vec2(0.436, 1.034), vec2(0.606, 0.886), 0.062, 0.038, th);
+  head = mmSmin(head, length(q - vec2(0.458, 0.984)) - 0.068, 0.02);
+  head = mmSmin(head, length(q - vec2(0.612, 0.882)) - 0.043, 0.02);
+  float horse = mmSmin(mmSmin(barrel, neck, 0.07), head, 0.022);
+  horse = mmSmin(horse, nearL, 0.035);
+  vec2 eq = q - vec2(0.424, 1.098);
+  float ex = eq.x + 0.12*eq.y;
+  float ear = max(min(abs(ex), abs(ex - 0.030) + 0.003) - 0.019*clamp((0.050 - eq.y)/0.045, 0.0, 1.0), -eq.y - 0.045);
   horse = min(horse, ear);
-  /* the mane along the neck's crest and the tail: hair, combed in strands */
-  vec2 nn = normalize(vec2(-0.24, 0.16));
-  float mane = max(wfSeg(q, vec2(0.21, 0.84), vec2(0.38, 1.07), 0.05), -dot(q - vec2(0.30, 0.92), nn) - 0.02);
-  float tail = wfSegT(q, vec2(-0.33, 0.76), vec2(-0.50, 0.46), 0.040, 0.022, t0);
-  /* the saddle and its cloth, the stirrup */
-  float cloth = max(wfEll(q - vec2(0.02, 0.78), vec2(0.17, 0.12)), 0.70 - q.y);
-  float saddle = max(wfEll(q - vec2(0.02, 0.84), vec2(0.13, 0.06)), 0.80 - q.y);
-  saddle = min(saddle, length(q - vec2(0.13, 0.88)) - 0.025);
-  float leath = max(abs(q.x - 0.03) - 0.007, max(0.56 - q.y, q.y - 0.80));
-  float stir = max(abs(wfEll(q - vec2(0.03, 0.52), vec2(0.040, 0.040))) - 0.008, -(q.y - 0.50));
-  float d = min(min(rock, plat), min(legs, hoof));
-  d = min(d, min(horse, min(mane, tail)));
-  d = min(d, min(min(cloth, saddle), min(leath, stir)));
+  /* the mane: locks hung from the crest, their tips at their own heights */
+  float cy = 0.872 + 0.86*(q.x - 0.150) + 2.6*(q.x - 0.150)*(0.420 - q.x);
+  float hm = cy + 0.022 - q.y;
+  float kx = (q.x + 0.32*hm - 1.3*hm*hm)*24.0 + 0.35;
+  float ki = floor(kx), kf = kx - ki;
+  float kh = fract(sin(ki*12.9)*43.7);
+  float lkL = (0.115 + 0.075*kh)*(1.0 - 2.8*(kf - 0.55)*(kf - 0.55));
+  float mane = max(max(hm - lkL, -hm - 0.012*sin(kf*3.14))*0.70, max(0.130 - q.x, q.x - 0.408 - 0.30*hm));
+  /* the tail: a full switch curving out from the croup, ragged at its end */
+  float ty = 0.815 - q.y;
+  float tu = (q.x + 0.335 + 1.02*ty - 1.75*ty*ty + 1.35*ty*ty*ty)/(0.020 + 0.235*ty*(1.0 - 1.45*ty));
+  float tail = max(max((abs(tu) - 1.0)*0.045, -ty), ty - 0.480 + 0.10*abs(fract(tu*1.6 + 0.3) - 0.5) + 0.06*(tu - 0.2)*(tu - 0.2));
+  /* the tack */
+  float sx = q.x - 0.012;
+  float cloth = max(max(abs(sx) - 0.166 + 0.16*(q.y - 0.74), q.y - 0.86), 0.690 + 66.0*sx*sx*sx*sx - q.y);
+  float sadT = 0.858 + 4.6*sx*sx - 60.0*sx*sx*sx*sx + 0.10*sx;
+  float saddle = max(q.y - sadT, (length(vec2(sx/0.140, (q.y - 0.880)/0.095)) - 1.0)*0.095);
+  float leath = max(abs(q.x - 0.030) - 0.009, max(0.585 - q.y, q.y - 0.815));
+  vec2 sq = q - vec2(0.030, 0.548);
+  float stir = abs(max(abs(sq.x) + 0.30*max(sq.y, 0.0), abs(sq.y)) - 0.034) - 0.0085;
+  float d = min(min(min(rock, plat), min(farL, horse)), min(min(mane, tail), min(min(cloth, saddle), min(leath, stir))));
   if (!paint) return d;
 
-  vec3 col = vec3(0.1);
-  float ink = 0.0;
-  vec3 red = vec3(0.62, 0.12, 0.08);
-  vec3 gilt = vec3(0.92, 0.68, 0.30);
-  /* REPAIR r41: THE DORMITORY'S OWN HORSE (seed > 40, dealt only by hand in
-     the Sleeping Quarters; the Nursery's seeds are under 10 and draw the
-     dapple grey exactly as before). Survey 8's paired test, both judges:
-     survey 7's "large, cleanly drawn rocking horse" beat the dormitory
-     without one -- so it has its own, not the Nursery's: an old BAY, its
-     coat a worn chestnut-brown with black points (mane, tail, the legs below
-     the knee), a madder cloth under a black saddle, on bottle-green rockers
-     with their gilt line */
-#if MM_SH51
-  /* (round 61 repair 131, the link budget: the ward's program draws only
-     its own bay, seed 42 -- the dapple grey's paint is not compiled into it) */
-  bool own = true;
-#else
-  bool own = seed > 40.0;
-#endif
-  vec3 rockC = own ? vec3(0.13, 0.27, 0.17) : red;
-  /* the rockers and the platform */
-  wfLay(col, ink, rock, rockC*(0.62 + 0.55*smoothstep(-0.04, 0.03, 2.56 - rr)), px, 0.95);
-  col = mix(col, gilt*1.1, mmInkP(rr - 2.560, px, 1.3)*wfIn(rock, px)*0.9);
-  wfLay(col, ink, plat, rockC*0.8, px, 0.9);
-  /* dapple grey: pale, with darker rings round paler dapples, darker on
-     the legs and under the belly, lit on its back */
-  vec2 dg = q/0.075;
+  vec3 gilt = vec3(0.92, 0.66, 0.28), red = vec3(0.60, 0.10, 0.075), wood = vec3(0.58, 0.32, 0.15);
+  /* P: the paint, and in w its value on the lit colour (gWgShade), past the
+     props' ceiling. The rockers and the rail */
+  vec4 P = vec4(0.10, 0.29, 0.17, 1.42 + 0.70*smoothstep(-0.010, 0.030, 2.56 - rr));
+  float ink;
+  float gl = mmInkP(abs(rr - 2.560) - 0.022, px, 1.2)*step(ax, 0.69);
+  float bo = length(vec2(ax - 0.33, rr - 2.560)) - 0.024;
+  gl = max(gl, wfIn(bo, px));
+  P = mix(P, vec4(gilt, 1.75), gl);
+  ink = max(mmInkP(rock, px, 1.0)*0.95, mmInkP(bo, px, 1.0)*0.8);
+  float on = wfIn(plat, px)*(1.0 - wfIn(rock, px));
+  P = mix(P, vec4(mix(wood, gilt, step(0.80, bead)), 1.00 + 0.80*smoothstep(0.122, 0.136, q.y)), on);
+  ink = max(ink, mmInkP(plat, px, 1.0)*0.9*(1.0 - wfIn(rock, px)));
+
+  /* the coat's form: which way each part's face is turned */
+  float inH = wfIn(horse, px), inF = wfIn(farL, px);
+  float lgK = smoothstep(0.00, 0.24, tc)*smoothstep(0.050, 0.004, nearL);
+  vec2 nb = vec2(q.x*0.9, (q.y - 0.712)/0.118);
+  float un = dot(qn - vec2(0.310, 0.898), vec2(0.823, -0.568))/mix(0.118, 0.056, tn);
+  float uh = dot(q - vec2(0.519, 0.964), vec2(0.658, 0.753))/mix(0.060, 0.036, th);
+  float wN = smoothstep(0.02, 0.32, tn), wH = 1.0 - smoothstep(-0.012, 0.014, head);
+  vec2 nn = mix(nb, vec2(un*0.95, 0.15), wN);
+  nn = mix(nn, vec2(lv.x, 0.10), lgK*(1.0 - wN));
+  nn = mix(nn, vec2(0.35 + 0.35*uh, uh), wH);
+  float lit = dot(nn, vec2(0.62, 0.72));
+  /* shoulder and quarter, a carved groove behind each */
+  float gr = min(abs(length(q - vec2(0.236, 0.690)) - 0.112) + 4.0*max(q.x - 0.21, 0.0), abs(length(q - vec2(-0.245, 0.705)) - 0.128) + 4.0*max(-0.22 - q.x, 0.0));
+  gr = (1.0 - smoothstep(0.0, 0.016, gr))*step(0.60, q.y)*smoothstep(0.80, 0.74, q.y);
+  /* dapples: rows round the barrel, closer toward its edge */
+  vec2 dg = vec2(q.x*17.0, asin(clamp(nb.y*0.80, -1.0, 1.0))*2.6);
+  dg.x += 0.5*mod(floor(dg.y), 2.0);
   vec2 di = floor(dg);
-  vec2 df = fract(dg) - 0.5 - (mmHash22(di + floor(seed*5.0)) - 0.5)*0.5;
-  float dp = length(df);
-  float dap = smoothstep(0.42, 0.30, dp)*(1.0 - smoothstep(0.22, 0.10, dp));
-  vec3 grey = vec3(0.82, 0.80, 0.76)*(1.0 - 0.32*dap);
-  if (own) grey = vec3(0.46, 0.20, 0.09)*(0.88 + 0.22*mmNoise(q*9.0 + seed));
-  grey *= 0.62 + 0.48*smoothstep(0.58, 0.82, q.y);
-  /* the far pair a shade back, then the near pair: plain grey, darker to
-     the fetlock, round, lit on the key's side */
-  vec3 legG = vec3(0.70, 0.68, 0.64)*(0.55 + 0.35*smoothstep(0.15, 0.55, q.y));
-  if (own) legG = mix(vec3(0.07, 0.05, 0.05), vec3(0.50, 0.27, 0.14), smoothstep(0.30, 0.46, q.y))*(0.65 + 0.35*smoothstep(0.15, 0.55, q.y));
-  wfLay(col, ink, min(lF2, lH2), legG*0.55, px, 0.6);
-  wfLay(col, ink, min(lF, lH), legG, px, 0.85);
-  wfLay(col, ink, hoof, vec3(0.16, 0.14, 0.13), px, 0.9);
-  wfLay(col, ink, tail, (own ? vec3(0.09, 0.07, 0.06) : vec3(0.30, 0.27, 0.25))*(0.7 + 0.5*abs(sin(q.x*120.0 + q.y*40.0))), px, 0.7);
-  wfLay(col, ink, horse, grey, px, 0.95);
-  /* the eye, the nostril, the mouth */
-  float eye = length(q - vec2(0.465, 1.015)) - 0.013;
-  col = mix(col, vec3(0.05, 0.04, 0.04), wfIn(eye, px));
-  col = mix(col, vec3(0.9), wfIn(length(q - vec2(0.468, 1.020)) - 0.004, px));
-  ink = max(ink, mmInkP(length(q - vec2(0.585, 0.905)) - 0.010, px, 1.0)*0.8*wfIn(horse, px));
-  /* the mane: strands */
-  float str = 0.5 + 0.5*sin(dot(q, vec2(70.0, 45.0)) + 3.0*mmNoise(q*20.0));
-  wfLay(col, ink, mane, (own ? vec3(0.08, 0.06, 0.05) : vec3(0.20, 0.18, 0.17))*(0.6 + 0.8*str), px, 0.8);
-  /* (the bay's white blaze down its face) */
-  if (own) col = mix(col, vec3(0.86, 0.82, 0.74), wfIn(wfSeg(q, vec2(0.47, 1.05), vec2(0.62, 0.92), 0.014), px)*wfIn(horse, px));
-  /* the bridle and reins: red leather */
-  float brid = min(min(wfSeg(q, vec2(0.43, 1.06), vec2(0.52, 0.93), 0.007), wfSeg(q, vec2(0.46, 0.95), vec2(0.58, 0.92), 0.007)),
-                   wfSeg(q, vec2(0.56, 0.93), vec2(0.18, 0.86), 0.006));
-  vec3 sadC = own ? vec3(0.13, 0.08, 0.06) : red;
-  wfLay(col, ink, brid, sadC*1.1, px, 0.6);
-  /* the saddle cloth, the saddle, its leather and stirrup */
-  vec2 cl = q - vec2(0.02, 0.78);
-  wfLay(col, ink, cloth, own ? vec3(0.54, 0.12, 0.10) : vec3(0.20, 0.24, 0.50), px, 0.8);
-  col = mix(col, gilt, mmInkP(wfEll(cl, vec2(0.17, 0.12)) + 0.015, px, 2.0)*wfIn(cloth, px)*step(0.705, q.y));
-  wfLay(col, ink, saddle, sadC*(0.70 + 0.5*smoothstep(0.82, 0.90, q.y)), px, 0.9);
-  wfLay(col, ink, leath, vec3(0.30, 0.10, 0.06), px, 0.5);
-  wfLay(col, ink, stir, vec3(0.70, 0.70, 0.72), px, 0.8);
-  gWfGloss = 0.35 + 0.5*wfIn(min(saddle, stir), px);
-  gWfMoon = 0.6*wfIn(horse, px)*smoothstep(0.76, 0.86, q.y);
-  gWfCol = col; gWfInk = ink;
+  float dh = fract(sin(dot(di, vec2(12.99, 78.2)))*437.5);
+  float dp = length((fract(dg) - 0.5 - 0.26*vec2(dh - 0.5, fract(dh*7.0) - 0.5))*vec2(1.0, 0.86)) + 0.15*fract(dh*13.0) + 0.030*sin(q.x*95.0 + 4.0*sin(q.y*70.0));
+  float dK = (1.0 - lgK)*(1.0 - 0.85*wN)*(1.0 - wH);
+  float dap = smoothstep(0.29, 0.47, dp)*dK*smoothstep(-0.95, 0.10, nb.y)*(0.72 + 0.28*sin(q.x*21.0 + q.y*33.0));
+  vec3 coat = mix(vec3(0.97, 0.80, 0.52), vec3(0.56, 0.45, 0.39), dap);
+  float s2 = 1.12 - 0.26*dap;
+  /* three tones: a plum core, the paint, the candle's side */
+  float cr = smoothstep(-0.10, -0.46, lit), hi = smoothstep(0.34, 0.62, lit);
+  coat = mix(coat, coat*vec3(0.74, 0.54, 0.66), cr);
+  coat = mix(coat, coat*mix(vec3(0.80, 0.90, 1.16), vec3(1.24, 0.98, 0.62), smoothstep(-0.30, 0.10, q.x)), hi);
+  s2 *= mix(1.0, 0.64, cr)*mix(1.0, 1.85, hi)*(1.0 - 0.35*gr);
+  /* the paint rubbed to the wood */
+  float rub = max(max(1.0 - length(q - vec2(0.628, 0.884))/0.055, 0.0), max(0.95*jt*smoothstep(0.35, -0.8, abs(lv.x) - 1.0), 1.0 - length((q - vec2(0.322, 0.690))*vec2(1.0, 0.65))/0.056));
+  rub = smoothstep(0.34, 0.44, rub + 0.13*sin(q.x*130.0 + 3.0*sin(q.y*60.0))*sin(q.y*100.0 + q.x*40.0));
+  coat = mix(coat, vec3(0.74, 0.37, 0.15), rub);
+  /* painted hooves */
+  float hk = step(0.90, t);
+  coat = mix(coat, vec3(0.13, 0.10, 0.13), hk);
+  /* the far pair */
+  P = mix(P, vec4(mix(vec3(0.52, 0.42, 0.44), vec3(0.20, 0.14, 0.16), hk), 0.66 + 0.40*smoothstep(0.1, 0.7, lv.y)), inF);
+  ink = max(ink*(1.0 - inF), mmInkP(farL, px, 1.0)*0.9);
+  /* the tail */
+  float inT = wfIn(tail, px);
+  float st = sin(tu*11.0 + ty*3.0 + 1.6*sin(tu*4.0) - 2.1);
+  P = mix(P, vec4(mix(vec3(0.25, 0.125, 0.13), vec3(0.88, 0.54, 0.25), smoothstep(-0.05, 0.75, st)), 1.08 + 0.26*st), inT);
+  ink = max(ink*(1.0 - inT), mmInkP(tail, px, 1.0)*0.9);
+  /* the horse over them, their pens cleared under it */
+  P = mix(P, vec4(coat, s2), inH);
+  ink = max(ink*(1.0 - inH), mmInkP(horse, px, 1.0)*0.95);
+  /* the head: eye, nostril, mouth, jaw */
+  vec2 ey = q - vec2(0.474, 1.016);
+  float eye = wfIn(wfEll(ey, vec2(0.0185, 0.0150)), px);
+  P = mix(P, vec4(vec3(0.16, 0.07, 0.04), 0.55), eye);
+  float cat = wfIn(length(ey - vec2(0.005, 0.005)) - 0.0045, px);
+  P = mix(P, vec4(vec3(1.0, 0.92, 0.74), 1.7), cat);
+  float fl = max(mmInkP(length(ey) - 0.025, px, 1.0)*step(0.0, ey.y)*0.8, wfIn(length(q - vec2(0.622, 0.896)) - 0.0075, px)*0.9);
+  fl = max(fl, mmInkP(wfSeg(q, vec2(0.582, 0.868), vec2(0.640, 0.870), 0.0), px, 0.9)*0.75);
+  fl = max(fl, mmInkP(length(q - vec2(0.462, 0.985)) - 0.056, px, 0.9)*0.45*step(q.y - 0.96, 0.6*(0.45 - q.x) + 0.02)*step(q.x, 0.505));
+  fl = max(fl, mmInkP(ex - 0.016, px, 1.0)*0.8*step(-0.020, eq.y));
+  ink = max(ink, fl*inH);
+
+  /* the tack: the girth, the cloth and its fringe, the saddle and its buttons */
+  float gir = wfIn(max(abs(q.x - 0.112 + 0.25*(q.y - 0.7)*(q.y - 0.7)) - 0.013, q.y - 0.72), px)*wfIn(horse, px)*step(0.55, q.y);
+  P = mix(P, vec4(vec3(0.60, 0.19, 0.10), 1.10 + 0.45*smoothstep(0.62, 0.68, q.y)), gir);
+  float inC = wfIn(cloth, px);
+  float fb = q.y - 0.690 - 66.0*sx*sx*sx*sx;   // up from the cloth's hem
+  float fr = smoothstep(0.024, 0.020, fb);
+  vec3 cC = mix(vec3(0.13, 0.19, 0.46), gilt, max(fr, mmInkP(fb - 0.031, px, 1.3)));
+  P = mix(P, vec4(cC, mix(1.15 + 0.65*smoothstep(0.70, 0.79, q.y), 0.78 + 0.70*step(0.42, fract(q.x*62.0)), fr)), inC);
+  ink = max(ink*(1.0 - inC), mmInkP(cloth, px, 1.0)*0.85);
+  float inS = wfIn(saddle, px);
+  float sv = sadT - q.y;
+  vec2 bt = vec2(fract((sx + 0.30*sv)/0.050) - 0.5, (sv - 0.030)/0.050);
+  float bd = length(bt)*0.050;
+  P = mix(P, vec4(red, (0.90 + 0.95*smoothstep(0.024, 0.006, sv))*(1.0 - 0.45*smoothstep(0.012, 0.005, bd))), inS);
+  float bg = wfIn(bd - 0.004, px)*inS;
+  P = mix(P, vec4(gilt, 1.3), bg);
+  ink = max(ink*(1.0 - inS), mmInkP(saddle, px, 1.0)*0.9);
+  float inL = wfIn(leath, px), inI = wfIn(stir, px);
+  P = mix(P, vec4(vec3(0.58, 0.29, 0.13), 1.25), inL);
+  ink = max(ink*(1.0 - inL), mmInkP(leath, px, 1.0)*0.7);
+  P = mix(P, vec4(vec3(0.88, 0.72, 0.42), 1.05 + 0.5*smoothstep(-0.01, 0.03, sq.x + sq.y)), inI);
+  ink = max(ink*(1.0 - inI), mmInkP(stir, px, 1.0)*0.7);
+  /* the mane over the neck, each lock lit down its leading edge */
+  float inM = wfIn(mane, px);
+  float ml = smoothstep(0.10, 0.28, kf)*smoothstep(0.80, 0.42, kf);
+  float ms = 0.5 + 0.5*sin(kf*17.0 + ki);
+  P = mix(P, vec4(mix(vec3(0.25, 0.125, 0.13), vec3(0.92, 0.56, 0.26), ml*(0.45 + 0.55*ms)), 0.80 + 0.70*ml*(0.55 + 0.45*ms)), inM);
+  ink = max(ink*(1.0 - inM), max(mmInkP(mane, px, 1.0)*0.85, mmInkP(min(kf, 1.0 - kf)/24.0, px, 1.0)*0.7*inM));
+  /* the bridle, its rosette, the reins to the pommel */
+  float br = min(min(wfSeg(q, vec2(0.440, 1.090), vec2(0.520, 1.030), 0.0055), wfSeg(q, vec2(0.446, 1.062), vec2(0.566, 0.900), 0.0055)),
+                 min(wfSeg(q, vec2(0.552, 0.962), vec2(0.580, 0.850), 0.0055), wfSeg(q - vec2(0.0, 0.80*(q.x - 0.13)*(q.x - 0.57)), vec2(0.566, 0.900), vec2(0.130, 0.890), 0.0050)));
+  float inB = wfIn(br, px)*max(inH, inM);
+  P = mix(P, vec4(red*1.05, 1.40), inB); ink *= 1.0 - inB;
+  float ro = wfIn(min(length(q - vec2(0.446, 1.062)), length(q - vec2(0.566, 0.900))) - 0.0105, px);
+  P = mix(P, vec4(gilt, 1.35), ro);
+  gWgShade = P.w;
+  gLin149 = 0.8*wfIn(horse, px);   // (149b's shoulder: the pale paint over the wood's)
+  gWfCol = P.rgb; gWfInk = ink;
   return d;
 }
 #endif
@@ -54537,6 +54611,15 @@ float wfDollhouse(vec2 q, float px, float seed, float kq, bool paint){
 
 /* the drawing's nominal height, metres -- its quad is scaled to it */
 float wfNom(float s){
+#if MM_SH51
+  /* (repair 172, the link: the Sleeping Quarters' own, 46, 47, 50-52, 56, 60) */
+  if (s < 46.5) return 1.15;
+  if (s < 47.5) return 1.00;
+  if (s < 50.5) return 2.40;
+  if (s < 52.5) return 1.25;
+  if (s < 56.5) return 1.20;
+  return 2.30;
+#else
   if (s > 87.5) return 0.34;   // 88, books on the study's floor (round 37)
   if (s > 86.5) return 0.40;   // 87, the nursery's blocks (round 37)
   if (s < 45.5) return 1.95;
@@ -54556,6 +54639,7 @@ float wfNom(float s){
   if (s < 59.5) return s > 59.1 ? 1.0 : 1.35;    // (round 43 graft: 59.25 the headstone on its base, 1 m)
   if (s < 60.5) return 2.30;
   return 1.55;
+#endif
 }
 /* which way it faces: the room's seed turns some of them round -- but a
    BED has its head to the nearer side wall */
@@ -54563,7 +54647,9 @@ float wfMirror(float s, float seed, vec2 m){
   if (s > 49.5 && s < 51.5) return wfCentreX(m) < 0.0 ? 1.0 : -1.0;
   /* (round 43 graft: a grave's headstone has its ledge and candles on the
      side away from the room's middle, so the enemies' lane stays clear) */
+#if MM_SH51 == 0
   if (s > 59.1 && s < 59.5) return wfCentreX(m) < 0.0 ? -1.0 : 1.0;
+#endif
   return mmHash11(seed*3.71 + s*0.13) < 0.5 ? -1.0 : 1.0;
 }
 #if MM_SH52
@@ -58880,7 +58966,9 @@ void main(){
      lit their faces in 2x2 steps and grey clouds) */
   if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5)) N = normalize(vec3(0.0, 0.30, 1.0));
 #else
-  if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5)) N = normalize(vec3(0.0, 0.30, 1.0));
+  /* (repair 172: and the ward's rocking horse, 46 -- the same, its form is
+     in its paint) */
+  if ((vShape > 49.5 && vShape < 52.5) || (vShape > 45.5 && vShape < 47.5)) N = normalize(vec3(0.0, 0.30, 1.0));
 #endif
 #else
   if (vShape > 49.5 && vShape < 52.5) N = normalize(vec3(0.0, 0.30, 1.0));
@@ -58943,7 +59031,7 @@ void main(){
 #elif MM_SH27
   float grain  = mmFbm1k(vec2(sp.x*8.0, sp.y*1.1) + vSeed*3.7);   // (repair 126b: one octave; 119e: the pumpkins' too)
   float blotch = mmFbm1k(sp*2.6 + vSeed*11.3);
-#elif MM_SH28 && MM_SH30
+#elif (MM_SH28 && MM_SH30) || MM_SH51   /* (repair 172, the link: and the ward's pendant, the same) */
   /* (trim 165t, the link: a lantern's albedo is its brass and its glass,
      made below from two taps of its own, and these two are never seen on
      it -- so on it the two are taken here at the brass's and the glass's
@@ -60506,7 +60594,7 @@ void main(){
        cubes ... washed out against the rug", survey 40's judge) */
     if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5) || (vShape > 86.5 && vShape < 87.5))
 #else
-    if ((vShape > 49.5 && vShape < 52.5) || (vShape > 46.5 && vShape < 47.5))
+    if ((vShape > 49.5 && vShape < 52.5) || (vShape > 45.5 && vShape < 47.5))   // (repair 172: and the ward's horse, 46)
 #endif
 #elif MM_SH50 || MM_SH51 || MM_SH52   /* (repair 118b, the link budget: by the shapes' own flags) */
     if (vShape > 49.5 && vShape < 52.5)
@@ -60938,8 +61026,12 @@ void main(){
         glass = max(glass, 1.0 - smoothstep(0.052, 0.070,
                     length((sm - vec2(ex, ey + 0.158)) * vec2(1.0, 0.86))));
       }
-    } else
+    }
+#if MM_SH51 == 0
+    else
 #endif
+#endif
+#if MM_SH51 == 0   /* (repair 172, the link: the ward deals the pendant, 22, and no standing lantern, 23) */
     {
       /* FOUR PANES, NOT ONE WHITE BOX. The first Foyer capture with a standard
          in it came back with a white-hot obelisk on the floor, because the
@@ -60955,6 +61047,7 @@ void main(){
                       1.0 - smoothstep(0.012, 0.023, abs(sm.y - sk))));
       glass = inLan * (1.0 - clamp(bar, 0.0, 1.0));
     }
+#endif
     /* BRASS, NOT THE REGION'S SHADOW COLOUR. Every other prop takes uAlbedo,
        which is the dark end of the region's own palette, because every other
        prop is a piece of furniture standing in a dim room. A fitting is the
@@ -60978,7 +61071,7 @@ void main(){
 #elif MM_SH27
     albedo = mix(brass * (0.78 + 0.44*mmFbm1k(sm*5.0 + vSeed*2.3)),   // (repair 126b: one octave; 119e: the pumpkins' lanterns too)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*mmFbm1k(sm*7.0 + vSeed)),
-#elif MM_SH28 && MM_SH30
+#elif (MM_SH28 && MM_SH30) || MM_SH51
     albedo = mix(brass * (0.78 + 0.44*grain),   // (trim 165t: on a lantern grain and blotch are the brass's and the glass's taps)
                  brass * vec3(4.60, 3.30, 1.90) * (0.70 + 0.46*blotch),
 #else
@@ -60994,6 +61087,8 @@ void main(){
        out up the chain. */
 #if MM_SH27 || MM_SH22 == 0   /* (repair 118b, the link budget: no pendant, 22, in the program) */
     vec2  soc = vec2(0.0, vSize.y - 0.46);   /* (repair 119c, the link budget: the Pumpkin Grounds' program draws only 23, 27 and 86: a standard, no pendant) */
+#elif MM_SH51
+    vec2  soc = vec2(0.0, 0.62);   /* (repair 172, the link: as above) */
 #else
     vec2  soc = (vShape < 22.5) ? vec2(0.0, 0.62) : vec2(0.0, vSize.y - 0.46);
 #endif
