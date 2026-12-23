@@ -8045,3 +8045,26 @@ Link: 0.82 of TIP (TIP against itself 0.94), five alternated rounds. **Both read
 - the same pleat and two stripe colours on every piece (judges 1 and 2).
 
 **Merged as `4a51ec94`,** checked on that tip: foyer 0 px off the new reference, pool 0, steam 88, pipes 573 (two captures of one build differ by up to 762), hall 1,814. **The hall's is one stray spark:** a single hot pixel and its bloom on the wet tile at x 200-280, y 480-560, nothing on the linen. Such sparks land somewhere else in every capture of the wing, the build before included; judges 1-4 saw them in the pipes as "dead pixels". Worth tracing to its source (`C:/UILOOP/s22/sparks.py` lists them over a set of captures). link-queue 104 variants / 0 failures, room-mood 340/0, bathhouse 81/0, grounding PASS, steam-deck 6/0.
+
+## Repair 176: the lampworks' floor in cut flagstones, a GLASS crate beside the LAMPS (16-0, by 38)
+
+Brief: `C:/UILOOP/s22/BRIEF-176.md`, from survey 57. From `f844e62a`, 6 commits to `98ed0b3e`; `shaders/backdrop.js`, and `footOf` in `backdrop.js` (the coil's pool moved with the coil and shrunk, the can's moved with the can; none is new, no pool code read or written).
+- **A, the floor:** the same grid; its stones umber, slate and ochre in turn, hewn seams with a lit lip, and on some a struck corner, crack, chisel strokes, spill or sweepings.
+- **B, the crates:** one stack stays amber LAMPS, the other is red boards and black iron with GLASS and a goblet. **C, the flasks:** clear glass with a rim and a glint, standing in the straw.
+- **D:** a whole wick coil or a dropped reflector for the ringed oval; tins and a box with a side under the benches.
+
+Measured, TIP -> 176 (hall): between neighbouring stones the light steps 6.7 -> 10.9 and red over blue x1.10 -> x1.45; the seam's gradient 2.56 -> 8.22; the two stacks alike (even exposure) 24.8% -> 12.4%. Open floor's mean 37.7 -> 49.7; 41k px darker by more than 8, 186k lighter, no part's mean lower.
+
+**Budget:** floor 2463 -> 1294 slots, 19 -> 13 temps, link 0.38 of TIP. **Prop 7594 -> 7825 slots (+3.04% against a line of 3%), 45 -> 52 temps, link about 1.12 to 1.17 of TIP** (TIP against itself 0.45-2.89 by the clock, 1.06 by cycles). Accepted by estimate: near 9.5 s on a quiet machine before, so about 11 s now. **Not measured under 12 s: no more paint on the lampworks prop before it is timed.** To trim: glass 190 slots, tins 118, stencil 98.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 38** (hall 12, gallery and wax room 9, boiler walk 8). "Each flagstone has its own outline, a dark inked joint, a lit edge, its own stone colour" (judge 1).
+
+**Named next, by all four:**
+- **calm the blue stones:** cobalt beside ochre reads as a patchwork quilt, worst in the boiler walk and at the gallery's far end, and breaks the cold pool into tiles. Keep the ink and the lips, bring the hues together. This is one or two numbers, and the first thing to do here.
+- the stones' marks (claw strokes, oval puddle) are the same few stamps.
+- the crates' black oval lies in front of the crate and clear of it; the straw line sticks out.
+- lantern bails and the oil can's spout break into dashes (judges 2, 3 and 4).
+
+**Merged as `62d2debe`,** checked on that tip: hall 0 px off, Boiler Walk 60, Reflector Gallery 0, Wax Room 0, foyer 0 off the new reference; the bath hall as at `4a51ec94` but for that capture's one spark, so the helpers taken out of its program moved nothing. link-queue 104 variants / 0 failures, room-mood 340/0, lampworks 45/0, grounding PASS, steam-deck 6/0.
+
+**A trap in the check, not in the game:** the first capture of the tip read 836,618 to 969,939 px off in three rooms. A room's NAME seeds its furniture, and the check asked for `boiler-walk` where the room is `Boiler Walk`: the same room, dealt again. Name rooms exactly as the builder's capture log prints them.

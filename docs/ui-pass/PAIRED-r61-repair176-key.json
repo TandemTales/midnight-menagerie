@@ -1,0 +1,19 @@
+{
+ "source": "ev176 m0after (98ed0b3e) / m0before (TIP f844e62a)",
+ "SURVEY-room-lampworks-lampworks": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-lampworks-boiler-walk": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-lampworks-reflector-gallery": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-lampworks-wax-room": {
+  "new": "A",
+  "old": "B"
+ }
+}
