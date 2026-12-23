@@ -5434,6 +5434,12 @@ float subjectH(vec2 q, float far, out float occ){
        and baluster read out of the quads, so across the flight it keeps its
        values and gives up its derivative line and normal. */
     gPen = max(gPen, mmBand(q.y, topS - 0.62, topS + 1.02) * inkS);
+#if MM_S178
+    /* (round 61 repair 178 B: and along the landing, where the relief's own
+       balusters stood between the painted ones, and its fascia and soffit
+       were the dashes) */
+    gPen = max(gPen, on*(1.0 - step(X0 - 0.02, ax)*flightHere)*step(2.98, q.y)*step(q.y, 4.84));
+#endif
 #if MM_JN169
     gTint += inkS * (mRail*0.55 + mStr*0.35 - mGap*0.40*(1.0 - rl1));
 #else
@@ -5610,6 +5616,9 @@ float subjectH(vec2 q, float far, out float occ){
       float bt = clamp((q.y - yS1)/max(yR0 - yS1, 0.05), 0.0, 1.0);
       float bw = 0.017*(1.05 + 0.55*exp(-pow((bt - 0.30)/0.13, 2.0)) - 0.25*smoothstep(0.55, 0.95, bt)
                         + 0.45*smoothstep(0.06, 0.0, bt) + 0.45*smoothstep(0.94, 1.0, bt));
+#if MM_S178
+      bw *= 1.0 + 0.45*runOn*(1.0 - stairOn);   // (178 B: the landing's balusters, farther off, a little stouter)
+#endif
       float resB = mmLod(0.280, px);
       float cBal = mix(0.32, clamp(0.5 + (bw - bx)/px, 0.0, 1.0), resB)*gapB;
       /* the newels */
@@ -5632,6 +5641,9 @@ float subjectH(vec2 q, float far, out float occ){
       vec3 cream = vec3(0.62, 0.56, 0.44);
       vec3 paintC = vec3(0.022, 0.016, 0.016);                  // the dark behind the balusters
       float amt = gapB*0.92;
+#if MM_S178
+      paintC *= mix(vec3(1.0), vec3(0.45, 0.50, 0.85), 1.0 - stairOn);
+#endif
       float bl = mod(cx + 0.14, 0.280) - 0.140;                  // across this baluster
       float bRound = sqrt(max(1.0 - (bl/max(bw, 1e-3))*(bl/max(bw, 1e-3)), 0.0));
       paintC = mix(paintC, cream*(0.42 + 0.62*bRound*(0.75 + 0.25*sign(bl)*sign(cx))), cBal);
@@ -5655,6 +5667,24 @@ float subjectH(vec2 q, float far, out float occ){
       vec3 spaC = vec3(0.075, 0.045, 0.035);
       paintC = mix(paintC, spaC, cSpa*(1.0 - cStr));
       amt = max(amt, cSpa*0.85);
+#if MM_S178
+      /* ROUND 61 REPAIR 178 B: THE LANDING'S EDGE, in the flight's own painted
+         timber: a panelled fascia under the shoe, a bed mould, and a soffit
+         carried on a bracket under every other baluster, over a moulding on
+         the wall -- each by the pixel it covers, with a lit top edge and a
+         cool under-edge. The relief that drew it read as dashes. */
+      float cLn = runOn*(1.0 - stairOn)*clamp((q.y - 3.0)/gAAy + 0.5, 0.0, 1.0)*(1.0 - cv178(LAND - q.y, gAAy));
+      vec2 pL = vec2(gAAx, gAAy);
+      float tL = bx178(vec4(0.0, 3.180, 0.085, 0.150), 1.12, vec2((fract(cx*1.7857) - 0.5)*0.560, q.y), pL, 0.20);
+      tL = bx178(vec4(0.0, 3.035, 99.0, 0.040), 1.18, vec2(cx, q.y), pL, tL);
+      tL = bx178(vec4(0.0, 3.530, 99.0, 0.170), 1.04, vec2(cx, q.y), pL, tL);
+      tL = bx178(vec4(0.0, 3.535, 0.470, 0.085), -0.84, vec2((fract(cx/1.120) - 0.5)*1.120, q.y), pL, tL);
+      tL = bx178(vec4(0.0, 3.350, 99.0, 0.042), 1.30, vec2(cx, q.y), pL, tL);
+      paintC = mix(paintC, maho*1.02*tL*mix(vec3(0.62, 0.84, 1.50), vec3(1.0), smoothstep(0.15, 0.9, tL)), cLn);
+      amt = max(amt, cLn);
+      s = mix(s, 0.35, cLn);
+      occ = max(occ, cLn);
+#endif
       vec3 newC = maho*(0.80 + 0.45*smoothstep(-0.05, 0.05, ax - X0 - 0.01)*step(ax, X0 + 0.2)
                        + 0.45*smoothstep(-0.05, 0.05, ax - X0 - FLIGHT - 0.01)*step(X0 + 0.2, ax));
       paintC = mix(paintC, newC, cNew);
