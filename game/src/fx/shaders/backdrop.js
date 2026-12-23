@@ -350,7 +350,7 @@ precision highp float;
 ${GLSL_LIB}
 ${LIGHT_LIB}
 uniform float uTime, uSeed, uDread, uFogAmt, uCool, uGrime, uOpen, uCeil, uGain;
-#if MM_R25W == 0 && MM_ROOMS < 2
+#if (MM_R25W == 0 && MM_ROOMS < 2) || MM_P168   /* (round 61 repair 173 part 0, the link: and the parlour's wall, subject 18) */
 /* (ROUND 61 REPAIR 169l part 0, the link: the hearth's, the memory room's
    and the gallery's walls (MM_SUBJ 17, 2, 19) take their three-octave
    noise written like this -- common.js's, its cell's four corners hashed four at a time, and the octaves' count read off uGain
@@ -359,7 +359,7 @@ uniform float uTime, uSeed, uDread, uFogAmt, uCool, uGrime, uOpen, uCeil, uGain;
    single noises and the ridges are left as they were: the relief reads
    them, and its ink is drawn at a threshold of their slope; and the
    stair's wall, under its line already, keeps its own) */
-#if MM_SUBJ == 17 || MM_SUBJ == 2 || MM_SUBJ == 19
+#if MM_SUBJ == 17 || MM_SUBJ == 2 || MM_SUBJ == 19 || MM_P168
 float mmNoiseR(vec2 p){
   vec2 i = floor(p), f = fract(p);
   vec2 u = f*f*(3.0-2.0*f);
