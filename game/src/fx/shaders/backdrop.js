@@ -47882,7 +47882,7 @@ float wgBtSD(vec2 q, float seed){
     gCp175 = vec4(q.x - 0.17 - 0.10*(0.70 - q.y), q.y, 0.30, rf + 0.02); gCq175 = vec4(0.17 + 0.9*abs(q.x - 0.24), 1.7, 3.71, kk); gCr175.y = q.y - rf + 0.022;
     float sw = fract((q.x + 0.97)/0.545)*2.0 - 1.0;
     float D = 0.23 + 0.26*(1.0 - sw*sw), top = 0.772 + 0.160*sqrt(max(1.0 - q.x*q.x/0.98, 0.0));
-    float k = (top - q.y)/D, hy = (1.38 - k)*D;
+    float k = (top - q.y)/D, hy = (1.38 - k)*D/sqrt(1.0 + 6.9*sw*sw);   // (metres from the hem's own slope)
     float ds = max(max(-hy, q.y - top), max(-0.985 - q.x, q.x - (q.y > rf ? 0.31 - 0.35*(q.y - rf) : 0.12)));
     gCa175 = vec4(sqrt(fract(0.62 - k*1.9 + 0.16*sin(q.x*8.0))), smoothstep(-0.2, 0.9, k)*0.26, hy, ds);
     gCb175 = vec3(q.y - rf, 3.33, 1.9/D);
