@@ -48976,7 +48976,7 @@ vec3 wgPaint(vec2 m, vec2 msz, float shape, float seed, float px, float lum,
       }
       if (brD < 0.02 && onF > 0.0) {
         float brS = clamp(0.5 - brD/max(qpx, 1e-5), 0.0, 1.0)*edgeB*(1.0 - gap)*(1.0 - hole)
-                  * mix(1.0, 0.15 + 0.85*max(fig, gl), wEnd);
+                  * mix(1.0, 0.52 + 0.48*max(fig, gl), wEnd);   // (repair 176 B: worn, never away -- at 0.15 the broader word lost its L)
         float halo = (1.0 - smoothstep(0.0, 0.0055, brD))*step(0.0, brD)*edgeB*(1.0 - 0.70*wEnd)*(1.0 - gap);
         col = mix(col, col*vec3(0.80, 0.62, 0.46), halo*0.55*onF*(1.0 - gB176));
         col = mix(col, mix(vec3(0.10, 0.045, 0.020)*(1.0 - 0.45*fig - 0.30*gl), vec3(1.18, 0.78, 0.47)*(2.20 - 0.60*big)*(1.0 - 0.34*gl), gB176)*E, brS*0.86*onF);
