@@ -30004,6 +30004,11 @@ void main(){
      its own way, in drifts where the dogs have dragged it, none where the
      floor is swept. Drawn while a stalk is a pixel across; past that the
      floor is as it was. */
+  /* (round 61 repair 174 part 0, the link budget: out of the passage's and the
+     crawlspace's floor -- MM_RUGK 3 is theirs alone; the Kennels' palette
+     alone sets straw and nothing sets litter, so both are 0 whenever it
+     draws: pixel for pixel the same, paid toward 174 B's boards) */
+#if MM_RUGK != 3
   if (uStraw > 0.001 && uIsCeiling < 0.5) {
     float sRes = smoothstep(0.034, 0.012, mp);
     /* ROUND 34: AND HEAPED (both survey-5 judges: "the lower 55% is empty
@@ -30064,6 +30069,7 @@ void main(){
       alb = mix(alb, vec3(mmLum(uMid))*vec3(2.6, 1.9, 0.85)*(1.0 + 0.7*strT)*uStraw, strw*0.70);
     }
   }
+#endif
 #endif
 #if MM_RUGK == 4
   /* ROUND 41 (AMETHYST): THE LIBRARY PASSAGE'S OWN FLOOR. Not the Foyer's
@@ -30204,6 +30210,7 @@ void main(){
      round and its shadow under it; and spalled stone, a few lumps to a
      cluster, lit on top, dark at the foot. Drawn while a bone is two
      pixels across; past that the floor is as it was. */
+#if MM_RUGK != 3
   if (uLitter.z > 0.01 && uIsCeiling < 0.5) {
     vec2 lp = vWorld.xz - uLitter.xy;
     vec2 lq = abs(lp)/uLitter.zw;
@@ -30270,6 +30277,7 @@ void main(){
       alb *= 1.0 - inkL*0.80*kL;
     }
   }
+#endif
 #endif
 #if MM_FLOORX == 2
   /* (round 23: the attic's roof is TIMBER -- the region's violet night
