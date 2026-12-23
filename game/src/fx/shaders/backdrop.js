@@ -52135,12 +52135,6 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
     moonT = le*wfIn(lid, px);
     ink = max(mmInkP(lid, px, 1.0)*0.9, max(mmInkP(fr - 0.026, px, 1.0)*0.75*step(c.y, 0.836), mmInkP(c.y - 0.839, px, 1.0)*0.45)*wfIn(lid, px));
   }
-  /* the hinges, a brass knuckle at the back rim each side with its leaf */
-  vec2 hq = vec2(abs(c.x) - 0.21, c.y - 0.612);
-  float hk = mmBox(hq, vec2(0.040, 0.012), 0.010);
-  float hlf = mmBox(hq - vec2(0.0, 0.040), vec2(0.022, 0.030), 0.003);
-  lay177(P, ink, hlf, vec4(brass*0.80, 1.0), px, 0.6);
-  P.rgb = mix(P.rgb, vec3(0.10, 0.08, 0.05), wfIn(length(vec2(hq.x, abs(hq.y - 0.040) - 0.016)) - 0.0045, px));
   /* THE BOX'S INSIDE: its back wall and the end wall that takes the light,
      bare deal boards gone brown under the blue rim, darker as they go down */
   {
@@ -52153,20 +52147,57 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
     lay177(P, ink, mouth, mix(vec4(mc, mv), vec4(paintC*2.0, 1.0), br), px, 0.5);
     moonT = max(moonT, br*wfIn(mouth, px));
   }
-  lay177(P, ink, hk, vec4(brass, 0.60 + 1.05*smoothstep(-0.012, 0.010, hq.y)), px, 0.7);
-  metal = wfIn(min(hk, hlf), px);
-  emit = brass*0.10*smoothstep(0.004, 0.009, hq.y)*wfIn(hk, px);
-  /* THE TOYS STAND IN THE BOX: each runs down past the rim, which is laid
-     over it below; lit from above on the light's side, deeper in the box's
-     shade the lower it goes (dep) */
+  /* the hinges, a brass knuckle at the back rim each side with its leaf */
+  vec2 hq = vec2(abs(c.x) - 0.21, c.y - 0.612);
+  float hk = mmBox(hq, vec2(0.040, 0.012), 0.010);
+  float hin = min(hk, mmBox(hq - vec2(0.0, 0.040), vec2(0.022, 0.030), 0.003));
+  float hkL = step(hk, 0.0);
+  lay177(P, ink, hin, vec4(brass, mix(0.80, 0.60 + 1.05*smoothstep(-0.012, 0.010, hq.y), hkL)), px, 0.65);
+  metal = wfIn(hin, px);
+  emit = brass*0.10*smoothstep(0.004, 0.009, hq.y)*hkL;
+  /* THE TOYS STAND IN THE BOX, AND THE BEAR BESIDE IT: each toy runs down
+     past the rim, which is laid over it below; lit from above on the light's
+     side, deeper in the box's shade the lower it goes (dep).
+     (repair 177, the link: the soldier, the doll, the drum, the ball and the
+     bear never lie one over another, so they are ONE figure whose measures
+     change with the place: one frame (g), one light across it (sl) and on
+     its small parts (s2), one ball turned to the light (bt) for the bear's
+     parts and the ball, one head (e4) with its light, one pair of eyes, one
+     mouth or nose, and five layers) */
   float dep = 0.66 + 0.78*smoothstep(0.545, 0.665, c.y);
-  /* (the soldier, the doll, the drum, the ball and the bear never lie one over
-     another, so each fills the same seven layers in its own part of the
-     drawing and they are laid once: the program's length, for the link) */
-  vec4 e3 = vec4(1.0), e4 = e3;   // (layers 3 and 4: an ellipse each -- its frame, its half-size)
-  float d1 = 1.0, d2 = 1.0, d5 = 1.0, d6 = 1.0, d7 = 1.0, xi = 0.0;
-  vec4 c1 = vec4(0.0), c2 = c1, c3 = c1, c4 = c1, c5 = c1, c6 = c1, c7 = c1;
-  vec3 frock = vec3(0.74, 0.20, 0.30);
+  vec3 frock = vec3(0.74, 0.20, 0.30), redC = vec3(0.72, 0.12, 0.085);
+  bool iB = c.x > 0.397, iD = c.x < -0.1125, iS = c.x < 0.0135, iR = c.x < 0.195;
+  vec4 e3 = vec4(9.0, 9.0, 1.0, 1.0), e4 = e3;       // an ellipse each: its centre, its half-size
+  vec3 eyeK = vec3(9.0, 9.0, 0.0), mouK = eyeK;      // the eyes: out, up, size; the mouth or nose: up, half-width, half-height
+  vec4 f0 = vec4(flesh, 1.10), f1 = vec4(flesh, 1.86);
+  float tx = 0.268, tw = 0.070;
+  if (iB) {
+    tx = 0.59; e4 = vec4(0.0, 0.393, 0.048, 0.040);
+    e3 = c.y > 0.40 ? vec4(0.0735, 0.500, 0.018, 0.018) : (c.y > 0.11 ? vec4(0.143, 0.156, 0.017, 0.021) : vec4(0.081, 0.052, 0.034, 0.031));
+    eyeK = vec3(0.0365, 0.446, 0.0118); mouK = vec3(0.4120, 0.0175, 0.0120);
+    f0 = vec4(0.58, 0.36, 0.26, 0.98); f1 = vec4(0.98, 0.76, 0.48, 1.95);
+  } else if (iD) {
+    tx = -0.213; tw = 0.052; e4 = vec4(0.0, 0.676, 0.046, 0.048); e3 = vec4(0.050, 0.608, 0.021, 0.021);
+    eyeK = vec3(0.0175, 0.675, 0.0062); mouK = vec3(0.6525, 0.0075, 0.0032);
+  } else if (iS) {
+    tx = -0.045; tw = 0.032; e4 = vec4(0.0, 0.713, 0.0235, 0.0255); e3 = vec4(0.038, 0.683, 0.015, 0.007);
+    eyeK = vec3(0.0085, 0.716, 0.0032); mouK = vec3(0.7035, 0.0115, 0.0024);
+  } else if (iR) { tx = 0.100; e3 = vec4(0.0, 0.6388, 0.0775, 0.0200); }
+  vec2 g = vec2(c.x - tx, c.y);
+  float gx = abs(g.x), gs = g.x < 0.0 ? -1.0 : 1.0;
+  vec2 g3 = vec2(gx, g.y) - e3.xy, g4 = (g - e4.xy)/e4.zw;
+  float sl = smoothstep(-1.0, 1.0, kq*g.x/tw);
+  float s2 = smoothstep(-0.020, 0.020, kq*gs*g3.x + (iS ? 0.0 : g3.y));
+  vec3 Lb = vec3(0.58*kq, 0.70, 0.42);
+  float n4 = dot(g4, g4), d4 = (sqrt(n4) - 1.0)*e4.z;
+  float t4 = smoothstep(0.10, 0.84, dot(vec3(g4, sqrt(max(1.0 - n4, 0.0))), Lb));
+  vec4 c4 = mix(f0, f1, t4);
+  if (!iB) pu = vec2(g.x, g.y - 0.574)/0.060;
+  float r1 = length(pu), bz = sqrt(max(1.0 - r1*r1, 0.0));
+  float bt = dot(vec3(pu, bz), Lb);
+  float le = length(vec2(gx, g.y) - eyeK.xy);
+  float d1 = 1.0, d2 = 1.0, d5 = 1.0, xi = 0.0;
+  vec4 c1 = vec4(0.0), c2 = c1, c3 = c1, c5 = c1;
   /* ROUND 61 REPAIR 177 B: THE BEAR IN WORN MOHAIR. All four of 172's judges:
      "flat, soft ovals ... little fur or outline"; "still flat, soft discs".
      His parts were turned by one soft light each and his plush was a noise.
@@ -52176,199 +52207,136 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
      does; a few tufts more stand inside. His snout has its own top, sides
      and chin; his ears are lined; his nose, mouth and seams are stitched;
      a faded check patch, felt pads, and a red bow with its knot. */
-  if (c.x > 0.397) {
+  if (iB) {
     float bIn = wfIn(bear, px);
     gBear177 = bIn;
-    float r1 = length(pu);
-    vec3 Lb = normalize(vec3(0.58*kq, 0.70, 0.42));
-    float bz = sqrt(max(1.0 - min(dot(pu, pu), 1.0), 0.0));
-    float bt = dot(vec3(pu, bz), Lb) + 0.26*(tuft - 0.36)*smoothstep(0.25, 0.90, r1);
+    bt += 0.26*(tuft - 0.36)*smoothstep(0.25, 0.90, r1);
     /* the loose tufts inside: three short strokes each, here and there */
     vec2 tg = b/0.043; tg.x += 0.5*mod(floor(tg.y), 2.0);
-    vec2 ti = floor(tg); float th = fract(sin(dot(ti, vec2(12.99, 78.2)))*437.5);
-    vec2 tf = fract(tg) - 0.5 - 0.24*vec2(th - 0.5, fract(th*7.0) - 0.5);
-    float tk = step(0.44, th)*step(r1, 0.86);
-    float tx = (tf.x + bs*0.45*tf.y)*4.6;
-    float ts = tk*step(abs(tx), 1.5)*step(abs(tf.y + 0.16*abs(tx)), 0.27);
-    float tb = abs(fract(tx) - 0.5)*0.043/4.6;
-    bt += 0.17*ts*(0.5 - smoothstep(0.0, 0.004, tb - 0.0012));
-    float co = smoothstep(0.34, 0.16, bt), hi = smoothstep(0.66, 0.80, bt);
-    vec4 F = vec4(0.70, 0.43, 0.20, 1.34);
-    F = mix(F, vec4(0.44, 0.245, 0.200, 0.94), co);
-    F = mix(F, vec4(0.96, 0.67, 0.34, 2.05), hi);
-    P = mix(P, F, bIn);
-    ink *= 1.0 - bIn;
-    /* the nap's valleys, drawn in from the edge */
-    ink = max(ink, bIn*0.50*smoothstep(0.17, 0.03, tuft)*smoothstep(0.70, 0.92, r1));
-    ink = max(ink, bIn*0.34*ts*smoothstep(1.1*px, 0.3*px, abs(tb - 0.0040)));
-    /* the seams between his parts, each in the other's shade */
+    float th = fract(sin(dot(floor(tg), vec2(12.99, 78.2)))*437.5);
+    vec2 tf = fract(tg) - 0.5 - 0.24*vec2(th - 0.72, 0.5 - th);
+    float tx3 = (tf.x + gs*0.45*tf.y)*4.6;
+    float ts = step(0.44, th)*step(r1, 0.86)*step(max(abs(tx3) - 1.5, abs(tf.y + 0.16*abs(tx3)) - 0.27), 0.0);
+    float tb = abs(fract(tx3) - 0.5);
+    bt += 0.17*ts*(0.5 - smoothstep(0.13, 0.55, tb));
+    vec4 F = mix(vec4(0.70, 0.43, 0.20, 1.34), vec4(0.44, 0.245, 0.200, 0.94), smoothstep(0.34, 0.16, bt));
+    F = mix(F, vec4(0.96, 0.67, 0.34, 2.05), smoothstep(0.66, 0.80, bt));
+    /* the seams between his parts, each in the other's shade; the shade
+       under his snout, his eyes' sockets */
     float lim = min(min(ba, bl), bh);
     float onB = bIn*(1.0 - wfIn(lim, px));
-    P.w *= 1.0 - 0.42*onB*smoothstep(0.020, 0.0, lim);
-    ink = max(ink, mmInkP(lim, px, 1.1)*0.70*bIn);
-    /* the ears' lining */
-    float el = max(length(vec2(bx - 0.071, b.y - 0.497)) - 0.0215, 0.002 - bh);
-    d1 = el; c1 = vec4(0.60, 0.29, 0.22, 0.98 + 0.80*smoothstep(0.018, -0.016, b.y - 0.497));
-    /* the seam down his belly and its stitches; the seam over his crown */
+    F.w *= 1.0 - 0.42*onB*smoothstep(0.020, 0.0, lim);
+    F.w *= 1.0 - 0.38*step(bh, 0.0)*smoothstep(0.017, 0.0, d4)*smoothstep(0.42, 0.37, g.y + 0.3*kq*g.x);
+    F.w *= 1.0 - 0.45*smoothstep(0.022, 0.010, le);
+    P = mix(P, F, bIn);
+    /* the nap's valleys, drawn in from the edge; the seam down his belly
+       and its stitches */
     float sm = abs(b.x + 0.012*sin((b.y - 0.06)*14.0));
-    float onS = onB*step(0.075, b.y);
-    ink = max(ink, onS*max(0.70*smoothstep(1.2*px, 0.4*px, sm), 0.55*step(sm, 0.0085)*smoothstep(0.9*px, 0.3*px, abs(mod(b.y, 0.019) - 0.0095))));
-    float onH = wfIn(bh, px);
-    /* the patch, a faded blue check, tacked down all round */
+    float st = max(0.70*smoothstep(1.2*px, 0.4*px, sm), 0.55*step(sm, 0.0085)*step(abs(fract(b.y/0.019) - 0.5), 0.12));
+    ink = max(ink*(1.0 - bIn), bIn*max(max(0.50*smoothstep(0.17, 0.03, tuft)*smoothstep(0.70, 0.92, r1), 0.34*ts*smoothstep(0.16, 0.0, abs(tb - 0.43))),
+                                      max(mmInkP(lim, px, 1.1)*0.70, st*onB*step(0.075, b.y))));
+    /* the patch, a faded blue check */
     vec2 pq = b - vec2(-0.052*kq, 0.172);
     pq = vec2(0.97*pq.x + 0.24*pq.y, 0.97*pq.y - 0.24*pq.x);
-    float pd = max(mmBox(pq, vec2(0.029, 0.031), 0.003), 0.004 - lim);
+    d2 = max(max(abs(pq.x) - 0.029, abs(pq.y) - 0.031), 0.004 - lim);
     vec2 ck = step(0.5, fract(pq/0.0145));
-    vec4 K = vec4(mix(vec3(0.70, 0.62, 0.48), vec3(0.18, 0.27, 0.50), 0.5*(ck.x + ck.y)), 1.35*(0.80 + 0.45*clamp(bt, 0.0, 0.8)));
-    d2 = pd; c2 = K;
-    /* the felt pads: his two soles, and his paws */
-    vec2 sq = vec2(bx - 0.081, b.y - 0.052);
-    e3 = b.y > 0.11 ? vec4(bx - 0.143, b.y - 0.156, 0.017, 0.021) : vec4(sq, 0.034, 0.031); c3 = vec4(0.78, 0.52, 0.34, 1.08 + 0.55*smoothstep(-0.03, 0.03, 0.7*kq*bs*sq.x + (b.y > 0.11 ? b.y - 0.156 : sq.y)));
-    /* THE SNOUT standing out of the face: its bridge and top lit, a cheek
-       to each side, the chin under it in shade; stitched nose and mouth */
-    vec2 mq = b - vec2(0.0, 0.391);
-    float mu = wfEll(mq, vec2(0.048, 0.037 + 0.006*step(0.0, mq.y)));
-    vec2 mn = mq/vec2(0.048, 0.040);
-    float ml = dot(vec3(mn, sqrt(max(1.0 - dot(mn, mn), 0.0))), Lb);
-    P.w *= 1.0 - 0.38*onH*(1.0 - wfIn(mu, px))*smoothstep(0.017, 0.0, mu)*smoothstep(0.03, -0.02, mq.y + 0.3*kq*mq.x);
-    vec4 M = vec4(0.84, 0.61, 0.38, 1.38);
-    M = mix(M, vec4(0.54, 0.33, 0.25, 1.00), smoothstep(0.36, 0.12, ml));
-    M = mix(M, vec4(1.0, 0.80, 0.52, 2.05), smoothstep(0.70, 0.86, ml));
-    float ns = max(mmBox(mq - vec2(0.0, 0.021), vec2(0.0175, 0.0120), 0.009), abs(mq.x)*0.80 - 0.6*(mq.y - 0.0015));
-    M = mix(M, vec4(0.13, 0.065, 0.07, 1.0), wfIn(ns, px));
-    M = mix(M, vec4(1.0, 0.90, 0.76, 1.8), wfIn(length(mq - vec2(0.006*kq, 0.0265)) - 0.0034, px));
-    float mt = min(wfSeg(mq, vec2(0.0, 0.006), vec2(0.0, -0.010), 0.0), max(abs(length(vec2(abs(mq.x) - 0.0125, mq.y + 0.0085)) - 0.0125), mq.y + 0.0085));
-    M = mix(M, vec4(0.12, 0.05, 0.05, 0.8), smoothstep(1.25*px, 0.5*px, mt));
-    e4 = vec4(mq, 0.048, 0.037 + 0.006*step(0.0, mq.y)); c4 = M;
-    /* the eyes: boot buttons in their sockets, a catchlight in each */
-    vec2 eq = vec2(bx - 0.0365, b.y - 0.446);
-    P.w *= 1.0 - 0.45*onH*smoothstep(0.022, 0.010, length(eq));
-    P = mix(P, vec4(0.055, 0.030, 0.035, 1.0), wfIn(length(eq) - 0.0118, px));
-    float cat = wfIn(length(vec2(b.x - bs*0.0365 - 0.0040*kq, b.y - 0.4505)) - 0.0036, px);
-    P = mix(P, vec4(1.0, 0.95, 0.84, 1.9), cat);
-    emit += vec3(0.24, 0.21, 0.16)*cat;
+    c2 = vec4(mix(vec3(0.70, 0.62, 0.48), vec3(0.18, 0.27, 0.50), 0.5*(ck.x + ck.y)), 1.30);
+    /* the ears' lining and the felt pads: two soles, two paws */
+    c3 = vec4(g.y > 0.40 ? vec3(0.60, 0.29, 0.22) : vec3(0.78, 0.52, 0.34), 1.08 + 0.60*s2);
+    /* the snout's mouth, in black thread */
+    vec2 mq = vec2(gx, g.y - 0.3825);
+    float mt = min(max(mq.x, abs(mq.y - 0.0065) - 0.008), max(abs(length(mq - vec2(0.0125, 0.0)) - 0.0125), mq.y));
+    c4 = mix(c4, vec4(0.12, 0.05, 0.05, 0.8), smoothstep(1.25*px, 0.5*px, mt));
     /* THE BOW: two loops, each open at its end, two notched tails, a knot */
-    vec2 rq = b - vec2(0.0, 0.334);
-    float rx = abs(rq.x), rL = 0.80 + 0.45*smoothstep(-0.05, 0.05, kq*rq.x);
-    float tail = max(max(abs(rx - 0.013 + 0.48*(rq.y)) - 0.0115, rq.y), -rq.y - 0.056 + 0.8*abs(rx - 0.013 + 0.48*rq.y));
+    float ry = g.y - 0.334, tq = gx - 0.013 + 0.48*ry;
+    float rL = 0.80 + 0.45*sl;
+    float tail = max(max(abs(tq) - 0.0115, ry), -ry - 0.056 + 0.8*abs(tq));
+    float lpH = 0.0095 + 0.42*gx - 3.3*gx*gx, ly = ry - 0.10*gx;
+    float loop = max(abs(ly) - lpH, gx - 0.066);
+    float kn = max(gx - 0.0125, abs(ry) - 0.0145);
     vec3 rd = vec3(0.80, 0.085, 0.075);
-    d5 = tail; c5 = vec4(rd, rL*(0.70 + 0.55*step(0.0, kq*bs*(rx - 0.013 + 0.48*rq.y))));
-    float lpH = 0.0095 + 0.42*rx - 3.3*rx*rx;
-    float loop = max(abs(rq.y - 0.10*rx) - lpH, rx - 0.066);
-    float lv = (rq.y - 0.10*rx)/max(lpH, 1e-3);
-    vec4 W = vec4(rd, rL*(0.62 + 1.05*smoothstep(-0.25, 0.70, lv)));
-    W = mix(W, vec4(rd*0.62, 0.62), smoothstep(0.044, 0.050, rx)*step(abs(lv), 0.62));
-    W.w *= 1.0 - 0.45*step(rx, 0.040)*smoothstep(1.0*px, 0.4*px, abs(rq.y - 0.35*(rx - 0.012) + 0.002));
-    d6 = loop; c6 = W;
-    float kn = mmBox(rq, vec2(0.0125, 0.0145), 0.006);
-    d7 = kn; c7 = vec4(rd, rL*(0.70 + 1.10*smoothstep(-0.004, 0.010, rq.y)));
-    /* the pen on his outer edge */
-    xi = max(xi, mmInkP(bear, px, 1.1)*0.95);
-  }
-  /* the soldier: coat, arms with their cuffs, cross-belts and buckle,
-     epaulettes; his face, moustache and chin strap; the shako and its plume */
-  else if (c.x > -0.1125 && c.x < 0.0135) {
-    vec2 s = c - vec2(-0.045, 0.0);
-    float sx = abs(s.x), sl = smoothstep(-0.032, 0.032, kq*s.x);
-    float arm = wfSeg(vec2(sx, s.y), vec2(0.040, 0.668), vec2(0.049, 0.590), 0.0125);
-    vec3 redC = vec3(0.72, 0.12, 0.085);
-    vec4 A = vec4(redC, dep*(0.55 + 0.75*smoothstep(-0.012, 0.010, kq*(s.x - sign(s.x)*0.045))));
-    A = mix(A, vec4(0.88, 0.82, 0.68, dep*1.15), step(s.y, 0.596));
-    d1 = arm; c1 = A;
-    float coat = max(sx - 0.031 - 0.10*max(s.y - 0.63, 0.0), max(0.50 - s.y, s.y - 0.688 + 0.25*sx));
-    vec4 C = vec4(redC, dep*(0.58 + 0.80*sl));
-    float xb = min(abs(s.y - 0.648 - s.x*1.25), abs(s.y - 0.648 + s.x*1.25))*0.62 - 0.0042;
-    C = mix(C, vec4(0.90, 0.84, 0.70, dep*(0.85 + 0.55*sl)), wfIn(xb, px)*step(0.603, s.y));
-    C = mix(C, vec4(0.92, 0.86, 0.72, dep*(0.95 + 0.45*sl)), step(abs(s.y - 0.598), 0.0058));
-    C = mix(C, vec4(gilt, 1.55), wfIn(mmBox(s - vec2(0.0, 0.598), vec2(0.0075, 0.0068), 0.001), px));
-    d2 = coat; c2 = C;
-    e3 = vec4(sx - 0.038, s.y - 0.683, 0.015, 0.007); c3 = vec4(gilt, 0.95 + 0.7*sl);
-    vec2 f = s - vec2(0.0, 0.713);
-    vec4 S = vec4(flesh, 1.15 + 0.70*sl);
-    S = mix(S, vec4(0.07, 0.05, 0.05, 1.0), wfIn(min(length(vec2(abs(f.x) - 0.0085, f.y - 0.003)) - 0.0030, mmBox(f + vec2(0.0, 0.0095), vec2(0.0115, 0.0024), 0.002)), px));
-    e4 = vec4(f, 0.0235, 0.0255); c4 = S;
-    d5 = wfSeg(s, vec2(0.0, 0.812), vec2(0.0, 0.828), 0.008); c5 = vec4(mix(redC, vec3(0.92, 0.86, 0.74), step(0.820, s.y)), 1.45);
-    float shk = max(sx - mix(0.0250, 0.0310, clamp((s.y - 0.727)/0.08, 0.0, 1.0)), max(0.727 - s.y, s.y - 0.808));
-    vec4 K = vec4(vec3(0.13, 0.12, 0.19), 1.00 + 1.35*smoothstep(0.0, 0.026, kq*s.x));
-    K = mix(K, vec4(0.40, 0.40, 0.56, 1.35), smoothstep(0.801, 0.804, s.y));
-    K = mix(K, vec4(gilt, 1.55), wfIn(min(length(s - vec2(0.0, 0.768)) - 0.0115, abs(s.y - 0.7315) - 0.0022), px));
-    d6 = shk; c6 = K;
+    float lv = ly/max(lpH, 1e-3);
+    c5 = vec4(rd, rL*(loop < 0.0 ? 0.62 + 1.05*smoothstep(-0.25, 0.70, lv) : 0.92));
+    if (loop < 0.0 && gx > 0.047 && abs(lv) < 0.62) c5 = vec4(rd*0.62, 0.62);
+    if (kn < 0.0) c5.w = rL*(0.70 + 1.10*smoothstep(-0.004, 0.010, ry));
+    d5 = min(min(tail, loop), kn);
+    xi = max(max(mmInkP(kn, px, 1.0), mmInkP(loop, px, 1.0)*step(0.0, kn))*0.80, mmInkP(bear, px, 1.1)*0.95);
   }
   /* the doll: her hair in two bunches, her face, her frock with its collar
      and puffed sleeve; her near arm is laid over the rim, below */
-  else if (c.x < -0.1125) {
-    vec2 g = c - vec2(-0.213, 0.0);
-    float gx = abs(g.x), gl = smoothstep(-0.055, 0.050, kq*g.x);
-    vec2 h = g - vec2(0.0, 0.676);
-    float hs = 0.5 + 0.5*sin(gx*330.0 + h.y*70.0);
-    vec4 Hc = vec4(mix(vec3(0.34, 0.15, 0.075), vec3(0.74, 0.38, 0.15), hs*(0.35 + 0.65*gl)), 1.00 + 0.85*gl*smoothstep(-0.03, 0.05, h.y));
-    d1 = wfEll(vec2(gx - 0.058, h.y + 0.024), vec2(0.018, 0.036)); c1 = Hc;
-    float dress = max(gx - mix(0.074, 0.030, smoothstep(0.545, 0.645, g.y)), max(0.50 - g.y, g.y - 0.645));
+  else if (iD) {
+    float hy = g.y - 0.676;
+    float hs = 0.5 + 0.5*sin(gx*330.0 + hy*70.0);
+    vec4 Hc = vec4(mix(vec3(0.34, 0.15, 0.075), vec3(0.74, 0.38, 0.15), hs*(0.35 + 0.65*sl)), 1.00 + 0.85*sl*smoothstep(-0.03, 0.05, hy));
+    d1 = wfEll(vec2(gx - 0.058, hy + 0.024), vec2(0.018, 0.036)); c1 = Hc;
+    d2 = max(gx - mix(0.074, 0.030, smoothstep(0.545, 0.645, g.y)), g.y - 0.645);
     float pl = abs(fract(g.x/(0.018 + 0.20*max(0.645 - g.y, 0.0)) + 0.5) - 0.5);
-    vec4 D = vec4(frock, dep*(0.62 + 0.72*gl)*(0.72 + 0.62*pl));
-    D = mix(D, vec4(0.92, 0.84, 0.70, dep*(0.95 + 0.5*gl)), step(0.0, 0.036 - length(vec2(g.x, (g.y - 0.640)*1.5))));
-    d2 = dress; c2 = D;
-    e3 = vec4(gx - 0.050, g.y - 0.608, 0.021, 0.021); c3 = vec4(frock*1.1, dep*(0.62 + 0.95*smoothstep(-0.018, 0.018, kq*(g.x - sign(g.x)*0.050) + g.y - 0.606)));
-    vec4 F = vec4(flesh*vec3(1.02, 1.03, 1.05), 1.12 + 0.72*smoothstep(-0.045, 0.045, 0.8*kq*h.x + 0.5*h.y));
-    F = mix(F, vec4(0.88, 0.32, 0.28, 1.30), 0.75*smoothstep(0.0135, 0.005, length(vec2(gx - 0.026, h.y + 0.014))));
-    float ey = length(vec2(gx - 0.0175, h.y + 0.001)) - 0.0062;
-    F = mix(F, vec4(0.07, 0.05, 0.07, 1.0), wfIn(ey, px));
-    F = mix(F, vec4(0.74, 0.12, 0.13, 1.15), wfIn(mmBox(h + vec2(0.0, 0.0235), vec2(0.0075, 0.0032), 0.003), px));
-    e4 = vec4(h, 0.046, 0.048); c4 = F;
-    float fringe = max(wfEll(h - vec2(0.0, 0.008), vec2(0.053, 0.050)), 0.0135 + 0.012*cos(gx*62.0) - h.y);
-    d5 = fringe; c5 = vec4(Hc.rgb, Hc.a);
-    d6 = mmBox(vec2(gx - 0.053, h.y - 0.008), vec2(0.0090, 0.0060), 0.005); c6 = vec4(0.20, 0.34, 0.66, 1.35);
+    c2 = vec4(frock, dep*(0.62 + 0.72*sl)*(0.72 + 0.62*pl));
+    c2 = mix(c2, vec4(0.92, 0.84, 0.70, dep*(0.95 + 0.5*sl)), step(length(vec2(g.x, (g.y - 0.640)*1.5)), 0.036));
+    c3 = vec4(frock*1.1, dep*(0.62 + 0.95*s2));
+    c4 = mix(c4, vec4(0.88, 0.32, 0.28, 1.30), 0.75*smoothstep(0.0135, 0.005, length(vec2(gx - 0.026, hy + 0.014))));
+    float rb = mmBox(vec2(gx - 0.053, hy - 0.008), vec2(0.0090, 0.0060), 0.005);
+    d5 = min(rb, max((length(vec2(g.x, hy - 0.007)) - 0.052), 0.0135 + 0.012*cos(gx*62.0) - hy));
+    c5 = rb < 0.0 ? vec4(0.20, 0.34, 0.66, 1.35) : Hc;
+  }
+  /* the soldier: coat, arms with their cuffs, cross-belts and buckle,
+     epaulettes; his face, moustache; the shako and its plume */
+  else if (iS) {
+    d1 = wfSeg(vec2(gx, g.y), vec2(0.040, 0.668), vec2(0.049, 0.590), 0.0125);
+    c1 = g.y < 0.596 ? vec4(0.88, 0.82, 0.68, dep*1.15) : vec4(redC, dep*(0.55 + 0.75*s2));
+    d2 = max(gx - 0.031 - 0.10*max(g.y - 0.63, 0.0), g.y - 0.688 + 0.25*gx);
+    c2 = vec4(redC, dep*(0.58 + 0.80*sl));
+    float xb = max(abs(abs(g.y - 0.648) - gx*1.25)*0.62 - 0.0042, 0.603 - g.y);
+    c2 = mix(c2, vec4(0.90, 0.84, 0.70, dep*(0.90 + 0.52*sl)), wfIn(min(xb, abs(g.y - 0.598) - 0.0058), px));
+    c2 = mix(c2, vec4(gilt, 1.55), wfIn(max(gx - 0.0075, abs(g.y - 0.598) - 0.0068), px));
+    c3 = vec4(gilt, 0.95 + 0.7*sl);
+    d5 = min(max(gx - 0.008, abs(g.y - 0.818) - 0.016), max(gx - 0.0250 - 0.075*max(g.y - 0.727, 0.0), abs(g.y - 0.7675) - 0.0405));
+    c5 = vec4(0.13, 0.12, 0.19, 1.00 + 1.35*sl);
+    c5 = mix(c5, vec4(0.40, 0.40, 0.56, 1.35), step(0.802, g.y));
+    c5 = mix(c5, vec4(gilt, 1.55), wfIn(min(length(vec2(gx, g.y - 0.768)) - 0.0115, abs(g.y - 0.7315) - 0.0022), px));
+    if (g.y > 0.808) c5 = vec4(g.y > 0.820 ? vec3(0.92, 0.86, 0.74) : redC, 1.45);
   }
   /* the drum: its shell a turned cylinder laced with rope over gilt hoops,
      its skin in a hoop of its own, the two sticks laid across it */
-  else if (c.x > 0.0135 && c.x < 0.195) {
-    vec2 r = c - vec2(0.100, 0.0);
-    float ru = clamp(r.x/0.085, -1.0, 1.0), rl = kq*ru;
-    float rv = 0.42 + 0.95*smoothstep(-0.95, 0.35, rl)*(1.0 - 0.38*smoothstep(0.55, 1.0, rl));
-    float sag = 0.024*(1.0 - 0.6*ru*ru);   // a hoop bows toward you
-    float shell = max(abs(r.x) - 0.085, max(0.50 - r.y, r.y - 0.638));
-    float yy = r.y + sag;
+  else if (iR) {
+    float ru = g.x/0.085, rv = (0.44 + 0.92*sl)*(1.0 - 0.18*ru*ru);
+    float yy = g.y + 0.024*(1.0 - 0.6*ru*ru);   // a hoop bows toward you
+    d1 = max(gx - 0.085, g.y - 0.638);
     float ph = abs(fract(ru*(1.60 + 0.70*ru*ru) + 0.25) - 0.5)*2.0;
-    float zz = abs((0.622 - yy)/0.082 - ph)*0.016 - 0.0030;
-    vec4 R = vec4(0.74, 0.13, 0.085, rv*dep);
-    R = mix(R, vec4(0.90, 0.82, 0.62, rv*dep*1.25), wfIn(zz, px));
-    R = mix(R, vec4(gilt, rv*1.10*(0.75 + 0.55*step(0.6215, yy))), step(0.6135, yy));
-    R.rgb *= 1.0 - 0.55*mmInkP(yy - 0.6135, px, 1.0);
-    d1 = shell; c1 = R;
-    vec2 k = r - vec2(0.0, 0.640);
-    float hoop = wfEll(k, vec2(0.0865, 0.0255));
-    d2 = hoop; c2 = vec4(gilt, 1.15 + 0.85*smoothstep(-0.6, 0.7, rl) - 0.35*step(0.0, k.y));
-    vec4 V = vec4(0.94, 0.82, 0.60, 1.48 + 0.52*smoothstep(-0.7, 0.6, rl) - 0.36*smoothstep(0.004, 0.018, k.y));
-    e3 = vec4(k.x, k.y + 0.0012, 0.0775, 0.0200); c3 = V;
-    float t1, t2;
-    float s1 = wfSegT(k, vec2(-0.050, -0.006), vec2(0.066, 0.034), 0.0052, 0.0034, t1);
-    float s2 = wfSegT(k, vec2(0.040, -0.010), vec2(-0.052, 0.040), 0.0052, 0.0034, t2);
-    d5 = s2; c5 = vec4(0.62, 0.34, 0.15, 1.05);
-    d6 = s1; c6 = vec4(0.70, 0.40, 0.18, 1.35);
+    c1 = mix(vec4(0.74, 0.13, 0.085, rv*dep), vec4(0.90, 0.82, 0.62, rv*dep*1.25), wfIn(abs((0.622 - yy)/0.082 - ph)*0.016 - 0.0030, px));
+    if (yy > 0.6135) c1 = vec4(gilt, rv*(yy > 0.6215 ? 1.43 : 0.72));
+    vec2 k = g - vec2(0.0, 0.640);
+    d2 = wfEll(k, vec2(0.0865, 0.0255));
+    c2 = vec4(gilt, 1.15 + 0.85*sl - 0.35*step(0.0, k.y));
+    c3 = vec4(0.94, 0.82, 0.60, 1.48 + 0.52*sl - 0.36*smoothstep(0.004, 0.018, k.y));
+    float s1 = max(abs(k.y - 0.0112 - 0.345*k.x)*0.945 - 0.0043, abs(k.x - 0.008) - 0.058);
+    float s3 = max(abs(k.y - 0.0117 + 0.543*k.x)*0.879 - 0.0043, abs(k.x + 0.006) - 0.046);
+    d5 = min(s1, s3); c5 = s1 < s3 ? vec4(0.70, 0.40, 0.18, 1.35) : vec4(0.62, 0.34, 0.15, 1.05);
   }
   /* the ball: turned wood, its gores running to a pole tipped toward you */
-  else if (c.x > 0.195 && c.x < 0.390) {
-    vec2 e = (c - vec2(0.268, 0.574))/0.060;
-    float ez = sqrt(max(1.0 - dot(e, e), 0.0));
-    vec3 en = vec3(0.94*e.x + 0.34*e.y, 0.94*e.y - 0.34*e.x, ez);
-    en = vec3(en.x, 0.80*en.y - 0.60*ez, 0.80*ez + 0.60*en.y);
+  else {
+    vec3 en = vec3(0.94*pu.x + 0.34*pu.y, 0.75*pu.y - 0.27*pu.x - 0.60*bz, 0.80*bz + 0.56*pu.y - 0.20*pu.x);
     float gv = fract(atan(en.x, en.z)*0.95493);   // six gores
     vec3 gc = gv < 0.3333 ? vec3(0.86, 0.60, 0.17) : (gv < 0.6667 ? vec3(0.70, 0.14, 0.10) : vec3(0.20, 0.34, 0.68));
-    gc = mix(gc, vec3(0.92, 0.80, 0.56), step(abs(en.y), 0.13));
-    float el = dot(vec3(e, ez), vec3(0.52*kq, 0.72, 0.46));
-    float bv = 0.62 + 0.74*smoothstep(-0.05, 0.42, el) + 0.55*smoothstep(0.62, 0.90, el);
-    vec4 B = vec4(gc, bv);
-    B = mix(B, vec4(1.0, 0.95, 0.82, 2.1), smoothstep(0.17, 0.10, length(e - vec2(0.36*kq, 0.46))));
-    d1 = (length(e) - 1.0)*0.060; c1 = B;
+    if (abs(en.y) < 0.13) gc = vec3(0.92, 0.80, 0.56);
+    c1 = vec4(gc, 0.62 + 0.74*smoothstep(-0.05, 0.42, bt) + 0.65*smoothstep(0.62, 0.90, bt));
+    c1 = mix(c1, vec4(1.0, 0.95, 0.82, 2.1), smoothstep(0.17, 0.10, length(pu - vec2(0.36*kq, 0.46))));
+    d1 = (r1 - 1.0)*0.060;
   }
-  /* (a shade along the rim, inside: what stands behind it goes down into the box) */
   lay177(P, ink, d1, c1, px, 0.85);
   lay177(P, ink, d2, c2, px, 0.85);
-  lay177(P, ink, wfEll(e3.xy, e3.zw), c3, px, 0.65);
-  lay177(P, ink, wfEll(e4.xy, e4.zw), c4, px, 0.75);
-  lay177(P, ink, d5, c5, px, 0.80);
-  lay177(P, ink, d6, c6, px, 0.90);
-  lay177(P, ink, d7, c7, px, 0.90);
+  lay177(P, ink, (length(g3/e3.zw) - 1.0)*e3.w, c3, px, 0.60);
+  /* the head: its mouth or nose in its paint; then the eyes, and the layer
+     over it -- a fringe, a shako, a bow */
+  vec2 mo = vec2(gx, g.y - mouK.x);
+  float mdd = max(max(mo.x - mouK.y, abs(mo.y) - mouK.z), iB ? mo.x*0.80 - 0.6*(mo.y + 0.0195) : -1.0);
+  c4 = mix(c4, iD ? vec4(0.74, 0.12, 0.13, 1.15) : vec4(0.12, 0.06, 0.065, 1.0), wfIn(mdd, px));
+  lay177(P, ink, d4, c4, px, 0.75);
+  P = mix(P, vec4(0.06, 0.035, 0.045, 1.0), wfIn(le - eyeK.z, px));
+  float cat = wfIn(length(vec2(gx - 0.0040*kq*gs, g.y - 0.0045) - eyeK.xy) - 0.31*eyeK.z, px)*step(0.006, eyeK.z);
+  P = mix(P, vec4(1.0, 0.95, 0.84, 1.9), cat);
+  emit += vec3(0.24, 0.21, 0.16)*cat;
+  lay177(P, ink, d5, c5, px, 0.88);
   ink = max(ink, xi);
   P.w *= 1.0 - 0.35*smoothstep(0.566, 0.542, c.y)*step(c.x, 0.395);
   vec3 col = P.rgb;
@@ -52457,11 +52425,11 @@ float wfChest(vec2 q, float px, float seed, float kq, bool paint){
   {
     float tA, tF;
     float arm = wfSegT(c, vec2(-0.176, 0.590), vec2(-0.160, 0.514), 0.022, 0.018, tA);
-    float fore = min(wfSegT(c, vec2(-0.160, 0.512), vec2(-0.150, 0.464), 0.0135, 0.0105, tF), wfEll(c - vec2(-0.1485, 0.450), vec2(0.0145, 0.0175)));
-    float aS = smoothstep(-0.015, 0.015, kq*(c.x - mix(-0.176, -0.148, clamp((0.590 - c.y)/0.14, 0.0, 1.0))));
-    lay177(P, ink, fore, vec4(flesh, 1.00 + 0.80*aS), px, 0.85);
-    lay177(P, ink, arm, vec4(frock, 0.70 + 0.80*aS), px, 0.85);
-    lay177(P, ink, wfEll(c - vec2(-0.160, 0.514), vec2(0.0205, 0.0070)), vec4(0.92, 0.85, 0.72, 1.0 + 0.5*aS), px, 0.7);
+    float fore = min(wfSegT(c, vec2(-0.160, 0.512), vec2(-0.150, 0.464), 0.0135, 0.0105, tF), length(c - vec2(-0.1485, 0.450)) - 0.0160);
+    float aS = smoothstep(-0.015, 0.015, kq*(c.x + 0.148 + 0.2*max(c.y - 0.450, 0.0)));
+    float cuf = step(abs(c.y - 0.512), 0.0065);
+    vec3 aC = cuf > 0.5 ? vec3(0.92, 0.85, 0.72) : (arm < 0.0 ? frock : flesh);
+    lay177(P, ink, min(arm, fore), vec4(aC, (arm < 0.0 && cuf < 0.5 ? 0.70 : 1.00) + 0.80*aS), px, 0.85);
   }
   {
     /* (round 61 repair 84, the ward's own chest: under its lit lid and
