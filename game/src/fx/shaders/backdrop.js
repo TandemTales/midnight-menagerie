@@ -34512,6 +34512,21 @@ void main(){
      the judged parlour: its bottom centre averaged L 1.8 of 255) */
   if (uIsCeiling < 0.5)
     col += alb * vec3(1.00, 0.76, 0.50) * 0.95 * (1.0 - smoothstep(4.0, 12.0, vDepth));
+#if MM_CEIL == 0
+  /* ROUND 61 REPAIR 178 C: THE FLOOR BETWEEN THE LAMPS. 173's four judges: "a
+     black band across the gallery's middle floor". Its flags, their joints
+     and the runner were laid there and no lamp reached them. The hall's own
+     dusk does now: the stone a deep blue-violet, the wool its own brown and
+     red. It gives way wherever a lamp's light is, evenly, so it draws the
+     dark, no edge shows where a lamp gives out, and the pools are as they
+     were. The rooms with a square carpet, the gallery
+     and the stair: the parlour lays none. */
+  if (uRug.z > 0.01) {
+    vec3 dk178 = alb*mix(vec3(0.62, 0.70, 1.22), vec3(1.25, 0.98, 1.05), max(runner, rugCov))*smoothstep(6.0, 12.0, vDepth)*(1.0 + 1.8*smoothstep(14.0, 27.0, vDepth));
+    float lk = mmLum(col)*83.0;
+    col += dk178/(1.0 + lk*lk);
+  }
+#endif
 #else
   col *= mix(uNearFall > 0.0 ? uNearFall : 0.40, 1.0, smoothstep(2.0, 13.0, vDepth));    // foreground falls away
 #endif
