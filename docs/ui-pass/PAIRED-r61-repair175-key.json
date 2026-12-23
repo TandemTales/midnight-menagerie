@@ -1,0 +1,19 @@
+{
+ "source": "ev175 m0after (bf2f4d0e) / m0before (TIP 9d2d342a)",
+ "SURVEY-room-bathhouse-bathhouse": {
+  "new": "B",
+  "old": "A"
+ },
+ "SURVEY-room-bathhouse-pool": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-bathhouse-steam": {
+  "new": "A",
+  "old": "B"
+ },
+ "SURVEY-room-bathhouse-pipes": {
+  "new": "B",
+  "old": "A"
+ }
+}

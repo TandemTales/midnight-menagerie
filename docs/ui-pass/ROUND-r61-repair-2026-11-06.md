@@ -8022,3 +8022,26 @@ Budget: parlour wall 4249 -> 4201 slots, 43 -> 42 temps, link 1.029 and 0.920 in
 **The foyer is every round's control: its reference changes here.** From this merge on it is `D:/UILOOP/s22out/ev173/m0tip-foyer-parlor.png`.
 
 **Merged as `706fe22f`,** checked on that tip: parlor, gallery and stair as the branch drew them (0 px off by more than 8). link-queue 104 variants / 0 failures, room-mood 340/0, foyer 66/0, study-library 50/0, foyer-presentation exit 0, grounding PASS, steam-deck 6/0.
+
+## Repair 175: the bathhouse's linen in cut folds, and a copper bath under the sheet (16-0, by 36)
+
+Brief: `C:/UILOOP/s22/BRIEF-175.md`, from survey 57. From `9d2d342a`, 7 commits to `bf2f4d0e`; `shaders/backdrop.js` only (the bath hall's prop program, shape 32).
+- **A, the hung towels:** each fold was one cosine across the cloth, its bands stepped. Now a warm lit plane, a moon-blue plane and a plum or indigo valley opening down from the rail; the towel rolls over its rail; the fringe is drawn inside a smooth hem (155b's ragged one lost 0-4).
+- **B, the lump behind the left rack:** it was a bath wholly under a sheet; now a copper slipper bath on claw feet, half under a sheet in two swags. Another stands in the pool room.
+- **C, the folded stacks:** layers at the fold, no gaps, the band whole round it. **D, the towels over the tubs:** the same linen.
+
+Measured, TIP -> 175: every part's lit plane as light or lighter and warmer (left wide towel chroma .025 -> .039, right wide .014 -> .062), every mean up by 4 to 37 levels.
+
+**Short of the brief:** temps 41 against 38 (slots 8602 -> 7596); 12-48% of each part darker by more than 8, where a valley fell on what was light; about 15 px of ragged edge beside the sheet's tail, which the last commit's message says is mended and is not.
+
+Link: 0.82 of TIP (TIP against itself 0.94), five alternated rounds. **Both read over 12 s (about 18 -> 15 s) on the loaded machine:** faster than what it replaces, but no more paint on the bath prop until it is timed on a quiet one.
+
+**Paired blind, unprimed, four judges: 16-0, net margin 36** (hall 12, steam 9, pool 8, pipes 7). "One hand is better every time" (judge 1).
+
+**Named next, by all four:**
+- the tub towels' outlines stair-step against the lit copper, and they start below the rim instead of going over it.
+- the black floor under and behind the props: the pool's middle floor and right side, the hall's lower right, the pipes.
+- the sheet's top one flat plane, its swags sharp as cut paper. The dark back layer of a towel reads as a loose strip (judges 1, 2, 3).
+- the same pleat and two stripe colours on every piece (judges 1 and 2).
+
+**Merged as `4a51ec94`,** checked on that tip: foyer 0 px off the new reference, pool 0, steam 88, pipes 573 (two captures of one build differ by up to 762), hall 1,814. **The hall's is one stray spark:** a single hot pixel and its bloom on the wet tile at x 200-280, y 480-560, nothing on the linen. Such sparks land somewhere else in every capture of the wing, the build before included; judges 1-4 saw them in the pipes as "dead pixels". Worth tracing to its source (`C:/UILOOP/s22/sparks.py` lists them over a set of captures). link-queue 104 variants / 0 failures, room-mood 340/0, bathhouse 81/0, grounding PASS, steam-deck 6/0.
