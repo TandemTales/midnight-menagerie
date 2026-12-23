@@ -1859,6 +1859,37 @@ vec3 pfHearth173(vec3 col, vec2 f, vec3 ir, float p, vec3 t3){
   }
   return col;
 }
+/* THE HALL'S TWO DOORCASES, in the same stone (round 61 repair 173 E): d
+   across the opening, + away from the room's middle; a the opening's own
+   distance, so the archivolt is one curve at every pixel; sd the side of the
+   room. The relief that drew them was read out of 2x2 quads, which stepped
+   every slope. */
+vec3 pfDoor173(vec3 col, vec2 d, float a, float sd, vec3 ir, float p, vec3 t3){
+  vec2 v = vec2(d.x*sd, d.y);
+  float ax = abs(d.x);
+  float t173 = t3.x;
+  /* the archivolt, over the arch and down both jambs: a fillet, a hollow and
+     a bead, each lit where it turns to the lamps; between the pilasters and
+     clear of the keystone. Outside it the face's courses */
+  vec2 rq = vec2(v.x, max(d.y - 1.95, 0.0));
+  float nl = dot(rq, vec2(-0.45, 0.89))/max(length(rq), 1e-4);
+  float in1 = cv173(max(ax - 1.10, max(d.y - 3.02, 0.130*step(2.895, d.y) - ax)), p);
+  float jt = clamp(1.4 - (0.5 - abs(fract(d.y/0.42) - 0.5))*0.42/p, 0.0, 1.0);
+  float at = mix(1.10 + 0.34*nl, 0.48 - 0.22*nl, cv173(a - 0.108, p));
+  at = mix(at, 1.14 + 0.36*nl, cv173(a - 0.060, p));
+  t173 = mix(t173, mix(t173*(1.0 - 0.34*jt), at, cv173(a - 0.150, p)), in1);
+  /* THE PEDIMENT: the field set back, a carved roundel in it, and the two
+     raking cornices, each a lit fillet over a face over its own dark hollow,
+     cut by the slope's true distance */
+  float rk = (3.285 + (1.50 - ax)*0.34 - d.y)*0.9468;
+  float pc = clamp(rk/p + 0.5, 0.0, 1.0)*clamp((d.y - 3.285)/p + 0.5, 0.0, 1.0);
+  float side = v.x < 0.0 ? 1.0 : 0.84;                         // (the slope to the lamps, and the one away)
+  vec2 rv = vec2(v.x, d.y - 3.475);
+  float pr = length(rv);
+  float pt = mix(0.76, (1.14 + 2.6*dot(rv, vec2(-0.6, 0.8)))*(1.0 - 0.34*clamp(1.3 - abs(pr - 0.062)/p, 0.0, 1.0)), cv173(pr - 0.092, p));
+  pt = mix(mix(pt, 0.32, cv173(rk - 0.150, p)), side*mix(0.98, 1.42, cv173(rk - 0.040, p)), cv173(rk - 0.120, p));
+  return mix(col, ir*vec3(0.184, 0.143, 0.112)*mix(t173, pt, pc), max(t3.y, pc)*clamp(a/p + 0.5, 0.0, 1.0));
+}
 #endif
 
 #if MM_ROOMS == 1
@@ -1973,15 +2004,8 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
           abs(mmCircle(vec2(ax - 3.87, q.y - 6.62), 0.16))))*0.38;
   /* THE HALL'S TWO DOORS, one each side in a pilastered doorcase under a
      pediment, with a portrait hung over each. archSD cuts the openings. */
-  float dx = ax - uDoorX, adx = abs(dx);
-  float dpil = mmSolid(mmBox(vec2(adx - 1.20, q.y - 1.52), vec2(0.12, 1.50), 0.0));
-  s += dpil*0.48;
-  float dent = mmSolid(mmBox(vec2(dx, q.y - 3.16), vec2(1.42, 0.12), 0.01));
-  s += dent*0.80;
-  float dped = q.y - 3.28 - (1.42 - adx)*0.34;
-  float inPed = step(adx, 1.42)*step(3.27, q.y);
-  s += inPed*(1.0 - smoothstep(-0.015, 0.015, dped))*0.40;
-  s += inPed*(1.0 - smoothstep(0.035, 0.085, abs(dped + 0.03)))*0.50;
+  float dx = ax - uDoorX;
+  /* (round 61 repair 173 E: the doorcases are painted in main(), pfDoor173) */
   vec2 dp = vec2(dx, q.y - 5.05);
   s += sFrame(dp, vec2(0.64, 0.80), 0.11);
   float dcan = mmSolid(mmBox(dp, vec2(0.53, 0.69), 0.01));
@@ -1989,7 +2013,7 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   /* WHAT IT IS MADE OF: the chimneypiece and the doorcases dressed stone,
      the frames a little lighter than the wall, the canvases and the firebox
      dark */
-  float stoneM = max(terms, max(max(ent, ped), max(dpil, dent)));
+  float stoneM = max(terms, max(ent, ped));
   float canv = can + dcan;
   gTint = stoneM*0.95 + cart*0.5 - canv*0.55;
   /* AND WHO IS IN THEM (round 16 item 5). Three canvases in this subject and
@@ -16155,8 +16179,10 @@ float wallH(vec2 q, out float occ){
 #else
     float a = archSD(q);
 #endif
+#if !MM_P168   /* (round 61 repair 173 E: the parlour's archivolts and their openings' edges are drawn by this distance itself, pfDoor173) */
     h += (1.0 - smoothstep(0.0, 0.14, abs(a))) * 1.40;                       // arch moulding
     h -= smoothstep(0.02, -0.02, a) * 4.0;                                   // the opening
+#endif
 #if MM_R25W == 0 && MM_ROOMS < 2
     /* ROUND 61 REPAIR 169l C: THE ARCH RIMS DRAWN AS CURVES. 169k's judge 3:
        the arch mouldings "stair-step coarsely at this distance; give the
@@ -19698,7 +19724,11 @@ void main(){
 #else
     float a = archSD(q);
 #endif
+#if MM_P168
+    float inside = cv173(a, max(dq.x, dq.y));   // (173 E: a pixel's edge)
+#else
     float inside = smoothstep(0.02, -0.06, a);
+#endif
     /* A DOORWAY IS A HOLE. The old fill painted uOpenGlow over the whole
        opening at uGain*1.15, which put a flat slab of saturated cyan in the
        middle of the Foyer's far wall -- the loudest and least painted thing in
@@ -19734,7 +19764,7 @@ void main(){
        Lift only: nothing beyond is darker than the void it replaces was
        at that pixel (its light held over the void's own), so its darkest
        is where it was. Arithmetic; no new variant, no texture. */
-    vec3 wl168 = col;   // (the wall's own light here, before the opening takes it)
+    vec3 wl168 = ir173*alb*0.55;   // (173 E: the wall's own light here, before the opening takes it)
     float xo168 = abs(q.x - uSize.x*0.5 - uSubjX) - uDoorX;   // across the opening, + away from the room's centre
     float pa168 = max(dq.x, dq.y);
     vec2 fp168 = vec2(xo168 + 0.18, (q.y - 2.20)*1.05 + 0.25);   // (the far arris's own point, from its springing line)
@@ -20103,7 +20133,16 @@ void main(){
     vec2 cq173 = vec2(q.x - uSize.x*0.5 - uSubjX, q.y);
     float pm173 = max(dq.x, dq.y);
     vec3 cw173 = col;
-    if (abs(cq173.x) < 2.90 && q.y < 3.60) col = pfHearth173(col, cq173/1.25, ir173, pm173/1.25, st173(cq173/1.25, 0, pm173/1.25));
+    /* (the hearth's frame or the doorcase's, and the stone's members read
+       once for whichever of the two is here: the link) */
+    bool dr173 = abs(cq173.x) > 3.60;
+    vec2 dv173 = vec2(abs(cq173.x) - uDoorX, q.y);
+    float sd173 = cq173.x < 0.0 ? -1.0 : 1.0;
+    if (q.y < 3.90 && (dr173 ? abs(dv173.x) < 1.60 : abs(cq173.x) < 2.90)) {
+      vec3 t3 = st173(dr173 ? vec2(dv173.x*sd173, q.y) : cq173/1.25, dr173 ? 12 : 0, dr173 ? pm173 : pm173/1.25);
+      if (dr173) col = pfDoor173(col, dv173, gA168, sd173, ir173, pm173, t3);
+      else col = pfHearth173(col, cq173/1.25, ir173, pm173/1.25, t3);
+    }
     if (col != cw173) { gInk = 0.0; gPen = 1.0; }   // (what is painted here takes no line of the wall's behind it)
   }
 #endif
