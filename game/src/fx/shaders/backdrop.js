@@ -1656,6 +1656,35 @@ float sSegD(vec2 p, vec2 a, vec2 b){
 float cv173(float d, float p){ return clamp(0.5 - d/p, 0.0, 1.0); }
 float bx173(vec2 v, vec2 b){ v = abs(v) - b; return max(v.x, v.y); }
 float sg173(vec2 v, vec2 a, vec2 b, out float t){ v -= a; b -= a; t = clamp(dot(v, b)/dot(b, b), 0.0, 1.0); return length(v - b*t); }
+/* the stone's squared members, in the order they are laid: x (from the
+   middle one of a pair, w its distance out; 0 for one on the axis), y, half
+   width, half height; and each one's light. 0-11 the chimneypiece, in f;
+   12-19 a doorcase, in metres. One loop, read by index: the compiler keeps
+   it as written, so a member costs a line of constants */
+const vec4 SB173[20] = vec4[20](
+  vec4(0.0, 0.845, 1.500, 0.745), vec4(1.26, 0.840, 0.205, 0.720), vec4(1.26, 0.215, 0.265, 0.112), vec4(1.26, 0.352, 0.232, 0.028),
+  vec4(1.26, 1.415, 0.232, 0.026), vec4(1.26, 1.520, 0.275, 0.070), vec4(0.0, 1.738, 1.720, 0.148), vec4(0.0, 1.738, 0.560, 0.122),
+  vec4(0.0, 1.875, 1.800, 0.034), vec4(0.0, 1.930, 1.930, 0.026), vec4(0.0, 1.997, 2.020, 0.047), vec4(0.0, 0.052, 2.200, 0.052),
+  vec4(0.0, 1.540, 1.330, 1.540), vec4(1.215, 1.500, 0.115, 1.460), vec4(1.215, 1.620, 0.058, 1.020), vec4(1.215, 0.200, 0.150, 0.200),
+  vec4(1.215, 2.930, 0.150, 0.085), vec4(0.0, 3.150, 1.400, 0.130), vec4(0.0, 3.245, 1.460, 0.040), vec4(0.0, 3.060, 0.130, 0.165));
+const float ST173[20] = float[20](0.84, 1.02, 0.98, 1.12, 1.10, 1.04, 0.92, 1.08, 0.46, 0.62, 1.04, 0.90,
+  0.80, 1.00, 0.80, 0.98, 1.08, 0.94, 1.14, 1.12);
+/* x the light of the stone there, y its cover. A squared block has a pixel
+   and a half of lit arris to the left and along the top, of shade to the
+   right and under; the doorcase's sunk panel (14) the other way about */
+vec3 st173(vec2 v, int i0, float p){
+  vec3 r = vec3(1.0, 0.0, 0.0);
+  int n = 12 - i0/3 + int(min(uGain, 0.0));
+  for (int i = 0; i < n; i++) {
+    vec4 B = SB173[i0 + i];
+    vec2 u = vec2(v.x - B.x*(v.x < 0.0 ? -1.0 : 1.0), v.y - B.y), e = (B.zw - abs(u))/p, n1 = clamp(1.9 - e, 0.0, 1.0);
+    if (i0 + i == 14) u = -u;
+    float l = max(step(u.x, 0.0)*n1.x, step(0.0, u.y)*n1.y), s = max(step(0.0, u.x)*n1.x, step(u.y, 0.0)*n1.y);
+    float c = clamp(min(e.x, e.y) + 0.5, 0.0, 1.0);
+    r.x = mix(r.x, ST173[i0 + i]*(1.0 + 0.42*l - 0.60*s*(1.0 - l)), c); r.y = max(r.y, c);
+  }
+  return r;
+}
 /* the three logs' ends; the flames' ranks -- pitch, height, seed, shift --
    and each one's edge and its heart */
 const vec4 LG173[3] = vec4[3](vec4(-0.52, 0.300, 0.40, 0.255), vec4(-0.36, 0.245, 0.54, 0.315), vec4(-0.30, 0.420, 0.33, 0.385));
@@ -1672,8 +1701,33 @@ vec2 fl173(vec2 v, float pit, float ht, float sd, float p){
   float w = pit*(0.30 + 0.14*h2)*(0.42 + 1.9*tk*(1.0 - tk))*sqrt(max(1.0 - tk, 0.0))*1.25;
   return vec2(cv173(abs(x) - w, p)*step(0.0, v.y)*step(v.y, tp), clamp(1.0 - abs(x)/max(w, 1e-4), 0.0, 1.0)*(1.0 - tk));
 }
-vec3 pfHearth173(vec3 col, vec2 f, vec3 ir, float p){
+vec3 pfHearth173(vec3 col, vec2 f, vec3 ir, float p, vec3 t3){
   float ax = abs(f.x), sg = f.x < 0.0 ? -1.0 : 1.0;
+  /* THE STONE: a pale limestone, cooler and lighter than the brown wall it
+     stands on (st173), carved */
+  float t173 = t3.x, jx = (ax - 1.26)*sg;
+  /* seven voussoirs over the fire, cut to a middle point; the frieze's joints */
+  float vs = f.x*(1.0 - 0.55*(f.y - 1.50))/0.295 + 0.5, vf = 0.5 - abs(fract(vs) - 0.5);
+  t173 *= 1.0 + step(1.424, f.y)*step(f.y, 1.590)*step(ax, 0.985)*(0.16*(mmHash11(floor(vs) + 5.0) - 0.4) - 0.42*clamp(1.4 - vf*0.295/p, 0.0, 1.0));
+  t173 *= 1.0 - 0.34*step(1.60, f.y)*step(f.y, 1.84)*clamp(1.4 - abs(ax - 0.80)/p, 0.0, 1.0);
+  /* three flutes in each jamb, their far sides to the light */
+  float w = fract(jx/0.112 + 0.5) - 0.5;
+  t173 *= mix(1.0, 0.50 + 0.72*smoothstep(-0.36, 0.34, w), cv173(max(bx173(vec2(jx, f.y - 0.85), vec2(0.168, 0.50)), (abs(w) - 0.36)*0.112), p));
+  /* a patera over each jamb: a flower of eight leaves round a boss */
+  vec2 oq = vec2(jx, f.y - 1.738);
+  float pr = length(oq), lf = max(abs(oq.x*oq.y)*2.0, abs(oq.x*oq.x - oq.y*oq.y))/max(pr*pr, 1e-5);   // (1 along eight ways out, 0.71 between them)
+  t173 = mix(t173, (1.16 + 7.5*dot(oq, vec2(-0.6, 0.8)))*mix(1.0, 0.62 + 0.48*smoothstep(0.76, 0.92, lf), step(0.030, pr)*step(pr, 0.080)), cv173(pr - 0.105, p));
+  /* on the tablet an oval cartouche between two swags, over their own hollow */
+  oq.x = f.x;
+  float od = (length(oq/vec2(0.135, 0.092)) - 1.0)*0.100, sx = (ax - 0.335)/0.165, sy = oq.y - 0.037 + 0.075*(1.0 - sx*sx);
+  float sw = max(abs(sy) - 0.030*(1.15 - 0.5*sx*sx), (abs(sx) - 1.0)*0.165);
+  t173 = mix(mix(t173, 0.50, 0.90*cv173(min(od, sw) - 0.012, p)), 1.32 + 11.0*sy, cv173(sw, p));
+  t173 = mix(t173, (1.28 + 2.4*dot(oq, vec2(-0.5, 1.0)))*(1.0 - 0.32*clamp(1.3 - abs(od + 0.030)/p, 0.0, 1.0)), cv173(od, p));
+  /* the dentils in the shelf's shadow, and chips along the shelf's arris */
+  float dn = abs(fract(f.x/0.115) - 0.5)*0.115;
+  t173 = mix(t173, 1.14, cv173(max(bx173(vec2(dn, f.y - 1.879), vec2(0.036, 0.026)), ax - 1.78), p));
+  t173 += cv173(ax - 2.02, p)*clamp(1.8 - abs(2.050 - f.y)/p, 0.0, 1.0)*(0.34 - 0.62*step(0.90, mmHash11(floor(f.x/0.075) + 40.0)));
+  col = mix(col, ir*vec3(0.184, 0.143, 0.112)*t173, t3.y);
   /* THE FIREBOX, cut in the stone: 2.06 x 1.33, its two cheeks splayed in to
      a back wall, all of it sooted brick. The fire's own light finds the
      brick low down and near it; by the lintel it is the deepest dark in the
@@ -1819,35 +1873,13 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   float s = 0.0;
   float cpx = max(max(abs(dFdx(q.x)), abs(dFdy(q.y)))*0.85, 0.010);
   float top = uCeil - 0.28;
-  /* THE BREAST, panelled above the overmantel, and the hearth slab at its foot */
+  /* THE BREAST, panelled above the overmantel */
   float br = mmSolid(mmBox(vec2(cx, q.y - top*0.5), vec2(2.75, top*0.5), 0.0));
   s += br*0.22;
   s -= br*mmSolid(mmBox(vec2(cx, q.y - (top + 7.45)*0.5),
                         vec2(2.05, max((top - 7.45)*0.5 - 0.20, 0.01)), 0.03))*0.22;
-  s += mmBand(q.y, 0.0, 0.13)*step(ax, 2.70)*0.55;
-  /* THE CHIMNEYPIECE ITSELF, drawn in f -- q at 1/1.25 -- so every member
-     below the shelf is authored at a domestic chimneypiece's size and comes
-     out at a hall's: jambs 0.58 m wide, a 2.58 x 1.65 m opening, the shelf at
-     2.55 m. Each jamb is a sunk panel on a plinth block under a console. */
-  vec2 f = vec2(cx, q.y)/1.25;
-  float fax = abs(f.x);
-  float jx = fax - 1.26;
-  float jamb = mmSolid(mmBox(vec2(jx, f.y - 0.84), vec2(0.23, 0.74), 0.0));
-  s += jamb*0.62;
-  s -= mmSolid(mmBox(vec2(jx, f.y - 0.88), vec2(0.11, 0.48), 0.01))*0.24;
-  s += mmSolid(mmBox(vec2(jx, f.y - 0.21), vec2(0.27, 0.10), 0.01))*0.30;
-  s += mmSolid(mmBox(vec2(jx, f.y - 1.49), vec2(0.28, 0.10), 0.01))*0.34;
-  /* (round 61 repair 173 B: the opening, its fireback, its dogs and the fire
-     are painted in main(), pfHearth173, and no longer relief on the wall's
-     own colour) */
-  /* THE FRIEZE with a tablet at its centre, and the MANTEL SHELF oversailing
-     both jambs on its bed mould */
-  float fz = mmSolid(mmBox(vec2(f.x, f.y - 1.74), vec2(1.72, 0.15), 0.0));
-  s += fz*0.46;
-  s += mmSolid(mmBox(vec2(f.x, f.y - 1.74), vec2(0.42, 0.10), 0.05))*0.30;
-  float shelf = mmSolid(mmBox(vec2(f.x, f.y - 1.97), vec2(2.02, 0.07), 0.01));
-  s += shelf*1.00;
-  s += mmBand(f.y, 1.875, 1.90)*step(fax, 1.86)*0.45;
+  /* (round 61 repair 173 C: the hearthstone, the jambs, the frieze and the
+     shelf are painted in main(), pfHearth173) */
   /* (round 61 repair 173 D: what stands on it is painted in main(),
      pfHearth173: relief alone, each thing was its outline and the wall) */
   /* THE OVERMANTEL, in u -- q lifted to the new shelf: a portrait in a heavy
@@ -1957,7 +1989,7 @@ float subjChimney(vec2 q, float cx, float ax, out float occ){
   /* WHAT IT IS MADE OF: the chimneypiece and the doorcases dressed stone,
      the frames a little lighter than the wall, the canvases and the firebox
      dark */
-  float stoneM = max(max(max(jamb, fz), max(shelf, terms)), max(max(ent, ped), max(dpil, dent)));
+  float stoneM = max(terms, max(max(ent, ped), max(dpil, dent)));
   float canv = can + dcan;
   gTint = stoneM*0.95 + cart*0.5 - canv*0.55;
   /* AND WHO IS IN THEM (round 16 item 5). Three canvases in this subject and
@@ -20071,7 +20103,7 @@ void main(){
     vec2 cq173 = vec2(q.x - uSize.x*0.5 - uSubjX, q.y);
     float pm173 = max(dq.x, dq.y);
     vec3 cw173 = col;
-    if (abs(cq173.x) < 2.90 && q.y < 3.60) col = pfHearth173(col, cq173/1.25, ir173, pm173/1.25);
+    if (abs(cq173.x) < 2.90 && q.y < 3.60) col = pfHearth173(col, cq173/1.25, ir173, pm173/1.25, st173(cq173/1.25, 0, pm173/1.25));
     if (col != cw173) { gInk = 0.0; gPen = 1.0; }   // (what is painted here takes no line of the wall's behind it)
   }
 #endif
