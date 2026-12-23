@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 401,
-   "fh": 390,
+   "fw": 436,
+   "fh": 357,
    "anchor": [
-    192,
-    374
+    205.76897689768978,
+    349.08266129032256
    ],
-   "unit": 315.04651162790697,
+   "unit": 340.445564516129,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_deadFountain_attack.png",
-   "sha1": "c514ce9b9ad6d3f7"
+   "source": "attack.webp",
+   "sha1": "0a7e6e77427e4c12"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 394,
-   "fh": 389,
+   "fw": 411,
+   "fh": 355,
    "anchor": [
-    189,
-    374
+    205.5,
+    347.09514170040484
    ],
-   "unit": 315.04651162790697,
+   "unit": 339.9089068825911,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_deadFountain_cast.png",
-   "sha1": "378251068e619377"
+   "scale": 0.998424,
+   "source": "cast.webp",
+   "sha1": "81e4d35667063227"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 381,
-   "fh": 331,
+   "fw": 421,
+   "fh": 368,
    "anchor": [
-    193,
-    320
+    215.52901023890786,
+    360.09375
    ],
-   "unit": 315.04651162790697,
+   "unit": 339.96875,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_deadFountain_defeat.png",
-   "sha1": "c990bc8a855cf1ef"
+   "scale": 0.998599,
+   "source": "defeat.webp",
+   "sha1": "80ec63c4d20eeade"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 378,
-   "fh": 325,
+   "fw": 411,
+   "fh": 365,
    "anchor": [
-    189,
-    320
+    205.5,
+    357.09645669291336
    ],
-   "unit": 315.04651162790697,
+   "unit": 339.8523622047244,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_deadFountain_hurt.png",
-   "sha1": "ea769d26cbf70887"
+   "scale": 0.998258,
+   "source": "hurt.webp",
+   "sha1": "3f59a772c43568a6"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 380,
-   "fh": 331,
+   "fw": 411,
+   "fh": 357,
    "anchor": [
-    189,
-    326
+    205.5,
+    349.08266129032256
    ],
-   "unit": 315.04651162790697,
+   "unit": 340.445564516129,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_deadFountain_idle.png",
-   "sha1": "368ec3a90abead0c"
+   "source": "idle.webp",
+   "sha1": "1d493830fcf3046e"
   }
  },
  "scale": 1.0,
- "unit": 315.04651162790697,
+ "unit": 340.445564516129,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1211
 }

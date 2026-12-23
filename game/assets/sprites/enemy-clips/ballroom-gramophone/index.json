@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 345,
-   "fh": 418,
+   "fw": 277,
+   "fh": 352,
    "anchor": [
-    172,
-    390
+    137.88444444444445,
+    345.84615384615387
    ],
-   "unit": 367.67441860465124,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_ballroomGramophone_attack.png",
-   "sha1": "2d3b0fea5889d44c"
+   "source": "attack.webp",
+   "sha1": "798d9b9b76b449f5"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 323,
-   "fh": 412,
+   "fw": 277,
+   "fh": 352,
    "anchor": [
-    156,
-    389
+    137.88444444444445,
+    345.84615384615387
    ],
-   "unit": 367.67441860465124,
+   "unit": 339.6923076923077,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_ballroomGramophone_cast.png",
-   "sha1": "bf2995c8a73c86ec"
+   "source": "cast.webp",
+   "sha1": "78a02a58fbdac5bd"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 296,
-   "fh": 387,
+   "fw": 286,
+   "fh": 362,
    "anchor": [
-    148,
-    372
+    146.69827586206895,
+    355.84353741496597
    ],
-   "unit": 367.67441860465124,
+   "unit": 339.83673469387753,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_ballroomGramophone_defeat.png",
-   "sha1": "322201b313e50a72"
+   "scale": 1.000425,
+   "source": "defeat.webp",
+   "sha1": "bd3ee141ec2599a2"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 299,
-   "fh": 380,
+   "fw": 278,
+   "fh": 355,
    "anchor": [
-    150,
-    374
+    139,
+    348.83680555555554
    ],
-   "unit": 367.67441860465124,
+   "unit": 340.2083333333333,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_ballroomGramophone_hurt.png",
-   "sha1": "30ba18c841f78fa2"
+   "scale": 1.001519,
+   "source": "hurt.webp",
+   "sha1": "bc3808602f403721"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 301,
-   "fh": 383,
+   "fw": 277,
+   "fh": 352,
    "anchor": [
-    149,
-    375
+    137.88444444444445,
+    345.84615384615387
    ],
-   "unit": 367.67441860465124,
+   "unit": 339.6923076923077,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_ballroomGramophone_idle.png",
-   "sha1": "25e480e716139d16"
+   "source": "idle.webp",
+   "sha1": "1762df57a0eaf0ca"
   }
  },
  "scale": 1.0,
- "unit": 367.67441860465124,
+ "unit": 339.6923076923077,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1011
 }

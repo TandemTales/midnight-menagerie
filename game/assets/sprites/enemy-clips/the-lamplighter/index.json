@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 501,
-   "fh": 360,
+   "fw": 380,
+   "fh": 353,
    "anchor": [
-    311,
-    355
+    190,
+    346.78521126760563
    ],
-   "unit": 340.2790697674419,
+   "unit": 339.94894366197184,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_lamplighter_attack.png",
-   "sha1": "4587558cfb9fc162"
+   "source": "attack.webp",
+   "sha1": "3eb8d11702eef9c2"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 490,
-   "fh": 357,
+   "fw": 382,
+   "fh": 384,
    "anchor": [
-    274,
-    352
+    191.62214983713355,
+    377.7864077669903
    ],
-   "unit": 340.2790697674419,
+   "unit": 339.88349514563106,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_lamplighter_cast.png",
-   "sha1": "842119bbb2d5a0cb"
+   "scale": 0.999807,
+   "source": "cast.webp",
+   "sha1": "bff1337151d9a7fa"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 520,
-   "fh": 373,
+   "fw": 450,
+   "fh": 420,
    "anchor": [
-    312,
-    367
+    217.5414364640884,
+    407.5739644970414
    ],
-   "unit": 340.2790697674419,
+   "unit": 339.85207100591714,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_lamplighter_defeat.png",
-   "sha1": "b353d4920df5b45e"
+   "scale": 0.999715,
+   "source": "defeat.webp",
+   "sha1": "a60d4ba5fbc7d110"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 404,
-   "fh": 373,
+   "fw": 407,
+   "fh": 363,
    "anchor": [
-    193,
-    368
+    212.8348623853211,
+    356.7842465753425
    ],
-   "unit": 340.2790697674419,
+   "unit": 340.0017123287671,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_lamplighter_hurt.png",
-   "sha1": "591190542afe5b2b"
+   "scale": 1.000155,
+   "source": "hurt.webp",
+   "sha1": "980181d7801fad90"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 405,
-   "fh": 355,
+   "fw": 380,
+   "fh": 353,
    "anchor": [
-    200,
-    350
+    190,
+    346.78521126760563
    ],
-   "unit": 340.2790697674419,
+   "unit": 339.94894366197184,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_lamplighter_idle.png",
-   "sha1": "6719f3b523ca3b6e"
+   "source": "idle.webp",
+   "sha1": "80abc3747a62ee30"
   }
  },
  "scale": 1.0,
- "unit": 340.2790697674419,
+ "unit": 339.94894366197184,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 911
 }

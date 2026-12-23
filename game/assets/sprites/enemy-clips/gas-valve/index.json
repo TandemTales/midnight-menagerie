@@ -5,80 +5,81 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 251,
-   "fh": 297,
+   "fw": 219,
+   "fh": 266,
    "anchor": [
-    138,
-    292
+    109.5,
+    261.34965034965035
    ],
-   "unit": 258.97872340425533,
+   "unit": 256.23426573426576,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasValve_attack.png",
-   "sha1": "0e46f7802d7cc843"
+   "source": "attack.webp",
+   "sha1": "0e191143ab0308e1"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 332,
-   "fh": 282,
+   "fw": 240,
+   "fh": 326,
    "anchor": [
-    213,
-    277
+    128.37209302325581,
+    287.92022792022794
    ],
-   "unit": 258.97872340425533,
+   "unit": 255.87749287749287,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_gasValve_defeat.png",
-   "sha1": "00e6f5d2c7b92fb8"
+   "scale": 0.998608,
+   "source": "defeat.webp",
+   "sha1": "cc807b41b6a59bbb"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 235,
-   "fh": 283,
+   "fw": 219,
+   "fh": 266,
    "anchor": [
-    115,
-    278
+    109.5,
+    261.34965034965035
    ],
-   "unit": 258.97872340425533,
+   "unit": 256.23426573426576,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasValve_hurt.png",
-   "sha1": "eeb201b24ceac045"
+   "source": "hurt.webp",
+   "sha1": "7a0cb96d10bdded3"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 229,
-   "fh": 278,
+   "fw": 219,
+   "fh": 266,
    "anchor": [
-    115,
-    273
+    109.5,
+    261.34965034965035
    ],
-   "unit": 258.97872340425533,
+   "unit": 256.23426573426576,
    "loop": true,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_gasValve_idle.png",
-   "sha1": "df30f4210fffd9e8"
+   "source": "idle.webp",
+   "sha1": "8ff9e69c8d2bf75b"
   }
  },
  "scale": 1.0,
- "unit": 258.97872340425533,
+ "unit": 256.23426573426576,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 905
 }

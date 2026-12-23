@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 387,
-   "fh": 233,
+   "fw": 512,
+   "fh": 310,
    "anchor": [
-    181,
-    217
+    256,
+    301.04046242774564
    ],
-   "unit": 196.09302325581393,
+   "unit": 274.16184971098266,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_librariansDesk_attack.png",
-   "sha1": "8b733518ec24f51b"
+   "source": "attack.webp",
+   "sha1": "9c59e95628082f5a"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 384,
-   "fh": 233,
+   "fw": 512,
+   "fh": 292,
    "anchor": [
-    182,
-    217
+    256,
+    283.04294478527606
    ],
-   "unit": 196.09302325581393,
+   "unit": 274.0858895705521,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_librariansDesk_cast.png",
-   "sha1": "e0afb2e5e6e9fc22"
+   "scale": 0.999723,
+   "source": "cast.webp",
+   "sha1": "dbda79b07e261ec6"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 367,
-   "fh": 217,
+   "fw": 638,
+   "fh": 398,
    "anchor": [
-    181,
-    202
+    320.11149825783974,
+    384.659217877095
    ],
-   "unit": 196.09302325581393,
+   "unit": 340.1899441340782,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_librariansDesk_defeat.png",
-   "sha1": "4211628cc02b3be0"
+   "scale": 1.240836,
+   "source": "defeat.webp",
+   "sha1": "b261252482f272d0"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 364,
-   "fh": 215,
+   "fw": 512,
+   "fh": 290,
    "anchor": [
-    177,
-    202
+    254.2344827586207,
+    279.390243902439
    ],
-   "unit": 196.09302325581393,
+   "unit": 270.5487804878049,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_librariansDesk_hurt.png",
-   "sha1": "f1a2dfdbb421c45b"
+   "scale": 0.986821,
+   "source": "hurt.webp",
+   "sha1": "ec8e083e9106b66c"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 367,
-   "fh": 212,
+   "fw": 512,
+   "fh": 291,
    "anchor": [
-    178,
-    205
+    255.10801393728224,
+    282.07361963190186
    ],
-   "unit": 196.09302325581393,
+   "unit": 273.14723926380367,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_librariansDesk_idle.png",
-   "sha1": "c9ae7a8351c3024f"
+   "scale": 0.996299,
+   "source": "idle.webp",
+   "sha1": "b11ff4f7692b2e3b"
   }
  },
  "scale": 1.0,
- "unit": 196.09302325581393,
+ "unit": 274.16184971098266,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 711
 }

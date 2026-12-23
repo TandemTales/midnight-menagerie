@@ -5,99 +5,100 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 381,
-   "fh": 342,
+   "fw": 400,
+   "fh": 358,
    "anchor": [
-    183,
-    329
+    200,
+    347.51171875
    ],
-   "unit": 307.1162790697674,
+   "unit": 339.8203125,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_watcher_attack.png",
-   "sha1": "8b310fd155fc6532"
+   "source": "attack.webp",
+   "sha1": "4d38867e4da3ecd9"
   },
   "cast": {
    "file": "cast.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 377,
-   "fh": 343,
+   "fw": 400,
+   "fh": 358,
    "anchor": [
-    183,
-    328
+    200,
+    347.51171875
    ],
-   "unit": 307.1162790697674,
+   "unit": 339.8203125,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_watcher_cast.png",
-   "sha1": "e721c6d1ff04f051"
+   "source": "cast.webp",
+   "sha1": "23a5c2c4a777219e"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 360,
-   "fh": 321,
+   "fw": 400,
+   "fh": 376,
    "anchor": [
-    180,
-    312
+    200,
+    347.3457249070632
    ],
-   "unit": 307.1162790697674,
+   "unit": 339.65799256505574,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_watcher_defeat.png",
-   "sha1": "d283b26d99422f4e"
+   "scale": 0.999522,
+   "source": "defeat.webp",
+   "sha1": "c150b5edcbcb49b0"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 360,
-   "fh": 318,
+   "fw": 400,
+   "fh": 355,
    "anchor": [
-    180,
-    312
+    200,
+    347.31299212598424
    ],
-   "unit": 307.1162790697674,
+   "unit": 339.62598425196853,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_watcher_hurt.png",
-   "sha1": "bd8ab5437f78380a"
+   "scale": 0.999428,
+   "source": "hurt.webp",
+   "sha1": "7b5d43b0842f183c"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 363,
-   "fh": 323,
+   "fw": 400,
+   "fh": 355,
    "anchor": [
-    180,
-    316
+    200,
+    347.31299212598424
    ],
-   "unit": 307.1162790697674,
+   "unit": 339.62598425196853,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_watcher_idle.png",
-   "sha1": "671ac047f2aee4b9"
+   "scale": 0.999428,
+   "source": "idle.webp",
+   "sha1": "9d811b0f422ef948"
   }
  },
  "scale": 1.0,
- "unit": 307.1162790697674,
+ "unit": 339.8203125,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 811
 }

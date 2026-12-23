@@ -4235,6 +4235,9 @@ export class Atmosphere {
              the floor under it. */
           const en = pal || el.classList.contains('pr-shadow') ? null : el.closest('.cb-enemy');
           const fly = !!en && en.dataset.body === 'floating';
+          // a ghost fading out of its own defeat (ui/enemy.js, _tickClip)
+          const ground = en?.dataset.ground === undefined ? 1 : Number(en.dataset.ground);
+          if (ground <= 0.02) continue;
           if (en && !fly) {
             const st = en.querySelector('.cb-enemy__stage')?.getBoundingClientRect();
             if (st && st.height > 4) sy = Math.min(sy, st.bottom - st.height * 0.026);
@@ -4251,7 +4254,7 @@ export class Atmosphere {
              Moth, the grafted treatment): a clear dark ellipse under it */
           const w = pal ? r.width * 0.80
                         : r.width * (el.classList.contains('pr-shadow') ? 0.74 : fly ? 0.90 : 0.50);
-          list.push({ x, z, r: Math.max(0.12, Math.min(pal ? 0.6 : 1.4, w * 0.5 * mpp)), s: pal ? 0.70 : fly ? 0.95 : 0.85, fly });
+          list.push({ x, z, r: Math.max(0.12, Math.min(pal ? 0.6 : 1.4, w * 0.5 * mpp)), s: (pal ? 0.70 : fly ? 0.95 : 0.85) * ground, fly });
         }
       }
     }

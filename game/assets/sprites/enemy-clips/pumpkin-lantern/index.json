@@ -5,80 +5,81 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 287,
-   "fh": 351,
+   "fw": 295,
+   "fh": 267,
    "anchor": [
-    167,
-    346
+    161.41509433962264,
+    261.4375
    ],
-   "unit": 258.97872340425533,
+   "unit": 255.875,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_pumpkinLantern_attack.png",
-   "sha1": "3c63e3eb28c6f77e"
+   "source": "attack.webp",
+   "sha1": "431d63d99fb5ac05"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 337,
-   "fh": 269,
+   "fw": 241,
+   "fh": 301,
    "anchor": [
-    118,
-    264
+    121.42692307692307,
+    295.4259259259259
    ],
-   "unit": 258.97872340425533,
+   "unit": 256.4074074074074,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_pumpkinLantern_defeat.png",
-   "sha1": "52bbf6069a6a45b0"
+   "scale": 1.002081,
+   "source": "defeat.webp",
+   "sha1": "c3934c675d7d0e9f"
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 259,
-   "fh": 272,
+   "fw": 246,
+   "fh": 271,
    "anchor": [
-    123,
-    267
+    122.53584905660378,
+    260.791095890411
    ],
-   "unit": 258.97872340425533,
+   "unit": 256.1506849315069,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_pumpkinLantern_hurt.png",
-   "sha1": "07635377d67365c2"
+   "scale": 1.001077,
+   "source": "hurt.webp",
+   "sha1": "c62631563f19b76a"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 261,
-   "fh": 277,
+   "fw": 236,
+   "fh": 265,
    "anchor": [
-    127,
-    272
+    118,
+    260.36713286713285
    ],
-   "unit": 258.97872340425533,
+   "unit": 255.73426573426573,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_pumpkinLantern_idle.png",
-   "sha1": "233dc4c9e3dc052d"
+   "scale": 0.99945,
+   "source": "idle.webp",
+   "sha1": "276686fd79abfc50"
   }
  },
  "scale": 1.0,
- "unit": 258.97872340425533,
+ "unit": 255.875,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1601
 }

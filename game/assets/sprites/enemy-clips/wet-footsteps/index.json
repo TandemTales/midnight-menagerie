@@ -5,80 +5,82 @@
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 294,
-   "fh": 252,
+   "fw": 340,
+   "fh": 273,
    "anchor": [
-    155,
-    229
+    170,
+    265.85
    ],
-   "unit": 204,
+   "unit": 256.1,
    "loop": false,
    "hold": false,
    "fps": 30,
    "scale": 1.0,
-   "source": "SS_wetFootsteps_attack.png",
-   "sha1": "95f09e5566faf382"
+   "source": "attack.webp",
+   "sha1": "8922b7ef7a9616e1"
   },
   "defeat": {
    "file": "defeat.webp",
    "frames": 36,
    "cols": 6,
    "rows": 6,
-   "fw": 297,
-   "fh": 238,
+   "fw": 347,
+   "fh": 344,
    "anchor": [
-    134,
-    229
+    171.5505617977528,
+    300.5132075471698
    ],
-   "unit": 204,
+   "unit": 255.72830188679245,
    "loop": false,
    "hold": true,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_wetFootsteps_defeat.png",
-   "sha1": "873acd3efa698d7a"
+   "scale": 0.998549,
+   "source": "defeat.webp",
+   "sha1": "f54864a7e81cc2ee",
+   "gone": 27
   },
   "hurt": {
    "file": "hurt.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 300,
-   "fh": 222,
+   "fw": 340,
+   "fh": 270,
    "anchor": [
-    136,
-    215
+    170,
+    262.8605769230769
    ],
-   "unit": 204,
+   "unit": 255.72115384615384,
    "loop": false,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_wetFootsteps_hurt.png",
-   "sha1": "b71e4662b1ed7dbf"
+   "scale": 0.998521,
+   "source": "hurt.webp",
+   "sha1": "3b5cde6a564f6f38"
   },
   "idle": {
    "file": "idle.webp",
    "frames": 48,
    "cols": 8,
    "rows": 6,
-   "fw": 276,
-   "fh": 221,
+   "fw": 340,
+   "fh": 270,
    "anchor": [
-    136,
-    212
+    170,
+    262.8605769230769
    ],
-   "unit": 204,
+   "unit": 255.72115384615384,
    "loop": true,
    "hold": false,
    "fps": 30,
-   "scale": 1.0,
-   "source": "SS_wetFootsteps_idle.png",
-   "sha1": "c38a508f1778a698"
+   "scale": 0.998521,
+   "source": "idle.webp",
+   "sha1": "c9c0110056b0807a"
   }
  },
  "scale": 1.0,
- "unit": 204,
+ "unit": 256.1,
  "origin": "final-enemies",
+ "from": "film",
  "slot": 1406
 }
