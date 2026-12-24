@@ -41,7 +41,7 @@ const check = (ok, what, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}${ok ? '' : '  - ' + detail}`);
 };
 async function fight(ids, { seats = 1, seed = 9, relics = [] } = {}) {
-  const e = new C.CombatEngine({ rng: new RNG(seed),
+  const e = new C.CombatEngine({ rng: new RNG(seed), strictCtx: true,
     players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 9000, hp: 9000, energyMax: 99,
       deck: cards.startingDeckFor('marmalade'), relics: relics[i] || [] })),
     enemies: ids.map(id => en.getEnemy(id)) });

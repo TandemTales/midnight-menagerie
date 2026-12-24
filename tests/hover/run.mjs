@@ -89,7 +89,7 @@ for (const [si, slug] of slugs.entries()) {
   if (si % PARTS !== part) continue;
   const pool = cards.allCards().filter(c => c.companion === slug);
   for (let i = 0; i < pool.length; i += 9) {
-    const e = new C.CombatEngine({ rng: new RNG(5 + i), strictCtx: false,
+    const e = new C.CombatEngine({ rng: new RNG(5 + i), strictCtx: true,
       players: [{ name: 'K', companion: slug, maxHp: 900, hp: 700, energyMax: 30, deck: pool.slice(i, i + 9) }],
       enemies: [en.getEnemy(FOES[(i / 9) % FOES.length])] });
     e.registerCards(cards.allCards()); e.registerCards(en.STATUS_TRICK_DEFS); e.registerEnemies(en.ENEMY_LIST);
