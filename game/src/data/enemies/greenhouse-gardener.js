@@ -203,7 +203,7 @@ export const bindingVine = plantDef({
         text: 'The Binding Vine has hold of this one. It costs 1 additional Nerve this turn.',
       });
     },
-    onDeath(c) { c.clearRules(`bound:${c.self.id}`); },
+    onDeath(c) { c.clearRule(`bound:${c.self.id}`); },
   },
 });
 

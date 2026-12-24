@@ -1937,6 +1937,7 @@ export class CombatEngine {
     // Same reason as `_checkDeath`: a despawn is the other way an enemy leaves,
     // and a rule it installed must leave with it.
     this.hooks.removeByOwner(actor);
+    this.clearRules(actor.id);
     this._emit(EV.ENTITY_REMOVE, { id: actor.id, side: actor.side, slot: actor.slot, reason });
     return true;
   }

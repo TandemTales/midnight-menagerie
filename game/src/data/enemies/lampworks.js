@@ -127,8 +127,9 @@ export function killTheLights(c, until) {
   field(c).blackout = true;
   field(c).blackoutUntil = until;
   for (const a of board(c)) c.applyStatus(a, 'unlit', 1, { fresh: true });
+  field(c).blackoutRule = `dark:${c.self.id}`;
   c.announceRule({
-    id: `dark:${c.self.id}`,
+    id: field(c).blackoutRule,
     name: 'Blackout',
     text: 'The lights are out. Nothing here sheds Charge from damage, everything gains 2 more Guard, '
       + 'and any Gaslight Ghost is Dim.',
@@ -140,7 +141,7 @@ export function bringUpTheLights(c) {
   if (!field(c).blackout) return;
   field(c).blackout = false;
   for (const a of board(c)) c.removeStatus(a, 'unlit');
-  c.clearRules(`dark:${c.self.id}`);
+  c.clearRule(field(c).blackoutRule);   // whoever turned them out may not be who is here now
 }
 
 /**

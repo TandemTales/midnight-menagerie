@@ -247,7 +247,6 @@ export const greatPumpkinCart = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 1) h.notes.push('Courage +6%.');
-    if (level >= 9) h.notes.push('Haunt 9: Shed a Layer also heals it 8 Courage.');
     return h;
   },
 };

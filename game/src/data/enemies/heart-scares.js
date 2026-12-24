@@ -196,7 +196,7 @@ function system({ id, name, hp, palette, lore, rule, onSpawn, onPlayerTurnStart 
       c.announceRule({ id: `system:${c.self.id}`, name, text: rule });
       if (onSpawn) onSpawn(c);
     },
-    onDeath(c) { c.clearRules(`system:${c.self.id}`); c.say(`${name} goes quiet.`, 'good'); },
+    onDeath(c) { c.clearRule(`system:${c.self.id}`); c.say(`${name} goes quiet.`, 'good'); },
     ...(onPlayerTurnStart ? { onPlayerTurnStart } : {}),
     moves: {
       hum: {
@@ -291,7 +291,7 @@ export const hearthGuardian = {
    */
   onDeath(c) {
     for (const s of systems(c)) c.despawn(s);
-    c.clearRules(`sanctuary-room:${c.self.id}`);
+    c.clearRule(`sanctuary-room:${c.self.id}`);
   },
 
   moves: {

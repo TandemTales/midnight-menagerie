@@ -119,6 +119,24 @@ export function wasHit(c, actor) { return dmgTaken(c, actor) > 0; }
 /** Cards the player has played this turn, as [{id,type}]. */
 export function played(c) { return c.cardsPlayedThisTurn || []; }
 
+/**
+ * For HOOKS (`modifyCardCost`, `onCardPlayed`): how many Tricks this Kid has
+ * played this turn. "Your first Trick" is each Kid's own. `h.e.playedThisTurn`
+ * is the whole table's list, so until 2026-12-24 a friend playing first turned
+ * your first Trick into your second.
+ *
+ * A status on a Kid means that Kid; a rule an enemy installed means whoever
+ * holds the card being priced.
+ */
+export function ownPlays(h) {
+  const e = h && h.e;
+  if (!e) return 0;
+  const kid = h.owner && h.owner.side === 'player' ? h.owner
+    : (h.card && e.seatOfCard && e.seatOfCard(h.card)) || h.player || null;
+  const list = e.seatPlayed ? e.seatPlayed(kid) : e.playedThisTurn;
+  return (list && list.length) || 0;
+}
+
 /** Count of player cards of a type played this turn. */
 export function playedOfType(c, type) { return played(c).filter(p => p && p.type === type).length; }
 

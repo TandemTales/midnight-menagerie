@@ -257,7 +257,7 @@ export const draperyWaltz = {
   onTurnEnd(c) {
     field(c).danceBeat = (field(c).danceBeat || 0) + 1;
     field(c).danceBroken = false;
-    c.clearRules('dance:rhythm');
+    c.clearRule('dance:rhythm');
     announceDance(c);
   },
 
