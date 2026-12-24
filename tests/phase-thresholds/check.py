@@ -1,4 +1,4 @@
-"""A boss phase threshold may not be compared against a raw number.
+"""A phase threshold may not be compared against a raw number.
 
     python tests/phase-thresholds/check.py
 
@@ -25,9 +25,13 @@ Five bosses carried the bug — grand-bath, confectioner, man-in-the-walls,
 restraint-frame, harvest-effigy — while the Governess and the Patchwork Giant had
 been doing it correctly with `phaseAt` the whole time. Nothing compared the two.
 
-WHAT THIS CHECKS. Any `hp <op> <literal>` inside a boss file that is not routed
-through `phaseAt(...)` and does not reference `maxHp`. That is deliberately
-crude: a threshold expressed as a share of `maxHp` is already scale-safe, and
+ORDINARY ENEMIES TOO, since 2026-12-24. This read only `bosses/`, and six enemies
+had the same bug: the Memory Gallery, the Drapery Waltz, the Great Pumpkin Cart, the
+Sugar Golem, the Dough Blob and the Rake Poltergeist.
+
+WHAT THIS CHECKS. Any `hp <op> <literal>` or `hp <op> A_CONSTANT` inside a boss or
+enemy file (0 and 1 aside: alive, or nearly dead) that is not routed through
+`phaseAt(...)` and does not reference `maxHp`. That is deliberately crude: a threshold expressed as a share of `maxHp` is already scale-safe, and
 `phaseAt(c, N, BASE)` is the shared helper for the authored-number form.
 
 FALSE POSITIVES are expected and belong in ALLOWED with a reason — a comparison
@@ -47,6 +51,14 @@ ALLOWED = {
     "gardener-of-rot.js": [
         ("before - c.player.hp >= 2 * d",
          "reads the PLAYER's Courage delta this turn, not a boss phase gate."),
+    ],
+    "lampworks-scares.js": [
+        ("before - c.player.hp >= 2 *",
+         "reads the PLAYER's Courage delta, as above."),
+    ],
+    "pumpkin-grounds-scares.js": [
+        ("line - c.self.hp >= 10",
+         "the Cart's Clean Cut: 10 damage to SPARE past a line that is itself a share."),
     ],
 }
 
@@ -98,12 +110,17 @@ def blank_comments(src):
     return "".join(out)
 
 
+def files():
+    return [f for d in ("bosses", "enemies")
+            for f in sorted(glob.glob(os.path.join(ROOT, "game/src/data", d, "*.js")))]
+
+
 def offenders():
     out = []
-    for f in sorted(glob.glob(os.path.join(ROOT, "game/src/data/bosses/*.js"))):
+    for f in files():
         base = os.path.basename(f)
         s = blank_comments(io.open(f, encoding="utf-8").read())
-        for m in re.finditer(r"[^\n]*\bhp\s*(?:<=|<|>=|>)\s*\d+[^\n]*", s):
+        for m in re.finditer(r"[^\n]*\bhp\s*(?:<=|<|>=|>)\s*(?:(?![01]\b)\d+|[A-Z][A-Z0-9_]+\b)[^\n]*", s):
             line = m.group(0).strip()
             if "phaseAt" in line or "maxHp" in line:
                 continue
@@ -115,9 +132,9 @@ def offenders():
 
 def main():
     bad = offenders()
-    checked = len(glob.glob(os.path.join(ROOT, "game/src/data/bosses/*.js")))
-    print("boss phase thresholds vs a scaled pool")
-    print("  %d boss files scanned" % checked)
+    checked = len(files())
+    print("phase thresholds vs a scaled pool")
+    print("  %d boss and enemy files scanned" % checked)
     allowed_n = sum(len(v) for v in ALLOWED.values())
     print("  %d declared non-thresholds" % allowed_n)
     for base, frags in ALLOWED.items():
@@ -137,7 +154,7 @@ def main():
   Route it through `phaseAt(c, N, BASE_HP)` with BASE_HP set to the Courage the
   number was authored against. If it is not a phase gate, add it to ALLOWED
   with the reason.""")
-    print("\nRESULT: %d boss files, %d failures" % (checked, len(bad)))
+    print("\nRESULT: %d boss and enemy files, %d failures" % (checked, len(bad)))
     return 1 if bad else 0
 
 

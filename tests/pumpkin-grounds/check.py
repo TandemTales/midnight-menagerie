@@ -353,6 +353,27 @@ async ([mode]) => {
 }
 """
 
+# In a party the layers are still thirds. Until 2026-12-24 they were 110 and 55
+# Courage at every size, out of 941 for a party of four.
+KNIGHT_PARTY = r"""
+async ([seats]) => {
+  const { C, en, cards, RNG } = window.__Y;
+  const e = new C.CombatEngine({ rng: new RNG(9),
+    players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 5000, hp: 5000,
+      energyMax: 9, deck: cards.startingDeckFor('mossbit') })),
+    enemies: [en.getEnemy('great-pumpkin-cart')] });
+  e.registerCards(cards.allCards());
+  e.registerCards(en.STATUS_TRICK_DEFS);
+  e.registerEnemies(en.ENEMY_LIST);
+  await e.startCombat();
+  const g = e.enemies[0];
+  const at = (hp) => { g.hp = hp; return g.def.moves['gourd-sword'].damageFn(e.enemyCtx(g, null)); };
+  const a = Math.round(g.maxHp * 2 / 3), b = Math.round(g.maxHp / 3);
+  const told = JSON.stringify(e.rules).includes(`at ${a} and at ${b}.`);
+  return { seats, maxHp: g.maxHp, lines: [a, b], told, sword: [at(a + 1), at(a), at(b + 1), at(b)] };
+}
+"""
+
 # ── the Rotting Gazebo ─────────────────────────────────────────────────────────
 ROOT = r"""
 async ([mode]) => {
@@ -655,6 +676,12 @@ async def main(a):
               "CONTROL: scraping over the line really pays nothing", json.dumps(scrape))
         check(clean["move"] == "shell-burst",
               "and crossing really makes it Shell Burst", json.dumps(clean))
+
+        for seats in (1, 2, 3, 4):
+            kp = await page.evaluate(KNIGHT_PARTY, [seats])
+            check(kp["sword"] == [12, 15, 15, 17] and kp["told"],
+                  f"party of {seats}: the Cart sheds at two thirds and one third of its "
+                  "Courage, and the House Rule names both numbers", json.dumps(kp))
 
         # ══ the Rotting Gazebo ══════════════════════════════════════════════════
         integ = await page.evaluate(ROOT, ["integrity"])

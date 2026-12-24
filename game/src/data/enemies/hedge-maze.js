@@ -30,7 +30,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, flag,
-  isAlive, dmgTaken,
+  isAlive, dmgTaken, phaseAt,
 } from './_lib.js';
 
 const REGION = 'hedge-maze';
@@ -360,10 +360,12 @@ function announceBirdbath(c) {
 // 4. Rake Poltergeist — worse as it dies, and dying of it (§6)
 // ═════════════════════════════════════════════════════════════════════════════
 const STATES = ['Stitched', 'Ragged', 'Barely Together'];
+/** The two lines below are authored against this pool; `phaseAt` keeps the shares. */
+const RAKE_HP = 43;
 function scareState(c) {
   const hp = c.self.hp || 0;
-  if (hp <= flag(c, 'lastAt', 14)) return 2;
-  if (hp <= 28) return 1;
+  if (hp <= phaseAt(c, flag(c, 'lastAt', 14), RAKE_HP)) return 2;
+  if (hp <= phaseAt(c, 28, RAKE_HP)) return 1;
   return 0;
 }
 
@@ -373,7 +375,7 @@ export const rakePoltergeist = {
   region: REGION,
   tier: 'normal',
   role: 'deteriorator',
-  hp: [43, 43],
+  hp: [RAKE_HP, RAKE_HP],
   silhouette: 'scarecrow',
   palette: ['#b8975a', '#e0c98d', '#2b2113'],
   shape: { body: 'tall-thin', limbs: 4, eyes: 0 },
@@ -434,7 +436,7 @@ export const rakePoltergeist = {
     if (level >= 1) h.notes.push('Courage +8%.');
     if (level >= 6) {
       h.flags.lastAt = 17;
-      h.notes.push('Haunt 6: it reaches Barely Together at 17 Courage, so its worst state lasts longer.');
+      h.notes.push('Haunt 6: it reaches Barely Together sooner, so its worst state lasts longer.');
     }
     return h;
   },

@@ -251,6 +251,32 @@ async ([breakLock]) => {
 }
 """
 
+# ── and that a one-turn rule lasts ONE turn ──────────────────────────────────
+# Until 2026-12-24 nothing ended one: "your first Trick next turn costs 1 more"
+# was every turn for the rest of the fight, and the Heart's Arguments piled up.
+ONE_TURN = r"""
+async ([who, turns]) => {
+  const e = make([who], { seed: 9, hp: 9000 });
+  await e.startCombat();
+  const b = e.enemies.find(x => x.defId === who);
+  const rows = [];
+  for (let t = 1; t <= turns; t++) {
+    if (who === 'the-heart' && t === 6) e.loseHp(b, b.hp - 340, 'test');
+    const card = e.piles.hand.find(k => k.baseCost >= 1);
+    const keep = e.playedThisTurn;
+    const extra = [];
+    for (let i = 0; i < 5; i++) {
+      e.playedThisTurn = Array(i).fill({ type: 'skill' });
+      extra.push(e.costOf(card) - card.baseCost);
+    }
+    e.playedThisTurn = keep;
+    rows.push({ t, phase: b.mem.phase || 0, extra: extra.join(), rules: e.rules.map(r => r.name) });
+    await e.endTurn();
+  }
+  return rows;
+}
+"""
+
 # ── the roster-mutating mechanics, on a real board, watching for warnings ────
 FIGHT = r"""
 async ([encId, seed, turns, hp]) => {
@@ -540,6 +566,27 @@ async def main(a):
             check(t_open["targetable"] is True,
                   "CONTROL: break one Door and the body is targetable",
                   json.dumps(t_open))
+
+        # ══ a one-turn cost rule lasts one turn ═════════════════════════════
+        g_rows = await page.evaluate(ONE_TURN, ["memory-gallery", 9])
+        check([r["t"] for r in g_rows if r["extra"] == "1,-1,0,0,0"] == [4, 8]
+              and all(r["extra"] in ("1,-1,0,0,0", "0,0,0,0,0") for r in g_rows)
+              and all(("Keep Them Here" in r["rules"]) == (r["t"] in (4, 8)) for r in g_rows)
+              and all("4 portraits" in r["rules"] for r in g_rows),
+              "Keep Them Here changes costs for the ONE turn it names, then its rule comes "
+              "down; the Gallery's own rule stays up throughout", json.dumps(g_rows))
+        h_rows = await page.evaluate(ONE_TURN, ["the-heart", 16])
+        two = [r for r in h_rows if r["phase"] == 2]
+        want = {"Comfort": "0,0,1,0,0", "Routine": "-1,0,0,0,1"}
+        live = [next((n for n in want if n in r["rules"]), None) for r in two]
+        check(live.count("Comfort") >= 2 and live.count("Routine") >= 2
+              and all(r["extra"] == want.get(n, "0,0,0,0,0") for r, n in zip(two, live)),
+              "the Heart's Comfort and Routine each last the turn they are argued, show on "
+              "the strip, and never pile up", json.dumps(two))
+        back = [r for r in h_rows if "Come Back" in r["rules"]]
+        check(len(back) == 1 and back[0]["extra"] == "1,-1,0,1,0",
+              "Come Back lasts one turn (beside the Routine Lock's standing fourth)",
+              json.dumps(h_rows[:8]))
 
         # ══ costRule, and that it dies with its Lock ════════════════════════
         c_on = await page.evaluate(COST_RULE, [False])

@@ -1184,7 +1184,7 @@ export async function run() {
     for (const k of ['self', 'player', 'rng', 'history', 'turn', 'field', 'cardsPlayedThisTurn',
                      'enemies', 'allies', 'damage', 'block', 'heal', 'loseHp', 'applyStatus',
                      'removeStatus', 'count', 'has', 'addCard', 'summon', 'despawn',
-                     'setCounter', 'counter', 'announceRule', 'clearRules', 'intentOf', 'mem']) {
+                     'setCounter', 'counter', 'announceRule', 'clearRules', 'clearRule', 'intentOf', 'mem']) {
       ok(ctx[k] !== undefined, `ctx.${k} exists`);
     }
     ok(Array.isArray(ctx.cardsPlayedThisTurn), 'cardsPlayedThisTurn is an array of {id,type}');

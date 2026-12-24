@@ -382,6 +382,7 @@ class MockCombat {
         (self.ruleLog ||= []).push({ id: r.id, name: r.name });
       },
       clearRules: () => { self.rules = self.rules.filter(x => x.source !== actor.uid); },
+      clearRule: (id) => { self.rules = self.rules.filter(x => x.id !== id); },
       log: (msg) => self.events.push(msg),
       // proxy the actor's own fields
       ...{},

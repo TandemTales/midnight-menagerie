@@ -39,7 +39,7 @@ import {
   mem, cnt, setCnt, addCnt, allies, cyc, played, phaseAt,
   hitPlayer, hauntBase, bossDmg, flag, isAlive,
 } from '../enemies/_lib.js';
-import { costRule, clearCostRule } from '../enemies/heart.js';
+import { costRule, clearCostRule, expireCostRules } from '../enemies/heart.js';
 
 const REGION = 'heart';
 
@@ -221,6 +221,7 @@ const ARGUMENTS = [
         id: 'comfort', name: 'Comfort',
         text: 'Your third Trick this turn costs 1 additional Nerve.',
         steps: [[3, 1]],
+        once: true, stack: true,
       });
     },
     guard: [2, 3],
@@ -236,6 +237,7 @@ const ARGUMENTS = [
           ? 'Your first two Tricks cost 1 less Nerve. Your fifth costs 1 more.'
           : 'Your first Trick costs 1 less Nerve. Your fifth costs 1 more.',
         steps: boosted ? [[1, -1], [2, -1], [5, 1]] : [[1, -1], [5, 1]],
+        once: true, stack: true,
       });
     },
     guard: [1, 2],
@@ -293,7 +295,7 @@ function announceHeart(c) {
   if (m.phase === 1) {
     const standing = locks(c).map(l => `${l.name} — ${LOCK_RULES[l.defId] || ''}`);
     c.announceRule({
-      id: `the-heart:${c.self.id}`, name: `Sanctuary Locks · Panic ${cnt(c, 'panic')}`,
+      id: `the-heart:${c.self.id}`, stack: true, name: `Sanctuary Locks · Panic ${cnt(c, 'panic')}`,
       text: `${standing.join('. ')}${standing.length ? '. ' : ''}`
         + 'Break one and it hands you something and frightens the Heart: each Panic is 1 more attack damage. At 350 Courage the rest snap on their own, with no benefit to you.',
     });
@@ -304,7 +306,7 @@ function announceHeart(c) {
     const cur = currentArgument(c);
     const names = live.map(a => `${cur && a.id === cur.id ? '▸ ' : ''}${a.name}`).join(' · ');
     c.announceRule({
-      id: `the-heart:${c.self.id}`, name: `House Arguments · Panic ${cnt(c, 'panic')}`,
+      id: `the-heart:${c.self.id}`, stack: true, name: `House Arguments · Panic ${cnt(c, 'panic')}`,
       text: names
         ? `${names}. ${cur ? cur.line + ' ' : ''}Satisfy two of Act (4 Tricks), Stand (12 Guard), Push (18 damage to the Heart) or Choose (spend all Nerve) in one turn to reject the live Argument for good.`
         : 'Every Argument has been rejected.',
@@ -312,7 +314,7 @@ function announceHeart(c) {
     return;
   }
   c.announceRule({
-    id: `the-heart:${c.self.id}`, name: 'Open Heart',
+    id: `the-heart:${c.self.id}`, stack: true, name: 'Open Heart',
     text: 'It takes 15% more damage and can no longer recover Courage. Deal 25 damage in a turn and the Heart cracks for 5 more.',
   });
 }
@@ -398,6 +400,7 @@ export const theHeart = {
 
   onPlayerTurnEnd(c) {
     const m = mem(c);
+    expireCostRules(c);   // Come Back, Comfort and Routine are each one turn long
 
     // Return Lock: ending the turn with Nerve to spare (§36).
     if (m.phase === 1 && locks(c).some(l => l.defId === 'return-lock')
@@ -493,6 +496,7 @@ export const theHeart = {
             id: 'come-back', name: 'Come Back',
             text: 'Your first Trick next turn costs 1 additional Nerve. Your second costs 1 less.',
             steps: [[1, 1], [2, -1]],
+            once: true, stack: true,
           });
         }
       },

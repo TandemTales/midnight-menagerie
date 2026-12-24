@@ -25,7 +25,7 @@
  *   c.applyStatus(actor,id,n)  c.removeStatus(actor,id)  c.count(id,actor)  c.has(id,actor)
  *   c.addCard(cardId,pile)     c.summon(enemyId,{hpMul,hp})      c.despawn(actor)
  *   c.setCounter(name,n)       c.counter(name)
- *   c.announceRule(rule)       c.clearRules(sourceId)
+ *   c.announceRule(rule)       c.clearRules(sourceId)      c.clearRule(ruleId)
  *
  * `damageTakenThisTurn` resets at the START of each player turn, accumulates through it,
  * and is STILL READABLE during the enemy turn that follows. Several enemies key their
