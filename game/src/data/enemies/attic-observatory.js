@@ -240,7 +240,7 @@ export const spectralAssistant = {
   /** §4: "On defeat, existing Auspicious marks disappear." */
   onDeath(c) {
     for (const a of allies(c)) c.removeStatus(a, 'auspicious');
-    c.clearRules(`stars:${c.self.id}`);
+    c.clearRule(`stars:${c.self.id}`);
   },
 
   moves: {

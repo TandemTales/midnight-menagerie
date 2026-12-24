@@ -48,7 +48,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, flag,
-  isAlive, field, lastMove,
+  isAlive, field, lastMove, ownPlays,
 } from './_lib.js';
 
 const REGION = 'bathhouse';
@@ -242,7 +242,7 @@ export const BATH_STATUSES = [
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyCardCost: (cost, h) => {
-        const n = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const n = ownPlays(h);
         if (n === 0) return cost + 1;
         if (n === 1) return Math.max(0, cost - 1);
         return cost;

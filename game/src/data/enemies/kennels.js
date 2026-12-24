@@ -45,7 +45,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, flag,
-  isAlive, played, field, lastMove, hpFrac,
+  isAlive, played, field, lastMove, hpFrac, ownPlays,
 } from './_lib.js';
 
 const REGION = 'kennels';
@@ -279,11 +279,11 @@ export const KENNEL_STATUSES = [
     decay: 'never', stacks: false, max: 1,
     hooks: {
       modifyCardCost: (cost, h) => {
-        const n = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const n = ownPlays(h);
         return n === 3 ? Math.max(1, cost + 1) : cost;
       },
       onCardPlayed: (h) => {
-        const n = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const n = ownPlays(h);
         if (n >= 4) h.remove();
       },
     },

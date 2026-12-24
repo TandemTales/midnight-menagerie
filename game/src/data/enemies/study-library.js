@@ -674,7 +674,7 @@ export const whisperingBooks = {
     if (!m.mark || !uid || uid !== m.mark.uid) return;
     m.mark = null;
     c.removeStatus(c.player, 'bookmarked');
-    c.clearRules(`mark:${c.self.id}`);
+    c.clearRule(`mark:${c.self.id}`);
     hitPlayer(c, flag(c, 'markBite', 4));
   },
 
@@ -695,7 +695,7 @@ export const whisperingBooks = {
     const uid = m.mark.uid;
     m.mark = null;
     c.removeStatus(c.player, 'bookmarked');
-    c.clearRules(`mark:${c.self.id}`);
+    c.clearRule(`mark:${c.self.id}`);
     if (c.moveCardTo) c.moveCardTo(uid, 'draw', { bottom: true });
     m.owed = true;
   },

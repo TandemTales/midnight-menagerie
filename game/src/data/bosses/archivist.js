@@ -422,7 +422,8 @@ export const librariansDesk = {
     if (!m.overwhelmedSeen) { m.overwhelmedSeen = true; return; }
     m.overwhelmed = false;
     m.overwhelmedSeen = false;
-    c.clearRules(`cross:${c.self.id}`);
+    c.clearRule(`cross:${c.self.id}`);
+    announceCatalogue(c);   // Overwhelmed stood in its place
   },
 
   nextMove: (c) => {

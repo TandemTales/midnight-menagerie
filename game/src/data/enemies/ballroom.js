@@ -45,7 +45,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, cyc, hitPlayer, hauntBase, flag, played,
-  isAlive, dmgTaken,
+  isAlive, dmgTaken, ownPlays,
 } from './_lib.js';
 
 const REGION = 'ballroom';
@@ -134,7 +134,7 @@ export const BALLROOM_STATUSES = [
     decay: 'turnEnd', stacks: false, max: 1,
     hooks: {
       modifyCardCost: (cost, h) => {
-        const n = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const n = ownPlays(h);
         if (n === 0) return Math.max(0, cost - 1);
         if (n === 2) return cost + 1;
         return cost;
@@ -433,7 +433,7 @@ function drop(c) {
     c.removeStatus(a, 'behind-the-curtain');
   }
   mem(c).guarding = null;
-  c.clearRules(`curtain:${c.self.id}`);
+  c.clearRule(`curtain:${c.self.id}`);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

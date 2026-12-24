@@ -498,7 +498,7 @@ export const RELICS = [
     flavor: 'APPROVED. It is not clear who approved you, or of what.',
     hooks: {
       onCardPlayed(h) {
-        const played = h.e.playedThisTurn || [];
+        const played = h.e.seatPlayed(player(h));
         const kinds = new Set(played.map(p => p && p.type));
         if (!(kinds.has('attack') && kinds.has('skill') && kinds.has('power'))) return;
         const m = mem(h);
@@ -572,7 +572,7 @@ export const RELICS = [
     flavor: 'Every line is filled in. None of the names are yours.',
     hooks: {
       onCardPlayed(h) {
-        if ((h.e.playedThisTurn || []).length !== 3) return;
+        if (h.e.seatPlayed(player(h)).length !== 3) return;
         if (!once(h, 'dance')) return;
         h.e.drawCards(1, 'relic'); pop(h, 'three');
       },
@@ -739,7 +739,7 @@ export const RELICS = [
     flavor: 'Carved out of something pale, and warm in the hand for no reason anyone has explained.',
     hooks: {
       onCardPlayed(h) {
-        const n = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const n = h.e.seatPlayed(player(h)).length;
         if (n < 4 || !once(h, 'frog')) return;
         h.e._asSeat(player(h), () => h.e.drawCards(1, 'relic'));
         pop(h, 'frog');
@@ -832,7 +832,7 @@ export const RELICS = [
       modifyCardCost(cost, h) {
         const base = h.card && h.card.baseCost;
         if (base == null || cost <= base) return cost;
-        const played = (h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0;
+        const played = h.e.seatPlayed(player(h)).length;
         return played === 0 ? base : cost;
       },
     },

@@ -29,7 +29,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, cyc, countMoves, played,
-  hitPlayer, hauntBase, flag, isAlive,
+  hitPlayer, hauntBase, flag, isAlive, ownPlays,
 } from './_lib.js';
 
 const REGION = 'heart';
@@ -121,7 +121,7 @@ export const HEART_STATUSES = [
     decay: 'turnEnd', stacks: false, max: 1,
     hooks: {
       onTurnStart: (ctx) => ctx.block(ctx.actor, 6),
-      modifyCardCost: (cost, h) => (((h.e && h.e.playedThisTurn && h.e.playedThisTurn.length) || 0) === 2
+      modifyCardCost: (cost, h) => (ownPlays(h) === 2
         ? cost + 1 : cost),
     },
   },
@@ -212,7 +212,7 @@ export const HEART_STATUSES = [
  * THREE THINGS THIS HAS TO GET RIGHT.
  *
  *  1. `modifyCardCost` MUST BE PURE. The engine re-runs it on every repaint of
- *     every card in hand, so this reads `playedThisTurn` and writes nothing.
+ *     every card in hand, so this reads `ownPlays` and writes nothing.
  *  2. IT MUST NOT OUTLIVE ITS OWNER. Installed through `c.addHook`, which is
  *     owned by the enemy — and `Hooks.removeByOwner` had no callers until
  *     2026-08-30, so this is the first content that needs that to be true. A
@@ -245,7 +245,7 @@ function costRule(c, spec) {
       const live = me && me.alive && me.mem && me.mem.costRules && me.mem.costRules[key];
       if (!live) return cost;
       // 1-based ordinal of the card whose cost is being asked about.
-      const nth = ((h.e.playedThisTurn && h.e.playedThisTurn.length) || 0) + 1;
+      const nth = ownPlays(h) + 1;
       let out = cost;
       for (const [at, delta] of live.steps) if (nth === at) out += delta;
       return Math.max(0, out);
@@ -682,7 +682,7 @@ export const homingCompass = {
       c.say(`${named.name} homes back to the top.`, 'warn');
     }
     mem(c).named = null;
-    c.clearRules(`named:${c.self.id}`);
+    c.clearRule(`named:${c.self.id}`);
   },
 
   moves: {
@@ -850,7 +850,7 @@ export const foreverRocker = {
   /** "On defeat: all Heartbeat bonuses immediately end." (§9.) */
   onDeath(c) {
     for (const a of allies(c)) { c.removeStatus(a, 'systole'); c.removeStatus(a, 'diastole'); }
-    c.clearRules(`pulse:${c.self.id}`);
+    c.clearRule(`pulse:${c.self.id}`);
   },
 
   moves: {
@@ -969,7 +969,7 @@ export const welcomingChair = {
   onPlayerTurnEnd(c) {
     if (!mem(c).offered) return;
     mem(c).offered = false;
-    c.clearRules(`sit:${c.self.id}`);
+    c.clearRule(`sit:${c.self.id}`);
     const spare = (c.player && c.player.energy) || 0;
     mem(c).accepted = spare > 0;
     if (spare <= 0) return;

@@ -512,7 +512,7 @@ function uncage(c) {
     c.removeStatus(a, 'caged');
   }
   mem(c).caging = null;
-  c.clearRules(`cage:${c.self.id}`);
+  c.clearRule(`cage:${c.self.id}`);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

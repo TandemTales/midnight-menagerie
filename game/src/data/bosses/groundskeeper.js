@@ -210,7 +210,7 @@ function memorial({ id, name, palette, lore, every, act, rule, intent, damage, b
      * built.
      */
     onDeath(c) {
-      c.clearRules(`mem:${c.self.id}`);
+      c.clearRule(`mem:${c.self.id}`);
       const boss = allies(c).find(a => isAlive(a) && a.defId === 'weeping-monument');
       if (!boss) return;
       const bm = (boss.mem ||= {});

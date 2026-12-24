@@ -263,13 +263,13 @@ async ([who, turns]) => {
   for (let t = 1; t <= turns; t++) {
     if (who === 'the-heart' && t === 6) e.loseHp(b, b.hp - 340, 'test');
     const card = e.piles.hand.find(k => k.baseCost >= 1);
-    const keep = e.playedThisTurn;
+    const kid = e.players[0], keep = kid.playedThisTurn;
     const extra = [];
     for (let i = 0; i < 5; i++) {
-      e.playedThisTurn = Array(i).fill({ type: 'skill' });
+      kid.playedThisTurn = Array(i).fill({ type: 'skill' });
       extra.push(e.costOf(card) - card.baseCost);
     }
-    e.playedThisTurn = keep;
+    kid.playedThisTurn = keep;
     rows.push({ t, phase: b.mem.phase || 0, extra: extra.join(), rules: e.rules.map(r => r.name) });
     await e.endTurn();
   }
