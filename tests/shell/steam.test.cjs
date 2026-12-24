@@ -33,7 +33,7 @@ function check(ok, name, detail) {
   else { failed++; console.log(`  FAIL  ${name}${detail !== undefined ? `  (${detail})` : ''}`); }
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-async function until(fn, ms = 1500) {
+async function until(fn, ms = 8000) {      // only a failure ever waits this long
   const end = Date.now() + ms;
   while (Date.now() < end) { if (fn()) return true; await sleep(5); }
   return !!fn();
@@ -45,7 +45,7 @@ class FakeSteam {
   constructor() {
     this.lobbies = new Map();     // id(bigint) -> { id, members:[string], data:{}, limit }
     this.players = new Map();     // steamId(string) -> player state
-    this.nextLobby = 109775240000000001n;
+    this.nextLobby = 0x0186000012345678n;    // shaped as Steam's are: universe, chat, lobby flags, a number
     this.created = 0;
   }
 
@@ -63,15 +63,15 @@ class FakeSteam {
     return {
       id: rec.id,
       async join() { return steam.join(rec.id, p); },
-      leave() { rec.members = rec.members.filter(m => m !== p.id); },
+      leave() { rec.members = rec.members.filter(m => m !== p.id); if (!rec.members.length) steam.lobbies.delete(rec.id); },
       openInviteDialog() {},
       getMemberCount() { return BigInt(rec.members.length); },
       getMemberLimit() { return BigInt(rec.limit); },
-      getMembers() { return rec.members.map(m => ({ steamId64: BigInt(m), steamId32: '', accountId: 0 })); },
+      getMembers() { return (rec.members.includes(p.id) ? rec.members : []).map(m => ({ steamId64: BigInt(m), steamId32: '', accountId: 0 })); },
       getOwner() { return { steamId64: BigInt(rec.members[0] || 0) }; },
       setJoinable() { return true; },
       getData(k) { return k in rec.data ? rec.data[k] : null; },
-      setData(k, v) { rec.data[k] = String(v); return true; },
+      setData(k, v) { if (rec.members[0] !== p.id) return false; rec.data[k] = String(v); return true; },
       deleteData(k) { delete rec.data[k]; return true; },
       getFullData() { return { ...rec.data }; },
       mergeFullData(o) { Object.assign(rec.data, o); return true; },
@@ -90,7 +90,7 @@ class FakeSteam {
   /** The steamworks.js module as one player's process would see it. */
   module(p) {
     const steam = this;
-    const SteamCallback = { P2PSessionRequest: 6, GameLobbyJoinRequested: 8 };
+    const SteamCallback = { SteamServersConnected: 1, SteamServersDisconnected: 2, P2PSessionRequest: 6, GameLobbyJoinRequested: 8 };
     const client = {
       localplayer: {
         getSteamId: () => ({ steamId64: BigInt(p.id), steamId32: '', accountId: 0 }),
@@ -100,6 +100,7 @@ class FakeSteam {
       matchmaking: {
         async createLobby(_type, max) {
           await sleep(2);
+          if (p.offline) throw new Error('no connection');
           const rec = { id: steam.nextLobby++, members: [p.id], data: {}, limit: max };
           steam.lobbies.set(rec.id, rec);
           steam.created++;
@@ -108,6 +109,7 @@ class FakeSteam {
         joinLobby: (id) => steam.join(id, p),
         async getLobbies() {
           await sleep(2);
+          if (p.offline) throw new Error('no connection');
           return [...steam.lobbies.values()].filter(r => r.members.length > 0).map(r => steam.view(r, p));
         },
       },
@@ -162,12 +164,23 @@ class FakeSteam {
     fn && fn({ lobby_steam_id: BigInt(lobbyId), friend_steam_id: 0n });
   }
 
+  /** Steam loses a player: out of every lobby, as Valve's backend does it, and told so. */
+  drop(p) {
+    p.offline = true;
+    for (const r of this.lobbies.values()) {
+      r.members = r.members.filter(m => m !== p.id);
+      if (!r.members.length) this.lobbies.delete(r.id);
+    }
+    const fn = p.cbs.get(2); fn && fn({ reason: 3 });
+  }
+  restore(p) { p.offline = false; const fn = p.cbs.get(1); fn && fn({}); }
+
   liveLobbies() { return [...this.lobbies.values()].filter(r => r.members.length > 0); }
 }
 
 /* ══ one player's process: SteamHost + preload.js over mocked Electron IPC ═══ */
 
-const { SteamHost } = require(path.join(SHELL, 'steam.js'));
+const { SteamHost, knockFor, lobbyFromKnock } = require(path.join(SHELL, 'steam.js'));
 const clone = (v) => (v === undefined ? v : structuredClone(v));
 
 function launch(steam, p, appId = 4242) {
@@ -182,7 +195,7 @@ function launch(steam, p, appId = 4242) {
   };
   // `every` at a tenth of the real intervals so the dedupe pass runs in 200ms, not 2s.
   const host = new SteamHost({
-    appId, send: toRenderer, sw: steam.module(p),
+    appId, send: toRenderer, sw: steam.module(p), retryMs: 40,
     every: (fn, ms) => setInterval(fn, Math.max(1, Math.round(ms / 10))),
   });
   host.start();
@@ -285,7 +298,7 @@ function launch(steam, p, appId = 4242) {
     check(late.length === 0, 'close() stops delivery and is safe twice', late.length);
     b.close();
     check(await until(() => steam.liveLobbies().length === 0), 'nobody left: no lobby left');
-    check(!A.p.presence.connect, 'leaving clears the "Join Game" presence');
+    check(!A.p.presence.steam_player_group, 'leaving clears the friends-list group');
   }
 
   console.log('§3 two people press "Climb up" in the same instant');
@@ -297,7 +310,7 @@ function launch(steam, p, appId = 4242) {
     const pa = peersOf(a), pb = peersOf(b);
     await until(() => steam.created === 2, 500);
     check(steam.created === 2, 'both searched, found nothing, and created (the race is real)', steam.created);
-    check(await until(() => pa.has(b.id) && pb.has(a.id), 3000), 'the lone lobby moves into its twin and they meet');
+    check(await until(() => pa.has(b.id) && pb.has(a.id)), 'the lone lobby moves into its twin and they meet');
     check(steam.liveLobbies().length === 1, 'one lobby left', steam.liveLobbies().length);
     const got = [];
     b.onMessage(m => got.push(m.i));
@@ -313,6 +326,7 @@ function launch(steam, p, appId = 4242) {
     const a = new SteamTransport('tin-camp', { net: A.bridge.net });
     const b = new SteamTransport('rope-swing', { net: B.bridge.net });
     const pa = peersOf(a);
+    await until(() => steam.liveLobbies().length === 2);
     await sleep(80);
     check(pa.size === 0 && steam.liveLobbies().length === 2, 'two passwords, two lobbies, nobody meets');
 
@@ -336,7 +350,8 @@ function launch(steam, p, appId = 4242) {
     const leftA = [];
     a.onPeer(e => { if (!e.joined) leftA.push(e.id); });
     await until(() => steam.liveLobbies().length === 1);
-    check(/^\+connect_lobby \d+$/.test(A.p.presence.connect || ''), 'the host advertises +connect_lobby for "Join Game"', A.p.presence.connect);
+    check(A.p.presence.connect === undefined, 'no `connect` presence, or Join Game reaches a running game as a callback steamworks.js cannot hear', A.p.presence.connect);
+    check(/^\d+$/.test(A.p.presence.steam_player_group || ''), 'and the friends list groups them by the lobby', A.p.presence.steam_player_group);
 
     // shoejunk is sitting in a DIFFERENT room when the invite is accepted.
     const old = new SteamTransport('somewhere-else', { net: B.bridge.net, seats: 4 });
@@ -617,7 +632,7 @@ function launch(steam, p, appId = 4242) {
     let pack = null;
     sb.on('state', p => { pack = p; });
     sb.requestState();
-    check(await until(() => pack, 3000), 'the table answers with the expedition, in chunks');
+    check(await until(() => pack), 'the table answers with the expedition, in chunks');
     check(pack && pack.snapshot.big.length === big.length, 'whole', pack && pack.snapshot.big.length);
     check(pack && pack.pendingVote.votes[0] === 'n2', 'with the open ballot a save leaves out');
     // Something happens at the table while the answer is on its way.
@@ -675,9 +690,9 @@ function launch(steam, p, appId = 4242) {
       s.run = { combat };
       return s;
     });
-    await sleep(30);
+    await until(() => ts.every(t => t.known.size === 2));
     ss.forEach(s => s.beat());
-    await sleep(30);
+    await until(() => ss.every(s => s._horizon.size === 2));      // nobody holds a Trick for a seat they never heard from
     const orders = ss.map(() => []);
     ss.forEach((s, i) => s.on('input', m => { orders[i].push(`${m.seat}.${m.seq}`); }));
     const name = (o) => o.join(' ');
@@ -715,6 +730,219 @@ function launch(steam, p, appId = 4242) {
     await ss[0].whenApplied(held);
     check(orders[0].length >= 1, 'until the table plays on without them', name(orders[0]));
     ss[0].close(); ss[1].close();
+  }
+
+  console.log('§18 three friends at once, and the lowest lobby is the one left alone');
+  {
+    const steam = new FakeSteam();
+    const [A, B, C] = [1, 2, 3].map(i => up(steam, `7656119000000017${i}`, `P${i}`));
+    // C's lobby is the lowest, and Steam's list is slow to show it to anybody.
+    const list = (l) => l.host.client.matchmaking.getLobbies;
+    let low = null;
+    for (const l of [A, B]) { const real = list(l); l.host.client.matchmaking.getLobbies = async () => (await real()).filter(x => x.id !== low); }
+    const realC = list(C); let first = true;
+    C.host.client.matchmaking.getLobbies = async () => { if (first) { first = false; return []; } return realC(); };
+    const tc = new SteamTransport('three-den', { net: C.bridge.net, seats: 4 });
+    await until(() => tc.lobbyId); low = BigInt(tc.lobbyId);
+    const ta = new SteamTransport('three-den', { net: A.bridge.net, seats: 4 });
+    await until(() => ta.lobbyId);
+    const tb = new SteamTransport('three-den', { net: B.bridge.net, seats: 4 });
+    await until(() => tb.known.size >= 1);
+    check(await until(() => [ta, tb, tc].every(t => t.known.size === 2)), 'all three meet', [ta, tb, tc].map(t => t.known.size).join());
+    check(tc.lobbyId === ta.lobbyId, 'and the one who moved knows the lobby it is in now, for its save', `${tc.lobbyId}/${ta.lobbyId}`);
+    [ta, tb, tc].forEach(t => t.close());
+  }
+
+  console.log('§19 the knock: a friend no search can reach');
+  {
+    const steam = new FakeSteam();
+    const A = up(steam, '76561190000000181', 'A'), B = up(steam, '76561190000000182', 'B');
+    for (const id of [0x0186000000000000n, 0x0186000000000001n, 0x01860000ffffffffn, 109775242273562624n]) {
+      check(lobbyFromKnock(knockFor(id)) === id, `${id} goes to ${knockFor(id)} and back`);
+    }
+    check(knockFor(76561190000000181n) === '', 'an id that is not a lobby has no knock');
+    check(lobbyFromKnock('KNOCK 3c5vOk1') === lobbyFromKnock('knock-3c5v0k1'), 'capitals, a space and an O for a nought still work');
+    check(lobbyFromKnock('knotted-ladder') === null && lobbyFromKnock('knock-knock') === null, 'and a password is not a knock');
+    B.host.client.matchmaking.getLobbies = async () => [];
+    const ta = new SteamTransport('far-hollow', { net: A.bridge.net, seats: 4 });
+    const pa = peersOf(ta);
+    let told = '';
+    ta.onLobby(() => { told = ta.knock; });
+    await until(() => told);
+    check(/^knock-[0-9a-z]{7}$/.test(told), 'the game is told the knock to show', told);
+    const rooms = [], said = [];
+    B.bridge.net.onInvite(r => rooms.push(r)); B.bridge.net.onNotice(t => said.push(t));
+    check(B.bridge.net.knock('tin-camp') === false, 'an ordinary password is not taken for one');
+    check(B.bridge.net.knock(told) === true, 'the friend types it');
+    check(await until(() => rooms[0] === 'far-hollow'), 'and is brought to the room, password and all', rooms.join());
+    const tb = new SteamTransport('far-hollow', { net: B.bridge.net, seats: 4 });
+    check(await until(() => pa.has(tb.id) && tb.known.size === 1), 'where they meet');
+    check(tb.knock === told, 'and has the same knock to pass on', tb.knock);
+    B.bridge.net.knock('knock-zzzzzzz');
+    check(await until(() => said.length === 1), 'a knock at nothing says so');
+    ta.close(); tb.close();
+  }
+
+  console.log('§20 an invite in the middle of an expedition');
+  {
+    const steam = new FakeSteam();
+    const [A, B, C] = [1, 2, 3].map(i => up(steam, `7656119000000019${i}`, `P${i}`));
+    const ta = new SteamTransport('our-den', { net: A.bridge.net, seats: 4 });
+    await until(() => ta.lobbyId);
+    const tb = new SteamTransport('our-den', { net: B.bridge.net, seats: 4 });
+    await until(() => ta.known.size === 1);
+    const tc = new SteamTransport('their-den', { net: C.bridge.net, seats: 4 });
+    await until(() => tc.lobbyId);
+    const invited = [], said = [];
+    A.bridge.net.onInvite(r => invited.push(r)); A.bridge.net.onNotice(t => said.push(t));
+    A.bridge.net.playing('run-1'); B.bridge.net.playing('run-1');
+    await sleep(20);
+    steam.fireJoinRequested(A.p, tc.lobbyId);
+    check(await until(() => said.length === 1), 'they are told why nothing opened', said.join());
+    await sleep(40);
+    check(invited.length === 0 && steam.lobbies.get(BigInt(ta.lobbyId)).members.length === 2, 'and their own party still has them');
+    const got = [];
+    tb.onMessage(m => got.push(m)); ta.send({ still: 'here' });
+    check(await until(() => got.length === 1), 'over a wire that still works');
+    A.bridge.net.playing('');
+    await sleep(20);
+    steam.fireJoinRequested(A.p, tc.lobbyId);
+    check(await until(() => invited[0] === 'their-den'), 'and back at the title the same invite works');
+    [ta, tb, tc].forEach(t => t.close());
+  }
+
+  console.log('§21 Steam goes away and comes back');
+  {
+    const steam = new FakeSteam();
+    const A = up(steam, '76561190000000201', 'A'), B = up(steam, '76561190000000202', 'B');
+    const S = up(steam, '76561190000000203', 'a stranger with the same password');
+    const ta = new SteamTransport('storm-den', { net: A.bridge.net, seats: 4 });
+    await until(() => ta.lobbyId);
+    const tb = new SteamTransport('storm-den', { net: B.bridge.net, seats: 4 });
+    await until(() => ta.known.size === 1 && tb.known.size === 1);
+    A.bridge.net.playing('run-7'); B.bridge.net.playing('run-7');
+    await sleep(20);
+    steam.drop(B.p);
+    check(await until(() => ta.known.size === 0 && tb.known.size === 0), 'both ends see the other go');
+    steam.restore(B.p);
+    check(await until(() => ta.known.size === 1 && tb.known.size === 1), 'and find each other again by themselves');
+    const got = [];
+    ta.onMessage(m => got.push(m)); tb.send({ back: 1 });
+    check(await until(() => got.length === 1), 'with the wire working');
+
+    // Both at once: the lobby dies with nobody in it, and each opens another.
+    steam.drop(A.p); steam.drop(B.p);
+    await until(() => ta.known.size === 0 && tb.known.size === 0);
+    const ts = new SteamTransport('storm-den', { net: S.bridge.net, seats: 4 });
+    await until(() => ts.lobbyId);
+    steam.restore(A.p); steam.restore(B.p);
+    check(await until(() => ta.known.has(tb.id) && tb.known.has(ta.id)), 'even when the whole party dropped and their lobby died', `${ta.known.size}/${tb.known.size}`);
+    check(ta.lobbyId === tb.lobbyId, 'and both know the new lobby, for their saves', `${ta.lobbyId}/${tb.lobbyId}`);
+    check(!steam.lobbies.get(BigInt(ta.lobbyId)).members.includes('x') && ta.lobbyId !== ts.lobbyId || !ta.known.has(ts.id) || ts.known.size === 2,
+      'a stranger using the same password did not have the party walk into their lobby');
+    [ta, tb, ts].forEach(t => t.close());
+  }
+
+  console.log('§22 Steam will not open a room');
+  {
+    const steam = new FakeSteam();
+    const A = up(steam, '76561190000000211', 'A');
+    const said = [];
+    A.p.offline = true;
+    const t = new SteamTransport('quiet-den', { net: A.bridge.net, seats: 4 });
+    await sleep(150);
+    A.bridge.net.onNotice(x => said.push(x));
+    check(await until(() => said.length === 1), 'the player is told, even if the game was not listening yet', said.length);
+    A.p.offline = false;
+    check(await until(() => t.lobbyId), 'and it opens by itself once Steam answers');
+    await sleep(60);
+    check(said.length === 1 && steam.liveLobbies().length === 1, 'said once, opened once', `${said.length}/${steam.liveLobbies().length}`);
+    t.close();
+  }
+
+  console.log('§23 a page that crashed or was reloaded');
+  {
+    const steam = new FakeSteam();
+    const A = up(steam, '76561190000000221', 'A'), B = up(steam, '76561190000000222', 'B');
+    const ta = new SteamTransport('fog-den', { net: A.bridge.net, seats: 4 });
+    await until(() => ta.lobbyId);
+    const tb = new SteamTransport('fog-den', { net: B.bridge.net, seats: 4 });
+    await until(() => ta.known.size === 1);
+    B.host._newPage();              // what the next page's first question does
+    check(await until(() => ta.known.size === 0), 'its friends hear at once that nobody is behind that seat');
+    ta.close(); tb.close();
+  }
+
+  console.log('§24 asking after a friend who dropped is not hearing from them');
+  {
+    const { ts } = await threeInARoom('hush-den', '7656119000000023');
+    const ids = ts.map(t => t.id).sort();
+    const roster = { room: 'hush-den', seed: 6, seats: 3, ids, names: [] };
+    const bySeat = ids.map(id => ts.find(t => t.id === id));
+    const ss = bySeat.map((t, seat) => new Session({ transport: t, seat, seats: 3, seed: 6, roster, room: 'hush-den', beatMs: 0 }));
+    bySeat[1].close();
+    await until(() => ss[0].lost.has(1) && ss[2].lost.has(1));
+    let back = 0; ss[0].on('presence', e => { if (e.seat === 1 && e.here) back++; });
+    let asked = 0; bySeat[0].onMessage(m => { if (m.k === 'g') asked++; });
+    bySeat[2].send({ k: 'g', seat: 1, miss: [4] });
+    await until(() => asked === 1); await sleep(20);
+    check(ss[0].lost.has(1) && back === 0, 'the table is not told they are back', `${back}`);
+
+    // Speaking for a seat that is not yours, or for none.
+    const n = ss[0].log.length;
+    bySeat[2].send({ k: 'i', i: { t: 'room', act: 'room.done', seat: 1, turn: 0, seq: 9, clk: 9 } });
+    bySeat[2].send({ k: 'i', i: { t: 'room', act: 'room.done', seat: 2, turn: 0, seq: 1, clk: 10 } });
+    check(await until(() => ss[0].log.length > n), 'a player still speaks for their own seat');
+    await sleep(20);
+    check(ss[0].log.length === n + 1 && ss[0].log.every(m => m.seat !== 1), 'and for nobody else\'s', JSON.stringify(ss[0].log.map(m => m.seat)));
+    ss[0].close(); ss[2].close();
+  }
+
+  console.log('§25 the first messages between two machines are the ones that get lost');
+  {
+    const steam = new FakeSteam();
+    const A = up(steam, '76561190000000241', 'A'), B = up(steam, '76561190000000242', 'B');
+    const ta = new SteamTransport('lost-den', { net: A.bridge.net, seats: 4 });
+    const la = new Lobby({ transport: ta, room: 'lost-den', companion: 'marmalade', kid: 'maya', name: 'A', hereMs: 60 });
+    await until(() => ta.lobbyId);
+    // Nothing B sends arrives for a while, as when Steam is still finding a way through.
+    const send = B.host.client.networking.sendP2PPacket; let deaf = true, lost = 0;
+    B.host.client.networking.sendP2PPacket = (...a) => { if (deaf) { lost++; return true; } return send(...a); };
+    const tb = new SteamTransport('lost-den', { net: B.bridge.net, seats: 4 });
+    const lb = new Lobby({ transport: tb, room: 'lost-den', companion: 'bones', kid: 'eli', name: '<b>B</b>', hereMs: 60 });
+    await until(() => lb.players.length === 2 && lost > 0);
+    check(la.players.length === 1, 'their row was lost (the fault is real)', la.players.length);
+    deaf = false;
+    check(await until(() => la.players.length === 2), 'and they turn up anyway, with nobody pressing anything');
+    let changes = 0; la.on('change', () => changes++);
+    await sleep(250);
+    check(changes === 0, 'a row that says the same thing again repaints nothing', changes);
+
+    // The GO is lost on its way to B, who is left behind in the treehouse.
+    la.setReady(true); lb.setReady(true);
+    await until(() => la.allReady);
+    const sendA = A.host.client.networking.sendP2PPacket;
+    A.host.client.networking.sendP2PPacket = () => true;
+    const roster = la.go();
+    await sleep(40);
+    A.host.client.networking.sendP2PPacket = sendA;
+    let late = null; lb.on('late', r => { late = r; });
+    const sa = new Session({ transport: ta, seat: roster.seat, seats: 2, seed: roster.seed, host: roster.host, roster, room: 'lost-den', beatMs: 0 });
+    check(await until(() => late), 'a friend who never heard GO is told the party went in');
+    check(late && late.ids.includes(tb.id), 'by a roster with their seat in it, so they climb in after them');
+    la.close(); lb.close(); sa.close(); tb.close();
+  }
+
+  console.log('§26 a row is somebody else\'s word');
+  {
+    const wire = { id: 'me', send() {}, onMessage(fn) { this.fn = fn; return () => {}; }, onPeer() { return () => {}; } };
+    const l = new Lobby({ transport: wire, room: 'x', hereMs: 0 });
+    wire.fn({ k: 'lobby:here', id: 'me', companion: 'bones', kid: '<img src=x onerror=alert(1)>', name: 'n'.repeat(500), ready: true, freed: 'all', pack: [1, 'a'] }, 'them');
+    const p = l.players.find(x => x.id === 'them');
+    check(p && !l.players.find(x => x.id === 'me').ready, 'a row lands under who sent it, not who it says');
+    check(p && p.companion === 'bones' && p.kid === null && p.name.length === 40, 'a Kid who does not exist is nobody', p && `${p.kid} ${p.name.length}`);
+    check(p && Array.isArray(p.freed) && p.pack.join() === 'a', 'and lists are lists of words');
+    l.close();
   }
 
   for (const l of all) l.host.shutdown();

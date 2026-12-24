@@ -161,16 +161,30 @@ function viewMarkup() {
  * ten-year-old would actually pick do — and they are the seed as well, because
  * `seedFromRoom` hashes exactly this string, so the password IS the map
  * (net/lobby.js decision 3). Say the same words, get the same house.
+ *
+ * AND A NUMBER, because on Steam the password is also the only thing keeping
+ * strangers out. Twelve words by twelve was 144 passwords for everybody playing at
+ * once: with twenty treehouses up, two of them were likelier than not to be the same
+ * one, and four strangers were in it. These come to about 81,000.
  */
 const ROOM_A = ['knotted', 'creaky', 'secret', 'midnight', 'tin', 'rope',
-                'acorn', 'owlish', 'mossy', 'whispering', 'lantern', 'crooked'];
+                'acorn', 'owlish', 'mossy', 'whispering', 'lantern', 'crooked',
+                'dusty', 'moonlit', 'hidden', 'sleepy', 'rusty', 'foggy',
+                'velvet', 'copper', 'twisty', 'pebble', 'cobweb', 'candle',
+                'thistle', 'marble', 'windy', 'shadowy', 'patchwork', 'feather'];
 const ROOM_B = ['ladder', 'treehouse', 'lookout', 'hideout', 'branch', 'signal',
-                'torchlight', 'rooftop', 'hollow', 'den', 'camp', 'swing'];
+                'torchlight', 'rooftop', 'hollow', 'den', 'camp', 'swing',
+                'burrow', 'attic', 'raft', 'fort', 'tunnel', 'gate',
+                'bridge', 'cellar', 'chimney', 'compass', 'whistle', 'bucket',
+                'pocket', 'satchel', 'kite', 'garden', 'nest', 'stairs'];
 
 function coinRoom() {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  return `${pick(ROOM_A)}-${pick(ROOM_B)}`;
+  return `${pick(ROOM_A)}-${pick(ROOM_B)}-${10 + Math.floor(Math.random() * 90)}`;
 }
+
+/** A friend's Steam name is their own words, and `el` reads HTML. */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /** A room code somebody typed, reduced to the form both ends will agree on. */
 export function tidyRoom(s) {
@@ -399,8 +413,8 @@ export class LobbyScene extends Scene {
     seed.setAttribute('aria-live', 'polite');
     const paintSeed = () => {
       const room = tidyRoom(input.value);
-      seed.innerHTML = room
-        ? `Draws the house <b class="lo-seed__v">&#8470; ${seedFromRoom(room)}</b>`
+      seed.innerHTML = steamNet() && /^knock-?[0-9a-z]{7}$/.test(room) ? 'Knocks on a friend\u2019s treehouse'
+        : room ? `Draws the house <b class="lo-seed__v">&#8470; ${seedFromRoom(room)}</b>`
         : 'Say two words';
     };
     paintSeed();
@@ -469,6 +483,9 @@ export class LobbyScene extends Scene {
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      /* A knock is a friend's treehouse by its number rather than its password. The shell
+         goes there and comes back by the invite's own path, with the password. */
+      if (steamNet()?.knock?.(input.value)) return;
       const room = tidyRoom(input.value);
       if (!room || (!canChannel() && !steamNet())) return;
       this._open(room);
@@ -521,6 +538,7 @@ export class LobbyScene extends Scene {
       pack: loadoutFor((Save?.data?.kidsUnlocked || ['maya'])[0] || 'maya'),
     });
 
+    if (this._transport.onLobby) this._offs.push(this._transport.onLobby(() => { if (!this._saved) this._paintRoom(); }));
     this._offs.push(this._lobby.on('change', () => (this._saved ? this._settleWhoOpens() : this._paintRoom())));
     this._offs.push(this._lobby.on('start', (roster) => this._launch(roster)));
     this._offs.push(this._lobby.on('late', (roster) => this._onLate(roster)));
@@ -606,13 +624,27 @@ export class LobbyScene extends Scene {
     attachSession(session, run);
     installNetPlate(this.ctx, session, run);
     this._transport = null;
-    this.ctx.scenes?.go?.(run.resumeScene(), { region: run.region, seed: run.seed });
+    this._goOn(run.resumeScene(), { region: run.region, seed: run.seed });
+  }
+
+  /**
+   * Out of the treehouse because of something a FRIEND did, not a button. `scenes.go`
+   * drops a move made while another is still opening, and a friend who is already up
+   * here answers before this screen has finished opening: the session was live, the run
+   * was standing, and the player stayed on "Looking for your friends" for good.
+   */
+  _goOn(name, params) {
+    const scenes = this.ctx.scenes;
+    if (!scenes || this._dead) return;             // they left by themselves in the meantime
+    if (scenes.busy) { setTimeout(() => this._goOn(name, params), 60); return; }
+    scenes.go(name, params);
   }
 
   /** The party has gone in. Either there is a seat with this player's name on it, or there is not. */
   _onLate(roster) {
     if (this._launching) return;
     if (roster?.build && roster.build !== thisBuild()) {
+      this._letGo();
       this._paintNotice(
         'Your friends are on a different version of the game, so you cannot climb in with them yet. '
         + 'Let Steam finish updating, on whichever of you it is, and come back up.',
@@ -624,7 +656,17 @@ export class LobbyScene extends Scene {
     else this._paintTooLate();
   }
 
+  /**
+   * Out of the Steam lobby, for a player who is not going in. Reading a notice up here
+   * held a place in it, and a full party's friend who dropped could not get back in.
+   */
+  _letGo() {
+    try { this._lobby?.close?.(); } catch { /* already closed */ }
+    try { this._transport?.close?.(); } catch { /* already gone */ }
+  }
+
   _paintTooLate() {
+    this._letGo();
     this._paintNotice(
       'They have already gone into the house without you, and an expedition cannot take a new '
       + 'player once it has begun. Try a new password, or wait for them to come back out.',
@@ -646,15 +688,19 @@ export class LobbyScene extends Scene {
     const giveUp = (why) => {
       console.error('[net] could not climb back in:', why);
       clearTimeout(this._failTimer);
+      clearInterval(again);
       this._transport = null;
       try { session.close(); } catch { /* already gone */ }
       this._launching = false;
-      this.ctx.scenes?.go?.('title', {});
+      this._goOn('title', {});
     };
+    /* The first messages over a new connection are the ones that get lost. */
+    const again = this._again = setInterval(() => session.requestState(), 6500);
     this._failTimer = setTimeout(() => giveUp('nobody answered with the expedition'), 20000);
     const off = session.on('state', async (pack) => {
       off();
       clearTimeout(this._failTimer);
+      clearInterval(again);
       try {
         const run = Run.resume({ ...pack.snapshot, localSeat: seat, net: null });
         if (!run) { giveUp('the answer would not load'); return; }
@@ -670,7 +716,7 @@ export class LobbyScene extends Scene {
         installNetPlate(this.ctx, session, run);
         this._transport = null;
         if (run.kids[seat]?.gone) session.input({ t: 'room', act: ACT.SEAT_BACK });
-        this.ctx.scenes?.go?.(run.resumeScene(), { region: run.region, seed: run.seed });
+        this._goOn(run.resumeScene(), { region: run.region, seed: run.seed });
       } catch (err) { giveUp(err); }
     });
     session.requestState();
@@ -701,8 +747,9 @@ export class LobbyScene extends Scene {
     }
     head.appendChild(el('p', 'lo__sub kit-titleblock__note',
       (alone && waited >= ALONE_HINT_S
-        ? 'Nobody yet? The password only reaches players near you on Steam. '
-          + 'Invite a friend always works, or they can join from your name in their friends list.'
+        ? 'Nobody yet? The password only reaches players near you on Steam. Invite a friend, or'
+          + (this._transport?.knock ? ' have them type the knock under the seats in place of the password.'
+            : ' have them join from your name in their friends list.')
         : `You are ${l.seat + 1} of ${players.length} up here. `
           + 'Everybody sees the same order, and it is not the order you arrived in.')
       + `<span class="lo__stamp" title="The seed this password draws">house no. ${seedFromRoom(this._room)}</span>`));
@@ -746,7 +793,8 @@ export class LobbyScene extends Scene {
         `${companionName(p.companion)} <i>&amp;</i> ${kidName(p.kid)}`
         + (mine ? ' <b>(you)</b>' : '')));
       plate.appendChild(el('span', 'lo__state kit-plate__epithet',
-        (p.build || '') !== l.me.build ? 'on a different version' : p.ready ? 'ready' : 'choosing…'));
+        (p.name && !mine ? `<span class="lo__name">${esc(p.name)}</span> · ` : '')
+        + ((p.build || '') !== l.me.build ? 'on a different version' : p.ready ? 'ready' : 'choosing…')));
       row.appendChild(plate);
       list.appendChild(row);
     }
@@ -761,6 +809,10 @@ export class LobbyScene extends Scene {
     /* ── your choice ────────────────────────────────────────────────────── */
     const mineRow = el('div', 'lo__mine kit-panel');
     mineRow.dataset.medal = 'paw';
+    if (this._transport?.knock && players.length < MAX_PARTY) {
+      mineRow.appendChild(el('p', 'lo-knock',
+        `A friend far away can type <b>${this._transport.knock}</b> in place of the password`));
+    }
     mineRow.appendChild(el('h2', 'lo-mine__h kit-heading kit-heading--ribbon kit-heading--inline kit-heading--clasp',
       'Who you bring <em>up the ladder</em>'));
 
@@ -923,7 +975,7 @@ export class LobbyScene extends Scene {
     bus.emit('run:start', payload);
     this.root.classList.add('is-leaving');
     /* The run says where it belongs: the way-in fork, or straight in. */
-    const go = () => this.ctx.scenes?.go?.(this.ctx.run?.openingScene?.() || 'map', payload);
+    const go = () => this._goOn(this.ctx.run?.openingScene?.() || 'map', payload);
     if (reduceMotion()) go();
     else clock.wait(0.32).then(go);
   }
@@ -933,6 +985,7 @@ export class LobbyScene extends Scene {
   async exit() {
     this._dead = true;
     clearTimeout(this._failTimer);
+    clearInterval(this._again);
     clearTimeout(this._aloneTimer);
     this._dropPortraits();
     this._unpauseStage?.();

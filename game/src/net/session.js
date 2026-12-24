@@ -709,9 +709,22 @@ export class Session {
 
   _onWire(m, from) {
     if (!m || !m.k) return;
-    const speaker = m.k === WIRE.INPUT ? m.i?.seat : m.seat;
-    if (speaker !== undefined) this._heard(speaker);
-    else this._heard(this._seatOfId(from));
+    /* The seat a RESEND names is the one being ASKED ABOUT, and it is usually the one that has
+       gone quiet. Taken for the speaker, every request for a dropped friend's lost input told
+       the table that friend was back. */
+    const claimed = m.k === WIRE.INPUT ? m.i?.seat : m.k === WIRE.RESEND ? undefined : m.seat;
+    /* The transport says who really sent this, and the roster says which seat is theirs. A
+       player speaks for that seat and no other, and somebody who only knows the password is
+       at the door, not at the table: all they may do is ask to be let in. */
+    if (this.roster?.ids && !String(m.k).startsWith('lobby:')) {
+      const theirs = this._seatOfId(from);
+      if (theirs == null || (claimed !== undefined && (claimed | 0) !== theirs)) {
+        if (!this._refused) console.warn('[net] refused a message from somebody not in that seat', { from, k: m.k, claimed });
+        this._refused = true;
+        return;
+      }
+    }
+    this._heard(claimed !== undefined ? claimed : this._seatOfId(from));
     switch (m.k) {
       case WIRE.HELLO:
         if (m.seed !== this.seed) {

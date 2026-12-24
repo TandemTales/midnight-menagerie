@@ -156,6 +156,21 @@ OS Windows, 64-bit; set the build live by hand (`SetLive` is empty).
    build under Proton, so it needs nothing further. Test it with two machines: finish a
    wing on one, launch on the other.
 
+9. **Two real accounts on real Steam.** Nothing in co-op has run against Valve's servers:
+   every test plays Steam with a fake. The first evening with the App ID, on two computers
+   with two accounts that both own the app, in this order:
+   1. Both type the same password. They should share a treehouse within ten seconds.
+   2. One leaves. The other reads out the knock (`knock-xxxxxxx`, under the seats) and the
+      first types it at the door. This path does not depend on region or on the overlay.
+   3. Friends list, right-click, **Join Game**: once with the friend's game closed, once with
+      it open at the title. Both should land in the treehouse.
+   4. **Invite a friend**, which needs the overlay. If nothing opens, or the picture is
+      wrong, start with `--no-steam-overlay`; ways 1 to 3 do not need it.
+   5. In a fight, pull one network cable for a minute and put it back. The plate should say
+      they lost the connection, then that they are back.
+   6. In a fight, kill one game from Task Manager, start it, press Continue.
+   `%APPDATA%\Midnight Menagerie\shell.log` has the reason for anything Steam refused.
+
 ## Not done (known gaps, none blocks a first upload)
 
 * Saves are files in `%APPDATA%\Midnight Menagerie\saves\` (`shell/saves.js`), and a

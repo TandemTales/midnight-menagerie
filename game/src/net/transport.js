@@ -230,10 +230,18 @@ export class SteamTransport {
     this.known = new Set();
     /** The Steam lobby this wire is in, once it is in one; a save keeps it for a rejoin. */
     this.lobbyId = null;
+    /** What a friend no search can reach types in place of the password. See `shell/steam.js`. */
+    this.knock = '';
+    this._lob = new Set();
     this.token = this.net.open(room, o.seats | 0, o.lobby || null);
     this._off = this.net.on(this.token, (ev) => {
       if (this.closed || !ev) return;
-      if (ev.type === 'lobby') { this.lobbyId = String(ev.id); return; }
+      if (ev.type === 'lobby') {
+        this.lobbyId = String(ev.id);
+        this.knock = String(ev.knock || '');
+        for (const fn of this._lob) fn();
+        return;
+      }
       if (ev.type === 'peer') {
         const id = String(ev.id);
         if (ev.joined) this.known.add(id); else this.known.delete(id);
@@ -249,6 +257,9 @@ export class SteamTransport {
     return this.net.send(this.token, msg) !== false;
   }
 
+  /** The Steam lobby this wire is in has been found, or has changed. */
+  onLobby(fn) { this._lob.add(fn); return () => this._lob.delete(fn); }
+
   onMessage(fn) { this._msg.add(fn); return () => this._msg.delete(fn); }
   onPeer(fn) { this._peer.add(fn); return () => this._peer.delete(fn); }
 
@@ -257,6 +268,7 @@ export class SteamTransport {
     this.closed = true;
     try { this._off && this._off(); } catch { /* bridge gone */ }
     try { this.net.close(this.token); } catch { /* bridge gone */ }
+    this._lob.clear();
     this._msg.clear();
     this._peer.clear();
   }

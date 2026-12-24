@@ -494,6 +494,8 @@
 .lo__who i { font-style: italic; font-weight: 400; color: var(--kit-gold); }
 .lo__who b { font-weight: 400; color: var(--kit-gold-hi); }
 .lo__state { white-space: nowrap; }
+/* a friend's Steam name, which can be any length and in any script */
+.lo__name { display: inline-block; max-width: 11em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .lo__seat.is-ready .lo__state { color: var(--good-300); }
 .lo__seat.is-me { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--kit-candle) 30%, transparent)); }
 /* an empty seat is the frame round the treehouse wall: the Companion board's
@@ -878,6 +880,15 @@
   text-shadow: 0 0 1px currentColor;
   rotate: -3deg;
 }
+/* the knock: on the bare wall under the seats, between the Kids' plan and their T-square */
+.lo__mine { position: relative; }
+.lo-knock {
+  position: absolute; left: 50%; bottom: calc(100% + 24px); translate: -50% 0;
+  margin: 0; max-width: 46vw;
+  font-style: italic; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.2; text-align: center;
+  color: var(--kit-gold-hi); text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+.lo-knock b { font-style: normal; font-weight: 700; letter-spacing: .06em; white-space: nowrap; color: #fff3d6; user-select: text; }
 .lo__room .lo__code-out { white-space: nowrap; }
 
 /* the charms hang clear of the note: moon and star against its two ends, two stars beyond the casements */

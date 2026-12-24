@@ -87,6 +87,9 @@ PLAY_ONE = """async () => {
   return null;
 }"""
 
+# A scene has finished opening. `scenes.go` drops a move made before that.
+OPENED = "!!window.MM?.ctx?.scenes?.currentName && !window.MM.ctx.scenes.busy"
+
 END = """() => { window.MM.ctx.run.session.input({ t: 'end' }); return true; }"""
 
 
@@ -125,7 +128,7 @@ async def main():
             page = await ctx.new_page()
             watch(page, tag)
             await page.goto(url, wait_until="load", timeout=60000)
-            await page.wait_for_timeout(3000)
+            await page.wait_for_function(OPENED, timeout=60000)
             return page
 
         A = await tab("A")
@@ -250,10 +253,15 @@ async def main():
         await G3.close()
         H2 = await tab("H2", BASE)
         G4 = await tab("G4", BASE)
-        await asyncio.gather(*[
-            page.evaluate("(p) => window.MM.ctx.scenes.go('lobby', p)", {"room": ROOM, "rejoin": save})
-            for page, save in ((G4, guest_snap), (H2, snap))
-        ])
+        # The higher seat first, and the lower one only once they are up there: their answer then
+        # lands while the lower seat's treehouse is still opening. `scenes.go` drops a move made
+        # during another, and the lower seat used to sit on "Looking for your friends" for good.
+        GO = """async (p) => { const s = window.MM.ctx.scenes;
+            while (s.busy) await new Promise(r => setTimeout(r, 50));
+            s.go('lobby', p); }"""
+        await G4.evaluate(GO, {"room": ROOM, "rejoin": guest_snap})
+        await G4.wait_for_selector(".lo__open", timeout=60000)
+        await H2.evaluate(GO, {"room": ROOM, "rejoin": snap})
         in_fight = lambda s: s["net"] and s["scene"] == "combat" and s["turn"] >= 1
         st_h = await until(H2, in_fight, 90000)
         st_g = await until(G4, in_fight, 90000)
@@ -268,7 +276,8 @@ async def main():
         await G4.close()
         H3 = await tab("H3", BASE)
         await H3.evaluate("(p) => window.MM.ctx.scenes.go('lobby', p)", {"room": ROOM, "rejoin": snap})
-        await H3.wait_for_timeout(2500)
+        # (until the button is there: a fixed 2.5 s was not enough of a wait on a loaded machine)
+        await H3.wait_for_selector(".lo__open", timeout=30000)
         await H3.evaluate("() => document.querySelector('.lo__open').click()")
         st = await until(H3, in_fight, 90000)
         check(st["net"], "with nobody home, a player can open the house back up from their save", st["scene"])
