@@ -247,8 +247,6 @@ export class CombatEngine {
     this.rules = [];
     /** @type {{id:string,type:string,uid:string}[]} cards played during the current player turn */
     this.playedThisTurn = [];
-    /** Extra draw applied to the NEXT player turn only (ctx.modifyDraw). */
-    this.drawDeltaNextTurn = 0;
     /** Content registries so enemy moves can say addCard('clutter') / summon('dust-bunny'). */
     this.cardDefs = new Map();
     this.enemyDefs = new Map();
@@ -600,6 +598,14 @@ export class CombatEngine {
 
   /** The acting seat, or seat 0 when nothing in particular is acting. */
   get current() { return this.acting || this.players[0]; }
+
+  /**
+   * Extra draw for the acting seat's NEXT turn only (ctx.modifyDraw).
+   * Kept on the seat's `flags`, beside `energyNextTurn`, so previews copy it. It
+   * was one number for the table until 2026-12-24, and the first Kid dealt took it.
+   */
+  get drawDeltaNextTurn() { return (this.current && this.current.flags.drawNextTurn) || 0; }
+  set drawDeltaNextTurn(n) { if (this.current) this.current.flags.drawNextTurn = n | 0; }
 
   /**
    * The per-turn counters for one seat — the acting seat by default.
@@ -1404,6 +1410,11 @@ export class CombatEngine {
    *      (`next-trick-discount`, `next-attack-discount`, the "costs less"
    *      family). Clamped at 0 again.
    *
+   * A Keepsake that answers `ignoresCostRaise` (Bathhouse Slippers) keeps every
+   * raise out of steps 3 and 4 and lets the discounts through. It cannot be a
+   * `modifyCardCost` hook of its own: Keepsakes run before the statuses and
+   * enemy rules that do the raising, so it never saw one.
+   *
    * Step 1 used to RETURN, which meant no discount could ever reach a
    * dynamic-cost card. Discounts now compose on top, which is what both a
    * player and a designer expect.
@@ -1421,9 +1432,12 @@ export class CombatEngine {
       } catch (err) { console.error(`[combat] ${card.id}.dynamicCost threw`, err); }
       finally { card._costing = false; }
     }
-    const raw = card.rawCost(printed);
+    let raw = card.rawCost(printed);
     if (raw < 0) return raw;
-    return Math.max(0, this.hooks.reduce('modifyCardCost', raw, { card }, this.hooks.actorHooks(this.seatOfCard(card) || this.current, 'modifyCardCost')));
+    const seat = this.seatOfCard(card) || this.current;
+    const noRaise = this.hooks.any('ignoresCostRaise', { card }, this.hooks.relicHooks(seat, 'ignoresCostRaise'));
+    if (noRaise) raw = Math.min(raw, Math.max(0, printed ?? card.baseCost));
+    return Math.max(0, this.hooks.reduce('modifyCardCost', raw, { card }, this.hooks.actorHooks(seat, 'modifyCardCost'), noRaise));
   }
 
   /**
@@ -3226,9 +3240,8 @@ export class CombatEngine {
   /**
    * One seat's draw and Nerve refill.
    *
-   * `drawDeltaNextTurn` is engine-wide and one-shot, so it is consumed by the
-   * FIRST seat dealt and not handed to the rest — "draw 2 more next turn" is a
-   * promise to the Kid who earned it, not to the whole table.
+   * `drawDeltaNextTurn` is one-shot and per seat — "draw 2 more next turn" is a
+   * promise to the Kid who earned it, not to whoever is dealt first.
    */
   _dealSeatTurn(pl) {
     this._asSeat(pl, () => {
@@ -3247,9 +3260,7 @@ export class CombatEngine {
          `onTurnStart` hook, or by a scheduled `playerTurnStart` timer — is
          erased a moment later. Five shipped Truffle cards banked Nerve that way
          and none of them ever delivered it.
-         Per SEAT, on `flags` so it survives `Player.clone()`, unlike the
-         engine-wide `drawDeltaNextTurn` above, which in a party is consumed by
-         whichever seat happens to be dealt first. */
+         Per SEAT, on `flags` so it survives `Player.clone()`. */
       const bank = pl.flags.energyNextTurn || 0;
       pl.flags.energyNextTurn = 0;
       this.setEnergy(Math.max(0, pl.energyMax + epen + bank), 'turnStart');
@@ -3956,7 +3967,6 @@ export class CombatEngine {
       field: this.field,
       rules: this.rules,
       playedThisTurn: this.playedThisTurn,
-      drawDeltaNextTurn: this.drawDeltaNextTurn,
       hooks: this.hooks.snapshot(),
       entityUid: this._entityUid, objectUid: this._objectUid, timerUid: this._timerUid,
     };
@@ -4013,7 +4023,6 @@ export class CombatEngine {
     // would silently escape its Reprimand.
     c.rules = s.rules.map(r => ({ ...r, _firedTurn: { ...(r._firedTurn || {}) } }));
     c.playedThisTurn = s.playedThisTurn.map(x => ({ ...x }));
-    c.drawDeltaNextTurn = s.drawDeltaNextTurn;
     c.cardDefs = this.cardDefs;
     c.enemyDefs = this.enemyDefs;
     c.ruleDefs = this.ruleDefs;

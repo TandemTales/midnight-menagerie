@@ -1,12 +1,15 @@
 // node tests/rule-text/run.mjs [path to a checkout, default this one]
 //
-// Two promises the game prints and used to break (both until 2026-12-24):
+// Three promises the game prints and used to break (all until 2026-12-24):
 //
 //  1. "Your first Trick" is each Kid's own. The cost rules counted the whole
 //     party's Tricks, so a friend playing first made your first your second.
 //  2. A House Rule that has ended comes off the screen. A dozen enemies called
 //     `c.clearRules('<rule id>')`, which clears by OWNER and so did nothing;
 //     `c.clearRule(id)` is the call that takes one rule down.
+//  3. A Keepsake is one Kid's. Everybody's answered for everybody: one Spare
+//     Batteries dealt the whole party a card, and two Kids with the same charm
+//     shared one use of it.
 //
 // Real engine, real content, no browser. Prints `RESULT: n passed, m failed`.
 import { registerHooks } from 'node:module';
@@ -154,7 +157,67 @@ await truthful("the Librarian's Desk", ['librarians-desk'], 'cross:', e => by(e,
   check(!/heals/.test(notes), 'the Pumpkin Cart does not promise a heal it never makes', notes);
 }
 
-// ── 3. and nobody writes either one again ───────────────────────────────────
+// ── 3. a Keepsake is one Kid's ──────────────────────────────────────────────
+{
+  const live = rel.RELICS.filter(r => r.hooks);
+  const party = (owners, id, seats = 2) => fight(['memory-gallery'], { seats,
+    relics: Array.from({ length: seats }, (_, i) => (owners.includes(i) ? [rel.makeRelic(id)] : [])) });
+  const state = (e, pl) => [pl.piles.hand.length, pl.energy, pl.energyMax, pl.block, pl.hp,
+    pl.piles.hand.reduce((n, k) => n + e.costOf(k) - k.baseCost, 0)].join('/');
+  const deal = (e, pl) => state(e, pl).split('/').slice(0, 3).join('/');
+  const leaks = [], uneven = [];
+  let moved = 0;
+  for (const r of live) {
+    const none = await party([], r.id);
+    // Owned by either Kid: the turn order must not matter either.
+    for (const own of [0, 1]) {
+      const e = await party([own], r.id); const pal = 1 - own;
+      if (state(e, e.players[pal]) !== state(none, none.players[pal])) leaks.push(`${r.id} (T1)`);
+      if (state(e, e.players[own]) !== state(none, none.players[own])) moved++;
+      await e.endTurn();
+      if (deal(e, e.players[pal]) !== '5/99/99') leaks.push(`${r.id} (T2 ${deal(e, e.players[pal])})`);
+    }
+    const both = await party([0, 1], r.id), [a, b] = both.players;
+    if (state(both, a) !== state(both, b)) uneven.push(`${r.id}: ${state(both, a)} vs ${state(both, b)}`);
+  }
+  check(live.length > 30 && moved > 15 && !leaks.length, `${live.length} Keepsakes: what one Kid carries never moves a friend's cards, Nerve or Guard`, JSON.stringify({ moved, leaks }));
+  check(!uneven.length, 'two Kids with the same Keepsake each get all of it', uneven.join('; '));
+
+  const strike = (e, pl, n) => e.dealDamage({ attacker: e.enemies[0], defender: pl, amount: n, kind: 'attack' });
+  let e = await party([0, 1], 'ninth-life-charm');
+  for (const pl of e.players) { pl.block = 0; strike(e, pl, 99999); }
+  check(e.players.every(pl => pl.hp === 1), 'two Ninth Life Charms save two Kids', e.players.map(pl => pl.hp).join());
+  e = await party([1], 'jar-of-fireflies'); e.players[1].block = 3; strike(e, e.players[1], 5);
+  check(e.players.map(pl => pl.piles.hand.length).join() === '5,6', 'Jar of Fireflies draws for the Kid who carries it', e.players.map(pl => pl.piles.hand.length).join());
+  e = await party([1], 'sticky-hand');
+  for (const pl of [e.players[0], e.players[1]]) e._asSeat(pl, () => e.exhaustCard(pl.piles.hand[0]));
+  check(e.players.map(pl => pl.block).join() === '0,2', "Sticky Hand answers your own Vanish and not a friend's", e.players.map(pl => pl.block).join());
+  e = await party([1], 'brass-service-bell'); e.players[1].energy = 0; await e.endTurn();
+  check(e.players.map(pl => pl.piles.hand.length).join() === '5,6', 'Brass Service Bell deals its extra card to the Kid who carries it', e.players.map(pl => pl.piles.hand.length).join());
+  e = await party([1], 'friendship-bracelet', 4);
+  check(e.players.map(pl => pl.block).join() === '0,1,0,0', 'Friendship Bracelet pays once a turn, not once a Kid', e.players.map(pl => pl.block).join());
+}
+{
+  const e = await fight(['memory-gallery'], { relics: [[rel.makeRelic('bathhouse-slippers')]] }); const kid = e.players[0];
+  const bare = await fight(['memory-gallery']); bare.applyStatus(bare.players[0], 'weather-flood', 1);
+  e.applyStatus(kid, 'weather-flood', 1);
+  const first = extra(e, kid);
+  const c = priced(kid); e.modifyCardCost(c, 2, 'turn');
+  const delta = e.costOf(c) - c.baseCost;
+  e.hooks.add('modifyCardCost', (cost) => cost - 1);
+  const off = extra(e, kid);
+  pretend(e, kid, 1); const second = e.costOf(c) - c.baseCost;
+  check(extra(bare, bare.players[0]) === 1 && first === 0, 'Bathhouse Slippers: your first Trick ignores the Flood', `${extra(bare, bare.players[0])}, ${first}`);
+  check(delta === 0 && off === -1, 'a raise on the Trick itself too, and a discount still counts', `${delta}, ${off}`);
+  check(second === 0, 'CONTROL: your second Trick pays what it says (+2 raise, Flood -1, discount -1)', String(second));
+}
+{
+  const said = ['hearth-guardian', 'safety-system', 'comfort-system'].map(id => en.getEnemy(id)).filter(Boolean);
+  const notes = en.ENEMY_LIST.filter(d => d.hauntScaling).flatMap(d => (d.hauntScaling(9).notes || []).map(n => `${d.id}: ${n}`));
+  check(said.length > 0 && !notes.some(n => /System begins the fight/.test(n)), 'the Hearth Guardian does not promise Guard no System has', notes.filter(n => /System/.test(n)).join('; '));
+}
+
+// ── 4. and nobody writes either of the first two again ──────────────────────
 const bad = [];
 for (const d of ['enemies', 'bosses', '.']) {
   const p = path.join(dir, 'game/src/data', d);

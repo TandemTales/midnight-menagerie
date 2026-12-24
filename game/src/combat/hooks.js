@@ -22,6 +22,14 @@
  * Relics only apply to the player side. An enemy relic makes no sense and an
  * enemy inheriting the player's Keepsakes would be a bug factory.
  *
+ * A KEEPSAKE BELONGS TO ONE KID. Scoped dispatch asks only the Keepsakes of the
+ * seat it is about, and so do the global events about somebody's Tricks
+ * (`OWN_TRICK_EVENTS`): "you play", "you Vanish". Until 2026-12-24 every seat's
+ * Keepsakes answered for every Kid, so one Spare Batteries dealt the whole party
+ * a card and one Lamplighter's Wick priced a friend's hand. Events about the
+ * BOARD (a defeat, an enemy hiding) still reach every Kid's Keepsakes. A handler
+ * runs as the seat that owns it, so `h.e.drawCards` draws for its owner.
+ *
  * ── handHooks: a CARD that acts while it sits in your hand ──────────────────
  * A CardDef may declare `handHooks: { … }`, and those fire while the card is in
  * a seat's HAND. This exists because a card's `effect` is invoked at exactly one
@@ -105,6 +113,12 @@
  *   modifyDamageTaken(amount, h)   same
  *   modifyBlockGain(amount, h)     h.actor, h.source
  *   modifyCardCost(cost, h)        h.card
+ *
+ * Yes/no, Keepsakes only:
+ *   ignoresCostRaise(h)            h.card. True: nothing may raise this Trick's
+ *                                  price, whichever order the raises run in.
+ *                                  Discounts still count. Pure, like a reducer.
+ *
  *   modifyDraw(n, h)               h.reason
  *   modifyEnergyGain(n, h)
  *   modifyCounterGain(n, h)        h.id, h.owner
@@ -116,6 +130,12 @@
 import { guardFactory, HOOK_SOFT_FIELDS } from './strict.js';
 
 const NOOP_LIST = Object.freeze([]);
+
+/** Global events that are about ONE Kid's Tricks: only that Kid's Keepsakes hear them. */
+const OWN_TRICK_EVENTS = new Set([
+  'onCardPlayed', 'onCardDrawn', 'onCardsDrawn', 'onCardDiscarded', 'onCardExhausted',
+  'onShuffle', 'onSnackUsed',
+]);
 
 /**
  * Every key `_payload()` promises. Kept next to the builder so the two cannot
@@ -179,11 +199,12 @@ export class Hooks {
 
   // ── provider collection ───────────────────────────────────────────────────
 
-  _relicProviders(name, out) {
-    // Every seat's Keepsakes, each tagged with the seat that owns it. Without
-    // the tag a teammate's Keepsake would fire against seat 0 — `_payload`
-    // reads `seat` to answer `h.player` correctly.
+  _relicProviders(name, out, only = null) {
+    // One seat's Keepsakes, or every seat's, each tagged with the seat that owns
+    // it. Without the tag a teammate's Keepsake would fire against seat 0 —
+    // `_payload` reads `seat` to answer `h.player` correctly.
     for (const pl of this.e.players) {
+      if (only && pl !== only) continue;
       for (const r of (pl.relics || [])) {
         const fn = r?.hooks?.[name];
         if (fn) out.push({ fn, owner: r, seat: pl, source: 'relic', stacks: r.counter ?? 0, id: r.id });
@@ -242,10 +263,17 @@ export class Hooks {
     return out;
   }
 
-  /** Relics (player side only) + this actor's statuses/powers/hand + objects + extras. */
+  /** One Kid's Keepsakes and nothing else. */
+  relicHooks(pl, name) {
+    const out = [];
+    if (pl) this._relicProviders(name, out, pl);
+    return out;
+  }
+
+  /** This Kid's relics (player side only) + this actor's statuses/powers/hand + objects + extras. */
   actorHooks(actor, name) {
     const out = [];
-    if (actor && actor.side === 'player') this._relicProviders(name, out);
+    if (actor && actor.side === 'player') this._relicProviders(name, out, actor);
     this._actorProviders(actor, name, out);
     this._handProviders(actor, name, out);
     this._objectProviders(name, out);
@@ -256,7 +284,7 @@ export class Hooks {
   /** Everybody, in slot order. */
   globalHooks(name) {
     const out = [];
-    this._relicProviders(name, out);
+    this._relicProviders(name, out, OWN_TRICK_EVENTS.has(name) ? this.e.current : null);
     // Every seat, in seat order. Dispatch order is the reason this is a loop
     // and not just seat 0: hook order has to be deterministic across a party
     // or two clients replaying the same seed diverge.
@@ -275,7 +303,10 @@ export class Hooks {
     const list = providers || this.globalHooks(name);
     if (list === NOOP_LIST || list.length === 0) return;
     for (const p of list) {
-      p.fn(this._payload(p, payload));
+      // As its owner: a Keepsake that draws or reads Nerve means its own Kid's,
+      // whoever happened to be acting when the event went off.
+      if (p.seat) this.e._asSeat(p.seat, () => p.fn(this._payload(p, payload)));
+      else p.fn(this._payload(p, payload));
       if (p.rec?.once) this.remove(p.id);
     }
   }
@@ -316,13 +347,16 @@ export class Hooks {
     }, 'hook payload (' + p.source + ':' + p.id + ')');
   }
 
-  /** Chain a number through every modifier. Always returns a finite number. */
-  reduce(name, value, payload = {}, providers = null) {
+  /**
+   * Chain a number through every modifier. Always returns a finite number.
+   * `neverUp` drops any step that would raise it, and keeps the rest.
+   */
+  reduce(name, value, payload = {}, providers = null, neverUp = false) {
     const list = providers || this.globalHooks(name);
     let v = value;
     for (const p of list) {
       const next = p.fn(v, this._payload(p, payload));
-      if (typeof next === 'number' && Number.isFinite(next)) v = next;
+      if (typeof next === 'number' && Number.isFinite(next)) v = neverUp ? Math.min(v, next) : next;
     }
     return v;
   }
