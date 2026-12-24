@@ -223,7 +223,8 @@ export const HEART_STATUSES = [
  *     id on whichever engine is dispatching.
  *
  * @param {object} c     enemy ctx
- * @param {object} spec  { id, name, text, steps: [[nth, delta], …] }
+ * @param {object} spec  { id, name, text, steps: [[nth, delta], …], stack }
+ *   `stack: true` keeps the owner's other House Rules up beside this one.
  */
 function costRule(c, spec) {
   const key = `${spec.id}:${c.self.id}`;
@@ -242,7 +243,7 @@ function costRule(c, spec) {
       return Math.max(0, out);
     }, { id: key });
   }
-  if (spec.text) c.announceRule({ id: key, name: spec.name, text: spec.text });
+  if (spec.text) c.announceRule({ id: key, name: spec.name, text: spec.text, stack: !!spec.stack });
 }
 
 /** Drop a cost rule and its strip entry. */

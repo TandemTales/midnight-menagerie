@@ -18,7 +18,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, cyc, hitPlayer, hauntBase, flag, field,
-  played, playedOfType, isAlive, dmgTaken,
+  played, playedOfType, isAlive, dmgTaken, phaseAt,
 } from './_lib.js';
 import { offer, accepted, takeBack } from './ballroom.js';
 
@@ -200,14 +200,17 @@ function announceMasque(c) {
  *     at once -- the lead's step and the follow's support in the same move.
  *   - BREAK THE RHYTHM. Deal it 18 in one turn and, for its next turn, the
  *     support half does not work: no Mirror, no Guard.
- *   - BREAK A PARTNER. Below half Courage one curtain tears loose and falls
- *     away for good: no more support, but the one left dances Solo, 3 harder.
+ *   - BREAK A PARTNER. Below half Courage (a share, so it is half in a party
+ *     too) one curtain tears loose and falls away for good: no more support,
+ *     but the one left dances Solo, 3 harder.
  */
 const WALTZ_HP = 148;
+/** Authored against WALTZ_HP; read it through `tornAt`. */
 const TORN_AT = 74;
+const tornAt = (c) => phaseAt(c, TORN_AT, WALTZ_HP);
 
 function beat(c) { return ((field(c).danceBeat || 0) % 3) + 1; }
-function torn(c) { return c.self.hp <= TORN_AT; }
+function torn(c) { return c.self.hp <= tornAt(c); }
 /** The follow's half of the move works: the pair is whole and in rhythm. */
 function supported(c) { return !torn(c) && !field(c).danceBroken; }
 const solo = (c) => (torn(c) ? 3 : 0);
@@ -308,7 +311,7 @@ function announceDance(c) {
       ? 'One curtain is gone. The other dances Solo: 3 more damage on every step, and no support.'
       : 'Beat 1 sweeps and billows. Beat 2 swirls and mirrors. Beat 3 finishes and catches. '
         + 'Deal it 18 in one turn and the Rhythm breaks for a turn: no Mirror, no Guard. '
-        + `Below ${TORN_AT} Courage one curtain tears away for good: no support, but 3 more damage.`,
+        + `Below ${tornAt(c)} Courage one curtain tears away for good: no support, but 3 more damage.`,
   });
 }
 

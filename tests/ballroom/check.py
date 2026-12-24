@@ -236,6 +236,28 @@ async ([mode]) => {
 }
 """
 
+# In a party the curtain still tears at HALF. Until 2026-12-24 it was 74 Courage
+# at every size, which is under a tenth of what a party of four faces.
+DANCE_PARTY = r"""
+async ([seats]) => {
+  const { C, en, cards, RNG } = window.__Y;
+  const e = new C.CombatEngine({ rng: new RNG(31),
+    players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 5000, hp: 5000,
+      energyMax: 3, deck: cards.startingDeckFor('mossbit') })),
+    enemies: [en.getEnemy('drapery-waltz')] });
+  e.registerCards(cards.allCards());
+  e.registerCards(en.STATUS_TRICK_DEFS);
+  e.registerEnemies(en.ENEMY_LIST);
+  await e.startCombat();
+  const w = e.enemies[0];
+  const half = Math.round(w.maxHp / 2);
+  const said = JSON.stringify(e.rules);
+  const at = (hp) => { w.hp = hp; e.refreshIntents('test'); return w.intent.damage; };
+  return { seats, maxHp: w.maxHp, half, told: said.includes(`Below ${half} Courage`),
+           above: at(half + 1), torn: at(half) };
+}
+"""
+
 HOST = r"""
 async ([hosp]) => {
   const e = make(['ballroom-chandelier'], { seed: 37, hp: 900, energy: 99 });
@@ -496,6 +518,11 @@ async def main(a):
         check(tore["hp"] <= 74 and tore["broken"] is False and tore["hits"] == 2 and tore["dmg"] == 8,
               "below half Courage one curtain tears away: no support, Solo +3",
               json.dumps(tore))
+        for seats in (1, 2, 3, 4):
+            dp = await page.evaluate(DANCE_PARTY, [seats])
+            check(dp["above"] == 8 and dp["torn"] == 11 and dp["told"],
+                  f"party of {seats}: the curtain tears at half the Waltz's Courage, not a "
+                  "point sooner, and the House Rule names that number", json.dumps(dp))
 
         # ══ the Ballroom Chandelier ════════════════════════════════════════════════
         offering = await page.evaluate(HOST, [1])
