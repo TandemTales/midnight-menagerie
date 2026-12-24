@@ -3241,13 +3241,15 @@ export class CombatEngine {
        LOST. A fight still has to END (seed 371416's Librarian's Desk sat at the
        200-turn ceiling, every Attack Filed into its Guard, every hit on the Kid
        prevented by Ghoststep), so the house now ends it in the player's
-       favour: each enemy loses 3% of its own maximum Courage times the turns
+       favour: each enemy loses 5% of its own maximum Courage times the turns
        past PATIENCE, through loseHp (skips Guard and both prevention hooks).
        Measured on the enemy's own pool, so a 350-Courage boss and a 20-Courage
-       minion fall on the same clock: about two thirds gone six turns in. */
+       minion fall on the same clock: 30% gone three turns in, all of it
+       by six. It was 3% until 2026-12-24, which let a run gate fight be lost at
+       turn 33 with the Hedge Maze's boss on 29%. */
     const toll = this.turn - PATIENCE;
     for (const a of living) {
-      const n = Math.max(1, Math.ceil((a.maxHp || a.hp || 0) * 0.03 * toll));
+      const n = Math.max(1, Math.ceil((a.maxHp || a.hp || 0) * 0.05 * toll));
       this.loseHp(a, n, 'patience');
       if (this.over) return;
     }
