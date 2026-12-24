@@ -87,6 +87,9 @@ PLAY_ONE = """async () => {
   return null;
 }"""
 
+# A scene has finished opening. `scenes.go` drops a move made before that.
+OPENED = "!!window.MM?.ctx?.scenes?.currentName && !window.MM.ctx.scenes.busy"
+
 END = """() => { window.MM.ctx.run.session.input({ t: 'end' }); return true; }"""
 
 
@@ -125,7 +128,7 @@ async def main():
             page = await ctx.new_page()
             watch(page, tag)
             await page.goto(url, wait_until="load", timeout=60000)
-            await page.wait_for_timeout(3000)
+            await page.wait_for_function(OPENED, timeout=60000)
             return page
 
         A = await tab("A")

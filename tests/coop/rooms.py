@@ -221,6 +221,8 @@ async def main():
         await page.click(".btn--go"); await page.wait_for_timeout(1200)
         await pick(COMP1, "eli")
         await page.click(".btn--go"); await page.wait_for_timeout(6500)
+        # (a navigation asked for while the last scene is still opening is dropped)
+        await page.wait_for_function("!window.MM.ctx.scenes.busy", timeout=60000)
 
         # ── the reward screen ────────────────────────────────────────────────
         print("\nA Big Scare's spoils")
