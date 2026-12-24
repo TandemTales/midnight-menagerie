@@ -107,7 +107,7 @@ export function richSnap(e, self) {
   const where = self ? ((owner.piles.pileOf ? owner.piles.pileOf(self) : self.pile) + (self.meta && self.meta.zone ? ':' + self.meta.zone : '')) : '-';
   const seats = (e.players || [e.player]).map(pl => seatSnap(e, pl, self));
   return [bodies, ...seats, 'self@' + where, 'timers' + js(e.timers || []), 'objects' + js(e.objects || []),
-    'drawNext' + (e.drawDeltaNextTurn || 0)].join(' # ');
+    'drawNext' + (e.players || [e.player]).map(pl => pl.flags.drawNextTurn || 0).join(',')].join(' # ');
 }
 
 /** The Kid's statuses (field 1 of seat 0: index 4 inside the seat) blanked, for

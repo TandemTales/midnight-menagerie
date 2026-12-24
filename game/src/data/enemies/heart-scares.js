@@ -207,12 +207,7 @@ function system({ id, name, hp, palette, lore, rule, onSpawn, onPlayerTurnStart 
     },
     nextMove: () => 'hum',
     hauntScaling(level) {
-      const h = hauntBase(level, 'elite');
-      if (level >= 9) {
-        h.counters.reinforced = 1;
-        h.notes.push('Haunt 9: one System begins the fight already carrying Guard.');
-      }
-      return h;
+      return hauntBase(level, 'elite');
     },
   };
 }
@@ -329,7 +324,6 @@ export const hearthGuardian = {
   hauntScaling(level) {
     const h = hauntBase(level, 'elite');
     if (level >= 1) h.notes.push('Courage +6%.');
-    if (level >= 9) h.notes.push('Haunt 9: one System begins the fight already carrying Guard.');
     return h;
   },
 };

@@ -37,12 +37,16 @@ import { getStatus } from '../combat/statuses.js';
 // hook helpers — every one of these is preview-safe
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** One Kid's copy of one Keepsake. Two Kids can carry the same one, and each copy
+ *  has its own "first time each Scuffle" and its own lent Nerve. */
+const memKey = (h) => `${h.player?.seat ?? 0}:${h.owner?.id || h.hookId || 'anon'}`;
+
 /** Per-combat scratch for one Keepsake. Lives in engine.field so previews fork it. */
 function mem(h) {
   const e = h.e;
   if (!e.field) e.field = {};
   const all = e.field._keepsakes || (e.field._keepsakes = {});
-  const id = h.owner?.id || h.hookId || 'anon';
+  const id = memKey(h);
   return all[id] || (all[id] = {});
 }
 
@@ -50,7 +54,7 @@ const EMPTY = Object.freeze({});
 /** Read-only view of the scratch. Use this inside value reducers: they run on
  *  the display path (intent numbers, live card text) and must not write. */
 function peek(h) {
-  return h.e?.field?._keepsakes?.[h.owner?.id] || EMPTY;
+  return h.e?.field?._keepsakes?.[memKey(h)] || EMPTY;
 }
 
 /** True exactly once per combat for `key`. Safe inside previews. */
@@ -824,17 +828,16 @@ export const RELICS = [
      * it lands on exactly the rules §53 wrote it for: the Bathhouse's Flood and
      * the Grand Bath's Submerged both tax the first Trick of the turn specifically.
      * It answers the Ballroom's Well Hosted the same way.
+     *
+     * `ignoresCostRaise`, not `modifyCardCost`: Keepsakes price a Trick before
+     * the statuses and enemy rules do, so as a reducer this only ever saw the
+     * printed cost and did nothing at all.
      */
     id: 'bathhouse-slippers', name: 'Bathhouse Slippers', rarity: 'boss', icon: 'slippers',
     desc: `Your first Trick each turn ignores any increase to its ${TERMS.energy} cost.`,
     flavor: 'Enormous, towelling, and warm. Nobody has ever explained whose they are.',
     hooks: {
-      modifyCardCost(cost, h) {
-        const base = h.card && h.card.baseCost;
-        if (base == null || cost <= base) return cost;
-        const played = h.e.seatPlayed(player(h)).length;
-        return played === 0 ? base : cost;
-      },
+      ignoresCostRaise(h) { return h.e.seatPlayed(player(h)).length === 0; },
     },
   },
   {
@@ -910,7 +913,7 @@ export const RELICS = [
       modifyCardCost(cost, h) {
         return (h.e.seatStats(player(h)).cardsPlayedThisTurn || 0) === 0 ? Math.max(0, cost - 1) : cost;
       },
-      onCardPlayed(h) { if ((h.index ?? 1) === 1) pop(h, 'light'); },
+      onCardPlayed(h) { if (h.e.seatPlayed(player(h)).length === 1) pop(h, 'light'); },
     },
   },
 
