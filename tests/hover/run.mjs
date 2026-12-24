@@ -17,10 +17,6 @@ import path from 'node:path';
 const dir = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(import.meta.dirname, '../..');
 const PARTS = 4, part = process.argv[3] === undefined ? -1 : +process.argv[3];
 
-// Mopsy's Patches fire from a `card:play` listener, which a preview does not
-// run, so a patched Trick is shown without its Patch. Known and still open.
-const KNOWN = (id) => id.startsWith('mopsy/');
-
 if (part < 0) {
   const out = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((done) => {
     let s = '';
@@ -32,14 +28,13 @@ if (part < 0) {
   const sum = (k) => out.reduce((n, o) => n + (o[k] || 0), 0);
   const all = (k) => Object.assign({}, ...out.map(o => o[k]));
   const crash = out.filter(o => o.crash), dirty = Object.keys(all('dirty')), wrong = all('wrong'), errs = Object.keys(all('errs'));
-  const bad = Object.keys(wrong).filter(k => !KNOWN(k)), known = Object.keys(wrong).filter(KNOWN);
+  const bad = Object.keys(wrong);
   let failed = 0;
   const check = (ok, what, detail) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'}  ${what}${ok ? '' : '  - ' + detail}`); };
   check(!crash.length && sum('hovers') > 5000 && sum('plays') > 1200, `${sum('hovers')} hovers and ${sum('plays')} plays`, crash.map(c => c.crash).join('\n'));
   check(!dirty.length, 'hovering a Trick changes nothing in the fight', dirty.join(', '));
   check(!bad.length, 'a Trick does what its hover said', bad.map(k => `${k}: ${wrong[k]}`).join(' | '));
   check(!errs.length, 'nothing threw', errs.join(' | '));
-  if (known.length) console.log(`note  the hover leaves out a Patch: ${known.join(', ')}`);
   console.log(`\nRESULT: ${4 - failed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }

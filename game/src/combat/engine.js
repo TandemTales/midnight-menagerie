@@ -472,6 +472,16 @@ export class CombatEngine {
    */
   _invalidate() { this._dirty = true; this._rev++; }
 
+  /**
+   * A listener previews run too, on their own copy. Preview copies have no
+   * listeners otherwise. For a handler that is part of what a Trick DOES (a
+   * Mopsy Patch), and only if it reaches the fight through `trackerCtx`.
+   */
+  onWithPreview(type, fn) {
+    (this._previewed ||= []).push([type, fn]);
+    return this.on(type, fn);
+  }
+
   _emit(type, payload) {
     if (this._effectEvents != null && ++this._effectEvents > RUNAWAY_EVENTS) {
       throw new Error(`a Trick raised more than ${RUNAWAY_EVENTS} events and was stopped`);
@@ -4048,6 +4058,8 @@ export class CombatEngine {
       return pl;
     });
     c._forkOf = this._forkOf || this;
+    c._previewed = this._previewed;
+    for (const [type, fn] of (this._previewed || [])) c.on(type, (ev) => c.hooks._call({ fn }, [ev]));
     // What a Companion and the enemies' marks remember about each Kid (`__mm`,
     // `_webbed`, `_boundUid`, ...). Without it a preview of "for each Trick you
     // Vanished this turn" always counted none, and a marked Trick previewed at
