@@ -1069,7 +1069,8 @@ const uncommons = [
            out of the count, out of Converge and out of the Afterglow Powers. */
         def: {
           id: 'wisp/small-orbit-return', notAfterglow: true,
-          afterglow: (x) => { U.toHand(x, top); U.costMod(x, top, -disc, 'turn'); },
+          // The entry's card, not `top`: on a preview copy they are different cards.
+          afterglow: (x, o) => { U.toHand(x, o.entry.card); U.costMod(x, o.entry.card, -disc, 'turn'); },
         },
       });
     }),

@@ -24,7 +24,7 @@
 
 import { Intent } from '../schema.js';
 import {
-  mem, cnt, setCnt, addCnt, cyc, hitPlayer, hauntBase, flag, played, field,
+  mem, memOn, cnt, setCnt, addCnt, cyc, hitPlayer, hauntBase, flag, played, field,
 } from './_lib.js';
 import {
   weather, prepareWeather, openWeather, soak, wx, announceWeather,
@@ -204,7 +204,8 @@ export const bathMirror = {
        enemy, so it goes when it does. */
     c.addHook('onCardsDrawn', (h) => {
       if (h.reason === 'turnStart') return;
-      mem(c).drew = (mem(c).drew || 0) + ((h.cards || []).length);
+      const m = memOn(h, c);
+      m.drew = (m.drew || 0) + ((h.cards || []).length);
     });
     announceMirror(c);
   },

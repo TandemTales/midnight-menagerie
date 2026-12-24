@@ -52,6 +52,13 @@ export function mem(c) {
   return (s.mem ||= {});
 }
 
+/** `mem(c)` for an `addHook` callback. The hook also runs on preview copies, and
+ *  must write to the copy it is running on: `c` is always the real fight. */
+export function memOn(h, c) {
+  const me = h.e.actor(c.self.id) || c.self;
+  return (me.mem ||= {});
+}
+
 /**
  * Which Kid an allowance belongs to.
  *

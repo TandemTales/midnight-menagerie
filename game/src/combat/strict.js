@@ -54,6 +54,8 @@ export const CTX_SOFT_KEYS = new Set([
  * `slowDissipation` and `targetIsPlayer` were all exactly that.
  */
 export const HOOK_SOFT_FIELDS = new Set([
+  // onBoardEvent's; a Keepsake that answers several hooks with one function asks.
+  'boardEvent', 'ev',
   'actor', 'owner', 'self', 'player', 'e', 'engine', 'stacks', 'def', 'hookId',
   'source', 'sourceId', 'turn', 'side', 'reason', 'opts', 'meta',
   'attacker', 'defender', 'target', 'kind', 'card', 'cause',

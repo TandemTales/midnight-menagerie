@@ -277,8 +277,8 @@ U.onTracker(SLUG, (e, s, seat) => {
   /* Patches fire when their Trick is played. `card:play` carries `card`, and
      CONTRACTS trap 11 is explicit that it does NOT carry `type` — the card
      object is what to ask. Iterated backwards because a Patch that breaks
-     splices itself out of the list. */
-  e.on('card:play', (ev) => {
+     splices itself out of the list. Previews run this too, so it asks `c.e`. */
+  e.onWithPreview('card:play', (ev) => {
     /* `seat` here is the ACTOR the tracker was installed for, the way
        U.onPlayerTurn takes it -- while `ev.seat` is a NUMBER. Comparing the
        two was always unequal, so this listener returned on its first line
@@ -289,7 +289,7 @@ U.onTracker(SLUG, (e, s, seat) => {
     /* `card:play` carries a SNAPSHOT in `ev.card`, not the runtime card —
        CONTRACTS trap 11. Patches live on the real card's `meta`, so the snapshot
        has none and every Patch silently did nothing. Look it up by uid. */
-    const card = e.card(ev.cardUid);
+    const card = c.e.card(ev.cardUid);
     if (!card) return;
     const st = U.mm(c);
     const list = patchesOn(card);
@@ -332,7 +332,7 @@ U.onTracker(SLUG, (e, s, seat) => {
     const c = fake();
     const st = U.mm(c);
     if (!st.heldTogether || st.heldTogetherUsed) return;
-    if (!h || !seat || h.defender !== seat) return;
+    if (!h || !seat || h.defender.id !== seat.id) return;
     if (U.stacks(c, c.self, 'mopsy/held-together-by-love') <= 0) return;
     st.heldTogetherUsed = true;
     h.setHp(1);

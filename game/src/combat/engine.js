@@ -472,6 +472,16 @@ export class CombatEngine {
    */
   _invalidate() { this._dirty = true; this._rev++; }
 
+  /**
+   * A listener previews run too, on their own copy. Preview copies have no
+   * listeners otherwise. For a handler that is part of what a Trick DOES (a
+   * Mopsy Patch), and only if it reaches the fight through `trackerCtx`.
+   */
+  onWithPreview(type, fn) {
+    (this._previewed ||= []).push([type, fn]);
+    return this.on(type, fn);
+  }
+
   _emit(type, payload) {
     if (this._effectEvents != null && ++this._effectEvents > RUNAWAY_EVENTS) {
       throw new Error(`a Trick raised more than ${RUNAWAY_EVENTS} events and was stopped`);
@@ -1419,8 +1429,18 @@ export class CombatEngine {
    * dynamic-cost card. Discounts now compose on top, which is what both a
    * player and a designer expect.
    */
-  costOf(card) {
-    if (card.unplayable) return -2;
+  costOf(card) { return this._price(card).cost; }
+
+  /**
+   * Is something making this Trick cost more right now? True even when a discount
+   * hides it in the total, false for a raise the Kid ignores (Bathhouse Slippers).
+   * Asks the price itself, so it covers every way of raising one: a status, an
+   * enemy's rule, a change to the Trick. Pure.
+   */
+  costRaised(card) { return this._price(card).raised; }
+
+  _price(card) {
+    if (card.unplayable) return { cost: -2, raised: false };
     // Re-entrancy guard: dynamicCost may read state, which snapshots cards, which
     // asks for their cost. One level deep only, then fall through to the printed cost.
     let printed = null;
@@ -1433,11 +1453,19 @@ export class CombatEngine {
       finally { card._costing = false; }
     }
     let raw = card.rawCost(printed);
-    if (raw < 0) return raw;
+    if (raw < 0) return { cost: raw, raised: false };
     const seat = this.seatOfCard(card) || this.current;
     const noRaise = this.hooks.any('ignoresCostRaise', { card }, this.hooks.relicHooks(seat, 'ignoresCostRaise'));
-    if (noRaise) raw = Math.min(raw, Math.max(0, printed ?? card.baseCost));
-    return Math.max(0, this.hooks.reduce('modifyCardCost', raw, { card }, this.hooks.actorHooks(seat, 'modifyCardCost'), noRaise));
+    const base = Math.max(0, printed ?? card.baseCost);
+    let raised = !noRaise && raw > base;
+    if (noRaise) raw = Math.min(raw, base);
+    let cost = raw;
+    for (const p of this.hooks.actorHooks(seat, 'modifyCardCost')) {
+      const next = this.hooks.reduce('modifyCardCost', cost, { card }, [p]);
+      if (next > cost) { if (noRaise) continue; raised = true; }
+      cost = next;
+    }
+    return { cost: Math.max(0, cost), raised };
   }
 
   /**
@@ -1487,7 +1515,18 @@ export class CombatEngine {
     return Math.max(0, Math.floor(v));
   }
 
+  /**
+   * On a preview copy, this copy's own version of an actor; otherwise the actor.
+   * An effect written as a closure (a Set waiting on "that enemy") holds the
+   * REAL enemy, and hovering a Trick that sprang one killed it. Every call that
+   * changes an actor goes through here, so no preview can reach the real fight.
+   */
+  _mine(actor) {
+    return (this.isPreview && actor && actor.id && this.actor(actor.id)) || actor;
+  }
+
   gainBlock(actor, amount, opts = {}) {
+    actor = this._mine(actor);
     if (!actor || !actor.alive) return 0;
     const gain = this.previewBlockValue(actor, amount, opts);
     if (gain <= 0 && amount > 0) {
@@ -1505,6 +1544,7 @@ export class CombatEngine {
   }
 
   loseBlock(actor, amount, reason = 'effect') {
+    actor = this._mine(actor);
     const before = actor.block;
     actor.block = Math.max(0, actor.block - amount);
     if (actor.block !== before) this._emit(EV.BLOCK_LOSE, { actorId: actor.id, before, after: actor.block, reason });
@@ -1512,10 +1552,14 @@ export class CombatEngine {
   }
 
   /** The one entry point for damage. See damage.js for the ordered pipeline. */
-  dealDamage(o) { return applyDamage(this, o); }
+  dealDamage(o) {
+    if (this.isPreview) o = { ...o, attacker: this._mine(o.attacker), defender: this._mine(o.defender) };
+    return applyDamage(this, o);
+  }
 
   /** Direct Courage loss — ignores Guard and every attack modifier. */
   loseHp(actor, amount, reason = 'effect') {
+    actor = this._mine(actor);
     if (!actor || !actor.alive || amount <= 0) return 0;
     return applyDamage(this, {
       attacker: null, defender: actor, amount, kind: 'loss',
@@ -1524,6 +1568,7 @@ export class CombatEngine {
   }
 
   heal(actor, amount, reason = 'effect') {
+    actor = this._mine(actor);
     if (!actor || !actor.alive || amount <= 0) return 0;
     const before = actor.hp;
     actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(amount));
@@ -1583,6 +1628,7 @@ export class CombatEngine {
    * rather than in a hook because a hook cannot cleanly veto.
    */
   applyStatus(actor, id, delta = 1, opts = {}) {
+    actor = this._mine(actor);
     if (!actor || delta === 0) return 0;
     if (!actor.alive && delta > 0) return 0;
     const def = getStatus(id);
@@ -1653,6 +1699,7 @@ export class CombatEngine {
   }
 
   removeStatus(actor, id, reason = 'effect') {
+    actor = this._mine(actor);
     const cur = actor.status(id);
     if (cur) this.applyStatus(actor, id, -cur, { reason });
     delete actor.statusMeta[id];
@@ -1944,6 +1991,7 @@ export class CombatEngine {
   }
 
   removeEntity(actor, reason = 'effect') {
+    actor = this._mine(actor);
     const list = actor.side === 'ally' ? this.allies : this.enemies;
     const i = list.indexOf(actor);
     if (i < 0) return false;
@@ -3193,13 +3241,15 @@ export class CombatEngine {
        LOST. A fight still has to END (seed 371416's Librarian's Desk sat at the
        200-turn ceiling, every Attack Filed into its Guard, every hit on the Kid
        prevented by Ghoststep), so the house now ends it in the player's
-       favour: each enemy loses 3% of its own maximum Courage times the turns
+       favour: each enemy loses 5% of its own maximum Courage times the turns
        past PATIENCE, through loseHp (skips Guard and both prevention hooks).
        Measured on the enemy's own pool, so a 350-Courage boss and a 20-Courage
-       minion fall on the same clock: about two thirds gone six turns in. */
+       minion fall on the same clock: 30% gone three turns in, all of it
+       by six. It was 3% until 2026-12-24, which let a run gate fight be lost at
+       turn 33 with the Hedge Maze's boss on 29%. */
     const toll = this.turn - PATIENCE;
     for (const a of living) {
-      const n = Math.max(1, Math.ceil((a.maxHp || a.hp || 0) * 0.03 * toll));
+      const n = Math.max(1, Math.ceil((a.maxHp || a.hp || 0) * 0.05 * toll));
       this.loseHp(a, n, 'patience');
       if (this.over) return;
     }
@@ -4008,6 +4058,35 @@ export class CombatEngine {
       pl.piles.stash = cloneList(seat.piles.stash, Pile.STASH);
       pl.piles.stashCap = seat.stashCap;
       return pl;
+    });
+    c._forkOf = this._forkOf || this;
+    c._previewed = this._previewed;
+    for (const [type, fn] of (this._previewed || [])) c.on(type, (ev) => c.hooks._call({ fn }, [ev]));
+    // What a Companion and the enemies' marks remember about each Kid (`__mm`,
+    // `_webbed`, `_boundUid`, ...). Without it a preview of "for each Trick you
+    // Vanished this turn" always counted none, and a marked Trick previewed at
+    // its printed cost.
+    const seen = new Map();
+    const copy = (v) => {
+      if (!v || typeof v !== 'object') return v;
+      if (seen.has(v)) return seen.get(v);
+      if (v === this) return c;
+      if (v.statuses instanceof Map && v.side) return c.actor(v.id) || v;
+      if (v.uid && v.def && typeof v.clone === 'function') {
+        const k = map.get(v.uid) || v.clone(); seen.set(v, k); return k;
+      }
+      let out;
+      if (Array.isArray(v)) { out = []; seen.set(v, out); for (const x of v) out.push(copy(x)); return out; }
+      if (v instanceof Set) { out = new Set(); seen.set(v, out); for (const x of v) out.add(copy(x)); return out; }
+      if (v instanceof Map) { out = new Map(); seen.set(v, out); for (const [k, x] of v) out.set(copy(k), copy(x)); return out; }
+      const proto = Object.getPrototypeOf(v);
+      if (proto !== Object.prototype && proto !== null) return v;
+      out = {}; seen.set(v, out);
+      for (const k of Object.keys(v)) out[k] = copy(v[k]);
+      return out;
+    };
+    s.players.forEach((seat, i) => {
+      for (const k of Object.keys(seat.actor)) if (k[0] === '_') c.players[i][k] = copy(seat.actor[k]);
     });
 
     c._sharedCounters = new Set(s._sharedCounters);

@@ -1251,7 +1251,9 @@ const rares = [
     effect: eff((c) => {
       const t = c.target;
       const id = c.card && (c.card.def ? c.card.def.id : c.card.id);
-      const seen = ((U.mm(c).playedIdsThisTurn || {})[id] || 0) > 1;
+      // This play is already in the count, except in a preview, which does not
+      // run the `card:play` listener that counts it.
+      const seen = ((U.mm(c).playedIdsThisTurn || {})[id] || 0) > (c.e.isPreview ? 0 : 1);
       U.hit(c, NC(c).d);
       if (seen) U.hitAt(c, t, NC(c).d);
     }),
