@@ -404,7 +404,8 @@ export const lostWhisper = whisper(
    */
   (c) => c.addHook('onCardsDrawn', (h) => {
     if (h.reason === 'turnStart') return;
-    field(c).drawnThisTurn = (field(c).drawnThisTurn || 0) + ((h.cards || []).length);
+    const f = field(h.e);
+    f.drawnThisTurn = (f.drawnThisTurn || 0) + ((h.cards || []).length);
   }),
 );
 

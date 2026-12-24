@@ -620,7 +620,7 @@ U.onTracker(SLUG, (e, s, seat) => {
     const card = h && h.card;
     if (!card || !isSet(card.def || card)) return cost;
     return U.got(fake(), 'freeSet') > 0 ? 0 : cost;
-  });
+  }, { owner: seat });
   e.on('card:play', (ev) => {
     const c = fake();
     /* THE NERVE THIS PLAY ACTUALLY TOOK. CONTRACTS trap 61: `ev.card.cost` is
@@ -1761,7 +1761,7 @@ const coopCards = [
       // that has to be caught by a test firing the hook for real.
       let spent = false;
       const off = c.e.hooks.add('onIncomingHit', (h) => {
-        if (spent || h.defender !== ally || h.kind !== 'attack') return;
+        if (h.e.isPreview || spent || h.defender !== ally || h.kind !== 'attack') return;
         spent = true;
         c.e.gainBlock(ally, b, { fromCard: false, reason: 'wink/silk-lifeline' });
         if (h.attacker) web(c, h.attacker, w);
@@ -1798,7 +1798,7 @@ const coopCards = [
       // Same correction as Silk Lifeline: `onIncomingHit`, and `h.defender`.
       let spent = false;
       const off = c.e.hooks.add('onIncomingHit', (h) => {
-        if (spent || h.kind !== 'attack') return;
+        if (h.e.isPreview || spent || h.kind !== 'attack') return;
         const d = h.defender;
         if (!d || d.side !== 'player' || d === c.self) return;   // a FRIEND is being hit
         spent = true;

@@ -17,6 +17,8 @@
  * NOTHING in here calls Math.random().  Every draw goes through `c.e.rng`.
  */
 
+import { dispatchingFork } from '../../combat/hooks.js';
+
 // ── engine scratch namespace ────────────────────────────────────────────────
 /** Per-combat state owned by companion-cards. Created lazily on the engine. */
 /**
@@ -518,6 +520,13 @@ export function ensure(c, slug) { installTrackers(c?.e, slug, c?.self); return c
  */
 export function trackerCtx(engine, seat = null) {
   if (!engine || !engine.ctxFor) return null;
+  // Running inside a preview: answer for the copy, or hovering a Trick would
+  // change the real fight. See `dispatchingFork`.
+  const fork = dispatchingFork();
+  if (fork && fork !== engine && fork._forkOf === engine) {
+    if (seat) seat = fork.actor(seat.id) || seat;
+    engine = fork;
+  }
   // Built AS the seat these trackers belong to, so every helper reached from
   // inside a tracker (piles, counters, statuses) answers for the right Kid.
   const build = () => { const c = engine.ctxFor(null, null, 0); c.card = null; return c; };

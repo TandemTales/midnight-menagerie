@@ -489,7 +489,7 @@ U.onTracker(SLUG, (e, s, seat) => {
     /* Carry Some of That / Everybody Gets Home: a friend's damage becomes HIS
        Buried Harm, which is the point — it moves their survival problem onto his
        timeline rather than making them tougher. */
-    if (h.defender !== seat) {
+    if (h.defender.id !== seat.id) {
       const lent = (st.carryFor || []).find(x => x.seatId === h.defender.id && x.left > 0);
       if (!lent) return;
       const taken = Math.min(lent.left, amount);

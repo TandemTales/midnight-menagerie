@@ -54,7 +54,7 @@ import { Intent } from '../schema.js';
     full health after 200 turns, twice. `phaseAt` is the shared helper. */
 const BASE_HP = 440;
 import {
-  mem, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, bossDmg, flag,
+  mem, memOn, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, bossDmg, flag,
   isAlive, played, field, lastMove, phaseAt,} from '../enemies/_lib.js';
 import { frighten } from '../enemies/kennels.js';
 
@@ -144,7 +144,8 @@ export const restraintFrame = {
        ADDITIONAL. Owned by this actor, so it goes when it does. */
     c.addHook('onCardsDrawn', (h) => {
       if (h.reason === 'turnStart') return;
-      mem(c).drew0 = (mem(c).drew0 || 0) + ((h.cards || []).length);
+      const m = memOn(h, c);
+      m.drew0 = (m.drew0 || 0) + ((h.cards || []).length);
     });
     c.summon('kennel-gate');
     c.summon('collar-dock');

@@ -645,8 +645,6 @@ U.onTracker(SLUG, (e, s, seat) => {
   }, { owner: seat });
   e.hooks.add('modifyCardCost', (cost, h) => {
     if (!(cost > 0) || !isAttack(h && h.card)) return cost;
-    // Her Attacks, not a teammate's: an added hook is not filtered by seat.
-    if (e.seatOfCard && e.seatOfCard(h.card) !== seat) return cost;
     const c = fake();
     if (!darlingArmed(c) || !soakedEnemies(c).length) return cost;
     return cost - 1;

@@ -548,7 +548,7 @@ U.onTracker(SLUG, (e, s, seat) => {
        because both are about the ATTACKER's Vines, which only Brambleboo can
        see. (The `h.defender !== seat` guard above lets an ally's hit through to
        this point only for these two.) */
-    if (h.defender !== seat) {
+    if (h.defender.id !== seat.id) {
       if (!st.snaredThisTurn) st.snaredThisTurn = {};
       const owed = (st.guarding || {})[h.defender.id];
       if (owed) {

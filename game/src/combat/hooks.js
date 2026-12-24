@@ -138,6 +138,18 @@ const OWN_TRICK_EVENTS = new Set([
 ]);
 
 /**
+ * A rule a KID installed about its OWN Tricks, Guard or draw (`hooks.add(name,
+ * fn, { owner: seat })`) is asked about nobody else: not a friend, not an enemy.
+ * Two Crinkles used to discount each other's Creases, and one Mossbit's "you
+ * cannot gain Guard" stopped everybody's. Hooks about being HIT are not here on
+ * purpose: Mossbit and Brambleboo answer for the friend they are covering.
+ */
+const OWN_SEAT_HOOKS = new Set([
+  ...OWN_TRICK_EVENTS, 'modifyCardCost', 'playsFree', 'vetoPlay', 'modifyBlockGain',
+  'modifyDamageDealt', 'modifyDraw', 'modifyEnergyGain', 'modifyHandCap', 'modifySnackPotency',
+]);
+
+/**
  * Every key `_payload()` promises. Kept next to the builder so the two cannot
  * drift, and exported so `assertApi()` can be called at module load by anything
  * that writes hooks (CONTRACTS.md rule 8: "fail at boot, not at the moment it
@@ -159,6 +171,17 @@ export function assertApi(obj, names, label = 'api') {
   if (missing.length) throw new TypeError(`[${label}] missing: ${missing.join(', ')}`);
   return obj;
 }
+
+/**
+ * The preview copy whose hook is running right now, or null.
+ *
+ * A Companion's hooks are closures made once, on the real fight, and a preview
+ * runs the same functions. Without this they wrote to the real fight: until
+ * 2026-12-24, HOVERING over a Crinkle Trick that Vanishes paid you its Paper.
+ * `trackerCtx` asks here and answers with the copy.
+ */
+let FORK = null;
+export function dispatchingFork() { return FORK; }
 
 export class Hooks {
   constructor(engine) {
@@ -233,8 +256,11 @@ export class Hooks {
     }
   }
 
-  _extraProviders(name, out) {
+  _extraProviders(name, out, about = null) {
+    const own = OWN_SEAT_HOOKS.has(name);
     for (const r of this.extra) {
+      // By id: a preview fork shares these records but has its own seats.
+      if (own && r.owner?.side === 'player' && about && r.owner.id !== about.id) continue;
       if (r.name === name) out.push({ fn: r.fn, owner: r.owner, source: r.source, stacks: 1, id: r.id, rec: r });
     }
   }
@@ -277,7 +303,7 @@ export class Hooks {
     this._actorProviders(actor, name, out);
     this._handProviders(actor, name, out);
     this._objectProviders(name, out);
-    this._extraProviders(name, out);
+    this._extraProviders(name, out, actor);
     return out;
   }
 
@@ -292,11 +318,18 @@ export class Hooks {
     for (const a of this.e.allies) this._actorProviders(a, name, out);
     for (const en of this.e.enemies) this._actorProviders(en, name, out);
     this._objectProviders(name, out);
-    this._extraProviders(name, out);
+    this._extraProviders(name, out, this.e.current);
     return out;
   }
 
   // ── dispatch ──────────────────────────────────────────────────────────────
+
+  /** Run one provider, known to be running on this fight if it is a preview copy. */
+  _call(p, args) {
+    const prev = FORK;
+    FORK = this.e.isPreview ? this.e : null;
+    try { return p.fn(...args); } finally { FORK = prev; }
+  }
 
   /** Fire-and-forget. `providers` defaults to global. */
   dispatch(name, payload = {}, providers = null) {
@@ -305,8 +338,8 @@ export class Hooks {
     for (const p of list) {
       // As its owner: a Keepsake that draws or reads Nerve means its own Kid's,
       // whoever happened to be acting when the event went off.
-      if (p.seat) this.e._asSeat(p.seat, () => p.fn(this._payload(p, payload)));
-      else p.fn(this._payload(p, payload));
+      if (p.seat) this.e._asSeat(p.seat, () => this._call(p, [this._payload(p, payload)]));
+      else this._call(p, [this._payload(p, payload)]);
       if (p.rec?.once) this.remove(p.id);
     }
   }
@@ -347,16 +380,13 @@ export class Hooks {
     }, 'hook payload (' + p.source + ':' + p.id + ')');
   }
 
-  /**
-   * Chain a number through every modifier. Always returns a finite number.
-   * `neverUp` drops any step that would raise it, and keeps the rest.
-   */
-  reduce(name, value, payload = {}, providers = null, neverUp = false) {
+  /** Chain a number through every modifier. Always returns a finite number. */
+  reduce(name, value, payload = {}, providers = null) {
     const list = providers || this.globalHooks(name);
     let v = value;
     for (const p of list) {
-      const next = p.fn(v, this._payload(p, payload));
-      if (typeof next === 'number' && Number.isFinite(next)) v = neverUp ? Math.min(v, next) : next;
+      const next = this._call(p, [v, this._payload(p, payload)]);
+      if (typeof next === 'number' && Number.isFinite(next)) v = next;
     }
     return v;
   }
@@ -365,7 +395,7 @@ export class Hooks {
   any(name, payload = {}, providers = null) {
     const list = providers || this.globalHooks(name);
     for (const p of list) {
-      if (p.fn(this._payload(p, payload))) return true;
+      if (this._call(p, [this._payload(p, payload)])) return true;
     }
     return false;
   }
@@ -382,7 +412,7 @@ export class Hooks {
   veto(name, payload = {}, providers = null) {
     const list = providers || this.globalHooks(name);
     for (const p of list) {
-      const answer = p.fn(this._payload(p, payload));
+      const answer = this._call(p, [this._payload(p, payload)]);
       if (answer) return answer;
     }
     return null;

@@ -29,9 +29,6 @@
  *   RELIC_SIGILS[id]                    -> an SVG path for the chip glyph
  */
 import { TERMS } from './schema.js';
-/* Soft Leash asks a StatusDef whether it is the kind of rule that makes a
-   Trick cost more, rather than carrying a list of the ones that currently do. */
-import { getStatus } from '../combat/statuses.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // hook helpers — every one of these is preview-safe
@@ -85,6 +82,19 @@ function fire(h, reason = '') {
 /** Trigger + counter in one call. */
 function pop(h, reason) { bump(h); fire(h, reason); }
 
+/**
+ * Did something just make one of this Kid's Tricks cost more? For the Keepsakes
+ * that answer it. Called from the moments a price can move: a rule landing on the
+ * Kid, a Trick drawn into a dearer hand, and a Trick played ("your fourth costs
+ * more" only bites after the third). Never from the cost hook, which the display
+ * runs too and which, for a Keepsake, comes before anything raises the price.
+ */
+function dearer(h) {
+  const ev = h.boardEvent;
+  if (ev && (ev.type !== 'status' || !(ev.amount > 0) || ev.actor !== player(h))) return false;
+  return player(h).piles.hand.some((k) => h.e.costRaised(k));
+}
+
 // The seat this Keepsake belongs to. The hook payload already resolves it
 // per-seat (hooks.js _payload), so a teammate Keepsake never answers with the host.
 const player = (h) => h.player || h.e.current;
@@ -113,6 +123,26 @@ function returnNerve(h) {
 // ─────────────────────────────────────────────────────────────────────────────
 // The Keepsakes
 // ─────────────────────────────────────────────────────────────────────────────
+/** Brass Bookmark: a Trick of yours is marked by an enemy, or made to cost more. */
+const MARKS = new Set(['bookmarked', 'misfiled']);
+function bookmark(h) {
+  if (peek(h).bookmark) return;
+  const ev = h.boardEvent;
+  const marked = ev && ev.type === 'status' && ev.amount > 0 && ev.actor === player(h) && MARKS.has(ev.id);
+  if (!marked && !dearer(h)) return;
+  if (!once(h, 'bookmark')) return;
+  h.e.drawCards(1, 'relic'); pop(h, 'marked');
+}
+
+/** Soft Leash. */
+function leash(h) {
+  if (peek(h).leashTurn === h.e.turn || !dearer(h)) return;
+  mem(h).leashTurn = h.e.turn;
+  h.e.gainBlock(player(h), 4, { reason: 'relic', source: null });
+  h.e.drawCards(1, 'relic');
+  pop(h, 'leash');
+}
+
 /** @type {import('./schema.js').RelicDef[]} */
 export const RELICS = [
 
@@ -479,20 +509,7 @@ export const RELICS = [
         + `to cost more, draw 1 ${TERMS.card}.`,
     flavor: 'Somebody kept their place in a book they never came back to.',
     hooks: {
-      modifyCardCost(cost, h) {
-        // A read-only reducer: it may not draw here. It records that a Trick was
-        // taxed, and `onTurnEnd` pays out — `peek` is the display-safe view.
-        if (cost > 0 && h.card && h.card.baseCost >= 0 && cost > h.card.baseCost) {
-          const m = h.e.isPreview ? null : mem(h);
-          if (m && !m.marked) m.marked = true;
-        }
-        return cost;
-      },
-      onTurnEnd(h) {
-        if (h.side !== 'player') return;
-        if (!peek(h).marked || !once(h, 'bookmark')) return;
-        h.e.drawCards(1, 'relic'); pop(h, 'marked');
-      },
+      onBoardEvent: bookmark, onCardDrawn: bookmark, onCardPlayed: bookmark,
     },
   },
   {
@@ -785,29 +802,16 @@ export const RELICS = [
      * Nerve increase to one of your Tricks, gain 4 Guard." Sized for a boss slot
      * by paying every turn rather than once a fight.
      *
-     * It asks a question no board event answers directly — "is this status one
-     * that makes a Trick cost more?" — so it reads the STATUS DEF and asks
-     * whether it hooks `modifyCardCost`. That is a fact about the rule rather
-     * than a hard-coded list of the seven statuses that currently do it, which
-     * means the eighth is covered on the day it is written.
+     * It asks the engine whether a Trick's price is raised (`dearer`), which is
+     * a fact about the price rather than a list of the rules that raise one. It
+     * used to ask whether a status merely HOOKED the price, so a discount paid
+     * it and the Heart's rules, which are not statuses, never did.
      */
     id: 'soft-leash', name: 'Soft Leash', rarity: 'boss', icon: 'leash',
     desc: `Once each turn, when something makes one of your Tricks cost more ${TERMS.energy}, gain 4 ${TERMS.block} and draw 1.`,
     flavor: 'Braided cotton, gone soft with use. Whoever wore it was walked every day.',
     hooks: {
-      onBoardEvent(h) {
-        const ev = h.boardEvent || h.ev;
-        if (!ev || ev.type !== 'status' || ev.amount <= 0) return;
-        if (!ev.actor || ev.actor !== player(h)) return;
-        const def = getStatus(ev.id);
-        if (!def || !def.hooks || !def.hooks.modifyCardCost) return;
-        const m = mem(h);
-        if (m.leashTurn === h.e.turn) return;
-        m.leashTurn = h.e.turn;
-        h.e.gainBlock(player(h), 4, { reason: 'relic', source: null });
-        h.e._asSeat(player(h), () => h.e.drawCards(1, 'relic'));
-        pop(h, 'leash');
-      },
+      onBoardEvent: leash, onCardDrawn: leash, onCardPlayed: leash,
     },
   },
   {

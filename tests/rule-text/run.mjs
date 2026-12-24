@@ -212,6 +212,39 @@ await truthful("the Librarian's Desk", ['librarians-desk'], 'cross:', e => by(e,
   check(second === 0, 'CONTROL: your second Trick pays what it says (+2 raise, Flood -1, discount -1)', String(second));
 }
 {
+  const paid = (e) => { const orig = e._emit.bind(e); const got = []; e._emit = (t, p) => { if (t === 'relic:trigger') got.push(e.turn); return orig(t, p); }; return got; };
+  const holding = async (id, foeId = 'welcoming-chair') => { const e = await fight([foeId], { relics: [[rel.makeRelic(id)]] }); return [e, e.players[0], paid(e)]; };
+  for (const [id, again] of [['brass-bookmark', false], ['soft-leash', true]]) {
+    const name = rel.relicById(id).name;
+    let [e, kid, got] = await holding(id);
+    e.applyStatus(kid, 'next-trick-discount', 1);
+    check(got.length === 0, `${name}: a discount is not a raise`, String(got.length));
+    let n = kid.piles.hand.length; e.applyStatus(kid, 'weather-flood', 1);
+    check(got.length === 1 && kid.piles.hand.length === n + 1, `${name}: a rule that raises your Tricks draws one`, `${got.length}, hand ${n} -> ${kid.piles.hand.length}`);
+    await e.endTurn();
+    check((got.length === 2) === again, `${name}: ${again ? 'and once more next turn' : 'and only once a Scuffle'}`, String(got.length));
+    [e, kid, got] = await holding(id); e.applyStatus(kid, 'tight-collar', 1); const early = got.length;
+    pretend(e, kid, 2); await play(e, kid, 1);
+    check(early === 0 && got.length === 1, `${name}: "your fourth costs more" pays when the fourth is next, not before`, `${early}, ${got.length}`);
+    [e, kid, got] = await holding(id, 'memory-gallery'); for (let i = 0; i < 3; i++) await e.endTurn();
+    check(got.length === 1, `${name}: an enemy's own rule counts too, not only a status`, String(got.length));
+  }
+  const [e, kid, got] = await holding('brass-bookmark'); e.applyStatus(kid, 'bookmarked', 1);
+  check(got.length === 1, 'Brass Bookmark: a mark that costs nothing still counts as a mark', String(got.length));
+}
+{
+  // A rule one Kid's Companion installs about its own Tricks and Guard.
+  const e = await fight(['memory-gallery'], { seats: 2 }); const [a, b] = e.players;
+  const at = () => [extra(e, a), extra(e, b)].join();
+  e.hooks.add('modifyCardCost', (c) => c + 1, { owner: b }); const price = at();
+  e.hooks.add('modifyBlockGain', () => 0, { owner: b });
+  const foeActor = e.enemies[0], g = [a, b, foeActor].map(x => { const was = x.block; e.gainBlock(x, 5); return x.block - was; });
+  check(price === '0,1' && g[0] === 5 && g[1] === 0 && g[2] === 5, "a Companion's rule about its own Tricks and Guard touches nobody else", JSON.stringify({ price, g }));
+  const heard = []; e.hooks.add('onCardExhausted', () => heard.push('b'), { owner: b });
+  e._asSeat(a, () => e.exhaustCard(a.piles.hand[0])); const friend = heard.length; e._asSeat(b, () => e.exhaustCard(b.piles.hand[0]));
+  check(friend === 0 && heard.length === 1, "and it does not hear a friend's Vanish", `${friend}, ${heard.length}`);
+}
+{
   const said = ['hearth-guardian', 'safety-system', 'comfort-system'].map(id => en.getEnemy(id)).filter(Boolean);
   const notes = en.ENEMY_LIST.filter(d => d.hauntScaling).flatMap(d => (d.hauntScaling(9).notes || []).map(n => `${d.id}: ${n}`));
   check(said.length > 0 && !notes.some(n => /System begins the fight/.test(n)), 'the Hearth Guardian does not promise Guard no System has', notes.filter(n => /System/.test(n)).join('; '));

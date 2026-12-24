@@ -332,7 +332,7 @@ U.onTracker(SLUG, (e, s, seat) => {
     const c = fake();
     const st = U.mm(c);
     if (!st.heldTogether || st.heldTogetherUsed) return;
-    if (!h || !seat || h.defender !== seat) return;
+    if (!h || !seat || h.defender.id !== seat.id) return;
     if (U.stacks(c, c.self, 'mopsy/held-together-by-love') <= 0) return;
     st.heldTogetherUsed = true;
     h.setHp(1);
