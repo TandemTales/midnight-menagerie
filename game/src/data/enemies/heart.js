@@ -225,21 +225,29 @@ export const HEART_STATUSES = [
  * @param {object} c     enemy ctx
  * @param {object} spec  { id, name, text, steps: [[nth, delta], …], stack }
  *   `stack: true` keeps the owner's other House Rules up beside this one.
+ *   `once: true` is a rule for ONE player turn ("next turn", "this turn"): the
+ *   owner calls `expireCostRules(c)` from `onPlayerTurnEnd`. Until 2026-12-24
+ *   nothing ended one, so "your first Trick next turn" meant every turn.
+ *
+ * The hook goes on once and reads the live steps out of the owner's `mem`, so
+ * clearing a rule really stops it and setting it again cannot charge twice.
  */
 function costRule(c, spec) {
   const key = `${spec.id}:${c.self.id}`;
-  const m = (mem(c).costRules ||= {});
-  if (!m[key]) {
-    m[key] = true;
+  const m = mem(c);
+  (m.costRules ||= {})[key] = { steps: spec.steps, once: !!spec.once };
+  const hooked = (m.costHooks ||= {});
+  if (!hooked[key]) {
+    hooked[key] = true;
     const selfId = c.self.id;
-    const steps = spec.steps;
     c.addHook('modifyCardCost', (cost, h) => {
       const me = h.e && typeof h.e.actor === 'function' ? h.e.actor(selfId) : null;
-      if (!me || !me.alive) return cost;
+      const live = me && me.alive && me.mem && me.mem.costRules && me.mem.costRules[key];
+      if (!live) return cost;
       // 1-based ordinal of the card whose cost is being asked about.
       const nth = ((h.e.playedThisTurn && h.e.playedThisTurn.length) || 0) + 1;
       let out = cost;
-      for (const [at, delta] of steps) if (nth === at) out += delta;
+      for (const [at, delta] of live.steps) if (nth === at) out += delta;
       return Math.max(0, out);
     }, { id: key });
   }
@@ -251,7 +259,13 @@ function clearCostRule(c, id) {
   const key = `${id}:${c.self.id}`;
   const m = mem(c).costRules;
   if (m) delete m[key];
-  c.clearRules(key);
+  c.clearRule(key);
+}
+
+/** End of the player's turn: every `once` rule has had its turn. */
+function expireCostRules(c) {
+  const m = mem(c).costRules || {};
+  for (const key of Object.keys(m)) if (m[key].once) { delete m[key]; c.clearRule(key); }
 }
 
 /** The most recently discarded Trick, as a snapshot, or null. */
@@ -1053,5 +1067,5 @@ export const HEART_ENEMIES = [
   fadedFigure,
 ];
 
-export { costRule, clearCostRule, lastDiscard, ordinal };
+export { costRule, clearCostRule, expireCostRules, lastDiscard, ordinal };
 export const HEART_REGION = REGION;

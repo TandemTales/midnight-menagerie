@@ -21,7 +21,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, board, cyc, hitPlayer, hauntBase, flag,
-  isAlive, played, field, lastMove, hpFrac,
+  isAlive, played, field, lastMove, hpFrac, phaseAt,
 } from './_lib.js';
 import {
   STAGES, SEED, GROWING, RIPE, OVERRIPE, stageOf, isRipe, ripen, harvest, REWARD,
@@ -162,13 +162,14 @@ function announceMoon(c) {
 /* ═════════════════════════════════════════════════════════════════════════════
  * Big Scare 2 — The Great Pumpkin Cart (§14)
  * ═══════════════════════════════════════════════════════════════════════════ */
+const CART_HP = 165;
 export const greatPumpkinCart = {
   id: 'great-pumpkin-cart',
   name: 'The Great Pumpkin Cart',
   region: REGION,
   tier: 'elite',
   role: 'bigscare',
-  hp: [165, 165],
+  hp: [CART_HP, CART_HP],
   silhouette: 'great-pumpkin-cart',
   palette: ['#d08a35', '#7a4c18', '#211205'],
   shape: { body: 'tall-thin', limbs: 2, eyes: 0 },
@@ -195,7 +196,7 @@ export const greatPumpkinCart = {
       /* §14: "If the player crosses a layer threshold with at least 10 excess
          damage beyond what was required, gain Clean Cut." The excess is how far
          past the line the blow carried it. */
-      const line = LAYER_LINE[now];
+      const line = layerLine(c, now);
       if (line != null && line - c.self.hp >= 10) {
         c.applyStatus(c.player, 'next-attack-discount', 1, { fresh: true });
         c.say('Straight through a layer and out the other side. Clean Cut.', 'good');
@@ -251,11 +252,13 @@ export const greatPumpkinCart = {
   },
 };
 
-/** §14's ranges, as thresholds on one bar. */
+/** §14's ranges, as thresholds on one bar. Authored against CART_HP and read
+    through `layerLine`, so a party's bigger bar sheds at the same thirds. */
 const LAYER_LINE = [null, 110, 55];
+const layerLine = (c, i) => (LAYER_LINE[i] == null ? null : phaseAt(c, LAYER_LINE[i], CART_HP));
 function layerOf(c) {
   const hp = c.self.hp;
-  return hp > 110 ? 0 : hp > 55 ? 1 : 2;
+  return hp > layerLine(c, 1) ? 0 : hp > layerLine(c, 2) ? 1 : 2;
 }
 function knightDmg(c, base) {
   const l = layerOf(c);
@@ -270,7 +273,7 @@ function announceKnight(c) {
     text: (l === 0 ? 'Outer: 7 Guard every turn. Nothing else. '
       : l === 1 ? 'Middle: 3 more damage on every attack, and no free Guard. '
         : 'Heart: 5 more damage, 25% MORE taken, and it loses 3 Courage every turn on its own. ')
-      + 'It has no extra bodies — the layers are lines on this bar, at 110 and at 55. '
+      + `It has no extra bodies — the layers are lines on this bar, at ${layerLine(c, 1)} and at ${layerLine(c, 2)}. `
       + 'Cross one with 10 damage to spare and your next Attack costs 1 less. '
       + 'Crossing also makes it Shed a Layer: 9 Guard and 3 more damage on the next thing it does.',
   });

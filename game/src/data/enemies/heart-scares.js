@@ -25,7 +25,7 @@ import {
   mem, cnt, setCnt, addCnt, allies, cyc, countMoves, played,
   hitPlayer, hauntBase, flag, isAlive, phaseAt,
 } from './_lib.js';
-import { costRule, ordinal } from './heart.js';
+import { costRule, expireCostRules, ordinal } from './heart.js';
 
 const REGION = 'heart';
 
@@ -75,6 +75,7 @@ const PORTRAITS = {
         id: 'keep-them-here', name: 'Keep Them Here',
         text: 'Your first Trick next turn costs 1 additional Nerve. Your second costs 1 less.',
         steps: [[1, 1], [2, -1]],
+        once: true,
         stack: true,   // or it takes the rule naming the next line off the strip
       });
     },
@@ -147,6 +148,7 @@ export const memoryGallery = {
   onSpawn(c) { mem(c).hung = [...PORTRAIT_ORDER]; mem(c).faded = 0; announceGallery(c); },
   onPlayerCard(c) { settleLines(c); },
   onPlayerTurnStart(c) { settleLines(c); },
+  onPlayerTurnEnd(c) { expireCostRules(c); },
   onTurnStart(c) { settleLines(c); },
 
   moves: Object.fromEntries(PORTRAIT_ORDER.map((id) => {

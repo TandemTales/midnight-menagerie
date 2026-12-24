@@ -2395,6 +2395,8 @@ export class CombatEngine {
       // House Rules
       announceRule: (rule) => e.announceRule(rule, enemy.id),
       clearRules: (sourceId) => e.clearRules(sourceId ?? enemy.id),
+      /** Take down ONE rule by its own id; `clearRules` only matches who announced it. */
+      clearRule: (id) => e.clearRule(id),
       rules: () => e.rules.slice(),
 
       say: (text, tone) => e.say(text, tone),

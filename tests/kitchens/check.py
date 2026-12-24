@@ -83,6 +83,34 @@ async ([encId, seed, turns, hp]) => {
 }
 """
 
+# In a party the Golem's layers and the Blob's Divide are the same SHARES. Until
+# 2026-12-24 they were 91 / 46 and 16 Courage at every size, so a party of four had
+# to take a 194-Courage Blob down to 16 before it would divide.
+PARTY_LINES = r"""
+async ([seats]) => {
+  const { C, en, cards, RNG } = window.__K;
+  const e = new C.CombatEngine({ rng: new RNG(9),
+    players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 5000, hp: 5000,
+      energyMax: 9, deck: cards.startingDeckFor('taffy') })),
+    enemies: [en.getEnemy('sugar-golem'), en.getEnemy('dough-blob')] });
+  e.registerCards(cards.allCards());
+  e.registerCards(en.STATUS_TRICK_DEFS);
+  e.registerEnemies(en.ENEMY_LIST);
+  await e.startCombat();
+  const g = e.enemies[0];
+  const blob = e.enemies.find(x => x.defId === 'dough-blob');
+  const at = (hp) => { g.hp = hp; g.block = 0; g.def.onTurnStart(e.enemyCtx(g, null));
+    return [g.block, g.def.damageTakenMul(e.enemyCtx(g, null))]; };
+  const top = Math.round(g.maxHp * 91 / 134), low = Math.round(g.maxHp * 46 / 134);
+  const layers = [at(top), at(top - 1), at(low), at(low - 1)];
+  const line = Math.round(blob.maxHp * 16 / 34);
+  const kids = () => e.enemies.filter(x => x.defId === 'doughling').length;
+  e.loseHp(blob, blob.hp - line - 1, 'test'); const above = kids();
+  e.loseHp(blob, 1, 'test');
+  return { seats, golem: g.maxHp, layers, blob: blob.maxHp, line, above, at: kids() };
+}
+"""
+
 # Divide, and the burst exemption, driven exactly rather than hoped for.
 DIVIDE = r"""
 async ([mode]) => {
@@ -237,6 +265,15 @@ async def main(a):
               "CONTROL: killed outright from above 16, it does NOT divide — "
               "burst is genuinely better here",
               json.dumps(burst))
+
+        for seats in (1, 2, 3, 4):
+            pl = await page.evaluate(PARTY_LINES, [seats])
+            check(pl["layers"] == [[6, 1], [0, 1], [0, 1], [0, 1.25]],
+                  f"party of {seats}: the Sugar Golem changes layer at the same shares of its "
+                  "Courage", json.dumps(pl))
+            check(pl["above"] == 0 and pl["at"] == 2,
+                  f"party of {seats}: the Dough Blob divides at the same share of its Courage, "
+                  "not a point sooner", json.dumps(pl))
 
         # ══ the three roster-mutating mechanics, on a real board ════════════
         for enc_id, seed, turns, hp, want, label in [

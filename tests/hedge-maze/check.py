@@ -191,6 +191,26 @@ async ([breakStraw]) => {
 }
 """
 
+# In a party the Rake falls apart at the same shares. Until 2026-12-24 it was 28
+# and 14 Courage at every size, out of 245 for a party of four.
+RAKE_PARTY = r"""
+async ([seats]) => {
+  const { C, en, cards, RNG } = window.__Y;
+  const e = new C.CombatEngine({ rng: new RNG(9),
+    players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 5000, hp: 5000,
+      energyMax: 9, deck: cards.startingDeckFor('mossbit') })),
+    enemies: [en.getEnemy('rake-poltergeist')] });
+  e.registerCards(cards.allCards());
+  e.registerCards(en.STATUS_TRICK_DEFS);
+  e.registerEnemies(en.ENEMY_LIST);
+  await e.startCombat();
+  const g = e.enemies[0];
+  const at = (hp) => { g.hp = hp; return g.def.moves['rake-swing'].damageFn(e.enemyCtx(g, null)); };
+  const a = Math.round(g.maxHp * 28 / 43), b = Math.round(g.maxHp * 14 / 43);
+  return { seats, maxHp: g.maxHp, lines: [a, b], swing: [at(a + 1), at(a), at(b + 1), at(b)] };
+}
+"""
+
 CRAWLER = r"""
 async () => {
   const e = make(['leaf-swarm', 'birdbath-spirit'], { seed: 29, hp: 900, energy: 99 });
@@ -397,6 +417,12 @@ async def main(a):
         check(burnt["hpAfter"] < kept["hpAfter"],
               "CONTROL: break the Dropped Tools and it does not get the 5 back (§6)",
               f"kept {kept['hpAfter']} vs broken {burnt['hpAfter']}")
+
+        for seats in (1, 2, 3, 4):
+            rp = await page.evaluate(RAKE_PARTY, [seats])
+            check(rp["swing"] == [8, 10, 10, 13],
+                  f"party of {seats}: the Rake Poltergeist worsens at the same shares of its "
+                  "Courage", json.dumps(rp))
 
         # ══ the Leaf Swarm ═════════════════════════════════════════════
         fed = await page.evaluate(CRAWLER)

@@ -21,7 +21,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, dmgTaken, cyc, countMoves, lastMove,
-  hitPlayer, hauntBase, flag, isAlive, pct,
+  hitPlayer, hauntBase, flag, isAlive, pct, phaseAt,
 } from './_lib.js';
 
 const REGION = 'kitchens-cellars';
@@ -139,6 +139,9 @@ function swingWithTool(c, base, hits = 1) {
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Dough Blob — the splitting lesson
 // ─────────────────────────────────────────────────────────────────────────────
+const DOUGH_HP = 34;
+const DIVIDE_AT = 16;   // of DOUGH_HP; a share, so a party's Blob divides too
+
 /**
  * Divide is the region's opening argument: a damage threshold can create a new
  * enemy, so killing something cleanly is sometimes worth more than killing it
@@ -156,7 +159,7 @@ export const doughBlob = {
   region: REGION,
   tier: 'normal',
   role: 'splitter',
-  hp: [34, 34],
+  hp: [DOUGH_HP, DOUGH_HP],
   silhouette: 'blob',
   palette: ['#e8d9bd', '#c4ab86', '#7d6a4e'],
   shape: { body: 'sprawling', limbs: 0, eyes: 2 },
@@ -168,9 +171,9 @@ export const doughBlob = {
     const self = c.self;
     // Killed outright from above the threshold: no split. This is the burst
     // exemption and it is checked BEFORE the alive test, because a dead Blob
-    // that crossed 16 on the way down must still not divide.
+    // that crossed the line on the way down must still not divide.
     if (!isAlive(self)) { mem(c).divided = true; return; }
-    if (self.hp > 16) return;
+    if (self.hp > phaseAt(c, DIVIDE_AT, DOUGH_HP)) return;
     mem(c).divided = true;
     const spawn = flag(c, 'doughlings', 2);
     c.say(`${self.name} comes apart into ${spawn} smaller ones.`, 'warn');
@@ -942,12 +945,11 @@ const GOLEM_LAYERS = [
   { at: 46, id: 'core', name: 'Caramel Core' },
   { at: 0, id: 'crystal', name: 'Sugar Crystal' },
 ];
+/** The pool the lines above are authored against; read them through `phaseAt`. */
+const GOLEM_HP = 134;
 
 function golemLayer(c) {
-  const hp = c.self.hp;
-  if (hp >= 91) return 'shell';
-  if (hp >= 46) return 'core';
-  return 'crystal';
+  return (GOLEM_LAYERS.find(l => c.self.hp >= phaseAt(c, l.at, GOLEM_HP)) || GOLEM_LAYERS[2]).id;
 }
 
 export const sugarGolem = {
@@ -956,7 +958,7 @@ export const sugarGolem = {
   region: REGION,
   tier: 'elite',
   role: 'layered',
-  hp: [134, 134],
+  hp: [GOLEM_HP, GOLEM_HP],
   silhouette: 'golem',
   palette: ['#ffd9e8', '#c98cc0', '#6b3f7a'],
   shape: { body: 'sprawling', limbs: 4, eyes: 2 },
