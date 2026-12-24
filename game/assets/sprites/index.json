@@ -666,8 +666,8 @@
    "h": 781,
    "source": "carnivorousConservatory.png"
   },
-  "cemetery-gate-arch": {
-   "file": "cemetery-gate-arch.webp",
+  "cemetery-gate": {
+   "file": "cemetery-gate.webp",
    "w": 505,
    "h": 382,
    "source": "cemetaryGate.png"
@@ -1906,7 +1906,7 @@
    "hurt",
    "idle"
   ],
-  "cemetery-gate-arch": [
+  "cemetery-gate": [
    "attack",
    "defeat",
    "hurt",

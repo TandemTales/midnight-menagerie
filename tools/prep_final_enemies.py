@@ -52,13 +52,9 @@ Prim and Proper are two entries and two defs. Every entry must land on exactly o
 build stops. Four entries have no def of their own name, because the final roster made them
 groups (C:/UILOOP/s22/ROSTER-DECISIONS.md and the per-wing maps); MULTI says who wears them:
 
-  The Cemetery Gate   `cemetery-gate` (the delivery spells it `cemetary-gate`). The Gate has no
-                      actor: the fight is its four pieces, bars, padlock, chains and named arch.
-                      The painting is the whole gate -- the arch with the bars, chains and padlock
-                      hung in it -- so ONE piece wears it: `cemetery-gate-arch`, the frame the
-                      other three hang from and the longest of the four countdowns. Four gates in
-                      a row would read as four of the same enemy, and a padlock drawn as a gate
-                      contradicts its own nameplate. The other three keep their drawn rig.
+  The Cemetery Gate   ONE enemy, `cemetery-gate`, since 2026-12-24 (Josh; the delivery spells it
+                      `cemetary-gate`): the painting is the whole gate, so the bars, padlock,
+                      chains and named arch that were four bodies became one.
   Listening Tube      four mouths, `listening-tube-*`. The painting is ONE speaking tube, and each
                       mouth is one: all four wear it (the w13-17 map: "one tube per member").
   The Memory Gallery  ONE enemy, `memory-gallery`, since 2026-12-13 (Josh): the painting is the
@@ -114,11 +110,11 @@ CLIP_KEYS = ("frames", "cols", "rows", "fw", "fh", "anchor", "unit", "loop", "ho
 
 # roster clipID -> (the entry's id, [the EnemyDefs that wear its art]). See the docstring.
 MULTI = {
-    "cemetary-gate": ("cemetery-gate", ["cemetery-gate-arch"]),
+    "cemetary-gate": ("cemetery-gate", ["cemetery-gate"]),
     "listening-tube": ("listening-tube", ["listening-tube-threatening", "listening-tube-nervous",
                                           "listening-tube-hungry", "listening-tube-lost"]),
-    # The Memory Gallery and the Drapery Waltz are each ONE enemy since
-    # 2026-12-13 (Josh): their paintings are the whole group.
+    # The Memory Gallery and the Drapery Waltz (2026-12-13) and the Cemetery Gate
+    # (2026-12-24) are each ONE enemy (Josh): their paintings are the whole group.
     "memory-gallery": ("memory-gallery", ["memory-gallery"]),
     "drapery-waltz": ("drapery-waltz", ["drapery-waltz"]),
 }

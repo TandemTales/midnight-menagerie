@@ -12,7 +12,8 @@ board two or three turns from now, and every one is checked with a CONTROL:
   * the Funeral Flowers come back once and only once, and stays dead if the fight
     ends first;
   * a Forgotten Trick really costs one more Nerve, once;
-  * the Cemetery Gate's four timelines really converge while all four stand;
+  * the Cemetery Gate is one body whose intent is what lands, and knocking it past a
+    line really breaks the piece that was about to;
   * the Weeping Monument's Inscription (the Ledger) really Smudges under 22 damage, and breaking a
     Memorial Stone really erases a frozen Entry.
 
@@ -161,9 +162,10 @@ async ([mark]) => {
 }
 """
 
-# ── the Gate's four timelines converge while all four stand ────────────────
-CHOIR = r"""
-async ([breakOne]) => {
+# ── the Cemetery Gate: one body, four countdowns ───────────────────────────
+GATE = r"""
+async ([mode, scale]) => {
+  // ONE body since 2026-12-24: the bars, padlock, chains and arch in one Gate.
   const { C, enc, en, cards, RNG } = window.__Y;
   const members = enc.buildEncounter('gy-scare-choir', new RNG(24), 0);
   const e = new C.CombatEngine({ rng: new RNG(24),
@@ -173,14 +175,35 @@ async ([breakOne]) => {
   e.registerCards(en.STATUS_TRICK_DEFS);
   e.registerEnemies(en.ENEMY_LIST);
   await e.startCombat();
-  const stones = e.enemies.filter(x => x.def && x.def.choir);
-  if (breakOne) { const s = stones[0]; e.loseHp(s, s.hp + 5, 'test'); }
-  const before = e.timers.filter(t => /—/.test(t.label)).map(t => t.turnsLeft);
-  const longestBefore = Math.max(0, ...before);
-  await e.endTurn();
-  const after = e.timers.filter(t => /—/.test(t.label)).map(t => t.turnsLeft);
-  return { breakOne, stones: stones.length, alive: stones.filter(s => s.alive).length,
-           before, after, longestBefore, longestAfter: Math.max(0, ...after) };
+  const g = e.enemies[0];
+  g.maxHp *= scale; g.hp = g.maxHp;            // a party's Courage
+  const clocks = () => ({ ...g.counters });
+  const opening = clocks();
+  const turns = [];
+  const hushes = () => ['hand', 'draw', 'discard'].reduce(
+    (n, p) => n + e.piles[p].filter(k => k.id === 'status/graveside-hush').length, 0);
+  let converged = null, broke = null;
+  for (let i = 0; i < 6; i++) {
+    if (mode === 'break' && i === 2) {         // the Arch and the Padlock are due
+      const was = { dmg: g.intent.damage, standing: g.mem.standing.length };
+      g.hp = Math.floor(g.maxHp * 0.75) + 1; g.block = 0;
+      e.dealDamage({ attacker: e.player, defender: g, amount: 5, kind: 'attack' });
+      const c = e.piles.hand.find(x => x.type !== 'attack' && e.canPlay(x.uid, g.id).ok)
+        || e.piles.hand.find(x => e.canPlay(x.uid, g.id).ok);
+      await e.playCard(c.uid, g.id);
+      broke = { was, now: { dmg: g.intent.damage, standing: [...g.mem.standing] } };
+      e.player.block = 0;
+    }
+    const plan = [...g.plan], hp = e.player.hp, h = hushes();
+    const shown = { dmg: g.intent.damage, adds: g.intent.addsCards.length, forgets: g.intent.statuses.length };
+    const marks = (e.player._forgotten || new Set()).size;
+    await e.endTurn();
+    if (i === 0) converged = clocks();
+    turns.push({ shown, took: hp - e.player.hp, hush: hushes() - h,
+                 marked: (e.player._forgotten || new Set()).size - marks,
+                 planned: plan[1], came: g.plan[0] });
+  }
+  return { bodies: e.enemies.length, id: g.defId, hp: g.maxHp, opening, converged, turns, broke };
 }
 """
 
@@ -344,15 +367,32 @@ async def main(a):
               "CONTROL: an unmarked Trick costs what it prints", json.dumps(plain))
 
         # ══ the Gate ════════════════════════════════════════════════════════
-        four = await page.evaluate(CHOIR, [False])
-        three = await page.evaluate(CHOIR, [True])
-        check(four["stones"] == 4, "the Gate is four separate pieces", json.dumps(four)[:120])
-        check(four["longestAfter"] < four["longestBefore"],
-              "while all four stand, the longest countdown loses an extra step",
-              f"{four['longestBefore']} -> {four['longestAfter']}")
-        check(three["alive"] == 3,
-              "CONTROL: break one and the Gate effect stops",
-              f"{three['longestBefore']} -> {three['longestAfter']} with {three['alive']} standing")
+        whole = await page.evaluate(GATE, ["whole", 1])
+        broke = await page.evaluate(GATE, ["break", 1])
+        party = await page.evaluate(GATE, ["break", 3])
+        check(whole["bodies"] == 1 and whole["id"] == "cemetery-gate" and whole["hp"] == 128,
+              "the Cemetery Gate is ONE enemy with the four pieces' Courage", json.dumps(whole)[:120])
+        check(whole["opening"] == {"gate-bars": 2, "gate-lock": 3, "gate-chains": 2, "gate-arch": 4},
+              "and shows all four countdowns (§14)", json.dumps(whole["opening"]))
+        check(whole["converged"] == {"gate-bars": 1, "gate-lock": 2, "gate-chains": 1, "gate-arch": 2},
+              "while all four hold, the longest countdown loses an extra step",
+              json.dumps(whole["converged"]))
+        ts = whole["turns"]
+        check(all(t["took"] == t["shown"]["dmg"] and t["hush"] == t["shown"]["adds"]
+                  and t["marked"] == t["shown"]["forgets"] for t in ts),
+              "every turn delivers exactly what the intent showed", json.dumps(ts))
+        check([t["took"] for t in ts[:4]] == [0, 8, 14, 0] and sum(t["hush"] for t in ts) >= 1
+              and sum(t["marked"] for t in ts) >= 1,
+              "and all four pieces really land", json.dumps([t["took"] for t in ts]))
+        check(all(t["planned"] == t["came"] for t in ts),
+              "left alone, the turn after next is the one it planned",
+              json.dumps([(t["planned"], t["came"]) for t in ts]))
+        for r, who in ((broke, "a Kid alone"), (party, "a party's Courage")):
+            b = r["broke"]
+            check(b["was"] == {"dmg": 14, "standing": 4} and b["now"]["dmg"] == 0
+                  and b["now"]["standing"] == ["bars", "lock", "chains"] and r["turns"][2]["took"] == 0,
+                  f"knocked past 3/4 with the Named Arch due, the Arch breaks and never lands ({who})",
+                  json.dumps(b))
 
         # ══ the Ledger ══════════════════════════════════════════════════════
         quiet = await page.evaluate(LEDGER, [False])
