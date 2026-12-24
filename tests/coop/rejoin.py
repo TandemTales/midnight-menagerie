@@ -250,10 +250,15 @@ async def main():
         await G3.close()
         H2 = await tab("H2", BASE)
         G4 = await tab("G4", BASE)
-        await asyncio.gather(*[
-            page.evaluate("(p) => window.MM.ctx.scenes.go('lobby', p)", {"room": ROOM, "rejoin": save})
-            for page, save in ((G4, guest_snap), (H2, snap))
-        ])
+        # The higher seat first, and the lower one only once they are up there: their answer then
+        # lands while the lower seat's treehouse is still opening. `scenes.go` drops a move made
+        # during another, and the lower seat used to sit on "Looking for your friends" for good.
+        GO = """async (p) => { const s = window.MM.ctx.scenes;
+            while (s.busy) await new Promise(r => setTimeout(r, 50));
+            s.go('lobby', p); }"""
+        await G4.evaluate(GO, {"room": ROOM, "rejoin": guest_snap})
+        await G4.wait_for_selector(".lo__open", timeout=60000)
+        await H2.evaluate(GO, {"room": ROOM, "rejoin": snap})
         in_fight = lambda s: s["net"] and s["scene"] == "combat" and s["turn"] >= 1
         st_h = await until(H2, in_fight, 90000)
         st_g = await until(G4, in_fight, 90000)

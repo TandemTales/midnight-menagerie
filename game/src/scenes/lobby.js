@@ -624,7 +624,20 @@ export class LobbyScene extends Scene {
     attachSession(session, run);
     installNetPlate(this.ctx, session, run);
     this._transport = null;
-    this.ctx.scenes?.go?.(run.resumeScene(), { region: run.region, seed: run.seed });
+    this._goOn(run.resumeScene(), { region: run.region, seed: run.seed });
+  }
+
+  /**
+   * Out of the treehouse because of something a FRIEND did, not a button. `scenes.go`
+   * drops a move made while another is still opening, and a friend who is already up
+   * here answers before this screen has finished opening: the session was live, the run
+   * was standing, and the player stayed on "Looking for your friends" for good.
+   */
+  _goOn(name, params) {
+    const scenes = this.ctx.scenes;
+    if (!scenes || this._dead) return;             // they left by themselves in the meantime
+    if (scenes.busy) { setTimeout(() => this._goOn(name, params), 60); return; }
+    scenes.go(name, params);
   }
 
   /** The party has gone in. Either there is a seat with this player's name on it, or there is not. */
@@ -679,7 +692,7 @@ export class LobbyScene extends Scene {
       this._transport = null;
       try { session.close(); } catch { /* already gone */ }
       this._launching = false;
-      this.ctx.scenes?.go?.('title', {});
+      this._goOn('title', {});
     };
     /* The first messages over a new connection are the ones that get lost. */
     const again = this._again = setInterval(() => session.requestState(), 6500);
@@ -703,7 +716,7 @@ export class LobbyScene extends Scene {
         installNetPlate(this.ctx, session, run);
         this._transport = null;
         if (run.kids[seat]?.gone) session.input({ t: 'room', act: ACT.SEAT_BACK });
-        this.ctx.scenes?.go?.(run.resumeScene(), { region: run.region, seed: run.seed });
+        this._goOn(run.resumeScene(), { region: run.region, seed: run.seed });
       } catch (err) { giveUp(err); }
     });
     session.requestState();
@@ -962,7 +975,7 @@ export class LobbyScene extends Scene {
     bus.emit('run:start', payload);
     this.root.classList.add('is-leaving');
     /* The run says where it belongs: the way-in fork, or straight in. */
-    const go = () => this.ctx.scenes?.go?.(this.ctx.run?.openingScene?.() || 'map', payload);
+    const go = () => this._goOn(this.ctx.run?.openingScene?.() || 'map', payload);
     if (reduceMotion()) go();
     else clock.wait(0.32).then(go);
   }

@@ -22,6 +22,7 @@ than the real one.
 | A full party's friend cannot get back in. | Somebody reading "they have gone in without you" was still holding a place in the lobby. | They let go of it. |
 | A save cannot find its lobby after two rooms merged. | The game was never told the lobby had changed. | It is. |
 | The first thing a friend does, clicking an invite, opens the title and stops. | `SceneManager.go` drops a navigation while another is in flight. | It waits. |
+| Both players press Continue on a co-op save, and the second sits on "Looking for your friends" for good. | The same drop: a friend already in the treehouse answers before the screen has finished opening. Reproduced on the old code: `[scenes] busy, queued drop: map`. | It waits. |
 | Steam cannot open a room and nothing says so. | The failure went to a console a packaged game does not have. | A message, a retry every 5 s, and the reason in `shell.log`. |
 | No way to tell which seat is which friend. | Steam names were sent and never shown. | On each seat's plate. |
 
@@ -36,7 +37,8 @@ lobby when Steam drops, lets only the owner write lobby data, deletes an empty l
 a non-member no member list. Each of those hid a fault above.
 
 `tests/coop/rejoin.py` and `rooms.py` each had one fixed wait too short for a loaded machine;
-they wait for the thing itself now. **Run one browser suite at a time.** A software-rendered
+they wait for the thing itself now. `rejoin.py` step 7 puts the friend up there first, so it
+meets the Continue fault above every time instead of now and then. **Run one browser suite at a time.** A software-rendered
 page takes two thirds of this CPU, and five at once timed out on an untouched build.
 
 ## Known and left
