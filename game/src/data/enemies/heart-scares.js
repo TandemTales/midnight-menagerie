@@ -23,7 +23,7 @@
 import { Intent } from '../schema.js';
 import {
   mem, cnt, setCnt, addCnt, allies, cyc, countMoves, played,
-  hitPlayer, hauntBase, flag, isAlive,
+  hitPlayer, hauntBase, flag, isAlive, phaseAt,
 } from './_lib.js';
 import { costRule, ordinal } from './heart.js';
 
@@ -46,12 +46,16 @@ const REGION = 'heart';
  *     on what they do), as a destroyed Stone did (§21).
  *
  * So the player picks the order by choosing when to push past each line.
+ * The lines are shares of its Courage (`phaseAt`), so a party of four, whose
+ * Gallery has 5.7 times as much, meets them at the same points in the fight.
  * Courage is the four Stones' 4 x 42. There is no "Hold the Pose" Guard any
  * more -- three Stones standing still put up about 18 Guard a turn -- so the
  * one body is easier than the four were, which is the side to err on.
  */
 const GALLERY_HP = 168;
+/** Authored against GALLERY_HP; read them through `galleryLines`. */
 const GALLERY_LINES = [126, 84, 42];
+const galleryLines = (c) => GALLERY_LINES.map(v => phaseAt(c, v, GALLERY_HP));
 const PORTRAITS = {
   'already-safe': {
     who: 'The Companion’s portrait', name: 'Already Safe', intent: Intent.DEFEND, block: 9,
@@ -71,6 +75,7 @@ const PORTRAITS = {
         id: 'keep-them-here', name: 'Keep Them Here',
         text: 'Your first Trick next turn costs 1 additional Nerve. Your second costs 1 less.',
         steps: [[1, 1], [2, -1]],
+        stack: true,   // or it takes the rule naming the next line off the strip
       });
     },
   },
@@ -98,9 +103,10 @@ function nextPortrait(c) {
 
 function announceGallery(c) {
   const h = hung(c);
-  const line = GALLERY_LINES.find(v => c.self.hp > v);
+  const line = galleryLines(c).find(v => c.self.hp > v);
   c.announceRule({
     id: `gallery:${c.self.id}`,
+    stack: true,
     name: `${h.length} portrait${h.length === 1 ? '' : 's'}`,
     text: line == null
       ? `${PORTRAITS[h[0]].who} is the last one left.`
@@ -111,7 +117,7 @@ function announceGallery(c) {
 /** Past a line: the portrait in the intent fades before it can act. */
 function settleLines(c) {
   const m = mem(c);
-  const crossed = GALLERY_LINES.filter(v => c.self.hp <= v).length;
+  const crossed = galleryLines(c).filter(v => c.self.hp <= v).length;
   let changed = false;
   while ((m.faded || 0) < crossed && hung(c).length > 1) {
     const gone = nextPortrait(c);

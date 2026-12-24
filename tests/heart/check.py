@@ -181,6 +181,34 @@ async ([push]) => {
 }
 """
 
+# ── and in a party: the lines are shares, so they move with the Courage ──────
+# Until 2026-12-24 they were 126 / 84 / 42 at every size, and a party of four
+# (958 Courage) could take it to a quarter with all four portraits still up.
+GALLERY_PARTY = r"""
+async ([seats]) => {
+  const { C, en, cards, RNG } = window.__H;
+  const e = new C.CombatEngine({ rng: new RNG(9),
+    players: Array.from({ length: seats }, (_, i) => ({ name: 'K' + i, maxHp: 5000, hp: 5000,
+      energyMax: 3, deck: cards.startingDeckFor('marmalade') })),
+    enemies: [en.getEnemy('memory-gallery')] });
+  e.registerCards(cards.allCards());
+  e.registerCards(en.STATUS_TRICK_DEFS);
+  e.registerEnemies(en.ENEMY_LIST);
+  await e.startCombat();
+  const g = e.enemies[0];
+  const said = () => JSON.stringify(e.rules);
+  const rows = [];
+  for (const share of [0.75, 0.5, 0.25]) {
+    const line = Math.round(g.maxHp * share);
+    const told = said().includes(`below ${line} Courage`);
+    g.hp = line + 1; await e.endTurn(); const above = g.mem.hung.length;
+    g.hp = line; await e.endTurn();
+    rows.push({ line, told, above, at: g.mem.hung.length });
+  }
+  return { seats, maxHp: g.maxHp, rows };
+}
+"""
+
 # ── isTargetable: the Wardrobe's body is shut until a Door breaks ────────────
 TARGETABLE = r"""
 async ([breakDoors]) => {
@@ -492,6 +520,13 @@ async def main(a):
               "knocked past 126, the portrait about to act fades before it can: no Already "
               "Safe, the Kid's portrait acts instead with Resonance (10 + 1)",
               json.dumps(g_push))
+        for seats in (1, 2, 3, 4):
+            gp = await page.evaluate(GALLERY_PARTY, [seats])
+            check([(r["above"], r["at"]) for r in gp["rows"]] == [(4, 3), (3, 2), (2, 1)]
+                  and all(r["told"] for r in gp["rows"]),
+                  f"party of {seats}: a portrait fades at 3/4, 1/2 and 1/4 of the Gallery's "
+                  "Courage, not a point sooner, and the House Rule names that number",
+                  json.dumps(gp))
 
         # ══ isTargetable ════════════════════════════════════════════════════
         t_shut = await page.evaluate(TARGETABLE, [False])
