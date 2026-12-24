@@ -63,6 +63,22 @@
  * rows the host could see, and everybody freezes THOSE. It is the one fact in
  * this protocol that is sent rather than derived, and the lobby is not lockstep.
  *
+ * ── Nothing here is said only once ───────────────────────────────────────────
+ *
+ * A row used to go out when it changed and never again. The first seconds between two
+ * machines are when a message is likeliest to be lost: Steam is still finding a way
+ * through, and drops what was queued if the first try fails. One lost row left two
+ * friends in one room, each looking at an empty seat, and one lost GO left a friend
+ * behind in the treehouse. So everybody repeats their row every couple of seconds
+ * until the party goes in. It mends GO as well: a session that hears a row answers
+ * `lobby:started`.
+ *
+ * ── A row is somebody else's word ────────────────────────────────────────────
+ *
+ * It comes from another machine and ends up on this one's screen and in its run, so
+ * `readRow` keeps only what a row can be: a Companion and a Kid that exist, plain
+ * short strings, under the id the transport vouches for.
+ *
  * ── Nobody goes in on a different build ─────────────────────────────────────
  *
  * Lockstep is every machine running the same rules, and a patch changes the rules.
@@ -76,6 +92,7 @@
 // party-size control from the same one so a screen can never offer a party the
 // engine refuses. CONTRACTS, "Co-op: up to four Kids".
 import { MAX_PARTY } from '../combat/engine.js';
+import { COMPANIONS, KIDS } from '../data/schema.js';
 
 /** Lobby messages. Deliberately not `WIRE.*` — this is a different protocol. */
 const LOBBY = Object.freeze({
@@ -102,6 +119,26 @@ export function seedFromRoom(room) {
   }
   // 0 is a legal seed but reads as "unset" in a dozen places; nudge it.
   return h === 0 ? 1 : h;
+}
+
+/** How often a waiting player says who they are again. See the header. */
+const HERE_MS = 2000;
+/** A friend's session can say "we have gone in" before the host's own GO lands here. Let it. */
+const GO_GRACE_MS = 1000;
+
+const strings = (v, n) => (Array.isArray(v) ? v.filter(s => typeof s === 'string' && s.length < 80).slice(0, n) : null);
+const known = (list, slug) => (list.some(x => x.slug === slug) ? slug : null);
+
+/** Another machine's row, reduced to what a row can be. */
+function readRow(id, m) {
+  return {
+    id, companion: known(COMPANIONS, m.companion), kid: known(KIDS, m.kid),
+    name: String(m.name || '').slice(0, 40), ready: !!m.ready,
+    haunt: m.haunt | 0, freed: strings(m.freed, 64) || [],
+    pack: strings(m.pack, 64), entry: !!m.entry,
+    back: m.back && typeof m.back === 'object' ? { seat: m.back.seat | 0, run: m.back.run } : null,
+    build: String(m.build || '').slice(0, 80),
+  };
 }
 
 /** Code-unit order. Never `localeCompare` — see the header. */
@@ -155,6 +192,12 @@ export class Lobby {
       // about the newcomer. One message each way covers both.
       this._say(LOBBY.ASK, {});
       this._announce();
+      const every = o.hereMs === undefined ? HERE_MS : (o.hereMs | 0);
+      if (every > 0 && typeof setInterval === 'function') {
+        this._hereTimer = setInterval(() => {
+          if (this.started) this._quiet(); else this._announce();
+        }, every);
+      }
     }
   }
 
@@ -278,7 +321,7 @@ export class Lobby {
 
   /** Tell the room to start, and start. Only meaningful from the host. */
   go() {
-    const table = this.players.slice(0, this.cap);
+    const table = this.players.slice(0, this.cap).map(p => readRow(p.id, p));   // exactly what everyone else will read
     const at = Date.now();
     this._say(LOBBY.GO, { at, players: table });
     return this.start(table, at);
@@ -317,17 +360,14 @@ export class Lobby {
 
   _onWire(m, from) {
     if (!m || !m.k || this.started) return;
-    const id = m.id || from;
+    const id = from || m.id;          // the transport's word for who this is, not the message's
     switch (m.k) {
       case LOBBY.HERE: {
-        this._peers.set(id, {
-          id, companion: m.companion || null, kid: m.kid || null,
-          name: m.name || '', ready: !!m.ready,
-          haunt: m.haunt | 0, freed: Array.isArray(m.freed) ? m.freed : [],
-          pack: Array.isArray(m.pack) ? m.pack : null, entry: !!m.entry,
-          back: m.back || null, build: String(m.build || ''),
-        });
-        this._emit('change');
+        const row = readRow(id, m);
+        /* A repeat changes nothing, and the room is repainted on every change. */
+        const same = JSON.stringify(this._peers.get(id)) === JSON.stringify(row);
+        this._peers.set(id, row);
+        if (!same) this._emit('change');
         break;
       }
       case LOBBY.ASK:
@@ -336,12 +376,17 @@ export class Lobby {
         this._announce();
         break;
       case LOBBY.GO:
-        this.start(m.players, m.at);
+        this.start(Array.isArray(m.players) ? m.players.filter(p => p && p.id).map(p => readRow(String(p.id), p)) : null, m.at);
         break;
       case LOBBY.STARTED:
-        if (m.to === this.me.id && m.roster) {
-          this.started = true;
-          this._emit('late', m.roster);
+        if (m.to === this.me.id && m.roster && !this._lateTimer) {
+          const late = () => {
+            this._lateTimer = null;
+            if (this.started) return;          // the GO was on its way after all
+            this.started = true;
+            this._emit('late', m.roster);
+          };
+          if (this.me.ready) this._lateTimer = setTimeout(late, GO_GRACE_MS); else late();
         }
         break;
       default: break;
@@ -368,7 +413,14 @@ export class Lobby {
     }
   }
 
+  _quiet() {
+    clearInterval(this._hereTimer);
+    this._hereTimer = null;
+  }
+
   close() {
+    this._quiet();
+    clearTimeout(this._lateTimer);
     for (const off of this._offs) { try { off(); } catch { /* already gone */ } }
     this._offs.length = 0;
     for (const s of Object.values(this._listeners)) s.clear();

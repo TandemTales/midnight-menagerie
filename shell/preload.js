@@ -9,10 +9,13 @@
  *   net.open(room, seats, lobby) -> token; find or create the Steam lobby for
  *                             `room`, trying the remembered `lobby` id first
  *   net.invite()              Steam's friends picker for the current lobby
+ *   net.knock(text)           go to the lobby a knock names, by the invite path; true if it
+ *                             reads as a knock at all (`knock-3c5v0k1`)
+ *   net.playing(key)          which expedition the player is inside, or '': no invite interrupts one
  *   net.send(token, msg)      a JSON-able object to every other member, reliable + ordered
  *   net.close(token)          leave; a stale token is ignored
  *   net.on(token, cb)         cb({type:'msg', from, msg} | {type:'peer', id, joined}
- *                             | {type:'lobby', id}) -> off
+ *                             | {type:'lobby', id, knock}) -> off
  *   net.onNotice(cb)          cb(text) when something the player asked for failed -> off
  *   net.onInvite(cb)          cb(room) when the player joined a friend through Steam -> off
  *
@@ -41,7 +44,9 @@ ipcRenderer.on('mm:invite', (_e, ev) => {
 });
 
 const notices = new Set();
+let pendingNotice = null;             // a join that failed before the game was listening
 ipcRenderer.on('mm:notice', (_e, ev) => {
+  if (!notices.size) { pendingNotice = ev && ev.text; return; }
   for (const cb of [...notices]) { try { cb(ev && ev.text); } catch (err) { console.error('[host.notice]', err); } }
 });
 
@@ -81,7 +86,17 @@ const host = {
       return token;
     },
     invite() { ipcRenderer.send('mm:net-invite'); },
-    onNotice(cb) { notices.add(cb); return () => notices.delete(cb); },
+    knock(text) {
+      if (!/^\s*knock[\s-]*[0-9a-z]{7}\s*$/i.test(String(text || ''))) return false;
+      ipcRenderer.send('mm:net-knock', String(text));
+      return true;
+    },
+    playing(key) { ipcRenderer.send('mm:net-playing', String(key || '')); },
+    onNotice(cb) {
+      notices.add(cb);
+      if (pendingNotice) { const t = pendingNotice; pendingNotice = null; setTimeout(() => cb(t), 0); }
+      return () => notices.delete(cb);
+    },
     send(token, msg) { ipcRenderer.send('mm:net-send', { token, msg }); return true; },
     close(token) { listeners.delete(token); ipcRenderer.send('mm:net-close', { token }); },
     on(token, cb) {

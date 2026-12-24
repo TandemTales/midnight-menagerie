@@ -504,6 +504,11 @@ async def main():
           document.querySelector(`.map-node[data-id="${id}"]`).click();
         }""", first)
         await page.wait_for_timeout(2200)
+        # The room behind the door can take longer than that to build on a loaded machine.
+        for _ in range(60):
+            if await page.evaluate("() => window.MM.ctx.scenes.currentName") != "map":
+                break
+            await page.wait_for_timeout(500)
         v3 = await page.evaluate(VOTE)
         check(v3["current"] == first, "the second vote walks the party in",
               f"{v3['current']} / {first}")

@@ -190,19 +190,28 @@ if (deepKids >= 2 && deepKids <= 4 && startScene !== 'title') {
 ctx.scenes.go(startScene, startParams, { instant: true });
 bus.emit('boot');
 
-/* Joining a friend through Steam ("Join Game", an accepted invite) lands here.
-   The desktop shell is already in their lobby and hands over its password; the
+/* Joining a friend through Steam ("Join Game", an accepted invite, a knock) lands
+   here. The desktop shell is already in their lobby and hands over its password; the
    lobby scene opens on it and adopts that lobby. Never in the middle of an
-   expedition: following an invite there would throw the run away. */
+   expedition: following an invite there would throw the run away. The shell is what
+   refuses, since only it can refuse before leaving the lobby the player is in, so it
+   is told which expedition that is (the same name on every machine in the party). */
 const hostNet = window.__MM_HOST__ && window.__MM_HOST__.net;
 if (hostNet && typeof hostNet.onInvite === 'function') {
+  const OUTSIDE = new Set(['title', 'clubhouse', 'select', 'lobby', 'gameover', 'settings']);
+  bus.on('scene:entered', ({ name }) => {
+    const run = ctx.run;
+    const inside = run && !run.result && !OUTSIDE.has(name);
+    hostNet.playing?.(inside ? String(run.session?.roster?.at || run.netInfo?.roster?.at || 'solo') : '');
+  });
   hostNet.onInvite((room) => {
-    const at = ctx.scenes.currentName;
-    if (ctx.run && at !== 'title' && at !== 'lobby') {
-      console.warn(`[steam] invite to "${room}" ignored: an expedition is in progress`);
-      return;
-    }
-    ctx.scenes.go('lobby', { room });
+    /* A game that Steam launched for the invite is still opening its title, and
+       SceneManager.go drops a navigation while another is in flight. */
+    const open = () => {
+      if (ctx.scenes.busy) { setTimeout(open, 100); return; }
+      ctx.scenes.go('lobby', { room });
+    };
+    open();
   });
   /* A failed join says why, or Steam's "Join Game" looks like it did nothing. */
   hostNet.onNotice?.((text) => { if (text) showNetNotice(ctx, text); });
